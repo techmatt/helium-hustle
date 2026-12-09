@@ -82,9 +82,14 @@ pub(super) fn completed_quests(g: &GameState) -> Vec<Text> {
     content().events.iter().filter(|e| g.career.completed_quests.contains(&e.id)).map(|e| e.id.as_str()).collect()
 }
 
-/// The completed quests' texts, in content order.
+/// The completed quests' texts, in content order (a skipped one marked, 299).
 pub(super) fn story_list(g: &GameState) -> Vec<StoryView> {
-    content().events.iter().filter(|e| g.career.completed_quests.contains(&e.id)).map(story).collect()
+    content()
+        .events
+        .iter()
+        .filter(|e| g.career.completed_quests.contains(&e.id))
+        .map(|e| StoryView { skipped: g.career.skipped_quests.contains(&e.id), ..story(e) })
+        .collect()
 }
 
 fn progress(p: Option<(Fx, Fx)>) -> Option<ProgressView> {
@@ -108,6 +113,7 @@ fn story(e: &'static Event) -> StoryView {
         act: content().act_of(&e.id),
         picture: e.picture.as_deref(),
         superseded: false,
+        skipped: false,
         day: None,
     }
 }

@@ -329,7 +329,8 @@ export function tellPages(
   for (const q of v.story) {
     if (t.stories.has(q.id)) continue;
     t.stories.add(q.id);
-    if (mode !== 'play') continue;
+    // 299: a quest a later one skipped is told by nothing (no completion, no intro, no scene).
+    if (mode !== 'play' || q.skipped) continue;
     if (!q.chain) {
       pages.push(...completionPages(q, 'OK'));
       continue;

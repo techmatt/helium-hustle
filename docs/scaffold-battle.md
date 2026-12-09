@@ -54,7 +54,12 @@ A ship mends `H / R.repair_days` a day, `H` its full hull, so between waves it g
 the last one's survivors plus `K·f·W / 365 / c` new ships. Intel at rank `n` makes the swarm
 `S.intel_rank_mult^n` strong and adds `min(R.intel_extra_cap, n · Σ R.intel_extra)` units a
 wave. Targets (232's defaults; the read is `tests/arrival_read.rs`): timeline 1's own fleet
-falls in wave 1; a fleet of every type a few times its size wins.
+falls in wave 1; a fleet of every type a few times its size wins (from timeline 2: in timeline
+1, wave 1 respawns in the same battle after every clear, the battle's `gap_ticks` on, until
+the fleet is gone, so `P = 0` there
+whatever `ρ`; 299). **Player-built ships** (299) add to `E` at their class's strength: a class's
+flat price over its strength is its cost per strength
+([rules/projects-ships.md](rules/projects-ships.md)).
 
 - **Odds** (278, 281). A wave at summary ratio `ρ = E / (T_i · W_i)` (`E` Earth's strength,
   `W_i` the wave's units' at intel, `T_i` its `threat`) is won about `P(ρ) = ρ^k / (1 + ρ^k)`,

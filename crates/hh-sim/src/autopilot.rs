@@ -646,7 +646,7 @@ mod tests {
                 }
             }
         };
-        // Every main-quest step before 2.3 Earth's Armada is met; Armada and all after it are
+        // Every main-quest step before 2.4 Earth's Armada is met; Armada and all after it are
         // not: the autopilot's fleets reach neither wave 1's strength (281) nor a win over
         // the arrival (232's placeholder sizes; the wall is the first step its fleet can't
         // reach, 258), so the career goes on in later timelines. Side steps missed are printed.

@@ -491,6 +491,8 @@ export interface ProjectView {
   description: string;
   /** Where its progress and completions live: this timeline, or forever. */
   scope: 'timeline' | 'forever';
+  /** The screen's group it shows in instead of its scope's (299): `ships`, or null. */
+  group: string | null;
   keep: Keep;
   /** Fundable now (its unlock holds and it is not done; a repeatable one is never done). */
   unlocked: boolean;
@@ -506,7 +508,9 @@ export interface ProjectView {
   max_rates: Amounts;
   /** What each set rate actually gets: the last day's take where the stock fell short, else the rate (keys as `rates`). */
   actual_rates: Amounts;
-  /** Days to the next completion at the actual rates; null while a cost still owed gets nothing. */
+  /** What excess production gave it of each resource on the last day (299); only those it gave some of. */
+  excess_rates: Amounts;
+  /** Days to the next completion at the actual rates plus the last day's excess; null while a cost still owed gets nothing. */
   days_to_done: number | null;
   /** A cost still owed whose set rate gets nothing from the stock (297). */
   starved: string | null;
@@ -580,6 +584,8 @@ export interface StoryView {
   /** A one-off event a later one of its kind replaced in the Events list (Burnout and the
    * boredom phases show only the latest this run). */
   superseded?: boolean;
+  /** A chain quest a later quest's goal skipped (299): completed, told by no popup. */
+  skipped?: boolean;
   /** The day a one-off event fired this run; null on a quest. */
   day?: number | null;
 }
@@ -1295,6 +1301,8 @@ export interface View {
   ideology_effects: IdeologyEffect[];
   /** Every live project reward, as `Project: what it gives`. */
   live_rewards: string[];
+  /** "Send excess production to projects" is on (299). */
+  excess_to_projects: boolean;
   career: CareerView;
   next_run: NextRunView;
   last_run: LastRun | null;
@@ -1441,6 +1449,9 @@ export interface BattleStart {
   wave?: number;
   /** Units the swarm's intel adds to the wave (232). */
   extra?: { unit: string; count: number }[];
+  /** Timeline 1's wave 1 (299): the wave comes again each time it is wiped out, until
+   * Earth's fleet is gone. */
+  endless?: boolean;
 }
 
 /** `hh_core::state::WaveFight` (232): one arrival wave fought, its start (the view replays it). */

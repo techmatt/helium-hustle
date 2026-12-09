@@ -53,7 +53,7 @@
 //              Everything; past HEAP_ENDED_MB with its finished career), a save over 2 MB
 //   ending     the pass never reached the ending (it stopped, or the autopilot fell short):
 //              its summary line says NEVER REACHED THE ENDING, report.json `ended: false`;
-//              while the autopilot's fleets don't reach 2.3's strength (258), the end is 2.3 Earth's Armada,
+//              while the autopilot's fleets don't reach 2.4's strength (258), the end is 2.4 Earth's Armada,
 //              where the autopilot is stopped (`ended: "wall"`)
 // It writes `<out>/report.json`, one PNG per moment in `<out>/<seed>-<width>-<theme>/`, and
 // `<out>/contact-<seed>-<width>-<theme>.png` (a contact sheet of that pass). Exits 1 on any
@@ -1740,7 +1740,7 @@ async function pass(seed, width, theme, others = []) {
       heapBeforeEnd = heap.length;
       const t0 = Date.now();
       await page.autopilot('end');
-      // The autopilot's fleets don't reach half of wave 1's strength (258): 2.3 Earth's Armada is the
+      // The autopilot's fleets don't reach half of wave 1's strength (258): 2.4 Earth's Armada is the
       // wall the autopilot plays against until its budget (~8 minutes of falls in the page;
       // 227). Reaching it is the game's end for now: the autopilot is stopped there.
       const WALL = 'qearths_armada';

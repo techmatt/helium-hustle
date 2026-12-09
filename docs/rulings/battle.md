@@ -127,7 +127,8 @@ battle model: [ui/battle.md](../ui/battle.md).
 - **Shipments raise shipyard output (Matt, Dec 5; 270; [rules/production.md](../rules/production.md)).**
   Shipyard output × (1 + 0.25 × L / (L + half)), L this timeline's launches, each weighted by
   how full the pad was (a full pad counts 1). A bonus, never required; Promote and market
-  prices don't affect it. Shown as its own line in the Space panel's Shipyard output
+  prices don't affect it. Since 299 it is Feed the Yards' reward: nothing, line hidden, until
+  then. Shown as its own line in the Space panel's Shipyard output
   breakdown. *(default, 270)* `half` is 60, half a skilled player's weighted timeline-1 end
   total (the sim's skilled player ends timeline 1 near 100-135, 4 seeds; the midpoint count
   itself was not read),

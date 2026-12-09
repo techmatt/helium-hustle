@@ -21,7 +21,8 @@ boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildi
   Construction's cut takes it to ×1.55. Ice is meant to run short, so buying ice or
   propellant becomes a steady expense.
 - **Proving Grounds' price growth (Matt, Dec 5; 269).** ×1.1 a copy (was flat); land stays
-  its main cost (277: 4 land, was 8, and 600 credits).
+  its main cost (Matt, Dec 8; 299: 8 land, was 4 since 277, and 600 credits; land should
+  limit how many you build).
 - **Earth Tech's building growth cut (Matt, Dec 5; 269).** A node at Industry row 2 takes
   0.05 off every building's price growth (×1.5 → ×1.45), for each building whose growth is
   above ×1.1, but not Proving Grounds or once-only buildings. Assembly Lines, which sat on that

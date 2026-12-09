@@ -301,6 +301,9 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         seen_events: c.seen_events,
         completed_quests: c.completed_quests,
         started_quests: c.started_quests,
+        skipped_quests: c.skipped_quests,
+        // 299: a setting, kept through falls.
+        excess_off: c.excess_off,
         completed_sub_objectives: c.completed_sub_objectives,
         achievements: c.achievements,
         // 282: the flags are the player's standing orders, kept with the achievements.

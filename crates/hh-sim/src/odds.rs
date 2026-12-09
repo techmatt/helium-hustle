@@ -39,7 +39,8 @@ pub struct Start {
 /// no longer has (281's `fortune`) are dropped, each named once on stderr, so kept starts
 /// from an earlier revision still load (`BattleStart` itself refuses unknown fields).
 fn read_starts(text: &str) -> Result<Vec<Start>, serde_json::Error> {
-    let known = serde_json::to_value(BattleStart::mock(Vec::new(), hh_core::Fx::ONE, 0))?;
+    // `endless` (299) serializes only when set: the mock sets it so it counts as known.
+    let known = serde_json::to_value(BattleStart { endless: true, ..BattleStart::mock(Vec::new(), hh_core::Fx::ONE, 0) })?;
     let known = known.as_object().map(|o| o.keys().cloned().collect::<Vec<_>>()).unwrap_or_default();
     let mut raw: Vec<serde_json::Value> = serde_json::from_str(text)?;
     let mut dropped = std::collections::BTreeSet::new();
@@ -155,6 +156,9 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                 let mut f = s.fight.clone();
                 f.wave = w;
                 f.start.wave = w;
+                // The fit measures one wave as it would play in any timeline: timeline 1's
+                // repeats of wave 1 (299) are not part of it.
+                f.start.endless = false;
                 // The ratio at the fleet as it was, then the count that comes nearest `t`.
                 let r0 = summarize(&game, &f).ratio.to_f64();
                 if r0 <= 0.0 {

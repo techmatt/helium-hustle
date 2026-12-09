@@ -701,6 +701,9 @@ impl Generalist {
             target.and_then(|t| v.building(t)).map(|b| b.cost.clone()).unwrap_or_default();
         // The table's project, while open, comes first: the objective's waits for it.
         let first = self.table_project(v);
+        // 299: once the Ships group is open, its cheapest class is funded beside the rest,
+        // from what the objective's project doesn't still need (none while the table's runs).
+        let ship = if first.is_none() { ship_project(v) } else { None };
         // (The objective's project leaves the target's credits: under a project the target
         // is something the run needs (a processor, a bottleneck's maker, a cost's maker), and
         // taking its credits once stalled a run short of its pad. The table's project comes
@@ -712,14 +715,16 @@ impl Generalist {
             v.research.iter().filter(|r| researchable(r)).map(|r| r.cost).min().unwrap_or(Fx::ZERO)
         };
         let mut acts = Vec::new();
-        for x in v.projects.iter().filter(|x| x.unlocked && !x.completed) {
+        // A repeatable row (299: only the Ships group's classes) stays open after a completion.
+        for x in v.projects.iter().filter(|x| x.unlocked && (!x.completed || x.repeatable)) {
             let ours = match first {
                 Some(id) => id == x.id,
                 None => matches!(aim, Aim::Project(id) if id == x.id),
             };
             let side = first.is_none() && side == Some(x.id);
+            let shipping = ship == Some(x.id);
             for (res, need) in &x.costs {
-                let ours = ours || (side && !objective_needs.contains(&res));
+                let ours = ours || ((side || shipping) && !objective_needs.contains(&res));
                 let paid = x.progress.get(res).copied().unwrap_or(Fx::ZERO);
                 let most = x.max_rates.get(res).copied().unwrap_or(Fx::ZERO);
                 let mut hold = want.get(res).copied().unwrap_or(Fx::ZERO);
@@ -738,11 +743,11 @@ impl Generalist {
                 } else {
                     Fx::ZERO
                 };
-                // The rank-5 project's credits: at least `fund_share` of the credits earned a
-                // day, as Fund takes its share of the steps (from what is left over alone,
-                // growth spent every credit first: 4133's Power Exchange never got more than 440
-                // of its 2,000 credits in a timeline).
-                if side && ours && res == "credits" && paid < *need && amount(v, res) > Fx::ZERO {
+                // The rank-5 project's credits, and the ship's (299): at least `fund_share` of
+                // the credits earned a day, as Fund takes its share of the steps (from what is
+                // left over alone, growth spent every credit first: 4133's Power Exchange never
+                // got more than 440 of its 2,000 credits in a timeline; a ship, one a timeline).
+                if (side || shipping) && ours && res == "credits" && paid < *need && amount(v, res) > Fx::ZERO {
                     let share = (self.income.rate * Fx::from_int(self.fund_share) / Fx::from_int(100)).max(Fx::ZERO);
                     rate = rate.max(share).min(most);
                 }

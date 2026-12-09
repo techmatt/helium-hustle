@@ -47,6 +47,15 @@ pub fn points_per_year(r: &Rules, g: &GameState) -> Fx {
 /// The modifier key the launches' factor joins (270): Earth production's level multipliers.
 pub const LAUNCH_KEY: &str = "earth_production_mult";
 
+/// The career flag Feed the Yards' completion sets (299): until then launches give shipyard
+/// output nothing, and the Space screen hides the launches' line.
+pub const LAUNCH_BONUS_FLAG: &str = "yards_fed";
+
+/// Launches raise shipyard output (299): Feed the Yards is done, for good.
+pub fn launches_count(g: &GameState) -> bool {
+    g.career.flags.contains(LAUNCH_BONUS_FLAG)
+}
+
 /// Shipments build Earth's industry (270): Earth production's factor from this timeline's
 /// launches `L` (each weighted by how full its pad was: `shipments::launch`),
 /// `1 + launch_bonus_max × L / (L + launch_bonus_half)`. A source of `earth_production_mult`
@@ -54,6 +63,9 @@ pub const LAUNCH_KEY: &str = "earth_production_mult";
 /// touch it.
 pub fn launch_factor(r: &Rules, g: &GameState) -> Fx {
     let Some(t) = g.saga.timeline.as_ref() else { return Fx::ONE };
+    if !launches_count(g) {
+        return Fx::ONE;
+    }
     let p = &r.p.scouts;
     let l = t.launches;
     if l <= Fx::ZERO {
@@ -74,7 +86,12 @@ pub fn ship_tech(r: &Rules, g: &GameState) -> Fx {
 pub fn levers(r: &Rules, g: &GameState) -> Option<crate::state::FightLevers> {
     let t = g.saga.timeline.as_ref()?;
     let shipyard = crate::modifiers::modifier(r, g, "earth_production_mult");
-    let launches = (Fx::ONE + r.p.scouts.launch_bonus_max) / launch_factor(r, g);
+    // Before Feed the Yards (299) launches give nothing, and their headroom isn't shown.
+    let launches = if launches_count(g) {
+        (Fx::ONE + r.p.scouts.launch_bonus_max) / launch_factor(r, g)
+    } else {
+        Fx::ONE
+    };
     let ship_tech = ship_tech(r, g);
     Some(crate::state::FightLevers {
         alert_fill: fill(r, &t.swarm).min(Fx::ONE),

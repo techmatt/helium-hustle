@@ -3,7 +3,8 @@
 Projects are large builds funded a little each day: the player sets, per project and
 resource, how much the project takes per day, and it completes once every cost is paid.
 A row's scope says how long its progress and completions last. Funding drains after
-programs and buildings run, step 8 of [the day](README.md#the-day).
+programs and buildings run, step 8 of [the day](README.md#the-day). The Ships group and
+excess production funding projects: [projects-ships.md](projects-ships.md).
 
 ## Rules
 
@@ -20,7 +21,7 @@ Funding rates always live in the run: every project's rates are zero at the star
 run, so a `timeline` project must be funded again after a retirement (its progress stays).
 
 **Unlocked** (fundable): its `unlock` holds, and it is not done (a repeatable project is
-never done). `unlock` is an events condition ([events.md](events.md), *Conditions*; `all_of`
+never done). `unlock` is an events condition ([events-conditions.md](events-conditions.md); `all_of`
 is refused), so one set of conditions serves quests and projects. Today's rows use:
 
 | `unlock` | Holds when |
@@ -31,6 +32,7 @@ is refused), so one set of conditions serves quests and projects. Today's rows u
 | `research_completed` | the item is bought this run ([research.md](research.md)) |
 | `flag_set` | the flag holds: a career flag, or a live `flag` reward's (below) |
 | `earth_tech` | the timeline holds the Earth Tech upgrade or picked part `tech` (every project a row opens: [earth_tech_rows.md](earth_tech_rows.md)) |
+| `all_now` | the Ships group (299): Earth's Armada active or done, and `earth_builds` (Earth builds the class this timeline) or AEGIS's `earth_tech` |
 
 **Cost and the most a day.** The first completion costs `costs`. A repeatable row
 (`repeat: {cost_growth}`) multiplies every cost by `cost_growth` once per completion so
@@ -78,8 +80,8 @@ at 0), and `n` times each starting building; the others live once (no row repeat
   every run while live ([research.md](research.md)).
 - `earth_tech_per_day`: `amount` × completions a day to Earth Tech `track` while it is
   open, gap days too, not counted as made ([earth_tech.md](earth_tech.md); 248).
-- `ship`: one warship of type `ship` joins the timeline's fleet at Earth at completion,
-  once, not rebuilt if lost ([scouts.md](scouts.md); 248, AEGIS).
+- `ship`: one warship of type `ship` joins the timeline's fleet at Earth at each
+  completion (a repeatable row's every one, 299), not rebuilt if lost ([scouts.md](scouts.md); 248, AEGIS).
 - `boredom_modifiers`: `base_rate_mult` multiplies boredom growth (stacking as a
   multiplier, [boredom.md](boredom.md)); `command_boredom` replaces the named commands' flat
   boredom per execution ([commands.md](commands.md)).
@@ -136,13 +138,11 @@ capped at its resource's most); a project not open (or completed) makes it fail
 
 ## Content
 
-`content/projects.json`: 23 rows (the Dyson Sphere among them: draft, [timeline.md](timeline.md)),
-all `timeline` but three `forever`: Fringe's starting science, Bootstrap (293, Fringe R4 since 295: 25,000
-credits, 2,500 science, 1,000 circuits, half R9's; its `bootstrap` flag:
+`content/projects.json`: 31 rows (eight Ships-group classes: [projects-ships.md](projects-ships.md); the Dyson Sphere: draft, [timeline.md](timeline.md)),
+all `timeline` but three `forever`: Fringe's starting science, Bootstrap (293, Fringe R4 since 295; its `bootstrap` flag:
 [programs-verbs.md](programs-verbs.md)) and, since 278, Conditional Logic
 (program unlocks last a lifetime). Each has `scope`, `unlock`, `costs`,
-`rewards` (none repeats yet; no row has `min_days`); names and descriptions are the Godot
-placeholders but for the draft rows (049): Conditional Logic (1,000 credits and 500 science;
+`rewards` (only the Ships group's classes repeat; no row has `min_days`). Draft rows (049): Conditional Logic (1,000 credits and 500 science;
 its reward the `logic_if` flag that opens `if`, [programs.md](programs.md)) and the
 Deep Space Telescope, Act 1's capstone (offered once quest 1.7 is active; its first
 completion completes 1.7 and ends Act 1's one run, [career.md](career.md); rebuilt each

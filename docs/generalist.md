@@ -5,7 +5,7 @@ split from [agents.md](agents.md) in 272: casual, medium and skilled are it at o
 the live autoplayer plays it in wasm (`live::spec`; its `acts=9` changes nothing for it).
 Heuristic: nothing searched or stored. Its **objective** is the main quest's next step read
 from the quest's condition (a building, a cargo, trade credits, a rank, a project). In Act 2,
-while the quest asks for nothing it can work on (2.3 Earth's Armada's fleet share, 2.4's wave),
+while the quest asks for nothing it can work on (2.4 Earth's Armada's fleet share, 2.5's wave),
 a run plays for rank 5 on its committed axis instead (272, below). At each look:
 
 - **Builds**, the first that applies (the full order: the module doc of
@@ -94,6 +94,12 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
   project outlasts a building about 15 times), and on once paid into, whatever it pays that day.
   Its credits come at no less than `fund_share` of the credits earned a day: from leftovers
   alone growth took them all (seed 4133's Exchange: never past 440 of 2,000 in a timeline).
+  **Ships** (299): once the Ships group is open and the table's project is not, the cheapest
+  open repeatable class (its whole price at buy prices; `view::ship_project`) is funded the
+  same way, from what the objective's project doesn't still need, its credits at no less than
+  `fund_share` of the credits earned a day, every completion again (fresh seeds 4211-4214:
+  see experiments/results/299_ships_quests_excess_prose/).
+  Excess funding stays on (the default): what its caps would cut funds open projects.
 - **Cortex:** points along the table's path; a Theorem when Axioms allow.
 - **Retires** when nothing has moved (buildings, research, projects, scores, science, Earth
   Tech sent) for `stale_days`; labs and Fund move those most looks, so boredom ends most runs.

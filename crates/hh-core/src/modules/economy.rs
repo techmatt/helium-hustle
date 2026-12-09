@@ -519,11 +519,23 @@ pub fn kept(r: &Rules, g: &GameState, resource: &str) -> Fx {
 /// one-off transfer's excess (a start grant, pad returns, rewards) stays, with no decay
 /// (267). Boredom and energy over their caps are cut to them ([`hard_capped`]). What is cut is
 /// today's overflow. Anything below zero (an upkeep tolerance) is lifted to zero.
+///
+/// 299: what each stock would lose is read first (`keep`, before any take changes today's
+/// stock), and goes first to projects (`projects::fund_excess`), then to the Lunar Power
+/// Exchange's sale; the clamp cuts what is left.
 pub fn clamp(r: &Rules, g: &mut GameState) {
-    sell_excess(r, g);
     let ids: Vec<String> = g.run.resources.keys().cloned().collect();
+    let keeps: BTreeMap<String, Fx> = ids.iter().map(|id| (id.clone(), kept(r, g, id))).collect();
+    let over: BTreeMap<String, Fx> = keeps
+        .iter()
+        .map(|(id, keep)| (id.clone(), (g.amount(id) - *keep).max(Fx::ZERO)))
+        .filter(|(_, v)| *v > Fx::ZERO)
+        .collect();
+    super::projects::fund_excess(r, g, &over);
+    sell_excess(r, g, &keeps);
     for id in ids {
-        let keep = kept(r, g, &id);
+        // A stock with nothing over read now (credits the sale just paid included).
+        let keep = if over.contains_key(&id) { keeps[&id] } else { kept(r, g, &id) };
         let v = g.run.resources.get_mut(&id).expect("listed");
         if *v > keep {
             let over = *v - keep;
@@ -542,10 +554,11 @@ pub fn clamp(r: &Rules, g: &mut GameState) {
 /// 283: each completed project's `sell_excess` (the Lunar Power Exchange) sells what the
 /// clamp is about to cut of its resource at its own price, as income under its name
 /// (`project:<id>`); credits' own clamp follows.
-fn sell_excess(r: &Rules, g: &mut GameState) {
+fn sell_excess(r: &Rules, g: &mut GameState, keeps: &BTreeMap<String, Fx>) {
     let sales: Vec<(&'static str, &'static str, Fx)> = super::projects::sell_excess(g);
     for (project, resource, price) in sales {
-        let over = g.amount(resource) - kept(r, g, resource);
+        let keep = keeps.get(resource).copied().unwrap_or_else(|| kept(r, g, resource));
+        let over = g.amount(resource) - keep;
         if over > Fx::ZERO {
             super::attention::produce(r, g, &format!("project:{project}"), CREDITS, over * price);
         }

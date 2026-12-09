@@ -181,7 +181,10 @@ fn fight(r: &Rules, g: &mut GameState, wave: u32) -> Day {
     let levers = super::scouts::levers(r, g);
     let t = g.saga.timeline.as_mut().expect("arrived");
     let rank = super::scouts::rank(r, t.swarm.intel);
+    // 299: timeline 1's loss is certain: its wave 1 comes again until the fleet is gone.
+    let endless = t.number == 1 && wave == 1;
     let start = BattleStart {
+        endless,
         ships: t.swarm.ships.iter().map(|w| w.kind.clone()).collect(),
         hull: t.swarm.ships.iter().map(|w| w.hull * tech).collect(),
         combat_strength,

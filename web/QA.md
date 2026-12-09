@@ -63,7 +63,7 @@ Per pass:
   pad, 10-day jumps to the first burst, its line, the card, tracker and pools against
   Launch Pads' Markets, ~15 s). A career short of Friends in High Places is played
   on by the autopilot's quest step; after the scenarios its *end* (`window.hhDebug`) plays
-  on until 2.3 Earth's Armada (~30 s; the autopilot's fleets don't reach its strength, so it
+  on until 2.4 Earth's Armada (~30 s; the autopilot's fleets don't reach its strength, so it
   is stopped there: `ended: "wall"`) and every later-act panel is audited. The late panels again in the other theme; every
   building's card (`?all-cards`) in both. Cards with placeholder art are not findings.
 

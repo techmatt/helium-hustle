@@ -165,11 +165,12 @@ fn proving_grounds_after_their_research_add_earth_tech_and_credits() {
     let before = sum(&g);
     r.advance(&mut g, 1);
     let v = r.view(&g).earth_tech.unwrap();
-    assert_eq!(v.from_proving_grounds, f("2"), "its Earth Tech");
+    let per_day = row.produces["earth_tech_points"];
+    assert_eq!(v.from_proving_grounds, per_day, "its Earth Tech");
     // Split three ways with none lost; Earth Tech made counts what was sent, not passive.
     let gained = g.saga.timeline.as_ref().unwrap().earth_tech_made - made;
-    assert_eq!(gained, f("2"));
-    assert_eq!(sum(&g) - before, r.p.earth_tech.passive_per_day.mul_int(3) + f("2"), "every share reaches a track");
+    assert_eq!(gained, per_day);
+    assert_eq!(sum(&g) - before, r.p.earth_tech.passive_per_day.mul_int(3) + per_day, "every share reaches a track");
     assert_eq!(g.amount("credits") - credits, f("0.5"), "its rent");
     assert!(g.amount("science") <= science, "it makes no science");
 }
@@ -547,6 +548,9 @@ fn the_capstones_end_each_track_and_do_what_they_say() {
     assert_eq!(g.run.ideology.get("nationalist").copied().unwrap_or(Fx::ZERO), -cross, "half the cross-penalty");
     // Space: AEGIS joins the fleet once its project completes.
     let aegis = c.project("aegis").unwrap();
+    // 299: in the Ships group, so Earth's Armada must have started too.
+    assert!(!crate::modules::projects::unlocked(&r, &g, aegis), "not before Earth's Armada");
+    g.career.completed_quests.insert("qearths_armada".into());
     assert!(crate::modules::projects::unlocked(&r, &g, aegis));
     let n = g.saga.timeline.as_ref().unwrap().swarm.ships.len();
     for (res, amt) in &aegis.costs {
@@ -555,6 +559,10 @@ fn the_capstones_end_each_track_and_do_what_they_say() {
     for res in aegis.costs.keys() {
         let rate = crate::modules::projects::max_rate(&r, &g, aegis, res);
         r.apply(&mut g, &Action::SetProjectRate { project: "aegis".into(), resource: res.clone(), rate }).unwrap();
+        // 299: 75,000 credits outlast a run at the funding cap, so all but a few days' worth
+        // is paid in already (a retirement would clear the rates).
+        let cost = crate::modules::projects::cost(&r, &g, aegis, res);
+        g.career.projects.progress.entry("aegis".into()).or_default().insert(res.clone(), cost - rate.mul_int(5));
     }
     let mut days = 0;
     while !crate::modules::projects::completed(&g, "aegis") && days < 3000 {

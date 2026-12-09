@@ -59,6 +59,21 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   reward is owned and running (every building count includes it) but outside the price
   curve and the average price paid, and sells for no refund
   ([rules/projects.md](../rules/projects.md), *Rewards*).
+- **Player-built ships (Matt, Dec 8; 299).** One repeatable project per warship class in a
+  collapsible Ships group: a flat price (no growth), each completion one ship of that class in
+  the timeline's fleet, offered while Earth can build the class this timeline. Built on the
+  Moon, no building needed, apart from Shipyard output. The group opens when Earth's Armada
+  starts and stays open for good (every later timeline from day 0); progress, counts and ships
+  are the timeline's. AEGIS moves into it at 75,000 credits, still once a timeline and the
+  dearest project. Costs are placeholders, about proportional to strength: at first a run
+  builds about one. *(defaults, 299)* AEGIS needs both Armada's start and its Earth Tech row;
+  funding caps unchanged (days at the cap: [rules/projects-ships.md](../rules/projects-ships.md)).
+- **Excess production funds projects (Matt, Dec 8; 299).** One global checkbox, "Send excess
+  production to projects", on by default and kept through retirements and falls. What the cap
+  would cut goes to open projects needing it, funded ones first, then the rest top to bottom;
+  never below the cap; the daily limit covers set rates and excess together; credits and
+  science (no cap) only by set rates. The card shows it and counts it in "Done in N days".
+  *(default, 299)* Projects take the excess before the Lunar Power Exchange sells it.
 - **Retirement gap (2026-11-21).** Retirement opens a gap (placeholder length) simulated
   day by day, unseen at Act 1's end (no calendar yet), in which only slow systems run: ideology decays
   proportionally toward zero (one half-life for all three axes, placeholder

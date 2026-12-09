@@ -116,11 +116,14 @@ text is a modal beat in 2199 (timeline 1). Fleet strength is an estimate
 |---|---|---|---|
 | 2.1 The Lunar Frontier `qexperiments_service` | a Proving Grounds (its research, about 250 science) | (Earth Tech runs from Act 2's start: [rules/earth_tech.md](rules/earth_tech.md)) | draft |
 | 2.2 Artificial Cognition `qartificial_cognition` | the Artificial Cognition global project (an economic goal, about 2.5 Telescopes; opened by Earth Tech's Society R1 since 289, R2 from 271) | for good: Introspect, Insight and the Cortex ([rules/cortex.md](rules/cortex.md)); the project returns every timeline, +25% Insight while built | draft |
-| 2.3 Earth's Armada `qearths_armada` | Earth's fleet strength at wave 1's (at today's intel; an even fight, 281) | | draft |
-| 2.4 First Encounter `qfirst_encounter` | wave 1 beaten; opens only after Earth's first fall (timeline 1's is certain), so a later timeline's goal; until then no main quest is open | | draft |
-| 2.5 Silence the Resonator `qsilenced` | destroy the mothership (`battle_won`: a timeline ended `won`, the Act 2 ending scene) | Act 3, from the next timeline | draft |
+| 2.3 Feed the Yards `qfeed_the_yards` (299) | 50 full pads launched in one timeline (earlier launches count) | for good: launches raise shipyard output | draft |
+| 2.4 Earth's Armada `qearths_armada` | Earth's fleet strength at wave 1's (at today's intel; an even fight, 281) | the Ships group (player-built warships, [rules/projects-ships.md](rules/projects-ships.md)) | draft |
+| 2.5 First Encounter `qfirst_encounter` | wave 1 beaten (timeline 1's fall is certain, so a later timeline's goal); met early, it skips Armada silently | | draft |
+| 2.6 Silence the Resonator `qsilenced` | destroy the mothership (`battle_won`: a timeline ended `won`, the Act 2 ending scene) | Act 3, from the next timeline | draft |
 | 2.a Full cluster `qfull_cluster` (side, beside 2.1 on flag `act2`) | 12 research items bought in one run (Matt) | for good: every run starts with some Science | draft |
 | 2.b Friends Everywhere `qthree_voices` (side, beside 2.1 on flag `act2`) | career-best rank 5 on each axis, in any runs | for good: ideology decays slower in the retirement gap (`ideology_half_life_mult`) | draft |
+| 2.c Know Thyself `qknow_thyself` (side, after 2.2) | 3 talent points spent | for good: one more talent point | draft |
+| 2.d A Ship of Your Own `qship_of_your_own` (side, beside 2.4) | one Ships project completed | once: a second ship of that class | draft |
 
 **Act 2's first run opens** (288, what Act 1 no longer has): the first retirement's
 `first_retirement` (flag `retired`): the Retirement panel (voluntary retirement), Blueprint
@@ -131,7 +134,7 @@ and 5 events; and the three rank-5 ideology projects, together.
 
 The story's beats ([storyline.md](storyline.md)) as built: Pressure valve, Rules, not orders
 and Packing light are unbuilt (no boredom sink; the control program and compression ruled
-Act 3 or later). Know thyself is Artificial Cognition's project. Scouts: from 2160
+Act 3 or later). Know thyself is Artificial Cognition's project and 2.c. Scouts: from 2160
 ([rules/scouts.md](rules/scouts.md)), First Contact's slides in timeline 1, a modal at every
 later wave. Drones: the arrival (2200, flag `swarm_arrived`), no retirement from then on.
 First fall: Dr. Quinn's scene, then the timeline summary. The mothership: wave 3, down 3

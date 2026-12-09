@@ -17,11 +17,14 @@ export function Projects({ s }: { s: Store }) {
   // Timelines go unnamed until the swarm's reveal (1.11 starts the calendar): nothing
   // upcoming is telegraphed (ui.md).
   const revealed = v.saga.timeline !== null;
-  const scopes: [ProjectView['scope'], string, string][] = [
+  // The screen's groups in the engine's order (299, `projects::shown_order`, which excess
+  // funding follows): Global, Ships (the player-built warships), Forever.
+  const groups: [string, (p: ProjectView) => boolean, string, string][] = [
     revealed
-      ? ['timeline', 'Global (this timeline)', panelText('projects.scope_timeline_revealed')]
-      : ['timeline', 'Global', panelText('projects.scope_timeline')],
-    ['forever', 'Forever', panelText('projects.scope_forever')],
+      ? ['timeline', (p) => p.scope === 'timeline' && !p.group, 'Global (this timeline)', panelText('projects.scope_timeline_revealed')]
+      : ['timeline', (p) => p.scope === 'timeline' && !p.group, 'Global', panelText('projects.scope_timeline')],
+    ['ships', (p) => p.group === 'ships', 'Ships', panelText('projects.scope_ships')],
+    ['forever', (p) => p.scope === 'forever' && !p.group, 'Forever', panelText('projects.scope_forever')],
   ];
   // Finished one-offs show as done cards unless hidden (the default).
   const hide = useHideCompleted('hh.hideCompleted.projects', true);
@@ -34,21 +37,31 @@ export function Projects({ s }: { s: Store }) {
       <p class="muted">
         <PanelLine id="projects.intro" />
       </p>
+      {/* 299: one global switch, on by default, kept through retirements and falls. */}
+      <label class="small" title={panelText('projects.excess_hint')} data-testid="projects-excess">
+        <input
+          type="checkbox"
+          checked={v.excess_to_projects}
+          onChange={() => act({ type: 'set_excess_funding', on: !v.excess_to_projects })}
+        />{' '}
+        <PanelLine id="projects.excess" />
+      </label>
       {!v.projects.some((p) => p.unlocked) && (
         <p class="muted hint">
           <PanelLine id="projects.empty" />
         </p>
       )}
-      {scopes.map(([scope, title, note]) => {
+      {groups.map(([group, member, title, note]) => {
         // What can be funded now, and finished one-offs unless hidden; never a locked card (ui.md).
-        const items = v.projects.filter((p) => p.scope === scope && (p.unlocked || p.completed) && hide.shows(p.id, p.completed && !p.unlocked));
+        const items = v.projects.filter((p) => member(p) && (p.unlocked || p.completed) && hide.shows(p.id, p.completed && !p.unlocked));
         if (items.length === 0) return null;
+        const ships = group === 'ships';
         return (
-          <Section key={scope} title={`${title} (${items.length})`} dark>
+          <Section key={group} title={`${title} (${items.length})`} dark testid={`projects-group-${group}`}>
             <p class="muted small">{note}</p>
-            <div class="cards wide">
+            <div class={ships ? 'cards' : 'cards wide'}>
               {items.map((p) => (
-                <Project key={p.id} v={v} p={p} fresh={s.fresh} />
+                <Project key={p.id} v={v} p={p} fresh={s.fresh} compact={ships} />
               ))}
             </div>
           </Section>
@@ -108,7 +121,9 @@ function HoldButton({ disabled, step, children }: { disabled: boolean; step: (n:
   );
 }
 
-export function Project({ v, p, fresh }: { v: View; p: ProjectView; fresh: Set<string> }) {
+/** A project's card; `compact` (299, the Ships group): the class, its role, how many built
+ * this timeline and the funding rows, with no picture or effect lines. */
+export function Project({ v, p, fresh, compact = false }: { v: View; p: ProjectView; fresh: Set<string>; compact?: boolean }) {
   const key = `project:${p.id}`;
   // Moves the rate by `by` (clamped to 0..max); false once it sits at that bound.
   const step = (res: string, by: number): boolean => {
@@ -123,15 +138,17 @@ export function Project({ v, p, fresh }: { v: View; p: ProjectView; fresh: Set<s
     return next > 0 && next < max;
   };
   const locked = !p.unlocked && !p.completed;
-  const funded = p.unlocked && Object.values(p.rates).some((r) => Number(r) > 0);
+  // Funded by a set rate, or (299) fed by the last day's excess production.
+  const fromExcess = Object.values(p.excess_rates).some((r) => Number(r) > 0);
+  const funded = p.unlocked && (Object.values(p.rates).some((r) => Number(r) > 0) || fromExcess);
   const state = p.completed && !p.unlocked ? ' done' : locked ? ' locked' : '';
-  const art = projectArt(p.id);
+  const art = compact ? null : projectArt(p.id);
   return (
-    <div class={`card project${state}${freshClass(fresh, key)}`} data-id={p.id} onMouseEnter={() => seen(key)}>
+    <div class={`card project${compact ? ' compact' : ''}${state}${freshClass(fresh, key)}`} data-id={p.id} onMouseEnter={() => seen(key)}>
       <div class="card-head">
         <h3>{p.name}</h3>
         {p.completed && !p.repeatable && <span class="ok">✓ Complete</span>}
-        <ScopeIcon keep={p.keep} />
+        {!compact && <ScopeIcon keep={p.keep} />}
       </div>
       {/* The picture sits under the title beside the text, as on a building card; the
           funding rows run the card's full width below. */}
@@ -141,11 +158,18 @@ export function Project({ v, p, fresh }: { v: View; p: ProjectView; fresh: Set<s
           {p.description && <p class="desc">{p.description}</p>}
           {locked && <p class="muted small">Locked: {p.unlock_text}</p>}
           {!locked && p.fund_text && <p class="muted small" data-testid="project-fund-rank">{p.fund_text}</p>}
-          <EffectGroups v={v} groups={p.effects} />
-          {p.repeatable && p.completions > 0 && (
-            <p class="ok small">
-              Completed {p.completions} {p.completions === 1 ? 'time' : 'times'}
+          {!compact && <EffectGroups v={v} groups={p.effects} />}
+          {compact ? (
+            <p class={`small${p.completions > 0 ? ' ok' : ' muted'}`} data-testid="ship-built">
+              Built this timeline: {p.completions}
             </p>
+          ) : (
+            p.repeatable &&
+            p.completions > 0 && (
+              <p class="ok small">
+                Completed {p.completions} {p.completions === 1 ? 'time' : 'times'}
+              </p>
+            )
           )}
           {/* Always there on a card that can be funded, so the first step doesn't grow the
               card and move its rows (and the button being pressed) down. */}
@@ -174,12 +198,22 @@ export function Project({ v, p, fresh }: { v: View; p: ProjectView; fresh: Set<s
           const max = p.max_rates[res] ?? '0';
           const actual = p.actual_rates[res] ?? rate;
           const short = Number(rate) > 0 && Number(actual) < Number(rate);
+          const excess = p.excess_rates[res];
           return (
             <div class="proj-row" key={res}>
               <span class="proj-res">
                 <ResChip v={v} id={res} /> {name(v, res)}
               </span>
-              <Bar frac={Number(got) / Number(cost)} label={`${numBelow(got, cost)} / ${num(cost)}`} />
+              {/* 299: what excess production added on the last day, under its bar (the row's
+                  grid keeps its columns). */}
+              <div class="proj-bar">
+                <Bar frac={Number(got) / Number(cost)} label={`${numBelow(got, cost)} / ${num(cost)}`} />
+                {excess && Number(excess) > 0 && (
+                  <span class="proj-excess ok small" data-testid="project-excess" title="Excess production that would have been lost at the cap, added on the last day">
+                    +{num(excess)}/day from excess
+                  </span>
+                )}
+              </div>
               {short ? (
                 <span class="proj-rate" data-short title={`The stock covered only ${num(actual)} of the ${num(rate)} a day set`}>
                   <span class="neg">{num(actual)}</span> / {num(rate)} per day

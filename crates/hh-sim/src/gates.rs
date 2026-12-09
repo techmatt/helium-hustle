@@ -26,6 +26,8 @@ fn unlock(u: &Unlock) -> String {
             )
         }
         Unlock::Modifier { key, value } => format!("modifier {key} x{value}"),
+        Unlock::TalentPoints { count } => format!("talent points +{count}"),
+        Unlock::BonusShip => "bonus ship".to_string(),
     }
 }
 

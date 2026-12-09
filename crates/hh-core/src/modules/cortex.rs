@@ -161,12 +161,14 @@ pub fn points(r: &Rules, g: &GameState) -> Points {
     p
 }
 
-/// The points beyond Insight's that the Cortex's unlock gives (290).
+/// The points beyond Insight's that the Cortex's unlock gives (290), and (299) completed
+/// quests' `talent_points` (Know Thyself's one), each for good.
 pub fn bonus_points(r: &Rules, g: &GameState) -> u32 {
+    let quests = super::events::talent_points(g);
     if unlocked(g) {
-        r.p.cortex.unlock_points
+        r.p.cortex.unlock_points + quests
     } else {
-        0
+        quests
     }
 }
 

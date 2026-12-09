@@ -415,6 +415,12 @@ fn launches_build_earths_industry() {
         let v = r.view(g).swarm.into_inner().unwrap();
         v.production_mult_parts.iter().find(|x| x.label.starts_with("Shipments")).map(|x| x.amount)
     };
+    // 299: before Feed the Yards launches give nothing and the line is hidden.
+    g.saga.timeline.as_mut().unwrap().launches = p.launch_bonus_half;
+    assert_eq!(scouts::launch_factor(&r, &g), Fx::ONE, "no bonus before Feed the Yards");
+    assert_eq!(line(&g), None, "no shipments line before Feed the Yards");
+    g.saga.timeline.as_mut().unwrap().launches = Fx::ZERO;
+    g.career.flags.insert(scouts::LAUNCH_BONUS_FLAG.into());
     assert_eq!(line(&g), Some(Fx::ONE), "the breakdown's shipments line, ×1 before any launch");
     // A half-full pad's launch counts half.
     let cap = crate::modules::shipments::pad_capacity(&r, &g);

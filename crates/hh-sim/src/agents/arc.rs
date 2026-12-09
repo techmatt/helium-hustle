@@ -35,7 +35,7 @@ pub fn act(p: &mut Player) {
         return;
     }
     // Earth Tech: Act 2 leaves it alone (funnel 0, only 2.1's one Proving Grounds: 224, 258);
-    // from Act 3 (2.5 Silence the Resonator done: 3.1, 3.2 and 4.1 ask for Earth Tech made) it ticks Fringe alone, sends
+    // from Act 3 (2.6 Silence the Resonator done: 3.1, 3.2 and 4.1 ask for Earth Tech made) it ticks Fringe alone, sends
     // half its science and builds Proving Grounds. (Fringe itself opens in Act 2 since 248.)
     let act3 = p.view().completed_quests.contains(&"qsilenced");
     let fringe_open = act3

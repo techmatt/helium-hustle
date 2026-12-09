@@ -104,8 +104,11 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   **Artificial Cognition** (a global project, sized as a deliberate economic goal; its first
   completion opens Introspect and the Cortex for good, replacing Earth Tech's Introspection
   row; back every later timeline, rebuilt it boosts the Cortex: placeholder Insight +25%),
+  **Feed the Yards** (299: 50 full pads launched in one timeline, earlier launches counting, set
+  from a timeline 1 read: the generalist has 0 when it opens in 2177; its reward, for good, is the
+  shipments bonus to shipyard output, which gives nothing and hides its line until then),
   **Earth's Armada** (Earth's fleet strength a share of the first wave's: placeholder; since 281 all of it, an even fight on 278's
-  estimate, about where half fell on the old one),
+  estimate, about where half fell on the old one; since 299 it opens the Ships group),
   **First Encounter** (beat wave 1; opens after the first fall, so timeline 2+'s goal),
   **Silence the Resonator** (destroy the mothership; ends Act 2). **Wave achievements (Matt,
   Dec 7; 290; placeholders):** wave 1 beaten gives +1,000 credits on the first run of later
@@ -123,6 +126,18 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   about 100 (a pure rescale: ratios, odds and outcomes unchanged); no main quest open between Earth's Armada and timeline 1's fall; quest ids
   `qexperiments_service` and `qsilenced` kept, retitled; the Drones text a modal beat in 2199,
   timeline 1; the +25% on every completion, the first's too.
+- **Act 2's steps to the fleet (Matt, Dec 8; 299).** Side quests **Know Thyself** (after
+  Artificial Cognition: 3 talent points spent; +1 talent point for good) and **A Ship of Your
+  Own** (beside Earth's Armada: one Ships project completed; once, a second ship of that class,
+  or after an AEGIS the strongest other open class). Side rewards like these happen once: no
+  small standing bonuses filling hover text. **Skipping a main quest:** when a later main
+  quest's goal is met, every unfinished main quest before it in the same act completes too,
+  silently (no modal or scene; rewards and unlocks given), then the later one completes as
+  usual; only goals ordinary earlier play can't meet skip, and a fall alone skips nothing.
+  *(default, 299)* Only First Encounter and Silence the Resonator skip (`skips_earlier`);
+  Armada's fleet share does not, since ordinary fleet growth can meet it early.
+  **Timeline 1's loss is certain:** in timeline 1 only, wave 1 keeps spawning until Earth's
+  fleet is gone; the repeats stay out of the displayed strength, the odds and Armada's goal.
 - **Act 2's yardsticks (Matt, Dec 6; 273).** Timeline 1 is a tutorial; **timeline 2 is the
   barometer** for Act 2: sim bars and pacing reads are judged on timeline 2. A reasonably
   skilled player beats the first mothership in **about 4 timelines** (a few pushing the

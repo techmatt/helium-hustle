@@ -149,6 +149,13 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::SuperTimeline => g.saga.timeline.as_ref().is_some_and(|t| t.super_timeline),
         Condition::ProjectCompleted { project } => super::projects::completed(g, project),
         Condition::Victory => g.saga.victory,
+        Condition::AllNow { all } => all.iter().all(|c| holds(r, g, quest, c)),
+        Condition::EarthBuilds { ship } => {
+            g.saga.timeline.is_some() && super::earth_tech::open_ships(g).iter().any(|s| s == ship)
+        }
+        Condition::TimelineLaunches { count } => g.saga.timeline.as_ref().is_some_and(|t| t.launches >= *count),
+        Condition::TalentsSpent { count } => super::cortex::spent(&g.career.cortex) >= *count,
+        Condition::ShipBuilt => super::projects::ships_built(g) > 0,
     }
 }
 
@@ -200,6 +207,14 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
                 Fx::from_int(-(Fx::ZERO - target).floor_int()),
             ))
         }
+        // Whole launches, down (a launch weighted by a part-full pad counts its share).
+        Condition::TimelineLaunches { count } => {
+            let l = g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.launches);
+            Some((Fx::from_int(l.floor_int()), *count))
+        }
+        Condition::TalentsSpent { count } => {
+            Some((n(super::cortex::spent(&g.career.cortex).into()), n((*count).into())))
+        }
         _ => None,
     }
 }
@@ -244,6 +259,11 @@ pub fn kind(c: &Condition) -> &'static str {
         Condition::SuperTimeline => "super_timeline",
         Condition::ProjectCompleted { .. } => "project_completed",
         Condition::Victory => "victory",
+        Condition::AllNow { .. } => "all_now",
+        Condition::EarthBuilds { .. } => "earth_builds",
+        Condition::TimelineLaunches { .. } => "timeline_launches",
+        Condition::TalentsSpent { .. } => "talents_spent",
+        Condition::ShipBuilt => "ship_built",
     }
 }
 
@@ -313,8 +333,10 @@ pub fn apply_unlocks(g: &mut GameState, e: &Event) {
             Unlock::Grant { resource, amount } => {
                 grant(g, resource, *amount);
             }
-            // Read live while the quest is completed (modifiers.rs).
-            Unlock::Modifier { .. } => {}
+            // Read live while the quest is completed (modifiers.rs; `talent_points`).
+            Unlock::Modifier { .. } | Unlock::TalentPoints { .. } => {}
+            // An `on_complete`'s, once ([`complete`]).
+            Unlock::BonusShip => {}
         }
     }
 }
@@ -344,14 +366,71 @@ pub(crate) fn fire(g: &mut GameState, e: &Event) {
 /// starting quests only fire: its resources are as its file gives them, plus any `grant`
 /// in a starting event's `unlocks` (qfull_cluster's science), as at a new run's start.
 fn complete(g: &mut GameState, q: &Event) {
+    complete_quietly(g, q);
+    g.note("quest", &q.id);
+}
+
+/// A quest's completion without its note ([`complete`]'s, and a skipped quest's whole:
+/// `skip_to`): it fires and its `on_complete` is applied.
+fn complete_quietly(g: &mut GameState, q: &Event) {
     g.career.completed_quests.insert(q.id.clone());
     fire(g, q);
     for u in &q.on_complete {
-        if let Unlock::Grant { resource, amount } = u {
-            grant(g, resource, *amount);
+        match u {
+            Unlock::Grant { resource, amount } => grant(g, resource, *amount),
+            Unlock::BonusShip => super::projects::bonus_ship(g),
+            _ => {}
         }
     }
-    g.note("quest", &q.id);
+}
+
+/// The talent points completed quests' `talent_points` unlocks give (299: Know Thyself), for
+/// good: a completed quest stays completed through every fall.
+pub fn talent_points(g: &GameState) -> u32 {
+    content()
+        .events
+        .iter()
+        .filter(|e| g.career.completed_quests.contains(&e.id))
+        .flat_map(|e| &e.unlocks)
+        .map(|u| if let Unlock::TalentPoints { count } = u { *count } else { 0 })
+        .sum()
+}
+
+/// A later chain quest of `q`'s act that skips the quests before it (299, `skips_earlier`):
+/// not completed, its trigger met (a `fell` trigger's by any fall, its `after` aside: that
+/// quest is among the skipped) and its goal met now. The first such, in chain order.
+fn skipper(r: &Rules, g: &GameState, q: &Event) -> Option<&'static Event> {
+    let c = content();
+    let act = c.act_of(&q.id)?;
+    c.events
+        .iter()
+        .filter(|e| e.is_chain())
+        .skip_while(|e| e.id != q.id)
+        .skip(1)
+        .take_while(|e| c.act_of(&e.id) == Some(act))
+        .filter(|e| e.skips_earlier && !g.career.completed_quests.contains(&e.id))
+        .find(|e| {
+            let woke = match &e.trigger {
+                Trigger::Fell { .. } => !g.saga.history.is_empty(),
+                _ => true,
+            };
+            woke && holds(r, g, &e.id, &e.condition)
+        })
+}
+
+/// Every unfinished chain quest before `s` completes silently (299): started (its `on_start`)
+/// and completed with its rewards and unlocks, but no note, so no popup, scene or Events line;
+/// each is marked skipped for the view. `s` then completes in play as usual.
+fn skip_to(r: &Rules, g: &mut GameState, s: &Event) {
+    for e in content().events.iter().filter(|e| e.is_chain()).take_while(|e| e.id != s.id) {
+        if g.career.completed_quests.contains(&e.id) {
+            continue;
+        }
+        start(g, e);
+        latch(r, g, e);
+        g.career.skipped_quests.insert(e.id.clone());
+        complete_quietly(g, e);
+    }
 }
 
 /// The complete-quest cheat (`cheat.rs`): the active main quest starts (if it hadn't) and
@@ -398,10 +477,14 @@ pub fn check(r: &Rules, g: &mut GameState) {
     while let Some(q) = active_quest(g) {
         start(g, q);
         latch(r, g, q);
-        if !holds(r, g, &q.id, &q.condition) {
+        if holds(r, g, &q.id, &q.condition) {
+            complete(g, q);
+        } else if let Some(s) = skipper(r, g, q) {
+            // 299: a later quest's goal met skips the quests before it; it completes next.
+            skip_to(r, g, s);
+        } else {
             break;
         }
-        complete(g, q);
     }
     // One-off events before side quests, so a flag one sets starts a side
     // quest the same day.

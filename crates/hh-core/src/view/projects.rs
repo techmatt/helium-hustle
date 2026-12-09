@@ -19,6 +19,8 @@ pub struct ProjectView {
     pub description: Text,
     /// `timeline` or `forever`.
     pub scope: Text,
+    /// (299) The screen's group it shows in instead of its scope's: `ships`, or none.
+    pub group: Option<Text>,
     /// Its scope icon: `legacy` or `eternal` (`keep.rs`).
     pub keep: Option<Text>,
     pub unlocked: bool,
@@ -35,8 +37,11 @@ pub struct ProjectView {
     /// What each set rate actually gets: the last day's take where the stock
     /// fell short of it, else the set rate (keys as `rates`).
     pub actual_rates: BTreeMap<String, Fx>,
-    /// Days to the next completion at the actual rates; `None` while a cost
-    /// still owed gets nothing.
+    /// (299) What excess production gave it of each resource on the last day (only those it
+    /// gave something of).
+    pub excess_rates: BTreeMap<String, Fx>,
+    /// Days to the next completion at the actual rates plus the last day's excess; `None`
+    /// while a cost still owed gets nothing.
     pub days_to_done: Option<u64>,
     /// A cost still owed whose set rate gets nothing from the stock (the card's "Stalled"
     /// names it, 297).
@@ -63,6 +68,7 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
             name: &p.name,
             description: &p.description,
             scope: p.scope.name(),
+            group: p.group.as_deref(),
             keep: super::keep::project(g, p.scope),
             unlocked: projects::unlocked(r, g, p),
             completed: projects::completed(g, &p.id),
@@ -78,6 +84,7 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
                 .get(&p.id)
                 .map(|m| m.keys().map(|res| (res.clone(), projects::actual_rate(g, p, res))).collect())
                 .unwrap_or_default(),
+            excess_rates: g.run.project_excess.get(&p.id).cloned().unwrap_or_default(),
             days_to_done: projects::days_to_done(r, g, p),
             starved: projects::starved(r, g, p),
             unlock_text: Shown::new(skip, "unlock_text", || condition_text(r, &p.unlock)),
@@ -119,7 +126,9 @@ pub(super) fn project_done(r: &Rules, g: &GameState) -> Vec<ProjectDoneView> {
     let start = g.career.log.iter().rposition(|e| e.run != run || e.kind == "timeline_end").map_or(0, |i| i + 1);
     // Act 1's end (288): the Telescope completes on the tick that retires the run, so on the
     // new run's day 0 the completions of that tick are still told (the Telescope's card).
-    let act1_end = (g.run.day == 0 && g.career.last_run.as_ref().is_some_and(|l| l.act1_end))
+    // Not after a fall (299): a timeline 1 that falls in Act 2's first run starts timeline 2
+    // on day 0 with that same last run, which told the Telescope again.
+    let act1_end = (g.run.day == 0 && g.saga.ended == 0 && g.career.last_run.as_ref().is_some_and(|l| l.act1_end))
         .then(|| g.career.log.iter().rev().find(|e| e.kind == "act1_end"))
         .flatten();
     let ended = act1_end.into_iter().flat_map(|end| {
@@ -340,5 +349,13 @@ pub fn condition_text(r: &Rules, c: &Condition) -> String {
         Condition::SuperTimeline => "In a super timeline".to_string(),
         Condition::ProjectCompleted { project } => format!("Complete {}", name(project)),
         Condition::Victory => "Victory".to_string(),
+        Condition::AllNow { all } => all.iter().map(|c| condition_text(r, c)).collect::<Vec<_>>().join("; "),
+        Condition::EarthBuilds { ship } => format!(
+            "Earth's yards build the {}",
+            crate::battle::shipped().cfg.ship(ship).map_or(ship.as_str(), |s| s.name.as_str())
+        ),
+        Condition::TimelineLaunches { count } => format!("Launch {} full pads this timeline", n(*count)),
+        Condition::TalentsSpent { count } => format!("Spend {count} talent points in the Cortex"),
+        Condition::ShipBuilt => "Build a ship in the Ships group".to_string(),
     }
 }

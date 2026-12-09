@@ -28,6 +28,9 @@ split from [sim.md](sim.md) (188).
   each resource's production at or above its consumption, the worst bottleneck first. A bit
   of everything. Excess resources go toward the single current objective (the main quest's
   next step, or a project). Plain rules for research, retirement, ideology and programs.
+  *(default, 299; the prompt asks for "a simple rule")* Ships: once the Ships group opens,
+  the cheapest open class, funded as the axis's rank-5 project is (credits at no less than
+  `fund_share` of income), every completion again; excess funding left on.
   **Special cases** for this game are allowed, kept in one short, readable table
   (*default, 221:* Rust, `agents/generalist/cases.rs`). The no-content-names rule binds the
   expert only.

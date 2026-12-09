@@ -260,7 +260,8 @@ for (const e of pictures) assert.ok(pictureFiles.has(e.picture), `${e.id}: pictu
 for (const [file, dir] of [['buildings', 'buildings'], ['projects', 'projects'], ['research', 'research'], ['nav', 'nav'], ['resources', 'chips']]) {
   const rows = JSON.parse(readFileSync(new URL(`../../content/${file}.json`, import.meta.url), 'utf8'));
   const stems = new Set(readdirSync(new URL(`../src/assets/${dir}/`, import.meta.url)).map((f) => f.replace(/\.(webp|svg)$/, '')));
-  for (const r of rows) assert.ok(stems.has(r.id), `${file}.json ${r.id}: no src/assets/${dir}/${r.id}.webp or .svg`);
+  // The Ships group's cards are compact, with no art (299).
+  for (const r of rows.filter((r) => r.group !== 'ships')) assert.ok(stems.has(r.id), `${file}.json ${r.id}: no src/assets/${dir}/${r.id}.webp or .svg`);
 }
 // Every Act 1 quest (1.1-1.7: the chain before Act 2's opener, numbered by the engine, 1.2
 // Smelting since 288; the side quest 1.a: 1.c, Blueprints for Everyone, went in 129, and 288

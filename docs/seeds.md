@@ -71,6 +71,10 @@ programs and `--reference`, 20 timelines), 4147-4152 (294: the same, v6 on the f
 paired, 20 timelines), 4183-4188 (296's final read: the shipped 30-line set and
 `--reference`, paired, 20 timelines), 4189-4194 (297: the generalist before and
 after its first four rows and the shipped set, `--reference`, paired, 8 timelines;
-superseded), 4195-4200 (297's final read: the same with the Fringe stop).
+superseded), 4195-4200 (297's final read: the same with the Fringe stop), 4201-4206 (299:
+the shipped hands-free set and `--reference`, paired, 20 timelines, nothing retuned; the
+reference again after the generalist's ship fix), 4207-4210 (299: the generalist's
+Ships-group buys, `timelines --timelines 3`; superseded: its rule stopped after one ship),
+4211-4214 (299's final read of the same, the fixed rule).
 
-Next free: 4201
+Next free: 4215

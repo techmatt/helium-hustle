@@ -11,7 +11,10 @@ pub(super) fn aim(v: &View) -> Aim {
         Some(Condition::LaunchCargo { resource, .. } | Condition::LaunchFull { resource }) => {
             Aim::Ship(resource.clone())
         }
-        Some(Condition::TradeCredits { .. } | Condition::LaunchCredits { .. }) => Aim::Trade,
+        // 299: Feed the Yards (the timeline's launches) is shipping, as trade is.
+        Some(Condition::TradeCredits { .. } | Condition::LaunchCredits { .. } | Condition::TimelineLaunches { .. }) => {
+            Aim::Trade
+        }
         Some(Condition::IdeologyRankAny { .. } | Condition::IdeologyRank { .. }) => Aim::Rank,
         Some(Condition::ProjectCompleted { project }) => Aim::Project(project.clone()),
         _ => Aim::Free,
@@ -48,6 +51,22 @@ pub(super) fn shipping(aim: &Aim) -> bool {
 /// The table's project ([`cases::projects`]) that is open and not completed, if any.
 pub(super) fn table_project(v: &View) -> Option<&'static str> {
     cases::projects().find(|id| v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed))
+}
+
+/// The Ships group's class to buy (299): of the open repeatable ones (AEGIS aside, the
+/// table's), the cheapest whole price at buy prices; the first in screen order on a tie.
+pub(super) fn ship_project(v: &View) -> Option<&'static str> {
+    let worth = |x: &hh_core::view::ProjectView| {
+        x.costs.iter().fold(Fx::ZERO, |a, (r, n)| a + if r == "credits" { *n } else { *n * unit_price(r) })
+    };
+    let mut best: Option<(Fx, &'static str)> = None;
+    for x in v.projects.iter().filter(|x| x.group == Some("ships") && x.repeatable && x.unlocked) {
+        let w = worth(x);
+        if best.is_none_or(|(b, _)| w < b) {
+            best = Some((w, x.id));
+        }
+    }
+    best.map(|b| b.1)
 }
 
 /// Credits held back for the target: its price, and the land's when it is short of land.

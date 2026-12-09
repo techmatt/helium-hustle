@@ -412,6 +412,9 @@ pub struct StoryView {
     /// A one-off event a later one of its kind replaced in the Events list (Burnout and the
     /// boredom phases show only the latest fired this run); false on the rest.
     pub superseded: bool,
+    /// (299) A chain quest a later one's goal skipped (`events::skip_to`): completed with
+    /// its rewards, but told by no popup or scene.
+    pub skipped: bool,
     /// The day a one-off event fired this run (the Events list's order beside the
     /// project completions); `None` on a quest.
     pub day: Option<u64>,
@@ -723,6 +726,8 @@ pub struct View {
     pub ideology_effects: Shown<Vec<IdeologyEffect>>,
     /// Every live project reward as text, `Project: what it gives`.
     pub live_rewards: Vec<String>,
+    /// (299) "Send excess production to projects" is on (the Projects screen's checkbox).
+    pub excess_to_projects: bool,
     pub career: CareerView,
     pub next_run: Shown<NextRunView>,
     /// The last finished run's summary, if any.
@@ -920,6 +925,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         ideology: axes(r, g),
         projects: self::projects::projects(r, g, skip),
         live_rewards: self::projects::live_rewards(g),
+        excess_to_projects: !g.career.excess_off,
         quest,
         completed_quests: quests::completed_quests(g),
         story: Shown::new(skip, "story", || quests::story_list(g)),

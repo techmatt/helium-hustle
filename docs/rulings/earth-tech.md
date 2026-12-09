@@ -49,8 +49,8 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
   ship tech, Electrochemistry, capstones, each ×2 in 258; since 268 the row grid's, from the
   track's end), passive (0.92 a day, so Earth alone
   still reaches about a third of each track by the arrival) and Fringe's daily project at
-  about passive's rate. **The Proving Grounds make 2 a day** (258, was 4; any number 2 or
-  more, so it beats a science lab). Unmoved: the funnel (1:1), the record's control
+  about passive's rate. **The Proving Grounds make 1 a day** (Matt, Dec 8; 299: too strong
+  in 296's read; 258 had 2, was 4). Unmoved: the funnel (1:1), the record's control
   half-point and quests 3.1, 3.2 and 4.1. Shipyard output no longer comes from track points
   ([battle.md](battle.md), *Shipyard output*), so the fleet moves only through the growth
   rows' timing. Why 258 moved it: 255's read had a 20% funnel and 2 Proving Grounds ticking

@@ -120,6 +120,17 @@ then `scripts/css.mjs`: no two top-level rules for one lone selector set the sam
 then `scripts/testids.mjs`: every `data-testid` that qa.mjs, e2e.mjs and cdp.mjs query is
 in `web/src` (literal or template; 250's `space-concern` went stale unseen).
 
+## Driving Act 2 by hand (a one-off script)
+
+299's play-through (`experiments/results/299_ships_quests_excess_prose/`, `play.mjs`) on
+`driver()`: call `load()` before `toAct2()` (its `checkpoint()` needs the page up); a side
+quest gives no popup when it opens, only a right-column entry (`[data-side-quest]`, a click
+shows it); `hhDebug.swarm()` is null until `scouts_seen` (a `warships` cheat sets it); the
+Cortex's panel has no `data-panel` (wait on `[data-testid="cortex"]`, not `panel('cortex')`);
+a timeline-1 arrival can run to the battle's time limit, so `clearModals`' `on('arrival')`
+clicks the fastest `[data-battle-speed]`. `complete_quest` meets only the main quest; a
+goal already met (Armada's fleet share after a `warships` cheat) completes on the next day.
+
 ## QA checker
 
 `npm run qa` (`scripts/qa.mjs`), what it audits, its options and output: [QA.md](QA.md).

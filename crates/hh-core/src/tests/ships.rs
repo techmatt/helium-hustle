@@ -1,0 +1,201 @@
+//! Item 299: player-built ships (the Ships group), Act 2's new quests (Feed the Yards, Know
+//! Thyself, A Ship of Your Own) and excess production funding projects.
+
+use super::{f, revealed, rules};
+use crate::content::content;
+use crate::modules::{economy, events, projects, scouts};
+use crate::{Action, Fx, GameState, Rules};
+
+/// Timeline 1 with Earth's Armada started (its quests before it completed): the Ships group
+/// is open.
+fn armada(r: &Rules) -> GameState {
+    let mut g = revealed(r, 3);
+    let chain = content().events.iter().filter(|e| e.is_chain());
+    for e in chain.take_while(|e| e.id != "qearths_armada") {
+        g.career.completed_quests.insert(e.id.clone());
+    }
+    events::check(r, &mut g);
+    assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qearths_armada"));
+    g
+}
+
+fn pickets(g: &GameState) -> usize {
+    g.saga.timeline.as_ref().unwrap().swarm.ships.iter().filter(|w| w.kind == "picket").count()
+}
+
+/// Pays a project all but one step of every cost, so a day at its rates completes it.
+fn nearly_paid(r: &Rules, g: &mut GameState, id: &str) {
+    let p = content().project(id).unwrap();
+    for res in p.costs.keys() {
+        let c = projects::cost(r, g, p, res);
+        g.career.projects.progress.entry(id.into()).or_default().insert(res.clone(), c - Fx::EPSILON);
+        g.run.resources.insert(res.clone(), Fx::from_int(1));
+        let rate = projects::max_rate(r, g, p, res);
+        r.apply(g, &Action::SetProjectRate { project: id.into(), resource: res.clone(), rate }).unwrap();
+    }
+}
+
+#[test]
+fn the_ships_group_opens_with_earths_armada_and_each_completion_adds_a_ship_at_a_flat_price() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    let picket = content().project("ship_picket").unwrap();
+    assert!(picket.is_ship());
+    assert!(!projects::unlocked(&r, &g, picket), "not before Earth's Armada starts");
+    let mut g2 = armada(&r);
+    assert!(projects::unlocked(&r, &g2, picket), "open from Armada's start");
+    // Only the classes Earth's yards build now: the starting ones (Picket, Cutter).
+    let open: Vec<&str> =
+        content().projects.iter().filter(|p| p.is_ship() && projects::unlocked(&r, &g2, p)).map(|p| p.id.as_str()).collect();
+    assert_eq!(open, ["ship_picket", "ship_cutter"]);
+    let price = projects::costs(&r, &g2, picket);
+    let before = pickets(&g2);
+    for n in 1..=2 {
+        nearly_paid(&r, &mut g2, "ship_picket");
+        r.advance(&mut g2, 1);
+        assert_eq!(projects::completions(&g2, picket), n);
+        assert!(g2.run.project_rates.contains_key("ship_picket"), "rates stay on after a completion");
+        assert_eq!(projects::costs(&r, &g2, picket), price, "the price never grows");
+    }
+    // Two built; A Ship of Your Own's second Picket joined after the first.
+    assert_eq!(pickets(&g2) - before, 3);
+    assert!(g2.career.completed_quests.contains("qship_of_your_own"));
+    // The view: in the Ships group, two built.
+    let v = r.view(&g2);
+    let pv = v.projects.iter().find(|p| p.id == "ship_picket").unwrap();
+    assert_eq!((pv.group, pv.completions), (Some("ships"), 2));
+    // A fall takes ships and counts; the group stays open in the next timeline from day 0.
+    super::reach_arrival(&r, &mut g2);
+    assert_eq!(g2.saga.ended, 1);
+    assert_eq!(projects::completions(&g2, picket), 0);
+    assert!(projects::unlocked(&r, &g2, picket), "open in every later timeline");
+    g = g2;
+    assert_eq!(pickets(&g), 0);
+}
+
+#[test]
+fn a_ship_of_your_own_after_an_aegis_sends_the_strongest_other_open_class() {
+    let r = rules();
+    let mut g = armada(&r);
+    let t = g.saga.timeline.as_ref().unwrap();
+    let n = t.swarm.ships.len();
+    // AEGIS first (its row opened as if held).
+    g.career.log.push(crate::state::LogEntry { tick: g.tick, run: 1, day: 0, kind: "project".into(), id: "aegis".into() });
+    projects::bonus_ship(&mut g);
+    let t = g.saga.timeline.as_ref().unwrap();
+    assert_eq!(t.swarm.ships.len(), n + 1);
+    // Of the starting classes (Picket, Cutter) the stronger.
+    let rules = crate::battle::shipped();
+    let want = if crate::battle::unit_strength(rules, "cutter") > crate::battle::unit_strength(rules, "picket") {
+        "cutter"
+    } else {
+        "picket"
+    };
+    assert_eq!(t.swarm.ships.last().unwrap().kind, want);
+}
+
+#[test]
+fn excess_production_at_a_cap_funds_an_open_project_and_the_stock_stays_at_its_cap() {
+    let r = rules();
+    let mut g = armada(&r);
+    // The Telescope's rebuild (Global, so above the Ships group) would take it first.
+    projects::mark_completed(&mut g, "deep_space_telescope");
+    let picket = content().project("ship_picket").unwrap();
+    let cap = economy::cap(&r, &g, "titanium").unwrap();
+    // Titanium at its cap with 5 more made today, and no rate set anywhere.
+    let day = |g: &mut GameState, made: &str| {
+        g.run.resources.insert("titanium".into(), cap + f(made));
+        g.run.today.produced.insert("titanium".into(), f(made));
+        economy::clamp(&r, g);
+    };
+    let paid = |g: &GameState| {
+        projects::progress(g, picket).and_then(|m| m.get("titanium")).copied().unwrap_or(Fx::ZERO)
+    };
+    day(&mut g, "5");
+    assert_eq!(g.amount("titanium"), cap, "the stock stays at its cap");
+    assert_eq!(g.run.project_excess.keys().collect::<Vec<_>>(), ["ship_picket"], "the first open project needing it");
+    assert_eq!(paid(&g), f("5"), "the bar fills with what the cap would cut");
+    assert_eq!(projects::excess_rate(&g, picket, "titanium"), f("5"));
+    let v = r.view(&g);
+    let pv = v.projects.iter().find(|p| p.id == "ship_picket").unwrap();
+    assert_eq!(pv.excess_rates.get("titanium").copied(), Some(f("5")), "the card shows it");
+    // The daily limit covers the set rate and the excess together: a rate of 8 (of 10) leaves
+    // room for 2.
+    let most = projects::max_rate(&r, &g, picket, "titanium");
+    let rate = most - f("2");
+    r.apply(&mut g, &Action::SetProjectRate { project: "ship_picket".into(), resource: "titanium".into(), rate })
+        .unwrap();
+    let cutter = content().project("ship_cutter").unwrap();
+    let cutter_paid = |g: &GameState| {
+        projects::progress(g, cutter).and_then(|m| m.get("titanium")).copied().unwrap_or(Fx::ZERO)
+    };
+    day(&mut g, "5");
+    assert_eq!(paid(&g), f("7"));
+    assert_eq!(cutter_paid(&g), f("3"), "the rest goes on down the list");
+    assert_eq!(g.amount("titanium"), cap);
+    // Funded projects first: the Picket (funded, on credits only) before the Cutter, though
+    // the Cutter is open too.
+    r.apply(&mut g, &Action::SetProjectRate { project: "ship_picket".into(), resource: "titanium".into(), rate: Fx::ZERO })
+        .unwrap();
+    r.apply(&mut g, &Action::SetProjectRate { project: "ship_cutter".into(), resource: "credits".into(), rate: f("1") })
+        .unwrap();
+    day(&mut g, "12");
+    assert_eq!(cutter_paid(&g), f("3") + most, "the funded Cutter first, up to its most a day");
+    assert_eq!(paid(&g), f("9"), "then the Picket from the top: what is left");
+    // Off: the cap cuts it, as before.
+    r.apply(&mut g, &Action::SetExcessFunding { on: false }).unwrap();
+    assert!(!r.view(&g).excess_to_projects);
+    day(&mut g, "5");
+    assert_eq!(paid(&g), f("9"));
+    assert_eq!(g.run.today.overflow.get("titanium").copied(), Some(f("5")));
+}
+
+#[test]
+fn feed_the_yards_turns_launches_into_shipyard_output_for_good() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    let chain = content().events.iter().filter(|e| e.is_chain());
+    for e in chain.take_while(|e| e.id != "qfeed_the_yards") {
+        g.career.completed_quests.insert(e.id.clone());
+    }
+    let q = content().event("qfeed_the_yards").unwrap();
+    let crate::content::Condition::TimelineLaunches { count } = q.condition else { panic!("{:?}", q.condition) };
+    g.saga.timeline.as_mut().unwrap().launches = count - f("0.5");
+    events::check(&r, &mut g);
+    assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qfeed_the_yards"));
+    assert_eq!(scouts::launch_factor(&r, &g), Fx::ONE, "nothing from launches before it is done");
+    g.saga.timeline.as_mut().unwrap().launches = count;
+    events::check(&r, &mut g);
+    assert!(g.career.completed_quests.contains("qfeed_the_yards"));
+    assert!(scouts::launch_factor(&r, &g) > Fx::ONE, "all the timeline's launches count at once");
+    // For good: the next timeline's launches count from day 0.
+    super::reach_arrival(&r, &mut g);
+    g.saga.timeline.as_mut().unwrap().launches = f("1");
+    assert!(scouts::launch_factor(&r, &g) > Fx::ONE);
+}
+
+#[test]
+fn know_thyself_gives_one_more_talent_point_for_good() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    let chain = content().events.iter().filter(|e| e.is_chain());
+    for e in chain.take_while(|e| e.id != "qfeed_the_yards") {
+        g.career.completed_quests.insert(e.id.clone());
+    }
+    events::check(&r, &mut g);
+    let started = |g: &GameState| r.view(g).side_quests.iter().any(|s| s.id == "qknow_thyself");
+    assert!(started(&g), "open once Artificial Cognition is done");
+    let points = crate::modules::cortex::bonus_points(&r, &g);
+    let nodes: Vec<String> = content().cortex.nodes.iter().take(3).map(|n| n.id.clone()).collect();
+    for n in &nodes[..2] {
+        g.career.cortex.ranks.insert(n.clone(), 1);
+    }
+    events::check(&r, &mut g);
+    assert!(!g.career.completed_quests.contains("qknow_thyself"), "two spent");
+    g.career.cortex.ranks.insert(nodes[2].clone(), 1);
+    events::check(&r, &mut g);
+    assert!(g.career.completed_quests.contains("qknow_thyself"), "three spent");
+    assert_eq!(crate::modules::cortex::bonus_points(&r, &g), points + 1);
+    super::reach_arrival(&r, &mut g);
+    assert_eq!(crate::modules::cortex::bonus_points(&r, &g), points + 1, "kept through a fall");
+}

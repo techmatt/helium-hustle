@@ -167,6 +167,11 @@ pub struct BattleStart {
     /// Units the swarm's intel adds to each wave it plays (232).
     #[serde(default)]
     pub extra: Vec<config::WaveUnits>,
+    /// (299) Timeline 1's wave 1 (one-wave battles only): each time the wave is wiped out it
+    /// comes again, `gap_ticks` later, until humanity's ships are all gone (the first fall
+    /// is certain). Its repeats enter no estimate.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub endless: bool,
 }
 
 impl BattleStart {
@@ -182,6 +187,7 @@ impl BattleStart {
             seed,
             wave: 0,
             extra: Vec::new(),
+            endless: false,
         }
     }
 }
@@ -822,8 +828,12 @@ pub(crate) fn step_by(rules: &Rules, b: &mut Battle, look: Look) {
     } else if !b.cleared && !b.units.iter().any(|u| !u.human) {
         b.cleared = true;
         b.next_wave_at = b.next_wave_at.map(|t| t.min(b.tick + rules.cfg.waves.gap_ticks));
-        // A one-wave battle (232) is won once its wave is wiped out.
-        if b.start.wave > 0 {
+        // A one-wave battle (232) is won once its wave is wiped out; an endless one (299,
+        // timeline 1's wave 1) sends the wave again instead.
+        if b.start.wave > 0 && b.start.endless {
+            b.wave = b.start.wave - 1;
+            b.next_wave_at = Some(b.tick + rules.cfg.waves.gap_ticks);
+        } else if b.start.wave > 0 {
             b.outcome = Some(Outcome::Won);
             b.ended_at = Some(b.tick);
         }

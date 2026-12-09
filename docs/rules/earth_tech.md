@@ -73,9 +73,9 @@ science, 1:1, under the same source (the debug boost applies to it as to science
 50% the player's science income halves.
 
 **The Proving Grounds** (`proving_grounds`, opened by the Proving Grounds Charter research,
-250 science, shown from the reveal): a building that makes 2 Earth Tech and 0.5 credits a day
+250 science, shown from the reveal): a building that makes 1 Earth Tech and 0.5 credits a day
 (rent: the credit record's multiplier applies, as to every credit) for 3 energy, no science.
-It takes 4 land (most buildings take 1 to 2, a Launch Pad 4), at land's own price
+It takes 8 land (299: land limits how many; most buildings take 1 to 2, a Launch Pad 4), at land's own price
 ([economy.md](economy.md)), and 600 credits; its price grows ×1.1 a copy (269, untouched by the growth cut:
 [buildings.md](buildings.md)).
 

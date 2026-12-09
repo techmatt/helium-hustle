@@ -88,9 +88,10 @@ fn act_1_reads_1_1_to_1_7() {
         [
             "2.1 — The Lunar Frontier",
             "2.2 — Artificial Cognition",
-            "2.3 — Earth's Armada",
-            "2.4 — First Encounter",
-            "2.5 — Silence the Resonator",
+            "2.3 — Feed the Yards",
+            "2.4 — Earth's Armada",
+            "2.5 — First Encounter",
+            "2.6 — Silence the Resonator",
         ]
     );
     for e in c.events.iter().filter(|e| e.is_chain() && c.act_of(&e.id) == Some(2)) {
@@ -108,7 +109,11 @@ fn act_1_reads_1_1_to_1_7() {
         assert_eq!(reward(id), "", "{id} grants nothing");
     }
     let side: Vec<&str> = c.events.iter().filter(|e| e.is_side()).filter_map(|e| e.beat.as_deref()).collect();
-    assert_eq!(side, ["1.a", "2.a", "2.b"], "1.c is gone (P1, 129); 1.b and 1.d moved to Act 2 (288)");
+    assert_eq!(
+        side,
+        ["1.a", "2.a", "2.b", "2.c", "2.d"],
+        "1.c is gone (P1, 129); 1.b and 1.d moved to Act 2 (288); 2.c and 2.d new (299)"
+    );
 }
 
 /// Staggered unlocks: the first Research Lab opens only Regolith Processing, Panel

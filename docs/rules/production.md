@@ -24,9 +24,12 @@ sources, each a line.
 sources is `1 + launch_bonus_max × N / (N + launch_bonus_half)`, `N` the timeline's launches
 (`Timeline::launches`), each weighted by how full its pad was (cargo over a full pad's, at most
 1: [shipments.md](shipments.md); none in Sandbox). A bonus, never required: what a launch pays (demand,
-Promote, prices) doesn't enter it. It counts from the timeline's start (timeline 1's: the
-reveal), survives retirements and goes with a fall. Its line in the dropdown, "Shipments: N
-launches this timeline" with its factor, shows from the timeline's start (×1 before a launch);
+Promote, prices) doesn't enter it. It is the reward of the quest Feed the Yards (299, 2.3: the
+`yards_fed` flag, kept for good; `scouts::launches_count`): before that quest is done it is ×1
+and its line is hidden; once done, all the timeline's launches count at once, and every later
+timeline counts from day 0. `N` counts from the timeline's start (timeline 1's: the reveal),
+survives retirements and goes with a fall. Its line in the dropdown, "Shipments: N
+launches this timeline" with its factor, shows once the quest is done (×1 before a launch);
 the Industry track's passive has its line too ("Industry track, N nodes reached").
 **The shipyards** (250, `battle::fleet::yard_day`): each ship type takes its own
 `warships.build_days` (255; `configs/battle.json`, placeholders, small ships about 2-3 years

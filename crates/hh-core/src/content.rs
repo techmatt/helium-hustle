@@ -641,6 +641,27 @@ pub enum Condition {
         project: String,
     },
     Victory,
+    /// (299) Every condition holds now (nothing latched, unlike `all_of`): a project unlock
+    /// that needs two things (a Ships-group row: Earth's Armada started and the class open).
+    AllNow {
+        all: Vec<Condition>,
+    },
+    /// (299) Earth's yards build the warship class this timeline (`earth_tech::open_ships`:
+    /// the starting classes and each held "-class" row's).
+    EarthBuilds {
+        ship: String,
+    },
+    /// (299) This timeline's launches, each weighted by how full it was (`Timeline::launches`,
+    /// the Mass Driver's included), reach `count`.
+    TimelineLaunches {
+        count: Fx,
+    },
+    /// (299) At least `count` talent points spent in the Cortex's build now.
+    TalentsSpent {
+        count: u32,
+    },
+    /// (299) A project of the Ships group (`group: "ships"`) has completed this timeline.
+    ShipBuilt,
 }
 
 /// An Earth Tech track (`content/earth_tech_tracks.json`, docs/rules/earth_tech.md).
@@ -808,6 +829,15 @@ pub enum Unlock {
         key: String,
         value: Fx,
     },
+    /// (299) `count` more talent points while the quest counts as completed (Know Thyself;
+    /// read live, `cortex::points`).
+    TalentPoints {
+        count: u32,
+    },
+    /// (299, an `on_complete` only: once) A second warship of the class of the first Ships-group
+    /// project completed this timeline joins the fleet; if that was a class no Earth Tech row
+    /// or starting list names (AEGIS), the strongest open class instead.
+    BonusShip,
 }
 
 impl Unlock {
@@ -820,6 +850,8 @@ impl Unlock {
             Unlock::EnableProject { project } => c.project(project).is_some(),
             Unlock::Grant { resource, amount } => c.resource(resource).is_some() && *amount > Fx::ZERO,
             Unlock::Modifier { key, value } => MODIFIER_KEYS.contains(&key.as_str()) && *value > Fx::ZERO,
+            Unlock::TalentPoints { count } => *count > 0,
+            Unlock::BonusShip => true,
         }
     }
 }
@@ -886,6 +918,11 @@ pub struct Event {
     /// A one-off that fires at most once a career, not once a run.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub once: bool,
+    /// (299) A chain quest whose goal no ordinary earlier play meets (a wave beaten): met while
+    /// an earlier quest of its act is still open, it completes every unfinished chain quest
+    /// before it silently (`events::skip_to`), then completes itself.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub skips_earlier: bool,
     pub trigger: Trigger,
     pub condition: Condition,
     pub unlocks: Vec<Unlock>,
@@ -1054,6 +1091,20 @@ pub struct Project {
     pub repeat: Option<Repeat>,
     /// Live while the project counts as completed (at least once).
     pub rewards: Vec<ProjectReward>,
+    /// (299) The Projects screen's group it shows in instead of its scope's: `ships` (the
+    /// warships built on the Moon; display, and the `ship_built` condition, only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<String>,
+}
+
+/// The Ships group's id (299): its projects are the player-built warships.
+pub const SHIPS_GROUP: &str = "ships";
+
+impl Project {
+    /// In the Ships group (299).
+    pub fn is_ship(&self) -> bool {
+        self.group.as_deref() == Some(SHIPS_GROUP)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

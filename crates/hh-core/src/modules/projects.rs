@@ -175,6 +175,12 @@ pub fn actual_rate(g: &GameState, p: &Project, resource: &str) -> Fx {
     short.map_or(set, |s| s.min(set))
 }
 
+/// (299) What excess production gave the project of a resource on the last day
+/// ([`fund_excess`]); 0 when none.
+pub fn excess_rate(g: &GameState, p: &Project, resource: &str) -> Fx {
+    g.run.project_excess.get(&p.id).and_then(|m| m.get(resource)).copied().unwrap_or(Fx::ZERO)
+}
+
 /// Progress toward the next completion, by resource.
 pub fn progress<'a>(g: &'a GameState, p: &Project) -> Option<&'a BTreeMap<String, Fx>> {
     book(g, p.scope).progress.get(&p.id)
@@ -194,7 +200,7 @@ pub fn days_to_done(r: &Rules, g: &GameState, p: &Project) -> Option<u64> {
         if owed <= Fx::ZERO {
             continue;
         }
-        let rate = actual_rate(g, p, res);
+        let rate = actual_rate(g, p, res).saturating_add(excess_rate(g, p, res));
         if rate <= Fx::ZERO {
             return None;
         }
@@ -271,9 +277,82 @@ pub fn drain(r: &Rules, g: &mut GameState) {
             let book = book_mut(g, p.scope);
             *book.progress.entry(p.id.clone()).or_default().entry(res.clone()).or_insert(Fx::ZERO) += take;
         }
-        if p.costs.keys().all(|res| paid(g, p, res) >= cost(r, g, p, res)) {
-            complete(g, p);
+        finish_if_paid(r, g, p);
+    }
+}
+
+/// A project whose progress meets every cost completes.
+fn finish_if_paid(r: &Rules, g: &mut GameState, p: &Project) {
+    if p.costs.keys().all(|res| paid(g, p, res) >= cost(r, g, p, res)) {
+        complete(g, p);
+    }
+}
+
+/// The order excess production goes to projects (299): those with any rate set first, then
+/// the rest, each part top to bottom as the Projects screen shows them ([`shown_order`]).
+fn excess_order(g: &GameState) -> Vec<&'static Project> {
+    let funded = |p: &Project| g.run.project_rates.contains_key(&p.id);
+    let all = shown_order();
+    all.iter().filter(|p| funded(p)).chain(all.iter().filter(|p| !funded(p))).copied().collect()
+}
+
+/// Every project in the Projects screen's order (299): the timeline (Global) group, the
+/// Ships group, then Forever, each in content order.
+pub fn shown_order() -> Vec<&'static Project> {
+    let c = content();
+    let global = c.projects.iter().filter(|p| p.scope == Scope::Timeline && !p.is_ship());
+    let ships = c.projects.iter().filter(|p| p.is_ship());
+    let forever = c.projects.iter().filter(|p| p.scope == Scope::Forever && !p.is_ship());
+    global.chain(ships).chain(forever).collect()
+}
+
+/// (299) At the day's clamp, with "Send excess production to projects" on: what the clamp
+/// would cut of each resource (`over`: the stock past `keep`, `economy::kept` read before
+/// any take) goes to open projects that still owe it, in [`excess_order`], each up to its
+/// most a day less what its set rate took today (the actual rate). Never below `keep`, so
+/// never below the cap; credits and science have no cap and get none. A project paid in
+/// full completes here. Returns what was taken of each resource.
+pub fn fund_excess(r: &Rules, g: &mut GameState, over: &BTreeMap<String, Fx>) -> BTreeMap<String, Fx> {
+    g.run.project_excess.clear();
+    let mut taken: BTreeMap<String, Fx> = BTreeMap::new();
+    if g.career.excess_off || over.values().all(|v| *v <= Fx::ZERO) {
+        return taken;
+    }
+    for p in excess_order(g) {
+        if !unlocked(r, g, p) {
+            continue;
         }
+        let mut got = false;
+        for res in p.costs.keys() {
+            let left = over.get(res).copied().unwrap_or(Fx::ZERO) - taken.get(res).copied().unwrap_or(Fx::ZERO);
+            if left <= Fx::ZERO {
+                continue;
+            }
+            let need = cost(r, g, p, res) - paid(g, p, res);
+            let room = max_rate(r, g, p, res) - actual_rate(g, p, res);
+            let take = left.min(need).min(room);
+            if take <= Fx::ZERO {
+                continue;
+            }
+            g.consume("projects", res, take);
+            let book = book_mut(g, p.scope);
+            *book.progress.entry(p.id.clone()).or_default().entry(res.clone()).or_insert(Fx::ZERO) += take;
+            g.run.project_excess.entry(p.id.clone()).or_default().insert(res.clone(), take);
+            *taken.entry(res.clone()).or_insert(Fx::ZERO) += take;
+            got = true;
+        }
+        if got {
+            finish_if_paid(r, g, p);
+        }
+    }
+    taken
+}
+
+/// Sets "Send excess production to projects" (299; on by default, a career setting).
+pub fn set_excess(g: &mut GameState, on: bool) {
+    g.career.excess_off = !on;
+    if !on {
+        g.run.project_excess.clear();
     }
 }
 
@@ -292,26 +371,69 @@ fn complete(g: &mut GameState, p: &Project) {
     g.note("project", &p.id);
 }
 
-/// A completed project's `ship` rewards join the timeline's fleet, once, at Earth (248:
-/// AEGIS). Not rebuilt if lost; a fall takes it with the fleet.
+/// A completed project's `ship` rewards join the timeline's fleet at Earth, one each a
+/// completion (248: AEGIS; 299: a Ships-group row's every completion adds one). Not rebuilt
+/// if lost; a fall takes it with the fleet.
 fn grant_ships(g: &mut GameState, p: &Project) {
-    let Some(t) = g.saga.timeline.as_mut() else { return };
-    let d = t.day;
     for rw in &p.rewards {
         if let ProjectReward::Ship { ship } = rw {
-            let hull = super::arrival::full_hull(ship);
-            let home = super::scouts::HOME;
-            t.swarm.ships.push(crate::state::Warship {
-                kind: ship.clone(),
-                from: home,
-                at: home,
-                depart: d,
-                land: d,
-                target: None,
-                hull,
-            });
+            add_ship(g, ship);
         }
     }
+}
+
+/// One warship of `kind` joins the timeline's fleet at Earth, at full hull, today.
+fn add_ship(g: &mut GameState, kind: &str) {
+    let Some(t) = g.saga.timeline.as_mut() else { return };
+    let d = t.day;
+    let home = super::scouts::HOME;
+    t.swarm.ships.push(crate::state::Warship {
+        kind: kind.to_string(),
+        from: home,
+        at: home,
+        depart: d,
+        land: d,
+        target: None,
+        hull: super::arrival::full_hull(kind),
+    });
+}
+
+/// Ships-group completions this timeline (299; the `ship_built` condition).
+pub fn ships_built(g: &GameState) -> u32 {
+    content().projects.iter().filter(|p| p.is_ship()).map(|p| completions(g, p)).sum()
+}
+
+/// (299, A Ship of Your Own's reward, once) A second ship of the class of this timeline's
+/// first Ships-group completion (the career log's, since the timeline's start) joins the
+/// fleet. A class Earth's yards can't build (AEGIS, opened by no "-class" row) gives the
+/// strongest class open instead (`battle::unit_strength`; the first in config order on a tie).
+pub fn bonus_ship(g: &mut GameState) {
+    let start = g.career.log.iter().rposition(|e| e.kind == "timeline_end").map_or(0, |i| i + 1);
+    let first = g.career.log[start..]
+        .iter()
+        .filter(|e| e.kind == "project")
+        .find_map(|e| content().project(&e.id).filter(|p| p.is_ship()));
+    let Some(kind) = first.and_then(|p| {
+        p.rewards.iter().find_map(|r| if let ProjectReward::Ship { ship } = r { Some(ship.clone()) } else { None })
+    }) else {
+        return;
+    };
+    let open = super::earth_tech::open_ships(g);
+    let kind = if open.contains(&kind) {
+        kind
+    } else {
+        let rules = crate::battle::shipped();
+        let mut best: Option<(Fx, String)> = None;
+        for s in open {
+            let v = crate::battle::unit_strength(rules, &s);
+            if best.as_ref().is_none_or(|(b, _)| v > *b) {
+                best = Some((v, s));
+            }
+        }
+        let Some((_, s)) = best else { return };
+        s
+    };
+    add_ship(g, &kind);
 }
 
 /// A scenario's start: the project counts as completed (once) in its scope,

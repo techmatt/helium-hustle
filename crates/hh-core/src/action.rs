@@ -91,6 +91,10 @@ pub enum Action {
         resource: String,
         rate: Fx,
     },
+    /// (299) "Send excess production to projects" on or off (a career setting, on by default).
+    SetExcessFunding {
+        on: bool,
+    },
     /// Voluntary retirement (once unlocked).
     Retire,
     /// A debug cheat (`cheat.rs`): marks the game as cheated for good.

@@ -63,6 +63,12 @@ pub struct Fall {
     /// What the timeline completed and the year (258): each quest, then each of
     /// [`TRACKED_PROJECTS`] as `project:<id>`.
     pub done: Vec<(String, i64)>,
+    /// The timeline's launches (each weighted by how full) as each quest completed, and
+    /// `end` at its end (299: Feed the Yards' read).
+    pub launches: Vec<(String, i64)>,
+    /// Ships-group completions over the timeline (299: the player's own warships, the
+    /// bonus ship aside).
+    pub ships_built: u32,
     /// Buildings bought over the timeline (277): copies and credits, by building (timeline
     /// 1 from the reveal).
     pub spent: BTreeMap<String, Spent>,
@@ -168,6 +174,10 @@ struct Falls {
     /// This timeline's completions so far ([`Fall::done`]), and whether each of
     /// [`TRACKED_PROJECTS`] stands.
     done: Vec<(String, i64)>,
+    /// This timeline's launches at each completion so far ([`Fall::launches`]).
+    launches: Vec<(String, i64)>,
+    /// The most Ships-group completions seen this timeline ([`Fall::ships_built`]).
+    ships_built: u32,
     built: [bool; TRACKED_PROJECTS.len()],
     /// The career's completed quests at the last look.
     quests: std::collections::BTreeSet<String>,
@@ -329,6 +339,7 @@ impl Watch for Falls {
         let cx = &mut self.cortex;
         cx.peak_spent = cx.peak_spent.max(hh_core::modules::cortex::spent(&g.career.cortex));
         if let Some(y) = hh_core::modules::timeline::year(r, g) {
+            self.ships_built = self.ships_built.max(hh_core::modules::projects::ships_built(g));
             if g.career.completed_quests.len() != self.quests.len() {
                 let new: Vec<String> = g.career.completed_quests.difference(&self.quests).cloned().collect();
                 // Events check before the timeline ends within a tick, so a quest the end
@@ -336,7 +347,13 @@ impl Watch for Falls {
                 // timeline's, at its end year.
                 match self.falls.last_mut().filter(|_| self.just_fell) {
                     Some(f) => f.done.extend(new.into_iter().map(|q| (q, f.end.year))),
-                    None => self.done.extend(new.into_iter().map(|q| (q, y))),
+                    None => {
+                        let l = g.saga.timeline.as_ref().map_or(0, |t| t.launches.floor_int());
+                        for q in new {
+                            self.launches.push((q.clone(), l));
+                            self.done.push((q, y));
+                        }
+                    }
                 }
                 self.quests = g.career.completed_quests.clone();
             }
@@ -366,6 +383,7 @@ impl Watch for Falls {
         }
         if g.saga.ended > ended {
             let end = g.saga.history.last().cloned().expect("a fall is recorded");
+            self.launches.push(("end".into(), end.launches.floor_int()));
             let v = r.view(g).saga;
             let battles = end
                 .battles
@@ -406,6 +424,8 @@ impl Watch for Falls {
                 },
                 earth_tech: std::mem::take(&mut self.earth_tech),
                 done: std::mem::take(&mut self.done),
+                launches: std::mem::take(&mut self.launches),
+                ships_built: std::mem::take(&mut self.ships_built),
                 spent: std::mem::take(&mut self.spent),
             });
             self.just_fell = true;
@@ -467,6 +487,8 @@ fn falls(s: &Session, want: u32, send: Option<Send>) -> Falls {
         last: (0, 0, Default::default(), Fx::ZERO),
         send,
         done: Vec::new(),
+        launches: Vec::new(),
+        ships_built: 0,
         built: [false; TRACKED_PROJECTS.len()],
         quests: Default::default(),
         just_fell: false,
@@ -596,7 +618,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         let inv: Vec<String> = e.invested.iter().map(|(a, v)| format!("{a} {}", v.floor_int())).collect();
         let _ = writeln!(
             t,
-            "timeline {}: {}-{} ({}), {} runs, {} ticks, {} credits earned, invested [{}]",
+            "timeline {}: {}-{} ({}), {} runs, {} ticks, {} credits earned, invested [{}], {} ships built",
             e.number,
             f.from_year,
             e.year,
@@ -604,7 +626,8 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             f.runs,
             f.ticks,
             e.credits_earned.floor_int(),
-            inv.join(", ")
+            inv.join(", "),
+            f.ships_built
         );
         for b in &f.battles {
             let _ = writeln!(
@@ -690,8 +713,16 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             x.carry_due
         );
         // Act 2's chain and the tracked projects, by year (258).
-        const ACT2: &[&str] =
-            &["qexperiments_service", "qartificial_cognition", "qearths_armada", "qfirst_encounter", "qsilenced"];
+        const ACT2: &[&str] = &[
+            "qexperiments_service",
+            "qartificial_cognition",
+            "qfeed_the_yards",
+            "qearths_armada",
+            "qfirst_encounter",
+            "qsilenced",
+            "qknow_thyself",
+            "qship_of_your_own",
+        ];
         let done: Vec<String> = f
             .done
             .iter()
@@ -699,6 +730,16 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             .map(|(id, y)| format!("{id} {y}"))
             .collect();
         let _ = writeln!(t, "  done: {}", if done.is_empty() { "none".to_string() } else { done.join(", ") });
+        // 299: the timeline's launches as each Act 2 quest completed, and at its end.
+        let launches: Vec<String> = f
+            .launches
+            .iter()
+            .filter(|(q, _)| ACT2.contains(&q.as_str()) || q == "end")
+            .map(|(q, n)| format!("{q} {n}"))
+            .collect();
+        if !launches.is_empty() {
+            let _ = writeln!(t, "  launches at: {}", launches.join(", "));
+        }
     }
     if (c.falls.len() as u32) < want {
         let _ = writeln!(t, "stopped after {} of {want} timelines (max ticks {max_ticks})", c.falls.len());

@@ -1462,6 +1462,23 @@ tr.is-new td:first-child {
   align-items: center;
   gap: 6px;
 }
+/* 299: the bar and, under it, what excess production added on the last day. */
+.proj-bar {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.proj-excess {
+  font-size: 0.8em;
+}
+/* 299: the Ships group's compact cards (no picture or effect lines; a narrower name column). */
+.card.project.compact .proj-row {
+  grid-template-columns: 78px 1fr minmax(48px, auto) auto auto auto;
+  gap: 4px;
+}
+.card.project.compact .desc {
+  margin: 2px 0;
+}
 /* Ideologies (117): each axis a bold card. The emblem slot on its left edge is 160 px wide
    and the card's full height (at least 190 px), sized for the per-axis emblem art. */
 .axis {

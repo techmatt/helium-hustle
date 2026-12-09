@@ -383,7 +383,7 @@ export function Ending({ f, result }: { f: BattleFrame; result: BattleResult | n
       {f.outcome === 'lost' ? (
         <>
           <div class="battle-ending-head">Earth falls</div>
-          <div>{f.wave === 0 ? 'No fleet: nothing met the first wave' : `Wave ${f.wave} of ${f.waves} · ${pct}% of it destroyed · ${s} s`}</div>
+          <div>{f.wave === 0 && f.ships_start === 0 ? 'No fleet: nothing met the first wave' : `Wave ${Math.max(f.wave, 1)} of ${f.waves} · ${pct}% of it destroyed · ${s} s`}</div>
         </>
       ) : f.wave < f.waves ? (
         // 232: one arrival wave beaten; the calendar plays on to the next.

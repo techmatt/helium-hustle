@@ -20,43 +20,14 @@ of every run.
 | `quest_complete` | the quest is completed (in any run) |
 | `boredom_phase` | the run's boredom phase is at least `phase` ([boredom.md](boredom.md)) |
 | `flag` | the career flag `flag` is set and the chain quest `beside` is active or done (a side quest hangs beside it in Story, below, so it never runs unseen) |
-| `fell` | the quest `after` is completed and a timeline has ended (a fall or a won arrival; 258: 2.4) |
+| `fell` | the quest `after` is completed and a timeline has ended (a fall or a won arrival; 258: 2.5 First Encounter) |
 
-**Conditions** (`condition` on the row, and on each sub-objective):
-
-| `condition` | Holds when |
-|---|---|
-| `building_owned` | at least `count` owned this run (bonus buildings included) |
-| `resource_cumulative` | this run's production of the resource, before caps, reaches `amount` (unused) |
-| `shipment_completed` | this run's shipments reach `count` |
-| `research_completed` | the item is bought this run |
-| `immediate` | always |
-| `never` | never |
-| `all_of` | every sub-objective is latched (below) |
-| `ideology_rank_any` | some axis's current rank this run is at least `rank` |
-| `ideology_rank` | never in Act 1 (288); else this timeline's best rank on `axis` reached `rank` and the run's rank is at least `rank / rank_fund_divisor` (2) rounded down (246; [projects.md](projects.md)) |
-| `project_completed_any` | any project of `scope` (`run`, `timeline`, `forever`) is completed (unused) |
-| `project_enabled` | an event's `enable_project` enabled the project this run |
-| `quest_active` | the quest is active now or completed in any run |
-| `flag_set` | the flag holds: a career flag, or a live project `flag` reward's ([projects.md](projects.md)) |
-| `event_not_fired` | the one-off `event` hasn't fired this run (earlier in content order: the same day counts) |
-| `days_survived` | the run's days, today included, reach `days` (unused) |
-| `credits_earned` | credits produced this run reach `amount` (unused) |
-| `retirements` | the career's retirements, forced or chosen, reach `count` |
-| `adversary_present` | the adversary is present now: its count above 0 ([attention.md](attention.md)) |
-| `trade_credits` | this run's launches paid at least `amount` credits in all (`stats.trade_credits`, [shipments.md](shipments.md)), from before the quest's start too |
-| `launch_credits` | one launch this run paid at least `amount` credits ([shipments.md](shipments.md)) |
-| `launch_cargo` | one launch this run carried at least `amount` of `resource` |
-| `launch_full` | one launch this run carried a full pad (`pad_cargo_capacity`) of `resource` |
-| `research_count` | at least `count` research items are bought this run (any, the Blueprint Archive's included) |
-| `ideology_rank_each` | this timeline's best rank on every axis is at least `rank` (a timeline's end clears the bests) |
-| `project_completed` | the project is completed ([projects.md](projects.md)) |
-| `calendar_year`, `battle_won`, `quiet_days`, `earth_tech_points`, `earth_tech`, `timelines_ended`, `swarm_repelled`, `vault_holds`, `super_timeline`, `victory` | the later acts': [timeline.md](timeline.md), [earth_tech.md](earth_tech.md). `calendar_year` holds once a calendar runs and reads `year` or later (`act2_opened`'s 2100); `quiet_days` is unused; `battle_won`: a timeline ended `won` ([arrival.md](arrival.md)) |
-| `fleet_share`, `wave_won` | 258: Earth's fleet strength at least `share` of wave 1's; the arrival's wave `wave` beaten, this timeline or an ended one ([arrival.md](arrival.md)) |
+**Conditions** (`condition` on the row, and on each sub-objective): the table is
+[events-conditions.md](events-conditions.md).
 
 **The quest chain.** The active quest is the first `story` row in file order that is not
 completed and whose trigger has happened; the last quest's condition is `never`. One may be
-none: in timeline 1 between 2.3 and its end, 2.4's `fell` trigger waits (the
+none: in timeline 1 between 2.4 Earth's Armada and its end, 2.5's `fell` trigger waits (the
 complete-quest cheat completes the waiting quest). Each check:
 
 1. For the active quest, if its condition is `all_of`, each sub-objective whose condition
@@ -65,7 +36,17 @@ complete-quest cheat completes the waiting quest). Each check:
 2. If the active quest's condition holds, it completes: recorded in the career, fired
    (below) and logged. The next quest becomes active and is checked at once, so several
    can complete the same day.
-3. The chain stops at the first active quest whose condition doesn't hold.
+3. **A skip** (299, rare). If the active quest's condition doesn't hold but a later chain
+   quest of the same act marked `skips_earlier` is not completed, its condition holds and,
+   if its trigger is `fell`, any timeline has ended (its `after` quest aside; any other
+   trigger is not checked), every unfinished chain quest before it completes silently: started (its
+   `on_start`), latched, fired and its `on_complete` applied, so its rewards and unlocks are
+   given, but with no log note, so no popup, scene or Events line (career `skipped_quests`;
+   the view marks each `skipped`). The later quest then completes in play as in 2. Only
+   goals no ordinary earlier play meets carry the mark: 2.5 First Encounter (wave 1 beaten)
+   and 2.6 Silence the Resonator; never a later act's draft. A fall alone skips nothing.
+4. The chain stops at the first active quest whose condition doesn't hold and that no
+   later quest skips to.
 
 Quests complete once per career. Their conditions read this run, so progress that isn't
 latched (cumulative He-3, shipments, science made) starts over after a retirement. A chain
@@ -78,7 +59,10 @@ reaches it), its `on_start` grants are added to the run's stock, once: a retirem
 repeat them (career `started_quests`); no quest has one now. **Quest completion:** a
 quest's `on_complete` grants are added as it completes, once a career (unlike its `unlocks`,
 a new run doesn't re-apply them; a scenario's starting quests don't: its resources are its
-file's). 1.1 First Light's 20 Propellant, the first launch's, is the one.
+file's). 1.1 First Light's 20 Propellant, the first launch's, is one; 2.d A Ship of Your
+Own's `bonus_ship` the other (299): a second warship of the class of the timeline's first
+Ships-group completion joins the fleet, or after an AEGIS the strongest class Earth's yards
+build ([projects-ships.md](projects-ships.md)).
 While a chain quest naming `pad_goods` is active, a pad may be set only to those goods (1.2
 Smelting and 1.3 First Shipment: Titanium; [shipments.md](shipments.md)).
 
@@ -106,6 +90,7 @@ completed earlier in the same check can fire that same day.
 | `set_flag` | sets a career flag |
 | `grant` (`resource`, `amount`) | adds the amount to this run's stock; re-applied at each run start (below), a starting bonus from then on |
 | `modifier` (`key`, `value`) | nothing when fired: while the quest counts as completed (for good: completions outlive every reset), the modifier key is multiplied by `value` ([README.md](README.md), *Modifiers*). A side quest's permanent reward |
+| `talent_points` (`count`) | (299) nothing when fired: while the quest counts as completed (for good), `count` more talent points ([cortex.md](cortex.md)); 2.c Know Thyself's one |
 
 **Run start.** Every event the career has seen (quests and one-offs alike) re-applies its
 unlocks at the start of each run, so an unlocked building, panel or project stays unlocked
@@ -154,15 +139,19 @@ Triggers, conditions and unlocks are content (`content/events.json`).
 
 ## Content
 
-`content/events.json`, 37 rows; the file holds each row's trigger, condition and unlocks.
+`content/events.json`, 40 rows; the file holds each row's trigger, condition and unlocks.
 
-- **Twenty-one `story`:** Act 1's beats 1.1 First Light, 1.2 Smelting, ... 1.7 Deep Space
+- **Twenty-two `story`:** Act 1's beats 1.1 First Light, 1.2 Smelting, ... 1.7 Deep Space
   Telescope (the swarm's reveal, which ends Act 1's one run: [career.md](career.md);
-  [../arc.md](../arc.md)), Act 2's 2.1 to 2.5, then the draft 3.1 to 5.2 and the Epilogue.
-- **Three `side`**, each with a permanent reward: 1.a Big Launch and 2.b Friends Everywhere a
-  `modifier`, 2.a Full Cluster a `grant` (50 Science, so every later run starts with it).
+  [../arc.md](../arc.md)), Act 2's 2.1 to 2.6 (2.3 Feed the Yards' `set_flag` `yards_fed`
+  turns launches into shipyard output, [production.md](production.md)), then the draft 3.1
+  to 5.2 and the Epilogue.
+- **Five `side`**, each with a reward: 1.a Big Launch and 2.b Friends Everywhere a
+  `modifier`, 2.a Full Cluster a `grant` (50 Science, so every later run starts with it),
+  2.c Know Thyself a `talent_points` (one) and 2.d A Ship of Your Own a `bonus_ship`, once.
   1.a hangs beside 1.5 Supply Line on `speculators_seen`; 2.a and 2.b hang beside 2.1 on
-  `act2` (Act 2's side quests, 288).
+  `act2` (Act 2's side quests, 288); 2.c opens with 2.2's completion, 2.d beside 2.4 Earth's
+  Armada on `act2` (299).
 - **Thirteen `ongoing`:** four silent ones that set flags and open panels and projects
   (`research_lab_built`; `act2_opened`, setting `act2` once a calendar runs, so never on Act
   1's last day, as the calendar starts after the events' check; `first_retirement`, which

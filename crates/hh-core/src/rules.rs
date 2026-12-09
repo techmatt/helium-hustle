@@ -169,6 +169,10 @@ impl Rules {
             Action::SetProjectRate { project, resource, rate } => {
                 projects::set_rate(self, &mut h, project, resource, *rate)
             }
+            Action::SetExcessFunding { on } => {
+                projects::set_excess(&mut h, *on);
+                Ok(())
+            }
             Action::Retire => career::retire_action(self, &mut h),
             Action::Cheat { cheat } => crate::cheat::apply(self, &mut h, cheat),
             Action::SetEarthTechFunnel { percent } => earth_tech::set_funnel(self, &mut h, *percent),

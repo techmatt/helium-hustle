@@ -49,6 +49,12 @@ impl Content {
             Condition::WaveWon { wave } => {
                 (1..=crate::battle::shipped().cfg.waves.list.len()).contains(&(*wave as usize))
             }
+            Condition::AllNow { all } => {
+                !all.is_empty()
+                    && all.iter().all(|c| !matches!(c, Condition::AllOf { .. }) && self.condition_ok(c))
+            }
+            Condition::EarthBuilds { ship } => crate::battle::shipped().cfg.ship(ship).is_some(),
+            Condition::TimelineLaunches { .. } | Condition::TalentsSpent { .. } | Condition::ShipBuilt => true,
         }
     }
 
@@ -229,8 +235,14 @@ impl Content {
             });
             need(panels_ok, format!("{w}: an empty story or payoff panel"));
             need(!e.once || e.is_one_off(), format!("{w}: once is for one-off events"));
-            let modifier_ok = !e.is_one_off() || !e.unlocks.iter().any(|u| matches!(u, Unlock::Modifier { .. }));
-            need(modifier_ok, format!("{w}: a modifier unlock is a quest's (read while completed)"));
+            let modifier_ok = !e.is_one_off()
+                || !e.unlocks.iter().any(|u| matches!(u, Unlock::Modifier { .. } | Unlock::TalentPoints { .. }));
+            need(modifier_ok, format!("{w}: a modifier or talent_points unlock is a quest's (read while completed)"));
+            need(
+                !e.unlocks.iter().any(|u| matches!(u, Unlock::BonusShip)),
+                format!("{w}: bonus_ship is an on_complete (once)"),
+            );
+            need(!e.skips_earlier || e.is_chain(), format!("{w}: skips_earlier is a chain quest's"));
             if let Some(p) = &e.picture {
                 let slug =
                     !p.is_empty() && p.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_');
@@ -244,9 +256,10 @@ impl Content {
                 grants(&e.on_start) && (e.on_start.is_empty() || e.is_chain()),
                 format!("{w}: on_start takes grants, on chain quests"),
             );
+            let completes = e.on_complete.iter().all(|u| matches!(u, Unlock::BonusShip) || grants(std::slice::from_ref(u)));
             need(
-                grants(&e.on_complete) && (e.on_complete.is_empty() || !e.is_one_off()),
-                format!("{w}: on_complete takes grants, on quests"),
+                completes && (e.on_complete.is_empty() || !e.is_one_off()),
+                format!("{w}: on_complete takes grants and bonus_ship, on quests"),
             );
             if let Some(goods) = &e.pad_goods {
                 need(e.is_chain() && !goods.is_empty() && goods.iter().all(|g| res(g)), format!("{w}: bad pad_goods"));
@@ -260,6 +273,17 @@ impl Content {
             need(
                 self.condition_ok(&p.unlock) && !matches!(p.unlock, Condition::AllOf { .. }),
                 format!("{w}: bad unlock"),
+            );
+            // A Ships-group row (299): one warship reward, repeatable at a flat price, or the
+            // one-off AEGIS.
+            need(
+                p.group.as_deref().is_none_or(|g| g == SHIPS_GROUP)
+                    && (!p.is_ship()
+                        || (p.rewards.len() == 1
+                            && matches!(p.rewards[0], ProjectReward::Ship { .. })
+                            && p.scope == Scope::Timeline
+                            && p.repeat.as_ref().is_none_or(|x| x.cost_growth == Fx::ONE))),
+                format!("{w}: group is `ships`: one ship reward, timeline scope, no cost growth"),
             );
             for reward in &p.rewards {
                 match reward {

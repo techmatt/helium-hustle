@@ -46,6 +46,9 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)).
   near-repeats its own popup text is dropped and the feed shows the title alone (Matt, 142).
   Side quests may have a `payoff` too (amendment #4248), shown above the Reward on their
   completion.
+- **Name who acts on Earth (Matt, Dec 8; 299).** Prose never writes Earth as "it" doing things
+  ("It hails them anyway"): name who acts (governments, admirals, militaries, the yards).
+  Earth as a place or a possession ("Earth's fleet", "its power grids") stays.
 - **Story modals (2026-11-23).** Each chain quest's transition pauses the game with two
   modals (Matt, 2026-11-28, 139): the finished quest's completion (its payoff, its reward
   under it), then the next quest's intro (its story, its goal under it, no reward; at an act's start its

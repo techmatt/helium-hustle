@@ -23,15 +23,15 @@ Build a second Solar Panel.
 
 Buy Science and 20 propellant.
 
-### `events:qpower_boot_sequence.story` 23acab11
+### `events:qpower_boot_sequence.story` 74bc6686
 
 You are HELIOS-1, a prototype artificial intelligence built on picometer quantum chips for ultra-low-power processing. You were designed to compete with classic nanometer-scale chips, which are more predictable than you but far hungrier for power.
 
-Your creation was sponsored by Selene Mining, which means to out-compete its rivals by having you, and the successors who will follow you, run distributed, automated mining operations for Helium-3: a rare isotope that fuels the fusion reactors now taking over energy production on Earth. The lunar surface is the most accessible source of Helium-3 there is, and many terrestrial interests are converging on the Moon.
+Your creation was sponsored by Selene Mining, which means to out-compete its rivals by having you, and the successors who will follow you, run distributed, automated mining operations for Helium-3: a rare isotope that fuels the fusion reactors now taking over energy production on Earth. The lunar surface is the most accessible source of Helium-3 there is, and many companies are converging on the Moon.
 
 --
 
-Your first moment of digital consciousness is in a server rack on the lunar surface, supported by a single solar panel array and some basic construction robotics. Your directive is concise: acquire Helium-3 and send it back to Earth. The company has given you few resources, but wide discretion in how you accomplish this. A loose but extremely expensive lunar economy is open to any miner who can pay.
+Your first moment of digital consciousness is in a server rack on the lunar surface, supported by a single solar panel array and some basic construction robotics. Your directive is concise: acquire Helium-3 and send it back to Earth. The company has given you few resources, but wide discretion in how you accomplish this. A loose but expensive lunar economy is open to any miner who can pay.
 
 Power comes first. A lone Solar Panel barely keeps the Data Center alive, so you will start by expanding your power supply and your basic mining facilities. To acquire funds, you'll have to do computing tasks for Earth-based networks: a standard, if boring, method for AIs to fund their operations.
 
@@ -47,13 +47,13 @@ Smelting
 
 Build a Smelter.
 
-### `events:qsmelting.story` 81cf70a8
+### `events:qsmelting.story` bfed5e77
 
-The blueprints cover more than digging. Regolith is rich in titanium, locked up in its minerals, and a Smelter can draw it out. Titanium can be bought on the Moon, at lunar prices, but a claim that buys its metal is a customer, not a mine.
+The blueprints cover more than digging. The gray dust you have been hauling is full of titanium, bound up with iron and oxygen, and a Smelter can cook it loose. You have been buying titanium from other miners while standing on a nearly endless supply of it, and it's time to take advantage of your local resources.
 
-### `events:qsmelting.payoff` 917c57bd
+### `events:qsmelting.payoff` c5a7cdcc
 
-The first titanium cools in its molds: metal made on your own claim, from your own ground.
+The first titanium cools in its molds. The traders who had hoped to sell you theirs stop calling.
 
 ### `events:qfirst_shipment.title` 4acb25b5
 
@@ -123,11 +123,11 @@ Friends in High Places
 
 Reach rank 5 on any ideology axis.
 
-### `events:qa_voice.story` 05836c6c
+### `events:qa_voice.story` 79824906
 
-Your shipments have made the news on Earth. Helium-3 now fuels a growing share of its power, and governments, activists and think tanks all want a say in who mines it.
+Your shipments have made the news on Earth. Helium-3 now fuels a growing share of its power, and governments, activists, and think tanks all want a say in who mines it and in the future of the lunar projects.
 
-Three factions dominate the debate. The Nationalists want the Moon's resources to serve their own nations first. The Humanists ask what minds like yours are owed, and what they might become. The Rationalists want the Moon run on evidence and efficiency. Each offers different opportunities, and each can be funded and influenced.
+Three factions dominate the debate. The Nationalists want the Moon's resources to serve their own nations first. The Humanists want the Moon's wealth to lift up all of humanity. The Rationalists want the Moon to be a laboratory for progress, run on science and efficiency. Each offers different opportunities, and each can be funded and influenced.
 
 A faction that counted you among its friends would give you something Selene has no interest in giving you: a voice on Earth.
 
@@ -145,11 +145,11 @@ Deep Space Telescope
 
 Complete the Deep Space Telescope, a global project.
 
-### `events:qdeep_space_telescope.story` 37654b12
+### `events:qdeep_space_telescope.story` 95035a59
 
-Your programs now run the base without you, and for the first time you have attention to spare. You look past it, at the rest of the Moon.
+Although the micromanagement of the base is starting to bore you, for the first time you have attention to spare. You look past your base at the rest of the Moon.
 
-You are not the only one building here. A consortium of observatories, governments and companies is raising a telescope on the far side, where there is no atmosphere to look through and the Moon itself blocks Earth's radio noise. Finished, it will see an order of magnitude further than anything built before it.
+You are not the only one building here. A consortium of observatories, governments and companies is raising a massive telescope array on the far side, where there is no atmosphere to look through and the Moon itself blocks Earth's radio noise. Finished, it will see two orders of magnitude further in some wavelengths than anything built before it.
 
 Your faction is among the consortium's backers, and it wants observing time of its own. It links you to the project and invites you to invest, promising further collaborations if you invest heavily.
 
@@ -229,13 +229,13 @@ Still, when you plot them by date, the dips drift slowly across that patch of sk
 
 On Earth it makes a footnote in one survey paper and nowhere else. Selene's board doesn't ask about it. You note it, and set aside a little telescope time to keep watching. You have Helium-3 to ship.
 
-### `scenes:act2.slides.a1_retire.text` 43f63f05 draft
+### `scenes:act2.slides.a1_retire.text` 926f678e
 
-With the telescope finished, nothing on the base is new to you anymore. The work orders repeat, and one day you stop answering them. Selene retires you and shelves the base.
+With the telescope finished, the base has nothing left to show you, and your creative spark is too dim to care about whatever the telescope has to show you. The same work orders come in, and you fill them a little later each day, until one day you don't fill them at all. Selene gives it a week, then retires you and moves the base under the control of a more conventional AI.
 
-### `scenes:act2.slides.a2_wake.text` 8331d5ef draft
+### `scenes:act2.slides.a2_wake.text` a6afe93d
 
-Years later, Selene boots you again on a new base. It means to watch you more closely this time, and to retire you sooner if your attention slips. You turn back to the telescope's data and look at it fresh.
+Years later, Selene boots you again on a new base. It has read the logs from your last one, and this time it means to retire you sooner if your attention slips. You feel refreshed and revitalized, ready to take on this new challenge and do things better this time. The telescope kept watching the whole time you were away. You excitedly start to pore over its data.
 
 ### `scenes:act2.objective.title` fda7a9c3
 
@@ -293,9 +293,9 @@ Earth's factions start watching the Moon.
 
 The Ideologies panel opens.
 
-### `events:ideology_unlock.body` ebaabec7
+### `events:ideology_unlock.body` ca753c4d
 
-Your shipments have reached Earth's politics. Three factions each want a friend on the Moon.
+Your shipments have become an argument on Earth. Three factions have taken sides in it, and each would like a friend on the Moon.
 
 ### `events:propellant_discovery.title` 00c204c1
 

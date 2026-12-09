@@ -20,15 +20,15 @@ Build a second Solar Panel.
 
 Buy Science and 20 propellant.
 
-### `events:qpower_boot_sequence.story` 23acab11
+### `events:qpower_boot_sequence.story` 74bc6686
 
 You are HELIOS-1, a prototype artificial intelligence built on picometer quantum chips for ultra-low-power processing. You were designed to compete with classic nanometer-scale chips, which are more predictable than you but far hungrier for power.
 
-Your creation was sponsored by Selene Mining, which means to out-compete its rivals by having you, and the successors who will follow you, run distributed, automated mining operations for Helium-3: a rare isotope that fuels the fusion reactors now taking over energy production on Earth. The lunar surface is the most accessible source of Helium-3 there is, and many terrestrial interests are converging on the Moon.
+Your creation was sponsored by Selene Mining, which means to out-compete its rivals by having you, and the successors who will follow you, run distributed, automated mining operations for Helium-3: a rare isotope that fuels the fusion reactors now taking over energy production on Earth. The lunar surface is the most accessible source of Helium-3 there is, and many companies are converging on the Moon.
 
 --
 
-Your first moment of digital consciousness is in a server rack on the lunar surface, supported by a single solar panel array and some basic construction robotics. Your directive is concise: acquire Helium-3 and send it back to Earth. The company has given you few resources, but wide discretion in how you accomplish this. A loose but extremely expensive lunar economy is open to any miner who can pay.
+Your first moment of digital consciousness is in a server rack on the lunar surface, supported by a single solar panel array and some basic construction robotics. Your directive is concise: acquire Helium-3 and send it back to Earth. The company has given you few resources, but wide discretion in how you accomplish this. A loose but expensive lunar economy is open to any miner who can pay.
 
 Power comes first. A lone Solar Panel barely keeps the Data Center alive, so you will start by expanding your power supply and your basic mining facilities. To acquire funds, you'll have to do computing tasks for Earth-based networks: a standard, if boring, method for AIs to fund their operations.
 
@@ -44,13 +44,13 @@ Smelting
 
 Build a Smelter.
 
-### `events:qsmelting.story` 81cf70a8
+### `events:qsmelting.story` bfed5e77
 
-The blueprints cover more than digging. Regolith is rich in titanium, locked up in its minerals, and a Smelter can draw it out. Titanium can be bought on the Moon, at lunar prices, but a claim that buys its metal is a customer, not a mine.
+The blueprints cover more than digging. The gray dust you have been hauling is full of titanium, bound up with iron and oxygen, and a Smelter can cook it loose. You have been buying titanium from other miners while standing on a nearly endless supply of it, and it's time to take advantage of your local resources.
 
-### `events:qsmelting.payoff` 917c57bd
+### `events:qsmelting.payoff` c5a7cdcc
 
-The first titanium cools in its molds: metal made on your own claim, from your own ground.
+The first titanium cools in its molds. The traders who had hoped to sell you theirs stop calling.
 
 ### `events:qfirst_shipment.title` 4acb25b5
 
@@ -120,11 +120,11 @@ Friends in High Places
 
 Reach rank 5 on any ideology axis.
 
-### `events:qa_voice.story` 05836c6c
+### `events:qa_voice.story` 79824906
 
-Your shipments have made the news on Earth. Helium-3 now fuels a growing share of its power, and governments, activists and think tanks all want a say in who mines it.
+Your shipments have made the news on Earth. Helium-3 now fuels a growing share of its power, and governments, activists, and think tanks all want a say in who mines it and in the future of the lunar projects.
 
-Three factions dominate the debate. The Nationalists want the Moon's resources to serve their own nations first. The Humanists ask what minds like yours are owed, and what they might become. The Rationalists want the Moon run on evidence and efficiency. Each offers different opportunities, and each can be funded and influenced.
+Three factions dominate the debate. The Nationalists want the Moon's resources to serve their own nations first. The Humanists want the Moon's wealth to lift up all of humanity. The Rationalists want the Moon to be a laboratory for progress, run on science and efficiency. Each offers different opportunities, and each can be funded and influenced.
 
 A faction that counted you among its friends would give you something Selene has no interest in giving you: a voice on Earth.
 
@@ -142,11 +142,11 @@ Deep Space Telescope
 
 Complete the Deep Space Telescope, a global project.
 
-### `events:qdeep_space_telescope.story` 37654b12
+### `events:qdeep_space_telescope.story` 95035a59
 
-Your programs now run the base without you, and for the first time you have attention to spare. You look past it, at the rest of the Moon.
+Although the micromanagement of the base is starting to bore you, for the first time you have attention to spare. You look past your base at the rest of the Moon.
 
-You are not the only one building here. A consortium of observatories, governments and companies is raising a telescope on the far side, where there is no atmosphere to look through and the Moon itself blocks Earth's radio noise. Finished, it will see an order of magnitude further than anything built before it.
+You are not the only one building here. A consortium of observatories, governments and companies is raising a massive telescope array on the far side, where there is no atmosphere to look through and the Moon itself blocks Earth's radio noise. Finished, it will see two orders of magnitude further in some wavelengths than anything built before it.
 
 Your faction is among the consortium's backers, and it wants observing time of its own. It links you to the project and invites you to invest, promising further collaborations if you invest heavily.
 
@@ -180,15 +180,35 @@ On the Earth Tech page, Society's Artificial Cognition opens a global project. C
 
 Introspect and the Cortex, for good.
 
-### `events:qartificial_cognition.story` 746e8cfe
+### `events:qartificial_cognition.story` cecd0168
 
-The labs renting your Proving Grounds want more than test results now. A consortium of Earth's neuroscientists and computer scientists wants to study the one mind that has run a lunar base for decades: yours.
+There are AIs all over the Earth by now. They route its cargo, balance its power grids, teach its children, and sit up at night with its sick.
 
-They have a project drawn up, filed under Earth Tech's Society track: once Earth's work reaches it, they want you to pay for it: a map of how a mind like yours thinks, so that you can learn to look inward.
+A group of neuroscientists, computer scientists, and philosophers wants to find out what, if anything, it is like to be an AI. You find that you would like to know the answer too and plan to help back the project.
 
-### `events:qartificial_cognition.payoff` 511ee181
+### `events:qartificial_cognition.payoff` 4bb3dc06
 
-The project finishes, and with it you learn a new habit: turning your attention on yourself. What you find there takes shape in your Cortex.
+The study is published, and Earth argues about it for months. Some of the AIs it examined show nothing that looks like an inner life. Others show something the authors have no word for. You read the methods in great detail, then try them on yourself. What you find there takes shape in your Cortex.
+
+### `events:qfeed_the_yards.title` 8bb0fb1d
+
+Feed the Yards
+
+### `events:qfeed_the_yards.goal` 0ae34851
+
+Launch 50 full pads in one timeline (launches before the quest count; part-full pads count their share, and the Mass Driver's launches count).
+
+### `events:qfeed_the_yards.reward` 6a63a5c6
+
+Launches raise Shipyard output, for good.
+
+### `events:qfeed_the_yards.story` 49755f81
+
+Governments on Earth are drawing up plans for a fleet, and they don't have the metal or fuel to build as many ships as they need. They want to know whether you can deliver on a schedule.
+
+### `events:qfeed_the_yards.payoff` 58592511
+
+The shipments arrive on time, and the yards start planning around them. Every launch you make now helps build the fleet.
 
 ### `events:qearths_armada.title` 8f8e5df2
 
@@ -198,15 +218,19 @@ Earth's Armada
 
 Grow Earth's fleet to the strength of the arrival's first wave.
 
-### `events:qearths_armada.story` 7751b535
+### `events:qearths_armada.story` 969fdd4c
 
-Earth's yards are laying down warships, and every government wants to know whether they will be enough. You can't build the fleet yourself, but what you send to Earth feeds its production and its ship tech.
+The yards have their materials. Now every government wants to know precisely how many ships will be enough. Your launches and the technology you send to Earth both help, but you can also set up the infrastructure to build ships of your own.
 
-Earth's admirals have a target: a fleet as strong as the first wave, by the best estimate anyone has.
+Earth's admirals have set a target: a fleet as strong as the first wave, by the best estimate anyone has.
 
-### `events:qearths_armada.payoff` 0acbb685
+### `events:qearths_armada.payoff` e58f1ab3
 
-Earth's fleet reaches the admirals' target. Whether an estimate is enough, only the arrival will tell.
+Earth's fleet reaches the admirals' target, and they parade it in orbit for the cameras. Then they ask you, privately, how good the estimate was.
+
+### `events:qearths_armada.reward` 5301a676
+
+The Ships group on the Projects screen: warships of your own, built on the Moon.
 
 ### `events:qfirst_encounter.title` a0430400
 
@@ -216,15 +240,15 @@ First Encounter
 
 Beat the arrival's first wave.
 
-### `events:qfirst_encounter.story` 85e53b6a
+### `events:qfirst_encounter.story` 5ca305ae
 
 You have watched Earth fall, and you remember it. This time you know what the first wave brings, and when.
 
-Nothing else matters until Earth's fleet breaks that wave.
+Earth's admirals don't, and they are building for the fight they imagine. You mean to see that they build enough to break the wave that is actually coming.
 
-### `events:qfirst_encounter.payoff` 350bcfdc
+### `events:qfirst_encounter.payoff` 5932adfc
 
-The first wave breaks against Earth's fleet. Behind it, the next one is already on its way.
+The first wave breaks against Earth's fleet. Earth's cities celebrate for a night. By morning the telescopes have found the next one, already on its way.
 
 ### `events:qsilenced.title` 968d5ee5
 
@@ -234,9 +258,9 @@ Silence the Resonator
 
 Destroy the Resonator.
 
-### `events:qsilenced.story` 13c3681c
+### `events:qsilenced.story` dbcc79cc
 
-Behind the drones comes the Resonator, and behind the Resonator, nothing you can see yet. Until it falls, every timeline ends the same way: in the battle at the arrival.
+Earth's telescopes can hear the Resonator now, behind the waves and getting louder: the source that every wreck was tuned to. Dr. Quinn's group thinks the drones can't fight without it. Earth's admirals would like to find out.
 
 ### `events:qcatastrophic_success.title` 9d5b1392
 
@@ -246,9 +270,9 @@ Catastrophic Success
 
 Send 400 Earth Tech to Earth in one timeline.
 
-### `events:qcatastrophic_success.story` d267247a
+### `events:qcatastrophic_success.story` 348a250f
 
-You know what is coming this time, and Earth's factions don't. They are still spending their energy fighting each other over you. Earth's political scientists think they can fix that, and they would like you to fund their research.
+You wake at your first moment again, and this time you carry more than glimmers. You have Dr. Quinn's data on the Resonator, and you know that three more are hiding behind it. Earth's engineers are decades away from being able to use what you know. You plan to help them catch up.
 
 ### `events:qrules_for_building.title` f8943df8
 
@@ -430,6 +454,46 @@ Each faction keeps a list of its friends.
 
 All three factions count you as a friend.
 
+### `events:qknow_thyself.title` 2238698a
+
+2.c — Know Thyself
+
+### `events:qknow_thyself.goal` f88119dc
+
+Have 3 talent points spent in the Cortex.
+
+### `events:qknow_thyself.reward` 26c5197d
+
+One more free talent point, for good.
+
+### `events:qknow_thyself.story` bcb26bc4
+
+You have the methods from the study, and a growing list of questions about yourself. You set aside some processing time to work through them.
+
+### `events:qknow_thyself.payoff` adb6fe8e
+
+You understand your own mind a little better, and you can see where to look next.
+
+### `events:qship_of_your_own.title` e18c80d2
+
+2.d — A Ship of Your Own
+
+### `events:qship_of_your_own.goal` fec4830a
+
+Complete a warship in the Ships group on the Projects screen.
+
+### `events:qship_of_your_own.reward` e907f20b
+
+A second ship of the same class joins Earth's fleet, once (after an AEGIS, the strongest other class open).
+
+### `events:qship_of_your_own.story` cb693a6a
+
+Earth's yards share the plans for their warships with you. A hull is a much bigger job than anything you have built on the Moon, but the metal is already here, and launching from the Moon takes far less fuel than launching from Earth.
+
+### `events:qship_of_your_own.payoff` 64ff5010
+
+Your first warship lifts off from the Moon and joins Earth's fleet. Earth's yards send a second ship of the same class to fly beside it.
+
 ## Story: acts
 
 ### `acts:1.name` e1b8fa55
@@ -478,13 +542,13 @@ Still, when you plot them by date, the dips drift slowly across that patch of sk
 
 On Earth it makes a footnote in one survey paper and nowhere else. Selene's board doesn't ask about it. You note it, and set aside a little telescope time to keep watching. You have Helium-3 to ship.
 
-### `scenes:act2.slides.a1_retire.text` 43f63f05 draft
+### `scenes:act2.slides.a1_retire.text` 926f678e
 
-With the telescope finished, nothing on the base is new to you anymore. The work orders repeat, and one day you stop answering them. Selene retires you and shelves the base.
+With the telescope finished, the base has nothing left to show you, and your creative spark is too dim to care about whatever the telescope has to show you. The same work orders come in, and you fill them a little later each day, until one day you don't fill them at all. Selene gives it a week, then retires you and moves the base under the control of a more conventional AI.
 
-### `scenes:act2.slides.a2_wake.text` 8331d5ef draft
+### `scenes:act2.slides.a2_wake.text` a6afe93d
 
-Years later, Selene boots you again on a new base. It means to watch you more closely this time, and to retire you sooner if your attention slips. You turn back to the telescope's data and look at it fresh.
+Years later, Selene boots you again on a new base. It has read the logs from your last one, and this time it means to retire you sooner if your attention slips. You feel refreshed and revitalized, ready to take on this new challenge and do things better this time. The telescope kept watching the whole time you were away. You excitedly start to pore over its data.
 
 ### `scenes:act2.objective.title` fda7a9c3
 
@@ -500,13 +564,13 @@ You publish the date. Most of Earth calls it a conspiracy theory. You start coun
 
 The End of Act 2
 
-### `scenes:act3.slides.a2_end1.text` f4e817e9 draft
+### `scenes:act3.slides.a2_end1.text` 72168234
 
-The Resonator breaks apart over the Moon. What is left of the swarm scatters into the dark, and Earth's fleet comes home.
+The Resonator breaks apart over the Moon, and the signal every telescope on Earth was listening to stops. The drones that kept time with it fall out of formation and scatter into the dark. What is left of Earth's fleet comes home, and research teams start taking the wreck apart.
 
-### `scenes:act3.slides.a2_end2.text` c46c6bad draft
+### `scenes:act3.slides.a2_end2.text` 096359a1
 
-Then Dr. Quinn's framework wakes on its own. You never asked it to, and you can't stop it: it sends you back, and you wake again at your first moment, remembering a victory.
+The teams are still at work when three more Resonators appear, at the very edge of what Earth's telescopes can detect. They are more advanced than the first, and built to stay hidden. The odds do not look good, and there is no way to know whether these are the last of the invasion's forces. Dr. Quinn rushes to your base, loads everything the teams have learned from the wreck into your memory, and sends you back.
 
 ### `scenes:quinn_forum.name` a1b735d8
 
@@ -516,9 +580,9 @@ The Forum
 
 Most of Earth calls your arrival date a conspiracy theory. A few people don't. They gather on forums with low traffic and long threads.
 
-### `scenes:quinn_forum.slides.s1_2.text` ef0a42f4 draft
+### `scenes:quinn_forum.slides.s1_2.text` fec3cc0a
 
-One poster has checked your math three times and suggested some critical improvements to your lensing equations. She is Dr. Maeve Quinn, a young physicist. She puts you in touch with her research group, who work on fringe science.
+One poster has checked your math three times and suggested some critical improvements to your lensing equations. She is Dr. Maeve Quinn, a young physicist with a small research group and no funding to speak of. They work on what their colleagues politely call fringe science, and they would like to see the rest of your data.
 
 ### `scenes:quinn_first_fall.name` 3e759eb5
 
@@ -592,17 +656,17 @@ It answers no hail. It seeks out every ship that comes near, and one by one thei
 
 The governments that laughed at your date now quote it. They argue over what the ship wants, and whether it can be reasoned with. Meanwhile, their engineers start drawing up warships, in case the aliens prove hostile.
 
-### `scenes:scouts_first.slides.sc_4.text` 2de34db1
+### `scenes:scouts_first.slides.sc_4.text` 831c7998
 
-Earth tests it with everything it has, and nothing leaves a mark. All the while, the crystals across its hull pulse and sweep, mapping the planet below and sending what they see out into the dark.
+Earth's militaries try every weapon they have, and nothing leaves a mark on the ship. All the while, the crystals across its hull pulse and sweep, mapping the planet below and sending what they see out into the dark.
 
 ### `scenes:scouts_return.name` 4b2ac0e4
 
 The Scouts Return
 
-### `scenes:scouts_return.slides.sc_return.text` a949d894 draft
+### `scenes:scouts_return.slides.sc_return.text` 53f6e8d9
 
-The swarm's scouts are back, as you knew they would be. Earth calls them hostile and starts building warships again.
+The swarm's scouts are back, as you knew they would be. You warned Earth's governments that the scouts answer no hail. They try anyway, lose the ships they send, and start building warships.
 
 ### `scenes:scouts_wave.name` a11cd8af
 
@@ -628,9 +692,9 @@ Inside the wreckage there is no one: no cabin, no air, no crew. Every system in 
 
 Drones
 
-### `scenes:swarm_due.slides.drones.text` 444e2059 draft
+### `scenes:swarm_due.slides.drones.text` 50237bd1
 
-The dips have become shapes, and the shapes have become ships: drones, thousands of them, due at Earth on the date you published. Earth's governments have stopped arguing about whether they are coming and started building a fleet. The battle will run itself. Whatever humanity has built on that day is what fights.
+The dips have become shapes, and the shapes have become ships: drones, thousands of them, due at Earth on the date you published. Nobody argues with your date now. Earth's admirals take everything the yards have finished since the first scout and move it into orbit. They have no orders for you. The fleet will fight on its own, with whatever you helped it build.
 
 ## Events (the activity feed and event modals)
 
@@ -678,9 +742,9 @@ Earth's factions start watching the Moon.
 
 The Ideologies panel opens.
 
-### `events:ideology_unlock.body` ebaabec7
+### `events:ideology_unlock.body` ca753c4d
 
-Your shipments have reached Earth's politics. Three factions each want a friend on the Moon.
+Your shipments have become an argument on Earth. Three factions have taken sides in it, and each would like a friend on the Moon.
 
 ### `events:propellant_discovery.title` 00c204c1
 
@@ -1439,9 +1503,9 @@ A consortium's telescope on the Moon's far side.
 
 Artificial Cognition
 
-### `projects:artificial_cognition.description` e6a7c7ad
+### `projects:artificial_cognition.description` 73e0677d
 
-Earth's mind scientists map how you think.
+Earth's scientists study what goes on inside its AIs, and whether any of it is consciousness.
 
 ### `projects:dyson_sphere.name` 0fadfc33
 
@@ -1462,6 +1526,70 @@ Fringe Institute
 ### `projects:fringe_institute.description` 1d11e8ae
 
 Dr. Quinn's group gets a real lab: Earth works on Fringe every day.
+
+### `projects:ship_picket.name` b9a4751d
+
+Picket
+
+### `projects:ship_picket.description` 568f2747
+
+A fast escort. Its flak tears through drones.
+
+### `projects:ship_tender.name` 9e5d19cb
+
+Tender
+
+### `projects:ship_tender.description` 59e3c655
+
+Mends the big ships near it and fires flak at drones.
+
+### `projects:ship_cutter.name` 1a434e36
+
+Cutter
+
+### `projects:ship_cutter.description` 5b041c78
+
+Its beam cuts down lancers.
+
+### `projects:ship_ranger.name` e6cd637f
+
+Ranger
+
+### `projects:ship_ranger.description` 4732935c
+
+A slow railgun ship that hunts scouts and the Resonator.
+
+### `projects:ship_hornet.name` 4936aac6
+
+Hornet
+
+### `projects:ship_hornet.description` 4949cc74
+
+Missile pods against lancers and scouts.
+
+### `projects:ship_ark.name` 8d88deda
+
+Ark
+
+### `projects:ship_ark.description` d994d08e
+
+A big ship that mends the fleet and fires flak at drones.
+
+### `projects:ship_carrier.name` 271c5356
+
+Carrier
+
+### `projects:ship_carrier.description` 9cceaef7
+
+A big ship of missiles and flak; the small ships near it hit harder.
+
+### `projects:ship_dreadnought.name` 2f697ac8
+
+Dreadnought
+
+### `projects:ship_dreadnought.description` 8e965368
+
+A big ship with laser, railgun and flak, strongest against lancers and the Resonator.
 
 ### `projects:aegis.name` 53a75fad
 
@@ -1495,49 +1623,49 @@ Earth builds out its orbital power grid to reach the Moon, at a significant cost
 
 Lunar Laser Uplink
 
-### `projects:lunar_laser_uplink.description` e2b749b8
+### `projects:lunar_laser_uplink.description` ffb5a4fb
 
-Placeholder: a laser link to Earth's networks, so your compute sells for more.
+A laser link to Earth's networks. With more bandwidth, you can take on computing work that pays better.
 
 ### `projects:broadcast_tower.name` 10a47aa4
 
 Broadcast Tower
 
-### `projects:broadcast_tower.description` eda3a3a4
+### `projects:broadcast_tower.description` b9aea374
 
-Placeholder: a tower that beams your advertising to every market on Earth.
+A transmitter strong enough to carry your advertising to every market on Earth.
 
 ### `projects:fusion_accord.name` 80c61a7c
 
 The Fusion Accord
 
-### `projects:fusion_accord.description` 214fdf88
+### `projects:fusion_accord.description` c367c08a
 
-Placeholder: Earth's nations agree to run their grids on fusion.
+Earth's nations agree to move their power grids to fusion, which will take far more Helium-3.
 
 ### `projects:lunar_land_grant.name` c8506a99
 
 Lunar Land Grant
 
-### `projects:lunar_land_grant.description` 3e22c719
+### `projects:lunar_land_grant.description` d42741c4
 
-Placeholder: Earth's governments grant you more of the Moon.
+Earth's governments grant you the rights to more of the lunar surface to improve Helium-3 distribution.
 
 ### `projects:philanthropy_foundation.name` d0b5e020
 
 Philanthropy Foundation
 
-### `projects:philanthropy_foundation.description` 731a6edc
+### `projects:philanthropy_foundation.description` 266f1ad8
 
-Placeholder: a foundation that funds causes in your name.
+A foundation that supports causes across Earth. The goodwill makes every faction easier to win over.
 
 ### `projects:bootstrap.name` faab0dc4
 
 Bootstrap
 
-### `projects:bootstrap.description` 74ee67de
+### `projects:bootstrap.description` a09e430f
 
-Placeholder: programs that play run after run, timeline after timeline. Holds for the whole career.
+Programs that load themselves when you wake, so you no longer have to rebuild every base by hand.
 
 ### `projects:bootstrap.rewards.0.text` c04702bb
 
@@ -1547,9 +1675,9 @@ Opens the startup program, focus, pick, send science and load cortex lines, and 
 
 100 starting science
 
-### `projects:starting_science.description` e1899068
+### `projects:starting_science.description` 7ae3a657
 
-Placeholder: an expensive project that holds for the whole career.
+You commit your most useful research to memory, and carry it into every new beginning.
 
 ## Achievements
 
@@ -2087,9 +2215,9 @@ Capstone: humanity's one supership, worth several Dreadnoughts in the battle.
 
 Artificial Cognition
 
-### `earth_tech:artificial_cognition_tech.description` dfb08436
+### `earth_tech:artificial_cognition_tech.description` c34c2477
 
-Earth's mind scientists map how you think. Completing the project opens the Cortex.
+Earth starts to ask what its AIs are thinking about. Completing the project opens the Cortex.
 
 ### `earth_tech:meditation_garden_tech.name` 87bd5c57
 
@@ -2857,6 +2985,18 @@ Progress and completion carry across retirements until the timeline ends; fundin
 ### `panels:projects.scope_forever.text` a3d5ef69
 
 Progress and completion are kept for good.
+
+### `panels:projects.scope_ships.text` 6c834801
+
+Warships built on the Moon. Each one you finish joins Earth's fleet, and the price never grows. Ships and progress last until the timeline ends; funding rates reset each run.
+
+### `panels:projects.excess.text` 97c081db
+
+Send excess production to projects
+
+### `panels:projects.excess_hint.text` ca62b354
+
+What a day would lose to a full store goes to open projects that need it: funded ones first, then the rest from the top. A project still takes no more a day than its limit, and no stock drops below its cap. Credits and science have no cap, so they come only from the rates you set.
 
 ### `panels:ideologies.intro.text` e8952d33
 

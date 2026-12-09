@@ -338,6 +338,10 @@ pub struct Run {
     /// cover (project -> resource -> take): the actual rate the Projects view
     /// and `days_to_done` show. A resource met in full has no entry.
     pub project_short: BTreeMap<String, BTreeMap<String, Fx>>,
+    /// (299) The last day's excess production each project took (project -> resource ->
+    /// take; `projects::fund_excess`): the card's "from excess" line and part of its rate.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub project_excess: BTreeMap<String, BTreeMap<String, Fx>>,
     /// Events fired this run, each with the run day it fired on (display only:
     /// Story's order; rules read only which fired).
     pub events: BTreeMap<String, u64>,
@@ -476,6 +480,14 @@ pub struct Career {
     /// Chain quests that have become active (their `on_start` applied once).
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub started_quests: BTreeSet<String>,
+    /// (299) Chain quests completed silently by a later quest's skip (`events::skip_to`): their
+    /// rewards given, no popup or scene. Display only.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub skipped_quests: BTreeSet<String>,
+    /// (299) The player turned "Send excess production to projects" off (on by default; kept
+    /// through retirements and falls).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub excess_off: bool,
     /// `quest:sub_objective`, latched.
     pub completed_sub_objectives: BTreeSet<String>,
     /// `timeline`-scoped projects' progress and completions (a timeline's end

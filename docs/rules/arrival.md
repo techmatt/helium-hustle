@@ -44,6 +44,11 @@ up, so ranks 1 to 5 add a little more than 238's did).
 **Earth falls** when its fleet is wiped out (an empty fleet loses at once) or a wave is
 unfinished: the timeline ends
 `fell` (the temporal reset, [timeline.md](timeline.md)).
+**Timeline 1's loss is certain** (Matt, 299): in timeline 1 only, wave 1 never ends while
+Earth has a ship: each time its field is cleared, it spawns again after the wave gap
+(`BattleStart.endless`, `battle::step_by`), until Earth's fleet is gone. The repeats are not
+in the wave's displayed strength, the odds or Armada's `fleet_share`, and never come in a later
+timeline; the replay rebuilds them from the same `BattleStart`.
 
 **A wave beaten**: the calendar runs on. Production goes on as before the arrival (ships
 under construction keep building; 250's build time is longer than the gap), and every
@@ -54,12 +59,12 @@ daily share rounds down, so one at exactly half is a hair short) and a worse one
 
 **The mothership destroyed** (the last wave beaten): the timeline ends `won` (Matt, message
 7409: the Act 2 ending forces a temporal reset, as a fall does). The `battle_won` condition
-holds from then on (2.5 Silence the Resonator, [events.md](events.md)), so the next
+holds from then on (2.6 Silence the Resonator, [events.md](events.md)), so the next
 timeline starts in Act 3, from 2100.
 
 **No retirement from the arrival** (a retired AI is brought back online).
 
-**Fleet strength** (258, an estimate shown to the player and read by 2.3 Earth's Armada's
+**Fleet strength** (258, an estimate shown to the player and read by 2.4 Earth's Armada's
 `fleet_share`): a unit's is `√(hull × fire)`, fire its attacks' whole strength a second
 (278: every target an attack can take, as against a swarm; 258 divided each by its targets;
 `battle::unit_strength`; repair none; counters, pairs and reach ignored), times one display
@@ -70,8 +75,9 @@ side's is its units' summed: Earth's fleet now (`scouts::fleet_strength`), a wav
 units plus intel's extra ones at today's rank, times the wave's **threat**
 (`scouts::wave_strength`; 278, each wave row's `threat`: how it comes in and its numbers'
 worth past its units' strength, calibrated on played fights so an even ratio is an even
-fight: 0.78, 0.66 and 0.65; the battle never reads it). 2.4 First Encounter's `wave_won` reads the
-battle record: wave 1 beaten in this timeline or an ended one. A wave's first win in any
+fight: 0.78, 0.66 and 0.65; the battle never reads it). 2.5 First Encounter's `wave_won` reads the
+battle record: wave 1 beaten in this timeline or an ended one (met with Armada
+unfinished, it skips Armada silently: [events.md](events.md)). A wave's first win in any
 timeline earns its wave achievement ([achievements.md](achievements.md)). The timeline's end keeps
 the fleet's strength as it met wave 1 (`TimelineEnd.fleet_strength`).
 `retire` is refused while the swarm is here; a forced retirement (boredom at its cap) still
@@ -191,11 +197,12 @@ None. The debug timeline's cheats ([cheats.md](cheats.md)): `warships {count}` a
 ## Content
 
 `configs/battle.json`: the waves (`waves.list`, each a `pattern`, `entries`, units and `threat`) and the
-`warships` block. `content/events.json`: 2.3 Earth's Armada's `fleet_share` (1: an even fight, 281), 2.4 First
-Encounter's `wave_won` (1), 2.5 Silence the Resonator's `battle_won`. Fixed in code (`arrival.rs`): the `swarm_arrived` flag.
+`warships` block. `content/events.json`: 2.4 Earth's Armada's `fleet_share` (1: an even fight, 281), 2.5 First
+Encounter's `wave_won` (1), 2.6 Silence the Resonator's `battle_won`. Fixed in code (`arrival.rs`): the `swarm_arrived` flag.
 
 **Tests pinned to battle numbers** (a rescale or cost refit checks these first, 233 and 239
 found them only in the full lane): `tests/battle.rs` (equal ability budget and hull within a
 size, five small and three big types drawn, the fleet's closed form and build time),
-`tests/arrival.rs` (`STRONG` warships beat all three waves, 4 fall in wave 1) and
+`tests/arrival.rs` (`STRONG` warships beat all three waves from timeline 2, 4 fall in wave 1;
+timeline 1 falls even with `STRONG`) and
 `tests/scouts.rs` (unlocks draw fewer starter ships; the scout-fight timing).
