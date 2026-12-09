@@ -2,6 +2,9 @@
 
 One committed copy of the art pipeline: `gen.mjs` draws candidates with Codex CLI's image tool,
 `picker.py` builds the picker Matt chooses from. Copy a recipe, not these scripts.
+**Pending art:** `python scripts/art/gaps.py` lists every building, project, research item, quest
+and slide with no art of its own or borrowing another's, by kind, with counts (its test:
+`python scripts/art/test_gaps.py`).
 
 ## A round
 
