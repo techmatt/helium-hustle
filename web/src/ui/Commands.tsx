@@ -7,6 +7,7 @@ import { boredomText, commandTip, slotLetter } from '../format';
 import { justMoved, seen, type Store } from '../store';
 import { AxisMark, FlowLines, PanelLine, ResChip, freshClass, mathText } from './common';
 import { editProgram } from './programStore';
+import { tip } from './helpText';
 
 export function Commands({ s, program }: { s: Store; program: number }) {
   const v = s.view;
@@ -61,7 +62,7 @@ export function Commands({ s, program }: { s: Store; program: number }) {
                     type="button"
                     data-testid={`add-${c.id}`}
                     disabled={!c.unlocked}
-                    title={commandTip(c, v) || undefined}
+                    {...tip(commandTip(c, v) || undefined)}
                     // A double-click's second click on a modal's last button that lands
                     // here is not an add (as a card's buy, #31).
                     onClick={(e) => (e.detail > 0 && justMoved() ? undefined : add(c.id))}
@@ -97,7 +98,7 @@ export function CommandBody({ v, c }: { v: View; c: CommandView }) {
           <div
             class={`flow ${Number(c.boredom) > 0 ? 'neg' : 'pos'}${dreamHow(c) ? ' modified' : ''}`}
             data-testid="command-boredom"
-            title={dreamHow(c)}
+            {...tip(dreamHow(c))}
           >
             <ResChip v={v} id="boredom" /> {boredomText(c.boredom)} Boredom
             {dreamHow(c) && (

@@ -33,6 +33,7 @@ import { openBattle } from './views';
 import { AutoplaySettings, Checkpoints } from './Autoplay';
 import { downloadText, listAside, MAX_ASIDE } from '../save';
 import { overrideText, savedCheckpoints, type SavedCheckpoint } from '../checkpoints';
+import { tip } from './helpText';
 
 export function Options({ s }: { s: Store }) {
   const [confirm, setConfirm] = useState(false);
@@ -305,7 +306,7 @@ function SetQuest({ names }: { names: Record<string, string> }) {
             class="saved-checkpoint"
             data-checkpoint={c.id}
             disabled={pilotStatus.running}
-            title={`Run ${c.run}, day ${c.day}, seed ${c.seed}, made on rules revision ${c.rules_revision}. ${c.overrides.map((o) => overrideText(o, names)).join('; ')}`}
+            {...tip(`Run ${c.run}, day ${c.day}, seed ${c.seed}, made on rules revision ${c.rules_revision}. ${c.overrides.map((o) => overrideText(o, names)).join('; ')}`)}
             onClick={() => loadSavedCheckpoint(c)}
           >
             {c.name}

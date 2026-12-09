@@ -6,6 +6,7 @@
 import type { EffectGroup, EffectItem, Fx, View } from '../engine';
 import { num } from '../format';
 import { mathText, ResChip } from './common';
+import { tip } from './helpText';
 
 /** A signed display number: "+50", "−0.4" (the cards' minus sign). */
 function signed(x: number, digits: number): string {
@@ -56,7 +57,7 @@ export function EffectGroups({ v, groups, dim = false }: { v: View; groups: Effe
             const how = i.math ? mathText(i.math, (x: Fx) => itemNumber({ ...i, value: x })) : undefined;
             const tone = i.form === 'name' ? 'name' : i.good ? 'pos' : 'neg';
             return (
-              <div class={`flow effect-item ${tone}${how ? ' modified' : ''}`} key={k} title={how} data-effect-item={itemText(i)}>
+              <div class={`flow effect-item ${tone}${how ? ' modified' : ''}`} key={k} {...tip(how)} data-effect-item={itemText(i)}>
                 {i.icon && <ResChip v={v} id={i.icon} />} {itemText(i)}
                 {how && (
                   <span class="mod-mark" aria-label="modified">

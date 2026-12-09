@@ -10,6 +10,7 @@ import { commandTip, num, slotLetter } from '../format';
 import { panelEntries } from './resourceOrder';
 import { Bar, ResChip, ShortNote, name, ranPercent, shortText } from './common';
 import { otherUnit, sameEntry } from './programEdit';
+import { tip, buttonTip } from './helpText';
 
 const CMPS: [Cmp, string][] = [
   ['gt', '>'],
@@ -283,7 +284,7 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
       <select
         aria-label="Reading"
         // A long reading ("Days since a purchase") is cut at narrow widths.
-        title={entry?.label}
+        {...tip(entry?.label)}
         value={String(at)}
         onChange={(ev) => pick(entries[Number(ev.currentTarget.value)].readings[0].reading)}
       >
@@ -295,7 +296,7 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
       </select>
       {entry?.group && (
         // 295: a per-thing gauge's thing (a resource's daily rate, a building's count owned).
-        <select aria-label={entry.group} title={entry.readings[thing]?.item ?? undefined} value={String(thing)} onChange={(ev) => pick(entry.readings[Number(ev.currentTarget.value)].reading)}>
+        <select aria-label={entry.group} {...tip(entry.readings[thing]?.item ?? undefined)} value={String(thing)} onChange={(ev) => pick(entry.readings[Number(ev.currentTarget.value)].reading)}>
           {entry.readings.map((o, i) => (
             <option key={i} value={String(i)}>
               {o.item ?? o.label}
@@ -304,7 +305,7 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
         </select>
       )}
       {takesModulo(c.reading) && (v.startup_open || c.modulo) && (
-        <label class="modulo" title="Its remainder by this number (empty: none): timeline % 4 = 1 is every fourth timeline">
+        <label class="modulo" {...tip('Its remainder by this number (empty: none): timeline % 4 = 1 is every fourth timeline')}>
           %
           <NumberField
             inputMode="numeric"
@@ -352,7 +353,7 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
           class="unit unit-toggle"
           data-unit-toggle
           aria-label="Unit"
-          title={c.reading.kind === 'percent' ? 'A percent of its cap: click for an amount' : 'An amount: click for a percent of its cap'}
+          {...tip(c.reading.kind === 'percent' ? 'A percent of its cap: click for an amount' : 'An amount: click for a percent of its cap')}
           onClick={() => set({ ...c, reading: otherUnit(c.reading) })}
         >
           {c.reading.kind === 'percent' ? '%' : 'amt'}
@@ -365,7 +366,7 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
         )
       )}
       {now && (
-        <span class={`cond-now ${now.holds ? 'is-true' : 'is-false'}`} data-cond-now title={`${readingLabel(v, c.reading)} now`}>
+        <span class={`cond-now ${now.holds ? 'is-true' : 'is-false'}`} data-cond-now {...tip(`${readingLabel(v, c.reading)} now`)}>
           {shown(c.reading, now.value)} {now.holds ? '✓' : '✗'}
         </span>
       )}
@@ -447,14 +448,14 @@ export function ProgramLine(props: {
       data-command={e.command}
       {...drag}
       // The name can be cut short at narrow widths: the tooltip carries it whole.
-      title={`${lineText(v, e)}: ${ranText}${why ? `. ${shortText(v, why)}` : locked ? `. Locked this run${lockedWhy ? `: ${lockedWhy}` : ''}.` : ''}${flows ? `\n\n${flows}` : ''}`}
+      {...tip(`${lineText(v, e)}: ${ranText}${why ? `. ${shortText(v, why)}` : locked ? `. Locked this run${lockedWhy ? `: ${lockedWhy}` : ''}.` : ''}${flows ? `\n\n${flows}` : ''}`)}
     >
       {gutter}
       <span class="grip" aria-hidden>
         ⠿
       </span>
       {setCount && (
-        <label class="repeat-count" title="Runs of this line in a row (its repeat count)">
+        <label class="repeat-count" {...tip('Runs of this line in a row (its repeat count)')}>
           <NumberField
             inputMode="numeric"
             aria-label="Repeat count"
@@ -471,7 +472,7 @@ export function ProgramLine(props: {
           text in the name, so no line's text moves as the pointer walks. */}
       {/* Cut short in a narrow right column ("Sell Cloud Compute (x…"): the tooltip has it
           whole, with the command's flows (as the row's). */}
-      <span class="line-name" title={`${setCount ? name(v, e.command) : `${name(v, e.command)} (x${e.count})`}${flows ? `\n\n${flows}` : ''}`}>
+      <span class="line-name" {...tip(`${setCount ? name(v, e.command) : `${name(v, e.command)} (x${e.count})`}${flows ? `\n\n${flows}` : ''}`)}>
         {panelEntries(v.resources, command?.produces ?? {}).map(([res]) => (
           <ResChip key={res} v={v} id={res} />
         ))}{' '}
@@ -490,7 +491,7 @@ export function ProgramLine(props: {
       )}
       <span class="line-buttons">
         {indent}
-        <button type="button" class="tiny" title="Remove" onClick={remove}>
+        <button type="button" class="tiny" {...buttonTip('Remove')} onClick={remove}>
           ×
         </button>
       </span>
@@ -720,7 +721,7 @@ export function AddLogic({ v, add, canElse }: { v: View; add: (e: Entry) => void
         type="button"
         class="tiny"
         disabled={!when || !v.if_open}
-        title={v.if_open ? 'The indented lines under it run only when it is true' : 'Opens with the Conditional Logic global project'}
+        {...tip(v.if_open ? 'The indented lines under it run only when it is true' : 'Opens with the Conditional Logic global project')}
         onClick={() => when && add({ op: 'if', when })}
       >
         If
@@ -730,21 +731,21 @@ export function AddLogic({ v, add, canElse }: { v: View; add: (e: Entry) => void
         class="tiny"
         data-testid="add-else"
         disabled={!v.if_open || !canElse}
-        title={
+        {...tip(
           !v.if_open
             ? 'Opens with If'
             : canElse
               ? 'Its indented lines run when the if before it is false'
               : 'Follows an if (or its body) at the end of the program, one per if'
-        }
+        )}
         onClick={() => add({ op: 'else' })}
       >
         Else
       </button>
-      <button type="button" class="tiny" disabled={!building} title="Buys one building a step" onClick={() => building && add({ op: 'build', building, up_to: null })}>
+      <button type="button" class="tiny" disabled={!building} {...tip('Buys one building a step')} onClick={() => building && add({ op: 'build', building, up_to: null })}>
         Build
       </button>
-      <button type="button" class="tiny" title="Buys land" onClick={() => add({ op: 'buy_land' })}>
+      <button type="button" class="tiny" {...tip('Buys land')} onClick={() => add({ op: 'buy_land' })}>
         Buy Land
       </button>
       <button
@@ -752,7 +753,7 @@ export function AddLogic({ v, add, canElse }: { v: View; add: (e: Entry) => void
         class="tiny"
         data-testid="add-act"
         disabled={v.verbs.length === 0}
-        title="A verb line: launch, load or set pads, run a building, research, load a program, assign processors, retire, and the Mass Driver's and Bootstrap's lines"
+        {...tip("A verb line: launch, load or set pads, run a building, research, load a program, assign processors, retire, and the Mass Driver's and Bootstrap's lines")}
         onClick={() => v.verbs[0] && add(newAct(v, v.verbs[0].verb))}
       >
         Verb

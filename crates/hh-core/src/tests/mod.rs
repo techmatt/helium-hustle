@@ -23,6 +23,7 @@ mod effect_lines;
 mod energy;
 mod fx;
 mod grid;
+mod help;
 mod logic;
 mod milestones;
 mod programming;

@@ -8,6 +8,8 @@ import { mult, num, small } from '../format';
 import { Bar, PanelLine, ResChip, Section, name } from './common';
 import { stems } from './assets';
 import { Chip, NavIcon } from './icons';
+import { Term } from './HelpCard';
+import { tip } from './helpText';
 
 type Adversary = View['adversaries'][number];
 
@@ -107,8 +109,11 @@ function Card({ v, a }: { v: View; a: Adversary }) {
           )}
         </div>
         <p class="adv-line">{t.line}</p>
-        <div class="adv-attention" title={`Attention ${num(a.attention, 0)} of the ${num(a.next_mark, 0)} the next ${t.one} needs`}>
-          <span class="muted">Attention</span> <Bar frac={frac} tone="adv" label={`${num(a.attention, 0)} / ${num(a.next_mark, 0)}`} />
+        <div class="adv-attention" {...tip(`Attention ${num(a.attention, 0)} of the ${num(a.next_mark, 0)} the next ${t.one} needs`)}>
+          <span class="muted">
+            <Term id="attention" />
+          </span>{' '}
+          <Bar frac={frac} tone="adv" label={`${num(a.attention, 0)} / ${num(a.next_mark, 0)}`} />
         </div>
         <div class="adv-odds muted">
           A new {t.one}: {odds(a.arrival_odds)}
@@ -154,7 +159,7 @@ function RivalRows({ v }: { v: View }) {
         <tr>
           <th>Rival</th>
           <th>Market</th>
-          <th title="Among the recent activity kept (the last lines of Recent Activity)">Recent dumps</th>
+          <th {...tip('Among the recent activity kept (the last lines of Recent Activity)')}>Recent dumps</th>
         </tr>
       </thead>
       <tbody>
@@ -231,7 +236,10 @@ function SwarmCard({ v }: { v: View }) {
           <PanelLine id="adversaries.swarm" />
         </p>
         <div class="adv-intel" data-testid="adversary-swarm-intel">
-          <span class="muted">Intel</span> rank <b>{sw.rank}</b>: swarm ships {mult(sw.strength)} against human ships
+          <span class="muted">
+            <Term id="intel" />
+          </span>{' '}
+          rank <b>{sw.rank}</b>: swarm ships {mult(sw.strength)} against human ships
         </div>
         <dl class="adv-facts">
           <dt>Comes</dt>
@@ -260,7 +268,7 @@ export function AdversaryTracker({ v, open }: { v: View; open: (id: string) => v
   return (
     <Section title="Adversaries" testid="adversary-tracker">
       {scouts > 0 && (
-        <button type="button" class="adv-row adv-tone-swarm" data-adversary="swarm" title="Open Space" onClick={() => open('space')}>
+        <button type="button" class="adv-row adv-tone-swarm" data-adversary="swarm" {...tip('Open Space')} onClick={() => open('space')}>
           <span class="adv-row-icon">
             <NavIcon id="space" />
           </span>
@@ -269,7 +277,7 @@ export function AdversaryTracker({ v, open }: { v: View; open: (id: string) => v
         </button>
       )}
       {rows.map((a) => (
-        <button type="button" key={a.id} class={`adv-row adv-tone-${a.id}`}data-adversary={a.id} title="Open Adversaries" onClick={() => open('adversaries')}>
+        <button type="button" key={a.id} class={`adv-row adv-tone-${a.id}`}data-adversary={a.id} {...tip('Open Adversaries')} onClick={() => open('adversaries')}>
           <span class="adv-row-icon">{PORTRAITS[a.id] ? <img src={PORTRAITS[a.id]} alt="" width={18} height={18} /> : <NavIcon id="adversaries" />}</span>
           <span class="adv-row-name">{text(a.id).named ? `${text(a.id).name}:` : text(a.id).name}</span>
           <span class="adv-row-count num">{text(a.id).named ? a.count : countText(a)}</span>

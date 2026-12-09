@@ -27,6 +27,7 @@ import { projectArt } from './cardArt';
 import type { View } from '../engine';
 import { paragraphsOf, type StoryPage } from '../story';
 import { Chip } from './icons';
+import { HelpLayer } from './HelpCard';
 import { Left } from './Left';
 import { Options } from './Options';
 import { AutoplayBar } from './Autoplay';
@@ -53,6 +54,7 @@ import { battleTakeover } from './BattleView';
 import { ArrivalBattle } from './ArrivalBattle';
 import { summaryFor } from './BattleSummary';
 import { setViewOpener } from './views';
+import { tip } from './helpText';
 
 
 /** Keys 1-5 pick the speeds after pause, in order. */
@@ -193,6 +195,7 @@ export function App() {
       <Right s={s} program={program} setProgram={pickProgram} />
       {takeover && <TakeoverView s={s} t={takeover} close={closeTakeover} banners={banners} locked={spaceBattle} />}
       <StatusBar s={s} />
+      <HelpLayer v={s.view} />
       <Beats s={s} />
       {live.summary && <Summary s={live} />}
       {/* A timeline's end at its arrival (216, 232: a fall, or the mothership destroyed):
@@ -307,7 +310,7 @@ function StatusBar({ s }: { s: Store }) {
       </span>
       {/* Sandbox (256): shown whenever on, Cheats on or off. */}
       {v.sandbox && (
-        <span class="status-sandbox" data-testid="sandbox-tag" title="Sandbox run: boredom and the date are frozen (Retirement, Test modes)">
+        <span class="status-sandbox" data-testid="sandbox-tag" {...tip('Sandbox run: boredom and the date are frozen (Retirement, Test modes)')}>
           SANDBOX
         </span>
       )}

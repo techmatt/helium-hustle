@@ -9,6 +9,7 @@ import { storageGet, storageSet } from '../save';
 import { justMoved } from '../store';
 import { Chip } from './icons';
 import { inPanelOrder, panelEntries } from './resourceOrder';
+import { tip } from './helpText';
 
 /** content/panels.json, read from the engine once. */
 let panelRows: PanelTextRow[] | null = null;
@@ -286,7 +287,7 @@ export function Section({
       <button type="button" class="fold-head" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span class="caret">{open ? '▼' : '▶'}</span> {title}
         {unread > 0 && (
-          <span class="unread" title={`${unread} unread`}>
+          <span class="unread" {...tip(`${unread} unread`)}>
             {unread}
           </span>
         )}
@@ -309,7 +310,7 @@ function CappedRate({ net, lost, compact = false, spare = false }: { net: Fx; lo
   const title = spare ? `At its cap: ${amt} a day of spare power goes unused` : `At its cap: ${amt} a day is lost`;
   // (`lost` is the engine's overflow, also when the cap is reached within the day.)
   return (
-    <span class={`capped-rate${compact ? ' compact' : ''}${spare ? ' spare' : ''}`} title={title} data-capped>
+    <span class={`capped-rate${compact ? ' compact' : ''}${spare ? ' spare' : ''}`} {...tip(title)} data-capped>
       {compact ? rate.replace('/day', '') : rate} <span class="cap-mark">{compact ? 'cap' : '(capped)'}</span>
     </span>
   );
@@ -321,7 +322,7 @@ function ShortRate({ rate, unmet, change, compact = false }: { rate: Fx; unmet: 
   const shown = perDay(rate);
   const title = `Short: ${num(unmet)} a day of demand goes unmet; the stock changes ${perDay(change)}`;
   return (
-    <span class={`short-rate${compact ? ' compact' : ''}`} title={title} data-short>
+    <span class={`short-rate${compact ? ' compact' : ''}`} {...tip(title)} data-short>
       {compact ? shown.replace('/day', '') : shown} <span class="cap-mark">{compact ? 'short' : '(short)'}</span>
     </span>
   );
@@ -478,7 +479,7 @@ export function Breakdown({ v, id, avg = false }: { v: View; id: string; avg?: b
       {b.shorts.length > 0 && (
         <ul class="plain breakdown-shorts">
           {b.shorts.map((s) => (
-            <li key={s.source} title={shortText(v, s)} data-short={s.source}>
+            <li key={s.source} {...tip(shortText(v, s))} data-short={s.source}>
               <span class="neg">Short:</span> {s.label}
               {Number(s.ran) > 0 ? ` at ${ranPercent(s.ran)}` : ''} · <ShortNote v={v} s={s} />
             </li>
@@ -545,7 +546,7 @@ export function CostLine({
             key={res}
             class={`cost-item${short.includes(res) ? ' short' : ''}${how ? ' modified' : ''}`}
             data-res={res}
-            title={how ? `${name(v, res)}\n${how}${rounded(m) ? ' (rounded to whole units)' : ''}` : name(v, res)}
+            {...tip(how ? `${name(v, res)}\n${how}${rounded(m) ? ' (rounded to whole units)' : ''}` : name(v, res))}
           >
             <ResChip v={v} id={res} /> {amt}
           </span>

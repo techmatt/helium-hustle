@@ -11,6 +11,7 @@ import { RunGutter } from './Gutter';
 import { LogicBody, OUTCOME_TEXT, ProgramLine, lineText } from './ProgramLogic';
 import { canIndent, moveLines, removeLine, setIndent } from './programEdit';
 import { editProgram } from './programStore';
+import { tip, buttonTip } from './helpText';
 
 /** The Blocks mode's extras over the right column's list: a selected row (the instruction
  * panel adds below it), the run gutter and a number field for repeat counts. */
@@ -95,7 +96,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
               type="button"
               class="tiny"
               data-testid={e.indented ? 'line-outdent' : 'line-indent'}
-              title={e.indented ? 'Move out of the block' : 'Move into the block before it'}
+              {...buttonTip(e.indented ? 'Move out of the block' : 'Move into the block before it')}
               onClick={() => editProgram(program, (now) => setIndent(now, i, !now[i]?.indented))}
             >
               {e.indented ? '⇤' : '⇥'}
@@ -108,7 +109,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             const error = e.op === 'unparsed' ? (p.errors?.[i] ?? null) : null;
             const tail = error ? `: doesn't parse: ${error}` : locked ? `: locked this run: ${locked}` : kept ? '' : `: ${ranText}${why ? `. ${shortText(v, why)}` : ''}`;
             return (
-              <li key={`${i}-${e.op}`} class={`${rowClass} logic ${kept}`} data-line={i} data-op={e.op} {...dragProps} title={`${lineText(v, e)}${tail}`}>
+              <li key={`${i}-${e.op}`} class={`${rowClass} logic ${kept}`} data-line={i} data-op={e.op} {...dragProps} {...tip(`${lineText(v, e)}${tail}`)}>
                 {gutter}
                 <span class="grip" aria-hidden>
                   ⠿
@@ -116,7 +117,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                 <LogicBody v={v} e={e} now={p.conditions[i] ?? null} set={(x) => setLine(i, x)} />
                 <span class="line-buttons">
                   {indent}
-                  <button type="button" class="tiny" title="Remove" onClick={() => remove(i)}>
+                  <button type="button" class="tiny" {...buttonTip('Remove')} onClick={() => remove(i)}>
                     ×
                   </button>
                 </span>

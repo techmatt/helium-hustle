@@ -10,6 +10,7 @@ import { slotLetter } from '../format';
 import { act } from '../store';
 import { PanelLine } from './common';
 import { lineText } from './ProgramLogic';
+import { tip } from './helpText';
 
 export type LibraryMode = 'save' | 'load';
 
@@ -49,7 +50,7 @@ export function Library({ v, program, mode, close }: { v: View; program: number;
       ) : (
         <ul class="library-list">
           {lib.map((l, i) => (
-            <li key={i} data-loadout={i} title={l.entries.map((e) => (e.indented ? '  ' : '') + lineText(v, e)).join('\n')}>
+            <li key={i} data-loadout={i} {...tip(l.entries.map((e) => (e.indented ? '  ' : '') + lineText(v, e)).join('\n'))}>
               {renaming === i ? (
                 <input
                   type="text"
@@ -73,7 +74,7 @@ export function Library({ v, program, mode, close }: { v: View; program: number;
                 {l.entries.length} line{l.entries.length === 1 ? '' : 's'}
               </span>
               {v.startup === i && (
-                <span class="startup-tag" data-testid={`loadout-startup-tag-${i}`} title="Loads into Program A at the start of every run">
+                <span class="startup-tag" data-testid={`loadout-startup-tag-${i}`} {...tip('Loads into Program A at the start of every run')}>
                   {' '}
                   startup
                 </span>
@@ -85,11 +86,11 @@ export function Library({ v, program, mode, close }: { v: View; program: number;
                     class="tiny"
                     data-testid={`loadout-startup-${i}`}
                     disabled={!v.startup_open}
-                    title={
+                    {...tip(
                       v.startup === i
                         ? 'The startup program: click to unmark it'
                         : 'Make it the startup program: it loads into Program A at the start of every run'
-                    }
+                    )}
                     onClick={() => act({ type: 'set_startup', loadout: v.startup === i ? null : i })}
                   >
                     {v.startup === i ? 'Unmark startup' : 'Startup'}
@@ -104,7 +105,7 @@ export function Library({ v, program, mode, close }: { v: View; program: number;
                     type="button"
                     class="tiny"
                     data-testid={`loadout-load-${i}`}
-                    title={`Replace Program ${slotLetter(program)}'s lines with these`}
+                    {...tip(`Replace Program ${slotLetter(program)}'s lines with these`)}
                     onClick={() => {
                       act({ type: 'load_loadout', loadout: i, program });
                       close();

@@ -260,6 +260,7 @@ fn the_sim_players_view_is_the_full_view_without_what_they_never_read() {
     v.active_modifiers = Shown::Skipped("active_modifiers");
     v.ideology_effects = Shown::Skipped("ideology_effects");
     v.nav = Shown::Skipped("nav");
+    v.help = Shown::Skipped("help");
     v.activity = Shown::Skipped("activity");
     v.breakdown = Shown::Skipped("breakdown");
     v.names = Shown::Skipped("names");

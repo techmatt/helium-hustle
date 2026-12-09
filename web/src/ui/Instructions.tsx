@@ -12,6 +12,7 @@ import { Card } from './Buildings';
 import { CommandBody } from './Commands';
 import { ResearchCard } from './Research';
 import { Project } from './Projects';
+import { tip } from './helpText';
 
 /** Re-ask the engine at most this often as the game plays (what is revealed changes). */
 const REFRESH_MS = 1000;
@@ -45,7 +46,7 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
                   type="button"
                   class="ins-item"
                   data-instruction={it.text}
-                  title="Insert below the cursor"
+                  {...tip('Insert below the cursor')}
                   // Keep the caret in the text area.
                   onMouseDown={(ev) => ev.preventDefault()}
                   onClick={() => insert(it.text)}
@@ -83,7 +84,7 @@ function GroupItem({ it, insert }: { it: Instruction; insert: (line: string) => 
         type="button"
         class="ins-item"
         data-instruction={chosen.text}
-        title="Insert below the cursor"
+        {...tip('Insert below the cursor')}
         onMouseDown={(ev) => ev.preventDefault()}
         onClick={() => insert(chosen.text)}
       >

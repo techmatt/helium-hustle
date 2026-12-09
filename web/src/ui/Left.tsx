@@ -11,7 +11,8 @@ import { Breakdown, RateCell, Section, isCapped, modText, navShown, risingIsBad 
 import { AdversaryTracker } from './adversaries';
 import { Chip, NavIcon } from './icons';
 import { navSlots } from './navSlots';
-import { padState, padsShortOfFuel, shortOfFuelText } from './padState';
+import { DOT_TEXT, shortOfFuelText, tileFlags } from './padState';
+import { navHelp, resHelp, tip, buttonTip } from './helpText';
 import { FIRST_GROUP } from './resourceOrder';
 
 /** The Resources panel's two groups: `FIRST_GROUP` (resourceOrder.ts, the order every card's
@@ -51,13 +52,11 @@ export function Left({
   if (lastShown.current !== null) for (const id of shown) if (!lastShown.current.has(id)) fading.current.add(id);
   for (const id of fading.current) if (!shown.has(id)) fading.current.delete(id);
   lastShown.current = shown;
-  const padReady = v.pads.some((p) => padState(p) === 'ready');
+  // The tiles' dots (padState.ts: their help cards' "Now" rows say the same, 302). Full pads
+  // short of propellant: yellow (140).
+  const { padReady, padNoCargo, padsNoFuel } = tileFlags(v);
   // 250: the Space tile pulses while scouts are here.
   const scoutsHere = (v.swarm?.scouts.length ?? 0) > 0;
-  // A working pad with No cargo loads nothing until the player picks one.
-  const padNoCargo = v.pads.some((p) => p.active && p.good === null);
-  // Full pads short of propellant: yellow (140).
-  const padsNoFuel = padsShortOfFuel(v.pads);
   // The one resource row expanded to its breakdown, if any.
   const [expanded, setExpanded] = useState<string | null>(null);
   // A resource hidden (a new run) closes its breakdown, so it never reopens by itself.
@@ -78,6 +77,7 @@ export function Left({
             key={t.id}
             class={`nav-tile${panel === t.id ? ' active' : ''}${fading.current.has(t.id) ? ' fresh' : ''}${t.id === 'space' && scoutsHere ? ' nav-pulse' : ''}`}
             data-nav={t.id}
+            {...navHelp(t.id)}
             onClick={() => {
               seen(`nav:${t.id}`);
               open(t.id);
@@ -85,14 +85,14 @@ export function Left({
           >
             <NavIcon id={t.id} />
             <span>{t.name}</span>
+            {/* The dots' words are the tile card's "Now" row (302); a tile without a card
+                (Vault, Dyson) keeps them as tooltips. */}
             {navHasNews(t.id) && <span class="dot dot-new" title="Something new" />}
-            {t.id === 'launch_pads' && padReady && <span class="dot dot-ready" data-testid="pads-ready" title="A pad is ready to launch" />}
-            {t.id === 'launch_pads' && padNoCargo && <span class="dot dot-cargo" data-testid="pads-no-cargo" title="A pad has No cargo: pick one" />}
-            {t.id === 'launch_pads' && padsNoFuel > 0 && <span class="dot dot-fuel" data-testid="pads-no-fuel" title={shortOfFuelText(padsNoFuel)} />}
-            {t.id === 'earth_lab' && etWaiting && <span class="dot dot-ready" data-testid="et-waiting-dot" title="An Earth Tech upgrade waits for your pick" />}
-            {t.id === 'cortex' && v.cortex?.spendable && (
-              <span class="dot dot-ready" data-testid="cortex-point-dot" title="A talent point to spend: an open talent could take it" />
-            )}
+            {t.id === 'launch_pads' && padReady && <span class="dot dot-ready" data-testid="pads-ready" aria-label={DOT_TEXT.padReady} />}
+            {t.id === 'launch_pads' && padNoCargo && <span class="dot dot-cargo" data-testid="pads-no-cargo" aria-label={DOT_TEXT.padNoCargo} />}
+            {t.id === 'launch_pads' && padsNoFuel > 0 && <span class="dot dot-fuel" data-testid="pads-no-fuel" aria-label={shortOfFuelText(padsNoFuel)} />}
+            {t.id === 'earth_lab' && etWaiting && <span class="dot dot-ready" data-testid="et-waiting-dot" aria-label={DOT_TEXT.etWaiting} />}
+            {t.id === 'cortex' && v.cortex?.spendable && <span class="dot dot-ready" data-testid="cortex-point-dot" aria-label={DOT_TEXT.cortexPoint} />}
           </button>
         ))}
       </nav>
@@ -105,7 +105,7 @@ export function Left({
               key={sp}
               data-speed={sp}
               aria-pressed={s.speed === sp}
-              title={sp === 0 ? 'Pause (space)' : `${sp} days per second`}
+              {...buttonTip(sp === 0 ? 'Pause (space)' : `${sp} days per second`)}
               onClick={() => setSpeed(sp)}
             >
               {sp === 0 ? '❚❚' : `${sp}x`}
@@ -151,10 +151,18 @@ export function Left({
                     data-res={r.id}
                     data-amount={r.amount}
                     class={`res-row${opens ? '' : ' no-breakdown'}${isOpen ? ' open' : ''}${s.fresh.has(`resource:${r.id}`) ? ' is-new' : ''}`}
-                    title={!opens ? 'Processors come from buildings; each runs a program' : isOpen ? 'Click to close' : 'Click for where it comes from and goes'}
+                    {...(resHelp(r.id)['data-help'] ? resHelp(r.id) : tip(opens && 'Click for where it comes from and goes'))}
+                    tabIndex={0}
                     aria-expanded={opens ? isOpen : undefined}
                     onMouseEnter={() => seen(`resource:${r.id}`)}
                     onClick={() => opens && setExpanded(isOpen ? null : r.id)}
+                    onKeyDown={(e) => {
+                      if (opens && e.key === 'Enter') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setExpanded(isOpen ? null : r.id);
+                      }
+                    }}
                   >
                     <td>
                       {/* A long name may wrap when the column is tight, but only between
@@ -225,7 +233,7 @@ function InsightMeter({ cx }: { cx: CortexView }) {
   const cost = Number(cx.next_cost);
   const pct = cost > 0 ? Math.min(100, (100 * Number(cx.next_progress)) / cost) : 0;
   return (
-    <tr class="res-meter" data-res-meter="insight" title={`Talent points: ${cx.free} free of ${cx.points}. The next comes at ${held(cx.next_cost)} more Insight than the last; spending a point costs no Insight.`}>
+    <tr class="res-meter" data-res-meter="insight" {...tip(`Talent points: ${cx.free} free of ${cx.points}. The next comes at ${held(cx.next_cost)} more Insight than the last; spending a point costs no Insight.`)}>
       <td colSpan={3}>
         <span class="muted small">Insight to next point</span> <b data-testid="insight-to-next">{held(cx.to_next)}</b>
         <span class="res-meter-track">

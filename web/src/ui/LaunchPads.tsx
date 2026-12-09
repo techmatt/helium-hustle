@@ -6,6 +6,8 @@ import { num, small } from '../format';
 import { act, store, type Store } from '../store';
 import { Bar, PanelLine, ResChip, Section, name, numBelow } from './common';
 import { padState } from './padState';
+import { Term } from './HelpCard';
+import { tip } from './helpText';
 
 /** Speculators have been in some market this run (the view sends `null` until then). */
 function speculatorsSeen(v: View): boolean {
@@ -31,7 +33,9 @@ export function LaunchPads({ s }: { s: Store }) {
           <thead>
             <tr>
               <th>Good</th>
-              <th>Demand</th>
+              <th>
+                <Term id="demand" />
+              </th>
               {specs && <th>Speculators</th>}
             </tr>
           </thead>
@@ -96,13 +100,13 @@ export function LaunchPads({ s }: { s: Store }) {
                 <span class={`pad-status${ready ? ' pad-ready' : p.unpaid || state === 'nocargo' ? ' neg' : state === 'idle' || state === 'loading' || state === 'cooling' ? ' muted' : ''}`}>{label}</span>
               </div>
               <label
-                title={
+                {...tip(
                   Number(p.cargo) > 0 && p.good !== null
                     ? `Switching cargo returns ${num(p.switch_returns)} of the ${num(p.cargo)} ${name(v, p.good)} loaded to the stockpile${
                         Number(p.switch_returns) < Number(p.cargo) ? ' (the rest is lost)' : ''
                       }`
                     : undefined
-                }
+                )}
               >
                 Cargo {p.good !== null && <ResChip v={v} id={p.good} />}{' '}
                 <select
@@ -153,7 +157,7 @@ export function LaunchPads({ s }: { s: Store }) {
                 <button
                   type="button"
                   class="tiny"
-                  title={p.paused ? undefined : 'A paused pad neither loads nor launches through Launch Full Pads; Launch still works'}
+                  {...tip(p.paused ? undefined : 'A paused pad neither loads nor launches through Launch Full Pads; Launch still works')}
                   onClick={() => act({ type: 'set_pad_paused', pad: i, paused: !p.paused })}
                 >
                   {p.paused ? 'Resume loading' : 'Pause loading'}

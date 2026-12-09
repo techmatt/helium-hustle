@@ -13,6 +13,7 @@ import { capitalize, num } from '../format';
 import { act, store, type Store } from '../store';
 import { PanelLine, Section, navShown } from './common';
 import { EffectGroups, groupText } from './effectLines';
+import { Term } from './HelpCard';
 import {
   calendarText,
   funnelStep,
@@ -28,6 +29,7 @@ import {
   waitsOn,
 } from './earthTechData';
 import type { Takeover } from './Takeover';
+import { tip } from './helpText';
 
 /** The takeover the `earth_lab` nav tile opens (its tile shows from quest 1.6, the reveal). */
 export const earthTechTakeover: Takeover = {
@@ -184,7 +186,7 @@ function ActiveMult({ et }: { et: ETView }) {
     <span
       class="et-mult"
       data-testid="et-active-mult"
-      title={`Active (funnel and Proving Grounds) reaches Earth times ${m.toFixed(3).replace(/\.?0+$/, '')}: +${pct(n(et.active_per_rank))} per positive Rationalist rank, and a Cortex Theorem's part per positive rank on any faction. Passive and Focus are not multiplied.`}
+      {...tip(`Active (funnel and Proving Grounds) reaches Earth times ${m.toFixed(3).replace(/\.?0+$/, '')}: +${pct(n(et.active_per_rank))} per positive Rationalist rank, and a Cortex Theorem's part per positive rank on any faction. Passive and Focus are not multiplied.`)}
     >
       ×{m.toFixed(3).replace(/\.?0+$/, '')} Rationalist
     </span>
@@ -215,7 +217,9 @@ function Header({ v, et }: { v: View; et: ETView }) {
         </span>
       </div>
       <div class="et-tile" data-tile="focus">
-        <span class="xv-kicker">Focus</span>
+        <span class="xv-kicker">
+          <Term id="focus" />
+        </span>
         <span class="et-tile-num" data-testid="et-focus">
           {pct(share)} <span class="et-tile-sub" data-testid="et-focus-rate">{rate(n(et.focus))}</span>
         </span>
@@ -294,22 +298,22 @@ function TrackRow({ t, slots, cal, reveal }: { t: EarthTechTrackView; slots: num
       <div class="et-label">
         <Emblem t={t} />
         <div class="et-label-text">
-          <span class="et-name" title={t.description}>
+          <span class="et-name" {...tip(t.description)}>
             {t.name}
           </span>
-          <span class="et-rate" data-testid={`et-rate-${t.id}`} title={`${rate(n(t.from_passive))} passive + ${rate(n(t.from_focus))} focus + ${rate(n(t.from_funnel))} funnel + ${rate(n(t.from_proving_grounds))} Proving Grounds${n(t.from_project) > 0 ? ` + ${rate(n(t.from_project))} project` : ''}`}>
+          <span class="et-rate" data-testid={`et-rate-${t.id}`} {...tip(`${rate(n(t.from_passive))} passive + ${rate(n(t.from_focus))} focus + ${rate(n(t.from_funnel))} funnel + ${rate(n(t.from_proving_grounds))} Proving Grounds${n(t.from_project) > 0 ? ` + ${rate(n(t.from_project))} project` : ''}`)}>
             {t.locked ?? rate(n(t.rate))}
           </span>
           <span class="muted small" data-testid={`et-points-${t.id}`}>
             {num(t.points)} pts
           </span>
           {hiddenTrack(t) && (
-            <span class="cheat-tag" data-testid={`et-cheat-hidden-${t.id}`} title="Cheats: a player doesn't see this track until it opens">
+            <span class="cheat-tag" data-testid={`et-cheat-hidden-${t.id}`} {...tip("Cheats: a player doesn't see this track until it opens")}>
               cheats: hidden, not open
             </span>
           )}
           {!t.locked && (
-            <span class="muted small et-lever" data-testid={`et-lever-${t.id}`} title={t.lever_text}>
+            <span class="muted small et-lever" data-testid={`et-lever-${t.id}`} {...tip(t.lever_text)}>
               {t.lever_rows > 0 ? `${t.lever_text}: ×${n(t.lever).toFixed(2)}` : t.lever_text}
             </span>
           )}
@@ -368,7 +372,7 @@ function Scale({ et }: { et: ETView }) {
       <span class="et-scale-label muted small">Row threshold</span>
       <div class="et-scale-marks" style={{ '--slots': slots }}>
         {et.thresholds.map((th, i) => (
-          <span key={i} class="et-scale-mark" style={{ left: `${((i + 0.5) * 100) / slots}%` }} data-row={i + 1} title={`Row ${i + 1}: ${num(th)} points`}>
+          <span key={i} class="et-scale-mark" style={{ left: `${((i + 0.5) * 100) / slots}%` }} data-row={i + 1} {...tip(`Row ${i + 1}: ${num(th)} points`)}>
             {num(th)}
           </span>
         ))}
@@ -380,7 +384,7 @@ function Scale({ et }: { et: ETView }) {
 /** A row the track leaves empty (268): a dim, dashed socket holding its place in the grid. */
 function EmptySlot({ row, left }: { row: number; left: string }) {
   return (
-    <div class="et-slot-empty" style={{ left }} data-slot={row} data-testid="et-slot-empty" role="img" aria-label={`Row ${row}: empty`} title={`Row ${row}: empty`}>
+    <div class="et-slot-empty" style={{ left }} data-slot={row} data-testid="et-slot-empty" role="img" aria-label={`Row ${row}: empty`} {...tip(`Row ${row}: empty`)}>
       <svg viewBox="-30 -30 60 60" width="52" height="52" aria-hidden="true">
         <circle r="19.5" />
       </svg>
@@ -393,7 +397,7 @@ function Emblem({ t }: { t: EarthTechTrackView }) {
   const toggle = () => {
     if (!t.locked) act({ type: 'set_earth_tech_track', track: t.id, on: !t.ticked });
   };
-  const tip = t.locked ?? (t.ticked ? 'Ticked: gets the funnel’s and Proving Grounds’ Earth Tech. Click to untick.' : 'Click to tick: the funnel’s and Proving Grounds’ Earth Tech goes to the ticked tracks.');
+  const hint = t.locked ?? (t.ticked ? 'Ticked: gets the funnel’s and Proving Grounds’ Earth Tech. Click to untick.' : 'Click to tick: the funnel’s and Proving Grounds’ Earth Tech goes to the ticked tracks.');
   return (
     <button
       type="button"
@@ -401,7 +405,7 @@ function Emblem({ t }: { t: EarthTechTrackView }) {
       class={`et-emblem${t.ticked ? ' lit' : ''}`}
       aria-checked={t.ticked}
       aria-label={`${t.name}: ${t.locked ?? (t.ticked ? 'ticked' : 'not ticked')}`}
-      title={tip}
+      {...tip(hint)}
       disabled={!!t.locked}
       data-testid={`et-emblem-${t.id}`}
       data-checked={t.ticked ? '1' : '0'}
@@ -466,12 +470,12 @@ function Node({
       {u.capstone && <span class="et-pick-one et-capstone-tag">Capstone</span>}
       <Socket t={t} u={u} st={st} known={known} picked={picked} hover={part} onPart={setPart} onPick={pick} />
       <span class="et-nlabel">
-        <span class="et-nname" title={shownName}>
+        <span class="et-nname" {...tip(shownName)}>
           {shownName}
         </span>
-        {lab.seen && <span class="et-seen-in" title={`seen in timeline ${u.seen_in}`}>seen in timeline {u.seen_in}</span>}
+        {lab.seen && <span class="et-seen-in" {...tip(`seen in timeline ${u.seen_in}`)}>seen in timeline {u.seen_in}</span>}
         {cheat && (
-          <span class="cheat-tag" title="Cheats: a player sees ?? here">
+          <span class="cheat-tag" {...tip('Cheats: a player sees ?? here')}>
             cheats: ??
           </span>
         )}
@@ -743,7 +747,9 @@ function Breakdown({ et, tracks }: { et: ETView; tracks: EarthTechTrackView[] })
           </table>
         </div>
         <div class="breakdown-card" data-source="focus">
-          <h4>Focus</h4>
+          <h4>
+            <Term id="focus" />
+          </h4>
           <table class="breakdown-table">
             <tbody>
               {row(`Earth Tech record (${num(n(et.focus_record))} made in your best timeline)`, `+${pct(n(et.focus_base))}`)}

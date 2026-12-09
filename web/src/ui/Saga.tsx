@@ -10,12 +10,14 @@ import { act, type Store } from '../store';
 import { Bar, PanelLine, ResChip, Section, modText, name } from './common';
 import { Project } from './Projects';
 import { Chip } from './icons';
+import { Term } from './HelpCard';
+import { tip } from './helpText';
 import { useRetireHover } from './retireHover';
 
 /** The tag on every draft panel's header. */
 function Draft() {
   return (
-    <span class="draft-tag" title="A draft: rough mechanics and placeholder numbers">
+    <span class="draft-tag" {...tip('A draft: rough mechanics and placeholder numbers')}>
       DRAFT
     </span>
   );
@@ -45,7 +47,7 @@ export function CalendarHead({ v }: { v: View }) {
   const t = v.saga.timeline;
   if (!calendarShown(v) || !t) return null;
   return (
-    <span class="status-timeline" data-testid="calendar-strip" title={CALENDAR_TIP}>
+    <span class="status-timeline" data-testid="calendar-strip" {...tip(CALENDAR_TIP)}>
       {t.super_timeline ? 'Super timeline' : 'Timeline'} <b data-testid="calendar-timeline">{t.number}</b>
     </span>
   );
@@ -59,7 +61,7 @@ export function CalendarRetire({ v }: { v: View }) {
   const retiring = useRetireHover();
   if (!calendarShown(v) || !retiring || g.back_online_year === null) return null;
   return (
-    <span class="status-arrival" title={CALENDAR_TIP}>
+    <span class="status-arrival" {...tip(CALENDAR_TIP)}>
       <span class="status-sep"> · </span>
       <span class="calendar-retire" data-testid="calendar-retire">
         retire now: back online {g.back_online_year}
@@ -117,8 +119,10 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
             <td class="num">{num(e.earth_tech_made)}</td>
             <td class="num muted">{prior ? num(prior.earth_tech_made) : '—'}</td>
           </tr>
-          <tr title="An estimate (258): each warship's hull and fire, counters and pairs ignored">
-            <td>Fleet strength at the arrival (est.)</td>
+          <tr {...tip("An estimate (258): each warship's hull and fire, counters and pairs ignored")}>
+            <td>
+              <Term id="fleet" /> at the arrival (est.)
+            </td>
             <td class={`num${better(e.fleet_strength, prior?.fleet_strength) ? ' pos' : ''}`} data-testid="timeline-summary-fleet">
               {num(e.fleet_strength, 0)}
             </td>
@@ -225,7 +229,7 @@ export function Vault({ s }: { s: Store }) {
           <button
             type="button"
             disabled={g.deposit_blocker !== null}
-            title={g.deposit_blocker ?? undefined}
+            {...tip(g.deposit_blocker ?? undefined)}
             onClick={() => act({ type: 'deposit', resource: TACHYON })}
           >
             Deposit

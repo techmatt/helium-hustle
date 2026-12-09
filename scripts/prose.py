@@ -70,7 +70,8 @@ act scenes and big beats; a slide taking a quest story's paragraph has no text o
 a big beat is in no act's slice). One
 text per purpose (Matt, 141): no field repeats another's text, so each is here once.
 Silent events have no text and are left out. Every panel's intro and help line is here too
-(`panels.json`, 242: `{name}` placeholders the client fills, each row's `vars`). Other UI
+(`panels.json`, 242: `{name}` placeholders the client fills, each row's `vars`), and the help
+cards' texts there (302: `resource_help.`, `nav_help.` and `term_help.` rows). Other UI
 chrome written in `web/src` (labels, headings, hovers, status lines) is not content and is
 not here.
 """

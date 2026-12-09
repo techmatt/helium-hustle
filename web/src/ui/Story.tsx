@@ -18,6 +18,7 @@ import { QuestPicture, actBand, scenePanel } from './art';
 import { ScopeIcon } from './icons';
 import { Mechanics, ProgressBar, QuestProgress, QuestTitle } from './common';
 import { EffectGroups } from './effectLines';
+import { tip } from './helpText';
 
 /** An act's painted band: its scene's card image, else its own side band (art.tsx
  * `actBand`). When the act has a scene (the one that opens it: Act 1's is the
@@ -38,7 +39,7 @@ function ActBand({ act, name }: { act: number; name: string }) {
       style={art ? { backgroundImage: `url(${art})` } : undefined}
       role={play ? 'button' : undefined}
       tabIndex={play ? 0 : undefined}
-      title={scene ? `Play the scene: ${scene.name}` : undefined}
+      {...tip(scene ? `Play the scene: ${scene.name}` : undefined)}
       // Not the second click of a double-click on a modal's last button.
       onClick={play && ((e) => (e.detail > 0 && justMoved() ? undefined : play()))}
       onKeyDown={
@@ -113,7 +114,7 @@ function Card({
         class="card-toggle"
         data-testid={testid}
         aria-expanded={open}
-        title={open ? 'Collapse' : 'Show the whole story'}
+        {...tip(open ? 'Collapse' : 'Show the whole story')}
         // The second click of a double-click on a modal's last button lands here once the
         // modal is gone: not a toggle (pointer clicks only).
         onClick={(e) => (e.detail > 0 && justMoved() ? undefined : setOpen(!open))}
@@ -121,7 +122,7 @@ function Card({
         {head}
         {!open && texts.length > 0 && (
           // A first sentence longer than the card is cut again by the box: its hover holds it (qa *overflow*, 122).
-          <span class="beat-text" data-testid="story-card-line" title={firstLine(texts)}>
+          <span class="beat-text" data-testid="story-card-line" {...tip(firstLine(texts))}>
             {firstLine(texts)}
           </span>
         )}
@@ -315,7 +316,7 @@ function Scenes() {
               class="scene-line"
               data-testid="scene-line"
               data-scene={b.id}
-              title={`Play the scene: ${b.name}`}
+              {...tip(`Play the scene: ${b.name}`)}
               // Not the second click of a double-click on a modal's last button.
               onClick={(e) => (e.detail > 0 && justMoved() ? undefined : replayScene(b.id))}
             >
@@ -341,7 +342,7 @@ function AchievementProgress({ a }: { a: AchievementView }) {
   const target = Number(a.progress.target);
   const share = target > 0 ? Math.max(0, Math.min(1, now / target)) : 0;
   return (
-    <div class="badge-progress" title={`${num(now)} of ${a.strictly_above ? 'over ' : ''}${num(target)}`}>
+    <div class="badge-progress" {...tip(`${num(now)} of ${a.strictly_above ? 'over ' : ''}${num(target)}`)}>
       <div class="badge-bar">
         <div class="badge-bar-fill" style={{ width: `${share * 100}%` }} />
       </div>
@@ -397,7 +398,7 @@ export function Achievements({ s }: { s: Store }) {
                 class={`badge ${a.earned ? 'is-earned' : 'is-unearned'}`}
                 data-achievement={a.id}
                 data-testid="badge"
-                title={a.earned ? 'Earned' : 'Not earned yet'}
+                {...tip(a.earned ? 'Earned' : 'Not earned yet')}
               >
                 <span class="badge-medal" aria-hidden="true">
                   {a.earned ? '★' : '☆'}
@@ -442,7 +443,7 @@ function WaveAchievements({ s }: { s: Store }) {
             key={w.id}
             class={`badge ${w.earned ? 'is-earned' : 'is-unearned'}${!g.waves_known && known ? ' et-cheat' : ''}`}
             data-wave-achievement={w.id}
-            title={w.earned ? 'Earned' : 'Not earned yet'}
+            {...tip(w.earned ? 'Earned' : 'Not earned yet')}
           >
             <span class="badge-medal" aria-hidden="true">
               {w.earned ? '★' : '☆'}

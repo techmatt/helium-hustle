@@ -26,6 +26,7 @@ import {
 } from './battleData';
 import { FieldRenderer, KIND_COLOR, drawIcon } from './battleDraw';
 import type { Takeover } from './Takeover';
+import { tip } from './helpText';
 
 /** Where the build-up's inputs come from: today the mock controls; a real one would read
  * industry, combat strength, the opening year and the unlocked types from the engine's view. */
@@ -547,7 +548,7 @@ function BuildUpControls({
   const toggle = (id: string) => update({ ...bu, unlocked: bu.unlocked.includes(id) ? bu.unlocked.filter((t) => t !== id) : SHIP_IDS.filter((t) => t === id || bu.unlocked.includes(t)) });
   return (
     <div class="xv-mock battle-controls" data-testid="battle-controls">
-      <span class="draft-tag" title="Placeholder numbers: wired into nothing in the game">
+      <span class="draft-tag" {...tip('Placeholder numbers: wired into nothing in the game')}>
         MOCK
       </span>
       <div class="xv-seg" role="group" aria-label="Presets">
@@ -571,7 +572,7 @@ function BuildUpControls({
       </div>
       <span class="battle-types">
         {SHIP_IDS.map((id) => (
-          <label key={id} class="xv-mock-check" title={DEFS[defIndex(id)].does}>
+          <label key={id} class="xv-mock-check" {...tip(DEFS[defIndex(id)].does)}>
             <input type="checkbox" data-type={id} checked={bu.unlocked.includes(id)} onChange={() => toggle(id)} />
             {DEFS[defIndex(id)].name}
           </label>
@@ -620,7 +621,7 @@ function BattleControls({
 }) {
   return (
     <div class="xv-mock battle-controls" data-testid="battle-controls">
-      <span class="draft-tag" title="Placeholder numbers: wired into nothing in the game">
+      <span class="draft-tag" {...tip('Placeholder numbers: wired into nothing in the game')}>
         MOCK
       </span>
       <button type="button" data-testid="battle-back" onClick={back}>

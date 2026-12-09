@@ -10,6 +10,7 @@ import { daysPerWake } from '../clock';
 import type { LineOutcome, ProgramView, Repeat, View } from '../engine';
 import { ifFired, type Store } from '../store';
 import { shortText } from './common';
+import { tip } from './helpText';
 
 /** A status dot: ran (green), skipped by its `if` or at its cap (gray), won't parse (red), not unlocked
  * this run (amber), failed (a hollow red ring), not run (an empty ring), a note (none). */
@@ -132,7 +133,7 @@ export function GutterMark({ st, line }: { st: LineStatus | null; line: number }
     const title = `${r.done}/${r.of}${r.failed > 0 ? `, ${r.failed} failed` : ''}${r.skipped > 0 ? `, ${r.skipped} skipped at the cap` : ''}${stale ? ' (an earlier pass)' : ''}`;
     if (r.of <= MAX_DOTS) {
       return (
-        <span class={`rep-dots${stale}`} data-line={line} data-line-status={st.dot} data-repeat={`${r.done}/${r.of}`} data-repeat-failed={r.failed} data-repeat-skipped={r.skipped} title={title}>
+        <span class={`rep-dots${stale}`} data-line={line} data-line-status={st.dot} data-repeat={`${r.done}/${r.of}`} data-repeat-failed={r.failed} data-repeat-skipped={r.skipped} {...tip(title)}>
           {Array.from({ length: r.of }, (_, k) => (
             <span key={k} class={`rep-dot ${k >= r.done ? 'rep-pending' : r.bits & (1 << k) ? 'rep-failed' : r.skips & (1 << k) ? 'rep-skipped' : 'rep-done'}`} />
           ))}
@@ -143,7 +144,7 @@ export function GutterMark({ st, line }: { st: LineStatus | null; line: number }
     const skipped = Math.min(r.skipped, r.done - failed);
     const ok = r.done - failed - skipped;
     return (
-      <span class={`rep-bar${stale}`} data-line={line} data-line-status={st.dot} data-repeat={`${r.done}/${r.of}`} data-repeat-failed={r.failed} data-repeat-skipped={r.skipped} title={title}>
+      <span class={`rep-bar${stale}`} data-line={line} data-line-status={st.dot} data-repeat={`${r.done}/${r.of}`} data-repeat-failed={r.failed} data-repeat-skipped={r.skipped} {...tip(title)}>
         <span class="rep-bar-ok" style={{ width: `${(100 * ok) / r.of}%` }} />
         <span class="rep-bar-skipped" style={{ width: `${(100 * skipped) / r.of}%` }} />
         <span class="rep-bar-failed" style={{ width: `${(100 * failed) / r.of}%` }} />
@@ -156,7 +157,7 @@ export function GutterMark({ st, line }: { st: LineStatus | null; line: number }
       data-line={line}
       data-line-status={st?.dot ?? 'blank'}
       data-fired={st?.fired ? `${st.fired.fired}/${st.fired.of}` : undefined}
-      title={st?.title}
+      {...tip(st?.title)}
     />
   );
 }

@@ -24,6 +24,8 @@ import { ArrivalBattle } from './ArrivalBattle';
 import { summaryFor } from './BattleSummary';
 import { artUrl, drawSpace, typeDoes, typeName } from './spaceDraw';
 import type { Takeover } from './Takeover';
+import { Term } from './HelpCard';
+import { tip } from './helpText';
 
 /** The takeover the `space` nav tile opens (its tile shows from the career's first scout). */
 export const spaceTakeover: Takeover = {
@@ -93,8 +95,8 @@ function Field({ sw }: { sw: SwarmView }) {
 /** A type's picture (its picked art) with its name and what it does on hover. */
 function Art({ id, size = 'small' }: { id: string; size?: 'small' | 'big' }) {
   const url = artUrl(id);
-  const tip = `${typeName(id)}: ${typeDoes(id)}`;
-  return url ? <img class={`space-art space-art-${size}`} src={url} alt={typeName(id)} title={tip} /> : <span class="space-art" title={tip} />;
+  const hover = tip(`${typeName(id)}: ${typeDoes(id)}`);
+  return url ? <img class={`space-art space-art-${size}`} src={url} alt={typeName(id)} {...hover} /> : <span class="space-art" {...hover} />;
 }
 
 /** A card: a title, a big headline, one plain sentence, what else it shows, and a dropdown
@@ -103,6 +105,7 @@ function Card({
   id,
   side,
   title,
+  term,
   big,
   unit,
   sentence,
@@ -112,6 +115,8 @@ function Card({
   id: string;
   side: 'earth' | 'swarm' | 'both';
   title: string;
+  /** The term whose help card the title opens (302), if any. */
+  term?: string;
   big: ComponentChildren;
   unit?: string;
   sentence: ComponentChildren;
@@ -120,7 +125,7 @@ function Card({
 }) {
   return (
     <section class={`space-card space-card-${side}`} data-testid={`space-card-${id}`}>
-      <div class="space-card-title">{title}</div>
+      <div class="space-card-title">{term ? <Term id={term}>{title}</Term> : title}</div>
       <div class="space-card-big">
         {big}
         {unit && <span class="space-card-unit"> {unit}</span>}
@@ -219,7 +224,7 @@ function Concern({ sw }: { sw: SwarmView }) {
   const pct = Math.round(Number(sw.concern_fill) * 100);
   if (sw.concern_since === null)
     return (
-      <Card id="concern" side="earth" title="Alert level" big="—" sentence="Earth isn't worried yet: the alert level starts with the first scout." />
+      <Card id="concern" side="earth" title="Alert level" term="alert" big="—" sentence="Earth isn't worried yet: the alert level starts with the first scout." />
     );
   const full = Number(sw.concern) >= Number(sw.concern_max);
   return (
@@ -227,6 +232,7 @@ function Concern({ sw }: { sw: SwarmView }) {
       id="concern"
       side="earth"
       title="Alert level"
+      term="alert"
       big={`${pct}%`}
       sentence={
         <>
@@ -258,6 +264,7 @@ function Production({ sw }: { sw: SwarmView }) {
       id="production"
       side="earth"
       title="Shipyard output"
+      term="shipyard"
       big={<span data-testid="space-output">{num(sw.output_per_year, 0)}</span>}
       unit="ship points a year"
       sentence={
@@ -318,7 +325,7 @@ function Shipyards({ sw }: { sw: SwarmView }) {
       {sw.building.length > 0 && (
         <div class="space-keels" data-testid="space-keels">
           {sw.building.map((k, i) => (
-            <div key={`${k.laid}-${i}`} class="space-keel" data-testid="space-keel" title={`${typeName(k.kind)}: ${typeDoes(k.kind)}`}>
+            <div key={`${k.laid}-${i}`} class="space-keel" data-testid="space-keel" {...tip(`${typeName(k.kind)}: ${typeDoes(k.kind)}`)}>
               <Art id={k.kind} />
               <span class="space-keel-name">{typeName(k.kind)}</span>
               <Bar frac={Number(k.done) / Number(k.cost)} tone="blue" />
@@ -359,10 +366,11 @@ function Matchup({ sw }: { sw: SwarmView }) {
       id="matchup"
       side="both"
       title="Strength matchup"
+      term="fleet"
       big={
         // 258: the fleet strength estimate (each ship's hull and fire; counters and pairs
         // ignored) against the arrival's first wave at today's intel.
-        <span title="An estimate: each ship's hull and fire, counters and pairs ignored">
+        <span {...tip("An estimate: each ship's hull and fire, counters and pairs ignored")}>
           <span class="space-earth-text" data-testid="space-fleet-strength">
             Our fleet {num(sw.fleet_strength, 0)}
           </span>
@@ -417,12 +425,12 @@ function Matchup({ sw }: { sw: SwarmView }) {
 function ScoutRow({ sw, s }: { sw: SwarmView; s: ScoutView }) {
   const darting = s.land > sw.day;
   const status = darting ? 'darting' : s.ships_here > 0 ? `${s.ships_here} fighting` : s.hunters > 0 ? `${s.hunters} on the way` : 'unopposed';
-  const tip = [
+  const hover = [
     `Wave ${s.wave}.`,
     s.ships_here > 0 ? `${s.ships_here} warships fighting it: ${small(s.damage_per_day, 2)} hull a day.` : 'No warship fighting it now.',
   ].join(' ');
   return (
-    <div class="space-scout" data-testid={`space-scout-${s.number}`} title={tip}>
+    <div class="space-scout" data-testid={`space-scout-${s.number}`} {...tip(hover)}>
       <Art id={s.kind} />
       <div class="space-scout-body">
         <div class="space-scout-head">

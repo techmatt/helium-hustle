@@ -14,6 +14,7 @@ import { Chip } from './icons';
 import { padsShortOfFuel, shortOfFuelText } from './padState';
 import { inPanelOrder } from './resourceOrder';
 import { grownSizes, packSections } from './sectionPack';
+import { tip, buttonTip } from './helpText';
 
 /** The building whose copies are the pads (`v.pads`). */
 const LAUNCH_PAD = 'launch_pad';
@@ -107,7 +108,7 @@ export function Buildings({ s }: { s: Store }) {
         class={`land-bar${v.can_buy_land ? ' can-buy' : ''}`}
         data-testid="land-bar"
         aria-disabled={!v.can_buy_land}
-        title={v.can_buy_land ? 'Click to buy land' : undefined}
+        {...tip(v.can_buy_land ? 'Click to buy land' : undefined)}
         {...cardButton(() => {
           if (store.view.can_buy_land) act({ type: 'buy_land' });
         })}
@@ -171,7 +172,7 @@ function CheatCard({ v }: { v: View }) {
           data-short={ok ? '' : 'credits'}
           data-testid="buy-cheat_building"
           aria-disabled={!ok}
-          title={ok ? 'CHEAT: click to build one (Shift-click: up to 10)' : undefined}
+          {...tip(ok ? 'CHEAT: click to build one (Shift-click: up to 10)' : undefined)}
           {...cardButton(buy, 10)}
         >
           <div class="card-head">
@@ -182,7 +183,7 @@ function CheatCard({ v }: { v: View }) {
               Cheat Fountain
             </h3>
             <span class="cheated">CHEAT</span>
-            <span class="owned" title="owned this run">
+            <span class="owned" {...tip('owned this run')}>
               ({c.owned})
             </span>
           </div>
@@ -236,7 +237,7 @@ function EffectLines({ v, b }: { v: View; b: BuildingView }) {
               class={`flow ${k.neg ? 'neg' : 'pos'}${how ? ' modified' : ''}`}
               key={`${kind}:${l.resource}`}
               data-line={`${kind}:${l.resource}`}
-              title={how}
+              {...tip(how)}
             >
               <ResChip v={v} id={l.resource} /> {`${show(l.value)} ${name(v, l.resource)}${k.suffix}`}
               {how && (
@@ -316,7 +317,7 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
       data-short={b.short.join(' ')}
       data-testid={`buy-${b.id}`}
       aria-disabled={!b.affordable}
-      title={b.affordable ? 'Click to build one (Shift-click: up to 10)' : undefined}
+      {...tip(b.affordable ? 'Click to build one (Shift-click: up to 10)' : undefined)}
       onMouseEnter={() => seen(key)}
       {...cardButton(buy, 10)}
     >
@@ -327,16 +328,16 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
             <Chip id={b.ideology} title={capitalize(b.ideology)} size={18} />
           </span>
         )}
-        <span class="owned" title="active / owned">
+        <span class="owned" {...tip('active / owned')}>
           ({b.active}/{b.owned})
         </span>
         {/* A building with no upkeep always runs (269): no run-fewer/run-more buttons. */}
         {b.pausable && (
           <>
-            <button type="button" class="tiny" title="Run one fewer" disabled={b.active === 0} onClick={() => setActive(-1)}>
+            <button type="button" class="tiny" {...buttonTip('Run one fewer')} disabled={b.active === 0} onClick={() => setActive(-1)}>
               −
             </button>
-            <button type="button" class="tiny" title="Run one more" disabled={b.active >= b.owned} onClick={() => setActive(1)}>
+            <button type="button" class="tiny" {...buttonTip('Run one more')} disabled={b.active >= b.owned} onClick={() => setActive(1)}>
               +
             </button>
           </>
@@ -353,7 +354,7 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
           </div>
           <EffectGroups v={v} groups={b.effects} />
           {/* The status row's space is always kept, so a card never jumps as a stall comes and goes. */}
-          <div class="card-status" data-card-status title={b.starved ? shortText(v, b.starved) : noFuel > 0 ? shortOfFuelText(noFuel) : undefined}>
+          <div class="card-status" data-card-status {...tip(b.starved ? shortText(v, b.starved) : noFuel > 0 ? shortOfFuelText(noFuel) : undefined)}>
             {noFuel > 0 && !b.starved ? (
               <span class="stall stall-no-fuel" data-testid="pads-no-fuel-status">
                 {shortOfFuelText(noFuel)}
@@ -390,7 +391,7 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
               type="button"
               class="tiny sell"
               disabled={b.sell_blocked !== null}
-              title={b.sell_blocked ?? 'Sell one (refunds its land and half its average price paid; a free copy, nothing)'}
+              {...tip(b.sell_blocked ?? 'Sell one (refunds its land and half its average price paid; a free copy, nothing)')}
               onClick={() => sell1(b.id)}
             >
               Sell 1
@@ -399,9 +400,9 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
               type="button"
               class="tiny sell"
               disabled={b.sell_blocked !== null}
-              title={b.sell_blocked ?? (b.sellable < b.owned
+              {...tip(b.sell_blocked ?? (b.sellable < b.owned
                 ? `Sell all but your last ${b.name} (refunds their land and half their average price paid; free copies, nothing)`
-                : 'Sell every one (refunds their land and half their average price paid; free copies, nothing)')}
+                : 'Sell every one (refunds their land and half their average price paid; free copies, nothing)'))}
               onClick={() => {
                 const n = b.sellable;
                 const all = n >= b.owned;

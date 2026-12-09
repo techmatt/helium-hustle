@@ -19,6 +19,7 @@ import type { Takeover } from './Takeover';
 import { LOOP, SECTOR_DEFS, type Spec } from './cortexLayout';
 import { CSS } from './cortexCss';
 import { BEZEL_IN, BEZEL_OUT, CORONA, FIELD, SPAN, TICKS, at, f1, pt, rad } from './cortexDecor';
+import { tip } from './helpText';
 
 // ---- the drawing, in SVG units around the core at (0, 0) ----
 const VIEW = 612;
@@ -446,13 +447,13 @@ function Cortex({ s }: { s: Store }) {
   // just past the outlined nodes when they crowd it.
   const place = () => {
     const tree = treeRef.current;
-    const tip = tipRef.current;
-    if (!tree || !tip || !pointer.current) return;
+    const box = tipRef.current;
+    if (!tree || !box || !pointer.current) return;
     const b = tree.getBoundingClientRect();
     const core = tree.querySelector('[data-testid="cortex-core"]')!.getBoundingClientRect();
     const [mx, my] = [pointer.current[0] - b.left, pointer.current[1] - b.top];
     const [cx, cy] = [core.left + core.width / 2 - b.left, core.top + core.height / 2 - b.top];
-    const [w, h] = [tip.offsetWidth, tip.offsetHeight];
+    const [w, h] = [box.offsetWidth, box.offsetHeight];
     const keep = [...tree.querySelectorAll('.cx-prereq')].map((el) => {
       const r = el.getBoundingClientRect();
       return { l: r.left - b.left, r: r.right - b.left, t: r.top - b.top, b: r.bottom - b.top };
@@ -469,7 +470,7 @@ function Cortex({ s }: { s: Store }) {
       ((y + h / 2 > my) !== (my >= cy) ? 30 : 0);
     const all = xs.flatMap((x) => ys.map((y) => [x, y])).sort((p, q) => score(p) - score(q));
     const [x, y] = all.find((c) => fits(c) && clear(c)) ?? all.find(fits) ?? [mx + 18, my + 14];
-    tip.style.transform = `translate(${Math.round(Math.max(4, Math.min(x, b.width - w - 4)))}px, ${Math.round(Math.max(4, Math.min(y, b.height - h - 4)))}px)`;
+    box.style.transform = `translate(${Math.round(Math.max(4, Math.min(x, b.width - w - 4)))}px, ${Math.round(Math.max(4, Math.min(y, b.height - h - 4)))}px)`;
   };
   const onMove = (e: MouseEvent) => {
     pointer.current = [e.clientX, e.clientY];
@@ -502,10 +503,10 @@ function Cortex({ s }: { s: Store }) {
     <div class="cx-root" data-testid="cortex">
       <style>{CSS}</style>
       <div class="cx-bar">
-        <span title="Insight is kept across retirements; a fall resets it, and the next timeline starts with a share of the best timeline's">
+        <span {...tip("Insight is kept across retirements; a fall resets it, and the next timeline starts with a share of the best timeline's")}>
           Insight <b id="cortex-insight">{held(cx.insight)}</b> <span class="cx-dim">×{num(cx.yield_mult).toFixed(3).replace(/\.?0+$/, '')} yield</span>
         </span>
-        <span title={cx.bonus_points > 0 ? `Of these, ${cx.bonus_points} from Artificial Cognition, kept for good` : undefined}>
+        <span {...tip(cx.bonus_points > 0 ? `Of these, ${cx.bonus_points} from Artificial Cognition, kept for good` : undefined)}>
           Talent points <b id="cortex-tp">{tpFree}</b> <span class="cx-dim">free of {cx.points}</span>
         </span>
         {/* Nothing left to take: no "Plan: 0 to take" chip (292). */}
@@ -513,7 +514,7 @@ function Cortex({ s }: { s: Store }) {
           <span
             class="cx-queued"
             data-testid="cortex-plan"
-            title="A loaded loadout is the plan: each new talent point goes to its next talent that can be taken, in its saved order. Respec ends it."
+            {...tip('A loaded loadout is the plan: each new talent point goes to its next talent that can be taken, in its saved order. Respec ends it.')}
           >
             Plan: <b>{cx.auto.waiting}</b> <span class="cx-dim">to take</span>
             {cx.auto.next ? (
@@ -527,14 +528,14 @@ function Cortex({ s }: { s: Store }) {
           <span
             class="cx-queued"
             data-testid="cortex-queued"
-            title="Removals keep working until your next retirement and their points return only then; an addition waits for a free point or your next retirement, and starts the first day it can. Re-adding a talent being removed cancels its removal."
+            {...tip('Removals keep working until your next retirement and their points return only then; an addition waits for a free point or your next retirement, and starts the first day it can. Re-adding a talent being removed cancels its removal.')}
           >
             Queued for your next retirement · <span class="cx-dim">working now</span> <b>{cx.active_spent}</b> <span class="cx-dim">spent,</span>{' '}
             <b>{cx.free_now}</b> <span class="cx-dim">free · in the build</span> <b>{cx.spent}</b> <span class="cx-dim">spent,</span> <b>{cx.free}</b>{' '}
             <span class="cx-dim">free</span>
           </span>
         )}
-        <span title={`The next talent point comes at ${fmt(nextCost)} more Insight than the last: points come from Insight held, so spending one costs no Insight`}>
+        <span {...tip(`The next talent point comes at ${fmt(nextCost)} more Insight than the last: points come from Insight held, so spending one costs no Insight`)}>
           Next <b id="cortex-next">{held(cx.to_next)}</b>{' '}
           <span class="cx-track">
             <span class="cx-fill" style={{ width: `${nextCost > 0 ? (100 * num(cx.next_progress)) / nextCost : 0}%` }} />
@@ -543,13 +544,13 @@ function Cortex({ s }: { s: Store }) {
         <span>
           Axioms <b id="cortex-axioms">{axFree}</b> <span class="cx-dim">free of {axEarned}</span>
           {cx.axioms_earth_tech > 0 && (
-            <span class="cx-dim" data-testid="cortex-axioms-earth-tech" title="Earth Tech's Axiom nodes give these while held; they go with the timeline.">
+            <span class="cx-dim" data-testid="cortex-axioms-earth-tech" {...tip("Earth Tech's Axiom nodes give these while held; they go with the timeline.")}>
               {' '}
               ({cx.axioms_earth_tech} from Earth Tech)
             </span>
           )}
           {axEarned > 0 && (
-            <span class="cx-dim" data-testid="cortex-axioms-by-branch" title="Each Axiom is of one branch; a Theorem takes one Axiom of each of its branches.">
+            <span class="cx-dim" data-testid="cortex-axioms-by-branch" {...tip('Each Axiom is of one branch; a Theorem takes one Axiom of each of its branches.')}>
               {' '}
               {cx.sectors
                 .filter((x) => x.axioms > 0)
@@ -561,7 +562,7 @@ function Cortex({ s }: { s: Store }) {
         <span class="cx-actions">
           {s.cheatsEnabled &&
             GRANTS.map((g) => (
-              <button type="button" key={g} id={`cortex-grant-${g}`} class="cx-btn" title="Cheat: grant Insight" onClick={() => act({ type: 'cheat', cheat: { kind: 'grant', resource: 'insight', amount: `${g}` } })}>
+              <button type="button" key={g} id={`cortex-grant-${g}`} class="cx-btn" {...tip('Cheat: grant Insight')} onClick={() => act({ type: 'cheat', cheat: { kind: 'grant', resource: 'insight', amount: `${g}` } })}>
                 +{fmt(g)}
               </button>
             ))}
@@ -583,7 +584,7 @@ function Cortex({ s }: { s: Store }) {
                   </option>
                 ))}
               </select>
-              <button type="button" id="cortex-save" class="cx-btn" onClick={saveSetup} title="Saves this Cortex setup into the loadout">
+              <button type="button" id="cortex-save" class="cx-btn" onClick={saveSetup} {...tip('Saves this Cortex setup into the loadout')}>
                 Save setup
               </button>
               <button
@@ -592,12 +593,12 @@ function Cortex({ s }: { s: Store }) {
                 class="cx-btn"
                 onClick={loadSetup}
                 aria-disabled={!pickSlot?.has_setup || !!pickSlot?.blocked}
-                title={
+                {...tip(
                   !pickSlot?.has_setup
                     ? 'No setup saved in this loadout'
                     : (pickSlot.blocked ??
                       'Takes its talents in their saved order with the points you have, then each new point goes to the next it can take; a removal waits for your next retirement')
-                }
+                )}
               >
                 Load setup
               </button>

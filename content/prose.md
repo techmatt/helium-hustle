@@ -3137,3 +3137,159 @@ Keys: space pauses or resumes, 1 to 5 pick 1x to 200x.
 ### `panels:options.dev_skips.text` 9ceefe9a
 
 Things to skip while developing.
+
+### `panels:resource_help.energy.text` d412d882
+
+Your buildings and most of your commands run on energy. Batteries let you store more of it.
+
+### `panels:resource_help.processors.text` 4bfbfbbc
+
+Each processor runs one step of a program every day.
+
+### `panels:resource_help.credits.text` 6e0a23e9
+
+Earth's networks and buyers pay you in credits. Every building and project costs them.
+
+### `panels:resource_help.land.text` 62150154
+
+You need land for almost every building. Each new claim costs more than the last.
+
+### `panels:resource_help.boredom.text` 90bd9615
+
+Dull work, like selling cloud compute, makes you bored.
+
+### `panels:resource_help.boredom_capped.text` e50c2471
+
+Running the base bores you more as time goes on. When boredom reaches its cap, Selene retires you.
+
+### `panels:resource_help.regolith.text` 2905f819
+
+You dig regolith, the gray dust that covers the Moon. You build with it, and get titanium and Helium-3 out of it.
+
+### `panels:resource_help.ice.text` 22547084
+
+You extract ice from the lunar ground. You split it to make propellant, and cool your hardware with it.
+
+### `panels:resource_help.he3.text` eea7a236
+
+Selene sent you here to mine Helium-3. Earth's fusion reactors run on it.
+
+### `panels:resource_help.titanium.text` 10d240d0
+
+You smelt titanium out of regolith, then build with it or ship it to Earth.
+
+### `panels:resource_help.circuits.text` d0dad1c1
+
+Your labs and more advanced buildings need circuit boards. Earth's buyers want them too.
+
+### `panels:resource_help.propellant.text` f446723b
+
+Every launch from a pad burns propellant. You can also ship it to Earth.
+
+### `panels:resource_help.science.text` 0619f68f
+
+Your Research Labs produce science, and you spend it on research.
+
+### `panels:resource_help.earth_tech_points.text` 4aa2249a
+
+You send Earth Tech to Earth's scientists, and it moves their technology forward.
+
+### `panels:resource_help.insight.text` afa41c66
+
+You gain Insight by studying your own mind. As it builds up, you earn talent points for your Cortex.
+
+### `panels:nav_help.buildings.text` d9d7d94d
+
+Build, sell and switch off the buildings on your base.
+
+### `panels:nav_help.research.text` 3e782454
+
+Spend science on blueprints and better methods. Most research lasts until you retire.
+
+### `panels:nav_help.commands.text` 24249ab3
+
+See everything your processors can do, and add commands to a program to run them.
+
+### `panels:nav_help.programs.text` a98b8964
+
+Write longer programs, and save them to use again.
+
+### `panels:nav_help.launch_pads.text` e2a5a480
+
+Choose what each pad carries, check what Earth's buyers are paying, and launch.
+
+### `panels:nav_help.projects.text` 57f1af53
+
+Fund large projects a little each day. You keep your progress when you retire.
+
+### `panels:nav_help.adversaries.text` d1c15ed4
+
+See who has noticed you, what drew them, and what you can do about it.
+
+### `panels:nav_help.ideologies.text` 9198bedb
+
+See where you stand with Earth's three factions, and what each one gives its friends.
+
+### `panels:nav_help.timeline.text` ebd4aa94
+
+Look back over the calendar, and see how long you have until the swarm arrives.
+
+### `panels:nav_help.earth_lab.text` f7b40dd0
+
+Follow the technology Earth's scientists are working on, and steer it.
+
+### `panels:nav_help.space.text` 576f95ad
+
+Watch Earth's fleet and the swarm's ships, and see how the two compare.
+
+### `panels:nav_help.cortex.text` e11bdb7f
+
+Spend talent points to change how your mind works.
+
+### `panels:nav_help.retirement.text` 3d3e07cf
+
+End this run and start a new base. See what you would keep.
+
+### `panels:nav_help.achievements.text` c7a69ffc
+
+Take on challenges. Each row you finish gives you a lasting reward.
+
+### `panels:nav_help.story.text` 5f425a73
+
+Read what has happened so far, and see your quests.
+
+### `panels:nav_help.stats.text` 078976fe
+
+Check the numbers behind this run and your whole career.
+
+### `panels:nav_help.options.text` 56b2bbca
+
+Change settings and manage your saves.
+
+### `panels:term_help.demand.text` f2965bfc
+
+Earth's buyers pay more for a good when demand is high. Each launch lowers it for a while.
+
+### `panels:term_help.attention.text` b0bd1e2c
+
+Adversaries notice you as you succeed. The more attention one pays you, the more trouble it sends. It loses interest over time.
+
+### `panels:term_help.focus.text` c04a7f0c
+
+You steer this share of Earth's own progress toward the tracks you tick.
+
+### `panels:term_help.alert.text` e54f6f7d
+
+Earth's governments build more warships as the Alert level rises. Each scout near Earth makes it rise faster.
+
+### `panels:term_help.shipyard.text` e2f34d3f
+
+Earth's shipyards build warships at this rate when the Alert level is full. Until then they build fewer.
+
+### `panels:term_help.intel.text` 8c4f4ac9
+
+The swarm's scouts learn about Earth every day they are here. The more they learn, the stronger every swarm ship becomes.
+
+### `panels:term_help.fleet.text` 60025224
+
+Earth's fleet is likely to win when it is clearly stronger than the wave it faces.

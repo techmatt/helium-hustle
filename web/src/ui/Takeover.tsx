@@ -13,6 +13,7 @@ import { isFrozen, store, togglePause, type Store } from '../store';
 import { BoredomBar, RateCell } from './common';
 import { Chip } from './icons';
 import { battleNow } from './SpaceView';
+import { tip } from './helpText';
 
 /** One takeover view. `shown` says whether it can show now (its tile is open). */
 export type Takeover = {
@@ -91,7 +92,7 @@ export function TakeoverView({
             screen, a fall's last wave too: 280): nothing could resume then (252). */}
         {t.noStrip ? !isFrozen() && !battleNow(s) && <PauseButton s={s} /> : <StatusStrip s={s} />}
         {!locked && (
-          <button type="button" class="takeover-close" data-takeover-close={t.id} title="Close (Esc)" onClick={close}>
+          <button type="button" class="takeover-close" data-takeover-close={t.id} {...tip('Close (Esc)')} onClick={close}>
             ✕ Close
           </button>
         )}
@@ -113,14 +114,14 @@ function StatusStrip({ s }: { s: Store }) {
       <span class="takeover-day">
         {v.saga.timeline ? calendarDateText(v.saga.timeline.day, v.saga.start_year, v.saga.days_per_year) : dateText(v.day, v.days_per_year)}
       </span>
-      <span class="takeover-bored" title="Boredom">
+      <span class="takeover-bored" {...tip('Boredom')}>
         <span class="status-label">Boredom</span>
         <BoredomBar v={v} />
         {/* Its daily rate, as the status bar shows it (Act 1's plain number, 288). */}
         {!v.retires_next && <span class="muted" data-testid="strip-boredom-rate"> {perDay(v.resources.find((r) => r.id === 'boredom')?.per_day ?? '0', 2)}</span>}
       </span>
       {STRIP_RESOURCES.flatMap((id) => v.resources.filter((r) => r.id === id && r.visible)).map((r) => (
-        <span key={r.id} class="takeover-res" data-strip-res={r.id} title={r.name}>
+        <span key={r.id} class="takeover-res" data-strip-res={r.id} {...tip(r.name)}>
           <Chip id={r.id} title={r.name} /> {held(r.amount)}
           <span class="muted">
             {' '}
@@ -141,7 +142,7 @@ function PauseButton({ s }: { s: Store }) {
       class="takeover-pause"
       id="takeover-pause"
       aria-pressed={paused}
-      title={paused ? 'Resume (space)' : 'Pause (space)'}
+      {...tip(paused ? 'Resume (space)' : 'Pause (space)')}
       onClick={togglePause}
     >
       {paused ? '▶ Resume' : `❚❚ Pause (${s.speed}x)`}

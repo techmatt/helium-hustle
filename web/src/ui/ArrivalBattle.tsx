@@ -13,6 +13,7 @@ import { BATTLE_CONFIG, DEFS, TICKS_PER_SECOND } from './battleData';
 import { FieldRenderer } from './battleDraw';
 import { Bar, PanelLine } from './common';
 import { AFTER_END_TICKS, Arrival, Ending, Readouts, SPEEDS, TypeIcon } from './BattleView';
+import { tip } from './helpText';
 
 /** The battle's speed buttons and its "fights alone" line, in both layouts. */
 function SpeedControls({ speed, set }: { speed: number; set: (n: number) => void }) {
@@ -167,7 +168,7 @@ export function ArrivalBattle({
             <Bar frac={start.ships.length > 0 ? shipsLeft / start.ships.length : 0} tone="blue" />
             <div class="space-strip-types">
               {ours.map(([d, n]) => (
-                <span key={d} class="space-strip-type" title={DEFS[d].does}>
+                <span key={d} class="space-strip-type" {...tip(DEFS[d].does)}>
                   <TypeIcon def={d} />
                   {n}
                 </span>
@@ -189,7 +190,7 @@ export function ArrivalBattle({
             <Bar frac={f && f.wave_size > 0 ? swarmLeft / f.wave_size : 0} tone="red" />
             <div class="space-strip-types">
               {theirs.map(([d, n]) => (
-                <span key={d} class="space-strip-type" title={DEFS[d].name}>
+                <span key={d} class="space-strip-type" {...tip(DEFS[d].name)}>
                   <TypeIcon def={d} />
                   {n}
                 </span>

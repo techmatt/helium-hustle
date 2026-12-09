@@ -1,0 +1,63 @@
+ok   fresh: resource energy: Energy | Your buildings and most of your commands run on energy. Batteries let you store more of it. | Made by: Solar Panel | Used for: Buildings, Commands
+ok   fresh: resource credits: Credits | Earth's networks and buyers pay you in credits. Every building and project costs them. | Made by: Idle, Sell Cloud Compute | Used for: Buildings, Commands, Buy Land
+ok   fresh: resource land: Land | You need land for almost every building. Each new claim costs more than the last. | Made by: Buy Land | Used for: Data Center, Solar Panel
+ok   fresh: resource boredom: Boredom | Dull work, like selling cloud compute, makes you bored. | Raised by: Sell Cloud Compute
+ok   fresh: resource processors: Processors | Each processor runs one step of a program every day. | Made by: Data Center | Used for: Programs
+ok   fresh: resource regolith: Regolith | You dig regolith, the gray dust that covers the Moon. You build with it, and get titanium and Helium-3 out of it. | Made by: Buy Regolith
+ok   fresh: resource titanium: Titanium | You smelt titanium out of regolith, then build with it or ship it to Earth. | Made by: Buy Titanium | Used for: Data Center, Solar Panel
+ok   fresh: tile buildings: Buildings | Build, sell and switch off the buildings on your base.
+ok   fresh: tile commands: Commands | See everything your processors can do, and add commands to a program to run them.
+ok   fresh: tile programs: Programs | Write longer programs, and save them to use again.
+ok   fresh: tile achievements: Achievements | Take on challenges. Each row you finish gives you a lasting reward.
+ok   fresh: tile story: Story | Read what has happened so far, and see your quests.
+ok   fresh: tile stats: Stats | Check the numbers behind this run and your whole career.
+ok   fresh: tile options: Options | Change settings and manage your saves.
+ok   fresh: every named item is met (building:solar_panel, kinds:building, kinds:command, command:idle, command:cloud_compute, action:buy_land, building:data_center, tile:programs, command:buy_regolith, command:buy_titanium)
+ok   a click on a row with its card open opens the breakdown
+ok   a Resources row's card says a click opens its breakdown
+ok   keyboard focus on tile buildings opens its card: Buildings
+ok   Escape closes it
+ok   act 2: tile buildings: Buildings | Build, sell and switch off the buildings on your base.
+ok   act 2: tile research: Research | Spend science on blueprints and better methods. Most research lasts until you retire.
+ok   act 2: tile commands: Commands | See everything your processors can do, and add commands to a program to run them.
+ok   act 2: tile programs: Programs | Write longer programs, and save them to use again.
+ok   act 2: tile launch_pads: Launch Pads | Choose what each pad carries, check what Earth's buyers are paying, and launch.
+ok   act 2: tile projects: Projects | Fund large projects a little each day. You keep your progress when you retire.
+ok   act 2: tile adversaries: Adversaries | See who has noticed you, what drew them, and what you can do about it.
+ok   act 2: tile ideologies: Ideologies | See where you stand with Earth's three factions, and what each one gives its friends.
+ok   act 2: tile timeline: Timeline | Look back over the calendar, and see how long you have until the swarm arrives.
+ok   act 2: tile earth_lab: Earth Tech | Follow the technology Earth's scientists are working on, and steer it.
+ok   act 2: tile retirement: Retirement | End this run and start a new base. See what you would keep.
+ok   act 2: tile achievements: Achievements | Take on challenges. Each row you finish gives you a lasting reward.
+ok   act 2: tile story: Story | Read what has happened so far, and see your quests.
+ok   act 2: tile stats: Stats | Check the numbers behind this run and your whole career.
+ok   act 2: tile options: Options | Change settings and manage your saves.
+ok   act 2: resource energy: Energy | Your buildings and most of your commands run on energy. Batteries let you store more of it. | Made by: Solar Panel | Used for: Buildings, Commands
+ok   act 2: resource credits: Credits | Earth's networks and buyers pay you in credits. Every building and project costs them. | Made by: Commands, Launch Pads | Used for: Buildings, Commands, Buy Land, Projects
+ok   act 2: resource land: Land | You need land for almost every building. Each new claim costs more than the last. | Made by: Buy Land | Used for: Data Center, Solar Panel
+ok   act 2: resource boredom: Boredom | Running the base bores you more as time goes on. When boredom reaches its cap, Selene retires you. | Raised by: Each day, Sell Cloud Compute
+ok   act 2: resource processors: Processors | Each processor runs one step of a program every day. | Made by: Data Center | Used for: Programs
+ok   act 2: resource regolith: Regolith | You dig regolith, the gray dust that covers the Moon. You build with it, and get titanium and Helium-3 out of it. | Made by: Buy Regolith | Used for: Lunar Cartography
+ok   act 2: resource ice: Ice | You extract ice from the lunar ground. You split it to make propellant, and cool your hardware with it. | Made by: Buy Ice | Used for: Run Simulations
+ok   act 2: resource he3: Helium-3 | Selene sent you here to mine Helium-3. Earth's fusion reactors run on it. | Used for: Launch Pads
+ok   act 2: resource titanium: Titanium | You smelt titanium out of regolith, then build with it or ship it to Earth. | Made by: Buy Titanium | Used for: Buildings, Projects, Launch Pads
+ok   act 2: resource circuits: Circuit Boards | Your labs and more advanced buildings need circuit boards. Earth's buyers want them too. | Used for: Buildings, Projects, Launch Pads
+ok   act 2: resource propellant: Propellant | Every launch from a pad burns propellant. You can also ship it to Earth. | Made by: Buy Propellant | Used for: Launch Pads
+ok   act 2: resource science: Science | Your Research Labs produce science, and you spend it on research. | Made by: Buy Science | Used for: Research, Projects
+ok   act 2: a building line's math:  | +6 base
++ 1 (Panel Efficiency)
+× 1.15 (Grid Recalibration)
+= +8.1
+ok   act 2: a building price's math:  | Credits
+150 base
+× 1.5 (×1.5 per copy, 1 counted)
+= 225
+ok   act 2: a price's resource chip: Credits | Earth's networks and buyers pay you in credits. Every building and project costs them. | Made by: Buildings, Commands, Launch Pads | Used for: Buildings, Commands, Buy Land, Projects
+ok   a chip's card has no "Click for where it comes from" line (only a Resources row opens a breakdown)
+ok   a building's Sell button:  | Your last Data Center can't be sold.
+ok   Sell's card is its own text (Your last Data Center can't be sold.), blocked or not
+ok   a building's "+" button:  | Run one more
+ok   the "+" button is still named "Run one more"
+ok   term Demand: Demand | Earth's buyers pay more for a good when demand is high. Each launch lowers it for a while.
+ok   term Attention: Attention | Adversaries notice you as you succeed. The more attention one pays you, the more trouble it sends. It loses interest over time.
+ok   term Focus: Focus | You steer this share of Earth's own progress toward the tracks you tick.

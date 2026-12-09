@@ -7,6 +7,7 @@ import { act, seen, store, type Store } from '../store';
 import { PanelLine, ResChip, Section, cardButton, freshClass, needsStorage, useHideCompleted, useHint } from './common';
 import { EffectGroups } from './effectLines';
 import { KeptChip, ResearchChip } from './icons';
+import { tip } from './helpText';
 
 export function Research({ s }: { s: Store }) {
   const v = s.view;
@@ -75,7 +76,7 @@ export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh:
       data-id={r.id}
       data-testid={`research-${r.id}`}
       aria-disabled={!r.affordable}
-      title={r.affordable ? 'Click to research' : undefined}
+      {...tip(r.affordable ? 'Click to research' : undefined)}
       onMouseEnter={() => seen(key)}
       {...(r.done ? {} : cardButton(research))}
     >
@@ -102,7 +103,7 @@ export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh:
         <label
           class="auto-flag"
           data-testid={`auto-${r.id}`}
-          title="Completes on its own, every run, once science permits"
+          {...tip('Completes on its own, every run, once science permits')}
           onClick={(e) => e.stopPropagation()}
           onKeyDown={(e) => e.stopPropagation()}
         >

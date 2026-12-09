@@ -250,7 +250,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
   const runOnly = async (cmd, lines, { skipDisabled = false } = {}) => {
     if (lines.length === 1 && lines[0] === cmd) return;
     await click('.prog-tabs button[data-program="0"]', 'program 1 tab');
-    if (lines.length) await click('.prog-procs button[title="Clear this program"]', 'clear program');
+    if (lines.length) await click('.prog-procs button[data-tip="Clear this program"]', 'clear program');
     await panel('commands');
     await pickCommand(cmd);
     if (skipDisabled && !(await exists(`[data-testid="add-${cmd}"]:not([disabled])`))) return;

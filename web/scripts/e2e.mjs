@@ -201,7 +201,7 @@ async function programOrder(fast) {
   const queue = [['idle', 2], ['cloud_compute', 1], ['idle', 3]];
   await speed(0);
   await click('.prog-tabs button[data-program="0"]');
-  if (await exists('.lines .line')) await click('.prog-procs button[title="Clear this program"]');
+  if (await exists('.lines .line')) await click('.prog-procs button[data-tip="Clear this program"]');
   while (Number(await evaluate(`document.querySelector('.prog-procs span').textContent.match(/\\d+/)[0]`)) > 1) {
     await click('[data-testid="proc-minus"]');
   }
@@ -428,7 +428,7 @@ async function programLogic(grant) {
   await waitFor(`!!document.querySelector('[data-testid="logic-add"]')`, 'the instructions to unlock', 8000);
   await speed(0);
   await click('.prog-tabs button[data-program="0"]');
-  await click('.prog-procs button[title="Clear this program"]');
+  await click('.prog-procs button[data-tip="Clear this program"]');
   const line = (i) => `.lines li[data-line="${i}"]`;
   /** The program's lines: each line's op (a command line its command), `>` when indented. */
   const shapeOf = () => evaluate(`[...document.querySelectorAll('.lines li')].map((l) => (l.dataset.op ?? l.dataset.command) + (l.classList.contains('indented') ? '>' : '')).join(' ')`);
@@ -473,11 +473,11 @@ async function programLogic(grant) {
   // The unit toggle: the same entry read as an amount, then back to a percent.
   await click(`${clause(1, 1)} [data-unit-toggle]`);
   await sleep(60);
-  const asAmount = await evaluate(`[document.querySelector(${q(`${clause(1, 1)} [data-unit-toggle]`)}).textContent, document.querySelector(${q(line(1))}).title.split(':')[0]]`);
+  const asAmount = await evaluate(`[document.querySelector(${q(`${clause(1, 1)} [data-unit-toggle]`)}).textContent, document.querySelector(${q(line(1))}).dataset.tip.split(':')[0]]`);
   check(asAmount[0] === 'amt' && asAmount[1] === 'If Energy < 50', `the toggle reads an amount: ${asAmount.join(', ')}`);
   await click(`${clause(1, 1)} [data-unit-toggle]`);
   await sleep(60);
-  const asPercent = await evaluate(`document.querySelector(${q(line(1))}).title.split(':')[0]`);
+  const asPercent = await evaluate(`document.querySelector(${q(line(1))}).dataset.tip.split(':')[0]`);
   check(asPercent === 'If Energy < 50%', `and back to a percent: ${asPercent}`);
   // Cheats on (the default) owns every programming unlock (293, Matt's ruling 6): Process
   // Telemetry's readings are offered in Act 1 too. Their locks are checked in hh-core's tests.
@@ -490,7 +490,7 @@ async function programLogic(grant) {
   await pick(`${clause(1, 1)} select[aria-label="Reading"]`, 'Daily rate');
   await sleep(60);
   const things = await evaluate(`[...document.querySelectorAll(${q(`${clause(1, 1)} select[aria-label="Daily rate"] option`)})].map((o) => o.textContent.trim())`);
-  const asRate = await evaluate(`document.querySelector(${q(line(1))}).title.split(':')[0]`);
+  const asRate = await evaluate(`document.querySelector(${q(line(1))}).dataset.tip.split(':')[0]`);
   check(things.includes('Energy') && things.includes('Credits') && /per day/.test(asRate), `the Daily rate entry's dropdown names the resources: ${things.join(', ')}; ${asRate}`);
   await pick(`${clause(1, 1)} select[aria-label="Reading"]`, 'Energy');
   await sleep(60);
@@ -548,14 +548,14 @@ async function programLogic(grant) {
   await speed(0);
   check(typed === '12', `a number being typed survives the day's redraws: ${typed}`);
   await pick(`${clause(5, 1)} input`, '120');
-  const sent = await evaluate(`document.querySelector(${q(line(5))}).title`);
+  const sent = await evaluate(`document.querySelector(${q(line(5))}).dataset.tip`);
   check(/^If Credits > 120:/.test(sent),`and is sent when the field is left: ${sent.split(':')[0]}`);
   // "Up to" refuses 0 (it would mean no limit) and goes back to what it was.
   await pick(`${line(0)} input[aria-label="Up to"]`, '0');
-  const upTo = await evaluate(`[document.querySelector(${q(line(0))}).title.split(':')[0], document.querySelector(${q(`${line(0)} input[aria-label="Up to"]`)}).value]`);
+  const upTo = await evaluate(`[document.querySelector(${q(line(0))}).dataset.tip.split(':')[0], document.querySelector(${q(`${line(0)} input[aria-label="Up to"]`)}).value]`);
   check(upTo[0] === 'Build Battery up to 1' && upTo[1] === '1', `an up-to of 0 is refused and reverts: ${upTo.join(', field ')}`);
   // Removing an `if` leaves its body at the top level, not in the block above.
-  await click(`${line(3)} button[title="Remove"]`);
+  await click(`${line(3)} button[data-tip="Remove"]`);
   await sleep(60);
   const left = await evaluate(`[...document.querySelectorAll('.lines li')].map((l) => l.dataset.op + (l.classList.contains('indented') ? '>' : '')).join(' ')`);
   check(left === 'build if build> buy_land if build>',`removing an if un-indents its body: ${left}`);
@@ -563,7 +563,7 @@ async function programLogic(grant) {
 
   // Verb lines: one dropdown editor for every verb, each under an `if` that holds.
   await click('.prog-tabs button[data-program="0"]');
-  await click('.prog-procs button[title="Clear this program"]');
+  await click('.prog-procs button[data-tip="Clear this program"]');
   await add('If');
   const cmps = await evaluate(`[...document.querySelectorAll(${q(`${clause(0, 1)} select[aria-label="Comparison"] option`)})].map((o) => o.textContent.trim()).join(' ')`);
   check(cmps === '> < >= <= =', `five comparisons: ${cmps}`);
@@ -585,7 +585,7 @@ async function programLogic(grant) {
   await indent(3);
   const verbShape = await evaluate(`[...document.querySelectorAll('.lines li')].map((l) => l.dataset.op + (l.classList.contains('indented') ? '>' : '')).join(' ')`);
   check(verbShape === 'if act> if act>', `verb lines as written: ${verbShape}`);
-  const verbText = await evaluate(`[...document.querySelectorAll('.lines li')].map((l) => l.title.split(':')[0]).join(' | ')`);
+  const verbText = await evaluate(`[...document.querySelectorAll('.lines li')].map((l) => l.dataset.tip.split(':')[0]).join(' | ')`);
   check(/If Credits > -1/.test(verbText) && /Run Smelter 0/.test(verbText) && /If Free processors > -1/.test(verbText) && /Run Smelter all/.test(verbText), `verb lines read as text: ${verbText}`);
   // One processor: a day runs `run Smelter 0`, a day `run Smelter all` (each a step).
   const ran = (i) => `/out-(ran|done)/.test(document.querySelector(${q(line(i))})?.className ?? '')`;
@@ -612,7 +612,7 @@ async function programLogic(grant) {
     await evaluate('window.__ob2.disconnect()');
     return evaluate('[...window.__days]');
   };
-  await click('.prog-procs button[title="Clear this program"]');
+  await click('.prog-procs button[data-tip="Clear this program"]');
   await add('Build');
   await pick(`${line(0)} select[aria-label="Building"]`, 'Solar Panel');
   await pick(`${line(0)} input[aria-label="Up to"]`, '1');
@@ -621,7 +621,7 @@ async function programLogic(grant) {
   const done = await days(3500);
   check(done.includes('out-done -') && done.includes('- out-ran') && !done.includes('out-done out-ran'),
     `one processor: the done line takes a day's step, Idle the next (${done.join('; ')})`);
-  await click('.prog-procs button[title="Clear this program"]');
+  await click('.prog-procs button[data-tip="Clear this program"]');
   await add('If');
   // Credits never go below 0.
   await setClause(0, 1, 'Credits', '<', '-1');
@@ -925,7 +925,7 @@ async function instructionPanel() {
 
   await freshLogicGame();
   await click('.prog-tabs button[data-program="0"]');
-  await click('.prog-procs button[title="Clear this program"]');
+  await click('.prog-procs button[data-tip="Clear this program"]');
   await maxProcs();
   const open = await build();
   await shot('instructions');
@@ -1190,7 +1190,7 @@ async function programsBlocks() {
   // A new player's mode: Blocks.
   await evaluate(`localStorage.removeItem('hh-programs-mode')`);
   await click('.prog-tabs button[data-program="0"]');
-  await click('.prog-procs button[title="Clear this program"]');
+  await click('.prog-procs button[data-tip="Clear this program"]');
   await click('.nav-tile[data-nav="programs"]');
   await waitFor(`!!document.querySelector('[data-takeover="programs"]')`, 'the Programs view', 3000);
   const title = await evaluate(`document.querySelector('[data-takeover="programs"] h2').textContent`);
@@ -1262,7 +1262,7 @@ async function programsBlocks() {
   const bar = `document.querySelector('[data-testid="block-lines"] > li:last-child .rep-bar')`;
   await waitFor(`/^[1-9]\\d*\\/12$/.test(${bar}?.dataset.repeat ?? '')`, 'a run of the 12x line', 8000);
   await speed(0);
-  const barTitle = await evaluate(`${bar}.title`);
+  const barTitle = await evaluate(`${bar}.dataset.tip`);
   check(/^\d+\/12(, \d+ failed)?$/.test(barTitle) && !(await exists('[data-testid="block-lines"] > li:last-child .rep-dot')), `a 12x line shows a bar, not dots: "${barTitle}"`);
   await click('[data-takeover-close="programs"]');
 }
@@ -1644,7 +1644,7 @@ async function everyPanel() {
   // Before the swarm's reveal no player-facing text names a timeline (096).
   const said = await evaluate(`document.body.innerText`);
   check(!/timeline/i.test(said), 'nothing on the page names a timeline before the reveal');
-  await evaluate(`[...document.querySelectorAll('.card.project[data-id="market_cornering"] button[title^="Fund at the most"]')].forEach((b) => b.click())`);
+  await evaluate(`[...document.querySelectorAll('.card.project[data-id="market_cornering"] button[data-tip^="Fund at the most"]')].forEach((b) => b.click())`);
   await waitFor(`/Done in \\d+ days/.test(document.querySelector('.card.project[data-id="market_cornering"]')?.textContent ?? '')`, 'days to done', 5000);
   const fundedText = await evaluate(`document.querySelector('.card.project[data-id="market_cornering"]').textContent`);
   check(/Done in 17 days/.test(fundedText), `a funded project shows its days to done: ${(fundedText.match(/Done in \d+ days?/) ?? ['none'])[0]}`);
@@ -1756,10 +1756,10 @@ async function speedsAndSaves() {
   await checkAct(Number(after) === Number(before) + 1,`a click on a green card buys a Solar Panel: ${before} -> ${after}`);
   // No upkeep, so no −/+ buttons (269); its Sell 1 keeps its job and buys nothing.
   check(
-    !(await exists('.card.building[data-id="solar_panel"] button[title^="Run one"]')),
+    !(await exists('.card.building[data-id="solar_panel"] button[data-tip^="Run one"]')),
     'a Solar Panel (no upkeep) has no −/+ buttons',
   );
-  await click('.card.building[data-id="solar_panel"] button.sell[title^="Sell one"]');
+  await click('.card.building[data-id="solar_panel"] button.sell[data-tip^="Sell one"]');
   await checkAct(Number(await owned()) === Number(after) - 1,`the card's Sell 1 sells one and buys none (${after} -> ${await owned()})`);
   // A real mouse press on the card, then space: the pause key, not a second buy (a press
   // must not leave the card focused).
@@ -1775,7 +1775,7 @@ async function speedsAndSaves() {
     const sp = await evaluate(`document.querySelector('#speeds button[aria-pressed="true"]')?.dataset.speed`);
     check((!buyable || n1 === n0 + 1) && Number(await owned()) === n1 && sp !== '0', `space after a click on a card resumes the clock and buys nothing (${n0} -> ${n1} -> ${await owned()}, speed ${sp})`);
     await speed(0);
-    if (Number(await owned()) > n0) await click('.card.building[data-id="solar_panel"] button.sell[title^="Sell one"]');
+    if (Number(await owned()) > n0) await click('.card.building[data-id="solar_panel"] button.sell[data-tip^="Sell one"]');
   }
   const kept = await owned();
   const gray =await evaluate(`document.querySelector('.card.building.cannot-buy')?.dataset.id ?? null`);

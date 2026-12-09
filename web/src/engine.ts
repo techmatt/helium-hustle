@@ -29,6 +29,22 @@ export interface Scenario {
   start: { tick: number; resources: Record<string, Fx>; buildings: Record<string, number> };
 }
 
+/** One thing a help card's row names (hh-core `view::HelpItem`): a content row by kind and
+ * id (`building`, `command`, `research`, `project`), a nav tile (`tile`), Buy Land
+ * (`action`), the day's own boredom growth (`day`), or a whole kind folded (`kinds`). */
+export interface HelpItem {
+  kind: 'building' | 'command' | 'research' | 'project' | 'tile' | 'action' | 'day' | 'kinds';
+  id: string;
+  name: string;
+}
+
+/** A resource's help card rows: "Made by", "Used for", "Stored in"; Boredom's "Raised by",
+ * "Eased by", "Cap from". Never an empty row. */
+export interface ResourceHelp {
+  id: string;
+  rows: { label: string; items: HelpItem[] }[];
+}
+
 export interface ResourceView {
   id: string;
   name: string;
@@ -1323,6 +1339,8 @@ export interface View {
     sources: [string, string, Fx][];
   };
   nav: { id: string; name: string; visible: boolean }[];
+  /** Each shown resource's help card rows (302), naming only what the player has met. */
+  help: ResourceHelp[];
   /** The 50x and 200x speeds are open (Accelerated Scheduling, bought once a career). */
   fast_speeds: boolean;
   can_retire: boolean;

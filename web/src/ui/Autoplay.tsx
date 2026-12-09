@@ -9,6 +9,7 @@ import { engine } from '../engine';
 import { capitalize } from '../format';
 import { listCheckpoints, removeCheckpoint } from '../save';
 import { autoplay, checkpointLoads, loadCheckpoint, setAutoplay, setAutoplayClickThrough, setAutoplayParam, type Store } from '../store';
+import { tip } from './helpText';
 
 const CLICK_TIP =
   'Click through: while the autoplayer is on, press on through every screen that stops the clock ' +
@@ -26,11 +27,11 @@ export function AutoplayBar({ s }: { s: Store }) {
   info ??= engine.autoplayerInfo();
   void s.version;
   return (
-    <span class="autoplay" id="autoplay" data-on={autoplay.on ? '1' : '0'} title={autoplay.on ? `${TIP}\nPlaying: ${autoplay.spec}` : TIP}>
+    <span class="autoplay" id="autoplay" data-on={autoplay.on ? '1' : '0'} {...tip(autoplay.on ? `${TIP}\nPlaying: ${autoplay.spec}` : TIP)}>
       <button type="button" id="autoplay-toggle" class={autoplay.on ? 'on' : ''} onClick={() => setAutoplay(!autoplay.on)}>
         Autoplay {autoplay.on ? 'On' : 'Off'}
       </button>
-      <label title={CLICK_TIP}>
+      <label {...tip(CLICK_TIP)}>
         <input
           type="checkbox"
           id="autoplay-click-through"
@@ -53,7 +54,7 @@ export function AutoplaySettings({ s }: { s: Store }) {
       <p class="muted small">On/Off and Click through are on the bottom bar. A change here applies at once while it plays.</p>
       <p>
         {info.params.map((p) => (
-          <label key={p.id} title={p.label} class="opt-row">
+          <label key={p.id} {...tip(p.label)} class="opt-row">
             {p.label}{' '}
             <select
               id={`autoplay-${p.id}`}
@@ -93,7 +94,7 @@ export function Checkpoints() {
               type="button"
               class="checkpoint-load"
               disabled={!loads}
-              title={loads ? undefined : `Saved on ${why}`}
+              {...tip(loads ? undefined : `Saved on ${why}`)}
               onClick={() => loadCheckpoint(c)}
             >
               Load

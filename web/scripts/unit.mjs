@@ -25,7 +25,8 @@ import {
 } from '../src/ui/earthTechData.ts';
 import { grownSizes, packSections } from '../src/ui/sectionPack.ts';
 import { asRecorded } from '../src/ui/battleReplay.ts';
-import { padState, padsShortOfFuel, shortOfFuelText } from '../src/ui/padState.ts';
+import { DOT_TEXT, padState, padsShortOfFuel, shortOfFuelText, tileFlags, tileNow } from '../src/ui/padState.ts';
+import { placeCard } from '../src/ui/helpPlace.ts';
 import { offeredSpeed, speedsOffered } from '../src/speeds.ts';
 import { anyScenePages, beatPages, calendarYear, clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, scenePages, sideQuestPages, tellPages } from '../src/story.ts';
 import { blockEnd, blockLen, canAddElse, canIndent, insertLine, matchOrigins, moveLines, originsOf, otherUnit, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
@@ -189,6 +190,32 @@ edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b
   assert.equal(padsShortOfFuel([pad(), pad(), pad({ fueled: true, cooldown: 2 }), pad({ active: false })]), 2);
   assert.equal(shortOfFuelText(2), '2 pads full, need propellant to launch');
   assert.equal(shortOfFuelText(1), '1 pad full, need propellant to launch');
+  // 302: the tiles' help cards' "Now" rows say what the dots say, and nothing without one.
+  const flags = tileFlags({ pads: [pad({ fueled: true, ready: true }), pad({ good: null })], earth_tech: { waiting: true }, cortex: null });
+  assert.deepEqual(tileNow(flags, 'launch_pads'), [DOT_TEXT.padReady, DOT_TEXT.padNoCargo]);
+  assert.deepEqual(tileNow(flags, 'earth_lab'), [DOT_TEXT.etWaiting]);
+  assert.deepEqual(tileNow(flags, 'cortex'), []);
+  assert.deepEqual(tileNow(tileFlags({ pads: [], earth_tech: null, cortex: null }), 'launch_pads'), []);
+}
+// 302: a help card goes below its target, else above, else beside; never over it, never
+// out of the window.
+{
+  const t = (left, top, w = 40, h = 20) => ({ left, top, right: left + w, bottom: top + h });
+  const overlaps = (p, b, w, h) => p.left < b.right && p.left + w > b.left && p.top < b.bottom && p.top + h > b.top;
+  const inside = (p, w, h, vw, vh) => p.left >= 0 && p.top >= 0 && p.left + w <= vw && p.top + h <= vh;
+  for (const [b, w, h, side] of [
+    [t(10, 10), 200, 100, 'below'],
+    [t(10, 700), 200, 100, 'above'],
+    [t(990, 380), 200, 100, 'below'],
+    [t(10, 200, 40, 500), 200, 300, 'right'],
+    [t(900, 200, 120, 500), 200, 300, 'left'],
+  ]) {
+    const p = placeCard(b, w, h, 1024, 768);
+    assert.equal(p.side, side, JSON.stringify(b));
+    assert.ok(!overlaps(p, b, w, h), `covers its target: ${JSON.stringify([b, p])}`);
+    assert.ok(inside(p, w, h, 1024, 768), `out of the window: ${JSON.stringify([b, p])}`);
+  }
+  edits += 5;
 }
 assert.equal(canIndent(lines(['a', 'b']), 1), false);
 assert.equal(canIndent(lines(['a']), 0), false);
@@ -724,7 +751,10 @@ edits += 4;
     .filter((f) => f.endsWith('.tsx') || f.endsWith('.ts'))
     .map((f) => readFileSync(new URL(f, ui), 'utf8'))
     .join('\n');
-  for (const r of rows) assert.ok(src.includes(`'${r.id}'`) || src.includes(`"${r.id}"`), `panels.json ${r.id}: no component names it`);
+  // The help cards' rows (302) are named by their kind's prefix and the thing's id
+  // (`resource_help.${id}`, helpText.ts and HelpCard.tsx).
+  const byPrefix = (id) => ['resource_help', 'nav_help', 'term_help'].some((p) => id.startsWith(`${p}.`) && src.includes(`\`${p}.\${`));
+  for (const r of rows) assert.ok(src.includes(`'${r.id}'`) || src.includes(`"${r.id}"`) || byPrefix(r.id), `panels.json ${r.id}: no component names it`);
   // What a component names: panelText's first argument, PanelLine's id (a literal or a
   // ternary of literals).
   const named = new Set();

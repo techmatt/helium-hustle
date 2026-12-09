@@ -9,6 +9,8 @@ import type { BattleSummary, Fx, Part, SwarmView, WaveFight } from '../engine';
 import { mult, num } from '../format';
 import type { Store } from '../store';
 import { DEFS } from './battleData';
+import { Term } from './HelpCard';
+import type { ComponentChildren } from 'preact';
 
 const same = (x: BattleSummary, f: WaveFight) => x.wave === f.wave && x.day === f.day;
 
@@ -30,7 +32,7 @@ function Types({ by }: { by: Record<string, number> }) {
   return <div class="bsum-types">{parts.join(' · ')}</div>;
 }
 
-function Line({ label, value, sub = false }: { label: string; value: string; sub?: boolean }) {
+function Line({ label, value, sub = false }: { label: ComponentChildren; value: string; sub?: boolean }) {
   return (
     <div class={`bsum-line${sub ? ' bsum-sub' : ''}`}>
       <span>{label}</span>
@@ -124,7 +126,7 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
               <Line label="Full shipyard output a year" value={num(behind.points_per_year)} />
               <Parts parts={behind.production_mult_parts} fmt={mult} />
               {/* Its parts are in the bar's own units (280: "+10 a day" read as points of the %). */}
-              <Line label="Alert level" value={`${pct(behind.concern_fill)} · ${num(behind.concern, 0)} of ${num(behind.concern_max, 0)}`} />
+              <Line label={<Term id="alert" />} value={`${pct(behind.concern_fill)} · ${num(behind.concern, 0)} of ${num(behind.concern_max, 0)}`} />
               <Parts parts={behind.concern_parts} fmt={(x) => `+${num(x, 2)} a day`} />
             </>
           )}

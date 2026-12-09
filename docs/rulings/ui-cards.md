@@ -1,4 +1,4 @@
-# Rulings: cards and effect lines
+# Rulings: cards, effect lines and help cards
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
@@ -28,3 +28,38 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   few days) is left out (*default*, 145). A price's hover breaks it down too: base, × per
   copy bought, ÷ its axis, + a research surcharge (Grid Recalibration's, 289). The engine's
   view computes it all (`BuildingView::lines`, `cost_math`, `effects`).
+
+## Help cards
+
+- **Help cards (Matt, 2026-12-08; 302).** Hovering a resource (its Resources row or its chip),
+  a nav tile or a game term opens one small styled card, in place of the browser's tooltip:
+  a header in the thing's own color with its icon (a resource's chip, a tile's painted icon)
+  and name, its written text, then short icon rows. It fits the Earthrise look in both
+  themes, stays a few lines (never a panel), opens quickly on hover and at once on keyboard
+  focus, stays inside the window, never covers what it describes and never blocks a click
+  (a card with room on no side of its target stays inside the window).
+  - *Text is content:* `content/panels.json`'s `resource_help.<id>` (Boredom's
+    `boredom_capped` once it has a cap), `nav_help.<id>` and `term_help.<id>` rows, which
+    `scripts/prose.py` exports. Terms: Demand, Attention, Focus, Alert level, Shipyard output,
+    Intel, Fleet strength, wherever the word is a label (not story text).
+  - *Rows are generated, never typed* (the engine's `View::help`): made by, used for,
+    stored in; Boredom's raised by, eased by, cap from. More than three things fold to their
+    kinds ("Buildings, Projects"). A row names only what the player has met, so a card never
+    reveals a building, command, panel or story beat early; an empty row isn't shown, and
+    Boredom's "cap from" lists only met cap sources (Recreation Domes), never "Act 2"
+    (amendment, 302). A tile's "Now" row says what its dots say today.
+  - Not quests (the quest box stays one goal line), the Vault and Dyson tiles or the later
+    acts' resources: they keep what they had. Nothing needed to make progress lives only in
+    a hover.
+- **Number hovers share the card (302).** The hovers that explain a number (base, a line per
+  modifier with its source, the result; prices; rates) and other descriptive hovers open in
+  the same card, their content unchanged, buttons' hovers included (disabled ones too); a
+  symbol button ("−", "×", "⇥", the speed buttons) keeps its old title as its `aria-label`
+  (`buttonTip`). *Default (302):* dropdown options and the program editor's number fields
+  keep the browser's tooltip, as do the gray news dot inside a tile and a Cortex node's
+  sector stud; the Cortex keeps its own node card. Inside a card's target, such a
+  tooltip wins: hovering it shows that, not the outer card.
+- **Interface text (Matt, 2026-12-08; 302).** Help and interface text uses full sentences in
+  which someone does something ("Earth's networks and buyers pay you in credits"), never a
+  definition fragment opening with "What…", "How much…" or "The share of…". Text for a
+  button or a nav tile starts with a verb.

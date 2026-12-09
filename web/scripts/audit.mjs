@@ -40,7 +40,7 @@ export const AUDIT = `(() => {
     const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     // Text clipped by its own box (overflow hidden, or an ellipsis).
     // An ellipsis is fine where a tooltip (on it or a parent) carries the whole text.
-    const tooltip = el.closest('[title]')?.getAttribute('title') ?? '';
+    const tooltip = (el.closest('[title],[data-tip]')?.dataset.tip ?? el.closest('[title]')?.getAttribute('title')) ?? '';
     // Its text as shown: an icon's <title> (a chip's "Credits") is no clipped text.
     const whole = [...el.querySelectorAll('svg')].reduce((t, s) => t.replace(s.textContent, ''), el.textContent || '').trim();
     // An ellipsis drawn shows a cut even one pixel over (134: "Year 1, day 2…" at 101 > 100).
@@ -259,8 +259,8 @@ export const AUDIT = `(() => {
     if (shown(tr) && [...tr.querySelectorAll('td.num')].every((td) => !td.textContent.trim())) out.push({ kind: 'text', what: 'breakdown row with no numbers: ' + label(tr) });
   }
   // One quantity, two roundings: a card's "running at N%" against its tooltip's.
-  for (const s of document.querySelectorAll('[data-card-status][title]')) {
-    const a = s.textContent.match(/(<?\\d+)%/), b = s.getAttribute('title').match(/(<?\\d+)%/);
+  for (const s of document.querySelectorAll('[data-card-status][data-tip]')) {
+    const a = s.textContent.match(/(<?\\d+)%/), b = s.dataset.tip.match(/(<?\\d+)%/);
     if (a && b && a[1] !== b[1]) out.push({ kind: 'text', what: 'card status says ' + a[0] + ', its tooltip ' + b[0] + ': ' + label(s.closest('.card')) });
   }
   // Pads: the head's state against the engine's flags it is read from.

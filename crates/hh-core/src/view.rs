@@ -38,6 +38,7 @@ pub mod effects;
 mod ideology_effects;
 mod keep;
 mod lab;
+mod help;
 mod nav;
 // The programs panel; the game's own programs module is `program_rules` here.
 mod programs;
@@ -64,6 +65,7 @@ pub use self::projects::{condition_text, ProjectDoneView, ProjectView};
 pub use self::saga::SagaView;
 pub use self::shown::Shown;
 pub use self::swarm::{AreaView, ScoutView, SwarmView, WarshipView};
+pub use self::help::{HelpItem, HelpRow, ResourceHelp};
 
 /// Text borrowed from the embedded content.
 pub type Text = &'static str;
@@ -739,6 +741,9 @@ pub struct View {
     pub boredom: BoredomView,
     /// The nav grid's tiles (`content/nav.json`), in order, each shown or not.
     pub nav: Shown<Vec<NavView>>,
+    /// Each shown resource's help card rows (302: made by, used for, stored in; Boredom's
+    /// raised by, eased by, cap from), naming only what the player has met.
+    pub help: Shown<Vec<ResourceHelp>>,
     /// The 50x and 200x game speeds are open: the career flag Accelerated Scheduling
     /// sets (display only; no rule reads it).
     pub fast_speeds: bool,
@@ -875,6 +880,11 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
     let running = program_rules::running(g);
     let readings = programs::readings(r, g, &resources);
     let verbs = Shown::new(skip, "verbs", || programs::verbs(r, g, &buildings));
+    let nav = Shown::new(skip, "nav", || nav::nav(r, g));
+    let help = Shown::new(skip, "help", || {
+        let shown: Vec<&str> = resources.iter().filter(|x| x.visible).map(|x| x.id).collect();
+        help::resources(r, g, &nav, &shown)
+    });
     View {
         tick: g.tick,
         day: g.run.day,
@@ -965,7 +975,8 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
             sources: boredom_sources(g),
         },
         days_per_year: r.p.economy.days_per_year,
-        nav: Shown::new(skip, "nav", || nav::nav(r, g)),
+        nav,
+        help,
         fast_speeds: g.career.flags.contains(FAST_SPEEDS_FLAG),
         can_retire: career::retire_blocker(g).is_none(),
         retires_next: !same_run,

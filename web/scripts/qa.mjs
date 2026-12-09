@@ -525,7 +525,7 @@ async function pass(seed, width, theme, others = []) {
       const c = [...document.querySelectorAll('.card.pad')].find((x) => Number(x.dataset.cargo) > 0);
       if (!c) return null;
       const sel = c.querySelector('select');
-      const t = c.querySelector('label[title]')?.getAttribute('title') ?? '';
+      const t = c.querySelector('label[data-tip]')?.dataset.tip ?? '';
       const m = t.match(/returns ([\\d.,K]+) of the ([\\d.,K]+)/);
       // Another good, not No cargo ('').
       const other = [...sel.options].map((o) => o.value).find((g) => g !== '' && g !== sel.value);
@@ -770,7 +770,7 @@ async function pass(seed, width, theme, others = []) {
     await click('.lines li[data-line="0"] button:nth-of-type(2)', 'line +');
     await click('.lines li[data-line="0"] button:nth-of-type(2)', 'line +');
     await click('.lines li[data-line="0"] button:nth-of-type(1)', 'line −');
-    await click('.lines li[data-line="1"] button[title="Remove"]', 'line ×');
+    await click('.lines li[data-line="1"] button[data-tip="Remove"]', 'line ×');
     const prog = await evaluate(`[...document.querySelectorAll('.lines li')].map((li) => li.dataset.command + ' ' + li.querySelector('.line-name').textContent.trim())`);
     const procs = await evaluate(`document.querySelector('.prog-procs span').textContent`);
     if (prog.length !== 1 || !/\(x2\)$/.test(prog[0]) || !/1 assigned/.test(procs)) note('input', `program 2 edits: ${JSON.stringify(prog)}, ${procs}`);
@@ -806,7 +806,7 @@ async function pass(seed, width, theme, others = []) {
     await evaluate(`document.querySelectorAll('.lines li')[0].dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() }))`);
     await sleep(150);
     if ((await order()) !== after) note('input', `program 2: a drop after a canceled drag moved a line (${after} -> ${await order()})`);
-    await click('.lines li[data-line="0"] button[title="Remove"]', 'line × (the dragged one)');
+    await click('.lines li[data-line="0"] button[data-tip="Remove"]', 'line × (the dragged one)');
     await speed(10);
     await sleep(600);
     await speed(0);

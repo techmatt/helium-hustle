@@ -31,6 +31,7 @@ import { canAddElse } from './programEdit';
 import { editProgram } from './programStore';
 import { ProgramLines } from './ProgramLines';
 import { typeName } from './spaceDraw';
+import { tip } from './helpText';
 
 export function Right({
   s,
@@ -103,7 +104,7 @@ function SideQuests({ v }: { v: View }) {
       }}
     >
       {open.map((q) => (
-        <button type="button" key={q.id} class="side-pin-item" data-side-quest={q.id} title="Show this side quest" onClick={() => showSideQuest(q)}>
+        <button type="button" key={q.id} class="side-pin-item" data-side-quest={q.id} {...tip('Show this side quest')} onClick={() => showSideQuest(q)}>
           <span class="side-pin-title">{q.title}</span>
           {q.progress && <ProgressBar p={q.progress} />}
         </button>
@@ -143,7 +144,7 @@ function Programs({
             data-program={i}
             aria-selected={i === program}
             class={q.processors > 0 ? 'running' : 'idle'}
-            title={q.status?.tip ?? `Program ${slotLetter(i)}: no processors`}
+            {...tip(q.status?.tip ?? `Program ${slotLetter(i)}: no processors`)}
             onClick={() => setProgram(i)}
           >
             {/* The light: how yesterday's steps went (the engine's judgment and hover). A
@@ -157,7 +158,7 @@ function Programs({
       <div class="prog-procs">
         <span>
           ⚙ {p.processors} assigned
-          {p.running < p.processors && <span class="neg" title="Data Centers short of upkeep: the rest wait until it is paid">, {p.running} running</span>} (
+          {p.running < p.processors && <span class="neg" {...tip('Data Centers short of upkeep: the rest wait until it is paid')}>, {p.running} running</span>} (
           {v.processors_free} free)
         </span>
         <button
@@ -178,14 +179,14 @@ function Programs({
         >
           +
         </button>
-        <button type="button" class="tiny" title="Clear this program" disabled={entries.length === 0} onClick={() => editProgram(program, () => [])}>
+        <button type="button" class="tiny" {...tip('Clear this program')} disabled={entries.length === 0} onClick={() => editProgram(program, () => [])}>
           Reset
         </button>
         <button
           type="button"
           class="tiny"
           data-testid="loadout-save"
-          title="Save this program to the library (kept across retirements)"
+          {...tip('Save this program to the library (kept across retirements)')}
           aria-pressed={library === 'save'}
           disabled={entries.length === 0}
           onClick={() => setLibrary(library === 'save' ? null : 'save')}
@@ -196,7 +197,7 @@ function Programs({
           type="button"
           class="tiny"
           data-testid="loadout-load"
-          title="Load a saved program into this one"
+          {...tip('Load a saved program into this one')}
           aria-pressed={library === 'load'}
           onClick={() => setLibrary(library === 'load' ? null : 'load')}
         >
@@ -314,7 +315,7 @@ function Events({ s }: { s: Store }) {
               key={l.key}
               class={`event-item${events.includes(l.key) ? ' is-unread' : ''}`}
               data-event={l.event.id}
-              title="Show this event"
+              {...tip('Show this event')}
               onClick={() => replayEvent(l.event)}
             >
               <span class="event-title">{l.event.title}</span>
@@ -326,7 +327,7 @@ function Events({ s }: { s: Store }) {
               key={l.key}
               class={`event-item${events.includes(l.key) ? ' is-unread' : ''}`}
               data-project-done={l.project.id}
-              title="Show this project"
+              {...tip('Show this project')}
               onClick={() => replayProject(l.project)}
             >
               <span class="event-title">{l.project.name}</span>

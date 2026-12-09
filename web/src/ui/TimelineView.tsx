@@ -31,6 +31,7 @@ import {
   type TimelineData,
   type TimelineRow,
 } from './timelineData';
+import { tip } from './helpText';
 
 export const timelineTakeover: Takeover = {
   id: 'timeline',
@@ -100,7 +101,7 @@ export function TimelineView({ s }: { s: Store }) {
             <input type="checkbox" data-testid="tl-details" checked={details} onChange={(e) => setDetails((e.target as HTMLInputElement).checked)} /> Details
           </label>
           {d.best && (
-            <label class="tl-check" title={`Timeline ${d.best.number}, the most credits earned`}>
+            <label class="tl-check" {...tip(`Timeline ${d.best.number}, the most credits earned`)}>
               <input type="checkbox" data-testid="tl-compare" checked={compare} onChange={(e) => setCompare((e.target as HTMLInputElement).checked)} /> Compare
             </label>
           )}

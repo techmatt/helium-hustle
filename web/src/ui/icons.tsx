@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Keep, View } from '../engine';
 import { byName, svgInner } from './assets';
+import { resHelp, tip } from './helpText';
 
 /** Chip colors: resources, ideology axes (true colors) and rival AIs.
  * experiments/results/026_icon_art_r1/glyphs.mjs reads these three maps as text (the
@@ -70,21 +71,28 @@ function lum(hex: string): number {
 /** A chip square in `fill` with `glyph` knocked out in white, or near-black where white
  * falls under 2.5:1; a `"BG"` fill in the glyph takes the square's color. `title` (the
  * thing's name) is its tooltip. */
-function ChipSvg({ id, fill, glyph, title, size }: { id: string; fill: string; glyph: string; title: string; size: number }) {
+function ChipSvg({ id, fill, glyph, title, size, help }: { id: string; fill: string; glyph: string; title: string; size: number; help?: Record<string, string> }) {
   const ink = 1.05 / (lum(fill) + 0.05) >= 2.5 ? '#fff' : '#1c1c21';
+  // A chip with a help card (302) shows that, not the browser's tooltip.
+  const card = help && Object.keys(help).length > 0;
   return (
-    <svg class="chip" data-chip={id} viewBox="0 0 24 24" width={size} height={size} role="img" aria-label={title} style={{ color: ink }}>
-      <title>{title}</title>
+    <svg class="chip" data-chip={id} viewBox="0 0 24 24" width={size} height={size} role="img" aria-label={title} style={{ color: ink }} {...help}>
+      {!card && <title>{title}</title>}
       <rect x="0.5" y="0.5" width="23" height="23" rx="3" fill={fill} stroke="rgb(0 0 0 / 18%)" stroke-width="1" />
       <g fill={ink} transform="translate(3.6 3.6) scale(0.7)" dangerouslySetInnerHTML={{ __html: glyph.replaceAll('"BG"', `"${fill}"`) }} />
     </svg>
   );
 }
 
-/** A chip for a resource, ideology axis, rival AI or adversary: its color square and glyph. */
-export function Chip({ id, title, size = 14 }: { id: string; title: string; size?: number }) {
-  const fill = RESOURCE_COLORS[id] ?? AXIS_COLORS[id] ?? RIVAL_COLORS[id] ?? ADVERSARY_COLORS[id] ?? '#999999';
-  return <ChipSvg id={id} fill={fill} glyph={GLYPHS[id] ?? ''} title={title} size={size} />;
+/** A chip's color: a resource's, an axis's, a rival's or an adversary's. */
+export function chipColor(id: string): string {
+  return RESOURCE_COLORS[id] ?? AXIS_COLORS[id] ?? RIVAL_COLORS[id] ?? ADVERSARY_COLORS[id] ?? '#999999';
+}
+
+/** A chip for a resource, ideology axis, rival AI or adversary: its color square and glyph.
+ * A resource with help text opens its help card on hover (302); `plain` keeps the name only. */
+export function Chip({ id, title, size = 14, plain = false }: { id: string; title: string; size?: number; plain?: boolean }) {
+  return <ChipSvg id={id} fill={chipColor(id)} glyph={GLYPHS[id] ?? ''} title={title} size={size} help={plain || !(id in RESOURCE_COLORS) ? undefined : resHelp(id)} />;
 }
 
 /** Research chip colors, one hue per research category (Matt's pick, research_glyphs_r1). */
@@ -124,7 +132,7 @@ export function ScopeIcon({ keep }: { keep: Keep }) {
   if (!keep) return null;
   const s = SCOPE[keep];
   return (
-    <span class={`scope-icon scope-${keep}`} data-keep={keep} title={`${s.name}: ${s.line}`} aria-label={`${s.name}: ${s.line}`}>
+    <span class={`scope-icon scope-${keep}`} data-keep={keep} {...tip(`${s.name}: ${s.line}`)} aria-label={`${s.name}: ${s.line}`}>
       {s.glyph}
     </span>
   );
@@ -139,7 +147,7 @@ export const KEPT_LINE = 'Kept forever: bought once for the whole career.';
 export function KeptChip({ done = false }: { done?: boolean }) {
   const line = KEPT_LINE;
   return (
-    <span class={`kept-chip${done ? ' done' : ''}`} data-testid="kept-chip" title={line} aria-label={done ? `Done. ${line}` : line}>
+    <span class={`kept-chip${done ? ' done' : ''}`} data-testid="kept-chip" {...tip(line)} aria-label={done ? `Done. ${line}` : line}>
       {done ? '✓ ∞ Kept' : '∞'}
     </span>
   );
@@ -152,9 +160,8 @@ const NAV_NORMAL = {
 };
 
 /** A nav tile's icon, beside its name: the painted one at 24 px. */
-export function NavIcon({ id }: { id: string }) {
+export function NavIcon({ id, size = 24 }: { id: string; size?: number }) {
   const src = NAV_NORMAL[id];
-  const size = 24;
   return src ? <img class="nav-icon" src={src} alt="" width={size} height={size} draggable={false} /> : <span class="nav-icon" style={{ width: size, height: size }} />;
 }
 

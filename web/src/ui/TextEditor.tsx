@@ -15,6 +15,7 @@ import { DOT_TITLE, ELSE_TITLE, GutterMark, entryStatus, flaggedStatus, noteStat
 import { InstructionPanel } from './Instructions';
 import { insertLine, matchOrigins } from './programEdit';
 import { ProgramTabs } from './ProgramTabs';
+import { tip } from './helpText';
 
 /** Wait this long after the last keystroke before re-parsing. */
 const PARSE_DEBOUNCE_MS = 80;
@@ -235,7 +236,7 @@ function ProgramDraft({ s, program, setProgram, bar }: { s: Store; program: numb
           class="te-apply"
           data-testid="text-editor-apply"
           disabled={!dirty}
-          title={dirty ? 'Save the text as this program (leaving the view saves too)' : 'Nothing changed'}
+          {...tip(dirty ? 'Save the text as this program (leaving the view saves too)' : 'Nothing changed')}
           onClick={apply}
         >
           Apply
@@ -318,7 +319,7 @@ function ProgramDraft({ s, program, setProgram, bar }: { s: Store; program: numb
               const c = e?.op === 'command' ? v.commands.find((x) => x.id === e.command) : undefined;
               const flows = e?.op === 'command' && c ? commandTip(c, v, e.count) : '';
               return (
-                <div key={k} class={`te-row te-note te-note-${st?.dot ?? 'blank'}`} title={[st?.note, flows].filter(Boolean).join('\n\n') || undefined}>
+                <div key={k} class={`te-row te-note te-note-${st?.dot ?? 'blank'}`} {...tip([st?.note, flows].filter(Boolean).join('\n\n') || undefined)}>
                   {st?.note}
                   {st?.fired && (
                     <span class="te-fired" data-fired={`${st.fired.fired}/${st.fired.of}`}>

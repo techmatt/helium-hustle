@@ -11,6 +11,7 @@ import type { Store } from '../store';
 import { Bar, PanelLine, modText, panelText } from './common';
 import { emblemArt } from './cardArt';
 import { Chip } from './icons';
+import { tip } from './helpText';
 
 /** "A", "A and B", "A, B and C". */
 function listText(names: string[]): string {
@@ -128,7 +129,7 @@ export function Ideologies({ s }: { s: Store }) {
       {details && (
         <ul class="plain ideology-details" data-testid="ideology-details">
           {effects.map((e, i) => (
-            <li key={i} title={formula(e)} data-kind={e.kind} data-axis={e.axis ?? ''}>
+            <li key={i} {...tip(formula(e))} data-kind={e.kind} data-axis={e.axis ?? ''}>
               {e.axis && <Chip id={e.axis} title={capitalize(e.axis)} />} {effectText(e)}
             </li>
           ))}
@@ -158,7 +159,7 @@ export function Ideologies({ s }: { s: Store }) {
                 <span class="axis-rank-label">Rank</span>
                 <span class={`axis-rank-num axis-${a.axis}`}>{signed(a.rank)}</span>
                 {/* Each card shows its ×m (Matt, 129; ui.md). */}
-                <span class="axis-mod" data-testid={`axis-mod-${a.axis}`} title="This faction's modifier now: its tagged buildings cost ÷ this, its boredom tool works × this">
+                <span class="axis-mod" data-testid={`axis-mod-${a.axis}`} {...tip("This faction's modifier now: its tagged buildings cost \u00f7 this, its boredom tool works \u00d7 this")}>
                   {modText(a.modifier)}
                 </span>
               </div>
@@ -185,7 +186,7 @@ export function Ideologies({ s }: { s: Store }) {
                     >
                       <span class="axis-milestone-rank">{m.rank}</span> {cheat ? m.cheat_text : (m.text ?? '??')}
                       {cheat && (
-                        <span class="cheat-tag" title="Cheats: a player sees ?? here">
+                        <span class="cheat-tag" {...tip('Cheats: a player sees ?? here')}>
                           {' '}
                           cheats: ??
                         </span>

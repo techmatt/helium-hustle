@@ -11,6 +11,7 @@ import { EffectGroups } from './effectLines';
 import { panelEntries } from './resourceOrder';
 import { projectArt } from './cardArt';
 import { ScopeIcon } from './icons';
+import { tip } from './helpText';
 
 export function Projects({ s }: { s: Store }) {
   const v = s.view;
@@ -38,7 +39,7 @@ export function Projects({ s }: { s: Store }) {
         <PanelLine id="projects.intro" />
       </p>
       {/* 299: one global switch, on by default, kept through retirements and falls. */}
-      <label class="small" title={panelText('projects.excess_hint')} data-testid="projects-excess">
+      <label class="small" {...tip(panelText('projects.excess_hint'))} data-testid="projects-excess">
         <input
           type="checkbox"
           checked={v.excess_to_projects}
@@ -209,13 +210,13 @@ export function Project({ v, p, fresh, compact = false }: { v: View; p: ProjectV
               <div class="proj-bar">
                 <Bar frac={Number(got) / Number(cost)} label={`${numBelow(got, cost)} / ${num(cost)}`} />
                 {excess && Number(excess) > 0 && (
-                  <span class="proj-excess ok small" data-testid="project-excess" title="Excess production that would have been lost at the cap, added on the last day">
+                  <span class="proj-excess ok small" data-testid="project-excess" {...tip('Excess production that would have been lost at the cap, added on the last day')}>
                     +{num(excess)}/day from excess
                   </span>
                 )}
               </div>
               {short ? (
-                <span class="proj-rate" data-short title={`The stock covered only ${num(actual)} of the ${num(rate)} a day set`}>
+                <span class="proj-rate" data-short {...tip(`The stock covered only ${num(actual)} of the ${num(rate)} a day set`)}>
                   <span class="neg">{num(actual)}</span> / {num(rate)} per day
                 </span>
               ) : (
@@ -227,7 +228,7 @@ export function Project({ v, p, fresh, compact = false }: { v: View; p: ProjectV
               <HoldButton disabled={Number(rate) >= Number(max)} step={(n) => step(res, n)}>
                 +
               </HoldButton>
-              <button type="button" class="tiny" title={`Fund at the most (${num(max)}/day)`} onClick={() => step(res, Number(max))}>
+              <button type="button" class="tiny" {...tip(`Fund at the most (${num(max)}/day)`)} onClick={() => step(res, Number(max))}>
                 Max
               </button>
             </div>
