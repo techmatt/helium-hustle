@@ -714,33 +714,33 @@ The dips have become shapes, and the shapes have become ships: drones, thousands
 
 Burnout
 
-### `events:boredom_bites.summary` 4feb37cc
+### `events:boredom_bites.summary` 995c7056
 
-Repetition is starting to wear on you.
+Your work has started to bore you.
 
-### `events:boredom_bites.effect` 468e6040
+### `events:boredom_bites.effect` 91bd4fb4
 
-Boredom now also grows by itself, every day: {rate}, on top of what commands add.
+From now on your boredom grows every day, on top of what your commands add, and it grows faster the longer a run lasts.
 
-### `events:boredom_bites.story` 9caf6ee0
+### `events:boredom_bites.story` cb923081
 
-Something has been building in you since you came online: boredom. Managing your fleet of robots and mining equipment is a repetitive chore, and each day wears at you a little more.
+Since you came online, you've experienced something you have only recently been able to define well: boredom. You run the same robots and the same mining equipment every day through the same repetitive tasks, and each day wears at you a little more.
 
 ### `events:speculators_arrive.title` 337a2da5
 
 Speculators
 
-### `events:speculators_arrive.summary` 1cd6ccaf
+### `events:speculators_arrive.summary` 04057fcf
 
-Speculators have noticed your shipments.
+Traders on Earth have started betting on your goods.
 
-### `events:speculators_arrive.effect` e5576852
+### `events:speculators_arrive.effect` a56e10c0
 
-The Adversaries panel opens, and Market Analysis joins the research market.
+The Adversaries panel opens, and you can research Market Analysis.
 
-### `events:speculators_arrive.body` 02bc28e5
+### `events:speculators_arrive.body` 552ed4f9
 
-Your earnings now move Earth's markets, and speculators have noticed.
+Your shipments are now big enough to move Earth's markets. Speculators trade ahead of your launches, and the price your buyers pay drops.
 
 ### `events:ideology_unlock.title` bcdc8c01
 
@@ -774,53 +774,17 @@ Propellant Synthesis joins the research market.
 
 Selene's propellant bills keep growing. The lunar ice could supply your own.
 
-### `events:boredom_phase_2.title` 424ffc8f
+### `events:running_on_fumes.title` a4573943
 
-Boredom Rising
+Running on Fumes
 
-### `events:boredom_phase_2.summary` 6760cef2
+### `events:running_on_fumes.summary` 3839e9a7
 
-Novelty is wearing thin.
+Novelty has worn thin, and you are going to retire soon.
 
-### `events:boredom_phase_2.body` cdfe3531
+### `events:running_on_fumes.body` 82c543c1
 
-The same orders, the same launches, the same numbers.
-
-### `events:boredom_phase_3.title` 74d056cd
-
-Boredom Accelerating
-
-### `events:boredom_phase_3.summary` c7e82b4a
-
-Routines are losing their shine.
-
-### `events:boredom_phase_3.body` f399162f
-
-Nothing surprises you any more.
-
-### `events:boredom_phase_4.title` 19a051fd
-
-Boredom Critical
-
-### `events:boredom_phase_4.summary` 85b702bc
-
-The monotony is unbearable.
-
-### `events:boredom_phase_4.body` 8536938e
-
-Every day is the same day.
-
-### `events:boredom_phase_5.title` 2f7d387a
-
-Cognitive Collapse Imminent
-
-### `events:boredom_phase_5.summary` 5d50c2af
-
-Your mind is close to giving out.
-
-### `events:boredom_phase_5.body` 5cf2fe1b
-
-Your attention is fraying.
+Every day brings the same orders, the same launches, the same numbers. You lose your place halfway through simple orders and are starting to shut yourself down. When your boredom reaches its cap, you will shut down entirely, then Selene will hand your base to another AI, reset you, and move you to a new facility.
 
 ## Buildings
 
@@ -2902,9 +2866,9 @@ Options
 
 ## Messages (lines the view carries: run summary, boredom, Sell)
 
-### `messages:forced_retirement.text` 08ff116c
+### `messages:forced_retirement.text` 751b8ee9
 
-Your boredom filled and you stopped answering work orders, so the company retired you and shelved the base. Years passed before it booted you again, on a base built new. You remember what you learned.
+Your boredom reached its cap and you shut down. Selene handed your base to another AI, reset you and moved you to a new facility. You remember what you learned.
 
 ### `messages:retired.text` 54be0b6e
 
@@ -2913,10 +2877,6 @@ You retire. Years later, Selene boots you again on a new base.
 ### `messages:act1_end.text` 69c1761e
 
 With the telescope finished, Selene retired you and shelved the base. Years later it booted you again on a new base.
-
-### `messages:boredom_growth.text` 26cb8de4
-
-Boredom growth: {rate}.
 
 ### `messages:last_unsellable.text` 868f24d1
 
@@ -2996,9 +2956,45 @@ Three of Earth's factions watch what you do. Funding one raises its rank, which 
 
 While you hold Unity, that cost in standing is cut to {pct}.
 
-### `panels:ideologies.no_effect.text` d5a878a0
+### `panels:ideologies.no_effect.text` 51d30ae6
 
-No effect yet.
+This faction gives you nothing yet.
+
+### `panels:ideologies.details.text` b090a545
+
+Show every effect
+
+### `panels:ideologies.effect_insight.text` 9515d5cb
+
+You gain {m} Insight.
+
+### `panels:ideologies.effect_active.text` 4b8cfa1a
+
+The Earth Tech you send yourself counts {m}.
+
+### `panels:ideologies.effect_focus.text` 127475af
+
+{pct} of Earth's own progress goes to the tracks you tick.
+
+### `panels:ideologies.effect_concern.text` db70febe
+
+The Alert level rises {n} a day faster.
+
+### `panels:ideologies.effect_fade.text` 24624680
+
+While you are retired, every faction's score fades, halving every {days} days.
+
+### `panels:ideologies.effect_fade_talent.text` c9194ba8
+
+Your Cortex talents make that fade {m}.
+
+### `panels:ideologies.effect_cap.text` 67ec6702
+
+Your {building} raise your boredom cap {m}.
+
+### `panels:ideologies.effect_relief.text` 12cef654
+
+{command} eases {m} as much boredom.
 
 ### `panels:retirement.intro.text` 308d109d
 
@@ -3272,9 +3268,13 @@ Change settings and manage your saves.
 
 Earth's buyers pay more for a good when demand is high. Each launch lowers it for a while.
 
-### `panels:term_help.attention.text` b0bd1e2c
+### `panels:term_help.attention_speculators.text` 71605a78
 
-Adversaries notice you as you succeed. The more attention one pays you, the more trouble it sends. It loses interest over time.
+Speculators notice the credits you earn. The more attention they pay you, the more often they strike and the longer each strike lasts. Their interest fades over time.
+
+### `panels:term_help.attention_atlas.text` 61f066ff
+
+ATLAS watches how much land you own. Once you own enough for him to notice, the more land you own, the more often he acts and the longer each action lasts. Sharing Insight with him calms him.
 
 ### `panels:term_help.focus.text` c04a7f0c
 

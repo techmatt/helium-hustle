@@ -154,7 +154,7 @@ today and each condition's live value; the readings a condition may use), pads (
 ready: full and can launch) and the goods a pad may be set to now (`pad_goods`), the run's totals, markets (demand
 once Market Awareness is researched, else a tier), research, ideology (with the scores of
 this rank and the next), projects, the active quest (with countable progress and its story), quest and
-event texts (of the boredom phases, only the latest; a chain quest's with its story and payoff
+event texts (a chain quest's with its story and payoff
 for the UI's story modals), achievements, adversaries (count, attention, next mark, arrival and drift odds, present, building, seen, countdown, forecast), ATLAS once met, whether `if` is open, live overclocks and modifiers, boredom (cap, rate,
 phase), the nav tiles (`content/nav.json`), the career's bests, the next run's bonuses if
 the run retired now (`career::next_run_preview`: the run closed on a copy, without the new run's setup), the last finished run's summary, the

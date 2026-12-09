@@ -10,9 +10,8 @@ beats, quest line, side quests and unlocks, and its pads.
   retirement, and voluntary retirement isn't available either. *Default, not Matt's (288):*
   the yearly escalation after the last phase is off in Act 1, so a long idle run doesn't
   reach absurd numbers. Boredom shows as a plain number with its daily rate wherever it
-  shows: no "/ 1,000", no bar, nothing that reads as a threat; the phase 4 and 5 events
-  (Boredom Critical, Cognitive Collapse Imminent) don't fire in Act 1, and Burnout keeps its
-  first paragraph and loses the second. **The Telescope ends the run at once:** when its
+  shows: no "/ 1,000", no bar, nothing that reads as a threat; Running on Fumes (309)
+  doesn't fire in Act 1, and Burnout keeps its first paragraph and loses the second. **The Telescope ends the run at once:** when its
   quest first completes the run retires with no player choice, and Act 2 always starts on a
   fresh base; the calendar starts at 2120 on that new run's first day (this retirement's gap
   doesn't push it to 2125). Otherwise it is a normal retirement (gap decay,

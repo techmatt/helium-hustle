@@ -103,13 +103,12 @@ one-off's `summary` (its feed headline, optional) and its popup text, a `body` o
 one's) a `story`, never both, a quest's `story` and `payoff` (narrative only), and the
 mechanics fields, a quest's `goal` and `reward` (the reward lists only real grants and is
 absent, never "None.", on a quest that grants nothing; no `hints`) and a one-off's `effect`
-(rulings/story-ui.md, *Quest mechanics text*; checked at load). No field repeats another's. The view hands a boredom phase its `rate`, the
-phase's boredom per day (the last phase's with today's yearly escalation,
-[boredom.md](boredom.md)), and, the phases having no `effect` of their own, the shared
-`boredom_growth` line (`messages.json`); the UI fills its `{rate}` as Stats shows boredom growth. The run records the day
+(rulings/story-ui.md, *Quest mechanics text*; checked at load). No field repeats another's. The view hands an event with a `boredom_phase` trigger
+(Burnout) its `rate`, the phase's boredom per day (the last phase's with today's yearly
+escalation, [boredom.md](boredom.md)), for the UI to fill an `{rate}` in its `effect` as
+Stats shows boredom growth (Burnout's has none since 309). The run records the day
 each one-off fired (`Run.events`, display only); the view lists them by that day, content
-order within a day (side quests aside), marking all but the latest of Burnout and the
-boredom phases `superseded` (the Events list: rulings/story-ui.md, *Right panel*).
+order within a day (side quests aside).
 
 **Story modals and the activity feed** (display only): [events-display.md](events-display.md).
 
@@ -152,7 +151,7 @@ Triggers, conditions and unlocks are content (`content/events.json`).
   1.a hangs beside 1.5 Supply Line on `speculators_seen`; 2.a and 2.b hang beside 2.1 on
   `act2` (Act 2's side quests, 288); 2.c opens with 2.2's completion, 2.d beside 2.4 Earth's
   Armada on `act2` (299).
-- **Thirteen `ongoing`:** four silent ones that set flags and open panels and projects
+- **Ten `ongoing`:** four silent ones that set flags and open panels and projects
   (`research_lab_built`; `act2_opened`, setting `act2` once a calendar runs, so never on Act
   1's last day, as the calendar starts after the events' check; `first_retirement`, which
   Act 1's end fires at once, as it fires every one-off event then holding, 297;
@@ -160,14 +159,14 @@ Triggers, conditions and unlocks are content (`content/events.json`).
   arrivals (the first sets `speculators_seen`; ATLAS's, silent, opens the Adversaries panel once
   he is met); Burnout (`boredom_bites`: boredom phase 2, `once`, setting the `burnout` flag
   that starts boredom, [boredom.md](boredom.md)); Political Currents; propellant discovery;
-  boredom phases 2 to 5 (phase 2 skips Burnout's run: `event_not_fired`; 4 and 5 need flag
-  `act2`, so not in Act 1). All but Burnout
-  and the phases trigger at `game_start` in any run, so once seen they re-apply their
+  Running on Fumes (`running_on_fumes`, 309: once a run, the day boredom reaches the
+  boredom module's `fumes_share` of its cap, condition `boredom_near_cap`, so never in Act 1,
+  which has no cap; it unlocks nothing). The boredom phases raise no event of their own
+  (309). All but Burnout trigger at `game_start` in any run, so once seen they re-apply their
   unlocks from each run's day 0 (*Run start*).
 
 ## Port notes
 
-- Conflict: boredom phases 3 to 5's Dream text: [dream.md](dream.md), *Port notes*.
 - Candidate: quests ignore a `game_start` run filter, so the chain picks up where the
   career left it (1.1's `run_number` 1 would otherwise strand the chain after run 1).
 - Candidate: one-off events fire once per run; `shipment_completed` counts this run's

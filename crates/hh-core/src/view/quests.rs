@@ -112,34 +112,25 @@ fn story(e: &'static Event) -> StoryView {
         beat: e.beat.as_deref(),
         act: content().act_of(&e.id),
         picture: e.picture.as_deref(),
-        superseded: false,
         skipped: false,
         day: None,
     }
 }
 
-/// An event's text with the number its `{rate}` takes: for a boredom-phase event, that
-/// phase's boredom per day under this run's multiplier, and for the last phase its yearly
-/// escalation today, as Stats shows it (display only; the UI formats it).
+/// An event's text with the number its `{rate}` takes: for a boredom-phase event
+/// (Burnout), that phase's boredom per day under this run's multiplier, and for the last
+/// phase its yearly escalation today, as Stats shows it (display only; the UI formats it).
 fn event_story(r: &Rules, g: &GameState, e: &'static Event) -> StoryView {
     let mut s = story(e);
     if let Trigger::BoredomPhase { phase } = e.trigger {
         let i = (phase.max(1) as usize - 1).min(r.p.boredom.phase_rates.len() - 1);
         s.rate = Some(boredom::phase_rate(r, g, i));
-        // The phases share one effect line (Burnout keeps its own).
-        if s.effect.is_empty() {
-            s.effect = content().message("boredom_growth");
-        }
     }
     s
 }
 
-/// The one-off events (not quests or side quests) fired this run, oldest first by the day each fired (content order
-/// within a day). The boredom events (Burnout and the boredom phases, every event a
-/// boredom phase triggers) supersede each other: all but the latest are marked
-/// `superseded` (the UI's Events list leaves them out; its popups still see them fire).
-/// The latest is the last day's, then the highest phase, then a `once` event (Burnout
-/// fires with phase 2 and stands for that day).
+/// The one-off events (not quests or side quests) fired this run, oldest first by the day
+/// each fired (content order within a day).
 pub(super) fn event_texts(r: &Rules, g: &GameState) -> Vec<StoryView> {
     let mut fired: Vec<(u64, &'static Event)> = content()
         .events
@@ -149,16 +140,10 @@ pub(super) fn event_texts(r: &Rules, g: &GameState) -> Vec<StoryView> {
         .collect();
     // Stable: same-day events keep content order.
     fired.sort_by_key(|&(day, _)| day);
-    let boredom_rank = |day: u64, e: &Event| match e.trigger {
-        Trigger::BoredomPhase { phase } => Some((day, phase, e.once)),
-        _ => None,
-    };
-    let latest = fired.iter().filter_map(|&(day, e)| boredom_rank(day, e)).max();
     fired
         .into_iter()
         .map(|(day, e)| {
             let mut s = event_story(r, g, e);
-            s.superseded = matches!(boredom_rank(day, e), Some(k) if Some(k) != latest);
             s.day = Some(day);
             s
         })

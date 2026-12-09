@@ -9,15 +9,15 @@ completion sets `swarm_revealed` (`career::act1`). In it `boredom::cap` is none,
 grows without limit: no clamp from above, no forced retirement, and no escalation (the
 factor is 1). Growth is otherwise unchanged: Burnout starts it, commands add theirs from
 day 0. The view's `boredom.cap` is null then, and the web shows boredom as a plain number
-with its daily rate (no "/ cap", no bar). The phase 4 and 5 events need the career flag
-`act2` ([events.md](events.md)), so they don't fire in Act 1.
+with its daily rate (no "/ cap", no bar). Running on Fumes, which reads the cap, never
+fires in Act 1.
 
 ## Rules
 
 **Burnout starts the growth.** Boredom does not grow by the day until Burnout
 (`boredom_bites`, [events.md](events.md)) has fired in the career: it fires at phase 2, once
 a career, and sets the career flag `burnout` (`boredom::started`). Before it the day's
-growth `rate` is 0. The phase still moves with the day, so the phase events fire on time.
+growth `rate` is 0. The phase still moves with the day, so Burnout fires on time.
 From that run's next tick on, and in every later run from day 0, boredom grows as below.
 A command's flat boredom has no such wait (Matt, 191): it counts from day 0 of every run,
 the first run of a career included.
@@ -75,6 +75,12 @@ above the cap (after a dome is sold or idled); the next tick's clamp cuts it bac
 Lowering the cap below current boredom (selling or idling domes) retires the run on the next
 tick.
 
+**Running on Fumes** (309; `boredom::near_cap`). From Act 2 on, the day boredom is at least
+`fumes_share` of the cap (`boredom_near_cap`, [events-conditions.md](events-conditions.md)),
+the one-off event Running on Fumes fires, once a run: a warning that forced retirement is
+near. It changes nothing. The phases raise no event of their own (their popups went in 309);
+only Burnout reads a phase.
+
 The phase and escalation read boredom's clock (`boredom::clock`), the run's day less its
 days in the Sandbox cheat, which freezes boredom while on ([cheats.md](cheats.md)).
 
@@ -91,6 +97,7 @@ None. Boredom moves only through the day and commands.
 | `phase_rates` | 0.1, 0.2, 0.5, 1, 3 | 0 to 1000 | Boredom per day in each phase, before modifiers. |
 | `base_cap` | 1000 | 1 to 1000000 | The boredom cap before Recreation Domes. |
 | `escalation_per_year` | 1.25 | 1 to 100 | After the last phase starts, the rate is multiplied by this each full year. |
+| `fumes_share` | 0.8 | 0 to 1 | The share of the cap boredom passes for Running on Fumes (placeholder). |
 <!-- /params -->
 
 `phase_days` must start at 0 and rise, one per rate (a load error otherwise). With no
@@ -105,7 +112,7 @@ boredom brings either sooner.
 `content/buildings.json` `store` effects on boredom (Recreation Dome);
 `content/research.json` `boredom_rate_multiplier` effects; `content/projects.json`
 `boredom_modifiers` rewards; `content/commands.json` per-command `boredom`;
-`content/events.json` `boredom_phase` triggers (phase 2 to 5 messages; 4 and 5 also need flag `act2`).
+`content/events.json`: Burnout (`boredom_phase` 2) and Running on Fumes (`boredom_near_cap`).
 
 ## Port notes
 

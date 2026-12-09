@@ -26,6 +26,7 @@ same conditions through `events::holds`.
 | `credits_earned` | credits produced this run reach `amount` (unused) |
 | `retirements` | the career's retirements, forced or chosen, reach `count` |
 | `adversary_present` | the adversary is present now: the speculators' count above 0; ATLAS once met ([attention.md](attention.md)) |
+| `boredom_near_cap` | boredom is at least the boredom module's `fumes_share` of its cap; never in Act 1, which has no cap ([boredom.md](boredom.md); Running on Fumes) |
 | `trade_credits` | this run's launches paid at least `amount` credits in all (`stats.trade_credits`, [shipments.md](shipments.md)), from before the quest's start too |
 | `launch_credits` | one launch this run paid at least `amount` credits ([shipments.md](shipments.md)) |
 | `launch_cargo` | one launch this run carried at least `amount` of `resource` |

@@ -22,7 +22,8 @@ const OPEN_MS = 120;
 /** Each term's label and the tile whose icon heads its card. */
 const TERMS: Record<string, { name: string; tile: string }> = {
   demand: { name: 'Demand', tile: 'launch_pads' },
-  attention: { name: 'Attention', tile: 'adversaries' },
+  attention_speculators: { name: 'Attention', tile: 'adversaries' },
+  attention_atlas: { name: 'Attention', tile: 'adversaries' },
   focus: { name: 'Focus', tile: 'earth_lab' },
   alert: { name: 'Alert level', tile: 'space' },
   shipyard: { name: 'Shipyard output', tile: 'space' },

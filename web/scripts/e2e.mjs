@@ -1372,8 +1372,8 @@ async function readability(grant) {
     unread: Number(document.querySelector('[data-testid="events-list"]').dataset.unread),
     head: document.querySelector('[data-testid="events-list"] .fold-head').textContent,
     // Events is folded: the beat's line in Recent Activity says it fired.
-    // (Phase 2's beat is Burnout in the run Burnout fires in, Boredom Rising after it.)
-    beat: [...document.querySelectorAll('[data-testid="events-activity"] li[data-kind="event"]')].some((e) => /Boredom Rising|Burnout/.test(e.textContent)),
+    // (Phase 2's beat is Burnout; no phase popup fires since 309.)
+    beat: [...document.querySelectorAll('[data-testid="events-activity"] li[data-kind="event"]')].some((e) => /Burnout/.test(e.textContent)),
     slot: [...document.querySelectorAll('[data-testid="quest-pin"] [data-quest]')].map((e) => e.dataset.quest),
   }))()`);
   // The slot holds the active quest (Full Load: the scenario starts past First Shipment) and nothing else.
@@ -1405,7 +1405,8 @@ async function readability(grant) {
     'the quest is still pinned after Events is read',
   );
   await shot('read-story-read');
-  // Past day 500 boredom phase 3 supersedes phase 2 in Events; Recent Activity keeps both.
+  // Past day 500 (boredom phase 3) no phase popup fires (309): Burnout is the only boredom
+  // event, in Events and Recent Activity.
   await debugMenu();
   await jump(320);
   await sleep(300);
@@ -1415,12 +1416,11 @@ async function readability(grant) {
     activity: [...document.querySelectorAll('[data-testid="events-activity"] li[data-kind="event"]')].map((e) => e.textContent),
   }))()`);
   const boredom = phases.story.filter((id) => id.startsWith('boredom_phase_'));
-  // Phase 2's notice is Burnout in the run Burnout fires in, Boredom Rising after it.
-  check(boredom.length === 1 && boredom[0] === 'boredom_phase_3' && phases.activity.some((t) => /Boredom Rising|Burnout/.test(t)) && phases.activity.some((t) => /Boredom Accelerating/.test(t)),
-    `Events lists only the latest boredom phase, Recent Activity both: ${JSON.stringify(phases)}`);
-  await shot('parked-story-latest-phase');
+  check(boredom.length === 0 && phases.story.includes('boredom_bites') && phases.activity.some((t) => /Burnout/.test(t)),
+    `no boredom phase popup in Events, Burnout in both lists: ${JSON.stringify(phases)}`);
+  await shot('parked-story-burnout');
   // Read it now, so no count clears under section 4's layout comparison.
-  await waitFor(`document.querySelector('[data-testid="events-list"]').dataset.unread === '0'`, 'phase 3 read', 4000);
+  await waitFor(`document.querySelector('[data-testid="events-list"]').dataset.unread === '0'`, 'Events read', 4000);
   await debugMenu();
   await click('#check-replay');
   check(/^Replay ok/.test(await noticeText()), `replay check after the readability steps: ${await noticeText()}`);
@@ -1589,7 +1589,7 @@ async function freshGame() {
   await speed(10);
   await waitFor(`!!document.querySelector('[data-testid="summary"]')`, 'the forced retirement at the boredom cap', 30_000);
   const summaryText = await evaluate(`document.querySelector('[data-testid="summary"]').textContent`);
-  check(/boredom filled.*Years passed/.test(summaryText), `boredom at its cap retires the run, the summary saying why and that years passed: "${summaryText.slice(0, 80)}"`);
+  check(/reached its cap.*new facility/.test(summaryText), `boredom at its cap retires the run, the summary saying why and where you wake: "${summaryText.slice(0, 80)}"`);
   // The ended run's last day stays behind the summary until Continue (104).
   const paused1 = await day();
   await sleep(600);

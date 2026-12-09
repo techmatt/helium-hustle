@@ -27,6 +27,12 @@ pub static DEF: ModuleDef = ModuleDef {
                 Some(("1", "100")),
                 "after the last phase starts, the rate is multiplied by this each full year",
             ),
+            param(
+                "fumes_share",
+                K::Fx,
+                Some(("0", "1")),
+                "the share of the cap boredom passes for Running on Fumes (placeholder)",
+            ),
         ],
         rng: &[],
     }],
@@ -38,6 +44,7 @@ pub struct Params {
     pub phase_rates: Vec<Fx>,
     pub base_cap: Fx,
     pub escalation_per_year: Fx,
+    pub fumes_share: Fx,
 }
 
 impl Params {
@@ -55,6 +62,7 @@ impl Params {
             phase_rates,
             base_cap: mc.fx("base_cap"),
             escalation_per_year: mc.fx("escalation_per_year"),
+            fumes_share: mc.fx("fumes_share"),
         })
     }
 }
@@ -184,6 +192,12 @@ pub fn grow(r: &Rules, g: &mut GameState) {
     let v = rate(r, g);
     g.add(BOREDOM, v);
     g.track("growth", BOREDOM, v, Fx::ZERO);
+}
+
+/// Boredom reached `fumes_share` of its cap (Running on Fumes' cue, 309). Never in Act 1,
+/// which has no cap.
+pub fn near_cap(r: &Rules, g: &GameState) -> bool {
+    cap(r, g).is_some_and(|c| g.amount(BOREDOM) >= c * r.p.boredom.fumes_share)
 }
 
 /// Boredom reached its cap: the run must end (checked after the tick's clamp). Never in

@@ -108,13 +108,10 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   closest-to-done one's progress, the open ones only (title and progress bar; a click opens its
   intro popup: story, goal), hidden when none is open; Recent Activity, open, filling only the
   height left above the scene art at the panel's foot (newest first, cut off, a "Show all" that
-  expands it; long programs shrink it: Matt, 2026-11-28; 155). Burnout and the boredom phases supersede each other
-  in Events: only the latest fired this run shows (the engine view's `superseded`); Recent
-  Activity still logs each. In the run Burnout fires in, Boredom Rising is skipped (no popup,
-  no Events line; Matt, 2026-11-26, 113): it is the phase-2 notice from later runs. No
-  "Completed" section and no side-quest banner: Story is the quest archive.
+  expands it; long programs shrink it: Matt, 2026-11-28; 155). The boredom phases raise no
+  event (309: [boredom.md](boredom.md)). No "Completed" section and no side-quest banner: Story is the quest archive.
 - **Popups (Matt, 2026-11-26; 112).** Every one-off event (Propellant discovery, Political
-  Currents, Burnout, each boredom phase, each adversary's arrival: Matt, 2026-11-26, P7) and every main and side quest completion opens a
+  Currents, Burnout, Running on Fumes, each adversary's arrival: Matt, 2026-11-26, P7) and every main and side quest completion opens a
   popup when it fires (the story modal, the clock held until its last button). A side quest's
   completion popup shows its reward, then it leaves the right panel. **Each quest boundary
   is two modals** (Matt, 2026-11-28, 139; main and side): the finished quest's *completion*

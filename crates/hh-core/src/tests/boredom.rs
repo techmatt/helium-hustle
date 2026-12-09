@@ -294,3 +294,40 @@ fn the_runs_boredom_by_source_sums_to_its_boredom() {
     assert!(v.boredom.sources.iter().any(|(k, label, _)| k == "growth" && label == "Daily growth"));
     assert!(!v.boredom.sources.iter().any(|(k, _, _)| k.starts_with("building:")), "a Dome relieves nothing a day");
 }
+
+/// 309: the boredom phases raise no popup any more; Running on Fumes fires once a run, in
+/// Act 2, the day boredom reaches `fumes_share` of its cap.
+#[test]
+fn running_on_fumes_fires_once_past_its_share_and_no_phase_popup_does() {
+    let r = rules();
+    let mut g = burnt(&r);
+    let phase_popups = |g: &GameState| g.run.events.keys().filter(|k| k.starts_with("boredom_phase")).count();
+    // Through every phase, boredom held low: nothing fires.
+    for &day in &r.p.boredom.phase_days[1..] {
+        g.run.day = day;
+        set(&mut g, "boredom", "0");
+        r.advance(&mut g, 1);
+    }
+    assert_eq!(g.run.boredom_phase, r.p.boredom.phase_days.len() as u32);
+    assert_eq!(phase_popups(&g), 0, "no phase popup: {:?}", g.run.events);
+    assert!(!g.run.events.contains_key("running_on_fumes"));
+    let cap = boredom::cap(&r, &g).unwrap();
+    let share = |x: &str| cap * r.p.boredom.fumes_share * f(x);
+    // Well under the share (a day's growth is far smaller than the gap): still nothing.
+    g.run.resources.insert("boredom".into(), share("0.9"));
+    r.advance(&mut g, 1);
+    assert!(!g.run.events.contains_key("running_on_fumes"));
+    g.run.resources.insert("boredom".into(), share("1"));
+    r.advance(&mut g, 1);
+    let day = g.run.events.get("running_on_fumes").copied().expect("fires past the share");
+    assert!(r.view(&g).event_texts.iter().any(|e| e.id == "running_on_fumes"), "its popup's text reaches the view");
+    g.run.resources.insert("boredom".into(), share("1.1"));
+    r.advance(&mut g, 3);
+    assert_eq!(g.run.events.get("running_on_fumes"), Some(&day), "once a run");
+    assert_eq!(phase_popups(&g), 0);
+    // Once a run, not a career: a new run's events start empty, and it fires again.
+    assert!(!content().event("running_on_fumes").unwrap().once);
+    g.run.events.clear();
+    r.advance(&mut g, 1);
+    assert!(g.run.events.contains_key("running_on_fumes"));
+}

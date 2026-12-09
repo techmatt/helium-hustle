@@ -8,9 +8,14 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   Act 1 is one run ([act1.md](act1.md)): boredom grows as before (Burnout starts the daily
   growth, commands add theirs) with no cap, no clamp from above and no forced retirement,
   and no voluntary retirement either. It shows as a plain number with its daily rate: no
-  "/ 1,000", no bar, nothing that reads as a threat. Boredom Critical and Cognitive Collapse
-  Imminent (phases 4 and 5) don't fire in Act 1; Burnout keeps only its first paragraph.
-  *Default, not Matt's (288):* the yearly escalation is off in Act 1.
+  "/ 1,000", no bar, nothing that reads as a threat. Running on Fumes doesn't fire in
+  Act 1 (it reads the cap). *Default, not Matt's (288):* the yearly escalation is off in Act 1.
+- **No phase popups; Running on Fumes (Matt, 2026-12-09; 309).** The boredom phases raise
+  no popup (Boredom Rising to Cognitive Collapse Imminent are gone; the growth steps are
+  unchanged). One event instead, Running on Fumes: in Act 2, once a run, when boredom
+  passes a share of its cap (`fumes_share`, a placeholder 0.8). Its text, Burnout's and the
+  forced-retirement line say what retirement is: Selene hands the base to another AI, resets
+  you and moves you to a new facility.
 - **Boredom is a speed governor, not a punishment (Matt, 2026-11-27; 129).** From Act 2 on
   it is an escalating, ongoing crisis to plan around: good boredom control makes runs
   long, never infinite. Each ideology has its own boredom tool, and embracing that path is the

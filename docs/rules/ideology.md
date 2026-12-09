@@ -38,7 +38,7 @@ too costly to represent is never reached.
 
 **The modifier.** Each axis has one modifier, `m = rank_multiplier ^ r` with `r` its current
 rank (exact, `Fx::pow_int`, floored to 10^-6 and at least 10^-6): ×1.1 per rank at baseline,
-so a negative rank gives `m` below 1, never zero. The Ideologies card shows each axis's ×m and, in words, what it gives now; Details lists
+so a negative rank gives `m` below 1, never zero. The Ideologies card shows each axis's ×m and, in words, what it gives now; Show every effect lists
 every effect below in force, with its formula (`view.ideology_effects`, 242).
 It does exactly two things, and nothing else scales by it (not energy, general output or
 upkeep; a positive Humanist rank also raises Insight's yield, by its own param, not by `m`:

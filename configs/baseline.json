@@ -7,7 +7,8 @@
         "phase_days": [0, 200, 500, 1000, 2000],
         "phase_rates": ["0.1", "0.2", "0.5", "1", "3"],
         "base_cap": "1000",
-        "escalation_per_year": "1.25"
+        "escalation_per_year": "1.25",
+        "fumes_share": "0.8"
       }
     },
     "economy": {

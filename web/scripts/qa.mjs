@@ -1434,7 +1434,7 @@ async function pass(seed, width, theme, others = []) {
     try {
       await waitFor(`!!document.querySelector('[data-testid="summary"]')`, 'the forced retirement', 15000);
       const said = await evaluate(`document.querySelector('[data-testid="summary"]').textContent`);
-      if (!/boredom filled.*Years passed/.test(said)) note('text', `forced retirement summary: ${said.slice(0, 80)}`);
+      if (!/reached its cap.*new facility/.test(said)) note('text', `forced retirement summary: ${said.slice(0, 80)}`);
       const d = await day();
       await sleep(700);
       // The ended run's last day stays behind the summary until Continue (104).

@@ -56,7 +56,7 @@ research they reveal waits for each run's own firing):
 
 **Burnout** is no quest: the first time boredom bites (its phase 2, once a career) the story
 event `boredom_bites` is a modal (one paragraph). In Act 1 boredom shows as a plain number
-with its daily rate (no cap, no bar), and the phase 4 and 5 events don't fire. Act 1 has no
+with its daily rate (no cap, no bar), and Running on Fumes doesn't fire. Act 1 has no
 calendar. Its end is Act 2's scene (`content/scenes.json` `act2`: the Act 1 ending slides,
 the retirement and waking slides, the Act 2 card, then the Countdown), in place of the run
 summary.
@@ -131,8 +131,8 @@ text is a modal beat in 2199 (timeline 1). Fleet strength is an estimate
 `first_retirement` (flag `retired`): the Retirement panel (voluntary retirement), Blueprint
 Archive, Foundation Grant and Conditional Logic, and Daydreaming, the boredom research and
 Recreation Dome Blueprints (the Dome needs them) once each run's Lab is built; `act2_opened`
-(flag `act2`, once the calendar runs): the side quests 2.a and 2.b and the boredom phase 4
-and 5 events; and the three rank-5 ideology projects, together.
+(flag `act2`, once the calendar runs): the side quests 2.a and 2.b; Running on Fumes (309,
+by the boredom cap Act 2 has); and the three rank-5 ideology projects, together.
 
 The story's beats ([storyline.md](storyline.md)) as built: Pressure valve, Rules, not orders
 and Packing light are unbuilt (no boredom sink; the control program and compression ruled

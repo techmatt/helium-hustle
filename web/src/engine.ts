@@ -590,7 +590,7 @@ export interface StoryView {
   effect: string;
   /** A one-off event's text (empty on a quest, and on a one-off with a `story`). */
   body: string;
-  /** A boredom-phase event's boredom per day, for `{rate}`; null for the rest. */
+  /** A boredom-phase event's (Burnout's) boredom per day, for `{rate}`; null for the rest. */
   rate?: Fx | null;
   /** A quest's (or a once one-off's) story panels, shown when it began. */
   story?: string[];
@@ -605,9 +605,6 @@ export interface StoryView {
   act?: number | null;
   /** A quest's picture's file stem (`questPicture`), null when it has none. */
   picture?: string | null;
-  /** A one-off event a later one of its kind replaced in the Events list (Burnout and the
-   * boredom phases show only the latest this run). */
-  superseded?: boolean;
   /** A chain quest a later quest's goal skipped (299): completed, told by no popup. */
   skipped?: boolean;
   /** The day a one-off event fired this run; null on a quest. */

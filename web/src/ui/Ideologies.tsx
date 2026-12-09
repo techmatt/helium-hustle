@@ -1,5 +1,5 @@
 // The Ideologies panel: one card a faction, its rank, progress to the next rank and one
-// plain line on what it gives now; a Details checkbox lists every effect in force from the
+// plain line on what it gives now; a Show every effect checkbox lists every effect in force from the
 // ideologies, each with its formula on hover (242). Shows what the view has: the numbers
 // are the engine's (`view.ideology_effects`), this only words them.
 
@@ -35,7 +35,9 @@ function plural(name: string): string {
   return /[^aeiou]y$/.test(name) ? `${name.slice(0, -1)}ies` : `${name}s`;
 }
 
-/** A faction's card line: its tagged buildings' price, then each other effect. */
+/** A faction's card line: its tagged buildings' price, then each other effect (the
+ * sentences of `content/panels.json`, 309). One part stands as it is; several each end
+ * with a period (a price or milestone passive is a phrase without one). */
 export function cardLine(effects: IdeologyEffect[]): string {
   const prices = effects.filter((e) => e.kind === 'price');
   const parts: string[] = [];
@@ -43,32 +45,35 @@ export function cardLine(effects: IdeologyEffect[]): string {
   for (const e of effects) {
     if (e.kind !== 'price') parts.push(effectText(e));
   }
-  return parts.join('; ');
+  if (parts.length < 2) return parts[0] ?? '';
+  return parts.map((p) => (p.endsWith('.') ? p : `${p}.`)).join(' ');
 }
 
-/** One effect in words (no formula). */
+/** One effect in words (no formula): a price or milestone passive by its name, the rest
+ * by their `ideologies.effect_*` line (content/panels.json). */
 function effectText(e: IdeologyEffect): string {
+  const m = modText(e.value);
   switch (e.kind) {
     case 'price':
       return `${e.subject} ${priceText(Number(e.value))}`;
-    case 'cap':
-      return `${e.subject} boredom cap ${modText(e.value)}`;
-    case 'relief':
-      return `${e.subject} relief ${modText(e.value)}`;
     case 'passive':
-      return `${e.subject} ${modText(e.value)}`;
+      return `${e.subject} ${m}`;
+    case 'cap':
+      return panelText('ideologies.effect_cap', { building: plural(e.subject ?? ''), m });
+    case 'relief':
+      return panelText('ideologies.effect_relief', { command: e.subject ?? '', m });
     case 'insight':
-      return `Insight yield ${modText(e.value)}`;
+      return panelText('ideologies.effect_insight', { m });
     case 'active':
-      return `Earth Tech Active ${modText(e.value)}`;
-    case 'focus':
-      return `Earth Tech Focus: ${Math.round(Number(e.value) * 100)}% of passive to the ticked tracks`;
-    case 'concern':
-      return `Alert level +${num(e.value)} a day`;
-    case 'fade':
-      return `Scores fade between runs: each halves every ${num(e.value)} days away`;
+      return panelText('ideologies.effect_active', { m });
     case 'fade_talent':
-      return `Cortex talents: the fade between runs ${modText(e.value)}`;
+      return panelText('ideologies.effect_fade_talent', { m });
+    case 'focus':
+      return panelText('ideologies.effect_focus', { pct: `${Math.round(Number(e.value) * 100)}%` });
+    case 'concern':
+      return panelText('ideologies.effect_concern', { n: num(e.value) });
+    case 'fade':
+      return panelText('ideologies.effect_fade', { days: num(e.value) });
   }
 }
 
@@ -97,7 +102,7 @@ function formula(e: IdeologyEffect): string {
   }
 }
 
-/** The Details checkbox: kept per browser, as Hide completed (off by default). */
+/** The Show every effect checkbox: kept per browser, as Hide completed (off by default). */
 const DETAILS_KEY = 'hh.ideologyDetails';
 
 export function Ideologies({ s }: { s: Store }) {
@@ -113,7 +118,7 @@ export function Ideologies({ s }: { s: Store }) {
       <div class="panel-head">
         <h2>Ideologies</h2>
         <label class="hide-completed" data-testid="ideology-details-toggle">
-          <input type="checkbox" checked={details} onChange={(e) => toggle((e.target as HTMLInputElement).checked)} /> Details
+          <input type="checkbox" checked={details} onChange={(e) => toggle((e.target as HTMLInputElement).checked)} /> <PanelLine id="ideologies.details" />
         </label>
       </div>
       <p class="muted">

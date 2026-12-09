@@ -71,7 +71,7 @@ fn every_listed_resource_tile_and_term_has_its_help_text() {
     for t in content().nav.iter().filter(|t| t.id != "vault" && t.id != "dyson") {
         has(format!("nav_help.{}", t.id));
     }
-    for term in ["demand", "attention", "focus", "alert", "shipyard", "intel", "fleet"] {
+    for term in ["demand", "attention_speculators", "attention_atlas", "focus", "alert", "shipyard", "intel", "fleet"] {
         has(format!("term_help.{term}"));
     }
 }

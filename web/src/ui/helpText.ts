@@ -26,7 +26,7 @@ export function navHelp(id: string): HelpAttrs {
   return helpText(`nav_help.${id}`) === undefined ? {} : { 'data-help': `nav:${id}` };
 }
 
-/** A term's card (`term_help.<id>`: demand, attention, focus, alert, shipyard, intel, fleet). */
+/** A term's card (`term_help.<id>`: demand, attention_speculators, attention_atlas, focus, alert, shipyard, intel, fleet). */
 export function termHelp(id: string): HelpAttrs {
   return { 'data-help': `term:${id}` };
 }

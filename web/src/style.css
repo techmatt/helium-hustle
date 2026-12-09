@@ -1601,7 +1601,7 @@ tr.is-new td:first-child {
 .axis-effect-down {
   color: var(--neg);
 }
-/* The Details list (242): every ideology effect in force, its formula on hover. */
+/* The Show every effect list (242): every ideology effect in force, its formula on hover. */
 .ideology-details {
   margin: 0 0 12px;
   font-size: 13px;

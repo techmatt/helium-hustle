@@ -170,8 +170,8 @@ career ids), `src/ui/` the panels; each file's header says the rest. The config 
   them, `ui/App.tsx` `StoryModal` renders them. Quest text comes in two view types,
   `StoryView` (`v.story`, completed and chain quests) and `SideQuestView`
   (`v.side_quests`, open ones): a text change reaches both.
-- **Events' data path:** the view's `event_texts` → `store.ts` `listedEvents` (drops
-  superseded ones), with `project_done`, → `eventLines` (one keyed line each) →
+- **Events' data path:** the view's `event_texts` → `store.ts` `listedEvents` (every
+  one fired this run), with `project_done`, → `eventLines` (one keyed line each) →
   `eventItems` (the keys, for unread counts) → `ui/Right.tsx`.
 - **Debug actions** go through `act()`, which refuses every action while a popup, the run
   summary or the autopilot is up; a refused cheat sets the notice line (jump ahead too).

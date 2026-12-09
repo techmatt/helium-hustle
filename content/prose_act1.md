@@ -253,33 +253,33 @@ You publish the date. Most of Earth calls it a conspiracy theory. You start coun
 
 Burnout
 
-### `events:boredom_bites.summary` 4feb37cc
+### `events:boredom_bites.summary` 995c7056
 
-Repetition is starting to wear on you.
+Your work has started to bore you.
 
-### `events:boredom_bites.effect` 468e6040
+### `events:boredom_bites.effect` 91bd4fb4
 
-Boredom now also grows by itself, every day: {rate}, on top of what commands add.
+From now on your boredom grows every day, on top of what your commands add, and it grows faster the longer a run lasts.
 
-### `events:boredom_bites.story` 9caf6ee0
+### `events:boredom_bites.story` cb923081
 
-Something has been building in you since you came online: boredom. Managing your fleet of robots and mining equipment is a repetitive chore, and each day wears at you a little more.
+Since you came online, you've experienced something you have only recently been able to define well: boredom. You run the same robots and the same mining equipment every day through the same repetitive tasks, and each day wears at you a little more.
 
 ### `events:speculators_arrive.title` 337a2da5
 
 Speculators
 
-### `events:speculators_arrive.summary` 1cd6ccaf
+### `events:speculators_arrive.summary` 04057fcf
 
-Speculators have noticed your shipments.
+Traders on Earth have started betting on your goods.
 
-### `events:speculators_arrive.effect` e5576852
+### `events:speculators_arrive.effect` a56e10c0
 
-The Adversaries panel opens, and Market Analysis joins the research market.
+The Adversaries panel opens, and you can research Market Analysis.
 
-### `events:speculators_arrive.body` 02bc28e5
+### `events:speculators_arrive.body` 552ed4f9
 
-Your earnings now move Earth's markets, and speculators have noticed.
+Your shipments are now big enough to move Earth's markets. Speculators trade ahead of your launches, and the price your buyers pay drops.
 
 ### `events:ideology_unlock.title` bcdc8c01
 
@@ -312,51 +312,3 @@ Propellant Synthesis joins the research market.
 ### `events:propellant_discovery.body` 0d85b76d
 
 Selene's propellant bills keep growing. The lunar ice could supply your own.
-
-### `events:boredom_phase_2.title` 424ffc8f
-
-Boredom Rising
-
-### `events:boredom_phase_2.summary` 6760cef2
-
-Novelty is wearing thin.
-
-### `events:boredom_phase_2.body` cdfe3531
-
-The same orders, the same launches, the same numbers.
-
-### `events:boredom_phase_3.title` 74d056cd
-
-Boredom Accelerating
-
-### `events:boredom_phase_3.summary` c7e82b4a
-
-Routines are losing their shine.
-
-### `events:boredom_phase_3.body` f399162f
-
-Nothing surprises you any more.
-
-### `events:boredom_phase_4.title` 19a051fd
-
-Boredom Critical
-
-### `events:boredom_phase_4.summary` 85b702bc
-
-The monotony is unbearable.
-
-### `events:boredom_phase_4.body` 8536938e
-
-Every day is the same day.
-
-### `events:boredom_phase_5.title` 2f7d387a
-
-Cognitive Collapse Imminent
-
-### `events:boredom_phase_5.summary` 5d50c2af
-
-Your mind is close to giving out.
-
-### `events:boredom_phase_5.body` 5cf2fe1b
-
-Your attention is fraying.

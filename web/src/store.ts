@@ -525,10 +525,9 @@ export function justMoved(): boolean {
 /** The right column's sections that count unread items. */
 export type EventSection = 'events' | 'activity';
 
-/** This run's one-off events the Events list shows (a superseded boredom event drops
- * out), oldest first. */
+/** This run's one-off events the Events list shows, oldest first. */
 export function listedEvents(v: View): StoryView[] {
-  return v.event_texts.filter((e) => !e.superseded);
+  return v.event_texts;
 }
 
 /** One Events line: a one-off event or a project completion, with its stable key. */

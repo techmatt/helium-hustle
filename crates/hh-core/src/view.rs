@@ -390,8 +390,7 @@ pub struct StoryView {
     /// A quest's mechanics text (empty on a one-off event).
     pub goal: Text,
     pub reward: Text,
-    /// A one-off event's mechanics text (may hold `{rate}`; a boredom phase's is the
-    /// `boredom_growth` message; empty on a quest).
+    /// A one-off event's mechanics text (may hold `{rate}`; empty on a quest).
     pub effect: Text,
     /// A one-off event's text (empty on a quest, and on a one-off with a `story`).
     pub body: Text,
@@ -411,9 +410,6 @@ pub struct StoryView {
     pub act: Option<u32>,
     /// Its picture's file stem (display only; the UI's `src/assets/quests/`), if it has one.
     pub picture: Option<Text>,
-    /// A one-off event a later one of its kind replaced in the Events list (Burnout and the
-    /// boredom phases show only the latest fired this run); false on the rest.
-    pub superseded: bool,
     /// (299) A chain quest a later one's goal skipped (`events::skip_to`): completed with
     /// its rewards, but told by no popup or scene.
     pub skipped: bool,
@@ -764,9 +760,8 @@ pub struct View {
     /// The acts reached, in order.
     pub acts: Vec<ActView>,
     /// The texts of the one-off events (not side quests) fired this run, by the day each
-    /// fired (content order within a day), each popped up by the UI as it fires; of
-    /// Burnout and the boredom phases all but the latest carry `superseded` (the Events
-    /// list leaves them out; they stay in `activity`).
+    /// fired (content order within a day), each popped up by the UI as it fires and listed
+    /// in Events.
     pub event_texts: Shown<Vec<StoryView>>,
     /// The project completions this run, oldest first, each popped up by the UI as it
     /// happens and listed in Events: what it gave and what that completion cost.

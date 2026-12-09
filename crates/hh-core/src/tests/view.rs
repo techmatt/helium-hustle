@@ -162,82 +162,28 @@ fn the_view_fills_every_text_placeholder() {
     for c in &v.commands {
         assert!(!placeholder(&c.description), "{}: {}", c.id, c.description);
     }
-    // Only the latest boredom phase is listed; each earlier one's text fills in when it is
-    // the latest. Phase 2's rate is its baseline 0.2 per day (no modifiers yet).
-    for later in ["boredom_phase_5", "boredom_phase_4", "boredom_phase_3"] {
-        g.run.events.remove(later);
-        let v = r.view(&g);
-        for s in &v.event_texts {
-            assert!(!unfilled(s), "{}: {}", s.id, s.body);
-        }
-    }
-    let v = r.view(&g);
-    let p2 = v.event_texts.iter().find(|s| s.id == "boredom_phase_2").unwrap();
-    assert!(p2.effect.contains("{rate}") && !p2.body.contains("{rate}"), "{} / {}", p2.effect, p2.body);
-    assert_eq!(p2.rate, Some(f("0.2")));
-}
-
-#[test]
-fn the_last_boredom_phase_rate_counts_the_yearly_escalation() {
-    // Phase 5's `{rate}` is Stats' base growth, escalation included (134: it left it out,
-    // so past a year after the last phase the popup read 3/day beside Stats' 3.75).
-    let r = rules();
-    let mut g = r.new_game(1);
-    g.career.flags.insert(crate::modules::boredom::BURNOUT_FLAG.into());
-    g.run.events.insert("boredom_phase_5".to_string(), 2000);
-    let last = *r.p.boredom.phase_days.last().unwrap();
-    for (day, years) in [
-        (last + 10, 0),
-        (last + r.p.economy.days_per_year as u64, 1),
-        (last + 2 * r.p.economy.days_per_year as u64 + 5, 2),
-    ] {
-        g.run.day = day;
-        let v = r.view(&g);
-        let p5 = v.event_texts.iter().find(|s| s.id == "boredom_phase_5").unwrap();
-        assert_eq!(p5.rate, Some(v.boredom.rate), "day {day}");
-        assert_eq!(crate::modules::boredom::years_past_last_phase(&r, day), years);
-    }
-}
-
-#[test]
-fn story_lists_only_the_latest_boredom_phase() {
-    let r = rules();
-    let mut g = r.new_game(1);
-    for id in ["propellant_discovery", "boredom_phase_2", "boredom_phase_3"] {
-        g.run.events.insert(id.to_string(), 0);
-    }
-    let v = r.view(&g);
-    let shown =
-        |v: &crate::view::View| v.event_texts.iter().filter(|s| !s.superseded).map(|s| s.id).collect::<Vec<_>>();
-    // Every fired one-off is in the view (the UI's popups see each fire); the list shows
-    // the one-off beat and phase 3, which supersedes phase 2.
-    assert_eq!(v.event_texts.len(), 3);
-    assert_eq!(shown(&v), ["propellant_discovery", "boredom_phase_3"]);
-    // Burnout fires at phase 2 (Boredom Rising skips that run) and stands; a later phase
-    // supersedes it.
-    let mut g = r.new_game(1);
-    g.run.events.insert("boredom_bites".into(), 5);
-    assert_eq!(shown(&r.view(&g)), ["boredom_bites"]);
-    g.run.events.insert("boredom_phase_3".into(), 9);
-    assert_eq!(shown(&r.view(&g)), ["boredom_phase_3"]);
+    // Burnout's `{rate}` (should its effect hold one) is phase 2's baseline 0.2 a day (no
+    // modifiers yet).
+    let b = v.event_texts.iter().find(|s| s.id == "boredom_bites").unwrap();
+    assert_eq!(b.rate, Some(f("0.2")));
 }
 
 #[test]
 fn story_lists_events_by_the_day_they_fired() {
-    // Content order is propellant_discovery before boredom_phase_2; fired the other way
+    // Content order is propellant_discovery before running_on_fumes; fired the other way
     // round, Story lists them the other way round (oldest first: the UI shows newest first).
     let r = rules();
     let mut g = r.new_game(1);
-    g.run.events.insert("boredom_phase_2".into(), 3);
+    g.run.events.insert("running_on_fumes".into(), 3);
     g.run.events.insert("propellant_discovery".into(), 40);
     let v = r.view(&g);
     let ids: Vec<&str> = v.event_texts.iter().map(|s| s.id).collect();
-    assert_eq!(ids, ["boredom_phase_2", "propellant_discovery"]);
+    assert_eq!(ids, ["running_on_fumes", "propellant_discovery"]);
     // A same-day pair keeps content order.
     g.run.events.insert("propellant_discovery".into(), 3);
     let v = r.view(&g);
     let ids: Vec<&str> = v.event_texts.iter().map(|s| s.id).collect();
-    assert_eq!(ids, ["propellant_discovery", "boredom_phase_2"]);
+    assert_eq!(ids, ["propellant_discovery", "running_on_fumes"]);
 }
 
 /// The sim players' view (`Rules::agent_view`) is the full view without its `Shown` fields:

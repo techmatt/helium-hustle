@@ -210,8 +210,8 @@ fn research_groups_reveal_by_this_runs_triggers() {
 }
 
 /// Burnout is a story event, once a career: boredom's phase 2 fires it in the
-/// first run it is reached, never again, and Boredom Rising (phase 2 too) skips
-/// that run, firing in later ones; ATLAS draws no Attention in Act 1.
+/// first run it is reached, never again, and a later run's phase 2 raises nothing (309);
+/// ATLAS draws no Attention in Act 1.
 #[test]
 fn burnout_fires_once_a_career_and_atlas_waits_for_act_2() {
     let r = rules();
@@ -223,12 +223,11 @@ fn burnout_fires_once_a_career_and_atlas_waits_for_act_2() {
     let bites = r.view(&g).event_texts.iter().find(|e| e.id == "boredom_bites").map(|e| e.story.len());
     assert_eq!(bites, Some(1), "its story (one page: story-ui.md, *Story voice and page breaks*) reaches the view");
     r.advance(&mut g, 5);
-    assert!(!g.run.events.contains_key("boredom_phase_2"), "Burnout's run skips Boredom Rising");
     g.run.events.clear();
     g.run.day = phase2;
     r.advance(&mut g, 1);
     assert!(!g.run.events.contains_key("boredom_bites"), "once a career");
-    assert!(g.run.events.contains_key("boredom_phase_2"), "a later run's phase-2 notice");
+    assert!(g.run.events.is_empty(), "a later run's phase 2 raises nothing (309): {:?}", g.run.events);
     // 307: land owned past the notice mark draws him only in Act 2.
     let far = r.p.attention.atlas.notice_land * f("2");
     g.run.resources.insert(crate::modules::economy::LAND.into(), far);
@@ -560,8 +559,8 @@ fn the_telescope_retires_act_1s_run_into_2120() {
     assert!(r.view(&g).boredom.cap.is_none());
     assert_eq!(boredom::escalation_now(&r, &g), Fx::ONE, "no escalation in Act 1");
     assert!(r.apply(&mut g, &Action::Retire).is_err(), "no voluntary retirement in Act 1");
-    // Phases 4 and 5's events stay silent in Act 1.
-    assert!(!g.run.events.contains_key("boredom_phase_4") && !g.run.events.contains_key("boredom_phase_5"));
+    // Running on Fumes stays silent in Act 1, which has no cap (309).
+    assert!(!g.run.events.contains_key("running_on_fumes"));
     // Rank-5 projects wait for Act 2, held together.
     assert!(r
         .view(&g)
@@ -667,9 +666,8 @@ fn story_text_splits_into_panels() {
     assert!(done.payoff.len() == 1 && done.reward.contains("20 propellant"), "{}", done.reward);
 }
 
-/// One text per purpose (Matt, 141): Burnout's popup is its story (no `body` beside it), the
-/// boredom phases share one effect line (`boredom_growth`), and a side quest may have a payoff,
-/// carried to its completion modal (1.a's).
+/// One text per purpose (Matt, 141): Burnout's popup is its story (no `body` beside it), and
+/// a side quest may have a payoff, carried to its completion modal (1.a's).
 #[test]
 fn one_text_per_purpose() {
     let c = crate::content::content();
@@ -680,13 +678,6 @@ fn one_text_per_purpose() {
     }
     let r = rules();
     let mut g = r.new_game(1);
-    for p in ["boredom_phase_3", "boredom_phase_4", "boredom_phase_5"] {
-        g.run.events.insert(p.into(), 0);
-    }
-    let v = r.view(&g);
-    let p5 = v.event_texts.iter().find(|s| s.id == "boredom_phase_5").unwrap();
-    assert_eq!(p5.effect, c.message("boredom_growth"));
-    assert!(p5.effect.contains("{rate}") && !p5.summary.contains("{rate}"));
     g.career.completed_quests.insert("qbig_launch".into());
     // Its trigger (the speculators seen, beside 1.5 Trade) lists it on Story.
     g.career.flags.insert("speculators_seen".into());

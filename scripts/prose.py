@@ -89,7 +89,7 @@ DEFAULT_OUT = CONTENT / 'prose.md'
 # Act slices `export` (no FILE) and `check` keep current: act -> file.
 SLICES = {1: CONTENT / 'prose_act1.md'}
 # One-off events placed after Act 1 (docs/arc.md); every other one-off is Act 1's.
-ONE_OFF_ACT = {}
+ONE_OFF_ACT = {'running_on_fumes': 2}
 
 # File stem -> its screen, in the order the export lists them. Events split three ways.
 # A new content file with player-facing text joins this list: nothing fails when one is missing.

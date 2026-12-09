@@ -109,7 +109,7 @@ fn whole(x: Fx) -> i64 {
 /// - `adversary:<id>` and `adversary_gone:<id>` (speculators: present while
 ///   their count of entities is above 0; ATLAS: once met);
 /// - `fired:<event>`, a one-off event firing this run (`speculators_arrive`,
-///   `boredom_phase_3`; quests are `quest_*`);
+///   `running_on_fumes`; quests are `quest_*`);
 /// - `rank:<axis>:<n>`, an axis's ideology rank changing;
 /// - `log:<kind>:<id>`, a career log entry the others don't cover (achievements,
 ///   unlocks, the timeline's: timeline, victory, earth tech, timeline end).

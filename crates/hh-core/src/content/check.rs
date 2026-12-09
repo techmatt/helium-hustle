@@ -32,6 +32,7 @@ impl Content {
             | Condition::SwarmRepelled
             | Condition::FleetShare { .. }
             | Condition::SuperTimeline
+            | Condition::BoredomNearCap
             | Condition::Victory => true,
             Condition::EarthTech { tech } => self.earth_tech_any(tech).is_some(),
             Condition::VaultHolds { resource, .. }

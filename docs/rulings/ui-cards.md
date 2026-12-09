@@ -41,7 +41,10 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   - *Text is content:* `content/panels.json`'s `resource_help.<id>` (Boredom's
     `boredom_capped` once it has a cap), `nav_help.<id>` and `term_help.<id>` rows, which
     `scripts/prose.py` exports. Terms: Demand, Attention, Focus, Alert level, Shipyard output,
-    Intel, Fleet strength, wherever the word is a label (not story text).
+    Intel, Fleet strength, wherever the word is a label (not story text). Attention has one
+    card per adversary (`attention_speculators`, `attention_atlas`; Matt, 2026-12-09, 309;
+    ATLAS's says "the more land you own", not "the further past that you go": his strength
+    counts land past a share of the notice mark).
   - *Rows are generated, never typed* (the engine's `View::help`): made by, used for,
     stored in; Boredom's raised by, eased by, cap from. More than three things fold to their
     kinds ("Buildings, Projects"). A row names only what the player has met, so a card never

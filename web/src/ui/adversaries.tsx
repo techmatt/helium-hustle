@@ -109,7 +109,7 @@ function Card({ v, a }: { v: View; a: Adversary }) {
         <p class="adv-line">{t.line}</p>
         <div class="adv-attention" {...tip(`Attention ${num(a.attention, 0)} of the ${num(a.next_mark, 0)} the next ${t.one} needs`)}>
           <span class="muted">
-            <Term id="attention" />
+            <Term id={`attention_${a.id}`} />
           </span>{' '}
           <Bar frac={frac} tone="adv" label={`${num(a.attention, 0)} / ${num(a.next_mark, 0)}`} />
         </div>
@@ -274,7 +274,7 @@ function AtlasCard({ v }: { v: View }) {
         <p class="adv-line">A rival mining AI driven purely to maximize returns. He has judged you a rival big enough to get in the way.</p>
         <div class="adv-attention">
           <span class="muted">
-            <Term id="attention" />
+            <Term id="attention_atlas" />
           </span>{' '}
           <b class="num">{num(a.attention, 0)}</b>
           {Number(a.calm) > 0 && <span class="muted"> (of {num(a.strength, 0)}, {num(Number(a.calm) * 100, 0)}% held off by your Insight)</span>}

@@ -55,7 +55,7 @@ play goes on from where it stands. It is no accelerator. While it is on:
 
 - **Boredom is frozen.** The day skips its growth and phase step, and its stock (and its
   by-source tally) is put back before the day's rate is taken, so commands, Dream and the
-  cheat building don't move it either; no phase event fires (Burnout included) and the cap
+  cheat building don't move it either; Burnout doesn't fire (Running on Fumes can, if a cap source is sold or idled) and the cap
   retires nothing. Insight is held the same way (Introspect, free with boredom held, would
   otherwise feed the timeline's Insight record).
   Boredom's clock (`boredom::clock`) is the run's day less its Sandbox days (`sandbox_days`,

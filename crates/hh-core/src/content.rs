@@ -575,6 +575,9 @@ pub enum Condition {
     AdversaryPresent {
         adversary: String,
     },
+    /// Boredom is at least the config's `fumes_share` of its cap (Running on Fumes, 309).
+    /// Never in Act 1, which has no cap.
+    BoredomNearCap,
     /// Launches paid at least `amount` credits in all this run.
     TradeCredits {
         amount: Fx,
@@ -883,8 +886,8 @@ pub struct Event {
     pub goal: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub reward: String,
-    /// A one-off event's mechanics text: what it does (may hold `{rate}`). A boredom-phase
-    /// event without one shows the `boredom_growth` message (the view: one text for all four).
+    /// A one-off event's mechanics text: what it does (may hold `{rate}`, filled for a
+    /// boredom-phase event: Burnout).
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub effect: String,
     /// A one-off event's text, its popup's (a quest has `story` instead; a `once` one-off
@@ -1296,9 +1299,9 @@ pub struct Message {
     pub text: String,
 }
 
-/// The messages the view reads: the run summary's line on why the run ended, the
-/// boredom phases' shared effect line, and why a building's last copy can't be sold.
-pub const MESSAGES: &[&str] = &["forced_retirement", "retired", "act1_end", "boredom_growth", "last_unsellable"];
+/// The messages the view reads: the run summary's line on why the run ended, and why a
+/// building's last copy can't be sold.
+pub const MESSAGES: &[&str] = &["forced_retirement", "retired", "act1_end", "last_unsellable"];
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Content {
