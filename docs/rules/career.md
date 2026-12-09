@@ -16,15 +16,15 @@ else a forced one, else a voluntary one a program's `retire` line asked for that
 
 - *Run (resets):* the run's day, every resource (boredom included) but Insight, which a
   retirement carries whole ([cortex.md](cortex.md)), buildings, land bought,
-  programs, launch pads, loading priority, markets and speculators, bursts and rival
-  schedules, overclocks, research bought, every project's funding rates (every
+  programs, launch pads, loading priority, markets and speculator pools, the burst
+  countdown, overclocks, research bought, every project's funding rates (every
   scope's), events fired and the buildings, panels and projects they enabled, the
   boredom phase, run stats (best launch and best cargo per good among them). The run's ideology scores are replaced by the carried ones.
 - *Career (persists):* run number, retirements, lifetime totals (credits earned, shipments,
   days, buildings built, research completed, launch pay as `trade_credits`), personal bests (longest run in days, most
   credits earned in a run, most shipments in a run), each axis's best ideology rank and best
   score, the ideology scores carried into the next run, each adversary's Attention and count
-  ([attention.md](attention.md)), the days spent in retirement gaps, peak power, career
+  and ATLAS's state (countdown, effects, Insight rate; [attention.md](attention.md)), the days spent in retirement gaps, peak power, career
   flags (the program instructions' unlocks and Programming among them), the program loadout library
   and its startup mark ([programs.md](programs.md)), ids researched (this timeline), owned and used, events seen, quests
   (side quests too) and sub-objectives completed, chain quests started (`started_quests`:
@@ -66,8 +66,9 @@ Tech's Fringe R11, ×0.6; 271), simulated one by one, in which only the slow sys
 `0.5^(1 / (half_life_days × ideology_half_life_mult))` each day ([ideology.md](ideology.md):
 what is left is `0.5^(gap_days / half-life)` of each score, more once Act 2 side quest 2.b Friends
 Everywhere lengthens the half-life), and each adversary's Attention decays day by day,
-its count then dropping to what the Attention still holds ([attention.md](attention.md));
-with the Cortex's Low profile it then clears whole. The career counts the gap's days. It is
+its count then dropping to what the Attention still holds, and ATLAS's effects fade day by
+day (his countdown stands still; [attention.md](attention.md)); with the Cortex's Low profile
+the Attention then clears whole. The career counts the gap's days. It is
 the one gap of every act: unseen at Act 1's end (no calendar yet), and from Act 2 on the same days
 move the calendar (a retirement costs five years, Matt's placeholder, one less with Serenity's talent). From the swarm's arrival (232, [arrival.md](arrival.md)) the gap is 0 days: a forced
 retirement brings the AI back online at once, nothing decays and the calendar holds.
@@ -93,8 +94,8 @@ retirement brings the AI back online at once, nothing decays and the calendar ho
    (`projects::grant_starting_research`, [research.md](research.md)).
 9. Derived resources and pads refreshed (processors from Data Centers, a pad per Launch Pad).
 10. Empty programs, every processor on Program A ([programs.md](programs.md)).
-11. Fresh markets: new noise, empty speculator pools, the first burst and rival dumps
-    scheduled ([demand.md](demand.md)).
+11. Fresh markets: new noise, empty speculator pools, the first burst's countdown rolled
+    ([demand.md](demand.md)).
 12. Boredom phase 1.
 13. The later acts' run start (`timeline::run_start`, [timeline.md](timeline.md)): a super
     timeline's carried resources (draft), then, while Bootstrap holds, the startup program

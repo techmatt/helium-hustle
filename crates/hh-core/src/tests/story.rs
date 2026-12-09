@@ -211,9 +211,9 @@ fn research_groups_reveal_by_this_runs_triggers() {
 
 /// Burnout is a story event, once a career: boredom's phase 2 fires it in the
 /// first run it is reached, never again, and Boredom Rising (phase 2 too) skips
-/// that run, firing in later ones; rivals draw no Attention in Act 1.
+/// that run, firing in later ones; ATLAS draws no Attention in Act 1.
 #[test]
-fn burnout_fires_once_a_career_and_rivals_wait_for_act_2() {
+fn burnout_fires_once_a_career_and_atlas_waits_for_act_2() {
     let r = rules();
     let mut g = r.new_game(1);
     let phase2 = r.p.boredom.phase_days[1];
@@ -230,10 +230,10 @@ fn burnout_fires_once_a_career_and_rivals_wait_for_act_2() {
     assert!(!g.run.events.contains_key("boredom_bites"), "once a career");
     assert!(g.run.events.contains_key("boredom_phase_2"), "a later run's phase-2 notice");
     crate::modules::attention::on_land(&r, &mut g, f("1000"));
-    assert_eq!(crate::modules::attention::attention(&g, "rivals"), Fx::ZERO);
+    assert_eq!(crate::modules::attention::attention(&g, "atlas"), Fx::ZERO);
     g.career.flags.insert("swarm_revealed".into());
     crate::modules::attention::on_land(&r, &mut g, f("1000"));
-    assert!(crate::modules::attention::attention(&g, "rivals") > Fx::ZERO);
+    assert!(crate::modules::attention::attention(&g, "atlas") > Fx::ZERO);
 }
 
 /// Boredom's daily growth waits for Burnout, once a career, and then runs from day 0 of

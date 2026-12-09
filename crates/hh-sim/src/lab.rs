@@ -592,6 +592,7 @@ fn economy_trace(
         fn acted(&mut self, p: &mut Player, agent: &dyn agents::Agent) {
             let note = agent.note();
             let trade = p.state().run.stats.trade_credits;
+            let tl = p.state().saga.timeline.as_ref().map(|t| format!(" (timeline {})", t.number));
             let v = p.view();
             if v.run != self.run {
                 self.run = v.run;
@@ -599,7 +600,7 @@ fn economy_trace(
                 self.owned.clear();
                 self.done = 0;
                 if self.only.is_none_or(|r| r == v.run) {
-                    let _ = writeln!(self.out, "\n## Run {}", v.run);
+                    let _ = writeln!(self.out, "\n## Run {}{}", v.run, tl.unwrap_or_default());
                 }
             }
             let mut bought: Vec<String> = Vec::new();
@@ -645,6 +646,32 @@ fn economy_trace(
                     v.run_stats.credits_earned.floor_int(),
                     if starved.is_empty() { "-".to_string() } else { starved.join(", ") },
                 );
+                // 306: ATLAS once met: his Attention, the ask and the rate, the last settled
+                // day (paid of asked, the rise and what the payment took off), his countdown.
+                if let Some(a) = &v.atlas {
+                    let s = &a.settled;
+                    let _ = writeln!(
+                        self.out,
+                        "           atlas: Attention {:.1}, ask {:.2}/d, rate {:.2}/d ({}), last account {} d paid {:.2} of {:.2}, rise {:.1}, held back {:.1}; timeline so far: paid {:.1} of {:.1} asked, rise {:.1}, held back {:.1}; next in {} d; land +{}, drain {:.1}/d, fracks {}",
+                        a.attention.to_f64(),
+                        a.ask.to_f64(),
+                        a.rate.to_f64(),
+                        if a.rate_set.is_some() { "set" } else { "the ask" },
+                        s.days,
+                        s.paid.to_f64(),
+                        s.ask.to_f64(),
+                        s.rise.to_f64(),
+                        s.lowered.to_f64(),
+                        a.tally.paid.to_f64(),
+                        a.tally.ask.to_f64(),
+                        a.tally.rise.to_f64(),
+                        a.tally.lowered.to_f64(),
+                        a.countdown.map_or("-".to_string(), |d| d.to_string()),
+                        a.land_rush.floor_int(),
+                        a.grid_drain.to_f64(),
+                        a.fracks.len(),
+                    );
+                }
             }
         }
         fn tick(&mut self, s: &mut Session) -> Result<(), String> {

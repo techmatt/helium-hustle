@@ -95,6 +95,11 @@ pub enum Action {
     SetExcessFunding {
         on: bool,
     },
+    /// (306) The daily Insight rate sent to ATLAS from new Insight; absent: follow his ask.
+    SetAtlasRate {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        rate: Option<Fx>,
+    },
     /// Voluntary retirement (once unlocked).
     Retire,
     /// A debug cheat (`cheat.rs`): marks the game as cheated for good.

@@ -31,6 +31,9 @@ returns, quest, event and timeline grants. Energy and boredom keep a hard cap
 building pass paid. A type run at `frac` in the partial pass leaves `active −
 floor(active × frac)` copies unpaid until a later day's pass pays them, so a Data Center short
 of energy costs its processor from the next day (production is scaled by `frac` the same day).
+Copies ATLAS's Lunar fracking holds off (the holding's `fracked`, at most its active) stay
+switched on but neither run nor count: on this page "active" means the running copies,
+active less fracked (`Holding::running`; [attention.md](attention.md), *ATLAS*).
 
 **Processors** are derived: after any building change (buy, sell, set active, a new run, a
 pass that changes how many are unpaid) the processors resource is set to the sum of working
@@ -42,11 +45,12 @@ ones' grants, paid or not (programs.md). Launch Pads owned and pads are matched
 switching off, the Lava-Tube Vault): [buildings.md](buildings.md).
 
 **Land.** The next land purchase costs
-`land_base_cost × land_cost_scaling ^ land_bought × land_cost_mult × R`
+`land_base_cost × land_cost_scaling ^ land_bought × land_cost_mult + rush`
 credits and gives `land_per_purchase × land_gain_mult` land, rounded down (the Lunar Land
-Grant's ×1.25, 271; `economy::land_gain`, every land gain), where `R` is `rival_land_price_mult` while any
-rival crew is here, else 1 ([attention.md](attention.md)). Each purchase raises the rivals'
-Attention by the land gained × `rival_per_land`, once Act 2 begins (`swarm_revealed`). `land_bought` counts this run's purchases.
+Grant's ×1.25, 271; `economy::land_gain`, every land gain), where `rush` is ATLAS's Land rush
+extra, fading ([attention.md](attention.md), *ATLAS*). Once Act 2 begins (`swarm_revealed`),
+each purchase, by hand or program, records the price paid (Land rush's size) and raises
+ATLAS's Attention by the land gained × `atlas_per_land`. `land_bought` counts this run's purchases.
 
 **Daily resolution**, over building types in content order, each type's active copies
 together, in two stages around the programs ([the day](README.md#the-day)): first the

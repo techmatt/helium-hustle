@@ -703,13 +703,9 @@ fn nearest_foe(rules: &Rules, units: &[Unit], i: usize, near: Near) -> Option<(u
         }
         // `seen2`'s factor on a group: 1 on humanity's big ships as the enemy sees them (the
         // grid's own positions, kept current, stand for the units').
-        Near::Grid(grid) => grid.nearest(!me.human, me.x, me.y, |big| {
-            if big && !me.human {
-                Fx::ONE
-            } else {
-                rules.cfg.field.screen
-            }
-        }),
+        Near::Grid(grid) => {
+            grid.nearest(!me.human, me.x, me.y, |big| if big && !me.human { Fx::ONE } else { rules.cfg.field.screen })
+        }
     };
     found.map(|(_, j)| (j, dist2(me, &units[j])))
 }

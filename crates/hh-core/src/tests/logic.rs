@@ -208,7 +208,9 @@ fn an_else_stands_only_after_an_if_or_its_body_once() {
 fn a_body_line_that_ran_today_keeps_its_outcome_when_its_if_turns_false() {
     let r = rules();
     let mut g = game(&r);
-    g.run.buildings.insert("data_center".into(), Holding { owned: 3, active: 3, bonus: 0, free: 0, unpaid: 0 });
+    g.run
+        .buildings
+        .insert("data_center".into(), Holding { owned: 3, active: 3, bonus: 0, free: 0, unpaid: 0, fracked: 0 });
     economy::refresh(&mut g);
     r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 3 }).unwrap();
     set(&mut g, "credits", "1000");
@@ -447,7 +449,9 @@ fn the_days_rate_reads_demand_all_through_a_brownout() {
     // after the store has drained.
     let r = rules();
     let mut g = game(&r);
-    g.run.buildings.insert("data_center".into(), Holding { owned: 6, active: 6, bonus: 0, free: 0, unpaid: 0 });
+    g.run
+        .buildings
+        .insert("data_center".into(), Holding { owned: 6, active: 6, bonus: 0, free: 0, unpaid: 0, fracked: 0 });
     economy::refresh(&mut g);
     let rate = |g: &GameState| g.run.day_net.get("energy").copied().unwrap_or(Fx::ZERO);
     r.advance(&mut g, 1);
@@ -473,7 +477,7 @@ fn unmet_demand_counts_only_on_the_input_that_ran_short() {
     // hand: its rate reads what was used, not a shortage.
     let r = rules();
     let mut g = game(&r);
-    g.run.buildings.insert("smelter".into(), Holding { owned: 4, active: 4, bonus: 0, free: 0, unpaid: 0 });
+    g.run.buildings.insert("smelter".into(), Holding { owned: 4, active: 4, bonus: 0, free: 0, unpaid: 0, fracked: 0 });
     economy::refresh(&mut g);
     set(&mut g, "energy", "0");
     set(&mut g, "regolith", "40");
@@ -701,7 +705,9 @@ fn the_unlock_is_a_career_first_kept_across_retirement() {
     r.advance(&mut g, 3);
     assert!(!programs::logic_unlocked(&g), "one processor");
     assert!(!r.view(&g).program_logic);
-    g.run.buildings.insert("data_center".into(), Holding { owned: 2, active: 2, bonus: 0, free: 0, unpaid: 0 });
+    g.run
+        .buildings
+        .insert("data_center".into(), Holding { owned: 2, active: 2, bonus: 0, free: 0, unpaid: 0, fracked: 0 });
     economy::refresh(&mut g);
     r.advance(&mut g, 1);
     assert!(programs::logic_unlocked(&g));

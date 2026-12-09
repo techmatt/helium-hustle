@@ -87,11 +87,8 @@ pub fn levers(r: &Rules, g: &GameState) -> Option<crate::state::FightLevers> {
     let t = g.saga.timeline.as_ref()?;
     let shipyard = crate::modifiers::modifier(r, g, "earth_production_mult");
     // Before Feed the Yards (299) launches give nothing, and their headroom isn't shown.
-    let launches = if launches_count(g) {
-        (Fx::ONE + r.p.scouts.launch_bonus_max) / launch_factor(r, g)
-    } else {
-        Fx::ONE
-    };
+    let launches =
+        if launches_count(g) { (Fx::ONE + r.p.scouts.launch_bonus_max) / launch_factor(r, g) } else { Fx::ONE };
     let ship_tech = ship_tech(r, g);
     Some(crate::state::FightLevers {
         alert_fill: fill(r, &t.swarm).min(Fx::ONE),

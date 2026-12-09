@@ -7,7 +7,7 @@ use crate::state::{Entry, Holding};
 use crate::{Action, GameState, Rules};
 
 pub(crate) fn own(g: &mut GameState, b: &str, n: u32) {
-    g.run.buildings.insert(b.into(), Holding { owned: n, active: n, bonus: 0, free: 0, unpaid: 0 });
+    g.run.buildings.insert(b.into(), Holding { owned: n, active: n, bonus: 0, free: 0, unpaid: 0, fracked: 0 });
     economy::refresh(g);
 }
 

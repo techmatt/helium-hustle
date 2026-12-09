@@ -208,7 +208,8 @@ function inSpan(n: number, s: Span): boolean {
  * the calendar (`calendarYear`) reaches its year in a timeline in its span; a fall beat at
  * each fall in its span (counted from the last redraw's `falls`); a scouts beat at each wave
  * in its span, once a timeline; a scout-kills beat at a kill in its span, once a career
- * (261: until played, each timeline in its span gets its own chance). Only in play: a load, a
+ * (261: until played, each timeline in its span gets its own chance); the ATLAS beat once a
+ * career, when the view first has him (306). Only in play: a load, a
  * scenario's start or a new game marks what has come as come, playing nothing. Under the
  * autopilot nothing plays and nothing counts as seen, but the occasion passes. A played
  * beat's id joins `t.scenes` (Story's Scenes lists it). */
@@ -250,6 +251,9 @@ function beatsDue(
       // Each scout Earth destroys this timeline, once; and a kill beat plays once a career
       // (261, Matt: the First Kill comes in whichever timeline first destroys a scout).
       for (let n = 1; n <= kills; n++) if (inSpan(n, tr.kills)) come(s, `t${timeline}k${n}`);
+    } else if (tr?.on === 'atlas_met' && v.atlas) {
+      // ATLAS met (306): once a career, from the first view that has him.
+      come(s, 'met');
     }
   }
   return due;

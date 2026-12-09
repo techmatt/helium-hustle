@@ -14,8 +14,10 @@ carries it on `quest`, `story` and `side_quests`; where it shows: rulings/story-
 *Quest pictures*). **Act scenes** (`content/scenes.json`, UI only): slides with an image
 stem and their own text or a quest story's paragraph, then an objective from a chain quest.
 A big beat in the same file has a `trigger` (a calendar year, or a wave of scouts
-([scouts.md](scouts.md)), within a span of timelines, or Earth's falls within a span) instead of an act and an
-objective, and may be one normal modal (`modal`). When they play: rulings/story-ui.md.
+([scouts.md](scouts.md)), within a span of timelines, Earth's falls within a span, a scout
+kill, or ATLAS met, `atlas_met`, once a career: his story card, `atlas_first`, draft text;
+[attention.md](attention.md)) instead of an act and an objective, and may be one normal
+modal (`modal`). When they play: rulings/story-ui.md.
 Act 2's scene (`act2`, 288): `a1_end1` to `a1_end4`, the draft `a1_retire` (its own image, 304),
 the Act 2 card, the draft `a2_wake` (image `a1_3`, kept by Matt's pick in 304), then the Countdown objective; the web
 skips the run summary for an `act1_end` retirement, which the scene tells. The
@@ -25,7 +27,8 @@ objective's path from content to the modal: [architecture.md](../architecture.md
 **Activity feed** (display: no rule reads it). The run keeps a feed of what happened, by
 day: each completed quest, earned achievement, completed project and bought research (the
 career log's lines), each fired non-silent one-off event, each shipment (good, cargo,
-credits), speculator burst (good, speculators added, speculators splashed onto the others), rival dump, and adversary arrival,
-drift and drive-out ([attention.md](attention.md)). At the end of each day
+credits), speculator burst (good, speculators added, speculators splashed onto the others), adversary arrival, drift and drive-out, ATLAS's
+meeting (`atlas_met`) and actions (`atlas_land_rush`, `atlas_grid_disruption`,
+`atlas_lunar_fracking`) ([attention.md](attention.md)). At the end of each day
 and after each action the oldest lines beyond `activity_kept` are dropped; a new run starts
 it empty. The view also gives each quest's countable progress beside its condition.

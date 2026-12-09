@@ -41,7 +41,7 @@ conditions' and rewards' numbers are content's (`content/events.json`).
 | 1.4 Full load | `qfull_load` | 1.3 | one launch carrying a full pad of He-3 | (teaches He-3, the claim's real export); the Launch Full Pads command | aligned |
 | 1.5 Supply Line | `qtrade` | 1.4 | credits from launches this run (from before the quest's start too) | nothing. Speculators arrive on their own (drawn by credits earned, [attention.md](rules/attention.md)) | draft |
 | 1.6 Friends in High Places | `qa_voice` | 1.5 | rank 5 on any ideology axis this run | on start, Geopolitical Intelligence (Fund, the Ideologies panel) and Programming (research, bought once for the career: the Programs view, the full editor; programs, Add to Program and loadouts are open from day 1); done, Overclock Protocols | draft |
-| 1.7 Deep Space Telescope | `qdeep_space_telescope` | 1.6 | the Deep Space Telescope global project (Act 1's capstone, four costs: Matt's numbers) | the run retires at once (`act1_end`); Act 2 on a fresh base: the `swarm_revealed` flag, the calendar (2120 in timeline 1), the Timeline view, Earth Tech, the rivals | draft |
+| 1.7 Deep Space Telescope | `qdeep_space_telescope` | 1.6 | the Deep Space Telescope global project (Act 1's capstone, four costs: Matt's numbers) | the run retires at once (`act1_end`); Act 2 on a fresh base: the `swarm_revealed` flag, the calendar (2120 in timeline 1), the Timeline view, Earth Tech, ATLAS | draft |
 | 1.a Big launch | `qbig_launch` (side) | the `speculators_seen` flag (beside 1.5) | one launch's pay past a threshold | for good: more launch pay (`shipment_credit_mult`) | draft |
 
 **Silent unlocks** (one-off events, re-applied from day 0 of every later run once seen; the
@@ -52,6 +52,7 @@ research they reveal waits for each run's own firing):
 | the first Research Lab | `research_lab_built` (flag `research_lab`) | each run: the Self-Maintenance and Extraction research (Regolith Processing, Panel Efficiency, Liquid Cooling: opens Run Simulations) |
 | Friends in High Places' start (1.6) | `a_voice_projects` (flag `a_voice`) | the Projects panel and Act 1's global projects: Conditional Logic (opens `if`) and Lunar Cartography |
 | speculators' arrival | `speculators_arrive` (flag `speculators_seen`) | the Adversaries panel; each run: the Market Analysis research group (Speculator Analysis opens Disrupt Speculators) |
+| ATLAS met (Act 2, flag `atlas_met`) | `atlas_arrives` | the Adversaries panel; each run: Threat Forecasting |
 
 **Burnout** is no quest: the first time boredom bites (its phase 2, once a career) the story
 event `boredom_bites` is a modal (one paragraph). In Act 1 boredom shows as a plain number
@@ -66,7 +67,8 @@ Placeholder choices (049), all for Matt to keep or replace:
   axis, one thing each: a rank-5 project, a rank-10 passive, 15 and 20 undesigned. The ranks
   between raise the axis's modifier `m` ([rules/ideology.md](rules/ideology.md), *Milestones*).
 - **Techniques.** Speculator disruption: *Disrupt Speculators*, open once Speculator Analysis
-  is researched, drives out one speculator per execution. Rivals (Act 2) have no counter.
+  is researched, drives out one speculator per execution. ATLAS (Act 2): appeasement, a daily Insight rate;
+  neutralizing him is Act 3+.
 - **Retirement.** None in Act 1 but its end's. A gap of `career.gap_days`, simulated day by
   day, the same in every act and unseen at Act 1's end (no calendar yet): ideology scores
   decay by a half-life (`ideology.half_life_days`, longer with 2.b) far shorter than the gap, so a run starts with a small share of the last

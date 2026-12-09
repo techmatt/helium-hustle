@@ -114,7 +114,7 @@ impl Econ {
         let d = Fx::ONE.mul_ratio(demand, 100);
         // A promoted good's expected demand, percent: the config's background with its
         // whole lift (`base_demand × (1 + promote_lift)`: what Promote reaches with the
-        // speculators and rivals countered), unless the `promoted` knob names one.
+        // speculators countered), unless the `promoted` knob names one.
         let promoted = promoted
             .unwrap_or_else(|| (dm.fx("base_demand") * (Fx::ONE + dm.fx("promote_lift"))).mul_int(100).floor_int())
             .max(demand);

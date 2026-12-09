@@ -47,13 +47,13 @@ beats, quest line, side quests and unlocks, and its pads.
   hand from its card. Load Launch Pads opens with the first pad. 1.5 never mentions
   speculators, who arrive on their own (playtest batch 1, 2026-11-25). *Default (095):* 1.6
   reads this run's rank.
-- **Burnout and rivals leave the line (2026-11-25).** Burnout: the first time boredom bites is
+- **Burnout and the rival AI leave the line (2026-11-25).** Burnout: the first time boredom bites is
   a modal story event (*default (095):* boredom's phase 2, once a career, `boredom_bites`);
   every forced retirement (Act 2 on) is a modal saying why the AI retired and that years
-  passed. Act 1 never mentions timelines. Rivals move to Act 2: none appear in
-  Act 1 (*default (095):* land draws rival Attention only once the swarm is revealed). They
-  have no counter (Matt, 266: Contest Claims removed, not an approved feature). Speculators are Act 1's
-  adversary.
+  passed. Act 1 never mentions timelines. The rival AI, ATLAS since 306, is Act 2's: he never
+  appears in Act 1 (*default (095):* land draws his Attention only once the swarm is
+  revealed). Contest Claims was removed, not an approved feature (Matt, 266); ATLAS's counter
+  is appeasement ([adversaries.md](adversaries.md)). Speculators are Act 1's adversary.
 - **Side quests give permanent rewards (2026-11-25, placeholders).** They outlive every reset,
   as completions do (goals and rewards' numbers: `content/events.json`). 1.a Big Launch: one
   big launch's pay; a launch-pay bonus. 2.a Full Cluster (Act 2 since 288): research 12

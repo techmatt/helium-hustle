@@ -297,7 +297,13 @@ mod tests {
         assert_eq!(short.items.len(), 2, "duplicates dropped, a short row names each");
         let long = row(
             "Used for",
-            vec![it("building", "a"), it("building", "b"), it("command", "c"), it("project", "d"), it("tile", "launch_pads")],
+            vec![
+                it("building", "a"),
+                it("building", "b"),
+                it("command", "c"),
+                it("project", "d"),
+                it("tile", "launch_pads"),
+            ],
         )
         .unwrap();
         let names: Vec<_> = long.items.iter().map(|i| i.name).collect();

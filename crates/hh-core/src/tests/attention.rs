@@ -2,7 +2,7 @@
 //! Disrupt, drifting away), bursts and their splash.
 
 use super::{f, rules};
-use crate::modules::attention::{attention, count, decay_day, gap_days, mark, ADVERSARIES, SPECULATORS};
+use crate::modules::attention::{attention, count, decay_day, gap_days, mark, ADVERSARIES, ENTITIES, SPECULATORS};
 use crate::state::Adversary;
 
 /// The gap's Attention decay is its days one by one, and the count drops to the
@@ -26,6 +26,8 @@ fn the_gap_decays_attention_by_its_days_and_trims_the_count() {
             gap_days(&r, &mut g, days);
             for &who in ADVERSARIES {
                 assert_eq!(attention(&g, who), attention(&by_day, who), "{start:?} for {days} days");
+            }
+            for &who in ENTITIES {
                 let n = count(&g, who);
                 assert!(n == 0 || attention(&g, who) >= mark(&r, who, n), "{who} keeps only what its Attention holds");
                 assert!(
@@ -43,13 +45,17 @@ fn an_adversary_stays_seen_once_it_has_arrived() {
     let seen =
         |g: &crate::state::GameState, who: &str| r.view(g).adversaries.iter().find(|a| a.id == who).unwrap().seen;
     let mut g = r.new_game(1);
-    assert!(!seen(&g, "rivals"));
-    g.career.adversaries.insert("rivals".into(), Adversary { attention: f("100000"), count: 1 });
-    assert!(seen(&g, "rivals"));
+    assert!(!seen(&g, SPECULATORS));
+    g.career.adversaries.insert(SPECULATORS.into(), Adversary { attention: f("100000"), count: 1 });
+    assert!(seen(&g, SPECULATORS));
     // A day on, their arrival event has happened: it keeps them seen after they leave.
     r.advance(&mut g, 1);
-    g.career.adversaries.remove("rivals");
-    assert!(seen(&g, "rivals") && !seen(&g, "speculators"));
+    g.career.adversaries.remove(SPECULATORS);
+    assert!(seen(&g, SPECULATORS));
+    // ATLAS has no count: his card is the view's `atlas`, there once he is met.
+    assert!(r.view(&g).atlas.is_none());
+    g.career.flags.insert(crate::modules::attention::atlas::MET_FLAG.into());
+    assert!(r.view(&g).atlas.is_some());
 }
 
 /// Credits worth `p` of speculator Attention, earned through the rules' credit path.
@@ -150,7 +156,7 @@ fn speculators_arrive_with_income_leave_by_disrupt_and_drift_away() {
     for m in g.run.markets.values_mut() {
         m.revenue = f("1000");
     }
-    g.run.next_burst_day = g.run.day;
+    g.run.burst_charge = crate::fx::Fx::from_int(g.run.burst_interval as i64);
     crate::modules::demand::bursts(&r, &mut g);
     assert_eq!(g.run.bursts, bursts, "no burst with zero speculators");
     assert!(g.run.markets.values().map(|m| m.speculators).zip(pools).all(|(a, b)| a <= b));
@@ -171,7 +177,7 @@ fn burst_with(count: u32, nationalist_high: bool) -> (crate::state::GameState, V
         m.speculators = crate::fx::Fx::ZERO;
     }
     g.run.markets.get_mut("he3").unwrap().revenue = f("1000");
-    g.run.next_burst_day = g.run.day;
+    g.run.burst_charge = crate::fx::Fx::from_int(g.run.burst_interval as i64);
     crate::modules::demand::bursts(&r, &mut g);
     let pools = g.run.markets.iter().map(|(k, m)| (k.clone(), m.speculators)).collect();
     (g, pools)
@@ -228,7 +234,7 @@ fn arbitrage_engines_drain_every_pool() {
     }
     let mut plain = g.clone();
     crate::modules::demand::update(&r, &mut plain);
-    let engines = crate::state::Holding { owned: 2, active: 2, bonus: 0, free: 0, unpaid: 0 };
+    let engines = crate::state::Holding { owned: 2, active: 2, bonus: 0, free: 0, unpaid: 0, fracked: 0 };
     g.run.buildings.insert("arbitrage_engine".into(), engines);
     crate::modules::demand::update(&r, &mut g);
     let working = g.working("arbitrage_engine") as i64;

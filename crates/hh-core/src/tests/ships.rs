@@ -45,8 +45,12 @@ fn the_ships_group_opens_with_earths_armada_and_each_completion_adds_a_ship_at_a
     let mut g2 = armada(&r);
     assert!(projects::unlocked(&r, &g2, picket), "open from Armada's start");
     // Only the classes Earth's yards build now: the starting ones (Picket, Cutter).
-    let open: Vec<&str> =
-        content().projects.iter().filter(|p| p.is_ship() && projects::unlocked(&r, &g2, p)).map(|p| p.id.as_str()).collect();
+    let open: Vec<&str> = content()
+        .projects
+        .iter()
+        .filter(|p| p.is_ship() && projects::unlocked(&r, &g2, p))
+        .map(|p| p.id.as_str())
+        .collect();
     assert_eq!(open, ["ship_picket", "ship_cutter"]);
     let price = projects::costs(&r, &g2, picket);
     let before = pickets(&g2);
@@ -80,7 +84,13 @@ fn a_ship_of_your_own_after_an_aegis_sends_the_strongest_other_open_class() {
     let t = g.saga.timeline.as_ref().unwrap();
     let n = t.swarm.ships.len();
     // AEGIS first (its row opened as if held).
-    std::sync::Arc::make_mut(&mut g.career.log).push(crate::state::LogEntry { tick: g.tick, run: 1, day: 0, kind: "project".into(), id: "aegis".into() });
+    std::sync::Arc::make_mut(&mut g.career.log).push(crate::state::LogEntry {
+        tick: g.tick,
+        run: 1,
+        day: 0,
+        kind: "project".into(),
+        id: "aegis".into(),
+    });
     projects::bonus_ship(&mut g);
     let t = g.saga.timeline.as_ref().unwrap();
     assert_eq!(t.swarm.ships.len(), n + 1);
@@ -108,9 +118,8 @@ fn excess_production_at_a_cap_funds_an_open_project_and_the_stock_stays_at_its_c
         g.run.today.produced.insert("titanium".into(), f(made));
         economy::clamp(&r, g);
     };
-    let paid = |g: &GameState| {
-        projects::progress(g, picket).and_then(|m| m.get("titanium")).copied().unwrap_or(Fx::ZERO)
-    };
+    let paid =
+        |g: &GameState| projects::progress(g, picket).and_then(|m| m.get("titanium")).copied().unwrap_or(Fx::ZERO);
     day(&mut g, "5");
     assert_eq!(g.amount("titanium"), cap, "the stock stays at its cap");
     assert_eq!(g.run.project_excess.keys().collect::<Vec<_>>(), ["ship_picket"], "the first open project needing it");
@@ -126,19 +135,24 @@ fn excess_production_at_a_cap_funds_an_open_project_and_the_stock_stays_at_its_c
     r.apply(&mut g, &Action::SetProjectRate { project: "ship_picket".into(), resource: "titanium".into(), rate })
         .unwrap();
     let cutter = content().project("ship_cutter").unwrap();
-    let cutter_paid = |g: &GameState| {
-        projects::progress(g, cutter).and_then(|m| m.get("titanium")).copied().unwrap_or(Fx::ZERO)
-    };
+    let cutter_paid =
+        |g: &GameState| projects::progress(g, cutter).and_then(|m| m.get("titanium")).copied().unwrap_or(Fx::ZERO);
     day(&mut g, "5");
     assert_eq!(paid(&g), f("7"));
     assert_eq!(cutter_paid(&g), f("3"), "the rest goes on down the list");
     assert_eq!(g.amount("titanium"), cap);
     // Funded projects first: the Picket (funded, on credits only) before the Cutter, though
     // the Cutter is open too.
-    r.apply(&mut g, &Action::SetProjectRate { project: "ship_picket".into(), resource: "titanium".into(), rate: Fx::ZERO })
-        .unwrap();
-    r.apply(&mut g, &Action::SetProjectRate { project: "ship_cutter".into(), resource: "credits".into(), rate: f("1") })
-        .unwrap();
+    r.apply(
+        &mut g,
+        &Action::SetProjectRate { project: "ship_picket".into(), resource: "titanium".into(), rate: Fx::ZERO },
+    )
+    .unwrap();
+    r.apply(
+        &mut g,
+        &Action::SetProjectRate { project: "ship_cutter".into(), resource: "credits".into(), rate: f("1") },
+    )
+    .unwrap();
     day(&mut g, "12");
     assert_eq!(cutter_paid(&g), f("3") + most, "the funded Cutter first, up to its most a day");
     assert_eq!(paid(&g), f("9"), "then the Picket from the top: what is left");

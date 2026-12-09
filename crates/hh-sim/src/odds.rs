@@ -40,7 +40,8 @@ pub struct Start {
 /// from an earlier revision still load (`BattleStart` itself refuses unknown fields).
 fn read_starts(text: &str) -> Result<Vec<Start>, serde_json::Error> {
     // `endless` (299) serializes only when set: the mock sets it so it counts as known.
-    let known = serde_json::to_value(BattleStart { endless: true, ..BattleStart::mock(Vec::new(), hh_core::Fx::ONE, 0) })?;
+    let known =
+        serde_json::to_value(BattleStart { endless: true, ..BattleStart::mock(Vec::new(), hh_core::Fx::ONE, 0) })?;
     let known = known.as_object().map(|o| o.keys().cloned().collect::<Vec<_>>()).unwrap_or_default();
     let mut raw: Vec<serde_json::Value> = serde_json::from_str(text)?;
     let mut dropped = std::collections::BTreeSet::new();

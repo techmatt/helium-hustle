@@ -6,7 +6,7 @@ use super::{revealed, rules};
 use crate::content::{content, panel_texts};
 use crate::driver::{play, Policy};
 use crate::modules::{economy, programs};
-use crate::view::{View, ResourceHelp};
+use crate::view::{ResourceHelp, View};
 use crate::{GameState, Session};
 
 /// Every item a card's rows name is met in `g`: a shown building or command, a shown tile,
@@ -27,7 +27,11 @@ fn all_met(g: &GameState, v: &View) {
                     "action" | "day" => true,
                     k => panic!("{}: an unknown item kind {k}", h.id),
                 };
-                assert!(met, "{}'s {} row names {} ({}) before it is met, tick {}", h.id, row.label, i.name, i.kind, g.tick);
+                assert!(
+                    met,
+                    "{}'s {} row names {} ({}) before it is met, tick {}",
+                    h.id, row.label, i.name, i.kind, g.tick
+                );
             }
         }
     }
@@ -45,8 +49,21 @@ fn names(h: &ResourceHelp, label: &str) -> Vec<String> {
 fn every_listed_resource_tile_and_term_has_its_help_text() {
     let has = |id: String| assert!(panel_texts().iter().any(|p| p.id == id), "panels.json has no {id}");
     for res in [
-        "energy", "processors", "credits", "land", "boredom", "boredom_capped", "regolith", "ice", "he3", "titanium",
-        "circuits", "propellant", "science", "earth_tech_points", "insight",
+        "energy",
+        "processors",
+        "credits",
+        "land",
+        "boredom",
+        "boredom_capped",
+        "regolith",
+        "ice",
+        "he3",
+        "titanium",
+        "circuits",
+        "propellant",
+        "science",
+        "earth_tech_points",
+        "insight",
     ] {
         has(format!("resource_help.{res}"));
     }

@@ -50,8 +50,7 @@ impl Content {
                 (1..=crate::battle::shipped().cfg.waves.list.len()).contains(&(*wave as usize))
             }
             Condition::AllNow { all } => {
-                !all.is_empty()
-                    && all.iter().all(|c| !matches!(c, Condition::AllOf { .. }) && self.condition_ok(c))
+                !all.is_empty() && all.iter().all(|c| !matches!(c, Condition::AllOf { .. }) && self.condition_ok(c))
             }
             Condition::EarthBuilds { ship } => crate::battle::shipped().cfg.ship(ship).is_some(),
             Condition::TimelineLaunches { .. } | Condition::TalentsSpent { .. } | Condition::ShipBuilt => true,
@@ -72,7 +71,6 @@ impl Content {
             .chain(self.projects.iter().map(|b| &b.id))
             .chain(self.achievements.iter().map(|b| &b.id))
             .chain(self.achievement_rows.iter().map(|b| &b.id))
-            .chain(self.rivals.iter().map(|b| &b.id))
             .chain(self.earth_tech.iter().map(|b| &b.id))
             .chain(self.earth_tech.iter().flat_map(|b| b.parts.iter().flatten().map(|p| &p.id)))
             .chain(self.earth_tech_tracks.iter().map(|b| &b.id))
@@ -256,7 +254,8 @@ impl Content {
                 grants(&e.on_start) && (e.on_start.is_empty() || e.is_chain()),
                 format!("{w}: on_start takes grants, on chain quests"),
             );
-            let completes = e.on_complete.iter().all(|u| matches!(u, Unlock::BonusShip) || grants(std::slice::from_ref(u)));
+            let completes =
+                e.on_complete.iter().all(|u| matches!(u, Unlock::BonusShip) || grants(std::slice::from_ref(u)));
             need(
                 completes && (e.on_complete.is_empty() || !e.is_one_off()),
                 format!("{w}: on_complete takes grants and bonus_ship, on quests"),
@@ -447,10 +446,6 @@ impl Content {
             if let Condition::FlagSet { flag } = &p.unlock {
                 need(set.contains(flag.as_str()), format!("project {:?}: nothing sets flag {flag:?}", p.id));
             }
-        }
-        for r in &self.rivals {
-            need(res(&r.good), format!("rival {:?}: unknown good", r.id));
-            need(r.interval_min <= r.interval_max, format!("rival {:?}: interval", r.id));
         }
         // Nav tiles: unique ids, real buildings, and every panel an event
         // enables has the tile it shows.

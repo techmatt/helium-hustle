@@ -107,7 +107,8 @@ const block = (name) => {
   const b = icons.slice(at);
   return Object.fromEntries([...b.slice(0, b.indexOf('};')).matchAll(/^\s+(\w+): '(#[0-9a-f]{6})',$/gm)].map((m) => [m[1], m[2]]));
 };
-export const RIVAL_COLORS = block('RIVAL_COLORS');
+// 306 removed the draft rivals and their chips: no RIVAL_COLORS map is left to read.
+export const RIVAL_COLORS = icons.includes('const RIVAL_COLORS') ? block('RIVAL_COLORS') : {};
 export const NAV_COLORS = {
   buildings: '#4aa3f0', commands: '#f0a020', launch_pads: '#f08c1e', research: '#8a5cf0', projects: '#2ecc71',
   ideologies: '#e84c4c', adversaries: '#c93030', stats: '#66d0d0', story: '#f5d000', retirement: '#9b4dd6',

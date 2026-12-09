@@ -561,7 +561,11 @@ pub struct StopLosing {
 
 impl StopLosing {
     pub fn new(bar: f64, seeds: &[u64]) -> Self {
-        StopLosing { bar, best: std::sync::Mutex::new(seeds.iter().map(|&s| (s, 1)).collect()), stop: AtomicBool::new(false) }
+        StopLosing {
+            bar,
+            best: std::sync::Mutex::new(seeds.iter().map(|&s| (s, 1)).collect()),
+            stop: AtomicBool::new(false),
+        }
     }
 
     /// Seed `seed` can score no better than `score` now: stops every career once the mean of

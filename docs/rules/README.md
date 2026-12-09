@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **110** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **111** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -22,8 +22,8 @@ table is generated from `REGISTRY` and the baseline (`hh-sim params --write`; a 
 |---|---|---|---|
 | `boredom` | `phased` | [boredom.md](boredom.md) | Growth by phase of the run's day, the cap and forced retirement (none in Act 1). |
 | `economy` | `arc1` | [economy.md](economy.md), [buildings.md](buildings.md) | Resources, caps, buildings and their daily resolution, land; prices, buying, selling, switching off (buildings.md). |
-| `demand` | `arc1` | [demand.md](demand.md) | Demand per tradeable good: noise, speculators, rivals, saturation, Promote. |
-| `attention` | `entities` | [attention.md](attention.md) | **Draft** Each adversary's Attention and count of entities (speculators, crews): what draws them in and drives them out. |
+| `demand` | `arc1` | [demand.md](demand.md) | Demand per tradeable good: noise, speculators, saturation, Promote. |
+| `attention` | `entities` | [attention.md](attention.md) | **Draft** Each adversary's Attention and countdown: the speculators' count (what draws them in and drives them out), ATLAS's actions and appeasement. |
 | `programs` | `arc1` | [programs.md](programs.md), [programs-verbs.md](programs-verbs.md), [programs-readings.md](programs-readings.md), [programs-text.md](programs-text.md), [commands.md](commands.md) | Programs, processors, instructions (`if` blocks, `build`); verbs and the startup program (programs-verbs.md); conditions and readings (programs-readings.md); the text form (programs-text.md); running commands, overclocks (commands.md). |
 | `dream` | `flat` | [dream.md](dream.md) | What Dream does to boredom. |
 | `projects` | `drain` | [projects.md](projects.md), [projects-ships.md](projects-ships.md) | Projects scoped to a timeline or forever (none to a run), funded over time. |
@@ -51,9 +51,12 @@ counts it. Each tick, in this order (`Rules::tick`, `rules.rs`):
    bought, makes and relieves ([cheats.md](cheats.md); Sandbox freezes boredom and the
    calendar there).
 3. **Overclocks** past their last day expire (programs).
-4. **Adversaries**: each Attention decays and one entity may arrive or drift away
-   (attention), then **demand** decays its forces and is set for the day (demand).
-5. **Upkeep-free buildings** (Solar Panels) produce (economy).
+4. **Adversaries**: ATLAS's appeasement settles yesterday, each Attention decays, a
+   speculator may arrive or drift away, then ATLAS's day (his ask set; in Act 2 his effects
+   fade and his countdown runs, an action landing when it runs out) (attention); then
+   **demand** decays its forces and is set for the day (demand).
+5. **Upkeep-free buildings** (Solar Panels) produce (economy); then ATLAS's **Grid
+   disruption** drains energy, up to what is there (attention).
 6. **Programs** run, paid first: each processor one step (programs, with shipments,
    demand, ideology and dream for their commands' effects, economy for `build`).
 7. **Buildings that take upkeep** resolve on what is left: full passes, then partial
@@ -61,8 +64,8 @@ counts it. Each tick, in this order (`Rules::tick`, `rules.rs`):
    paid achievement row's daily credits (achievements).
 8. **Projects** drain their funding (projects).
 9. The **Mass Driver** loads and may launch, then **pads** cool down (shipments).
-10. **Speculator bursts and rival dumps** when due, landing only while their adversary is
-    present (demand); then Scout Study's science (earth_tech_rows).
+10. The **burst countdown** runs; a **speculator burst** when it runs out, landing only while
+    a speculator is here (demand); then Scout Study's science (earth_tech_rows).
 11. The day's **rate** per resource is kept for the Resources panel's per-day number (programs),
     then the **clamp**: what is over a cap first funds open projects
    ([projects-ships.md](projects-ships.md#excess-production)), then today's production past a cap is cut (a stock over its cap keeps what it
@@ -88,7 +91,8 @@ counts it. Each tick, in this order (`Rules::tick`, `rules.rs`):
 
 **Where each step lives** (`Rules::tick`'s calls; put a new rule beside its step's): 1
 `economy::fold_flow_average`, then `run.today` cleared; 2 `boredom::grow`, `cheat::tick`;
-3 `programs::expire_overclocks`; 4 `demand::update`; 5 `economy::produce_free`; 6
+3 `programs::expire_overclocks`; 4 `demand::update` (`attention::day` first); 5
+`economy::produce_free`, `attention::atlas::drain`; 6
 `programs::run`; 7 `economy::resolve`, `cortex::day`, `achievements::day`; 8
 `projects::drain`; 9 `shipments::driver_day`, `shipments::tick`; 10 `demand::bursts`,
 `earth_tech::scout_science`; 11 `programs::note_day_net`, `economy::clamp`; 12
@@ -107,8 +111,8 @@ the page of the module that takes them (`crates/hh-core/src/action.rs` has them 
 ## Content
 
 `content/*.json`, embedded in `hh-core`: resources (17), buildings (26), commands (25),
-research (29), events (40: twenty-two the quest chain, five side quests), projects (31), eight of them the Ships group's warship classes,
-achievements (30) in 5 rows (`achievement_rows.json`), wave achievements (3, `wave_achievements.json`), rivals (4), Earth Tech upgrades (41, `earth_tech*.json`), the Cortex
+research (30), events (40: twenty-two the quest chain, five side quests), projects (31), eight of them the Ships group's warship classes,
+achievements (30) in 5 rows (`achievement_rows.json`), wave achievements (3, `wave_achievements.json`), Earth Tech upgrades (41, `earth_tech*.json`), the Cortex
 (`cortex*.json`), the UI's nav tiles (`nav.json`, 19: when each panel's tile
 shows; display only) and the acts (`acts.json`, 5: each act's name and opening chain quest,
 [events.md](events.md); shown in Story; the act reached gates repelling the swarm,
@@ -123,7 +127,7 @@ resources `energy`, `credits`, `land`, `processors`, `boredom`, `science`;
 `retirement` panel; [research.md](research.md) the `research` panel, the flag `fast_speeds`;
 [programs.md](programs.md) the flags `programming`, `program_logic`, `logic_if`, `bootstrap`, the projects `conditional_logic` and `bootstrap` (the unlock cheat, `cheat.rs`);
 [boredom.md](boredom.md) the flag `burnout`; [attention.md](attention.md) the adversaries
-`speculators`, `rivals`; [ideology.md](ideology.md) the axes
+`speculators`, `atlas`, the flag `atlas_met`; [ideology.md](ideology.md) the axes
 and `nationalist_growth_mult`'s axis; [timeline.md](timeline.md) the flag `swarm_revealed`,
 `tachyon`, the project `dyson_sphere`, the flag `vault`;
 [cortex.md](cortex.md) `insight`, the flag `introspect`, `insight_yield_mult` (`humanist`);
@@ -142,7 +146,8 @@ in `i128` and floors once to 10^-6, so 1.15^2 is 1.3225, not the float floor 1.3
 serves every whole power in play (cost curves, land, ideology ranks and modifier, boredom's
 escalation, speculator bursts, talent points). A negative power is `1 / x^|n|`, floored once. Only fractional
 powers use floats, through `libm` (`crate::math`): boredom resilience (0.995^(days/400)), the
-retirement gap's daily ideology decay (0.5^(1/365)) and Epiphany's fade (0.75^(days/365)).
+retirement gap's daily ideology decay (0.5^(1/365)), Epiphany's fade (0.75^(days/365)) and
+ATLAS's effects' daily fade ((1 − yearly share)^(1/(days_per_year × slow)), attention).
 
 ## Modifiers
 

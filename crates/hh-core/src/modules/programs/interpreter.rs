@@ -293,6 +293,32 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
         Reading::Speculators => {
             Some(Fx::from_int(i64::from(crate::modules::attention::count(g, crate::modules::attention::SPECULATORS))))
         }
+        Reading::Countdown { adversary } => {
+            let days = if adversary == crate::modules::attention::ATLAS {
+                crate::modules::attention::atlas::countdown(r, g).filter(|_| crate::modules::attention::atlas::met(g))
+            } else {
+                Some(crate::modules::demand::burst_countdown(r, g))
+            };
+            days.map(|d| Fx::from_int(i64::try_from(d).unwrap_or(i64::MAX)))
+        }
+        Reading::AtlasAsk => crate::modules::attention::atlas::met(g).then(|| crate::modules::attention::atlas::ask(g)),
+        Reading::AtlasNext { action } => {
+            (crate::modules::research::reveals_forecast(g) && crate::modules::attention::atlas::met(g)).then(|| {
+                let next = g.career.atlas.next.as_ref().map(|m| m.action.as_str());
+                if next == Some(action.as_str()) {
+                    Fx::ONE
+                } else {
+                    Fx::ZERO
+                }
+            })
+        }
+        Reading::BurstTarget { good } => crate::modules::research::reveals_forecast(g).then(|| {
+            if crate::modules::demand::burst_leader(g).as_deref() == Some(good.as_str()) {
+                Fx::ONE
+            } else {
+                Fx::ZERO
+            }
+        }),
     }
 }
 
@@ -477,7 +503,8 @@ fn act(
                 Some(Amount::N(k)) => k.min(owned),
                 _ => owned,
             };
-            if g.active(b) == want {
+            // The copies switched on (ATLAS's fracking holds some off without switching them).
+            if g.run.buildings.get(b).map_or(0, |h| h.active) == want {
                 return LineOutcome::Done;
             }
             ok(crate::modules::economy::set_active(g, b, want))
@@ -573,6 +600,21 @@ fn act(
             }
             g.run.retire_asked = true;
             LineOutcome::Ran
+        }
+        // 306: ATLAS's Insight rate, N% of today's ask (at most the most allowed); none: the ask.
+        Verb::PayAtlas => {
+            use crate::modules::attention::atlas;
+            if atlas::rate_blocker(g).is_some() {
+                return LineOutcome::Failed;
+            }
+            let want = match amount {
+                Some(Amount::N(k)) => Some(atlas::ask(g).mul_ratio(i64::from(k), PERCENT).min(atlas::max_rate(r, g))),
+                _ => None,
+            };
+            if g.career.atlas.rate == want {
+                return LineOutcome::Done;
+            }
+            ok(atlas::set_rate(r, g, want))
         }
         Verb::Fund => {
             let Some(p) = target.and_then(|id| content().project(id)) else {

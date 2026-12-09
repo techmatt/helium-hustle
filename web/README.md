@@ -104,7 +104,7 @@ hovered or opened.
 Earthrise, light (the default) or dark, picked in Options or the debug menu,
 remembered in `localStorage` `hh.theme` (`index.html` applies it before the first paint).
 The two share markup, layout and art; only the color tokens atop `src/style.css` differ,
-so switching moves nothing (e2e-checked). Chips (resources, axes, rivals) keep their true
+so switching moves nothing (e2e-checked). Chips (resources, axes, adversaries) keep their true
 colors in both; an ideology axis drawn as text uses its `axis-<id>` class, which has a
 readable variant per theme. `src/style.css` is one global namespace, so a view's classes
 carry its prefix (`space-`, `bt-`, `et-`, `kbeat-`): 250's `.beat-*` hit the Story view's.

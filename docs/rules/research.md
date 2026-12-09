@@ -63,6 +63,11 @@ count as bought from day 0 of every run while the project counts as completed ([
   `cargo_capacity_mult` ([shipments.md](shipments.md)).
 - `reveal_demand` (Market Awareness): the view shows each good's exact demand instead of
   a tier (display only, [demand.md](demand.md)).
+- `reveal_forecast` (Threat Forecasting, *Market Analysis*, a run's research like the
+  group's others; 306): each met adversary's next action and its target show beside its
+  countdown (ATLAS's rolled action and Lunar fracking's building; for speculators, the good
+  leading the burst draw so far), and programs' forecast readings answer
+  ([attention.md](attention.md), [programs-readings.md](programs-readings.md)).
 - `modifier` (`key`, `value`): multiplies the modifier `key` by `value`, one more source in
   the shared modifier framework ([README.md](README.md), *Modifiers*). Regolith Processing
   (100 science, category *Extraction*, visible once this run's Research Lab is built): `excavator_output_mult`
@@ -131,7 +136,7 @@ Every number is on the content rows: costs, visibility thresholds and effect val
 
 ## Content
 
-`content/research.json`: 29 rows (five opened by Earth Tech rows, 271: a `visible_when`
+`content/research.json`: 30 rows (five opened by Earth Tech rows, 271: a `visible_when`
 `earth_tech {tech}`, shown while the row is held; one with a `modifiers` effect, several
 keys at once: [earth_tech_rows.md](earth_tech_rows.md)), each with `cost`, optional `requires`, optional `effect`,
 `visible_when`, `reveal_when`, a `category` and a placeholder `description`. A group (a
@@ -142,7 +147,7 @@ but for Recreation Dome Blueprints and Grid Recalibration, revealed always, so s
 |---|---|
 | Blueprints, Political Influence, Programs, Overclock Algorithms, Program Analysis | always (their `visible_when` gates them) |
 | Self-Maintenance, Extraction, and Recreation Dome Blueprints | once a Research Lab is built this run (the silent one-off `research_lab_built` fired) |
-| Market Analysis | once speculators are present this run (the one-off `speculators_arrive` fired) |
+| Market Analysis | once speculators are present this run (the one-off `speculators_arrive` fired); Threat Forecasting alone also once ATLAS is met (`atlas_arrives` fired this run) |
 
 The *Blueprints* category comes first: Basic Blueprints (10 science, always visible; no quest asks for it) unlocks the Regolith
 Excavator, Smelter, Launch Pad and Storage Depot, Advanced Blueprints (20, visible once
@@ -154,7 +159,7 @@ Research Lab is built) the Recreation Dome, through those buildings' `requires`
 
 | When | Shows |
 |---|---|
-| Its group revealed | Regolith Processing, Panel Efficiency, Liquid Cooling (200 science, *Self-Maintenance*; no effect of its own: Run Simulations `requires` it, [commands.md](commands.md)), Market Awareness |
+| Its group revealed | Regolith Processing, Panel Efficiency, Liquid Cooling (200 science, *Self-Maintenance*; no effect of its own: Run Simulations `requires` it, [commands.md](commands.md)), Market Awareness, Threat Forecasting |
 | First retirement (flag `retired`; Act 1's end, so from Act 2's first run, 288) | Daydreaming (Dream Protocols) and Thought Experiments (300 science, *Self-Maintenance*: Theorize, [commands.md](commands.md)); Stress Tolerance and Efficient Dreaming once it is bought |
 | Quest 2.2 Artificial Cognition completed | Process Telemetry (above) |
 | Market Awareness bought | Speculator Analysis and Trade Promotion; Shipping Efficiency at 10 shipments |

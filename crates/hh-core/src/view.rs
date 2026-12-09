@@ -35,17 +35,17 @@ mod commands;
 mod cortex;
 mod earth_tech;
 pub mod effects;
+mod help;
 mod ideology_effects;
 mod keep;
 mod lab;
-mod help;
 mod nav;
 // The programs panel; the game's own programs module is `program_rules` here.
 mod programs;
 // The Projects panel; the game's own projects module is `modules::projects`.
+mod adversaries;
 mod projects;
 mod quests;
-mod rivals;
 mod saga;
 mod shown;
 mod stats;
@@ -57,6 +57,7 @@ pub use self::battle_summary::{summarize as battle_summary, BattleSummary, Earth
 pub use self::breakdown::{BreakdownView, FlowRow, ShortView};
 pub use self::cortex::{CortexView, NodeView, Pending, SetupSlot, TheoremView};
 pub use self::earth_tech::{EarthTechView, TechPartView, TrackView, UpgradeView};
+pub use self::help::{HelpItem, HelpRow, ResourceHelp};
 pub use self::ideology_effects::IdeologyEffect;
 pub use self::programs::{
     Choice, ClauseView, ConditionView, Light, LinesRun, ProgramStatus, ProgramView, ReadingView, VerbView,
@@ -65,7 +66,6 @@ pub use self::projects::{condition_text, ProjectDoneView, ProjectView};
 pub use self::saga::SagaView;
 pub use self::shown::Shown;
 pub use self::swarm::{AreaView, ScoutView, SwarmView, WarshipView};
-pub use self::help::{HelpItem, HelpRow, ResourceHelp};
 
 /// Text borrowed from the embedded content.
 pub type Text = &'static str;
@@ -492,19 +492,10 @@ pub struct WaveAchievementView {
 }
 
 #[derive(Debug, Clone, Serialize)]
-pub struct RivalView {
-    pub id: Text,
-    pub name: Text,
-    pub good: Text,
-    /// Dumps among the activity feed's kept lines (recent ones, not the run's total).
-    pub dumps_seen: u32,
-}
-
-#[derive(Debug, Clone, Serialize)]
 pub struct AdversaryView {
-    /// `speculators` or `rivals`.
+    /// `speculators` (ATLAS has his own [`AtlasView`]).
     pub id: Text,
-    /// How many of its entities (speculators, crews) are here.
+    /// How many of its entities (speculators) are here.
     pub count: u32,
     /// Its Attention, and the mark the next entity needs.
     pub attention: Fx,
@@ -521,6 +512,67 @@ pub struct AdversaryView {
     /// waiting on its presence has happened (display only: the UI hides what
     /// hasn't come yet).
     pub seen: bool,
+    /// (306) Days until its next action (the speculators' burst) at today's countdown speed.
+    pub countdown: u64,
+    /// Threat Forecasting is done this run, and what it forecasts: the good leading the
+    /// next burst's draw so far (none without shipment revenue since the last burst).
+    pub forecasting: bool,
+    pub forecast: Option<String>,
+}
+
+/// ATLAS, Act 2's rival AI (306, attention.md), once met in the career.
+#[derive(Debug, Clone, Serialize)]
+pub struct AtlasView {
+    pub attention: Fx,
+    /// Days until his next action at today's countdown speed.
+    pub countdown: Option<u64>,
+    /// Threat Forecasting is done this run; then his next action (`land_rush`,
+    /// `grid_disruption`, `lunar_fracking`) and its target (a building id).
+    pub forecasting: bool,
+    pub next_action: Option<Text>,
+    pub next_target: Option<String>,
+    /// His actions landed this timeline.
+    pub acted: u32,
+    /// His effects now: Land rush's extra on the land price, Grid disruption's drain a
+    /// day, each Lunar fracking's hold.
+    pub land_rush: Fx,
+    pub grid_drain: Fx,
+    pub fracks: Vec<FrackView>,
+    /// Today's ask, the rate in force (the player's, else the ask), the player's set rate
+    /// (absent: following the ask), the most the player may set; the open account's days
+    /// (before today), what new Insight has paid into it and what it still wants.
+    pub ask: Fx,
+    pub rate: Fx,
+    pub rate_set: Option<Fx>,
+    pub max_rate: Fx,
+    pub account_days: u32,
+    pub paid: Fx,
+    pub owed: Fx,
+    /// The last settled account with anything asked, paid or risen, and every settled
+    /// account this timeline summed.
+    pub settled: AtlasDayView,
+    pub tally: AtlasDayView,
+    /// Why the player can't share Insight now ("Complete Artificial Cognition ..."), if so.
+    pub rate_blocked: Option<Text>,
+}
+
+/// One Lunar fracking's hold: `copies` of `building` off for about `days` more.
+#[derive(Debug, Clone, Serialize)]
+pub struct FrackView {
+    pub building: String,
+    pub copies: u32,
+    pub days: u64,
+}
+
+/// One settled appeasement account of ATLAS's (or their sum): its days, the asks summed,
+/// the Insight paid, his Attention's rise and what the payment took off.
+#[derive(Debug, Clone, Serialize)]
+pub struct AtlasDayView {
+    pub days: u32,
+    pub ask: Fx,
+    pub paid: Fx,
+    pub rise: Fx,
+    pub lowered: Fx,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -713,9 +765,10 @@ pub struct View {
     pub project_done: Vec<ProjectDoneView>,
     /// The achievements grid (282): every row, shown or not, with its entries.
     pub achievements: Shown<AchievementsView>,
-    pub rivals: Shown<Vec<RivalView>>,
-    /// Each adversary's count, attention, odds and presence (attention.md).
+    /// Each entity adversary's count, attention, odds, presence and countdown (attention.md).
     pub adversaries: Shown<Vec<AdversaryView>>,
+    /// ATLAS (306), once met in the career.
+    pub atlas: Option<AtlasView>,
     /// Live overclocks, each named by its command (297: Stats showed the category's key).
     pub overclocks: Vec<OverclockView>,
     /// Every modifier key's value now (1 with no source).
@@ -763,7 +816,7 @@ pub struct View {
     /// Days in a player-facing year: dates show as years and days.
     pub days_per_year: i64,
     /// Display names by content id (resources, buildings, commands, research,
-    /// projects, achievements, rivals, Earth techs, and events by title). Content only, so
+    /// projects, achievements, Earth techs, and events by title). Content only, so
     /// built once.
     pub names: Shown<&'static BTreeMap<Text, Text>>,
 }
@@ -805,7 +858,6 @@ fn names() -> &'static BTreeMap<Text, Text> {
         c.achievements.iter().for_each(|x| name(&x.id, &x.name));
         c.achievement_rows.iter().for_each(|x| name(&x.id, &x.name));
         c.wave_achievements.iter().for_each(|x| name(&x.id, &x.name));
-        c.rivals.iter().for_each(|x| name(&x.id, &x.name));
         // An Earth Tech upgrade's Recent Activity line names it (165: its id showed).
         c.earth_tech.iter().for_each(|x| name(&x.id, &x.name));
         c.earth_tech.iter().flat_map(|x| x.parts.iter().flatten()).for_each(|x| name(&x.id, &x.name));
@@ -946,8 +998,8 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         event_texts: Shown::new(skip, "event_texts", || quests::event_texts(r, g)),
         project_done: self::projects::project_done(r, g),
         achievements: Shown::new(skip, "achievements", || stats::achievements(r, g)),
-        rivals: Shown::new(skip, "rivals", || rivals::rivals(g)),
-        adversaries: Shown::new(skip, "adversaries", || rivals::adversaries(r, g)),
+        adversaries: Shown::new(skip, "adversaries", || adversaries::adversaries(r, g)),
+        atlas: adversaries::atlas(r, g),
         // Only those the next day still applies: one whose last day has passed lingers in
         // state until the next tick drops it.
         overclocks: g.run.overclocks.iter().filter(|o| o.until_day > g.run.day).map(overclock_view).collect(),

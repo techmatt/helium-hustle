@@ -132,6 +132,9 @@ Act 1's end wakes any player. Looks are sparse past `hand_gap`, where the author
 `configs/sim/handsoff_loadout.txt` (the form: `agents/loadout.rs`; its tabs: the file's
 header), replaced when the rules or the best loadout change (then re-pin `HANDSOFF_PIN`).
 Each reset it loads the tabs through the library and seats processors by its `seat` line.
+Its loadout's runs are Act 2's (since 288), so Act 2's rules (ATLAS, 306) bite them: after
+such a change, `hh-sim trace experiments/handsoff.json --agents handsoff --seeds 1
+--retirements 5 --economy --run 2` shows run 2's wall before the full lane does.
 
 ## The planner (`planner/`)
 
@@ -142,7 +145,7 @@ defaults; no rollouts, 197). 188's standalone
 `planner` player is gone; its model stays. That page also holds the reference opening.
 
 **For Act 2 the player would need** (not built; planner.md, *Beyond Act 1*): each
-adversary's Attention as a state it forecasts (rival crews triple land's price); the run's
+adversary's Attention as a state it forecasts (ATLAS's Land rush raises land's price); the run's
 days left from the timeline's calendar and the swarm's clock, not boredom alone; a value
 for what a run leaves across a reset (Earth techs, the vault) in the search's career score
 (200 scores Act 1's runs); the later acts' quest conditions in its goal walk.

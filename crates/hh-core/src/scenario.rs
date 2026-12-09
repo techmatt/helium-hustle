@@ -61,7 +61,7 @@ pub struct Start {
     /// (the story beats done).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub events: Vec<String>,
-    /// Adversaries at the start (`speculators`, `rivals`): each one's Attention
+    /// Adversaries at the start (`speculators`, `atlas`): each one's Attention
     /// and count, kept in the career (give Attention past the count's mark,
     /// or they drift off).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -139,11 +139,6 @@ impl Scenario {
     pub(crate) fn apply_to(&self, g: &mut GameState) {
         g.tick = self.start.tick;
         g.run.day = self.start.tick;
-        // The run's schedules start from the scenario's day, not day 0.
-        g.run.next_burst_day += self.start.tick;
-        for d in g.run.rival_next.values_mut() {
-            *d += self.start.tick;
-        }
         for (r, &v) in &self.start.resources {
             g.run.resources.insert(r.clone(), v);
         }

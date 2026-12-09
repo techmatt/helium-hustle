@@ -2,7 +2,7 @@
 
 Each tradeable good ([shipments.md](shipments.md)) has a market whose **demand** scales what a
 launch pays. Demand is set once a day, after boredom grows and expired overclocks drop and
-before any building produces or program runs its commands; speculator bursts and rival dumps land after pads cool down
+before any building produces or program runs its commands; speculator bursts land after pads cool down
 ([the day](README.md#the-day)). So whatever commands do today (launches, Promote, Disrupt)
 shows in demand tomorrow.
 
@@ -12,7 +12,7 @@ shows in demand tomorrow.
 
 ```
 background = base_demand + noise(d)
-taken      = suppression(speculators) + rival_pressure
+taken      = suppression(speculators)
 promoted   = min(promote + coupling_fraction × (sum of the other goods' promote),
                  taken + promote_lift × background)
 raw        = background − taken + promoted − saturation
@@ -20,7 +20,7 @@ demand     = clamp(raw, min_demand, max(ceiling, min_demand))
 ```
 
 Promote is a counter that can also lift a little (Matt, 191): its term counts only up to
-what speculators and rivals are taking off the good, plus `promote_lift` (× the Cortex's `promote_lift_mult`) of the background.
+what speculators are taking off the good, plus `promote_lift` (× the Cortex's `promote_lift_mult`) of the background.
 It never offsets the player's own launch saturation, which comes off after that limit. The
 stored promote has no cap of its own: what is past the limit only lasts longer as it fades.
 
@@ -36,35 +36,40 @@ clamped to −1..1, times `noise_amplitude`. All fixed point; no floats.
 **Speculator suppression.** Each good has its own pool `n`:
 `suppression = speculator_max_suppression × n / (n + speculator_half_point)`. Pools have no cap.
 
-**Daily update**, before demand is set. First the adversaries' day (Attention decays, an
-entity may arrive or drift away: [attention.md](attention.md)); then, for every good:
+**Daily update**, before demand is set. First the adversaries' day (Attention decays, a
+speculator may arrive or drift away, ATLAS's day: [attention.md](attention.md)); then, for every good:
 
-1. Pool decay: `n −= n × speculator_decay + arbitrage_decay_per_engine × E`, floored
-   at 0, where `E` counts working (active, upkeep paid) buildings with the `speculator_decay` effect (Arbitrage Engine).
-2. `promote −= promote_decay`, `rival_pressure −= rival_decay`, `saturation −=
-   saturation_decay`, each floored at 0 (linear fades); then promote gains completed
-   projects' `demand_nudge` (the Broadcast Tower's 0.002; 271).
+1. Pool decay: `n −= n × speculator_decay / slow + arbitrage_decay_per_engine × E`, floored
+   at 0, where `slow` is the speculators' fade slowing (`min(speculator_fade_cap, 1 +
+   Attention / speculator_fade_attention)`, [attention.md](attention.md)) and `E` counts
+   working (active, upkeep paid) buildings with the `speculator_decay` effect (Arbitrage Engine).
+2. `promote −= promote_decay`, `saturation −= saturation_decay`, each floored at 0 (linear
+   fades); then promote gains completed projects' `demand_nudge` (the Broadcast Tower's
+   0.002; 271).
 
-**Speculator bursts.** A burst is due when the run day reaches the scheduled day. Its target
+**Speculator bursts** come on the speculators' countdown ([attention.md](attention.md)). Each
+day, after pads cool down, the countdown runs `speed = min(speculator_gap_cap, 1 + Attention /
+speculator_gap_attention)` countdown days (`burst_charge`); a burst is due once that reaches
+the interval rolled at the last burst (`burst_interval`). Its target
 is drawn (stream `speculators`) in proportion to each good's shipment revenue since the last
 burst (goods walked in id order). If no good has revenue, or no speculator is here
 ([attention.md](attention.md)), there is no burst: nothing is drawn, the counter does not move,
-revenue keeps adding up, and the next one is scheduled anyway. Otherwise the target's pool gains
+revenue keeps adding up, and the next countdown is rolled anyway. Otherwise the target's pool gains
 `add = size × burst_growth ^ bursts × count` (`count` the speculators here), `size` uniform in `burst_size_min`..`burst_size_max` and
 `bursts` the bursts so far this run. **Splash:** each other good, in id order, gains
 `add × splash_scale × u`, `u` uniform in `splash_share_min`..`splash_share_max` (stream
 `speculator_splash`, one draw per other good each burst) and `splash_scale = min(splash_max,
 splash_per_speculator × count)`; so one speculator splashes a little, many splash a lot, and the
 other markets move by different amounts. Then every good's revenue resets to 0. The Recent
-Activity line gives the target's gain and the splash in all. The next burst
-comes `floor(interval × speculator_burst_interval_mult)` days on (at least 1), the interval
-uniform in `burst_interval_min`..`burst_interval_max`. The first is scheduled at run start.
+Activity line gives the target's gain and the splash in all. Then the countdown starts again
+from 0, its interval `floor(interval × speculator_burst_interval_mult)` countdown days (at
+least 1), the interval uniform in `burst_interval_min`..`burst_interval_max` (stream
+`speculators`). The first is rolled at run start. The view's countdown is the days left at
+today's speed, `ceil((burst_interval − burst_charge) / speed)`.
 
-**Rivals.** Each rival dumps on its own good when its scheduled day arrives, if the rivals
-are present ([attention.md](attention.md)): the good's `rival_pressure` rises by the
-rival's `demand_hit`. Present or not, its next dump is drawn (stream
-`rivals`) uniform in its `interval_min`..`interval_max` days on. Each rival's first dump is
-scheduled at run start.
+**Burst forecast** (`demand::burst_leader`, for Threat Forecasting): the good with the most
+shipment revenue since the last burst (the first in id order on a tie), none without revenue.
+It leads the draw so far; the draw itself is by revenue share, so another good may still be hit.
 
 **Launch saturation.** Each launch of a good adds a draw uniform in
 `saturation_min`..`saturation_max` (stream `launch_saturation`) to its saturation, and the
@@ -83,9 +88,9 @@ pool is above 0, floored at 0. If every pool is 0, nothing happens; the command'
 spent. Each execution sets the career flag `used_disrupt_speculators` (the command's content
 `sets_flag`; it unlocks Speculator Dossier).
 
-**A new run** re-rolls every good's frequency and key, empties pools, rival pressure,
-saturation, promote and revenue, resets the burst count, schedules the first burst and every
-rival's first dump, and sets the day's demand.
+**A new run** re-rolls every good's frequency and key, empties pools, saturation, promote and
+revenue, resets the burst count, rolls the first burst's countdown (from 0), and sets the
+day's demand.
 
 **Display.** Until a research item with the `reveal_demand` effect (Market Awareness) is done
 this run, the view shows a tier, not the number:
@@ -129,9 +134,8 @@ commands they need their full cost. Loading priority, which Disrupt reads, is se
 | `arbitrage_decay_per_engine` | 1 | 0 to 1000 | Speculators each working (active, upkeep paid) Arbitrage Engine removes from every pool per day. |
 | `promote_effect` | 0.03 | 0 to 10 | Demand one Promote adds, before `promote_effectiveness_mult`. |
 | `promote_decay` | 0.001 | 0 to 10 | Promote effect lost per day. |
-| `promote_lift` | 0.2 | 0 to 10 | Share of a good's background demand (base_demand + noise) its promote term may add beyond what speculators and rivals take. |
+| `promote_lift` | 0.2 | 0 to 10 | Share of a good's background demand (base_demand + noise) its promote term may add beyond what speculators take. |
 | `promote_speculator_dampening` | 0.9 | 0 to 1 | A Promote multiplies its good's speculator pool by this. |
-| `rival_decay` | 0.003 | 0 to 10 | Rival pressure lost per day. |
 | `saturation_min` | 0.1 | 0 to 10 | Least demand a launch takes from its good. |
 | `saturation_max` | 0.2 | 0 to 10 | Most demand a launch takes from its good. |
 | `saturation_decay` | 0.005 | 0 to 10 | Launch saturation lost per day. |
@@ -145,8 +149,7 @@ Load checks: one gain per octave with a positive sum, each `*_min` at most its `
 
 ## Content
 
-- `content/rivals.json`: one row per rival (`good`, `interval_min`, `interval_max`,
-  `demand_hit`). `content/commands.json`: `promote_*` (effect `promote`, its `good`) and
+- `content/commands.json`: `promote_*` (effect `promote`, its `good`) and
   `disrupt_speculators`. `content/buildings.json`: the `speculator_decay` effect marks a building
   as an Arbitrage Engine for the flat decay.
 
@@ -164,8 +167,6 @@ Load checks: one gain per octave with a positive sum, each `*_min` at most its `
   The engine uses 1-3.
 - Conflict: the Promote effect was 0.03 in both the command effect and `game_config`; the
   config's `promote_effect` is its one home.
-- Conflict: the handoffs say rivals "pick targets dynamically"; each data rival has a fixed
-  target good. The engine takes the data.
 - Candidate: `base_demand` 0.5, the handoffs' "average demand"; the data has none.
 - Candidate: noise is 4 octaves at x1, 2.137, 4.581, 9.719 weighted 1, 1/2, 1/4, 1/8 (config),
   gradients hashed from a per-good key drawn each run, all fixed point. The handoffs' demand
@@ -173,10 +174,10 @@ Load checks: one gain per octave with a positive sum, each `*_min` at most its `
 - Candidate: coupling gives a good `coupling_fraction` of the other goods' Promote effects.
 - Candidate: Promote adds 0.03 x `promote_effectiveness_mult`, fading 0.001 a day, and damps
   its good's pool by x0.9 (`promote_speculator_dampening` is named in the data with no formula).
-- Changed: the promote term is limited to what speculators and rivals take plus
+- Changed: the promote term is limited to what speculators take plus
   `promote_lift` of the background (Matt, 191; unlimited, one processor pinned demand at its
   ceiling). Undoing saturation and a larger lift are later upgrades, not built.
-- Candidate: rival pressure, launch saturation and promote fade linearly per day.
+- Candidate: launch saturation and promote fade linearly per day.
 - Candidate: a burst targets each good's shipment revenue since the last burst; no revenue,
   no burst.
 - Candidate: the demand tiers shown before Market Awareness use bounds 0.25/0.5/0.75 (config).

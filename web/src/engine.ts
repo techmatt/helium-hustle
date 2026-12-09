@@ -224,8 +224,15 @@ export type Reading =
         | 'year'
         | 'years_to_arrival'
         | 'alert_level'
-        | 'speculators';
-    };
+        | 'speculators'
+        | 'atlas_ask';
+    }
+  /** Days to an adversary's next action (306). */
+  | { kind: 'countdown'; adversary: 'speculators' | 'atlas' }
+  /** ATLAS's next action is this one (306, Threat Forecasting). */
+  | { kind: 'atlas_next'; action: string }
+  /** The good leading the speculators' burst draw is this one (306, Threat Forecasting). */
+  | { kind: 'burst_target'; good: string };
 
 /** `<reading> <cmp> <value>`: the right side is always a number. */
 export interface Clause {
@@ -251,7 +258,8 @@ export type Verb =
   | 'load_program'
   | 'assign_processors'
   | 'retire'
-  | 'fund';
+  | 'fund'
+  | 'pay_atlas';
 
 /** An `act` line's amount: N, or all. */
 export type Amount = { n: number } | 'all';
@@ -681,7 +689,9 @@ export type SceneTrigger =
   | { on: 'year'; year: number; timelines: Span }
   | { on: 'fall'; falls: Span }
   | { on: 'scouts'; waves: Span; timelines: Span }
-  | { on: 'scout_kills'; kills: Span; timelines: Span };
+  | { on: 'scout_kills'; kills: Span; timelines: Span }
+  /** ATLAS is met (306): once a career. */
+  | { on: 'atlas_met' };
 
 /** A scene (`content/scenes.json`, texts filled in). An act scene (`act`): its slides, then
  * its objective modal (`quest`'s numbered title, the summary's paragraphs, its goal and
@@ -1215,6 +1225,52 @@ export interface SagaView {
   chart_now: ChartSample | null;
 }
 
+/** ATLAS's next action (306). */
+export type AtlasAction = 'land_rush' | 'grid_disruption' | 'lunar_fracking';
+
+/** ATLAS (hh-core `view::AtlasView`, 306). */
+export interface AtlasView {
+  attention: Fx;
+  /** Days until his next action at today's countdown speed. */
+  countdown: number | null;
+  /** Threat Forecasting is done this run; then his next action and its target (a building id). */
+  forecasting: boolean;
+  next_action: AtlasAction | null;
+  next_target: string | null;
+  /** His actions landed this timeline. */
+  acted: number;
+  /** His effects now: Land rush's extra credits on the land price, Grid disruption's energy
+   * drained a day, each Lunar fracking's hold (`copies` of `building` off for `days` more). */
+  land_rush: Fx;
+  grid_drain: Fx;
+  fracks: { building: string; copies: number; days: number }[];
+  /** Today's ask (Insight a day), the rate in force, the player's set rate (null: following
+   * the ask), the most the player may set; the open account's days (before today), the
+   * Insight paid into it and what it still wants (it settles once paid up). */
+  ask: Fx;
+  rate: Fx;
+  rate_set: Fx | null;
+  max_rate: Fx;
+  account_days: number;
+  paid: Fx;
+  owed: Fx;
+  /** The last settled account with anything asked, paid or risen, and every settled account
+   * this timeline summed. */
+  settled: AtlasAccount;
+  tally: AtlasAccount;
+  /** Why the player can't share Insight now, if so. */
+  rate_blocked: string | null;
+}
+
+/** One settled appeasement account of ATLAS's (or their sum). */
+export interface AtlasAccount {
+  days: number;
+  ask: Fx;
+  paid: Fx;
+  rise: Fx;
+  lowered: Fx;
+}
+
 /** hh-core's `View` (crates/hh-core/src/view.rs). */
 export interface View {
   tick: number;
@@ -1292,10 +1348,10 @@ export interface View {
   project_done: ProjectDoneView[];
   /** The achievements grid (282). */
   achievements: AchievementsView;
-  rivals: { id: string; name: string; good: string; dumps_seen: number }[];
-  /** Each adversary (docs/rules/attention.md): its count of entities (speculators, crews), its Attention, the mark the next
-   * entity needs, today's arrival and drift odds; `building`: the count is above 0 or one may arrive; `seen`: it has
-   * arrived at some point in the career. */
+  /** Each entity adversary (docs/rules/attention.md; the speculators): its count of entities, its Attention, the mark
+   * the next entity needs, today's arrival and drift odds; `building`: the count is above 0 or one may arrive; `seen`:
+   * it has arrived at some point in the career. `countdown`: days to its next action (306, the burst); `forecast`:
+   * with Threat Forecasting, the good leading the burst draw so far (null without shipments since the last burst). */
   adversaries: {
     id: string;
     count: number;
@@ -1306,7 +1362,12 @@ export interface View {
     present: boolean;
     building: boolean;
     seen: boolean;
+    countdown: number;
+    forecasting: boolean;
+    forecast: string | null;
   }[];
+  /** ATLAS, Act 2's rival AI (306), once met in the career (null before). */
+  atlas: AtlasView | null;
   /** Live overclocks, each named by its command (297). */
   overclocks: { name: string; bonus: Fx; until_day: number }[];
   modifiers: Record<string, Fx>;

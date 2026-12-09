@@ -312,14 +312,16 @@ pub fn grant_bonus(g: &mut GameState, id: &str, n: u32) {
     h.free += n;
 }
 
-/// The next land purchase's price in credits.
+/// The next land purchase's price in credits: the base × the step per purchase this run ×
+/// `land_cost_mult`, plus ATLAS's Land rush extra (306).
 pub fn land_price(r: &Rules, g: &GameState) -> Fx {
     let p = &r.p.economy;
-    let factor = land_step(r, g)
-        .pow_int(g.run.land_bought as i64)
-        .and_then(|f| f.checked_mul(modifier(r, g, "land_cost_mult")))
-        .and_then(|f| f.checked_mul(crate::modules::attention::land_price_mult(r, g)));
-    factor.and_then(|f| p.land_base_cost.checked_mul(f)).unwrap_or(Fx::MAX)
+    let factor =
+        land_step(r, g).pow_int(g.run.land_bought as i64).and_then(|f| f.checked_mul(modifier(r, g, "land_cost_mult")));
+    factor
+        .and_then(|f| p.land_base_cost.checked_mul(f))
+        .map(|v| v.saturating_add(crate::modules::attention::land_price_add(g)))
+        .unwrap_or(Fx::MAX)
 }
 
 /// Why Buy Land wouldn't apply now, if it wouldn't (the view's `can_buy_land`,
@@ -341,6 +343,7 @@ pub fn buy_land(r: &Rules, g: &mut GameState) -> Result<(), String> {
     g.track("land", LAND, land, Fx::ZERO);
     g.run.land_bought += 1;
     g.run.last_purchase = Some(g.run.day);
+    crate::modules::attention::atlas::on_land_price(g, price);
     crate::modules::attention::on_land(r, g, land);
     Ok(())
 }

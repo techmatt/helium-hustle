@@ -165,13 +165,7 @@ impl Grid {
     /// distance² from `(x, y)` (where it is, [`Grid::moved`]) scaled by `scale(group)`
     /// (`Sq::scaled`, as `seen2`). Rings
     /// of cells outward from `(x, y)`'s, until no unit beyond can match the best so far.
-    pub(super) fn nearest(
-        &self,
-        human: bool,
-        x: Fx,
-        y: Fx,
-        scale: impl Fn(bool) -> Fx,
-    ) -> Option<(i128, usize)> {
+    pub(super) fn nearest(&self, human: bool, x: Fx, y: Fx, scale: impl Fn(bool) -> Fx) -> Option<(i128, usize)> {
         let (px, py) = (x.steps(), y.steps());
         let (mx, my) = (self.index(px, self.x0, self.w), self.index(py, self.y0, self.h));
         let last = mx.max(self.w - 1 - mx).max(my).max(self.h - 1 - my);

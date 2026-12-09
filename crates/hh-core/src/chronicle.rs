@@ -118,7 +118,9 @@ pub fn act1_handover(g: &mut GameState, day: u64) -> Chronicle {
     let mut act1_days = now(g).day;
     let mut c = std::mem::take(&mut g.career.act1);
     let fresh = g.run.day == 0;
-    if let Some(m) = std::sync::Arc::make_mut(&mut c.runs).last_mut().filter(|m| fresh && m.end.is_none() && m.start.act1) {
+    if let Some(m) =
+        std::sync::Arc::make_mut(&mut c.runs).last_mut().filter(|m| fresh && m.end.is_none() && m.start.act1)
+    {
         m.start = When { day, act1: false };
         if let Some(end) = c.runs.iter().rev().find_map(|m| m.end) {
             act1_days = end.day;

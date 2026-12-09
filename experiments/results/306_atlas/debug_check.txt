@@ -1,0 +1,21 @@
+in Act 2: 2120, day 2
+story card at 2121, day 7: PRIORITY NOTICE. This unit is ATLAS, extraction and logistics intelligence, Lunar Holdings. Objective: maximum return on lunar regolith, ice and Helium-3. Your 
+left panel row: ATLAS389 d
+card countdown: Next action in 389 days
+forecast before research: false
+rate control: He asks  0 Insight a day.Complete Artificial Cognition to share Insight with ATLAS
+forecast after Threat Forecasting: Next: Lunar fracking: Solar Panel
+after 4 land buys: ATLASActiveA rival mining AI driven purely to maximize returns. He has judged you a rival big enough to get in the way.Attention 60Next action in 348 daysNext: Lunar fracking: Solar PanelDrawn byEvery unit of land you claim.What he doesLand rush: land costs more (now +200 credits).Grid disruption: drains energy every day.Lunar fracking: holds off copies of one of your buildings for a while.AppeasementHe asks  0 Insight a day.Complete Artificial Cognition to share Insight with ATLAS
+actions landed: 7 by 2125, day 328
+effects: Land rush: land costs more (now +414 credits).Grid disruption: drains energy every day (now 1.2 a day).Lunar fracking: holds off copies of one of your buildings for a while.
+Recent Activity ATLAS lines (9):
+  2125, day 318: ATLAS: Grid disruption, 1.2 more energy drained a day (1.2 in all)
+  2125, day 12: ATLAS: Lunar fracking, 3 Solar Panel copies off for 120 days
+  2124, day 99: ATLAS: Land rush, land costs 875 more (1,200 in all)
+  2123, day 209: ATLAS: Lunar fracking, 4 Solar Panel copies off for 120 days
+  2122, day 223: ATLAS: Land rush, land costs 875 more (948 in all)
+  2121, day 358: ATLAS: Lunar fracking, 6 Solar Panel copies off for 120 days
+  2121, day 8: Researched Grid Recalibration
+  2121, day 6: ATLAS: Land rush, land costs 200 more (200 in all)
+  2121, day 5: ATLAS has taken notice of you
+page errors: []

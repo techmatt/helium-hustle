@@ -524,6 +524,9 @@ pub fn research(item: &Research) -> Vec<EffectGroup> {
                 vec![EffectItem::new(None, Form::Num, *value, "Cargo a pad each Load", true)],
             )),
             ResearchEffect::RevealDemand => out.push(group("Markets", vec![EffectItem::name("Exact demand shown")])),
+            ResearchEffect::RevealForecast => {
+                out.push(group("Adversaries", vec![EffectItem::name("Next actions forecast")]))
+            }
             ResearchEffect::CareerFlag { flag } => out.extend(opened_by_flag(flag)),
             ResearchEffect::Modifier { key, value } => out.extend(modifier(key, *value)),
             ResearchEffect::Modifiers { values } => {

@@ -106,8 +106,8 @@ fn whole(x: Fx) -> i64 {
 ///   run began: a run's starting buildings don't count);
 /// - `fund_start:<project>` and `fund_end:<project>` (its funding rates go from all zero
 ///   to any nonzero, and back), `project_done:<project>` (each completion);
-/// - `adversary:<id>` and `adversary_gone:<id>` (speculators, rivals: present while
-///   their count of entities is above 0);
+/// - `adversary:<id>` and `adversary_gone:<id>` (speculators: present while
+///   their count of entities is above 0; ATLAS: once met);
 /// - `fired:<event>`, a one-off event firing this run (`speculators_arrive`,
 ///   `boredom_phase_3`; quests are `quest_*`);
 /// - `rank:<axis>:<n>`, an axis's ideology rank changing;

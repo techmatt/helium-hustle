@@ -38,6 +38,8 @@ def block(theme):
 
 def chipmap(name):
     m = re.search(r"const %s[^{]*\{(.*?)\};" % name, ICONS, re.S)
+    if not m:  # 306 removed RIVAL_COLORS with the draft rivals
+        return {}
     return dict(re.findall(r"^\s*'?([\w -]+?)'?:\s*'(#[0-9a-fA-F]{6})'", m.group(1), re.M))
 
 

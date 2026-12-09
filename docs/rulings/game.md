@@ -4,7 +4,8 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 Programs have their own part ([programs.md](programs.md)); boredom and ideology theirs
 ([boredom.md](boredom.md)); projects, bonuses and retirement theirs
 ([projects.md](projects.md)); Act 1's quest line, unlocks and pads theirs ([act1.md](act1.md));
-Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)).
+Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversaries theirs
+([adversaries.md](adversaries.md)).
 
 - **Pillars (locked).** Plans beat waiting: the game is solved by clever plans, manual early and
   programs later at high speed ("unlimited speed" is about 200x for now). Programs are the core
@@ -62,30 +63,7 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)).
   never see them (UI only). Placeholder story for every Act 1 beat lives only in content
   (`story` and `payoff` on the quest rows); docs point at it, never copy it. Matt's story
   pass comes much later.
-- **Adversaries are counts of entities (Matt, 2026-11-28; 155; candidate, design doc's
-  Adversaries tab, *Entities*).** An adversary is a count of concrete entities (speculators,
-  rival crews); zero is the goal. **The adversary value is called Attention everywhere
-  (Matt, 2026-12-05; 264)**: code, state, view, params, content, UI and docs, never
-  "pressure". It is the notice your success draws (credits draw speculators, land claims
-  draw rival crews), hidden from the tracker: it sets the odds of a new entity arriving (the formula
-  sets the odds, not the outcome). Entities act and stack (effects add; tiers are count
-  thresholds). Counters remove entities (Disrupt Speculators drives out one speculator), and
-  entities drift away on their own as Attention falls, in place of a decay number. A named
-  rival is the character who talks to you; its count is its agents ("Halcyon · 2 crews").
-  Open: arrival odds and drift as functions of Attention, per-entity effect sizes, count tiers.
-  *Defaults (155):* Attention decays proportionally; the n-th entity's mark is first ×
-  step^(n−1); a burst scales linearly with the count; the rival AIs share one count (crews)
-  and keep their one tier (dumps and the land price while any crew is here). All
-  placeholders ([rules/attention.md](../rules/attention.md)).
-- **Speculators scale with the economy and splash (Matt, 2026-11-28; 162).** Manageable at
-  typical early year-counts, critical late in a long run if ignored. Attention rises with
-  credits earned, not cargo. A plain count, "Speculators: N" everywhere (no "funds"), a pool
-  per market; "Speculators" is the noun for the count and the pool's units alike (Matt, 165). A burst adds its full size to its target and `size × splash_scale(count) × u`
-  to each other good (`u` per good), so the chart moves unpredictably; the scale is minor at
-  1, major when many pile up. Engines drain a flat amount from every pool a day; the counters
-  work on splashed pools unchanged. No Nationalist burst cancellation (never approved).
-- **Adversaries by act (Matt, Dec 6; 273).** Adversaries stay light in Act 2 and are a real
-  threat from Act 3.
+- **Adversaries** (their Attention, the speculators, adversaries by act, the countdown, Threat Forecasting, ATLAS): [adversaries.md](adversaries.md) (split in 306).
 - **Achievements and real time (Matt, Dec 6; 273).** An achievement may use real (wall-clock)
   time only as a rare exception, to check automation.
 - **The achievements grid (Matt, Dec 7; 282).** Rows of 6; a row pays its reward with at most

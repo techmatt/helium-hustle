@@ -60,7 +60,9 @@
 //!    nothing step). The Nationalist's tool is the Dome, a building (step 3).
 //! 6. **Cortex:** free talent points go along the table's path, each open node to full rank
 //!    (a split's part named after `#`, else its first), after learning the first Grand
-//!    Theorem its free Axioms buy.
+//!    Theorem its free Axioms buy. **ATLAS** (306): once his rate can be set, it pays
+//!    `appease`% of his ask while buying land (the land price rose since its last look in
+//!    the run), else follows the ask.
 //! 7. **Retirement:** once nothing has moved (buildings, research, project progress,
 //!    ideology scores, science on hand, Earth Tech sent) for `stale_days`. Labs and Fund
 //!    move those most looks, so in practice boredom ends most runs.
@@ -104,6 +106,7 @@ pub const KNOBS: &[&str] = &[
     "bar",
     "ships",
     "fringe",
+    "appease",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -204,6 +207,12 @@ pub struct Generalist {
     /// Fringe the only track ticked. Not strategy: a measuring switch (can it reach Fringe
     /// row 4 in one timeline?).
     fringe: bool,
+    /// ATLAS's Insight rate while it is buying land (306; `appease=N`, percent of his ask, 200
+    /// by default): the ask alone (the default rate) holds his Attention still only on the
+    /// day's rise paid for, so while land goes up fast it pays more to bring it down.
+    appease: u32,
+    /// The run and land price at the last look (306: rising within a run, it is buying land).
+    land_seen: (u32, Fx),
     income: Income,
     run: u32,
     /// The run day the progress signature last changed, and the signature.
@@ -250,6 +259,8 @@ impl Generalist {
                 .map(|b| b.id.as_str()),
             ships: k.get("ships", 0).clamp(0, 1000) as u32,
             fringe: k.get("fringe", 0) > 0,
+            appease: k.get("appease", 200).clamp(0, 400) as u32,
+            land_seen: (0, Fx::ZERO),
             income: Income::default(),
             run: 0,
             moved: (0, Vec::new()),
@@ -1113,6 +1124,25 @@ impl Generalist {
 
     /// Free talent points along the table's path ([`cases::cortex_path`]), then the first
     /// Grand Theorem its free Axioms pay for.
+    /// ATLAS's Insight rate (306): the ask (the default rate), and `appease`% of it while it
+    /// is buying land (the land price rose since the last look in this run), so his
+    /// Attention falls while the land it claims would raise it.
+    fn appease(&mut self, p: &mut Player) {
+        let v = p.view();
+        let land = (v.run, v.land_price);
+        let buying = land.0 == self.land_seen.0 && land.1 > self.land_seen.1;
+        self.land_seen = land;
+        let Some(a) = v.atlas.as_ref().filter(|a| a.rate_blocked.is_none()) else { return };
+        let want = if buying && a.ask > Fx::ZERO {
+            Some(a.ask.mul_ratio(i64::from(self.appease), 100).min(a.max_rate))
+        } else {
+            None
+        };
+        if a.rate_set != want {
+            let _ = p.apply(&Action::SetAtlasRate { rate: want });
+        }
+    }
+
     fn cortex(p: &mut Player) {
         let learn =
             p.view().cortex.as_ref().and_then(|cx| cx.theorems.iter().find(|t| t.can_learn).map(|t| t.id.to_string()));
@@ -1197,6 +1227,7 @@ impl Agent for Generalist {
         self.fund_project(p, &aim, target.as_deref());
         self.programs(p, &aim, target.as_deref());
         Self::cortex(p);
+        self.appease(p);
         self.target = target;
         // Retirement: nothing has moved for `stale_days`.
         let v = p.view();

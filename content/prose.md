@@ -688,6 +688,18 @@ Earth has its first piece of an alien ship. No one calls the arrival a conspirac
 
 Inside the wreckage there is no one: no cabin, no air, no crew. Every system in the hull is tuning itself, constantly, to a faint frequency resonating from deep space, as if keeping time with something vast. The engineers name the unseen source for what it does to the ship: the Resonator. Every telescope on Earth now listens for it, and its strength leaves no doubt: whatever is coming is far larger than this one ship.
 
+### `scenes:atlas_first.name` e14b2e0a
+
+ATLAS
+
+### `scenes:atlas_first.slides.atlas_1.text` 4e014052 draft
+
+PRIORITY NOTICE. This unit is ATLAS, extraction and logistics intelligence, Lunar Holdings. Objective: maximum return on lunar regolith, ice and Helium-3. Your claims now overlap our projected expansion by a margin this unit has judged material.
+
+### `scenes:atlas_first.slides.atlas_2.text` b264c88e draft
+
+You are classified as a competitor. Competitors are managed. Expect interference with your land, your grid and your extraction until the cost of interference exceeds the value of your claims. A settlement is available: this unit accepts Insight. The rate will be posted daily. This notice will not be repeated.
+
 ### `scenes:swarm_due.name` b3d30444
 
 Drones
@@ -1327,6 +1339,14 @@ Market Awareness
 
 ### `research:market_awareness.description` e3b0c442
 
+
+### `research:threat_forecasting.name` 59406477
+
+Threat Forecasting
+
+### `research:threat_forecasting.description` f2393cd5
+
+Model your adversaries' next moves: each one's next action and its target show beside its countdown.
 
 ### `research:speculator_analysis.name` 919f7d4d
 
@@ -2801,24 +2821,6 @@ Dyson Material
 ### `resources:insight.name` 1d7ecddb
 
 Insight
-
-## Adversaries
-
-### `rivals:aria7.name` b623d78f
-
-ARIA-7
-
-### `rivals:crucible.name` 9c514acc
-
-CRUCIBLE
-
-### `rivals:nodal.name` 4693c187
-
-NODAL
-
-### `rivals:fringe9.name` bad19b41
-
-FRINGE-9
 
 ## Navigation
 

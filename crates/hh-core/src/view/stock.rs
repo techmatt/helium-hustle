@@ -248,7 +248,11 @@ pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingVie
                 pausable: economy::pausable(b),
                 sellable: economy::sellable(g, b),
                 sell_blocked: Shown::new(skip, "sell_blocked", || {
-                    if h.owned > 0 { economy::sell_blocker(g, b) } else { None }
+                    if h.owned > 0 {
+                        economy::sell_blocker(g, b)
+                    } else {
+                        None
+                    }
                 }),
                 unlocked: economy::unlocked(g, b),
                 visible: economy::visible(g, b),

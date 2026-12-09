@@ -13,8 +13,9 @@ fn a_late_scenario_schedules_from_its_own_day() {
     )
     .unwrap();
     let g = r.start(1, Some(&s));
-    assert!(g.run.next_burst_day > 1000);
-    assert!(g.run.rival_next.values().all(|&d| d > 1000));
+    // 306: the burst countdown starts afresh with the run, whatever the scenario's day.
+    assert_eq!(g.run.burst_charge, crate::fx::Fx::ZERO);
+    assert!(g.run.burst_interval > 0);
 }
 
 #[test]

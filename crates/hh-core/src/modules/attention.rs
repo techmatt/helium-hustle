@@ -1,11 +1,15 @@
-//! **attention**: adversaries as counts of concrete entities (docs/rules/attention.md,
-//! draft). Each adversary has its Attention and a count of entities
-//! (speculators, rival crews), both kept in the career. Its driver raises the
-//! Attention (speculators: credits earned; rivals: land claimed), which falls by a
-//! fraction each day (and through the retirement gap). Each day one entity may
-//! arrive, with odds rising as the Attention passes the next entity's mark, or one
-//! may drift away, with odds rising as the Attention falls below the last one's. An
-//! adversary is present while its count is above zero. Counters remove entities.
+//! **attention**: the adversaries (docs/rules/attention.md, draft). Each adversary has its
+//! Attention, kept in the career, which its driver raises (speculators: credits earned;
+//! ATLAS: land claimed in Act 2) and which falls by a fraction each day (and through the
+//! retirement gap). Every adversary acts on a countdown: higher Attention runs it faster
+//! and slows how fast each action's effect fades, each up to a cap (306).
+//!
+//! The speculators are also a count of entities: each day one may arrive, with odds rising
+//! as the Attention passes the next one's mark, or one may drift away, with odds rising as
+//! the Attention falls below the last one's. Their action is the burst (demand.md).
+//! ATLAS, Act 2's rival AI, has no count: [`atlas`] holds his actions and his appeasement.
+
+pub mod atlas;
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
@@ -15,8 +19,11 @@ use crate::state::{Adversary, GameState};
 
 /// The adversaries, fixed ids (like the ideology axes).
 pub const SPECULATORS: &str = "speculators";
-pub const RIVALS: &str = "rivals";
-pub const ADVERSARIES: &[&str] = &[SPECULATORS, RIVALS];
+pub const ATLAS: &str = "atlas";
+/// Every adversary with an Attention: decay, the gap and Low profile walk this.
+pub const ADVERSARIES: &[&str] = &[SPECULATORS, ATLAS];
+/// The adversaries that are counts of entities (arrivals and drifts).
+pub const ENTITIES: &[&str] = &[SPECULATORS];
 
 /// The random stream for arrivals and departures.
 const ARRIVALS: &str = "adversaries";
@@ -32,19 +39,35 @@ pub static DEF: ModuleDef = ModuleDef {
             param("speculator_step", K::Fx, Some(("1", "100")), "draft: each next speculator's mark is the last one's times this"),
             param("speculator_arrive", K::Fx, Some(("0", "1000")), "draft: daily odds of a new speculator per unit of Attention past its mark, as a fraction of the mark"),
             param("speculator_drift", K::Fx, Some(("0", "1000")), "draft: daily odds a speculator drifts away per unit of Attention below the last one's mark, as a fraction of the mark"),
-            param("rival_per_land", K::Fx, Some(("0", "1000")), "draft: rival Attention per unit of land claimed"),
-            param("rival_decay", K::Fx, Some(("0", "1")), "draft: fraction of the rival Attention gone per day"),
-            param("rival_first", K::Fx, Some(("1", "100000000")), "draft: rival Attention the first crew needs (its mark)"),
-            param("rival_step", K::Fx, Some(("1", "100")), "draft: each next crew's mark is the last one's times this"),
-            param("rival_arrive", K::Fx, Some(("0", "1000")), "draft: daily odds of a new crew per unit of Attention past its mark, as a fraction of the mark"),
-            param("rival_drift", K::Fx, Some(("0", "1000")), "draft: daily odds a crew drifts away per unit of Attention below the last crew's mark, as a fraction of the mark"),
-            param("rival_land_price_mult", K::Fx, Some(("1", "1000")), "draft: land price multiplier while any rival crew is present"),
+            param("speculator_gap_attention", K::Fx, Some(("1", "100000000")), "draft: speculator Attention that runs the burst countdown one day faster per day (speed = min(gap_cap, 1 + Attention / this))"),
+            param("speculator_gap_cap", K::Fx, Some(("1", "100")), "draft: the most the speculator Attention speeds the burst countdown"),
+            param("speculator_fade_attention", K::Fx, Some(("1", "100000000")), "draft: speculator Attention that halves how fast pools fade, then a third... (slow = min(fade_cap, 1 + Attention / this))"),
+            param("speculator_fade_cap", K::Fx, Some(("1", "100")), "draft: the most the speculator Attention slows the pools' fade"),
+            param("atlas_per_land", K::Fx, Some(("0", "1000")), "placeholder: ATLAS's Attention per unit of land claimed in Act 2"),
+            param("atlas_decay", K::Fx, Some(("0", "1")), "placeholder: fraction of ATLAS's Attention gone per day"),
+            param("atlas_gap_attention", K::Fx, Some(("1", "100000000")), "placeholder: ATLAS's Attention per extra day his countdown runs each day (speed = min(gap_cap, 1 + Attention / this))"),
+            param("atlas_gap_cap", K::Fx, Some(("1", "100")), "placeholder: the most his Attention speeds his countdown"),
+            param("atlas_fade_attention", K::Fx, Some(("1", "100000000")), "placeholder: ATLAS's Attention per step his effects' fade slows (slow = min(fade_cap, 1 + Attention / this))"),
+            param("atlas_fade_cap", K::Fx, Some(("1", "100")), "placeholder: the most his Attention slows his effects' fade"),
+            param("atlas_interval_min", K::Int, Some(("1", "100000")), "placeholder: fewest countdown days between ATLAS's actions (at speed 1)"),
+            param("atlas_interval_max", K::Int, Some(("1", "100000")), "placeholder: most countdown days between ATLAS's actions (at speed 1)"),
+            param("atlas_land_rush_fade", K::Fx, Some(("0", "1")), "placeholder: share of Land rush's extra land price gone per year (at slow 1)"),
+            param("atlas_grid_drain_per_attention", K::Fx, Some(("0", "1000")), "placeholder: a Grid disruption's daily energy drain per unit of ATLAS's Attention"),
+            param("atlas_grid_fade", K::Fx, Some(("0", "1")), "placeholder: share of a Grid disruption's drain gone per year (at slow 1)"),
+            param("atlas_frack_copies_base", K::Fx, Some(("0", "1000")), "placeholder: copies Lunar fracking disables at 0 Attention (whole copies, rounded down)"),
+            param("atlas_frack_copies_per_attention", K::Fx, Some(("0", "1000")), "placeholder: more copies Lunar fracking disables per unit of ATLAS's Attention"),
+            param("atlas_frack_days", K::Fx, Some(("1", "100000")), "placeholder: days a Lunar fracking lasts (at slow 1)"),
+            param("atlas_frack_weights", K::IntMap, Some(("0", "1000")), "placeholder: the buildings Lunar fracking may target, each with its weight in the draw"),
+            param("atlas_backlog_days", K::Int, Some(("1", "1000")), "placeholder: days an appeasement account runs unpaid before it settles (Insight comes in lumps)"),
+            param("atlas_ask_per_attention", K::Fx, Some(("0", "1000")), "placeholder: Insight ATLAS asks each day per unit of his Attention"),
+            param("atlas_lower_per_insight", K::Fx, Some(("0", "1000000")), "placeholder: ATLAS's Attention one Insight paid past the ask takes off"),
+            param("atlas_rate_max_mult", K::Fx, Some(("1", "1000")), "placeholder: the most Insight rate the player may set, as a multiple of today's ask"),
         ],
-        rng: &[ARRIVALS],
+        rng: &[ARRIVALS, atlas::STREAM],
     }],
 };
 
-/// One adversary's numbers.
+/// The speculators' entity numbers.
 #[derive(Clone)]
 pub struct Kind {
     pub per_unit: Fx,
@@ -55,16 +78,25 @@ pub struct Kind {
     pub drift: Fx,
 }
 
-impl Kind {
-    fn new(mc: &ModuleConfig, prefix: &str, unit: &str) -> Kind {
+/// An adversary's countdown and fade numbers (306): the countdown runs `speed` days a
+/// day, `min(gap_cap, 1 + Attention / gap_attention)`; its effects fade `slow` times more
+/// slowly, `min(fade_cap, 1 + Attention / fade_attention)`.
+#[derive(Clone)]
+pub struct Timing {
+    pub gap_attention: Fx,
+    pub gap_cap: Fx,
+    pub fade_attention: Fx,
+    pub fade_cap: Fx,
+}
+
+impl Timing {
+    fn new(mc: &ModuleConfig, prefix: &str) -> Timing {
         let k = |s: &str| mc.fx(&format!("{prefix}_{s}"));
-        Kind {
-            per_unit: k(unit),
-            decay: k("decay"),
-            first: k("first"),
-            step: k("step"),
-            arrive: k("arrive"),
-            drift: k("drift"),
+        Timing {
+            gap_attention: k("gap_attention"),
+            gap_cap: k("gap_cap"),
+            fade_attention: k("fade_attention"),
+            fade_cap: k("fade_cap"),
         }
     }
 }
@@ -72,25 +104,25 @@ impl Kind {
 #[derive(Clone)]
 pub struct Params {
     pub speculators: Kind,
-    pub rivals: Kind,
-    pub rival_land_price_mult: Fx,
+    pub speculator_timing: Timing,
+    pub atlas: atlas::Params,
 }
 
 impl Params {
     pub fn new(mc: &ModuleConfig) -> Result<Params, String> {
+        let k = |s: &str| mc.fx(&format!("speculator_{s}"));
         Ok(Params {
-            speculators: Kind::new(mc, "speculator", "per_credit"),
-            rivals: Kind::new(mc, "rival", "per_land"),
-            rival_land_price_mult: mc.fx("rival_land_price_mult"),
+            speculators: Kind {
+                per_unit: k("per_credit"),
+                decay: k("decay"),
+                first: k("first"),
+                step: k("step"),
+                arrive: k("arrive"),
+                drift: k("drift"),
+            },
+            speculator_timing: Timing::new(mc, "speculator"),
+            atlas: atlas::Params::new(mc)?,
         })
-    }
-}
-
-fn kind<'a>(r: &'a Rules, who: &str) -> &'a Kind {
-    if who == SPECULATORS {
-        &r.p.attention.speculators
-    } else {
-        &r.p.attention.rivals
     }
 }
 
@@ -107,21 +139,77 @@ pub fn attention(g: &GameState, who: &str) -> Fx {
     get(g, who).attention
 }
 
-/// How many of the adversary's entities are here now.
+/// How many of the adversary's entities are here now (ATLAS: always 0).
 pub fn count(g: &GameState, who: &str) -> u32 {
     get(g, who).count
 }
 
-/// The Attention the `n`-th entity needs (`n >= 1`): `first × step^(n−1)`.
+/// The adversary's countdown and fade numbers.
+pub fn timing<'a>(r: &'a Rules, who: &str) -> &'a Timing {
+    if who == SPECULATORS {
+        &r.p.attention.speculator_timing
+    } else {
+        &r.p.attention.atlas.timing
+    }
+}
+
+/// `min(cap, 1 + attention / per)`: a countdown's speed or a fade's slowing.
+fn factor(attention: Fx, per: Fx, cap: Fx) -> Fx {
+    // `per` is at least 1 (its range), so the quotient fits.
+    (Fx::ONE + attention.max(Fx::ZERO) / per).min(cap)
+}
+
+/// Countdown days the adversary's countdown runs today: `min(gap_cap, 1 + Attention /
+/// gap_attention)`.
+pub fn speed(r: &Rules, g: &GameState, who: &str) -> Fx {
+    let t = timing(r, who);
+    factor(attention(g, who), t.gap_attention, t.gap_cap)
+}
+
+/// How many times more slowly the adversary's effects fade today: `min(fade_cap, 1 +
+/// Attention / fade_attention)`.
+pub fn slow(r: &Rules, g: &GameState, who: &str) -> Fx {
+    let t = timing(r, who);
+    factor(attention(g, who), t.fade_attention, t.fade_cap)
+}
+
+/// Days until a countdown of `left` countdown days runs out at `speed`: `ceil(left /
+/// speed)`, at least 0.
+pub fn days_left(left: Fx, speed: Fx) -> u64 {
+    if left <= Fx::ZERO || speed <= Fx::ZERO {
+        return 0;
+    }
+    let q = left / speed;
+    let whole = q.floor_int();
+    let up = if Fx::from_int(whole) < q { whole + 1 } else { whole };
+    u64::try_from(up).unwrap_or(0)
+}
+
+/// The share of an effect left after a day that fades `yearly` of it a year at slowing
+/// `slow`: `(1 − yearly) ^ (1 / (days_per_year × slow))`.
+pub fn keep_day(r: &Rules, yearly: Fx, slow: Fx) -> Fx {
+    let days = Fx::from_int(r.p.economy.days_per_year) * slow.max(Fx::ONE);
+    if yearly <= Fx::ZERO || days <= Fx::ZERO {
+        return Fx::ONE;
+    }
+    crate::math::pow_frac((Fx::ONE - yearly).max(Fx::ZERO), Fx::ONE / days).unwrap_or(Fx::ZERO).min(Fx::ONE)
+}
+
+/// The Attention the `n`-th speculator needs (`n >= 1`): `first × step^(n−1)`.
 pub fn mark(r: &Rules, who: &str, n: u32) -> Fx {
-    let k = kind(r, who);
+    let _ = who;
+    let k = &r.p.attention.speculators;
     let up = k.step.pow_int(i64::from(n.saturating_sub(1))).unwrap_or(Fx::MAX);
     k.first.checked_mul(up).unwrap_or(Fx::MAX)
 }
 
-/// The adversary is present: at least one of its entities is here.
+/// The adversary is present: a speculator is here, or ATLAS has been met in the career.
 pub fn present(_r: &Rules, g: &GameState, who: &str) -> bool {
-    count(g, who) > 0
+    if who == ATLAS {
+        atlas::met(g)
+    } else {
+        count(g, who) > 0
+    }
 }
 
 /// `rate × gap / mark`, capped at 1: a day's odds (0 when the gap is not positive).
@@ -134,26 +222,29 @@ fn odds(rate: Fx, gap: Fx, mark: Fx) -> Fx {
     share.checked_mul(rate).unwrap_or(Fx::MAX).min(Fx::ONE)
 }
 
-/// Today's odds that one more entity arrives: rising as the Attention passes the
-/// next entity's mark.
+/// Today's odds that one more speculator arrives: rising as the Attention passes the
+/// next one's mark (0 for ATLAS).
 pub fn arrival_odds(r: &Rules, g: &GameState, who: &str) -> Fx {
+    if !ENTITIES.contains(&who) {
+        return Fx::ZERO;
+    }
     let a = get(g, who);
     let m = mark(r, who, a.count.saturating_add(1));
-    odds(kind(r, who).arrive, a.attention - m, m)
+    odds(r.p.attention.speculators.arrive, a.attention - m, m)
 }
 
-/// Today's odds that one entity drifts away: rising as the Attention falls below
-/// the last entity's mark (0 with none here).
+/// Today's odds that one speculator drifts away: rising as the Attention falls below
+/// the last one's mark (0 with none here, and for ATLAS).
 pub fn drift_odds(r: &Rules, g: &GameState, who: &str) -> Fx {
     let a = get(g, who);
-    if a.count == 0 {
+    if a.count == 0 || !ENTITIES.contains(&who) {
         return Fx::ZERO;
     }
     let m = mark(r, who, a.count);
-    odds(kind(r, who).drift, m - a.attention, m)
+    odds(r.p.attention.speculators.drift, m - a.attention, m)
 }
 
-fn add(g: &mut GameState, who: &str, v: Fx) {
+pub(crate) fn add(g: &mut GameState, who: &str, v: Fx) {
     let a = entry(g, who);
     a.attention = a.attention.saturating_add(v).max(Fx::ZERO);
 }
@@ -167,7 +258,8 @@ pub fn credit_factor(r: &Rules, g: &GameState) -> Fx {
 /// The production path for buildings, commands and launches, into
 /// [`GameState::produce`] (one-off grants such as a Cortex talent's go there directly). Credits earned also raise the
 /// speculator Attention; science first passes Earth Tech's funnel
-/// ([`super::earth_tech::funnel`]). Every credit the rules pay out passes here; the debug boost on it counts, the debug
+/// ([`super::earth_tech::funnel`]); new Insight first pays ATLAS's rate ([`atlas::pay`]).
+/// Every credit the rules pay out passes here; the debug boost on it counts, the debug
 /// cheat building's flat credits (`produce_unboosted`) don't.
 pub fn produce(r: &Rules, g: &mut GameState, source: &str, resource: &str, v: Fx) {
     let before = g.amount(resource);
@@ -176,6 +268,8 @@ pub fn produce(r: &Rules, g: &mut GameState, source: &str, resource: &str, v: Fx
     let v = if resource == super::economy::CREDITS { v * credit_factor(r, g) } else { v };
     // The Earth Tech funnel takes its share of science income first (earth_tech.md).
     let v = if resource == super::economy::SCIENCE { super::earth_tech::funnel(g, source, v) } else { v };
+    // 306: ATLAS's Insight rate is sent from new Insight before it reaches the stock.
+    let v = if resource == super::cortex::INSIGHT { atlas::pay(r, g, v) } else { v };
     g.produce(source, resource, v);
     if resource == super::economy::CREDITS {
         // What was actually added (the debug boost included), never below 0.
@@ -185,15 +279,16 @@ pub fn produce(r: &Rules, g: &mut GameState, source: &str, resource: &str, v: Fx
     }
 }
 
-/// The career flag that opens Act 2, where the rivals come in: before it,
-/// land claimed draws no rival Attention (attention.md).
-pub const RIVALS_FROM_FLAG: &str = super::timeline::REVEAL_FLAG;
+/// The career flag that opens Act 2, where ATLAS comes in: before it, land claimed
+/// draws no Attention (attention.md).
+pub const ATLAS_FROM_FLAG: &str = super::timeline::REVEAL_FLAG;
 
 /// `land` units of land were claimed.
 pub fn on_land(r: &Rules, g: &mut GameState, land: Fx) {
-    if g.career.flags.contains(RIVALS_FROM_FLAG) {
-        let v = land * r.p.attention.rivals.per_unit * growth_mult(r, g);
-        add(g, RIVALS, v);
+    if g.career.flags.contains(ATLAS_FROM_FLAG) {
+        let v = land * r.p.attention.atlas.per_land * growth_mult(r, g);
+        add(g, ATLAS, v);
+        atlas::on_rise(g, v);
     }
 }
 
@@ -209,10 +304,19 @@ pub fn growth_mult(r: &Rules, g: &GameState) -> Fx {
     m * (Fx::ONE - cut.mul_int(rank)).max(Fx::ZERO)
 }
 
+/// An adversary's daily Attention decay fraction.
+fn decay_of(r: &Rules, who: &str) -> Fx {
+    if who == SPECULATORS {
+        r.p.attention.speculators.decay
+    } else {
+        r.p.attention.atlas.decay
+    }
+}
+
 /// A day's share of an adversary's Attention that fades: its `decay` × the talents'
 /// `attention_decay_mult`, at most all of it.
 fn decay_share(r: &Rules, g: &GameState, who: &str) -> Fx {
-    (kind(r, who).decay * crate::modifiers::modifier(r, g, "attention_decay_mult")).min(Fx::ONE)
+    (decay_of(r, who) * crate::modifiers::modifier(r, g, "attention_decay_mult")).min(Fx::ONE)
 }
 
 /// One entity leaves (if any is here), with its activity line.
@@ -240,14 +344,16 @@ pub(crate) fn decay_day(r: &Rules, g: &mut GameState) {
     }
 }
 
-/// The day's adversary update (before demand is set): every Attention decays, then
-/// each adversary, in `ADVERSARIES` order, may gain one entity or lose one. One
-/// draw each a day whether or not anything can happen, so the stream's place never
-/// hangs on the state.
+/// The day's adversary update (before demand is set): ATLAS's appeasement settles
+/// yesterday, every Attention decays, then each entity adversary, in `ENTITIES` order,
+/// may gain one entity or lose one (one draw each a day whether or not anything can
+/// happen, so the stream's place never hangs on the state); then ATLAS's day: his effects
+/// fade and his countdown runs, his action landing when it runs out.
 pub fn day(r: &Rules, g: &mut GameState) {
+    atlas::settle(r, g);
     decay_day(r, g);
     let one = u32::try_from(Fx::ONE.steps()).expect("scale fits u32");
-    for &who in ADVERSARIES {
+    for &who in ENTITIES {
         let k = g.stream(ARRIVALS).below(one);
         let roll = Fx::ZERO.plus_steps(i64::from(k));
         let (arrive, drift) = (arrival_odds(r, g, who), drift_odds(r, g, who));
@@ -260,13 +366,18 @@ pub fn day(r: &Rules, g: &mut GameState) {
             leave(g, who, "adversary_left");
         }
     }
+    atlas::day(r, g);
 }
 
 /// `days` of the retirement gap: each Attention decays day by day (stopping once a
 /// day leaves it as it was), then each count drops to the entities its Attention
-/// still reaches the marks of (no draws in the gap).
+/// still reaches the marks of (no draws in the gap); ATLAS's Attention decays and his
+/// effects fade through it, a day of each in turn ([`atlas::gap_days`]).
 pub fn gap_days(r: &Rules, g: &mut GameState, days: u64) {
     for &who in ADVERSARIES {
+        if who == ATLAS {
+            continue;
+        }
         let d = decay_share(r, g, who);
         let a = entry(g, who);
         for _ in 0..days {
@@ -276,13 +387,16 @@ pub fn gap_days(r: &Rules, g: &mut GameState, days: u64) {
             }
             a.attention = next;
         }
-        let p = a.attention;
-        let mut n = get(g, who).count;
-        while n > 0 && p < mark(r, who, n) {
-            n -= 1;
+        if ENTITIES.contains(&who) {
+            let p = a.attention;
+            let mut n = get(g, who).count;
+            while n > 0 && p < mark(r, who, n) {
+                n -= 1;
+            }
+            entry(g, who).count = n;
         }
-        entry(g, who).count = n;
     }
+    atlas::gap_days(r, g, days);
 }
 
 /// Clears an adversary's Attention and count (both to zero).
@@ -290,11 +404,7 @@ pub fn clear(g: &mut GameState, who: &str) {
     g.career.adversaries.insert(who.to_string(), Adversary::default());
 }
 
-/// The land price factor from the adversaries (the rivals' while any crew is here).
-pub fn land_price_mult(r: &Rules, g: &GameState) -> Fx {
-    if present(r, g, RIVALS) {
-        r.p.attention.rival_land_price_mult
-    } else {
-        Fx::ONE
-    }
+/// The land price's addition from the adversaries: ATLAS's Land rush extra.
+pub fn land_price_add(g: &GameState) -> Fx {
+    g.career.atlas.land_rush
 }

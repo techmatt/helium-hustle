@@ -341,7 +341,29 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: Block) -> Result<(
                     .then_some(())
                     .ok_or_else(|| format!("{good:?} is not a traded good"));
             }
+            Reading::Countdown { adversary } => {
+                return super::attention::ADVERSARIES
+                    .contains(&adversary.as_str())
+                    .then_some(())
+                    .ok_or_else(|| format!("unknown adversary {adversary:?}"));
+            }
+            Reading::AtlasNext { action } => {
+                return super::attention::atlas::ACTIONS
+                    .contains(&action.as_str())
+                    .then_some(())
+                    .ok_or_else(|| format!("ATLAS has no action {action:?}"));
+            }
+            Reading::BurstTarget { good } => {
+                return r
+                    .p
+                    .shipments
+                    .base_values
+                    .contains_key(good)
+                    .then_some(())
+                    .ok_or_else(|| format!("{good:?} is not a traded good"));
+            }
             Reading::FreeProcessors
+            | Reading::AtlasAsk
             | Reading::FreeLand
             | Reading::IdlePads
             | Reading::DaysSincePurchase
@@ -486,6 +508,7 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
             let p = target.as_deref().and_then(|t| c.project(t))?;
             (!super::projects::unlocked(r, g, p)).then(|| format!("{} isn't open to funding", p.name))
         }
+        Op::Act { verb: Verb::PayAtlas, .. } => super::attention::atlas::rate_blocker(g).map(str::to_string),
         Op::Act { verb: v @ (Verb::LaunchPads | Verb::LoadPads), .. } => {
             pad_command(*v).filter(|x| !unlocked(g, x)).map(|x| format!("{} isn't unlocked this run", x.name))
         }
@@ -533,6 +556,7 @@ fn check_act(
         Verb::AssignProcessors => (target.is_none(), true, Takes::Required),
         Verb::Retire => (target.is_none(), false, Takes::No),
         Verb::Fund => (target.is_some_and(|p| c.project(p).is_some()), false, Takes::Optional),
+        Verb::PayAtlas => (target.is_none(), false, Takes::Optional),
     };
     // The verb as the player writes it (`assign processors`), not its Rust name.
     let what = verb_words(verb);
@@ -563,12 +587,17 @@ fn check_act(
         (Takes::No, Some(_)) => Err(format!("{what} takes no amount")),
         (Takes::Required, None) => Err(format!("{what} needs an amount")),
         (_, Some(Amount::N(0)))
-            if !matches!(verb, Verb::AssignProcessors | Verb::Fund | Verb::Run | Verb::SendScience) =>
+            if !matches!(
+                verb,
+                Verb::AssignProcessors | Verb::Fund | Verb::Run | Verb::SendScience | Verb::PayAtlas
+            ) =>
         {
             Err(format!("{what}: an amount of 0"))
         }
         (_, Some(Amount::All)) if verb == Verb::SetPads => Err(format!("{what}: up to N, not all")),
-        (_, Some(Amount::All)) if verb == Verb::SendScience => Err(format!("{what}: a percent, not all")),
+        (_, Some(Amount::All)) if matches!(verb, Verb::SendScience | Verb::PayAtlas) => {
+            Err(format!("{what}: a percent, not all"))
+        }
         _ => Ok(()),
     }
 }

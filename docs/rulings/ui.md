@@ -11,23 +11,26 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   card's market table wait for speculators' first burst in the run (093 default:
   per run), the Adversaries panel and Speculator Analysis for their first arrival in the
   career (the Arbitrage Engine waits for Market Awareness: Matt, 2026-11-26), and side quest 1.a, which names them, starts then too (once 1.5 is
-  reached). The Rival AIs' card waits for the rivals'
-  first arrival in the career (096 default: the view's `seen`, present now or their arrival
-  event seen). Projects never shows a locked card. No player-facing text names timelines before
+  reached). ATLAS's card and tracker row wait until he is met in the career (306 default:
+  his countdown first ran out). Projects never shows a locked card. No player-facing text names timelines before
   the swarm's reveal (1.7): the global projects' section reads "Global" until then.
 - **Adversaries view and tracker (Matt, 2026-11-28; 155).** One card per adversary seen in the
   career, kept (count 0) once seen: art, name, a one-line description in the story voice,
   status and count, an Attention bar with arrival and drift odds, what draws them ("every credit
-  you earn" since 162), what they do, and only the counters unlocked, never hints. The left
-  column has an Adversaries block under Ideology (icon, name, count) while a seen adversary's
-  count is above 0 or Attention is building (*default (155):* a new entity's odds above 0;
-  never for one unseen); a click opens the view. The speculators' portrait: Matt's pick 4,
+  you earn" since 162), what they do, and only the counters unlocked, never hints. Every
+  adversary's countdown is always shown (Matt, Dec 9; 306): on its card and in the left
+  column's Adversaries block under Ideology (icon, name, count, countdown), a row for each
+  seen adversary, count 0 included, and for ATLAS (his countdown, no count); with Threat
+  Forecasting the card shows the next action and target beside it. ATLAS's card adds his
+  effects and the appeasement control, an Insight-rate slider with "Match ask" (until the
+  Cortex is open, the requirement in its place: amendment #10402,
+  [adversaries.md](adversaries.md)). A click on a row opens the view. The speculators' portrait: Matt's pick 4,
   the huddle (`adversary_art_r2`; 160); an adversary without art shows the Adversaries nav
   painting. *Speculators'
   mood (Matt, 2026-11-28; 159):* not evil, day traders on Earth messing with your work (a busy,
   energetic trading floor, never sinister), leaning yellow/gold. *Adversary colors (Matt,
   2026-11-28):* never an ideology's (red, green, cobalt blue); 159's palette (160):
-  speculators gold, rivals violet, swarm cyan, a chip and a text token per theme
+  speculators gold, ATLAS violet (the rivals' before him, 306), swarm cyan, a chip and a text token per theme
   (`--adv-<id>`) on the card's name, Active status, Attention fill and the tracker's count.
   *Near colors (Matt, 2026-11-28):* 10+ adversaries will come, so close to another use
   (speculators' gold, kept research's ∞ gold) is fine, never identical: where two match
@@ -96,7 +99,7 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
 - **Icons (025-027).** One icon module, `web/src/ui/icons.tsx`, over
   `web/src/assets/{chips,nav,horizon}/`, so a new style swaps files only. Painterly nav icons
   (24 px beside the label, one nav layout above); the earthlight horizon; chip icons (color
-  square, knocked-out glyph, name as tooltip) for every resource, ideology axis and rival,
+  square, knocked-out glyph, name as tooltip) for every resource and ideology axis,
   everywhere they appear.
 - **Scope icons (2026-11-25).** A small corner icon on any card whose effect survives a
   retirement (projects and side-quest rewards; research has its own kept chip, below): **Legacy** survives a

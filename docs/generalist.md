@@ -58,6 +58,9 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
   place of the table's pick, its project funded first (`cases::FRINGE_FOCUS`), Fringe the
   only track ticked; 295's read of
   whether a Fringe-focused player reaches Fringe row 4 in one timeline.
+- **Appeases ATLAS** (306): once his rate can be set, it pays `appease`% of his ask (a knob,
+  0 to 400) while it is buying land (the land price rose since its last look in the run),
+  else follows the ask (the default rate); the asks alone only hold back the rise.
 - **Idles a glutted maker** (249): one eating a material into goods all at their cap, with
   no pad or Mass Driver room and no building eating them; it eats nothing in the
   starve-nothing count.

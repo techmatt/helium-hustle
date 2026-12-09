@@ -77,6 +77,10 @@ fn reading_text(r: &Reading) -> String {
         Reading::IdeologyRank { axis } => format!("{axis} rank"),
         Reading::Demand { good } => format!("{} demand", name_of(good)),
         Reading::Speculators => "speculators".to_string(),
+        Reading::Countdown { adversary } => format!("{adversary} countdown"),
+        Reading::AtlasAsk => "atlas ask".to_string(),
+        Reading::AtlasNext { action } => format!("atlas next {}", action.replace('_', " ")),
+        Reading::BurstTarget { good } => format!("burst target {}", name_of(good)),
     }
 }
 
@@ -126,6 +130,10 @@ pub fn op_text(op: &Op) -> String {
                 Verb::AssignProcessors => format!("assign processors program {}{}", p(), n()),
                 Verb::Retire => "retire".to_string(),
                 Verb::Fund => format!("fund {}{}", t(), n()),
+                Verb::PayAtlas => match amount {
+                    Some(a) => format!("pay atlas {}%", amount_text(*a)),
+                    None => "pay atlas".to_string(),
+                },
             }
         }
         Op::Note { text } => {
@@ -244,7 +252,10 @@ fn tab_words(words: &[&str]) -> Result<(u32, usize), String> {
     }
 }
 
-const COUNTED: [(&str, Reading); 15] = [
+/// `pay atlas`'s offered amount: the ask in full (306).
+const ASK_PERCENT: u32 = 100;
+
+const COUNTED: [(&str, Reading); 16] = [
     ("free processors", Reading::FreeProcessors),
     ("free land", Reading::FreeLand),
     ("idle pads", Reading::IdlePads),
@@ -260,6 +271,7 @@ const COUNTED: [(&str, Reading); 15] = [
     ("years to the arrival", Reading::YearsToArrival),
     ("years to arrival", Reading::YearsToArrival),
     ("speculators", Reading::Speculators),
+    ("atlas ask", Reading::AtlasAsk),
 ];
 
 /// A reading named by a suffix or prefix (290): `<resource> per day`, `<building> owned`
@@ -277,6 +289,20 @@ fn named_reading(what: &str) -> Option<Result<Reading, String>> {
     }
     if let Some(good) = what.strip_suffix(" demand") {
         return Some(resource(good).map(|good| Reading::Demand { good }));
+    }
+    // 306: `<adversary> countdown`, `atlas next <action>`, `burst target <good>`.
+    if let Some(a) = what.strip_suffix(" countdown") {
+        let id = crate::modules::attention::ADVERSARIES.iter().find(|x| **x == norm(a));
+        return Some(id.map(|x| Reading::Countdown { adversary: x.to_string() }).ok_or(format!("no adversary {a:?}")));
+    }
+    if let Some(a) = what.strip_prefix("atlas next ") {
+        let id = crate::modules::attention::atlas::ACTIONS.iter().find(|x| x.replace('_', " ") == norm(a));
+        return Some(
+            id.map(|x| Reading::AtlasNext { action: x.to_string() }).ok_or(format!("ATLAS has no action {a:?}")),
+        );
+    }
+    if let Some(good) = what.strip_prefix("burst target ") {
+        return Some(resource(good).map(|good| Reading::BurstTarget { good }));
     }
     None
 }
@@ -538,6 +564,15 @@ pub fn parse_op(line: &str) -> Result<Op, String> {
             };
             act(Verb::SendScience, None, None, Some(Amount::N(count(n)?)))
         }
+        ["pay", "atlas"] => act(Verb::PayAtlas, None, None, None),
+        ["pay", "atlas", rest @ ..] => {
+            let n = match rest {
+                [n] => n.strip_suffix('%').unwrap_or(n),
+                [n, "%"] => n,
+                _ => return Err("pay atlas [N%]".to_string()),
+            };
+            act(Verb::PayAtlas, None, None, Some(Amount::N(count(n)?)))
+        }
         ["research", "cheapest"] => {
             act(Verb::Research, Some(crate::modules::programs::CHEAPEST.to_string()), None, None)
         }
@@ -787,6 +822,9 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             Some("funnel".into()),
         ));
     }
+    if v.verbs.iter().any(|x| x.verb == Verb::PayAtlas) {
+        tl.push(item(act(Verb::PayAtlas, None, None, Some(Amount::N(ASK_PERCENT))), None));
+    }
     for t in targets(Verb::LoadCortex) {
         tl.push(item(act(Verb::LoadCortex, Some(&t), None, None), Some(format!("cortex_setup:{t}"))));
     }
@@ -833,7 +871,10 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             .filter(|x| x.group == Some(name))
             .filter_map(|x| {
                 let line = if_line(&x.reading)?;
-                Some(InstructionOption { label: (*x.item).clone().unwrap_or_else(|| (*x.label).clone()), text: line.text })
+                Some(InstructionOption {
+                    label: (*x.item).clone().unwrap_or_else(|| (*x.label).clone()),
+                    text: line.text,
+                })
             })
             .collect();
         if let Some(first) = options.first() {

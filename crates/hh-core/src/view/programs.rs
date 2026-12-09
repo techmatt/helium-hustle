@@ -273,7 +273,8 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
     let mut add_as = |reading: Reading, label: String, item: Option<&str>| {
         let value = Shown::new(skip, "value", || programs::reading(r, g, &reading));
         let group = item.and(reading_group(&reading));
-        let (label, item) = (Shown::new(skip, "label", || label), Shown::new(skip, "item", || item.map(str::to_string)));
+        let (label, item) =
+            (Shown::new(skip, "label", || label), Shown::new(skip, "item", || item.map(str::to_string)));
         out.push(ReadingView { reading, label, value, group, item });
     };
     let shown = || resources.iter().filter(|x| x.visible);
@@ -330,6 +331,28 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
         }
         if g.run.enabled_panels.contains("adversaries") {
             add_as(Reading::Speculators, "Speculators".to_string(), None);
+            add_as(
+                Reading::Countdown { adversary: "speculators".to_string() },
+                "Speculators countdown".to_string(),
+                None,
+            );
+            if research::reveals_forecast(g) {
+                for res in shown().filter(|x| r.p.shipments.base_values.contains_key(x.id)) {
+                    let reading = Reading::BurstTarget { good: res.id.to_string() };
+                    add_as(reading, format!("Burst target {}", res.name), Some(res.name));
+                }
+            }
+        }
+        // 306: ATLAS's, once he is met.
+        if crate::modules::attention::atlas::met(g) {
+            add_as(Reading::Countdown { adversary: "atlas".to_string() }, "ATLAS countdown".to_string(), None);
+            add_as(Reading::AtlasAsk, "ATLAS ask".to_string(), None);
+            if research::reveals_forecast(g) {
+                for a in crate::modules::attention::atlas::ACTIONS {
+                    let words = capitalized(&a.replace('_', " "));
+                    add_as(Reading::AtlasNext { action: a.to_string() }, format!("ATLAS next {words}"), None);
+                }
+            }
         }
     }
     // Bootstrap's readings (293): its own, Process Telemetry or not.
@@ -465,6 +488,10 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         out.push(v(Verb::Focus, "Focus", Some(tracks), false, false, "none"));
         out.push(v(Verb::Pick, "Pick", Some(parts), false, false, "none"));
         out.push(v(Verb::SendScience, "Send science", None, false, false, "percent"));
+    }
+    // 306: ATLAS's Insight rate, once he is met and Insight is open.
+    if crate::modules::attention::atlas::rate_blocker(g).is_none() {
+        out.push(v(Verb::PayAtlas, "Pay ATLAS", None, false, false, "percent"));
     }
     // `load cortex` needs no timeline: the Cortex open, a saved program with a setup.
     if programs::bootstrap_open(g) && crate::modules::cortex::unlocked(g) {

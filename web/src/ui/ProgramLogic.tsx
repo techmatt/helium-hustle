@@ -36,7 +36,20 @@ const VERB_LABELS: Record<Verb, string> = {
   assign_processors: 'Assign processors',
   retire: 'Retire',
   fund: 'Fund',
+  pay_atlas: 'Pay ATLAS',
 };
+
+/** ATLAS's actions in words (306): the `atlas_next` reading's label. */
+const ATLAS_ACTIONS: Record<string, string> = {
+  land_rush: 'Land rush',
+  grid_disruption: 'Grid disruption',
+  lunar_fracking: 'Lunar fracking',
+};
+
+/** A verb whose amount is a percent (`send science 40%`, `pay atlas 100%`). */
+function percentVerb(verb: Verb): boolean {
+  return verb === 'send_science' || verb === 'pay_atlas';
+}
 
 /** The readings a `% N` may go on (293, Bootstrap). */
 function takesModulo(r: Reading): boolean {
@@ -93,6 +106,14 @@ function readingLabel(v: View, r: Reading): string {
       return `${name(v, r.good)} demand`;
     case 'speculators':
       return 'Speculators';
+    case 'countdown':
+      return r.adversary === 'atlas' ? 'ATLAS countdown' : 'Speculators countdown';
+    case 'atlas_ask':
+      return 'ATLAS ask';
+    case 'atlas_next':
+      return `ATLAS next ${ATLAS_ACTIONS[r.action] ?? r.action.replace(/_/g, ' ')}`;
+    case 'burst_target':
+      return `Burst target ${name(v, r.good)}`;
   }
 }
 
@@ -148,7 +169,7 @@ function actText(v: View, e: Extract<Entry, { op: 'act' }>): string {
         ? 'all'
         : e.verb === 'set_pads'
           ? `up to ${e.amount.n}`
-          : e.verb === 'send_science'
+          : percentVerb(e.verb)
             ? `${e.amount.n}%`
             : String(e.amount.n);
   return [verbLabel(v, e.verb), target, tab, amount].filter((s) => s !== '').join(' ');
@@ -620,8 +641,9 @@ function NoteField({ text, commit }: { text: string; commit: (text: string) => v
 function newAct(v: View, verb: Verb): Extract<Entry, { op: 'act' }> {
   const spec = v.verbs.find((x) => x.verb === verb);
   const target = spec?.targets ? (spec.target_all ? null : spec.targets[0]?.value ?? null) : null;
+  // `pay atlas` starts with no amount: following his ask (306).
   const amount: Amount | null =
-    spec?.amount === 'up_to' ? { n: 1 } : spec?.amount === 'n_or_all' ? 'all' : spec?.amount === 'percent' ? { n: 0 } : null;
+    spec?.amount === 'up_to' ? { n: 1 } : spec?.amount === 'n_or_all' ? 'all' : spec?.amount === 'percent' && verb !== 'pay_atlas' ? { n: 0 } : null;
   return { op: 'act', verb, target, tab: spec?.tab ? 0 : null, amount };
 }
 
@@ -661,7 +683,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
         </select>
       )}
       {!spec && e.target && <span class="muted">{targetWords(v, e.target)}</span>}
-      {!spec && e.amount != null && <span class="muted">{e.amount === 'all' ? 'all' : e.verb === 'send_science' ? `${e.amount.n}%` : e.amount.n}</span>}
+      {!spec && e.amount != null && <span class="muted">{e.amount === 'all' ? 'all' : percentVerb(e.verb) ? `${e.amount.n}%` : e.amount.n}</span>}
       {spec?.tab && (
         <label>
           {e.verb === 'load_program' ? 'into' : ''}
@@ -682,11 +704,13 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
             inputMode="text"
             size={4}
             aria-label="Amount"
-            placeholder={spec.amount === 'optional' ? '1' : ''}
+            placeholder={spec.amount === 'optional' ? '1' : e.verb === 'pay_atlas' ? 'ask' : ''}
             title={
               spec.amount === 'up_to'
                 ? 'A whole number from 1'
-                : spec.amount === 'percent'
+                : e.verb === 'pay_atlas'
+                  ? 'A percent of his ask today, or empty to follow the ask'
+                  : spec.amount === 'percent'
                   ? 'A percent of science income, in the funnel slider\'s steps'
                   : e.verb === 'run'
                     ? 'How many run: exactly this many, or all owned when more (0 stops them), or all'
@@ -695,8 +719,8 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
             value={amountText}
             commit={(raw) => {
               const text = raw.toLowerCase().replace(/%$/, '');
-              const least = e.verb === 'assign_processors' || e.verb === 'fund' || e.verb === 'run' || e.verb === 'send_science' ? 0 : 1;
-              if (text === '' && spec.amount === 'optional') set({ ...e, amount: null });
+              const least = e.verb === 'assign_processors' || e.verb === 'fund' || e.verb === 'run' || percentVerb(e.verb) ? 0 : 1;
+              if (text === '' && (spec.amount === 'optional' || e.verb === 'pay_atlas')) set({ ...e, amount: null });
               else if (text === 'all' && spec.amount !== 'up_to' && spec.amount !== 'percent') set({ ...e, amount: 'all' });
               else if (/^\d{1,9}$/.test(text) && Number(text) >= least) set({ ...e, amount: { n: Number(text) } });
             }}

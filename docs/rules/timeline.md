@@ -73,7 +73,7 @@ rank, swarm strength and scouts. Then:
 
 - *Wiped:* everything a retirement wipes, and the career hard-resets to run 1: retirements,
   lifetime totals, bests, ideology (bests and carried scores), the adversaries' Attention
-  (Attention and count), gap days, peak power, and `timeline`
+  (Attention and count) and ATLAS's state (not his `atlas_met` flag), gap days, peak power, and `timeline`
   (persistent, global) projects with every reward and building they give, `if` and the
   Archive's Blueprints included (a super timeline keeps `timeline` projects). Research goes
   back to its start (`research::timeline_reset`, 219): the career's `researched` empties

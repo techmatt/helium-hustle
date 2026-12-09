@@ -198,6 +198,11 @@ pub fn reveals_demand(g: &GameState) -> bool {
     live_effects(g).any(|e| matches!(e, ResearchEffect::RevealDemand))
 }
 
+/// (306) Threat Forecasting is done this run: adversaries' next actions show.
+pub fn reveals_forecast(g: &GameState) -> bool {
+    live_effects(g).any(|e| matches!(e, ResearchEffect::RevealForecast))
+}
+
 /// The career flag that opens programs' researched readings (Process Telemetry's
 /// `career_flag`; parked P1 in 278: a program-language unlock lasts for good, Matt, Dec 6).
 pub const PROGRAM_READINGS_FLAG: &str = "program_readings";

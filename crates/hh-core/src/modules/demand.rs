@@ -1,5 +1,5 @@
 //! **demand**: each tradeable good's demand, from gradient noise, speculator
-//! pools, rival dumps, launch saturation, Promote and coupling
+//! pools, launch saturation, Promote and coupling
 //! (docs/rules/demand.md).
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
@@ -15,7 +15,6 @@ const NOISE: &str = "demand_noise";
 const SPECULATORS: &str = "speculators";
 /// A burst's splash shares, one draw per other good.
 const SPLASH: &str = "speculator_splash";
-const RIVALS: &str = "rivals";
 const SATURATION: &str = "launch_saturation";
 const DISRUPT: &str = "disrupt";
 
@@ -49,16 +48,15 @@ pub static DEF: ModuleDef = ModuleDef {
             param("arbitrage_decay_per_engine", K::Fx, Some(("0", "1000")), "speculators each working (active, upkeep paid) Arbitrage Engine removes from every pool per day"),
             param("promote_effect", K::Fx, Some(("0", "10")), "demand one Promote adds, before promote_effectiveness_mult"),
             param("promote_decay", K::Fx, Some(("0", "10")), "promote effect lost per day"),
-            param("promote_lift", K::Fx, Some(("0", "10")), "share of a good's background demand (base_demand + noise) its promote term may add beyond what speculators and rivals take"),
+            param("promote_lift", K::Fx, Some(("0", "10")), "share of a good's background demand (base_demand + noise) its promote term may add beyond what speculators take"),
             param("promote_speculator_dampening", K::Fx, Some(("0", "1")), "a Promote multiplies its good's speculator pool by this"),
-            param("rival_decay", K::Fx, Some(("0", "10")), "rival pressure lost per day"),
             param("saturation_min", K::Fx, Some(("0", "10")), "least demand a launch takes from its good"),
             param("saturation_max", K::Fx, Some(("0", "10")), "most demand a launch takes from its good"),
             param("saturation_decay", K::Fx, Some(("0", "10")), "launch saturation lost per day"),
             param("coupling_fraction", K::Fx, Some(("0", "10")), "share of the other goods' promote effect a good gains"),
             param("tier_bounds", K::FxList, Some(("0", "10")), "demand bounds between the LOW / MEDIUM / HIGH / VERY HIGH labels"),
         ],
-        rng: &[NOISE, SPECULATORS, SPLASH, RIVALS, SATURATION, DISRUPT],
+        rng: &[NOISE, SPECULATORS, SPLASH, SATURATION, DISRUPT],
     }],
 };
 
@@ -91,7 +89,6 @@ pub struct Params {
     pub promote_decay: Fx,
     pub promote_lift: Fx,
     pub promote_speculator_dampening: Fx,
-    pub rival_decay: Fx,
     pub saturation_min: Fx,
     pub saturation_max: Fx,
     pub saturation_decay: Fx,
@@ -130,7 +127,6 @@ impl Params {
             promote_decay: mc.fx("promote_decay"),
             promote_lift: mc.fx("promote_lift"),
             promote_speculator_dampening: mc.fx("promote_speculator_dampening"),
-            rival_decay: mc.fx("rival_decay"),
             saturation_min: mc.fx("saturation_min"),
             saturation_max: mc.fx("saturation_max"),
             saturation_decay: mc.fx("saturation_decay"),
@@ -223,10 +219,10 @@ fn compute(r: &Rules, g: &mut GameState) {
         let coupling: Fx = promotes.iter().filter(|(k, _)| *k != good).map(|(_, v)| *v).sum();
         let m = &g.run.markets[&good];
         // Promote is a counter that can also lift a little (Matt, 191): its term
-        // counts up to what speculators and rivals take, plus `promote_lift` (× the
+        // counts up to what speculators take, plus `promote_lift` (× the
         // talents' `promote_lift_mult`) of the background. Launch saturation comes off after that limit.
         let background = p.base_demand + noise(r, m, day);
-        let taken = suppression(r, m.speculators) + m.rival_pressure;
+        let taken = suppression(r, m.speculators);
         let limit = taken + (background * p.promote_lift * promote_lift_mult).max(Fx::ZERO);
         let promote = (m.promote + coupling * p.coupling_fraction).min(limit);
         let raw = background - taken + promote - m.saturation;
@@ -236,7 +232,7 @@ fn compute(r: &Rules, g: &mut GameState) {
 }
 
 /// A new run's markets: fresh noise frequencies and keys, empty pools, the
-/// first burst and rival dumps scheduled, and day 0's demand.
+/// first burst's countdown rolled, and day 0's demand.
 pub fn init(r: &Rules, g: &mut GameState) {
     let p = &r.p.demand;
     g.run.markets.clear();
@@ -251,7 +247,6 @@ pub fn init(r: &Rules, g: &mut GameState) {
                 noise_key,
                 speculators: Fx::ZERO,
                 speculators_seen: false,
-                rival_pressure: Fx::ZERO,
                 saturation: Fx::ZERO,
                 promote: Fx::ZERO,
                 revenue: Fx::ZERO,
@@ -259,16 +254,13 @@ pub fn init(r: &Rules, g: &mut GameState) {
         );
     }
     g.run.bursts = 0;
-    g.run.next_burst_day = g.run.day + burst_interval(r, g);
-    g.run.rival_next.clear();
-    for rv in &content().rivals {
-        let next = g.run.day + g.stream(RIVALS).int_in(rv.interval_min, rv.interval_max) as u64;
-        g.run.rival_next.insert(rv.id.clone(), next);
-    }
+    g.run.burst_charge = Fx::ZERO;
+    g.run.burst_interval = burst_interval(r, g);
     compute(r, g);
 }
 
-/// Days to the next burst: uniform in the interval, times `speculator_burst_interval_mult`.
+/// Countdown days to the next burst: uniform in the interval, times
+/// `speculator_burst_interval_mult`.
 fn burst_interval(r: &Rules, g: &mut GameState) -> u64 {
     let p = &r.p.demand;
     let days = g.stream(SPECULATORS).int_in(p.burst_interval_min, p.burst_interval_max);
@@ -277,8 +269,9 @@ fn burst_interval(r: &Rules, g: &mut GameState) -> u64 {
 }
 
 /// The daily demand update (before any building or program runs): the adversaries' day
-/// (`attention::day`), then pools decay (proportionally,
-/// plus each Arbitrage Engine's flat amount), promote, rival pressure and saturation fade, then demand is set.
+/// (`attention::day`), then pools decay (proportionally, more slowly as the speculator
+/// Attention grows (306), plus each Arbitrage Engine's flat amount), promote and
+/// saturation fade, then demand is set.
 pub fn update(r: &Rules, g: &mut GameState) {
     super::attention::day(r, g);
     let p = &r.p.demand;
@@ -289,13 +282,14 @@ pub fn update(r: &Rules, g: &mut GameState) {
         }
     }
     let flat = p.arbitrage_decay_per_engine.mul_int(engines);
+    // 306: the speculators' effect, their pools, fades more slowly as their Attention grows.
+    let share = p.speculator_decay / super::attention::slow(r, g, super::attention::SPECULATORS);
     // 271: the Broadcast Tower's daily nudge to every market's promote term, after the fade.
     let nudge = super::projects::demand_nudge(g);
     for m in g.run.markets.values_mut() {
-        let decay = m.speculators * p.speculator_decay + flat;
+        let decay = m.speculators * share + flat;
         m.speculators = (m.speculators - decay).max(Fx::ZERO);
         m.promote = (m.promote - p.promote_decay).max(Fx::ZERO) + nudge;
-        m.rival_pressure = (m.rival_pressure - p.rival_decay).max(Fx::ZERO);
         m.saturation = (m.saturation - p.saturation_decay).max(Fx::ZERO);
     }
     compute(r, g);
@@ -308,12 +302,33 @@ pub fn splash_scale(r: &Rules, count: u32) -> Fx {
     p.splash_per_speculator.mul_int(i64::from(count)).min(p.splash_max)
 }
 
-/// After shipments: a speculator burst when due (its target drawn in
-/// proportion to each good's revenue since the last burst; no revenue, no
-/// burst), and each rival's dump when due.
+/// Days until the next burst at today's countdown speed (the speculators' countdown, 306).
+pub fn burst_countdown(r: &Rules, g: &GameState) -> u64 {
+    let left = Fx::from_int(i64::try_from(g.run.burst_interval).unwrap_or(i64::MAX)) - g.run.burst_charge;
+    super::attention::days_left(left, super::attention::speed(r, g, super::attention::SPECULATORS))
+}
+
+/// The good leading the next burst's draw so far: the most shipment revenue since the
+/// last burst (the first such in id order); none without revenue (Threat Forecasting).
+pub fn burst_leader(g: &GameState) -> Option<String> {
+    let mut best: Option<(&String, Fx)> = None;
+    for (good, m) in &g.run.markets {
+        if m.revenue > Fx::ZERO && best.is_none_or(|(_, v)| m.revenue > v) {
+            best = Some((good, m.revenue));
+        }
+    }
+    best.map(|(g, _)| g.clone())
+}
+
+/// After shipments: the burst countdown runs `speed` countdown days (306: faster as the
+/// speculator Attention grows); when it runs out, a speculator burst (its target drawn in
+/// proportion to each good's revenue since the last burst; no revenue, no burst) and the
+/// next countdown is rolled.
 pub fn bursts(r: &Rules, g: &mut GameState) {
     let p = &r.p.demand;
-    if g.run.day >= g.run.next_burst_day {
+    let speed = super::attention::speed(r, g, super::attention::SPECULATORS);
+    g.run.burst_charge = g.run.burst_charge.saturating_add(speed);
+    if g.run.burst_charge >= Fx::from_int(i64::try_from(g.run.burst_interval).unwrap_or(i64::MAX)) {
         let total: Fx = g.run.markets.values().map(|m| m.revenue).sum();
         // Bursts land only while some speculator is here (attention.md), scaled by
         // the count.
@@ -360,19 +375,8 @@ pub fn bursts(r: &Rules, g: &mut GameState) {
                 m.revenue = Fx::ZERO;
             }
         }
-        g.run.next_burst_day = g.run.day + burst_interval(r, g);
-    }
-    let rivals = super::attention::present(r, g, super::attention::RIVALS);
-    for rv in &content().rivals {
-        if g.run.rival_next.get(&rv.id).is_some_and(|&d| g.run.day >= d) {
-            // A rival dumps only while the rivals are present (attention.md).
-            if let Some(m) = g.run.markets.get_mut(&rv.good).filter(|_| rivals) {
-                m.rival_pressure += rv.demand_hit;
-                g.activity("rival_dump", &rv.id, None, None);
-            }
-            let next = g.run.day + g.stream(RIVALS).int_in(rv.interval_min, rv.interval_max) as u64;
-            g.run.rival_next.insert(rv.id.clone(), next);
-        }
+        g.run.burst_charge = Fx::ZERO;
+        g.run.burst_interval = burst_interval(r, g);
     }
 }
 

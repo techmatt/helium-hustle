@@ -50,7 +50,7 @@
   --axis-rationalist: #1f5fa8;
   /* Adversary text, one hue each (159's palette; chips: ADVERSARY_COLORS in icons.tsx). */
   --adv-speculators: #8a6200;
-  --adv-rivals: #7b2d9e;
+  --adv-atlas: #7b2d9e;
   --adv-swarm: #00727a;
   --backdrop: rgb(33 31 27 / 45%);
   --shadow: rgb(0 0 0 / 22%);
@@ -106,7 +106,7 @@
   --axis-humanist: #62d98b;
   --axis-rationalist: #8ab4f8;
   --adv-speculators: #f2c14e;
-  --adv-rivals: #d29bf0;
+  --adv-atlas: #d29bf0;
   --adv-swarm: #4fd6dc;
   --backdrop: rgb(0 0 0 / 60%);
   --shadow: rgb(0 0 0 / 50%);
@@ -3148,8 +3148,8 @@ button.go:hover:not(:disabled) {
 .adv-tone-speculators {
   --tone: var(--adv-speculators);
 }
-.adv-tone-rivals {
-  --tone: var(--adv-rivals);
+.adv-tone-atlas {
+  --tone: var(--adv-atlas);
 }
 .adv-tone-swarm {
   --tone: var(--adv-swarm);
@@ -3293,6 +3293,30 @@ button.go:hover:not(:disabled) {
 .adv-row-count {
   margin-left: auto;
   color: var(--tone);
+}
+/* The countdown after a count (306: always shown once seen). */
+.adv-row-when {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.adv-countdown,
+.adv-forecast {
+  font-size: 13px;
+}
+/* ATLAS's appeasement (306): the slider beside "Match ask". */
+.atlas-rate {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.atlas-rate-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.atlas-rate-control input[type='range'] {
+  flex: 1;
+  max-width: 220px;
 }
 
 /* ---- the Timeline and Earth Tech views (TimelineView.tsx, EarthTechView.tsx). `xv-` is

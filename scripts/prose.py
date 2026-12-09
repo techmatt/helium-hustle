@@ -110,7 +110,6 @@ SCREENS = [
     ('cortex', 'Cortex: sectors, nodes and Grand Theorems'),
     ('cortex_effects', 'Cortex: talent effects (placeholder numbers)'),
     ('resources', 'Resources'),
-    ('rivals', 'Adversaries'),
     ('nav', 'Navigation'),
     ('messages', 'Messages (lines the view carries: run summary, boredom, Sell)'),
     ('panels', 'Panels: intros and help lines (where each shows: its row\'s `place` in content/panels.json)'),

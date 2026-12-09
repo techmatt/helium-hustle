@@ -30,7 +30,8 @@ statement is red (a comment goes on its own line). **Aliases:** an id for a name
 
 **Verbs** ([programs-verbs.md](programs-verbs.md)), written: `run <building> <N | all>` (the
 count required), `set mass driver <good>`, `focus <track>`, `pick <option>` (a part's name
-or id; the row is inferred), `send science <N>%` (the `%` optional), `load cortex <saved
+or id; the row is inferred), `send science <N>%` (the `%` optional), `pay atlas` or `pay
+atlas <N>%` (the `%` optional), `load cortex <saved
 program>` (the name kept as written). A command's name is tried before the `run` verb, so
 `run simulations` and `3x run simulations` are the command. An old `pause ...` or `resume
 ...` line is red: "pause is gone: run <building> <N | all> sets how many run". A saved
@@ -43,6 +44,8 @@ a percent, `20` an amount), `free processors`, `free land`, `idle pads`, `<resou
 `days since a purchase`, `<building> owned` (or `owned <building>`), `run day` (or `day`),
 `year`, `years to the arrival` (or `years to arrival`), `alert level` (a percent, its `%`
 optional), `<axis> rank` (`humanist rank`), `<good> demand` (a percent, its `%` optional), `speculators`,
+`speculators countdown`, `atlas countdown`, `atlas ask`, `atlas next <action>` (`atlas next
+land rush`, `grid disruption`, `lunar fracking`), `burst target <good>`,
 `run number` (or `run`), `timeline` (or `timeline number`). A count with `%` is
 red. `<reading> % N` before the comparison is the remainder (`if run day % 7 = 0`); red on
 another reading or with no number. `research cheapest` reads as the cheapest-on-sale target.

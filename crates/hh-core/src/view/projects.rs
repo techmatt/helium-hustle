@@ -85,7 +85,9 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
                     .map(|m| m.keys().map(|res| (res.clone(), projects::actual_rate(g, p, res))).collect())
                     .unwrap_or_default()
             }),
-            excess_rates: Shown::new(skip, "excess_rates", || g.run.project_excess.get(&p.id).cloned().unwrap_or_default()),
+            excess_rates: Shown::new(skip, "excess_rates", || {
+                g.run.project_excess.get(&p.id).cloned().unwrap_or_default()
+            }),
             days_to_done: Shown::new(skip, "days_to_done", || projects::days_to_done(r, g, p)),
             starved: Shown::new(skip, "starved", || projects::starved(r, g, p)),
             unlock_text: Shown::new(skip, "unlock_text", || condition_text(r, &p.unlock)),

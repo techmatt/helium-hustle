@@ -57,7 +57,7 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   surplus is the credit engine; Promote and the boredom tools are optional extras a player
   uses to do even better, never needed to finish.
 - **Promote is a counter that can also lift a little (Matt, 2026-12-01; 191).** Its term
-  (the good's own and the coupling share) counts only up to what speculators and rivals are
+  (the good's own and the coupling share) counts only up to what speculators are
   taking off that good, plus a share of the background (`base_demand + noise`;
   `demand.promote_lift`, a placeholder). It never offsets the player's own launch
   saturation, still fades daily and still dampens the pool. Undoing saturation is a later

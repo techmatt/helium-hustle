@@ -28,7 +28,9 @@ fn three_buildings_show_an_energy_price_that_grows_with_their_cost_scaling() {
     let r = rules();
     let mut g = r.new_game(1);
     // Prices round to whole units: 25 × 1.5 = 37.5 shows 38.
-    for (id, first, second) in [("smelter", "25", "38"), ("superconductive_data_center", "100", "150"), ("proving_grounds", "100", "110")] {
+    for (id, first, second) in
+        [("smelter", "25", "38"), ("superconductive_data_center", "100", "150"), ("proving_grounds", "100", "110")]
+    {
         own(&mut g, id, 0);
         assert_eq!(card_energy(&r, &g, id), Some(f(first)), "{id}'s first copy");
         own(&mut g, id, 1);

@@ -43,6 +43,10 @@ since a purchase is a draft (290, [../rulings/programs.md](../rulings/programs.m
 | `ideology_rank` (`axis`) | The axis's rank (`ideology::rank`), negative below 0. | an unknown axis |
 | `demand` (`good`) | The good's demand as a percent, as Launch Pads shows it (demand × 100); nothing unless Market Awareness shows demand (`research::reveals_demand`). | a good not traded |
 | `speculators` | Speculators present (`attention::count`). | |
+| `countdown` (`adversary`) | Days until the adversary's next action at today's countdown speed ([attention.md](attention.md)): `speculators` the next burst (`demand::burst_countdown`); `atlas` his next action, nothing before he is met. | an unknown adversary |
+| `atlas_ask` | ATLAS's Insight ask today; nothing before he is met. | |
+| `atlas_next` (`action`) | 1 when ATLAS's next action is `action` (`land_rush`, `grid_disruption`, `lunar_fracking`), else 0; nothing before he is met or without Threat Forecasting this run (`research::reveals_forecast`). | an unknown action |
+| `burst_target` (`good`) | 1 when the good leads the next burst's draw so far (`demand::burst_leader`), else 0; nothing without Threat Forecasting this run. | a good not traded |
 
 **Bootstrap's readings** (293): they read nothing until Bootstrap is built (the career flag
 `bootstrap`: [programs-verbs.md](programs-verbs.md)); an `if` using one before then is locked.
@@ -66,8 +70,9 @@ resources only, idle pads once there is a pad; with `if` (295), Run day, a day's
 each visible resource but land and processors, and the count of each building owned now or
 earlier this career (`Career.owned_buildings`); with Process Telemetry, Days since a purchase;
 Year, Years to the arrival and Alert level once there is a timeline; the ideology ranks once
-the Ideologies panel is open; demand once it is shown; Speculators once the Adversaries panel
-is open; once Bootstrap is built, Run number, and Timeline with a timeline. **A per-thing
+the Ideologies panel is open; demand once it is shown; Speculators and the speculators' countdown once the Adversaries panel
+is open, with Threat Forecasting a burst target per traded good; ATLAS's countdown and ask once
+he is met, with Threat Forecasting his next action per action; once Bootstrap is built, Run number, and Timeline with a timeline. **A per-thing
 gauge is one entry** (295): each reading carries its group (`view::reading_group`: Daily
 rate, Buildings owned, Ideology rank, Demand) and the thing's name; Blocks' reading list and
 the instructions panel's Control flow (`program_text::instructions`, an entry's `options`)

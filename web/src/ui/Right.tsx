@@ -24,7 +24,7 @@ import {
 import { daysPerWake } from '../clock';
 import { PanelLine, ProgressBar, Quest, ResChip, Section, name } from './common';
 import { QuestPicture, questPicture } from './art';
-import { Chip, Horizon } from './icons';
+import { Horizon } from './icons';
 import { AddLogic } from './ProgramLogic';
 import { Library, type LibraryMode } from './Library';
 import { canAddElse } from './programEdit';
@@ -232,7 +232,7 @@ const ACTIVITY_GROUPS: [string, string, string[]][] = [
   ['research', 'Research', ['research']],
   ['projects', 'Projects', ['project']],
   ['achievements', 'Achievements', ['achievement', 'wave_achievement']],
-  ['adversaries', 'Adversaries', ['speculator_burst', 'rival_dump', 'adversary_arrived', 'adversary_left', 'adversary_driven_out']],
+  ['adversaries', 'Adversaries', ['speculator_burst', 'adversary_arrived', 'adversary_left', 'adversary_driven_out', 'atlas_met', 'atlas_land_rush', 'atlas_grid_disruption', 'atlas_lunar_fracking']],
 ];
 const OTHER_GROUP = 'other';
 
@@ -372,7 +372,14 @@ function Events({ s }: { s: Store }) {
 }
 
 function tone(a: Activity): 'good' | 'bad' | 'info' {
-  if (a.kind === 'speculator_burst' || a.kind === 'rival_dump' || a.kind === 'adversary_arrived') return 'bad';
+  if (
+    a.kind === 'speculator_burst' ||
+    a.kind === 'adversary_arrived' ||
+    a.kind === 'atlas_land_rush' ||
+    a.kind === 'atlas_grid_disruption' ||
+    a.kind === 'atlas_lunar_fracking'
+  )
+    return 'bad';
   if (a.kind === 'event') return 'info';
   return 'good';
 }
@@ -392,29 +399,24 @@ function describe(v: View, a: Activity): ComponentChildren {
           {Number(a.quantity ?? '0') > 0 && <>, {num(a.quantity ?? '0')} more spill onto the other markets</>}
         </>
       );
-    case 'rival_dump': {
-      const r = v.rivals.find((x) => x.id === a.id);
-      return (
-        <>
-          <Chip id={a.id} title={name(v, a.id)} /> {name(v, a.id)} flooded the {r ? <ResChip v={v} id={r.good} /> : null} {r ? name(v, r.good) : '?'} market
-        </>
-      );
-    }
     case 'adversary_arrived':
     case 'adversary_left':
     case 'adversary_driven_out': {
+      const now = `Speculators: ${Number(a.quantity ?? '0')}`;
+      if (a.kind === 'adversary_arrived') return `A speculator has arrived (${now})`;
+      if (a.kind === 'adversary_left') return `A speculator drifted away (${now})`;
+      return `A speculator was driven out (${now})`;
+    }
+    // ATLAS (306): met, then his three actions.
+    case 'atlas_met':
+      return 'ATLAS has taken notice of you';
+    case 'atlas_land_rush':
+      return `ATLAS: Land rush, land costs ${num(a.amount ?? '0')} more (${num(a.quantity ?? '0')} in all)`;
+    case 'atlas_grid_disruption':
+      return `ATLAS: Grid disruption, ${num(a.amount ?? '0')} more energy drained a day (${num(a.quantity ?? '0')} in all)`;
+    case 'atlas_lunar_fracking': {
       const n = Number(a.quantity ?? '0');
-      if (a.id !== 'rivals') {
-        const now = `Speculators: ${n}`;
-        if (a.kind === 'adversary_arrived') return `A speculator has arrived (${now})`;
-        if (a.kind === 'adversary_left') return `A speculator drifted away (${now})`;
-        return `A speculator was driven out (${now})`;
-      }
-      const [one, many, who] = ['crew', 'crews', 'rival'];
-      const now = `${n} ${n === 1 ? one : many} now`;
-      if (a.kind === 'adversary_arrived') return `A ${who} ${one} has arrived (${now})`;
-      if (a.kind === 'adversary_left') return `A ${who} ${one} drifted away (${now})`;
-      return `A ${who} ${one} was driven out (${now})`;
+      return `ATLAS: Lunar fracking, ${n} ${name(v, a.id)} ${n === 1 ? 'copy' : 'copies'} off for ${num(a.amount ?? '0')} days`;
     }
     case 'quest':
       return `Quest complete: ${name(v, a.id)}`;

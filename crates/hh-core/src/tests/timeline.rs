@@ -151,6 +151,8 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
     g.career.achievements.insert("first_profit".into());
     g.career.ideology.insert("humanist".into(), f("40"));
     g.career.adversaries.insert("speculators".into(), Default::default());
+    g.career.atlas.land_rush = f("300");
+    g.career.atlas.rate = Some(f("2"));
     // Past the Broadcast Tower (row 5), the Garden's "Pick one" (row 2) picked on the way.
     g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("society".into(), f("45000"));
     r.advance(&mut g, 1);
@@ -176,6 +178,7 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
     assert!(g.career.completed_quests.contains("qpower_boot_sequence"), "quests are kept");
     assert!(g.career.achievements.contains("first_profit"), "achievements are kept");
     assert!(g.career.ideology.is_empty() && g.career.adversaries.is_empty(), "ideology and Attention wiped");
+    assert_eq!(g.career.atlas, Default::default(), "ATLAS's countdown, effects and rate wiped (306)");
     assert!(t.earth_tech.tracks.is_empty() && t.earth_tech.reached.is_empty(), "Earth Tech wiped");
     assert!(!crate::modules::earth_tech::held(&g, "broadcast_tower_tech"), "its upgrades go with it");
     assert_eq!(crate::modifiers::modifier(&r, &g, "promote_effectiveness_mult"), f("1"));

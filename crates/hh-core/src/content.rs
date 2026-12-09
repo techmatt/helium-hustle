@@ -36,7 +36,6 @@ pub(crate) const FILES: &[(&str, &str)] = &[
     ("achievements.json", include_str!("../../../content/achievements.json")),
     ("achievement_rows.json", include_str!("../../../content/achievement_rows.json")),
     ("wave_achievements.json", include_str!("../../../content/wave_achievements.json")),
-    ("rivals.json", include_str!("../../../content/rivals.json")),
     ("nav.json", include_str!("../../../content/nav.json")),
     ("earth_tech.json", include_str!("../../../content/earth_tech.json")),
     ("earth_tech_tracks.json", include_str!("../../../content/earth_tech_tracks.json")),
@@ -317,6 +316,9 @@ pub enum ResearchEffect {
     },
     /// Markets show exact demand (not a tier).
     RevealDemand,
+    /// (306, Threat Forecasting) Each met adversary's next action and target show beside
+    /// its countdown, and programs' forecast readings answer.
+    RevealForecast,
     /// Buying it sets a career flag that retirements and a timeline's end keep
     /// (Programming, Accelerated Scheduling: research lasts a run or forever, never a
     /// timeline, Matt, 248); once the flag holds the item never shows again.
@@ -1244,17 +1246,6 @@ pub struct AchievementRow {
     pub reward_description: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Rival {
-    pub id: String,
-    pub name: String,
-    pub good: String,
-    pub interval_min: u32,
-    pub interval_max: u32,
-    pub demand_hit: Fx,
-}
-
 /// When a nav tile shows (display only: no rule reads it).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
@@ -1285,8 +1276,7 @@ pub struct NavTile {
     pub visible: NavCondition,
 }
 
-/// An act of the story, in order (display, and `timeline::act_reached` for the act
-/// rival repelling starts from). It opens
+/// An act of the story, in order (display, and `timeline::act_reached`). It opens
 /// with the chain quest `opens_with`; each chain quest belongs to the last act
 /// opened at or before it in file order.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1324,7 +1314,6 @@ pub struct Content {
     pub achievement_rows: Vec<AchievementRow>,
     /// The wave achievements, by wave (290).
     pub wave_achievements: Vec<WaveAchievement>,
-    pub rivals: Vec<Rival>,
     pub nav: Vec<NavTile>,
     /// Earth Tech's upgrades, each track's in ascending row (`check`).
     pub earth_tech: Vec<EarthTech>,
@@ -1425,7 +1414,6 @@ impl Content {
             achievements: parse("achievements.json")?,
             achievement_rows: parse("achievement_rows.json")?,
             wave_achievements: parse("wave_achievements.json")?,
-            rivals: parse("rivals.json")?,
             nav: parse("nav.json")?,
             earth_tech: parse("earth_tech.json")?,
             earth_tech_tracks: parse("earth_tech_tracks.json")?,

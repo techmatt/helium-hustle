@@ -51,6 +51,9 @@ pub enum SceneTrigger {
     /// Earth destroys a scout, the kill counted within `kills` (1: the timeline's first) in
     /// a timeline numbered within `timelines`.
     ScoutKills { kills: Span, timelines: Span },
+    /// (306) ATLAS is met: his countdown ran out for the first time in the career (the
+    /// view's `atlas` appears); his first action lands the next day.
+    AtlasMet,
 }
 
 /// A range of counts from 1: `from` to `to` inclusive, open-ended without `to`.
@@ -317,7 +320,7 @@ impl Content {
                         format!("{w}: a scout kills trigger's kills and timelines run from 1, `to` not before `from`"),
                     );
                 }
-                None => {}
+                Some(SceneTrigger::AtlasMet) | None => {}
             }
             need(
                 !s.modal || (s.trigger.is_some() && s.slides.len() == 1),

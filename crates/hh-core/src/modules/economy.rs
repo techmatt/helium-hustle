@@ -475,7 +475,8 @@ fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
                     (res.as_str(), v.mul_int(n) * uf)
                 })
                 .collect();
-            if !prod.is_empty() && prod.iter().all(|&(res, _)| cap_in(&mut m, res).is_some_and(|c| g.amount(res) >= c)) {
+            if !prod.is_empty() && prod.iter().all(|&(res, _)| cap_in(&mut m, res).is_some_and(|c| g.amount(res) >= c))
+            {
                 capped.push(&b.id);
             }
             pending.push((&b.id, src, prod, upk));
@@ -519,8 +520,9 @@ fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
         if frac < Fx::ONE {
             // Copies left unpaid: whole copies short of the fraction paid.
             if let Some(h) = g.run.buildings.get_mut(id) {
-                let paid = frac.mul_int(i64::from(h.active)).floor_int().clamp(0, i64::from(h.active));
-                h.unpaid = h.active - paid as u32;
+                let running = h.running();
+                let paid = frac.mul_int(i64::from(running)).floor_int().clamp(0, i64::from(running));
+                h.unpaid = running - paid as u32;
             }
             g.run.today.stalls.insert(id.to_string(), Stall::InputStarved);
         }
@@ -602,8 +604,7 @@ pub fn clamp(r: &Rules, g: &mut GameState) {
     let sold = sell_excess(r, g, |res| ids.binary_search_by(|id| id.as_str().cmp(res)).ok().map(|i| keeps[i]));
     // The cuts below move stocks only, and `storage_cap_mult` reads a stock only through an
     // Earth Tech row's condition (`boredom_above`): with none on it, read once (305).
-    let storage =
-        (!super::earth_tech::conditional(STORAGE_CAP_MULT)).then(|| modifier(r, g, STORAGE_CAP_MULT));
+    let storage = (!super::earth_tech::conditional(STORAGE_CAP_MULT)).then(|| modifier(r, g, STORAGE_CAP_MULT));
     // Nothing taken and nothing sold: the caps read only what `keeps` was read from (only
     // the projects' excess display was cleared, and a cap reads no stock with `storage`
     // unconditional), so each keep stands though earlier cuts move stocks (305).

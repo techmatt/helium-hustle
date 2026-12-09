@@ -169,6 +169,10 @@ impl Reading {
             Reading::IdeologyRank { axis } => format!("{axis} rank"),
             Reading::Demand { good } => format!("{good} demand"),
             Reading::Speculators => "speculators".to_string(),
+            Reading::Countdown { adversary } => format!("{adversary} countdown"),
+            Reading::AtlasAsk => "atlas ask".to_string(),
+            Reading::AtlasNext { action } => format!("atlas next {action}"),
+            Reading::BurstTarget { good } => format!("burst target {good}"),
         }
     }
 }
@@ -270,6 +274,9 @@ pub enum Verb {
     /// `fund <project> [N | all]`: sets the project's daily rate on each of
     /// its costs, as the Projects panel does.
     Fund,
+    /// (306) `pay atlas [N%]`: ATLAS's daily Insight rate at N% of today's ask (at most the
+    /// most allowed); with no amount, following the ask (the default).
+    PayAtlas,
 }
 
 /// An `act` line's amount: `N` (`{"n": 3}`; `up to N` for `set pads`) or `all`.
@@ -395,6 +402,17 @@ pub enum Reading {
     Demand { good: String },
     /// The speculators present.
     Speculators,
+    /// (306) Days until an adversary's next action (`speculators`: the burst; `atlas`, once
+    /// met), at today's countdown speed.
+    Countdown { adversary: String },
+    /// (306) ATLAS's Insight ask today (nothing before he is met).
+    AtlasAsk,
+    /// (306) 1 when ATLAS's next action is `action` (`land_rush`, `grid_disruption`,
+    /// `lunar_fracking`), else 0; nothing without Threat Forecasting this run.
+    AtlasNext { action: String },
+    /// (306) 1 when `good` leads the next speculator burst's draw so far, else 0; nothing
+    /// without Threat Forecasting this run.
+    BurstTarget { good: String },
 }
 
 impl Reading {

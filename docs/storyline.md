@@ -68,7 +68,7 @@ the first fall, where she sends the mind back (a modal at every later fall), and
 again (timeline 2; a one-slide short form from timeline 3). Story's Scenes replays the ones
 played ([rulings/story-ui.md](rulings/story-ui.md), *Big beats*). When each plays is its row's
 `trigger` in `content/scenes.json` (`year` with `timelines`, `fall` with `falls`, `scouts`
-with `waves`, `scout_kills` with `kills`): the forum comes in 2140, not at the reveal.
+with `waves`, `scout_kills` with `kills`, `atlas_met`): the forum comes in 2140, not at the reveal.
 
 ## Persistence
 
@@ -133,8 +133,8 @@ only where a mechanic needs scaffolding. Ends when the Telescope sees the Swarm 
 
 Not quests, but expected (untelegraphed beats): buying the Blueprints; building the first
 Research Lab; speculators arriving; burnout, the first time boredom bites, which is a story
-modal, as every forced retirement from Act 2 is (why the AI retired, and that years passed). Rivals and
-the land rush come in Act 2.
+modal, as every forced retirement from Act 2 is (why the AI retired, and that years passed). ATLAS, the rival
+mining AI, comes in Act 2.
 
 ## Act 2: beats
 

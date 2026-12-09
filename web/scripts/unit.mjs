@@ -448,6 +448,18 @@ edits += 4;
   tellPages(kv(1, 0), 'load', c, opts({ scenes: fk }));
   c.scenes.add('first_kill');
   assert.deepEqual(tellPages(kv(1, 1), 'play', c, opts({ scenes: fk })).map((p) => p.quest), ['first_kill', 'first_kill'], 'after a cheat preview: the real kill still plays it');
+  // ATLAS met (306): the beat once a career, when the view first has him; a load with him
+  // already met plays nothing.
+  const am = [beat('atlas_first', { on: 'atlas_met' }, ['atlas_1', 'atlas_2'])];
+  const av = (timeline, met) => ({ ...view(timeline - 1, timeline), atlas: met ? { countdown: 30 } : null });
+  const a = newTold();
+  tellPages(av(1, false), 'load', a, opts({ scenes: am }));
+  assert.deepEqual(tellPages(av(1, false), 'play', a, opts({ scenes: am })), [], 'not met: nothing');
+  assert.deepEqual(tellPages(av(1, true), 'play', a, opts({ scenes: am })).map((p) => p.quest), ['atlas_first', 'atlas_first'], 'met: his two slides');
+  assert.deepEqual(tellPages(av(2, true), 'play', a, opts({ scenes: am })), [], 'once a career');
+  const al = newTold();
+  assert.deepEqual(tellPages(av(2, true), 'load', al, opts({ scenes: am })), [], 'a load past it: nothing');
+  assert.deepEqual(tellPages(av(2, true), 'play', al, opts({ scenes: am })), []);
   edits += 1;
 }
 

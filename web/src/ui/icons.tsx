@@ -1,5 +1,5 @@
 // The game's small art: chip icons (a color square with a glyph knocked out of it) for
-// resources, ideology axes, rival AIs and research items, the nav tile icons, and the horizon
+// resources, ideology axes and research items, the nav tile icons, and the horizon
 // strip. Files in src/assets/ (chips/, nav/, horizon/), written by
 // experiments/results/027_art_in_game/ from the picked art, and research/ by
 // experiments/results/100_wire_project_art_and_research_glyphs/; newer chips, research glyphs
@@ -11,8 +11,8 @@ import type { Keep, View } from '../engine';
 import { byName, svgInner } from './assets';
 import { resHelp, tip } from './helpText';
 
-/** Chip colors: resources, ideology axes (true colors) and rival AIs.
- * experiments/results/026_icon_art_r1/glyphs.mjs reads these three maps as text (the
+/** Chip colors: resources, ideology axes (true colors) and adversaries.
+ * experiments/results/026_icon_art_r1/glyphs.mjs reads the first two maps as text (the
  * name, then `  id: '#rrggbb',` lines up to `};`) to bake the chip SVGs: keep the shape. */
 const RESOURCE_COLORS: Record<string, string> = {
   energy: '#f5d000',
@@ -42,20 +42,13 @@ const AXIS_COLORS: Record<string, string> = {
   rationalist: '#1565c0',
 };
 
-const RIVAL_COLORS: Record<string, string> = {
-  aria7: '#ec407a',
-  crucible: '#ff6f00',
-  nodal: '#006064',
-  fringe9: '#9e9d24',
-};
-
-/** Adversary class colors (159's palette), hues the axes leave empty. As text, an
- * adversary takes `--adv-<id>` in style.css, which has a readable variant per theme. No
- * screen draws an adversary chip yet, and glyphs.mjs (which reads the three maps above)
- * has baked no glyph for one: a chip drawn today is a plain color square. */
+/** Adversary class colors (159's palette), hues the axes leave empty; ATLAS (306) takes the
+ * violet the draft rivals had. As text, an adversary takes `--adv-<id>` in style.css, which
+ * has a readable variant per theme. No screen draws an adversary chip yet, and no glyph is
+ * baked for one: a chip drawn today is a plain color square. */
 const ADVERSARY_COLORS: Record<string, string> = {
   speculators: '#e3a91b',
-  rivals: '#9a3fbf',
+  atlas: '#9a3fbf',
   swarm: '#00a3ad',
 };
 
@@ -84,12 +77,12 @@ function ChipSvg({ id, fill, glyph, title, size, help }: { id: string; fill: str
   );
 }
 
-/** A chip's color: a resource's, an axis's, a rival's or an adversary's. */
+/** A chip's color: a resource's, an axis's or an adversary's. */
 export function chipColor(id: string): string {
-  return RESOURCE_COLORS[id] ?? AXIS_COLORS[id] ?? RIVAL_COLORS[id] ?? ADVERSARY_COLORS[id] ?? '#999999';
+  return RESOURCE_COLORS[id] ?? AXIS_COLORS[id] ?? ADVERSARY_COLORS[id] ?? '#999999';
 }
 
-/** A chip for a resource, ideology axis, rival AI or adversary: its color square and glyph.
+/** A chip for a resource, ideology axis or adversary: its color square and glyph.
  * A resource with help text opens its help card on hover (302); `plain` keeps the name only. */
 export function Chip({ id, title, size = 14, plain = false }: { id: string; title: string; size?: number; plain?: boolean }) {
   return <ChipSvg id={id} fill={chipColor(id)} glyph={GLYPHS[id] ?? ''} title={title} size={size} help={plain || !(id in RESOURCE_COLORS) ? undefined : resHelp(id)} />;

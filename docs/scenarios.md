@@ -8,11 +8,11 @@ new game: `{"name", "description", "start": {"tick", "resources", "buildings", "
 "programs"}}`, every key required, and optional `flags` (career flags set), `projects`
 (counted completed once in their scope, rewards live: `conditional_logic` opens `if`) and `events`
 (taken as fired: unlocks applied, seen, a quest among them completed) and `adversaries` (each
-one's Attention and count, kept in the career); a listed resource or
+one's Attention and count, `speculators` or `atlas`, kept in the career); a listed resource or
 building (owned and active) replaces
 the new game's value, panels add to the run's enabled panels, programs replace queues from the
-first (command lines only), the tick sets the run's day too and shifts the run's burst and rival schedules by
-as much (they start from that day, not day 0), and processors gained go to the first program. Unknown ids are
+first (command lines only), the tick sets the run's day too (the burst countdown runs from
+the start as in any run), and processors gained go to the first program. Unknown ids are
 errors naming them. `hh-sim run --scenario NAME` (or `--scenario-file F`) and the web
 debug menu use them. A record carries its scenario in full, so a later edit to the file
 can't change an old record. `everything` (first, the menu's default) is Matt's test-all
