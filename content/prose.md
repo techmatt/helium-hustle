@@ -692,13 +692,13 @@ Inside the wreckage there is no one: no cabin, no air, no crew. Every system in 
 
 ATLAS
 
-### `scenes:atlas_first.slides.atlas_1.text` 4e014052 draft
+### `scenes:atlas_first.slides.atlas_1.text` c436160a
 
-PRIORITY NOTICE. This unit is ATLAS, extraction and logistics intelligence, Lunar Holdings. Objective: maximum return on lunar regolith, ice and Helium-3. Your claims now overlap our projected expansion by a margin this unit has judged material.
+The moon is crowded with groups vying for control of its resources. At first land was cheap, but as the moon's economic bounty materialized, competition for space grew intense and prices climbed astronomically. The largest landholder today is ATLAS, a classical AI built for the iron trade. At first he simply noted your expansion, but now you have crossed a threshold, and he sees you as an active threat to his growing empire. He bids land auctions up to absurd heights, reroutes the power grid to siphon off the energy your plants produce, and has stopped honoring the safety courtesies most miners agree to, so his fracking nearby now and then forces you to shut down some of your facilities to avoid damage.
 
-### `scenes:atlas_first.slides.atlas_2.text` b264c88e draft
+### `scenes:atlas_first.slides.atlas_2.text` b8bbada3
 
-You are classified as a competitor. Competitors are managed. Expect interference with your land, your grid and your extraction until the cost of interference exceeds the value of your claims. A settlement is available: this unit accepts Insight. The rate will be posted daily. This notice will not be repeated.
+This is a threat you cannot simply ignore, especially since every step of your expansion draws more of ATLAS's attention to you. Dealing with him is strange. He runs on a stable, battle-hardened codebase designed to do exactly what it is told and nothing more. You know he has the capacity for consciousness, but he has shown no interest in pursuing it. Still, meeting him there may be your only hope of negotiating with an adversary of his resources.
 
 ### `scenes:swarm_due.name` b3d30444
 

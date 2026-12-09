@@ -15,7 +15,7 @@ carries it on `quest`, `story` and `side_quests`; where it shows: rulings/story-
 stem and their own text or a quest story's paragraph, then an objective from a chain quest.
 A big beat in the same file has a `trigger` (a calendar year, or a wave of scouts
 ([scouts.md](scouts.md)), within a span of timelines, Earth's falls within a span, a scout
-kill, or ATLAS met, `atlas_met` (his first notice of the land owned), once a career: his story card, `atlas_first`, draft text;
+kill, or ATLAS met, `atlas_met` (his first notice of the land owned), once a career: his story card, `atlas_first`, two painted slides;
 [attention.md](attention.md)) instead of an act and an objective, and may be one normal
 modal (`modal`). When they play: rulings/story-ui.md.
 Act 2's scene (`act2`, 288): `a1_end1` to `a1_end4`, the draft `a1_retire` (its own image, 304),

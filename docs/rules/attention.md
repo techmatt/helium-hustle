@@ -135,4 +135,4 @@ Disrupt Speculators is a command run by programs.
 
 `content/commands.json`: Disrupt Speculators. `content/events.json`: the `adversary_present`
 conditions of `speculators_arrive` and `atlas_arrives`. `content/scenes.json`: `atlas_first`
-(trigger `atlas_met`, draft text). `content/research.json`: Threat Forecasting.
+(trigger `atlas_met`, two painted slides). `content/research.json`: Threat Forecasting.
