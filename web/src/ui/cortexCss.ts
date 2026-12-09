@@ -147,11 +147,10 @@ export const CSS = `
 @keyframes cx-pulse { from { opacity: 0.25; } to { opacity: 0.95; } }
 .cx-owned .cx-halo { opacity: 0.6; }
 .cx-partial .cx-halo { opacity: 0.35; }
-.cx-locked, .cx-gate-locked { cursor: default; }
-.cx-locked .cx-disc, .cx-gate-locked .cx-disc { fill: var(--cx-locked-fill); stroke-opacity: var(--cx-locked-a); stroke-width: 1.4; }
-.cx-locked .cx-bezel, .cx-gate-locked .cx-bezel { fill: var(--cx-locked-fill); stroke: var(--cx-locked-bezel); }
-.cx-locked .cx-glyph, .cx-gate-locked .cx-glyph { opacity: var(--cx-locked-a); }
-.cx-gate .cx-bezel { stroke-dasharray: 4 3; stroke: currentColor; stroke-opacity: 0.7; }
+.cx-locked { cursor: default; }
+.cx-locked .cx-disc { fill: var(--cx-locked-fill); stroke-opacity: var(--cx-locked-a); stroke-width: 1.4; }
+.cx-locked .cx-bezel { fill: var(--cx-locked-fill); stroke: var(--cx-locked-bezel); }
+.cx-locked .cx-glyph { opacity: var(--cx-locked-a); }
 .cx-open .cx-glyph { opacity: 0.75; }
 .cx-partial-fill { fill: currentColor; opacity: 0.32; pointer-events: none; }
 .cx-owned:not(.cx-split):not(.cx-bridge) .cx-disc { stroke: var(--cx-owned-ring); stroke-opacity: 0.6; }

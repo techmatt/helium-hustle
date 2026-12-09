@@ -61,7 +61,8 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   - A growth cut scales only the growth above ×1 (a ×1.15 step at −10% becomes ×1.135); "grows
     X% slower" does the same for a daily rate.
   - Every number is a placeholder (rows `"placeholder": true`). Only Matt's names are used; an
-    unnamed node stays unnamed. Story gates stay locked.
+    unnamed node stays unnamed. No story gates (Matt, 2026-12-08): the three never opened and
+    were removed; a later act's beats can grant Axioms directly, with no node in the tree.
   - One grammar: every drawn line is a prerequisite and every prerequisite is drawn; Y splits
     rejoin in a V; picks are split sockets; no scrolling.
   - *(defaults, 266)* "Gathering" is buildings' output of the six basic goods (Regolith, Ice,

@@ -2442,10 +2442,6 @@ Lucid Dreams
 
 Deep Sleep
 
-### `cortex:serenity-gate.name` 88939fa7
-
-Stillness
-
 ### `cortex:logistics-head.name` cb62a03b
 
 Head start
@@ -2462,17 +2458,9 @@ Overclock
 
 Refinery
 
-### `cortex:logic-gate.name` cc2852e7
-
-Self-Reference
-
 ### `cortex:vigilance-profile.name` dd919225
 
 Low profile
-
-### `cortex:vigilance-gate.name` 8f0e962f
-
-Hard Lessons
 
 ### `cortex:bridge-serenity-logistics.name` 61a45458
 

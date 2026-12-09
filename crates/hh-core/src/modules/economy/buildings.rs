@@ -93,7 +93,7 @@ pub fn unfloored_step(r: &Rules, g: &GameState, b: &Building) -> Fx {
 
 /// Earth Tech's flat growth cuts can reach `b` (Matt, Dec 5; 269): its `cost_scaling` is
 /// above `building_growth_floor`, it isn't once-only (`max_count` 1) and some cut in content
-/// doesn't leave it out (`earth_tech::excepted`: the placeholders under Matt's review get no
+/// doesn't leave it out (`earth_tech::excepted`: the Act 3+ placeholders get no
 /// cut and no floor). Which held cuts reach it: `earth_tech::growth_cut`.
 pub fn growth_cut_applies(r: &Rules, b: &Building) -> bool {
     b.cost_scaling > r.p.economy.building_growth_floor

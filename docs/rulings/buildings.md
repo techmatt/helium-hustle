@@ -20,6 +20,12 @@ boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildi
 - **Ice Extractor price growth (Matt, Dec 5; 270).** ×1.6 a copy (was ×1.5); Modular
   Construction's cut takes it to ×1.55. Ice is meant to run short, so buying ice or
   propellant becomes a steady expense.
+- **Energy in a price (Matt, 2026-12-08; 300).** Energy is something you spend to build, so
+  Batteries limit how many copies of some buildings you can have: the Smelter (25), the
+  Superconductive Data Center (100) and Proving Grounds (100) add energy to the next copy's
+  price, growing at the building's own `cost_scaling`; the rule refusing a price over its
+  resource's cap does the rest, as for the Fusion Plant's 200. Their other costs and every
+  other building stay as they were; Act 1 included.
 - **Proving Grounds' price growth (Matt, Dec 5; 269).** ×1.1 a copy (was flat); land stays
   its main cost (Matt, Dec 8; 299: 8 land, was 4 since 277, and 600 credits; land should
   limit how many you build).
@@ -29,8 +35,9 @@ boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildi
   row, is its add-on. **Floor:** price growth never goes below ×1.1. Hitting the floor is a
   design bug: a check (a test) holds that no building reaches it under the full Earth Tech and
   Cortex stack; if one does, record it, and don't change content to avoid it. The Tachyon
-  Condenser, Neodymium Mine and Dyson Foundry are placeholders under Matt's review: left out of
-  the cut, otherwise unchanged. *Defaults (269):* the node is "Modular Construction" (271's grid: "Price growth −0.05",
+  Condenser, Neodymium Mine and Dyson Foundry are Act 3+ content, placeholders until designed
+  (Matt, 2026-12-08; they open only from Act 4's quests): left out of the cut, otherwise
+  unchanged. *Defaults (269):* the node is "Modular Construction" (271's grid: "Price growth −0.05",
   no add-on); the flat
   cut comes before the Cortex's percentage cut (`1 + (s − 0.05 − 1) × m`); the floor is a config
   param and binds only buildings the cut reaches.

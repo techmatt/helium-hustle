@@ -68,7 +68,8 @@ Act 2 goal, 15 possible but not required, 20+ end-game.
 | Humanist | AI Consciousness Act: Introspect makes more Insight, relieves a little boredom, and costs circuits | Dream's Helium-3 (`dream_he3_mult`) ×0.5 |
 | Rationalist | Universal Research Archive: every run starts owning the timeline's research | Every Earth Tech gain (`earth_tech_gain_mult`) ×1.2 |
 
-Ranks 15 and 20 are undesigned: their slots show, "Not designed yet" once reached. A rank-5
+Ranks 15 and 20 have nothing in Act 2 (Matt, 2026-12-08): their slots read "Requires Act 3",
+reached or not (display only). A rank-5
 project opens and funds as every `ideology_rank` project ([projects.md](projects.md)): never
 in Act 1, so the three open together from Act 2's first run (288), and meanwhile the card's
 rank-5 milestone reads "Opens the X project in Act 2". A
@@ -76,7 +77,7 @@ passive is the `passive_<axis>` param, modifier keys and factors, a source of th
 modifier framework ([modifiers.md](modifiers.md)) while on.
 
 **The milestone record.** The Ideologies card lists each axis's milestones; one not yet
-reached reads "??". At the end of each tick each axis's rank raises its career-wide record
+reached reads "??" (15 and 20: "Requires Act 3", above). At the end of each tick each axis's rank raises its career-wide record
 (`Saga::ideology_record`, never cleared, unlike the career's bests): a milestone at or under
 the record stays revealed in every later timeline, and shows as on while the current rank
 holds it.

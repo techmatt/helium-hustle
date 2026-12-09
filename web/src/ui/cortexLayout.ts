@@ -21,8 +21,6 @@ export type Spec = {
 };
 export type SectorDef = { id: string; name: string; shape: string; specs: Spec[] };
 
-/** A sector-local place at radius `r`, `deg` off the center line. */
-const pol = (r: number, deg: number): [number, number] => [r * Math.sin((deg * Math.PI) / 180), r * Math.cos((deg * Math.PI) / 180)];
 /** Serenity's loop: center 262 out, radius 88; `deg` 0 faces the core. */
 export const LOOP: [number, number, number] = [0, 262, 88];
 const loop = (deg: number): [number, number] => [LOOP[2] * Math.sin((deg * Math.PI) / 180), LOOP[1] - LOOP[2] * Math.cos((deg * Math.PI) / 180)];
@@ -50,7 +48,6 @@ export const SECTOR_DEFS: SectorDef[] = [
       { s: 'dream', g: 'he3.moon', at: loop(300), ring: true, role: `${RING}; feeds the bridge to Vigilance` },
       { s: 'introspect', g: 'insight.spark', at: [0, 402], role: 'past the crown' },
       { s: 'x', g: 'axiom', at: [0, 464], role: 'end node' },
-      { s: 'gate', g: 'wave', at: [-150, 432], role: 'story gate' },
     ],
   },
   {
@@ -84,7 +81,6 @@ export const SECTOR_DEFS: SectorDef[] = [
       { s: 'memory', g: 'circuits.board', at: [132, 292], role: 'a leaf; feeds the bridge to Rhetoric' },
       { s: 'simulate', g: 'gate.or', at: [0, 386], role: 'the rejoin: either leaf opens it' },
       { s: 'x', g: 'axiom', at: [0, 458], role: 'end node' },
-      { s: 'gate', g: 'he3.nucleus', at: [-168, 404], role: 'story gate' },
     ],
   },
   {
@@ -115,7 +111,6 @@ export const SECTOR_DEFS: SectorDef[] = [
       { s: 'intel', g: 'adversaries.drone', at: [-LADDER[0], LADDER[3]], role: `on the left rail, ${RUNG}` },
       { s: 'fund', g: 'credits.note', at: [LADDER[0], LADDER[3]], role: `on the right rail, ${RUNG}` },
       { s: 'x', g: 'axiom', at: [0, 456], role: 'end node, the ladder’s top: either rail opens it' },
-      { s: 'gate', g: 'shield', at: pol(444, 24), role: 'story gate' },
     ],
   },
 ];

@@ -152,6 +152,7 @@ fn proving_grounds_after_their_research_add_earth_tech_and_credits() {
     g.run.enabled_panels.insert("research".into());
     r.apply(&mut g, &Action::Research { research: "proving_grounds_charter".into() }).unwrap();
     let land = g.amount("land");
+    set(&mut g, "energy", "100"); // 300: its price includes 100 energy
     r.apply(&mut g, &buy).unwrap();
     let row = crate::content::content().building("proving_grounds").unwrap();
     assert_eq!(land - g.amount("land"), Fx::from_int(i64::from(row.land)), "it takes its row's land");

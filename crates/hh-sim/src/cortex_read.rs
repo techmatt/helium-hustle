@@ -51,7 +51,6 @@ fn talents() -> Vec<(String, CortexSetup)> {
     let mut out = Vec::new();
     for n in &c.nodes {
         match n.kind {
-            NodeKind::Gate => {}
             NodeKind::Split => {
                 for k in 0..n.parts.len() as u32 {
                     let mut s = CortexSetup::default();

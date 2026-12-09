@@ -31,7 +31,6 @@ const NODE_R = 18;
 const STROKE = (d: string, w = 2.4) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const GLYPHS: Record<string, string> = {
   axiom: '<path fill-rule="evenodd" d="M12 .8 23.2 12 12 23.2.8 12zM12 5.6 5.6 12l6.4 6.4 6.4-6.4z"/><path d="M12 9.2 14.8 12 12 14.8 9.2 12z"/>',
-  lock: '<path fill-rule="evenodd" d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v10a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 21.5v-10A1.5 1.5 0 0 1 5.5 10zm2.6 0h4.8V7a2.4 2.4 0 0 0-4.8 0z"/>',
   wave: STROKE('M1.5 12c2.6-5.5 5.2-5.5 7 0s4.4 5.5 7 0 4.4-5.5 7 0'),
   speech: '<path d="M3 2.5h18A2 2 0 0 1 23 4.5v10a2 2 0 0 1-2 2H11l-6 5v-5H3a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2z"/>',
   shield: '<path d="M12 1.2 21 4.4v6.8c0 5.6-3.8 9.8-9 11.6-5.2-1.8-9-6-9-11.6V4.4z"/>',
@@ -100,8 +99,6 @@ type Node = {
   ring?: boolean;
   /** A split socket's parts: one may be picked. */
   parts?: Part[];
-  /** A gate's story beat. */
-  beat?: string;
   /** Where it sits, and its drawn radius. */
   x: number;
   y: number;
@@ -153,7 +150,6 @@ function layout(cx: CortexView): void {
       all: v.all || undefined,
       ring: d.sp.ring,
       parts: v.parts.length ? v.parts.map((p, k) => ({ name: p.name, named: p.named, text: effectText(p.effect), lines: effectLines(p.effect), glyph: d.sp.pg?.[k] ?? 'axiom' })) : undefined,
-      beat: v.beat ?? undefined,
       x,
       y,
       size: v.kind === 'end' ? 23 : v.kind === 'split' ? (v.parts.length === 3 ? 31 : 26) : NODE_R,
@@ -175,7 +171,7 @@ function layout(cx: CortexView): void {
 }
 
 // ---- what the engine says now (set from the view at each render) ----
-type State = 'owned' | 'partial' | 'buyable' | 'open' | 'locked' | 'gate-locked';
+type State = 'owned' | 'partial' | 'buyable' | 'open' | 'locked';
 /** What the next retirement does to a node (224): the build differs from the active setup. */
 type Pending = 'adding' | 'removing' | 'switching';
 const live = {
@@ -209,7 +205,7 @@ function refresh(cx: CortexView): void {
     if (n.active_rank > 0) live.activeRanks[n.id] = n.active_rank;
     if (n.active_pick !== null) live.activePicks[n.id] = n.active_pick;
     if (n.pending) live.pending[n.id] = n.pending;
-    live.states[n.id] = n.state === 'gate_locked' ? 'gate-locked' : n.state;
+    live.states[n.id] = n.state;
     live.blocks[n.id] = n.remove_blocked;
   }
   live.theorems = new Set(cx.theorems.filter((t) => t.learned).map((t) => t.id));
@@ -219,7 +215,7 @@ function refresh(cx: CortexView): void {
 const rank = (id: string) => live.ranks[id] ?? 0;
 const fullIn = (id: string) => {
   const n = BY_ID.get(id);
-  return !!n && n.kind !== 'gate' && rank(id) >= n.ranks;
+  return !!n && rank(id) >= n.ranks;
 };
 const owned = (n: Node) => rank(n.id) > 0;
 /** The rank drawn: the build's, or the active one while a removal is pending (it still works). */
@@ -244,8 +240,6 @@ function why(n: Node, st: State, tpFree: number, part: number | null): string {
       if (n.parts && part !== null && part !== pick) return `Click to switch from ${n.parts[pick].name} to this part, free. Right-click frees the socket.`;
       if (n.parts) return 'Lit. Click another part to switch, free; right-click to remove.';
       return n.kind === 'end' ? 'Owned: it granted an Axiom. Right-click to remove.' : 'Owned. Right-click to remove.';
-    case 'gate-locked':
-      return 'Locked: no rule opens a story gate yet.';
     case 'locked':
       return `Locked: needs ${n.req.map(parentName).join(n.all ? ' and ' : ' or ')} at full rank.`;
     case 'partial':
@@ -292,7 +286,6 @@ function buildEdges(): Edge[] {
   const out: Edge[] = [];
   const seen = new Set<string>();
   for (const n of NODES) {
-    if (n.kind === 'gate') continue;
     if (n.req.length === 0) out.push({ key: `core>${n.id}`, from: null, to: n, d: edgePath(null, n), back: '', color: color(n.sector) });
     for (const pid of n.req) {
       const p = BY_ID.get(pid)!;
@@ -313,7 +306,7 @@ function buildEdges(): Edge[] {
 function edgeLit(e: Edge): string | null {
   // Drawn ranks: a node pending removal still works, so its lines stay lit (224).
   const lit = (x: Node) => drawRank(x.id) > 0;
-  const fullDrawn = (x: Node) => x.kind !== 'gate' && drawRank(x.id) >= x.ranks;
+  const fullDrawn = (x: Node) => drawRank(x.id) >= x.ranks;
   if (!e.from) return lit(e.to) ? e.d : null;
   const way = (a: Node, b: Node) => b.req.includes(a.id) && fullDrawn(a) && lit(b);
   return way(e.from, e.to) ? e.d : way(e.to, e.from) ? e.back : null;
@@ -889,7 +882,7 @@ function Socket({
   const activePick = live.activePicks[n.id];
   const activeRank = live.activeRanks[n.id] ?? 0;
   const dr = drawRank(n.id);
-  const drawSt: State = pend === 'removing' && st !== 'owned' ? (n.kind !== 'gate' && dr >= n.ranks ? 'owned' : 'partial') : st;
+  const drawSt: State = pend === 'removing' && st !== 'owned' ? (dr >= n.ranks ? 'owned' : 'partial') : st;
   const ctx = (e: MouseEvent) => {
     e.preventDefault();
     onRemove();
@@ -956,7 +949,7 @@ function Socket({
         <circle class="cx-bezel" r={r + 2.5} />
         <circle class="cx-disc" r={r} style={drawSt === 'owned' ? { fill: `url(#cx-fill-${n.sector})` } : undefined} />
         {drawSt === 'partial' && <circle class="cx-partial-fill" r={r * (0.35 + (0.55 * dr) / n.ranks)} />}
-        {glyph(n.kind === 'gate' && drawSt !== 'owned' ? 'lock' : n.glyph, r * (n.kind === 'end' ? 1.1 : 1.15))}
+        {glyph(n.glyph, r * (n.kind === 'end' ? 1.1 : 1.15))}
       </g>
     );
   }
@@ -1021,7 +1014,7 @@ function Socket({
       )}
       {body}
       {pips}
-      {(n.kind === 'end' || n.kind === 'gate') && drawSt === 'owned' && (
+      {n.kind === 'end' && drawSt === 'owned' && (
         <g class="cx-axiom-badge" transform={`translate(${f1(r * 0.75)} ${f1(-r * 0.75)})`}>
           <path d="M 0 -6 L 6 0 L 0 6 L -6 0 Z" />
         </g>
@@ -1044,8 +1037,8 @@ function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; s
   const kind =
     n.kind === 'bridge'
       ? `Bridge · ${s.name} and ${nextSector(n.sector).name}`
-      : `${s.name} · ${s.shape} · ${n.kind === 'end' ? 'end node: grants an Axiom' : n.kind === 'gate' ? 'story gate: stays locked for now' : n.role}`;
-  const cost = n.kind === 'gate' ? `Opens with the story beat ${n.beat} (not yet in the game)` : n.parts ? '1 talent point, one part lit at a time (switching is free)' : n.ranks > 1 ? `1 talent point a rank, ${n.ranks} ranks` : '1 talent point';
+      : `${s.name} · ${s.shape} · ${n.kind === 'end' ? 'end node: grants an Axiom' : n.role}`;
+  const cost = n.parts ? '1 talent point, one part lit at a time (switching is free)' : n.ranks > 1 ? `1 talent point a rank, ${n.ranks} ranks` : '1 talent point';
   const pend = live.pending[n.id];
   const removing = pend === 'removing';
   // A talent pending removal: a click on it keeps it (re-adding cancels the removal).

@@ -38,8 +38,8 @@ is refused), so one set of conditions serves quests and projects. Today's rows u
 (`repeat: {cost_growth}`) multiplies every cost by `cost_growth` once per completion so
 far (`Fx::pow_int`, no float). A titanium or science cost is ÷ the Cortex's
 `project_titanium_mult` or `project_science_mult` ([cortex.md](cortex.md), *Effects*). **The funding cap:** a project takes at most
-`credits_per_day` credits a day and at most `other_per_day` of each other resource (params;
-raisable later by unlocks). A row with a deliberate `min_days` (none today) also caps each
+`credits_per_day` credits a day, `energy_per_day` energy (300) and `other_per_day` of each
+other resource (params; raisable later by unlocks). A row with a deliberate `min_days` (none today) also caps each
 rate at its current cost over those days, rounded up a step.
 So a run's stockpile can't be dumped into a project on its last day.
 
@@ -132,7 +132,8 @@ capped at its resource's most); a project not open (or completed) makes it fail
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
 | `credits_per_day` | 30 | 0.000001 to 1000000 | The most credits a project takes a day. |
-| `other_per_day` | 10 | 0.000001 to 1000000 | The most of each other resource a project takes a day. |
+| `other_per_day` | 10 | 0.000001 to 1000000 | The most of each other resource (not credits or energy) a project takes a day. |
+| `energy_per_day` | 50 | 0.000001 to 1000000 | The most energy a project takes a day. |
 | `rank_fund_divisor` | 2 | 1 to 100 | A project opened at ideology rank N funds at rank N over this, rounded down. |
 <!-- /params -->
 
@@ -149,7 +150,7 @@ completion completes 1.7 and ends Act 1's one run, [career.md](career.md); rebui
 timeline, at the same cost, for its placeholder passive, `science_output_mult` and
 `nationalist_growth_mult` ×1.1, and only that: the calendar runs without it, and what 1.7
 opened stays: [timeline.md](timeline.md)). **The Telescope's costs** (Matt's; a capstone may
-take four or five resources, any other project at most three): 10,000 credits, 500
+take four or five resources, any other project at most three, energy not counted): 10,000 credits, 500
 titanium, 500 circuits and 500 science; no minimum ([rulings/projects.md](../rulings/projects.md)).
 In a rebuild its progress carries across a timeline's runs. **Artificial Cognition** (258, Act 2's economic goal, offered while Earth Tech's Society R1
 is held, R1 since 289, R2 from 271: 25,000 credits, 1,000 titanium, 1,000 circuits, 2,000 science, about 2.5 Telescopes):
@@ -159,14 +160,13 @@ its `starting_research`
 reward has Basic and Advanced Blueprints bought from the start of every run of the timeline,
 and its `research_discount` (0.8, category Blueprints) makes every Blueprints item bought in
 an earlier run cost 20% less while it counts as completed ([research.md](research.md)).
-Placeholder costs (Matt, 130, raised in 146; each at most three resources): Lunar Cartography 1,000
-credits, 500 science and 1,000 regolith; Foundation Grant 4,000 credits, 1,000 science and 1,000
-titanium, for 2 Solar Panels, 2 Regolith Excavators and 1 Smelter at each run's start;
-Lunar Power Exchange (283, the Microwave Power Initiative's price) 2,000 credits, 300 science
-and 1,000 titanium; AI Consciousness Act 2,000 credits, 1,000 circuits and 1,000 He-3;
-Universal Research Archive (283: a real investment from timeline 3 on, not calibrated on
-timeline 1; 295: slightly cheaper) 25,000 credits, 1,250 science and 1,250 circuits. Funded at the caps, a project takes the longest of its costs
-over their caps, in days (or its own minimum, where it has a longer one). **Where they open.** The Projects panel, where a player sees them, opens
+The other costs are Matt's placeholders (130, 146, 283, 295; content holds them): Foundation
+Grant gives 2 Solar Panels, 2 Regolith Excavators and 1 Smelter at each run's start; the
+Universal Research Archive is a real investment from timeline 3 on. **Energy** (300, Matt's,
+so making more power than you use is worth something): the Lunar Power Exchange 2,500 (with
+500 titanium), the Lunar Laser Uplink 5,000 and the Swarm Jammer 5,000 (no titanium or
+Helium-3), the Broadcast Tower 10,000 (no titanium), AEGIS 10,000. Funded at the caps, a
+project takes the longest of its costs over their caps, in days. **Where they open.** The Projects panel, where a player sees them, opens
 at Friends in High Places' start (quest 1.6; the silent `a_voice_projects` event, a `quest_active`
 condition) with Conditional Logic and Lunar Cartography (each `project_enabled`). Act 1 has
 those and the Telescope only (288). The first retirement, Act 1's end (the silent

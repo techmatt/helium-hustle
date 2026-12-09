@@ -115,7 +115,6 @@ fn prerequisites_parts_removal_and_theorems() {
     }
     assert!(add(&r, &mut g, "bridge-serenity-logistics", None).is_err(), "a bridge needs both neighbors");
     add(&r, &mut g, "serenity-x", None).unwrap();
-    assert!(add(&r, &mut g, "serenity-gate", None).is_err(), "story gates stay locked");
     assert_eq!(cortex::axioms_earned(&g, &g.career.cortex), 2);
     r.apply(&mut g, &Action::CortexLearn { theorem: "theorem-serenity-logic".into() }).unwrap();
     assert!(

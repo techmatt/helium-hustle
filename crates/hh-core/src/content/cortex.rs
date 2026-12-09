@@ -28,14 +28,13 @@ pub struct CortexSector {
 }
 
 /// A node's kind: `node`, `split` (a "Pick one" socket), `end` (grants an Axiom at full
-/// rank), `gate` (a story gate) or `bridge` (joins two sectors).
+/// rank) or `bridge` (joins two sectors).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum NodeKind {
     Node,
     Split,
     End,
-    Gate,
     Bridge,
 }
 
@@ -58,9 +57,6 @@ pub struct CortexNode {
     /// A split socket's parts' names (`null`: unnamed): one is picked.
     #[serde(default)]
     pub parts: Vec<Option<String>>,
-    /// A gate's story beat.
-    #[serde(default)]
-    pub beat: Option<String>,
     /// What messages call it: its name, or for an unnamed node its effect's text (built at load).
     #[serde(skip)]
     pub label: String,

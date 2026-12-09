@@ -59,19 +59,21 @@ fn a_milestone_reached_stays_revealed_after_the_rank_falls_and_the_timeline_ends
     };
     assert_eq!(
         slots(&g),
-        [(5, false, false, false), (10, false, false, false), (15, false, false, false), (20, false, false, false)]
+        [(5, false, false, false), (10, false, false, false), (15, false, false, true), (20, false, false, true)]
     );
     set_rank(&r, &mut g, "nationalist", 10);
     r.advance(&mut g, 1);
     assert_eq!(ideology::record(&g, "nationalist"), 10);
     assert_eq!(
         slots(&g),
-        [(5, true, true, true), (10, true, true, true), (15, false, false, false), (20, false, false, false)]
+        [(5, true, true, true), (10, true, true, true), (15, false, false, true), (20, false, false, true)]
     );
     let v = r.view(&g);
     let a = v.ideology.iter().find(|a| a.axis == "nationalist").unwrap();
     assert_eq!(a.milestones[0].text.as_deref(), Some("Opens the Lunar Power Exchange project"));
     assert_eq!(a.milestones[1].text.as_deref(), Some("Shipyard output ×1.2 while rank 10 or more"));
+    // 15 and 20 (Matt, 2026-12-08): nothing there in Act 2, said whether reached or not.
+    assert!(a.milestones[2..].iter().all(|m| m.text.as_deref() == Some("Requires Act 3") && m.cheat_text.is_none()));
     set_rank(&r, &mut g, "nationalist", 3);
     super::reach_arrival(&r, &mut g);
     assert!(g.career.max_ideology_ranks.values().all(|&n| n == 0), "the career's bests clear");

@@ -91,8 +91,9 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   circuits and credits, a real investment from a timeline-3 start, not calibrated on
   timeline 1). Rank 10: a strong passive while the current rank is at least 10 (Humanist
   Dream −50% He-3, Rationalist every Earth Tech gain +20%, Nationalist Shipyard output +20%).
-  Ranks 15 and 20 undesigned, UI slots only. The rank-5 "major effects" are gone (Humanist's
-  Dream without He-3). The Ideologies card shows each axis's milestones, "??" until reached;
+  Ranks 15 and 20 have nothing in Act 2 (Matt, 2026-12-08): their slots read "Requires Act 3",
+  reached or not (display only; the ranks stay reachable). The rank-5 "major effects" are gone (Humanist's
+  Dream without He-3). The Ideologies card shows each axis's milestones, 5 and 10 "??" until reached;
   once reached a milestone stays revealed in every later timeline (its own career-wide
   record). Nationalist's per-rank alert level is lowered so it matters to the fleet without
   deciding it alone.

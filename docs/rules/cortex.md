@@ -35,7 +35,7 @@ consumes nothing, so any respec is free (it waits for the retirement: *Switching
 **The tree** (`content/cortex.json`, rows of `type` sector, node or theorem): five sectors,
 each branch ending in a capstone; nodes of kind `node`, `split` (a "Pick one" socket, an OR
 block: one part lit, switching parts free once owned), `end` (the capstone: an Axiom at full
-rank), `gate` (a story gate) and `bridge` (between two neighbors, fed by both). A Y split is
+rank) and `bridge` (between two neighbors, fed by both). A Y split is
 two nodes both takeable, either opening the next. A node, part or Theorem without a `name` is
 unnamed (the view calls it by its effect's text, a pair Theorem by its sectors). A node costs
 one point a rank (`ranks`, 1 by default) and opens from its `req` at full rank: any one, or
@@ -45,7 +45,7 @@ hold itself up), or while its Axiom pays for a learned Theorem. **Axioms are typ
 (Matt, Dec 5; 270): an end node gives one of its own sector's. A **Grand Theorem** costs one
 Axiom of each of its `sectors` (a pair two, Epiphany, the Unified Theorem, one of each of the
 five); a sector's spent never passes its earned (`cortex::axioms_earned_by`,
-`axioms_spent_by`). **Story gates stay locked**: no rule opens one yet, so they grant no Axiom.
+`axioms_spent_by`).
 **Earth Tech's Axiom nodes** (268, [earth_tech_rows.md](earth_tech_rows.md)) each add one Axiom
 of the branch they name while held (Industry's Logic, Aerospace's Vigilance, Society's
 Serenity, Fringe's Rhetoric and Logistics); they go with the timeline, and a fall wipes the
@@ -60,7 +60,7 @@ product; a **talent key** (`cortex::TALENT_KEYS`) adds `per_rank` × rank to a s
 naming it reads (`cortex::bonus`). A term with `decay_per_year` (Epiphany) adds its part
 × `decay_per_year`^(run days ÷ `days_per_year`) in every run once the career has retired,
 nothing before its first retirement. A **growth cut** scales only a curve's step above ×1: a step `s`
-becomes 1 + (`s` − 1) × the key (`economy::cut_step`). A gate has no row. A row may add a
+becomes 1 + (`s` − 1) × the key (`economy::cut_step`). A row may add a
 `grant` a rank (a **start-of-run talent**: Head start): paid at each run's start and when
 bought, at most once a run per rank (`Run.cortex_paid`), so one bought on a timeline's first
 day works at once. It is added as starting credits are (234): no credits earned (best run,
@@ -146,7 +146,7 @@ timeline record, [timeline.md](timeline.md)).
 
 | Action | Refused when |
 |---|---|
-| `cortex_add {node, part}` | not unlocked; no such node; a split without a part (or a part on a node without parts); a gate; locked; at full rank (a split owned: the part switches, free); no free point |
+| `cortex_add {node, part}` | not unlocked; no such node; a split without a part (or a part on a node without parts); locked; at full rank (a split owned: the part switches, free); no free point |
 | `cortex_remove {node}` | no rank held; it would strand a node or unpay a Theorem |
 | `cortex_learn {theorem}` | learned; too few free Axioms |
 | `cortex_respec` | not unlocked |

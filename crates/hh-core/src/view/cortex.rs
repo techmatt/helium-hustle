@@ -110,7 +110,6 @@ pub struct NodeView {
     pub parts: Vec<PartView>,
     /// The picked part of a split socket, if owned.
     pub pick: Option<u32>,
-    pub beat: Option<Text>,
     pub state: NodeState,
     /// Its effect (a split's: on its parts).
     pub effect: Option<EffectView>,
@@ -224,7 +223,6 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
                 all: n.all,
                 parts,
                 pick,
-                beat: n.beat.as_deref(),
                 state: cortex::state_of(setup, n, free),
                 effect: if n.kind == NodeKind::Split { None } else { effect_view(c.effect(&n.id), skip) },
                 remove_blocked: if rank > 0 { cortex::remove_blocker(g, &n.id) } else { None },

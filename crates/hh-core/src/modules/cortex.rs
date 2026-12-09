@@ -259,7 +259,6 @@ fn pay(g: &mut GameState, talent: &str, rank: u32) {
 fn talent_of(setup: &CortexSetup, n: &CortexNode) -> Option<String> {
     match n.kind {
         NodeKind::Split => setup.picks.get(&n.id).map(|k| format!("{}#{k}", n.id)),
-        NodeKind::Gate => None,
         _ => Some(n.id.clone()),
     }
 }
@@ -287,10 +286,9 @@ fn node(id: &str) -> Result<&'static CortexNode, String> {
     content().cortex.node(id).ok_or_else(|| format!("cortex: no node {id:?}"))
 }
 
-/// A node is at full rank in `setup` (a story gate: never, until its beat opens it, which
-/// nothing does yet).
+/// A node is at full rank in `setup`.
 pub fn full_in(setup: &CortexSetup, n: &CortexNode) -> bool {
-    n.kind != NodeKind::Gate && setup.ranks.get(&n.id).copied().unwrap_or(0) >= n.ranks
+    setup.ranks.get(&n.id).copied().unwrap_or(0) >= n.ranks
 }
 
 fn full_id(setup: &CortexSetup, id: &str) -> bool {
@@ -453,7 +451,7 @@ fn can_take(g: &GameState, setup: &CortexSetup, e: &str, free: u32) -> bool {
         }
         _ => part.is_none(),
     };
-    free >= 1 && n.kind != NodeKind::Gate && have < n.ranks && part_ok && opens(setup, n)
+    free >= 1 && have < n.ranks && part_ok && opens(setup, n)
 }
 
 /// Takes entry `e` in `setup` (unchecked: [`can_take`]), appending it to the order.
@@ -544,10 +542,7 @@ fn supported(setup: &CortexSetup) -> BTreeSet<&'static str> {
     while grew {
         grew = false;
         for n in nodes {
-            if n.kind == NodeKind::Gate
-                || sup.contains(n.id.as_str())
-                || setup.ranks.get(&n.id).copied().unwrap_or(0) == 0
-            {
+            if sup.contains(n.id.as_str()) || setup.ranks.get(&n.id).copied().unwrap_or(0) == 0 {
                 continue;
             }
             if reqs_met(n, |p| sup.contains(p.as_str()) && full_id(setup, p)) {
@@ -565,7 +560,7 @@ pub fn axioms_earned(g: &GameState, setup: &CortexSetup) -> u32 {
 }
 
 /// Axioms earned by sector (270): the tree's, each end node at full rank giving one of its
-/// own sector (story gates would too, once open), and Earth Tech's held Axiom nodes', each
+/// own sector, and Earth Tech's held Axiom nodes', each
 /// one of the sector it names (`earth_tech::axioms`).
 pub fn axioms_earned_by(g: &GameState, setup: &CortexSetup) -> Axioms {
     let mut m = Axioms::new();
@@ -607,14 +602,9 @@ pub enum NodeState {
     Open,
     /// A prerequisite missing.
     Locked,
-    /// A story gate not yet opened by its beat.
-    GateLocked,
 }
 
 pub fn state_of(setup: &CortexSetup, n: &CortexNode, free: u32) -> NodeState {
-    if n.kind == NodeKind::Gate {
-        return NodeState::GateLocked;
-    }
     let rank = setup.ranks.get(&n.id).copied().unwrap_or(0);
     if rank >= n.ranks {
         NodeState::Owned
@@ -658,9 +648,6 @@ pub fn add_blocker(r: &Rules, g: &GameState, id: &str, part: Option<u32>) -> Opt
     match state_of(setup, n, free_points(r, g)) {
         NodeState::Owned if n.kind == NodeKind::Split => None,
         NodeState::Owned => Some(format!("{}: at full rank", n.label)),
-        NodeState::GateLocked => {
-            Some(format!("{}: opens with the story beat {}", n.label, n.beat.as_deref().unwrap_or("")))
-        }
         NodeState::Locked => Some(format!("{}: a prerequisite isn't at full rank", n.label)),
         NodeState::Open => Some("no free talent point".into()),
         NodeState::Partial if free_points(r, g) == 0 => Some("no free talent point".into()),

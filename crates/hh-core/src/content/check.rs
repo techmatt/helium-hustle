@@ -623,8 +623,8 @@ impl Content {
     }
 
     /// The Cortex: every node's sector and prerequisites are real, a split has parts and
-    /// only a split does, a gate has a beat and no prerequisites, a bridge needs `all`; every
-    /// talent but a gate has exactly one effect row, with text and terms on known keys, and
+    /// only a split does, a bridge needs `all`; every
+    /// talent has exactly one effect row, with text and terms on known keys, and
     /// no row names nothing; every theorem names real sectors.
     fn check_cortex(&self, need: &mut impl FnMut(bool, String)) {
         let cx = &self.cortex;
@@ -634,16 +634,13 @@ impl Content {
             let w = format!("cortex node {:?}", n.id);
             need(sector(&n.sector), format!("{w}: unknown sector"));
             need(n.ranks >= 1, format!("{w}: no ranks"));
-            need(n.req.iter().all(|r| cx.node(r).is_some_and(|p| p.kind != NodeKind::Gate)), format!("{w}: bad req"));
+            need(n.req.iter().all(|r| cx.node(r).is_some()), format!("{w}: bad req"));
             need(
                 (n.kind == NodeKind::Split) == (n.parts.len() >= 2),
                 format!("{w}: a split, and only a split, has parts"),
             );
-            need((n.kind == NodeKind::Gate) == n.beat.is_some(), format!("{w}: a gate, and only a gate, has a beat"));
-            need(n.kind != NodeKind::Gate || n.req.is_empty(), format!("{w}: a gate opens from its beat"));
             need(n.kind != NodeKind::Bridge || n.all, format!("{w}: a bridge needs all its feeds"));
             match n.kind {
-                NodeKind::Gate => {}
                 NodeKind::Split => talents.extend((0..n.parts.len()).map(|k| format!("{}#{k}", n.id))),
                 _ => talents.push(n.id.clone()),
             }

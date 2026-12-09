@@ -104,9 +104,9 @@ Commands, times and a fresh worktree's first steps: README, *Build and test*.
 - **Times are local, 12-hour clock** (2:45pm), in reports, docs and progress lines.
 - **American English everywhere:** content, docs, UI, comments and names.
 - **Scratch and run output go in `out/`** (git-ignored), never `%TEMP%`.
-- **Screenshots** are for your own checks, taken only when needed and kept in the item's results
-  folder; copied to `C:\Code\gdrive-sync\helium-hustle\screenshots\` only when the prompt asks,
-  into one subfolder for the item (docs/rulings/ui.md).
+- **Screenshots stay out of git:** your own checks, taken only when needed, go in
+  `C:\Code\gdrive-sync\helium-hustle\screenshots\<item>\`, one subfolder for the item; only those
+  a write-up needs are committed to the item's results folder (docs/rulings/ui.md).
 
 ## Report
 

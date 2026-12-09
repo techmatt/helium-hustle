@@ -11,7 +11,7 @@ use crate::fx::Fx;
 use crate::rules::Rules;
 use crate::state::{GameState, ProjectBook};
 
-use super::economy::{CREDITS, SCIENCE};
+use super::economy::{CREDITS, ENERGY, SCIENCE};
 
 pub static DEF: ModuleDef = ModuleDef {
     id: "projects",
@@ -23,8 +23,9 @@ pub static DEF: ModuleDef = ModuleDef {
                 "other_per_day",
                 K::Fx,
                 Some(("0.000001", "1000000")),
-                "the most of each other resource a project takes a day",
+                "the most of each other resource (not credits or energy) a project takes a day",
             ),
+            param("energy_per_day", K::Fx, Some(("0.000001", "1000000")), "the most energy a project takes a day"),
             param(
                 "rank_fund_divisor",
                 K::Int,
@@ -40,6 +41,7 @@ pub static DEF: ModuleDef = ModuleDef {
 pub struct Params {
     pub credits_per_day: Fx,
     pub other_per_day: Fx,
+    pub energy_per_day: Fx,
     pub rank_fund_divisor: i64,
 }
 
@@ -48,6 +50,7 @@ impl Params {
         Ok(Params {
             credits_per_day: mc.fx("credits_per_day"),
             other_per_day: mc.fx("other_per_day"),
+            energy_per_day: mc.fx("energy_per_day"),
             rank_fund_divisor: mc.int("rank_fund_divisor"),
         })
     }
@@ -155,11 +158,16 @@ pub fn costs(r: &Rules, g: &GameState, p: &Project) -> Amounts {
 }
 
 /// The most of a resource the project may take a day: the funding cap
-/// (`credits_per_day` for credits, `other_per_day` for every other resource),
-/// and on a row with `min_days` at most its cost over those days, rounded up a
-/// step when inexact, so funding at the most takes no fewer than `min_days`.
+/// (`credits_per_day` for credits, `energy_per_day` for energy (300), `other_per_day`
+/// for every other resource), and on a row with `min_days` at most its cost over those
+/// days, rounded up a step when inexact, so funding at the most takes no fewer than
+/// `min_days`.
 pub fn max_rate(r: &Rules, g: &GameState, p: &Project, resource: &str) -> Fx {
-    let cap = if resource == CREDITS { r.p.projects.credits_per_day } else { r.p.projects.other_per_day };
+    let cap = match resource {
+        CREDITS => r.p.projects.credits_per_day,
+        ENERGY => r.p.projects.energy_per_day,
+        _ => r.p.projects.other_per_day,
+    };
     let Some(min_days) = p.min_days else { return cap };
     let cost = cost(r, g, p, resource);
     let days = i64::from(min_days);

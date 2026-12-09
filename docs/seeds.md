@@ -75,6 +75,7 @@ superseded), 4195-4200 (297's final read: the same with the Fringe stop), 4201-4
 the shipped hands-free set and `--reference`, paired, 20 timelines, nothing retuned; the
 reference again after the generalist's ship fix), 4207-4210 (299: the generalist's
 Ships-group buys, `timelines --timelines 3`; superseded: its rule stopped after one ship),
-4211-4214 (299's final read of the same, the fixed rule).
+4211-4214 (299's final read of the same, the fixed rule), 4215-4218 (300: energy prices and
+ship prices ×3, `timelines --timelines 6`: ships a run, the first win, Act 1, Proving Grounds).
 
-Next free: 4215
+Next free: 4219

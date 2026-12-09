@@ -20,7 +20,7 @@ Earth Tech's rows and where. The rest of Earth Tech (tracks, pacing, control, th
   track's passive lever. **Placeholder numbers:** vague amounts get concrete numbers, each
   labeled a placeholder and checked against the params; per-run bonuses on cheap commands stay
   tiny. **Names:** nothing is named that the design doesn't name. **Off limits:** the Tachyon
-  Condenser, Neodymium Mine and Dyson Foundry (under Matt's review). **Artificial Cognition**
+  Condenser, Neodymium Mine and Dyson Foundry (Act 3+ placeholders until designed). **Artificial Cognition**
   (Society R1 since 289, swapped with the Meditation Garden at R2 so main quest 2.2 doesn't
   wait on a late row; Matt, 2026-12-07) is the Earth Tech tutorial: its project's unlock moves from the quest to the
   row, the quest (2.2, "Know thyself") points there and still completes on the project, and

@@ -100,7 +100,7 @@
     },
     "projects": {
       "variant": "drain",
-      "params": { "credits_per_day": "30", "other_per_day": "10", "rank_fund_divisor": 2 }
+      "params": { "credits_per_day": "30", "other_per_day": "10", "energy_per_day": "50", "rank_fund_divisor": 2 }
     },
     "shipments": {
       "variant": "arc1",

@@ -30,6 +30,16 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   (`min_days`; none does since 177, when the Telescope's was dropped).
 - **Resources per project (Matt, 2026-11-30; 177).** At most three resources per project,
   except act-ending capstones such as the Deep Space Telescope, which may take four or five.
+  *Matt, 2026-12-08 (300):* energy doesn't count toward the three.
+- **Power as a price (Matt, 2026-12-08; 300).** Making more power than you use is worth
+  something to projects. A project may take up to 50 energy a day (`energy_per_day`, beside
+  `other_per_day`; the credit and other limits unchanged), and energy works like any other
+  project resource: set rates, `fund <project> all`, and excess sending (the 50 a day covers
+  set rates and excess together). Over-cap energy goes to projects first; the Lunar Power
+  Exchange sells what is left (299's default, agreed). His costs: the Lunar Power Exchange
+  500 titanium (from 1,000) and 2,500 energy; the Lunar Laser Uplink 5,000 energy for its
+  1,000 titanium; the Broadcast Tower 10,000 energy for its 2,000 titanium; the Swarm Jammer
+  5,000 energy for its 1,000 Helium-3; AEGIS 10,000 energy added.
 - **The Deep Space Telescope, Act 1's capstone (Matt, 2026-11-30; 177).** Its costs are
   credits, titanium, circuits and science (structure, detectors, observing programs and
   analysis). **Act 1 is one run (Matt, 2026-12-07; 288, replacing the three-run arc of 180,
@@ -65,8 +75,11 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   Moon, no building needed, apart from Shipyard output. The group opens when Earth's Armada
   starts and stays open for good (every later timeline from day 0); progress, counts and ships
   are the timeline's. AEGIS moves into it at 75,000 credits, still once a timeline and the
-  dearest project. Costs are placeholders, about proportional to strength: at first a run
-  builds about one. *(defaults, 299)* AEGIS needs both Armada's start and its Earth Tech row;
+  dearest project. Costs are placeholders, about proportional to strength: a strong run
+  builds about one (Matt, 2026-12-08; 300: 299's generalist built about three a run, so the
+  eight classes cost three times 299's, the Carrier and Dreadnought twice, AEGIS unchanged;
+  one common factor at most if a fresh read is clearly off one a run, the win timeline
+  reported, not tuned to). *(defaults, 299)* AEGIS needs both Armada's start and its Earth Tech row;
   funding caps unchanged (days at the cap: [rules/projects-ships.md](../rules/projects-ships.md)).
 - **Excess production funds projects (Matt, Dec 8; 299).** One global checkbox, "Send excess
   production to projects", on by default and kept through retirements and falls. What the cap

@@ -31,24 +31,25 @@ timeline, the funding rows). A Ships-group row is checked at load: one `ship` re
   after an AEGIS the strongest open class by `battle::unit_strength`
   ([events.md](events.md)).
 
-Costs (Matt's placeholders, 299; mostly proportional to strength, material-heavy classes
-cheaper in credits on purpose):
+Costs (Matt's placeholders, 299, raised in 300 so a strong run builds about one: three times
+299's, twice for the Carrier and Dreadnought so AEGIS stays the dearest; mostly proportional
+to strength, material-heavy classes cheaper in credits on purpose):
 
 | Class | Credits | Titanium | Circuits | He-3 |
 |---|---|---|---|---|
-| Picket | 4,000 | 100 | | |
-| Tender | 2,000 | 500 | | |
-| Cutter | 8,000 | 200 | | |
-| Ranger | 3,500 | 900 | | |
-| Hornet | 4,500 | | 800 | |
-| Ark | 8,000 | 500 | | 1,000 |
-| Carrier | 24,000 | 500 | 500 | |
-| Dreadnought | 25,000 | 1,500 | 1,000 | 1,000 |
-| AEGIS | 75,000 | 2,000 | 1,500 | 1,000 |
+| Picket | 12,000 | 300 | | |
+| Tender | 6,000 | 1,500 | | |
+| Cutter | 24,000 | 600 | | |
+| Ranger | 10,500 | 2,700 | | |
+| Hornet | 13,500 | | 2,400 | |
+| Ark | 24,000 | 1,500 | | 3,000 |
+| Carrier | 48,000 | 1,000 | 1,000 | |
+| Dreadnought | 50,000 | 3,000 | 2,000 | 2,000 |
+| AEGIS | 75,000 | 2,000 | 1,500 | 1,000, and 10,000 energy (300) |
 
-At the funding cap (30 credits and 10 of each other resource a day, projects.md), a class
-takes its credits ÷ 30 or its largest material ÷ 10 days, the longer: a Picket about 134
-days, a Tender 67, a Dreadnought about 834 and AEGIS 2,500 (about 7 years, over several
+At the funding cap (30 credits, 50 energy and 10 of each other resource a day, projects.md),
+a class takes its credits ÷ 30 or its largest material ÷ 10 days, the longer: a Picket 400
+days, a Tender 200, a Dreadnought about 1,667 and AEGIS 2,500 (about 7 years, over several
 runs).
 
 ## Excess production
@@ -64,7 +65,8 @@ the day's clamp ([README.md](README.md#the-day), step 11), before anything is cu
 2. That goes to open projects (`unlocked`) still owing the resource
    (`projects::fund_excess`): those with any rate set first, then the rest, each part in
    the screen's order (Global, Ships, Forever; content order within each). Each takes at
-   most what it still owes, and at most its most a day (`credits_per_day`, `other_per_day`)
+   most what it still owes, and at most its most a day (`credits_per_day`, `energy_per_day`,
+   `other_per_day`)
    less what its set rate took today (its actual rate): the limit covers both. Never more
    than `over`, so no stock falls below `keep`, and none below its cap.
 3. A project the excess pays in full completes there.

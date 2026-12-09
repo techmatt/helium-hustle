@@ -133,14 +133,14 @@ fn grid(cmd: &str, agents: &str, extra: &[&str]) -> Vec<String> {
 /// all. `python scripts/set_pins.py` copies them from the test's `games.jsonl`.
 /// (The handsoff rows play only the author's runs: [`HANDSOFF_PIN`] pins its loadout.)
 const PINNED: &[(&str, u64, &str)] = &[
-    ("random", 1, "69d496a8a89353f3"),
-    ("random", 2, "0cfe9ea402db9a0b"),
-    ("greedy", 1, "dddcf1cc382b2b55"),
-    ("greedy", 2, "28149e72ac623833"),
-    ("author", 1, "b1f881b107d58f89"),
-    ("author", 2, "7238779d3d426db2"),
-    ("casual", 1, "ab9d64ddb8f383b6"),
-    ("casual", 2, "052a602464e240db"),
+    ("random", 1, "7d445b9f90a2a3ee"),
+    ("random", 2, "1d573e25c6078d90"),
+    ("greedy", 1, "58f32c4cfe761474"),
+    ("greedy", 2, "30d0efc73c8c001c"),
+    ("author", 1, "5eafe5cf718f2575"),
+    ("author", 2, "ad1fe4bc548a9c1f"),
+    ("casual", 1, "0388eb5d2bef9a9a"),
+    ("casual", 2, "40c9bfbdc3932d09"),
     ("handsoff", 1, "2ec6a97b3dee5eca"),
     ("handsoff", 2, "9499aef298fcdb03"),
 ];
@@ -465,7 +465,7 @@ fn the_planner_under_the_author_and_the_reference_opening_play() {
 /// `planner/under.rs` or of the author's hooks keeps it; a change to how it plays, or a
 /// new search of the `career` strategies, moves it: `python scripts/set_pins.py` copies the
 /// new one in.
-const ECON_PIN: &str = "f9aff908b375d762";
+const ECON_PIN: &str = "b4a1de952cf1f29c";
 
 #[test]
 fn the_planner_under_the_author_is_pinned() {
@@ -488,7 +488,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// `python scripts/set_pins.py` copies the new one.
-const GENERALIST_PIN: &str = "e95c7a6ac4efb901";
+const GENERALIST_PIN: &str = "9fdcf1c68fbc2b3a";
 
 #[test]
 fn the_generalist_is_pinned() {

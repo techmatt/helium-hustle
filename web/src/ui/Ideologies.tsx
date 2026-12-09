@@ -174,7 +174,7 @@ export function Ideologies({ s }: { s: Store }) {
               <ul class="plain axis-milestones" data-testid={`axis-milestones-${a.axis}`}>
                 {a.milestones.map((m) => {
                   // Cheats on (Matt, 289): an unrevealed slot's text shows, marked; display only.
-                  // One not designed yet has none and stays "??".
+                  // One with nothing in it (15, 20) always reads "Requires Act 3" (the engine's text).
                   const cheat = s.cheatsEnabled && m.text === null && m.cheat_text != null;
                   return (
                     <li

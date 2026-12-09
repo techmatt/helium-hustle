@@ -1074,8 +1074,8 @@ export interface CortexEffectView {
   lines: EffectGroup[];
 }
 
-export type CortexNodeKind = 'node' | 'split' | 'end' | 'gate' | 'bridge';
-export type CortexNodeState = 'owned' | 'partial' | 'buyable' | 'open' | 'locked' | 'gate_locked';
+export type CortexNodeKind = 'node' | 'split' | 'end' | 'bridge';
+export type CortexNodeState = 'owned' | 'partial' | 'buyable' | 'open' | 'locked';
 
 export interface CortexNodeView {
   id: string;
@@ -1100,7 +1100,6 @@ export interface CortexNodeView {
   /** Each part's name, or for an unnamed part its effect's text (`named` says which). */
   parts: { name: string; named: boolean; effect: CortexEffectView | null }[];
   pick: number | null;
-  beat: string | null;
   state: CortexNodeState;
   effect: CortexEffectView | null;
   remove_blocked: string | null;

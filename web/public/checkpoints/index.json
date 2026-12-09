@@ -1,6 +1,6 @@
 [
   {
-    "config_hash": "548231244d236fe2",
+    "config_hash": "7816fdc0429fece6",
     "day": 0,
     "format": "hh-checkpoint/1",
     "id": "qpower_boot_sequence",
@@ -10,13 +10,13 @@
     "player": "generalist:commit=1",
     "player_code": "7e1f9201308834cc",
     "quest": "qpower_boot_sequence",
-    "rules_revision": 109,
+    "rules_revision": 110,
     "run": 1,
     "seed": "193059",
     "tick": 0
   },
   {
-    "config_hash": "548231244d236fe2",
+    "config_hash": "7816fdc0429fece6",
     "day": 52,
     "format": "hh-checkpoint/1",
     "id": "qsmelting",
@@ -26,13 +26,13 @@
     "player": "generalist:commit=1",
     "player_code": "7e1f9201308834cc",
     "quest": "qsmelting",
-    "rules_revision": 109,
+    "rules_revision": 110,
     "run": 1,
     "seed": "193059",
     "tick": 52
   },
   {
-    "config_hash": "548231244d236fe2",
+    "config_hash": "7816fdc0429fece6",
     "day": 102,
     "format": "hh-checkpoint/1",
     "id": "qfirst_shipment",
@@ -42,14 +42,14 @@
     "player": "generalist:commit=1",
     "player_code": "7e1f9201308834cc",
     "quest": "qfirst_shipment",
-    "rules_revision": 109,
+    "rules_revision": 110,
     "run": 1,
     "seed": "193059",
     "tick": 102
   },
   {
-    "config_hash": "548231244d236fe2",
-    "day": 191,
+    "config_hash": "7816fdc0429fece6",
+    "day": 190,
     "format": "hh-checkpoint/1",
     "id": "qfull_load",
     "name": "1.4 — Full Load",
@@ -58,14 +58,14 @@
     "player": "generalist:commit=1",
     "player_code": "7e1f9201308834cc",
     "quest": "qfull_load",
-    "rules_revision": 109,
+    "rules_revision": 110,
     "run": 1,
     "seed": "193059",
-    "tick": 191
+    "tick": 190
   },
   {
-    "config_hash": "548231244d236fe2",
-    "day": 450,
+    "config_hash": "7816fdc0429fece6",
+    "day": 448,
     "format": "hh-checkpoint/1",
     "id": "qtrade",
     "name": "1.5 — Supply Line",
@@ -74,14 +74,14 @@
     "player": "generalist:commit=1",
     "player_code": "7e1f9201308834cc",
     "quest": "qtrade",
-    "rules_revision": 109,
+    "rules_revision": 110,
     "run": 1,
     "seed": "193059",
-    "tick": 450
+    "tick": 448
   },
   {
-    "config_hash": "548231244d236fe2",
-    "day": 684,
+    "config_hash": "7816fdc0429fece6",
+    "day": 801,
     "format": "hh-checkpoint/1",
     "id": "qa_voice",
     "name": "1.6 — Friends in High Places",
@@ -90,14 +90,14 @@
     "player": "generalist:commit=1",
     "player_code": "7e1f9201308834cc",
     "quest": "qa_voice",
-    "rules_revision": 109,
+    "rules_revision": 110,
     "run": 1,
     "seed": "193059",
-    "tick": 684
+    "tick": 801
   },
   {
-    "config_hash": "548231244d236fe2",
-    "day": 1596,
+    "config_hash": "7816fdc0429fece6",
+    "day": 1644,
     "format": "hh-checkpoint/1",
     "id": "qdeep_space_telescope",
     "name": "1.7 — Deep Space Telescope",
@@ -106,13 +106,13 @@
     "player": "generalist:commit=1",
     "player_code": "7e1f9201308834cc",
     "quest": "qdeep_space_telescope",
-    "rules_revision": 109,
+    "rules_revision": 110,
     "run": 1,
     "seed": "193059",
-    "tick": 1596
+    "tick": 1644
   },
   {
-    "config_hash": "548231244d236fe2",
+    "config_hash": "7816fdc0429fece6",
     "day": 0,
     "format": "hh-checkpoint/1",
     "id": "qexperiments_service",
@@ -122,14 +122,14 @@
     "player": "generalist:commit=1",
     "player_code": "7e1f9201308834cc",
     "quest": "qexperiments_service",
-    "rules_revision": 109,
+    "rules_revision": 110,
     "run": 2,
     "seed": "193059",
-    "tick": 3131
+    "tick": 3433
   },
   {
-    "config_hash": "548231244d236fe2",
-    "day": 1596,
+    "config_hash": "7816fdc0429fece6",
+    "day": 1644,
     "format": "hh-checkpoint/1",
     "id": "telescope_run",
     "name": "Telescope run",
@@ -149,9 +149,9 @@
     "player": "generalist:commit=1",
     "player_code": "7e1f9201308834cc",
     "quest": "qdeep_space_telescope",
-    "rules_revision": 109,
+    "rules_revision": 110,
     "run": 1,
     "seed": "193059",
-    "tick": 1596
+    "tick": 1644
   }
 ]

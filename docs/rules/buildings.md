@@ -28,6 +28,13 @@ resource's cap (refused even if the stock covers it, so storage comes first, 267
 active. The price paid is added to the run's `paid` book for the type (per resource); a
 purchase moves no ideology score (242, ideology.md). Starting buildings and run-start bonus buildings take no land.
 
+**Energy in a price** (Matt, 2026-12-08; 300): the Smelter's first copy takes 25 energy, the
+Superconductive Data Center's and Proving Grounds' 100, the Fusion Plant's 200, each growing
+at the building's `cost_scaling` like its other costs. The cap rule above does the rest:
+energy's cap (100, and 50 a Battery) bounds the copies, so a fifth Smelter (127) waits for a
+Battery, as does a second Data Center (150) or Proving Grounds (110). The energy comes out of
+the stock; a program's `build` (step 6) pays it before buildings' upkeep (step 7).
+
 A `requires` (on a building or command, [commands.md](commands.md)) is one of: `none`;
 `building` (at least `count` owned); `quest` (the quest active now or completed in any run);
 `quest_completed` (the quest completed in any run); `research` (bought this run); `flag`
@@ -54,8 +61,8 @@ Industry row 2's 0.05), its growth above ×1 then cut by the Cortex's
 `building_cost_growth_mult` ([cortex.md](cortex.md)): `1 + (cost_scaling − cuts − 1) × m`.
 The flat cuts reach only a building whose `cost_scaling` is above `building_growth_floor`
 (economy.md, *Params*) and that isn't once-only (`max_count` 1), and not one a cut's `except`
-names (the Tachyon Condenser, Neodymium Mine and Dyson Foundry, placeholders under Matt's
-review: no cut and no floor). For a building they reach the step never goes below the floor. Reaching the floor is a
+names (the Tachyon Condenser, Neodymium Mine and Dyson Foundry, Act 3+ placeholders until
+designed: no cut and no floor). For a building they reach the step never goes below the floor. Reaching the floor is a
 design bug, not a rule meant to bind: the test `growth_floor_never_reached` checks every such
 building stays above it with every Earth Tech cut and every Cortex growth cut at full rank at
 once, and fails naming any that doesn't (none does now). The view's price hover shows the
@@ -85,8 +92,8 @@ copy whose price passes the cap; the Vault lifts that ceiling with credits.
 art). Each is buildable while its row's flag is held ([earth_tech_rows.md](earth_tech_rows.md)).
 **Regolith Electrolysis** (Industry R4): 2 land, ×1.5, makes 1.5 titanium and 1 propellant
 a day for 8 energy and 3 regolith. **Superconductive Data Center** (Industry R7's pick): 2
-land, ×1.5, 600 credits, 40 titanium and 20 circuits, 3 processors for 3 ice and 2 energy a
-day. **Fusion Plant** (Industry R11): 3 land, 60 energy a day for 1 Helium-3; its price
+land, ×1.5, 600 credits, 40 titanium, 20 circuits and 100 energy, 3 processors for 3 ice and 2
+energy a day. **Fusion Plant** (Industry R11): 3 land, 60 energy a day for 1 Helium-3; its price
 includes 200 energy, the ignition. **Mass Driver** (Aerospace R2): a segment of one
 launcher, 6 land, ×1.3, credits, titanium and circuits ([shipments.md](shipments.md), *The Mass
 Driver*). **Meditation Garden** (Society R2's pick, its Meditation Garden part): 2 land, 250 credits and 40 regolith, no upkeep;

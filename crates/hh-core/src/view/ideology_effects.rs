@@ -157,7 +157,8 @@ pub(super) fn passive_subject(key: &str) -> Text {
 /// One milestone slot on an axis's card (283): `rank`; `revealed` once any timeline's rank
 /// on the axis reached it (the career-wide record, `Saga::ideology_record`); `on` while the
 /// current rank is at least it; `text` what it gives, only once revealed (the card shows
-/// "??" without it).
+/// "??" without it), but "Requires Act 3" always for a slot with nothing in it (15 and 20),
+/// which is never `on`.
 #[derive(Debug, Clone, Serialize)]
 pub struct MilestoneView {
     pub rank: i64,
@@ -165,7 +166,7 @@ pub struct MilestoneView {
     pub on: bool,
     pub text: Option<String>,
     /// What the slot gives, revealed or not, for Cheats' reveal (P8, Matt, Dec 7; 289: display
-    /// only); none for a slot not designed yet, which stays "??".
+    /// only); none for a slot with nothing in it, whose `text` always says "Requires Act 3".
     pub cheat_text: Option<String>,
 }
 
@@ -197,10 +198,13 @@ pub(super) fn milestones(r: &Rules, g: &GameState, axis: &str) -> Vec<MilestoneV
                     .collect();
                 format!("{} while rank {m} or more", parts.join("; "))
             } else {
-                "Not designed yet".to_string()
+                // Matt, 2026-12-08: nothing at 15 or 20 in Act 2; the slot says so, reached or not.
+                "Requires Act 3".to_string()
             };
             let cheat_text = designed.then(|| text.clone());
-            MilestoneView { rank: m, revealed, on: rank >= m, text: revealed.then_some(text), cheat_text }
+            let text = (revealed || !designed).then_some(text);
+            // A slot with nothing in it is never shown as on: it gives nothing.
+            MilestoneView { rank: m, revealed, on: designed && rank >= m, text, cheat_text }
         })
         .collect()
 }
