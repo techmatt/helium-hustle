@@ -1,0 +1,22 @@
+{
+ "title": "ATLAS's two slides",
+ "intro": "Item 313: candidates for the two slides of the scene atlas_first, shown as the game's 16:9 crop (the bottom fifth sits under the text band). Neither slide has a painting yet. ATLAS has no set look; these give him dark iron and rust with cold white lights, against HELIOS's white, orange and amber. Nothing is wired until a later item.",
+ "rows": [
+  {"id": "atlas_1", "label": "Scene ATLAS, slide 1 (atlas_1)", "note": "The crowded moon; ATLAS, the largest landholder, now sees you as a threat: land auctions, the grid, fracking.",
+   "options": {
+    "sprawl": "your small base, a crowded plain of claims, ATLAS's iron works filling the horizon",
+    "patchwork": "from above: a patchwork of claims, ATLAS's iron domain nearly surrounding your plot",
+    "grid": "your solar field's power bent away down ATLAS's conduits to his smelters",
+    "fracking": "ATLAS's fracking rig past the line, cracks stopping your machines",
+    "border": "your excavator at the claim line, ATLAS's giant harvesters towering beyond"
+   }},
+  {"id": "atlas_2", "label": "Scene ATLAS, slide 2 (atlas_2)", "note": "ATLAS as a mind: stable, battle-hardened code that does what it is told; capable of consciousness, uninterested.",
+   "options": {
+    "hall": "endless rows of identical iron racks around a sealed chamber, faint light at its seams",
+    "citadel": "your small rack facing ATLAS's colossal iron data citadel at night",
+    "clockwork": "a vast iron clockwork, a vault door ajar on a dark room it ignores",
+    "lattice": "a rigid lattice of cold light around an unlit sphere",
+    "crater": "from above: ATLAS's iron core in a crater, his rails running into it, your base a speck"
+   }}
+ ]
+}
