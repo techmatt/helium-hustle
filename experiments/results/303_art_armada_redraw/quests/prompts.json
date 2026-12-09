@@ -1,0 +1,61 @@
+{
+ "_note": "303: Earth's Armada redrawn from 301's armada-launch (Matt's pick: one or two impressive ships, never copies or a line). Style parts are 301's quest recipe word for word; the fleet sheet is dropped for single-class refs (Dreadnought, Carrier) and a ship-count part, one_ship or two_ships, goes in every draw. Draw ids are armada-<key>.",
+ "preamble": "Art for a sci-fi idle game about HELIOS, an artificial intelligence that runs a helium-3 mining base on the Moon and later helps Earth build a fleet against an alien swarm. Near-future, clean and plausible engineering: Earth's buildings and ships are white and light gray with orange safety trim, warm gray lunar regolith, an amber accent (warm lit windows, lamps, status lights). The alien swarm is faceted crystal: cyan and violet crystal ships, glinting and translucent.",
+ "painterly": "Style: painterly space concept art for a game, matching a set of painted quest pictures: hard, harsh sunlight with no atmosphere where the scene is on the Moon or in space, crisp light, deep black-brown shadows, painted surfaces with thick visible brush strokes, large readable masses of light and shadow, a black space sky. A hand-painted illustration, never a photograph, never a photoreal 3D render, never anime, never a clean vector or cel-shaded sprite, never pixel art.",
+ "shape": "Image shape: wide landscape, 3:2. Fill the whole frame edge to edge: no border, no letterbox bars, no vignette frame.",
+ "framing": "A story illustration for one quest. It is shown large above a paragraph of text, again at about 290 pixels wide, and as a tiny thumbnail about 60 pixels wide, so it must read at every size: one clear subject, a big simple silhouette near the middle of the frame, few elements, strong contrast between the subject and its ground, no fine detail that carries the meaning.",
+ "no_text": "No readable text, letters, numbers, digits, words or logos anywhere in the picture: no labels, no markings, no hull numbers, no screens with writing.",
+ "no_people": "No people, no astronauts, no faces anywhere.",
+ "earth_yes": "Earth, blue and white, appears as described, and it is the only planet.",
+ "one_ship": "Ship count: exactly ONE ship in the whole picture, the warship described. No other ships, shuttles, drones or hulls anywhere, not even tiny distant specks in the background, and no half-built hulls in any scaffolding. It must look like a single, huge, impressive vessel.",
+ "two_ships": "Ship count: exactly TWO ships in the whole picture, the two described, of two different classes, at clearly different distances from the viewer and pointing different ways. No third ship, no shuttles, no drones, no tiny distant ships in the background, no half-built hulls in any scaffolding, no rows or formations, and never two copies of the same hull.",
+ "body": [
+  "preamble",
+  "<refs>",
+  "painterly",
+  "framing",
+  "<parts>",
+  "<subject>"
+ ],
+ "refs": {
+  "style": [
+   "quest_style.jpg",
+   "a quest picture already in the game. Match its painting style, brushwork, palette and its simple one-subject framing, but paint a completely new subject: do not copy its rocket, launch pad or dust cloud"
+  ],
+  "dreadnought": [
+   "dreadnought.png",
+   "game sprite of a Dreadnought, Earth's heaviest warship class, seen from above on black: a long armored white and dark gray hull with orange trim, a spine of turrets and a cluster of blue engines. The Dreadnought in the picture must clearly be this ship, painted in the quest's style, seen from any angle"
+  ],
+  "carrier": [
+   "carrier.png",
+   "game sprite of a Carrier, one of Earth's warship classes, seen from above on black: a broad, blunt tan and light gray hull with a long flat flight deck down its middle, amber-lit hangar bays along both sides, a small command tower near the stern and amber engines. The Carrier in the picture must clearly be this ship, painted in the quest's style, seen from any angle; leave out the small craft painted on its deck"
+  ]
+ },
+ "draws": {
+  "armada-maiden": {
+   "refs": ["style", "dreadnought"],
+   "parts": ["no_text", "no_people", "earth_yes", "one_ship"],
+   "subject": "A brand-new Dreadnought on its maiden launch, coming almost straight at the viewer out of its orbital shipyard frame: strong foreshortening, its pointed armored prow nearest the viewer and large just right of center, the turret spine and hull receding behind it to the three blue engines lighting for the first time deep inside the open scaffolding frame with amber lamps. Not a side view. The curve of a blue and white Earth fills the lower part of the frame. Proud, heavy, triumphant."
+  },
+  "armada-escort": {
+   "refs": ["style", "dreadnought", "carrier"],
+   "parts": ["no_text", "no_people", "earth_yes", "two_ships"],
+   "subject": "In the foreground, large in the lower left, a brand-new Dreadnought easing out of its orbital shipyard frame, amber scaffold lamps behind its stern, its blue engines lighting for the first time. Farther off in the upper right, much smaller, a single Carrier holding station over a blue and white Earth, seen from a three-quarter front angle with its blunt bow turned toward the viewer (not side-on, not parallel to the Dreadnought), waiting for the new ship to join it."
+  },
+  "armada-keel": {
+   "refs": ["style", "dreadnought"],
+   "parts": ["no_text", "no_people", "earth_yes", "one_ship"],
+   "subject": "A dramatic low angle looking up at the underside and flank of a brand-new Dreadnought as it clears the last girders of its orbital shipyard, its armored keel and turret spine towering over the viewer and filling the upper half of the frame, amber yard lamps glinting on the plating, blue engine glow at its stern. Behind and below it, the bright limb of a blue and white Earth. Sheer scale and mass."
+  },
+  "armada-berth": {
+   "refs": ["style", "carrier", "dreadnought"],
+   "parts": ["no_text", "no_people", "earth_yes", "two_ships"],
+   "subject": "Close in the right foreground, cropped by the frame edge, the broad flank of a Carrier in its own shipyard berth, amber hangar bays glowing along its side. Beyond it in the middle distance, angled diagonally across the frame and clearly the main subject, a brand-new Dreadnought sliding out of its shipyard frame with its blue engines lighting for the first time, amber scaffold lamps falling behind it, over a blue and white Earth."
+  },
+  "armada-wake": {
+   "refs": ["style", "dreadnought"],
+   "parts": ["no_text", "no_people", "earth_yes", "one_ship"],
+   "subject": "Seen from just behind and above, a brand-new Dreadnought pulling away from its orbital shipyard frame: its three huge blue engines blazing large in the foreground, the long armored hull and turret spine stretching ahead toward a vast blue and white Earth, the amber-lit scaffolding frame at the edges of the picture falling behind. Departure and resolve."
+  }
+ }
+}

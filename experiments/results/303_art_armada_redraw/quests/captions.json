@@ -1,0 +1,22 @@
+{
+ "title": "Earth's Armada, redrawn",
+ "intro": "Round 2 of Act 2's art (item 303): Earth's Armada redrawn from your round 1 pick, armada-launch, with one or two ships and no line of copies. Shown whole; the strip at each picture's right is Story's 60x40 thumbnail at 2x and 1x. Your round 1 pick is first for comparison. Nothing is wired until a later item.",
+ "rows": [
+  {
+   "id": "armada",
+   "label": "Earth's Armada",
+   "note": "The admirals want a fleet as strong as the first wave.",
+   "current": {
+    "image": "art/act2_pictures_r1/raw/armada-launch.png",
+    "label": "round 1 pick (launch): the Dreadnought leaving its yard, a line of ships ahead"
+   },
+   "options": {
+    "maiden": "one Dreadnought, prow toward you, sliding out of its yard",
+    "escort": "the Dreadnought leaving its yard, one Carrier waiting far off",
+    "keel": "one Dreadnought from below, towering as it clears the girders",
+    "berth": "a Carrier close in its berth, the Dreadnought launching beyond",
+    "wake": "one Dreadnought from behind, engines blazing, heading for Earth"
+   }
+  }
+ ]
+}
