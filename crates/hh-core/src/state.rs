@@ -303,9 +303,10 @@ pub struct Activity {
     /// `shipment` (id: the good, quantity: cargo, amount: credits),
     /// `speculator_burst` (id: the good, amount: speculators added, quantity:
     /// speculators splashed onto the other goods in all),
-    /// ATLAS's `atlas_met` (his countdown first ran out: his story card), `atlas_land_rush`
+    /// ATLAS's `atlas_met` (he noticed the player, each timeline: amount, the land owned;
+    /// the first in a career brings his story card), `atlas_land_rush`
     /// (amount: the price added, quantity: his extra in all), `atlas_grid_disruption`
-    /// (amount: the drain added a day, quantity: the drain in all), `atlas_lunar_fracking`
+    /// (amount: the drain's share added, quantity: its share in all), `atlas_lunar_fracking`
     /// (id: the building, amount: its days, quantity: copies), `adversary_arrived` / `adversary_left` /
     /// `adversary_driven_out` (id: the adversary, quantity: its count after), `event` (a one-off event),
     /// and the
@@ -577,7 +578,7 @@ pub struct Career {
     pub atlas: Atlas,
 }
 
-/// ATLAS's state (306, attention.md, *ATLAS*).
+/// ATLAS's state (306, 307, docs/rules/atlas.md).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Atlas {
@@ -592,7 +593,7 @@ pub struct Atlas {
     pub acted: u32,
     /// Land rush's extra on the land price, in credits (fading).
     pub land_rush: Fx,
-    /// Grid disruption's energy drain a day (fading).
+    /// Grid disruption's drain: the share of each day's Solar Panel energy taken (307; fading).
     pub grid_drain: Fx,
     /// Lunar fracking's holds, each running down.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -604,22 +605,29 @@ pub struct Atlas {
     pub rate: Option<Fx>,
     /// Today's ask.
     pub ask: Fx,
-    /// The open appeasement account (settled once Insight is paid into it or it has run
-    /// `atlas_backlog_days`): the Insight paid, the rise in his Attention, the asks and the
-    /// player's rates summed over its days, and its days.
+    /// The open appeasement account (settled once paid up or it has run
+    /// `atlas_backlog_days`): the Insight paid, the asks and the player's rates summed over
+    /// its days, and its days.
     pub paid: Fx,
-    pub rise: Fx,
     #[serde(default, skip_serializing_if = "is_default")]
     pub asked: Fx,
     #[serde(default, skip_serializing_if = "is_default")]
     pub due: Fx,
     #[serde(default, skip_serializing_if = "is_default")]
     pub days: u32,
-    /// The last settled day with anything asked, paid or risen (display: the card, the trace).
+    /// The last settled account with anything asked or paid (display: the card, the trace).
     pub settled: AtlasDay,
-    /// Every settled day this timeline summed: asked, paid, risen, taken off (display).
+    /// Every settled account this timeline summed: asked, paid; the calm the last set (display).
     #[serde(default, skip_serializing_if = "is_default")]
     pub tally: AtlasDay,
+    /// (307) The timeline day he noticed the player (its land owned passed the notice
+    /// mark); absent before. His countdown runs only once he has.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub noticed: Option<u64>,
+    /// (307) The share of his strength the player's Insight holds off, set when an
+    /// appeasement account settles.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub calm: Fx,
 }
 
 /// ATLAS's next action and its target (Lunar fracking's building type).
@@ -641,8 +649,7 @@ pub struct Frack {
 }
 
 /// One settled appeasement account of ATLAS's (or a sum of them): its days, the asks
-/// summed, the Insight paid, the rise in his Attention, and the Attention the payment
-/// took off.
+/// summed, the Insight paid, and the calm it set (307; a sum: the last one's).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AtlasDay {
@@ -650,8 +657,7 @@ pub struct AtlasDay {
     pub days: u32,
     pub ask: Fx,
     pub paid: Fx,
-    pub rise: Fx,
-    pub lowered: Fx,
+    pub calm: Fx,
 }
 
 /// A Cortex setup: each node's ranks, each owned split socket's picked part, the Grand

@@ -9,7 +9,7 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   the goal. ATLAS has no entity count (Matt, Dec 9): his own state, his countdown shown in its
   place. **The adversary value is called Attention everywhere (Matt, 2026-12-05; 264)**: code,
   state, view, params, content, UI and docs, never "pressure". It is the notice your success
-  draws (credits draw speculators, land claimed in Act 2 draws ATLAS), hidden from the
+  draws (credits draw speculators, land owned past his mark in Act 2 draws ATLAS), hidden from the
   tracker: for the speculators it sets the odds of a new one arriving (the formula sets the
   odds, not the outcome). Speculators act and stack (effects add; tiers are count thresholds).
   Counters remove them (Disrupt Speculators drives out one speculator), and they drift away on
@@ -26,7 +26,8 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   many pile up. Engines drain a flat amount from every pool a day; the counters work on
   splashed pools unchanged. No Nationalist burst cancellation (never approved).
 - **Adversaries by act (Matt, Dec 6; 273).** Adversaries stay light in Act 2 and are a real
-  threat from Act 3.
+  threat from Act 3. ATLAS at epic land is the exception (Matt, Dec 9; 307): ignoring him then
+  is genuinely painful.
 - **Every adversary acts on a countdown (Matt, Dec 9; 306; design doc's Adversaries tab).**
   For every adversary, speculators included: it acts on a countdown that is always shown.
   Higher Attention shortens the gap between its actions and slows how fast each action's
@@ -49,44 +50,69 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   *Default (306):* it opens on either `speculators_arrive` or `atlas_arrives` this run.
 - **ATLAS (Matt, Dec 9; 306).** A rival mining AI driven purely to maximize returns. He has
   judged you a rival big enough to get in the way of his plans, so he acts first.
-  - *First action in a career:* a full-screen story card in his own cold, transactional
-    voice (draft text; Matt does text and art later), then the action lands.
-  - *Attention* from land bought (each Buy Land, by hand or program), from Act 2
-    (`swarm_revealed`), as the rivals' before. No entity count: the left panel shows his
-    countdown. Attention resets at a fall.
+  - *First met in a career:* a full-screen story card in his own cold, transactional
+    voice (draft text; Matt does text and art later); since 307 it shows at his first notice,
+    his first action a full countdown later.
+  - **Notice (Matt, Dec 9; 307, replacing land bought):** he shows up only at epic land,
+    when the whole world takes note of you specifically (many miners do well; he notices only
+    you). A fixed amount of land owned, X (`atlas_notice_land`, shown to the player): he first
+    notices you the first time in a timeline you own more than X, set near what a strong
+    player owns about three quarters through the second-to-last run of timeline 4 or later.
+    No entity count: the left panel shows his countdown.
+  - **Strength (Matt, Dec 9; 307):** follows how far your land owned is past X, in some
+    proportional way; no Attention decay like the speculators'. Once noticed he stays noticed
+    for the timeline (resets at a fall), but is weak until your land nears X again (land
+    resets each run). Ignoring him should hurt; paying him off should clearly be worth it.
+    *Bars (307's prompt):* over timelines after he first notices, the generalist ignoring him
+    loses 15-25% of the fleet strength it directly makes against ATLAS inert; paying, within
+    about 5% of inert, beating ignoring by more than the Insight it costs; Matt's goal wins if
+    these numbers conflict with it.
   - *Actions*, never the same one twice in a row; effects stack. Land rush: the land price
-    rises by the player's last purchase price, the extra fading by 50% a year (placeholder).
-    Grid disruption: a daily energy drain sized by Attention, fading by 80% a year
-    (placeholder). Lunar fracking: disables copies of one building type (Regolith Excavator,
-    Ice Extractor, Refinery, Solar Panel or Launch Pad), up to a number set by Attention, for a
-    while.
-  - *Appeasement:* he asks for Insight each day, the ask shown and growing with Attention. A
-    daily rate, set like project funding (UI slider and a program verb), sends it from new
-    Insight before it reaches the stock; it defaults to the current ask. Paying the ask holds
-    his Attention still that day; paying part holds back that share of the day's rise; paying
-    more lowers it. Holding him down should cost real Insight (talent points) but be how a
-    player keeps buying land at high rates.
+    rises by a multiple of the player's last purchase price set by Attention, the extra fading.
+    Grid disruption: a daily energy drain sized by Attention, fading. Lunar fracking: disables
+    copies of one building type (Regolith Excavator, Ice Extractor, Refinery, Solar Panel or
+    Launch Pad), a share set by Attention, for a while. Sizes and fades: `configs/`.
+  - *Tuning (307):* X is the skilled player's (the generalist's) median land at that point;
+    his effects linger across runs; the ask stays under in-run Insight income; paying a
+    little over the ask holds him off entirely. Each choice and its read:
+    [307's write-up](../../experiments/results/307_atlas_notice/README.md).
+  - *Appeasement:* he asks for Insight each day, the ask shown and growing with his strength.
+    A daily rate, set like project funding (UI slider and a program verb), sends it from new
+    Insight before it reaches the stock; it defaults to the current ask. Its shape stands
+    (307): from new Insight, the account, paying part counts, overpaying helps more; fitted to
+    the land driver as calm (below). Holding him down should cost real Insight (talent
+    points).
   - *Neutralizing him for good* is Act 3+: nothing for it now.
   - **He acts whether or not Insight is open (Matt, Dec 9; amendment #10402).** ATLAS acts on
     his own schedule whether or not Insight is open. Until it is (the Artificial Cognition
     project's first build opens Introspect), his appeasement control shows the requirement in
     place of the rate ("Complete Artificial Cognition to share Insight with ATLAS").
-  - *The generalist* learns to set the rate: pay the ask, and more while it is buying much
-    land ([generalist.md](../generalist.md)).
-  - *Defaults (306):* his countdown and card show once he is met (his countdown first ran
-    out, career flag `atlas_met`), and his first action lands the day after the card; his
-    Attention rises only from land (no daily growth of his own) and decays by a small fraction
-    a day; Land rush's size is the last land price paid in Act 2 this timeline (before any, the
-    current price before his extra); Lunar fracking's target is drawn by config weight among
-    the listed types the player owns (all of them when none), its copies `floor(base + per ×
-    Attention)`, held off while the player's own switch setting stands; Grid disruption takes
+  - *The generalist* learns to set the rate: it pays a little over the ask, enough for the
+    most calm ([generalist.md](../generalist.md)).
+  - *Defaults (307):* land owned is the free land plus the land under paid copies; strength
+    = `attention_scale × max(0, land − wake_share × X) / X` (× the talents' growth factor),
+    so he wakes a little before X; his Attention is his strength less the calm, no decay;
+    his card shows once he is met (the first notice in a career, career flag `atlas_met`) and
+    his countdown starts at each timeline's notice, his first action after a full countdown
+    (306's next-day action left a payer no time to pay); the ask is
+    `ask_per_attention ×` his strength (before calm); an account that settles sets the calm,
+    `min(calm_max, calm_per_ask × paid / asked)`, held until the next settles; Land rush's
+    size is `last price × Attention × land_rush_per_attention`; Grid disruption drains a share
+    of each day's Solar Panel energy (`per_attention × Attention`, the shares stacking to a cap)
+    and Lunar fracking holds off a share of the target's running copies (rounded up, capped),
+    so his actions bite a small and a large economy alike and partial calm is partial harm
+    (absolute sizes made a part payer lose the whole grid, then the Insight that paid him;
+    fracking's rounding up still takes one copy from a part payer);
+    Insight pays only once he has noticed the player this timeline. *Defaults (306), still standing:* Land rush's price is
+    the last land price paid in Act 2 this timeline (before any, the current price before his
+    extra); Lunar fracking's target is drawn by config weight among
+    the listed types the player owns (all of them when none), held off while the player's own
+    switch setting stands; Grid disruption takes
     up to the energy there after Solar Panels produce, before programs and upkeep (no unmet
     demand counted); the rate is the career's (kept through retirements, back to following the
-    ask at a fall), capped at a multiple of the ask; Insight pays only once he is met; the days
-    settle as an account, closed once paid up (the rates summed) or after `atlas_backlog_days`
-    (programs make Insight in lumps, not daily, so lumps pay the days since it opened):
-    share of its rise held = min(1, paid / its asks summed), each Insight past them takes
-    `lower_per_insight` off; a fall clears everything of his but the met flag (the card once a
-    career).
-  - *Open (for Matt):* on a day with no land bought, paying the ask buys nothing (nothing rose
-    to hold back), so the default rate spends Insight for nothing on quiet days.
+    ask at a fall), capped at a multiple of the ask; the days settle as an account, closed
+    once paid up (the rates summed) or after `atlas_backlog_days` (programs make Insight in
+    lumps, not daily, so lumps pay the days since it opened); a fall clears everything of his
+    but the met flag (the card once a career).
+  - *306's open question* (paying on a day with no land bought bought nothing) is gone with
+    the land-bought driver: the ask follows his strength, so every day paid buys calm (307).

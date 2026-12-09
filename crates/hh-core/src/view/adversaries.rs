@@ -69,14 +69,14 @@ pub(super) fn atlas(r: &Rules, g: &GameState) -> Option<AtlasView> {
         account_days: a.days,
         paid: a.paid,
         owed: atlas::owed(r, g),
-        settled: AtlasDayView { days: s.days, ask: s.ask, paid: s.paid, rise: s.rise, lowered: s.lowered },
-        tally: AtlasDayView {
-            days: a.tally.days,
-            ask: a.tally.ask,
-            paid: a.tally.paid,
-            rise: a.tally.rise,
-            lowered: a.tally.lowered,
-        },
+        settled: AtlasDayView { days: s.days, ask: s.ask, paid: s.paid, calm: s.calm },
+        tally: AtlasDayView { days: a.tally.days, ask: a.tally.ask, paid: a.tally.paid, calm: a.tally.calm },
+        noticed: atlas::noticed(g),
+        notice_land: atlas::notice_land(r),
+        wake_land: atlas::wake_land(r),
+        land_owned: crate::modules::economy::land_owned(g),
+        strength: atlas::strength(r, g),
+        calm: a.calm,
         rate_blocked: atlas::rate_blocker(g),
     })
 }

@@ -102,7 +102,7 @@ impl Rules {
         // and what the upkeep-free buildings made today.
         let free_energy = economy::produce_free(self, g);
         // 306: ATLAS's Grid disruption drains energy before programs and upkeep pay.
-        crate::modules::attention::atlas::drain(g);
+        crate::modules::attention::atlas::drain(g, free_energy);
         programs::run(self, g);
         economy::resolve(self, g, free_energy);
         cortex::day(self, g);

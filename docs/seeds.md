@@ -76,6 +76,8 @@ the shipped hands-free set and `--reference`, paired, 20 timelines, nothing retu
 reference again after the generalist's ship fix), 4207-4210 (299: the generalist's
 Ships-group buys, `timelines --timelines 3`; superseded: its rule stopped after one ship),
 4211-4214 (299's final read of the same, the fixed rule), 4215-4218 (300: energy prices and
-ship prices ×3, `timelines --timelines 6`: ships a run, the first win, Act 1, Proving Grounds).
+ship prices ×3, `timelines --timelines 6`: ships a run, the first win, Act 1, Proving Grounds),
+4219-4290 (307's final read, in three batches of 24: the generalist's careers, `timelines --timelines 8`, ATLAS
+ignored (`appease=0`), paid (its default) and inert, paired; tuned on spent seeds 4031-4042).
 
-Next free: 4219
+Next free: 4291

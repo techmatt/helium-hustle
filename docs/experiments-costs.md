@@ -61,6 +61,17 @@ cuts a clearly losing batch short. Drop-one and combination scripts (`dropone.py
 tells apart only effects of about 0.05 in the mean wave-1 ratio, since intel and the ships
 drawn move a timeline's ratio by ±0.3.
 
+**An adversary's cost to the player's fleet** (307): `hh-sim timelines --json` gives each
+timeline's `fleet` (`player_made`: the fleet less Earth's own yards, [simulator.md](simulator.md)),
+`runs_land` and `atlas`; an arm off is `--set attention.KEY=...` or a config copy. A
+generalist career of 8 timelines takes ~1 min on one thread (9-10 runs a timeline of
+~2,300-3,400 ticks, the arrival ~day 36,500). Arms diverge chaotically: a toothless change
+moves one timeline's player fleet ±12-22%, so 12 seeds × 6 timelines read the arm mean to SE
+~2.7%. Wins confound later timelines: a won timeline resets, and the generalist's
+next timelines make a smaller fleet, so an arm that helps the player wins more and reads lower
+after; read the timelines up to each seed's first win beside all of them. 307's `arms.py` and
+`bars.py`: `experiments/results/307_atlas_notice/`.
+
 **Ship cost reads:** `scripts/shipcal/` (`calib.py` singles, mixes and the fit; `trial.py`
 a trial battle config; `pipeline.py` both end to end; `waves.py` the per-wave table; `--out`
 for each item's rows), on `hh-sim battle arrival`, 6 threads; a played check: `hh-sim

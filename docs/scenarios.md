@@ -8,7 +8,7 @@ new game: `{"name", "description", "start": {"tick", "resources", "buildings", "
 "programs"}}`, every key required, and optional `flags` (career flags set), `projects`
 (counted completed once in their scope, rewards live: `conditional_logic` opens `if`) and `events`
 (taken as fired: unlocks applied, seen, a quest among them completed) and `adversaries` (each
-one's Attention and count, `speculators` or `atlas`, kept in the career); a listed resource or
+one's Attention and count, `speculators` or `atlas`, kept in the career; ATLAS's is set from the land owned at the next day, 307); a listed resource or
 building (owned and active) replaces
 the new game's value, panels add to the run's enabled panels, programs replace queues from the
 first (command lines only), the tick sets the run's day too (the burst countdown runs from

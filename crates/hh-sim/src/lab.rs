@@ -646,13 +646,19 @@ fn economy_trace(
                     v.run_stats.credits_earned.floor_int(),
                     if starved.is_empty() { "-".to_string() } else { starved.join(", ") },
                 );
-                // 306: ATLAS once met: his Attention, the ask and the rate, the last settled
-                // day (paid of asked, the rise and what the payment took off), his countdown.
+                // 306, 307: ATLAS once met: noticed, his land mark and the land owned, his
+                // strength, calm and Attention, the ask and the rate, the last settled account
+                // (paid of asked, the calm it set), the timeline's, his countdown.
                 if let Some(a) = &v.atlas {
                     let s = &a.settled;
                     let _ = writeln!(
                         self.out,
-                        "           atlas: Attention {:.1}, ask {:.2}/d, rate {:.2}/d ({}), last account {} d paid {:.2} of {:.2}, rise {:.1}, held back {:.1}; timeline so far: paid {:.1} of {:.1} asked, rise {:.1}, held back {:.1}; next in {} d; land +{}, drain {:.1}/d, fracks {}",
+                        "           atlas: {} (land {} of {}), strength {:.1}, calm {:.2}, Attention {:.1}, ask {:.2}/d, rate {:.2}/d ({}), last account {} d paid {:.2} of {:.2}; timeline so far: paid {:.1} of {:.1} asked; next in {} d; land +{}, drain {:.1}/d, fracks {}",
+                        if a.noticed { "noticed" } else { "not noticed" },
+                        a.land_owned.floor_int(),
+                        a.notice_land.floor_int(),
+                        a.strength.to_f64(),
+                        a.calm.to_f64(),
                         a.attention.to_f64(),
                         a.ask.to_f64(),
                         a.rate.to_f64(),
@@ -660,12 +666,8 @@ fn economy_trace(
                         s.days,
                         s.paid.to_f64(),
                         s.ask.to_f64(),
-                        s.rise.to_f64(),
-                        s.lowered.to_f64(),
                         a.tally.paid.to_f64(),
                         a.tally.ask.to_f64(),
-                        a.tally.rise.to_f64(),
-                        a.tally.lowered.to_f64(),
                         a.countdown.map_or("-".to_string(), |d| d.to_string()),
                         a.land_rush.floor_int(),
                         a.grid_drain.to_f64(),

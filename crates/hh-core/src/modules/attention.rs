@@ -1,7 +1,7 @@
 //! **attention**: the adversaries (docs/rules/attention.md, draft). Each adversary has its
-//! Attention, kept in the career, which its driver raises (speculators: credits earned;
-//! ATLAS: land claimed in Act 2) and which falls by a fraction each day (and through the
-//! retirement gap). Every adversary acts on a countdown: higher Attention runs it faster
+//! Attention, kept in the career. The speculators' rises with credits earned and falls by a
+//! fraction each day (and through the retirement gap); ATLAS's is set each day from the
+//! land owned once he has noticed the player (307, [`atlas`]). Every adversary acts on a countdown: higher Attention runs it faster
 //! and slows how fast each action's effect fades, each up to a cap (306).
 //!
 //! The speculators are also a count of entities: each day one may arrive, with odds rising
@@ -43,24 +43,28 @@ pub static DEF: ModuleDef = ModuleDef {
             param("speculator_gap_cap", K::Fx, Some(("1", "100")), "draft: the most the speculator Attention speeds the burst countdown"),
             param("speculator_fade_attention", K::Fx, Some(("1", "100000000")), "draft: speculator Attention that halves how fast pools fade, then a third... (slow = min(fade_cap, 1 + Attention / this))"),
             param("speculator_fade_cap", K::Fx, Some(("1", "100")), "draft: the most the speculator Attention slows the pools' fade"),
-            param("atlas_per_land", K::Fx, Some(("0", "1000")), "placeholder: ATLAS's Attention per unit of land claimed in Act 2"),
-            param("atlas_decay", K::Fx, Some(("0", "1")), "placeholder: fraction of ATLAS's Attention gone per day"),
+            param("atlas_notice_land", K::Fx, Some(("1", "100000000")), "placeholder: land owned past which ATLAS notices the player (the first time each timeline)"),
+            param("atlas_wake_share", K::Fx, Some(("0", "1")), "placeholder: share of the notice land past which ATLAS's strength starts once he has noticed"),
+            param("atlas_attention_scale", K::Fx, Some(("0", "1000000")), "placeholder: ATLAS's Attention per notice land's worth of land owned past the wake share of it"),
             param("atlas_gap_attention", K::Fx, Some(("1", "100000000")), "placeholder: ATLAS's Attention per extra day his countdown runs each day (speed = min(gap_cap, 1 + Attention / this))"),
             param("atlas_gap_cap", K::Fx, Some(("1", "100")), "placeholder: the most his Attention speeds his countdown"),
             param("atlas_fade_attention", K::Fx, Some(("1", "100000000")), "placeholder: ATLAS's Attention per step his effects' fade slows (slow = min(fade_cap, 1 + Attention / this))"),
             param("atlas_fade_cap", K::Fx, Some(("1", "100")), "placeholder: the most his Attention slows his effects' fade"),
             param("atlas_interval_min", K::Int, Some(("1", "100000")), "placeholder: fewest countdown days between ATLAS's actions (at speed 1)"),
             param("atlas_interval_max", K::Int, Some(("1", "100000")), "placeholder: most countdown days between ATLAS's actions (at speed 1)"),
+            param("atlas_land_rush_per_attention", K::Fx, Some(("0", "1000")), "placeholder: Land rush's extra land price per unit of ATLAS's Attention, as a multiple of the last land price paid"),
             param("atlas_land_rush_fade", K::Fx, Some(("0", "1")), "placeholder: share of Land rush's extra land price gone per year (at slow 1)"),
-            param("atlas_grid_drain_per_attention", K::Fx, Some(("0", "1000")), "placeholder: a Grid disruption's daily energy drain per unit of ATLAS's Attention"),
+            param("atlas_grid_drain_per_attention", K::Fx, Some(("0", "1")), "placeholder: share of each day's Solar Panel energy a Grid disruption adds to the drain, per unit of ATLAS's Attention"),
+            param("atlas_grid_drain_max", K::Fx, Some(("0", "1")), "placeholder: the most share of each day's Solar Panel energy his drains take together"),
             param("atlas_grid_fade", K::Fx, Some(("0", "1")), "placeholder: share of a Grid disruption's drain gone per year (at slow 1)"),
-            param("atlas_frack_copies_base", K::Fx, Some(("0", "1000")), "placeholder: copies Lunar fracking disables at 0 Attention (whole copies, rounded down)"),
-            param("atlas_frack_copies_per_attention", K::Fx, Some(("0", "1000")), "placeholder: more copies Lunar fracking disables per unit of ATLAS's Attention"),
+            param("atlas_frack_share_per_attention", K::Fx, Some(("0", "1")), "placeholder: share of the target's running copies a Lunar fracking holds off, per unit of ATLAS's Attention (rounded up)"),
+            param("atlas_frack_share_max", K::Fx, Some(("0", "1")), "placeholder: the most share of the target's running copies one Lunar fracking holds off"),
             param("atlas_frack_days", K::Fx, Some(("1", "100000")), "placeholder: days a Lunar fracking lasts (at slow 1)"),
             param("atlas_frack_weights", K::IntMap, Some(("0", "1000")), "placeholder: the buildings Lunar fracking may target, each with its weight in the draw"),
             param("atlas_backlog_days", K::Int, Some(("1", "1000")), "placeholder: days an appeasement account runs unpaid before it settles (Insight comes in lumps)"),
             param("atlas_ask_per_attention", K::Fx, Some(("0", "1000")), "placeholder: Insight ATLAS asks each day per unit of his Attention"),
-            param("atlas_lower_per_insight", K::Fx, Some(("0", "1000000")), "placeholder: ATLAS's Attention one Insight paid past the ask takes off"),
+            param("atlas_calm_per_ask", K::Fx, Some(("0", "100")), "placeholder: calm (the share of ATLAS's strength held off) bought per share of his asks paid"),
+            param("atlas_calm_max", K::Fx, Some(("0", "1")), "placeholder: the most calm Insight buys"),
             param("atlas_rate_max_mult", K::Fx, Some(("1", "1000")), "placeholder: the most Insight rate the player may set, as a multiple of today's ask"),
         ],
         rng: &[ARRIVALS, atlas::STREAM],
@@ -279,18 +283,9 @@ pub fn produce(r: &Rules, g: &mut GameState, source: &str, resource: &str, v: Fx
     }
 }
 
-/// The career flag that opens Act 2, where ATLAS comes in: before it, land claimed
-/// draws no Attention (attention.md).
+/// The career flag that opens Act 2, where ATLAS comes in: before it, land owned
+/// draws no notice (atlas.md).
 pub const ATLAS_FROM_FLAG: &str = super::timeline::REVEAL_FLAG;
-
-/// `land` units of land were claimed.
-pub fn on_land(r: &Rules, g: &mut GameState, land: Fx) {
-    if g.career.flags.contains(ATLAS_FROM_FLAG) {
-        let v = land * r.p.attention.atlas.per_land * growth_mult(r, g);
-        add(g, ATLAS, v);
-        atlas::on_rise(g, v);
-    }
-}
 
 /// The talents' factor on every Attention gain: `attention_growth_mult`, × (1 −
 /// `attention_cut_per_nationalist_rank` × the positive Nationalist rank), never below 0.
@@ -304,12 +299,12 @@ pub fn growth_mult(r: &Rules, g: &GameState) -> Fx {
     m * (Fx::ONE - cut.mul_int(rank)).max(Fx::ZERO)
 }
 
-/// An adversary's daily Attention decay fraction.
+/// An adversary's daily Attention decay fraction (ATLAS's none: his is set from land, 307).
 fn decay_of(r: &Rules, who: &str) -> Fx {
     if who == SPECULATORS {
         r.p.attention.speculators.decay
     } else {
-        r.p.attention.atlas.decay
+        Fx::ZERO
     }
 }
 
@@ -345,7 +340,7 @@ pub(crate) fn decay_day(r: &Rules, g: &mut GameState) {
 }
 
 /// The day's adversary update (before demand is set): ATLAS's appeasement settles
-/// yesterday, every Attention decays, then each entity adversary, in `ENTITIES` order,
+/// yesterday, the speculators' Attention decays (ATLAS's has none), then each entity adversary, in `ENTITIES` order,
 /// may gain one entity or lose one (one draw each a day whether or not anything can
 /// happen, so the stream's place never hangs on the state); then ATLAS's day: his effects
 /// fade and his countdown runs, his action landing when it runs out.
@@ -371,8 +366,8 @@ pub fn day(r: &Rules, g: &mut GameState) {
 
 /// `days` of the retirement gap: each Attention decays day by day (stopping once a
 /// day leaves it as it was), then each count drops to the entities its Attention
-/// still reaches the marks of (no draws in the gap); ATLAS's Attention decays and his
-/// effects fade through it, a day of each in turn ([`atlas::gap_days`]).
+/// still reaches the marks of (no draws in the gap); ATLAS's effects fade through it
+/// ([`atlas::gap_days`]); his Attention has no decay.
 pub fn gap_days(r: &Rules, g: &mut GameState, days: u64) {
     for &who in ADVERSARIES {
         if who == ATLAS {

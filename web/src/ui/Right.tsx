@@ -409,11 +409,11 @@ function describe(v: View, a: Activity): ComponentChildren {
     }
     // ATLAS (306): met, then his three actions.
     case 'atlas_met':
-      return 'ATLAS has taken notice of you';
+      return `ATLAS has taken notice of you (${num(a.amount ?? '0', 0)} land owned)`;
     case 'atlas_land_rush':
       return `ATLAS: Land rush, land costs ${num(a.amount ?? '0')} more (${num(a.quantity ?? '0')} in all)`;
     case 'atlas_grid_disruption':
-      return `ATLAS: Grid disruption, ${num(a.amount ?? '0')} more energy drained a day (${num(a.quantity ?? '0')} in all)`;
+      return `ATLAS: Grid disruption, ${num(Number(a.amount ?? '0') * 100, 0)}% more of Solar Panel energy drained each day (${num(Number(a.quantity ?? '0') * 100, 0)}% in all)`;
     case 'atlas_lunar_fracking': {
       const n = Number(a.quantity ?? '0');
       return `ATLAS: Lunar fracking, ${n} ${name(v, a.id)} ${n === 1 ? 'copy' : 'copies'} off for ${num(a.amount ?? '0')} days`;

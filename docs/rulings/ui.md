@@ -11,8 +11,8 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   card's market table wait for speculators' first burst in the run (093 default:
   per run), the Adversaries panel and Speculator Analysis for their first arrival in the
   career (the Arbitrage Engine waits for Market Awareness: Matt, 2026-11-26), and side quest 1.a, which names them, starts then too (once 1.5 is
-  reached). ATLAS's card and tracker row wait until he is met in the career (306 default:
-  his countdown first ran out). Projects never shows a locked card. No player-facing text names timelines before
+  reached). ATLAS's card and tracker row wait until he is met in the career (307: his
+  first notice). Projects never shows a locked card. No player-facing text names timelines before
   the swarm's reveal (1.7): the global projects' section reads "Global" until then.
 - **Adversaries view and tracker (Matt, 2026-11-28; 155).** One card per adversary seen in the
   career, kept (count 0) once seen: art, name, a one-line description in the story voice,

@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **111** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **112** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -23,7 +23,7 @@ table is generated from `REGISTRY` and the baseline (`hh-sim params --write`; a 
 | `boredom` | `phased` | [boredom.md](boredom.md) | Growth by phase of the run's day, the cap and forced retirement (none in Act 1). |
 | `economy` | `arc1` | [economy.md](economy.md), [buildings.md](buildings.md) | Resources, caps, buildings and their daily resolution, land; prices, buying, selling, switching off (buildings.md). |
 | `demand` | `arc1` | [demand.md](demand.md) | Demand per tradeable good: noise, speculators, saturation, Promote. |
-| `attention` | `entities` | [attention.md](attention.md) | **Draft** Each adversary's Attention and countdown: the speculators' count (what draws them in and drives them out), ATLAS's actions and appeasement. |
+| `attention` | `entities` | [attention.md](attention.md) | **Draft** Each adversary's Attention and countdown: the speculators' count (what draws them in and drives them out); ATLAS's notice, strength, actions and appeasement on [atlas.md](atlas.md) (307). |
 | `programs` | `arc1` | [programs.md](programs.md), [programs-verbs.md](programs-verbs.md), [programs-readings.md](programs-readings.md), [programs-text.md](programs-text.md), [commands.md](commands.md) | Programs, processors, instructions (`if` blocks, `build`); verbs and the startup program (programs-verbs.md); conditions and readings (programs-readings.md); the text form (programs-text.md); running commands, overclocks (commands.md). |
 | `dream` | `flat` | [dream.md](dream.md) | What Dream does to boredom. |
 | `projects` | `drain` | [projects.md](projects.md), [projects-ships.md](projects-ships.md) | Projects scoped to a timeline or forever (none to a run), funded over time. |
@@ -51,12 +51,13 @@ counts it. Each tick, in this order (`Rules::tick`, `rules.rs`):
    bought, makes and relieves ([cheats.md](cheats.md); Sandbox freezes boredom and the
    calendar there).
 3. **Overclocks** past their last day expire (programs).
-4. **Adversaries**: ATLAS's appeasement settles yesterday, each Attention decays, a
-   speculator may arrive or drift away, then ATLAS's day (his ask set; in Act 2 his effects
-   fade and his countdown runs, an action landing when it runs out) (attention); then
+4. **Adversaries**: ATLAS's appeasement settles yesterday, the speculators' Attention
+   decays, a speculator may arrive or drift away, then ATLAS's day (in Act 2 he may notice
+   the land owned; his Attention and ask set from it; once he has noticed, his effects fade
+   and his countdown runs, an action landing when it runs out) (attention); then
    **demand** decays its forces and is set for the day (demand).
 5. **Upkeep-free buildings** (Solar Panels) produce (economy); then ATLAS's **Grid
-   disruption** drains energy, up to what is there (attention).
+   disruption** drains its share of that energy, up to what is there (atlas).
 6. **Programs** run, paid first: each processor one step (programs, with shipments,
    demand, ideology and dream for their commands' effects, economy for `build`).
 7. **Buildings that take upkeep** resolve on what is left: full passes, then partial

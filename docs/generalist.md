@@ -58,9 +58,11 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
   place of the table's pick, its project funded first (`cases::FRINGE_FOCUS`), Fringe the
   only track ticked; 295's read of
   whether a Fringe-focused player reaches Fringe row 4 in one timeline.
-- **Appeases ATLAS** (306): once his rate can be set, it pays `appease`% of his ask (a knob,
-  0 to 400) while it is buying land (the land price rose since its last look in the run),
-  else follows the ask (the default rate); the asks alone only hold back the rise.
+- **Appeases ATLAS** (307): once his rate can be set, it pays `appease`% of his ask (a knob,
+  0 to 400; by default enough for the most calm, `atlas_calm_max / atlas_calm_per_ask` of the
+  ask at the shipped numbers), every day: his ask follows his strength, so every day paid buys
+  calm. With no ask (a run's land below his wake share) it leaves the rate following the ask:
+  a rate fixed at 0 between its looks would pay nothing as land grew.
 - **Idles a glutted maker** (249): one eating a material into goods all at their cap, with
   no pad or Mass Driver room and no building eating them; it eats nothing in the
   starve-nothing count.
@@ -129,6 +131,11 @@ Aerospace to AEGIS (`TrackFirst`); 12 Proving Grounds; AEGIS funded; Fringe tick
 to its first row. Each was tried on seeds 1-6 (dropping any of the first three lost fleet
 and wave-1 ratio; AEGIS and the Fringe stop each won sooner; Introspect at 10% instead of
 25% and 20 Proving Grounds instead of 12 lost).
+
+**Its Act 2 runs** (307's reads): 9-10 runs a timeline. Late in a run its stocks sit at their
+caps while it waits on boredom, so an adversary acting only late in a run hits little; one
+whose effects carry into the next run bites. `hh-sim timelines --json` gives each run's land
+owned (`runs_land`; 307's write-up reads it).
 
 **Readouts, not bars** (`hh-sim generalist`): per seed, the run and day of each Act 1 main
 quest; per tier, the Telescope by run 5 (the bar, Matt) on how many seeds. Act 2:

@@ -65,10 +65,10 @@ least 0; [cortex.md](cortex.md), *Effects*), then × `gap_days_mult` rounded dow
 Tech's Fringe R11, ×0.6; 271), simulated one by one, in which only the slow systems run: each carried ideology score is multiplied by
 `0.5^(1 / (half_life_days × ideology_half_life_mult))` each day ([ideology.md](ideology.md):
 what is left is `0.5^(gap_days / half-life)` of each score, more once Act 2 side quest 2.b Friends
-Everywhere lengthens the half-life), and each adversary's Attention decays day by day,
+Everywhere lengthens the half-life), and the speculators' Attention decays day by day,
 its count then dropping to what the Attention still holds, and ATLAS's effects fade day by
-day (his countdown stands still; [attention.md](attention.md)); with the Cortex's Low profile
-the Attention then clears whole. The career counts the gap's days. It is
+day (his countdown stands still, his Attention is set from the new run's land the next day:
+[attention.md](attention.md)); with the Cortex's Low profile the Attention then clears whole. The career counts the gap's days. It is
 the one gap of every act: unseen at Act 1's end (no calendar yet), and from Act 2 on the same days
 move the calendar (a retirement costs five years, Matt's placeholder, one less with Serenity's talent). From the swarm's arrival (232, [arrival.md](arrival.md)) the gap is 0 days: a forced
 retirement brings the AI back online at once, nothing decays and the calendar holds.

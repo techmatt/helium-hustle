@@ -150,7 +150,7 @@ beside the expert.
 
 Not built. What the player would need for Act 2 and later:
 
-- **Adversaries.** Land bought in Act 2 draws ATLAS, whose Land rush raises its price; the
+- **Adversaries.** Land owned past his mark in Act 2 draws ATLAS, whose Land rush raises its price; the
   model prices land at today's price and knows no Attention. It would need each adversary's
   Attention as a state it forecasts, and Disrupt and ATLAS's Insight rate as recipes.
 - **Timing.** Demand is one expected number. The calendar, the swarm's clock and a hard

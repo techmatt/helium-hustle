@@ -277,6 +277,12 @@ function AtlasCard({ v }: { v: View }) {
             <Term id="attention" />
           </span>{' '}
           <b class="num">{num(a.attention, 0)}</b>
+          {Number(a.calm) > 0 && <span class="muted"> (of {num(a.strength, 0)}, {num(Number(a.calm) * 100, 0)}% held off by your Insight)</span>}
+        </div>
+        <div class="muted" data-testid="atlas-notice">
+          {a.noticed
+            ? `He noticed you this timeline. Land owned: ${num(a.land_owned, 0)}; he grows stronger the further past ${num(a.wake_land, 0)} it goes.`
+            : `He notices you once you own more than ${num(a.notice_land, 0)} land in a timeline (now ${num(a.land_owned, 0)}).`}
         </div>
         <div class="adv-countdown" data-testid="atlas-countdown">
           {atlasCountdown(a)}
@@ -288,16 +294,17 @@ function AtlasCard({ v }: { v: View }) {
         )}
         <dl class="adv-facts">
           <dt>Drawn by</dt>
-          <dd>Every unit of land you claim.</dd>
+          <dd>Land owned past {num(a.wake_land, 0)}, once he has noticed you.</dd>
           <dt>What he does</dt>
           <dd data-testid="atlas-effects">
             <div>
               Land rush: land costs more{Number(a.land_rush) > 0 ? ` (now +${num(a.land_rush)} credits)` : ''}.
             </div>
             <div>
-              Grid disruption: drains energy every day{Number(a.grid_drain) > 0 ? ` (now ${num(a.grid_drain)} a day)` : ''}.
+              Grid disruption: drains a share of your Solar Panels' energy every day
+              {Number(a.grid_drain) > 0 ? ` (now ${num(Number(a.grid_drain) * 100, 0)}%)` : ''}.
             </div>
-            <div>Lunar fracking: holds off copies of one of your buildings for a while.</div>
+            <div>Lunar fracking: holds off a share of one of your buildings' copies for a while.</div>
             {a.fracks.map((f, i) => (
               <div key={i} class="muted">
                 {f.copies} {name(v, f.building)} off for {days(f.days)}
@@ -320,7 +327,7 @@ function AtlasRate({ v, a }: { v: View; a: AtlasView }) {
   const [draft, setDraft] = useState<number | null>(null);
   const max = Number(a.max_rate);
   const s = a.settled;
-  const settled = Number(s.ask) > 0 || Number(s.paid) > 0 || Number(s.rise) > 0 || Number(s.lowered) > 0;
+  const settled = Number(s.ask) > 0 || Number(s.paid) > 0;
   return (
     <div class="atlas-rate" data-testid="atlas-rate">
       <div>
@@ -362,8 +369,8 @@ function AtlasRate({ v, a }: { v: View; a: AtlasView }) {
       )}
       {settled && (
         <div class="muted" data-testid="atlas-settled">
-          Last settled ({s.days} {s.days === 1 ? 'day' : 'days'}): paid {num(s.paid, 2)} of {num(s.ask, 2)} asked. His Attention rose {num(s.rise, 2)}; your Insight
-          took back {num(s.lowered, 2)}.
+          Last settled ({s.days} {s.days === 1 ? 'day' : 'days'}): paid {num(s.paid, 2)} of {num(s.ask, 2)} asked, holding off {num(Number(s.calm) * 100, 0)}% of
+          his strength until the next settles.
         </div>
       )}
     </div>

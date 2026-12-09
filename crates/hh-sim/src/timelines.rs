@@ -19,6 +19,8 @@ use crate::{agents, live, load_config, usage, Fail, BASELINE};
 mod achievements;
 use achievements::AchievementRead;
 pub use achievements::Earned;
+mod player_fleet;
+pub use player_fleet::{AtlasRead, FleetRead, RunLand};
 
 /// The projects a fall's `done` line reports by year: Artificial Cognition (258) and the
 /// rank-5 ideology projects (291), and AEGIS (296: the hands-free programs fund it).
@@ -72,6 +74,10 @@ pub struct Fall {
     /// Buildings bought over the timeline (277): copies and credits, by building (timeline
     /// 1 from the reveal).
     pub spent: BTreeMap<String, Spent>,
+    /// 307: the fleet at the arrival split by who made it, each run's land owned, and ATLAS.
+    pub fleet: FleetRead,
+    pub runs_land: Vec<RunLand>,
+    pub atlas: AtlasRead,
 }
 
 /// Earth Tech at a timeline's end (237's pacing read): per track `(id, rows reached, rows,
@@ -201,6 +207,8 @@ struct Falls {
     /// 282: the achievements read; `None` for a watch whose report never shows it
     /// ([`Chronicle`]: a per-tick read of every entry's standing, 305).
     achievements: Option<AchievementRead>,
+    /// 307's reads ([`player_fleet`]).
+    reads: player_fleet::Reads,
 }
 
 /// One building's purchases over a timeline (277's balance read): copies bought, the
@@ -346,8 +354,10 @@ impl Watch for Falls {
         let mut before = std::mem::take(&mut self.last);
         self.retired(&before, &s.state);
         snapshot_into(&mut before, &s.state);
+        self.reads.start(&s.state);
         // Read up to the arrival's day (the waves after it fight on for a while).
         if s.state.saga.timeline.as_ref().is_some_and(|t| t.day <= t.arrival) {
+            self.reads.before_arrival(&s.rules, &s.state);
             earth_tech_read_into(&s.rules, &s.state, &mut self.earth_tech.tracks);
             self.earth_tech.intervened |= intervening(&s.state);
             self.earth_tech.made = s.state.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.earth_tech_made);
@@ -429,6 +439,7 @@ impl Watch for Falls {
                     fingerprint: w.fingerprint.clone(),
                 })
                 .collect();
+            let (fleet, runs_land, atlas) = self.reads.take(g);
             let rec = hh_core::modules::timeline::records(g);
             let ranks = hh_core::content::AXES
                 .iter()
@@ -458,6 +469,9 @@ impl Watch for Falls {
                 launches: std::mem::take(&mut self.launches),
                 ships_built: std::mem::take(&mut self.ships_built),
                 spent: std::mem::take(&mut self.spent),
+                fleet,
+                runs_land,
+                atlas,
             });
             self.just_fell = true;
             self.from_year = v.year.unwrap_or(v.start_year);
@@ -533,6 +547,7 @@ fn falls(s: &Session, want: u32, send: Option<Send>) -> Falls {
         spent: BTreeMap::new(),
         priced: BTreeMap::new(),
         achievements: Some(AchievementRead::default()),
+        reads: Default::default(),
     }
 }
 
@@ -701,6 +716,24 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             // The fleet that met the arrival (wave 1's), or the end's when none was fought.
             e.fleet.len(),
             e.fleet_strength.floor_int()
+        );
+        // 307: the player's part of the fleet (player_fleet.rs), each run's land owned at
+        // three quarters through, and ATLAS.
+        let fl = &f.fleet;
+        let land: Vec<String> = f.runs_land.iter().map(|r| r.at_three_quarters.floor_int().to_string()).collect();
+        let _ = writeln!(
+            t,
+            "  player's fleet {:.1} of {:.1} (Earth's own {:.1}, ship tech x{:.2}); land at 3/4 of each run [{}]; ATLAS {}, {} actions, paid {:.0} of {:.0} asked, Insight gained {:.0}",
+            fl.player_made.to_f64(),
+            fl.strength.to_f64(),
+            fl.earth_own.to_f64(),
+            fl.ship_tech.to_f64(),
+            land.join(", "),
+            f.atlas.noticed.map_or("never noticed".to_string(), |d| format!("noticed day {d}")),
+            f.atlas.acted,
+            f.atlas.paid.to_f64(),
+            f.atlas.asked.to_f64(),
+            f.atlas.insight_gained.to_f64()
         );
         // Earth Tech at the arrival (237): rows reached of each open track.
         let et: Vec<String> =

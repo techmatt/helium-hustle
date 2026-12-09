@@ -229,10 +229,13 @@ fn burnout_fires_once_a_career_and_atlas_waits_for_act_2() {
     r.advance(&mut g, 1);
     assert!(!g.run.events.contains_key("boredom_bites"), "once a career");
     assert!(g.run.events.contains_key("boredom_phase_2"), "a later run's phase-2 notice");
-    crate::modules::attention::on_land(&r, &mut g, f("1000"));
+    // 307: land owned past the notice mark draws him only in Act 2.
+    let far = r.p.attention.atlas.notice_land * f("2");
+    g.run.resources.insert(crate::modules::economy::LAND.into(), far);
+    crate::modules::attention::day(&r, &mut g);
     assert_eq!(crate::modules::attention::attention(&g, "atlas"), Fx::ZERO);
     g.career.flags.insert("swarm_revealed".into());
-    crate::modules::attention::on_land(&r, &mut g, f("1000"));
+    crate::modules::attention::day(&r, &mut g);
     assert!(crate::modules::attention::attention(&g, "atlas") > Fx::ZERO);
 }
 

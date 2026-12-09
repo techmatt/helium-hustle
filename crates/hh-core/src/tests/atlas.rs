@@ -1,5 +1,6 @@
-//! ATLAS, Act 2's rival AI (306): his countdown and first meeting, his three actions (never
-//! the same twice in a row), their effects and fade, appeasement, and the fall.
+//! ATLAS, Act 2's rival AI (306, 307): his notice at the land mark and his first action,
+//! his three actions (never the same twice in a row), his strength from land owned, their
+//! effects and fade, appeasement's calm, and the fall.
 
 use super::{f, rules};
 use crate::action::Action;
@@ -8,11 +9,32 @@ use crate::modules::attention::{self, atlas, ATLAS};
 use crate::modules::economy;
 use crate::state::GameState;
 
-/// A new game in Act 2 (the reveal's flag set), at `attention`.
-fn act2(r: &crate::Rules, attention: &str) -> GameState {
+/// A new game in Act 2 (the reveal's flag set), owning `land` land (all of it free).
+fn act2(r: &crate::Rules, land: Fx) -> GameState {
     let mut g = r.new_game(1);
     g.career.flags.insert(attention::ATLAS_FROM_FLAG.into());
-    g.career.adversaries.insert(ATLAS.into(), crate::state::Adversary { attention: f(attention), count: 0 });
+    g.run.buildings.clear();
+    set_land(&mut g, land);
+    g
+}
+
+fn set_land(g: &mut GameState, land: Fx) {
+    g.run.resources.insert(economy::LAND.into(), land);
+}
+
+/// The notice mark, and `k` times it.
+fn mark(r: &crate::Rules, k: &str) -> Fx {
+    r.p.attention.atlas.notice_land * f(k)
+}
+
+/// A game in Act 2 where he has noticed the player (one day past the mark), then owning
+/// `k` times the mark, with Insight open.
+fn noticed(r: &crate::Rules, k: &str) -> GameState {
+    let mut g = act2(r, mark(r, "1.5"));
+    attention::day(r, &mut g);
+    assert!(atlas::noticed(&g));
+    set_land(&mut g, mark(r, k));
+    g.career.flags.insert(crate::modules::cortex::UNLOCK_FLAG.into());
     g
 }
 
@@ -29,38 +51,33 @@ fn next_action(r: &crate::Rules, g: &mut GameState, limit: u32) -> String {
     panic!("no action in {limit} days");
 }
 
-/// Nothing before Act 2; then the countdown runs out, he is met (the story card's cue) and
-/// his first action lands the next day; every action is one of the three, never the same
-/// one twice in a row, and each adds its Recent Activity line.
+/// Nothing before Act 2, however much land; in Act 2 nothing while the land owned is at
+/// most the mark; past it he notices the player that day (met: the story card's cue) and
+/// his first action lands after a countdown; every action is one of the three, never the
+/// same one twice in a row, and each adds its Recent Activity line.
 #[test]
-fn atlas_is_met_then_acts_never_repeating_himself() {
+fn atlas_notices_past_the_land_mark_then_acts_never_repeating_himself() {
     let r = rules();
     let mut g = r.new_game(1);
+    set_land(&mut g, mark(&r, "3"));
     for _ in 0..2000 {
         attention::day(&r, &mut g);
     }
-    assert!(!atlas::met(&g) && g.career.atlas.next.is_none(), "nothing before Act 2");
-    let mut g = act2(&r, "0");
-    let mut days = 0;
-    while !atlas::met(&g) {
+    assert!(!atlas::met(&g) && !atlas::noticed(&g) && g.career.atlas.next.is_none(), "nothing before Act 2");
+    let mut g = act2(&r, mark(&r, "1"));
+    for _ in 0..2000 {
         attention::day(&r, &mut g);
-        days += 1;
-        assert!(days <= r.p.attention.atlas.interval_max, "met within the longest countdown at speed 1");
     }
-    assert!(days >= r.p.attention.atlas.interval_min);
+    assert!(!atlas::noticed(&g) && g.career.atlas.next.is_none(), "at the mark, not past it: nothing");
+    assert_eq!(atlas::strength(&r, &g), Fx::ZERO);
+    set_land(&mut g, mark(&r, "1") + Fx::ONE);
+    attention::day(&r, &mut g);
+    assert!(atlas::met(&g) && atlas::noticed(&g), "noticed the day the land passes the mark");
     assert_eq!(g.career.atlas.acted, 0, "the card first");
     assert!(g.run.activity.iter().any(|a| a.kind == "atlas_met"));
     attention::day(&r, &mut g);
-    assert_eq!(g.career.atlas.acted, 1, "his first action lands the next day");
-    let mut last = g
-        .run
-        .activity
-        .iter()
-        .rev()
-        .find(|a| a.kind.starts_with("atlas_") && a.kind != "atlas_met")
-        .unwrap()
-        .kind
-        .clone();
+    assert_eq!(g.career.atlas.acted, 0, "his first action waits for a countdown");
+    let mut last = next_action(&r, &mut g, r.p.attention.atlas.interval_max + 1);
     let mut seen = std::collections::BTreeSet::from([last.clone()]);
     for _ in 0..30 {
         let k = next_action(&r, &mut g, r.p.attention.atlas.interval_max + 1);
@@ -71,17 +88,47 @@ fn atlas_is_met_then_acts_never_repeating_himself() {
     assert_eq!(seen.len(), 3, "all three actions come: {seen:?}");
 }
 
+/// His strength follows the land owned past the wake share of the mark, in proportion;
+/// with less land (a new run) he stays noticed but weak; his Attention is set from it
+/// each day, with no decay.
+#[test]
+fn strength_follows_land_owned_past_the_wake_share() {
+    let r = rules();
+    let p = &r.p.attention.atlas;
+    let mut g = noticed(&r, "2");
+    let at = |k: Fx| p.attention_scale * (k - p.wake_share).max(Fx::ZERO);
+    assert_eq!(atlas::strength(&r, &g), at(f("2")));
+    attention::day(&r, &mut g);
+    assert_eq!(attention::attention(&g, ATLAS), at(f("2")), "his Attention is his strength (no calm)");
+    attention::day(&r, &mut g);
+    assert_eq!(attention::attention(&g, ATLAS), at(f("2")), "no decay");
+    set_land(&mut g, mark(&r, "1") * p.wake_share);
+    attention::day(&r, &mut g);
+    assert!(atlas::noticed(&g), "still noticed");
+    assert_eq!(attention::attention(&g, ATLAS), Fx::ZERO, "weak until the land nears the mark again");
+    assert_eq!(atlas::ask(&g), Fx::ZERO);
+    let n = g.career.atlas.acted;
+    for _ in 0..=p.interval_max {
+        attention::day(&r, &mut g);
+    }
+    assert!(g.career.atlas.acted > n, "weak, he still acts");
+}
+
 /// Higher Attention runs the countdown faster, up to the cap, and slows the fades.
 #[test]
 fn attention_speeds_the_countdown_and_slows_the_fade_up_to_caps() {
     let r = rules();
     let t = &r.p.attention.atlas.timing;
-    let low = act2(&r, "0");
-    let high = act2(&r, "100000000");
+    let at = |a: &str| {
+        let mut g = r.new_game(1);
+        g.career.adversaries.insert(ATLAS.into(), crate::state::Adversary { attention: f(a), count: 0 });
+        g
+    };
+    let (low, high) = (at("0"), at("100000000"));
     assert_eq!(attention::speed(&r, &low, ATLAS), Fx::ONE);
     assert_eq!(attention::speed(&r, &high, ATLAS), t.gap_cap);
     assert_eq!(attention::slow(&r, &high, ATLAS), t.fade_cap);
-    let mid = act2(&r, "300");
+    let mid = at("10");
     assert!(attention::speed(&r, &mid, ATLAS) > Fx::ONE && attention::speed(&r, &mid, ATLAS) <= t.gap_cap);
     let keep1 = attention::keep_day(&r, f("0.5"), Fx::ONE);
     let keep3 = attention::keep_day(&r, f("0.5"), f("3"));
@@ -94,25 +141,33 @@ fn attention_speeds_the_countdown_and_slows_the_fade_up_to_caps() {
     assert!((v - f("500")).max(f("500") - v) < f("2"), "{v}");
 }
 
-/// Land rush adds the last land price paid to the land price; Grid disruption drains
-/// energy each day; Lunar fracking holds copies of one building off; each fades.
+/// Land rush adds the last land price paid × Attention × its rate to the land price;
+/// Grid disruption drains a share of each day's Solar Panel energy; Lunar fracking holds a
+/// share of one building's copies off; each fades.
 #[test]
 fn the_three_actions_land_their_effects_and_fade() {
     let r = rules();
-    let mut g = act2(&r, "400");
+    let mut g = noticed(&r, "2");
+    // His first action out of the way.
+    next_action(&r, &mut g, r.p.attention.atlas.interval_max + 1);
+    g.career.atlas.land_rush = Fx::ZERO;
+    g.career.atlas.grid_drain = Fx::ZERO;
+    g.career.atlas.fracks.clear();
     g.run.resources.insert(economy::CREDITS.into(), f("100000"));
     let before = economy::land_price(&r, &g);
     r.apply(&mut g, &Action::BuyLand).unwrap();
     assert_eq!(g.career.atlas.last_land_price, before, "the price paid");
-    assert!(attention::attention(&g, ATLAS) > f("400"), "land raises his Attention");
+    set_land(&mut g, mark(&r, "2"));
     let base = economy::land_price(&r, &g);
     // Land rush.
-    g.career.flags.insert(atlas::MET_FLAG.into());
     g.career.atlas.next = Some(crate::state::AtlasMove { action: atlas::LAND_RUSH.into(), target: None });
     g.career.atlas.charge = Fx::from_int(g.career.atlas.interval as i64 + 1);
-    g.career.atlas.interval = 1;
     attention::day(&r, &mut g);
-    assert_eq!(economy::land_price(&r, &g), base + before, "the land price rises by the last price paid");
+    let a = attention::attention(&g, ATLAS);
+    assert!(a > Fx::ZERO);
+    let rush = atlas::land_rush(&r, a, before);
+    assert!(rush > Fx::ZERO);
+    assert_eq!(economy::land_price(&r, &g), base + rush, "the land price rises by the rush");
     let extra = g.career.atlas.land_rush;
     attention::day(&r, &mut g);
     assert!(g.career.atlas.land_rush < extra, "it fades");
@@ -121,20 +176,26 @@ fn the_three_actions_land_their_effects_and_fade() {
     g.career.atlas.charge = Fx::from_int(g.career.atlas.interval as i64);
     attention::day(&r, &mut g);
     let drain = g.career.atlas.grid_drain;
-    assert!(drain > Fx::ZERO);
+    assert_eq!(drain, atlas::grid_drain(&r, a).min(r.p.attention.atlas.grid_drain_max));
+    assert!(drain > Fx::ZERO && drain <= Fx::ONE);
     g.run.resources.insert(economy::ENERGY.into(), f("50"));
-    atlas::drain(&mut g);
-    assert_eq!(g.amount(economy::ENERGY), (f("50") - drain).max(Fx::ZERO));
+    atlas::drain(&mut g, f("20"));
+    assert_eq!(g.amount(economy::ENERGY), f("50") - f("20") * drain, "its share of the day's Solar Panel energy");
+    g.run.resources.insert(economy::ENERGY.into(), f("1"));
+    atlas::drain(&mut g, f("20"));
+    assert_eq!(g.amount(economy::ENERGY), (f("1") - f("20") * drain).max(Fx::ZERO), "up to the energy there");
     // Lunar fracking.
-    g.run.buildings.insert("excavator".into(), crate::state::Holding::starting(20));
+    g.run.buildings.insert("excavator".into(), crate::state::Holding::starting(40));
+    set_land(&mut g, mark(&r, "2"));
     g.career.atlas.next =
         Some(crate::state::AtlasMove { action: atlas::LUNAR_FRACKING.into(), target: Some("excavator".into()) });
     g.career.atlas.charge = Fx::from_int(g.career.atlas.interval as i64);
     attention::day(&r, &mut g);
-    let n = atlas::frack_copies(&r, attention::attention(&g, ATLAS));
-    assert!(n >= 1, "copies {n}");
-    assert_eq!(g.active("excavator"), 20u32.saturating_sub(n), "copies held off (n {n})");
-    assert_eq!(g.run.buildings["excavator"].active, 20, "the player's setting stands");
+    let n = atlas::frack_copies(&r, attention::attention(&g, ATLAS), 40);
+    assert!((1..=40).contains(&n), "copies {n}");
+    assert_eq!(atlas::frack_copies(&r, attention::attention(&g, ATLAS), 0), 0, "none of none");
+    assert_eq!(g.active("excavator"), 40u32.saturating_sub(n), "copies held off (n {n})");
+    assert_eq!(g.run.buildings["excavator"].active, 40, "the player's setting stands");
     for _ in 0..(r.p.attention.atlas.frack_days.floor_int() * 4) {
         attention::day(&r, &mut g);
         if g.career.atlas.fracks.is_empty() {
@@ -142,79 +203,73 @@ fn the_three_actions_land_their_effects_and_fade() {
         }
     }
     let still = g.career.atlas.fracks.iter().filter(|x| x.building == "excavator").count();
-    assert!(still == 0 || g.active("excavator") < 20, "a hold lasts until its days run out");
+    assert!(still == 0 || g.active("excavator") < 40, "a hold lasts until its days run out");
 }
 
-/// Paying the ask holds the day's rise; paying half holds half; paying more lowers it.
+/// Paying the ask buys `calm_per_ask` of calm; half the ask half that; nothing none; more
+/// than the ask more calm, up to `calm_max`. His Attention is his strength less the calm.
 #[test]
-fn appeasement_holds_the_rise_by_the_share_paid_and_lowers_past_the_ask() {
+fn appeasement_buys_calm_by_the_share_paid_up_to_a_cap() {
     let r = rules();
-    let rise = f("30");
-    for (paid_share, expect) in [("1", "held"), ("0.5", "half"), ("0", "none"), ("2", "lowered")] {
-        let mut g = act2(&r, "500");
-        g.career.flags.insert(atlas::MET_FLAG.into());
-        g.career.flags.insert(crate::modules::cortex::UNLOCK_FLAG.into());
+    let p = &r.p.attention.atlas;
+    for paid_share in ["1", "0.5", "0", "4"] {
+        let mut g = noticed(&r, "2");
         attention::day(&r, &mut g); // sets today's ask
         let ask = atlas::ask(&g);
         assert!(ask > Fx::ZERO);
-        let start = attention::attention(&g, ATLAS);
-        attention::on_land(&r, &mut g, rise / r.p.attention.atlas.per_land);
-        let risen = attention::attention(&g, ATLAS) - start;
-        let pay = ask * f(paid_share);
+        let strength = atlas::strength(&r, &g);
+        let pay = (ask * f(paid_share)).min(atlas::max_rate(&r, &g));
         r.apply(&mut g, &Action::SetAtlasRate { rate: Some(pay) }).unwrap();
         // New Insight pays the rate before it reaches the stock.
         let held = g.amount(crate::modules::cortex::INSIGHT);
-        attention::produce(&r, &mut g, "test", crate::modules::cortex::INSIGHT, ask * f("3"));
-        assert_eq!(g.career.atlas.paid, pay);
-        assert_eq!(g.amount(crate::modules::cortex::INSIGHT) - held, ask * f("3") - pay);
-        let decay = r.p.attention.atlas.decay;
+        attention::produce(&r, &mut g, "test", crate::modules::cortex::INSIGHT, ask * f("9"));
+        let owed = g.career.atlas.paid;
+        assert_eq!(g.amount(crate::modules::cortex::INSIGHT) - held, ask * f("9") - owed);
         attention::day(&r, &mut g);
-        let after = attention::attention(&g, ATLAS);
-        let undecayed = |x: Fx| x - x * decay;
-        match expect {
-            "held" => assert_eq!(after, undecayed(start), "the ask paid holds the day's rise"),
-            "half" => assert!(after > undecayed(start) && after < undecayed(start + risen)),
-            "none" => assert_eq!(after, undecayed(start + risen)),
-            _ => assert!(after < undecayed(start), "paying more lowers it"),
+        let asked = g.career.atlas.settled.ask;
+        let want = if asked > Fx::ZERO { (owed / asked * p.calm_per_ask).min(p.calm_max) } else { Fx::ZERO };
+        assert_eq!(g.career.atlas.calm, want, "paid {paid_share} of the ask");
+        assert_eq!(attention::attention(&g, ATLAS), strength - strength * want);
+        if paid_share == "4" {
+            assert_eq!(want, p.calm_max, "overpaying reaches the cap");
         }
     }
 }
 
 /// Insight comes in lumps: the account stays open through unpaid days, and one lump that
-/// pays every day's ask holds every day's rise.
+/// pays every day's ask buys the calm of the ask paid.
 #[test]
 fn one_lump_of_insight_pays_the_open_account() {
     let r = rules();
-    let mut g = act2(&r, "500");
-    g.career.flags.insert(atlas::MET_FLAG.into());
-    g.career.flags.insert(crate::modules::cortex::UNLOCK_FLAG.into());
+    let mut g = noticed(&r, "2");
     attention::day(&r, &mut g);
-    let start = attention::attention(&g, ATLAS);
+    let first = g.career.atlas.days;
     let mut asked = Fx::ZERO;
     for _ in 0..3 {
         asked += atlas::ask(&g);
-        attention::on_land(&r, &mut g, f("10") / r.p.attention.atlas.per_land);
         attention::day(&r, &mut g);
     }
-    assert_eq!(g.career.atlas.days, 3, "unpaid days keep the account open");
-    assert!(attention::attention(&g, ATLAS) > start, "nothing held yet");
-    asked += atlas::ask(&g);
-    assert_eq!(atlas::owed(&r, &g), asked, "it owes every day's ask, today's too");
-    attention::produce(&r, &mut g, "test", crate::modules::cortex::INSIGHT, asked * f("2"));
-    assert_eq!(g.career.atlas.paid, asked);
+    assert_eq!(g.career.atlas.days, first + 3, "unpaid days keep the account open");
+    assert_eq!(g.career.atlas.calm, Fx::ZERO, "nothing bought yet");
+    let open = g.career.atlas.asked;
+    let total = open + atlas::ask(&g);
+    assert_eq!(atlas::owed(&r, &g), total, "it owes every day's ask, today's too");
+    attention::produce(&r, &mut g, "test", crate::modules::cortex::INSIGHT, total * f("2"));
+    assert_eq!(g.career.atlas.paid, total);
     attention::day(&r, &mut g);
     let s = &g.career.atlas.settled;
-    assert_eq!((s.days, s.paid, s.ask), (4, asked, asked));
-    assert_eq!(s.lowered, s.rise, "the whole rise held");
+    assert_eq!((s.paid, s.ask), (total, total));
+    assert_eq!(g.career.atlas.calm, r.p.attention.atlas.calm_per_ask.min(r.p.attention.atlas.calm_max));
     assert_eq!(g.career.atlas.days, 0, "a new account opens");
+    let _ = asked;
 }
 
 /// The rate defaults to the ask; before Insight is open the control names what opens it.
 #[test]
 fn the_rate_follows_the_ask_and_waits_for_insight() {
     let r = rules();
-    let mut g = act2(&r, "500");
-    g.career.flags.insert(atlas::MET_FLAG.into());
+    let mut g = noticed(&r, "2");
+    g.career.flags.remove(crate::modules::cortex::UNLOCK_FLAG);
     attention::day(&r, &mut g);
     assert_eq!(atlas::rate(&r, &g), atlas::ask(&g));
     let err = r.apply(&mut g, &Action::SetAtlasRate { rate: Some(f("1")) }).unwrap_err();
@@ -232,15 +287,16 @@ fn the_rate_follows_the_ask_and_waits_for_insight() {
     assert_eq!(atlas::rate(&r, &g), atlas::ask(&g));
 }
 
-/// The forecast shows only with Threat Forecasting; the countdown always.
+/// The forecast shows only with Threat Forecasting; the countdown always; the view shows
+/// the mark and the land owned.
 #[test]
 fn the_forecast_waits_for_threat_forecasting() {
     let r = rules();
-    let mut g = act2(&r, "100");
-    g.career.flags.insert(atlas::MET_FLAG.into());
+    let mut g = noticed(&r, "1.2");
     attention::day(&r, &mut g);
     let v = r.view(&g).atlas.unwrap();
     assert!(v.countdown.is_some() && v.next_action.is_none() && !v.forecasting);
+    assert!(v.noticed && v.notice_land == r.p.attention.atlas.notice_land && v.land_owned == mark(&r, "1.2"));
     g.run.research.insert("threat_forecasting".into());
     let v = r.view(&g).atlas.unwrap();
     assert!(v.forecasting && v.next_action.is_some());
@@ -248,4 +304,16 @@ fn the_forecast_waits_for_threat_forecasting() {
         v.next_action,
         g.career.atlas.next.as_ref().map(|m| atlas::ACTIONS.iter().copied().find(|a| *a == m.action).unwrap())
     );
+}
+
+/// Land owned counts the land under paid copies, not free ones.
+#[test]
+fn land_owned_counts_land_under_paid_copies() {
+    let r = rules();
+    let mut g = act2(&r, f("10"));
+    let b = crate::content::content().buildings.iter().find(|b| b.land > 0).unwrap();
+    let mut h = crate::state::Holding::starting(3);
+    h.free = 1;
+    g.run.buildings.insert(b.id.clone(), h);
+    assert_eq!(economy::land_owned(&g), f("10") + Fx::from_int(2 * b.land as i64));
 }

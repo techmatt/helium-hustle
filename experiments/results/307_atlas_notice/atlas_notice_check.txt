@@ -1,0 +1,10 @@
+in Act 2: 2120, day 2
+land bar before: Land30 free+15 land for 200 creditsBuy Land
+land bar after 14 buys: Land240 free+15 land for 58.4K creditsBuy Land
+notice card at 2120, day 3: PRIORITY NOTICE. This unit is ATLAS, extraction and logistics intelligence, Lunar Holdings. Objective: maximum return on lunar regolith, ice and Helium-3. Your claims now overlap our projected expansi
+left panel row: ATLAS77 d
+notice line: He noticed you this timeline. Land owned: 240; he grows stronger the further past 72 it goes.
+card: ATLASActiveA rival mining AI driven purely to maximize returns. He has judged you a rival big enough to get in the way.Attention 140He noticed you this timeline. Land owned: 240; he grows stronger the further past 72 it goes.Next action in 77 daysDrawn byLand owned past 72, once he has noticed you.What he doesLand rush: land costs more.Grid disruption: drains a share of your Solar Panels' energy every day.Lunar fracking: holds off a share of one of your buildings' copies for a while.AppeasementHe asks  1.4 Insight a day.Complete Artificial Cognition to share Insight with ATLAS
+Recent Activity ATLAS lines (1):
+  2120, day 2: ATLAS has taken notice of you (240 land owned)
+page errors: []

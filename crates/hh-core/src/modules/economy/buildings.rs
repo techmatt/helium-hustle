@@ -344,8 +344,20 @@ pub fn buy_land(r: &Rules, g: &mut GameState) -> Result<(), String> {
     g.run.land_bought += 1;
     g.run.last_purchase = Some(g.run.day);
     crate::modules::attention::atlas::on_land_price(g, price);
-    crate::modules::attention::on_land(r, g, land);
     Ok(())
+}
+
+/// Land owned now (307: ATLAS's notice and strength): the free land plus the land under
+/// the paid copies of every building (free and bonus copies take none).
+pub fn land_owned(g: &GameState) -> Fx {
+    let c = content();
+    let built: i64 = g
+        .run
+        .buildings
+        .iter()
+        .map(|(id, h)| c.building(id).map_or(0, |b| i64::from(h.owned.saturating_sub(h.free)) * b.land as i64))
+        .sum();
+    g.amount(LAND).saturating_add(Fx::from_int(built))
 }
 
 /// Land one purchase gives now: `land_per_purchase` × `land_gain_mult` (271: the Lunar Land

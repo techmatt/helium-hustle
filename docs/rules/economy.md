@@ -33,7 +33,7 @@ floor(active × frac)` copies unpaid until a later day's pass pays them, so a Da
 of energy costs its processor from the next day (production is scaled by `frac` the same day).
 Copies ATLAS's Lunar fracking holds off (the holding's `fracked`, at most its active) stay
 switched on but neither run nor count: on this page "active" means the running copies,
-active less fracked (`Holding::running`; [attention.md](attention.md), *ATLAS*).
+active less fracked (`Holding::running`; [atlas.md](atlas.md)).
 
 **Processors** are derived: after any building change (buy, sell, set active, a new run, a
 pass that changes how many are unpaid) the processors resource is set to the sum of working
@@ -48,9 +48,10 @@ switching off, the Lava-Tube Vault): [buildings.md](buildings.md).
 `land_base_cost × land_cost_scaling ^ land_bought × land_cost_mult + rush`
 credits and gives `land_per_purchase × land_gain_mult` land, rounded down (the Lunar Land
 Grant's ×1.25, 271; `economy::land_gain`, every land gain), where `rush` is ATLAS's Land rush
-extra, fading ([attention.md](attention.md), *ATLAS*). Once Act 2 begins (`swarm_revealed`),
-each purchase, by hand or program, records the price paid (Land rush's size) and raises
-ATLAS's Attention by the land gained × `atlas_per_land`. `land_bought` counts this run's purchases.
+extra, fading ([atlas.md](atlas.md)). Once Act 2 begins (`swarm_revealed`),
+each purchase, by hand or program, records the price paid (Land rush's size). The land owned
+(`economy::land_owned`: the free land plus the land under paid copies) is what ATLAS notices
+and grows with (307). `land_bought` counts this run's purchases.
 
 **Daily resolution**, over building types in content order, each type's active copies
 together, in two stages around the programs ([the day](README.md#the-day)): first the

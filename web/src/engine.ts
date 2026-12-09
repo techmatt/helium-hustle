@@ -1239,8 +1239,9 @@ export interface AtlasView {
   next_target: string | null;
   /** His actions landed this timeline. */
   acted: number;
-  /** His effects now: Land rush's extra credits on the land price, Grid disruption's energy
-   * drained a day, each Lunar fracking's hold (`copies` of `building` off for `days` more). */
+  /** His effects now: Land rush's extra credits on the land price, Grid disruption's share
+   * of each day's Solar Panel energy drained (307), each Lunar fracking's hold (`copies` of
+   * `building` off for `days` more). */
   land_rush: Fx;
   grid_drain: Fx;
   fracks: { building: string; copies: number; days: number }[];
@@ -1254,21 +1255,30 @@ export interface AtlasView {
   account_days: number;
   paid: Fx;
   owed: Fx;
-  /** The last settled account with anything asked, paid or risen, and every settled account
-   * this timeline summed. */
+  /** The last settled account with anything asked or paid, and every settled account this
+   * timeline summed. */
   settled: AtlasAccount;
   tally: AtlasAccount;
   /** Why the player can't share Insight now, if so. */
   rate_blocked: string | null;
+  /** (307) He has noticed the player this timeline; the land owned at which he does and
+   * the land owned now; his strength before the calm the player's Insight bought, and the
+   * calm (a share). */
+  noticed: boolean;
+  notice_land: Fx;
+  /** The land owned past which his strength starts once he has noticed (below the mark). */
+  wake_land: Fx;
+  land_owned: Fx;
+  strength: Fx;
+  calm: Fx;
 }
 
-/** One settled appeasement account of ATLAS's (or their sum). */
+/** One settled appeasement account of ATLAS's (or their sum: the calm is the last one's). */
 export interface AtlasAccount {
   days: number;
   ask: Fx;
   paid: Fx;
-  rise: Fx;
-  lowered: Fx;
+  calm: Fx;
 }
 
 /** hh-core's `View` (crates/hh-core/src/view.rs). */
