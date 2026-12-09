@@ -9,7 +9,7 @@ use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
 use crate::content::{content, Amounts, Building, BuildingEffect, Requirement, ResearchEffect};
 use crate::fx::Fx;
-use crate::modifiers::modifier;
+use crate::modifiers::{modifier, Memo};
 use crate::rules::Rules;
 use crate::state::{Flow, GameState, Holding, Short, Stall};
 
@@ -207,12 +207,23 @@ pub fn shown(g: &GameState, res: &crate::content::Resource) -> bool {
 /// building's `store` effect, times `storage_cap_mult` for everything but energy.
 /// Boredom's is the boredom module's (none in Act 1, 288). `None` is uncapped.
 pub fn cap(r: &Rules, g: &GameState, resource: &str) -> Option<Fx> {
+    cap_in(&mut Memo::new(r, g), resource)
+}
+
+/// [`cap`] through a state's remembered modifiers.
+fn cap_in(m: &mut Memo, resource: &str) -> Option<Fx> {
+    let (r, g) = (m.r, m.g);
+    cap_with(r, g, resource, || m.get(STORAGE_CAP_MULT))
+}
+
+/// [`cap`], `storage` giving `storage_cap_mult` when a scaled cap needs it.
+fn cap_with(r: &Rules, g: &GameState, resource: &str, storage: impl FnOnce() -> Fx) -> Option<Fx> {
     if resource == BOREDOM {
         return super::boredom::cap(r, g);
     }
     let base = content().resource(resource)?.cap?;
     let cap = base + stored(g, resource);
-    Some(if cap_scales(resource) { cap * modifier(r, g, STORAGE_CAP_MULT) } else { cap })
+    Some(if cap_scales(resource) { cap * storage() } else { cap })
 }
 
 /// What `resource`'s cap leaves room for now (never below 0; a stock may sit over its
@@ -250,18 +261,26 @@ pub fn cap_scales(resource: &str) -> bool {
 
 /// The sum of working buildings' `store` effects on `resource`.
 pub fn stored(g: &GameState, resource: &str) -> Fx {
-    let mut total = Fx::ZERO;
-    for b in &content().buildings {
-        for e in &b.effects {
-            if let BuildingEffect::Store { resource: res, amount } = e {
-                // The working count only for a building that stores this resource.
-                if res == resource {
-                    let n = g.working(&b.id);
-                    if n > 0 {
-                        total += amount.mul_int(n as i64);
-                    }
+    // Each resource's `store` effects (building, amount) in content order, found once
+    // (305: every cap asks, many times a day).
+    type Stores = BTreeMap<&'static str, Vec<(&'static str, Fx)>>;
+    static INDEX: std::sync::OnceLock<Stores> = std::sync::OnceLock::new();
+    let ix = INDEX.get_or_init(|| {
+        let mut ix = Stores::new();
+        for b in &content().buildings {
+            for e in &b.effects {
+                if let BuildingEffect::Store { resource: res, amount } = e {
+                    ix.entry(res.as_str()).or_default().push((b.id.as_str(), *amount));
                 }
             }
+        }
+        ix
+    });
+    let mut total = Fx::ZERO;
+    for &(b, amount) in ix.get(resource).map_or(&[][..], Vec::as_slice) {
+        let n = g.working(b);
+        if n > 0 {
+            total += amount.mul_int(n as i64);
         }
     }
     total
@@ -312,9 +331,14 @@ pub fn refresh(g: &mut GameState) {
 /// The multiplier on `b`'s production now: its output modifiers times its
 /// category's overclock.
 pub fn output_factor(r: &Rules, g: &GameState, b: &Building) -> Fx {
-    let mut f = super::programs::overclock_factor(r, g, &b.category);
+    output_factor_in(&mut Memo::new(r, g), b)
+}
+
+/// [`output_factor`] through a state's remembered modifiers.
+fn output_factor_in<'a>(m: &mut Memo<'a>, b: &'a Building) -> Fx {
+    let mut f = super::programs::overclock_factor(m.r, m.g, &b.category);
     for k in &b.output_modifiers {
-        f = f * modifier(r, g, k);
+        f = f * m.get(k);
     }
     f
 }
@@ -322,18 +346,28 @@ pub fn output_factor(r: &Rules, g: &GameState, b: &Building) -> Fx {
 /// The multiplier on every building's output of `resource`: its content row's
 /// `output_modifiers` (266: the talents' gathering, Energy and Epiphany keys).
 pub fn resource_factor(r: &Rules, g: &GameState, resource: &str) -> Fx {
+    resource_factor_in(&mut Memo::new(r, g), resource)
+}
+
+/// [`resource_factor`] through a state's remembered modifiers.
+fn resource_factor_in(m: &mut Memo, resource: &str) -> Fx {
     let Some(res) = content().resource(resource) else { return Fx::ONE };
-    res.output_modifiers.iter().fold(Fx::ONE, |f, k| f * modifier(r, g, k))
+    res.output_modifiers.iter().fold(Fx::ONE, |f, k| f * m.get(k))
 }
 
 /// The multiplier on building upkeep of `resource`: `building_upkeep_mult`, and for Energy
 /// the talents' `building_energy_upkeep_mult` too.
 pub fn upkeep_factor(r: &Rules, g: &GameState, resource: &str) -> Fx {
-    let m = modifier(r, g, "building_upkeep_mult");
+    upkeep_factor_in(&mut Memo::new(r, g), resource)
+}
+
+/// [`upkeep_factor`] through a state's remembered modifiers.
+fn upkeep_factor_in(m: &mut Memo, resource: &str) -> Fx {
+    let u = m.get("building_upkeep_mult");
     if resource == ENERGY {
-        m * modifier(r, g, "building_energy_upkeep_mult")
+        u * m.get("building_energy_upkeep_mult")
     } else {
-        m
+        u
     }
 }
 
@@ -396,62 +430,77 @@ pub fn resolve(r: &Rules, g: &mut GameState, free_energy: Fx) {
     stats.peak_energy = stats.peak_energy.max(energy_made);
 }
 
+/// Each building's flow source, `building:<id>`, in content order (305: made once).
+pub(crate) fn building_sources() -> &'static [String] {
+    static S: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
+    S.get_or_init(|| content().buildings.iter().map(|b| format!("building:{}", b.id)).collect())
+}
+
 /// One stage of the building pass: the upkeep-free buildings (`free`) or the
 /// rest. Returns the energy made.
 fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
     let eps = r.p.economy.upkeep_epsilon;
     let adds = output_adds(g);
-    // Per resource, found once a pass: the talents' output and upkeep factors.
-    let mut res_f: BTreeMap<&str, Fx> = BTreeMap::new();
-    let mut upk_f: BTreeMap<&str, Fx> = BTreeMap::new();
     let mut energy_made = Fx::ZERO;
-    // Per running building: (id, production, upkeep) for its active count.
-    let mut pending: Vec<(String, Amounts, Amounts)> = Vec::new();
-    for b in &content().buildings {
-        let n = g.active(&b.id) as i64;
-        if n == 0 || b.upkeep.is_empty() != free {
-            continue;
+    // Per running building: (id, production, upkeep) for its active count, all read from
+    // the day's state before any building runs (its modifiers remembered: 305).
+    // Each building's production and upkeep in its maps' (resource) order.
+    type Flows = Vec<(&'static str, Fx)>;
+    let mut pending: Vec<(&'static str, &'static str, Flows, Flows)> = Vec::new();
+    let mut capped: Vec<&'static str> = Vec::new();
+    {
+        let mut m = Memo::new(r, g);
+        // Per resource, found once a pass: the talents' output and upkeep factors.
+        let mut res_f: BTreeMap<&str, Fx> = BTreeMap::new();
+        let mut upk_f: BTreeMap<&str, Fx> = BTreeMap::new();
+        for (b, src) in content().buildings.iter().zip(building_sources()) {
+            let n = g.active(&b.id) as i64;
+            if n == 0 || b.upkeep.is_empty() != free {
+                continue;
+            }
+            let f = output_factor_in(&mut m, b);
+            let prod: Flows = b
+                .produces
+                .iter()
+                .map(|(res, &v)| {
+                    let rf = *res_f.entry(res.as_str()).or_insert_with(|| resource_factor_in(&mut m, res));
+                    (res.as_str(), base_output(&adds, b, res, v).mul_int(n) * f * rf)
+                })
+                .collect();
+            let upk: Flows = b
+                .upkeep
+                .iter()
+                .map(|(res, &v)| {
+                    let uf = *upk_f.entry(res.as_str()).or_insert_with(|| upkeep_factor_in(&mut m, res));
+                    (res.as_str(), v.mul_int(n) * uf)
+                })
+                .collect();
+            if !prod.is_empty() && prod.iter().all(|&(res, _)| cap_in(&mut m, res).is_some_and(|c| g.amount(res) >= c)) {
+                capped.push(&b.id);
+            }
+            pending.push((&b.id, src, prod, upk));
         }
-        let f = output_factor(r, g, b);
-        let prod = b
-            .produces
-            .iter()
-            .map(|(res, &v)| {
-                let rf = *res_f.entry(res.as_str()).or_insert_with(|| resource_factor(r, g, res));
-                (res.clone(), base_output(&adds, b, res, v).mul_int(n) * f * rf)
-            })
-            .collect::<BTreeMap<_, _>>();
-        let upk = b
-            .upkeep
-            .iter()
-            .map(|(res, &v)| {
-                let uf = *upk_f.entry(res.as_str()).or_insert_with(|| upkeep_factor(r, g, res));
-                (res.clone(), v.mul_int(n) * uf)
-            })
-            .collect();
-        if all_capped(r, g, &prod) {
-            g.run.today.stalls.insert(b.id.clone(), Stall::OutputCapped);
-        }
-        pending.push((b.id.clone(), prod, upk));
+    }
+    for id in capped {
+        g.run.today.stalls.insert(id.to_string(), Stall::OutputCapped);
     }
     loop {
         let mut progressed = false;
         let mut retry = Vec::new();
-        for (id, prod, upk) in pending {
-            if upk.iter().all(|(res, &need)| g.amount(res) >= need - eps) {
-                let src = format!("building:{id}");
-                for (res, &v) in &upk {
-                    g.consume(&src, res, v);
+        for (id, src, prod, upk) in pending {
+            if upk.iter().all(|&(res, need)| g.amount(res) >= need - eps) {
+                for &(res, v) in &upk {
+                    g.consume(src, res, v);
                 }
-                for (res, &v) in &prod {
-                    super::attention::produce(r, g, &src, res, v);
+                for &(res, v) in &prod {
+                    super::attention::produce(r, g, src, res, v);
                     if res == ENERGY {
                         energy_made += v;
                     }
                 }
                 progressed = true;
             } else {
-                retry.push((id, prod, upk));
+                retry.push((id, src, prod, upk));
             }
         }
         pending = retry;
@@ -459,31 +508,31 @@ fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
             break;
         }
     }
-    for (id, prod, upk) in pending {
+    for (id, src, prod, upk) in pending {
+        let upk: Amounts = upk.into_iter().map(|(res, v)| (res.to_string(), v)).collect();
         let frac = input_fraction(g, &upk);
-        let src = format!("building:{id}");
         if let Some(s) = scarcest(g, &upk, frac) {
-            g.run.today.shorts.insert(src.clone(), s);
+            g.run.today.shorts.insert(src.to_string(), s);
         }
         // An earlier partial building may have made what this one lacked: run in full,
         // it is not starved.
         if frac < Fx::ONE {
             // Copies left unpaid: whole copies short of the fraction paid.
-            if let Some(h) = g.run.buildings.get_mut(&id) {
+            if let Some(h) = g.run.buildings.get_mut(id) {
                 let paid = frac.mul_int(i64::from(h.active)).floor_int().clamp(0, i64::from(h.active));
                 h.unpaid = h.active - paid as u32;
             }
-            g.run.today.stalls.insert(id, Stall::InputStarved);
+            g.run.today.stalls.insert(id.to_string(), Stall::InputStarved);
         }
         note_unmet(g, &upk, frac.max(Fx::ZERO));
         if frac <= Fx::ZERO {
             continue;
         }
         for (res, &v) in &upk {
-            g.consume(&src, res, v * frac);
+            g.consume(src, res, v * frac);
         }
-        for (res, &v) in &prod {
-            super::attention::produce(r, g, &src, res, v * frac);
+        for &(res, v) in &prod {
+            super::attention::produce(r, g, src, res, v * frac);
             if res == ENERGY {
                 energy_made += v * frac;
             }
@@ -503,8 +552,19 @@ pub fn hard_capped(resource: &str) -> bool {
 /// cap); the stock itself otherwise. A program's reading sees this (programs run before
 /// the clamp).
 pub fn kept(r: &Rules, g: &GameState, resource: &str) -> Fx {
+    kept_in(&mut Memo::new(r, g), resource)
+}
+
+/// [`kept`] through a state's remembered modifiers.
+fn kept_in(m: &mut Memo, resource: &str) -> Fx {
+    let g = m.g;
+    kept_under(g, resource, cap_in(m, resource))
+}
+
+/// [`kept`] under the cap `cap`.
+fn kept_under(g: &GameState, resource: &str, cap: Option<Fx>) -> Fx {
     let held = g.amount(resource);
-    match cap(r, g, resource) {
+    match cap {
         Some(c) if held > c && hard_capped(resource) => c,
         Some(c) if held > c => {
             let made = g.run.today.produced.get(resource).copied().unwrap_or(Fx::ZERO);
@@ -524,27 +584,48 @@ pub fn kept(r: &Rules, g: &GameState, resource: &str) -> Fx {
 /// stock), and goes first to projects (`projects::fund_excess`), then to the Lunar Power
 /// Exchange's sale; the clamp cuts what is left.
 pub fn clamp(r: &Rules, g: &mut GameState) {
+    // In key order, so `keeps[i]` is `ids[i]`'s and an id is found by a binary search.
     let ids: Vec<String> = g.run.resources.keys().cloned().collect();
-    let keeps: BTreeMap<String, Fx> = ids.iter().map(|id| (id.clone(), kept(r, g, id))).collect();
-    let over: BTreeMap<String, Fx> = keeps
+    // Read before anything moves: one state, its modifiers remembered.
+    let keeps: Vec<Fx> = {
+        let mut m = Memo::new(r, g);
+        ids.iter().map(|id| kept_in(&mut m, id)).collect()
+    };
+    let over: BTreeMap<String, Fx> = ids
         .iter()
-        .map(|(id, keep)| (id.clone(), (g.amount(id) - *keep).max(Fx::ZERO)))
+        .zip(&keeps)
+        .map(|(id, keep)| (id, (g.amount(id) - *keep).max(Fx::ZERO)))
         .filter(|(_, v)| *v > Fx::ZERO)
+        .map(|(id, v)| (id.clone(), v))
         .collect();
-    super::projects::fund_excess(r, g, &over);
-    sell_excess(r, g, &keeps);
-    for id in ids {
+    let taken = super::projects::fund_excess(r, g, &over);
+    let sold = sell_excess(r, g, |res| ids.binary_search_by(|id| id.as_str().cmp(res)).ok().map(|i| keeps[i]));
+    // The cuts below move stocks only, and `storage_cap_mult` reads a stock only through an
+    // Earth Tech row's condition (`boredom_above`): with none on it, read once (305).
+    let storage =
+        (!super::earth_tech::conditional(STORAGE_CAP_MULT)).then(|| modifier(r, g, STORAGE_CAP_MULT));
+    // Nothing taken and nothing sold: the caps read only what `keeps` was read from (only
+    // the projects' excess display was cleared, and a cap reads no stock with `storage`
+    // unconditional), so each keep stands though earlier cuts move stocks (305).
+    let unmoved = taken.is_empty() && !sold && storage.is_some();
+    for (i, id) in ids.iter().enumerate() {
+        let id = id.as_str();
         // A stock with nothing over read now (credits the sale just paid included).
-        let keep = if over.contains_key(&id) { keeps[&id] } else { kept(r, g, &id) };
-        let v = g.run.resources.get_mut(&id).expect("listed");
+        let keep = if unmoved || over.contains_key(id) {
+            keeps[i]
+        } else {
+            let cap = cap_with(r, g, id, || storage.unwrap_or_else(|| modifier(r, g, STORAGE_CAP_MULT)));
+            kept_under(g, id, cap)
+        };
+        let v = g.run.resources.get_mut(id).expect("listed");
         if *v > keep {
             let over = *v - keep;
             *v = keep;
-            let o = g.run.today.overflow.entry(id.clone()).or_insert(Fx::ZERO);
+            let o = crate::state::slot(&mut g.run.today.overflow, id);
             *o = o.saturating_add(over);
-            g.track("cap", &id, Fx::ZERO, over);
+            g.track("cap", id, Fx::ZERO, over);
         }
-        let v = g.run.resources.get_mut(&id).expect("listed");
+        let v = g.run.resources.get_mut(id).expect("listed");
         if v.is_negative() {
             *v = Fx::ZERO;
         }
@@ -554,15 +635,18 @@ pub fn clamp(r: &Rules, g: &mut GameState) {
 /// 283: each completed project's `sell_excess` (the Lunar Power Exchange) sells what the
 /// clamp is about to cut of its resource at its own price, as income under its name
 /// (`project:<id>`); credits' own clamp follows.
-fn sell_excess(r: &Rules, g: &mut GameState, keeps: &BTreeMap<String, Fx>) {
+fn sell_excess(r: &Rules, g: &mut GameState, keeps: impl Fn(&str) -> Option<Fx>) -> bool {
     let sales: Vec<(&'static str, &'static str, Fx)> = super::projects::sell_excess(g);
+    let mut sold = false;
     for (project, resource, price) in sales {
-        let keep = keeps.get(resource).copied().unwrap_or_else(|| kept(r, g, resource));
+        let keep = keeps(resource).unwrap_or_else(|| kept(r, g, resource));
         let over = g.amount(resource) - keep;
         if over > Fx::ZERO {
             super::attention::produce(r, g, &format!("project:{project}"), CREDITS, over * price);
+            sold = true;
         }
     }
+    sold
 }
 
 /// Folds the day just ended (`today.flows`) into the rolling average:

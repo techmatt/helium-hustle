@@ -6,14 +6,15 @@ revision); the commands: [simulator.md](simulator.md).
 
 This machine, upper bounds: the ladder (5 players × 3 seeds, 20 retirements) about 19 s on
 6 threads; `balance` (4 careers) about 9 s. The
-engine natively (`hh-sim speed`): ~95,000 ticks a second bare, ~3,100 with a view a tick. One
-thread (262): a skilled career to 60,000 ticks ~11 s, `timelines --timelines 3` ~7 s, an
-arrival of 1,000 ships ~0.2 s. Late (Act 2) a tick is ~47 µs; about half a sim player's view
-is the day played on a copy (`peek`, ~150 µs). Where the time goes and what is left to gain:
-[262](../experiments/results/262_profiling_performance/README.md) (and 137 before it).
+engine natively (`hh-sim speed`, 305): ~60,000 ticks a second plain on the golden game,
+~1,480 with a view a tick. One thread (305): `timelines --seed 4031 --timelines 3` ~14.5 s, an
+arrival of 1,000 ships ~0.19 s. A program career's time is ~90% plain ticks; a generalist's
+about 40% ticks, 50% its views (a fifth of that the day played on a copy, `peek`). Where the
+time goes and what is left to gain: [305](../experiments/results/305_sim_speed/README.md)
+(262 and 137 before it).
 
 **The page's own cost**: headless Edge's main thread busy under 10 ms a wall second at 1x,
-about 35-70 at 200x; a wake (every 100 ms) ~1.2-3 ms of wasm, the rest Preact's redraw.
+about 60 (a new game) to 100 (`everything`) at 200x (305); a wake (every 100 ms) ~1.2-3 ms of wasm, the rest Preact's redraw.
 `experiments/results/094_profiling_pass/page_profile.mjs` measures it against a `vite
 preview` (`npx vite build --minify false` names the functions).
 
@@ -49,10 +50,11 @@ prints each timeline's "fleet N ships at the arrival, strength X" and Earth Tech
 career (release, one thread); 283's `fleet_read.py` pairs Nationalist and Humanist per seed (8
 seeds a side ~2.5 min on 3 workers). No sim player funds the rank-5 ideology projects.
 
-**The hands-free benchmark** (294, 296, [handsfree.md](handsfree.md)): ~5 s a timeline on
-one thread, ~3,500 ticks a second (the generalist's `--reference` ~7 s, ~2,500); a career
-stops at its win, so the shipped set's 2-timeline careers take ~10 s, and 6 seeds × 8
-timelines on 3 threads ~50 s (a set that never wins, ~2.5 min). Drop-one and combination scripts (`dropone.py`, `combo.py`,
+**The hands-free benchmark** (294, 296, [handsfree.md](handsfree.md); 305): a program career
+~2.2 s a timeline on one thread, ~9,000 ticks a second (the generalist's `--reference` ~4.7 s,
+~4,150); a career stops at its win; 6 seeds × 8 timelines that never win, on 3 threads, ~40 s
+(`--reference` ~76 s). In wasm (node) a career takes ~1.25× native. `--stop-losing MEAN`
+cuts a clearly losing batch short. Drop-one and combination scripts (`dropone.py`, `combo.py`,
 `abl.sh`, `summ.py`): `experiments/results/296_hands_free_programs_2/`. Read the fleet
 (steadier than the ratio, but often bimodal by seed: read six seeds for a drop-one);
 8 timelines × 3 seeds

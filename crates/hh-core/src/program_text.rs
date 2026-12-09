@@ -833,7 +833,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             .filter(|x| x.group == Some(name))
             .filter_map(|x| {
                 let line = if_line(&x.reading)?;
-                Some(InstructionOption { label: x.item.clone().unwrap_or_else(|| x.label.clone()), text: line.text })
+                Some(InstructionOption { label: (*x.item).clone().unwrap_or_else(|| (*x.label).clone()), text: line.text })
             })
             .collect();
         if let Some(first) = options.first() {

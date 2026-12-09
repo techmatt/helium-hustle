@@ -286,12 +286,17 @@ pub fn open_ships(g: &GameState) -> Vec<String> {
 /// Adds `v` × the track's [`gain_mult`] to `track`; what was sent (`made`, not the passive
 /// growth) also counts toward the timeline's Earth Tech made.
 fn grow(r: &Rules, g: &mut GameState, track: &str, v: Fx, made: bool) {
+    // Nothing to grow (zero times any multiplier is zero) or no timeline: the multiplier's
+    // modifiers aren't worked out (305).
+    if v == Fx::ZERO || g.saga.timeline.is_none() {
+        return;
+    }
     let v = v * gain_mult(r, g, track);
     let Some(t) = g.saga.timeline.as_mut() else { return };
     if v <= Fx::ZERO {
         return;
     }
-    let p = t.earth_tech.tracks.entry(track.to_string()).or_insert(Fx::ZERO);
+    let p = crate::state::slot(&mut t.earth_tech.tracks, track);
     *p = p.saturating_add(v);
     if made {
         t.earth_tech_made = t.earth_tech_made.saturating_add(v);
@@ -397,11 +402,12 @@ pub fn waiting(g: &GameState, t: &EarthTech) -> bool {
 /// The upgrade (a plain row) or part (a picked one) gives its effects now. A branch row
 /// itself gives none.
 pub fn held(g: &GameState, id: &str) -> bool {
-    match content().earth_tech_any(id) {
-        Some((t, None)) => t.parts.is_none() && reached(g, id),
-        Some((_, Some(_))) => reached(g, id),
-        None => false,
-    }
+    reached(g, id)
+        && match content().earth_tech_any(id) {
+            Some((t, None)) => t.parts.is_none(),
+            Some((_, Some(_))) => true,
+            None => false,
+        }
 }
 
 /// Where each kind of effect sits, found once (content is fixed for the process): for each
@@ -411,7 +417,7 @@ pub fn held(g: &GameState, id: &str) -> bool {
 /// `flag_set` ask for a key many times a day, and listing every held effect for each ask
 /// was most of a late tick's caps and rates.
 /// A modifier a row gives: the giver, its value and (271) the condition it holds under.
-type HeldModifier = (&'static str, Fx, Option<&'static TechWhen>);
+pub(crate) type HeldModifier = (&'static str, Fx, Option<&'static TechWhen>);
 
 #[derive(Default)]
 struct Effects {
@@ -515,13 +521,30 @@ pub fn axioms_total(g: &GameState) -> u32 {
 /// The rows of `track` reached this timeline (270, its lever's count): a "Pick one" row counts
 /// once, reached; a row the track leaves empty is no row.
 pub fn rows_reached(g: &GameState, track: &str) -> u32 {
-    content().earth_tech.iter().filter(|t| t.track == track && reached(g, &t.id)).count() as u32
+    let Some(t) = g.saga.timeline.as_ref() else { return 0 };
+    track_rows(track).iter().filter(|u| t.earth_tech.reached.contains_key(&u.id)).count() as u32
+}
+
+/// Each track's rows in content order, found once (305: `rows_reached` is asked by every
+/// modifier a lever is on).
+pub(crate) fn track_rows(track: &str) -> &'static [&'static EarthTech] {
+    static INDEX: std::sync::OnceLock<BTreeMap<&'static str, Vec<&'static EarthTech>>> = std::sync::OnceLock::new();
+    INDEX
+        .get_or_init(|| {
+            let mut ix: BTreeMap<&'static str, Vec<&'static EarthTech>> = BTreeMap::new();
+            for t in &content().earth_tech {
+                ix.entry(t.track.as_str()).or_default().push(t);
+            }
+            ix
+        })
+        .get(track)
+        .map_or(&[], Vec::as_slice)
 }
 
 /// Whether `track` has reached its last row this timeline (282: the achievements' "final
 /// research in a track", its capstone).
 pub fn final_reached(g: &GameState, track: &str) -> bool {
-    let rows = content().earth_tech.iter().filter(|t| t.track == track);
+    let rows = track_rows(track).iter();
     let Some(last) = rows.clone().map(|t| t.row).max() else { return false };
     rows.filter(|t| t.row == last).any(|t| reached(g, &t.id))
 }
@@ -529,19 +552,38 @@ pub fn final_reached(g: &GameState, track: &str) -> bool {
 /// A track's lever factor (270, Matt's "track passive"): `1 + per_node × rows reached`, never
 /// below 0.
 pub fn lever_factor(g: &GameState, t: &EarthTechTrack) -> Fx {
-    let n = rows_reached(g, &t.id);
+    lever_factor_at(t, rows_reached(g, &t.id))
+}
+
+/// [`lever_factor`] at `n` rows reached.
+fn lever_factor_at(t: &EarthTechTrack, n: u32) -> Fx {
     Fx::ONE.saturating_add(t.lever.per_node.checked_mul(Fx::from_int(i64::from(n))).unwrap_or(Fx::MAX)).max(Fx::ZERO)
 }
 
-/// Each track whose lever is on `key` and has a row reached: its id and factor, in content
-/// order (a source of `key`, `modifiers::Source::TrackLever`).
-pub fn lever_sources(g: &GameState, key: &str, mut f: impl FnMut(&'static str, Fx)) {
+/// Each track whose lever is on `key` and has a row reached: its id, rows reached and
+/// factor, in content order (a source of `key`, `modifiers::Source::TrackLever`).
+pub fn lever_sources(g: &GameState, key: &str, f: impl FnMut(&'static str, u32, Fx)) {
+    lever_sources_in(g, content().earth_tech_tracks.iter().filter(|t| t.lever.key == key), f);
+}
+
+/// The tracks whose lever is on a modifier key, in content order (found once a key: 305).
+pub(crate) fn levers_on(key: &str) -> Vec<&'static EarthTechTrack> {
+    content().earth_tech_tracks.iter().filter(|t| t.lever.key == key).collect()
+}
+
+/// [`lever_sources`] over `tracks`, those whose lever is on the key.
+pub(crate) fn lever_sources_in(
+    g: &GameState,
+    tracks: impl IntoIterator<Item = &'static EarthTechTrack>,
+    mut f: impl FnMut(&'static str, u32, Fx),
+) {
     if none_held(g) {
         return;
     }
-    for t in content().earth_tech_tracks.iter().filter(|t| t.lever.key == key) {
-        if rows_reached(g, &t.id) > 0 {
-            f(&t.id, lever_factor(g, t));
+    for t in tracks {
+        let n = rows_reached(g, &t.id);
+        if n > 0 {
+            f(&t.id, n, lever_factor_at(t, n));
         }
     }
 }
@@ -568,15 +610,31 @@ pub fn growth_cut(g: &GameState, building: &str) -> Fx {
 
 /// The held `modifier` effects on `key`, each with its upgrade's (or part's) id, in
 /// content order (the order their product is taken in).
-pub fn held_modifiers(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(&'static str, Fx)) {
+pub fn held_modifiers(r: &Rules, g: &GameState, key: &str, f: impl FnMut(&'static str, Fx)) {
+    held_modifiers_in(r, g, modifier_rows(key), f);
+}
+
+/// The rows' `modifier` effects on `key`, in content order (found once a key: 305).
+pub(crate) fn modifier_rows(key: &str) -> &'static [HeldModifier] {
+    effects().modifiers.get(key).map_or(&[][..], Vec::as_slice)
+}
+
+/// [`held_modifiers`] over `rows`, the key's ([`modifier_rows`]).
+pub(crate) fn held_modifiers_in(r: &Rules, g: &GameState, rows: &[HeldModifier], mut f: impl FnMut(&'static str, Fx)) {
     if none_held(g) {
         return;
     }
-    for &(id, value, when) in effects().modifiers.get(key).map_or(&[][..], Vec::as_slice) {
+    for &(id, value, when) in rows {
         if reached(g, id) && when.is_none_or(|w| holds(r, g, w)) {
             f(id, value);
         }
     }
+}
+
+/// Some row's `modifier` effect on `key` holds under a condition (271): only then can a held
+/// row's part of `key` change without a row reached or lost.
+pub fn conditional(key: &str) -> bool {
+    effects().modifiers.get(key).is_some_and(|v| v.iter().any(|(_, _, when)| when.is_some()))
 }
 
 /// A held modifier's condition holds now (271).

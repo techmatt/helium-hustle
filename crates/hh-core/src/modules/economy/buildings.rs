@@ -59,7 +59,7 @@ pub fn price(r: &Rules, g: &GameState, b: &Building) -> BTreeMap<String, Fx> {
     // Research surcharges (289, Grid Recalibration's on power plants): flat, after the
     // growth, the factors and the rounding, the same on every copy.
     for (_, res, add) in crate::modules::research::cost_adds(g, &b.id) {
-        let p = out.entry(res.to_string()).or_insert(Fx::ZERO);
+        let p = crate::state::slot(&mut out, res);
         *p = p.saturating_add(add);
     }
     out
@@ -126,22 +126,57 @@ pub fn at_limit(g: &GameState, b: &Building) -> bool {
 
 /// Why `b` can't be bought now, if it can't.
 pub fn buy_blocker(r: &Rules, g: &GameState, b: &Building) -> Option<String> {
+    let why = match blocked_before_price(g, b) {
+        Some(why) => why,
+        None => {
+            let price = price(r, g, b);
+            let over = over_cap(r, g, &price);
+            blocked_at_price(g, &price, &over)?
+        }
+    };
+    Some(match why {
+        Blocked::Locked => format!("buy {}: locked", b.name),
+        Blocked::AtLimit => format!("buy {}: at its limit", b.name),
+        Blocked::Land => format!("buy {}: not enough land", b.name),
+        Blocked::OverCap(over) => format!("buy {}: {}", b.name, over_cap_text(&over)),
+        Blocked::Afford => format!("buy {}: can't afford it", b.name),
+    })
+}
+
+/// [`buy_blocker`] is `None`, for one whose price and over-cap list are in hand (the view's
+/// card, 305: worked out once a card).
+pub fn buyable_at(g: &GameState, b: &Building, price: &Amounts, over: &[String]) -> bool {
+    blocked_before_price(g, b).is_none() && blocked_at_price(g, price, over).is_none()
+}
+
+/// Why [`buy_blocker`] refuses, in the order it checks.
+enum Blocked {
+    Locked,
+    AtLimit,
+    Land,
+    OverCap(Vec<String>),
+    Afford,
+}
+
+fn blocked_before_price(g: &GameState, b: &Building) -> Option<Blocked> {
     if !unlocked(g, b) {
-        return Some(format!("buy {}: locked", b.name));
+        return Some(Blocked::Locked);
     }
     if at_limit(g, b) {
-        return Some(format!("buy {}: at its limit", b.name));
+        return Some(Blocked::AtLimit);
     }
     if g.amount(LAND) < Fx::from_int(b.land as i64) {
-        return Some(format!("buy {}: not enough land", b.name));
+        return Some(Blocked::Land);
     }
-    let price = price(r, g, b);
-    let over = over_cap(r, g, &price);
+    None
+}
+
+fn blocked_at_price(g: &GameState, price: &Amounts, over: &[String]) -> Option<Blocked> {
     if !over.is_empty() {
-        return Some(format!("buy {}: {}", b.name, over_cap_text(&over)));
+        return Some(Blocked::OverCap(over.to_vec()));
     }
-    if !affordable(g, &price) {
-        return Some(format!("buy {}: can't afford it", b.name));
+    if !affordable(g, price) {
+        return Some(Blocked::Afford);
     }
     None
 }
@@ -270,7 +305,7 @@ pub fn set_active(g: &mut GameState, id: &str, active: u32) -> Result<(), String
 
 /// Grants free (bonus) buildings at run start: owned, active and bonus all rise.
 pub fn grant_bonus(g: &mut GameState, id: &str, n: u32) {
-    let h = g.run.buildings.entry(id.to_string()).or_default();
+    let h = crate::state::slot(&mut g.run.buildings, id);
     h.owned += n;
     h.active += n;
     h.bonus += n;

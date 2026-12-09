@@ -275,18 +275,28 @@ fn the_sim_players_view_is_the_full_view_without_what_they_never_read() {
         b.cost_math = Shown::Skipped("cost_math");
         b.lines = Shown::Skipped("lines");
         b.effects = Shown::Skipped("effects");
+        b.sell_blocked = Shown::Skipped("sell_blocked");
     }
     for p in &mut v.projects {
         p.unlock_text = Shown::Skipped("unlock_text");
         p.fund_text = Shown::Skipped("fund_text");
         p.reward_text = Shown::Skipped("reward_text");
         p.effects = Shown::Skipped("effects");
+        p.actual_rates = Shown::Skipped("actual_rates");
+        p.excess_rates = Shown::Skipped("excess_rates");
+        p.days_to_done = Shown::Skipped("days_to_done");
+        p.starved = Shown::Skipped("starved");
     }
     for x in &mut v.research {
         x.effects = Shown::Skipped("effects");
     }
     for c in &mut v.commands {
         c.boredom_math = Shown::Skipped("boredom_math");
+    }
+    for x in &mut v.readings {
+        x.label = Shown::Skipped("label");
+        x.value = Shown::Skipped("value");
+        x.item = Shown::Skipped("item");
     }
     assert!(v.earth_tech.is_none() && v.cortex.is_none(), "an Act 1 game: no Earth Tech or Cortex lines");
     assert_eq!(format!("{a:?}"), format!("{v:?}"));

@@ -62,6 +62,8 @@ pub struct Def {
 pub struct Rules {
     pub cfg: BattleConfig,
     pub defs: Vec<Def>,
+    /// Each def's [`unit_strength`], worked out once (305: the fleet's estimate is read daily).
+    units: Vec<Fx>,
 }
 
 impl Rules {
@@ -119,7 +121,8 @@ impl Rules {
                 }
             }
         }
-        Rules { cfg, defs }
+        let units = defs.iter().map(|d| unit_strength_of(&cfg, d)).collect();
+        Rules { cfg, defs, units }
     }
 
     pub fn from_json(json: &str) -> Result<Rules, String> {
@@ -391,9 +394,13 @@ pub fn coarse_hit(rules: &Rules, ship: &str, target: &str, beside: &[&str], comb
 /// Times `waves.strength_scale` (281: one display scale for every estimate, wave 1 about 100;
 /// a ratio of two estimates doesn't move with it).
 pub fn unit_strength(rules: &Rules, id: &str) -> Fx {
-    let Some(d) = rules.def_index(id).map(|d| &rules.defs[d]) else { return Fx::ZERO };
+    rules.def_index(id).map_or(Fx::ZERO, |d| rules.units[d])
+}
+
+/// [`unit_strength`] worked out for `d`.
+fn unit_strength_of(cfg: &BattleConfig, d: &Def) -> Fx {
     let fire = d.abilities.iter().filter(|a| a.kind != AbilityKind::Repair).fold(Fx::ZERO, |sum, a| sum + a.strength);
-    (d.hull * fire).root() * rules.cfg.waves.strength_scale
+    (d.hull * fire).root() * cfg.waves.strength_scale
 }
 
 /// Wave `wave`'s (1-based) threat (278): what the strength estimate multiplies its units by,
@@ -510,7 +517,7 @@ fn pick(rules: &Rules, units: &[Unit], i: usize, ab: &Ability, dmg: &[Fx], heal:
     let repair = ab.kind == AbilityKind::Repair;
     // (index, distance² as `me` reckons it, hull left after this tick's fire so far, missing hull)
     let mut c: Vec<(usize, i128, Fx, Fx)> = Vec::new();
-    let consider = |j: usize| {
+    let mut consider = |j: usize| {
         let v = &units[j];
         if j == i || (v.human == me.human) != repair {
             return;
@@ -530,7 +537,13 @@ fn pick(rules: &Rules, units: &[Unit], i: usize, ab: &Ability, dmg: &[Fx], heal:
     // The order candidates come in doesn't matter: the sort below ends on the unit id.
     match near {
         Near::All => (0..units.len()).for_each(consider),
-        Near::Grid(grid) => grid.near(me.human == repair, me.x, me.y, ab.reach, consider),
+        // Out of reach read from the grid's positions (`fire`'s: nobody moves while they
+        // fire), before the unit itself (305: most candidates are, and a unit is ~100 bytes).
+        Near::Grid(grid) => grid.near(me.human == repair, me.x, me.y, ab.reach, |j, x, y| {
+            if (me.x - x).sq() + (me.y - y).sq() <= reach2 {
+                consider(j);
+            }
+        }),
     }
     let id = |j: usize| units[j].id;
     // 238: a ship's attack takes the enemy types it counters most first, then its kind's
@@ -569,7 +582,7 @@ fn pair_boost(rules: &Rules, units: &[Unit], i: usize, near: Near) -> Fx {
             Near::All => (0..units.len()).any(partner),
             Near::Grid(grid) => {
                 let mut any = false;
-                grid.near(true, me.x, me.y, reach, |j| any |= !any && partner(j));
+                grid.near(true, me.x, me.y, reach, |j, _, _| any |= !any && partner(j));
                 any
             }
         };
@@ -688,14 +701,15 @@ fn nearest_foe(rules: &Rules, units: &[Unit], i: usize, near: Near) -> Option<(u
         Near::All => {
             units.iter().enumerate().filter(|(_, v)| v.human != me.human).map(|(j, v)| (seen2(rules, me, v), j)).min()
         }
-        // `seen2`'s factor on a group: 1 on humanity's big ships as the enemy sees them.
-        Near::Grid(grid) => grid.nearest(
-            !me.human,
-            me.x,
-            me.y,
-            |big| if big && !me.human { Fx::ONE } else { rules.cfg.field.screen },
-            |j| seen2(rules, me, &units[j]),
-        ),
+        // `seen2`'s factor on a group: 1 on humanity's big ships as the enemy sees them (the
+        // grid's own positions, kept current, stand for the units').
+        Near::Grid(grid) => grid.nearest(!me.human, me.x, me.y, |big| {
+            if big && !me.human {
+                Fx::ONE
+            } else {
+                rules.cfg.field.screen
+            }
+        }),
     };
     found.map(|(_, j)| (j, dist2(me, &units[j])))
 }
@@ -704,8 +718,7 @@ fn movement(rules: &Rules, b: &mut Battle, look: Look) {
     // Each unit moves at most a step (its own, or the fleet's pace, never more) and moves
     // once, so the grid of where they stood stays within that of where they are.
     let slack = rules.defs.iter().map(|d| d.step).max().unwrap_or(Fx::ZERO) + Fx::EPSILON.mul_int(4);
-    let grid = look.grid(b.units.len()).then(|| Grid::build(rules, &b.units, slack));
-    let near = grid.as_ref().map_or(Near::All, Near::Grid);
+    let mut grid = look.grid(b.units.len()).then(|| Grid::build(rules, &b.units, slack));
     let leash2 = rules.cfg.field.leash.sq();
     // Humanity's ships close together (235): at the pace of the fleet's slowest ship, so its
     // fast ships don't meet the swarm alone.
@@ -715,7 +728,7 @@ fn movement(rules: &Rules, b: &mut Battle, look: Look) {
         if !def.human && b.tick < b.units[i].wake {
             continue;
         }
-        let foe = nearest_foe(rules, &b.units, i, near);
+        let foe = nearest_foe(rules, &b.units, i, grid.as_ref().map_or(Near::All, Near::Grid));
         let u = &b.units[i];
         let (tx, ty) = match foe {
             // Humanity's ships with nothing left to fight go home.
@@ -741,6 +754,9 @@ fn movement(rules: &Rules, b: &mut Battle, look: Look) {
         // Humanity's ships never chase past the leash.
         if def.human && foe.is_some() && moved.x.sq() + moved.y.sq() > leash2 {
             continue;
+        }
+        if let Some(g) = grid.as_mut() {
+            g.moved(i, moved.x, moved.y);
         }
         b.units[i] = moved;
     }

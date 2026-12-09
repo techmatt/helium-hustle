@@ -115,10 +115,13 @@ game, the sim players' pins), what moves which constant, renamed ids and params:
   one whose stdout is redirected to a file calls
   `sys.stdout.reconfigure(encoding='utf-8', newline='\n')` first. A CRLF `content/*.json`
   file moves the content hash (178: the build embeds its bytes).
-- No sampling profiler without an elevated shell (samply, the Windows Performance Toolkit),
-  which conductor refuses: profile with temporary timers, 262's recipe (`instr.py` there
-  wraps any statement you list, and the view's parts, then `git checkout -- crates`:
+- samply and the Windows Performance Toolkit need an elevated shell (headless, samply hangs
+  on the UAC prompt). Profile with 305's in-process sampler (`sampler_*.txt` in
+  `experiments/results/305_sim_speed/`: suspend, unwind, 1 ms samples, callers of a hot symbol
+  or lines of a function), or 262's temporary timers (`instr.py`,
   `experiments/results/262_profiling_performance/README.md`).
+- Stopping an `npx vite preview` may leave the vite child on its port, serving the old build:
+  stop the port's listener (`Get-NetTCPConnection -LocalPort N`) before a new round.
 - Write a multi-line edit script with the Write tool and run the file: a Git Bash heredoc
   loses a level of backslash escaping, and conductor's hooks refuse heredocs and `sed -i` that
   write files.

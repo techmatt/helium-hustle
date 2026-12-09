@@ -191,10 +191,12 @@ pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingVie
     content()
         .buildings
         .iter()
-        .map(|b| {
+        .zip(economy::building_sources())
+        .map(|(b, src)| {
             let h = g.run.buildings.get(&b.id).copied().unwrap_or_default();
             let cost = economy::price(r, g, b);
             let over_cap = economy::over_cap(r, g, &cost);
+            let affordable = economy::buyable_at(g, b, &cost, &over_cap);
             let mut short: Vec<String> =
                 cost.iter().filter(|(res, &v)| g.amount(res) < v).map(|(res, _)| res.clone()).collect();
             if g.amount(economy::LAND) < Fx::from_int(b.land as i64) {
@@ -239,20 +241,19 @@ pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingVie
                 requires: &b.requires,
                 stores: effect(false),
                 grants: effect(true),
-                affordable: economy::buy_blocker(r, g, b).is_none(),
+                affordable,
                 over_cap,
                 at_limit: economy::at_limit(g, b),
                 cost_step: economy::cost_step(r, g, b),
                 pausable: economy::pausable(b),
                 sellable: economy::sellable(g, b),
-                sell_blocked: if h.owned > 0 { economy::sell_blocker(g, b) } else { None },
+                sell_blocked: Shown::new(skip, "sell_blocked", || {
+                    if h.owned > 0 { economy::sell_blocker(g, b) } else { None }
+                }),
                 unlocked: economy::unlocked(g, b),
                 visible: economy::visible(g, b),
                 stall: g.run.today.stalls.get(&b.id).copied(),
-                starved: {
-                    let k = format!("building:{}", b.id);
-                    g.run.today.shorts.get(&k).map(|s| short_view(g, &k, s))
-                },
+                starved: g.run.today.shorts.get(src).map(|s| short_view(g, src, s)),
                 buy: Action::Buy { building: b.id.clone() },
             }
         })

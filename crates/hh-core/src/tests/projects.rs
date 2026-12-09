@@ -123,7 +123,7 @@ fn projects_drain_at_their_rates_and_complete() {
     r.apply(&mut g, &rate("credits", "20")).unwrap();
     set(&mut g, "science", "1000");
     set(&mut g, "credits", "1000");
-    assert_eq!(r.view(&g).projects.iter().find(|p| p.id == id).unwrap().days_to_done, Some(15));
+    assert_eq!(*r.view(&g).projects.iter().find(|p| p.id == id).unwrap().days_to_done, Some(15));
     r.advance(&mut g, 5);
     assert!(crate::modules::projects::progress(&g, crate::content::content().project(id).unwrap())
         .is_some_and(|m| m.get("credits") == Some(&f("100")) && m.get("science") == Some(&f("50"))));
@@ -132,8 +132,8 @@ fn projects_drain_at_their_rates_and_complete() {
     r.advance(&mut g, 1);
     let pv = |g: &crate::GameState| r.view(g).projects.into_iter().find(|p| p.id == id).unwrap();
     assert_eq!(pv(&g).actual_rates.get("science"), Some(&f("0")), "nothing in stock: nothing taken");
-    assert_eq!(pv(&g).days_to_done, None, "a cost owed that gets nothing");
-    assert_eq!(pv(&g).starved, Some("science"), "the card names what stalls it (297)");
+    assert_eq!(*pv(&g).days_to_done, None, "a cost owed that gets nothing");
+    assert_eq!(*pv(&g).starved, Some("science"), "the card names what stalls it (297)");
     set(&mut g, "science", "1000");
     r.advance(&mut g, 9);
     assert!(!crate::modules::projects::completed(&g, id), "science: 140 of 150");
@@ -184,7 +184,7 @@ fn locked_projects_show_their_condition_and_rewards() {
     let find = |id: &str| v.projects.iter().find(|p| p.id == id).unwrap();
     let sd = find("speculator_dossier");
     assert!(!sd.unlocked);
-    assert_eq!(sd.days_to_done, None, "no rate set");
+    assert_eq!(*sd.days_to_done, None, "no rate set");
     assert_eq!(
         *find("power_exchange").reward_text,
         vec!["Energy made past its cap sells at the day's end for 0.5 credits each".to_string()]

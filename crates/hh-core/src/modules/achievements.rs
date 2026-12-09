@@ -57,7 +57,21 @@ pub fn touches_program(a: &crate::action::Action, day: u64) -> bool {
 
 /// A row's entries, in content order.
 pub fn entries(row: &str) -> impl Iterator<Item = &'static Achievement> + '_ {
-    content().achievements.iter().filter(move |a| a.row == row)
+    // Each row's entries in content order, found once (305: `row_paid` is asked by every
+    // modifier a row's reward is on).
+    type Rows = std::collections::BTreeMap<&'static str, Vec<&'static Achievement>>;
+    static ROWS: std::sync::OnceLock<Rows> = std::sync::OnceLock::new();
+    ROWS.get_or_init(|| {
+        let mut ix = Rows::new();
+        for a in &content().achievements {
+            ix.entry(a.row.as_str()).or_default().push(a);
+        }
+        ix
+    })
+    .get(row)
+    .into_iter()
+    .flatten()
+    .copied()
 }
 
 /// Entries of `row` earned.
@@ -274,12 +288,19 @@ fn holds(r: &Rules, g: &GameState, a: &Achievement) -> bool {
     if matches!(a.condition, C::WaveMetWithStrength { .. }) {
         return false;
     }
+    // The cheap gates first (305): a standing may read the fleet or every track.
+    if !window_open(r, g, &a.condition) || (a.fixed_program && !program_fixed(g)) {
+        return false;
+    }
     let Some((have, need, strict)) = standing(r, g, &a.condition) else { return false };
     // The check runs before the day's increment, so the day being run counts (as a quest's
     // `days_survived`): the view's full "365 / 365" bar is earned that day (292).
     let have = if matches!(a.condition, C::RunDays { .. }) { have + Fx::ONE } else { have };
-    let met = if strict { have > need } else { have >= need };
-    met && window_open(r, g, &a.condition) && (!a.fixed_program || program_fixed(g))
+    if strict {
+        have > need
+    } else {
+        have >= need
+    }
 }
 
 /// Records `a` earned (once a career) and, the first time its row pays, the row.
@@ -293,10 +314,6 @@ fn earn(r: &Rules, g: &mut GameState, a: &Achievement) {
     }
 }
 
-fn unearned(g: &GameState) -> Vec<&'static Achievement> {
-    content().achievements.iter().filter(|a| !g.career.achievements.contains(&a.id)).collect()
-}
-
 /// End of tick (step 13), and after every launch: every condition a standing settles.
 pub fn check(r: &Rules, g: &mut GameState) {
     check_some(r, g, true);
@@ -305,7 +322,11 @@ pub fn check(r: &Rules, g: &mut GameState) {
 /// `check`, with the stock conditions only when `stock`: a launch inside the tick comes
 /// before the clamp, while the day's output past a cap is still on hand.
 fn check_some(r: &Rules, g: &mut GameState, stock: bool) {
-    for a in unearned(g) {
+    // Those unearned as each is reached: `earn` adds only its own (305: no list every day).
+    for a in &content().achievements {
+        if g.career.achievements.contains(&a.id) {
+            continue;
+        }
         if !stock && matches!(a.condition, C::Stockpile { .. } | C::StockpileAll { .. }) {
             continue;
         }
@@ -319,7 +340,10 @@ fn check_some(r: &Rules, g: &mut GameState, stock: bool) {
 /// but the stock ones (a launch moves the day's shipped cargo, the run's shipments and
 /// credits; stock waits for the day's end, after the clamp).
 pub fn on_shipment(r: &Rules, g: &mut GameState, revenue: Fx, demand: Fx) {
-    for a in unearned(g) {
+    for a in &content().achievements {
+        if g.career.achievements.contains(&a.id) {
+            continue;
+        }
         let met = match &a.condition {
             C::ShipmentRevenue { at_least } => revenue >= *at_least,
             C::ShipmentDemand { more_than } => demand > *more_than,
@@ -341,7 +365,10 @@ pub fn fleet_cost<'a>(kinds: impl IntoIterator<Item = &'a String>) -> Fx {
 /// After an arrival wave is fought (`arrival::fight`): wave `wave` met by a fleet of
 /// strength `strength`, `won` or not; `first_fleet` the ships that met wave 1.
 pub fn on_wave(r: &Rules, g: &mut GameState, wave: u32, strength: Fx, won: bool, first_fleet: &[String]) {
-    for a in unearned(g) {
+    for a in &content().achievements {
+        if g.career.achievements.contains(&a.id) {
+            continue;
+        }
         let met = match &a.condition {
             C::WaveMetWithStrength { wave: w, at_least } => *w == wave && strength >= *at_least,
             C::WaveWonUnderCost { wave: w, cost_at_most } => {

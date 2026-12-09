@@ -51,7 +51,7 @@ pub struct CortexView {
     pub nodes: Vec<NodeView>,
     pub theorems: Vec<TheoremView>,
     /// Library loadouts: their slot, name and whether each holds a setup it could load now.
-    pub loadouts: Vec<SetupSlot>,
+    pub loadouts: super::Shown<Vec<SetupSlot>>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -114,7 +114,7 @@ pub struct NodeView {
     /// Its effect (a split's: on its parts).
     pub effect: Option<EffectView>,
     /// Why a rank can't be taken back now (none held: none).
-    pub remove_blocked: Option<String>,
+    pub remove_blocked: super::Shown<Option<String>>,
 }
 
 /// What the next retirement does to a node (224): a rank added (it can't work yet: no
@@ -225,7 +225,13 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
                 pick,
                 state: cortex::state_of(setup, n, free),
                 effect: if n.kind == NodeKind::Split { None } else { effect_view(c.effect(&n.id), skip) },
-                remove_blocked: if rank > 0 { cortex::remove_blocker(g, &n.id) } else { None },
+                remove_blocked: super::Shown::new(skip, "remove_blocked", || {
+                    if rank > 0 {
+                        cortex::remove_blocker(g, &n.id)
+                    } else {
+                        None
+                    }
+                }),
             }
         })
         .collect();
@@ -240,24 +246,25 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
             axioms: t.sectors.len() as u32,
             learned: setup.theorems.contains(&t.id),
             active: active.theorems.contains(&t.id),
-            can_learn: cortex::learn_blocker(g, &t.id).is_none(),
+            can_learn: cortex::can_learn(g, &t.id),
             effect: effect_view(c.effect(&t.id), skip),
         })
         .collect();
-    let loadouts = g
-        .career
-        .library
-        .iter()
-        .enumerate()
-        .map(|(i, l)| SetupSlot {
-            loadout: i as u32,
-            name: l.name.clone(),
-            has_setup: l.cortex.is_some(),
-            points: l.cortex.as_ref().map_or(0, cortex::listed),
-            blocked: if l.cortex.is_some() { cortex::load_blocker(g, i as u32) } else { None },
-            load: Action::LoadCortex { loadout: i as u32 },
-        })
-        .collect();
+    let loadouts = super::Shown::new(skip, "loadouts", || {
+        g.career
+            .library
+            .iter()
+            .enumerate()
+            .map(|(i, l)| SetupSlot {
+                loadout: i as u32,
+                name: l.name.clone(),
+                has_setup: l.cortex.is_some(),
+                points: l.cortex.as_ref().map_or(0, cortex::listed),
+                blocked: if l.cortex.is_some() { cortex::load_blocker(g, i as u32) } else { None },
+                load: Action::LoadCortex { loadout: i as u32 },
+            })
+            .collect()
+    });
     Some(CortexView {
         insight,
         points: pts.earned,

@@ -181,13 +181,13 @@ pub struct ClauseView {
 #[derive(Debug, Clone, Serialize)]
 pub struct ReadingView {
     pub reading: Reading,
-    pub label: String,
-    pub value: Option<Fx>,
+    pub label: super::Shown<String>,
+    pub value: super::Shown<Option<Fx>>,
     /// A per-thing gauge's entry (295): the one entry its kind shows in the instructions
     /// panel and Blocks ("Daily rate", "Buildings owned", "Ideology rank", "Demand"), and
     /// the thing's name in its dropdown. `None` for a reading that is its own entry.
     pub group: Option<&'static str>,
-    pub item: Option<String>,
+    pub item: super::Shown<Option<String>>,
 }
 
 /// A per-thing gauge's one entry (295): its kind's entry label, `None` for a reading that is
@@ -264,13 +264,17 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
 /// A capped resource's entry is its percent; a clause may read its amount
 /// instead (the editor's unit toggle). A per-thing gauge carries its group
 /// (`reading_group`) and the thing's name.
-pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView]) -> Vec<ReadingView> {
+/// `skip`: the sim players' view (`view::Shown`), with each reading alone (305: they read no
+/// label or value).
+pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], skip: bool) -> Vec<ReadingView> {
+    use super::Shown;
     let mut out = Vec::new();
     // `item`: a per-thing gauge's thing, named in its group's dropdown.
     let mut add_as = |reading: Reading, label: String, item: Option<&str>| {
-        let value = programs::reading(r, g, &reading);
+        let value = Shown::new(skip, "value", || programs::reading(r, g, &reading));
         let group = item.and(reading_group(&reading));
-        out.push(ReadingView { reading, label, value, group, item: item.map(str::to_string) });
+        let (label, item) = (Shown::new(skip, "label", || label), Shown::new(skip, "item", || item.map(str::to_string)));
+        out.push(ReadingView { reading, label, value, group, item });
     };
     let shown = || resources.iter().filter(|x| x.visible);
     // Land, boredom and processors read on their own lines below.

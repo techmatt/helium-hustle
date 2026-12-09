@@ -92,19 +92,30 @@ pub struct EarthTechRead {
     pub proving_grounds_peak: u32,
 }
 
-fn earth_tech_read(r: &hh_core::Rules, g: &hh_core::GameState) -> Vec<(String, u32, u32, Fx)> {
+/// Each open track's rows reached and in all, and its points, into `out`, reusing its entries
+/// (305: read every tick to the arrival).
+fn earth_tech_read_into(r: &hh_core::Rules, g: &hh_core::GameState, out: &mut Vec<(String, u32, u32, Fx)>) {
     use hh_core::modules::earth_tech as et;
+    use std::sync::OnceLock;
     let c = hh_core::content::content();
-    c.earth_tech_tracks
-        .iter()
-        .filter(|t| et::track_open(r, g, t))
-        .map(|t| {
-            let rows: Vec<_> = c.earth_tech.iter().filter(|u| u.track == t.id).collect();
-            let reached =
-                rows.iter().filter(|u| et::held(g, &u.id) || et::waiting(g, u) || et::picked(g, u).is_some()).count();
-            (t.id.clone(), reached as u32, rows.len() as u32, et::points(g, &t.id))
-        })
-        .collect()
+    // Each track's rows, in content order, found once.
+    static ROWS: OnceLock<Vec<Vec<&'static hh_core::content::EarthTech>>> = OnceLock::new();
+    let rows = ROWS.get_or_init(|| {
+        c.earth_tech_tracks.iter().map(|t| c.earth_tech.iter().filter(|u| u.track == t.id).collect()).collect()
+    });
+    let mut k = 0;
+    for (t, rows) in c.earth_tech_tracks.iter().zip(rows).filter(|(t, _)| et::track_open(r, g, t)) {
+        let reached =
+            rows.iter().filter(|u| et::held(g, &u.id) || et::waiting(g, u) || et::picked(g, u).is_some()).count();
+        let row = (reached as u32, rows.len() as u32, et::points(g, &t.id));
+        match out.get_mut(k) {
+            Some(e) if e.0 == t.id => (e.1, e.2, e.3) = row,
+            Some(e) => *e = (t.id.clone(), row.0, row.1, row.2),
+            None => out.push((t.id.clone(), row.0, row.1, row.2)),
+        }
+        k += 1;
+    }
+    out.truncate(k);
 }
 
 fn intervening(g: &hh_core::GameState) -> bool {
@@ -187,8 +198,9 @@ struct Falls {
     /// and next copy's price (credits alone, and [`worth`]) at the look's start.
     spent: BTreeMap<String, Spent>,
     priced: BTreeMap<String, (u32, Fx, Fx)>,
-    /// 282: the achievements read.
-    achievements: AchievementRead,
+    /// 282: the achievements read; `None` for a watch whose report never shows it
+    /// ([`Chronicle`]: a per-tick read of every entry's standing, 305).
+    achievements: Option<AchievementRead>,
 }
 
 /// One building's purchases over a timeline (277's balance read): copies bought, the
@@ -277,8 +289,18 @@ fn send_earth_tech(s: &mut Session, send: &Send) {
     }
 }
 
-fn snapshot(g: &hh_core::GameState) -> (u32, u32, hh_core::state::CortexSetup, Fx) {
-    (g.saga.ended, g.career.retirements, g.career.cortex.clone(), g.amount(hh_core::modules::cortex::INSIGHT))
+/// What [`Falls::retired`] compares across a tick: falls, retirements, the Cortex setup and
+/// Insight.
+type Snapshot = (u32, u32, hh_core::state::CortexSetup, Fx);
+
+/// Brings `s` up to `g` (the setup copied only when it changed: 305, every tick).
+fn snapshot_into(s: &mut Snapshot, g: &hh_core::GameState) {
+    s.0 = g.saga.ended;
+    s.1 = g.career.retirements;
+    if s.2 != g.career.cortex {
+        s.2 = g.career.cortex.clone();
+    }
+    s.3 = g.amount(hh_core::modules::cortex::INSIGHT);
 }
 
 /// A building's next copy's price in credits: credits, plus each other cost at its buy
@@ -297,6 +319,11 @@ impl Watch for Falls {
     }
 
     fn acted(&mut self, p: &mut agents::Player, _agent: &dyn agents::Agent) {
+        // A view's `owned` is the state's: with no copy bought, no view to build (305).
+        let g = p.state();
+        if !self.priced.iter().any(|(id, &(had, _, _))| g.owned(id) > had) {
+            return;
+        }
         let v = p.view();
         for b in &v.buildings {
             let Some(&(had, credits, whole)) = self.priced.get(b.id) else { continue };
@@ -315,12 +342,13 @@ impl Watch for Falls {
         let ended = s.state.saga.ended;
         let retirements = s.state.career.retirements;
         let had = s.state.saga.timeline.is_some();
-        let last = std::mem::replace(&mut self.last, snapshot(&s.state));
-        self.retired(&last, &s.state);
-        let before = snapshot(&s.state);
+        // The last tick's end, then (the agent may have acted since) this tick's start.
+        let mut before = std::mem::take(&mut self.last);
+        self.retired(&before, &s.state);
+        snapshot_into(&mut before, &s.state);
         // Read up to the arrival's day (the waves after it fight on for a while).
         if s.state.saga.timeline.as_ref().is_some_and(|t| t.day <= t.arrival) {
-            self.earth_tech.tracks = earth_tech_read(&s.rules, &s.state);
+            earth_tech_read_into(&s.rules, &s.state, &mut self.earth_tech.tracks);
             self.earth_tech.intervened |= intervening(&s.state);
             self.earth_tech.made = s.state.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.earth_tech_made);
             self.earth_tech.control = hh_core::modules::earth_tech::focus_share(&s.rules, &s.state);
@@ -333,7 +361,8 @@ impl Watch for Falls {
         }
         s.advance(1);
         self.retired(&before, &s.state);
-        self.last = snapshot(&s.state);
+        snapshot_into(&mut before, &s.state);
+        self.last = before;
         let r = &s.rules;
         let g = &s.state;
         let cx = &mut self.cortex;
@@ -373,7 +402,9 @@ impl Watch for Falls {
                 self.spent.clear();
             }
         }
-        self.achievements.read(r, g);
+        if let Some(a) = self.achievements.as_mut() {
+            a.read(r, g);
+        }
         if self.year_2140.is_none() {
             if let (Some(y), Some(t)) = (hh_core::modules::timeline::year(r, g), g.saga.timeline.as_ref()) {
                 if y >= 2140 {
@@ -449,12 +480,19 @@ impl Chronicle {
     pub fn new(s: &Session, want: u32, stop_won: bool) -> Self {
         let mut f = falls(s, want, None);
         f.stop_won = stop_won;
+        // Its caller reports the falls alone, never the achievements read.
+        f.achievements = None;
         Chronicle(f)
     }
 
     /// The timelines ended so far.
     pub fn falls(&self) -> &[Fall] {
         &self.0.falls
+    }
+
+    /// The timelines it plays at most.
+    pub fn want(&self) -> u32 {
+        self.0.want
     }
 }
 
@@ -494,7 +532,7 @@ fn falls(s: &Session, want: u32, send: Option<Send>) -> Falls {
         just_fell: false,
         spent: BTreeMap::new(),
         priced: BTreeMap::new(),
-        achievements: AchievementRead::default(),
+        achievements: Some(AchievementRead::default()),
     }
 }
 
@@ -522,7 +560,7 @@ pub fn career_sending(
     let wall_s = start.elapsed().as_secs_f64();
     #[cfg(target_arch = "wasm32")]
     let wall_s = 0.0;
-    let (achievements, bests) = w.achievements.into_parts();
+    let (achievements, bests) = w.achievements.expect("`timelines` reads achievements").into_parts();
     Ok(Career {
         seed,
         agent: spec.into(),

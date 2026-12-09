@@ -83,7 +83,7 @@ fn the_last_solar_panel_and_data_center_cant_be_sold() {
     let v = r.view(&g);
     let card = |v: &crate::view::View, id: &str| {
         let b = v.buildings.iter().find(|b| b.id == id).unwrap();
-        (b.sellable, b.sell_blocked.clone())
+        (b.sellable, (*b.sell_blocked).clone())
     };
     assert_eq!(card(&v, "solar_panel"), (0, Some("Your last Solar Panel can't be sold.".into())));
     assert_eq!(card(&v, "data_center"), (0, Some("Your last Data Center can't be sold.".into())));

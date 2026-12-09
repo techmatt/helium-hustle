@@ -104,17 +104,29 @@ pub struct Params {
     pub unlock_points: u32,
     pub humanist_yield_per_rank: Fx,
     pub timeline_carry: Fx,
+    /// [`point_cost`] for points 0 up to the first past `Fx`'s range (or `MAX_POINTS`),
+    /// worked out once (305: `points` is asked every day, and stepped every point's power).
+    point_costs: Vec<Fx>,
 }
 
 impl Params {
     pub fn new(mc: &ModuleConfig) -> Result<Params, String> {
-        Ok(Params {
+        let mut p = Params {
             point_base: mc.fx("point_base"),
             point_growth: mc.fx("point_growth"),
             unlock_points: mc.int("unlock_points") as u32,
             humanist_yield_per_rank: mc.fx("humanist_yield_per_rank"),
             timeline_carry: mc.fx("timeline_carry"),
-        })
+            point_costs: Vec::new(),
+        };
+        for n in 0..=MAX_POINTS {
+            let c = point_cost_of(&p, n);
+            p.point_costs.push(c);
+            if c == Fx::MAX {
+                break;
+            }
+        }
+        Ok(p)
     }
 }
 
@@ -125,6 +137,16 @@ const MAX_POINTS: u32 = 1000;
 /// Talent point `n`'s (0-based) cost in Insight: `a × r^n`.
 pub fn point_cost(r: &Rules, n: u32) -> Fx {
     let p = &r.p.cortex;
+    match p.point_costs.get(n as usize) {
+        Some(&c) => c,
+        // Past a cost out of range every later one is too (`point_growth` >= 1).
+        None if p.point_costs.last() == Some(&Fx::MAX) && p.point_growth >= Fx::ONE => Fx::MAX,
+        None => point_cost_of(p, n),
+    }
+}
+
+/// [`point_cost`] from the params (the table's maker).
+fn point_cost_of(p: &Params, n: u32) -> Fx {
     p.point_growth.pow_int(i64::from(n)).and_then(|m| p.point_base.checked_mul(m)).unwrap_or(Fx::MAX)
 }
 
@@ -409,29 +431,50 @@ fn ensure_order(setup: &mut CortexSetup) {
 /// The entries of `list` that `setup` doesn't hold, in order: a node's `k`th entry is held
 /// while the setup has `k` of its ranks; a Theorem's while it is learned.
 pub fn unmet(list: &[String], setup: &CortexSetup) -> Vec<String> {
-    let mut seen: BTreeMap<&str, u32> = BTreeMap::new();
     let mut out = Vec::new();
+    each_unmet(list, setup, |e| {
+        out.push(e.to_string());
+        false
+    });
+    out
+}
+
+/// The first of [`unmet`] that `pick` takes, found without listing the rest (305: `fill`
+/// and `promote` ask daily).
+fn first_unmet(list: &[String], setup: &CortexSetup, mut pick: impl FnMut(&str) -> bool) -> Option<String> {
+    let mut found = None;
+    each_unmet(list, setup, |e| {
+        if pick(e) {
+            found = Some(e.to_string());
+        }
+        found.is_some()
+    });
+    found
+}
+
+/// Calls `f` with each of [`unmet`] in order until it returns true.
+fn each_unmet(list: &[String], setup: &CortexSetup, mut f: impl FnMut(&str) -> bool) {
+    let mut seen: BTreeMap<&str, u32> = BTreeMap::new();
     for e in list {
         if content().cortex.theorem(e).is_some() {
-            if !setup.theorems.contains(e) {
-                out.push(e.clone());
+            if !setup.theorems.contains(e) && f(e) {
+                return;
             }
             continue;
         }
         let id = entry_node(e);
         let k = seen.entry(id).or_default();
         *k += 1;
-        if setup.ranks.get(id).copied().unwrap_or(0) < *k {
-            out.push(e.clone());
+        if setup.ranks.get(id).copied().unwrap_or(0) < *k && f(e) {
+            return;
         }
     }
-    out
 }
 
 /// The entry of `list` the next point goes to, as `fill` picks it: the first `setup`
 /// doesn't hold and could take with a point (292: the plan chip named a stuck entry).
 pub fn next_take(g: &GameState, list: &[String], setup: &CortexSetup) -> Option<String> {
-    unmet(list, setup).into_iter().find(|e| can_take(g, setup, e, 1))
+    first_unmet(list, setup, |e| can_take(g, setup, e, 1))
 }
 
 /// Whether `setup` can take entry `e` as its node's next rank (or learn its Theorem) with
@@ -441,6 +484,10 @@ fn can_take(g: &GameState, setup: &CortexSetup, e: &str, free: u32) -> bool {
     let c = &content().cortex;
     if let Some(t) = c.theorem(e) {
         return !setup.theorems.contains(e) && missing_axioms(g, setup, t).is_empty();
+    }
+    // A node's rank takes a point: with none free, nothing more to look up (305).
+    if free == 0 {
+        return false;
     }
     let (id, part) = parse_entry(e);
     let Some(n) = c.node(id) else { return false };
@@ -461,7 +508,7 @@ fn take(setup: &mut CortexSetup, e: &str) {
         setup.theorems.insert(e.to_string());
     } else {
         let (id, part) = parse_entry(e);
-        *setup.ranks.entry(id.to_string()).or_insert(0) += 1;
+        *crate::state::slot(&mut setup.ranks, id) += 1;
         if let Some(p) = part {
             setup.picks.insert(id.to_string(), p);
         }
@@ -473,11 +520,14 @@ fn take(setup: &mut CortexSetup, e: &str) {
 /// (`cortex_auto`), each point (or Axiom) free in the build goes to the list's first entry
 /// the build can take, entries skipped earlier tried again each time, until none can.
 pub fn fill(r: &Rules, g: &mut GameState) {
-    let Some(list) = g.career.cortex_auto.clone() else { return };
-    loop {
+    while let Some(list) = g.career.cortex_auto.as_ref() {
         let t = target(g);
+        // Nothing unmet, nothing to take: no points to work out (305: every day).
+        if first_unmet(list, t, |_| true).is_none() {
+            break;
+        }
         let free = points(r, g).earned.saturating_sub(spent(t));
-        let Some(e) = unmet(&list, t).into_iter().find(|e| can_take(g, t, e, free)) else { break };
+        let Some(e) = first_unmet(list, t, |e| can_take(g, t, e, free)) else { break };
         take(target_mut(g), &e);
     }
 }
@@ -700,13 +750,20 @@ pub fn promote(r: &Rules, g: &mut GameState) {
     if g.career.cortex_plan_waits {
         return;
     }
-    let Some(plan) = g.career.cortex_plan.clone() else { return };
-    let want = order_of(&plan);
+    let Some(plan) = g.career.cortex_plan.as_ref() else { return };
+    // A plan in its own order with nothing unmet takes nothing: read without copying it
+    // (305: every day).
+    let none_unmet = !plan.order.is_empty() && first_unmet(&plan.order, &g.career.cortex, |_| true).is_none();
+    let want = if none_unmet { Vec::new() } else { order_of(plan) };
     let mut any = false;
     loop {
         let active = &g.career.cortex;
+        // Nothing unmet, nothing to take: no points to work out.
+        if first_unmet(&want, active, |_| true).is_none() {
+            break;
+        }
         let free = free_now(r, g);
-        let Some(e) = unmet(&want, active).into_iter().find(|e| can_take(g, active, e, free)) else { break };
+        let Some(e) = first_unmet(&want, active, |e| can_take(g, active, e, free)) else { break };
         take(&mut g.career.cortex, &e);
         let (id, _) = parse_entry(&e);
         if let Some(n) = content().cortex.node(id) {
@@ -805,6 +862,14 @@ pub fn learn_blocker(g: &GameState, id: &str) -> Option<String> {
     })
 }
 
+/// [`learn_blocker`] is none: the Theorem can be learned now (305: the view asks for every
+/// Theorem, and `learn_blocker` writes a refusal for each it blocks).
+pub fn can_learn(g: &GameState, id: &str) -> bool {
+    let Some(t) = content().cortex.theorem(id) else { return false };
+    let setup = target(g);
+    unlocked(g) && !setup.theorems.contains(id) && missing_axioms(g, setup, t).is_empty()
+}
+
 /// Learns a Theorem in the build: at once when the active setup has the Axioms free,
 /// else at the next retirement.
 pub fn learn(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
@@ -896,7 +961,7 @@ pub fn load_setup(r: &Rules, g: &mut GameState, loadout: u32) -> Result<(), Stri
 
 /// Where a talent's effect comes from: a node (its part `k` for a split) or a Theorem.
 #[derive(Clone)]
-enum Holder {
+pub(crate) enum Holder {
     Node(&'static str, Option<u32>),
     Theorem(&'static str),
 }
@@ -904,8 +969,10 @@ enum Holder {
 /// Every key's talent terms, in product order (nodes in content order, then Theorems),
 /// found once: `modifier` asks for a key many times a day, and a scan of the table for each
 /// ask tripled a sim career's time.
-fn index(key: &str) -> Option<&'static Vec<(Holder, &'static str, &'static EffectTerm)>> {
-    type Ix = BTreeMap<&'static str, Vec<(Holder, &'static str, &'static EffectTerm)>>;
+pub(crate) type Terms = Vec<(Holder, &'static str, &'static EffectTerm)>;
+
+pub(crate) fn index(key: &str) -> Option<&'static Terms> {
+    type Ix = BTreeMap<&'static str, Terms>;
     static INDEX: OnceLock<Ix> = OnceLock::new();
     INDEX
         .get_or_init(|| {
@@ -937,12 +1004,20 @@ fn index(key: &str) -> Option<&'static Vec<(Holder, &'static str, &'static Effec
 
 /// Each live talent term naming `key`: (talent id, the term, its rank), nodes in content
 /// order with their picked part, then Theorems.
-fn live(g: &GameState, key: &str, mut f: impl FnMut(&'static str, &'static EffectTerm, u32)) {
+fn live(g: &GameState, key: &str, f: impl FnMut(&'static str, &'static EffectTerm, u32)) {
+    if g.career.cortex.is_empty() {
+        return;
+    }
+    live_in(g, index(key), f);
+}
+
+/// [`live`] over `list`, the key's terms ([`index`]).
+fn live_in(g: &GameState, list: Option<&'static Terms>, mut f: impl FnMut(&'static str, &'static EffectTerm, u32)) {
     let setup = &g.career.cortex;
     if setup.is_empty() {
         return;
     }
-    let Some(list) = index(key) else { return };
+    let Some(list) = list else { return };
     for (h, talent, t) in list {
         let rank = match h {
             Holder::Node(id, part) => match setup.ranks.get(*id) {
@@ -960,8 +1035,16 @@ fn live(g: &GameState, key: &str, mut f: impl FnMut(&'static str, &'static Effec
 /// in content order with their picked part, then Theorems. A decaying term (Epiphany) adds
 /// `per_rank × rank × decay^years`, years into the run, once the career has retired (nothing
 /// before its first retirement).
-pub fn sources(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(&'static str, Fx)) {
-    live(g, key, |talent, t, rank| {
+pub fn sources(r: &Rules, g: &GameState, key: &str, f: impl FnMut(&'static str, Fx)) {
+    if g.career.cortex.is_empty() {
+        return;
+    }
+    sources_in(r, g, index(key), f);
+}
+
+/// [`sources`] over `list`, the key's terms ([`index`]).
+pub(crate) fn sources_in(r: &Rules, g: &GameState, list: Option<&'static Terms>, mut f: impl FnMut(&'static str, Fx)) {
+    live_in(g, list, |talent, t, rank| {
         let mut add = t.per_rank.mul_int(i64::from(rank));
         if let Some(decay) = t.decay_per_year {
             if g.career.retirements == 0 {

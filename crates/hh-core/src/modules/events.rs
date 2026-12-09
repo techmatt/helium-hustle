@@ -387,13 +387,20 @@ fn complete_quietly(g: &mut GameState, q: &Event) {
 /// The talent points completed quests' `talent_points` unlocks give (299: Know Thyself), for
 /// good: a completed quest stays completed through every fall.
 pub fn talent_points(g: &GameState) -> u32 {
-    content()
-        .events
-        .iter()
-        .filter(|e| g.career.completed_quests.contains(&e.id))
-        .flat_map(|e| &e.unlocks)
-        .map(|u| if let Unlock::TalentPoints { count } = u { *count } else { 0 })
-        .sum()
+    // The quests that give points, and how many, found once (305: the Cortex asks daily).
+    static GIVE: std::sync::OnceLock<Vec<(&'static str, u32)>> = std::sync::OnceLock::new();
+    let give = GIVE.get_or_init(|| {
+        content()
+            .events
+            .iter()
+            .map(|e| {
+                let n = e.unlocks.iter().map(|u| if let Unlock::TalentPoints { count } = u { *count } else { 0 }).sum();
+                (e.id.as_str(), n)
+            })
+            .filter(|&(_, n)| n > 0)
+            .collect()
+    });
+    give.iter().filter(|(id, _)| g.career.completed_quests.contains(*id)).map(|&(_, n)| n).sum()
 }
 
 /// A later chain quest of `q`'s act that skips the quests before it (299, `skips_earlier`):

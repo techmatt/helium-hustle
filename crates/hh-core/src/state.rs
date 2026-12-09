@@ -154,6 +154,15 @@ pub enum Stall {
     OutputCapped,
 }
 
+/// `map[key]`, put in at its default first if missing: `entry(key.to_string())` without
+/// copying the key when it is already there (305: most days' flows, totals and stocks are).
+pub(crate) fn slot<'m, V: Default>(map: &'m mut BTreeMap<String, V>, key: &str) -> &'m mut V {
+    if !map.contains_key(key) {
+        map.insert(key.to_string(), V::default());
+    }
+    map.get_mut(key).expect("just put in")
+}
+
 /// This run's running totals.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -502,7 +511,8 @@ pub struct Career {
     /// auto-research reward). Absent while empty.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub auto_research: BTreeSet<String>,
-    pub log: Vec<LogEntry>,
+    /// Shared, copied only when changed (305).
+    pub log: Arc<Vec<LogEntry>>,
     /// The last finished run, as it stood when it retired (display: the UI's
     /// retirement summary). No rule reads it.
     pub last_run: Option<LastRun>,
@@ -571,7 +581,9 @@ pub struct CortexSetup {
 impl CortexSetup {
     /// No rank, pick or theorem.
     pub fn is_empty(&self) -> bool {
-        is_default(self)
+        // Field by field (305: `is_default` built and dropped a setup per ask).
+        let CortexSetup { ranks, picks, theorems, order } = self;
+        ranks.is_empty() && picks.is_empty() && theorems.is_empty() && order.is_empty()
     }
 }
 
@@ -716,7 +728,7 @@ impl GameState {
 
     /// Adds to a resource (`Fx` saturates rather than overflow in a very long game).
     pub(crate) fn add(&mut self, resource: &str, v: Fx) {
-        let a = self.run.resources.entry(resource.to_string()).or_insert(Fx::ZERO);
+        let a = slot(&mut self.run.resources, resource);
         *a = a.saturating_add(v);
     }
 
@@ -729,7 +741,7 @@ impl GameState {
         self.add(resource, kept);
         let over = v - kept;
         if over > Fx::ZERO {
-            let o = self.run.today.overflow.entry(resource.to_string()).or_insert(Fx::ZERO);
+            let o = slot(&mut self.run.today.overflow, resource);
             *o = o.saturating_add(over);
             self.track("cap", resource, Fx::ZERO, over);
         }
@@ -752,7 +764,7 @@ impl GameState {
         f.produced = f.produced.saturating_add(produced);
         f.consumed = f.consumed.saturating_add(consumed);
         if resource == crate::modules::economy::BOREDOM {
-            let t = self.run.boredom_sources.entry(source.to_string()).or_insert(Fx::ZERO);
+            let t = slot(&mut self.run.boredom_sources, source);
             *t = t.saturating_add(produced).saturating_add(-consumed);
         }
     }
@@ -776,9 +788,9 @@ impl GameState {
         }
         self.track(source, resource, v, Fx::ZERO);
         self.add(resource, v);
-        let t = self.run.today.produced.entry(resource.to_string()).or_insert(Fx::ZERO);
+        let t = slot(&mut self.run.today.produced, resource);
         *t = t.saturating_add(v);
-        let s = self.run.stats.produced.entry(resource.to_string()).or_insert(Fx::ZERO);
+        let s = slot(&mut self.run.stats.produced, resource);
         *s = s.saturating_add(v);
         if resource == crate::modules::economy::CREDITS {
             self.run.stats.credits_earned = self.run.stats.credits_earned.saturating_add(v);
@@ -796,9 +808,9 @@ impl GameState {
             return;
         }
         self.track(source, resource, Fx::ZERO, v);
-        let a = self.run.resources.entry(resource.to_string()).or_insert(Fx::ZERO);
+        let a = slot(&mut self.run.resources, resource);
         *a -= v;
-        let t = self.run.today.consumed.entry(resource.to_string()).or_insert(Fx::ZERO);
+        let t = slot(&mut self.run.today.consumed, resource);
         *t = t.saturating_add(v);
     }
 
@@ -812,7 +824,7 @@ impl GameState {
             kind: kind.to_string(),
             id: id.to_string(),
         };
-        self.career.log.push(e);
+        Arc::make_mut(&mut self.career.log).push(e);
         crate::chronicle::note(self, kind, id);
         if !matches!(kind, "retired" | "forced_retirement" | "act1_end") {
             self.activity(kind, id, None, None);

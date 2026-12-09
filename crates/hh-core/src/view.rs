@@ -175,7 +175,7 @@ pub struct BuildingView {
     pub sellable: u32,
     /// Why none can be sold, the Sell buttons' hover (`economy::sell_blocker`), if owned
     /// and at its floor ("Your last Solar Panel can't be sold."); none while any can.
-    pub sell_blocked: Option<String>,
+    pub sell_blocked: Shown<Option<String>>,
     pub unlocked: bool,
     pub visible: bool,
     /// Its stall today, if any.
@@ -860,6 +860,8 @@ pub fn build(r: &Rules, g: &GameState) -> View {
 /// [`Shown`] fields, the ones no sim player reads. Every other field is the same.
 pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
     let c = content();
+    // Every part reads `g` unchanged: each modifier is worked out once for the view (305).
+    let _memo = crate::modifiers::ViewMemo::new(r, g);
     let mut next = r.peek(g);
     // A fall tomorrow (the arrival's eve, a losing wave's) restarts the career at run 1:
     // the day's rates are read from it with the swarm held off, not taken for a
@@ -878,7 +880,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
     let next_run = Shown::new(skip, "next_run", || stats::next_run(r, g));
     let procs = program_rules::capacity(g);
     let running = program_rules::running(g);
-    let readings = programs::readings(r, g, &resources);
+    let readings = programs::readings(r, g, &resources, skip);
     let verbs = Shown::new(skip, "verbs", || programs::verbs(r, g, &buildings));
     let nav = Shown::new(skip, "nav", || nav::nav(r, g));
     let help = Shown::new(skip, "help", || {

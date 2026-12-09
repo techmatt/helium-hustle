@@ -22,18 +22,38 @@ struct Sources {
     quests: Vec<(&'static str, Fx)>,
     projects: Vec<(&'static Project, Fx)>,
     research: Vec<(&'static str, Fx)>,
+    /// The key is one of the rules' own sources' keys (305: compared once, here): the
+    /// shipments' launches, the Humanist ranks' Insight yield, Buy Power's career scaling.
+    launches: bool,
+    humanist: bool,
+    career: bool,
+    /// The key's Earth Tech rows, track levers and Cortex terms, each found once (305).
+    tech: &'static [crate::modules::earth_tech::HeldModifier],
+    levers: Vec<&'static crate::content::EarthTechTrack>,
+    talents: Option<&'static crate::modules::cortex::Terms>,
 }
 
 /// Every key's sources, found once (content is fixed for the process): `modifier`
 /// is asked many times a day (each cap, rate and price), and scanning every
 /// achievement, quest unlock, project and research item for each ask was a large
-/// share of a tick and a view (137).
+/// share of a tick and a view (137). Every known key has an entry (305).
 fn sources(key: &str) -> Option<&'static Sources> {
     static INDEX: OnceLock<BTreeMap<&'static str, Sources>> = OnceLock::new();
     INDEX
         .get_or_init(|| {
             let c = content();
             let mut ix: BTreeMap<&'static str, Sources> = BTreeMap::new();
+            for &k in crate::content::MODIFIER_KEYS {
+                ix.insert(
+                    k,
+                    Sources {
+                        launches: k == crate::modules::scouts::LAUNCH_KEY,
+                        humanist: k == crate::modules::cortex::YIELD_KEY,
+                        career: k == BUY_POWER_KEY,
+                        ..Default::default()
+                    },
+                );
+            }
             for a in &c.achievement_rows {
                 if let AchievementReward::Modifier { key: k, value } = &a.reward {
                     ix.entry(k.as_str()).or_default().achievements.push((&a.id, *value));
@@ -72,6 +92,11 @@ fn sources(key: &str) -> Option<&'static Sources> {
                         _ => {}
                     }
                 }
+            }
+            for (k, s) in ix.iter_mut() {
+                s.tech = crate::modules::earth_tech::modifier_rows(k);
+                s.levers = crate::modules::earth_tech::levers_on(k);
+                s.talents = crate::modules::cortex::index(k);
             }
             ix
         })
@@ -170,7 +195,8 @@ fn grouped(n: i64) -> String {
 /// Calls `f` with each live source of `key` and its factor, in the order
 /// [`modifier`] takes the product in (Buy Power's career scaling always, even at 1).
 fn each_source(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(Source, Fx)) {
-    if let Some(s) = sources(key) {
+    let s = sources(key);
+    if let Some(s) = s {
         for &(id, value) in &s.achievements {
             if crate::modules::achievements::row_paid(r, g, id) {
                 f(Source::Achievement(id), value);
@@ -198,27 +224,42 @@ fn each_source(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(Source, Fx
             }
         }
     }
-    crate::modules::earth_tech::held_modifiers(r, g, key, |id, x| f(Source::EarthTech(id), x));
-    crate::modules::earth_tech::lever_sources(g, key, |track, x| {
-        f(Source::TrackLever(track, crate::modules::earth_tech::rows_reached(g, track)), x)
-    });
+    match s {
+        Some(s) => {
+            crate::modules::earth_tech::held_modifiers_in(r, g, s.tech, |id, x| f(Source::EarthTech(id), x));
+            let levers = s.levers.iter().copied();
+            crate::modules::earth_tech::lever_sources_in(g, levers, |track, n, x| f(Source::TrackLever(track, n), x));
+        }
+        None => {
+            crate::modules::earth_tech::held_modifiers(r, g, key, |id, x| f(Source::EarthTech(id), x));
+            crate::modules::earth_tech::lever_sources(g, key, |track, n, x| f(Source::TrackLever(track, n), x));
+        }
+    }
+    // An unknown key (none in play: `modifier`'s debug check) compares as before.
+    let is = |flag: fn(&Sources) -> bool, k: &str| s.map_or(key == k, flag);
     // 270: while a timeline runs, even before its first launch (×1), so the production
     // breakdown always carries the shipments line; 299: only once Feed the Yards is done
     // (hidden before, when launches give nothing).
-    if key == crate::modules::scouts::LAUNCH_KEY && crate::modules::scouts::launches_count(g) {
+    if is(|s| s.launches, crate::modules::scouts::LAUNCH_KEY) && crate::modules::scouts::launches_count(g) {
         if let Some(t) = g.saga.timeline.as_ref() {
             f(Source::Launches(t.launches), crate::modules::scouts::launch_factor(r, g));
         }
     }
-    crate::modules::cortex::sources(r, g, key, |id, x| f(Source::Cortex(id), x));
-    if key == crate::modules::cortex::YIELD_KEY {
+    match s {
+        Some(s) => crate::modules::cortex::sources_in(r, g, s.talents, |id, x| f(Source::Cortex(id), x)),
+        None => crate::modules::cortex::sources(r, g, key, |id, x| f(Source::Cortex(id), x)),
+    }
+    if is(|s| s.humanist, crate::modules::cortex::YIELD_KEY) {
         f(Source::Humanist, crate::modules::cortex::humanist_factor(r, g));
     }
     crate::modules::ideology::passive_sources(r, g, key, |a, x| f(Source::Ideology(a), x));
-    if key == "buy_power_mult" {
+    if is(|s| s.career, BUY_POWER_KEY) {
         f(Source::Career, crate::modules::career::buy_power_mult(r, g));
     }
 }
+
+/// Buy Power's career scaling's key (`Source::Career`).
+const BUY_POWER_KEY: &str = "buy_power_mult";
 
 /// `key`'s live sources other than ×1, each with its factor, in product order: the
 /// breakdown a card shows under [`modifier`]'s value.
@@ -233,7 +274,67 @@ pub fn modifier_sources(r: &Rules, g: &GameState, key: &str) -> Vec<(Source, Fx)
     v
 }
 
+thread_local! {
+    /// The view being built's state and its modifiers so far ([`ViewMemo`]).
+    static VIEW_MEMO: std::cell::RefCell<Option<Remembered>> = const { std::cell::RefCell::new(None) };
+}
+
+/// One state's modifiers, by key, while a view of it is built.
+struct Remembered {
+    r: *const Rules,
+    g: *const GameState,
+    seen: Vec<(String, Fx)>,
+}
+
+/// While it lives, [`modifier`] on this rules and state remembers each key's value (305:
+/// a view asks the same keys for every building, command, research and project). A view is
+/// built from a state it holds borrowed, unchanged throughout (no part of `GameState` can
+/// change behind a shared borrow), so a remembered value is the value. Another state (the
+/// view's day-on copy, a next-run preview) is never remembered: it lives at another
+/// address. The one before it is put back when it ends (a view built within a view).
+pub struct ViewMemo<'a> {
+    before: Option<Remembered>,
+    /// Holds the state borrowed (so nothing changes it while this lives), on this thread.
+    _borrow: std::marker::PhantomData<(&'a Rules, &'a GameState, *const ())>,
+}
+
+impl<'a> ViewMemo<'a> {
+    pub fn new(r: &'a Rules, g: &'a GameState) -> ViewMemo<'a> {
+        let now = Remembered { r, g, seen: Vec::new() };
+        ViewMemo { before: VIEW_MEMO.with(|m| m.borrow_mut().replace(now)), _borrow: std::marker::PhantomData }
+    }
+}
+
+impl Drop for ViewMemo<'_> {
+    fn drop(&mut self) {
+        let before = self.before.take();
+        VIEW_MEMO.with(|m| *m.borrow_mut() = before);
+    }
+}
+
 pub fn modifier(r: &Rules, g: &GameState, key: &str) -> Fx {
+    let mine = |m: &Remembered| std::ptr::eq(m.r, r) && std::ptr::eq(m.g, g);
+    let hit = VIEW_MEMO.with(|m| {
+        m.borrow().as_ref().filter(|m| mine(m)).map(|m| m.seen.iter().find(|(k, _)| k == key).map(|&(_, v)| v))
+    });
+    match hit {
+        // Not remembering this state.
+        None => modifier_now(r, g, key),
+        Some(Some(v)) => v,
+        Some(None) => {
+            let v = modifier_now(r, g, key);
+            VIEW_MEMO.with(|m| {
+                if let Some(m) = m.borrow_mut().as_mut().filter(|m| mine(m)) {
+                    m.seen.push((key.to_string(), v));
+                }
+            });
+            v
+        }
+    }
+}
+
+/// [`modifier`] worked out.
+fn modifier_now(r: &Rules, g: &GameState, key: &str) -> Fx {
     // An unknown key would silently read 1: catch a typo at a call site in tests.
     debug_assert!(crate::content::MODIFIER_KEYS.contains(&key), "unknown modifier key {key:?}");
     // The Earth techs' product is taken apart and joins the rest after it (then the
@@ -249,6 +350,32 @@ pub fn modifier(r: &Rules, g: &GameState, key: &str) -> Fx {
         _ => m = m * x,
     });
     m * techs
+}
+
+/// [`modifier`]s remembered for one unchanging state (305): it holds the state borrowed, so
+/// nothing can change it while the memory lives, and each key is worked out once. For a
+/// pass that reads many caps or factors of one state (the building pass, the clamp's
+/// first read).
+pub struct Memo<'a> {
+    pub r: &'a Rules,
+    pub g: &'a GameState,
+    seen: Vec<(&'a str, Fx)>,
+}
+
+impl<'a> Memo<'a> {
+    pub fn new(r: &'a Rules, g: &'a GameState) -> Self {
+        Memo { r, g, seen: Vec::new() }
+    }
+
+    /// [`modifier`] of `key` on this state.
+    pub fn get(&mut self, key: &'a str) -> Fx {
+        if let Some(&(_, v)) = self.seen.iter().find(|(k, _)| *k == key) {
+            return v;
+        }
+        let v = modifier(self.r, self.g, key);
+        self.seen.push((key, v));
+        v
+    }
 }
 
 /// Modifier keys whose display name doesn't read from the key's own words: one table for

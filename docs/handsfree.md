@@ -21,7 +21,16 @@ $S handsfree --reference --granted             # ... owning the new start's unlo
 $S handsfree --old-start                       # 294's start
 $S handsfree --without bootstrap,introspect    # the new start less some unlocks
 $S handsfree --config out/me/cfg.json          # another config (an ablation of a rule)
+$S handsfree --seeds 1,2,3,4,5,6 --stop-losing 4 # stop once the mean score can't be 4 or less
 ```
+
+`--stop-losing MEAN` (305, off by default) saves a batch's time on a set that is clearly
+losing: each seed's best possible score so far (1 before its career begins, the timeline
+after its last ended while it plays) is kept, and once their mean is above MEAN every career
+still playing stops and those not begun are skipped. The output names each stopped seed and
+ends on the bound instead of the score; a set that might still make MEAN plays out as before.
+On more than one thread, which seeds were cut short (and how far each got) depends on timing,
+so a stopped batch's output is not repeatable; the verdict (above MEAN) is.
 
 Each career prints, per timeline: what it specialized in (the saved programs seen in a tab,
 the Cortex setups followed, the funnel's percents and the ticked tracks), the records after
@@ -33,8 +42,8 @@ growth table, a row per timeline (also under `--quiet`): fleet at the arrival, t
 Cortex points earned, the records in order (credit multiplier, ideology ranks, Earth Tech,
 Insight), credits earned a run and the wave-1 ratio. Then the score lines: waves won, the
 best ratio, the mean wave-1 ratio, the mean fleet and credits a run from timeline 2 on,
-fleet strength by timeline; the score; and the programs' length. A timeline takes ~5 s on
-one thread (the generalist's ~7 s); each seed is one thread.
+fleet strength by timeline; the score; and the programs' length. A timeline takes ~2.2 s on
+one thread (the generalist's ~4.7 s; 305); each seed is one thread.
 
 **The score** is the timelines until the mothership is destroyed: fewer is better, a career
 with no win in N timelines counting N+1. Report the programs' length (lines, notes and

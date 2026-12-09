@@ -165,18 +165,32 @@ pub fn live_effects(g: &GameState) -> impl Iterator<Item = &'static ResearchEffe
 /// The flat surcharge on each new copy of `b` from research done this run (289,
 /// `building_cost_add`), by resource, with the item that adds each, in content order.
 pub fn cost_adds(g: &GameState, b: &str) -> Vec<(&'static str, &'static str, Fx)> {
-    content()
-        .research
+    cost_add_rows()
         .iter()
-        .filter(|item| g.run.research.contains(&item.id))
-        .flat_map(|item| item.effects().iter().map(move |e| (item, e)))
-        .filter_map(|(item, e)| match e {
-            ResearchEffect::BuildingCostAdd { buildings, resource, value } if buildings.iter().any(|x| x == b) => {
-                Some((item.id.as_str(), resource.as_str(), *value))
-            }
-            _ => None,
-        })
+        .filter(|(_, buildings, _, _)| buildings.iter().any(|x| x == b))
+        .filter(|(item, ..)| g.run.research.contains(*item))
+        .map(|&(item, _, resource, value)| (item, resource, value))
         .collect()
+}
+
+/// Every `building_cost_add` effect in content order, found once (305: `cost_adds` runs for
+/// each building on every look, and few items carry one).
+type CostAddRow = (&'static str, &'static [String], &'static str, Fx);
+fn cost_add_rows() -> &'static [CostAddRow] {
+    static ROWS: std::sync::OnceLock<Vec<CostAddRow>> = std::sync::OnceLock::new();
+    ROWS.get_or_init(|| {
+        content()
+            .research
+            .iter()
+            .flat_map(|item| item.effects().iter().map(move |e| (item, e)))
+            .filter_map(|(item, e)| match e {
+                ResearchEffect::BuildingCostAdd { buildings, resource, value } => {
+                    Some((item.id.as_str(), buildings.as_slice(), resource.as_str(), *value))
+                }
+                _ => None,
+            })
+            .collect()
+    })
 }
 
 /// A research item revealing exact demand is done this run.
@@ -220,6 +234,18 @@ pub fn blocker(r: &Rules, g: &GameState, item: &Research) -> Option<String> {
     None
 }
 
+/// [`blocker`] is none: `item` can be bought now, at `price` (its [`price`]) with `over` (its
+/// cost's resources past their caps, `economy::over_cap` of [`needs`]), worked out already
+/// (305: the view asks for every item, and `blocker` writes a refusal for each it blocks).
+pub fn buyable_at(g: &GameState, item: &Research, price: Fx, over: &[String]) -> bool {
+    g.run.enabled_panels.contains(RESEARCH_PANEL)
+        && !g.run.research.contains(&item.id)
+        && visible(g, item)
+        && item.requires.as_ref().is_none_or(|req| g.run.research.contains(req))
+        && over.is_empty()
+        && g.amount(SCIENCE) >= price
+}
+
 /// What `research cheapest` buys (290): of the research on sale (the panel open, shown,
 /// not bought, its prerequisite held), the one
 /// cheapest in science, ties in content order; none when nothing is on sale.
@@ -240,7 +266,12 @@ pub fn cheapest(r: &Rules, g: &GameState) -> Option<&'static Research> {
 
 /// Everything it costs now: its science price (the research `also` cost went in 297).
 pub fn needs(r: &Rules, g: &GameState, item: &Research) -> BTreeMap<String, Fx> {
-    BTreeMap::from([(SCIENCE.to_string(), price(r, g, item))])
+    needs_at(price(r, g, item))
+}
+
+/// [`needs`] at `price`, the item's [`price`] worked out already.
+pub fn needs_at(price: Fx) -> BTreeMap<String, Fx> {
+    BTreeMap::from([(SCIENCE.to_string(), price)])
 }
 
 pub fn buy(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {

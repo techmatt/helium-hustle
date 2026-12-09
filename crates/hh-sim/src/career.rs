@@ -484,12 +484,14 @@ pub fn drive(
     'career: while !watch.done(s) && s.state.tick < max_tick {
         let (applied, gap) = {
             let mut p = Player::new(s);
-            let seen_run = p.view().run;
+            // The view's `run` is the state's: read there, a look builds no view it doesn't
+            // read, nor one more after acting (305).
+            let seen_run = p.state().career.run_number;
             watch.before(&mut p);
             agent.act(&mut p);
             watch.acted(&mut p, agent);
             // A retirement the agent chose.
-            if p.view().run != seen_run {
+            if p.state().career.run_number != seen_run {
                 watch.retired(&mut p);
             }
             let gap = agent.next_look(&mut p).max(1);

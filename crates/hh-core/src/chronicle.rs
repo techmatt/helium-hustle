@@ -33,7 +33,7 @@ fn book(g: &mut GameState) -> &mut Chronicle {
 pub fn note(g: &mut GameState, kind: &str, id: &str) {
     if pins(kind, id) {
         let at = now(g);
-        book(g).pins.push(PinMark { at, kind: kind.to_string(), id: id.to_string() });
+        std::sync::Arc::make_mut(&mut book(g).pins).push(PinMark { at, kind: kind.to_string(), id: id.to_string() });
     }
 }
 
@@ -44,9 +44,9 @@ fn sample(r: &Rules, g: &mut GameState, ideology: bool) {
     let book = &mut g.saga.timeline.as_mut().expect("checked above").chronicle;
     // One sample a day at most: a later one the same day replaces it.
     if book.samples.last().is_some_and(|l| l.day == s.day) {
-        book.samples.pop();
+        std::sync::Arc::make_mut(&mut book.samples).pop();
     }
-    book.samples.push(s);
+    std::sync::Arc::make_mut(&mut book.samples).push(s);
 }
 
 /// The chart's figures now (`None` before the reveal); the view's live point too.
@@ -76,7 +76,7 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
 pub fn run_start(r: &Rules, g: &mut GameState) {
     let start = now(g);
     let run = g.career.run_number;
-    book(g).runs.push(RunMark { run, start, ..Default::default() });
+    std::sync::Arc::make_mut(&mut book(g).runs).push(RunMark { run, start, ..Default::default() });
     sample(r, g, true);
 }
 
@@ -91,13 +91,13 @@ pub fn run_end(r: &Rules, g: &mut GameState, why: &str) {
     let book = book(g);
     if !book.runs.last().is_some_and(|m| m.end.is_none() && m.run == run) {
         // A run begun before its timeline kept a chronicle (a scenario's start).
-        book.runs.push(RunMark {
+        std::sync::Arc::make_mut(&mut book.runs).push(RunMark {
             run,
             start: When { day: end.day.saturating_sub(days), act1: end.act1 },
             ..Default::default()
         });
     }
-    let m = book.runs.last_mut().expect("pushed above");
+    let m = std::sync::Arc::make_mut(&mut book.runs).last_mut().expect("pushed above");
     m.end = Some(end);
     m.days = days;
     m.credits = s.credits_earned;
@@ -118,7 +118,7 @@ pub fn act1_handover(g: &mut GameState, day: u64) -> Chronicle {
     let mut act1_days = now(g).day;
     let mut c = std::mem::take(&mut g.career.act1);
     let fresh = g.run.day == 0;
-    if let Some(m) = c.runs.last_mut().filter(|m| fresh && m.end.is_none() && m.start.act1) {
+    if let Some(m) = std::sync::Arc::make_mut(&mut c.runs).last_mut().filter(|m| fresh && m.end.is_none() && m.start.act1) {
         m.start = When { day, act1: false };
         if let Some(end) = c.runs.iter().rev().find_map(|m| m.end) {
             act1_days = end.day;

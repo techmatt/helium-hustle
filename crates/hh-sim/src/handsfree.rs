@@ -42,6 +42,7 @@ pub const DIR: &str = "configs/sim/handsfree";
 pub const USAGE: &str = "\
   hh-sim handsfree [--programs DIR] [--seed S | --seeds A,B,...] [--timelines N] [--threads T] [--quiet] [--trace]
                    [--old-start | --reference [--granted]] [--config PATH] [--without program_readings,bootstrap,introspect]
+                   [--stop-losing MEAN]
                                                    the hands-free benchmark (294, 296; docs/handsfree.md): the programs in
                                                    DIR (default configs/sim/handsfree) play from Act 2's first run, owning
                                                    every programming unlock and the Cortex, until the mothership is
@@ -53,7 +54,10 @@ pub const USAGE: &str = "\
                                                    rest earned, Bootstrap's lines by hand); --reference: the generalist
                                                    plays on with no hand-over (the yardstick); --granted: with the new
                                                    start's unlocks; --config: another config (default the baseline);
-                                                   --without: the new start less those flags (an ablation read)
+                                                   --without: the new start less those flags (an ablation read);
+                                                   --stop-losing MEAN (off by default, a tool's saving, 305): once the
+                                                   seeds' best possible mean score is above MEAN, the careers still
+                                                   playing stop and those not begun are skipped, each named so
 ";
 
 /// One saved program of the set: its name (the file's stem), lines and Cortex setup.
@@ -539,6 +543,47 @@ struct Watcher {
     granted_reference: bool,
     /// `--without`: flags of the new start left out (an ablation read).
     without: Vec<String>,
+    /// `--stop-losing`: the shared bar, and this career's seed.
+    stop: Option<(Arc<StopLosing>, u64)>,
+    /// The bar stopped this career early.
+    stopped: bool,
+}
+
+/// `--stop-losing MEAN` (305): each seed's best possible score so far (a career not begun 1,
+/// one playing the timeline after its last ended, one done its score); once their mean is
+/// above `bar` no career can bring it back, and every career stops.
+#[derive(Debug)]
+pub struct StopLosing {
+    pub bar: f64,
+    best: std::sync::Mutex<std::collections::BTreeMap<u64, u32>>,
+    stop: AtomicBool,
+}
+
+impl StopLosing {
+    pub fn new(bar: f64, seeds: &[u64]) -> Self {
+        StopLosing { bar, best: std::sync::Mutex::new(seeds.iter().map(|&s| (s, 1)).collect()), stop: AtomicBool::new(false) }
+    }
+
+    /// Seed `seed` can score no better than `score` now: stops every career once the mean of
+    /// the bests is above the bar.
+    fn bound(&self, seed: u64, score: u32) {
+        let mut best = self.best.lock().expect("no career panicked holding it");
+        best.insert(seed, score);
+        let mean = best.values().map(|&v| f64::from(v)).sum::<f64>() / best.len().max(1) as f64;
+        if mean > self.bar {
+            self.stop.store(true, Ordering::Relaxed);
+        }
+    }
+
+    pub fn stopped(&self) -> bool {
+        self.stop.load(Ordering::Relaxed)
+    }
+
+    /// The bests' mean as it stands.
+    pub fn mean(&self) -> f64 {
+        let best = self.best.lock().expect("no career panicked holding it");
+        best.values().map(|&v| f64::from(v)).sum::<f64>() / best.len().max(1) as f64
+    }
 }
 
 /// A run as it stands (`--trace`): its timeline, number and day, credits and science on hand,
@@ -700,11 +745,18 @@ impl Watch for Watcher {
             let mut sp = std::mem::take(&mut self.now);
             (sp.et_record, sp.insight_record) = (rec.earth_tech, rec.insight);
             self.done.push(sp);
+            if let Some((stop, seed)) = &self.stop {
+                // Its score: the won timeline's number, else at best the next one's.
+                let falls = self.chron.falls();
+                let won = falls.iter().find(|f| f.end.outcome == "won").map(|f| f.end.number);
+                let next = falls.last().map_or(1, |f| f.end.number + 1);
+                stop.bound(*seed, won.unwrap_or(next.min(self.chron.want() + 1)));
+            }
         }
         Ok(())
     }
     fn done(&self, s: &Session) -> bool {
-        self.chron.done(s)
+        self.chron.done(s) || self.stop.as_ref().is_some_and(|(stop, _)| stop.stopped())
     }
 }
 
@@ -720,6 +772,8 @@ pub struct Result1 {
     pub runs: Vec<String>,
     pub ticks: u64,
     pub wall_s: f64,
+    /// `--stop-losing` cut it short (or it never began).
+    pub stopped: bool,
 }
 
 impl Result1 {
@@ -753,15 +807,32 @@ pub struct Opts {
     pub start: Start,
     /// `--without`: flags of the new start left out.
     pub without: Vec<String>,
+    /// `--stop-losing`: the shared bar (none: every career plays out).
+    pub stop_losing: Option<Arc<StopLosing>>,
 }
 
 /// Plays one career: the generalist to Act 2, then the set, through `want` timelines or the
 /// first win.
 pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Result<Result1, String> {
-    let Opts { want, max_ticks, trace, reference, start, ref without } = *o;
+    let Opts { want, max_ticks, trace, reference, start, ref without, ref stop_losing } = *o;
     #[cfg(not(target_arch = "wasm32"))]
     let clock = std::time::Instant::now();
     let mut s = Session::new(config, seed, None)?;
+    if stop_losing.as_ref().is_some_and(|x| x.stopped()) {
+        // Stopped before it began.
+        return Ok(Result1 {
+            seed,
+            falls: Vec::new(),
+            specialty: Vec::new(),
+            granted: Vec::new(),
+            start: None,
+            bootstrap: None,
+            runs: Vec::new(),
+            ticks: 0,
+            wall_s: 0.0,
+            stopped: true,
+        });
+    }
     let handed = Arc::new(AtomicBool::new(false));
     let mut agent = HandsFree {
         generalist: agents::build(&agents::skilled(None), seed)?,
@@ -786,8 +857,12 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         old_start: start == Start::Old,
         granted_reference: start == Start::Granted,
         without: without.clone(),
+        stop: stop_losing.clone().map(|x| (x, seed)),
+        stopped: false,
     };
     drive(&mut s, &mut agent, max_ticks, &mut w)?;
+    // Ended by the bar, not by its own end.
+    w.stopped = w.stop.as_ref().is_some_and(|(x, _)| x.stopped()) && !w.chron.done(&s);
     #[cfg(not(target_arch = "wasm32"))]
     let wall_s = clock.elapsed().as_secs_f64();
     #[cfg(target_arch = "wasm32")]
@@ -802,6 +877,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         runs: w.trace.map(|t| t.0).unwrap_or_default(),
         ticks: s.state.tick,
         wall_s,
+        stopped: w.stopped,
     })
 }
 
@@ -982,6 +1058,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     let (mut reference, mut old_start, mut granted) = (false, false, false);
     let mut config_path = BASELINE.to_string();
     let mut without: Vec<String> = Vec::new();
+    let mut stop_bar: Option<f64> = None;
     let mut dir = DIR.to_string();
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -1000,6 +1077,16 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "--granted" => granted = true,
             "--config" => config_path = val()?,
             "--without" => without = val()?.split(',').map(|s| s.trim().to_string()).collect(),
+            "--stop-losing" => {
+                let v = val()?;
+                stop_bar = Some(
+                    v.trim()
+                        .parse::<f64>()
+                        .ok()
+                        .filter(|x| x.is_finite())
+                        .ok_or_else(|| Fail::Usage(format!("{a}: not a number: {v}")))?,
+                )
+            }
             "help" | "--help" => return Ok(USAGE.into()),
             s => return usage(format!("handsfree: unknown argument {s}")),
         }
@@ -1031,15 +1118,35 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     let set = read_set(&dir).map_err(Fail::Usage)?;
     let config = load_config(&config_path)?;
     let rules = Rules::new(&config).map_err(Fail::Check)?;
-    let opts = Opts { want, max_ticks: 4_000_000, trace, reference, start, without };
+    let stop_losing = stop_bar.map(|bar| Arc::new(StopLosing::new(bar, &seeds)));
+    let opts = Opts { want, max_ticks: 4_000_000, trace, reference, start, without, stop_losing };
     let results: Vec<Result<Result1, String>> =
         crate::pool::par_map(seeds.len(), threads, |j| career(&config, seeds[j], &set, &opts));
     let mut t = String::new();
     let mut scores = Vec::new();
+    let mut stopped = Vec::new();
     for r in results {
         let c = r.map_err(Fail::Check)?;
+        if c.stopped {
+            stopped.push(c.seed);
+            let n = c.falls.len();
+            let s = if n == 1 { "" } else { "s" };
+            let _ = writeln!(t, "seed {}: stopped by --stop-losing after {n} timeline{s} ended", c.seed);
+            continue;
+        }
         scores.push(c.won().unwrap_or(want + 1));
         t.push_str(&report(&rules, &c, (!reference).then_some(&set), quiet));
+    }
+    if let Some(x) = opts.stop_losing.as_ref().filter(|x| x.stopped()) {
+        let _ = writeln!(
+            t,
+            "stopped by --stop-losing {}: the mean score is at least {:.2} over {} seeds; seeds {} cut short or not begun",
+            x.bar,
+            x.mean(),
+            seeds.len(),
+            join(&stopped)
+        );
+        return Ok(t);
     }
     if seeds.len() > 1 {
         let mean = scores.iter().map(|&s| f64::from(s)).sum::<f64>() / scores.len() as f64;

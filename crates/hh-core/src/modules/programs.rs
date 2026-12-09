@@ -650,6 +650,11 @@ pub fn overclock_factor(r: &Rules, g: &GameState, category: &str) -> Fx {
             f = f * (Fx::ONE + o.bonus);
         }
     }
+    // The cap is never below its base: at or under it, `f` stands (305: the research scan
+    // only when an overclock reaches past the base).
+    if f <= r.p.programs.overclock_base_cap {
+        return f;
+    }
     f.min(overclock_cap(r, g))
 }
 

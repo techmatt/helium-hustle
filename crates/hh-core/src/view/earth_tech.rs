@@ -160,11 +160,21 @@ pub struct TechPartView {
 
 /// The project whose unlock is holding Earth Tech row or part `id` (248), by name.
 fn unlocks(id: &str) -> Option<Text> {
-    content()
-        .projects
-        .iter()
-        .find(|p| matches!(&p.unlock, crate::content::Condition::EarthTech { tech } if tech == id))
-        .map(|p| p.name.as_str())
+    // The first project each row or part opens, in content order, found once (305: asked
+    // for every row and part on every view).
+    static BY_TECH: std::sync::OnceLock<std::collections::BTreeMap<&'static str, Text>> = std::sync::OnceLock::new();
+    BY_TECH
+        .get_or_init(|| {
+            let mut m = std::collections::BTreeMap::new();
+            for p in &content().projects {
+                if let crate::content::Condition::EarthTech { tech } = &p.unlock {
+                    m.entry(tech.as_str()).or_insert(p.name.as_str());
+                }
+            }
+            m
+        })
+        .get(id)
+        .copied()
 }
 
 /// The view from Act 2's start (a timeline running); none before. `next`: the next day
@@ -207,14 +217,14 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
             let grows = is_open && tr.passive && !paused;
             open += i64::from(grows);
             passive_tracks += u32::from(grows);
-            let last = c.earth_tech.iter().rfind(|u| u.track == tr.id).map(|u| u.id.as_str());
+            // The track's rows in content order (305: found once, not filtered per track).
+            let rows = et::track_rows(&tr.id);
+            let last = rows.last().map(|u| u.id.as_str());
             // 270: the track's next row not reached always shows its name.
-            let next = c.earth_tech.iter().find(|u| u.track == tr.id && day_of(&u.id).is_none()).map(|u| u.id.as_str());
-            let upgrades = c
-                .earth_tech
+            let next = rows.iter().find(|u| day_of(&u.id).is_none()).map(|u| u.id.as_str());
+            let upgrades = rows
                 .iter()
-                .filter(|u| u.track == tr.id)
-                .map(|u| {
+                .map(|&u| {
                     let capstone = last == Some(u.id.as_str());
                     // 293: once its project is built, the row's other name (Bootstrap's
                     // Theorize gives Insight, 295).

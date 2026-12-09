@@ -490,9 +490,11 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
     // yards; each ship finished joins the fleet at Earth.
     if sw.concern_since.is_some() {
         sw.points = sw.points.saturating_add((k * fill(r, &sw)).mul_ratio(1, r.p.economy.days_per_year));
-        let open = super::earth_tech::open_ships(g);
         let Swarm { points, building, next, .. } = &mut sw;
+        // The types open are read only when a ship is drawn (305: most days none is); only
+        // the draw's stream moves in between, which they don't read.
         let done = battle::fleet::yard_day(cfg, points, building, next, d, || {
+            let open = super::earth_tech::open_ships(g);
             battle::fleet::draw(cfg, &open, g.stream(battle::fleet::WARSHIPS))
         });
         for id in done {

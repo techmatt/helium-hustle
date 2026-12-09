@@ -80,7 +80,7 @@ fn a_ship_of_your_own_after_an_aegis_sends_the_strongest_other_open_class() {
     let t = g.saga.timeline.as_ref().unwrap();
     let n = t.swarm.ships.len();
     // AEGIS first (its row opened as if held).
-    g.career.log.push(crate::state::LogEntry { tick: g.tick, run: 1, day: 0, kind: "project".into(), id: "aegis".into() });
+    std::sync::Arc::make_mut(&mut g.career.log).push(crate::state::LogEntry { tick: g.tick, run: 1, day: 0, kind: "project".into(), id: "aegis".into() });
     projects::bonus_ship(&mut g);
     let t = g.saga.timeline.as_ref().unwrap();
     assert_eq!(t.swarm.ships.len(), n + 1);

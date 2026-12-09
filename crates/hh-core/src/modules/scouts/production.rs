@@ -122,6 +122,15 @@ pub fn fleet_strength(r: &Rules, g: &GameState) -> Fx {
 /// for [`fleet_strength`] and a fought wave's).
 pub fn strength_of<'a>(kinds: impl IntoIterator<Item = &'a str>, cs: Fx) -> Fx {
     let rules = battle::shipped();
-    let sum = kinds.into_iter().fold(Fx::ZERO, |s, k| s + battle::unit_strength(rules, k));
+    // A fleet runs in kinds: the last kind's strength is reused (305).
+    let mut last: Option<(&str, Fx)> = None;
+    let sum = kinds.into_iter().fold(Fx::ZERO, |s, k| {
+        let u = match last {
+            Some((id, u)) if id == k => u,
+            _ => battle::unit_strength(rules, k),
+        };
+        last = Some((k, u));
+        s + u
+    });
     sum * cs
 }

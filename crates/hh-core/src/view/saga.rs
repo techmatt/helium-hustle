@@ -206,7 +206,7 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> SagaView {
         ended: s.ended,
         entangled: s.entangled,
         victory: s.victory,
-        history: Shown::new(skip, "saga.history", || s.history.clone()),
+        history: Shown::new(skip, "saga.history", || (*s.history).clone()),
         vault_open: timeline::has_feature(g, timeline::VAULT_FLAG),
         vault: s.vault.clone(),
         tachyon_here: g.amount(timeline::TACHYON),

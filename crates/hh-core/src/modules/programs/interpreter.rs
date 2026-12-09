@@ -62,11 +62,24 @@ fn command_factors_may_be_live(r: &Rules, g: &GameState) -> bool {
 /// `fund_cost_mult`).
 pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BTreeMap<String, Fx>) {
     let mut costs = c.costs.clone();
-    for effect in crate::modules::research::live_effects(g) {
-        if let ResearchEffect::CommandCostOverride { command, resource, value } = effect {
-            if command == &c.id {
-                costs.insert(resource.clone(), *value);
+    // Each command's research cost overrides (research, resource, value) in content order,
+    // found once (305: asked at every command a program runs).
+    type Overrides = BTreeMap<&'static str, Vec<(&'static str, &'static str, Fx)>>;
+    static OVERRIDES: std::sync::OnceLock<Overrides> = std::sync::OnceLock::new();
+    let ix = OVERRIDES.get_or_init(|| {
+        let mut ix = Overrides::new();
+        for item in &crate::content::content().research {
+            for e in item.effects() {
+                if let ResearchEffect::CommandCostOverride { command, resource, value } = e {
+                    ix.entry(command.as_str()).or_default().push((&item.id, resource, *value));
+                }
             }
+        }
+        ix
+    });
+    for &(item, resource, value) in ix.get(c.id.as_str()).map_or(&[][..], Vec::as_slice) {
+        if g.run.research.contains(item) {
+            costs.insert(resource.to_string(), value);
         }
     }
     // 283: completed projects' `command_costs` (the AI Consciousness Act's circuits on
@@ -103,13 +116,13 @@ pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BT
         for &(cmd, res, key) in TALENT_EXTRAS {
             let add = crate::modules::cortex::bonus(g, key);
             if cmd == c.id && add > Fx::ZERO {
-                *produces.entry(res.to_string()).or_insert(Fx::ZERO) += add;
+                *crate::state::slot(&mut produces, res) += add;
             }
         }
-        for (cmd, res) in crate::modules::earth_tech::command_adds() {
+        for (cmd, res) in crate::modules::earth_tech::command_adds().filter(|&(cmd, _)| cmd == c.id) {
             let add = crate::modules::earth_tech::command_add(r, g, cmd, res);
-            if cmd == c.id && add > Fx::ZERO {
-                *produces.entry(res.to_string()).or_insert(Fx::ZERO) += add;
+            if add > Fx::ZERO {
+                *crate::state::slot(&mut produces, res) += add;
             }
         }
     }

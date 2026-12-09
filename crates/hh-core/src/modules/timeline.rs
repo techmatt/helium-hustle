@@ -222,7 +222,7 @@ fn arrive(r: &Rules, g: &mut GameState) -> bool {
     if t.super_timeline && dyson {
         g.saga.victory = true;
         let end = timeline_end(r, g, "victory");
-        g.saga.history.push(end);
+        std::sync::Arc::make_mut(&mut g.saga.history).push(end);
         g.note("victory", "swarm_overloaded");
         return false;
     }
@@ -284,7 +284,7 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
     crate::chronicle::run_end(r, g, outcome);
     let end = timeline_end(r, g, outcome);
     let number = end.number;
-    g.saga.history.push(end);
+    std::sync::Arc::make_mut(&mut g.saga.history).push(end);
     g.saga.ended += 1;
     g.saga.carry.clear();
     g.note("timeline_end", outcome);
@@ -435,7 +435,7 @@ pub fn cross_factor(r: &Rules, g: &GameState, axis: &str) -> Fx {
 pub fn invest(g: &mut GameState, axis: &str, v: Fx) {
     if v > Fx::ZERO && AXES.contains(&axis) {
         if let Some(t) = g.counted_timeline() {
-            *t.invested.entry(axis.to_string()).or_insert(Fx::ZERO) += v;
+            *crate::state::slot(&mut t.invested, axis) += v;
         }
     }
 }
@@ -521,7 +521,7 @@ pub fn deposit(g: &mut GameState, resource: &str) -> Result<(), String> {
     }
     let v = g.amount(resource);
     g.run.resources.insert(resource.to_string(), Fx::ZERO);
-    *g.saga.vault.entry(resource.to_string()).or_insert(Fx::ZERO) += v;
+    *crate::state::slot(&mut g.saga.vault, resource) += v;
     Ok(())
 }
 
@@ -556,7 +556,7 @@ pub fn begin_super(r: &Rules, g: &mut GameState) -> Result<(), String> {
     if let Some(e) = super_blocker(r, g) {
         return Err(e);
     }
-    *g.saga.vault.entry(TACHYON.to_string()).or_insert(Fx::ZERO) -= r.p.timeline.super_tachyon;
+    *crate::state::slot(&mut g.saga.vault, TACHYON) -= r.p.timeline.super_tachyon;
     end_timeline(r, g, "super");
     Ok(())
 }

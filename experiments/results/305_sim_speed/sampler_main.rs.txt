@@ -1,0 +1,217 @@
+//! hhprof ARGS...: runs `hh_sim::run(ARGS)` on a worker thread and samples its stack every
+//! ~1 ms (suspend, unwind with RtlVirtualUnwind, resume). Prints self and inclusive
+//! sample shares per function to stderr, the run's output to stdout.
+use std::collections::HashMap;
+use std::os::windows::io::AsRawHandle;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+use std::time::Duration;
+
+use windows_sys::Win32::System::Diagnostics::Debug::{
+    GetThreadContext, RtlLookupFunctionEntry, RtlVirtualUnwind, CONTEXT, UNW_FLAG_NHANDLER,
+};
+use windows_sys::Win32::System::Threading::{ResumeThread, SuspendThread};
+
+
+#[global_allocator]
+static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
+const DEPTH: usize = 96;
+const CONTEXT_CONTROL_INTEGER: u32 = 0x0010_0001 | 0x0010_0002;
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let done = Arc::new(AtomicBool::new(false));
+    let d2 = done.clone();
+    let worker = std::thread::Builder::new()
+        .stack_size(64 << 20)
+        .spawn(move || {
+            let r = hh_sim::run(&args);
+            d2.store(true, Ordering::SeqCst);
+            match r {
+                Ok(s) => s,
+                Err(_) => "error".to_string(),
+            }
+        })
+        .unwrap();
+    let _ = worker.as_raw_handle();
+    let mut stacks: Vec<Vec<u64>> = Vec::with_capacity(200_000);
+    let mut buf = [0u64; DEPTH];
+    let mut handles: Vec<(u32, windows_sys::Win32::Foundation::HANDLE)> = Vec::new();
+    let me = unsafe { windows_sys::Win32::System::Threading::GetCurrentThreadId() };
+    let pid = unsafe { windows_sys::Win32::System::Threading::GetCurrentProcessId() };
+    let mut tick = 0u64;
+    while !done.load(Ordering::SeqCst) {
+        std::thread::sleep(Duration::from_micros(900));
+        if tick % 100 == 0 {
+            use windows_sys::Win32::System::Diagnostics::ToolHelp::*;
+            unsafe {
+                let snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
+                let mut te: THREADENTRY32 = std::mem::zeroed();
+                te.dwSize = std::mem::size_of::<THREADENTRY32>() as u32;
+                let mut ok = Thread32First(snap, &mut te) != 0;
+                while ok {
+                    if te.th32OwnerProcessID == pid && te.th32ThreadID != me && !handles.iter().any(|(t, _)| *t == te.th32ThreadID) {
+                        let h = windows_sys::Win32::System::Threading::OpenThread(0x0002 | 0x0008 | 0x0040, 0, te.th32ThreadID);
+                        if !h.is_null() {
+                            handles.push((te.th32ThreadID, h));
+                        }
+                    }
+                    ok = Thread32Next(snap, &mut te) != 0;
+                }
+                windows_sys::Win32::Foundation::CloseHandle(snap);
+            }
+        }
+        tick += 1;
+        for &(_, h) in &handles {
+        let mut n = 0usize;
+        unsafe {
+            if SuspendThread(h) == u32::MAX {
+                continue;
+            }
+            let mut ctx: CONTEXT = std::mem::zeroed();
+            ctx.ContextFlags = CONTEXT_CONTROL_INTEGER;
+            if GetThreadContext(h, &mut ctx) != 0 {
+                while n < DEPTH {
+                    let rip = ctx.Rip;
+                    if rip == 0 {
+                        break;
+                    }
+                    buf[n] = rip;
+                    n += 1;
+                    let mut base = 0u64;
+                    let fe = RtlLookupFunctionEntry(rip, &mut base, std::ptr::null_mut());
+                    if fe.is_null() {
+                        // A leaf: the return address is at the stack pointer.
+                        if ctx.Rsp == 0 {
+                            break;
+                        }
+                        ctx.Rip = *(ctx.Rsp as *const u64);
+                        ctx.Rsp += 8;
+                    } else {
+                        let mut hd = std::ptr::null_mut();
+                        let mut est = 0u64;
+                        RtlVirtualUnwind(UNW_FLAG_NHANDLER, base, rip, fe, &mut ctx, &mut hd, &mut est, std::ptr::null_mut());
+                    }
+                }
+            }
+            ResumeThread(h);
+        }
+        if n > 0 {
+            stacks.push(buf[..n].to_vec());
+        }
+        }
+    }
+    let out = worker.join().unwrap();
+    print!("{out}");
+    // Symbolize.
+    let mut names: HashMap<u64, String> = HashMap::new();
+    let mut name = |a: u64| -> String {
+        names
+            .entry(a)
+            .or_insert_with(|| {
+                let mut s = format!("{a:#x}");
+                // A return address points after the call: look up the byte before it.
+                backtrace::resolve((a - 1) as *mut std::ffi::c_void, |sym| {
+                    if let Some(n) = sym.name() {
+                        s = format!("{n:#}");
+                    }
+                });
+                s
+            })
+            .clone()
+    };
+    // The full inline chain at an address, innermost first, with file:line.
+    let chain = |a: u64| -> String {
+        let mut parts: Vec<String> = Vec::new();
+        backtrace::resolve((a - 1) as *mut std::ffi::c_void, |sym| {
+            let n = sym.name().map(|n| format!("{n:#}")).unwrap_or_default();
+            let n = n.rsplit("::").take(2).collect::<Vec<_>>().into_iter().rev().collect::<Vec<_>>().join("::");
+            let at = match (sym.filename(), sym.lineno()) {
+                (Some(f), Some(l)) => format!("{}:{l}", f.file_name().map(|x| x.to_string_lossy().to_string()).unwrap_or_default()),
+                _ => String::new(),
+            };
+            parts.push(format!("{n}@{at}"));
+        });
+        parts.join(" < ")
+    };
+    let hot = std::env::var("HHPROF_HOT").unwrap_or_else(|_| "memchr".into());
+    let mut hotc: HashMap<String, u64> = HashMap::new();
+    let mut chains: HashMap<u64, String> = HashMap::new();
+    for s in &stacks {
+        if s.len() < 2 {
+            continue;
+        }
+        if !name(s[0] + 1).contains(hot.as_str()) {
+            continue;
+        }
+        // The first frame above the hot one that isn't itself the hot one.
+        let Some(&caller) = s[1..].iter().find(|&&a| !name(a).contains(hot.as_str())) else { continue };
+        let c = chains.entry(caller).or_insert_with(|| chain(caller)).clone();
+        *hotc.entry(c).or_default() += 1;
+    }
+    // HHPROF_LINES=f: self samples in a function named like `f`, by the sampled address's own
+    // inline chain (which lines inside it).
+    if let Ok(f) = std::env::var("HHPROF_LINES") {
+        let mut lc: HashMap<String, u64> = HashMap::new();
+        let mut n = 0u64;
+        for s in &stacks {
+            if s.is_empty() || !name(s[0] + 1).contains(f.as_str()) {
+                continue;
+            }
+            n += 1;
+            let c = chains.entry(s[0] + 1).or_insert_with(|| chain(s[0] + 1)).clone();
+            *lc.entry(c).or_default() += 1;
+        }
+        let mut v: Vec<_> = lc.into_iter().collect();
+        v.sort_by(|a, b| b.1.cmp(&a.1));
+        eprintln!("== lines in {f} ({n} samples)");
+        for (c, k) in v.into_iter().take(40) {
+            eprintln!("{:6.2}% {c}", k as f64 * 100.0 / n.max(1) as f64);
+        }
+    }
+    let mut selfc: HashMap<String, u64> = HashMap::new();
+    let mut incl: HashMap<String, u64> = HashMap::new();
+    let mut pairs: HashMap<(String, String), u64> = HashMap::new();
+    let mut busy = 0u64;
+    for s in &stacks {
+        let fs: Vec<String> = s.iter().enumerate().map(|(i, &a)| name(if i == 0 { a + 1 } else { a })).collect();
+        // Idle threads (parked, waiting) are not the game's time.
+        if fs[0].contains("Wait") || fs[0].contains("NtDelay") || fs[0].contains("ZwDelay") || fs.iter().any(|f| f.contains("Thread::park")) {
+            continue;
+        }
+        busy += 1;
+        *selfc.entry(fs[0].clone()).or_default() += 1;
+        let mut seen = std::collections::HashSet::new();
+        for f in &fs {
+            if seen.insert(f.clone()) {
+                *incl.entry(f.clone()).or_default() += 1;
+            }
+        }
+        // caller -> callee edges (for the hh_ functions), once per stack
+        let mut seenp = std::collections::HashSet::new();
+        for w in fs.windows(2) {
+            if seenp.insert((w[1].clone(), w[0].clone())) {
+                *pairs.entry((w[1].clone(), w[0].clone())).or_default() += 1;
+            }
+        }
+    }
+    let total = busy.max(1) as f64;
+    let show = |title: &str, m: &HashMap<String, u64>, k: usize| {
+        let mut v: Vec<_> = m.iter().collect();
+        v.sort_by(|a, b| b.1.cmp(a.1));
+        eprintln!("== {title} ({total} samples)");
+        for (f, c) in v.into_iter().take(k) {
+            eprintln!("{:6.2}% {}", *c as f64 * 100.0 / total, f);
+        }
+    };
+    show(&format!("{hot} callers, inline chain"), &hotc, 80);
+    show("self", &selfc, 60);
+    show("inclusive", &incl, 150);
+    let mut v: Vec<_> = pairs.iter().filter(|(k, _)| k.0.contains("hh_")).collect();
+    v.sort_by(|a, b| b.1.cmp(a.1));
+    eprintln!("== edges caller -> callee");
+    for ((a, b), c) in v.into_iter().take(250) {
+        eprintln!("{:6.2}% {} -> {}", *c as f64 * 100.0 / total, a, b);
+    }
+}

@@ -1336,6 +1336,46 @@ pub struct Content {
     pub scenes: Vec<Scene>,
     /// The Cortex's tree (`cortex.json`) and its placeholder effects (`cortex_effects.json`).
     pub cortex: Cortex,
+    /// Each list's rows by id, for the lookups below (305: they were scans).
+    #[serde(skip)]
+    ids: Ids,
+}
+
+/// Row positions by id (the first row of each id), and the buildings an event gates. Built
+/// once content has loaded; a lookup by id checks the row it finds and scans on a miss, so a
+/// copy edited since (a test's) still finds what a scan would. `gated` has no such check: it
+/// is the loaded events', so a copy whose events' `enable_building` changed still answers as
+/// loaded (no test edits one).
+#[derive(Debug, Clone, Default)]
+struct Ids {
+    resources: BTreeMap<String, usize>,
+    buildings: BTreeMap<String, usize>,
+    commands: BTreeMap<String, usize>,
+    research: BTreeMap<String, usize>,
+    events: BTreeMap<String, usize>,
+    projects: BTreeMap<String, usize>,
+    earth_tech: BTreeMap<String, usize>,
+    achievements: BTreeMap<String, usize>,
+    achievement_rows: BTreeMap<String, usize>,
+    /// Each Earth Tech row's and part's id: its row and part index, the first in content order.
+    earth_tech_any: BTreeMap<String, (usize, Option<usize>)>,
+    gated: Option<std::collections::BTreeSet<String>>,
+}
+
+fn positions<'a>(ids: impl Iterator<Item = &'a String>) -> BTreeMap<String, usize> {
+    let mut m = BTreeMap::new();
+    for (i, id) in ids.enumerate() {
+        m.entry(id.clone()).or_insert(i);
+    }
+    m
+}
+
+/// The row `ix` places at `id`, or the first by a scan.
+fn by_id<'a, T>(rows: &'a [T], ix: &BTreeMap<String, usize>, id: &str, of: impl Fn(&T) -> &str) -> Option<&'a T> {
+    if let Some(t) = ix.get(id).and_then(|&i| rows.get(i)).filter(|t| of(t) == id) {
+        return Some(t);
+    }
+    rows.iter().find(|t| of(t) == id)
 }
 
 /// A content variant for a sim read (197): files that stand in for the embedded ones in
@@ -1393,10 +1433,42 @@ impl Content {
             messages: parse("messages.json")?,
             scenes: parse("scenes.json")?,
             cortex: Cortex::from_rows(parse("cortex.json")?, parse("cortex_effects.json")?),
+            ids: Ids::default(),
         };
         c.number_chain()?;
         c.resolve_stores()?;
         c.check()?;
+        c.ids = Ids {
+            resources: positions(c.resources.iter().map(|x| &x.id)),
+            buildings: positions(c.buildings.iter().map(|x| &x.id)),
+            commands: positions(c.commands.iter().map(|x| &x.id)),
+            research: positions(c.research.iter().map(|x| &x.id)),
+            events: positions(c.events.iter().map(|x| &x.id)),
+            projects: positions(c.projects.iter().map(|x| &x.id)),
+            earth_tech: positions(c.earth_tech.iter().map(|x| &x.id)),
+            achievements: positions(c.achievements.iter().map(|x| &x.id)),
+            achievement_rows: positions(c.achievement_rows.iter().map(|x| &x.id)),
+            earth_tech_any: {
+                let mut m = BTreeMap::new();
+                for (i, t) in c.earth_tech.iter().enumerate() {
+                    m.entry(t.id.clone()).or_insert((i, None));
+                    for (j, p) in t.parts.iter().flatten().enumerate() {
+                        m.entry(p.id.clone()).or_insert((i, Some(j)));
+                    }
+                }
+                m
+            },
+            gated: Some(
+                c.events
+                    .iter()
+                    .flat_map(|e| &e.unlocks)
+                    .filter_map(|u| match u {
+                        Unlock::EnableBuilding { building } => Some(building.clone()),
+                        _ => None,
+                    })
+                    .collect(),
+            ),
+        };
         Ok(c)
     }
 
@@ -1476,15 +1548,15 @@ impl Content {
     }
 
     pub fn resource(&self, id: &str) -> Option<&Resource> {
-        self.resources.iter().find(|r| r.id == id)
+        by_id(&self.resources, &self.ids.resources, id, |x| &x.id)
     }
 
     pub fn building(&self, id: &str) -> Option<&Building> {
-        self.buildings.iter().find(|b| b.id == id)
+        by_id(&self.buildings, &self.ids.buildings, id, |x| &x.id)
     }
 
     pub fn command(&self, id: &str) -> Option<&Command> {
-        self.commands.iter().find(|c| c.id == id)
+        by_id(&self.commands, &self.ids.commands, id, |x| &x.id)
     }
 
     /// A message's text (every id in `MESSAGES` is there: `check`).
@@ -1493,19 +1565,27 @@ impl Content {
     }
 
     pub fn research_item(&self, id: &str) -> Option<&Research> {
-        self.research.iter().find(|r| r.id == id)
+        by_id(&self.research, &self.ids.research, id, |x| &x.id)
     }
 
     pub fn event(&self, id: &str) -> Option<&Event> {
-        self.events.iter().find(|e| e.id == id)
+        by_id(&self.events, &self.ids.events, id, |x| &x.id)
+    }
+
+    /// The project's place in `projects` (content order).
+    pub fn project_position(&self, id: &str) -> Option<usize> {
+        match self.ids.projects.get(id) {
+            Some(&i) if self.projects.get(i).is_some_and(|p| p.id == id) => Some(i),
+            _ => self.projects.iter().position(|p| p.id == id),
+        }
     }
 
     pub fn project(&self, id: &str) -> Option<&Project> {
-        self.projects.iter().find(|p| p.id == id)
+        by_id(&self.projects, &self.ids.projects, id, |x| &x.id)
     }
 
     pub fn earth_tech(&self, id: &str) -> Option<&EarthTech> {
-        self.earth_tech.iter().find(|t| t.id == id)
+        by_id(&self.earth_tech, &self.ids.earth_tech, id, |x| &x.id)
     }
 
     pub fn earth_tech_track(&self, id: &str) -> Option<&EarthTechTrack> {
@@ -1514,6 +1594,18 @@ impl Content {
 
     /// The upgrade or "Pick one" part with this id: its row, and the part if it is one.
     pub fn earth_tech_any(&self, id: &str) -> Option<(&EarthTech, Option<&TechPart>)> {
+        if let Some(&(i, part)) = self.ids.earth_tech_any.get(id) {
+            let t = &self.earth_tech[i];
+            match part {
+                None if t.id == id => return Some((t, None)),
+                Some(j) => {
+                    if let Some(p) = t.parts.iter().flatten().nth(j).filter(|p| p.id == id) {
+                        return Some((t, Some(p)));
+                    }
+                }
+                None => {}
+            }
+        }
         self.earth_tech.iter().find_map(|t| {
             if t.id == id {
                 return Some((t, None));
@@ -1532,15 +1624,18 @@ impl Content {
     }
 
     pub fn achievement(&self, id: &str) -> Option<&Achievement> {
-        self.achievements.iter().find(|a| a.id == id)
+        by_id(&self.achievements, &self.ids.achievements, id, |x| &x.id)
     }
 
     pub fn achievement_row(&self, id: &str) -> Option<&AchievementRow> {
-        self.achievement_rows.iter().find(|a| a.id == id)
+        by_id(&self.achievement_rows, &self.ids.achievement_rows, id, |x| &x.id)
     }
 
     /// Buildings an event's `enable_building` gates: buyable only once enabled this run.
     pub fn event_gated(&self, building: &str) -> bool {
+        if let Some(gated) = &self.ids.gated {
+            return gated.contains(building);
+        }
         self.events
             .iter()
             .any(|e| e.unlocks.iter().any(|u| matches!(u, Unlock::EnableBuilding { building: b } if b == building)))

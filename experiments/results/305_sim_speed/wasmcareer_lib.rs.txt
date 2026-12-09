@@ -1,0 +1,36 @@
+//! One hands-free career in wasm (305's remote-computer measurement): the same
+//! `handsfree::career` the native `hh-sim handsfree` plays, its report as the output.
+use hh_sim::handsfree::{career as play, parse_program, report, Opts, Set, Start};
+use wasm_bindgen::prelude::*;
+
+/// `programs`: the set's files as `name\u{1}text` joined by `\u{2}`, in file-name order.
+#[wasm_bindgen]
+pub fn career(config_json: &str, programs: &str, seed: u32, timelines: u32, reference: bool) -> Result<String, JsValue> {
+    let config = hh_core::Config::from_json(config_json).map_err(|e| JsValue::from_str(&e))?;
+    let mut list = Vec::new();
+    let mut first = None;
+    for f in programs.split('\u{2}').filter(|f| !f.is_empty()) {
+        let (name, text) = f.split_once('\u{1}').ok_or_else(|| JsValue::from_str("bad file"))?;
+        let (p, startup) = parse_program(name, text).map_err(|e| JsValue::from_str(&e))?;
+        if startup {
+            first = Some(list.len());
+        }
+        list.push(p);
+    }
+    let i = first.ok_or_else(|| JsValue::from_str("no @startup program"))?;
+    let s = list.remove(i);
+    list.insert(0, s);
+    let set = Set { programs: list };
+    let opts = Opts {
+        want: timelines,
+        max_ticks: 4_000_000,
+        trace: false,
+        reference,
+        start: Start::New,
+        without: Vec::new(),
+        stop_losing: None,
+    };
+    let c = play(&config, u64::from(seed), &set, &opts).map_err(|e| JsValue::from_str(&e))?;
+    let rules = hh_core::Rules::new(&config).map_err(|e| JsValue::from_str(&e))?;
+    Ok(report(&rules, &c, (!reference).then_some(&set), false))
+}

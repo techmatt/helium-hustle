@@ -49,6 +49,13 @@ pub struct Params {
     /// Each axis's passive, by axis id: modifier key -> factor.
     pub passives: BTreeMap<String, BTreeMap<String, Fx>>,
     pub half_life_days: Fx,
+    /// [`score_for_rank`] for ranks 0 to `max_rank`, worked out once (305: `rank` is asked
+    /// by every modifier with a passive, and each ask stepped every rank's power).
+    rank_scores: Vec<Fx>,
+    /// The table ends at a rank past `Fx`'s range (every later rank's is too).
+    rank_scores_end: bool,
+    /// The passives by modifier key: (axis, factor), axes in `AXES` order.
+    passive_keys: BTreeMap<String, Vec<(&'static str, Fx)>>,
 }
 
 impl Params {
@@ -65,6 +72,34 @@ impl Params {
             passive_rank: mc.int("passive_rank"),
             passives: AXES.iter().map(|&a| (a.to_string(), mc.fx_map(&format!("passive_{a}")))).collect(),
             half_life_days: mc.fx("half_life_days"),
+            rank_scores: Vec::new(),
+            rank_scores_end: false,
+            passive_keys: BTreeMap::new(),
+        })
+        .map(|mut p| {
+            // Up to the first rank past `Fx`'s range (each rank's score at least the last's
+            // when `rank_growth` > 1, so every later one is past it too), or one near it:
+            // a rank no game reaches is worked out as it always was, if ever asked.
+            let d = p.rank_growth - Fx::ONE;
+            let near = if d < Fx::ONE { Fx::MAX * d } else { Fx::MAX }.mul_ratio(1, 2);
+            for n in 0..=p.max_rank.max(0) {
+                let v = p.rank_growth.pow_int(n).and_then(|g| p.rank_base_score.checked_mul(g - Fx::ONE));
+                if v.is_some_and(|v| v > near || v < -near) {
+                    break;
+                }
+                let s = score_for_rank_of(&p, n);
+                p.rank_scores.push(s);
+                if s == Fx::MAX {
+                    p.rank_scores_end = true;
+                    break;
+                }
+            }
+            for &a in AXES {
+                for (k, v) in p.passives.get(a).into_iter().flatten() {
+                    p.passive_keys.entry(k.clone()).or_default().push((a, *v));
+                }
+            }
+            p
         })
         .and_then(|p| {
             let mut errors = Vec::new();
@@ -95,6 +130,15 @@ impl Params {
 /// significant figures (Matt, 131: at 2; 39 / 96 / 180 / 310 / 510 at base 38.5, 245).
 pub fn score_for_rank(r: &Rules, n: i64) -> Fx {
     let p = &r.p.ideology;
+    match usize::try_from(n).ok().and_then(|i| p.rank_scores.get(i)) {
+        Some(&s) => s,
+        None if n > 0 && p.rank_scores_end && p.rank_growth > Fx::ONE => Fx::MAX,
+        None => score_for_rank_of(p, n),
+    }
+}
+
+/// [`score_for_rank`] from the params (the table's maker).
+fn score_for_rank_of(p: &Params, n: i64) -> Fx {
     match p.rank_growth.pow_int(n) {
         Some(g) => p
             .rank_base_score
@@ -127,11 +171,9 @@ pub fn passive_on(r: &Rules, g: &GameState, axis: &str) -> bool {
 /// The live milestone passives' factors on modifier `key`, by axis (content order): the
 /// modifier framework's `Source::Ideology` (crate::modifiers).
 pub fn passive_sources(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(&'static str, Fx)) {
-    for &a in AXES {
-        if let Some(&v) = r.p.ideology.passives.get(a).and_then(|m| m.get(key)) {
-            if passive_on(r, g, a) {
-                f(a, v);
-            }
+    for &(a, v) in r.p.ideology.passive_keys.get(key).map_or(&[][..], Vec::as_slice) {
+        if passive_on(r, g, a) {
+            f(a, v);
         }
     }
 }
@@ -206,7 +248,7 @@ pub fn fund(r: &Rules, g: &mut GameState, axis: &str) {
         * crate::modifiers::modifier(r, g, "ideology_gain_mult");
     for &a in AXES {
         let taken = if a == axis { Fx::ZERO } else { cross * super::timeline::cross_factor(r, g, a) };
-        let v = g.run.ideology.entry(a.to_string()).or_insert(Fx::ZERO);
+        let v = crate::state::slot(&mut g.run.ideology, a);
         if a == axis {
             *v += push;
         } else {
@@ -228,9 +270,9 @@ pub fn track(r: &Rules, g: &mut GameState) {
     for &a in AXES {
         let s = score(g, a);
         let n = rank_for_score(r, s);
-        let best = g.career.max_ideology_ranks.entry(a.to_string()).or_insert(0);
+        let best = crate::state::slot(&mut g.career.max_ideology_ranks, a);
         *best = (*best).max(n);
-        let best = g.career.max_ideology_scores.entry(a.to_string()).or_insert(Fx::ZERO);
+        let best = crate::state::slot(&mut g.career.max_ideology_scores, a);
         *best = (*best).max(s);
         // The career-wide record (283): never cleared, so a milestone reached stays shown.
         if n > record(g, a) {

@@ -314,11 +314,11 @@ fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx,
     }
     g.run.stats.best_launch = g.run.stats.best_launch.max(paid);
     g.run.stats.trade_credits = g.run.stats.trade_credits.saturating_add(paid);
-    let best = g.run.stats.best_cargo.entry(good.to_string()).or_insert(Fx::ZERO);
+    let best = crate::state::slot(&mut g.run.stats.best_cargo, good);
     *best = (*best).max(cargo);
-    let sent = g.run.stats.shipped.entry(good.to_string()).or_insert(Fx::ZERO);
+    let sent = crate::state::slot(&mut g.run.stats.shipped, good);
     *sent = sent.saturating_add(cargo);
-    let today = g.run.today.shipped.entry(good.to_string()).or_insert(Fx::ZERO);
+    let today = crate::state::slot(&mut g.run.today.shipped, good);
     *today = today.saturating_add(cargo);
     if src == MASS_DRIVER {
         g.run.stats.driver_cargo = g.run.stats.driver_cargo.saturating_add(cargo);

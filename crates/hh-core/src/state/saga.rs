@@ -26,8 +26,9 @@ pub struct Saga {
     pub carry: BTreeMap<String, Fx>,
     /// The ending was reached.
     pub victory: bool,
-    /// Every finished timeline, oldest first (display: the Timeline view).
-    pub history: Vec<TimelineEnd>,
+    /// Every finished timeline, oldest first (display: the Timeline view). Shared, copied
+    /// only when changed (305: the view's day-on copy and an action's trial copy share it).
+    pub history: Arc<Vec<TimelineEnd>>,
     /// Research bought in any ended timeline (266: the talents'
     /// `research_repeat_cost_mult` discounts it).
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
@@ -339,14 +340,15 @@ pub struct Chronicle {
     /// Timeline 1: Act 1's length in its own days (runs and gaps), set at the reveal.
     #[serde(default, skip_serializing_if = "is_default")]
     pub act1_days: u64,
-    /// Every run, oldest first; the last is open (no `end`) while it plays.
-    pub runs: Vec<RunMark>,
+    /// Every run, oldest first; the last is open (no `end`) while it plays. (These three are
+    /// shared, copied only when changed: 305.)
+    pub runs: Arc<Vec<RunMark>>,
     /// The chart's samples, oldest first: one a calendar year, and one at each retirement
     /// and each run's start (so a gap's ends show).
-    pub samples: Vec<Sample>,
+    pub samples: Arc<Vec<Sample>>,
     /// Milestones: an Earth Tech upgrade reached, a quest, a scout wave, a research, a
     /// project completed.
-    pub pins: Vec<PinMark>,
+    pub pins: Arc<Vec<PinMark>>,
 }
 
 /// One run on the bar (243).

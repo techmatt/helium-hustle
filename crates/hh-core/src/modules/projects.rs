@@ -84,7 +84,24 @@ pub fn completed(g: &GameState, id: &str) -> bool {
 /// The rewards of every completed project, in content order (the order their
 /// multipliers apply in, so the products floor the same way everywhere).
 pub fn live_rewards(g: &GameState) -> impl Iterator<Item = &'static ProjectReward> + '_ {
-    content().projects.iter().filter(|p| completions(g, p) > 0).flat_map(|p| p.rewards.iter())
+    completed_in_order(g).into_iter().flat_map(|(p, _)| p.rewards.iter())
+}
+
+/// Every project completed in its scope, with its completions, in content order (305: read
+/// from the books' entries, a few, not looked up for every project on every ask).
+fn completed_in_order(g: &GameState) -> Vec<(&'static Project, u32)> {
+    let c = content();
+    let mut done: Vec<(usize, u32)> = Vec::new();
+    for scope in [Scope::Timeline, Scope::Forever] {
+        for (id, &n) in &book(g, scope).completions {
+            // A project's count is its own scope's book's (`completions`).
+            if let Some(i) = c.project_position(id).filter(|&i| n > 0 && c.projects[i].scope == scope) {
+                done.push((i, n));
+            }
+        }
+    }
+    done.sort_unstable();
+    done.into_iter().map(|(i, n)| (&c.projects[i], n)).collect()
 }
 
 /// A completed project's multiplier reward, stacked per completion by the
@@ -96,12 +113,7 @@ pub fn stacked(v: Fx, n: u32) -> Fx {
 
 /// Like [`live_rewards`], with each reward's project's completion count.
 pub fn live_rewards_counted(g: &GameState) -> impl Iterator<Item = (&'static ProjectReward, u32)> + '_ {
-    content()
-        .projects
-        .iter()
-        .map(move |p| (p, completions(g, p)))
-        .filter(|(_, n)| *n > 0)
-        .flat_map(|(p, n)| p.rewards.iter().map(move |r| (r, n)))
+    completed_in_order(g).into_iter().flat_map(|(p, n)| p.rewards.iter().map(move |r| (r, n)))
 }
 
 /// Fundable now: its `unlock` holds and it is not done (a repeatable one is
@@ -327,7 +339,10 @@ pub fn fund_excess(r: &Rules, g: &mut GameState, over: &BTreeMap<String, Fx>) ->
         return taken;
     }
     for p in excess_order(g) {
-        if !unlocked(r, g, p) {
+        // A project none of today's excess is left for takes nothing: its unlock (a
+        // condition, the dear part) is read only for one that might (305).
+        let left = |res: &str| over.get(res).copied().unwrap_or(Fx::ZERO) - taken.get(res).copied().unwrap_or(Fx::ZERO);
+        if !p.costs.keys().any(|res| left(res) > Fx::ZERO) || !unlocked(r, g, p) {
             continue;
         }
         let mut got = false;
@@ -489,12 +504,25 @@ pub fn grant_starting_research(g: &mut GameState) {
 /// Completed projects' `command_costs` on `command` (283), summed by resource: each
 /// execution's extra price.
 pub fn command_costs(g: &GameState, command: &str) -> Vec<(String, Fx)> {
-    let mut out: Vec<(String, Fx)> = Vec::new();
-    for r in live_rewards(g) {
-        if let ProjectReward::CommandCosts { command: c, costs } = r {
-            if c == command {
-                out.extend(costs.iter().map(|(res, &v)| (res.clone(), v)));
+    // Each command's `command_costs` rewards (project, costs) in content order, found once
+    // (305: asked at every command a program runs).
+    type Ix = BTreeMap<&'static str, Vec<(&'static Project, &'static Amounts)>>;
+    static INDEX: std::sync::OnceLock<Ix> = std::sync::OnceLock::new();
+    let ix = INDEX.get_or_init(|| {
+        let mut ix = Ix::new();
+        for p in &content().projects {
+            for r in &p.rewards {
+                if let ProjectReward::CommandCosts { command: c, costs } = r {
+                    ix.entry(c.as_str()).or_default().push((p, costs));
+                }
             }
+        }
+        ix
+    });
+    let mut out: Vec<(String, Fx)> = Vec::new();
+    for &(p, costs) in ix.get(command).map_or(&[][..], Vec::as_slice) {
+        if completions(g, p) > 0 {
+            out.extend(costs.iter().map(|(res, &v)| (res.clone(), v)));
         }
     }
     out

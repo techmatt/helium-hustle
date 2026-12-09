@@ -45,6 +45,12 @@ pub(super) struct Grid {
     /// `items[start[k]..start[k + 1]]`, `k = group × w × h + y × w + x`.
     start: Vec<u32>,
     items: Vec<u32>,
+    /// Each item's position, beside it: where the unit is (305: a unit is ~100 bytes, so a
+    /// search reading positions here, not from the units, touches a line for several).
+    /// [`Grid::moved`] keeps it current; the unit stays in the cell it was built in.
+    at: Vec<(Fx, Fx)>,
+    /// Each unit's place in `items` and `at`.
+    slot: Vec<u32>,
     count: [usize; GROUPS],
     /// How far, at most, a unit may be from where the grid holds it (`movement` moves
     /// units one by one, each at most one step, while the grid stands), in steps.
@@ -103,12 +109,21 @@ impl Grid {
         }
         let mut fill = start.clone();
         let mut items = vec![0u32; units.len()];
+        let mut at = vec![(Fx::ZERO, Fx::ZERO); units.len()];
+        let mut slot = vec![0u32; units.len()];
         for (j, u) in units.iter().enumerate() {
             let k = key(u);
             items[fill[k] as usize] = u32::try_from(j).expect("a short list");
+            at[fill[k] as usize] = (u.x, u.y);
+            slot[j] = fill[k];
             fill[k] += 1;
         }
-        Grid { cell, x0, y0, w, h, start, items, count, slack }
+        Grid { cell, x0, y0, w, h, start, items, at, slot, count, slack }
+    }
+
+    /// Unit `j` moved to `(x, y)`: within the grid's slack of where it was built.
+    pub(super) fn moved(&mut self, j: usize, x: Fx, y: Fx) {
+        self.at[self.slot[j] as usize] = (x, y);
     }
 
     /// The cell column (or row) holding coordinate `v` (steps) on the axis starting at `o`,
@@ -117,15 +132,17 @@ impl Grid {
         ((v - o).max(0) / self.cell).min(n - 1)
     }
 
-    fn cell_units(&self, g: usize, x: i64, y: i64) -> &[u32] {
+    /// Group `g`'s units in cell `(x, y)`, each with its position.
+    fn cell(&self, g: usize, x: i64, y: i64) -> impl Iterator<Item = (usize, Fx, Fx)> + '_ {
         let k = g * (self.w * self.h) as usize + (y * self.w + x) as usize;
-        &self.items[self.start[k] as usize..self.start[k + 1] as usize]
+        let span = self.start[k] as usize..self.start[k + 1] as usize;
+        self.items[span.clone()].iter().zip(&self.at[span]).map(|(&j, &(ux, uy))| (j as usize, ux, uy))
     }
 
-    /// Calls `f` with every unit of side `human` that may lie within `reach` of `(x, y)`
-    /// (each once; the caller checks the true distance). Exact only for a grid built with
-    /// no slack, as `fire`'s is.
-    pub(super) fn near(&self, human: bool, x: Fx, y: Fx, reach: Fx, mut f: impl FnMut(usize)) {
+    /// Calls `f` with every unit of side `human` that may lie within `reach` of `(x, y)`, and
+    /// its position as the grid holds it (each once; the caller checks the true distance).
+    /// Exact only for a grid built with no slack, as `fire`'s is.
+    pub(super) fn near(&self, human: bool, x: Fx, y: Fx, reach: Fx, mut f: impl FnMut(usize, Fx, Fx)) {
         let r = reach.steps();
         let (x, y) = (x.steps(), y.steps());
         let (ax, bx) = (self.index(x - r, self.x0, self.w), self.index(x + r, self.x0, self.w));
@@ -136,8 +153,8 @@ impl Grid {
             }
             for cy in ay..=by {
                 for cx in ax..=bx {
-                    for &j in self.cell_units(g, cx, cy) {
-                        f(j as usize);
+                    for (j, ux, uy) in self.cell(g, cx, cy) {
+                        f(j, ux, uy);
                     }
                 }
             }
@@ -145,7 +162,8 @@ impl Grid {
     }
 
     /// The least `(key(j), j)` over the units `j` of side `human`, where `key` is a unit's
-    /// distance² from `(x, y)` scaled by `scale(group)` (`Sq::scaled`, as `seen2`). Rings
+    /// distance² from `(x, y)` (where it is, [`Grid::moved`]) scaled by `scale(group)`
+    /// (`Sq::scaled`, as `seen2`). Rings
     /// of cells outward from `(x, y)`'s, until no unit beyond can match the best so far.
     pub(super) fn nearest(
         &self,
@@ -153,7 +171,6 @@ impl Grid {
         x: Fx,
         y: Fx,
         scale: impl Fn(bool) -> Fx,
-        key: impl Fn(usize) -> i128,
     ) -> Option<(i128, usize)> {
         let (px, py) = (x.steps(), y.steps());
         let (mx, my) = (self.index(px, self.x0, self.w), self.index(py, self.y0, self.h));
@@ -166,8 +183,8 @@ impl Grid {
             let k = scale(g == BIG);
             let mut mine: Option<(i128, usize)> = None;
             let visit = |cx: i64, cy: i64, mine: &mut Option<(i128, usize)>| {
-                for &j in self.cell_units(g, cx, cy) {
-                    let c = (key(j as usize), j as usize);
+                for (j, ux, uy) in self.cell(g, cx, cy) {
+                    let c = (((x - ux).sq() + (y - uy).sq()).scaled(k), j);
                     if mine.is_none_or(|m| c < m) {
                         *mine = Some(c);
                     }

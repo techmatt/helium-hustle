@@ -414,13 +414,13 @@ fn conditional_logic_opens_the_basic_gauges_grouped() {
             .readings
             .iter()
             .filter(|x| x.group == Some("Buildings owned"))
-            .map(|x| x.item.clone().unwrap())
+            .map(|x| (*x.item).clone().unwrap())
             .collect()
     };
     assert_eq!(owned(&g), ["Data Center", "Solar Panel"], "only buildings owned this career");
     assert!(!groups.contains(&Some("Ideology rank")) && !groups.contains(&Some("Demand")));
     for x in &v.readings {
-        assert!(!x.reading.researched(), "{} is Process Telemetry's", x.label);
+        assert!(!x.reading.researched(), "{} is Process Telemetry's", *x.label);
     }
     // A building owned once this career stays on offer after it is sold.
     g.career.owned_buildings.insert("excavator".into());
@@ -655,7 +655,7 @@ fn the_researched_readings_open_with_process_telemetry() {
     let r = rules();
     let mut g = game(&r);
     let read = |g: &GameState, what: Reading| programs::reading(&r, g, &what);
-    let offered = |g: &GameState| r.view(g).readings.iter().map(|x| x.label.clone()).collect::<Vec<_>>();
+    let offered = |g: &GameState| r.view(g).readings.iter().map(|x| (*x.label).clone()).collect::<Vec<_>>();
     // Energy per day is a basic gauge since 295: open with `if`, research or not.
     let energy = || Reading::PerDay { resource: "energy".into() };
     let rate = one(clause(energy(), Cmp::Lt, "0"));
@@ -779,7 +779,7 @@ fn telemetry_reads_the_new_gauges() {
     let mut g = game(&r);
     g.career.flags.insert(crate::modules::research::PROGRAM_READINGS_FLAG.into());
     let read = |g: &GameState, what: Reading| programs::reading(&r, g, &what);
-    let labels = r.view(&g).readings.iter().map(|x| x.label.clone()).collect::<Vec<_>>();
+    let labels = r.view(&g).readings.iter().map(|x| (*x.label).clone()).collect::<Vec<_>>();
     assert!(labels.iter().any(|l| l == "Solar Panel owned") && labels.iter().any(|l| l == "Run day"));
     assert!(!labels.iter().any(|l| l == "Year" || l == "Speculators"), "Act 1: no calendar; no adversaries panel");
     assert_eq!(

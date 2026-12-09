@@ -99,7 +99,7 @@ fn get(g: &GameState, who: &str) -> Adversary {
 }
 
 fn entry<'a>(g: &'a mut GameState, who: &str) -> &'a mut Adversary {
-    g.career.adversaries.entry(who.to_string()).or_default()
+    crate::state::slot(&mut g.career.adversaries, who)
 }
 
 /// The adversary's Attention now.
