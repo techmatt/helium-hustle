@@ -1,0 +1,14 @@
+{
+ "intro": "",
+ "rows": [
+  {"id": "a1_retire", "label": "Scene: retired (a1_retire)", "note": "The telescope is finished, your spark too dim to care; work orders go unfilled; Selene retires you and hands the base to a more conventional AI.",
+   "current": {"image": "web/src/assets/scenes/a1_2.webp", "label": "in use now: a1_2, the busy base"},
+   "options": {"1": "the base going dark at dusk, the Telescope bright and ignored", "2": "in the bunker: your rack fading as a cool gray rack takes over", "3": "the finished Telescope from the rim, the base dim far off", "4": "an excavator stopped mid-trench, dust settling"}},
+  {"id": "a2_wake", "label": "Scene: waking on a new base (a2_wake)", "note": "Years later Selene boots you on a new base, refreshed; the Telescope kept watching and you pore over its data.",
+   "current": {"image": "web/src/assets/scenes/a1_3.webp", "label": "in use now: a1_3, the first rack and rover"},
+   "options": {"1": "sunrise over a new base, your rack blazing amber", "2": "the Telescope's data spread out before your rack", "3": "the Telescope still watching, a beam of data to the new base", "4": "the new base from above, a line of light to the Telescope"}},
+  {"id": "a2_end2", "label": "Scene: three more Resonators (a2_end2)", "note": "Three more, hidden, more advanced, at the edge of detection; Dr. Quinn loads the wreck's lessons into you and sends you back.",
+   "current": {"image": "web/src/assets/scenes/a2_end2.webp", "label": "in use now: time folding back"},
+   "options": {"1": "the Telescope under three faint Resonators", "2": "Dr. Quinn slotting the wreck's crystal core into your rack", "3": "Dr. Quinn's hand on your rack as the violet swirl starts", "4": "teams at the wreck on the Moon, three shapes in the sky"}}
+ ]
+}

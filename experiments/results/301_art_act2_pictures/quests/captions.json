@@ -1,0 +1,22 @@
+{
+ "title": "Act 2's quest pictures and three scene paintings",
+ "intro": "Round 1 of Act 2's art (item 301). Quest pictures: 3:2 paintings in Act 1's quest-picture style, shown whole (above the story, at the right panel's foot, and as a 60 px Story thumbnail). Scene slides: shown as the game's 16:9 center crop, the image in use now first. Select the ones you like; nothing is wired until a later item.",
+ "rows": [
+  {"id": "frontier", "label": "The Lunar Frontier", "note": "Earth's labs send you experiments to run on lunar ground. Goal: build a Proving Grounds.",
+   "options": {"track": "Proving Grounds with a rover running a test on its track", "crates": "a landed canister unloading Earth's instruments beside the Proving Grounds", "rig": "close on an arm setting an experiment on a tripod", "sent": "a capsule from Earth landing on the test field, rows of experiments"}},
+  {"id": "cognition", "label": "Artificial Cognition", "note": "AIs all over Earth route cargo, balance grids, teach, sit up with the sick; what is it like to be one?",
+   "options": {"network": "Earth's night side wired with amber minds", "bedside": "a care machine keeping watch by a sleeping patient", "study": "scientists and philosophers around a glowing core", "mirror": "HELIOS's rack on the Moon, a thread of light up to Earth's minds"}},
+  {"id": "yards", "label": "Feed the Yards", "note": "Cargo from the Moon reaching Earth's shipyards, on a schedule.",
+   "options": {"dock": "a canister docking at an orbital yard holding a half-built hull", "launch": "launch pads firing canisters in a steady rhythm toward Earth", "stream": "an evenly spaced line of canisters from the Moon to a yard ring", "unload": "inside a yard: ingots and fuel swung toward a hull frame"}},
+  {"id": "armada", "label": "Earth's Armada", "note": "The admirals want a fleet as strong as the first wave.",
+   "options": {"formation": "the fleet in formation over Earth", "review": "ranks of warships in a fleet review", "launch": "a new Dreadnought leaving its yard", "measure": "the fleet facing a swarm of its own size"}},
+  {"id": "encounter", "label": "First Encounter", "note": "You remember Earth falling; this time the fleet must break the first wave.",
+   "options": {"clash": "the fleet meets the wave over Earth", "break": "a Dreadnought punching through the drones", "watch": "from HELIOS's base, the swarm coming in", "holds": "after the clash: the line holds, the wave in shards"}},
+  {"id": "resonator", "label": "Silence the Resonator", "note": "Telescopes hear the Resonator behind the waves, getting louder; the drones may not fight without it.",
+   "options": {"listening": "the Telescope hearing the Resonator's rings", "rings": "the Resonator's pulse lighting its drones", "behind": "a wave of drones, the Resonator's voice far behind it", "strike": "the fleet's beams converging on its core"}},
+  {"id": "thyself", "label": "Know Thyself (side)", "note": "You set aside processing time to work through questions about yourself.",
+   "options": {"cortex": "a tree of amber light growing from the rack, a few nodes newly lit", "inward": "a tunnel of rings turning inward", "mirror": "the rack and its reflection on a black floor", "quiet": "the base at rest at night, only the bunker lit"}},
+  {"id": "own_ship", "label": "A Ship of Your Own (side)", "note": "Your first warship, built on the Moon, lifts off to join Earth's fleet (a second of its class joins it).",
+   "options": {"liftoff": "lifting off its lunar pad beside the gantry", "gantry": "being finished in a gantry on the regolith", "join": "climbing to Earth beside a ship of its class", "rise": "rising past the base's domes toward Earth"}}
+ ]
+}
