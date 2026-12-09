@@ -20,6 +20,7 @@ implemented: [docs/rules/](docs/rules/README.md).
 | `crates/hh-core` | The rules engine (CLAUDE.md, *Engine rules*). |
 | `crates/hh-sim` | Native CLI: runs seeds, replays records, and plays careers with the sim agents ([docs/simulator.md](docs/simulator.md), [docs/agents.md](docs/agents.md)). |
 | `crates/hh-wasm` | wasm-bindgen bindings for `web/`, JSON in and out (with `hh-sim`'s library, for the debug autopilot, the live autoplayer and the play record every career keeps). |
+| `crates/hh-farm` | The farm's wasm bundle: a read's careers on conductor's remote workers, `hh-sim farm`'s code ([docs/farming.md](docs/farming.md)). |
 | `crates/xtask` | The test runner behind `cargo test-fast`, `test-all` and `test-slow` (*Build and test*). |
 | `web/` | The browser UI ([web/README.md](web/README.md)). `web/src/engine.ts` mirrors hh-core's `View` by hand, and hh-sim reads view fields the page doesn't: grep both before dropping or renaming one. |
 | `configs/` | Game configs: modules, variants and every tunable number. `configs/sim/`: the simulator's data. |
@@ -32,9 +33,11 @@ implemented: [docs/rules/](docs/rules/README.md).
 | `art/` | Generated art and picker images, never committed: a link to the main checkout's `art/`, itself a junction into the project's Drive home, `C:\Code\gdrive-sync\helium-hustle\art\`. The shared draw (Codex CLI) and picker scripts: [scripts/art/](scripts/art/README.md), each round's recipe in its item's `experiments/results/<item>/`; a picker is `art/pickers/<round>/manifest.json`. What ships is `web/src/assets/` ([web/README.md](web/README.md), *Theme*). Finished and rejected rounds move to `C:\Code\gdrive-sync\helium-hustle\archive\` at the same relative path. |
 | `out/` | Scratch and run output, git-ignored. |
 
-**One wasm build**, `web/src/wasm/` (git-ignored), by `node web/scripts/build-wasm.mjs`, which
+**One wasm build for the page**, `web/src/wasm/` (git-ignored), by `node web/scripts/build-wasm.mjs`, which
 skips the build when its inputs are unchanged ([web/README.md](web/README.md)). The page,
-`scripts/wasm-smoke.mjs` (the parity check) and `scripts/wasm-speed.mjs` all load it.
+`scripts/wasm-smoke.mjs` (the parity check) and `scripts/wasm-speed.mjs` all load it. The
+farm's bundle (`crates/hh-farm`) is conductor's to build, into its own folder
+([docs/farming.md](docs/farming.md)).
 
 ## Toolchain
 

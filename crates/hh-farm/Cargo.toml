@@ -1,0 +1,15 @@
+[package]
+name = "hh-farm"
+description = "The farm's wasm bundle: a read's careers in a browser tab, for conductor's remote workers (hh_sim::farm)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+hh-sim.workspace = true
+serde_json.workspace = true
+wasm-bindgen.workspace = true

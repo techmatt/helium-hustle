@@ -141,6 +141,11 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   missing (Bootstrap as the career flag, Process Telemetry as its flag, so never re-bought);
   Cortex setups written straight into the library; the generalist plays live to Act 2;
   `--reference` is the plain generalist (`--granted` gives it the new start's unlocks).
+- **Tuning items farm their careers (Matt, 2026-12-09; 308).** A read of independent careers
+  runs through `farm-seeds` on the remote workers, not as local batches
+  ([farming.md](../farming.md)). *Executor defaults (308, until Matt rules):* farmed files come
+  from `configs/` and `experiments/results/*/farm/` only; a record and `--table` leave out each
+  career's wall time, so a farmed table equals the local one less that token.
 - **Warning checks.** Surfaced, never gating; which are on: `scripts/warning_checks.py`'s docstring.
 - **Judge paused (Matt, 2026-11-27).** The judge's M2-M14 lines and run 1's length bands
   (ticks and real minutes) for author and casual are off (`judge.paused` in

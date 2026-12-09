@@ -61,6 +61,14 @@ cuts a clearly losing batch short. Drop-one and combination scripts (`dropone.py
 tells apart only effects of about 0.05 in the mean wave-1 ratio, since intel and the ships
 drawn move a timeline's ratio by ±0.3.
 
+**Farmed** (308, [farming.md](farming.md); revision 112, the laptop's tab with 8 cores beside the
+main box's 6 slots): 12 seeds × 8 timelines in 25 s (shipped set) and 70 s (`--reference`),
+against 89 s and 211 s locally on 3 threads. A career on the laptop's wasm ~15 s (set) and
+~57 s (reference), native with the 6 slots busy ~23 s and ~66 s; `timelines --timelines 2`
+~14 s and ~10 s (12 seeds ~18 s farmed, 37 s locally three at a time). The first farm of
+each commit (a doc-only one too) waits for the bundle's build, ~100 s cold, ~36 s warm, up to
+90 s: farm a batch of reads after one commit; a read under a minute locally loses then.
+
 **An adversary's cost to the player's fleet** (307): `hh-sim timelines --json` gives each
 timeline's `fleet` (`player_made`: the fleet less Earth's own yards, [simulator.md](simulator.md)),
 `runs_land` and `atlas`; an arm off is `--set attention.KEY=...` or a config copy. A

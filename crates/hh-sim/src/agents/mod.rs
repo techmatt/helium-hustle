@@ -420,15 +420,9 @@ fn read_plan(name: &str) -> Result<plan::Plan, String> {
     serde_json::from_str(&text).map_err(|e| format!("plan={name}: {e}"))
 }
 
-/// A `loadout=<path>` knob's file (native only).
-#[cfg(not(target_arch = "wasm32"))]
+/// A `loadout=<path>` knob's file (from disk, or the farm's tree in a farm run).
 fn read_loadout(path: &str) -> Result<String, String> {
-    std::fs::read_to_string(path).map_err(|e| format!("loadout={path}: {e}"))
-}
-
-#[cfg(target_arch = "wasm32")]
-fn read_loadout(path: &str) -> Result<String, String> {
-    Err(format!("loadout={path}: native only"))
+    crate::files::read(path).map_err(|e| format!("loadout={e}"))
 }
 
 /// Every sim player's fixed hand on pads (the golden script, `hh_core::driver`,

@@ -1,0 +1,68 @@
+# Farming a read
+
+A read of many independent careers (a `handsfree` batch, `timelines` careers on several seeds)
+runs through conductor's `farm-seeds`, which spreads its seeds over the remote workers Matt has
+joined (a browser tab on the laptop) and the main box. The table is the one a local run prints,
+less each career's wall time. The contract is `[remote]` in the control folder's
+`conductor.toml` (conductor's `docs/remote-workers.md`, *The project contract*); this page is
+the repo's side of it (308).
+
+## How a tuning item farms a read
+
+1. Put any candidate files the read uses (a program set, a trial config, a `loadout=` or
+   `plan=` file) under `experiments/results/<item>/farm/`, and **commit**: the farm builds and
+   runs the committed tree (`pin`), and a worker reads only the farm's file tree (below).
+2. Farm the seeds, the read's own arguments after the output file, without seeds or threads:
+
+   ```sh
+   farm-seeds 1 6 out/<item>/set.jsonl handsfree --timelines 8 --programs experiments/results/<item>/farm/set
+   farm-seeds 1 6 out/<item>/ref.jsonl handsfree --timelines 8 --reference
+   farm-seeds 4031 8 out/<item>/tl.jsonl timelines --timelines 3 --knobs ships=4
+   ```
+
+   Its last stderr line says where the shards ran. `farm-seeds --at <commit> …` farms another
+   commit (a paired read's old side); `--native-only` keeps a job off the browsers.
+3. Print the table: `hh-sim farm --table out/<item>/set.jsonl`. For handsfree that is each
+   seed's report and the mean-score line, as `hh-sim handsfree --seeds 1,...,6` prints them, so
+   a reader of that text (296's `summ.py`) reads it unchanged, except a reader of the wall times
+   (296's `speed.py`), which finds none. `timelines --json` records carry
+   each career as `career` (its `wall_s` 0): read the JSON lines directly.
+
+Seeds are spent as in any read: a fresh read takes them from the ledger ([seeds.md](seeds.md)).
+A read that needs every seed's score at once (`handsfree --stop-losing`) can't farm.
+
+## The command
+
+`hh-sim farm [--threads T] READ [its options] --seed F --games C [--out O]` plays seeds
+F .. F + C of READ (`timelines` or `handsfree`, with any of their options but seeds), one career
+a seed, and writes a JSON line a seed in seed order: `seed`, `cmd`, `text` (the seed's text as
+the plain command prints it, less the wall time), and for handsfree `score`, `cap` (the no-win
+score) and `length` (the mean line's). `--threads` spreads the careers natively; the bytes are
+the same on any count. `hh-sim farm --table FILE` prints the read; `hh-sim farm --fingerprint`
+the native reference: rules revision, content hash, the file tree's hash, and the hashes of a
+short generalist career and a short program career (~1 s).
+
+**The file tree** (`crates/hh-sim/src/files.rs`): in a farm run every file a career reads
+(`--config`, `--programs`, `loadout=`, `plan=`, the strategies) comes from the `.json` and `.txt`
+files under `configs/` and `experiments/results/*/farm/`, natively walked from disk, in wasm
+the copy the bundle was built with. A path outside it fails on every worker alike.
+
+**The wasm bundle** (`crates/hh-farm`, built by `node scripts/farm/build.mjs BUNDLE`, ~1-2 min):
+`farm.mjs` (`init()`, `fingerprint()`, `run(first, count, args)`, `engine()`), the wasm, and
+`files.mjs`, the tree. A panic prints its message to the console before wasm's `unreachable`.
+`node scripts/farm/run.mjs BUNDLE FIRST COUNT OUT [--fingerprint] -- READ...` plays a shard in
+Node: its bytes equal `hh-sim farm`'s for the same range.
+
+## Shard sizes and cost
+
+`[remote]` sets `shard_seeds` (one career a shard) and `seed_seconds` (the size check that
+keeps a small job local, and the first rate guess); the planner owns both.
+
+- **A job of no more shards than the main box's slots** (`main_slots`) can stay whole on the
+  main box: placement gives a shard to the slot expected to finish it first, by the rates it
+  has measured. A read sized past that reaches the laptop.
+- **The first farm of a commit** builds the bundle first; the main box waits a while for it,
+  then starts alone. Later jobs on that commit start at once.
+
+What a career and a farmed read cost: [experiments-costs.md](experiments-costs.md); 308's proof
+read and its tables: `experiments/results/308_farm_careers/`.

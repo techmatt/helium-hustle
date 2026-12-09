@@ -227,8 +227,12 @@ impl File {
     }
 
     /// The file on disk (native; one that does not parse is an error), else the built-in
-    /// copy.
+    /// copy. A farm run reads its tree's copy (files.rs), as every worker does.
     pub fn read() -> Result<File, String> {
+        if crate::files::current().is_some() {
+            let text = crate::files::read(PATH)?;
+            return File::parse(&text).map_err(|e| format!("{PATH}: {e}"));
+        }
         #[cfg(not(target_arch = "wasm32"))]
         {
             let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").join(PATH);

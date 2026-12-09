@@ -76,7 +76,8 @@ fn bad_input_is_a_usage_error() {
         // The removed commands and options are unknown (200: the plain author's plan
         // search, and axes' --handoff).
         vec!["search", "--tier", "medium"],
-        vec!["farm", "--fingerprint"],
+        // The farm (308) plays timelines and handsfree reads only.
+        vec!["farm", "battle", "--seed", "1", "--games", "1"],
         vec!["axes", "--fixed"],
         vec!["axes", "--fresh", "--handoff"],
     ] {

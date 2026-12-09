@@ -85,6 +85,12 @@ Commands, times and a fresh worktree's first steps: README, *Build and test*.
   before/after reads) and other sweeps. A before/after read (against main, another commit, or
   new rules with old agents) builds its other side with `python scripts/baseline.py`
   (docs/experiments.md, *Reads against another revision*).
+- **Farm a read of many careers** (`handsfree` batches, `timelines` on several seeds) through
+  `farm-seeds`, never as local batches: commit, `farm-seeds F N out/<item>/r.jsonl handsfree
+  --timelines 8 …` (the read's options, no seeds or threads), then `hh-sim farm --table` for the
+  local run's table less its wall times. Each commit's first farm waits for its wasm bundle:
+  farm a batch of reads after one commit. Candidate files go under `experiments/results/<item>/farm/`; the other side
+  of a paired read farms with `farm-seeds --at <commit>` (308 on): [docs/farming.md](docs/farming.md).
 - **Rebuild `hh-sim` before a read after editing `content/`, `scenarios/` or
   `configs/battle.json`:** `hh-core` embeds them (README, *Layout*).
 - **Background any step over ~30 seconds** (builds, tests, sims, servers) and wait on the real

@@ -60,8 +60,8 @@ split from [sim.md](sim.md) (188).
   Its boredom tool and Promote each have an off switch (`tool=0`, `promote=0`). *Defaults
   (199, 200, open):* one strategy choice for the least-paid cost (`goal_from`); research for
   the runs after is one strategy choice (`learn`), chosen only by the career score. *199:*
-  the old stack (arc-plan search, oracle, old skilled players, `size.py`, the farm, the
-  rollout code) is removed; *200:* so are the plain author, its tier plans and their search.
+  the old stack (arc-plan search, oracle, old skilled players, `size.py`, the search's farm (308
+  rebuilt a farm for careers, [sim.md](sim.md)), the rollout code) is removed; *200:* so are the plain author, its tier plans and their search.
 - **The planner (Matt, 2026-11-30; 188).** A good player is the goal: earlier guidance
   ("players run plans; a search finds the plans", below, and the view-only rule,
   [sim.md](sim.md) *View*) does not constrain the planner. Sim players read the content

@@ -114,27 +114,13 @@ pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> 
     Ok((p, startup))
 }
 
-/// No folder to read in wasm (295: `run` calls this on every target, so the wasm build
-/// needs it to exist).
-#[cfg(target_arch = "wasm32")]
+/// Reads a set's folder: every `*.txt`, exactly one marked `@startup` (from the farm's
+/// tree in a farm run, `files.rs`).
 pub fn read_set(dir: &str) -> Result<Set, String> {
-    Err(format!("{dir}: no files to read in wasm"))
-}
-
-/// Reads a set's folder: every `*.txt`, exactly one marked `@startup`.
-#[cfg(not(target_arch = "wasm32"))]
-pub fn read_set(dir: &str) -> Result<Set, String> {
-    let mut files: Vec<_> = std::fs::read_dir(dir)
-        .map_err(|e| format!("{dir}: {e}"))?
-        .filter_map(|e| e.ok().map(|e| e.path()))
-        .filter(|p| p.extension().is_some_and(|x| x == "txt"))
-        .collect();
-    files.sort();
+    let files = crate::files::texts_in(dir)?;
     let mut programs = Vec::new();
     let mut first = None;
-    for f in files {
-        let name = f.file_stem().and_then(|s| s.to_str()).unwrap_or_default().to_string();
-        let text = std::fs::read_to_string(&f).map_err(|e| format!("{}: {e}", f.display()))?;
+    for (name, text) in files {
         let (p, startup) = parse_program(&name, &text)?;
         if startup {
             if first.is_some() {
@@ -896,10 +882,12 @@ fn join<T: std::fmt::Display>(xs: impl IntoIterator<Item = T>) -> String {
 
 /// The per-timeline table and the score lines.
 /// One career's report. `set` is `None` for `--reference` (the generalist's own play: no
-/// hand-over, no programs' length).
-pub fn report(r: &Rules, c: &Result1, set: Option<&Set>, quiet: bool) -> String {
+/// hand-over, no programs' length). `timed`: the career's wall time on its first line (the
+/// farm's records leave it out: no two machines reproduce it).
+pub fn report(r: &Rules, c: &Result1, set: Option<&Set>, quiet: bool, timed: bool) -> String {
     let mut t = String::new();
     if !quiet {
+        let wall = if timed { format!(", {:.1}s", c.wall_s) } else { String::new() };
         let handed = match (c.start, set.is_some()) {
             (Some((tick, tl)), true) => {
                 format!("hand-over at tick {tick} (timeline {tl}), granted [{}]", c.granted.join(", "))
@@ -913,10 +901,9 @@ pub fn report(r: &Rules, c: &Result1, set: Option<&Set>, quiet: bool) -> String 
         // Open, not built: under the new start Bootstrap is granted at the hand-over.
         let _ = writeln!(
             t,
-            "seed {}: {} ticks, {:.1}s; {handed}; Bootstrap open {}",
+            "seed {}: {} ticks{wall}; {handed}; Bootstrap open {}",
             c.seed,
             c.ticks,
-            c.wall_s,
             c.bootstrap.map_or("never".to_string(), |(tl, run)| format!("from timeline {tl}, run {run}"))
         );
         for l in &c.runs {
@@ -1057,8 +1044,85 @@ fn length_text(set: Option<&Set>) -> String {
     }
 }
 
+/// A read's mean-score line (more than one seed), as `run` prints it and the farm's table
+/// (`farm.rs`) after the same careers.
+pub fn mean_line(scores: &[u32], cap: u32, length: &str) -> String {
+    let mean = scores.iter().map(|&s| f64::from(s)).sum::<f64>() / scores.len() as f64;
+    format!("mean score {mean:.2} over {} seeds (a career with no win counts {cap}); {length}\n", scores.len())
+}
+
+/// A `handsfree` read: its options, parsed, and what they load.
+pub struct Read {
+    pub seeds: Vec<u64>,
+    /// `--seed` or `--seeds` given (the farm names its own).
+    pub seeds_given: bool,
+    pub threads: usize,
+    pub threads_given: bool,
+    pub quiet: bool,
+    pub set: Set,
+    pub config: hh_core::Config,
+    pub rules: Rules,
+    pub opts: Opts,
+}
+
+impl Read {
+    /// The set, unless `--reference` (the generalist's own play).
+    pub fn shown_set(&self) -> Option<&Set> {
+        (!self.opts.reference).then_some(&self.set)
+    }
+
+    /// The score lines' length text.
+    pub fn length(&self) -> String {
+        length_text(self.shown_set())
+    }
+
+    /// A career's score: the timeline of its win, else `want + 1`.
+    pub fn score(&self, c: &Result1) -> u32 {
+        c.won().unwrap_or(self.opts.want + 1)
+    }
+}
+
 pub fn run(args: &[String]) -> Result<String, Fail> {
+    let Some(r) = parse(args)? else { return Ok(USAGE.into()) };
+    let (seeds, want, opts) = (&r.seeds, r.opts.want, &r.opts);
+    let results: Vec<Result<Result1, String>> =
+        crate::pool::par_map(seeds.len(), r.threads, |j| career(&r.config, seeds[j], &r.set, opts));
+    let mut t = String::new();
+    let mut scores = Vec::new();
+    let mut stopped = Vec::new();
+    for c in results {
+        let c = c.map_err(Fail::Check)?;
+        if c.stopped {
+            stopped.push(c.seed);
+            let n = c.falls.len();
+            let s = if n == 1 { "" } else { "s" };
+            let _ = writeln!(t, "seed {}: stopped by --stop-losing after {n} timeline{s} ended", c.seed);
+            continue;
+        }
+        scores.push(r.score(&c));
+        t.push_str(&report(&r.rules, &c, r.shown_set(), r.quiet, true));
+    }
+    if let Some(x) = opts.stop_losing.as_ref().filter(|x| x.stopped()) {
+        let _ = writeln!(
+            t,
+            "stopped by --stop-losing {}: the mean score is at least {:.2} over {} seeds; seeds {} cut short or not begun",
+            x.bar,
+            x.mean(),
+            seeds.len(),
+            join(&stopped)
+        );
+        return Ok(t);
+    }
+    if seeds.len() > 1 {
+        t.push_str(&mean_line(&scores, want + 1, &r.length()));
+    }
+    Ok(t)
+}
+
+/// `handsfree`'s options, the set and config loaded; `None` for `help`.
+pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     let (mut seeds, mut want, mut threads, mut quiet, mut trace) = (vec![1u64], 20u32, 1usize, false, false);
+    let (mut seeds_given, mut threads_given) = (false, false);
     let (mut reference, mut old_start, mut granted) = (false, false, false);
     let mut config_path = BASELINE.to_string();
     let mut without: Vec<String> = Vec::new();
@@ -1069,10 +1133,10 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
         let num = |v: &str| v.trim().parse::<u64>().map_err(|_| Fail::Usage(format!("{a}: not a number: {v}")));
         match a.as_str() {
-            "--seed" => seeds = vec![num(&val()?)?],
-            "--seeds" => seeds = val()?.split(',').map(num).collect::<Result<_, _>>()?,
+            "--seed" => (seeds, seeds_given) = (vec![num(&val()?)?], true),
+            "--seeds" => (seeds, seeds_given) = (val()?.split(',').map(num).collect::<Result<_, _>>()?, true),
             "--timelines" => want = num(&val()?)? as u32,
-            "--threads" => threads = num(&val()?)?.max(1) as usize,
+            "--threads" => (threads, threads_given) = (num(&val()?)?.max(1) as usize, true),
             "--programs" => dir = val()?,
             "--quiet" => quiet = true,
             "--trace" => trace = true,
@@ -1091,7 +1155,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                         .ok_or_else(|| Fail::Usage(format!("{a}: not a number: {v}")))?,
                 )
             }
-            "help" | "--help" => return Ok(USAGE.into()),
+            "help" | "--help" => return Ok(None),
             s => return usage(format!("handsfree: unknown argument {s}")),
         }
     }
@@ -1124,45 +1188,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     let rules = Rules::new(&config).map_err(Fail::Check)?;
     let stop_losing = stop_bar.map(|bar| Arc::new(StopLosing::new(bar, &seeds)));
     let opts = Opts { want, max_ticks: 4_000_000, trace, reference, start, without, stop_losing };
-    let results: Vec<Result<Result1, String>> =
-        crate::pool::par_map(seeds.len(), threads, |j| career(&config, seeds[j], &set, &opts));
-    let mut t = String::new();
-    let mut scores = Vec::new();
-    let mut stopped = Vec::new();
-    for r in results {
-        let c = r.map_err(Fail::Check)?;
-        if c.stopped {
-            stopped.push(c.seed);
-            let n = c.falls.len();
-            let s = if n == 1 { "" } else { "s" };
-            let _ = writeln!(t, "seed {}: stopped by --stop-losing after {n} timeline{s} ended", c.seed);
-            continue;
-        }
-        scores.push(c.won().unwrap_or(want + 1));
-        t.push_str(&report(&rules, &c, (!reference).then_some(&set), quiet));
-    }
-    if let Some(x) = opts.stop_losing.as_ref().filter(|x| x.stopped()) {
-        let _ = writeln!(
-            t,
-            "stopped by --stop-losing {}: the mean score is at least {:.2} over {} seeds; seeds {} cut short or not begun",
-            x.bar,
-            x.mean(),
-            seeds.len(),
-            join(&stopped)
-        );
-        return Ok(t);
-    }
-    if seeds.len() > 1 {
-        let mean = scores.iter().map(|&s| f64::from(s)).sum::<f64>() / scores.len() as f64;
-        let _ = writeln!(
-            t,
-            "mean score {mean:.2} over {} seeds (a career with no win counts {}); {}",
-            scores.len(),
-            want + 1,
-            length_text((!reference).then_some(&set))
-        );
-    }
-    Ok(t)
+    Ok(Some(Read { seeds, seeds_given, threads, threads_given, quiet, set, config, rules, opts }))
 }
 
 #[cfg(test)]

@@ -24,6 +24,10 @@ $S handsfree --config out/me/cfg.json          # another config (an ablation of 
 $S handsfree --seeds 1,2,3,4,5,6 --stop-losing 4 # stop once the mean score can't be 4 or less
 ```
 
+A batch of seeds farms to the remote workers (308): `farm-seeds 1 6 out/<item>/r.jsonl
+handsfree --timelines 8`, then `$S farm --table out/<item>/r.jsonl` prints this output less the
+wall times; a candidate set farms from `experiments/results/<item>/farm/` ([farming.md](farming.md)).
+
 `--stop-losing MEAN` (305, off by default) saves a batch's time on a set that is clearly
 losing: each seed's best possible score so far (1 before its career begins, the timeline
 after its last ended while it plays) is kept, and once their mean is above MEAN every career

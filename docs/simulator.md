@@ -49,8 +49,14 @@ one thread an arrival of 200 ships takes ~0.07 s, of 1,000 ~0.2 s (262). Drivers
 
 Each command refuses an option it doesn't read (`hh-sim help` lists each one's; `battle` and
 `timelines` keep theirs in `hh-sim <command> help`). Documented elsewhere: `checkpoints`
-([checkpoints.md](checkpoints.md)), `generalist` ([agents.md](agents.md)) and `handsfree`
-([handsfree.md](handsfree.md)).
+([checkpoints.md](checkpoints.md)), `generalist` ([agents.md](agents.md)), `handsfree`
+([handsfree.md](handsfree.md)) and `farm` ([farming.md](farming.md)).
+
+**A read of many careers farms** (308): `farm-seeds 1 6 out/<item>/r.jsonl handsfree
+--timelines 8`, then `hh-sim farm --table out/<item>/r.jsonl` prints the local run's table,
+less its wall times.
+`timelines` reads farm the same way; candidate files go under `experiments/results/<item>/farm/`,
+committed first. The recipe, the records and the file tree: [farming.md](farming.md).
 
 ## Measuring play
 

@@ -588,7 +588,38 @@ pub fn career_sending(
     })
 }
 
+/// A `timelines` read: its options, parsed and checked (the seed is `run`'s; the farm
+/// plays a range of them, `farm.rs`).
+pub struct Read {
+    pub seed: u64,
+    pub want: u32,
+    pub max_ticks: u64,
+    pub player: String,
+    pub config: hh_core::Config,
+    pub spec: String,
+    pub json: bool,
+    pub send: Option<Send>,
+}
+
+impl Read {
+    /// One seed's career. A bad spec (an unknown knob) is bad input, found before it plays.
+    pub fn play(&self, seed: u64) -> Result<Career, Fail> {
+        agents::build(&self.spec, seed).map_err(Fail::Usage)?;
+        career_sending(&self.config, seed, &self.spec, self.want, self.max_ticks, self.send.clone()).map_err(Fail::Check)
+    }
+}
+
 pub fn run(args: &[String]) -> Result<String, Fail> {
+    let Some(r) = parse(args)? else { return Ok(USAGE.into()) };
+    let c = r.play(r.seed)?;
+    if r.json {
+        return Ok(serde_json::to_string_pretty(&c).expect("serializes"));
+    }
+    Ok(text(&r, &c, true))
+}
+
+/// `timelines`' options; `None` for `help`.
+pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     let (mut seed, mut want, mut max_ticks) = (1u64, 3u32, 2_000_000u64);
     let (mut player, mut ideology) = ("skilled".to_string(), "none".to_string());
     let (mut config, mut json) = (BASELINE.to_string(), false);
@@ -623,7 +654,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                 }
                 send = Some(Send { percent: p.parse().map_err(|_| bad())?, pg: n.parse().map_err(|_| bad())?, ticks });
             }
-            "help" | "--help" => return Ok(USAGE.into()),
+            "help" | "--help" => return Ok(None),
             s => return usage(format!("timelines: unknown argument {s}")),
         }
     }
@@ -650,14 +681,16 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         spec.push(if spec.contains(':') { ',' } else { ':' });
         spec.push_str(&k);
     }
-    // A bad spec (an unknown knob) is bad input, found before the career plays.
-    agents::build(&spec, seed).map_err(Fail::Usage)?;
-    let c = career_sending(&config, seed, &spec, want, max_ticks, send.clone()).map_err(Fail::Check)?;
-    if json {
-        return Ok(serde_json::to_string_pretty(&c).expect("serializes"));
-    }
+    Ok(Some(Read { seed, want, max_ticks, player, config, spec, json, send }))
+}
+
+/// A career's text report. `timed`: its wall time on the first line (the farm's records
+/// leave it out: no two machines reproduce it).
+pub fn text(r: &Read, c: &Career, timed: bool) -> String {
+    let (player, want, max_ticks, send) = (&r.player, r.want, r.max_ticks, &r.send);
     let mut t = String::new();
-    let _ = writeln!(t, "seed {} player {} ({}): {} ticks, {:.1}s", c.seed, player, c.agent, c.ticks, c.wall_s);
+    let wall = if timed { format!(", {:.1}s", c.wall_s) } else { String::new() };
+    let _ = writeln!(t, "seed {} player {} ({}): {} ticks{wall}", c.seed, player, c.agent, c.ticks);
     match c.year_2140 {
         Some((tick, n)) => {
             let _ = writeln!(t, "the calendar reached 2140 (the forum's year) at tick {tick}, timeline {n}");
@@ -838,5 +871,5 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             }
         }
     }
-    Ok(t)
+    t
 }
