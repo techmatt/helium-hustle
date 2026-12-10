@@ -8,6 +8,12 @@ license.workspace = true
 [lib]
 doctest = false
 
+# main.rs holds no tests (they are the lib's and tests/cli.rs): no empty harness (320).
+[[bin]]
+name = "hh-sim"
+path = "src/main.rs"
+test = false
+
 [dependencies]
 hh-core.workspace = true
 serde.workspace = true

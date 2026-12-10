@@ -8,6 +8,8 @@ license.workspace = true
 [lib]
 crate-type = ["cdylib", "rlib"]
 doctest = false
+# No tests here: no empty test harness to build and link for the lanes (320).
+test = false
 
 [dependencies]
 hh-sim.workspace = true

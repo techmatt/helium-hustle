@@ -3,8 +3,9 @@
 //!
 //!     cargo test-all [cargo test args] [-- test binary args]
 //!
-//! builds as `cargo test --no-run [--workspace] <cargo test args>` would (`--workspace`
-//! unless a package is named), then runs every test binary at once, each with
+//! builds as `cargo test --no-run [--workspace] --tests <cargo test args>` would
+//! (`--workspace` unless a package is named; `--tests` unless a target flag is given: no
+//! examples), then runs every test binary at once, each with
 //! `--include-ignored` (`--ignored` for `test-slow`, nothing for `test-fast`: the tests
 //! `cargo test --workspace` runs) and the test binary args. `cargo test` runs its binaries
 //! one after another, so its time is their sum; side by side a lane takes about as long as
@@ -80,6 +81,25 @@ fn main() {
     build.args(["test", "--no-run", "--message-format=json-render-diagnostics"]);
     if !names_package {
         build.arg("--workspace");
+    }
+    // `--tests` (320): the targets with tests (the libs, tests/ and any bin with `test` on),
+    // not the examples `cargo test` also builds: hh-sim's benches and probes, test-free, on
+    // the cold build's tail. Clippy's `--all-targets` still checks them.
+    const TARGETS: &[&str] = &[
+        "--lib",
+        "--bins",
+        "--bin",
+        "--tests",
+        "--test",
+        "--examples",
+        "--example",
+        "--benches",
+        "--bench",
+        "--all-targets",
+        "--doc",
+    ];
+    if !cargo_args.iter().any(|a| TARGETS.contains(&a.split('=').next().unwrap_or(""))) {
+        build.arg("--tests");
     }
     build.args(&cargo_args).stderr(Stdio::inherit());
     let built = build.output().unwrap_or_else(|e| {

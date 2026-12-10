@@ -5,7 +5,9 @@ What a read costs on this machine and the recipe for each kind of read. Split fr
 revision); the commands: [simulator.md](simulator.md).
 
 This machine, upper bounds: the ladder (5 players × 3 seeds, 20 retirements) about 19 s on
-6 threads; `balance` (4 careers) about 9 s. The
+6 threads; `balance` (4 careers) about 9 s, about as long in the test lanes' build
+(`target/debug/hh-sim.exe`, the warning check's since 320: 320 timed both at 21-22 s, an
+upper bound on a shared box with nothing beside it, the same output). The
 engine natively (`hh-sim speed`, 305): ~60,000 ticks a second plain on the golden game,
 ~1,480 with a view a tick. One thread (305): `timelines --seed 4031 --timelines 3` ~14.5 s, an
 arrival of 1,000 ships ~0.19 s. A program career's time is ~90% plain ticks; a generalist's

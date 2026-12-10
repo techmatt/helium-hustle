@@ -9,7 +9,8 @@ tripped check and `no warnings` when clean; always exits 0 (warnings never gate)
 
 Its output can run past a terminal tail (a balance line per missed target): write it to
 a file (`> out/<item>/warnings.txt`) and read that. After a Rust change it rebuilds the
-release hh-sim and the wasm before parity and balance: minutes, not seconds (267 saw ~11).
+test lanes' hh-sim (no release build since 320; seconds after `cargo test-fast`) and the
+wasm before parity and balance: a cold wasm build takes minutes.
 
 Checks:
 - parity: the golden game's fingerprint natively (`hh-sim golden`) and in wasm
@@ -34,7 +35,7 @@ Checks:
   never reached the ending (its `ended` false): qa stalled unnoticed from 071 to 082.
 - human (off unless `--human`): the human floor (Matt, 147): the skilled player behind a
   logged human on a run-1 milestone, main quest or first project. Runs `hh-sim vs-human
-  <log> --skilled` (release) over each log in the play-log folder (`HH_PLAYLOG_DIR`, else
+  <log> --skilled` (the test lanes' build) over each log in the play-log folder (`HH_PLAYLOG_DIR`, else
   the synced `C:\\Code\\gdrive-sync\\helium-hustle\\playlogs`, else `out/playlogs`) that has a
   play record and no accelerator, and surfaces its `warning: human floor:` lines. Each log
   plays a skilled career as long as the human's: minutes, so on request only.
@@ -245,6 +246,24 @@ def target_dir():
     return Path(t) if os.path.isabs(t) else ROOT / t
 
 
+_SIM = []
+
+
+def sim_exe(kind):
+    """hh-sim from the test lanes' build (320; `--profile test`, into target/debug): the
+    parity, balance and human checks share it with the tests and `set_golden.py`, so no
+    release build. Plays as release does, about as fast. None, warned under `kind`, if the
+    build fails."""
+    if not _SIM:
+        b = run(["cargo", "build", "-q", "--workspace", "--profile", "test", "--bin", "hh-sim"], timeout=1200)
+        ok = b.returncode == 0
+        _SIM.append(target_dir() / "debug" / ("hh-sim.exe" if os.name == "nt" else "hh-sim") if ok else None)
+        _SIM.append((b.stderr or b.stdout).strip().splitlines()[-1:])
+    if _SIM[0] is None:
+        warn(kind, f"hh-sim build failed: {_SIM[1]}")
+    return _SIM[0]
+
+
 def run(cmd, **kw):
     """Runs a tool; a missing one is a failed run (exit 127), never an exception."""
     exe = shutil.which(cmd[0]) or cmd[0]
@@ -268,13 +287,15 @@ def check_parity():
     wasm_pin = pin(r"GOLDEN_FINGERPRINT = '([0-9a-f]{16})'", smoke)
     if native_pin is None or native_pin != wasm_pin:
         warn("parity", f"the golden pins disagree: hh-core {native_pin}, wasm-smoke {wasm_pin}")
-    # --release, as the balance check and set_golden.py: one build serves all three.
-    r = run(["cargo", "run", "-q", "--release", "-p", "hh-sim", "--", "golden"])
-    m = re.search(r"fingerprint ([0-9a-f]{16})", r.stdout)
-    if r.returncode != 0 or not m:
-        warn("parity", f"native golden run failed: {(r.stderr or r.stdout).strip().splitlines()[-1:]}")
-    elif m.group(1) != native_pin:
-        warn("parity", f"native golden fingerprint {m.group(1)}, pinned {native_pin} (a rules change without its golden update?)")
+    # The test lanes' build, as the balance check and set_golden.py: one build serves all.
+    exe = sim_exe("parity")
+    if exe:
+        r = run([str(exe), "golden"])
+        m = re.search(r"fingerprint ([0-9a-f]{16})", r.stdout)
+        if r.returncode != 0 or not m:
+            warn("parity", f"native golden run failed: {(r.stderr or r.stdout).strip().splitlines()[-1:]}")
+        elif m.group(1) != native_pin:
+            warn("parity", f"native golden fingerprint {m.group(1)}, pinned {native_pin} (a rules change without its golden update?)")
     # The page's build, web/src/wasm: build-wasm.mjs skips in under a second when a hash
     # of its inputs is unchanged, and needs only node and wasm-pack (no web/node_modules).
     b = run(["node", "web/scripts/build-wasm.mjs"])
@@ -354,7 +375,10 @@ def check_balance():
     """The judge's cells (experiments/balance.json) against the targets in
     configs/sim/milestones.json: `hh-sim balance` prints the `balance:` lines.
     Its cost: docs/experiments-costs.md."""
-    r = run(["cargo", "run", "--release", "-q", "-p", "hh-sim", "--", "balance"], timeout=300)
+    exe = sim_exe("balance")
+    if exe is None:
+        return
+    r = run([str(exe), "balance"], timeout=300)
     if r.returncode != 0:
         warn("balance", f"hh-sim balance failed: {(r.stderr or r.stdout).strip().splitlines()[-1:]}")
         return
@@ -378,11 +402,9 @@ def check_human():
     logs = [p for p in logs if '"kind":"record_start"' in p.read_text(encoding="utf-8", errors="replace")]
     if not logs:
         return
-    b = run(["cargo", "build", "--release", "-q", "-p", "hh-sim"], timeout=600)
-    if b.returncode != 0:
-        warn("human", f"hh-sim build failed: {(b.stderr or b.stdout).strip().splitlines()[-1:]}")
+    exe = sim_exe("human")
+    if exe is None:
         return
-    exe = target_dir() / "release" / ("hh-sim.exe" if os.name == "nt" else "hh-sim")
     for p in logs:
         r = run([str(exe), "vs-human", str(p), "--skilled"], timeout=1800)
         if r.returncode != 0:
@@ -410,7 +432,7 @@ def check_qa():
 
 # What each heavy check measures: it runs only when the branch (commits since it left
 # main, and the work tree) touched one of these, or with --all. An item that changed
-# none of them would read main's numbers, at the cost of a release and a wasm build.
+# none of them would read main's numbers, at the cost of an hh-sim and a wasm build.
 PARITY_PATHS = ("crates/hh-core/", "crates/hh-wasm/", "content/", "scenarios/", "configs/baseline.json", "configs/battle.json",
                 "scripts/wasm-smoke.mjs", "web/scripts/build-wasm.mjs", "Cargo.")
 BALANCE_PATHS = ("crates/hh-core/", "crates/hh-sim/", "content/", "scenarios/", "configs/",

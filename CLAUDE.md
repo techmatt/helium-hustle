@@ -78,8 +78,11 @@ Commands, times and a fresh worktree's first steps: README, *Build and test*.
 - **Testing is light by default** (docs/rulings/engine.md). After every change, run the fast
   lane (`cargo test-fast`) plus the checks for what you touched (in `web/`, `npm test`). Before a
   commit that touches Rust, `content/` or `configs/`, run the full run, `cargo test-all`; a
-  commit of Markdown or `web/` alone skips it. A test over ~2 s moves to the slow lane, never
-  deleted. Leave `cargo clippy --workspace --all-targets` clean.
+  commit of Markdown or `web/` alone skips it. So does an edit to only story, help or UI text
+  in `content/` (fingerprint and `RULES_REVISION` unmoved; Matt, Dec 9): `python
+  scripts/set_golden.py` (it moves only the golden content hash, which doesn't count as Rust),
+  then the fast lane. A content edit that changes play keeps the full run. A test over ~2 s
+  moves to the slow lane, never deleted. Leave `cargo clippy --workspace --all-targets` clean.
 - **Heavy reads only on request** (a bug hunt, or the prompt asks), never as routine: a full
   `npm run qa`, e2e, balance reads (`hh-sim balance` beyond the warning check's, ladders,
   before/after reads) and other sweeps. A before/after read (against main, another commit, or

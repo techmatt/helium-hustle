@@ -23,8 +23,12 @@ wasm-bindgen = "0.2"
 # Tests play whole games: the test build is optimized but keeps debug assertions and
 # overflow checks (inherited from dev). 2, not 1 (092): with mimalloc the tests run ~15%
 # faster, more than the extra compile costs even on an edit-and-test loop.
+# Line tables only (320): a panic's backtrace keeps its file and line, and the cold build
+# and every link skip writing full debug info. This build also serves `set_golden.py` and
+# the parity check's `hh-sim golden` (target/debug/hh-sim.exe), so they need no release build.
 [profile.test]
 opt-level = 2
+debug = "line-tables-only"
 
 # The sim-player edit loop (189; README, *Build and test*): `cargo build --profile fast -p
 # hh-sim` (target/fast/hh-sim.exe). Release speed for play, but incremental, so an edit to

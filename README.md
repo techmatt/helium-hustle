@@ -46,12 +46,15 @@ Rust stable (nothing pins a version) with the `wasm32-unknown-unknown` target, w
 
 ## Build and test
 
-Times are on this machine, otherwise idle.
+Times are on this machine, otherwise idle; 320's (the cold builds, `set_golden.py`, content
+edits) are upper bounds at `-j 6`, where the lanes at `--test-threads=2` took 21-37 s:
+[experiments/results/320_build_test_speed](experiments/results/320_build_test_speed/README.md).
 
 ```sh
-cargo test-fast                              # the fast lane, its binaries side by side: ~8 s built, +~9 s after an hh-core edit; a fresh worktree's first ~8-10 min
-cargo test --workspace                       # the same tests one binary after another (bare `cargo test` too): ~11 s
-cargo test-all                               # the full run, slow lane too: ~28 s built (the autopilot's every-step test), ~5 min cold
+cargo test-fast                              # the fast lane, its binaries side by side: ~8 s built, +~7 s after a content or hh-core edit; a fresh worktree's first ~3 min at -j 6
+cargo test --workspace                       # the same tests one binary after another (bare `cargo test` too, which also builds the examples): ~11 s
+cargo test-all                               # the full run, slow lane too: ~28-36 s built (the autopilot's every-step test, ~27 s alone), ~3.5 min cold at -j 6
+python scripts/set_golden.py                 # the golden pins, from the lanes' build: ~2 s built, ~7 s after a content edit (320)
 cargo clippy --workspace --all-targets       # must stay clean; ~7 s
 cargo fmt --all                              # rustfmt.toml: 120 wide, "Max" heuristics; `-- --check` to verify; ~1 s
 cargo run -q -p hh-sim -- run --seed 1 --ticks 365 --policy script
@@ -59,7 +62,7 @@ cargo run -q --release -p hh-sim -- ladder   # the agent ladder: ~20 s
 cargo build --profile fast -p hh-sim         # a sim player's edit loop: target/fast/hh-sim.exe, ~20 s an edit (release: 50-100 s); never for a committed read
 node web/scripts/build-wasm.mjs              # -> web/src/wasm; ~80 s cold, <1 s when inputs are unchanged
 node scripts/wasm-smoke.mjs                  # native = wasm on that build; ~1 s
-python scripts/warning_checks.py             # warning checks: ~1 s; after a Rust change minutes (release and wasm builds, then parity and balance; --help)
+python scripts/warning_checks.py             # warning checks: ~1 s; after a Rust or content change the lanes' hh-sim and the wasm build, then parity and balance (~30 s once built; --help)
 cd web && npm ci && npm run dev              # the browser UI (web/README.md)
 cd web && npm run wasm && npm test           # the web fast lane, ~1.5 s once web/src/wasm exists; a fresh worktree runs `npm ci` first
 ```
@@ -75,7 +78,7 @@ block means removing its struct and field too.
 `#[ignore = "slow lane: ..."]` and only `cargo test-all` (or `cargo test-slow`, those alone)
 runs it; a long seeded check splits its cases (`keel_etas`). A career test stops once all it
 asserts is settled (260); a game several tests read is played once (`golden_session`).
-The aliases (`.cargo/config.toml`) run `crates/xtask`: it builds as `cargo test` does, then
+The aliases (`.cargo/config.toml`) run `crates/xtask`: it builds as `cargo test --tests` does, then
 runs every test binary at once, each printed whole as it ends, then their times (a red
 binary's panics sit above the times: don't tail the log short). A bare word filters:
 `cargo test-all -p hh-core golden`. Backgrounded, wait on the process or end the command
@@ -85,7 +88,13 @@ tests, run the test binary (`<exe> --list`, `<exe> --exact <name>`), under
 unstable-options --report-time`; set on `cargo` instead, it rebuilds everything). `cargo test`
 runs its binaries one after another (their sum); in `cli.rs` the tests holding `view_lock`
 run one after another too. A fresh target dir's first build goes mostly to hh-core and hh-sim at the
-test profile's `opt-level = 2`, lib and test harness each (285: ~9 min, a light job beside it); rust-lld
+test profile's `opt-level = 2`, lib and test harness each; third-party crates are ~13 s of it, so
+a shared target dir or sccache would save little (and our crates' incremental and test-harness
+units are what sccache can't cache). 320 (`--timings`, nothing beside it): 184 s at `-j 6`,
+282 s at `-j 3` (`-j 2` and a load beside it: 285 saw ~9 min), so a cold build's time is
+mostly its job count. The test profile keeps line tables only, the lanes build no examples, and
+`set_golden.py` and the warning checks run the lanes' `target/debug/hh-sim.exe` (as fast as
+release for a golden game or `balance`): an item's routine needs no release build. rust-lld
 links no faster than the default linker here. The test, `--release` and `--profile fast` builds share
 no artifacts: each one's first build is cold. `-p <crate>` alone resolves features unlike
 `--workspace`, recompiling proc-macro deps (~1 min): for one test, `cargo test --workspace <filter>`.
@@ -138,8 +147,9 @@ game, the sim players' pins), what moves which constant, renamed ids and params:
 - Windows can't replace a running exe: copy a binary to `out/` to run it while rebuilding,
   and run it from the repo root (`out/<item>/hh-sim.exe ...`; it reads `configs/` relative to
   the cwd). Python's `subprocess` on Windows needs that exe's absolute path.
-  `warning_checks.py` rebuilds `target/release/hh-sim.exe`, so its parity and balance checks
-  fail ("Access is denied") while that binary runs. Stopping a background shell does not
+  `warning_checks.py` and `set_golden.py` rebuild the test lanes' `target/debug/hh-sim.exe`
+  (so do the lanes, building hh-sim's integration tests), so they fail ("Access is denied") while that
+  binary runs. Stopping a background shell does not
   stop a script it started: the script goes on to its next `hh-sim` and keeps the exe
   locked. PowerShell's `Get-CimInstance Win32_Process` shows it by parent id; stop that
   `bash.exe`.

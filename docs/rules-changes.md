@@ -8,7 +8,7 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
 
 - **An intended play change, in order:** bump `RULES_REVISION` (`crates/hh-core/src/lib.rs`,
   and the revision line in `docs/rules/README.md`) and add its `docs/rules-history.md` row;
-  run `python scripts/set_golden.py` (a release build first: background it), which writes the
+  run `python scripts/set_golden.py` (the test lanes' hh-sim: seconds after `cargo test-fast`), which writes the
   golden constants into `crates/hh-core/src/tests/mod.rs` and `scripts/wasm-smoke.mjs` (never
   type them); then the sim players' pins (below). Before pinning, compare `hh-sim timelines
   --timelines 2` with main's (`scripts/baseline.py`): a rule can quietly stall the skilled

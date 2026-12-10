@@ -29,7 +29,10 @@ The engine rules that bind every item are in [CLAUDE.md](../../CLAUDE.md), *Engi
 
 - **Light testing per item (2026-11-25, 092).** An ordinary item is a fast edit with minimal
   testing: the fast lane and the checks covering what it touched, the full run before a commit
-  that touches Rust, content or configs. Serious passes (a full `npm run qa`, e2e, balance
+  that touches Rust, content or configs. A content edit that changes only story, help or UI
+  text (fingerprint and rules revision unmoved) runs `set_golden.py` (its content-hash pin edit
+  doesn't count as Rust), then the fast lane, not the full run (Matt, Dec 9; 318 took ~40 min
+  for four texts). Serious passes (a full `npm run qa`, e2e, balance
   reads, other sweeps) happen in bug hunts, when real problems arise, or when a prompt asks.
 
 ## Saves
