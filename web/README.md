@@ -31,7 +31,8 @@ npm run preview                              # serve web/dist/
   matches `web/src/wasm/.inputs` (inputs and options: the script's header). It reads a
   relative `CARGO_TARGET_DIR` from the repo root.
 - **While the dev server runs**, editing `crates/hh-core`, `hh-sim` or `hh-wasm`, `content/`,
-  `scenarios/` or `configs/sim/` rebuilds the wasm and reloads the page; a
+  `scenarios/`, `configs/sim/` or `configs/battle.json` rebuilds the wasm and reloads the
+  page; a
   `configs/baseline.json` edit reloads it. A failed rebuild keeps the last good engine.
 
 ## Checks

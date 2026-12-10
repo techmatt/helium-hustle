@@ -5,7 +5,8 @@
 
 import type { ComponentChildren, LiHTMLAttributes } from 'preact';
 import { useState } from 'preact/hooks';
-import type { Amount, Clause, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ReadingView, ShortView, Verb, View } from '../engine';
+import type { Amount, AtlasAction, Clause, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ReadingView, ShortView, Verb, View } from '../engine';
+import { ATLAS_ACTIONS } from './adversaries';
 import { commandTip, num, slotLetter } from '../format';
 import { panelEntries } from './resourceOrder';
 import { Bar, ResChip, ShortNote, name, ranPercent, shortText } from './common';
@@ -37,13 +38,6 @@ const VERB_LABELS: Record<Verb, string> = {
   retire: 'Retire',
   fund: 'Fund',
   pay_atlas: 'Pay ATLAS',
-};
-
-/** ATLAS's actions in words (306): the `atlas_next` reading's label. */
-const ATLAS_ACTIONS: Record<string, string> = {
-  land_rush: 'Land rush',
-  grid_disruption: 'Grid disruption',
-  lunar_fracking: 'Lunar fracking',
 };
 
 /** A verb whose amount is a percent (`send science 40%`, `pay atlas 100%`). */
@@ -111,7 +105,7 @@ function readingLabel(v: View, r: Reading): string {
     case 'atlas_ask':
       return 'ATLAS ask';
     case 'atlas_next':
-      return `ATLAS next ${ATLAS_ACTIONS[r.action] ?? r.action.replace(/_/g, ' ')}`;
+      return `ATLAS next ${ATLAS_ACTIONS[r.action as AtlasAction] ?? r.action.replace(/_/g, ' ')}`;
     case 'burst_target':
       return `Burst target ${name(v, r.good)}`;
   }
@@ -797,7 +791,7 @@ export function AddLogic({ v, add, elseAt }: { v: View; add: (e: Entry) => void;
         class="tiny"
         data-testid="add-act"
         disabled={v.verbs.length === 0}
-        {...tip("A verb line: launch, load or set pads, run a building, research, load a program, assign processors, retire, and the Mass Driver's and Bootstrap's lines")}
+        {...tip("A verb line: launch, load or set pads, run a building, research, load a program, assign processors, retire, fund a project, pay ATLAS, and the Mass Driver's and Bootstrap's lines")}
         onClick={() => v.verbs[0] && add(newAct(v, v.verbs[0].verb))}
       >
         Verb

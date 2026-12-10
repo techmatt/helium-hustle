@@ -431,7 +431,7 @@ impl Brain {
                             .and_then(|j| cx.m.recipes[j].outs.iter().find(|o| o.0 == i))
                             .map_or(Fx::ONE, |o| o.1);
                     if need > Fx::ZERO && out > Fx::ZERO {
-                        let k = crate::agents::ceil_int(need / out).clamp(1, 8);
+                        let k = (need / out).ceil_int().clamp(1, 8);
                         picks.extend(std::iter::repeat_n(mk, k as usize));
                     }
                 }

@@ -2,21 +2,11 @@
 //! do what their rows say (docs/rules/earth_tech_rows.md).
 
 use super::support::{buy, own};
-use super::{f, rules, set};
+use super::{f, rules, set, with_tech};
 use crate::action::Action;
 use crate::content::content;
 use crate::modules::{career, dream, earth_tech, economy, projects, shipments};
 use crate::{Fx, GameState, Rules};
-
-/// An Act 2 game (timeline 1 running) with Earth Tech rows (or parts) `ids` reached.
-fn with_tech(r: &Rules, ids: &[&str]) -> GameState {
-    let mut g = super::revealed(r, 7);
-    let t = g.saga.timeline.as_mut().unwrap();
-    for id in ids {
-        t.earth_tech.reached.insert((*id).to_string(), t.day);
-    }
-    g
-}
 
 fn m(r: &Rules, g: &GameState, key: &str) -> Fx {
     crate::modifiers::modifier(r, g, key)

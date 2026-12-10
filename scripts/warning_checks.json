@@ -150,11 +150,6 @@
         "why": "a guard, not a tunable: the most talent points counted, far past the tree's ranks (docs/rules/cortex.md)"
       },
       {
-        "file": "crates/hh-core/src/view/cortex.rs",
-        "literal": "100",
-        "why": "display only: a placeholder effect's fraction shown as a percent"
-      },
-      {
         "file": "crates/hh-core/src/math.rs",
         "literal": "9.0",
         "why": "a definition, not a tunable: 9 to 1 is the 90% that `ratio_for_90` names (278, arrival.md *Odds*)"

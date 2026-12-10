@@ -132,7 +132,7 @@ fn the_view_lists_each_ideology_effect_in_force_and_only_what_was_seen() {
         g.run.research.insert(id.into());
     }
     g.run.ideology.insert("nationalist".into(), f("-55"));
-    g.run.ideology.insert("humanist".into(), ideology::score_for_rank(&r, 5));
+    super::set_rank(&r, &mut g, "humanist", 5);
     let v = r.view(&g);
     let rows: Vec<(Option<&str>, &str, Option<&str>, Fx)> =
         v.ideology_effects.iter().map(|e| (e.axis, e.kind, e.subject, e.value)).collect();

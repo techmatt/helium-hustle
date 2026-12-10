@@ -1,19 +1,16 @@
 //! The draft later acts (docs/rules/timeline.md): the calendar, a timeline's
 //! end, the vault and the ending (Earth Tech: `tests/earth_tech.rs`).
 
-use super::{f, rules, set};
+use super::{f, rules, set, th};
 use crate::action::Action;
 use crate::modules::timeline;
 use crate::GameState;
 
 use super::reach_arrival;
 
+/// `super::revealed` on seed 7.
 fn revealed(r: &crate::Rules) -> GameState {
-    let mut g = r.new_game(7);
-    g.career.flags.insert(timeline::REVEAL_FLAG.into());
-    g.career.completed_quests.insert("qpower_boot_sequence".into());
-    r.advance(&mut g, 1);
-    g
+    super::revealed(r, 7)
 }
 
 #[test]
@@ -55,8 +52,7 @@ fn the_calendar_starts_in_act2_year_and_retirements_cost_the_gap() {
     let v = r.view(&g);
     assert_eq!((v.saga.year, v.saga.arrival_year), (Some(r.p.timeline.act2_year), Some(r.p.timeline.arrival_year)));
     let day = g.saga.timeline.as_ref().unwrap().day;
-    g.run.enabled_panels.insert("retirement".into());
-    r.apply(&mut g, &Action::Retire).unwrap();
+    retire(&r, &mut g, 1);
     assert_eq!(g.saga.timeline.as_ref().unwrap().day, day + r.p.career.gap_days, "one gap, every act");
     assert_eq!(r.p.career.gap_days, 5 * r.p.economy.days_per_year as u64, "a retirement costs 5 years (Matt, 216)");
     assert_eq!(timeline::year(&r, &g), Some(r.p.timeline.act2_year + 5));
@@ -86,8 +82,7 @@ fn nothing_counts_toward_the_swarm_before_the_first_discovery() {
 /// Retires `n` times (each moves the calendar one gap).
 fn retire(r: &crate::Rules, g: &mut GameState, n: u64) {
     for _ in 0..n {
-        g.run.enabled_panels.insert("retirement".into());
-        r.apply(g, &Action::Retire).unwrap();
+        super::support::retire(r, g);
     }
 }
 
@@ -154,7 +149,7 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
     g.career.atlas.land_rush = f("300");
     g.career.atlas.rate = Some(f("2"));
     // Past the Broadcast Tower (row 5), the Garden's "Pick one" (row 2) picked on the way.
-    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("society".into(), f("45000"));
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("society".into(), th(&r, "broadcast_tower_tech"));
     r.advance(&mut g, 1);
     let pick =
         Action::EarthTechPick { upgrade: "meditation_garden_tech".into(), part: "meditation_garden_build".into() };
@@ -345,10 +340,7 @@ fn artificial_cognition_opens_the_cortex_for_good_and_boosts_insight_while_built
     let yield_mult = |g: &GameState| crate::modifiers::modifier(&r, g, crate::modules::cortex::YIELD_KEY);
     let base = yield_mult(&g);
     assert!(!crate::modules::cortex::unlocked(&g));
-    let chain = crate::content::content().events.iter().filter(|e| e.is_chain());
-    for e in chain.take_while(|e| e.id != "qartificial_cognition") {
-        g.career.completed_quests.insert(e.id.clone());
-    }
+    super::complete_chain_before(&mut g, "qartificial_cognition");
     // 271: its project opens with Society's row 2 on the Earth Tech page.
     let society_row_2 = |g: &mut GameState| {
         let th = crate::modules::earth_tech::threshold(&r, 2);
@@ -390,19 +382,9 @@ fn a_timeline_end_clears_timeline_projects_and_their_buildings_but_keeps_forever
     assert_eq!(g.career.forever_projects.progress["some_forever"]["credits"], f("5"), "forever progress survives");
 }
 
-/// Completes a project honestly: its progress one short on each cost, the
-/// stock and a rate of 1 to cover it, then a day.
+/// Completes a project honestly: paid all but its last step (`nearly_paid`), then a day.
 fn finish(r: &crate::Rules, g: &mut GameState, id: &str) {
-    let p = crate::content::content().project(id).unwrap();
-    for (res, cost) in &p.costs {
-        let store = match p.scope {
-            crate::content::Scope::Forever => &mut g.career.forever_projects,
-            _ => &mut g.career.projects,
-        };
-        store.progress.entry(id.into()).or_default().insert(res.clone(), *cost - f("1"));
-        set(g, res, "10");
-        r.apply(g, &Action::SetProjectRate { project: id.into(), resource: res.clone(), rate: f("1") }).unwrap();
-    }
+    super::support::nearly_paid(r, g, id);
     r.advance(g, 1);
     assert!(crate::modules::projects::completed(g, id), "{id} completes");
 }
@@ -461,8 +443,7 @@ fn global_projects_effects_last_as_long_as_their_completion() {
         assert!(v.live_rewards.iter().any(|x| x.contains(text)), "Stats shows {text}: {:?}", v.live_rewards);
     }
     // The Archive's Blueprints come with every later run of the timeline.
-    g.run.enabled_panels.insert("retirement".into());
-    r.apply(&mut g, &Action::Retire).unwrap();
+    retire(&r, &mut g, 1);
     assert!(g.run.research.contains("basic_blueprints") && g.run.research.contains("advanced_blueprints"));
     assert!(programs::if_unlocked(&g));
 }
@@ -535,14 +516,12 @@ fn the_vault_buys_a_super_timeline_and_a_finished_sphere_wins() {
     assert_eq!(g.saga.timeline.as_ref().unwrap().day, 1, "its countdown runs from its first day");
     // A retirement inside it keeps resources.
     set(&mut g, "neodymium", "40");
-    g.run.enabled_panels.insert("retirement".into());
-    r.apply(&mut g, &Action::Retire).unwrap();
+    retire(&r, &mut g, 1);
     assert_eq!(g.amount("neodymium"), f("40"));
     // Earth Tech made on a retirement day still reaches Earth.
     set(&mut g, "earth_tech_points", "7");
     let made = g.saga.timeline.as_ref().unwrap().earth_tech_made;
-    g.run.enabled_panels.insert("retirement".into());
-    r.apply(&mut g, &Action::Retire).unwrap();
+    retire(&r, &mut g, 1);
     // Each share lands × its track's gain (268: a held Placeholder's +1%).
     let got = g.saga.timeline.as_ref().unwrap().earth_tech_made - made;
     assert!(got >= f("7") && got <= f("7.07"), "{got}");

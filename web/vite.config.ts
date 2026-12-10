@@ -45,8 +45,10 @@ function engineWatch(): Plugin {
       const onChange = (file: string) => {
         const f = resolve(file);
         // The page reads configs/baseline.json and the wasm of hh-core, hh-sim (the debug
-        // autopilot) and hh-wasm, with content/, scenarios/ and configs/sim/ embedded.
+        // autopilot) and hh-wasm, with content/, scenarios/, configs/sim/ and
+        // configs/battle.json embedded.
         if (f === resolve(repo, 'configs', 'baseline.json')) server.ws.send({ type: 'full-reload' });
+        else if (f === resolve(repo, 'configs', 'battle.json')) rebuild(server);
         else if (
           /[\\/](crates[\\/]hh-(core|sim|wasm)|content|scenarios|configs[\\/]sim)[\\/]/.test(f) &&
           !/[\\/](pkg|target)[\\/]/.test(f) &&

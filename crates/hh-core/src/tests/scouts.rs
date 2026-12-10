@@ -2,7 +2,8 @@
 //! is played by its own step (`timeline::tick`, the day's last), the rest of the day
 //! aside: the scouts read nothing of the run but Earth Tech's tracks.
 
-use super::{f, revealed, rules};
+use super::support::retire;
+use super::{f, revealed, rules, set_rank};
 use crate::action::Action;
 use crate::battle;
 use crate::modules::{scouts, timeline};
@@ -156,8 +157,7 @@ fn a_retirement_gap_runs_the_scouts_day_by_day() {
     let first = timeline::day_of_year(&r, r.p.scouts.first_year);
     calendar_to(&r, &mut g, first + 30);
     let mut h = g.clone();
-    g.run.enabled_panels.insert("retirement".into());
-    r.apply(&mut g, &Action::Retire).unwrap();
+    retire(&r, &mut g);
     // The same days played one by one, with Earth Tech's passive growth (232: a gap grows
     // every track, nothing sent).
     let to = h.saga.timeline.as_ref().unwrap().day + r.p.career.gap_days;
@@ -180,8 +180,7 @@ fn a_wave_in_the_gap_opens_the_new_runs_feed() {
     let first = timeline::day_of_year(&r, r.p.scouts.first_year);
     calendar_to(&r, &mut g, first - 30);
     assert!(!g.run.activity.iter().any(|a| a.kind == "scouts"));
-    g.run.enabled_panels.insert("retirement".into());
-    r.apply(&mut g, &Action::Retire).unwrap();
+    retire(&r, &mut g);
     let wave = g.run.activity.iter().find(|a| a.kind == "scouts").expect("the gap's wave in the new run's feed");
     assert!(wave.id.starts_with("wave_1_"), "{}", wave.id);
     assert_eq!(wave.day, 0);
@@ -254,11 +253,11 @@ fn nationalist_rank_adds_concern() {
     calendar_to(&r, &mut g, timeline::day_of_year(&r, p.first_year));
     let per_rank = p.concern_per_rank["nationalist"];
     let base = scouts::concern_per_day(&r, &g, &g.saga.timeline.as_ref().unwrap().swarm);
-    g.run.ideology.insert("nationalist".into(), crate::modules::ideology::score_for_rank(&r, 3));
+    set_rank(&r, &mut g, "nationalist", 3);
     let ranked = scouts::concern_per_day(&r, &g, &g.saga.timeline.as_ref().unwrap().swarm);
     // × the Society track's lever (270), as every term is.
     assert_eq!(ranked, base + per_rank.mul_int(3) * crate::modifiers::modifier(&r, &g, "earth_concern_growth_mult"));
-    g.run.ideology.insert("nationalist".into(), -crate::modules::ideology::score_for_rank(&r, 3));
+    set_rank(&r, &mut g, "nationalist", -3);
     assert_eq!(
         scouts::concern_per_day(&r, &g, &g.saga.timeline.as_ref().unwrap().swarm),
         base,
@@ -306,9 +305,10 @@ fn unlocks_mean_fewer_starter_ships_and_more_types() {
     let at_arrival = |tracks: &[&str], seed: u64| -> Counts {
         let mut g = revealed(&r, seed);
         for t in tracks {
-            // Past each track's first ship row, short of its capstone (255: no draw boost;
-            // the unlocked types join the pool).
-            g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert(t.to_string(), Fx::from_int(45000));
+            // Row 5: past each track's first ship row, short of its capstone (255: no draw
+            // boost; the unlocked types join the pool).
+            let row_5 = crate::modules::earth_tech::threshold(&r, 5);
+            g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert(t.to_string(), row_5);
         }
         r.advance(&mut g, 1);
         if tracks.contains(&"industry") {

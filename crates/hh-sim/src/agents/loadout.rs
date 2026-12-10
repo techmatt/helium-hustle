@@ -11,18 +11,12 @@
 //! 10x cloud_compute
 //! ```
 //!
-//! Each line is read by the game's text form (`hh_core::program_text`, the
-//! text editor's: display names or ids, aliases, docs/rules/programs.md
-//! *Text form*). Ids are the content's (buildings, commands, resources, research,
-//! projects). A condition is `<reading> <op> <number>[%]` (`op`: `>`, `<`, `>=`, `<=`), with one
-//! optional `and`/`or`: `free processors`, `free land` and `idle pads` read
-//! their count, `energy per day` and `days since a purchase` their number
-//! (both researched); any other reading is a resource, its fill percent with
-//! `%`, its amount without (a capped one too). Verbs: `build X [up to N]`, `buy land`,
-//! `launch pads G|all`, `load pads G|all`, `set pads G up to N`,
-//! `pause|resume X [N|all]`, `research X`, `assign processors <tab> N|all`,
-//! `fund P [N|all]`, `retire`; anything else is a command `[Nx] id` (its repeat count first).
-//! A line it can't read is an error, never a silent skip.
+//! The file's own parts are the `seat:` line, the `[N]` tab headers and `#` comments.
+//! Each program line is read by the game's text form, `hh_core::program_text::parse_op`
+//! (the text editor's), its nesting by indent through `program_text::Levels`: the
+//! verbs, conditions and readings it takes are docs/rules/programs-text.md's and
+//! docs/rules/programs-readings.md's, not listed here. A line it can't read is an
+//! error, never a silent skip.
 
 use hh_core::state::{Amount, Entry};
 

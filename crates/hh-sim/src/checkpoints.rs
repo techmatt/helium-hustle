@@ -285,7 +285,7 @@ fn at(root: &Path, rel: &str) -> String {
 
 /// The baseline config under `root`: what checkpoints are made, checked and replayed on.
 fn baseline(root: &Path) -> Result<hh_core::Config, String> {
-    hh_core::Config::from_json(&crate::read_text(&at(root, BASELINE))?)
+    hh_core::Config::from_json(&crate::files::read(&at(root, BASELINE))?)
 }
 
 /// The sources that decide the skilled player's (the generalist's) play, compiled in (273):
@@ -321,7 +321,8 @@ pub fn player_code() -> String {
 /// current).
 pub fn stale(root: &Path) -> Result<Option<String>, String> {
     let index: Vec<serde_json::Value> =
-        serde_json::from_str(&crate::read_text(&at(root, &format!("{DIR}/index.json")))?).map_err(|e| e.to_string())?;
+        serde_json::from_str(&crate::files::read(&at(root, &format!("{DIR}/index.json")))?)
+            .map_err(|e| e.to_string())?;
     let hash = baseline(root)?.hash();
     let player = crate::vs::skilled_player();
     let player = agents::named(&player).1;
@@ -656,20 +657,15 @@ fn vs(args: &[String]) -> Result<String, Fail> {
     let Some(p) = content().project(&project) else {
         return usage(format!("checkpoints vs: unknown project {project:?}"));
     };
-    let costs: BTreeMap<String, i64> = projects::costs(
-        &crate::load_config(crate::BASELINE).and_then(|c| hh_core::Rules::new(&c).map_err(Fail::Usage))?,
-        &state,
-        p,
-    )
-    .iter()
-    .map(|(k, v)| (k.clone(), v.floor_int()))
-    .collect();
+    // The project priced by the rules the side plays: the checkpoint's own config.
+    let mut s = Session::resume(state).map_err(Fail::Check)?;
+    let costs: BTreeMap<String, i64> =
+        projects::costs(&s.rules, &s.state, p).iter().map(|(k, v)| (k.clone(), v.floor_int())).collect();
     let human = log.as_deref().map(human_log).transpose()?;
     let span = days.or(human.as_ref().map(|h| h.last_tick.saturating_sub(cp.tick))).unwrap_or(500).max(1);
 
     // The skilled player, the generalist (221), unless `--agent` names another.
     let player = agent.unwrap_or_else(crate::vs::skilled_player);
-    let mut s = Session::resume(state).map_err(Fail::Check)?;
     let mut a = agents::build(agents::named(&player).1, cp.seed).map_err(Fail::Usage)?;
     let (rec, lines) = Recorder::new(&ms, &s.rules, &s.state, true);
     let mut w =

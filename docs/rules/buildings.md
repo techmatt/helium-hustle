@@ -18,7 +18,7 @@ after the growth, the factors and the rounding, the same on every copy and never
 copies already built are untouched, and the price hover lists it last ("+ 2000 (Grid
 Recalibration)"). Land is not part of the price, so `m` never touches it. `bonus` counts free
 buildings granted at run start, so they don't raise the price. Whole powers use `Fx::pow_int`
-(see [the rounding rule](README.md#numbers)). A price past `Fx`'s range is shown as the maximum and is
+(see [the rounding rule](numbers.md#rounding)). A price past `Fx`'s range is shown as the maximum and is
 never affordable.
 
 **Buy** checks, in order: unlocked (its `requires` holds and, if an event enables it, that

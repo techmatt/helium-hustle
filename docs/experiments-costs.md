@@ -28,8 +28,9 @@ plays each file for the built-in `configs/sim/handsoff_loadout.txt` (no commas i
 skilled`, or a spec with `commit` 1 Nationalist, 2 Humanist, 3 Rationalist; the expert's
 `strat=` names its stored strategies). After 1.6: `axes --skills skilled --window DAYS`
 plays each case on from rank 5 (or DAYS) and tables what it made and when the Telescope
-finished (178). The three-run arc's read (180, `--follow --last-run 3`) is gone with the arc:
-Act 1 is one run (288), ended by the Telescope. A funding wall: `trace --agents <spec> --at
+finished (178). The three-run arc's bars (180) are gone with the arc: Act 1 is one run (288), ended by
+the Telescope; `--follow --last-run N` still plays to run N's end, runs 2 on being Act 2's
+([planner.md](planner.md), *The reference opening*). A funding wall: `trace --agents <spec> --at
 T` at a tick late in the Act 1 run (`progress:`).
 Between two ticks: `trace --at T` twice (`run produced:`); `--at` also prints research,
 each axis's score, rank and modifier, and boredom by source.
@@ -38,7 +39,7 @@ each axis's score, rank and modifier, and boredom by source.
 less (release, one thread; no rollouts; what a search of the expert's strategies costs:
 [strategies.md](strategies.md)). **Act 2:** `hh-sim timelines --timelines 2` (the skilled
 player through a fall into timeline 2; with Earth Tech's rows
-reached at each arrival, 237; `--earth-tech P,N[,T+T]` sends P% and keeps N Proving Grounds, 246, ticks T, 255; P a `funnel_step` multiple, 248; players pick branches, 258) ~7 s;
+reached at each arrival, 237; `--earth-tech P,N[,T+T]` sends P% and keeps N Proving Grounds, 246, ticks T, 255; P a `funnel_step` multiple, 248; players pick branches, 258; its cost: above);
 the arrival-wave bar: 255's `read.sh`, `tally.py`; each Cortex talent alone on a played
 Act 2 state (its rule, its days, a retirement): `hh-sim cortex-read` (266, ~4 s); the investor alone: 258's (~10 min, 6 seeds). A run-1 question needs only run 1:
 `--skills skilled --runs 1`; `--axes a,b` narrows further. Change one
@@ -71,7 +72,7 @@ each commit (a doc-only one too) waits for the bundle's build, ~100 s cold, ~36 
 
 **An adversary's cost to the player's fleet** (307): `hh-sim timelines --json` gives each
 timeline's `fleet` (`player_made`: the fleet less Earth's own yards, [simulator.md](simulator.md)),
-`runs_land` and `atlas`; an arm off is `--set attention.KEY=...` or a config copy. A
+`runs_land` and `atlas`; an arm off is a config copy (`--config F`; `timelines` takes no `--set`). A
 generalist career of 8 timelines takes ~1 min on one thread (9-10 runs a timeline of
 ~2,300-3,400 ticks, the arrival ~day 36,500). Arms diverge chaotically: a toothless change
 moves one timeline's player fleet ±12-22%, so 12 seeds × 6 timelines read the arm mean to SE

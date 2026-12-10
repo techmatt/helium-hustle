@@ -16,7 +16,8 @@ them), `content.rs` (`Condition`), `content/check.rs` (`condition_ok`), `modules
 file-wide label such as "placeholder" goes on each row). It touches `content.rs` (`FILES`, the `Content` field, `Content::load`,
 a lookup), `content/check.rs` (the id-uniqueness chain, its own checks, and the
 "nothing sets flag" list if its rows set flags), `scripts/prose.py` (`SCREENS`, if it holds
-text) and the `docs/rules/README.md` count.
+text) and the `docs/rules/README.md` count. A new nav tile (`content/nav.json`) also moves the
+hidden-tile count `tests/economy.rs` asserts when the tile is hidden in Act 1 (290).
 
 **A panel intro or help line** is a row of `content/panels.json` (242: `id` `<panel>.<line>`,
 `place`, `text`, `vars` for its `{name}` placeholders), shown with `PanelLine` or `panelText`
@@ -39,7 +40,7 @@ opening a same-named building takes a `_tech` suffix (271). **A new building eff
 `boredom::cap`, `view/stock.rs` (`lines`, the card's `stores`), `view/ideology_effects.rs`; or
 resolve it into existing kinds at load, as `store_as` does (`Content::resolve_stores`). To hold
 an Earth Tech row in a test: `t.earth_tech.reached.insert(id, t.day)` on a revealed game
-(`tests/buildings.rs`, `with_tech`); a test of a Space-panel field sets the `scouts_seen` flag
+(`tests/mod.rs`, `with_tech`); a test of a Space-panel field sets the `scouts_seen` flag
 (`scouts::SEEN_FLAG`) first, as the swarm view is `None` before it. **A track's passive** (270) is the track row's `lever`
 (a modifier key, `per_node`, `text`): a new one needs only the content row, joining
 `modifier` through `earth_tech::lever_sources`. **An Axiom** names its Cortex sector
@@ -73,11 +74,26 @@ list), the web
 (`lineText`, `LogicBody`, `AddLogic`), `ui/ProgramLines.tsx`'s row (both the right column and
 the Programs view's Blocks mode), `ui/programEdit.ts` (the block shape, with its
 checks in `web/scripts/unit.mjs`, whose `lines()` helper writes the kinds it knows), the run
-gutter (`ui/Gutter.tsx` `entryStatus`, `ifFired` for a line reading a condition), and
-`docs/rules/programs.md`. A block line (311's `while`) also touches the interpreter's block
-walks (`body_end`, `whiles_around`, `jump_body`), `Entry::opens_block`, and the sim's hand-walked
-blocks: `crates/hh-sim/src/handsfree.rs` (`hand_actions`) and `agents/handsoff.rs`
+gutter (`ui/Gutter.tsx` `entryStatus`, and its `if`/`while` test before `store.ts`'s
+`ifFired` for a line reading a condition), the sim's text readers, both reading indentation
+through `program_text::Levels` (`crates/hh-sim/src/handsfree.rs` `parse_program`,
+`agents/loadout.rs` `line`), `scenario.rs` (a scenario's programs are command lines only:
+`e.indented()`), and `docs/rules/programs.md`. A block line (311's `while`) also touches the
+interpreter's block walks (`body_end`, `whiles_around`, `jump_body`) and the sim's
+hand-walked blocks: `handsfree.rs` (`hand_actions`) and `agents/handsoff.rs`
 (`without_researched`).
+
+**A new adversary** touches `modules/attention.rs` (its id const, `ADVERSARIES`, and
+`ENTITIES` if it is a count of entities, its params), its state on `Career` (an entry in
+`adversaries`, or its own struct as ATLAS's `atlas` and `modules/attention/atlas.rs`),
+`view/adversaries.rs`, the web's `ui/adversaries.tsx`, `ui/Right.tsx` (its activity kinds,
+below), `ui/icons.tsx` (`ADVERSARY_COLORS`), its
+`--adv-<id>` colors in `style.css` with an `adv-<id>` row in `web/scripts/contrast.mjs`, its
+`content/panels.json` rows (`term_help.attention_<id>`), `docs/rules/attention.md` and
+`docs/rulings/adversaries.md`. **A new activity kind** (`GameState::activity`) gets its
+wording in `ui/Right.tsx`'s `describe` and its group and tone in `ACTIVITY_KINDS` (a new group
+also joins `ACTIVITY_GROUPS`); nothing checks either, and a kind with neither shows just its
+id's name under Other.
 
 **A new comparison** touches `state::Cmp` (`symbol`), `program_text.rs` (`clause`'s
 `cmp_of`), `programs/interpreter.rs` (`clause_holds`), the comparison loop in `crates/hh-core/src/tests/logic.rs`,

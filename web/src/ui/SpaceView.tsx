@@ -356,7 +356,7 @@ function Shipyards({ sw }: { sw: SwarmView }) {
 }
 
 function Matchup({ sw }: { sw: SwarmView }) {
-  const rankStart = Number(sw.next_rank_at) * (sw.rank / (sw.rank + 1));
+  const rankStart = Number(sw.rank_at);
   const intelFrac = Number(sw.next_rank_at) > rankStart ? (Number(sw.intel) - rankStart) / (Number(sw.next_rank_at) - rankStart) : 0;
   const n = sw.scouts.length;
   // The engine's: the Jammer's take stops at 0 (252: "-6 a day" showed with intel at 0).

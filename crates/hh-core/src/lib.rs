@@ -45,8 +45,8 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Bump on **any** change to how games play out (a rule, the tick loop, RNG
 /// use, rounding), so results and saves from different rules are never
-/// mistaken for each other. The web client discards a save from another
-/// revision. The `golden_game` test fails on any play change until the golden
+/// mistaken for each other. The web client tries an autosave from another revision as it
+/// is and sets it aside if the engine refuses it (docs/rulings/engine.md, *Saves*). The `golden_game` test fails on any play change until the golden
 /// constants move; bumping this with them is the executor's rule (CLAUDE.md),
 /// which no test can enforce (README, *Rules changes*).
 pub const RULES_REVISION: u32 = 115;

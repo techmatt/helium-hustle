@@ -16,6 +16,10 @@ fn main() -> ExitCode {
             eprintln!("error: {e}\n\n{}", hh_sim::USAGE);
             ExitCode::from(2)
         }
+        Err(hh_sim::Fail::Input(e)) => {
+            eprintln!("error: {e}");
+            ExitCode::from(2)
+        }
         Err(hh_sim::Fail::Check(e)) => {
             eprintln!("{e}");
             ExitCode::from(1)

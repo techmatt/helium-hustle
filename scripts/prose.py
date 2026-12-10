@@ -92,7 +92,8 @@ SLICES = {1: CONTENT / 'prose_act1.md'}
 ONE_OFF_ACT = {'running_on_fumes': 2}
 
 # File stem -> its screen, in the order the export lists them. Events split three ways.
-# A new content file with player-facing text joins this list: nothing fails when one is missing.
+# A new content file with player-facing text joins this list: `check` fails on a content file
+# outside it whose rows hold a TEXT or TEXT_LISTS key (`uncovered`).
 SCREENS = [
     ('events:story', 'Story: the main quest line'),
     ('events:side', 'Story: side quests'),
@@ -105,6 +106,7 @@ SCREENS = [
     ('projects', 'Projects'),
     ('achievements', 'Achievements'),
     ('wave_achievements', 'Achievements: wave achievements'),
+    ('achievement_rows', 'Achievements: rows and their rewards'),
     ('earth_tech_tracks', 'Earth Tech: tracks'),
     ('earth_tech', 'Earth Tech: upgrades'),
     ('cortex', 'Cortex: sectors, nodes and Grand Theorems'),
@@ -261,6 +263,20 @@ def in_act(texts, act):
             return ONE_OFF_ACT.get(row['id'], 1) == act
         return False
     return keep
+
+
+def uncovered():
+    """content/*.json files outside FILES whose rows hold a TEXT or TEXT_LISTS key: player-facing
+    text the export would leave out."""
+    def has_text(node):
+        if isinstance(node, dict):
+            return any((k in TEXT and isinstance(v, str)) or (k in TEXT_LISTS and isinstance(v, list))
+                       or has_text(v) for k, v in node.items())
+        if isinstance(node, list):
+            return any(has_text(v) for v in node)
+        return False
+    return [p.name for p in sorted(CONTENT.glob('*.json'))
+            if p.stem not in FILES and has_text(json.loads(p.read_text(encoding='utf-8')))]
 
 
 def read_all():
@@ -532,6 +548,10 @@ def main(argv):
         print(f'{len(entries)} strings read, {skipped} skipped, {len(changed)} files changed: '
               f'{", ".join(changed) or "none"}')
         return 0
+    missing = uncovered()
+    if missing:
+        print(f'content files with player-facing text not in SCREENS (add each): {missing}')
+        return 1
     md = export(texts)
     new, gone, unstamped, stale, absent = apply(texts, parse(md))
     bad = [s for s in FILES if new[s] != texts[s]] + gone + unstamped + stale + absent

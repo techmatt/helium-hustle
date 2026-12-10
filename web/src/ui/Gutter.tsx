@@ -7,7 +7,7 @@
 // (ProgramLines.tsx). Everything here is the view's.
 
 import { daysPerWake } from '../clock';
-import type { LineOutcome, ProgramView, Repeat, View } from '../engine';
+import type { Entry, LineOutcome, ProgramView, Repeat, View } from '../engine';
 import { ifFired, type Store } from '../store';
 import { shortText } from './common';
 import { tip } from './helpText';
@@ -91,6 +91,13 @@ export function flaggedStatus(dot: 'red' | 'amber', reason: string | null): Line
   return { dot, note, title: `${DOT_TITLE[dot]}${reason !== null ? `: ${reason}` : ''}`, fired: null, repeat: null };
 }
 
+/** Why a line with outcome `skipped` skipped, for the gutter and the line's hover: a `pick`
+ * whose row isn't reached does nothing and moves on (293: gray, not trouble); any other
+ * line's output would pass its cap. */
+export function skipReason(e: Entry): string {
+  return e.op === 'act' && e.verb === 'pick' ? "its row isn't reached yet" : 'its output would pass its cap';
+}
+
 /** Program line `j`'s status in the gutter: locked or unparsed as the view says, else
  * what it did on the last day (or over the redraw's days above 10x). */
 export function entryStatus(v: View, s: Store, program: number, j: number): LineStatus {
@@ -109,8 +116,7 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   const outcome = outcomes[j] ?? null;
   const dot: Dot = outcome ? DOT_OF[outcome] : 'none';
   const short = dot === 'failed' ? (p.shorts[j] ?? null) : null;
-  // A `pick` whose row isn't reached does nothing and moves on (293): gray, not trouble.
-  const skipped = e.op === 'act' && e.verb === 'pick' ? "skipped: its row isn't reached yet" : 'skipped: its output would pass its cap';
+  const skipped = `skipped: ${skipReason(e)}`;
   const note = dot === 'failed' ? (short ? `failed: ${shortText(v, short)}` : 'failed') : outcome === 'skipped' ? skipped : null;
   const fired = e.op === 'if' || e.op === 'while' ? ifFired(program, j) : null;
   const repeat = e.op === 'command' && e.count > 1 ? repeatOf(p, j, e.count) : null;

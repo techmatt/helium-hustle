@@ -120,6 +120,11 @@ pub fn day_of_year(r: &Rules, year: i64) -> u64 {
     ((year - r.p.timeline.start_year).max(0) * r.p.economy.days_per_year) as u64
 }
 
+/// `days` days as fractional years (`days_per_year` to the year, floored to an `Fx`).
+pub fn years(r: &Rules, days: u64) -> Fx {
+    Fx::from_int(days as i64).mul_ratio(1, r.p.economy.days_per_year)
+}
+
 /// The calendar year of calendar day `day`.
 pub fn year_of(r: &Rules, day: u64) -> i64 {
     r.p.timeline.start_year + day as i64 / r.p.economy.days_per_year

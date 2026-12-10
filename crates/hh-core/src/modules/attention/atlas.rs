@@ -330,9 +330,7 @@ pub fn frack_share(r: &Rules, a: Fx) -> Fx {
 /// them, rounded up (none of none).
 pub fn frack_copies(r: &Rules, a: Fx, running: u32) -> u32 {
     let n = Fx::from_int(i64::from(running)) * frack_share(r, a);
-    let whole = n.floor_int();
-    let up = if Fx::from_int(whole) < n { whole + 1 } else { whole };
-    u32::try_from(up.max(0)).unwrap_or(u32::MAX).min(running)
+    u32::try_from(n.ceil_int().max(0)).unwrap_or(u32::MAX).min(running)
 }
 
 /// A Land rush's extra at Attention `a` on land price `price`: `price × a ×

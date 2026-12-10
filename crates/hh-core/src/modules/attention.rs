@@ -183,10 +183,7 @@ pub fn days_left(left: Fx, speed: Fx) -> u64 {
     if left <= Fx::ZERO || speed <= Fx::ZERO {
         return 0;
     }
-    let q = left / speed;
-    let whole = q.floor_int();
-    let up = if Fx::from_int(whole) < q { whole + 1 } else { whole };
-    u64::try_from(up).unwrap_or(0)
+    u64::try_from((left / speed).ceil_int()).unwrap_or(0)
 }
 
 /// The share of an effect left after a day that fades `yearly` of it a year at slowing
@@ -343,10 +340,9 @@ pub(crate) fn decay_day(r: &Rules, g: &mut GameState) {
 pub fn day(r: &Rules, g: &mut GameState) {
     atlas::settle(r, g);
     decay_day(r, g);
-    let one = u32::try_from(Fx::ONE.steps()).expect("scale fits u32");
     for &who in ENTITIES {
-        let k = g.stream(ARRIVALS).below(one);
-        let roll = Fx::ZERO.plus_steps(i64::from(k));
+        // Uniform in [0, 1).
+        let roll = g.stream(ARRIVALS).fx_in(Fx::ZERO, Fx::ONE - Fx::EPSILON);
         let (arrive, drift) = (arrival_odds(r, g, who), drift_odds(r, g, who));
         if roll < arrive {
             let a = entry(g, who);

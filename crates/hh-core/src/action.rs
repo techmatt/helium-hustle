@@ -284,46 +284,27 @@ pub fn classify(r: &crate::Rules, g: &GameState, a: &Action) -> Refusal {
     match a {
         Action::Buy { building } => {
             let Some(b) = content().building(building) else { return Refusal::Unknown };
-            let price = economy::price(r, g, b);
-            if !economy::unlocked(g, b) {
-                Refusal::Locked
-            } else if economy::at_limit(g, b) {
-                Refusal::AtLimit
-            } else if g.amount(economy::LAND) < Fx::from_int(b.land as i64) {
-                Refusal::NoLand
-            } else if !economy::over_cap(r, g, &price).is_empty() {
-                Refusal::OverCap
-            } else if !economy::affordable(g, &price) {
-                Refusal::Unaffordable
-            } else {
-                Refusal::Other
+            match economy::buy_blocked(r, g, b) {
+                Some(economy::Blocked::Locked) => Refusal::Locked,
+                Some(economy::Blocked::AtLimit) => Refusal::AtLimit,
+                Some(economy::Blocked::Land) => Refusal::NoLand,
+                Some(economy::Blocked::OverCap(_)) => Refusal::OverCap,
+                Some(economy::Blocked::Afford) => Refusal::Unaffordable,
+                None => Refusal::Other,
             }
         }
         Action::Research { research: id } => {
             let Some(item) = content().research_item(id) else { return Refusal::Unknown };
-            if !g.run.enabled_panels.contains(research::RESEARCH_PANEL) {
-                return Refusal::Locked;
-            }
-            if g.run.research.contains(&item.id) {
-                return Refusal::Done;
-            }
-            if !research::visible(g, item) {
-                return Refusal::Locked;
-            }
-            if let Some(req) = item.requires.as_ref().filter(|req| !g.run.research.contains(*req)) {
-                return if g.career.researched.contains(req) {
+            match research::blocked(r, g, item) {
+                Some(research::Blocked::Closed | research::Blocked::Hidden) => Refusal::Locked,
+                Some(research::Blocked::Done) => Refusal::Done,
+                Some(research::Blocked::Prerequisite(req)) if g.career.researched.contains(req) => {
                     Refusal::PrerequisiteEarlierRun
-                } else {
-                    Refusal::Prerequisite
-                };
-            }
-            let needs = research::needs(r, g, item);
-            if !economy::over_cap(r, g, &needs).is_empty() {
-                Refusal::OverCap
-            } else if needs.iter().any(|(res, &c)| g.amount(res) < c) {
-                Refusal::Unaffordable
-            } else {
-                Refusal::Other
+                }
+                Some(research::Blocked::Prerequisite(_)) => Refusal::Prerequisite,
+                Some(research::Blocked::OverCap(_)) => Refusal::OverCap,
+                Some(research::Blocked::Short) => Refusal::Unaffordable,
+                None => Refusal::Other,
             }
         }
         _ => Refusal::Other,

@@ -5,12 +5,7 @@ use super::{logic_open, outcomes, rules};
 use crate::modules::programs;
 use crate::program_text::{parse, parse_op, to_text};
 use crate::state::{Amount, Entry, GameState, Loadout, Op, Verb};
-use crate::{Action, Rules};
-
-/// A game with program logic and `if` open.
-fn open(r: &Rules) -> GameState {
-    logic_open(r)
-}
+use crate::Action;
 
 /// 060's L5 written in the text form (display names, aliases mixed in).
 const L5: &str = "\
@@ -56,7 +51,7 @@ if boredom > 50%
 #[test]
 fn text_reads_every_form_and_round_trips() {
     let r = rules();
-    let g = open(&r);
+    let g = logic_open(&r);
     let p = parse(&r, &g, L5);
     let red: Vec<_> = p.lines.iter().filter(|l| l.status == "red").collect();
     assert!(red.is_empty(), "{red:?}");
@@ -128,7 +123,7 @@ fn a_locked_line_is_skipped_free_and_says_why() {
         assert_eq!(outcomes(&g)[0], None);
     }
     // With program logic open and no pad: the pad verb is amber, skipped when run.
-    let g = open(&r);
+    let g = logic_open(&r);
     let p = parse(&r, &g, "launch pads all\n");
     assert_eq!(p.lines[0].status, "amber", "{:?}", p.lines[0]);
 }
@@ -175,7 +170,7 @@ fn a_repeat_count_leads_and_a_trailing_number_is_an_argument() {
 #[test]
 fn red_lines_say_why_and_stay_as_unparsed_lines() {
     let r = rules();
-    let g = open(&r);
+    let g = logic_open(&r);
     let p = parse(
         &r,
         &g,
@@ -204,7 +199,7 @@ fn red_lines_say_why_and_stay_as_unparsed_lines() {
 #[test]
 fn over_long_text_and_too_many_lines_are_red() {
     let r = rules();
-    let g = open(&r);
+    let g = logic_open(&r);
     let long = format!("# {}", "x".repeat(r.p.programs.line_text_max + 5));
     let p = parse(&r, &g, &long);
     assert_eq!(p.lines[0].status, "red");
@@ -216,7 +211,7 @@ fn over_long_text_and_too_many_lines_are_red() {
 #[test]
 fn else_reads_writes_and_says_why_where_it_cant_stand() {
     let r = rules();
-    let g = open(&r);
+    let g = logic_open(&r);
     let text = "if energy < 20%\n  idle\nELSE\n  2x sell cloud compute\n  # a note\nidle\nif credits > 5\nelse\n";
     let p = parse(&r, &g, text);
     assert!(p.lines.iter().all(|l| l.status != "red"), "{:?}", p.lines);
@@ -254,7 +249,7 @@ fn else_reads_writes_and_says_why_where_it_cant_stand() {
 #[test]
 fn notes_in_a_body_ride_with_it_and_cost_nothing() {
     let r = rules();
-    let mut g = open(&r);
+    let mut g = logic_open(&r);
     let p = parse(&r, &g, "if credits > 999999\n  # never\n  idle\nidle\n# end\n");
     assert!(p.entries[1].indented(), "a note may sit in a body");
     r.apply(&mut g, &Action::SetProgram { program: 0, entries: p.entries }).unwrap();
@@ -295,7 +290,7 @@ fn locked_lines_are_amber_accepted_and_kept() {
 #[test]
 fn a_removed_command_in_a_saved_program_is_locked() {
     let r = rules();
-    let mut g = open(&r);
+    let mut g = logic_open(&r);
     g.run.programs[0].entries = vec![Entry::command("contest_claims", 1), Entry::command("idle", 1)];
     let mut g = GameState::from_json(&g.to_json()).unwrap();
     r.advance(&mut g, 3);
@@ -307,7 +302,7 @@ fn a_removed_command_in_a_saved_program_is_locked() {
 fn a_loadout_with_locked_lines_loads_at_a_fresh_reset_and_keeps_them() {
     let r = rules();
     let mut g = r.new_game(1);
-    let entries = parse(&r, &open(&r), L5).entries;
+    let entries = parse(&r, &logic_open(&r), L5).entries;
     g.career.library.push(Loadout { name: "L5".into(), entries: entries.clone(), cortex: None });
     // A fresh run: nothing of it open but plain commands.
     assert!(!programs::logic_unlocked(&g));
@@ -325,7 +320,7 @@ fn a_loadout_with_locked_lines_loads_at_a_fresh_reset_and_keeps_them() {
 #[test]
 fn the_written_up_loadouts_read_without_a_red_line() {
     let r = rules();
-    let g = open(&r);
+    let g = logic_open(&r);
     for text in [
         include_str!("../../../../experiments/results/063_program_text_editor/L4_program1.txt"),
         include_str!("../../../../experiments/results/063_program_text_editor/L4_program2.txt"),
@@ -349,9 +344,9 @@ fn hand_entries_match_the_text_form() {
 
 #[test]
 fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
-    use crate::program_text::{else_fits, instructions};
+    use crate::program_text::{else_indent, instructions};
     let r = rules();
-    let g = open(&r);
+    let g = logic_open(&r);
     let groups = instructions(&r, &g, "", 0);
     let names: Vec<_> = groups.iter().map(|x| x.name).collect();
     assert_eq!(names.first(), Some(&"Commands"));
@@ -371,9 +366,10 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
     // `else` fits below an `if` or its body, never below a plain line or a second time.
     let text = "if credits > 0\n  idle\nidle\nif energy > 0%\nelse\n  idle";
     // On the `if` line it would take the body: only at the body's end.
-    assert!(!else_fits(&r, &g, text, 0) && else_fits(&r, &g, text, 1));
-    assert!(!else_fits(&r, &g, text, 2) && !else_fits(&r, &g, text, 3) && !else_fits(&r, &g, text, 4));
-    assert!(else_fits(&r, &g, "if credits > 0", 0) && else_fits(&r, &g, "if credits > 0\n  idle\n\nidle", 1));
+    let fits = |text: &str, cursor: usize| else_indent(&r, &g, text, cursor).is_some();
+    assert!(!fits(text, 0) && fits(text, 1));
+    assert!(!fits(text, 2) && !fits(text, 3) && !fits(text, 4));
+    assert!(fits("if credits > 0", 0) && fits("if credits > 0\n  idle\n\nidle", 1));
     // 311: an `if` in a body takes its `else` at its own indent, which the entry carries; a
     // `while` is listed once.
     let nested = "while credits < 5\n  if credits > 0\n    idle";

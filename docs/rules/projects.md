@@ -143,30 +143,12 @@ capped at its resource's most); a project not open (or completed) makes it fail
 all `timeline` but three `forever`: Fringe's starting science, Bootstrap (293, Fringe R4 since 295; its `bootstrap` flag:
 [programs-verbs.md](programs-verbs.md)) and, since 278, Conditional Logic
 (program unlocks last a lifetime). Each has `scope`, `unlock`, `costs`,
-`rewards` (only the Ships group's classes repeat; no row has `min_days`). Draft rows (049): Conditional Logic (1,000 credits and 500 science;
-its reward the `logic_if` flag that opens `if`, [programs.md](programs.md)) and the
-Deep Space Telescope, Act 1's capstone (offered once quest 1.7 is active; its first
-completion completes 1.7 and ends Act 1's one run, [career.md](career.md); rebuilt each
-timeline, at the same cost, for its placeholder passive, `science_output_mult` and
-`nationalist_growth_mult` ×1.1, and only that: the calendar runs without it, and what 1.7
-opened stays: [timeline.md](timeline.md)). **The Telescope's costs** (Matt's; a capstone may
-take four or five resources, any other project at most three, energy not counted): 10,000 credits, 500
-titanium, 500 circuits and 500 science; no minimum ([rulings/projects.md](../rulings/projects.md)).
-In a rebuild its progress carries across a timeline's runs. **Artificial Cognition** (258, Act 2's economic goal, offered while Earth Tech's Society R1
-is held, R1 since 289, R2 from 271: 25,000 credits, 1,000 titanium, 1,000 circuits, 2,000 science, about 2.5 Telescopes):
-its first completion completes 2.2, whose `introspect` flag opens the Cortex for good
-([cortex.md](cortex.md)); rebuilt each timeline for `insight_yield_mult` ×1.25. Blueprint Archive (draft: 2,000 credits and 300 science):
-its `starting_research`
-reward has Basic and Advanced Blueprints bought from the start of every run of the timeline,
-and its `research_discount` (0.8, category Blueprints) makes every Blueprints item bought in
-an earlier run cost 20% less while it counts as completed ([research.md](research.md)).
-The other costs are Matt's placeholders (130, 146, 283, 295; content holds them): Foundation
-Grant gives 2 Solar Panels, 2 Regolith Excavators and 1 Smelter at each run's start; the
-Universal Research Archive is a real investment from timeline 3 on. **Energy** (300, Matt's,
-so making more power than you use is worth something): the Lunar Power Exchange 2,500 (with
-500 titanium), the Lunar Laser Uplink 5,000 and the Swarm Jammer 5,000 (no titanium or
-Helium-3), the Broadcast Tower 10,000 (no titanium), AEGIS 10,000. Funded at the caps, a
-project takes the longest of its costs over their caps, in days. **Where they open.** The Projects panel, where a player sees them, opens
+`rewards` (only the Ships group's classes repeat; no row has `min_days`).
+
+**The rows**: what each draft row (the Telescope, Artificial Cognition, Blueprint Archive and
+the rest) costs and does, [projects-rows.md](projects-rows.md).
+
+**Where they open.** The Projects panel, where a player sees them, opens
 at Friends in High Places' start (quest 1.6; the silent `a_voice_projects` event, a `quest_active`
 condition) with Conditional Logic and Lunar Cartography (each `project_enabled`). Act 1 has
 those and the Telescope only (288). The first retirement, Act 1's end (the silent

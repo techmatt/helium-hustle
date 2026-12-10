@@ -3,6 +3,7 @@
 //! achievements, timeline records or career bests; switched off, play resumes from there.
 
 use super::rules;
+use super::support::cheat;
 use crate::action::{Action, Cheat};
 use crate::content::AXES;
 use crate::modules::economy::{BOREDOM, CREDITS};
@@ -15,10 +16,6 @@ fn setup(r: &Rules, seed: u64) -> GameState {
     g.run.enabled_panels.insert("retirement".into());
     g.career.flags.insert(boredom::BURNOUT_FLAG.into());
     g
-}
-
-fn cheat(r: &Rules, g: &mut GameState, c: Cheat) {
-    r.apply(g, &Action::Cheat { cheat: c }).unwrap();
 }
 
 fn date(g: &GameState) -> u64 {

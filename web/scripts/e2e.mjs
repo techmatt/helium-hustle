@@ -2,7 +2,8 @@
 // packages) against a served page.
 //   1. A fresh game through the normal UI only (no debug menu): only Solar Panel and Data
 //      Center offered, the right-column program, Add to Program and loadout buttons but no
-//      Run, the Programs tile Cheats own (two quick adds both land), Act 1's scene, then 1.1's objective modal alone,
+//      Run, the Programs tile (Cheats, on by default, own Programming from day 0: 293), two
+//      quick adds both land, Act 1's scene, then 1.1's objective modal alone,
 //      then the opening through Full Load (`qfull_load`; quests by id, in content's order; each
 //      quest change a modal chain holding the clock; the first pad offers Titanium only;
 //      Launch Full Pads never shown), no Retirement tile and boredom with no cap (Act 1 is
@@ -69,7 +70,8 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { capture, driver, launch, pageUrl, q, shortCommand, sleep } from './cdp.mjs';
+import { TAKEOVER_TILES, capture, driver, launch, pageUrl, q, shortCommand, sleep } from './cdp.mjs';
+import { act1Quests, content, storyQuests } from './content.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 // A first visit starts on a random seed (297): the script names its own.
@@ -78,17 +80,39 @@ const url = (() => {
   u.searchParams.set('seed', '0');
   return u.href;
 })();
+/** The sections in the order they run: 6 to 11 before 5, which leaves a notice for 4. (Up
+ * here so HH_ONLY is checked against it before a browser starts; the functions are hoisted.) */
+const SECTIONS = [
+  [1, freshGame],
+  [2, everyPanel],
+  [3, speedsAndSaves],
+  // ---- 6. program instructions (before 5): if, build, buy land ----
+  [6, () => programLogic(grant)],
+  // ---- 7. the program text editor (before 5) ----
+  [7, textEditor],
+  // ---- 8. else (before 5): an if/else from the text editor ----
+  [8, programElse],
+  // ---- 9. the All instructions panel (before 5) ----
+  [9, instructionPanel],
+  // ---- 10. the Programs view's Blocks mode (before 5) ----
+  [10, programsBlocks],
+  // ---- 11. Story's quest timeline at qa_voice and the Achievements tile (before 5) ----
+  [11, storyView],
+  [5, readabilitySection],
+  [4, themeSection],
+];
 /** HH_ONLY's sections, or null for all of them. */
 const ONLY = process.env.HH_ONLY ? new Set(process.env.HH_ONLY.split(',').map((s) => Number(s.trim()))) : null;
-if (ONLY && [...ONLY].some((n) => !Number.isInteger(n) || n < 1 || n > 11)) {
-  console.error(`e2e: HH_ONLY takes section numbers 1 to 11, comma-separated: ${process.env.HH_ONLY}`);
+if (ONLY && [...ONLY].some((n) => !SECTIONS.some(([m]) => m === n))) {
+  const valid = SECTIONS.map(([m]) => m).sort((x, y) => x - y).join(', ');
+  console.error(`e2e: HH_ONLY takes section numbers (${valid}), comma-separated: ${process.env.HH_ONLY}`);
   process.exit(2);
 }
 const b = await launch({ width: 1600, height: 900, profileRoot: process.env.HH_PROFILE ?? resolve(here, '../../out/e2e-profile') });
 const { send, evaluate } = b;
 const pageErrors = b.errors;
 // settle: a dev server just after an edit may reload the page once more.
-const { waitFor, exists, click, setValue, load: loadPage, day, run, speed, panel, debugMenu, cheats, grant, setBoredom, completeResearch, jump, autopilot, runOnly, readStory, autoStory, buildings, checkpoint, clearModals, cheat, toAct2 } = driver(b, { url, settle: 700 });
+const { waitFor, exists, click, setValue, load: loadPage, day, run, speed, panel, debugMenu, cheats, setCheats, grant, setBoredom, completeResearch, jump, autopilot, runOnly, readStory, autoStory, buildings, checkpoint, clearModals, cheat, toAct2 } = driver(b, { url, settle: 700 });
 /** Past section 1's opening, story modals are clicked through as they open, after every load too. */
 let storyAuto = false;
 const load = async (u = url) => {
@@ -130,13 +154,6 @@ const checkAct = async (ok, what) => {
 /** The Programs view's Text mode text area, and its text. */
 const AREA = '[data-testid="text-editor-area"]';
 const area = () => evaluate(`document.querySelector(${q(AREA)}).value`);
-/** Cheats on or off (the debug menu's toggle). On, they own every programming unlock (293,
- * kept as career flags), so a check of the unlocks themselves starts its game with them off
- * (297). */
-const setCheats = async (on) => {
-  await debugMenu();
-  if ((await evaluate(`!!document.getElementById('cheats-toggle')?.checked`)) !== on) await click('#cheats-toggle');
-};
 /** A scenario (cheats on) played at 1x until program logic opens (the first day two
  * processors work), then paused. */
 async function freshLogicGame(scenario = 'everything') {
@@ -268,13 +285,9 @@ const ORDER = [
 ];
 /** Where play stops: Full Load (qfull_load) done, Supply Line active. */
 const OPENING_END = 'qtrade';
-/** Act 1's main quests in content order (`content/events.json`, story quests through the
+/** Act 1's main quests' ids in content order (content.mjs's `act1Quests`: through the
  * Telescope): the opening's checks name quests by id, never by their numbers. */
-const ACT1 = (() => {
-  const events = JSON.parse(readFileSync(resolve(here, '../../content/events.json'), 'utf8'));
-  const story = events.filter((e) => e.category === 'story').map((e) => e.id);
-  return story.slice(0, story.indexOf('qdeep_space_telescope') + 1);
-})();
+const ACT1 = act1Quests().map((e) => e.id);
 
 /** Plays the opening from the screen, reading each story modal as it opens. Returns the
  * quests reached and the transitions seen; checks as it goes that every quest change came
@@ -1044,7 +1057,6 @@ async function storyView() {
   await click('#new-game');
   await sleep(500);
   await autoStory();
-  const content = (f) => JSON.parse(readFileSync(resolve(here, `../../content/${f}`), 'utf8'));
   const quest = () => evaluate(`document.querySelector('[data-testid="quest"]')?.dataset.quest ?? null`);
   // Step until Friends in High Places (qa_voice) is active; it can't finish in the step that
   // opens it (Geopolitical Intelligence opens with it).
@@ -1426,8 +1438,9 @@ async function readability(grant) {
   check(/^Replay ok/.test(await noticeText()), `replay check after the readability steps: ${await noticeText()}`);
 }
 
-/** Section 1, from a fresh load: the new game's first checks, then the opening, the forced
- * retirement and run 2. From its end on, story modals are clicked through (storyAuto). */
+/** Section 1, from a fresh load: the new game's first checks, then the opening, the
+ * Telescope's checkpoint into Act 2 (run 2), the forced retirement at Act 2's boredom cap and
+ * run 3. From its end on, story modals are clicked through (storyAuto). */
 async function freshGame() {
   await load(url);
   check((await day()) < 5 && (await run()) === 1, `a fresh game loads: day ${await day()}, run ${await run()}`);
@@ -1650,9 +1663,9 @@ async function everyPanel() {
   check(/Done in 17 days/.test(fundedText), `a funded project shows its days to done: ${(fundedText.match(/Done in \d+ days?/) ?? ['none'])[0]}`);
   await shot('projects-funded');
   const tiles = await evaluate(`[...document.querySelectorAll('.nav-tile')].map((t) => t.dataset.nav)`);
-  // The Programs tile opens a takeover (section 10), not a panel; so do Earth Tech's (224),
-  // Space's (225) and the Timeline's (243).
-  for (const id of tiles.filter((t) => !['programs', 'timeline', 'earth_lab', 'space'].includes(t))) {
+  // The tiles that open a takeover (cdp.mjs's TAKEOVER_TILES: Programs, section 10, and
+  // Earth Tech, Space, the Timeline and the Cortex), not a panel.
+  for (const id of tiles.filter((t) => !TAKEOVER_TILES.includes(t))) {
     await panel(id);
     const text = await evaluate(`document.querySelector('[data-panel="${id}"]').textContent.length`);
     check(text > 20, `panel ${id} opens (${text} chars)`);
@@ -1660,10 +1673,9 @@ async function everyPanel() {
   }
   // Act 1's tiles: every nav row but those whose panel only a later act opens (story quests
   // in file order from the one whose completion opens Act 2, 1.6, the quest before
-  // content/acts.json's Act 2 `opens_with`, on).
-  const content = (f) => JSON.parse(readFileSync(resolve(here, `../../content/${f}`), 'utf8'));
-  const chain = content('events.json').filter((e) => e.category === 'story');
-  const act2 = chain.findIndex((e) => e.id === content('acts.json').find((a) => a.act === 2).opens_with);
+  // content/acts.json's Act 2 `opens_with`, on: Act 1's last main quest).
+  const chain = storyQuests();
+  const act2 = act1Quests().length;
   const laterPanels = new Set(
     chain
       .slice(act2 - 1)
@@ -1715,7 +1727,6 @@ async function everyPanel() {
 }
 
 // ---- 3. speeds, saves and scenarios ----
-/** Section 3, from the debug menu open with cheats on. */
 /** Each speed's days per second, `[speed, seconds]` each; leaves the game paused. */
 async function speedRates(list) {
   for (const [s, secs] of list) {
@@ -1729,6 +1740,7 @@ async function speedRates(list) {
   await speed(0);
 }
 
+/** Section 3, from the debug menu open with cheats on. */
 async function speedsAndSaves() {
   await setValue('#scenario', 'rich');
   await click('#start-scenario');
@@ -1896,27 +1908,6 @@ async function themeSection() {
   await pick('dark');
   await pick('light');
 }
-
-/** The sections in the order they run: 6 to 11 before 5, which leaves a notice for 4. */
-const SECTIONS = [
-  [1, freshGame],
-  [2, everyPanel],
-  [3, speedsAndSaves],
-  // ---- 6. program instructions (before 5): if, build, buy land ----
-  [6, () => programLogic(grant)],
-  // ---- 7. the program text editor (before 5) ----
-  [7, textEditor],
-  // ---- 8. else (before 5): an if/else from the text editor ----
-  [8, programElse],
-  // ---- 9. the All instructions panel (before 5) ----
-  [9, instructionPanel],
-  // ---- 10. the Programs view's Blocks mode (before 5) ----
-  [10, programsBlocks],
-  // ---- 11. Story's quest timeline at qa_voice and the Achievements tile (before 5) ----
-  [11, storyView],
-  [5, readabilitySection],
-  [4, themeSection],
-];
 
 /** With HH_ONLY, a skipped section's leftovers that later ones need, set up directly. */
 async function skipped(n) {

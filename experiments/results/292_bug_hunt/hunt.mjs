@@ -62,9 +62,7 @@ const openTile = async (id) => {
   await settle();
 };
 const setCheats = async (on) => {
-  await page.cheats();
-  const is = await evaluate(`!!document.querySelector('#cheats-toggle')?.checked`);
-  if (is !== on) await click('#cheats-toggle', `cheats ${on ? 'on' : 'off'}`);
+  await page.setCheats(on);
   await settle();
 };
 const hover = async (sel) => {

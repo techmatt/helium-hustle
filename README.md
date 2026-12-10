@@ -99,7 +99,9 @@ in `crates/hh-wasm`, so a relative one lands there. `git apply --3way` wants ind
 *Reads against another revision*). A hand-made copy (`git archive`) needs `content/`,
 `configs/` and `scenarios/` to build, and for tests also `docs/rules/README.md`,
 `scripts/wasm-smoke.mjs` and `experiments/results/063_program_text_editor/`: the build
-embeds them (`include_str!`).
+embeds them (`include_str!`); hh-sim's tests also read `060_loadout_exploration/loadouts/`, and
+a farm read the `experiments/results/*/farm/` folders. A parallel helper works in such a copy (316: conductor
+refuses a helper worktree) with its own target dir and hands back a `git diff`.
 
 **Rules changes:** the steps for an intended play change (`RULES_REVISION`, the golden
 game, the sim players' pins), what moves which constant, renamed ids and params:

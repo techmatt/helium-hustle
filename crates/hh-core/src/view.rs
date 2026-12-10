@@ -62,7 +62,9 @@ pub use self::ideology_effects::IdeologyEffect;
 pub use self::programs::{
     Choice, ClauseView, ConditionView, Light, LinesRun, ProgramStatus, ProgramView, ReadingView, VerbView,
 };
-pub use self::projects::{condition_text, ProjectDoneView, ProjectView};
+#[cfg(test)]
+pub(crate) use self::projects::reward_text;
+pub use self::projects::{ProjectDoneView, ProjectView};
 pub use self::saga::SagaView;
 pub use self::shown::Shown;
 pub use self::swarm::{AreaView, ScoutView, SwarmView, WarshipView};
@@ -228,10 +230,9 @@ pub struct PadView {
     pub fuel: Fx,
     /// Cargo one Load Launch Pads moves onto it, at most.
     pub load: Fx,
-    /// The launch's worth now, before the credit multipliers.
-    pub payout: Fx,
-    /// The credits it would pay launched now: `payout` times the credit record's multiplier
-    /// and `credit_income_mult` (252: the screen showed `payout`, short of what is paid);
+    /// The credits it would pay launched now: its worth (`shipments::payout`) times the credit
+    /// record's multiplier and `credit_income_mult` (252: the screen showed the worth, short of
+    /// what is paid);
     /// what a best launch and the one-launch quests count (297, `run.stats.best_launch`).
     pub pays: Fx,
     pub can_launch: bool,
@@ -541,7 +542,6 @@ pub struct AtlasView {
     pub rate: Fx,
     pub rate_set: Option<Fx>,
     pub max_rate: Fx,
-    pub account_days: u32,
     pub paid: Fx,
     pub owed: Fx,
     /// The last settled account with anything asked, paid or risen, and every settled
@@ -765,7 +765,7 @@ pub struct View {
     pub event_texts: Shown<Vec<StoryView>>,
     /// The project completions this run, oldest first, each popped up by the UI as it
     /// happens and listed in Events: what it gave and what that completion cost.
-    pub project_done: Vec<ProjectDoneView>,
+    pub project_done: Shown<Vec<ProjectDoneView>>,
     /// The achievements grid (282): every row, shown or not, with its entries.
     pub achievements: Shown<AchievementsView>,
     /// Each entity adversary's count, attention, odds, presence and countdown (attention.md).
@@ -783,7 +783,7 @@ pub struct View {
     /// fade (the Ideologies panel's cards and Details, 242).
     pub ideology_effects: Shown<Vec<IdeologyEffect>>,
     /// Every live project reward as text, `Project: what it gives`.
-    pub live_rewards: Vec<String>,
+    pub live_rewards: Shown<Vec<String>>,
     /// (299) "Send excess production to projects" is on (the Projects screen's checkbox).
     pub excess_to_projects: bool,
     pub career: CareerView,
@@ -991,7 +991,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         research: lab::research(r, g, skip),
         ideology: axes(r, g),
         projects: self::projects::projects(r, g, skip),
-        live_rewards: self::projects::live_rewards(g),
+        live_rewards: Shown::new(skip, "live_rewards", || self::projects::live_rewards(g)),
         excess_to_projects: !g.career.excess_off,
         quest,
         completed_quests: quests::completed_quests(g),
@@ -999,7 +999,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         side_quests,
         acts,
         event_texts: Shown::new(skip, "event_texts", || quests::event_texts(r, g)),
-        project_done: self::projects::project_done(r, g),
+        project_done: Shown::new(skip, "project_done", || self::projects::project_done(r, g)),
         achievements: Shown::new(skip, "achievements", || stats::achievements(r, g)),
         adversaries: Shown::new(skip, "adversaries", || adversaries::adversaries(r, g)),
         atlas: adversaries::atlas(r, g),

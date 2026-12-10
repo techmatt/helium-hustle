@@ -10,8 +10,9 @@
 //!   and the Promote commands run (`RunStats::promotes`); the engines' purchases are in the
 //!   fall's `spent`.
 //!
-//! A run's stats restart at each run, so each tick adds the rise since the last tick (a fall
-//! from the last value is a new run: its whole value is new).
+//! A run's stats restart at each run, so each tick adds the rise since the last tick; on the
+//! tick a new run or timeline starts, the stats' whole value is new. The old run's last day
+//! (the rise on the tick it retired) is not counted: its stats are gone by then.
 
 use std::collections::BTreeMap;
 
@@ -59,14 +60,17 @@ const RESEARCH: [&str; 3] = ["market_awareness", "trade_promotion", "speculator_
 pub struct Tracker {
     read: MarketRead,
     last: (Fx, Fx, Fx, u32),
+    /// The run and timeline (none: before the first) at the last tick.
+    run: Option<(u32, Option<u32>)>,
     /// Each of [`RESEARCH`] held at the last tick.
     had: [bool; 3],
     /// The run's command credits at the last tick.
     commands: BTreeMap<String, Fx>,
 }
 
-fn rise(now: Fx, last: Fx) -> Fx {
-    if now >= last {
+/// A stat's rise since the last tick: its whole value in a new run (or a fall from the last).
+fn rise<T: PartialOrd + std::ops::Sub<Output = T> + Copy>(now: T, last: T, new_run: bool) -> T {
+    if !new_run && now >= last {
         now - last
     } else {
         now
@@ -81,6 +85,8 @@ impl Tracker {
         let now = (s.credits_earned, s.trade_credits, s.speculator_take, s.promotes);
         let (c, l, t, p) = self.last;
         self.last = now;
+        let run = (g.career.run_number, g.saga.timeline.as_ref().map(|t| t.number));
+        let new_run = self.run.replace(run).is_some_and(|was| was != run);
         let last = std::mem::replace(&mut self.commands, s.command_credits.clone());
         if !counted {
             return;
@@ -88,12 +94,12 @@ impl Tracker {
         let r = &mut self.read;
         for (id, v) in &s.command_credits {
             let e = r.by_command.entry(id.clone()).or_default();
-            *e += rise(*v, last.get(id).copied().unwrap_or(Fx::ZERO));
+            *e += rise(*v, last.get(id).copied().unwrap_or(Fx::ZERO), new_run);
         }
-        r.credits += rise(now.0, c);
-        r.launch_credits += rise(now.1, l);
-        r.take += rise(now.2, t);
-        r.promotes += if now.3 >= p { now.3 - p } else { now.3 };
+        r.credits += rise(now.0, c, new_run);
+        r.launch_credits += rise(now.1, l, new_run);
+        r.take += rise(now.2, t, new_run);
+        r.promotes += rise(now.3, p, new_run);
         if let Some(by) = g.run.today.flows.get("credits") {
             for (src, f) in by {
                 if src.starts_with("program:") {

@@ -233,8 +233,11 @@ fn copies_cost(first: Fx, next: Fx, k: u32) -> Fx {
     if k == 1 || first <= Fx::ZERO {
         return first.mul_int(i64::from(k));
     }
-    let s = (next.to_f64() / first.to_f64()).powf(1.0 / f64::from(k));
-    let sum = if (s - 1.0).abs() < 1e-9 { f64::from(k) } else { (s.powi(k as i32) - 1.0) / (s - 1.0) };
+    // s is the price growth per copy, so s^k is next/first by construction: no power taken.
+    // The root goes through hh-core's libm wrapper (native = wasm: farmed records match).
+    let ratio = next.to_f64() / first.to_f64();
+    let s = hh_core::math::root_f64(ratio, k);
+    let sum = if (s - 1.0).abs() < 1e-9 { f64::from(k) } else { (ratio - 1.0) / (s - 1.0) };
     Fx::from_f64(first.to_f64() * sum)
 }
 

@@ -40,7 +40,6 @@ pub(super) fn pads(r: &Rules, g: &GameState) -> Vec<PadView> {
                 cooldown: p.cooldown,
                 fuel: shipments::fuel(r, g),
                 load: shipments::load_amount(r, g),
-                payout: shipments::payout(r, g, i),
                 pays: shipments::payout(r, g, i) * crate::modules::attention::credit_factor(r, g),
                 can_launch: shipments::can_launch(r, g, i),
                 fueled: g.amount(shipments::PROPELLANT) >= shipments::fuel(r, g),

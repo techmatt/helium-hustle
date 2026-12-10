@@ -1,3 +1,6 @@
+//! `Fx` fixed-point arithmetic: parsing and printing, the one rounding rule, overflow, and
+//! the `libm` factors.
+
 use super::f;
 use crate::fx::Fx;
 use crate::math;

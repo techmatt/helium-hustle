@@ -1,6 +1,7 @@
 //! Projects, research and ideology.
 
-use super::{f, rules, set};
+use super::support::retire;
+use super::{f, rules, set, set_rank};
 use crate::modules::ideology;
 use crate::{Action, Fx, GameState};
 
@@ -58,8 +59,7 @@ fn the_dome_needs_its_blueprints_which_the_archive_discounts_once_bought() {
     // Run 2 (a retirement is Act 2's: 288): the blueprint shows at 300 science; the Dome
     // waits for it.
     g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
-    g.run.enabled_panels.insert("retirement".into());
-    r.apply(&mut g, &Action::Retire).unwrap();
+    retire(&r, &mut g);
     r.advance(&mut g, 1);
     assert_eq!(g.career.run_number, 2);
     g.run.enabled_panels.insert(research::RESEARCH_PANEL.into());
@@ -186,7 +186,7 @@ fn locked_projects_show_their_condition_and_rewards() {
     assert!(!sd.unlocked);
     assert_eq!(*sd.days_to_done, None, "no rate set");
     assert_eq!(
-        *find("power_exchange").reward_text,
+        crate::view::reward_text(crate::content::content().project("power_exchange").unwrap()),
         vec!["Energy made past its cap sells at the day's end for 0.1 credits each".to_string()]
     );
     assert_eq!(
@@ -204,19 +204,16 @@ fn a_rank_5_project_is_fundable_at_rank_2_in_a_later_run_not_in_a_new_timeline()
     let r = rules();
     let mut g = r.new_game(1);
     let p = crate::content::content().project("power_exchange").unwrap();
-    let rank_at = |g: &mut GameState, score: &str| {
-        g.run.ideology.insert("nationalist".into(), f(score));
-    };
-    rank_at(&mut g, "510");
+    set_rank(&r, &mut g, "nationalist", 5);
     r.advance(&mut g, 1);
     assert!(!projects::unlocked(&r, &g, p), "rank 5 in Act 1: not opened (288)");
     // From Act 2 (the reveal flag alone here; no calendar until a tick past it).
     g.career.flags.insert(timeline::REVEAL_FLAG.into());
     g.career.max_ideology_ranks.clear();
-    rank_at(&mut g, "310");
+    set_rank(&r, &mut g, "nationalist", 4);
     r.advance(&mut g, 1);
     assert!(!projects::unlocked(&r, &g, p), "rank 4: not opened");
-    rank_at(&mut g, "510");
+    set_rank(&r, &mut g, "nationalist", 5);
     r.advance(&mut g, 1);
     assert!(projects::unlocked(&r, &g, p), "rank 5 opens it");
     let card = r.view(&g).projects.into_iter().find(|x| x.id == "power_exchange").unwrap();
@@ -226,25 +223,24 @@ fn a_rank_5_project_is_fundable_at_rank_2_in_a_later_run_not_in_a_new_timeline()
         "the card says the rank it needs"
     );
     // A later run of the same timeline: rank 2 funds it, rank 1 doesn't.
-    g.run.enabled_panels.insert("retirement".into());
-    r.apply(&mut g, &Action::Retire).unwrap();
+    retire(&r, &mut g);
     assert_eq!(g.career.run_number, 2);
-    rank_at(&mut g, "96");
+    set_rank(&r, &mut g, "nationalist", 2);
     assert_eq!(ideology::rank(&r, &g, "nationalist"), 2);
     assert!(projects::unlocked(&r, &g, p), "rank 2 in a later run");
-    rank_at(&mut g, "95");
+    set_rank(&r, &mut g, "nationalist", 1);
     assert!(!projects::unlocked(&r, &g, p), "rank 1: below the floor");
     // A new timeline: rank 2 is not enough until rank 5 is reached in it.
     g.career.flags.insert(timeline::REVEAL_FLAG.into());
     r.advance(&mut g, 1);
     super::reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1, "the timeline ended");
-    rank_at(&mut g, "96");
+    set_rank(&r, &mut g, "nationalist", 2);
     r.advance(&mut g, 1);
     assert!(!projects::unlocked(&r, &g, p), "a new timeline at rank 2, before rank 5");
-    rank_at(&mut g, "510");
+    set_rank(&r, &mut g, "nationalist", 5);
     r.advance(&mut g, 1);
-    rank_at(&mut g, "96");
+    set_rank(&r, &mut g, "nationalist", 2);
     assert!(projects::unlocked(&r, &g, p), "opened again in the new timeline");
 }
 

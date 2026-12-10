@@ -1,7 +1,7 @@
 //! Earth Tech (docs/rules/earth_tech.md; Matt's rulings of 2026-12-03, 224): always on in
 //! Act 2, the funnel, Proving Grounds, tracks and their upgrades, and what carries.
 
-use super::{f, rules, set};
+use super::{f, later, rules, set, th};
 use crate::action::Action;
 use crate::modules::{earth_tech, timeline};
 use crate::state::Holding;
@@ -16,11 +16,6 @@ fn act2(r: &Rules) -> GameState {
 
 fn pts(g: &GameState, track: &str) -> Fx {
     earth_tech::points(g, track)
-}
-
-/// The threshold of upgrade `id`'s row (268: every track shares the rows).
-fn th(r: &Rules, id: &str) -> Fx {
-    earth_tech::threshold(r, crate::content::content().earth_tech(id).unwrap().row)
 }
 
 fn science_made_today(g: &GameState) -> Fx {
@@ -225,8 +220,7 @@ fn a_threshold_crossed_in_the_gap_reaches_its_upgrade() {
     g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("space".into(), at - passive);
     set(&mut g, "earth_tech_points", "0");
     assert!(!earth_tech::held(&g, "hornet_yards"));
-    g.run.enabled_panels.insert("retirement".into());
-    r.apply(&mut g, &Action::Retire).unwrap();
+    super::support::retire(&r, &mut g);
     assert!(pts(&g, "space") >= at);
     assert!(earth_tech::held(&g, "hornet_yards"), "reached in the gap");
 }
@@ -438,9 +432,8 @@ fn fringe_is_open_from_day_0_of_a_later_timeline() {
 #[test]
 fn fringes_branch_project_grows_fringe_every_day() {
     let r = rules();
-    let mut g = act2(&r);
+    let mut g = later(&r, 7);
     let t = g.saga.timeline.as_mut().unwrap();
-    t.number = 2;
     t.earth_tech.tracks.insert("fringe".into(), th(&r, "fringe_first"));
     r.advance(&mut g, 1);
     let row = crate::content::content().earth_tech("fringe_first").unwrap();
@@ -478,9 +471,8 @@ fn fringes_branch_project_grows_fringe_every_day() {
 fn a_pads_pays_is_what_its_launch_pays_with_fringe_dividends() {
     use super::support::own;
     let r = rules();
-    let mut g = act2(&r);
+    let mut g = later(&r, 7);
     let t = g.saga.timeline.as_mut().unwrap();
-    t.number = 2;
     t.earth_tech.tracks.insert("fringe".into(), th(&r, "fringe_first"));
     r.advance(&mut g, 1);
     r.apply(&mut g, &Action::EarthTechPick { upgrade: "fringe_first".into(), part: "fringe_dividends".into() })
@@ -490,8 +482,7 @@ fn a_pads_pays_is_what_its_launch_pays_with_fringe_dividends() {
     g.run.pads[0].good = Some("he3".into());
     g.run.pads[0].cargo = f("100");
     set(&mut g, "propellant", "25");
-    let pad = &r.view(&g).pads[0];
-    let (payout, pays) = (pad.payout, pad.pays);
+    let (payout, pays) = (crate::modules::shipments::payout(&r, &g, 0), r.view(&g).pads[0].pays);
     assert!(pays > payout, "{pays} > {payout}");
     let before = g.amount("credits");
     let trade = g.run.stats.trade_credits;

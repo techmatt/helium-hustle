@@ -72,7 +72,8 @@ pub const USAGE: &str = "usage:
                                                    one career's actions and milestones (--lines: each day's program lines run;
                                                    --at T: the state at career tick T instead, what walls a run in;
                                                    --economy: stocks, rates and buildings every D days (default 50), each purchase with the player's note;
-                                                   --refusals: the player's refused actions per run, counted by kind (locked, prerequisite_earlier_run, unaffordable, ...) and action)
+                                                   --refusals: the player's refused actions per run, counted by kind (locked, prerequisite_earlier_run, unaffordable, ...) and action;
+                                                   --seeds S[,S...]: trace each seed named (not a count; not with --first-seed))
   hh-sim summarize GAMES.jsonl [--milestones F]    a read's games: each run, the milestones, the career at the end
   hh-sim agents                                    the ladder's rungs
   hh-sim axes [--seeds N] [--first-seed S] [--skills skilled,medium] [--knobs k=v,...] [--reference] [--axes a,b] [--runs N] [--max-ticks N]
@@ -108,10 +109,14 @@ players: [name=]agent[:knob=value,...]; --humans adds real time projected by tho
 defaults: --config configs/baseline.json --seed 0 --ticks 1000 (objectives: 5000) --policy idle
 policies: idle, greedy (buy whatever is affordable every tick), greedy:every=N, script";
 
-/// A failure: bad input (exit 2) or a failed check (exit 1).
+/// A failure: bad arguments or input (exit 2) or a failed check (exit 1).
 #[derive(Debug)]
 pub enum Fail {
+    /// Bad arguments: printed with the usage text.
     Usage(String),
+    /// A file that won't read or load (a missing file, a config with a renamed key): its
+    /// one-line cause printed alone, exit 2, so a runner keeping the output's tail keeps it.
+    Input(String),
     Check(String),
     /// A failed check whose text is the command's whole report (`accelerate`'s step list):
     /// printed to stdout as a pass's would be, exit 1 (229: a script redirecting stdout
@@ -133,13 +138,9 @@ pub(crate) fn usage<T>(e: impl Into<String>) -> Result<T, Fail> {
 /// The default `--threads` of the commands that run careers in parallel.
 pub(crate) const THREADS: usize = 6;
 
-/// A file's text, the error a plain string (the form `experiment::load` takes).
-pub(crate) fn read_text(path: &str) -> Result<String, String> {
-    files::read(path)
-}
-
+/// A file's text (errors name it).
 pub(crate) fn read(path: &str) -> Result<String, Fail> {
-    read_text(path).map_err(Fail::Usage)
+    files::read(path).map_err(Fail::Input)
 }
 
 /// A comma-separated list, empty pieces dropped.
@@ -149,12 +150,12 @@ pub(crate) fn list(s: &str) -> Vec<String> {
 
 /// The milestones file at `path` (errors name it).
 pub(crate) fn load_milestones(path: &str) -> Result<milestones::Milestones, Fail> {
-    milestones::Milestones::from_json(&read(path)?).map_err(|e| Fail::Usage(format!("{path}: {e}")))
+    milestones::Milestones::from_json(&read(path)?).map_err(|e| Fail::Input(format!("{path}: {e}")))
 }
 
 /// The human time models file at `path` (errors name it).
 pub(crate) fn load_humans(path: &str) -> Result<human::Humans, Fail> {
-    human::Humans::from_json(&read(path)?).map_err(|e| Fail::Usage(format!("{path}: {e}")))
+    human::Humans::from_json(&read(path)?).map_err(|e| Fail::Input(format!("{path}: {e}")))
 }
 
 /// The play log at `path` (errors name it).
@@ -176,14 +177,14 @@ pub(crate) fn load_log(path: &str) -> Result<playlog::Log, Fail> {
                 "{path}: {e}\nThe log is rules revision {n}, this build {}: replay it on a build of that revision (scripts/baseline.py, docs/simulator-humans.md, *Old logs*).",
                 hh_core::RULES_REVISION
             )),
-            _ => Fail::Usage(format!("{path}: {e}")),
+            _ => Fail::Input(format!("{path}: {e}")),
         }
     })
 }
 
 /// The config at `path` (errors name it).
 pub(crate) fn load_config(path: &str) -> Result<Config, Fail> {
-    Config::from_json(&read(path)?).map_err(|e| Fail::Usage(format!("{path}: {e}")))
+    Config::from_json(&read(path)?).map_err(|e| Fail::Input(format!("{path}: {e}")))
 }
 
 struct Opts {

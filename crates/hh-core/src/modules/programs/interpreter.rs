@@ -300,11 +300,9 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
         Reading::Owned { building } => Some(Fx::from_int(i64::from(g.owned(building)))),
         Reading::RunDay => Some(Fx::from_int(g.run.day as i64)),
         Reading::Year => crate::modules::timeline::year(r, g).map(Fx::from_int),
-        Reading::YearsToArrival => g
-            .saga
-            .timeline
-            .as_ref()
-            .map(|t| Fx::from_int(t.arrival.saturating_sub(t.day) as i64).mul_ratio(1, r.p.economy.days_per_year)),
+        Reading::YearsToArrival => {
+            g.saga.timeline.as_ref().map(|t| crate::modules::timeline::years(r, t.arrival.saturating_sub(t.day)))
+        }
         Reading::AlertLevel => {
             g.saga.timeline.as_ref().map(|t| crate::modules::scouts::fill(r, &t.swarm).mul_int(PERCENT))
         }
@@ -363,13 +361,7 @@ pub fn clause_holds(r: &Rules, g: &GameState, c: &Clause) -> bool {
     let Some(v) = clause_value(r, g, c) else {
         return false;
     };
-    match c.cmp {
-        Cmp::Lt => v < c.value,
-        Cmp::Gt => v > c.value,
-        Cmp::Le => v <= c.value,
-        Cmp::Ge => v >= c.value,
-        Cmp::Eq => v == c.value,
-    }
+    c.cmp.test(v, c.value)
 }
 
 pub fn holds(r: &Rules, g: &GameState, c: &Condition) -> bool {
@@ -448,6 +440,14 @@ fn buy_land(r: &Rules, g: &mut GameState, short: &str) -> LineOutcome {
 pub fn loadout_named(g: &GameState, name: Option<&str>) -> Option<u32> {
     let name = name?.trim();
     g.career.library.iter().position(|l| l.name == name).map(|i| i as u32)
+}
+
+/// The saved program `load cortex` loads for `name`: the first of that name with a Cortex
+/// setup (names may repeat), else the first of that name.
+pub fn setup_named(g: &GameState, name: Option<&str>) -> Option<u32> {
+    let trimmed = name?.trim();
+    let with_setup = g.career.library.iter().position(|l| l.name == trimmed && l.cortex.is_some());
+    with_setup.map(|i| i as u32).or_else(|| loadout_named(g, name))
 }
 
 /// Tab `tab` already holds exactly saved program `at`'s lines (293: `load` is then done,
@@ -560,10 +560,7 @@ fn act(
             ok(crate::modules::earth_tech::set_funnel(r, g, n))
         }
         Verb::LoadCortex => {
-            // The first saved program of that name with a Cortex setup (names may repeat).
-            let named = target.map(str::trim);
-            let with_setup = g.career.library.iter().position(|l| Some(l.name.as_str()) == named && l.cortex.is_some());
-            let Some(at) = with_setup.map(|i| i as u32).or_else(|| loadout_named(g, target)) else {
+            let Some(at) = setup_named(g, target) else {
                 return LineOutcome::Failed;
             };
             if crate::modules::cortex::following(g, at) {
@@ -588,7 +585,7 @@ fn act(
                 return LineOutcome::Done;
             }
             if let Some(it) = content().research_item(item) {
-                if crate::modules::research::blocker(r, g, it).is_some() {
+                if !crate::modules::research::buyable(r, g, it) {
                     let needs = crate::modules::research::needs(r, g, it);
                     if let Some(s) = crate::modules::economy::scarcest(g, &needs, Fx::ZERO) {
                         g.run.today.shorts.insert(short.to_string(), s);

@@ -1,9 +1,10 @@
 //! `act` lines (`<verb> <target> [amount]`) and the readings that guard them
 //! (docs/rules/programs-verbs.md; docs/rules/programs.md, *Conditions*).
 
+use super::support::{act, put};
 use super::{f, logic_open, outcomes, rules, set};
 use crate::modules::{career, economy, programs};
-use crate::state::{Amount, Entry, GameState, Holding, LineOutcome as O, Op, Reading, Verb};
+use crate::state::{Amount, Entry, GameState, Holding, LineOutcome as O, Reading, Verb};
 use crate::{Action, Fx, Rules};
 
 /// A new game with every line open and research too (1.1 First Light's panel).
@@ -13,14 +14,6 @@ fn game(r: &Rules) -> GameState {
     // Launch Full Pads opens with 1.4 Full Load.
     g.career.completed_quests.insert("qfull_load".into());
     g
-}
-
-fn act(verb: Verb, target: Option<&str>, tab: Option<u32>, amount: Option<Amount>) -> Entry {
-    Entry::new(Op::Act { verb, target: target.map(str::to_string), tab, amount })
-}
-
-fn put(r: &Rules, g: &mut GameState, entries: Vec<Entry>) -> Result<(), String> {
-    r.apply(g, &Action::SetProgram { program: 0, entries })
 }
 
 /// Runs line 0 of program 0 once (one step; nothing else in the day matters
@@ -36,8 +29,9 @@ fn run_one(r: &Rules, g: &mut GameState, e: Entry) -> O {
     run_line(r, g, e).expect("ran")
 }
 
-fn own(r: &Rules, g: &mut GameState, b: &str, n: u32) {
-    let _ = r;
+/// `n` copies of `b`, all free as a new game's starting copies are (`Holding::starting`);
+/// `support::own`'s copies are paid for.
+fn own_free(g: &mut GameState, b: &str, n: u32) {
     g.run.buildings.insert(b.into(), Holding::starting(n));
     economy::refresh(g);
 }
@@ -47,7 +41,7 @@ fn run_sets_how_many_run_and_is_done_when_so() {
     let r = rules();
     let mut g = game(&r);
     // Excavators aren't unlocked in a new game: the line is locked, skipped free.
-    own(&r, &mut g, "excavator", 3);
+    own_free(&mut g, "excavator", 3);
     assert_eq!(run_line(&r, &mut g, act(Verb::Run, Some("excavator"), None, Some(Amount::N(1)))), None);
     assert_eq!(g.active("excavator"), 3);
     // Researched, they run. (A Solar Panel has no upkeep, so it can't be switched off at
@@ -93,8 +87,8 @@ fn pad_verbs_with_nothing_to_do_cost_the_step_only() {
         None,
         "locked (before 1.3 is done): skipped free"
     );
-    own(&r, &mut g, "launch_pad", 1);
-    own(&r, &mut g, "solar_panel", 10);
+    own_free(&mut g, "launch_pad", 1);
+    own_free(&mut g, "solar_panel", 10);
     set(&mut g, "he3", "0");
     set(&mut g, "propellant", "100");
     // The same day with and without the line: only the line's outcome differs.
@@ -115,9 +109,9 @@ fn pad_verbs_with_nothing_to_do_cost_the_step_only() {
 fn folded_readings_guard_assign_and_set_pads_exactly() {
     let r = rules();
     let mut g = game(&r);
-    own(&r, &mut g, "launch_pad", 2);
-    own(&r, &mut g, "solar_panel", 10);
-    own(&r, &mut g, "data_center", 3);
+    own_free(&mut g, "launch_pad", 2);
+    own_free(&mut g, "solar_panel", 10);
+    own_free(&mut g, "data_center", 3);
     let read = |g: &GameState, what: Reading| programs::reading(&r, g, &what);
     let n = |v: i64| Some(Fx::from_int(v));
     let free = |g: &GameState| programs::capacity(g) - programs::assigned(g);
@@ -157,8 +151,8 @@ fn folded_readings_guard_assign_and_set_pads_exactly() {
 fn pad_verbs_and_readings_address_pads_by_good() {
     let r = rules();
     let mut g = game(&r);
-    own(&r, &mut g, "launch_pad", 2);
-    own(&r, &mut g, "solar_panel", 10);
+    own_free(&mut g, "launch_pad", 2);
+    own_free(&mut g, "solar_panel", 10);
     assert_eq!(g.run.pads.len(), 2);
     let set_ti = act(Verb::SetPads, Some("titanium"), None, Some(Amount::N(1)));
     assert_eq!(run_one(&r, &mut g, set_ti.clone()), O::Ran);
@@ -189,8 +183,8 @@ fn pad_verbs_and_readings_address_pads_by_good() {
 fn load_program_and_assign_processors_reach_other_tabs() {
     let r = rules();
     let mut g = game(&r);
-    own(&r, &mut g, "data_center", 3);
-    own(&r, &mut g, "solar_panel", 10);
+    own_free(&mut g, "data_center", 3);
+    own_free(&mut g, "solar_panel", 10);
     put(&r, &mut g, vec![Entry::command("idle", 2)]).unwrap();
     r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Idle".into() }).unwrap();
     assert_eq!(run_one(&r, &mut g, act(Verb::LoadProgram, Some("Idle"), Some(2), None)), O::Ran);

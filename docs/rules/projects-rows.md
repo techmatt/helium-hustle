@@ -1,0 +1,36 @@
+# Projects: the rows
+
+Part of [projects.md](projects.md) (a sibling page: that one was at the size margin), whose
+*Content* lists the rows' count, scopes and where they open. Here: what each draft row costs
+and does. Scope, unlock, funding, completion and rewards follow projects.md; the Ships
+group: [projects-ships.md](projects-ships.md).
+
+## The rows
+
+Draft rows (049): Conditional Logic (1,000 credits and 500 science;
+its reward the `logic_if` flag that opens `if`, [programs.md](programs.md)) and the
+Deep Space Telescope, Act 1's capstone (offered once quest 1.7 is active; its first
+completion completes 1.7 and ends Act 1's one run, [career.md](career.md); rebuilt each
+timeline, at the same cost, for its placeholder passive, `science_output_mult` and
+`nationalist_growth_mult` ×1.1, and only that: the calendar runs without it, and what 1.7
+opened stays: [timeline.md](timeline.md)). **The Telescope's costs** (Matt's; a capstone may
+take four or five resources, any other project at most three, energy not counted): 10,000 credits, 500
+titanium, 500 circuits and 500 science; no minimum ([rulings/projects.md](../rulings/projects.md)).
+In a rebuild its progress carries across a timeline's runs. **Artificial Cognition** (258, Act 2's economic goal, offered while Earth Tech's Society R1
+is held, R1 since 289, R2 from 271: 25,000 credits, 1,000 titanium, 1,000 circuits, 2,000 science, about 2.5 Telescopes):
+its first completion completes 2.2, whose `introspect` flag opens the Cortex for good
+([cortex.md](cortex.md)); rebuilt each timeline for `insight_yield_mult` ×1.25. Blueprint Archive (draft: 2,000 credits and 300 science):
+its `starting_research`
+reward has Basic and Advanced Blueprints bought from the start of every run of the timeline,
+and its `research_discount` (0.8, category Blueprints) makes every Blueprints item bought in
+an earlier run cost 20% less while it counts as completed ([research.md](research.md)).
+The other costs are Matt's placeholders (130, 146, 283, 295; content holds them): Foundation
+Grant gives 2 Solar Panels, 2 Regolith Excavators and 1 Smelter at each run's start; the
+Universal Research Archive is a real investment from timeline 3 on. **Energy** (300, Matt's,
+so making more power than you use is worth something): the Lunar Power Exchange 2,500 (with
+500 titanium), the Lunar Laser Uplink 5,000 and the Swarm Jammer 5,000 (no titanium or
+Helium-3), the Broadcast Tower 10,000 (no titanium), AEGIS 10,000. Funded at the caps, a
+project takes the longest of its costs over their caps, in days.
+
+What Earth Tech's projects (Earth Grid Expansion, the Lunar Laser Uplink, the Broadcast
+Tower and the rest) do: [earth_tech_rows.md](earth_tech_rows.md).

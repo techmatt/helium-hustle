@@ -66,7 +66,6 @@ pub(super) fn atlas(r: &Rules, g: &GameState) -> Option<AtlasView> {
         rate: atlas::rate(r, g),
         rate_set: a.rate,
         max_rate: atlas::max_rate(r, g),
-        account_days: a.days,
         paid: a.paid,
         owed: atlas::owed(r, g),
         settled: AtlasDayView { days: s.days, ask: s.ask, paid: s.paid, calm: s.calm },

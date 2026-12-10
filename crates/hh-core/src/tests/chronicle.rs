@@ -1,16 +1,10 @@
 //! The timeline chronicle (243): what the Timeline view draws, recorded as play goes.
 //! Display only: these check what it records, never that play reads it.
 
+use super::support::retire;
 use super::{rules, set};
-use crate::action::Action;
 use crate::modules::timeline;
 use crate::state::When;
-use crate::GameState;
-
-fn retire(r: &crate::Rules, g: &mut GameState) {
-    g.run.enabled_panels.insert("retirement".into());
-    r.apply(g, &Action::Retire).unwrap();
-}
 
 #[test]
 fn act_1_runs_pass_to_timeline_1_and_a_fall_archives_the_chronicle() {

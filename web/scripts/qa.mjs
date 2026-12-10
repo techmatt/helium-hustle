@@ -82,8 +82,9 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { READY, driver, launch as launchBrowser, pageUrl, q, shortCommand, sleep } from './cdp.mjs';
+import { READY, TAKEOVER_TILES, driver, launch as launchBrowser, pageUrl, q, shortCommand, sleep } from './cdp.mjs';
 import { AUDIT, FRAMES, artIds } from './audit.mjs';
+import { storyQuests } from './content.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const url = pageUrl('qa');
@@ -98,9 +99,6 @@ const FAST = 10;
 /** HH_LONG's player: '' (Sell Cloud Compute in a program) or the live autoplayer's Player
  * (HH_AUTOPLAY=skilled|medium|casual: cheats on, Off and On again every 3 minutes). */
 const AUTOPLAY = process.env.HH_AUTOPLAY ?? '';
-/** Nav tiles that open a takeover (`[data-takeover]`), not a `data-panel` (the Cortex's
- * since 290). */
-const TAKEOVER_TILES = ['programs', 'timeline', 'earth_lab', 'space', 'cortex'];
 /** HH_ACT2=only: each pass plays only the Act 2 phase (227). */
 const ACT2_ONLY = process.env.HH_ACT2 === 'only';
 /** Run 1's speed: 10x by default; 3 plays it as a person would (about 3 minutes to a shipment). */
@@ -108,7 +106,7 @@ const RUN1_SPEED = Number(process.env.HH_SPEED ?? FAST);
 /** The most run 1 is played from the screen: about Friends in High Places at 10x. */
 const RUN1_MS = RUN1_SPEED >= 10 ? 210_000 : 600_000;
 /** The main quests' ids (category `story`), in content order. */
-const STORY = JSON.parse(readFileSync(resolve(here, '../../content/events.json'), 'utf-8')).filter((e) => e.category === 'story').map((e) => e.id);
+const STORY = storyQuests().map((e) => e.id);
 /** The quests while Programming is not yet on sale (it goes on sale as Friends in High
  * Places, `qa_voice`, starts): every main quest before it. */
 const BEFORE_PROGRAMMING = STORY.slice(0, STORY.indexOf('qa_voice'));
@@ -229,8 +227,6 @@ async function pass(seed, width, theme, others = []) {
   };
   const page = driver(b, { url, poll: 80, readyMs: 30000, click: timedClick });
   const { waitFor, exists, day, run, click, setValue, speed } = page;
-  /** A nav tile's screen: a panel, or the Programs view (a takeover since 071, which has
-   * no `data-panel`: every pass stopped at its tile until 082). */
   /** A known won't-fix slow moment (docs/qa-wont-fix.md's rows), read at once:
    * the worst frame since the last reading, printed as a finding but not counted in the
    * exit code, then reset so the next capture sees only what follows. */
@@ -239,6 +235,9 @@ async function pass(seed, width, theme, others = []) {
     if (worst > FRAME_MS) note('frame', `a ${Math.round(worst)} ms frame gap at ${what}`, "won't fix");
   };
   let storySeen = false;
+  /** A nav tile's screen through driver's panel(): a panel, or a takeover (cdp.mjs's
+   * TAKEOVER_TILES, which have no `data-panel`: every pass stopped at the Programs tile
+   * until 082), timing the first panel after Story. */
   const panel = async (id) => {
     if (storySeen === 'pending' && id !== 'story' && id !== 'programs') {
       storySeen = true;
@@ -248,11 +247,7 @@ async function pass(seed, width, theme, others = []) {
       return knownFrame('the first panel after Story');
     }
     if (id === 'story' && !storySeen) storySeen = 'pending';
-    // A tile that opens a takeover, not a panel: Programs, Earth Tech (224), Space (225) and
-    // the Timeline (243).
-    if (!TAKEOVER_TILES.includes(id)) return page.panel(id);
-    if (!(await exists(`[data-takeover="${id}"]`))) await click(`.nav-tile[data-nav="${id}"]`, `open ${id}`);
-    await waitFor(`!!document.querySelector('[data-takeover="${id}"]')`, `the ${id} view`, 3000);
+    return page.panel(id);
   };
   const load = async () => {
     await page.load();
@@ -1061,8 +1056,7 @@ async function pass(seed, width, theme, others = []) {
       await capture('act2-failure').catch(() => {});
     }
     try {
-      await page.debugMenu();
-      if (await evaluate(`document.getElementById('cheats-toggle')?.checked`)) await click('#cheats-toggle', 'cheats off');
+      await page.setCheats(false);
     } catch {}
   };
 
@@ -1364,9 +1358,7 @@ async function pass(seed, width, theme, others = []) {
     phase('the late panels, cheats');
     // With cheats, on this career (in Act 2, retired once): the late panels
     // with science to spend.
-    await panel('options');
-    if (!(await exists('#cheats-toggle'))) await click('[data-testid="debug"] .fold-head', 'debug fold');
-    if (!(await exists('[data-testid="cheats"]'))) await click('#cheats-toggle', 'cheats');
+    await page.cheats();
     // Grants fill to the caps, so each buy is followed by a refill (a Storage Depot first,
     // to raise the caps a Data Center's price needs), up to a Research Lab: the late
     // panels (Research, and what research opens) get audited too.
@@ -1552,8 +1544,7 @@ async function pass(seed, width, theme, others = []) {
         note('input', `autoplayer probe: ${String(e).slice(0, 160)}`);
       }
       try {
-        await page.debugMenu();
-        if (await evaluate(`document.getElementById('cheats-toggle')?.checked`)) await click('#cheats-toggle', 'cheats off');
+        await page.setCheats(false);
       } catch {}
     };
     /** Scenario speculator_crowd (162): five speculators, played on to their first burst
@@ -1667,8 +1658,7 @@ async function pass(seed, width, theme, others = []) {
         note('input', `saved checkpoints probe: ${String(e).slice(0, 160)}`);
       }
       try {
-        await page.debugMenu();
-        if (await evaluate(`document.getElementById('cheats-toggle')?.checked`)) await click('#cheats-toggle', 'cheats off');
+        await page.setCheats(false);
       } catch {}
     };
     await autoplayProbe();

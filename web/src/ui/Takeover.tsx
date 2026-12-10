@@ -1,5 +1,5 @@
-// The takeover view: a large view (the Cortex, Programs, Earth Tech, Space, the Timeline
-// mock, the battle) that covers the middle and right columns while the left column stays.
+// The takeover view: a large view (the Cortex, Programs, Earth Tech, Space, the Timeline,
+// the battle mock) that covers the middle and right columns while the left column stays.
 // Each opens from its nav tile (the Cortex's too, since 290) or Cheats (App.tsx); the opener
 // again, Esc or ✕ closes it. The game keeps
 // running behind it: the columns it covers stay mounted, only hidden, and a slim status
@@ -7,7 +7,7 @@
 // keeps only pause).
 
 import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect } from 'preact/hooks';
 import { calendarDateText, dateText, held, perDay } from '../format';
 import { isFrozen, store, togglePause, type Store } from '../store';
 import { BoredomBar, RateCell } from './common';
@@ -30,25 +30,6 @@ export type Takeover = {
   shown: (s: Store) => boolean;
   render: (s: Store) => ComponentChildren;
 };
-
-const changed = new Set<() => void>();
-
-/** Says a takeover's `shown` may have changed, so the page redraws its buttons. */
-export function takeoversChanged(): void {
-  for (const f of changed) f();
-}
-
-/** Re-renders the caller when `takeoversChanged` is called. */
-export function useTakeoversChanged(): void {
-  const [, set] = useState(0);
-  useEffect(() => {
-    const f = () => set((n) => n + 1);
-    changed.add(f);
-    return () => {
-      changed.delete(f);
-    };
-  }, []);
-}
 
 /** The resources the status strip shows, when visible, in this order. */
 const STRIP_RESOURCES = ['energy', 'credits', 'he3', 'science'];

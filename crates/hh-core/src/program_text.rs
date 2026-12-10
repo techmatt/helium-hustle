@@ -945,15 +945,10 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     groups
 }
 
-/// Whether an `else` line inserted below text line `cursor` reads where it stands and
-/// leaves every other line as it read: at the end of an `if`'s body (or below an `if`
-/// with none), never taking body lines below the cursor into its own.
-pub fn else_fits(r: &Rules, g: &GameState, text: &str, cursor: usize) -> bool {
-    else_indent(r, g, text, cursor).is_some()
-}
-
 /// (311) The indent an `else` inserted below text line `cursor` takes (an `if` may sit in a
-/// body), if one fits ([`else_fits`]): the deepest that reads, from the cursor line's.
+/// body), if one fits: the deepest that reads, from the cursor line's. An `else` fits when it
+/// reads where it stands and leaves every other line as it read: at the end of an `if`'s body
+/// (or below an `if` with none), never taking body lines below the cursor into its own.
 pub fn else_indent(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Option<String> {
     let lines: Vec<&str> = text.split('\n').collect();
     let at = *lines.get(cursor)?;

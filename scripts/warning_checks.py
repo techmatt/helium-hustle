@@ -17,7 +17,8 @@ Checks:
   Builds the page's wasm (web/src/wasm, `web/scripts/build-wasm.mjs`) first; that
   script skips the build when its inputs are unchanged.
 - tunables: numeric literals in hh-core rule code (not tests) other than those
-  `scripts/warning_checks.json` allows: they belong in a config or content.
+  `scripts/warning_checks.json` allows: they belong in a config or content. Also an
+  exception there that matches no literal (a stale one).
 - platform-floats: a platform float function reaching hh-core past clippy (any
   call by name not through `libm::`, an `#[allow]` of the ban, the ban's `deny`
   removed, a name missing from clippy.toml).
@@ -176,9 +177,13 @@ def check_tunables(settings):
     allowed = set(t["allowed_literals"])
     exempt = set(t["exempt_files"])
     exceptions = {(e["file"], e["literal"]) for e in t["exceptions"]}
+    used = set()  # the exceptions that suppressed a literal
 
     def report(f, ln, shown, lit):
-        if lit in allowed or (f, lit) in exceptions:
+        if lit in allowed:
+            return
+        if (f, lit) in exceptions:
+            used.add((f, lit))
             return
         warn("tunables", f"{f}:{ln}: literal {shown} in rule code "
              "(move it to a config or content, or list it in scripts/warning_checks.json)")
@@ -203,6 +208,9 @@ def check_tunables(settings):
                 continue
             for m in STR_NUM.finditer(line):
                 report(f, ln, f'"{m.group(1)}"', m.group(1).replace("_", ""))
+    for f, lit in sorted(exceptions - used):
+        warn("tunables", f"{f}: exception for literal {lit} matches nothing "
+             "(remove it from scripts/warning_checks.json)")
 
 
 def check_floats():

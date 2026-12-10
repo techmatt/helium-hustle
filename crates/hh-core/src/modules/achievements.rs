@@ -171,7 +171,7 @@ pub fn auto_research(r: &Rules, g: &mut GameState) {
     for item in &content().research {
         if g.career.auto_research.contains(&item.id)
             && !g.run.research.contains(&item.id)
-            && super::research::blocker(r, g, item).is_none()
+            && super::research::buyable(r, g, item)
         {
             let _ = super::research::buy(r, g, &item.id);
         }

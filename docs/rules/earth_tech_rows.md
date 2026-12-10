@@ -29,7 +29,7 @@ only then: `visible_when: earth_tech`). A row the design leaves unnamed shows an
 **What each opens.** Buildings ([buildings.md](buildings.md), *Earth Tech's buildings*):
 the Fuel Cell Array, Lava-Tube Vault, Meditation Garden, Mass Driver
 ([shipments.md](shipments.md), *The Mass Driver*), Regolith Electrolysis, Superconductive Data
-Center and Fusion Plant. Projects ([projects.md](projects.md), *Earth Tech's projects*):
+Center and Fusion Plant. Projects ([projects-rows.md](projects-rows.md)):
 Artificial Cognition, Earth Grid Expansion (Buy Power's credits ×0.5), Lunar Laser Uplink (Sell
 Cloud Compute's and Run Simulations' pay ×2), Broadcast Tower (every market's demand nudged
 up a day), The Fusion Accord (Helium-3 demand ×1.5 at launch), Lunar Land Grant (land ×1.25),

@@ -42,7 +42,7 @@ import { Projects } from './Projects';
 import { Right } from './Right';
 import { Achievements, Story } from './Story';
 import { CalendarHead, CalendarRetire, calendarShown, Dyson, EndSummaryBody, Vault } from './Saga';
-import { TakeoverView, useTakeoversChanged } from './Takeover';
+import { TakeoverView } from './Takeover';
 import { Scene } from './Scene';
 import { cortexTakeover } from './Cortex';
 import { programsTakeover } from './Programs';
@@ -78,7 +78,6 @@ export function App() {
   const setTakeoverId = useCallback((next: string | null | ((cur: string | null) => string | null)) => {
     setTakeoverRaw((cur) => (spaceLocked.current ? spaceTakeover.id : typeof next === 'function' ? next(cur) : next));
   }, []);
-  useTakeoversChanged();
   // The cheats menu opens the space battle mock (208).
   useEffect(() => setViewOpener(setTakeoverId), []);
   // First Contact's slides (timeline 1's first scouts) end on the Space screen (225).

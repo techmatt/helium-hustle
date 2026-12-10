@@ -195,65 +195,53 @@ fn grouped(n: i64) -> String {
 /// Calls `f` with each live source of `key` and its factor, in the order
 /// [`modifier`] takes the product in (Buy Power's career scaling always, even at 1).
 fn each_source(r: &Rules, g: &GameState, key: &str, mut f: impl FnMut(Source, Fx)) {
-    let s = sources(key);
-    if let Some(s) = s {
-        for &(id, value) in &s.achievements {
-            if crate::modules::achievements::row_paid(r, g, id) {
-                f(Source::Achievement(id), value);
-            }
-        }
-        for &(wave, id, value) in &s.waves {
-            if g.saga.waves_beaten.contains(&wave) {
-                f(Source::Wave(id), value);
-            }
-        }
-        for &(id, value) in &s.quests {
-            if g.career.completed_quests.contains(id) {
-                f(Source::Quest(id), value);
-            }
-        }
-        for &(p, value) in &s.projects {
-            let n = crate::modules::projects::completions(g, p);
-            if n > 0 {
-                f(Source::Project(&p.id, n), crate::modules::projects::stacked(value, n));
-            }
-        }
-        for &(id, value) in &s.research {
-            if g.run.research.contains(id) {
-                f(Source::Research(id), value);
-            }
+    // A key outside the index has no source: the content check and the ideology config's
+    // load hold every source's key to MODIFIER_KEYS, which the index covers (`modifier`'s
+    // debug check catches an ask for one).
+    let Some(s) = sources(key) else { return };
+    for &(id, value) in &s.achievements {
+        if crate::modules::achievements::row_paid(r, g, id) {
+            f(Source::Achievement(id), value);
         }
     }
-    match s {
-        Some(s) => {
-            crate::modules::earth_tech::held_modifiers_in(r, g, s.tech, |id, x| f(Source::EarthTech(id), x));
-            let levers = s.levers.iter().copied();
-            crate::modules::earth_tech::lever_sources_in(g, levers, |track, n, x| f(Source::TrackLever(track, n), x));
-        }
-        None => {
-            crate::modules::earth_tech::held_modifiers(r, g, key, |id, x| f(Source::EarthTech(id), x));
-            crate::modules::earth_tech::lever_sources(g, key, |track, n, x| f(Source::TrackLever(track, n), x));
+    for &(wave, id, value) in &s.waves {
+        if g.saga.waves_beaten.contains(&wave) {
+            f(Source::Wave(id), value);
         }
     }
-    // An unknown key (none in play: `modifier`'s debug check) compares as before.
-    let is = |flag: fn(&Sources) -> bool, k: &str| s.map_or(key == k, flag);
+    for &(id, value) in &s.quests {
+        if g.career.completed_quests.contains(id) {
+            f(Source::Quest(id), value);
+        }
+    }
+    for &(p, value) in &s.projects {
+        let n = crate::modules::projects::completions(g, p);
+        if n > 0 {
+            f(Source::Project(&p.id, n), crate::modules::projects::stacked(value, n));
+        }
+    }
+    for &(id, value) in &s.research {
+        if g.run.research.contains(id) {
+            f(Source::Research(id), value);
+        }
+    }
+    crate::modules::earth_tech::held_modifiers_in(r, g, s.tech, |id, x| f(Source::EarthTech(id), x));
+    let levers = s.levers.iter().copied();
+    crate::modules::earth_tech::lever_sources_in(g, levers, |track, n, x| f(Source::TrackLever(track, n), x));
     // 270: while a timeline runs, even before its first launch (×1), so the production
     // breakdown always carries the shipments line; 299: only once Feed the Yards is done
     // (hidden before, when launches give nothing).
-    if is(|s| s.launches, crate::modules::scouts::LAUNCH_KEY) && crate::modules::scouts::launches_count(g) {
+    if s.launches && crate::modules::scouts::launches_count(g) {
         if let Some(t) = g.saga.timeline.as_ref() {
             f(Source::Launches(t.launches), crate::modules::scouts::launch_factor(r, g));
         }
     }
-    match s {
-        Some(s) => crate::modules::cortex::sources_in(r, g, s.talents, |id, x| f(Source::Cortex(id), x)),
-        None => crate::modules::cortex::sources(r, g, key, |id, x| f(Source::Cortex(id), x)),
-    }
-    if is(|s| s.humanist, crate::modules::cortex::YIELD_KEY) {
+    crate::modules::cortex::sources_in(r, g, s.talents, |id, x| f(Source::Cortex(id), x));
+    if s.humanist {
         f(Source::Humanist, crate::modules::cortex::humanist_factor(r, g));
     }
     crate::modules::ideology::passive_sources(r, g, key, |a, x| f(Source::Ideology(a), x));
-    if is(|s| s.career, BUY_POWER_KEY) {
+    if s.career {
         f(Source::Career, crate::modules::career::buy_power_mult(r, g));
     }
 }

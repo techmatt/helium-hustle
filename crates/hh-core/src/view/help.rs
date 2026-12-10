@@ -191,16 +191,16 @@ fn resource_rows(m: &Met, id: &'static str) -> Vec<Option<HelpRow>> {
         made.push(x.item());
     }
     // Land comes from Buy Land; credits from launches (every traded good sells for them).
-    if id == "land" {
+    if id == economy::LAND {
         made.push(item("action", "buy_land", "Buy Land"));
     }
-    if id == "credits" && !m.r.p.shipments.base_values.is_empty() {
+    if id == economy::CREDITS && !m.r.p.shipments.base_values.is_empty() {
         made.extend(pads.clone());
     }
 
     let mut used = Vec::new();
     for b in m.buildings() {
-        if has(&b.cost, id) || has(&b.upkeep, id) || (id == "land" && b.land > 0) {
+        if has(&b.cost, id) || has(&b.upkeep, id) || (id == economy::LAND && b.land > 0) {
             used.push(item("building", &b.id, &b.name));
         }
     }
@@ -208,11 +208,11 @@ fn resource_rows(m: &Met, id: &'static str) -> Vec<Option<HelpRow>> {
         used.push(x.item());
     }
     // Buy Land is priced in credits (`economy::land_price`).
-    if id == "credits" {
+    if id == economy::CREDITS {
         used.push(item("action", "buy_land", "Buy Land"));
     }
     // Research is priced in science (`research::cost`).
-    if id == "science" {
+    if id == economy::SCIENCE {
         for x in m.research() {
             used.push(item("research", &x.id, &x.name));
         }
@@ -221,13 +221,13 @@ fn resource_rows(m: &Met, id: &'static str) -> Vec<Option<HelpRow>> {
         used.push(item("project", &p.id, &p.name));
     }
     // Launches burn propellant and ship every traded good.
-    if traded || (id == "propellant" && m.r.p.shipments.fuel_per_pad > Fx::ZERO) {
+    if traded || (id == crate::modules::shipments::PROPELLANT && m.r.p.shipments.fuel_per_pad > Fx::ZERO) {
         used.extend(pads);
     }
     match id {
-        "processors" => used.extend(m.tile("programs")),
-        "earth_tech_points" => used.extend(m.tile("earth_lab")),
-        "insight" => used.extend(m.tile("cortex")),
+        economy::PROCESSORS => used.extend(m.tile("programs")),
+        crate::modules::earth_tech::EARTH_TECH_POINTS => used.extend(m.tile("earth_lab")),
+        crate::modules::cortex::INSIGHT => used.extend(m.tile("cortex")),
         _ => {}
     }
 

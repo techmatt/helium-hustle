@@ -4,7 +4,7 @@
 
 ```sh
 S="cargo run -q --release -p hh-sim --"
-$S run --seed 1 --ticks 1700 --policy script            # the scripted opening, to a retirement
+$S run --seed 1 --ticks 1700 --policy script            # the scripted opening: 1,700 days of Act 1's one run
 $S run --scenario rich --ticks 100 --policy greedy      # from a named starting state
 $S run --scenario-file my.json --ticks 50               # from any scenario file
 $S run --seed 5 --ticks 1000 --json                     # machine-readable, with the full state (--save out/r.json: the record)
@@ -23,7 +23,7 @@ fall, or a win after the arrival's third wave) prints its years, runs, credits e
 investment per axis, a line per arrival wave (outcome, ships left, ticks, fingerprint), the
 fleet's ships and strength estimate at the arrival, the records after it, and (258) a `done:`
 line: the year each Act 2 quest, the Artificial Cognition project and (291) each rank-5
-ideology project completed. About 7 s for 3 timelines on one thread (262).
+ideology project completed. What it costs: [experiments-costs.md](experiments-costs.md).
 `--earth-tech P,N` sets the funnel and ticks itself, and the generalist then leaves them
 alone (`et=0`, 272). `--knobs k=v,...` (273) adds the player's knobs after the tier's and
 `--earth-tech`'s (a later one wins; the generalist's, `generalist::KNOBS`), so an A/B variant
@@ -48,8 +48,9 @@ between; `--config` a trial config; `--per-wave` each type's ships left after ea
 one thread an arrival of 200 ships takes ~0.07 s, of 1,000 ~0.2 s (262). Drivers: `scripts/shipcal/`.
 
 Each command refuses an option it doesn't read (`hh-sim help` lists each one's; `battle` and
-`timelines` keep theirs in `hh-sim <command> help`). Documented elsewhere: `checkpoints`
-([checkpoints.md](checkpoints.md)), `generalist` ([agents.md](agents.md)), `handsfree`
+`timelines` keep theirs in `hh-sim <command> help`); a config, milestones, human-models or
+play-log file that won't load prints its cause alone (exit 2). Documented elsewhere: `checkpoints`
+([checkpoints.md](checkpoints.md)), `generalist` ([generalist.md](generalist.md)), `handsfree`
 ([handsfree.md](handsfree.md)) and `farm` ([farming.md](farming.md)).
 
 **A read of many careers farms** (308): `farm-seeds 1 6 out/<item>/r.jsonl handsfree

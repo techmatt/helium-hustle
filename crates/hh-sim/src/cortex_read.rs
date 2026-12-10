@@ -31,10 +31,6 @@ struct Until {
 }
 
 impl Watch for Until {
-    fn tick(&mut self, s: &mut Session) -> Result<(), String> {
-        s.advance(1);
-        Ok(())
-    }
     fn done(&self, s: &Session) -> bool {
         let g = &s.state;
         g.saga.ended >= 1

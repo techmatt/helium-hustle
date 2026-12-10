@@ -185,8 +185,8 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
         .nodes
         .iter()
         .map(|n| {
-            let rank = setup.ranks.get(&n.id).copied().unwrap_or(0);
-            let active_rank = active.ranks.get(&n.id).copied().unwrap_or(0);
+            let rank = setup.rank(&n.id);
+            let active_rank = active.rank(&n.id);
             let pick = if rank > 0 { setup.picks.get(&n.id).copied() } else { None };
             let active_pick = if active_rank > 0 { active.picks.get(&n.id).copied() } else { None };
             let pending = if rank > active_rank {

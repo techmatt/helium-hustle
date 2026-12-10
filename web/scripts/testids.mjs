@@ -1,5 +1,5 @@
-// Test-id check (253): every `data-testid` the browser scripts (qa.mjs, e2e.mjs and their
-// shared cdp.mjs) query names one the page can render, so a renamed id fails here instead
+// Test-id check (253): every `data-testid` the browser scripts (qa.mjs, e2e.mjs, their
+// shared cdp.mjs and qa's audit.mjs) query names one the page can render, so a renamed id fails here instead
 // of silently in a heavy read (250: qa's `space-concern` went stale unnoticed).
 // The page's ids are read from web/src as text: `data-testid="x"`, a plain template
 // (`data-testid={`buy-${b.id}`}`: any text for each `${...}`), quoted strings inside a
@@ -13,7 +13,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const SCRIPTS = ['qa.mjs', 'e2e.mjs', 'cdp.mjs'];
+const SCRIPTS = ['qa.mjs', 'e2e.mjs', 'cdp.mjs', 'audit.mjs'];
 /** Removed ids e2e checks stay gone (`!(await exists(...))`): no Text editor button in the
  * program panel (071), no Completed section in the right panel (112). */
 const GONE = new Set(['text-editor-open', 'events-completed']);

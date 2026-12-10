@@ -68,7 +68,7 @@ pub fn run_joined(first: u64, count: u64, args: &str, tree: Arc<Tree>) -> Result
         v.drain(..v.len().min(2));
     }
     run_text(first, count, &v, 1, tree).map_err(|e| match e {
-        Fail::Usage(s) | Fail::Check(s) | Fail::Report(s) => s,
+        Fail::Usage(s) | Fail::Input(s) | Fail::Check(s) | Fail::Report(s) => s,
     })
 }
 
@@ -163,12 +163,14 @@ pub fn fingerprint(tree: Arc<Tree>) -> Result<String, String> {
     let hash = tree.hash();
     let args: Vec<String> = ["timelines", "--timelines", "1", "--max-ticks", "2500"].map(String::from).to_vec();
     let text = run_text(1, 1, &args, 1, tree.clone()).map_err(|e| match e {
-        Fail::Usage(s) | Fail::Check(s) | Fail::Report(s) => s,
+        Fail::Usage(s) | Fail::Input(s) | Fail::Check(s) | Fail::Report(s) => s,
     })?;
     let programs = files::with_tree(Some(tree), || -> Result<String, String> {
         let r = handsfree::parse(&[])
             .map_err(|e| match e {
-                Fail::Usage(s) | Fail::Check(s) | Fail::Report(s) => format!("handsfree's defaults: {s}"),
+                Fail::Usage(s) | Fail::Input(s) | Fail::Check(s) | Fail::Report(s) => {
+                    format!("handsfree's defaults: {s}")
+                }
             })?
             .expect("not help");
         let opts = handsfree::Opts { max_ticks: 6_000, ..r.opts.clone() };
@@ -293,7 +295,7 @@ mod tests {
             assert!(matches!(run_text(1, 1, &args(a), 1, t.clone()), Err(Fail::Usage(_))), "{a}");
         }
         let e = run_text(1, 1, &args("timelines --config experiments/balance.json"), 1, t).unwrap_err();
-        assert!(matches!(e, Fail::Usage(s) if s.contains("not in the farm's file tree")));
+        assert!(matches!(e, Fail::Input(s) if s.contains("not in the farm's file tree")));
         // A seed in the read fails natively too, as it does in a worker's `run` (conductor
         // appends the farm's own last).
         let e = cli(&args("timelines --seed 4 --timelines 1 --seed 1 --games 1")).unwrap_err();

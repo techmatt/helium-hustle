@@ -11,10 +11,10 @@
 //! rounded. Addition and subtraction are exact.
 //!
 //! **The methods, by rounding:** exact: `from_int`, `mul_int`, `plus_steps`,
-//! `steps`, `+`, `-`, `parse`; floored: `*`, `/`, `mul_ratio`, `floor_int`,
+//! `steps`, `+`, `-`, `parse`; floored: `*`, `/`, `mul_ratio`, `floor_int`, `floor_whole`,
 //! `checked_mul`, `pow_int`, `try_from_f64`/`from_f64`, `root`; display-grade (halves
 //! away from zero, asked for by a rule): `round_to`, `round_whole`, `round_sig`;
-//! total: `saturating_add`. There is no `checked_div`: `/` panics on zero or
+//! up (a count that must cover the value): `ceil_int`; total: `saturating_add`. There is no `checked_div`: `/` panics on zero or
 //! overflow.
 //!
 //! **Overflow panics** (checked arithmetic) in every build: a wrapped number
@@ -83,6 +83,21 @@ impl Fx {
     /// The whole part, rounded toward negative infinity.
     pub fn floor_int(self) -> i64 {
         div_floor(self.0 as Wide, SCALE as Wide) as i64
+    }
+
+    /// The whole part, rounded toward positive infinity (a count that must cover `self`).
+    pub fn ceil_int(self) -> i64 {
+        let whole = self.floor_int();
+        if Fx::from_int(whole) < self {
+            whole + 1
+        } else {
+            whole
+        }
+    }
+
+    /// `floor_int` as an `Fx`: `self` floored to a whole number.
+    pub fn floor_whole(self) -> Fx {
+        Fx::from_int(self.floor_int())
     }
 
     /// `self * num / den` with one rounding at the end, for exact ratios.

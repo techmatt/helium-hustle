@@ -332,9 +332,9 @@ pub fn last_retirement(g: &GameState) -> Option<&hh_core::state::LogEntry> {
 }
 
 /// A career log kind that is a retirement: chosen (`retired`), or forced by boredom or
-/// Act 1's end (288).
+/// Act 1's end (288): any of `career::Ending::ALL`.
 pub fn is_retirement(kind: &str) -> bool {
-    matches!(kind, "retired" | "forced_retirement" | "act1_end")
+    hh_core::modules::career::Ending::is_retirement(kind)
 }
 
 /// When each milestone and long goal was first met, read as a career plays: one home

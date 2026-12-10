@@ -207,6 +207,15 @@ pub fn promote_softener() -> Option<&'static str> {
         .map(|r| r.id.as_str())
 }
 
+/// An axis's rank project: the first project content unlocks by a rank on that axis.
+pub fn rank_project(axis: &str) -> Option<&'static str> {
+    content()
+        .projects
+        .iter()
+        .find(|p| matches!(&p.unlock, hh_core::content::Condition::IdeologyRank { axis: a, .. } if a == axis))
+        .map(|p| p.id.as_str())
+}
+
 /// Whether a research only sets a career flag (a view or a speed the UI opens): nothing a
 /// sim player plays with, so none buys it.
 pub fn only_a_flag(research: &str) -> bool {
@@ -248,6 +257,10 @@ mod tests {
         );
         assert_eq!(research_of(fund("nationalist")), Some("geopolitical_intelligence"));
         assert!(only_a_flag("programming") && !only_a_flag("liquid_cooling"));
+        assert_eq!(
+            (rank_project("humanist"), rank_project("rationalist"), rank_project("nationalist")),
+            (Some("ai_consciousness"), Some("research_archive"), Some("power_exchange"))
+        );
     }
 
     /// Bar D (197): no source file the expert runs names a building, a command or a

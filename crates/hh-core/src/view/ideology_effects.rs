@@ -112,16 +112,19 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
                 r.p.earth_tech.rationalist_active_per_rank,
             ));
         }
-        // Earth concern a day from the axis's positive ranks (scouts.rs `concern_per_day`),
-        // once the concern bar has appeared.
+        // Earth concern a day from the axis's positive ranks (its term of scouts.rs
+        // `concern_terms`), once the concern bar has appeared.
         let per = r.p.scouts.concern_per_rank.get(a).copied().unwrap_or(Fx::ZERO);
-        let bar = g.saga.timeline.as_ref().is_some_and(|t| t.swarm.concern_since.is_some());
-        if rank > 0 && per > Fx::ZERO && bar {
+        let bar = g.saga.timeline.as_ref().map(|t| &t.swarm).filter(|sw| sw.concern_since.is_some());
+        let term = bar.filter(|_| per > Fx::ZERO).and_then(|sw| {
+            crate::modules::scouts::concern_terms(r, g, sw).into_iter().find_map(|(t, x)| match t {
+                crate::modules::scouts::Term::Rank { axis, .. } if axis == a => Some(x),
+                _ => None,
+            })
+        });
+        if let Some(x) = term {
             let talents = crate::modifiers::modifier(r, g, "earth_concern_growth_mult");
-            v.push(IdeologyEffect {
-                factor: talents,
-                ..row(Some(a), "concern", None, per.mul_int(rank) * talents, rank, per)
-            });
+            v.push(IdeologyEffect { factor: talents, ..row(Some(a), "concern", None, x * talents, rank, per) });
         }
     }
     // Focus moves passive only to ticked tracks (earth_tech.rs: none ticked, nothing moves).
@@ -132,7 +135,7 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
         }
     }
     // The gap's fade, once Retirement is open (nothing upcoming telegraphed).
-    if g.run.enabled_panels.contains(RETIREMENT_PANEL) || g.career.retirements > 0 {
+    if g.run.enabled_panels.contains(crate::modules::career::RETIREMENT_PANEL) || g.career.retirements > 0 {
         let half = ideology::half_life(r, g);
         v.push(IdeologyEffect {
             factor: crate::modifiers::modifier(r, g, ideology::HALF_LIFE_KEY),
@@ -208,6 +211,3 @@ pub(super) fn milestones(r: &Rules, g: &GameState, axis: &str) -> Vec<MilestoneV
         })
         .collect()
 }
-
-/// The Retirement panel's id (`content/nav.json`).
-const RETIREMENT_PANEL: &str = "retirement";

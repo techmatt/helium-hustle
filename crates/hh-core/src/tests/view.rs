@@ -186,19 +186,16 @@ fn story_lists_events_by_the_day_they_fired() {
     assert_eq!(ids, ["propellant_discovery", "running_on_fumes"]);
 }
 
-/// The sim players' view (`Rules::agent_view`) is the full view without its `Shown` fields:
-/// every other field the same, and a left-out one fails loudly when read or serialized.
-#[test]
-fn the_sim_players_view_is_the_full_view_without_what_they_never_read() {
+/// The full view with every `Shown` field set to `Skipped`: what the sim players' view
+/// should equal.
+fn skip_shown(v: &mut crate::view::View) {
     use crate::view::Shown;
-    let s = super::golden_session();
-    let (r, g) = (&s.rules, &s.state);
-    let a = r.agent_view(g);
-    let mut v = r.view(g);
     v.next_run = Shown::Skipped("next_run");
     v.verbs = Shown::Skipped("verbs");
     v.story = Shown::Skipped("story");
     v.event_texts = Shown::Skipped("event_texts");
+    v.project_done = Shown::Skipped("project_done");
+    v.live_rewards = Shown::Skipped("live_rewards");
     v.achievements = Shown::Skipped("achievements");
     v.adversaries = Shown::Skipped("adversaries");
     v.modifiers = Shown::Skipped("modifiers");
@@ -225,7 +222,6 @@ fn the_sim_players_view_is_the_full_view_without_what_they_never_read() {
     for p in &mut v.projects {
         p.unlock_text = Shown::Skipped("unlock_text");
         p.fund_text = Shown::Skipped("fund_text");
-        p.reward_text = Shown::Skipped("reward_text");
         p.effects = Shown::Skipped("effects");
         p.actual_rates = Shown::Skipped("actual_rates");
         p.excess_rates = Shown::Skipped("excess_rates");
@@ -243,7 +239,40 @@ fn the_sim_players_view_is_the_full_view_without_what_they_never_read() {
         x.value = Shown::Skipped("value");
         x.item = Shown::Skipped("item");
     }
+    if let Some(et) = v.earth_tech.as_mut() {
+        for u in et.tracks.iter_mut().flat_map(|t| t.upgrades.iter_mut()) {
+            u.effects = Shown::Skipped("effects");
+            u.addon_effects = Shown::Skipped("addon_effects");
+            for p in &mut u.parts {
+                p.effects = Shown::Skipped("effects");
+            }
+        }
+    }
+    if let Some(c) = v.cortex.as_mut() {
+        c.loadouts = Shown::Skipped("loadouts");
+        for n in &mut c.nodes {
+            n.remove_blocked = Shown::Skipped("remove_blocked");
+            let parts = n.parts.iter_mut().filter_map(|p| p.effect.as_mut());
+            for e in n.effect.iter_mut().chain(parts) {
+                e.lines = Shown::Skipped("lines");
+            }
+        }
+        for e in c.theorems.iter_mut().filter_map(|t| t.effect.as_mut()) {
+            e.lines = Shown::Skipped("lines");
+        }
+    }
+}
+
+/// The sim players' view (`Rules::agent_view`) is the full view without its `Shown` fields:
+/// every other field the same, and a left-out one fails loudly when read or serialized.
+#[test]
+fn the_sim_players_view_is_the_full_view_without_what_they_never_read() {
+    let s = super::golden_session();
+    let (r, g) = (&s.rules, &s.state);
+    let a = r.agent_view(g);
+    let mut v = r.view(g);
     assert!(v.earth_tech.is_none() && v.cortex.is_none(), "an Act 1 game: no Earth Tech or Cortex lines");
+    skip_shown(&mut v);
     assert_eq!(format!("{a:?}"), format!("{v:?}"));
     let read = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| a.next_run.starting_credits));
     assert!(read.is_err(), "reading a left-out field panics");
@@ -251,6 +280,23 @@ fn the_sim_players_view_is_the_full_view_without_what_they_never_read() {
     // The first left out in field order.
     assert!(e.contains("view.saga.timeline: left out"), "{e}");
     assert!(serde_json::to_string(&r.view(g)).is_ok());
+}
+
+/// The same in Act 2, where the Earth Tech and Cortex views and their `Shown` fields are
+/// built: the Cortex open and an Earth Tech row reached.
+#[test]
+fn the_sim_players_view_is_the_full_view_without_what_they_never_read_in_act_2() {
+    let r = rules();
+    let mut g = super::with_tech(&r, &["artificial_cognition_tech"]);
+    g.career.flags.insert(crate::modules::cortex::UNLOCK_FLAG.into());
+    r.advance(&mut g, 1);
+    let a = r.agent_view(&g);
+    let mut v = r.view(&g);
+    let et = v.earth_tech.as_ref().expect("Act 2: Earth Tech");
+    assert!(et.tracks.iter().flat_map(|t| &t.upgrades).any(|u| u.reached), "a row reached");
+    assert!(v.cortex.is_some(), "the Cortex open");
+    skip_shown(&mut v);
+    assert_eq!(format!("{a:?}"), format!("{v:?}"));
 }
 
 #[test]

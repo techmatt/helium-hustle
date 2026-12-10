@@ -1,11 +1,15 @@
-//! Helpers the topical play tests share: owning buildings, setting a program, a buy action.
-//! The setup helpers (`baseline`, `rules`, `logic_open`, `open_if`, `f`, `set`, `outcomes`)
-//! live in `tests/mod.rs`.
+//! Helpers the topical play tests share: owning buildings, setting a program, a buy, a cheat,
+//! an `act` line, a retirement and a project paid all but its last step. The setup helpers
+//! (`baseline`, `rules`, `revealed`, `logic_open`, ...) live in `tests/mod.rs`.
 
-use crate::modules::economy;
-use crate::state::{Entry, Holding};
-use crate::{Action, GameState, Rules};
+use crate::action::Cheat;
+use crate::content::{content, Scope};
+use crate::modules::{economy, projects};
+use crate::state::{Amount, Entry, Holding, Op, Verb};
+use crate::{Action, Fx, GameState, Rules};
 
+/// `n` copies of `b`, owned and running, none free (a new game's starting copies are free:
+/// `verbs.rs`'s `own_free`).
 pub(crate) fn own(g: &mut GameState, b: &str, n: u32) {
     g.run.buildings.insert(b.into(), Holding { owned: n, active: n, bonus: 0, free: 0, unpaid: 0, fracked: 0 });
     economy::refresh(g);
@@ -16,6 +20,44 @@ pub(crate) fn program(r: &Rules, g: &mut GameState, cmds: &[(&str, u32)]) {
     r.apply(g, &Action::SetProgram { program: 0, entries }).unwrap();
 }
 
+/// Sets program 0 to `entries`: the apply's result, for tests that check a refusal.
+pub(crate) fn put(r: &Rules, g: &mut GameState, entries: Vec<Entry>) -> Result<(), String> {
+    r.apply(g, &Action::SetProgram { program: 0, entries })
+}
+
 pub(crate) fn buy(b: &str) -> Action {
     Action::Buy { building: b.into() }
+}
+
+pub(crate) fn cheat(r: &Rules, g: &mut GameState, c: Cheat) {
+    r.apply(g, &Action::Cheat { cheat: c }).unwrap();
+}
+
+/// An `act` line: `verb target [tab] [amount]`.
+pub(crate) fn act(verb: Verb, target: Option<&str>, tab: Option<u32>, amount: Option<Amount>) -> Entry {
+    Entry::new(Op::Act { verb, target: target.map(str::to_string), tab, amount })
+}
+
+/// Retires the run the way play does: the Retirement panel open, then `Retire`.
+pub(crate) fn retire(r: &Rules, g: &mut GameState) {
+    g.run.enabled_panels.insert("retirement".into());
+    r.apply(g, &Action::Retire).unwrap();
+}
+
+/// Pays project `id` all but one step of every cost at the engine's price
+/// (`projects::cost`), with one of each resource in stock and its rate at the most it may
+/// take, so a day at its rates completes it.
+pub(crate) fn nearly_paid(r: &Rules, g: &mut GameState, id: &str) {
+    let p = content().project(id).unwrap();
+    for res in p.costs.keys() {
+        let c = projects::cost(r, g, p, res);
+        let store = match p.scope {
+            Scope::Forever => &mut g.career.forever_projects,
+            _ => &mut g.career.projects,
+        };
+        store.progress.entry(id.into()).or_default().insert(res.clone(), c - Fx::EPSILON);
+        g.run.resources.insert(res.clone(), Fx::from_int(1));
+        let rate = projects::max_rate(r, g, p, res);
+        r.apply(g, &Action::SetProjectRate { project: id.into(), resource: res.clone(), rate }).unwrap();
+    }
 }

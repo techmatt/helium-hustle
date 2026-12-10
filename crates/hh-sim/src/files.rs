@@ -10,6 +10,8 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use hh_core::hash;
+
 /// The folders the tree holds, relative to the repo root: every config, and each item's
 /// `farm/` folder under its results (a candidate program set or config a tuning item farms).
 pub const ROOTS: &str = "configs/**, experiments/results/*/farm/**";
@@ -83,25 +85,20 @@ impl Tree {
 
     /// FNV-1a over each path and text in order: the tree's part of the fingerprint.
     pub fn hash(&self) -> String {
-        let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+        let mut bytes = Vec::new();
         for (k, v) in &self.0 {
-            for b in k.bytes().chain([0]).chain(v.bytes()).chain([0]) {
-                h ^= u64::from(b);
-                h = h.wrapping_mul(0x0000_0100_0000_01b3);
-            }
+            bytes.extend_from_slice(k.as_bytes());
+            bytes.push(0);
+            bytes.extend_from_slice(v.as_bytes());
+            bytes.push(0);
         }
-        format!("{h:016x}")
+        hash::hex(hash::fnv1a64(&bytes))
     }
 }
 
 /// FNV-1a, 64 bits, as hex (the fingerprint's hashes).
 pub fn fnv(s: &str) -> String {
-    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
-    for b in s.bytes() {
-        h ^= u64::from(b);
-        h = h.wrapping_mul(0x0000_0100_0000_01b3);
-    }
-    format!("{h:016x}")
+    hash::hex(hash::fnv1a64(s.as_bytes()))
 }
 
 /// This thread's tree, if a farm run set one.

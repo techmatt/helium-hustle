@@ -13,9 +13,10 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
 - **Alert level** (226). The bar's fill `f(t) = min(1, S.concern_start + g·t / S.concern_max)`
   with `g = 365 · (S.concern_per_day + S.concern_per_rank · rank + S.concern_per_scout_day · n)`
   a year, `n` the scouts here, × `earth_concern_growth_mult` (the Cortex's and Society's track
-  passive, `1 + 0.02 ×` its nodes reached, 270; on a retirement's days also ×
+  passive, `1 + lever.per_node ×` its nodes reached, 270; on a retirement's days also ×
   `gap_concern_growth_mult`); each scout's intel a day × `intel_growth_mult` (Fringe's track
-  passive, `1 − 0.04 ×` its nodes, slows it). In timeline 1 it starts at the first wave (`t = 0`, `n` = 1
+  passive, `1 + lever.per_node ×` its nodes, a negative `per_node`, slows it; the levers:
+  `content/earth_tech_tracks.json`). In timeline 1 it starts at the first wave (`t = 0`, `n` = 1
   there): full after `(1 − S.concern_start) · S.concern_max / g` years; a later timeline's
   starts on its first day with `n = 0` until the first wave, so its fill then is
   `S.concern_start + 365 · S.concern_per_day · (S.first_year − start_year) / S.concern_max`
@@ -23,8 +24,8 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
   (`S.concern_per_rank` included) only shortens the ramp below, so it adds few ships: the
   lever saturates (283's per-rank sweep left the Nationalist's timeline-2 fleet unchanged).
 - **Fleet.** `K(y) = S.production_base + S.production_growth · y` ship points a year of Earth
-  production in calendar year `y` since 2100 (255; level multipliers multiply it: Total Mobilization, Industry's track passive `1 + 0.02 ×` its
-  nodes, and shipments `1 + 0.25 · L / (L + S.launch_bonus_half)`, `L` the timeline's
+  production in calendar year `y` since `T.start_year` (255; level multipliers multiply it: Total Mobilization, Industry's track passive `1 + lever.per_node ×` its
+  nodes, and shipments `1 + S.launch_bonus_max · L / (L + S.launch_bonus_half)`, `L` the timeline's
   fullness-weighted launches, 270), the same in every timeline but for those; the output is `K·f(t)`. With
   `c` the drawn ships' mean cost, at a full bar `r = K / c` ships a year; each takes
   `b = warships.build_days / 365` years, its type's (255),

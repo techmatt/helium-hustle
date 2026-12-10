@@ -1,15 +1,11 @@
 //! Program instructions beyond commands: `if` blocks, `build` and `buy land`
 //! (docs/rules/programs.md).
 
+use super::support::{own, put};
 use super::{f, logic_open, open_if, outcomes, rules, set};
 use crate::modules::{economy, programs};
 use crate::state::{Clause, Cmp, Condition, Entry, GameState, Holding, Join, Joined, LineOutcome as O, Op, Reading};
-use crate::{Action, Fx, Rules};
-
-/// A new game with the instructions unlocked (`if` too).
-fn game(r: &Rules) -> GameState {
-    logic_open(r)
-}
+use crate::{Action, Fx};
 
 fn clause(reading: Reading, cmp: Cmp, v: &str) -> Clause {
     Clause::new(reading, cmp, f(v))
@@ -31,14 +27,10 @@ fn when(c: Condition) -> Entry {
     Entry::new(Op::If { when: c })
 }
 
-fn put(r: &Rules, g: &mut GameState, entries: Vec<Entry>) -> Result<(), String> {
-    r.apply(g, &Action::SetProgram { program: 0, entries })
-}
-
 #[test]
 fn the_briefs_program_builds_a_base_unattended() {
     let r = rules();
-    let mut g = game(&r);
+    let mut g = logic_open(&r);
     let energy = Reading::Percent { resource: "energy".into() };
     let entries = vec![
         build("solar_panel", Some(4)),
@@ -53,7 +45,7 @@ fn the_briefs_program_builds_a_base_unattended() {
         build("data_center", Some(3)).indent(),
     ];
     put(&r, &mut g, entries).unwrap();
-    super::support::own(&mut g, "storage_depot", 1);
+    own(&mut g, "storage_depot", 1);
     // Materials arrive daily; credits only from day 20: the Data Centers wait for them.
     for day in 0..60 {
         // Past their caps (over-cap stock stays, 267); a depot lets prices past the base caps.
@@ -82,7 +74,7 @@ fn the_briefs_program_builds_a_base_unattended() {
 #[test]
 fn a_false_if_jumps_its_body_in_its_one_step_and_a_true_one_runs_it_whole() {
     let r = rules();
-    let mut g = game(&r);
+    let mut g = logic_open(&r);
     set(&mut g, "credits", "10");
     let entries = vec![
         when(one(amount("credits", Cmp::Gt, "49"))),
@@ -114,7 +106,7 @@ fn a_false_if_jumps_its_body_in_its_one_step_and_a_true_one_runs_it_whole() {
 #[test]
 fn an_if_decides_its_else_in_its_one_step_and_the_else_line_is_free() {
     let r = rules();
-    let mut g = game(&r);
+    let mut g = logic_open(&r);
     let entries = vec![
         when(one(amount("credits", Cmp::Gt, "49"))),
         Entry::command("idle", 1).indent(),
@@ -155,7 +147,7 @@ fn an_if_decides_its_else_in_its_one_step_and_the_else_line_is_free() {
 #[test]
 fn an_else_after_an_empty_if_body_and_a_locked_if_skips_both_bodies() {
     let r = rules();
-    let mut g = game(&r);
+    let mut g = logic_open(&r);
     set(&mut g, "credits", "10");
     let entries = vec![
         when(one(amount("credits", Cmp::Gt, "49"))),
@@ -181,7 +173,7 @@ fn an_else_after_an_empty_if_body_and_a_locked_if_skips_both_bodies() {
 #[test]
 fn an_else_stands_only_after_an_if_or_its_body_once() {
     let r = rules();
-    let mut g = game(&r);
+    let mut g = logic_open(&r);
     let yes = || when(one(amount("credits", Cmp::Gt, "49")));
     let idle = || Entry::command("idle", 1);
     let els = || Entry::new(Op::Else {});
@@ -224,11 +216,8 @@ fn an_else_stands_only_after_an_if_or_its_body_once() {
 #[test]
 fn a_body_line_that_ran_today_keeps_its_outcome_when_its_if_turns_false() {
     let r = rules();
-    let mut g = game(&r);
-    g.run
-        .buildings
-        .insert("data_center".into(), Holding { owned: 3, active: 3, bonus: 0, free: 0, unpaid: 0, fracked: 0 });
-    economy::refresh(&mut g);
+    let mut g = logic_open(&r);
+    own(&mut g, "data_center", 3);
     r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 3 }).unwrap();
     set(&mut g, "credits", "1000");
     set(&mut g, "titanium", "500");
@@ -244,7 +233,7 @@ fn a_body_line_that_ran_today_keeps_its_outcome_when_its_if_turns_false() {
 fn a_repeated_line_records_each_run_of_its_pass_for_the_gutter() {
     use crate::state::Repeat;
     let r = rules();
-    let mut g = game(&r);
+    let mut g = logic_open(&r);
     let rep = |g: &GameState| crate::view::build(&r, g).programs[0].repeats.clone();
     r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
     put(&r, &mut g, vec![Entry::command("idle", 4)]).unwrap();
@@ -266,7 +255,7 @@ fn a_repeated_line_records_each_run_of_its_pass_for_the_gutter() {
 fn editing_a_program_keeps_its_pointer_on_its_instruction() {
     // Matt, 140: only Reset and a load restart the pointer.
     let r = rules();
-    let mut g = game(&r);
+    let mut g = logic_open(&r);
     let at = |g: &GameState| (g.run.programs[0].entry, g.run.programs[0].step);
     let edit = |g: &mut GameState, entries: Vec<Entry>, from: Vec<Option<u32>>| {
         r.apply(g, &Action::EditProgram { program: 0, entries, from }).unwrap()
@@ -326,7 +315,7 @@ fn editing_a_program_keeps_its_pointer_on_its_instruction() {
 #[test]
 fn a_program_of_only_false_ifs_idles_after_one_loop() {
     let r = rules();
-    let mut g = game(&r);
+    let mut g = logic_open(&r);
     let never = one(amount("credits", Cmp::Lt, "0"));
     put(&r, &mut g, vec![when(never.clone()), Entry::command("idle", 1).indent()]).unwrap();
     let before = g.run.resources.clone();
@@ -338,7 +327,7 @@ fn a_program_of_only_false_ifs_idles_after_one_loop() {
 #[test]
 fn a_done_line_costs_its_step_and_a_guarded_one_is_jumped() {
     let r = rules();
-    let mut g = game(&r);
+    let mut g = logic_open(&r);
     assert_eq!(g.run.programs[0].processors, 1, "one step a day");
     assert_eq!(g.owned("solar_panel"), 1);
     // `build up to 1` with one owned: done, the day's step, Idle not reached.
@@ -361,7 +350,7 @@ fn a_done_line_costs_its_step_and_a_guarded_one_is_jumped() {
 #[test]
 fn build_fails_and_advances_when_it_cannot_pay_or_has_no_land() {
     let r = rules();
-    let mut g = game(&r);
+    let mut g = logic_open(&r);
     put(&r, &mut g, vec![build("solar_panel", None), Entry::command("idle", 1)]).unwrap();
     r.advance(&mut g, 1);
     assert_eq!(outcomes(&g)[0], Some(O::Failed));
@@ -386,7 +375,7 @@ fn build_fails_and_advances_when_it_cannot_pay_or_has_no_land() {
 #[test]
 fn readings_read_the_state() {
     let r = rules();
-    let mut g = game(&r);
+    let mut g = logic_open(&r);
     let read = |g: &GameState, what: Reading| programs::reading(&r, g, &what);
     set(&mut g, "energy", "25");
     set(&mut g, "land", "3");
@@ -420,7 +409,7 @@ fn readings_read_the_state() {
 #[test]
 fn conditional_logic_opens_the_basic_gauges_grouped() {
     let r = rules();
-    let mut g = game(&r);
+    let mut g = logic_open(&r);
     assert!(!crate::modules::research::opens_program_readings(&g));
     let v = r.view(&g);
     let groups: Vec<Option<&str>> = v.readings.iter().map(|x| x.group).collect();
@@ -465,11 +454,8 @@ fn the_days_rate_reads_demand_all_through_a_brownout() {
     // Energy's rate (the Resources panel's per-day number) stays negative
     // after the store has drained.
     let r = rules();
-    let mut g = game(&r);
-    g.run
-        .buildings
-        .insert("data_center".into(), Holding { owned: 6, active: 6, bonus: 0, free: 0, unpaid: 0, fracked: 0 });
-    economy::refresh(&mut g);
+    let mut g = logic_open(&r);
+    own(&mut g, "data_center", 6);
     let rate = |g: &GameState| g.run.day_net.get("energy").copied().unwrap_or(Fx::ZERO);
     r.advance(&mut g, 1);
     assert_eq!(rate(&g), f("-18"), "one panel's 6 against six Data Centers' 24");
@@ -493,9 +479,8 @@ fn unmet_demand_counts_only_on_the_input_that_ran_short() {
     // A Smelter starved of energy wanted its regolith too, but regolith was on
     // hand: its rate reads what was used, not a shortage.
     let r = rules();
-    let mut g = game(&r);
-    g.run.buildings.insert("smelter".into(), Holding { owned: 4, active: 4, bonus: 0, free: 0, unpaid: 0, fracked: 0 });
-    economy::refresh(&mut g);
+    let mut g = logic_open(&r);
+    own(&mut g, "smelter", 4);
     set(&mut g, "energy", "0");
     set(&mut g, "regolith", "40");
     r.advance(&mut g, 1);
@@ -508,7 +493,7 @@ fn unmet_demand_counts_only_on_the_input_that_ran_short() {
 #[test]
 fn a_failed_command_and_a_short_project_count_as_demand() {
     let r = rules();
-    let mut g = game(&r);
+    let mut g = logic_open(&r);
     // Cloud Compute wants 2 energy a run; with none on hand it fails, still wanting it.
     g.run.buildings.insert("solar_panel".into(), Holding::default());
     economy::refresh(&mut g);
@@ -522,7 +507,7 @@ fn a_failed_command_and_a_short_project_count_as_demand() {
 #[test]
 fn a_loadout_saved_in_one_run_loads_and_runs_in_the_next() {
     let r = rules();
-    let mut g = game(&r);
+    let mut g = logic_open(&r);
     let lines = vec![when(one(amount("credits", Cmp::Gt, "-1"))), Entry::command("idle", 1).indent()];
     put(&r, &mut g, lines.clone()).unwrap();
     let save = |g: &mut GameState, slot: Option<u32>, name: &str| {
@@ -591,7 +576,7 @@ fn a_loaded_line_this_career_has_not_unlocked_is_skipped_free() {
 #[test]
 fn a_project_funded_past_the_stock_counts_its_rate_as_demand() {
     let r = rules();
-    let mut g = game(&r);
+    let mut g = logic_open(&r);
     let p = crate::content::content()
         .projects
         .iter()
@@ -616,7 +601,7 @@ fn set_program_refuses_what_the_language_does_not_allow() {
     assert!(r.view(&locked).programs[0].locked[0].as_deref().is_some_and(|w| w.contains("program logic")));
     assert!(put(&r, &mut locked, vec![Entry::command("idle", 1)]).is_ok());
 
-    let mut g = game(&r);
+    let mut g = logic_open(&r);
     let bad = [
         vec![Entry::command("idle", 1).indent()],
         vec![when(cond.clone()), Entry::command("idle", 1).indent().indent()],
@@ -643,7 +628,7 @@ fn set_program_refuses_what_the_language_does_not_allow() {
 #[test]
 fn a_capped_amount_reads_what_the_days_clamp_leaves() {
     let r = rules();
-    let mut g = game(&r);
+    let mut g = logic_open(&r);
     let read = |g: &GameState, res: &str| programs::reading(&r, g, &Reading::Amount { resource: res.into() });
     set(&mut g, "energy", "25");
     assert_eq!(read(&g, "energy"), Some(f("25")));
@@ -674,7 +659,7 @@ fn a_capped_amount_reads_what_the_days_clamp_leaves() {
 #[test]
 fn the_researched_readings_open_with_process_telemetry() {
     let r = rules();
-    let mut g = game(&r);
+    let mut g = logic_open(&r);
     let read = |g: &GameState, what: Reading| programs::reading(&r, g, &what);
     let offered = |g: &GameState| r.view(g).readings.iter().map(|x| (*x.label).clone()).collect::<Vec<_>>();
     // Energy per day is a basic gauge since 295: open with `if`, research or not.
@@ -722,10 +707,7 @@ fn the_unlock_is_a_career_first_kept_across_retirement() {
     r.advance(&mut g, 3);
     assert!(!programs::logic_unlocked(&g), "one processor");
     assert!(!r.view(&g).program_logic);
-    g.run
-        .buildings
-        .insert("data_center".into(), Holding { owned: 2, active: 2, bonus: 0, free: 0, unpaid: 0, fracked: 0 });
-    economy::refresh(&mut g);
+    own(&mut g, "data_center", 2);
     r.advance(&mut g, 1);
     assert!(programs::logic_unlocked(&g));
     crate::modules::career::retire(&r, &mut g, false);
@@ -804,7 +786,7 @@ fn a_line_is_json_with_an_op_tag() {
 fn telemetry_reads_the_new_gauges() {
     use crate::program_text::{op_text, parse_op};
     let r = rules();
-    let mut g = game(&r);
+    let mut g = logic_open(&r);
     g.career.flags.insert(crate::modules::research::PROGRAM_READINGS_FLAG.into());
     let read = |g: &GameState, what: Reading| programs::reading(&r, g, &what);
     let labels = r.view(&g).readings.iter().map(|x| (*x.label).clone()).collect::<Vec<_>>();
@@ -845,7 +827,7 @@ fn telemetry_reads_the_new_gauges() {
 #[test]
 fn research_cheapest_buys_the_cheapest_on_sale() {
     let r = rules();
-    let mut g = game(&r);
+    let mut g = logic_open(&r);
     g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
     let line = crate::program_text::parse_op("research cheapest").unwrap();
     put(&r, &mut g, vec![Entry::new(line)]).unwrap();

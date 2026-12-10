@@ -1923,6 +1923,48 @@ The Resonator
 
 Beat the arrival's third wave and destroy the Resonator, in any timeline.
 
+## Achievements: rows and their rewards
+
+### `achievement_rows:row1.name` d3e22993
+
+Row 1
+
+### `achievement_rows:row1.reward_description` 982c553a
+
+Ideology gains +10%
+
+### `achievement_rows:row2.name` 599a7448
+
+Row 2
+
+### `achievement_rows:row2.reward_description` 08cf5e4f
+
+Retirement gaps −10%
+
+### `achievement_rows:row3.name` 813a5642
+
+Row 3
+
+### `achievement_rows:row3.reward_description` 948315a6
+
+Auto-research: flag a research item to complete on its own once science permits
+
+### `achievement_rows:row4.name` 6b9ca9ce
+
+Row 4
+
+### `achievement_rows:row4.reward_description` f8ceb481
+
++1 talent point in every timeline
+
+### `achievement_rows:row5.name` a72dd434
+
+Row 5
+
+### `achievement_rows:row5.reward_description` e96f5f1b
+
++1 credit a day
+
 ## Earth Tech: tracks
 
 ### `earth_tech_tracks:industry.name` b44484a0

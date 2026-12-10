@@ -61,7 +61,7 @@ Every quantity in game state is `Fx` (`fx.rs`): a private `i64` count of million
   so a float a hair under an exact decimal lands one step low). Add a `math` function instead of calling
   an `f64` method.
 - Whole powers (`Fx::pow_int`) need no float: exact to one final floor
-  ([rules/README.md](rules/README.md#numbers)).
+  ([rules/numbers.md](rules/numbers.md)).
 - Counts (buildings owned, the tick, days, ranks) are integers.
 - The representation is private: changing its width or scale touches `fx.rs` only (and
   moves every golden constant).
@@ -139,7 +139,9 @@ what each is for and the tests and e2e sections that assert on them,
   when they help development ([rulings/engine.md](rulings/engine.md#saves)): renamed ids
   (`RENAMED_IDS`), and a state from before career-flag research (`flag_research` reads
   false by its serde default) gets the flags its career is past
-  (`research::grant_past_flags`; `tests/programming.rs`).
+  (`research::grant_past_flags`; `tests/programming.rs`). Nearly every state struct (`GameState`, `Run`, `Career`, `Saga`) refuses unknown
+  fields (`deny_unknown_fields`), so removing a state field breaks every older save unless
+  `from_json` drops it, as it drops 293's `saga.reset_plan`.
 
 ## The view
 

@@ -80,7 +80,7 @@ draw so far (`demand::burst_leader`). The view's `atlas`, once he is met: his at
 `noticed` (this timeline), `notice_land` (the mark, shown to the player), `land_owned`, his
 `strength` and `calm`, `countdown`, with Threat Forecasting his next action and target, `acted`, his effects
 (`land_rush`, `grid_drain`, each fracking's building, copies and days left), the ask, the rate
-in force, the set rate, the most allowed, the open account's `account_days`, `paid` and
+in force, the set rate, the most allowed, the open account's `paid` and
 `owed`, the last settled account (`settled`: days, asked, paid, the calm it set) and their
 sum this timeline (`tally`, the last calm), and
 `rate_blocked`. Programs read the countdowns, the ask and the forecasts

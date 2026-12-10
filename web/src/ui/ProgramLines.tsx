@@ -7,7 +7,7 @@ import type { Entry } from '../engine';
 import { daysPerWake } from '../clock';
 import type { Store } from '../store';
 import { ShortNote, shortText } from './common';
-import { RunGutter } from './Gutter';
+import { RunGutter, skipReason } from './Gutter';
 import { LogicBody, OUTCOME_TEXT, ProgramLine, lineText } from './ProgramLogic';
 import { canIndent, depthOf, moveLines, removeLine, setIndent } from './programEdit';
 import { editProgram } from './programStore';
@@ -85,8 +85,8 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             'data-depth': depth > 0 ? depth : undefined,
             style: depth > 1 ? `--depth: ${depth}` : undefined,
           };
-          // A `pick` skips when its row isn't reached yet (293), not at a cap.
-          const outText = outcome === 'skipped' && e.op === 'act' && e.verb === 'pick' ? "skipped (its row isn't reached yet)" : outcome ? OUTCOME_TEXT[outcome] : '';
+          // Why it skipped: Gutter's skipReason (a `pick` whose row isn't reached yet, 293).
+          const outText = outcome === 'skipped' ? `skipped (${skipReason(e)})` : outcome ? OUTCOME_TEXT[outcome] : '';
           const ranText = span
             ? outcome
               ? `last run since the last redraw: ${outText}`

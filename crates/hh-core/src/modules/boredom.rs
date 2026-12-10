@@ -157,7 +157,7 @@ pub fn escalation_now(r: &Rules, g: &GameState) -> Fx {
     }
 }
 
-/// Boredom's clock:the run's days less those played in Sandbox (`cheat.rs`), so a run
+/// Boredom's clock: the run's days less those played in Sandbox (`cheat.rs`), so a run
 /// switched out of Sandbox resumes boredom's phase and escalation where they froze. The
 /// phase, escalation and every view of them read this, never `run.day` itself.
 pub fn clock(g: &GameState) -> u64 {

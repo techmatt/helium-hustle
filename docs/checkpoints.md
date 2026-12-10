@@ -22,7 +22,7 @@ natively, with a save written:
   debug menu lists it under *Start from* (Cheats on). `telescope_run` ("Telescope run";
   `run3_telescope` before 255, Matt's P1 ruling, [rulings/sim-players.md](rulings/sim-players.md))
   is the first moment the Telescope is open in the run that finishes it (since 288 always
-  Act 1's one run: run 1, day 1597 on the committed seed), holding what the runs before left (its funding so far
+  Act 1's one run: run 1; its day in `index.json`), holding what the runs before left (its funding so far
   included: the Telescope is global), with the Telescope's four costs overridden.
 
 An override changes that one game only: it is a cheat in the game's own state and action
@@ -90,8 +90,8 @@ the same seed and override; `--agent SPEC` for the expert on that checkpoint's s
 strategies, [strategies.md](strategies.md)) for as many days as the log has (`--days N`;
 with no log, the skilled side alone)
 and prints, every `--every` days (default 10), what each side has paid of each of the
-project's costs and the credits each has earned since the checkpoint (`--project` for
-another project than the override's). Both sides are read
+project's costs (priced by the checkpoint's own config, the rules its sides play: 316) and the
+credits each has earned since the checkpoint (`--project` for another project than the override's). Both sides are read
 from play record snapshots (the `funding` field, about every 10 run days), the human's
 straight from the log with no replay, so an old log still reads after a rules change. It
 warns when the log names another checkpoint or the revisions differ: the skilled side always

@@ -246,8 +246,9 @@ function SwarmCard({ v }: { v: View }) {
   );
 }
 
-/** ATLAS's actions in words (306). */
-const ATLAS_ACTIONS: Record<AtlasAction, string> = {
+/** ATLAS's actions in words (306): his countdown here, and the `atlas_next` reading's label
+ * (ProgramLogic.tsx). */
+export const ATLAS_ACTIONS: Record<AtlasAction, string> = {
   land_rush: 'Land rush',
   grid_disruption: 'Grid disruption',
   lunar_fracking: 'Lunar fracking',

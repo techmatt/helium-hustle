@@ -296,7 +296,7 @@ pub fn formation(rules: &Rules, defs: &[usize]) -> Vec<(Fx, Fx)> {
                     slot.2 += 1;
                     // Each ring starts a little further round, so rings don't line up.
                     let turn = f.slot_turn.mul_int(i64::from(k)) + (f.slot_turn * f.slot_turn).mul_int(i64::from(ring));
-                    let turn = turn - Fx::from_int(turn.floor_int());
+                    let turn = turn - turn.floor_whole();
                     return math::on_circle(radius, turn);
                 }
                 ring += 1;
@@ -459,7 +459,7 @@ fn spawn_wave(rules: &Rules, b: &mut Battle) {
     let entries: Vec<(Fx, Fx)> = (0..w.entries)
         .map(|e| {
             let turn = first + spacing.mul_int(i64::from(e)) + b.rng.fx_in(-nudge, nudge);
-            let turn = turn - Fx::from_int(turn.floor_int());
+            let turn = turn - turn.floor_whole();
             math::on_circle(cfg.field.entry_radius, turn)
         })
         .collect();

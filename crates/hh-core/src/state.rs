@@ -478,11 +478,12 @@ pub struct LogEntry {
     pub tick: u64,
     pub run: u32,
     pub day: u64,
-    /// `quest`, `achievement`, `project`, `research`, `unlock`, `retired`,
-    /// `forced_retirement`, `act1_end` (the Telescope's retirement, 288), and the timeline's: `timeline` (id `timeline_N`),
-    /// `victory` (`swarm_overloaded`), `swarm_repelled` (`false_victory`),
-    /// `timeline_end` (the outcome) and `earth_tech` (the tech's id); the swarm's
-    /// `scouts` (`wave_W_N`, `escaped_N`, `destroyed_N`) and the arrival's `battle`
+    /// `quest`, `achievement`, `achievement_row`, `project`, `research`, `unlock`, the
+    /// endings (`career::Ending`: `retired`, `forced_retirement`, `act1_end`), and the
+    /// timeline's: `timeline` (id `timeline_N`), `victory` (`swarm_overloaded`),
+    /// `swarm_repelled` (`false_victory`), `timeline_end` (the outcome), `earth_tech` (the
+    /// tech's id), `wave_achievement`, `warships` (`launched_<type>`); the swarm's `scouts`
+    /// (`wave_W_N`, `escaped_N`, `destroyed_N`, `cleared_W`) and the arrival's `battle`
     /// (`arrived`, `won_W`, `lost_W`).
     pub kind: String,
     pub id: String,
@@ -704,6 +705,11 @@ impl CortexSetup {
         let CortexSetup { ranks, picks, theorems, order } = self;
         ranks.is_empty() && picks.is_empty() && theorems.is_empty() && order.is_empty()
     }
+
+    /// The ranks taken in `node` (0 when none).
+    pub fn rank(&self, node: &str) -> u32 {
+        self.ranks.get(node).copied().unwrap_or(0)
+    }
 }
 
 /// Whether a state was made with career-flag research in the game: `Default`
@@ -861,10 +867,16 @@ impl GameState {
         self.add(resource, kept);
         let over = v - kept;
         if over > Fx::ZERO {
-            let o = slot(&mut self.run.today.overflow, resource);
-            *o = o.saturating_add(over);
-            self.track("cap", resource, Fx::ZERO, over);
+            self.overflow(resource, over);
         }
+    }
+
+    /// Tallies `over` of a resource as cut at its cap: the day's overflow and the `cap`
+    /// source's line in the breakdown (a refund's [`add_upto`](Self::add_upto), the day's clamp).
+    pub(crate) fn overflow(&mut self, resource: &str, over: Fx) {
+        let o = slot(&mut self.run.today.overflow, resource);
+        *o = o.saturating_add(over);
+        self.track("cap", resource, Fx::ZERO, over);
     }
 
     /// Counts a flow in today's breakdown under `source` (display only).
@@ -872,15 +884,7 @@ impl GameState {
         if produced == Fx::ZERO && consumed == Fx::ZERO {
             return;
         }
-        let flows = &mut self.run.today.flows;
-        if !flows.contains_key(resource) {
-            flows.insert(resource.to_string(), BTreeMap::new());
-        }
-        let by = flows.get_mut(resource).expect("inserted");
-        if !by.contains_key(source) {
-            by.insert(source.to_string(), Flow::default());
-        }
-        let f = by.get_mut(source).expect("inserted");
+        let f = slot(slot(&mut self.run.today.flows, resource), source);
         f.produced = f.produced.saturating_add(produced);
         f.consumed = f.consumed.saturating_add(consumed);
         if resource == crate::modules::economy::BOREDOM {
@@ -946,7 +950,7 @@ impl GameState {
         };
         Arc::make_mut(&mut self.career.log).push(e);
         crate::chronicle::note(self, kind, id);
-        if !matches!(kind, "retired" | "forced_retirement" | "act1_end") {
+        if !crate::modules::career::Ending::is_retirement(kind) {
             self.activity(kind, id, None, None);
         }
     }

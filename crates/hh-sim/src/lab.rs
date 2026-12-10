@@ -1,10 +1,6 @@
 //! The measuring commands: `ladder`, `experiment`, `compare`, `balance`, `trace`
 //! (with its state dump and line replay), `agents`, `speed` (docs/simulator.md).
-//! `lib.rs` dispatches these here, `vs-human` to `vs.rs`, `accelerate` to
-//! `autopilot.rs`, `params` to `params.rs`, `axes` to `axes.rs`, `checkpoints` to
-//! `checkpoints.rs`, `strategy` to `strategize/`, `battle` to `battle.rs`, `timelines`
-//! to `timelines.rs`, `generalist` to `readout.rs`, and runs `playlog`, `summarize`,
-//! `gates` and the single-game commands itself.
+//! `lib.rs` dispatches these here (`lib.rs::run` dispatches every other command).
 
 use std::fmt::Write as _;
 use std::time::Instant;
@@ -12,7 +8,7 @@ use std::time::Instant;
 use hh_core::{driver, Config, Fx, Session};
 
 use crate::experiment::{self, Spec, Variant};
-use crate::{list, read, read_text, usage, Fail, BALANCE, BASELINE, HUMANS, LADDER, MILESTONES, THREADS};
+use crate::{files, list, read, usage, Fail, BALANCE, BASELINE, HUMANS, LADDER, MILESTONES, THREADS};
 
 pub const COMMANDS: &[&str] = &["ladder", "experiment", "compare", "balance", "trace", "agents", "speed"];
 
@@ -171,7 +167,7 @@ impl Grid {
     }
 
     fn load(&self, spec: Spec) -> Result<experiment::Loaded, Fail> {
-        experiment::load(spec, &read(&self.human_models)?, &read(&self.milestones)?, &read_text).map_err(Fail::Usage)
+        experiment::load(spec, &read(&self.human_models)?, &read(&self.milestones)?, &files::read).map_err(Fail::Usage)
     }
 }
 
@@ -192,7 +188,7 @@ pub fn run(cmd: &str, args: &[String]) -> Result<String, Fail> {
             g.only(cmd, true, false)?;
             let l = g.load(g.spec(&path)?)?;
             let dir = g.out.clone().unwrap_or(format!("out/experiments/{}", l.spec.name));
-            let res = experiment::run(&l, &read_text, g.threads, Some(&dir)).map_err(Fail::Usage)?;
+            let res = experiment::run(&l, &files::read, g.threads, Some(&dir)).map_err(Fail::Usage)?;
             let sums = summaries(&res, &l);
             let mut table = experiment::tables(&sums, &l);
             let _ = writeln!(table, "\n{}", speed_line());
@@ -225,8 +221,8 @@ pub fn run(cmd: &str, args: &[String]) -> Result<String, Fail> {
             sb.variants = vec![Variant { name: "b".into(), set: g.set.clone() }];
             let la = g.load(sa)?;
             let lb = g.load(sb)?;
-            let ra = experiment::run(&la, &read_text, g.threads, None).map_err(Fail::Usage)?;
-            let rb = experiment::run(&lb, &read_text, g.threads, None).map_err(Fail::Usage)?;
+            let ra = experiment::run(&la, &files::read, g.threads, None).map_err(Fail::Usage)?;
+            let rb = experiment::run(&lb, &files::read, g.threads, None).map_err(Fail::Usage)?;
             let name_b = if g.set.is_empty() { b_path.clone() } else { format!("{b_path} {}", g.set.join(" ")) };
             let models = la.models();
             let model = models.first().and_then(|(n, h)| Some((n.as_str(), (*h)?)));
@@ -244,7 +240,7 @@ pub fn run(cmd: &str, args: &[String]) -> Result<String, Fail> {
             g.only(cmd, false, false)?;
             let path = g.spec.clone().unwrap_or(BALANCE.into());
             let l = g.load(g.spec(&path)?)?;
-            let res = experiment::run(&l, &read_text, g.threads, None).map_err(Fail::Usage)?;
+            let res = experiment::run(&l, &files::read, g.threads, None).map_err(Fail::Usage)?;
             let lines = experiment::balance(&summaries(&res, &l), &l.milestones);
             replayed(&[&res], lines.iter().map(|l| format!("{l}\n")).collect())
         }
@@ -253,7 +249,7 @@ pub fn run(cmd: &str, args: &[String]) -> Result<String, Fail> {
             let path = g.spec.clone().unwrap_or(BALANCE.into());
             let l = g.load(g.spec(&path)?)?;
             let s = &l.spec;
-            let (config, scenario) = experiment::first_cell(s, &read_text).map_err(Fail::Usage)?;
+            let (config, scenario) = experiment::first_cell(s, &files::read).map_err(Fail::Usage)?;
             if g.refusals {
                 return refusals_trace(
                     &config,
@@ -568,7 +564,7 @@ fn replayed(results: &[&experiment::Results], out: String) -> Result<String, Fai
 /// Native engine speed: the golden game (the script reads a view each tick)
 /// and a plain advance of a new game.
 pub fn speed_line() -> String {
-    let Ok(c) = read_text(BASELINE).and_then(|t| Config::from_json(&t)) else {
+    let Ok(c) = files::read(BASELINE).and_then(|t| Config::from_json(&t)) else {
         return "engine speed: configs/baseline.json not readable".into();
     };
     let t0 = Instant::now();
@@ -710,10 +706,6 @@ fn economy_trace(
                 }
             }
         }
-        fn tick(&mut self, s: &mut Session) -> Result<(), String> {
-            s.advance(1);
-            Ok(())
-        }
         fn done(&self, s: &Session) -> bool {
             s.state.career.retirements >= self.retirements
         }
@@ -793,10 +785,6 @@ fn refusals_trace(
                 t.0 += 1;
                 t.2 = day;
             }
-        }
-        fn tick(&mut self, s: &mut Session) -> Result<(), String> {
-            s.advance(1);
-            Ok(())
         }
         fn done(&self, s: &Session) -> bool {
             s.state.career.retirements >= self.retirements

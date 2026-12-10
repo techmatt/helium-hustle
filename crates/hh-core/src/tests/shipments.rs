@@ -22,7 +22,7 @@ fn shipments_load_launch_pay_and_cool_down() {
     // A full pad with fuel launches for base value × demand × cargo.
     g.run.pads[0].cargo = f("100");
     set(&mut g, "propellant", "25");
-    let pay = r.view(&g).pads[0].payout;
+    let pay = crate::modules::shipments::payout(&r, &g, 0);
     let demand = g.run.markets["he3"].demand;
     assert_eq!(pay, f("10") * demand * f("100"));
     r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();

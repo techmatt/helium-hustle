@@ -3,6 +3,7 @@
 //! timeline readings, `%`), the startup program, the loop-safe verbs (`run`, `load`), the
 //! Cheats-on programming unlocks and an old save's removed lines.
 
+use super::support::{act, cheat, retire};
 use super::{f, reach_arrival, revealed, rules};
 use crate::action::{Action, Cheat};
 use crate::modules::{cortex, earth_tech, programs, projects};
@@ -11,24 +12,11 @@ use crate::state::{
 };
 use crate::Rules;
 
-fn act(verb: Verb, target: Option<&str>, tab: Option<u32>, amount: Option<Amount>) -> Entry {
-    Entry::new(Op::Act { verb, target: target.map(str::to_string), tab, amount })
-}
-
-fn cheat(r: &Rules, g: &mut GameState, c: Cheat) {
-    r.apply(g, &Action::Cheat { cheat: c }).unwrap();
-}
-
 /// An Act 2 game with every programming unlock owned, as Cheats on gives it (ruling 6).
 fn booted(r: &Rules) -> GameState {
     let mut g = revealed(r, 7);
     cheat(r, &mut g, Cheat::ProgrammingUnlocks);
     g
-}
-
-fn retire(r: &Rules, g: &mut GameState) {
-    g.run.enabled_panels.insert("retirement".into());
-    r.apply(g, &Action::Retire).unwrap();
 }
 
 /// Ruling 6: Cheats on own every programming unlock, free, and mark nothing accelerated.

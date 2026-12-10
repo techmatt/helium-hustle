@@ -96,19 +96,9 @@ impl HandsOff {
         // Archive the expert finishes in run 1). A knob given wins over these.
         let mut k = k.clone();
         let axis = super::SKILLED_AXIS;
-        for (key, v) in
-            [("cond", 0), ("commit", axis as i64), ("fund_procs", 3), ("min_gap", i64::from(super::MEDIUM_GAP))]
-        {
-            k.0.entry(key.to_string()).or_insert(v);
-        }
-        let mut author = Author::new(&k).with_plan(super::plan::econ_arc()?);
-        let file = super::strategy::File::read()?;
-        author.strategies = file
-            .starts
-            .get(&super::strategy::career_key(Some(axis)))
-            .or_else(|| file.starts.get(super::strategy::CAREER))
-            .map(|f| f.runs.clone())
-            .unwrap_or_default();
+        k.0.entry("min_gap".to_string()).or_insert(i64::from(super::MEDIUM_GAP));
+        let mut author = super::expert_author(Some(axis), &k)?;
+        author.strategies = super::strategy::File::read()?.career_runs(Some(axis));
         Ok(HandsOff {
             author,
             loadout,

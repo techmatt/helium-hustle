@@ -341,9 +341,7 @@ pub fn hunters_hit(r: &Rules, here: &[&crate::state::Warship], scout: &str, stre
 pub fn travel_days(r: &Rules, a: Point, b: Point, speed: Fx) -> u64 {
     let dist = ((a.x - b.x).sq() + (a.y - b.y).sq()).root();
     let per_day = (speed * r.p.scouts.travel_per_speed).max(Fx::EPSILON);
-    let q = dist / per_day;
-    let days = q.floor_int() + i64::from(Fx::from_int(q.floor_int()) < q);
-    days.max(1) as u64
+    (dist / per_day).ceil_int().max(1) as u64
 }
 
 /// Whether `a` and `b` are nearer than `d` field units.

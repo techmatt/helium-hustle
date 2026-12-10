@@ -433,8 +433,6 @@ export interface PadView {
   cooldown: number;
   fuel: Fx;
   load: Fx;
-  /** The launch's worth before the credit multipliers (what a best launch counts). */
-  payout: Fx;
   /** The credits a launch now pays (252). */
   pays: Fx;
   can_launch: boolean;
@@ -547,8 +545,6 @@ export interface ProjectView {
   unlock_text: string;
   /** A rank-opened project's fund floor for its open card (246), or null. */
   fund_text: string | null;
-  /** What it gives, one line per reward (the engine's text). */
-  reward_text: string[];
   /** What it gives, as effect lines (289): the card's. */
   effects: EffectGroup[];
 }
@@ -1039,11 +1035,8 @@ export interface EarthTechTrackView {
   from_proving_grounds: Fx;
   /** What completed projects grant it a day (248: Fringe's branch project). */
   from_project: Fx;
-  /** Its lever (270, the track passive): the modifier key, what each row reached adds, its
-   * rows reached and the factor now. */
-  lever_key: string;
+  /** Its lever (270, the track passive): its text, its rows reached and the factor now. */
   lever_text: string;
-  lever_per_node: Fx;
   lever_rows: number;
   lever: Fx;
   upgrades: EarthTechUpgradeView[];
@@ -1208,7 +1201,6 @@ export interface SagaView {
   /** The last timeline's end (null before the first). */
   last_end: EndSummary | null;
   ended: number;
-  entangled: boolean;
   victory: boolean;
   history: TimelineEnd[];
   vault_open: boolean;
@@ -1254,7 +1246,6 @@ export interface AtlasView {
   rate: Fx;
   rate_set: Fx | null;
   max_rate: Fx;
-  account_days: number;
   paid: Fx;
   owed: Fx;
   /** The last settled account with anything asked or paid, and every settled account this
@@ -1597,6 +1588,8 @@ export interface SwarmView {
   intel: Fx;
   rank: number;
   strength: Fx;
+  /** The intel the current rank started at (the intel bar's left end). */
+  rank_at: Fx;
   next_rank_at: Fx;
   intel_per_day: Fx;
   escape_years: number;
@@ -1611,7 +1604,6 @@ export interface SwarmView {
   output_per_year: Fx;
   points: Fx;
   next_ship: string | null;
-  next_ship_cost: Fx;
   /** The next ship's draw a day: its keel is laid once the unspent points cover it. */
   next_ship_per_day: Fx;
   /** What concern gains a day, by source (250). */
@@ -1621,7 +1613,6 @@ export interface SwarmView {
    * level multiplier and its sources. */
   production_parts: Part[];
   production_growth_per_year: Fx;
-  production_mult: Fx;
   production_mult_parts: Part[];
   /** Ships under construction (250), oldest keel first, and the days each open type takes (255). */
   building: KeelView[];

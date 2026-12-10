@@ -2,8 +2,11 @@
 
 The client's checks: the e2e browser check, the unit checks and the QA checker. Building
 and serving the page: [README.md](README.md). e2e and qa share the DevTools harness
-`scripts/cdp.mjs`, whose `driver()` holds the page helpers both use (`panel`, `runOnly`,
-`pickCommand`, the debug menu): a UI change a helper reads is fixed there once.
+`scripts/cdp.mjs`, whose `driver()` holds the page helpers both use (`panel`, a panel or a
+takeover by `TAKEOVER_TILES`; `runOnly`, `pickCommand`, the debug menu): a UI change a helper
+reads is fixed there once. **Cheats are on by default** (289) and own every programming
+unlock from day 0 (293): a check of those unlocks calls the driver's `setCheats(false)`
+before starting its game.
 
 **When to run them** (light testing per item, CLAUDE.md): a `web/` change runs `npm test`,
 the web fast lane (`npm run check` then `npm run unit`, ~1.5 s). e2e (~3 min) and qa
@@ -111,14 +114,15 @@ card's placement (`helpPlace.ts`: beside its target, never over it, inside the w
 once a run, a seen one hidden, nothing seen under the autopilot or at a load), the nav
 slots, the offered speeds, `sectionPack.ts` (the Buildings view's rows), the Timeline's
 and Earth Tech's data shaping (`timelineData.ts`, `earthTechData.ts`), that every quest
-`picture` has a file and Act 1's nine quests each carry one, that the Cortex's drawing
+`picture` has a file and Act 1's eight quests (seven on the chain, side quest 1.a) each
+carry one, that the Cortex's drawing
 (`cortexLayout.ts`) places exactly content's nodes, that `panelText.ts` matches
 `content/panels.json`, and battleReplay's `asRecorded`; then `scripts/contrast.mjs`
 the text-on-background pairs in its hand-kept `PAIRS` list, in both themes, at
 4.5:1 (7:1 for `pos-text`, the Resources rates' green): a new token needs its pairs there;
 then `scripts/css.mjs`: no two top-level rules for one lone selector set the same property
 (124's second global `.card-body` restyled every card; a selector list or `@media` passes);
-then `scripts/testids.mjs`: every `data-testid` that qa.mjs, e2e.mjs and cdp.mjs query is
+then `scripts/testids.mjs`: every `data-testid` that qa.mjs, e2e.mjs, cdp.mjs and audit.mjs query is
 in `web/src` (literal or template; 250's `space-concern` went stale unseen).
 
 ## Driving Act 2 by hand (a one-off script)

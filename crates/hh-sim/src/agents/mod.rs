@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use hh_core::action::{classify, Refusal};
 use hh_core::state::Entry;
-use hh_core::{Action, Fx, Session, View};
+use hh_core::{Action, Fx, Rules, Session, View};
 
 pub mod arc;
 pub mod author;
@@ -63,6 +63,13 @@ impl<'a> Player<'a> {
             self.view = Some(if FULL_VIEW.load(Ordering::Relaxed) { r.view(g) } else { r.agent_view(g) });
         }
         self.view.as_ref().expect("just built")
+    }
+
+    /// The view and the rules it was built by, together (a player pricing with an engine
+    /// formula while it reads the view: the generalist's engines).
+    pub fn view_and_rules(&mut self) -> (&View, &Rules) {
+        self.view();
+        (self.view.as_ref().expect("just built"), &self.s.rules)
     }
 
     /// The whole state, for the watches that measure a game (`axes`, the searches,
@@ -277,15 +284,26 @@ fn stored(start: &str) -> bool {
 /// The expert ([`expert`]) on the strategies `runs` instead of a stored start's:
 /// what `hh-sim strategy` searches with and reads.
 pub fn expert_with(commit: Option<usize>, runs: BTreeMap<u32, strategy::Strategy>) -> Result<author::Author, String> {
-    let mut k: BTreeMap<String, i64> =
-        [("econ", 1), ("cond", 0)].into_iter().map(|(a, b)| (a.to_string(), b)).collect();
-    if let Some(c) = commit {
-        k.insert("commit".to_string(), c as i64);
-        k.insert("fund_procs".to_string(), 3);
-    }
-    let mut a = author::Author::new(&Knobs(k)).with_plan(plan::econ_arc()?);
+    let mut a = expert_author(commit, &Knobs::default())?;
     a.strategies = runs;
     Ok(a)
+}
+
+/// The expert's author ([`expert`]'s knobs, built in one place) with no strategies yet:
+/// `econ=1`, `cond=0`, and for an axis `commit` with Fund's three seats, each under the
+/// knobs of `extra` (a knob given wins), on the one-run Act 1 plan. The caller sets its
+/// strategies (`strategy::File::career_runs`, or a search's own). [`expert_on`]'s spec
+/// string says the same, kept because specs are recorded in checkpoints and reads.
+pub fn expert_author(commit: Option<usize>, extra: &Knobs) -> Result<author::Author, String> {
+    let mut k = extra.clone();
+    let mut base = vec![("econ", 1), ("cond", 0)];
+    if let Some(c) = commit {
+        base.extend([("commit", c as i64), ("fund_procs", 3)]);
+    }
+    for (key, v) in base {
+        k.0.entry(key.to_string()).or_insert(v);
+    }
+    Ok(author::Author::new(&k).with_plan(plan::econ_arc()?))
 }
 
 /// The axis a skilled player with no axis named commits to (vs-human's, Set current
@@ -502,13 +520,6 @@ pub fn hand_launch(p: &mut Player) {
 // `Directives::fund_research`).
 pub use builder::{buys_research, BLUEPRINTS, NEVER_BUY};
 
-/// The whole part rounded up: a shortfall or room of 0.2 is one unit, not
-/// none (flooring a pad's 0.2 free cargo left it at 99.8/100, never full and
-/// never launched, for whole runs: 121).
-pub fn ceil_int(x: Fx) -> i64 {
-    x.floor_int() + i64::from(x > Fx::from_int(x.floor_int()))
-}
-
 // Shared view readers (`amount` and `command_cost` wrap `View`'s own, shared with
 // `driver.rs`).
 
@@ -579,7 +590,7 @@ pub fn ticks_to(have: Fx, need: Fx, rate: Fx) -> Option<u64> {
         return None;
     }
     // Whole ticks, rounded up (at least one: it isn't there yet).
-    Some(ceil_int((need - have) / rate).max(1) as u64)
+    Some(((need - have) / rate).ceil_int().max(1) as u64)
 }
 
 /// Ticks until every cost of `cost` is on hand: credits at `credit_rate`

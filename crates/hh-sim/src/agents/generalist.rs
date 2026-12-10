@@ -23,7 +23,7 @@
 //!      processor, labs while its Fund research is locked, a third processor; a project's
 //!      second processor (processors: the granting building cheapest per processor);
 //!    - the export line (a pad, a maker of what pads carry; none under a rank or a project
-//!      when the table says so); an unlocked credit command's missing input maker; a
+//!      in Act 1 when the table says so; in Act 2 under every aim, 310); an unlocked credit command's missing input maker; a
 //!      project objective's cost makers; the table's make-once-shipping rows; an outlet
 //!      pad for a good at its cap; a pad's good's maker;
 //!    - the table's `Build` counts (297: up to 12 Proving Grounds once open; none under a
@@ -60,8 +60,9 @@
 //!    nothing step). The Nationalist's tool is the Dome, a building (step 3).
 //! 6. **Cortex:** free talent points go along the table's path, each open node to full rank
 //!    (a split's part named after `#`, else its first), after learning the first Grand
-//!    Theorem its free Axioms buy. **ATLAS** (307): once his rate can be set, it pays
-//!    `appease`% of his ask (enough for the most calm at the shipped numbers).
+//!    Theorem its free Axioms buy. **ATLAS** (307): once his rate can be set, each look sets
+//!    it to `appease`% of his ask then (100: the engine's follow-the-ask setting); between
+//!    looks the rate stays put (enough for the most calm at the shipped numbers).
 //! 7. **Retirement:** once nothing has moved (buildings, research, project progress,
 //!    ideology scores, science on hand, Earth Tech sent) for `stale_days`. Labs and Fund
 //!    move those most looks, so in practice boredom ends most runs.
@@ -76,7 +77,7 @@ use hh_core::content::{content, BuildingEffect, Condition, ProjectReward};
 use hh_core::modules::shipments::MASS_DRIVER;
 use hh_core::state::Entry;
 use hh_core::view::BuildingView;
-use hh_core::{Action, Fx, View};
+use hh_core::{Action, Fx, Rules, View};
 
 use super::buy::try_buy;
 use super::{amount, at_cap, axis_knob, cap, command_unlocked, credits_price, roles, Agent, Income, Knobs, Player};
@@ -219,8 +220,6 @@ pub struct Generalist {
     promote: bool,
     /// Days of an engine's drain an engine is valued over ([`Self::engine_gain`], 310).
     engine_days: i64,
-    /// The demand config's suppression curve (max, half point; read once, 310).
-    suppression: (Fx, Fx),
     /// What one Arbitrage Engine drains from each pool a day (the demand config's; read once, 310).
     engine_drain: Fx,
     income: Income,
@@ -273,7 +272,6 @@ impl Generalist {
             engines: k.get("engines", 1) > 0,
             promote: k.get("promote", 1) > 0,
             engine_days: k.get("engine_days", 300).clamp(1, 10_000),
-            suppression: (Fx::ZERO, Fx::ONE),
             engine_drain: Fx::ZERO,
             income: Income::default(),
             run: 0,
@@ -370,7 +368,7 @@ impl Generalist {
         }
         let relief = -command_boredom(v, tool);
         if self.tool().is_none() && relief > Fx::ZERO {
-            return (super::ceil_int(v.boredom.rate / relief).max(1) as u32).min(spare);
+            return ((v.boredom.rate / relief).ceil_int().max(1) as u32).min(spare);
         }
         let want = if relief <= Fx::ZERO || relief >= v.boredom.rate { 1 } else { self.tool_procs };
         want.min(spare)
@@ -475,13 +473,12 @@ impl Generalist {
     /// launch credits a day, shared evenly over the goods shipped, times the demand each
     /// good's pool takes that `engine_days` of one engine's drain would give back (the
     /// suppression curve's drop), over the good's demand.
-    fn engine_gain(&self, v: &View) -> Fx {
+    fn engine_gain(&self, v: &View, r: &Rules) -> Fx {
         let goods = Self::shipped(v);
         if goods.is_empty() || v.day == 0 {
             return Fx::ZERO;
         }
-        let (max, half) = self.suppression;
-        let supp = |n: Fx| if n <= Fx::ZERO { Fx::ZERO } else { max * (n / (n + half)) };
+        let supp = |n: Fx| if n <= Fx::ZERO { Fx::ZERO } else { hh_core::modules::demand::suppression(r, n) };
         let per_good = v.run_stats.trade_credits / Fx::from_int(v.day as i64) / Fx::from_int(goods.len() as i64);
         let drain = self.engine_drain.mul_int(self.engine_days);
         let mut g = Fx::ZERO;
@@ -495,7 +492,7 @@ impl Generalist {
 
     /// The speculators' engine to buy now (310): an Arbitrage Engine that pays itself back,
     /// [`Self::engine_gain`] less its upkeep's energy, within `payback` days.
-    fn engine(&self, v: &View) -> Option<(String, &'static str)> {
+    fn engine(&self, v: &View, r: &Rules) -> Option<(String, &'static str)> {
         if !self.engines || !Self::act2(v) {
             return None;
         }
@@ -508,7 +505,7 @@ impl Generalist {
                 })
         })?;
         let upkeep = b.upkeep.get("energy").copied().unwrap_or(Fx::ZERO).mul_int(ENERGY_VALUE);
-        let net = self.engine_gain(v) - upkeep;
+        let net = self.engine_gain(v, r) - upkeep;
         if net <= Fx::ZERO || Self::worth(v, b) / net > Fx::from_int(self.payback as i64) {
             return None;
         }
@@ -561,7 +558,7 @@ impl Generalist {
     }
 
     /// The building to work toward now (before resolving), with why.
-    fn pick(&self, v: &View, aim: &Aim) -> Option<(String, &'static str)> {
+    fn pick(&self, v: &View, r: &Rules, aim: &Aim) -> Option<(String, &'static str)> {
         let owned = |id: &str| v.building(id).map_or(0, |b| b.owned);
         if let Aim::Build(id) = aim {
             if v.building(id).is_some_and(|b| b.unlocked && !b.at_limit) {
@@ -715,7 +712,7 @@ impl Generalist {
         // goods for buildings the run then never needed; 272 tried a maker of the project's
         // slowest material, and Artificial Cognition came later and timeline 2 earned less).
         // The speculators' engines (310), under any aim: they guard the launches' credits.
-        if let Some(x) = self.engine(v) {
+        if let Some(x) = self.engine(v, r) {
             return Some(x);
         }
         if matches!(aim, Aim::Project(_)) {
@@ -744,8 +741,8 @@ impl Generalist {
     /// Buys toward its target while it can; returns the target it is left saving for.
     fn build(&mut self, p: &mut Player, aim: &Aim) -> Option<String> {
         for _ in 0..8 {
-            let v = p.view();
-            let (id, why) = self.pick(v, aim)?;
+            let (v, r) = p.view_and_rules();
+            let (id, why) = self.pick(v, r, aim)?;
             // Resolved a few steps (an energy maker may itself need storage).
             let mut id = id;
             for _ in 0..3 {
@@ -766,10 +763,7 @@ impl Generalist {
     /// the note.
     fn rank_project(&self, v: &View) -> Option<(&'static str, i64)> {
         v.earth_tech.as_ref()?;
-        let p = content()
-            .projects
-            .iter()
-            .find(|p| matches!(&p.unlock, Condition::IdeologyRank { axis, .. } if axis == self.axis))?;
+        let p = content().project(roles::rank_project(self.axis)?)?;
         let x = v.projects.iter().find(|x| x.id == p.id && x.unlocked && !x.completed)?;
         let gain = p.rewards.iter().fold(Fx::ZERO, |a, r| a + reward_gain(v, r));
         // Once paid into, it stays funded while its rewards are worth anything: the gains
@@ -786,7 +780,7 @@ impl Generalist {
                 _ => rest * unit_price(r),
             }
         });
-        let days = super::ceil_int(left / gain);
+        let days = (left / gain).ceil_int();
         (started || days <= self.payback as i64 * LASTING_PAYBACK).then_some((p.id.as_str(), days))
     }
 
@@ -914,7 +908,7 @@ impl Generalist {
             .iter()
             .filter(|x| x.active && x.load > Fx::ZERO)
             .filter_map(|x| x.good.as_deref().map(|g| (x, g)))
-            .map(|(x, g)| super::ceil_int((x.capacity - x.cargo).min(amount(v, g)) / x.load))
+            .map(|(x, g)| ((x.capacity - x.cargo).min(amount(v, g)) / x.load).ceil_int())
             .sum();
         if loads > 0 && command_unlocked(v, roles::load()) {
             lines.push(Entry::command(roles::load(), loads.min(MAX_LOADS) as u32));
@@ -1024,7 +1018,7 @@ impl Generalist {
             let room = cap(v, res).map_or(gap, |c| gap.min(c - amount(v, res)));
             // Science is bought only from what is past the target's own credits.
             let budget = if res == "science" { credits - held } else { credits };
-            let n = super::ceil_int(room).min(budget.floor_int() / unit_price(res).floor_int().max(1));
+            let n = room.ceil_int().min(budget.floor_int() / unit_price(res).floor_int().max(1));
             if n > 0 {
                 credits -= unit_price(res).mul_int(n);
                 lines.push(Entry::command(cmd, n as u32));
@@ -1243,8 +1237,9 @@ impl Generalist {
         }
     }
 
-    /// ATLAS's Insight rate (307): `appease`% of his ask, always (his ask follows his
-    /// strength, so every day paid buys calm). With no ask yet (a run's land below his wake
+    /// ATLAS's Insight rate (307): at each look, `appease`% of his ask then (100: the
+    /// engine's follow-the-ask setting, which tracks his ask daily); between looks the rate
+    /// stays at the figure set, while his ask follows his strength. With no ask yet (a run's land below his wake
     /// share) the rate follows the ask instead: a rate fixed at 0 would pay nothing once land
     /// grew between looks, and an account paying 0 of an ask drops the calm to 0.
     fn appease(&mut self, p: &mut Player) {
@@ -1315,7 +1310,6 @@ impl Agent for Generalist {
                 self.driver = Driver { per_segment: m.fx("driver_cargo_per_segment") };
             }
             if let Some(m) = p.session().rules.config.module("demand") {
-                self.suppression = (m.fx("speculator_max_suppression"), m.fx("speculator_half_point"));
                 self.engine_drain = m.fx("arbitrage_decay_per_engine");
             }
         }

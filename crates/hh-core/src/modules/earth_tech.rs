@@ -560,18 +560,14 @@ fn lever_factor_at(t: &EarthTechTrack, n: u32) -> Fx {
     Fx::ONE.saturating_add(t.lever.per_node.checked_mul(Fx::from_int(i64::from(n))).unwrap_or(Fx::MAX)).max(Fx::ZERO)
 }
 
-/// Each track whose lever is on `key` and has a row reached: its id, rows reached and
-/// factor, in content order (a source of `key`, `modifiers::Source::TrackLever`).
-pub fn lever_sources(g: &GameState, key: &str, f: impl FnMut(&'static str, u32, Fx)) {
-    lever_sources_in(g, content().earth_tech_tracks.iter().filter(|t| t.lever.key == key), f);
-}
-
 /// The tracks whose lever is on a modifier key, in content order (found once a key: 305).
 pub(crate) fn levers_on(key: &str) -> Vec<&'static EarthTechTrack> {
     content().earth_tech_tracks.iter().filter(|t| t.lever.key == key).collect()
 }
 
-/// [`lever_sources`] over `tracks`, those whose lever is on the key.
+/// Each of `tracks` (those whose lever is on a key, [`levers_on`]) with a row reached: its
+/// id, rows reached and factor, in content order (a source of the key,
+/// `modifiers::Source::TrackLever`).
 pub(crate) fn lever_sources_in(
     g: &GameState,
     tracks: impl IntoIterator<Item = &'static EarthTechTrack>,
@@ -608,18 +604,13 @@ pub fn growth_cut(g: &GameState, building: &str) -> Fx {
         .fold(Fx::ZERO, |sum, (_, amount, _)| sum + *amount)
 }
 
-/// The held `modifier` effects on `key`, each with its upgrade's (or part's) id, in
-/// content order (the order their product is taken in).
-pub fn held_modifiers(r: &Rules, g: &GameState, key: &str, f: impl FnMut(&'static str, Fx)) {
-    held_modifiers_in(r, g, modifier_rows(key), f);
-}
-
 /// The rows' `modifier` effects on `key`, in content order (found once a key: 305).
 pub(crate) fn modifier_rows(key: &str) -> &'static [HeldModifier] {
     effects().modifiers.get(key).map_or(&[][..], Vec::as_slice)
 }
 
-/// [`held_modifiers`] over `rows`, the key's ([`modifier_rows`]).
+/// The held `modifier` effects among `rows` (a key's, [`modifier_rows`]), each with its
+/// upgrade's (or part's) id, in content order (the order their product is taken in).
 pub(crate) fn held_modifiers_in(r: &Rules, g: &GameState, rows: &[HeldModifier], mut f: impl FnMut(&'static str, Fx)) {
     if none_held(g) {
         return;

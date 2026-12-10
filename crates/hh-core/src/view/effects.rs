@@ -96,13 +96,15 @@ enum Target {
 }
 
 /// What the renderer says for one modifier key: its target, its item's icon and label, and
-/// whether a factor above 1 helps the player.
+/// whether a factor above 1 helps the player; for a talent sum, how its number reads (`form`,
+/// an amount unless set: modifier keys' lines read their factors instead).
 struct KeyLine {
     key: &'static str,
     target: Target,
     icon: Option<&'static str>,
     label: &'static str,
     higher_good: bool,
+    form: Form,
 }
 
 const fn k(
@@ -112,7 +114,14 @@ const fn k(
     label: &'static str,
     higher_good: bool,
 ) -> KeyLine {
-    KeyLine { key, target, icon, label, higher_good }
+    KeyLine { key, target, icon, label, higher_good, form: Form::Add }
+}
+
+impl KeyLine {
+    /// The line with its talent sum read as `form`.
+    const fn reads(self, form: Form) -> KeyLine {
+        KeyLine { form, ..self }
+    }
 }
 
 use Target::*;
@@ -189,15 +198,16 @@ const KEYS: &[KeyLine] = &[
     k("earth_tech_gain_mult", Plain("Earth Tech"), Some("earth_tech_points"), "Every gain", true),
 ];
 
-/// Every talent sum (`modules::cortex::TALENT_KEYS`): its target, icon, label, and whether
-/// more helps (an amount, a share or a yes/no: `talent_sum`).
+/// Every talent sum (`modules::cortex::TALENT_KEYS`): its target, icon, label, whether more
+/// helps, and how it reads (an amount unless marked: a share or a yes/no).
 const TALENT_KEYS: &[KeyLine] = &[
     k("boredom_cap_add", Plain("Boredom"), Some("boredom"), "Cap", true),
     k("dream_insight_add", Command("dream"), Some("insight"), "Insight", true),
     k("introspect_science_add", Command("introspect"), Some("science"), "Science", true),
     k("run_simulations_insight_add", Command("run_simulations"), Some("insight"), "Insight", true),
     k("retirement_years_cut", Plain("Retirement"), None, "Years shorter", true),
-    k("attention_clear_at_retirement", Plain("Retirement"), None, "Clears Attention", true),
+    // A yes/no (`career`: held when above 0).
+    k("attention_clear_at_retirement", Plain("Retirement"), None, "Clears Attention", true).reads(Form::Name),
     k("processors_add", Plain("Processors"), Some("processors"), "Processors", true),
     k("science_per_day", Plain("Income"), Some("science"), "Science a day", true),
     k("credits_per_day", Plain("Income"), Some("credits"), "Credits a day", true),
@@ -205,22 +215,31 @@ const TALENT_KEYS: &[KeyLine] = &[
     k("fund_society_add", Plain("Fund commands"), Some("earth_tech_points"), "Society Earth Tech each", true),
     k("fund_nationalist_concern_add", Command("fund_nationalist"), None, "Alert level each", true),
     k("overclock_days_add", Plain("Overclock commands"), None, "Days", true),
+    // Shares of a multiplier (`attention::growth_mult`, `earth_tech::active_mult`).
     k(
         "attention_cut_per_nationalist_rank",
         Plain("Adversaries"),
         None,
         "Slower Attention growth per Nationalist rank",
         true,
-    ),
-    k("active_per_rank_add", Plain("Earth Tech"), Some("earth_tech_points"), "Active per ideology rank", true),
+    )
+    .reads(Form::Pct),
+    k("active_per_rank_add", Plain("Earth Tech"), Some("earth_tech_points"), "Active per ideology rank", true)
+        .reads(Form::Pct),
 ];
 
 /// Career flags whose effect is said in prose (the item's description), not lines: what they
 /// open has no card to name ("Programs can read additional gauges.", the fast speeds). Every
 /// other flag an effect sets must open a building, command, panel or project the renderer
 /// finds ([`opened_by_flag`]).
-const PROSE_FLAGS: &[&str] =
-    &["program_readings", "fast_speeds", "swarm_jammer", "dyson_complete", "logic_if", "bootstrap"];
+const PROSE_FLAGS: &[&str] = &[
+    crate::modules::research::PROGRAM_READINGS_FLAG,
+    crate::view::FAST_SPEEDS_FLAG,
+    crate::modules::scouts::JAMMER_FLAG,
+    "dyson_complete",
+    crate::modules::programs::IF_FLAG,
+    crate::modules::programs::BOOTSTRAP_FLAG,
+];
 
 fn key_line(key: &str) -> Option<&'static KeyLine> {
     KEYS.iter().find(|x| x.key == key)
@@ -328,14 +347,7 @@ pub fn modifier(key: &str, f: Fx) -> Option<EffectGroup> {
 fn talent_sum(key: &str, x: Fx) -> Option<EffectGroup> {
     let kl = TALENT_KEYS.iter().find(|t| t.key == key)?;
     let good = (x > Fx::ZERO) == kl.higher_good;
-    // Most sums are amounts; two are shares of a multiplier (`earth_tech::active_mult`,
-    // `attention::growth_mult`) and one a yes/no (`career`: held when above 0).
-    let form = match key {
-        "active_per_rank_add" | "attention_cut_per_nationalist_rank" => Form::Pct,
-        "attention_clear_at_retirement" => Form::Name,
-        _ => Form::Add,
-    };
-    let item = EffectItem::new(kl.icon, form, x, kl.label, good);
+    let item = EffectItem::new(kl.icon, kl.form, x, kl.label, good);
     Some(match kl.target {
         Command(id) => group(upgrade(command_name(id)), vec![item]),
         Building(id) => group(upgrade(building_name(id)), vec![item]),
@@ -766,7 +778,7 @@ pub fn building(r: &Rules, g: &GameState, b: &Building) -> Vec<EffectGroup> {
             format!("Loads (per {})", short_name(b)),
             vec![EffectItem::new(None, Form::Add, s.driver_cargo_per_segment, "Cargo a day", true)],
         ));
-        let energy = s.driver_energy * crate::modifiers::modifier(r, g, "driver_energy_mult");
+        let energy = crate::modules::shipments::driver_energy(r, g);
         out.push(group(
             "Each launch",
             vec![

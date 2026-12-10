@@ -23,7 +23,11 @@ pub struct ProjectView {
     pub group: Option<Text>,
     /// Its scope icon: `legacy` or `eternal` (`keep.rs`).
     pub keep: Option<Text>,
+    /// Fundable now (`projects::unlocked`): its unlock holds and it isn't done; a repeatable
+    /// one is never done.
     pub unlocked: bool,
+    /// Completed at least once in its scope: a repeatable row (the Ships group) reads true
+    /// after its first build, so ask `unlocked` whether it can still be funded (299).
     pub completed: bool,
     /// Completions so far in its scope.
     pub completions: u32,
@@ -51,8 +55,6 @@ pub struct ProjectView {
     /// A rank-opened project's fund floor, for its open card (246): "Fund at rank 2 or more
     /// on the Nationalist axis (opened at rank 5 this timeline)"; `None` for other unlocks.
     pub fund_text: Shown<Option<String>>,
-    /// What it gives, one line per reward.
-    pub reward_text: Shown<Vec<String>>,
     /// What it gives, as effect lines (289, `effects::project`): the card's.
     pub effects: Shown<Vec<super::effects::EffectGroup>>,
 }
@@ -99,7 +101,6 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
                 )),
                 _ => None,
             }),
-            reward_text: Shown::new(skip, "reward_text", || reward_text(p)),
             effects: Shown::new(skip, "effects", || super::effects::project(p)),
         })
         .collect()
@@ -132,7 +133,7 @@ pub(super) fn project_done(r: &Rules, g: &GameState) -> Vec<ProjectDoneView> {
     // Not after a fall (299): a timeline 1 that falls in Act 2's first run starts timeline 2
     // on day 0 with that same last run, which told the Telescope again.
     let act1_end = (g.run.day == 0 && g.saga.ended == 0 && g.career.last_run.as_ref().is_some_and(|l| l.act1_end))
-        .then(|| g.career.log.iter().rev().find(|e| e.kind == "act1_end"))
+        .then(|| g.career.log.iter().rev().find(|e| e.kind == crate::modules::career::Ending::Act1End.kind()))
         .flatten();
     let ended = act1_end.into_iter().flat_map(|end| {
         g.career.log[..start].iter().filter(move |e| e.kind == "project" && e.run == end.run && e.tick == end.tick)
@@ -197,8 +198,9 @@ fn modifier_name(key: &str) -> String {
     crate::modifiers::display_name_or_words(key)
 }
 
-/// What a project gives: its rewards, then each building that requires it.
-fn reward_text(p: &Project) -> Vec<String> {
+/// What a project gives: its rewards, then each building that requires it (the completion
+/// popup's and Stats' text; the card draws `effects`).
+pub(crate) fn reward_text(p: &Project) -> Vec<String> {
     let mut out: Vec<String> = p
         .rewards
         .iter()
@@ -284,7 +286,7 @@ fn reward_text(p: &Project) -> Vec<String> {
 }
 
 /// A condition as words (a project's unlock; display only).
-pub fn condition_text(r: &Rules, c: &Condition) -> String {
+pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
     let n = two_places;
     match c {
         Condition::BuildingOwned { building, count } => format!("Own {count} {}", name(building)),

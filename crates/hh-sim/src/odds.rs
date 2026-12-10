@@ -83,7 +83,17 @@ fn mix(seed: u64, a: u64, b: u64) -> u64 {
 
 pub fn run(args: &[String]) -> Result<String, Fail> {
     let Some((sub, rest)) = args.split_first() else { return Ok(USAGE.into()) };
-    let (mut seeds, mut first, mut want, mut threads) = (4u64, 1u64, 3u32, 6usize);
+    // Each subcommand refuses the other's options (docs/simulator.md).
+    let theirs: &[&str] = match sub.as_str() {
+        "collect" => &["--starts", "--targets", "--battles", "--waves"],
+        "read" => &["--seeds", "--first-seed", "--timelines", "--player", "--knobs"],
+        "help" | "--help" | "-h" => return Ok(USAGE.into()),
+        _ => return usage(format!("odds: collect or read, not {sub}")),
+    };
+    if let Some(a) = rest.iter().find(|a| theirs.contains(&a.as_str())) {
+        return usage(format!("odds {sub} doesn't read {a}"));
+    }
+    let (mut seeds, mut first, mut want, mut threads) = (4u64, 1u64, 3u32, crate::THREADS);
     let (mut player, mut knobs, mut config) = ("skilled".to_string(), String::new(), BASELINE.to_string());
     let (mut starts, mut battles, mut all_waves) = (None, 8u64, false);
     let mut targets: Vec<f64> = vec![0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.25, 1.3, 1.4, 1.6, 2.0];
@@ -191,7 +201,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             }
             Ok(out)
         }
-        _ => Ok(USAGE.into()),
+        _ => unreachable!("the subcommand was matched above"),
     }
 }
 

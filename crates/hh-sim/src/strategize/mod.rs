@@ -460,7 +460,7 @@ fn regenerate(rest: &[String]) -> Result<String, Fail> {
                     }
                 }
                 // What was searched and written before the failure is still said.
-                Err(Fail::Usage(e) | Fail::Check(e) | Fail::Report(e)) => {
+                Err(Fail::Usage(e) | Fail::Input(e) | Fail::Check(e) | Fail::Report(e)) => {
                     return Err(Fail::Check(format!("{t}[{key}]: {e}")))
                 }
             }

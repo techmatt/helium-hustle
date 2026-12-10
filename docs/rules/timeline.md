@@ -13,7 +13,7 @@ so Act 1 doesn't see it.
 Space Telescope global project first does ([events.md](events.md)). It sets the career flag
 `swarm_revealed`, opens the Timeline and Earth Tech panels, retires Act 1's one run at once
 ([career.md](career.md), *Act 1's end*), and Act 2 begins; all of that stays for the career. The Telescope itself is a `timeline` project: a timeline's end
-takes it, and re-funding it brings back only its passive ([projects.md](projects.md)). The
+takes it, and re-funding it brings back only its passive ([projects-rows.md](projects-rows.md)). The
 draft `quiet_days` condition counts days this run since the player's last order (`Run.last_order`:
 the run's day of the last applied action other than a cheat; programs don't count).
 

@@ -214,59 +214,85 @@ pub fn opens_program_readings(g: &GameState) -> bool {
 
 /// Why `item` can't be bought now, if it can't.
 pub fn blocker(r: &Rules, g: &GameState, item: &Research) -> Option<String> {
+    Some(match blocked(r, g, item)? {
+        Blocked::Closed => "research: not open yet".into(),
+        Blocked::Done => format!("research {}: already done", item.name),
+        Blocked::Hidden => format!("research {}: not available yet", item.name),
+        Blocked::Prerequisite(req) => format!("research {}: needs {req} first", item.name),
+        Blocked::OverCap(over) => format!("research {}: {}", item.name, super::economy::over_cap_text(&over)),
+        Blocked::Short => format!("research {}: not enough science", item.name),
+    })
+}
+
+/// Why [`blocker`] refuses, in the order it checks (`action::classify` maps it to a
+/// `Refusal`).
+pub(crate) enum Blocked<'a> {
+    /// The Research panel isn't open.
+    Closed,
+    Done,
+    /// Not shown yet (its `visible_when`).
+    Hidden,
+    /// Its prerequisite isn't bought this run.
+    Prerequisite(&'a str),
+    /// A cost past its resource's cap is refused even if the stock covers it (267).
+    OverCap(Vec<String>),
+    /// Not enough science.
+    Short,
+}
+
+/// Why `item` can't be bought now, if it can't: [`blocker`]'s reason before it is worded.
+pub(crate) fn blocked<'a>(r: &Rules, g: &GameState, item: &'a Research) -> Option<Blocked<'a>> {
+    blocked_before_price(g, item).or_else(|| {
+        let price = price(r, g, item);
+        let over = super::economy::over_cap(r, g, &needs_at(price));
+        blocked_at_price(g, price, &over)
+    })
+}
+
+/// The checks that don't need the price: the panel, done, shown, the prerequisite.
+fn blocked_before_price<'a>(g: &GameState, item: &'a Research) -> Option<Blocked<'a>> {
     if !g.run.enabled_panels.contains(RESEARCH_PANEL) {
-        return Some("research: not open yet".into());
+        return Some(Blocked::Closed);
     }
     if g.run.research.contains(&item.id) {
-        return Some(format!("research {}: already done", item.name));
+        return Some(Blocked::Done);
     }
     if !visible(g, item) {
-        return Some(format!("research {}: not available yet", item.name));
+        return Some(Blocked::Hidden);
     }
-    if let Some(req) = &item.requires {
-        if !g.run.research.contains(req) {
-            return Some(format!("research {}: needs {req} first", item.name));
-        }
+    match &item.requires {
+        Some(req) if !g.run.research.contains(req) => Some(Blocked::Prerequisite(req)),
+        _ => None,
     }
-    // A cost past its resource's cap is refused even if the stock covers it (267).
-    let over = super::economy::over_cap(r, g, &needs(r, g, item));
+}
+
+fn blocked_at_price(g: &GameState, price: Fx, over: &[String]) -> Option<Blocked<'static>> {
     if !over.is_empty() {
-        return Some(format!("research {}: {}", item.name, super::economy::over_cap_text(&over)));
+        return Some(Blocked::OverCap(over.to_vec()));
     }
-    if g.amount(SCIENCE) < price(r, g, item) {
-        return Some(format!("research {}: not enough science", item.name));
+    if g.amount(SCIENCE) < price {
+        return Some(Blocked::Short);
     }
     None
 }
 
-/// [`blocker`] is none: `item` can be bought now, at `price` (its [`price`]) with `over` (its
-/// cost's resources past their caps, `economy::over_cap` of [`needs`]), worked out already
-/// (305: the view asks for every item, and `blocker` writes a refusal for each it blocks).
+/// [`blocker`] is none: `item` can be bought now (a yes/no that words no refusal).
+pub fn buyable(r: &Rules, g: &GameState, item: &Research) -> bool {
+    blocked(r, g, item).is_none()
+}
+
+/// [`buyable`], at `price` (its [`price`]) with `over` (its cost's resources past their
+/// caps, `economy::over_cap` of [`needs`]), worked out already (305: the view asks for every
+/// item).
 pub fn buyable_at(g: &GameState, item: &Research, price: Fx, over: &[String]) -> bool {
-    g.run.enabled_panels.contains(RESEARCH_PANEL)
-        && !g.run.research.contains(&item.id)
-        && visible(g, item)
-        && item.requires.as_ref().is_none_or(|req| g.run.research.contains(req))
-        && over.is_empty()
-        && g.amount(SCIENCE) >= price
+    blocked_before_price(g, item).is_none() && blocked_at_price(g, price, over).is_none()
 }
 
 /// What `research cheapest` buys (290): of the research on sale (the panel open, shown,
 /// not bought, its prerequisite held), the one
 /// cheapest in science, ties in content order; none when nothing is on sale.
 pub fn cheapest(r: &Rules, g: &GameState) -> Option<&'static Research> {
-    if !g.run.enabled_panels.contains(RESEARCH_PANEL) {
-        return None;
-    }
-    content()
-        .research
-        .iter()
-        .filter(|it| {
-            visible(g, it)
-                && !g.run.research.contains(&it.id)
-                && it.requires.as_ref().is_none_or(|q| g.run.research.contains(q))
-        })
-        .min_by_key(|it| price(r, g, it))
+    content().research.iter().filter(|it| blocked_before_price(g, it).is_none()).min_by_key(|it| price(r, g, it))
 }
 
 /// Everything it costs now: its science price (the research `also` cost went in 297).

@@ -1,7 +1,8 @@
 //! Item 299: player-built ships (the Ships group), Act 2's new quests (Feed the Yards, Know
 //! Thyself, A Ship of Your Own) and excess production funding projects.
 
-use super::{f, revealed, rules};
+use super::support::nearly_paid;
+use super::{complete_chain_before, f, revealed, rules};
 use crate::content::content;
 use crate::modules::{economy, events, projects, scouts};
 use crate::{Action, Fx, GameState, Rules};
@@ -10,10 +11,7 @@ use crate::{Action, Fx, GameState, Rules};
 /// is open.
 fn armada(r: &Rules) -> GameState {
     let mut g = revealed(r, 3);
-    let chain = content().events.iter().filter(|e| e.is_chain());
-    for e in chain.take_while(|e| e.id != "qearths_armada") {
-        g.career.completed_quests.insert(e.id.clone());
-    }
+    complete_chain_before(&mut g, "qearths_armada");
     events::check(r, &mut g);
     assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qearths_armada"));
     g
@@ -21,18 +19,6 @@ fn armada(r: &Rules) -> GameState {
 
 fn pickets(g: &GameState) -> usize {
     g.saga.timeline.as_ref().unwrap().swarm.ships.iter().filter(|w| w.kind == "picket").count()
-}
-
-/// Pays a project all but one step of every cost, so a day at its rates completes it.
-fn nearly_paid(r: &Rules, g: &mut GameState, id: &str) {
-    let p = content().project(id).unwrap();
-    for res in p.costs.keys() {
-        let c = projects::cost(r, g, p, res);
-        g.career.projects.progress.entry(id.into()).or_default().insert(res.clone(), c - Fx::EPSILON);
-        g.run.resources.insert(res.clone(), Fx::from_int(1));
-        let rate = projects::max_rate(r, g, p, res);
-        r.apply(g, &Action::SetProjectRate { project: id.into(), resource: res.clone(), rate }).unwrap();
-    }
 }
 
 #[test]
@@ -168,10 +154,7 @@ fn excess_production_at_a_cap_funds_an_open_project_and_the_stock_stays_at_its_c
 fn feed_the_yards_turns_launches_into_shipyard_output_for_good() {
     let r = rules();
     let mut g = revealed(&r, 3);
-    let chain = content().events.iter().filter(|e| e.is_chain());
-    for e in chain.take_while(|e| e.id != "qfeed_the_yards") {
-        g.career.completed_quests.insert(e.id.clone());
-    }
+    complete_chain_before(&mut g, "qfeed_the_yards");
     let q = content().event("qfeed_the_yards").unwrap();
     let crate::content::Condition::TimelineLaunches { count } = q.condition else { panic!("{:?}", q.condition) };
     g.saga.timeline.as_mut().unwrap().launches = count - f("0.5");
@@ -192,10 +175,7 @@ fn feed_the_yards_turns_launches_into_shipyard_output_for_good() {
 fn know_thyself_gives_one_more_talent_point_for_good() {
     let r = rules();
     let mut g = revealed(&r, 3);
-    let chain = content().events.iter().filter(|e| e.is_chain());
-    for e in chain.take_while(|e| e.id != "qfeed_the_yards") {
-        g.career.completed_quests.insert(e.id.clone());
-    }
+    complete_chain_before(&mut g, "qfeed_the_yards");
     events::check(&r, &mut g);
     let started = |g: &GameState| r.view(g).side_quests.iter().any(|s| s.id == "qknow_thyself");
     assert!(started(&g), "open once Artificial Cognition is done");

@@ -2,7 +2,8 @@
 // experiments/results/027_art_in_game/shots.mjs: headless Edge or Chrome, no packages.
 //   pageUrl(script)  HH_URL, required (a `vite preview` of a static build; exits if unset)
 //   launch(opts)     a browser with one page: { send, evaluate, errors, close }
-//   driver(b, opts)  page helpers on it: waitFor, load, click, panel, debugMenu, grant...,
+//   driver(b, opts)  page helpers on it: waitFor, load, click, panel (a panel or a takeover:
+//                    TAKEOVER_TILES), debugMenu, cheats, setCheats, grant...,
 //                    and the Act 2 routes: clearModals, checkpoint, toAct2, toFirstContact
 //   shortCommand     the buy for a building's short resource (both first-shipment loops)
 //   HH_BROWSER       a browser off the usual paths
@@ -16,6 +17,10 @@ export const q = (s) => JSON.stringify(s);
 /** "Loading…" until the engine has rendered once. */
 // The status bar's date: "Year N, day D" in Act 1, the calendar's "2134, day 40" from Act 2 (234).
 export const READY = `/^(Year \\d|\\d{4}, day \\d)/.test(document.getElementById('day')?.textContent ?? '') && !!document.querySelector('.nav-tile')`;
+/** Nav tiles that open a takeover (`[data-takeover]`), not a `data-panel`: Programs (071),
+ * Earth Tech (224), Space (225), the Timeline (243) and the Cortex (290). driver's
+ * panel(id) opens either kind. */
+export const TAKEOVER_TILES = ['programs', 'timeline', 'earth_lab', 'space', 'cortex'];
 
 /** The page under test: HH_URL, with no default (the dev server's watcher reloads the
  * page on any crates/ edit, so checks run against `vite preview`). */
@@ -197,7 +202,14 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
       return out;
     })()`);
   const number = async (id) => Number((await evaluate(`document.getElementById('${id}').textContent`)).replace(/\D/g, ''));
+  /** Opens a nav tile's screen: its panel, or its takeover (TAKEOVER_TILES; left as it is
+   * when already open). */
   const panel = async (id) => {
+    if (TAKEOVER_TILES.includes(id)) {
+      if (!(await exists(`[data-takeover="${id}"]`))) await click(`.nav-tile[data-nav="${id}"]`, `open ${id}`);
+      await waitFor(`!!document.querySelector('[data-takeover="${id}"]')`, `the ${id} view`, 3000);
+      return;
+    }
     await click(`.nav-tile[data-nav="${id}"]`, `panel ${id}`);
     await waitFor(`!!document.querySelector('[data-panel="${id}"]')`, `the ${id} panel`, 3000);
   };
@@ -210,6 +222,14 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
   const cheats = async () => {
     await debugMenu();
     if (!(await exists('[data-testid="cheats"]'))) await click('#cheats-toggle', 'cheats');
+  };
+  /** Cheats on or off (the debug menu's toggle). On by default since 289, and on they own
+   * every programming unlock from day 0 (293, kept as career flags), so a check of those
+   * unlocks switches them off before starting its game (297), or sets localStorage
+   * `hh.cheats` to '0' through `Page.addScriptToEvaluateOnNewDocument` before the first load. */
+  const setCheats = async (on) => {
+    await debugMenu();
+    if ((await evaluate(`!!document.getElementById('cheats-toggle')?.checked`)) !== on) await click('#cheats-toggle', `cheats ${on ? 'on' : 'off'}`);
   };
   /** A cheat action through the page's debug hook (src/debugHook.ts: the Cheats menu has
    * no controls for grant, set boredom, complete all research or jump ahead since 213),
@@ -440,6 +460,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     panel,
     debugMenu,
     cheats,
+    setCheats,
     cheat,
     grant,
     setBoredom,

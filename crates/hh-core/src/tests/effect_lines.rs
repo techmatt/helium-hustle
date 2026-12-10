@@ -68,7 +68,7 @@ fn the_cards_matt_named_read_as_ruled() {
     // A Garden's per-copy number is the current one, the player's bonuses in (the math on
     // hover): the Humanist modifier scales it.
     g.run.resources.insert("boredom".into(), crate::fx::Fx::ZERO);
-    g.run.ideology.insert("humanist".into(), crate::modules::ideology::score_for_rank(&r, 3));
+    super::set_rank(&r, &mut g, "humanist", 3);
     let v = r.view(&g);
     let m = crate::modules::ideology::modifier(&r, &g, "humanist");
     assert!(m > crate::fx::Fx::ONE, "a Humanist rank");

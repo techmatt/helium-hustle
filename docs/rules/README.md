@@ -26,7 +26,7 @@ table is generated from `REGISTRY` and the baseline (`hh-sim params --write`; a 
 | `attention` | `entities` | [attention.md](attention.md) | **Draft** Each adversary's Attention and countdown: the speculators' count (what draws them in and drives them out); ATLAS's notice, strength, actions and appeasement on [atlas.md](atlas.md) (307). |
 | `programs` | `arc1` | [programs.md](programs.md), [programs-verbs.md](programs-verbs.md), [programs-readings.md](programs-readings.md), [programs-text.md](programs-text.md), [commands.md](commands.md) | Programs, processors, instructions (`if` blocks, `build`); verbs and the startup program (programs-verbs.md); conditions and readings (programs-readings.md); the text form (programs-text.md); running commands, overclocks (commands.md). |
 | `dream` | `flat` | [dream.md](dream.md) | What Dream does to boredom. |
-| `projects` | `drain` | [projects.md](projects.md), [projects-ships.md](projects-ships.md) | Projects scoped to a timeline or forever (none to a run), funded over time. |
+| `projects` | `drain` | [projects.md](projects.md), [projects-rows.md](projects-rows.md), [projects-ships.md](projects-ships.md) | Projects scoped to a timeline or forever (none to a run), funded over time. |
 | `shipments` | `arc1` | [shipments.md](shipments.md) | Launch pads, loading, launching, payouts. |
 | `research` | `arc1` | [research.md](research.md) | Science-bought upgrades, gated by visibility. |
 | `ideology` | `geometric` | [ideology.md](ideology.md) | Three axes, Fund commands, ranks and each axis's modifier. |
@@ -69,7 +69,8 @@ counts it. Each tick, in this order (`Rules::tick`, `rules.rs`):
     a speculator is here (demand); then Scout Study's science (earth_tech_rows).
 11. The day's **rate** per resource is kept for the Resources panel's per-day number (programs),
     then the **clamp**: what is over a cap first funds open projects
-   ([projects-ships.md](projects-ships.md#excess-production)), then today's production past a cap is cut (a stock over its cap keeps what it
+   ([projects-ships.md](projects-ships.md#excess-production)), then a completed Lunar Power Exchange
+    sells what is left over its cap, then today's production past a cap is cut (a stock over its cap keeps what it
     held without it), energy and boredom cut to their caps (boredom has none in Act 1), the cut counted as overflow, and
     every resource lifted to zero (economy, *Over-cap stock*).
 12. **Quests, side quests and events** check their conditions (events); then
@@ -96,7 +97,8 @@ counts it. Each tick, in this order (`Rules::tick`, `rules.rs`):
 `economy::produce_free`, `attention::atlas::drain`; 6
 `programs::run`; 7 `economy::resolve`, `cortex::day`, `achievements::day`; 8
 `projects::drain`; 9 `shipments::driver_day`, `shipments::tick`; 10 `demand::bursts`,
-`earth_tech::scout_science`; 11 `programs::note_day_net`, `economy::clamp`; 12
+`earth_tech::scout_science`; 11 `cheat::sandbox_hold` (Sandbox only), `programs::note_day_net`,
+`economy::clamp` (`projects::fund_excess`, `sell_excess`, the cut); 12
 `events::check`, `achievements::auto_research`; 13 `achievements::check`; 14
 `ideology::track`, `cortex::promote`; 16 `career::retire_as` (`earth_tech::send`, `close_run`,
 `timeline::on_retire` for the gap, `new_run`); 17 `timeline::tick`; 18
@@ -118,37 +120,30 @@ achievements (30) in 5 rows (`achievement_rows.json`), wave achievements (3, `wa
 shows; display only) and the acts (`acts.json`, 5: each act's name and opening chain quest,
 [events.md](events.md); shown in Story; the act reached gates repelling the swarm,
 `timeline::REPEL_FROM_ACT`). Each beat's status: [../arc.md](../arc.md). Ids are unique across all files but `nav.json`, whose ids are panel names.
-`messages.json` holds UI prose the view carries (display only; ids in `content::MESSAGES`).
+`messages.json` holds UI prose the view carries (display only; ids in `content::MESSAGES`);
+`scenes.json` (14) act scenes (display, but for `EarthTechTrack::opens_with`); `panels.json`
+panel intros and help lines (display only, outside the content hash: [../rules-changes.md](../rules-changes.md)).
 Buildings resolve and quests chain in file order. `content/prose.md` is not
 content: every player-facing string, from `scripts/prose.py` (forms: its `--help`).
 
 Content ids fixed in code (`const`s in `hh-core`), by page: [economy.md](economy.md) the
 resources `energy`, `credits`, `land`, `processors`, `boredom`, `science`;
-[shipments.md](shipments.md) `launch_pad`, `propellant`; [career.md](career.md) the
-`retirement` panel; [research.md](research.md) the `research` panel, the flag `fast_speeds`;
+[shipments.md](shipments.md) `launch_pad`, `propellant`, `mass_driver`; [career.md](career.md) the
+`retirement` panel; [research.md](research.md) the `research` panel, the flags `fast_speeds`,
+`program_readings`; [projects-ships.md](projects-ships.md) the group `ships`;
 [programs.md](programs.md) the flags `programming`, `program_logic`, `logic_if`, `bootstrap`, the projects `conditional_logic` and `bootstrap` (the unlock cheat, `cheat.rs`);
 [boredom.md](boredom.md) the flag `burnout`; [attention.md](attention.md) the adversaries
 `speculators`, `atlas`, the flag `atlas_met`; [ideology.md](ideology.md) the axes
 and `nationalist_growth_mult`'s axis; [timeline.md](timeline.md) the flag `swarm_revealed`,
 `tachyon`, the project `dyson_sphere`, the flag `vault`;
 [cortex.md](cortex.md) `insight`, the flag `introspect`, `insight_yield_mult` (`humanist`);
-[earth_tech.md](earth_tech.md) `earth_tech_points`, `proving_grounds`; [scouts.md](scouts.md) the flags `scouts_seen`, `swarm_jammer`; [arrival.md](arrival.md) the flag `swarm_arrived`; the modifier keys
+[earth_tech.md](earth_tech.md) `earth_tech_points`, `proving_grounds`, `scout_study`; [scouts.md](scouts.md) the flags `scouts_seen`, `swarm_jammer`, `yards_fed` (production.md); [arrival.md](arrival.md) the flag `swarm_arrived`; the modifier keys
 (`content::MODIFIER_KEYS`, [Modifiers](#modifiers)) and `messages.json`'s ids.
 
 ## Numbers
 
-Every quantity is `Fx` (10^-6, floor rounding: [architecture](../architecture.md#numbers-fx));
-counts (buildings, days, ticks, ranks, pads) are integers. Two rules ask for a deliberate
-rounding beside that floor: `Fx::round_to`/`round_sig`, nearest, halves away from zero (a
-building's price to whole units, tagged or not, 136; rank thresholds to `rank_figures`, 131).
-
-**Whole powers are exact.** `Fx::pow_int` builds `x^n` by repeated multiplication at 10^-18
-in `i128` and floors once to 10^-6, so 1.15^2 is 1.3225, not the float floor 1.322499. It
-serves every whole power in play (cost curves, land, ideology ranks and modifier, boredom's
-escalation, speculator bursts, talent points). A negative power is `1 / x^|n|`, floored once. Only fractional
-powers use floats, through `libm` (`crate::math`): boredom resilience (0.995^(days/400)), the
-retirement gap's daily ideology decay (0.5^(1/365)), Epiphany's fade (0.75^(days/365)) and
-ATLAS's effects' daily fade ((1 − yearly share)^(1/(days_per_year × slow)), attention).
+Every quantity is `Fx` with one floor rounding; the deliberate roundings, exact whole powers,
+where floats may be used, and the Act 2 factors: [numbers.md](numbers.md).
 
 ## Modifiers
 
@@ -165,6 +160,6 @@ disclosure (`visible` flags, nav tiles); the "new" markers are the UI's own, not
 ## Cheats
 
 Debug actions (`Action::Cheat`, `cheat.rs`), offered only while Cheats are on, among them
-the accelerators and Sandbox (a test mode that freezes boredom and the calendar): their own
+the accelerators and Sandbox (step 2): their own
 page, [cheats.md](cheats.md). No honest game, the golden or a report uses a cheat, so none
 moves `RULES_REVISION`.

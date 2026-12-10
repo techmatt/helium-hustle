@@ -243,6 +243,16 @@ impl File {
         Ok(File::built_in())
     }
 
+    /// The expert's strategies for a career committed to `axis` (`agents::expert`): those
+    /// stored for the axis ([`career_key`]), else the first axis's ([`CAREER`]), else none.
+    pub fn career_runs(&self, axis: Option<usize>) -> BTreeMap<u32, Strategy> {
+        self.starts
+            .get(&career_key(axis))
+            .or_else(|| self.starts.get(CAREER))
+            .map(|f| f.runs.clone())
+            .unwrap_or_default()
+    }
+
     pub fn to_text(&self) -> String {
         let mut t = serde_json::to_string_pretty(self).expect("strategies serialize");
         t.push('\n');

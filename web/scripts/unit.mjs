@@ -29,6 +29,7 @@ import { DOT_TEXT, padState, padsShortOfFuel, shortOfFuelText, tileFlags, tileNo
 import { placeCard } from '../src/ui/helpPlace.ts';
 import { offeredSpeed, speedsOffered } from '../src/speeds.ts';
 import { anyScenePages, beatPages, calendarYear, clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, scenePages, sideQuestPages, tellPages } from '../src/story.ts';
+import { act1Quests, content } from './content.mjs';
 import { blockLen, canAddElse, canIndent, elseDepth, insertLine, matchOrigins, moveLines, originsOf, otherUnit, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
 
 const cases = [
@@ -302,10 +303,7 @@ for (const [file, dir] of [['buildings', 'buildings'], ['projects', 'projects'],
 // Every Act 1 quest (1.1-1.7: the chain before Act 2's opener, numbered by the engine, 1.2
 // Smelting since 288; the side quest 1.a: 1.c, Blueprints for Everyone, went in 129, and 288
 // moved 1.b and 1.d to Act 2 as 2.a and 2.b) carries one.
-const events = JSON.parse(readFileSync(new URL('../../content/events.json', import.meta.url), 'utf8'));
-const act2 = JSON.parse(readFileSync(new URL('../../content/acts.json', import.meta.url), 'utf8')).find((a) => a.act === 2).opens_with;
-const chain = events.filter((e) => e.category === 'story');
-const act1 = [...chain.slice(0, chain.findIndex((e) => e.id === act2)), ...events.filter((e) => /^1\./.test(e.beat ?? ''))];
+const act1 = [...act1Quests(), ...content('events.json').filter((e) => /^1\./.test(e.beat ?? ''))];
 assert.equal(act1.length, 8, 'Act 1 has 8 quests');
 for (const e of act1) assert.ok(e.picture, `${e.beat ?? e.title} ${e.id} carries a picture`);
 
@@ -684,15 +682,19 @@ edits += 4;
   edits += 30;
 }
 {
-  // Earth Tech's data shaping over the engine's view (224): a hand-built `View.earth_tech`.
+  // Earth Tech's data shaping over the engine's view (224): a hand-built `View.earth_tech`,
+  // every field of engine.ts's EarthTechUpgradeView and EarthTechTrackView given (tsc doesn't
+  // check this file: a field added there is added here by hand).
   const up = (id, threshold, o = {}) => ({
-    id, threshold, name: id, description: `${id} does a thing.`, requires: null, requires_met: true, placeholder: true,
-    reached: false, reached_day: null, held: false, waiting: false, seen_in: null, capstone: false, unlocks: null, parts: [], ...o,
+    id, row: 1, threshold, name: id, description: `${id} does a thing.`, requires: null, requires_met: true, placeholder: true,
+    reached: false, reached_day: null, held: false, waiting: false, seen_in: null, capstone: false, addon: null, axiom: null,
+    known: false, unlocks: null, parts: [], effects: [], addon_effects: [], ...o,
   });
-  const part = (id, picked = false) => ({ id, name: id, description: '', picked, picked_day: null, seen_in: null, unlocks: null });
+  const part = (id, picked = false) => ({ id, name: id, description: '', picked, picked_day: null, seen_in: null, unlocks: null, effects: [] });
   const track = (id, points, rate, upgrades, o = {}) => ({
-    id, name: id[0].toUpperCase() + id.slice(1), description: '', locked: null, passive: true, points, ticked: false, rate,
-    from_passive: '0.5', from_funnel: '0', from_proving_grounds: '0', from_project: '0', upgrades, ...o,
+    id, name: id[0].toUpperCase() + id.slice(1), description: '', locked: null, hidden: false, passive: true, points, ticked: false, rate,
+    from_passive: '0.5', from_focus: '0', from_funnel: '0', from_proving_grounds: '0', from_project: '0',
+    lever_text: '', lever_rows: 0, lever: '1', upgrades, ...o,
   });
   // Industry's 1,300 pick waits, and holds up nothing (293): its 1,600 comes at its points.
   const ind = track('industry', '1500', '5', [

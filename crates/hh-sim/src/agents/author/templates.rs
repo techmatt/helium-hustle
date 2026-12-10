@@ -39,7 +39,7 @@ pub(super) fn hand_plan(
         if full && pad.can_launch && good_demand {
             lines.push(e(roles::launch(), 1));
         }
-        let short = ceil_int(pad.fuel - amount(v, FUEL_RES));
+        let short = (pad.fuel - amount(v, FUEL_RES)).ceil_int();
         let fuel_cost = command_cost(v, roles::buy(FUEL_RES), "credits");
         // Strategy: fuel once the pad is within 25 cargo of full.
         let near = pad.cargo + Fx::from_int(25) >= pad.capacity;
@@ -52,8 +52,8 @@ pub(super) fn hand_plan(
         // Loads worth running (a partial load still counts, and so does a
         // fraction of stock or room).
         let per = pad.load.floor_int().max(1);
-        let stock = (ceil_int(amount(v, good)) + per - 1) / per;
-        let room = (ceil_int(pad.capacity - pad.cargo) + per - 1) / per;
+        let stock = (amount(v, good).ceil_int() + per - 1) / per;
+        let room = ((pad.capacity - pad.cargo).ceil_int() + per - 1) / per;
         if !full && stock > 0 && room > 0 {
             lines.push(e(roles::load(), stock.min(room).min(i64::from(loads)) as u32));
         }
@@ -132,10 +132,12 @@ pub(super) fn sustain_dreamers(v: &View, total: u32, tool: &str) -> u32 {
     ((v.boredom.rate + cmds) / relief).floor_int() as u32 + 1 + u32::from(two)
 }
 
-/// The author's own axis to fund: the first in [`AXES`] whose persistent
-/// project isn't done.
+/// The author's own axis to fund: the first in [`AXES`] whose rank project
+/// ([`roles::rank_project`]) isn't done.
 pub(super) fn own_axis(v: &View) -> Option<&'static str> {
-    AXES.iter().find(|(_, proj)| !v.projects.iter().any(|p| p.id == *proj && p.completed)).map(|(a, _)| *a)
+    AXES.iter()
+        .copied()
+        .find(|a| !roles::rank_project(a).is_some_and(|proj| v.projects.iter().any(|p| p.id == proj && p.completed)))
 }
 
 /// The market program: promote what ships (empty when no Promote is unlocked).
@@ -262,7 +264,7 @@ pub(super) const LOAD: i64 = 5;
 /// pad pointed at a good (dearest first, He-3 aside) at its cap while two are
 /// idle (it may take the He-3 pad, which the He-3 line then takes back). Then
 /// the filler × `fill`.
-pub(super) fn ship_cycle(v: &View, filler: &str, ship_loads: i64, fill: u32) -> Vec<Entry> {
+pub(super) fn ship_cycle(v: &View, dearest: &[String], filler: &str, ship_loads: i64, fill: u32) -> Vec<Entry> {
     let e = Entry::command;
     let pct = |res: &str, cmp, v| clause(Reading::Percent { resource: res.to_string() }, cmp, v);
     let idle = |cmp, n: i64| clause(Reading::IdlePads, cmp, n);
@@ -284,7 +286,7 @@ pub(super) fn ship_cycle(v: &View, filler: &str, ship_loads: i64, fill: u32) -> 
     if pads > 1 {
         // He-3 keeps a pad: an idle pad points back (done when one carries it).
         lines.push(act(Verb::SetPads, Some("he3"), Some(Amount::N(1))));
-        for good in DEAREST.iter().filter(|&&g| g != "he3") {
+        for good in dearest.iter().map(String::as_str).filter(|&g| g != "he3") {
             lines.push(when(pct(good, Cmp::Gt, 99), Some(idle(Cmp::Gt, 1))));
             lines.push(act(Verb::SetPads, Some(good), Some(Amount::N(1))).indent());
         }

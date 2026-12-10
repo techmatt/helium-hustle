@@ -27,7 +27,8 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   card art (`web/src/assets/projects/<id>`) moves with it (`npm run unit`).
 - **The sim players' pinned games** live in `crates/hh-sim/tests/cli.rs`. Run `cargo test-all
   -p hh-sim` (failing pins write their games to `out/hh-sim-tests/`), then `python
-  scripts/set_pins.py` copies them in. A red hands-off loadout test needs a new loadout, not a
+  scripts/set_pins.py` copies them in (it prints each games file's time and warns on one older
+  than the rest: the hands-off file is written only by the slow lane). A red hands-off loadout test needs a new loadout, not a
   patch (a search: `experiments/results/113_handsoff_loadout_research/`): `hh-sim trace --agents handsoff --at T` shows the wall; report it.
 - **The sim players need nothing regenerated** (Matt, 2026-12-03; 221): casual, medium and
   skilled are the generalist, plain heuristics with no stored strategy. The full lane

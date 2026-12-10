@@ -3,22 +3,12 @@
 //! and the Lava-Tube Vault.
 
 use super::support::{buy, own};
-use super::{f, rules, set};
+use super::{f, rules, set, with_tech};
 use crate::action::Action;
 use crate::content::{content, BuildingEffect, TechEffect};
 use crate::modules::{economy, projects};
 use crate::state::Verb;
-use crate::{Fx, GameState, Rules};
-
-/// An Act 2 game (timeline 1 running) with Earth Tech upgrade `id` reached.
-fn with_tech(r: &Rules, ids: &[&str]) -> GameState {
-    let mut g = super::revealed(r, 7);
-    let t = g.saga.timeline.as_mut().unwrap();
-    for id in ids {
-        t.earth_tech.reached.insert((*id).to_string(), t.day);
-    }
-    g
-}
+use crate::{Fx, Rules};
 
 fn building(id: &str) -> &'static crate::content::Building {
     content().building(id).unwrap()

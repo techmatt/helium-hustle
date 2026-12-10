@@ -12,6 +12,12 @@ pub fn pow_frac(base: Fx, exp: Fx) -> Option<Fx> {
     Fx::try_from_f64(libm::pow(base.to_f64(), exp.to_f64()))
 }
 
+/// The `k`-th root of `x` as a float (`libm::pow(x, 1/k)`), for a caller outside `hh-core`
+/// that needs a root with the same bits natively and in wasm (hh-sim's priced purchases).
+pub fn root_f64(x: f64, k: u32) -> f64 {
+    libm::pow(x, 1.0 / f64::from(k))
+}
+
 /// `scale × (num / den) ^ exp`, a fractional exponent: one float product (`libm::pow`), then
 /// `Fx::try_from_f64` (floor), so a small ratio keeps the scale's precision (268: Earth
 /// Tech's row thresholds). `None` when out of `Fx`'s range, not a number, or `den` is 0.

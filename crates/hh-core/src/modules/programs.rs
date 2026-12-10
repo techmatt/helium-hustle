@@ -13,7 +13,7 @@ use crate::fx::Fx;
 use crate::modifiers::modifier;
 use crate::rules::Rules;
 use crate::state::{
-    slot_letter, Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, LineOutcome, Op, Overclock, Program,
+    slot_letter, Amount, Clause, Condition, Entry, GameState, Join, Joined, LineOutcome, Op, Overclock, Program,
     Reading, Repeat, Verb,
 };
 

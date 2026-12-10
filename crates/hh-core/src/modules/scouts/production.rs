@@ -5,10 +5,8 @@
 
 use super::*;
 
-/// Calendar years since the calendar's start (`timeline.start_year`) at calendar day `day`.
-pub(super) fn years(r: &Rules, day: u64) -> Fx {
-    Fx::from_int(day as i64).mul_ratio(1, r.p.economy.days_per_year)
-}
+/// Calendar day `day` as years since the calendar's start (`timeline.start_year`).
+pub(super) use crate::modules::timeline::years;
 
 /// Earth production a year on calendar day `day` before its level multipliers (255): the
 /// figure set on the timeline's first day (`sw.production_day`), plus `production_growth` a

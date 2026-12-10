@@ -78,7 +78,6 @@ export const UNLOCKS: { name: string; types: string[] }[] = [
 ];
 export const defIndex = (id: string): number => DEFS.findIndex((d) => d.id === id);
 export const TICKS_PER_SECOND = battleConfig.ticks_per_second;
-export const num = (fx: string): number => Number(fx);
 export const FIELD = Object.fromEntries(Object.entries(battleConfig.field).map(([k, v]) => [k, Number(v)])) as Record<string, number>;
 
 /** How each type is drawn: its color (humanity's in cool and green families, the enemy's in

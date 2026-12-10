@@ -161,8 +161,7 @@ fn a_retirement_keeps_the_cortex_and_a_fall_wipes_it_carrying_a_share_of_the_bes
     r.advance(&mut g, 1);
     set(&mut g, cortex::INSIGHT, "500");
     add(&r, &mut g, "logic-root", None).unwrap();
-    g.run.enabled_panels.insert("retirement".into());
-    r.apply(&mut g, &Action::Retire).unwrap();
+    super::support::retire(&r, &mut g);
     assert_eq!(g.amount(cortex::INSIGHT), f("500"), "all Insight kept");
     assert_eq!(g.career.cortex.ranks["logic-root"], 1, "a retirement never touches the Cortex");
     super::reach_arrival(&r, &mut g);
@@ -177,8 +176,7 @@ fn a_retirement_keeps_the_cortex_and_a_fall_wipes_it_carrying_a_share_of_the_bes
 /// A chosen retirement, past Act 1 (288: none in it).
 fn retire(r: &crate::Rules, g: &mut GameState) {
     g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
-    g.run.enabled_panels.insert("retirement".into());
-    r.apply(g, &Action::Retire).unwrap();
+    super::support::retire(r, g);
 }
 
 /// Matt (Dec 3; 224): a point spent works at once; a removal stays active until the next

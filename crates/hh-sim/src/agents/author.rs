@@ -51,8 +51,8 @@ mod directives;
 mod plan_follow;
 mod templates;
 use super::{
-    amount, at_cap, cap, ceil_int, command_cost, command_unlocked, credits_price, made, pad_takes, rate,
-    starved_inputs, Agent, Knobs, Player,
+    amount, at_cap, cap, command_cost, command_unlocked, credits_price, made, pad_takes, rate, starved_inputs, Agent,
+    Knobs, Player,
 };
 pub use directives::Directives;
 use directives::BANK_LABS;
@@ -134,17 +134,20 @@ const DREAM_FUEL_LOW: i64 = 5;
 /// capstone back (strategy, 178; the author's own stale-run days).
 const BUILD_STALL_DAYS: u64 = 300;
 
-/// Ideology axes in funding order, each with its rank-5 persistent project
-/// (mirrors content/projects.json; the order is strategy). Not the `commit` knob's
-/// numbering: that is `hh_core::content::AXES`'s order (`agents::axis_knob`: 1
-/// Nationalist, 2 Humanist, 3 Rationalist).
-pub(crate) const AXES: &[(&str, &str)] =
-    &[("humanist", "ai_consciousness"), ("rationalist", "research_archive"), ("nationalist", "power_exchange")];
+/// Ideology axes in funding order (strategy; each axis's rank project is
+/// [`roles::rank_project`]'s). Not the `commit` knob's numbering: that is
+/// `hh_core::content::AXES`'s order (`agents::axis_knob`: 1 Nationalist, 2 Humanist,
+/// 3 Rationalist).
+pub(crate) const AXES: &[&str] = &["humanist", "rationalist", "nationalist"];
 
-/// Tradeable goods by base value, dearest first (mirrors configs/baseline.json
-/// `base_values`: circuits 15, He-3 10, titanium 6, propellant 4; the view
-/// shows no prices).
-const DEAREST: &[&str] = &["circuits", "he3", "titanium", "propellant"];
+/// Tradeable goods by base value, dearest first (ties by id): the shipments config's
+/// `base_values`, as the generalist reads them (the view shows no prices).
+fn dearest(r: &hh_core::Rules) -> Vec<String> {
+    let values = r.config.module("shipments").map(|m| m.fx_map("base_values")).unwrap_or_default();
+    let mut goods: Vec<(String, Fx)> = values.into_iter().collect();
+    goods.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+    goods.into_iter().map(|(g, _)| g).collect()
+}
 
 /// The pads' fuel (a resource: the engine's fixed id, `shipments.rs`).
 const FUEL_RES: &str = super::planner::model::FUEL;
@@ -600,7 +603,7 @@ impl Author {
     /// whole units rounded up, while Buy Science is open.
     fn science_for_research(&self, v: &View) -> Option<u32> {
         let r = self.next_research(v)?;
-        let short = super::ceil_int(r.cost - amount(v, "science"));
+        let short = (r.cost - amount(v, "science")).ceil_int();
         (short > 0 && command_unlocked(v, roles::buy("science"))).then_some(short as u32)
     }
 
@@ -763,17 +766,17 @@ impl Author {
 
     /// Extra pads carry a good at its cap (not He-3, not the target's).
     fn pads(&self, p: &mut Player, target: Option<&str>) {
+        let order = dearest(&p.session().rules);
         let v = p.view();
         let mut sets = Vec::new();
         if self.dir.diversify {
             // Goods with a maker running, dearest first (the view has no
-            // prices: [`DEAREST`], the baseline's order).
+            // prices: [`dearest`], the config's order).
             let first: Option<String> = v.pads.first().and_then(|p| p.good.clone());
-            let others: Vec<String> = DEAREST
-                .iter()
-                .filter(|g| v.markets.iter().any(|m| m.good == **g))
-                .filter(|g| v.buildings.iter().any(|b| b.active > 0 && b.produces.contains_key(**g)))
-                .map(|g| g.to_string())
+            let others: Vec<String> = order
+                .into_iter()
+                .filter(|g| v.markets.iter().any(|m| m.good == *g))
+                .filter(|g| v.buildings.iter().any(|b| b.active > 0 && b.produces.contains_key(g.as_str())))
                 .filter(|g| Some(g) != first.as_ref())
                 .collect();
             for (i, pad) in v.pads.iter().enumerate().skip(1) {
@@ -813,6 +816,7 @@ impl Author {
         if self.cond && p.view().if_open {
             self.load_at_reset(p);
         }
+        let order = dearest(&p.session().rules);
         let v = p.view();
         let total = v.processors;
         let mut want: Vec<Vec<Entry>> = vec![Vec::new(); v.programs.len()];
@@ -834,7 +838,7 @@ impl Author {
         // a purchase brings: then the main program is a hand plan that buys it.
         let ship = cond && !bridge_due(v, target);
         want[main] = if ship {
-            ship_cycle(v, filler, self.ship_loads, self.fill)
+            ship_cycle(v, &order, filler, self.ship_loads, self.fill)
         } else if gap <= self.hand_gap {
             // Twice what reaches the latest next look; a constant, so the text
             // changes only when what is due does.

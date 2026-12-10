@@ -4,7 +4,7 @@
 //! The career holds the setup: a retirement keeps it and the Insight, a fall wipes both,
 //! and the next timeline starts with `timeline_carry` of the best timeline's Insight.
 //! Every talent's effect is a row of `content/cortex_effects.json` (Matt's tree, 266; every
-//! number a placeholder): modifier keys join `modifier`'s product through [`sources`], and
+//! number a placeholder): modifier keys join `modifier`'s product through [`sources_in`], and
 //! talent keys ([`TALENT_KEYS`]) are sums the rule naming each reads through [`bonus`].
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -289,7 +289,7 @@ fn talent_of(setup: &CortexSetup, n: &CortexNode) -> Option<String> {
 pub fn run_start(g: &mut GameState) {
     let setup = g.career.cortex.clone();
     for n in &content().cortex.nodes {
-        let rank = setup.ranks.get(&n.id).copied().unwrap_or(0);
+        let rank = setup.rank(&n.id);
         if let (true, Some(t)) = (rank > 0, talent_of(&setup, n)) {
             pay(g, &t, rank);
         }
@@ -310,7 +310,7 @@ fn node(id: &str) -> Result<&'static CortexNode, String> {
 
 /// A node is at full rank in `setup`.
 pub fn full_in(setup: &CortexSetup, n: &CortexNode) -> bool {
-    setup.ranks.get(&n.id).copied().unwrap_or(0) >= n.ranks
+    setup.rank(&n.id) >= n.ranks
 }
 
 fn full_id(setup: &CortexSetup, id: &str) -> bool {
@@ -389,8 +389,8 @@ pub fn order_of(setup: &CortexSetup) -> Vec<String> {
     let mut built = CortexSetup::default();
     let mut out = Vec::new();
     let put = |built: &mut CortexSetup, out: &mut Vec<String>, n: &CortexNode| {
-        let want = setup.ranks.get(&n.id).copied().unwrap_or(0);
-        let have = built.ranks.get(&n.id).copied().unwrap_or(0);
+        let want = setup.rank(&n.id);
+        let have = built.rank(&n.id);
         let pick = setup.picks.get(&n.id).copied();
         for _ in have..want {
             out.push(entry(n, pick));
@@ -400,8 +400,7 @@ pub fn order_of(setup: &CortexSetup) -> Vec<String> {
     loop {
         let mut moved = false;
         for n in &c.nodes {
-            let (want, have) =
-                (setup.ranks.get(&n.id).copied().unwrap_or(0), built.ranks.get(&n.id).copied().unwrap_or(0));
+            let (want, have) = (setup.rank(&n.id), built.rank(&n.id));
             if want > have && opens(&built, n) {
                 put(&mut built, &mut out, n);
                 moved = true;
@@ -412,7 +411,7 @@ pub fn order_of(setup: &CortexSetup) -> Vec<String> {
         }
     }
     for n in &c.nodes {
-        if setup.ranks.get(&n.id).copied().unwrap_or(0) > built.ranks.get(&n.id).copied().unwrap_or(0) {
+        if setup.rank(&n.id) > built.rank(&n.id) {
             put(&mut built, &mut out, n);
         }
     }
@@ -465,7 +464,7 @@ fn each_unmet(list: &[String], setup: &CortexSetup, mut f: impl FnMut(&str) -> b
         let id = entry_node(e);
         let k = seen.entry(id).or_default();
         *k += 1;
-        if setup.ranks.get(id).copied().unwrap_or(0) < *k && f(e) {
+        if setup.rank(id) < *k && f(e) {
             return;
         }
     }
@@ -491,7 +490,7 @@ fn can_take(g: &GameState, setup: &CortexSetup, e: &str, free: u32) -> bool {
     }
     let (id, part) = parse_entry(e);
     let Some(n) = c.node(id) else { return false };
-    let have = setup.ranks.get(id).copied().unwrap_or(0);
+    let have = setup.rank(id);
     let part_ok = match n.kind {
         NodeKind::Split => {
             part.is_some_and(|p| (p as usize) < n.parts.len() && (have == 0 || setup.picks.get(id) == Some(&p)))
@@ -592,7 +591,7 @@ fn supported(setup: &CortexSetup) -> BTreeSet<&'static str> {
     while grew {
         grew = false;
         for n in nodes {
-            if sup.contains(n.id.as_str()) || setup.ranks.get(&n.id).copied().unwrap_or(0) == 0 {
+            if sup.contains(n.id.as_str()) || setup.rank(&n.id) == 0 {
                 continue;
             }
             if reqs_met(n, |p| sup.contains(p.as_str()) && full_id(setup, p)) {
@@ -655,7 +654,7 @@ pub enum NodeState {
 }
 
 pub fn state_of(setup: &CortexSetup, n: &CortexNode, free: u32) -> NodeState {
-    let rank = setup.ranks.get(&n.id).copied().unwrap_or(0);
+    let rank = setup.rank(&n.id);
     if rank >= n.ranks {
         NodeState::Owned
     } else if !opens(setup, n) {
@@ -767,7 +766,7 @@ pub fn promote(r: &Rules, g: &mut GameState) {
         take(&mut g.career.cortex, &e);
         let (id, _) = parse_entry(&e);
         if let Some(n) = content().cortex.node(id) {
-            let rank = g.career.cortex.ranks.get(id).copied().unwrap_or(0);
+            let rank = g.career.cortex.rank(id);
             if let Some(talent) = talent_of(&g.career.cortex, n) {
                 pay(g, &talent, rank);
             }
@@ -829,7 +828,7 @@ pub fn remove(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
     if let Some(e) = remove_blocker(g, id) {
         return Err(e);
     }
-    let held = target(g).ranks.get(id).copied().unwrap_or(0) as usize;
+    let held = target(g).rank(id) as usize;
     let took = take_rank(target_mut(g), id);
     assert!(took, "checked");
     if let Some(l) = g.career.cortex_auto.as_mut() {
@@ -1031,18 +1030,10 @@ fn live_in(g: &GameState, list: Option<&'static Terms>, mut f: impl FnMut(&'stat
     }
 }
 
-/// Each live talent's factor on the modifier `key`: (talent id, `1 + per_rank × rank`), nodes
-/// in content order with their picked part, then Theorems. A decaying term (Epiphany) adds
-/// `per_rank × rank × decay^years`, years into the run, once the career has retired (nothing
-/// before its first retirement).
-pub fn sources(r: &Rules, g: &GameState, key: &str, f: impl FnMut(&'static str, Fx)) {
-    if g.career.cortex.is_empty() {
-        return;
-    }
-    sources_in(r, g, index(key), f);
-}
-
-/// [`sources`] over `list`, the key's terms ([`index`]).
+/// Each live talent's factor on a modifier key whose terms are `list` ([`index`]): (talent
+/// id, `1 + per_rank × rank`), nodes in content order with their picked part, then Theorems.
+/// A decaying term (Epiphany) adds `per_rank × rank × decay^years`, years into the run, once
+/// the career has retired (nothing before its first retirement).
 pub(crate) fn sources_in(r: &Rules, g: &GameState, list: Option<&'static Terms>, mut f: impl FnMut(&'static str, Fx)) {
     live_in(g, list, |talent, t, rank| {
         let mut add = t.per_rank.mul_int(i64::from(rank));
@@ -1050,8 +1041,7 @@ pub(crate) fn sources_in(r: &Rules, g: &GameState, list: Option<&'static Terms>,
             if g.career.retirements == 0 {
                 return;
             }
-            let years =
-                Fx::from_int(i64::try_from(g.run.day).unwrap_or(i64::MAX)) / Fx::from_int(r.p.economy.days_per_year);
+            let years = crate::modules::timeline::years(r, g.run.day);
             add = add * crate::math::pow_frac(decay, years).unwrap_or(Fx::ZERO);
         }
         f(talent, Fx::ONE + add);

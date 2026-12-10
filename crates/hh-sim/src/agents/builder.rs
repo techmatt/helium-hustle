@@ -93,7 +93,7 @@ pub const BLUEPRINTS: &[&str] = &["basic_blueprints", "advanced_blueprints"];
 pub fn science_short(v: &View) -> Option<u32> {
     let science = amount(v, "science");
     let r = v.research.iter().find(|r| BLUEPRINTS.contains(&r.id) && r.visible && !r.done)?;
-    let short = super::ceil_int(r.cost - science);
+    let short = (r.cost - science).ceil_int();
     (short > 0 && command_unlocked(v, "buy_science")).then_some(short as u32)
 }
 

@@ -126,15 +126,7 @@ pub fn at_limit(g: &GameState, b: &Building) -> bool {
 
 /// Why `b` can't be bought now, if it can't.
 pub fn buy_blocker(r: &Rules, g: &GameState, b: &Building) -> Option<String> {
-    let why = match blocked_before_price(g, b) {
-        Some(why) => why,
-        None => {
-            let price = price(r, g, b);
-            let over = over_cap(r, g, &price);
-            blocked_at_price(g, &price, &over)?
-        }
-    };
-    Some(match why {
+    Some(match buy_blocked(r, g, b)? {
         Blocked::Locked => format!("buy {}: locked", b.name),
         Blocked::AtLimit => format!("buy {}: at its limit", b.name),
         Blocked::Land => format!("buy {}: not enough land", b.name),
@@ -149,8 +141,18 @@ pub fn buyable_at(g: &GameState, b: &Building, price: &Amounts, over: &[String])
     blocked_before_price(g, b).is_none() && blocked_at_price(g, price, over).is_none()
 }
 
+/// Why `b` can't be bought now, if it can't: [`buy_blocker`]'s reason before it is worded
+/// (`action::classify` maps it to a `Refusal`).
+pub(crate) fn buy_blocked(r: &Rules, g: &GameState, b: &Building) -> Option<Blocked> {
+    blocked_before_price(g, b).or_else(|| {
+        let price = price(r, g, b);
+        let over = over_cap(r, g, &price);
+        blocked_at_price(g, &price, &over)
+    })
+}
+
 /// Why [`buy_blocker`] refuses, in the order it checks.
-enum Blocked {
+pub(crate) enum Blocked {
     Locked,
     AtLimit,
     Land,
@@ -373,6 +375,6 @@ pub fn land_gain(r: &Rules, g: &GameState, v: Fx) -> Fx {
     if m == Fx::ONE {
         v
     } else {
-        Fx::from_int(v.checked_mul(m).unwrap_or(Fx::MAX).floor_int())
+        v.checked_mul(m).unwrap_or(Fx::MAX).floor_whole()
     }
 }

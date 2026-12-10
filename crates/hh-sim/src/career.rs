@@ -461,8 +461,11 @@ pub trait Watch {
     fn retired(&mut self, _p: &mut Player) {}
     /// After a look, with the actions it applied.
     fn looked(&mut self, _s: &Session, _applied: u32) {}
-    /// Plays one tick (advancing the session once).
-    fn tick(&mut self, s: &mut Session) -> Result<(), String>;
+    /// Plays one tick (advancing the session once): by default, only that.
+    fn tick(&mut self, s: &mut Session) -> Result<(), String> {
+        s.advance(1);
+        Ok(())
+    }
     /// Whether the career is over, asked before each look, after it and after
     /// each tick.
     fn done(&self, s: &Session) -> bool;

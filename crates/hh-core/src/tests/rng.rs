@@ -1,3 +1,5 @@
+//! Seeded random streams: one per purpose, serialized mid-stream, in range.
+
 use crate::rng::Stream;
 
 fn draws(s: &mut Stream, n: usize) -> Vec<u32> {

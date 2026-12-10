@@ -28,6 +28,7 @@ holds now. Both take the same conditions:
 | `quest_completed` | the quest is completed (in any run) |
 | `quest_active` | the quest is active or completed |
 | `flag` | the career flag `flag` is set |
+| `earth_tech` | this timeline holds the Earth Tech row or picked part `tech` (271) |
 | `all_of` | every condition in `all` holds |
 | `any_of` | some condition in `any` holds |
 
@@ -40,7 +41,7 @@ in an earlier run, each live `research_discount` project reward whose
 `category` is null or the item's multiplies the price by its `mult`, in content order
 ([projects.md](projects.md)): the Blueprint Archive's 0.8 (Blueprints only; the only one
 since 283, when the Universal Research Archive's 0.75 became `keep_research`: every run
-starts owning the timeline's research). Each product is floored once (the [rounding rule](README.md#numbers)).
+starts owning the timeline's research). Each product is floored once (the [rounding rule](numbers.md#rounding)).
 
 **Buying** checks, in order: the `research` panel is enabled this run (quest 1.1 First Light's completion opens
 it, [events.md](events.md); the nav's Research tile shows with it); not already bought this

@@ -229,13 +229,7 @@ fn clause_open(r: &Rules, g: &hh_core::GameState, c: &Clause) -> Option<bool> {
         Some(m) if m > 0 => Fx::from_int(v.floor_int().rem_euclid(i64::from(m))),
         _ => v,
     };
-    Some(match c.cmp {
-        hh_core::state::Cmp::Lt => v < c.value,
-        hh_core::state::Cmp::Gt => v > c.value,
-        hh_core::state::Cmp::Le => v <= c.value,
-        hh_core::state::Cmp::Ge => v >= c.value,
-        hh_core::state::Cmp::Eq => v == c.value,
-    })
+    Some(c.cmp.test(v, c.value))
 }
 
 /// None: the condition is locked for a reason Bootstrap doesn't lift.
@@ -249,13 +243,6 @@ fn holds_open(r: &Rules, g: &hh_core::GameState, c: &Condition) -> Option<bool> 
 
 fn bootstrap_verb(op: &Op) -> bool {
     matches!(op, Op::Act { verb: Verb::Focus | Verb::Pick | Verb::SendScience | Verb::LoadCortex, .. })
-}
-
-/// The first saved program named `name` (with a setup, for `load cortex`).
-fn slot(g: &hh_core::GameState, name: &str, with_setup: bool) -> Option<u32> {
-    let name = name.trim();
-    let first = g.career.library.iter().position(|l| l.name == name && (!with_setup || l.cortex.is_some()));
-    first.or_else(|| g.career.library.iter().position(|l| l.name == name)).map(|i| i as u32)
 }
 
 /// The action a line would take now, as Bootstrap's program would run it (none: done, or
@@ -299,11 +286,11 @@ fn hand_action(r: &Rules, g: &hh_core::GameState, tab: u32, op: &Op) -> Option<A
                 .then_some(Action::SetEarthTechFunnel { percent: *n })
         }
         Verb::LoadCortex => {
-            let at = slot(g, target?, true)?;
+            let at = prog::setup_named(g, target)?;
             (!hh_core::modules::cortex::following(g, at)).then_some(Action::LoadCortex { loadout: at })
         }
         Verb::LoadProgram => {
-            let at = slot(g, target?, false)?;
+            let at = prog::loadout_named(g, target)?;
             let program = to.unwrap_or(tab);
             (!prog::holds_loadout(g, at, program)).then_some(Action::LoadLoadout { loadout: at, program })
         }
@@ -352,8 +339,7 @@ fn hand_actions(r: &Rules, g: &hh_core::GameState) -> Vec<Action> {
             // An `else` keeps its own block open; any other line closes those at its depth.
             let keep = matches!(e.op, Op::Else {});
             open.retain(|b| b.depth < e.depth || (keep && b.depth == e.depth));
-            let (outer, outer_locked) =
-                open.last().map_or((true, false), |b| (b.outer && b.holds, b.locked));
+            let (outer, outer_locked) = open.last().map_or((true, false), |b| (b.outer && b.holds, b.locked));
             match &e.op {
                 // 311: a `while` the hand plays is played once, as an `if`.
                 Op::If { when } | Op::While { when } => {
@@ -433,7 +419,8 @@ impl Agent for HandsFree {
         if open && self.loaded.is_some() {
             // Bootstrap built (the old start, mid-career): the startup program takes over
             // the run starts.
-            let at = slot(g, &self.startup, false).expect("the startup program is in the library");
+            let at =
+                prog::loadout_named(g, Some(self.startup.as_str())).expect("the startup program is in the library");
             let _ = p.apply(&Action::SetStartup { loadout: Some(at) });
             self.marked = true;
             return;
@@ -444,7 +431,8 @@ impl Agent for HandsFree {
             // other tabs empty (a new run's are; at the hand-over they are cleared to be sure).
             let first = self.loaded.is_none();
             self.loaded = Some(key);
-            let at = slot(p.state(), &self.startup, false).expect("the startup program is in the library");
+            let at = prog::loadout_named(p.state(), Some(self.startup.as_str()))
+                .expect("the startup program is in the library");
             if first {
                 let n = p.state().run.programs.len() as u32;
                 for t in 1..n {
@@ -577,8 +565,7 @@ impl StopLosing {
     fn bound(&self, seed: u64, score: u32) {
         let mut best = self.best.lock().expect("no career panicked holding it");
         best.insert(seed, score);
-        let mean = best.values().map(|&v| f64::from(v)).sum::<f64>() / best.len().max(1) as f64;
-        if mean > self.bar {
+        if mean_of(&best) > self.bar {
             self.stop.store(true, Ordering::Relaxed);
         }
     }
@@ -589,9 +576,23 @@ impl StopLosing {
 
     /// The bests' mean as it stands.
     pub fn mean(&self) -> f64 {
-        let best = self.best.lock().expect("no career panicked holding it");
-        best.values().map(|&v| f64::from(v)).sum::<f64>() / best.len().max(1) as f64
+        mean_of(&self.best.lock().expect("no career panicked holding it"))
     }
+}
+
+/// The mean of the seeds' bests.
+fn mean_of(best: &std::collections::BTreeMap<u64, u32>) -> f64 {
+    best.values().map(|&v| f64::from(v)).sum::<f64>() / best.len().max(1) as f64
+}
+
+/// A fall's ideology ranks in letter form (`N3`: the axis's initial, upper case, and its
+/// rank), axes at rank 0 left out when `skip_zero`.
+fn rank_letters(ranks: &std::collections::BTreeMap<String, i64>, skip_zero: bool) -> Vec<String> {
+    ranks
+        .iter()
+        .filter(|(_, k)| !skip_zero || **k != 0)
+        .map(|(a, k)| format!("{}{k}", a.chars().next().unwrap_or('?').to_ascii_uppercase()))
+        .collect()
 }
 
 /// A run as it stands (`--trace`): its timeline, number and day, credits and science on hand,
@@ -929,11 +930,7 @@ pub fn report(r: &Rules, c: &Result1, set: Option<&Set>, quiet: bool, timed: boo
         }
         for (f, sp) in c.falls.iter().zip(&c.specialty) {
             let e = &f.end;
-            let ranks: Vec<String> = f
-                .ranks
-                .iter()
-                .map(|(a, k)| format!("{}{k}", a.chars().next().unwrap_or('?').to_ascii_uppercase()))
-                .collect();
+            let ranks = rank_letters(&f.ranks, false);
             let waves: Vec<String> = e
                 .battles
                 .iter()
@@ -983,12 +980,7 @@ pub fn report(r: &Rules, c: &Result1, set: Option<&Set>, quiet: bool, timed: boo
     let mut per_run = Vec::new();
     for (f, sp) in c.falls.iter().zip(&c.specialty) {
         let e = &f.end;
-        let ranks: Vec<String> = f
-            .ranks
-            .iter()
-            .filter(|(_, k)| **k != 0)
-            .map(|(a, k)| format!("{}{k}", a.chars().next().unwrap_or('?').to_ascii_uppercase()))
-            .collect();
+        let ranks = rank_letters(&f.ranks, true);
         let cpr = e.credits_earned.floor_int() / i64::from(f.runs.max(1));
         if e.number > 1 {
             per_run.push(cpr);

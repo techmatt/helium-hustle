@@ -27,6 +27,8 @@ pub struct SwarmView {
     pub intel: Fx,
     pub rank: u32,
     pub strength: Fx,
+    /// The intel the current rank started at (the intel bar's left end).
+    pub rank_at: Fx,
     pub next_rank_at: Fx,
     pub intel_per_day: Fx,
     /// Years a scout has before it teleports away.
@@ -48,7 +50,6 @@ pub struct SwarmView {
     pub output_per_year: Fx,
     pub points: Fx,
     pub next_ship: Option<String>,
-    pub next_ship_cost: Fx,
     /// The next ship's draw a day (`fleet::keel_rate`): its keel is laid once the unspent
     /// points cover it.
     pub next_ship_per_day: Fx,
@@ -58,7 +59,6 @@ pub struct SwarmView {
     /// sources (Industry's capstone).
     pub production_parts: Vec<PartView>,
     pub production_growth_per_year: Fx,
-    pub production_mult: Fx,
     pub production_mult_parts: Vec<PartView>,
     /// Ships under construction (250), oldest keel first, and the days each open type
     /// takes (255: one build time per type).
@@ -277,6 +277,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         intel: sw.intel,
         rank,
         strength,
+        rank_at: p.intel_per_rank.mul_int(i64::from(rank)),
         next_rank_at: p.intel_per_rank.mul_int(i64::from(rank) + 1),
         intel_per_day: crate::modules::scouts::intel_per_scout(r, g).mul_int(sw.scouts.len() as i64),
         escape_years: p.escape_years,
@@ -293,7 +294,6 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         points_per_year: if sw.concern_since.is_some() { scouts::points_per_year(r, g) } else { Fx::ZERO },
         output_per_year,
         points: sw.points,
-        next_ship_cost: next_ship.as_ref().and_then(|id| cfg.ship(id)).map(|s| s.cost).unwrap_or(Fx::ZERO),
         next_ship_per_day: next_ship
             .as_ref()
             .filter(|id| cfg.ship(id).is_some())
@@ -301,7 +301,6 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         next_ship,
         production_parts,
         production_growth_per_year: p.production_growth * crate::modifiers::modifier(r, g, "earth_production_mult"),
-        production_mult: crate::modifiers::modifier(r, g, "earth_production_mult"),
         production_mult_parts: parts("earth_production_mult"),
         building,
         build_days: earth_tech::open_ships(g)

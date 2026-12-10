@@ -10,9 +10,13 @@ Sets `PINNED` (the ladder's players, from ladder/games.jsonl), `HANDSOFF_PIN`
 (handsoff/games.jsonl, written by a slow-lane test: `cargo test-all` runs it) and
 `GENERALIST_PIN` (generalist/games.jsonl) and `ECON_PIN` (the expert's,
 econ/games.jsonl). A pin whose games file is missing is left as is and named.
-Prints what it set.
+Prints what it set, each games file's modification time, and a warning for a file
+older than the newest read by more than STALE_S (a run that didn't write it: the
+hands-off file after a `cargo test-fast`, or a test-all that panicked first), whose
+pin it still copies.
 """
 
+import datetime
 import json
 import re
 import sys
@@ -21,6 +25,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CLI = ROOT / "crates" / "hh-sim" / "tests" / "cli.rs"
 GAMES = ROOT / "out" / "hh-sim-tests"
+# One test run writes its games files within seconds of each other (a built
+# `cargo test-all` takes ~30 s); a file this much older than the newest is an
+# earlier run's.
+STALE_S = 600
+# name -> its games file's modification time, for the files read.
+MTIMES = {}
 
 
 def games(name):
@@ -28,7 +38,20 @@ def games(name):
     if not p.exists():
         print(f"{name}: no {p.relative_to(ROOT)}, pin left as is")
         return None
+    MTIMES[name] = p.stat().st_mtime
+    t = datetime.datetime.fromtimestamp(MTIMES[name])
+    print(f"{name}: {p.relative_to(ROOT)} written {t:%Y-%m-%d} {t.hour % 12 or 12}:{t:%M:%S}{'am' if t.hour < 12 else 'pm'}")
     return [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+
+def warn_stale():
+    if not MTIMES:
+        return
+    newest = max(MTIMES.values())
+    for name, t in MTIMES.items():
+        if newest - t > STALE_S:
+            print(f"warning: {name}'s games.jsonl is {round((newest - t) / 60)} min older than "
+                  "the newest read: rerun cargo test-all first (its pin was copied anyway)")
 
 
 def sub_one(text, pat, new, what):
@@ -61,6 +84,7 @@ def main():
             text = sub_one(text, rf'const {pin}: &str = "[0-9a-f]{{16}}";', f'const {pin}: &str = "{fp}";', pin)
             print(f"{pin}: {fp}")
     CLI.write_text(text, encoding="utf-8", newline="\n")
+    warn_stale()
 
 
 if __name__ == "__main__":

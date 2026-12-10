@@ -2037,10 +2037,6 @@ tr.is-new td:first-child {
 .badge-desc {
   font-size: 13px;
 }
-.badge-reward {
-  font-size: 12px;
-  color: var(--muted);
-}
 /* The grid (282): six entries a row, the row's reward above them. */
 .badges-row {
   grid-template-columns: repeat(6, minmax(120px, 1fr));

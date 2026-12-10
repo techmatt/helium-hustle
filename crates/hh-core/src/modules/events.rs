@@ -81,7 +81,7 @@ pub fn fill_chain(g: &mut GameState) {
     }
 }
 
-/// A side quest has started:its trigger has happened (it may be completed too).
+/// A side quest has started: its trigger has happened (it may be completed too).
 pub fn side_started(g: &GameState, e: &Event) -> bool {
     e.is_side() && triggered(g, e)
 }
@@ -203,15 +203,12 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
         // so the bar never reads full before the condition holds.
         Condition::FleetShare { share } => {
             let target = super::scouts::wave_strength(r, g, 1) * *share;
-            Some((
-                Fx::from_int(super::scouts::fleet_strength(r, g).floor_int()),
-                Fx::from_int(-(Fx::ZERO - target).floor_int()),
-            ))
+            Some((super::scouts::fleet_strength(r, g).floor_whole(), Fx::from_int(target.ceil_int())))
         }
         // Whole launches, down (a launch weighted by a part-full pad counts its share).
         Condition::TimelineLaunches { count } => {
             let l = g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.launches);
-            Some((Fx::from_int(l.floor_int()), *count))
+            Some((l.floor_whole(), *count))
         }
         Condition::TalentsSpent { count } => {
             Some((n(super::cortex::spent(&g.career.cortex).into()), n((*count).into())))

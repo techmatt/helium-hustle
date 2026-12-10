@@ -180,4 +180,4 @@ Six resource ids are fixed in code (`economy.rs` constants), named by content ro
   toward the price (the second Solar Panel costs 30 credits, as in Godot's opening).
 - Candidate: a new Data Center's processor starts unassigned; losing processors unassigns
   from the last program first.
-- Candidate: cost curves use exact whole powers ([the rounding rule](README.md#numbers)).
+- Candidate: cost curves use exact whole powers ([the rounding rule](numbers.md#rounding)).

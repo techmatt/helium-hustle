@@ -3,7 +3,8 @@
 //! out, the timeline won with the mothership, and no retirement from the arrival. The
 //! debug timeline: the warships and to-the-arrival cheats on a revealed game.
 
-use super::rules;
+use super::support::cheat;
+use super::{complete_chain_before, rules};
 use crate::action::{Action, Cheat};
 use crate::content::Condition;
 use crate::modules::{arrival, events};
@@ -16,16 +17,11 @@ fn revealed(r: &Rules, seed: u64) -> GameState {
     g
 }
 
-/// A later timeline running (299: timeline 1's wave 1 can't be beaten), numbered 2 with
-/// nothing ended before it.
+/// `super::later` (timeline 2, nothing ended before it), with the Retirement panel open.
 fn later(r: &Rules, seed: u64) -> GameState {
-    let mut g = revealed(r, seed);
-    g.saga.timeline.as_mut().unwrap().number = 2;
+    let mut g = super::later(r, seed);
+    g.run.enabled_panels.insert("retirement".into());
     g
-}
-
-fn cheat(r: &Rules, g: &mut GameState, c: Cheat) {
-    r.apply(g, &Action::Cheat { cheat: c }).unwrap();
 }
 
 /// The debug timeline's strong fleet: enough of every type to beat all three waves.
@@ -258,10 +254,7 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
 fn first_encounter_opens_after_a_fall_and_completes_when_wave_1_is_beaten() {
     let r = rules();
     let mut g = revealed(&r, 3);
-    let chain = crate::content::content().events.iter().filter(|e| e.is_chain());
-    for e in chain.take_while(|e| e.id != "qfirst_encounter") {
-        g.career.completed_quests.insert(e.id.clone());
-    }
+    complete_chain_before(&mut g, "qfirst_encounter");
     assert!(events::active_quest(&g).is_none(), "timeline 1: nothing open between 2.3 and the fall");
     cheat(&r, &mut g, Cheat::Warships { count: 4 });
     cheat(&r, &mut g, Cheat::ToArrival);
@@ -284,10 +277,7 @@ fn first_encounter_opens_after_a_fall_and_completes_when_wave_1_is_beaten() {
 fn a_timeline_won_outright_moves_the_chain_past_first_encounter() {
     let r = rules();
     let mut g = later(&r, 3);
-    let chain = crate::content::content().events.iter().filter(|e| e.is_chain());
-    for e in chain.take_while(|e| e.id != "qfirst_encounter") {
-        g.career.completed_quests.insert(e.id.clone());
-    }
+    complete_chain_before(&mut g, "qfirst_encounter");
     cheat(&r, &mut g, Cheat::Warships { count: STRONG });
     cheat(&r, &mut g, Cheat::ToArrival);
     let mut days = 0;
@@ -343,10 +333,7 @@ fn timeline_1_falls_even_with_a_very_strong_fleet() {
 fn a_won_wave_1_skips_an_unfinished_armada_to_silence_the_resonator() {
     let r = rules();
     let mut g = revealed(&r, 3);
-    let chain = crate::content::content().events.iter().filter(|e| e.is_chain());
-    for e in chain.take_while(|e| e.id != "qfeed_the_yards") {
-        g.career.completed_quests.insert(e.id.clone());
-    }
+    complete_chain_before(&mut g, "qfeed_the_yards");
     // Timeline 1's certain fall (First Encounter's trigger), with Feed the Yards still open.
     cheat(&r, &mut g, Cheat::Warships { count: 4 });
     cheat(&r, &mut g, Cheat::ToArrival);

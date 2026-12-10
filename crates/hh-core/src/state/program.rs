@@ -114,11 +114,6 @@ impl Entry {
         self.depth > 0
     }
 
-    /// An `if`, `else` or `while`: the lines below it one deeper are its body.
-    pub fn opens_block(&self) -> bool {
-        matches!(self.op, Op::If { .. } | Op::Else {} | Op::While { .. })
-    }
-
     /// The command this line runs, if it is a command line.
     pub fn command_id(&self) -> Option<&str> {
         match &self.op {
@@ -375,6 +370,17 @@ impl Cmp {
             Cmp::Le => "<=",
             Cmp::Ge => ">=",
             Cmp::Eq => "=",
+        }
+    }
+
+    /// Whether a reading of `v` passes the comparison against `value` (`v < value`, ...).
+    pub fn test(self, v: Fx, value: Fx) -> bool {
+        match self {
+            Cmp::Lt => v < value,
+            Cmp::Gt => v > value,
+            Cmp::Le => v <= value,
+            Cmp::Ge => v >= value,
+            Cmp::Eq => v == value,
         }
     }
 }

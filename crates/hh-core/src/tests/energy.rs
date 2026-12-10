@@ -3,21 +3,11 @@
 //! take up to `energy_per_day` energy a day, from set rates and excess production together.
 
 use super::support::{buy, own};
-use super::{f, rules, set};
+use super::{f, rules, set, with_tech};
 use crate::action::Action;
 use crate::content::content;
 use crate::modules::{economy, projects};
 use crate::{Fx, GameState, Rules};
-
-/// Act 2, timeline 1 running, with Earth Tech upgrades `ids` reached.
-fn with_tech(r: &Rules, ids: &[&str]) -> GameState {
-    let mut g = super::revealed(r, 7);
-    let t = g.saga.timeline.as_mut().unwrap();
-    for id in ids {
-        t.earth_tech.reached.insert((*id).to_string(), t.day);
-    }
-    g
-}
 
 fn card_energy(r: &Rules, g: &GameState, id: &str) -> Option<Fx> {
     r.view(g).buildings.iter().find(|b| b.id == id).unwrap().cost.get("energy").copied()

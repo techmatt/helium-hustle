@@ -131,7 +131,7 @@ track gains `passive_per_day`, project grants land, and rows its points reach ar
 nothing focused (no funnel, no Proving Grounds, no Focus: no run plays). A fall wipes it: points, reached rows and picks go with the timeline. The
 funnel setting, the ticks and what was seen are the mind's and stay. No row is kept through a
 fall: a permanent unlock is a global project instead, its timeline buff granted on every
-build (Artificial Cognition, [projects.md](projects.md); the rule: [rulings/earth-tech.md](../rulings/earth-tech.md)).
+build (Artificial Cognition, [projects-rows.md](projects-rows.md); the rule: [rulings/earth-tech.md](../rulings/earth-tech.md)).
 
 ## Actions
 

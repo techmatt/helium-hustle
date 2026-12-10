@@ -107,8 +107,7 @@ pub fn buy_power_mult(r: &Rules, g: &GameState) -> Fx {
 
 /// Starting credits from the best run: `floor(best_run_credits × fraction)`.
 pub fn starting_credits(r: &Rules, g: &GameState) -> Fx {
-    let v = g.career.best_run_credits * r.p.career.credits_bonus_fraction;
-    Fx::from_int(v.floor_int())
+    (g.career.best_run_credits * r.p.career.credits_bonus_fraction).floor_whole()
 }
 
 /// Act 1 (288): the career before the Deep Space Telescope's completion, which sets
@@ -128,6 +127,14 @@ pub enum Ending {
 }
 
 impl Ending {
+    /// Every ending: a new one joins here and its kind reaches every reader of the list.
+    pub const ALL: &[Ending] = &[Ending::Chosen, Ending::Forced, Ending::Act1End];
+
+    /// Whether a log or chronicle `kind` is a run's ending (any of [`Ending::ALL`]).
+    pub fn is_retirement(kind: &str) -> bool {
+        Ending::ALL.iter().any(|e| e.kind() == kind)
+    }
+
     /// Its log and chronicle kind, and its `content/messages.json` row.
     pub fn kind(self) -> &'static str {
         match self {

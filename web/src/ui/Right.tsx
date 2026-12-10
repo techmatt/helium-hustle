@@ -230,20 +230,40 @@ function Programs({
 
 // ---- Recent Activity's filter --------------------------------------------------------
 
-/** Recent Activity's kinds of line, each a checkbox under the list: [id, label, kinds]. */
-const ACTIVITY_GROUPS: [string, string, string[]][] = [
-  ['shipments', 'Shipments', ['shipment']],
-  ['quests', 'Quests', ['quest']],
-  ['story', 'Story', ['event']],
-  ['research', 'Research', ['research']],
-  ['projects', 'Projects', ['project']],
-  ['achievements', 'Achievements', ['achievement', 'wave_achievement']],
-  ['adversaries', 'Adversaries', ['speculator_burst', 'adversary_arrived', 'adversary_left','atlas_met', 'atlas_land_rush', 'atlas_grid_disruption', 'atlas_lunar_fracking']],
+/** Recent Activity's groups, each a checkbox under the list, in order: [id, label]. */
+const ACTIVITY_GROUPS: [string, string][] = [
+  ['shipments', 'Shipments'],
+  ['quests', 'Quests'],
+  ['story', 'Story'],
+  ['research', 'Research'],
+  ['projects', 'Projects'],
+  ['achievements', 'Achievements'],
+  ['adversaries', 'Adversaries'],
 ];
 const OTHER_GROUP = 'other';
 
+/** Each kind of Recent Activity line: its group (an ACTIVITY_GROUPS id) and its tone (good
+ * unless given). A kind not here files under Other, good; its wording is `describe`'s. */
+const ACTIVITY_KINDS: Record<string, { group: string; tone?: 'bad' | 'info' }> = {
+  shipment: { group: 'shipments' },
+  quest: { group: 'quests' },
+  event: { group: 'story', tone: 'info' },
+  research: { group: 'research' },
+  project: { group: 'projects' },
+  achievement: { group: 'achievements' },
+  achievement_row: { group: 'achievements' },
+  wave_achievement: { group: 'achievements' },
+  speculator_burst: { group: 'adversaries', tone: 'bad' },
+  adversary_arrived: { group: 'adversaries', tone: 'bad' },
+  adversary_left: { group: 'adversaries' },
+  atlas_met: { group: 'adversaries' },
+  atlas_land_rush: { group: 'adversaries', tone: 'bad' },
+  atlas_grid_disruption: { group: 'adversaries', tone: 'bad' },
+  atlas_lunar_fracking: { group: 'adversaries', tone: 'bad' },
+};
+
 function activityGroup(kind: string): string {
-  return ACTIVITY_GROUPS.find(([, , kinds]) => kinds.includes(kind))?.[0] ?? OTHER_GROUP;
+  return ACTIVITY_KINDS[kind]?.group ?? OTHER_GROUP;
 }
 
 /** Where the hidden groups are kept: per browser, a UI preference, not game state. */
@@ -282,8 +302,7 @@ function Events({ s }: { s: Store }) {
   // another career shows no box until it happens here): nothing upcoming is telegraphed
   // (ui.md).
   const present = new Set(all.map((x) => x.group));
-  const labels: [string, string][] = ACTIVITY_GROUPS.map(([id, label]) => [id, label]);
-  labels.push([OTHER_GROUP, 'Other']);
+  const labels: [string, string][] = [...ACTIVITY_GROUPS, [OTHER_GROUP, 'Other']];
   const groups = labels.filter(([id]) => present.has(id));
   // Recent Activity fills the height left above the scene art, newest first, cut off at
   // the bottom; "Show all" lets it run its full length (the column scrolls).
@@ -378,16 +397,7 @@ function Events({ s }: { s: Store }) {
 }
 
 function tone(a: Activity): 'good' | 'bad' | 'info' {
-  if (
-    a.kind === 'speculator_burst' ||
-    a.kind === 'adversary_arrived' ||
-    a.kind === 'atlas_land_rush' ||
-    a.kind === 'atlas_grid_disruption' ||
-    a.kind === 'atlas_lunar_fracking'
-  )
-    return 'bad';
-  if (a.kind === 'event') return 'info';
-  return 'good';
+  return ACTIVITY_KINDS[a.kind]?.tone ?? 'good';
 }
 
 function describe(v: View, a: Activity): ComponentChildren {
@@ -426,6 +436,8 @@ function describe(v: View, a: Activity): ComponentChildren {
       return `Quest complete: ${name(v, a.id)}`;
     case 'achievement':
       return `Achievement: ${name(v, a.id)}`;
+    case 'achievement_row':
+      return `Achievement row complete: ${name(v, a.id)}`;
     case 'wave_achievement':
       return `Wave achievement: ${name(v, a.id)}`;
     case 'research':
@@ -444,7 +456,8 @@ function describe(v: View, a: Activity): ComponentChildren {
       return 'The swarm was driven back';
     case 'earth_tech':
       return `Earth Tech: ${name(v, a.id)}`;
-    // The swarm's scouts (225): `wave_<n>_<count>`, `destroyed_<number>`, `escaped_<number>`.
+    // The swarm's scouts (225): `wave_<n>_<count>`, `destroyed_<number>`, `escaped_<number>`,
+    // `cleared_<wave>`.
     case 'scouts': {
       const [what, x, y] = a.id.split('_');
       if (what === 'wave') return `Scouts: wave ${x} came (${y} ${y === '1' ? 'scout' : 'scouts'})`;

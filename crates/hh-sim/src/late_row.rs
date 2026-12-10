@@ -29,10 +29,6 @@ pub const USAGE: &str = "\
 struct ToTimeline(u32);
 
 impl Watch for ToTimeline {
-    fn tick(&mut self, s: &mut Session) -> Result<(), String> {
-        s.advance(1);
-        Ok(())
-    }
     fn done(&self, s: &Session) -> bool {
         s.state.saga.timeline.as_ref().is_some_and(|t| t.number >= self.0)
     }
@@ -53,10 +49,6 @@ impl Watch for Span {
     fn acted(&mut self, p: &mut agents::Player, _agent: &dyn agents::Agent) {
         let now = p.view().building(&self.building).map_or(0, |b| b.owned);
         self.copies += now.saturating_sub(self.had);
-    }
-    fn tick(&mut self, s: &mut Session) -> Result<(), String> {
-        s.advance(1);
-        Ok(())
     }
     fn done(&self, s: &Session) -> bool {
         s.state.saga.timeline.as_ref().is_none_or(|t| t.number != self.timeline)

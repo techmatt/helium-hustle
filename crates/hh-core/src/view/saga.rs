@@ -41,7 +41,6 @@ pub struct SagaView {
     /// The last timeline's end against the one before it (`None` before the first end).
     pub last_end: Shown<Option<EndSummary>>,
     pub ended: u32,
-    pub entangled: bool,
     pub victory: bool,
     pub history: Shown<Vec<TimelineEnd>>,
     pub vault_open: bool,
@@ -204,7 +203,6 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> SagaView {
         records: Shown::new(skip, "saga.records", || records_view(r, &timeline::records(g))),
         last_end,
         ended: s.ended,
-        entangled: s.entangled,
         victory: s.victory,
         history: Shown::new(skip, "saga.history", || (*s.history).clone()),
         vault_open: timeline::has_feature(g, timeline::VAULT_FLAG),

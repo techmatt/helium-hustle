@@ -53,8 +53,7 @@ fn programming_is_sold_from_a_voice_and_bought_once_for_the_career() {
     assert!(!r.view(&g).research.iter().any(|x| x.id == FLAG), "not even as done in the run it was bought");
     // A retirement (Act 2's: 288) keeps it, and it never goes back on sale.
     g.career.flags.insert(timeline::REVEAL_FLAG.into());
-    g.run.enabled_panels.insert("retirement".into());
-    r.apply(&mut g, &Action::Retire).unwrap();
+    super::support::retire(&r, &mut g);
     assert!(nav_shown(&r, &g, "programs"), "kept across a retirement");
     assert!(!research_shown(&r, &g, FLAG));
 }

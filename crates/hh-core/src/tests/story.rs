@@ -1,7 +1,7 @@
 //! Act 1's story: the opening's unlocks, the quest line, side quests, burnout and retirement.
 
 use super::support::{buy, own};
-use super::{baseline, f, rules, set};
+use super::{baseline, complete_chain_before, f, rules, set};
 use crate::driver::{play, Policy};
 use crate::modules::boredom;
 use crate::{Action, Fx, GameState, Session};
@@ -427,10 +427,7 @@ fn playtest_batch_1_reads_as_ruled() {
     // Driver's "no pads"; 291 cut the Garden's flavor line, Matt's ask).
     assert_eq!(lines, ["mass_driver"]);
     // Through 1.3: 1.4 asks for trade credits, and no market has speculator data.
-    let chain: Vec<_> = crate::content::content().events.iter().filter(|e| e.is_chain()).collect();
-    for e in chain.iter().take_while(|e| e.id != "qtrade") {
-        g.career.completed_quests.insert(e.id.clone());
-    }
+    complete_chain_before(&mut g, "qtrade");
     let v = r.view(&g);
     let q = v.quest.as_ref().unwrap();
     assert_eq!((q.id, q.kind, q.beat), ("qtrade", "trade_credits", Some("1.5")));
@@ -540,10 +537,7 @@ fn the_telescope_retires_act_1s_run_into_2120() {
     let r = rules();
     let mut g = r.new_game(1);
     g.career.flags.insert(crate::modules::boredom::BURNOUT_FLAG.into());
-    let chain: Vec<_> = crate::content::content().events.iter().filter(|e| e.is_chain()).collect();
-    for e in chain.iter().take_while(|e| e.id != "qdeep_space_telescope") {
-        g.career.completed_quests.insert(e.id.clone());
-    }
+    complete_chain_before(&mut g, "qdeep_space_telescope");
     // A long Act 1 run: boredom far past 1,000, best ranks of 5 on every axis.
     g.run.day = 3000;
     g.run.stats.credits_earned = f("50000");
@@ -794,10 +788,7 @@ fn speculators_arrive_with_a_popup_and_the_engine_waits_for_market_awareness() {
     r.advance(&mut g, 1);
     assert!(!g.career.completed_quests.contains("qfull_cluster"), "an Act 2 side quest (288): not in Act 1");
     // Act 2 (its flag, beside 2.1).
-    let chain: Vec<_> = crate::content::content().events.iter().filter(|e| e.is_chain()).collect();
-    for e in chain.iter().take_while(|e| e.id != "qexperiments_service") {
-        g.career.completed_quests.insert(e.id.clone());
-    }
+    complete_chain_before(&mut g, "qexperiments_service");
     g.career.flags.insert("act2".into());
     g.run.research.remove(&items[11]);
     r.advance(&mut g, 1);

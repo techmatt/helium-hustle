@@ -622,9 +622,7 @@ pub fn clamp(r: &Rules, g: &mut GameState) {
         if *v > keep {
             let over = *v - keep;
             *v = keep;
-            let o = crate::state::slot(&mut g.run.today.overflow, id);
-            *o = o.saturating_add(over);
-            g.track("cap", id, Fx::ZERO, over);
+            g.overflow(id, over);
         }
         let v = g.run.resources.get_mut(id).expect("listed");
         if v.is_negative() {

@@ -1,9 +1,16 @@
 //! hh-core's tests. `golden_game` pins one fixed game (README, *Rules changes*).
 //! One file per topic, each with a `//!` line saying what it covers. Tests that name
 //! content ids (quests, flags, research) and so move with a content change live
-//! mostly in `story.rs` (the Act 1 line and its unlocks), `view.rs` (the story
-//! timeline) and `programming.rs`; `git grep` the id across `src/tests/` before
-//! renaming one.
+//! mostly in `story.rs`, `arrival.rs`, `timeline.rs` and `ships.rs` (quests), `view.rs`
+//! and `programming.rs`; `git grep` the id across `src/tests/` before renaming one.
+//!
+//! Shared helpers, before writing a local one:
+//! - here: `baseline`, `baseline_with` (a param changed), `rules`, `revealed` (timeline 1
+//!   running), `later` (timeline 2), `with_tech` (Earth Tech upgrades reached), `th` (an
+//!   upgrade's row threshold), `reach_arrival`, `set_rank`, `complete_chain_before`,
+//!   `logic_open`, `open_if`, `f`, `set`, `outcomes`, `golden_session`;
+//! - `support.rs`: `own` (paid copies), `program`, `put`, `buy`, `cheat`, `act`, `retire`,
+//!   `nearly_paid` (a project one step from done).
 
 mod achievements;
 mod arrival;
@@ -80,6 +87,41 @@ pub(crate) fn revealed(r: &crate::Rules, seed: u64) -> crate::GameState {
     g.career.completed_quests.insert("qpower_boot_sequence".into());
     r.advance(&mut g, 1);
     g
+}
+
+/// A later timeline running (299: timeline 1's wave 1 can't be beaten): `revealed`, numbered
+/// 2 with nothing ended before it.
+pub(crate) fn later(r: &crate::Rules, seed: u64) -> crate::GameState {
+    let mut g = revealed(r, seed);
+    g.saga.timeline.as_mut().unwrap().number = 2;
+    g
+}
+
+/// An Act 2 game (`revealed` on seed 7, timeline 1 running) with Earth Tech upgrades (rows or
+/// parts) `ids` reached.
+pub(crate) fn with_tech(r: &crate::Rules, ids: &[&str]) -> crate::GameState {
+    let mut g = revealed(r, 7);
+    let t = g.saga.timeline.as_mut().unwrap();
+    for id in ids {
+        t.earth_tech.reached.insert((*id).to_string(), t.day);
+    }
+    g
+}
+
+/// The threshold of Earth Tech upgrade `id`'s row (268: every track shares the rows).
+pub(crate) fn th(r: &crate::Rules, id: &str) -> crate::Fx {
+    crate::modules::earth_tech::threshold(r, crate::content::content().earth_tech(id).unwrap().row)
+}
+
+/// Counts every chain quest before `id` (in content order) completed, without starting or
+/// latching any (`events::skip_to` is the engine's own walk). Panics if `id` is not a chain
+/// quest.
+pub(crate) fn complete_chain_before(g: &mut crate::GameState, id: &str) {
+    let chain = crate::content::content().events.iter().filter(|e| e.is_chain());
+    assert!(chain.clone().any(|e| e.id == id), "{id} is not a chain quest");
+    for e in chain.take_while(|e| e.id != id) {
+        g.career.completed_quests.insert(e.id.clone());
+    }
 }
 
 /// Ends the timeline the way play does: jumps its countdown to the day before the swarm,

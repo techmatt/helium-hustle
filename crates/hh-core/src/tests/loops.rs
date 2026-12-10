@@ -3,8 +3,7 @@
 //! test seats more.
 
 use super::{f, logic_open, outcomes, rules, set};
-use crate::modules::economy;
-use crate::state::{Clause, Cmp, Condition, Entry, GameState, Holding, LineOutcome as O, Op, Reading};
+use crate::state::{Clause, Cmp, Condition, Entry, GameState, LineOutcome as O, Op, Reading};
 use crate::{Action, Rules};
 
 fn rich() -> Condition {
@@ -24,7 +23,7 @@ fn idle(n: u32) -> Entry {
 }
 
 fn put(r: &Rules, g: &mut GameState, entries: Vec<Entry>) {
-    r.apply(g, &Action::SetProgram { program: 0, entries }).unwrap();
+    super::support::put(r, g, entries).unwrap();
 }
 
 /// One day (one step) with credits set first: rich or poor.
@@ -208,10 +207,7 @@ fn the_inner_while_ending_sends_the_outer_round() {
 fn several_processors_share_one_pointer_through_a_while() {
     let r = rules();
     let mut g = logic_open(&r);
-    g.run
-        .buildings
-        .insert("data_center".into(), Holding { owned: 3, active: 3, bonus: 0, free: 0, unpaid: 0, fracked: 0 });
-    economy::refresh(&mut g);
+    super::support::own(&mut g, "data_center", 3);
     r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 3 }).unwrap();
     put(&r, &mut g, vec![wh(rich()), idle(1).indent(), idle(1).indent(), idle(1)]);
     // Three steps a day from the one pointer: the while, both body lines; round to line 1.

@@ -293,9 +293,7 @@ pub fn drain(r: &Rules, g: &mut GameState) {
             if take == Fx::ZERO {
                 continue;
             }
-            g.consume("projects", &res, take);
-            let book = book_mut(g, p.scope);
-            *book.progress.entry(p.id.clone()).or_default().entry(res.clone()).or_insert(Fx::ZERO) += take;
+            pay_in(g, p, &res, take);
         }
         finish_if_paid(r, g, p);
     }
@@ -326,6 +324,18 @@ pub fn shown_order() -> Vec<&'static Project> {
     global.chain(ships).chain(forever).collect()
 }
 
+/// `take` of `res` paid into `p`: consumed under `projects` and added to its progress.
+fn pay_in(g: &mut GameState, p: &Project, res: &str, take: Fx) {
+    g.consume("projects", res, take);
+    let book = book_mut(g, p.scope);
+    *book.progress.entry(p.id.clone()).or_default().entry(res.to_string()).or_insert(Fx::ZERO) += take;
+}
+
+/// Today's excess of `res` not yet taken by an earlier project ([`fund_excess`]).
+fn left(over: &BTreeMap<String, Fx>, taken: &BTreeMap<String, Fx>, res: &str) -> Fx {
+    over.get(res).copied().unwrap_or(Fx::ZERO) - taken.get(res).copied().unwrap_or(Fx::ZERO)
+}
+
 /// (299) At the day's clamp, with "Send excess production to projects" on: what the clamp
 /// would cut of each resource (`over`: the stock past `keep`, `economy::kept` read before
 /// any take) goes to open projects that still owe it, in [`excess_order`], each up to its
@@ -341,13 +351,12 @@ pub fn fund_excess(r: &Rules, g: &mut GameState, over: &BTreeMap<String, Fx>) ->
     for p in excess_order(g) {
         // A project none of today's excess is left for takes nothing: its unlock (a
         // condition, the dear part) is read only for one that might (305).
-        let left = |res: &str| over.get(res).copied().unwrap_or(Fx::ZERO) - taken.get(res).copied().unwrap_or(Fx::ZERO);
-        if !p.costs.keys().any(|res| left(res) > Fx::ZERO) || !unlocked(r, g, p) {
+        if !p.costs.keys().any(|res| left(over, &taken, res) > Fx::ZERO) || !unlocked(r, g, p) {
             continue;
         }
         let mut got = false;
         for res in p.costs.keys() {
-            let left = over.get(res).copied().unwrap_or(Fx::ZERO) - taken.get(res).copied().unwrap_or(Fx::ZERO);
+            let left = left(over, &taken, res);
             if left <= Fx::ZERO {
                 continue;
             }
@@ -357,9 +366,7 @@ pub fn fund_excess(r: &Rules, g: &mut GameState, over: &BTreeMap<String, Fx>) ->
             if take <= Fx::ZERO {
                 continue;
             }
-            g.consume("projects", res, take);
-            let book = book_mut(g, p.scope);
-            *book.progress.entry(p.id.clone()).or_default().entry(res.clone()).or_insert(Fx::ZERO) += take;
+            pay_in(g, p, res, take);
             g.run.project_excess.entry(p.id.clone()).or_default().insert(res.clone(), take);
             *taken.entry(res.clone()).or_insert(Fx::ZERO) += take;
             got = true;
@@ -532,10 +539,7 @@ pub fn command_costs(g: &GameState, command: &str) -> Vec<(String, Fx)> {
 /// credits a unit past its cap).
 pub fn sell_excess(g: &GameState) -> Vec<(&'static str, &'static str, Fx)> {
     let mut out = Vec::new();
-    for p in &content().projects {
-        if completions(g, p) == 0 {
-            continue;
-        }
+    for (p, _) in completed_in_order(g) {
         for r in &p.rewards {
             if let ProjectReward::SellExcess { resource, credits } = r {
                 out.push((p.id.as_str(), resource.as_str(), *credits));

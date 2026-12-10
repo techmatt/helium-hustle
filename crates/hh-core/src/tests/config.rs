@@ -1,3 +1,5 @@
+//! Config loading and validation (every key named, nothing defaulted), and the content checks.
+
 use serde_json::{json, Value};
 
 use super::{baseline, BASELINE};
