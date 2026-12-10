@@ -53,10 +53,9 @@
       "target": { "runs": [5, 10] }
     },
     {
-      "id": "M10", "name": "Market Manipulation", "says": "Promote + Disrupt active (runs 6-10)",
+      "id": "M10", "name": "Market Manipulation", "says": "Promote active (runs 6-10)",
       "when": { "type": "commands_used", "groups": [
-        ["promote_he3", "promote_titanium", "promote_circuits", "promote_propellant"],
-        ["disrupt_speculators"]
+        ["promote_he3", "promote_titanium", "promote_circuits", "promote_propellant"]
       ] },
       "target": { "runs": [6, 10] }
     },

@@ -76,6 +76,14 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   row 4's +1 talent point is a flat point in every timeline; row 2's gap cut 10%;
   auto-research flags kept in the career; "fleet cost" in ship points; "final research in a
   track" its last row. Rules: [rules/achievements.md](../rules/achievements.md).
+- **Launches are the main income (Matt, Dec 9; 310, #10636, #10639).** Launches are 60%+ of a
+  skilled player's credits (the Act 2 generalist's, speculators on and both counters played,
+  up to each seed's first win). Reach it by cutting other income (Cloud Compute first: early-run
+  bootstrap income, not the main earner; Proving Grounds, the Exchange's energy sales, other
+  command credits) or raising launch pay, demand, pads or shipments, in any mix; improve the
+  generalist's launching before cutting further. *310's mix:* Act 2's launch pay ×3.5 (`act2_pay_mult`; Act 1, the tutorial, as before); its command
+  credits fade as `half / (half + the run's command credits)` (half 3,000; Act 1 in full); Exchange energy
+  0.1 credits; Rhetoric's credits halved; Proving Grounds unchanged.
 - **The day's rate is production less demand (2026-11-20).** What buildings and programs
   wanted counts, met or not, so Energy reads negative all through a brownout; a capped
   resource's rate is its uncapped rate. It is the Resources panel's per-day number (for the

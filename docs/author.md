@@ -26,7 +26,7 @@ How it writes the main program depends on the gap to its next look ([agents.md](
 | 1, longer gaps | a standing cycle that earns before it spends: `load_pads × loads`, `launch_pads`, the filler × `loads`, `buy_propellant × fuel`, `buy_*` × the target's missing inputs past what their makers make before the next look, at most `loads` | the rest |
 | 2 | `dream` | 1 while boredom is past `dream_at`% of its cap and the run still builds |
 | 3 | `fund_<axis>`, none while a capstone is open. Committed (`commit`, `fund_procs` > 0): its own axis from the strategy's `pay_from` day, seats at most `fund_procs`, the processors left less one, what the credits past the planner's held price pay for to the next look, and `Brain::fund_seats`. Else (`fund` on): the first of humanist, rationalist, nationalist whose persistent project isn't done | committed: that count; else 1 when 3 or more are left |
-| 4 | `promote_<good>` per pad good, `disrupt_speculators` | 1 when 3 or more are left |
+| 4 | `promote_<good>` per pad good | 1 when 3 or more are left |
 | 5 (`construct`) | construction: `if Free land < its land and Credits > the land price` / `buy land` (while short of land); `if Credits > the target's price and <its scarcest other input> > its price` (a capped input as a percent of its cap now) / `build <target> up to owned + 1`; then the filler × 1 | 1 when 2 or more are left, once the game unlocks `if` and `build` (not under a plan's `main_last`: the main program takes the slot) |
 
 Each look decides every one of these slots afresh (`Author::programs`): its processors are

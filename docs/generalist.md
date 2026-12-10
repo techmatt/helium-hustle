@@ -18,7 +18,9 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
   each input it lacks (Dream's He-3); a building that raises boredom's cap once boredom is
   past half of it; the objective's line (a pad and its good's maker for a cargo; for a rank,
   processors and labs while its Fund research is locked; for a project, a second processor);
-  the export line (not under a rank or a project, a table rule); pads and makers that keep
+  the export line (Act 1: not under a rank or a project aim; Act 2: under every aim since
+  310, commands' credits fading with a run's sales, so runs that sold compute and never
+  shipped starved); pads and makers that keep
   goods moving; the table's `Build` counts (297: up to 12 Proving Grounds once open; none
   under a project); then *a bit of everything* (a Meditation Garden is useful while it dreams,
   its day its relief on each Dream a day at the boredom price, 277), the useful building of fastest payback (under a
@@ -58,6 +60,14 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
   place of the table's pick, its project funded first (`cases::FRINGE_FOCUS`), Fringe the
   only track ticked; 295's read of
   whether a Fringe-focused player reaches Fringe row 4 in one timeline.
+- **Plays the speculators' counters** (310; Act 2, Promote lines in Act 1 too once Trade
+  Promotion is had; knobs `engines` and `promote`, each 1
+  by default, 0 for 310's arms): once a market's pool has shown and a good ships, their
+  research first (the `focus`: Market Awareness, Trade Promotion, Speculator Analysis, bought
+  again each run); an Arbitrage Engine, under any aim, while it pays back within `payback`
+  days: the run's launch credits a day per good shipped × the demand `engine_days` (300) of
+  its drain would give back on that good's pool, over the good's demand, less its upkeep's
+  energy; a Promote line per good shipped in the main program, after the launch.
 - **Appeases ATLAS** (307): once his rate can be set, it pays `appease`% of his ask (a knob,
   0 to 400; by default enough for the most calm, `atlas_calm_max / atlas_calm_per_ask` of the
   ask at the shipped numbers), every day: his ask follows his strength, so every day paid buys

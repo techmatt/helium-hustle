@@ -78,6 +78,8 @@ Ships-group buys, `timelines --timelines 3`; superseded: its rule stopped after 
 4211-4214 (299's final read of the same, the fixed rule), 4215-4218 (300: energy prices and
 ship prices ×3, `timelines --timelines 6`: ships a run, the first win, Act 1, Proving Grounds),
 4219-4290 (307's final read, in three batches of 24: the generalist's careers, `timelines --timelines 8`, ATLAS
-ignored (`appease=0`), paid (its default) and inert, paired; tuned on spent seeds 4031-4042).
+ignored (`appease=0`), paid (its default) and inert, paired; tuned on spent seeds 4031-4042),
+4291-4338 (310's final read, two batches of 24: the Act 2 generalist's four speculator arms, `timelines
+--timelines 8`, paired; tuned on spent seeds 4031-4042).
 
-Next free: 4291
+Next free: 4339

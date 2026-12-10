@@ -3,7 +3,7 @@
 Each tradeable good ([shipments.md](shipments.md)) has a market whose **demand** scales what a
 launch pays. Demand is set once a day, after boredom grows and expired overclocks drop and
 before any building produces or program runs its commands; speculator bursts land after pads cool down
-([the day](README.md#the-day)). So whatever commands do today (launches, Promote, Disrupt)
+([the day](README.md#the-day)). So whatever commands do today (launches, Promote)
 shows in demand tomorrow.
 
 ## Rules
@@ -14,7 +14,7 @@ shows in demand tomorrow.
 background = base_demand + noise(d)
 taken      = suppression(speculators)
 promoted   = min(promote + coupling_fraction × (sum of the other goods' promote),
-                 taken + promote_lift × background)
+                 taken + promote_lift × background) × strength
 raw        = background − taken + promoted − saturation
 demand     = clamp(raw, min_demand, max(ceiling, min_demand))
 ```
@@ -23,6 +23,16 @@ Promote is a counter that can also lift a little (Matt, 191): its term counts on
 what speculators are taking off the good, plus `promote_lift` (× the Cortex's `promote_lift_mult`) of the background.
 It never offsets the player's own launch saturation, which comes off after that limit. The
 stored promote has no cap of its own: what is past the limit only lasts longer as it fades.
+
+**Speculators weaken Promote (310, Matt).** `strength = 1 / (1 + promote_speculator_weakening ×
+count × promote_weakening_mult)`, `count` the speculators here (1 with none): Promote wins back
+less of what they take, the more of them are here. Speculator Analysis (research) multiplies
+`promote_weakening_mult` by 0.5 ([research.md](research.md)).
+
+**Clean demand** (310, a read, no rule reads it): each market also keeps the day's demand with no
+speculators, `clamp(background + min(promote + coupling, promote_lift × background) − saturation)`
+(nothing taken, Promote unweakened). A launch adds what they took off it, its credits paid ×
+(clean ÷ demand − 1), to the run's `speculator_take`; `promotes` counts Promotes run.
 
 `ceiling = max_demand × demand_ceiling` modifiers (none since 282).
 
@@ -81,13 +91,6 @@ promote_effectiveness_mult` (Market Cornering Analysis: x1.3), and its pool is m
 `promote_speculator_dampening`. Every other good gains `coupling_fraction` of it through the
 coupling term, inside that good's own limit (*Demand*).
 
-**Disrupt Speculators** draws an amount uniform in `disrupt_min`..`disrupt_max` (stream
-`disrupt`, drawn every execution), drives out one speculator if any is here
-([attention.md](attention.md)), and takes the amount off the first good, in loading priority, whose
-pool is above 0, floored at 0. If every pool is 0, nothing happens; the command's cost is still
-spent. Each execution sets the career flag `used_disrupt_speculators` (the command's content
-`sets_flag`; it unlocks Speculator Dossier).
-
 **A new run** re-rolls every good's frequency and key, empties pools, saturation, promote and
 revenue, resets the burst count, rolls the first burst's countdown (from 0), and sets the
 day's demand.
@@ -99,10 +102,8 @@ A good's speculator pool shows once it has been above 0 this run (set by a burst
 
 ## Actions
 
-None of its own. Promote (`promote_*`, after Trade Promotion) and Disrupt Speculators (after
-Speculator Analysis) are commands run by programs ([commands.md](commands.md)); as effect
-commands they need their full cost. Loading priority, which Disrupt reads, is set by
-`set_loading_priority` ([shipments.md](shipments.md)).
+None of its own. Promote (`promote_*`, after Trade Promotion) is a command run by programs
+([commands.md](commands.md)); as an effect command it needs its full cost.
 
 ## Params
 
@@ -129,13 +130,12 @@ commands they need their full cost. Loading priority, which Disrupt reads, is se
 | `splash_max` | 0.75 | 0 to 10 | Draft: the most a burst's splash scale reaches. |
 | `splash_share_min` | 0.2 | 0 to 10 | Draft: least of the splash each other good's pool gets (a draw per good). |
 | `splash_share_max` | 1 | 0 to 10 | Draft: most of the splash each other good's pool gets. |
-| `disrupt_min` | 1 | 0 to 1000 | Fewest speculators one Disrupt removes. |
-| `disrupt_max` | 3 | 0 to 1000 | Most speculators one Disrupt removes. |
-| `arbitrage_decay_per_engine` | 1 | 0 to 1000 | Speculators each working (active, upkeep paid) Arbitrage Engine removes from every pool per day. |
+| `arbitrage_decay_per_engine` | 5 | 0 to 1000 | Speculators each working (active, upkeep paid) Arbitrage Engine removes from every pool per day. |
 | `promote_effect` | 0.03 | 0 to 10 | Demand one Promote adds, before `promote_effectiveness_mult`. |
 | `promote_decay` | 0.001 | 0 to 10 | Promote effect lost per day. |
 | `promote_lift` | 0.2 | 0 to 10 | Share of a good's background demand (base_demand + noise) its promote term may add beyond what speculators take. |
 | `promote_speculator_dampening` | 0.9 | 0 to 1 | A Promote multiplies its good's speculator pool by this. |
+| `promote_speculator_weakening` | 0.15 | 0 to 100 | Draft: how much each speculator here weakens Promote (its term × 1 / (1 + this × count × `promote_weakening_mult`)). |
 | `saturation_min` | 0.1 | 0 to 10 | Least demand a launch takes from its good. |
 | `saturation_max` | 0.2 | 0 to 10 | Most demand a launch takes from its good. |
 | `saturation_decay` | 0.005 | 0 to 10 | Launch saturation lost per day. |
@@ -145,12 +145,11 @@ commands they need their full cost. Loading priority, which Disrupt reads, is se
 
 Load checks: one gain per octave with a positive sum, each `*_min` at most its `*_max`, rising
 `tier_bounds`. Modifiers read ([README.md](README.md)): `demand_ceiling`,
-`promote_effectiveness_mult`, `speculator_burst_interval_mult`.
+`promote_effectiveness_mult`, `promote_weakening_mult`, `speculator_burst_interval_mult`.
 
 ## Content
 
-- `content/commands.json`: `promote_*` (effect `promote`, its `good`) and
-  `disrupt_speculators`. `content/buildings.json`: the `speculator_decay` effect marks a building
+- `content/commands.json`: `promote_*` (effect `promote`, its `good`). `content/buildings.json`: the `speculator_decay` effect marks a building
   as an Arbitrage Engine for the flat decay.
 
 ## Port notes
@@ -163,8 +162,6 @@ Load checks: one gain per octave with a positive sum, each `*_min` at most its `
   a marker.
 - Conflict: the data has `speculator_bleedover_*` params; the handoffs removed bleedover for
   per-good pools. Not ported.
-- Conflict: Disrupt removes 1-3 (handoff and `game_config`); the command effect said 0.05.
-  The engine uses 1-3.
 - Conflict: the Promote effect was 0.03 in both the command effect and `game_config`; the
   config's `promote_effect` is its one home.
 - Candidate: `base_demand` 0.5, the handoffs' "average demand"; the data has none.

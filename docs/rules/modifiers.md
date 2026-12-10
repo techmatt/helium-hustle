@@ -17,6 +17,7 @@ Rationalist `earth_tech_gain_mult` ×1.2.
 | `building_upkeep_mult` | Earth Tech (the Industry Axiom's add-on) | every building's upkeep |
 | `promote_effectiveness_mult` | Market Cornering (global), Earth Tech (the Broadcast Tower's add-on) | Promote's demand effect |
 | `speculator_burst_interval_mult` | Speculator Dossier (global) | days between speculator bursts |
+| `promote_weakening_mult` | Speculator Analysis (research, 310) | how much each speculator here weakens Promote ([demand.md](demand.md)) |
 | `land_cost_mult` | Lunar Cartography (global, from Friends in High Places) | land price |
 | `storage_cap_mult` | Cortex | every cap but energy's (and boredom's) |
 | `shipment_credit_mult` | 1.a Big Launch (side quest), Cortex, Rapid Cycling (research, from Earth Tech) | shipment payouts |

@@ -152,7 +152,7 @@ Not built. What the player would need for Act 2 and later:
 
 - **Adversaries.** Land owned past his mark in Act 2 draws ATLAS, whose Land rush raises its price; the
   model prices land at today's price and knows no Attention. It would need each adversary's
-  Attention as a state it forecasts, and Disrupt and ATLAS's Insight rate as recipes.
+  Attention as a state it forecasts, and Promote's weakening and ATLAS's Insight rate as recipes.
 - **Timing.** Demand is one expected number. The calendar, the swarm's clock and a hard
   reset's date need the run's days left to come from the timeline, not from boredom alone.
 - **Cross-run value.** The search's career stage (200) scores a run by the career it leaves

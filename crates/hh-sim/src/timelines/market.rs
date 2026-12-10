@@ -1,0 +1,131 @@
+//! 310's read for `hh-sim timelines`: a timeline's credits by source, what speculators took
+//! from its launches, and what the counters (Arbitrage Engines, Promote) cost.
+//!
+//! - **Credits by source.** Launches are the runs' trade credits (`RunStats::trade_credits`);
+//!   commands, the credits programs made (flow sources `program:*`); the rest (buildings,
+//!   projects' sales) is every credit earned less those two.
+//! - **The take** (`RunStats::speculator_take`): each launch's pay at its good's demand with
+//!   no speculators (`Market::clean`) less what it paid.
+//! - **Counter costs.** The engines' energy upkeep (flow source `building:arbitrage_engine`)
+//!   and the Promote commands run (`RunStats::promotes`); the engines' purchases are in the
+//!   fall's `spent`.
+//!
+//! A run's stats restart at each run, so each tick adds the rise since the last tick (a fall
+//! from the last value is a new run: its whole value is new).
+
+use std::collections::BTreeMap;
+
+use hh_core::state::GameState;
+use hh_core::Fx;
+use serde::Serialize;
+
+/// The engines' flow source (hh-core's `building:<id>`).
+const ENGINE_SRC: &str = "building:arbitrage_engine";
+
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct MarketRead {
+    /// Every credit earned, and its launch and command parts.
+    pub credits: Fx,
+    pub launch_credits: Fx,
+    pub command_credits: Fx,
+    /// The command credits by command (`RunStats::command_credits`), and every other credit
+    /// by its flow source (a building `building:<id>`, a project's sale, `launch`, the Mass
+    /// Driver...), programs' aside.
+    pub by_command: BTreeMap<String, Fx>,
+    pub by_source: BTreeMap<String, Fx>,
+    /// Credits speculators took from launches.
+    pub take: Fx,
+    /// Promote commands run, and the engines' energy upkeep.
+    pub promotes: u32,
+    pub engine_energy: Fx,
+    /// Days, the speculators here summed over them (their mean is this over `days`), the most
+    /// at once, and the most engines working at once.
+    pub days: u32,
+    pub speculator_days: u64,
+    pub speculators_peak: u32,
+    pub engines_peak: u32,
+    /// Days with each counter's research done this run: Market Awareness (the engines),
+    /// Trade Promotion (Promote) and Speculator Analysis.
+    pub research_days: [u32; 3],
+    /// Times each was bought (research lasts a run, so each run buys it again).
+    pub research_bought: [u32; 3],
+}
+
+/// The research [`MarketRead::research_days`] counts.
+const RESEARCH: [&str; 3] = ["market_awareness", "trade_promotion", "speculator_analysis"];
+
+/// The last tick's run stats, to take each tick's rise from.
+#[derive(Default)]
+pub struct Tracker {
+    read: MarketRead,
+    last: (Fx, Fx, Fx, u32),
+    /// Each of [`RESEARCH`] held at the last tick.
+    had: [bool; 3],
+    /// The run's command credits at the last tick.
+    commands: BTreeMap<String, Fx>,
+}
+
+fn rise(now: Fx, last: Fx) -> Fx {
+    if now >= last {
+        now - last
+    } else {
+        now
+    }
+}
+
+impl Tracker {
+    /// After a tick: its credits, take, Promotes and the engines' upkeep. `counted`: the tick
+    /// is in a timeline the read counts (else only the stats are noted).
+    pub fn day(&mut self, g: &GameState, counted: bool) {
+        let s = &g.run.stats;
+        let now = (s.credits_earned, s.trade_credits, s.speculator_take, s.promotes);
+        let (c, l, t, p) = self.last;
+        self.last = now;
+        let last = std::mem::replace(&mut self.commands, s.command_credits.clone());
+        if !counted {
+            return;
+        }
+        let r = &mut self.read;
+        for (id, v) in &s.command_credits {
+            let e = r.by_command.entry(id.clone()).or_default();
+            *e += rise(*v, last.get(id).copied().unwrap_or(Fx::ZERO));
+        }
+        r.credits += rise(now.0, c);
+        r.launch_credits += rise(now.1, l);
+        r.take += rise(now.2, t);
+        r.promotes += if now.3 >= p { now.3 - p } else { now.3 };
+        if let Some(by) = g.run.today.flows.get("credits") {
+            for (src, f) in by {
+                if src.starts_with("program:") {
+                    r.command_credits += f.produced;
+                } else if f.produced > Fx::ZERO {
+                    *r.by_source.entry(src.clone()).or_default() += f.produced;
+                }
+            }
+        }
+        if let Some(f) = g.run.today.flows.get("energy").and_then(|by| by.get(ENGINE_SRC)) {
+            r.engine_energy += f.consumed;
+        }
+        let n = hh_core::modules::attention::count(g, hh_core::modules::attention::SPECULATORS);
+        r.days += 1;
+        r.speculator_days += u64::from(n);
+        r.speculators_peak = r.speculators_peak.max(n);
+        r.engines_peak = r.engines_peak.max(g.working("arbitrage_engine"));
+        for (i, id) in RESEARCH.iter().enumerate() {
+            let has = g.run.research.contains(*id);
+            r.research_days[i] += u32::from(has);
+            r.research_bought[i] += u32::from(has && !self.had[i]);
+            self.had[i] = has;
+        }
+    }
+
+    /// The timeline's read so far, cleared for the next.
+    pub fn take(&mut self) -> MarketRead {
+        std::mem::take(&mut self.read)
+    }
+
+    /// Drops what was read so far (timeline 1 starts at the reveal).
+    pub fn clear(&mut self) {
+        self.read = MarketRead::default();
+    }
+}

@@ -517,7 +517,7 @@ mod tests {
         let mut next =
             Autopilot::new(ap.state().clone(), ms, DEFAULT_AGENT, Target::Milestone, None, 5000, &known).unwrap();
         let st = next.step(u64::MAX);
-        assert!(st.reached);
+        assert!(st.reached, "{st:?}");
         assert_eq!(st.aim, vec!["milestone:M3".to_string()]);
         let mut actions = ap.actions().to_vec();
         actions.extend_from_slice(next.actions());

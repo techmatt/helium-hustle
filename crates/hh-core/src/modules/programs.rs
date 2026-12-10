@@ -34,6 +34,12 @@ pub static DEF: ModuleDef = ModuleDef {
         name: "arc1",
         params: &[
             param("program_count", K::Int, Some(("1", "100")), "program tabs"),
+            param(
+                "command_credit_half",
+                K::Fx,
+                Some(("1", "1000000000")),
+                "draft (310): credits the run's command sales reach before a command's credits pay half (pay × half / (half + sold)); Act 1 pays in full",
+            ),
             param("max_entries", K::Int, Some(("1", "10000")), "most lines in one program"),
             param(
                 "overclock_base_cap",
@@ -69,6 +75,7 @@ pub static DEF: ModuleDef = ModuleDef {
 #[derive(Clone)]
 pub struct Params {
     pub program_count: usize,
+    pub command_credit_half: Fx,
     pub max_entries: usize,
     pub overclock_base_cap: Fx,
     pub logic_unlock_processors: u32,
@@ -82,6 +89,7 @@ impl Params {
     pub fn new(mc: &ModuleConfig) -> Result<Params, String> {
         Ok(Params {
             program_count: mc.int("program_count") as usize,
+            command_credit_half: mc.fx("command_credit_half"),
             max_entries: mc.int("max_entries") as usize,
             overclock_base_cap: mc.fx("overclock_base_cap"),
             logic_unlock_processors: mc.int("logic_unlock_processors") as u32,

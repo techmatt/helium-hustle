@@ -25,8 +25,9 @@ speed, `ceil((interval − charge) / speed)` (`attention::days_left`).
 
 ### Speculators
 
-**Marks.** The `n`-th speculator's mark is `speculator_first × speculator_step^(n−1)`: the
-Attention at which it can arrive.
+**Marks.** The `n`-th speculator's mark is `speculator_first × n^speculator_mark_power`: the
+Attention at which it can arrive (310: a power, not 155's geometric step, so the count keeps
+growing with credits earned and holding them takes ever more Arbitrage Engines).
 
 **The day.** Each day, before demand is set ([the day](README.md#the-day), step 4, inside
 demand's update), after the decay, one draw `u` uniform in 0..1 (stream `adversaries`, drawn
@@ -46,8 +47,10 @@ still reaches (no draws).
 other good's pool, more as the count grows; with none here it lands nothing (the next
 countdown is still rolled). Their pools are the effect that fades `slow` times more slowly.
 
-**Counter.** Disrupt Speculators (open while research Speculator Analysis is bought) drives
-out one speculator per execution, if any is here ([demand.md](demand.md)).
+**Counters** ([demand.md](demand.md)): Arbitrage Engines drain every pool a flat amount a day,
+each the same; Promote wins back demand on its good, less the more speculators are here
+(Speculator Analysis softens that). No counter removes a speculator (310 removed Disrupt
+Speculators): the count follows the Attention alone.
 
 ### ATLAS
 
@@ -57,8 +60,8 @@ His notice, strength, actions and appeasement (307): [atlas.md](atlas.md). His s
 retirement's end (`attention::clear`, [cortex.md](cortex.md)); ATLAS's effects, countdown and
 rate stay, and his Attention is set again from the land owned the next day.
 
-**Activity.** Recent Activity lines: `adversary_arrived`, `adversary_left`,
-`adversary_driven_out` (the count after); `atlas_met` (he noticed the player, each timeline; the land owned); `atlas_land_rush` (the price added, his
+**Activity.** Recent Activity lines: `adversary_arrived`, `adversary_left` (the count after);
+`atlas_met` (he noticed the player, each timeline; the land owned); `atlas_land_rush` (the price added, his
 extra in all); `atlas_grid_disruption` (the share added, in all); `atlas_lunar_fracking` (the
 building, its days, the copies).
 
@@ -89,8 +92,6 @@ sum this timeline (`tally`, the last calm), and
   Insight rate; with no `rate`, it follows the ask. Refused while `rate_blocked`, or for a rate
   below 0 or over the most allowed.
 
-Disrupt Speculators is a command run by programs.
-
 ## Params
 
 <!-- params:attention -->
@@ -99,7 +100,7 @@ Disrupt Speculators is a command run by programs.
 | `speculator_per_credit` | 0.2 | 0 to 1000 | Draft: speculator Attention per credit earned. |
 | `speculator_decay` | 0.002 | 0 to 1 | Draft: fraction of the speculator Attention gone per day. |
 | `speculator_first` | 500 | 1 to 100000000 | Draft: speculator Attention the first speculator needs (its mark). |
-| `speculator_step` | 3 | 1 to 100 | Draft: each next speculator's mark is the last one's times this. |
+| `speculator_mark_power` | 1.5 | 0.1 to 10 | Draft: the n-th speculator's mark is first × n^this (310: 1 makes the count grow in step with the Attention). |
 | `speculator_arrive` | 0.5 | 0 to 1000 | Draft: daily odds of a new speculator per unit of Attention past its mark, as a fraction of the mark. |
 | `speculator_drift` | 0.5 | 0 to 1000 | Draft: daily odds a speculator drifts away per unit of Attention below the last one's mark, as a fraction of the mark. |
 | `speculator_gap_attention` | 5000 | 1 to 100000000 | Draft: speculator Attention that runs the burst countdown one day faster per day (speed = min(gap_cap, 1 + Attention / this)). |
@@ -133,6 +134,6 @@ Disrupt Speculators is a command run by programs.
 
 ## Content
 
-`content/commands.json`: Disrupt Speculators. `content/events.json`: the `adversary_present`
+`content/events.json`: the `adversary_present`
 conditions of `speculators_arrive` and `atlas_arrives`. `content/scenes.json`: `atlas_first`
 (trigger `atlas_met`, two painted slides). `content/research.json`: Threat Forecasting.

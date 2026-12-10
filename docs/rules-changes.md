@@ -12,7 +12,10 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   golden constants into `crates/hh-core/src/tests/mod.rs` and `scripts/wasm-smoke.mjs` (never
   type them); then the sim players' pins (below). Before pinning, compare `hh-sim timelines
   --timelines 2` with main's (`scripts/baseline.py`): a rule can quietly stall the skilled
-  player (267's first cap form took it from timeline 2 to 21 to open the Cortex).
+  player (267's first cap form took it from timeline 2 to 21 to open the Cortex). An Act 2
+  economy change (launch pay, command credits, speculators) runs `cargo test-all -p hh-sim`
+  with its first candidate, before tuning on it: the tier, autopilot, live and hands-off tests
+  play Act 1's one long run and show tutorial fallout first (310 gated two levers to Act 2).
 - **What moves which constant:** the content hash moves with any byte of a `content/*.json`
   file or `configs/battle.json` (the game plays their rows; `prose*.md` and `panels.json`, the
   panels' intros and help lines, are not hashed: a text edit there moves no constant), the

@@ -36,7 +36,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("speculator_per_credit", K::Fx, Some(("0", "1000")), "draft: speculator Attention per credit earned"),
             param("speculator_decay", K::Fx, Some(("0", "1")), "draft: fraction of the speculator Attention gone per day"),
             param("speculator_first", K::Fx, Some(("1", "100000000")), "draft: speculator Attention the first speculator needs (its mark)"),
-            param("speculator_step", K::Fx, Some(("1", "100")), "draft: each next speculator's mark is the last one's times this"),
+            param("speculator_mark_power", K::Fx, Some(("0.1", "10")), "draft: the n-th speculator's mark is first × n^this (310: 1 makes the count grow in step with the Attention)"),
             param("speculator_arrive", K::Fx, Some(("0", "1000")), "draft: daily odds of a new speculator per unit of Attention past its mark, as a fraction of the mark"),
             param("speculator_drift", K::Fx, Some(("0", "1000")), "draft: daily odds a speculator drifts away per unit of Attention below the last one's mark, as a fraction of the mark"),
             param("speculator_gap_attention", K::Fx, Some(("1", "100000000")), "draft: speculator Attention that runs the burst countdown one day faster per day (speed = min(gap_cap, 1 + Attention / this))"),
@@ -77,7 +77,7 @@ pub struct Kind {
     pub per_unit: Fx,
     pub decay: Fx,
     pub first: Fx,
-    pub step: Fx,
+    pub mark_power: Fx,
     pub arrive: Fx,
     pub drift: Fx,
 }
@@ -120,7 +120,7 @@ impl Params {
                 per_unit: k("per_credit"),
                 decay: k("decay"),
                 first: k("first"),
-                step: k("step"),
+                mark_power: k("mark_power"),
                 arrive: k("arrive"),
                 drift: k("drift"),
             },
@@ -199,11 +199,12 @@ pub fn keep_day(r: &Rules, yearly: Fx, slow: Fx) -> Fx {
     crate::math::pow_frac((Fx::ONE - yearly).max(Fx::ZERO), Fx::ONE / days).unwrap_or(Fx::ZERO).min(Fx::ONE)
 }
 
-/// The Attention the `n`-th speculator needs (`n >= 1`): `first × step^(n−1)`.
+/// The Attention the `n`-th speculator needs (`n >= 1`): `first × n^mark_power` (310; a
+/// power, not 155's geometric step, so the count keeps growing with credits).
 pub fn mark(r: &Rules, who: &str, n: u32) -> Fx {
     let _ = who;
     let k = &r.p.attention.speculators;
-    let up = k.step.pow_int(i64::from(n.saturating_sub(1))).unwrap_or(Fx::MAX);
+    let up = crate::math::pow_frac(Fx::from_int(i64::from(n.max(1))), k.mark_power).unwrap_or(Fx::MAX);
     k.first.checked_mul(up).unwrap_or(Fx::MAX)
 }
 
@@ -322,11 +323,6 @@ fn leave(g: &mut GameState, who: &str, kind: &str) {
         let n = a.count;
         g.activity(kind, who, None, Some(Fx::from_int(i64::from(n))));
     }
-}
-
-/// Disrupt Speculators ran once: one speculator is driven out.
-pub fn on_disrupt(g: &mut GameState) {
-    leave(g, SPECULATORS, "adversary_driven_out");
 }
 
 /// One day's Attention decay for every adversary (each day, and each day of the

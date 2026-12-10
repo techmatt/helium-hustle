@@ -138,8 +138,7 @@ pub(super) fn own_axis(v: &View) -> Option<&'static str> {
     AXES.iter().find(|(_, proj)| !v.projects.iter().any(|p| p.id == *proj && p.completed)).map(|(a, _)| *a)
 }
 
-/// The market program: promote what ships, disrupt speculators (empty when
-/// none is unlocked).
+/// The market program: promote what ships (empty when no Promote is unlocked).
 pub(super) fn market_program(v: &View, pads: &[&PadView], promote: bool) -> Vec<Entry> {
     let e = Entry::command;
     let mut lines = Vec::new();
@@ -149,9 +148,6 @@ pub(super) fn market_program(v: &View, pads: &[&PadView], promote: bool) -> Vec<
         if command_unlocked(v, cmd) && !lines.iter().any(|l: &Entry| l.command_id() == Some(cmd)) {
             lines.push(e(cmd, 1));
         }
-    }
-    if command_unlocked(v, roles::disrupt()) {
-        lines.push(e(roles::disrupt(), 1));
     }
     lines
 }

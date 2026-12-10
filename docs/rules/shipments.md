@@ -43,7 +43,8 @@ propellant can run out partway through.
 **A launch:**
 
 1. Burns its fuel.
-2. Pays `base_values[good] × demand × cargo × shipment_credit_mult` credits, at the good's
+2. Pays `base_values[good] × demand × cargo × shipment_credit_mult` credits, × `act2_pay_mult`
+   from Act 2 (310: launches Act 2's main income; Act 1 pays base values), at the good's
    demand for today (set earlier in the day) × completed projects' `demand_mult` for the
    good (the Fusion Accord's Helium-3 ×1.5, past the demand ceiling; `demand_at_launch`),
    times the credit factor every credit takes (the timeline's credit record and
@@ -73,8 +74,7 @@ cooldown, so a program can launch that pad again only on the `launch_cooldown + 
 **Loading priority** is an ordering of every tradeable good, reset to content order each run.
 Load Launch Pads serves pads in this order of their goods (pad order within a good), so a
 short stockpile goes to the higher-priority good's pads first; each pad still loads only its
-own good. It also decides the pool Disrupt Speculators hits ([demand.md](demand.md)); it
-no longer picks a new pad's good (a new pad has No cargo).
+own good. It no longer picks a new pad's good (a new pad has No cargo).
 
 **The Mass Driver** (Matt's grid, Aerospace R2; 271; numbers placeholders). One launcher,
 built in segments (the `mass_driver` building), carrying one good the player picks
@@ -123,6 +123,7 @@ carrying 20 titanium) and 1.4 Full Load (a full pad of He-3) teach.
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
 | `base_values` | circuits 15, he3 10, propellant 4, titanium 6 | 0 to 1000000 | The tradeable goods and each one's credits per unit at demand 1. |
+| `act2_pay_mult` | 3.5 | 0 to 1000 | Draft (310): launch pay's factor from Act 2 (Act 1, the tutorial, pays base values). |
 | `pad_cargo_capacity` | 100 | 1 to 1000000 | Cargo a pad holds when full. |
 | `fuel_per_pad` | 20 | 0 to 1000000 | Propellant burned per launch. |
 | `load_per_execution` | 5 | 0 to 1000000 | Units Load Launch Pads puts on each pad, before research. |

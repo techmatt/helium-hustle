@@ -126,7 +126,7 @@ fn the_power_exchange_sells_energy_past_its_cap_at_the_clamp() {
     projects::mark_completed(&mut g, "power_exchange");
     economy::clamp(&r, &mut g);
     assert_eq!(g.amount("energy"), cap);
-    let paid = f("40") * f("0.5") * crate::modules::attention::credit_factor(&r, &g);
+    let paid = f("40") * f("0.1") * crate::modules::attention::credit_factor(&r, &g);
     assert_eq!(g.amount("credits"), credits + paid);
     // Under its name in the breakdown (`project:<id>`, view/breakdown.rs `source_label`).
     assert!(g.run.today.flows["credits"].contains_key("project:power_exchange"));

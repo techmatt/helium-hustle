@@ -16,7 +16,6 @@ const SPECULATORS: &str = "speculators";
 /// A burst's splash shares, one draw per other good.
 const SPLASH: &str = "speculator_splash";
 const SATURATION: &str = "launch_saturation";
-const DISRUPT: &str = "disrupt";
 
 pub static DEF: ModuleDef = ModuleDef {
     id: "demand",
@@ -43,20 +42,19 @@ pub static DEF: ModuleDef = ModuleDef {
             param("splash_max", K::Fx, Some(("0", "10")), "draft: the most a burst's splash scale reaches"),
             param("splash_share_min", K::Fx, Some(("0", "10")), "draft: least of the splash each other good's pool gets (a draw per good)"),
             param("splash_share_max", K::Fx, Some(("0", "10")), "draft: most of the splash each other good's pool gets"),
-            param("disrupt_min", K::Fx, Some(("0", "1000")), "fewest speculators one Disrupt removes"),
-            param("disrupt_max", K::Fx, Some(("0", "1000")), "most speculators one Disrupt removes"),
             param("arbitrage_decay_per_engine", K::Fx, Some(("0", "1000")), "speculators each working (active, upkeep paid) Arbitrage Engine removes from every pool per day"),
             param("promote_effect", K::Fx, Some(("0", "10")), "demand one Promote adds, before promote_effectiveness_mult"),
             param("promote_decay", K::Fx, Some(("0", "10")), "promote effect lost per day"),
             param("promote_lift", K::Fx, Some(("0", "10")), "share of a good's background demand (base_demand + noise) its promote term may add beyond what speculators take"),
             param("promote_speculator_dampening", K::Fx, Some(("0", "1")), "a Promote multiplies its good's speculator pool by this"),
+            param("promote_speculator_weakening", K::Fx, Some(("0", "100")), "draft: how much each speculator here weakens Promote (its term × 1 / (1 + this × count × promote_weakening_mult))"),
             param("saturation_min", K::Fx, Some(("0", "10")), "least demand a launch takes from its good"),
             param("saturation_max", K::Fx, Some(("0", "10")), "most demand a launch takes from its good"),
             param("saturation_decay", K::Fx, Some(("0", "10")), "launch saturation lost per day"),
             param("coupling_fraction", K::Fx, Some(("0", "10")), "share of the other goods' promote effect a good gains"),
             param("tier_bounds", K::FxList, Some(("0", "10")), "demand bounds between the LOW / MEDIUM / HIGH / VERY HIGH labels"),
         ],
-        rng: &[NOISE, SPECULATORS, SPLASH, SATURATION, DISRUPT],
+        rng: &[NOISE, SPECULATORS, SPLASH, SATURATION],
     }],
 };
 
@@ -82,13 +80,12 @@ pub struct Params {
     pub splash_max: Fx,
     pub splash_share_min: Fx,
     pub splash_share_max: Fx,
-    pub disrupt_min: Fx,
-    pub disrupt_max: Fx,
     pub arbitrage_decay_per_engine: Fx,
     pub promote_effect: Fx,
     pub promote_decay: Fx,
     pub promote_lift: Fx,
     pub promote_speculator_dampening: Fx,
+    pub promote_speculator_weakening: Fx,
     pub saturation_min: Fx,
     pub saturation_max: Fx,
     pub saturation_decay: Fx,
@@ -120,13 +117,12 @@ impl Params {
             splash_max: mc.fx("splash_max"),
             splash_share_min: mc.fx("splash_share_min"),
             splash_share_max: mc.fx("splash_share_max"),
-            disrupt_min: mc.fx("disrupt_min"),
-            disrupt_max: mc.fx("disrupt_max"),
             arbitrage_decay_per_engine: mc.fx("arbitrage_decay_per_engine"),
             promote_effect: mc.fx("promote_effect"),
             promote_decay: mc.fx("promote_decay"),
             promote_lift: mc.fx("promote_lift"),
             promote_speculator_dampening: mc.fx("promote_speculator_dampening"),
+            promote_speculator_weakening: mc.fx("promote_speculator_weakening"),
             saturation_min: mc.fx("saturation_min"),
             saturation_max: mc.fx("saturation_max"),
             saturation_decay: mc.fx("saturation_decay"),
@@ -141,7 +137,6 @@ impl Params {
         let ordered = [
             (p.min_demand, p.max_demand),
             (p.noise_freq_min, p.noise_freq_max),
-            (p.disrupt_min, p.disrupt_max),
             (p.saturation_min, p.saturation_max),
             (p.splash_share_min, p.splash_share_max),
         ];
@@ -206,6 +201,18 @@ pub fn ceiling(r: &Rules, g: &GameState) -> Fx {
     r.p.demand.max_demand * modifier(r, g, "demand_ceiling")
 }
 
+/// (310) The share of its term Promote keeps with the speculators here: `1 / (1 +
+/// promote_speculator_weakening × count × promote_weakening_mult)` (Speculator Analysis
+/// softens it), 1 with none here.
+pub fn promote_strength(r: &Rules, g: &GameState) -> Fx {
+    let n = super::attention::count(g, super::attention::SPECULATORS);
+    if n == 0 {
+        return Fx::ONE;
+    }
+    let w = r.p.demand.promote_speculator_weakening * modifier(r, g, "promote_weakening_mult");
+    Fx::ONE / (Fx::ONE + w.mul_int(i64::from(n)))
+}
+
 /// Sets every good's demand for the day from its forces.
 fn compute(r: &Rules, g: &mut GameState) {
     let p = &r.p.demand;
@@ -215,19 +222,27 @@ fn compute(r: &Rules, g: &mut GameState) {
     let promote_lift_mult = modifier(r, g, "promote_lift_mult");
     let promotes: Vec<(String, Fx)> = g.run.markets.iter().map(|(k, m)| (k.clone(), m.promote)).collect();
     let goods: Vec<String> = g.run.markets.keys().cloned().collect();
+    let weak = promote_strength(r, g);
     for good in goods {
         let coupling: Fx = promotes.iter().filter(|(k, _)| *k != good).map(|(_, v)| *v).sum();
         let m = &g.run.markets[&good];
         // Promote is a counter that can also lift a little (Matt, 191): its term
         // counts up to what speculators take, plus `promote_lift` (× the
         // talents' `promote_lift_mult`) of the background. Launch saturation comes off after that limit.
+        // 310: the speculators here weaken it (`promote_strength`), after the limit.
         let background = p.base_demand + noise(r, m, day);
         let taken = suppression(r, m.speculators);
-        let limit = taken + (background * p.promote_lift * promote_lift_mult).max(Fx::ZERO);
-        let promote = (m.promote + coupling * p.coupling_fraction).min(limit);
+        let lift = (background * p.promote_lift * promote_lift_mult).max(Fx::ZERO);
+        let stored = m.promote + coupling * p.coupling_fraction;
+        let promote = stored.min(taken + lift) * weak;
         let raw = background - taken + promote - m.saturation;
-        let d = raw.max(p.min_demand).min(ceil.max(p.min_demand));
-        g.run.markets.get_mut(&good).expect("listed").demand = d;
+        let clamp = |x: Fx| x.max(p.min_demand).min(ceil.max(p.min_demand));
+        let d = clamp(raw);
+        // The read's counterfactual: no speculators, so nothing taken nor weakened.
+        let clean = clamp(background + stored.min(lift) - m.saturation);
+        let m = g.run.markets.get_mut(&good).expect("listed");
+        m.demand = d;
+        m.clean = clean;
     }
 }
 
@@ -250,6 +265,7 @@ pub fn init(r: &Rules, g: &mut GameState) {
                 saturation: Fx::ZERO,
                 promote: Fx::ZERO,
                 revenue: Fx::ZERO,
+                clean: Fx::ZERO,
             },
         );
     }
@@ -395,26 +411,10 @@ pub fn on_launch(r: &Rules, g: &mut GameState, good: &str, pay: Fx) {
 pub fn promote(r: &Rules, g: &mut GameState, good: &str) {
     let p = &r.p.demand;
     let add = p.promote_effect * modifier(r, g, "promote_effectiveness_mult");
+    g.run.stats.promotes += 1;
     if let Some(m) = g.run.markets.get_mut(good) {
         m.promote += add;
         m.speculators = m.speculators * p.promote_speculator_dampening;
-    }
-}
-
-/// Disrupt Speculators: a draw in the disrupt range comes off the first good
-/// in loading priority whose pool is above zero (none: nothing happens).
-pub fn disrupt(r: &Rules, g: &mut GameState) {
-    let p = &r.p.demand;
-    let amount = g.stream(DISRUPT).fx_in(p.disrupt_min, p.disrupt_max);
-    super::attention::on_disrupt(g);
-    let order = g.run.loading_priority.clone();
-    for good in order {
-        if let Some(m) = g.run.markets.get_mut(&good) {
-            if m.speculators > Fx::ZERO {
-                m.speculators = (m.speculators - amount).max(Fx::ZERO);
-                return;
-            }
-        }
     }
 }
 

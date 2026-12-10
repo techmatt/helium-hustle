@@ -111,6 +111,7 @@ A program as text (`program_text`: export, parse, the Text view): [programs-text
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
 | `program_count` | 5 | 1 to 100 | Program tabs. |
+| `command_credit_half` | 3000 | 1 to 1000000000 | Draft (310): credits the run's command sales reach before a command's credits pay half (pay × half / (half + sold)); Act 1 pays in full. |
 | `max_entries` | 128 | 1 to 10000 | Most lines in one program. |
 | `overclock_base_cap` | 1.5 | 1 to 100 | The most an overclock multiplies output, before research. |
 | `logic_unlock_processors` | 2 | 0 to 1000 | Working processors that first open every line but plain commands (a career first). |

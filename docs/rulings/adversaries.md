@@ -12,11 +12,11 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   draws (credits draw speculators, land owned past his mark in Act 2 draws ATLAS), hidden from the
   tracker: for the speculators it sets the odds of a new one arriving (the formula sets the
   odds, not the outcome). Speculators act and stack (effects add; tiers are count thresholds).
-  Counters remove them (Disrupt Speculators drives out one speculator), and they drift away on
-  their own as Attention falls, in place of a decay number. Open: arrival odds and drift as
+  They drift away on their own as Attention falls, in place of a decay number (310: no
+  counter removes one; Disrupt Speculators is gone). Open: arrival odds and drift as
   functions of Attention, per-entity effect sizes, count tiers. *Defaults (155):* Attention
-  decays proportionally; the n-th speculator's mark is first × step^(n−1); a burst scales
-  linearly with the count. All placeholders.
+  decays proportionally; a burst scales linearly with the count. All placeholders. (310:
+  the n-th speculator's mark is first × n^power, below.)
 - **Speculators scale with the economy and splash (Matt, 2026-11-28; 162).** Manageable at
   typical early year-counts, critical late in a long run if ignored. Attention rises with
   credits earned, not cargo. A plain count, "Speculators: N" everywhere (no "funds"), a pool
@@ -25,6 +25,23 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   good (`u` per good), so the chart moves unpredictably; the scale is minor at 1, major when
   many pile up. Engines drain a flat amount from every pool a day; the counters work on
   splashed pools unchanged. No Nationalist burst cancellation (never approved).
+- **Speculators in Act 2 (Matt, Dec 9; 310).** Speculators stay a real, scaling problem in
+  Act 2 that counters help with but never solve, and launches stay the main income. They stay
+  drawn by all credits earned (met early). **Disrupt Speculators is removed**; Speculator
+  Analysis instead softens how much speculators weaken Promote, and Speculator Dossier opens
+  with it. **Promote is weaker while speculators are present:** it wins back less of what they
+  take, the more of them are here. **Arbitrage Engines stay linear** (each worth the same);
+  speculators scale with credits fast enough that holding them takes ever more engines. No
+  trivial solve; calibrated on the Act 2 generalist only (Act 1 is a tutorial). *Bars (310's
+  prompt),* the generalist on fresh seeds in four arms (no counters, engines only, Promote
+  only, both), timelines to each seed's first win: engines and Promote each pay back clearly
+  more than they cost; no arm keeps speculator losses near zero; launches stay the largest
+  income in every arm. Matt's goal wins if the numbers conflict. *Defaults (310):* the n-th
+  mark is `first × n^power` (1.5); Promote's term × `1 / (1 + weakening × count)` (0.15),
+  Speculator Analysis halving the weakening, the pool dampening (×0.9) unchanged; losses are the credits speculators took from launches over
+  launch credits ("near zero": under 5%); "pay back clearly": an arm's credits gain over no
+  counters, paired by seed and timeline, at least 1.5× the counter's cost outside its SE. The read and each
+  choice: [310's write-up](../../experiments/results/310_speculator_balance/README.md).
 - **Adversaries by act (Matt, Dec 6; 273).** Adversaries stay light in Act 2 and are a real
   threat from Act 3. ATLAS at epic land is the exception (Matt, Dec 9; 307): ignoring him then
   is genuinely painful.
@@ -39,7 +56,7 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   min(gap_cap, 1 + Attention / gap_attention)` a day, its length rolled at the last action
   (shown as days at today's speed); effects fade `slow = min(fade_cap, 1 + Attention /
   fade_attention)` times more slowly (the speculators' effect is their pools); the speculators
-  keep their count (arrivals, drifts, Disrupt) and a burst still needs one present. Act 1's
+  keep their count (arrivals, drifts) and a burst still needs one present. Act 1's
   speculator numbers (306): the burst gap's old roll is the countdown's length; new
   `speculator_gap_attention` and `speculator_fade_attention` 5000, both caps 2.
 - **Threat Forecasting (Matt, Dec 9; 306).** Research bought each run (a run's research, not

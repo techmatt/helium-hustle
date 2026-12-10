@@ -49,11 +49,6 @@ pub fn dream() -> &'static str {
     command(|c| matches!(c.effect, Some(CommandEffect::Dream))).unwrap_or("")
 }
 
-/// The command that disrupts speculators.
-pub fn disrupt() -> &'static str {
-    command(|c| matches!(c.effect, Some(CommandEffect::DisruptSpeculators))).unwrap_or("")
-}
-
 /// The Fund command of an ideology axis.
 pub fn fund(axis: &str) -> &'static str {
     command(|c| matches!(&c.effect, Some(CommandEffect::Fund { axis: a }) if a == axis)).unwrap_or("")
@@ -194,6 +189,24 @@ pub fn research_of(command_id: &str) -> Option<&'static str> {
     }
 }
 
+/// The research a building requires, if it is research (310: the Arbitrage Engine's).
+pub fn research_of_building(building_id: &str) -> Option<&'static str> {
+    match content().building(building_id).map(|b| &b.requires) {
+        Some(Requirement::Research { research }) => Some(research.as_str()),
+        _ => None,
+    }
+}
+
+/// The research that softens how much speculators weaken Promote (310: Speculator
+/// Analysis, its `promote_weakening_mult` modifier).
+pub fn promote_softener() -> Option<&'static str> {
+    content()
+        .research
+        .iter()
+        .find(|r| matches!(&r.effect, Some(hh_core::content::ResearchEffect::Modifier { key, .. }) if key == "promote_weakening_mult"))
+        .map(|r| r.id.as_str())
+}
+
 /// Whether a research only sets a career flag (a view or a speed the UI opens): nothing a
 /// sim player plays with, so none buys it.
 pub fn only_a_flag(research: &str) -> bool {
@@ -208,7 +221,7 @@ mod tests {
     #[test]
     fn each_role_finds_its_row_in_todays_content() {
         assert_eq!((load(), launch(), pad()), ("load_pads", "launch_pads", "launch_pad"));
-        assert_eq!((dream(), disrupt(), rest(), earner()), ("dream", "disrupt_speculators", "idle", "cloud_compute"));
+        assert_eq!((dream(), rest(), earner()), ("dream", "idle", "cloud_compute"));
         assert_eq!((fund("humanist"), promote("he3")), ("fund_humanist", "promote_he3"));
         assert_eq!((buy("science"), buy("propellant"), buy("circuits")), ("buy_science", "buy_propellant", ""));
         // Energy since 271: the Fusion Plant's price includes its ignition energy.

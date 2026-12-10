@@ -71,12 +71,13 @@ function Portrait({ id }: { id: string }) {
 
 /** The counters the player has unlocked against this adversary: only those, never hints. */
 function counters(v: View, id: string): string[] {
-  const cmd = (c: string) => v.commands.find((x) => x.id === c && x.unlocked);
   const out: string[] = [];
   if (id === 'speculators') {
-    if (cmd('disrupt_speculators')) out.push('Disrupt Speculators drives out one speculator each time it runs.');
     if (v.buildings.some((b) => b.id === 'arbitrage_engine' && b.visible)) out.push('Each Arbitrage Engine drains speculators from every market each day.');
-    if (v.commands.some((c) => c.id.startsWith('promote_') && c.unlocked)) out.push('Promoting a good damps the speculators on its market.');
+    if (v.commands.some((c) => c.id.startsWith('promote_') && c.unlocked)) {
+      out.push('Promoting a good damps the speculators on its market and wins back demand, less the more speculators are here.');
+    }
+    if (v.research.some((r) => r.id === 'speculator_analysis' && r.done)) out.push('Speculator Analysis: speculators weaken your promotions less.');
   }
   return out;
 }

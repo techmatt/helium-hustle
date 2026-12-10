@@ -56,6 +56,8 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "building_upkeep_mult",
     "promote_effectiveness_mult",
     "speculator_burst_interval_mult",
+    // 310: Speculator Analysis softens how much the speculators here weaken Promote.
+    "promote_weakening_mult",
     "land_cost_mult",
     "storage_cap_mult",
     "shipment_credit_mult",
@@ -267,7 +269,6 @@ pub enum CommandEffect {
     Promote {
         good: String,
     },
-    DisruptSpeculators,
     Fund {
         axis: String,
     },

@@ -49,7 +49,7 @@ fn the_cards_matt_named_read_as_ruled() {
     let card = |v: &crate::view::View, id: &str| all(&v.building(id).unwrap().effects);
     assert_eq!(card(&v, "meditation_garden"), ["Dream upgrade (per garden): -0.4 Boredom"]);
     assert_eq!(card(&v, "microwave_receiver"), ["Opens command: Buy Power"]);
-    assert_eq!(card(&v, "arbitrage_engine")[0], "Speculators (per engine): -1 From every market a day");
+    assert_eq!(card(&v, "arbitrage_engine")[0], "Speculators (per engine): -5 From every market a day");
     let research = |id: &str| all(&crate::view::effects::research(content().research_item(id).unwrap()));
     assert_eq!(research("precision_lithography"), ["Fabricator upgrade: 50% Circuit Boards"]);
     assert_eq!(

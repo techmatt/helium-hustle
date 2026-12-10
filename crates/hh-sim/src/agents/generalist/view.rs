@@ -43,9 +43,10 @@ pub(super) fn next_research<'v>(v: &'v View, focus: Option<&str>) -> Option<(&'v
         .map(|r| (r.id, r.cost))
 }
 
-/// Whether the run builds an export line under `aim` ([`cases::Rule::NoExportForRankOrProject`]).
-pub(super) fn shipping(aim: &Aim) -> bool {
-    !(cases::rule(cases::Rule::NoExportForRankOrProject) && matches!(aim, Aim::Rank | Aim::Project(_)))
+/// Whether the run builds an export line under `aim` ([`cases::Rule::NoExportForRankOrProject`],
+/// Act 1 only: 310's Act 2 fades command credits, so it ships under every aim).
+pub(super) fn shipping(aim: &Aim, act2: bool) -> bool {
+    act2 || !(cases::rule(cases::Rule::NoExportForRankOrProject) && matches!(aim, Aim::Rank | Aim::Project(_)))
 }
 
 /// The table's project ([`cases::projects`]) that is open and not completed, if any.

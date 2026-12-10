@@ -29,6 +29,12 @@ pub static DEF: ModuleDef = ModuleDef {
                 Some(("0", "1000000")),
                 "the tradeable goods and each one's credits per unit at demand 1",
             ),
+            param(
+                "act2_pay_mult",
+                K::Fx,
+                Some(("0", "1000")),
+                "draft (310): launch pay's factor from Act 2 (Act 1, the tutorial, pays base values)",
+            ),
             param("pad_cargo_capacity", K::Fx, Some(("1", "1000000")), "cargo a pad holds when full"),
             param("fuel_per_pad", K::Fx, Some(("0", "1000000")), "propellant burned per launch"),
             param(
@@ -64,6 +70,7 @@ pub static DEF: ModuleDef = ModuleDef {
 #[derive(Clone)]
 pub struct Params {
     pub base_values: BTreeMap<String, Fx>,
+    pub act2_pay_mult: Fx,
     pub pad_cargo_capacity: Fx,
     pub fuel_per_pad: Fx,
     pub load_per_execution: Fx,
@@ -84,6 +91,7 @@ impl Params {
         }
         Ok(Params {
             base_values,
+            act2_pay_mult: mc.fx("act2_pay_mult"),
             pad_cargo_capacity: mc.fx("pad_cargo_capacity"),
             fuel_per_pad: mc.fx("fuel_per_pad"),
             load_per_execution: mc.fx("load_per_execution"),
@@ -275,10 +283,12 @@ pub fn demand_at_launch(g: &GameState, good: &str) -> Fx {
 }
 
 /// What `cargo` of `good` fetches launched now: `base value × demand at launch × cargo ×
-/// shipment_credit_mult` (a pad's launch and the Mass Driver's alike).
+/// shipment_credit_mult`, × `act2_pay_mult` from Act 2 (310) (a pad's launch and the Mass
+/// Driver's alike).
 pub fn pay(r: &Rules, g: &GameState, good: &str, cargo: Fx) -> Fx {
     let base = r.p.shipments.base_values.get(good).copied().unwrap_or(Fx::ZERO);
-    base * demand_at_launch(g, good) * cargo * modifier(r, g, "shipment_credit_mult")
+    let act = if super::career::act1(g) { Fx::ONE } else { r.p.shipments.act2_pay_mult };
+    base * act * demand_at_launch(g, good) * cargo * modifier(r, g, "shipment_credit_mult")
 }
 
 /// Launches pad `i` (checked by the caller): burns fuel, pays `base value ×
@@ -314,6 +324,13 @@ fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx,
     }
     g.run.stats.best_launch = g.run.stats.best_launch.max(paid);
     g.run.stats.trade_credits = g.run.stats.trade_credits.saturating_add(paid);
+    // 310's read: what the speculators took off this launch (its pay at the clean demand,
+    // less what it paid; the demand multipliers cancel).
+    let clean = g.run.markets.get(good).map_or(Fx::ZERO, |m| m.clean);
+    if demand > Fx::ZERO && clean > demand {
+        let take = (paid * clean / demand - paid).max(Fx::ZERO);
+        g.run.stats.speculator_take = g.run.stats.speculator_take.saturating_add(take);
+    }
     let best = crate::state::slot(&mut g.run.stats.best_cargo, good);
     *best = (*best).max(cargo);
     let sent = crate::state::slot(&mut g.run.stats.shipped, good);

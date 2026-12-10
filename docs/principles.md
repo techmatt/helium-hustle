@@ -47,7 +47,7 @@ credits, a building count) is not seen.
 | M7 | Boredom Management: Dream and research extend runs | Dream run once in the career and Stress Tolerance bought in the run | event + capability | runs 4–8 |
 | M8 | Diversified Trade | 3 different goods launched in one run | event | runs 5–8 |
 | M9 | Credit Surplus | 20,000 credits held | stockpile (credits are uncapped) | runs 5–10 |
-| M10 | Market Manipulation: Promote + Disrupt active | a Promote and Disrupt Speculators each run once in the career | event | runs 6–10 |
+| M10 | Market Manipulation: Promote active | a Promote run once in the career (310: Disrupt Speculators removed) | event | runs 6–10 |
 | M11 | First Major Project (persistent) | a global (`timeline`) project completed | event | run 1 (Act 1 is one run) |
 | M12 | Adversary Subverted: speculators managed | an Arbitrage Engine owned | capability | runs 8–15 (design doc; not re-set) |
 | M13 | Ideology Influence: rank 3+ in an axis | the career's best rank on any axis ≥ 3 | counter | run 1 (Act 1 is one run) |

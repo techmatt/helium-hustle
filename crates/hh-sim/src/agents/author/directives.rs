@@ -25,7 +25,7 @@ pub struct Directives {
     pub sustain: bool,
     /// A plan phase's `retire` (180): retire as soon as the run can.
     pub retire_now: bool,
-    /// Run the market program (Promote what ships, Disrupt) on one processor
+    /// Run the market program (Promote what ships) on one processor
     /// whenever two are free, not only three.
     pub market: bool,
     /// Extra pads each carry a different good with a maker running, dearest

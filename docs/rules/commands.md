@@ -15,7 +15,12 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
    and its `produces`; a `scale_modifier` multiplies both (Buy Power uses `buy_power_mult`,
    which includes the career's bonus; [career.md](career.md)); a completed project's
    `command_costs` adds to them (283: the AI Consciousness Act's circuits on Introspect). An `insight` product (Introspect)
-   is also × `insight_yield_mult`, its costs not ([cortex.md](cortex.md)).
+   is also × `insight_yield_mult`, its costs not ([cortex.md](cortex.md)). **A `credits`
+   product fades with the run's command sales (310, Matt: commands are a run's bootstrap,
+   launches its main income):** × `command_credit_half / (command_credit_half + sold)`, `sold`
+   the credits every command made this run (`RunStats::command_credits`, by command), after
+   the command's modifiers (the credit factor every credit takes comes after it); a new run starts it at full pay. Act 1 pays in full (its one long run
+   lives on commands; `career::act1`).
 3. **Full cost or nothing** (no partial purchases): unless every cost is held in full, it
    fails: nothing paid, nothing made, no boredom; the line notes the scarcest input
    (programs.md). A repeat count is per execution, so `3x buy titanium` on 45 credits buys
@@ -33,8 +38,8 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
    it still runs and pays its full cost (Dream too). It counts from day 0 of every
    run, before Burnout too (boredom.md, *Burnout starts the growth*).
 7. The command is marked used in the career (it stays visible in later runs), and its effect
-   applies: Load (shipments.md), Launch full pads (shipments.md), Dream (dream.md), Promote and
-   Disrupt (demand.md), Fund (ideology.md), Overclock (below).
+   applies: Load (shipments.md), Launch full pads (shipments.md), Dream (dream.md), Promote
+   (demand.md; it counts in the run's `promotes`), Fund (ideology.md), Overclock (below).
    A command's `ideology` (its boredom tool's axis) scales its relief only: running it moves
    no ideology score (Matt, 242; ideology.md).
 
@@ -67,8 +72,7 @@ for 6 credits, no boredom) needs research Liquid Cooling. Theorize (Rationalist'
 tool: 1 science for −0.4 boredom × m, a small effect over many steps; a baseline, Matt, 191) needs research Thought Experiments ([research.md](research.md)); it has no page of its own:
 its relief is step 6 above, its modifier [ideology.md](ideology.md), its place among
 boredom's sources [boredom.md](boredom.md), *Other sources*. The Buy commands for goods cost 1 energy and credits: Ice 5,
-Regolith and Propellant 10, Science 10, Titanium 15. Disrupt Speculators needs research
-Speculator Analysis ([attention.md](attention.md)).
+Regolith and Propellant 10, Science 10, Titanium 15.
 
 ## Content
 

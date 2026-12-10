@@ -112,8 +112,9 @@ A purchase of research (as of a building or land) sets the run's `last_purchase`
 Items with no effect unlock things: a command or building whose `requires` is
 `{"type": "research", ...}` is available only while that item is bought this run, and a
 project or quest can name it ([projects.md](projects.md), [events.md](events.md)).
-Speculator Analysis has no effect: it opens Disrupt Speculators, the command's `requires`
-(its description's burst forecast is not built).
+Speculator Analysis (310) multiplies `promote_weakening_mult` by 0.5: the speculators here
+weaken Promote half as much ([demand.md](demand.md)); it also opens Speculator Dossier
+([projects.md](projects.md)).
 
 ## Actions
 
@@ -170,8 +171,8 @@ Research Lab is built) the Recreation Dome, through those buildings' `requires`
 
 Propellant Synthesis shows with the propellant discovery event (its shipment count: `content/events.json`), once its group is. Act 2's side quest 2.a
 Full Cluster's `research_count` counts the items bought this run (Archive-granted Blueprints
-included); Market Awareness only reveals demand, and Speculator Analysis opens Disrupt
-Speculators ([demand.md](demand.md)). The `research` panel
+included); Market Awareness only reveals demand, and Speculator Analysis halves how much
+speculators weaken Promote and opens Speculator Dossier ([demand.md](demand.md)). The `research` panel
 id is fixed in code (`research::RESEARCH_PANEL`). Unlocks live on the unlocked rows'
 `requires` (`content/commands.json`, `content/buildings.json`), not here.
 

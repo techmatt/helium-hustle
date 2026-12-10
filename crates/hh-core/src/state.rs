@@ -141,6 +141,10 @@ pub struct Market {
     pub promote: Fx,
     /// Shipment revenue since the last speculator burst (burst targeting).
     pub revenue: Fx,
+    /// (310) This day's demand with no speculators: no take, Promote unweakened and within
+    /// its lift alone. A read (what speculators cost a launch), never a rule's input.
+    #[serde(default)]
+    pub clean: Fx,
 }
 
 /// An Overclock command's boost, live until `until_day`.
@@ -185,6 +189,17 @@ pub struct RunStats {
     pub best_launch: Fx,
     /// Credits every launch paid this run, in all (trade).
     pub trade_credits: Fx,
+    /// (310) Credits speculators took from this run's launches: each launch's pay at its
+    /// good's demand with no speculators (`Market::clean`) less what it paid. A read only.
+    #[serde(default)]
+    pub speculator_take: Fx,
+    /// (310) Promote commands run this run (a read: what Promote cost).
+    #[serde(default)]
+    pub promotes: u32,
+    /// (310) Credits each command made this run, by command id: their sum fades every
+    /// command's credits (`programs::interpreter::sales_factor`).
+    #[serde(default)]
+    pub command_credits: BTreeMap<String, Fx>,
     /// The most cargo one launch carried this run, by good.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub best_cargo: BTreeMap<String, Fx>,
@@ -307,8 +322,8 @@ pub struct Activity {
     /// the first in a career brings his story card), `atlas_land_rush`
     /// (amount: the price added, quantity: his extra in all), `atlas_grid_disruption`
     /// (amount: the drain's share added, quantity: its share in all), `atlas_lunar_fracking`
-    /// (id: the building, amount: its days, quantity: copies), `adversary_arrived` / `adversary_left` /
-    /// `adversary_driven_out` (id: the adversary, quantity: its count after), `event` (a one-off event),
+    /// (id: the building, amount: its days, quantity: copies), `adversary_arrived` /
+    /// `adversary_left` (id: the adversary, quantity: its count after), `event` (a one-off event),
     /// and the
     /// career log's kinds but the retirements ([`LogEntry::kind`]; `unlock`: a
     /// career first, id the flag it set).
@@ -341,7 +356,7 @@ pub struct Run {
     /// The Mass Driver's good and cargo (271; a run's, like the pads).
     #[serde(default, skip_serializing_if = "is_default")]
     pub driver: Driver,
-    /// The tradeable goods in loading priority (Disrupt Speculators reads it).
+    /// The tradeable goods in loading priority.
     pub loading_priority: Vec<String>,
     pub markets: BTreeMap<String, Market>,
     /// Speculator bursts so far this run.

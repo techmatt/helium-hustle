@@ -1117,14 +1117,6 @@ Promote Propellant
 
 Nudge propellant demand up.
 
-### `commands:disrupt_speculators.name` 01c88d70
-
-Disrupt Speculators
-
-### `commands:disrupt_speculators.description` 710bf23e
-
-Drive one speculator out of your markets.
-
 ### `commands:fund_nationalist.name` cc3de9fa
 
 Fund Nationalists
@@ -1316,9 +1308,9 @@ Model your adversaries' next moves: each one's next action and its target show b
 
 Speculator Analysis
 
-### `research:speculator_analysis.description` 0c77510b
+### `research:speculator_analysis.description` 182f139c
 
-Learn how speculators trade, well enough to drive them out of your markets.
+Learn how speculators trade, so your promotions win back more of what they take.
 
 ### `research:trade_promotion.name` e0b4b12b
 
@@ -2604,17 +2596,17 @@ Run Simulations also yields 0.1 Insight
 
 Industry gain +10%
 
-### `cortex_effects:rhetoric-income.text` 0fd3814d
+### `cortex_effects:rhetoric-income.text` 6b8b865d
 
-Credits +2 a day
+Credits +1 a day
 
 ### `cortex_effects:rhetoric-prices.text` 7004db04
 
 +20% sale prices
 
-### `cortex_effects:rhetoric-ranks#0.text` 8aa21d73
+### `cortex_effects:rhetoric-ranks#0.text` 20a784b6
 
-4 Credits a day per ideology rank
+2 Credits a day per ideology rank
 
 ### `cortex_effects:rhetoric-ranks#1.text` 0f2ed50a
 

@@ -125,6 +125,7 @@ const KEYS: &[KeyLine] = &[
     k("building_upkeep_mult", Plain("Every building"), None, "Upkeep", false),
     k("promote_effectiveness_mult", Plain("Promote commands"), None, "Demand lift", true),
     k("speculator_burst_interval_mult", Plain("Speculators"), None, "Days between bursts", true),
+    k("promote_weakening_mult", Plain("Promote commands"), None, "Weakening by speculators", false),
     k("land_cost_mult", Plain("Land"), Some("land"), "Land price", false),
     k("storage_cap_mult", Plain("Storage"), None, "Every cap but Energy's", true),
     k("shipment_credit_mult", Plain("Launches"), Some("credits"), "Credits a launch pays", true),

@@ -7,7 +7,7 @@
     "buildings": { "solar_panel": 12, "data_center": 3, "launch_pad": 4, "storage_depot": 10 },
     "panels": [],
     "events": ["qpower_boot_sequence", "qfirst_shipment", "qfull_load", "speculators_arrive"],
-    "adversaries": { "speculators": { "attention": "70000", "count": 5 } },
+    "adversaries": { "speculators": { "attention": "6400", "count": 5 } },
     "programs": [[{ "op": "command", "command": "load_pads", "count": 2 }, { "op": "command", "command": "launch_pads", "count": 1 }]]
   }
 }

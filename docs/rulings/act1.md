@@ -75,8 +75,8 @@ beats, quest line, side quests and unlocks, and its pads.
   had it at Programming), its readings lifetime. The first retirement (Act 1's
   end, so Act 2's first run) opens the Retirement panel, and from then on Daydreaming, the
   boredom research and Recreation Dome Blueprints
-  with each run's Lab. Each run's speculators' arrival opens the Market Analysis group (Speculator
-  Analysis opens Disrupt Speculators). Friends in High Places' start opens Geopolitical
+  with each run's Lab. Each run's speculators' arrival opens the Market Analysis group (310: Speculator
+  Analysis softens how much speculators weaken Promote; Disrupt Speculators is gone). Friends in High Places' start opens Geopolitical
   Intelligence, its completion Overclock Protocols. **Global projects open at Friends in High Places (Matt,
   2026-11-26; 288):** its start opens the Projects panel with Conditional Logic and Lunar
   Cartography (placeholder costs since 130: [rules/projects.md](../rules/projects.md),

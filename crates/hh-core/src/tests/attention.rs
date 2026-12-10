@@ -1,5 +1,5 @@
-//! Adversaries as entities: the gap, staying seen, a speculator's life (arrival,
-//! Disrupt, drifting away), bursts and their splash.
+//! Adversaries as entities: the gap, staying seen, a speculator's life (arrival, drifting
+//! away), bursts and their splash, and (310) how they weaken Promote.
 
 use super::{f, rules};
 use crate::modules::attention::{attention, count, decay_day, gap_days, mark, ADVERSARIES, ENTITIES, SPECULATORS};
@@ -103,9 +103,9 @@ fn launch_pay_and_command_credits_raise_the_attention() {
 }
 
 /// The done-when path: earning credits brings speculators in (more with more income),
-/// Disrupt Speculators drives one out, and once income stops they drift away to 0.
+/// and once income stops they drift away to 0.
 #[test]
-fn speculators_arrive_with_income_leave_by_disrupt_and_drift_away() {
+fn speculators_arrive_with_income_and_drift_away() {
     let r = rules();
     let mut g = r.new_game(7);
     assert_eq!(count(&g, SPECULATORS), 0);
@@ -126,10 +126,6 @@ fn speculators_arrive_with_income_leave_by_disrupt_and_drift_away() {
     assert!(first.is_some() && n >= 2, "speculators arrived (first on day {first:?}, {n} now)");
     assert!(g.run.activity.iter().any(|a| a.kind == "adversary_arrived" && a.id == SPECULATORS));
     assert!(g.run.events.contains_key("speculators_arrive"), "the first arrival keeps its popup");
-    // Disrupt: one speculator out per execution.
-    crate::modules::demand::disrupt(&r, &mut g);
-    assert_eq!(count(&g, SPECULATORS), n - 1);
-    assert!(g.run.activity.iter().any(|a| a.kind == "adversary_driven_out"));
     // Income stops: the Attention falls and the speculators drift off (the module's day
     // alone, so no run ends on the way and the gap's trim plays no part).
     let mut drifted = 0;
@@ -285,4 +281,36 @@ fn a_crowd_of_speculators_drops_the_target_and_splashes_the_others() {
     assert!(target > f("0.1"), "the target market visibly drops: {drop:?}");
     assert!(others.iter().all(|&d| d > crate::fx::Fx::ZERO && d < target), "the others drop less: {drop:?}");
     assert!(others.windows(2).any(|w| w[0] != w[1]), "by varying amounts: {drop:?}");
+}
+
+/// 310: the speculators here weaken Promote (its term × 1 / (1 + weakening × count)),
+/// Speculator Analysis softens that, and a market's clean demand (the read of what they
+/// take) counts neither their take nor the weakening.
+#[test]
+fn speculators_weaken_promote_and_speculator_analysis_softens_it() {
+    let r = rules();
+    let w = r.p.demand.promote_speculator_weakening;
+    assert!(w > crate::fx::Fx::ZERO);
+    let mut g = r.new_game(3);
+    assert_eq!(crate::modules::demand::promote_strength(&r, &g), f("1"), "none here: full strength");
+    // Four speculators, held there (the Attention at the fourth's mark: no arrival, no drift).
+    g.career.adversaries.insert(SPECULATORS.into(), Adversary { attention: mark(&r, SPECULATORS, 4), count: 4 });
+    let weak = crate::modules::demand::promote_strength(&r, &g);
+    assert_eq!(weak, f("1") / (f("1") + w.mul_int(4)));
+    for m in g.run.markets.values_mut() {
+        m.speculators = f("50");
+        m.promote = f("0.3");
+        m.saturation = crate::fx::Fx::ZERO;
+    }
+    let mut soft = g.clone();
+    soft.run.research.insert("speculator_analysis".into());
+    let softer = crate::modules::demand::promote_strength(&r, &soft);
+    assert!(softer > weak && softer < f("1"), "Analysis softens it: {softer} vs {weak}");
+    crate::modules::demand::update(&r, &mut g);
+    crate::modules::demand::update(&r, &mut soft);
+    assert_eq!(count(&g, SPECULATORS), 4);
+    for (k, m) in &g.run.markets {
+        assert!(soft.run.markets[k].demand > m.demand, "{k}: Promote wins back more with Analysis");
+        assert!(m.clean > m.demand, "{k}: the clean demand has no take");
+    }
 }

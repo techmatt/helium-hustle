@@ -19,6 +19,8 @@ use crate::{agents, live, load_config, usage, Fail, BASELINE};
 mod achievements;
 use achievements::AchievementRead;
 pub use achievements::Earned;
+mod market;
+pub use market::MarketRead;
 mod player_fleet;
 pub use player_fleet::{AtlasRead, FleetRead, RunLand};
 
@@ -78,6 +80,8 @@ pub struct Fall {
     pub fleet: FleetRead,
     pub runs_land: Vec<RunLand>,
     pub atlas: AtlasRead,
+    /// 310: credits by source, the speculators' take and the counters' costs.
+    pub market: MarketRead,
 }
 
 /// Earth Tech at a timeline's end (237's pacing read): per track `(id, rows reached, rows,
@@ -209,6 +213,8 @@ struct Falls {
     achievements: Option<AchievementRead>,
     /// 307's reads ([`player_fleet`]).
     reads: player_fleet::Reads,
+    /// 310's read ([`market`]).
+    market: market::Tracker,
 }
 
 /// One building's purchases over a timeline (277's balance read): copies bought, the
@@ -375,6 +381,8 @@ impl Watch for Falls {
         self.last = before;
         let r = &s.rules;
         let g = &s.state;
+        // A timeline's day (timeline 1 from the reveal), not Sandbox's.
+        self.market.day(g, g.saga.timeline.is_some() && !g.run.sandbox);
         let cx = &mut self.cortex;
         cx.peak_spent = cx.peak_spent.max(hh_core::modules::cortex::spent(&g.career.cortex));
         if let Some(y) = hh_core::modules::timeline::year(r, g) {
@@ -410,6 +418,7 @@ impl Watch for Falls {
             if let Some(y) = hh_core::modules::timeline::year(r, g) {
                 (self.from_year, self.started_tick, self.retirements) = (y, g.tick, g.career.retirements);
                 self.spent.clear();
+                self.market.clear();
             }
         }
         if let Some(a) = self.achievements.as_mut() {
@@ -472,6 +481,7 @@ impl Watch for Falls {
                 fleet,
                 runs_land,
                 atlas,
+                market: self.market.take(),
             });
             self.just_fell = true;
             self.from_year = v.year.unwrap_or(v.start_year);
@@ -548,6 +558,7 @@ fn falls(s: &Session, want: u32, send: Option<Send>) -> Falls {
         priced: BTreeMap::new(),
         achievements: Some(AchievementRead::default()),
         reads: Default::default(),
+        market: Default::default(),
     }
 }
 

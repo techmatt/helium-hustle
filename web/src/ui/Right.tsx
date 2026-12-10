@@ -232,7 +232,7 @@ const ACTIVITY_GROUPS: [string, string, string[]][] = [
   ['research', 'Research', ['research']],
   ['projects', 'Projects', ['project']],
   ['achievements', 'Achievements', ['achievement', 'wave_achievement']],
-  ['adversaries', 'Adversaries', ['speculator_burst', 'adversary_arrived', 'adversary_left', 'adversary_driven_out', 'atlas_met', 'atlas_land_rush', 'atlas_grid_disruption', 'atlas_lunar_fracking']],
+  ['adversaries', 'Adversaries', ['speculator_burst', 'adversary_arrived', 'adversary_left','atlas_met', 'atlas_land_rush', 'atlas_grid_disruption', 'atlas_lunar_fracking']],
 ];
 const OTHER_GROUP = 'other';
 
@@ -400,12 +400,10 @@ function describe(v: View, a: Activity): ComponentChildren {
         </>
       );
     case 'adversary_arrived':
-    case 'adversary_left':
-    case 'adversary_driven_out': {
+    case 'adversary_left': {
       const now = `Speculators: ${Number(a.quantity ?? '0')}`;
       if (a.kind === 'adversary_arrived') return `A speculator has arrived (${now})`;
-      if (a.kind === 'adversary_left') return `A speculator drifted away (${now})`;
-      return `A speculator was driven out (${now})`;
+      return `A speculator drifted away (${now})`;
     }
     // ATLAS (306): met, then his three actions.
     case 'atlas_met':

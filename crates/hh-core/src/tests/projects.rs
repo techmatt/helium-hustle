@@ -40,7 +40,7 @@ fn research_needs_visibility_and_science() {
     assert!(r.apply(&mut g, &res("dream_protocols")).unwrap_err().contains("not available"));
     set(&mut g, "science", "250");
     r.apply(&mut g, &res("market_awareness")).unwrap();
-    assert_eq!(g.amount("science"), f("50"));
+    assert_eq!(g.amount("science"), f("150"));
     assert!(r.view(&g).markets[0].demand.is_some(), "market awareness shows demand");
 }
 
@@ -112,7 +112,7 @@ fn a_repeatable_projects_multiplier_stacks_by_adding() {
 fn projects_drain_at_their_rates_and_complete() {
     let r = rules();
     let mut g = r.new_game(1);
-    g.career.flags.insert("used_disrupt_speculators".into());
+    g.run.research.insert("speculator_analysis".into());
     let id = "speculator_dossier";
     let rate = |res: &str, v: &str| Action::SetProjectRate { project: id.into(), resource: res.into(), rate: f(v) };
     // The funding cap: science at most 10 a day, credits 30.
@@ -187,13 +187,13 @@ fn locked_projects_show_their_condition_and_rewards() {
     assert_eq!(*sd.days_to_done, None, "no rate set");
     assert_eq!(
         *find("power_exchange").reward_text,
-        vec!["Energy made past its cap sells at the day's end for 0.5 credits each".to_string()]
+        vec!["Energy made past its cap sells at the day's end for 0.1 credits each".to_string()]
     );
     assert_eq!(
         *find("power_exchange").unlock_text,
         "Reach rank 5 on the Nationalist axis this timeline; then fund it at rank 2 or more"
     );
-    assert_eq!(*find("speculator_dossier").unlock_text, "Use Disrupt Speculators once");
+    assert_eq!(*find("speculator_dossier").unlock_text, "Research Speculator Analysis");
 }
 
 #[test]

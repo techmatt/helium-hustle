@@ -126,7 +126,24 @@ pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BT
             }
         }
     }
+    // 310: commands' credits are a run's bootstrap, not its main earner: they pay
+    // `half / (half + sold)` of themselves, `sold` the credits every command made this run.
+    if let Some(v) = produces.get_mut(crate::modules::economy::CREDITS) {
+        *v = *v * sales_factor(r, g);
+    }
     (costs, produces)
+}
+
+/// (310) What a command's credits pay now: `command_credit_half / (command_credit_half + sold)`,
+/// `sold` the credits every command made this run (`RunStats::command_credits`); 1 in Act 1,
+/// whose one long run lives on commands.
+pub fn sales_factor(r: &Rules, g: &GameState) -> Fx {
+    if crate::modules::career::act1(g) {
+        return Fx::ONE;
+    }
+    let half = r.p.programs.command_credit_half;
+    let sold: Fx = g.run.stats.command_credits.values().copied().sum();
+    half / (half + sold.max(Fx::ZERO))
 }
 
 /// What one execution does to boredom now, signed (negative: it relieves):
@@ -192,8 +209,15 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
     for (res, &v) in &costs {
         g.consume(src, res, v);
     }
+    let earned = g.run.stats.credits_earned;
     for (res, &v) in &produces {
         crate::modules::attention::produce(r, g, src, res, v);
+    }
+    // 310's read: the credits each command made this run.
+    let made = g.run.stats.credits_earned - earned;
+    if made > Fx::ZERO {
+        let t = crate::state::slot(&mut g.run.stats.command_credits, &c.id);
+        *t = t.saturating_add(made);
     }
     // Boredom counts by command, not program (the Stats view's Boredom section).
     let bsrc = format!("command:{}", c.id);
@@ -222,7 +246,6 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
             g.run.overclocks.push(Overclock { target: target.clone(), bonus: *bonus, until_day: g.run.day + days });
         }
         Some(CommandEffect::Promote { good }) => crate::modules::demand::promote(r, g, good),
-        Some(CommandEffect::DisruptSpeculators) => crate::modules::demand::disrupt(r, g),
         Some(CommandEffect::Fund { axis }) => crate::modules::ideology::fund(r, g, axis),
     }
     LineOutcome::Ran

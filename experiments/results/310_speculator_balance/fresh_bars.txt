@@ -1,0 +1,25 @@
+seeds 48, timelines counted 384 (up to each seed first win)
+
+| arm | credits/tl | launches | commands | rest | launch share | take share (SE) | speculators mean / peak | engines peak | promotes/tl | won |
+|---|---|---|---|---|---|---|---|---|---|---|
+| no counters | 235,429 | 112,174 | 83,409 | 39,846 | 47.6% (yes largest) | 122.1% (1.1) | 0.8 / 3 | 0 | 0 | 0 |
+| engines only | 307,199 | 179,524 | 85,046 | 42,629 | 58.4% (yes largest) | 53.4% (1.0) | 1.0 / 6 | 8 | 0 | 0 |
+| Promote only | 415,219 | 280,746 | 82,096 | 52,377 | 67.6% (yes largest) | 16.1% (0.4) | 1.2 / 6 | 0 | 1,318 | 0 |
+| both | 447,643 | 313,235 | 82,413 | 51,995 | 70.0% (yes largest) | 10.2% (0.1) | 1.3 / 6 | 8 | 1,390 | 0 |
+
+| counter (arm vs no counters) | gain/tl (SE) | cost/tl (research in it) | gain / cost (gain less 1 SE) | without research | take share cut |
+|---|---|---|---|---|---|
+| engines only | 71,770 (2,950) | 29,630 (8,513) | 2.42 (2.32) | 3.40 | 68.8 pts |
+| Promote only | 179,790 (5,074) | 80,273 (71,045) | 2.24 (2.18) | 19.48 | 106.1 pts |
+| both | 212,214 (5,386) | 126,985 (85,558) | 1.67 (1.63) | 5.12 | 112.0 pts |
+
+| tl | n | take share none / eng / pro / both | speculators mean (none) |
+|---|---|---|---|
+| 1 | 48 | 71.6% / 16.9% / 26.7% / 15.5% | 0.5 |
+| 2 | 48 | 123.9% / 42.5% / 25.6% / 8.4% | 0.8 |
+| 3 | 48 | 125.3% / 55.5% / 12.6% / 9.3% | 0.9 |
+| 4 | 48 | 129.1% / 57.8% / 14.6% / 9.8% | 0.9 |
+| 5 | 48 | 126.9% / 60.2% / 14.9% / 10.1% | 0.9 |
+| 6 | 48 | 127.9% / 61.1% / 15.4% / 10.4% | 0.9 |
+| 7 | 48 | 127.2% / 58.2% / 14.9% / 10.7% | 0.9 |
+| 8 | 48 | 126.3% / 56.3% / 15.0% / 10.2% | 0.9 |
