@@ -5,8 +5,8 @@
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
 use crate::content::{
-    content, Achievement, AchievementCondition as C, AchievementReward, AchievementRow, WaveAchievement, WaveReward,
-    AXES,
+    content, Achievement, AchievementCondition as C, AchievementReward, AchievementRow, ProjectReward, WaveAchievement,
+    WaveReward, AXES,
 };
 use crate::fx::Fx;
 use crate::rules::Rules;
@@ -199,6 +199,30 @@ fn flow(map: &std::collections::BTreeMap<String, Fx>, r: &str) -> Fx {
     map.get(r).copied().unwrap_or(Fx::ZERO)
 }
 
+/// Entries are earned only from Act 2 on (321): in Act 1 none is, nor on Act 1's last day
+/// (the Telescope's: Act 2's flag is set but its run is Act 1's, retired at the day's end,
+/// and timeline 1 starts on the next run's first day).
+pub fn open_to_earn(g: &GameState) -> bool {
+    !super::career::act1(g) && g.saga.timeline.is_some()
+}
+
+/// The days a run has kept the fixed program challenge (321's hands-off marker): from day 1
+/// to the day being run, while it still counts (Act 2 on, programs fixed); `None` otherwise.
+pub fn hands_off_days(g: &GameState) -> Option<u64> {
+    (open_to_earn(g) && program_fixed(g)).then_some(g.run.day + 1)
+}
+
+/// Energy program commands used today (321: `program:<n>` flows; a building purchase's
+/// energy is no command's).
+pub fn program_energy_today(g: &GameState) -> Fx {
+    g.run
+        .today
+        .flows
+        .get(super::economy::ENERGY)
+        .map(|m| m.iter().filter(|(k, _)| k.starts_with("program:")).fold(Fx::ZERO, |s, (_, f)| s + f.consumed))
+        .unwrap_or(Fx::ZERO)
+}
+
 /// The `k`-th highest rank among the axes (1-based), for "rank R on k axes", on what this
 /// run gained: each score less the one it carried in (the career's, unchanged through a run:
 /// `ideology::carry_in`).
@@ -218,42 +242,67 @@ fn tracks_final(g: &GameState) -> u32 {
     content().earth_tech_tracks.iter().filter(|t| super::earth_tech::final_reached(g, &t.id)).count() as u32
 }
 
+/// The classes Earth's yards build this timeline, and how many of them have a Ships-group
+/// ship built this timeline (321); none before a timeline.
+pub fn ship_classes(g: &GameState) -> (u32, u32) {
+    if g.saga.timeline.is_none() {
+        return (0, 0);
+    }
+    let open = super::earth_tech::open_ships(g);
+    let built = open
+        .iter()
+        .filter(|kind| {
+            content().projects.iter().any(|p| {
+                p.is_ship()
+                    && super::projects::completions(g, p) > 0
+                    && p.rewards.iter().any(|x| matches!(x, ProjectReward::Ship { ship } if ship == *kind))
+            })
+        })
+        .count();
+    (built as u32, open.len() as u32)
+}
+
 /// A condition's standing now: (have, target, strictly above). `None` for one that only an
-/// event settles (a launch's pay or demand, a wave won under a cost).
+/// event settles (a launch's pay, a run-year's end, a wave).
 pub fn standing(r: &Rules, g: &GameState, c: &C) -> Option<(Fx, Fx, bool)> {
     let whole = |n: i64| Fx::from_int(n);
+    let count = |n: u32| whole(i64::from(n));
     Some(match c {
-        C::ProducedInADay { resource, at_least } => (flow(&g.run.today.produced, resource), *at_least, false),
-        C::ConsumedInADay { resource, more_than } => (flow(&g.run.today.consumed, resource), *more_than, true),
+        C::ProgramEnergyInADay { at_least } => (program_energy_today(g), *at_least, false),
         C::ShippedInADay { good, at_least } => (flow(&g.run.today.shipped, good), *at_least, false),
-        C::ShipmentsThisRun { at_least } => {
-            (whole(i64::from(g.run.stats.shipments)), whole(i64::from(*at_least)), false)
-        }
+        C::PromotesInRun { at_least } => (count(g.run.stats.promotes), count(*at_least), false),
+        C::ResearchByDay { at_least, .. } => (count(g.run.stats.research_completed), count(*at_least), false),
+        C::AtlasPaidInRun { at_least } => (g.run.stats.atlas_paid, *at_least, false),
+        C::ShipmentsThisRun { at_least } => (count(g.run.stats.shipments), count(*at_least), false),
         C::RunDays { days } => (whole(g.run.day as i64), whole(*days as i64), false),
         C::BuildingsByDay { at_least, .. } => {
             // In u64: a scenario's counts may sit near u32::MAX.
             let owned: u64 = g.run.buildings.values().map(|h| u64::from(h.owned) + u64::from(h.bonus)).sum();
-            (whole(i64::try_from(owned).unwrap_or(i64::MAX)), whole(i64::from(*at_least)), false)
-        }
-        C::Stockpile { resource, at_least, .. } => (g.amount(resource), *at_least, false),
-        C::StockpileAll { resources, at_least } => {
-            let least = resources.iter().map(|x| g.amount(x)).min().unwrap_or(Fx::ZERO);
-            (least, *at_least, false)
+            (whole(i64::try_from(owned).unwrap_or(i64::MAX)), count(*at_least), false)
         }
         C::ProducedInRun { resource, at_least, .. } => (flow(&g.run.stats.produced, resource), *at_least, false),
         C::DreamReliefInRun { at_least } => (g.run.stats.dream_relief, *at_least, false),
         C::DriverCargoInRun { at_least } => (g.run.stats.driver_cargo, *at_least, false),
         C::IdeologyRank { rank, axes } => (whole(kth_rank(r, g, *axes)), whole(*rank), false),
+        C::ProjectsCompleted { projects } => {
+            let done = projects.iter().filter(|p| super::projects::completed(g, p)).count();
+            (whole(done as i64), Fx::ONE, false)
+        }
         C::CreditsInTimeline { at_least } => {
             (g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.credits_earned), *at_least, false)
         }
-        C::FleetStrength { at_least } | C::WaveMetWithStrength { at_least, .. } => {
-            (super::scouts::fleet_strength(r, g), *at_least, false)
+        C::TalentPointsSpent { at_least } => (count(super::cortex::spent(&g.career.cortex)), count(*at_least), false),
+        C::ShipClassesBuilt { classes } => {
+            let (built, open) = ship_classes(g);
+            (count(built), count(open.max(*classes)), false)
         }
-        C::ShipyardOutput { at_least } => (super::scouts::points_per_year(r, g), *at_least, false),
-        C::EarthTechFinal { tracks } => (whole(i64::from(tracks_final(g))), whole(i64::from(*tracks)), false),
-        C::EarthTechRowsByYear { rows, .. } => (whole(i64::from(min_rows(g))), whole(i64::from(*rows)), false),
-        C::ShipmentRevenue { .. } | C::ShipmentDemand { .. } | C::WaveWonUnderCost { .. } => return None,
+        C::EarthTechFinal { tracks } => (count(tracks_final(g)), count(*tracks), false),
+        C::EarthTechRowsByYear { rows, .. } => (count(min_rows(g)), count(*rows), false),
+        C::ShipmentRevenue { .. }
+        | C::SpeculatorShareInYear { .. }
+        | C::WaveWonKeepingShips { .. }
+        | C::WaveWonAtRatio { .. }
+        | C::WaveWonUnderCost { .. } => return None,
     })
 }
 
@@ -261,17 +310,21 @@ pub fn standing(r: &Rules, g: &GameState, c: &C) -> Option<(Fx, Fx, bool)> {
 /// not passed in this timeline (none before the calendar).
 pub fn window_open(r: &Rules, g: &GameState, c: &C) -> bool {
     match c {
-        C::BuildingsByDay { by_day, .. } => g.run.day <= *by_day,
-        C::Stockpile { by_day: Some(d), .. } | C::ProducedInRun { by_day: Some(d), .. } => g.run.day <= *d,
+        C::BuildingsByDay { by_day, .. } | C::ResearchByDay { by_day, .. } => g.run.day <= *by_day,
+        C::ProducedInRun { by_day: Some(d), .. } => g.run.day <= *d,
         C::EarthTechRowsByYear { by_year, .. } => super::timeline::year(r, g).is_some_and(|y| y <= *by_year),
         _ => true,
     }
 }
 
-/// Why `a` can't be earned now though it may be later, for the view: `"Not this run"` (a
-/// `by_day` passed, or the run broke the fixed program), `"Not this timeline"` (a `by_year`
-/// passed); `None` when it still can (before the calendar a `by_year` is still ahead).
+/// Why `a` can't be earned now though it may be later, for the view: `"From Act 2"` (Act 1),
+/// `"Not this run"` (a `by_day` passed, or the run broke the fixed program), `"Not this
+/// timeline"` (a `by_year` passed); `None` when it still can (before the calendar a
+/// `by_year` is still ahead).
 pub fn closed(r: &Rules, g: &GameState, a: &Achievement) -> Option<&'static str> {
+    if !open_to_earn(g) {
+        return Some("From Act 2");
+    }
     if let C::EarthTechRowsByYear { by_year, .. } = a.condition {
         if super::timeline::year(r, g).is_some_and(|y| y > by_year) {
             return Some("Not this timeline");
@@ -282,14 +335,16 @@ pub fn closed(r: &Rules, g: &GameState, a: &Achievement) -> Option<&'static str>
     (a.fixed_program && !program_fixed(g)).then_some("Not this run")
 }
 
+/// The entry may be earned now, whatever its condition: Act 2 on, and a fixed program
+/// challenge only in a run still fixed.
+fn may_earn(g: &GameState, a: &Achievement) -> bool {
+    open_to_earn(g) && (!a.fixed_program || program_fixed(g))
+}
+
 /// A condition the day's end (or a launch) settles holds now.
 fn holds(r: &Rules, g: &GameState, a: &Achievement) -> bool {
-    // An arrival wave's conditions are settled only at the wave (`on_wave`).
-    if matches!(a.condition, C::WaveMetWithStrength { .. }) {
-        return false;
-    }
-    // The cheap gates first (305): a standing may read the fleet or every track.
-    if !window_open(r, g, &a.condition) || (a.fixed_program && !program_fixed(g)) {
+    // The cheap gates first (305): a standing may read every track.
+    if !may_earn(g, a) || !window_open(r, g, &a.condition) {
         return false;
     }
     let Some((have, need, strict)) = standing(r, g, &a.condition) else { return false };
@@ -314,46 +369,65 @@ fn earn(r: &Rules, g: &mut GameState, a: &Achievement) {
     }
 }
 
-/// End of tick (step 13), and after every launch: every condition a standing settles.
-pub fn check(r: &Rules, g: &mut GameState) {
-    check_some(r, g, true);
+/// The day being run is a run-year's last (`days_per_year` days a run-year: 321's speculator
+/// share).
+pub fn run_year_ends(r: &Rules, g: &GameState) -> bool {
+    (g.run.day + 1).is_multiple_of(run_year_days(r))
 }
 
-/// `check`, with the stock conditions only when `stock`: a launch inside the tick comes
-/// before the clamp, while the day's output past a cap is still on hand.
-fn check_some(r: &Rules, g: &mut GameState, stock: bool) {
+/// Days in a run-year: `days_per_year` (at least 1).
+pub fn run_year_days(r: &Rules) -> u64 {
+    u64::try_from(r.p.economy.days_per_year).unwrap_or(0).max(1)
+}
+
+/// End of tick (step 13): every condition a standing settles (a launch checks them too,
+/// `on_shipment`). On a
+/// run-year's last day, also the run-year's speculator share, then the run-year's counts
+/// start over.
+pub fn check(r: &Rules, g: &mut GameState) {
+    check_some(r, g);
+    if !run_year_ends(r, g) {
+        return;
+    }
+    let (pay, take) = (g.run.stats.year_pay, g.run.stats.year_take);
+    for a in &content().achievements {
+        if g.career.achievements.contains(&a.id) || !may_earn(g, a) {
+            continue;
+        }
+        if let C::SpeculatorShareInYear { share_under, pay_at_least } = &a.condition {
+            // Under the share of what launches would have paid with no speculators.
+            if pay >= *pay_at_least && pay > Fx::ZERO && take < (pay + take) * *share_under {
+                earn(r, g, a);
+            }
+        }
+    }
+    g.run.stats.year_pay = Fx::ZERO;
+    g.run.stats.year_take = Fx::ZERO;
+}
+
+fn check_some(r: &Rules, g: &mut GameState) {
     // Those unearned as each is reached: `earn` adds only its own (305: no list every day).
     for a in &content().achievements {
-        if g.career.achievements.contains(&a.id) {
-            continue;
-        }
-        if !stock && matches!(a.condition, C::Stockpile { .. } | C::StockpileAll { .. }) {
-            continue;
-        }
-        if holds(r, g, a) {
+        if !g.career.achievements.contains(&a.id) && holds(r, g, a) {
             earn(r, g, a);
         }
     }
 }
 
-/// At a launch: its pay and the good's demand just before it, then every other condition
-/// but the stock ones (a launch moves the day's shipped cargo, the run's shipments and
-/// credits; stock waits for the day's end, after the clamp).
-pub fn on_shipment(r: &Rules, g: &mut GameState, revenue: Fx, demand: Fx) {
+/// At a launch of `good`: its pay, then every other condition a standing settles (a launch moves the
+/// day's shipped cargo, the run's shipments and credits).
+pub fn on_shipment(r: &Rules, g: &mut GameState, good: &str, revenue: Fx) {
     for a in &content().achievements {
-        if g.career.achievements.contains(&a.id) {
+        if g.career.achievements.contains(&a.id) || !may_earn(g, a) {
             continue;
         }
-        let met = match &a.condition {
-            C::ShipmentRevenue { at_least } => revenue >= *at_least,
-            C::ShipmentDemand { more_than } => demand > *more_than,
-            _ => continue,
-        };
-        if met && (!a.fixed_program || program_fixed(g)) {
-            earn(r, g, a);
+        if let C::ShipmentRevenue { at_least, good: only } = &a.condition {
+            if revenue >= *at_least && only.as_deref().is_none_or(|x| x == good) {
+                earn(r, g, a);
+            }
         }
     }
-    check_some(r, g, false);
+    check_some(r, g);
 }
 
 /// What a fleet of these ship types cost in ship points (the battle config's `cost`).
@@ -362,21 +436,44 @@ pub fn fleet_cost<'a>(kinds: impl IntoIterator<Item = &'a String>) -> Fx {
     kinds.into_iter().fold(Fx::ZERO, |s, k| s + cfg.ships.iter().find(|x| &x.id == k).map_or(Fx::ZERO, |x| x.cost))
 }
 
-/// After an arrival wave is fought (`arrival::fight`): wave `wave` met by a fleet of
-/// strength `strength`, `won` or not; `first_fleet` the ships that met wave 1.
-pub fn on_wave(r: &Rules, g: &mut GameState, wave: u32, strength: Fx, won: bool, first_fleet: &[String]) {
+/// The share of the ships that met a wave still alive after it (0 for no fleet).
+pub fn ships_kept(f: &crate::state::WaveFight) -> Fx {
+    let met = f.start.ships.len() as i64;
+    if met == 0 {
+        Fx::ZERO
+    } else {
+        Fx::from_int(i64::from(f.ships_left)) / Fx::from_int(met)
+    }
+}
+
+/// A wave's strength ratio as it began (Earth's estimate over the swarm's): the battle
+/// summary's, shown to the player, from the fight's record alone.
+pub fn wave_ratio(r: &Rules, f: &crate::state::WaveFight) -> Fx {
+    crate::view::battle_summary(r, f).ratio
+}
+
+/// After an arrival wave is fought (`arrival::fight`, its record the timeline's last
+/// fight): wave `wave`, `won` or not; `first_fleet` the ships that met wave 1.
+pub fn on_wave(r: &Rules, g: &mut GameState, wave: u32, won: bool, first_fleet: &[String]) {
+    let Some(f) = g.saga.timeline.as_ref().and_then(|t| t.battle.fights.last()).cloned() else { return };
+    let ratio = wave_ratio(r, &f);
+    let kept = ships_kept(&f);
     for a in &content().achievements {
-        if g.career.achievements.contains(&a.id) {
+        if g.career.achievements.contains(&a.id) || !may_earn(g, a) {
             continue;
         }
-        let met = match &a.condition {
-            C::WaveMetWithStrength { wave: w, at_least } => *w == wave && strength >= *at_least,
-            C::WaveWonUnderCost { wave: w, cost_at_most } => {
-                *w == wave && won && fleet_cost(first_fleet) <= *cost_at_most
-            }
-            _ => continue,
-        };
-        if met && (!a.fixed_program || program_fixed(g)) {
+        let met = won
+            && match &a.condition {
+                C::WaveWonUnderCost { wave: w, cost_at_most } => {
+                    *w == wave && fleet_cost(first_fleet) <= *cost_at_most
+                }
+                C::WaveWonKeepingShips { share_at_least, wave: w } => {
+                    w.is_none_or(|w| w == wave) && kept >= *share_at_least
+                }
+                C::WaveWonAtRatio { ratio_at_least } => ratio >= *ratio_at_least,
+                _ => continue,
+            };
+        if met {
             earn(r, g, a);
         }
     }

@@ -214,6 +214,16 @@ pub struct RunStats {
     /// Cargo the Mass Driver launched this run (282). Absent while 0.
     #[serde(default, skip_serializing_if = "is_default")]
     pub driver_cargo: Fx,
+    /// (321) Insight paid to ATLAS this run (an achievement's count). Absent while 0.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub atlas_paid: Fx,
+    /// (321) The run-year so far (days 1-365, 366-730, ...): credits launches paid in it and
+    /// credits speculators took from them, cleared as each run-year ends (an achievement's
+    /// count). Absent while 0.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub year_pay: Fx,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub year_take: Fx,
 }
 
 /// The current day's flows, cleared at the start of each tick.

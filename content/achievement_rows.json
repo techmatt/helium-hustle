@@ -1,7 +1,7 @@
 [
-  {"id": "row1", "name": "Row 1", "stage": "Act 1", "reveal": {"type": "always"}, "reward": {"type": "modifier", "key": "ideology_gain_mult", "value": "1.1"}, "reward_description": "Ideology gains +10%"},
-  {"id": "row2", "name": "Row 2", "stage": "Act 2", "reveal": {"type": "quest_active", "quest": "qexperiments_service"}, "reward": {"type": "modifier", "key": "gap_days_mult", "value": "0.9"}, "reward_description": "Retirement gaps −10%"},
-  {"id": "row3", "name": "Row 3", "stage": "Act 2", "reveal": {"type": "quest_active", "quest": "qartificial_cognition"}, "reward": {"type": "auto_research"}, "reward_description": "Auto-research: flag a research item to complete on its own once science permits"},
+  {"id": "row1", "name": "Row 1", "stage": "Act 2", "reveal": {"type": "flag", "flag": "swarm_revealed"}, "reward": {"type": "modifier", "key": "ideology_gain_mult", "value": "1.1"}, "reward_description": "Ideology gains +10%"},
+  {"id": "row2", "name": "Row 2", "stage": "Act 2", "reveal": {"type": "quest_active", "quest": "qartificial_cognition"}, "reward": {"type": "modifier", "key": "gap_days_mult", "value": "0.9"}, "reward_description": "Retirement gaps −10%"},
+  {"id": "row3", "name": "Row 3", "stage": "Act 2", "reveal": {"type": "quest_active", "quest": "qfeed_the_yards"}, "reward": {"type": "auto_research"}, "reward_description": "Auto-research: flag a research item to complete on its own once science permits"},
   {"id": "row4", "name": "Row 4", "stage": "Act 2", "reveal": {"type": "quest_active", "quest": "qearths_armada"}, "reward": {"type": "talent_points", "count": 1}, "reward_description": "+1 talent point in every timeline"},
   {"id": "row5", "name": "Row 5", "stage": "Late Act 2", "reveal": {"type": "quest_active", "quest": "qsilenced"}, "reward": {"type": "credits_per_day", "amount": "1"}, "reward_description": "+1 credit a day"}
 ]

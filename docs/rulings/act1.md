@@ -17,7 +17,8 @@ beats, quest line, side quests and unlocks, and its pads.
   doesn't push it to 2125). Otherwise it is a normal retirement (gap decay,
   `first_retirement` and what it opens); its scene replaces the forced-retirement modal, so
   the player isn't told twice. **Records:** the Act 1 run sets no personal best (longest
-  run, credits, shipments, peak power); lifetime totals and achievements count it. At Act
+  run, credits, shipments, peak power); lifetime totals count it, achievements don't (321:
+  earned from Act 2 on, [game.md](game.md)). At Act
   1's end the best-run credits record is set to 5,000 (a mediocre run's worth), so timeline
   1's later runs get starting credits from it until it is beaten; later timelines start at
   0. **Moved to Act 2** (from its first run, and later timelines as before): side quests

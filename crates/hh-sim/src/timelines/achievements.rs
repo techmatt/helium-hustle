@@ -27,6 +27,75 @@ pub(super) struct AchievementRead {
     pub earned: Vec<Earned>,
     /// Each entry's best standing by timeline (0: Act 1).
     pub bests: BTreeMap<(String, u32), Fx>,
+    /// (321) The run-year's start: ((timeline, run number), the run's speculator take and
+    /// launch pay then), for the speculator share's read.
+    year_start: ((u32, u32), Fx, Fx),
+    /// (321) Fights read so far in a timeline: (timeline, count).
+    fights_read: (u32, usize),
+}
+
+impl AchievementRead {
+    fn best(&mut self, id: String, tl: u32, v: Fx) {
+        let best = self.bests.entry((id, tl)).or_insert(v);
+        *best = (*best).max(v);
+    }
+
+    /// (321) The event-settled entries' own reads: each run-year's speculator share
+    /// (`<id>(pay)` the year's launch pay; `<id>` 1 less the share in a year paying at least
+    /// the entry's floor), and each won wave's ships kept (its own wave's, if the entry names
+    /// one) and strength ratio.
+    fn read_events(&mut self, r: &Rules, g: &GameState, tl: u32) {
+        let s = &g.run.stats;
+        // A run is its timeline's and its number: run numbers restart each timeline.
+        let run = (tl, g.career.run_number);
+        if self.year_start.0 != run {
+            self.year_start = (run, s.speculator_take, s.trade_credits);
+        } else if g.run.day > 0 && g.run.day.is_multiple_of(ach::run_year_days(r)) {
+            let (take, pay) = (s.speculator_take - self.year_start.1, s.trade_credits - self.year_start.2);
+            self.year_start = (run, s.speculator_take, s.trade_credits);
+            for a in &hh_core::content::content().achievements {
+                if let C::SpeculatorShareInYear { pay_at_least, .. } = &a.condition {
+                    self.best(format!("{}(pay)", a.id), tl, pay);
+                    if pay >= *pay_at_least && pay > Fx::ZERO {
+                        self.best(a.id.clone(), tl, Fx::ONE - take / (pay + take));
+                    }
+                }
+            }
+        }
+        // A timeline read so far but no longer running ended this tick (a last wave won ends
+        // it in the same tick): its last fights are in its history record.
+        let (was, read) = self.fights_read;
+        if was != 0 && g.saga.timeline.as_ref().is_none_or(|t| t.number != was) {
+            if let Some(h) = g.saga.history.iter().rev().find(|h| h.number == was) {
+                let rest: Vec<_> = h.battles.iter().skip(read).cloned().collect();
+                self.read_fights(r, &rest, was);
+            }
+            self.fights_read = (0, 0);
+        }
+        let Some(t) = g.saga.timeline.as_ref() else { return };
+        if self.fights_read.0 != t.number {
+            self.fights_read = (t.number, 0);
+        }
+        let new: Vec<_> = t.battle.fights[self.fights_read.1..].to_vec();
+        self.fights_read.1 = t.battle.fights.len();
+        self.read_fights(r, &new, tl);
+    }
+
+    /// Each won fight's ships kept (an entry naming a wave: that wave's) and strength ratio.
+    fn read_fights(&mut self, r: &Rules, fights: &[hh_core::state::WaveFight], tl: u32) {
+        for f in fights.iter().filter(|f| f.outcome == "won") {
+            let (kept, ratio) = (ach::ships_kept(f), ach::wave_ratio(r, f));
+            for a in &hh_core::content::content().achievements {
+                match &a.condition {
+                    C::WaveWonKeepingShips { wave, .. } if wave.is_none_or(|w| w == f.wave) => {
+                        self.best(a.id.clone(), tl, kept)
+                    }
+                    C::WaveWonAtRatio { .. } => self.best(a.id.clone(), tl, ratio),
+                    _ => {}
+                }
+            }
+        }
+    }
 }
 
 impl AchievementRead {
@@ -35,12 +104,23 @@ impl AchievementRead {
         // Each entry's best standing by timeline (0: Act 1), its scope's count at the tick's
         // end; a launch's pay is the run's best launch.
         let tl = g.saga.timeline.as_ref().map_or(0, |t| t.number);
+        self.read_events(r, g, tl);
         for a in &hh_core::content::content().achievements {
             let v = match &a.condition {
-                C::ShipmentRevenue { .. } => Some(g.run.stats.best_launch),
-                // A good shipped today: its demand is the day's (set at step 4), the launches'.
-                C::ShipmentDemand { .. } => {
-                    g.run.today.shipped.keys().filter_map(|k| g.run.markets.get(k).map(|m| m.demand)).max()
+                C::ShipmentRevenue { good: None, .. } => Some(g.run.stats.best_launch),
+                // One good's: its launches in the run's activity feed (trimmed, read each tick).
+                C::ShipmentRevenue { good: Some(good), .. } => g
+                    .run
+                    .activity
+                    .iter()
+                    .filter(|x| x.kind == "shipment" && &x.id == good)
+                    .filter_map(|x| x.amount)
+                    .max(),
+                // Read by `read_events`.
+                C::SpeculatorShareInYear { .. } | C::WaveWonKeepingShips { .. } | C::WaveWonAtRatio { .. } => None,
+                C::ShipClassesBuilt { .. } => {
+                    self.best(format!("{}(open)", a.id), tl, Fx::from_int(i64::from(ach::ship_classes(g).1)));
+                    Some(Fx::from_int(i64::from(ach::ship_classes(g).0)))
                 }
                 // The cost of the fleet that met wave 1, once it has.
                 C::WaveWonUnderCost { .. } => g
@@ -52,12 +132,10 @@ impl AchievementRead {
                 c => ach::standing(r, g, c).filter(|_| ach::window_open(r, g, c)).map(|s| s.0),
             };
             if let Some(v) = v {
-                let best = self.bests.entry((a.id.clone(), tl)).or_insert(v);
-                *best = (*best).max(v);
+                self.best(a.id.clone(), tl, v);
                 // A fixed program challenge's own count: only in a run still fixed.
                 if a.fixed_program && ach::program_fixed(g) {
-                    let best = self.bests.entry((format!("{}(fixed)", a.id), tl)).or_insert(v);
-                    *best = (*best).max(v);
+                    self.best(format!("{}(fixed)", a.id), tl, v);
                 }
             }
         }

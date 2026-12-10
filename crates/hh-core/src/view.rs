@@ -464,6 +464,9 @@ pub struct AchievementsView {
     pub rows: Vec<AchievementRowView>,
     /// No program change after the first day and no hand purchase yet this run.
     pub program_fixed: bool,
+    /// The hands-off marker (321): the days this run has kept the fixed program challenge,
+    /// day 1 to the day being run, while it still counts (Act 2 on); `None` otherwise.
+    pub hands_off_days: Option<u64>,
     /// Entries a row may miss and still pay.
     pub missing_allowed: u32,
     /// Entries earned in a row that reveal the next.

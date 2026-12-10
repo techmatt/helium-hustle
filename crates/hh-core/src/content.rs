@@ -1113,31 +1113,33 @@ impl Project {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum AchievementCondition {
-    /// Day: today's production of `resource` (before caps).
-    ProducedInADay { resource: String, at_least: Fx },
-    /// Day: today's use of `resource`, strictly more than `more_than`.
-    ConsumedInADay { resource: String, more_than: Fx },
+    /// Day: energy program commands used today (321: a building purchase's energy is no
+    /// command's).
+    ProgramEnergyInADay { at_least: Fx },
     /// Day: cargo of `good` launched today (pads and the Mass Driver).
     ShippedInADay { good: String, at_least: Fx },
-    /// At a launch: this launch paid at least `at_least` credits.
-    ShipmentRevenue { at_least: Fx },
-    /// At a launch: the good's demand just before it, strictly above `more_than`.
-    ShipmentDemand { more_than: Fx },
+    /// At a launch: this launch (of `good`, if given) paid at least `at_least` credits.
+    ShipmentRevenue {
+        at_least: Fx,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        good: Option<String>,
+    },
+    /// Run: Promote commands run this run.
+    PromotesInRun { at_least: u32 },
+    /// Run: research completed this run, on or before the run's day `by_day`.
+    ResearchByDay { at_least: u32, by_day: u64 },
+    /// Run: Insight paid to ATLAS this run.
+    AtlasPaidInRun { at_least: Fx },
+    /// Run, at the end of each run-year (days 1-365, 366-730, ...): launches paid at least
+    /// `pay_at_least` credits in it and speculators took under `share_under` of what they
+    /// would have paid with none.
+    SpeculatorShareInYear { share_under: Fx, pay_at_least: Fx },
     /// Run: shipments this run.
     ShipmentsThisRun { at_least: u32 },
     /// Run: the run has lasted `days` days.
     RunDays { days: u64 },
     /// Run: buildings owned (bonus copies included) on or before the run's day `by_day`.
     BuildingsByDay { at_least: u32, by_day: u64 },
-    /// Run: `resource` on hand on or before the run's day `by_day` (`by_day` absent: any day).
-    Stockpile {
-        resource: String,
-        at_least: Fx,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        by_day: Option<u64>,
-    },
-    /// Run: every one of `resources` on hand at once.
-    StockpileAll { resources: Vec<String>, at_least: Fx },
     /// Run: `resource` made this run (before caps), on or before the run's day `by_day`.
     ProducedInRun {
         resource: String,
@@ -1151,18 +1153,29 @@ pub enum AchievementCondition {
     DriverCargoInRun { at_least: Fx },
     /// Run: at least `axes` ideology axes at rank `rank` or more now.
     IdeologyRank { rank: i64, axes: u32 },
+    /// Any one of `projects` completed in its scope (a `timeline` project's, this timeline).
+    ProjectsCompleted { projects: Vec<String> },
     /// Timeline: credits made this timeline.
     CreditsInTimeline { at_least: Fx },
-    /// Timeline: Earth's fleet strength estimate now.
-    FleetStrength { at_least: Fx },
-    /// Timeline: shipyard output (Earth production's ship points a year, before the alert level).
-    ShipyardOutput { at_least: Fx },
+    /// Timeline: talent points spent in the Cortex build.
+    TalentPointsSpent { at_least: u32 },
+    /// Timeline: a Ships-group ship built of every class Earth's yards build this timeline,
+    /// at least `classes` of them.
+    ShipClassesBuilt { classes: u32 },
     /// Timeline: `tracks` Earth Tech tracks have reached their last row.
     EarthTechFinal { tracks: u32 },
     /// Timeline: every Earth Tech track has reached `rows` rows by the end of `by_year`.
     EarthTechRowsByYear { rows: u32, by_year: i64 },
-    /// At an arrival wave: wave `wave` met with Earth's fleet strength at least `at_least`.
-    WaveMetWithStrength { wave: u32, at_least: Fx },
+    /// At an arrival wave: wave `wave` (any wave, if absent) won with at least
+    /// `share_at_least` of the ships that met it still alive.
+    WaveWonKeepingShips {
+        share_at_least: Fx,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        wave: Option<u32>,
+    },
+    /// At an arrival wave: any wave won whose strength ratio as it began (Earth's estimate
+    /// over the swarm's, the battle summary's) was at least `ratio_at_least`.
+    WaveWonAtRatio { ratio_at_least: Fx },
     /// At an arrival wave: wave `wave` won by a fleet whose ships, as they met wave 1, cost
     /// at most `cost_at_most` ship points.
     WaveWonUnderCost { wave: u32, cost_at_most: Fx },

@@ -353,6 +353,19 @@ function AchievementProgress({ a }: { a: AchievementView }) {
   );
 }
 
+/** 321's hands-off marker: the days this run has kept the fixed program challenge, while it
+ * still counts (the engine's `hands_off_days`). Shown on the Achievements and Programs pages
+ * only. */
+export function HandsOffMarker({ s }: { s: Store }) {
+  const days = s.view.achievements.hands_off_days;
+  if (days == null) return null;
+  return (
+    <span class="hands-off" data-testid="hands-off" {...tip('No program change after day 1 and nothing bought by hand this run: the ★ Fixed programs achievements still count.')}>
+      Hands off since day 1 ({num(days)} {days === 1 ? 'day' : 'days'})
+    </span>
+  );
+}
+
 export function Achievements({ s }: { s: Store }) {
   const g = s.view.achievements;
   const shown = g.rows.filter((r) => r.visible);
@@ -369,11 +382,14 @@ export function Achievements({ s }: { s: Store }) {
       </h2>
       <p class="muted intro" data-testid="achievements-rule">
         A row pays its reward with at most {missing} missing; one achievement alone gives nothing. Each is earned
-        once, in any run or act, and kept for good.{' '}
-        {g.program_fixed
+        once, from Act 2 on, in any run, and kept for good.{' '}
+        {g.hands_off_days != null
           ? 'This run still counts for the fixed program challenges (★ Fixed programs).'
-          : 'This run no longer counts for the fixed program challenges: a program changed after day 1, or something was bought by hand.'}
+          : g.program_fixed
+            ? ''
+            : 'This run no longer counts for the fixed program challenges: a program changed after day 1, or something was bought by hand.'}
       </p>
+      <HandsOffMarker s={s} />
       {shown.map((row) => (
         <section
           key={row.id}

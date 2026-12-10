@@ -214,6 +214,7 @@ pub fn pay(r: &Rules, g: &mut GameState, v: Fx) -> Fx {
     }
     let take = want.min(v);
     g.career.atlas.paid += take;
+    g.run.stats.atlas_paid = g.run.stats.atlas_paid.saturating_add(take);
     v - take
 }
 

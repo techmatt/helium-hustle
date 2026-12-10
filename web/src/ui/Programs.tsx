@@ -11,6 +11,7 @@ import { engine } from '../engine';
 import { storageGet, storageSet } from '../save';
 import { parseProgramText, type Store } from '../store';
 import { navShown } from './common';
+import { HandsOffMarker } from './Story';
 import { InstructionPanel } from './Instructions';
 import { AddLogic } from './ProgramLogic';
 import { elseDepth, insertLine } from './programEdit';
@@ -50,13 +51,16 @@ function ProgramsView({ s, program, setProgram }: { s: Store; program: number; s
     storageSet(MODE_KEY, m);
   };
   const toggle = (
-    <div class="mode-toggle" role="group" aria-label="Edit as">
-      {(['text', 'blocks'] as const).map((m) => (
-        <button type="button" key={m} data-testid={`mode-${m}`} aria-pressed={mode === m} class={mode === m ? 'active' : ''} onClick={() => mode !== m && pick(m)}>
-          {m === 'text' ? 'Text' : 'Blocks'}
-        </button>
-      ))}
-    </div>
+    <>
+      <div class="mode-toggle" role="group" aria-label="Edit as">
+        {(['text', 'blocks'] as const).map((m) => (
+          <button type="button" key={m} data-testid={`mode-${m}`} aria-pressed={mode === m} class={mode === m ? 'active' : ''} onClick={() => mode !== m && pick(m)}>
+            {m === 'text' ? 'Text' : 'Blocks'}
+          </button>
+        ))}
+      </div>
+      <HandsOffMarker s={s} />
+    </>
   );
   return mode === 'text' ? <TextEditor s={s} program={program} setProgram={setProgram} bar={toggle} /> : <BlockEditor s={s} program={program} setProgram={setProgram} bar={toggle} />;
 }

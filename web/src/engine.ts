@@ -726,7 +726,7 @@ export interface AchievementView {
   /** Its count now in its scope (today, this run or this timeline); null for one only an event settles. */
   progress: ProgressView | null;
   strictly_above: boolean;
-  /** Why it can't be earned now, though it can later ("Not this run", "Not this timeline"); null when it can. */
+  /** Why it can't be earned now, though it can later ("From Act 2", "Not this run", "Not this timeline"); null when it can. */
   closed: string | null;
 }
 
@@ -747,6 +747,9 @@ export interface AchievementsView {
   rows: AchievementRowView[];
   /** This run still counts for the fixed program challenges. */
   program_fixed: boolean;
+  /** 321's hands-off marker: days this run has kept the fixed program challenge (day 1 to
+   * today) while it still counts (Act 2 on); null otherwise. */
+  hands_off_days: number | null;
   missing_allowed: number;
   /** Entries earned in a row that reveal the next. */
   reveal_after: number;

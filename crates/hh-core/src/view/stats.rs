@@ -50,6 +50,7 @@ pub(super) fn achievements(r: &Rules, g: &GameState) -> AchievementsView {
     AchievementsView {
         rows,
         program_fixed: achievements::program_fixed(g),
+        hands_off_days: achievements::hands_off_days(g),
         missing_allowed: r.p.achievements.row_missing_allowed as u32,
         reveal_after: r.p.achievements.reveal_after as u32,
         auto_research: achievements::auto_research_open(r, g),

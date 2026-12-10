@@ -103,6 +103,13 @@ fights) ~50 s on 3 threads; 25k random-mix fights for a worth fit ~22 s on 3 thr
 --budgets LO,HI,STEPS` takes thousands (`80,300,16`); a mix of every type has no B below the
 sum of one of each.
 
+**Achievement calibration** (321): `timelines --json` carries each entry's best per
+timeline (`bests`) and the career's earned entries; 24 generalist seeds × 6 timelines farm
+in ~4-5 min (a laptop worker joined). The fixed program entries read from `handsfree
+--timelines 3 --trace` (8 seeds ~4 min: per-run credits, Earth Tech, run days); the
+hands-off spec and the expert keep no run fixed in Act 2. Scripts:
+`experiments/results/321_achievements_overhaul/`.
+
 **Which build reads configs when:** `configs/baseline.json` is read at run time (an edit
 needs no rebuild); `content/` and `configs/battle.json` are compiled in (rebuild first).
 **Two builds play apart:** diff their `hh-sim timelines --json` chronicles run by run

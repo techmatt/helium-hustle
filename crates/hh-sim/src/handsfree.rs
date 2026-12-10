@@ -596,14 +596,14 @@ fn rank_letters(ranks: &std::collections::BTreeMap<String, i64>, skip_zero: bool
 }
 
 /// A run as it stands (`--trace`): its timeline, number and day, credits and science on hand,
-/// credits earned, Earth Tech sent, the buildings owned and the projects done.
+/// credits earned, science made this run, Earth Tech sent, the buildings owned and the projects done.
 fn run_line(r: &Rules, g: &hh_core::GameState) -> String {
     let tl = g.saga.timeline.as_ref();
     let mut owned: Vec<String> =
         g.run.buildings.iter().filter(|(_, h)| h.owned > 0).map(|(id, h)| format!("{id} {}", h.owned)).collect();
     owned.sort();
     format!(
-        "t{} run {} day {} (calendar day {}): credits {} (earned {}), science {}, ET made {}, research {}, boredom {}, energy {}, regolith {}, He-3 {}, N rank {} (score {}), alert {}%, launches {}, ships {}, rows in{}+sp{}, processors {}, Insight {}, talents {}, AEGIS paid {} | {}",
+        "t{} run {} day {} (calendar day {}): credits {} (earned {}), science {} (made {}), ET made {}, research {}, boredom {}, energy {}, regolith {}, He-3 {}, N rank {} (score {}), alert {}%, launches {}, ships {}, rows in{}+sp{}, processors {}, Insight {}, talents {}, AEGIS paid {} | {}",
         tl.map_or(0, |t| t.number),
         g.career.run_number,
         g.run.day,
@@ -611,6 +611,7 @@ fn run_line(r: &Rules, g: &hh_core::GameState) -> String {
         g.amount("credits").floor_int(),
         g.run.stats.credits_earned.floor_int(),
         g.amount("science").floor_int(),
+        g.run.stats.produced.get("science").map_or(0, |x| x.floor_int()),
         tl.map_or(0, |t| t.earth_tech_made.floor_int()),
         g.run.research.iter().map(|x| x.as_str()).collect::<Vec<_>>().join("+"),
         g.amount("boredom").floor_int(),

@@ -333,12 +333,14 @@ fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx,
     }
     g.run.stats.best_launch = g.run.stats.best_launch.max(paid);
     g.run.stats.trade_credits = g.run.stats.trade_credits.saturating_add(paid);
+    g.run.stats.year_pay = g.run.stats.year_pay.saturating_add(paid);
     // 310's read: what the speculators took off this launch (its pay at the clean demand,
     // less what it paid; the demand multipliers cancel).
     let clean = g.run.markets.get(good).map_or(Fx::ZERO, |m| m.clean);
     if demand > Fx::ZERO && clean > demand {
         let take = (paid * clean / demand - paid).max(Fx::ZERO);
         g.run.stats.speculator_take = g.run.stats.speculator_take.saturating_add(take);
+        g.run.stats.year_take = g.run.stats.year_take.saturating_add(take);
     }
     let best = crate::state::slot(&mut g.run.stats.best_cargo, good);
     *best = (*best).max(cargo);
@@ -351,7 +353,7 @@ fn record_launch(r: &Rules, g: &mut GameState, src: &str, good: &str, cargo: Fx,
     }
     g.activity("shipment", good, Some(paid), Some(cargo));
     super::demand::on_launch(r, g, good, paid);
-    super::achievements::on_shipment(r, g, paid, demand);
+    super::achievements::on_shipment(r, g, good, paid);
 }
 
 /// Energy one Mass Driver launch draws now: `driver_energy` × `driver_energy_mult` (271).

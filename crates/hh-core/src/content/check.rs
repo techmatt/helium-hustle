@@ -344,15 +344,19 @@ impl Content {
             need(self.achievement_row(&a.row).is_some(), format!("{w}: unknown row {:?}", a.row));
             let mut names: Vec<&String> = Vec::new();
             match &a.condition {
-                AchievementCondition::ProducedInADay { resource, .. }
-                | AchievementCondition::ConsumedInADay { resource, .. }
-                | AchievementCondition::Stockpile { resource, .. }
-                | AchievementCondition::ProducedInRun { resource, .. } => names.push(resource),
-                AchievementCondition::ShippedInADay { good, .. } => names.push(good),
-                AchievementCondition::StockpileAll { resources, .. } => {
-                    need(!resources.is_empty(), format!("{w}: stockpile_all with no resources"));
-                    names.extend(resources);
+                AchievementCondition::ProducedInRun { resource, .. } => names.push(resource),
+                AchievementCondition::ShippedInADay { good, .. }
+                | AchievementCondition::ShipmentRevenue { good: Some(good), .. } => names.push(good),
+                AchievementCondition::ProjectsCompleted { projects } => {
+                    need(!projects.is_empty(), format!("{w}: projects_completed with no projects"));
+                    for p in projects {
+                        need(self.project(p).is_some(), format!("{w}: unknown project {p:?}"));
+                    }
                 }
+                AchievementCondition::SpeculatorShareInYear { share_under, .. } => need(
+                    *share_under > Fx::ZERO && *share_under <= Fx::ONE,
+                    format!("{w}: share_under must be above 0 and at most 1"),
+                ),
                 _ => {}
             }
             for r in names {

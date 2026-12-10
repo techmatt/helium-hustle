@@ -1,9 +1,11 @@
-//! The achievements grid (282, docs/rules/achievements.md): rows pay with at most one entry
-//! missing, rows reveal, the fixed program challenge, and the four kinds of row reward.
+//! The achievements grid (282, 321; docs/rules/achievements.md): rows pay with at most one
+//! entry missing, rows reveal, entries count only from Act 2, the fixed program challenge
+//! and its hands-off marker, 321's conditions, and the four kinds of row reward.
 
+use super::support::cheat;
 use super::{f, rules};
-use crate::action::Action;
-use crate::content::content;
+use crate::action::{Action, Cheat};
+use crate::content::{content, AchievementCondition as C};
 use crate::modules::{achievements, cortex, research};
 use crate::{Fx, GameState, Rules};
 
@@ -15,6 +17,19 @@ fn earn_row(g: &mut GameState, row: &str, n: usize) {
 
 fn new_game(r: &Rules) -> GameState {
     r.new_game(7)
+}
+
+/// Act 2 (timeline 1), where entries count.
+fn act2(r: &Rules) -> GameState {
+    super::revealed(r, 7)
+}
+
+fn entry(id: &str) -> &'static crate::content::Achievement {
+    content().achievements.iter().find(|a| a.id == id).unwrap_or_else(|| panic!("entry {id}"))
+}
+
+fn earned(g: &GameState, id: &str) -> bool {
+    g.career.achievements.contains(id)
 }
 
 #[test]
@@ -35,35 +50,58 @@ fn a_row_pays_with_one_entry_missing_and_not_before() {
 fn an_old_saves_ids_count_for_nothing() {
     let r = rules();
     let mut g = new_game(&r);
-    for id in ["silicon_valley", "bulk_shipper", "market_timer", "x", "y"] {
+    for id in ["silicon_valley", "bulk_shipper", "strip_mining", "top_of_market", "stockpiler", "x"] {
         g.career.achievements.insert(id.into());
     }
-    assert_eq!(achievements::earned_in(&g, "row1"), 0);
-    assert!(!achievements::row_paid(&r, &g, "row1"));
+    assert!(content().achievement_rows.iter().all(|row| achievements::earned_in(&g, &row.id) == 0));
+}
+
+/// 321: nothing is earned in Act 1, however well its condition holds; the same holds in Act 2.
+#[test]
+fn entries_are_earned_only_from_act_2() {
+    let r = rules();
+    let mut g = new_game(&r);
+    g.run.stats.shipments = 10_000;
+    achievements::check(&r, &mut g);
+    assert!(!earned(&g, "freight_line"), "Act 1 earns nothing");
+    assert_eq!(achievements::closed(&r, &g, entry("freight_line")), Some("From Act 2"));
+    assert_eq!(achievements::hands_off_days(&g), None, "no marker in Act 1");
+    // Act 1's last day: the Telescope set Act 2's flag, but the run is Act 1's long one.
+    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
+    g.run.day = 7000;
+    achievements::check(&r, &mut g);
+    assert!(!earned(&g, "long_haul") && !earned(&g, "freight_line"), "nor on Act 1's last day");
+    let mut g = act2(&r);
+    g.run.stats.shipments = 10_000;
+    achievements::check(&r, &mut g);
+    assert!(earned(&g, "freight_line"));
 }
 
 /// Rank entries count what the run gained, not the score it carried in.
 #[test]
 fn a_rank_entry_counts_only_the_runs_own_gain() {
     let r = rules();
-    let mut g = new_game(&r);
+    let mut g = act2(&r);
     let five = crate::modules::ideology::score_for_rank(&r, 5);
     g.career.ideology.insert("nationalist".into(), five);
     g.run.ideology.insert("nationalist".into(), five);
     g.run.ideology.insert("humanist".into(), five);
     achievements::check(&r, &mut g);
-    assert!(!g.career.achievements.contains("two_minds"), "the carried rank 5 is no gain");
+    assert!(!earned(&g, "two_minds"), "the carried rank 5 is no gain");
     g.run.ideology.insert("nationalist".into(), five + five);
     achievements::check(&r, &mut g);
-    assert!(g.career.achievements.contains("two_minds"));
+    assert!(earned(&g, "two_minds"));
 }
 
+/// 321's reveal points: row 1 at Act 2's start, each later row at its quest.
 #[test]
 fn rows_reveal_by_stage_by_an_entry_or_by_the_row_before() {
     let r = rules();
     let mut g = new_game(&r);
     let rows = &content().achievement_rows;
-    assert!(achievements::row_visible(&r, &g, &rows[0]), "row 1 shows from the start");
+    assert!(!achievements::row_visible(&r, &g, &rows[0]), "row 1 waits for Act 2");
+    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
+    assert!(achievements::row_visible(&r, &g, &rows[0]), "row 1 shows from Act 2's start");
     assert!(!achievements::row_visible(&r, &g, &rows[1]), "row 2 waits");
     earn_row(&mut g, "row1", 3);
     assert!(!achievements::row_visible(&r, &g, &rows[1]));
@@ -73,6 +111,14 @@ fn rows_reveal_by_stage_by_an_entry_or_by_the_row_before() {
     let any = achievements::entries("row3").next().unwrap().id.clone();
     g.career.achievements.insert(any);
     assert!(achievements::row_visible(&r, &g, &rows[2]), "an entry earned reveals its row");
+    let quests: Vec<String> = rows[1..]
+        .iter()
+        .map(|row| match &row.reveal {
+            crate::content::Visibility::QuestActive { quest } => quest.clone(),
+            v => panic!("{v:?}"),
+        })
+        .collect();
+    assert_eq!(quests, ["qartificial_cognition", "qfeed_the_yards", "qearths_armada", "qsilenced"]);
 }
 
 #[test]
@@ -91,14 +137,16 @@ fn the_fixed_program_challenge_breaks_on_a_purchase_or_a_later_program_change() 
     if r.apply(&mut h, &Action::SetProcessors { program: 0, processors: 1 }).is_ok() {
         assert!(!achievements::program_fixed(&h), "a processor change after day 1 breaks it");
     }
-    let mut h = super::revealed(&r, 7);
+    let mut h = act2(&r);
     assert!(achievements::program_fixed(&h));
+    assert_eq!(achievements::hands_off_days(&h), Some(h.run.day + 1), "the hands-off marker counts the days");
     for res in ["credits", "regolith", "titanium", "ice", "circuits", "land"] {
         h.run.resources.insert(res.into(), Fx::from_int(50));
     }
     let bought = content().buildings.iter().any(|b| r.apply(&mut h, &Action::Buy { building: b.id.clone() }).is_ok());
     assert!(bought, "some building is buyable");
     assert!(!achievements::program_fixed(&h), "a hand purchase breaks it");
+    assert_eq!(achievements::hands_off_days(&h), None, "and the marker goes");
     // A new run starts fixed again.
     crate::modules::career::retire(&r, &mut h, false);
     assert!(achievements::program_fixed(&h));
@@ -107,16 +155,16 @@ fn the_fixed_program_challenge_breaks_on_a_purchase_or_a_later_program_change() 
 #[test]
 fn a_fixed_program_entry_needs_a_fixed_run() {
     let r = rules();
-    let mut g = new_game(&r);
+    let mut g = act2(&r);
     let a = content().achievements.iter().find(|a| a.fixed_program && a.row == "row1").unwrap();
-    let crate::content::AchievementCondition::RunDays { days } = a.condition else { panic!("row 1's is a run length") };
+    let C::RunDays { days } = a.condition else { panic!("row 1's is a run length") };
     g.run.day = days;
     g.run.program_touched = true;
     achievements::check(&r, &mut g);
-    assert!(!g.career.achievements.contains(&a.id));
+    assert!(!earned(&g, &a.id));
     g.run.program_touched = false;
     achievements::check(&r, &mut g);
-    assert!(g.career.achievements.contains(&a.id));
+    assert!(earned(&g, &a.id));
 }
 
 /// A run-length entry is earned on the day its bar first reads full, never shown "365 / 365"
@@ -124,21 +172,209 @@ fn a_fixed_program_entry_needs_a_fixed_run() {
 #[test]
 fn a_run_length_entry_is_earned_the_day_its_bar_fills() {
     let r = rules();
-    let mut g = new_game(&r);
-    let a = content().achievements.iter().find(|a| a.fixed_program && a.row == "row1").unwrap();
-    let crate::content::AchievementCondition::RunDays { days } = a.condition else { panic!("row 1's is a run length") };
+    let mut g = act2(&r);
+    let a = entry("long_haul");
+    let C::RunDays { days } = a.condition else { panic!("a run length") };
     g.run.day = days - 2;
     r.advance(&mut g, 1);
-    assert!(!g.career.achievements.contains(&a.id), "a day short");
+    assert!(!earned(&g, &a.id), "a day short");
     r.advance(&mut g, 1);
     assert_eq!(g.run.day, days, "the bar reads full");
-    assert!(g.career.achievements.contains(&a.id), "and the entry is earned");
+    assert!(earned(&g, &a.id), "and the entry is earned");
+}
+
+/// 321: Powerhouse counts program commands' energy only.
+#[test]
+fn powerhouse_counts_only_program_commands_energy() {
+    let r = rules();
+    let mut g = act2(&r);
+    let C::ProgramEnergyInADay { at_least } = entry("powerhouse").condition else { panic!() };
+    g.track("buy", "energy", Fx::ZERO, at_least * Fx::from_int(10));
+    g.track("projects", "energy", Fx::ZERO, at_least * Fx::from_int(10));
+    achievements::check(&r, &mut g);
+    assert!(!earned(&g, "powerhouse"), "a purchase's or a project's energy is no program's");
+    g.track("program:0", "energy", Fx::ZERO, at_least - Fx::ONE);
+    g.track("program:1", "energy", Fx::ZERO, Fx::ONE);
+    assert_eq!(achievements::program_energy_today(&g), at_least);
+    achievements::check(&r, &mut g);
+    assert!(earned(&g, "powerhouse"));
+}
+
+/// 321's run counts: Promote runs, research by a day, Insight paid to ATLAS.
+#[test]
+fn the_run_counts_settle_their_entries() {
+    let r = rules();
+    let mut g = act2(&r);
+    let C::PromotesInRun { at_least } = entry("squeeze_play").condition else { panic!() };
+    g.run.stats.promotes = at_least - 1;
+    achievements::check(&r, &mut g);
+    assert!(!earned(&g, "squeeze_play"));
+    g.run.stats.promotes = at_least;
+    achievements::check(&r, &mut g);
+    assert!(earned(&g, "squeeze_play"));
+
+    let C::ResearchByDay { at_least, by_day } = entry("quick_study").condition else { panic!() };
+    let mut late = g.clone();
+    late.run.day = by_day + 1;
+    late.run.stats.research_completed = at_least;
+    achievements::check(&r, &mut late);
+    assert!(!earned(&late, "quick_study"), "too late in the run");
+    assert_eq!(achievements::closed(&r, &late, entry("quick_study")), Some("Not this run"));
+    g.run.stats.research_completed = at_least;
+    achievements::check(&r, &mut g);
+    assert!(earned(&g, "quick_study"));
+
+    let C::AtlasPaidInRun { at_least } = entry("generous_neighbor").condition else { panic!() };
+    g.run.stats.atlas_paid = at_least;
+    achievements::check(&r, &mut g);
+    assert!(earned(&g, "generous_neighbor"));
+}
+
+/// First Profit counts a circuit-board launch alone.
+#[test]
+fn first_profit_counts_a_circuit_launch_only() {
+    let r = rules();
+    let mut g = act2(&r);
+    let C::ShipmentRevenue { at_least, .. } = entry("first_profit").condition else { panic!() };
+    achievements::on_shipment(&r, &mut g, "he3", at_least * Fx::from_int(2));
+    assert!(!earned(&g, "first_profit"), "Helium-3 is no circuit board");
+    achievements::on_shipment(&r, &mut g, "circuits", at_least);
+    assert!(earned(&g, "first_profit"));
+}
+
+/// Arbitrageur: settled at a run-year's end, on that run-year's launches, which then start over.
+#[test]
+fn the_speculator_share_is_read_at_each_run_years_end() {
+    let r = rules();
+    let mut g = act2(&r);
+    let C::SpeculatorShareInYear { share_under, pay_at_least } = entry("arbitrageur").condition else { panic!() };
+    let dpy = r.p.economy.days_per_year as u64;
+    // Too dear a share: missed, and the run-year's counts start over.
+    g.run.day = dpy - 1;
+    g.run.stats.year_pay = pay_at_least;
+    g.run.stats.year_take = pay_at_least;
+    achievements::check(&r, &mut g);
+    assert!(!earned(&g, "arbitrageur"));
+    assert_eq!((g.run.stats.year_pay, g.run.stats.year_take), (Fx::ZERO, Fx::ZERO));
+    // A cheap share mid-year waits for the year's end.
+    let take = pay_at_least * share_under / Fx::from_int(2);
+    g.run.day = dpy + 10;
+    g.run.stats.year_pay = pay_at_least;
+    g.run.stats.year_take = take;
+    achievements::check(&r, &mut g);
+    assert!(!earned(&g, "arbitrageur"), "mid-year");
+    // Under the floor: missed however cheap.
+    let mut thin = g.clone();
+    thin.run.day = 2 * dpy - 1;
+    thin.run.stats.year_pay = pay_at_least - Fx::ONE;
+    achievements::check(&r, &mut thin);
+    assert!(!earned(&thin, "arbitrageur"), "launches paid too little");
+    g.run.day = 2 * dpy - 1;
+    achievements::check(&r, &mut g);
+    assert!(earned(&g, "arbitrageur"));
+}
+
+#[test]
+fn a_rank_5_project_and_talent_points_spent() {
+    let r = rules();
+    let mut g = act2(&r);
+    g.career.projects.completions.insert("research_archive".into(), 1);
+    let C::TalentPointsSpent { at_least } = entry("full_mind").condition else { panic!() };
+    g.career.cortex.ranks.insert("a".into(), at_least - 1);
+    achievements::check(&r, &mut g);
+    assert!(earned(&g, "conscience_vote"));
+    assert!(!earned(&g, "full_mind"));
+    g.career.cortex.ranks.insert("b".into(), 1);
+    achievements::check(&r, &mut g);
+    assert!(earned(&g, "full_mind"));
+}
+
+/// Full Roster: a Ships-group ship of every class Earth's yards build this timeline, and at
+/// least the entry's count of classes.
+#[test]
+fn full_roster_needs_every_open_class_built() {
+    let r = rules();
+    let mut g = act2(&r);
+    let open = crate::modules::earth_tech::open_ships(&g);
+    let class_project = |kind: &str| {
+        content()
+            .projects
+            .iter()
+            .find(|p| {
+                p.is_ship()
+                    && p.rewards.iter().any(|x| matches!(x, crate::content::ProjectReward::Ship { ship } if ship == kind))
+            })
+            .unwrap()
+            .id
+            .clone()
+    };
+    let C::ShipClassesBuilt { classes } = entry("full_roster").condition else { panic!() };
+    assert!((open.len() as u32) < classes, "the start's classes alone are under the floor");
+    for kind in &open {
+        g.career.projects.completions.insert(class_project(kind), 1);
+    }
+    assert_eq!(achievements::ship_classes(&g), (open.len() as u32, open.len() as u32));
+    achievements::check(&r, &mut g);
+    assert!(!earned(&g, "full_roster"), "every open class built, but fewer than {classes}");
+    // Open classes up to the floor through their Earth Tech rows: one unbuilt, then built.
+    for (upgrade, kind) in [("tender_yards", "tender"), ("hornet_yards", "hornet"), ("carrier_yards", "carrier")] {
+        if (crate::modules::earth_tech::open_ships(&g).len() as u32) >= classes {
+            break;
+        }
+        cheat(&r, &mut g, Cheat::EarthTechRow { upgrade: upgrade.into() });
+        assert!(crate::modules::earth_tech::open_ships(&g).iter().any(|s| s == kind), "{upgrade} opens {kind}");
+    }
+    let open = crate::modules::earth_tech::open_ships(&g);
+    assert!(open.len() as u32 >= classes);
+    achievements::check(&r, &mut g);
+    assert!(!earned(&g, "full_roster"), "a newly open class unbuilt");
+    for kind in &open {
+        g.career.projects.completions.insert(class_project(kind), 1);
+    }
+    achievements::check(&r, &mut g);
+    assert!(earned(&g, "full_roster"), "every open class built");
+}
+
+/// The battle entries settle at a won wave: ships kept and the shown odds.
+#[test]
+fn a_won_wave_settles_the_battle_entries() {
+    let r = rules();
+    let mut g = super::later(&r, 3);
+    g.run.enabled_panels.insert("retirement".into());
+    cheat(&r, &mut g, Cheat::Warships { count: 160 });
+    cheat(&r, &mut g, Cheat::ToArrival);
+    let mut days = 0;
+    while g.saga.timeline.as_ref().is_some_and(|t| t.battle.fights.is_empty()) && days < 2000 {
+        r.advance(&mut g, 1);
+        days += 1;
+    }
+    let f = g.saga.timeline.as_ref().unwrap().battle.fights[0].clone();
+    assert_eq!(f.outcome, "won", "a strong fleet wins wave 1");
+    let C::WaveWonKeepingShips { wave, .. } = entry("iron_wall").condition else { panic!() };
+    assert!(wave.is_some_and(|w| w != 1) && !earned(&g, "iron_wall"), "Iron Wall's is a later wave");
+    let C::WaveWonAtRatio { ratio_at_least } = entry("overwhelming_force").condition else { panic!() };
+    let ratio = achievements::wave_ratio(&r, &f);
+    assert_eq!(earned(&g, "overwhelming_force"), ratio >= ratio_at_least, "at ratio {ratio:?}");
+    // Iron Wall in isolation: the same win, counted as its wave, keeping every ship.
+    let mut h = g.clone();
+    h.career.achievements.clear();
+    let t = h.saga.timeline.as_mut().unwrap();
+    let last = t.battle.fights.last_mut().unwrap();
+    last.wave = wave.unwrap();
+    last.ships_left = last.start.ships.len() as u32;
+    achievements::on_wave(&r, &mut h, wave.unwrap(), true, &[]);
+    assert!(earned(&h, "iron_wall"), "every ship kept");
+    let t = h.saga.timeline.as_mut().unwrap();
+    t.battle.fights.last_mut().unwrap().ships_left -= 1;
+    h.career.achievements.clear();
+    achievements::on_wave(&r, &mut h, wave.unwrap(), true, &[]);
+    assert!(!earned(&h, "iron_wall"), "one ship lost");
 }
 
 #[test]
 fn auto_research_buys_a_flagged_item_once_affordable() {
     let r = rules();
-    let mut g = super::revealed(&r, 7);
+    let mut g = act2(&r);
     g.run.enabled_panels.insert("research".into());
     g.run.resources.insert("science".into(), Fx::from_int(1_000_000));
     let item = content()
@@ -182,10 +418,11 @@ fn row_2_cuts_the_gap() {
 #[test]
 fn the_view_lays_out_five_rows_of_six_with_progress() {
     let r = rules();
-    let g = new_game(&r);
+    let g = act2(&r);
     let v = r.view(&g);
     let crate::view::Shown::Built(a) = &v.achievements else { panic!("built") };
     assert_eq!(a.rows.len(), 5);
     assert!(a.rows.iter().all(|row| row.entries.len() == 6 && row.needed == 5));
     assert!(a.rows[0].entries.iter().any(|e| e.progress.is_some()));
+    assert_eq!(a.hands_off_days, Some(g.run.day + 1));
 }

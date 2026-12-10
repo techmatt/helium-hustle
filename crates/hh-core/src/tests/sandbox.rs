@@ -97,7 +97,7 @@ fn sandbox_counts_toward_no_record_but_achievements_count() {
     assert!(g.run.stats.credits_earned > run_credits, "the run's own totals still count");
 
     // 282 (Matt, Dec 7): cheats and the Sandbox run count toward achievements.
-    g.run.today.consumed.insert("energy".into(), Fx::from_int(101));
+    g.track("program:0", "energy", Fx::ZERO, Fx::from_int(100_000));
     achievements::check(&r, &mut g);
     assert!(g.career.achievements.contains("powerhouse"), "an achievement counts in Sandbox");
 }

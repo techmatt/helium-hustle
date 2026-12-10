@@ -56,8 +56,9 @@
 //  11. (Run before 5.) Story and Achievements: a new game played by the debug autopilot's
 //      quest steps to Friends in High Places (`qa_voice`; it never buys Programming: the program shows, the Programs tile doesn't); Story shows the Act 1 band, every finished beat
 //      lit, the active one glowing with its task, one "???" below and no achievements; a lit beat's click expands it (Reward line) and its Replay replays its modal; the
-//      Achievements tile shows every badge grouped by category. Shots story-qa_voice.png,
-//      achievements.png.
+//      Achievements tile shows the rule and no rows in Act 1, and from 2.1's checkpoint row 1
+//      of six and the hands-off marker (321). Shots story-qa_voice.png, achievements.png,
+//      achievements-act2.png.
 // Any uncaught page error fails the run.
 //   HH_URL      the page, required: a `vite preview` of a static build (TESTING.md)
 //   HH_BROWSER  a browser off the usual paths
@@ -1048,8 +1049,9 @@ async function numberBox(rows) {
  * lit with its picture's thumbnail, the active beat glowing with its task, one "???" below
  * it and no achievements or event texts; a finished beat's click expands it to its story
  * and its Reward line, and its Replay button replays its story modal.
- * The Achievements tile shows badges grouped by category. Then from 2.1's checkpoint (Act 2):
- * 2.a Full Cluster's completion popup shows its picture. Shots story-qa_voice.png, achievements.png,
+ * The Achievements tile shows the rule and no rows (321: earned from Act 2). Then from 2.1's
+ * checkpoint (Act 2): row 1 of six with the hands-off marker, and 2.a Full Cluster's completion
+ * popup shows its picture. Shots story-qa_voice.png, achievements.png, achievements-act2.png,
  * side-quest-banner.png. */
 async function storyView() {
   await debugMenu();
@@ -1161,13 +1163,9 @@ async function storyView() {
       rule: !!p.querySelector('[data-testid="achievements-rule"]'),
     };
   })()`);
-  // Each badge earned or unearned, its medal agreeing with its state.
-  check(ach.states === ach.medals && ach.rule, `badges show earned and unearned states, the row rule shown (${ach.states})`);
-  const rows = content('achievement_rows.json');
-  check(
-    ach.rows.length >= 1 && ach.rows[0] === `${rows[0].id}:6` && ach.rows.every((r) => r.endsWith(':6')) && ach.rewards === ach.rows.length,
-    `Achievements shows its rows of six, each with its reward: ${ach.rows.join(' ')}`,
-  );
+  // 321: achievements are earned from Act 2 on and row 1 reveals at Act 2's start, so Act 1
+  // shows the rule and no rows (checked again from 2.1's checkpoint below).
+  check(ach.rule && ach.rows.length === 0, `Act 1: the row rule and no rows (${ach.rows.join(' ')})`);
   await shot('achievements');
   // A side quest has no modal: its completion banner carries its picture. Full Cluster
   // (2.a, Act 2's since 288) opens with Act 2: from 2.1's checkpoint (toAct2), Complete all
@@ -1175,6 +1173,27 @@ async function storyView() {
   await evaluate(`window.__autoStory?.disconnect(); window.__autoStory = undefined`);
   await toAct2();
   await speed(0);
+  // Act 2: row 1 of six with its reward, each badge's medal agreeing with its state, and
+  // the hands-off marker (321) while the run's programs stay fixed.
+  await panel('achievements');
+  const ach2 = await evaluate(`(() => {
+    const p = document.querySelector('[data-panel="achievements"]');
+    return {
+      rows: [...p.querySelectorAll('[data-testid="achievement-row"]')].map((g) => g.dataset.row + ':' + g.querySelectorAll('[data-testid="badge"]').length),
+      states: [...p.querySelectorAll('[data-testid="badge"]')].map((b) => (b.classList.contains('is-earned') ? 'e' : 'u')).join(''),
+      rewards: [...p.querySelectorAll('.row-reward')].length,
+      medals: [...p.querySelectorAll('[data-testid="badge"] .badge-medal')].map((m) => (m.textContent === '★' ? 'e' : 'u')).join(''),
+      marker: p.querySelector('[data-testid="hands-off"]')?.textContent ?? '',
+    };
+  })()`);
+  const rows = content('achievement_rows.json');
+  check(ach2.states === ach2.medals, `badges show earned and unearned states (${ach2.states})`);
+  check(
+    ach2.rows.length >= 1 && ach2.rows[0] === `${rows[0].id}:6` && ach2.rows.every((r) => r.endsWith(':6')) && ach2.rewards === ach2.rows.length,
+    `Act 2: Achievements shows its rows of six, each with its reward: ${ach2.rows.join(' ')}`,
+  );
+  check(/^Hands off since day 1 \(\d+ days?\)$/.test(ach2.marker), `the hands-off marker (${ach2.marker})`);
+  await shot('achievements-act2');
   // The popup is read here, not clicked away (autoStory, back on since the Replay).
   await evaluate(`window.__autoStory?.disconnect(); window.__autoStory = undefined`);
   await completeResearch();

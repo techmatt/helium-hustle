@@ -64,18 +64,27 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
 - **Adversaries** (their Attention, the speculators, adversaries by act, the countdown, Threat Forecasting, ATLAS): [adversaries.md](adversaries.md) (split in 306).
 - **Achievements and real time (Matt, Dec 6; 273).** An achievement may use real (wall-clock)
   time only as a rare exception, to check automation.
-- **The achievements grid (Matt, Dec 7; 282).** Rows of 6; a row pays its reward with at most
-  one entry missing, a single entry gives nothing. Entries count whenever earned, whatever
-  the act (rows are a calibration order, not a gate), kept across every reset, never gating
-  the main quest; cheats and the Sandbox run count. A row appears at its stage, once any
-  entry of it is earned, or once about 4 of the row before are. Every entry: never what the
-  main quest delivers on its own, attemptable almost any time (day, run or timeline scope),
-  no luck, counting what is gained in the scope. Each row's first is a fixed program
-  challenge (no program edits, loadout loads or processor changes after the run's first day,
-  no hand purchases of buildings, research or land). No ideology rank cap. *Defaults (282):*
-  row 4's +1 talent point is a flat point in every timeline; row 2's gap cut 10%;
-  auto-research flags kept in the career; "fleet cost" in ship points; "final research in a
-  track" its last row. Rules: [rules/achievements.md](../rules/achievements.md).
+- **The achievements grid (Matt, Dec 7; 282; his Dec 9-10 set, 321).** Rows of 6; a row pays
+  its reward with at most one entry missing, a single entry gives nothing. Entries are earned
+  only from Act 2 on (321), then whenever earned, kept across every reset, never gating the
+  main quest; cheats and the Sandbox run count. Rows reveal at Act 2's start, Artificial
+  Cognition, Feed the Yards, Earth's Armada and Silence the Resonator (321), once any entry of
+  the row is earned, or once about 4 of the row before are; a shown row shows every entry.
+  Every entry a bit of a challenge: master or overdo one mechanic, never "never do X" (321);
+  never what the main quest delivers on its own, attemptable almost any time (day, run or
+  timeline scope), no luck, counting what is gained in the scope. Each
+  row's first is a fixed program challenge (no program edits, loadout loads or processor
+  changes after the run's first day, no hand purchases of buildings, research or land;
+  project funding and Earth Tech or Cortex picks allowed), with a hands-off marker on the
+  Achievements and Programs pages only, no locked mode (321). No ideology rank cap. Numbers
+  provisional from generalist reads; specialized-program calibration later (Matt, 321).
+  *Defaults (282):* row 4's +1 talent point is a flat point in every timeline; row 2's gap
+  cut 10%; auto-research flags kept in the career; "fleet cost" in ship points.
+  *Defaults (321):* Powerhouse counts program commands' energy only; Arbitrageur reads
+  run-years with a launch-pay floor; "field every class" is a Ships-group ship of each class
+  Earth builds (AEGIS no class); the battle entries Iron Wall (wave 2 won, no ship lost) and
+  Overwhelming Force (a wave won at a shown strength ratio; no odds entry: no luck); the marker reads "Hands off since day 1 (N days)"; kept ids keep a
+  save's earned status. Rules: [rules/achievements.md](../rules/achievements.md).
 - **Launches are the main income (Matt, Dec 9; 310, #10636, #10639).** Launches are 60%+ of a
   skilled player's credits (the Act 2 generalist's, speculators on and both counters played,
   up to each seed's first win). Reach it by cutting other income (Cloud Compute first: early-run

@@ -106,4 +106,11 @@ after it on spent seeds 4499-4522).
 4667-4738 (319's last read, on the refit threats (Earth's Armada reads them): the generalist
 4667-4714, the expert 4715-4738, `timelines --timelines 8 --json`).
 
-Next free: 4739
+4739-4794 (321's achievement calibration, tuning: the generalist 4739-4762 `timelines
+--timelines 6 --json`, the hands-off spec 4763-4774 and the expert 4775-4786 `--timelines
+4`, `handsfree --timelines 3 --trace` 4787-4794).
+
+4795-4818 (321's fresh confirming read on the frozen numbers: the generalist, `timelines
+--timelines 6 --json`).
+
+Next free: 4819

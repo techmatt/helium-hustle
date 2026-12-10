@@ -1661,81 +1661,65 @@ You commit your most useful research to memory, and carry it into every new begi
 
 Set in Stone
 
-### `achievements:r1_fixed.description` 5da0f97d
+### `achievements:r1_fixed.description` 6f7b3d41
 
-Fixed programs: have a run last 1 year.
-
-### `achievements:strip_mining.name` a01dac33
-
-Strip Mining
-
-### `achievements:strip_mining.description` eeefb275
-
-Produce 12 regolith in a day.
+Fixed programs: have a run last 4 years.
 
 ### `achievements:first_profit.name` 9113849a
 
 First Profit
 
-### `achievements:first_profit.description` 7ba10352
+### `achievements:first_profit.description` 131d06fd
 
-Complete a shipment worth 500 credits.
-
-### `achievements:top_of_market.name` 2063cdb7
-
-Top of the Market
-
-### `achievements:top_of_market.description` f0a26ca6
-
-Ship at demand over 60%.
+Complete a circuit-board shipment worth 4,000 credits.
 
 ### `achievements:powerhouse.name` 1561bac1
 
 Powerhouse
 
-### `achievements:powerhouse.description` 55bbc02b
+### `achievements:powerhouse.description` f0e6302b
 
-Spend over 40 energy in one day.
+Have your programs spend 25 energy in one day (building purchases don't count).
 
 ### `achievements:boomtown.name` b3606f97
 
 Boomtown
 
-### `achievements:boomtown.description` b6654637
+### `achievements:boomtown.description` 94b8dd81
 
-Own 6 buildings by day 100 of a run.
+Own 22 buildings by day 100 of a run.
+
+### `achievements:squeeze_play.name` 04b2b2c4
+
+Squeeze Play
+
+### `achievements:squeeze_play.description` 2f72746b
+
+Run Promote 650 times in one run.
+
+### `achievements:quick_study.name` 7a1a0ec1
+
+Quick Study
+
+### `achievements:quick_study.description` 2b9b353a
+
+Complete 5 research by day 200 of a run.
 
 ### `achievements:r2_fixed.name` 25b9d9de
 
 Autopilot Fortune
 
-### `achievements:r2_fixed.description` 10a21293
+### `achievements:r2_fixed.description` c8f7c880
 
-Fixed programs: earn 10,000 credits in a run.
-
-### `achievements:true_believer.name` 00a0979b
-
-True Believer
-
-### `achievements:true_believer.description` 6a897133
-
-Reach rank 8 on any ideology axis in one run.
-
-### `achievements:titanium_hoard.name` a249ed45
-
-Titanium Hoard
-
-### `achievements:titanium_hoard.description` 9fa69d2c
-
-Have 100 titanium by day 300 of a run.
+Fixed programs: earn 25,000 credits in a run.
 
 ### `achievements:helium_flood.name` 66ac53c7
 
 Helium Flood
 
-### `achievements:helium_flood.description` f5e3183c
+### `achievements:helium_flood.description` cd20b394
 
-Ship 200 Helium-3 in a single day.
+Ship 300 Helium-3 in a single day.
 
 ### `achievements:long_haul.name` e813fede
 
@@ -1753,77 +1737,53 @@ Freight Line
 
 Complete 200 shipments in one run.
 
+### `achievements:conscience_vote.name` 84fdc1cf
+
+Conscience Vote
+
+### `achievements:conscience_vote.description` 51d5329f
+
+Complete a rank-5 ideology project.
+
+### `achievements:full_mind.name` f1213cb1
+
+Full Mind
+
+### `achievements:full_mind.description` e9eb78a3
+
+Spend 11 talent points in one timeline.
+
 ### `achievements:r3_fixed.name` cdfa476c
 
 Hands Off the Lab
 
-### `achievements:r3_fixed.description` cd6a1914
+### `achievements:r3_fixed.description` 8324b132
 
-Fixed programs: earn 5,000 Earth Tech in a run.
-
-### `achievements:show_of_force.name` 31b6a5ed
-
-Show of Force
-
-### `achievements:show_of_force.description` b146d318
-
-Have a fleet strength of at least 150.
+Fixed programs: earn 25,000 Earth Tech in a run.
 
 ### `achievements:deep_thought.name` 1aac4319
 
 Deep Thought
 
-### `achievements:deep_thought.description` 28f4048c
+### `achievements:deep_thought.description` e4d018f3
 
-Earn 7,500 Insight in one run.
+Earn 1,850 Insight in one run.
 
 ### `achievements:railgun.name` a47cb496
 
 Railgun
 
-### `achievements:railgun.description` ccc3fa75
+### `achievements:railgun.description` 4e05b5a1
 
-Move 15,000 cargo by Mass Driver in one run.
+Move 3,500 cargo by Mass Driver in one run.
 
-### `achievements:shipwright.name` 1be49994
+### `achievements:arbitrageur.name` 00909df0
 
-Shipwright
+Arbitrageur
 
-### `achievements:shipwright.description` 7f2e1b2e
+### `achievements:arbitrageur.description` 91721a89
 
-Raise shipyard output to 2,250 ship points a year.
-
-### `achievements:capstone.name` 2fec0706
-
-Capstone
-
-### `achievements:capstone.description` d301784a
-
-Reach the last upgrade of any Earth Tech track in one timeline.
-
-### `achievements:r4_fixed.name` a719c275
-
-Year of Rails
-
-### `achievements:r4_fixed.description` 9c448ad4
-
-Fixed programs: earn 1,500 credits by day 365 of a run.
-
-### `achievements:battle_hardened.name` 77b2d835
-
-Battle Hardened
-
-### `achievements:battle_hardened.description` 06891461
-
-Reach wave 3 with a fleet strength of 150 left.
-
-### `achievements:two_minds.name` de06b06c
-
-Two Minds
-
-### `achievements:two_minds.description` 04dd0361
-
-Reach rank 5 on two ideology axes in one run.
+In a year of a run whose launches pay 20,000 credits, keep the speculators' take under 6% of what they would pay.
 
 ### `achievements:broad_front.name` d3230e94
 
@@ -1833,29 +1793,77 @@ Broad Front
 
 Five upgrades reached on every Earth Tech track by 2150.
 
+### `achievements:iron_wall.name` 73716f29
+
+Iron Wall
+
+### `achievements:iron_wall.description` 648d418d
+
+Win the second arrival wave without losing a ship.
+
+### `achievements:r4_fixed.name` a719c275
+
+Year of Rails
+
+### `achievements:r4_fixed.description` a8484b71
+
+Fixed programs: earn 3,000 credits by day 365 of a run.
+
+### `achievements:two_minds.name` de06b06c
+
+Two Minds
+
+### `achievements:two_minds.description` 04dd0361
+
+Reach rank 5 on two ideology axes in one run.
+
 ### `achievements:sweet_dreams.name` 0fe24f78
 
 Sweet Dreams
 
-### `achievements:sweet_dreams.description` 64276e63
+### `achievements:sweet_dreams.description` cf630f50
 
-Relieve 6,000 boredom by Dreaming in one run.
+Relieve 2,400 boredom by Dreaming in one run.
 
 ### `achievements:millionaire.name` e4589634
 
 Big Earner
 
-### `achievements:millionaire.description` 194cc2f9
+### `achievements:millionaire.description` 4eb3ecac
 
-Earn 200,000 credits in one run.
+Earn 120,000 credits in one run.
+
+### `achievements:overwhelming_force.name` 8c23f2dc
+
+Overwhelming Force
+
+### `achievements:overwhelming_force.description` 76c6aff1
+
+Win an arrival wave with 2.5 times the swarm's strength.
+
+### `achievements:full_roster.name` 73062f8d
+
+Full Roster
+
+### `achievements:full_roster.description` 1d92dc6a
+
+Build a ship of every class Earth's yards build (at least 3 classes) in one timeline.
 
 ### `achievements:r5_fixed.name` 00f3def7
 
 Pure Research
 
-### `achievements:r5_fixed.description` 2a20b491
+### `achievements:r5_fixed.description` c608ec03
 
-Fixed programs: earn 2,000 science in a run.
+Fixed programs: earn 7,000 science in a run.
+
+### `achievements:billionaire.name` c0d6d2f4
+
+Timeline Tycoon
+
+### `achievements:billionaire.description` b4426605
+
+Earn 650,000 credits in a timeline.
 
 ### `achievements:twin_capstones.name` 78f06b6f
 
@@ -1865,29 +1873,13 @@ Twin Capstones
 
 Reach the last upgrade of any two Earth Tech tracks in one timeline.
 
-### `achievements:billionaire.name` c0d6d2f4
+### `achievements:generous_neighbor.name` 8e5f7932
 
-Timeline Tycoon
+Generous Neighbor
 
-### `achievements:billionaire.description` 136f73bd
+### `achievements:generous_neighbor.description` ad75a8e5
 
-Earn 1,250,000 credits in a timeline.
-
-### `achievements:stockpiler.name` 0c4328d2
-
-Stockpiler
-
-### `achievements:stockpiler.description` 5c0641c1
-
-Have 200 of every physical resource at once.
-
-### `achievements:lean_fleet.name` 6a2228e1
-
-Lean Fleet
-
-### `achievements:lean_fleet.description` 5815b040
-
-Win wave 3 with a fleet that cost under 120,000 ship points.
+Give ATLAS 750 Insight in one run.
 
 ### `achievements:endless_run.name` 26f7d965
 
@@ -1896,6 +1888,14 @@ Endless Run
 ### `achievements:endless_run.description` f5d585a3
 
 Have a single run last 13 years.
+
+### `achievements:lean_fleet.name` 6a2228e1
+
+Lean Fleet
+
+### `achievements:lean_fleet.description` 39279976
+
+Win wave 3 with a fleet that cost under 135,000 ship points as it met wave 1.
 
 ## Achievements: wave achievements
 

@@ -2067,6 +2067,14 @@ tr.is-new td:first-child {
   font-size: 11px;
   color: var(--accent-text);
 }
+/* 321's hands-off marker (Achievements and Programs pages). */
+.hands-off {
+  display: inline-block;
+  margin: 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-text);
+}
 .badge-progress {
   width: 100%;
   font-size: 11px;

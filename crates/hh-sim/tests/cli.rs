@@ -136,16 +136,16 @@ fn grid(cmd: &str, agents: &str, extra: &[&str]) -> Vec<String> {
 /// all. `python scripts/set_pins.py` copies them from the test's `games.jsonl`.
 /// (The handsoff rows play only the author's runs: [`HANDSOFF_PIN`] pins its loadout.)
 const PINNED: &[(&str, u64, &str)] = &[
-    ("random", 1, "ea60530da765ebaf"),
-    ("random", 2, "fb4396c2766e3b24"),
-    ("greedy", 1, "213e9af6d664719f"),
-    ("greedy", 2, "4f025b85a8ea6962"),
-    ("author", 1, "b8e85e5cd11c3c52"),
-    ("author", 2, "3ef8c0c10e1862b6"),
-    ("casual", 1, "9798ab5a18b16ea7"),
-    ("casual", 2, "963f0bb7a4d1bc52"),
-    ("handsoff", 1, "12396ee86671e265"),
-    ("handsoff", 2, "f36fe454acfa5d6a"),
+    ("random", 1, "600ae1efc61002d6"),
+    ("random", 2, "4f83c4af4202b7e0"),
+    ("greedy", 1, "ba56832bc457f25e"),
+    ("greedy", 2, "906fe943a397e8ff"),
+    ("author", 1, "78895b8353028ee7"),
+    ("author", 2, "e54c8ba680174aa7"),
+    ("casual", 1, "f0ae704209f35d7f"),
+    ("casual", 2, "c7b386c73002d1dc"),
+    ("handsoff", 1, "73d710a00ce28bc9"),
+    ("handsoff", 2, "ff2f2126c25fcafa"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -308,7 +308,7 @@ fn the_full_view_plays_the_ladders_pinned_games() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "f94cd66a03f7cfb1";
+const HANDSOFF_PIN: &str = "aefc26b88ba3dd06";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]
@@ -490,7 +490,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// `python scripts/set_pins.py` copies the new one.
-const GENERALIST_PIN: &str = "bd6bc6a874c3bb48";
+const GENERALIST_PIN: &str = "789c54eb65ada9fe";
 
 #[test]
 fn the_generalist_is_pinned() {

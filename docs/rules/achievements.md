@@ -1,23 +1,26 @@
 # Achievements (module `achievements`, variant `grid`)
 
-The achievements grid (Matt's Dec 7 design; 282): rows of six entries. **A row pays its
-reward once at most `row_missing_allowed` (1) of its entries are missing**; a single entry
-gives nothing. Entries count whenever earned, in any act and any run: the rows are a
-calibration order, not a gate, and nothing in the main quest waits on them. Earned entries
-are kept across every retirement and timeline end. Cheats and the Sandbox run count (Matt,
-Dec 7; 282 reverses 256's default).
+The achievements grid (Matt's Dec 7 design, 282; his Dec 9-10 set, 321): rows of six
+entries. **A row pays its reward once at most `row_missing_allowed` (1) of its entries are
+missing**; a single entry gives nothing. **Entries are earned only from Act 2 on** (321), in
+any run of any timeline; nothing in the main quest waits on them. Earned entries are kept
+across every retirement and timeline end. Cheats and the Sandbox run count (Matt, Dec 7; 282
+reverses 256's default). Each entry asks the player to master or overdo one mechanic, never
+to avoid one (Matt, Dec 9-10).
 
 ## Rules
 
-**Earning.** An entry not yet earned is earned when its condition holds at a check, once a
-career; it is logged (`achievement`), and the first time its row pays the row is logged too
-(`achievement_row`). An entry id no longer in the content (an older save's) counts for nothing.
+**Earning.** In Act 1 (before the Deep Space Telescope, `career::act1`) no entry is earned,
+whatever holds. From Act 2 on, an entry not yet earned is earned when its condition holds at
+a check, once a career; it is logged (`achievement`), and the first time its row pays the row
+is logged too (`achievement_row`). An entry id no longer in the content (an older save's)
+counts for nothing.
 
-**Checks.** Every condition is checked at the day's step 13 ([the day](README.md#the-day)),
-after the clamp, the events and auto-research, and again after every launch (by a program's
-Launch command or the Launch action), all but `stockpile` and `stockpile_all` (a launch
-inside the day comes before the clamp). A launch's own pay and demand are read at the launch;
-an arrival wave's conditions when the wave is fought.
+**Checks.** Every condition a standing settles is checked at the day's step 13 ([the
+day](README.md#the-day)), after the clamp, the events and auto-research, and again after
+every launch (by a program's Launch command or the Launch action). A launch's own pay is read
+at the launch; a run-year's speculator share at the run-year's last day's step 13; an arrival
+wave's conditions when the wave is fought.
 
 **Scopes.** Each condition counts what was gained within its scope, never standing carried
 in from earlier runs: today's flows (from the day's step 1 to the check; a launch between
@@ -25,31 +28,33 @@ days counts toward the day just played), this run's totals, or this timeline's.
 
 | `condition` | Holds when |
 |---|---|
-| `produced_in_a_day` | today's production of `resource` (before caps) is at least `at_least` |
-| `consumed_in_a_day` | today's use of `resource` is strictly more than `more_than` |
+| `program_energy_in_a_day` | energy program commands used today (the `program:<n>` flows) is at least `at_least`; a building purchase's, a project's or the Mass Driver's energy is no command's |
 | `shipped_in_a_day` | cargo of `good` launched today (pads and the Mass Driver) is at least `at_least` |
-| `shipment_revenue` | at a launch: it paid at least `at_least` credits |
-| `shipment_demand` | at a launch: the good's demand just before it is strictly above `more_than` |
+| `shipment_revenue` | at a launch (of `good`, if given): it paid at least `at_least` credits |
 | `shipments_this_run` | this run's shipments reach `at_least` |
+| `promotes_in_run` | Promote commands run this run reach `at_least` |
+| `research_by_day` | research completed this run reaches `at_least` on or before the run's day `by_day` (auto-research counts) |
 | `run_days` | this run has lasted `days` days, the day being run counted (as a quest's `days_survived`: the check comes before the day's increment) |
 | `buildings_by_day` | buildings owned (bonus copies included) reach `at_least` on or before the run's day `by_day` |
-| `stockpile` | `resource` on hand after the clamp is at least `at_least` (on or before `by_day`, if given) |
-| `stockpile_all` | every one of `resources` is on hand at `at_least` at once |
 | `produced_in_run` | `resource` made this run (before caps, as the run's `produced` counts it) reaches `at_least` (on or before `by_day`, if given): credits, science, Insight, Earth Tech |
 | `dream_relief_in_run` | boredom Dream relieved this run reaches `at_least` |
 | `driver_cargo_in_run` | cargo the Mass Driver launched this run reaches `at_least` |
+| `atlas_paid_in_run` | Insight paid to ATLAS this run (his rate, taken from new Insight: [atlas.md](atlas.md)) reaches `at_least` |
+| `speculator_share_in_year` | at a run-year's end (its days 1 to `days_per_year`, then the next `days_per_year`): launches paid at least `pay_at_least` credits in it, and speculators took under `share_under` of what they would have paid with none (take ÷ (pay + take), the take as 310's `speculator_take` reckons it) |
 | `ideology_rank` | at least `axes` axes are at rank `rank` or more on what this run gained (the score now less the one carried in, ranked by the ideology's thresholds) |
+| `projects_completed` | any one of `projects` is completed in its scope (the rank-5 ideology projects are `timeline`) |
 | `credits_in_timeline` | this timeline's credits made (its record's count) reach `at_least` |
-| `fleet_strength` | Earth's fleet strength estimate ([arrival.md](arrival.md), *Fleet strength*) is at least `at_least` |
-| `shipyard_output` | shipyard output, Earth production's ship points a year ([production.md](production.md)), is at least `at_least` |
+| `talent_points_spent` | talent points held in the Cortex build reach `at_least` |
+| `ship_classes_built` | a Ships-group ship ([projects-ships.md](projects-ships.md)) has been built this timeline of every class Earth's yards build (`earth_builds`: Picket and Cutter, then each "-class" row held; AEGIS is no class), and there are at least `classes` of them |
 | `earth_tech_final` | at least `tracks` Earth Tech tracks have reached their last row this timeline |
 | `earth_tech_rows_by_year` | every Earth Tech track has reached `rows` rows, in a year up to `by_year` |
-| `wave_met_with_strength` | at an arrival wave: wave `wave` is met by a fleet whose strength estimate is at least `at_least` |
+| `wave_won_keeping_ships` | at an arrival wave won (wave `wave`, any wave if absent): at least `share_at_least` of the ships that met it are still alive |
+| `wave_won_at_ratio` | at an arrival wave won (any wave): its strength ratio as it began (Earth's estimate over the swarm's, the battle summary's: [arrival.md](arrival.md)) was at least `ratio_at_least` |
 | `wave_won_under_cost` | at an arrival wave: wave `wave` is won, by a fleet whose ships as they met wave 1 cost at most `cost_at_most` ship points (each type's battle `cost`) |
 
 Where each condition reads its quantity (the state field or module function: a map of where
-each measured quantity lives) is its arm of `achievements::standing`; the launch and wave
-conditions' are in `on_shipment` and `on_wave`.
+each measured quantity lives) is its arm of `achievements::standing`; the launch, run-year and
+wave conditions' are in `on_shipment`, `check` and `on_wave`.
 
 **The fixed program challenge** (an entry with `fixed_program`, each row's first): the
 entry holds only in a run whose programs stayed fixed. The run loses it, for the rest of the
@@ -58,10 +63,15 @@ after the run's first day (day 0), or on any hand purchase of a building, resear
 Project funding, Earth Tech and Cortex choices, launches, pad and Mass Driver settings,
 selling and switching buildings, and auto-research leave it.
 
+**The hands-off marker** (321): while a run still counts for the challenge, from Act 2 on,
+the Achievements and Programs pages (only those) show "Hands off since day 1 (N days)", N the
+run's days to the day being run (`achievements::hands_off_days`). There is no locked mode.
+
 **Rows.** A row shows on the Achievements view once its stage is reached (its `reveal`, a
-[visibility](README.md) condition: row 1 always, the later rows an Act 2 quest becoming active),
+[visibility](README.md) condition: row 1 Act 2's start, row 2 Artificial Cognition, row 3
+Feed the Yards, row 4 Earth's Armada, row 5 Silence the Resonator, each quest active or done),
 once any of its entries is earned, or once `reveal_after` (4) entries of the row before it
-are earned; the reveal is display only, entries count whether shown or not.
+are earned; the reveal is display only. A shown row shows every entry.
 
 **Rewards** (`reward` on the row), live from the moment the row pays, in every later run and
 timeline:
@@ -114,15 +124,15 @@ Conditions, rows and rewards are content (`content/achievements.json`, `content/
 
 ## Content
 
-`content/achievement_rows.json`: five rows (Act 1, three of Act 2, late Act 2), each with its
-`stage`, `reveal`, `reward` and `reward_description`. `content/achievements.json`: six
-entries a row, each with its `row`, one `condition` and a `description` (display text); the
-first of each row is its fixed program challenge. The entries' numbers and how the sim
-players reach them: `experiments/results/282_achievements_grid/`.
+`content/achievement_rows.json`: five rows, each with its `stage`, `reveal`, `reward` and
+`reward_description`. `content/achievements.json`: six entries a row (Matt's Dec 9-10 set,
+321), each with its `row`, one `condition` and a `description` (display text); the first of
+each row is its fixed program challenge. The entries' provisional numbers and how each was
+set: `experiments/results/321_achievements_overhaul/`.
 
-**Old saves.** The six achievements before 282 (Strip Mining, Silicon Valley, Powerhouse,
-First Profit, Bulk Shipper, Market Timer) are gone with their rewards (+10% regolith, +10%
-storage, two Batteries a run, +10% shipment pay, +10% cargo, a demand ceiling of 1.1). A
-save's earned ids stay in the career; the three the grid reuses by id, whose old condition
-was stricter than the new (`strip_mining`, `powerhouse`, `first_profit`), count, the others
-count for nothing.
+**Old saves.** Entries no longer in the set (282's Strip Mining, Top of the Market, True
+Believer, Titanium Hoard, Show of Force, Shipwright, Capstone, Battle Hardened and
+Stockpiler; the six before 282 but Powerhouse and First Profit) count for nothing. Ids kept
+across the change (Set in Stone and the other fixed entries, First Profit, Powerhouse,
+Boomtown, the run, Insight, cargo, Dream, credit and Earth Tech entries) keep a save's earned
+status, though some bars changed.
