@@ -116,13 +116,15 @@ fn grid(cmd: &str, agents: &str, extra: &[&str]) -> Vec<String> {
         agents.into(),
         "--humans".into(),
         "mixed".into(),
-        "--seeds".into(),
-        "2".into(),
         "--retirements".into(),
         "2".into(),
         "--max-ticks".into(),
         "12000".into(),
     ];
+    // A trace plays one career (its first seed, or each seed `--seeds` names: P1, 311).
+    if cmd != "trace" {
+        a.extend(["--seeds".into(), "2".into()]);
+    }
     a.extend(extra.iter().map(|s| s.to_string()));
     a
 }
@@ -306,7 +308,7 @@ fn the_full_view_plays_the_ladders_pinned_games() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "8528071484861a57";
+const HANDSOFF_PIN: &str = "56d77c4578413390";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]
@@ -440,7 +442,7 @@ fn the_planners_model_holds_all_content() {
 #[test]
 fn the_planner_under_the_author_and_the_reference_opening_play() {
     let econ = hh_sim::agents::expert(Some(1));
-    let out = run(&grid("trace", &econ, &["--seeds", "1", "--max-ticks", "150"])).unwrap();
+    let out = run(&grid("trace", &econ, &["--max-ticks", "150"])).unwrap();
     assert!(out.contains("replay ok"), "{out}");
     assert!(
         out.contains("goal qpower_boot_sequence") && out.contains("strategy {spare steps"),
@@ -448,12 +450,11 @@ fn the_planner_under_the_author_and_the_reference_opening_play() {
     );
     assert!(out.contains("solar_panel"), "it buys the quest's Solar Panel: {out}");
     // The tools-off player (191): the same spec with its boredom tool and Promote off.
-    let out =
-        run(&grid("trace", &format!("{econ},tool=0,promote=0"), &["--seeds", "1", "--max-ticks", "150"])).unwrap();
+    let out = run(&grid("trace", &format!("{econ},tool=0,promote=0"), &["--max-ticks", "150"])).unwrap();
     assert!(out.contains("replay ok") && out.contains("goal qpower_boot_sequence"), "{out}");
     let reference = hh_sim::axes::REFERENCE_SPEC
         .replace("configs/sim/reference_opening.json", &root("configs/sim/reference_opening.json"));
-    let out = run(&grid("trace", &reference, &["--seeds", "1", "--max-ticks", "700"])).unwrap();
+    let out = run(&grid("trace", &reference, &["--max-ticks", "700"])).unwrap();
     assert!(out.contains("replay ok"), "{out}");
     for off in ["data_center x", "research_lab x", "fabricator x", "storage_depot x"] {
         assert!(!out.contains(&format!("bought {off}")), "the reference opening bought off its script ({off}): {out}");
@@ -632,6 +633,20 @@ fn gates_lists_what_each_quest_opens() {
 fn help_prints_the_usage() {
     for h in ["--help", "-h", "help"] {
         assert!(run(&[h.to_string()]).unwrap().starts_with("usage:"));
+    }
+}
+
+/// P1 (311): `trace --seeds` names the seeds to trace, each in turn as `--first-seed` would
+/// (it was a count, ignored, and seed 1 played).
+#[test]
+fn trace_seeds_traces_each_seed_named() {
+    let one = |extra: &[&str]| run(&grid("trace", "author", &[&["--max-ticks", "60"], extra].concat())).unwrap();
+    // (Act 1's first 60 days play alike on every seed: the equality with `--first-seed` is the check.)
+    assert_eq!(one(&["--seeds", "3"]), one(&["--first-seed", "3"]));
+    let both = one(&["--seeds", "1,3"]);
+    assert_eq!(both, format!("== seed 1 ==\n{}== seed 3 ==\n{}", one(&[]), one(&["--seeds", "3"])));
+    for extra in [&["--seeds", "3", "--first-seed", "3"][..], &["--seeds", "x"], &["--seeds", "1", "--seeds", "2"]] {
+        assert!(matches!(run(&grid("trace", "author", extra)), Err(Fail::Usage(_))), "{extra:?}");
     }
 }
 

@@ -13,8 +13,9 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   Blocks is the block editor, controls minimal (add, drag, indent, delete, number fields).
   *Defaults (071):* the mode is a browser preference (localStorage), not game state; Blocks
   edits apply at once (as the right column), Text on Apply or leaving; a Blocks row is
-  selected by a click; a note's text is a field; a panel `if` goes after the selected
-  row's whole block, so it never takes lines below into its body.
+  selected by a click; a note's text is a field; a panel `if` or `while` goes below the
+  selected row at its indent (311; before, after the row's whole block), so it never takes
+  lines below into its body.
   *No hint text (073):* the view carries no lines explaining unlocks or nudging the player
   (no unlock hint, no how-to line in either mode, no empty-program hint); the rules they
   described stand. A Blocks number field selects its text on a click or focus, and a drag
@@ -36,11 +37,12 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   search; a click adds a line in Text, a block in Blocks, below the caret's or selected
   row): Commands; Build; Pads; Buildings on/off; Research and projects; Programs;
   Control flow (one `if <reading> > 0` per reading on offer, a per-thing gauge's things one
-  entry with a dropdown since 295, `else` only where legal at the cursor, `#`). Only what the player can use right now: nothing locked
+  entry with a dropdown since 295, one `while credits < 1000` since 311, `else` only where legal at the cursor, `#`). Only what the player can use right now: nothing locked
   (no amber entries; 2026-11-23, replacing 070's amber default). Hover: the live card of the Commands / Buildings panel. Click: a new row below
   the cursor's line with its indent, cursor moved there; an `if` adds an empty indented line
-  with the cursor on it; number slots 1, `up to N` owned + 1. *Defaults (070):* `if` and
-  `else` go in unindented (they can't be indented) and `else` gets a body line too; an
+  with the cursor on it; number slots 1, `up to N` owned + 1. *Defaults (070, 311):* `if` and
+  `while` go in at the cursor line's indent (one deeper under a block line; blocks nest since
+  311), `else` at its `if`'s (the deepest that reads), and each gets a body line too; an
   empty cursor line is filled in place; research and project entries hover their panels'
   cards. *Defaults (293):* Buildings on/off lists `run <building> <count running now>` per
   owned building with upkeep; a **Timeline** group holds `set mass driver` per traded good

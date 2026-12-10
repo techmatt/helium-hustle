@@ -72,8 +72,12 @@ list), the web
 `program_text.rs` (`op_text`, `parse_op`), the web `Op` (`engine.ts`), `ui/ProgramLogic.tsx`
 (`lineText`, `LogicBody`, `AddLogic`), `ui/ProgramLines.tsx`'s row (both the right column and
 the Programs view's Blocks mode), `ui/programEdit.ts` (the block shape, with its
-checks in `web/scripts/unit.mjs`), the run gutter (`ui/Gutter.tsx` `entryStatus`), and
-`docs/rules/programs.md`.
+checks in `web/scripts/unit.mjs`, whose `lines()` helper writes the kinds it knows), the run
+gutter (`ui/Gutter.tsx` `entryStatus`, `ifFired` for a line reading a condition), and
+`docs/rules/programs.md`. A block line (311's `while`) also touches the interpreter's block
+walks (`body_end`, `whiles_around`, `jump_body`), `Entry::opens_block`, and the sim's hand-walked
+blocks: `crates/hh-sim/src/handsfree.rs` (`hand_actions`) and `agents/handsoff.rs`
+(`without_researched`).
 
 **A new comparison** touches `state::Cmp` (`symbol`), `program_text.rs` (`clause`'s
 `cmp_of`), `programs/interpreter.rs` (`clause_holds`), the comparison loop in `crates/hh-core/src/tests/logic.rs`,

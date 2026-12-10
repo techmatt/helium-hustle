@@ -16,7 +16,7 @@ assignments are cut from the last program first. A processor gained mid-run (a n
 Center) starts unassigned. Each day at most the processors resource (economy.md: 1 per
 *working*, upkeep-paid Data Center) runs: when fewer work than are assigned, the shortfall
 comes off the last programs first for that day, and their assignments stay. So a program
-takes one step a day per running processor, and a false `if` costs a step as a bare line does.
+takes one step a day per running processor, and a false `if` or `while` costs a step as a bare line does.
 
 **Instructions** (`state::Op`; flat, `<verb> <target> [amount]`: docs/rulings/programs.md). Every line
 but the two text lines, `else` and locked ones (*Locked lines*) costs a processor step, with something
@@ -31,14 +31,27 @@ to do or not:
 | a verb | `act` (`verb`, `target`, `tab`, `amount`) | [programs-verbs.md](programs-verbs.md). |
 | `if <condition>` | `if` (`when`) | Its step, nothing else; it never fails. Checked once, when the pointer reaches it. True: the pointer moves into its body, which then runs whole, whatever the condition does meanwhile. False: the pointer jumps past the whole body at once, however long, into its `else`'s body when one follows. |
 | `else` | `else` | **Free**, no outcome: its `if` decides. Reached from the `if`'s body (it was true), the pointer passes it and jumps its body. |
+| `while <condition>` | `while` (`when`) | Its step when the pointer reaches it; it never fails (311). False: the pointer jumps past its whole body. True: into its body, which loops (*Loops*, below). An empty body is a wait: while true the pointer stays on the `while`, a step each. |
 | `# <text>` | `note` (`text`) | **Free**, never runs, no outcome: a comment kept with the program. |
 | a line that doesn't read | `unparsed` (`text`) | **Free**, never runs, no outcome: a Text-mode line kept as written until fixed (*Text form*). |
 
-**Blocks.** A line may be `indented`: it is in the body of the `if` or `else` above it. One
-level only: an `if` or `else` is never indented (no nesting, no `else if`), and an indented
-line must follow an `if`, an `else` or another indented line. An `else` follows an `if` or
-its body directly (an empty body is fine), one per `if`. Any other line (a note too) may sit
-in a body.
+**Blocks** (nested since 311). A line has a `depth`: 0 at the top, one more than the `if`,
+`else` or `while` whose body holds it (the lines below a block line, one deeper). A line sits
+at most one deeper than a block line above it, else no deeper than the line above. Blocks nest
+to any depth (the line count bounds them). An `else` stands at its `if`'s depth, directly after
+that `if` or its body (an empty body is fine), one per `if`; no `else if` (an `if` indented
+under the `else` says it), and a `while` takes none. Any line (a note too) may sit in a body.
+
+**Loops** (311). Inside a `while`'s body, after every step taken there (an `Nx` line's each run;
+a line that fails or is done still takes its step) each `while` around the line is checked
+again, outermost first: the first false one sends the pointer to the line after its body (the
+`while`s inside it are left with it, an `Nx` pass cut short). Still true at the body's end, the
+pointer goes back to the body's first line, not to the `while` line (free: no step). Free lines
+check nothing until one would go round, which checks the `while`s too, so a body of free lines
+(locked or notes) idles while its `while` holds and ends when it turns false. A loop that never
+ends is the player's to fix: the tab's status light shows a ↻ and its hover `looping: while
+<condition> (line N)` on any day a body went round or an empty body waited
+(`StepTally.looped`, the view's `looping`).
 
 **Verbs** (`act` lines; `state::Verb`): each verb, when it is done, and Bootstrap's lines:
 [programs-verbs.md](programs-verbs.md).
@@ -58,8 +71,8 @@ processors unchanged. A saved program keeps every line, locked, note and unparse
 
 **Locked lines.** A line whose need this run hasn't met is kept, never refused, by
 `set_program`, a loadout or the `load` verb; when run it is passed over free, like a note (a
-locked `if` with its whole body and its `else`'s), and runs once unlocked (`programs::locked`; the view's per-line `locked` says why). Needs: program
-logic (every line but a command), `if`'s flag (an `else` too: no flag of its own), a researched reading's research, the fund
+locked `if` with its whole body and its `else`'s, a locked `while` with its body), and runs once unlocked (`programs::locked`; the view's per-line `locked` says why). Needs: program
+logic (every line but a command), `if`'s flag (an `else` and a `while` too: no flag of their own), a researched reading's research, the fund
 verb's switch, Bootstrap (`focus`, `pick`, `send science`, `load cortex`, the readings Run
 number and Timeline, any `%`), and the line's command, building (`build`, `run`; the Mass
 Driver for `set mass driver`), research item (shown) or project (open to funding).
@@ -68,17 +81,19 @@ Driver for `set mass driver`), research item (shown) or project (open to funding
 the first day `logic_unlock_processors` processors work, as programs start to run. `if` also
 needs its own flag (draft): `logic_if`, the Conditional Logic project's `flag` reward, held
 while it counts as completed ([projects.md](projects.md)): a `forever` project since 278, so
-for good once done. A loaded `if`
+for good once done. `while` opens with it (311). A loaded `if` or `while`
 not open is locked (*Locked lines*). The view's `if_open` says whether it is open.
 
 **Running** (each day): programs in order; each running processor of a program takes one
-step from the shared pointer. A step passes over free lines (notes, unparsed and locked lines; a locked `if` with its
-body and its `else`'s; an `else` with its body) until it reaches a line that costs it: that line runs once and the pointer advances
+step from the shared pointer, one after another: a program's processors share one pointer
+(`Program.entry` and `step`), so several on a program play it as one processor taking that many
+steps, through a `while` too (311). A step passes over free lines (notes, unparsed and locked lines; a locked `if` with its
+body and its `else`'s; a locked `while` with its body; an `else` with its body) until it reaches a line that costs it: that line runs once and the pointer advances
 whatever the outcome (ran, skipped, failed or done): a command line's run count rises and,
-at its `count`, the pointer moves on; an `if` moves into its body, or past it (into an `else`'s body); any other line moves on at once. The pointer wraps from the last line to the first. A step that passes as
+at its `count`, the pointer moves on; an `if` moves into its body, or past it (into an `else`'s body); a `while` likewise (no `else`); any other line moves on at once; then *Loops* applies. The pointer wraps from the last line to the first. A step that passes as
 many free lines as the program has (one loop) idles.
 An empty program does nothing. Each line's outcome today (`state::LineOutcome`; a false
-`if`'s body, and a passed `else`'s, `jumped` unless it ran earlier that day) is display only. A failed `build` or
+`if`'s or `while`'s body, and a passed `else`'s, `jumped` unless it ran earlier that day) is display only. A failed `build` or
 `buy land` notes what it was short of, as a command does (a price past its cap: that storage).
 
 **Commands.** What one execution of a command does (*Running a command*), overclocks and
@@ -88,7 +103,7 @@ when a command is visible: [commands.md](commands.md).
 
 | Action | Refused when |
 |---|---|
-| `set_program {program, entries}` | more than `max_entries` lines; an unknown command, building or resource; a `count` or `up_to` of 0; an indented line with no `if`, `else` or body line above it; an indented `if` or `else`; an `else` not after an `if` or its body, or a second one; a reading of the wrong kind for its resource ([programs-readings.md](programs-readings.md)); a verb with an unknown or missing target (`load`: a blank name; one no loadout has fails when run), a tab or amount it doesn't take or lacks, an amount of 0 (but `assign_processors`, `fund`, `run` and `send_science`), `set_pads ... all`, `run` with no amount, `send_science` off `funnel_step`'s steps, past 100 or `all`; a `%` of 0 or on a reading other than run day, run number and timeline; a note or unparsed text over `line_text_max` characters or with a line break; or no such program. Never on what this run has unlocked (*Locked lines*) |
+| `set_program {program, entries}` | more than `max_entries` lines; an unknown command, building or resource; a `count` or `up_to` of 0; a line deeper than *Blocks* allows; an `else` not at the depth of an `if` it follows (directly or after its body), a second one, or after a `while`; a reading of the wrong kind for its resource ([programs-readings.md](programs-readings.md)); a verb with an unknown or missing target (`load`: a blank name; one no loadout has fails when run), a tab or amount it doesn't take or lacks, an amount of 0 (but `assign_processors`, `fund`, `run` and `send_science`), `set_pads ... all`, `run` with no amount, `send_science` off `funnel_step`'s steps, past 100 or `all`; a `%` of 0 or on a reading other than run day, run number and timeline; a note or unparsed text over `line_text_max` characters or with a line break; or no such program. Never on what this run has unlocked (*Locked lines*) |
 | `edit_program {program, entries, from}` | what `set_program` refuses; `from` not one per line, or naming an old line out of range or twice |
 | `set_processors {program, processors}` | no such program, or the other programs' processors plus this number exceed what the active Data Centers grant |
 | `save_loadout {program, slot, name}` (`slot` null: a new slot) | no such program or slot; an empty program; a blank or overlong name; a new slot with the library full |
@@ -99,7 +114,8 @@ when a command is visible: [commands.md](commands.md).
 `set_program` (the UI's Reset) and a load restart the pointer at the top. `edit_program`
 (`from[j]`: new line `j`'s old line, null if new) keeps it on its instruction; a deleted line's
 pointer goes to the line after the last kept one above (wrapping). Repeat records and
-today's outcomes move with their lines. A body line carries `"indented": true`.
+today's outcomes move with their lines. A body line carries `"depth": N` (left out at 0; a line
+saved before 311 with `"indented": true` reads as depth 1).
 
 ## Text form
 

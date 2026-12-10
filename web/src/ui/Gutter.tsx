@@ -112,7 +112,7 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   // A `pick` whose row isn't reached does nothing and moves on (293): gray, not trouble.
   const skipped = e.op === 'act' && e.verb === 'pick' ? "skipped: its row isn't reached yet" : 'skipped: its output would pass its cap';
   const note = dot === 'failed' ? (short ? `failed: ${shortText(v, short)}` : 'failed') : outcome === 'skipped' ? skipped : null;
-  const fired = e.op === 'if' ? ifFired(program, j) : null;
+  const fired = e.op === 'if' || e.op === 'while' ? ifFired(program, j) : null;
   const repeat = e.op === 'command' && e.count > 1 ? repeatOf(p, j, e.count) : null;
   // Done (293: a verb whose goal already holds) reads apart from ran in its title.
   const title = note ?? (outcome === 'done' ? DONE_TITLE : DOT_TITLE[dot]);

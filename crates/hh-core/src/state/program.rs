@@ -12,10 +12,10 @@ pub fn slot_letter(i: u32) -> String {
     }
 }
 
-/// One line of a program: an instruction, and whether it sits in the body of
-/// the `if` or `else` above it (one level: a body can't hold another `if`).
-/// JSON: `{"op": "command", "command": "idle", "count": 1}`, with
-/// `"indented": true` for a body line.
+/// One line of a program: an instruction, and its `depth`: 0 at the top level, one more
+/// than its block's line in the body of an `if`, `else` or `while` (311: blocks nest).
+/// JSON: `{"op": "command", "command": "idle", "count": 1}`, with `"depth": 2` for a line
+/// two blocks deep. A line saved before 311 with `"indented": true` reads as depth 1.
 ///
 /// A saved line this build can't read (293: a removed verb, `pause` or `resume`) loads as
 /// an `unparsed` line holding its words, so the rest of its program and the library still
@@ -24,8 +24,8 @@ pub fn slot_letter(i: u32) -> String {
 pub struct Entry {
     #[serde(flatten)]
     pub op: Op,
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub indented: bool,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub depth: u8,
 }
 
 /// The form an `Entry` is stored in; [`Entry`]'s `Deserialize` falls back from it.
@@ -34,14 +34,26 @@ struct StoredEntry {
     #[serde(flatten)]
     op: Op,
     #[serde(default)]
+    depth: u8,
+    /// Before 311: a body line (depth 1).
+    #[serde(default)]
     indented: bool,
+}
+
+/// A stored line's depth: its `depth`, or 1 for a line saved before 311 as `indented`.
+fn stored_depth(depth: u8, indented: bool) -> u8 {
+    if indented {
+        depth.max(1)
+    } else {
+        depth
+    }
 }
 
 impl<'de> Deserialize<'de> for Entry {
     fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Entry, D::Error> {
         let v = serde_json::Value::deserialize(d)?;
         let first = match serde_json::from_value::<StoredEntry>(v.clone()) {
-            Ok(e) => return Ok(Entry { op: e.op, indented: e.indented }),
+            Ok(e) => return Ok(Entry { op: e.op, depth: stored_depth(e.depth, e.indented) }),
             Err(e) => e,
         };
         // Only a verb line whose verb is gone (293: `pause`, `resume`) falls back to its
@@ -75,14 +87,15 @@ impl<'de> Deserialize<'de> for Entry {
         // Its own words: a verb, a target and an amount, as short as the line was.
         let text = words.join(" ");
         let indented = o.get("indented").and_then(|x| x.as_bool()).unwrap_or(false);
-        Ok(Entry { op: Op::Unparsed { text }, indented })
+        let depth = o.get("depth").and_then(|x| x.as_u64()).map_or(0, |d| d.min(u8::MAX as u64) as u8);
+        Ok(Entry { op: Op::Unparsed { text }, depth: stored_depth(depth, indented) })
     }
 }
 
 impl Entry {
     /// A top-level line.
     pub fn new(op: Op) -> Entry {
-        Entry { op, indented: false }
+        Entry { op, depth: 0 }
     }
 
     /// A top-level command line run `count` times before moving on.
@@ -90,10 +103,20 @@ impl Entry {
         Entry::new(Op::Command { command: command.to_string(), count })
     }
 
-    /// The same instruction in the body of the `if` above.
+    /// The same instruction one block deeper (in the body of the block line above).
     pub fn indent(mut self) -> Entry {
-        self.indented = true;
+        self.depth += 1;
         self
+    }
+
+    /// In some block's body.
+    pub fn indented(&self) -> bool {
+        self.depth > 0
+    }
+
+    /// An `if`, `else` or `while`: the lines below it one deeper are its body.
+    pub fn opens_block(&self) -> bool {
+        matches!(self.op, Op::If { .. } | Op::Else {} | Op::While { .. })
     }
 
     /// The command this line runs, if it is a command line.
@@ -121,6 +144,7 @@ impl Entry {
             Op::BuyLand {} => "buy land".to_string(),
             Op::If { when } => format!("if {}", when.describe()),
             Op::Else {} => "else".to_string(),
+            Op::While { when } => format!("while {}", when.describe()),
             Op::Act { verb, target, tab, amount } => {
                 let mut t =
                     serde_json::to_value(verb).ok().and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default();
@@ -140,11 +164,7 @@ impl Entry {
             Op::Note { text } => format!("# {text}"),
             Op::Unparsed { text } => format!("unparsed: {text}"),
         };
-        if self.indented {
-            format!("> {text}")
-        } else {
-            text
-        }
+        format!("{}{text}", "> ".repeat(self.depth as usize))
     }
 }
 
@@ -213,6 +233,11 @@ pub enum Op {
     /// lines below run when that `if` was false. Reached from the `if`'s body,
     /// the pointer jumps past its own body. A struct variant, so a stray key is refused.
     Else {},
+    /// (311) A processor step when the pointer reaches it. False: the pointer jumps past
+    /// its body. True: into its body, which loops: after each step taken in it the
+    /// condition is checked again (false: past the body), and from the body's end the
+    /// pointer goes back to its first line. An empty body waits on the `while` line.
+    While { when: Condition },
     /// `<verb> <target> [amount]` (a processor step;
     /// docs/rules/programs-verbs.md). The target slot is typed by the verb: `target` a building,
     /// good, research item or saved program's name, `tab` a program (0-based).

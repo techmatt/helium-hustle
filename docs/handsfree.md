@@ -55,10 +55,12 @@ blanks not counted) beside it: a slightly worse set that is 20% shorter is proba
 better one. When nothing wins, the measure is the fleet against the waves: the mean wave-1
 ratio (1.0 is an even fight), waves won and how far the arrival got.
 
-**Where it stands (296):** the shipped set (30 lines, three programs) destroys the
-mothership in timeline 2 on every tuning seed (1-6): fleet ~500 at the arrival and wave-1
-~2.4 in timeline 2, against the generalist's ~160 and ~0.9 with no win in 8. Fresh-seed
-figures and what makes the difference: the results write-up.
+**Where it stands (311, rules 115):** the shipped set (31 lines, three programs) wins in no
+timeline of 8 on seeds 1-6 or 4351-4362 (score 9.00): fleet ~123 at the arrival, wave-1
+~×0.67. 296's set destroyed the mothership in timeline 2 (fleet ~500, wave-1 ~2.4); it
+plays the same now (score 9.00, `experiments/results/311_while_loops/`): commands' credits
+pay less since 310, and the set has not been retuned. 296's figures and what made the
+difference: its results write-up.
 
 ## The player
 
@@ -106,7 +108,7 @@ One file per saved program. The file's stem is its name (`load economy into 1` n
 - `@startup` marks the hypervisor; a set has exactly one.
 - `@cortex a, b#1, ...` saves a Cortex setup beside the program (talent ids, `#n` a pick).
 - Every other line is a program line in the game's text form (docs/rules/programs-text.md),
-  indented under an `if` or `else`.
+  indented under an `if`, `else` or `while` (blocks nest: two spaces a level).
 
 ## Improving them
 
@@ -131,13 +133,15 @@ Lessons from 294's and 296's passes, all still true of the rules:
   A run start puts every processor on Program A, so the hypervisor sets A to 1 before
   giving the earner the rest.
 - **Steps are the economy.** Every line costs a step, done or not. Earn first while nothing
-  is affordable (`if credits < 3000` with a big repeat) in a tab of its own.
+  is affordable (311: `while credits < 3000`, where 296 used `if` with a big repeat) in a tab
+  of its own.
 - **Proving Grounds carry the fleet.** Built to 12 a run while energy allows (runs 1-7), their
   Earth Tech takes Industry to its capstone (shipyards x1.5) and Aerospace to row 12,
   which opens AEGIS. `research cheapest` late in the run is the only line that reaches
   their charter.
 - **Focus by run number:** Industry first, Aerospace from run 5.
-- **Insight early:** the earner's `10x introspect` each pass (5 or 20 cost fleet) gives
+- **Insight early:** the earner's Introspect (296: `10x` a pass, 5 or 20 cost fleet; 311:
+  `while credits >= 3000`, the same score) gives
   timeline 1 the Insight record whose 0.2 carry pays timeline 2's points. A separate
   Introspect tab works as well if it gets 4 processors in timeline 1; the same turn in
   timeline 2 pushed the win to timeline 3.

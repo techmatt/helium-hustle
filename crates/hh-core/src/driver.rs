@@ -256,7 +256,7 @@ pub fn script_step(s: &mut Session, allowed: &Allowed) {
             .into_iter()
             .filter(|e| !matches!(e.op, Op::If { .. }))
             .map(|mut e| {
-                e.indented = false;
+                e.depth = 0;
                 e
             })
             .collect()

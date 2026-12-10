@@ -88,7 +88,8 @@ fn play(first: u64, count: u64, args: &[String], threads: usize) -> Result<Strin
             for c in played {
                 let mut c = c?;
                 c.wall_s = 0.0;
-                let mut rec = Record { seed: c.seed, cmd, text: None, score: None, cap: None, length: None, career: None };
+                let mut rec =
+                    Record { seed: c.seed, cmd, text: None, score: None, cap: None, length: None, career: None };
                 if r.json {
                     rec.career = Some(c);
                 } else {
@@ -207,7 +208,8 @@ pub fn cli(args: &[String]) -> Result<String, Fail> {
     let mut rest = Vec::new();
     let mut it = args.iter().enumerate();
     while let Some((i, a)) = it.next() {
-        let mut val = || it.next().map(|(_, v)| v.clone()).ok_or_else(|| Fail::Usage(format!("farm: {a} needs a value")));
+        let mut val =
+            || it.next().map(|(_, v)| v.clone()).ok_or_else(|| Fail::Usage(format!("farm: {a} needs a value")));
         let num = |v: String| v.parse::<u64>().map_err(|_| Fail::Usage(format!("farm: {a}: not a number: {v}")));
         // Before the read's name only, so its own options pass through.
         if !rest.is_empty() && !own.contains(&Some(i)) {
@@ -313,7 +315,11 @@ mod tests {
             })
         };
         let text = format!("{}{}", rec(1, 2), rec(2, 9));
-        for bad in [format!("{}{}", rec(1, 2), rec(1, 2)), format!("{}{}", rec(2, 2), rec(1, 2)), format!("{}{}", rec(1, 2), rec(3, 2))] {
+        for bad in [
+            format!("{}{}", rec(1, 2), rec(1, 2)),
+            format!("{}{}", rec(2, 2), rec(1, 2)),
+            format!("{}{}", rec(1, 2), rec(3, 2)),
+        ] {
             assert!(table(&bad).is_err(), "a seed twice, out of order or missing");
         }
         assert_eq!(

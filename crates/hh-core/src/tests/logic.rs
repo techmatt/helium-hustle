@@ -192,12 +192,29 @@ fn an_else_stands_only_after_an_if_or_its_body_once() {
         vec![yes(), els(), els()],
         vec![yes(), els(), idle().indent(), els()],
         vec![yes(), els().indent()],
-        vec![yes(), els(), yes().indent()],
+        // 311: a while has no else; an else stands at its if's depth.
+        vec![Entry::new(Op::While { when: one(amount("credits", Cmp::Gt, "49")) }), els()],
+        vec![yes(), idle().indent(), els().indent()],
     ];
     for entries in bad {
         assert!(put(&r, &mut g, entries.clone()).is_err(), "{entries:?}");
     }
-    for entries in [vec![yes(), els()], vec![yes(), idle().indent(), els(), idle().indent(), idle(), yes(), els()]] {
+    for entries in [
+        vec![yes(), els()],
+        vec![yes(), idle().indent(), els(), idle().indent(), idle(), yes(), els()],
+        // 311: blocks nest, an else in a body too.
+        vec![yes(), els(), yes().indent()],
+        vec![yes(), yes().indent(), idle().indent().indent(), els()],
+        vec![
+            yes(),
+            yes().indent(),
+            idle().indent().indent(),
+            els().indent(),
+            idle().indent().indent(),
+            els(),
+            idle().indent(),
+        ],
+    ] {
         put(&r, &mut g, entries).unwrap();
     }
     let json = serde_json::to_string(&els()).unwrap();
@@ -602,7 +619,7 @@ fn set_program_refuses_what_the_language_does_not_allow() {
     let mut g = game(&r);
     let bad = [
         vec![Entry::command("idle", 1).indent()],
-        vec![when(cond.clone()), when(cond.clone()).indent()],
+        vec![when(cond.clone()), Entry::command("idle", 1).indent().indent()],
         vec![when(cond.clone()), Entry::command("idle", 1), Entry::command("idle", 1).indent()],
         vec![build("nope", None)],
         vec![build("solar_panel", Some(0))],
@@ -735,8 +752,13 @@ fn if_opens_on_its_own_flag() {
 fn a_line_is_json_with_an_op_tag() {
     let line = build("solar_panel", Some(4)).indent();
     let json = serde_json::to_string(&line).unwrap();
-    assert_eq!(json, r#"{"op":"build","building":"solar_panel","up_to":4,"indented":true}"#);
+    assert_eq!(json, r#"{"op":"build","building":"solar_panel","up_to":4,"depth":1}"#);
     assert_eq!(serde_json::from_str::<Entry>(&json).unwrap(), line);
+    // 311: a line two blocks deep; one saved before 311 as `indented` reads as depth 1.
+    let deep = Entry::new(Op::BuyLand {}).indent().indent();
+    assert_eq!(serde_json::to_string(&deep).unwrap(), r#"{"op":"buy_land","depth":2}"#);
+    assert_eq!(serde_json::from_str::<Entry>(r#"{"op":"buy_land","depth":2}"#).unwrap(), deep);
+    assert_eq!(serde_json::from_str::<Entry>(r#"{"op":"buy_land","indented":true}"#).unwrap().depth, 1);
     let cmd: Entry = serde_json::from_str(r#"{"op":"command","command":"idle","count":2}"#).unwrap();
     assert_eq!(cmd, Entry::command("idle", 2));
     assert!(serde_json::from_str::<Entry>(r#"{"command":"idle","count":2}"#).is_err(), "the op tag is required");

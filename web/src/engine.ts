@@ -291,14 +291,17 @@ export type Op =
   | { op: 'if'; when: Condition }
   /** Follows an `if` or its body: its indented lines run when that `if` was false. Free. */
   | { op: 'else' }
+  /** (311) A step on reaching it; its body loops while it holds, checked after each step. */
+  | { op: 'while'; when: Condition }
   | { op: 'act'; verb: Verb; target?: string | null; tab?: number | null; amount?: Amount | null }
   /** A `#` comment line from the text editor (text without the `#`): free, never runs. */
   | { op: 'note'; text: string }
   /** A text-editor line that doesn't parse, kept as typed until fixed: free, never runs. */
   | { op: 'unparsed'; text: string };
 
-/** A program line: an instruction, `indented` in the body of the `if` or `else` above it. */
-export type Entry = Op & { indented?: boolean };
+/** A program line: an instruction and its `depth` (absent: 0), one more than the `if`,
+ * `else` or `while` whose body holds it (311: blocks nest). */
+export type Entry = Op & { depth?: number };
 
 export type LineOutcome = 'ran' | 'skipped' | 'failed' | 'true' | 'false' | 'jumped' | 'done';
 
@@ -354,6 +357,8 @@ export interface ProgramStatus {
   steps: number;
   full: number;
   tip: string;
+  /** (311) The `while` line whose body went round again that day (the light's ↻), if one did. */
+  looping: number | null;
 }
 
 /** A repeated line's pass: runs done, failed, and bit k set when run k (of the first 8) failed. */

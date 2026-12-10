@@ -198,6 +198,8 @@ export function lineText(v: View, e: Entry): string {
       return 'Buy Land';
     case 'if':
       return `If ${conditionText(v, e.when)}`;
+    case 'while':
+      return `While ${conditionText(v, e.when)}`;
     case 'else':
       return 'Else';
     case 'act':
@@ -547,6 +549,13 @@ export function LogicBody({ v, e, now, set }: { v: View; e: Entry; now: Conditio
           <ConditionEdit v={v} when={e.when} now={now} set={(when) => set({ ...e, when })} />
         </span>
       );
+    case 'while':
+      return (
+        <span class="line-logic" data-holds={now ? String(now.holds) : undefined}>
+          <b>While</b>
+          <ConditionEdit v={v} when={e.when} now={now} set={(when) => set({ ...e, when })} />
+        </span>
+      );
     case 'else':
       return (
         <span class="line-logic">
@@ -659,7 +668,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
   const amountText = e.amount == null ? '' : e.amount === 'all' ? 'all' : String(e.amount.n);
   return (
     <span class="line-logic" data-verb={e.verb}>
-      <select aria-label="Verb" value={e.verb} onChange={(ev) => set({ ...newAct(v, ev.currentTarget.value as Verb), indented: e.indented })}>
+      <select aria-label="Verb" value={e.verb} onChange={(ev) => set({ ...newAct(v, ev.currentTarget.value as Verb), ...(e.depth ? { depth: e.depth } : {}) })}>
         {/* A verb with nothing to name yet (Load with an empty library, Fund with no
             open project) would make a line the engine refuses: offered, not pickable. */}
         {verbs.map((x) => {
@@ -733,7 +742,8 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
 }
 
 /** The buttons adding non-command lines, once they unlock (nothing before). */
-export function AddLogic({ v, add, canElse }: { v: View; add: (e: Entry) => void; canElse: boolean }) {
+export function AddLogic({ v, add, elseAt }: { v: View; add: (e: Entry) => void; elseAt: number | null }) {
+  const canElse = elseAt !== null;
   if (!v.program_logic) return null;
   const first = v.readings[0]?.reading;
   const when: Condition | null = first ? { first: { reading: first, cmp: 'gt', value: '0' }, rest: null } : null;
@@ -753,6 +763,16 @@ export function AddLogic({ v, add, canElse }: { v: View; add: (e: Entry) => void
       <button
         type="button"
         class="tiny"
+        data-testid="add-while"
+        disabled={!when || !v.if_open}
+        {...tip(v.if_open ? 'Its indented lines run over and over while it is true, checked after each step' : 'Opens with the Conditional Logic global project')}
+        onClick={() => when && add({ op: 'while', when })}
+      >
+        While
+      </button>
+      <button
+        type="button"
+        class="tiny"
         data-testid="add-else"
         disabled={!v.if_open || !canElse}
         {...tip(
@@ -762,7 +782,7 @@ export function AddLogic({ v, add, canElse }: { v: View; add: (e: Entry) => void
               ? 'Its indented lines run when the if before it is false'
               : 'Follows an if (or its body) at the end of the program, one per if'
         )}
-        onClick={() => add({ op: 'else' })}
+        onClick={() => elseAt !== null && add(elseAt > 0 ? { op: 'else', depth: elseAt } : { op: 'else' })}
       >
         Else
       </button>

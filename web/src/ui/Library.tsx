@@ -50,7 +50,7 @@ export function Library({ v, program, mode, close }: { v: View; program: number;
       ) : (
         <ul class="library-list">
           {lib.map((l, i) => (
-            <li key={i} data-loadout={i} {...tip(l.entries.map((e) => (e.indented ? '  ' : '') + lineText(v, e)).join('\n'))}>
+            <li key={i} data-loadout={i} {...tip(l.entries.map((e) => '  '.repeat(e.depth ?? 0) + lineText(v, e)).join('\n'))}>
               {renaming === i ? (
                 <input
                   type="text"

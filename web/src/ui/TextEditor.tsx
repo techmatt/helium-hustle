@@ -1,5 +1,5 @@
 // The Programs view's Text mode (Programs.tsx): one program as plain text (one statement a
-// line, `if` bodies indented, `#` notes), which is also its copy and paste import and
+// line, `if`, `else` and `while` bodies indented, two spaces a level, `#` notes), which is also its copy and paste import and
 // export. The engine parses the text (`parse_program_text`) and writes it
 // (`program_text`); this file never parses. The draft re-parses as it is typed, with each
 // line's status in the gutter, and is saved (`set_program`) only on Apply or on leaving

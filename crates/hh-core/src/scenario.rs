@@ -120,7 +120,7 @@ impl Scenario {
         for (i, entries) in self.start.programs.iter().enumerate() {
             for e in entries {
                 // A scenario's programs skip `set_program`: command lines only.
-                if e.indented || e.command_id().is_none_or(|id| c.command(id).is_none()) || e.count() == 0 {
+                if e.indented() || e.command_id().is_none_or(|id| c.command(id).is_none()) || e.count() == 0 {
                     errors.push(format!("start.programs[{i}]: bad line {:?}", e.describe()));
                 }
             }

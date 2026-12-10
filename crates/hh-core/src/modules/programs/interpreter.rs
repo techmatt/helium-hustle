@@ -1,6 +1,6 @@
 //! The interpreter (docs/rules/programs.md): which commands are open and what one costs,
 //! command execution (full cost or nothing, output-cap skips), readings and conditions,
-//! the `build`, `buy land` and `act` instructions, `if`/`else`, and the day's pass over
+//! the `build`, `buy land` and `act` instructions, `if`/`else`, `while` (311), and the day's pass over
 //! every program (`run`). Split from `programs.rs` (230), which keeps the tabs, edits,
 //! checks, processors and overclocks.
 
@@ -670,29 +670,88 @@ fn act(
     }
 }
 
-/// The line after `line`'s body: the first unindented line below it (wrapping).
-fn past_body(p: &Program, line: usize) -> usize {
+/// The end of `line`'s body, not wrapping: the first line below it no deeper than
+/// it (or the program's length).
+fn body_end(p: &Program, line: usize) -> usize {
+    let depth = p.entries[line].depth;
     let mut j = line + 1;
-    while p.entries.get(j).is_some_and(|e| e.indented) {
+    while p.entries.get(j).is_some_and(|e| e.depth > depth) {
         j += 1;
     }
-    j % p.entries.len()
+    j
 }
 
-/// Jumps the body of program `i`'s `if` at `line`: marks its lines
-/// [`LineOutcome::Jumped`] (one that ran earlier today keeps that outcome;
-/// notes and unparsed lines never have one) and returns the line after it.
+/// The line after `line`'s body (wrapping).
+fn past_body(p: &Program, line: usize) -> usize {
+    body_end(p, line) % p.entries.len()
+}
+
+/// Whether line `to` is in the body of block line `block`.
+fn in_body(p: &Program, block: usize, to: usize) -> bool {
+    to > block && to < body_end(p, block)
+}
+
+/// The `while` lines whose bodies hold `line`, innermost first (311). Each body line's
+/// block line is the first line above it less deep (`check_line` keeps it one less).
+fn whiles_around(p: &Program, line: usize) -> Vec<usize> {
+    let mut out = Vec::new();
+    let mut depth = p.entries[line].depth;
+    let mut j = line;
+    while depth > 0 && j > 0 {
+        j -= 1;
+        if p.entries[j].depth < depth {
+            depth = p.entries[j].depth;
+            if matches!(p.entries[j].op, Op::While { .. }) {
+                out.push(j);
+            }
+        }
+    }
+    out
+}
+
+/// Where the pointer lands moving from `from` to `to` (311): with `checked` (a step was
+/// taken at `from`), each `while` around `from`, outermost first, is checked again and the
+/// first false one sends the pointer past its body; then a move that leaves the body of a
+/// `while` still around it (innermost first: its condition held) goes back to that body's
+/// first line, noted as looping in the day's tally. A free move (no step) that would go
+/// round is checked too, so a body of free lines still ends when its `while` turns false.
+fn land(r: &Rules, g: &mut GameState, i: usize, from: usize, to: usize, checked: bool) -> usize {
+    let p = &g.run.programs[i];
+    let mut around = whiles_around(p, from);
+    let mut to = to;
+    if checked || around.iter().any(|&w| !in_body(p, w, to)) {
+        let when = |w: usize| match &g.run.programs[i].entries[w].op {
+            Op::While { when } => holds(r, g, when),
+            _ => true,
+        };
+        if let Some(k) = (0..around.len()).rev().find(|&k| !when(around[k])) {
+            to = past_body(&g.run.programs[i], around[k]);
+            // The whiles inside the one left are left with it.
+            around.drain(..=k);
+        }
+    }
+    let p = &g.run.programs[i];
+    // Bodies nest: once `to` is in one, it is in every one around it.
+    if let Some(&w) = around.iter().find(|&&w| !in_body(p, w, to)) {
+        to = w + 1;
+        g.run.today.steps.entry(i as u32).or_default().looped = Some(w as u32);
+    }
+    to
+}
+
+/// Jumps the body of program `i`'s block line at `line` (a false `if` or `while`, a
+/// passed `else`, a locked block): marks its lines [`LineOutcome::Jumped`] (one that
+/// ran earlier today keeps that outcome; notes and unparsed lines never have one) and
+/// returns the line after it.
 fn jump_body(g: &mut GameState, i: usize, line: usize) -> usize {
-    let n = g.run.programs[i].entries.len();
-    let to = past_body(&g.run.programs[i], line);
-    let end = if to > line { to } else { n };
+    let end = body_end(&g.run.programs[i], line);
     for l in line + 1..end {
         if g.run.programs[i].entries[l].op.is_text() {
             continue;
         }
         g.run.today.lines.entry(i as u32).or_default().entry(l as u32).or_insert(LineOutcome::Jumped);
     }
-    to
+    end % g.run.programs[i].entries.len()
 }
 
 /// A `load pads` or `launch pads` line: its `Done` is a pad not ready, a
@@ -701,23 +760,26 @@ pub fn pads_verb(op: &Op) -> bool {
     matches!(op, Op::Act { verb: Verb::LoadPads | Verb::LaunchPads, .. })
 }
 
-/// Whether program `i`'s line `line` is an `else`.
-fn is_else(g: &GameState, i: usize, line: usize) -> bool {
-    matches!(g.run.programs[i].entries.get(line).map(|e| &e.op), Some(Op::Else {}))
+/// Whether program `i`'s line `line` is the `else` of an `if` at `depth`.
+fn is_else(g: &GameState, i: usize, line: usize, depth: u8) -> bool {
+    g.run.programs[i].entries.get(line).is_some_and(|e| matches!(e.op, Op::Else {}) && e.depth == depth)
 }
 
 /// One processor's step of program `i`: free lines (notes, unparsed and
-/// locked lines; a locked `if` with its body and its `else`'s; an `else`
-/// reached from its `if`'s body, with its own body) are passed over until a
-/// line that costs the step runs, done or not. Every `if` costs the step and
-/// can't fail; a false one jumps its whole body, into an `else`'s body when
-/// one follows. A whole loop of free lines idles the step.
+/// locked lines; a locked `if` with its body and its `else`'s, a locked `while`
+/// with its body; an `else` reached from its `if`'s body, with its own body) are
+/// passed over until a line that costs the step runs, done or not. Every `if`
+/// and `while` costs the step and can't fail; a false one jumps its whole body
+/// (an `if`'s into an `else`'s body when one follows). After the step every
+/// `while` around the line is checked again ([`land`]). A whole loop of free
+/// lines idles the step.
 fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
     let n = g.run.programs[i].entries.len();
     for _ in 0..n {
         let p = &g.run.programs[i];
         let line = p.entry as usize;
         let op = p.entries[line].op.clone();
+        let depth = p.entries[line].depth;
         let short = format!("{src}:{line}");
         // The line's note is today's last run's.
         g.run.today.shorts.remove(&short);
@@ -744,8 +806,8 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
         };
         let next = (line + 1) % n;
         // Free, never run, no outcome: notes, unparsed lines and lines this
-        // run hasn't unlocked (programs.md, *Locked lines*). A locked `if`
-        // passes over its body too.
+        // run hasn't unlocked (programs.md, *Locked lines*). A locked `if` or
+        // `while` passes over its body too.
         // An `else` reached here comes from its `if`'s body (a false `if`
         // jumps into its body): it passes over its own body.
         let is_else_line = matches!(op, Op::Else {});
@@ -753,15 +815,16 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
             let to = match op {
                 Op::If { .. } => {
                     let past = jump_body(g, i, line);
-                    if is_else(g, i, past) {
+                    if is_else(g, i, past, depth) {
                         jump_body(g, i, past)
                     } else {
                         past
                     }
                 }
-                Op::Else {} => jump_body(g, i, line),
+                Op::Else {} | Op::While { .. } => jump_body(g, i, line),
                 _ => next,
             };
+            let to = land(r, g, i, line, to, false);
             let p = &mut g.run.programs[i];
             p.step = 0;
             p.entry = to as u32;
@@ -775,7 +838,19 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
                     (LineOutcome::True, next)
                 } else {
                     let past = jump_body(g, i, line);
-                    (LineOutcome::False, if is_else(g, i, past) { (past + 1) % n } else { past })
+                    (LineOutcome::False, if is_else(g, i, past, depth) { (past + 1) % n } else { past })
+                }
+            }
+            // 311: true, into the body (an empty one: the pointer stays, a wait); false, past it.
+            Op::While { when } => {
+                if !holds(r, g, when) {
+                    (LineOutcome::False, jump_body(g, i, line))
+                } else if body_end(&g.run.programs[i], line) == line + 1 {
+                    // A wait is a loop too: the light's ↻.
+                    g.run.today.steps.entry(i as u32).or_default().looped = Some(line as u32);
+                    (LineOutcome::True, line)
+                } else {
+                    (LineOutcome::True, next)
                 }
             }
             // Done: nothing to buy, the step only.
@@ -827,13 +902,22 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
                 }
                 p.step += 1;
                 if p.step < *count {
+                    // 311: a `while` around it is checked after each run; false, the
+                    // pass ends there and the pointer leaves the body.
                     mark(g, line, outcome);
+                    let to = land(r, g, i, line, line, true);
+                    if to != line {
+                        let p = &mut g.run.programs[i];
+                        p.step = 0;
+                        p.entry = to as u32;
+                    }
                     return;
                 }
                 (outcome, next)
             }
         };
         mark(g, line, outcome);
+        let to = land(r, g, i, line, to, true);
         let p = &mut g.run.programs[i];
         p.step = 0;
         p.entry = to as u32;

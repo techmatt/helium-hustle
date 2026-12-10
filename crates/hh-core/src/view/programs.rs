@@ -62,6 +62,9 @@ pub struct ProgramStatus {
     pub full: u32,
     /// The hover: processors, steps, and the first line in trouble.
     pub tip: String,
+    /// (311) The last `while` line whose body went round again that day (the light's
+    /// looping mark), if one did.
+    pub looping: Option<u32>,
 }
 
 /// A line for the light's hover: a command or building by its display name,
@@ -100,7 +103,7 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
     let mut problem = None;
     for ((l, e), block) in p.entries.iter().enumerate().zip(programs::blocks(&p.entries)) {
         if let Op::Unparsed { text } = &e.op {
-            let why = crate::program_text::unparsed_reason(r, g, text, e.indented, block);
+            let why = crate::program_text::unparsed_reason(r, g, text, e.depth, &block);
             problem = Some(format!("line {} doesn't read: {why}", l + 1));
             break;
         }
@@ -160,7 +163,12 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
     if let Some(why) = problem {
         parts.push(why);
     }
-    Some(ProgramStatus { light, steps: tally.taken, full: tally.full, tip: parts.join(" · ") })
+    // 311: a loop is the player's to judge; the light says it is going round.
+    let looping = tally.looped.filter(|&w| p.entries.get(w as usize).is_some_and(|e| matches!(e.op, Op::While { .. })));
+    if let Some(w) = looping {
+        parts.push(format!("looping: {} (line {})", crate::program_text::op_text(&p.entries[w as usize].op), w + 1));
+    }
+    Some(ProgramStatus { light, steps: tally.taken, full: tally.full, tip: parts.join(" · "), looping })
 }
 
 /// A condition now: whether it holds, and each clause's reading (`None`:
@@ -235,7 +243,7 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
                 .entries
                 .iter()
                 .map(|e| match &e.op {
-                    Op::If { when } => Some(condition_view(r, g, when)),
+                    Op::If { when } | Op::While { when } => Some(condition_view(r, g, when)),
                     _ => None,
                 })
                 .collect(),
@@ -245,7 +253,7 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
                 .iter()
                 .zip(programs::blocks(&p.entries))
                 .map(|(e, block)| match &e.op {
-                    Op::Unparsed { text } => Some(crate::program_text::unparsed_reason(r, g, text, e.indented, block)),
+                    Op::Unparsed { text } => Some(crate::program_text::unparsed_reason(r, g, text, e.depth, &block)),
                     _ => None,
                 })
                 .collect(),

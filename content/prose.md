@@ -1463,9 +1463,9 @@ Conditional Logic
 
 Teach your programs to make decisions.
 
-### `projects:conditional_logic.rewards.0.text` 3a6475ec
+### `projects:conditional_logic.rewards.0.text` 8ff4988c
 
-Opens if lines in programs
+Opens if and while lines in programs
 
 ### `projects:deep_space_telescope.name` 101dd569
 

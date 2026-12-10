@@ -89,6 +89,7 @@ impl Set {
 pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> {
     let mut p = Program { name: name.to_string(), entries: Vec::new(), cortex: None, lines: 0 };
     let mut startup = false;
+    let mut levels = hh_core::program_text::Levels::default();
     for (n, raw) in text.lines().enumerate() {
         let at = |e: String| format!("{name} line {}: {e}", n + 1);
         // A note starts at a `#` opening the line or after a space (`b#1` is a Cortex part).
@@ -108,7 +109,8 @@ pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> 
             continue;
         }
         let op = hh_core::program_text::parse_op(t.trim()).map_err(at)?;
-        p.entries.push(Entry { op, indented: t.starts_with([' ', '\t']) });
+        let depth = levels.depth(t).min(u8::MAX as usize) as u8;
+        p.entries.push(Entry { op, depth });
         p.lines += 1;
     }
     Ok((p, startup))
@@ -335,31 +337,47 @@ fn hand_actions(r: &Rules, g: &hh_core::GameState) -> Vec<Action> {
     let mut out = Vec::new();
     for (tab, p) in g.run.programs.iter().enumerate().filter(|(_, p)| p.processors > 0) {
         let tab = tab as u32;
-        // The open block: whether it runs now, whether the game locks it (so the hand plays
-        // all its lines), and whether its `else` is skipped too.
-        let mut block: Option<(bool, bool, bool)> = None;
+        // The open blocks, outermost first (311: they nest): each one's depth, whether the
+        // blocks around it run, whether its condition holds, whether the game locks it (so
+        // the hand plays all its lines), and whether its `else` is skipped too.
+        struct Open {
+            depth: u8,
+            outer: bool,
+            holds: bool,
+            locked: bool,
+            skip: bool,
+        }
+        let mut open: Vec<Open> = Vec::new();
         for e in &p.entries {
+            // An `else` keeps its own block open; any other line closes those at its depth.
+            let keep = matches!(e.op, Op::Else {});
+            open.retain(|b| b.depth < e.depth || (keep && b.depth == e.depth));
+            let (outer, outer_locked) =
+                open.last().map_or((true, false), |b| (b.outer && b.holds, b.locked));
             match &e.op {
-                Op::If { when } => {
-                    block = Some(match holds_open(r, g, when) {
-                        Some(h) => (h, prog::locked(r, g, e).is_some(), false),
-                        None => (false, false, true),
+                // 311: a `while` the hand plays is played once, as an `if`.
+                Op::If { when } | Op::While { when } => {
+                    open.push(match holds_open(r, g, when) {
+                        Some(h) => Open {
+                            depth: e.depth,
+                            outer,
+                            holds: h,
+                            locked: outer_locked || prog::locked(r, g, e).is_some(),
+                            skip: false,
+                        },
+                        None => Open { depth: e.depth, outer, holds: false, locked: false, skip: true },
                     });
                     continue;
                 }
                 Op::Else {} => {
-                    block = block.map(|(runs, locked, skip)| (!runs && !skip, locked, skip));
+                    if let Some(b) = open.last_mut().filter(|b| b.depth == e.depth) {
+                        b.holds = !b.holds && !b.skip;
+                    }
                     continue;
                 }
                 _ => {}
             }
-            let (runs, locked) = match block {
-                Some((runs, locked, _)) if e.indented => (runs, locked),
-                _ => {
-                    block = None;
-                    (true, false)
-                }
-            };
+            let (runs, locked) = (outer, outer_locked);
             // A line locked on its own for another reason (`research cheapest` before
             // Telemetry, say) stays undone: Bootstrap wouldn't lift that.
             let own = prog::locked(r, g, e);
@@ -1206,7 +1224,7 @@ mod tests {
         assert!(startup);
         assert_eq!(p.cortex, Some(vec!["a".to_string(), "b#1".to_string()]));
         assert_eq!(p.lines, 3);
-        assert_eq!(p.entries.iter().map(|e| e.indented).collect::<Vec<_>>(), [false, true, false]);
+        assert_eq!(p.entries.iter().map(|e| e.depth).collect::<Vec<_>>(), [0, 1, 0]);
         assert!(parse_program("x", "@nope\n").is_err());
     }
 

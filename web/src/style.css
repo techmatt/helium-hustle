@@ -2218,6 +2218,12 @@ tr.is-new td:first-child {
 .prog-light.red {
   background: var(--neg);
 }
+/* 311: a while went round yesterday: beside the light, never instead of it. */
+.prog-looping {
+  margin-right: 3px;
+  font-size: 11px;
+  color: var(--muted);
+}
 .prog-procs {
   display: flex;
   flex-wrap: wrap;
@@ -2266,9 +2272,10 @@ tr.is-new td:first-child {
 .line.out-done {
   color: var(--muted);
 }
-/* A body line of the `if` above: set in under a bar. */
+/* A body line of the block above: set in under a bar, 16px a level (311: blocks nest;
+   ProgramLines.tsx sets --depth). */
 .line.indented {
-  margin-left: 16px;
+  margin-left: calc(16px * var(--depth, 1));
   box-shadow: -4px 0 0 var(--line);
 }
 .line.indented.current {

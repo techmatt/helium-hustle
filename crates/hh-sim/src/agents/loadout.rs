@@ -52,14 +52,16 @@ fn tab(s: &str) -> Result<usize, String> {
 
 /// One line, read by the game's text form (`hh_core::program_text`, the text
 /// editor's), so a loadout file reads as the editor would.
-fn line(text: &str) -> Result<Entry, String> {
+fn line(levels: &mut hh_core::program_text::Levels, text: &str) -> Result<Entry, String> {
     let op = hh_core::program_text::parse_op(text.trim())?;
-    Ok(Entry { op, indented: text.starts_with([' ', '\t']) })
+    let depth = levels.depth(text).min(u8::MAX as usize) as u8;
+    Ok(Entry { op, depth })
 }
 
 /// Reads a loadout file; an error names the line.
 pub fn parse(text: &str) -> Result<Loadout, String> {
     let mut l = Loadout { seat: Vec::new(), programs: Vec::new() };
+    let mut levels = hh_core::program_text::Levels::default();
     for (n, raw) in text.lines().enumerate() {
         let at = |e: String| format!("line {}: {e}", n + 1);
         let t = raw.split('#').next().unwrap_or("").trim_end();
@@ -77,9 +79,10 @@ pub fn parse(text: &str) -> Result<Loadout, String> {
                 return Err(at(format!("tab {} twice", t + 1)));
             }
             l.programs.push((t, Vec::new()));
+            levels = Default::default();
         } else {
             let p = l.programs.last_mut().ok_or_else(|| at("a line before any [tab]".to_string()))?;
-            p.1.push(line(t).map_err(at)?);
+            p.1.push(line(&mut levels, t).map_err(at)?);
         }
     }
     Ok(l)
@@ -101,7 +104,7 @@ mod tests {
         let (t, e) = &l.programs[0];
         assert_eq!(*t, 1);
         assert_eq!(e.len(), 10);
-        assert!(e[1].indented && !e[2].indented);
+        assert!(e[1].indented() && !e[2].indented());
         match &e[0].op {
             Op::If { when } => {
                 assert_eq!(when.first.reading, Reading::Percent { resource: "he3".into() });

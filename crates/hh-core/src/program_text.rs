@@ -1,7 +1,7 @@
 //! A program as text, the text editor's form and its copy/paste import and
 //! export (docs/rules/programs-text.md): one line a program line,
-//! the words the block editor shows, an indented line in the body of the `if`
-//! or `else` above, `#` a note line. Reading is case-insensitive with flexible spacing,
+//! the words the block editor shows, an indented line in the body of the `if`,
+//! `else` or `while` above (311: two spaces a level, blocks nest), `#` a note line. Reading is case-insensitive with flexible spacing,
 //! and takes the aliases listed there; writing gives one canonical form, so
 //! text read from `to_text` reads back to the same lines.
 
@@ -15,7 +15,7 @@ use crate::state::{Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joine
 
 /// A program's lines as text, one a line, ending with a newline when not empty.
 pub fn to_text(entries: &[Entry]) -> String {
-    entries.iter().map(|e| format!("{}{}\n", if e.indented { "  " } else { "" }, op_text(&e.op))).collect()
+    entries.iter().map(|e| format!("{}{}\n", "  ".repeat(e.depth as usize), op_text(&e.op))).collect()
 }
 
 /// A content row's name as text: its display name, lowercase.
@@ -95,6 +95,48 @@ fn clause_text(c: &Clause) -> String {
 }
 
 /// One line's text, without its indent.
+/// A condition as text: `credits < 3000`, one `and` / `or` at most.
+fn condition_text(when: &Condition) -> String {
+    match &when.rest {
+        None => clause_text(&when.first),
+        Some(j) => {
+            let join = if j.join == Join::And { "and" } else { "or" };
+            format!("{} {join} {}", clause_text(&when.first), clause_text(&j.clause))
+        }
+    }
+}
+
+/// (311) Reading indents as depths: a tab counts two spaces; a line indented more than
+/// the one above is one level deeper, one back at a width seen above is at that level,
+/// and one between two levels is at the deeper of them.
+#[derive(Default)]
+pub struct Levels {
+    /// The indent widths of the open levels, depth 1 first.
+    widths: Vec<usize>,
+}
+
+impl Levels {
+    /// The depth `raw`'s indent writes, after the lines read before it.
+    pub fn depth(&mut self, raw: &str) -> usize {
+        let width: usize = raw.chars().take_while(|c| c.is_whitespace()).map(|c| if c == '\t' { 2 } else { 1 }).sum();
+        if width == 0 {
+            self.widths.clear();
+            return 0;
+        }
+        match self.widths.iter().position(|&w| w >= width) {
+            Some(k) => {
+                self.widths.truncate(k + 1);
+                self.widths[k] = width;
+                k + 1
+            }
+            None => {
+                self.widths.push(width);
+                self.widths.len()
+            }
+        }
+    }
+}
+
 pub fn op_text(op: &Op) -> String {
     match op {
         Op::Command { command, count: 1 } => name_of(command),
@@ -103,13 +145,8 @@ pub fn op_text(op: &Op) -> String {
         Op::Build { building, up_to: Some(n) } => format!("build {} up to {n}", name_of(building)),
         Op::BuyLand {} => "buy land".to_string(),
         Op::Else {} => "else".to_string(),
-        Op::If { when } => match &when.rest {
-            None => format!("if {}", clause_text(&when.first)),
-            Some(j) => {
-                let join = if j.join == Join::And { "and" } else { "or" };
-                format!("if {} {join} {}", clause_text(&when.first), clause_text(&j.clause))
-            }
-        },
+        Op::If { when } => format!("if {}", condition_text(when)),
+        Op::While { when } => format!("while {}", condition_text(when)),
         Op::Act { verb, target, tab, amount } => {
             let t = || target.as_deref().map_or("all".to_string(), name_of);
             let n = || amount.map(|a| format!(" {}", amount_text(a))).unwrap_or_default();
@@ -463,11 +500,11 @@ pub fn parse_op(line: &str) -> Result<Op, String> {
     if w.first() == Some(&"else") {
         return match w.len() {
             1 => Ok(Op::Else {}),
-            _ if w[1] == "if" => Err("no else if: an else's body holds no if".to_string()),
+            _ if w[1] == "if" => Err("no else if: indent the if under the else".to_string()),
             _ => Err("else stands alone: its lines go indented under it".to_string()),
         };
     }
-    if w.first() == Some(&"if") {
+    if let Some(&head @ ("if" | "while")) = w.first() {
         let rest = &w[1..];
         let joins: Vec<usize> =
             rest.iter().enumerate().filter(|(_, x)| **x == "and" || **x == "or").map(|(i, _)| i).collect();
@@ -482,7 +519,7 @@ pub fn parse_op(line: &str) -> Result<Op, String> {
             },
             _ => return Err("at most one and/or".to_string()),
         };
-        return Ok(Op::If { when });
+        return Ok(if head == "while" { Op::While { when } } else { Op::If { when } });
     }
     // A command's name (or id), its repeat count first: `4x sell cloud compute`.
     if let Some(c) = command(&w.join(" ")) {
@@ -632,31 +669,34 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
     let mut entries: Vec<Entry> = Vec::new();
     let mut lines = Vec::new();
     // The block the last line leaves open.
-    let mut block = programs::Block::None;
+    let mut block = programs::Block::default();
+    let mut levels = Levels::default();
     for raw in text.split('\n') {
         let body = raw.trim();
         if body.is_empty() {
             lines.push(TextLine { entry: None, status: "blank", reason: None });
             continue;
         }
-        let indented = raw.starts_with([' ', '\t']) && block != programs::Block::None;
+        // The depth the indent writes, and the most of it the line can hold here.
+        let written = levels.depth(raw);
+        let depth = written.min(block.deepest()).min(u8::MAX as usize) as u8;
         let (op, status, reason) = if let Some(note) = body.strip_prefix('#') {
             (Op::Note { text: clip(note.trim(), max) }, "note", None)
         } else {
             let read = parse_op(body).and_then(|op| {
-                let e = Entry { op, indented: raw.starts_with([' ', '\t']) };
-                programs::check_line(r, g, &e, block).map(|_| e.op)
+                let e = Entry { op, depth: written.min(u8::MAX as usize) as u8 };
+                programs::check_line(r, g, &e, &block).map(|_| e.op)
             });
             match read {
                 Ok(op) => {
-                    let why = programs::locked(r, g, &Entry { op: op.clone(), indented });
+                    let why = programs::locked(r, g, &Entry { op: op.clone(), depth });
                     let status = if why.is_some() { "amber" } else { "ok" };
                     (op, status, why)
                 }
                 // An indent it can't hold stays in the text, so the line
                 // reads back as it was written.
                 Err(why) => {
-                    let lead = if raw.starts_with([' ', '\t']) && !indented { "  " } else { "" };
+                    let lead = "  ".repeat(written - depth as usize);
                     (Op::Unparsed { text: clip(&format!("{lead}{body}"), max) }, "red", Some(why))
                 }
             }
@@ -673,7 +713,7 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
             (status, reason)
         };
         lines.push(TextLine { entry: Some(entries.len()), status, reason });
-        let e = Entry { op, indented };
+        let e = Entry { op, depth };
         block = block.after(&e);
         entries.push(e);
     }
@@ -719,8 +759,8 @@ pub struct InstructionGroup {
 /// the library, the readings on offer) and the player can use right now: an
 /// entry `programs::locked` this run is left out, and a group left empty
 /// with it. Number slots hold 1; `up to N` the count owned + 1. `else` is
-/// listed only when an `else` line inserted unindented below text line
-/// `cursor` of `text` reads where it stands.
+/// listed only when an `else` line inserted below text line `cursor` of `text`
+/// reads where it stands; its text carries the indent it takes ([`else_indent`]).
 pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<InstructionGroup> {
     let v = r.view(g);
     let item = |op: Op, card: Option<String>| {
@@ -854,6 +894,19 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     let if_line = |reading: &Reading| {
         item(Op::If { when: Condition { first: Clause::new(reading.clone(), Cmp::Gt, zero), rest: None } }, None)
     };
+    // 311: one `while` entry (its reading and number edited in place, as an `if`'s):
+    // `while credits < 1000`, credits being the reading a loop most often waits on, else the
+    // first reading on offer.
+    let while_line = v
+        .readings
+        .iter()
+        .map(|o| &o.reading)
+        .find(|x| matches!(x, Reading::Amount { resource } if resource == crate::modules::economy::CREDITS))
+        .or_else(|| v.readings.first().map(|o| &o.reading))
+        .and_then(|reading| {
+            let first = Clause::new(reading.clone(), Cmp::Lt, Fx::from_int(1000));
+            item(Op::While { when: Condition { first, rest: None } }, None)
+        });
     // One `if <reading> > 0` per reading on offer; a per-thing gauge's things are one entry
     // with a dropdown (295), at its first thing's place.
     let mut flow: Vec<Option<Instruction>> = Vec::new();
@@ -881,40 +934,64 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             flow.push(Some(Instruction { text: first.text.clone(), card: None, group: Some(name), options }));
         }
     }
-    if else_fits(r, g, text, cursor) {
-        flow.push(item(Op::Else {}, None));
+    flow.push(while_line);
+    // 311: an `if` may sit in a body, so the `else` entry's text carries its indent
+    // (the web's `insertLine` keeps an `else`'s own).
+    if let Some(indent) = else_indent(r, g, text, cursor) {
+        flow.push(item(Op::Else {}, None).map(|i| Instruction { text: format!("{indent}else"), ..i }));
     }
     flow.push(item(Op::Note { text: String::new() }, None));
     group("Control flow", flow);
     groups
 }
 
-/// Whether an `else` line inserted (unindented) below text line `cursor`
-/// reads where it stands and leaves every other line as it read: at the end
-/// of an `if`'s body (or below an `if` with none), never taking body lines
-/// below the cursor into its own.
+/// Whether an `else` line inserted below text line `cursor` reads where it stands and
+/// leaves every other line as it read: at the end of an `if`'s body (or below an `if`
+/// with none), never taking body lines below the cursor into its own.
 pub fn else_fits(r: &Rules, g: &GameState, text: &str, cursor: usize) -> bool {
-    let mut lines: Vec<&str> = text.split('\n').collect();
-    if cursor >= lines.len() {
-        return false;
-    }
-    let next = lines[cursor + 1..].iter().find(|l| !l.trim().is_empty());
-    if next.is_some_and(|l| l.starts_with([' ', '\t'])) {
-        return false;
-    }
-    let red = |p: &Parsed| p.lines.iter().filter(|l| l.status == "red").count();
-    let before = red(&parse(r, g, text));
-    lines.insert(cursor + 1, "else");
-    let after = parse(r, g, &lines.join("\n"));
-    after.lines[cursor + 1].status != "red" && red(&after) == before
+    else_indent(r, g, text, cursor).is_some()
 }
 
-/// Why an `unparsed` line doesn't read now: `indented` as it is held, `block`
+/// (311) The indent an `else` inserted below text line `cursor` takes (an `if` may sit in a
+/// body), if one fits ([`else_fits`]): the deepest that reads, from the cursor line's.
+pub fn else_indent(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Option<String> {
+    let lines: Vec<&str> = text.split('\n').collect();
+    let at = *lines.get(cursor)?;
+    let lead = |l: &str| l.len() - l.trim_start().len();
+    let next = lines[cursor + 1..].iter().find(|l| !l.trim().is_empty());
+    let before = parse(r, g, text).entries;
+    let mut indent = at[..lead(at)].to_string();
+    loop {
+        // An else never takes body lines below the cursor into its own.
+        if next.is_none_or(|l| lead(l) <= indent.len()) {
+            let mut with = lines.clone();
+            let line = format!("{indent}else");
+            with.insert(cursor + 1, &line);
+            let after = parse(r, g, &with.join("\n"));
+            let new = &after.lines[cursor + 1];
+            // Every other line reads as before: the same line at the same depth.
+            if let Some(k) = new.entry.filter(|_| new.status != "red") {
+                let mut rest = after.entries.clone();
+                rest.remove(k);
+                if rest == before {
+                    return Some(indent);
+                }
+            }
+        }
+        if indent.is_empty() {
+            return None;
+        }
+        indent.truncate(indent.len().saturating_sub(2).min(indent.len() - 1));
+    }
+}
+
+/// Why an `unparsed` line doesn't read now: `depth` as it is held, `block`
 /// the one the line above leaves open.
-pub fn unparsed_reason(r: &Rules, g: &GameState, text: &str, indented: bool, block: programs::Block) -> String {
-    // A kept indent (one the line couldn't hold) is the reason.
-    let indented = indented || text.starts_with([' ', '\t']);
-    match parse_op(text.trim()).and_then(|op| programs::check_line(r, g, &Entry { op, indented }, block)) {
+pub fn unparsed_reason(r: &Rules, g: &GameState, text: &str, depth: u8, block: &programs::Block) -> String {
+    // A kept indent (one the line couldn't hold) is the reason: two spaces a level.
+    let kept = text.len() - text.trim_start().len();
+    let depth = (depth as usize + kept.div_ceil(2)).min(u8::MAX as usize) as u8;
+    match parse_op(text.trim()).and_then(|op| programs::check_line(r, g, &Entry { op, depth }, block)) {
         Err(why) => why,
         Ok(()) => "reads now, where it stands: edit it to keep it".to_string(),
     }

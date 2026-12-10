@@ -1,0 +1,23 @@
+# Economy (Program A, one processor): power, the mining chain, three Labs, then whatever
+# research is cheapest (the only research line: it is how the set reaches Proving Grounds'
+# charter), the Mass Driver on He-3, and Proving Grounds up
+# to 12 through run 7 (their Earth Tech carries Industry to its capstone, Total
+# Mobilization, and Aerospace to row 12, which opens AEGIS).
+if energy per day < 3
+  build solar_panel
+build smelter up to 1
+build fabricator up to 1
+build research_lab up to 3
+if run day > 250
+  research cheapest
+build battery up to 2
+build mass_driver up to 1
+set mass driver he3
+build refinery up to 1
+build excavator up to 4
+build recreation_dome up to 5
+build storage_depot up to 4
+if energy per day > 3 and run number < 8
+  build proving_grounds up to 12
+if free land < 3
+  buy land

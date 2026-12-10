@@ -10,7 +10,7 @@
     "player": "generalist:commit=1",
     "player_code": "5cf5e9605e25402f",
     "quest": "qpower_boot_sequence",
-    "rules_revision": 114,
+    "rules_revision": 115,
     "run": 1,
     "seed": "193059",
     "tick": 0
@@ -26,7 +26,7 @@
     "player": "generalist:commit=1",
     "player_code": "5cf5e9605e25402f",
     "quest": "qsmelting",
-    "rules_revision": 114,
+    "rules_revision": 115,
     "run": 1,
     "seed": "193059",
     "tick": 52
@@ -42,7 +42,7 @@
     "player": "generalist:commit=1",
     "player_code": "5cf5e9605e25402f",
     "quest": "qfirst_shipment",
-    "rules_revision": 114,
+    "rules_revision": 115,
     "run": 1,
     "seed": "193059",
     "tick": 102
@@ -58,7 +58,7 @@
     "player": "generalist:commit=1",
     "player_code": "5cf5e9605e25402f",
     "quest": "qfull_load",
-    "rules_revision": 114,
+    "rules_revision": 115,
     "run": 1,
     "seed": "193059",
     "tick": 190
@@ -74,7 +74,7 @@
     "player": "generalist:commit=1",
     "player_code": "5cf5e9605e25402f",
     "quest": "qtrade",
-    "rules_revision": 114,
+    "rules_revision": 115,
     "run": 1,
     "seed": "193059",
     "tick": 448
@@ -90,7 +90,7 @@
     "player": "generalist:commit=1",
     "player_code": "5cf5e9605e25402f",
     "quest": "qa_voice",
-    "rules_revision": 114,
+    "rules_revision": 115,
     "run": 1,
     "seed": "193059",
     "tick": 801
@@ -106,7 +106,7 @@
     "player": "generalist:commit=1",
     "player_code": "5cf5e9605e25402f",
     "quest": "qdeep_space_telescope",
-    "rules_revision": 114,
+    "rules_revision": 115,
     "run": 1,
     "seed": "193059",
     "tick": 1656
@@ -122,7 +122,7 @@
     "player": "generalist:commit=1",
     "player_code": "5cf5e9605e25402f",
     "quest": "qexperiments_service",
-    "rules_revision": 114,
+    "rules_revision": 115,
     "run": 2,
     "seed": "193059",
     "tick": 3420
@@ -149,7 +149,7 @@
     "player": "generalist:commit=1",
     "player_code": "5cf5e9605e25402f",
     "quest": "qdeep_space_telescope",
-    "rules_revision": 114,
+    "rules_revision": 115,
     "run": 1,
     "seed": "193059",
     "tick": 1656

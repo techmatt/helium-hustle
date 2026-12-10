@@ -67,7 +67,7 @@ fn text_reads_every_form_and_round_trips() {
         Op::Act { verb: Verb::AssignProcessors, target: None, tab: Some(2), amount: Some(Amount::N(1)) }
     );
     assert_eq!(p.entries[8].op, Op::Command { command: "cloud_compute".into(), count: 10 });
-    assert!(p.entries[8].indented && !p.entries[9].indented);
+    assert!(p.entries[8].indented() && !p.entries[9].indented());
     // Written and read again: the same lines, and the text is a fixed point.
     let text = to_text(&p.entries);
     let again = parse(&r, &g, &text);
@@ -186,9 +186,9 @@ fn red_lines_say_why_and_stay_as_unparsed_lines() {
     for l in &p.lines[..6] {
         assert!(l.reason.as_deref().is_some_and(|w| !w.is_empty()));
     }
-    assert_eq!(p.lines[2].reason.as_deref(), Some("an indented line needs an if before it"));
+    assert_eq!(p.lines[2].reason.as_deref(), Some("an indented line needs an if or while before it"));
     assert_eq!(p.entries[1].op, Op::Unparsed { text: "build castle".into() });
-    assert!(p.entries.iter().all(|e| !e.indented), "no line above the indented ones is an if");
+    assert!(p.entries.iter().all(|e| !e.indented()), "no line above the indented ones is an if");
     // Applied, the program keeps them; they never run and cost no step.
     let mut g = g;
     r.apply(&mut g, &Action::SetProgram { program: 0, entries: p.entries.clone() }).unwrap();
@@ -221,7 +221,7 @@ fn else_reads_writes_and_says_why_where_it_cant_stand() {
     let p = parse(&r, &g, text);
     assert!(p.lines.iter().all(|l| l.status != "red"), "{:?}", p.lines);
     assert_eq!(p.entries[2].op, Op::Else {});
-    assert!(!p.entries[2].indented && p.entries[3].indented && p.entries[4].indented && !p.entries[5].indented);
+    assert!(!p.entries[2].indented() && p.entries[3].indented() && p.entries[4].indented() && !p.entries[5].indented());
     assert_eq!(p.entries[7].op, Op::Else {});
     let written = to_text(&p.entries);
     assert_eq!(written, text.replace("ELSE", "else"));
@@ -232,16 +232,18 @@ fn else_reads_writes_and_says_why_where_it_cant_stand() {
     };
     assert_eq!(red("else\n").as_deref(), Some("an else needs an if before it"));
     assert_eq!(red("if free land > 0\nelse\nelse\n").as_deref(), Some("an if has one else"));
-    assert_eq!(red("if free land > 0\n  idle\n  else\n").as_deref(), Some("an else can't sit inside an if"));
+    assert_eq!(red("if free land > 0\n  idle\n  else\n").as_deref(), Some("an else needs an if before it"));
     assert_eq!(
         red("if free land > 0\nelse if credits > 1\n").as_deref(),
-        Some("no else if: an else's body holds no if")
+        Some("no else if: indent the if under the else")
     );
-    assert_eq!(red("if free land > 0\nelse\n  if credits > 1\n").as_deref(), Some("an if can't sit inside another if"));
+    // 311: blocks nest; an else stands at its if's depth, and a while takes none.
+    assert_eq!(red("if free land > 0\nelse\n  if credits > 1\n    idle\n  else\n    idle\n"), None);
+    assert_eq!(red("while free land > 0\n  idle\nelse\n").as_deref(), Some("a while has no else"));
     assert!(red("if free land > 0\nelse idle\n").is_some());
     // A red else's body lines are red too: nothing above them opens a block.
     let p = parse(&r, &g, "else\n  idle\n");
-    assert_eq!(p.lines[1].reason.as_deref(), Some("an indented line needs an if before it"));
+    assert_eq!(p.lines[1].reason.as_deref(), Some("an indented line needs an if or while before it"));
     // Held as unparsed lines, the view says why each one doesn't read.
     let mut g = g;
     r.apply(&mut g, &Action::SetProgram { program: 0, entries: p.entries }).unwrap();
@@ -254,7 +256,7 @@ fn notes_in_a_body_ride_with_it_and_cost_nothing() {
     let r = rules();
     let mut g = open(&r);
     let p = parse(&r, &g, "if credits > 999999\n  # never\n  idle\nidle\n# end\n");
-    assert!(p.entries[1].indented, "a note may sit in a body");
+    assert!(p.entries[1].indented(), "a note may sit in a body");
     r.apply(&mut g, &Action::SetProgram { program: 0, entries: p.entries }).unwrap();
     use crate::state::LineOutcome as O;
     // The false `if` takes the day's step; its body (note aside) is jumped.
@@ -372,6 +374,13 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
     assert!(!else_fits(&r, &g, text, 0) && else_fits(&r, &g, text, 1));
     assert!(!else_fits(&r, &g, text, 2) && !else_fits(&r, &g, text, 3) && !else_fits(&r, &g, text, 4));
     assert!(else_fits(&r, &g, "if credits > 0", 0) && else_fits(&r, &g, "if credits > 0\n  idle\n\nidle", 1));
+    // 311: an `if` in a body takes its `else` at its own indent, which the entry carries; a
+    // `while` is listed once.
+    let nested = "while credits < 5\n  if credits > 0\n    idle";
+    assert_eq!(crate::program_text::else_indent(&r, &g, nested, 2).as_deref(), Some("  "));
+    let flow = instructions(&r, &g, nested, 2).pop().unwrap().items;
+    assert!(flow.iter().any(|i| i.text == "  else"), "{flow:?}");
+    assert_eq!(flow.iter().filter(|i| i.text.starts_with("while ")).count(), 1, "{flow:?}");
     // Only what can be used now: before program logic, nothing locked (amber) is listed.
     let fresh = r.new_game(1);
     let groups = instructions(&r, &fresh, "", 0);

@@ -616,7 +616,8 @@ impl Read {
     /// One seed's career. A bad spec (an unknown knob) is bad input, found before it plays.
     pub fn play(&self, seed: u64) -> Result<Career, Fail> {
         agents::build(&self.spec, seed).map_err(Fail::Usage)?;
-        career_sending(&self.config, seed, &self.spec, self.want, self.max_ticks, self.send.clone()).map_err(Fail::Check)
+        career_sending(&self.config, seed, &self.spec, self.want, self.max_ticks, self.send.clone())
+            .map_err(Fail::Check)
     }
 }
 

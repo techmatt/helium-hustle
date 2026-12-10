@@ -9,7 +9,7 @@ import type { Store } from '../store';
 import { ShortNote, shortText } from './common';
 import { RunGutter } from './Gutter';
 import { LogicBody, OUTCOME_TEXT, ProgramLine, lineText } from './ProgramLogic';
-import { canIndent, moveLines, removeLine, setIndent } from './programEdit';
+import { canIndent, depthOf, moveLines, removeLine, setIndent } from './programEdit';
 import { editProgram } from './programStore';
 import { tip, buttonTip } from './helpText';
 
@@ -58,7 +58,8 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
           const locked = p.locked?.[i] ?? null;
           // Part way through its runs: that share; otherwise full once it ran today.
           const sel = blocks?.selected === i;
-          const rowClass = `line ${outcome ? `out-${outcome}` : ''} ${current ? 'current' : ''} ${e.indented ? 'indented' : ''} ${locked ? 'is-locked' : ''}${sel ? ' selected' : ''}`;
+          const depth = depthOf(e);
+          const rowClass = `line ${outcome ? `out-${outcome}` : ''} ${current ? 'current' : ''} ${depth > 0 ? 'indented' : ''} ${locked ? 'is-locked' : ''}${sel ? ' selected' : ''}`;
           const gutter = blocks && <RunGutter s={s} program={program} j={i} />;
           const dragProps = {
             draggable: true,
@@ -80,6 +81,9 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             // Blocks mode: a click picks the row the instruction panel adds below.
             onClick: blocks ? () => blocks.select(i) : undefined,
             'data-selected': sel ? 'true' : undefined,
+            // 311: set in a level a block (style.css `.line.indented`).
+            'data-depth': depth > 0 ? depth : undefined,
+            style: depth > 1 ? `--depth: ${depth}` : undefined,
           };
           // A `pick` skips when its row isn't reached yet (293), not at a cap.
           const outText = outcome === 'skipped' && e.op === 'act' && e.verb === 'pick' ? "skipped (its row isn't reached yet)" : outcome ? OUTCOME_TEXT[outcome] : '';
@@ -90,17 +94,34 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             : outcome
               ? `last run today: ${outText}`
               : 'not run today';
-          // In or out of the `if` or `else` above (a drag onto a body line does the same).
-          const indent = e.op !== 'if' && e.op !== 'else' && (e.indented || canIndent(entries, i)) && (
-            <button
-              type="button"
-              class="tiny"
-              data-testid={e.indented ? 'line-outdent' : 'line-indent'}
-              {...buttonTip(e.indented ? 'Move out of the block' : 'Move into the block before it')}
-              onClick={() => editProgram(program, (now) => setIndent(now, i, !now[i]?.indented))}
-            >
-              {e.indented ? '⇤' : '⇥'}
-            </button>
+          // In or out of the block above (a drag onto a body line does the same; 311: blocks
+          // nest, so a line may go one deeper or one out). An `else` stays at its `if`'s depth.
+          const deeper = canIndent(entries, i);
+          const indent = e.op !== 'else' && (depth > 0 || deeper) && (
+            <>
+              {depth > 0 && (
+                <button
+                  type="button"
+                  class="tiny"
+                  data-testid="line-outdent"
+                  {...buttonTip('Move out of the block')}
+                  onClick={() => editProgram(program, (now) => setIndent(now, i, false))}
+                >
+                  ⇤
+                </button>
+              )}
+              {deeper && (
+                <button
+                  type="button"
+                  class="tiny"
+                  data-testid="line-indent"
+                  {...buttonTip('Move into the block before it')}
+                  onClick={() => editProgram(program, (now) => setIndent(now, i, true))}
+                >
+                  ⇥
+                </button>
+              )}
+            </>
           );
           if (e.op !== 'command') {
             const why = outcome === 'failed' ? (p.shorts[i] ?? null) : null;

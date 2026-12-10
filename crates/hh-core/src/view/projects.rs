@@ -331,7 +331,9 @@ pub fn condition_text(r: &Rules, c: &Condition) -> String {
         Condition::CreditsEarned { amount } => format!("Earn {} credits this run", n(*amount)),
         Condition::Retirements { count } => format!("Retire {count} times"),
         Condition::AdversaryPresent { adversary } => format!("Draw the {adversary} in"),
-        Condition::BoredomNearCap => format!("Bring boredom to {}% of its cap", n(r.p.boredom.fumes_share * Fx::from_int(100))),
+        Condition::BoredomNearCap => {
+            format!("Bring boredom to {}% of its cap", n(r.p.boredom.fumes_share * Fx::from_int(100)))
+        }
         Condition::LaunchCredits { amount } => format!("Earn {} credits from one launch", n(*amount)),
         Condition::TradeCredits { amount } => format!("Earn {} credits from trade", n(*amount)),
         Condition::ResearchCount { count } => format!("Research {count} items in one run"),

@@ -1,6 +1,7 @@
 # Programs: conditions and readings
 
-Split from [programs.md](programs.md) (lines, steps, `if`, actions); verbs are in
+Split from [programs.md](programs.md) (lines, steps, `if`, actions); a `while` reads its
+condition as an `if` does (311). Verbs are in
 [programs-verbs.md](programs-verbs.md), the text forms in [programs-text.md](programs-text.md).
 
 **Conditions.** `<reading> <cmp> <number>`, or two such clauses joined by one `and` or `or`

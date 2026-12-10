@@ -13,7 +13,7 @@ import { parseProgramText, type Store } from '../store';
 import { navShown } from './common';
 import { InstructionPanel } from './Instructions';
 import { AddLogic } from './ProgramLogic';
-import { blockEnd, canAddElse, insertLine } from './programEdit';
+import { elseDepth, insertLine } from './programEdit';
 import { editProgram } from './programStore';
 import { ProgramLines } from './ProgramLines';
 import { ProgramTabs } from './ProgramTabs';
@@ -74,10 +74,9 @@ function BlockEditor({ s, program, setProgram, bar }: { s: Store; program: numbe
   // The program as text, one line per block (the engine's form), for the panel and inserts.
   const text = engine.programText(entries).replace(/\n$/, '');
   const insert = (line: string) => {
-    // A new `if` goes after the selected row's whole block: applied at once, it must not
-    // take the lines below the row into its own body.
-    const below = line.startsWith('if ') ? blockEnd(entries, selected) : selected;
-    const { lines, last } = insertLine(text === '' ? [] : text.split('\n'), below, line);
+    // 311: a block line goes in at the row's indent (blocks nest); the lines below stay
+    // its siblings, so it takes none into its body.
+    const { lines, last } = insertLine(text === '' ? [] : text.split('\n'), selected, line);
     const parsed = parseProgramText(lines.join('\n'));
     // The new row: the inserted line's block (an `if`'s empty body line is dropped: the `if`).
     let row = parsed.lines[last]?.entry ?? null;
@@ -94,7 +93,7 @@ function BlockEditor({ s, program, setProgram, bar }: { s: Store; program: numbe
       <div class="te-main">
         <div class="block-main">
           <ProgramLines s={s} program={at} blocks={{ selected, select: (row) => setPicked({ program: at, row }) }} />
-          <AddLogic v={v} canElse={canAddElse(entries)} add={(e) => editProgram(at, (now) => [...now, e])} />
+          <AddLogic v={v} elseAt={elseDepth(entries)} add={(e) => editProgram(at, (now) => [...now, e])} />
         </div>
         <InstructionPanel s={s} text={text} cursor={Math.max(0, selected)} insert={insert} />
       </div>

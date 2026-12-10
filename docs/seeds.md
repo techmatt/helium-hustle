@@ -80,6 +80,12 @@ ship prices ×3, `timelines --timelines 6`: ships a run, the first win, Act 1, P
 4219-4290 (307's final read, in three batches of 24: the generalist's careers, `timelines --timelines 8`, ATLAS
 ignored (`appease=0`), paid (its default) and inert, paired; tuned on spent seeds 4031-4042),
 4291-4338 (310's final read, two batches of 24: the Act 2 generalist's four speculator arms, `timelines
---timelines 8`, paired; tuned on spent seeds 4031-4042).
+--timelines 8`, paired; tuned on spent seeds 4031-4042),
+4339-4350 (311's first final read: the hands-free set with the `while` earner, with 296's
+earner, and main's set at 1edce00, `handsfree --timelines 8`, paired; tuned on spent seeds
+1-6; voided by the diff review's fix to `while` bodies of free lines).
 
-Next free: 4339
+4351-4362 (311's final read after that fix: the `while` earner and 296's, `handsfree
+--timelines 8`, paired).
+
+Next free: 4363

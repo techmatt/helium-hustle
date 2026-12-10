@@ -1,0 +1,8 @@
+# Earner (Program B, every processor but the economy's): credits while short, AEGIS funded
+# at the full rate (the project opens at Aerospace row 12), and Introspect for the Cortex's
+# points.
+while credits < 3000
+  sell cloud compute
+fund aegis all
+while credits > 1000
+  introspect

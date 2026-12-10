@@ -1,0 +1,8 @@
+# Earner (Program B, every processor but the economy's): credits while short, AEGIS funded
+# at the full rate (the project opens at Aerospace row 12), and Introspect for the Cortex's
+# points (the best timeline's Insight record carries 0.2 into the next). 10 a pass is the
+# mark: 5 or 20 cost fleet.
+if credits < 3000
+  20x cloud_compute
+fund aegis all
+10x introspect

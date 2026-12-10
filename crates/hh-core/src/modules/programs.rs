@@ -270,52 +270,79 @@ fn check_entries(r: &Rules, g: &GameState, program: u32, entries: &[Entry]) -> R
         return Err(format!("Program {n}: there are {}", g.run.programs.len()));
     }
     for ((i, e), block) in entries.iter().enumerate().zip(blocks(entries)) {
-        check_line(r, g, e, block).map_err(|why| format!("Program {n}, line {}: {why}", i + 1))?;
+        check_line(r, g, e, &block).map_err(|why| format!("Program {n}, line {}: {why}", i + 1))?;
     }
     Ok(())
 }
 
-/// The block a line may join: the one the line above leaves open.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum Block {
-    /// None: the line above is neither an `if`, an `else` nor in a body.
-    #[default]
-    None,
-    /// An `if` or its body: a line may be indented, or be its `else`.
+/// What the lines above leave open for the next one (311: blocks nest): along the open
+/// chain, the kind of the last line at each depth.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Block {
+    chain: Vec<Kind>,
+}
+
+/// A line's kind, as a block sees it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Plain,
     If,
-    /// An `else` or its body: a line may be indented.
     Else,
+    While,
 }
 
 impl Block {
+    /// The deepest the next line may sit: one below a block line (`if`, `else`,
+    /// `while`) above it, else no deeper than the line above.
+    pub fn deepest(&self) -> usize {
+        match self.chain.last() {
+            None => 0,
+            Some(Kind::Plain) => self.chain.len() - 1,
+            Some(_) => self.chain.len(),
+        }
+    }
+
     /// The block open below line `e`, when this one is open above it.
-    pub fn after(self, e: &Entry) -> Block {
-        match e.op {
-            Op::If { .. } => Block::If,
-            Op::Else {} => Block::Else,
-            _ if e.indented => self,
-            _ => Block::None,
+    pub fn after(&self, e: &Entry) -> Block {
+        let kind = match e.op {
+            Op::If { .. } => Kind::If,
+            Op::Else {} => Kind::Else,
+            Op::While { .. } => Kind::While,
+            _ => Kind::Plain,
+        };
+        let mut chain = self.chain.clone();
+        chain.truncate((e.depth as usize).min(self.deepest()));
+        chain.push(kind);
+        Block { chain }
+    }
+
+    /// Why an `else` can't stand at `depth`, if it can't: it follows an `if` at its
+    /// depth, or that `if`'s body, one per `if`.
+    fn else_error(&self, depth: usize) -> Option<&'static str> {
+        match self.chain.get(depth) {
+            Some(Kind::If) => None,
+            Some(Kind::Else) => Some("an if has one else"),
+            Some(Kind::While) => Some("a while has no else"),
+            _ => Some("an else needs an if before it"),
         }
     }
 }
 
 /// The block open above each line of `entries`.
 pub fn blocks(entries: &[Entry]) -> Vec<Block> {
-    let mut block = Block::None;
+    let mut block = Block::default();
     entries
         .iter()
         .map(|e| {
-            let above = block;
-            block = block.after(e);
-            above
+            let next = block.after(e);
+            std::mem::replace(&mut block, next)
         })
         .collect()
 }
 
 /// Whether one line may stand where it is (`block`: the one the line above
 /// leaves open), on its form: `Err` says why not, in the player's words.
-pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: Block) -> Result<(), String> {
-    let in_block = block != Block::None;
+pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<(), String> {
     let c = content();
     // One reading per thing: a capped resource (and boredom) reads as a fill
     // percent or an amount (the editor's unit toggle), an uncapped one as an
@@ -394,9 +421,23 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: Block) -> Result<(
             _ => Ok(()),
         }
     };
-    if e.indented && !in_block {
-        return Err("an indented line needs an if before it".to_string());
+    let deepest = block.deepest();
+    if e.depth as usize > deepest {
+        return Err(if deepest == 0 {
+            "an indented line needs an if or while before it".to_string()
+        } else {
+            "indented deeper than its block".to_string()
+        });
     }
+    // `% N` (293): only on the three counts, N at least 1.
+    let modulo = |cl: &Clause| -> Result<(), String> {
+        match cl.modulo {
+            None => Ok(()),
+            Some(0) => Err("% 0: a remainder needs a number from 1".to_string()),
+            Some(_) if !cl.reading.takes_modulo() => Err("% goes only on run day, run number and timeline".to_string()),
+            Some(_) => Ok(()),
+        }
+    };
     match &e.op {
         Op::Command { command, count } => {
             if c.command(command).is_none() {
@@ -415,21 +456,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: Block) -> Result<(
             }
         }
         Op::BuyLand {} => {}
-        Op::If { when } => {
-            if e.indented {
-                return Err("an if can't sit inside another if".to_string());
-            }
-            // `% N` (293): only on the three counts, N at least 1.
-            let modulo = |cl: &Clause| -> Result<(), String> {
-                match cl.modulo {
-                    None => Ok(()),
-                    Some(0) => Err("% 0: a remainder needs a number from 1".to_string()),
-                    Some(_) if !cl.reading.takes_modulo() => {
-                        Err("% goes only on run day, run number and timeline".to_string())
-                    }
-                    Some(_) => Ok(()),
-                }
-            };
+        Op::If { when } | Op::While { when } => {
             one(&when.first.reading)?;
             modulo(&when.first)?;
             if let Some(j) = &when.rest {
@@ -438,13 +465,8 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: Block) -> Result<(
             }
         }
         Op::Else {} => {
-            if e.indented {
-                return Err("an else can't sit inside an if".to_string());
-            }
-            match block {
-                Block::If => {}
-                Block::Else => return Err("an if has one else".to_string()),
-                Block::None => return Err("an else needs an if before it".to_string()),
+            if let Some(why) = block.else_error(e.depth as usize) {
+                return Err(why.to_string());
             }
         }
         Op::Act { verb, target, tab, amount } => check_act(r, g, *verb, target.as_deref(), *tab, *amount)?,
@@ -483,7 +505,8 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         _ => {}
     }
     match &e.op {
-        Op::If { when } => {
+        // 311: `while` opens with `if` (Conditional Logic), and reads as it does.
+        Op::If { when } | Op::While { when } => {
             if !if_unlocked(g) {
                 return Some("if isn't open yet (Conditional Logic)".to_string());
             }

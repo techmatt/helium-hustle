@@ -1,0 +1,15 @@
+at 2120, day 2
+ok   the program reads, no red or amber line ([[0,"none",""],[1,"none",""],[2,"none",""],[3,"note",""],[4,"none",""],[5,"none",""],[6,"blank",""]])
+blocks rows: [["while",0],["if",1],["command",2],["else",1],["command",2],["build",0]]
+ok   Blocks mode shows the while with the if/else nested in it, two deep
+light while short: {"looping":"0","tip":"1 processor · 1 of 1 steps ran in full · looping: while credits < 1000000 (line 1)"}
+ok   the tab light shows the loop (↻ on line 1)
+ok   the hover names it (1 processor · 1 of 1 steps ran in full · looping: while credits < 1000000 (line 1))
+light past the mark: {"looping":null,"tip":"1 processor · 1 of 1 steps ran in full"}
+ok   no ↻ once the condition is false
+gutter the day after: [[0,"none"],[1,"none"],[2,"none"],[3,"note"],[4,"none"],[5,"failed"],[6,"blank"]]
+ok   the line after the loop ran
+gutter a day later: [[0,"gray"],[1,"gray"],[2,"gray"],[3,"note"],[4,"gray"],[5,"none"],[6,"blank"]]
+ok   the while line read false (gray)
+ok   its body jumped, the nested if and else with it
+all ok

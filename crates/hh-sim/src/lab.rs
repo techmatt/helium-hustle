@@ -176,6 +176,11 @@ impl Grid {
 }
 
 pub fn run(cmd: &str, args: &[String]) -> Result<String, Fail> {
+    if cmd == "trace" {
+        if let Some(out) = trace_seeds(args)? {
+            return Ok(out);
+        }
+    }
     let g = parse(args)?;
     match cmd {
         "ladder" | "experiment" => {
@@ -368,6 +373,35 @@ pub fn run(cmd: &str, args: &[String]) -> Result<String, Fail> {
         "speed" => Ok(format!("{}\n", speed_line())),
         _ => usage(format!("unknown command {cmd:?}")),
     }
+}
+
+/// `trace --seeds S[,S...]` (P1, 311): a trace plays one career, so its `--seeds` names the
+/// seeds to trace (not a count, as elsewhere), each traced in turn as with `--first-seed S`,
+/// under a `== seed S ==` line when there are several. `None`: no `--seeds` given.
+fn trace_seeds(args: &[String]) -> Result<Option<String>, Fail> {
+    let Some(at) = args.iter().position(|a| a == "--seeds") else { return Ok(None) };
+    if args.iter().any(|a| a == "--first-seed") {
+        return usage("trace: --seeds names the seeds to trace; give it or --first-seed, not both");
+    }
+    let list = args.get(at + 1).ok_or_else(|| Fail::Usage("--seeds needs a value".into()))?;
+    let seeds: Vec<u64> = list
+        .split(',')
+        .map(|x| x.trim().parse().map_err(|_| Fail::Usage(format!("bad --seeds {list:?}: seeds, comma-separated"))))
+        .collect::<Result<_, _>>()?;
+    if seeds.is_empty() || args[at + 2..].iter().any(|a| a == "--seeds") {
+        return usage("trace: one --seeds, its seeds comma-separated");
+    }
+    let mut out = String::new();
+    for seed in &seeds {
+        let mut one: Vec<String> = args[..at].iter().chain(&args[at + 2..]).cloned().collect();
+        one.extend(["--first-seed".to_string(), seed.to_string()]);
+        let t = run("trace", &one)?;
+        if seeds.len() > 1 {
+            out.push_str(&format!("== seed {seed} ==\n"));
+        }
+        out.push_str(&t);
+    }
+    Ok(Some(out))
 }
 
 /// `trace --at T`: the state's economy (resources against caps, buildings

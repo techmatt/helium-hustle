@@ -32,6 +32,9 @@ class Gaps(unittest.TestCase):
         self.assertEqual(len(found["projects"]), 1)
         self.assertIn("Ships card", found["projects"][0])
         self.assertEqual(found["research"], [])
+        # P2 (311): a warship's project lends its ship's space art.
+        found = gaps.gaps(c, {**files(), "space": {"ark"}})
+        self.assertEqual(found["projects"], [])
 
     def test_quests(self):
         c = content(

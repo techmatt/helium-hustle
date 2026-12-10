@@ -5,9 +5,9 @@ The rules as implemented: [rules/programs.md](../rules/programs.md). The Program
 editors, gutter, instructions panel and program tabs: [programs-editor.md](programs-editor.md).
 
 - **One flat program template (2026-11-20).** Every line is `<verb> <target> [amount]`: the
-  target slot is typed by the verb, the amount `N`, `up to N` or `all`. No nesting, variables,
+  target slot is typed by the verb, the amount `N`, `up to N` or `all`. No variables,
   labels or jumps; a new capability is a new verb or reading, never new grammar (`else`,
-  below, and `%` in conditions, 293, are Matt's additions); per-target
+  below, `%` in conditions, 293, and `while` with nested blocks, 311, are Matt's additions); per-target
   commands (Buy X, Fund X) are one verb with a target. Conditions stay
   `<reading> <op> <number>` with one optional `and` / `or`; the right side is
   always a number. **Symbols (2026-11-23):** `op` is `>`, `<`, `>=` or `<=` (and `=`, Matt,
@@ -18,12 +18,28 @@ editors, gutter, instructions panel and program tabs: [programs-editor.md](progr
   *Bootstrap*, below). No `wait until`
   (2026-11-22): programs run every day, so `if` covers it. *Defaults (037):* the pad verbs run
   the Launch / Load commands' rows; `retire` retires at the day's end like the button.
-- **`else` (2026-11-23).** One level, as `if`: an `else` line directly follows an `if`'s
+- **`else` (2026-11-23).** At its `if`'s depth: an `else` line directly follows an `if`'s
   body (or the `if` itself, with an empty body), and its own indented lines are its body. No
-  `else if`, no nesting. The `if` keeps its one step and decides both branches: true runs the
+  `else if` (an `if` indented under the `else` says it; nesting since 311, below). The `if` keeps its one step and decides both branches: true runs the
   if-body and jumps past the else-body; false jumps to the else-body. The `else` line costs no
   step (like a note), so watching a program still shows one decision per `if`. Open whenever
   `if` is (no unlock of its own); a locked `if` passes over its else-body too.
+- **`while` (Matt, 2026-12-09; 311).** So programs say "do this until that" instead of tuned
+  repeat counts. `while <condition>` is a block like `if` (same indentation, same conditions;
+  it may hold several lines, `if`/`else` and other blocks too). Reached: false, past the
+  block; inside, after each instruction the condition is checked again: false, the pointer
+  goes to the line after the block; still true at the body's end, back to the body's first
+  line. An `Nx` line inside checks after each repetition, not after all N; a line that fails
+  or is done still takes its step. A loop that never ends is the player's to fix; the
+  program's status light shows it is looping. Opens with Conditional Logic, like `if`/`else`.
+  *Defaults (311's staging, unanswered):* blocks nest in any body (`if` in `if`, `while` in
+  `while`) to any depth, the line count the only bound; the `while` line costs one step when
+  the pointer reaches it, like `if`, and going round to the body's first line is free; an
+  empty body waits (true: the pointer stays on the `while`, a step each); no `else` after a
+  `while`; the light keeps judging steps by its color, with a ↻ and `looping: while <cond>
+  (line N)` in its hover on any day a body went round or waited; lines store `"depth": N` (a saved
+  `"indented": true` reads as depth 1). A program's processors share its one pointer, so a
+  `while` plays the same on one processor or several.
 - **The program language unlocks early (2026-11-23).** It opens mostly during Act 1
   (instructions, readings and features may still open there through quests, research or
   projects). Later progression adds little: Process Telemetry's readings (Act 2) and

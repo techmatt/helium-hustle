@@ -9,7 +9,9 @@ the lender). Read-only; exit code 0 whatever it finds.
 How the web client finds each kind's art (what this mirrors; change both together):
 
 - building: `web/src/assets/buildings/<id>.webp` (`cardArt.ts` `buildingArt(b.id)`)
-- project: `web/src/assets/projects/<id>.webp` (`cardArt.ts` `projectArt(p.id)`)
+- project: `web/src/assets/projects/<id>.webp` (`cardArt.ts` `projectArt(p.id)`); a
+  warship's project `ship_<ship>` without one shows its ship's `web/src/assets/space/<ship>.webp`
+  (P2, 311), its designed art, so it is no gap
 - research: `web/src/assets/research/<id>.svg`, the card's chip glyph (`icons.tsx`
   `ResearchChip`)
 - quest (a chain or side quest in `content/events.json`; one-off events carry no picture):
@@ -80,6 +82,9 @@ def gaps(content, files):
     out = {}
     for kind in ("buildings", "projects", "research"):
         out[kind] = by_own_id(content[kind], files[kind], *FILES[kind])
+    # A warship's project shows its ship's space art when it has none of its own.
+    ships = files.get("space", set())
+    out["projects"] = [g for g in out["projects"] if not (g.startswith("ship_") and g.split(":")[0][len("ship_"):] in ships)]
     quests = [
         (e["id"], e["id"], e.get("picture"))
         for e in content["events"]
@@ -108,6 +113,7 @@ def load(root):
     files = {}
     for kind, (folder, ext) in FILES.items():
         files[kind] = {p.name[: -len(ext)] for p in (root / ASSETS / folder).glob(f"*{ext}")}
+    files["space"] = {p.stem for p in (root / ASSETS / "space").glob("*.webp")}
     return content, files
 
 

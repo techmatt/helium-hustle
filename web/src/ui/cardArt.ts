@@ -9,15 +9,19 @@ import { stems } from './assets';
 
 const BUILDINGS = stems(import.meta.glob<string>('../assets/buildings/*.webp', { eager: true, query: '?url', import: 'default' }));
 const PROJECTS = stems(import.meta.glob<string>('../assets/projects/*.webp', { eager: true, query: '?url', import: 'default' }));
+// The ships' own art (spaceDraw.ts), lent to their Ships-group projects below.
+const SHIPS = stems(import.meta.glob<string>('../assets/space/*.webp', { eager: true, query: '?url', import: 'default' }));
 
 /** The URL of a building's card picture, if it has one. */
 export function buildingArt(id: string): string | undefined {
   return BUILDINGS[id];
 }
 
-/** The URL of a project's card picture, if it has one. */
+/** The URL of a project's card picture, if it has one: a player-built warship's project
+ * (`ship_<ship>`, 299) with none of its own shows that ship's space art (`space/<ship>.webp`;
+ * P2, 311), so its completion popup shows the ship. */
 export function projectArt(id: string): string | undefined {
-  return PROJECTS[id];
+  return PROJECTS[id] ?? (id.startsWith('ship_') ? SHIPS[id.slice('ship_'.length)] : undefined);
 }
 
 // Ideology emblems: one painted panel per axis (`src/assets/ideology/<axis>.webp`, 320x400, 2x

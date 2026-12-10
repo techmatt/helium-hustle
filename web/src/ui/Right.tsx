@@ -27,7 +27,7 @@ import { QuestPicture, questPicture } from './art';
 import { Horizon } from './icons';
 import { AddLogic } from './ProgramLogic';
 import { Library, type LibraryMode } from './Library';
-import { canAddElse } from './programEdit';
+import { elseDepth } from './programEdit';
 import { editProgram } from './programStore';
 import { ProgramLines } from './ProgramLines';
 import { typeName } from './spaceDraw';
@@ -150,6 +150,12 @@ function Programs({
             {/* The light: how yesterday's steps went (the engine's judgment and hover). A
                 slot with no processors shows its letter alone, so the active ones stand out. */}
             {q.status && <span class={`prog-light ${q.status.light}`} data-light={q.status.light} />}
+            {/* 311: a while went round yesterday (the hover names it). */}
+            {q.status?.looping != null && (
+              <span class="prog-looping" data-looping={q.status.looping} aria-label="looping">
+                ↻
+              </span>
+            )}
             {slotLetter(i)}
             {q.processors > 0 && <span class="prog-count"> ⚙{q.processors}</span>}
           </button>
@@ -217,7 +223,7 @@ function Programs({
         </p>
       )}
       <ProgramLines s={s} program={program} />
-      <AddLogic v={v} canElse={canAddElse(entries)} add={(e) => editProgram(program, (now) => [...now, e])} />
+      <AddLogic v={v} elseAt={elseDepth(entries)} add={(e) => editProgram(program, (now) => [...now, e])} />
     </div>
   );
 }

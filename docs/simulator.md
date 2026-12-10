@@ -83,7 +83,7 @@ $S summarize out/experiments/ladder/games.jsonl      # each game's runs, milesto
 $S compare --config-b configs/other.json      # two configs, paired on the same seeds
 $S compare --set boredom.base_cap=500         # a param (or module.variant=name) against the base
 $S balance                                    # the judge's missed targets, as balance: lines
-$S trace --agents $SK --retirements 2         # one career (the first agent at --first-seed, never --seeds; --retirements at least 1): actions, notes (#), the career log, a table by run
+$S trace --agents $SK --retirements 2         # one career (the first agent at --first-seed; --seeds 4,7 traces each seed named, in turn; --retirements at least 1): actions, notes (#), the career log, a table by run
 $S trace --lines                              # ... and each day's program lines run, in queue order
 $S trace --agents $SK --first-seed 2 --at 1500   # the state at a tick: what walls a run in
 $S trace --economy --run 3 --every 50   # a run over time: stocks, rates, buys, why

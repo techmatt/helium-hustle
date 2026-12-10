@@ -41,19 +41,26 @@ fn slot_name(tab: usize) -> String {
     format!("hands-off {}", tab + 1)
 }
 
-/// The lines without each `if` block reading a researched reading.
+/// The lines without each `if` (or `while`) block reading a researched reading, its
+/// `else` with it.
 fn without_researched(entries: &[Entry]) -> Vec<Entry> {
     let mut out = Vec::new();
-    let mut skip = false;
+    // The depth of the block line being left out.
+    let mut skip: Option<u8> = None;
     for e in entries {
-        if let Op::If { when } = &e.op {
-            skip = when.first.reading.researched() || when.rest.as_ref().is_some_and(|j| j.clause.reading.researched());
-        } else if !e.indented && !matches!(e.op, Op::Else {}) {
-            skip = false;
+        if let Some(d) = skip {
+            if e.depth > d || (e.depth == d && matches!(e.op, Op::Else {})) {
+                continue;
+            }
+            skip = None;
         }
-        if !skip {
-            out.push(e.clone());
+        if let Op::If { when } | Op::While { when } = &e.op {
+            if when.first.reading.researched() || when.rest.as_ref().is_some_and(|j| j.clause.reading.researched()) {
+                skip = Some(e.depth);
+                continue;
+            }
         }
+        out.push(e.clone());
     }
     out
 }

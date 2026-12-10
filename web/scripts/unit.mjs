@@ -29,7 +29,7 @@ import { DOT_TEXT, padState, padsShortOfFuel, shortOfFuelText, tileFlags, tileNo
 import { placeCard } from '../src/ui/helpPlace.ts';
 import { offeredSpeed, speedsOffered } from '../src/speeds.ts';
 import { anyScenePages, beatPages, calendarYear, clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, scenePages, sideQuestPages, tellPages } from '../src/story.ts';
-import { blockEnd, blockLen, canAddElse, canIndent, insertLine, matchOrigins, moveLines, originsOf, otherUnit, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
+import { blockLen, canAddElse, canIndent, elseDepth, insertLine, matchOrigins, moveLines, originsOf, otherUnit, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
 
 const cases = [
   [0, '0'],
@@ -130,15 +130,17 @@ assert.equal(delta('150.4', '150', 0), null);
 assert.equal(delta('175', '150', 0), 25);
 assert.equal(delta('175', undefined, 0), null);
 
-// Program line edits. A line is written 'if X' (an `if`), 'x' (a command) or '  x'
-// (indented into a body); only `op` and `indented` matter to these edits.
+// Program line edits. A line is written 'if X' (an `if`), 'while X' (a `while`), 'else', 'x'
+// (a command), two spaces a level of depth (311: blocks nest); only `op` and `depth` matter
+// to these edits.
 const lines = (ls) =>
   ls.map((l) => {
     const t = l.trim();
-    const e = t.startsWith('if ') ? { op: 'if', name: t } : t === 'else' ? { op: 'else' } : { op: 'command', command: t, count: 1 };
-    return l.startsWith('  ') ? { ...e, indented: true } : e;
+    const e = /^(if|while) /.test(t) ? { op: t.split(' ')[0], name: t } : t === 'else' ? { op: 'else' } : { op: 'command', command: t, count: 1 };
+    const depth = (l.length - l.trimStart().length) / 2;
+    return depth > 0 ? { ...e, depth } : e;
   });
-const text = (es) => es.map((e) => (e.indented ? '  ' : '') + (e.op === 'if' ? e.name : e.op === 'else' ? 'else' : e.command));
+const text = (es) => es.map((e) => '  '.repeat(e.depth ?? 0) + (e.op === 'if' || e.op === 'while' ? e.name : e.op === 'else' ? 'else' : e.command));
 let edits = 0;
 const edit = (got, want, what) => {
   assert.deepEqual(text(got), want, what);
@@ -153,12 +155,12 @@ edit(removeLine(lines(['if Y', '  a', 'if X', '  b']), 2), ['if Y', '  a', 'b'],
 edit(moveLines(lines(['if X', '  b', 'c']), 2, 1), ['if X', '  c', '  b'], 'line dropped up into a body');
 edit(moveLines(lines(['a', 'if X', '  b']), 0, 2), ['if X', '  b', '  a'], 'line dropped down into a body');
 // An `if` dropped inside a body lands after it.
-edit(moveLines(lines(['if X', '  b', '  c', 'if Y']), 3, 1), ['if X', '  b', '  c', 'if Y'], 'if lands after a body');
+edit(moveLines(lines(['if X', '  b', '  c', 'if Y']), 3, 1), ['if X', '  if Y', '  b', '  c'], 'an if dropped up into a body nests there (311)');
 // setIndent: refused under a non-`if`, allowed under an `if` or a body line, never for an `if`.
 edit(setIndent(lines(['a', 'b']), 1, true), ['a', 'b'], 'no indent under a command');
 edit(setIndent(lines(['if X', 'b']), 1, true), ['if X', '  b'], 'indent under an if');
 edit(setIndent(lines(['if X', '  b', 'c']), 2, true), ['if X', '  b', '  c'], 'indent under a body line');
-edit(setIndent(lines(['if X', 'if Y']), 1, true), ['if X', 'if Y'], 'an if is never indented');
+edit(setIndent(lines(['if X', 'if Y']), 1, true), ['if X', '  if Y'], 'an if may nest (311)');
 edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b', 'd'], 'un-indent moves out below the block');
 // Where each line came from (`edit_program`, 140): a list edit carries its lines' tags; a
 // count change keeps the line; a rewrite with no tags is matched by instruction.
@@ -227,7 +229,7 @@ assert.equal(blockLen(lines(ifElse), 1), 4, 'an if takes its else and its body')
 edit(moveLines(lines(ifElse), 1, 5), ['a', 'd', 'if X', '  b', 'else', '  c'], 'if moves with its else');
 edit(moveLines(lines(ifElse), 3, 0), ifElse, 'an else never moves alone');
 edit(moveLines(lines(ifElse), 5, 3), ['a', 'if X', '  b', '  d', 'else', '  c'], 'a line dropped up onto an else joins the if body');
-edit(moveLines(lines(['if Y', 'if X', '  b', 'else', '  c']), 0, 2), ['if X', '  b', 'else', '  c', 'if Y'], 'an if lands past an else block');
+edit(moveLines(lines(['if Y', 'if X', '  b', 'else', '  c']), 0, 2), ['if X', '  b', '  if Y', 'else', '  c'], 'an if dropped down onto a body line nests in it, the else kept');
 edit(setIndent(lines(ifElse), 2, false), ['a', 'if X', 'else', '  c', 'b', 'd'], 'un-indent leaves the if and else blocks');
 edit(setIndent(lines(ifElse), 5, true), ['a', 'if X', '  b', 'else', '  c', '  d'], 'indent under an else body');
 edit(setIndent(lines(ifElse), 3, true), ifElse, 'an else is never indented');
@@ -265,17 +267,24 @@ assert.deepEqual(insertLine(['else'], 0, 'idle'), { lines: ['else', '  idle'], l
 assert.deepEqual(insertLine(['  idle'], 0, 'else'), { lines: ['  idle', 'else', '  '], last: 2 });
 edits += 6;
 
-// Where the Blocks mode puts a new `if`: after the selected row's whole block.
+// 311: nested blocks. A while takes its body; an else stands at its if's depth; an indent
+// takes a line's whole block a level deeper, an outdent moves it out below the block above.
 {
-  const c = (indented = false) => ({ op: 'command', command: 'idle', count: 1, indented });
-  const iff = { op: 'if', when: { first: { reading: { kind: 'free_land' }, cmp: 'gt', value: '0' }, rest: null }, indented: false };
-  const es = [c(), iff, c(true), c(true), { op: 'else', indented: false }, c(true), c()];
-  assert.equal(blockEnd(es, 0), 0);
-  for (const i of [1, 2, 3, 4, 5]) assert.equal(blockEnd(es, i), 5, `blockEnd(${i})`);
-  assert.equal(blockEnd(es, 6), 6);
-  assert.equal(blockEnd([], -1), -1);
+  const nest = ['while W', '  if X', '    a', '  else', '    b', '  c', 'd'];
+  assert.equal(blockLen(lines(nest), 0), 6, 'a while takes its body, nested blocks too');
+  assert.equal(blockLen(lines(nest), 1), 4, 'a nested if takes its else');
+  edit(setIndent(lines(nest), 5, false), ['while W', '  if X', '    a', '  else', '    b', 'c', 'd'], 'outdent from a while body');
+  edit(setIndent(lines(nest), 2, false), ['while W', '  if X', '  else', '    b', '  a', '  c', 'd'], 'outdent from a nested if: below its else, a level up');
+  edit(setIndent(lines(['while W', '  if Y', '  if X', '    b']), 2, true), ['while W', '  if Y', '    if X', '      b'], 'an if indents with its body');
+  edit(setIndent(lines(['while W', '  a', '  if X', '    b']), 2, true), ['while W', '  a', '  if X', '    b'], 'never under a plain line');
+  edit(removeLine(lines(nest), 0), ['if X', '  a', 'else', '  b', 'c', 'd'], 'a removed while lifts its body a level');
+  edit(tidy(lines(['while W', '    a'])), ['while W', '  a'], 'tidy: no deeper than one below the block line');
+  assert.equal(elseDepth(lines(['while W', '  if X', '    a'])), 1, 'an else added at the end follows the nested if');
+  assert.equal(elseDepth(lines(['while W', '  a'])), null, 'a while has no else');
+  assert.deepEqual(insertLine(['while credits < 3000', '  idle'], 0, 'if credits > 0'), { lines: ['while credits < 3000', '  if credits > 0', '    ', '  idle'], last: 2 });
+  assert.deepEqual(insertLine(['if X', '  if Y', '    a'], 2, '  else'), { lines: ['if X', '  if Y', '    a', '  else', '    '], last: 4 });
 }
-edits += 8;
+edits += 12;
 
 // Every quest `picture` in content names a file the client has (a dangling stem would show
 // nothing, silently: art.tsx `questPicture`).
