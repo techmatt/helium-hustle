@@ -545,7 +545,7 @@ fn global_projects_effects_last_as_long_as_their_completion() {
     finish(&r, &mut g, "deep_space_telescope");
     assert_eq!((quest_notes(&g), g.career.completed_quests.clone()), before, "no quest completes again");
     let v = r.view(&g);
-    for text in ["Science output ×1.1", "Nationalist growth ×1.1"] {
+    for text in ["Science output ×1.1", "Alert level rises every day"] {
         assert!(v.live_rewards.iter().any(|x| x.contains(text)), "Stats shows {text}: {:?}", v.live_rewards);
     }
     // The Archive's Blueprints come with every later run of the timeline.
@@ -554,8 +554,9 @@ fn global_projects_effects_last_as_long_as_their_completion() {
     assert!(programs::if_unlocked(&g));
 }
 
+/// 325: the Telescope no longer speeds a Fund Nationalist (its passive is science and Alert).
 #[test]
-fn a_telescope_fund_grows_nationalist_ideology_a_tenth_faster() {
+fn a_telescope_leaves_nationalist_funding_alone() {
     let r = rules();
     let mut g = revealed(&r);
     let before = crate::modules::ideology::score(&g, "nationalist");
@@ -564,7 +565,7 @@ fn a_telescope_fund_grows_nationalist_ideology_a_tenth_faster() {
     g.career.projects.completions.insert("deep_space_telescope".into(), 1);
     let before = crate::modules::ideology::score(&g, "nationalist");
     crate::modules::ideology::fund(&r, &mut g, "nationalist");
-    assert_eq!(crate::modules::ideology::score(&g, "nationalist") - before, plain * f("1.1"));
+    assert_eq!(crate::modules::ideology::score(&g, "nationalist") - before, plain);
 }
 
 #[test]

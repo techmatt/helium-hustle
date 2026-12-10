@@ -213,6 +213,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         scouts::Term::Base => base.to_string(),
         scouts::Term::Rank { axis, rank } => format!("{} rank {rank}", capital(&axis)),
         scouts::Term::Scouts(n) => format!("{n} {} here", if n == 1 { "scout" } else { "scouts" }),
+        scouts::Term::Telescope => "Deep Space Telescope".to_string(),
         scouts::Term::Growth(years) => {
             format!("{} years' growth since {}", years.floor_int(), r.p.timeline.start_year)
         }

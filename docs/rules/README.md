@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **119** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **120** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -137,7 +137,7 @@ resources `energy`, `credits`, `land`, `processors`, `boredom`, `science`;
 and `nationalist_growth_mult`'s axis; [timeline.md](timeline.md) the flag `swarm_revealed`,
 `tachyon`, the project `dyson_sphere`, the flag `vault`;
 [cortex.md](cortex.md) `insight`, the flag `introspect`, `insight_yield_mult` (`humanist`);
-[earth_tech.md](earth_tech.md) `earth_tech_points`, `proving_grounds`, `scout_study`; [scouts.md](scouts.md) the flags `scouts_seen`, `swarm_jammer`, `yards_fed` (production.md); [arrival.md](arrival.md) the flag `swarm_arrived`; the modifier keys
+[earth_tech.md](earth_tech.md) `earth_tech_points`, `proving_grounds`, `scout_study`; [scouts.md](scouts.md) the flags `scouts_seen`, `swarm_jammer`, `telescope_alert`, `yards_fed` (production.md); [arrival.md](arrival.md) the flag `swarm_arrived`; the modifier keys
 (`content::MODIFIER_KEYS`, [Modifiers](#modifiers)) and `messages.json`'s ids.
 
 ## Numbers

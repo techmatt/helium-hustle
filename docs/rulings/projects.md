@@ -20,7 +20,8 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   effects live on its completion, never on a career flag or quest reward (2026-11-24): a
   timeline's end takes them, the project is offered again and re-funding brings them back.
   The Deep Space Telescope is rebuilt each timeline for a passive while completed
-  (placeholder science and Nationalist ideology growth bonuses); what it revealed (the swarm,
+  (placeholder science bonus, and since 325 Earth's Alert level rising a day,
+  [act2.md](act2.md), *Alert level*); what it revealed (the swarm,
   the calendar, what 1.7 opened) stays for the career, and completing it again replays no
   story. *Default (084):* the science bonus multiplies Research Lab output, not Buy Science. *Defaults (046):* a
   repeatable row keeps its rates across completions. **Funding cap (Matt, 2026-11-26):** a
@@ -102,7 +103,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   the swarm, so a player who hasn't finished it never reaches a timeline's end. The discovery
   is career-long (2026-11-24, 086): from then on every timeline, super timelines too, runs its
   calendar and meets the swarm on its date whether or not the Telescope has been rebuilt (same
-  cost, no cheaper rebuild); the rebuild gives only its passive. The arrival is a fixed date
+  cost, no cheaper rebuild); the rebuild gives only its passive (its Alert included, 325). The arrival is a fixed date
   ([act2.md](act2.md), *Calendar*), replacing the countdown and its pushes. No per-timeline
   shortening or arrival floor (escalation is an Act 4 idea); the false victory's entanglement
   still shortens later timelines (Matt, question 085_1: the draft's intended escalation), and

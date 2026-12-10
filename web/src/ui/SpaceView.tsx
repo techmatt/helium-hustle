@@ -225,7 +225,7 @@ function Concern({ sw }: { sw: SwarmView }) {
   const pct = alertPercent(sw.concern_fill);
   if (sw.concern_since === null)
     return (
-      <Card id="concern" side="earth" title="Alert level" term="alert" big="—" sentence="Earth isn't worried yet: the alert level starts with the first scout." />
+      <Card id="concern" side="earth" title="Alert level" term="alert" big="—" sentence="Earth isn't worried yet: the alert level starts with the timeline." />
     );
   const full = Number(sw.concern) >= Number(sw.concern_max);
   return (

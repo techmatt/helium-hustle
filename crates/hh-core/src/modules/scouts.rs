@@ -34,6 +34,11 @@ pub const HOME: Point = Point { x: Fx::ZERO, y: Fx::ZERO };
 /// code; the project is content).
 pub const JAMMER_FLAG: &str = "swarm_jammer";
 
+/// The flag the Deep Space Telescope's completion holds (325): while it does, the alert level
+/// gains the param `telescope_concern_per_day` a day (the flag's name is fixed in code; the
+/// project is content).
+pub const TELESCOPE_FLAG: &str = "telescope_alert";
+
 /// Draws a point tries before it settles for one short of the spacing rules (a search
 /// bound, not a tunable: the area validates roomy enough that a few tries find one).
 const POINT_TRIES: u32 = 64;
@@ -72,8 +77,8 @@ pub static DEF: ModuleDef = ModuleDef {
             param("intel_rank_mult", K::Fx, Some(("1", "10")), "each intel rank multiplies the swarm's strength against human ships by this"),
             param("jammer_intel_per_day", K::Fx, Some(("0", "1000000")), "intel the Swarm Jammer (Fringe's capstone project, once complete) removes a day, never below 0"),
             param("concern_max", K::Fx, Some(("0.000001", "1000000000")), "the alert level's bar when full: warship output is shipyard output times the alert level over this"),
-            param("concern_start", K::Fx, Some(("0", "1")), "the fraction of the bar the alert level starts at (timeline 1's first scout; a later timeline's first day)"),
-            param("concern_per_day", K::Fx, Some(("0", "1000000")), "alert level added each day once the bar runs"),
+            param("concern_start", K::Fx, Some(("0", "1")), "the fraction of the bar the alert level starts at, on a timeline's first day (timeline 1's: the reveal)"),
+            param("telescope_concern_per_day", K::Fx, Some(("0", "1000000")), "alert level the Deep Space Telescope adds a day while it counts as completed: sized so one standing from a later timeline's first day fills about a third of the bar by first_year"),
             param("concern_per_rank", K::FxMap, Some(("0", "1000000")), "alert level added a day per positive rank of each named ideology axis"),
             param("concern_per_scout_day", K::Fx, Some(("0", "1000000")), "alert level each scout alive adds a day"),
             param("production_base", K::Fx, Some(("0", "1000000000")), "shipyard output's ship points a year at 2100's start, before multipliers (warship output is shipyard output times the alert level's fill)"),
@@ -110,7 +115,7 @@ pub struct Params {
     pub jammer_intel_per_day: Fx,
     pub concern_max: Fx,
     pub concern_start: Fx,
-    pub concern_per_day: Fx,
+    pub telescope_concern_per_day: Fx,
     pub concern_per_rank: BTreeMap<String, Fx>,
     pub concern_per_scout_day: Fx,
     pub production_base: Fx,
@@ -145,7 +150,7 @@ impl Params {
             jammer_intel_per_day: mc.fx("jammer_intel_per_day"),
             concern_max: mc.fx("concern_max"),
             concern_start: mc.fx("concern_start"),
-            concern_per_day: mc.fx("concern_per_day"),
+            telescope_concern_per_day: mc.fx("telescope_concern_per_day"),
             concern_per_rank: mc.fx_map("concern_per_rank"),
             concern_per_scout_day: mc.fx("concern_per_scout_day"),
             production_base: mc.fx("production_base"),
@@ -192,17 +197,15 @@ impl Params {
 }
 
 /// A new timeline's swarm: nothing yet, the first wave due on `first_year`'s first day.
-/// Earth concern's bar (and so production) runs from a later timeline's first day, at
-/// `concern_start`; timeline 1's waits for its first scout.
+/// Earth concern's bar (and so production) runs from every timeline's first day (timeline 1's:
+/// the reveal, 325), at `concern_start`.
 pub fn timeline_start(r: &Rules, t: &mut Timeline) {
     t.swarm = Swarm { next_wave: super::timeline::day_of_year(r, r.p.scouts.first_year), ..Swarm::default() };
     // Earth production (255) by the calendar: the timeline's first day's, no growth row yet.
     let p = &r.p.scouts;
     t.swarm.production = p.production_base.saturating_add(p.production_growth * years(r, t.day));
     t.swarm.production_day = t.day;
-    if t.number > 1 {
-        start_concern(r, &mut t.swarm, t.day);
-    }
+    start_concern(r, &mut t.swarm, t.day);
 }
 
 /// Earth concern's bar appears on day `d` at `concern_start` of the bar, and production
@@ -217,7 +220,7 @@ pub fn fill(r: &Rules, sw: &Swarm) -> Fx {
     sw.concern / r.p.scouts.concern_max
 }
 
-/// Earth concern added a day now: `concern_per_day`, each named axis's positive rank
+/// Earth concern added a day now: `telescope_concern_per_day` while the Telescope stands, each named axis's positive rank
 /// times its `concern_per_rank`, and `concern_per_scout_day` per scout alive, the sum × the
 /// `earth_concern_growth_mult` (Cortex talents, Society's track passive; a retirement's days also × `gap_concern_growth_mult`:
 /// [`day`]).
@@ -249,15 +252,20 @@ pub enum Term {
     },
     /// The scouts here (some).
     Scouts(usize),
+    /// The Deep Space Telescope, while it counts as completed (325).
+    Telescope,
     /// Earth production's growth since the calendar's start (255) over these calendar years.
     Growth(Fx),
 }
 
-/// The terms of `concern_per_day`: the base, each axis at a rank above 0, and the scouts
-/// here (when some are).
+/// The terms of `concern_per_day` (325, Matt: no base rate): the Telescope's while it stands,
+/// each axis at a rank above 0, and the scouts here (when some are).
 pub fn concern_terms(r: &Rules, g: &GameState, sw: &Swarm) -> Vec<(Term, Fx)> {
     let p = &r.p.scouts;
-    let mut out = vec![(Term::Base, p.concern_per_day)];
+    let mut out = Vec::new();
+    if super::career::flag_set(g, TELESCOPE_FLAG) {
+        out.push((Term::Telescope, p.telescope_concern_per_day));
+    }
     for (axis, per) in &p.concern_per_rank {
         let rank = super::ideology::rank(r, g, axis).max(0);
         if rank > 0 {
@@ -413,9 +421,6 @@ fn wave(r: &Rules, g: &mut GameState, sw: &mut Swarm, d: u64, number: u32) {
             land: d,
             leave,
         });
-    }
-    if sw.concern_since.is_none() {
-        start_concern(r, sw, d);
     }
     let dpy = r.p.economy.days_per_year as u32;
     let gap = g.stream(SCOUTS).int_in(p.wave_gap_min_years as u32 * dpy, p.wave_gap_max_years as u32 * dpy);

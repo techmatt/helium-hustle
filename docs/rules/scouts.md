@@ -9,8 +9,8 @@ screen: [../ui/space.md](../ui/space.md).
 
 **When.** On the calendar, while a timeline runs: the day's last step (`timeline::tick`, right
 after the calendar moves a day, before the arrival check) and each day of a retirement's gap,
-one by one (`timeline::on_retire`). In timeline 1 nothing of it runs before the first wave; in
-a later one the alert level and production run from its first day. The day's order: escapes,
+one by one (`timeline::on_retire`). The alert level and production run from a timeline's first
+day (timeline 1's: the reveal, 325). The day's order: escapes,
 a wave, production, scouts' jumps, warships' targets and trips, fire, intel, the alert level.
 
 **Units are battle rows.** A scout type is an enemy row of `configs/battle.json` with `"scout":
@@ -41,13 +41,18 @@ row's battle speed), rounded up, at least one; under way, a scout can't be hit. 
 here `escape_years` after it came **teleports away** (first thing in the day). The screen
 draws a dwelling scout drifting slowly round its point (display only).
 
-**The alert level** (226) is a bar of `concern_max`. It appears in timeline 1 the day the first
-wave comes, and in every later timeline on its first day (2100); it
-starts at `concern_start` of the bar. Each day, after intel, it gains `concern_per_day`, plus
-each `concern_per_rank` axis's positive rank (Nationalist) times its rate, plus
-`concern_per_scout_day` for each scout here, × `earth_concern_growth_mult` (Cortex keys, [cortex.md](cortex.md); Society's track passive, +2% a node reached, [earth_tech.md](earth_tech.md)), up to the full bar. It never falls, a retirement
+**The alert level** (226) is a bar of `concern_max`. It runs from every timeline's first day
+(timeline 1's: the reveal; a later one's: 2100), one rule for every timeline (325, Matt), and
+starts at `concern_start` of the bar (0: no head start). Each day, after intel, it gains
+`telescope_concern_per_day` while the Deep Space Telescope counts as completed (its
+`telescope_alert` flag), plus each `concern_per_rank` axis's positive rank (Nationalist) times
+its rate, plus `concern_per_scout_day` for each scout here (there is no base rate), × `earth_concern_growth_mult` (Cortex keys, [cortex.md](cortex.md); Society's track passive, +2% a node reached, [earth_tech.md](earth_tech.md)), up to the full bar. It never falls, a retirement
 leaves it (the gap runs it day by day, with the retired run's ranks), and a fall starts it
-over with the timeline.
+over with the timeline. **The Telescope's rate** is sized so a Telescope standing from a later
+timeline's first day fills about a third of the bar by the first scout:
+`telescope_concern_per_day ≈ concern_max / 3 / ((first_year − start_year) × days_per_year)`
+(10,000 / 3 / 21,900 ≈ 0.1522); timeline 1's, standing from the reveal (2120), about 22%.
+Rebuilt late, it gives less. The screen shows the bar from the first scout on (display only).
 
 **Production, the shipyards and Earth ship tech** (Earth's side of the calendar: what it
 builds, how fast, and how hard its ships hit) are their own page, [production.md](production.md).
@@ -84,7 +89,8 @@ Scout and wave 3 a Surveyor (`configs/battle.json`).
 tracks grow in the gap, so `K` rises through it, and a `ship` row may open a type); what the gap's days note (a wave, an
 escape, an upgrade reached) opens the new run's Recent Activity, dated its day 0. A fall wipes it with the timeline: scouts,
 intel, fleet, points, alert level; the next timeline's first wave is due on `first_year` again, and
-its alert level starts at `concern_start` on its first day. The first
+its alert level starts at `concern_start` on its first day, the Telescope taken with the
+timeline's other projects. The first
 scout sets the career flag `scouts_seen` (kept): the **Space** tile and the Swarm card show
 from then on.
 
@@ -124,8 +130,8 @@ None: scouts, production and targeting run on their own.
 | `intel_rank_mult` | 1.1 | 1 to 10 | Each intel rank multiplies the swarm's strength against human ships by this. |
 | `jammer_intel_per_day` | 6 | 0 to 1000000 | Intel the Swarm Jammer (Fringe's capstone project, once complete) removes a day, never below 0. |
 | `concern_max` | 10000 | 0.000001 to 1000000000 | The alert level's bar when full: warship output is shipyard output times the alert level over this. |
-| `concern_start` | 0.1 | 0 to 1 | The fraction of the bar the alert level starts at (timeline 1's first scout; a later timeline's first day). |
-| `concern_per_day` | 0.1 | 0 to 1000000 | Alert level added each day once the bar runs. |
+| `concern_start` | 0 | 0 to 1 | The fraction of the bar the alert level starts at, on a timeline's first day (timeline 1's: the reveal). |
+| `telescope_concern_per_day` | 0.1522 | 0 to 1000000 | Alert level the Deep Space Telescope adds a day while it counts as completed: sized so one standing from a later timeline's first day fills about a third of the bar by `first_year`. |
 | `concern_per_rank` | nationalist 0.05 | 0 to 1000000 | Alert level added a day per positive rank of each named ideology axis. |
 | `concern_per_scout_day` | 10 | 0 to 1000000 | Alert level each scout alive adds a day. |
 | `production_base` | 300 | 0 to 1000000000 | Shipyard output's ship points a year at 2100's start, before multipliers (warship output is shipyard output times the alert level's fill). |

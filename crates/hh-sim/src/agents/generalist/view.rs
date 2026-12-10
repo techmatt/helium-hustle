@@ -49,9 +49,33 @@ pub(super) fn shipping(aim: &Aim, act2: bool) -> bool {
     act2 || !(cases::rule(cases::Rule::NoExportForRankOrProject) && matches!(aim, Aim::Rank | Aim::Project(_)))
 }
 
-/// The table's project ([`cases::projects`]) that is open and not completed, if any.
-pub(super) fn table_project(v: &View) -> Option<&'static str> {
-    cases::projects().find(|id| v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed))
+/// The share of the boredom cap (percent) from which a run is in its last days: a forced
+/// retirement is near, and what is on hand is lost with the run (strategy, 325).
+pub(super) const LAST_DAYS_PCT: i64 = 85;
+
+/// Whether the run is in its last days ([`LAST_DAYS_PCT`]).
+pub(super) fn last_days(v: &View) -> bool {
+    cap(v, "boredom").is_some_and(|c| amount(v, "boredom").mul_int(100) >= c.mul_int(LAST_DAYS_PCT))
+}
+
+/// Whether the [`cases::Case::Rebuild`] rows are funded first now, by the `telescope` knob
+/// (325): only in Act 2; 0 never, 1 all run, 2 from the timeline's second run (its first, on a
+/// fresh base at ~1 credit a day, grows), 3 in a run's last days ([`last_days`]), 5 all run
+/// but blocking neither ships nor Fund.
+pub(super) fn rebuild_now(v: &View, knob: u32) -> bool {
+    v.earth_tech.is_some()
+        && match knob {
+            1 | 5 => true,
+            2 => v.run > 1,
+            3 => last_days(v),
+            _ => false,
+        }
+}
+
+/// The table's project ([`cases::projects`]) that is open and not completed, if any; the
+/// [`cases::Case::Rebuild`] rows only when `rebuild` ([`rebuild_now`]).
+pub(super) fn table_project(v: &View, rebuild: bool) -> Option<&'static str> {
+    cases::projects(rebuild).find(|id| v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed))
 }
 
 /// A Ships-group class within this share of the best value is as good a buy (319).

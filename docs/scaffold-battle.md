@@ -10,26 +10,30 @@ in the same commit. `A` (the arrival day) and `days_per_year` are scaffold.md's,
 Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the rows are
 `configs/battle.json`'s. Years `t` count from the timeline's first wave (`S.first_year`).
 
-- **Alert level** (226). The bar's fill `f(t) = min(1, S.concern_start + g·t / S.concern_max)`
-  with `g = 365 · (S.concern_per_day + S.concern_per_rank · rank + S.concern_per_scout_day · n)`
-  a year, `n` the scouts here, × `earth_concern_growth_mult` (the Cortex's and Society's track
+- **Alert level** (226; 325). The bar's fill `f = min(1, f₀ + ∫g / S.concern_max)` from the
+  timeline's first day (timeline 1's: the reveal), `f₀ = S.concern_start` (0), with
+  `g = 365 · (τ · S.telescope_concern_per_day + S.concern_per_rank · rank + S.concern_per_scout_day · n)`
+  a year, `τ` 1 while the Telescope counts as completed, `n` the scouts here (no base rate since 325), × `earth_concern_growth_mult` (the Cortex's and Society's track
   passive, `1 + lever.per_node ×` its nodes reached, 270; on a retirement's days also ×
   `gap_concern_growth_mult`); each scout's intel a day × `intel_growth_mult` (Fringe's track
   passive, `1 + lever.per_node ×` its nodes, a negative `per_node`, slows it; the levers:
-  `content/earth_tech_tracks.json`). In timeline 1 it starts at the first wave (`t = 0`, `n` = 1
-  there): full after `(1 − S.concern_start) · S.concern_max / g` years; a later timeline's
-  starts on its first day with `n = 0` until the first wave, so its fill then is
-  `S.concern_start + 365 · S.concern_per_day · (S.first_year − start_year) / S.concern_max`
-  with no Nationalist rank. Once `f` reaches 1 well before the arrival, a faster `g`
+  `content/earth_tech_tracks.json`). At the first wave (`t = 0`) the fill is
+  `f(0) = 365 · S.telescope_concern_per_day · Y_tel / S.concern_max` (+ any Nationalist rank's
+  share), `Y_tel` the years the Telescope stood before it: ≈ 1/3 for a later timeline's day-0
+  Telescope (`Y_tel = S.first_year − start_year` = 60, the param's sizing), ≈ 0.22 for timeline
+  1's from the reveal (40), 0 with none. From there with one scout, full after
+  `(1 − f(0)) · S.concern_max / g` years (≈ 2.7 at `n = 1`, no Telescope). Once `f` reaches 1 well before the arrival, a faster `g`
   (`S.concern_per_rank` included) only shortens the ramp below, so it adds few ships: the
   lever saturates (283's per-rank sweep left the Nationalist's timeline-2 fleet unchanged).
+  The early Telescope's worth is the ships built before the bar fills: about
+  `K · (f(0)·Y_tel/2 + ramp saved) / c` more.
 - **Fleet.** `K(y) = S.production_base + S.production_growth · y` ship points a year of Earth
   production in calendar year `y` since `T.start_year` (255; level multipliers multiply it: Total Mobilization, Industry's track passive `1 + lever.per_node ×` its
   nodes, and shipments `1 + S.launch_bonus_max · L / (L + S.launch_bonus_half)`, `L` the timeline's
   fullness-weighted launches, 270), the same in every timeline but for those; the output is `K·f(t)`. With
   `c` the drawn ships' mean cost, at a full bar `r = K / c` ships a year; each takes
   `b = warships.build_days / 365` years, its type's (255),
-  so `N(t) ≈ ⌊r·(t − b)⌋`; timeline 1's ramp costs `r·(1 − S.concern_start)·t_full / 2` ships.
+  so `N(t) ≈ ⌊r·(t − b)⌋`; a ramp from `f(0)` costs `r·(1 − f(0))·t_full / 2` ships.
 - **Fire.** A ship's hull a year on a lone scout: `D = 365 · S.fight_seconds_per_day · cs ·
   d̄`, `cs` the combat strength (× ship tech, 250, and Aerospace's track passive, 270), `d̄` drawn ships' mean attack strength over targets ×
   counter on the scout's row × the damage pairs fighting it (238).
@@ -37,8 +41,7 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
   `η · D · r · ((a+T)² − a²) / (2 · k · m)`, `η` the share of days ships sit on it (trips
   take the rest), `m = S.intel_rank_mult^rank`. With `h = H / (D · r)` (`H`
   the row's hull, ship-years²), a scout escapes iff it lives `E = S.escape_years`.
-- **The targets** (Matt, 225; timeline 1): wave 1 (`a = 0`, production just started at
-  `S.concern_start`, `k = 1`) most likely escapes: `η·(E − b − 1/r)² / (2·m) < h` bounds it even
+- **The targets** (Matt, 225; timeline 1): wave 1 (`a = 0`, the bar at `f(0)`, `k = 1`) most likely escapes: `η·(E − b − 1/r)² / (2·m) < h` bounds it even
   at a full bar from the start; wave 2 (`a` = 7 to 9 years) falls in about 5:
   `(a+T)² = a² + 2·k·m·h/η` gives `T ≈ 5` at the mean `k`; later waves faster, as `N` grows
   linearly in `a` while `m` gains a rank only per `S.intel_per_rank / (365 · S.intel_per_scout_day · k)`

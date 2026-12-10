@@ -113,4 +113,8 @@ after it on spent seeds 4499-4522).
 4795-4818 (321's fresh confirming read on the frozen numbers: the generalist, `timelines
 --timelines 6 --json`).
 
-Next free: 4819
+4819-4842 (325's fresh read on revision 120: the generalist as shipped and with `--knobs
+telescope=1`, the same seeds, `timelines --timelines 8 --json`; its tuning reused spent
+4739-4762 and 4795-4802).
+
+Next free: 4843

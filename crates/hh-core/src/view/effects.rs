@@ -236,6 +236,7 @@ const PROSE_FLAGS: &[&str] = &[
     crate::modules::research::PROGRAM_READINGS_FLAG,
     crate::view::FAST_SPEEDS_FLAG,
     crate::modules::scouts::JAMMER_FLAG,
+    crate::modules::scouts::TELESCOPE_FLAG,
     "dyson_complete",
     crate::modules::programs::IF_FLAG,
     crate::modules::programs::BOOTSTRAP_FLAG,

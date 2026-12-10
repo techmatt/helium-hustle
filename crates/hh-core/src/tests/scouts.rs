@@ -81,19 +81,26 @@ fn read() {
 }
 
 #[test]
-fn the_first_scout_comes_in_2160_and_starts_production() {
+fn the_first_scout_comes_in_2160_and_the_bar_runs_from_the_reveal() {
     let r = rules();
     let mut g = revealed(&r, 3);
+    let reveal = g.saga.timeline.as_ref().unwrap().day;
     let first = timeline::day_of_year(&r, r.p.scouts.first_year);
     calendar_to(&r, &mut g, first - 1);
     assert!(
         !g.career.flags.contains(scouts::SEEN_FLAG) && r.view(&g).swarm.is_none(),
         "no scout, no battle screen before 2160"
     );
-    assert_eq!(g.saga.timeline.as_ref().unwrap().swarm.concern_since, None, "no production before the first scout");
+    // 325: timeline 1's bar (and production) runs from the reveal, as every timeline's from
+    // its start; with no Telescope and no rank it stays at 0 until the first scout.
+    let sw = &g.saga.timeline.as_ref().unwrap().swarm;
+    // (The timeline starts on the reveal's eve, then moves a day: `revealed` is a day on.)
+    let since = sw.concern_since.expect("the bar runs from the reveal");
+    assert!(since < reveal && reveal - since <= 1 && sw.concern == Fx::ZERO, "from the reveal, empty: {since}");
     calendar_to(&r, &mut g, first);
     let sw = &g.saga.timeline.as_ref().unwrap().swarm;
-    assert_eq!((sw.waves, sw.concern_since), (1, Some(first)), "the first wave on 2160's first day; production starts");
+    assert_eq!((sw.waves, sw.concern_since), (1, Some(since)), "the first wave on 2160's first day");
+    assert!(sw.concern > Fx::ZERO, "the first scout raises the alert level");
     assert_eq!(sw.scouts.len(), 1, "timeline 1's first wave is a single scout");
     let v = r.view(&g).swarm.into_inner().expect("the battle screen opens at the first scout");
     assert_eq!((v.waves, v.rank), (1, 0));
@@ -186,8 +193,8 @@ fn a_wave_in_the_gap_opens_the_new_runs_feed() {
     assert_eq!(wave.day, 0);
 }
 
-/// Done-when (226): in timeline 1 Earth concern's bar appears at 10% with the first (single)
-/// scout and fills over a few years; warship output tracks the fill; it never falls.
+/// Done-when (226; 325): in timeline 1 with no Telescope the bar is empty until the first
+/// (single) scout, then fills over a few years; warship output tracks the fill; it never falls.
 #[test]
 fn timeline_one_concern_fills_from_the_first_scout() {
     let r = rules();
@@ -195,21 +202,20 @@ fn timeline_one_concern_fills_from_the_first_scout() {
     let mut g = revealed(&r, 3);
     let first = timeline::day_of_year(&r, p.first_year);
     calendar_to(&r, &mut g, first - 1);
-    assert_eq!(g.saga.timeline.as_ref().unwrap().swarm.concern, Fx::ZERO, "no bar before the first scout");
+    assert_eq!(g.saga.timeline.as_ref().unwrap().swarm.concern, Fx::ZERO, "empty before the first scout");
     calendar_to(&r, &mut g, first);
     let sw = &g.saga.timeline.as_ref().unwrap().swarm;
     assert_eq!(sw.scouts.len(), 1);
-    // The bar starts at 10% that day and gains the day's growth with its one scout (× the
-    // Society track's lever by then, 270).
-    let day =
-        (p.concern_per_day + p.concern_per_scout_day) * crate::modifiers::modifier(&r, &g, "earth_concern_growth_mult");
+    // The bar gains the day's growth with its one scout (× the Society track's lever by then,
+    // 270), from `concern_start` (0 since 325, and no base rate).
+    let day = p.concern_per_scout_day * crate::modifiers::modifier(&r, &g, "earth_concern_growth_mult");
     assert_eq!(sw.concern, p.concern_max * p.concern_start + day);
     let v = r.view(&g).swarm.into_inner().unwrap();
     assert_eq!(v.output_per_year, v.points_per_year * v.concern_fill, "output is production times the fill");
     assert!(v.output_per_year < v.points_per_year);
-    // Full in (max - start) / a day's growth days: about 2.5 years with one scout.
+    // Full in (max - start) / a day's growth days: under 3 years with one scout.
     let full = ((p.concern_max - p.concern_max * p.concern_start) / day).floor_int() as u64 + 1;
-    assert!((800..1000).contains(&full), "about 2.5 years: {full} days");
+    assert!((800..1100).contains(&full), "about 2.7 years: {full} days");
     calendar_to(&r, &mut g, first + full - 2);
     let sw = &g.saga.timeline.as_ref().unwrap().swarm;
     assert!(sw.concern < p.concern_max && sw.scouts.len() == 1, "{}", sw.concern);
@@ -222,8 +228,8 @@ fn timeline_one_concern_fills_from_the_first_scout() {
     assert_eq!(g.saga.timeline.as_ref().unwrap().swarm.concern, p.concern_max);
 }
 
-/// Done-when (226): in a later timeline the bar runs from 2100 at 10%, Earth builds from the
-/// start, and a fall starts it over.
+/// Done-when (226; 325): in a later timeline the bar runs from 2100 at 0 (a fall starts it
+/// over); with the Telescope standing from day 0 Earth builds before any scout.
 #[test]
 fn a_later_timeline_builds_from_its_first_day() {
     let r = rules();
@@ -231,20 +237,76 @@ fn a_later_timeline_builds_from_its_first_day() {
     let (mut g, _) = timeline_one(&r, 3);
     let t = g.saga.timeline.as_ref().unwrap();
     assert_eq!((t.number, t.day, t.swarm.concern_since), (2, 0, Some(0)), "the bar runs from 2100");
-    assert_eq!(t.swarm.concern, p.concern_max * p.concern_start, "back to 10% after the fall");
+    assert_eq!(t.swarm.concern, Fx::ZERO, "back to 0 after the fall");
+    crate::modules::projects::mark_completed(&mut g, TELESCOPE);
     // 239: a ship costs three times 238's, so the first comes later than 238's 20 years;
     // 255: Earth production starts low in 2100 and grows by the calendar, so later still (the
     // last year before the first wave).
     let years = 59;
     calendar_to(&r, &mut g, years * r.p.economy.days_per_year as u64);
     let sw = &g.saga.timeline.as_ref().unwrap().swarm;
-    assert!(
-        sw.concern
-            >= p.concern_max * p.concern_start + p.concern_per_day.mul_int(years as i64 * r.p.economy.days_per_year)
-    );
+    assert!(sw.concern >= p.telescope_concern_per_day.mul_int(years as i64 * r.p.economy.days_per_year));
     // 319: the Cutter costs 10250 (was 7900), so a drawn Cutter may still be on the slip: a
     // keel laid is enough to say Earth builds from the start.
     assert!(sw.waves == 0 && !(sw.ships.is_empty() && sw.building.is_empty()), "warships before any scout");
+}
+
+const TELESCOPE: &str = "deep_space_telescope";
+
+/// 325: in timeline 1 the Telescope stands from the reveal, so its rate runs from then, by the
+/// same rule as any timeline (no special case).
+#[test]
+fn timeline_one_s_telescope_raises_the_alert_level_from_the_reveal() {
+    let r = rules();
+    let p = &r.p.scouts;
+    let mut g = revealed(&r, 3);
+    crate::modules::projects::mark_completed(&mut g, TELESCOPE);
+    set_rank(&r, &mut g, "nationalist", 0);
+    let t = g.saga.timeline.as_ref().unwrap();
+    assert_eq!((t.number, t.swarm.concern), (1, Fx::ZERO));
+    let start = t.day;
+    let mut want = Fx::ZERO;
+    for _ in 0..365 {
+        want = want + p.telescope_concern_per_day * crate::modifiers::modifier(&r, &g, "earth_concern_growth_mult");
+        timeline::tick(&r, &mut g);
+    }
+    let t = g.saga.timeline.as_ref().unwrap();
+    assert_eq!((t.day - start, t.swarm.concern), (365, want), "a year of the Telescope's rate");
+}
+
+/// Done-when (325): on a later timeline's day 0 the alert level is 0; before the first scout,
+/// with no Nationalist rank, it rises only while the Telescope stands, by its rate a day.
+#[test]
+fn the_telescope_raises_the_alert_level() {
+    let r = rules();
+    let p = &r.p.scouts;
+    let (mut g, _) = timeline_one(&r, 3);
+    set_rank(&r, &mut g, "nationalist", 0);
+    let concern = |g: &GameState| g.saga.timeline.as_ref().unwrap().swarm.concern;
+    let day = |g: &GameState| g.saga.timeline.as_ref().unwrap().day;
+    assert_eq!((g.saga.timeline.as_ref().unwrap().number, day(&g), concern(&g)), (2, 0, Fx::ZERO), "0 on day 0");
+    assert!(!crate::modules::projects::completed(&g, TELESCOPE), "a fall takes the Telescope");
+    calendar_to(&r, &mut g, 100);
+    assert_eq!(concern(&g), Fx::ZERO, "no Telescope, no scout, no rank: no rise");
+    crate::modules::projects::mark_completed(&mut g, TELESCOPE);
+    for _ in 0..50 {
+        let before = concern(&g);
+        let mult = crate::modifiers::modifier(&r, &g, "earth_concern_growth_mult");
+        timeline::tick(&r, &mut g);
+        assert_eq!(concern(&g) - before, p.telescope_concern_per_day * mult, "the Telescope's rate a day");
+    }
+    assert!(concern(&g) > Fx::ZERO);
+    // Taken away (as a timeline's end takes it), the rise stops; the level stays (never falls).
+    g.career.projects.completions.remove(TELESCOPE);
+    let held = concern(&g);
+    let to = day(&g) + 30;
+    calendar_to(&r, &mut g, to);
+    assert_eq!(concern(&g), held, "no Telescope: no rise, no fall");
+    // The relation the param is sized by (docs/rules/scouts.md): a Telescope standing from a
+    // later timeline's first day fills about a third of the bar by `first_year`.
+    let days = (p.first_year - r.p.timeline.start_year) * r.p.economy.days_per_year;
+    let third = (p.telescope_concern_per_day.mul_int(days) / p.concern_max).to_f64();
+    assert!((0.30..0.37).contains(&third), "about a third by the first scout: {third}");
 }
 
 #[test]

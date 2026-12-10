@@ -66,6 +66,11 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
   place of the table's pick, its project funded first (`cases::FRINGE_FOCUS`), Fringe the
   only track ticked; 295's read of
   whether a Fringe-focused player reaches Fringe row 4 in one timeline.
+  `telescope=N` (325, 0 by default): when Act 2 funds the Telescope's rebuild (a `Rebuild`
+  row) first: 1 all run, 2 from a timeline's second run, 3 in a run's last days (boredom
+  at 85% of its cap) with the target's holds dropped (Fund waits meanwhile), 4 beside the
+  rest as a ship is, 5 first with ships and Fund unblocked. 325's read of
+  each lost fleet against never rebuilding: [its write-up](../experiments/results/325_telescope_alert/README.md).
 - **Plays the speculators' counters** (310; Act 2, Promote lines in Act 1 too once Trade
   Promotion is had; knobs `engines` and `promote`, each 1
   by default, 0 for 310's arms): once a market's pool has shown and a good ships, their

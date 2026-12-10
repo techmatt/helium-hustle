@@ -112,6 +112,7 @@ pub const KNOBS: &[&str] = &[
     "engine_days",
     "fade",
     "pay",
+    "telescope",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -212,6 +213,14 @@ pub struct Generalist {
     /// Fringe the only track ticked. Not strategy: a measuring switch (can it reach Fringe
     /// row 4 in one timeline?).
     fringe: bool,
+    /// When the Telescope's rebuild (the table's `Rebuild` rows) is funded first in Act 2
+    /// (`telescope=N`, 325; [`view::rebuild_now`]): 0 never, 1 all run, 2 from a timeline's
+    /// second run, 3 in a run's last days with the target's holds dropped, 4 never first but beside
+    /// the rest as a ship is (blocking neither ships nor Fund), 5 first all run but blocking
+    /// neither ships nor Fund. 0 by default: 325's read of
+    /// each (24 seeds, 8 timelines) found every rebuild cost more fleet than its Alert gave
+    /// (experiments/results/325_telescope_alert). Strategy, not a rule.
+    telescope: u32,
     /// ATLAS's Insight rate (307; `appease=N`, percent of his ask, 120 by default: over
     /// `atlas_calm_max / atlas_calm_per_ask` of the ask, so the most calm at the shipped numbers).
     appease: u32,
@@ -285,6 +294,7 @@ impl Generalist {
                 .map(|b| b.id.as_str()),
             ships: k.get("ships", 0).clamp(0, 1000) as u32,
             fringe: k.get("fringe", 0) > 0,
+            telescope: k.get("telescope", 0).clamp(0, 5) as u32,
             appease: k.get("appease", 120).clamp(0, 400) as u32,
             engines: k.get("engines", 1) > 0,
             promote: k.get("promote", 1) > 0,
@@ -793,7 +803,7 @@ impl Generalist {
         if self.fringe && open(institute) {
             return Some(institute);
         }
-        table_project(v)
+        table_project(v, rebuild_now(v, self.telescope))
     }
 
     /// Funds the objective's project from what is past the target's needs: a share of the
@@ -820,12 +830,25 @@ impl Generalist {
         // 299: once the Ships group is open, a class (319: by strength per price,
         // `ship_project`) is funded beside the rest, from what the objective's project
         // doesn't still need (none while the table's runs).
-        let ship = if first.is_none() { ship_project(v) } else { None };
+        // (`telescope=5`, 325: a rebuild first blocks no ship.)
+        let ship =
+            if first.is_none_or(|id| self.telescope == 5 && cases::is_rebuild(id)) { ship_project(v) } else { None };
+        // 325 (`telescope=4`): a rebuild funded beside the rest as a ship is, blocking nothing.
+        let rebuild = if self.telescope == 4 && first.is_none() && Self::act2(v) {
+            cases::rebuilds().find(|id| v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed))
+        } else {
+            None
+        };
         // (The objective's project leaves the target's credits: under a project the target
         // is something the run needs (a processor, a bottleneck's maker, a cost's maker), and
         // taking its credits once stalled a run short of its pad. The table's project comes
         // before every building: it is short and the next runs open on it.)
         want.insert("credits".to_string(), if first.is_some() { Fx::ZERO } else { held_credits(v, target) });
+        // 325: in a run's last days (`telescope=3`) a rebuild takes everything on hand, the
+        // target's share too: the retirement would lose it.
+        if self.telescope == 3 && first.is_some_and(cases::is_rebuild) {
+            want.clear();
+        }
         let science_hold = if first.is_some() {
             Fx::ZERO
         } else {
@@ -839,7 +862,7 @@ impl Generalist {
                 None => matches!(aim, Aim::Project(id) if id == x.id),
             };
             let side = first.is_none() && side == Some(x.id);
-            let shipping = ship == Some(x.id);
+            let shipping = ship == Some(x.id) || rebuild == Some(x.id);
             for (res, need) in &x.costs {
                 let ours = ours || ((side || shipping) && !objective_needs.contains(&res));
                 let paid = x.progress.get(res).copied().unwrap_or(Fx::ZERO);
@@ -1043,7 +1066,7 @@ impl Generalist {
         let funding = *aim == Aim::Rank
             && command_unlocked(v, fund)
             && !saving
-            && self.table_project(v).is_none()
+            && self.table_project(v).is_none_or(|id| self.telescope == 5 && cases::is_rebuild(id))
             && (v.processors >= 2 || amount(v, "credits") > held);
         let total = v.processors;
         let on_fund = if funding && total >= 2 {

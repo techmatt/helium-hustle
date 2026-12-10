@@ -32,7 +32,7 @@ Rationalist `earth_tech_gain_mult` ×1.2.
 | `earth_concern_growth_mult`, `intel_growth_mult` | Cortex talents; Earth Tech (Society's and Fringe's track passives) | The alert level's and the swarm's intel growth ([scouts.md](scouts.md)) |
 | `warship_strength_mult` | Earth Tech (Aerospace's track passive) | human ships' hull and fire |
 | `science_output_mult` | Deep Space Telescope (global), Cortex, Earth Tech (Creative Frenzy, Fringe R9) | Research Lab output |
-| `nationalist_growth_mult` | Deep Space Telescope (global), Cortex | a Fund Nationalist's push to its own axis |
+| `nationalist_growth_mult` | Cortex | a Fund Nationalist's push to its own axis |
 | `ideology_half_life_mult` | 2.b Friends Everywhere (Act 2 side quest) | the retirement gap's ideology half-life ([ideology.md](ideology.md)) |
 | `insight_yield_mult` | Humanist ranks; Cortex talents; Artificial Cognition and the AI Consciousness Act (global) | Insight made ([cortex.md](cortex.md)) |
 | `earth_tech_gain_mult` | Rationalist's rank-10 passive (283); Second Wave Broken ×1.1 (a wave achievement, [achievements.md](achievements.md)) | every point every Earth Tech track gains ([earth_tech.md](earth_tech.md)) |

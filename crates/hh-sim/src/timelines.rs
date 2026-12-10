@@ -25,9 +25,10 @@ mod player_fleet;
 pub use player_fleet::{AtlasRead, FleetRead, RunLand};
 
 /// The projects a fall's `done` line reports by year: Artificial Cognition (258) and the
-/// rank-5 ideology projects (291), and AEGIS (296: the hands-free programs fund it).
-const TRACKED_PROJECTS: [&str; 5] =
-    ["artificial_cognition", "power_exchange", "ai_consciousness", "research_archive", "aegis"];
+/// rank-5 ideology projects (291), AEGIS (296: the hands-free programs fund it) and the Deep
+/// Space Telescope's rebuild (325: its alert level; timeline 1's stands from the reveal).
+const TRACKED_PROJECTS: [&str; 6] =
+    ["artificial_cognition", "power_exchange", "ai_consciousness", "research_archive", "aegis", "deep_space_telescope"];
 
 pub const USAGE: &str = "\
   hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|expert] [--ideology AXIS|none] [--spec SPEC]

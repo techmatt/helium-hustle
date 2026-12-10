@@ -80,14 +80,19 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   *(defaults, 225)* The Space nav tile (from the first scout ever,
   kept) opens the screen; one modal a wave, not a scout; K from the Industry track's points.
 - **Alert level (Matt, 2026-12-03; 226;
-  [rules/scouts.md](../rules/scouts.md)).** A bar of 10,000, starting 10% full; warship
+  [rules/scouts.md](../rules/scouts.md)).** A bar of 10,000; warship
   output = shipyard output × the bar's fill. The battle screen shows the full shipyard
-  output with the alert-level-reduced figure beside it. **Growth:** 0.1 a day; Nationalist rank
-  adds rank × a placeholder rate a day; each scout alive adds 10 a day; no other sources yet.
-  It never falls, ignores retirements, and starts over at 10% at a fall. **Timeline 1:** the
-  bar appears with the battle screen at the first scout, so production ramps from 10% as
-  that scout fills it; the first wave is always a single scout. **Later timelines:** the bar
-  runs from 2100, so Earth builds at 10% from the start. *(defaults, 226)* The single first
+  output with the alert-level-reduced figure beside it. **The Telescope (Matt, Dec 10; 325;
+  amendments 11354-11360):** the bar starts at 0 (`concern_start`, no head start) and runs
+  from every timeline's start, one rule for all (timeline 1's: the reveal, where the
+  Telescope stands); the bar still first *shows* at the first scout (display only). **Growth:**
+  no base rate (removed); the Deep Space Telescope adds a steady rate a day while it counts as
+  completed, sized so one standing from day 0 fills about a third of the bar by the first
+  scout year (the Telescope's term alone; the param holds the number); Nationalist rank adds
+  rank × a placeholder rate a day, at any time; each scout alive adds 10 a day. The
+  Telescope's passive keeps science ×1.1 and lost Nationalist gain ×1.1; its card and the
+  Alert help say it raises Earth's Alert level. It never falls, ignores retirements, and
+  starts over at 0 at a fall. The first wave is always a single scout in timeline 1. *(defaults, 226)* The single first
   wave is timeline 1's only (later ones draw theirs); the Nationalist rate is `concern_per_rank` a day per
   positive rank (Matt, Dec 7; 283: lowered so the Nationalist matters to the fleet without
   deciding it alone); the bar grows through a retirement's gap like the rest of the calendar.

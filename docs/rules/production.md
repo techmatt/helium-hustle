@@ -8,8 +8,7 @@ placeholder.** The screen: [../ui/space.md](../ui/space.md).
 
 ## Rules
 
-**Production** runs while the bar does: in timeline 1 from the first wave, in a later one from
-its first day. Each day Earth banks `K × fill / days_per_year` ship points, `fill` the alert
+**Production** runs while the bar does: from a timeline's first day (timeline 1's: the reveal). Each day Earth banks `K × fill / days_per_year` ship points, `fill` the alert
 level over `concern_max`.
 **Shipyard output** `K` (Matt, 255; `scouts::points_per_year`) is its own curve by the calendar,
 not Earth Tech's points: `K = (production_base + production_growth × years) × L`, `years`

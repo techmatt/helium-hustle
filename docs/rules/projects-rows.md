@@ -11,8 +11,11 @@ Draft rows (049): Conditional Logic (1,000 credits and 500 science;
 its reward the `logic_if` flag that opens `if`, [programs.md](programs.md)) and the
 Deep Space Telescope, Act 1's capstone (offered once quest 1.7 is active; its first
 completion completes 1.7 and ends Act 1's one run, [career.md](career.md); rebuilt each
-timeline, at the same cost, for its placeholder passive, `science_output_mult` and
-`nationalist_growth_mult` ×1.1, and only that: the calendar runs without it, and what 1.7
+timeline, at the same cost: while it counts as completed, `science_output_mult` ×1.1 and its
+`telescope_alert` flag, which raises Earth's alert level `telescope_concern_per_day` a day
+(325, Matt; [scouts.md](scouts.md), *The alert level*: standing from a timeline's first day it
+fills about a third of the bar by the first scout, so an early rebuild means more warships).
+In timeline 1 it stands from the reveal. The calendar runs without it, and what 1.7
 opened stays: [timeline.md](timeline.md)). **The Telescope's costs** (Matt's; a capstone may
 take four or five resources, any other project at most three, energy not counted): 10,000 credits, 1,000
 titanium, 1,000 science and 500 circuits (Matt, Dec 10; 324); no minimum ([rulings/projects.md](../rulings/projects.md)).

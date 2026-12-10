@@ -1471,9 +1471,13 @@ Opens if and while lines in programs
 
 Deep Space Telescope
 
-### `projects:deep_space_telescope.description` f01b9a65
+### `projects:deep_space_telescope.description` dd44f5db
 
-A consortium's telescope on the Moon's far side.
+A consortium's telescope on the Moon's far side. While it stands, what it sees raises Earth's Alert level every day.
+
+### `projects:deep_space_telescope.rewards.1.text` 4d41eb43
+
+Earth's Alert level rises every day while the telescope stands
 
 ### `projects:artificial_cognition.name` b341f5d4
 
@@ -3314,9 +3318,9 @@ ATLAS watches how much land you own. Once you own enough for him to notice, the 
 
 You steer this share of Earth's own progress toward the tracks you tick.
 
-### `panels:term_help.alert.text` e54f6f7d
+### `panels:term_help.alert.text` 5a7dffff
 
-Earth's governments build more warships as the Alert level rises. Each scout near Earth makes it rise faster.
+Earth's governments build more warships as the Alert level rises. The Alert level starts each timeline at 0. The Deep Space Telescope raises it every day while the telescope stands, and so does each Nationalist rank. Each scout near Earth raises it faster still.
 
 ### `panels:term_help.shipyard.text` 61a08f06
 

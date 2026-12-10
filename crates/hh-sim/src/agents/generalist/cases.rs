@@ -24,6 +24,9 @@ pub enum Case {
     /// Fund project `id` from what is past the target's needs whenever it is open, ahead of
     /// the main objective (its credits ahead of any building's); a rank's Fund waits for it.
     Project { id: &'static str, why: &'static str },
+    /// As [`Case::Project`], but only in Act 2 (Earth Tech open): a timeline project rebuilt in
+    /// each later timeline, never pulled ahead in Act 1, where it may be the objective (325).
+    Rebuild { id: &'static str, why: &'static str },
     /// While the objective is a project, run `command` as the credit command, ahead of a
     /// dearer-looking one, once it is open and its inputs are made (their makers bought for
     /// every processor, by the bottleneck rule).
@@ -61,6 +64,7 @@ pub const CASES: &[Case] = &[
     Case::Skip { building: "fuel_cell", why: "eats propellant, every launch's fuel: not for the bit of everything (248: bought for its energy it starved shipping), only as energy's maker when cheapest per unit with its propellant priced (277)" },
     Case::Research { id: "recreation_dome_blueprints", why: "the Recreation Dome raises the boredom cap, so a run lasts long enough for a rank" },
     Case::Project { id: "blueprint_archive", why: "the expert's run 1: blueprints kept across retirements, so a rank run opens on labs and Fund at once" },
+    Case::Rebuild { id: "deep_space_telescope", why: "325: while it stands Earth's alert level rises every day, so each year earlier it stands is more warships at the arrival; when it is funded is the `telescope` knob, off by default: at its price (about a Cutter's) no timing tried paid for itself" },
     Case::Earner { command: "run_simulations", why: "the expert's credits: no boredom a step where Sell Cloud Compute adds some, so a run lasts and earns far longer; its ice from extractors" },
     Case::Research { id: "propellant_synthesis", why: "opens the Ice Extractor, Run Simulations' ice; shown in later runs only once researched, so the expert buys it in run 1" },
     Case::Research { id: "liquid_cooling", why: "opens Run Simulations, the table's earner" },
@@ -109,12 +113,26 @@ pub fn research() -> impl Iterator<Item = &'static str> {
 /// funded first, in place of the table's pick (Fringe Dividends).
 pub const FRINGE_FOCUS: (&str, &str, &str) = ("fringe_first", "fringe_institute_charter", "fringe_institute");
 
-/// The projects the table funds first.
-pub fn projects() -> impl Iterator<Item = &'static str> {
-    CASES.iter().filter_map(|c| match c {
+/// The projects the table funds first, in table order; `act2` lets the [`Case::Rebuild`] rows in.
+pub fn projects(act2: bool) -> impl Iterator<Item = &'static str> {
+    CASES.iter().filter_map(move |c| match c {
         Case::Project { id, .. } => Some(*id),
+        Case::Rebuild { id, .. } if act2 => Some(*id),
         _ => None,
     })
+}
+
+/// The [`Case::Rebuild`] rows, in table order.
+pub fn rebuilds() -> impl Iterator<Item = &'static str> {
+    CASES.iter().filter_map(|c| match c {
+        Case::Rebuild { id, .. } => Some(*id),
+        _ => None,
+    })
+}
+
+/// Whether project `id` is a [`Case::Rebuild`] row.
+pub fn is_rebuild(id: &str) -> bool {
+    CASES.iter().any(|c| matches!(c, Case::Rebuild { id: x, .. } if *x == id))
 }
 
 /// The credit commands the table prefers, first first.
@@ -206,6 +224,7 @@ pub fn table() -> String {
             Case::Never { building, why } => format!("never buy {building}: {why}"),
             Case::Research { id, why } => format!("research {id} early: {why}"),
             Case::Project { id, why } => format!("fund {id} first: {why}"),
+            Case::Rebuild { id, why } => format!("fund {id} first in Act 2: {why}"),
             Case::Earner { command, why } => format!("earn by {command}: {why}"),
             Case::Rule { rule, why } => format!("rule {rule:?}: {why}"),
             Case::Introspect { command, share, why } => {
@@ -238,7 +257,9 @@ mod tests {
                     assert!(c.building(building).is_some(), "{building}")
                 }
                 super::Case::Research { id, .. } => assert!(c.research.iter().any(|r| r.id == *id), "{id}"),
-                super::Case::Project { id, .. } => assert!(c.projects.iter().any(|p| p.id == *id), "{id}"),
+                super::Case::Project { id, .. } | super::Case::Rebuild { id, .. } => {
+                    assert!(c.projects.iter().any(|p| p.id == *id), "{id}")
+                }
                 super::Case::Earner { command, .. } => assert!(c.command(command).is_some(), "{command}"),
                 super::Case::Rule { .. } => {}
                 super::Case::Introspect { command, .. } => assert!(c.command(command).is_some(), "{command}"),
