@@ -80,6 +80,7 @@ pub const KNOBS: &[&str] = &[
     "fund_procs",
     "tool",
     "promote",
+    "appease",
 ];
 
 /// Library names of the condition programs (`cond`): one saved copy each,
@@ -230,6 +231,9 @@ pub struct Author {
     /// The run whose strategy the note last named, and that strategy until the note takes it.
     strategy_run: u32,
     strategy_note: String,
+    /// ATLAS's Insight rate (317, copied from the generalist's 307 behavior; `appease=N`,
+    /// percent of his ask, 120 by default, 0 pays nothing: [`super::appease_atlas`]).
+    appease: u32,
 }
 
 impl Author {
@@ -293,6 +297,7 @@ impl Author {
             strategies: BTreeMap::new(),
             strategy_run: 0,
             strategy_note: String::new(),
+            appease: k.get("appease", 120).clamp(0, 400) as u32,
         }
     }
 
@@ -553,6 +558,33 @@ impl Author {
                 // The planner's next pick stands on what was just bought.
                 self.consult(p);
                 continue;
+            }
+            // A price part no owned building makes and no command buys: its maker first
+            // (317: a Research Lab's circuits in a launch-only Act 2 economy walled quest
+            // 2.1 for a whole timeline, the planner's model not seeing circuits unmade).
+            let wall = {
+                let v = p.view();
+                v.building(&t).and_then(|b| {
+                    b.cost
+                        .iter()
+                        .find(|(r, n)| {
+                            r.as_str() != "credits"
+                                && amount(v, r) < **n
+                                && roles::buy(r).is_empty()
+                                && !v.buildings.iter().any(|x| x.owned > 0 && x.produces.contains_key(r.as_str()))
+                        })
+                        .map(|(r, _)| roles::maker(r))
+                })
+            };
+            if let Some(m) = wall.filter(|m| !m.is_empty() && *m != t) {
+                if may_buy(p.view(), m) && try_buy(p, m) {
+                    self.consult(p);
+                    continue;
+                }
+                // Not affordable yet (or the bank's): the maker is the look's target, so the programs'
+                // bridge buys its own bought inputs (the Fabricator's ice).
+                target = Some(m.to_string());
+                break;
             }
             // At sparse looks land is a step of the chain (171): bought once credits cover
             // the land alone, then the step tried again.
@@ -1118,6 +1150,7 @@ impl Agent for Author {
             self.income.read(v);
             (v.run, v.day, v.run_stats.buildings_built)
         };
+        super::appease_atlas(p, self.appease);
         self.follow_plan(p.view());
         // The planner under the author (189) replaces the plan's build order, labs and
         // research; the phase's other fields stand. A fixed script (`only`) is played as

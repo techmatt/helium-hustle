@@ -88,4 +88,11 @@ earner, and main's set at 1edce00, `handsfree --timelines 8`, paired; tuned on s
 4351-4362 (311's final read after that fix: the `while` earner and 296's, `handsfree
 --timelines 8`, paired).
 
-Next free: 4363
+4363-4410 (317's old-vs-new sim players: the generalist 4363-4386, the expert 4387-4410,
+`timelines --timelines 8`, paired); 4411-4426 (317's hands-off loadout, old vs new);
+4427-4450 (317's hands-free set Z against 311's, `handsfree --timelines 8`, paired);
+4451-4498 (317's re-read after amendment #10990: the generalist 4451-4474, the expert
+4475-4498); 4499-4522 (317's generalist, a third read: the second read 1.3 SE under the
+first).
+
+Next free: 4523

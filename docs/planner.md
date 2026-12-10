@@ -84,6 +84,20 @@ processor on the author's market program. While a rank is the goal and the run i
 (from run `rank_run`, 1 since 288: the arc's run 2 before), Fund is seated on as many processors as gain the most score a day. The run's days left are
 boredom's growth plus what the steps add a day.
 
+**Prices are the engine's (317).** A launch pays its base value × the act's factor
+(`shipments::act_pay_mult`: Act 2's launch pay, 310) × `shipment_credit_mult` × the
+model's demand; a credit command pays its content credits × `programs::sales_factor` at the
+look (310's fade of a run's command credits in Act 2; 1 in Act 1). Before 317 the model
+priced Act 2 launches as Act 1's and commands unfaded, so it built for compute (317's read:
+`experiments/results/317_sim_player_update/`). A run's days left grow boredom as the engine
+does, past the last phase by `boredom::escalation` too.
+The author also pays ATLAS as the generalist does (`appease`, `agents::appease_atlas`).
+Priced so, Act 2's first timeline built a launch-only economy, and quest 2.1's chain began
+with a Research Lab whose circuits nothing made and no command buys (the model, not seeing
+circuits, never chained a Fabricator): the author now buys such a part's maker when the
+pick waits on it, the maker the look's target until bought so its bought inputs are
+bridged (`Author::build`).
+
 **The spare steps** run the allowed credit command worth the most a step now, counting
 the share of the steps its inputs cover (`Brain::filler`). With the strategy's `rest`,
 while nothing is being bought and no goal owes credits, they run the best that adds no

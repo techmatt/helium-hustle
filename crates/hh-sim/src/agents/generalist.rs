@@ -110,6 +110,8 @@ pub const KNOBS: &[&str] = &[
     "engines",
     "promote",
     "engine_days",
+    "fade",
+    "pay",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -222,6 +224,18 @@ pub struct Generalist {
     engine_days: i64,
     /// What one Arbitrage Engine drains from each pool a day (the demand config's; read once, 310).
     engine_drain: Fx,
+    /// 317's pricing knobs. `pay` (1 by default): the pads' prices as the engine pays a unit
+    /// launched now (`shipments::pay`: 310's `act2_pay_mult` and the good's demand), read at
+    /// every look; 2, at full demand (`act_pay_mult` × `shipment_credit_mult`); 0, the
+    /// config's base values (before 317). `fade` (0 by default): 1 prices a command's credits a
+    /// step as the engine pays them now ([`step_credits`]: 310's fade in Act 2, through
+    /// `sales_factor`); 2 only ranks the earners so. 317's read (seeds 4031-4042): `pay=1`
+    /// wave-1 ratio +0.10 (SE 0.05), `pay=2` +0.00; `fade=1` −0.26 (SE 0.04), `fade=2` −0.43
+    /// (SE 0.06): the fade scales every command's credits alike but not their boredom (priced
+    /// at 277's `boredom_price`, tuned on unfaded credits), so a faded step reads under its
+    /// boredom and the earner drops to the boredom-free ones, and the run loses what it made.
+    fade: u32,
+    pay: u32,
     income: Income,
     run: u32,
     /// The run day the progress signature last changed, and the signature.
@@ -234,8 +248,11 @@ pub struct Generalist {
     note: String,
     /// The rank-5 project funded this look, if any ("; funding ..."), after the note.
     side_note: String,
-    /// What the pads sell each good for, a unit (the config's base values, read once).
+    /// What the pads sell each good for, a unit: the config's base values with `pay=0`, else
+    /// the engine's pay, set at every look (317; `pay`'s doc).
     prices: BTreeMap<String, Fx>,
+    /// The config's base values (read once, with `prices`): `pay=2` prices from them (317).
+    base_values: BTreeMap<String, Fx>,
     /// The Mass Driver's numbers (271; the shipments config, read once): cargo a segment
     /// loads a day, before modifiers (its pulse and load come from the view).
     driver: Driver,
@@ -273,6 +290,8 @@ impl Generalist {
             promote: k.get("promote", 1) > 0,
             engine_days: k.get("engine_days", 300).clamp(1, 10_000),
             engine_drain: Fx::ZERO,
+            fade: k.get("fade", 0).clamp(0, 2) as u32,
+            pay: k.get("pay", 1).clamp(0, 2) as u32,
             income: Income::default(),
             run: 0,
             moved: (0, Vec::new()),
@@ -282,6 +301,7 @@ impl Generalist {
             note: String::new(),
             side_note: String::new(),
             prices: BTreeMap::new(),
+            base_values: BTreeMap::new(),
             driver: Driver::default(),
         }
     }
@@ -446,7 +466,7 @@ impl Generalist {
         if grants(b.id) {
             // A step a processor it grants (272: the Superconductive Data Center's 3 were
             // valued as one).
-            let step = earner_cmd(v).and_then(|c| c.produces.get("credits").copied()).unwrap_or(Fx::ZERO);
+            let step = earner_cmd(v).map_or(Fx::ZERO, |c| step_credits(v, c));
             g += step * granted(b.id);
         }
         g
@@ -460,13 +480,7 @@ impl Generalist {
 
     /// The goods shipped now: the active pads' and the Mass Driver's.
     fn shipped(v: &View) -> Vec<&str> {
-        let mut out: Vec<&str> = v.pads.iter().filter(|x| x.active).filter_map(|x| x.good.as_deref()).collect();
-        if let Some(g) = v.mass_driver.as_ref().and_then(|d| d.good.as_deref()) {
-            out.push(g);
-        }
-        out.sort_unstable();
-        out.dedup();
-        out
+        super::shipped(v)
     }
 
     /// What one more Arbitrage Engine wins back a day, in credits (310; strategy): the run's
@@ -474,20 +488,7 @@ impl Generalist {
     /// good's pool takes that `engine_days` of one engine's drain would give back (the
     /// suppression curve's drop), over the good's demand.
     fn engine_gain(&self, v: &View, r: &Rules) -> Fx {
-        let goods = Self::shipped(v);
-        if goods.is_empty() || v.day == 0 {
-            return Fx::ZERO;
-        }
-        let supp = |n: Fx| if n <= Fx::ZERO { Fx::ZERO } else { hh_core::modules::demand::suppression(r, n) };
-        let per_good = v.run_stats.trade_credits / Fx::from_int(v.day as i64) / Fx::from_int(goods.len() as i64);
-        let drain = self.engine_drain.mul_int(self.engine_days);
-        let mut g = Fx::ZERO;
-        for m in v.markets.iter().filter(|m| goods.contains(&m.good.as_str())) {
-            let n = m.speculators.unwrap_or(Fx::ZERO);
-            let d = m.demand.unwrap_or(Fx::ONE / Fx::from_int(2)).max(Fx::ONE / Fx::from_int(20));
-            g += per_good * (supp(n) - supp((n - drain).max(Fx::ZERO))) / d;
-        }
-        g
+        super::engine_gain(v, r, self.engine_drain.mul_int(self.engine_days))
     }
 
     /// The speculators' engine to buy now (310): an Arbitrage Engine that pays itself back,
@@ -808,7 +809,7 @@ impl Generalist {
         let objective_needs: Vec<&String> = v
             .projects
             .iter()
-            .filter(|x| x.unlocked && !x.completed && matches!(aim, Aim::Project(id) if id == x.id))
+            .filter(|x| super::fundable(x) && matches!(aim, Aim::Project(id) if id == x.id))
             .flat_map(|x| x.costs.iter().filter(|(r, n)| x.progress.get(*r).copied().unwrap_or(Fx::ZERO) < **n))
             .map(|(r, _)| r)
             .collect();
@@ -831,7 +832,7 @@ impl Generalist {
         };
         let mut acts = Vec::new();
         // A repeatable row (299: only the Ships group's classes) stays open after a completion.
-        for x in v.projects.iter().filter(|x| x.unlocked && (!x.completed || x.repeatable)) {
+        for x in v.projects.iter().filter(|x| super::fundable(x)) {
             let ours = match first {
                 Some(id) => id == x.id,
                 None => matches!(aim, Aim::Project(id) if id == x.id),
@@ -1243,17 +1244,7 @@ impl Generalist {
     /// share) the rate follows the ask instead: a rate fixed at 0 would pay nothing once land
     /// grew between looks, and an account paying 0 of an ask drops the calm to 0.
     fn appease(&mut self, p: &mut Player) {
-        let v = p.view();
-        let Some(a) = v.atlas.as_ref().filter(|a| a.rate_blocked.is_none()) else { return };
-        let want = match self.appease {
-            0 => Some(Fx::ZERO),
-            100 => None,
-            _ if a.ask <= Fx::ZERO => None,
-            n => Some(a.ask.mul_ratio(i64::from(n), 100).min(a.max_rate)),
-        };
-        if a.rate_set != want {
-            let _ = p.apply(&Action::SetAtlasRate { rate: want });
-        }
+        super::appease_atlas(p, self.appease);
     }
 
     fn cortex(p: &mut Player) {
@@ -1303,14 +1294,30 @@ impl Generalist {
 impl Agent for Generalist {
     fn act(&mut self, p: &mut Player) {
         cases::set_barred(self.bar);
+        set_fade(self.fade);
         if self.prices.is_empty() {
             self.prices =
                 p.session().rules.config.module("shipments").map(|m| m.fx_map("base_values")).unwrap_or_default();
+            self.base_values = self.prices.clone();
             if let Some(m) = p.session().rules.config.module("shipments") {
                 self.driver = Driver { per_segment: m.fx("driver_cargo_per_segment") };
             }
             if let Some(m) = p.session().rules.config.module("demand") {
                 self.engine_drain = m.fx("arbitrage_decay_per_engine");
+            }
+        }
+        if self.pay > 0 {
+            // What a unit of each pad good fetches launched (317: the engine's figures): now
+            // (`pay=1`), or at full demand (`pay=2`).
+            let (r, g) = (&p.session().rules, &p.session().state);
+            let base = &self.base_values;
+            let mult = hh_core::modules::shipments::act_pay_mult(r, g)
+                * hh_core::modifiers::modifier(r, g, "shipment_credit_mult");
+            for (good, price) in self.prices.iter_mut() {
+                *price = match self.pay {
+                    1 => hh_core::modules::shipments::pay(r, g, good, Fx::ONE),
+                    _ => base.get(good).copied().unwrap_or(Fx::ZERO) * mult,
+                };
             }
         }
         let v = p.view();

@@ -30,8 +30,8 @@ code names one ([planner.md](planner.md), *Names*).
 
 ## Where they live
 
-`configs/sim/strategies.json`, built into `hh-sim` and the wasm (the live autoplayer reads
-no files). One entry a **start**: `career` (a new game committed to the Nationalist: a
+`configs/sim/strategies.json`, built into `hh-sim` and the wasm: every player plays the
+built-in copy (317), so a build plays what it was built with; only the search reads the file. One entry a **start**: `career` (a new game committed to the Nationalist: a
 strategy for each of runs 1 to 3; a later run plays the nearest earlier run's),
 `career_humanist` and `career_rationalist` (the same for the other two axes: `search new
 --axis 2`, `--axis 3`), or a checkpoint id ([checkpoints.md](checkpoints.md)). An entry records the rules revision and the config and

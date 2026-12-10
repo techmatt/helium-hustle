@@ -1,0 +1,15 @@
+@startup
+# Hypervisor (296): Bootstrap reloads it into Program A at every run's start, with every
+# processor on it. It loads its Cortex setup (logic-root's processors first, then
+# serenity-cap's boredom cap and logistics-head's goods at each run start), sets Focus
+# (Industry, then Aerospace from run 5) and chains the earner (B) and the economy (A). A
+# run start puts every processor on A, so A goes down to 1 before B takes the rest.
+@cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, rhetoric-income, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
+load cortex hypervisor
+focus industry
+if run number > 4
+  focus space
+load earn into 2
+assign processors 1 1
+assign processors 2 all
+load economy into 1

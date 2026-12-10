@@ -132,6 +132,9 @@ Act 1's end wakes any player. Looks are sparse past `hand_gap`, where the author
 `configs/sim/handsoff_loadout.txt` (the form: `agents/loadout.rs`; its tabs: the file's
 header), replaced when the rules or the best loadout change (then re-pin `HANDSOFF_PIN`).
 Each reset it loads the tabs through the library and seats processors by its `seat` line.
+317's loadout (one tab, for 310's Act 2 economy) ships He-3 from early in a run and sells
+compute only in a `while credits < 200` bootstrap loop: a run has one processor, a step a
+day, so every line costs a day and the shorter program wins.
 Its loadout's runs are Act 2's (since 288), so Act 2's rules (ATLAS once its land passes his mark, 306-307) bite them: after
 such a change, `hh-sim trace experiments/handsoff.json --agents handsoff --seeds 1
 --retirements 5 --economy --run 2` shows run 2's wall before the full lane does.

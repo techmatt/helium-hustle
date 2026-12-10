@@ -3,66 +3,43 @@
 # when the rules or the best loadout change, replace this file and re-pin
 # HANDSOFF_PIN (crates/hh-sim/tests/cli.rs). Form: crates/hh-sim/src/agents/loadout.rs.
 #
-# Rewritten by 113 for rules 38's energy (Data Center upkeep 4, Solar Panel 6): the old
-# three-tab loadout (060's L5 line) walled in a run with no titanium and one processor.
-# A run starts with one Data Center, so one processor and one step a day, and energy is
-# the binding input: everything is one tab, energy consumers stop at what solar carries,
-# and no Fabricator or Data Center is built (a second processor buys steps, not energy).
-#
-# Titanium first (a run starts with none: Buy Titanium until a Smelter makes it), then
-# Science to 50 and both Blueprints (288: its runs are Act 2's now, the first after Act 1's
-# one run, and the Blueprint Archive that granted them in run 1 is an Act 2 project; before
-# the Blueprints its runs retired stale), up to three Solar Panels (more ate the credits the
-# Science needed), Excavators and a Smelter, then one Launch Pad and a Refinery for He-3.
-# `set pads he3 up to` N keeps up with `build launch_pad up to` N (a new pad carries nothing).
-# Loading waits for a little energy; Sell Cloud Compute spends only the energy above half.
-# Then more Science (up to 50 while credits allow) and Process Telemetry with a retirement
-# once the run has bought nothing for 300 days (Process Telemetry, 300 science, shows once
-# quest 2.2 is completed, 289; the player's hand backstop still retires a run that stalls first),
-# Daydreaming (`dream_protocols`) and dreaming when bored. 288's hand edit ships about once a
-# run (seeds 1-2): a weak loadout, not searched.
+# Searched by 317 for 310's Act 2 economy (command credits fade over a run, launches pay
+# more): ship He-3 as early as possible; Sell Cloud Compute is only the bootstrap. A run
+# has one processor, so one step a day, and every line (a false `if` too) costs a day, so
+# the program is short and spends its days in one loop: three sales and a pad load, until
+# 200 credits are on hand. Then one pass buys what it can, in order: science only until
+# the Refinery (Basic then Advanced Blueprints), titanium only until the Smelter (for the
+# second Solar Panel), three panels, four Excavators, the Smelter (its own titanium after
+# that), a Launch Pad, a Refinery and one Storage Depot (more He-3 room, so a pad's load
+# builds up between loads). Then load and launch full pads, and keep a launch's propellant
+# once there is a pad. Once a launch has paid (over 1,000 credits) it grows: a second
+# Refinery, panels to five (power for it: cutting them starves the run of energy), and an
+# Excavator a pass while free land lasts, which keeps the run buying until then (the hand's
+# stale-run retirement ends it after; `buy land` read no better). Cutting the titanium buy, or a second
+# Refinery before the fifth panel, collapses a run (317's write-up).
 seat: 1=all
 [1]
-if free processors > 0
-  assign processors 1 all
-if titanium < 10 and credits > 60
+while credits < 200
+  3x cloud_compute
+  load_pads
+if science < 20 and owned refinery < 1
+  10x buy_science
+research basic_blueprints
+research advanced_blueprints
+if titanium < 9 and owned smelter < 1
   5x buy_titanium
-if science < 50 and credits > 40
-  5x buy_science
-if science > 19
-  research basic_blueprints
-if science > 49
-  research advanced_blueprints
-if credits > 20
-  build solar_panel up to 3
-if credits > 50
-  build excavator up to 4
-  build smelter up to 1
-if credits > 150 and titanium > 19
-  build launch_pad up to 1
-  build refinery up to 1
-if titanium > 90% and credits > 100
-  build storage_depot
+build solar_panel up to 3
+build excavator up to 4
+build smelter up to 1
+build launch_pad up to 1
+build refinery up to 1
+build storage_depot up to 1
 set pads he3 up to 1
-if he3 > 10% and energy > 10%
-  5x load_pads
+10x load_pads
 launch pads all
-if propellant < 20 and credits > 100
+if propellant < 20 and owned launch_pad > 0
   10x buy_propellant
-if energy > 50%
-  30x cloud_compute
-if free land < 5 and credits > 200
-  buy land
-if science < 50 and credits > 60
-  buy_science
-if science > 19
-  research basic_blueprints
-if science > 49
-  research advanced_blueprints
-if days since a purchase > 299
-  retire
-if science > 300
-  research process_telemetry
-  research dream_protocols
-if boredom > 50%
-  5x dream
+if credits > 1000
+  build refinery up to 2
+  build solar_panel up to 5
+  build excavator

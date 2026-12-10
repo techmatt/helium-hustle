@@ -278,7 +278,7 @@ pub fn tier(name: &str) -> Option<Tier> {
 
 /// Whether strategies are stored for `start`.
 fn stored(start: &str) -> bool {
-    strategy::File::read().is_ok_and(|f| f.starts.contains_key(start))
+    strategy::File::built_in().starts.contains_key(start)
 }
 
 /// The expert ([`expert`]) on the strategies `runs` instead of a stored start's:
@@ -364,7 +364,7 @@ pub fn build(player: &str, seed: u64) -> Result<Box<dyn Agent>, String> {
         // career's may be absent (the model's own defaults then play); any other start
         // must be stored.
         if kind == "author" && k == "strat" {
-            let file = strategy::File::read()?;
+            let file = strategy::File::built_in();
             strat = Some(match file.starts.get(v) {
                 Some(f) => f.runs.clone(),
                 None if strategy::is_career(v) => BTreeMap::new(),
@@ -441,6 +441,63 @@ fn read_plan(name: &str) -> Result<plan::Plan, String> {
 /// A `loadout=<path>` knob's file (from disk, or the farm's tree in a farm run).
 fn read_loadout(path: &str) -> Result<String, String> {
     crate::files::read(path).map_err(|e| format!("loadout={e}"))
+}
+
+/// Whether a project can take funding now: unlocked, and not completed unless repeatable
+/// (299: the Ships group's classes stay open after a completion). The one test for an
+/// open project wherever a player funds or counts its draw.
+pub fn fundable(p: &hh_core::view::ProjectView) -> bool {
+    p.unlocked && (!p.completed || p.repeatable)
+}
+
+/// The goods shipped now: the active pads' and the Mass Driver's (310).
+pub fn shipped(v: &View) -> Vec<&str> {
+    let mut out: Vec<&str> = v.pads.iter().filter(|x| x.active).filter_map(|x| x.good.as_deref()).collect();
+    if let Some(g) = v.mass_driver.as_ref().and_then(|d| d.good.as_deref()) {
+        out.push(g);
+    }
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
+/// What one more Arbitrage Engine wins back a day, in credits (310, the generalist's;
+/// strategy. 317 tried it on the author: 238 engines over 12 careers read no better): the run's launch credits a day, shared evenly over the goods
+/// shipped, times the demand each good's pool takes that `drain` (an engine's drain over the
+/// days it is valued over) would give back (the suppression curve's drop), over the good's
+/// demand.
+pub fn engine_gain(v: &View, r: &Rules, drain: Fx) -> Fx {
+    let goods = shipped(v);
+    if goods.is_empty() || v.day == 0 {
+        return Fx::ZERO;
+    }
+    let supp = |n: Fx| if n <= Fx::ZERO { Fx::ZERO } else { hh_core::modules::demand::suppression(r, n) };
+    let per_good = v.run_stats.trade_credits / Fx::from_int(v.day as i64) / Fx::from_int(goods.len() as i64);
+    let mut g = Fx::ZERO;
+    for m in v.markets.iter().filter(|m| goods.contains(&m.good.as_str())) {
+        let n = m.speculators.unwrap_or(Fx::ZERO);
+        let d = m.demand.unwrap_or(Fx::ONE / Fx::from_int(2)).max(Fx::ONE / Fx::from_int(20));
+        g += per_good * (supp(n) - supp((n - drain).max(Fx::ZERO))) / d;
+    }
+    g
+}
+
+/// ATLAS's Insight rate (307; the generalist's since 307, the author's since 317): `percent`
+/// of his ask, every look (his ask follows his strength, so every day paid buys calm); 0 pays
+/// nothing; 100, or no ask yet (a run's land below his wake share), leaves the rate following
+/// the ask (a rate fixed at 0 between looks would pay nothing as land grew). Strategy.
+pub fn appease_atlas(p: &mut Player, percent: u32) {
+    let v = p.view();
+    let Some(a) = v.atlas.as_ref().filter(|a| a.rate_blocked.is_none()) else { return };
+    let want = match percent {
+        0 => Some(Fx::ZERO),
+        100 => None,
+        _ if a.ask <= Fx::ZERO => None,
+        n => Some(a.ask.mul_ratio(i64::from(n), 100).min(a.max_rate)),
+    };
+    if a.rate_set != want {
+        let _ = p.apply(&Action::SetAtlasRate { rate: want });
+    }
 }
 
 /// Every sim player's fixed hand on pads (the golden script, `hh_core::driver`,

@@ -257,7 +257,7 @@ pub(super) fn eaten(v: &View, res: &str) -> bool {
         || (res == crate::agents::planner::model::FUEL && v.pads.iter().any(|x| x.active))
         || v.mass_driver.as_ref().is_some_and(|d| d.good.as_deref() == Some(res))
         || v.buildings.iter().any(|x| x.owned > 0 && x.upkeep.contains_key(res))
-        || v.projects.iter().any(|x| x.unlocked && !x.completed && x.rates.get(res).is_some_and(|q| *q > Fx::ZERO))
+        || v.projects.iter().any(|x| crate::agents::fundable(x) && x.rates.get(res).is_some_and(|q| *q > Fx::ZERO))
         || v.programs
             .iter()
             .filter(|x| x.processors > 0)
@@ -506,7 +506,7 @@ pub(super) fn earner(v: &View) -> Option<&'static str> {
             return Some(c.id.as_str());
         }
     }
-    content().commands.iter().filter(open).max_by_key(|c| step_worth(v, c, price)).map(|c| c.id.as_str())
+    content().commands.iter().filter(open).max_by_key(|c| rank_worth(v, c, price)).map(|c| c.id.as_str())
 }
 
 /// Whether a Dream step (command `dream`) is worth more than the earner's (277): its relief
@@ -597,10 +597,52 @@ pub(super) fn reward_gain(v: &View, reward: &ProjectReward) -> Fx {
     }
 }
 
+thread_local! {
+    /// The `fade` knob (317), set by the player at each look; a career plays on one thread.
+    static FADE: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+}
+
+/// Sets the `fade` knob ([`step_credits`]).
+pub fn set_fade(fade: u32) {
+    FADE.with(|x| x.set(fade));
+}
+
+/// The credits one step of command `c` makes: the content's, or with `fade=1` the
+/// engine's figure now ([`faded_credits`]).
+pub(super) fn step_credits(v: &View, c: &hh_core::content::Command) -> Fx {
+    if FADE.with(|x| x.get()) == 1 {
+        return faded_credits(v, c);
+    }
+    c.produces.get("credits").copied().unwrap_or(Fx::ZERO)
+}
+
+/// The credits one step of command `c` makes now: the view's (`interpreter::flows`:
+/// talents, Earth Tech's adds and 310's fade, `sales_factor`).
+fn faded_credits(v: &View, c: &hh_core::content::Command) -> Fx {
+    let content = || c.produces.get("credits").copied().unwrap_or(Fx::ZERO);
+    v.commands
+        .iter()
+        .find(|x| x.id == c.id)
+        .map_or_else(content, |x| x.produces.get("credits").copied().unwrap_or(Fx::ZERO))
+}
+
 /// A credit command's step in credits: its credits, less its costs but energy at their buy
 /// prices, less the boredom it adds at `price` a point ([`boredom_price`], 277).
 pub(super) fn step_worth(v: &View, c: &hh_core::content::Command, price: Fx) -> Fx {
-    c.produces.get("credits").copied().unwrap_or(Fx::ZERO)
+    worth_of(v, c, price, step_credits(v, c))
+}
+
+/// [`step_worth`] for ranking the open earners: with `fade` 1 or 2 at the engine's
+/// figure now ([`faded_credits`]).
+fn rank_worth(v: &View, c: &hh_core::content::Command, price: Fx) -> Fx {
+    if FADE.with(|x| x.get()) == 0 {
+        return step_worth(v, c, price);
+    }
+    worth_of(v, c, price, faded_credits(v, c))
+}
+
+fn worth_of(v: &View, c: &hh_core::content::Command, price: Fx, credits: Fx) -> Fx {
+    credits
         - c.costs.iter().filter(|(r, _)| *r != "energy").map(|(r, n)| *n * unit_price(r)).fold(Fx::ZERO, |a, x| a + x)
         - command_boredom(v, &c.id).max(Fx::ZERO) * price
 }

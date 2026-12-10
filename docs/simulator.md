@@ -22,8 +22,8 @@ $S timelines --seed 11 --timelines 3                    # a career through N fal
 fall, or a win after the arrival's third wave) prints its years, runs, credits earned and
 investment per axis, a line per arrival wave (outcome, ships left, ticks, fingerprint), the
 fleet's ships and strength estimate at the arrival, the records after it, and (258) a `done:`
-line: the year each Act 2 quest, the Artificial Cognition project and (291) each rank-5
-ideology project completed. What it costs: [experiments-costs.md](experiments-costs.md).
+line: the year each quest of Act 2 on (chain and side, by content's beats), the Artificial
+Cognition project and (291) each rank-5 ideology project completed. What it costs: [experiments-costs.md](experiments-costs.md).
 `--earth-tech P,N` sets the funnel and ticks itself, and the generalist then leaves them
 alone (`et=0`, 272). `--knobs k=v,...` (273) adds the player's knobs after the tier's and
 `--earth-tech`'s (a later one wins; the generalist's, `generalist::KNOBS`), so an A/B variant

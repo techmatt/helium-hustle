@@ -222,25 +222,11 @@ impl File {
         serde_json::from_str(text).map_err(|e| e.to_string())
     }
 
+    /// The strategies every player plays: the copy built into the binary (317: never the
+    /// build tree's file, so a build plays what it was built with, native and wasm alike).
+    /// Only the search reads the file on disk (`strategize`).
     pub fn built_in() -> File {
         File::parse(BUILT_IN).expect("the built-in strategies parse")
-    }
-
-    /// The file on disk (native; one that does not parse is an error), else the built-in
-    /// copy. A farm run reads its tree's copy (files.rs), as every worker does.
-    pub fn read() -> Result<File, String> {
-        if crate::files::current().is_some() {
-            let text = crate::files::read(PATH)?;
-            return File::parse(&text).map_err(|e| format!("{PATH}: {e}"));
-        }
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").join(PATH);
-            if let Ok(text) = std::fs::read_to_string(path) {
-                return File::parse(&text).map_err(|e| format!("{PATH}: {e}"));
-            }
-        }
-        Ok(File::built_in())
     }
 
     /// The expert's strategies for a career committed to `axis` (`agents::expert`): those

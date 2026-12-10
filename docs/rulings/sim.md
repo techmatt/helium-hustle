@@ -27,8 +27,8 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   number that mirrors a config or content value says so in a comment.
 - **Hands-off measure (036, default; redefined 2026-11-22).** "Runs are smooth" (Act 1's exit)
   is read by the `handsoff` player: it loads the best known loadout at every reset; its only
-  hand move is a stale-run retirement (`stale_days` with nothing bought), a backstop since 062's `retire` line
-  (from Act 2: Act 1 refuses every retirement, 288).
+  hand move is a stale-run retirement (`stale_days` with nothing bought; from Act 2: Act 1
+  refuses every retirement, 288), a backstop to a loadout's own `retire` line (062).
   Its programs are data, a loadout file in the repo, updated when the rules or the best
   loadout change; runs until `if` opens (and that one) are the expert's at medium's looks
   (221); Conditional Logic lasts a lifetime (278), so `if` stays open after that. Its

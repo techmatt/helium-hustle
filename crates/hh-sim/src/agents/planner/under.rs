@@ -460,13 +460,19 @@ impl Brain {
     fn days_left_capped(s: &Session, v: &View, extra: Fx, cap_add: Fx) -> Fx {
         let bm = s.rules.config.module("boredom").expect("boredom module");
         let (days, rates) = (bm.int_list("phase_days"), bm.fx_list("phase_rates"));
-        let phase = |d: i64| days.iter().rposition(|&x| x <= d).and_then(|i| rates.get(i)).copied().unwrap_or(Fx::ONE);
+        // The phase and the engine's escalation past the last phase (1 before it) on
+        // boredom's clock (the run's days less Sandbox's), shifted by the projected run day.
+        let clock = hh_core::modules::boredom::clock(&s.state) as i64 - v.day as i64;
+        let phase = |d: i64| {
+            days.iter().rposition(|&x| x <= clock + d).and_then(|i| rates.get(i)).copied().unwrap_or(Fx::ONE)
+        };
+        let esc = |d: i64| hh_core::modules::boredom::escalation(&s.rules, (clock + d).max(0) as u64);
         let now = phase(v.day as i64);
         let started = hh_core::modules::boredom::started(&s.state);
-        let burnout = days.get(1).copied().unwrap_or(0);
-        // The view's rate is the last day's: none at a run's first look.
+        let burnout = days.get(1).copied().unwrap_or(0) - clock;
+        // The view's rate is the last day's (escalated): none at a run's first look.
         let scale = if started && v.day > 0 && now > Fx::ZERO && v.boredom.rate > Fx::ZERO {
-            v.boredom.rate / now
+            v.boredom.rate / (now * esc(v.day as i64))
         } else {
             Fx::ONE
         };
@@ -476,7 +482,7 @@ impl Brain {
         let mut d = v.day as i64;
         let step = 10;
         while b < cap + cap_add && d - (v.day as i64) < FAR {
-            let growth = if started || d >= burnout { phase(d) * scale } else { Fx::ZERO };
+            let growth = if started || d >= burnout { phase(d) * esc(d) * scale } else { Fx::ZERO };
             b += (growth + extra) * Fx::from_int(step);
             d += step;
         }

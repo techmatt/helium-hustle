@@ -82,6 +82,9 @@ pub struct Fall {
     pub atlas: AtlasRead,
     /// 310: credits by source, the speculators' take and the counters' costs.
     pub market: MarketRead,
+    /// 317: the program entries the player holds in its tabs (every tab, notes not
+    /// counted), the mean over the timeline's ticks: the simplicity prior's length.
+    pub program_len: Fx,
 }
 
 /// Earth Tech at a timeline's end (237's pacing read): per track `(id, rows reached, rows,
@@ -157,6 +160,9 @@ pub struct BattleSummary {
     pub ships_left: u32,
     pub ticks: u64,
     pub fingerprint: String,
+    /// The battle's ratio as its summary shows it (`view::battle_summary`; 1.0 an even
+    /// fight): 317's main measure while nothing wins.
+    pub ratio: Fx,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -215,6 +221,15 @@ struct Falls {
     reads: player_fleet::Reads,
     /// 310's read ([`market`]).
     market: market::Tracker,
+    /// 317: this timeline's program entries summed over its ticks, and its ticks
+    /// ([`Fall::program_len`]).
+    programs: (u64, u64),
+}
+
+/// The program entries in a run's tabs, notes not counted (317's length).
+pub fn program_entries(g: &hh_core::GameState) -> u64 {
+    g.run.programs.iter().flat_map(|p| &p.entries).filter(|e| !matches!(e.op, hh_core::state::Op::Note { .. })).count()
+        as u64
 }
 
 /// One building's purchases over a timeline (277's balance read): copies bought, the
@@ -386,6 +401,10 @@ impl Watch for Falls {
         let g = &s.state;
         // A timeline's day (timeline 1 from the reveal), not Sandbox's.
         self.market.day(g, g.saga.timeline.is_some() && !g.run.sandbox);
+        if g.saga.timeline.is_some() && !g.run.sandbox {
+            self.programs.0 += program_entries(g);
+            self.programs.1 += 1;
+        }
         let cx = &mut self.cortex;
         cx.peak_spent = cx.peak_spent.max(hh_core::modules::cortex::spent(&g.career.cortex));
         if let Some(y) = hh_core::modules::timeline::year(r, g) {
@@ -422,6 +441,7 @@ impl Watch for Falls {
                 (self.from_year, self.started_tick, self.retirements) = (y, g.tick, g.career.retirements);
                 self.spent.clear();
                 self.market.clear();
+                self.programs = (0, 0);
             }
         }
         if let Some(a) = self.achievements.as_mut() {
@@ -449,6 +469,7 @@ impl Watch for Falls {
                     ships_left: w.ships_left,
                     ticks: w.ticks,
                     fingerprint: w.fingerprint.clone(),
+                    ratio: hh_core::view::battle_summary(r, w).ratio,
                 })
                 .collect();
             let (fleet, runs_land, atlas) = self.reads.take(g);
@@ -485,6 +506,10 @@ impl Watch for Falls {
                 runs_land,
                 atlas,
                 market: self.market.take(),
+                program_len: {
+                    let (sum, ticks) = std::mem::take(&mut self.programs);
+                    Fx::from_int(sum as i64).mul_ratio(1, ticks.max(1) as i64)
+                },
             });
             self.just_fell = true;
             self.from_year = v.year.unwrap_or(v.start_year);
@@ -562,6 +587,7 @@ fn falls(s: &Session, want: u32, send: Option<Send>) -> Falls {
         achievements: Some(AchievementRead::default()),
         reads: Default::default(),
         market: Default::default(),
+        programs: (0, 0),
     }
 }
 
@@ -831,21 +857,19 @@ pub fn text(r: &Read, c: &Career, timed: bool) -> String {
             x.start_insight,
             x.carry_due
         );
-        // Act 2's chain and the tracked projects, by year (258).
-        const ACT2: &[&str] = &[
-            "qexperiments_service",
-            "qartificial_cognition",
-            "qfeed_the_yards",
-            "qearths_armada",
-            "qfirst_encounter",
-            "qsilenced",
-            "qknow_thyself",
-            "qship_of_your_own",
-        ];
+        // The quests of Act 2 on (chain and side, by their beat in content: 317) and the
+        // tracked projects, by year (258).
+        let late = |id: &str| {
+            hh_core::content::content().events.iter().any(|e| {
+                e.id == id
+                    && (e.is_chain() || e.is_side())
+                    && e.beat.as_deref().and_then(|b| b.split('.').next()?.parse::<u32>().ok()).is_some_and(|a| a >= 2)
+            })
+        };
         let done: Vec<String> = f
             .done
             .iter()
-            .filter(|(id, _)| ACT2.contains(&id.as_str()) || id.starts_with("project:"))
+            .filter(|(id, _)| late(id) || id.starts_with("project:"))
             .map(|(id, y)| format!("{id} {y}"))
             .collect();
         let _ = writeln!(t, "  done: {}", if done.is_empty() { "none".to_string() } else { done.join(", ") });
@@ -853,7 +877,7 @@ pub fn text(r: &Read, c: &Career, timed: bool) -> String {
         let launches: Vec<String> = f
             .launches
             .iter()
-            .filter(|(q, _)| ACT2.contains(&q.as_str()) || q == "end")
+            .filter(|(q, _)| late(q) || q == "end")
             .map(|(q, n)| format!("{q} {n}"))
             .collect();
         if !launches.is_empty() {

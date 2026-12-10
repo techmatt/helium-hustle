@@ -5,8 +5,9 @@ takes over at Act 2's first run and plays the career on its own. A startup progr
 "hypervisor") is reloaded every run and chains in the rest. The goal is to destroy the
 mothership. Players never get these programs: they measure what the language can say, and
 whatever a good program can't say is a finding. Code: `crates/hh-sim/src/handsfree.rs`.
-Programs: `configs/sim/handsfree/`. Results, the programs' history and the ablation of
-what makes them win: `experiments/results/296_hands_free_programs_2/` (294's first pass:
+Programs: `configs/sim/handsfree/`. The current set's retune:
+`experiments/results/317_sim_player_update/`; the programs' earlier history and the ablation
+of what made them win: `experiments/results/296_hands_free_programs_2/` (294's first pass:
 `experiments/results/294_hands_free_benchmark/`).
 
 ## Running it
@@ -55,12 +56,10 @@ blanks not counted) beside it: a slightly worse set that is 20% shorter is proba
 better one. When nothing wins, the measure is the fleet against the waves: the mean wave-1
 ratio (1.0 is an even fight), waves won and how far the arrival got.
 
-**Where it stands (311, rules 115):** the shipped set (31 lines, three programs) wins in no
-timeline of 8 on seeds 1-6 or 4351-4362 (score 9.00): fleet ~123 at the arrival, wave-1
-~×0.67. 296's set destroyed the mothership in timeline 2 (fleet ~500, wave-1 ~2.4); it
-plays the same now (score 9.00, `experiments/results/311_while_loops/`): commands' credits
-pay less since 310, and the set has not been retuned. 296's figures and what made the
-difference: its results write-up.
+**Where it stands (317, rules 115):** the shipped set (38 lines, four programs) destroys the
+mothership in 4 of 24 careers on fresh seeds (score ~8.2 against 9.00 for 311's set, which
+won no timeline once 310 cut commands' credits); wave-1 ~×1.9 against ~×0.67. What changed
+and the paired read: `experiments/results/317_sim_player_update/`.
 
 ## The player
 
@@ -135,11 +134,18 @@ Lessons from 294's and 296's passes, all still true of the rules:
 - **Steps are the economy.** Every line costs a step, done or not. Earn first while nothing
   is affordable (311: `while credits < 3000`, where 296 used `if` with a big repeat) in a tab
   of its own.
-- **Proving Grounds carry the fleet.** Built to 12 a run while energy allows (runs 1-7), their
-  Earth Tech takes Industry to its capstone (shipyards x1.5) and Aerospace to row 12,
-  which opens AEGIS. `research cheapest` late in the run is the only line that reaches
-  their charter.
-- **Focus by run number:** Industry first, Aerospace from run 5.
+- **Artificial Cognition's completion opens the fleet (317).** The new start grants the
+  project's unlocks but does not complete it, and only its completion opens Feed the Yards,
+  Earth's Armada, the Ships group and AEGIS: from 299 to 317 the set never reached them.
+  `fund artificial_cognition all` in timeline 1 opens them for the career.
+- **Warships from spare credits (317):** Cutters (wave 2's counter) funded past a reserve
+  of credits; with no reserve, or a low one, the economy starves (no propellant, no launches).
+- **Ship from the start (317):** since 310 a He-3 pad, loaded and launched by its own
+  one-processor tab, out-earns the fading compute.
+- **Proving Grounds help Earth Tech** (built while energy allows, runs 1-7; their charter
+  reached only by `research cheapest` late in a run), but since 300's energy costs a run
+  holds only a few, and Earth Tech no longer reaches AEGIS's row.
+- **Focus:** Industry alone (317: Aerospace from run 5 won later).
 - **Insight early:** the earner's Introspect (296: `10x` a pass, 5 or 20 cost fleet; 311:
   `while credits >= 3000`, the same score) gives
   timeline 1 the Insight record whose 0.2 carry pays timeline 2's points. A separate

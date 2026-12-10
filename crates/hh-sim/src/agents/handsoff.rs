@@ -98,7 +98,7 @@ impl HandsOff {
         let axis = super::SKILLED_AXIS;
         k.0.entry("min_gap".to_string()).or_insert(i64::from(super::MEDIUM_GAP));
         let mut author = super::expert_author(Some(axis), &k)?;
-        author.strategies = super::strategy::File::read()?.career_runs(Some(axis));
+        author.strategies = super::strategy::File::built_in().career_runs(Some(axis));
         Ok(HandsOff {
             author,
             loadout,

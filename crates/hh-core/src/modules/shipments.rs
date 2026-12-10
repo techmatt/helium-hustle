@@ -287,8 +287,17 @@ pub fn demand_at_launch(g: &GameState, good: &str) -> Fx {
 /// Driver's alike).
 pub fn pay(r: &Rules, g: &GameState, good: &str, cargo: Fx) -> Fx {
     let base = r.p.shipments.base_values.get(good).copied().unwrap_or(Fx::ZERO);
-    let act = if super::career::act1(g) { Fx::ONE } else { r.p.shipments.act2_pay_mult };
-    base * act * demand_at_launch(g, good) * cargo * modifier(r, g, "shipment_credit_mult")
+    base * act_pay_mult(r, g) * demand_at_launch(g, good) * cargo * modifier(r, g, "shipment_credit_mult")
+}
+
+/// The act's factor on a launch's pay ([`pay`]): 1 in Act 1, `act2_pay_mult` from Act 2 (310).
+/// Public for the sim players' price models (317).
+pub fn act_pay_mult(r: &Rules, g: &GameState) -> Fx {
+    if super::career::act1(g) {
+        Fx::ONE
+    } else {
+        r.p.shipments.act2_pay_mult
+    }
 }
 
 /// Launches pad `i` (checked by the caller): burns fuel, pays `base value ×

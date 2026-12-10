@@ -35,6 +35,12 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
   owned buildings make most of in credits (re-pointed when its good stops being made); its
   draw and its pulse spread over a load count as use (starve nothing buys the good's makers
   and energy).
+- **Prices** (317): a pad good's price is what the engine pays for a unit launched now
+  (`shipments::pay`: Act 2's launch pay and the good's demand), read at every look (`pay=1`;
+  `pay=0` the config's base values, as before). A credit command's step stays at its content
+  credits: `fade=1` prices it at the engine's faded figure (310, `sales_factor`) and `fade=2`
+  ranks the earners by it; both read worse, the faded step falling under its boredom's price
+  (tuned on unfaded credits) so the earner drops to a boredom-free one (317's write-up).
 - **Buy or make** (272): an input whose cheapest maker's next copy is worth more than
   `BUY_DAYS` of buying what it makes (the buy's credits plus a step of the credit command) is
   bought, not made: the main program buys its shortfall over the next days (the Ice

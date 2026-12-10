@@ -1,0 +1,14 @@
+# Earner (Program B, every processor but the economy's and the shipper's): sell compute until
+# 3000 credits; in timeline 1, fund the Artificial Cognition project (the benchmark's start
+# grants its unlocks but not its completion, and only its completion opens Feed the Yards,
+# Earth's Armada, the Ships group and AEGIS: 317); then Introspect for the Cortex's points
+# while credits last, and, past 10,000 credits, fund Cutters (they counter wave 2's lancers;
+# a lower mark starves the economy, 317). 311: `while` in place of tuned repeat counts.
+while credits < 3000
+  sell cloud compute
+if timeline = 1
+  fund artificial_cognition all
+while credits >= 3000
+  introspect
+  if credits > 10000
+    fund ship_cutter all

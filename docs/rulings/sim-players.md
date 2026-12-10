@@ -34,6 +34,16 @@ split from [sim.md](sim.md) (188).
   **Special cases** for this game are allowed, kept in one short, readable table
   (*default, 221:* Rust, `agents/generalist/cases.rs`). The no-content-names rule binds the
   expert only.
+- **Simplicity prior (Matt, Dec 9; 317).** Programs the sim players write or search are
+  simple and human-understandable: the shorter program wins unless the longer one is
+  clearly better; Matt would rather have a program 5-10% worse on some measure if it is
+  about half as long. Length is counted in program entries (statement lines, `if`, `while`
+  and `else` included; notes not). *Form (default, 317):* a searched or compared program is
+  ranked on its measure × (len / len_ref)^−0.11 when higher is better (a score where lower
+  is better: × (len / len_ref)^0.11), len_ref the program it replaces, so halving the length
+  is worth ×1.08; the heuristic players' plain lines take it as a tie-break (no line that
+  does not earn its place). `hh-sim timelines --json` reads each timeline's mean
+  `program_len`.
 - **The bar (Matt, 2026-12-03; 221).** The generalist builds the Telescope by run 5 (since
   288 Act 1 is one run, so it builds it in run 1 or not at all; the bar is not restated). Other
   numbers are readouts, not bars: a rules tweak that slows the generalist fails nothing.
