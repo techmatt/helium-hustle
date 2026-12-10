@@ -242,7 +242,9 @@ fn a_later_timeline_builds_from_its_first_day() {
         sw.concern
             >= p.concern_max * p.concern_start + p.concern_per_day.mul_int(years as i64 * r.p.economy.days_per_year)
     );
-    assert!(sw.waves == 0 && !sw.ships.is_empty(), "warships before any scout");
+    // 319: the Cutter costs 10250 (was 7900), so a drawn Cutter may still be on the slip: a
+    // keel laid is enough to say Earth builds from the start.
+    assert!(sw.waves == 0 && !(sw.ships.is_empty() && sw.building.is_empty()), "warships before any scout");
 }
 
 #[test]

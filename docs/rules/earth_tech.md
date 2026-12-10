@@ -87,8 +87,7 @@ a threshold; a track may leave a row empty (each does), and a row past `rows` is
 load error.
 
 **Upgrades** (`content/earth_tech.json`, one table, every row `"placeholder": true`): each row
-names a track, a `row` (rising within a track), an optional `requires` quest
-and its effects: modifiers on existing keys ([README](README.md#modifiers)), a career
+names a track, a `row` (rising within a track) and its effects: modifiers on existing keys ([README](README.md#modifiers)), a career
 flag held while the row is (`career::flag_set`), a warship type Earth's yards may build
 (`ship`, 232: [production.md](production.md)), an `axiom` (a Cortex branch's Axiom: [earth_tech_rows.md](earth_tech_rows.md)), a
 `building_growth_cut` (269: `amount` off every reached building's price step but those in its
@@ -97,8 +96,7 @@ modifier held only `when` a condition holds, a `command_output_add` and `science
 ([earth_tech_rows.md](earth_tech_rows.md), *Effect kinds*). A row without
 parts may carry an **add-on** (268): a second, smaller effect held with it (the view's "+
 add-on"). After each day's growth (and a retirement's send, and a pick) each
-open track's rows are reached in row order once its points come to their thresholds: a row whose
-quest isn't done waits while later rows go on. A **"Pick one" branch** (a row with `parts`)
+open track's rows are reached in row order once its points come to their thresholds. A **"Pick one" branch** (a row with `parts`)
 reached waits for `earth_tech_pick {upgrade, part}` (or a program's `pick` line:
 [programs-verbs.md](programs-verbs.md)): until then it gives nothing, but it doesn't hold up
 its track (293): later rows are reached at their thresholds as usual. The pick holds for the

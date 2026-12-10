@@ -27,7 +27,7 @@ holds now. Both take the same conditions:
 | `shipments_completed` | career shipments in finished runs plus this run's reach `count` |
 | `quest_completed` | the quest is completed (in any run) |
 | `quest_active` | the quest is active or completed |
-| `flag` | the career flag `flag` is set |
+| `flag` | the flag holds (`career::flag_set`: a career flag, a live project or held Earth Tech `flag`) |
 | `earth_tech` | this timeline holds the Earth Tech row or picked part `tech` (271) |
 | `all_of` | every condition in `all` holds |
 | `any_of` | some condition in `any` holds |

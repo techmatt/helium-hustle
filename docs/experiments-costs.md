@@ -94,6 +94,12 @@ threads); `odds read --starts F` replays each at target ratios (`--waves all`; 3
 ~25 s on 6 threads); the scripts in 278's results table them, 281's `at_ratio.py` the narrow
 bins at `ratio_for_90`. The reader drops a battle-start field this revision lacks (a pre-281
 file's `fortune`) and names it on stderr; any other changed field still refuses to load.
+319: `odds collect` is a seeded career batch (farm it); instead farm `timelines --json` and turn
+its fights into starts (319's `to_starts.py`); 207 starts × 10 ratios × 8 battles (16.6k
+fights) ~50 s on 3 threads; 25k random-mix fights for a worth fit ~22 s on 3 threads. A
+`hh-sim timelines --json` farm of 24 generalist seeds × 8 timelines ~4-6 min. `calib.py mixes
+--budgets LO,HI,STEPS` takes thousands (`80,300,16`); a mix of every type has no B below the
+sum of one of each.
 
 **Which build reads configs when:** `configs/baseline.json` is read at run time (an edit
 needs no rebuild); `content/` and `configs/battle.json` are compiled in (rebuild first).

@@ -172,7 +172,7 @@ def fleet_cost(fleet, costs):
 
 def mixes(a, costs):
     variants = []
-    names = dict(MIXES) if a.only is None else {k: MIXES[k] for k in a.only.split(",") if k}
+    names = dict(MIXES) if a.only is None else {k: MIXES[k] for k in a.only.split(",") if k and k != "none"}
     for m in a.mix:
         k, spec = m.split("=", 1)
         names[k] = spec
@@ -211,7 +211,7 @@ def main():
     p.add_argument("--first-seed", type=int, default=1)
     p.add_argument("--costs")
     p.add_argument("--config", help="a trial battle config (its costs are the read's)")
-    p.add_argument("--only")
+    p.add_argument("--only", help="mixes: the built-in mixes to read, by name (`none`: only --mix's)")
     p.add_argument("--tag", default="all")
     p.add_argument("--out", default=OUT, help="raw rows and fleet files (default out/shipcal/)")
     p.add_argument("--budgets", default="50,800,14", help="mixes: LO,HI,STEPS in thousands (geometric)")

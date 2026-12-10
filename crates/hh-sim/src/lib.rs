@@ -53,7 +53,7 @@ pub const USAGE: &str = "usage:
   hh-sim replay [--summary] RECORD.json...   --summary: each end state as `run` prints it
   hh-sim show [--config F]
   hh-sim scenarios                                 the embedded scenarios (docs/scenarios.md): name and description
-  hh-sim gates                                     what each quest opens (unlocks, requires, research shown, projects, Earth techs)
+  hh-sim gates                                     what each quest opens (unlocks, requires, research shown, projects)
   hh-sim golden
   hh-sim battle fleet|arrival ...                   the space battle (209, hh-core's `battle`): `hh-sim battle help` for its options
   hh-sim timelines [--seed S] [--timelines N] [--player P] [options]   a career through N timelines (216): `hh-sim timelines help`

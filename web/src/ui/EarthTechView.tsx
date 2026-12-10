@@ -26,7 +26,6 @@ import {
   targetNames,
   toGoText,
   upgradeLabel,
-  waitsOn,
 } from './earthTechData';
 import type { Takeover } from './Takeover';
 import { tip } from './helpText';
@@ -288,7 +287,7 @@ function TrackRow({ t, slots, cal, reveal }: { t: EarthTechTrackView; slots: num
     const from = last ? n(last.threshold) : 0;
     const x0 = last ? x(last.row) : 0;
     const nx = t.upgrades[lastReached + 1];
-    const frac = nx && !waitsOn(t, nx) ? Math.max(0, Math.min(1, (pts - from) / (n(nx.threshold) - from))) : 0;
+    const frac = nx ? Math.max(0, Math.min(1, (pts - from) / (n(nx.threshold) - from))) : 0;
     lit = nx ? x0 + frac * (x(nx.row) - x0) : x0;
   }
   // A track with no upgrades draws no chain.
@@ -349,7 +348,6 @@ function TrackRow({ t, slots, cal, reveal }: { t: EarthTechTrackView; slots: num
               left={`${x(u.row)}%`}
               side={i < slots / 2 ? 'l' : 'r'}
               isNext={u === next}
-              behind={u === next && waitsOn(t, u) !== null}
               toGo={u === next ? toGo : null}
               cal={cal}
               reveal={reveal}
@@ -421,8 +419,7 @@ function Emblem({ t }: { t: EarthTechTrackView }) {
   );
 }
 
-/** `behind`: the next upgrade, held behind its quest. */
-type NodeState = 'reached' | 'waiting' | 'next' | 'behind' | 'seen' | 'unknown' | 'locked';
+type NodeState = 'reached' | 'waiting' | 'next' | 'seen' | 'unknown' | 'locked';
 
 function Node({
   t,
@@ -430,7 +427,6 @@ function Node({
   left,
   side,
   isNext,
-  behind,
   toGo,
   cal,
   reveal,
@@ -440,7 +436,6 @@ function Node({
   left: string;
   side: 'l' | 'r';
   isNext: boolean;
-  behind: boolean;
   toGo: string | null;
   cal: Cal;
   reveal: boolean;
@@ -448,7 +443,7 @@ function Node({
   const [part, setPart] = useState<number | null>(null);
   const lab = upgradeLabel(u);
   const branch = u.parts.length > 0;
-  const st: NodeState = t.locked ? 'locked' : u.waiting ? 'waiting' : u.reached ? 'reached' : behind ? 'behind' : isNext ? 'next' : lab.unknown ? 'unknown' : 'seen';
+  const st: NodeState = t.locked ? 'locked' : u.waiting ? 'waiting' : u.reached ? 'reached' : isNext ? 'next' : lab.unknown ? 'unknown' : 'seen';
   // Cheats' reveal (289): a "??" node shows its name, parts and text, marked `et-cheat`.
   const cheat = reveal && lab.unknown;
   const known = !lab.unknown || cheat;
@@ -480,7 +475,7 @@ function Node({
           </span>
         )}
         {toGo && (
-          <span class={`et-togo${behind ? ' behind' : ''}`} data-testid="et-togo">
+          <span class="et-togo" data-testid="et-togo">
             {toGo}
           </span>
         )}
@@ -643,13 +638,8 @@ function Card({
           : 'Reached: on for the rest of this timeline.';
       tone = 'own';
       break;
-    default: {
-      // An upgrade held back by its quest waits whatever its points.
-      const w = waitsOn(t, u);
-      line = w
-        ? `${capitalize(w)}: ${t.name} banks points meanwhile (${num(t.points)} now).`
-        : `${num(Math.max(0, n(u.threshold) - n(t.points)))} points to go.`;
-    }
+    default:
+      line = `${num(Math.max(0, n(u.threshold) - n(t.points)))} points to go.`;
   }
   const pickedPart = picked >= 0 ? u.parts[picked] : null;
   return (
@@ -691,12 +681,6 @@ function Card({
         <span class="et-card-addon" data-testid="et-addon">
           + add-on{u.addon ? `: ${u.addon}` : ''}
           <EffectGroups v={store.view} groups={u.addon_effects} />
-        </span>
-      )}
-      {u.requires && (
-        <span class="et-card-cost">
-          Needs the quest {u.requires}
-          {u.requires_met ? ' (done)' : ''}
         </span>
       )}
       {u.reached && (

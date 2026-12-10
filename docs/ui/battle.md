@@ -5,7 +5,8 @@ Act 2's space battle. The model is in `hh-core` (`battle/`, config
 drawing `battleDraw.ts`, names `battleData.ts`) runs it through wasm; `hh-sim battle arrival`
 fights the arrival natively. The rules play it at Act 2's arrival, one wave a battle, and the view
 replays each wave's record (*Integration*, below; [rules/arrival.md](../rules/arrival.md)). Options → Debug → Cheats → **Space battle** opens
-the mock. Rulings: [rulings/ui-views.md](../rulings/ui-views.md),
+the mock. A game's arrival plays in the Space tab's takeover (not a modal); to reach one: Set
+current quest 1.6, complete it, then the `warships` and `to_arrival` cheats and a jump. Rulings: [rulings/ui-views.md](../rulings/ui-views.md),
 [rulings/battle.md](../rulings/battle.md).
 
 ## Matt's rulings (2026-12-02)
@@ -51,10 +52,17 @@ tick, `play` to the end). The view draws its frames, so every loss shown is one 
   | repair | the K most damaged allies, never itself | a green thread |
 
 - **Movement.** Humanity's ships close until an enemy is in their longest attack's reach,
-  never past the leash, and go home when no enemy is left. They close together, at the pace
-  of the fleet's slowest ship (235), so fast ships don't meet the swarm alone. The enemy
-  closes on the nearest ship to inside its own reach, each at its own offset so a swarm
-  surrounds.
+  never past the leash, and go home when no enemy is left. **The battle line (319):** a ship
+  advancing on its nearest enemy heads for a station `field.hold` of its longest reach short
+  of it on the line from Earth, set `field.line` of its formation slot's offset across that
+  line (at most its reach), so the fleet comes on abreast, short-reach ships in front and
+  long-reach ones behind. The fleet advances together at its slowest ship's pace (235; 319
+  measured the median ship's: the fleet came in piecemeal, about 25% weaker for its strength);
+  within `field.break_off` of its reach a ship leaves the line and closes straight in at its
+  own speed. The enemy closes on the
+  nearest ship to inside its own reach, each at its own offset so a swarm surrounds; a type
+  with `orbit` (the Drone) circles what it attacks at that offset, `orbit` turns a second,
+  never holding still.
 - **Big ships screen the small (235).** The enemy reckons a big ship `field.screen` times
   nearer than it is, both in picking whom to close on and for its nearest-first fire (flak,
   laser); reach is the true distance. A one-size fleet plays as without it.
@@ -131,7 +139,13 @@ the mothership on most seeds. The arrival's read (repair, production between wav
   wave entering from beyond its edge (Matt, 213: the ships move, the frame doesn't), the
   ships drawn bigger than the build-up's least sizes (Matt, 213); each
   type its own silhouette and color, the enemy's in reds; each ability its effect. A damaged
-  ship shows a hull bar; the dead burst. Pointing at a ship draws its reach circles.
+  ship shows a hull bar; the dead burst. **The look (319):** every moving unit leaves a
+  glowing engine trail (its own color; the swarm's red) with a glow at its engines, and turns
+  smoothly toward its heading; a hit flashes the hull; shots, trails and bursts draw
+  additively, so crossing fire brightens; a death is a white flash, a fireball, a shockwave
+  ring and debris flying on, and a big ship's or the Resonator's shakes the frame; each enemy
+  warps in with a red ring (the Resonator's amber); faint nebulae behind the stars.
+  Pointing at a ship draws its reach circles.
   Readouts: wave N of M, the share destroyed, the next wave's countdown, humanity's ships
   left by type, the enemy on the field, damage and repair a second. The Moon orbits as
   scenery. A fall turns Earth red with the swarm on it; a win scatters the swarm. The end

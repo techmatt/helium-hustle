@@ -293,8 +293,6 @@ pub struct Command {
     pub effect: Option<CommandEffect>,
     /// A modifier key scaling both its costs and its production.
     pub scale_modifier: Option<String>,
-    /// A career flag each execution sets.
-    pub sets_flag: Option<String>,
     pub description: String,
 }
 
@@ -407,7 +405,8 @@ pub enum Visibility {
     QuestActive {
         quest: String,
     },
-    /// The career flag is set.
+    /// The flag holds (`career::flag_set`: a career flag, a live project reward's or a held
+    /// Earth Tech's).
     Flag {
         flag: String,
     },
@@ -704,8 +703,8 @@ pub struct TrackLever {
 
 /// An Earth Tech upgrade (`content/earth_tech.json`, docs/rules/earth_tech.md): it sits in
 /// `row` of the grid every track shares (268: 1 to the config's `rows`) and is reached once
-/// its track's points come to that row's threshold (`earth_tech::threshold`) and its quest,
-/// if any, is done. With `parts` it is a "Pick one" branch: its effects are the part picked.
+/// its track's points come to that row's threshold (`earth_tech::threshold`). With `parts`
+/// it is a "Pick one" branch: its effects are the part picked.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EarthTech {
@@ -714,8 +713,6 @@ pub struct EarthTech {
     pub row: u32,
     pub name: String,
     pub description: String,
-    /// A quest that must be complete first, if any.
-    pub requires: Option<String>,
     pub effects: Vec<TechEffect>,
     pub parts: Option<Vec<TechPart>>,
     /// A second, smaller effect held with the row (268; a row without parts only).

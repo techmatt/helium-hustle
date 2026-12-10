@@ -321,10 +321,7 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
             }
         }
         Condition::QuestActive { quest } => format!("Reach the quest {}", name(quest)),
-        Condition::FlagSet { flag } => match content().commands.iter().find(|c| c.sets_flag.as_deref() == Some(flag)) {
-            Some(cmd) => format!("Use {} once", cmd.name),
-            None => format!("Needs {flag}"),
-        },
+        Condition::FlagSet { flag } => format!("Needs {flag}"),
         Condition::EventNotFired { event } => {
             let t = content().event(event).map_or(event.as_str(), |e| e.title.as_str());
             format!("Not in a run where {t} happened")

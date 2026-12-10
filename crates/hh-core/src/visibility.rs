@@ -20,7 +20,7 @@ pub fn shows(g: &GameState, v: &Visibility) -> bool {
         Visibility::ShipmentsCompleted { count } => g.career.lifetime.shipments + g.run.stats.shipments >= *count,
         Visibility::QuestCompleted { quest } => g.career.completed_quests.contains(quest),
         Visibility::QuestActive { quest } => events::quest_open_or_done(g, quest),
-        Visibility::Flag { flag } => g.career.flags.contains(flag),
+        Visibility::Flag { flag } => crate::modules::career::flag_set(g, flag),
         Visibility::PanelOpen { panel } => g.run.enabled_panels.contains(panel),
         Visibility::EarthTech { tech } => earth_tech::held(g, tech),
         Visibility::AllOf { all } => all.iter().all(|x| shows(g, x)),

@@ -145,7 +145,7 @@ impl Ending {
     }
 }
 
-/// A flag holds: a career flag (an event's or a command's, kept for the
+/// A flag holds: a career flag (an event's, a research's or the engine's, kept for the
 /// career), a live project reward's (held while its project counts as
 /// completed: docs/rules/projects.md), or a held Earth Tech upgrade's
 /// (docs/rules/earth_tech.md).

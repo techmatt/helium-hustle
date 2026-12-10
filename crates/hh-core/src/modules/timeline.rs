@@ -135,6 +135,45 @@ pub fn year(r: &Rules, g: &GameState) -> Option<i64> {
     g.saga.timeline.as_ref().map(|t| year_of(r, t.day))
 }
 
+/// How many occasions of the big beats (content scenes' triggers, `content::SceneTrigger`)
+/// have come, every trigger kind: a `year` beat once its timeline's calendar reaches its
+/// year; a `scouts` beat at each wave in its span this timeline; a `scout_kills` beat at each
+/// scout destroyed in its span this timeline, until a timeline with a kill has ended (the
+/// beat plays once a career, 261); a `fall` beat at each fall in its span; the
+/// `atlas_met` beat once ATLAS is met. A change is a beat due (the page's fast play stops on
+/// its day). It counts occasions only: whether a beat plays (a kill beat once a career, none
+/// under the autopilot) is the page's told record's.
+pub fn beats_met(r: &Rules, g: &GameState) -> usize {
+    use crate::content::{SceneTrigger, Span};
+    let within = |n: u32, s: &Span| n >= s.from && s.to.is_none_or(|to| n <= to);
+    let count = |upto: u32, s: &Span| (1..=upto).filter(|&n| within(n, s)).count();
+    let t = g.saga.timeline.as_ref();
+    let falls = u32::try_from(super::events::falls(g)).unwrap_or(u32::MAX);
+    // A kill beat plays once a career, in the first timeline that destroys a scout (261):
+    // after a timeline with a kill has ended, no later kill is its occasion.
+    let killed_before = g.saga.history.iter().any(|e| e.scouts.iter().any(|s| s.outcome == "destroyed"));
+    content()
+        .scenes
+        .iter()
+        .filter_map(|s| s.trigger.as_ref())
+        .map(|tr| match (tr, t) {
+            (SceneTrigger::Fall { falls: span }, _) => count(falls, span),
+            (SceneTrigger::AtlasMet, _) => usize::from(super::attention::atlas::met(g)),
+            (_, None) => 0,
+            (SceneTrigger::Year { year, timelines }, Some(t)) => {
+                usize::from(within(t.number, timelines) && year_of(r, t.day) >= i64::from(*year))
+            }
+            (SceneTrigger::Scouts { waves, timelines }, Some(t)) if within(t.number, timelines) => {
+                count(t.swarm.waves, waves)
+            }
+            (SceneTrigger::ScoutKills { kills, timelines }, Some(t)) if within(t.number, timelines) && !killed_before => {
+                count(t.swarm.destroyed, kills)
+            }
+            _ => 0,
+        })
+        .sum()
+}
+
 /// Starts timeline `number`. Its calendar runs from `start_year`'s first day,
 /// but timeline 1's, which starts at the reveal in `act2_year`. The swarm
 /// arrives on `arrival_year`'s first day, every timeline: nothing pushes it.

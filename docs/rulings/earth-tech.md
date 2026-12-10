@@ -52,7 +52,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
   about passive's rate. **The Proving Grounds make 1 a day** (Matt, Dec 8; 299: too strong
   in 296's read; 258 had 2, was 4). Unmoved: the funnel (1:1), the record's control
   half-point and quests 3.1, 3.2 and 4.1. Shipyard output no longer comes from track points
-  ([battle.md](battle.md), *Shipyard output*), so the fleet moves only through the growth
+  ([shipyards.md](shipyards.md), *Shipyard output*), so the fleet moves only through the growth
   rows' timing. Why 258 moved it: 255's read had a 20% funnel and 2 Proving Grounds ticking
   two tracks past both ends by timeline 2's arrival, against about half of one track.
 - **Earth Tech control (Matt, 2026-12-04; 246; Long arc tab, Planning timelines).** Each

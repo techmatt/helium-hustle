@@ -95,4 +95,15 @@ earner, and main's set at 1edce00, `handsfree --timelines 8`, paired; tuned on s
 4475-4498); 4499-4522 (317's generalist, a third read: the second read 1.3 SE under the
 first).
 
-Next free: 4523
+4523-4594 (319's final battle-overhaul read: the generalist 4523-4570, the expert 4571-4594,
+`timelines --timelines 8 --json`; the odds read on their fights' starts; tuned on spent
+seeds 4475-4522; voided by pass 4's larger wave 3, which it prompted).
+
+4595-4666 (319's final read after pass 4: the generalist 4595-4642, the expert 4643-4666,
+`timelines --timelines 8 --json`; the odds read on their fights' starts, the threats refit
+after it on spent seeds 4499-4522).
+
+4667-4738 (319's last read, on the refit threats (Earth's Armada reads them): the generalist
+4667-4714, the expert 4715-4738, `timelines --timelines 8 --json`).
+
+Next free: 4739

@@ -63,7 +63,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   and starts building warships) and opens the battle screen; every later scout, any
   timeline, a modal. **Production:** K ship points a year from shipyard output (an Earth Tech
   track), scaled by the alert level (below, 226, replacing 225's start at the first scout); every ship takes one build time, keels laid as production funds them
-  (250, battle.md); the fleet is cumulative. **Calibration:** with production just started the first
+  (250, shipyards.md); the fleet is cumulative. **Calibration:** with production just started the first
   scout most likely escapes, the next falls in about 5 years, later ones faster, closed-form
   (scaffold). A retirement touches none of it: it runs on the calendar through the gap.
   *(defaults, 225)* The Space nav tile (from the first scout ever,

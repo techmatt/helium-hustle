@@ -1,9 +1,9 @@
 //! `hh-sim gates`: what each quest opens, read from the content in one place.
-//! A quest gates content five ways (docs/rules/economy.md, events.md): its own
+//! A quest gates content four ways (docs/rules/economy.md, events.md): its own
 //! unlocks (on start and on completion: buildings, nav panels, projects, flags,
 //! grants, research), a building's or command's `requires` (`quest`: active or
-//! done; `quest_completed`), research `visible_when` (`quest_completed`), a
-//! project's `quest_active` unlock, and an Earth tech's `requires`. One-off
+//! done; `quest_completed`), research `visible_when` (`quest_completed`) and a
+//! project's `quest_active` unlock. One-off
 //! events follow, with the research their firing reveals this run (`reveal_when`)
 //! and what the career flags they set open. docs/arc.md
 //! keeps the design's hand-written "Opens" column; this is what is built.
@@ -110,10 +110,6 @@ fn quest(c: &Content, q: &str) -> Vec<String> {
             .filter(|p| matches!(&p.unlock, Condition::QuestActive { quest } if quest == q))
             .map(|p| p.id.clone())
             .collect(),
-    );
-    row(
-        "Earth Tech upgrades once done",
-        c.earth_tech.iter().filter(|t| t.requires.as_deref() == Some(q)).map(|t| t.id.clone()).collect(),
     );
     out
 }

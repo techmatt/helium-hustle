@@ -815,7 +815,7 @@ function runTicks(ticks: number, toQuest = true): void {
     // would have stopped there): its last day's state, again, for the summary's backdrop.
     // A fall restarts at run 1: run 1 retired into it changes no run number (234).
     if (r.stopped && (head().career.run_number !== run || fell())) endedState = r.ran > 1 ? engine.advanceRun(pre, r.ran - 1).state : pre;
-    // A big beat's moment (a calendar year's, the scouts', 234) stops a jump too: its
+    // A big beat's moment (any scene trigger's, 234) stops a jump too: its
     // slides show on its day, the jump's other days not played.
     if (r.stopped && (toQuest || head().career.run_number !== run || fell() || waved() || r.beat)) break;
   }

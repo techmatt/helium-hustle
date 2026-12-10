@@ -56,6 +56,11 @@ pub struct ShipType {
     pub speed: Fx,
     /// Industry points to build one.
     pub cost: Fx,
+    /// (319) Its worth in battle over what the strength estimate's `√(hull × fire)` reads
+    /// (counters, reach, pairs and how it moves): the estimate's factor for the type,
+    /// measured (docs/rules/arrival.md, *Ship costs*) so a fleet's estimate predicts its
+    /// battle whatever its mix.
+    pub worth: Fx,
     pub abilities: Vec<Ability>,
 }
 
@@ -71,6 +76,9 @@ pub struct EnemyType {
     pub speed: Fx,
     pub boss: bool,
     pub scout: bool,
+    /// (319) Turns a second it circles the ship it attacks, at its own aim offset: a
+    /// drone's strafing swarm. 0: it holds its spot once in reach.
+    pub orbit: Fx,
     pub abilities: Vec<Ability>,
 }
 
@@ -91,8 +99,17 @@ pub struct Field {
     pub spacing: Fx,
     /// Humanity's ships never chase past this distance from Earth.
     pub leash: Fx,
+    /// (319) The battle line: a ship advancing on its target forms up this share of its
+    /// longest reach short of it, so long-reach ships stand behind the short ones...
+    pub hold: Fx,
+    /// ...and this share of its formation slot's offset across the line of advance, so the
+    /// fleet comes on abreast instead of in a clump.
+    pub line: Fx,
+    /// A ship with its target within this many times its longest reach breaks from the
+    /// fleet's pace (235) and closes at its own speed.
+    pub break_off: Fx,
     /// An enemy stops closing once its nearest target is within this share of its shortest
-    /// reach. Each aims at its own point within that distance of the target (a seeded draw),
+    /// reach (319: one with `orbit` circles at that distance instead). Each aims at its own point within that distance of the target (a seeded draw),
     /// so a swarm spreads round what it attacks instead of piling onto one spot.
     pub close_in: Fx,
     /// A wave's group at one entry spreads over a disc of radius `swarm_spacing × √count`.
@@ -309,6 +326,9 @@ impl BattleConfig {
             ("small_ring", f.small_ring),
             ("ring_gap", f.ring_gap),
             ("leash", f.leash),
+            ("hold", f.hold),
+            ("line", f.line),
+            ("break_off", f.break_off),
             ("close_in", f.close_in),
             ("swarm_spacing", f.swarm_spacing),
             ("slot_turn", f.slot_turn),
@@ -340,8 +360,8 @@ impl BattleConfig {
             }
         }
         // The calendar's production buys ships until its points run short (225).
-        for s in self.ships.iter().filter(|s| s.cost <= Fx::ZERO) {
-            errors.push(format!("{}: cost must be positive", s.id));
+        for s in self.ships.iter().filter(|s| s.cost <= Fx::ZERO || s.worth <= Fx::ZERO) {
+            errors.push(format!("{}: cost and worth must be positive", s.id));
         }
         let abilities =
             self.ships.iter().map(|s| (&s.id, &s.abilities)).chain(self.enemies.iter().map(|e| (&e.id, &e.abilities)));
@@ -362,6 +382,9 @@ impl BattleConfig {
         for e in &self.enemies {
             if e.abilities.iter().any(|a| a.kind == AbilityKind::Repair) {
                 errors.push(format!("{}: the enemy doesn't repair", e.id));
+            }
+            if e.orbit.is_negative() {
+                errors.push(format!("{}: orbit can't be negative", e.id));
             }
         }
         let bosses: Vec<_> = self.enemies.iter().filter(|e| e.boss).collect();

@@ -109,9 +109,6 @@ pub struct UpgradeView {
     pub threshold: Fx,
     pub name: Text,
     pub description: Text,
-    /// Its quest's title, if it needs one, and whether that is done.
-    pub requires: Option<Text>,
-    pub requires_met: bool,
     pub placeholder: bool,
     /// Reached this timeline (a branch: its points came), and the calendar day it was.
     pub reached: bool,
@@ -249,8 +246,6 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                         threshold: et::threshold(r, u.row),
                         name: built.map_or(u.name.as_str(), |o| o.name.as_str()),
                         description: built.map_or(u.description.as_str(), |o| o.description.as_str()),
-                        requires: u.requires.as_ref().map(|q| c.event(q).map_or(q.as_str(), |e| e.title.as_str())),
-                        requires_met: u.requires.as_ref().is_none_or(|q| g.career.completed_quests.contains(q)),
                         placeholder: u.placeholder,
                         reached,
                         reached_day: day_of(&u.id),

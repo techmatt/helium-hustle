@@ -66,7 +66,11 @@ flat price over its strength is its cost per strength
   `W_i` the wave's units' at intel, `T_i` its `threat`) is won about `P(ρ) = ρ^k / (1 + ρ^k)`,
   `k = ln 9 / ln R.ratio_for_90`, the spread the battle's own (no hidden fortune, 281):
   `R.ratio_for_90` is measured from the battle and set to match; `T_i` is fitted so that
-  `P(1) = ½` holds for each wave. Target (Matt, Dec 6): the skilled player, after a few
-  record-pushing timelines and a ship-focused one, beats the mothership by timeline 4 on 6 of
-  8 seeds or more and before timeline 3 on 2 of 8 or fewer: wave 3's `ρ` in a ship-focused
-  timeline 4 near `R.ratio_for_90` or above, in timeline 2 well under 1.
+  `P(1) = ½` holds for each wave. A ship's strength is `√(hull · fire) · worth` (319), and
+  its `cost` that over a fixed points-per-strength (Picket and Cutter × 1.15), so `E` grows
+  with production's points whatever the draw.
+- **The three waves** (319). Winning wave `i` at `ρ_i > 1` leaves about `E·√(1 − 1/ρ_i²)` (the
+  square law), plus repair and the gap's new ships; at rank 0 `T_1·W_1 : T_2·W_2 : T_3·W_3` is about
+  100 : 105 : 205, so the mothership falls to a fleet well over twice wave 1's. Targets (Matt, Dec 9): the generalist never wins
+  wave 1 in timeline 1 (endless), first wins it in timeline 2 or 3, and the mothership falls in
+  timelines 3 to 6 (Matt's own pace about 4); the expert progresses visibly slower.

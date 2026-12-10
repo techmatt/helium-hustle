@@ -393,7 +393,7 @@ impl Content {
             }
         }
         // Every flag a building or project waits on is set by something.
-        let mut set: BTreeSet<&str> = self.commands.iter().filter_map(|c| c.sets_flag.as_deref()).collect();
+        let mut set: BTreeSet<&str> = BTreeSet::new();
         for p in &self.projects {
             for reward in &p.rewards {
                 if let ProjectReward::Flag { flag, .. } = reward {
@@ -546,7 +546,6 @@ impl Content {
             let prev = last.insert(t.track.as_str(), t.row);
             need(prev.is_none_or(|p| p < t.row), format!("{w}: rows must rise within a track"));
             need(t.row >= 1, format!("{w}: rows count from 1"));
-            need(t.requires.as_deref().is_none_or(quest), format!("{w}: unknown quest"));
             let parts = t.parts.as_deref().unwrap_or_default();
             need(t.parts.is_none() || parts.len() >= 2, format!("{w}: a branch needs two parts or more"));
             need(t.parts.is_none() || t.effects.is_empty(), format!("{w}: a branch's effects are its parts'"));

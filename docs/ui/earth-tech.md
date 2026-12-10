@@ -50,12 +50,11 @@ reads Capstone.
   content; the engine says which (`known`). Each open track's label carries its track
   passive's line (its text, and its factor once a node is reached).
 - **Time-to-go:** a line under each open track's next node ("279 days to go", from the
-  track's rate; "not growing now" at a rate of 0), or what holds it: "waits for <quest>" (its `requires`,
-not done). An unpicked branch holds nothing up (293).
+  track's rate; "not growing now" at a rate of 0). An unpicked branch holds nothing up (293).
 - **Hover card** (the Cortex's tooltip): track, kind (Upgrade, Pick one, "<Branch> Axiom", Capstone),
   row and threshold; name (or "??"); its effect; its add-on, if any ("+ add-on: ...", 268);
   the global project it (or the part hovered or picked) opens, if any ("Opens the global
-  project ...", 248); the quest it needs, if any, and whether it is done; for a reached node the calendar day it was reached; a state line (a
+  project ...", 248); for a reached node the calendar day it was reached; a state line (a
   reached node: on for the rest of the timeline); "Placeholder: numbers".
 - **Income breakdown:** collapsible, folded at first: by source (passive less Focus; Focus
   by ideology rank; funnel; Proving Grounds; Active times the Rationalist multiplier) and

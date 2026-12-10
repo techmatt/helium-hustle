@@ -30,7 +30,7 @@ is refused), so one set of conditions serves quests and projects. Today's rows u
 | `ideology_rank` | never in Act 1 (288: the three rank-5 projects open together from Act 2's first run; the Ideologies card's rank-5 milestone reads "Opens the X project in Act 2" meanwhile). Then opened and held (Matt, 246): this timeline's best rank on `axis` (the career's best, which a timeline's end clears; recorded at step 14, so the day after) reached `rank`, and the run's rank on it now is at least `rank / rank_fund_divisor` (2) rounded down. The faction projects open at 5 and fund at 2 or more in any run of the timeline, the opening run included; a new timeline must reach 5 again. The card says both ranks |
 | `quest_active` | the quest is active now or completed in any run |
 | `research_completed` | the item is bought this run ([research.md](research.md)) |
-| `flag_set` | the flag holds: a career flag, or a live `flag` reward's (below) |
+| `flag_set` | the flag holds: a career flag, a live `flag` reward's (below) or a held Earth Tech `flag` (its card reads "Needs <flag>") |
 | `earth_tech` | the timeline holds the Earth Tech upgrade or picked part `tech` (every project a row opens: [earth_tech_rows.md](earth_tech_rows.md)) |
 | `all_now` | the Ships group (299): Earth's Armada active or done, and `earth_builds` (Earth builds the class this timeline) or AEGIS's `earth_tech` |
 

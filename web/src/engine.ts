@@ -980,9 +980,6 @@ export interface EarthTechUpgradeView {
   threshold: Fx;
   name: string;
   description: string;
-  /** Its quest's title, if it needs one, and whether that is done. */
-  requires: string | null;
-  requires_met: boolean;
   placeholder: boolean;
   /** Its points came this timeline (a branch: it then waits for a pick), and the calendar
    * day they did. */
@@ -1425,7 +1422,7 @@ export interface Advanced {
   state: string;
   lines: LinesRun;
   stopped: boolean;
-  /** It stopped at a big beat's moment (a calendar year's or the scouts', 234). */
+  /** It stopped at a big beat's moment (any scene trigger's, hh-core `timeline::beats_met`, 234). */
   beat?: boolean;
   ran: number;
   record?: RecordLine[];

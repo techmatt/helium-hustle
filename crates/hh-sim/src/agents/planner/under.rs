@@ -471,10 +471,11 @@ impl Brain {
         let started = hh_core::modules::boredom::started(&s.state);
         let burnout = days.get(1).copied().unwrap_or(0) - clock;
         // The view's rate is the last day's (escalated): none at a run's first look.
-        let scale = if started && v.day > 0 && now > Fx::ZERO && v.boredom.rate > Fx::ZERO {
-            v.boredom.rate / (now * esc(v.day as i64))
-        } else {
-            Fx::ONE
+        // 319: escalation saturates at `Fx::MAX` deep past the last phase (a long run), so the
+        // products are checked: one past the range is boredom at its cap at once.
+        let scale = match now.checked_mul(esc(v.day as i64)) {
+            Some(den) if started && v.day > 0 && den > Fx::ZERO && v.boredom.rate > Fx::ZERO => v.boredom.rate / den,
+            _ => Fx::ONE,
         };
         // Act 1 has no cap (288): its run never runs out of days.
         let Some(cap) = v.boredom.cap else { return Fx::from_int(FAR) };
@@ -482,8 +483,18 @@ impl Brain {
         let mut d = v.day as i64;
         let step = 10;
         while b < cap + cap_add && d - (v.day as i64) < FAR {
-            let growth = if started || d >= burnout { phase(d) * esc(d) * scale } else { Fx::ZERO };
-            b += (growth + extra) * Fx::from_int(step);
+            let growth = if started || d >= burnout {
+                match phase(d).checked_mul(esc(d)).and_then(|g| g.checked_mul(scale)) {
+                    Some(g) => g,
+                    None => break,
+                }
+            } else {
+                Fx::ZERO
+            };
+            match growth.saturating_add(extra).checked_mul(Fx::from_int(step)) {
+                Some(x) => b = b.saturating_add(x),
+                None => break,
+            }
             d += step;
         }
         Fx::from_int(d - v.day as i64)

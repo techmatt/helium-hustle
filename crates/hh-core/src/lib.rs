@@ -49,4 +49,4 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// is and sets it aside if the engine refuses it (docs/rulings/engine.md, *Saves*). The `golden_game` test fails on any play change until the golden
 /// constants move; bumping this with them is the executor's rule (CLAUDE.md),
 /// which no test can enforce (README, *Rules changes*).
-pub const RULES_REVISION: u32 = 115;
+pub const RULES_REVISION: u32 = 116;

@@ -56,8 +56,9 @@ Any uncaught page error fails the run. Run it against `vite preview` (CLAUDE.md)
 and need no menu open.
 In Act 2, `#day` shows the calendar date ("2134, day 40"; also
 `[data-testid="calendar-year"]`). A run that ends during a jump retires into a gap of
-calendar years the screen never shows. A jump stops at a big beat's moment (a scene's year,
-a scout wave: 234), so its slides show on their day. A jump plays no actions, so its runs
+calendar years the screen never shows. A jump stops at a big beat's moment (any scene trigger's:
+its year, a fall, a scout wave, the career's first scout kill, ATLAS met; 234,
+`timeline::beats_met`), so its slides show on their day. A jump plays no actions, so its runs
 earn nothing: screenshots that need real figures play on with the live autoplayer at 200x
 (`#autoplay-toggle`, `#autoplay-click-through`; 243's `check.mjs`). Hovers go through
 `launch()`'s `send` (`Input.dispatchMouseEvent`).

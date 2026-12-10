@@ -20,7 +20,7 @@ same conditions through `events::holds`.
 | `project_completed_any` | any project of `scope` (`run`, `timeline`, `forever`) is completed (unused) |
 | `project_enabled` | an event's `enable_project` enabled the project this run |
 | `quest_active` | the quest is active now or completed in any run |
-| `flag_set` | the flag holds: a career flag, or a live project `flag` reward's ([projects.md](projects.md)) |
+| `flag_set` | the flag holds: a career flag, a live project `flag` reward's ([projects.md](projects.md)) or a held Earth Tech `flag` ([earth_tech.md](earth_tech.md)) |
 | `event_not_fired` | the one-off `event` hasn't fired this run (earlier in content order: the same day counts) |
 | `days_survived` | the run's days, today included, reach `days` (unused) |
 | `credits_earned` | credits produced this run reach `amount` (unused) |

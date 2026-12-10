@@ -54,20 +54,38 @@ pub(super) fn table_project(v: &View) -> Option<&'static str> {
     cases::projects().find(|id| v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed))
 }
 
-/// The Ships group's class to buy (299): of the open repeatable ones (AEGIS aside, the
-/// table's), the cheapest whole price at buy prices; the first in screen order on a tie.
+/// A Ships-group class within this share of the best value is as good a buy (319).
+const SHIP_VALUE_BAND: (i64, i64) = (4, 5);
+
+/// The Ships group's class to buy (299; 319): of the open repeatable ones (AEGIS aside, the
+/// table's), the most battle strength (the estimate's, its class's measured worth in it) per
+/// whole price at buy prices; among those within [`SHIP_VALUE_BAND`] of the best, the one
+/// built least this timeline, since a mix beats one type (238's counters). The first in
+/// screen order on a tie. Strategy, not a rule.
 pub(super) fn ship_project(v: &View) -> Option<&'static str> {
-    let worth = |x: &hh_core::view::ProjectView| {
+    let price = |x: &hh_core::view::ProjectView| {
         x.costs.iter().fold(Fx::ZERO, |a, (r, n)| a + if r == "credits" { *n } else { *n * unit_price(r) })
     };
-    let mut best: Option<(Fx, &'static str)> = None;
-    for x in v.projects.iter().filter(|x| x.group == Some("ships") && x.repeatable && x.unlocked) {
-        let w = worth(x);
-        if best.is_none_or(|(b, _)| w < b) {
-            best = Some((w, x.id));
+    let rules = hh_core::battle::shipped();
+    let open: Vec<(Fx, u32, &'static str)> = v
+        .projects
+        .iter()
+        .filter(|x| x.group == Some("ships") && x.repeatable && x.unlocked)
+        .filter_map(|x| {
+            let class = x.id.strip_prefix("ship_")?;
+            let p = price(x);
+            (p > Fx::ZERO).then(|| (hh_core::battle::unit_strength(rules, class) * Fx::from_int(1000) / p, x.completions, x.id))
+        })
+        .collect();
+    let best = open.iter().map(|o| o.0).max()?;
+    let floor = best.mul_ratio(SHIP_VALUE_BAND.0, SHIP_VALUE_BAND.1);
+    let mut pick: Option<&(Fx, u32, &'static str)> = None;
+    for o in open.iter().filter(|o| o.0 >= floor) {
+        if pick.is_none_or(|p| (o.1, std::cmp::Reverse(o.0)) < (p.1, std::cmp::Reverse(p.0))) {
+            pick = Some(o);
         }
     }
-    best.map(|b| b.1)
+    pick.map(|p| p.2)
 }
 
 /// Credits held back for the target: its price, and the land's when it is short of land.

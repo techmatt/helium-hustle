@@ -53,21 +53,14 @@ export function etaText(days: number | null, daysPerYear: number): string {
   return span(days, daysPerYear);
 }
 
-/** What an unreached upgrade waits on besides its points, or null: its quest
- * (`requires_met`). An unpicked "Pick one" row holds up nothing (293). */
-export function waitsOn(_t: EarthTechTrackView, u: EarthTechUpgradeView): string | null {
-  if (u.reached) return null;
-  if (!u.requires_met) return `waits for ${u.requires ?? 'its quest'}`;
-  return null;
-}
-
-/** The time-to-go under a track's next upgrade, from its rate: its ETA, or what it waits on. */
+/** The time-to-go under a track's next upgrade, from its rate: its ETA. An unpicked "Pick
+ * one" row holds up nothing (293). */
 export function toGoText(t: EarthTechTrackView, daysPerYear: number): string | null {
   const n = nextUpgrade(t);
   if (!n || t.locked) return null;
   const days = etaDays(t, n, Number(t.rate));
   // Not "never at this rate to go" (252): a track gaining nothing (Fringe unticked) says so.
-  return waitsOn(t, n) ?? (days === null ? 'not growing now' : `${etaText(days, daysPerYear)} to go`);
+  return days === null ? 'not growing now' : `${etaText(days, daysPerYear)} to go`;
 }
 
 /** How an upgrade shows: by name once reached, muted with "seen in timeline N" when seen

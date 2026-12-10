@@ -709,7 +709,7 @@ pub fn grant_row(g: &mut GameState, id: &str) -> Result<(), String> {
 }
 
 /// Reaches every upgrade whose track's points have come to its row's threshold, in row
-/// order per track: one whose quest isn't done waits (later ones go on). A branch reached
+/// order per track. A branch reached
 /// gives nothing until picked, but holds up nothing (293, Matt's ruling 4): the track's
 /// later rows are reached at their thresholds as usual.
 pub fn advance(r: &Rules, g: &mut GameState) {
@@ -727,9 +727,6 @@ pub fn advance(r: &Rules, g: &mut GameState) {
             }
             if pts < threshold(r, t.row) {
                 break;
-            }
-            if !t.requires.as_ref().is_none_or(|q| g.career.completed_quests.contains(q)) {
-                continue;
             }
             reach(g, &t.id);
         }

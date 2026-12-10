@@ -13,7 +13,12 @@ type U = { id: number; def: number; x: number; y: number; hp: number; max: numbe
 type Effect =
   | { t: 'tracer' | 'beam' | 'rail' | 'repair' | 'missile'; from: number; to: number; a: Pt; b: Pt; born: number; life: number; color: string; width: number; bend: number }
   | { t: 'boom'; at: Pt; born: number; life: number; size: number; human: boolean; seed: number }
-  | { t: 'spawn'; at: Pt; born: number; life: number; size: number };
+  | { t: 'spawn'; at: Pt; born: number; life: number; size: number; color: string };
+
+/** 319: how long a unit's engine trail is (drawn positions kept), by kind. */
+const TRAIL_LEN = { drone: 7, small: 11, big: 15 };
+/** A hit unit flashes this long (ms). */
+const HIT_FLASH = 140;
 
 const EFFECT_LIFE: Record<AbilityKind, number> = { burst: 140, beam: 0, rail: 380, missiles: 650, repair: 420 };
 
@@ -49,6 +54,14 @@ export class FieldRenderer {
   tickMs = 100;
   effects: Effect[] = [];
   heading = new Map<number, number>();
+  /** 319: the angle each unit is drawn at, easing toward `heading` (no snapping). */
+  face = new Map<number, number>();
+  /** 319: each unit's recent drawn places (its engine trail), newest last. */
+  trails = new Map<number, Pt[]>();
+  /** 319: when each unit was last hit (it flashes). */
+  hitAt = new Map<number, number>();
+  /** 319: the camera's shake (field units), set by a big death and dying away. */
+  shake = 0;
   /** The field radius the camera shows, easing toward `zoomTo`. */
   zoom = 420;
   zoomTo = 420;
@@ -80,17 +93,24 @@ export class FieldRenderer {
 
   /** A new tick's frame: glide from the last, and turn its hits and deaths into effects. */
   push(f: BattleFrame, now: number, tickMs: number, spawnNew = false): void {
+    const first = this.frame === null;
     this.prev = this.cur;
     this.cur = unitsOf(f);
     this.frame = f;
     this.tickAt = now;
     this.tickMs = tickMs;
+    for (const id of this.trails.keys()) if (!this.cur.has(id)) this.trails.delete(id);
     for (const u of this.cur.values()) {
       const p = this.prev.get(u.id);
       if (!p) {
-        // New: faces inward (the enemy) or outward (a ship); a built ship flashes in.
-        this.heading.set(u.id, Math.atan2(u.y, u.x) + (DEFS[u.def].human ? 0 : Math.PI));
-        if (spawnNew && DEFS[u.def].human) this.effects.push({ t: 'spawn', at: { x: u.x, y: u.y }, born: now, life: 700, size: LOOK[DEFS[u.def].id].size });
+        // New: faces inward (the enemy) or outward (a ship); a built ship flashes in, and
+        // (319) an enemy warps in with a red flash.
+        const h = Math.atan2(u.y, u.x) + (DEFS[u.def].human ? 0 : Math.PI);
+        this.heading.set(u.id, h);
+        this.face.set(u.id, h);
+        const d = DEFS[u.def];
+        if (spawnNew && d.human) this.effects.push({ t: 'spawn', at: { x: u.x, y: u.y }, born: now, life: 700, size: LOOK[d.id].size, color: '#bfeaff' });
+        else if (!first && !d.human) this.effects.push({ t: 'spawn', at: { x: u.x, y: u.y }, born: now, life: d.boss ? 1600 : 520, size: LOOK[d.id].size * (d.boss ? 2.2 : 1.4), color: d.boss ? '#ffb347' : '#ff6a5a' });
         continue;
       }
       const dx = u.x - p.x;
@@ -107,10 +127,16 @@ export class FieldRenderer {
       if (!this.prev.get(from) || Math.hypot(a.x - (this.prev.get(from)?.x ?? a.x), a.y - (this.prev.get(from)?.y ?? a.y)) < 0.1)
         this.heading.set(from, Math.atan2(b.y - a.y, b.x - a.x));
       this.effects.push(shotEffect(def, ability.kind, from, to, a, b, now, tickMs));
+      if (ability.kind !== 'repair' && ability.kind !== 'missiles') this.hitAt.set(to, now);
+      else if (ability.kind === 'missiles') this.hitAt.set(to, now + EFFECT_LIFE.missiles * 0.85);
     }
     for (const [id, def, x, y] of f.deaths) {
       const d = DEFS[def];
       this.effects.push({ t: 'boom', at: { x: Number(x), y: Number(y) }, born: now, life: d.boss ? 2600 : d.big ? 1300 : 700, size: Math.max(LOOK[d.id].size * (d.boss ? 4 : 2.6), this.drawn(d) * 1.6), human: d.human, seed: id });
+      // 319: a big ship's or the Resonator's death shakes the frame.
+      if (d.boss) this.shake = Math.max(this.shake, 22);
+      else if (d.big) this.shake = Math.max(this.shake, 9);
+      this.hitAt.delete(id);
     }
     if (f.outcome && !this.endedAt) this.endedAt = now;
     if (this.follow) {
@@ -161,17 +187,13 @@ export class FieldRenderer {
     this.cx = w / 2;
     this.cy = h / 2;
     ctx.save();
-    ctx.fillStyle = '#04060c';
-    ctx.fillRect(0, 0, w, h);
-    for (const s of STARS) {
-      ctx.globalAlpha = s.o;
-      ctx.fillStyle = '#cfd8ff';
-      ctx.beginPath();
-      ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    ctx.translate(this.cx, this.cy);
+    drawBackdrop(ctx, w, h);
+    // 319: a big death's shake, dying away; the frame holds still otherwise.
+    this.shake *= Math.exp(-dt / 260);
+    if (this.shake < 0.3) this.shake = 0;
+    const sx = this.shake ? Math.sin(now / 23) * this.shake * this.scale : 0;
+    const sy = this.shake ? Math.cos(now / 31) * this.shake * this.scale : 0;
+    ctx.translate(this.cx + sx, this.cy + sy);
     ctx.scale(this.scale, this.scale);
     const px = 1 / this.scale; // one screen pixel in field units
 
@@ -213,23 +235,50 @@ export class FieldRenderer {
 
     // Effects under the units, then the units, then the booms over them.
     this.effects = this.effects.filter((e) => now - e.born < (e.life || this.tickMs * 1.15));
-    for (const e of this.effects) if (e.t !== 'boom' && e.t !== 'spawn') this.drawShot(ctx, e, now, px);
     const units = [...this.cur.values()].sort((a, b) => Number(DEFS[a.def].big) - Number(DEFS[b.def].big));
+    const at = new Map<number, Pt>();
+    for (const u of units) at.set(u.id, this.pos(u.id, now)!);
+    // 319: engine trails, glowing (additive), under everything that moves.
+    ctx.globalCompositeOperation = 'lighter';
+    for (const u of units) this.drawTrail(ctx, u, at.get(u.id)!, px);
+    for (const e of this.effects) if (e.t !== 'boom' && e.t !== 'spawn' && e.t !== 'repair') this.drawShot(ctx, e, now, px);
+    ctx.globalCompositeOperation = 'source-over';
+    for (const e of this.effects) if (e.t === 'repair') this.drawShot(ctx, e, now, px);
     for (const u of units) {
-      const p = this.pos(u.id, now)!;
+      const p = at.get(u.id)!;
       const def = DEFS[u.def];
+      // The drawn angle eases toward the unit's heading (a turn reads, it doesn't snap).
+      const want = this.heading.get(u.id) ?? 0;
+      const was = this.face.get(u.id) ?? want;
+      const turn = Math.atan2(Math.sin(want - was), Math.cos(want - was));
+      const face = was + turn * (1 - Math.exp(-dt / (def.big ? 260 : def.id === 'drone' ? 60 : 120)));
+      this.face.set(u.id, face);
       ctx.save();
       ctx.translate(p.x, p.y);
       const s = this.drawn(def);
-      ctx.rotate(this.heading.get(u.id) ?? 0);
+      ctx.rotate(face);
       if (!u.awake) ctx.globalAlpha = 0.55;
       if (def.id === 'drone') ctx.globalAlpha *= 0.55 + 0.45 * (u.hp / u.max);
       drawShape(ctx, def, s, px, now, u.id);
+      // A hit flashes the hull (additive white), a big one longer.
+      const hit = this.hitAt.get(u.id);
+      if (hit !== undefined && now >= hit && now - hit < HIT_FLASH * (def.big ? 1.6 : 1)) {
+        const k = 1 - (now - hit) / (HIT_FLASH * (def.big ? 1.6 : 1));
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.55 * k;
+        ctx.fillStyle = def.human ? '#bfe8ff' : '#ffd0a0';
+        ctx.beginPath();
+        ctx.arc(0, 0, s * (def.big ? 1.15 : 0.95), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+      }
       ctx.restore();
       if ((u.hp < u.max * 0.999 && (def.human || def.big || def.id === 'lancer')) || def.boss) drawHull(ctx, p, s, u.hp / u.max, def, px);
     }
+    ctx.globalCompositeOperation = 'lighter';
     for (const e of this.effects) if (e.t === 'boom') drawBoom(ctx, e, now, px);
     for (const e of this.effects) if (e.t === 'spawn') drawSpawn(ctx, e, now, px);
+    ctx.globalCompositeOperation = 'source-over';
     ctx.restore();
     // The fall: space reddens round a dead Earth.
     if (this.fallen > 0) {
@@ -239,6 +288,45 @@ export class FieldRenderer {
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
     }
+  }
+
+  /** 319: a unit's engine trail, its recent places fading behind it, and a glow at its
+   * engines while it moves; a unit at rest lets its trail shrink away. */
+  private drawTrail(ctx: CanvasRenderingContext2D, u: U, p: Pt, px: number): void {
+    const def = DEFS[u.def];
+    const kind = def.id === 'drone' ? 'drone' : def.big ? 'big' : 'small';
+    let tr = this.trails.get(u.id);
+    if (!tr) {
+      tr = [p];
+      this.trails.set(u.id, tr);
+    }
+    const last = tr[tr.length - 1];
+    if (Math.hypot(p.x - last.x, p.y - last.y) > 2.5 * px) {
+      tr.push(p);
+      if (tr.length > TRAIL_LEN[kind]) tr.shift();
+    } else if (tr.length > 1) {
+      // At rest (it didn't move this tick): the trail shrinks away.
+      const was = this.prev.get(u.id);
+      if (!was || Math.hypot(u.x - was.x, u.y - was.y) < 0.01) tr.shift();
+    }
+    if (tr.length < 2) return;
+    const color = def.human ? LOOK[def.id].color : def.boss ? '#ffb347' : '#ff5a3d';
+    const s = this.drawn(def);
+    const base = (kind === 'big' ? 0.5 : kind === 'drone' ? 0.35 : 0.42) * s;
+    ctx.strokeStyle = color;
+    ctx.lineCap = 'round';
+    for (let i = 1; i < tr.length; i++) {
+      const k = i / tr.length;
+      ctx.globalAlpha = (def.human ? 0.42 : 0.32) * k;
+      ctx.lineWidth = Math.max(px, base * k);
+      line(ctx, tr[i - 1], i === tr.length - 1 ? p : tr[i]);
+    }
+    // The engines' glow, behind the hull.
+    const f = this.face.get(u.id) ?? 0;
+    const back = { x: p.x - Math.cos(f) * s * 0.85, y: p.y - Math.sin(f) * s * 0.85 };
+    ctx.globalAlpha = def.human ? 0.55 : 0.4;
+    spark(ctx, back, Math.max(1.2 * px, s * (kind === 'big' ? 0.32 : 0.26)), def.human ? '#9fe0ff' : '#ff8a5a');
+    ctx.globalAlpha = 1;
   }
 
   private drawShot(ctx: CanvasRenderingContext2D, e: Extract<Effect, { from: number }>, now: number, px: number): void {
@@ -602,23 +690,39 @@ function drawHull(ctx: CanvasRenderingContext2D, p: Pt, s: number, share: number
 function drawBoom(ctx: CanvasRenderingContext2D, e: Extract<Effect, { t: 'boom' }>, now: number, px: number): void {
   const k = (now - e.born) / e.life;
   const r = e.size * (0.3 + 0.9 * Math.sqrt(k));
-  ctx.globalAlpha = 0.85 * (1 - k);
-  ctx.fillStyle = e.human ? '#7fd0ff' : '#ffb347';
+  // 319: a white-hot flash, a fireball, a thin shockwave racing out, and glowing debris
+  // flying on and fading (drawn additively by the caller).
+  if (k < 0.18) {
+    ctx.globalAlpha = 0.9 * (1 - k / 0.18);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(e.at.x, e.at.y, e.size * 0.45, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const g = ctx.createRadialGradient(e.at.x, e.at.y, 0, e.at.x, e.at.y, r * 0.7);
+  g.addColorStop(0, e.human ? 'rgba(200,240,255,1)' : 'rgba(255,240,200,1)');
+  g.addColorStop(0.4, e.human ? 'rgba(90,180,255,0.8)' : 'rgba(255,150,60,0.8)');
+  g.addColorStop(1, e.human ? 'rgba(40,80,200,0)' : 'rgba(200,40,20,0)');
+  ctx.globalAlpha = 0.9 * (1 - k);
+  ctx.fillStyle = g;
   ctx.beginPath();
-  ctx.arc(e.at.x, e.at.y, r * 0.55, 0, Math.PI * 2);
+  ctx.arc(e.at.x, e.at.y, r * 0.7, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = e.human ? '#d8f3ff' : '#ffe2b0';
-  ctx.lineWidth = 1.5 * px;
+  ctx.globalAlpha = 0.7 * (1 - k) * (1 - k);
+  ctx.lineWidth = (1 + 2 * (1 - k)) * px;
   ctx.beginPath();
-  ctx.arc(e.at.x, e.at.y, r, 0, Math.PI * 2);
+  ctx.arc(e.at.x, e.at.y, e.size * (0.4 + 1.6 * k), 0, Math.PI * 2);
   ctx.stroke();
   // Debris flying out.
-  const n = e.size > 30 ? 18 : 7;
+  const n = e.size > 30 ? 22 : 9;
   ctx.fillStyle = e.human ? '#cfefff' : '#ffd2a8';
   for (let i = 0; i < n; i++) {
     const a = hash(e.seed * 31 + i) * Math.PI * 2;
-    const d = r * (0.6 + hash(e.seed * 17 + i) * 0.9);
-    ctx.fillRect(e.at.x + Math.cos(a) * d, e.at.y + Math.sin(a) * d, 1.6 * px, 1.6 * px);
+    const d = r * (0.5 + hash(e.seed * 17 + i) * 1.3) * (0.6 + 0.8 * k);
+    const z = (1.2 + hash(e.seed * 7 + i) * 1.8) * px;
+    ctx.globalAlpha = (1 - k) * (0.5 + 0.5 * hash(e.seed * 5 + i));
+    ctx.fillRect(e.at.x + Math.cos(a) * d, e.at.y + Math.sin(a) * d, z, z);
   }
   ctx.globalAlpha = 1;
 }
@@ -626,13 +730,24 @@ function drawBoom(ctx: CanvasRenderingContext2D, e: Extract<Effect, { t: 'boom' 
 function drawSpawn(ctx: CanvasRenderingContext2D, e: Extract<Effect, { t: 'spawn' }>, now: number, px: number): void {
   const k = (now - e.born) / e.life;
   ctx.globalAlpha = 1 - k;
-  ctx.strokeStyle = '#bfeaff';
+  ctx.strokeStyle = e.color;
   ctx.lineWidth = 2 * px;
   ctx.beginPath();
   ctx.arc(e.at.x, e.at.y, e.size * (1 + 2.5 * k), 0, Math.PI * 2);
   ctx.stroke();
+  if (k < 0.3) {
+    ctx.globalAlpha = 0.6 * (1 - k / 0.3);
+    spark(ctx, e.at, e.size * 0.8, e.color);
+  }
   ctx.globalAlpha = 1;
 }
+
+/** 319: the backdrop's faint nebulae, fixed on the canvas (scenery, not the field). */
+const NEBULAE = [
+  { x: 0.18, y: 0.22, r: 0.55, c: '60,40,120' },
+  { x: 0.85, y: 0.78, r: 0.6, c: '20,70,110' },
+  { x: 0.7, y: 0.12, r: 0.35, c: '110,30,60' },
+];
 
 /** The field's backdrop and a unit type's silhouette (a sprite's stand-in until its art
  * loads), for the Space screen (`spaceDraw.ts`), which draws the calendar's scouts and
@@ -640,6 +755,14 @@ function drawSpawn(ctx: CanvasRenderingContext2D, e: Extract<Effect, { t: 'spawn
 export function drawBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number): void {
   ctx.fillStyle = '#04060c';
   ctx.fillRect(0, 0, w, h);
+  const m = Math.max(w, h);
+  for (const n of NEBULAE) {
+    const g = ctx.createRadialGradient(n.x * w, n.y * h, 0, n.x * w, n.y * h, n.r * m);
+    g.addColorStop(0, `rgba(${n.c},0.16)`);
+    g.addColorStop(1, `rgba(${n.c},0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
   for (const s of STARS) {
     ctx.globalAlpha = s.o;
     ctx.fillStyle = '#cfd8ff';

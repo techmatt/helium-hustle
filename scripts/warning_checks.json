@@ -15,6 +15,11 @@
     },
     "exceptions": [
       {
+        "file": "crates/hh-core/src/battle/mod.rs",
+        "literal": "72",
+        "why": "a table's resolution, not a tunable: TURN_STEPS points round the circle for an orbiting enemy's aim (319); the turn rate is each def's `orbit` in configs/battle.json"
+      },
+      {
         "file": "crates/hh-core/src/modules/earth_tech.rs",
         "literal": "100",
         "why": "a definition, not a tunable: the funnel is a percent of science income, 0 to 100"

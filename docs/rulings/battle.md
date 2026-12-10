@@ -3,11 +3,12 @@
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Split from [act2.md](act2.md) in 238, since that part was at the size margin. The rules as
 built: [rules/arrival.md](../rules/arrival.md), [rules/scouts.md](../rules/scouts.md); the
-battle model: [ui/battle.md](../ui/battle.md).
+battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship tech:
+[shipyards.md](shipyards.md) (split in 319).
 
 - **Battle at the arrival (Matt, 2026-12-03; 232, replacing 216's unwinnable battle;
   [rules/arrival.md](../rules/arrival.md)).** Three waves from 2200, each about twice the
-  last (placeholder sizes); the mothership comes in wave 3, and destroying it is
+  last (placeholder sizes; resized in 319, *The battle overhaul*); the mothership comes in wave 3, and destroying it is
   `battle_won`. Earth falls only when its fleet is wiped out; no forced loss. Waves 2
   and 3 come after a gap of half a full repair; between waves the calendar runs production
   and repair. Patterns: one point, spread evenly round the field, or 2 to 3 vectors. Intel
@@ -18,10 +19,12 @@ battle model: [ui/battle.md](../ui/battle.md).
   and rows. No retirement from 2200 (a retired AI is brought back online).
   **Costs** (Dec 3, 233): a ship's cost tracks its usefulness in battle (weak and
   plentiful, strong and rare; a diverse fleet able to win; no type mandatory, healing
-  especially); wave sizes and spacing are not moved to tune outcomes. *(defaults, 233,
+  especially); wave sizes and spacing are not moved to tune outcomes (until Matt freed wave
+  strength for 319). *(defaults, 233,
   amendment 7404)* Picket anchored at 1500 (3600 since 239's rescale, which holds Earth's
   strength per point); costs only, no stat changes; usefulness is the
-  points to beat waves 1, 1-2 and 1-3 on half the seeds at the typical arrival's intel rank;
+  points to beat waves 1, 1-2 and 1-3 on half the seeds at the typical arrival's intel rank
+  (the method until 319, which costs a type by its worth × √(hull × fire): *The battle overhaul*);
   leave-one-out per mix reported. **The win** (message 7409): after wave 3 is won the Act 2
   ending forces a temporal reset (outcome `won`), the next timeline starting in Act 3; Acts
   3 to 5's draft quests stay as they are. **Repair** (message 7411): one calendar rate for
@@ -79,7 +82,7 @@ battle model: [ui/battle.md](../ui/battle.md).
   had timeline 1's own fleet win wave 1 on one run in twelve (seed 3984, passive alone: 7
   ships against intel rank 2), the case this ruling forbids; its final read (3989-3994) none.
   The bar stands through 250's build times and ship tech. 255 calibrated shipyard output's
-  curve to it and added the investment lever (*Shipyard output*, below); its reads:
+  curve to it and added the investment lever ([shipyards.md](shipyards.md), *Shipyard output*); its reads:
   `experiments/results/255_track_scale_earth_industry/`.
 - **Nothing wins at random (Matt, Dec 6; 273).** Fleet strength predicts the battle. Wave 1
   falls only to a strong economy, usually a ship-focused timeline, though an economically
@@ -93,54 +96,25 @@ battle model: [ui/battle.md](../ui/battle.md).
   battle measures, set so the summary's odds are true (replacing 278's 1.25 and its fortune).
   The summary shows the odds ("ahead 1.20× — about 90%"); a loss's cause weighs shipyard
   output, the alert level and ship tech. *(defaults, 278)* full fire in the estimate and a
-  calibrated `threat` per wave (the even point at 1.0); wave 3 cut to 30 Lancers and 70
-  Drones; odds to 5%.
-- **Shipyards (Matt, Dec 4; 250; [rules/production.md](../rules/production.md)).**
-  **Build time per type (Matt, Dec 5; 255, replacing 250's one build time):** small ships
-  about 2-3 years, big ones about 3-4 (placeholders, by size); little effect on the overall
-  game, it makes the yards more interesting. No shipyard count and no buying a yard: while building, a ship draws its cost ÷ build time
-  a year from realized production, and a new keel is laid whenever unspent production can
-  fund another, so more production builds more ships at once. The type drawn stays 236's.
-  *(default, 250)* A bank of unspent production; a keel is laid while it covers the next
-  ship's day's draw, and keels draw oldest first, so at most the newest is short and nothing
-  sits idle; ships under construction keep building between arrival waves; the mock builds
-  by the same rule.
-- **Shipyard output (Matt, Dec 5; 255; [rules/production.md](../rules/production.md)).**
-  Its own curve, X + Y × (years since 2100), by the calendar, so a given year's production is
-  the same in every timeline; it no longer comes from Earth Tech track points. The alert level
-  still sets the warship share. **Two kinds of upgrade:** growth rows multiply Y from the day
-  reached (no jump), level multipliers multiply the whole figure at once (Total
-  Mobilization ×1.5). Closed form, piecewise: production = (X + Σ Y × growth multiplier in
-  force × years in each stretch) × level multipliers; the Space screen's production dropdown
-  shows both. X and Y are calibrated (no upgrades) to the arrival-wave ruling above.
-  **The investment lever (Matt, Dec 5; message 8310):** X and Y stay the base (passive never
-  wins wave 1); the Industry growth rows sit past passive's third of the track (about
-  33,000+ since 258's doubled scale), so only what HELIOS sends reaches them (or Focus, itself bought by sends' record
-  and ranks), and are strong enough to matter (×1.25
-  to ×1.5 each, placeholders); likewise any ship tech row below the third. Bar: a skilled
-  player investing in Industry and Space (funnel and Proving Grounds) beats timeline 2's
-  wave 1 on roughly half of seeds, passive alone almost never; timeline 1 stays a loss.
-  *(defaults, 255; doubled by 258)* Industrial Policy ×1.25 at 35,000 and Robotic Shipwrights
-  ×1.25 at 48,000; Fire Control moved to 35,000. 255's fresh read (seeds 4013-4024): passive 0 of 12
-  in both timelines; the investor 9 of 12 in timeline 2, and 1 of 12 in timeline 1 (open for
-  Matt: "stays a loss").
-- **Shipments raise shipyard output (Matt, Dec 5; 270; [rules/production.md](../rules/production.md)).**
-  Shipyard output × (1 + 0.25 × L / (L + half)), L this timeline's launches, each weighted by
-  how full the pad was (a full pad counts 1). A bonus, never required; Promote and market
-  prices don't affect it. Since 299 it is Feed the Yards' reward: nothing, line hidden, until
-  then. Shown as its own line in the Space panel's Shipyard output
-  breakdown. *(default, 270)* `half` is 60, half a skilled player's weighted timeline-1 end
-  total (the sim's skilled player ends timeline 1 near 100-135, 4 seeds; the midpoint count
-  itself was not read),
-  so a skilled timeline 1 ends near two thirds of the most; Earth Tech's track passives
-  (Industry output, Aerospace strength, Society alert level, Fringe intel) are its
-  [earth-tech.md](earth-tech.md) entry.
-- **Earth ship tech (Matt, Dec 4; 250; [rules/production.md](../rules/production.md)).** A
-  combat-strength multiplier for human ships, mirroring Swarm intel's: a few Space-track
-  Earth Tech rows each give a placeholder +10%. Space becomes the combat track; the rows sit
-  among its placeholders. *(defaults, 250)* Three rows (Fire Control, Ablative Armor,
-  Targeting Grid) replace Staged Burns, Cislunar Relay and Ion Drives; they multiply (×1.1
-  each, as intel's ranks do) and, like intel, raise hull and fire.
+  calibrated `threat` per wave (the even point at 1.0); wave 3 cut (resized again in 319);
+  odds to 5%.
+- **The battle overhaul (Matt, Dec 9; 319; [rules/arrival.md](../rules/arrival.md)).**
+  **Clear progression:** timeline 1's wave 1 never won (299's endless wave keeps it
+  certain); the first wave-1 win in timeline 2 or 3; the mothership falls in timelines 3-6
+  (Matt's own pace about 4); the expert (author+planner) progresses visibly slower than the
+  generalist; within a timeline more ships or more Earth Tech raise the shown odds. The
+  summary's odds match the measured win rate within a few points across ratios; two or
+  three different mixes are viable at one strength, no class dominating; the battle looks
+  cool and is fun to watch. **Kept:** Dec 2's structure ([ui/battle.md](../ui/battle.md)),
+  fleet strength the one number the game reads. **Free:** movement, targeting, abilities
+  and budgets, wave composition, the visuals, the strength scale, wave strength, ship costs,
+  `ratio_for_90`, the Ships projects' and Earth Tech ship rows' prices; the generalist
+  improved before the battle is softened. *(defaults, 319)* The battle line (ships form up
+  short of the enemy by a share of their reach, abreast; near it they close at their own
+  speed); drones circle what they attack; each type's measured `worth` in the estimate, so
+  it predicts whatever the mix; costs track worth × √(hull × fire), the start's pair still
+  dearer; waves 2 and 3 cut for Lanchester's attrition (a won wave 2 left too little for
+  wave 3); the generalist's Ships builds by value, rotating among near-best classes.
 - **The Space screen (Matt, Dec 4; 250; spec [ui/space.md](../ui/space.md)).** Gravitas: important beats can't be missed, things feel big, details sit in
   dropdowns. **Layout:** a column of cards left of the Earth image (the image may shrink a
   little), each a big headline number, one plain sentence and a dropdown with the breakdown;

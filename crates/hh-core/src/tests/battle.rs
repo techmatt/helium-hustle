@@ -344,21 +344,55 @@ fn big_ships_screen_and_the_fleet_closes_together() {
     }
     let mixed = start(first_ships(&r, &all_types(&r), 60), 5);
     assert_ne!(play(&r, &mixed).unwrap(), play(&unscreened, &mixed).unwrap(), "the screen bites");
-    // Closing together: with the swarm on the field, no ship outpaces the Dreadnought.
-    let mut b = new_battle(&r, &start(ships(&[("picket", 6), ("dreadnought", 1)]), 2)).unwrap();
-    let slowest = r.defs[r.def_index("dreadnought").unwrap()].step;
-    let mut fast_moves = 0;
-    for _ in 0..80 {
+    // Closing together: with the swarm on the field, no ship outpaces the fleet's slowest
+    // until an enemy is within `break_off` of its reach (319: then it closes at its own speed).
+    let mut b = new_battle(&r, &start(ships(&[("picket", 3), ("cutter", 3), ("dreadnought", 3)]), 2)).unwrap();
+    let (mut fast_moves, mut broke) = (0, 0);
+    // Near the swarm: an enemy within `break_off` reaches of (x, y), where it stood before the
+    // step or after it (units move in turn).
+    let near = |units: &[crate::battle::Unit], d: &crate::battle::Def, x: Fx, y: Fx| {
+        let reach = (d.engage * r.cfg.field.break_off).sq();
+        units.iter().any(|v| !v.human && (v.x - x).sq() + (v.y - y).sq() <= reach)
+    };
+    for _ in 0..160 {
+        // The slowest of the ships still flying.
+        let Some(pace) = b.units.iter().filter(|u| u.human).map(|u| r.defs[u.def as usize].step).min() else {
+            break;
+        };
+        if b.outcome.is_some() {
+            break;
+        }
+        // With no enemy on the field (before the step, or after its fire) ships go home at
+        // their own speed.
+        let mut none = !b.units.iter().any(|u| !u.human);
+        let was = b.units.clone();
         let before: Vec<(u32, Fx, Fx)> = b.units.iter().filter(|u| u.human).map(|u| (u.id, u.x, u.y)).collect();
         step(&r, &mut b);
+        none |= !b.units.iter().any(|u| !u.human);
         for u in b.units.iter().filter(|u| u.human) {
             let &(_, x, y) = before.iter().find(|p| p.0 == u.id).unwrap();
+            let d = &r.defs[u.def as usize];
+            let close = near(&was, d, x, y) || near(&b.units, d, x, y);
             let moved = (u.x - x).sq() + (u.y - y).sq();
-            assert!(moved <= (slowest + Fx::EPSILON.mul_int(4)).sq(), "ship {} outpaced the fleet", u.id);
+            let own = r.defs[u.def as usize].step;
+            let cap = if close || none { own } else { own.min(pace) };
+            assert!(
+                moved <= (cap + Fx::EPSILON.mul_int(4)).sq(),
+                "ship {} ({}) outpaced the fleet at tick {}: moved² {moved:?}, own {own:?}, pace {pace:?}, at ({x:?}, {y:?}) home ({:?}, {:?}), now ({:?}, {:?})",
+                u.id,
+                d.id,
+                b.tick,
+                u.home_x,
+                u.home_y,
+                u.x,
+                u.y
+            );
             fast_moves += u32::from(moved > Fx::ZERO.sq());
+            broke += u32::from(close && moved > (pace + Fx::EPSILON.mul_int(4)).sq());
         }
     }
     assert!(fast_moves > 0, "the fleet closed at all");
+    assert!(broke > 0, "a ship near the swarm broke from the line at its own speed");
     // The screen: a Drone with a Picket 50 off to one side and an Ark 100 off the other way
     // (under `screen` times further) closes on the Ark; unscreened, on the Picket.
     for (rules, toward_big) in [(&r, true), (&unscreened, false)] {

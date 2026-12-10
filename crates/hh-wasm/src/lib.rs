@@ -153,6 +153,9 @@ fn advance_run_with(state_json: &str, ticks: u32, mut rec: Option<&mut Recorder>
     let ended = g.saga.ended;
     let waves = |g: &hh_core::GameState| g.saga.timeline.as_ref().map_or(0, |t| t.battle.fights.len());
     let fought = waves(&g);
+    // A big beat's occasion (any scene trigger) stops the chunk, its slides shown on its day
+    // (234: a jump or a background tab's catch-up showed First Contact only years on).
+    let beats_met = hh_core::modules::timeline::beats_met;
     let beats = beats_met(&r, &g);
     let mut lines = hh_core::view::LinesRun::default();
     let mut stopped = false;
@@ -185,7 +188,8 @@ fn advance_run_with(state_json: &str, ticks: u32, mut rec: Option<&mut Recorder>
         state: String,
         lines: hh_core::view::LinesRun,
         stopped: bool,
-        /// It stopped at a big beat's moment (a year's or the scouts'): a jump stops there too.
+        /// It stopped at a big beat's moment (any scene trigger's, `timeline::beats_met`): a
+        /// jump stops there too.
         #[serde(skip_serializing_if = "std::ops::Not::not")]
         beat: bool,
         ran: u32,
@@ -243,32 +247,6 @@ impl Recorder {
     pub fn advance_run(&mut self, state_json: &str, ticks: u32) -> Result<String, JsValue> {
         advance_run_with(state_json, ticks, Some(self))
     }
-}
-
-/// How many of the big beats a calendar year or the swarm's scouts bring (content
-/// scenes' `year` and `scouts` triggers) have come in the timeline in play: a change is a
-/// beat due, whose slides the page shows on its day (234: a jump or a background tab's
-/// catch-up showed First Contact only after the whole chunk, years on). A fall's beats come
-/// with the fall, which stops a chunk already.
-fn beats_met(r: &Rules, g: &GameState) -> usize {
-    use hh_core::content::{SceneTrigger, Span};
-    let Some(t) = g.saga.timeline.as_ref() else { return 0 };
-    let within = |n: u32, s: &Span| n >= s.from && s.to.is_none_or(|to| n <= to);
-    let year = hh_core::modules::timeline::year_of(r, t.day);
-    hh_core::content()
-        .scenes
-        .iter()
-        .filter_map(|s| s.trigger.as_ref())
-        .map(|tr| match tr {
-            SceneTrigger::Year { year: y, timelines } => {
-                usize::from(within(t.number, timelines) && year >= i64::from(*y))
-            }
-            SceneTrigger::Scouts { waves, timelines } if within(t.number, timelines) => {
-                (1..=t.swarm.waves).filter(|&n| within(n, waves)).count()
-            }
-            _ => 0,
-        })
-        .sum()
 }
 
 /// The active quest's id: a change is a main-story transition, whose modal pauses the

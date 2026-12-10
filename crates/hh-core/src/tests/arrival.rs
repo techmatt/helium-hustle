@@ -219,10 +219,11 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     let b = shipped();
     // A Cutter's one beam: √(300 × 60) = 134.16; a Lancer's √(270 × 30) = 90; a Drone's
     // burst √(36 × 12) = 20.78; a scout, with no weapon, nothing; each times the one display
-    // scale (281).
+    // scale (281); a ship's also times its type's worth (319: the Cutter's 1.29, so 173.07).
     let scale = b.cfg.waves.strength_scale;
     assert_eq!(unit_strength(b, "lancer"), Fx::from_int(90) * scale);
-    assert_eq!((unit_strength(b, "cutter") / scale).floor_int(), 134);
+    assert_eq!(b.cfg.ship("cutter").unwrap().worth, Fx::parse("1.29").unwrap());
+    assert_eq!((unit_strength(b, "cutter") / scale).floor_int(), 173);
     assert_eq!(unit_strength(b, "scout"), Fx::ZERO);
     assert_eq!(scouts::fleet_strength(&r, &g), Fx::ZERO, "no warships yet");
     let w1 = scouts::wave_strength(&r, &g, 1);
@@ -413,6 +414,33 @@ fn odds_follow_the_ratio() {
     assert!(near(arrival::win_odds(&r, Fx::ONE), Fx::ONE.mul_ratio(1, 2)));
     assert!(near(arrival::win_odds(&r, p.ratio_for_90), Fx::ONE.mul_ratio(9, 10)));
     assert!(arrival::win_odds(&r, Fx::ONE.mul_ratio(4, 5)) < Fx::ONE.mul_ratio(2, 10));
+}
+
+/// 319 (Matt, Dec 9: skill shows): within a timeline, one more ship of any type, or more ship
+/// tech, raises the summary's shown odds.
+#[test]
+fn more_ships_or_ship_tech_raise_the_shown_odds() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    cheat(&r, &mut g, Cheat::Warships { count: 8 });
+    cheat(&r, &mut g, Cheat::ToArrival);
+    r.advance(&mut g, 1);
+    let mut f = g.saga.history[0].battles[0].clone();
+    f.start.hull.clear();
+    // The same fleet at the combat strength that makes it an even fight.
+    let even = crate::view::battle_summary(&r, &f).ratio;
+    f.start.combat_strength = f.start.combat_strength / even;
+    let base = crate::view::battle_summary(&r, &f);
+    assert!(base.odds > Fx::ONE.mul_ratio(4, 10) && base.odds < Fx::ONE.mul_ratio(6, 10), "even: {:?}", base.odds);
+    for t in crate::battle::shipped().cfg.ships.iter().map(|s| &s.id) {
+        let mut more = f.clone();
+        more.start.ships.push(t.clone());
+        let s = crate::view::battle_summary(&r, &more);
+        assert!(s.odds > base.odds, "one more {t} raises the odds");
+    }
+    let mut tech = f.clone();
+    tech.start.combat_strength = tech.start.combat_strength.mul_ratio(11, 10);
+    assert!(crate::view::battle_summary(&r, &tech).odds > base.odds, "ship tech raises the odds");
 }
 
 /// 278: after a loss to too few ships the summary names the production lever with the most

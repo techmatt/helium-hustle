@@ -232,9 +232,6 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
         g.track(&bsrc, BOREDOM, Fx::ZERO, relief);
     }
     g.career.used_commands.insert(c.id.clone());
-    if let Some(f) = &c.sets_flag {
-        g.career.flags.insert(f.clone());
-    }
     match &c.effect {
         None => {}
         Some(CommandEffect::LoadPads) => crate::modules::shipments::load(r, g, only),

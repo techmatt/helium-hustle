@@ -34,7 +34,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("wave_gap_repairs", K::Fx, Some(("0", "100")), "the gap from one arrival wave to the next, in full repairs (repair_days): 0.5 is half a full repair, at least a day"),
             param("intel_extra", K::IntMap, Some(("0", "1000")), "units of each named enemy type each intel rank adds to every arrival wave"),
             param("intel_extra_cap", K::Int, Some(("0", "100000")), "the most units intel adds to one arrival wave"),
-            param("ratio_for_90", K::Fx, Some(("1.01", "10")), "the strength ratio (the battle summary's, Earth's over the wave's) an arrival wave is won at about 9 times in 10, as the battle measures on its own (no hidden luck; 281's read); ratio 1 is a coin flip"),
+            param("ratio_for_90", K::Fx, Some(("1.01", "10")), "the strength ratio (the battle summary's, Earth's over the wave's) an arrival wave is won at about 9 times in 10, as the battle measures on its own (no hidden luck; 319's read); ratio 1 is a coin flip"),
         ],
         rng: &[],
     }],

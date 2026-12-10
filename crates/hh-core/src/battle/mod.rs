@@ -46,8 +46,11 @@ pub struct Def {
     pub per_target: Vec<Fx>,
     /// The longest reach of its attacks: humanity's ships stop closing inside it.
     pub engage: Fx,
-    /// The enemy stops closing inside this: its shortest attack reach times `close_in`.
+    /// The enemy stops closing inside this (one with `orbit` circles at it): its shortest
+    /// attack reach times `close_in`.
     pub close: Fx,
+    /// (319) An enemy's circling of its target, in [`TURN_STEPS`] a tick (0: none).
+    pub orbit: Fx,
     /// Its damage multiplier on each def (238, `counters`; 1 on humanity's own and for
     /// the enemy's fire).
     pub vs: Vec<Fx>,
@@ -64,12 +67,18 @@ pub struct Rules {
     pub defs: Vec<Def>,
     /// Each def's [`unit_strength`], worked out once (305: the fleet's estimate is read daily).
     units: Vec<Fx>,
+    /// (319) [`TURN_STEPS`] points evenly round the unit circle, worked out once (`libm`
+    /// through `math::on_circle`): an orbiting enemy turns its aim offset by these.
+    turns: Vec<(Fx, Fx)>,
 }
+
+/// The steps of a full turn an orbiting enemy's aim offset moves through (319).
+pub const TURN_STEPS: i64 = 72;
 
 impl Rules {
     pub fn new(cfg: BattleConfig) -> Rules {
         let tps = i64::from(cfg.ticks_per_second);
-        let def = |id: &str, human, boss, size, hull: Fx, speed: Fx, abilities: &[Ability]| {
+        let def = |id: &str, human, boss, size, hull: Fx, speed: Fx, orbit: Fx, abilities: &[Ability]| {
             let attacks = || abilities.iter().filter(|a| a.kind != AbilityKind::Repair);
             Def {
                 id: id.to_string(),
@@ -84,6 +93,7 @@ impl Rules {
                     .collect(),
                 engage: attacks().map(|a| a.reach).max().unwrap_or(Fx::ZERO),
                 close: attacks().map(|a| a.reach).min().unwrap_or(Fx::ZERO) * cfg.field.close_in,
+                orbit: orbit.mul_ratio(TURN_STEPS, tps),
                 abilities: abilities.to_vec(),
                 vs: Vec::new(),
                 boosts: Vec::new(),
@@ -91,11 +101,11 @@ impl Rules {
             }
         };
         let mut defs: Vec<Def> =
-            cfg.ships.iter().map(|s| def(&s.id, true, false, s.size, s.hull, s.speed, &s.abilities)).collect();
+            cfg.ships.iter().map(|s| def(&s.id, true, false, s.size, s.hull, s.speed, Fx::ZERO, &s.abilities)).collect();
         // The enemy's sizes are for drawing only: the boss is big.
         defs.extend(cfg.enemies.iter().map(|e| {
             let size = if e.boss { Size::Big } else { Size::Small };
-            def(&e.id, false, e.boss, size, e.hull, e.speed, &e.abilities)
+            def(&e.id, false, e.boss, size, e.hull, e.speed, e.orbit, &e.abilities)
         }));
         // 238: counters and signature pairs, indexed by def.
         let ids: Vec<String> = defs.iter().map(|d| d.id.clone()).collect();
@@ -122,7 +132,8 @@ impl Rules {
             }
         }
         let units = defs.iter().map(|d| unit_strength_of(&cfg, d)).collect();
-        Rules { cfg, defs, units }
+        let turns = (0..TURN_STEPS).map(|k| math::on_circle(Fx::ONE, Fx::ONE.mul_ratio(k, TURN_STEPS))).collect();
+        Rules { cfg, defs, units, turns }
     }
 
     pub fn from_json(json: &str) -> Result<Rules, String> {
@@ -400,7 +411,9 @@ pub fn unit_strength(rules: &Rules, id: &str) -> Fx {
 /// [`unit_strength`] worked out for `d`.
 fn unit_strength_of(cfg: &BattleConfig, d: &Def) -> Fx {
     let fire = d.abilities.iter().filter(|a| a.kind != AbilityKind::Repair).fold(Fx::ZERO, |sum, a| sum + a.strength);
-    (d.hull * fire).root() * cfg.waves.strength_scale
+    // 319: a ship type's measured worth (the swarm's is its wave's threat).
+    let worth = if d.human { cfg.ship(&d.id).map_or(Fx::ONE, |s| s.worth) } else { Fx::ONE };
+    (d.hull * fire).root() * worth * cfg.waves.strength_scale
 }
 
 /// Wave `wave`'s (1-based) threat (278): what the strength estimate multiplies its units by,
@@ -710,14 +723,41 @@ fn nearest_foe(rules: &Rules, units: &[Unit], i: usize, near: Near) -> Option<(u
     found.map(|(_, j)| (j, dist2(me, &units[j])))
 }
 
+/// (319) Where ship `u` forms up advancing on enemy `t`: `hold` of its longest reach short of
+/// it along the line from Earth to the enemy, so long-reach ships stand behind the short, and
+/// `line` of its formation slot's offset across that line, at most its reach, so the fleet
+/// comes on abreast. Within `break_off` reaches it leaves the line and closes straight in.
+fn line_station(rules: &Rules, def: &Def, u: &Unit, t: &Unit) -> (Fx, Fx) {
+    let f = &rules.cfg.field;
+    // The line of advance: Earth to the enemy (or the ship to it, an enemy on Earth).
+    let (mut ax, mut ay) = (t.x, t.y);
+    let mut r = (ax.sq() + ay.sq()).root();
+    if r <= Fx::ONE {
+        (ax, ay) = (t.x - u.x, t.y - u.y);
+        r = (ax.sq() + ay.sq()).root().max(Fx::EPSILON);
+    }
+    let (dx, dy) = (ax / r, ay / r);
+    let along = u.home_x * dx + u.home_y * dy;
+    let (mut lx, mut ly) = ((u.home_x - dx * along) * f.line, (u.home_y - dy * along) * f.line);
+    let lat = (lx.sq() + ly.sq()).root();
+    if lat > def.engage {
+        lx = lx * def.engage / lat;
+        ly = ly * def.engage / lat;
+    }
+    let back = def.engage * f.hold;
+    (t.x - dx * back + lx, t.y - dy * back + ly)
+}
+
 fn movement(rules: &Rules, b: &mut Battle, look: Look) {
     // Each unit moves at most a step (its own, or the fleet's pace, never more) and moves
     // once, so the grid of where they stood stays within that of where they are.
     let slack = rules.defs.iter().map(|d| d.step).max().unwrap_or(Fx::ZERO) + Fx::EPSILON.mul_int(4);
     let mut grid = look.grid(b.units.len()).then(|| Grid::build(rules, &b.units, slack));
-    let leash2 = rules.cfg.field.leash.sq();
-    // Humanity's ships close together (235): at the pace of the fleet's slowest ship, so its
-    // fast ships don't meet the swarm alone.
+    let f = &rules.cfg.field;
+    let leash2 = f.leash.sq();
+    // Humanity's ships close together (235): at the fleet's pace, its slowest ship's, so its
+    // fast ships don't meet the swarm alone (319 measured a median ship's pace: the fleet
+    // came in piecemeal, ~25% weaker for its strength and its odds flatter).
     let pace = b.units.iter().filter(|u| u.human).map(|u| rules.defs[u.def as usize].step).min().unwrap_or(Fx::ZERO);
     for i in 0..b.units.len() {
         let def = &rules.defs[b.units[i].def as usize];
@@ -726,6 +766,8 @@ fn movement(rules: &Rules, b: &mut Battle, look: Look) {
         }
         let foe = nearest_foe(rules, &b.units, i, grid.as_ref().map_or(Near::All, Near::Grid));
         let u = &b.units[i];
+        // The fleet's pace (235), or a ship's own speed once it breaks to attack (319).
+        let mut step = def.step;
         let (tx, ty) = match foe {
             // Humanity's ships with nothing left to fight go home.
             None if def.human => (u.home_x, u.home_y),
@@ -734,18 +776,33 @@ fn movement(rules: &Rules, b: &mut Battle, look: Look) {
                 if d2 <= def.engage.sq() {
                     continue;
                 }
-                (b.units[j].x, b.units[j].y)
+                let t = &b.units[j];
+                if d2 <= (def.engage * f.break_off).sq() {
+                    (t.x, t.y)
+                } else {
+                    step = pace.min(def.step);
+                    line_station(rules, def, u, t)
+                }
             }
             Some((j, d2)) => {
-                if d2 <= def.close.sq() {
+                if d2 <= def.close.sq() && def.orbit == Fx::ZERO {
                     continue;
                 }
                 let t = &b.units[j];
-                (t.x + u.home_x * def.close, t.y + u.home_y * def.close)
+                let (ox, oy) = if def.orbit == Fx::ZERO {
+                    (u.home_x, u.home_y)
+                } else {
+                    // 319: a strafing swarm circles what it attacks, each at its own offset.
+                    let k = (def.orbit.mul_int(i64::try_from(b.tick).unwrap_or(i64::MAX)).floor_int()
+                        + i64::from(u.id))
+                    .rem_euclid(TURN_STEPS);
+                    let (c, s) = rules.turns[usize::try_from(k).expect("in range")];
+                    (u.home_x * c - u.home_y * s, u.home_x * s + u.home_y * c)
+                };
+                (t.x + ox * def.close, t.y + oy * def.close)
             }
         };
         let mut moved = b.units[i].clone();
-        let step = if def.human && foe.is_some() { pace } else { def.step };
         step_toward(&mut moved, tx, ty, step);
         // Humanity's ships never chase past the leash.
         if def.human && foe.is_some() && moved.x.sq() + moved.y.sq() > leash2 {

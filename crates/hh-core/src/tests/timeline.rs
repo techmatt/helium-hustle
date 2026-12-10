@@ -22,6 +22,50 @@ fn nothing_runs_before_the_reveal() {
     assert!(!g.to_json().contains("saga"), "the saga stays out of an Act 1 game's JSON");
 }
 
+/// Every scene trigger kind counts toward `beats_met` (the page's fast play stops on a
+/// change): a scene's year, a fall, a wave of scouts, a scout destroyed (First Kill, once a
+/// career) and ATLAS met.
+#[test]
+fn every_beat_kind_counts() {
+    let r = rules();
+    let mut g = revealed(&r);
+    let base = timeline::beats_met(&r, &g);
+    g.saga.timeline.as_mut().unwrap().swarm.waves = 1;
+    let waved = timeline::beats_met(&r, &g);
+    assert!(waved > base, "a wave of scouts is a beat");
+    g.saga.timeline.as_mut().unwrap().swarm.destroyed = 1;
+    let killed = timeline::beats_met(&r, &g);
+    assert!(killed > waved, "a scout destroyed is a beat");
+    g.career.flags.insert(crate::modules::attention::atlas::MET_FLAG.to_string());
+    let met = timeline::beats_met(&r, &g);
+    assert!(met > killed, "ATLAS met is a beat");
+    // Timeline 1's 2199 (the Drones modal).
+    g.saga.timeline.as_mut().unwrap().day = ((2199 - r.p.timeline.start_year) * r.p.economy.days_per_year) as u64;
+    assert!(timeline::beats_met(&r, &g) > met, "a scene's year is a beat");
+    // A later timeline: its fall is a beat; a kill is one only until a timeline with a kill
+    // has ended (the First Kill plays once a career).
+    let mut g = crate::tests::revealed(&r, 3);
+    super::support::cheat(&r, &mut g, crate::action::Cheat::Warships { count: 4 });
+    super::support::cheat(&r, &mut g, crate::action::Cheat::ToArrival);
+    r.advance(&mut g, 1);
+    assert_eq!(g.saga.timeline.as_ref().map(|t| t.number), Some(2), "timeline 1 fell");
+    let mut unfallen = g.clone();
+    std::sync::Arc::make_mut(&mut unfallen.saga.history).clear();
+    assert!(timeline::beats_met(&r, &g) > timeline::beats_met(&r, &unfallen), "a fall is a beat");
+    let before = timeline::beats_met(&r, &g);
+    g.saga.timeline.as_mut().unwrap().swarm.destroyed = 1;
+    assert!(timeline::beats_met(&r, &g) > before, "the career's first kill is a beat");
+    std::sync::Arc::make_mut(&mut g.saga.history)[0].scouts.push(crate::state::ScoutGone {
+        number: 1,
+        kind: "scout".into(),
+        wave: 1,
+        arrived: 0,
+        left: 1,
+        outcome: "destroyed".into(),
+    });
+    assert_eq!(timeline::beats_met(&r, &g), before, "a kill after a timeline with one is no beat");
+}
+
 /// 229 renamed two saved fields (`science_made` to `earth_tech_made`, `producing_since` to
 /// `concern_since`): a save under the old names loads to the same state.
 #[test]

@@ -21,7 +21,6 @@ import {
   toGoText,
   upgradeLabel,
   waitingUpgrades,
-  waitsOn,
 } from '../src/ui/earthTechData.ts';
 import { grownSizes, packSections } from '../src/ui/sectionPack.ts';
 import { asRecorded } from '../src/ui/battleReplay.ts';
@@ -686,7 +685,7 @@ edits += 4;
   // every field of engine.ts's EarthTechUpgradeView and EarthTechTrackView given (tsc doesn't
   // check this file: a field added there is added here by hand).
   const up = (id, threshold, o = {}) => ({
-    id, row: 1, threshold, name: id, description: `${id} does a thing.`, requires: null, requires_met: true, placeholder: true,
+    id, row: 1, threshold, name: id, description: `${id} does a thing.`, placeholder: true,
     reached: false, reached_day: null, held: false, waiting: false, seen_in: null, capstone: false, addon: null, axiom: null,
     known: false, unlocks: null, parts: [], effects: [], addon_effects: [], ...o,
   });
@@ -711,11 +710,6 @@ edits += 4;
   // Next past the waiting pick; ETA at the track's rate.
   assert.equal(nextUpgrade(ind).id, 'c');
   assert.equal(toGoText(ind, 365), '20 days to go');
-  assert.equal(waitsOn(ind, ind.upgrades[2]), null);
-  assert.equal(waitsOn(ind, ind.upgrades[0]), null);
-  // An upgrade whose quest isn't done waits for it, whatever its points: never "now to go".
-  const soc = track('society', '80', '1', [up('introspection', '50', { requires: '2.2 Signal', requires_met: false })]);
-  assert.equal(toGoText(soc, 365), 'waits for 2.2 Signal');
   assert.equal(nextUpgrade(sp).id, 'd');
   assert.equal(etaDays(sp, nextUpgrade(sp), 2), 25);
   assert.equal(etaDays(sp, nextUpgrade(sp), 0), null);

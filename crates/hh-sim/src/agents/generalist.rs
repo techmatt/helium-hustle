@@ -817,8 +817,9 @@ impl Generalist {
             target.and_then(|t| v.building(t)).map(|b| b.cost.clone()).unwrap_or_default();
         // The table's project, while open, comes first: the objective's waits for it.
         let first = self.table_project(v);
-        // 299: once the Ships group is open, its cheapest class is funded beside the rest,
-        // from what the objective's project doesn't still need (none while the table's runs).
+        // 299: once the Ships group is open, a class (319: by strength per price,
+        // `ship_project`) is funded beside the rest, from what the objective's project
+        // doesn't still need (none while the table's runs).
         let ship = if first.is_none() { ship_project(v) } else { None };
         // (The objective's project leaves the target's credits: under a project the target
         // is something the run needs (a processor, a bottleneck's maker, a cost's maker), and
