@@ -68,7 +68,7 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
 - **ATLAS (Matt, Dec 9; 306).** A rival mining AI driven purely to maximize returns. He has
   judged you a rival big enough to get in the way of his plans, so he acts first.
   - *First met in a career:* a full-screen story card in his own cold, transactional
-    voice (draft text; Matt does text and art later); since 307 it shows at his first notice,
+    voice (Matt's text and art since 314); since 307 it shows at his first notice,
     his first action a full countdown later.
   - **Notice (Matt, Dec 9; 307, replacing land bought):** he shows up only at epic land,
     when the whole world takes note of you specifically (many miners do well; he notices only
