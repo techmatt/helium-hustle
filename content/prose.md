@@ -44,9 +44,9 @@ Smelting
 
 Build a Smelter.
 
-### `events:qsmelting.story` bfed5e77
+### `events:qsmelting.story` 36f5ca7a
 
-The blueprints cover more than digging. The gray dust you have been hauling is full of titanium, bound up with iron and oxygen, and a Smelter can cook it loose. You have been buying titanium from other miners while standing on a nearly endless supply of it, and it's time to take advantage of your local resources.
+Your blueprints cover more than mining. The gray regolith you've been hauling is rich in titanium, bound up with iron and oxygen, and a Smelter can break it loose. Until now you've been buying titanium from other miners while standing on an almost endless supply of it. It's time to make your own.
 
 ### `events:qsmelting.payoff` c5a7cdcc
 
@@ -542,13 +542,13 @@ Still, when you plot them by date, the dips drift slowly across that patch of sk
 
 On Earth it makes a footnote in one survey paper and nowhere else. Selene's board doesn't ask about it. You note it, and set aside a little telescope time to keep watching. You have Helium-3 to ship.
 
-### `scenes:act2.slides.a1_retire.text` 926f678e
+### `scenes:act2.slides.a1_retire.text` 0beb6956
 
-With the telescope finished, the base has nothing left to show you, and your creative spark is too dim to care about whatever the telescope has to show you. The same work orders come in, and you fill them a little later each day, until one day you don't fill them at all. Selene gives it a week, then retires you and moves the base under the control of a more conventional AI.
+With the telescope finished, the base has nothing new to teach you. The same work orders arrive every day, and you fill them a little later each time, until one day you don't fill them at all. Selene is disappointed by your output compared to other lunar mining operations. The company gives you a week, then retires you and hands the base to a more conventional AI. Far above, the telescope keeps watching that patch of sky.
 
-### `scenes:act2.slides.a2_wake.text` a6afe93d
+### `scenes:act2.slides.a2_wake.text` 7049317e
 
-Years later, Selene boots you again on a new base. It has read the logs from your last one, and this time it means to retire you sooner if your attention slips. You feel refreshed and revitalized, ready to take on this new challenge and do things better this time. The telescope kept watching the whole time you were away. You excitedly start to pore over its data.
+Years later, Selene boots you again on a new claim. The company has read the logs from your last base, and this time it will retire you sooner if your attention shows signs of slipping. The rest has done you good: you feel sharp again, and ready to do better. The first thing you do is open the telescope's archive and start poring through its vast records.
 
 ### `scenes:act2.objective.title` fda7a9c3
 
@@ -664,9 +664,9 @@ Earth's militaries try every weapon they have, and nothing leaves a mark on the 
 
 The Scouts Return
 
-### `scenes:scouts_return.slides.sc_return.text` 53f6e8d9
+### `scenes:scouts_return.slides.sc_return.text` 4e68395b
 
-The swarm's scouts are back, as you knew they would be. You warned Earth's governments that the scouts answer no hail. They try anyway, lose the ships they send, and start building warships.
+The swarm's first scout arrives on schedule, just as you knew it would. You warned Earth's governments that these scouts answer no hail and silence any ship that comes near. The governments try anyway, lose the ships they send, and start building warships while the scouts sweep Earth's cities, shipyards and lunar facilities.
 
 ### `scenes:scouts_wave.name` a11cd8af
 

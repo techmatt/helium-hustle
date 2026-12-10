@@ -18,8 +18,8 @@ A big beat in the same file has a `trigger` (a calendar year, or a wave of scout
 kill, or ATLAS met, `atlas_met` (his first notice of the land owned), once a career: his story card, `atlas_first`, two painted slides;
 [attention.md](attention.md)) instead of an act and an objective, and may be one normal
 modal (`modal`). When they play: rulings/story-ui.md.
-Act 2's scene (`act2`, 288): `a1_end1` to `a1_end4`, the draft `a1_retire` (its own image, 304),
-the Act 2 card, the draft `a2_wake` (image `a1_3`, kept by Matt's pick in 304), then the Countdown objective; the web
+Act 2's scene (`act2`, 288): `a1_end1` to `a1_end4`, `a1_retire` (its own image, 304),
+the Act 2 card, `a2_wake` (image `a1_3`, kept by Matt's pick in 304), then the Countdown objective; the web
 skips the run summary for an `act1_end` retirement, which the scene tells. The
 objective's path from content to the modal: [architecture.md](../architecture.md), the
 *The view*.
