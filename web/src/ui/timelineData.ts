@@ -3,7 +3,7 @@
 // turns calendar days into years and lays runs, gaps, pins and chart points out. Pure: no
 // Preact, so the unit checks import it.
 
-import type { Chronicle, EffectGroup, RecordsView, RunMark, TimelineEnd, View, When } from '../engine';
+import type { Chronicle, EffectGroup, RecordsView, RunMark, TimelineEnd, TimelineRecord, View, When } from '../engine';
 import { capitalize, num } from '../format.ts';
 
 /** A run: a solid segment on the bar. */
@@ -100,7 +100,8 @@ export type TimelineData = {
   current: TimelineRow;
   /** Past timelines, oldest first. */
   past: TimelineRow[];
-  /** The past timeline Compare overlays: the most credits earned (the credit record's). */
+  /** The past timeline Compare overlays: the most credits earned (raw, so not always the
+   * credits record's timeline, which is chosen on its wave-boosted effect: 324). */
   best: TimelineRow | null;
   /** The ideology axes, in the engine's order. */
   axes: string[];
@@ -141,17 +142,44 @@ export function outcomeText(e: TimelineEnd): string {
 const factor = (x: string) => `×${Number(x).toFixed(2)}`;
 const whole = (x: number) => num(x);
 
-/** The timeline records, in plain words (243: "Your best timeline earned 33.7K credits:
- * every new timeline gets ×1.02 credits"); none before the first end. */
+/** A wave bonus, "×1.2" (324): at most two places, trailing zeros dropped. */
+export const bonusText = (b: string) => `×${+Number(b).toFixed(2)}`;
+
+/** "2 waves", "1 wave", "no waves". */
+const wavesText = (w: number) => (w === 0 ? 'no waves' : w === 1 ? '1 wave' : `${w} waves`);
+
+/** A record's wave bonus and what gives it (324): "×1.2 (2 waves)". */
+export function waveBonusText(rec: TimelineRecord): string {
+  return `${bonusText(rec.bonus)} (${wavesText(rec.waves)})`;
+}
+
+/** Where a record comes from, for the summary's rows: "Timeline 2, ×1.2 (2 waves)". */
+export function recordSource(rec: TimelineRecord): string {
+  return rec.timeline > 0 ? `Timeline ${rec.timeline}, ${waveBonusText(rec)}` : 'none yet';
+}
+
+/** A record's source and bonus inside a sentence: "Timeline 3's 800K credits, boosted ×1.2 by
+ * its 2 waves won" or "Timeline 1's 1M credits (×1: no waves won)". */
+function sourced(rec: TimelineRecord, what: string): string {
+  const boost = rec.waves > 0 ? `, boosted ${bonusText(rec.bonus)} by its ${wavesText(rec.waves)} won` : ` (${bonusText(rec.bonus)}: no waves won)`;
+  return `Timeline ${rec.timeline}'s ${what}${boost}`;
+}
+
+/** The timeline records, in plain words (243, 324: "Your credits record is Timeline 3's 800K
+ * credits, boosted ×1.2 by its 2 waves won: every new timeline gets ×1.53 credits."); none
+ * before the first end. */
 export function passesDown(rec: RecordsView, ended: number): string[] {
   if (ended === 0) return [];
   const out: string[] = [];
-  if (n(rec.credits) > 0) out.push(`Your best timeline earned ${whole(n(rec.credits))} credits: every new timeline gets ${factor(rec.credit_mult)} credits.`);
+  const rate = Math.round(100 * n(rec.wave_step));
+  if (rate > 0) out.push(`Each arrival wave won in a timeline makes its records count ${rate}% more. Each record below is the timeline whose boosted effect is best.`);
+  if (rec.credits.timeline > 0) out.push(`Your credits record is ${sourced(rec.credits, `${whole(n(rec.credits.value))} credits`)}: every new timeline gets ${factor(rec.credit_mult)} credits.`);
   for (const a of rec.axes) {
-    if (a.rank > 0) out.push(`Your most ${capitalize(a.axis)} timeline reached rank ${a.rank}: funding another axis takes ${factor(a.cross_factor)} as much from ${capitalize(a.axis)}.`);
+    const ax = capitalize(a.axis);
+    if (a.rank > 0) out.push(`Your ${ax} record is ${sourced(a.invested, `rank ${a.rank}`)}: funding another axis takes ${factor(a.cross_factor)} as much from ${ax}.`);
   }
-  if (n(rec.insight) > 0) out.push(`Your best timeline ended with ${whole(n(rec.insight))} Insight: every new timeline starts with ${whole(n(rec.insight_start))}.`);
-  if (n(rec.earth_tech) > 0) out.push(`Your best timeline made ${whole(n(rec.earth_tech))} Earth Tech: Earth Tech control starts at ${+(n(rec.focus_base) * 100).toFixed(2)}% in every new timeline.`);
+  if (rec.insight.timeline > 0) out.push(`Your Insight record is ${sourced(rec.insight, `${whole(n(rec.insight.value))} Insight`)}: every new timeline starts with ${whole(n(rec.insight_start))}.`);
+  if (rec.earth_tech.timeline > 0) out.push(`Your Earth Tech record is ${sourced(rec.earth_tech, `${whole(n(rec.earth_tech.value))} Earth Tech made`)}: Earth Tech control starts at ${+(n(rec.focus_base) * 100).toFixed(2)}% in every new timeline.`);
   return out;
 }
 

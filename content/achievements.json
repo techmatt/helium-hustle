@@ -9,7 +9,7 @@
   {"id": "helium_flood", "name": "Helium Flood", "row": "row2", "description": "Ship 300 Helium-3 in a single day.", "condition": {"type": "shipped_in_a_day", "good": "he3", "at_least": "300"}},
   {"id": "long_haul", "name": "Long Haul", "row": "row2", "description": "Have a single run last 8 years.", "condition": {"type": "run_days", "days": 2920}},
   {"id": "freight_line", "name": "Freight Line", "row": "row2", "description": "Complete 200 shipments in one run.", "condition": {"type": "shipments_this_run", "at_least": 200}},
-  {"id": "conscience_vote", "name": "Conscience Vote", "row": "row2", "description": "Complete a rank-5 ideology project.", "condition": {"type": "projects_completed", "projects": ["power_exchange", "ai_consciousness", "research_archive"]}},
+  {"id": "conscience_vote", "name": "Conscience Vote", "row": "row2", "description": "Complete all three rank-5 ideology projects (Lunar Power Exchange, AI Consciousness Act, Universal Research Archive) in one timeline.", "condition": {"type": "projects_completed", "projects": ["power_exchange", "ai_consciousness", "research_archive"]}},
   {"id": "full_mind", "name": "Full Mind", "row": "row2", "description": "Spend 11 talent points in one timeline.", "condition": {"type": "talent_points_spent", "at_least": 11}},
   {"id": "r3_fixed", "name": "Hands Off the Lab", "row": "row3", "description": "Fixed programs: earn 25,000 Earth Tech in a run.", "fixed_program": true, "condition": {"type": "produced_in_run", "resource": "earth_tech_points", "at_least": "25000"}},
   {"id": "deep_thought", "name": "Deep Thought", "row": "row3", "description": "Earn 1,850 Insight in one run.", "condition": {"type": "produced_in_run", "resource": "insight", "at_least": "1850"}},

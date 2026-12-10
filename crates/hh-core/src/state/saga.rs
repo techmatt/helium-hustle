@@ -134,6 +134,13 @@ pub struct WaveFight {
     pub levers: Option<FightLevers>,
 }
 
+impl WaveFight {
+    /// Earth beat this wave (its outcome `won`).
+    pub fn won(&self) -> bool {
+        self.outcome == "won"
+    }
+}
+
 /// Earth's production-side levers on a fight's day (278,
 /// docs/ui/battle-summary.md): each now and the most this timeline could still reach (`scouts::levers`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

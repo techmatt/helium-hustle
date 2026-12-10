@@ -42,9 +42,13 @@ from the old 2.1 quest, 258); the bottom bar no longer shows years until arrival
   earned, the credit record's measure (243's default).
 - **Run table:** run, years, length, credits, He-3 shipped, bests (best launch, launches),
   why it ended. Clicking a row lights that run's years down the bar and chart.
-- **What passes down:** the timeline records in plain words, e.g. "Your best timeline earned
-  33.7K credits: every new timeline gets ×1.02 credits", and the Earth Tech record's base
-  control (246). Hidden before the first end.
+- **What passes down:** the timeline records in full sentences, each naming its source
+  timeline and wave bonus (324), e.g. "Your credits record is Timeline 3's 800K credits,
+  boosted ×1.2 by its 2 waves won: every new timeline gets ×1.53 credits", after a line on
+  how waves boost records, and the Earth Tech record's base control (246). Hidden before the
+  first end. The timeline summary's records show the same source as "Timeline 2, ×1.2 (2
+  waves)" under a line with the ended timeline's waves won and bonus
+  ([../rules/timeline-records.md](../rules/timeline-records.md)).
 - **Past timelines:** a faded bar each, with its outcome ("fell to wave 1, 2200").
 
 **Hover cards, no permanent details pane:** a run (years, length, credits, bests, why it

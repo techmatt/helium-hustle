@@ -284,9 +284,14 @@ fn the_speculator_share_is_read_at_each_run_years_end() {
 fn a_rank_5_project_and_talent_points_spent() {
     let r = rules();
     let mut g = act2(&r);
+    // Conscience Vote: all three rank-5 projects in one timeline (Matt, Dec 10; 324).
     g.career.projects.completions.insert("research_archive".into(), 1);
+    g.career.projects.completions.insert("ai_consciousness".into(), 1);
     let C::TalentPointsSpent { at_least } = entry("full_mind").condition else { panic!() };
     g.career.cortex.ranks.insert("a".into(), at_least - 1);
+    achievements::check(&r, &mut g);
+    assert!(!earned(&g, "conscience_vote"), "two of three");
+    g.career.projects.completions.insert("power_exchange".into(), 1);
     achievements::check(&r, &mut g);
     assert!(earned(&g, "conscience_vote"));
     assert!(!earned(&g, "full_mind"));

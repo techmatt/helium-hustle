@@ -288,7 +288,7 @@ pub fn standing(r: &Rules, g: &GameState, c: &C) -> Option<(Fx, Fx, bool)> {
         C::IdeologyRank { rank, axes } => (whole(kth_rank(r, g, *axes)), whole(*rank), false),
         C::ProjectsCompleted { projects } => {
             let done = projects.iter().filter(|p| super::projects::completed(g, p)).count();
-            (whole(done as i64), Fx::ONE, false)
+            (whole(done as i64), whole(projects.len() as i64), false)
         }
         C::CreditsInTimeline { at_least } => {
             (g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.credits_earned), *at_least, false)

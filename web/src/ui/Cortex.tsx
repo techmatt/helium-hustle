@@ -514,7 +514,7 @@ function Cortex({ s }: { s: Store }) {
     <div class="cx-root" data-testid="cortex">
       <style>{CSS}</style>
       <div class="cx-bar">
-        <span {...tip("Insight is kept across retirements; a fall resets it, and the next timeline starts with a share of the best timeline's")}>
+        <span {...tip("Insight is kept across retirements; a fall resets it, and the next timeline starts with a share of the Insight record (boosted by its timeline's waves won)")}>
           Insight <b id="cortex-insight">{held(cx.insight)}</b> <span class="cx-dim">×{num(cx.yield_mult).toFixed(3).replace(/\.?0+$/, '')} yield</span>
         </span>
         <span {...tip(cx.bonus_points > 0 ? `Of these, ${cx.bonus_points} from Artificial Cognition, kept for good` : undefined)}>

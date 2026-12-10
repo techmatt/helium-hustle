@@ -140,8 +140,8 @@ ends with the timeline.
 **What carries.** A retirement keeps all Insight (`career::new_run` carries the stock) and
 applies the queued build (above). A fall wipes Insight, the setup and the build with the career; the history
 entry records the timeline's Insight (`TimelineEnd.insight`), and the next timeline's first
-run starts with `timeline_carry` × the most Insight any ended timeline held (the third
-timeline record, [timeline.md](timeline.md)).
+run starts with `timeline_carry` × the Insight record × its timeline's wave bonus (the
+Insight record, [timeline-records.md](timeline-records.md)).
 
 ## Actions
 
@@ -162,7 +162,7 @@ timeline record, [timeline.md](timeline.md)).
 | `point_growth` | 1.15 | 1 to 10 | Each talent point costs this times the one before (r in a × r^n). |
 | `unlock_points` | 1 | 0 to 100 | Talent points Artificial Cognition's first completion gives, kept for good (every later timeline has them from its start). |
 | `humanist_yield_per_rank` | 0.025 | 0 to 10 | Insight yield added per positive Humanist rank (0.025 is +2.5%). |
-| `timeline_carry` | 0.2 | 0 to 1 | Fraction of the best timeline's Insight a new timeline starts with. |
+| `timeline_carry` | 0.2 | 0 to 1 | Fraction of the Insight record (times its timeline's wave bonus) a new timeline starts with. |
 <!-- /params -->
 
 ## Content

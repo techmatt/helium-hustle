@@ -76,7 +76,8 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   row's first is a fixed program challenge (no program edits, loadout loads or processor
   changes after the run's first day, no hand purchases of buildings, research or land;
   project funding and Earth Tech or Cortex picks allowed), with a hands-off marker on the
-  Achievements and Programs pages only, no locked mode (321). No ideology rank cap. Numbers
+  Achievements and Programs pages only, no locked mode (321). No ideology rank cap. Conscience
+  Vote (row 2) is all three rank-5 ideology projects in one timeline (Matt, Dec 10; 324). Numbers
   provisional from generalist reads; specialized-program calibration later (Matt, 321).
   *Defaults (282):* row 4's +1 talent point is a flat point in every timeline; row 2's gap
   cut 10%; auto-research flags kept in the career; "fleet cost" in ship points.

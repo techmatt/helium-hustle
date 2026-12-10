@@ -934,27 +934,39 @@ export interface Chronicle {
   pins: PinMarkView[];
 }
 
-/** The timeline records (hh-core `view::RecordsView`, 216) and what each does now. */
+/** One timeline record (hh-core `timeline::Record`, 324): its raw measure, the ended timeline
+ * it comes from (0: none yet), that timeline's arrival waves won and its wave bonus. */
+export interface TimelineRecord {
+  value: Fx;
+  timeline: number;
+  waves: number;
+  bonus: Fx;
+}
+
+/** The timeline records (hh-core `view::RecordsView`, 216) and what each does now. Each is
+ * the ended timeline with the best effect times its wave bonus (324). */
 export interface RecordsView {
-  credits: Fx;
+  credits: TimelineRecord;
   credit_mult: Fx;
-  credit_mult_max: Fx;
-  axes: { axis: string; invested: Fx; rank: number; cross_factor: Fx }[];
-  /** The Insight record (223): the most one timeline ended with, the share a new timeline
-   * starts with, and that start. */
-  insight: Fx;
+  axes: { axis: string; invested: TimelineRecord; rank: number; cross_factor: Fx }[];
+  /** The Insight record (223), the share a new timeline starts with, and that start. */
+  insight: TimelineRecord;
   insight_carry: Fx;
   insight_start: Fx;
-  /** The Earth Tech record (246): the most made in one timeline, and the base control
-   * (Focus share) it gives. */
-  earth_tech: Fx;
+  /** The Earth Tech record (246), and the base control (Focus share) it gives. */
+  earth_tech: TimelineRecord;
   focus_base: Fx;
+  /** `record_wave_bonus`: each wave won adds this to its timeline's wave bonus. */
+  wave_step: Fx;
 }
 
 /** The timeline summary (hh-core `view::EndSummary`): the last end against the one before. */
 export interface EndSummary {
   end: TimelineEnd;
   prior: TimelineEnd | null;
+  /** The arrival waves it won, and its wave bonus on the records it holds (324). */
+  waves: number;
+  wave_bonus: Fx;
   before: RecordsView;
   after: RecordsView;
   /** Each arrival wave it fought, summed up (273), as `end.battles`; absent in a fall
@@ -1061,7 +1073,7 @@ export interface EarthTechView {
   /** Focus (237; Earth Tech control, 246): its share of passive (the record's base, `focus_record`
    * made giving `focus_base`, plus focus_per_rank per positive rank of `ranks`), and the
    * passive it redirects a day to the `checked` tracks (0 with none checked). */
-  focus_record: Fx;
+  focus_record: TimelineRecord;
   focus_base: Fx;
   focus_per_rank: Fx;
   focus_share: Fx;

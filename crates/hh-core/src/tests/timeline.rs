@@ -374,6 +374,68 @@ fn timeline_records_pass_down_a_credit_multiplier_and_softer_cross_penalties() {
     assert_eq!(s.before.credit_mult, s.after.credit_mult, "nothing improved");
 }
 
+/// The wave bonus (324, Matt, Dec 10): a timeline's `1 + record_wave_bonus × W`, W its arrival
+/// waves won, multiplies each record's effect, and each record is the timeline with the best
+/// boosted effect, chosen apart: a 2-wave run with fewer credits takes the credits record from a
+/// 0-wave run when its boosted term is higher, while the 0-wave run keeps the Insight record.
+#[test]
+fn a_wave_run_with_fewer_credits_takes_the_credits_record_on_its_boosted_effect() {
+    let r = rules();
+    let mut g = revealed(&r);
+    reach_arrival(&r, &mut g);
+    reach_arrival(&r, &mut g);
+    let p = &r.p.timeline;
+    assert_eq!(p.record_wave_bonus, f("0.1"));
+    {
+        let h = std::sync::Arc::make_mut(&mut g.saga.history);
+        // Timeline 1, the metrics run: more credits and Insight, no wave won.
+        h[0].credits_earned = f("1000000");
+        h[0].insight = f("100");
+        h[0].earth_tech_made = f("10000");
+        h[0].invested.insert("rationalist".into(), f("600"));
+        h[0].battles.iter_mut().for_each(|w| w.outcome = "lost".into());
+        // Timeline 2, the wave run: fewer credits, waves 1 and 2 won, wave 3 lost.
+        h[1].credits_earned = f("800000");
+        h[1].insight = f("50");
+        h[1].earth_tech_made = f("10000");
+        h[1].invested.insert("rationalist".into(), f("600"));
+        let fight = |wave: u32, outcome: &str| {
+            let mut w = h[1].battles[0].clone();
+            (w.wave, w.outcome) = (wave, outcome.to_string());
+            w
+        };
+        h[1].battles = vec![fight(1, "won"), fight(2, "won"), fight(3, "lost")];
+    }
+    assert_eq!(timeline::waves_won(&g.saga.history[1]), 2);
+    let bonus = f("1.2");
+    assert_eq!(timeline::wave_bonus(&r, 2), bonus);
+    let rec = timeline::records(&r, &g);
+    // Credits: 1 × 1M / 2M = 0.5 raw against 1 × 0.8M / 1.8M × 1.2 = 0.533 boosted.
+    let raw_a = p.record_credit_bonus * (f("1000000") / (f("1000000") + p.record_credit_half));
+    let boosted_b = p.record_credit_bonus * (f("800000") / (f("800000") + p.record_credit_half)) * bonus;
+    assert!(boosted_b > raw_a && f("800000") < f("1000000"));
+    assert_eq!((rec.credits.timeline, rec.credits.waves, rec.credits.bonus), (2, 2, bonus));
+    assert_eq!(rec.credits.value, f("800000"), "the stored value is raw");
+    assert_eq!(timeline::credit_mult(&r, &g), f("1") + boosted_b, "the leading 1 unboosted");
+    // Insight: 100 against 50 × 1.2 = 60: the metrics run keeps it, so records part ways.
+    assert_eq!((rec.insight.timeline, rec.insight.bonus), (1, f("1")));
+    assert_eq!(crate::modules::cortex::carry_due(&r, &g), f("100") * r.p.cortex.timeline_carry);
+    // Equal Earth Tech and investment: the boost decides, and multiplies the effect.
+    assert_eq!(rec.earth_tech.timeline, 2);
+    let frac = f("10000") / (f("10000") + p.record_focus_half);
+    assert_eq!(timeline::focus_base(&r, &g), p.record_focus_max * frac * bonus);
+    let rank = timeline::record_rank_for(&r, f("600"));
+    assert!(rank > 0 && rec.invested["rationalist"].timeline == 2);
+    let want = f("1") / (f("1") + p.record_cross_per_rank * crate::fx::Fx::from_int(rank) * bonus);
+    assert_eq!(timeline::cross_factor(&r, &g, "rationalist"), want);
+    // The summary: the wave run's waves and bonus, and the credits record moving to it.
+    let s = r.view(&g).saga.last_end.into_inner().unwrap();
+    assert_eq!((s.end.number, s.waves, s.wave_bonus), (2, 2, bonus));
+    assert_eq!((s.before.credits.timeline, s.after.credits.timeline), (1, 2));
+    assert_eq!(s.after.credit_mult, f("1") + boosted_b);
+    assert_eq!(s.after.insight.timeline, 1);
+}
+
 /// Artificial Cognition (258, 2.2): its first completion opens Introspect and the Cortex for
 /// good (its quest's flag); every completion gives Introspect +25% Insight for its timeline,
 /// and a timeline's end takes the completion, so a later timeline rebuilds it.

@@ -1153,7 +1153,7 @@ pub enum AchievementCondition {
     DriverCargoInRun { at_least: Fx },
     /// Run: at least `axes` ideology axes at rank `rank` or more now.
     IdeologyRank { rank: i64, axes: u32 },
-    /// Any one of `projects` completed in its scope (a `timeline` project's, this timeline).
+    /// Every one of `projects` completed in its scope (a `timeline` project's, this timeline).
     ProjectsCompleted { projects: Vec<String> },
     /// Timeline: credits made this timeline.
     CreditsInTimeline { at_least: Fx },

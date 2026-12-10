@@ -72,7 +72,9 @@ Locked by Matt: changing any of these is his decision, not an implementation det
 
 ## Working rules
 
-Commands, times and a fresh worktree's first steps: README, *Build and test*.
+Commands, times and a fresh worktree's first steps: README, *Build and test*. Rust builds
+run at `-j 6` under `nice`; drop to `-j 3` only while another item runs alongside (320's
+README has the cost of each).
 
 - **Commit to the branch you are on.** Leave nothing uncommitted. Never commit to or push `main`.
 - **Testing is light by default** (docs/rulings/engine.md). After every change, run the fast

@@ -1741,9 +1741,9 @@ Complete 200 shipments in one run.
 
 Conscience Vote
 
-### `achievements:conscience_vote.description` 51d5329f
+### `achievements:conscience_vote.description` 6186125e
 
-Complete a rank-5 ideology project.
+Complete all three rank-5 ideology projects (Lunar Power Exchange, AI Consciousness Act, Universal Research Archive) in one timeline.
 
 ### `achievements:full_mind.name` f1213cb1
 

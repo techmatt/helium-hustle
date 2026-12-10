@@ -1,0 +1,60 @@
+# Timeline records (module `timeline`)
+
+The timeline records (216): automatic, permanent pass-downs from the timelines ended,
+named apart from a run's bests. The rest of the `timeline` module, its params among them, is
+[timeline.md](timeline.md); the code is `timeline::records_of` and the effect functions
+beside it (`timeline.rs`).
+
+## Rules
+
+**What each record measures.** Each comes from an ended timeline's `TimelineEnd`; before the
+first end each is 0 and does nothing. Each formula is a placeholder, closed-form, its numbers
+params:
+
+- *Credits:* credits earned in one timeline, `C`. Its term is `record_credit_bonus × C / (C +
+  record_credit_half)`, and every credit the rules pay is multiplied by 1 + the term, boosted
+  (below), in `attention::produce` (buildings, commands, launches; the cheat building's
+  credits skip it). A launch's pay as its activity line and the trade view show it is before
+  the multiplier.
+- *Investment, per axis:* positive investment in the axis in one timeline (each Fund's push
+  to it, counted in `Timeline.invested`; what funding another axis takes from it is ignored),
+  read as a rank on the ideology's own thresholds ([ideology.md](ideology.md)), with no limit
+  (295): its factor below levels off by itself. The Fund cross-penalty that axis takes when
+  another axis is funded is multiplied by `1 / (1 + record_cross_per_rank × rank)`, the rank
+  term boosted (Matt, message 6840: fund an axis in one timeline and its losses hurt less in
+  the next).
+- *Earth Tech* (246): Earth Tech made in one timeline (`TimelineEnd.earth_tech_made`,
+  Active), `E`, gives Earth Tech control a base of `record_focus_max × E / (E +
+  record_focus_half)`, boosted, in every later timeline ([earth_tech.md](earth_tech.md),
+  *Focus*). Boosted, it may pass `record_focus_max`; Focus's whole share stays at most 1.
+- *Insight* (223): the Insight one timeline ended with (`TimelineEnd.insight`, the carried
+  share included); each new timeline's first run starts with `cortex.timeline_carry` × it,
+  boosted ([cortex.md](cortex.md)).
+
+**The wave bonus** (324, Matt, Dec 10). A timeline's wave bonus is `1 + record_wave_bonus ×
+W`, `W` the arrival waves it won (`timeline::waves_won`: its fights `won`; timeline 1's lost
+wave 1 gives 0), additive, not compounding, from waves of any act. It multiplies each record's
+**effect**, never its stored value: the credit term (the leading 1 untouched), the rank term
+in the cross-penalty divisor, the Earth Tech base and the Insight carried. So a timeline that
+beats waves without advancing the story still pays: a "wave run" competes with a "metrics
+run".
+
+**Which timeline holds each record.** Each record is the ended timeline with the best
+**boosted** effect, chosen per record, so different records may come from different
+timelines. On an equal effect the larger raw measure holds it, then the earlier timeline. A
+record with no effect (rank 0, say) still shows its best raw measure.
+
+**What the player sees.** The Timeline view carries the records and what each does, each
+with its source timeline and bonus, e.g. "×1.2 (2 waves)", under a line on how waves boost
+them. The timeline summary sets the last end against the one before it, with the records
+before and after it; it says how many waves that timeline won and its bonus, and each record
+row names its source timeline and bonus (its rows include the fleet's strength estimate as it
+met the arrival, 258). The Earth Tech view's Focus breakdown names the Earth Tech record's
+source the same way. The Sandbox cheat keeps its days out of the credits and investment
+records ([cheats.md](cheats.md)).
+
+## Params
+
+`record_credit_bonus`, `record_credit_half`, `record_cross_per_rank`, `record_focus_max`,
+`record_focus_half` and `record_wave_bonus`: the `timeline` module's *Params* table,
+[timeline.md](timeline.md#params).

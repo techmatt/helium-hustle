@@ -89,32 +89,9 @@ rank, swarm strength and scouts. Then:
 A new run of the next timeline begins at once, its Insight the Insight record's share. What
 passes back in phase 1 is achievements, the library and the timeline records.
 
-**Timeline records** (automatic, permanent, named apart from a run's bests). From the
-history, each record is the best of any ended timeline; before the first end each is 0 and
-does nothing. Each formula is a placeholder, closed-form, its numbers params:
-
-- *Credits:* the most credits earned in one timeline, `C`, multiplies every credit the rules
-  pay by `1 + record_credit_bonus × C / (C + record_credit_half)`,
-  in `attention::produce` (buildings, commands, launches; the cheat building's credits skip
-  it); a launch's pay as its activity line and the trade view show it is before the
-  multiplier.
-- *Investment, per axis:* the most positive investment in the axis in one timeline (each
-  Fund's push to it, counted in `Timeline.invested`; what funding another axis
-  takes from it is ignored) is read as a rank on the ideology's own thresholds
-  ([ideology.md](ideology.md)), with no limit (295): its factor below levels off by itself. The Fund cross-penalty that
-  axis takes when another axis is funded is multiplied by `1 / (1 + record_cross_per_rank ×
-  rank)` (Matt, message 6840: fund an axis in one timeline and its losses hurt less in the
-  next).
-- *Earth Tech* (246): the most Earth Tech made in one timeline (`TimelineEnd.earth_tech_made`,
-  Active), `E`, gives Earth Tech control a base of `record_focus_max × E / (E +
-  record_focus_half)` in every later timeline ([earth_tech.md](earth_tech.md), *Focus*).
-- *Insight* (223): the most Insight one timeline ended with (`TimelineEnd.insight`, the
-  carried share included); each new timeline's first run starts with `cortex.timeline_carry`
-  of it ([cortex.md](cortex.md)).
-
-The view carries the year, the arrival year, the records and what each does, and the last
-end against the one before it with the records before and after it (the timeline summary;
-its rows include the fleet's strength estimate as it met the arrival, 258).
+**Timeline records** (216; 324's wave bonus): the credits, per-axis investment, Earth Tech and
+Insight records, each the ended timeline with the best effect times its wave bonus, and
+the timeline summary: [timeline-records.md](timeline-records.md).
 
 **The chronicle** (243, display only: no rule reads it; `crate::chronicle`). Each timeline
 records what the Timeline view draws ([../ui/timeline.md](../ui/timeline.md)), kept through
@@ -173,6 +150,7 @@ days out of the timeline's credits and investment records ([cheats.md](cheats.md
 | `record_cross_per_rank` | 0.1 | 0 to 100 | Per record rank: the axis's Fund cross-penalty is divided by 1 + this × rank. |
 | `record_focus_max` | 0.25 | 0 to 1 | The Earth Tech record's most base control (Focus share): its base approaches this. |
 | `record_focus_half` | 100000 | 1 to 1000000000000 | A timeline's Earth Tech made that gives half the Earth Tech record's most base control. |
+| `record_wave_bonus` | 0.1 | 0 to 100 | Per arrival wave won in a timeline: its wave bonus, 1 + this × waves, multiplies each of its records' effects. |
 <!-- /params -->
 
 ## Content

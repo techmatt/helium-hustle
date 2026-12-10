@@ -26,7 +26,7 @@ beats, quest line, side quests and unlocks, and its pads.
   unchanged), projects Blueprint Archive and Foundation Grant, and the three rank-5
   ideology projects, held together so no axis looks better in Act 1. Act 1 keeps Big
   Launch (1.a), Lunar Cartography, Conditional Logic and the Telescope; nothing replaces
-  what moved. The Telescope's cost stays as it is; Matt adjusts it from play.
+  what moved. The Telescope's cost is Matt's; he adjusts it from play ([projects.md](projects.md)).
 - **Act 1 follows the design doc's beats (2026-11-21).** Quests carry beat ids;
   [arc.md](../arc.md) is the beat → quest → status map, current state only. Performance
   tests (Open Horizons, Signal Detected) belong in achievements, not the quest line (not

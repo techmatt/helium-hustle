@@ -762,9 +762,9 @@ impl Watch for Watcher {
             tr.0.push(line);
         }
         if s.state.saga.ended > ended {
-            let rec = hh_core::modules::timeline::records(&s.state);
+            let rec = hh_core::modules::timeline::records(&s.rules, &s.state);
             let mut sp = std::mem::take(&mut self.now);
-            (sp.et_record, sp.insight_record) = (rec.earth_tech, rec.insight);
+            (sp.et_record, sp.insight_record) = (rec.earth_tech.value, rec.insight.value);
             self.done.push(sp);
             if let Some((stop, seed)) = &self.stop {
                 // Its score: the won timeline's number, else at best the next one's.

@@ -181,7 +181,7 @@ Talent point `n` (0-based) costs `a·rⁿ` Insight (`a` = `cortex.point_base`, `
   measured on the sim player's timelines 2 and 3, rounded to a clean number no higher (so the
   10th point is reached). `unlock_points` is on top.
 - **The carry.** Each new timeline starts with `f·I*` Insight (`f` = `timeline_carry`, `I*`
-  the best timeline's Insight, its carry included), worth the most `k` with
+  the Insight record, its carry included, times its timeline's wave bonus, 324), worth the most `k` with
   `a·(rᵏ − 1)/(r − 1) ≤ f·I*`. For a steady player `I*` tends to `P·y/(1 − f)`. The target:
   at least a few points carried (about 3 at the first carry).
 - A retirement cut or a shorter gap (`G`) adds played days, and so points, at the same `a`.

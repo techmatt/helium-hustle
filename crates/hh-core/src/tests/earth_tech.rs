@@ -603,10 +603,18 @@ fn the_earth_tech_record_sets_a_base_control_the_ranks_add_to() {
     assert_eq!(earth_tech::focus_share(&r, &g), base + r.p.earth_tech.focus_per_rank.mul_int(4));
     let v = r.view(&g);
     let et = v.earth_tech.unwrap();
-    assert_eq!((et.focus_record, et.focus_base), (f("10000"), base), "the Focus tile's record");
+    assert_eq!(
+        (et.focus_record.value, et.focus_record.timeline, et.focus_base),
+        (f("10000"), 1, base),
+        "the Focus tile's record"
+    );
     assert_eq!(v.saga.records.focus_base, base, "the Timeline records strip's");
     // A better timeline raises it; a worse one leaves it (the best of any).
-    assert!(timeline::focus_base_for(&r, f("20000")) > base && timeline::focus_base_for(&r, Fx::ZERO) == Fx::ZERO);
+    let rec = |value| timeline::Record { value, ..Default::default() };
+    assert!(
+        timeline::focus_base_for(&r, &rec(f("20000"))) > base
+            && timeline::focus_base_for(&r, &rec(Fx::ZERO)) == Fx::ZERO
+    );
 }
 
 /// The shared grid (Matt, Dec 5; 268): every track has the same rows, row k's threshold

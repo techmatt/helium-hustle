@@ -16,8 +16,9 @@ completed, [projects.md](projects.md), or `humanist_growth_mult`, `rationalist_g
 whose only sources are Cortex talents, [cortex.md](cortex.md), *Effects*; then times
 `ideology_gain_mult`, achievements row 1's ×1.1, [achievements.md](achievements.md)) and takes
 `fund_push × fund_cross_penalty × ideology_cross_mult` (Unity, Society's Earth Tech capstone, ×0.5 while held since 271; a Cortex Theorem) from each of the other two (+1 / −0.5 / −0.5 at baseline),
-each times its own timeline-record factor, `1 / (1 + record_cross_per_rank × rank)` (1 before
-the first timeline's end; [timeline.md](timeline.md), *Timeline records*). A Fund's push also
+each times its own timeline-record factor, `1 / (1 + record_cross_per_rank × rank × bonus)`,
+the bonus its record timeline's wave bonus (1 before the first timeline's end;
+[timeline-records.md](timeline-records.md)). A Fund's push also
 counts as that axis's investment this timeline (from the reveal: none in Act 1),
 the record's measure (`Timeline.invested`).
 Scores are unbounded either way and may go negative. A Fund command is an effect command: it

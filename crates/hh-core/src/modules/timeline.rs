@@ -47,6 +47,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("record_cross_per_rank", K::Fx, Some(("0", "100")), "per record rank: the axis's Fund cross-penalty is divided by 1 + this × rank"),
             param("record_focus_max", K::Fx, Some(("0", "1")), "the Earth Tech record's most base control (Focus share): its base approaches this"),
             param("record_focus_half", K::Fx, Some(("1", "1000000000000")), "a timeline's Earth Tech made that gives half the Earth Tech record's most base control"),
+            param("record_wave_bonus", K::Fx, Some(("0", "100")), "per arrival wave won in a timeline: its wave bonus, 1 + this × waves, multiplies each of its records' effects"),
         ],
         rng: &[],
     }],
@@ -68,6 +69,7 @@ pub struct Params {
     pub record_cross_per_rank: Fx,
     pub record_focus_max: Fx,
     pub record_focus_half: Fx,
+    pub record_wave_bonus: Fx,
 }
 
 impl Params {
@@ -91,6 +93,7 @@ impl Params {
             record_cross_per_rank: mc.fx("record_cross_per_rank"),
             record_focus_max: mc.fx("record_focus_max"),
             record_focus_half: mc.fx("record_focus_half"),
+            record_wave_bonus: mc.fx("record_wave_bonus"),
         };
         if !(p.start_year <= p.act2_year && p.act2_year < p.arrival_year) {
             return Err("config: timeline: needs start_year <= act2_year < arrival_year".into());
@@ -401,88 +404,142 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
     super::cortex::timeline_start(r, g);
 }
 
-/// The timeline records (216): automatic, permanent pass-downs from the
-/// timelines ended, each the best of any: the most credits earned in one, per
-/// axis the most positive investment in one, the most Insight one ended with
-/// (223: a new timeline starts with a share of it, `cortex::timeline_start`), and the
-/// most Earth Tech made in one (246: Earth Tech's base control, [`focus_base_for`]).
+/// One timeline record (216): the ended timeline whose **boosted** effect is the best of any
+/// (324: each record chosen apart, so records may come from different timelines), its raw
+/// measure, the arrival waves it won and its wave bonus. `timeline` 0: none yet.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct Record {
+    /// The record's raw measure (credits earned, investment, Insight, Earth Tech made).
+    pub value: Fx,
+    /// The ended timeline it comes from (0 before one counts).
+    pub timeline: u32,
+    /// Arrival waves won in that timeline, and its wave bonus `1 + record_wave_bonus × waves`.
+    pub waves: u32,
+    pub bonus: Fx,
+}
+
+impl Default for Record {
+    fn default() -> Self {
+        Record { value: Fx::ZERO, timeline: 0, waves: 0, bonus: Fx::ONE }
+    }
+}
+
+/// The timeline records (216): automatic, permanent pass-downs from the timelines ended:
+/// credits earned in one, per axis positive investment in one, the Insight one ended with
+/// (223: a new timeline starts with a share of it, `cortex::timeline_start`), and Earth Tech
+/// made in one (246: Earth Tech's base control, [`focus_base_for`]). Each is the timeline
+/// with the best effect times its wave bonus (324, [`wave_bonus`]).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Records {
-    pub credits: Fx,
-    pub invested: BTreeMap<String, Fx>,
-    pub insight: Fx,
-    pub earth_tech: Fx,
+    pub credits: Record,
+    pub invested: BTreeMap<String, Record>,
+    pub insight: Record,
+    pub earth_tech: Record,
+}
+
+/// Arrival waves won in an ended timeline (324): its fights `won`.
+pub fn waves_won(h: &TimelineEnd) -> u32 {
+    h.battles.iter().filter(|f| f.won()).count() as u32
+}
+
+/// A timeline's wave bonus (324, Matt, Dec 10): `1 + record_wave_bonus × W`, `W` its
+/// arrival waves won, additive, any act's waves. It multiplies each record's effect, never
+/// its stored value.
+pub fn wave_bonus(r: &Rules, waves: u32) -> Fx {
+    Fx::ONE + r.p.timeline.record_wave_bonus * Fx::from_int(waves as i64)
+}
+
+/// Keeps `cand` when its boosted effect beats `best`'s (on equal effects, the larger raw
+/// measure; on both equal, the earlier timeline).
+fn pick(best: &mut Record, cand: Record, effect: impl Fn(&Record) -> Fx) {
+    if (effect(&cand), cand.value) > (effect(best), best.value) {
+        *best = cand;
+    }
 }
 
 /// The records of the first `n` ended timelines (all of them: `history.len()`).
-pub fn records_of(g: &GameState, n: usize) -> Records {
+pub fn records_of(r: &Rules, g: &GameState, n: usize) -> Records {
     let mut rec = Records::default();
     for h in g.saga.history.iter().take(n) {
-        rec.credits = rec.credits.max(h.credits_earned);
-        rec.insight = rec.insight.max(h.insight);
-        rec.earth_tech = rec.earth_tech.max(h.earth_tech_made);
+        let waves = waves_won(h);
+        let bonus = wave_bonus(r, waves);
+        let of = |value: Fx| Record { value, timeline: h.number, waves, bonus };
+        pick(&mut rec.credits, of(h.credits_earned), |x| credit_term(r, x));
+        pick(&mut rec.insight, of(h.insight), |x| super::cortex::carry_for(r, x));
+        pick(&mut rec.earth_tech, of(h.earth_tech_made), |x| focus_base_for(r, x));
         for (a, v) in &h.invested {
-            let best = rec.invested.entry(a.clone()).or_insert(Fx::ZERO);
-            *best = (*best).max(*v);
+            pick(rec.invested.entry(a.clone()).or_default(), of(*v), |x| rank_term(r, x));
         }
     }
     rec
 }
 
-pub fn records(g: &GameState) -> Records {
-    records_of(g, g.saga.history.len())
+pub fn records(r: &Rules, g: &GameState) -> Records {
+    records_of(r, g, g.saga.history.len())
 }
 
-/// The credit record's multiplier on every credit the rules pay:
-/// `1 + bonus × C / (C + half)`, `C` the record's credits (1 with none).
-pub fn credit_mult_for(r: &Rules, credits: Fx) -> Fx {
+/// The credit record's boosted term: `record_credit_bonus × C / (C + half) × bonus`, `C` its
+/// credits (0 with none).
+pub fn credit_term(r: &Rules, rec: &Record) -> Fx {
     let p = &r.p.timeline;
-    if credits <= Fx::ZERO {
-        return Fx::ONE;
+    let c = rec.value;
+    if c <= Fx::ZERO {
+        return Fx::ZERO;
     }
-    Fx::ONE + p.record_credit_bonus * (credits / (credits + p.record_credit_half))
+    p.record_credit_bonus * (c / (c + p.record_credit_half)) * rec.bonus
+}
+
+/// The credit record's multiplier on every credit the rules pay: 1 + its boosted term (the
+/// leading 1 unboosted; 1 with none).
+pub fn credit_mult_for(r: &Rules, rec: &Record) -> Fx {
+    Fx::ONE + credit_term(r, rec)
 }
 
 pub fn credit_mult(r: &Rules, g: &GameState) -> Fx {
     if g.saga.history.is_empty() {
         return Fx::ONE;
     }
-    credit_mult_for(r, records(g).credits)
+    credit_mult_for(r, &records(r, g).credits)
 }
 
 /// The Earth Tech record's base control (246), Focus's share of passive before ideology:
-/// `max × E / (E + half)`, `E` the record's Earth Tech made (0 with none).
-pub fn focus_base_for(r: &Rules, made: Fx) -> Fx {
+/// `max × E / (E + half) × bonus`, `E` the record's Earth Tech made (0 with none).
+pub fn focus_base_for(r: &Rules, rec: &Record) -> Fx {
     let p = &r.p.timeline;
+    let made = rec.value;
     if made <= Fx::ZERO {
         return Fx::ZERO;
     }
-    p.record_focus_max * (made / (made + p.record_focus_half))
+    p.record_focus_max * (made / (made + p.record_focus_half)) * rec.bonus
 }
 
 pub fn focus_base(r: &Rules, g: &GameState) -> Fx {
-    focus_base_for(r, records(g).earth_tech)
+    focus_base_for(r, &records(r, g).earth_tech)
 }
 
 /// An axis's record rank: its investment record as an ideology rank (the
 /// ideology's own thresholds), with no limit (Matt, Dec 8; 295): the cross-penalty factor
-/// `1 / (1 + per_rank × rank)` levels off by itself.
+/// `1 / (1 + per_rank × rank × bonus)` levels off by itself.
 pub fn record_rank_for(r: &Rules, invested: Fx) -> i64 {
     super::ideology::rank_for_score(r, invested).max(0)
 }
 
-/// The factor on the Fund cross-penalty `axis` takes when another axis is
-/// funded: `1 / (1 + per_rank × rank)`, its record rank (1 with none).
-pub fn cross_factor_at(r: &Rules, rank: i64) -> Fx {
-    Fx::ONE / (Fx::ONE + r.p.timeline.record_cross_per_rank * Fx::from_int(rank))
+/// An investment record's boosted rank term, `record_cross_per_rank × rank × bonus`.
+pub fn rank_term(r: &Rules, rec: &Record) -> Fx {
+    r.p.timeline.record_cross_per_rank * Fx::from_int(record_rank_for(r, rec.value)) * rec.bonus
+}
+
+/// The factor on the Fund cross-penalty an axis takes when another axis is funded:
+/// `1 / (1 + per_rank × rank × bonus)`, from its investment record (1 with none).
+pub fn cross_factor_for(r: &Rules, rec: &Record) -> Fx {
+    Fx::ONE / (Fx::ONE + rank_term(r, rec))
 }
 
 pub fn cross_factor(r: &Rules, g: &GameState, axis: &str) -> Fx {
     if g.saga.history.is_empty() {
         return Fx::ONE;
     }
-    let invested = records(g).invested.get(axis).copied().unwrap_or(Fx::ZERO);
-    cross_factor_at(r, record_rank_for(r, invested))
+    records(r, g).invested.get(axis).map_or(Fx::ONE, |rec| cross_factor_for(r, rec))
 }
 
 /// Positive investment in an axis this timeline (a Fund's push):

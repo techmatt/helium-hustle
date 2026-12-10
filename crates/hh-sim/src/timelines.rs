@@ -473,11 +473,11 @@ impl Watch for Falls {
                 })
                 .collect();
             let (fleet, runs_land, atlas) = self.reads.take(g);
-            let rec = hh_core::modules::timeline::records(g);
+            let rec = hh_core::modules::timeline::records(r, g);
             let ranks = hh_core::content::AXES
                 .iter()
                 .map(|&a| {
-                    let v = rec.invested.get(a).copied().unwrap_or(Fx::ZERO);
+                    let v = rec.invested.get(a).map_or(Fx::ZERO, |x| x.value);
                     (a.to_string(), hh_core::modules::timeline::record_rank_for(r, v))
                 })
                 .collect();
@@ -874,12 +874,8 @@ pub fn text(r: &Read, c: &Career, timed: bool) -> String {
             .collect();
         let _ = writeln!(t, "  done: {}", if done.is_empty() { "none".to_string() } else { done.join(", ") });
         // 299: the timeline's launches as each Act 2 quest completed, and at its end.
-        let launches: Vec<String> = f
-            .launches
-            .iter()
-            .filter(|(q, _)| late(q) || q == "end")
-            .map(|(q, n)| format!("{q} {n}"))
-            .collect();
+        let launches: Vec<String> =
+            f.launches.iter().filter(|(q, _)| late(q) || q == "end").map(|(q, n)| format!("{q} {n}")).collect();
         if !launches.is_empty() {
             let _ = writeln!(t, "  launches at: {}", launches.join(", "));
         }

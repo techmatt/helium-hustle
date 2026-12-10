@@ -185,7 +185,8 @@
         "record_credit_half": "1000000",
         "record_cross_per_rank": "0.1",
         "record_focus_max": "0.25",
-        "record_focus_half": "100000"
+        "record_focus_half": "100000",
+        "record_wave_bonus": "0.1"
       }
     },
     "cortex": {

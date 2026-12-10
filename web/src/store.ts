@@ -1518,6 +1518,12 @@ export function start(): void {
       // A run summary left open is still open, and so is a fall.
       store.summary = s.summary ?? null;
       store.fall = s.fall ?? null;
+      // A fall saved before 324 holds the summary's old shape (records as bare numbers, no
+      // waves): show the engine's summary of the same end instead.
+      if (store.fall && typeof store.fall.summary?.waves !== 'number') {
+        const now = store.view.saga.last_end;
+        store.fall = now ? { ...store.fall, summary: now } : null;
+      }
       store.wave = s.wave ?? null;
       if (store.fall || store.wave) {
         clock.speed = 0;

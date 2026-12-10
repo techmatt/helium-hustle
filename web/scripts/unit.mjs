@@ -7,7 +7,7 @@ import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
 import { fillParts, fillText, rowById } from '../src/panelText.ts';
 import { DRAWN_IDS } from '../src/ui/cortexLayout.ts';
-import { clusterPins, headerParts, outcomeText, passesDown, pointAt, timelineFromView, valuesOf } from '../src/ui/timelineData.ts';
+import { clusterPins, headerParts, outcomeText, passesDown, pointAt, recordSource, timelineFromView, valuesOf, waveBonusText } from '../src/ui/timelineData.ts';
 import {
   calendarText,
   etaDays,
@@ -598,7 +598,8 @@ edits += 4;
 // chronicle in timeline 1 (an Act 1 run, a gap, a calendar run) and one past timeline.
 {
   const dpy = 365;
-  const records = { credits: '33700', credit_mult: '1.02', credit_mult_max: '1.5', insight: '0', insight_carry: '0.1', insight_start: '0', axes: [{ axis: 'humanist', invested: '0', rank: 0, cross_factor: '1' }] };
+  const rec = (value, timeline, waves, bonus) => ({ value, timeline, waves, bonus });
+  const records = { credits: rec('33700', 2, 2, '1.2'), credit_mult: '1.02', insight: rec('0', 0, 0, '1'), insight_carry: '0.1', insight_start: '0', earth_tech: rec('500', 1, 0, '1'), focus_base: '0.0012', wave_step: '0.1', axes: [{ axis: 'humanist', invested: rec('0', 0, 0, '1'), rank: 0, cross_factor: '1' }] };
   const run = (r, start, end, o = {}) => ({ run: r, start, end, days: 100, credits: '500', he3: '20', shipments: 4, best_launch: '90', peak_energy: '3', buildings: 10, ended: end ? 'retired' : null, ...o });
   const t1 = {
     act1_days: 200,
@@ -662,7 +663,16 @@ edits += 4;
   assert.equal(pointAt(d.current.points, 2121.2).year, 2121);
   // Before any end nothing passes down; after, the records in plain words.
   assert.deepEqual(d.passesDown, []);
-  assert.deepEqual(passesDown(records, 1), ['Your best timeline earned 33.7K credits: every new timeline gets ×1.02 credits.']);
+  // 324: each record names its source timeline and wave bonus, in full sentences.
+  assert.deepEqual(passesDown(records, 1), [
+    'Each arrival wave won in a timeline makes its records count 10% more. Each record below is the timeline whose boosted effect is best.',
+    "Your credits record is Timeline 2's 33.7K credits, boosted ×1.2 by its 2 waves won: every new timeline gets ×1.02 credits.",
+    "Your Earth Tech record is Timeline 1's 500 Earth Tech made (×1: no waves won): Earth Tech control starts at 0.12% in every new timeline.",
+  ]);
+  assert.equal(waveBonusText(rec('1', 3, 2, '1.2')), '×1.2 (2 waves)');
+  assert.equal(waveBonusText(rec('1', 3, 1, '1.1')), '×1.1 (1 wave)');
+  assert.equal(recordSource(rec('1', 3, 0, '1')), 'Timeline 3, ×1 (no waves)');
+  assert.equal(recordSource(rec('0', 0, 0, '1')), 'none yet');
   // A later timeline: no band, the arrival observed, the past one faded with its outcome
   // and the best for Compare.
   const later = timelineFromView(view(2, { runs: [run(1, { day: 0 }, null)], samples: [], pins: [] }, [pastEnd]));

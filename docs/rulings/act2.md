@@ -42,6 +42,17 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
     which Matt reads as the Fund cross-penalty it takes (message 6840: "fund rationalists,
     then in the next timeline, rationalist 'downranking' won't hurt you as much");
   - both formulas are placeholders, closed-form, with their params in config.
+  - **The wave bonus (Matt, Dec 10; 324).** A timeline's wave bonus is `1 +
+    record_wave_bonus × W` (0.1; W its arrival waves won, wave 1 lost: 0), additive, any
+    act's waves, so a "wave run" competes with a "metrics run". It multiplies each record's
+    effect, not its stored value (the credit term, not the leading 1; the rank term in the
+    cross-penalty divisor; the Earth Tech Focus base; the Insight carried). Each record is
+    the ended timeline with the best boosted effect, chosen per record, so records may come
+    from different timelines. The summary and the records' help text show each record's
+    bonus and source, "×1.2 (2 waves)", in full sentences.
+  - *(defaults, 324)* A boosted Earth Tech base may pass `record_focus_max` (Focus's whole
+    share stays at most 1); on equal boosted effects the larger raw measure, then the
+    earlier timeline, holds the record.
 
   After each fall a **timeline summary**, like the retirement summary, shows what improved
   against the prior timeline and what that does; it follows the first-fall scene or the

@@ -7,6 +7,7 @@ use std::collections::BTreeMap;
 
 use crate::content::AXES;
 use crate::fx::Fx;
+use crate::modules::timeline::Record;
 use crate::modules::{career, timeline};
 use crate::rules::Rules;
 use crate::state::{GameState, Timeline, TimelineEnd};
@@ -104,31 +105,32 @@ fn pin_info(kind: &str, id: &str) -> PinInfo {
     PinInfo { name, opened, effects }
 }
 
-/// The timeline records and what each does now.
+/// The timeline records and what each does now. Each record (`timeline::Record`) carries its
+/// raw measure, the timeline it comes from, that timeline's waves won and wave bonus (324).
 #[derive(Debug, Clone, Serialize)]
 pub struct RecordsView {
-    /// The best timeline's credits earned, and the multiplier on every credit.
-    pub credits: Fx,
+    /// The credits record, and the multiplier on every credit.
+    pub credits: Record,
     pub credit_mult: Fx,
-    /// The credit multiplier's ceiling (1 + `record_credit_bonus`).
-    pub credit_mult_max: Fx,
     pub axes: Vec<AxisRecord>,
-    /// The most Insight one timeline ended with, and what a new timeline starts with
-    /// (`insight_carry` of it; cortex.md).
-    pub insight: Fx,
+    /// The Insight record, and what a new timeline starts with (`insight_carry` of it, times
+    /// its wave bonus; cortex.md).
+    pub insight: Record,
     pub insight_carry: Fx,
     pub insight_start: Fx,
-    /// The most Earth Tech made in one timeline, and the base control (Focus share) it
-    /// gives every later timeline (246, earth_tech.md).
-    pub earth_tech: Fx,
+    /// The Earth Tech record, and the base control (Focus share) it gives every later
+    /// timeline (246, earth_tech.md).
+    pub earth_tech: Record,
     pub focus_base: Fx,
+    /// `record_wave_bonus`: each wave won adds this to its timeline's wave bonus (324).
+    pub wave_step: Fx,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct AxisRecord {
     pub axis: &'static str,
-    /// The most positive investment in the axis in one timeline, as a rank.
-    pub invested: Fx,
+    /// The axis's investment record (positive investment in one timeline), as a rank.
+    pub invested: Record,
     pub rank: i64,
     /// The factor on the Fund cross-penalty this axis takes.
     pub cross_factor: Fx,
@@ -141,6 +143,9 @@ pub struct EndSummary {
     pub end: TimelineEnd,
     /// The timeline before it (`None` for the first).
     pub prior: Option<TimelineEnd>,
+    /// The arrival waves it won, and its wave bonus on each record it holds (324).
+    pub waves: u32,
+    pub wave_bonus: Fx,
     pub before: RecordsView,
     pub after: RecordsView,
     /// Each arrival wave it fought, summed up (273, `battle_summary`), as `end.battles`.
@@ -148,25 +153,25 @@ pub struct EndSummary {
 }
 
 fn records_view(r: &Rules, rec: &timeline::Records) -> RecordsView {
-    let p = &r.p.timeline;
     let axes = AXES
         .iter()
         .map(|&a| {
-            let invested = rec.invested.get(a).copied().unwrap_or(Fx::ZERO);
-            let rank = timeline::record_rank_for(r, invested);
-            AxisRecord { axis: a, invested, rank, cross_factor: timeline::cross_factor_at(r, rank) }
+            let invested = rec.invested.get(a).cloned().unwrap_or_default();
+            let rank = timeline::record_rank_for(r, invested.value);
+            let cross_factor = timeline::cross_factor_for(r, &invested);
+            AxisRecord { axis: a, invested, rank, cross_factor }
         })
         .collect();
     RecordsView {
-        credits: rec.credits,
-        credit_mult: timeline::credit_mult_for(r, rec.credits),
-        credit_mult_max: Fx::ONE + p.record_credit_bonus,
+        credit_mult: timeline::credit_mult_for(r, &rec.credits),
+        credits: rec.credits.clone(),
         axes,
-        insight: rec.insight,
         insight_carry: r.p.cortex.timeline_carry,
-        insight_start: crate::modules::cortex::carry_for(r, rec.insight),
-        earth_tech: rec.earth_tech,
-        focus_base: timeline::focus_base_for(r, rec.earth_tech),
+        insight_start: crate::modules::cortex::carry_for(r, &rec.insight),
+        insight: rec.insight.clone(),
+        focus_base: timeline::focus_base_for(r, &rec.earth_tech),
+        earth_tech: rec.earth_tech.clone(),
+        wave_step: r.p.timeline.record_wave_bonus,
     }
 }
 
@@ -178,8 +183,10 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> SagaView {
         s.history.last().map(|end| EndSummary {
             end: end.clone(),
             prior: n.checked_sub(2).map(|i| s.history[i].clone()),
-            before: records_view(r, &timeline::records_of(g, n - 1)),
-            after: records_view(r, &timeline::records(g)),
+            waves: timeline::waves_won(end),
+            wave_bonus: timeline::wave_bonus(r, timeline::waves_won(end)),
+            before: records_view(r, &timeline::records_of(r, g, n - 1)),
+            after: records_view(r, &timeline::records(r, g)),
             battle_summaries: end.battles.iter().map(|f| super::battle_summary(r, f)).collect(),
         })
     });
@@ -200,7 +207,7 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> SagaView {
         retire_years: Fx::from_int(career::gap_len(r, g) as i64) / Fx::from_int(dpy),
         credits_earned: s.timeline.as_ref().map_or(Fx::ZERO, |t| t.credits_earned),
         invested: s.timeline.as_ref().map(|t| t.invested.clone()).unwrap_or_default(),
-        records: Shown::new(skip, "saga.records", || records_view(r, &timeline::records(g))),
+        records: Shown::new(skip, "saga.records", || records_view(r, &timeline::records(r, g))),
         last_end,
         ended: s.ended,
         victory: s.victory,

@@ -54,7 +54,7 @@ pub fn falls(g: &GameState) -> usize {
 
 /// The arrival's wave `wave` was beaten in this timeline or an ended one.
 fn wave_won(g: &GameState, wave: u32) -> bool {
-    let won = |f: &crate::state::WaveFight| f.wave == wave && f.outcome == "won";
+    let won = |f: &crate::state::WaveFight| f.wave == wave && f.won();
     g.saga.timeline.as_ref().is_some_and(|t| t.battle.fights.iter().any(won))
         || g.saga.history.iter().any(|h| h.battles.iter().any(won))
 }

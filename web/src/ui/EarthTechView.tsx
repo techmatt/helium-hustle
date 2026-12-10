@@ -29,6 +29,7 @@ import {
 } from './earthTechData';
 import type { Takeover } from './Takeover';
 import { tip } from './helpText';
+import { recordSource } from './timelineData';
 
 /** The takeover the `earth_lab` nav tile opens (its tile shows from quest 1.6, the reveal). */
 export const earthTechTakeover: Takeover = {
@@ -737,7 +738,12 @@ function Breakdown({ et, tracks }: { et: ETView; tracks: EarthTechTrackView[] })
           </h4>
           <table class="breakdown-table">
             <tbody>
-              {row(`Earth Tech record (${num(n(et.focus_record))} made in your best timeline)`, `+${pct(n(et.focus_base))}`)}
+              {row(
+                et.focus_record.timeline > 0
+                  ? `Earth Tech record (${num(n(et.focus_record.value))} made: ${recordSource(et.focus_record)})`
+                  : 'Earth Tech record (none yet)',
+                `+${pct(n(et.focus_base))}`,
+              )}
               {et.ranks.map((r) =>
                 row(`${capitalize(r.axis)} rank ${r.rank < 0 ? `−${-r.rank} (negative gives nothing)` : r.rank}`, n(r.share) > 0 ? `+${pct(n(r.share))}` : '0%'),
               )}

@@ -29,10 +29,10 @@ pub struct EarthTechView {
     pub from_funnel: Fx,
     pub from_proving_grounds: Fx,
     /// Focus (237; Earth Tech control, 246): its share of passive (the Earth Tech record's
-    /// base, `focus_record` made giving `focus_base`, plus `focus_per_rank` per positive rank
-    /// of the ranks below), and the passive it redirects a day to the checked tracks (0 with
-    /// none checked).
-    pub focus_record: Fx,
+    /// base, `focus_record` (its Earth Tech made, timeline and wave bonus, 324) giving
+    /// `focus_base`, plus `focus_per_rank` per positive rank of the ranks below), and the
+    /// passive it redirects a day to the checked tracks (0 with none checked).
+    pub focus_record: crate::modules::timeline::Record,
     pub focus_base: Fx,
     pub focus_per_rank: Fx,
     pub focus_share: Fx,
@@ -329,7 +329,7 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
         passive: passive_per_day.mul_int(open),
         from_funnel,
         from_proving_grounds,
-        focus_record: crate::modules::timeline::records(h).earth_tech,
+        focus_record: crate::modules::timeline::records(r, h).earth_tech,
         focus_base: et::focus_base_share(r, h),
         focus_per_rank: r.p.earth_tech.focus_per_rank,
         focus_share: et::focus_share(r, h),

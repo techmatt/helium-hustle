@@ -14,8 +14,8 @@ completion completes 1.7 and ends Act 1's one run, [career.md](career.md); rebui
 timeline, at the same cost, for its placeholder passive, `science_output_mult` and
 `nationalist_growth_mult` ×1.1, and only that: the calendar runs without it, and what 1.7
 opened stays: [timeline.md](timeline.md)). **The Telescope's costs** (Matt's; a capstone may
-take four or five resources, any other project at most three, energy not counted): 10,000 credits, 500
-titanium, 500 circuits and 500 science; no minimum ([rulings/projects.md](../rulings/projects.md)).
+take four or five resources, any other project at most three, energy not counted): 10,000 credits, 1,000
+titanium, 1,000 science and 500 circuits (Matt, Dec 10; 324); no minimum ([rulings/projects.md](../rulings/projects.md)).
 In a rebuild its progress carries across a timeline's runs. **Artificial Cognition** (258, Act 2's economic goal, offered while Earth Tech's Society R1
 is held, R1 since 289, R2 from 271: 25,000 credits, 1,000 titanium, 1,000 circuits, 2,000 science, about 2.5 Telescopes):
 its first completion completes 2.2, whose `introspect` flag opens the Cortex for good

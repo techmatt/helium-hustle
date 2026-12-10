@@ -42,7 +42,7 @@ days counts toward the day just played), this run's totals, or this timeline's.
 | `atlas_paid_in_run` | Insight paid to ATLAS this run (his rate, taken from new Insight: [atlas.md](atlas.md)) reaches `at_least` |
 | `speculator_share_in_year` | at a run-year's end (its days 1 to `days_per_year`, then the next `days_per_year`): launches paid at least `pay_at_least` credits in it, and speculators took under `share_under` of what they would have paid with none (take ÷ (pay + take), the take as 310's `speculator_take` reckons it) |
 | `ideology_rank` | at least `axes` axes are at rank `rank` or more on what this run gained (the score now less the one carried in, ranked by the ideology's thresholds) |
-| `projects_completed` | any one of `projects` is completed in its scope (the rank-5 ideology projects are `timeline`) |
+| `projects_completed` | every one of `projects` is completed in its scope (the rank-5 ideology projects are `timeline`, so all three in one timeline; Matt, Dec 10) |
 | `credits_in_timeline` | this timeline's credits made (its record's count) reach `at_least` |
 | `talent_points_spent` | talent points held in the active Cortex setup (`Career.cortex`: a build queued for the next retirement counts once it takes over, [cortex.md](cortex.md), *Switching*) reach `at_least` |
 | `ship_classes_built` | a Ships-group ship ([projects-ships.md](projects-ships.md)) has been built this timeline (in a super timeline, not one carried in: 322) of every class Earth's yards build (`earth_builds`: Picket and Cutter, then each "-class" row held; AEGIS is no class), and there are at least `classes` of them |

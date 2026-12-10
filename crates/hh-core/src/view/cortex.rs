@@ -44,8 +44,8 @@ pub struct CortexView {
     pub axioms_earth_tech: u32,
     /// Insight yield now (every source of `insight_yield_mult`, Humanist ranks included).
     pub yield_mult: Fx,
-    /// The best timeline's Insight (a new timeline starts with a share of it:
-    /// `RecordsView.insight_carry`).
+    /// The Insight record's raw Insight (a new timeline starts with a share of it times its
+    /// wave bonus: `RecordsView.insight_carry`, 324).
     pub record: Fx,
     pub sectors: Vec<SectorView>,
     pub nodes: Vec<NodeView>,
@@ -287,7 +287,7 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
         axioms_free: axioms.saturating_sub(cortex::axioms_spent(setup)),
         axioms_earth_tech: crate::modules::earth_tech::axioms_total(g),
         yield_mult: crate::modifiers::modifier(r, g, cortex::YIELD_KEY),
-        record: cortex::record(g),
+        record: cortex::record(r, g).value,
         sectors: c
             .sectors
             .iter()

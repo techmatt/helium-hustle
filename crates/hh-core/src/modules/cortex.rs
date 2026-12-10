@@ -2,7 +2,7 @@
 //! are spent in (docs/rules/cortex.md). Insight is a resource Introspect makes; points are
 //! a function of the Insight held, so spending one consumes nothing and a respec is free.
 //! The career holds the setup: a retirement keeps it and the Insight, a fall wipes both,
-//! and the next timeline starts with `timeline_carry` of the best timeline's Insight.
+//! and the next timeline starts with `timeline_carry` of the Insight record × its wave bonus.
 //! Every talent's effect is a row of `content/cortex_effects.json` (Matt's tree, 266; every
 //! number a placeholder): modifier keys join `modifier`'s product through [`sources_in`], and
 //! talent keys ([`TALENT_KEYS`]) are sums the rule naming each reads through [`bonus`].
@@ -90,7 +90,7 @@ pub static DEF: ModuleDef = ModuleDef {
                 "timeline_carry",
                 K::Fx,
                 Some(("0", "1")),
-                "fraction of the best timeline's Insight a new timeline starts with",
+                "fraction of the Insight record (times its timeline's wave bonus) a new timeline starts with",
             ),
         ],
         rng: &[],
@@ -1097,9 +1097,10 @@ pub fn talent_name(talent: &str) -> String {
     }
 }
 
-/// The record a fall passes down: the most Insight any ended timeline held.
-pub fn record(g: &GameState) -> Fx {
-    super::timeline::records(g).insight
+/// The record a fall passes down: the ended timeline whose Insight times its wave bonus is
+/// the best (324).
+pub fn record(r: &Rules, g: &GameState) -> super::timeline::Record {
+    super::timeline::records(r, g).insight
 }
 
 /// Insight a retirement carries into the next run: all of it (run start, before the
@@ -1115,12 +1116,12 @@ pub fn timeline_start(r: &Rules, g: &mut GameState) {
     g.run.resources.insert(INSIGHT.to_string(), v);
 }
 
-/// What a new timeline starts with: `timeline_carry` × the record.
+/// What a new timeline starts with: `timeline_carry` × the record × its wave bonus.
 pub fn carry_due(r: &Rules, g: &GameState) -> Fx {
-    carry_for(r, record(g))
+    carry_for(r, &record(r, g))
 }
 
-/// `timeline_carry` × an Insight record.
-pub fn carry_for(r: &Rules, record: Fx) -> Fx {
-    record * r.p.cortex.timeline_carry
+/// `timeline_carry` × an Insight record × its wave bonus (324).
+pub fn carry_for(r: &Rules, record: &super::timeline::Record) -> Fx {
+    record.value * r.p.cortex.timeline_carry * record.bonus
 }

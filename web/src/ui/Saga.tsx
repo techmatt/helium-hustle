@@ -13,6 +13,7 @@ import { Chip } from './icons';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
 import { useRetireHover } from './retireHover';
+import { bonusText, recordSource } from './timelineData';
 
 /** The tag on every draft panel's header. */
 function Draft() {
@@ -138,10 +139,16 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
         </p>
       )}
       <h3>What passes down</h3>
+      <p data-testid="timeline-summary-wave-bonus">
+        Timeline {e.number} won {sum.waves === 1 ? '1 arrival wave' : `${sum.waves} arrival waves`}: its records count {bonusText(sum.wave_bonus)}{' '}
+        ({sum.waves === 1 ? '1 wave' : `${sum.waves} waves`}). Each record is the timeline whose effect times its bonus is best.
+      </p>
       <table class="grid-table kv" data-testid="timeline-summary-records">
         <tbody>
           <tr>
-            <td>Credits paid (best timeline's credits)</td>
+            <td>
+              Credits paid (credits record: {recordSource(sum.after.credits)})
+            </td>
             <td class="num">
               {modText(sum.after.credit_mult)}
               {sum.after.credit_mult !== sum.before.credit_mult && <span class="pos"> (was {modText(sum.before.credit_mult)})</span>}
@@ -151,23 +158,29 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
             const b = sum.before.axes[i];
             return (
               <tr key={a.axis}>
-                <td>{capitalize(a.axis)} record rank: what funding another axis takes from it</td>
+                <td>
+                  {capitalize(a.axis)} record rank: what funding another axis takes from it{a.rank > 0 && ` (${recordSource(a.invested)})`}
+                </td>
                 <td class="num">
                   rank {a.rank}, {modText(a.cross_factor)}
-                  {b && b.rank !== a.rank && <span class="pos"> (was rank {b.rank})</span>}
+                  {b && b.cross_factor !== a.cross_factor && <span class="pos"> (was {modText(b.cross_factor)})</span>}
                 </td>
               </tr>
             );
           })}
           <tr>
-            <td>Earth Tech control a new timeline starts with (best timeline's {num(sum.after.earth_tech)} Earth Tech made)</td>
+            <td>
+              Earth Tech control a new timeline starts with ({num(sum.after.earth_tech.value)} Earth Tech made: {recordSource(sum.after.earth_tech)})
+            </td>
             <td class="num">
               {(Number(sum.after.focus_base) * 100).toFixed(2)}%
               {sum.after.focus_base !== sum.before.focus_base && <span class="pos"> (was {(Number(sum.before.focus_base) * 100).toFixed(2)}%)</span>}
             </td>
           </tr>
           <tr>
-            <td>Insight a new timeline starts with ({Math.round(100 * Number(sum.after.insight_carry))}% of the best timeline's)</td>
+            <td>
+              Insight a new timeline starts with ({Math.round(100 * Number(sum.after.insight_carry))}% of the Insight record's {num(sum.after.insight.value)}: {recordSource(sum.after.insight)})
+            </td>
             <td class="num">
               {num(sum.after.insight_start)}
               {sum.after.insight_start !== sum.before.insight_start && <span class="pos"> (was {num(sum.before.insight_start)})</span>}
@@ -175,7 +188,7 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
           </tr>
         </tbody>
       </table>
-      {sum.after.credit_mult === sum.before.credit_mult && sum.after.insight_start === sum.before.insight_start && sum.after.focus_base === sum.before.focus_base && sum.after.axes.every((a, i) => a.rank === sum.before.axes[i]?.rank) && (
+      {sum.after.credit_mult === sum.before.credit_mult && sum.after.insight_start === sum.before.insight_start && sum.after.focus_base === sum.before.focus_base && sum.after.axes.every((a, i) => a.cross_factor === sum.before.axes[i]?.cross_factor) && (
         <p class="muted" data-testid="timeline-summary-same">
           <PanelLine id="timeline.summary_same" />
         </p>

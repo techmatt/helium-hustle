@@ -217,7 +217,8 @@ try {
   check(!(await exists('[data-testid="tl-act1"]')), 'no Act 1 band in a later timeline');
   const passes = (await text('[data-testid="tl-passes"]')) ?? '';
   console.log(`what passes down: ${passes}`);
-  check(/Your best timeline earned .* credits: every new timeline gets ×\d/.test(passes), 'what passes down, in plain words');
+  // 324: each record names its source timeline and wave bonus.
+  check(/Your credits record is Timeline \d+'s .* credits.*: every new timeline gets ×\d/.test(passes), 'what passes down, in plain words');
   const past = (await text('[data-testid="tl-past"]')) ?? '';
   check(/Timeline 1/.test(past) && /(fell to wave \d+|won at wave \d+), 22\d\d/.test(past), `past timelines with their outcome: ${past.slice(0, 80)}`);
   check(!(await exists('[data-testid="tl-compare-bar"]')), 'Compare off by default');

@@ -33,9 +33,9 @@ day's last step (`timeline::tick`, before the calendar moves):
   `focus_share` of its passive, pooled and split evenly across the checked open passive
   tracks (a ticked Fringe takes none of it). `focus_share`
   (**Earth Tech control**, Matt 246) has two sources, at most 1 together: the **Earth Tech
-  record's base**, `record_focus_max × E / (E + record_focus_half)`, `E` the most Earth Tech
-  made in one ended timeline ([timeline.md](timeline.md), *Timeline records*; 0 in timeline
-  1), and `focus_per_rank` per positive ideology rank, summed over the three axes (a negative
+  record's base**, `record_focus_max × E / (E + record_focus_half)` × its timeline's wave
+  bonus, `E` the Earth Tech made in the record's ended timeline
+  ([timeline-records.md](timeline-records.md); 0 in timeline 1), and `focus_per_rank` per positive ideology rank, summed over the three axes (a negative
   rank gives nothing). Nothing checked: Focus redirects nothing and passive stays even.
 - **Project grants** (248): each completed project's `earth_tech_per_day` reward adds its
   amount (times completions) to its track while the track is open: the Fringe Institute's,
