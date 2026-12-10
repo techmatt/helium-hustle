@@ -953,12 +953,15 @@ pub fn else_indent(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Optio
     let lines: Vec<&str> = text.split('\n').collect();
     let at = *lines.get(cursor)?;
     let lead = |l: &str| l.len() - l.trim_start().len();
+    // Indents compare by width as `Levels` reads them (a tab is 2), not by bytes (322).
+    let width =
+        |l: &str| -> usize { l.chars().take_while(|c| c.is_whitespace()).map(|c| if c == '\t' { 2 } else { 1 }).sum() };
     let next = lines[cursor + 1..].iter().find(|l| !l.trim().is_empty());
     let before = parse(r, g, text).entries;
     let mut indent = at[..lead(at)].to_string();
     loop {
         // An else never takes body lines below the cursor into its own.
-        if next.is_none_or(|l| lead(l) <= indent.len()) {
+        if next.is_none_or(|l| width(l) <= width(&indent)) {
             let mut with = lines.clone();
             let line = format!("{indent}else");
             with.insert(cursor + 1, &line);
@@ -976,7 +979,8 @@ pub fn else_indent(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Optio
         if indent.is_empty() {
             return None;
         }
-        indent.truncate(indent.len().saturating_sub(2).min(indent.len() - 1));
+        // One whitespace character back at a time: every shallower indent is tried.
+        indent.pop();
     }
 }
 

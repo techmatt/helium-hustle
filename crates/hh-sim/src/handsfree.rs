@@ -672,6 +672,17 @@ impl Watch for Watcher {
     fn acted(&mut self, p: &mut Player, agent: &dyn Agent) {
         self.chron.acted(p, agent)
     }
+    /// A run the player retired at a look ends between ticks, so `tick` never sees its run
+    /// number change: its trace line goes here (322), never forced.
+    fn retired(&mut self, p: &mut Player) {
+        let on = self.granted.is_some() || (self.reference && act2(p.state()));
+        if let Some(tr) = self.trace.as_mut().filter(|_| on) {
+            let line = std::mem::take(&mut tr.1);
+            if !line.is_empty() {
+                tr.0.push(line);
+            }
+        }
+    }
     fn tick(&mut self, s: &mut Session) -> Result<(), String> {
         self.hand_over_now(s)?;
         // Act 2 under way: the set handed over, or the yardstick past Act 1.
@@ -1146,7 +1157,13 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
         match a.as_str() {
             "--seed" => (seeds, seeds_given) = (vec![num(&val()?)?], true),
             "--seeds" => (seeds, seeds_given) = (val()?.split(',').map(num).collect::<Result<_, _>>()?, true),
-            "--timelines" => want = num(&val()?)? as u32,
+            // 0 played nothing and scored every seed 1, a timeline-1 win (322).
+            "--timelines" => {
+                want = u32::try_from(num(&val()?)?)
+                    .ok()
+                    .filter(|&w| w >= 1)
+                    .ok_or_else(|| Fail::Usage(format!("{a}: 1 or more")))?
+            }
             "--threads" => (threads, threads_given) = (num(&val()?)?.max(1) as usize, true),
             "--programs" => dir = val()?,
             "--quiet" => quiet = true,

@@ -114,6 +114,8 @@ export interface BuildingView {
   ideology: string | null;
   owned: number;
   active: number;
+  /** Of the active copies, those ATLAS's Lunar fracking holds off (they don't run). */
+  fracked: number;
   /** Active copies whose upkeep the last pass paid: the ones giving effects. */
   working: number;
   bonus: number;
@@ -1622,8 +1624,8 @@ export interface SwarmView {
   ship_tech_parts: Part[];
   /** Human ships' combat strength: the battle config's times ship tech. */
   combat_strength: Fx;
-  /** Earth's fleet strength estimate and the arrival's first wave's at today's intel (258:
-   * counters and pairs ignored). */
+  /** Earth's fleet strength estimate and the arrival's first wave's at today's intel (258;
+   * each ship's times its type's fitted worth, 319). */
   fleet_strength: Fx;
   wave1_strength: Fx;
   /** Intel the Swarm Jammer takes a day (0 unless complete). */

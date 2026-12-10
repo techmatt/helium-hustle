@@ -8,7 +8,7 @@
 
 import type { ComponentChildren } from 'preact';
 import { useEffect } from 'preact/hooks';
-import { calendarDateText, dateText, held, perDay } from '../format';
+import { boredomRate, calendarDateText, dateText, held } from '../format';
 import { isFrozen, store, togglePause, type Store } from '../store';
 import { BoredomBar, RateCell } from './common';
 import { Chip } from './icons';
@@ -99,7 +99,7 @@ function StatusStrip({ s }: { s: Store }) {
         <span class="status-label">Boredom</span>
         <BoredomBar v={v} />
         {/* Its daily rate, as the status bar shows it (Act 1's plain number, 288). */}
-        {!v.retires_next && <span class="muted" data-testid="strip-boredom-rate"> {perDay(v.resources.find((r) => r.id === 'boredom')?.per_day ?? '0', 2)}</span>}
+        {!v.retires_next && <span class="muted" data-testid="strip-boredom-rate"> {boredomRate(v.resources.find((r) => r.id === 'boredom')?.per_day ?? '0')}</span>}
       </span>
       {STRIP_RESOURCES.flatMap((id) => v.resources.filter((r) => r.id === id && r.visible)).map((r) => (
         <span key={r.id} class="takeover-res" data-strip-res={r.id} {...tip(r.name)}>

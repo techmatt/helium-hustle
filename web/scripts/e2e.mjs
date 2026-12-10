@@ -749,7 +749,7 @@ async function textEditor() {
   check(b1.length === entries(p1), `the block editor keeps every line: ${b1.length} of ${entries(p1)}`);
   const unparsed = b1.filter((l) => l.op === 'unparsed');
   check(unparsed.length === 1 && /frobnicate/.test(unparsed[0].why), `the junk line is an unparsed row with its reason: ${JSON.stringify(unparsed)}`);
-  check(b1.filter((l) => l.locked).length === 1 && b1.some((l) => l.locked && /locked this run/.test(l.why)), `the locked line is dimmed, saying why: ${JSON.stringify(b1.filter((l) => l.locked))}`);
+  check(b1.filter((l) => l.locked).length === 1 && b1.some((l) => l.locked && /^Fuel Cell Array isn't unlocked this run$/.test(l.why)), `the locked line is dimmed, saying why: ${JSON.stringify(b1.filter((l) => l.locked))}`);
   check(b1.filter((l) => l.op === 'note').length === 1, 'the # line is a note row');
   await openText();
   await sleep(200);
@@ -812,7 +812,7 @@ async function textEditor() {
   await click(`[data-testid="loadout-load-${slot}"]`);
   await sleep(100);
   const b2 = await block();
-  await checkAct(b2.length === entries(p1) && b2.some((l) => l.op === 'unparsed') && b2.some((l) => l.locked && /locked this run/.test(l.why)),
+  await checkAct(b2.length === entries(p1) && b2.some((l) => l.op === 'unparsed') && b2.some((l) => l.locked && /^Fuel Cell Array isn't unlocked this run$/.test(l.why)),
     `the loadout loads every line in the new run, unparsed and locked ones kept: ${b2.length} lines, ${b2.filter((l) => l.locked).length} locked`);
   await click('[data-testid="loadout-load"]');
   await click(`[data-testid="loadout-delete-${slot}"]`);
@@ -1075,9 +1075,14 @@ async function storyView() {
   /** The active beat's number in Act 1's chain (1-based). */
   const n = ACT1.indexOf(at) + 1;
   // The autopilot never buys Programming (091): the program shows, the Programs tile doesn't.
+  // But the steps above switch Cheats on, and on they own every programming unlock (293), so
+  // the tile follows them.
+  const tileShown = await exists('.nav-tile[data-nav="programs"]');
+  const programShown = await exists('[data-testid="programs"]');
+  const cheatsOn = await evaluate(`localStorage.getItem('hh.cheats') !== '0'`);
   check(
-    !(await exists('.nav-tile[data-nav="programs"]')) && (await exists('[data-testid="programs"]')),
-    'after the autopilot the right-column program shows and the Programs tile does not',
+    tileShown === cheatsOn && programShown,
+    `after the autopilot the right-column program shows, the Programs tile only with Cheats on (program ${programShown}, tile ${tileShown}, cheats ${cheatsOn})`,
   );
   await panel('story');
   await sleep(300);

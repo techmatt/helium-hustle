@@ -158,7 +158,7 @@ Load checks: one gain per octave with a positive sum, each `*_min` at most its `
   engine takes the data.
 - Conflict: the Arbitrage Engine's content effect says `spec_decay` 2.0; `game_config` and the
   handoff say a flat 0.04 per engine per pool. The engine uses a flat amount per engine per
-  pool, 1 since Matt's 162 ruling (`arbitrage_decay_per_engine`); the content effect is only
+  pool (Matt's 162 ruling; `arbitrage_decay_per_engine`, now 5); the content effect is only
   a marker.
 - Conflict: the data has `speculator_bleedover_*` params; the handoffs removed bleedover for
   per-good pools. Not ported.

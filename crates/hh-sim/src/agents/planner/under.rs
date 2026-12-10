@@ -463,9 +463,8 @@ impl Brain {
         // The phase and the engine's escalation past the last phase (1 before it) on
         // boredom's clock (the run's days less Sandbox's), shifted by the projected run day.
         let clock = hh_core::modules::boredom::clock(&s.state) as i64 - v.day as i64;
-        let phase = |d: i64| {
-            days.iter().rposition(|&x| x <= clock + d).and_then(|i| rates.get(i)).copied().unwrap_or(Fx::ONE)
-        };
+        let phase =
+            |d: i64| days.iter().rposition(|&x| x <= clock + d).and_then(|i| rates.get(i)).copied().unwrap_or(Fx::ONE);
         let esc = |d: i64| hh_core::modules::boredom::escalation(&s.rules, (clock + d).max(0) as u64);
         let now = phase(v.day as i64);
         let started = hh_core::modules::boredom::started(&s.state);

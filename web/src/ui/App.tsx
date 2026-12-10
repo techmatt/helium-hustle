@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { SPEEDS, type Speed } from '../clock';
-import { calendarDateText, capitalize, dateText, delta, mult, num, perDay, runDateText, signed, yearOf } from '../format';
+import { boredomRate, calendarDateText, capitalize, dateText, delta, held, mult, num, perDay, runDateText, signed, yearOf } from '../format';
 import {
   arrivalBattleDone,
   clickingThrough,
@@ -275,6 +275,9 @@ function StatusBar({ s }: { s: Store }) {
   const v = s.view;
   const energy = v.resources.find((r) => r.id === 'energy');
   const bored = v.resources.find((r) => r.id === 'boredom');
+  // A forced retirement's summary up: the backdrop is its last day, just under the cap, but
+  // boredom reached it (the bar full, "at the cap").
+  const forcedUp = !!s.summary?.forced && v.boredom.cap !== null;
   // "2125, day 354" as [whole, year, ", day 354"].
   const shown = calendarShown(v);
   const date = v.saga.timeline ? /^(\d+)(.*)$/.exec(calendarDateText(v.saga.timeline.day, v.saga.start_year, v.saga.days_per_year)) : null;
@@ -314,27 +317,29 @@ function StatusBar({ s }: { s: Store }) {
         </span>
       )}
       <span class="status-label">Boredom</span>
-      <BoredomBar v={v} />
+      <BoredomBar v={v} full={forcedUp} />
       <span class="status-rate">
         {/* The day that retires the run has no rate to show: say what comes. */}
         {/* In Act 1 (no cap, 288) the only retirement is the Telescope's, which the act
             scene tells. */}
-        {/* Under a forced retirement's summary the bar is already full: "at the cap" (292). */}
-        {v.retires_next ? (
+        {/* Under a forced retirement's summary the bar is full: "at the cap" (292). */}
+        {forcedUp ? (
+          <span class="neg">at the cap</span>
+        ) : v.retires_next ? (
           v.boredom.cap === null ? (
             '—'
           ) : (
             <span class="neg">{Number(v.boredom.amount) >= Number(v.boredom.cap) ? 'at the cap' : 'cap tomorrow'}</span>
           )
         ) : (
-          perDay(bored?.per_day ?? '0', 2)
+          boredomRate(bored?.per_day ?? '0')
         )}
       </span>
       <span class="status-label">Energy</span>
       <Bar
         frac={Number(energy?.amount ?? 0) / Number(energy?.cap ?? 1)}
         tone="blue"
-        label={`${num(energy?.amount ?? '0')} / ${num(energy?.cap ?? '0')}`}
+        label={`${held(energy?.amount ?? '0')} / ${num(energy?.cap ?? '0')}`}
       />
       <span class="status-rate" data-testid="energy-rate">
         {/* Short or plain: Energy at its cap is spare power, not news, so no "capped" here

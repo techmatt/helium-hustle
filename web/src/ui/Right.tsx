@@ -411,7 +411,7 @@ function describe(v: View, a: Activity): ComponentChildren {
     case 'speculator_burst':
       return (
         <>
-          Speculator surge: {num(a.amount ?? '0')} speculators target <ResChip v={v} id={a.id} /> {name(v, a.id)}
+          Speculator burst: {num(a.amount ?? '0')} speculators target <ResChip v={v} id={a.id} /> {name(v, a.id)}
           {Number(a.quantity ?? '0') > 0 && <>, {num(a.quantity ?? '0')} more spill onto the other markets</>}
         </>
       );

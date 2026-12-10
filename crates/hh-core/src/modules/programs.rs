@@ -246,6 +246,10 @@ pub fn edit_program(
             g.run.today.lines.insert(program, moved);
         }
     }
+    // Today's loop mark (the tab's ↻) follows its `while` line, or goes with it (322).
+    if let Some(t) = g.run.today.steps.get_mut(&program) {
+        t.looped = t.looped.and_then(|w| to.get(&w).copied());
+    }
     let prefix = format!("program:{program}:");
     let mine: Vec<String> = g.run.today.shorts.keys().filter(|k| k.starts_with(&prefix)).cloned().collect();
     let mut moved = Vec::new();
@@ -444,7 +448,10 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                 return Err(format!("unknown command {command:?}"));
             }
             if *count == 0 {
-                return Err(format!("{command} runs 0 times"));
+                return Err(format!(
+                    "{} runs 0 times",
+                    c.command(command).map_or(command.as_str(), |x| x.name.as_str())
+                ));
             }
         }
         Op::Build { building, up_to } => {
@@ -452,7 +459,10 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                 return Err(format!("unknown building {building:?}"));
             }
             if *up_to == Some(0) {
-                return Err(format!("build {building} up to 0"));
+                return Err(format!(
+                    "build {} up to 0",
+                    c.building(building).map_or(building.as_str(), |b| b.name.as_str())
+                ));
             }
         }
         Op::BuyLand {} => {}
@@ -508,7 +518,7 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         // 311: `while` opens with `if` (Conditional Logic), and reads as it does.
         Op::If { when } | Op::While { when } => {
             if !if_unlocked(g) {
-                return Some("if isn't open yet (Conditional Logic)".to_string());
+                return Some(BLOCKS_LOCKED.to_string());
             }
             let clauses = || std::iter::once(&when.first).chain(when.rest.as_ref().map(|j| &j.clause));
             if clauses().any(|cl| cl.reading.researched()) && !super::research::opens_program_readings(g) {
@@ -520,7 +530,7 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
             None
         }
         // Open whenever `if` is: no unlock of its own.
-        Op::Else {} => (!if_unlocked(g)).then(|| "if isn't open yet (Conditional Logic)".to_string()),
+        Op::Else {} => (!if_unlocked(g)).then(|| BLOCKS_LOCKED.to_string()),
         Op::Build { building, .. } | Op::Act { verb: Verb::Run, target: Some(building), .. } => c
             .building(building)
             .filter(|b| !super::economy::unlocked(g, b))
@@ -592,7 +602,10 @@ fn check_act(
     // The verb as the player writes it (`assign processors`), not its Rust name.
     let what = verb_words(verb);
     if !target_ok {
-        return Err(format!("{what}: no such target {target:?}"));
+        return Err(match target {
+            Some(t) => format!("{what}: no such target {t:?}"),
+            None => format!("{what} needs a target"),
+        });
     }
     // Only a building that can be switched off (269: one with upkeep).
     if let (Verb::Run, Some(b)) = (verb, target.and_then(|t| c.building(t))) {
@@ -647,6 +660,9 @@ pub fn verb_words(verb: Verb) -> String {
 /// program.
 pub const BOOTSTRAP_FLAG: &str = "bootstrap";
 
+/// Why an `if`, `else` or `while` line waits (322: "if isn't open yet" read on all three).
+const BLOCKS_LOCKED: &str = "if, else and while open with Conditional Logic";
+
 /// Why a Bootstrap line is locked before it.
 pub const BOOTSTRAP_LOCKED: &str = "needs Bootstrap (Fringe row 4's project)";
 
@@ -665,6 +681,9 @@ fn put_entries(g: &mut GameState, program: u32, entries: &[Entry]) -> Result<(),
     p.repeats.clear();
     // Today's line outcomes named the old lines.
     g.run.today.lines.remove(&program);
+    if let Some(t) = g.run.today.steps.get_mut(&program) {
+        t.looped = None;
+    }
     let prefix = format!("program:{program}:");
     g.run.today.shorts.retain(|k, _| !k.starts_with(&prefix));
     Ok(())

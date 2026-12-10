@@ -240,7 +240,9 @@ export class FieldRenderer {
     for (const u of units) at.set(u.id, this.pos(u.id, now)!);
     // 319: engine trails, glowing (additive), under everything that moves.
     ctx.globalCompositeOperation = 'lighter';
-    for (const u of units) this.drawTrail(ctx, u, at.get(u.id)!, px);
+    // No tick for a while (the fight settled, or it's paused): every unit is at rest.
+    const still = now - this.tickAt > this.tickMs * 1.5;
+    for (const u of units) this.drawTrail(ctx, u, at.get(u.id)!, px, still);
     for (const e of this.effects) if (e.t !== 'boom' && e.t !== 'spawn' && e.t !== 'repair') this.drawShot(ctx, e, now, px);
     ctx.globalCompositeOperation = 'source-over';
     for (const e of this.effects) if (e.t === 'repair') this.drawShot(ctx, e, now, px);
@@ -291,8 +293,9 @@ export class FieldRenderer {
   }
 
   /** 319: a unit's engine trail, its recent places fading behind it, and a glow at its
-   * engines while it moves; a unit at rest lets its trail shrink away. */
-  private drawTrail(ctx: CanvasRenderingContext2D, u: U, p: Pt, px: number): void {
+   * engines while it moves; a unit at rest (or every unit, `still`: no ticks are coming)
+   * lets its trail shrink away. */
+  private drawTrail(ctx: CanvasRenderingContext2D, u: U, p: Pt, px: number, still: boolean): void {
     const def = DEFS[u.def];
     const kind = def.id === 'drone' ? 'drone' : def.big ? 'big' : 'small';
     let tr = this.trails.get(u.id);
@@ -301,7 +304,9 @@ export class FieldRenderer {
       this.trails.set(u.id, tr);
     }
     const last = tr[tr.length - 1];
-    if (Math.hypot(p.x - last.x, p.y - last.y) > 2.5 * px) {
+    if (still) {
+      if (tr.length > 1) tr.shift();
+    } else if (Math.hypot(p.x - last.x, p.y - last.y) > 2.5 * px) {
       tr.push(p);
       if (tr.length > TRAIL_LEN[kind]) tr.shift();
     } else if (tr.length > 1) {
@@ -321,7 +326,11 @@ export class FieldRenderer {
       ctx.lineWidth = Math.max(px, base * k);
       line(ctx, tr[i - 1], i === tr.length - 1 ? p : tr[i]);
     }
-    // The engines' glow, behind the hull.
+    // The engines' glow, behind the hull (none once no ticks are coming).
+    if (still) {
+      ctx.globalAlpha = 1;
+      return;
+    }
     const f = this.face.get(u.id) ?? 0;
     const back = { x: p.x - Math.cos(f) * s * 0.85, y: p.y - Math.sin(f) * s * 0.85 };
     ctx.globalAlpha = def.human ? 0.55 : 0.4;

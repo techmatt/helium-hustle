@@ -230,6 +230,7 @@ pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingVie
                 ideology: b.ideology.as_deref(),
                 owned: h.owned,
                 active: h.active,
+                fracked: h.fracked.min(h.active),
                 working: g.working(&b.id),
                 bonus: h.bonus,
                 max_count: b.max_count,

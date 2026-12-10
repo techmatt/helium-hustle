@@ -144,8 +144,9 @@ export function Ideologies({ s }: { s: Store }) {
         const lo = Number(a.rank_score);
         const hi = Number(a.next_rank_score);
         const sc = Math.abs(Number(a.score));
-        // Below rank 1 either way the rank is 0: the score's sign says which way it heads.
-        const down = Number(a.score) < 0;
+        // Below rank 1 either way the rank is 0: the score's sign says which way it heads, as
+        // shown (a score showing 0 doesn't read "0/−39").
+        const down = signed(a.score).startsWith('−');
         const mine = effects.filter((e) => e.axis === a.axis);
         const line = a.rank === 0 || mine.length === 0 ? panelText('ideologies.no_effect') : cardLine(mine);
         // Each axis a bold card (117): its emblem fills the left edge (a 160 px slot: the

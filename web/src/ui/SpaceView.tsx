@@ -17,7 +17,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { Part, ScoutView, SwarmView, View } from '../engine';
-import { mult, num, small, span, yearOf } from '../format';
+import { alertPercent, mult, num, small, span, yearOf } from '../format';
 import { arrivalBattleDone, clickingThrough, waveBattleDone, type Store } from '../store';
 import { Bar, PanelLine, navShown } from './common';
 import { ArrivalBattle } from './ArrivalBattle';
@@ -208,8 +208,9 @@ function Countdown({ sw, v }: { sw: SwarmView; v: View }) {
       id="countdown"
       side="swarm"
       title="Countdown"
-      big={v.saga.days_left != null ? num(v.saga.days_left / sw.days_per_year, 1) : '—'}
-      unit="years until arrival"
+      // As the begun branch: "18 days" at the end, never "0 years".
+      big={v.saga.days_left != null ? span(v.saga.days_left, sw.days_per_year) : '—'}
+      unit="until arrival"
       sentence={
         <span data-testid="space-arrival-clock">
           {year(sw, v, sw.day)}; the swarm arrives in {v.saga.arrival_year}.
@@ -221,7 +222,7 @@ function Countdown({ sw, v }: { sw: SwarmView; v: View }) {
 }
 
 function Concern({ sw }: { sw: SwarmView }) {
-  const pct = Math.round(Number(sw.concern_fill) * 100);
+  const pct = alertPercent(sw.concern_fill);
   if (sw.concern_since === null)
     return (
       <Card id="concern" side="earth" title="Alert level" term="alert" big="—" sentence="Earth isn't worried yet: the alert level starts with the first scout." />
@@ -233,10 +234,10 @@ function Concern({ sw }: { sw: SwarmView }) {
       side="earth"
       title="Alert level"
       term="alert"
-      big={`${pct}%`}
+      big={pct}
       sentence={
         <>
-          The shipyards run at <b>{pct}%</b> of their output.
+          The shipyards run at <b>{pct}</b> of their output.
         </>
       }
       more={
@@ -281,7 +282,7 @@ function Production({ sw }: { sw: SwarmView }) {
             It grows <b>{num(sw.production_growth_per_year, 1)}</b> a year by the calendar.
           </div>
           <div class="muted">
-            Times the alert level ({Math.round(Number(sw.concern_fill) * 100)}%): {num(sw.output_per_year, 0)} a year go to the shipyards. Industry's track
+            Times the alert level ({alertPercent(sw.concern_fill)}): {num(sw.output_per_year, 0)} a year go to the shipyards. Industry's track
             passive, Total Mobilization, the launches and a Cortex talent multiply it at once.
           </div>
         </>
@@ -317,7 +318,7 @@ function Shipyards({ sw }: { sw: SwarmView }) {
               {num(sw.next_ship_per_day, 1)}, after the ships already building take theirs.
             </div>
           )}
-          {hurt > 0 && <div class="muted">{hurt} ships mending after the last wave.</div>}
+          {hurt > 0 && <div class="muted">{hurt} {hurt === 1 ? 'ship' : 'ships'} mending after the last wave.</div>}
           <div class="muted">The ships pick their targets themselves and fight only where they are.</div>
         </>
       }
@@ -368,9 +369,9 @@ function Matchup({ sw }: { sw: SwarmView }) {
       title="Strength matchup"
       term="fleet"
       big={
-        // 258: the fleet strength estimate (each ship's hull and fire; counters and pairs
-        // ignored) against the arrival's first wave at today's intel.
-        <span {...tip("An estimate: each ship's hull and fire, counters and pairs ignored")}>
+        // 258: the fleet strength estimate (each ship's √(hull × fire) times its type's fitted
+        // worth, 319) against the arrival's first wave at today's intel.
+        <span {...tip("An estimate: each ship's hull and fire, times its type's measured worth")}>
           <span class="space-earth-text" data-testid="space-fleet-strength">
             Our fleet {num(sw.fleet_strength, 0)}
           </span>
@@ -390,8 +391,9 @@ function Matchup({ sw }: { sw: SwarmView }) {
       more={
         <>
           <div class="muted">
-            Strength is an estimate: each ship's hull times its fire, square-rooted and summed, at its side's multiplier;
-            counters and pairs are ignored. Wave 1's grows with intel.
+            Strength is an estimate: each ship's √(hull × fire) times its type's measured worth (which folds in
+            counters, reach and pairs), summed at its side's multiplier; a wave's is times its threat. Wave 1's grows
+            with intel.
           </div>
           <div class="space-earth-text" data-testid="space-ship-tech">
             Our ships: combat strength {mult(sw.combat_strength)}, Earth's base times ship tech (Aerospace track) {mult(sw.ship_tech)}
@@ -427,7 +429,7 @@ function ScoutRow({ sw, s }: { sw: SwarmView; s: ScoutView }) {
   const status = darting ? 'darting' : s.ships_here > 0 ? `${s.ships_here} fighting` : s.hunters > 0 ? `${s.hunters} on the way` : 'unopposed';
   const hover = [
     `Wave ${s.wave}.`,
-    s.ships_here > 0 ? `${s.ships_here} warships fighting it: ${small(s.damage_per_day, 2)} hull a day.` : 'No warship fighting it now.',
+    s.ships_here > 0 ? `${s.ships_here} ${s.ships_here === 1 ? 'warship' : 'warships'} fighting it: ${small(s.damage_per_day, 2)} hull a day.` : 'No warship fighting it now.',
   ].join(' ');
   return (
     <div class="space-scout" data-testid={`space-scout-${s.number}`} {...tip(hover)}>

@@ -89,10 +89,29 @@ export function perDay(x: Fx | number, digits = 1): string {
   return `${n < 0 ? '−' : '+'}${shown}/day`;
 }
 
+/** The alert level's fill as a percent to one place, a trailing .0 dropped ("37.5%",
+ * "40%"): the shipyards' output is the exact fill, so a whole-percent figure didn't
+ * multiply out (Space view). */
+export function alertPercent(fill: Fx | number): string {
+  return `${num(Number(fill) * 100, 1)}%`;
+}
+
+/** Boredom's amount, the one format everywhere it shows (the Resources panel, the status
+ * bar, the takeover strip): `num`'s, so the panel and the bar never disagree. */
+export function boredomAmount(x: Fx | number): string {
+  return num(x);
+}
+
+/** Boredom's rate, the one format everywhere it shows: two decimals (its growth is small;
+ * at one, +0.01/day read "0/day"). */
+export function boredomRate(x: Fx | number): string {
+  return perDay(x, 2);
+}
+
 /** An event's mechanics text (`effect`) with its `{rate}` filled as the Stats panel shows
  * boredom growth. */
 export function fillRate(text: string, rate?: Fx | null): string {
-  return rate == null ? text : text.replaceAll('{rate}', perDay(rate, 2));
+  return rate == null ? text : text.replaceAll('{rate}', boredomRate(rate));
 }
 
 /** A multiplier: "×1.05". */

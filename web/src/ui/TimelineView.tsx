@@ -83,7 +83,7 @@ export function TimelineView({ s }: { s: Store }) {
   const showCompare = compare && d.best !== null;
   return (
     <div class="xv tl-view" data-view="timeline">
-      <Header d={d} preview={preview} canRetire={s.view.can_retire} />
+      <Header d={d} preview={preview} canRetire={s.view.can_retire} run={s.view.run} />
       {/* 258: the rule the Countdown modal used to state, in the view it concerns. */}
       <p class="muted tl-intro" data-testid="tl-intro">
         <PanelLine id="timeline.intro" vars={{ years: `${num(s.view.saga.retire_years)} years` }} />
@@ -125,12 +125,15 @@ export function TimelineView({ s }: { s: Store }) {
   );
 }
 
-function Header({ d, preview, canRetire }: { d: TimelineData; preview: boolean; canRetire: boolean }) {
-  const [confirming, setConfirming] = useState(false);
+function Header({ d, preview, canRetire, run }: { d: TimelineData; preview: boolean; canRetire: boolean; run: number }) {
+  // The run the confirm was opened in (as Retirement.tsx): a run that ended meanwhile drops
+  // it, so a stale "Yes, retire" can't end the next run with one click.
+  const [confirmRun, setConfirmRun] = useState<number | null>(null);
+  const confirming = confirmRun === run;
   useRetireHoverCleared();
   // The button under the pointer is replaced, and no mouseleave fires: clear the preview.
   const confirm = (on: boolean) => {
-    setConfirming(on);
+    setConfirmRun(on ? run : null);
     setRetireHover(false);
   };
   const parts = headerParts(d, preview);
@@ -158,7 +161,7 @@ function Header({ d, preview, canRetire }: { d: TimelineData; preview: boolean; 
             disabled={!able}
             {...retireHoverProps}
             onClick={() => {
-              setConfirming(false);
+              setConfirmRun(null);
               setRetireHover(false);
               act({ type: 'retire' });
             }}

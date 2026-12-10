@@ -84,7 +84,8 @@ function GroupItem({ it, insert }: { it: Instruction; insert: (line: string) => 
         type="button"
         class="ins-item"
         data-instruction={chosen.text}
-        {...tip('Insert below the cursor')}
+        // The line whole: a long one ends in an ellipsis (style.css, .ins-grouped).
+        {...tip(`Insert below the cursor: ${chosen.text}`)}
         onMouseDown={(ev) => ev.preventDefault()}
         onClick={() => insert(chosen.text)}
       >

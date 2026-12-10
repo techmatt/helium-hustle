@@ -72,6 +72,43 @@ fn a_while_checks_after_each_step_and_goes_round_from_its_bodys_end() {
 }
 
 #[test]
+fn a_while_checked_again_in_its_body_shows_that_check_today() {
+    // 322: the gutter read "not run" on a `while` whose body looped all day.
+    let r = rules();
+    let mut g = logic_open(&r);
+    put(&r, &mut g, vec![wh(rich()), idle(1).indent(), idle(1)]);
+    day(&r, &mut g, true);
+    day(&r, &mut g, true);
+    // Went round: its condition held at the body's end.
+    assert_eq!(outcomes(&g)[0], Some(O::True));
+    // Turned false after a body step: out, and the while reads false today.
+    day(&r, &mut g, false);
+    assert_eq!(at(&g), (2, 0));
+    assert_eq!(outcomes(&g)[0], Some(O::False));
+}
+
+#[test]
+fn the_loop_mark_follows_its_while_through_an_edit() {
+    // 322: the tab's ↻ kept a pre-edit line index.
+    let r = rules();
+    let mut g = logic_open(&r);
+    put(&r, &mut g, vec![wh(rich()), idle(1).indent(), idle(1).indent()]);
+    for _ in 0..3 {
+        day(&r, &mut g, true);
+    }
+    assert_eq!(r.view(&g).programs[0].status.clone().unwrap().looping, Some(0));
+    let mut entries = g.run.programs[0].entries.clone();
+    entries.insert(0, idle(1));
+    let from = vec![None, Some(0), Some(1), Some(2)];
+    r.apply(&mut g, &Action::EditProgram { program: 0, entries, from }).unwrap();
+    assert_eq!(g.run.today.steps[&0].looped, Some(1), "moved with its line");
+    // Its line gone, the mark goes with it.
+    let entries = vec![idle(1), idle(1)];
+    r.apply(&mut g, &Action::EditProgram { program: 0, entries, from: vec![Some(0), Some(2)] }).unwrap();
+    assert_eq!(g.run.today.steps[&0].looped, None);
+}
+
+#[test]
 fn a_repeat_in_a_while_is_checked_after_each_run() {
     let r = rules();
     let mut g = logic_open(&r);

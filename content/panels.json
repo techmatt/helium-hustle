@@ -50,7 +50,7 @@
   {"id": "space.no_scout", "place": "Space view, before any scout this timeline", "text": "No scout has come this timeline."},
   {"id": "space.intel", "place": "Space view, under the swarm's intel bar", "text": "+{per_day} a day: each scout here adds to it. A fall resets it.", "vars": ["per_day"]},
   {"id": "space.between_waves", "place": "Space view, under the battle's status while it runs", "text": "No retirement now. Between waves every ship mends its whole hull in {repair}; the waves come {gap} apart. Earth falls if its fleet is wiped out; the Resonator comes in wave {waves}.", "vars": ["repair", "gap", "waves"]},
-  {"id": "cortex.help", "place": "Cortex view, below the tree, until a click says something else", "text": "Left-click adds a point (at once while one is free now), right-click takes one back, free: a removal works until your next retirement. Every talent’s effect is a placeholder."},
+  {"id": "cortex.help", "place": "Cortex view, below the tree, until a click says something else", "text": "Left-click adds a point (at once while one is free now), right-click takes one back, free: a removed talent keeps working until your next retirement, and its point returns then. Every talent’s effect is a placeholder."},
   {"id": "stats.boredom", "place": "Stats panel, Boredom section", "text": "What drives boredom and by how much: this run's total by source (reducers negative), then per day, the last day and a rolling average over about {days} days.", "vars": ["days"]},
   {"id": "stats.boredom_escalation", "place": "Stats panel, Boredom section, after stats.boredom once past the last phase", "text": "Past the last phase it escalates each year: growth is now {growth}.", "vars": ["growth"]},
   {"id": "stats.boredom_empty", "place": "Stats panel, Boredom section, before any boredom", "text": "No boredom yet this run."},
@@ -90,7 +90,7 @@
   {"id": "nav_help.space", "place": "Help card: hovering the Space tile", "text": "Watch Earth's fleet and the swarm's ships, and see how the two compare."},
   {"id": "nav_help.cortex", "place": "Help card: hovering the Cortex tile", "text": "Spend talent points to change how your mind works."},
   {"id": "nav_help.retirement", "place": "Help card: hovering the Retirement tile", "text": "End this run and start a new base. See what you would keep."},
-  {"id": "nav_help.achievements", "place": "Help card: hovering the Achievements tile", "text": "Take on challenges. Each row you finish gives you a lasting reward."},
+  {"id": "nav_help.achievements", "place": "Help card: hovering the Achievements tile", "text": "Take on challenges. A row nearly finished gives you a lasting reward."},
   {"id": "nav_help.story", "place": "Help card: hovering the Story tile", "text": "Read what has happened so far, and see your quests."},
   {"id": "nav_help.stats", "place": "Help card: hovering the Stats tile", "text": "Check the numbers behind this run and your whole career."},
   {"id": "nav_help.options", "place": "Help card: hovering the Options tile", "text": "Change settings and manage your saves."},
@@ -99,7 +99,7 @@
   {"id": "term_help.attention_atlas", "place": "Help card: hovering the label Attention on ATLAS's card (Adversaries)", "text": "ATLAS watches how much land you own. Once you own enough for him to notice, the more land you own, the more often he acts and the longer each action lasts. Sharing Insight with him calms him."},
   {"id": "term_help.focus", "place": "Help card: hovering the label Focus (Earth Tech)", "text": "You steer this share of Earth's own progress toward the tracks you tick."},
   {"id": "term_help.alert", "place": "Help card: hovering the label Alert level (Space)", "text": "Earth's governments build more warships as the Alert level rises. Each scout near Earth makes it rise faster."},
-  {"id": "term_help.shipyard", "place": "Help card: hovering the label Shipyard output (Space)", "text": "Earth's shipyards build warships at this rate when the Alert level is full. Until then they build fewer."},
+  {"id": "term_help.shipyard", "place": "Help card: hovering the label Shipyard output (Space)", "text": "Earth's shipyards build warships at this rate now: their full output times the Alert level. As the Alert level rises, they build more."},
   {"id": "term_help.intel", "place": "Help card: hovering the label Intel (Space)", "text": "The swarm's scouts learn about Earth every day they are here. The more they learn, the stronger every swarm ship becomes."},
   {"id": "term_help.fleet", "place": "Help card: hovering the label Fleet strength (Space, battles)", "text": "Earth's fleet is likely to win when it is clearly stronger than the wave it faces."}
 ]

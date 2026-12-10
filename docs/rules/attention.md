@@ -63,7 +63,8 @@ rate stay, and his Attention is set again from the land owned the next day.
 **Activity.** Recent Activity lines: `adversary_arrived`, `adversary_left` (the count after);
 `atlas_met` (he noticed the player, each timeline; the land owned); `atlas_land_rush` (the price added, his
 extra in all); `atlas_grid_disruption` (the share added, in all); `atlas_lunar_fracking` (the
-building, its days, the copies).
+building, its days at the day's slowing, as his card shows them, the copies). An action that
+changes nothing (Attention 0; no copies of its target running) writes no line (322).
 
 **Events.** The `adversary_present` condition ([events.md](events.md)) is read by two one-off
 events: `speculators_arrive`, the first speculator's arrival, a popup, sets the career flag
@@ -78,8 +79,9 @@ arrival and drift odds, presence, `building` (count above 0 or arrival odds abov
 and with Threat Forecasting this run (`forecasting`) the `forecast`: the good leading the burst
 draw so far (`demand::burst_leader`). The view's `atlas`, once he is met: his attention,
 `noticed` (this timeline), `notice_land` (the mark, shown to the player), `land_owned`, his
-`strength` and `calm`, `countdown`, with Threat Forecasting his next action and target, `acted`, his effects
-(`land_rush`, `grid_drain`, each fracking's building, copies and days left), the ask, the rate
+`strength` (as his day set the Attention and ask: the ask over `atlas_ask_per_attention`) and
+`calm`, `countdown`, with Threat Forecasting his next action and target, `acted`, his effects
+(`land_rush`, `grid_drain`, each fracking's building, copies it holds off now and days left), the ask, the rate
 in force, the set rate, the most allowed, the open account's `paid` and
 `owed`, the last settled account (`settled`: days, asked, paid, the calm it set) and their
 sum this timeline (`tally`, the last calm), and

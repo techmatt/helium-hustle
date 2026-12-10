@@ -3,7 +3,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { engine, type Amounts, type FlowRow, type Fx, type LineMath, type ProgressView, type QuestView, type ResourceView, type ShortView, type View } from '../engine';
-import { capitalize, num, perDay } from '../format';
+import { boredomAmount, capitalize, num, perDay } from '../format';
 import { fillParts, fillText, rowById, type PanelTextRow } from '../panelText';
 import { storageGet, storageSet } from '../save';
 import { justMoved } from '../store';
@@ -164,7 +164,7 @@ export function QuestProgress({ q }: { q: QuestView }) {
           {!x.done && x.progress && (
             <span class="muted">
               {' '}
-              {num(x.progress.now)} / {num(x.progress.target)}
+              {numBelow(x.progress.now, x.progress.target)} / {num(x.progress.target)}
             </span>
           )}
         </div>
@@ -184,22 +184,25 @@ export function Bar({ frac, tone = 'green', label }: { frac: number; tone?: stri
   );
 }
 
-/** A quest's progress toward its target, labeled `now / target`. */
+/** A quest's progress toward its target, labeled `now / target` (short of it, never shown
+ * equal: numBelow). */
 export function ProgressBar({ p }: { p: ProgressView }) {
-  return <Bar frac={Number(p.now) / Number(p.target)} label={`${num(p.now)} / ${num(p.target)}`} />;
+  return <Bar frac={Number(p.now) / Number(p.target)} label={`${numBelow(p.now, p.target)} / ${num(p.target)}`} />;
 }
 
-/** Boredom against its cap (the status bar and the takeover strip). */
-export function BoredomBar({ v }: { v: View }) {
+/** Boredom against its cap (the status bar and the takeover strip). `full`: shown at the cap
+ * (a forced retirement's summary over its last day, which stood just under it). */
+export function BoredomBar({ v, full = false }: { v: View; full?: boolean }) {
   // Act 1 has no cap (288): a plain number, nothing that reads as a threat.
   if (v.boredom.cap === null) {
     return (
       <span class="status-boredom-plain" data-testid="boredom-plain">
-        {num(v.boredom.amount)}
+        {boredomAmount(v.boredom.amount)}
       </span>
     );
   }
-  return <Bar frac={Number(v.boredom.amount) / Number(v.boredom.cap)} tone="red" label={`${num(v.boredom.amount)} / ${num(v.boredom.cap)}`} />;
+  const amount = full ? v.boredom.cap : v.boredom.amount;
+  return <Bar frac={Number(amount) / Number(v.boredom.cap)} tone="red" label={`${boredomAmount(amount)} / ${num(v.boredom.cap)}`} />;
 }
 
 /** A two-column key/value table (Stats, Retirement). */
@@ -425,15 +428,19 @@ export function ranPercent(ran: Fx): string {
   return p < 1 ? '<1%' : `${p}%`;
 }
 
-/** A shortfall in full words, for tooltips. */
-export function shortText(v: View, s: ShortView): string {
+/** A shortfall in full words, for tooltips. `own`: on the short line itself (the text
+ * editor's note), so without its location label ("Program A, line 2: Buy Titanium"),
+ * which cut the reason off, and without "did not run" beside its "failed". */
+export function shortText(v: View, s: ShortView, own = false): string {
+  const need = `needed ${num(s.need)} ${name(v, s.resource)}, had ${hadText(s)}`;
+  if (own) return Number(s.ran) > 0 ? `ran at ${ranPercent(s.ran)}: ${need}` : need;
   const ran = Number(s.ran) > 0 ? `ran at ${ranPercent(s.ran)}` : 'did not run';
-  return `${s.label} ${ran}: needed ${num(s.need)} ${name(v, s.resource)}, had ${hadText(s)}`;
+  return `${s.label} ${ran}: ${need}`;
 }
 
-/** A signed amount for a breakdown cell ("+5", "−2"; blank for none). */
-function signed(x: number): string {
-  const shown = num(Math.abs(x));
+/** A signed amount for a breakdown cell ("+5", "−2"; blank for none), to `digits` places. */
+function signedAt(x: number, digits: number): string {
+  const shown = num(Math.abs(x), digits);
   return shown === '0' ? '' : `${x < 0 ? '−' : '+'}${shown}`;
 }
 
@@ -441,6 +448,8 @@ function signed(x: number): string {
  * day's and (with `avg`) the rolling average's; then who went short of it. */
 export function Breakdown({ v, id, avg = false }: { v: View; id: string; avg?: boolean }) {
   const b = v.breakdown.find((x) => x.resource === id);
+  // Boredom at its rate's two places (format.ts, boredomRate): +0.01/day is growth, not nothing.
+  const signed = (x: number) => signedAt(x, id === 'boredom' ? 2 : 1);
   const shows = (r: FlowRow) =>
     !!signed(Number(r.produced) - Number(r.consumed)) || (avg && !!signed(Number(r.avg_produced) - Number(r.avg_consumed)));
   if (!b || (!b.rows.some(shows) && b.shorts.length === 0)) return <p class="muted breakdown-empty">{panelText('resources.breakdown_empty')}</p>;
@@ -535,7 +544,8 @@ export function CostLine({
   math?: Record<string, LineMath>;
 }) {
   const items: [string, string][] = Object.entries(cost).map(([res, amt]) => [res, num(amt)]);
-  if (land !== undefined) items.push(['land', String(land)]);
+  // No land chip for a building that takes none (the Lava-Tube Vault read "0 land").
+  if (land !== undefined && land !== 0) items.push(['land', String(land)]);
   return (
     <span class="cost-line">
       {inPanelOrder(v.resources, items, ([res]) => res).map(([res, amt]) => {

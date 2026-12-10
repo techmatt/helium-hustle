@@ -33,7 +33,7 @@ days counts toward the day just played), this run's totals, or this timeline's.
 | `shipment_revenue` | at a launch (of `good`, if given): it paid at least `at_least` credits |
 | `shipments_this_run` | this run's shipments reach `at_least` |
 | `promotes_in_run` | Promote commands run this run reach `at_least` |
-| `research_by_day` | research completed this run reaches `at_least` on or before the run's day `by_day` (auto-research counts) |
+| `research_by_day` | research completed this run reaches `at_least` on or before the run's day `by_day` as the status bar shows it (the run's `day` + 1; 322) (auto-research counts) |
 | `run_days` | this run has lasted `days` days, the day being run counted (as a quest's `days_survived`: the check comes before the day's increment) |
 | `buildings_by_day` | buildings owned (bonus copies included) reach `at_least` on or before the run's day `by_day` |
 | `produced_in_run` | `resource` made this run (before caps, as the run's `produced` counts it) reaches `at_least` (on or before `by_day`, if given): credits, science, Insight, Earth Tech |
@@ -44,8 +44,8 @@ days counts toward the day just played), this run's totals, or this timeline's.
 | `ideology_rank` | at least `axes` axes are at rank `rank` or more on what this run gained (the score now less the one carried in, ranked by the ideology's thresholds) |
 | `projects_completed` | any one of `projects` is completed in its scope (the rank-5 ideology projects are `timeline`) |
 | `credits_in_timeline` | this timeline's credits made (its record's count) reach `at_least` |
-| `talent_points_spent` | talent points held in the Cortex build reach `at_least` |
-| `ship_classes_built` | a Ships-group ship ([projects-ships.md](projects-ships.md)) has been built this timeline of every class Earth's yards build (`earth_builds`: Picket and Cutter, then each "-class" row held; AEGIS is no class), and there are at least `classes` of them |
+| `talent_points_spent` | talent points held in the active Cortex setup (`Career.cortex`: a build queued for the next retirement counts once it takes over, [cortex.md](cortex.md), *Switching*) reach `at_least` |
+| `ship_classes_built` | a Ships-group ship ([projects-ships.md](projects-ships.md)) has been built this timeline (in a super timeline, not one carried in: 322) of every class Earth's yards build (`earth_builds`: Picket and Cutter, then each "-class" row held; AEGIS is no class), and there are at least `classes` of them |
 | `earth_tech_final` | at least `tracks` Earth Tech tracks have reached their last row this timeline |
 | `earth_tech_rows_by_year` | every Earth Tech track has reached `rows` rows, in a year up to `by_year` |
 | `wave_won_keeping_ships` | at an arrival wave won (wave `wave`, any wave if absent): at least `share_at_least` of the ships that met it are still alive |

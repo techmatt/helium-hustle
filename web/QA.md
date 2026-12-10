@@ -55,7 +55,20 @@ Per pass:
   ~2 min) drives what 288-290 added: Act 1's end from the Telescope's checkpoint and the
   Timeline view's run 2, Earth Tech's popup on a row reached by cheat, the Cortex (talents, a
   saved setup, respec, load, a retirement, a reload, every tip), Ideologies and Achievements
-  with cheats on and off, and the new program readings in Text mode.
+  with cheats on and off, and the new program readings in Text mode. 322's
+  `experiments/results/322_bug_hunt/hunt.mjs` (same settings, steps A-E, ~4 min) drives
+  299-321: ATLAS from his notice through a retirement, `while` programs (Text, Blocks and
+  back), the arrival battle's frame times through a resize and a reload, Act 2's panels after
+  60 days, the Achievements grid in both acts; it logs page errors and the heap a step.
+- **306-321** (322, opt-in: `HH_NEW=1` after the Act 2 phase, `HH_NEW=only` alone, a fresh
+  page a pass, ~2.5 min), each from 2.1's checkpoint with cheats on, each sub-step timed out
+  into a finding: ATLAS met by land bought (his slides, his Adversaries card Active once
+  noticed, ~360 days in 30-day jumps, then his next actions by the card's countdown: no
+  zero-sized Recent Activity line or card row, a fracking line's days as the card's on its
+  day; reads in `<pass>/new-atlas.json`); two `while` programs in Text mode (no red line,
+  unchanged through Blocks and back); the arrival battle with 30 warships (frame gaps over
+  ~5 s past its first 500 ms, whose worst is tagged known; a resize to the other width and
+  back; its end at 4x). `HH_URL=… HH_NEW=only HH_SEEDS=11 HH_WIDTHS=1280 npm run qa`.
 - **At run 1's end and in every debug scenario** (each played, its panels audited): every
   breakdown opened; scenario-specific probes (`late_unlocks`: a pad's good switched, Recent
   Activity's unread count, an Events popup; `everything`: the takeovers, a program in every

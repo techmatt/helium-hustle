@@ -6,6 +6,7 @@
 // and nav tiles by experiments/results/275_wire_new_buildings_art/wire.py. A later style only
 // swaps them.
 
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Keep, View } from '../engine';
 import { byName, svgInner } from './assets';
@@ -113,10 +114,21 @@ export function ResearchChip({ id, category, title, size = 22 }: { id: string; c
   return <ChipSvg id={id} fill={CATEGORY_COLORS[category] ?? '#999999'} glyph={glyph} title={title} size={size} />;
 }
 
+/** A filled diamond in the text's color, sized to the text: drawn, not the ◆ glyph, which
+ * IBM Plex lacks (the browser's first search of the system fonts for it cost the Projects
+ * panel's first open ~0.9 s). */
+export function Diamond() {
+  return (
+    <svg class="diamond" viewBox="0 0 10 10" width="0.8em" height="0.8em" aria-hidden="true">
+      <path d="M5 0 10 5 5 10 0 5z" fill="currentColor" />
+    </svg>
+  );
+}
+
 /** Scope icons (placeholder glyphs): what a card's `keep` says survives. The engine
  * decides which; Eternal shows only after the swarm's reveal. */
-const SCOPE: Record<NonNullable<Keep>, { glyph: string; name: string; line: string }> = {
-  legacy: { glyph: '◆', name: 'Legacy', line: 'Kept when you retire.' },
+const SCOPE: Record<NonNullable<Keep>, { glyph: ComponentChildren; name: string; line: string }> = {
+  legacy: { glyph: <Diamond />, name: 'Legacy', line: 'Kept when you retire.' },
   eternal: { glyph: '∞', name: 'Eternal', line: "Kept through everything, even a timeline's end." },
 };
 

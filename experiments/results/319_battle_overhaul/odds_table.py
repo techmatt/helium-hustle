@@ -1,6 +1,6 @@
 """`hh-sim odds read` rows tabled: per target ratio (and per wave), the measured win rate
-with its SE, against the summary's odds at the fights' mean ratio (r^k/(1+r^k),
-k = ln 9 / ln R90). Also the max |measured - shown| over bins with 100+ fights.
+with its SE, against the mean of each fight's shown odds over the bin (r^k/(1+r^k) at
+each fight's own ratio, k = ln 9 / ln R90; not the odds at the bin's mean ratio). Also the max |measured - shown| over bins with 100+ fights.
 
 usage: python odds_table.py ROWS.csv R90 [--markdown]
 """

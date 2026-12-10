@@ -156,6 +156,8 @@ export function ArrivalBattle({
     const shipsLeft = total(ours);
     // The wave's whole size from its first tick (its units enter staggered), less those destroyed.
     const swarmLeft = f ? Math.max(0, f.wave_size - f.wave_killed) : 0;
+    // An endless wave cleared, its next coming (timeline 1): the field is empty a while.
+    const regroup = f && !f.outcome && f.cleared && f.next_wave_at !== null ? Math.max(0, (f.next_wave_at - f.tick) / TICKS_PER_SECOND) : null;
     return (
       <div class="space space-battle" data-testid="arrival-battle">
         <div class="space-strip" data-testid="battle-strip">
@@ -178,7 +180,15 @@ export function ArrivalBattle({
           <div class="space-card space-card-swarm space-card-slim" data-testid="battle-theirs">
             <div class="space-card-title">The swarm</div>
             <div class="space-card-big">
-              {f && f.wave_size > 0 ? (
+              {regroup !== null ? (
+                <>
+                  Regrouping
+                  <span class="space-card-unit" data-testid="battle-regroup">
+                    {' '}
+                    · back in {regroup.toFixed(0)} s
+                  </span>
+                </>
+              ) : f && f.wave_size > 0 ? (
                 <>
                   {swarmLeft}
                   <span class="space-card-unit"> of {f.wave_size} left</span>
@@ -187,7 +197,7 @@ export function ArrivalBattle({
                 '…'
               )}
             </div>
-            <Bar frac={f && f.wave_size > 0 ? swarmLeft / f.wave_size : 0} tone="red" />
+            <Bar frac={regroup === null && f && f.wave_size > 0 ? swarmLeft / f.wave_size : 0} tone="red" />
             <div class="space-strip-types">
               {theirs.map(([d, n]) => (
                 <span key={d} class="space-strip-type" {...tip(DEFS[d].name)}>
@@ -209,9 +219,14 @@ export function ArrivalBattle({
           <div class="space-card space-card-swarm space-card-slim" data-testid="battle-waves">
             <div class="space-card-title">Waves to come</div>
             {/* Before the first frame the wave count isn't known yet. */}
-            <div class="space-card-big">{waves > 0 ? Math.max(0, waves - fight.wave) : '…'}</div>
+            <div class="space-card-big">{lost ? 0 : waves > 0 ? Math.max(0, waves - fight.wave) : '…'}</div>
             <div class="space-card-sentence">
-              {waves > 0 ? (
+              {lost ? (
+                <>
+                  Earth fell on wave {fight.wave}
+                  {waves > 0 ? ` of ${waves}` : ''}.
+                </>
+              ) : waves > 0 ? (
                 <>
                   This is wave {fight.wave} of {waves}
                   {fight.wave === waves ? ': the Resonator' : ''}.
@@ -224,7 +239,7 @@ export function ArrivalBattle({
           <SpeedControls speed={speed} set={setBattleSpeed} />
           {!f?.outcome && (
             <button type="button" class="primary" data-testid="arrival-continue" disabled>
-              Fighting…
+              {regroup !== null ? 'Regrouping…' : 'Fighting…'}
             </button>
           )}
         </div>

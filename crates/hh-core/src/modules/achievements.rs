@@ -249,12 +249,14 @@ pub fn ship_classes(g: &GameState) -> (u32, u32) {
         return (0, 0);
     }
     let open = super::earth_tech::open_ships(g);
+    // A super timeline's carried ships were built in the one before (322).
+    let carried = |id: &str| g.saga.timeline.as_ref().and_then(|t| t.ships_carried.get(id).copied()).unwrap_or(0);
     let built = open
         .iter()
         .filter(|kind| {
             content().projects.iter().any(|p| {
                 p.is_ship()
-                    && super::projects::completions(g, p) > 0
+                    && super::projects::completions(g, p) > carried(&p.id)
                     && p.rewards.iter().any(|x| matches!(x, ProjectReward::Ship { ship } if ship == *kind))
             })
         })
@@ -306,12 +308,13 @@ pub fn standing(r: &Rules, g: &GameState, c: &C) -> Option<(Fx, Fx, bool)> {
     })
 }
 
-/// The condition's window is still open now: a `by_day` not passed this run, a `by_year`
-/// not passed in this timeline (none before the calendar).
+/// The condition's window is still open now: a `by_day` not passed this run (the day being
+/// run is `run.day + 1`, as the status bar shows it: 322), a `by_year` not passed in this
+/// timeline (none before the calendar).
 pub fn window_open(r: &Rules, g: &GameState, c: &C) -> bool {
     match c {
-        C::BuildingsByDay { by_day, .. } | C::ResearchByDay { by_day, .. } => g.run.day <= *by_day,
-        C::ProducedInRun { by_day: Some(d), .. } => g.run.day <= *d,
+        C::BuildingsByDay { by_day, .. } | C::ResearchByDay { by_day, .. } => g.run.day < *by_day,
+        C::ProducedInRun { by_day: Some(d), .. } => g.run.day < *d,
         C::EarthTechRowsByYear { by_year, .. } => super::timeline::year(r, g).is_some_and(|y| y <= *by_year),
         _ => true,
     }
@@ -464,9 +467,7 @@ pub fn on_wave(r: &Rules, g: &mut GameState, wave: u32, won: bool, first_fleet: 
         }
         let met = won
             && match &a.condition {
-                C::WaveWonUnderCost { wave: w, cost_at_most } => {
-                    *w == wave && fleet_cost(first_fleet) <= *cost_at_most
-                }
+                C::WaveWonUnderCost { wave: w, cost_at_most } => *w == wave && fleet_cost(first_fleet) <= *cost_at_most,
                 C::WaveWonKeepingShips { share_at_least, wave: w } => {
                     w.is_none_or(|w| w == wave) && kept >= *share_at_least
                 }

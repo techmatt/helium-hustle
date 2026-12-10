@@ -128,7 +128,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             // A note, an unparsed line (from the text editor) or an else never runs: no outcome.
             const kept = e.op === 'note' ? 'note-line' : e.op === 'unparsed' ? 'unparsed-line' : e.op === 'else' ? 'else-line' : '';
             const error = e.op === 'unparsed' ? (p.errors?.[i] ?? null) : null;
-            const tail = error ? `: doesn't parse: ${error}` : locked ? `: locked this run: ${locked}` : kept ? '' : `: ${ranText}${why ? `. ${shortText(v, why)}` : ''}`;
+            const tail = error ? `: not valid here: ${error}` : locked ? `: ${locked}` : kept ? '' : `: ${ranText}${why ? `. ${shortText(v, why)}` : ''}`;
             return (
               <li key={`${i}-${e.op}`} class={`${rowClass} logic ${kept}`} data-line={i} data-op={e.op} {...dragProps} {...tip(`${lineText(v, e)}${tail}`)}>
                 {gutter}
@@ -148,7 +148,8 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                   </span>
                 ) : locked !== null ? (
                   <span class="line-why line-locked" data-line-locked>
-                    locked this run: {locked}
+                    {/* The engine's reason says it ("Buy Power isn't unlocked this run"). */}
+                    {locked || 'locked this run'}
                   </span>
                 ) : (
                   why && (

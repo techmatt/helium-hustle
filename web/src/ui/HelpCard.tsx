@@ -230,7 +230,8 @@ export function HelpLayer({ v }: { v: View }) {
       if (t && (e.target === document || (e.target instanceof Node && e.target.contains(t)))) show(null);
     };
     // Escape closes it; Enter or space acts on the focused thing (a row opening its
-    // breakdown under it), so the card makes way.
+    // breakdown under it), so the card makes way. Caught in the capture phase: a row's own
+    // handler stops the key's propagation (Left.tsx's Enter), which must not keep the card up.
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') show(null);
     };
@@ -239,7 +240,7 @@ export function HelpLayer({ v }: { v: View }) {
     document.addEventListener('focusin', focus);
     document.addEventListener('focusout', blur);
     document.addEventListener('pointerdown', hide, true);
-    document.addEventListener('keydown', key);
+    document.addEventListener('keydown', key, true);
     window.addEventListener('scroll', scroll, true);
     window.addEventListener('blur', hide);
     return () => {
@@ -249,7 +250,7 @@ export function HelpLayer({ v }: { v: View }) {
       document.removeEventListener('focusin', focus);
       document.removeEventListener('focusout', blur);
       document.removeEventListener('pointerdown', hide, true);
-      document.removeEventListener('keydown', key);
+      document.removeEventListener('keydown', key, true);
       window.removeEventListener('scroll', scroll, true);
       window.removeEventListener('blur', hide);
     };

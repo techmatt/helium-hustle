@@ -61,7 +61,8 @@ export function Retirement({ s }: { s: Store }) {
             ['Buildings built', v.run_stats.buildings_built],
             ['Peak energy production', perDay(v.run_stats.peak_energy)],
             ['Research completed', v.run_stats.research_completed],
-            ['Run length', `${num(v.day)} ${v.day === 1 ? 'day' : 'days'}`],
+            // The day being run counts, as the header's date and the run-length achievements do.
+            ['Run length', `${num(v.day + 1)} ${v.day + 1 === 1 ? 'day' : 'days'}`],
           ]}
         />
       </Section>

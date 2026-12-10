@@ -110,8 +110,10 @@ and by the battle seed's formation and targeting. That error is the whole spread
 
 **Measured** (`hh-sim odds`, starts from generalist and expert careers on fresh seeds, each
 scaled to a range of ratios; 319's read: [results](../../experiments/results/319_battle_overhaul/README.md)):
-even at ratio 1.0, won 85% at 1.18 and 93% at 1.29 (shown 84% and 93%); all waves together within 3 points
-of the shown odds at every ratio, waves 1 and 3 alone within 4 and 7. Wave 2's curve is
+even at ratio 1.0, won 85% in the bin around 1.18 and 93% around 1.29. Against the mean of
+each fight's own shown odds over its bin (84% and 93% there; a bin spreads its ratios, so this
+is not the summary's odds at the bin's mean ratio), all waves together are within 3 points
+in every bin, waves 1 and 3 alone within 4 and 7. Wave 2's curve is
 shallower (won more than shown below 1, up to 11 points at 0.7-0.9); one `ratio_for_90`
 serves all three.
 

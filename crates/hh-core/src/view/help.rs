@@ -227,7 +227,13 @@ fn resource_rows(m: &Met, id: &'static str) -> Vec<Option<HelpRow>> {
     match id {
         economy::PROCESSORS => used.extend(m.tile("programs")),
         crate::modules::earth_tech::EARTH_TECH_POINTS => used.extend(m.tile("earth_lab")),
-        crate::modules::cortex::INSIGHT => used.extend(m.tile("cortex")),
+        // ATLAS's appeasement takes new Insight too, once he is met (322).
+        crate::modules::cortex::INSIGHT => {
+            used.extend(m.tile("cortex"));
+            if crate::modules::attention::atlas::met(m.g) {
+                used.extend(m.tile("adversaries"));
+            }
+        }
         _ => {}
     }
 

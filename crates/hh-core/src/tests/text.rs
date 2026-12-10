@@ -374,6 +374,9 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
     // `while` is listed once.
     let nested = "while credits < 5\n  if credits > 0\n    idle";
     assert_eq!(crate::program_text::else_indent(&r, &g, nested, 2).as_deref(), Some("  "));
+    // 322: tab indents (pasted text) step back a tab, not two bytes: the inner `if`'s else.
+    let tabs = "if credits > 0\n\tif energy > 50%\n\t\tidle";
+    assert_eq!(crate::program_text::else_indent(&r, &g, tabs, 2).as_deref(), Some("\t"));
     let flow = instructions(&r, &g, nested, 2).pop().unwrap().items;
     assert!(flow.iter().any(|i| i.text == "  else"), "{flow:?}");
     assert_eq!(flow.iter().filter(|i| i.text.starts_with("while ")).count(), 1, "{flow:?}");

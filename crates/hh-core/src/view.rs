@@ -134,7 +134,11 @@ pub struct BuildingView {
     /// The ideology axis it is tagged to (price ÷ its modifier), if any.
     pub ideology: Option<Text>,
     pub owned: u32,
+    /// Switched on (the player's setting).
     pub active: u32,
+    /// Of the active, the copies ATLAS's Lunar fracking holds off (322: the card showed them
+    /// running).
+    pub fracked: u32,
     /// Active copies whose upkeep the last pass paid: the ones giving effects.
     pub working: u32,
     pub bonus: u32,

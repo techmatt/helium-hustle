@@ -16,7 +16,7 @@ import { justMoved, playedBeats, replayScene, replayStory, sceneForAct, type Sto
 import { paragraphsOf } from '../story';
 import { QuestPicture, actBand, scenePanel } from './art';
 import { ScopeIcon } from './icons';
-import { Mechanics, ProgressBar, QuestProgress, QuestTitle } from './common';
+import { Mechanics, ProgressBar, QuestProgress, QuestTitle, numBelow } from './common';
 import { EffectGroups } from './effectLines';
 import { tip } from './helpText';
 
@@ -341,13 +341,15 @@ function AchievementProgress({ a }: { a: AchievementView }) {
   const now = Number(a.progress.now);
   const target = Number(a.progress.target);
   const share = target > 0 ? Math.max(0, Math.min(1, now / target)) : 0;
+  // Not earned yet: the progress never reads as the target (numBelow).
+  const shown = numBelow(now, target);
   return (
-    <div class="badge-progress" {...tip(`${num(now)} of ${a.strictly_above ? 'over ' : ''}${num(target)}`)}>
+    <div class="badge-progress" {...tip(`${shown} of ${a.strictly_above ? 'over ' : ''}${num(target)}`)}>
       <div class="badge-bar">
         <div class="badge-bar-fill" style={{ width: `${share * 100}%` }} />
       </div>
       <span class="muted">
-        {num(now)} / {num(target)}
+        {shown} / {num(target)}
       </span>
     </div>
   );
@@ -414,9 +416,8 @@ export function Achievements({ s }: { s: Store }) {
                 class={`badge ${a.earned ? 'is-earned' : 'is-unearned'}`}
                 data-achievement={a.id}
                 data-testid="badge"
-                {...tip(a.earned ? 'Earned' : 'Not earned yet')}
               >
-                <span class="badge-medal" aria-hidden="true">
+                <span class="badge-medal" role="img" aria-label={a.earned ? 'Earned' : 'Not earned yet'}>
                   {a.earned ? '★' : '☆'}
                 </span>
                 <div class="badge-name">{a.name}</div>
@@ -430,8 +431,9 @@ export function Achievements({ s }: { s: Store }) {
       ))}
       {hidden > 0 && (
         <p class="muted" data-testid="achievements-hidden">
-          {hidden} more {hidden === 1 ? 'row opens' : 'rows open'} as the story goes on, or once you earn {g.reveal_after}{' '}
-          of the row above.
+          {shown.length === 0
+            ? `${hidden} ${hidden === 1 ? 'row of achievements opens' : 'rows of achievements open'} from Act 2, as the story goes on.`
+            : `${hidden} more ${hidden === 1 ? 'row opens' : 'rows open'} as the story goes on, or once you earn ${g.reveal_after} of the row above.`}
         </p>
       )}
       <WaveAchievements s={s} />
@@ -459,9 +461,8 @@ function WaveAchievements({ s }: { s: Store }) {
             key={w.id}
             class={`badge ${w.earned ? 'is-earned' : 'is-unearned'}${!g.waves_known && known ? ' et-cheat' : ''}`}
             data-wave-achievement={w.id}
-            {...tip(w.earned ? 'Earned' : 'Not earned yet')}
           >
-            <span class="badge-medal" aria-hidden="true">
+            <span class="badge-medal" role="img" aria-label={w.earned ? 'Earned' : 'Not earned yet'}>
               {w.earned ? '★' : '☆'}
             </span>
             <div class="badge-name">{known ? w.name : '??'}</div>

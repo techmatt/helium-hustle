@@ -6,7 +6,7 @@
 // Spec: docs/ui/battle-summary.md.
 
 import type { BattleSummary, Fx, Part, SwarmView, WaveFight } from '../engine';
-import { mult, num } from '../format';
+import { alertPercent, mult, num, small } from '../format';
 import type { Store } from '../store';
 import { DEFS } from './battleData';
 import { Term } from './HelpCard';
@@ -25,7 +25,9 @@ export function summaryFor(s: Store, fight: WaveFight): { summary: BattleSummary
 }
 
 const nameOf = (id: string): string => DEFS.find((d) => d.id === id)?.name ?? id;
-const pct = (x: Fx | number): string => `${Math.round(Number(x) * 100)}%`;
+/** The hull a fleet carried in, as a percent of its full strength: floored, so a hurt fleet
+ * never reads 100% (the alert level is format.ts's alertPercent, as on the Space view). */
+const hullPct = (x: Fx | number): string => `${Math.floor(Number(x) * 100 + 1e-9)}%`;
 
 function Types({ by }: { by: Record<string, number> }) {
   const parts = Object.entries(by).map(([id, n]) => `${n} ${nameOf(id)}`);
@@ -54,10 +56,13 @@ function Parts({ parts, fmt }: { parts: Part[]; fmt: (x: Fx) => string }) {
 /** The ratio and its odds (278): "ahead 1.25× — about 90%". */
 export function oddsText(s: BattleSummary): string {
   const r = Number(s.ratio);
-  const side = Math.abs(r - 1) < 0.005 ? 'even' : r > 1 ? 'ahead' : 'behind';
+  // Rounded down to hundredths, so a shown ratio never passes the real one (Overwhelming
+  // Force's 2.5 reads 2.50× only once it is earned): the Fx's millionths first, exactly.
+  const hundredths = Math.floor(Math.round(r * 1e6) / 1e4);
+  const side = hundredths === 100 ? 'even' : r > 1 ? 'ahead' : 'behind';
   const p = Number(s.odds) * 100;
   const odds = p < 5 ? 'under 5%' : p > 95 ? 'over 95%' : `about ${Math.round(p / 5) * 5}%`;
-  return `${side} ${r.toFixed(2)}× — ${odds}`;
+  return `${side} ${(hundredths / 100).toFixed(2)}× — ${odds}`;
 }
 
 /** After a loss, what to build (278), from the engine's lever. */
@@ -67,7 +72,7 @@ export function buildText(s: BattleSummary): string {
   switch (l.key) {
     case 'alert_level':
       return Number(l.now) > 0
-        ? `Raise the alert level: it stood at ${pct(l.now)} on the battle's day, and a full alert runs the shipyards up to ${mult(Math.round((Number(l.most) / Number(l.now)) * 10) / 10)} as fast.`
+        ? `Raise the alert level: it stood at ${alertPercent(l.now)} on the battle's day, and a full alert runs the shipyards up to ${mult(Math.round((Number(l.most) / Number(l.now)) * 10) / 10)} as fast.`
         : 'Raise the alert level: the shipyards stood idle (alert level 0%), so no ship was built for this wave.';
     case 'shipyard_output':
       return `Build up shipyard output (Industry track, Total Mobilization, shipments): its multiplier was ${mult(l.now)}, and this timeline could reach ${mult(l.most)}.`;
@@ -90,13 +95,13 @@ export function causeText(s: BattleSummary): string {
       return `Too few ships: before any multiplier the fleet counted ${est(x?.ours ?? 0)} against the wave's ${est(x?.theirs ?? 0)}.`;
     }
     case 'hull':
-      return `Ships came in hurt: the fleet began with ${pct(s.earth.hull_share)} of its full strength after the last wave.`;
+      return `Ships came in hurt: the fleet began with ${hullPct(s.earth.hull_share)} of its full strength after the last wave.`;
     case 'strength':
       return `Outmatched ship for ship: our combat strength ${mult(s.earth.combat_strength)} against the swarm's ${mult(s.swarm.swarm_strength)} from intel.`;
     case 'intel_units':
-      return `Intel's reinforcements: ${s.swarm.extra_units} extra units the scouts' intel brought.`;
+      return `Intel's reinforcements: ${s.swarm.extra_units} extra ${s.swarm.extra_units === 1 ? 'unit' : 'units'} the scouts' intel brought.`;
     case 'estimate':
-      return 'Ahead on the estimate, yet lost: the odds left that chance, and the mix, counters and reach (which the estimate leaves out) count too.';
+      return "Ahead on the estimate, yet lost: the odds left that chance, and a mix's counters and reach can swing a fight past the average worth the estimate gives each type.";
     default:
       return '';
   }
@@ -113,8 +118,8 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
           <div class="bsum-title">Earth</div>
           <div class="bsum-big">{est(e.strength)}</div>
           <Types by={e.by_type} />
-          <Line label={`${e.ships} ships, at full hull`} value={est(e.base)} />
-          {Number(e.hull_share) < 1 && <Line label="Hull carried in" value={mult(e.hull_share)} />}
+          <Line label={`${e.ships} ${e.ships === 1 ? 'ship' : 'ships'}, at full hull`} value={est(e.base)} />
+          {Number(e.hull_share) < 1 && <Line label="Hull carried in" value={hullPct(e.hull_share)} />}
           <Line label="Combat strength" value={mult(e.combat_strength)} />
           {Number(e.config_strength) !== 1 && <Line label="Base" value={mult(e.config_strength)} sub />}
           <Line label="Ship tech" value={mult(e.ship_tech)} sub />
@@ -123,11 +128,12 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
             <>
               <div class="bsum-head">What built the fleet</div>
               {/* Full output (280): Space's Shipyard output card headlines it after the alert level. */}
-              <Line label="Full shipyard output a year" value={num(behind.points_per_year)} />
+              <Line label="Full shipyard output a year" value={num(behind.points_per_year, 0)} />
               <Parts parts={behind.production_mult_parts} fmt={mult} />
               {/* Its parts are in the bar's own units (280: "+10 a day" read as points of the %). */}
-              <Line label={<Term id="alert" />} value={`${pct(behind.concern_fill)} · ${num(behind.concern, 0)} of ${num(behind.concern_max, 0)}`} />
-              <Parts parts={behind.concern_parts} fmt={(x) => `+${num(x, 2)} a day`} />
+              <Line label={<Term id="alert" />} value={`${alertPercent(behind.concern_fill)} · ${num(behind.concern, 0)} of ${num(behind.concern_max, 0)}`} />
+              {/* As the Space view's Alert level card shows them. */}
+              <Parts parts={behind.concern_parts} fmt={(x) => `+${small(x, 1)} a day`} />
             </>
           )}
         </div>
@@ -135,9 +141,9 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
           <div class="bsum-title">The swarm</div>
           <div class="bsum-big">{est(w.strength)}</div>
           <Types by={w.by_type} />
-          <Line label={`Wave ${s.wave}'s ${w.units - w.extra_units} units`} value={est(w.base)} />
+          <Line label={`Wave ${s.wave}'s ${w.units - w.extra_units} ${w.units - w.extra_units === 1 ? 'unit' : 'units'}`} value={est(w.base)} />
           {Number(w.threat) !== 1 && <Line label="Wave strength (threat)" value={mult(w.threat)} sub />}
-          {w.extra_units > 0 && <Line label={`Intel's ${w.extra_units} extra units`} value={`+${est(w.extra)}`} />}
+          {w.extra_units > 0 && <Line label={`Intel's ${w.extra_units} extra ${w.extra_units === 1 ? 'unit' : 'units'}`} value={`+${est(w.extra)}`} />}
           <Line label={w.intel_rank == null ? 'Intel strength' : `Intel rank ${w.intel_rank}`} value={mult(w.swarm_strength)} />
         </div>
       </div>

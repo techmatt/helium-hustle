@@ -100,8 +100,11 @@ impl Rules {
                 mends: Vec::new(),
             }
         };
-        let mut defs: Vec<Def> =
-            cfg.ships.iter().map(|s| def(&s.id, true, false, s.size, s.hull, s.speed, Fx::ZERO, &s.abilities)).collect();
+        let mut defs: Vec<Def> = cfg
+            .ships
+            .iter()
+            .map(|s| def(&s.id, true, false, s.size, s.hull, s.speed, Fx::ZERO, &s.abilities))
+            .collect();
         // The enemy's sizes are for drawing only: the boss is big.
         defs.extend(cfg.enemies.iter().map(|e| {
             let size = if e.boss { Size::Big } else { Size::Small };

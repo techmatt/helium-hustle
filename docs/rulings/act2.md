@@ -116,7 +116,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   Achievements section, "??" until the arrival has been seen, shown by cheats
   ([rules/achievements.md](../rules/achievements.md)). *(defaults, 290)* Earned on the wave's
   first win in any timeline; wave 1's credits apply from the next timeline's first run. **Fleet strength** shown is
-  an estimate (counters and pairs ignored): the Space screen's strength card "Our fleet N ·
+  an estimate (since 319 each type's measured worth stands in for counters and pairs): the Space screen's strength card "Our fleet N ·
   Wave 1 ≈ M", the timeline summary the fleet's at the arrival. **The Countdown modal** (HELIOS's
   voice) ends Act 2's opening scene; the rule that retirements cost years is the Timeline
   view's text. Its narrative says "in eighty years" and the modal shows the date as a UI line

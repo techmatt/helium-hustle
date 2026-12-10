@@ -45,7 +45,8 @@ export function LaunchPads({ s }: { s: Store }) {
                 <td>
                   <ResChip v={v} id={m.good} /> {m.name}
                 </td>
-                <td>{m.demand !== null ? `${num(Number(m.demand) * 100, 0)}% (${m.tier})` : m.tier}</td>
+                {/* Floored: a program's "demand > N%" reads this, so 59.6% never shows 60%. */}
+                <td>{m.demand !== null ? `${num(Math.floor(Number(m.demand) * 100 + 1e-9), 0)}% (${m.tier})` : m.tier}</td>
                 {/* Under 10, a decimal (and "<0.1", never 0): a pool of 0.04 still takes some demand. */}
                 {specs && <td>{m.speculators !== null ? small(m.speculators) : '—'}</td>}
               </tr>

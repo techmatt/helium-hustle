@@ -136,6 +136,7 @@ export const CSS = `
 .cx-core-num { font-size: 36px; font-weight: 600; text-anchor: middle; fill: #2a1800; font-family: var(--font-mono); }
 .cx-core-sub { font-size: 8.5px; letter-spacing: 1.5px; font-weight: 600; text-anchor: middle; fill: #4a2c00; }
 .cx-core-ax { font-size: 12px; font-weight: 600; text-anchor: middle; fill: #4a2c00; font-family: var(--font-mono); }
+.cx-core-ax-mark { fill: #4a2c00; }
 @keyframes cx-breathe { from { opacity: 0.55; } to { opacity: 1; } }
 
 .cx-node { cursor: pointer; outline: none; }

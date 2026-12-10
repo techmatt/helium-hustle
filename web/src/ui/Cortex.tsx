@@ -20,6 +20,7 @@ import { LOOP, SECTOR_DEFS, type Spec } from './cortexLayout';
 import { CSS } from './cortexCss';
 import { BEZEL_IN, BEZEL_OUT, CORONA, FIELD, SPAN, TICKS, at, f1, pt, rad } from './cortexDecor';
 import { tip } from './helpText';
+import { Diamond } from './icons';
 
 // ---- the drawing, in SVG units around the core at (0, 0) ----
 const VIEW = 612;
@@ -191,6 +192,9 @@ const live = {
   /** Theorems the engine says can be learned now. */
   canLearn: new Set<string>(),
   flash: null as string | null,
+  /** The run (timeline:run) `flash` was said in: it speaks of that run's retirement, so a
+   * later run drops it. */
+  flashRun: '',
 };
 function refresh(cx: CortexView): void {
   live.ranks = {};
@@ -342,7 +346,13 @@ function Cortex({ s }: { s: Store }) {
   // so closing it mid-hover leaves nothing lit.
   const [lit, setLit] = useState<string[]>([]);
   const [hover, setHover] = useState<Hover | null>(null);
-  const [refusal, setRefusal] = useState<{ id: string; text: string } | null>(null);
+  // This run, in this timeline: a line said (flash) or a refusal shown in an earlier run is
+  // moot once it ends (its "at your next retirement" has come).
+  const runKey = `${s.view.saga.timeline?.number ?? 0}:${s.view.run}`;
+  if (live.flash !== null && live.flashRun !== runKey) live.flash = null;
+  const [refusalAt, setRefusalAt] = useState<{ id: string; text: string; run: string } | null>(null);
+  const refusal = refusalAt?.run === runKey ? refusalAt : null;
+  const setRefusal = (r: { id: string; text: string } | null) => setRefusalAt(r && { ...r, run: runKey });
   const [slot, setSlot] = useState(0);
   const [, setTick] = useState(0);
   const treeRef = useRef<HTMLDivElement>(null);
@@ -362,6 +372,7 @@ function Cortex({ s }: { s: Store }) {
   const axFree = cx.axioms_free;
   const say = (text: string) => {
     live.flash = text;
+    live.flashRun = runKey;
     redraw();
   };
 
@@ -750,8 +761,15 @@ function Cortex({ s }: { s: Store }) {
               <text class="cx-core-sub" y="30">
                 {tpFree === 1 ? 'FREE POINT' : 'FREE POINTS'}
               </text>
-              <text class="cx-core-ax" y="-30">
-                ◆ {axFree}
+              {/* "◆ N" laid out as the mono text was (each character 0.6em, 7.2 px), the
+                  diamond drawn: Plex lacks ◆, and the browser's font search for it is slow. */}
+              <path
+                class="cx-core-ax-mark"
+                d={`M${f1(-3.6 * (1 + String(axFree).length))} -37.7l3.5 3.5-3.5 3.5-3.5-3.5z`}
+                aria-hidden="true"
+              />
+              <text class="cx-core-ax" x="7.2" y="-30">
+                {axFree}
               </text>
             </g>
             {NODES.map((n) => (
@@ -830,7 +848,10 @@ function Cortex({ s }: { s: Store }) {
                         'Unlearned at your next retirement: works until then'
                       ) : (
                         <>
-                          {'◆'.repeat(t.cost)} <span class="cx-dim">{can ? 'learn' : `${t.cost} Axioms, one of each branch`}</span>
+                          {Array.from({ length: t.cost }, (_, k) => (
+                            <Diamond key={k} />
+                          ))}{' '}
+                          <span class="cx-dim">{can ? 'learn' : `${t.cost} Axioms, one of each branch`}</span>
                         </>
                       )}
                     </span>

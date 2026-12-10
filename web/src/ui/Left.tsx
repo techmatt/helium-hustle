@@ -4,7 +4,7 @@
 import { Fragment, type ComponentChildren } from 'preact';
 import type { CortexView } from '../engine';
 import { speedsOffered } from '../clock';
-import { capitalize, held, num, perDay, signed } from '../format';
+import { boredomAmount, boredomRate, capitalize, held, num, perDay, signed } from '../format';
 import { fastSpeeds, navHasNews, seen, setSpeed, type Store } from '../store';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Breakdown, RateCell, Section, isCapped, modText, navShown, risingIsBad } from './common';
@@ -77,6 +77,9 @@ export function Left({
             key={t.id}
             class={`nav-tile${panel === t.id ? ' active' : ''}${fading.current.has(t.id) ? ' fresh' : ''}${t.id === 'space' && scoutsHere ? ' nav-pulse' : ''}`}
             data-nav={t.id}
+            // The name whole, should its tile cut it: a tile's card (data-help) shows it and
+            // wins; a tile without one (Vault, Dyson) shows this tooltip.
+            {...tip(t.name)}
             {...navHelp(t.id)}
             onClick={() => {
               seen(`nav:${t.id}`);
@@ -84,7 +87,7 @@ export function Left({
             }}
           >
             <NavIcon id={t.id} />
-            <span>{t.name}</span>
+            <span class="nav-name">{t.name}</span>
             {/* The dots' words are the tile card's "Now" row (302); a tile without a card
                 (Vault, Dyson) keeps them as tooltips. */}
             {navHasNews(t.id) && <span class="dot dot-new" title="Something new" />}
@@ -122,14 +125,17 @@ export function Left({
                 const cap = r.cap === null ? null : Number(r.cap);
                 const full = cap !== null && amt >= cap;
                 const empty = amt <= 0;
-                let shown = r.cap === null ? held(r.amount) : `${held(r.amount)} / ${num(r.cap)}`;
+                // Boredom reads as the status bar shows it (format.ts, boredomAmount / boredomRate).
+                const bored = r.id === 'boredom';
+                const amount = bored ? boredomAmount(r.amount) : held(r.amount);
+                let shown = r.cap === null ? amount : `${amount} / ${num(r.cap)}`;
                 // The rate is the engine's (tomorrow's). At its
                 // cap it reads the surplus the cap throws away, muted and marked; capped
                 // Energy's surplus is spare power, good news: it shows green. Short, it reads
                 // the demand left unmet, marked.
                 const capped = isCapped(r);
                 // The plain rate's text (null when capped or short), or the text that replaces it.
-                let text: string | null = capped || Number(r.unmet) > 0 ? null : perDay(r.per_day);
+                let text: string | null = capped || Number(r.unmet) > 0 ? null : bored ? boredomRate(r.per_day) : perDay(r.per_day);
                 if (r.id === 'processors') {
                   shown = `${v.processors - v.processors_free} / ${v.processors}`;
                   // Data Centers short of upkeep: fewer run than are assigned.
@@ -213,7 +219,8 @@ export function Left({
                     Rank {signed(a.rank)} <span class="muted" data-testid={`left-axis-mod-${a.axis}`}>{modText(a.modifier)}</span>
                   </td>
                   <td class="num muted ideo-score">
-                    {signed(a.score)}/{Number(a.score) < 0 ? '−' : ''}
+                    {/* The sign as the score shows it (a score showing 0 reads "0/39"). */}
+                    {signed(a.score)}/{signed(a.score).startsWith('−') ? '−' : ''}
                     {num(a.next_rank_score)}
                   </td>
                 </tr>

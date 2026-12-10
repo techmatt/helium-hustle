@@ -53,15 +53,27 @@ pub(super) fn atlas(r: &Rules, g: &GameState) -> Option<AtlasView> {
         acted: a.acted,
         land_rush: a.land_rush,
         grid_drain: a.grid_drain,
-        fracks: a
-            .fracks
-            .iter()
-            .map(|f| FrackView {
-                building: f.building.clone(),
-                copies: f.copies,
-                days: attention::days_left(f.days, Fx::ONE / attention::slow(r, g, attention::ATLAS)),
-            })
-            .collect(),
+        fracks: {
+            // The copies each holds off now (322): a building's holding is at most its active
+            // copies (`atlas::sync_fracked`), shared out in the order they landed, so a new run
+            // with fewer copies shows fewer held.
+            let mut left: std::collections::BTreeMap<&str, u32> = std::collections::BTreeMap::new();
+            a.fracks
+                .iter()
+                .map(|f| {
+                    let room = left
+                        .entry(f.building.as_str())
+                        .or_insert_with(|| g.run.buildings.get(&f.building).map_or(0, |h| h.active));
+                    let copies = f.copies.min(*room);
+                    *room -= copies;
+                    FrackView {
+                        building: f.building.clone(),
+                        copies,
+                        days: attention::days_left(f.days, Fx::ONE / attention::slow(r, g, attention::ATLAS)),
+                    }
+                })
+                .collect()
+        },
         ask: atlas::ask(g),
         rate: atlas::rate(r, g),
         rate_set: a.rate,
@@ -74,7 +86,7 @@ pub(super) fn atlas(r: &Rules, g: &GameState) -> Option<AtlasView> {
         notice_land: atlas::notice_land(r),
         wake_land: atlas::wake_land(r),
         land_owned: crate::modules::economy::land_owned(g),
-        strength: atlas::strength(r, g),
+        strength: atlas::day_strength(r, g),
         calm: a.calm,
         rate_blocked: atlas::rate_blocker(g),
     })

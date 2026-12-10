@@ -55,13 +55,17 @@ const DOT_OF: Record<LineOutcome, Dot> = {
   failed: 'failed',
 };
 
+/** A false `if` or `while` line's gutter title. */
+const FALSE_TITLE = "False on the last day: it took its step; its block's lines were skipped";
+
 /** An `else` line's gutter title: it never runs, like a note. */
 export const ELSE_TITLE = 'Else: free; its if decides which body runs';
 
 export const DOT_TITLE: Record<Dot, string> = {
   green: 'Ran on the last day',
-  gray: 'Skipped by its if on the last day',
-  red: "Doesn't parse",
+  gray: "Skipped on the last day: its block's condition didn't let it run",
+  // Unparsed, or refused only for where it stands (a second else).
+  red: 'Not valid here',
   amber: 'Valid, but not unlocked yet this run',
   failed: 'Failed on the last day',
   none: 'Not run on the last day',
@@ -84,10 +88,11 @@ export function noteStatus(title: string = DOT_TITLE.note): LineStatus {
   return { dot: 'note', note: null, title, fired: null, repeat: null };
 }
 
-/** A red (unparsed) or amber (locked) line, and why: the notes column says the reason
- * (amber's as `locked: …`), the title adds it to the dot's; no reason, a bare title. */
+/** A red (unparsed) or amber (locked) line, and why: the notes column says the engine's
+ * reason as it is (a locked one already says so: "Buy Power isn't unlocked this run"), the
+ * title adds it to the dot's; no reason, a bare title. */
 export function flaggedStatus(dot: 'red' | 'amber', reason: string | null): LineStatus {
-  const note = reason !== null ? (dot === 'amber' ? `locked: ${reason}` : reason) : null;
+  const note = reason;
   return { dot, note, title: `${DOT_TITLE[dot]}${reason !== null ? `: ${reason}` : ''}`, fired: null, repeat: null };
 }
 
@@ -104,7 +109,7 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   const p = v.programs[program];
   const e = p.entries[j];
   if (e.op === 'note') return noteStatus();
-  const error = e.op === 'unparsed' ? (p.errors?.[j] ?? "doesn't parse") : null;
+  const error = e.op === 'unparsed' ? (p.errors?.[j] ?? 'not valid here') : null;
   if (error !== null) return flaggedStatus('red', error);
   // Amber as the Text mode's parse says it (an `else` under a locked `if` too).
   const locked = p.locked?.[j] ?? null;
@@ -117,11 +122,12 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   const dot: Dot = outcome ? DOT_OF[outcome] : 'none';
   const short = dot === 'failed' ? (p.shorts[j] ?? null) : null;
   const skipped = `skipped: ${skipReason(e)}`;
-  const note = dot === 'failed' ? (short ? `failed: ${shortText(v, short)}` : 'failed') : outcome === 'skipped' ? skipped : null;
+  const note = dot === 'failed' ? (short ? `failed: ${shortText(v, short, true)}` : 'failed') : outcome === 'skipped' ? skipped : null;
   const fired = e.op === 'if' || e.op === 'while' ? ifFired(program, j) : null;
   const repeat = e.op === 'command' && e.count > 1 ? repeatOf(p, j, e.count) : null;
-  // Done (293: a verb whose goal already holds) reads apart from ran in its title.
-  const title = note ?? (outcome === 'done' ? DONE_TITLE : DOT_TITLE[dot]);
+  // Done (293: a verb whose goal already holds) reads apart from ran in its title; a false
+  // if or while took its step (gray, as the lines it skipped, but not skipped itself).
+  const title = note ?? (outcome === 'done' ? DONE_TITLE : outcome === 'false' ? FALSE_TITLE : DOT_TITLE[dot]);
   return { dot, note, title, fired, repeat };
 }
 

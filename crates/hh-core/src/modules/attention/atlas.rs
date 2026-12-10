@@ -351,7 +351,9 @@ fn base_land_price(r: &Rules, g: &GameState) -> Fx {
     super::super::economy::land_price(r, g) - g.career.atlas.land_rush
 }
 
-/// His next action lands, with its Recent Activity line.
+/// His next action lands, with its Recent Activity line. One that would change nothing
+/// (Attention 0: all calmed; a fracking of a building with no copies running) still counts
+/// as acted, with no effect and no line (322: "0 copies off for 3,000 days").
 fn land(r: &Rules, g: &mut GameState) {
     let Some(mv) = g.career.atlas.next.clone() else { return };
     let a = attention(g, ATLAS);
@@ -360,27 +362,47 @@ fn land(r: &Rules, g: &mut GameState) {
             let last = g.career.atlas.last_land_price;
             let price = if last > Fx::ZERO { last } else { base_land_price(r, g) };
             let size = land_rush(r, a, price);
-            let at = &mut g.career.atlas;
-            at.land_rush = at.land_rush.saturating_add(size);
-            let total = at.land_rush;
-            g.activity("atlas_land_rush", ATLAS, Some(size), Some(total));
+            if size > Fx::ZERO {
+                let at = &mut g.career.atlas;
+                at.land_rush = at.land_rush.saturating_add(size);
+                let total = at.land_rush;
+                g.activity("atlas_land_rush", ATLAS, Some(size), Some(total));
+            }
         }
         GRID_DISRUPTION => {
-            let d = grid_drain(r, a);
             let at = &mut g.career.atlas;
-            at.grid_drain = at.grid_drain.saturating_add(d).min(p(r).grid_drain_max);
+            let was = at.grid_drain;
+            at.grid_drain = at.grid_drain.saturating_add(grid_drain(r, a)).min(p(r).grid_drain_max);
             let total = at.grid_drain;
-            g.activity("atlas_grid_disruption", ATLAS, Some(d), Some(total));
+            if total > was {
+                g.activity("atlas_grid_disruption", ATLAS, Some(total - was), Some(total));
+            }
         }
         _ => {
             let building = mv.target.clone().unwrap_or_default();
             let copies = frack_copies(r, a, g.active(&building));
-            let days = p(r).frack_days;
-            g.career.atlas.fracks.push(Frack { building: building.clone(), copies, days });
-            g.activity("atlas_lunar_fracking", &building, Some(days), Some(Fx::from_int(i64::from(copies))));
+            if copies > 0 {
+                let days = p(r).frack_days;
+                g.career.atlas.fracks.push(Frack { building: building.clone(), copies, days });
+                // The line gives the days the hold lasts at today's slowing, as his card does.
+                let shown = super::days_left(days, Fx::ONE / super::slow(r, g, ATLAS));
+                let shown = Fx::from_int(i64::try_from(shown).unwrap_or(i64::MAX));
+                g.activity("atlas_lunar_fracking", &building, Some(shown), Some(Fx::from_int(i64::from(copies))));
+            }
         }
     }
     g.career.atlas.acted += 1;
+}
+
+/// His strength as today's Attention and ask were set from it (at his day): the card's
+/// "of S" beside the Attention, so the two agree while the player buys land paused (322).
+pub fn day_strength(r: &Rules, g: &GameState) -> Fx {
+    let k = p(r).ask_per_attention;
+    if k > Fx::ZERO {
+        g.career.atlas.ask / k
+    } else {
+        strength(r, g)
+    }
 }
 
 /// Each building's copies his frackings hold off now, set on its holding (at most its

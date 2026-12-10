@@ -119,7 +119,7 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
             <td class="num">{num(e.earth_tech_made)}</td>
             <td class="num muted">{prior ? num(prior.earth_tech_made) : '—'}</td>
           </tr>
-          <tr {...tip("An estimate (258): each warship's hull and fire, counters and pairs ignored")}>
+          <tr {...tip("An estimate (258): each warship's hull and fire, times its type's measured worth")}>
             <td>
               <Term id="fleet" /> at the arrival (est.)
             </td>
@@ -243,8 +243,15 @@ export function Vault({ s }: { s: Store }) {
         <p class="muted small">
           <PanelLine id="vault.super" vars={{ amount: num(g.super_tachyon), resource: name(v, TACHYON) }} />
         </p>
-        {g.super_blocker && <p class="muted small">{g.super_blocker}</p>}
-        <button type="button" class="big" disabled={g.super_blocker !== null} onClick={() => act({ type: 'begin_super_timeline' })}>
+        {/* Why it can't begin is the engine's refusal: the disabled button's tooltip, as
+            Deposit's is, never panel text. */}
+        <button
+          type="button"
+          class="big"
+          disabled={g.super_blocker !== null}
+          {...tip(g.super_blocker ?? undefined)}
+          onClick={() => act({ type: 'begin_super_timeline' })}
+        >
           Begin Super Timeline
         </button>
       </Section>

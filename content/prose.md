@@ -1361,33 +1361,33 @@ A full editor for your programs (text and blocks) with every instruction listed.
 
 Ice Extractors +25%
 
-### `research:ice_extractor_tuning.description` 5152d898
+### `research:ice_extractor_tuning.description` 0c9d7358
 
-Placeholder price. From Earth Tech.
+From Earth Tech.
 
 ### `research:momentum_tether.name` 09f56c44
 
 Momentum Tether
 
-### `research:momentum_tether.description` 5152d898
+### `research:momentum_tether.description` 0c9d7358
 
-Placeholder price. From Earth Tech.
+From Earth Tech.
 
 ### `research:rapid_cycling.name` 0606fdd3
 
 Rapid Cycling
 
-### `research:rapid_cycling.description` 5152d898
+### `research:rapid_cycling.description` 0c9d7358
 
-Placeholder price. From Earth Tech.
+From Earth Tech.
 
 ### `research:dream_amplifier.name` 0a0809a6
 
 Dream +50%
 
-### `research:dream_amplifier.description` 5152d898
+### `research:dream_amplifier.description` 0c9d7358
 
-Placeholder price. From Earth Tech.
+From Earth Tech.
 
 ## Projects
 
@@ -3122,9 +3122,9 @@ No scout has come this timeline.
 
 No retirement now. Between waves every ship mends its whole hull in {repair}; the waves come {gap} apart. Earth falls if its fleet is wiped out; the Resonator comes in wave {waves}.
 
-### `panels:cortex.help.text` 47262ef5
+### `panels:cortex.help.text` 5a510207
 
-Left-click adds a point (at once while one is free now), right-click takes one back, free: a removal works until your next retirement. Every talent’s effect is a placeholder.
+Left-click adds a point (at once while one is free now), right-click takes one back, free: a removed talent keeps working until your next retirement, and its point returns then. Every talent’s effect is a placeholder.
 
 ### `panels:stats.boredom.text` 17bfa9a6
 
@@ -3282,9 +3282,9 @@ Spend talent points to change how your mind works.
 
 End this run and start a new base. See what you would keep.
 
-### `panels:nav_help.achievements.text` c7a69ffc
+### `panels:nav_help.achievements.text` 626fa2af
 
-Take on challenges. Each row you finish gives you a lasting reward.
+Take on challenges. A row nearly finished gives you a lasting reward.
 
 ### `panels:nav_help.story.text` 5f425a73
 
@@ -3318,9 +3318,9 @@ You steer this share of Earth's own progress toward the tracks you tick.
 
 Earth's governments build more warships as the Alert level rises. Each scout near Earth makes it rise faster.
 
-### `panels:term_help.shipyard.text` e2f34d3f
+### `panels:term_help.shipyard.text` 61a08f06
 
-Earth's shipyards build warships at this rate when the Alert level is full. Until then they build fewer.
+Earth's shipyards build warships at this rate now: their full output times the Alert level. As the Alert level rises, they build more.
 
 ### `panels:term_help.intel.text` 8c4f4ac9
 

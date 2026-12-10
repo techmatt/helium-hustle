@@ -80,8 +80,8 @@ Energy produced by buildings in the day (gross) updates the run's peak energy (t
 **Clamp** (end of the day, `economy::clamp`): what the cut would take of each stock (over
 `economy::kept`) is read first. While excess funding is on, it goes first to open projects
 (299, `projects::fund_excess`: [projects-ships.md](projects-ships.md)); then, while a
-`sell_excess` project counts as completed (283: the Lunar Power Exchange, energy at 0.5
-credits), what is left of its resource's excess sells, paid as income ([projects.md](projects.md)). Then a stock over its cap is cut to the cap or to
+`sell_excess` project counts as completed (283: the Lunar Power Exchange, energy at its
+reward's `credits` in `content/projects.json`, now 0.1), what is left of its resource's excess sells, paid as income ([projects.md](projects.md)). Then a stock over its cap is cut to the cap or to
 what it held without today's production (`today.produced`), whichever is more; energy and
 boredom to the cap. The cut is the day's overflow; every resource below zero (left by `upkeep_epsilon`) is
 raised to zero.

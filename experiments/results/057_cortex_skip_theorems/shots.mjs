@@ -55,6 +55,8 @@ const plaques = () =>
       id: p.dataset.theorem,
       name: p.querySelector('.cx-plaque-name').textContent,
       cost: p.querySelector('.cx-plaque-cost').textContent,
+      // 322: the cost's diamonds are drawn (.diamond svgs), not ◆ glyphs.
+      diamonds: p.querySelectorAll('.cx-plaque-cost .diamond').length,
       studs: [...p.querySelectorAll('.cx-stud')].map((s) => ({ title: s.title, bg: getComputedStyle(s).backgroundColor })),
     }));
   })()`);
@@ -90,7 +92,7 @@ async function pass(theme) {
     check(SKIPS.has(k) && !bridgePairs.has(k), `${theme}: ${p.name} joins ${a} and ${z}, non-adjacent, not a bridge's pair`);
     check(p.studs.length === 2 && p.studs[0].title.toLowerCase() === sec[a].name && p.studs[1].title.toLowerCase() === sec[z].name, `${theme}: ${p.name}'s diamonds name ${p.studs.map((s) => s.title).join(' and ')}`);
     check(p.studs[0].bg === sec[a].color && p.studs[1].bg === sec[z].color, `${theme}: ${p.name}'s diamonds take its sectors' colors (${p.studs.map((s) => s.bg).join(', ')})`);
-    check(/◆◆(?!◆)/.test(p.cost) && /2 Axioms|learn/.test(p.cost), `${theme}: ${p.name} costs 2 Axioms ("${p.cost}")`);
+    check(p.diamonds === 2 && /2 Axioms|learn/.test(p.cost), `${theme}: ${p.name} costs 2 Axioms (${p.diamonds} diamonds, "${p.cost}")`);
     await hoverPlaque(p.id);
     const l = await litNow();
     check(l.rim.join(',') === [a, z].sort().join(',') && l.corona === 2, `${theme}: hovering ${p.name} lights ${l.rim.join(' and ')} (corona ${l.corona})`);

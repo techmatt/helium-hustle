@@ -265,6 +265,25 @@ fn building_name(id: &str) -> &'static str {
     content().building(id).map_or("", |b| b.name.as_str())
 }
 
+/// A building's name for a count of `n` (322: Foundation Grant's "2 Solar Panel"): an `s`
+/// added past one, unless the name already ends in one ("Regolith Electrolysis").
+fn building_name_n(id: &str, n: u32) -> &'static str {
+    static PLURALS: std::sync::OnceLock<std::collections::BTreeMap<&'static str, &'static str>> =
+        std::sync::OnceLock::new();
+    let name = building_name(id);
+    if n == 1 || name.ends_with('s') {
+        return name;
+    }
+    let plurals = PLURALS.get_or_init(|| {
+        content()
+            .buildings
+            .iter()
+            .map(|b| (b.id.as_str(), &*Box::leak(format!("{}s", b.name).into_boxed_str())))
+            .collect()
+    });
+    plurals.get(id).copied().unwrap_or(name)
+}
+
 /// The buildings that make energy: the power plants (289).
 fn power_plants() -> Vec<&'static str> {
     content().buildings.iter().filter(|b| b.produces.contains_key("energy")).map(|b| b.id.as_str()).collect()
@@ -596,7 +615,9 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
                 "Every run starts with",
                 buildings
                     .iter()
-                    .map(|(b, n)| EffectItem::new(None, Form::Num, Fx::from_int(i64::from(*n)), building_name(b), true))
+                    .map(|(b, n)| {
+                        EffectItem::new(None, Form::Num, Fx::from_int(i64::from(*n)), building_name_n(b, *n), true)
+                    })
                     .collect(),
             )),
             ProjectReward::Modifier { key, value } => out.extend(modifier(key, *value)),

@@ -166,7 +166,9 @@ pub fn beats_met(r: &Rules, g: &GameState) -> usize {
             (SceneTrigger::Scouts { waves, timelines }, Some(t)) if within(t.number, timelines) => {
                 count(t.swarm.waves, waves)
             }
-            (SceneTrigger::ScoutKills { kills, timelines }, Some(t)) if within(t.number, timelines) && !killed_before => {
+            (SceneTrigger::ScoutKills { kills, timelines }, Some(t))
+                if within(t.number, timelines) && !killed_before =>
+            {
                 count(t.swarm.destroyed, kills)
             }
             _ => 0,
@@ -197,6 +199,16 @@ fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: boo
     super::scouts::timeline_start(r, &mut t);
     if number == 1 {
         t.chronicle = crate::chronicle::act1_handover(g, day + 1);
+    }
+    if super_timeline {
+        // Its projects survive (`end_timeline`): the ships already built aren't this one's.
+        t.ships_carried = content()
+            .projects
+            .iter()
+            .filter(|p| p.is_ship())
+            .map(|p| (p.id.clone(), super::projects::completions(g, p)))
+            .filter(|&(_, n)| n > 0)
+            .collect();
     }
     g.saga.timeline = Some(t);
     crate::chronicle::timeline_start(r, g);

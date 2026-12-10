@@ -71,6 +71,12 @@
 //   HH_SIM     the hh-sim that replays the play log (default target/release/hh-sim)
 //   HH_BROWSER a browser off the usual paths
 //   HH_ACT2    only: each pass plays only the Act 2 phase (TESTING.md)
+//   HH_NEW     1: after the Act 2 phase, the 306-321 phase (322): ATLAS met by land (his slides, his
+//              Adversaries card Active once noticed, ~360 days: no zero-sized Recent Activity
+//              line, a fracking line's days as his card's on its day), `while` programs in Text
+//              mode (no red line, unchanged through Blocks and back), the arrival battle (frame
+//              gaps over ~5 s past its first 500 ms, whose worst is tagged known; a resize
+//              mid-fight); only: that phase alone, a fresh page per pass (QA.md)
 //   HH_PACE    <seconds>: instead, a first visit left at 1x that long (story pages turned every 10 s), a shot every 15 s
 //              (`<out>/pace/`)
 //   HH_AUTOPLAY with HH_LONG, skilled|medium|casual: the live autoplayer plays that career (cheats
@@ -101,6 +107,9 @@ const FAST = 10;
 const AUTOPLAY = process.env.HH_AUTOPLAY ?? '';
 /** HH_ACT2=only: each pass plays only the Act 2 phase (227). */
 const ACT2_ONLY = process.env.HH_ACT2 === 'only';
+/** HH_NEW=1: the 306-321 phase after Act 2's; HH_NEW=only: that phase alone each pass (322). */
+const NEW = ['1', 'only'].includes(process.env.HH_NEW ?? '');
+const NEW_ONLY = process.env.HH_NEW === 'only';
 /** Run 1's speed: 10x by default; 3 plays it as a person would (about 3 minutes to a shipment). */
 const RUN1_SPEED = Number(process.env.HH_SPEED ?? FAST);
 /** The most run 1 is played from the screen: about Friends in High Places at 10x. */
@@ -708,15 +717,22 @@ async function pass(seed, width, theme, others = []) {
     const count = () => evaluate(`Number(document.querySelector('${sec}')?.dataset.unread ?? -1)`);
     if (await evaluate(`document.querySelector('${sec} .fold-head').getAttribute('aria-expanded') === 'true'`)) await click(`${sec} .fold-head`, 'activity fold');
     const n0 = await count();
+    // Launches write shipment lines (321: achievements, the other source, are Act 2's only).
+    if (await exists('.nav-tile[data-nav="launch_pads"]')) await panel('launch_pads');
     await speed(FAST);
     for (let i = 0; i < 200 && (await count()) <= n0; i++) {
       await sleep(150);
       // A popup holds the clock until read (112).
       if (await exists('[data-testid="story-modal"]')) await click('[data-testid="story-next"]', 'story next');
+      await evaluate(`document.querySelector('[data-testid^="launch-"]:not(:disabled)')?.click()`);
     }
     await speed(0);
     const n1 = await count();
-    if (n1 <= n0) return note('input', `unread (${when}): no activity arrived in ~30 s at 10x to count`);
+    if (n1 <= n0) {
+      // Left open: the next scenario's probes read its lines.
+      await click(`${sec} .fold-head`, 'activity fold');
+      return note('input', `unread (${when}): no activity arrived in ~30 s at 10x to count`);
+    }
     await capture(`unread-folded-${when}`);
     await click(`${sec} .fold-head`, 'activity fold');
     await evaluate(`document.querySelector('${sec}').scrollIntoView({ block: 'start' })`);
@@ -977,9 +993,9 @@ async function pass(seed, width, theme, others = []) {
       await evaluate('window.__qaFrames && (window.__qaFrames.worst = 0)');
     };
     const concern = async () => {
-      // 250: the Alert level card, its headline "N%".
+      // 250: the Alert level card, its headline "N%" (322: to one place, "10.4%").
       const t = (await text('[data-testid="space-card-concern"]')) ?? '';
-      const m = t.match(/(\d+)%/);
+      const m = t.match(/(\d+(?:\.\d+)?)%/);
       return { pct: m ? Number(m[1]) : -1, text: t };
     };
     try {
@@ -1049,7 +1065,7 @@ async function pass(seed, width, theme, others = []) {
       await click('.nav-tile[data-nav="space"]', 'open Space');
       await waitFor(`!!document.querySelector('[data-testid="space-view"]')`, 'Space', 3000);
       const c2 = await concern();
-      if (c2.pct !== 10) note('text', `timeline 2's alert level reads "${c2.text}" in 2100 (10% expected)`);
+      if (Math.round(c2.pct) !== 10) note('text', `timeline 2's alert level reads "${c2.text}" in 2100 (10% expected)`);
       await key('Escape', 'Escape');
     } catch (e) {
       note('input', `the Act 2 probe: ${String(e).slice(0, 200)}`);
@@ -1060,8 +1076,243 @@ async function pass(seed, width, theme, others = []) {
     } catch {}
   };
 
+  /** HH_NEW (322): what 306-321 added, each from 2.1's checkpoint with cheats on, every
+   * sub-step bounded by a timeout and its failure a finding: (a) ATLAS met by land bought
+   * past his notice, his slides, his Adversaries card (Active once noticed), ~360 days of
+   * his actions (no zero-sized Recent Activity line; a fracking line's days as his card's on
+   * its day); (b) `while` programs in Text mode (no red line, the text unchanged through
+   * Blocks and back); (c) the arrival battle with 30 warships: frame gaps sampled ~5 s past
+   * its first 500 ms (that window's worst tagged known), a resize to the other width and back. */
+  const newProbe = async () => {
+    phase('306-321 (HH_NEW)');
+    const text = (sel) => evaluate(`document.querySelector(${q(sel)})?.textContent ?? null`);
+    const flat = (s) => (s ?? '').replace(/\s+/g, ' ').trim();
+    const resetFrames = () => evaluate('window.__qaFrames && (window.__qaFrames.worst = 0)');
+    // A held jump whose own compute is no frame gap a player sees (as act2Probe's).
+    const jump = async (days) => {
+      await evaluate(`window.hhDebug.cheat({ kind: 'set_boredom', amount: '0' })`);
+      await evaluate(`window.hhDebug.jump(${Number(days)})`);
+      await sleep(300);
+      await resetFrames();
+    };
+    const seenScene = new Set();
+    const onModal = async (kind, d) => {
+      const k = kind === 'scene' ? d.text.slice(0, 40) : kind === 'story' ? d.quest : null;
+      if (k && !seenScene.has(k)) {
+        seenScene.add(k);
+        await capture(`new-${kind}-${seenScene.size}`);
+      }
+    };
+    const clear = (opts = {}) => page.clearModals({ on: onModal, ...opts });
+    const toAct2 = () => page.toAct2({ quest: 'qexperiments_service', onLoad: () => evaluate(FRAMES), on: onModal, jump });
+    /** A sub-step: its error (or its timeout) a finding, never a hang. */
+    const step = async (name, ms, f) => {
+      let timer;
+      try {
+        await Promise.race([f(), new Promise((_, no) => (timer = setTimeout(() => no(new Error(`timed out after ${ms / 1000} s`)), ms)))]);
+      } catch (e) {
+        note('input', `HH_NEW ${name}: ${String(e).slice(0, 200)}`);
+        await capture(`new-${name}-failure`).catch(() => {});
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+    /** ATLAS's Recent Activity lines with a zero-sized action (they must write none). */
+    const zeroLines = async () => {
+      const lines = await evaluate(`[...document.querySelectorAll('[data-testid="activity-list"] li')].map((l) => l.textContent).filter((t) => /ATLAS/.test(t))`);
+      for (const t of lines) if (/\b0 [A-Z][a-z]+.*cop(y|ies) off|costs 0 more|\b0% more/.test(t)) note('text', `a zero-sized ATLAS line in Recent Activity: "${flat(t)}"`);
+    };
+    /** Today's fracking lines against his card's rows (the Adversaries panel open):
+     * the line's days are the row's on the day it fired. Returns whether one was compared. */
+    const frackCheck = async () => {
+      const r = await evaluate(`(() => {
+        const now = Number(document.getElementById('day')?.dataset.day ?? -1);
+        return { now, lines: [...document.querySelectorAll('[data-testid="activity-list"] li[data-kind="atlas_lunar_fracking"]')].map((l) => [Number(l.dataset.day), l.textContent]),
+          rows: [...document.querySelectorAll('[data-testid="atlas-effects"] .muted')].map((e) => e.textContent.trim()) };
+      })()`);
+      atlasLog.push({ at: 'frack', ...r });
+      // A held-off row of no copies is a zero-sized action too.
+      for (const row of r.rows) if (/^0 \D+ off for/.test(row)) note('text', `ATLAS's card lists a fracking row of no copies: "${row}"`);
+      // Fired today, or yesterday (its days one fewer by now): the line's days are the row's.
+      const fresh = r.lines.filter(([d]) => d === r.now || d === r.now - 1);
+      for (const [d, t] of fresh) {
+        const m = t.match(/Lunar fracking, (\d+) (.+?) cop(?:y|ies) off for ([\d,]+) days?/);
+        if (!m) continue;
+        const n = Number(m[3].replace(/,/g, ''));
+        // 322: the card's row as the line has it, "6 Refinery copies off for 2,318 days".
+        const want = [n, n - (r.now - d)].map((k) => `${m[1]} ${m[2]} ${m[1] === '1' ? 'copy' : 'copies'} off for ${k.toLocaleString('en-US')} day`);
+        if (!r.rows.some((row) => want.some((w) => row.startsWith(w)))) note('text', `ATLAS's fracking line "${flat(t)}" disagrees with his card ${r.now - d} day(s) later (${JSON.stringify(r.rows)})`);
+      }
+      return fresh.length > 0;
+    };
+    /** What the ATLAS sub-step read (`<pass dir>/new-atlas.json`). */
+    const atlasLog = [];
+    const atlasStatus = () => text('[data-testid="adversary-atlas"] .adv-status');
+    const adversaries = async () => {
+      if (!(await exists('[data-panel="adversaries"]'))) await panel('adversaries');
+    };
+
+    await step('atlas', 240_000, async () => {
+      await toAct2();
+      await page.grant('credits', 50000000);
+      await panel('buildings');
+      let card = null;
+      for (let i = 0; i < 120 && !card; i++) {
+        await evaluate(`document.querySelector('[data-testid="buy-land"]')?.click()`);
+        await sleep(120);
+        if (i % 10 !== 9) continue;
+        await jump(1);
+        for (let k = 0; k < 20; k++) {
+          const t = (await text('[data-testid="scene"]')) ?? '';
+          if (/ATLAS|PRIORITY/.test(t)) {
+            card = t;
+            break;
+          }
+          if (!(await exists('[data-testid="scene"], [data-testid="story-modal"], [data-testid="summary"]'))) break;
+          await clear({ max: 1 });
+        }
+        await page.grant('credits', 50000000);
+        if (!card && !(await exists('[data-panel="buildings"]'))) await panel('buildings');
+      }
+      if (!card) return note('input', `ATLAS: no story card after land bought for 12 days (${flat(await text('[data-testid="land-bar"]'))})`);
+      for (let i = 0; i < 12 && (await exists('[data-testid="scene"]')); i++) {
+        await capture(`new-atlas-slide-${i + 1}`);
+        await click('[data-testid="scene"]', 'ATLAS slide');
+        await sleep(400);
+      }
+      await clear();
+      await jump(1);
+      await clear();
+      await panel('adversaries');
+      await capture('new-atlas-card');
+      if (/Away/.test((await atlasStatus()) ?? '')) note('text', `ATLAS's Adversaries card reads Away once he has noticed you (${flat(await text('[data-testid="atlas-notice"]')).slice(0, 100)})`);
+      await zeroLines();
+      for (let i = 0; i < 12; i++) {
+        await jump(30);
+        await clear();
+        await adversaries();
+        await zeroLines();
+        await frackCheck();
+      }
+      await capture('new-atlas-card-360d');
+      if (/Away/.test((await atlasStatus()) ?? '')) note('text', 'ATLAS\'s Adversaries card reads Away 360 days after he noticed you');
+      // His next actions, each jumped to its day by the card's countdown: a fracking line
+      // read against the card on the day it fired.
+      let compared = false;
+      for (let i = 0; i < 8 && !compared; i++) {
+        const said = (await text('[data-testid="atlas-countdown"]')) ?? '';
+        atlasLog.push({ at: 'countdown', day: await day(), said });
+        const n = Number(said.match(/in (\d+) day/)?.[1] ?? 0);
+        if (!n) break;
+        await jump(n);
+        await clear();
+        await adversaries();
+        compared = await frackCheck();
+        if (!compared) {
+          await jump(1);
+          await clear();
+          await adversaries();
+          compared = await frackCheck();
+        }
+        await zeroLines();
+      }
+      if (compared) await capture('new-atlas-fracking');
+    });
+    writeFileSync(resolve(dir, 'new-atlas.json'), JSON.stringify(atlasLog, null, 1));
+
+    await step('while', 90_000, async () => {
+      if (!(await exists('[data-testid="calendar-year"]'))) await toAct2();
+      await clear();
+      const PROGRAMS = [
+        ['nested3', ['while credits < 1000000', '  if energy < 1%', '    while science < 5', '      sell cloud compute', '  else', '    sell cloud compute', 'build solar panel']],
+        ['two-whiles', ['while credits < 50', '  sell cloud compute', 'while energy < 10', '  buy power']],
+      ];
+      const norm = (s) => s.split('\n').map((l) => l.replace(/\s+$/, '')).filter(Boolean).join('\n');
+      for (const [name, body] of PROGRAMS) {
+        await panel('programs');
+        if (!(await exists('[data-testid="text-editor"]'))) await click('[data-testid="mode-text"]', 'Text mode');
+        await waitFor(`!!document.querySelector('[data-testid="text-editor-area"]')`, 'the text editor', 3000);
+        const src = body.join('\n') + '\n';
+        await setValue('[data-testid="text-editor-area"]', src);
+        await sleep(500);
+        const red = await evaluate(`[...document.querySelectorAll('[data-testid="text-editor"] [data-line-status="red"]')].map((e) => [Number(e.dataset.line) + 1, (e.getAttribute('title') ?? e.dataset.tip ?? '').slice(0, 80)])`);
+        if (red.length) note('text', `\`while\` program ${name}: red lines ${JSON.stringify(red)}`);
+        await capture(`new-while-${name}-text`);
+        if (await evaluate(`!document.querySelector('[data-testid="text-editor-apply"]')?.disabled`)) await click('[data-testid="text-editor-apply"]', 'Apply');
+        await click('[data-testid="mode-blocks"]', 'Blocks mode');
+        await sleep(400);
+        await capture(`new-while-${name}-blocks`);
+        await click('[data-testid="mode-text"]', 'Text mode');
+        await waitFor(`!!document.querySelector('[data-testid="text-editor-area"]')`, 'the text editor', 3000);
+        const back = await evaluate(`document.querySelector('[data-testid="text-editor-area"]').value`);
+        if (norm(back) !== norm(src)) note('text', `\`while\` program ${name} changed through Blocks and back: ${JSON.stringify(back).slice(0, 200)}`);
+        await key('Escape', 'Escape');
+      }
+    });
+
+    await step('battle', 360_000, async () => {
+      await toAct2();
+      if (!(await evaluate(`window.hhDebug.cheat({ kind: 'warships', count: 30 })`))) note('input', 'HH_NEW battle: the warships cheat refused');
+      if (!(await evaluate(`window.hhDebug.cheat({ kind: 'to_arrival' })`))) note('input', 'HH_NEW battle: the to-arrival cheat refused');
+      const open = () => exists('[data-testid="arrival-battle"]');
+      for (let i = 0; i < 8 && !(await open()); i++) {
+        await clear({ until: open });
+        if (await open()) break;
+        await jump(1);
+        if (i >= 3 && !(await open())) {
+          await speed(1);
+          for (let k = 0; k < 25 && !(await open()); k++) await sleep(100);
+        }
+      }
+      const t0 = Date.now();
+      if (!(await open())) return note('input', 'HH_NEW battle: the arrival battle never showed (warships, to_arrival, 8 held days)');
+      // Its first 500 ms (one ~300 ms frame at the open, 322): read apart, tagged known.
+      await sleep(Math.max(0, t0 + 500 - Date.now()));
+      const opening = await evaluate(`(() => { const g = window.__qaFrames; const w = g ? g.worst : 0; if (g) g.worst = 0; return w; })()`);
+      if (opening > FRAME_MS) note('frame', `a ${Math.round(opening)} ms frame gap as the arrival battle opens`, 'the battle opening, 322');
+      // Frame gaps over ~5 s of the fight, from requestAnimationFrame.
+      const gaps = async (ms) => {
+        await evaluate(`(() => { window.__nf = []; window.__nfOn = true; let last = 0;
+          const f = (t) => { if (!window.__nfOn) return; if (last) window.__nf.push(t - last); last = t; requestAnimationFrame(f); };
+          requestAnimationFrame(f); })()`);
+        await sleep(ms);
+        const g = await evaluate(`(() => { window.__nfOn = false; return window.__nf; })()`);
+        return { n: g.length, max: Math.max(0, ...g), over: g.filter((x) => x > FRAME_MS).length };
+      };
+      const f1 = await gaps(5000);
+      if (f1.over) note('frame', `the arrival battle: ${f1.over} frame gaps over ${FRAME_MS} ms in 5 s (worst ${Math.round(f1.max)} ms, ${f1.n} frames)`);
+      if (f1.n < 50) note('frame', `the arrival battle: ${f1.n} frames in 5 s`);
+      await resetFrames();
+      await capture('new-battle-5s');
+      // The other width mid-fight and back (captureAt drops the resize's own gap).
+      const other = widths.find((w) => w !== width) ?? (width >= 1920 ? 1280 : 1920);
+      await captureAt({ width: other, dir, shots }, `${String(moment).padStart(3, '0')}-new-battle-at-${other}.png`, `new-battle-at-${other}`);
+      const f2 = await gaps(2000);
+      if (f2.over) note('frame', `the arrival battle after a resize to ${other} and back: worst ${Math.round(f2.max)} ms`);
+      await resetFrames();
+      await capture('new-battle-resized-back');
+      // Its end at the fight's fastest speed (2x, its default, ran past 2 minutes), the
+      // summary shot, every screen after it cleared (each later wave at 4x too).
+      const fastest = () => evaluate(`(() => { const b = [...document.querySelectorAll('[data-battle-speed]')].at(-1); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); })()`);
+      await fastest();
+      await clear({
+        arrivalMs: 150000,
+        on: async (kind, d) => {
+          if (kind === 'arrival') await fastest();
+          else if (kind === 'arrival-ended') {
+            if (d.ms > 60000) note('input', `the arrival battle (30 warships, at 4x) took ${Math.round(d.ms / 1000)} s to let Continue`);
+            await capture('new-battle-ended');
+          } else await onModal(kind, d);
+        },
+      });
+    });
+    try {
+      await page.setCheats(false);
+    } catch {}
+  };
+
   try {
-    if (ACT2_ONLY) {
+    if (ACT2_ONLY || NEW_ONLY) {
       await load();
       await page.readStory();
       // The pass's theme (252: HH_ACT2=only shot every pass light).
@@ -1069,7 +1320,8 @@ async function pass(seed, width, theme, others = []) {
         await panel('options');
         await click(`#theme [data-theme-pick="${theme}"]`, `theme ${theme}`);
       }
-      await act2Probe();
+      if (ACT2_ONLY) await act2Probe();
+      if (NEW) await newProbe();
       ended = true;
     } else {
     // A fresh browser: first visit, then a new game on the pass's seed from the debug menu.
@@ -1118,8 +1370,21 @@ async function pass(seed, width, theme, others = []) {
     const doneResearch = new Set();
     let quest = null;
     let story = null;
+    /** Scenes read in moments() (each first slide captured once). */
+    const scenesRead = new Set();
     /** Screens worth a look as they come: a new tile, a story text, a new quest. */
     const moments = async (s) => {
+      // A full-screen scene (ATLAS's in scenario cortex, which starts past his notice land)
+      // stands over every screen until read: its first slide captured, then read through.
+      for (let i = 0; i < 12 && (await exists('[data-testid="scene"]')); i++) {
+        const k = ((await evaluate(`document.querySelector('[data-testid="scene"]')?.textContent ?? ''`)) ?? '').slice(0, 40);
+        if (i === 0 && !scenesRead.has(k)) {
+          scenesRead.add(k);
+          await capture(`scene-${scenesRead.size}`);
+        }
+        await click('[data-testid="scene"]', 'scene slide');
+        await sleep(150);
+      }
       // The main-story modal: each page read, the first of each quest's captured.
       for (let i = 0; i < 40 && (await exists('[data-testid="story-modal"]')); i++) {
         const id = await evaluate(`document.querySelector('[data-testid="story-modal"]').dataset.quest`);
@@ -1555,6 +1820,8 @@ async function pass(seed, width, theme, others = []) {
     const speculatorProbe = async (when) => {
       const burst = `!!document.querySelector('[data-testid="events-activity"] li[data-kind="speculator_burst"]')`;
       try {
+        // Recent Activity unfolded: a folded section renders no lines to find the burst in.
+        if (await evaluate(`document.querySelector('[data-testid="events-activity"] .fold-head')?.getAttribute('aria-expanded') === 'false'`)) await click('[data-testid="events-activity"] .fold-head', 'activity fold');
         // One good a pad, as the scenario says: four pads on Helium-3 never fill from its stock,
         // so nothing launches and no burst comes.
         await panel('launch_pads');
@@ -1569,7 +1836,7 @@ async function pass(seed, width, theme, others = []) {
         if (!(await evaluate(burst))) return note('input', `${when}: no speculator burst by day ${await day()}`);
         const line = await evaluate(`document.querySelector('[data-testid="events-activity"] li[data-kind="speculator_burst"]').textContent`);
         // After its date; the chip's SVG title repeats the good's name in the text, unseen.
-        if (!/^Year \d+, day \d+: Speculator surge: [\d.,KM]+ speculators target .+, [\d.,KM]+ more spill onto the other markets$/.test(line.trim())) note('text', `${when}: the burst line reads "${line}"`);
+        if (!/^Year \d+, day \d+: Speculator burst: [\d.,KM]+ speculators target .+, [\d.,KM]+ more spill onto the other markets$/.test(line.trim())) note('text', `${when}: the burst line reads "${line}"`);
         await panel('adversaries');
         await capture(`scenario-${when}-burst`);
         const card = await evaluate(`(() => {
@@ -1664,6 +1931,7 @@ async function pass(seed, width, theme, others = []) {
     await autoplayProbe();
     if (seed === seeds[0]) await savedCheckpointProbe();
     await act2Probe();
+    if (NEW) await newProbe();
     phase('the debug scenarios');
     // Every debug-menu scenario, every panel it shows, a few days played. The list is in
     // the Debug fold, closed again once Options remounts: open it before reading.

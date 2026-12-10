@@ -27,16 +27,16 @@ const ADVERSARY_TEXT: Record<string, { name: string; one: string; many: string; 
     line: "Earth's speculators have learned that your money moves markets, and they want a piece of all of it.",
     draws: 'Every credit you earn.',
     does: [
-      'Each speculator joins the surges that pile onto a good you sell, pushing its demand down; more speculators, bigger surges.',
-      'A surge spills onto your other markets too, by a different amount on each; the more speculators, the bigger the spill.',
-      'With no speculator here, no surge lands.',
+      'Each speculator joins the bursts that pile onto a good you sell, pushing its demand down; more speculators, bigger bursts.',
+      'A burst spills onto your other markets too, by a different amount on each; the more speculators, the bigger the spill.',
+      'With no speculator here, no burst lands.',
     ],
   },
 };
 
 /** "1 day", "12 days". */
 function days(n: number): string {
-  return `${n} ${n === 1 ? 'day' : 'days'}`;
+  return `${num(n)} ${n === 1 ? 'day' : 'days'}`;
 }
 
 const PORTRAITS = stems(import.meta.glob<string>('../assets/adversaries/*.webp', { eager: true, query: '?url', import: 'default' }));
@@ -271,9 +271,11 @@ function AtlasCard({ v }: { v: View }) {
       <div class="adv-body">
         <div class="adv-head">
           <span class="adv-name">ATLAS</span>
-          <span class="adv-status adv-active">Active</span>
+          <span class={`adv-status adv-${a.noticed ? 'active' : 'away'}`}>{a.noticed ? 'Active' : 'Away'}</span>
         </div>
-        <p class="adv-line">A rival mining AI driven purely to maximize returns. He has judged you a rival big enough to get in the way.</p>
+        <p class="adv-line">
+          A rival mining AI driven purely to maximize returns.{a.noticed ? ' He has judged you a rival big enough to get in the way.' : ''}
+        </p>
         <div class="adv-attention">
           <span class="muted">
             <Term id="attention_atlas" />
@@ -300,18 +302,22 @@ function AtlasCard({ v }: { v: View }) {
           <dt>What he does</dt>
           <dd data-testid="atlas-effects">
             <div>
-              Land rush: land costs more{Number(a.land_rush) > 0 ? ` (now +${num(a.land_rush)} credits)` : ''}.
+              {/* Through the long fade a tiny effect reads "<0.1" / "under 1%", never "+0" / "0%". */}
+              Land rush: land costs more{Number(a.land_rush) > 0 ? ` (now +${small(a.land_rush)} credits)` : ''}.
             </div>
             <div>
               Grid disruption: drains a share of your Solar Panels' energy every day
-              {Number(a.grid_drain) > 0 ? ` (now ${num(Number(a.grid_drain) * 100, 0)}%)` : ''}.
+              {Number(a.grid_drain) > 0 ? ` (now ${Number(a.grid_drain) * 100 < 0.5 ? 'under 1%' : `${num(Number(a.grid_drain) * 100, 0)}%`})` : ''}.
             </div>
             <div>Lunar fracking: holds off a share of one of your buildings' copies for a while.</div>
-            {a.fracks.map((f, i) => (
-              <div key={i} class="muted">
-                {f.copies} {name(v, f.building)} off for {days(f.days)}
-              </div>
-            ))}
+            {a.fracks
+              .filter((f) => f.copies > 0)
+              .map((f, i) => (
+                <div key={i} class="muted">
+                  {/* As the activity line has it: "6 Refinery copies off for 2,318 days". */}
+                  {f.copies} {name(v, f.building)} {f.copies === 1 ? 'copy' : 'copies'} off for {days(f.days)}
+                </div>
+              ))}
           </dd>
           <dt>Appeasement</dt>
           <dd>

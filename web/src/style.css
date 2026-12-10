@@ -786,9 +786,14 @@ ul.plain {
   align-items: center;
   gap: 4px;
 }
+/* A long line ("if data center owned > 0" at 1280) ends in an ellipsis on its own code,
+   the button's tooltip carrying it whole (Instructions.tsx). */
 .ins-grouped .ins-item {
   flex: 1;
   min-width: 0;
+}
+.ins-grouped .ins-item code {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -904,7 +909,7 @@ ul.plain {
 .nav-tile .dot {
   position: absolute;
   top: 50%;
-  right: 6px;
+  right: 5px;
   transform: translateY(-50%);
   width: 9px;
   height: 9px;
@@ -912,19 +917,27 @@ ul.plain {
   background: var(--accent);
 }
 .nav-tile .dot:has(+ .dot) {
-  right: 18px;
+  right: 16px;
 }
 .nav-tile .dot:has(+ .dot + .dot) {
-  right: 30px;
+  right: 27px;
 }
 .nav-tile:has(.dot) {
-  padding-right: 18px;
+  padding-right: 16px;
 }
 .nav-tile:has(.dot + .dot) {
-  padding-right: 30px;
+  padding-right: 27px;
 }
 .nav-tile:has(.dot + .dot + .dot) {
-  padding-right: 42px;
+  padding-right: 38px;
+}
+/* A tile's name keeps one line ("Launch Pads" wrapped beside its unread dot at 1280); cut,
+   it ends in an ellipsis, the whole name in the tile's card or tooltip (Left.tsx). */
+.nav-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* A chip icon (icons.tsx): true colors in both themes; its own faint edge keeps pale ones
    (Energy, Ice) visible on white. */
@@ -1929,6 +1942,13 @@ tr.is-new td:first-child {
   text-align: center;
   cursor: help;
 }
+/* icons.tsx's drawn diamond (for the ◆ glyph Plex lacks): centered where the glyph sat. */
+.diamond {
+  display: inline-block;
+  vertical-align: -0.05em;
+  /* The glyph's side bearings: diamonds in a row (an Axiom cost) stay apart. */
+  margin: 0 0.1em;
+}
 .scope-icon.scope-eternal {
   background: var(--accent-text);
   color: var(--card);
@@ -2067,12 +2087,13 @@ tr.is-new td:first-child {
   font-size: 11px;
   color: var(--accent-text);
 }
-/* 321's hands-off marker (Achievements and Programs pages). */
+/* 321's hands-off marker (Achievements and Programs pages). Plex Sans ships 400 and 600
+   only (main.tsx): 700 was faked bold. */
 .hands-off {
   display: inline-block;
   margin: 0 8px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent-text);
 }
 .badge-progress {
@@ -2228,15 +2249,22 @@ tr.is-new td:first-child {
   font-size: 11px;
   color: var(--muted);
 }
+/* The buttons keep one line; the processors text (", N running" comes and goes) wraps
+   within its own room, so Save and Load never drop to a second line. */
 .prog-procs {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 4px;
   margin: 8px 0;
 }
-.prog-procs span {
+.prog-procs > span {
+  flex: 1 1 auto;
+  min-width: 0;
   margin-right: auto;
+}
+.prog-procs > button {
+  flex-shrink: 0;
 }
 .hint {
   margin: 4px 0;
@@ -3028,7 +3056,8 @@ button.go:hover:not(:disabled) {
   font-size: 12px;
   padding: 1px 2px;
 }
-.note-field {
+/* Past `.line-logic input`'s 58px width and its max-widths (a comment is prose, not a figure). */
+.line-logic input.note-field {
   width: 260px;
   max-width: 100%;
 }

@@ -7,9 +7,9 @@ The checker that finds most of these is `web/scripts/qa.mjs` ([web/QA.md](../web
 
 ## Fixed
 
-Rows 1-224 (bug hunts 007 to 280) are fixed, summarized here by kind so a hunt doesn't
+Rows 1-244 (bug hunts 007 to 292, and fixes to 297) are fixed, summarized here by kind so a hunt doesn't
 re-report them; the full rows are in git history (rows 1-77: this file before 032; 78-93:
-before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-170: before 204; 171-179: before 227; 180-198: before 252; 199-211: before 280; 212-224: before 292). A new fixed row continues the table below, and a later prune folds it here.
+before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-170: before 204; 171-179: before 227; 180-198: before 252; 199-211: before 280; 212-224: before 292; 225-244: before 322). A new fixed row continues the table below, and a later prune folds it here.
 
 - **Numbers and text** (#3, 13, 20, 32, 44, 45, 47, 53, 54, 64, 70): `num()` rounding and
   separators; signed ideology scores and next-rank targets; one floored `ranPercent`; "had"
@@ -72,6 +72,11 @@ before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-17
   the alert level's units, "Full shipyard output", one decimal; the retire hover and SANDBOX tag
   at 1280; Cortex tip contrast; breakdown label gaps; "1,106 launches"; the Earth Tech popup an
   overlay; orphaned project pictures; Ideology rows nowrap; "a sealed", "around"; "Wave strength".
+- **Rows 225-244 (292, 297):** the Cortex plan's "next"; demand as a percent; Earth Tech's
+  popup and Timeline pins after 289's trims; Act 2's first run "Act 1–now" and its speed; run-length
+  entries a day late; the strip's date and rate; achievements three a row; Earth Tech labels; faked
+  italics; a clicked Cortex node taking Space; "Events" in breakdowns; paid credits counted; a
+  ship's build days; Act 1's end behind its pages; Stats' internal keys; wording.
 
 Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_replays_…`,
 `a_partial_pass_building_that_ran_in_full_is_not_starved`, `unpaid_upkeep_withholds_…`,
@@ -80,51 +85,34 @@ Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_rep
 *breakdown*, *hidden*, *unread*, *storage blocked*, *autoplayer*, *ending*, *Act 2* and *overlap* checks, contrast.mjs,
 `an_unreadable_prior_action_is_listed_not_fatal`, `an_ideology_from_a_fresh_game_still_builds`.
 
-New fixed rows go in a table here (the next is 245): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 264): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
-| 225 | Cortex plan chip "next X" named an entry the build can't take | The entry `fill` takes | `the_plan_names_the_entry_the_next_point_takes` |
-| 226 | `<good> demand` read 0-1 beside Launch Pads' 80%: `> 50` never held, `50%` refused | Read as a percent, `%` optional (rules 104) | `telemetry_reads_the_new_gauges` |
-| 227 | The clause editor's alert-level readout had no `%` (its clause has one) | Its unit from the reading | none |
-| 228 | Earth Tech's "Upgrade reached" popup and the Timeline pins' "Opened" line showed 289's trimmed prose ("It goes with the timeline.") | Effect lines, then the prose | 292's `hunt.mjs` (popup) |
-| 229 | Timeline view: Act 2's first run "Act 1–now" and Act 1's unseen gap drawn in Act 1's band (288) | Run 2's mark starts on 2120's day 1; Act 1's band ends with its run (rules 104, display) | `the_telescope_retires_act_1s_run_into_2120` |
-| 230 | Run-length achievements showed "365 / 365" unearned a day | The day being run counts, as `days_survived` (rules 104) | `a_run_length_entry_is_earned_the_day_its_bar_fills` |
-| 231 | The takeover strip: boredom without its daily rate (Act 1's plain number, 288), and dated "Year 1, day 32" over the status bar's "2120, day 32" | The rate; the status bar's date | qa *text* (strip date), 292's `hunt.mjs` |
-| 232 | Achievements' rows of 6 scrolled sideways at 1280, the 5th and 6th cards cut | Three a row by the panel's width (container query) | none |
-| 233 | Earth Tech node labels ran into the next ("Mass DriverMomentu…") | A gap in each slot | none |
-| 234 | Faked italics: cheats' revealed Earth Tech names (Rajdhani has none) and ideology milestone ranks (Plex 600 italic) | Dotted underline; 400 italic | qa *assets* |
-| 235 | Wording: Funnel "…sent this timeline, with Proving Grounds'"; "1 FREE POINTS"; "1 days"; a "Plan: 0 to take" chip; "cap tomorrow" under a full bar; the Cortex's "save a program in the Programs view first" | Finished, singular, hidden, "at the cap", "save a program as a loadout first" | none |
-| 236 | Checker: effect items' sign colors; the takeover's lines framed; a funnel with no science; dates across forms | `audit.mjs`, `qa.mjs` | qa |
-| 237 | `docs/rules/earth_tech.md` named only Rationalist as `earth_tech_gain_mult`'s source (Second Wave Broken too); Broad Front said "at row 5" for five upgrades reached | Doc line; "Five upgrades reached on every Earth Tech track by 2150." | none |
-| 238 | Act 2's first run played on at Act 1's speed (10x, 200x) once the Telescope's scene closed; a new run starts at 1x (117) | Act 1's end resumes at 1x | none |
-| 239 | A clicked Cortex node kept an unseen focus: Space bought a rank instead of pausing; an Earth Tech part's hover outlived its focus | A click doesn't focus; a held key adds once; blur clears | none |
-| 240 | Stats breakdowns: an event's grant read "event" | "Events" | none |
-| 241 | Wording: "over 0.6" demand (a percent everywhere else), "Ship 200 He-3 in one day" and three more achievement, row and goal lines | Content text | none |
-| 242 | Act 1's end over the wiped base; Act 2 lists in "Year 1, day 4"; banners covering controls; first visit on seed 0 | The ended run behind its pages; calendar dates; clicks pass through; a random seed | e2e |
-| 243 | Stats' internal keys and Act 1 "bests"; Speculator Analysis' promise; no Unity line; three events with no summary | Display names, "(Act 2 runs)", rewritten text, a Unity line, summaries | none |
-| 244 | Paid credits (Fringe Dividends, the record) missing from best launch, trade credits, achievements, demand; ships took build days + 1 | Counted as paid; the keel rounds up (revision 108) | tests |
+| 245 | Achievements' "by day N" stayed open through the run's day N + 1 as shown; Full Roster counted a super timeline's carried ships (321) | `run.day < by_day`; carried ships recorded at the super timeline's start (revision 118) | `the_run_counts_settle_their_entries`, `full_roster_needs_every_open_class_built` |
+| 246 | ATLAS: an action that changed nothing still wrote "0 Solar Panel copies off for 3,000 days", "costs 0 more"; the fracking line's days were the base (3,000) while his card read ×3 (9,001); the card's rows counted copies at landing, not held now; "Attention N (of S)" mixed day-start and live strength; "Active" before he noticed you | No effect, no line; the line's days at the day's slowing; copies held now; the day's strength; Active / Away (revision 118) | `an_empty_action_lands_nothing_…`, qa *new* |
+| 247 | A fracked building's card read 1/1 and producing with nothing to say why | Running / owned; "N held off by ATLAS (Lunar fracking)" (view `fracked`) | none |
+| 248 | `while` (311): its line read "not run" while its body looped all day ("fired 0/10"); the tab's ↻ kept a pre-edit line (named the wrong `while`); a false `while`'s lines said "Skipped by its if"; the panel's `else` with tab indents went to the outer `if` | Each check of a `while` sets its outcome; the mark moves with its line; "its block"; indents by width | `a_while_checked_again_…`, `the_loop_mark_follows_…`, `text.rs` |
+| 249 | The battle (319): the strength recipe ("counters and pairs ignored") missed each type's worth and the wave's threat; trails and engine glow froze on screen once a fight settled; an endless wave's regroup read "0 of 41 left · Fighting…"; "2 waves to come" after Earth fell | Worth and threat named; trails fade once ticks stop; "Regrouping · back in N s"; "Earth fell on wave N of M" | none |
+| 250 | A ratio of 2.496 read "ahead 2.50×" but missed Overwhelming Force (2.5) | Shown ratios round down | none |
+| 251 | Boredom read three ways at once (left 19.2, 0/day; status bar 19.3, +0.02/day); Stats said "Nothing moved it" while it grew; the status bar's energy rounded up past the Resources panel's; a forced retirement's backdrop said "cap tomorrow" | One boredom format (2-place rate); energy floored; "at the cap" | none |
+| 252 | Progress read "7,000 / 7,000" unearned (achievements, quests); a condition's readout and Earth Tech's "0 points to go" rounded up to a threshold not reached; the alert level whole in one place and to a decimal in the product beside it (Space, battle summary); "(now 0%)" through ATLAS's fade; "0 years until arrival" | Floors where a figure meets a threshold; one alert-level format; days under a year | none |
+| 253 | The Timeline view's "Yes, retire" carried into the next run (one click retired it); the Cortex's "…at your next retirement" outlived it; "fired k/10" counted the last run's days when the startup program reloaded the same lines | Keyed to the run (and timeline) | none |
+| 254 | Retirement's run length a day short of its date; Act 1's Achievements pointed at "the row above" (none); each badge's hover only said "Not earned yet" over the next card; '0/−39' beside '0/39' | Today counts; "open from Act 2"; no hover; the sign as shown | none |
+| 255 | Wording: "locked this run: … isn't unlocked this run"; "Placeholder price." on four research cards; Foundation Grant's "2 Solar Panel"; the Vault's raw refusal text; a failed line's note cut at its label; a "0" land chip | Reason only; content text; plurals; the button's tip; no label; no chip | none |
+| 256 | Layout at 1280: Instructions items cut, Launch Pads' tile wrapped beside its dot, a program header's Save/Load wrapped, the Blocks note box 58 px; faked bold on the hands-off marker (321) | Ellipsis with the line in its tip, nowrap, a fixed button group, the note rule | qa *overflow*, *assets* |
+| 257 | Projects' first open took ~1.2 s in a fresh browser: the ◆ scope icon's fallback-font search (also the Cortex's) | A drawn diamond | qa *input* |
+| 258 | A help card stayed over the breakdown Enter opened on a Resources row | The card's keys in the capture phase | none |
+| 259 | hh-sim `handsfree --timelines 0` scored every seed a timeline-1 win; `--trace` dropped the runs the player retired | A usage error; the line at the retirement | none |
+| 260 | Docs: arrival.md's measured odds read as the summary's at a ratio; economy.md's Exchange 0.5 (0.1), demand.md's drain 1 (5), a ruling's "counters and pairs ignored" | Restated | none |
+| 261 | Checker: qa's Cortex captures sat under ATLAS's scene (the scenario's land is past his mark), late_unlocks waited for activity 321 removed, Recent Activity left folded for speculator_crowd | Scenes read in every moment; launches; unfolded. `HH_NEW` drives ATLAS, `while` and the battle | qa |
+| 262 | Text against play: Shipyard output's help ("at this rate when the Alert level is full"), the Achievements tile's "each row you finish", the Cortex help's removals, Insight's "Used for" without ATLAS; speculators' "surge" beside "burst"; the battle's "estimate" cause without worth; "1 ships", "1 warships"; Conditional Logic a "global project"; a false `if`/`while` "skipped"; "Doesn't parse" for a misplaced line; an `else`'s and `while`'s lock reason "if isn't open yet"; refusals with raw ids and `Some("…")` | Each restated to what the game does | none |
+| 263 | Checker: e2e's Story section expected no Programs tile after the autopilot, but its steps switch Cheats on, which own every programming unlock since 293 (failing since then) | The check expects the tile with Cheats on | e2e |
 
 ## Deferred (Matt's decisions)
 
-| Finding | Recommendation |
-|---|---|
-| Adversaries' dumps counted from the 50 kept lines | A per-run counter (a state change) |
-| A save holds every action: ~40,000 actions outgrow localStorage | Record in the play log, or compress |
-| At 10x a late wake runs two days per redraw and the frame skips a line (an e2e flake under load) | Frame from the days actually run |
-| "Output at cap" beside its resource at 0: the stall is judged before production | A rules item for the balance work (Matt) |
-| After a timeline ends, Blueprint Archive (and the Telescope) is offered again; funding it gives nothing new | Hide a project whose effects are all spent, or say so on its card |
-| A Blocks number box being typed in keeps its draft on its row index: an instruction inserted above it (keyboard focus only) moves the draft to another line | Key the rows by a stable id |
-| A refusal notice stays up until the next accepted action or its ×, across days and a retirement (seen 160 days on, under 089's since-removed Run) | Clear it at a run's end, or fade it after ~5 s |
-| A program's tab light is red on a run's first day (and a scenario's start) before any day has run: "no steps ran", nothing wrong yet | No light (or a gray one) until the run's first day has played |
-| A Buildings section keeps its header after its last card is sold (bonus copies of a building not yet unlocked) | Size sections by unlocked buildings only, as the ruling says |
-| `playlog --human-models` is parsed and loaded but changes nothing | Remove it from `playlog` |
-| The autoplayer's On/Off mashed saves one identical checkpoint per Off, pushing older ones out of the 10 kept | Skip a checkpoint at the newest one's tick |
-| `playlog`/`vs-human` say the autoplayer "played to tick N+1" on a checkpoint's log | Print the logged handover tick |
-| None of Matt's play logs (rules 45 and older) replays on this build, and `vs-human --skilled` (131) runs on none of them: a 130 build (`baseline.py`) has no `--skilled` (134) | Fine for `playlog`; for `--skilled`, play a fresh career on the current build |
-| `run3_telescope`'s seeds all played one game (its run 3 drew no randomness: no pads), so its 6-seed search and held-out reads were one sample (204; now `telescope_run`, run 1 on its seed since 288: unchecked) | Search it on one seed, or perturb the start per seed |
-| A planner `fit=N` knob is ignored wherever stored strategies play (the run's strategy overwrites it) (204) | Refuse `fit` beside `strat`, or let the knob win |
-| The super timeline has no AEGIS (draft, 252) | Matt's design |
+In [qa-deferred.md](qa-deferred.md).
+
 ## Won't fix
 
 In [qa-wont-fix.md](qa-wont-fix.md).

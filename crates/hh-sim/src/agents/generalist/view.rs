@@ -74,7 +74,8 @@ pub(super) fn ship_project(v: &View) -> Option<&'static str> {
         .filter_map(|x| {
             let class = x.id.strip_prefix("ship_")?;
             let p = price(x);
-            (p > Fx::ZERO).then(|| (hh_core::battle::unit_strength(rules, class) * Fx::from_int(1000) / p, x.completions, x.id))
+            (p > Fx::ZERO)
+                .then(|| (hh_core::battle::unit_strength(rules, class) * Fx::from_int(1000) / p, x.completions, x.id))
         })
         .collect();
     let best = open.iter().map(|o| o.0).max()?;

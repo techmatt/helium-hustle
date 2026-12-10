@@ -9,7 +9,7 @@
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { EarthTechTrackView, EarthTechUpgradeView, EarthTechView as ETView, View } from '../engine';
-import { capitalize, num } from '../format';
+import { capitalize, num, small } from '../format';
 import { act, store, type Store } from '../store';
 import { PanelLine, Section, navShown } from './common';
 import { EffectGroups, groupText } from './effectLines';
@@ -639,7 +639,8 @@ function Card({
       tone = 'own';
       break;
     default:
-      line = `${num(Math.max(0, n(u.threshold) - n(t.points)))} points to go.`;
+      // A positive remainder never reads "0 points to go" (small: "<0.1").
+      line = `${small(Math.max(0, n(u.threshold) - n(t.points)))} points to go.`;
   }
   const pickedPart = picked >= 0 ? u.parts[picked] : null;
   return (

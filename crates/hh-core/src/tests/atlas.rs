@@ -39,13 +39,15 @@ fn noticed(r: &crate::Rules, k: &str) -> GameState {
 }
 
 /// Runs the adversaries' day until ATLAS's next action lands (at most `limit` days);
-/// returns the action's activity kind.
+/// returns the action's activity kind (the action's, though one that changed nothing writes
+/// no line: 322).
 fn next_action(r: &crate::Rules, g: &mut GameState, limit: u32) -> String {
     let acted = g.career.atlas.acted;
     for _ in 0..limit {
+        let due = g.career.atlas.next.as_ref().map(|m| m.action.clone());
         attention::day(r, g);
         if g.career.atlas.acted > acted {
-            return g.run.activity.iter().rev().find(|a| a.kind.starts_with("atlas_")).unwrap().kind.clone();
+            return format!("atlas_{}", due.expect("an action was rolled"));
         }
     }
     panic!("no action in {limit} days");
@@ -204,6 +206,37 @@ fn the_three_actions_land_their_effects_and_fade() {
     }
     let still = g.career.atlas.fracks.iter().filter(|x| x.building == "excavator").count();
     assert!(still == 0 || g.active("excavator") < 40, "a hold lasts until its days run out");
+}
+
+/// 322: an action that would change nothing (a fracking of a building with none running)
+/// counts as acted with no hold and no Recent Activity line; a fracking's line gives the
+/// days his card shows (the base days at today's slowing).
+#[test]
+fn an_empty_action_lands_nothing_and_a_frackings_line_gives_the_cards_days() {
+    let r = rules();
+    let mut g = noticed(&r, "2");
+    next_action(&r, &mut g, r.p.attention.atlas.interval_max + 1);
+    g.career.atlas.fracks.clear();
+    let frack = |g: &mut GameState| {
+        g.career.atlas.next =
+            Some(crate::state::AtlasMove { action: atlas::LUNAR_FRACKING.into(), target: Some("excavator".into()) });
+        g.career.atlas.charge = Fx::from_int(g.career.atlas.interval as i64 + 1);
+    };
+    frack(&mut g);
+    let (acted, lines) = (g.career.atlas.acted, g.run.activity.len());
+    attention::day(&r, &mut g);
+    assert_eq!(g.career.atlas.acted, acted + 1, "it counts as acted");
+    assert!(g.career.atlas.fracks.is_empty(), "no hold of none");
+    assert!(
+        g.run.activity[lines.min(g.run.activity.len())..].iter().all(|a| a.kind != "atlas_lunar_fracking"),
+        "no line"
+    );
+    g.run.buildings.insert("excavator".into(), crate::state::Holding::starting(40));
+    frack(&mut g);
+    attention::day(&r, &mut g);
+    let line = g.run.activity.iter().rev().find(|a| a.kind == "atlas_lunar_fracking").expect("a line");
+    let card = r.view(&g).atlas.expect("his card").fracks[0].days;
+    assert_eq!(line.amount, Some(Fx::from_int(card as i64)), "the line's days are the card's");
 }
 
 /// Paying the ask buys `calm_per_ask` of calm; half the ask half that; nothing none; more

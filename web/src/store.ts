@@ -722,13 +722,19 @@ interface IfHistory {
 }
 const ifHistory: IfHistory[] = [];
 
+/** A program's history key: its lines in this timeline's run (as ProgramLines.tsx's notes
+ * key), so a new run or timeline reloading the same lines doesn't count the old one's days. */
+function ifKey(v: View, entries: unknown): string {
+  return `${v.saga.timeline?.number ?? 0}:${v.run}:${JSON.stringify(entries)}`;
+}
+
 /** Folds a span's `if_true` bits into each program's history; a program whose lines
- * changed starts over. */
+ * changed, or a new run or timeline, starts over. */
 function noteIfTrue(v: View, ran: LinesRun): void {
   const days = ran.days;
   if (!ran.if_true || days <= 0) return;
   v.programs.forEach((p, i) => {
-    const key = JSON.stringify(p.entries);
+    const key = ifKey(v, p.entries);
     let h = ifHistory[i];
     if (!h || h.key !== key) h = ifHistory[i] = { key, bits: [], observed: 0 };
     const now = ran.if_true[i] ?? [];
@@ -746,7 +752,7 @@ function noteIfTrue(v: View, ran: LinesRun): void {
 export function ifFired(program: number, line: number): { fired: number; of: number } | null {
   const h = ifHistory[program];
   const p = store.view.programs[program];
-  if (!h || !p || h.observed === 0 || h.key !== JSON.stringify(p.entries)) return null;
+  if (!h || !p || h.observed === 0 || h.key !== ifKey(store.view, p.entries)) return null;
   const of = Math.min(10, h.observed);
   let bits = (h.bits[line] ?? 0) & ((1 << of) - 1);
   let fired = 0;

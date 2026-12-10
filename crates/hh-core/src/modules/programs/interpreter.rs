@@ -720,6 +720,8 @@ fn land(r: &Rules, g: &mut GameState, i: usize, from: usize, to: usize, checked:
         };
         if let Some(k) = (0..around.len()).rev().find(|&k| !when(around[k])) {
             to = past_body(&g.run.programs[i], around[k]);
+            // Display (322): a `while` checked again has an outcome today, true once it held.
+            g.run.today.lines.entry(i as u32).or_default().entry(around[k] as u32).or_insert(LineOutcome::False);
             // The whiles inside the one left are left with it.
             around.drain(..=k);
         }
@@ -729,6 +731,7 @@ fn land(r: &Rules, g: &mut GameState, i: usize, from: usize, to: usize, checked:
     if let Some(&w) = around.iter().find(|&&w| !in_body(p, w, to)) {
         to = w + 1;
         g.run.today.steps.entry(i as u32).or_default().looped = Some(w as u32);
+        g.run.today.lines.entry(i as u32).or_default().insert(w as u32, LineOutcome::True);
     }
     to
 }

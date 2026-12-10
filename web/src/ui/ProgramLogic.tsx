@@ -7,7 +7,7 @@ import type { ComponentChildren, LiHTMLAttributes } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Amount, AtlasAction, Clause, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ReadingView, ShortView, Verb, View } from '../engine';
 import { ATLAS_ACTIONS } from './adversaries';
-import { commandTip, num, slotLetter } from '../format';
+import { commandTip, held as heldAmount, num, slotLetter } from '../format';
 import { panelEntries } from './resourceOrder';
 import { Bar, ResChip, ShortNote, name, ranPercent, shortText } from './common';
 import { otherUnit, sameEntry } from './programEdit';
@@ -57,7 +57,7 @@ export const OUTCOME_TEXT: Record<LineOutcome, string> = {
   failed: 'failed',
   true: 'true',
   false: 'false, its lines skipped',
-  jumped: 'skipped with its if',
+  jumped: 'skipped with its block',
   done: 'nothing to do (a step)',
 };
 
@@ -169,9 +169,11 @@ function actText(v: View, e: Extract<Entry, { op: 'act' }>): string {
   return [verbLabel(v, e.verb), target, tab, amount].filter((s) => s !== '').join(' ');
 }
 
+/** A reading's value now, floored as Resources shows stocks (held): "energy < 50" failing
+ * at 49.96 never reads 50. */
 function shown(r: Reading, value: string | null): string {
   if (value === null) return '?';
-  return unit(r) === '%' ? `${num(value)}%` : num(value, 2);
+  return unit(r) === '%' ? `${heldAmount(value)}%` : heldAmount(value, 2);
 }
 
 /** A condition as text, display names, never ids: "Energy > 50%". */
@@ -465,7 +467,7 @@ export function ProgramLine(props: {
       data-command={e.command}
       {...drag}
       // The name can be cut short at narrow widths: the tooltip carries it whole.
-      {...tip(`${lineText(v, e)}: ${ranText}${why ? `. ${shortText(v, why)}` : locked ? `. Locked this run${lockedWhy ? `: ${lockedWhy}` : ''}.` : ''}${flows ? `\n\n${flows}` : ''}`)}
+      {...tip(`${lineText(v, e)}: ${ranText}${why ? `. ${shortText(v, why)}` : locked ? `. ${lockedWhy ? `Locked: ${lockedWhy}` : 'Locked this run'}.` : ''}${flows ? `\n\n${flows}` : ''}`)}
     >
       {gutter}
       <span class="grip" aria-hidden>
@@ -525,7 +527,8 @@ export function ProgramLine(props: {
               <ShortNote v={v} s={why} />
             </>
           ) : (
-            `locked this run${lockedWhy ? `: ${lockedWhy}` : ''}`
+            // The engine's reason says it ("Buy Power isn't unlocked this run"); none, the bare words.
+            (lockedWhy ?? 'locked this run')
           )}
         </span>
       )}
@@ -749,7 +752,7 @@ export function AddLogic({ v, add, elseAt }: { v: View; add: (e: Entry) => void;
         type="button"
         class="tiny"
         disabled={!when || !v.if_open}
-        {...tip(v.if_open ? 'The indented lines under it run only when it is true' : 'Opens with the Conditional Logic global project')}
+        {...tip(v.if_open ? 'The indented lines under it run only when it is true' : 'Opens with the Conditional Logic project')}
         onClick={() => when && add({ op: 'if', when })}
       >
         If
@@ -759,7 +762,7 @@ export function AddLogic({ v, add, elseAt }: { v: View; add: (e: Entry) => void;
         class="tiny"
         data-testid="add-while"
         disabled={!when || !v.if_open}
-        {...tip(v.if_open ? 'Its indented lines run over and over while it is true, checked after each step' : 'Opens with the Conditional Logic global project')}
+        {...tip(v.if_open ? 'Its indented lines run over and over while it is true, checked after each step' : 'Opens with the Conditional Logic project')}
         onClick={() => when && add({ op: 'while', when })}
       >
         While

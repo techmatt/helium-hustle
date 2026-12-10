@@ -35,7 +35,8 @@ the player owns a copy of, or among all of them when none. The interval is unifo
 `atlas_interval_min`..`atlas_interval_max` countdown days; the countdown starts from 0.
 
 **Actions.** Each sized by his Attention `a` as it lands; effects stack (each adds to the
-last):
+last). One that would change nothing (a size of 0: Attention 0, the drain at its most, no
+copies of the target running) still counts as acted, with no effect and no line (322):
 
 - *Land rush*: the land price's extra rises by `price × a × atlas_land_rush_per_attention`
   (`atlas::land_rush`), `price` the last land price paid in Act 2 this timeline (before any,

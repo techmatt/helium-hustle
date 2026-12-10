@@ -215,11 +215,17 @@ fn the_run_counts_settle_their_entries() {
 
     let C::ResearchByDay { at_least, by_day } = entry("quick_study").condition else { panic!() };
     let mut late = g.clone();
-    late.run.day = by_day + 1;
+    // 322: the shown day is `run.day + 1`, so "by day 200" ends with run.day 199's tick.
+    late.run.day = by_day;
     late.run.stats.research_completed = at_least;
     achievements::check(&r, &mut late);
-    assert!(!earned(&late, "quick_study"), "too late in the run");
+    assert!(!earned(&late, "quick_study"), "too late in the run: day {}", by_day + 1);
     assert_eq!(achievements::closed(&r, &late, entry("quick_study")), Some("Not this run"));
+    let mut last = g.clone();
+    last.run.day = by_day - 1;
+    last.run.stats.research_completed = at_least;
+    achievements::check(&r, &mut last);
+    assert!(earned(&last, "quick_study"), "on day {by_day} itself");
     g.run.stats.research_completed = at_least;
     achievements::check(&r, &mut g);
     assert!(earned(&g, "quick_study"));
@@ -302,7 +308,9 @@ fn full_roster_needs_every_open_class_built() {
             .iter()
             .find(|p| {
                 p.is_ship()
-                    && p.rewards.iter().any(|x| matches!(x, crate::content::ProjectReward::Ship { ship } if ship == kind))
+                    && p.rewards
+                        .iter()
+                        .any(|x| matches!(x, crate::content::ProjectReward::Ship { ship } if ship == kind))
             })
             .unwrap()
             .id
@@ -328,6 +336,15 @@ fn full_roster_needs_every_open_class_built() {
     assert!(open.len() as u32 >= classes);
     achievements::check(&r, &mut g);
     assert!(!earned(&g, "full_roster"), "a newly open class unbuilt");
+    // 322: a super timeline's carried ships were the timeline before's, not this one's.
+    let mut carried = g.clone();
+    for kind in &open {
+        carried.career.projects.completions.insert(class_project(kind), 1);
+        carried.saga.timeline.as_mut().unwrap().ships_carried.insert(class_project(kind), 1);
+    }
+    assert_eq!(achievements::ship_classes(&carried).0, 0, "carried ships count none");
+    achievements::check(&r, &mut carried);
+    assert!(!earned(&carried, "full_roster"), "only carried ships");
     for kind in &open {
         g.career.projects.completions.insert(class_project(kind), 1);
     }
