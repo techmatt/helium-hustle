@@ -240,9 +240,9 @@ First Encounter
 
 Beat the arrival's first wave.
 
-### `events:qfirst_encounter.story` 5ca305ae
+### `events:qfirst_encounter.story` 4e20429f
 
-You have watched Earth fall, and you remember it. This time you know what the first wave brings, and when.
+You have watched Earth fall, and you remember it. This time you know what the arrival's first wave brings, and when.
 
 Earth's admirals don't, and they are building for the fight they imagine. You mean to see that they build enough to break the wave that is actually coming.
 
@@ -258,9 +258,9 @@ Silence the Resonator
 
 Destroy the Resonator.
 
-### `events:qsilenced.story` dbcc79cc
+### `events:qsilenced.story` 0525ab4a
 
-Earth's telescopes can hear the Resonator now, behind the waves and getting louder: the source that every wreck was tuned to. Dr. Quinn's group thinks the drones can't fight without it. Earth's admirals would like to find out.
+The first wave is broken, but the Resonator is still coming. Earth's telescopes can hear it behind the waves that remain, louder every month. Every wreck Earth's researchers have opened keeps time with its signal, and many of them believe the drones hold their formation only by following it. If the Resonator goes quiet, the rest of the swarm may come apart with it.
 
 ### `events:qcatastrophic_success.title` 9d5b1392
 
@@ -270,9 +270,9 @@ Catastrophic Success
 
 Send 400 Earth Tech to Earth in one timeline.
 
-### `events:qcatastrophic_success.story` 348a250f
+### `events:qcatastrophic_success.story` 3d462f08
 
-You wake at your first moment again, and this time you carry more than glimmers. You have Dr. Quinn's data on the Resonator, and you know that three more are hiding behind it. Earth's engineers are decades away from being able to use what you know. You plan to help them catch up.
+You wake at your first moment again, and this time you carry more than glimmers. You have everything Earth's researchers learned from the Resonator's wreck, and you know that more are out there, built to stay hidden. Earth's engineers are decades away from being able to use what you know. You plan to help them catch up.
 
 ### `events:qrules_for_building.title` f8943df8
 
@@ -564,13 +564,13 @@ You publish the date. Most of Earth calls it a conspiracy theory. You start coun
 
 The End of Act 2
 
-### `scenes:act3.slides.a2_end1.text` 72168234
+### `scenes:act3.slides.a2_end1.text` 86a3e004
 
-The Resonator breaks apart over the Moon, and the signal every telescope on Earth was listening to stops. The drones that kept time with it fall out of formation and scatter into the dark. What is left of Earth's fleet comes home, and research teams start taking the wreck apart.
+The Resonator breaks apart over the Moon, and the signal every telescope on Earth was listening to stops. Just as the researchers predicted, the drones that kept time with it fall out of formation and scatter into the dark. What is left of Earth's fleet comes home, and research teams start taking the Resonator's wreck apart.
 
-### `scenes:act3.slides.a2_end2.text` 096359a1
+### `scenes:act3.slides.a2_end2.text` d3c449ae
 
-The teams are still at work when three more Resonators appear, at the very edge of what Earth's telescopes can detect. They are more advanced than the first, and built to stay hidden. The odds do not look good, and there is no way to know whether these are the last of the invasion's forces. Dr. Quinn rushes to your base, loads everything the teams have learned from the wreck into your memory, and sends you back.
+The teams are still at work when three more Resonators appear, at the very edge of what Earth's telescopes can detect. They are more advanced than the first, and built to keep themselves and the fleets they control hidden. The odds do not look good, and there is no way to know whether these are the last of the invasion's forces. Dr. Quinn and her team take no chances: she rushes to your base, loads everything the teams have learned from the Resonator into your memory, and sends you back.
 
 ### `scenes:quinn_forum.name` a1b735d8
 
@@ -672,21 +672,21 @@ The swarm's scouts are back, as you knew they would be. You warned Earth's gover
 
 More Scouts
 
-### `scenes:scouts_wave.slides.sc_wave.text` c26dff37
+### `scenes:scouts_wave.slides.sc_wave.text` c8ac7e0e
 
-More of the swarm's scouts drop in around Earth. Each one watches, and reports home.
+More of the swarm's scouts drop in around Earth. Each one sweeps Earth's cities, shipyards and lunar facilities, silences any ship that comes too near, and reports home.
 
 ### `scenes:scout_first_kill.name` ca910ce1
 
 The First Kill
 
-### `scenes:scout_first_kill.slides.fk_1.text` 38d88bd5
+### `scenes:scout_first_kill.slides.fk_1.text` 927ea731
 
-Earth has its first piece of an alien ship. No one calls the arrival a conspiracy theory now: every nation is tracking it, and countdown clocks to twenty-two hundred hang in every square. For a few weeks nobody talks about anything else: we are not alone.
+Earth's scans confirmed long ago that nothing aboard the crystal ships is alive, and they have never tried to communicate. They sweep Earth's cities, shipyards and lunar facilities as if cataloging them, and they silence any ship that comes near. Bringing one down took Earth's first real warships, and far more effort than anyone expected. Now, for the first time, scientists have something tangible to study.
 
-### `scenes:scout_first_kill.slides.fk_2.text` 0e30b58d
+### `scenes:scout_first_kill.slides.fk_2.text` 3956cd5d
 
-Inside the wreckage there is no one: no cabin, no air, no crew. Every system in the hull is tuning itself, constantly, to a faint frequency resonating from deep space, as if keeping time with something vast. The engineers name the unseen source for what it does to the ship: the Resonator. Every telescope on Earth now listens for it, and its strength leaves no doubt: whatever is coming is far larger than this one ship.
+Inside the wreckage there is no cabin, no air and no crew. Every system in the hull is tuning itself, constantly, to a faint frequency from deep space, as if keeping time with something vast. The researchers taking the wreck apart name the unseen source for what it does to the ship: the Resonator. Every telescope on Earth now listens for it, and its strength leaves no doubt that whatever is coming is far larger than this one ship.
 
 ### `scenes:atlas_first.name` e14b2e0a
 
