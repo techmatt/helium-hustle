@@ -99,7 +99,7 @@ links no faster than the default linker here. The test, `--release` and `--profi
 no artifacts: each one's first build is cold. `-p <crate>` alone resolves features unlike
 `--workspace`, recompiling proc-macro deps (~1 min): for one test, `cargo test --workspace <filter>`.
 In `web/`, e2e and qa are the browser lanes, on request only (web/TESTING.md); qa, the bug
-hunts' checker (`HH_NEW=1` adds ATLAS, `while` and the battle), is [web/QA.md](web/QA.md).
+hunts' checker (`HH_NEW=1` adds ATLAS, `while`, the battle, variables and the fall), is [web/QA.md](web/QA.md).
 
 **A second target dir** (a parallel helper) is set absolute:
 `CARGO_TARGET_DIR="$(git rev-parse --show-toplevel)/out/target-<name>"`. wasm-pack runs cargo

@@ -5,7 +5,7 @@
 
 import { useState } from 'preact/hooks';
 import type { VariableView, View } from '../engine';
-import { num } from '../format';
+import { decimalOf, num } from '../format';
 import { act } from '../store';
 import { Term } from './HelpCard';
 import { buttonTip, tip } from './helpText';
@@ -33,8 +33,8 @@ function VariableRow({ x }: { x: VariableView }) {
   const [draft, setDraft] = useState<string | null>(null);
   const commit = (text: string) => {
     setDraft(null);
-    const t = text.trim();
-    if (t === '' || Number.isNaN(Number(t)) || Number(t) === Number(x.initial)) return;
+    const t = decimalOf(text);
+    if (t === null || Number(t) === Number(x.initial)) return;
     act({ type: 'set_variable', name: x.name, value: t });
   };
   const changed = Number(x.current) !== Number(x.initial);
@@ -69,8 +69,9 @@ function AddVariable({ max }: { max: number }) {
   const [value, setValue] = useState('0');
   const add = () => {
     const n = name.trim().toUpperCase();
-    if (n === '' || value.trim() === '' || Number.isNaN(Number(value))) return;
-    if (act({ type: 'set_variable', name: n, value: value.trim() })) {
+    const val = decimalOf(value);
+    if (n === '' || val === null) return;
+    if (act({ type: 'set_variable', name: n, value: val })) {
       setName('');
       setValue('0');
     }
@@ -88,7 +89,7 @@ function AddVariable({ max }: { max: number }) {
         onKeyDown={(ev) => ev.key === 'Enter' && add()}
       />
       <input type="text" inputMode="decimal" class="variable-new-value" aria-label="New variable's initial value" value={value} onInput={(ev) => setValue(ev.currentTarget.value)} onKeyDown={(ev) => ev.key === 'Enter' && add()} />
-      <button type="button" class="tiny" data-testid="variable-add" {...buttonTip('Add the variable (capital letters, digits and underscores)')} onClick={add}>
+      <button type="button" class="tiny" data-testid="variable-add" {...buttonTip('Add the variable (capital letters, digits and underscores, starting with a letter, at least two characters)')} onClick={add}>
         Add
       </button>
     </span>

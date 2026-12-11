@@ -140,8 +140,11 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
       )}
       <h3>What passes down</h3>
       <p data-testid="timeline-summary-wave-bonus">
-        Timeline {e.number} won {sum.waves === 1 ? '1 arrival wave' : `${sum.waves} arrival waves`}: its records count {bonusText(sum.wave_bonus)}{' '}
-        ({sum.waves === 1 ? '1 wave' : `${sum.waves} waves`}). Each record is the timeline whose effect times its bonus is best.
+        {/* 329: "won 0 arrival waves: … ×1 (0 waves)" read the count twice, and 0 as a number. */}
+        {sum.waves === 0
+          ? `Timeline ${e.number} won no arrival waves: its records count ${bonusText(sum.wave_bonus)}.`
+          : `Timeline ${e.number} won ${sum.waves === 1 ? '1 arrival wave' : `${sum.waves} arrival waves`}: its records count ${bonusText(sum.wave_bonus)}.`}{' '}
+        Each record is the timeline whose effect times its bonus is best.
       </p>
       <table class="grid-table kv" data-testid="timeline-summary-records">
         <tbody>
@@ -179,7 +182,7 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
           </tr>
           <tr>
             <td>
-              Insight a new timeline starts with ({Math.round(100 * Number(sum.after.insight_carry))}% of the Insight record's {num(sum.after.insight.value)}: {recordSource(sum.after.insight)})
+              Insight a new timeline starts with ({Math.round(100 * Number(sum.after.insight_carry))}% of the Insight record's {num(sum.after.insight.value)}, times its wave bonus: {recordSource(sum.after.insight)})
             </td>
             <td class="num">
               {num(sum.after.insight_start)}

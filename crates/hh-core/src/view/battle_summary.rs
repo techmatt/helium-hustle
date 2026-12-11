@@ -111,6 +111,10 @@ pub struct SwarmSide {
     /// The wave's threat (278, `battle::wave_threat`): `base` and `extra` include it, and
     /// the waves' `swarm_scale` (327).
     pub threat: Fx,
+    /// The waves' `swarm_scale` the units' line counts (327; 1 for a record from before it):
+    /// its own row under the units, as the threat's (329: "41 units 190, threat ×0.7" didn't
+    /// multiply up).
+    pub scale: Fx,
     /// The swarm's strength from intel (the start's over `swarm_scale`), and the intel rank
     /// that gives it (`None` if no rank does, a record from other rules, or a rank
     /// multiplier of 1 makes them all alike).
@@ -208,6 +212,7 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
         extra_units: extra_n,
         extra,
         threat,
+        scale,
         swarm_strength: intel,
         intel_rank,
     };

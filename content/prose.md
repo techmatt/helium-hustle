@@ -1471,9 +1471,9 @@ Opens if and while lines in programs
 
 Deep Space Telescope
 
-### `projects:deep_space_telescope.description` dd44f5db
+### `projects:deep_space_telescope.description` f01b9a65
 
-A consortium's telescope on the Moon's far side. While it stands, what it sees raises Earth's Alert level every day.
+A consortium's telescope on the Moon's far side.
 
 ### `projects:deep_space_telescope.rewards.1.text` 4d41eb43
 

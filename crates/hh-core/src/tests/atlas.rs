@@ -339,6 +339,35 @@ fn the_forecast_waits_for_threat_forecasting() {
     );
 }
 
+/// 329 (322's deferred row): a new run's first day shows his Attention, ask and strength as
+/// his first day will set them from the new run's land, not the last run's; the state keeps
+/// the last day's ask for that day's settling, and the day sets what the card showed.
+#[test]
+fn a_new_runs_first_day_shows_his_numbers_from_its_own_land() {
+    let r = rules();
+    let mut g = noticed(&r, "3");
+    attention::day(&r, &mut g);
+    let (was, was_ask) = (attention::attention(&g, ATLAS), atlas::ask(&g));
+    assert!(was > Fx::ZERO && was_ask > Fx::ZERO);
+    crate::modules::career::new_run(&r, &mut g);
+    assert_eq!(g.run.day, 0);
+    assert_eq!((attention::attention(&g, ATLAS), atlas::ask(&g)), (was, was_ask), "the state is unchanged");
+    let v = r.view(&g).atlas.unwrap();
+    let s = atlas::strength(&r, &g);
+    assert!(v.attention < was, "the new run owns less land");
+    assert_eq!((v.attention, v.strength), (s, s), "no calm bought: his strength");
+    assert_eq!(v.ask, s * r.p.attention.atlas.ask_per_attention);
+    attention::day(&r, &mut g);
+    g.run.day = 1;
+    let after = r.view(&g).atlas.unwrap();
+    assert_eq!((after.attention, after.ask, after.strength), (v.attention, v.ask, v.strength), "his day sets what it showed");
+    // The countdown read at the shown Attention: one day on, a day less (not the last run's
+    // faster speed's figure; 329's browser read showed 75 days, then 222).
+    if let (Some(first), Some(next), true) = (v.countdown, after.countdown, after.acted == v.acted) {
+        assert!(first >= next && first - next <= 2, "{first} then {next}");
+    }
+}
+
 /// Land owned counts the land under paid copies, not free ones.
 #[test]
 fn land_owned_counts_land_under_paid_copies() {

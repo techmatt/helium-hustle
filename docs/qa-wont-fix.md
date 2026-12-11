@@ -19,3 +19,6 @@ findings list before a hunt, and never re-report an item on it.
 | A Nationalist rank lost to Fund's cross penalty shrinks the Dome's cap, which can retire the run (134) | The rule: the cap is ×m and a cap below boredom retires |
 | A debug scenario's start notice, cleared by the first action, moves the panel up ~150 px under the pointer | Debug only; a real refusal notice is the deferred row above |
 | With the cheats toolbar at 1280 the retire hover still ends "retire now: back online 2…" (280) | Debug only, the bar's wording a 243 default; a player's bar shows it whole (row 216) |
+| A ~250-300 ms frame as the arrival battle opens (322) | Not page code (329): long-animation-frame shows ~15 ms of script, no blocking and no fallback glyph; the rest is headless Chrome's GPU raster. Recheck on a real GPU if a player sees it |
+| A program error's line number counts program lines; in Text the variable header and blank line come first (329, 328) | Every program error numbers the same way; the Text editor marks the red line itself |
+| `SET X = CREDITS` is refused (329) | 328's choice: a reading is never a variable's value (`capital_words_the_parser_knows_read_as_themselves`) |

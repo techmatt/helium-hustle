@@ -1115,6 +1115,15 @@ export function setFrozen(on: boolean): void {
   emit();
 }
 
+/** The calendar day the date lines show (null before the reveal). Behind a fall the screen
+ * keeps the fallen timeline's last state, the tick before the arrival: it is dated by the
+ * day the timeline ended (329; 322 read "2199, day 365" under "2200: the swarm arrives"). */
+export function shownCalendarDay(s: Store): number | null {
+  const t = s.view.saga.timeline;
+  if (!t) return null;
+  return s.fall && s.backdrop && s.view === s.backdrop ? s.fall.summary.end.days : t.day;
+}
+
 /** The clock is frozen (a takeover hides its Pause button then: nothing could resume). */
 export function isFrozen(): boolean {
   return frozen;

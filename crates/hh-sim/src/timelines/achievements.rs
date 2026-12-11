@@ -32,6 +32,10 @@ pub(super) struct AchievementRead {
     year_start: ((u32, u32), Fx, Fx),
     /// (321) Fights read so far in a timeline: (timeline, count).
     fights_read: (u32, usize),
+    /// (329) The last read tick's place, `(tick, timeline, run, day, year)`: an entry settled
+    /// as a timeline ends (its last wave's) is first seen on the next timeline's first tick,
+    /// so it is stamped with the timeline that ended, as `handsfree`'s line is (328).
+    last: Option<(u64, u32, u32, u64, Option<i64>)>,
 }
 
 impl AchievementRead {
@@ -139,22 +143,63 @@ impl AchievementRead {
                 }
             }
         }
+        let here = (g.tick, tl, g.career.run_number, g.run.day, hh_core::modules::timeline::year(r, g));
+        let place = match self.last {
+            Some(last) if last.1 != 0 && last.1 != tl => last,
+            _ => here,
+        };
         for id in &g.career.achievements {
             if !self.earned.iter().any(|e| &e.id == id) {
-                self.earned.push(Earned {
-                    id: id.clone(),
-                    tick: g.tick,
-                    timeline: g.saga.timeline.as_ref().map_or(0, |t| t.number),
-                    run: g.career.run_number,
-                    day: g.run.day,
-                    year: hh_core::modules::timeline::year(r, g),
-                });
+                let (tick, timeline, run, day, year) = place;
+                self.earned.push(Earned { id: id.clone(), tick, timeline, run, day, year });
             }
         }
+        self.last = Some(here);
     }
 
     /// The entries earned, and the bests as rows: (entry, timeline, best).
     pub(super) fn into_parts(self) -> (Vec<Earned>, Vec<(String, u32, Fx)>) {
         (self.earned, self.bests.into_iter().map(|((id, t), v)| (id, t, v)).collect())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use hh_core::state::Timeline;
+
+    /// 329 (321's deferred row): an entry first seen on the next timeline's first tick (one
+    /// settled as a timeline ends: its last wave's) is stamped with the timeline that ended,
+    /// on its last read day; one earned within a timeline, and Act 1's, keep their own tick.
+    #[test]
+    fn an_entry_settled_as_a_timeline_ends_is_stamped_with_it() {
+        let cfg = hh_core::Config::from_json(include_str!("../../../../configs/baseline.json")).unwrap();
+        let s = hh_core::Session::new(&cfg, 1, None).unwrap();
+        let (r, mut g) = (&s.rules, s.state.clone());
+        let mut a = AchievementRead::default();
+        let at = |g: &mut GameState, tick: u64, number: u32, day: u64| {
+            g.tick = tick;
+            g.saga.timeline = Some(Timeline { number, day, ..Default::default() });
+        };
+        // Act 1 (no timeline), then timeline 1: an entry earned there keeps its own tick.
+        g.career.achievements.insert("act1_entry".into());
+        a.read(r, &g);
+        at(&mut g, 10, 1, 500);
+        g.career.achievements.insert("t1_entry".into());
+        a.read(r, &g);
+        at(&mut g, 11, 1, 501);
+        a.read(r, &g);
+        // Timeline 2's first tick: an entry first seen now was settled as timeline 1 ended.
+        at(&mut g, 12, 2, 0);
+        g.career.achievements.insert("last_wave".into());
+        a.read(r, &g);
+        at(&mut g, 13, 2, 1);
+        g.career.achievements.insert("t2_entry".into());
+        a.read(r, &g);
+        let by = |id: &str| a.earned.iter().find(|e| e.id == id).map(|e| (e.timeline, e.tick)).unwrap();
+        assert_eq!(by("act1_entry"), (0, 0));
+        assert_eq!(by("t1_entry"), (1, 10));
+        assert_eq!(by("last_wave"), (1, 11), "stamped on the ended timeline's last read tick");
+        assert_eq!(by("t2_entry"), (2, 13));
     }
 }

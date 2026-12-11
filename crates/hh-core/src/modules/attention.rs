@@ -166,15 +166,25 @@ fn factor(attention: Fx, per: Fx, cap: Fx) -> Fx {
 /// Countdown days the adversary's countdown runs today: `min(gap_cap, 1 + Attention /
 /// gap_attention)`.
 pub fn speed(r: &Rules, g: &GameState, who: &str) -> Fx {
+    speed_at(r, who, attention(g, who))
+}
+
+/// [`speed`] at Attention `a` (329: ATLAS's card on a run's first day).
+pub fn speed_at(r: &Rules, who: &str, a: Fx) -> Fx {
     let t = timing(r, who);
-    factor(attention(g, who), t.gap_attention, t.gap_cap)
+    factor(a, t.gap_attention, t.gap_cap)
 }
 
 /// How many times more slowly the adversary's effects fade today: `min(fade_cap, 1 +
 /// Attention / fade_attention)`.
 pub fn slow(r: &Rules, g: &GameState, who: &str) -> Fx {
+    slow_at(r, who, attention(g, who))
+}
+
+/// [`slow`] at Attention `a`.
+pub fn slow_at(r: &Rules, who: &str, a: Fx) -> Fx {
     let t = timing(r, who);
-    factor(attention(g, who), t.fade_attention, t.fade_cap)
+    factor(a, t.fade_attention, t.fade_cap)
 }
 
 /// Days until a countdown of `left` countdown days runs out at `speed`: `ceil(left /

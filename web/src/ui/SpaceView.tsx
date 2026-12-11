@@ -196,8 +196,9 @@ function Countdown({ sw, v }: { sw: SwarmView; v: View }) {
         unit={b.next !== null ? `to wave ${b.fights.length + 1}` : undefined}
         sentence={
           <>
-            {last ? `Wave ${last.wave} of ${b.waves} ${last.outcome === 'won' ? 'beaten' : 'lost'} in ${year(sw, v, last.day)}.` : 'The swarm is here.'}{' '}
-            <span class="muted">{year(sw, v, sw.day)}</span>
+            {last ? `Wave ${last.wave} of ${b.waves} ${last.outcome === 'won' ? 'beaten' : 'lost'} in ${year(sw, v, last.day)}.` : 'The swarm is here.'}
+            {/* 329: the year alone after the sentence ("…beaten in 2200. 2200") read as a stray. */}
+            {(!last || year(sw, v, last.day) !== year(sw, v, sw.day)) && <span class="muted"> Now {year(sw, v, sw.day)}.</span>}
           </>
         }
         more={more}
@@ -225,7 +226,7 @@ function Concern({ sw }: { sw: SwarmView }) {
   const pct = alertPercent(sw.concern_fill);
   if (sw.concern_since === null)
     return (
-      <Card id="concern" side="earth" title="Alert level" term="alert" big="—" sentence="Earth isn't worried yet: the alert level starts with the timeline." />
+      <Card id="concern" side="earth" title="Alert level" term="alert" big="—" sentence="Earth isn't worried yet: its alert level hasn't started." />
     );
   const full = Number(sw.concern) >= Number(sw.concern_max);
   return (
@@ -242,10 +243,12 @@ function Concern({ sw }: { sw: SwarmView }) {
       }
       more={
         <>
+          {/* 329: each part and the total at two places (the Telescope's 0.274 read "+0.3"
+              and a scout's 10 "+10" over a total "+10"). */}
           <Parts
             parts={sw.concern_parts}
-            fmt={(x) => `+${small(x, 1)}`}
-            total={['A day', full ? 'full' : `+${small(sw.concern_per_day, 1)}`]}
+            fmt={(x) => `+${num(x, 2)}`}
+            total={['A day', full ? 'full' : `+${num(sw.concern_per_day, 2)}`]}
           />
           <div class="muted">
             {num(sw.concern, 0)} of {num(sw.concern_max, 0)}. It never falls; a fall starts it over.
@@ -398,7 +401,9 @@ function Matchup({ sw }: { sw: SwarmView }) {
           <div class="space-earth-text" data-testid="space-ship-tech">
             Our ships: combat strength {mult(sw.combat_strength)}, Earth's base times ship tech (Aerospace track) {mult(sw.ship_tech)}
           </div>
-          <div class="space-swarm-text">Swarm ships: {mult(sw.strength)} at intel rank {sw.rank}</div>
+          <div class="space-swarm-text">
+            Swarm ships: {mult(sw.arrival_strength)} at the arrival, its own strength times intel rank {sw.rank}'s {mult(sw.strength)}
+          </div>
           {sw.ship_tech_parts.length > 0 ? (
             <Parts parts={sw.ship_tech_parts} fmt={mult} total={['Ship tech, on hull and fire', mult(sw.ship_tech)]} />
           ) : (

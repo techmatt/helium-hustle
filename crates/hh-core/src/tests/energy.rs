@@ -82,6 +82,25 @@ fn a_project_takes_at_most_50_energy_a_day() {
     assert_eq!(v.projects.iter().find(|x| x.id == p.id).unwrap().max_rates["energy"], f("50"), "the slider's most");
 }
 
+/// 329 (322's deferred row): a resource at its cap whose surplus a project takes says so in
+/// the view (`to_projects`), not as a plain rate; with excess sending off it is lost (`overflow`).
+#[test]
+fn a_capped_resource_feeding_a_project_reads_to_projects() {
+    let r = rules();
+    let mut g = with_tech(&r, &["lunar_laser_uplink_tech"]);
+    own(&mut g, "solar_panel", 30);
+    let cap = economy::cap(&r, &g, "energy").unwrap();
+    g.run.resources.insert("energy".into(), cap);
+    let energy = |g: &GameState| r.view(g).resources.into_iter().find(|x| x.id == "energy").unwrap();
+    let v = energy(&g);
+    assert!(v.to_projects > Fx::ZERO, "the surplus funds the Uplink: {v:?}");
+    assert!(v.to_projects <= f("50"), "at most its daily limit");
+    r.apply(&mut g, &Action::SetExcessFunding { on: false }).unwrap();
+    let off = energy(&g);
+    assert_eq!(off.to_projects, Fx::ZERO);
+    assert!(off.overflow > Fx::ZERO, "lost at the cap instead");
+}
+
 /// The done-when's second bar: with excess sending on and energy at its cap, an open project
 /// that costs energy gains at most 50 a day of it, and the Lunar Power Exchange sells only
 /// what is left.

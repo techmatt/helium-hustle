@@ -153,10 +153,15 @@ pub fn active(g: &GameState) -> bool {
 
 /// Days until his countdown runs out at today's speed (`None` before his countdown starts).
 pub fn countdown(r: &Rules, g: &GameState) -> Option<u64> {
-    let a = &g.career.atlas;
-    a.next.as_ref()?;
-    let left = Fx::from_int(i64::try_from(a.interval).unwrap_or(i64::MAX)) - a.charge;
-    Some(super::days_left(left, speed(r, g, ATLAS)))
+    countdown_at(r, g, attention(g, ATLAS))
+}
+
+/// [`countdown`] at his Attention `a` (329: the card's first day of a run).
+pub fn countdown_at(r: &Rules, g: &GameState, a: Fx) -> Option<u64> {
+    let at = &g.career.atlas;
+    at.next.as_ref()?;
+    let left = Fx::from_int(i64::try_from(at.interval).unwrap_or(i64::MAX)) - at.charge;
+    Some(super::days_left(left, super::speed_at(r, ATLAS, a)))
 }
 
 /// Today's ask: `ask_per_attention ×` his strength as the day began (before calm).
@@ -426,6 +431,28 @@ pub fn sync_fracked(g: &mut GameState) {
     }
 }
 
+/// His Attention as his day sets it: his strength less the calm bought.
+fn attention_from(strength: Fx, calm: Fx) -> Fx {
+    (strength - strength * calm).max(Fx::ZERO)
+}
+
+/// Today's ask as his day sets it, from his strength.
+fn ask_from(r: &Rules, strength: Fx) -> Fx {
+    strength.checked_mul(p(r).ask_per_attention).unwrap_or(Fx::MAX)
+}
+
+/// His card's (Attention, ask, strength) (329): as his last day set them, but on a run's
+/// first day, before his day has run, as that day will set them from the new run's land
+/// (322: the new run's first day showed the last run's numbers). Display only: the state
+/// keeps the last day's ask, which that first day settles.
+pub fn card_numbers(r: &Rules, g: &GameState) -> (Fx, Fx, Fx) {
+    if g.run.day == 0 && active(g) {
+        let s = strength(r, g);
+        return (attention_from(s, g.career.atlas.calm), ask_from(r, s), s);
+    }
+    (attention(g, ATLAS), ask(g), day_strength(r, g))
+}
+
 /// His day (307): in Act 2, he notices the player the first time this timeline its land
 /// owned passes the notice mark (the first time in a career he is met: the flag, his story
 /// card) and his first countdown is rolled, so a player paying from the notice has bought
@@ -442,11 +469,9 @@ pub(super) fn day(r: &Rules, g: &mut GameState) {
         g.activity("atlas_met", ATLAS, Some(land), None);
     }
     let raw = strength(r, g);
-    let calm = g.career.atlas.calm;
-    let now = raw - raw * calm;
     let was = attention(g, ATLAS);
-    add(g, ATLAS, now - was);
-    g.career.atlas.ask = raw.checked_mul(p(r).ask_per_attention).unwrap_or(Fx::MAX);
+    add(g, ATLAS, attention_from(raw, g.career.atlas.calm) - was);
+    g.career.atlas.ask = ask_from(r, raw);
     if !active(g) || !noticed(g) {
         return;
     }

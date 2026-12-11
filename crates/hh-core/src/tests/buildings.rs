@@ -205,3 +205,22 @@ fn the_vault_raises_every_cap_a_depot_does_many_times_over() {
     assert!(r.apply(&mut g2, &Action::SetActive { building: "lava_tube_vault".into(), active: 0 }).is_err());
     let _ = &mut g;
 }
+
+/// 329 (322's deferred row): a locked building's card names what it needs, owned or not
+/// (Foundation Grant's bonus copies said "Locked" with no why); an unlocked one names nothing.
+#[test]
+fn a_locked_building_names_its_requirement() {
+    let r = rules();
+    let g = with_tech(&r, &[]);
+    let reason = |g: &crate::GameState, id: &str| r.view(g).buildings.iter().find(|b| b.id == id).unwrap().lock_reason.clone();
+    assert_eq!(reason(&g, "solar_panel"), None);
+    assert_eq!(reason(&g, "excavator").as_deref(), Some("Needs research: Basic Blueprints"));
+    assert_eq!(reason(&g, "lava_tube_vault").as_deref(), Some("Needs Earth Tech: Lava-Tube Vault"));
+    assert_eq!(reason(&g, "fuel_cell").as_deref(), Some("Needs Earth Tech: Electrochemistry (Fuel Cell Array)"));
+    assert_eq!(reason(&g, "microwave_receiver").as_deref(), Some("Needs the project Earth Grid Expansion"));
+    let mut owned = g.clone();
+    own(&mut owned, "excavator", 2);
+    assert_eq!(reason(&owned, "excavator").as_deref(), Some("Needs research: Basic Blueprints"));
+    let g2 = with_tech(&r, &["lava_tube_vaults"]);
+    assert_eq!(reason(&g2, "lava_tube_vault"), None);
+}

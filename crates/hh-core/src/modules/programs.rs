@@ -441,7 +441,13 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
     };
     // 328: every variable the line names is in the table.
     if let Some(v) = e.variables().into_iter().find(|v| !variables::known(g, v)) {
-        return Err(format!("no variable {v} (add it in the Variables panel, or a header line {v} = 0)"));
+        // 329: the panel shows only once variables open or one exists: until then the error
+        // doesn't send the player to it.
+        return Err(if variables::open(g) || !g.career.variables.is_empty() {
+            format!("no variable {v} (add it in the Variables panel, or a header line {v} = 0)")
+        } else {
+            format!("no variable {v} (variables open with the Fringe Institute)")
+        });
     }
     // A variable stands only where the line has a number of its own.
     if e.var.is_some() && !takes_var(&e.op) {

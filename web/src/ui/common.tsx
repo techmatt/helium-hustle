@@ -307,14 +307,27 @@ export function Section({
 /** A resource's net rate while it sits at its cap: muted, marked capped (the surplus the
  * cap throws away). `compact` (the narrow Resources column, where several can be capped
  * at once): "+6" and a small "cap" tag, no wider than an ordinary "+0.2/day". */
-function CappedRate({ net, lost, compact = false, spare = false }: { net: Fx; lost: Fx; compact?: boolean; spare?: boolean }) {
+function CappedRate({ net, lost, toProjects, compact = false, spare = false }: { net: Fx; lost: Fx; toProjects: Fx; compact?: boolean; spare?: boolean }) {
   const rate = perDay(net);
   const amt = num(lost);
-  const title = spare ? `At its cap: ${amt} a day of spare power goes unused` : `At its cap: ${amt} a day is lost`;
+  const given = Number(toProjects) > 0 ? `; ${num(toProjects)} a day goes to projects` : '';
+  const title = (spare ? `At its cap: ${amt} a day of spare power goes unused` : `At its cap: ${amt} a day is lost`) + given;
   // (`lost` is the engine's overflow, also when the cap is reached within the day.)
   return (
     <span class={`capped-rate${compact ? ' compact' : ''}${spare ? ' spare' : ''}`} {...tip(title)} data-capped>
       {compact ? rate.replace('/day', '') : rate} <span class="cap-mark">{compact ? 'cap' : '(capped)'}</span>
+    </span>
+  );
+}
+
+/** A resource's net rate while it sits at its cap and its surplus funds projects ("Send excess
+ * production to projects"): muted as capped, marked "to projects" (329; it read a plain
+ * "+12/day" at 500/500). */
+function ProjectsRate({ net, given, compact = false }: { net: Fx; given: Fx; compact?: boolean }) {
+  const rate = perDay(net);
+  return (
+    <span class={`capped-rate${compact ? ' compact' : ''}`} {...tip(`At its cap: ${num(given)} a day goes to projects`)} data-to-projects>
+      {compact ? rate.replace('/day', '') : rate} <span class="cap-mark">{compact ? 'proj' : '(to projects)'}</span>
     </span>
   );
 }
@@ -340,7 +353,8 @@ export function isCapped(r: ResourceView): boolean {
 /** A resource's engine rate as shown in Resources and the status bar: capped (the
  * surplus, muted; Energy's green as spare power), short (demand left unmet) or plain. */
 export function RateCell({ r, compact = false }: { r: ResourceView; compact?: boolean }) {
-  if (isCapped(r)) return <CappedRate net={r.per_day} lost={r.overflow} compact={compact} spare={r.id === 'energy'} />;
+  if (isCapped(r)) return <CappedRate net={r.per_day} lost={r.overflow} toProjects={r.to_projects} compact={compact} spare={r.id === 'energy'} />;
+  if (r.id !== 'boredom' && Number(r.to_projects) > 0) return <ProjectsRate net={r.per_day} given={r.to_projects} compact={compact} />;
   if (Number(r.unmet) > 0) return <ShortRate rate={r.per_day} unmet={r.unmet} change={r.change_per_day} compact={compact} />;
   return <>{perDay(r.per_day)}</>;
 }

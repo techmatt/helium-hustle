@@ -18,7 +18,9 @@ One row for each variable, in name order (the view's `variables`):
 
 - the **name**;
 - **start**: the initial value, an editable field. Leaving it or pressing Enter sends
-  `set_variable`, which sets the current value too;
+  `set_variable`, which sets the current value too. A typed number goes as a decimal
+  (`.5` as 0.5, `1e3` as 1000, rounded to 6 places: `decimalOf`, 329); text that isn't
+  a number is ignored;
 - **now**: the current value, live as the programs' `SET` lines change it, in bold while it
   differs from the initial value;
 - **×**: `remove_variable`. The engine refuses it while a line names the variable, and the

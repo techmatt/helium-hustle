@@ -26,8 +26,9 @@ view (`swarm.battle.summaries`) and the ended timeline's (`saga.last_end.battle_
   sources ([rules/production.md](../rules/production.md)), the alert level's fill (as a share
   and as the bar's count, "10% · 1,000 of 10,000") and what it gains a day in that count
   (ideology ranks among them). The swarm: its units by type, intel's extra units, the
-  threat (when not 1, "Wave strength (threat) ×m", 281) and the intel rank's strength (327: the waves'
-  `swarm_scale` counts in the units' line, with the threat, not here). The built-the-fleet lines come from the battle day's swarm
+  threat (when not 1, "Wave strength (threat) ×m", 281), the waves' `swarm_scale` (327; when not
+  1, "The swarm's own strength ×m": both count in the units' line, 329) and the intel rank's
+  strength. The built-the-fleet lines come from the battle day's swarm
   view: the live one after a wave beaten, the fallen timeline's last day behind a fall.
 - **A loss's likely cause, the largest gap.** The strength ratio splits into four factors
   whose product it is: numbers (the ships' strength at full hull over the wave's units'),

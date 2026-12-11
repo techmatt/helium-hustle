@@ -747,7 +747,8 @@ fn unmark(mut op: Op, names: &[String]) -> Result<(Op, Option<String>), String> 
     // A mark left anywhere else: the name stood where no number goes.
     let text = op_text(&op);
     if names.iter().enumerate().any(|(k, _)| text.contains(&(MARK + k as u32).to_string())) {
-        return Err(left(&op).replace(&MARK.to_string(), "?"));
+        // (329) Every name's mark, not the first's alone: `named` would put a later one back.
+        return Err((0..names.len()).fold(left(&op), |e, k| e.replace(&(MARK + k as u32).to_string(), "?")));
     }
     Ok((op, var))
 }
@@ -770,7 +771,15 @@ fn set_line(line: &str) -> Result<Option<(Op, Option<String>)>, String> {
     if !crate::modules::programs::variables::well_formed(var) {
         // `set pads ...` and the like have no `=`; a lowercase name is a mistake.
         if var.chars().any(|c| c.is_ascii_lowercase()) && !var.contains(' ') {
-            return Err(format!("{var:?}: a variable's name is in capitals ({})", var.to_uppercase()));
+            let upper = var.to_uppercase();
+            // (329) Suggest the capitals only where they make a name (`x` to `X` doesn't).
+            if crate::modules::programs::variables::well_formed(&upper) {
+                return Err(format!("{var:?}: a variable's name is in capitals ({upper})"));
+            }
+            return Err(format!(
+                "{var:?}: a variable's name is capital letters, digits and underscores, starting with a letter, \
+                 at least two characters"
+            ));
         }
         return Ok(None);
     }
@@ -1050,7 +1059,17 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
             match header(body) {
                 // A name the table already holds stands; a new one must be one a variable may take.
                 Some((n, _)) => {
-                    let why = (!variables_known(&n)).then(|| programs::variables::name_ok(r, &n).err()).flatten();
+                    // 329: a new name past a full table is red here, not refused at Apply.
+                    let full = || {
+                        let most = r.p.programs.variable_max;
+                        let new = variables.iter().position(|(m, _)| *m == n).map_or(0, |i| {
+                            variables[..=i].iter().filter(|(m, _)| !variables_known(m)).count()
+                        });
+                        (table_before.len() + new > most).then(|| format!("at most {most} variables"))
+                    };
+                    let why = (!variables_known(&n))
+                        .then(|| programs::variables::name_ok(r, &n).err().or_else(full))
+                        .flatten();
                     let status = if why.is_some() { "red" } else { "header" };
                     lines.push(TextLine { entry: None, status, reason: why });
                     continue;

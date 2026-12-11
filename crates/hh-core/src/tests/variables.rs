@@ -62,7 +62,10 @@ fn lines_read_and_write_their_variables() {
     assert!(parse_line("SET A1 = A1 * 2").is_err());
     assert!(parse_line("SET A1 = B1 + 2").is_err());
     assert!(parse_line("focus MODE").is_err());
-    assert!(parse_line("set mode = 2").is_err(), "a name is in capitals");
+    assert!(parse_line("set mode = 2").unwrap_err().contains("(MODE)"), "a name is in capitals");
+    // (329) One letter in capitals is no name: no `(X)` suggested.
+    let e = parse_line("SET x = 3").unwrap_err();
+    assert!(!e.contains("(X)") && e.contains("at least two characters"), "{e}");
     // `set pads` is no `SET` line.
     assert!(matches!(parse_line("set pads helium-3 up to 2").unwrap().0, Op::Act { .. }));
 }
@@ -79,6 +82,23 @@ fn an_unknown_variable_is_red_and_refused() {
     assert_eq!(p.variables, vec![("RESERVE".to_string(), f("3000"))]);
     assert_eq!(p.lines[0].status, "header");
     assert!(p.lines.iter().all(|l| l.status != "red"), "{:?}", p.lines);
+    // 329: a new header past a full table is red in the text, not refused at Apply; a name
+    // the table holds still stands.
+    let mut full = g.clone();
+    let most = r.p.programs.variable_max;
+    for i in 0..most {
+        var(&r, &mut full, &format!("V{i}"), "1");
+    }
+    let p = parse(&r, &full, "V0 = 2\nRESERVE = 3000\n\nidle");
+    assert_eq!(p.lines[0].status, "header");
+    assert_eq!(p.lines[1].status, "red");
+    assert!(p.lines[1].reason.as_deref().is_some_and(|w| w.contains(&format!("at most {most}"))), "{:?}", p.lines[1]);
+    let mut room = g.clone();
+    for i in 0..most - 1 {
+        var(&r, &mut room, &format!("V{i}"), "1");
+    }
+    let p = parse(&r, &room, "AA = 1\nBB = 2\n\nidle");
+    assert_eq!((p.lines[0].status, p.lines[1].status), ("header", "red"), "the first new name fills the table");
     // set_program refuses a line naming one the table lacks.
     let (op, v) = parse_line("BATCH x idle").unwrap();
     assert!(put(&r, &mut g, vec![Entry { op: op.clone(), depth: 0, var: v.clone() }]).is_err());

@@ -38,7 +38,7 @@ Per pass:
   arrival's battle and the fall to timeline 2 in 2100: every panel and takeover audited at
   the start, after First Contact and in timeline 2; each scene, story page, run summary, the
   battle and the timeline summary shot; Earth Tech's funnel stepped up and back; the alert
-  level at 10% with the first scout and in 2100; the Cortex in timeline 2; the ended wave's
+  level a share 0-100% with the first scout and 0% in 2100 (325's start; 329); the Cortex in timeline 2; the ended wave's
   battle summary (280: its odds' form, a cause and what to build exactly on a loss, no
   Pause/Resume beside the fight).
   `HH_ACT2=only` plays this phase alone (each pass a fresh page, in its theme), ~1:45 a pass.
@@ -60,7 +60,7 @@ Per pass:
   299-321: ATLAS from his notice through a retirement, `while` programs (Text, Blocks and
   back), the arrival battle's frame times through a resize and a reload, Act 2's panels after
   60 days, the Achievements grid in both acts; it logs page errors and the heap a step.
-- **306-321** (322, opt-in: `HH_NEW=1` after the Act 2 phase, `HH_NEW=only` alone, a fresh
+- **306-328** (322, 329; opt-in: `HH_NEW=1` after the Act 2 phase, `HH_NEW=only` alone, a fresh
   page a pass, ~2.5 min), each from 2.1's checkpoint with cheats on, each sub-step timed out
   into a finding: ATLAS met by land bought (his slides, his Adversaries card Active once
   noticed, ~360 days in 30-day jumps, then his next actions by the card's countdown: no
@@ -68,7 +68,14 @@ Per pass:
   day; reads in `<pass>/new-atlas.json`); two `while` programs in Text mode (no red line,
   unchanged through Blocks and back); the arrival battle with 30 warships (frame gaps over
   ~5 s past its first 500 ms, whose worst is tagged known; a resize to the other width and
-  back; its end at 4x). `HH_URL=… HH_NEW=only HH_SEEDS=11 HH_WIDTHS=1280 npm run qa`.
+  back; its end at 4x); variables (329: ".5" and "1e3" added in the panel, a program with a
+  header line and the panel's names in Text with no red line, its body unchanged through Blocks
+  and back, the first switch to Blocks over 250 ms a *frame* finding); the fall (329: the
+  status bar's year the arrival's, the summary's wave line never "0 waves").
+  `HH_URL=… HH_NEW=only HH_SEEDS=11 HH_WIDTHS=1280 npm run qa`. Two one-off scripts beside
+  it, kept in `experiments/results/329_bug_hunt/`: `hunt.mjs` (the fall, the Alert card,
+  variables, 322's deferred rows, shots per width and theme) and `frames.mjs` (a slow frame's
+  long-animation-frame breakdown; `HH_ONLY=G` times each glyph's first draw).
 - **At run 1's end and in every debug scenario** (each played, its panels audited): every
   breakdown opened; scenario-specific probes (`late_unlocks`: a pad's good switched, Recent
   Activity's unread count, an Events popup; `everything`: the takeovers, a program in every

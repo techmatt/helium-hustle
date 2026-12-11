@@ -13,8 +13,24 @@ import { loadEngine } from './engine';
 import { start } from './store';
 import { App } from './ui/App';
 
+/** Lays out, hidden, a glyph none of the page's fonts has, so the browser's one search of the
+ * system fonts happens here, under the boot line while the engine compiles, not at a
+ * glyph's first use in play. 329: the first such glyph a page drew cost ~420 ms there (a
+ * first switch to Blocks mode, ⇤; 257's Projects, ◆), every later one ~0 ms. */
+function warmFallbackFonts(): void {
+  const s = document.createElement('span');
+  s.textContent = '⇤↻';
+  s.setAttribute('aria-hidden', 'true');
+  s.style.cssText = 'position:absolute;visibility:hidden;font-family:var(--font-body)';
+  document.body.appendChild(s);
+  void s.offsetWidth;
+  s.remove();
+}
+
 async function main(): Promise<void> {
-  await loadEngine();
+  const engine = loadEngine();
+  warmFallbackFonts();
+  await engine;
   start();
   installDebugHook();
   // The boot line goes: left under the app, a page scrolled into view (a focused control

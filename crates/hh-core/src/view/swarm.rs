@@ -27,6 +27,10 @@ pub struct SwarmView {
     pub intel: Fx,
     pub rank: u32,
     pub strength: Fx,
+    /// Its strength in an arrival battle (`scouts::arrival_strength`: the waves' swarm scale
+    /// times `strength`), the multiplier the wave estimates use (329: the Space card showed
+    /// intel's alone under a Wave 1 estimate 1.9 times it).
+    pub arrival_strength: Fx,
     /// The intel the current rank started at (the intel bar's left end).
     pub rank_at: Fx,
     pub next_rank_at: Fx,
@@ -278,6 +282,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         intel: sw.intel,
         rank,
         strength,
+        arrival_strength: scouts::arrival_strength(r, rank),
         rank_at: p.intel_per_rank.mul_int(i64::from(rank)),
         next_rank_at: p.intel_per_rank.mul_int(i64::from(rank) + 1),
         intel_per_day: crate::modules::scouts::intel_per_scout(r, g).mul_int(sw.scouts.len() as i64),

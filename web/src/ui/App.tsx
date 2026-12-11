@@ -15,6 +15,7 @@ import {
   setAfterStory,
   setNotice,
   setSpeed,
+  shownCalendarDay,
   togglePause,
   useStore,
   waveBattleDone,
@@ -280,7 +281,8 @@ function StatusBar({ s }: { s: Store }) {
   const forcedUp = !!s.summary?.forced && v.boredom.cap !== null;
   // "2125, day 354" as [whole, year, ", day 354"].
   const shown = calendarShown(v);
-  const date = v.saga.timeline ? /^(\d+)(.*)$/.exec(calendarDateText(v.saga.timeline.day, v.saga.start_year, v.saga.days_per_year)) : null;
+  const day = shownCalendarDay(s);
+  const date = day !== null ? /^(\d+)(.*)$/.exec(calendarDateText(day, v.saga.start_year, v.saga.days_per_year)) : null;
   return (
     <footer class="status">
       {/* One line (249): "Timeline 1 · 2125, day 354 · Run 5" (258: no years until arrival); the

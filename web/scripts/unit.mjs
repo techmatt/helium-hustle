@@ -2,7 +2,7 @@
 //   node scripts/unit.mjs   (npm run unit)
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { boredomText, calendarDateText, commandTip, dateText, delta, fillRate, held, num, perDay, signed, slotLetter, small, span } from '../src/format.ts';
+import { boredomText, calendarDateText, commandTip, dateText, decimalOf, delta, fillRate, held, num, perDay, signed, slotLetter, small, span } from '../src/format.ts';
 import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
 import { fillParts, fillText, rowById } from '../src/panelText.ts';
@@ -111,6 +111,11 @@ assert.equal(dateText(3 * 365 + 111, 365), 'Year 4, day 112');
 // Act 2's status bar: the calendar year (234).
 assert.equal(calendarDateText(0, 2100, 365), '2100, day 1');
 assert.equal(calendarDateText(34 * 365 + 39, 2100, 365), '2134, day 40');
+// The Variables panel's typed numbers as the engine's decimals (329: `.5` came back as a raw
+// "bad action JSON" notice).
+for (const [typed, want] of [['.5', '0.5'], ['5.', '5'], ['+5', '5'], ['1e3', '1000'], ['0.1234567', '0.123457'], ['-2.25', '-2.25'], [' 100 ', '100'], ['-0', '0'], ['abc', null], ['', null], ['Infinity', null]]) {
+  assert.equal(decimalOf(typed), want, typed);
+}
 assert.equal(boredomText('0'), '');
 assert.equal(boredomText('-10'), '−10');
 // Ideology scores and ranks: a minus sign, none on a figure that shows as 0 (134).

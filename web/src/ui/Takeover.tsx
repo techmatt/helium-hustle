@@ -9,7 +9,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { boredomRate, calendarDateText, dateText, held } from '../format';
-import { isFrozen, store, togglePause, type Store } from '../store';
+import { isFrozen, shownCalendarDay, store, togglePause, type Store } from '../store';
 import { BoredomBar, RateCell } from './common';
 import { Chip } from './icons';
 import { battleNow } from './SpaceView';
@@ -93,7 +93,7 @@ function StatusStrip({ s }: { s: Store }) {
       {/* The status bar's date: the calendar's from Act 2 on (292: it read the run's
           "Year 1, day 32" over a status bar's "2120, day 32"). */}
       <span class="takeover-day">
-        {v.saga.timeline ? calendarDateText(v.saga.timeline.day, v.saga.start_year, v.saga.days_per_year) : dateText(v.day, v.days_per_year)}
+        {v.saga.timeline ? calendarDateText(shownCalendarDay(s) ?? v.saga.timeline.day, v.saga.start_year, v.saga.days_per_year) : dateText(v.day, v.days_per_year)}
       </span>
       <span class="takeover-bored" {...tip('Boredom')}>
         <span class="status-label">Boredom</span>

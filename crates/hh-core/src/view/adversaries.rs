@@ -44,9 +44,11 @@ pub(super) fn atlas(r: &Rules, g: &GameState) -> Option<AtlasView> {
     let forecasting = research::reveals_forecast(g);
     let next = a.next.as_ref().filter(|_| forecasting);
     let s = &a.settled;
+    // 329: a run's first day shows the numbers his day will set from its land.
+    let (attention_now, ask_now, strength_now) = atlas::card_numbers(r, g);
     Some(AtlasView {
-        attention: attention::attention(g, attention::ATLAS),
-        countdown: atlas::countdown(r, g),
+        attention: attention_now,
+        countdown: atlas::countdown_at(r, g, attention_now),
         forecasting,
         next_action: next.and_then(|m| atlas::ACTIONS.iter().copied().find(|x| *x == m.action)),
         next_target: next.and_then(|m| m.target.clone()),
@@ -69,12 +71,12 @@ pub(super) fn atlas(r: &Rules, g: &GameState) -> Option<AtlasView> {
                     FrackView {
                         building: f.building.clone(),
                         copies,
-                        days: attention::days_left(f.days, Fx::ONE / attention::slow(r, g, attention::ATLAS)),
+                        days: attention::days_left(f.days, Fx::ONE / attention::slow_at(r, attention::ATLAS, attention_now)),
                     }
                 })
                 .collect()
         },
-        ask: atlas::ask(g),
+        ask: ask_now,
         rate: atlas::rate(r, g),
         rate_set: a.rate,
         max_rate: atlas::max_rate(r, g),
@@ -86,7 +88,7 @@ pub(super) fn atlas(r: &Rules, g: &GameState) -> Option<AtlasView> {
         notice_land: atlas::notice_land(r),
         wake_land: atlas::wake_land(r),
         land_owned: crate::modules::economy::land_owned(g),
-        strength: atlas::day_strength(r, g),
+        strength: strength_now,
         calm: a.calm,
         rate_blocked: atlas::rate_blocker(g),
     })

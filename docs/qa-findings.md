@@ -7,9 +7,9 @@ The checker that finds most of these is `web/scripts/qa.mjs` ([web/QA.md](../web
 
 ## Fixed
 
-Rows 1-244 (bug hunts 007 to 292, and fixes to 297) are fixed, summarized here by kind so a hunt doesn't
+Rows 1-263 (bug hunts 007 to 322) are fixed, summarized here by kind so a hunt doesn't
 re-report them; the full rows are in git history (rows 1-77: this file before 032; 78-93:
-before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-170: before 204; 171-179: before 227; 180-198: before 252; 199-211: before 280; 212-224: before 292; 225-244: before 322). A new fixed row continues the table below, and a later prune folds it here.
+before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-170: before 204; 171-179: before 227; 180-198: before 252; 199-211: before 280; 212-224: before 292; 225-244: before 322; 245-263: before 329). A new fixed row continues the table below, and a later prune folds it here.
 
 - **Numbers and text** (#3, 13, 20, 32, 44, 45, 47, 53, 54, 64, 70): `num()` rounding and
   separators; signed ideology scores and next-rank targets; one floored `ranPercent`; "had"
@@ -77,6 +77,14 @@ before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-17
   entries a day late; the strip's date and rate; achievements three a row; Earth Tech labels; faked
   italics; a clicked Cortex node taking Space; "Events" in breakdowns; paid credits counted; a
   ship's build days; Act 1's end behind its pages; Stats' internal keys; wording.
+- **Rows 245-263 (322):** achievements' by-day windows and Full Roster's carried ships;
+  ATLAS's empty actions, fracking days, card rows and "Active" badge; fracked copies shown
+  running; `while` line outcomes, ↻ after an edit and tab indents; the battle's strength
+  recipe, frozen trails, regrouping and waves after a fall; shown ratios rounded down;
+  boredom one format; thresholds never reached by rounding; run-keyed Timeline retire and
+  Cortex notes; Projects' ◆ drawn; a help card over a breakdown; `handsfree --timelines 0`;
+  docs numbers; qa's Cortex captures and `HH_NEW`; e2e's Programs tile under Cheats; text
+  against play (help, lock reasons, refusals, singulars).
 
 Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_replays_…`,
 `a_partial_pass_building_that_ran_in_full_is_not_starved`, `unpaid_upkeep_withholds_…`,
@@ -89,25 +97,24 @@ New fixed rows go in a table here (the next is 264): `| # | Finding | Fix | Guar
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
-| 245 | Achievements' "by day N" stayed open through the run's day N + 1 as shown; Full Roster counted a super timeline's carried ships (321) | `run.day < by_day`; carried ships recorded at the super timeline's start (revision 118) | `the_run_counts_settle_their_entries`, `full_roster_needs_every_open_class_built` |
-| 246 | ATLAS: an action that changed nothing still wrote "0 Solar Panel copies off for 3,000 days", "costs 0 more"; the fracking line's days were the base (3,000) while his card read ×3 (9,001); the card's rows counted copies at landing, not held now; "Attention N (of S)" mixed day-start and live strength; "Active" before he noticed you | No effect, no line; the line's days at the day's slowing; copies held now; the day's strength; Active / Away (revision 118) | `an_empty_action_lands_nothing_…`, qa *new* |
-| 247 | A fracked building's card read 1/1 and producing with nothing to say why | Running / owned; "N held off by ATLAS (Lunar fracking)" (view `fracked`) | none |
-| 248 | `while` (311): its line read "not run" while its body looped all day ("fired 0/10"); the tab's ↻ kept a pre-edit line (named the wrong `while`); a false `while`'s lines said "Skipped by its if"; the panel's `else` with tab indents went to the outer `if` | Each check of a `while` sets its outcome; the mark moves with its line; "its block"; indents by width | `a_while_checked_again_…`, `the_loop_mark_follows_…`, `text.rs` |
-| 249 | The battle (319): the strength recipe ("counters and pairs ignored") missed each type's worth and the wave's threat; trails and engine glow froze on screen once a fight settled; an endless wave's regroup read "0 of 41 left · Fighting…"; "2 waves to come" after Earth fell | Worth and threat named; trails fade once ticks stop; "Regrouping · back in N s"; "Earth fell on wave N of M" | none |
-| 250 | A ratio of 2.496 read "ahead 2.50×" but missed Overwhelming Force (2.5) | Shown ratios round down | none |
-| 251 | Boredom read three ways at once (left 19.2, 0/day; status bar 19.3, +0.02/day); Stats said "Nothing moved it" while it grew; the status bar's energy rounded up past the Resources panel's; a forced retirement's backdrop said "cap tomorrow" | One boredom format (2-place rate); energy floored; "at the cap" | none |
-| 252 | Progress read "7,000 / 7,000" unearned (achievements, quests); a condition's readout and Earth Tech's "0 points to go" rounded up to a threshold not reached; the alert level whole in one place and to a decimal in the product beside it (Space, battle summary); "(now 0%)" through ATLAS's fade; "0 years until arrival" | Floors where a figure meets a threshold; one alert-level format; days under a year | none |
-| 253 | The Timeline view's "Yes, retire" carried into the next run (one click retired it); the Cortex's "…at your next retirement" outlived it; "fired k/10" counted the last run's days when the startup program reloaded the same lines | Keyed to the run (and timeline) | none |
-| 254 | Retirement's run length a day short of its date; Act 1's Achievements pointed at "the row above" (none); each badge's hover only said "Not earned yet" over the next card; '0/−39' beside '0/39' | Today counts; "open from Act 2"; no hover; the sign as shown | none |
-| 255 | Wording: "locked this run: … isn't unlocked this run"; "Placeholder price." on four research cards; Foundation Grant's "2 Solar Panel"; the Vault's raw refusal text; a failed line's note cut at its label; a "0" land chip | Reason only; content text; plurals; the button's tip; no label; no chip | none |
-| 256 | Layout at 1280: Instructions items cut, Launch Pads' tile wrapped beside its dot, a program header's Save/Load wrapped, the Blocks note box 58 px; faked bold on the hands-off marker (321) | Ellipsis with the line in its tip, nowrap, a fixed button group, the note rule | qa *overflow*, *assets* |
-| 257 | Projects' first open took ~1.2 s in a fresh browser: the ◆ scope icon's fallback-font search (also the Cortex's) | A drawn diamond | qa *input* |
-| 258 | A help card stayed over the breakdown Enter opened on a Resources row | The card's keys in the capture phase | none |
-| 259 | hh-sim `handsfree --timelines 0` scored every seed a timeline-1 win; `--trace` dropped the runs the player retired | A usage error; the line at the retirement | none |
-| 260 | Docs: arrival.md's measured odds read as the summary's at a ratio; economy.md's Exchange 0.5 (0.1), demand.md's drain 1 (5), a ruling's "counters and pairs ignored" | Restated | none |
-| 261 | Checker: qa's Cortex captures sat under ATLAS's scene (the scenario's land is past his mark), late_unlocks waited for activity 321 removed, Recent Activity left folded for speculator_crowd | Scenes read in every moment; launches; unfolded. `HH_NEW` drives ATLAS, `while` and the battle | qa |
-| 262 | Text against play: Shipyard output's help ("at this rate when the Alert level is full"), the Achievements tile's "each row you finish", the Cortex help's removals, Insight's "Used for" without ATLAS; speculators' "surge" beside "burst"; the battle's "estimate" cause without worth; "1 ships", "1 warships"; Conditional Logic a "global project"; a false `if`/`while` "skipped"; "Doesn't parse" for a misplaced line; an `else`'s and `while`'s lock reason "if isn't open yet"; refusals with raw ids and `Some("…")` | Each restated to what the game does | none |
-| 263 | Checker: e2e's Story section expected no Programs tile after the autopilot, but its steps switch Cheats on, which own every programming unlock since 293 (failing since then) | The check expects the tile with Cheats on | e2e |
+| 264 | ATLAS's card showed the last run's Attention, ask and countdown on a new run's first day (322) | The view recomputes them from the new run's land on day 0 (`card_numbers`, `countdown_at`); state untouched, so no play change | `a_new_runs_first_day_shows_his_numbers_from_its_own_land` |
+| 265 | A capped resource a project takes showed "+N/day" at 500/500 (322) | View `to_projects`; the rate cell reads "(to projects)" | `a_capped_resource_feeding_a_project_reads_to_projects` |
+| 266 | The fall's backdrop dated the day before the arrival (322) | The status bar and strip show the fall's end day while the fall shows | qa `HH_NEW` *fall* |
+| 267 | "Locked" with no reason (322) | View `lock_reason`: "Needs research: X", "Needs Earth Tech: X", "Needs the project X" … | `a_locked_building_names_its_requirement` |
+| 268 | The first switch to Blocks took ~440 ms (322); profiled: one forced layout, the system font search for ⇤, the first glyph no bundled font has | One hidden glyph laid out while the engine loads pays the once-a-page search (35 ms after) | qa `HH_NEW` *variables* (over 250 ms a *frame* finding) |
+| 269 | Other glyphs Plex lacks may each cost a first-draw search (322) | Timed: the first costs ~420 ms, every later one ~0 (one search a page); row 268's warm-up covers all | `frames.mjs` `HH_ONLY=G` |
+| 270 | `hh-sim timelines` stamped an entry earned on a timeline's last wave in the next timeline (321) | Stamped with the reading before the change of timeline | `an_entry_settled_as_a_timeline_ends_is_stamped_with_it` |
+| 271 | The summary said "won 0 arrival waves … ×1 (0 waves)", the count twice (324) | "won no arrival waves: its records count ×1." | qa `HH_NEW` *fall* |
+| 272 | The Alert card's parts rounded to "0.3" each, not summing to the total (325) | Two places | — |
+| 273 | Space's swarm line gave the rank multiplier only; the arrival strength (327's scale) was missing | View `arrival_strength`; "×N at the arrival, its own strength times intel rank R's ×M" | — |
+| 274 | The battle summary's swarm math left out its strength scale; an alert past ×100 read "up to ×12195.1" (327) | A "The swarm's own strength" line; "over ×100" | — |
+| 275 | The Arrival card read "Wave 1 of 3 beaten in 2200. 2200" | The year only as "Now YYYY." when it differs | — |
+| 276 | A header line naming a 33rd variable read fine, then Apply refused it (328) | Red: "at most 32 variables"; Apply sends nothing while a header line is red | `tests/variables.rs` |
+| 277 | The Variables panel refused ".5" and "1e3" with a JSON error (328) | `decimalOf` normalizes the typed number | `npm run unit`; qa `HH_NEW` *variables* |
+| 278 | An unknown variable before the Fringe Institute named a panel the player can't see (328) | "…(variables open with the Fringe Institute)" | — |
+| 279 | `SET x = 3` suggested "(X)", itself refused; a line with two misplaced names showed "?" for one only (328) | Suggest only a valid name; every mark as "?" | `tests/variables.rs` |
+| 280 | Text (324-328): Insight's carry "25% of 800" shown boosted; the Telescope's card said its Alert rise twice; the Add tip left out two name rules; "the alert level starts with the timeline" (timeline 1's starts later) | "times its wave bonus"; one line; the full rule; "its alert level hasn't started" | — |
+| 281 | qa's Act 2 phase expected the alert level at 10% with the first scout and in 2100 (226's base, gone in 325) | Any share with the first scout; 0% in 2100 | qa itself |
 
 ## Deferred (Matt's decisions)
 

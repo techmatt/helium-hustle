@@ -87,6 +87,10 @@ pub struct ResourceView {
     pub change_per_day: Fx,
     /// What the cap throws away that day (`per_day` reads this far past the change).
     pub overflow: Fx,
+    /// What the day's surplus over the cap gives projects ("Send excess production to
+    /// projects", `projects::fund_excess`): at its cap and not lost (329: it read a plain
+    /// "+12/day" while it sat at 500/500).
+    pub to_projects: Fx,
     /// That day's demand left unmet (`per_day` reads this far below the change, the cap aside).
     pub unmet: Fx,
     pub visible: bool,
@@ -183,6 +187,9 @@ pub struct BuildingView {
     /// and at its floor ("Your last Solar Panel can't be sold."); none while any can.
     pub sell_blocked: Shown<Option<String>>,
     pub unlocked: bool,
+    /// Locked: what it still needs, named ("Needs research: Advanced Blueprints"; 329: a
+    /// building owned but locked, Foundation Grant's copies, said "Locked" with no why).
+    pub lock_reason: Option<String>,
     pub visible: bool,
     /// Its stall today, if any.
     pub stall: Option<Stall>,

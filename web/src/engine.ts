@@ -56,6 +56,8 @@ export interface ResourceView {
   change_per_day: Fx;
   /** What the cap throws away that day (`per_day` reads this far past the change). */
   overflow: Fx;
+  /** What that day's surplus over the cap gives projects (329: the "to projects" mark). */
+  to_projects: Fx;
   /** Demand left unmet that day (`per_day` reads this far below the change, the cap aside). */
   unmet: Fx;
   visible: boolean;
@@ -148,6 +150,8 @@ export interface BuildingView {
   /** Why none can be sold, the Sell buttons' hover ("Your last Solar Panel can't be sold."); null while any can or none is owned. */
   sell_blocked: string | null;
   unlocked: boolean;
+  /** Locked: what it still needs, named ("Needs research: Advanced Blueprints", 329). */
+  lock_reason: string | null;
   visible: boolean;
   stall: 'input_starved' | 'output_capped' | null;
   /** Ran below full capacity today: the input it was short of. */
@@ -1637,6 +1641,8 @@ export interface SwarmView {
   intel: Fx;
   rank: number;
   strength: Fx;
+  /** Its strength in an arrival battle: the waves' swarm scale times `strength` (329). */
+  arrival_strength: Fx;
   /** The intel the current rank started at (the intel bar's left end). */
   rank_at: Fx;
   next_rank_at: Fx;
@@ -1728,6 +1734,8 @@ export interface BattleSummary {
     extra: Fx;
     /** The wave's threat (278): `base` and `extra` include it. */
     threat: Fx;
+    /** The waves' swarm scale (327), which `base` and `extra` include too (329: shown). */
+    scale: Fx;
     swarm_strength: Fx;
     intel_rank: number | null;
   };

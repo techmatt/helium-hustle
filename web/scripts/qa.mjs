@@ -76,7 +76,10 @@
 //              line, a fracking line's days as his card's on its day), `while` programs in Text
 //              mode (no red line, unchanged through Blocks and back), the arrival battle (frame
 //              gaps over ~5 s past its first 500 ms, whose worst is tagged known; a resize
-//              mid-fight); only: that phase alone, a fresh page per pass (QA.md)
+//              mid-fight); 329: program variables (odd numbers in the panel, a header line,
+//              the first Blocks switch's time, Text to Blocks and back) and a fall with no fleet
+//              (the status bar's year behind it, the summary's wave line); only: that phase
+//              alone, a fresh page per pass (QA.md)
 //   HH_PACE    <seconds>: instead, a first visit left at 1x that long (story pages turned every 10 s), a shot every 15 s
 //              (`<out>/pace/`)
 //   HH_AUTOPLAY with HH_LONG, skilled|medium|casual: the live autoplayer plays that career (cheats
@@ -1036,7 +1039,8 @@ async function pass(seed, width, theme, others = []) {
         if (!(await exists('[data-testid="space-view"]'))) await click('.nav-tile[data-nav="space"]', 'open Space');
         await waitFor(`!!document.querySelector('[data-testid="space-view"]')`, 'Space', 3000);
         const c = await concern();
-        if (c.pct < 10 || c.pct > 11) note('text', `The alert level at the first scout reads "${c.text}" (10% expected)`);
+        // 325: from `concern_start` (0) with no base rate, so only a sane share (329: the 10% here was 226's).
+        if (!(c.pct >= 0 && c.pct <= 100)) note('text', `The alert level at the first scout reads "${c.text}" (0-100% expected)`);
         await capture('act2-space-first-scout');
         await key('Escape', 'Escape');
       }
@@ -1065,7 +1069,8 @@ async function pass(seed, width, theme, others = []) {
       await click('.nav-tile[data-nav="space"]', 'open Space');
       await waitFor(`!!document.querySelector('[data-testid="space-view"]')`, 'Space', 3000);
       const c2 = await concern();
-      if (Math.round(c2.pct) !== 10) note('text', `timeline 2's alert level reads "${c2.text}" in 2100 (10% expected)`);
+      // 325: every timeline starts at `concern_start`, 0 in the shipped config.
+      if (Math.round(c2.pct) !== 0) note('text', `timeline 2's alert level reads "${c2.text}" in 2100 (0% expected)`);
       await key('Escape', 'Escape');
     } catch (e) {
       note('input', `the Act 2 probe: ${String(e).slice(0, 200)}`);
@@ -1084,7 +1089,7 @@ async function pass(seed, width, theme, others = []) {
    * Blocks and back); (c) the arrival battle with 30 warships: frame gaps sampled ~5 s past
    * its first 500 ms (that window's worst tagged known), a resize to the other width and back. */
   const newProbe = async () => {
-    phase('306-321 (HH_NEW)');
+    phase('306-328 (HH_NEW)');
     const text = (sel) => evaluate(`document.querySelector(${q(sel)})?.textContent ?? null`);
     const flat = (s) => (s ?? '').replace(/\s+/g, ' ').trim();
     const resetFrames = () => evaluate('window.__qaFrames && (window.__qaFrames.worst = 0)');
@@ -1248,6 +1253,76 @@ async function pass(seed, width, theme, others = []) {
         if (norm(back) !== norm(src)) note('text', `\`while\` program ${name} changed through Blocks and back: ${JSON.stringify(back).slice(0, 200)}`);
         await key('Escape', 'Escape');
       }
+    });
+
+    // (329) Program variables (328): numbers typed oddly into the panel take (no raw JSON
+    // notice), a program with a header line and its variables reads with no red line, the
+    // first switch to Blocks mode is quick (the font warm-up), the text survives Blocks and back.
+    await step('variables', 90_000, async () => {
+      if (!(await exists('[data-testid="calendar-year"]'))) await toAct2();
+      await clear();
+      await panel('programs');
+      if (!(await exists('[data-testid="variables-panel"]'))) return note('input', 'HH_NEW variables: no Variables panel with Cheats on');
+      for (const [name, value] of [['HALF', '.5'], ['KILO', '1e3']]) {
+        await setValue('.variable-new-name', name);
+        await setValue('.variable-new-value', value);
+        await click('[data-testid="variable-add"]', 'Add variable');
+        await sleep(250);
+        const notice = flat(await text('#notice'));
+        if (/JSON|not a decimal/.test(notice)) note('text', `the Variables panel: "${value}" typed gave the notice "${notice.slice(0, 120)}"`);
+        if (!(await exists(`[data-variable="${name}"]`))) note('input', `the Variables panel: ${name} = ${value} wasn't added`);
+      }
+      if (!(await exists('[data-testid="text-editor"]'))) await click('[data-testid="mode-text"]', 'Text mode');
+      await waitFor(`!!document.querySelector('[data-testid="text-editor-area"]')`, 'the text editor', 3000);
+      const src = ['RESERVE = 3000', '', 'while credits < RESERVE', '  if science > HALF', '    sell cloud compute', 'SET RESERVE = RESERVE + KILO', 'build solar panel'].join('\n') + '\n';
+      await setValue('[data-testid="text-editor-area"]', src);
+      await sleep(500);
+      const red = await evaluate(`[...document.querySelectorAll('[data-testid="text-editor"] [data-line-status="red"]')].map((e) => Number(e.dataset.line) + 1)`);
+      if (red.length) note('text', `a program with variables: red lines ${JSON.stringify(red)}`);
+      await click('[data-testid="text-editor-apply"]', 'Apply');
+      await sleep(300);
+      await capture('new-variables-text');
+      const ms = await evaluate(`new Promise((res) => { const t0 = performance.now(); document.querySelector('[data-testid="mode-blocks"]').click();
+        requestAnimationFrame(() => requestAnimationFrame(() => res(Math.round(performance.now() - t0)))); })`);
+      if (ms > 250) note('frame', `the first switch to Blocks mode took ${ms} ms`);
+      await resetFrames();
+      await capture('new-variables-blocks');
+      await click('[data-testid="mode-text"]', 'Text mode');
+      await waitFor(`!!document.querySelector('[data-testid="text-editor-area"]')`, 'the text editor', 3000);
+      // The header is regenerated from the table: it lists every variable the body names (HALF and
+      // KILO, added in the panel, come back in it), so only the body must survive unchanged.
+      const norm = (s) => s.split('\n').map((l) => l.replace(/\s+$/, '')).filter((l) => l && !/^[A-Z][A-Z0-9_]* = /.test(l)).join('\n');
+      const back = await evaluate(`document.querySelector('[data-testid="text-editor-area"]').value`);
+      if (!/^RESERVE = 3000$/m.test(back)) note('text', `a program with variables lost its header line "RESERVE = 3000" through Blocks and back`);
+      if (norm(back) !== norm(src)) note('text', `a program with variables changed through Blocks and back: ${JSON.stringify(back).slice(0, 200)}`);
+      await key('Escape', 'Escape');
+    });
+
+    // (329) A fall with no fleet: the status bar behind the battle reads the arrival's year
+    // (322: the day before, "2199, day 365"), and the timeline summary's wave line counts in words.
+    await step('fall', 240_000, async () => {
+      await toAct2();
+      if (!(await evaluate(`window.hhDebug.cheat({ kind: 'to_arrival' })`))) note('input', 'HH_NEW fall: the to-arrival cheat refused');
+      const open = () => exists('[data-testid="arrival-battle"]');
+      for (let i = 0; i < 8 && !(await open()); i++) {
+        await clear({ until: open });
+        if (!(await open())) await jump(1);
+      }
+      if (!(await open())) return note('input', 'HH_NEW fall: the arrival battle never showed');
+      const head = flat(await text('[data-testid="arrival-battle"]'));
+      const year = /(\d{4}): the swarm arrives/.exec(head)?.[1];
+      const date = flat(await text('#day'));
+      if (year && !date.startsWith(year)) note('text', `behind the fall the status bar reads "${date}" under "${year}: the swarm arrives"`);
+      await clear({
+        arrivalMs: 150000,
+        on: async (kind, d) => {
+          if (kind === 'timeline-summary') {
+            const line = flat(await text('[data-testid="timeline-summary-wave-bonus"]'));
+            if (/\b0 arrival waves|\(0 waves\)/.test(line)) note('text', `the timeline summary's wave line: "${line.slice(0, 160)}"`);
+            await capture('new-fall-summary');
+          } else await onModal(kind, d);
+        },
+      });
     });
 
     await step('battle', 360_000, async () => {

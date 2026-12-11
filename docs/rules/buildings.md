@@ -41,7 +41,9 @@ A `requires` (on a building or command, [commands.md](commands.md)) is one of: `
 (a career flag, a live project `flag` reward's or a held Earth Tech `flag`); `project` (completed, [projects.md](projects.md)).
 
 **Visible:** unlocked, or (for a building-count requirement only, and not event-gated) owned
-in any run of the career.
+in any run of the career. A locked card names what it needs (the view's `lock_reason`, 329):
+"Needs research: …", "Needs N …", "Needs the project …", "Needs Earth Tech: …" (the row, or
+its part, that sets the flag), or for an event-gated one "Opened by … this run".
 
 **Sell.** A copy that took land (a bought one) goes first and refunds its `land` plus, per
 resource in the type's `paid` book, `sell_refund_share` (0.5) × the average price paid

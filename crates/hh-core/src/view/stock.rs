@@ -31,6 +31,11 @@ pub(super) fn resources(r: &Rules, g: &GameState, next: &GameState, same_run: bo
                 Fx::ZERO
             },
             unmet: if same_run { next.run.today.unmet.get(&res.id).copied().unwrap_or(Fx::ZERO) } else { Fx::ZERO },
+            to_projects: if same_run {
+                next.run.project_excess.values().filter_map(|m| m.get(&res.id)).fold(Fx::ZERO, |a, &v| a.saturating_add(v))
+            } else {
+                Fx::ZERO
+            },
             visible: economy::shown(g, res),
         })
         .collect()
@@ -186,6 +191,48 @@ fn cost_math(r: &Rules, g: &GameState, b: &Building, cost: &BTreeMap<String, Fx>
     out
 }
 
+/// A locked building's requirement, named (329); none while unlocked. An Earth Tech flag is
+/// named by the upgrade (or its part) that sets it; an event-gated building by the event
+/// that opens it this run.
+fn lock_reason(g: &GameState, b: &Building) -> Option<String> {
+    use crate::content::{Requirement as R, TechEffect, Unlock};
+    if economy::unlocked(g, b) {
+        return None;
+    }
+    let c = content();
+    let name = |id: &str| super::names().get(id).map_or_else(|| id.to_string(), |n| n.to_string());
+    if economy::requirement_met(g, &b.requires) {
+        let by = c.events.iter().find(|e| {
+            e.unlocks.iter().any(|u| matches!(u, Unlock::EnableBuilding { building } if building == &b.id))
+        });
+        return Some(match by {
+            Some(e) if !e.title.is_empty() => format!("Opened by {} this run", e.title),
+            _ => "Opened by an event this run".to_string(),
+        });
+    }
+    Some(match &b.requires {
+        R::None => return None,
+        R::Building { building, count } => format!("Needs {count} {}", name(building)),
+        R::QuestReached { quest } => format!("Opens at the quest {}", name(quest)),
+        R::QuestCompleted { quest } => format!("Opens once {} is done", name(quest)),
+        R::Research { research } => format!("Needs research: {}", name(research)),
+        R::Project { project } => format!("Needs the project {}", name(project)),
+        R::Flag { flag } => {
+            let sets = |effects: &[TechEffect]| effects.iter().any(|e| matches!(e, TechEffect::Flag { flag: f } if f == flag));
+            let by = c.earth_tech.iter().find_map(|t| {
+                if sets(&t.effects) {
+                    return Some(t.name.clone());
+                }
+                t.parts.iter().flatten().find(|p| sets(&p.effects)).map(|p| format!("{} ({})", t.name, p.name))
+            });
+            match by {
+                Some(n) => format!("Needs Earth Tech: {n}"),
+                None => format!("Needs {}", name(flag)),
+            }
+        }
+    })
+}
+
 /// Every building, in content order.
 pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingView> {
     content()
@@ -256,6 +303,7 @@ pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingVie
                     }
                 }),
                 unlocked: economy::unlocked(g, b),
+                lock_reason: lock_reason(g, b),
                 visible: economy::visible(g, b),
                 stall: g.run.today.stalls.get(&b.id).copied(),
                 starved: g.run.today.shorts.get(src).map(|s| short_view(g, src, s)),

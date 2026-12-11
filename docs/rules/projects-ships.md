@@ -79,7 +79,9 @@ the day's clamp ([README.md](README.md#the-day), step 11), before anything is cu
 The day's takes are kept per project (`Run.project_excess`, replaced at each day's clamp by `fund_excess`, cleared when the
 setting is turned off):
 the card shows "+N/day from excess" under the bar, and "Done in N days" (`days_to_done`)
-counts the last day's excess beside the actual rate.
+counts the last day's excess beside the actual rate. The resource's own rate, at its cap, is
+marked "(to projects)" (the view's `to_projects`, the next day's takes summed; 329), muted as
+a capped rate is, its tooltip the amount a day.
 
 ## Actions
 

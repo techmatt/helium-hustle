@@ -70,10 +70,13 @@ export function buildText(s: BattleSummary): string {
   const l = s.levers.find((x) => x.key === s.build);
   if (!l) return '';
   switch (l.key) {
-    case 'alert_level':
+    case 'alert_level': {
+      // 329: a sliver of a level read "up to ×12195.1 as fast"; past ×100, "over ×100".
+      const times = Number(l.most) / Number(l.now);
       return Number(l.now) > 0
-        ? `Raise the alert level: it stood at ${alertPercent(l.now)} on the battle's day, and a full alert runs the shipyards up to ${mult(Math.round((Number(l.most) / Number(l.now)) * 10) / 10)} as fast.`
+        ? `Raise the alert level: it stood at ${alertPercent(l.now)} on the battle's day, and a full alert runs the shipyards ${times > 100 ? `over ${mult(100)}` : `up to ${mult(Math.round(times * 10) / 10)}`} as fast.`
         : 'Raise the alert level: the shipyards stood idle (alert level 0%), so no ship was built for this wave.';
+    }
     case 'shipyard_output':
       return `Build up shipyard output (Industry track, Total Mobilization, shipments): its multiplier was ${mult(l.now)}, and this timeline could reach ${mult(l.most)}.`;
     case 'ship_tech':
@@ -143,6 +146,7 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
           <Types by={w.by_type} />
           <Line label={`Wave ${s.wave}'s ${w.units - w.extra_units} ${w.units - w.extra_units === 1 ? 'unit' : 'units'}`} value={est(w.base)} />
           {Number(w.threat) !== 1 && <Line label="Wave strength (threat)" value={mult(w.threat)} sub />}
+          {Number(w.scale ?? 1) !== 1 && <Line label="The swarm's own strength" value={mult(w.scale)} sub />}
           {w.extra_units > 0 && <Line label={`Intel's ${w.extra_units} extra ${w.extra_units === 1 ? 'unit' : 'units'}`} value={`+${est(w.extra)}`} />}
           <Line label={w.intel_rank == null ? 'Intel strength' : `Intel rank ${w.intel_rank}`} value={mult(w.swarm_strength)} />
         </div>

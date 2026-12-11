@@ -88,6 +88,10 @@ function edited(draft: string, base: Base, parsed: Parse | null): boolean {
 function applyDraft(program: number, text: string, baseText: string): { entries: Entry[] } | { error: string } {
   const r = parse(text);
   if (!r.result) return { error: r.error ?? 'the text could not be read' };
+  // 329: a red header line (a name a variable can't take, a full table) stops Apply before
+  // any header is set, so a refusal never leaves the table half changed.
+  const badHead = r.result.lines.find((l) => l.status === 'red' && l.entry === null);
+  if (badHead) return { error: badHead.reason ?? 'a header line is red' };
   // 328: the header lines' variables first, so the lines naming them read.
   for (const [name, value] of changedHeaders(r.result, baseText)) {
     if (!act({ type: 'set_variable', name, value })) return { error: store.notice ?? `${name} not set` };

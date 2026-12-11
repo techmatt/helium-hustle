@@ -389,7 +389,7 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
         ) : (
           <CostLine v={v} cost={b.cost} short={[...b.short, ...b.over_cap]} land={b.land} math={b.cost_math} />
         )}
-        <span class={hint ? 'buy-hint short' : 'buy-hint muted'}>{hint ?? (!b.unlocked ? 'Locked' : b.over_cap.length > 0 ? needsStorage(v, b.over_cap) : '')}</span>
+        <span class={hint ? 'buy-hint short' : 'buy-hint muted'}>{hint ?? (!b.unlocked ? (b.lock_reason ?? 'Locked') :b.over_cap.length > 0 ? needsStorage(v, b.over_cap) : '')}</span>
         {b.owned > 0 && (
           <span class="sell-pair">
             {/* At its floor (the last Solar Panel or Data Center) both are disabled, the
