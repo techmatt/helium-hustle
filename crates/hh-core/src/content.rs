@@ -1159,8 +1159,8 @@ pub enum AchievementCondition {
     CreditsInTimeline { at_least: Fx },
     /// Timeline: talent points spent in the Cortex build.
     TalentPointsSpent { at_least: u32 },
-    /// Timeline: a Ships-group ship built of every class Earth's yards build this timeline,
-    /// at least `classes` of them.
+    /// Timeline: Ships-group ships built of `classes` classes (any Earth's yards build) this
+    /// timeline (327; was every class the yards build, at least `classes`).
     ShipClassesBuilt { classes: u32 },
     /// Timeline: `tracks` Earth Tech tracks have reached their last row.
     EarthTechFinal { tracks: u32 },

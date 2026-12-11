@@ -294,10 +294,8 @@ pub fn standing(r: &Rules, g: &GameState, c: &C) -> Option<(Fx, Fx, bool)> {
             (g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.credits_earned), *at_least, false)
         }
         C::TalentPointsSpent { at_least } => (count(super::cortex::spent(&g.career.cortex)), count(*at_least), false),
-        C::ShipClassesBuilt { classes } => {
-            let (built, open) = ship_classes(g);
-            (count(built), count(open.max(*classes)), false)
-        }
+        // 327: any `classes` classes (was every open one, at least `classes`).
+        C::ShipClassesBuilt { classes } => (count(ship_classes(g).0), count(*classes), false),
         C::EarthTechFinal { tracks } => (count(tracks_final(g)), count(*tracks), false),
         C::EarthTechRowsByYear { rows, .. } => (count(min_rows(g)), count(*rows), false),
         C::ShipmentRevenue { .. }

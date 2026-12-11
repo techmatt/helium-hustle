@@ -637,3 +637,29 @@ fn the_grid_plays_as_the_scan() {
     }
     same_with_and_without_grid(&r, b, "ties");
 }
+
+/// `BATTLE` with `waves.swarm_scale` set to `value`.
+fn with_swarm_scale(value: &str) -> String {
+    let key = r#""swarm_scale": ""#;
+    let at = BATTLE.find(key).expect("the key") + key.len();
+    let end = at + BATTLE[at..].find('"').unwrap();
+    format!("{}{value}{}", &BATTLE[..at], &BATTLE[end..])
+}
+
+/// 327: `waves.swarm_scale` is the swarm's side strength, put into a start's
+/// `swarm_strength` by the game's arrival (`scouts::arrival_strength`, tests/arrival.rs):
+/// the battle and each unit's estimate never read it. Zero is refused.
+#[test]
+fn swarm_scale_is_read_by_the_arrival_not_the_battle() {
+    use crate::battle::{play_out, unit_strength};
+    let one = Rules::from_json(&with_swarm_scale("1")).unwrap();
+    let two = Rules::from_json(&with_swarm_scale("2")).unwrap();
+    for unit in ["lancer", "drone", "mothership", "cutter"] {
+        assert_eq!(unit_strength(&two, unit), unit_strength(&one, unit), "{unit}");
+    }
+    assert!(Rules::from_json(&with_swarm_scale("0")).is_err(), "zero refused");
+    let types = start_types(&one, &["hornet", "carrier"]);
+    let ships = drawn_ships(&one.cfg, &types, 22, 5);
+    let start = BattleStart { wave: 2, ..BattleStart::mock(ships, Fx::ONE, 5) };
+    assert_eq!(play_out(&two, &start).unwrap().result(), play_out(&one, &start).unwrap().result());
+}

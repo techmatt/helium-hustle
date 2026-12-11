@@ -84,6 +84,17 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   The bar stands through 250's build times and ship tech. 255 calibrated shipyard output's
   curve to it and added the investment lever ([shipyards.md](shipyards.md), *Shipyard output*); its reads:
   `experiments/results/255_track_scale_earth_industry/`.
+- **Wave strength for strong play (Matt, Dec 10; 327).** The waves were too easy for strong
+  play: better to err toward going a bit slower and getting benefits first. Every wave's
+  strength scales together with one general knob (`waves.swarm_scale`), never per wave; shown
+  odds keep reading the strength ratio. Sized so skilled's best play first falls the
+  mothership about timeline 5 (median across careers); faster is acceptable, timeline 2-3 too
+  fast. Timeline 1 still always falls. **Earth builds most ships** (amendment #11590): filling
+  Alert is critical; at the arrival Earth's warships are about two-thirds or more of skilled's
+  fleet strength and skilled builds about 2-4 ships a timeline, by the player's price per
+  strength (`projects.ship_price_mult`, every class together) and shipyard output together,
+  both closed-form params; then Nationalist Alert per rank so the rank-5 play's first fall is
+  at least as good as rank 0's; then the scale against the best play.
 - **Nothing wins at random (Matt, Dec 6; 273).** Fleet strength predicts the battle. Wave 1
   falls only to a strong economy, usually a ship-focused timeline, though an economically
   overpowered player may win without ship focus. After each wave the battle summary shows

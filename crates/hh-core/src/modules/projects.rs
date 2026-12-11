@@ -32,6 +32,12 @@ pub static DEF: ModuleDef = ModuleDef {
                 Some(("1", "100")),
                 "a project opened at ideology rank N funds at rank N over this, rounded down",
             ),
+            param(
+                "ship_price_mult",
+                K::Fx,
+                Some(("0.000001", "1000")),
+                "every Ships-group project's every cost is its row's times this (327: one price per strength for the player's ships)",
+            ),
         ],
         rng: &[],
     }],
@@ -43,6 +49,7 @@ pub struct Params {
     pub other_per_day: Fx,
     pub energy_per_day: Fx,
     pub rank_fund_divisor: i64,
+    pub ship_price_mult: Fx,
 }
 
 impl Params {
@@ -52,6 +59,7 @@ impl Params {
             other_per_day: mc.fx("other_per_day"),
             energy_per_day: mc.fx("energy_per_day"),
             rank_fund_divisor: mc.int("rank_fund_divisor"),
+            ship_price_mult: mc.fx("ship_price_mult"),
         })
     }
 }
@@ -139,10 +147,17 @@ pub fn contribution_mult(r: &Rules, g: &GameState, resource: &str) -> Fx {
     }
 }
 
-/// The first completion's cost of one resource: the row's, or the debug override's
-/// (`Cheat::ProjectCosts`).
-fn base_cost(g: &GameState, p: &Project, resource: &str) -> Fx {
-    let row = || p.costs.get(resource).copied().unwrap_or(Fx::ZERO);
+/// The first completion's cost of one resource: the row's (a Ships-group row's times
+/// `ship_price_mult`, 327), or the debug override's (`Cheat::ProjectCosts`).
+fn base_cost(r: &Rules, g: &GameState, p: &Project, resource: &str) -> Fx {
+    let row = || {
+        let c = p.costs.get(resource).copied().unwrap_or(Fx::ZERO);
+        if p.group.as_deref() == Some(crate::content::SHIPS_GROUP) {
+            c * r.p.projects.ship_price_mult
+        } else {
+            c
+        }
+    };
     g.cost_overrides.get(&p.id).and_then(|m| m.get(resource)).copied().unwrap_or_else(row)
 }
 
@@ -150,7 +165,7 @@ fn base_cost(g: &GameState, p: &Project, resource: &str) -> Fx {
 /// the row's cost times `cost_growth` once per completion before it, ÷
 /// [`contribution_mult`].
 pub fn cost_after(r: &Rules, g: &GameState, p: &Project, resource: &str, done: u32) -> Fx {
-    let c = grown(p, base_cost(g, p, resource), done);
+    let c = grown(p, base_cost(r, g, p, resource), done);
     let m = contribution_mult(r, g, resource);
     if m == Fx::ONE || c == Fx::MAX {
         c

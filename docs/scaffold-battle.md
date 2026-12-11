@@ -56,14 +56,20 @@ to 3) comes on day `A + (i − 1)·W`, `W = max(1, round(R.wave_gap_repairs · R
 A ship mends `H / R.repair_days` a day, `H` its full hull, so between waves it gains
 `R.wave_gap_repairs · H`: whole again from half its hull or better. The fleet a wave meets is
 the last one's survivors plus `K·f·W / 365 / c` new ships. Intel at rank `n` makes the swarm
-`S.intel_rank_mult^n` strong and adds `min(R.intel_extra_cap, n · Σ R.intel_extra)` units a
+`σ · S.intel_rank_mult^n` strong (`σ` = `waves.swarm_scale`, 327: every wave's units, hull and
+fire, and their estimate `W_i`, so the odds below hold) and adds `min(R.intel_extra_cap, n · Σ R.intel_extra)` units a
 wave. Targets (232's defaults; the read is `tests/arrival_read.rs`): timeline 1's own fleet
 falls in wave 1; a fleet of every type a few times its size wins (from timeline 2: in timeline
 1, wave 1 respawns in the same battle after every clear, the battle's `gap_ticks` on, until
 the fleet is gone, so `P = 0` there
 whatever `ρ`; 299). **Player-built ships** (299) add to `E` at their class's strength: a class's
 flat price over its strength is its cost per strength
-([rules/projects-ships.md](rules/projects-ships.md)).
+([rules/projects-ships.md](rules/projects-ships.md)), times `P.ship_price_mult`.
+**Earth builds most of the fleet** (327, Matt): at the arrival Earth's yards' ships are about
+two-thirds or more of skilled's `E` and the player builds about 2-4 a timeline; with filling
+Alert critical. The two levers move together, in closed form: `P.ship_price_mult = m` (the
+player's price per strength, `P.` the `projects` params) and `S.production_base = 300·m`,
+`S.production_growth = 12·m` (255's curve times `m`).
 
 - **Odds** (278, 281). A wave at summary ratio `ρ = E / (T_i · W_i)` (`E` Earth's strength,
   `W_i` the wave's units' at intel, `T_i` its `threat`) is won about `P(ρ) = ρ^k / (1 + ρ^k)`,
@@ -76,4 +82,5 @@ flat price over its strength is its cost per strength
   square law), plus repair and the gap's new ships; at rank 0 `T_1·W_1 : T_2·W_2 : T_3·W_3` is about
   100 : 105 : 205, so the mothership falls to a fleet well over twice wave 1's. Targets (Matt, Dec 9): the generalist never wins
   wave 1 in timeline 1 (endless), first wins it in timeline 2 or 3, and the mothership falls in
-  timelines 3 to 6 (Matt's own pace about 4); the expert progresses visibly slower.
+  timelines 3 to 6 (Matt's own pace about 4); the expert progresses visibly slower. 327 (Matt,
+  Dec 10): skilled's best play first falls it about timeline 5 (median), set by `σ` alone.

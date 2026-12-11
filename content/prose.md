@@ -1801,9 +1801,9 @@ Five upgrades reached on every Earth Tech track by 2150.
 
 Iron Wall
 
-### `achievements:iron_wall.description` 648d418d
+### `achievements:iron_wall.description` 3110e5de
 
-Win the second arrival wave without losing a ship.
+Win the second arrival wave keeping 95% of the ships that met it.
 
 ### `achievements:r4_fixed.name` a719c275
 
@@ -1841,17 +1841,17 @@ Earn 120,000 credits in one run.
 
 Overwhelming Force
 
-### `achievements:overwhelming_force.description` 76c6aff1
+### `achievements:overwhelming_force.description` 9ae4c64d
 
-Win an arrival wave with 2.5 times the swarm's strength.
+Win an arrival wave with 2.45 times the swarm's strength.
 
 ### `achievements:full_roster.name` 73062f8d
 
 Full Roster
 
-### `achievements:full_roster.description` 1d92dc6a
+### `achievements:full_roster.description` c5b392d0
 
-Build a ship of every class Earth's yards build (at least 3 classes) in one timeline.
+Build ships of 3 different classes (AEGIS aside) in one timeline.
 
 ### `achievements:r5_fixed.name` 00f3def7
 
@@ -1897,9 +1897,9 @@ Have a single run last 13 years.
 
 Lean Fleet
 
-### `achievements:lean_fleet.description` 39279976
+### `achievements:lean_fleet.description` 95803be8
 
-Win wave 3 with a fleet that cost under 135,000 ship points as it met wave 1.
+Win wave 3 with a fleet that cost under 220,000 ship points as it met wave 1.
 
 ## Achievements: wave achievements
 

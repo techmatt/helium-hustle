@@ -300,10 +300,10 @@ fn a_rank_5_project_and_talent_points_spent() {
     assert!(earned(&g, "full_mind"));
 }
 
-/// Full Roster: a Ships-group ship of every class Earth's yards build this timeline, and at
-/// least the entry's count of classes.
+/// Full Roster: Ships-group ships of the entry's count of classes this timeline (327: any of
+/// the classes Earth's yards build; was every one of them).
 #[test]
-fn full_roster_needs_every_open_class_built() {
+fn full_roster_needs_its_count_of_classes_built() {
     let r = rules();
     let mut g = act2(&r);
     let open = crate::modules::earth_tech::open_ships(&g);
@@ -350,11 +350,15 @@ fn full_roster_needs_every_open_class_built() {
     assert_eq!(achievements::ship_classes(&carried).0, 0, "carried ships count none");
     achievements::check(&r, &mut carried);
     assert!(!earned(&carried, "full_roster"), "only carried ships");
-    for kind in &open {
+    // 327: any `classes` classes earn it, with an open class still unbuilt.
+    cheat(&r, &mut g, Cheat::EarthTechRow { upgrade: "dreadnought_yards".into() });
+    let open = crate::modules::earth_tech::open_ships(&g);
+    assert!(open.len() as u32 > classes, "a class past the count is open");
+    for kind in open.iter().take(classes as usize) {
         g.career.projects.completions.insert(class_project(kind), 1);
     }
     achievements::check(&r, &mut g);
-    assert!(earned(&g, "full_roster"), "every open class built");
+    assert!(earned(&g, "full_roster"), "{classes} classes built, one open class not");
 }
 
 /// The battle entries settle at a won wave: ships kept and the shown odds.
@@ -386,11 +390,15 @@ fn a_won_wave_settles_the_battle_entries() {
     last.ships_left = last.start.ships.len() as u32;
     achievements::on_wave(&r, &mut h, wave.unwrap(), true, &[]);
     assert!(earned(&h, "iron_wall"), "every ship kept");
+    // 327: one ship short of its share kept (95% of the ships that met the wave).
+    let C::WaveWonKeepingShips { share_at_least, .. } = entry("iron_wall").condition else { panic!() };
     let t = h.saga.timeline.as_mut().unwrap();
-    t.battle.fights.last_mut().unwrap().ships_left -= 1;
+    let last = t.battle.fights.last_mut().unwrap();
+    let met = last.start.ships.len() as u32;
+    last.ships_left = (share_at_least.to_f64() * f64::from(met)).ceil() as u32 - 1;
     h.career.achievements.clear();
     achievements::on_wave(&r, &mut h, wave.unwrap(), true, &[]);
-    assert!(!earned(&h, "iron_wall"), "one ship lost");
+    assert!(!earned(&h, "iron_wall"), "a ship under its share kept");
 }
 
 #[test]

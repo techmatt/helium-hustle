@@ -155,8 +155,10 @@ const BUY_COVER_DAYS: i64 = 10;
 const IDLE_RESERVE: i64 = 1000;
 const MAX_SEND: i64 = 200;
 /// The rank on the committed axis an Act 2 run plays for when the main quest asks nothing
-/// it can work on (strategy, 272: a Nationalist rank raises Earth concern a day).
-const ACT2_RANK: i64 = 5;
+/// it can work on (strategy, 272: a Nationalist rank raises Earth concern a day). 3 since
+/// 327 (5 before): at its prices, Alert and wave scale, 3 and 5 tie on the first fall, both
+/// well ahead of 0, and 3 still builds ships of its own (327's write-up).
+const ACT2_RANK: i64 = 3;
 /// Credits an Insight is worth to the rank-5 project test (strategy, 291): unpriced, as
 /// a resource no command buys is ([`UNPRICED`]).
 const INSIGHT_VALUE: i64 = UNPRICED;
@@ -244,7 +246,9 @@ pub struct Generalist {
     /// The rank an Act 2 run plays for while the quest asks nothing it can work on
     /// (`act2_rank=N`, 326, measuring; [`ACT2_RANK`] by default). At revision 121, 0 felled
     /// the mothership 1.5 timelines sooner and 7 or more almost never: Fund's credits buy
-    /// fewer warships as Alert than as ships. Strategy, not a rule.
+    /// fewer warships as Alert than as ships. At 327's prices and Alert (ship price ×2,
+    /// production ×2, Nationalist 0.49 a rank) 3 and 5 fell it about 2 timelines before 0.
+    /// Strategy, not a rule.
     act2_rank: i64,
     /// ATLAS's Insight rate (307; `appease=N`, percent of his ask, 120 by default: over
     /// `atlas_calm_max / atlas_calm_per_ask` of the ask, so the most calm at the shipped numbers).
@@ -1369,7 +1373,7 @@ impl Generalist {
     }
 }
 
-/// Whether the career holds an achievement for a ship of every class (Full Roster, 321), read
+/// Whether the career holds an achievement for ships of several classes (Full Roster, 321), read
 /// off content by its condition (no entry named).
 fn roster_earned(g: &hh_core::GameState) -> bool {
     content().achievements.iter().any(|a| {

@@ -12,7 +12,7 @@ view (`swarm.battle.summaries`) and the ended timeline's (`saga.last_end.battle_
 
 - **Each side's combined strength** as the wave began, by the fleet-strength estimate
   ([rules/arrival.md](../rules/arrival.md), *Fleet strength*; whole numbers, wave 1 about
-  100 at rank 0 since 281's rescale): Earth's ships `Σ s·√q`
+  100 at rank 0 since 281's rescale, times 327's `swarm_scale`): Earth's ships `Σ s·√q`
   times combat strength (`s` a ship's unit strength, `q` the share of its full hull it
   carried in); the swarm's wave units plus intel's extra ones, times the wave's threat and
   the swarm's strength.
@@ -26,7 +26,8 @@ view (`swarm.battle.summaries`) and the ended timeline's (`saga.last_end.battle_
   sources ([rules/production.md](../rules/production.md)), the alert level's fill (as a share
   and as the bar's count, "10% · 1,000 of 10,000") and what it gains a day in that count
   (ideology ranks among them). The swarm: its units by type, intel's extra units, the
-  threat (when not 1, "Wave strength (threat) ×m", 281) and the intel rank's strength. The built-the-fleet lines come from the battle day's swarm
+  threat (when not 1, "Wave strength (threat) ×m", 281) and the intel rank's strength (327: the waves'
+  `swarm_scale` counts in the units' line, with the threat, not here). The built-the-fleet lines come from the battle day's swarm
   view: the live one after a wave beaten, the fallen timeline's last day behind a fall.
 - **A loss's likely cause, the largest gap.** The strength ratio splits into four factors
   whose product it is: numbers (the ships' strength at full hull over the wave's units'),

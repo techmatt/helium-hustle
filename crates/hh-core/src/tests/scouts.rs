@@ -154,7 +154,8 @@ fn intel_rises_with_each_scout_and_a_fall_resets_it() {
     );
     assert!(g.career.flags.contains(scouts::SEEN_FLAG) && r.view(&g).swarm.is_some(), "the battle screen stays open");
     let end = &g.saga.history[0];
-    assert!(!end.fleet.is_empty() && end.swarm_strength == scouts::strength(&r, end.intel_rank));
+    // 327: the arrival's strength, the waves' `swarm_scale` times intel's.
+    assert!(!end.fleet.is_empty() && end.swarm_strength == scouts::arrival_strength(&r, end.intel_rank));
 }
 
 #[test]
@@ -444,11 +445,11 @@ fn earth_production_is_a_calendar_curve() {
     let dpy = r.p.economy.days_per_year;
     let at = |g: &GameState| scouts::points_per_year(&r, g);
     // The curve on the calendar day now, to its rounding (2120's first day, where timeline 1
-    // starts since 288, is 0.000012 off).
+    // starts since 288, is 0.000024 off at 327's doubled output).
     let on_curve = |g: &GameState| {
         let day = g.saga.timeline.as_ref().unwrap().day as i64;
         let want = p.production_base + p.production_growth * Fx::from_int(day).mul_ratio(1, dpy);
-        (at(g) - want).max(want - at(g)) <= f("0.00002")
+        (at(g) - want).max(want - at(g)) <= f("0.00005")
     };
     // Timeline 1 starts in 2120 already 20 years along; 2150 is the same in both timelines.
     let mut one = revealed(&r, 3);
@@ -460,7 +461,7 @@ fn earth_production_is_a_calendar_curve() {
     calendar_to(&r, &mut two, timeline::day_of_year(&r, 2150));
     assert!(on_curve(&two));
     // To the curve's rounding (timeline 1 starts on 2120's first day since 288).
-    assert!((at(&two) - at(&one)).max(at(&one) - at(&two)) <= f("0.00002"), "the same year, the same production");
+    assert!((at(&two) - at(&one)).max(at(&one) - at(&two)) <= f("0.00005"), "the same year, the same production");
 }
 
 /// Shipments build Earth's industry (Matt, Dec 5; 270): each launch this timeline counts,

@@ -178,8 +178,14 @@ pub struct Waves {
     /// Each enemy starts moving up to this many ticks after its wave arrives (drawn).
     pub stagger_ticks: u32,
     /// One scale on every strength estimate (281, `battle::unit_strength`): sets the size
-    /// of the numbers shown (wave 1 about 100), never a ratio. The battle never reads it.
+    /// of the numbers shown (wave 1 about 100 at `swarm_scale` 1), never a ratio. The battle
+    /// never reads it.
     pub strength_scale: Fx,
+    /// (327) The swarm's own strength in an arrival battle, as `warships.combat_strength` is
+    /// Earth's: the game's `BattleStart::swarm_strength` is it times the intel rank's
+    /// (`scouts::arrival_strength`), so it scales every wave's hull and fire and its estimate
+    /// alike, and the shown ratio and odds still read the fight. Never a unit's estimate.
+    pub swarm_scale: Fx,
     pub list: Vec<Wave>,
 }
 
@@ -447,6 +453,9 @@ impl BattleConfig {
         }
         if self.waves.strength_scale <= Fx::ZERO {
             errors.push("waves.strength_scale: must be positive".into());
+        }
+        if self.waves.swarm_scale <= Fx::ZERO {
+            errors.push("waves.swarm_scale: must be positive".into());
         }
         if self.warships.combat_strength <= Fx::ZERO {
             errors.push("warships.combat_strength: must be positive".into());

@@ -104,14 +104,16 @@ pub struct SwarmSide {
     /// Units by type id, alphabetical, intel's extra ones included.
     pub by_type: BTreeMap<String, u32>,
     /// The wave's own units' summed unit strength, and intel's extra units' (count and
-    /// strength), before the swarm's strength.
+    /// strength), before intel's strength.
     pub base: Fx,
     pub extra_units: u32,
     pub extra: Fx,
-    /// The wave's threat (278, `battle::wave_threat`): `base` and `extra` include it.
+    /// The wave's threat (278, `battle::wave_threat`): `base` and `extra` include it, and
+    /// the waves' `swarm_scale` (327).
     pub threat: Fx,
-    /// The swarm's strength from intel, and the intel rank that gives it (`None` if no rank
-    /// does, a record from other rules, or a rank multiplier of 1 makes them all alike).
+    /// The swarm's strength from intel (the start's over `swarm_scale`), and the intel rank
+    /// that gives it (`None` if no rank does, a record from other rules, or a rank
+    /// multiplier of 1 makes them all alike).
     pub swarm_strength: Fx,
     pub intel_rank: Option<u32>,
 }
@@ -177,34 +179,42 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
     let threat = battle::wave_threat(rules, f.wave as usize);
     let (wave_base, wave_n) = own.map_or((Fx::ZERO, 0), |w| sum(&w.units, &mut units));
     let (extra, extra_n) = sum(&s.extra, &mut units);
-    let (wave_base, extra) = (wave_base * threat, extra * threat);
     let ss = s.swarm_strength;
+    // A rank multiplier of 1 gives every rank the same strength: no rank to read back.
+    // Above 1 the strength rises with the rank (to `Fx::MAX`), so the walk ends at the
+    // first rank at or past the record's.
+    let walk = |of: &dyn Fn(u32) -> Fx| {
+        (0..u32::MAX).map(|k| (k, of(k))).find(|&(_, x)| x >= ss).filter(|&(_, x)| x == ss).map(|(k, _)| k)
+    };
+    // 327: the start's strength is the waves' `swarm_scale` times intel's; a record from
+    // before the scale (a save of revision 121 or older) holds intel's alone, scale 1.
+    let (intel_rank, scale) = if scouts::strength(r, 1) == scouts::strength(r, 0) {
+        (None, rules.cfg.waves.swarm_scale)
+    } else if let Some(k) = walk(&|k| scouts::arrival_strength(r, k)) {
+        (Some(k), rules.cfg.waves.swarm_scale)
+    } else {
+        let k = walk(&|k| scouts::strength(r, k));
+        (k, if k.is_some() { Fx::ONE } else { rules.cfg.waves.swarm_scale })
+    };
+    // The scale counts with the wave's units (its size, which only more ships answer),
+    // intel's part as the strength factor, as before the scale.
+    let intel = intel_rank.map_or_else(|| ss / scale, |k| scouts::strength(r, k));
+    let (wave_base, extra) = (wave_base * threat * scale, extra * threat * scale);
     let swarm = SwarmSide {
-        strength: (wave_base + extra) * ss,
+        strength: (wave_base + extra) * intel,
         units: wave_n + extra_n,
         by_type: units,
         base: wave_base,
         extra_units: extra_n,
         extra,
         threat,
-        swarm_strength: ss,
-        // A rank multiplier of 1 gives every rank the same strength: no rank to read back.
-        // Above 1 the strength rises with the rank (to `Fx::MAX`), so the walk ends at the
-        // first rank at or past the record's.
-        intel_rank: if scouts::strength(r, 1) == scouts::strength(r, 0) {
-            None
-        } else {
-            (0..u32::MAX)
-                .map(|k| (k, scouts::strength(r, k)))
-                .find(|&(_, x)| x >= ss)
-                .filter(|&(_, x)| x == ss)
-                .map(|(k, _)| k)
-        },
+        swarm_strength: intel,
+        intel_rank,
     };
     let gaps = vec![
         Gap { key: "numbers".into(), ours: base, theirs: wave_base, ratio: ratio(base, wave_base) },
         Gap { key: "hull".into(), ours: earth.hull_share, theirs: Fx::ONE, ratio: earth.hull_share },
-        Gap { key: "strength".into(), ours: cs, theirs: ss, ratio: ratio(cs, ss) },
+        Gap { key: "strength".into(), ours: cs, theirs: intel, ratio: ratio(cs, intel) },
         Gap {
             key: "intel_units".into(),
             ours: wave_base,

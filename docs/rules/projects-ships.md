@@ -33,7 +33,10 @@ timeline, the funding rows). A Ships-group row is checked at load: one `ship` re
 
 Costs (Matt's placeholders, 299, raised in 300 so a strong run builds about one: three times
 299's, twice for the Carrier and Dreadnought so AEGIS stays the dearest; mostly proportional
-to strength, material-heavy classes cheaper in credits on purpose):
+to strength, material-heavy classes cheaper in credits on purpose). The rows below are the
+content's; every cost the game charges is a row's times `projects.ship_price_mult` (327, Matt:
+one price per strength for every class, so Earth's yards build most of the fleet; Earth's
+shipyard output scales with it: [production.md](production.md)):
 
 | Class | Credits | Titanium | Circuits | He-3 |
 |---|---|---|---|---|
@@ -48,9 +51,9 @@ to strength, material-heavy classes cheaper in credits on purpose):
 | AEGIS | 75,000 | 2,000 | 1,500 | 1,000, and 10,000 energy (300) |
 
 At the funding cap (30 credits, 50 energy and 10 of each other resource a day, projects.md),
-a class takes its credits ÷ 30 or its largest material ÷ 10 days, the longer: a Picket 400
-days, a Tender 200, a Dreadnought about 1,667 and AEGIS 2,500 (about 7 years, over several
-runs).
+a class takes its credits ÷ 30 or its largest material ÷ 10 days, the longer, at the rows'
+prices: a Picket 400 days, a Tender 200, a Dreadnought about 1,667 and AEGIS 2,500 (about 7
+years, over several runs); times `ship_price_mult` in play.
 
 ## Excess production
 

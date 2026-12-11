@@ -45,7 +45,7 @@ days counts toward the day just played), this run's totals, or this timeline's.
 | `projects_completed` | every one of `projects` is completed in its scope (the rank-5 ideology projects are `timeline`, so all three in one timeline; Matt, Dec 10) |
 | `credits_in_timeline` | this timeline's credits made (its record's count) reach `at_least` |
 | `talent_points_spent` | talent points held in the active Cortex setup (`Career.cortex`: a build queued for the next retirement counts once it takes over, [cortex.md](cortex.md), *Switching*) reach `at_least` |
-| `ship_classes_built` | a Ships-group ship ([projects-ships.md](projects-ships.md)) has been built this timeline (in a super timeline, not one carried in: 322) of every class Earth's yards build (`earth_builds`: Picket and Cutter, then each "-class" row held; AEGIS is no class), and there are at least `classes` of them |
+| `ship_classes_built` | a Ships-group ship ([projects-ships.md](projects-ships.md)) has been built this timeline (in a super timeline, not one carried in: 322) of `classes` classes, any Earth's yards build (`earth_builds`: Picket and Cutter, then each "-class" row held; AEGIS is no class; 327: was every one of them, at least `classes`) |
 | `earth_tech_final` | at least `tracks` Earth Tech tracks have reached their last row this timeline |
 | `earth_tech_rows_by_year` | every Earth Tech track has reached `rows` rows, in a year up to `by_year` |
 | `wave_won_keeping_ships` | at an arrival wave won (wave `wave`, any wave if absent): at least `share_at_least` of the ships that met it are still alive |
@@ -128,7 +128,9 @@ Conditions, rows and rewards are content (`content/achievements.json`, `content/
 `reward_description`. `content/achievements.json`: six entries a row (Matt's Dec 9-10 set,
 321), each with its `row`, one `condition` and a `description` (display text); the first of
 each row is its fixed program challenge. The entries' provisional numbers and how each was
-set: `experiments/results/321_achievements_overhaul/`.
+set: `experiments/results/321_achievements_overhaul/`; the battle entries' re-set to 327's
+wave scale and ship prices (Full Roster's condition to any classes), by 321's targets:
+`experiments/results/327_wave_strength_scale/`.
 
 **Old saves.** Entries no longer in the set (282's Strip Mining, Top of the Market, True
 Believer, Titanium Hoard, Show of Force, Shipwright, Capstone, Battle Hardened and

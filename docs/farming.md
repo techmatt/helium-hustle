@@ -12,6 +12,8 @@ the repo's side of it (308).
 1. Put any candidate files the read uses (a program set, a trial config, a `loadout=` or
    `plan=` file) under `experiments/results/<item>/farm/`, and **commit**: the farm builds and
    runs the committed tree (`pin`), and a worker reads only the farm's file tree (below).
+   Uncommitted changes are copied into the farm tree at each call (with a warning), so edit
+   no source while a script of several farms runs: its later arms would play the edit (327).
 2. Farm the seeds, the read's own arguments after the output file, without seeds or threads:
 
    ```sh

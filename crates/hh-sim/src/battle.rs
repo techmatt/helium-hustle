@@ -260,7 +260,8 @@ fn arrival_run(rules: &Rules, game: &hh_core::Rules, ships: &[String], rank: u32
     for wave in 1..=waves {
         let start = BattleStart {
             hull: hull.clone(),
-            swarm_strength: scouts::strength(game, rank),
+            // As the game's arrival (`scouts::arrival_strength`), at these rules' scale.
+            swarm_strength: rules.cfg.waves.swarm_scale * scouts::strength(game, rank),
             wave,
             extra: arrival::extra(game, rank),
             ..BattleStart::mock(kinds.clone(), rules.cfg.warships.combat_strength, arrival::wave_seed(seed, 1, wave))

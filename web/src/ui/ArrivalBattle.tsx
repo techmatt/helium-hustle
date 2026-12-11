@@ -214,7 +214,7 @@ export function ArrivalBattle({
               <span class="space-vs"> vs </span>
               <span class="space-swarm-text">{mult(start.swarm_strength)}</span>
             </div>
-            <div class="space-card-sentence">Our ships' hull and fire against the swarm's, from ship tech and intel.</div>
+            <div class="space-card-sentence">Our ships' hull and fire against the swarm's: ours with ship tech, the swarm's from its own strength and intel.</div>
           </div>
           <div class="space-card space-card-swarm space-card-slim" data-testid="battle-waves">
             <div class="space-card-title">Waves to come</div>

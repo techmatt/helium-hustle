@@ -121,4 +121,9 @@ telescope=1`, the same seeds, `timelines --timelines 8 --json`; its tuning reuse
 with `--player medium|casual|expert` and `--spec handsoff`, and `handsfree --timelines 8`, on
 this branch and on main at c7317fa0ed; its tuning reused spent 4819-4842).
 
-Next free: 4867
+4867-4890 (327's fresh read at its shipped settings, revision 122: skilled at `act2_rank` 3
+(shipped), 5 and 0 and the other players, `timelines --timelines 8 --json` (`--player`,
+`--spec handsoff`) and `handsfree --timelines 8`, on this branch and skilled on main at
+25df4a736f; its tuning reused spent 4819-4842).
+
+Next free: 4891

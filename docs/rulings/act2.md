@@ -95,7 +95,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   starts over at 0 at a fall. The first wave is always a single scout in timeline 1. *(defaults, 226)* The single first
   wave is timeline 1's only (later ones draw theirs); the Nationalist rate is `concern_per_rank` a day per
   positive rank (Matt, Dec 7; 283: lowered so the Nationalist matters to the fleet without
-  deciding it alone); the bar grows through a retirement's gap like the rest of the calendar.
+  deciding it alone; 327: raised, rank play worthwhile: [battle.md](battle.md)); the bar grows through a retirement's gap like the rest of the calendar.
 - **The Space view and random points (Matt, 2026-12-04; 241; design doc, Storyline tab;
   replaces 225's named sites).** One fixed, close framing: no camera moves,
   no big empty starfield; Earth fills a large part of the frame, the Moon off to one side, every
@@ -157,5 +157,5 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
 - **Act 2's yardsticks (Matt, Dec 6; 273).** Timeline 1 is a tutorial; **timeline 2 is the
   barometer** for Act 2: sim bars and pacing reads are judged on timeline 2. A reasonably
   skilled player beats the first mothership in **about 4 timelines** (a few pushing the
-  tracked records, then a ship timeline). **Automation carries timeline length.** The arrival
+  tracked records, then a ship timeline; 327: about 5, [battle.md](battle.md)). **Automation carries timeline length.** The arrival
   battle's own: [battle.md](battle.md), *Nothing wins at random*.

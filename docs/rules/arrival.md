@@ -19,7 +19,9 @@ battle config's next wave, joined at once, against Earth's warships as they stan
 type and hull ([scouts.md](scouts.md)), at Earth's combat strength: `warships.combat_strength`
 times ship tech ([production.md](production.md), *Earth ship tech*; each hull goes in times it and
 comes back divided by it). The swarm's strength
-from intel ([scouts.md](scouts.md), *Intel*) multiplies its hull and fire, and each intel rank
+from intel ([scouts.md](scouts.md), *Intel*) times its own, `waves.swarm_scale` (327: one
+knob for every wave's difficulty, as `warships.combat_strength` is Earth's; the scouts on the
+calendar untouched), multiplies its hull and fire, and each intel rank
 adds `intel_extra` units of each named type to the wave, at most `intel_extra_cap` in all.
 Its seed is drawn from the game's seed, the timeline's number and the wave's (no hidden
 fortune since 281: *Odds*, below). The battle ends
@@ -72,8 +74,10 @@ timeline starts in Act 3, from 2100.
 `worth` (319: how it fights over its √(hull × fire), fitted on 25k random-mix fights so a
 mix's estimate matches its fight; Picket 0.52 to Hornet 1.55; AEGIS 1, not fitted; the swarm's 1), times one display
 scale, `waves.strength_scale` in `configs/battle.json` (281, Matt: small numbers, wave 1
-about 100; it moves no ratio, odds or outcome; estimates are kept unrounded), times its side's
-strength: Earth's combat strength (ship tech included) or the swarm's at its intel rank. A
+about 100 before `swarm_scale`, so 100 × it at rank 0 since 327; it moves no ratio, odds or
+outcome; estimates are kept unrounded), times its side's strength: Earth's combat strength
+(ship tech included) or the swarm's at its intel rank (`swarm_scale` times intel's,
+`scouts::arrival_strength`). A
 side's is its units' summed: Earth's fleet now (`scouts::fleet_strength`, each ship at full
 hull; the battle summary's weighs each by √ of the hull share it began the wave with), a wave's its
 units plus intel's extra ones at today's rank, times the wave's **threat**

@@ -323,7 +323,7 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
             None => super::scouts::fleet_strength(r, g),
         },
         intel_rank: super::scouts::rank(r, t.swarm.intel),
-        swarm_strength: super::scouts::strength(r, super::scouts::rank(r, t.swarm.intel)),
+        swarm_strength: super::scouts::arrival_strength(r, super::scouts::rank(r, t.swarm.intel)),
         scouts: super::scouts::record(&t.swarm, t.day),
         insight: g.amount(super::cortex::INSIGHT),
         launches: t.launches,

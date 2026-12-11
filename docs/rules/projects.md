@@ -135,6 +135,7 @@ capped at its resource's most); a project not open (or completed) makes it fail
 | `other_per_day` | 10 | 0.000001 to 1000000 | The most of each other resource (not credits or energy) a project takes a day. |
 | `energy_per_day` | 50 | 0.000001 to 1000000 | The most energy a project takes a day. |
 | `rank_fund_divisor` | 2 | 1 to 100 | A project opened at ideology rank N funds at rank N over this, rounded down. |
+| `ship_price_mult` | 2 | 0.000001 to 1000 | Every Ships-group project's every cost is its row's times this (327: one price per strength for the player's ships). |
 <!-- /params -->
 
 ## Content

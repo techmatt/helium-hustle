@@ -53,6 +53,9 @@ timeline's first day fills about 60% of the bar by the first scout (Matt, 326; r
 the bar keeps Nationalist ranks worth having):
 `telescope_concern_per_day ≈ 0.6 × concern_max / ((first_year − start_year) × days_per_year)`;
 timeline 1's, standing from the reveal (2120), fills two thirds of that. Rebuilt late, it gives less. The screen shows the bar from the first scout on (display only).
+**The Nationalist's rate** (327, Matt: playing for rank must be worthwhile) is sized so rank
+5 held beside the Telescope fills the bar in about 10 years:
+`concern_per_rank ≈ (concern_max / (10 × days_per_year) − telescope_concern_per_day) / 5`.
 
 **Production, the shipyards and Earth ship tech** (Earth's side of the calendar: what it
 builds, how fast, and how hard its ships hit) are their own page, [production.md](production.md).
@@ -132,10 +135,10 @@ None: scouts, production and targeting run on their own.
 | `concern_max` | 10000 | 0.000001 to 1000000000 | The alert level's bar when full: warship output is shipyard output times the alert level over this. |
 | `concern_start` | 0 | 0 to 1 | The fraction of the bar the alert level starts at, on a timeline's first day (timeline 1's: the reveal). |
 | `telescope_concern_per_day` | 0.274 | 0 to 1000000 | Alert level the Deep Space Telescope adds a day while it counts as completed: sized so one standing from a later timeline's first day fills about 60% of the bar by `first_year`. |
-| `concern_per_rank` | nationalist 0.05 | 0 to 1000000 | Alert level added a day per positive rank of each named ideology axis. |
+| `concern_per_rank` | nationalist 0.49 | 0 to 1000000 | Alert level added a day per positive rank of each named ideology axis. |
 | `concern_per_scout_day` | 10 | 0 to 1000000 | Alert level each scout alive adds a day. |
-| `production_base` | 300 | 0 to 1000000000 | Shipyard output's ship points a year at 2100's start, before multipliers (warship output is shipyard output times the alert level's fill). |
-| `production_growth` | 12 | 0 to 1000000000 | Ship points a year shipyard output gains each calendar year from 2100 (by the calendar: a year's output is the same in every timeline). |
+| `production_base` | 600 | 0 to 1000000000 | Shipyard output's ship points a year at 2100's start, before multipliers (warship output is shipyard output times the alert level's fill). |
+| `production_growth` | 24 | 0 to 1000000000 | Ship points a year shipyard output gains each calendar year from 2100 (by the calendar: a year's output is the same in every timeline). |
 | `launch_bonus_max` | 0.25 | 0 to 100 | Shipments raise shipyard output (270): its most extra share from this timeline's launches (0.25 is +25%), approached, never reached. |
 | `launch_bonus_half` | 60 | 0.000001 to 1000000000 | The timeline's launches (each weighted by how full its pad was) that give half of `launch_bonus_max`. |
 | `fight_seconds_per_day` | 0.0075 | 0 to 86400 | A calendar day at a scout's point is this many seconds of a warship's battle fire (its attacks' strength over their targets, a second). |

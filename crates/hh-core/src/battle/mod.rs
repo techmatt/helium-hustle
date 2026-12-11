@@ -174,7 +174,8 @@ pub struct BattleStart {
     /// Multiplies humanity's hull and every ability's strength (offense and defense).
     pub combat_strength: Fx,
     /// Multiplies the enemy's hull and every ability's strength: the swarm's intel
-    /// against human ships (225, the `scouts` module; 1 in the mock unless set).
+    /// against human ships (225, the `scouts` module) times the waves' `swarm_scale` (327,
+    /// `scouts::arrival_strength`); 1 in the mock unless set.
     pub swarm_strength: Fx,
     pub seed: u64,
     /// The one wave this battle plays (232: each arrival wave is its own battle, the

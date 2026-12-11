@@ -92,7 +92,7 @@ export function causeText(s: BattleSummary): string {
   switch (s.cause) {
     case 'numbers': {
       const x = g('numbers');
-      return `Too few ships: before any multiplier the fleet counted ${est(x?.ours ?? 0)} against the wave's ${est(x?.theirs ?? 0)}.`;
+      return `Too few ships: before ship tech and intel the fleet counted ${est(x?.ours ?? 0)} against the wave's ${est(x?.theirs ?? 0)}.`;
     }
     case 'hull':
       return `Ships came in hurt: the fleet began with ${hullPct(s.earth.hull_share)} of its full strength after the last wave.`;

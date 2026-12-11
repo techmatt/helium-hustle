@@ -11,7 +11,10 @@ placeholder.** The screen: [../ui/space.md](../ui/space.md).
 **Production** runs while the bar does: from a timeline's first day (timeline 1's: the reveal). Each day Earth banks `K × fill / days_per_year` ship points, `fill` the alert
 level over `concern_max`.
 **Shipyard output** `K` (Matt, 255; `scouts::points_per_year`) is its own curve by the calendar,
-not Earth Tech's points: `K = (production_base + production_growth × years) × L`, `years`
+not Earth Tech's points: `K = (production_base + production_growth × years) × L` (327:
+both are 255's 300 and 12 times `projects.ship_price_mult`, the player's ship price, so a
+ship's credits buy the same share of Earth's output and Earth's yards build most of the fleet:
+[../scaffold-battle.md](../scaffold-battle.md), *Arrival*), `years`
 the calendar years since 2100 (calendar day 0), and `L` the level multiplier
 (`earth_production_mult`: Total Mobilization, the Industry track's lever, **shipments**,
 below, a Cortex talent) applied at once. The state keeps the figure set on the timeline's first

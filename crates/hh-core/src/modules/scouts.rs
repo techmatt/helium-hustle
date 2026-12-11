@@ -304,9 +304,17 @@ pub fn strength(r: &Rules, rank: u32) -> Fx {
     r.p.scouts.intel_rank_mult.pow_int(i64::from(rank)).unwrap_or(Fx::MAX)
 }
 
+/// The swarm's strength in an arrival battle at `rank` (327): the waves' `swarm_scale` (its
+/// side's own, as `warships.combat_strength` is Earth's) times [`strength`]. The scouts on
+/// the calendar fight at [`strength`] alone.
+pub fn arrival_strength(r: &Rules, rank: u32) -> Fx {
+    // Saturates at `Fx::MAX` as [`strength`] does.
+    battle::shipped().cfg.waves.swarm_scale.checked_mul(strength(r, rank)).unwrap_or(Fx::MAX)
+}
+
 /// The arrival's wave `wave` (1-based) estimated the same way at today's intel: its units
 /// and intel's extra ones (`arrival::extra`), times the wave's threat (278) and the swarm's
-/// strength at the rank. Unrounded (281: the rescaled estimate's numbers are small).
+/// arrival strength at the rank ([`arrival_strength`]). Unrounded (281: the rescaled estimate's numbers are small).
 pub fn wave_strength(r: &Rules, g: &GameState, wave: usize) -> Fx {
     let rules = battle::shipped();
     let Some(w) = wave.checked_sub(1).and_then(|i| rules.cfg.waves.list.get(i)) else { return Fx::ZERO };
@@ -317,7 +325,7 @@ pub fn wave_strength(r: &Rules, g: &GameState, wave: usize) -> Fx {
         .cloned()
         .chain(super::arrival::extra(r, rank))
         .fold(Fx::ZERO, |s, u| s + battle::unit_strength(rules, &u.unit).mul_int(i64::from(u.count)));
-    sum * w.threat * strength(r, rank)
+    sum * w.threat * arrival_strength(r, rank)
 }
 
 /// A warship's damage a calendar day to a scout where they meet, before intel: the

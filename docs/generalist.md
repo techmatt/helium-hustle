@@ -6,7 +6,7 @@ the live autoplayer plays it in wasm (`live::spec`; its `acts=9` changes nothing
 Heuristic: nothing searched or stored. Its **objective** is the main quest's next step read
 from the quest's condition (a building, a cargo, trade credits, a rank, a project). In Act 2,
 while the quest asks for nothing it can work on (2.4 Earth's Armada's fleet share, 2.5's wave),
-a run plays for rank 5 on its committed axis instead (272, below). At each look:
+a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (below). At each look:
 
 - **Builds**, the first that applies (the full order: the module doc of
   `generalist.rs`): the quest's building, or a science maker while that building waits on
@@ -107,12 +107,11 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
   price, less its costs, is worth more than an earner's step, on enough seats to meet the
   day's growth. Act 1 is a tutorial and not a balance target: no price there.
 - **Act 2's rank** (272): with a free objective in Act 2, a run plays as for a rank until its
-  committed axis reaches `ACT2_RANK` (5). A Nationalist rank adds to the alert level a day
-  ([rules/scouts.md](rules/scouts.md)), which fills shipyard output from a later
-  timeline's first day, decades before the first scouts; any axis's rank adds Earth Tech
-  control. (272's read: timeline 2's credits nearly doubled and the arrival's first two waves
-  won on most seeds.) `act2_rank=N` (326, measuring) sets it: at revision 121, 0 fell the
-  mothership 1.5 timelines sooner and 7+ almost never (326's write-up).
+  committed axis reaches `ACT2_RANK` (5 from 272, 3 since 327). A Nationalist rank adds to
+  the alert level a day ([rules/scouts.md](rules/scouts.md)); any axis's rank adds Earth
+  Tech control. `act2_rank=N` (326) sets it: at revision 121, 0 fell the mothership 1.5
+  timelines sooner and 7+ almost never; at 327's prices and Alert, 3 and 5 tie, about 2
+  timelines ahead of 0 (each item's write-up).
 - **Projects:** the table's project while open (Fund waits) takes the excess, its credits
   ahead of every building's; else the objective's, past what its target needs. **Its axis's
   rank-5 project** (291: the Lunar Power Exchange, the AI Consciousness Act, the Universal

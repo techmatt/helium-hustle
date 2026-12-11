@@ -188,7 +188,7 @@ fn fight(r: &Rules, g: &mut GameState, wave: u32) -> Day {
         ships: t.swarm.ships.iter().map(|w| w.kind.clone()).collect(),
         hull: t.swarm.ships.iter().map(|w| w.hull * tech).collect(),
         combat_strength,
-        swarm_strength: super::scouts::strength(r, rank),
+        swarm_strength: super::scouts::arrival_strength(r, rank),
         seed,
         wave,
         extra: extra(r, rank),
