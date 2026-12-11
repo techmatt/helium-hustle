@@ -4,7 +4,10 @@
 //! loadout change.
 //!
 //! Its first runs, every run until `if` opens and that one (049), are the
-//! author's (with its knobs): the loadout guards with `if`. From the next run
+//! author's (with its knobs), with one hand of its own: it funds Conditional
+//! Logic, the project that opens `if`, from what is on hand (326: the author
+//! funds only its goal's projects, so `if` never opened). The loadout guards
+//! with `if`. From the next run
 //! on, at each reset it puts the loadout's tabs in their programs through the
 //! library, as a player keeping them would (written and saved as
 //! `hands-off N` the first time, loaded after), and seats processors by the
@@ -27,6 +30,11 @@ use super::{Agent, Knobs, Player};
 
 /// The loadout it plays (built in, so the native and wasm players match).
 pub const LOADOUT: &str = include_str!("../../../../configs/sim/handsoff_loadout.txt");
+
+/// The project whose completion opens `if` lines (326: the hands-off player funds it).
+const IF_PROJECT: &str = "conditional_logic";
+/// Days its take of what is on hand is spread over (326; strategy, as the author's capstones).
+const IF_DAYS: i64 = 10;
 
 /// The author's knobs (its first runs), how often it looks afterwards, and
 /// the stale-run retirement's days (`stale_days`, shared with the author).
@@ -122,6 +130,41 @@ impl HandsOff {
         (timeline, p.view().run)
     }
 
+    /// Funds the project that opens `if` (Conditional Logic) once it is offered, from what is
+    /// on hand spread over [`IF_DAYS`] days, after the author's look (which stops every project
+    /// but its plan's). 326: the author's plan never funds it since 288 made Act 1 one run, so
+    /// `if` never opened and the hands-off player stayed the author at medium's looks, every
+    /// run touching its programs by hand at its second look.
+    fn fund_if(p: &mut Player) {
+        let v = p.view();
+        let Some(x) = v.projects.iter().find(|x| x.id == IF_PROJECT && x.unlocked && !x.completed) else { return };
+        let want: Vec<(String, Fx)> = x
+            .costs
+            .iter()
+            .filter(|(res, need)| x.progress.get(*res).copied().unwrap_or(Fx::ZERO) < **need)
+            .map(|(res, _)| {
+                let spare = super::amount(v, res).max(Fx::ZERO).mul_ratio(1, IF_DAYS);
+                (res.clone(), spare.min(x.max_rates.get(res).copied().unwrap_or(Fx::ZERO)))
+            })
+            .filter(|(res, rate)| x.rates.get(res).copied().unwrap_or(Fx::ZERO) != *rate)
+            .collect();
+        for (resource, rate) in want {
+            let _ = p.apply(&Action::SetProjectRate { project: IF_PROJECT.to_string(), resource, rate });
+        }
+    }
+
+    /// A retirement this look began a hands-off run: its reset now, on its day 0 (326: at the
+    /// next look, `every` days in, the load and seats broke the fixed program challenge, a
+    /// program change after the first day, in every run a chosen retirement began).
+    fn load_new_run(&mut self, p: &mut Player) {
+        let run = Self::run_key(p);
+        if self.hands_off(run) && self.loaded_run != run && p.view().day == 0 {
+            self.bought = ((u32::MAX, Fx::ZERO), 0);
+            self.loaded_run = run;
+            self.load(p);
+        }
+    }
+
     /// The reset: each of the loadout's tabs into its program, then the seats.
     fn load(&mut self, p: &mut Player) {
         self.pending.clear();
@@ -168,6 +211,9 @@ impl Agent for HandsOff {
         }
         if !self.hands_off(run) {
             self.author.act(p);
+            Self::fund_if(p);
+            // The author retired the `if` run: the next run is hands-off from its day 0.
+            self.load_new_run(p);
             return;
         }
         if self.loaded_run == run {
@@ -193,8 +239,8 @@ impl Agent for HandsOff {
             let have = (owned, v.land_price);
             if have != self.bought.0 {
                 self.bought = (have, v.day);
-            } else if v.day.saturating_sub(self.bought.1) >= self.stale_days {
-                let _ = p.apply(&Action::Retire);
+            } else if v.day.saturating_sub(self.bought.1) >= self.stale_days && p.apply(&Action::Retire).is_ok() {
+                self.load_new_run(p);
             }
             return;
         }

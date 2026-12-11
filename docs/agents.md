@@ -25,6 +25,18 @@ Each is read by a check or a tier.
 **Missing for balance work** (not built): a human-calibrated tier from Matt's logged
 careers (`vs-human --skilled` sets one beside it).
 
+**Gaps to skilled** (326's proposal, read on fresh seeds 4843-4866, 8 timelines; the gap is
+the paired mean first mothership fall behind skilled's, never counted as timeline 9;
+[326's write-up](../experiments/results/326_telescope_rate_and_player_pass/README.md)):
+
+| Player | Gap it should keep | Revision 121 |
+|---|---|---|
+| medium | within a timeline of skilled | +1.25 (SE 0.64); 19 of 24 fall |
+| casual | some careers fall it by timeline 8 | never (0 of 24): one chain step a 110-day look, ~35k credits a timeline |
+| hands-free | within a timeline of skilled | +1.62 (SE 0.60); 17 of 24 fall |
+| expert | an Act 1 player; its Act 2 is its own (Matt, #11467) | never (0 of 24): its Act 1 plan reused in Act 2 |
+| hands-off | its loadout plays whole runs (falls are not its measure: no ship line) | fixed runs ~1,310 days (were ~15) |
+
 ## Plans (`agents/plan.rs`)
 
 Matt's ruling (2026-11-28): players run plans. One plan is committed, the hand-written
@@ -132,6 +144,10 @@ Act 1's end wakes any player. Looks are sparse past `hand_gap`, where the author
 `configs/sim/handsoff_loadout.txt` (the form: `agents/loadout.rs`; its tabs: the file's
 header), replaced when the rules or the best loadout change (then re-pin `HANDSOFF_PIN`).
 Each reset it loads the tabs through the library and seats processors by its `seat` line.
+Until `if` opens it funds Conditional Logic (the project that opens it) from the credits and
+science on hand over 10 days (326: since 288 made it a project nothing funded it, so the player never
+reached its loadout, and the expert at medium's looks rewrote its programs within ~15 days);
+it loads the loadout at the next run's day 0.
 317's loadout (one tab, for 310's Act 2 economy) ships He-3 from early in a run and sells
 compute only in a `while credits < 200` bootstrap loop: a run has one processor, a step a
 day, so every line costs a day and the shorter program wins.

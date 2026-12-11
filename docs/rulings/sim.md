@@ -26,17 +26,18 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   caps) are strategy, not rules, so CLAUDE.md's "no defaults in code" does not cover them; a
   number that mirrors a config or content value says so in a comment.
 - **Hands-off measure (036, default; redefined 2026-11-22).** "Runs are smooth" (Act 1's exit)
-  is read by the `handsoff` player: it loads the best known loadout at every reset; its only
-  hand move is a stale-run retirement (`stale_days` with nothing bought; from Act 2: Act 1
-  refuses every retirement, 288), a backstop to a loadout's own `retire` line (062).
+  is read by the `handsoff` player: it loads the best known loadout at every reset; once `if`
+  is open its only hand move is a stale-run retirement (`stale_days` with nothing bought; from
+  Act 2: Act 1 refuses every retirement, 288), a backstop to a loadout's own `retire` line (062).
   Its programs are data, a loadout file in the repo, updated when the rules or the best
   loadout change; runs until `if` opens (and that one) are the expert's at medium's looks
   (221); Conditional Logic lasts a lifetime (278), so `if` stays open after that. Its
   measure is its credits a run and milestones from run 2 on as a share of the author's on the
   same seeds (the ladder's *Hands-off* table, [experiments.md](../experiments.md#measures)).
   *Its start (Matt, 2026-12-01; 203, the default taken):* `if` already open, the golden
-  start (`experiments/handsoff.json`): its first player funds only its goal's projects, so
-  from a new game it never funds Conditional Logic.
+  start (`experiments/handsoff.json`). From a new game it funds Conditional Logic itself
+  until `if` opens (326; before, its first player funded only its goal's projects and `if`
+  never opened).
 - **View (009, default).** `per_day` and `next_run` keep playing a day or a retirement on a
   copy (exact; they show the next day, not the last). *Sim players get their own view (Matt,
   2026-11-28; 138, overturns 009's "full view"):* `Rules::agent_view`, the one builder with a

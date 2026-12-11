@@ -113,6 +113,10 @@ pub const KNOBS: &[&str] = &[
     "fade",
     "pay",
     "telescope",
+    "fleet",
+    "introspect_share",
+    "ship_share",
+    "act2_rank",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -213,14 +217,35 @@ pub struct Generalist {
     /// Fringe the only track ticked. Not strategy: a measuring switch (can it reach Fringe
     /// row 4 in one timeline?).
     fringe: bool,
-    /// When the Telescope's rebuild (the table's `Rebuild` rows) is funded first in Act 2
+    /// When the Telescope's rebuild (the table's `Rebuild` rows) is funded in Act 2
     /// (`telescope=N`, 325; [`view::rebuild_now`]): 0 never, 1 all run, 2 from a timeline's
     /// second run, 3 in a run's last days with the target's holds dropped, 4 never first but beside
     /// the rest as a ship is (blocking neither ships nor Fund), 5 first all run but blocking
-    /// neither ships nor Fund. 0 by default: 325's read of
-    /// each (24 seeds, 8 timelines) found every rebuild cost more fleet than its Alert gave
-    /// (experiments/results/325_telescope_alert). Strategy, not a rule.
+    /// neither ships nor Fund; 6, the default (326), in a ship's place when it is worth as much
+    /// a credit as the best class ([`view::ship_project`]: its Alert as Earth's ships, its
+    /// science ×1.1 as credits). 325 found each of 1-5 cost more fleet than its Alert gave
+    /// (experiments/results/325_telescope_alert); 326's 6 brought the first mothership fall
+    /// nearly a timeline sooner (experiments/results/326_telescope_rate_and_player_pass).
+    /// Strategy, not a rule.
     telescope: u32,
+    /// How it picks a ship class (`fleet=N`, 326, bits; [`view::ship_project`]): 2 builds each
+    /// class once first, 4 does that only until the career has the ship-classes achievement
+    /// (Full Roster, 321), 8 with 4 only once the career has repelled the swarm (felled the
+    /// mothership); 12, the default, the best of 326's read. Strategy, not a rule.
+    fleet: u32,
+    /// Introspect's share of the main program's steps, percent (`introspect_share=N`, 326; 0, the
+    /// default: the table's `Introspect` row's). Strategy, not a rule.
+    introspect: i64,
+    /// The share of the credits earned a day a ship (or the Telescope in its place) takes at
+    /// least, percent (`ship_share=N`, 326; 0, the default: `fund_share`): the wave run's dial
+    /// against the metrics run's (326's read: 35 and 65 both fell the mothership in fewer
+    /// careers than the default). Strategy, not a rule.
+    ship_share: i64,
+    /// The rank an Act 2 run plays for while the quest asks nothing it can work on
+    /// (`act2_rank=N`, 326, measuring; [`ACT2_RANK`] by default). At revision 121, 0 felled
+    /// the mothership 1.5 timelines sooner and 7 or more almost never: Fund's credits buy
+    /// fewer warships as Alert than as ships. Strategy, not a rule.
+    act2_rank: i64,
     /// ATLAS's Insight rate (307; `appease=N`, percent of his ask, 120 by default: over
     /// `atlas_calm_max / atlas_calm_per_ask` of the ask, so the most calm at the shipped numbers).
     appease: u32,
@@ -294,7 +319,11 @@ impl Generalist {
                 .map(|b| b.id.as_str()),
             ships: k.get("ships", 0).clamp(0, 1000) as u32,
             fringe: k.get("fringe", 0) > 0,
-            telescope: k.get("telescope", 0).clamp(0, 5) as u32,
+            telescope: k.get("telescope", 6).clamp(0, 6) as u32,
+            fleet: k.get("fleet", 12).clamp(0, 15) as u32,
+            introspect: k.get("introspect_share", 0).clamp(0, 90),
+            ship_share: k.get("ship_share", 0).clamp(0, 100),
+            act2_rank: k.get("act2_rank", ACT2_RANK).clamp(0, 1000),
             appease: k.get("appease", 120).clamp(0, 400) as u32,
             engines: k.get("engines", 1) > 0,
             promote: k.get("promote", 1) > 0,
@@ -814,6 +843,26 @@ impl Generalist {
         let side_days = self.rank_project(p.view());
         let side = side_days.map(|s| s.0);
         let mut side_funded = false;
+        // 326 (`telescope=6`): the rebuild row open now, with its worth (Alert as
+        // strength, science as credits), a candidate for the ship's place.
+        let worth = if self.telescope == 6 {
+            let (v, r, g) = p.view_rules_state();
+            cases::rebuilds()
+                .find(|id| Self::act2(v) && v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed))
+                .map(|id| (id, rebuild_strength(r, g), rebuild_credits(r, g, v, id)))
+        } else {
+            None
+        };
+        // `fleet` bit 4 (326): each class once first only until the career holds the entry
+        // for building every class (Full Roster).
+        // Bit 8: and only once the career has felled the mothership.
+        let fleet = if self.fleet & 4 == 0 {
+            self.fleet
+        } else if roster_earned(&p.session().state) || (self.fleet & 8 != 0 && p.session().state.saga.repelled == 0) {
+            0
+        } else {
+            2
+        };
         let v = p.view();
         // What the objective's project still needs: the rank-5 one waits for those.
         let objective_needs: Vec<&String> = v
@@ -831,8 +880,11 @@ impl Generalist {
         // `ship_project`) is funded beside the rest, from what the objective's project
         // doesn't still need (none while the table's runs).
         // (`telescope=5`, 325: a rebuild first blocks no ship.)
-        let ship =
-            if first.is_none_or(|id| self.telescope == 5 && cases::is_rebuild(id)) { ship_project(v) } else { None };
+        let ship = if first.is_none_or(|id| self.telescope == 5 && cases::is_rebuild(id)) {
+            ship_project(v, worth, fleet)
+        } else {
+            None
+        };
         // 325 (`telescope=4`): a rebuild funded beside the rest as a ship is, blocking nothing.
         let rebuild = if self.telescope == 4 && first.is_none() && Self::act2(v) {
             cases::rebuilds().find(|id| v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed))
@@ -883,12 +935,13 @@ impl Generalist {
                 } else {
                     Fx::ZERO
                 };
-                // The rank-5 project's credits, and the ship's (299): at least `fund_share` of
-                // the credits earned a day, as Fund takes its share of the steps (from what is
+                // The rank-5 project's credits, and the ship's (299): at least `fund_share` (a
+                // ship's, `ship_share` when set, 326) of the credits earned a day, as Fund takes its share of the steps (from what is
                 // left over alone, growth spent every credit first: 4133's Power Exchange never
                 // got more than 440 of its 2,000 credits in a timeline; a ship, one a timeline).
                 if (side || shipping) && ours && res == "credits" && paid < *need && amount(v, res) > Fx::ZERO {
-                    let share = (self.income.rate * Fx::from_int(self.fund_share) / Fx::from_int(100)).max(Fx::ZERO);
+                    let pct = if shipping && self.ship_share > 0 { self.ship_share } else { self.fund_share };
+                    let share = (self.income.rate * Fx::from_int(pct) / Fx::from_int(100)).max(Fx::ZERO);
                     rate = rate.max(share).min(most);
                 }
                 side_funded |= side && rate > Fx::ZERO;
@@ -1053,7 +1106,8 @@ impl Generalist {
             lines.push(Entry::command(e, EARN_COUNT));
         }
         // The table's Introspect share against the earner's steps (rounded down).
-        if let Some((cmd, share)) = cases::introspect().filter(|(c, _)| command_unlocked(v, c)) {
+        let introspect = cases::introspect().map(|(c, s)| (c, if self.introspect > 0 { self.introspect } else { s }));
+        if let Some((cmd, share)) = introspect.filter(|(c, _)| command_unlocked(v, c)) {
             let n = (i64::from(EARN_COUNT) * share / (100 - share).max(1)).max(1) as u32;
             lines.push(Entry::command(cmd, n));
         }
@@ -1315,6 +1369,15 @@ impl Generalist {
     }
 }
 
+/// Whether the career holds an achievement for a ship of every class (Full Roster, 321), read
+/// off content by its condition (no entry named).
+fn roster_earned(g: &hh_core::GameState) -> bool {
+    content().achievements.iter().any(|a| {
+        matches!(a.condition, hh_core::content::AchievementCondition::ShipClassesBuilt { .. })
+            && g.career.achievements.contains(&a.id)
+    })
+}
+
 impl Agent for Generalist {
     fn act(&mut self, p: &mut Player) {
         cases::set_barred(self.bar);
@@ -1356,7 +1419,7 @@ impl Agent for Generalist {
         {
             let v = p.view();
             let rank = v.ideology.iter().find(|a| a.axis == self.axis).map_or(0, |a| a.rank);
-            if self.aim == Aim::Free && v.earth_tech.is_some() && rank < ACT2_RANK {
+            if self.aim == Aim::Free && v.earth_tech.is_some() && rank < self.act2_rank {
                 self.aim = Aim::Rank;
             }
         }

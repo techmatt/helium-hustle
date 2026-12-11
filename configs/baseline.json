@@ -235,7 +235,7 @@
         "jammer_intel_per_day": "6",
         "concern_max": "10000",
         "concern_start": "0",
-        "telescope_concern_per_day": "0.1522",
+        "telescope_concern_per_day": "0.274",
         "concern_per_rank": { "nationalist": "0.05" },
         "concern_per_scout_day": "10",
         "production_base": "300",

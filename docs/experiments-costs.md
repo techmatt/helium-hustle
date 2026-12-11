@@ -110,6 +110,15 @@ in ~4-5 min (a laptop worker joined). The fixed program entries read from `hands
 hands-off spec and the expert keep no run fixed in Act 2. Scripts:
 `experiments/results/321_achievements_overhaul/`.
 
+**Every player's Act 2** (326): 24 seeds × 8 timelines, a laptop worker joined: skilled
+~2.5-3.5 min, medium ~2.5, casual and hands-free ~0.5-1, the expert and hands-off ~2 (12
+seeds). A player's ship mix and Telescope year are each fall's chronicle `project` entries
+(`ship_*`, `deep_space_telescope`); `handsfree` writes text lines whose `score` is the
+first fall's timeline (`cap` = never). Native `timelines --seed S --json` prints one pretty
+career, not a farm line. A casual career's stall shows at once in `hh-sim trace --agents
+SPEC --seeds S --economy --every 100` (from the repo root: it reads `experiments/`).
+Readers: 326's `ana.py`, `pair.py` (paired first fall with SE), `hf.py`.
+
 **Which build reads configs when:** `configs/baseline.json` is read at run time (an edit
 needs no rebuild); `content/` and `configs/battle.json` are compiled in (rebuild first).
 **Two builds play apart:** diff their `hh-sim timelines --json` chronicles run by run

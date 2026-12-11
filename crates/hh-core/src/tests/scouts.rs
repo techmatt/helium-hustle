@@ -267,7 +267,7 @@ fn timeline_one_s_telescope_raises_the_alert_level_from_the_reveal() {
     let start = t.day;
     let mut want = Fx::ZERO;
     for _ in 0..365 {
-        want = want + p.telescope_concern_per_day * crate::modifiers::modifier(&r, &g, "earth_concern_growth_mult");
+        want += p.telescope_concern_per_day * crate::modifiers::modifier(&r, &g, "earth_concern_growth_mult");
         timeline::tick(&r, &mut g);
     }
     let t = g.saga.timeline.as_ref().unwrap();
@@ -303,10 +303,10 @@ fn the_telescope_raises_the_alert_level() {
     calendar_to(&r, &mut g, to);
     assert_eq!(concern(&g), held, "no Telescope: no rise, no fall");
     // The relation the param is sized by (docs/rules/scouts.md): a Telescope standing from a
-    // later timeline's first day fills about a third of the bar by `first_year`.
+    // later timeline's first day fills about 60% of the bar by `first_year` (326, Matt).
     let days = (p.first_year - r.p.timeline.start_year) * r.p.economy.days_per_year;
-    let third = (p.telescope_concern_per_day.mul_int(days) / p.concern_max).to_f64();
-    assert!((0.30..0.37).contains(&third), "about a third by the first scout: {third}");
+    let fill = (p.telescope_concern_per_day.mul_int(days) / p.concern_max).to_f64();
+    assert!((0.55..0.65).contains(&fill), "about 60% by the first scout: {fill}");
 }
 
 #[test]

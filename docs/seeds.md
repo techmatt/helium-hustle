@@ -117,4 +117,8 @@ after it on spent seeds 4499-4522).
 telescope=1`, the same seeds, `timelines --timelines 8 --json`; its tuning reused spent
 4739-4762 and 4795-4802).
 
-Next free: 4843
+4843-4866 (326's fresh read on revision 121: every player, `timelines --timelines 8 --json`
+with `--player medium|casual|expert` and `--spec handsoff`, and `handsfree --timelines 8`, on
+this branch and on main at c7317fa0ed; its tuning reused spent 4819-4842).
+
+Next free: 4867

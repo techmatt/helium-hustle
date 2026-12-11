@@ -81,28 +81,71 @@ pub(super) fn table_project(v: &View, rebuild: bool) -> Option<&'static str> {
 /// A Ships-group class within this share of the best value is as good a buy (319).
 const SHIP_VALUE_BAND: (i64, i64) = (4, 5);
 
+/// A class not yet built this timeline within this share of the best value comes first with
+/// `fleet` bit 2 (326; strategy).
+const ROSTER_BAND: (i64, i64) = (1, 3);
+
 /// The Ships group's class to buy (299; 319): of the open repeatable ones (AEGIS aside, the
 /// table's), the most battle strength (the estimate's, its class's measured worth in it) per
 /// whole price at buy prices; among those within [`SHIP_VALUE_BAND`] of the best, the one
 /// built least this timeline, since a mix beats one type (238's counters). The first in
 /// screen order on a tie. Strategy, not a rule.
-pub(super) fn ship_project(v: &View) -> Option<&'static str> {
+///
+/// `rebuild` (326, the `telescope=6` knob): a rebuild row's id with what it is worth, as
+/// battle strength (its Alert's Earth ships, [`rebuild_strength`]) plus credits (its science
+/// ×1.1, [`rebuild_credits`]), the credits at the best class's strength per price. Its value
+/// per price of what it still needs, at least the best class's, takes the ship's place, also
+/// before any class is open, against the best class's figure then (the Ships group's rows
+/// show, locked).
+///
+/// `fleet` bit 2 (326): a class not built this timeline within [`ROSTER_BAND`] of the best
+/// comes first (the best of those), so every class Earth builds gets one (Full Roster, 321)
+/// and the fleet mixes. (Pricing a cost the run makes at [`MADE_SHARE`], as a building's
+/// is, fell the mothership in 2 careers of 24 against 22: 326's read.)
+pub(super) fn ship_project(v: &View, rebuild: Option<(&'static str, Fx, Fx)>, fleet: u32) -> Option<&'static str> {
+    let unit = unit_price;
     let price = |x: &hh_core::view::ProjectView| {
-        x.costs.iter().fold(Fx::ZERO, |a, (r, n)| a + if r == "credits" { *n } else { *n * unit_price(r) })
+        x.costs.iter().fold(Fx::ZERO, |a, (r, n)| a + if r == "credits" { *n } else { *n * unit(r) })
     };
     let rules = hh_core::battle::shipped();
-    let open: Vec<(Fx, u32, &'static str)> = v
-        .projects
-        .iter()
-        .filter(|x| x.group == Some("ships") && x.repeatable && x.unlocked)
-        .filter_map(|x| {
-            let class = x.id.strip_prefix("ship_")?;
-            let p = price(x);
-            (p > Fx::ZERO)
-                .then(|| (hh_core::battle::unit_strength(rules, class) * Fx::from_int(1000) / p, x.completions, x.id))
-        })
-        .collect();
+    let value = |unlocked: bool| -> Vec<(Fx, u32, &'static str)> {
+        v.projects
+            .iter()
+            .filter(|x| x.group == Some("ships") && x.repeatable && (x.unlocked || !unlocked))
+            .filter_map(|x| {
+                let class = x.id.strip_prefix("ship_")?;
+                let p = price(x);
+                (p > Fx::ZERO).then(|| {
+                    (hh_core::battle::unit_strength(rules, class) * Fx::from_int(1000) / p, x.completions, x.id)
+                })
+            })
+            .collect()
+    };
+    let open = value(true);
+    let best_any = if open.is_empty() { value(false).iter().map(|o| o.0).max() } else { None };
+    if let Some((id, strength, credits)) = rebuild {
+        let left = v.projects.iter().find(|x| x.id == id).map_or(Fx::ZERO, |x| {
+            x.costs.iter().fold(Fx::ZERO, |a, (r, n)| {
+                let rest = (*n - x.progress.get(r).copied().unwrap_or(Fx::ZERO)).max(Fx::ZERO);
+                a + if r == "credits" { rest } else { rest * unit(r) }
+            })
+        });
+        if let Some(best) = open.iter().map(|o| o.0).max().or(best_any) {
+            // Strength a credit at the best class's rate (`best` is strength per 1,000).
+            let worth = strength + credits * best / Fx::from_int(1000);
+            if left > Fx::ZERO && worth * Fx::from_int(1000) / left >= best {
+                return Some(id);
+            }
+        }
+    }
     let best = open.iter().map(|o| o.0).max()?;
+    if fleet & 2 != 0 {
+        let floor = best.mul_ratio(ROSTER_BAND.0, ROSTER_BAND.1);
+        let unbuilt = open.iter().filter(|o| o.1 == 0 && o.0 >= floor).max_by_key(|o| o.0);
+        if let Some(o) = unbuilt {
+            return Some(o.2);
+        }
+    }
     let floor = best.mul_ratio(SHIP_VALUE_BAND.0, SHIP_VALUE_BAND.1);
     let mut pick: Option<&(Fx, u32, &'static str)> = None;
     for o in open.iter().filter(|o| o.0 >= floor) {
@@ -111,6 +154,78 @@ pub(super) fn ship_project(v: &View) -> Option<&'static str> {
         }
     }
     pick.map(|p| p.2)
+}
+
+/// The battle strength the Telescope's Alert adds if it stands from today (326; strategy,
+/// read off the rules, docs/rules/scouts.md): year by year to the arrival, the alert level with
+/// and without its rate (the other terms at today's rate; with no scout alive yet, one
+/// scout's from the first scout year's day), each capped at the full bar; the gap in fill ×
+/// Earth's ship points that year (its calendar curve × today's level multipliers) is the
+/// ships it adds, as strength at the mean strength per ship point of the classes Earth's
+/// yards build now (`earth_tech::open_ships`). 0 with no timeline, or with the Telescope
+/// standing.
+pub(super) fn rebuild_strength(r: &Rules, g: &hh_core::GameState) -> Fx {
+    use hh_core::modules::{career, earth_tech, scouts, timeline};
+    let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
+    let Some(s) = r.config.module("scouts") else { return Fx::ZERO };
+    let max = s.fx("concern_max");
+    if max <= Fx::ZERO || career::flag_set(g, scouts::TELESCOPE_FLAG) {
+        return Fx::ZERO;
+    }
+    let grow = hh_core::modifiers::modifier(r, g, "earth_concern_growth_mult");
+    let tel = s.fx("telescope_concern_per_day") * grow;
+    let other = scouts::concern_per_day(r, g, &t.swarm);
+    // (Scouts alive are in `other` already.)
+    let scout = if t.swarm.scouts.is_empty() { s.fx("concern_per_scout_day") * grow } else { Fx::ZERO };
+    let first = timeline::day_of_year(r, s.int("first_year"));
+    let levels = hh_core::modifiers::modifier(r, g, "earth_production_mult");
+    let growth = s.fx("production_growth");
+    let year = r.config.module("economy").map_or(365, |e| e.int("days_per_year")).max(1) as u64;
+    let (mut lo, mut lt, mut points) = (t.swarm.concern, t.swarm.concern, Fx::ZERO);
+    let mut d = t.day;
+    while d < t.arrival {
+        // A step ends at the first scout year's day, so the scout's term starts on it.
+        let n = year.min(t.arrival - d).min(if d < first { first - d } else { u64::MAX });
+        let add = other + if d >= first { scout } else { Fx::ZERO };
+        lo = (lo + add.mul_int(n as i64)).min(max);
+        lt = (lt + (add + tel).mul_int(n as i64)).min(max);
+        // Earth production a year then (docs/rules/production.md): the timeline's first-day
+        // figure plus `production_growth` a year since, × today's level multipliers.
+        let since = timeline::years(r, d.saturating_sub(t.swarm.production_day));
+        let k = (t.swarm.production + growth * since) * levels;
+        points += k * ((lt - lo) / max) * timeline::years(r, n);
+        d += n;
+    }
+    // Strength per ship point: the mean over the classes Earth's yards build now.
+    let rules = hh_core::battle::shipped();
+    let per: Vec<Fx> = earth_tech::open_ships(g)
+        .iter()
+        .filter_map(|c| {
+            rules.cfg.ship(c).filter(|s| s.cost > Fx::ZERO).map(|s| hh_core::battle::unit_strength(rules, c) / s.cost)
+        })
+        .collect();
+    if per.is_empty() {
+        return Fx::ZERO;
+    }
+    let mean = per.iter().fold(Fx::ZERO, |a, x| a + *x).mul_ratio(1, per.len() as i64);
+    points * mean
+}
+
+/// The credits the Telescope's science reward adds if it stands from today (326; strategy):
+/// the labs' science a day (content rates × today's `science_output_mult`) × the reward's
+/// `science_output_mult` − 1, to the arrival, at [`MADE_SHARE`] of science's buy price (a
+/// cost's science is priced so once a lab makes it).
+pub(super) fn rebuild_credits(r: &Rules, g: &hh_core::GameState, v: &View, id: &str) -> Fx {
+    let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
+    let extra = content().project(id).map_or(Fx::ZERO, |p| {
+        p.rewards.iter().fold(Fx::ZERO, |a, r| match r {
+            ProjectReward::Modifier { key, value } if key == "science_output_mult" => a + (*value - Fx::ONE),
+            _ => a,
+        })
+    });
+    let days = t.arrival.saturating_sub(t.day) as i64;
+    let now = hh_core::modifiers::modifier(r, g, "science_output_mult");
+    made_a_day(v, "science") * now * extra * unit_price("science").mul_int(MADE_SHARE).mul_int(days) / Fx::from_int(100)
 }
 
 /// Credits held back for the target: its price, and the land's when it is short of land.

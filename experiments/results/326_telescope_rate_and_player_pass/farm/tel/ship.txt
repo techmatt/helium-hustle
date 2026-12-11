@@ -1,0 +1,6 @@
+# Shipper (Program C, one processor; 317): loads and launches the He-3 pad, keeping a launch's
+# propellant once a pad is built.
+load pads he3
+launch pads he3
+if launch_pad owned > 0 and propellant < 20
+  20x buy propellant

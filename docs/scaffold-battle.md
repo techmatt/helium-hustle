@@ -19,8 +19,8 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
   passive, `1 + lever.per_node ×` its nodes, a negative `per_node`, slows it; the levers:
   `content/earth_tech_tracks.json`). At the first wave (`t = 0`) the fill is
   `f(0) = 365 · S.telescope_concern_per_day · Y_tel / S.concern_max` (+ any Nationalist rank's
-  share), `Y_tel` the years the Telescope stood before it: ≈ 1/3 for a later timeline's day-0
-  Telescope (`Y_tel = S.first_year − start_year` = 60, the param's sizing), ≈ 0.22 for timeline
+  share), `Y_tel` the years the Telescope stood before it: ≈ 0.6 for a later timeline's day-0
+  Telescope (`Y_tel = S.first_year − start_year` = 60, the param's sizing, 326), ≈ 0.4 for timeline
   1's from the reveal (40), 0 with none. From there with one scout, full after
   `(1 − f(0)) · S.concern_max / g` years (≈ 2.7 at `n = 1`, no Telescope). Once `f` reaches 1 well before the arrival, a faster `g`
   (`S.concern_per_rank` included) only shortens the ramp below, so it adds few ships: the

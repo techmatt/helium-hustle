@@ -87,8 +87,8 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   from every timeline's start, one rule for all (timeline 1's: the reveal, where the
   Telescope stands); the bar still first *shows* at the first scout (display only). **Growth:**
   no base rate (removed); the Deep Space Telescope adds a steady rate a day while it counts as
-  completed, sized so one standing from day 0 fills about a third of the bar by the first
-  scout year (the Telescope's term alone; the param holds the number); Nationalist rank adds
+  completed, sized so one standing from day 0 fills about 60% of the bar by the first
+  scout year (326, Matt, Dec 10: was a third; room under the bar keeps Nationalist worthwhile) (the Telescope's term alone; the param holds the number); Nationalist rank adds
   rank × a placeholder rate a day, at any time; each scout alive adds 10 a day. The
   Telescope's passive keeps science ×1.1 and lost Nationalist gain ×1.1; its card and the
   Alert help say it raises Earth's Alert level. It never falls, ignores retirements, and

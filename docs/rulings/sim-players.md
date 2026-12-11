@@ -31,7 +31,11 @@ split from [sim.md](sim.md) (188).
   *(default, 299; the prompt asks for "a simple rule")* Ships: once the Ships group opens,
   of the open classes within 4/5 of the best battle strength per whole price, the one
   completed least (319, `view::ship_project`), funded as the axis's rank-5 project is (credits at no less than
-  `fund_share` of income), every completion again; excess funding left on.
+  `fund_share` of income), every completion again; excess funding left on. *(default, 326)*
+  Once the career has felled the mothership and until it holds Full Roster, a class within a
+  third of the best not yet built this timeline comes first; in Act 2 the Telescope's rebuild
+  takes a ship's place while its worth (its Alert's Earth warships plus its extra science, as
+  credits) a credit is at least the best class's.
   **Special cases** for this game are allowed, kept in one short, readable table
   (*default, 221:* Rust, `agents/generalist/cases.rs`). The no-content-names rule binds the
   expert only.

@@ -66,11 +66,16 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
   place of the table's pick, its project funded first (`cases::FRINGE_FOCUS`), Fringe the
   only track ticked; 295's read of
   whether a Fringe-focused player reaches Fringe row 4 in one timeline.
-  `telescope=N` (325, 0 by default): when Act 2 funds the Telescope's rebuild (a `Rebuild`
-  row) first: 1 all run, 2 from a timeline's second run, 3 in a run's last days (boredom
-  at 85% of its cap) with the target's holds dropped (Fund waits meanwhile), 4 beside the
-  rest as a ship is, 5 first with ships and Fund unblocked. 325's read of
-  each lost fleet against never rebuilding: [its write-up](../experiments/results/325_telescope_alert/README.md).
+  `telescope=N` (325; 6 by default since 326): when Act 2 rebuilds the Telescope (a
+  `Rebuild` row). 6 weighs it as a ship: its worth is the Earth warships its Alert adds by
+  the arrival (`view::rebuild_strength`, the alert level year by year with and without it,
+  read off the rules) plus the extra science its ×1.1 gives to the arrival, as credits at a
+  made resource's price; it takes the ship's
+  place while that worth a credit of what it still needs is at least the best class's
+  strength a credit. At 326's rate it pays in every timeline and stands by about 2104-2131.
+  0 never; 325's timings (1 all run first, 2 from the second run, 3 in a run's last days,
+  4 beside the rest as a ship is, 5 first with ships and Fund unblocked) each lost fleet
+  against never: [325's write-up](../experiments/results/325_telescope_alert/README.md).
 - **Plays the speculators' counters** (310; Act 2, Promote lines in Act 1 too once Trade
   Promotion is had; knobs `engines` and `promote`, each 1
   by default, 0 for 310's arms): once a market's pool has shown and a good ships, their
@@ -106,7 +111,8 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
   ([rules/scouts.md](rules/scouts.md)), which fills shipyard output from a later
   timeline's first day, decades before the first scouts; any axis's rank adds Earth Tech
   control. (272's read: timeline 2's credits nearly doubled and the arrival's first two waves
-  won on most seeds.)
+  won on most seeds.) `act2_rank=N` (326, measuring) sets it: at revision 121, 0 fell the
+  mothership 1.5 timelines sooner and 7+ almost never (326's write-up).
 - **Projects:** the table's project while open (Fund waits) takes the excess, its credits
   ahead of every building's; else the objective's, past what its target needs. **Its axis's
   rank-5 project** (291: the Lunar Power Exchange, the AI Consciousness Act, the Universal
@@ -124,8 +130,12 @@ a run plays for rank 5 on its committed axis instead (272, below). At each look:
   repeatable class is funded (319, `view::ship_project`: of the classes within 4/5 of the best
   strength per whole price at buy prices, the one completed least, so the fleet mixes) the
   same way, from what the objective's project doesn't still need, its credits at no less than
-  `fund_share` of the credits earned a day, every completion again (fresh seeds 4211-4214:
-  see experiments/results/299_ships_quests_excess_prose/).
+  `fund_share` of the credits earned a day (`ship_share=N` sets that share apart; 326's 35
+  and 65 both read worse), every completion again (fresh seeds 4211-4214:
+  see experiments/results/299_ships_quests_excess_prose/). `fleet=N` (326, bits; 12 by
+  default): 2 builds each class within a third of the best once a timeline first; 4 only
+  until the career has Full Roster; 8 only once it has felled the mothership. 12 read best:
+  [326's write-up](../experiments/results/326_telescope_rate_and_player_pass/README.md).
   Excess funding stays on (the default): what its caps would cut funds open projects.
 - **Cortex:** points along the table's path; a Theorem when Axioms allow.
 - **Retires** when nothing has moved (buildings, research, projects, scores, science, Earth
@@ -138,21 +148,14 @@ agents` prints the table, each row with its why; a `Never` row is not bought eve
 the expert (222) are behaviors, never its counts or days, and frozen: nothing regenerated per
 rules revision (the players as a pair, [rulings/sim-players.md](rulings/sim-players.md)).
 
-**What it buys of Earth Tech's buildings** (277's read, seeds 1-8,
-`experiments/results/277_balance_economy_dec5_content/`): in a timeline 2, Fuel Cells as
-energy's cheapest maker per unit (none since 289's pick), Meditation Gardens while it dreams, Mass Driver segments,
-Regolith Electrolysis, Vaults; the Fusion Plant and Superconductive Data Center, rows
-timeline 2 rarely reaches, when granted at its start (`hh-sim late-row`); since 297, 12
-Proving Grounds once open (a `Build` row). AEGIS is funded once open (a `Project` row, 297);
-Earth Tech's other projects (the Fringe Institute and the rest) are not (no row in the
-table); Artificial Cognition is, as quest 2.2's objective.
-
-**297's rows** (`experiments/results/297_paged_fixes/`): `logic-root`, `logistics-head` and
-`serenity-cap` first on the Cortex path; Earth Tech ticks Industry to its capstone, then
-Aerospace to AEGIS (`TrackFirst`); 12 Proving Grounds; AEGIS funded; Fringe ticked only
-to its first row. Each was tried on seeds 1-6 (dropping any of the first three lost fleet
-and wave-1 ratio; AEGIS and the Fringe stop each won sooner; Introspect at 10% instead of
-25% and 20 Proving Grounds instead of 12 lost).
+**What it buys of Earth Tech's buildings** (277's read): Meditation Gardens while it dreams,
+Mass Driver segments, Regolith Electrolysis, Vaults; the Fusion Plant and Superconductive Data
+Center when granted at a timeline's start (`hh-sim late-row`); 12 Proving Grounds once open
+(a `Build` row, 297). AEGIS is funded once open (a `Project` row); Earth Tech's other projects
+are not; Artificial Cognition is, as quest 2.2's objective. 297's rows (Cortex's first three
+points, Industry then Aerospace ticked, Fringe to its first row) each won on seeds 1-6
+(`experiments/results/297_paged_fixes/`). Introspect takes a third of the earning steps
+(326: against a quarter, the first mothership fall a timeline sooner; 297: 10% lost).
 
 **Its Act 2 runs** (307's reads): 9-10 runs a timeline. Late in a run its stocks sit at their
 caps while it waits on boredom, so an adversary acting only late in a run hits little; one

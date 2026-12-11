@@ -623,10 +623,12 @@ mod tests {
                 let same = a.number == b.number && b.arrival == a.arrival && !g.saga.victory;
                 if same {
                     let retired = u64::from(g.career.retirements - retirements);
-                    // A gap stops on the arrival's eve (216).
+                    // A gap stops on the arrival's eve (216). Its length is the engine's
+                    // (`career::gap_len`): 5 years less the talents' cut, × Fringe row 11's.
+                    let gap = hh_core::modules::career::gap_len(&r, g);
                     assert!(
-                        b.day - a.day == 1 + retired * 1825 || (retired > 0 && b.day + 1 >= b.arrival),
-                        "a day, and 5 years a retirement: {} -> {}",
+                        b.day - a.day == 1 + retired * gap || (retired > 0 && b.day + 1 >= b.arrival),
+                        "a day, and a gap ({gap} days) a retirement: {} -> {}",
                         a.day,
                         b.day
                     );

@@ -72,6 +72,13 @@ impl<'a> Player<'a> {
         (self.view.as_ref().expect("just built"), &self.s.rules)
     }
 
+    /// The view with the rules and state (326: the generalist's Telescope worth reads the
+    /// alert level and the calendar's production off the state, as its prices do).
+    pub fn view_rules_state(&mut self) -> (&View, &Rules, &hh_core::GameState) {
+        self.view();
+        (self.view.as_ref().expect("just built"), &self.s.rules, &self.s.state)
+    }
+
     /// The whole state, for the watches that measure a game (`axes`, the searches,
     /// `checkpoints`, `trace`), and `side`'s reveal and quest checks.
     pub fn state(&self) -> &hh_core::GameState {
