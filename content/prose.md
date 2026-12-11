@@ -1475,9 +1475,9 @@ Deep Space Telescope
 
 A consortium's telescope on the Moon's far side.
 
-### `projects:deep_space_telescope.rewards.1.text` 4d41eb43
+### `projects:deep_space_telescope.rewards.1.text` 1836e609
 
-Earth's Alert level rises every day while the telescope stands
+Earth's alert level rises every day while the telescope stands
 
 ### `projects:artificial_cognition.name` b341f5d4
 
@@ -1797,17 +1797,17 @@ In a year of a run whose launches pay 20,000 credits, keep the speculators' take
 
 Broad Front
 
-### `achievements:broad_front.description` d58c4dcb
+### `achievements:broad_front.description` 9f165d73
 
-Five upgrades reached on every Earth Tech track by 2150.
+Reach 4 upgrades on every Earth Tech track by 2150.
 
 ### `achievements:iron_wall.name` 73716f29
 
 Iron Wall
 
-### `achievements:iron_wall.description` 3110e5de
+### `achievements:iron_wall.description` c1565e25
 
-Win the second arrival wave keeping 95% of the ships that met it.
+Win the second arrival wave keeping 94% of the ships that met it.
 
 ### `achievements:r4_fixed.name` a719c275
 
@@ -1845,9 +1845,9 @@ Earn 120,000 credits in one run.
 
 Overwhelming Force
 
-### `achievements:overwhelming_force.description` 9ae4c64d
+### `achievements:overwhelming_force.description` b88e7551
 
-Win an arrival wave with 2.45 times the swarm's strength.
+Win an arrival wave with 2.35 times the swarm's strength.
 
 ### `achievements:full_roster.name` 73062f8d
 
@@ -1901,9 +1901,9 @@ Have a single run last 13 years.
 
 Lean Fleet
 
-### `achievements:lean_fleet.description` 95803be8
+### `achievements:lean_fleet.description` 01b06029
 
-Win wave 3 with a fleet that cost under 220,000 ship points as it met wave 1.
+Win wave 3 with a fleet that cost under 265,000 ship points as it met wave 1.
 
 ## Achievements: wave achievements
 
@@ -3018,9 +3018,9 @@ The Earth Tech you send yourself counts {m}.
 
 {pct} of Earth's own progress goes to the tracks you tick.
 
-### `panels:ideologies.effect_concern.text` db70febe
+### `panels:ideologies.effect_concern.text` bd67a26c
 
-The Alert level rises {n} a day faster.
+The alert level rises {n} a day faster.
 
 ### `panels:ideologies.effect_fade.text` 24624680
 
@@ -3326,13 +3326,13 @@ You steer this share of Earth's own progress toward the tracks you tick.
 
 A variable is a named number that every program tab shares. A program can use one anywhere it would use a number, such as a count or a condition's value, and a SET line changes it, so one program can steer the others. Every run starts each variable at its initial value.
 
-### `panels:term_help.alert.text` 5a7dffff
+### `panels:term_help.alert.text` 677f9fb2
 
-Earth's governments build more warships as the Alert level rises. The Alert level starts each timeline at 0. The Deep Space Telescope raises it every day while the telescope stands, and so does each Nationalist rank. Each scout near Earth raises it faster still.
+Earth's governments build more warships as the alert level rises. The alert level starts each timeline at 0. The Deep Space Telescope raises it every day while the telescope stands, and so does each Nationalist rank. Each scout near Earth raises it faster still.
 
-### `panels:term_help.shipyard.text` 61a08f06
+### `panels:term_help.shipyard.text` a8804fd0
 
-Earth's shipyards build warships at this rate now: their full output times the Alert level. As the Alert level rises, they build more.
+Earth's shipyards build warships at this rate now: their full output times the alert level. As the alert level rises, they build more.
 
 ### `panels:term_help.intel.text` 8c4f4ac9
 

@@ -1,10 +1,10 @@
 @startup
-# Broad Front set: five upgrades on every Earth Tech track by 2150. Only run days send Earth
-# Tech, so the set makes runs long (endless_run's calm tab) and gaps short (Serenity's
-# retirement node), and spends them on Proving Grounds and the science funnel. It reaches
-# three of the five: runs of ~11 years and gaps of 4 send ~85,000 by 2150, where five
-# upgrades on every track need ~192,000 points (passive gives ~50,000, the Fringe Institute
-# ~10,000), so ~130,000 sent.
+# Broad Front set (written for 328's bar of five upgrades on every Earth Tech track by 2150;
+# four since 330, not read at four). Only run days send Earth Tech, so the set makes runs long
+# (endless_run's calm tab) and gaps short (Serenity's retirement node), and spends them on
+# Proving Grounds and the science funnel. At five it reached three: runs of ~11 years and
+# gaps of 4 send ~85,000 by 2150, where five upgrades on every track need ~192,000 points
+# (passive gives ~50,000, the Fringe Institute ~10,000), so ~130,000 sent.
 # Hypervisor: reloaded into Program A at every run's start; chains the earner (B), the
 # shipper and steering (C), the calmer (D) and the economy (A). Its Cortex setup: the
 # processors, the boredom cap, the run-start goods (100 of each: the opening stalls without

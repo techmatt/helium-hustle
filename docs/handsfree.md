@@ -17,7 +17,7 @@ S=target/release/hh-sim.exe        # cargo build --release -p hh-sim first
 $S handsfree                                   # the shipped set, seed 1, 20 timelines
 $S handsfree --seeds 1,2,3 --threads 3 --quiet # the score over seeds
 $S handsfree --programs out/me/try --trace     # another set; a line per run
-$S handsfree --reference --seeds 1,2,3         # the yardstick: the generalist plays on
+$S handsfree --reference --seeds 1,2,3         # the yardstick: the generalist plays on (as `timelines`' skilled)
 $S handsfree --reference --granted             # ... owning the new start's unlocks
 $S handsfree --old-start                       # 294's start
 $S handsfree --without bootstrap,introspect    # the new start less some unlocks
@@ -56,12 +56,13 @@ blanks not counted) beside it: a slightly worse set that is 20% shorter is proba
 better one. When nothing wins, the measure is the fleet against the waves: the mean wave-1
 ratio (1.0 is an even fight), waves won and how far the arrival got.
 
-**Where it stands (328, rules 124):** the shipped set (42 lines, four programs) destroys the
-mothership in 24 of 24 careers within 8 timelines on fresh seeds, median first fall timeline
-3.0, against 0 of 24 for 327's set (which played Nationalist rank 0 once 327 made the rank's
-Alert drive Earth's yards) and 16 of 24 (median 6.5) for main before 327. Its earner funds
-Nationalists up to `RANK = 3` once a run from timeline 2. The paired read:
-`experiments/results/328_program_variables_and_achievement_programs/`.
+**Where it stands (330, rules 125):** the shipped set (42 lines, four programs) destroys the
+mothership in 9 of 24 careers within 8 timelines at 330's `swarm_scale` 2.2 (fresh seeds
+4931-4954), skilled in 20 of 24 (median 5.0). At 1.9 it fell it in 24 of 24 (median 3.0, as
+328 found), the same as skilled once skilled took its Industry focus. Its earner funds
+Nationalists up to `RANK = 3` once a run from timeline 2. The reads:
+`experiments/results/330_skilled_learns_from_handsfree/` (328's:
+`experiments/results/328_program_variables_and_achievement_programs/`).
 
 ## The player
 

@@ -79,7 +79,7 @@ pub const CASES: &[Case] = &[
     Case::TrackFirst { upgrade: "fringe_first", why: "Fringe grows only from what is sent, and its first row (credits +10%) is the cheapest row in the grid" },
     Case::TrackFirst { upgrade: "artificial_cognition_tech", why: "opens Artificial Cognition, the quest's project, whose completion opens the Cortex" },
     Case::TrackFirst { upgrade: "mass_driver_tech", why: "opens the Mass Driver, an outlet for goods with no pad, propellant or Load" },
-    Case::TrackFirst { upgrade: "total_mobilization", why: "Industry to its capstone, then Aerospace to AEGIS: 296's winning set focuses those two, and every timeline that completed AEGIS won" },
+    Case::TrackFirst { upgrade: "total_mobilization", why: "Industry to its capstone, then Aerospace to AEGIS: 296's winning set focuses those two, and every timeline that completed AEGIS won (timeline 1 only since 330: from `INDUSTRY_FROM` on Industry alone is ticked)" },
     Case::TrackFirst { upgrade: "aegis_program", why: "see the row above" },
     Case::Project { id: "aegis", why: "the supership AEGIS, Aerospace's last row's project: in 296's read every timeline that completed it won its battle" },
     Case::Build { building: "proving_grounds", upto: 12, why: "Earth Tech's own maker in Act 2 (2 a day each): 296's winning set made 10-15x the generalist's Earth Tech from them, where the bit of everything, judging by credits, never buys one" },

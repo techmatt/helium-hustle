@@ -157,7 +157,10 @@ export function Left({
                     data-res={r.id}
                     data-amount={r.amount}
                     class={`res-row${opens ? '' : ' no-breakdown'}${isOpen ? ' open' : ''}${s.fresh.has(`resource:${r.id}`) ? ' is-new' : ''}`}
-                    {...(resHelp(r.id)['data-help'] ? resHelp(r.id) : tip(opens && 'Click for where it comes from and goes'))}
+                    // The name whole, should the column cut it (329): a resource's card
+                    // (data-help) names it and wins; a row without one shows this tooltip.
+                    {...tip(opens ? `${r.name}: click for where it comes from and goes` : r.name)}
+                    {...resHelp(r.id)}
                     tabIndex={0}
                     aria-expanded={opens ? isOpen : undefined}
                     onMouseEnter={() => seen(`resource:${r.id}`)}
@@ -170,23 +173,10 @@ export function Left({
                       }
                     }}
                   >
-                    <td>
-                      {/* A long name may wrap when the column is tight, but only between
-                          words ("Helium-3" stays whole), and the swatch stays with the
-                          first word. */}
-                      {r.name.split(' ').map((w, i) => (
-                        <Fragment key={i}>
-                          {i > 0 && ' '}
-                          <span class="word">
-                            {i === 0 && (
-                              <>
-                                <Chip id={r.id} title={r.name} />{' '}
-                              </>
-                            )}
-                            {w}
-                          </span>
-                        </Fragment>
-                      ))}
+                    <td class="res-name">
+                      {/* One line (329: "Circuit Boards" wrapped at 1280): a name the
+                          column can't hold ends in an ellipsis, whole in the row's card. */}
+                      <Chip id={r.id} title={r.name} /> {r.name}
                     </td>
                     <td class={`num ${r.id === 'boredom' ? '' : full ? 'at-cap' : empty ? 'empty' : ''}`}>{shown}</td>
                     <td class={`num rate ${r.id === 'processors' || r.id === 'land' ? '' : rateNum > 0 ? 'pos' : rateNum < 0 ? 'neg' : ''}`}>{rate}</td>

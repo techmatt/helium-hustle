@@ -85,10 +85,11 @@ pub struct Timeline {
     /// wiped by a fall.
     #[serde(default)]
     pub launches: Fx,
-    /// A super timeline's Ships-group completions carried in from the timeline before (322):
-    /// Full Roster counts only ships built in this one. Absent while empty.
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub ships_carried: BTreeMap<String, u32>,
+    /// A super timeline's `timeline`-scope project completions carried in from the timeline
+    /// before (322: Ships-group ones; 330: every one): Full Roster and `projects_completed`
+    /// (Conscience Vote) count only completions in this one. Absent while empty.
+    #[serde(default, alias = "ships_carried", skip_serializing_if = "BTreeMap::is_empty")]
+    pub projects_carried: BTreeMap<String, u32>,
 }
 
 /// A timeline's battle at the arrival (232, the `arrival` module): one tick battle a wave,

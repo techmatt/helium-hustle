@@ -508,8 +508,13 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
             let open = super::earth_tech::open_ships(g);
             battle::fleet::draw(cfg, &open, g.stream(battle::fleet::WARSHIPS))
         });
+        // Timeline 1's yards build from the reveal (325), but their launches are told only
+        // from the first scout on (329, Matt Dec 11): the player meets the swarm first.
+        let told = g.career.flags.contains(SEEN_FLAG);
         for id in done {
-            g.note("warships", &format!("launched_{id}"));
+            if told {
+                g.note("warships", &format!("launched_{id}"));
+            }
             let hull = super::arrival::full_hull(&id);
             sw.ships.push(Warship { kind: id, from: HOME, at: HOME, depart: d, land: d, target: None, hull });
         }

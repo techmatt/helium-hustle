@@ -15,18 +15,18 @@
   {"id": "deep_thought", "name": "Deep Thought", "row": "row3", "description": "Earn 1,850 Insight in one run.", "condition": {"type": "produced_in_run", "resource": "insight", "at_least": "1850"}},
   {"id": "railgun", "name": "Railgun", "row": "row3", "description": "Move 3,500 cargo by Mass Driver in one run.", "condition": {"type": "driver_cargo_in_run", "at_least": "3500"}},
   {"id": "arbitrageur", "name": "Arbitrageur", "row": "row3", "description": "In a year of a run whose launches pay 20,000 credits, keep the speculators' take under 6% of what they would pay.", "condition": {"type": "speculator_share_in_year", "share_under": "0.06", "pay_at_least": "20000"}},
-  {"id": "broad_front", "name": "Broad Front", "row": "row3", "description": "Five upgrades reached on every Earth Tech track by 2150.", "condition": {"type": "earth_tech_rows_by_year", "rows": 5, "by_year": 2150}},
-  {"id": "iron_wall", "name": "Iron Wall", "row": "row3", "description": "Win the second arrival wave keeping 95% of the ships that met it.", "condition": {"type": "wave_won_keeping_ships", "share_at_least": "0.95", "wave": 2}},
+  {"id": "broad_front", "name": "Broad Front", "row": "row3", "description": "Reach 4 upgrades on every Earth Tech track by 2150.", "condition": {"type": "earth_tech_rows_by_year", "rows": 4, "by_year": 2150}},
+  {"id": "iron_wall", "name": "Iron Wall", "row": "row3", "description": "Win the second arrival wave keeping 94% of the ships that met it.", "condition": {"type": "wave_won_keeping_ships", "share_at_least": "0.94", "wave": 2}},
   {"id": "r4_fixed", "name": "Year of Rails", "row": "row4", "description": "Fixed programs: earn 3,000 credits by day 365 of a run.", "fixed_program": true, "condition": {"type": "produced_in_run", "resource": "credits", "at_least": "3000", "by_day": 365}},
   {"id": "two_minds", "name": "Two Minds", "row": "row4", "description": "Reach rank 5 on two ideology axes in one run.", "condition": {"type": "ideology_rank", "rank": 5, "axes": 2}},
   {"id": "sweet_dreams", "name": "Sweet Dreams", "row": "row4", "description": "Relieve 2,400 boredom by Dreaming in one run.", "condition": {"type": "dream_relief_in_run", "at_least": "2400"}},
   {"id": "millionaire", "name": "Big Earner", "row": "row4", "description": "Earn 120,000 credits in one run.", "condition": {"type": "produced_in_run", "resource": "credits", "at_least": "120000"}},
-  {"id": "overwhelming_force", "name": "Overwhelming Force", "row": "row4", "description": "Win an arrival wave with 2.45 times the swarm's strength.", "condition": {"type": "wave_won_at_ratio", "ratio_at_least": "2.45"}},
+  {"id": "overwhelming_force", "name": "Overwhelming Force", "row": "row4", "description": "Win an arrival wave with 2.35 times the swarm's strength.", "condition": {"type": "wave_won_at_ratio", "ratio_at_least": "2.35"}},
   {"id": "full_roster", "name": "Full Roster", "row": "row4", "description": "Build ships of 3 different classes (AEGIS aside) in one timeline.", "condition": {"type": "ship_classes_built", "classes": 3}},
   {"id": "r5_fixed", "name": "Pure Research", "row": "row5", "description": "Fixed programs: earn 7,000 science in a run.", "fixed_program": true, "condition": {"type": "produced_in_run", "resource": "science", "at_least": "7000"}},
   {"id": "billionaire", "name": "Timeline Tycoon", "row": "row5", "description": "Earn 650,000 credits in a timeline.", "condition": {"type": "credits_in_timeline", "at_least": "650000"}},
   {"id": "twin_capstones", "name": "Twin Capstones", "row": "row5", "description": "Reach the last upgrade of any two Earth Tech tracks in one timeline.", "condition": {"type": "earth_tech_final", "tracks": 2}},
   {"id": "generous_neighbor", "name": "Generous Neighbor", "row": "row5", "description": "Give ATLAS 750 Insight in one run.", "condition": {"type": "atlas_paid_in_run", "at_least": "750"}},
   {"id": "endless_run", "name": "Endless Run", "row": "row5", "description": "Have a single run last 13 years.", "condition": {"type": "run_days", "days": 4745}},
-  {"id": "lean_fleet", "name": "Lean Fleet", "row": "row5", "description": "Win wave 3 with a fleet that cost under 220,000 ship points as it met wave 1.", "condition": {"type": "wave_won_under_cost", "wave": 3, "cost_at_most": "220000"}}
+  {"id": "lean_fleet", "name": "Lean Fleet", "row": "row5", "description": "Win wave 3 with a fleet that cost under 265,000 ship points as it met wave 1.", "condition": {"type": "wave_won_under_cost", "wave": 3, "cost_at_most": "265000"}}
 ]

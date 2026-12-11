@@ -212,7 +212,8 @@ fn the_vault_raises_every_cap_a_depot_does_many_times_over() {
 fn a_locked_building_names_its_requirement() {
     let r = rules();
     let g = with_tech(&r, &[]);
-    let reason = |g: &crate::GameState, id: &str| r.view(g).buildings.iter().find(|b| b.id == id).unwrap().lock_reason.clone();
+    let reason =
+        |g: &crate::GameState, id: &str| r.view(g).buildings.iter().find(|b| b.id == id).unwrap().lock_reason.clone();
     assert_eq!(reason(&g, "solar_panel"), None);
     assert_eq!(reason(&g, "excavator").as_deref(), Some("Needs research: Basic Blueprints"));
     assert_eq!(reason(&g, "lava_tube_vault").as_deref(), Some("Needs Earth Tech: Lava-Tube Vault"));

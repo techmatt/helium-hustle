@@ -360,7 +360,11 @@ fn a_new_runs_first_day_shows_his_numbers_from_its_own_land() {
     attention::day(&r, &mut g);
     g.run.day = 1;
     let after = r.view(&g).atlas.unwrap();
-    assert_eq!((after.attention, after.ask, after.strength), (v.attention, v.ask, v.strength), "his day sets what it showed");
+    assert_eq!(
+        (after.attention, after.ask, after.strength),
+        (v.attention, v.ask, v.strength),
+        "his day sets what it showed"
+    );
     // The countdown read at the shown Attention: one day on, a day less (not the last run's
     // faster speed's figure; 329's browser read showed 75 days, then 222).
     if let (Some(first), Some(next), true) = (v.countdown, after.countdown, after.acted == v.acted) {

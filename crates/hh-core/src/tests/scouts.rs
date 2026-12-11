@@ -310,6 +310,25 @@ fn the_telescope_raises_the_alert_level() {
     assert!((0.55..0.65).contains(&fill), "about 60% by the first scout: {fill}");
 }
 
+/// 330 (Matt, Dec 11; 329's finding): timeline 1's yards build before the first scout, but
+/// their launches (Recent Activity, the banners) and Ideologies' alert line wait for it.
+#[test]
+fn timeline_ones_launches_and_alert_line_wait_for_the_first_scout() {
+    let r = rules();
+    let mut g = revealed(&r, 3);
+    set_rank(&r, &mut g, "nationalist", 5);
+    crate::modules::projects::mark_completed(&mut g, TELESCOPE);
+    let first = timeline::day_of_year(&r, r.p.scouts.first_year);
+    calendar_to(&r, &mut g, first - 1);
+    assert!(!g.career.flags.contains(scouts::SEEN_FLAG));
+    assert!(!g.saga.timeline.as_ref().unwrap().swarm.ships.is_empty(), "the yards built before the first scout");
+    assert!(!g.career.log.iter().any(|e| e.kind == "warships"), "no launch told before the first scout");
+    let alert = |g: &GameState| r.view(g).ideology_effects.iter().any(|e| e.kind == "concern");
+    assert!(!alert(&g), "no alert line before the first scout");
+    g.career.flags.insert(scouts::SEEN_FLAG.into());
+    assert!(alert(&g), "the alert line from the first scout");
+}
+
 #[test]
 fn nationalist_rank_adds_concern() {
     let r = rules();

@@ -204,11 +204,11 @@ fn start_timeline(r: &Rules, g: &mut GameState, number: u32, super_timeline: boo
         t.chronicle = crate::chronicle::act1_handover(g, day + 1);
     }
     if super_timeline {
-        // Its projects survive (`end_timeline`): the ships already built aren't this one's.
-        t.ships_carried = content()
+        // Its projects survive (`end_timeline`): those already completed aren't this one's.
+        t.projects_carried = content()
             .projects
             .iter()
-            .filter(|p| p.is_ship())
+            .filter(|p| p.scope == crate::content::Scope::Timeline)
             .map(|p| (p.id.clone(), super::projects::completions(g, p)))
             .filter(|&(_, n)| n > 0)
             .collect();

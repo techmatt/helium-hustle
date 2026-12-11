@@ -1062,9 +1062,10 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
                     // 329: a new name past a full table is red here, not refused at Apply.
                     let full = || {
                         let most = r.p.programs.variable_max;
-                        let new = variables.iter().position(|(m, _)| *m == n).map_or(0, |i| {
-                            variables[..=i].iter().filter(|(m, _)| !variables_known(m)).count()
-                        });
+                        let new = variables
+                            .iter()
+                            .position(|(m, _)| *m == n)
+                            .map_or(0, |i| variables[..=i].iter().filter(|(m, _)| !variables_known(m)).count());
                         (table_before.len() + new > most).then(|| format!("at most {most} variables"))
                     };
                     let why = (!variables_known(&n))

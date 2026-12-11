@@ -48,7 +48,8 @@
 //!    somewhere to go. The Mass Driver carries the good made most in credits (272).
 //! 5. **Programs:** the main program loads and launches pads, buys what is short (a pad
 //!    half full or more waiting on fuel: its fuel first, 249; an input cheaper bought, 272;
-//!    with the funnel all to Earth, idle credits' science, 272), then
+//!    with the funnel all to Earth, idle credits' science, 272; with `idle_ships`, none
+//!    while a ship class is open, 330), then
 //!    runs the best credit command (the table's earner first under a project), then the
 //!    table's Introspect once it is open (its share against the earner's steps, rounded
 //!    down: 3 beside 10 at 25%); a second runs Fund while a rank is the objective; a third
@@ -117,6 +118,9 @@ pub const KNOBS: &[&str] = &[
     "introspect_share",
     "ship_share",
     "act2_rank",
+    "vigil",
+    "idle_ships",
+    "industry",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -159,6 +163,11 @@ const MAX_SEND: i64 = 200;
 /// 327 (5 before): at its prices, Alert and wave scale, 3 and 5 tie on the first fall, both
 /// well ahead of 0, and 3 still builds ships of its own (327's write-up).
 const ACT2_RANK: i64 = 3;
+/// The first timeline whose Earth Tech ticks Industry alone (strategy, 330: the hands-free
+/// set's focus): shipyard output's track, where every track's rows split what is sent. 330's
+/// read (seeds 4907-4930, scale 2.0): the first mothership fall −1.46 (SE 0.53) timelines
+/// against the nearest-row ticks, about 5 more ships at the arrival.
+const INDUSTRY_FROM: i64 = 2;
 /// Credits an Insight is worth to the rank-5 project test (strategy, 291): unpriced, as
 /// a resource no command buys is ([`UNPRICED`]).
 const INSIGHT_VALUE: i64 = UNPRICED;
@@ -250,6 +259,19 @@ pub struct Generalist {
     /// production ×2, Nationalist 0.49 a rank) 3 and 5 fell it about 2 timelines before 0.
     /// Strategy, not a rule.
     act2_rank: i64,
+    /// The hands-free set's Vigilance talents early (`vigil=1`, 330, measuring;
+    /// [`Self::cortex_path`]): 330's read (seeds 4907-4930) fell the mothership later, +0.88
+    /// (SE 0.66) timelines.
+    vigil: bool,
+    /// Idle credits wait for a ship rather than going to Earth Tech as science while a ship
+    /// class is open (`idle_ships=1`, 330, measuring; off by default; [`Self::programs`]):
+    /// the hands-free set's Cutters from spare credits. 330's read (seeds 4907-4930, scale
+    /// 1.9): first fall −0.38 (SE 0.48) timelines, 2.4 ships built a timeline against 2.0;
+    /// not read beside `industry`, so off.
+    idle_ships: bool,
+    /// The first timeline whose Earth Tech ticks Industry alone (`industry=N`, 330;
+    /// [`INDUSTRY_FROM`] by default, 0 none): the hands-free set's focus. Strategy, not a rule.
+    industry: u32,
     /// ATLAS's Insight rate (307; `appease=N`, percent of his ask, 120 by default: over
     /// `atlas_calm_max / atlas_calm_per_ask` of the ask, so the most calm at the shipped numbers).
     appease: u32,
@@ -328,6 +350,9 @@ impl Generalist {
             introspect: k.get("introspect_share", 0).clamp(0, 90),
             ship_share: k.get("ship_share", 0).clamp(0, 100),
             act2_rank: k.get("act2_rank", ACT2_RANK).clamp(0, 1000),
+            vigil: k.get("vigil", 0) > 0,
+            idle_ships: k.get("idle_ships", 0) > 0,
+            industry: k.get("industry", INDUSTRY_FROM).clamp(0, 1000) as u32,
             appease: k.get("appease", 120).clamp(0, 400) as u32,
             engines: k.get("engines", 1) > 0,
             promote: k.get("promote", 1) > 0,
@@ -1076,7 +1101,14 @@ impl Generalist {
         // (Fringe's rows cut the swarm's intel), half the idle a look, at most `MAX_SEND`.
         // (The line's steps crowd the earner's while it runs; capping it at 20 read worse,
         // 272: Earth Tech's rows pay more than the credits lost.)
-        let sending = self.et && v.earth_tech.as_ref().is_some_and(|e| e.funnel == 100);
+        // (`idle_ships`, 330: not while a Ships-group class is open. The credits stay on hand,
+        // feeding the ship's capped 30 a day between looks and the next run's growth. Sending
+        // only past a funded ship's cap, the diff review's reading, never held any: a funded
+        // ship sits at its cap whenever a look's excess tops a gap's 30 a day, and 330's
+        // fresh read then played as main to the byte.)
+        let ships_open =
+            self.idle_ships && v.projects.iter().any(|x| x.group == Some("ships") && x.repeatable && x.unlocked);
+        let sending = self.et && !ships_open && v.earth_tech.as_ref().is_some_and(|e| e.funnel == 100);
         let idle = amount(v, "credits") - held.mul_int(2) - Fx::from_int(IDLE_RESERVE);
         if sending && idle > Fx::ZERO {
             let n = (idle / Fx::from_int(2)).floor_int() / unit_price("science").floor_int().max(1);
@@ -1247,6 +1279,7 @@ impl Generalist {
         }
         let number = p.session().state.saga.timeline.as_ref().map_or(0, |t| t.number);
         let ship_focus = self.ships > 0 && number >= self.ships;
+        let industry_focus = self.industry > 0 && number >= self.industry && !self.fringe;
         let v = p.view();
         let Some(et) = &v.earth_tech else { return };
         let open = |id: &str| et.tracks.iter().find(|t| t.id == id && t.locked.is_none());
@@ -1260,6 +1293,8 @@ impl Generalist {
         // A ship-focused timeline (`ships`, 278): the fleet's two tracks.
         if ship_focus {
             want.extend(SHIP_TRACKS.iter().copied().filter(|t| open(t).is_some()));
+        } else if industry_focus {
+            want.extend(["industry"].into_iter().filter(|t| open(t).is_some()));
         }
         // The first table row on a passive track, else the nearest next row's track.
         let passive = firsts.iter().copied().find(|t| open(t).is_some_and(|x| x.passive)).or_else(|| {
@@ -1274,7 +1309,7 @@ impl Generalist {
                 .map(|(id, _)| id)
         });
         // Focused on Fringe (`fringe`, 295): Fringe alone, everything sent goes there.
-        if !ship_focus && !self.fringe {
+        if !ship_focus && !industry_focus && !self.fringe {
             want.extend(passive);
         }
         // A track with no passive growth (Fringe) grows only from what is sent: ticked until
@@ -1329,19 +1364,38 @@ impl Generalist {
         super::appease_atlas(p, self.appease);
     }
 
-    fn cortex(p: &mut Player) {
+    /// The order free talent points go in: the table's, or with `vigil` (330, measuring) the
+    /// hands-free set's Vigilance nodes moved up: `vigilance-nationalist` after the first three,
+    /// then `vigilance-titanium` and `vigilance-concern` after the next three.
+    fn cortex_path(&self) -> Vec<&'static str> {
+        let path = cases::cortex_path();
+        if !self.vigil {
+            return path.to_vec();
+        }
+        const EARLY: [&str; 3] = ["vigilance-nationalist", "vigilance-titanium", "vigilance-concern"];
+        let mut rest: Vec<&'static str> = path.iter().copied().filter(|n| !EARLY.contains(n)).collect();
+        let at = |rest: &Vec<&str>, n: usize| n.min(rest.len());
+        let i = at(&rest, 3);
+        rest.insert(i, EARLY[0]);
+        let j = at(&rest, 7);
+        rest.splice(j..j, EARLY[1..].iter().copied());
+        rest
+    }
+
+    fn cortex(&self, p: &mut Player) {
         let learn =
             p.view().cortex.as_ref().and_then(|cx| cx.theorems.iter().find(|t| t.can_learn).map(|t| t.id.to_string()));
         if let Some(theorem) = learn {
             let _ = p.apply(&Action::CortexLearn { theorem });
         }
-        for _ in 0..cases::cortex_path().len() * 3 {
+        let path = self.cortex_path();
+        for _ in 0..path.len() * 3 {
             let Some(cx) = &p.view().cortex else { return };
             if cx.free == 0 {
                 return;
             }
             // A path entry `node#k` takes a split's part k (part 0 when none is named).
-            let next = cases::cortex_path()
+            let next = path
                 .iter()
                 .filter_map(|e| {
                     let (id, k) = e.split_once('#').map_or((*e, 0), |(id, k)| (id, k.parse().unwrap_or(0)));
@@ -1440,7 +1494,7 @@ impl Agent for Generalist {
         Self::idle_makers(p);
         self.fund_project(p, &aim, target.as_deref());
         self.programs(p, &aim, target.as_deref());
-        Self::cortex(p);
+        self.cortex(p);
         self.appease(p);
         self.target = target;
         // Retirement: nothing has moved for `stale_days`.

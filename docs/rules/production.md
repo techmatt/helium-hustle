@@ -53,7 +53,9 @@ out the start's pair (255: track points no longer weight the draw). The drawn sh
 keel, and the next is drawn once it is laid. The fleet is cumulative. AEGIS (248), never drawn (weight 0),
 joins only from its global project ([earth_tech_rows.md](earth_tech_rows.md), *Capstones*). A launch and
 a wave's close (its last scout gone, destroyed or teleported away) are noted (`warships
-launched_<type>`, `scouts cleared_<wave>`): the screen's banners (250).
+launched_<type>`, `scouts cleared_<wave>`): the screen's banners (250). A launch before the
+career's first scout (`scouts_seen`: timeline 1's, whose yards build from the reveal) is not
+noted (Matt, Dec 11; 330).
 
 **Earth ship tech** (250): human ships' combat strength is `warships.combat_strength` times
 `warship_strength_mult`, today only the Aerospace track's lever (+2% a node,

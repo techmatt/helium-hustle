@@ -30,7 +30,7 @@ entries no set reaches are out of reach:
 | Full Mind | `endless_run` (most sets reach it in timeline 2) |
 | Deep Thought, Generous Neighbor | `generous_neighbor` |
 | Arbitrageur | `arbitrageur` |
-| Broad Front (not reached: 3 of 5 rows) | `broad_front` |
+| Broad Front (not reached at its old 5 rows: 3 of 5; not read at 4, 330) | `broad_front` |
 | Twin Capstones | `twin_capstones` (`broad_front` too, steering after 2150) |
 | Full Roster | `full_roster` |
 | Railgun | `railgun` |

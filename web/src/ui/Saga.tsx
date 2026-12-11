@@ -79,6 +79,17 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
   const e = sum.end;
   const prior = sum.prior;
   const better = (now: string, was: string | undefined) => was !== undefined && Number(now) > Number(was);
+  // "was" compares the shown text (329): an exact change too small to show read
+  // "×0.33 (was ×0.33)".
+  const pct = (x: string) => `${(Number(x) * 100).toFixed(2)}%`;
+  const [credits, wasCredits] = [modText(sum.after.credit_mult), modText(sum.before.credit_mult)];
+  const [focus, wasFocus] = [pct(sum.after.focus_base), pct(sum.before.focus_base)];
+  const [insight, wasInsight] = [num(sum.after.insight_start), num(sum.before.insight_start)];
+  const same =
+    credits === wasCredits &&
+    focus === wasFocus &&
+    insight === wasInsight &&
+    sum.after.axes.every((a, i) => modText(a.cross_factor) === modText(sum.before.axes[i]?.cross_factor ?? a.cross_factor));
   return (
     <>
       <table class="grid-table kv" data-testid="timeline-summary-table">
@@ -150,48 +161,51 @@ export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
         <tbody>
           <tr>
             <td>
-              Credits paid (credits record: {recordSource(sum.after.credits)})
+              {/* 329: a colon, not outer parentheses around the source's own "(2 waves)". */}
+              Credits paid: credits record {recordSource(sum.after.credits)}
             </td>
             <td class="num">
-              {modText(sum.after.credit_mult)}
-              {sum.after.credit_mult !== sum.before.credit_mult && <span class="pos"> (was {modText(sum.before.credit_mult)})</span>}
+              {credits}
+              {wasCredits !== credits && <span class="pos"> (was {wasCredits})</span>}
             </td>
           </tr>
           {sum.after.axes.map((a, i) => {
             const b = sum.before.axes[i];
+            const cross = modText(a.cross_factor);
+            const wasCross = b ? modText(b.cross_factor) : cross;
             return (
               <tr key={a.axis}>
                 <td>
-                  {capitalize(a.axis)} record rank: what funding another axis takes from it{a.rank > 0 && ` (${recordSource(a.invested)})`}
+                  {capitalize(a.axis)} record rank: what funding another axis takes from it{a.rank > 0 && `: ${recordSource(a.invested)}`}
                 </td>
                 <td class="num">
-                  rank {a.rank}, {modText(a.cross_factor)}
-                  {b && b.cross_factor !== a.cross_factor && <span class="pos"> (was {modText(b.cross_factor)})</span>}
+                  rank {a.rank}, {cross}
+                  {wasCross !== cross && <span class="pos"> (was {wasCross})</span>}
                 </td>
               </tr>
             );
           })}
           <tr>
             <td>
-              Earth Tech control a new timeline starts with ({num(sum.after.earth_tech.value)} Earth Tech made: {recordSource(sum.after.earth_tech)})
+              Earth Tech control a new timeline starts with: {num(sum.after.earth_tech.value)} Earth Tech made, {recordSource(sum.after.earth_tech)}
             </td>
             <td class="num">
-              {(Number(sum.after.focus_base) * 100).toFixed(2)}%
-              {sum.after.focus_base !== sum.before.focus_base && <span class="pos"> (was {(Number(sum.before.focus_base) * 100).toFixed(2)}%)</span>}
+              {focus}
+              {wasFocus !== focus && <span class="pos"> (was {wasFocus})</span>}
             </td>
           </tr>
           <tr>
             <td>
-              Insight a new timeline starts with ({Math.round(100 * Number(sum.after.insight_carry))}% of the Insight record's {num(sum.after.insight.value)}, times its wave bonus: {recordSource(sum.after.insight)})
+              Insight a new timeline starts with: {Math.round(100 * Number(sum.after.insight_carry))}% of the Insight record's {num(sum.after.insight.value)} times its wave bonus, {recordSource(sum.after.insight)}
             </td>
             <td class="num">
-              {num(sum.after.insight_start)}
-              {sum.after.insight_start !== sum.before.insight_start && <span class="pos"> (was {num(sum.before.insight_start)})</span>}
+              {insight}
+              {wasInsight !== insight && <span class="pos"> (was {wasInsight})</span>}
             </td>
           </tr>
         </tbody>
       </table>
-      {sum.after.credit_mult === sum.before.credit_mult && sum.after.insight_start === sum.before.insight_start && sum.after.focus_base === sum.before.focus_base && sum.after.axes.every((a, i) => a.cross_factor === sum.before.axes[i]?.cross_factor) && (
+      {same && (
         <p class="muted" data-testid="timeline-summary-same">
           <PanelLine id="timeline.summary_same" />
         </p>

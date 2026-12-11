@@ -308,7 +308,7 @@ fn the_full_view_plays_the_ladders_pinned_games() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "f45142f92e4ee18b";
+const HANDSOFF_PIN: &str = "b48d965eef55c821";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]

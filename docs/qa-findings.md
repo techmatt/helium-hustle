@@ -115,6 +115,15 @@ New fixed rows go in a table here (the next is 264): `| # | Finding | Fix | Guar
 | 279 | `SET x = 3` suggested "(X)", itself refused; a line with two misplaced names showed "?" for one only (328) | Suggest only a valid name; every mark as "?" | `tests/variables.rs` |
 | 280 | Text (324-328): Insight's carry "25% of 800" shown boosted; the Telescope's card said its Alert rise twice; the Add tip left out two name rules; "the alert level starts with the timeline" (timeline 1's starts later) | "times its wave bonus"; one line; the full rule; "its alert level hasn't started" | — |
 | 281 | qa's Act 2 phase expected the alert level at 10% with the first scout and in 2100 (226's base, gone in 325) | Any share with the first scout; 0% in 2100 | qa itself |
+| 282 | Broad Front had no verb (322; its bar 5 rows) | "Reach 4 upgrades on every Earth Tech track by 2150." (Matt, Dec 11: 4 rows; revision 125) | — |
+| 283 | Timeline 1's warship launches (banners, Recent Activity) and Ideologies' alert line showed before the first scout (329) | Matt, Dec 11: held until it; the engine logs no launch (`scouts::day`) and the view gives no alert line before `scouts_seen` | `timeline_ones_launches_and_alert_line_wait_for_the_first_scout` |
+| 284 | Conscience Vote: two rank-5 projects carried into a super timeline and a third built there earned it (329, 324) | Matt, Dec 11: only completions in the timeline count (`Timeline.projects_carried`, was `ships_carried`; revision 125) | `a_rank_5_project_and_talent_points_spent` |
+| 285 | The summary's "was" compared the exact factor: "×0.33 (was ×0.33)" possible (329, 324) | Compares the shown text (and its "no record improved" line) | — |
+| 286 | `Math.round(100 * wave_step)`: 0.025 would read "3% more" (329, 324) | One decimal when not whole | `npm run unit` |
+| 287 | "Alert level" capitalized mid-sentence in content and help (329) | "the alert level" (the Telescope's line, Ideologies' effect, the Alert and Shipyard help) | — |
+| 288 | The summary's record rows nested parentheses: "Credits paid (credits record: Timeline 2, ×1.2 (2 waves))" (329, 324) | Matt, Dec 11: a colon, "Credits paid: credits record Timeline 2, ×1.2 (2 waves)" | — |
+| 289 | The Cortex's hint line covered the ring's RHETORIC label at 1280 (329, qa *overlap*) | Beside the wheel, in the margin left of the corona, or under the wheel when that margin is under 160 px | — |
+| 290 | "Circuit Boards" wrapped in the Resources column at 1280 (329) | One line, an ellipsis; the whole name in the row's card or tooltip | qa *overflow* |
 
 ## Deferred (Matt's decisions)
 

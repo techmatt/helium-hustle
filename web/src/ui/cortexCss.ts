@@ -102,7 +102,12 @@ export const CSS = `
 .cx-corona-fil { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 .cx-corona-tip { fill: currentColor; stroke: none; }
 .cx-flash { position: absolute; left: 12px; bottom: 8px; margin: 0; max-width: 46%; font-size: 12.5px; color: var(--cx-flash-text);
-  background: var(--cx-flash-bg); border: 1px solid var(--cx-flash-line); border-radius: 4px; padding: 4px 9px; pointer-events: none; }
+  background: var(--cx-flash-bg); border: 1px solid var(--cx-flash-line); border-radius: 4px; padding: 4px 9px; pointer-events: none;
+  box-sizing: border-box; }
+/* Beside the wheel (329): in the margin left of the corona (Cortex.tsx's fit sets both), or
+   under it, the tree's width, when that margin is too narrow. */
+.cx-tree[data-flash='side'] .cx-flash { max-width: var(--cx-flash-w); }
+.cx-tree[data-flash='below'] .cx-flash { left: 12px; right: 12px; bottom: 4px; max-width: none; text-align: center; }
 
 .cx-floor { fill: currentColor; fill-opacity: var(--cx-floor-a); stroke: none; transition: fill-opacity 0.2s; }
 .cx-rim { fill: none; stroke: currentColor; stroke-opacity: 0.6; stroke-width: 3; stroke-linecap: round; transition: stroke-opacity 0.2s, stroke-width 0.2s; }

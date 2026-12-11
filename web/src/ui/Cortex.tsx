@@ -18,7 +18,7 @@ import { EffectGroups } from './effectLines';
 import type { Takeover } from './Takeover';
 import { LOOP, SECTOR_DEFS, type Spec } from './cortexLayout';
 import { CSS } from './cortexCss';
-import { BEZEL_IN, BEZEL_OUT, CORONA, FIELD, SPAN, TICKS, at, f1, pt, rad } from './cortexDecor';
+import { BEZEL_IN, BEZEL_OUT, CORONA, CORONA_IN, FIELD, SPAN, TICKS, at, f1, pt, rad } from './cortexDecor';
 import { tip } from './helpText';
 import { Diamond } from './icons';
 
@@ -28,6 +28,8 @@ const CORE_R = 62;
 const RIM_R = 506;
 const NAME_R = 524;
 const NODE_R = 18;
+/** The narrowest margin beside the wheel the hint line takes (px); narrower, it goes under. */
+const FLASH_MIN_W = 160;
 
 // ---- glyphs, on a 24-unit grid; most from 026's chip glyphs (glyphs.mjs), as placeholders ----
 const STROKE = (d: string, w = 2.4) => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -494,7 +496,16 @@ function Cortex({ s }: { s: Store }) {
     const tree = treeRef.current;
     if (!tree) return;
     const main = tree.parentElement!;
-    const fit = () => main.style.setProperty('--cx-scale', String(Math.min(tree.clientWidth, tree.clientHeight) / (2 * VIEW)));
+    const fit = () => {
+      const scale = Math.min(tree.clientWidth, tree.clientHeight) / (2 * VIEW);
+      main.style.setProperty('--cx-scale', String(scale));
+      // The hint line sits beside the wheel, never over its rim (329: it covered RHETORIC at
+      // 1280): in the margin left of the corona's inner edge (clear of the rim and the
+      // sector names, though it may sit over the outer rays) when that is wide enough, else under the wheel.
+      const side = tree.clientWidth / 2 - scale * CORONA_IN - 24;
+      tree.dataset.flash = side >= FLASH_MIN_W ? 'side' : 'below';
+      tree.style.setProperty('--cx-flash-w', `${Math.floor(side)}px`);
+    };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(tree);

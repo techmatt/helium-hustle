@@ -545,7 +545,7 @@ fn global_projects_effects_last_as_long_as_their_completion() {
     finish(&r, &mut g, "deep_space_telescope");
     assert_eq!((quest_notes(&g), g.career.completed_quests.clone()), before, "no quest completes again");
     let v = r.view(&g);
-    for text in ["Science output ×1.1", "Alert level rises every day"] {
+    for text in ["Science output ×1.1", "alert level rises every day"] {
         assert!(v.live_rewards.iter().any(|x| x.contains(text)), "Stats shows {text}: {:?}", v.live_rewards);
     }
     // The Archive's Blueprints come with every later run of the timeline.

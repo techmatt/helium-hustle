@@ -171,7 +171,8 @@ function sourced(rec: TimelineRecord, what: string): string {
 export function passesDown(rec: RecordsView, ended: number): string[] {
   if (ended === 0) return [];
   const out: string[] = [];
-  const rate = Math.round(100 * n(rec.wave_step));
+  // One decimal when not whole (329): a step of 0.025 read "3% more".
+  const rate = +(100 * n(rec.wave_step)).toFixed(1);
   if (rate > 0) out.push(`Each arrival wave won in a timeline makes its records count ${rate}% more. Each record below is the timeline whose boosted effect is best.`);
   if (rec.credits.timeline > 0) out.push(`Your credits record is ${sourced(rec.credits, `${whole(n(rec.credits.value))} credits`)}: every new timeline gets ${factor(rec.credit_mult)} credits.`);
   for (const a of rec.axes) {

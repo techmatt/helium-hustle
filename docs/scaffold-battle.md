@@ -83,4 +83,6 @@ player's price per strength, `P.` the `projects` params) and `S.production_base 
   100 : 105 : 205, so the mothership falls to a fleet well over twice wave 1's. Targets (Matt, Dec 9): the generalist never wins
   wave 1 in timeline 1 (endless), first wins it in timeline 2 or 3, and the mothership falls in
   timelines 3 to 6 (Matt's own pace about 4); the expert progresses visibly slower. 327 (Matt,
-  Dec 10): skilled's best play first falls it about timeline 5 (median), set by `σ` alone.
+  Dec 10): skilled's best play first falls it about timeline 5 (median), set by `σ` alone;
+  330 re-set `σ` once skilled took the hands-free set's Industry focus, with the
+  hands-free set near skilled, not far ahead.

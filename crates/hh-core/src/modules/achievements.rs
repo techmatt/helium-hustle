@@ -5,8 +5,8 @@
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
 use crate::content::{
-    content, Achievement, AchievementCondition as C, AchievementReward, AchievementRow, ProjectReward, WaveAchievement,
-    WaveReward, AXES,
+    content, Achievement, AchievementCondition as C, AchievementReward, AchievementRow, Project, ProjectReward,
+    WaveAchievement, WaveReward, AXES,
 };
 use crate::fx::Fx;
 use crate::rules::Rules;
@@ -247,6 +247,13 @@ fn tracks_final(g: &GameState) -> u32 {
     content().earth_tech_tracks.iter().filter(|t| super::earth_tech::final_reached(g, &t.id)).count() as u32
 }
 
+/// Completed in this timeline: a super timeline's completions carried in from the one before
+/// don't count (322: its ships; 330: Conscience Vote's projects).
+fn completed_here(g: &GameState, p: &Project) -> bool {
+    let carried = g.saga.timeline.as_ref().and_then(|t| t.projects_carried.get(&p.id).copied()).unwrap_or(0);
+    super::projects::completions(g, p) > carried
+}
+
 /// The classes Earth's yards build this timeline, and how many of them have a Ships-group
 /// ship built this timeline (321); none before a timeline.
 pub fn ship_classes(g: &GameState) -> (u32, u32) {
@@ -254,14 +261,12 @@ pub fn ship_classes(g: &GameState) -> (u32, u32) {
         return (0, 0);
     }
     let open = super::earth_tech::open_ships(g);
-    // A super timeline's carried ships were built in the one before (322).
-    let carried = |id: &str| g.saga.timeline.as_ref().and_then(|t| t.ships_carried.get(id).copied()).unwrap_or(0);
     let built = open
         .iter()
         .filter(|kind| {
             content().projects.iter().any(|p| {
                 p.is_ship()
-                    && super::projects::completions(g, p) > carried(&p.id)
+                    && completed_here(g, p)
                     && p.rewards.iter().any(|x| matches!(x, ProjectReward::Ship { ship } if ship == *kind))
             })
         })
@@ -292,7 +297,8 @@ pub fn standing(r: &Rules, g: &GameState, c: &C) -> Option<(Fx, Fx, bool)> {
         C::DriverCargoInRun { at_least } => (g.run.stats.driver_cargo, *at_least, false),
         C::IdeologyRank { rank, axes } => (whole(kth_rank(r, g, *axes)), whole(*rank), false),
         C::ProjectsCompleted { projects } => {
-            let done = projects.iter().filter(|p| super::projects::completed(g, p)).count();
+            // 330: completed in this timeline, not carried into a super timeline.
+            let done = projects.iter().filter_map(|id| content().project(id)).filter(|p| completed_here(g, p)).count();
             (whole(done as i64), whole(projects.len() as i64), false)
         }
         C::CreditsInTimeline { at_least } => {

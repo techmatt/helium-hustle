@@ -85,13 +85,14 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   output with the alert-level-reduced figure beside it. **The Telescope (Matt, Dec 10; 325;
   amendments 11354-11360):** the bar starts at 0 (`concern_start`, no head start) and runs
   from every timeline's start, one rule for all (timeline 1's: the reveal, where the
-  Telescope stands); the bar still first *shows* at the first scout (display only). **Growth:**
+  Telescope stands); the bar, timeline 1's warship launch lines and banners and Ideologies'
+  alert line first *show* at the first scout (display only; Dec 11, 330). **Growth:**
   no base rate (removed); the Deep Space Telescope adds a steady rate a day while it counts as
   completed, sized so one standing from day 0 fills about 60% of the bar by the first
-  scout year (326, Matt, Dec 10: was a third; room under the bar keeps Nationalist worthwhile) (the Telescope's term alone; the param holds the number); Nationalist rank adds
+  scout year (326, Matt, Dec 10: was a third; room under the bar keeps Nationalist worthwhile); Nationalist rank adds
   rank × a placeholder rate a day, at any time; each scout alive adds 10 a day. The
   Telescope's passive keeps science ×1.1 and lost Nationalist gain ×1.1; its card and the
-  Alert help say it raises Earth's Alert level. It never falls, ignores retirements, and
+  Alert help say it raises Earth's alert level. It never falls, ignores retirements, and
   starts over at 0 at a fall. The first wave is always a single scout in timeline 1. *(defaults, 226)* The single first
   wave is timeline 1's only (later ones draw theirs); the Nationalist rate is `concern_per_rank` a day per
   positive rank (Matt, Dec 7; 283: lowered so the Nationalist matters to the fleet without

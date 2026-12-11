@@ -1036,13 +1036,18 @@ ul.plain {
   padding: 2px 1px;
   white-space: nowrap;
 }
-/* At 1280 px the column is 270 px: when amounts and rates grow, a long name wraps
-   rather than the rates being cut off at the column's edge. */
 .res-table td:first-child {
   padding-left: 0;
   white-space: normal;
 }
-.res-table .word {
+/* At 1280 px the column is 270 px: when amounts and rates grow, a long name keeps one line
+   and ends in an ellipsis (329: "Circuit Boards" wrapped), whole in its row's card or
+   tooltip (Left.tsx); the name cell takes what the amount and rate leave. */
+.res-table td.res-name {
+  max-width: 0;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 /* An ideology row stays on one line at 1280, a fractional negative score included

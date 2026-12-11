@@ -136,4 +136,9 @@ in Act 2 against main at 25df4a736f and 327's set, `handsfree --timelines 8`, 24
 its tuning reused spent 4787-4800; then the battle-entry sets `iron_wall`, `overwhelming_force`
 and `lean_fleet` on the same seeds, fresh to them).
 
-Next free: 4931
+4931-4954 (330's fresh read, revision 125: skilled, medium (`timelines --timelines 8 --json`,
+`--player medium`) and the shipped hands-free set (`handsfree --timelines 8`) on main at
+ef820980ac, on this branch before the re-scale (1.9) and at its shipped `swarm_scale` 2.2;
+a first pass on `idle_ships` played as main and was dropped; its tuning reused spent 4907-4930).
+
+Next free: 4955

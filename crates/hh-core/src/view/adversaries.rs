@@ -71,7 +71,10 @@ pub(super) fn atlas(r: &Rules, g: &GameState) -> Option<AtlasView> {
                     FrackView {
                         building: f.building.clone(),
                         copies,
-                        days: attention::days_left(f.days, Fx::ONE / attention::slow_at(r, attention::ATLAS, attention_now)),
+                        days: attention::days_left(
+                            f.days,
+                            Fx::ONE / attention::slow_at(r, attention::ATLAS, attention_now),
+                        ),
                     }
                 })
                 .collect()

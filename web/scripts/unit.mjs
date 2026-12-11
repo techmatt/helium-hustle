@@ -674,6 +674,8 @@ edits += 4;
     "Your credits record is Timeline 2's 33.7K credits, boosted ×1.2 by its 2 waves won: every new timeline gets ×1.02 credits.",
     "Your Earth Tech record is Timeline 1's 500 Earth Tech made (×1: no waves won): Earth Tech control starts at 0.12% in every new timeline.",
   ]);
+  // 329: one decimal when the step isn't a whole percent (0.025 read "3% more").
+  assert.match(passesDown({ ...records, wave_step: '0.025' }, 1)[0], /count 2\.5% more/);
   assert.equal(waveBonusText(rec('1', 3, 2, '1.2')), '×1.2 (2 waves)');
   assert.equal(waveBonusText(rec('1', 3, 1, '1.1')), '×1.1 (1 wave)');
   assert.equal(recordSource(rec('1', 3, 0, '1')), 'Timeline 3, ×1 (no waves)');

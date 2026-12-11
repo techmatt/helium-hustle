@@ -77,14 +77,16 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   changes after the run's first day, no hand purchases of buildings, research or land;
   project funding and Earth Tech or Cortex picks allowed), with a hands-off marker on the
   Achievements and Programs pages only, no locked mode (321). No ideology rank cap. Conscience
-  Vote (row 2) is all three rank-5 ideology projects in one timeline (Matt, Dec 10; 324). Numbers
+  Vote (row 2) is all three rank-5 ideology projects completed in one timeline (Matt, Dec 10;
+  324), none carried into a super timeline (Dec 11; 330). Broad Front is 4 rows on every
+  Earth Tech track by 2150 (Matt, Dec 11; was 5). Numbers
   provisional from generalist reads; specialized-program calibration later (Matt, 321).
   *Defaults (282):* row 4's +1 talent point is a flat point in every timeline; row 2's gap
   cut 10%; auto-research flags kept in the career; "fleet cost" in ship points.
   *Defaults (321):* Powerhouse counts program commands' energy only; Arbitrageur reads
   run-years with a launch-pay floor; "field every class" is a Ships-group ship of each class
   Earth builds (AEGIS no class; 327: any 3 classes, at its ship prices); the battle entries
-  Iron Wall (wave 2 won, no ship lost; 327: 95% of its ships kept) and
+  Iron Wall (wave 2 won, no ship lost; 327: 95% of its ships kept, 330: 94%) and
   Overwhelming Force (a wave won at a shown strength ratio; no odds entry: no luck); the marker reads "Hands off since day 1 (N days)"; kept ids keep a
   save's earned status. Rules: [rules/achievements.md](../rules/achievements.md).
 - **Launches are the main income (Matt, Dec 9; 310, #10636, #10639).** Launches are 60%+ of a
