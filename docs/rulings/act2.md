@@ -158,5 +158,5 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
 - **Act 2's yardsticks (Matt, Dec 6; 273).** Timeline 1 is a tutorial; **timeline 2 is the
   barometer** for Act 2: sim bars and pacing reads are judged on timeline 2. A reasonably
   skilled player beats the first mothership in **about 4 timelines** (a few pushing the
-  tracked records, then a ship timeline; 327: about 5, [battle.md](battle.md)). **Automation carries timeline length.** The arrival
+  tracked records, then a ship timeline; 331: the strongest player's, [battle.md](battle.md)). **Automation carries timeline length.** The arrival
   battle's own: [battle.md](battle.md), *Nothing wins at random*.

@@ -1,6 +1,6 @@
 # Earner (Program B, every processor but the economy's and the shipper's). Iron Wall (win
-# wave 2 keeping 95% of its ships) needs wave 2's ratio about x2.3 or more; the shipped set
-# meets it at x1.8-2.3. The shipped earner (sell compute to 3000 credits, Artificial
+# wave 2 keeping 95% of its ships, 328's bar) needs wave 2's ratio about x2.3 or more; 328's shipped set
+# met it at x1.8-2.3. The shipped earner (sell compute to 3000 credits, Artificial
 # Cognition in timeline 1, Nationalists to RANK from timeline 2 for Earth's Alert, then
 # Introspect, Cutters past 10,000) plus one line: once the climb is done, send FUNNEL% of
 # science to Earth Tech (Industry, the hypervisor's Focus). With the Proving Grounds every

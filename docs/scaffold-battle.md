@@ -81,8 +81,8 @@ player's price per strength, `P.` the `projects` params) and `S.production_base 
 - **The three waves** (319). Winning wave `i` at `ρ_i > 1` leaves about `E·√(1 − 1/ρ_i²)` (the
   square law), plus repair and the gap's new ships; at rank 0 `T_1·W_1 : T_2·W_2 : T_3·W_3` is about
   100 : 105 : 205, so the mothership falls to a fleet well over twice wave 1's. Targets (Matt, Dec 9): the generalist never wins
-  wave 1 in timeline 1 (endless), first wins it in timeline 2 or 3, and the mothership falls in
-  timelines 3 to 6 (Matt's own pace about 4); the expert progresses visibly slower. 327 (Matt,
-  Dec 10): skilled's best play first falls it about timeline 5 (median), set by `σ` alone;
-  330 re-set `σ` once skilled took the hands-free set's Industry focus, with the
-  hands-free set near skilled, not far ahead.
+  wave 1 in timeline 1 (endless), first wins it in timeline 2 or 3; the expert progresses visibly slower. The mothership
+  (Matt, Dec 11; 331): `σ` alone is sized against the strongest sim player (the hands-free
+  set) so its median first fall is around timeline 4 and none falls it in timeline 2: the
+  carried records, Focus and Insight must add to a timeline before `E` reaches wave 3's
+  `T_3·W_3`. Skilled lands where that puts it.

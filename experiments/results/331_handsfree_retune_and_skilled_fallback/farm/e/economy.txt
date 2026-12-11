@@ -1,0 +1,37 @@
+# Economy (Program A, one processor): the two blueprint researches by name (331: 30 science,
+# so the buildings start at once, not at the first `research cheapest`), power, the mining
+# chain, a Launch Pad on He-3 (317: 310's Act 2 launches pay far more than the fading
+# compute; the shipper, C, loads and launches it), two Labs, then whatever research is
+# cheapest once the earner's climb is done (CLIMBED, set in the earner; it is how the set
+# reaches Proving Grounds' charter and the Recreation Dome), and Proving Grounds up to 12
+# through run 7.
+# From run day FUNNEL_DAY all science goes to Earth (331): research is wiped at every
+# retirement, and past the Dome's blueprints `research cheapest` only bought rows the set
+# never uses (~4,000 science a run). Sent to Industry instead, with the Proving Grounds',
+# it is about three times the Earth Tech a timeline, and Industry reaches Total
+# Mobilization (shipyard output x1.5) around 2160. 600 loses the Dome in some runs; 1000
+# sends less.
+FUNNEL_DAY = 800
+
+research basic_blueprints
+research advanced_blueprints
+if energy per day < 6
+  build solar_panel
+build smelter up to 1
+build launch_pad up to 1
+set pads he3 up to 1
+build fabricator up to 1
+build research_lab up to 2
+if CLIMBED = 1 and run day < FUNNEL_DAY
+  research cheapest
+if run day >= FUNNEL_DAY
+  send science 100
+build battery up to 2
+build refinery up to 1
+build excavator up to 4
+build recreation_dome up to 5
+build storage_depot up to 4
+if energy per day > 3
+  build proving_grounds up to 12
+if free land < 3
+  buy land

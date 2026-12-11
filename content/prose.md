@@ -1805,9 +1805,9 @@ Reach 4 upgrades on every Earth Tech track by 2150.
 
 Iron Wall
 
-### `achievements:iron_wall.description` c1565e25
+### `achievements:iron_wall.description` e070d88f
 
-Win the second arrival wave keeping 94% of the ships that met it.
+Win the second arrival wave keeping 92% of the ships that met it.
 
 ### `achievements:r4_fixed.name` a719c275
 
@@ -1901,9 +1901,9 @@ Have a single run last 13 years.
 
 Lean Fleet
 
-### `achievements:lean_fleet.description` 01b06029
+### `achievements:lean_fleet.description` f795c014
 
-Win wave 3 with a fleet that cost under 265,000 ship points as it met wave 1.
+Win wave 3 with a fleet that cost under 320,000 ship points as it met wave 1.
 
 ## Achievements: wave achievements
 

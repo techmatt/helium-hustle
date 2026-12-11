@@ -1,0 +1,36 @@
+# Earner (Program B, every processor but the economy's and the shipper's): sell compute until
+# 3000 credits; in timeline 1, fund the Artificial Cognition project (the benchmark's start
+# grants its unlocks but not its completion, and only its completion opens Feed the Yards,
+# Earth's Armada, the Ships group and AEGIS: 317); then Introspect for the Cortex's points
+# while credits last, and, past 10,000 credits, fund Cutters (they counter wave 2's lancers;
+# a lower mark starves the economy, 317). 311: `while` in place of tuned repeat counts.
+# From timeline 2, Nationalists up to rank RANK first (328): since 327 each Nationalist rank
+# raises Earth's Alert level every day, and the Alert level is what makes Earth's yards
+# build warships, most of the fleet. A Fund costs 5 credits and 2 energy, so 3000 in hand covers it;
+# Geopolitical Intelligence (400 science, lost at each retirement) opens it each run. A rank
+# holds through a run and decays only through the retirement gap (180 score to ~5), so one
+# climb a run does. In the `else`, timeline 1 runs the same steps as before (it builds the
+# next one's records). RANK 2, 3 and 5 played alike; from 7 the climb outruns the energy
+# and the earner stalls in it all run (no Introspect, no Cutters). The Telescope's rebuild
+# is left out: rank 3 fills the Alert bar within about three runs, so a rebuild (its Alert
+# under a fifth of rank 3's) only took credits from the Cutters and the economy.
+# CLIMBED (331) is a flag for the economy tab: 0 at every run's start, 1 once the climb's
+# research is bought. The economy's `research cheapest` waits for it: before, in runs where
+# the earner reached 3000 credits late, the cheaper rows took every 300 science first and
+# Geopolitical Intelligence's 400 never gathered, so the earner sat in the climb all run.
+RANK = 3
+CLIMBED = 0
+
+while credits < 3000
+  sell cloud compute
+if timeline = 1
+  fund artificial_cognition all
+else
+  while nationalist rank < RANK
+    research geopolitical_intelligence
+    fund nationalists
+SET CLIMBED = 1
+while credits >= 3000
+  introspect
+  if credits > 10000
+    fund ship_cutter all

@@ -141,4 +141,9 @@ and `lean_fleet` on the same seeds, fresh to them).
 ef820980ac, on this branch before the re-scale (1.9) and at its shipped `swarm_scale` 2.2;
 a first pass on `idle_ships` played as main and was dropped; its tuning reused spent 4907-4930).
 
-Next free: 4955
+4955-4978 (331's fresh read, revision 126: skilled, medium (`timelines --timelines 8 --json`,
+`--player medium`) and the shipped hands-free set (`handsfree --timelines 8`) on main at
+186c50a759 and on this branch at `swarm_scale` 3.0 with the retuned set; its tuning reused
+spent 4907-4954).
+
+Next free: 4979

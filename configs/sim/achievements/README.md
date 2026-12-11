@@ -34,5 +34,5 @@ entries no set reaches are out of reach:
 | Twin Capstones | `twin_capstones` (`broad_front` too, steering after 2150) |
 | Full Roster | `full_roster` |
 | Railgun | `railgun` |
-| Iron Wall, Overwhelming Force | `iron_wall` (the shipped set earns Iron Wall in about half its careers) |
+| Iron Wall, Overwhelming Force | `iron_wall` (at 331's scale 3.0 neither it nor `lean_fleet`, both built on 328's shipped set, earns its entry; the shipped set earns Iron Wall in about a third of its careers, Overwhelming Force in a fifth, Lean Fleet in 1 of 24) |
 | Lean Fleet | `lean_fleet` (Aerospace focus, no Cutters) |

@@ -2,7 +2,7 @@
 # Hypervisor for Lean Fleet (the shipped one but for Focus and the Cortex). Lean Fleet counts
 # the battle cost of every ship that met wave 1, Earth's yards' too, and ship tech is not
 # in it: so Focus is Aerospace (+2% ship strength a node, sp ~10 by the arrival, x1.20),
-# not Industry (+2% yards output: more ships, more cost; the shipped set's Industry fleets
+# not Industry (+2% yards output: more ships, more cost; 328's shipped set's Industry fleets
 # came to ~240,000-255,000 points). AERO = 0 plays Industry. The Cortex takes the Vigilance
 # line on to vigilance-intel (the swarm's intel grows 10% slower: intel rank 0 at the
 # arrival is most of a wave-3 win) and vigilance-x (Aerospace gain +10%); their share of

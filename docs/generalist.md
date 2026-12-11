@@ -51,16 +51,17 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   Only research whose prerequisite is done this run counts (272: a row an earlier run
   revealed waited for good and held the funnel shut). Never Programming or Grid Recalibration (`NEVER_BUY`,
   289: it buys power plants by price and would pay the surcharge on each). While a rank is funded, no science is bought for research (idle credits still buy science
-  for Earth Tech while the funnel is open). 330's measuring knobs from the hands-free set:
-  `idle_ships=1` (no send while a ship class is open), `vigil=1` (Vigilance talents early).
+  for Earth Tech while the funnel is open). Measuring knobs, all off: `idle_ships`, `vigil`
+  (330), `pg_first`, `funnel_day`, `space_run` (331; each field's note in the code says what it read).
 - **Earth Tech** (272): each "Pick one" takes the table's part (289: Credits +5% at
   Electrochemistry, so no Fuel Cells; the Meditation Garden at its row); the tracks ticked are the
   first of the table's rows not yet reached (else the open passive track whose next row is
   nearest), but from timeline `industry` on Industry alone, the table's rows aside (330:
-  shipyard output's track, the hands-free set's focus; 2 by default), or from timeline
+  shipyard output's track; 2 by default; `fallback=1`, 331, measuring: the first rule
+  again past its capstone), or from timeline
   `ships` on Industry and Aerospace (278; 0 by default); plus Fringe until its first row, Fringe
-  Dividends (only what is sent grows it; 297: ticked always, it halved what reached Industry
-  and Aerospace and lost a timeline or two to the win). The funnel sends all science income to
+  Dividends (only what is sent grows it; 297: ticked always, it lost a timeline or two to
+  the win). The funnel sends all science income to
   Earth while no research waits (the labs reach it in `RESEARCH_REACH_DAYS`, the program would
   buy its science, or it is the objective's; and it fits the science cap) and no project objective owes science; then
   credits past twice the target's and a reserve buy science, which goes to Earth too.

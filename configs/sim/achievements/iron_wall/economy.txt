@@ -1,8 +1,8 @@
 # Economy (Program A, one processor): power, the mining chain, a Launch Pad on He-3 (317: 310's
 # Act 2 launches pay far more than the fading compute; the shipper, C, loads and launches it),
 # two Labs, then whatever research is cheapest (the economy's only research line: it is how
-# the set reaches Proving Grounds' charter; the earner researches Geopolitical Intelligence), and Proving Grounds up to 12 in every run (the shipped
-# set stops at run 7; Iron Wall: their Earth Tech is most of what brings Total Mobilization
+# the set reaches Proving Grounds' charter; the earner researches Geopolitical Intelligence), and Proving Grounds up to 12 in every run (328's shipped
+# set stopped at run 7; Iron Wall: their Earth Tech is most of what brings Total Mobilization
 # into timeline 2, and in the last runs it feeds Aerospace: the hypervisor's SPACE_YEAR).
 if energy per day < 6
   build solar_panel

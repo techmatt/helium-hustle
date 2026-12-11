@@ -86,7 +86,7 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   *Defaults (321):* Powerhouse counts program commands' energy only; Arbitrageur reads
   run-years with a launch-pay floor; "field every class" is a Ships-group ship of each class
   Earth builds (AEGIS no class; 327: any 3 classes, at its ship prices); the battle entries
-  Iron Wall (wave 2 won, no ship lost; 327: 95% of its ships kept, 330: 94%) and
+  Iron Wall (wave 2 won, no ship lost; 327: 95% of its ships kept, 330: 94%, 331: 92%) and
   Overwhelming Force (a wave won at a shown strength ratio; no odds entry: no luck); the marker reads "Hands off since day 1 (N days)"; kept ids keep a
   save's earned status. Rules: [rules/achievements.md](../rules/achievements.md).
 - **Launches are the main income (Matt, Dec 9; 310, #10636, #10639).** Launches are 60%+ of a

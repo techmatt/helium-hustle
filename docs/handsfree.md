@@ -6,7 +6,8 @@ takes over at Act 2's first run and plays the career on its own. A startup progr
 mothership. Players never get these programs: they measure what the language can say, and
 whatever a good program can't say is a finding. Code: `crates/hh-sim/src/handsfree.rs`.
 Programs: `configs/sim/handsfree/`. The current set's retune:
-`experiments/results/317_sim_player_update/`; the programs' earlier history and the ablation
+`experiments/results/331_handsfree_retune_and_skilled_fallback/` (317's:
+`experiments/results/317_sim_player_update/`); the programs' earlier history and the ablation
 of what made them win: `experiments/results/296_hands_free_programs_2/` (294's first pass:
 `experiments/results/294_hands_free_benchmark/`).
 
@@ -41,8 +42,9 @@ Each career prints, per timeline: what it specialized in (the saved programs see
 the Cortex setups followed, the funnel's percents and the ticked tracks), the records after
 the fall (credit multiplier, ideology ranks, Earth Tech, Insight), the Earth Tech rows
 reached per track, the fleet at the arrival (ships, strength estimate, the swarm's intel
-rank), each wave (outcome, battle ratio, and the alert fill, shipyard and ship tech
-multipliers it began with) and the tracked projects done (AEGIS among them). Then the
+rank, the ship points the fleet that met wave 1 cost), each wave (outcome, battle ratio,
+ships kept of those that met it, and the alert fill, shipyard and ship tech multipliers it
+began with) and the tracked projects done (AEGIS among them). Then the
 growth table, a row per timeline (also under `--quiet`): fleet at the arrival, the most
 Cortex points earned, the records in order (credit multiplier, ideology ranks, Earth Tech,
 Insight), credits earned a run and the wave-1 ratio. Then the score lines: waves won, the
@@ -56,13 +58,15 @@ blanks not counted) beside it: a slightly worse set that is 20% shorter is proba
 better one. When nothing wins, the measure is the fleet against the waves: the mean wave-1
 ratio (1.0 is an even fight), waves won and how far the arrival got.
 
-**Where it stands (330, rules 125):** the shipped set (42 lines, four programs) destroys the
-mothership in 9 of 24 careers within 8 timelines at 330's `swarm_scale` 2.2 (fresh seeds
-4931-4954), skilled in 20 of 24 (median 5.0). At 1.9 it fell it in 24 of 24 (median 3.0, as
-328 found), the same as skilled once skilled took its Industry focus. Its earner funds
-Nationalists up to `RANK = 3` once a run from timeline 2. The reads:
-`experiments/results/330_skilled_learns_from_handsfree/` (328's:
-`experiments/results/328_program_variables_and_achievement_programs/`).
+**Where it stands (331, rules 126):** the shipped set (51 lines, four programs)
+destroys the mothership in 21 of 24 careers within 8 timelines at 331's `swarm_scale` 3.0
+(fresh seeds 4955-4978), median first fall timeline 4.0, none in timeline 2; skilled and
+medium in none. It is the strongest sim
+player, so `swarm_scale` is sized against it (Matt, Dec 11: its median first fall about
+timeline 4, none in timeline 2; [rulings/battle.md](rulings/battle.md)). Its variables: `FUNNEL_DAY` (all science to Earth from that run day), `CLIMBED` (the earner's
+flag that frees the economy's `research cheapest`) and `SPACE_TIMELINE` / `SPACE_RUN`
+(Focus turns from Industry to Aerospace); `RANK` is 328's. The reads:
+`experiments/results/331_handsfree_retune_and_skilled_fallback/`.
 
 ## The player
 
@@ -157,21 +161,24 @@ Lessons from 294's and 296's passes, all still true of the rules:
   of credits; with no reserve, or a low one, the economy starves (no propellant, no launches).
 - **Ship from the start (317):** since 310 a He-3 pad, loaded and launched by its own
   one-processor tab, out-earns the fading compute.
-- **Proving Grounds help Earth Tech** (built while energy allows, runs 1-7; their charter
-  reached only by `research cheapest` late in a run), but since 300's energy costs a run
-  holds only a few, and Earth Tech no longer reaches AEGIS's row.
-- **Focus:** Industry alone (317: Aerospace from run 5 won later).
+- **Earth Tech is the fleet (331).** Research is wiped at every retirement, and past the
+  Dome's blueprints `research cheapest` buys rows a set never uses: `send science 100%` from
+  run day 800, with 5-7 Proving Grounds a run, made three times the Earth Tech, and
+  Industry's capstone (shipyard output ×1.5) came about 2160 where it never had.
+- **Focus:** Industry to its capstone, then Aerospace (331). No line reads a track's rows,
+  so the turn is by run number, and it is a cliff: a run early and Industry never finishes
+  (no career of 48 won), a run late cost a timeline.
+- **A flag between tabs (331):** `research cheapest` in one tab takes the science a named
+  `research` in another is gathering (cheaper rows keep it under the dearer one's price).
+  The earner sets `CLIMBED` once its climb is done; the economy's line waits for it.
 - **Insight early:** the earner's Introspect (296: `10x` a pass, 5 or 20 cost fleet; 311:
   `while credits >= 3000`, the same score) gives
   timeline 1 the Insight record whose 0.2 carry pays timeline 2's points. A separate
   Introspect tab works as well if it gets 4 processors in timeline 1; the same turn in
   timeline 2 pushed the win to timeline 3.
-- **Less is more:** the 294-style extras (Geopolitical Intelligence and Funds, the
-  science funnel, separate AEGIS and Introspect tabs, the opening titanium and ice buys)
-  each cost little to drop and together nothing (before 327: since its Alert, Funds to
-  Nationalist rank 3 make the fleet, 328). In a drop-one of the economy and earner
-  two steps before the shipped set, every statement but one (dropped since) cost a
-  timeline or the win. Removals are not additive, so confirm a combination on six seeds.
+- **Less is more:** 294's extras (separate AEGIS and Introspect tabs, the opening titanium
+  and ice buys) cost nothing to drop; its Funds and science funnel came back (328: rank 3
+  fills Alert; 331). Removals are not additive, so confirm a combination on six seeds.
 - **The Cortex setup's order matters:** moving `vigilance-nationalist` from third, or
   reaching for the branch tips (`logic-x`, `vigilance-x`, `logistics-x`), halved the
   arrival fleet.

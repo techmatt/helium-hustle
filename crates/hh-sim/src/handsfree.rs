@@ -1092,12 +1092,14 @@ pub fn report(r: &Rules, c: &Result1, set: Option<&Set>, quiet: bool, timed: boo
                         let p = |x: Fx| x.round_to(Fx::from_f64(0.01));
                         format!(" (fill {} yards x{} tech x{})", p(l.alert_fill), p(l.shipyard), p(l.ship_tech))
                     });
-                    format!("w{} {} x{}{lv}", w.wave, w.outcome, ratio.round_to(Fx::from_f64(0.01)))
+                    // The ships that met it still alive after it (331: Iron Wall's measure).
+                    let kept = format!(" kept {}/{}", w.ships_left, w.start.ships.len());
+                    format!("w{} {} x{}{kept}{lv}", w.wave, w.outcome, ratio.round_to(Fx::from_f64(0.01)))
                 })
                 .collect();
             let _ = writeln!(
                 t,
-                "t{:<2} {} {}-{} runs {:<2} | tabs {} | cortex {} | funnel {} focus {} | records: credits x{}, ranks {}, ET {}, Insight {} | rows {} | fleet {} ships str {} intel {} | {} | done {}",
+                "t{:<2} {} {}-{} runs {:<2} | tabs {} | cortex {} | funnel {} focus {} | records: credits x{}, ranks {}, ET {}, Insight {} | rows {} | fleet {} ships str {} intel {} cost {} | {} | done {}",
                 e.number,
                 e.outcome,
                 f.from_year,
@@ -1115,6 +1117,11 @@ pub fn report(r: &Rules, c: &Result1, set: Option<&Set>, quiet: bool, timed: boo
                 e.fleet.len(),
                 e.fleet_strength.floor_int(),
                 e.intel_rank,
+                // What the fleet that met wave 1 cost in ship points (331: Lean Fleet's measure).
+                e.battles
+                    .first()
+                    .map_or(Fx::ZERO, |w| hh_core::modules::achievements::fleet_cost(w.start.ships.iter()))
+                    .floor_int(),
                 if waves.is_empty() { "no wave".to_string() } else { waves.join(", ") },
                 join(f.done.iter().map(|(id, y)| format!("{id} {y}")))
             );

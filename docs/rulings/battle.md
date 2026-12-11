@@ -87,9 +87,12 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
 - **Wave strength for strong play (Matt, Dec 10; 327).** The waves were too easy for strong
   play: better to err toward going a bit slower and getting benefits first. Every wave's
   strength scales together with one general knob (`waves.swarm_scale`), never per wave; shown
-  odds keep reading the strength ratio. Sized so skilled's best play first falls the
-  mothership about timeline 5 (median across careers); faster is acceptable, timeline 2-3 too
-  fast. Timeline 1 still always falls. **Earth builds most ships** (amendment #11590): filling
+  odds keep reading the strength ratio. **Sized against the strongest player** (Matt, Dec 11;
+  331, amendment #11975, replacing 327's "skilled's best play about timeline 5"): the
+  mothership should take carried progress (records, Focus, Insight carry, talents) even for
+  the best play, so whichever sim player is strongest (since 331 the hands-free set) first
+  falls it at a median around timeline 4 and no career falls it in timeline 2; skilled
+  lands where that puts it. Timeline 1 still always falls. **Earth builds most ships** (amendment #11590): filling
   Alert is critical; at the arrival Earth's warships are about two-thirds or more of skilled's
   fleet strength and skilled builds about 2-4 ships a timeline, by the player's price per
   strength (`projects.ship_price_mult`, every class together) and shipyard output together,
@@ -111,8 +114,8 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   odds to 5%.
 - **The battle overhaul (Matt, Dec 9; 319; [rules/arrival.md](../rules/arrival.md)).**
   **Clear progression:** timeline 1's wave 1 never won (299's endless wave keeps it
-  certain); the first wave-1 win in timeline 2 or 3; the mothership falls in timelines 3-6
-  (Matt's own pace about 4); the expert (author+planner) progresses visibly slower than the
+  certain); the first wave-1 win in timeline 2 or 3; the mothership falls to the strongest player
+  around timeline 4, never in timeline 2 (331, above; Matt's own pace about 4); the expert (author+planner) progresses visibly slower than the
   generalist; within a timeline more ships or more Earth Tech raise the shown odds. The
   summary's odds match the measured win rate within a few points across ratios; two or
   three different mixes are viable at one strength, no class dominating; the battle looks

@@ -28,7 +28,9 @@ the repo's side of it (308).
    threads (311: 12 handsfree seeds × 8 timelines in 3 shards, ~130 s with no wins). With
    another item running beside you, pass it (330: 24 seeds at `--shard-seeds 8`, 3 threads;
    the default, a shard a seed, filled the box). A scale or config sweep of compiled-in
-   `configs/battle.json` farms off-branch commits `--at` (330's `git commit-tree` per arm).
+   `configs/battle.json` farms off-branch commits `--at`: `python scripts/farm/scale_arm.py
+   2.8` prints one for a `swarm_scale` (331). An `--at` farm reads only its commit, so the
+   working tree may be edited while it runs.
 3. Print the table: `hh-sim farm --table out/<item>/set.jsonl`. For handsfree that is each
    seed's report and the mean-score line, as `hh-sim handsfree --seeds 1,...,6` prints them, so
    a reader of that text (296's `summ.py`) reads it unchanged, except a reader of the wall times

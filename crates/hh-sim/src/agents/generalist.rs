@@ -121,6 +121,10 @@ pub const KNOBS: &[&str] = &[
     "vigil",
     "idle_ships",
     "industry",
+    "fallback",
+    "pg_first",
+    "funnel_day",
+    "space_run",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -164,7 +168,7 @@ const MAX_SEND: i64 = 200;
 /// well ahead of 0, and 3 still builds ships of its own (327's write-up).
 const ACT2_RANK: i64 = 3;
 /// The first timeline whose Earth Tech ticks Industry alone (strategy, 330: the hands-free
-/// set's focus): shipyard output's track, where every track's rows split what is sent. 330's
+/// set's focus then; since 331 it turns to Aerospace past the capstone): shipyard output's track, where every track's rows split what is sent. 330's
 /// read (seeds 4907-4930, scale 2.0): the first mothership fall −1.46 (SE 0.53) timelines
 /// against the nearest-row ticks, about 5 more ships at the arrival.
 const INDUSTRY_FROM: i64 = 2;
@@ -270,8 +274,32 @@ pub struct Generalist {
     /// not read beside `industry`, so off.
     idle_ships: bool,
     /// The first timeline whose Earth Tech ticks Industry alone (`industry=N`, 330;
-    /// [`INDUSTRY_FROM`] by default, 0 none): the hands-free set's focus. Strategy, not a rule.
+    /// [`INDUSTRY_FROM`] by default, 0 none). Strategy, not a rule.
     industry: u32,
+    /// Past Industry's capstone the Industry focus gives way to the table's next row
+    /// (Aerospace, to AEGIS), else the nearest (`fallback=1`, 331, measuring; off by default:
+    /// 331's read, seeds 4907-4954 at scale 2.2, moved the first fall +0.02 (SE 0.34)
+    /// timelines, as skilled reaches the capstone only about the arrival).
+    fallback: bool,
+    /// The table's `Build` rows (Proving Grounds) up to N ahead of the boredom cap and the
+    /// export line in Act 2 (`pg_first=N`, 331, measuring; 0 none): the hands-free set's
+    /// 5-7 Proving Grounds a run. 331's read (seeds 4907-4930, scale 2.2): at 6 the economy
+    /// starves (credits a timeline 500,000 to 140,000) and no career of 24 fell the
+    /// mothership in 8 timelines.
+    pg_first: u32,
+    /// The run day from which waiting research no longer shuts the funnel, from timeline 2
+    /// (`funnel_day=N`, 331, measuring; 0 never): the hands-free set's `send science 100%`.
+    /// 331's read at 800: Earth Tech made 82,000 to 95,000 a timeline, credits 550,000 to
+    /// 390,000, the first fall -0.12 (SE 0.57) timelines.
+    funnel_day: u64,
+    /// The run number from which, in timeline 3 on, the Earth Tech ticks are Aerospace (with
+    /// Fringe to its first row) in place of the Industry focus or the nearest-row rule, under
+    /// `ships` and `fringe` (`space_run=N`, 331, measuring; 0 never): the hands-free set's
+    /// `SPACE_RUN`. 331's read (seeds 4907-4930, scale 3.0) at 6, at 6 with `funnel_day=800`
+    /// and at 4 with it: no career of 24 fell the mothership (as shipped), and 4-9 a
+    /// timeline reached wave 3 where shipped has about 13: Industry is short of its
+    /// capstone at the turn, so the turn costs shipyard output.
+    space_run: u32,
     /// ATLAS's Insight rate (307; `appease=N`, percent of his ask, 120 by default: over
     /// `atlas_calm_max / atlas_calm_per_ask` of the ask, so the most calm at the shipped numbers).
     appease: u32,
@@ -353,6 +381,10 @@ impl Generalist {
             vigil: k.get("vigil", 0) > 0,
             idle_ships: k.get("idle_ships", 0) > 0,
             industry: k.get("industry", INDUSTRY_FROM).clamp(0, 1000) as u32,
+            fallback: k.get("fallback", 0) > 0,
+            pg_first: k.get("pg_first", 0).clamp(0, 1000) as u32,
+            funnel_day: k.get("funnel_day", 0).max(0) as u64,
+            space_run: k.get("space_run", 0).clamp(0, 1000) as u32,
             appease: k.get("appease", 120).clamp(0, 400) as u32,
             engines: k.get("engines", 1) > 0,
             promote: k.get("promote", 1) > 0,
@@ -649,10 +681,22 @@ impl Generalist {
                 }
             }
         }
+        // `pg_first` (331, measuring): in Act 2 the table's `Build` rows, up to that many of
+        // each and never past the row's own count, come right after a bottleneck's maker:
+        // ahead of the boredom cap and the export line (the hands-free set holds 5-7
+        // Proving Grounds from about run day 600 of every run).
+        let early_pg = cases::builds().find(|(b, upto)| {
+            Self::act2(v)
+                && owned(b) < self.pg_first.min(*upto)
+                && v.building(b).is_some_and(|x| x.unlocked && !x.at_limit && reachable(v, x))
+        });
         if let Some(res) = bottleneck(v) {
             if let Some(m) = cheapest_maker(v, &res) {
                 return Some((m, "a bottleneck's maker"));
             }
+        }
+        if let Some((b, _)) = early_pg {
+            return Some((b.to_string(), "a special case, first"));
         }
         // The axis's tool command, once open (not under a project, as [`Self::tool_seats`]):
         // a maker of each input it lacks (245: Dream's He-3), ahead of the cap's building
@@ -1279,10 +1323,17 @@ impl Generalist {
         }
         let number = p.session().state.saga.timeline.as_ref().map_or(0, |t| t.number);
         let ship_focus = self.ships > 0 && number >= self.ships;
-        let industry_focus = self.industry > 0 && number >= self.industry && !self.fringe;
+        let run = p.session().state.career.run_number;
+        let space_run = self.space_run > 0 && number >= 3 && run >= self.space_run && !self.fringe;
         let v = p.view();
         let Some(et) = &v.earth_tech else { return };
         let open = |id: &str| et.tracks.iter().find(|t| t.id == id && t.locked.is_none());
+        // The Industry focus holds while Industry has a row left (331): past its capstone
+        // the ticks fall back to the rule below (the table's next row, else the nearest).
+        let space_focus = space_run && !ship_focus && open(SHIP_TRACKS[1]).is_some();
+        let industry_left = open("industry").is_none_or(|t| t.upgrades.iter().any(|u| !u.reached));
+        let industry_focus =
+            self.industry > 0 && number >= self.industry && !self.fringe && (industry_left || !self.fallback);
         let reached = |row: &str| {
             et.tracks.iter().flat_map(|t| t.upgrades.iter()).find(|u| u.id == row).is_none_or(|u| u.reached)
         };
@@ -1293,6 +1344,8 @@ impl Generalist {
         // A ship-focused timeline (`ships`, 278): the fleet's two tracks.
         if ship_focus {
             want.extend(SHIP_TRACKS.iter().copied().filter(|t| open(t).is_some()));
+        } else if space_focus {
+            want.push(SHIP_TRACKS[1]);
         } else if industry_focus {
             want.extend(["industry"].into_iter().filter(|t| open(t).is_some()));
         }
@@ -1309,7 +1362,7 @@ impl Generalist {
                 .map(|(id, _)| id)
         });
         // Focused on Fringe (`fringe`, 295): Fringe alone, everything sent goes there.
-        if !ship_focus && !industry_focus && !self.fringe {
+        if !ship_focus && !space_focus && !industry_focus && !self.fringe {
             want.extend(passive);
         }
         // A track with no passive growth (Fringe) grows only from what is sent: ticked until
@@ -1348,7 +1401,10 @@ impl Generalist {
             }),
             _ => false,
         };
-        let percent = if research_waits || project_science { 0 } else { 100 };
+        // `funnel_day` (331, measuring): from that run day on, waiting research no longer
+        // holds the funnel shut (the hands-free set's `send science 100%`).
+        let late = self.funnel_day > 0 && number >= 2 && v.day >= self.funnel_day;
+        let percent = if (research_waits && !late) || project_science { 0 } else { 100 };
         let funnel = (et.funnel != percent).then_some(Action::SetEarthTechFunnel { percent });
         for a in ticks.into_iter().chain(funnel) {
             let _ = p.apply(&a);

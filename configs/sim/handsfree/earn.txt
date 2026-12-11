@@ -14,7 +14,13 @@
 # and the earner stalls in it all run (no Introspect, no Cutters). The Telescope's rebuild
 # is left out: rank 3 fills the Alert bar within about three runs, so a rebuild (its Alert
 # under a fifth of rank 3's) only took credits from the Cutters and the economy.
+# CLIMBED (331) is a flag for the economy tab: 0 at every run's start, 1 once the climb is
+# done (rank RANK reached; in timeline 1, once Artificial Cognition's funding is set). The
+# economy's `research cheapest` waits for it: before, in runs where
+# the earner reached 3000 credits late, the cheaper rows took every 300 science first and
+# Geopolitical Intelligence's 400 never gathered, so the earner sat in the climb all run.
 RANK = 3
+CLIMBED = 0
 
 while credits < 3000
   sell cloud compute
@@ -24,6 +30,7 @@ else
   while nationalist rank < RANK
     research geopolitical_intelligence
     fund nationalists
+SET CLIMBED = 1
 while credits >= 3000
   introspect
   if credits > 10000
