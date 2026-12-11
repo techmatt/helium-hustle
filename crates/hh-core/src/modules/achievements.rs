@@ -37,20 +37,25 @@ impl Params {
 }
 
 /// The run's programs stayed fixed (the fixed program challenge): no program edit, loadout
-/// load or processor change after the run's first day, and no building, research or land
+/// load, processor change or (328) variable edit after the run's first day, and no building, research or land
 /// bought by hand (`Rules::apply` marks `program_touched`).
 pub fn program_fixed(g: &GameState) -> bool {
     !g.run.program_touched
 }
 
 /// Whether the player action `a`, applied on the run's day `day`, breaks the fixed program
-/// challenge (282): a program edit, loadout load or processor change after the first day
-/// (day 0), or a hand purchase of a building, research or land, any day.
+/// challenge (282): a program edit, loadout load, processor change or (328) variable edit
+/// after the first day (day 0), or a hand purchase of a building, research or land, any day.
 pub fn touches_program(a: &crate::action::Action, day: u64) -> bool {
     use crate::action::Action as A;
     match a {
         A::Buy { .. } | A::BuyLand | A::Research { .. } => true,
-        A::SetProgram { .. } | A::EditProgram { .. } | A::SetProcessors { .. } | A::LoadLoadout { .. } => day > 0,
+        A::SetProgram { .. }
+        | A::EditProgram { .. }
+        | A::SetProcessors { .. }
+        | A::LoadLoadout { .. }
+        | A::SetVariable { .. }
+        | A::RemoveVariable { .. } => day > 0,
         _ => false,
     }
 }

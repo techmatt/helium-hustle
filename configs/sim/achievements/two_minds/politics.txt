@@ -1,0 +1,32 @@
+# Politics (Program D): Two Minds (rank 5, score 510, on two axes in one run) and Conscience
+# Vote (all three rank-5 projects in one timeline).
+# Only Fund commands move a score: each Fund adds 1 (+20% with the axis's Cortex talent) and
+# takes 0.5 from both other axes. Funding two axes in turn nets each about +0.7 a pair, so
+# rank 5 on both takes ~1460 Funds in one run; one axis alone gets there in ~425.
+# Even runs fund Nationalist and Rationalist together (Two Minds; it opens their projects).
+# Odd runs fund Humanist alone: its rank 5 comes early, and the AI Consciousness Act, which
+# needs 1000 circuits and 1000 He-3, gets the rest of the run to fill.
+# It runs on the extra Data Centers' processors (the economy hands them over), never the
+# earner's. Below the cash floor it sells compute instead: the floor sits above the earner's
+# 3000 so the earner's Introspect still runs.
+CASH_FLOOR = 3500
+BATCH = 10
+# Past this rank an axis stops being funded (one rank of margin over the bar's 5), which
+# leaves energy and credits for the projects.
+GOAL_RANK = 6
+research geopolitical_intelligence
+while credits < CASH_FLOOR
+  sell cloud compute
+if run number % 2 = 0
+  if nationalist rank < GOAL_RANK
+    BATCH x fund nationalists
+  if rationalist rank < GOAL_RANK
+    BATCH x fund rationalists
+else
+  if humanist rank < GOAL_RANK
+    BATCH x fund humanists
+# A rank-5 project opens once its axis has a best rank of 5 this timeline and takes funds
+# only while that axis's rank is 2 or more; until then its line fails (a step, no harm).
+fund power_exchange all
+fund ai_consciousness all
+fund research_archive all

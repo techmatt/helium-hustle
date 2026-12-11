@@ -274,6 +274,18 @@ pub fn program_text(entries_json: &str) -> Result<String, JsValue> {
     Ok(hh_core::program_text::to_text(&entries))
 }
 
+/// (328) A program's lines as the text editor's text with their variables' header lines
+/// (`RESERVE = 3000`) first, from the table (a JSON object, name to initial value:
+/// `hh_core::program_text::to_text_with`).
+#[wasm_bindgen]
+pub fn program_text_with(entries_json: &str, variables_json: &str) -> Result<String, JsValue> {
+    let entries: Vec<hh_core::state::Entry> =
+        serde_json::from_str(entries_json).map_err(|e| err(format!("bad entries JSON: {e}")))?;
+    let table: std::collections::BTreeMap<String, hh_core::Fx> =
+        serde_json::from_str(variables_json).map_err(|e| err(format!("bad variables JSON: {e}")))?;
+    Ok(hh_core::program_text::to_text_with(&entries, &table))
+}
+
 /// Reads the text editor's text for the state's run: `{"entries": [...],
 /// "lines": [{"entry", "status", "reason"}]}`, one `lines` item per text
 /// line (`hh_core::program_text::parse`).

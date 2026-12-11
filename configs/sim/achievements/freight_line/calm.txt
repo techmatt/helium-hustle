@@ -1,0 +1,10 @@
+# Calmer (Program D: the extra Data Centers' processors, which the economy assigns here).
+# Endless Run's: a run ends only when boredom reaches its cap, so Dream whenever boredom is
+# over CALM% of the cap; spare steps fund Humanists (each rank makes every Dream stronger).
+# A tab of its own: a `while` whose body is still locked (Dream before Daydreaming is
+# researched) idles on the spot, and in the earner or shipper that would stall them.
+CALM = 10
+
+while boredom > CALM%
+  dream
+fund humanists

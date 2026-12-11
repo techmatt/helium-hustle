@@ -1,0 +1,18 @@
+# Earner (Program B): the shipped earner, its 3000 mark named. Sell compute up to RESERVE; in
+# timeline 1 fund Artificial Cognition (its completion opens the fleet) from credits past
+# SPARE only; then Introspect, funding Cutters past 10,000 credits.
+RESERVE = 3000
+SPARE = 6000
+
+while credits < RESERVE
+  sell cloud compute
+# funded at full rate whenever open, Artificial Cognition took every credit and the runs
+# after the driver opened starved at ~1,400 days
+if timeline = 1 and credits > SPARE
+  fund artificial_cognition all
+else
+  fund artificial_cognition 0
+while credits >= RESERVE
+  introspect
+  if credits > 10000
+    fund ship_cutter all

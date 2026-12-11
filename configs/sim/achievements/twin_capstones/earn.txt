@@ -1,0 +1,17 @@
+# Earner (Program B, every processor but the economy's and the shipper's). Energy is the
+# run's scarce good: compute and Introspect burn 2 a go, and a stock held at 0 starves the
+# smelter (25 to build), the Data Center's processor and the Proving Grounds (100 to build).
+# So the earner spends only the energy above ENERGY_KEEP, half on credits and half on
+# Insight (the Cortex's points: longer runs, more processors, each run's opening goods).
+# Below the mark it idles, which pays 1 credit and burns nothing. The economy raises
+# ENERGY_KEEP once batteries can hold a Proving Grounds' 100.
+ENERGY_KEEP = 30
+
+while energy > ENERGY_KEEP
+  sell cloud compute
+  introspect
+while energy <= ENERGY_KEEP
+  idle
+# In timeline 1, Artificial Cognition (its completion opens the fleet, 317).
+if timeline = 1
+  fund artificial_cognition all

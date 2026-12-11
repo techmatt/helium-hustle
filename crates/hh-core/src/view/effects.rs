@@ -623,7 +623,7 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
             )),
             ProjectReward::Modifier { key, value } => out.extend(modifier(key, *value)),
             // A flag's reward says what it gives in its own words (`text`): prose.
-            ProjectReward::Flag { text, flag } => {
+            ProjectReward::Flag { text, flag } | ProjectReward::CareerFlag { text, flag } => {
                 let opens = opened_by_flag(flag);
                 if opens.is_empty() {
                     out.push(group("Gives", vec![EffectItem::name(text)]));

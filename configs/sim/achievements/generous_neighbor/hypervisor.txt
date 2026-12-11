@@ -1,0 +1,18 @@
+@startup
+# Generous Neighbor set: give ATLAS 750 Insight in one run (and make 1,850 for Deep Thought).
+# Hypervisor: reloaded into Program A at every run's start. It loads the Cortex setup, sets
+# Focus and chains the earner (B), the shipper (C) and the economy (A); A and C keep one
+# processor each, B (Introspect) takes the rest.
+# The setup is the shipped one with Introspect's +25% Insight (logic-introspect#0, behind
+# logic-rational) moved up to fifth. Not earlier: without serenity-cap's boredom cap the
+# early runs end near day 780, before the earner reaches its 3000 credits, so they make no
+# Insight and never earn the next point.
+@cortex logic-root, serenity-cap, logistics-head, logic-rational, logic-introspect#0, logistics-steady, rhetoric-income, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-science, vigilance-nationalist, vigilance-titanium, serenity-humanist
+load cortex hypervisor
+focus industry
+load earn into 2
+load ship into 3
+assign processors 1 1
+assign processors 3 1
+assign processors 2 all
+load economy into 1

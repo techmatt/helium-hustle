@@ -1,0 +1,23 @@
+# Earner (Program B, every processor but the economy's and the shipper's), for Lean Fleet:
+# win wave 3 with a fleet that cost at most 220,000 ship points as it met wave 1. The cost is
+# each ship's battle `cost` (configs/battle.json) summed over the ships that met wave 1,
+# Earth's yards' ships too: about 550 a point of strength (Picket and Cutter 635). Ship
+# tech is not in it, nor ships that join after wave 1, but Earth's yards add only about a
+# ship a year by then, and a program's ship (24,000-48,000 credits) does not finish in the
+# two years from wave 1 to wave 3. So the bar is strength a point at wave 1, and intel.
+# The shipped earner less its Cutters: they put the fleet at ~240,000 points, over the bar,
+# and their credits are worth more as Introspect (Cortex points: vigilance-intel and
+# vigilance-x come sooner). Nationalists to RANK as shipped: Earth's Alert, so Earth's yards
+# build the fleet; RANK 2 and 3 played alike here.
+RANK = 3
+
+while credits < 3000
+  sell cloud compute
+if timeline = 1
+  fund artificial_cognition all
+else
+  while nationalist rank < RANK
+    research geopolitical_intelligence
+    fund nationalists
+while credits >= 3000
+  introspect

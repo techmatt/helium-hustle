@@ -1,0 +1,41 @@
+# Economy (Program A, one processor): the shipped set's power, mining chain and He-3 pad,
+# then Earth Tech first. Proving Grounds (1 Earth Tech a day for 3 energy) are the cheapest
+# Earth Tech there is, so every run builds GROUNDS_MAX of them. Not more: each takes 8 land,
+# and past ~120 land owned ATLAS notices the run; his grid drain (up to 80% of the panels'
+# energy, fading 10% a year) then starved every other run. 6 made ~13,500 Earth Tech a run,
+# 7 and 20 less. Past FUNNEL_FROM run days all science goes to Earth too.
+GROUNDS_MAX = 6
+FUNNEL_FROM = 600
+
+# Opening: three panels before anything that burns energy (one runs only the Data Center).
+while solar_panel owned < 3
+  3x buy titanium
+  build solar_panel
+# The earner spends the energy past ENERGY_KEEP, so the day's net reads near 0 while
+# power is to spare: a panel whenever affordable (titanium's cap is the real limit).
+if energy per day < 6
+  build solar_panel
+build smelter up to 1
+build battery up to 2
+build launch_pad up to 1
+set pads he3 up to 1
+build fabricator up to 1
+build research_lab up to 2
+research proving_grounds_charter
+if run day > 250
+  research cheapest
+build refinery up to 1
+build excavator up to 4
+build recreation_dome up to 5
+build storage_depot up to 4
+if free land < 9
+  buy land
+# Grounds only once two batteries hold 200: the earner then keeps 110 back (a Grounds
+# costs 100 energy to build), and a net not below 0 means the panels cover every upkeep.
+# A Grounds built sooner took the land and power the opening still needed.
+if battery owned > 1
+  SET ENERGY_KEEP = 110
+  if energy >= 100 and energy per day >= 0
+    build proving_grounds up to GROUNDS_MAX
+if run day > FUNNEL_FROM
+  send science 100

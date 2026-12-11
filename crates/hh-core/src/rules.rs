@@ -158,6 +158,8 @@ impl Rules {
                 programs::edit_program(self, &mut h, *program, entries, from)
             }
             Action::SetProcessors { program, processors } => programs::set_processors(&mut h, *program, *processors),
+            Action::SetVariable { name, value } => programs::variables::set_variable(self, &mut h, name, *value),
+            Action::RemoveVariable { name } => programs::variables::remove_variable(&mut h, name),
             Action::SaveLoadout { program, slot, name } => programs::save_loadout(self, &mut h, *program, *slot, name),
             Action::LoadLoadout { loadout, program } => programs::load_loadout(self, &mut h, *loadout, *program),
             Action::RenameLoadout { loadout, name } => programs::rename_loadout(self, &mut h, *loadout, name),

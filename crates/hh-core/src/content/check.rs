@@ -400,7 +400,7 @@ impl Content {
         let mut set: BTreeSet<&str> = BTreeSet::new();
         for p in &self.projects {
             for reward in &p.rewards {
-                if let ProjectReward::Flag { flag, .. } = reward {
+                if let ProjectReward::Flag { flag, .. } | ProjectReward::CareerFlag { flag, .. } = reward {
                     set.insert(flag);
                 }
             }

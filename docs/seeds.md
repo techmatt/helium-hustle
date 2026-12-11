@@ -126,4 +126,14 @@ this branch and on main at c7317fa0ed; its tuning reused spent 4819-4842).
 `--spec handsoff`) and `handsfree --timelines 8`, on this branch and skilled on main at
 25df4a736f; its tuning reused spent 4819-4842).
 
-Next free: 4891
+4891-4906 (328's fresh read on revision 124: every achievement program set under
+`configs/sim/achievements/` and the shipped hands-free set, `handsfree --timelines 3`, then
+the third wave's new and rewritten sets on the same seeds, fresh to them; its tuning reused
+spent 4787-4800).
+
+4907-4930 (328's hands-free read, amendment 11731: the shipped set playing Nationalist rank 3
+in Act 2 against main at 25df4a736f and 327's set, `handsfree --timelines 8`, 24 careers;
+its tuning reused spent 4787-4800; then the battle-entry sets `iron_wall`, `overwhelming_force`
+and `lean_fleet` on the same seeds, fresh to them).
+
+Next free: 4931

@@ -1,0 +1,19 @@
+# Shipper (Program C, every processor the others don't hold), for Arbitrageur: a run-year
+# whose launches pay 20,000 with the speculators taking under 6% of it. Their take is what
+# a good's pool suppresses: a launch adds its pay x (clean demand / demand - 1). Pools fill
+# only at a burst and the economy's Arbitrage Engines drain each one 5 a day, which keeps
+# the take small on its own (no engine: never earned; one: earned). This tab's part is the
+# 20,000: a good launches only at MIN_DEMAND or more, so each launch pays well and leaves
+# its market time to recover from the last one's saturation.
+MIN_DEMAND = 40
+
+assign processors 3 all
+3x load launch pads
+# Before the first speculator there is no take, and no demand shows until Market Awareness
+# (which needs them): launch freely until then.
+if speculators < 1 or helium-3 demand >= MIN_DEMAND
+  launch pads he3
+if speculators < 1 or circuit boards demand >= MIN_DEMAND
+  launch pads circuits
+if launch_pad owned > 0 and propellant < 25
+  5x buy propellant

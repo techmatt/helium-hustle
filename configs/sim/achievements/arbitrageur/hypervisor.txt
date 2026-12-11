@@ -1,0 +1,19 @@
+@startup
+# Hypervisor for Arbitrageur (a run-year of 20,000 launch pay, the speculators' take
+# under 6%), as Freight Line's, whose freight economy this set reuses. The shipped
+# hypervisor with three changes:
+# - processors: the economy (A) gets two (its list is long), the earner (B) one, and the
+#   shipper (C) the rest: filling a pad takes 15-20 Loads and a launch's propellant 20 buys;
+# - the Cortex takes Head start (100 of every good at each run's start) and sale prices
+#   before the Nationalist line (this set ships; it doesn't fight);
+# - Focus is Aerospace, the freight track: Lava-Tube Vault (row 1), Mass Driver (row 2),
+#   Momentum Tether (row 3, half a launch's propellant).
+@cortex logic-root, logistics-head, serenity-cap, rhetoric-income, rhetoric-prices, logistics-steady, vigilance-nationalist, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-cloud, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
+load cortex hypervisor
+focus aerospace
+load earn into 2
+load ship into 3
+assign processors 1 2
+assign processors 2 1
+assign processors 3 all
+load economy into 1

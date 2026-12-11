@@ -81,7 +81,12 @@ fn a_bootstrap_program_does_each_job_once_then_is_done_while_it_loops() {
         ..CortexSetup::default()
     };
     let saved = vec![Entry::command("idle", 1)];
-    g.career.library.push(Loadout { name: "Late".into(), entries: saved.clone(), cortex: Some(setup) });
+    g.career.library.push(Loadout {
+        name: "Late".into(),
+        entries: saved.clone(),
+        cortex: Some(setup),
+        variables: Default::default(),
+    });
     // The row the pick names, reached; an open track to focus.
     cheat(&r, &mut g, Cheat::EarthTechRow { upgrade: "fringe_first".into() });
     let track = crate::content::content()
@@ -285,8 +290,12 @@ fn load_cortex_and_pick_read_as_a_player_types_them() {
 fn load_cortex_finds_the_named_program_with_a_setup() {
     let r = rules();
     let mut g = booted(&r);
-    let saved =
-        |cortex| crate::state::Loadout { name: "Main".into(), entries: vec![Entry::command("idle", 1)], cortex };
+    let saved = |cortex| crate::state::Loadout {
+        name: "Main".into(),
+        entries: vec![Entry::command("idle", 1)],
+        cortex,
+        variables: Default::default(),
+    };
     g.career.library = vec![saved(None), saved(Some(Default::default()))];
     g.career.flags.insert(crate::modules::cortex::UNLOCK_FLAG.into());
     let lines = vec![act(Verb::LoadCortex, Some("Main"), None, None)];

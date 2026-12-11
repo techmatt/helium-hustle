@@ -28,6 +28,9 @@ pub struct ProgramView {
     pub shorts: Vec<Option<ShortView>>,
     /// Per line, an `if` line's condition as it reads now.
     pub conditions: Vec<Option<ConditionView>>,
+    /// (328) Per line, its text as the Text mode writes it, for a line naming a program
+    /// variable (Blocks shows it read-only); `None` for any other line.
+    pub texts: Vec<Option<String>>,
     /// Per line, why it won't run yet this run (`programs::locked`): kept,
     /// and skipped free when run (an `if` with its body).
     pub locked: Vec<Option<String>>,
@@ -75,7 +78,8 @@ fn line_name(e: &Entry) -> String {
     let t = match &e.op {
         Op::Command { command, .. } => return name(command),
         Op::Build { building, .. } => return format!("Build {}", name(building)),
-        op => crate::program_text::op_text(op),
+        // 328: a variable standing for the line's number by its name.
+        _ => crate::program_text::entry_text(e),
     };
     let mut c = t.chars();
     c.next().map(|f| f.to_uppercase().chain(c).collect()).unwrap_or_default()
@@ -185,6 +189,15 @@ pub struct ClauseView {
     pub holds: bool,
 }
 
+/// (328) A program variable: its name, initial value (the table's) and current value (the
+/// run's).
+#[derive(Debug, Clone, Serialize)]
+pub struct VariableView {
+    pub name: String,
+    pub initial: Fx,
+    pub current: Fx,
+}
+
 /// A reading a condition may use now, with its display label.
 #[derive(Debug, Clone, Serialize)]
 pub struct ReadingView {
@@ -246,6 +259,11 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
                     Op::If { when } | Op::While { when } => Some(condition_view(r, g, when)),
                     _ => None,
                 })
+                .collect(),
+            texts: p
+                .entries
+                .iter()
+                .map(|e| (!e.variables().is_empty()).then(|| crate::program_text::entry_text(e)))
                 .collect(),
             locked: p.entries.iter().map(|e| programs::locked(r, g, e)).collect(),
             errors: p

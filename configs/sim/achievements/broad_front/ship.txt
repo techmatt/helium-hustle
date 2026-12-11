@@ -1,0 +1,44 @@
+# Shipper and steering (Program C, one processor). What a run sends to Earth (Active) goes
+# only to the ticked track, so the tracks take turns by calendar year, each window sized to
+# what its track lacks by 2150 after passive growth (~16,800 by then on each passive track):
+# Fringe first and longest (no passive growth at all until its Institute, the first row's
+# pick), then Society (its fifth upgrade sits in row 6), then Industry and Aerospace. Past
+# 2150 the entry is closed, so the rest goes toward Twin Capstones (two tracks' last rows,
+# 100,000 each): Industry from AFTER_FROM, then Aerospace from SPACE_AGAIN_FROM. The windows suit a later timeline (from 2100; timeline 1
+# starts in 2120 and opens Fringe only in 2140).
+SOCIETY_FROM = 2122
+INDUSTRY_FROM = 2136
+SPACE_FROM = 2141
+AFTER_FROM = 2151
+SPACE_AGAIN_FROM = 2173
+INSTITUTE_FROM = 1000
+INSTITUTE_RATE = 5
+INSTITUTE_FUNNEL = 1800
+
+load pads he3
+launch pads he3
+if launch_pad owned > 0 and propellant < 20
+  20x buy propellant
+# The Fringe Institute: 0.92 Fringe a day, the gaps' days too. Fringe's first row comes in
+# a later timeline's first run, so the second run pays it (a timeline project: progress
+# outlasts a run). It wants 800 science, and the funnel at 100% leaves none, so that run
+# holds the funnel back to INSTITUTE_FUNNEL days. The draw waits (INSTITUTE_FROM) for the
+# base and the Dream research, and stays slow: drawn from day 300-600 it took the science
+# Daydreaming needed and the run, without Dreams, ended at ~2,100 days instead of ~4,800.
+pick fringe_institute_charter
+if run number = 2 and timeline > 1
+  SET FUNNEL_FROM = INSTITUTE_FUNNEL
+  if run day > INSTITUTE_FROM
+    fund fringe_institute INSTITUTE_RATE
+if year < SOCIETY_FROM
+  focus fringe
+if year >= SOCIETY_FROM and year < INDUSTRY_FROM
+  focus society
+if year >= INDUSTRY_FROM and year < SPACE_FROM
+  focus industry
+if year >= SPACE_FROM and year < AFTER_FROM
+  focus space
+if year >= AFTER_FROM and year < SPACE_AGAIN_FROM
+  focus industry
+if year >= SPACE_AGAIN_FROM
+  focus space

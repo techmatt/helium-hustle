@@ -1,0 +1,16 @@
+# Shipper and steering (Program C, one processor). Twin Capstones wants the last upgrade of
+# two tracks in one timeline. Industry and Aerospace grow on their own as well (passive
+# growth), so everything a run sends to Earth goes to Industry until SWITCH_YEAR, then to
+# Aerospace. The set is Broad Front's (same economy and earner) with its steering cut to two
+# windows; the capstones land in the timeline's last run, around 2199, so this is a
+# timeline-2-or-later entry (timeline 1 starts in 2120).
+SWITCH_YEAR = 2150
+
+load pads he3
+launch pads he3
+if launch_pad owned > 0 and propellant < 20
+  20x buy propellant
+if year < SWITCH_YEAR
+  focus industry
+else
+  focus space

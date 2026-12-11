@@ -1,0 +1,50 @@
+# Economy (Program A, one processor): the Endless Run economy (long runs: no Proving Grounds
+# once the driver is up, extra Data Centers for the calmer), plus the Mass Driver.
+# Before the driver: SHARE% of science goes to Earth Tech (Focus is on Aerospace) and up to
+# GROUNDS Proving Grounds add a point a day each, pushing Aerospace to row 2.
+# With the driver: the funnel closes, the Grounds stop (3 energy a day each), up to SEGMENTS
+# segments are built, and four Batteries hold 300 energy, room for a launch's 200.
+# Energy is what bounds the driver: commands and Dreams spend whatever is stored, so a full
+# driver (He-3 sits at its cap) waits days for 200 spare. Holding the earner and the Humanist
+# funding under 70% of the cap, or buying panels up to 12 energy a day instead of 6, moved
+# nothing on the tuning seeds, so neither is here.
+SHARE = 50
+GROUNDS = 3
+SEGMENTS = 2
+
+if energy per day < 6
+  build solar_panel
+build smelter up to 1
+build launch_pad up to 1
+set pads he3 up to 1
+build fabricator up to 1
+build research_lab up to 2
+if run day > 250
+  research cheapest
+build battery up to 2
+build refinery up to 1
+build excavator up to 4
+build storage_depot up to 4
+# the driver: a locked line (passed over free) until Aerospace row 2 opens it. After the
+# base, as its 300 credits, 40 titanium and 30 circuits (a Depot's cap) bought at day ~250
+# starved the excavators.
+build mass_driver up to SEGMENTS
+if mass_driver owned = 0
+  send science SHARE
+  research proving_grounds_charter
+  if energy per day > 6
+    build proving_grounds up to GROUNDS
+else
+  send science 0
+  run proving_grounds 0
+  build battery up to 4
+build recreation_dome up to 5
+# the extras only while power is spare: a short grid stalls the whole base
+if energy per day > 6
+  build data_center up to 5
+  build refinery up to 3
+  build excavator up to 8
+# a new Data Center's processor starts unassigned: it goes to the calmer
+assign processors 4 all
+if free land < 3
+  buy land

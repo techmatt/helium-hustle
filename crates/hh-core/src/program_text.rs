@@ -5,17 +5,75 @@
 //! and takes the aliases listed there; writing gives one canonical form, so
 //! text read from `to_text` reads back to the same lines.
 
+use std::collections::BTreeMap;
+
 use serde::Serialize;
 
 use crate::content::content;
 use crate::fx::Fx;
 use crate::modules::programs;
 use crate::rules::Rules;
-use crate::state::{Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, Op, Reading, Verb};
+use crate::state::{Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, Op, Reading, SetValue, Verb};
 
 /// A program's lines as text, one a line, ending with a newline when not empty.
 pub fn to_text(entries: &[Entry]) -> String {
-    entries.iter().map(|e| format!("{}{}\n", "  ".repeat(e.depth as usize), op_text(&e.op))).collect()
+    entries.iter().map(|e| format!("{}{}\n", "  ".repeat(e.depth as usize), entry_text(e))).collect()
+}
+
+/// (328) A program as text with its variables' header lines first (`RESERVE = 3000`, one
+/// for each variable its lines name, at its initial value in `table`), then a blank line:
+/// the Text mode's and copy/paste export's form.
+pub fn to_text_with(entries: &[Entry], table: &BTreeMap<String, Fx>) -> String {
+    let named: std::collections::BTreeSet<&str> = entries.iter().flat_map(|e| e.variables()).collect();
+    let heads: String = table
+        .iter()
+        .filter(|(n, _)| named.contains(n.as_str()))
+        .map(|(n, v)| format!("{n} = {}\n", number(*v)))
+        .collect();
+    if heads.is_empty() {
+        to_text(entries)
+    } else {
+        format!("{heads}\n{}", to_text(entries))
+    }
+}
+
+/// (328) A variable header line, `NAME = <number>`: the name and its initial value.
+pub fn header(line: &str) -> Option<(String, Fx)> {
+    let (name, v) = line.trim().split_once('=')?;
+    let name = name.trim();
+    if !crate::modules::programs::variables::well_formed(name) {
+        return None;
+    }
+    Fx::parse(v.trim()).ok().map(|v| (name.to_string(), v))
+}
+
+/// (328) A number slot's stand-in while a line naming variables is read: the k-th name
+/// marked reads as this number plus k, then goes back to its name ([`parse_line`]).
+const MARK: u32 = 4_000_000_000;
+
+/// A marked number's variable: `Some(k)` for `MARK + k` within `names`.
+fn marked(n: u32, names: &[String]) -> Option<String> {
+    n.checked_sub(MARK).and_then(|k| names.get(k as usize)).cloned()
+}
+
+/// (328) One line's text, without its indent: the instruction's, a variable standing in its
+/// number written by name.
+pub fn entry_text(e: &Entry) -> String {
+    let Some(v) = &e.var else {
+        return op_text(&e.op);
+    };
+    let mut op = e.op.clone();
+    match &mut op {
+        // `BATCH x sell cloud compute`: the name, a spaced `x`, the command.
+        Op::Command { command, .. } => return format!("{v} x {}", name_of(command)),
+        Op::Build { up_to: Some(n), .. } => *n = MARK,
+        Op::Act { amount: Some(Amount::N(n)), .. } => *n = MARK,
+        // `SET X = X + STEP`: the line's number is the step.
+        Op::Set { var: x, value: SetValue::Add(_) } => return format!("SET {x} = {x} + {v}"),
+        Op::Set { var: x, value: SetValue::Sub(_) } => return format!("SET {x} = {x} - {v}"),
+        _ => return op_text(&e.op),
+    }
+    op_text(&op).replace(&MARK.to_string(), v)
 }
 
 /// A content row's name as text: its display name, lowercase.
@@ -81,6 +139,7 @@ fn reading_text(r: &Reading) -> String {
         Reading::AtlasAsk => "atlas ask".to_string(),
         Reading::AtlasNext { action } => format!("atlas next {}", action.replace('_', " ")),
         Reading::BurstTarget { good } => format!("burst target {}", name_of(good)),
+        Reading::Variable { name } => name.clone(),
     }
 }
 
@@ -90,8 +149,21 @@ fn clause_text(c: &Clause) -> String {
     } else {
         ""
     };
-    let m = c.modulo.map(|m| format!(" % {m}")).unwrap_or_default();
-    format!("{}{m} {} {}{pct}", reading_text(&c.reading), c.cmp.symbol(), number(c.value))
+    let m =
+        c.modulo_var.clone().or_else(|| c.modulo.map(|m| m.to_string())).map(|m| format!(" % {m}")).unwrap_or_default();
+    let v = c.var.clone().unwrap_or_else(|| number(c.value));
+    format!("{}{m} {} {v}{pct}", reading_text(&c.reading), c.cmp.symbol())
+}
+
+/// (328) A `SET` line's right side.
+fn set_text(var: &str, value: &SetValue) -> String {
+    match value {
+        SetValue::Number(v) => number(*v),
+        SetValue::Reading(r @ Reading::Percent { .. }) => format!("{}%", reading_text(r)),
+        SetValue::Reading(r) => reading_text(r),
+        SetValue::Add(v) => format!("{var} + {}", number(*v)),
+        SetValue::Sub(v) => format!("{var} - {}", number(*v)),
+    }
 }
 
 /// One line's text, without its indent.
@@ -173,6 +245,7 @@ pub fn op_text(op: &Op) -> String {
                 },
             }
         }
+        Op::Set { var, value } => format!("SET {var} = {}", set_text(var, value)),
         Op::Note { text } => {
             if text.is_empty() {
                 "#".to_string()
@@ -390,23 +463,43 @@ fn clause_rest(words: &[&str], at: usize, cmp: Cmp, what: &str) -> Result<Clause
         raw.pop();
     }
     let value = Fx::parse(&raw).map_err(|_| format!("{raw:?} isn't a number"))?;
-    if what == "alert level" {
-        return Ok(Clause::new(Reading::AlertLevel, cmp, value));
+    if what.is_empty() {
+        return Err(format!("no reading before {}", words[at]));
     }
-    let reading = match COUNTED.iter().find(|(w, _)| *w == what) {
+    Ok(Clause::new(reading_of(&what, pct)?, cmp, value))
+}
+
+/// A reading from its words (lowercase, one space apart) and whether a `%` followed the
+/// number (or, on a `SET` line, the reading).
+/// (328) `words` (lowercase) read as a reading on a condition's left: a variable may not
+/// take such a name (`variables::not_a_game_word`).
+pub(crate) fn reads_as_reading(words: &str) -> bool {
+    reading_of(words, false).is_ok()
+}
+
+fn reading_of(what: &str, pct: bool) -> Result<Reading, String> {
+    if what == "alert level" {
+        return Ok(Reading::AlertLevel);
+    }
+    // 328: a variable's mark (`parse_line`): its name comes back after.
+    if what.parse::<u32>().is_ok_and(|n| n >= MARK) {
+        if pct {
+            return Err("a variable is a number, not a percent".to_string());
+        }
+        return Ok(Reading::Variable { name: what.to_string() });
+    }
+    Ok(match COUNTED.iter().find(|(w, _)| *w == what) {
         Some((w, _)) if pct => return Err(format!("{w} is a count, not a percent")),
         Some((_, r)) => r.clone(),
-        None if what.is_empty() => return Err(format!("no reading before {}", words[at])),
-        None => match named_reading(&what) {
+        None => match named_reading(what) {
             // A good's demand is a percent, its `%` optional (292).
             Some(Ok(r @ Reading::Demand { .. })) => r,
             Some(_) if pct => return Err(format!("{what} is not a percent")),
             Some(r) => r?,
-            None if pct => Reading::Percent { resource: resource(&what)? },
-            None => Reading::Amount { resource: resource(&what)? },
+            None if pct => Reading::Percent { resource: resource(what)? },
+            None => Reading::Amount { resource: resource(what)? },
         },
-    };
-    Ok(Clause::new(reading, cmp, value))
+    })
 }
 
 /// The words of a line, lowercase, with comparison signs spaced out.
@@ -486,9 +579,251 @@ fn load_program(line: &str) -> Result<Option<Op>, String> {
     Ok(Some(Op::Act { verb: Verb::LoadProgram, target: Some(name.to_string()), tab: Some(t), amount: None }))
 }
 
-/// One line (its text without indent, not blank, not a `#` note) as an
-/// instruction; `Err` says why it doesn't read.
+/// One line (its text without indent, not blank, not a `#` note) as an instruction with
+/// no variable for its own number (a condition's variables are in the `Op`); `Err` says why
+/// it doesn't read. A line with one: [`parse_line`].
 pub fn parse_op(line: &str) -> Result<Op, String> {
+    match parse_line(line)? {
+        (op, None) => Ok(op),
+        (_, Some(v)) => Err(format!("{v} stands for the line's number: read it with its variable (parse_line)")),
+    }
+}
+
+/// (328) One line as an instruction and the variable standing in its own number, if one
+/// does (`Entry.var`). A name in ALL CAPS (`variables::well_formed`, not a game name) reads
+/// as a variable where a number goes, or as a condition's reading; `SET <NAME> = ...`
+/// sets one. Whether the table holds the name is `programs::check_line`'s to say.
+pub fn parse_line(line: &str) -> Result<(Op, Option<String>), String> {
+    if let Some(set) = set_line(line)? {
+        return Ok(set);
+    }
+    let plain = parse_plain(line);
+    if plain.is_ok() {
+        return plain.map(|op| (op, None));
+    }
+    // An ALL-CAPS game name (PROVING_GROUNDS) never reads as a variable: say so, rather
+    // than the parser's complaint about the word it met there.
+    let plain = plain.map_err(|e| match game_name_in_caps(line) {
+        Some(n) => format!("{e} ({n} is a name in the game, so it can't be a variable)"),
+        None => e,
+    });
+    let candidates = caps_names(line);
+    if candidates.is_empty() {
+        return plain.map(|op| (op, None));
+    }
+    // Every capital name marked first; failing that, fewer of them, most first, so a word
+    // the parser knows written in capitals (IF, ATLAS) reads as itself (at most 2^6 tries).
+    let n = candidates.len();
+    let mut masks: Vec<u32> = if n <= 6 { (1..1u32 << n).collect() } else { vec![u32::MAX] };
+    masks.sort_by_key(|m| (std::cmp::Reverse(m.count_ones()), std::cmp::Reverse(*m)));
+    let mut first_err = None;
+    for mask in masks {
+        let only: Vec<&str> =
+            candidates.iter().enumerate().filter(|(k, _)| mask >> k & 1 == 1).map(|(_, c)| c.as_str()).collect();
+        let (text, names) = mark_names(line, &only);
+        match parse_plain(&text).and_then(|op| unmark(op, &names)) {
+            Ok(read) => return Ok(read),
+            Err(e) => {
+                first_err.get_or_insert_with(|| named(&e, &names));
+            }
+        }
+    }
+    match game_name_in_caps(line) {
+        Some(_) => plain.map(|op| (op, None)),
+        None => Err(first_err.unwrap_or_default()),
+    }
+}
+
+/// An error read with marks, each mark written as its name again.
+fn named(e: &str, names: &[String]) -> String {
+    names.iter().enumerate().rev().fold(e.to_string(), |e, (k, n)| e.replace(&(MARK + k as u32).to_string(), n))
+}
+
+/// The capital names in `line` that could be variables, each once, in order.
+fn caps_names(line: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for w in line.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')) {
+        let stem = match w.strip_suffix('x') {
+            Some(s) if crate::modules::programs::variables::well_formed(s) => s,
+            _ => w,
+        };
+        if crate::modules::programs::variables::well_formed(stem)
+            && crate::modules::programs::variables::not_a_game_word(stem)
+            && !out.iter().any(|o| o == stem)
+        {
+            out.push(stem.to_string());
+        }
+    }
+    out
+}
+
+/// The first ALL-CAPS word in `line` that is a game name (a content row's id or name).
+fn game_name_in_caps(line: &str) -> Option<String> {
+    use crate::modules::programs::variables::{names_content, well_formed};
+    line.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+        .find(|w| well_formed(w) && names_content(w))
+        .map(str::to_string)
+}
+
+/// Each of the capital names `only` in `line` as its mark, `MARK + k`; `NAMEx` (a repeat
+/// count) keeps its `x`.
+fn mark_names(line: &str, only: &[&str]) -> (String, Vec<String>) {
+    let mut out = String::new();
+    let mut names: Vec<String> = Vec::new();
+    let mut word = String::new();
+    let flush = |word: &mut String, out: &mut String, names: &mut Vec<String>| {
+        let (stem, x) = match word.strip_suffix('x') {
+            Some(s) if crate::modules::programs::variables::well_formed(s) => (s.to_string(), "x"),
+            _ => (word.clone(), ""),
+        };
+        if only.contains(&stem.as_str()) {
+            let k = names.iter().position(|n| *n == stem).unwrap_or_else(|| {
+                names.push(stem.clone());
+                names.len() - 1
+            });
+            out.push_str(&(MARK + k as u32).to_string());
+            out.push_str(x);
+        } else {
+            out.push_str(word);
+        }
+        word.clear();
+    };
+    for ch in line.chars() {
+        if ch.is_ascii_alphanumeric() || ch == '_' {
+            word.push(ch);
+        } else {
+            flush(&mut word, &mut out, &mut names);
+            out.push(ch);
+        }
+    }
+    flush(&mut word, &mut out, &mut names);
+    (out, names)
+}
+
+/// A line read with its names marked, the names put back: in a condition's clauses, and
+/// the line's own number (`Entry.var`, held as 1 in the instruction).
+fn unmark(mut op: Op, names: &[String]) -> Result<(Op, Option<String>), String> {
+    let mut var = None;
+    let left = |op: &Op| format!("{} doesn't read with a variable there", op_text(op));
+    match &mut op {
+        Op::If { when } | Op::While { when } => {
+            for c in std::iter::once(&mut when.first).chain(when.rest.as_mut().map(|j| &mut j.clause)) {
+                if let Reading::Variable { name } = &mut c.reading {
+                    *name = name.parse::<u32>().ok().and_then(|n| marked(n, names)).ok_or("a bad variable")?;
+                }
+                if let Some(v) = c.modulo.and_then(|m| marked(m, names)) {
+                    c.modulo_var = Some(v);
+                    c.modulo = Some(1);
+                }
+                if c.value.floor_int() >= i64::from(MARK) && c.value == Fx::from_int(c.value.floor_int()) {
+                    if let Some(v) = u32::try_from(c.value.floor_int()).ok().and_then(|n| marked(n, names)) {
+                        c.var = Some(v);
+                        c.value = Fx::ZERO;
+                    }
+                }
+            }
+        }
+        Op::Command { count, .. } => {
+            if let Some(v) = marked(*count, names) {
+                var = Some(v);
+                *count = 1;
+            }
+        }
+        Op::Build { up_to: Some(n), .. } => {
+            if let Some(v) = marked(*n, names) {
+                var = Some(v);
+                *n = 1;
+            }
+        }
+        Op::Act { verb, amount: Some(Amount::N(n)), .. } => {
+            if let Some(v) = marked(*n, names) {
+                var = Some(v);
+                // A stand-in `set_program` takes: `send science` steps from 0.
+                *n = if *verb == Verb::SendScience { 0 } else { 1 };
+            }
+        }
+        _ => {}
+    }
+    // A mark left anywhere else: the name stood where no number goes.
+    let text = op_text(&op);
+    if names.iter().enumerate().any(|(k, _)| text.contains(&(MARK + k as u32).to_string())) {
+        return Err(left(&op).replace(&MARK.to_string(), "?"));
+    }
+    Ok((op, var))
+}
+
+/// (328) `SET <NAME> = <number | reading | NAME + N | NAME - N>`; `None` for a line of
+/// another form (`set pads ...`).
+fn set_line(line: &str) -> Result<Option<(Op, Option<String>)>, String> {
+    let body = line.trim();
+    let Some((first, rest)) = body.split_once(char::is_whitespace) else {
+        return Ok(None);
+    };
+    if !first.eq_ignore_ascii_case("set") {
+        return Ok(None);
+    }
+    let Some((name, right)) = rest.split_once('=') else {
+        return Ok(None);
+    };
+    let var = name.trim();
+    let game_name = |n: &str| format!("{n} is a name in the game, so it can't be a variable");
+    if !crate::modules::programs::variables::well_formed(var) {
+        // `set pads ...` and the like have no `=`; a lowercase name is a mistake.
+        if var.chars().any(|c| c.is_ascii_lowercase()) && !var.contains(' ') {
+            return Err(format!("{var:?}: a variable's name is in capitals ({})", var.to_uppercase()));
+        }
+        return Ok(None);
+    }
+    if !crate::modules::programs::variables::not_a_game_word(var) {
+        return Err(game_name(var));
+    }
+    let right = right.trim();
+    if right.is_empty() {
+        return Err(format!("SET {var} = what? (a number, a reading, or {var} + N)"));
+    }
+    if let Ok(v) = Fx::parse(right) {
+        return Ok(Some((Op::Set { var: var.to_string(), value: SetValue::Number(v) }, None)));
+    }
+    // `NAME + N`, `NAME - N`: only the variable itself (no general expressions); N a number
+    // or a variable (the line's own number, `Entry.var`).
+    if let Some(tail) = right.strip_prefix(var).filter(|t| t.trim_start().starts_with(['+', '-'])) {
+        let t = tail.trim_start();
+        let operand = t[1..].trim();
+        let step = crate::modules::programs::variables::well_formed(operand);
+        if step && !crate::modules::programs::variables::not_a_game_word(operand) {
+            return Err(game_name(operand));
+        }
+        let n = if step {
+            Fx::ZERO
+        } else {
+            Fx::parse(operand).map_err(|_| format!("{var} {} what? (a number or a variable)", &t[..1]))?
+        };
+        let value = if t.starts_with('+') { SetValue::Add(n) } else { SetValue::Sub(n) };
+        return Ok(Some((Op::Set { var: var.to_string(), value }, step.then(|| operand.to_string()))));
+    }
+    if right.contains(['+', '*', '/']) || right.chars().skip(1).any(|c| c == '-') && right.contains(" - ") {
+        return Err(format!("SET takes a number, a reading, or {var} + N / {var} - N: no other sums"));
+    }
+    if crate::modules::programs::variables::well_formed(right) {
+        if !crate::modules::programs::variables::not_a_game_word(right) {
+            return Err(game_name(right));
+        }
+        return Ok(Some((
+            Op::Set { var: var.to_string(), value: SetValue::Reading(Reading::Variable { name: right.to_string() }) },
+            None,
+        )));
+    }
+    let mut words = words_of(right).join(" ");
+    let pct = words.ends_with('%');
+    if pct {
+        words = words.trim_end_matches('%').trim().to_string();
+    }
+    let reading = reading_of(&words, pct)?;
+    Ok(Some((Op::Set { var: var.to_string(), value: SetValue::Reading(reading) }, None)))
+}
+
+/// One line with no variables marked: the instruction it reads as.
+fn parse_plain(line: &str) -> Result<Op, String> {
     if let Some(op) = load_program(line)? {
         return Ok(op);
     }
@@ -656,6 +991,9 @@ pub struct Parsed {
     pub entries: Vec<Entry>,
     /// One per line of the text.
     pub lines: Vec<TextLine>,
+    /// (328) The header lines' variables (`RESERVE = 3000`, before the first program line),
+    /// each with its initial value: the client sets each (`set_variable`) before the lines.
+    pub variables: Vec<(String, Fx)>,
 }
 
 fn clip(s: &str, max: usize) -> String {
@@ -665,6 +1003,37 @@ fn clip(s: &str, max: usize) -> String {
 /// Reads a program's text, each line checked as `set_program` would and
 /// for what this run has unlocked.
 pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
+    // 328: header lines first (blank lines and notes may sit among them); their variables
+    // count as in the table while the lines below are read.
+    let mut variables: Vec<(String, Fx)> = Vec::new();
+    for raw in text.split('\n') {
+        let body = raw.trim();
+        if body.is_empty() || body.starts_with('#') {
+            continue;
+        }
+        match header(body) {
+            Some((n, v)) => match variables.iter_mut().find(|(m, _)| *m == n) {
+                Some(x) => x.1 = v,
+                None => variables.push((n, v)),
+            },
+            None => break,
+        }
+    }
+    let table_before: BTreeMap<String, Fx> = g.career.variables.clone();
+    let variables_known = |n: &str| table_before.contains_key(n);
+    let with;
+    let g = if variables.is_empty() {
+        g
+    } else {
+        let mut h = g.clone();
+        for (n, v) in &variables {
+            h.career.variables.insert(n.clone(), *v);
+            h.run.variables.entry(n.clone()).or_insert(*v);
+        }
+        with = h;
+        &with
+    };
+    let mut in_head = !variables.is_empty();
     let max = r.p.programs.line_text_max;
     let mut entries: Vec<Entry> = Vec::new();
     let mut lines = Vec::new();
@@ -677,27 +1046,39 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
             lines.push(TextLine { entry: None, status: "blank", reason: None });
             continue;
         }
+        if in_head && !body.starts_with('#') {
+            match header(body) {
+                // A name the table already holds stands; a new one must be one a variable may take.
+                Some((n, _)) => {
+                    let why = (!variables_known(&n)).then(|| programs::variables::name_ok(r, &n).err()).flatten();
+                    let status = if why.is_some() { "red" } else { "header" };
+                    lines.push(TextLine { entry: None, status, reason: why });
+                    continue;
+                }
+                None => in_head = false,
+            }
+        }
         // The depth the indent writes, and the most of it the line can hold here.
         let written = levels.depth(raw);
         let depth = written.min(block.deepest()).min(u8::MAX as usize) as u8;
-        let (op, status, reason) = if let Some(note) = body.strip_prefix('#') {
-            (Op::Note { text: clip(note.trim(), max) }, "note", None)
+        let (op, var, status, reason) = if let Some(note) = body.strip_prefix('#') {
+            (Op::Note { text: clip(note.trim(), max) }, None, "note", None)
         } else {
-            let read = parse_op(body).and_then(|op| {
-                let e = Entry { op, depth: written.min(u8::MAX as usize) as u8 };
-                programs::check_line(r, g, &e, &block).map(|_| e.op)
+            let read = parse_line(body).and_then(|(op, var)| {
+                let e = Entry { op, depth: written.min(u8::MAX as usize) as u8, var };
+                programs::check_line(r, g, &e, &block).map(|_| (e.op, e.var))
             });
             match read {
-                Ok(op) => {
-                    let why = programs::locked(r, g, &Entry { op: op.clone(), depth });
+                Ok((op, var)) => {
+                    let why = programs::locked(r, g, &Entry { op: op.clone(), depth, var: var.clone() });
                     let status = if why.is_some() { "amber" } else { "ok" };
-                    (op, status, why)
+                    (op, var, status, why)
                 }
                 // An indent it can't hold stays in the text, so the line
                 // reads back as it was written.
                 Err(why) => {
                     let lead = "  ".repeat(written - depth as usize);
-                    (Op::Unparsed { text: clip(&format!("{lead}{body}"), max) }, "red", Some(why))
+                    (Op::Unparsed { text: clip(&format!("{lead}{body}"), max) }, None, "red", Some(why))
                 }
             }
         };
@@ -713,7 +1094,7 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
             (status, reason)
         };
         lines.push(TextLine { entry: Some(entries.len()), status, reason });
-        let e = Entry { op, depth };
+        let e = Entry { op, depth, var };
         block = block.after(&e);
         entries.push(e);
     }
@@ -723,7 +1104,7 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
         l.status = "red";
         l.reason = Some(format!("at most {most} lines in a program"));
     }
-    Parsed { entries, lines }
+    Parsed { entries, lines, variables }
 }
 
 /// One entry of the text editor's instruction panel: a line as text and the
@@ -990,7 +1371,7 @@ pub fn unparsed_reason(r: &Rules, g: &GameState, text: &str, depth: u8, block: &
     // A kept indent (one the line couldn't hold) is the reason: two spaces a level.
     let kept = text.len() - text.trim_start().len();
     let depth = (depth as usize + kept.div_ceil(2)).min(u8::MAX as usize) as u8;
-    match parse_op(text.trim()).and_then(|op| programs::check_line(r, g, &Entry { op, depth }, block)) {
+    match parse_line(text.trim()).and_then(|(op, var)| programs::check_line(r, g, &Entry { op, depth, var }, block)) {
         Err(why) => why,
         Ok(()) => "reads now, where it stands: edit it to keep it".to_string(),
     }

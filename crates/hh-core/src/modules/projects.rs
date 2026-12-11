@@ -413,6 +413,14 @@ fn complete(g: &mut GameState, p: &Project) {
     }
     grant_starting_research(g);
     grant_ships(g, p);
+    // 328: a career flag, for good from the first completion.
+    for rw in &p.rewards {
+        if let ProjectReward::CareerFlag { flag, .. } = rw {
+            if g.career.flags.insert(flag.clone()) {
+                g.note("unlock", flag);
+            }
+        }
+    }
     g.note("project", &p.id);
 }
 

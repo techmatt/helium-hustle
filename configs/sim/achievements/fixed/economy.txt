@@ -1,0 +1,34 @@
+# Economy (Program A, one processor): endless_run's economy (the shipped one less Proving
+# Grounds, whose 3 energy a day each is Dream's; spare power goes to Data Centers for the
+# calmer and to Dream's Helium-3), plus the Earth Tech runs' funnel.
+# In an Earth Tech run (LAB_RUN = 1, set by the hypervisor) every bit of science goes to Earth
+# from day FUNNEL_FROM on: 1 science is 1 Earth Tech point. Not sooner: the funnel starves
+# research, and the early research (blueprints, refining, the Dream research) is what makes
+# the run long and its science income high.
+FUNNEL_FROM = 800
+
+if energy per day < 6
+  build solar_panel
+build smelter up to 1
+build launch_pad up to 1
+set pads he3 up to 1
+build fabricator up to 1
+build research_lab up to 2
+if run day > 250
+  research cheapest
+build battery up to 2
+build refinery up to 1
+build excavator up to 4
+build recreation_dome up to 5
+build storage_depot up to 4
+# the extras only while power is spare: a short grid stalls the whole base
+if energy per day > 6
+  build data_center up to 5
+  build refinery up to 3
+  build excavator up to 8
+# a new Data Center's processor starts unassigned: it goes to the calmer
+assign processors 4 all
+if free land < 3
+  buy land
+if LAB_RUN = 1 and run day > FUNNEL_FROM
+  send science 100

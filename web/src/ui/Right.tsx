@@ -445,7 +445,9 @@ function describe(v: View, a: Activity): ComponentChildren {
     case 'project':
       return `Project complete: ${name(v, a.id)}`;
     case 'unlock':
-      // The one unlock logged so far: the program instructions (`program_logic`).
+      // 328: the Fringe Institute opens program variables (`program_variables`).
+      if (a.id === 'program_variables') return 'Programs can now use variables: named numbers every program shares';
+      // The program instructions (`program_logic`).
       return 'Programs can now use Build, Buy Land and verb lines';
     // The timeline's lines (165: their ids showed, "swarm_overloaded").
     case 'timeline':

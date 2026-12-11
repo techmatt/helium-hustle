@@ -26,6 +26,12 @@ pub struct Entry {
     pub op: Op,
     #[serde(default, skip_serializing_if = "is_default")]
     pub depth: u8,
+    /// (328) The program variable standing for the line's own number, read when the line
+    /// runs: a command's repeat count, `build`'s `up to`, a verb's amount
+    /// (docs/rules/programs-variables.md). Absent for a line with no variable there (a
+    /// condition's variables sit in its clauses).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub var: Option<String>,
 }
 
 /// The form an `Entry` is stored in; [`Entry`]'s `Deserialize` falls back from it.
@@ -35,6 +41,8 @@ struct StoredEntry {
     op: Op,
     #[serde(default)]
     depth: u8,
+    #[serde(default)]
+    var: Option<String>,
     /// Before 311: a body line (depth 1).
     #[serde(default)]
     indented: bool,
@@ -53,7 +61,7 @@ impl<'de> Deserialize<'de> for Entry {
     fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Entry, D::Error> {
         let v = serde_json::Value::deserialize(d)?;
         let first = match serde_json::from_value::<StoredEntry>(v.clone()) {
-            Ok(e) => return Ok(Entry { op: e.op, depth: stored_depth(e.depth, e.indented) }),
+            Ok(e) => return Ok(Entry { op: e.op, depth: stored_depth(e.depth, e.indented), var: e.var }),
             Err(e) => e,
         };
         // Only a verb line whose verb is gone (293: `pause`, `resume`) falls back to its
@@ -88,14 +96,48 @@ impl<'de> Deserialize<'de> for Entry {
         let text = words.join(" ");
         let indented = o.get("indented").and_then(|x| x.as_bool()).unwrap_or(false);
         let depth = o.get("depth").and_then(|x| x.as_u64()).map_or(0, |d| d.min(u8::MAX as u64) as u8);
-        Ok(Entry { op: Op::Unparsed { text }, depth: stored_depth(depth, indented) })
+        Ok(Entry { op: Op::Unparsed { text }, depth: stored_depth(depth, indented), var: None })
     }
 }
 
 impl Entry {
     /// A top-level line.
     pub fn new(op: Op) -> Entry {
-        Entry { op, depth: 0 }
+        Entry { op, depth: 0, var: None }
+    }
+
+    /// A line at `depth` (no variable for its number).
+    pub fn at(op: Op, depth: u8) -> Entry {
+        Entry { op, depth, var: None }
+    }
+
+    /// (328) Every program variable the line names: its number's, its clauses' (either
+    /// side) and a `SET` line's own.
+    pub fn variables(&self) -> Vec<&str> {
+        let mut out: Vec<&str> = self.var.iter().map(String::as_str).collect();
+        match &self.op {
+            Op::If { when } | Op::While { when } => {
+                for c in std::iter::once(&when.first).chain(when.rest.as_ref().map(|j| &j.clause)) {
+                    if let Reading::Variable { name } = &c.reading {
+                        out.push(name);
+                    }
+                    if let Some(v) = &c.var {
+                        out.push(v);
+                    }
+                    if let Some(v) = &c.modulo_var {
+                        out.push(v);
+                    }
+                }
+            }
+            Op::Set { var, value } => {
+                out.push(var);
+                if let SetValue::Reading(Reading::Variable { name }) = value {
+                    out.push(name);
+                }
+            }
+            _ => {}
+        }
+        out
     }
 
     /// A top-level command line run `count` times before moving on.
@@ -156,8 +198,13 @@ impl Entry {
                 }
                 t
             }
+            Op::Set { var, value } => format!("SET {var} = {}", value.describe(var)),
             Op::Note { text } => format!("# {text}"),
             Op::Unparsed { text } => format!("unparsed: {text}"),
+        };
+        let text = match &self.var {
+            Some(v) => format!("{text} [{v}]"),
+            None => text,
         };
         format!("{}{text}", "> ".repeat(self.depth as usize))
     }
@@ -188,15 +235,32 @@ impl Reading {
             Reading::AtlasAsk => "atlas ask".to_string(),
             Reading::AtlasNext { action } => format!("atlas next {action}"),
             Reading::BurstTarget { good } => format!("burst target {good}"),
+            Reading::Variable { name } => name.clone(),
+        }
+    }
+}
+
+impl SetValue {
+    /// Terse text of what a `SET` line gives its variable `var`.
+    pub fn describe(&self, var: &str) -> String {
+        match self {
+            SetValue::Number(v) => v.to_string(),
+            SetValue::Reading(r) => r.describe(),
+            SetValue::Add(v) => format!("{var} + {v}"),
+            SetValue::Sub(v) => format!("{var} - {v}"),
         }
     }
 }
 
 impl Condition {
     pub fn describe(&self) -> String {
-        let clause = |c: &Clause| match c.modulo {
-            Some(m) => format!("{} % {m} {} {}", c.reading.describe(), c.cmp.symbol(), c.value),
-            None => format!("{} {} {}", c.reading.describe(), c.cmp.symbol(), c.value),
+        let clause = |c: &Clause| {
+            let v = c.var.clone().unwrap_or_else(|| c.value.to_string());
+            let m = c.modulo_var.clone().or_else(|| c.modulo.map(|m| m.to_string()));
+            match m {
+                Some(m) => format!("{} % {m} {} {v}", c.reading.describe(), c.cmp.symbol()),
+                None => format!("{} {} {v}", c.reading.describe(), c.cmp.symbol()),
+            }
         };
         match &self.rest {
             None => clause(&self.first),
@@ -244,6 +308,15 @@ pub enum Op {
         tab: Option<u32>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         amount: Option<Amount>,
+    },
+    /// (328) `SET <VAR> = ...` (a processor step): gives a program variable a number, a
+    /// reading's value, or itself plus or minus a number
+    /// (docs/rules/programs-variables.md). JSON `variable`: a line's own `var` (its
+    /// number's variable) shares the object.
+    Set {
+        #[serde(rename = "variable")]
+        var: String,
+        value: SetValue,
     },
     /// Free, never runs: a `#` comment kept with the program (the text
     /// editor's, `program_text`), without its `#`.
@@ -299,6 +372,20 @@ pub enum Verb {
     PayAtlas,
 }
 
+/// (328) What a `SET` line gives its variable (no general expressions: Matt, Dec 10).
+/// JSON: `{"number": "3000"}`, `{"reading": {"kind": "amount", "resource": "credits"}}`,
+/// `{"add": "1"}` (`SET X = X + 1`), `{"sub": "1"}`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum SetValue {
+    Number(Fx),
+    /// A reading's value now (another variable's too); one that reads nothing leaves the
+    /// variable as it was, and the line fails.
+    Reading(Reading),
+    Add(Fx),
+    Sub(Fx),
+}
+
 /// An `act` line's amount: `N` (`{"n": 3}`; `up to N` for `set pads`) or `all`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -341,12 +428,20 @@ pub struct Clause {
     /// the comparison (`timeline % 4 = 1`). Only on run day, run number and timeline.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub modulo: Option<u32>,
+    /// (328) A program variable standing for `value` (then 0): its value when the
+    /// condition is read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub var: Option<String>,
+    /// (328) A program variable standing for `modulo` (then 1): `run day % CYCLE`, its value
+    /// when the condition is read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub modulo_var: Option<String>,
 }
 
 impl Clause {
     /// `<reading> <cmp> <value>`, no `%`.
     pub fn new(reading: Reading, cmp: Cmp, value: Fx) -> Clause {
-        Clause { reading, cmp, value, modulo: None }
+        Clause { reading, cmp, value, modulo: None, var: None, modulo_var: None }
     }
 }
 
@@ -444,6 +539,8 @@ pub enum Reading {
     /// (306) 1 when `good` leads the next speculator burst's draw so far, else 0; nothing
     /// without Threat Forecasting this run.
     BurstTarget { good: String },
+    /// (328) A program variable's current value (`Run.variables`), opened with variables.
+    Variable { name: String },
 }
 
 impl Reading {
@@ -456,6 +553,7 @@ impl Reading {
                 | Reading::FreeProcessors
                 | Reading::FreeLand
                 | Reading::IdlePads
+                | Reading::Variable { .. }
         ) && !self.basic_gauge()
             && !self.bootstrap()
     }

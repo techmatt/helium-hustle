@@ -174,8 +174,13 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
 }
 
 /// The career flags the programming unlocks set (293, ruling 6).
-const PROGRAMMING_FLAGS: &[&str] =
-    &["programming", crate::modules::programs::LOGIC_FLAG, crate::modules::research::PROGRAM_READINGS_FLAG];
+const PROGRAMMING_FLAGS: &[&str] = &[
+    "programming",
+    crate::modules::programs::LOGIC_FLAG,
+    crate::modules::research::PROGRAM_READINGS_FLAG,
+    // 328: program variables (Matt, Dec 10: always open in debug/cheat mode).
+    crate::modules::programs::variables::VARIABLES_FLAG,
+];
 /// The `forever` projects whose flags open program lines: Conditional Logic (`if`) and
 /// Bootstrap.
 const PROGRAMMING_PROJECTS: &[&str] = &["conditional_logic", "bootstrap"];

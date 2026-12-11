@@ -1,0 +1,17 @@
+# Shipper (Program C, one processor). Two pads: Helium-3, launched whenever full (the
+# shipped shipper's way), and circuits, launched only at high demand. First Profit wants one
+# circuit launch worth 4,000 credits: a full pad pays 15 x 100 x 3.5 = 5,250 at demand 1
+# before the sale-price talent (x1.2) and the credit record (x1.1-1.4), so a launch above
+# about 55% demand clears it once the record has grown. 70 earned it on neither tuning
+# seed: the pad is full only now and then (Data Centers and domes take circuits too), and
+# demand rarely peaks that high just then.
+# The demand reading needs Market Awareness this run (research cheapest buys it early);
+# until then the circuits pad just waits, full.
+CIRCUIT_DEMAND = 55
+
+load pads all
+launch pads he3
+if circuits demand > CIRCUIT_DEMAND
+  launch pads circuits
+if launch_pad owned > 0 and propellant < 20
+  20x buy propellant

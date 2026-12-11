@@ -1,0 +1,33 @@
+# Economy (Program A, one processor): power, the mining chain, a Launch Pad on He-3 (317: 310's
+# Act 2 launches pay far more than the fading compute; the shipper, C, loads and launches it),
+# two Labs, then whatever research is cheapest (the only research line: it is how the set
+# reaches Proving Grounds' charter), and Proving Grounds up to 12 through run 7 (their Earth
+# Tech carries Industry along).
+# Full Roster: the ships wait on titanium (Tender 3,000, Cutter 1,200, Picket 600; a Smelter
+# makes 0.5 a day), so more Smelters once the energy allows, with Excavators to feed them
+# (2 regolith a day each; a Smelter eats 2, the Refinery 5). Built early, they starve the run.
+SMELTERS = 4
+EXCAVATORS = 8
+PG_MAX = 12
+
+if energy per day < 6
+  build solar_panel
+build smelter up to 1
+build launch_pad up to 1
+set pads he3 up to 1
+build fabricator up to 1
+build research_lab up to 2
+if run day > 250
+  research cheapest
+build battery up to 2
+build refinery up to 1
+build excavator up to 4
+build recreation_dome up to 5
+build storage_depot up to 4
+if energy per day > 3
+  build smelter up to SMELTERS
+  build excavator up to EXCAVATORS
+if energy per day > 3 and run number < 8
+  build proving_grounds up to PG_MAX
+if free land < 3
+  buy land

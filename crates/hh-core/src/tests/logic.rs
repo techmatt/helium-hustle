@@ -556,6 +556,7 @@ fn a_loaded_line_this_career_has_not_unlocked_is_skipped_free() {
         name: "Later".into(),
         entries: vec![when(any.clone()), Entry::command("idle", 1).indent(), Entry::command("dream", 1)],
         cortex: None,
+        variables: Default::default(),
     });
     // set_program takes it too (063): kept, locked this run.
     put(&r, &mut g, vec![when(any.clone())]).unwrap();

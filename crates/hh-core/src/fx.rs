@@ -234,6 +234,11 @@ impl Fx {
         Fx(self.0.saturating_add(o.0))
     }
 
+    /// Saturating subtraction (328: a program variable's `SET X = X - N`).
+    pub fn saturating_sub(self, o: Fx) -> Fx {
+        Fx(self.0.saturating_sub(o.0))
+    }
+
     /// The value as a float, for computing a factor in `crate::math` only.
     /// Exact for magnitudes under 2^53 millionths.
     pub fn to_f64(self) -> f64 {

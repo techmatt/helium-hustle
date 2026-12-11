@@ -36,7 +36,7 @@ days counts toward the day just played), this run's totals, or this timeline's.
 | `research_by_day` | research completed this run reaches `at_least` on or before the run's day `by_day` as the status bar shows it (the run's `day` + 1; 322) (auto-research counts) |
 | `run_days` | this run has lasted `days` days, the day being run counted (as a quest's `days_survived`: the check comes before the day's increment) |
 | `buildings_by_day` | buildings owned (bonus copies included) reach `at_least` on or before the run's day `by_day` |
-| `produced_in_run` | `resource` made this run (before caps, as the run's `produced` counts it) reaches `at_least` (on or before `by_day`, if given): credits, science, Insight, Earth Tech |
+| `produced_in_run` | `resource` made this run (before caps, as the run's `produced` counts it) reaches `at_least` (on or before `by_day`, if given): credits, science (less the funnel's share), Insight (less what ATLAS takes), Earth Tech (the funnel's points and Proving Grounds', before the track multipliers) |
 | `dream_relief_in_run` | boredom Dream relieved this run reaches `at_least` |
 | `driver_cargo_in_run` | cargo the Mass Driver launched this run reaches `at_least` |
 | `atlas_paid_in_run` | Insight paid to ATLAS this run (his rate, taken from new Insight: [atlas.md](atlas.md)) reaches `at_least` |
@@ -58,7 +58,7 @@ wave conditions' are in `on_shipment`, `check` and `on_wave`.
 
 **The fixed program challenge** (an entry with `fixed_program`, each row's first): the
 entry holds only in a run whose programs stayed fixed. The run loses it, for the rest of the
-run, on a program edit (`SetProgram`, `EditProgram`), a loadout load or a processor change
+run, on a program edit (`SetProgram`, `EditProgram`, 328's `SetVariable` and `RemoveVariable`), a loadout load or a processor change
 after the run's first day (day 0), or on any hand purchase of a building, research or land.
 Project funding, Earth Tech and Cortex choices, launches, pad and Mass Driver settings,
 selling and switching buildings, and auto-research leave it.
@@ -130,7 +130,9 @@ Conditions, rows and rewards are content (`content/achievements.json`, `content/
 each row is its fixed program challenge. The entries' provisional numbers and how each was
 set: `experiments/results/321_achievements_overhaul/`; the battle entries' re-set to 327's
 wave scale and ship prices (Full Roster's condition to any classes), by 321's targets:
-`experiments/results/327_wave_strength_scale/`.
+`experiments/results/327_wave_strength_scale/`. Hands Off the Lab's re-set (12,000) and a
+program set for each entry with what it earns: `configs/sim/achievements/`,
+`experiments/results/328_program_variables_and_achievement_programs/`.
 
 **Old saves.** Entries no longer in the set (282's Strip Mining, Top of the Market, True
 Believer, Titanium Hoard, Show of Force, Shipwright, Capstone, Battle Hardened and

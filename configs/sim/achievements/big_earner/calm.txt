@@ -1,0 +1,12 @@
+# Calmer (Program D: the extra Data Centers' processors, which the economy assigns here).
+# A run ends only when boredom reaches its cap, so Dream whenever boredom is over CALM% of
+# the cap; spare steps fund Humanists, as each Humanist rank makes every Dream 10% stronger
+# (dropping the funding cost ~1,000 days a run). Dreaming early banks relief for the years
+# when boredom's growth escalates (x1.25 a year after day 2000).
+# A tab of its own: a `while` whose body is still locked (Dream before Daydreaming is
+# researched) idles on the spot, and in the earner that would stall the credits.
+CALM = 10
+
+while boredom > CALM%
+  dream
+fund humanists

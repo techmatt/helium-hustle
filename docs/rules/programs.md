@@ -32,6 +32,7 @@ to do or not:
 | `if <condition>` | `if` (`when`) | Its step, nothing else; it never fails. Checked once, when the pointer reaches it. True: the pointer moves into its body, which then runs whole, whatever the condition does meanwhile. False: the pointer jumps past the whole body at once, however long, into its `else`'s body when one follows. |
 | `else` | `else` | **Free**, no outcome: its `if` decides. Reached from the `if`'s body (it was true), the pointer passes it and jumps its body. |
 | `while <condition>` | `while` (`when`) | Its step when the pointer reaches it; it never fails (311). False: the pointer jumps past its whole body. True: into its body, which loops (*Loops*, below). An empty body is a wait: while true the pointer stays on the `while`, a step each. |
+| `SET <VAR> = ...` | `set` (`variable`, `value`) | (328) Gives a program variable a number, a reading's value or itself ± N: [programs-variables.md](programs-variables.md). |
 | `# <text>` | `note` (`text`) | **Free**, never runs, no outcome: a comment kept with the program. |
 | a line that doesn't read | `unparsed` (`text`) | **Free**, never runs, no outcome: a Text-mode line kept as written until fixed (*Text form*). |
 
@@ -59,6 +60,9 @@ ends is the player's to fix: the tab's status light shows a ↻ and its hover `l
 **Conditions** (`<reading> <cmp> <number>`, one optional `and` / `or`), every reading, the
 researched ones Process Telemetry opens, Bootstrap's and `research cheapest`:
 [programs-readings.md](programs-readings.md).
+
+**Variables** (328): named numbers every tab shares, standing anywhere a number goes, set by
+`SET` lines, opened by the Fringe Institute: [programs-variables.md](programs-variables.md).
 
 **Startup program** (Bootstrap): one saved program loaded into the first tab at the start of
 every run: [programs-verbs.md](programs-verbs.md#startup-program).
@@ -135,6 +139,8 @@ A program as text (`program_text`: export, parse, the Text view): [programs-text
 | `loadout_name_max` | 40 | 1 to 1000 | Most characters in a loadout's name. |
 | `fund_verb` | 1 | 0 to 1 | 1: the `fund <project>` verb is on; 0: off (a line with it is locked: skipped free). |
 | `line_text_max` | 200 | 1 to 10000 | Most characters in a note or unparsed line's text. |
+| `variable_max` | 32 | 0 to 1000 | (328) most program variables in the table (a loaded program's may pass it). |
+| `variable_name_max` | 24 | 2 to 1000 | (328) most characters in a variable's name. |
 <!-- /params -->
 
 Content fields for commands: [commands.md](commands.md#content).

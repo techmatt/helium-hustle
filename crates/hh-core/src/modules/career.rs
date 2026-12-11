@@ -198,6 +198,8 @@ pub fn new_run(r: &Rules, g: &mut GameState) {
     super::economy::refresh(g);
     let procs = super::programs::capacity(g);
     g.run.programs = super::programs::new_programs(r, procs);
+    // 328: every run starts its variables from their initial values.
+    super::programs::variables::start_run(g);
     super::demand::init(r, g);
     g.run.boredom_phase = super::boredom::phase(r, 0);
     super::timeline::run_start(r, g);

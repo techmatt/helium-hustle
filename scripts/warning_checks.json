@@ -20,6 +20,11 @@
         "why": "a table's resolution, not a tunable: TURN_STEPS points round the circle for an orbiting enemy's aim (319); the turn rate is each def's `orbit` in configs/battle.json"
       },
       {
+        "file": "crates/hh-core/src/modules/programs/variables.rs",
+        "literal": "2",
+        "why": "a text form, not a tunable: a variable's name is at least two characters, `[A-Z][A-Z0-9_]+` (328), so a one-letter word never reads as one"
+      },
+      {
         "file": "crates/hh-core/src/modules/earth_tech.rs",
         "literal": "100",
         "why": "a definition, not a tunable: the funnel is a percent of science income, 0 to 100"

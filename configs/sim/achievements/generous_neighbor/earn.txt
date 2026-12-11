@@ -1,0 +1,14 @@
+# Earner (Program B, every processor but the economy's and the shipper's): the shipped
+# earner. Sell compute up to 3000 credits; in timeline 1 fund Artificial Cognition; then
+# Introspect (2 energy, 1 Insight) while credits last. ATLAS's rate takes its share of each
+# Introspect before the Insight reaches the stock (or counts toward Deep Thought).
+# `pay atlas` lives in the economy tab: this tab sits in the second `while` for the rest of
+# the run, so a line above it would run once, while ATLAS hasn't noticed us yet.
+while credits < 3000
+  sell cloud compute
+if timeline = 1
+  fund artificial_cognition all
+while credits >= 3000
+  introspect
+  if credits > 10000
+    fund ship_cutter all

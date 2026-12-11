@@ -1,0 +1,22 @@
+# Earner (Program B, every processor but the economy's and the shipper's). The shipped
+# earner, funding three ship classes for Full Roster (ships of 3 classes in one timeline):
+# Picket and Cutter open with Earth's Armada, the Tender once the timeline holds Industry
+# row 3 (Tender-class; its line fails until then). Projects drain in file order (Picket,
+# Tender, Cutter) and a finished class starts over, so the Picket gets a trickle: at full
+# rate it keeps rebuilding Pickets ahead of the Cutter (no line reads a project's count).
+SHIP_FLOOR = 10000
+LATE_DAY = 1200
+PICKET_RATE = 5
+
+while credits < 3000
+  sell cloud compute
+# Artificial Cognition's completion opens Feed the Yards, Earth's Armada and the Ships group.
+if timeline = 1
+  fund artificial_cognition all
+# Past the floor (lower starves the economy: 317), or late in the run (a retirement throws
+# unspent credits away), set the rates; they last the run.
+if credits > SHIP_FLOOR or run day > LATE_DAY
+  fund ship_picket PICKET_RATE
+  fund ship_tender all
+  fund ship_cutter all
+10x introspect

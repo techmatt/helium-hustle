@@ -60,7 +60,7 @@ pub use self::earth_tech::{EarthTechView, TechPartView, TrackView, UpgradeView};
 pub use self::help::{HelpItem, HelpRow, ResourceHelp};
 pub use self::ideology_effects::IdeologyEffect;
 pub use self::programs::{
-    Choice, ClauseView, ConditionView, Light, LinesRun, ProgramStatus, ProgramView, ReadingView, VerbView,
+    Choice, ClauseView, ConditionView, Light, LinesRun, ProgramStatus, ProgramView, ReadingView, VariableView, VerbView,
 };
 #[cfg(test)]
 pub(crate) use self::projects::reward_text;
@@ -729,6 +729,14 @@ pub struct View {
     pub if_open: bool,
     /// Most lines in one program (`max_entries`).
     pub max_program_lines: usize,
+    /// (328) The program variables (the Variables panel): each one's name, initial value
+    /// and current value, by name.
+    pub variables: Vec<VariableView>,
+    /// (328) Variables are open (the Fringe Institute, or Cheats): the panel shows.
+    pub variables_open: bool,
+    /// (328) Most variables in the table, and the longest name.
+    pub variable_max: usize,
+    pub variable_name_max: usize,
     /// The loadout library (career): saved programs, in slot order.
     pub library: Vec<Loadout>,
     /// The startup program's slot (293), and whether Bootstrap lets the player mark one.
@@ -980,6 +988,19 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         program_logic: program_rules::logic_unlocked(g),
         if_open: program_rules::if_unlocked(g),
         max_program_lines: r.p.programs.max_entries,
+        variables: g
+            .career
+            .variables
+            .iter()
+            .map(|(n, v)| VariableView {
+                name: n.clone(),
+                initial: *v,
+                current: crate::modules::programs::variables::value(g, n),
+            })
+            .collect(),
+        variables_open: crate::modules::programs::variables::open(g),
+        variable_max: r.p.programs.variable_max,
+        variable_name_max: r.p.programs.variable_name_max,
         library: g.career.library.clone(),
         startup: g.career.startup,
         startup_open: crate::modules::programs::bootstrap_open(g),

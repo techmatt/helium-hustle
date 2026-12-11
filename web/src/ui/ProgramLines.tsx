@@ -8,7 +8,7 @@ import { daysPerWake } from '../clock';
 import type { Store } from '../store';
 import { ShortNote, shortText } from './common';
 import { RunGutter, skipReason } from './Gutter';
-import { LogicBody, OUTCOME_TEXT, ProgramLine, lineText } from './ProgramLogic';
+import { LogicBody, OUTCOME_TEXT, ProgramLine, VariableLine, lineText } from './ProgramLogic';
 import { canIndent, depthOf, moveLines, removeLine, setIndent } from './programEdit';
 import { editProgram } from './programStore';
 import { tip, buttonTip } from './helpText';
@@ -123,19 +123,21 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
               )}
             </>
           );
-          if (e.op !== 'command') {
+          // 328: a line naming a program variable is shown read-only, as the Text mode writes it.
+          const varText = p.texts?.[i] ?? null;
+          if (e.op !== 'command' || varText !== null) {
             const why = outcome === 'failed' ? (p.shorts[i] ?? null) : null;
             // A note, an unparsed line (from the text editor) or an else never runs: no outcome.
             const kept = e.op === 'note' ? 'note-line' : e.op === 'unparsed' ? 'unparsed-line' : e.op === 'else' ? 'else-line' : '';
             const error = e.op === 'unparsed' ? (p.errors?.[i] ?? null) : null;
             const tail = error ? `: not valid here: ${error}` : locked ? `: ${locked}` : kept ? '' : `: ${ranText}${why ? `. ${shortText(v, why)}` : ''}`;
             return (
-              <li key={`${i}-${e.op}`} class={`${rowClass} logic ${kept}`} data-line={i} data-op={e.op} {...dragProps} {...tip(`${lineText(v, e)}${tail}`)}>
+              <li key={`${i}-${e.op}`} class={`${rowClass} logic ${kept}`} data-line={i} data-op={e.op} {...dragProps} {...tip(`${varText ?? lineText(v, e)}${tail}`)}>
                 {gutter}
                 <span class="grip" aria-hidden>
                   ⠿
                 </span>
-                <LogicBody v={v} e={e} now={p.conditions[i] ?? null} set={(x) => setLine(i, x)} />
+                {varText !== null ? <VariableLine text={varText} /> : <LogicBody v={v} e={e} now={p.conditions[i] ?? null} set={(x) => setLine(i, x)} />}
                 <span class="line-buttons">
                   {indent}
                   <button type="button" class="tiny" {...buttonTip('Remove')} onClick={() => remove(i)}>

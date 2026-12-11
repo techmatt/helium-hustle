@@ -1,0 +1,22 @@
+# Earner (Program B, most processors): sell compute up to RESERVE credits; then split every
+# pass between Introspect (Insight buys the Cortex's points) and, past RICH (the economy's),
+# FUNDS Fund Humanists. Each Humanist rank pays 2 credits a day through the Cortex
+# (rhetoric-ranks#0), so a rank bought early in a long run pays for thousands of days.
+# Introspect and Fund both cost 2 energy, so FUNDS sets how the spare energy is shared.
+RESERVE = 3000
+FUNDS = 3
+
+while credits < RESERVE
+  sell cloud compute
+# Artificial Cognition (timeline 1: a Cortex point at its completion) only from spare
+# credits: funded at full rate from a run's start it took every credit, and runs died young.
+if timeline = 1 and credits > RICH
+  fund artificial_cognition all
+else
+  fund artificial_cognition 0
+while credits >= RESERVE
+  introspect
+  # Humanists only from spare credits too: funded from a run's start, they took the credits
+  # and energy the base needed, and whole timelines of 900-day runs followed
+  if credits > RICH
+    FUNDS x fund humanists

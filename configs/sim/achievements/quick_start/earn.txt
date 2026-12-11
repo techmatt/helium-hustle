@@ -1,0 +1,11 @@
+# Earner (Program B, every processor but the economy's and the shipper's). Through the
+# opening (OPENING, economy.txt) it only sells compute: the opening's buildings cost ~1,500
+# credits by day 100. Then, in timeline 1, it funds Artificial Cognition (its completion
+# opens the fleet and leaves a talent point), and splits its steps between credits and
+# Insight: the Cortex's points (Head start first) are what make the opening affordable.
+while run day < OPENING
+  sell cloud compute
+if timeline = 1
+  fund artificial_cognition all
+sell cloud compute
+introspect

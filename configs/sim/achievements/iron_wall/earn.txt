@@ -1,0 +1,28 @@
+# Earner (Program B, every processor but the economy's and the shipper's). Iron Wall (win
+# wave 2 keeping 95% of its ships) needs wave 2's ratio about x2.3 or more; the shipped set
+# meets it at x1.8-2.3. The shipped earner (sell compute to 3000 credits, Artificial
+# Cognition in timeline 1, Nationalists to RANK from timeline 2 for Earth's Alert, then
+# Introspect, Cutters past 10,000) plus one line: once the climb is done, send FUNNEL% of
+# science to Earth Tech (Industry, the hypervisor's Focus). With the Proving Grounds every
+# run (economy) that brings Industry's capstone, Total Mobilization (yards x1.5, row 12 at
+# 100,000 points), to about 2183 in timeline 2 instead of not at all: fleet ~520 against
+# ~450. Set before the climb, the funnel starves Geopolitical Intelligence's 400 science
+# and the fleet falls to ~330; past 50% it starves the economy in some careers.
+# RANK 5 (shipped 3) fills the Alert bar sooner: more ships hunt the scouts, so intel
+# rank 0 more often (each rank is x1.1 on the swarm and an extra Lancer).
+RANK = 5
+FUNNEL = 50
+
+while credits < 3000
+  sell cloud compute
+if timeline = 1
+  fund artificial_cognition all
+else
+  while nationalist rank < RANK
+    research geopolitical_intelligence
+    fund nationalists
+  send science FUNNEL%
+while credits >= 3000
+  introspect
+  if credits > 10000
+    fund ship_cutter all

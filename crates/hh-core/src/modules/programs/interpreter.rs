@@ -278,6 +278,8 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
             Some((crate::modules::economy::kept(r, g, resource) / cap).mul_int(PERCENT))
         }
         Reading::FreeProcessors => Some(Fx::from_int(i64::from(free(g)))),
+        // 328: a variable's current value (nothing for one not in the table).
+        Reading::Variable { name } => variables::known(g, name).then(|| variables::value(g, name)),
         Reading::FreeLand => Some(g.amount(crate::modules::economy::LAND)),
         Reading::IdlePads => {
             let n = (0..g.run.pads.len()).filter(|&i| crate::modules::shipments::idle(g, i)).count();
@@ -347,10 +349,19 @@ const PERCENT: i64 = 100;
 /// whole count's (nothing before Bootstrap).
 pub fn clause_value(r: &Rules, g: &GameState, c: &Clause) -> Option<Fx> {
     let v = reading(r, g, &c.reading)?;
-    match c.modulo {
+    match modulus(g, c) {
         None => Some(v),
         Some(m) if m > 0 && bootstrap_open(g) => Some(Fx::from_int(v.floor_int().rem_euclid(i64::from(m)))),
         Some(_) => None,
+    }
+}
+
+/// A clause's `% N`: its number, or (328) its variable's value now, whole, rounded down (a
+/// value below 1 reads nothing, as `% 0` does).
+pub fn modulus(g: &GameState, c: &Clause) -> Option<u32> {
+    match &c.modulo_var {
+        Some(name) => Some(variables::count(g, name)),
+        None => c.modulo,
     }
 }
 
@@ -358,7 +369,9 @@ pub fn clause_holds(r: &Rules, g: &GameState, c: &Clause) -> bool {
     let Some(v) = clause_value(r, g, c) else {
         return false;
     };
-    c.cmp.test(v, c.value)
+    // 328: a variable on the right reads its current value.
+    let value = c.var.as_deref().map_or(c.value, |name| variables::value(g, name));
+    c.cmp.test(v, value)
 }
 
 pub fn holds(r: &Rules, g: &GameState, c: &Condition) -> bool {
@@ -777,6 +790,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
         let line = p.entry as usize;
         let op = p.entries[line].op.clone();
         let depth = p.entries[line].depth;
+        let var = p.entries[line].var.clone();
         let short = format!("{src}:{line}");
         // The line's note is today's last run's.
         g.run.today.shorts.remove(&short);
@@ -827,6 +841,11 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
             p.entry = to as u32;
             continue;
         }
+        // 328: a variable standing for the line's number reads its value now.
+        let op = match &var {
+            Some(v) => with_var(r, g, op, v),
+            None => op,
+        };
         // (outcome, where the pointer goes)
         let (outcome, to) = match &op {
             Op::Note { .. } | Op::Unparsed { .. } | Op::Else {} => unreachable!("passed over above"),
@@ -873,6 +892,9 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
             Op::Act { verb, target, tab, amount } => {
                 (act(r, g, *verb, target.as_deref(), *tab, *amount, src, &short), next)
             }
+            Op::Set { var, value } => (set_line(r, g, var, value), next),
+            // 328: a count from a variable at 0 or less: done, the step only.
+            Op::Command { count: 0, .. } => (LineOutcome::Done, next),
             Op::Command { command, count } => {
                 let c = content().command(command).expect("set_program checked; `locked` passes over a removed one");
                 let outcome = execute(r, g, c, src, &short, None);
@@ -920,6 +942,47 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
         p.entry = to as u32;
         return;
     }
+}
+
+/// (328) The line's own number from variable `v`'s value now, whole and at least 0: a
+/// command's count, `build`'s `up to`, a verb's amount (`send science`'s down to the
+/// funnel's step, at most 100).
+fn with_var(r: &Rules, g: &GameState, op: Op, v: &str) -> Op {
+    let n = variables::count(g, v);
+    match op {
+        Op::Command { command, .. } => Op::Command { command, count: n },
+        Op::Build { building, up_to: Some(_) } => Op::Build { building, up_to: Some(n) },
+        Op::Act { verb, target, tab, amount: Some(Amount::N(_)) } => {
+            let n = if verb == Verb::SendScience {
+                let step = r.p.earth_tech.funnel_step.max(1);
+                n.min(100) / step * step
+            } else {
+                n
+            };
+            Op::Act { verb, target, tab, amount: Some(Amount::N(n)) }
+        }
+        // `SET X = X + STEP`: the step's value as it is (not rounded).
+        Op::Set { var, value: SetValue::Add(_) } => Op::Set { var, value: SetValue::Add(variables::value(g, v)) },
+        Op::Set { var, value: SetValue::Sub(_) } => Op::Set { var, value: SetValue::Sub(variables::value(g, v)) },
+        op => op,
+    }
+}
+
+/// (328) A `SET` line: the variable takes a number, a reading's value now, or itself plus or
+/// minus a number. A reading that reads nothing leaves it as it was: failed.
+fn set_line(r: &Rules, g: &mut GameState, var: &str, value: &SetValue) -> LineOutcome {
+    let now = variables::value(g, var);
+    let new = match value {
+        SetValue::Number(v) => *v,
+        SetValue::Reading(w) => match reading(r, g, w) {
+            Some(v) => v,
+            None => return LineOutcome::Failed,
+        },
+        SetValue::Add(v) => now.saturating_add(*v),
+        SetValue::Sub(v) => now.saturating_sub(*v),
+    };
+    g.run.variables.insert(var.to_string(), new);
+    LineOutcome::Ran
 }
 
 /// Each program in order; each of its processors takes one step of it from

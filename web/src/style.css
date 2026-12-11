@@ -585,6 +585,43 @@ ul.plain {
   align-items: center;
   gap: 12px;
 }
+/* 328: the Programs view's Variables panel, above both modes. */
+.variables-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+}
+.variables-title {
+  font-weight: 600;
+}
+.variables-list {
+  display: contents;
+  list-style: none;
+}
+.variable {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.variable-initial,
+.variable-new-value {
+  width: 6em;
+}
+.variable-new-name {
+  width: 9em;
+  text-transform: uppercase;
+}
+.variable-current.changed {
+  font-weight: 600;
+}
+.line-variable code {
+  white-space: pre;
+}
 .te-tabs {
   display: flex;
   flex-wrap: wrap;

@@ -1,0 +1,20 @@
+@startup
+# Freight Line set (200 shipments in one run): the Endless Run set's long runs plus three
+# pads kept loading. A shipment is one launch of a full pad (100 cargo), whatever the
+# good, so the count grows with the run's length and how fast the pads fill.
+# Hypervisor: reloaded into Program A at every run's start; chains the shipper (B), earner
+# (C), calmer (D) and economy (A). Tabs spend the day's energy in tab order, so the shipper
+# comes before the earner, whose Introspect would take every unit. The Cortex setup is
+# Endless Run's: Serenity right after the processors and the run-start goods.
+@cortex logic-root, logistics-head, serenity-cap, serenity-humanist, serenity-sleep#0, logistics-steady, rhetoric-income, serenity-dream, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-science
+load cortex hypervisor
+focus industry
+load ship into 2
+load earn into 3
+load calm into 4
+# a run start puts every processor on A: A and B keep one, C takes the rest; the Data
+# Centers the economy builds later go to D, but for one to B (the economy's lines)
+assign processors 1 1
+assign processors 2 1
+assign processors 3 all
+load economy into 1

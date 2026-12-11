@@ -1,0 +1,38 @@
+# Achievement program sets (328)
+
+One hands-free program set per achievement entry a program can target: saved programs that
+play a career on their own from Act 2 (the benchmark: [docs/handsfree.md](../../../docs/handsfree.md)).
+They are examples to read: each file opens with what it does and why, and program variables
+(`NAME = value` header lines) name the numbers a set shares between tabs or is tuned on.
+Most start from the shipped set (`configs/sim/handsfree/`) and change what their entry needs.
+
+```
+S=target/release/hh-sim.exe
+$S handsfree --programs configs/sim/achievements/helium_flood --seeds 1,2,3 --timelines 2 --threads 3
+$S handsfree --programs configs/sim/achievements/endless_run --vars CALM=20   # a variable swept
+```
+
+Each career prints `achievements:` (each entry earned, with its timeline, run and day) and
+`bests:` (each entry's best standing). What each set earns on fresh seeds, and why the
+entries no set reaches are out of reach:
+[experiments/results/328_program_variables_and_achievement_programs/](../../../experiments/results/328_program_variables_and_achievement_programs/).
+
+| Entry | Set |
+|---|---|
+| Set in Stone, Autopilot Fortune, Hands Off the Lab, Year of Rails, Pure Research (fixed) | `fixed` (the shipped set earns all but Hands Off the Lab; every set here plays fixed programs too) |
+| First Profit, Big Earner, Timeline Tycoon | `big_earner` |
+| Powerhouse, Squeeze Play | `squeeze_play` |
+| Boomtown, Quick Study | `quick_start` |
+| Helium Flood | `helium_flood` |
+| Long Haul, Sweet Dreams, Endless Run | `endless_run` |
+| Freight Line | `freight_line` (in a timeline's fifth run, so `--timelines 3`) |
+| Conscience Vote, Two Minds | `two_minds` |
+| Full Mind | `endless_run` (most sets reach it in timeline 2) |
+| Deep Thought, Generous Neighbor | `generous_neighbor` |
+| Arbitrageur | `arbitrageur` |
+| Broad Front (not reached: 3 of 5 rows) | `broad_front` |
+| Twin Capstones | `twin_capstones` (`broad_front` too, steering after 2150) |
+| Full Roster | `full_roster` |
+| Railgun | `railgun` |
+| Iron Wall, Overwhelming Force | `iron_wall` (the shipped set earns Iron Wall in about half its careers) |
+| Lean Fleet | `lean_fleet` (Aerospace focus, no Cutters) |

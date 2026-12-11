@@ -1,0 +1,34 @@
+@startup
+# Fixed set: all five fixed-program entries in one career: Set in Stone (a 4-year run),
+# Autopilot Fortune (25,000 credits in a run), Hands Off the Lab (12,000 Earth Tech in a run),
+# Year of Rails (3,000 credits by day 365), Pure Research (7,000 science made in a run).
+# The hand never acts after the hand-over, so every run is a fixed one; what the entries need
+# is a long, rich run. Each per-run total grows with run length, so this is endless_run's set
+# (a calmer tab Dreams boredom down; runs last ~15 years) with one switch:
+# Pure Research and Hands Off the Lab pull the same science opposite ways (what the funnel
+# sends to Earth is not counted as made), so runs take turns. The hypervisor sets LAB_RUN at
+# each run's start; the economy reads it.
+# Hypervisor: reloaded into Program A at every run's start; chains the earner (B), shipper
+# (C), calmer (D) and economy (A). Cortex: endless_run's (Serenity right after the processors
+# and the run-start goods: boredom cap, Humanist gain, Dream relief, Dream energy).
+@cortex logic-root, logistics-head, serenity-cap, serenity-humanist, serenity-sleep#0, logistics-steady, rhetoric-income, serenity-dream, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-science
+# 0: a research run (science stays science, for Pure Research); 1: an Earth Tech run (late
+# science goes to Earth, for Hands Off the Lab). Variables restart from this value at every
+# run start, so only the Earth Tech runs need to set it.
+LAB_RUN = 0
+
+load cortex hypervisor
+focus industry
+# The funnel setting outlasts a run: start every run at 0, so science buys research first.
+send science 0
+if run number % 2 = 0
+  SET LAB_RUN = 1
+load earn into 2
+load ship into 3
+load calm into 4
+# a run start puts every processor on A: A and C keep one, B takes the rest; D gets the
+# Data Centers the economy builds later
+assign processors 1 1
+assign processors 3 1
+assign processors 2 all
+load economy into 1

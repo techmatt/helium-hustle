@@ -20,6 +20,24 @@ else
 launch pads all
 ```
 
+**Variables** (328, [programs-variables.md](programs-variables.md)). A word in capitals,
+digits and underscores (two characters or more, no game name) where a number goes is a
+variable: `while credits < RESERVE`, `if energy < LOW%`, `if MODE = 2` (on the left, a
+reading), `if run day % CYCLE = 0`, `BATCH x sell cloud compute` (a count: the name, a spaced
+`x`), `build solar panel up to PANELS`, `send science SHARE%`. A game name in capitals where
+a number goes is red, saying so. A line is read as written first; only one that doesn't
+read so is read again with its capital words as variables: all of them, then fewer, so a
+word the parser knows in capitals (`IF`, `pay ATLAS`) still reads as itself.
+`SET X = <number | reading | Y>`, `SET X = X + N`, `SET X = X - N` (N a number or a
+variable; the name in capitals; a
+lowercase `set x = 1` is red, naming the capital form). **Header lines**, `RESERVE = 3000`
+before the first program line (blank and `#` lines may sit among them), give initial
+values: export writes one for each variable the lines name, then a blank line
+(`to_text_with`); reading them (`parse`'s `variables`, status `header`) counts them as in
+the table for the lines below, and the client sets each before the lines. A name a new
+header line can't take is red. A line naming a variable the table (or a header) lacks is
+red.
+
 Reading is case-insensitive with any spacing. `20%` is a `percent` reading, `20` an
 `amount`. Each line is checked as `set_program` would: one that doesn't read, or can't stand
 where it is, is **red** and kept as an `unparsed` line (an indent deeper than it can hold

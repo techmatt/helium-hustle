@@ -1507,6 +1507,10 @@ Fringe Institute
 
 Dr. Quinn's group gets a real lab: Earth works on Fringe every day.
 
+### `projects:fringe_institute.rewards.1.text` 69b6d25b
+
+Opens program variables for good: named numbers every program shares
+
 ### `projects:ship_picket.name` b9a4751d
 
 Picket
@@ -1761,9 +1765,9 @@ Spend 11 talent points in one timeline.
 
 Hands Off the Lab
 
-### `achievements:r3_fixed.description` 8324b132
+### `achievements:r3_fixed.description` 75033ae1
 
-Fixed programs: earn 25,000 Earth Tech in a run.
+Fixed programs: earn 12,000 Earth Tech in a run.
 
 ### `achievements:deep_thought.name` 1aac4319
 
@@ -3317,6 +3321,10 @@ ATLAS watches how much land you own. Once you own enough for him to notice, the 
 ### `panels:term_help.focus.text` c04a7f0c
 
 You steer this share of Earth's own progress toward the tracks you tick.
+
+### `panels:term_help.variables.text` 1c8e2929
+
+A variable is a named number that every program tab shares. A program can use one anywhere it would use a number, such as a count or a condition's value, and a SET line changes it, so one program can steer the others. Every run starts each variable at its initial value.
 
 ### `panels:term_help.alert.text` 5a7dffff
 

@@ -35,28 +35,32 @@ pub fn save_loadout(r: &Rules, g: &mut GameState, program: u32, slot: Option<u32
     if entries.is_empty() {
         return Err(format!("Program {}: nothing to save", slot_letter(program)));
     }
+    let variables = super::variables::named_in(g, &entries);
     match slot {
         None => {
             if g.career.library.len() >= r.p.programs.library_slots {
                 return Err(format!("The library is full ({} loadouts)", r.p.programs.library_slots));
             }
-            g.career.library.push(Loadout { name, entries, cortex: None });
+            g.career.library.push(Loadout { name, entries, cortex: None, variables });
         }
         // Saving over a slot keeps its Cortex setup (`save_cortex` writes that).
         Some(i) => {
             let l = loadout_mut(g, i)?;
             l.name = name;
             l.entries = entries;
+            l.variables = variables;
         }
     }
     Ok(())
 }
 
 /// Replaces a program's lines with a loadout's ([`super::set_program`]: what this run
-/// hasn't unlocked yet loads, and is passed over free when run).
+/// hasn't unlocked yet loads, and is passed over free when run). Its variables the table
+/// lacks join it first (328).
 pub fn load_loadout(r: &Rules, g: &mut GameState, loadout: u32, program: u32) -> Result<(), String> {
-    let entries = loadout_mut(g, loadout)?.entries.clone();
-    super::set_program(r, g, program, &entries)
+    let l = loadout_mut(g, loadout)?.clone();
+    super::variables::adopt(g, &l);
+    super::set_program(r, g, program, &l.entries)
 }
 
 pub fn rename_loadout(r: &Rules, g: &mut GameState, loadout: u32, name: &str) -> Result<(), String> {

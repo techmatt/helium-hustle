@@ -1,0 +1,24 @@
+# Earner (Program C): the shipped earner, its 3000 mark named. Sell compute up to RESERVE; in
+# timeline 1 fund Artificial Cognition (its completion opens the fleet) only from credits
+# past RICH (the shipper's: from a run's start it took every credit, and at RICH = RESERVE
+# timeline 1 never built a pad); then Introspect.
+# Programs are paid before buildings' upkeep, so an Introspect at every pass held energy at
+# 0 and left refineries unpaid. Insight buys the Cortex's points (held through a
+# timeline's runs), so Introspect runs freely below INSIGHT_GOAL and, past it, only from a
+# store over SPARE%.
+# Keep this tab short: in a timeline's first runs (one panel, energy 0, no Cortex points)
+# credits barely pass RESERVE, and a loop with more lines (propellant buys tried here)
+# earned a third of the Insight, so the Cortex's run-start goods came runs later.
+RESERVE = 3000
+INSIGHT_GOAL = 20000
+SPARE = 30
+
+while credits < RESERVE
+  sell cloud compute
+if timeline = 1 and credits > RICH
+  fund artificial_cognition all
+else
+  fund artificial_cognition 0
+while credits >= RESERVE
+  if insight < INSIGHT_GOAL or energy > SPARE%
+    introspect

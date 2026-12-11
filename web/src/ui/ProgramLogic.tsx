@@ -5,7 +5,7 @@
 
 import type { ComponentChildren, LiHTMLAttributes } from 'preact';
 import { useState } from 'preact/hooks';
-import type { Amount, AtlasAction, Clause, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ReadingView, ShortView, Verb, View } from '../engine';
+import type { Amount, AtlasAction, Clause, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ReadingView, SetValue, ShortView, Verb, View } from '../engine';
 import { ATLAS_ACTIONS } from './adversaries';
 import { commandTip, held as heldAmount, num, slotLetter } from '../format';
 import { panelEntries } from './resourceOrder';
@@ -108,6 +108,8 @@ function readingLabel(v: View, r: Reading): string {
       return `ATLAS next ${ATLAS_ACTIONS[r.action as AtlasAction] ?? r.action.replace(/_/g, ' ')}`;
     case 'burst_target':
       return `Burst target ${name(v, r.good)}`;
+    case 'variable':
+      return r.name;
   }
 }
 
@@ -156,16 +158,18 @@ function actText(v: View, e: Extract<Entry, { op: 'act' }>): string {
   const spec = v.verbs.find((x) => x.verb === e.verb);
   const target = e.target ? spec?.targets?.find((t) => t.value === e.target)?.label ?? targetWords(v, e.target) : spec?.target_all ? 'all' : '';
   const tab = e.tab != null ? (e.verb === 'load_program' ? `into Program ${slotLetter(e.tab)}` : `Program ${slotLetter(e.tab)}`) : '';
+  // 328: a variable standing for the amount by its name.
+  const n = e.amount != null && e.amount !== 'all' ? (e.var ?? String(e.amount.n)) : '';
   const amount =
     e.amount == null
       ? ''
       : e.amount === 'all'
         ? 'all'
         : e.verb === 'set_pads'
-          ? `up to ${e.amount.n}`
+          ? `up to ${n}`
           : percentVerb(e.verb)
-            ? `${e.amount.n}%`
-            : String(e.amount.n);
+            ? `${n}%`
+            : n;
   return [verbLabel(v, e.verb), target, tab, amount].filter((s) => s !== '').join(' ');
 }
 
@@ -179,7 +183,7 @@ function shown(r: Reading, value: string | null): string {
 /** A condition as text, display names, never ids: "Energy > 50%". */
 function conditionText(v: View, when: Condition): string {
   const one = (c: Clause) =>
-    `${readingLabel(v, c.reading)}${c.modulo ? ` % ${c.modulo}` : ''} ${CMPS.find(([k]) => k === c.cmp)?.[1] ?? c.cmp} ${num(c.value, 2)}${unit(c.reading)}`;
+    `${readingLabel(v, c.reading)}${c.modulo_var ? ` % ${c.modulo_var}` : c.modulo ? ` % ${c.modulo}` : ''} ${CMPS.find(([k]) => k === c.cmp)?.[1] ?? c.cmp} ${c.var ?? num(c.value, 2)}${unit(c.reading)}`;
   return when.rest ? `${one(when.first)} ${when.rest.join} ${one(when.rest.clause)}` : one(when.first);
 }
 
@@ -187,9 +191,10 @@ function conditionText(v: View, when: Condition): string {
 export function lineText(v: View, e: Entry): string {
   switch (e.op) {
     case 'command':
+      if (e.var) return `${e.var} x ${name(v, e.command)}`;
       return e.count > 1 ? `${e.count}x ${name(v, e.command)}` : name(v, e.command);
     case 'build':
-      return `Build ${name(v, e.building)}${e.up_to != null ? ` up to ${e.up_to}` : ''}`;
+      return `Build ${name(v, e.building)}${e.up_to != null ? ` up to ${e.var ?? e.up_to}` : ''}`;
     case 'buy_land':
       return 'Buy Land';
     case 'if':
@@ -204,7 +209,17 @@ export function lineText(v: View, e: Entry): string {
       return `# ${e.text}`;
     case 'unparsed':
       return e.text;
+    case 'set':
+      return `SET ${e.variable} = ${setText(v, e.variable, e.value, e.var)}`;
   }
+}
+
+/** (328) A `SET` line's right side. */
+function setText(v: View, variable: string, x: SetValue, step?: string | null): string {
+  if ('number' in x) return num(x.number, 2);
+  if ('add' in x) return `${variable} + ${step ?? num(x.add, 2)}`;
+  if ('sub' in x) return `${variable} - ${step ?? num(x.sub, 2)}`;
+  return `${readingLabel(v, x.reading)}${x.reading.kind === 'percent' ? '%' : ''}`;
 }
 
 /** A press held in a field: where it went down (a click or a drag) and how it ends. */
@@ -619,9 +634,22 @@ export function LogicBody({ v, e, now, set }: { v: View; e: Entry; now: Conditio
           <b>unparsed:</b> <code>{e.text}</code>
         </span>
       );
+    case 'set':
+      return <VariableLine text={lineText(v, e)} />;
     case 'command':
       return null;
   }
+}
+
+/** (328) A line naming a program variable, shown read-only in Blocks: its text as the Text
+ * mode writes it; it is edited there. */
+export function VariableLine({ text }: { text: string }) {
+  return (
+    <span class="line-logic line-variable" data-variable-line>
+      <code>{text}</code>
+      <span class="muted"> (edit in Text)</span>
+    </span>
+  );
 }
 
 /** A note's text: kept through the daily redraws, sent when left or on Enter. */

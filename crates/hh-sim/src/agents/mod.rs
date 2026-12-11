@@ -414,7 +414,10 @@ pub fn build(player: &str, seed: u64) -> Result<Box<dyn Agent>, String> {
             Ok(Box::new(generalist::Generalist::new(&knobs)))
         }
         "handsoff" => {
-            knobs.check(&handsoff::knobs(), kind)?;
+            // 328: `var_<name>` knobs set the loadout's variables (`HandsOff::new` checks them).
+            let plain =
+                Knobs(knobs.0.iter().filter(|(k, _)| !k.starts_with("var_")).map(|(k, v)| (k.clone(), *v)).collect());
+            plain.check(&handsoff::knobs(), kind)?;
             let text = loadout_path.map(read_loadout).transpose()?;
             let file = loadout_path.zip(text.as_deref());
             Ok(Box::new(handsoff::HandsOff::new(&knobs, file)?))

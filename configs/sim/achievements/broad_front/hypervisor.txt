@@ -1,0 +1,26 @@
+@startup
+# Broad Front set: five upgrades on every Earth Tech track by 2150. Only run days send Earth
+# Tech, so the set makes runs long (endless_run's calm tab) and gaps short (Serenity's
+# retirement node), and spends them on Proving Grounds and the science funnel. It reaches
+# three of the five: runs of ~11 years and gaps of 4 send ~85,000 by 2150, where five
+# upgrades on every track need ~192,000 points (passive gives ~50,000, the Fringe Institute
+# ~10,000), so ~130,000 sent.
+# Hypervisor: reloaded into Program A at every run's start; chains the earner (B), the
+# shipper and steering (C), the calmer (D) and the economy (A). Its Cortex setup: the
+# processors, the boredom cap, the run-start goods (100 of each: the opening stalls without
+# them), then Serenity's path to "Retirement is 1 year shorter" (Humanist, Dream relief,
+# Attention, Retire: the seventh point, so from timeline 2's second or third run), then
+# income.
+@cortex logic-root, serenity-cap, logistics-head, serenity-humanist, serenity-sleep#0, serenity-attention, serenity-retire, logistics-steady, rhetoric-income, serenity-dream, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-rational, logic-science
+load cortex hypervisor
+# The funnel setting outlasts a run: start each at 0, so its science buys research first.
+send science 0
+load earn into 2
+load ship into 3
+load calm into 4
+# a run start puts every processor on A: A and C keep one, B takes the rest; D gets the
+# Data Centers the economy builds later
+assign processors 1 1
+assign processors 3 1
+assign processors 2 all
+load economy into 1

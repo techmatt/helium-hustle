@@ -1,0 +1,40 @@
+# Economy (Program A, one processor): the shipped economy's chain (power, mining, a Launch
+# Pad on He-3, labs), with freight_line's power opening (a panel whenever the day's
+# surplus is under SPARE, its titanium bought before the first Smelter or from spare
+# credits), Promote's two research first, and Data Centers once power allows.
+SPARE = 8
+RICH = 2000
+
+if energy per day < SPARE
+  if titanium < 50%
+    if smelter owned < 1 or credits > RICH
+      3x buy titanium
+  build solar_panel
+build smelter up to 1
+build launch_pad up to 1
+set pads he3 up to 1
+# The Fabricator costs 10 ice, which nothing here mines.
+if fabricator owned < 1 and ice < 10
+  10x buy ice
+build fabricator up to 1
+build research_lab up to 2
+# Market Awareness (100 science) opens Trade Promotion (600): both before anything else.
+# Both are hidden (locked lines, free) until the run's first speculator arrives, which
+# takes credits earned: in run 2, not yet by day 600.
+research market_awareness
+research trade_promotion
+if run day > 250
+  research cheapest
+build battery up to 2
+build refinery up to 1
+build excavator up to 4
+build recreation_dome up to 5
+build storage_depot up to 4
+if free land < 3
+  buy land
+# A Data Center is a processor for 4 energy a day: only with power to spare. Three
+# give the earner four processors (Powerhouse's Dream day). A new one's processor
+# starts unassigned: the earner takes it.
+if energy per day > 6
+  build data_center up to 3
+  assign processors 2 all

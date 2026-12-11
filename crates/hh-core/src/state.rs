@@ -366,6 +366,10 @@ pub struct Run {
     pub paid: BTreeMap<String, BTreeMap<String, Fx>>,
     pub land_bought: u32,
     pub programs: Vec<Program>,
+    /// (328) The program variables' current values, shared by every tab: each run starts
+    /// from the career's initial values (`Career.variables`); a `SET` line changes them.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub variables: BTreeMap<String, Fx>,
     pub pads: Vec<Pad>,
     /// The Mass Driver's good and cargo (271; a run's, like the pads).
     #[serde(default, skip_serializing_if = "is_default")]
@@ -562,6 +566,10 @@ pub struct Career {
     /// Saved programs (the loadout library), kept across retirements; at most
     /// `library_slots`. Loading one is how a program comes back in a new run.
     pub library: Vec<Loadout>,
+    /// (328) The program variables' initial values, by name: one table for every tab,
+    /// kept across retirements and timelines (the Variables panel's; docs/rules/programs-variables.md).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub variables: BTreeMap<String, Fx>,
     /// The startup program (293, Bootstrap): the library slot that loads into the first
     /// tab at every run's start. Kept across retirements and timelines; absent while none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -749,6 +757,10 @@ pub struct Loadout {
     /// A saved Cortex setup (`save_cortex`), absent until one is saved.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cortex: Option<CortexSetup>,
+    /// (328) The initial values of the variables its lines name, as they stood when saved:
+    /// loading adds those the table lacks (never overwriting one it has).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub variables: BTreeMap<String, Fx>,
 }
 
 /// A finished run's summary.

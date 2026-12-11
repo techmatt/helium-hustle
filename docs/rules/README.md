@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **121** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **124** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -24,7 +24,7 @@ table is generated from `REGISTRY` and the baseline (`hh-sim params --write`; a 
 | `economy` | `arc1` | [economy.md](economy.md), [buildings.md](buildings.md) | Resources, caps, buildings and their daily resolution, land; prices, buying, selling, switching off (buildings.md). |
 | `demand` | `arc1` | [demand.md](demand.md) | Demand per tradeable good: noise, speculators, saturation, Promote. |
 | `attention` | `entities` | [attention.md](attention.md) | **Draft** Each adversary's Attention and countdown: the speculators' count (what draws them in and drives them out); ATLAS's notice, strength, actions and appeasement on [atlas.md](atlas.md) (307). |
-| `programs` | `arc1` | [programs.md](programs.md), [programs-verbs.md](programs-verbs.md), [programs-readings.md](programs-readings.md), [programs-text.md](programs-text.md), [commands.md](commands.md) | Programs, processors, instructions (`if` blocks, `build`); verbs and the startup program (programs-verbs.md); conditions and readings (programs-readings.md); the text form (programs-text.md); running commands, overclocks (commands.md). |
+| `programs` | `arc1` | [programs.md](programs.md), [programs-verbs.md](programs-verbs.md), [programs-readings.md](programs-readings.md), [programs-text.md](programs-text.md), [programs-variables.md](programs-variables.md), [commands.md](commands.md) | Programs, processors, instructions (`if` blocks, `build`); verbs and the startup program (programs-verbs.md); conditions and readings (programs-readings.md); the text form (programs-text.md); variables and `SET` (programs-variables.md); running commands, overclocks (commands.md). |
 | `dream` | `flat` | [dream.md](dream.md) | What Dream does to boredom. |
 | `projects` | `drain` | [projects.md](projects.md), [projects-rows.md](projects-rows.md), [projects-ships.md](projects-ships.md) | Projects scoped to a timeline or forever (none to a run), funded over time. |
 | `shipments` | `arc1` | [shipments.md](shipments.md) | Launch pads, loading, launching, payouts. |

@@ -1,0 +1,24 @@
+@startup
+# Hypervisor for Lean Fleet (the shipped one but for Focus and the Cortex). Lean Fleet counts
+# the battle cost of every ship that met wave 1, Earth's yards' too, and ship tech is not
+# in it: so Focus is Aerospace (+2% ship strength a node, sp ~10 by the arrival, x1.20),
+# not Industry (+2% yards output: more ships, more cost; the shipped set's Industry fleets
+# came to ~240,000-255,000 points). AERO = 0 plays Industry. The Cortex takes the Vigilance
+# line on to vigilance-intel (the swarm's intel grows 10% slower: intel rank 0 at the
+# arrival is most of a wave-3 win) and vigilance-x (Aerospace gain +10%); their share of
+# the result was not read apart. It chains the earner (B), the shipper (C) and the economy
+# (A) as the shipped one does.
+@cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, vigilance-titanium, vigilance-concern, vigilance-profile, vigilance-intel, vigilance-x, rhetoric-income, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
+AERO = 1
+
+load cortex hypervisor
+if AERO = 1
+  focus aerospace
+else
+  focus industry
+load earn into 2
+load ship into 3
+assign processors 1 1
+assign processors 3 1
+assign processors 2 all
+load economy into 1

@@ -5,12 +5,12 @@ The rules as implemented: [rules/programs.md](../rules/programs.md). The Program
 editors, gutter, instructions panel and program tabs: [programs-editor.md](programs-editor.md).
 
 - **One flat program template (2026-11-20).** Every line is `<verb> <target> [amount]`: the
-  target slot is typed by the verb, the amount `N`, `up to N` or `all`. No variables,
-  labels or jumps; a new capability is a new verb or reading, never new grammar (`else`,
+  target slot is typed by the verb, the amount `N`, `up to N` or `all`. No labels or
+  jumps (variables: Matt, Dec 10, 328, [programs-editor.md](programs-editor.md)); a new capability is a new verb or reading, never new grammar (`else`,
   below, `%` in conditions, 293, and `while` with nested blocks, 311, are Matt's additions); per-target
   commands (Buy X, Fund X) are one verb with a target. Conditions stay
   `<reading> <op> <number>` with one optional `and` / `or`; the right side is
-  always a number. **Symbols (2026-11-23):** `op` is `>`, `<`, `>=` or `<=` (and `=`, Matt,
+  a number or (328) a variable. **Symbols (2026-11-23):** `op` is `>`, `<`, `>=` or `<=` (and `=`, Matt,
   2026-12-07; 293); the words
   above / below are gone everywhere (text, block view, docs, loadouts); state stores the
   comparison, so saved programs keep working. Pads are addressed only by good. Every line is open wherever program logic
@@ -61,8 +61,8 @@ editors, gutter, instructions panel and program tabs: [programs-editor.md](progr
   program**, one saved program the player marks, loaded into the first tab at the start of
   every run (after a retirement, a fall or a won timeline alike), costing its processor like
   any program, no free steps; the **readings** run day, run number (in the timeline) and
-  timeline number, and on these three only `%` (`if timeline % 4 = 1`; the right side stays
-  a number); `focus <track>` (ticks that Earth Tech track, unticks the rest); `pick
+  timeline number, and on these three only `%` (`if timeline % 4 = 1`; after `%` a number
+  or, 328, a variable); `focus <track>` (ticks that Earth Tech track, unticks the rest); `pick
   <option>` (takes that part of a "Pick one" row; a row not reached does nothing and the
   program moves on; a row already picked, either part, is done; a pick still holds for the
   timeline); `send science <N>%` (the funnel in the slider's steps; the slider stays); `load

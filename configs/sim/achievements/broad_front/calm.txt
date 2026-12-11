@@ -1,0 +1,18 @@
+# Calmer (Program D: the extra Data Centers' processors, which the economy assigns here;
+# endless_run's). A run ends only when boredom reaches its cap, so Dream whenever boredom
+# is over CALM% of the cap. Spare steps fund the factions: Humanists up to rank HUMANIST_KEEP
+# (each rank makes a Dream 10% stronger), then Rationalists (each rank multiplies what a
+# run sends to Earth by a further 2.5%). Each Rationalist fund takes 0.5 Humanist, so the
+# split keeps itself: whenever Humanist slips under the mark, the next fund restores it.
+# In practice the tab Dreams on nearly every step: timelines end near Humanist 3-6 and
+# Rationalist 0-5, and HUMANIST_KEEP = 3 changed nothing. A tab of its own: a `while` whose body is still locked (Dream before Daydreaming is
+# researched) idles its tab, and in the earner that would stall the credits.
+CALM = 10
+HUMANIST_KEEP = 6
+
+while boredom > CALM%
+  dream
+if humanist rank < HUMANIST_KEEP
+  fund humanists
+else
+  fund rationalists

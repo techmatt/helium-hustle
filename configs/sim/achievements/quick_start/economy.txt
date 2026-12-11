@@ -1,0 +1,69 @@
+# Economy (Program A, one processor). Every run opens on Boomtown (22 buildings by day 100)
+# and Quick Study (5 research by day 200), then plays the shipped economy.
+#
+# A run starts with a Data Center and a Solar Panel; the 20 others cost ~1,500 credits, all
+# from the earner's compute (5 a go, 3 processors). The opening leans on the Cortex's Head
+# start (100 titanium, circuits, regolith and ice each run: hypervisor.txt); before it is
+# taken (timeline 1's first runs) nothing here is affordable. A run's 30 land holds ~20
+# buildings, so the opening also buys land.
+OPENING = 100
+OPENED = 0
+
+if run day < OPENING
+  # Power first: compute drains energy before any upkeep is paid, and a Smelter costs 25
+  # energy to build. Panels need no Blueprints.
+  while run day < OPENING and solar_panel owned < 4
+    build solar_panel
+  # A run starts with ~50 science; the two Blueprints cost 30.
+  while run day < OPENING and science < 30
+    sell cloud compute
+  research basic_blueprints
+  research advanced_blueprints
+  # Cheapest copies first. The Lab reveals the cheap research (Regolith Processing 100,
+  # Panel Efficiency 150, Liquid Cooling 200) that, with the Blueprints, makes Quick Study.
+  # Ice Extractors and Electrolysis (25 and 50 credits, 1 land) wait on Propellant
+  # Synthesis, on sale only after a career's 4th shipment.
+  while run day < OPENING
+    build research_lab up to 1
+    research cheapest
+    build excavator up to 4
+    build smelter up to 2
+    build storage_depot up to 1
+    build battery up to 3
+    build refinery up to 1
+    build fabricator up to 1
+    build ice_extractor up to 2
+    build electrolysis up to 1
+    build storage_depot up to 2
+    build smelter up to 3
+    build excavator up to 5
+    build solar_panel up to 5
+    if free land < 3
+      buy land
+    # Bought for the count, kept off: the Refinery eats 5 regolith a day and the
+    # Fabricator 5 energy, both priced into the next Smelter and Depot (without these
+    # two lines the opening stalls at 21-23 buildings).
+    run refinery 0
+    run fabricator 0
+# Once, at the opening's end: restart them and give the shipper (C) a processor.
+if OPENED = 0
+  run refinery all
+  run fabricator all
+  assign processors 2 1
+  assign processors 3 1
+  assign processors 2 all
+  SET OPENED = 1
+# The shipped economy from here (configs/sim/handsfree/economy.txt), less what the opening
+# already owns, with research at once rather than from day 250.
+if energy per day < 6
+  build solar_panel
+build launch_pad up to 1
+set pads he3 up to 1
+build research_lab up to 2
+research cheapest
+build recreation_dome up to 5
+build storage_depot up to 4
+if energy per day > 3 and run number < 8
+  build proving_grounds up to 12
+if free land < 3
+  buy land

@@ -1,0 +1,28 @@
+# Economy (Program A, one processor): the shipped economy less Proving Grounds (their 3
+# energy a day each is Dream's energy), plus, once power is spare, more Data Centers (each a
+# processor for the calmer's Dreams) and refineries with their excavators (Dream's Helium-3).
+# The Dream research (Daydreaming, Efficient Dreaming, Stress Tolerance) is all cheap:
+# `research cheapest` reaches it.
+if energy per day < 6
+  build solar_panel
+build smelter up to 1
+build launch_pad up to 1
+set pads he3 up to 1
+build fabricator up to 1
+build research_lab up to 2
+if run day > 250
+  research cheapest
+build battery up to 2
+build refinery up to 1
+build excavator up to 4
+build recreation_dome up to 5
+build storage_depot up to 4
+# the extras only while power is spare: a short grid stalls the whole base
+if energy per day > 6
+  build data_center up to 5
+  build refinery up to 3
+  build excavator up to 8
+# a new Data Center's processor starts unassigned: it goes to the calmer
+assign processors 4 all
+if free land < 3
+  buy land

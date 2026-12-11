@@ -1,0 +1,16 @@
+# Earner (Program B, one processor): the shipped earner less its Cutters. Sells compute
+# below 3000 credits, but only above ENERGY_FLOOR: each sale's 2 energy otherwise holds
+# energy at 0, the economy never affords a Smelter's 25, so no titanium and no panels.
+ENERGY_FLOOR = 30
+
+if credits < 3000 and energy > ENERGY_FLOOR
+  5x sell cloud compute
+# Artificial Cognition (timeline 1) only from spare credits: funded at full rate from a
+# run's start it took every credit and the run never built a pad.
+if timeline = 1 and credits > 3000
+  fund artificial_cognition all
+else
+  fund artificial_cognition 0
+# Introspect every pass, rich or not: the Cortex's points (Head start, the boredom cap)
+# matter more here than credits, which buildings spend as fast as they come.
+introspect

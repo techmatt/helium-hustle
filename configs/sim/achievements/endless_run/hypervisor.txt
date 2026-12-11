@@ -1,0 +1,20 @@
+@startup
+# Endless Run set (a single run of 13 years): the shipped set plus a calmer tab that Dreams.
+# A run ends only when boredom reaches its cap, and boredom's growth multiplies by 1.25 every
+# year after run day 2000, so the set spends its spare power, Helium-3 and processors on Dream.
+# Hypervisor: reloaded into Program A at every run's start; chains the earner (B), shipper
+# (C), calmer (D) and economy (A). Its Cortex setup takes Serenity right after the processors
+# and the run-start goods: +1000 boredom cap, Humanist gain +20%, Dream relief +20%, Dream
+# energy -30% (with the shipped setup, timeline 1's run 4 lasted ~2,060 days, not ~5,700).
+@cortex logic-root, logistics-head, serenity-cap, serenity-humanist, serenity-sleep#0, logistics-steady, rhetoric-income, serenity-dream, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-science
+load cortex hypervisor
+focus industry
+load earn into 2
+load ship into 3
+load calm into 4
+# a run start puts every processor on A: A and C keep one, B takes the rest; D gets the
+# Data Centers the economy builds later
+assign processors 1 1
+assign processors 3 1
+assign processors 2 all
+load economy into 1

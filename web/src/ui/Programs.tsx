@@ -20,6 +20,7 @@ import { ProgramLines } from './ProgramLines';
 import { ProgramTabs } from './ProgramTabs';
 import type { Takeover } from './Takeover';
 import { TextEditor } from './TextEditor';
+import { VariablesPanel } from './VariablesPanel';
 
 type ProgramsMode = 'text' | 'blocks';
 
@@ -62,10 +63,16 @@ function ProgramsView({ s, program, setProgram }: { s: Store; program: number; s
       <HandsOffMarker s={s} />
     </>
   );
-  return mode === 'text' ? <TextEditor s={s} program={program} setProgram={setProgram} bar={toggle} /> : <BlockEditor s={s} program={program} setProgram={setProgram} bar={toggle} />;
+  // 328: the Variables panel above both modes.
+  const panel = <VariablesPanel v={s.view} />;
+  return mode === 'text' ? (
+    <TextEditor s={s} program={program} setProgram={setProgram} bar={toggle} panel={panel} />
+  ) : (
+    <BlockEditor s={s} program={program} setProgram={setProgram} bar={toggle} panel={panel} />
+  );
 }
 
-function BlockEditor({ s, program, setProgram, bar }: { s: Store; program: number; setProgram: (i: number) => void; bar: preact.ComponentChildren }) {
+function BlockEditor({ s, program, setProgram, bar, panel }: { s: Store; program: number; setProgram: (i: number) => void; bar: preact.ComponentChildren; panel?: preact.ComponentChildren }) {
   const v = s.view;
   const n = v.programs.length;
   const p = n > 0 ? v.programs[Math.min(program, n - 1)] : null;
@@ -94,6 +101,7 @@ function BlockEditor({ s, program, setProgram, bar }: { s: Store; program: numbe
         {bar}
         <ProgramTabs programs={v.programs} at={at} testid="blocks-tab-" pick={setProgram} />
       </div>
+      {panel}
       <div class="te-main">
         <div class="block-main">
           <ProgramLines s={s} program={at} blocks={{ selected, select: (row) => setPicked({ program: at, row }) }} />

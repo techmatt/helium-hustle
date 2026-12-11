@@ -11,7 +11,9 @@
 //! 10x cloud_compute
 //! ```
 //!
-//! The file's own parts are the `seat:` line, the `[N]` tab headers and `#` comments.
+//! The file's own parts are the `seat:` line, the `[N]` tab headers, `#` comments and
+//! (328) variable lines, `RESERVE = 3000`: a program variable and its initial value, set
+//! before the tabs load (anywhere in the file; a program line never has that form).
 //! Each program line is read by the game's text form, `hh_core::program_text::parse_op`
 //! (the text editor's), its nesting by indent through `program_text::Levels`: the
 //! verbs, conditions and readings it takes are docs/rules/programs-text.md's and
@@ -26,6 +28,8 @@ use hh_core::state::{Amount, Entry};
 pub struct Loadout {
     pub seat: Vec<(usize, Amount)>,
     pub programs: Vec<(usize, Vec<Entry>)>,
+    /// (328) The program variables and their initial values, in file order.
+    pub variables: Vec<(String, hh_core::Fx)>,
 }
 
 fn amount(s: &str) -> Result<Amount, String> {
@@ -47,14 +51,14 @@ fn tab(s: &str) -> Result<usize, String> {
 /// One line, read by the game's text form (`hh_core::program_text`, the text
 /// editor's), so a loadout file reads as the editor would.
 fn line(levels: &mut hh_core::program_text::Levels, text: &str) -> Result<Entry, String> {
-    let op = hh_core::program_text::parse_op(text.trim())?;
+    let (op, var) = hh_core::program_text::parse_line(text.trim())?;
     let depth = levels.depth(text).min(u8::MAX as usize) as u8;
-    Ok(Entry { op, depth })
+    Ok(Entry { op, depth, var })
 }
 
 /// Reads a loadout file; an error names the line.
 pub fn parse(text: &str) -> Result<Loadout, String> {
-    let mut l = Loadout { seat: Vec::new(), programs: Vec::new() };
+    let mut l = Loadout { seat: Vec::new(), programs: Vec::new(), variables: Vec::new() };
     let mut levels = hh_core::program_text::Levels::default();
     for (n, raw) in text.lines().enumerate() {
         let at = |e: String| format!("line {}: {e}", n + 1);
@@ -62,7 +66,12 @@ pub fn parse(text: &str) -> Result<Loadout, String> {
         if t.trim().is_empty() {
             continue;
         }
-        if let Some(s) = t.strip_prefix("seat:") {
+        if let Some((name, v)) = hh_core::program_text::header(t) {
+            match l.variables.iter_mut().find(|(n, _)| *n == name) {
+                Some(x) => x.1 = v,
+                None => l.variables.push((name, v)),
+            }
+        } else if let Some(s) = t.strip_prefix("seat:") {
             for kv in s.split_whitespace() {
                 let (k, v) = kv.split_once('=').ok_or_else(|| at(format!("seat wants tab=N, got {kv:?}")))?;
                 l.seat.push((tab(k).map_err(at)?, amount(v).map_err(at)?));
@@ -109,6 +118,22 @@ mod tests {
             o => panic!("{o:?}"),
         }
         assert_eq!(e[8].op, Op::Command { command: "dream".into(), count: 5 });
+    }
+
+    /// (328) Variable lines, and a variable where a number goes.
+    #[test]
+    fn it_reads_variables() {
+        let l = parse("RESERVE = 3000\n[1]\nwhile credits < RESERVE\n  BATCH x cloud_compute\nBATCH = 4\n").unwrap();
+        assert_eq!(
+            l.variables,
+            vec![("RESERVE".into(), hh_core::Fx::from_int(3000)), ("BATCH".into(), hh_core::Fx::from_int(4))]
+        );
+        let (_, e) = &l.programs[0];
+        match &e[0].op {
+            Op::While { when } => assert_eq!(when.first.var.as_deref(), Some("RESERVE")),
+            o => panic!("{o:?}"),
+        }
+        assert_eq!(e[1].var.as_deref(), Some("BATCH"));
     }
 
     #[test]

@@ -6,8 +6,8 @@ condition as an `if` does (311). Verbs are in
 
 **Conditions.** `<reading> <cmp> <number>`, or two such clauses joined by one `and` or `or`
 (`state::Condition`: `first`, `rest`). `cmp` is `gt`, `lt`, `ge`, `le` or `eq`, written `>`,
-`<`, `>=`, `<=`, `=` (no words); the right side is always a number (`value`, an `Fx`) in the
-reading's unit. A clause whose reading reads nothing (a cap of 0, a researched reading not
+`<`, `>=`, `<=`, `=` (no words); the right side is a number (`value`, an `Fx`) in the
+reading's unit, or (328) a variable (`var`). A clause whose reading reads nothing (a cap of 0, a researched reading not
 open, a calendar reading before the calendar, a Bootstrap reading or any `%` before
 Bootstrap) is false. One reading per thing
 (`state::Reading`, JSON `kind`; read by `interpreter::reading`):
@@ -48,6 +48,10 @@ since a purchase is a draft (290, [../rulings/programs.md](../rulings/programs.m
 | `atlas_ask` | ATLAS's Insight ask today; nothing before he is met. | |
 | `atlas_next` (`action`) | 1 when ATLAS's next action is `action` (`land_rush`, `grid_disruption`, `lunar_fracking`), else 0; nothing before he is met or without Threat Forecasting this run (`research::reveals_forecast`). | an unknown action |
 | `burst_target` (`good`) | 1 when the good leads the next burst's draw so far (`demand::burst_leader`), else 0; nothing without Threat Forecasting this run. | a good not traded |
+
+**A variable** (328, `variable` (`name`)): its current value; nothing for one not in the
+table. Open with variables, not research ([programs-variables.md](programs-variables.md)). A
+clause's right side may be a variable too (`Clause.var`).
 
 **Bootstrap's readings** (293): they read nothing until Bootstrap is built (the career flag
 `bootstrap`: [programs-verbs.md](programs-verbs.md)); an `if` using one before then is locked.

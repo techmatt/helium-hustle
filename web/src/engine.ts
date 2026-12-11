@@ -234,7 +234,9 @@ export type Reading =
   /** ATLAS's next action is this one (306, Threat Forecasting). */
   | { kind: 'atlas_next'; action: string }
   /** The good leading the speculators' burst draw is this one (306, Threat Forecasting). */
-  | { kind: 'burst_target'; good: string };
+  | { kind: 'burst_target'; good: string }
+  /** (328) A program variable's current value. */
+  | { kind: 'variable'; name: string };
 
 /** `<reading> <cmp> <value>`: the right side is always a number. */
 export interface Clause {
@@ -243,7 +245,15 @@ export interface Clause {
   value: Fx;
   /** `% N` on the reading (293, Bootstrap): run day, run number and timeline only. */
   modulo?: number | null;
+  /** (328) A variable standing for `modulo`. */
+  modulo_var?: string | null;
+  /** (328) A program variable standing for `value` (then 0). */
+  var?: string | null;
 }
+
+/** (328) What a `SET` line gives its variable: a number, a reading's value now, or itself
+ * plus or minus a number. */
+export type SetValue = { number: Fx } | { reading: Reading } | { add: Fx } | { sub: Fx };
 
 /** The verbs of an `act` line (hh-core `state::Verb`). */
 export type Verb =
@@ -299,11 +309,21 @@ export type Op =
   /** A `#` comment line from the text editor (text without the `#`): free, never runs. */
   | { op: 'note'; text: string }
   /** A text-editor line that doesn't parse, kept as typed until fixed: free, never runs. */
-  | { op: 'unparsed'; text: string };
+  | { op: 'unparsed'; text: string }
+  /** (328) `SET <VARIABLE> = ...`: a step; sets a program variable. */
+  | { op: 'set'; variable: string; value: SetValue };
 
 /** A program line: an instruction and its `depth` (absent: 0), one more than the `if`,
- * `else` or `while` whose body holds it (311: blocks nest). */
-export type Entry = Op & { depth?: number };
+ * `else` or `while` whose body holds it (311: blocks nest); (328) `var`: the program
+ * variable standing for its own number (a count, `up to`, a verb's amount). */
+export type Entry = Op & { depth?: number; var?: string | null };
+
+/** (328) A program variable (the Variables panel): its initial and current value. */
+export interface VariableView {
+  name: string;
+  initial: Fx;
+  current: Fx;
+}
 
 export type LineOutcome = 'ran' | 'skipped' | 'failed' | 'true' | 'false' | 'jumped' | 'done';
 
@@ -327,6 +347,8 @@ export interface ReadingView {
 export interface Loadout {
   name: string;
   entries: Entry[];
+  /** (328) The initial values of the variables its lines name. */
+  variables?: Record<string, Fx>;
 }
 
 export interface ProgramView {
@@ -342,6 +364,8 @@ export interface ProgramView {
   shorts: (ShortView | null)[];
   /** Per line, an `if` line's condition as it reads now. */
   conditions: (ConditionView | null)[];
+  /** (328) Per line naming a program variable, its text (Blocks shows it read-only). */
+  texts: (string | null)[];
   /** Per line, why it is not unlocked this run (it is kept, and skipped). */
   locked: (string | null)[];
   /** Per line, why an `unparsed` line doesn't parse. */
@@ -384,13 +408,15 @@ export interface LinesRun {
 }
 
 /** A text line's status from the engine's parse of the text editor's draft. */
-export type TextLineStatus = 'ok' | 'amber' | 'red' | 'note' | 'blank';
+export type TextLineStatus = 'ok' | 'amber' | 'red' | 'note' | 'blank' | 'header';
 
 /** `parse_program_text`: the draft's entries (a red line as `unparsed`, so they are always
  * a valid `set_program`) and one item per text line; `entry` indexes `entries`. */
 export interface ParsedText {
   entries: Entry[];
   lines: { entry: number | null; status: TextLineStatus; reason: string | null }[];
+  /** (328) The header lines' variables (`RESERVE = 3000`) and their initial values. */
+  variables: [string, Fx][];
 }
 
 /** One entry of the text editor's instruction panel (`program_instructions`, only what can
@@ -1328,6 +1354,11 @@ export interface View {
   if_open: boolean;
   /** Most lines in one program (`max_entries`). */
   max_program_lines: number;
+  /** (328) The program variables, by name, and whether they are open (the panel shows). */
+  variables: VariableView[];
+  variables_open: boolean;
+  variable_max: number;
+  variable_name_max: number;
   /** The loadout library (career): saved programs, in slot order. */
   library: Loadout[];
   /** The startup program's library slot (293), and whether Bootstrap lets one be marked. */
@@ -1485,6 +1516,10 @@ export const engine = {
   replay: (record: unknown): Replayed => JSON.parse(wasm.replay(JSON.stringify(record))),
   /** A program's lines as the text editor's text (display names, 2-space indent, `# ` notes). */
   programText: (entries: Entry[]): string => wasm.program_text(JSON.stringify(entries)),
+  /** (328) The same with the header lines of the variables its lines name (`RESERVE = 3000`),
+   * from `variables` (the view's table): the Text mode's and export's form. */
+  programTextWith: (entries: Entry[], variables: VariableView[]): string =>
+    wasm.program_text_with(JSON.stringify(entries), JSON.stringify(Object.fromEntries(variables.map((x) => [x.name, x.initial])))),
   /** Parses the text editor's text against the state (for what is unlocked this run).
    * Throws a string when the text can't be taken at all (too many lines). */
   parseProgramText: (state: string, text: string): ParsedText => JSON.parse(wasm.parse_program_text(state, text)),

@@ -1,0 +1,34 @@
+# Economy (Program A, one processor): the shipped economy (317) plus what politics needs.
+# Shipped: power, the mining chain, a Launch Pad on He-3 (the shipper, C, loads and launches
+# it), two Labs, whatever research is cheapest (how the set reaches Proving Grounds' charter),
+# and Proving Grounds up to 12 through run 7.
+# Added: Data Centers past the first, each a processor for politics (D), and Fabricators past
+# the first for the circuits two rank-5 projects cost (1000 and 1250; one makes 0.5 a day:
+# with a single Fabricator, Conscience Vote failed on 3 of 3 seeds).
+DATA_CENTERS = 3
+FABRICATORS = 3
+if energy per day < 6
+  build solar_panel
+build smelter up to 1
+build launch_pad up to 1
+set pads he3 up to 1
+build fabricator up to 1
+build research_lab up to 2
+if run day > 250
+  research cheapest
+build battery up to 2
+# Each extra building costs upkeep energy (Data Center 4, Fabricator 5): only on spare power.
+if energy per day > 5
+  build data_center up to DATA_CENTERS
+  build fabricator up to FABRICATORS
+# A new Data Center's processor is free until assigned; D is the only tab never given "all".
+if free processors > 0
+  assign processors 4 all
+build refinery up to 1
+build excavator up to 4
+build recreation_dome up to 5
+build storage_depot up to 4
+if energy per day > 3 and run number < 8
+  build proving_grounds up to 12
+if free land < 3
+  buy land

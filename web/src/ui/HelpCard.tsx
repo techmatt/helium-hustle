@@ -29,6 +29,7 @@ const TERMS: Record<string, { name: string; tile: string }> = {
   shipyard: { name: 'Shipyard output', tile: 'space' },
   intel: { name: 'Intel', tile: 'space' },
   fleet: { name: 'Fleet strength', tile: 'space' },
+  variables: { name: 'Variables', tile: 'programs' },
 };
 
 /** The tile whose icon stands for a kind of content row. */

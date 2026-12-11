@@ -1,0 +1,22 @@
+@startup
+# Railgun set (3,500 cargo by Mass Driver in one run). Built on the Endless Run set: the
+# driver loads 2 cargo a day per segment and launches 100 at a time for 200 stored energy,
+# so 3,500 is 35 launches, a few years of one or two segments. What it needs is a run that
+# has the driver early and lasts years, so the calmer Dreams to keep runs long.
+# The driver opens at Aerospace row 2 (16,667 of the track's points), which passive growth
+# alone reaches only late in a timeline: so every run Focuses Aerospace, and until the
+# driver is built the economy sends science and builds Proving Grounds toward it.
+# Hypervisor: reloaded into Program A at every run's start; chains the earner (B), shipper
+# (C), calmer (D) and economy (A). Its Cortex setup is Endless Run's (Serenity early).
+@cortex logic-root, logistics-head, serenity-cap, serenity-humanist, serenity-sleep#0, logistics-steady, rhetoric-income, serenity-dream, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-science
+load cortex hypervisor
+focus space
+load earn into 2
+load ship into 3
+load calm into 4
+# a run start puts every processor on A: A and C keep one, B takes the rest; D gets the
+# Data Centers the economy builds later
+assign processors 1 1
+assign processors 3 1
+assign processors 2 all
+load economy into 1

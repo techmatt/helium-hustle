@@ -1,0 +1,23 @@
+# Shipper (Program B: one processor, SHIPPERS once the economy's Data Centers allow). A pad
+# launches only full (100 cargo) and each Load puts 5-7 on every pad of its good, so a pad
+# takes 15-20 Loads; a launch burns 20 propellant, bought a step a unit. Steps are this
+# tab's limit: with one processor Helium-3 sat at its cap.
+# Helium-3 loads leave DREAM_HE3 for the calmer's Dreams (half a unit each). The propellant
+# pad ships bought propellant at a loss (10 credits a unit, paid 14 x demand), so its cargo
+# is bought and loaded only while credits are past RICH, never below a launch's FUEL.
+DREAM_HE3 = 20
+RICH = 4000
+FUEL = 40
+SHIPPERS = 2
+
+if he3 > DREAM_HE3
+  load pads he3
+  load pads he3
+  load pads he3
+launch pads all
+if launch_pad owned > 0 and propellant < FUEL
+  5x buy propellant
+if credits > RICH and propellant < 60%
+  5x buy propellant
+if credits > RICH and propellant > FUEL
+  load pads propellant

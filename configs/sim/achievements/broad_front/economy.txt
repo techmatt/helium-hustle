@@ -1,0 +1,50 @@
+# Economy (Program A, one processor): the shipped set's power, mining chain and He-3 pad,
+# then Earth Tech: GROUNDS_MAX Proving Grounds (1 Earth Tech a day for 3 energy, the
+# cheapest there is) and, past FUNNEL_FROM run days, all science to Earth. Not more
+# Grounds: each takes 8 land, and past 120 land owned ATLAS notices the timeline, takes
+# new Insight and drains the panels. Then, with the power the earner's steps can't use,
+# Data Centers whose processors go to the calmer's Dreams (longer runs). Tried and dropped:
+# Fuel Cell Arrays (Industry's first pick, 15 energy for a bought propellant a day): the
+# earner's two steps a day can't spend the energy, so they cost 10 credits a day for nothing.
+GROUNDS_MAX = 6
+DC_MAX = 3
+DOMES = 5
+FUNNEL_FROM = 600
+
+# Opening: three panels before anything that burns energy (one runs only the Data Center).
+while solar_panel owned < 3
+  3x buy titanium
+  build solar_panel
+# The earner spends the energy past ENERGY_KEEP, so the day's net reads near 0 while
+# power is to spare: a panel whenever affordable (titanium's cap is the real limit).
+if energy per day < 6
+  build solar_panel
+build smelter up to 1
+build battery up to 2
+build launch_pad up to 1
+set pads he3 up to 1
+build fabricator up to 1
+build research_lab up to 2
+research proving_grounds_charter
+if run day > 250
+  research cheapest
+build refinery up to 1
+build excavator up to 4
+build recreation_dome up to DOMES
+build storage_depot up to 4
+if free land < 9
+  buy land
+# Grounds only once two batteries hold 200: the earner then keeps 110 back (a Grounds
+# costs 100 energy to build), and a net not below 0 means the panels cover every upkeep.
+if battery owned > 1
+  SET ENERGY_KEEP = 110
+  if energy >= 100 and energy per day >= 0
+    build proving_grounds up to GROUNDS_MAX
+# The calmer's processors (the first Data Center is the base's), once every Grounds
+# stands. Not more: 5 Data Centers took land past ATLAS's 120 and made less Earth Tech.
+if proving_grounds owned >= GROUNDS_MAX
+  build data_center up to DC_MAX
+# a new Data Center's processor starts unassigned: it goes to the calmer
+assign processors 4 all
+if run day > FUNNEL_FROM
+  send science 100

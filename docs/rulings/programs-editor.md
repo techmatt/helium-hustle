@@ -67,3 +67,29 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   command line (Load Launch Pads) that runs with nothing to load counts as run.
   *Default (293):* `pick` on a row not reached yet is gray "skipped", counted in full and
   not named as trouble in the hover.
+- **Variables (Matt, Dec 10; 328).** Named numbers make programs readable and let one program
+  steer the others (a director tab sets high-level parameters; the other tabs react). Kept
+  simple: names in capitals (digits and underscores too); one table shared by all five tabs;
+  a variable stands anywhere a number goes; `SET X = <number | reading>`, `SET X = X + N`,
+  `SET X = X - N`, no general expressions. Initial values are a loadout-level setting: a
+  **Variables** panel at the top of the Programs view lists each variable's name, editable
+  initial value and live current value; every run starts from the initial values. Text shows
+  them as header lines (`RESERVE = 3000`), and copy/paste carries them; Blocks may show
+  variable lines read-only. Saves carry the table; older saves load with none. A line naming
+  an unknown variable is red. Unlock: the Fringe Institute's first completion opens
+  variables for the career (as Conditional Logic opens `if`); always open with Cheats. The
+  sim's program readers understand them and loadout searches tune them as axes.
+  *Defaults (328, staging questions unanswered):* the table is one per career, kept across
+  retirements and timelines like the library; a saved program carries the values of the
+  variables it names, and loading it adds the ones the table lacks without overwriting any;
+  a variable may be a command's repeat count (`BATCH x sell cloud compute`), along with
+  conditions, verb amounts and `build up to`; the unlock is a career flag, so it carries
+  into a super timeline; Blocks shows every line naming a variable read-only (edited in
+  Text); a program's mid-run `load` verb still leaves the fixed program challenge alone.
+  *Defaults (328, executor's picks):* a name is at least two characters (one capital is a
+  program tab) and never a game name (`AEGIS`); editing an initial value sets the current
+  value too; a `SET` from a reading that reads nothing fails and leaves the variable; a
+  count or `up to` from a variable at 0 or less is done; the panel shows once variables are
+  open or while any exist, and adds, edits and removes them (a removal refused while a line
+  names it); `set_variable` and `remove_variable` after day 0 break the fixed program
+  challenge as an edit does.

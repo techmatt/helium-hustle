@@ -1,0 +1,49 @@
+# Economy (Program A, one processor): the Endless Run economy (no Proving Grounds: their 3
+# energy a day each is Dream's), then PADS pads, the first two for Helium-3 and a third for
+# propellant, and, once power is spare, more Data Centers (each a processor for the
+# calmer's Dreams) and refineries with their excavators (Helium-3 for Dream and the pads).
+# Solar is the only power and stops at ~9 panels (each panel's titanium is half again the
+# last's, and a price over titanium's cap is refused), so past LATE, with the base built
+# and the research bought, the labs, the Fabricator and the Smelter stop: 14 energy a day,
+# ~4 more Helium-3 a day.
+LATE = 2500
+PADS = 3
+
+if energy per day < 6
+  build solar_panel
+build smelter up to 1
+build launch_pad up to 1
+set pads he3 up to 1
+build fabricator up to 1
+build research_lab up to 2
+if run day > 250
+  research cheapest
+build battery up to 2
+build refinery up to 1
+build excavator up to 4
+build recreation_dome up to 5
+build storage_depot up to 4
+# the extras only while power is spare: a short grid stalls the whole base
+if energy per day > 6
+  build launch_pad up to PADS
+  build data_center up to 5
+  build refinery up to 5
+  build excavator up to 12
+# `set pads` takes any idle pad, so each good's line waits for its own pad: with one pad
+# a propellant line would flip the Helium-3 pad back and forth, dumping its cargo
+if launch_pad owned > 1
+  set pads he3 up to 2
+if launch_pad owned > 2
+  set pads propellant up to 1
+if run day > LATE
+  run research_lab 0
+  run fabricator 0
+  run smelter 0
+# a new Data Center's processor starts unassigned: the second and third go to the calmer,
+# the fourth to the shipper (SHIPPERS), the rest to the calmer again. Shipper first starved
+# the calmer (runs of ~2,300 days); calmer only starved the pads.
+if data_center owned > 3
+  assign processors 2 SHIPPERS
+assign processors 4 all
+if free land < 3
+  buy land

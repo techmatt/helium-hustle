@@ -1,0 +1,18 @@
+@startup
+# Hypervisor: the shipped one (296; 317) plus a politics tab (D) for Two Minds. Bootstrap
+# reloads it into Program A at every run's start, with every processor on it.
+# Cortex: the shipped order with its two late ideology talents moved up behind
+# logistics-steady: logic-rational and serenity-humanist (each Fund on its axis +20%;
+# vigilance-nationalist is already third). Ahead of logistics-head they slowed the
+# economy's start by about a run.
+# D gets no processor here: the economy gives it each Data Center past the first.
+@cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, logic-rational, serenity-humanist, rhetoric-income, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-ranks#1, logic-research, logic-science
+load cortex hypervisor
+focus industry
+load earn into 2
+load ship into 3
+load politics into 4
+assign processors 1 1
+assign processors 3 1
+assign processors 2 all
+load economy into 1

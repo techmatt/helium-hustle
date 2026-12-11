@@ -14,13 +14,14 @@ use crate::modifiers::modifier;
 use crate::rules::Rules;
 use crate::state::{
     slot_letter, Amount, Clause, Condition, Entry, GameState, Join, Joined, LineOutcome, Op, Overclock, Program,
-    Reading, Repeat, Verb,
+    Reading, Repeat, SetValue, Verb,
 };
 
 use super::economy::{BOREDOM, PROCESSORS};
 
 mod interpreter;
 mod loadouts;
+pub mod variables;
 /// The research verb's target that buys the cheapest research on sale (290, `research
 /// cheapest`; opened by Process Telemetry).
 pub const CHEAPEST: &str = "cheapest";
@@ -67,6 +68,13 @@ pub static DEF: ModuleDef = ModuleDef {
                 "1: the `fund <project>` verb is on; 0: off (a line with it is locked: skipped free)",
             ),
             param("line_text_max", K::Int, Some(("1", "10000")), "most characters in a note or unparsed line's text"),
+            param(
+                "variable_max",
+                K::Int,
+                Some(("0", "1000")),
+                "(328) most program variables in the table (a loaded program's may pass it)",
+            ),
+            param("variable_name_max", K::Int, Some(("2", "1000")), "(328) most characters in a variable's name"),
         ],
         rng: &[],
     }],
@@ -83,6 +91,8 @@ pub struct Params {
     pub loadout_name_max: usize,
     pub fund_verb: bool,
     pub line_text_max: usize,
+    pub variable_max: usize,
+    pub variable_name_max: usize,
 }
 
 impl Params {
@@ -97,6 +107,8 @@ impl Params {
             loadout_name_max: mc.int("loadout_name_max") as usize,
             fund_verb: mc.int("fund_verb") == 1,
             line_text_max: mc.int("line_text_max") as usize,
+            variable_max: mc.int("variable_max") as usize,
+            variable_name_max: mc.int("variable_name_max") as usize,
         })
     }
 }
@@ -413,6 +425,8 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             | Reading::YearsToArrival
             | Reading::AlertLevel
             | Reading::Speculators => return Ok(()),
+            // 328: checked with the line's other variables, below.
+            Reading::Variable { .. } => return Ok(()),
         };
         let Some(res) = c.resource(resource) else {
             return Err(format!("unknown resource {resource:?}"));
@@ -425,6 +439,14 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             _ => Ok(()),
         }
     };
+    // 328: every variable the line names is in the table.
+    if let Some(v) = e.variables().into_iter().find(|v| !variables::known(g, v)) {
+        return Err(format!("no variable {v} (add it in the Variables panel, or a header line {v} = 0)"));
+    }
+    // A variable stands only where the line has a number of its own.
+    if e.var.is_some() && !takes_var(&e.op) {
+        return Err("this line has no number for a variable to stand in".to_string());
+    }
     let deepest = block.deepest();
     if e.depth as usize > deepest {
         return Err(if deepest == 0 {
@@ -435,7 +457,8 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
     }
     // `% N` (293): only on the three counts, N at least 1.
     let modulo = |cl: &Clause| -> Result<(), String> {
-        match cl.modulo {
+        // 328: a variable after `%` is checked as a number there would be.
+        match cl.modulo.or(cl.modulo_var.as_ref().map(|_| 1)) {
             None => Ok(()),
             Some(0) => Err("% 0: a remainder needs a number from 1".to_string()),
             Some(_) if !cl.reading.takes_modulo() => Err("% goes only on run day, run number and timeline".to_string()),
@@ -480,6 +503,11 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             }
         }
         Op::Act { verb, target, tab, amount } => check_act(r, g, *verb, target.as_deref(), *tab, *amount)?,
+        Op::Set { value, .. } => {
+            if let crate::state::SetValue::Reading(reading) = value {
+                one(reading)?;
+            }
+        }
         Op::Note { text } | Op::Unparsed { text } => {
             if text.contains('\n') {
                 return Err("a line's text is one line".to_string());
@@ -506,13 +534,24 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         Op::Command { command, .. } => {
             return match c.command(command) {
                 None => Some(format!("{command} is no longer a command")),
-                Some(x) => (!unlocked(g, x)).then(|| format!("{} isn't unlocked this run", x.name)),
+                Some(x) if !unlocked(g, x) => Some(format!("{} isn't unlocked this run", x.name)),
+                // 328: a count from a variable needs program logic and variables.
+                Some(_) if e.var.is_some() && !logic_unlocked(g) => {
+                    Some(format!("program logic opens at {} working processors", r.p.programs.logic_unlock_processors))
+                }
+                Some(_) if e.var.is_some() && !variables::open(g) => Some(variables::VARIABLES_LOCKED.to_string()),
+                Some(_) => None,
             };
         }
         _ if !logic_unlocked(g) => {
             return Some(format!("program logic opens at {} working processors", r.p.programs.logic_unlock_processors));
         }
         _ => {}
+    }
+    // 328: a line naming a variable waits for variables (a command's count too: checked
+    // after program logic, which a command line doesn't need).
+    if !e.variables().is_empty() && !variables::open(g) {
+        return Some(variables::VARIABLES_LOCKED.to_string());
     }
     match &e.op {
         // 311: `while` opens with `if` (Conditional Logic), and reads as it does.
@@ -524,13 +563,25 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
             if clauses().any(|cl| cl.reading.researched()) && !super::research::opens_program_readings(g) {
                 return Some("its reading needs research first".to_string());
             }
-            if clauses().any(|cl| cl.reading.bootstrap() || cl.modulo.is_some()) && !bootstrap_open(g) {
+            if clauses().any(|cl| cl.reading.bootstrap() || cl.modulo.is_some() || cl.modulo_var.is_some())
+                && !bootstrap_open(g)
+            {
                 return Some(BOOTSTRAP_LOCKED.to_string());
             }
             None
         }
         // Open whenever `if` is: no unlock of its own.
         Op::Else {} => (!if_unlocked(g)).then(|| BLOCKS_LOCKED.to_string()),
+        // 328: a `SET` from a reading waits as an `if` reading it would.
+        Op::Set { value: SetValue::Reading(w), .. } => {
+            if w.researched() && !super::research::opens_program_readings(g) {
+                Some("its reading needs research first".to_string())
+            } else if w.bootstrap() && !bootstrap_open(g) {
+                Some(BOOTSTRAP_LOCKED.to_string())
+            } else {
+                None
+            }
+        }
         Op::Build { building, .. } | Op::Act { verb: Verb::Run, target: Some(building), .. } => c
             .building(building)
             .filter(|b| !super::economy::unlocked(g, b))
@@ -643,6 +694,18 @@ fn check_act(
             Err(format!("{what}: a percent, not all"))
         }
         _ => Ok(()),
+    }
+}
+
+/// (328) The line has a number of its own a variable may stand in: a command's repeat
+/// count, `build`'s `up to`, a verb's amount (`all` aside).
+pub fn takes_var(op: &Op) -> bool {
+    match op {
+        Op::Command { .. } => true,
+        Op::Build { up_to, .. } => up_to.is_some(),
+        Op::Act { amount: Some(Amount::N(_)), .. } => true,
+        Op::Set { value: SetValue::Add(_) | SetValue::Sub(_), .. } => true,
+        _ => false,
     }
 }
 

@@ -56,10 +56,12 @@ blanks not counted) beside it: a slightly worse set that is 20% shorter is proba
 better one. When nothing wins, the measure is the fleet against the waves: the mean wave-1
 ratio (1.0 is an even fight), waves won and how far the arrival got.
 
-**Where it stands (317, rules 115):** the shipped set (38 lines, four programs) destroys the
-mothership in 4 of 24 careers on fresh seeds (score ~8.2 against 9.00 for 311's set, which
-won no timeline once 310 cut commands' credits); wave-1 ~×1.9 against ~×0.67. What changed
-and the paired read: `experiments/results/317_sim_player_update/`.
+**Where it stands (328, rules 124):** the shipped set (42 lines, four programs) destroys the
+mothership in 24 of 24 careers within 8 timelines on fresh seeds, median first fall timeline
+3.0, against 0 of 24 for 327's set (which played Nationalist rank 0 once 327 made the rank's
+Alert drive Earth's yards) and 16 of 24 (median 6.5) for main before 327. Its earner funds
+Nationalists up to `RANK = 3` once a run from timeline 2. The paired read:
+`experiments/results/328_program_variables_and_achievement_programs/`.
 
 ## The player
 
@@ -69,8 +71,9 @@ and the paired read: `experiments/results/317_sim_player_update/`.
   library with the set, each program with its Cortex setup saved beside it.
 - **The new start (the default, 296)** grants every programming unlock the career lacks:
   Programming and Conditional Logic (`programming`, `program_logic`, `logic_if`), Process
-  Telemetry's readings, Bootstrap (the career flag) and Artificial Cognition's permanent
-  unlock (Introspect, the Cortex and its free point). The timeline project itself is not
+  Telemetry's readings, Bootstrap (the career flag), Artificial Cognition's permanent
+  unlock (Introspect, the Cortex and its free point) and (328) program variables; under
+  `--old-start` a set's variable lines stay locked. The timeline project itself is not
   built. The report names what was granted. The hand loads the startup program into
   Program A for that first run, puts every processor on it, marks it startup, and never
   acts again: the programs alone play.
@@ -108,6 +111,17 @@ One file per saved program. The file's stem is its name (`load economy into 1` n
 - `@cortex a, b#1, ...` saves a Cortex setup beside the program (talent ids, `#n` a pick).
 - Every other line is a program line in the game's text form (docs/rules/programs-text.md),
   indented under an `if`, `else` or `while` (blocks nest: two spaces a level).
+- `NAME = 3000`, anywhere, is a program variable's header line (328): the hand-over puts
+  the set's variables in the career's table (two files giving one name different values is
+  an error). `--vars NAME=V,...` overrides them for a sweep.
+
+**What it earns (328).** Each career prints `achievements:`, every entry earned after the
+hand-over (`id t<timeline> r<run> d<day>`; one settled as a timeline ends, as wave 3's are,
+carries that timeline's last day), and `bests:`, each entry's best standing while it
+could be earned (`id have/target`, `id*` once earned; a fixed program entry only while the
+run is fixed; entries settled by an event, the waves', First Profit and Arbitrageur, are
+left out). The
+achievement sets: `configs/sim/achievements/`.
 
 ## Improving them
 
@@ -153,7 +167,8 @@ Lessons from 294's and 296's passes, all still true of the rules:
   timeline 2 pushed the win to timeline 3.
 - **Less is more:** the 294-style extras (Geopolitical Intelligence and Funds, the
   science funnel, separate AEGIS and Introspect tabs, the opening titanium and ice buys)
-  each cost little to drop and together nothing. In a drop-one of the economy and earner
+  each cost little to drop and together nothing (before 327: since its Alert, Funds to
+  Nationalist rank 3 make the fleet, 328). In a drop-one of the economy and earner
   two steps before the shipped set, every statement but one (dropped since) cost a
   timeline or the win. Removals are not additive, so confirm a combination on six seeds.
 - **The Cortex setup's order matters:** moving `vigilance-nationalist` from third, or
@@ -162,6 +177,18 @@ Lessons from 294's and 296's passes, all still true of the rules:
 - **Research in order:** no line reads whether a research is done, so a later one waits
   for a stock its forerunner would have spent.
 - **Energy spirals.** A Data Center short of energy stops its processor; gate consumers on
-  `energy per day`.
+  `energy per day`. 328's sets found more: selling compute and Introspect hold energy at 0
+  early in a run, so a Smelter's 25 energy or the next panel never comes (the shipped set
+  sits there in timeline 1's runs 2-3); Proving Grounds draw 3 a day each, and their land
+  past ~120 owned brings ATLAS's grid drain; a buy priced over its resource's cap (titanium
+  20, propellant 30 before Depots) is refused, so a threshold above a cap never fires.
+  Programs are paid before building upkeep: a tab that Introspects or Dreams every pass
+  leaves refineries and Data Centers unpaid.
+- **Run length is the big lever** for most entries: the `endless_run` set's calm tab (Dream
+  and Humanists on extra Data Centers' processors, Serenity Cortex nodes) gives runs of
+  4,000-6,600 days, which carried Freight Line, Railgun and Hands Off the Lab.
+- **A locked `while` body stalls its tab** (its research not done): such loops go in a tab
+  whose stall costs nothing. A new Data Center's processor starts unassigned (`assign
+  processors N all`).
 - **Judge by the fleet, not the ratio:** the battle's ratio moves ±0.3 a timeline with
   intel and the draws; the mean fleet at the arrival moves far less.

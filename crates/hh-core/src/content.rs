@@ -1012,6 +1012,12 @@ pub enum ProjectReward {
         flag: String,
         text: String,
     },
+    /// (328) A career flag set at the first completion and kept for good, whatever the
+    /// project's scope (the Fringe Institute's: program variables); `text` as `Flag`'s.
+    CareerFlag {
+        flag: String,
+        text: String,
+    },
     /// Research items counted as bought at completion and at the start of
     /// every run while the project counts as completed.
     StartingResearch {

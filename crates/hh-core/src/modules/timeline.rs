@@ -372,6 +372,8 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         // on the arrival's eve) keeps its record, so its summary shows before the fall (234).
         last_run: c.last_run,
         library: c.library,
+        // 328: the Variables panel's table, kept as the library is.
+        variables: c.variables,
         startup: c.startup,
         // `timeline` projects survive into a super timeline; `forever` ones,
         // progress and completions, into every timeline.

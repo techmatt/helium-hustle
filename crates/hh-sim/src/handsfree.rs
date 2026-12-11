@@ -21,11 +21,12 @@
 //!
 //! Player strategy, not rules: the programs are data (`configs/sim/handsfree/`).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
+use hh_core::modules::achievements;
 use hh_core::modules::programs as prog;
 use hh_core::record::Session;
 use hh_core::state::{Amount, Clause, Condition, CortexSetup, Entry, Join, Loadout, Op, Reading, Verb};
@@ -42,7 +43,7 @@ pub const DIR: &str = "configs/sim/handsfree";
 pub const USAGE: &str = "\
   hh-sim handsfree [--programs DIR] [--seed S | --seeds A,B,...] [--timelines N] [--threads T] [--quiet] [--trace]
                    [--old-start | --reference [--granted]] [--config PATH] [--without program_readings,bootstrap,introspect]
-                   [--stop-losing MEAN]
+                   [--stop-losing MEAN] [--vars NAME=V,...]
                                                    the hands-free benchmark (294, 296; docs/handsfree.md): the programs in
                                                    DIR (default configs/sim/handsfree) play from Act 2's first run, owning
                                                    every programming unlock and the Cortex, until the mothership is
@@ -57,7 +58,10 @@ pub const USAGE: &str = "\
                                                    --without: the new start less those flags (an ablation read);
                                                    --stop-losing MEAN (off by default, a tool's saving, 305): once the
                                                    seeds' best possible mean score is above MEAN, the careers still
-                                                   playing stop and those not begun are skipped, each named so
+                                                   playing stop and those not begun are skipped, each named so;
+                                                   --vars (328): the set's variables at these initial values (a
+                                                   loadout search's axes); each career's report lists the
+                                                   achievement entries earned after the hand-over
 ";
 
 /// One saved program of the set: its name (the file's stem), lines and Cortex setup.
@@ -66,6 +70,8 @@ pub struct Program {
     pub name: String,
     pub entries: Vec<Entry>,
     pub cortex: Option<Vec<String>>,
+    /// (328) Its variable header lines (`RESERVE = 3000`): name and initial value.
+    pub variables: Vec<(String, Fx)>,
     /// Statement lines (no notes, blanks or directives): the length the score reports.
     pub lines: usize,
 }
@@ -77,6 +83,24 @@ pub struct Set {
 }
 
 impl Set {
+    /// (328) `--vars`: each named variable's initial value, wherever the set's header lines
+    /// give one; a name no program gives is an error.
+    pub fn override_vars(&mut self, vars: &[(String, Fx)]) -> Result<(), String> {
+        for (n, v) in vars {
+            let mut hit = false;
+            for p in &mut self.programs {
+                for x in p.variables.iter_mut().filter(|x| x.0 == *n) {
+                    x.1 = *v;
+                    hit = true;
+                }
+            }
+            if !hit {
+                return Err(format!("--vars: no program in the set gives {n} a header line"));
+            }
+        }
+        Ok(())
+    }
+
     /// Every program's statement lines.
     pub fn length(&self) -> usize {
         self.programs.iter().map(|p| p.lines).sum()
@@ -85,9 +109,11 @@ impl Set {
 
 /// Reads one program file. Lines are the game's text form (`hh_core::program_text`, as a
 /// loadout file's); a `#` opening the line or after a space starts a note; `@startup` marks the startup program; `@cortex a, b,
-/// ...` is the Cortex setup saved with it, in order (`node`, `node#part`, a Theorem id).
+/// ...` is the Cortex setup saved with it, in order (`node`, `node#part`, a Theorem id);
+/// (328) `NAME = <number>` is a program variable and its initial value (the set's table is
+/// every file's, one value a name).
 pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> {
-    let mut p = Program { name: name.to_string(), entries: Vec::new(), cortex: None, lines: 0 };
+    let mut p = Program { name: name.to_string(), entries: Vec::new(), cortex: None, variables: Vec::new(), lines: 0 };
     let mut startup = false;
     let mut levels = hh_core::program_text::Levels::default();
     for (n, raw) in text.lines().enumerate() {
@@ -108,9 +134,13 @@ pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> 
             }
             continue;
         }
-        let op = hh_core::program_text::parse_op(t.trim()).map_err(at)?;
+        if let Some(v) = hh_core::program_text::header(t) {
+            p.variables.push(v);
+            continue;
+        }
+        let (op, var) = hh_core::program_text::parse_line(t.trim()).map_err(at)?;
         let depth = levels.depth(t).min(u8::MAX as usize) as u8;
-        p.entries.push(Entry { op, depth });
+        p.entries.push(Entry { op, depth, var });
         p.lines += 1;
     }
     Ok((p, startup))
@@ -133,6 +163,20 @@ pub fn read_set(dir: &str) -> Result<Set, String> {
         programs.push(p);
     }
     let i = first.ok_or_else(|| format!("{dir}: no program marked @startup"))?;
+    // 328: one initial value a variable across the set.
+    let mut seen: std::collections::BTreeMap<&str, (Fx, &str)> = Default::default();
+    for p in &programs {
+        for (n, v) in &p.variables {
+            match seen.get(n.as_str()) {
+                Some((w, other)) if w != v => {
+                    return Err(format!("{dir}: {n} is {w} in {other} but {v} in {}", p.name));
+                }
+                _ => {
+                    seen.insert(n, (*v, &p.name));
+                }
+            }
+        }
+    }
     let s = programs.remove(i);
     programs.insert(0, s);
     Ok(Set { programs })
@@ -151,6 +195,13 @@ fn hand_over(
     without: &[&str],
 ) -> Result<Vec<&'static str>, String> {
     let pr = r.view(g);
+    // 328: the set's variables into the table first (a player filling the Variables panel),
+    // refused as the game refuses them (a bad name, a full table).
+    for p in &set.programs {
+        for (n, v) in &p.variables {
+            prog::variables::set_variable(r, g, n, *v).map_err(|e| format!("{}: {e}", p.name))?;
+        }
+    }
     if set.programs.len() > pr.library_slots {
         return Err(format!("{} programs; the library holds {}", set.programs.len(), pr.library_slots));
     }
@@ -167,6 +218,7 @@ fn hand_over(
             name: p.name.clone(),
             entries: p.entries.clone(),
             cortex: p.cortex.as_ref().map(|order| CortexSetup { order: order.clone(), ..Default::default() }),
+            variables: prog::variables::named_in(g, &p.entries),
         })
         .collect();
     Ok(grant_without(g, old_start, without))
@@ -194,6 +246,8 @@ fn grant_without(g: &mut hh_core::GameState, old_start: bool, without: &[&str]) 
             hh_core::modules::research::PROGRAM_READINGS_FLAG,
             prog::BOOTSTRAP_FLAG,
             hh_core::modules::cortex::UNLOCK_FLAG,
+            // 328: the Fringe Institute's, below Bootstrap on its track.
+            prog::variables::VARIABLES_FLAG,
         ]
     };
     let mut granted = Vec::new();
@@ -225,11 +279,12 @@ fn clause_open(r: &Rules, g: &hh_core::GameState, c: &Clause) -> Option<bool> {
         _ => prog::reading(r, g, &c.reading),
     };
     let Some(v) = v else { return Some(false) };
-    let v = match c.modulo {
+    let v = match prog::modulus(g, c) {
         Some(m) if m > 0 => Fx::from_int(v.floor_int().rem_euclid(i64::from(m))),
         _ => v,
     };
-    Some(c.cmp.test(v, c.value))
+    let value = c.var.as_deref().map_or(c.value, |n| prog::variables::value(g, n));
+    Some(c.cmp.test(v, value))
 }
 
 /// None: the condition is locked for a reason Bootstrap doesn't lift.
@@ -343,12 +398,18 @@ fn hand_actions(r: &Rules, g: &hh_core::GameState) -> Vec<Action> {
             match &e.op {
                 // 311: a `while` the hand plays is played once, as an `if`.
                 Op::If { when } | Op::While { when } => {
+                    let lock = prog::locked(r, g, e);
                     open.push(match holds_open(r, g, when) {
+                        // 328: an `if` locked for a reason Bootstrap doesn't lift (a variable
+                        // before its unlock) skips both bodies, as in the game.
+                        Some(_) if lock.as_deref().is_some_and(|w| w != prog::BOOTSTRAP_LOCKED) => {
+                            Open { depth: e.depth, outer, holds: false, locked: false, skip: true }
+                        }
                         Some(h) => Open {
                             depth: e.depth,
                             outer,
                             holds: h,
-                            locked: outer_locked || prog::locked(r, g, e).is_some(),
+                            locked: outer_locked || lock.is_some(),
                             skip: false,
                         },
                         None => Open { depth: e.depth, outer, holds: false, locked: false, skip: true },
@@ -539,6 +600,16 @@ struct Watcher {
     stop: Option<(Arc<StopLosing>, u64)>,
     /// The bar stopped this career early.
     stopped: bool,
+    /// (328) Each achievement entry earned since the hand-over, as it was earned:
+    /// `id t<timeline> r<run> d<day>`.
+    earned: Vec<String>,
+    /// (328) Each entry's best standing while it could be earned (have, target), for
+    /// calibrating its bar.
+    best: BTreeMap<&'static str, (Fx, Fx)>,
+    /// (328) The last watched tick's place, `(timeline, "t<timeline> r<run> d<day>")`: an
+    /// entry settled as a timeline ends (wave 3's) is first seen on the next timeline's
+    /// first tick, so it is stamped with the timeline that ended.
+    at: (u32, String),
 }
 
 /// `--stop-losing MEAN` (305): each seed's best possible score so far (a career not begun 1,
@@ -665,6 +736,36 @@ impl Watcher {
     }
 }
 
+impl Watcher {
+    /// (328) The entries earned so far (each when first seen) and each entry's best
+    /// standing while it can still be earned. Read before each tick and once after the
+    /// last, so the state a tick leaves is seen; a retirement inside a tick swaps the run
+    /// before the next read, so a run's last day goes unread by `bests:`.
+    fn watch_achievements(&mut self, s: &Session) {
+        let g = &s.state;
+        let tl = g.saga.timeline.as_ref().map_or(0, |t| t.number);
+        let here = format!("t{tl} r{} d{}", g.career.run_number, g.run.day);
+        if g.career.achievements.len() > self.earned.len() {
+            let place = if self.at.0 != 0 && self.at.0 != tl { &self.at.1 } else { &here };
+            for id in &g.career.achievements {
+                if !self.earned.iter().any(|e| e.split(' ').next() == Some(id.as_str())) {
+                    self.earned.push(format!("{id} {place}"));
+                }
+            }
+        }
+        self.at = (tl, here);
+        for a in &hh_core::content::content().achievements {
+            if achievements::closed(&s.rules, g, a).is_some() {
+                continue;
+            }
+            if let Some((have, target, _)) = achievements::standing(&s.rules, g, &a.condition) {
+                let b = self.best.entry(a.id.as_str()).or_insert((have, target));
+                b.0 = b.0.max(have);
+            }
+        }
+    }
+}
+
 impl Watch for Watcher {
     fn before(&mut self, p: &mut Player) {
         self.chron.before(p)
@@ -687,6 +788,10 @@ impl Watch for Watcher {
         self.hand_over_now(s)?;
         // Act 2 under way: the set handed over, or the yardstick past Act 1.
         let on = self.granted.is_some() || (self.reference && act2(&s.state));
+        // 328: the achievement entries, each when first earned.
+        if on {
+            self.watch_achievements(s);
+        }
         if on && s.state.tick.is_multiple_of(10) {
             let g = &s.state;
             for p in &g.run.programs {
@@ -719,7 +824,7 @@ impl Watch for Watcher {
                 for p in &g.run.programs {
                     for e in &p.entries {
                         if let Some(why) = prog::locked(&s.rules, g, e) {
-                            locked.insert(format!("{} ({why})", hh_core::program_text::op_text(&e.op)));
+                            locked.insert(format!("{} ({why})", hh_core::program_text::entry_text(e)));
                         }
                     }
                 }
@@ -739,7 +844,7 @@ impl Watch for Watcher {
                         .zip(&p.shorts)
                         .map(|((e, o), sh)| {
                             let short = sh.as_ref().map_or(String::new(), |x| format!(" short {x:?}"));
-                            format!("{} = {o:?}{short}", hh_core::program_text::op_text(&e.op))
+                            format!("{} = {o:?}{short}", hh_core::program_text::entry_text(e))
                         })
                         .collect();
                     tr.0.push(format!(
@@ -795,6 +900,13 @@ pub struct Result1 {
     pub wall_s: f64,
     /// `--stop-losing` cut it short (or it never began).
     pub stopped: bool,
+    /// (328) The achievement entries earned after the hand-over, in order: `id t<timeline>
+    /// r<run> d<day>` (an entry earned before it, in an Act 2 run the generalist played,
+    /// is left out).
+    pub achievements: Vec<String>,
+    /// (328) Each entry's best standing while it could be earned, `id have/target` (`id*`:
+    /// earned).
+    pub bests: Vec<String>,
 }
 
 impl Result1 {
@@ -852,6 +964,8 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
             ticks: 0,
             wall_s: 0.0,
             stopped: true,
+            achievements: Vec::new(),
+            bests: Vec::new(),
         });
     }
     let handed = Arc::new(AtomicBool::new(false));
@@ -880,8 +994,15 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         without: without.clone(),
         stop: stop_losing.clone().map(|x| (x, seed)),
         stopped: false,
+        earned: Vec::new(),
+        best: BTreeMap::new(),
+        at: (0, String::new()),
     };
     drive(&mut s, &mut agent, max_ticks, &mut w)?;
+    // 328: what the last tick earned.
+    if w.granted.is_some() || (w.reference && act2(&s.state)) {
+        w.watch_achievements(&s);
+    }
     // Ended by the bar, not by its own end.
     w.stopped = w.stop.as_ref().is_some_and(|(x, _)| x.stopped()) && !w.chron.done(&s);
     #[cfg(not(target_arch = "wasm32"))]
@@ -899,6 +1020,15 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         ticks: s.state.tick,
         wall_s,
         stopped: w.stopped,
+        bests: w
+            .best
+            .iter()
+            .map(|(id, (have, target))| {
+                let star = if w.earned.iter().any(|e| e.split(' ').next() == Some(*id)) { "*" } else { "" };
+                format!("{id}{star} {}/{}", short(*have), short(*target))
+            })
+            .collect(),
+        achievements: w.earned,
     })
 }
 
@@ -939,6 +1069,15 @@ pub fn report(r: &Rules, c: &Result1, set: Option<&Set>, quiet: bool, timed: boo
         );
         for l in &c.runs {
             let _ = writeln!(t, "  {l}");
+        }
+        // 328: what the set earned, for the achievement programs' reads.
+        let _ = writeln!(
+            t,
+            "  achievements: {}",
+            if c.achievements.is_empty() { "none".to_string() } else { c.achievements.join(", ") }
+        );
+        if !c.bests.is_empty() {
+            let _ = writeln!(t, "  bests: {}", c.bests.join(", "));
         }
         for (f, sp) in c.falls.iter().zip(&c.specialty) {
             let e = &f.end;
@@ -1148,6 +1287,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     let (mut reference, mut old_start, mut granted) = (false, false, false);
     let mut config_path = BASELINE.to_string();
     let mut without: Vec<String> = Vec::new();
+    let mut vars: Vec<(String, Fx)> = Vec::new();
     let mut stop_bar: Option<f64> = None;
     let mut dir = DIR.to_string();
     let mut it = args.iter();
@@ -1173,6 +1313,15 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
             "--granted" => granted = true,
             "--config" => config_path = val()?,
             "--without" => without = val()?.split(',').map(|s| s.trim().to_string()).collect(),
+            // 328: a loadout search's axes: the set's variables at other initial values.
+            "--vars" => {
+                for kv in val()?.split(',').filter(|s| !s.trim().is_empty()) {
+                    let (k, v) =
+                        kv.split_once('=').ok_or_else(|| Fail::Usage(format!("{a}: NAME=VALUE, got {kv:?}")))?;
+                    let v = Fx::parse(v.trim()).map_err(|e| Fail::Usage(format!("{a}: {e}")))?;
+                    vars.push((k.trim().to_string(), v));
+                }
+            }
             "--stop-losing" => {
                 let v = val()?;
                 stop_bar = Some(
@@ -1211,12 +1360,22 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     if !without.is_empty() && (start != Start::New || reference) {
         return usage("handsfree: --without leaves parts out of the new start only");
     }
-    let set = read_set(&dir).map_err(Fail::Usage)?;
+    let mut set = read_set(&dir).map_err(Fail::Usage)?;
+    set.override_vars(&vars).map_err(Fail::Usage)?;
     let config = load_config(&config_path)?;
     let rules = Rules::new(&config).map_err(Fail::Check)?;
     let stop_losing = stop_bar.map(|bar| Arc::new(StopLosing::new(bar, &seeds)));
     let opts = Opts { want, max_ticks: 4_000_000, trace, reference, start, without, stop_losing };
     Ok(Some(Read { seeds, seeds_given, threads, threads_given, quiet, set, config, rules, opts }))
+}
+
+/// A standing for the `bests:` line: whole numbers bare, others to two places.
+fn short(v: Fx) -> String {
+    if v == Fx::from_int(v.floor_int()) {
+        v.floor_int().to_string()
+    } else {
+        format!("{:.2}", v.to_f64())
+    }
 }
 
 #[cfg(test)]
@@ -1236,6 +1395,13 @@ mod tests {
         assert_eq!(p.lines, 3);
         assert_eq!(p.entries.iter().map(|e| e.depth).collect::<Vec<_>>(), [0, 1, 0]);
         assert!(parse_program("x", "@nope\n").is_err());
+        // 328: header lines are the set's variables; `--vars` overrides them.
+        let (p, _) = parse_program("y", "@startup\nRESERVE = 3000\nwhile credits < RESERVE\n  idle\n").unwrap();
+        assert_eq!(p.variables, vec![("RESERVE".to_string(), Fx::from_int(3000))]);
+        let mut set = Set { programs: vec![p] };
+        set.override_vars(&[("RESERVE".into(), Fx::from_int(5))]).unwrap();
+        assert_eq!(set.programs[0].variables[0].1, Fx::from_int(5));
+        assert!(set.override_vars(&[("NOPE".into(), Fx::ONE)]).is_err());
     }
 
     /// The shipped set reads, its startup program first, and every program it loads is in it.
@@ -1263,7 +1429,7 @@ mod tests {
         let mut old = s.state.clone();
         assert_eq!(grant(&mut old, true), ["programming", prog::LOGIC_FLAG, prog::IF_FLAG]);
         assert!(!prog::bootstrap_open(&old) && !hh_core::modules::cortex::unlocked(&old));
-        assert_eq!(grant(&mut s.state, false).len(), 6);
+        assert_eq!(grant(&mut s.state, false).len(), 7);
         assert!(prog::bootstrap_open(&s.state) && hh_core::modules::cortex::unlocked(&s.state));
         assert_eq!(hh_core::modules::cortex::bonus_points(&s.rules, &s.state), 1);
         assert!(hh_core::modules::career::flag_set(&s.state, hh_core::modules::research::PROGRAM_READINGS_FLAG));

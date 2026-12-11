@@ -76,6 +76,9 @@ at 0), and `n` times each starting building; the others live once (no row repeat
 - `flag`: a flag held while live (not a career flag: a timeline's end takes it), read
   wherever a flag is (`flag_set` conditions, flag requirements, `logic_if`), and `text`,
   what the card says it gives.
+- `career_flag` (328): a career flag set at the project's first completion and kept for
+  good, whatever the project's scope (the Fringe Institute's `program_variables`:
+  [programs-variables.md](programs-variables.md)), and `text`, as `flag`'s.
 - `starting_research`: research items counted as bought at completion and from day 0 of
   every run while live ([research.md](research.md)).
 - `earth_tech_per_day`: `amount` × completions a day to Earth Tech `track` while it is

@@ -1,0 +1,38 @@
+# Economy (Program A, one processor): the Endless Run economy (no Proving Grounds: their 3
+# energy a day each is Dream's and Fund's energy), plus a second pad for circuits and a
+# second Fabricator to fill it.
+# Credits pile up unspent in a long run, so past RICH they buy the titanium the next Solar
+# Panel waits on (each panel's titanium is half again the last's).
+RICH = 10000
+
+if energy per day < 6
+  if credits > RICH
+    3x buy titanium
+  build solar_panel
+build smelter up to 1
+build launch_pad up to 1
+set pads he3 up to 1
+build fabricator up to 1
+build research_lab up to 2
+if run day > 250
+  research cheapest
+build battery up to 2
+build refinery up to 1
+build excavator up to 4
+build recreation_dome up to 5
+build storage_depot up to 4
+# the extras only while power is spare: a short grid stalls the whole base
+if energy per day > 6
+  build data_center up to 5
+  build refinery up to 3
+  build excavator up to 8
+  build launch_pad up to 2
+  build fabricator up to 2
+# circuits only on a second pad: `set pads` takes any empty pad, so with one pad it would
+# flip the Helium-3 pad back and forth, dumping its cargo, and nothing would ever launch
+if launch_pad owned > 1
+  set pads circuits up to 1
+# a new Data Center's processor starts unassigned: it goes to the calmer
+assign processors 4 all
+if free land < 3
+  buy land

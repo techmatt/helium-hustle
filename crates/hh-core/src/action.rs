@@ -37,6 +37,15 @@ pub enum Action {
         entries: Vec<Entry>,
         from: Vec<Option<u32>>,
     },
+    /// (328) Add a program variable or set its initial value (its current value too).
+    SetVariable {
+        name: String,
+        value: Fx,
+    },
+    /// (328) Remove a program variable no program line names.
+    RemoveVariable {
+        name: String,
+    },
     /// Set how many processors run a program.
     SetProcessors {
         program: u32,

@@ -98,7 +98,19 @@ impl HandsOff {
     /// `loadout=<path>` knob, [`super::build`]); `None` plays [`LOADOUT`].
     pub fn new(k: &Knobs, file: Option<(&str, &str)>) -> Result<Self, String> {
         let (path, text) = file.unwrap_or(("configs/sim/handsoff_loadout.txt", LOADOUT));
-        let loadout = loadout::parse(text).map_err(|e| format!("{path}: {e}"))?;
+        let mut loadout = loadout::parse(text).map_err(|e| format!("{path}: {e}"))?;
+        // 328: `var_<name>=N` knobs (a loadout search's axes) set the file's variables.
+        for (k, v) in &k.0 {
+            if let Some(name) = k.strip_prefix("var_") {
+                let name = name.to_uppercase();
+                let x = loadout
+                    .variables
+                    .iter_mut()
+                    .find(|(n, _)| *n == name)
+                    .ok_or_else(|| format!("{path}: knob {k}: the loadout gives no {name}"))?;
+                x.1 = Fx::from_int(*v);
+            }
+        }
         // Its runs before `if` are the expert's at medium's looks, committed to the default
         // axis (221: the medium tier is the generalist, but this loadout needs the Blueprint
         // Archive the expert finishes in run 1). A knob given wins over these.
@@ -168,6 +180,13 @@ impl HandsOff {
     /// The reset: each of the loadout's tabs into its program, then the seats.
     fn load(&mut self, p: &mut Player) {
         self.pending.clear();
+        // 328: the file's variables, set before the tabs that name them.
+        for (name, value) in &self.loadout.variables {
+            // A refused variable would only show as its tab refused, below: say why here.
+            if let Err(e) = p.apply(&hh_core::Action::SetVariable { name: name.clone(), value: *value }) {
+                panic!("loadout variable {name} refused: {e}");
+            }
+        }
         for (tab, entries) in &self.loadout.programs {
             let _ = p.put_program(*tab as u32, entries.clone(), Some(&slot_name(*tab)));
             let held = |p: &mut Player, want: &[Entry]| p.view().programs.get(*tab).is_some_and(|x| x.entries == want);

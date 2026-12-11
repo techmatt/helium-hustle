@@ -1,0 +1,28 @@
+# Earner and promoter (Program B, every processor the others don't hold).
+# Sells compute below 3000 credits, but only above ENERGY_FLOOR (each sale's 2 energy
+# otherwise holds energy at 0 and the economy never affords a Smelter's 25).
+# Squeeze Play (650 Promotes in a run): Promote Helium-3, the good the shipper sells,
+# costs 2 energy, 3 credits and a processor step: steps and energy are the limit, so
+# ten Promotes to each pass's few other steps. The line is locked (passed free) until
+# Trade Promotion is researched.
+# Powerhouse (25 energy spent by commands in one day): Dream, 8 energy each until
+# Efficient Dreaming (5; the economy's `research cheapest` reaches it later in the run, so
+# the entry comes early in run 2), but only when the store passes BURST (near the 200 cap),
+# so Dreams spend spare energy only.
+ENERGY_FLOOR = 30
+BURST = 180
+
+if credits < 3000 and energy > ENERGY_FLOOR
+  5x sell cloud compute
+# Artificial Cognition (timeline 1) only from spare credits, as freight_line's earner.
+if timeline = 1 and credits > 3000
+  fund artificial_cognition all
+else
+  fund artificial_cognition 0
+# Seven Dreams in a row hold one whole day of four processors' steps (32 energy at 8) wherever
+# the day's steps begin. Not a `while energy > ...`: with Dream still locked its body idles
+# the tab on the spot, and on a full store the loop never ends.
+if energy > BURST and he3 > 5
+  7x dream
+10x promote helium-3
+introspect

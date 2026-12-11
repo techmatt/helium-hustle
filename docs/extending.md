@@ -81,7 +81,10 @@ through `program_text::Levels` (`crates/hh-sim/src/handsfree.rs` `parse_program`
 `e.indented()`), and `docs/rules/programs.md`. A block line (311's `while`) also touches the
 interpreter's block walks (`body_end`, `whiles_around`, `jump_body`) and the sim's
 hand-walked blocks: `handsfree.rs` (`hand_actions`) and `agents/handsoff.rs`
-(`without_researched`).
+(`without_researched`). A kind with its own unlock flag also joins `cheat.rs`
+`PROGRAMMING_FLAGS` and the hands-free grant list (`handsfree.rs` `hand_over`); one a saved
+loadout carries besides its lines (328's variables) also touches `modules/programs/loadouts.rs` and
+the handsoff agent's `load` (`agents/handsoff.rs`).
 
 **A new adversary** touches `modules/attention.rs` (its id const, `ADVERSARIES`, and
 `ENTITIES` if it is a count of entities, its params), its state on `Career` (an entry in

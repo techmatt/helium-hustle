@@ -1,0 +1,25 @@
+@startup
+# Hypervisor (296; 317): reloaded into Program A at every run's start. Loads its Cortex
+# setup, sets Focus, resets the funnel (the earner opens it once its Nationalist climb is
+# done) and chains the earner (B), the shipper (C) and the economy (A).
+# Iron Wall: Focus Industry until SPACE_YEAR, then Aerospace. Industry's rows add yards
+# (+2% each, and Total Mobilization's x1.5) only for ships built after them; Aerospace's
+# add 2% to every ship's hull and fire at once, so the last runs' Earth Tech goes there
+# (once Industry's capstone is in, more Industry is wasted): Aerospace rows 3 to 5.
+# Cortex: the shipped order plus vigilance-profile (Low profile, the path to the next) and
+# vigilance-intel (enemy intel grows 10% slower, against wave 2's intel rank), with
+# rhetoric-income moved after the Vigilance nodes.
+@cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, vigilance-titanium, vigilance-concern, vigilance-profile, vigilance-intel, rhetoric-income, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
+SPACE_YEAR = 2185
+load cortex hypervisor
+if year > SPACE_YEAR
+  focus space
+else
+  focus industry
+send science 0%
+load earn into 2
+load ship into 3
+assign processors 1 1
+assign processors 3 1
+assign processors 2 all
+load economy into 1

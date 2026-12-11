@@ -1,0 +1,16 @@
+@startup
+# Hypervisor (the shipped set's, 317): Bootstrap reloads it into Program A at every run's
+# start, with every processor on it. It loads its Cortex setup (logic-root's processors
+# first) and chains the earner (B), the shipper and steering (C) and the economy (A). A run
+# start puts every processor on A, so A and C go down to 1 before B takes the rest. No Focus
+# here: the steering in C ticks a track by calendar year.
+@cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, rhetoric-income, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
+load cortex hypervisor
+# The funnel setting outlasts a run: start each at 0, so its science buys research first.
+send science 0
+load earn into 2
+load ship into 3
+assign processors 1 1
+assign processors 3 1
+assign processors 2 all
+load economy into 1

@@ -1,0 +1,36 @@
+# Economy (Program A, one processor): the shipped economy with land in place of Proving
+# Grounds. ATLAS notices a run once its land owned (free land plus built-on land) passes 120,
+# and his daily Insight ask grows with every acre past 72: ask = (land - 72) / 120 a day.
+# We may pay him up to 4x the ask, so land is what makes Generous Neighbor possible.
+# Proving Grounds would add land too (8 each) but cost 3 energy a day, which is Introspect's.
+# Without the SPARE_LAND purchases the run's land stays under 120 and ATLAS never notices it.
+SPARE_LAND = 100
+LAND_FLOOR = 5000
+
+if energy per day < 6
+  build solar_panel
+build smelter up to 1
+build launch_pad up to 1
+set pads he3 up to 1
+build fabricator up to 1
+build research_lab up to 2
+if run day > 250
+  research cheapest
+build battery up to 2
+build refinery up to 1
+build excavator up to 4
+build recreation_dome up to 5
+build storage_depot up to 4
+# extra processors for the earner's Introspect, only while power is spare (each Introspect
+# costs 2 energy); without them Generous Neighbor came 3 runs later on two seeds of three
+if energy per day > 6
+  build data_center up to 5
+assign processors 2 all
+# keep SPARE_LAND acres unbuilt (each purchase is 15 acres at 1.5x the last price), but only
+# from credits above LAND_FLOOR: below it the earner sells compute instead of Introspecting
+if free land < 3
+  buy land
+if free land < SPARE_LAND and credits > LAND_FLOOR
+  buy land
+# the rate: 4x his ask from every new Insight (locked until he notices us; a done step after)
+pay atlas 400%
