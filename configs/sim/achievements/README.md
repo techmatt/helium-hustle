@@ -34,5 +34,5 @@ entries no set reaches are out of reach:
 | Twin Capstones | `twin_capstones` (`broad_front` too, steering after 2150) |
 | Full Roster | `full_roster` |
 | Railgun | `railgun` |
-| Iron Wall, Overwhelming Force | `iron_wall` (at 331's scale 3.0 neither it nor `lean_fleet`, both built on 328's shipped set, earns its entry; the shipped set earns Iron Wall in about a third of its careers, Overwhelming Force in a fifth, Lean Fleet in 1 of 24) |
-| Lean Fleet | `lean_fleet` (Aerospace focus, no Cutters) |
+| Iron Wall, Overwhelming Force | `iron_wall` (332: the shipped set with vigilance-profile and vigilance-intel; at scale 3.0, fresh seeds 4979-5002: Iron Wall in 10 careers of 24, Overwhelming Force in 7, where the shipped set earns 7 and 5) |
+| Lean Fleet | `lean_fleet` (332: the shipped set without Cutters, the Vigilance line to vigilance-x; 8 careers of 24 on the same seeds, the shipped set 1) |

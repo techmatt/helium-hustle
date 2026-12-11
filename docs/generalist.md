@@ -20,9 +20,9 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   processors and labs while its Fund research is locked; for a project, a second processor);
   the export line (Act 1: not under a rank or a project aim; Act 2: under every aim since
   310, commands' credits fading with a run's sales, so runs that sold compute and never
-  shipped starved); pads and makers that keep
-  goods moving; the table's `Build` counts (297: up to 12 Proving Grounds once open; none
-  under a project); then *a bit of everything* (a Meditation Garden is useful while it dreams,
+  shipped starved); in Act 2 the table's `Build` counts up to `pg_run` (332: 6 Proving
+  Grounds every run, a project too); pads and makers that keep goods moving; the table's `Build`
+  counts (297: up to 12; none under a project); then *a bit of everything* (a Meditation Garden is useful while it dreams,
   its day its relief on each Dream a day at the boredom price, 277), the useful building of fastest payback (under a
   rank, only within `payback` days; none under a project, nor the boredom-cap building). Each
   target is resolved to what it needs first (energy; storage that can itself be bought, so a
@@ -51,24 +51,25 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   Only research whose prerequisite is done this run counts (272: a row an earlier run
   revealed waited for good and held the funnel shut). Never Programming or Grid Recalibration (`NEVER_BUY`,
   289: it buys power plants by price and would pay the surcharge on each). While a rank is funded, no science is bought for research (idle credits still buy science
-  for Earth Tech while the funnel is open). Measuring knobs, all off: `idle_ships`, `vigil`
-  (330), `pg_first`, `funnel_day`, `space_run` (331; each field's note in the code says what it read).
+  for Earth Tech while the funnel is open; with `idle_ships`, on since 332, not while a
+  ship class is open). Measuring knobs, all off: `vigil` (330), `pg_first`, `space_run`
+  (331; each field's note in the code says what it read).
 - **Earth Tech** (272): each "Pick one" takes the table's part (289: Credits +5% at
   Electrochemistry, so no Fuel Cells; the Meditation Garden at its row); the tracks ticked are the
   first of the table's rows not yet reached (else the open passive track whose next row is
   nearest), but from timeline `industry` on Industry alone, the table's rows aside (330:
-  shipyard output's track; 2 by default; `fallback=1`, 331, measuring: the first rule
-  again past its capstone), or from timeline
+  shipyard output's track; 2 by default; past its capstone the first rule again, `fallback`,
+  on since 332: Aerospace), or from timeline
   `ships` on Industry and Aerospace (278; 0 by default); plus Fringe until its first row, Fringe
   Dividends (only what is sent grows it; 297: ticked always, it lost a timeline or two to
   the win). The funnel sends all science income to
   Earth while no research waits (the labs reach it in `RESEARCH_REACH_DAYS`, the program would
-  buy its science, or it is the objective's; and it fits the science cap) and no project objective owes science; then
+  buy its science, or it is the objective's; and it fits the science cap; from timeline 2 not
+  past run day `funnel_day`, 600 since 332) and no project objective owes science; then
   credits past twice the target's and a reserve buy science, which goes to Earth too.
   `fringe=1` (295, a measuring switch, off by default): First Results' Fringe Institute in
   place of the table's pick, its project funded first (`cases::FRINGE_FOCUS`), Fringe the
-  only track ticked; 295's read of
-  whether a Fringe-focused player reaches Fringe row 4 in one timeline.
+  only track ticked.
   `telescope=N` (325; 6 by default since 326): when Act 2 rebuilds the Telescope (a
   `Rebuild` row). 6 weighs it as a ship: its worth is the Earth warships its Alert adds by
   the arrival (`view::rebuild_strength`, the alert level year by year with and without it,
@@ -152,12 +153,10 @@ rules revision (the players as a pair, [rulings/sim-players.md](rulings/sim-play
 
 **What it buys of Earth Tech's buildings** (277's read): Meditation Gardens while it dreams,
 Mass Driver segments, Regolith Electrolysis, Vaults; the Fusion Plant and Superconductive Data
-Center when granted at a timeline's start (`hh-sim late-row`); 12 Proving Grounds once open
-(a `Build` row, 297). AEGIS is funded once open (a `Project` row); Earth Tech's other projects
+Center when granted at a timeline's start (`hh-sim late-row`); Proving Grounds (above). AEGIS is funded once open (a `Project` row); Earth Tech's other projects
 are not; Artificial Cognition is, as quest 2.2's objective. 297's rows (Cortex's first three
 points, Industry then Aerospace ticked (timeline 1 only since 330), Fringe to its first row) each won on seeds 1-6
-(`experiments/results/297_paged_fixes/`). Introspect takes a third of the earning steps
-(326: against a quarter, the first mothership fall a timeline sooner; 297: 10% lost).
+(`experiments/results/297_paged_fixes/`). Introspect takes a third of the earning steps (326).
 
 **Its Act 2 runs** (307's reads): 9-10 runs a timeline. Late in a run its stocks sit at their
 caps while it waits on boredom, so an adversary acting only late in a run hits little; one

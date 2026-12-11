@@ -34,9 +34,8 @@ wall times; a candidate set farms from `experiments/results/<item>/farm/` ([farm
 losing: each seed's best possible score so far (1 before its career begins, the timeline
 after its last ended while it plays) is kept, and once their mean is above MEAN every career
 still playing stops and those not begun are skipped. The output names each stopped seed and
-ends on the bound instead of the score; a set that might still make MEAN plays out as before.
-On more than one thread, which seeds were cut short (and how far each got) depends on timing,
-so a stopped batch's output is not repeatable; the verdict (above MEAN) is.
+ends on the bound instead of the score. On more than one thread which seeds were cut short
+depends on timing, so a stopped batch's output is not repeatable; the verdict is.
 
 Each career prints, per timeline: what it specialized in (the saved programs seen in a tab,
 the Cortex setups followed, the funnel's percents and the ticked tracks), the records after
@@ -60,8 +59,9 @@ ratio (1.0 is an even fight), waves won and how far the arrival got.
 
 **Where it stands (331, rules 126):** the shipped set (51 lines, four programs)
 destroys the mothership in 21 of 24 careers within 8 timelines at 331's `swarm_scale` 3.0
-(fresh seeds 4955-4978), median first fall timeline 4.0, none in timeline 2; skilled and
-medium in none. It is the strongest sim
+(fresh seeds 4955-4978), median first fall timeline 4.0, none in timeline 2 (332's fresh
+4979-5002: 22, median 3.0, none in 2). Skilled, with the set's Earth Tech play since 332, fell
+it in 2 of 24 there, medium in none. It is the strongest sim
 player, so `swarm_scale` is sized against it (Matt, Dec 11: its median first fall about
 timeline 4, none in timeline 2; [rulings/battle.md](rulings/battle.md)). Its variables: `FUNNEL_DAY` (all science to Earth from that run day), `CLIMBED` (the earner's
 flag that frees the economy's `research cheapest`) and `SPACE_TIMELINE` / `SPACE_RUN`

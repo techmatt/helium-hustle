@@ -146,4 +146,9 @@ a first pass on `idle_ships` played as main and was dropped; its tuning reused s
 186c50a759 and on this branch at `swarm_scale` 3.0 with the retuned set; its tuning reused
 spent 4907-4954).
 
-Next free: 4979
+4979-5002 (332's fresh read, revision 126: skilled, medium (`timelines --timelines 8 --json`,
+`--player medium`), the shipped hands-free set and the `iron_wall` and `lean_fleet` sets
+(`handsfree --timelines 8`, `--programs`) on this branch and on main at 51580f9f72; its
+tuning reused spent 4907-4930).
+
+Next free: 5003

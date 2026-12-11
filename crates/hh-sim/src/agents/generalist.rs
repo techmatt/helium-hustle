@@ -23,7 +23,9 @@
 //!      processor, labs while its Fund research is locked, a third processor; a project's
 //!      second processor (processors: the granting building cheapest per processor);
 //!    - the export line (a pad, a maker of what pads carry; none under a rank or a project
-//!      in Act 1 when the table says so; in Act 2 under every aim, 310); an unlocked credit command's missing input maker; a
+//!      in Act 1 when the table says so; in Act 2 under every aim, 310); in Act 2 the
+//!      table's `Build` counts up to `pg_run` (332: 6 Proving Grounds every run, a project
+//!      aim too); an unlocked credit command's missing input maker; a
 //!      project objective's cost makers; the table's make-once-shipping rows; an outlet
 //!      pad for a good at its cap; a pad's good's maker;
 //!    - the table's `Build` counts (297: up to 12 Proving Grounds once open; none under a
@@ -48,8 +50,8 @@
 //!    somewhere to go. The Mass Driver carries the good made most in credits (272).
 //! 5. **Programs:** the main program loads and launches pads, buys what is short (a pad
 //!    half full or more waiting on fuel: its fuel first, 249; an input cheaper bought, 272;
-//!    with the funnel all to Earth, idle credits' science, 272; with `idle_ships`, none
-//!    while a ship class is open, 330), then
+//!    with the funnel all to Earth, idle credits' science, 272; with `idle_ships`, on by
+//!    default since 332, none while a ship class is open, 330), then
 //!    runs the best credit command (the table's earner first under a project), then the
 //!    table's Introspect once it is open (its share against the earner's steps, rounded
 //!    down: 3 beside 10 at 25%); a second runs Fund while a rank is the objective; a third
@@ -125,6 +127,7 @@ pub const KNOBS: &[&str] = &[
     "pg_first",
     "funnel_day",
     "space_run",
+    "pg_run",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -265,21 +268,23 @@ pub struct Generalist {
     act2_rank: i64,
     /// The hands-free set's Vigilance talents early (`vigil=1`, 330, measuring;
     /// [`Self::cortex_path`]): 330's read (seeds 4907-4930) fell the mothership later, +0.88
-    /// (SE 0.66) timelines.
-    vigil: bool,
+    /// (SE 0.66) timelines. `vigil=2` (332): with `vigilance-profile` and `vigilance-intel`.
+    vigil: u32,
     /// Idle credits wait for a ship rather than going to Earth Tech as science while a ship
-    /// class is open (`idle_ships=1`, 330, measuring; off by default; [`Self::programs`]):
-    /// the hands-free set's Cutters from spare credits. 330's read (seeds 4907-4930, scale
-    /// 1.9): first fall −0.38 (SE 0.48) timelines, 2.4 ships built a timeline against 2.0;
-    /// not read beside `industry`, so off.
+    /// class is open (`idle_ships`, 330; on by default since 332, `idle_ships=0` off;
+    /// [`Self::programs`]): the hands-free set's Cutters from spare credits. Strategy, not a
+    /// rule. 332's read (seeds 4907-4930, scale 3.0, beside the other 332 defaults): 5 of 24
+    /// careers fell the mothership in 8 timelines against 2 without it.
     idle_ships: bool,
     /// The first timeline whose Earth Tech ticks Industry alone (`industry=N`, 330;
     /// [`INDUSTRY_FROM`] by default, 0 none). Strategy, not a rule.
     industry: u32,
     /// Past Industry's capstone the Industry focus gives way to the table's next row
-    /// (Aerospace, to AEGIS), else the nearest (`fallback=1`, 331, measuring; off by default:
-    /// 331's read, seeds 4907-4954 at scale 2.2, moved the first fall +0.02 (SE 0.34)
-    /// timelines, as skilled reaches the capstone only about the arrival).
+    /// (Aerospace, to AEGIS), else the nearest (`fallback`, 331; on by default since 332,
+    /// `fallback=0` off). Strategy, not a rule. Alone it did nothing (331: skilled reached the
+    /// capstone only about the arrival); with `pg_run` and `funnel_day` the capstone comes
+    /// about 60% into the timeline, and Industry ran 50,000-70,000 points past it a timeline
+    /// before 332 sent the rest to Aerospace (ship tech 1.08 to 1.16 at the arrival).
     fallback: bool,
     /// The table's `Build` rows (Proving Grounds) up to N ahead of the boredom cap and the
     /// export line in Act 2 (`pg_first=N`, 331, measuring; 0 none): the hands-free set's
@@ -288,9 +293,11 @@ pub struct Generalist {
     /// mothership in 8 timelines.
     pg_first: u32,
     /// The run day from which waiting research no longer shuts the funnel, from timeline 2
-    /// (`funnel_day=N`, 331, measuring; 0 never): the hands-free set's `send science 100%`.
-    /// 331's read at 800: Earth Tech made 82,000 to 95,000 a timeline, credits 550,000 to
-    /// 390,000, the first fall -0.12 (SE 0.57) timelines.
+    /// (`funnel_day=N`, 331; 600 by default since 332, 0 never): the hands-free set's `send
+    /// science 100%` from its `FUNNEL_DAY`. Strategy, not a rule. 332's reads (seeds
+    /// 4907-4930, scale 3.0, with `pg_run=6` and `fallback`): 400, 600 and 800 alike within
+    /// the seeds' noise (1-5 of 24 careers fell the mothership); 600 brought Industry's
+    /// capstone soonest (about 59% into the timeline).
     funnel_day: u64,
     /// The run number from which, in timeline 3 on, the Earth Tech ticks are Aerospace (with
     /// Fringe to its first row) in place of the Industry focus or the nearest-row rule, under
@@ -300,6 +307,16 @@ pub struct Generalist {
     /// timeline reached wave 3 where shipped has about 13: Industry is short of its
     /// capstone at the turn, so the turn costs shipyard output.
     space_run: u32,
+    /// The table's `Build` rows (Proving Grounds) up to N in every Act 2 run, after the export
+    /// line's rows in [`Self::pick`]'s order, under every aim that reaches them (not the
+    /// quest's building, a bottleneck, the boredom cap or a rank's or project's processors,
+    /// which come first) (`pg_run=N`, 332; 6 by default, 0 none): the hands-free
+    /// set's 5-7 a run, where the table's own row, behind the project aim and the rest of the
+    /// order, bought 12-14 a timeline (about 1.5 a run). Strategy, not a rule. Unlike
+    /// `pg_first` it comes after the boredom cap and the export line, so growth goes first
+    /// (credits a timeline about 550,000 to 330,000 with `funnel_day`; Earth Tech made about
+    /// 80,000 to 128,000). 4 and 8 read no better than 6.
+    pg_run: u32,
     /// ATLAS's Insight rate (307; `appease=N`, percent of his ask, 120 by default: over
     /// `atlas_calm_max / atlas_calm_per_ask` of the ask, so the most calm at the shipped numbers).
     appease: u32,
@@ -378,13 +395,14 @@ impl Generalist {
             introspect: k.get("introspect_share", 0).clamp(0, 90),
             ship_share: k.get("ship_share", 0).clamp(0, 100),
             act2_rank: k.get("act2_rank", ACT2_RANK).clamp(0, 1000),
-            vigil: k.get("vigil", 0) > 0,
-            idle_ships: k.get("idle_ships", 0) > 0,
+            vigil: k.get("vigil", 0).clamp(0, 2) as u32,
+            idle_ships: k.get("idle_ships", 1) > 0,
             industry: k.get("industry", INDUSTRY_FROM).clamp(0, 1000) as u32,
-            fallback: k.get("fallback", 0) > 0,
+            fallback: k.get("fallback", 1) > 0,
             pg_first: k.get("pg_first", 0).clamp(0, 1000) as u32,
-            funnel_day: k.get("funnel_day", 0).max(0) as u64,
+            funnel_day: k.get("funnel_day", 600).max(0) as u64,
             space_run: k.get("space_run", 0).clamp(0, 1000) as u32,
+            pg_run: k.get("pg_run", 6).clamp(0, 1000) as u32,
             appease: k.get("appease", 120).clamp(0, 400) as u32,
             engines: k.get("engines", 1) > 0,
             promote: k.get("promote", 1) > 0,
@@ -768,6 +786,18 @@ impl Generalist {
         if ships && owned(pad) > 0 {
             if let Some(m) = v.pad_goods.first().filter(|g| !owns_maker(v, g)).and_then(|g| chain_maker(v, g)) {
                 return Some((m, "the export line"));
+            }
+        }
+        // `pg_run` (332): in Act 2 the table's `Build` rows up to that many, under any aim that
+        // reaches this far, after the export line's rows in this order (not gated on a pad
+        // owned): the hands-free set's Proving Grounds in every run, behind the growth
+        // `pg_first` put them ahead of.
+        if Self::act2(v) {
+            if let Some((b, _)) = cases::builds().find(|(b, upto)| {
+                owned(b) < self.pg_run.min(*upto)
+                    && v.building(b).is_some_and(|x| x.unlocked && !x.at_limit && reachable(v, x))
+            }) {
+                return Some((b.to_string(), "a special case, each run"));
             }
         }
         // An earner it has unlocked but can't run for want of an input's maker: that maker.
@@ -1401,8 +1431,11 @@ impl Generalist {
             }),
             _ => false,
         };
-        // `funnel_day` (331, measuring): from that run day on, waiting research no longer
-        // holds the funnel shut (the hands-free set's `send science 100%`).
+        // `funnel_day` (331; 600 by default since 332): from that run day on, from timeline 2,
+        // waiting research no longer holds the funnel shut (the hands-free set's `send science
+        // 100%`). (332 tried waiting for the run's Proving Grounds Charter too: on seed 4908
+        // some runs reached the day without it, sent their science to Earth and built no
+        // Proving Grounds; but on seeds 4907-4930 it read no better, 0 of 24 against 5.)
         let late = self.funnel_day > 0 && number >= 2 && v.day >= self.funnel_day;
         let percent = if (research_waits && !late) || project_science { 0 } else { 100 };
         let funnel = (et.funnel != percent).then_some(Action::SetEarthTechFunnel { percent });
@@ -1422,19 +1455,27 @@ impl Generalist {
 
     /// The order free talent points go in: the table's, or with `vigil` (330, measuring) the
     /// hands-free set's Vigilance nodes moved up: `vigilance-nationalist` after the first three,
-    /// then `vigilance-titanium` and `vigilance-concern` after the next three.
+    /// then `vigilance-titanium` and `vigilance-concern` after the next three; `vigil=2` (332)
+    /// adds `vigilance-profile` and `vigilance-intel` (the swarm's intel 10% slower) after those.
     fn cortex_path(&self) -> Vec<&'static str> {
         let path = cases::cortex_path();
-        if !self.vigil {
+        if self.vigil == 0 {
             return path.to_vec();
         }
-        const EARLY: [&str; 3] = ["vigilance-nationalist", "vigilance-titanium", "vigilance-concern"];
-        let mut rest: Vec<&'static str> = path.iter().copied().filter(|n| !EARLY.contains(n)).collect();
+        const EARLY: [&str; 5] = [
+            "vigilance-nationalist",
+            "vigilance-titanium",
+            "vigilance-concern",
+            "vigilance-profile",
+            "vigilance-intel",
+        ];
+        let early = if self.vigil >= 2 { &EARLY[..] } else { &EARLY[..3] };
+        let mut rest: Vec<&'static str> = path.iter().copied().filter(|n| !early.contains(n)).collect();
         let at = |rest: &Vec<&str>, n: usize| n.min(rest.len());
         let i = at(&rest, 3);
-        rest.insert(i, EARLY[0]);
+        rest.insert(i, early[0]);
         let j = at(&rest, 7);
-        rest.splice(j..j, EARLY[1..].iter().copied());
+        rest.splice(j..j, early[1..].iter().copied());
         rest
     }
 

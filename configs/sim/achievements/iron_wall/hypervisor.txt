@@ -1,22 +1,35 @@
 @startup
-# Hypervisor (296; 317): reloaded into Program A at every run's start. Loads its Cortex
-# setup, sets Focus, resets the funnel (the earner opens it once its Nationalist climb is
-# done) and chains the earner (B), the shipper (C) and the economy (A).
-# Iron Wall: Focus Industry until SPACE_YEAR, then Aerospace. Industry's rows add yards
-# (+2% each, and Total Mobilization's x1.5) only for ships built after them; Aerospace's
-# add 2% to every ship's hull and fire at once, so the last runs' Earth Tech goes there
-# (once Industry's capstone is in, more Industry is wasted): Aerospace rows 3 to 5.
-# Cortex: the shipped order plus vigilance-profile (Low profile, the path to the next) and
-# vigilance-intel (enemy intel grows 10% slower, against wave 2's intel rank), with
-# rhetoric-income moved after the Vigilance nodes.
-@cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, vigilance-titanium, vigilance-concern, vigilance-profile, vigilance-intel, rhetoric-income, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
-SPACE_YEAR = 2185
+# Hypervisor for Iron Wall (win wave 2 keeping 92% of its ships) and Overwhelming Force (win
+# a wave at x2.35 or more). 332: the shipped set (configs/sim/handsfree/, 331's retune) with
+# one change, the Cortex: vigilance-profile and vigilance-intel after vigilance-concern (the
+# swarm's intel grows 10% slower; fewer Lancers and a weaker swarm at the arrival). On 332's
+# tuning seeds (4907-4930, scale 3.0) it earned Iron Wall in 9 careers of 24 and
+# Overwhelming Force in 10, where the shipped set earned them in 6 and 3 of 48 on
+# 4907-4954 (331's tuning read); fresh seeds 4979-5002: 10 and 7 of 24, the shipped set 7
+# and 5. Not
+# kept: Nationalists to rank 5 (328's set; 0 of 24 each at 3.0) and Cutters from 6,000
+# credits (0 of 24: the economy starves). The other three tabs are the shipped set's.
+# Bootstrap reloads it into Program A at every run's start, with every processor on it. It
+# loads its Cortex setup, sets Focus, shuts the science funnel the last run left open (the
+# economy opens it again at FUNNEL_DAY) and chains the earner (B), the shipper (C) and the
+# economy (A).
+# Focus (331): Industry, shipyard output's track, until its capstone Total Mobilization;
+# then Aerospace (warships fight 2% harder a row, and Hornets). No line reads a track's
+# rows, so the turn is by the calendar: from run SPACE_RUN of timeline SPACE_TIMELINE on.
+# Timeline 2 reaches the capstone about run 7 and stays on Industry; from timeline 3 the
+# Earth Tech record's Focus brings it by run 6. The turn is a cliff: a run early (5) leaves
+# Industry short of the capstone for good and no career of 48 felled the mothership; a run
+# late (7) cost a timeline.
+SPACE_TIMELINE = 3
+SPACE_RUN = 6
+
+@cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, rhetoric-income, vigilance-titanium, vigilance-concern, vigilance-profile, vigilance-intel, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
 load cortex hypervisor
-if year > SPACE_YEAR
+if timeline >= SPACE_TIMELINE and run number >= SPACE_RUN
   focus space
 else
   focus industry
-send science 0%
+send science 0
 load earn into 2
 load ship into 3
 assign processors 1 1

@@ -1,0 +1,31 @@
+@startup
+# Hypervisor (296; 317): Bootstrap reloads it into Program A at every run's start, with every
+# processor on it. It loads its Cortex setup (logic-root's processors first, then
+# serenity-cap's boredom cap and logistics-head's goods at each run start), sets Focus,
+# shuts the science funnel the last run left open (331: the economy opens it again at
+# FUNNEL_DAY, once the run's research is bought) and chains the earner (B), the shipper (C)
+# and the economy (A). A run start puts every processor on A, so A and C go down to 1
+# before B takes the rest.
+# Focus (331): Industry, shipyard output's track, until its capstone Total Mobilization;
+# then Aerospace (warships fight 2% harder a row, and Hornets). No line reads a track's
+# rows, so the turn is by the calendar: from run SPACE_RUN of timeline SPACE_TIMELINE on.
+# Timeline 2 reaches the capstone about run 7 and stays on Industry; from timeline 3 the
+# Earth Tech record's Focus brings it by run 6. The turn is a cliff: a run early (5) leaves
+# Industry short of the capstone for good and no career of 48 felled the mothership; a run
+# late (7) cost a timeline.
+SPACE_TIMELINE = 3
+SPACE_RUN = 6
+
+@cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, rhetoric-income, vigilance-titanium, vigilance-concern, vigilance-profile, vigilance-intel, vigilance-x, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
+load cortex hypervisor
+if timeline >= SPACE_TIMELINE and run number >= SPACE_RUN
+  focus space
+else
+  focus industry
+send science 0
+load earn into 2
+load ship into 3
+assign processors 1 1
+assign processors 3 1
+assign processors 2 all
+load economy into 1
