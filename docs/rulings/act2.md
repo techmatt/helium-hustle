@@ -107,7 +107,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   darts swiftly to a new point away from it; Earth's ships hunt it wherever it goes, still
   travel and fight only where they are, so several scouts still split the fleet. What looks
   good beats exact parameters. The side panel became 250's column of cards with dropdowns
-  ([battle.md](battle.md), *The Space screen*). Bars: 225's scout timing and 239's counts still hold.
+  ([ui-views.md](ui-views.md), *The Space screen*). Bars: 225's scout timing and 239's counts still hold.
   *(defaults, 241)* A ship with no scout to hunt goes home to Earth and parks in an orbit
   round it (drawn); new ships are built at Earth; the drift is drawn, not a rule.
 - **No Act 3+ draft in Act 2 (Matt, 2026-12-03; 219).** Acts 3 to 5's draft content stays out

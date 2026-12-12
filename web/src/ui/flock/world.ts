@@ -1,11 +1,13 @@
-// The flock prototype's picture (336): each battle unit drawn as a flock of small craft (or
-// one big ship), with momentum, banking, engine trails, weapons, impacts and debris. Display
-// only: where a unit is, its hull, who fires at whom and who dies all come from the driver
-// (the engine's replay, or the scout scene's choreography); nothing here decides a fight.
+// The space battle's picture (336's prototype, the game's since 338): each battle unit drawn
+// as a flock of small craft (or one big ship), with momentum, banking, engine trails,
+// weapons, impacts and debris. Display only: where a unit is, its hull, who fires at whom and
+// who dies all come from the driver (an arrival wave's replay, `wave.ts`; the Space field's
+// calendar and its staged scout fights, `space.ts`); nothing here decides a fight.
+// Spec: docs/ui/battle.md, *The view*.
 
-import { BATTLE_CONFIG, DEFS, LOOK, FIELD, type AbilityKind, type Def } from '../ui/battleData';
-import { drawBackdrop } from '../ui/battleDraw';
-import { SPACE_ART } from '../ui/spaceDraw';
+import { BATTLE_CONFIG, DEFS, LOOK, FIELD, type AbilityKind, type Def } from '../battleData';
+import { drawBackdrop } from '../battleDraw';
+import { SPACE_ART } from '../spaceDraw';
 
 /** The Carrier's escort pair as the engine reads it (configs/battle.json `pairs`): its reach
  * and whether it boosts small ships. Read for the picture, not applied. */
@@ -15,9 +17,11 @@ const ESCORT = (() => {
   return { reach: p ? Number(p.reach) : 0, small: p?.to === 'small' };
 })();
 
-/** The live knobs (the page's sliders). */
+/** The flocks' look, fixed (Matt, Dec 11: no slider, no effects-quality setting). Craft a
+ * flock at full hull: Earth's wings 8 (336's 6, grown with 337's ships three times stronger,
+ * so fewer of them), a Drone cloud 8, a Lancer pack 3. Display numbers, not rules. */
 export const P = {
-  earthCraft: 6,
+  earthCraft: 8,
   droneCraft: 8,
   lancerCraft: 3,
   inertia: 1,
@@ -25,13 +29,16 @@ export const P = {
   cohesion: 1,
   separation: 1,
   particles: 1,
-  speed: 1,
   craftSize: 1,
-};
+} as const;
+
+/** The most particles alive at once: the frame's cost stays flat in a big fight (200x). */
+const MAX_PARTS = 2500;
 
 export type UnitIn = { id: number; def: number; x: number; y: number; share: number };
 export type ShotIn = { from: number; to: number; kind: AbilityKind };
-export type DeathIn = { id: number; x: number; y: number };
+/** A unit's end: destroyed, or (`away`) gone from the field unharmed. */
+export type DeathIn = { id: number; x: number; y: number; away?: boolean };
 
 type Style = 'wing' | 'cloud' | 'pack' | 'single';
 const STYLE: Record<string, Style> = {
@@ -63,11 +70,8 @@ const PX: Record<string, number> = {
 const TAU = Math.PI * 2;
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
-const wrap = (a: number) => {
-  while (a > Math.PI) a -= TAU;
-  while (a < -Math.PI) a += TAU;
-  return a;
-};
+// Closed form: a wing's loop and a craft's heading build up turns without bound.
+const wrap = (a: number) => a - TAU * Math.round(a / TAU);
 /** A whole count from a fractional expectation (particle density). */
 const many = (n: number) => {
   const k = n * P.particles;
@@ -136,6 +140,10 @@ class Group {
   idle = false;
   loop = rnd(0, TAU);
   seen = true;
+  /** A wing closing on the enemy with nothing in range yet (338): it weaves and sends craft
+   * ahead on runs toward `near`, the nearest enemy, so it never just drifts in. */
+  advancing = false;
+  near: Group | null = null;
   constructor(
     public id: number,
     public defIdx: number,
@@ -151,8 +159,10 @@ class Group {
   get human(): boolean {
     return this.def.human;
   }
+  /** Screen pixels (times the world's `sizeK`). */
+  sizeK = 1;
   get size(): number {
-    return (PX[this.def.id] ?? 16) * (this.style === 'single' ? 1 : P.craftSize);
+    return (PX[this.def.id] ?? 16) * (this.style === 'single' ? 1 : P.craftSize) * this.sizeK;
   }
   want(): number {
     if (this.style === 'single') return 1;
@@ -202,32 +212,37 @@ type Bolt = {
 };
 type Beam = { a: Craft; b: Craft; life: number; max: number; color: string; width: number; kind: 'lance' | 'rail' | 'repair' };
 
-/** Each side's look, matched to its art: Earth's bronze hulls with blue engines fire warm
- * kinetic rounds; the swarm's cyan and violet crystal fires cold light and shatters. */
-const SIDE = {
+/** Each side at a glance (Matt, Dec 11: one color for a side's trails, shots and rings, the
+ * opposite for the other's): Earth's azure, the swarm's orange-red, as the Space cards' blue
+ * and red. Explosions burn hot on both; debris keeps each side's art (bronze hulls, crystal). */
+export const SIDE = {
   human: {
-    trail: '160,205,255',
-    engine: '#9fd8ff',
-    tracer: '#ffe0a0',
-    lance: '#9fe4ff',
-    hot: ['#fff1c4', '#ffb35f', '#ff7a3d'],
+    trail: '80,170,255',
+    engine: '#8fd0ff',
+    tracer: '#9fdcff',
+    lance: '#5cb8ff',
+    missile: '#bfe6ff',
+    hot: ['#f0f8ff', '#ffc070', '#ff8a4a'],
     debris: ['#8c7c6c', '#a89070', '#5e5650'],
     ember: '#ffb35f',
-    shield: '#8fd8ff',
-    spark: '#fff4c0',
-    warp: '#bfe6ff',
+    shield: '#5cb8ff',
+    spark: '#d8f0ff',
+    warp: '#7cc4ff',
+    flak: '#a8dcff',
   },
   swarm: {
-    trail: '190,130,255',
-    engine: '#8ff4ff',
-    tracer: '#8ff4ff',
-    lance: '#d08cff',
-    hot: ['#e8fdff', '#7ff0ff', '#b46cff'],
+    trail: '255,96,56',
+    engine: '#ff9a6a',
+    tracer: '#ff7a4a',
+    lance: '#ff5a3c',
+    missile: '#ffb08a',
+    flak: '#ffb08a',
+    hot: ['#fff0e0', '#ff9a50', '#ff4a2a'],
     debris: ['#5fd8f0', '#9a6cff', '#3fa8c8'],
-    ember: '#bff8ff',
-    shield: '#c08cff',
-    spark: '#d8fcff',
-    warp: '#b46cff',
+    ember: '#ff9a6a',
+    shield: '#ff6a4a',
+    spark: '#ffd0b0',
+    warp: '#ff5a3c',
   },
 };
 const side = (human: boolean) => (human ? SIDE.human : SIDE.swarm);
@@ -249,8 +264,17 @@ export class World {
   lastDraw = 0;
   /** Blasts still to come (a big ship's chain). */
   later: { at: number; x: number; y: number; vx: number; vy: number; s: number; human: boolean; last: boolean }[] = [];
-  /** Screen pixels the page's panel covers on the left. */
-  inset = 320;
+  /** Screen pixels a panel covers on the left (none in the game). */
+  inset = 0;
+  /** Drawn over the Space field (`space.ts`): no camera, backdrop or Earth of its own, in
+   * the caller's transform at `scale`. */
+  overlay = false;
+  /** Sprites this many times their `PX` (the Space field's closer framing). */
+  sizeK = 1;
+  /** A held frame (Matt, 213: the ships move, the frame doesn't): the field radius shown on
+   * the canvas's short side, Earth centered. Unset, the camera frames Earth and every craft
+   * (336's prototype). */
+  hold: number | null = null;
   w = 0;
   h = 0;
 
@@ -280,13 +304,26 @@ export class World {
       let g = this.groups.get(u.id);
       if (!g) {
         g = new Group(u.id, u.def, u.x, u.y);
+        g.sizeK = this.sizeK;
         this.groups.set(u.id, g);
         if (warp && !g.human) this.warpIn(u.x, u.y, g);
       }
       g.seen = true;
-      if (dt > 0) {
-        const vx = (u.x - g.ax) / dt;
-        const vy = (u.y - g.ay) / dt;
+      // A jump no craft could fly (the calendar at 200x carries a ship across the field in a
+      // frame): the flock moves with it, formation kept, its trails cut.
+      const jx = u.x - g.ax;
+      const jy = u.y - g.ay;
+      if (Math.hypot(jx, jy) > Math.max(80 * this.unit, 900 * dt)) {
+        for (const c of g.craft.concat(g.extras)) {
+          c.x += jx;
+          c.y += jy;
+          c.trail.length = 0;
+        }
+        g.avx = 0;
+        g.avy = 0;
+      } else if (dt > 0) {
+        const vx = jx / dt;
+        const vy = jy / dt;
         const k = clamp(dt * 6, 0, 1);
         g.avx += (vx - g.avx) * k;
         g.avy += (vy - g.avy) * k;
@@ -297,7 +334,13 @@ export class World {
     }
     for (const d of deaths) {
       const g = this.groups.get(d.id);
-      if (g) this.kill(g);
+      if (!g) continue;
+      if (d.away) {
+        // Gone, not destroyed (a scout teleporting away): a warp ring where it was.
+        const c = g.craft[0];
+        if (c) this.warpIn(c.x, c.y, g);
+        this.groups.delete(g.id);
+      } else this.kill(g);
     }
     for (const g of [...this.groups.values()]) if (!g.seen) this.kill(g);
     for (const s of shots) this.fire(s);
@@ -383,7 +426,7 @@ export class World {
           break;
         }
         case 'missiles':
-          for (let k = Math.max(1, many(big ? 1.5 : 1)); k > 0; k--) this.bolt('missile', c, t, b, a.human ? '#ffd27a' : sd.lance, 160, k * 0.08);
+          for (let k = Math.max(1, many(big ? 1.5 : 1)); k > 0; k--) this.bolt('missile', c, t, b, sd.missile, 160, k * 0.08);
           break;
         case 'beam':
           this.beams.push({ a: c, b: t, life: 0.16, max: 0.16, color: sd.lance, width: big ? 3.2 : a.def.id === 'lancer' ? 2.4 : 1.4, kind: 'lance' });
@@ -409,13 +452,13 @@ export class World {
     this.bolts.push({ kind, x: c.x - Math.cos(a) * delay * speed, y: c.y - Math.sin(a) * delay * speed, vx: c.vx + Math.cos(a) * speed, vy: c.vy + Math.sin(a) * speed, to: t, tg, color, speed, life: kind === 'missile' ? 5 : 1.6, dmg: kind === 'missile' ? 1.6 : 0.5, smokeIn: 0 });
   }
 
-  /** A flak shell's air-burst: a quick orange flash, a ring of fragments, a gray puff. */
+  /** A flak shell's air-burst (Earth's): a quick flash in Earth's color, a ring of fragments, a gray puff. */
   private flak(x: number, y: number, vx: number, vy: number): void {
     const u = this.unit;
-    this.parts.push(part(x, y, vx * 0.3, vy * 0.3, 0.12, 7 * u, '#ffc070', 'flash'));
+    this.parts.push(part(x, y, vx * 0.3, vy * 0.3, 0.12, 7 * u, SIDE.human.flak, 'flash'));
     for (let i = many(5); i > 0; i--) {
       const a = rnd(0, TAU);
-      this.parts.push(part(x, y, vx * 0.3 + Math.cos(a) * 160, vy * 0.3 + Math.sin(a) * 160, rnd(0.1, 0.25), 1 * u, '#ffd9a0', 'spark', 4));
+      this.parts.push(part(x, y, vx * 0.3 + Math.cos(a) * 160, vy * 0.3 + Math.sin(a) * 160, rnd(0.1, 0.25), 1 * u, SIDE.human.spark, 'spark', 4));
     }
     if (Math.random() < P.particles * 0.6) this.parts.push(part(x, y, vx * 0.2, vy * 0.2, rnd(0.6, 1.1), rnd(3, 5) * u, 'rgba(150,140,130,1)', 'smoke', 1.2));
   }
@@ -436,6 +479,7 @@ export class World {
   private step(dt: number): void {
     const u = this.unit;
     const T = this.t;
+    const foes = [...this.groups.values()].filter((g) => !g.human && !g.def.scout);
     for (const g of this.groups.values()) {
       // The flock follows its hull: craft lost or (repaired) back.
       const want = g.want();
@@ -456,9 +500,23 @@ export class World {
       const tgt = g.target !== null ? this.groups.get(g.target) : undefined;
       if (!tgt) g.target = null;
       // A wing holding station flies a slow loop round its unit's place (never hangs still).
-      g.idle = g.style === 'wing' && sp <= 6 && !(tgt && this.t - g.firedAt < 2);
-      if (g.idle) g.loop += dt * 0.55;
-      const want_h = g.idle ? g.loop + Math.PI / 2 : sp > 6 ? Math.atan2(g.avy, g.avx) : tgt ? Math.atan2(tgt.ay - g.ay, tgt.ax - g.ax) : g.heading;
+      const engaged = !!tgt && this.t - g.firedAt < 2;
+      g.near = null;
+      if (g.human && g.style === 'wing' && !engaged && foes.length > 0) {
+        let best = Infinity;
+        for (const f of foes) {
+          const d = Math.hypot(f.ax - g.ax, f.ay - g.ay);
+          if (d < best) {
+            best = d;
+            g.near = f;
+          }
+        }
+      }
+      g.advancing = g.near !== null;
+      g.idle = g.style === 'wing' && sp <= 6 && !engaged && !g.advancing;
+      if (g.idle || g.advancing) g.loop += dt * (g.advancing ? 1.3 : 0.55);
+      const near = g.near;
+      const want_h = g.idle ? g.loop + Math.PI / 2 : near ? Math.atan2(near.ay - g.ay, near.ax - g.ax) : sp > 6 ? Math.atan2(g.avy, g.avx) : tgt ? Math.atan2(tgt.ay - g.ay, tgt.ax - g.ax) : g.heading;
       g.heading += wrap(want_h - g.heading) * clamp(dt * 1.5, 0, 1);
       this.launch(g, dt);
       this.steer(g, dt, tgt);
@@ -487,7 +545,7 @@ export class World {
       if (d <= Math.max(step, 4 * u)) {
         b.life = -1;
         const g = this.groups.get(b.tg.id) ? b.tg : null;
-        if (b.kind === 'missile') this.explode(b.to.x, b.to.y, b.to.vx, b.to.vy, 0.7, true);
+        if (b.kind === 'missile') this.explode(b.to.x, b.to.y, b.to.vx, b.to.vy, 0.7, !b.tg.human);
         if (b.kind === 'slug') this.flak(b.x, b.y, b.to.vx, b.to.vy);
         if (g) this.impact(b.to, g, null, b.dmg);
         continue;
@@ -517,7 +575,7 @@ export class World {
       p.rot += p.vr * dt;
     }
     this.parts = this.parts.filter((p) => p.life > 0);
-    if (this.parts.length > 6000) this.parts.splice(0, this.parts.length - 6000);
+    if (this.parts.length > MAX_PARTS) this.parts.splice(0, this.parts.length - MAX_PARTS);
     for (const e of this.later)
       if (e.at <= this.t) {
         this.explode(e.x, e.y, e.vx, e.vy, e.s, e.human);
@@ -610,7 +668,8 @@ export class World {
     mx /= n || 1;
     my /= n || 1;
     const fighting = tgt && this.t - g.firedAt < 2;
-    // At most a third of a wing peels off at once: the rest hold the V.
+    // At most half a wing peels off at once (the rest hold the V), each soon after the last:
+    // a wing in a fight is always making runs (Matt, Dec 11: no flock idles).
     let strafing = g.craft.filter((c) => c.mode > 0).length;
     for (const c of g.craft) {
       let tx: number;
@@ -619,6 +678,13 @@ export class World {
       if (g.style === 'single') {
         tx = g.ax;
         ty = g.ay;
+        // A big ship in a fight never sits dead still: it wheels slowly round its place,
+        // bringing its broadside to bear (the place is the engine's).
+        if (fighting && !g.def.scout && Math.hypot(g.avx, g.avy) < 6) {
+          const a = this.t * 0.35 + c.seed;
+          tx += Math.cos(a) * s * 0.35;
+          ty += Math.sin(a) * s * 0.35;
+        }
       } else if (g.style === 'wing') {
         // A V: the leader ahead, the others in echelon behind each side.
         const k = c.slot;
@@ -627,17 +693,52 @@ export class World {
         const lx = (n / 4) * s * 1.5 - row * s * 1.5;
         const ly = side * row * s * 1.25;
         const lr = g.idle ? s * 3.2 : 0;
-        tx = g.ax + Math.cos(g.loop) * lr + lx * cos - ly * sin;
-        ty = g.ay + Math.sin(g.loop) * lr + lx * sin + ly * cos;
+        // Advancing: the V weaves side to side across its line of approach.
+        const weave = g.advancing ? Math.sin(g.loop) * s * 2.4 : 0;
+        tx = g.ax + Math.cos(g.loop) * lr + lx * cos - (ly + weave) * sin;
+        ty = g.ay + Math.sin(g.loop) * lr + lx * sin + (ly + weave) * cos;
+        // Runs ahead: a craft dashes out toward the enemy, turns and rejoins (mode 3, then 2).
+        if (c.mode === 0 && g.advancing && k > 0 && strafing < Math.ceil(n / 2) && Math.random() < dt * 0.7) {
+          strafing++;
+          c.mode = 3;
+          c.t = 0;
+          c.jx = rnd(-1, 1);
+          c.jy = rnd(-1, 1);
+        }
+        if (c.mode === 3) {
+          c.t += dt;
+          const near = g.near;
+          if (!near || c.t > 1.4) {
+            c.mode = 2;
+            c.t = 0;
+            c.jx = -cos;
+            c.jy = -sin;
+          } else {
+            const d = Math.hypot(near.ax - g.ax, near.ay - g.ay) || 1;
+            const reach = Math.min(d * 0.5, s * 10);
+            tx = g.ax + ((near.ax - g.ax) / d) * reach + c.jx * s * 2;
+            ty = g.ay + ((near.ay - g.ay) / d) * reach + c.jy * s * 2;
+            maxSp = Math.max(maxSp, 340);
+          }
+        }
         // Strafing runs: a craft peels off, dives through the target and comes back round.
-        if (c.mode === 0 && fighting && k > 0 && strafing < Math.ceil(n / 3) && Math.random() < dt * 0.3) {
+        if (c.mode === 0 && fighting && k > 0 && strafing < Math.ceil(n / 2) && Math.random() < dt * 0.9) {
           strafing++;
           c.mode = 1;
           c.t = 0;
           c.jx = rnd(-1, 1);
           c.jy = rnd(-1, 1);
         }
-        if (c.mode > 0 && tgt) {
+        if (c.mode === 3) {
+          // (handled above)
+        } else if (c.mode === 2 && !tgt) {
+          // Back from a run ahead: a wide turn home to the V.
+          c.t += dt;
+          tx = c.x + c.jx * 120 - c.jy * 60 * (c.slot % 2 ? 1 : -1);
+          ty = c.y + c.jy * 120 + c.jx * 60 * (c.slot % 2 ? 1 : -1);
+          if (c.t > 0.7) c.mode = 0;
+          maxSp = Math.max(maxSp, 340);
+        } else if (c.mode > 0 && tgt) {
           c.t += dt;
           const ts = tgt.size * u;
           const dx = tgt.ax - c.x;
@@ -697,8 +798,13 @@ export class World {
           }
         }
       }
-      if (g.style === 'single') maxSp = Math.max(30, Math.hypot(g.avx, g.avy) * 1.3 + 25);
-      this.move(c, dx, dy, maxSp, dt, g.style === 'single' ? 0.35 : g.style === 'cloud' ? 1.5 : 1, g);
+      // A big ship lumbers; a scout darts (its own agility: it outflies the hunters).
+      if (g.style === 'single') maxSp = g.def.scout ? 1600 : Math.max(30, Math.hypot(g.avx, g.avy) * 1.3 + 25);
+      if (g.def.scout) {
+        dx = (tx - c.x) * 7 + g.avx;
+        dy = (ty - c.y) * 7 + g.avy;
+      }
+      this.move(c, dx, dy, maxSp, dt, g.def.scout ? 4 : g.style === 'single' ? 0.35 : g.style === 'cloud' ? 1.5 : 1, g);
     }
   }
 
@@ -740,7 +846,7 @@ export class World {
     const old = c.h;
     if (sp > 12) {
       const want = Math.atan2(vy, vx);
-      const turn = P.turn * agility * (g.style === 'single' ? 0.4 : 1);
+      const turn = P.turn * agility * (g.style === 'single' && !g.def.scout ? 0.4 : 1);
       const na = old + clamp(wrap(want - old), -turn * dt, turn * dt);
       // A craft can't slew its velocity faster than it turns its nose.
       vx = Math.cos(na) * sp;
@@ -762,6 +868,13 @@ export class World {
   }
 
   // ---------- drawing ----------
+
+  /** Over the Space field: the caller has drawn the scene and set its transform (`scale`
+   * screen pixels a field unit, Earth at the origin). */
+  drawOver(ctx: CanvasRenderingContext2D, scale: number): void {
+    this.scale = scale;
+    this.layers(ctx);
+  }
 
   draw(ctx: CanvasRenderingContext2D, w: number, h: number): void {
     this.w = w;
@@ -787,13 +900,20 @@ export class World {
     const k = this.lastDraw ? clamp((now - this.lastDraw) / 1000, 0, 0.1) : 1;
     this.lastDraw = now;
     const snap = k >= 1;
+    if (this.hold !== null) {
+      // Held: no camera to ease.
+      this.scale = Math.max(1, Math.min(w, h)) / 2 / this.hold;
+      this.camX = 0;
+      this.camY = 0;
+    }
     // Out quickly (nothing leaves the frame), in slowly.
-    this.scale = snap ? tScale : this.scale + (tScale - this.scale) * clamp(k * (tScale < this.scale ? 3 : 0.7), 0, 1);
-    this.camX = snap ? tx : this.camX + (tx - this.camX) * clamp(k * 1.5, 0, 1);
-    this.camY = snap ? ty : this.camY + (ty - this.camY) * clamp(k * 1.5, 0, 1);
+    else {
+      this.scale = snap ? tScale : this.scale + (tScale - this.scale) * clamp(k * (tScale < this.scale ? 3 : 0.7), 0, 1);
+      this.camX = snap ? tx : this.camX + (tx - this.camX) * clamp(k * 1.5, 0, 1);
+      this.camY = snap ? ty : this.camY + (ty - this.camY) * clamp(k * 1.5, 0, 1);
+    }
     drawBackdrop(ctx, w + left, h);
     const S = this.scale;
-    const u = this.unit;
     ctx.save();
     const sh = this.shake;
     ctx.translate(left + w / 2 + rnd(-sh, sh), h / 2 + rnd(-sh, sh));
@@ -824,7 +944,14 @@ export class World {
     const my = -470;
     const mr = er * (150 / 480);
     if (moon) ctx.drawImage(moon, mx - mr, my - mr, mr * 2, mr * 2);
+    this.layers(ctx);
+    ctx.restore();
+  }
 
+  /** The flocks, their fire and the particles, in field units under the current transform. */
+  private layers(ctx: CanvasRenderingContext2D): void {
+    const u = this.unit;
+    ctx.save();
     // Engine trails.
     ctx.globalCompositeOperation = 'lighter';
     ctx.lineCap = 'round';
@@ -840,7 +967,7 @@ export class World {
     const order = [...this.groups.values()].sort((a, b) => (b.style === 'single' ? 1 : 0) - (a.style === 'single' ? 1 : 0));
     for (const g of order) {
       for (const c of g.craft) this.craft(ctx, c, g.def.id, g.size, g);
-      for (const e of g.extras) this.craft(ctx, e, e.extra!.sprite, (e.extra!.sprite === 'drone' ? 9 : 10) * P.craftSize, g, Math.min(1, e.extra!.life));
+      for (const e of g.extras) this.craft(ctx, e, e.extra!.sprite, (e.extra!.sprite === 'drone' ? 9 : 10) * P.craftSize * this.sizeK, g, Math.min(1, e.extra!.life));
     }
 
     // Weapons.
@@ -886,7 +1013,7 @@ export class World {
         ctx.globalAlpha = 1;
       }
       if (b.kind === 'missile') {
-        ctx.fillStyle = '#ffd27a';
+        ctx.fillStyle = b.color;
         ctx.beginPath();
         ctx.arc(b.x, b.y, 2 * u, 0, TAU);
         ctx.fill();
@@ -976,10 +1103,42 @@ export class World {
       const y = c.y + g.size * 0.6 * u;
       ctx.fillStyle = 'rgba(10,14,20,0.8)';
       ctx.fillRect(c.x - bw / 2, y, bw, 3 * u);
-      ctx.fillStyle = g.human ? '#5fd38a' : '#ff6a4a';
+      ctx.fillStyle = side(g.human).lance;
       ctx.fillRect(c.x - bw / 2, y, bw * g.share, 3 * u);
     }
+    // Labels (the Space field's staged scout fight), above their unit.
+    if (this.labels.size > 0) {
+      ctx.font = `${12 * u}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      for (const [id, text] of this.labels) {
+        const c = this.groups.get(id)?.craft[0];
+        const g = this.groups.get(id);
+        if (!c || !g) continue;
+        const y = c.y - g.size * 0.75 * u - 6 * u;
+        ctx.fillStyle = 'rgba(6,10,16,0.7)';
+        const tw = ctx.measureText(text).width;
+        ctx.fillRect(c.x - tw / 2 - 4 * u, y - 12 * u, tw + 8 * u, 16 * u);
+        ctx.fillStyle = '#e8eef6';
+        ctx.fillText(text, c.x, y);
+      }
+    }
     ctx.restore();
+  }
+
+  /** A line of text over a unit, by its id (set by the driver; display only). */
+  labels = new Map<number, string>();
+
+  /** A unit taken off the field with no effect (a ship gone from the Space field's fleet, a
+   * scout handed back to the field's own drawing). */
+  drop(id: number): void {
+    this.groups.delete(id);
+  }
+
+  /** Every craft of one side, where it is now (the staged scout dodges Earth's). */
+  craftOf(human: boolean): { x: number; y: number }[] {
+    const out: { x: number; y: number }[] = [];
+    for (const g of this.groups.values()) if (g.human === human) for (const c of g.craft) out.push(c);
+    return out;
   }
 
   private line(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number): void {

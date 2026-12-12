@@ -40,7 +40,7 @@ function unitsOf(f: BattleFrame): Map<number, U> {
 /** A battle's held frame (Matt, 213): the field radius it shows on the canvas's short side,
  * a share of the field's (just past the fleet's leash; a wave enters from beyond the edge
  * there, in view on a wide canvas's sides). View framing, not a rule. */
-const HOLD_FRAME = 0.8;
+export const HOLD_FRAME = 0.8;
 /** The ships' least on-screen sizes in a battle, times `minSize`'s (Matt, 213: ships
  * slightly bigger than the 21 to 35 px 214 measured for small ships at the old rest zoom). */
 const HOLD_FLOOR = 2.2;

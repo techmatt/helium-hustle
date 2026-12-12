@@ -35,19 +35,6 @@ npm run preview                              # serve web/dist/
   page; a
   `configs/baseline.json` edit reloads it. A failed rebuild keeps the last good engine.
 
-## Flock battle prototype
-
-`flock.html` (336) is a separate page that tries out a flocking look for the space battle
-before the game takes it. Under Run game it's at <http://localhost:5320/flock.html>.
-`npm run flock` starts the dev server and opens it. It replays real arrival waves
-(`src/flock/fights.json`, recorded by a skilled career and picked by
-`experiments/results/336_flock_battle_prototype/pick_fights.py`) through `engine.battleSession`.
-Each flock follows its unit, its craft count follows the unit's hull, and the outcome is the
-engine's; the status line says whether the replay still matches the record. Flock motion,
-launches and effects are only drawn (`src/flock/world.ts`). The scout fight scene is
-choreographed: scout fights have no tick battle in the rules. You can set the scene and any
-slider from the address, e.g. `?scene=f0w3&speed=0.5&inertia=2`.
-
 ## Checks
 
 `npm run e2e` (the browser check) and `npm run qa` (the QA checker) against `vite preview`,
@@ -95,7 +82,8 @@ Three columns, a status bar:
   (`Cortex.tsx`; layout, decoration, CSS: `cortex*.ts`; its nav tile, with the green point
   dot, shows once quest 2.2 Artificial Cognition is done), Earth Tech (`EarthTechView.tsx`, its nav tile), the
   Timeline (`TimelineView.tsx`, its nav tile), the Space screen (`SpaceView.tsx`, its nav
-  tile; arrival waves in `ArrivalBattle.tsx`), the battle mock (`BattleView.tsx`, from
+  tile; arrival waves in `ArrivalBattle.tsx`; both drawn as flocks by `ui/flock/`: `world.ts`
+  the picture, `wave.ts` a wave's replay, `space.ts` the field's fleet), the battle mock (`BattleView.tsx`, from
   Cheats; pauses the game) and
   **Programs** (`Programs.tsx`):
   Text (`TextEditor.tsx`) and Blocks, the gutter (`Gutter.tsx`) and All instructions

@@ -48,7 +48,7 @@ side alone again by k = 3, the hands-free set's median ships at wave 3 of its fi
 rules (45) over Matt's 15: each ship type's hull, every ability's strength (repair too) and
 `cost` × 3, each pair's reach × √3, and the Ships projects' prices × 3, so Earth's strength
 a point is unchanged and it fields about a third as many ships; the swarm, `build_days` and
-the draw's weights as they were. The battle is about to draw most types as flocks of craft.
+the draw's weights as they were. The battle draws most types as flocks of craft (338).
 
 **Earth falls** when its fleet is wiped out (an empty fleet loses at once) or a wave is
 unfinished: the timeline ends

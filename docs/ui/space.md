@@ -16,8 +16,12 @@ cut by `experiments/results/241_space_view_rework/cut_sprites.py`, then 261's `c
 crystal swarm, the Scout, Surveyor, Drone and Lancer, and AEGIS, the phoenix, drawn twice a
 Dreadnought's length; the Resonator keeps 241's sprite); it draws the engine's
 `swarm` view tweened by a fractional day (display only): scouts drifting round their points
-and darting with a trail, ships parked in rings at home, flying out, ringed round the scout
-they fight with fire in their type's color, hull bars when hurt.
+and darting with a trail. Earth's warships fly as flocks (338, `flock/space.ts`; the look:
+[battle.md](battle.md), *The arrival's picture*): in a slow orbit round Earth between fights,
+flying out, and at a scout in a **staged fight**: the hunters ring it and make runs, each
+weapon firing at its own period, while the scout darts often and fast to new points away
+from them, labeled "staged" with its hull (the calendar's rules unchanged: scouts.md,
+*Fire*). A scout destroyed bursts; one gone on its day warps out.
 
 ## The cards
 
@@ -43,9 +47,9 @@ the moment (252); the Space tile pulses while scouts are here.
 
 ## The arrival
 
-**The arrival on this screen** (250): on a wave's day the app opens Space and the clock holds;
-`ArrivalBattle` (embedded) replaces the cards with a slim strip (our ships by type, the
-swarm's, the strength matchup, waves to come, the speed) and the fight takes the rest; at
+**The arrival on this screen** (250): on a wave's day the app opens Space; since 338 a beaten
+wave holds no clock, a fall's still does (Matt, Dec 11). `ArrivalBattle` (embedded) replaces the cards with a slim strip (our
+ships by type, the swarm's, the strength matchup, waves to come, Skip) and the fight takes the rest; at
 the end a result banner with the battle summary (273: both sides' strength, what's behind it,
 a loss's likely cause; [battle.md](battle.md), *The battle summary*) and Continue (after a
 fall, on to its scene). Without the Space

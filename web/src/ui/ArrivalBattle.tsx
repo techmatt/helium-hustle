@@ -1,31 +1,35 @@
 // The battle at Act 2's arrival (216, 232; split from BattleView.tsx in 253): one wave
 // replayed from the rules' own record, as a takeover (the modal layout) or embedded on the
-// Space screen (250). It shares the mock's readouts, banners and icons (BattleView.tsx).
-// Spec: docs/ui/battle.md.
+// Space screen (250), drawn as flocks (338, `flock/`). It shares the mock's readouts,
+// banners and icons (BattleView.tsx). Spec: docs/ui/battle.md.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { engine, type BattleFrame, type BattleResult, type BattleSummary, type SwarmView, type WaveFight } from '../engine';
+import { type BattleSummary, type SwarmView, type WaveFight } from '../engine';
 import { BattleSummaryPanel } from './BattleSummary';
-import { asRecorded } from './battleReplay';
-import type { BattleSession } from '../wasm/hh_wasm.js';
 import { mult } from '../format';
-import { BATTLE_CONFIG, DEFS, TICKS_PER_SECOND } from './battleData';
-import { FieldRenderer } from './battleDraw';
+import { DEFS, FIELD, TICKS_PER_SECOND } from './battleData';
+import { HOLD_FRAME } from './battleDraw';
 import { Bar, PanelLine } from './common';
-import { AFTER_END_TICKS, Arrival, Ending, Readouts, SPEEDS, TypeIcon } from './BattleView';
+import { AFTER_END_TICKS, Arrival, Ending, Readouts, TypeIcon } from './BattleView';
 import { tip } from './helpText';
+import { WaveReplay } from './flock/wave';
+import { World } from './flock/world';
 
-/** The battle's speed buttons and its "fights alone" line, in both layouts. */
-function SpeedControls({ speed, set }: { speed: number; set: (n: number) => void }) {
+/** Sim seconds a real second: a wave plays at this one watchable speed whatever the game's
+ * (Matt, Dec 11), with Skip. */
+export const WATCH_SPEED = 1;
+/** Craft drawn this many times their size in the held frame (213: ships slightly bigger in battle). */
+const HELD_SIZE = 1.25;
+
+/** The battle's Skip button and its "fights alone" line, in both layouts. */
+function WatchControls({ skip }: { skip: (() => void) | null }) {
   return (
     <>
-      <div class="xv-seg" role="group" aria-label="Battle speed">
-        {SPEEDS.map((n) => (
-          <button type="button" key={n} data-battle-speed={n} aria-pressed={speed === n} onClick={() => set(n)}>
-            {n}×
-          </button>
-        ))}
-      </div>
+      {skip && (
+        <button type="button" data-testid="battle-skip" onClick={skip}>
+          Skip
+        </button>
+      )}
       <span class="muted small">
         <PanelLine id="arrival.fights_alone" />
       </span>
@@ -47,6 +51,7 @@ export function ArrivalBattle({
   embedded = false,
   summary = null,
   behind = null,
+  held = false,
 }: {
   year: number;
   fight: WaveFight;
@@ -58,86 +63,91 @@ export function ArrivalBattle({
   summary?: BattleSummary | null;
   /** The swarm view of the battle's day: what built the fleet (the summary's lower lines). */
   behind?: SwarmView | null;
+  /** A story page is over it (338): the wave waits for it, unseen fighting none. */
+  held?: boolean;
 }) {
   const start = fight.start;
-  // Click through plays it at its fastest: an unattended loop waits on it.
-  const [speed, setBattleSpeed] = useState(auto ? SPEEDS[SPEEDS.length - 1] : 2);
   const [, setFrame] = useState(0);
-  const [result, setResult] = useState<BattleResult | null>(null);
-  const renderer = useRef(new FieldRenderer());
   const canvas = useRef<HTMLCanvasElement>(null);
-  const session = useRef<BattleSession | null>(null);
-  const after = useRef(0);
-  const taken = useRef(false);
+  const replay = useRef<WaveReplay | null>(null);
+  const world = useRef(new World());
   const [settled, setSettled] = useState(false);
-  const record = useRef(fight);
-  record.current = fight;
+  const holding = useRef(held);
+  holding.current = held;
 
   useEffect(() => {
     if (auto && settled) onDone();
   }, [auto, settled, onDone]);
 
   useEffect(() => {
-    const s = engine.battleSession(BATTLE_CONFIG, start);
-    session.current = s;
-    const r = new FieldRenderer();
-    r.hold();
-    r.push(JSON.parse(s.frame()) as BattleFrame, performance.now(), 1000 / TICKS_PER_SECOND);
-    renderer.current = r;
+    const r = new WaveReplay(fight, AFTER_END_TICKS);
+    replay.current = r;
+    const w = new World();
+    // One frame a battle (Matt, 213), its ships drawn a little bigger for it.
+    w.hold = FIELD.radius * HOLD_FRAME;
+    w.sizeK = HELD_SIZE;
+    w.update(r.units(), [], [], 0, false);
+    world.current = w;
+    // Click through doesn't watch: the wave goes straight to its ending.
+    if (auto) skipTo(r, w);
+    setFrame((n) => n + 1);
     return () => {
-      s.free();
-      session.current = null;
+      r.free();
+      replay.current = null;
     };
+    // The record is the wave's: a new one remounts (keyed by wave and day).
   }, [start]);
 
   useEffect(() => {
-    if (settled) return;
-    const tickMs = 1000 / TICKS_PER_SECOND / speed;
-    const id = window.setInterval(() => {
-      const s = session.current;
-      const r = renderer.current;
-      if (!s) return;
-      if (r.frame?.outcome && after.current++ >= AFTER_END_TICKS) {
-        setSettled(true);
-        return;
-      }
-      // A wave the engine's fight left unfinished at its tick limit ends there (252).
-      const f = asRecorded(JSON.parse(s.step()) as BattleFrame, record.current);
-      r.push(f, performance.now(), tickMs);
-      if (f.outcome && !taken.current) {
-        taken.current = true;
-        setResult(JSON.parse(s.result()) as BattleResult);
-      }
-      setFrame((n) => n + 1);
-    }, tickMs);
-    return () => window.clearInterval(id);
-  }, [speed, settled, start]);
-
-  useEffect(() => {
     let raf = 0;
-    const loop = () => {
+    let last = performance.now();
+    let shown = -1;
+    const loop = (now: number) => {
+      // The next frame first: a throw in this one can't stop the loop.
+      raf = requestAnimationFrame(loop);
+      const real = Math.min(0.1, Math.max(0, (now - last) / 1000));
+      last = now;
+      const r = replay.current;
+      const w = world.current;
+      if (!r || holding.current) return;
+      if (!r.done) {
+        const { shots, deaths } = r.advance(real * WATCH_SPEED);
+        w.lost = r.frame.outcome === 'lost';
+        w.update(r.units(), shots, deaths, real * WATCH_SPEED, true);
+      } else w.update(r.units(), [], [], real * WATCH_SPEED, true);
+      if (r.frame.tick !== shown) {
+        shown = r.frame.tick;
+        setFrame((n) => n + 1);
+      }
+      if (r.done) setSettled(true);
       const c = canvas.current;
       const ctx = c?.getContext('2d');
       if (c && ctx) {
         const d = window.devicePixelRatio || 1;
-        const w = c.clientWidth;
-        const h = c.clientHeight;
-        if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) {
-          c.width = Math.round(w * d);
-          c.height = Math.round(h * d);
+        const cw = c.clientWidth;
+        const ch = c.clientHeight;
+        if (c.width !== Math.round(cw * d) || c.height !== Math.round(ch * d)) {
+          c.width = Math.round(cw * d);
+          c.height = Math.round(ch * d);
         }
-        ctx.setTransform(d, 0, 0, d, 0, 0);
-        const r = renderer.current;
-        const now = performance.now();
-        r.draw(ctx, w, h, now, { moonTurns: now / 150000, lost: r.frame?.outcome === 'lost', won: r.frame?.outcome === 'won' });
+        if (cw > 1 && ch > 1) {
+          ctx.setTransform(d, 0, 0, d, 0, 0);
+          w.draw(ctx, cw, ch);
+        }
       }
-      raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const f = renderer.current.frame;
+  const skip = () => {
+    const r = replay.current;
+    if (!r) return;
+    skipTo(r, world.current);
+    setFrame((n) => n + 1);
+  };
+  const result = replay.current?.result ?? null;
+  const f = replay.current?.frame ?? null;
   if (embedded) {
     // 250: fought on the Space screen. The card column is a slim strip of battle cards
     // (our ships, theirs, the strength matchup, the waves to come); the fight takes the rest;
@@ -236,7 +246,7 @@ export function ArrivalBattle({
               )}
             </div>
           </div>
-          <SpeedControls speed={speed} set={setBattleSpeed} />
+          <WatchControls skip={f?.outcome ? null : skip} />
           {!f?.outcome && (
             <button type="button" class="primary" data-testid="arrival-continue" disabled>
               {regroup !== null ? 'Regrouping…' : 'Fighting…'}
@@ -278,7 +288,7 @@ export function ArrivalBattle({
         <h2>
           {year}: {fight.wave === 1 ? 'the swarm arrives' : `wave ${fight.wave}`}
         </h2>
-        <SpeedControls speed={speed} set={setBattleSpeed} />
+        <WatchControls skip={f?.outcome ? null : skip} />
         <button type="button" class="primary" data-testid="arrival-continue" disabled={!f?.outcome} onClick={onDone}>
           Continue
         </button>
@@ -298,4 +308,13 @@ export function ArrivalBattle({
       </div>
     </div>
   );
+}
+
+/** Skip: the wave played to its outcome at once; the picture starts again from its ending
+ * (the survivors, the fall or the scatter still to play). */
+function skipTo(r: WaveReplay, w: World): void {
+  r.skip();
+  w.reset();
+  w.lost = r.frame.outcome === 'lost';
+  w.update(r.units(), [], [], 0, false);
 }

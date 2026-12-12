@@ -46,7 +46,7 @@
   {"id": "earth_tech.no_upgrades", "place": "Earth Tech view, a track with no upgrades", "text": "No upgrades on this track yet."},
   {"id": "earth_tech.breakdown", "place": "Earth Tech view, above the breakdown cards", "text": "Earth Tech a day (the next day, as things stand), by source, then each track's. {made} sent this timeline (funnel and Proving Grounds; the goals count this, not passive).", "vars": ["made"]},
   {"id": "adversaries.swarm", "place": "Adversaries panel, the swarm's card, under its name", "text": "Unarmed ships of the swarm, watching Earth and learning how humanity fights."},
-  {"id": "arrival.fights_alone", "place": "The arrival's battle screen, beside its speed buttons", "text": "The fleet fights alone; the base waits."},
+  {"id": "arrival.fights_alone", "place": "The arrival's battle screen, beside its Skip button", "text": "The fleet fights alone; the base works on."},
   {"id": "space.no_scout", "place": "Space view, before any scout this timeline", "text": "No scout has come this timeline."},
   {"id": "space.intel", "place": "Space view, under the swarm's intel bar", "text": "+{per_day} a day: each scout here adds to it. A fall resets it.", "vars": ["per_day"]},
   {"id": "space.between_waves", "place": "Space view, under the battle's status while it runs", "text": "No retirement now. Between waves every ship mends its whole hull in {repair}; the waves come {gap} apart. Earth falls if its fleet is wiped out; the Resonator comes in wave {waves}.", "vars": ["repair", "gap", "waves"]},

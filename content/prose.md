@@ -3116,9 +3116,9 @@ Earth Tech a day (the next day, as things stand), by source, then each track's. 
 
 Unarmed ships of the swarm, watching Earth and learning how humanity fights.
 
-### `panels:arrival.fights_alone.text` d340c132
+### `panels:arrival.fights_alone.text` fa159fe5
 
-The fleet fights alone; the base waits.
+The fleet fights alone; the base works on.
 
 ### `panels:space.no_scout.text` 45fecbcb
 

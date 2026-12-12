@@ -24,7 +24,7 @@ use grid::{Grid, Near};
 
 use serde::{Deserialize, Serialize};
 
-pub use config::{Ability, AbilityKind, BattleConfig, Size};
+pub use config::{Ability, AbilityKind, BattleConfig, LinePace, Size};
 pub use result::{play, play_out, BattleResult, Frame, UnitRow};
 
 use crate::fx::{Fx, Sq};
@@ -291,6 +291,11 @@ pub struct Battle {
     pub next_wave_at: Option<u64>,
     /// The current wave is cleared.
     pub cleared: bool,
+    /// One of humanity's ships has had an enemy within its longest reach this wave (338:
+    /// with `field.line_pace` `until_contact`, the fleet's pace is over). Only that variant sets it,
+    /// and false isn't written, so under `always` a battle serializes (and fingerprints) as before.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub contact: bool,
     pub outcome: Option<Outcome>,
     pub ended_at: Option<u64>,
     /// This tick's hits and deaths.
@@ -373,6 +378,7 @@ pub fn new_battle(rules: &Rules, start: &BattleStart) -> Result<Battle, String> 
         wave_killed: 0,
         next_wave_at: Some(rules.cfg.waves.lead_ticks),
         cleared: true,
+        contact: false,
         outcome: None,
         ended_at: None,
         shots: Vec::new(),
@@ -488,6 +494,8 @@ fn in_disc(rng: &mut Stream, r: Fx) -> (Fx, Fx) {
 fn spawn_wave(rules: &Rules, b: &mut Battle) {
     let cfg = &rules.cfg;
     b.wave += 1;
+    // Each wave is met by the line again (338).
+    b.contact = false;
     let w = &cfg.waves.list[b.wave as usize - 1];
     // The pattern (232): the entries evenly round the edge from a seeded turn, each nudged
     // by up to a quarter of the spacing, so one point, a few vectors and a spread ring
@@ -785,6 +793,9 @@ fn movement(rules: &Rules, b: &mut Battle, look: Look) {
     // fast ships don't meet the swarm alone (319 measured a median ship's pace: the fleet
     // came in piecemeal, ~25% weaker for its strength and its odds flatter).
     let pace = b.units.iter().filter(|u| u.human).map(|u| rules.defs[u.def as usize].step).min().unwrap_or(Fx::ZERO);
+    // 338: once contact is made (`until_contact`), every ship closes at its own speed.
+    let until_contact = f.line_pace == LinePace::UntilContact;
+    let mut contact = b.contact;
     for i in 0..b.units.len() {
         let def = &rules.defs[b.units[i].def as usize];
         if !def.human && b.tick < b.units[i].wake {
@@ -800,13 +811,16 @@ fn movement(rules: &Rules, b: &mut Battle, look: Look) {
             None => continue,
             Some((j, d2)) if def.human => {
                 if d2 <= def.engage.sq() {
+                    contact |= until_contact;
                     continue;
                 }
                 let t = &b.units[j];
                 if d2 <= (def.engage * f.break_off).sq() {
                     (t.x, t.y)
                 } else {
-                    step = pace.min(def.step);
+                    if !(until_contact && contact) {
+                        step = pace.min(def.step);
+                    }
                     line_station(rules, def, u, t)
                 }
             }
@@ -839,6 +853,7 @@ fn movement(rules: &Rules, b: &mut Battle, look: Look) {
         }
         b.units[i] = moved;
     }
+    b.contact = contact;
 }
 
 /// After the end, nobody fires: on a loss the enemy closes on Earth itself (the fall); on a

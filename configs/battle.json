@@ -14,6 +14,7 @@
     "hold": "0.85",
     "line": "0.6",
     "break_off": "1.6",
+    "line_pace": "always",
     "close_in": "0.8",
     "swarm_spacing": "15",
     "screen": "5",

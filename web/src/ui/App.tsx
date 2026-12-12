@@ -216,10 +216,12 @@ export function App() {
       {!spaceBattle && !s.summary && !s.fall && s.wave && (
         <div class="modal-back arrival-back">
           <ArrivalBattle
+            key={`wave-${s.wave.wave}-${s.wave.day}`}
             year={yearOf(s.wave.day, s.view.saga.start_year, s.view.saga.days_per_year)}
             fight={s.wave}
             onDone={waveBattleDone}
             auto={clickingThrough()}
+            held={s.storyPages.length > 0}
             {...summaryFor(s, s.wave)}
           />
         </div>
@@ -228,13 +230,14 @@ export function App() {
       {/* Never two modals at once: a story chain that came with a retirement waits for
           the summary's Continue (the clock stays stopped throughout). */}
       {/* The backdrop stays for the whole scene, so each slide fades in over black, never
-          over the game behind it. An arrival wave's battle (232) goes first, as a fall's. */}
-      {!s.summary && s.fall?.phase !== 'battle' && !s.wave && s.storyPages.length > 0 && s.storyPages[0].slide && (
+          over the game behind it. A fall's battle goes first; an arrival wave's (232) holds
+          behind a story page that came on its day (338: it holds no clock of its own). */}
+      {!s.summary && s.fall?.phase !== 'battle' && s.storyPages.length > 0 && s.storyPages[0].slide && (
         <div class="scene-back" data-testid="scene-back">
           <Scene slide={s.storyPages[0].slide} scene={s.storyPages[0].quest} />
         </div>
       )}
-      {!s.summary && s.fall?.phase !== 'battle' && !s.wave && s.storyPages.length > 0 && !s.storyPages[0].slide && <StoryModal s={s} />}
+      {!s.summary && s.fall?.phase !== 'battle' && s.storyPages.length > 0 && !s.storyPages[0].slide && <StoryModal s={s} />}
     </div>
   );
 }

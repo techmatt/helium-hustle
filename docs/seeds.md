@@ -166,4 +166,7 @@ a22bd2b).
 5075-5098 (337: the same reads of an arm with the yards' output and `swarm_scale` × 0.8 at
 2289988, reverted, and 238's bar on battle seeds 5075-5090).
 
-Next free: 5099
+5099-5122 (338's one paired read, revision 128: the hands-free set (`handsfree --timelines
+8`), the fleet's pace until first contact against main's rules at f5ec200).
+
+Next free: 5123

@@ -31,5 +31,7 @@ export function installDebugHook(): void {
     pilot: pilotStatus,
     /** The engine's `swarm` view now (read only; 241's screenshot script waits on it). */
     swarm: () => store.view?.swarm ?? null,
+    /** What holds or shows now (read only; 338's check: an arrival wave holds no clock). */
+    screens: () => ({ speed: store.speed, pages: store.storyPages.length, summary: !!store.summary, fall: store.fall?.phase ?? null, wave: store.wave?.wave ?? null }),
   };
 }

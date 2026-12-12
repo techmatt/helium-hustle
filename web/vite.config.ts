@@ -165,6 +165,4 @@ export default defineConfig({
     fs: { allow: [repo] },
   },
   preview: { host: true },
-  // Two pages: the game, and the flock battle prototype (336, src/flock/).
-  build: { rolldownOptions: { input: { main: resolve(here, 'index.html'), flock: resolve(here, 'flock.html') } } },
 });

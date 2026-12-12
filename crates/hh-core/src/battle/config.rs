@@ -24,6 +24,17 @@ pub enum AbilityKind {
     Repair,
 }
 
+/// How long humanity's fleet advances at its slowest ship's pace (338; `field.line_pace`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LinePace {
+    /// Until each ship is within `break_off` of its target (235, 319). Shipped.
+    Always,
+    /// Until the wave's first contact; then every ship at its own speed (338's arm, not
+    /// shipped: its fleet came in piecemeal, the first fall about a timeline earlier).
+    UntilContact,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Size {
@@ -108,6 +119,11 @@ pub struct Field {
     /// A ship with its target within this many times its longest reach breaks from the
     /// fleet's pace (235) and closes at its own speed.
     pub break_off: Fx,
+    /// How long the fleet keeps that pace (338): `always` (shipped), or `until_contact`, until
+    /// the wave's first contact (any of humanity's ships with an enemy within its longest
+    /// reach), after which every ship closes at its own speed. 338's read: `until_contact` puts
+    /// the hands-free set's first fall about a timeline earlier (the fleet comes in piecemeal).
+    pub line_pace: LinePace,
     /// An enemy stops closing once its nearest target is within this share of its shortest
     /// reach (319: one with `orbit` circles at that distance instead). Each aims at its own point within that distance of the target (a seeded draw),
     /// so a swarm spreads round what it attacks instead of piling onto one spot.

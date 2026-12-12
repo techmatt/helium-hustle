@@ -133,8 +133,9 @@ in `web/src` (literal or template; 250's `space-concern` went stale unseen).
 quest gives no popup when it opens, only a right-column entry (`[data-side-quest]`, a click
 shows it); `hhDebug.swarm()` is null until `scouts_seen` (a `warships` cheat sets it); the
 Cortex's panel has no `data-panel` (wait on `[data-testid="cortex"]`, not `panel('cortex')`);
-a timeline-1 arrival can run to the battle's time limit, so `clearModals`' `on('arrival')`
-clicks the fastest `[data-battle-speed]`. `complete_quest` meets only the main quest; a
+a timeline-1 arrival can run to the battle's time limit, so `clearModals` clicks the battle's
+Skip (`battle-skip`, 338). An arrival wave holds no clock: `hhDebug.screens()` reads what
+holds or shows. `complete_quest` meets only the main quest; a
 goal already met (Armada's fleet share after a `warships` cheat) completes on the next day.
 
 ## QA checker

@@ -68,8 +68,7 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     hh-core, a pure seeded function in `Fx`, run by the view through wasm and by `hh-sim
     battle`. The Moon stays as scenery.
   - **At the arrival (Matt, 2026-12-02; 216; 232; 250).** Act 2's arrival is fought a wave at
-    a time since 232, on the Space screen since 250 ([battle.md](battle.md), *The Space
-    screen*); the fleet wiped out is the fall.
+    a time since 232, on the Space screen since 250 (*The Space screen*, below); the fleet wiped out is the fall.
   - **Defaults (208, 209).** Also opened from the cheats menu (a button, no nav tile); the game
     runs on through the build-up and pauses once battle is joined. A continuous plane, reach
     a distance; the enemy closes to inside its reach. Repair counts double in the budget (at
@@ -80,3 +79,46 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     start to end: the ships move, the frame doesn't (no follow camera, no grow on joining).
     Ships draw slightly bigger in battle (Matt, 213). Default (213): the frame is the field
     to just past the fleet's leash, waves entering from beyond its edge.
+- **The Space screen (Matt, Dec 4; 250; spec [ui/space.md](../ui/space.md)).** Gravitas: important beats can't be missed, things feel big, details sit in
+  dropdowns. **Layout:** a column of cards left of the Earth image (the image may shrink a
+  little), each a big headline number, one plain sentence and a dropdown with the breakdown;
+  Earth's cards blue, the Swarm's red. Top down: the countdown (years to the arrival, the
+  date); the alert level (its fill and "The shipyards run at N% of their output"; its
+  sources and daily rate); shipyard output (realized ship points a year; full
+  output and its sources); shipyards (each ship under construction with type, progress and
+  ETA; the fleet as ship icons by type); the strength matchup ("Our ships ×A · Swarm ×B",
+  intel's rank, its bar to the next and "+N a day from K scouts"; each source); the scouts
+  here, each with its time until it teleports away. **Key beats:** a scout's arrival, a wave
+  closing, a ship launched and a battle starting show a banner across the top of every view;
+  the Space tile pulses while scouts are here; first-of-kind beats keep their modals.
+  **Battle here:** an arrival wave is fought on the Space screen, not a separate panel: on its
+  day the game switches to Space, the calendar pauses while it plays (until 338: it runs on,
+  *Flocks* below), the cards collapse to a
+  slim strip of battle cards (our ships, theirs, the strength matchup, waves to come) so the
+  fight gets most of the screen, then a result banner with Continue (or the fall's scene).
+  *(defaults, 250)* A banner stays about 6 seconds, clicks passing through it to the controls under it
+  (297), three at most; a wave
+  closes when its last scout is gone (destroyed or teleported away); the cheats menu's battle
+  mock keeps its own panel.
+- **Flocks (Matt, Dec 11; 338; spec [ui/battle.md](../ui/battle.md), *The arrival's picture*;
+  336's prototype approved).** The Space view draws arrival waves, scout fights and the fall's
+  wave as flocks. Picket, Cutter, Hornet and Ranger fly as a flock of craft; Dreadnought,
+  Carrier, Ark and Tender, the Scout, the Surveyor and the mothership as single ships; Drones
+  loose organic clouds, Lancers tight packs. The Carrier launches craft that join nearby
+  flocks, the Tender shows repair beams, the mothership releases drones. Craft a flock fixed
+  (no slider), about 6 for Earth and 8 a Drone, grown to suit 337's stronger ships; craft
+  follow hull, so losses show. One color for Earth's trails, shots and rings, the opposite
+  for the swarm's, and distinct motion: disciplined wings peeling off for strafing runs
+  against an organic cloud. **No idle drifting:** a flock with nothing in range closes at
+  full speed or makes runs (rules may change for it if the strongest player's median first
+  fall stays about where it was; 338's pace-until-contact moved it about a timeline earlier,
+  so the picture does it: [ui/battle.md](../ui/battle.md)). Between fights Earth's flocks hold a
+  slow orbit round Earth. **The scout fight stays staged**, labeled, the scout darting often
+  and fast to new points away from the hunters (display only; the calendar's rules
+  unchanged). **A wave plays at a fixed watchable speed** whatever the game speed, with
+  Skip; **the game doesn't pause.** No effects-quality setting. The prototype page deleted
+  once shipped. *(defaults, 338)* Earth azure, the swarm orange-red (Matt to adjust); 8 craft
+  an Earth wing; the frame held as 213 rules (not the prototype's framing camera); a beaten
+  wave holds no clock, a fall still does; a newer wave replaces one still showing; a story
+  page that day shows over the wave, which waits behind it; the cheats menu's mock keeps
+  its old drawing.

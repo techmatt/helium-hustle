@@ -564,6 +564,15 @@ impl BattleSession {
         self.frame()
     }
 
+    /// Plays on until the battle ends or reaches tick `limit` (338's Skip: a whole fight in one
+    /// call, with no frame serialized on the way); returns the last frame.
+    pub fn skip_to(&mut self, limit: u32) -> String {
+        while self.battle.outcome.is_none() && self.battle.tick < u64::from(limit) {
+            hh_core::battle::step(&self.rules, &mut self.battle);
+        }
+        self.frame()
+    }
+
     /// The current tick's frame (positions, hits, deaths, the wave's progress).
     pub fn frame(&self) -> String {
         to_json(&self.battle.frame(&self.rules))

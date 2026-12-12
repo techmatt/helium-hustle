@@ -140,26 +140,8 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   it predicts whatever the mix; costs track worth × √(hull × fire), the start's pair still
   dearer; waves 2 and 3 cut for Lanchester's attrition (a won wave 2 left too little for
   wave 3); the generalist's Ships builds by value, rotating among near-best classes.
-- **The Space screen (Matt, Dec 4; 250; spec [ui/space.md](../ui/space.md)).** Gravitas: important beats can't be missed, things feel big, details sit in
-  dropdowns. **Layout:** a column of cards left of the Earth image (the image may shrink a
-  little), each a big headline number, one plain sentence and a dropdown with the breakdown;
-  Earth's cards blue, the Swarm's red. Top down: the countdown (years to the arrival, the
-  date); the alert level (its fill and "The shipyards run at N% of their output"; its
-  sources and daily rate); shipyard output (realized ship points a year; full
-  output and its sources); shipyards (each ship under construction with type, progress and
-  ETA; the fleet as ship icons by type); the strength matchup ("Our ships ×A · Swarm ×B",
-  intel's rank, its bar to the next and "+N a day from K scouts"; each source); the scouts
-  here, each with its time until it teleports away. **Key beats:** a scout's arrival, a wave
-  closing, a ship launched and a battle starting show a banner across the top of every view;
-  the Space tile pulses while scouts are here; first-of-kind beats keep their modals.
-  **Battle here:** an arrival wave is fought on the Space screen, not a separate panel: on its
-  day the game switches to Space, the calendar pauses while it plays, the cards collapse to a
-  slim strip of battle cards (our ships, theirs, the strength matchup, waves to come) so the
-  fight gets most of the screen, then a result banner with Continue (or the fall's scene).
-  *(defaults, 250)* A banner stays about 6 seconds, clicks passing through it to the controls under it
-  (297), three at most; a wave
-  closes when its last scout is gone (destroyed or teleported away); the cheats menu's battle
-  mock keeps its own panel.
+- **The Space screen (Matt, Dec 4; 250):** in [ui-views.md](ui-views.md), *The Space screen*
+  (moved in 338).
 - **The Resonator (Matt, Dec 5; 256, parked P1).** The swarm's mothership is named the
   Resonator everywhere the game names it (its ship name, the quest, the scenes, the Space and
   battle screens); The First Kill scene names it, played once a career at the first scout

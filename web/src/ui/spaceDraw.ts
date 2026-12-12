@@ -7,12 +7,13 @@
 // Display only: where each unit is, where it heads and when come from the engine's `swarm`
 // view (points round Earth, the days a trip departs and lands). What is drawn on top is
 // the client's: the tween along a trip, a scout's slow drift round its point while it
-// dwells, the fleet's parking orbit at home, ships ringed round the scout they fight, and
-// their fire. Rules: docs/rules/scouts.md; spec: docs/ui/space.md.
+// dwells, and the fleet's parking orbit at home. Earth's warships, and a scout while they
+// fight it, are drawn as flocks over this (338, `flock/space.ts`), from `shipsAt`.
+// Rules: docs/rules/scouts.md; spec: docs/ui/space.md.
 
 import type { Point, ScoutView, SwarmView, WarshipView } from '../engine';
 import { stems } from './assets';
-import { DEFS, LOOK, defIndex } from './battleData';
+import { DEFS, defIndex } from './battleData';
 import { drawBackdrop, drawUnit, lerp, type Pt } from './battleDraw';
 
 export const SPACE_ART: Record<string, string> = stems(
@@ -189,7 +190,7 @@ function ringSlot(f: Frame, scout: Pt, k: number, n: number, day: number): Pt {
   return { x: o.x + Math.cos(a) * r, y: o.y + Math.sin(a) * r };
 }
 
-type Drawn = { p: Pt; face: number; fighting: ScoutView | null };
+export type Drawn = { p: Pt; face: number; fighting: ScoutView | null };
 
 /** Every warship's drawn place and heading on day `day`. */
 export function shipsAt(f: Frame, sw: SwarmView, day: number, now: number): Drawn[] {
@@ -262,9 +263,11 @@ function hullBar(ctx: CanvasRenderingContext2D, p: Pt, width: number, top: numbe
 /** The swarm's glow per scout type (its art's: Scout violet-magenta, Surveyor cyan). */
 const GLOW: Record<string, string> = { scout: '#d65cff', surveyor: '#4fe3ff' };
 
-/** Draws the field: `day` is the calendar day with its fraction (the tween's clock), `now`
- * the page's clock in ms (the parking orbit and the fire's flicker). */
-export function drawSpace(ctx: CanvasRenderingContext2D, w: number, h: number, sw: SwarmView, day: number, now: number): void {
+/** Draws the field under the flocks: `day` is the calendar day with its fraction (the
+ * tween's clock), `now` the page's clock in ms. Scouts numbered in `flocked` (fought now)
+ * are the flocks' to draw. Returns the frame, left transformed to it (Earth at the origin,
+ * field units): the caller draws the flocks, then restores. */
+export function drawSpace(ctx: CanvasRenderingContext2D, w: number, h: number, sw: SwarmView, day: number, now: number, flocked: Set<number>): Frame {
   drawBackdrop(ctx, w, h);
   const f = frameOf(sw, w, h);
   ctx.save();
@@ -292,29 +295,9 @@ export function drawSpace(ctx: CanvasRenderingContext2D, w: number, h: number, s
       ctx.fill();
     }
   }
-  const ships = shipsAt(f, sw, day, now);
-  // Fire: each ship fighting its scout, a flickering line in its type's color.
-  ships.forEach((d, i) => {
-    if (!d.fighting) return;
-    const kind = sw.ships[i].kind;
-    const s = scoutAt(f, d.fighting, day);
-    const flick = 0.5 + 0.5 * Math.sin(now / 90 + i * 2.1);
-    ctx.strokeStyle = LOOK[kind]?.color ?? '#ffd35f';
-    ctx.globalAlpha = 0.45 + 0.5 * flick;
-    ctx.lineWidth = (2 + 2 * flick) * px;
-    ctx.beginPath();
-    ctx.moveTo(d.p.x, d.p.y);
-    ctx.lineTo(s.x, s.y);
-    ctx.stroke();
-    ctx.globalAlpha = 0.7 * flick;
-    ctx.fillStyle = '#fff2c4';
-    ctx.beginPath();
-    ctx.arc(s.x + Math.cos(now / 70 + i) * 8 * f.unit, s.y + Math.sin(now / 50 + i) * 8 * f.unit, (2 + 3 * flick) * px, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 1;
-  });
   // Scouts: a trail while darting, the sprite, its hull bar.
   for (const s of sw.scouts) {
+    if (flocked.has(s.number)) continue;
     const p = scoutAt(f, s, day);
     const size = sizeOf(f, s.kind);
     const glow = GLOW[s.kind] ?? '#4fe3ff';
@@ -352,20 +335,7 @@ export function drawSpace(ctx: CanvasRenderingContext2D, w: number, h: number, s
     ctx.restore();
     hullBar(ctx, p, size * 1.3, p.y - size * 0.75 - 6 * px, Number(s.hull) / Number(s.max_hull), px, ['#2a1a14', '#ffb03d', '#ff4d3d']);
   }
-  // Warships: sprites face +x; a hurt one (an arrival wave hurt it, the calendar mends it)
-  // shows its hull.
-  ships.forEach((d, i) => {
-    const u = sw.ships[i];
-    const size = sizeOf(f, u.kind);
-    ctx.save();
-    ctx.translate(d.p.x, d.p.y);
-    ctx.rotate(d.face);
-    sprite(ctx, u.kind, size, px, now, i);
-    ctx.restore();
-    const share = Number(u.hull) / Number(u.max_hull);
-    if (share < 1) hullBar(ctx, d.p, size * 0.9, d.p.y - size * 0.55 - 5 * px, share, px, ['#14202a', '#5fd38a', '#ffb03d']);
-  });
-  ctx.restore();
+  return f;
 }
 
 /** A type's sprite as a small picture for the side panel (its name and what it does on

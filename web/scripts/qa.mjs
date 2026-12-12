@@ -1366,16 +1366,16 @@ async function pass(seed, width, theme, others = []) {
       if (f2.over) note('frame', `the arrival battle after a resize to ${other} and back: worst ${Math.round(f2.max)} ms`);
       await resetFrames();
       await capture('new-battle-resized-back');
-      // Its end at the fight's fastest speed (2x, its default, ran past 2 minutes), the
-      // summary shot, every screen after it cleared (each later wave at 4x too).
-      const fastest = () => evaluate(`(() => { const b = [...document.querySelectorAll('[data-battle-speed]')].at(-1); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); })()`);
+      // Its end by Skip (338: a wave plays at one watchable speed), the summary shot, every
+      // screen after it cleared (each later wave skipped too).
+      const fastest = () => evaluate(`document.querySelector('[data-testid="battle-skip"]')?.click()`);
       await fastest();
       await clear({
         arrivalMs: 150000,
         on: async (kind, d) => {
           if (kind === 'arrival') await fastest();
           else if (kind === 'arrival-ended') {
-            if (d.ms > 60000) note('input', `the arrival battle (30 warships, at 4x) took ${Math.round(d.ms / 1000)} s to let Continue`);
+            if (d.ms > 5000) note('input', `the arrival battle (30 warships, skipped) took ${Math.round(d.ms / 1000)} s to let Continue`);
             await capture('new-battle-ended');
           } else await onModal(kind, d);
         },
@@ -2086,6 +2086,7 @@ async function pass(seed, width, theme, others = []) {
         await sleep(500);
         while (await exists('[data-testid="arrival-continue"], [data-testid="timeline-summary"], [data-testid="scene"], [data-testid="story-modal"], [data-testid="summary"]')) {
           if (await exists('[data-testid="arrival-continue"]')) {
+            await evaluate(`document.querySelector('[data-testid="battle-skip"]')?.click()`);
             await waitFor(`!document.querySelector('[data-testid="arrival-continue"]').disabled`, 'the battle ends', 120000);
             await click('[data-testid="arrival-continue"]', 'the arrival Continue');
           } else if (await exists('[data-testid="timeline-summary"]')) await click('[data-testid="continue-timeline"]', 'the timeline summary Continue');

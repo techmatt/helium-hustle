@@ -22,7 +22,8 @@ import { arrivalBattleDone, clickingThrough, waveBattleDone, type Store } from '
 import { Bar, PanelLine, navShown } from './common';
 import { ArrivalBattle } from './ArrivalBattle';
 import { summaryFor } from './BattleSummary';
-import { artUrl, drawSpace, typeDoes, typeName } from './spaceDraw';
+import { artUrl, typeDoes, typeName } from './spaceDraw';
+import { SpaceFleet } from './flock/space';
 import type { Takeover } from './Takeover';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
@@ -69,7 +70,10 @@ function Field({ sw }: { sw: SwarmView }) {
   useEffect(() => {
     let raf = 0;
     const clock: Clock = { day: latest.current.day, at: performance.now(), per: 1000 };
+    const fleet = new SpaceFleet();
     const loop = () => {
+      // The next frame first: a throw in this one can't stop the loop.
+      raf = requestAnimationFrame(loop);
       const c = canvas.current;
       const ctx = c?.getContext('2d');
       if (c && ctx) {
@@ -82,9 +86,8 @@ function Field({ sw }: { sw: SwarmView }) {
         }
         ctx.setTransform(d, 0, 0, d, 0, 0);
         const now = performance.now();
-        drawSpace(ctx, w, h, latest.current, dayNow(clock, latest.current.day, now), now);
+        if (w > 1 && h > 1) fleet.draw(ctx, w, h, latest.current, dayNow(clock, latest.current.day, now), now);
       }
-      raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
@@ -497,6 +500,7 @@ function Battle({ s }: { s: Store }) {
         fight={s.wave}
         onDone={waveBattleDone}
         auto={clickingThrough()}
+        held={s.storyPages.length > 0}
         embedded
         {...summaryFor(s, s.wave)}
       />

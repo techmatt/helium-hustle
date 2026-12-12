@@ -1,8 +1,8 @@
 # Space battle (mock)
 
 Act 2's space battle. The model is in `hh-core` (`battle/`, config
-[configs/battle.json](../../configs/battle.json)); the views (`web/src/ui/BattleView.tsx`, `ArrivalBattle.tsx`,
-drawing `battleDraw.ts`, names `battleData.ts`) runs it through wasm; `hh-sim battle arrival`
+[configs/battle.json](../../configs/battle.json)); the views (`web/src/ui/BattleView.tsx` drawn by
+`battleDraw.ts`, `ArrivalBattle.tsx` by `flock/`, names `battleData.ts`) run it through wasm; `hh-sim battle arrival`
 fights the arrival natively. The rules play it at Act 2's arrival, one wave a battle, and the view
 replays each wave's record (*Integration*, below; [rules/arrival.md](../rules/arrival.md)). Options → Debug → Cheats → **Space battle** opens
 the mock. A game's arrival plays in the Space tab's takeover (not a modal); to reach one: Set
@@ -15,7 +15,8 @@ current quest 1.6, complete it, then the `warships` and `to_arrival` cheats and 
   wave 5; [rulings/battle.md](../rulings/battle.md)), and destroying it wins.
 - **One loss condition: humanity's forces reach zero.** Earth falls as the consequence.
 - A **forced takeover on its own clock**: about 10 ticks a second, about 5 s between waves;
-  fast and deadly. The base is frozen while it plays.
+  fast and deadly. The base is frozen while it plays (the mock's and a fall's; a beaten wave since
+  338: the game plays on beneath it, Matt, Dec 11).
 - **The player does nothing once battle is joined.** What humanity built decides it.
 - **The fleet comes from two factors**, industry a day and combat strength, over the
   build-up; humanity builds automatically, each ship drawn from the unlocked types (236).
@@ -57,7 +58,9 @@ tick, `play` to the end). The view draws its frames, so every loss shown is one 
   of it on the line from Earth, set `field.line` of its formation slot's offset across that
   line (at most its reach), so the fleet comes on abreast, short-reach ships in front and
   long-reach ones behind. The fleet advances together at its slowest ship's pace (235; 319
-  measured the median ship's: the fleet came in piecemeal, about 25% weaker for its strength);
+  measured the median ship's: the fleet came in piecemeal, about 25% weaker for its strength;
+  `field.line_pace` `always`: 338's `until_contact`, every ship at its own speed from first
+  contact, put the hands-free first fall about a timeline earlier, so it is only a variant);
   within `field.break_off` of its reach a ship leaves the line and closes straight in at its
   own speed. The enemy closes on the
   nearest ship to inside its own reach, each at its own offset so a swarm surrounds; a type
@@ -152,6 +155,16 @@ the mothership on most seeds. The arrival's read (repair, production between wav
   left by type, the enemy on the field, damage and repair a second. The Moon orbits as
   scenery. A fall turns Earth red with the swarm on it; a win scatters the swarm. The end
   panel gives the result's fingerprint (hh-sim's for the same inputs).
+- **The arrival's picture (336's prototype, 338; `flock/`, display only):** Picket, Cutter,
+  Hornet and Ranger fly as wings of 8 craft, a Drone as a loose cloud of 8, a Lancer as a
+  pack of 3; Dreadnought, Carrier, Ark, Tender, the scouts and the Resonator as one ship
+  (`world.ts` `P`, fixed: no slider or quality setting). Craft follow hull, so losses show.
+  Earth's trails, shots and rings azure, the swarm's orange-red; wings hold a V and peel off
+  for strafing runs, half a wing at most; a wing still closing weaves and sends craft ahead
+  on runs, a big ship in a fight wheels slowly (no flock idles); the Carrier launches craft that join nearby wings,
+  the Tender's repair is a beam, the Resonator releases drones. The frame is held (213). A
+  wave plays at one speed (`WATCH_SPEED`, a sim second a second) whatever the game's, **Skip**
+  plays it to its ending; a story page that day shows over it and the wave waits.
 - **A ship's size on screen** (for art, 214): its `LOOK` size (`battleData.ts`) times the
   scale, min(width, height) / 2 / zoom (`battleDraw.ts`), never under its `minSize` (times the
   battle's floor); so a small ship's painted detail is mostly lost at rest zoom.
@@ -181,8 +194,8 @@ production draw's placeholder weights.
 - **What feeds combat strength**: the config's times Earth ship tech
   ([rules/production.md](../rules/production.md)).
 - **What opens the battle**: each arrival wave (216, 232), on the Space screen (250), joined
-  at once, replaying the wave's record: a wave beaten, Continue goes back
-  to the calendar; the fleet wiped out, on to the fall's scene and the timeline summary; the
+  at once, replaying the wave's record while the calendar runs on (338): a wave beaten,
+  Continue (or a newer wave) closes it; the fleet wiped out, on to the fall's scene and the timeline summary; the
   mothership destroyed, to the timeline summary.
 - **What unlocks types**: Earth Tech's `ship` rows (232, [rules/earth_tech.md](../rules/earth_tech.md));
   Picket and Cutter from the start.
