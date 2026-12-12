@@ -1,0 +1,1071 @@
+// The flock prototype's picture (336): each battle unit drawn as a flock of small craft (or
+// one big ship), with momentum, banking, engine trails, weapons, impacts and debris. Display
+// only: where a unit is, its hull, who fires at whom and who dies all come from the driver
+// (the engine's replay, or the scout scene's choreography); nothing here decides a fight.
+
+import { BATTLE_CONFIG, DEFS, LOOK, FIELD, type AbilityKind, type Def } from '../ui/battleData';
+import { drawBackdrop } from '../ui/battleDraw';
+import { SPACE_ART } from '../ui/spaceDraw';
+
+/** The Carrier's escort pair as the engine reads it (configs/battle.json `pairs`): its reach
+ * and whether it boosts small ships. Read for the picture, not applied. */
+const ESCORT = (() => {
+  const pairs = (JSON.parse(BATTLE_CONFIG) as { pairs?: { list?: { from: string; to: string; reach: string }[] } }).pairs?.list ?? [];
+  const p = pairs.find((x) => x.from === 'carrier');
+  return { reach: p ? Number(p.reach) : 0, small: p?.to === 'small' };
+})();
+
+/** The live knobs (the page's sliders). */
+export const P = {
+  earthCraft: 6,
+  droneCraft: 8,
+  lancerCraft: 3,
+  inertia: 1,
+  turn: 3.5,
+  cohesion: 1,
+  separation: 1,
+  particles: 1,
+  speed: 1,
+  craftSize: 1,
+};
+
+export type UnitIn = { id: number; def: number; x: number; y: number; share: number };
+export type ShotIn = { from: number; to: number; kind: AbilityKind };
+export type DeathIn = { id: number; x: number; y: number };
+
+type Style = 'wing' | 'cloud' | 'pack' | 'single';
+const STYLE: Record<string, Style> = {
+  picket: 'wing',
+  cutter: 'wing',
+  hornet: 'wing',
+  ranger: 'wing',
+  drone: 'cloud',
+  lancer: 'pack',
+};
+/** A craft's drawn size in screen pixels (before the size slider). */
+const PX: Record<string, number> = {
+  picket: 15,
+  cutter: 16,
+  hornet: 16,
+  ranger: 18,
+  tender: 24,
+  carrier: 46,
+  dreadnought: 54,
+  ark: 46,
+  aegis: 96,
+  drone: 10,
+  lancer: 15,
+  mothership: 110,
+  scout: 26,
+  surveyor: 32,
+};
+
+const TAU = Math.PI * 2;
+const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+const wrap = (a: number) => {
+  while (a > Math.PI) a -= TAU;
+  while (a < -Math.PI) a += TAU;
+  return a;
+};
+/** A whole count from a fractional expectation (particle density). */
+const many = (n: number) => {
+  const k = n * P.particles;
+  return Math.floor(k) + (Math.random() < k - Math.floor(k) ? 1 : 0);
+};
+
+// ---------- sprites, scaled once into small canvases ----------
+
+const SPRITES = new Map<string, HTMLCanvasElement | null>();
+function sprite(id: string): HTMLCanvasElement | null {
+  if (SPRITES.has(id)) return SPRITES.get(id) ?? null;
+  const url = SPACE_ART[id];
+  SPRITES.set(id, null);
+  if (!url) return null;
+  const im = new Image();
+  im.onload = () => {
+    const side = id === 'earth' || id === 'moon' || id === 'mothership' || id === 'aegis' ? 360 : 128;
+    const k = side / Math.max(im.naturalWidth, im.naturalHeight);
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.naturalWidth * k));
+    c.height = Math.max(1, Math.round(im.naturalHeight * k));
+    c.getContext('2d')?.drawImage(im, 0, 0, c.width, c.height);
+    SPRITES.set(id, c);
+  };
+  im.src = url;
+  return null;
+}
+
+// ---------- craft and flocks ----------
+
+type Craft = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  h: number;
+  bank: number;
+  trail: number[];
+  slot: number;
+  seed: number;
+  /** 0 in formation, 1 strafing in, 2 strafing out (wings). */
+  mode: number;
+  t: number;
+  jx: number;
+  jy: number;
+  hitAt: number;
+  /** A launched craft (Carrier, mothership): its sprite, life left, and whether it reached its flock. */
+  extra?: { sprite: string; life: number; joined: boolean };
+};
+
+class Group {
+  def: Def;
+  style: Style;
+  ax = 0;
+  ay = 0;
+  avx = 0;
+  avy = 0;
+  heading = 0;
+  share = 1;
+  craft: Craft[] = [];
+  extras: Craft[] = [];
+  target: number | null = null;
+  firedAt = -99;
+  launchIn = rnd(0.5, 1.5);
+  /** A wing holding station: its loop's phase. */
+  idle = false;
+  loop = rnd(0, TAU);
+  seen = true;
+  constructor(
+    public id: number,
+    public defIdx: number,
+    x: number,
+    y: number,
+  ) {
+    this.def = DEFS[defIdx];
+    this.style = STYLE[this.def.id] ?? 'single';
+    this.ax = x;
+    this.ay = y;
+    this.heading = Math.atan2(-y, -x) + (this.def.human ? Math.PI : 0);
+  }
+  get human(): boolean {
+    return this.def.human;
+  }
+  get size(): number {
+    return (PX[this.def.id] ?? 16) * (this.style === 'single' ? 1 : P.craftSize);
+  }
+  want(): number {
+    if (this.style === 'single') return 1;
+    const n = this.style === 'wing' ? P.earthCraft : this.style === 'cloud' ? P.droneCraft : P.lancerCraft;
+    return Math.max(1, Math.ceil(this.share * n - 1e-6));
+  }
+  all(): Craft[] {
+    return this.extras.length ? this.craft.concat(this.extras.filter((e) => e.extra?.joined)) : this.craft;
+  }
+  pick(): Craft | undefined {
+    const a = this.all();
+    return a[(Math.random() * a.length) | 0];
+  }
+}
+
+// ---------- effects ----------
+
+type Part = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  max: number;
+  size: number;
+  color: string;
+  kind: 'spark' | 'fire' | 'smoke' | 'debris' | 'flash' | 'ring' | 'glint';
+  rot: number;
+  vr: number;
+  drag: number;
+  /** Debris: its hot edge's color. */
+  glow?: string;
+};
+type Bolt = {
+  kind: 'tracer' | 'missile' | 'slug';
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  to: Craft;
+  tg: Group;
+  color: string;
+  speed: number;
+  life: number;
+  dmg: number;
+  smokeIn: number;
+};
+type Beam = { a: Craft; b: Craft; life: number; max: number; color: string; width: number; kind: 'lance' | 'rail' | 'repair' };
+
+/** Each side's look, matched to its art: Earth's bronze hulls with blue engines fire warm
+ * kinetic rounds; the swarm's cyan and violet crystal fires cold light and shatters. */
+const SIDE = {
+  human: {
+    trail: '160,205,255',
+    engine: '#9fd8ff',
+    tracer: '#ffe0a0',
+    lance: '#9fe4ff',
+    hot: ['#fff1c4', '#ffb35f', '#ff7a3d'],
+    debris: ['#8c7c6c', '#a89070', '#5e5650'],
+    ember: '#ffb35f',
+    shield: '#8fd8ff',
+    spark: '#fff4c0',
+    warp: '#bfe6ff',
+  },
+  swarm: {
+    trail: '190,130,255',
+    engine: '#8ff4ff',
+    tracer: '#8ff4ff',
+    lance: '#d08cff',
+    hot: ['#e8fdff', '#7ff0ff', '#b46cff'],
+    debris: ['#5fd8f0', '#9a6cff', '#3fa8c8'],
+    ember: '#bff8ff',
+    shield: '#c08cff',
+    spark: '#d8fcff',
+    warp: '#b46cff',
+  },
+};
+const side = (human: boolean) => (human ? SIDE.human : SIDE.swarm);
+
+export class World {
+  groups = new Map<number, Group>();
+  parts: Part[] = [];
+  bolts: Bolt[] = [];
+  beams: Beam[] = [];
+  /** The camera's shake (field units), set by a big death and dying away. */
+  shake = 0;
+  t = 0;
+  /** Earth fallen: 0 to 1. */
+  fallen = 0;
+  lost = false;
+  scale = 1;
+  camX = 0;
+  camY = 0;
+  lastDraw = 0;
+  /** Blasts still to come (a big ship's chain). */
+  later: { at: number; x: number; y: number; vx: number; vy: number; s: number; human: boolean; last: boolean }[] = [];
+  /** Screen pixels the page's panel covers on the left. */
+  inset = 320;
+  w = 0;
+  h = 0;
+
+  reset(): void {
+    this.groups.clear();
+    this.parts = [];
+    this.bolts = [];
+    this.beams = [];
+    this.later = [];
+    this.shake = 0;
+    this.fallen = 0;
+    this.lost = false;
+    this.lastDraw = 0;
+  }
+
+  /** Field units a screen pixel. */
+  get unit(): number {
+    return 1 / this.scale;
+  }
+
+  /** One update: the driver's units (interpolated), this step's shots and deaths, and the
+   * step's sim seconds. */
+  update(units: UnitIn[], shots: ShotIn[], deaths: DeathIn[], dt: number, warp: boolean): void {
+    this.t += dt;
+    for (const g of this.groups.values()) g.seen = false;
+    for (const u of units) {
+      let g = this.groups.get(u.id);
+      if (!g) {
+        g = new Group(u.id, u.def, u.x, u.y);
+        this.groups.set(u.id, g);
+        if (warp && !g.human) this.warpIn(u.x, u.y, g);
+      }
+      g.seen = true;
+      if (dt > 0) {
+        const vx = (u.x - g.ax) / dt;
+        const vy = (u.y - g.ay) / dt;
+        const k = clamp(dt * 6, 0, 1);
+        g.avx += (vx - g.avx) * k;
+        g.avy += (vy - g.avy) * k;
+      }
+      g.ax = u.x;
+      g.ay = u.y;
+      g.share = clamp(u.share, 0, 1);
+    }
+    for (const d of deaths) {
+      const g = this.groups.get(d.id);
+      if (g) this.kill(g);
+    }
+    for (const g of [...this.groups.values()]) if (!g.seen) this.kill(g);
+    for (const s of shots) this.fire(s);
+
+    // Substeps keep fast playback stable.
+    const n = Math.max(1, Math.ceil(dt / 0.025));
+    for (let i = 0; i < n; i++) this.step(dt / n);
+  }
+
+  private warpIn(x: number, y: number, g: Group): void {
+    const big = g.style === 'single';
+    this.parts.push(part(x, y, 0, 0, big ? 0.9 : 0.45, (big ? 70 : 26) * this.unit, side(g.human).warp, 'ring'));
+    this.parts.push(part(x, y, 0, 0, 0.3, (big ? 40 : 14) * this.unit, side(g.human).hot[0], 'flash'));
+  }
+
+  /** A unit's end: every craft blows up; a big one shakes the frame. */
+  private kill(g: Group): void {
+    for (const c of g.craft) this.explode(c.x, c.y, c.vx, c.vy, g.style === 'single' ? (g.def.boss ? 6 : g.def.big ? 3.5 : 1.6) : 1, g.human);
+    for (const e of g.extras) this.explode(e.x, e.y, e.vx, e.vy, 0.6, g.human);
+    if (g.def.big || g.def.boss) {
+      this.shake = Math.max(this.shake, g.def.boss ? 22 : 9);
+      // A big hull goes in a chain of secondary blasts across its length.
+      const c = g.craft[0];
+      if (c) {
+        const n = g.def.boss ? 9 : 3;
+        const r = g.size * 0.4 * this.unit;
+        for (let i = 1; i <= n; i++)
+          this.later.push({ at: this.t + i * rnd(0.08, 0.22), x: c.x + rnd(-r, r), y: c.y + rnd(-r, r), vx: c.vx * 0.3, vy: c.vy * 0.3, s: g.def.boss ? rnd(1.5, 3.5) : rnd(0.8, 1.6), human: g.human, last: i === n && g.def.boss });
+      }
+    }
+    this.groups.delete(g.id);
+  }
+
+  explode(x: number, y: number, vx: number, vy: number, s: number, human: boolean): void {
+    const u = this.unit;
+    const sd = side(human);
+    const hot = sd.hot;
+    this.parts.push(part(x, y, vx * 0.3, vy * 0.3, 0.14 + 0.06 * s, 11 * s * u, hot[0], 'flash'));
+    if (s >= 2.5) this.parts.push(part(x, y, 0, 0, 0.5 + 0.12 * s, 40 * s * u, hot[0], 'ring'));
+    for (let i = many(4 * s); i > 0; i--) {
+      const a = rnd(0, TAU);
+      const v = rnd(10, 60) * Math.sqrt(s);
+      this.parts.push(part(x, y, vx * 0.4 + Math.cos(a) * v, vy * 0.4 + Math.sin(a) * v, rnd(0.4, 0.9), rnd(4, 9) * Math.sqrt(s) * u, hot[1 + ((Math.random() * 2) | 0)], 'fire', 1.6));
+    }
+    for (let i = many(7 * Math.sqrt(s)); i > 0; i--) {
+      const a = rnd(0, TAU);
+      const v = rnd(120, 320) * Math.sqrt(s);
+      this.parts.push(part(x, y, vx * 0.5 + Math.cos(a) * v, vy * 0.5 + Math.sin(a) * v, rnd(0.2, 0.55), rnd(1, 2) * u, hot[0], 'spark', 2.5));
+    }
+    for (let i = many(3 * s + 1); i > 0; i--) {
+      const a = rnd(0, TAU);
+      const v = rnd(20, 90) * Math.sqrt(s);
+      const p = part(x, y, vx * 0.7 + Math.cos(a) * v, vy * 0.7 + Math.sin(a) * v, rnd(2.5, 7), rnd(1, 2.4) * Math.sqrt(s) * u, sd.debris[(Math.random() * 3) | 0], 'debris', 0.35);
+      p.vr = rnd(-8, 8);
+      p.glow = sd.ember;
+      this.parts.push(p);
+    }
+    for (let i = many(3 * s); i > 0; i--) {
+      const a = rnd(0, TAU);
+      this.parts.push(part(x + Math.cos(a) * 4 * u, y + Math.sin(a) * 4 * u, vx * 0.2 + Math.cos(a) * 15, vy * 0.2 + Math.sin(a) * 15, rnd(1, 2.2), rnd(3, 7) * Math.sqrt(s) * u, 'rgba(120,116,124,1)', 'smoke', 0.8));
+    }
+  }
+
+  private fire(s: ShotIn): void {
+    const a = this.groups.get(s.from);
+    const b = this.groups.get(s.to);
+    if (!a || !b) return;
+    a.target = b.id;
+    a.firedAt = this.t;
+    const sd = side(a.human);
+    const shooters = s.kind === 'beam' || s.kind === 'rail' || a.style === 'single' ? 1 : Math.max(1, many(Math.min(3, a.all().length) * 0.8));
+    for (let i = 0; i < shooters; i++) {
+      const c = a.pick();
+      const t = b.pick();
+      if (!c || !t) return;
+      const big = a.style === 'single';
+      switch (s.kind) {
+        case 'burst': {
+          // Earth's area guns (flak at several targets) lob shells that air-burst; single-target
+          // guns spray tracers; the swarm's stings are glowing darts.
+          const flak = a.human && (a.def.abilities.find((x) => x.kind === 'burst')?.targets ?? 1) > 1;
+          for (let k = many(big ? 3 : 1.5); k > 0; k--) this.bolt(flak ? 'slug' : 'tracer', c, t, b, sd.tracer, flak ? 750 : a.human ? 1300 : 900, k * 0.04);
+          break;
+        }
+        case 'missiles':
+          for (let k = Math.max(1, many(big ? 1.5 : 1)); k > 0; k--) this.bolt('missile', c, t, b, a.human ? '#ffd27a' : sd.lance, 160, k * 0.08);
+          break;
+        case 'beam':
+          this.beams.push({ a: c, b: t, life: 0.16, max: 0.16, color: sd.lance, width: big ? 3.2 : a.def.id === 'lancer' ? 2.4 : 1.4, kind: 'lance' });
+          if (Math.random() < 0.5) this.impact(t, b, a, 0.6);
+          break;
+        case 'rail':
+          this.beams.push({ a: c, b: t, life: 0.45, max: 0.45, color: '#f4f0ff', width: big ? 2.6 : 1.8, kind: 'rail' });
+          this.impact(t, b, a, 2.2);
+          this.parts.push(part(c.x, c.y, 0, 0, 0.12, 6 * this.unit, sd.tracer, 'flash'));
+          break;
+        case 'repair':
+          this.beams.push({ a: c, b: t, life: 0.5, max: 0.5, color: '#7dffa0', width: 1.6, kind: 'repair' });
+          for (let k = many(4); k > 0; k--) this.parts.push(part(t.x + rnd(-6, 6) * this.unit, t.y + rnd(-6, 6) * this.unit, rnd(-10, 10), rnd(-25, -5), rnd(0.5, 1), 1.6 * this.unit, '#a8ffc0', 'glint'));
+          break;
+      }
+      // Muzzle flash.
+      if (s.kind !== 'repair') this.parts.push(part(c.x + Math.cos(c.h) * a.size * 0.4 * this.unit, c.y + Math.sin(c.h) * a.size * 0.4 * this.unit, c.vx, c.vy, 0.06, (big ? 7 : 3.5) * this.unit, sd.tracer, 'flash'));
+    }
+  }
+
+  private bolt(kind: Bolt['kind'], c: Craft, t: Craft, tg: Group, color: string, speed: number, delay: number): void {
+    const a = Math.atan2(t.y - c.y, t.x - c.x) + (kind === 'missile' ? rnd(-1.2, 1.2) : rnd(-0.03, 0.03));
+    this.bolts.push({ kind, x: c.x - Math.cos(a) * delay * speed, y: c.y - Math.sin(a) * delay * speed, vx: c.vx + Math.cos(a) * speed, vy: c.vy + Math.sin(a) * speed, to: t, tg, color, speed, life: kind === 'missile' ? 5 : 1.6, dmg: kind === 'missile' ? 1.6 : 0.5, smokeIn: 0 });
+  }
+
+  /** A flak shell's air-burst: a quick orange flash, a ring of fragments, a gray puff. */
+  private flak(x: number, y: number, vx: number, vy: number): void {
+    const u = this.unit;
+    this.parts.push(part(x, y, vx * 0.3, vy * 0.3, 0.12, 7 * u, '#ffc070', 'flash'));
+    for (let i = many(5); i > 0; i--) {
+      const a = rnd(0, TAU);
+      this.parts.push(part(x, y, vx * 0.3 + Math.cos(a) * 160, vy * 0.3 + Math.sin(a) * 160, rnd(0.1, 0.25), 1 * u, '#ffd9a0', 'spark', 4));
+    }
+    if (Math.random() < P.particles * 0.6) this.parts.push(part(x, y, vx * 0.2, vy * 0.2, rnd(0.6, 1.1), rnd(3, 5) * u, 'rgba(150,140,130,1)', 'smoke', 1.2));
+  }
+
+  /** A hit on a craft: sparks, its flash, and a big ship's shield. */
+  private impact(t: Craft, g: Group, from: Group | null, s: number): void {
+    const u = this.unit;
+    t.hitAt = this.t;
+    for (let i = many(4 * s); i > 0; i--) {
+      const a = rnd(0, TAU);
+      const v = rnd(60, 220);
+      this.parts.push(part(t.x, t.y, t.vx + Math.cos(a) * v, t.vy + Math.sin(a) * v, rnd(0.12, 0.35), 1.2 * u, side(from ? from.human : !g.human).spark, 'spark', 3));
+    }
+    // A big ship's shield flares in its drawing (`craft`), off `hitAt`.
+    if (!(g.style === 'single' && (g.def.big || g.def.boss)) && s >= 1.5) this.parts.push(part(t.x, t.y, t.vx, t.vy, 0.1, 4 * s * u, side(!g.human).hot[1], 'flash'));
+  }
+
+  private step(dt: number): void {
+    const u = this.unit;
+    const T = this.t;
+    for (const g of this.groups.values()) {
+      // The flock follows its hull: craft lost or (repaired) back.
+      const want = g.want();
+      while (g.craft.length > want) {
+        let k = 0;
+        for (let i = 1; i < g.craft.length; i++) if (g.craft[i].hitAt > g.craft[k].hitAt) k = i;
+        const c = g.craft.splice(k, 1)[0];
+        this.explode(c.x, c.y, c.vx, c.vy, g.style === 'cloud' ? 0.6 : 1, g.human);
+      }
+      while (g.craft.length < want) {
+        const a = rnd(0, TAU);
+        const r = g.style === 'single' ? 0 : rnd(4, 20) * u * Math.sqrt(g.craft.length + 1);
+        g.craft.push({ x: g.ax + Math.cos(a) * r, y: g.ay + Math.sin(a) * r, vx: g.avx, vy: g.avy, h: g.heading, bank: 0, trail: [], slot: g.craft.length, seed: Math.random() * 100, mode: 0, t: 0, jx: 0, jy: 0, hitAt: -99 });
+      }
+      g.craft.forEach((c, i) => (c.slot = i));
+      // The flock's heading: its way, else toward what it fights.
+      const sp = Math.hypot(g.avx, g.avy);
+      const tgt = g.target !== null ? this.groups.get(g.target) : undefined;
+      if (!tgt) g.target = null;
+      // A wing holding station flies a slow loop round its unit's place (never hangs still).
+      g.idle = g.style === 'wing' && sp <= 6 && !(tgt && this.t - g.firedAt < 2);
+      if (g.idle) g.loop += dt * 0.55;
+      const want_h = g.idle ? g.loop + Math.PI / 2 : sp > 6 ? Math.atan2(g.avy, g.avx) : tgt ? Math.atan2(tgt.ay - g.ay, tgt.ax - g.ax) : g.heading;
+      g.heading += wrap(want_h - g.heading) * clamp(dt * 1.5, 0, 1);
+      this.launch(g, dt);
+      this.steer(g, dt, tgt);
+    }
+    for (const g of this.groups.values()) this.steerExtras(g, dt);
+    // Bolts.
+    for (const b of this.bolts) {
+      b.life -= dt;
+      const dx = b.to.x - b.x;
+      const dy = b.to.y - b.y;
+      const d = Math.hypot(dx, dy);
+      if (b.kind === 'missile') {
+        b.speed = Math.min(620, b.speed + 600 * dt);
+        const want = Math.atan2(dy, dx);
+        const cur = Math.atan2(b.vy, b.vx);
+        const na = cur + clamp(wrap(want - cur), -5 * dt, 5 * dt);
+        b.vx = Math.cos(na) * b.speed;
+        b.vy = Math.sin(na) * b.speed;
+        b.smokeIn -= dt;
+        if (b.smokeIn <= 0) {
+          b.smokeIn = 0.025 / Math.max(0.2, P.particles);
+          this.parts.push(part(b.x, b.y, rnd(-5, 5), rnd(-5, 5), rnd(0.5, 0.9), rnd(1.5, 2.5) * u, 'rgba(200,200,210,1)', 'smoke', 1));
+        }
+      }
+      const step = Math.hypot(b.vx, b.vy) * dt;
+      if (d <= Math.max(step, 4 * u)) {
+        b.life = -1;
+        const g = this.groups.get(b.tg.id) ? b.tg : null;
+        if (b.kind === 'missile') this.explode(b.to.x, b.to.y, b.to.vx, b.to.vy, 0.7, true);
+        if (b.kind === 'slug') this.flak(b.x, b.y, b.to.vx, b.to.vy);
+        if (g) this.impact(b.to, g, null, b.dmg);
+        continue;
+      }
+      if (b.kind === 'tracer' && d < 260) {
+        // Tracers lead their mark a little.
+        const want = Math.atan2(dy, dx);
+        const cur = Math.atan2(b.vy, b.vx);
+        const na = cur + clamp(wrap(want - cur), -3 * dt, 3 * dt);
+        const s = Math.hypot(b.vx, b.vy);
+        b.vx = Math.cos(na) * s;
+        b.vy = Math.sin(na) * s;
+      }
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+    }
+    this.bolts = this.bolts.filter((b) => b.life > 0);
+    for (const b of this.beams) b.life -= dt;
+    this.beams = this.beams.filter((b) => b.life > 0);
+    for (const p of this.parts) {
+      p.life -= dt;
+      const k = Math.exp(-p.drag * dt);
+      p.vx *= k;
+      p.vy *= k;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vr * dt;
+    }
+    this.parts = this.parts.filter((p) => p.life > 0);
+    if (this.parts.length > 6000) this.parts.splice(0, this.parts.length - 6000);
+    for (const e of this.later)
+      if (e.at <= this.t) {
+        this.explode(e.x, e.y, e.vx, e.vy, e.s, e.human);
+        // The mothership's last blast: a shockwave across the field.
+        if (e.last) {
+          this.parts.push(part(e.x, e.y, 0, 0, 1.6, 420, side(e.human).hot[1], 'ring'));
+          this.parts.push(part(e.x, e.y, 0, 0, 0.6, 160, side(e.human).hot[0], 'flash'));
+          this.shake = Math.max(this.shake, 28);
+        }
+      }
+    this.later = this.later.filter((e) => e.at > this.t);
+    this.shake *= Math.exp(-dt * 4);
+    this.fallen = clamp(this.fallen + (this.lost ? dt * 0.4 : -dt), 0, 1);
+    // Earth falling: the swarm's fire lands on it, burst after burst on the side facing them.
+    if (this.lost && Math.random() < dt * 8 * Math.max(0.3, P.particles)) {
+      const swarm = [...this.groups.values()].filter((g) => !g.human);
+      const g = swarm[(Math.random() * swarm.length) | 0];
+      const a = (g ? Math.atan2(g.ay, g.ax) : rnd(0, TAU)) + rnd(-0.9, 0.9);
+      const r = FIELD.earth_radius * rnd(0.75, 1);
+      const x = Math.cos(a) * r;
+      const y = Math.sin(a) * r;
+      const c = g?.pick();
+      if (c) this.beams.push({ a: c, b: { x, y, vx: 0, vy: 0, h: 0, bank: 0, trail: [], slot: 0, seed: 0, mode: 0, t: 0, jx: 0, jy: 0, hitAt: 0 }, life: 0.2, max: 0.2, color: SIDE.swarm.lance, width: 1.4, kind: 'lance' });
+      this.parts.push(part(x, y, 0, 0, 0.35, rnd(6, 14) * this.unit, '#ffb35f', 'flash'));
+      for (let i = many(2); i > 0; i--) this.parts.push(part(x, y, Math.cos(a) * rnd(10, 30), Math.sin(a) * rnd(10, 30), rnd(0.6, 1.2), rnd(3, 6) * this.unit, '#ff7a3d', 'fire', 1));
+    }
+    void T;
+  }
+
+  /** Carriers launch craft that join small ships within the engine's `carrier_escorts` reach
+   * (the pair the Carrier boosts, drawn: the boost itself is the engine's); the mothership
+   * releases drones into its clouds (drawn only: no rule spawns them). */
+  private launch(g: Group, dt: number): void {
+    const carrier = g.def.id === 'carrier';
+    const mother = g.def.boss;
+    if (!carrier && !mother) return;
+    g.launchIn -= dt;
+    if (g.launchIn > 0) return;
+    g.launchIn = carrier ? rnd(1.0, 1.8) : rnd(0.5, 0.9);
+    let best: Group | null = null;
+    let bd = carrier ? ESCORT.reach : 600;
+    for (const o of this.groups.values()) {
+      if (o === g || o.human !== g.human) continue;
+      if (carrier ? o.def.big || !ESCORT.small : o.style !== 'cloud') continue;
+      if (o.extras.length >= (carrier ? 3 : 5)) continue;
+      const d = Math.hypot(o.ax - g.ax, o.ay - g.ay);
+      if (d < bd) {
+        bd = d;
+        best = o;
+      }
+    }
+    const host = best ?? (mother ? g : null);
+    if (!host || (host === g && g.extras.length >= 6)) return;
+    const a = g.heading + rnd(-0.6, 0.6) + (carrier ? Math.PI / 2 * (Math.random() < 0.5 ? 1 : -1) : 0);
+    const c = g.craft[0];
+    if (!c) return;
+    const v = carrier ? 160 : 120;
+    host.extras.push({
+      x: c.x,
+      y: c.y,
+      vx: c.vx + Math.cos(a) * v,
+      vy: c.vy + Math.sin(a) * v,
+      h: a,
+      bank: 0,
+      trail: [],
+      slot: 0,
+      seed: Math.random() * 100,
+      mode: 0,
+      t: 0,
+      jx: 0,
+      jy: 0,
+      hitAt: -99,
+      extra: { sprite: carrier ? 'picket' : 'drone', life: carrier ? rnd(10, 14) : rnd(8, 12), joined: host === g },
+    });
+    this.parts.push(part(c.x, c.y, c.vx, c.vy, 0.15, 7 * this.unit, side(g.human).warp, 'flash'));
+  }
+
+  private steer(g: Group, dt: number, tgt: Group | undefined): void {
+    const u = this.unit;
+    const s = g.size * u;
+    const cos = Math.cos(g.heading);
+    const sin = Math.sin(g.heading);
+    const n = g.craft.length;
+    let mx = 0;
+    let my = 0;
+    for (const c of g.craft) {
+      mx += c.x;
+      my += c.y;
+    }
+    mx /= n || 1;
+    my /= n || 1;
+    const fighting = tgt && this.t - g.firedAt < 2;
+    // At most a third of a wing peels off at once: the rest hold the V.
+    let strafing = g.craft.filter((c) => c.mode > 0).length;
+    for (const c of g.craft) {
+      let tx: number;
+      let ty: number;
+      let maxSp = 180 + Math.hypot(g.avx, g.avy) * 1.4;
+      if (g.style === 'single') {
+        tx = g.ax;
+        ty = g.ay;
+      } else if (g.style === 'wing') {
+        // A V: the leader ahead, the others in echelon behind each side.
+        const k = c.slot;
+        const row = Math.ceil(k / 2);
+        const side = k % 2 ? 1 : -1;
+        const lx = (n / 4) * s * 1.5 - row * s * 1.5;
+        const ly = side * row * s * 1.25;
+        const lr = g.idle ? s * 3.2 : 0;
+        tx = g.ax + Math.cos(g.loop) * lr + lx * cos - ly * sin;
+        ty = g.ay + Math.sin(g.loop) * lr + lx * sin + ly * cos;
+        // Strafing runs: a craft peels off, dives through the target and comes back round.
+        if (c.mode === 0 && fighting && k > 0 && strafing < Math.ceil(n / 3) && Math.random() < dt * 0.3) {
+          strafing++;
+          c.mode = 1;
+          c.t = 0;
+          c.jx = rnd(-1, 1);
+          c.jy = rnd(-1, 1);
+        }
+        if (c.mode > 0 && tgt) {
+          c.t += dt;
+          const ts = tgt.size * u;
+          const dx = tgt.ax - c.x;
+          const dy = tgt.ay - c.y;
+          const d = Math.hypot(dx, dy) || 1;
+          if (c.mode === 1) {
+            tx = tgt.ax + c.jx * ts * 0.6;
+            ty = tgt.ay + c.jy * ts * 0.6;
+            if (d < ts * 0.9 + 12 * u || c.t > 2.2) {
+              c.mode = 2;
+              c.t = 0;
+              c.jx = c.vx / (Math.hypot(c.vx, c.vy) || 1);
+              c.jy = c.vy / (Math.hypot(c.vx, c.vy) || 1);
+            }
+          } else {
+            tx = c.x + c.jx * 120 - c.jy * 60 * (c.slot % 2 ? 1 : -1);
+            ty = c.y + c.jy * 120 + c.jx * 60 * (c.slot % 2 ? 1 : -1);
+            if (c.t > 0.9) c.mode = 0;
+          }
+          maxSp = Math.max(maxSp, 340);
+        } else c.mode = 0;
+      } else if (g.style === 'cloud') {
+        // A loose, breathing cloud: each drone wanders round the center on its own curve.
+        const r = s * (1.2 + Math.sqrt(n) * 0.9);
+        const ph = c.seed;
+        tx = g.ax + Math.cos(this.t * (0.9 + (ph % 1)) + ph) * r * (0.5 + 0.5 * Math.sin(this.t * 0.7 + ph * 3));
+        ty = g.ay + Math.sin(this.t * (1.1 + ((ph * 7) % 1)) + ph * 2) * r * (0.5 + 0.5 * Math.cos(this.t * 0.6 + ph));
+        maxSp += 60;
+      } else {
+        // A tight pack: a little arrowhead, nose on the line.
+        const k = c.slot;
+        const row = Math.ceil(k / 2);
+        const side = k % 2 ? 1 : -1;
+        const lx = -row * s * 0.8;
+        const ly = side * row * s * 0.55;
+        tx = g.ax + lx * cos - ly * sin;
+        ty = g.ay + lx * sin + ly * cos;
+      }
+      let dx = (tx - c.x) * 2.2 + g.avx;
+      let dy = (ty - c.y) * 2.2 + g.avy;
+      // Cohesion (to the flock's center) and separation (from its neighbors).
+      if (g.style !== 'single') {
+        const co = g.style === 'cloud' ? 1.2 : 0.4;
+        dx += (mx - c.x) * co * P.cohesion;
+        dy += (my - c.y) * co * P.cohesion;
+        const r = s * (g.style === 'cloud' ? 1.6 : 1.2);
+        for (const o of g.craft) {
+          if (o === c) continue;
+          const ex = c.x - o.x;
+          const ey = c.y - o.y;
+          const d2 = ex * ex + ey * ey;
+          if (d2 < r * r && d2 > 1e-6) {
+            const d = Math.sqrt(d2);
+            const f = ((r - d) / r) * 260 * P.separation;
+            dx += (ex / d) * f;
+            dy += (ey / d) * f;
+          }
+        }
+      }
+      if (g.style === 'single') maxSp = Math.max(30, Math.hypot(g.avx, g.avy) * 1.3 + 25);
+      this.move(c, dx, dy, maxSp, dt, g.style === 'single' ? 0.35 : g.style === 'cloud' ? 1.5 : 1, g);
+    }
+  }
+
+  private steerExtras(g: Group, dt: number): void {
+    const u = this.unit;
+    for (const e of g.extras) {
+      const x = e.extra!;
+      x.life -= dt;
+      const r = g.size * u * (g.style === 'single' ? 0.9 : 2.2);
+      const ph = e.seed;
+      const tx = g.ax + Math.cos(this.t * 1.3 + ph) * r;
+      const ty = g.ay + Math.sin(this.t * 1.3 + ph) * r;
+      if (!x.joined && Math.hypot(g.ax - e.x, g.ay - e.y) < r * 1.6) x.joined = true;
+      this.move(e, (tx - e.x) * 2 + g.avx, (ty - e.y) * 2 + g.avy, 300, dt, 1.2, g);
+      if (x.life <= 0) this.parts.push(part(e.x, e.y, e.vx * 0.3, e.vy * 0.3, 0.25, 5 * u, side(g.human).warp, 'flash'));
+    }
+    g.extras = g.extras.filter((e) => e.extra!.life > 0);
+  }
+
+  /** Momentum: steer toward a wanted velocity with limited thrust and turn rate; bank with the turn. */
+  private move(c: Craft, wx: number, wy: number, maxSp: number, dt: number, agility: number, g: Group): void {
+    const ws = Math.hypot(wx, wy);
+    if (ws > maxSp) {
+      wx *= maxSp / ws;
+      wy *= maxSp / ws;
+    }
+    const inertia = Math.max(0.05, P.inertia);
+    let ax = (wx - c.vx) * (3 / inertia) * agility;
+    let ay = (wy - c.vy) * (3 / inertia) * agility;
+    const am = Math.hypot(ax, ay);
+    const amax = (700 / inertia) * agility;
+    if (am > amax) {
+      ax *= amax / am;
+      ay *= amax / am;
+    }
+    let vx = c.vx + ax * dt;
+    let vy = c.vy + ay * dt;
+    const sp = Math.hypot(vx, vy);
+    const old = c.h;
+    if (sp > 12) {
+      const want = Math.atan2(vy, vx);
+      const turn = P.turn * agility * (g.style === 'single' ? 0.4 : 1);
+      const na = old + clamp(wrap(want - old), -turn * dt, turn * dt);
+      // A craft can't slew its velocity faster than it turns its nose.
+      vx = Math.cos(na) * sp;
+      vy = Math.sin(na) * sp;
+      c.h = na;
+    } else if (g.target !== null) {
+      const t = this.groups.get(g.target);
+      if (t) c.h += clamp(wrap(Math.atan2(t.ay - c.y, t.ax - c.x) - c.h), -dt, dt);
+    }
+    const yaw = dt > 0 ? wrap(c.h - old) / dt : 0;
+    c.bank += (clamp(yaw * 0.35, -1, 1) - c.bank) * clamp(dt * 6, 0, 1);
+    c.vx = vx;
+    c.vy = vy;
+    c.x += vx * dt;
+    c.y += vy * dt;
+    c.trail.push(c.x, c.y);
+    const len = 2 * Math.round(clamp(6 + 10 * P.particles, 2, 26) * (g.style === 'single' ? 1.4 : 1));
+    if (c.trail.length > len) c.trail.splice(0, c.trail.length - len);
+  }
+
+  // ---------- drawing ----------
+
+  draw(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+    this.w = w;
+    this.h = h;
+    // The page's panel covers the left: the field centers in what's left of the width.
+    const left = w > 900 ? this.inset : 0;
+    w -= left;
+    // The camera frames Earth and every craft (eased, so it breathes with the fight).
+    const r0 = FIELD.earth_radius * 1.6;
+    let [x0, x1, y0, y1] = [-r0, r0, -r0, r0];
+    for (const g of this.groups.values())
+      for (const c of g.craft) {
+        x0 = Math.min(x0, c.x);
+        x1 = Math.max(x1, c.x);
+        y0 = Math.min(y0, c.y);
+        y1 = Math.max(y1, c.y);
+      }
+    const pad = 70;
+    const tx = (x0 + x1) / 2;
+    const ty = (y0 + y1) / 2;
+    const tScale = clamp(Math.min(w / (x1 - x0 + pad * 2), h / (y1 - y0 + pad * 2)), Math.max(1, Math.min(w, h)) / 2200, Math.max(1, Math.min(w, h)) / 700);
+    const now = performance.now();
+    const k = this.lastDraw ? clamp((now - this.lastDraw) / 1000, 0, 0.1) : 1;
+    this.lastDraw = now;
+    const snap = k >= 1;
+    // Out quickly (nothing leaves the frame), in slowly.
+    this.scale = snap ? tScale : this.scale + (tScale - this.scale) * clamp(k * (tScale < this.scale ? 3 : 0.7), 0, 1);
+    this.camX = snap ? tx : this.camX + (tx - this.camX) * clamp(k * 1.5, 0, 1);
+    this.camY = snap ? ty : this.camY + (ty - this.camY) * clamp(k * 1.5, 0, 1);
+    drawBackdrop(ctx, w + left, h);
+    const S = this.scale;
+    const u = this.unit;
+    ctx.save();
+    const sh = this.shake;
+    ctx.translate(left + w / 2 + rnd(-sh, sh), h / 2 + rnd(-sh, sh));
+    ctx.scale(S, S);
+    ctx.translate(-this.camX, -this.camY);
+
+    // Earth and the Moon (the Space view's art).
+    const er = FIELD.earth_radius * 1.25;
+    const earth = sprite('earth');
+    if (earth) ctx.drawImage(earth, -er, -er, er * 2, er * 2);
+    else {
+      ctx.fillStyle = '#2a6fb8';
+      ctx.beginPath();
+      ctx.arc(0, 0, FIELD.earth_radius, 0, TAU);
+      ctx.fill();
+    }
+    if (this.fallen > 0) {
+      ctx.globalAlpha = this.fallen * 0.55;
+      ctx.fillStyle = '#d0402a';
+      ctx.beginPath();
+      ctx.arc(0, 0, FIELD.earth_radius * 1.02, 0, TAU);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    const moon = sprite('moon');
+    // The Moon at a fixed place in the field, upper right as on the Space screen.
+    const mx = 760;
+    const my = -470;
+    const mr = er * (150 / 480);
+    if (moon) ctx.drawImage(moon, mx - mr, my - mr, mr * 2, mr * 2);
+
+    // Engine trails.
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    for (const g of this.groups.values()) {
+      const col = side(g.human).trail;
+      const wd = (g.style === 'single' ? clamp(g.size * 0.06, 2, 5) : Math.max(1.2, g.size * 0.12)) * u;
+      for (const c of g.craft) this.trail(ctx, c.trail, col, wd);
+      for (const c of g.extras) this.trail(ctx, c.trail, col, 1.2 * u);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
+    // Craft: big ships under the flocks.
+    const order = [...this.groups.values()].sort((a, b) => (b.style === 'single' ? 1 : 0) - (a.style === 'single' ? 1 : 0));
+    for (const g of order) {
+      for (const c of g.craft) this.craft(ctx, c, g.def.id, g.size, g);
+      for (const e of g.extras) this.craft(ctx, e, e.extra!.sprite, (e.extra!.sprite === 'drone' ? 9 : 10) * P.craftSize, g, Math.min(1, e.extra!.life));
+    }
+
+    // Weapons.
+    ctx.globalCompositeOperation = 'lighter';
+    for (const b of this.beams) {
+      const k = b.life / b.max;
+      ctx.strokeStyle = b.color;
+      if (b.kind === 'lance') {
+        ctx.globalAlpha = 0.35 * k;
+        ctx.lineWidth = b.width * 3 * u;
+        this.line(ctx, b.a.x, b.a.y, b.b.x, b.b.y);
+        ctx.globalAlpha = 0.9 * k;
+        ctx.lineWidth = b.width * u * (0.7 + 0.3 * Math.sin(this.t * 90));
+        this.line(ctx, b.a.x, b.a.y, b.b.x, b.b.y);
+      } else if (b.kind === 'rail') {
+        ctx.globalAlpha = k;
+        ctx.lineWidth = b.width * u * (0.4 + k);
+        this.line(ctx, b.a.x, b.a.y, b.b.x, b.b.y);
+      } else {
+        // Repair: a soft pulsing tether.
+        ctx.globalAlpha = 0.5 * k;
+        ctx.setLineDash([4 * u, 5 * u]);
+        ctx.lineDashOffset = -this.t * 60 * u;
+        ctx.lineWidth = b.width * u;
+        this.line(ctx, b.a.x, b.a.y, b.b.x, b.b.y);
+        ctx.setLineDash([]);
+      }
+    }
+    ctx.globalAlpha = 1;
+    for (const b of this.bolts) {
+      const sp = Math.hypot(b.vx, b.vy) || 1;
+      const sting = b.kind === 'tracer' && b.tg.human; // a swarm shot (its mark is Earth's)
+      const len = (sting ? 7 : b.kind === 'tracer' ? 16 : b.kind === 'slug' ? 5 : 6) * u;
+      ctx.strokeStyle = b.color;
+      ctx.lineWidth = (b.kind === 'tracer' ? 1.3 : 2.2) * u;
+      this.line(ctx, b.x - (b.vx / sp) * len, b.y - (b.vy / sp) * len, b.x, b.y);
+      if (sting || b.kind === 'slug') {
+        ctx.fillStyle = b.color;
+        ctx.globalAlpha = 0.5;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, (sting ? 2.6 : 1.8) * u, 0, TAU);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      if (b.kind === 'missile') {
+        ctx.fillStyle = '#ffd27a';
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 2 * u, 0, TAU);
+        ctx.fill();
+      }
+    }
+    // Particles.
+    for (const p of this.parts) {
+      const k = clamp(p.life / p.max, 0, 1);
+      switch (p.kind) {
+        case 'spark':
+        case 'glint':
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = k;
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = p.size;
+          this.line(ctx, p.x, p.y, p.x - p.vx * 0.03, p.y - p.vy * 0.03);
+          break;
+        case 'fire': {
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = k * 0.45;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * (1.4 - 0.6 * k), 0, TAU);
+          ctx.fill();
+          break;
+        }
+        case 'flash': {
+          ctx.globalCompositeOperation = 'lighter';
+          const r = p.size * (1.2 - 0.4 * k);
+          const gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+          gr.addColorStop(0, p.color);
+          gr.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.globalAlpha = k * 0.8;
+          ctx.fillStyle = gr;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, TAU);
+          ctx.fill();
+          break;
+        }
+        case 'ring':
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = k * 0.8;
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 2.5 * u * k + 0.5 * u;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * (1 - k * k) + 2 * u, 0, TAU);
+          ctx.stroke();
+          break;
+        case 'smoke':
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = k * 0.22;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * (1.8 - k), 0, TAU);
+          ctx.fill();
+          break;
+        case 'debris':
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = Math.min(1, k * 2);
+          ctx.fillStyle = p.color;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillRect(-p.size, -p.size * 0.45, p.size * 2, p.size * 0.9);
+          ctx.restore();
+          // A glowing hot edge while it's fresh.
+          if (k > 0.6) {
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = (k - 0.6) * 2;
+            ctx.fillStyle = p.glow ?? '#ffb35f';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * 0.6, 0, TAU);
+            ctx.fill();
+          }
+          break;
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+
+    // Hull bars on the big ones.
+    for (const g of this.groups.values()) {
+      if (g.style !== 'single' || g.share >= 1) continue;
+      const c = g.craft[0];
+      if (!c) continue;
+      const bw = g.size * 0.8 * u;
+      const y = c.y + g.size * 0.6 * u;
+      ctx.fillStyle = 'rgba(10,14,20,0.8)';
+      ctx.fillRect(c.x - bw / 2, y, bw, 3 * u);
+      ctx.fillStyle = g.human ? '#5fd38a' : '#ff6a4a';
+      ctx.fillRect(c.x - bw / 2, y, bw * g.share, 3 * u);
+    }
+    ctx.restore();
+  }
+
+  private line(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number): void {
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+  }
+
+  private trail(ctx: CanvasRenderingContext2D, t: number[], col: string, wd: number): void {
+    const n = t.length / 2;
+    if (n < 3) return;
+    // Two passes: the whole trail faint and wide, its newest half brighter.
+    for (const [from, a, lw] of [
+      [0, 0.16, 1.7],
+      [Math.floor(n / 2), 0.4, 1],
+    ] as const) {
+      ctx.strokeStyle = `rgba(${col},${a})`;
+      ctx.lineWidth = wd * lw;
+      ctx.beginPath();
+      ctx.moveTo(t[from * 2], t[from * 2 + 1]);
+      for (let i = from + 1; i < n; i++) ctx.lineTo(t[i * 2], t[i * 2 + 1]);
+      ctx.stroke();
+    }
+  }
+
+  private craft(ctx: CanvasRenderingContext2D, c: Craft, id: string, px: number, g: Group, alpha = 1): void {
+    const u = this.unit;
+    const size = px * u;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(c.x, c.y);
+    ctx.rotate(c.h);
+    // Banking: the hull foreshortens across its width as it rolls into the turn.
+    ctx.scale(1, 1 - 0.5 * Math.abs(c.bank));
+    const im = sprite(id);
+    if (im) {
+      const k = size / Math.max(im.width, im.height);
+      ctx.drawImage(im, (-im.width * k) / 2, (-im.height * k) / 2, im.width * k, im.height * k);
+    } else {
+      ctx.fillStyle = LOOK[id]?.color ?? '#ccc';
+      ctx.beginPath();
+      ctx.moveTo(size / 2, 0);
+      ctx.lineTo(-size / 2, size / 3);
+      ctx.lineTo(-size / 3, 0);
+      ctx.lineTo(-size / 2, -size / 3);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // Engine glow behind, and the rolled side's sheen.
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = alpha * 0.7;
+    ctx.fillStyle = side(g.human).engine;
+    ctx.beginPath();
+    ctx.arc(-size * 0.48, 0, Math.max(0.8 * u, size * 0.09), 0, TAU);
+    ctx.fill();
+    const hit = this.t - c.hitAt;
+    const shielded = g.style === 'single' && (g.def.big || g.def.boss);
+    if (hit < 0.12 && !shielded) {
+      ctx.globalAlpha = (1 - hit / 0.12) * 0.6;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.3, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+    // A big ship's shield: one bubble that flares with each hit and fades.
+    if (shielded && hit < 0.35) {
+      const r = size * 0.62;
+      const k = 1 - hit / 0.35;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = k * 0.55;
+      const gr = ctx.createRadialGradient(c.x, c.y, r * 0.75, c.x, c.y, r);
+      gr.addColorStop(0, 'rgba(0,0,0,0)');
+      gr.addColorStop(0.8, side(g.human).shield);
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, r, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+
+function part(x: number, y: number, vx: number, vy: number, life: number, size: number, color: string, kind: Part['kind'], drag = 0): Part {
+  return { x, y, vx, vy, life, max: life, size, color, kind, rot: Math.random() * TAU, vr: 0, drag };
+}

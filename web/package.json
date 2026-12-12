@@ -8,6 +8,7 @@
     "wasm": "node scripts/build-wasm.mjs",
     "dev": "node scripts/build-wasm.mjs && vite",
     "game": "node scripts/game.mjs",
+    "flock": "node scripts/game.mjs --open /flock.html",
     "build": "node scripts/build-wasm.mjs && tsc --noEmit && vite build",
     "check": "tsc --noEmit",
     "preview": "vite preview",

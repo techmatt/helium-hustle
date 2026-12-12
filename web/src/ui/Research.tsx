@@ -23,8 +23,9 @@ export function Research({ s }: { s: Store }) {
       </div>
       <p class="muted">
         <ResChip v={v} id="science" /> {held(sci?.amount ?? '0')} Science ({perDay(sci?.per_day ?? '0')}).{' '}
-        {/* From the reveal a timeline's end takes all research but the eternal kept items (219). */}
-        <PanelLine id="research.intro" vars={{ kept: <KeptChip /> }} />
+        {/* From the reveal a timeline's end takes all research but the eternal kept items (219);
+            a kept item's ∞ chip explains itself on hover (Matt, 336's parked edit). */}
+        <PanelLine id="research.intro" />
       </p>
       {shown.length === 0 && (
         <p class="muted">

@@ -112,8 +112,9 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
 - **Kept research (Matt, 2026-11-28; 140).** Kept (legacy) research stands out: a gold left
   edge, a faint gold tint, and a small gold **∞** chip where ✓ Done sits, reading "✓ ∞ Kept"
   once bought; hovering it: "Kept forever: bought once for the whole career." The Research
-  header reads "Research resets each run; ∞ Kept research lasts forever." (Matt, Dec 4;
-  message 8082: research lasts a run or forever) with the chip inline. It replaces the ◆
+  header reads "Research resets each run." (Matt, Dec 4; message 8082: research lasts a run
+  or forever; Dec 11, 336: the "∞ Kept research lasts forever" half cut, the chip's own hover
+  explains it). It replaces the ◆
   scope icon on research cards (projects and Story keep theirs: default, 140). No kept
   item's description repeats it ("Bought once for the whole career" dropped).
 - **Buildings sections (Matt, 2026-11-28; 140).** Core, then **Capacity** (Battery, Storage

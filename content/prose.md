@@ -2928,9 +2928,9 @@ Your last {building} can't be sold.
 
 ## Panels: intros and help lines (where each shows: its row's `place` in content/panels.json)
 
-### `panels:research.intro.text` 5d72309e
+### `panels:research.intro.text` 84d10b07
 
-Research resets each run; {kept} Kept research lasts forever.
+Research resets each run.
 
 ### `panels:research.empty.text` 9b66edc3
 

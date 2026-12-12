@@ -147,8 +147,7 @@ export function ScopeIcon({ keep }: { keep: Keep }) {
  * forever, never a timeline). */
 export const KEPT_LINE = 'Kept forever: bought once for the whole career.';
 
-/** Kept research's gold ∞ chip: alone on a card not bought yet and in the Research header
- * line, `✓ ∞ Kept` once bought. */
+/** Kept research's gold ∞ chip: alone on a card not bought yet, `✓ ∞ Kept` once bought. */
 export function KeptChip({ done = false }: { done?: boolean }) {
   const line = KEPT_LINE;
   return (

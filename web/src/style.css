@@ -2764,7 +2764,7 @@ button.go:hover:not(:disabled) {
 .card.research.kept.is-new {
   box-shadow: inset 4px 0 0 var(--accent);
 }
-/* The kept chip (icons.tsx KeptChip): gold, where ✓ Done sits, and inline in the header line. */
+/* The kept chip (icons.tsx KeptChip): gold, where ✓ Done sits. */
 .kept-chip {
   flex: none;
   display: inline-block;

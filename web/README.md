@@ -35,6 +35,19 @@ npm run preview                              # serve web/dist/
   page; a
   `configs/baseline.json` edit reloads it. A failed rebuild keeps the last good engine.
 
+## Flock battle prototype
+
+`flock.html` (336) is a separate page that tries out a flocking look for the space battle
+before the game takes it. Under Run game it's at <http://localhost:5320/flock.html>.
+`npm run flock` starts the dev server and opens it. It replays real arrival waves
+(`src/flock/fights.json`, recorded by a skilled career and picked by
+`experiments/results/336_flock_battle_prototype/pick_fights.py`) through `engine.battleSession`.
+Each flock follows its unit, its craft count follows the unit's hull, and the outcome is the
+engine's; the status line says whether the replay still matches the record. Flock motion,
+launches and effects are only drawn (`src/flock/world.ts`). The scout fight scene is
+choreographed: scout fights have no tick battle in the rules. You can set the scene and any
+slider from the address, e.g. `?scene=f0w3&speed=0.5&inertia=2`.
+
 ## Checks
 
 `npm run e2e` (the browser check) and `npm run qa` (the QA checker) against `vite preview`,
