@@ -142,8 +142,8 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("greedy", 2, "906fe943a397e8ff"),
     ("author", 1, "0ce8eafd58632694"),
     ("author", 2, "a23b7495d6caac25"),
-    ("casual", 1, "6dada81fc5fabfd0"),
-    ("casual", 2, "a230dd6b4edf3277"),
+    ("casual", 1, "828d3089541a4381"),
+    ("casual", 2, "3f7af205ff7bddb2"),
     ("handsoff", 1, "d90751a2d1c5dd7e"),
     ("handsoff", 2, "64bf764b8477bd2a"),
 ];

@@ -43,6 +43,34 @@ pub(super) fn next_research<'v>(v: &'v View, focus: Option<&str>) -> Option<(&'v
         .map(|r| (r.id, r.cost))
 }
 
+/// Whether the target costs more energy than is on hand, within the energy cap (335's
+/// `energy_hold`: a cost past the cap never gathers, and the hold would last the run).
+pub(super) fn energy_short(v: &View, target: Option<&str>) -> bool {
+    target
+        .and_then(|t| v.building(t))
+        .and_then(|b| b.cost.get("energy").copied())
+        .is_some_and(|n| n > amount(v, "energy") && cap(v, "energy").is_none_or(|c| n <= c))
+}
+
+/// The export line, the run's credit engine: a pad while none is owned (and what pads carry
+/// can be made), then a maker of the pads' good.
+pub(super) fn export_line(v: &View) -> Option<(String, &'static str)> {
+    let pad = roles::pad();
+    let owned = v.building(pad).map_or(0, |b| b.owned);
+    if owned == 0
+        && v.building(pad).is_some_and(|b| b.unlocked && reachable(v, b))
+        && v.pad_goods.first().is_some_and(|g| owns_maker(v, g) || chain_maker(v, g).is_some())
+    {
+        return Some((pad.to_string(), "the export line"));
+    }
+    if owned > 0 {
+        if let Some(m) = v.pad_goods.first().filter(|g| !owns_maker(v, g)).and_then(|g| chain_maker(v, g)) {
+            return Some((m, "the export line"));
+        }
+    }
+    None
+}
+
 /// Whether the run builds an export line under `aim` ([`cases::Rule::NoExportForRankOrProject`],
 /// Act 1 only: 310's Act 2 fades command credits, so it ships under every aim).
 pub(super) fn shipping(aim: &Aim, act2: bool) -> bool {
@@ -84,6 +112,32 @@ const SHIP_VALUE_BAND: (i64, i64) = (4, 5);
 /// A class not yet built this timeline within this share of the best value comes first with
 /// `fleet` bit 2 (326; strategy).
 const ROSTER_BAND: (i64, i64) = (1, 3);
+
+/// The open ship class most paid into (its costs paid at buy prices over its price), if any
+/// is part paid and what it still owes can be had: each cost on hand, made, or bought by a
+/// command open now (335's `ship_finish`; circuits have no buy, so a Carrier short of them
+/// with no Fabricator would hold the ship's place for good).
+pub(super) fn started_ship(v: &View) -> Option<&'static str> {
+    let worth = |m: &BTreeMap<String, Fx>| {
+        m.iter().fold(Fx::ZERO, |a, (r, n)| a + if r == "credits" { *n } else { *n * unit_price(r) })
+    };
+    let had = |x: &hh_core::view::ProjectView| {
+        x.costs.iter().all(|(r, n)| {
+            let owed = *n - x.progress.get(r).copied().unwrap_or(Fx::ZERO);
+            r == "credits"
+                || owed <= amount(v, r)
+                || owns_maker(v, r)
+                || (!roles::buy(r).is_empty() && command_unlocked(v, roles::buy(r)))
+        })
+    };
+    v.projects
+        .iter()
+        .filter(|x| x.group == Some("ships") && x.repeatable && x.unlocked && super::super::fundable(x))
+        .filter(|x| x.progress.values().any(|n| *n > Fx::ZERO) && had(x))
+        .map(|x| (worth(&x.progress) * Fx::from_int(1000) / worth(&x.costs).max(Fx::ONE), x.id))
+        .max_by_key(|o| o.0)
+        .map(|o| o.1)
+}
 
 /// The Ships group's class to buy (299; 319): of the open repeatable ones (AEGIS aside, the
 /// table's), the most battle strength (the estimate's, its class's measured worth in it) per
@@ -647,13 +701,19 @@ pub(super) fn earner_cmd(v: &View) -> Option<&'static hh_core::content::Command>
 /// The best credit command it can run: makes credits alone, no effect; the most credits
 /// a step less its non-energy costs at their prices.
 pub(super) fn earner(v: &View) -> Option<&'static str> {
-    let price = boredom_price(v);
+    earner_at(v, boredom_price(v), false)
+}
+
+/// [`earner`] with boredom at `price` credits a point (`Fx::ZERO`: unpriced, `earn_to`, 335),
+/// and with `no_energy` only one that eats no energy (`energy_hold`, 335).
+pub(super) fn earner_at(v: &View, price: Fx, no_energy: bool) -> Option<&'static str> {
     let open = |c: &&hh_core::content::Command| {
         c.effect.is_none()
             && c.produces.len() == 1
             && c.produces.get("credits").is_some_and(|x| *x > Fx::ZERO)
             && command_unlocked(v, &c.id)
             && c.costs.keys().all(|r| r == "energy" || owns_maker(v, r))
+            && !(no_energy && c.costs.contains_key("energy"))
             // (Boredom priced, 277: a sale whose boredom costs more run than it earns is
             // no earner.)
             && step_worth(v, c, price) > Fx::ZERO

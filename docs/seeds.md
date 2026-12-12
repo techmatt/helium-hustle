@@ -151,4 +151,8 @@ spent 4907-4954).
 (`handsfree --timelines 8`, `--programs`) on this branch and on main at 51580f9f72; its
 tuning reused spent 4907-4930).
 
-Next free: 5003
+5003-5026 (335's fresh read, revision 126: skilled, medium (`timelines --timelines 8 --json`,
+`--player medium`) and the shipped hands-free set (`handsfree --timelines 8`) on this branch
+at d1486d2 and on main at 7fab0b0; its tuning reused spent 4907-4930).
+
+Next free: 5027

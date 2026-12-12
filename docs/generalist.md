@@ -20,7 +20,8 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   processors and labs while its Fund research is locked; for a project, a second processor);
   the export line (Act 1: not under a rank or a project aim; Act 2: under every aim since
   310, commands' credits fading with a run's sales, so runs that sold compute and never
-  shipped starved); in Act 2 the table's `Build` counts up to `pg_run` (332: 6 Proving
+  shipped starved; `shipper`, on since 335: in Act 2 right after the bottleneck's maker, once
+  the pad's materials are made); in Act 2 the table's `Build` counts up to `pg_run` (332; 335: 8 Proving
   Grounds every run, a project too); pads and makers that keep goods moving; the table's `Build`
   counts (297: up to 12; none under a project); then *a bit of everything* (a Meditation Garden is useful while it dreams,
   its day its relief on each Dream a day at the boredom price, 277), the useful building of fastest payback (under a
@@ -36,11 +37,9 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   draw and its pulse spread over a load count as use (starve nothing buys the good's makers
   and energy).
 - **Prices** (317): a pad good's price is what the engine pays for a unit launched now
-  (`shipments::pay`: Act 2's launch pay and the good's demand), read at every look (`pay=1`;
-  `pay=0` the config's base values, as before). A credit command's step stays at its content
-  credits: `fade=1` prices it at the engine's faded figure (310, `sales_factor`) and `fade=2`
-  ranks the earners by it; both read worse, the faded step falling under its boredom's price
-  (tuned on unfaded credits) so the earner drops to a boredom-free one (317's write-up).
+  (`shipments::pay`), read at every look (`pay=1`; `pay=0` the config's base values). A
+  credit command's step stays at its content credits (`fade=1` and `fade=2`, pricing or
+  ranking it at the engine's faded figure, read worse: 317's write-up).
 - **Buy or make** (272): an input whose cheapest maker's next copy is worth more than
   `BUY_DAYS` of buying what it makes (the buy's credits plus a step of the credit command) is
   bought, not made: the main program buys its shortfall over the next days (the Ice
@@ -53,7 +52,7 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   289: it buys power plants by price and would pay the surcharge on each). While a rank is funded, no science is bought for research (idle credits still buy science
   for Earth Tech while the funnel is open; with `idle_ships`, on since 332, not while a
   ship class is open). Measuring knobs, all off: `vigil` (330), `pg_first`, `space_run`
-  (331; each field's note in the code says what it read).
+  (331), `earn_to` (335; each field's note in the code says what it read).
 - **Earth Tech** (272): each "Pick one" takes the table's part (289: Credits +5% at
   Electrochemistry, so no Fuel Cells; the Meditation Garden at its row); the tracks ticked are the
   first of the table's rows not yet reached (else the open passive track whose next row is
@@ -65,21 +64,17 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   the win). The funnel sends all science income to
   Earth while no research waits (the labs reach it in `RESEARCH_REACH_DAYS`, the program would
   buy its science, or it is the objective's; and it fits the science cap; from timeline 2 not
-  past run day `funnel_day`, 600 since 332) and no project objective owes science; then
+  past run day `funnel_day`, 600 since 332) and no project objective owes science, and from
+  timeline 2 none while the run's Proving Grounds Charter shows undone (`charter_wait`, 335); then
   credits past twice the target's and a reserve buy science, which goes to Earth too.
   `fringe=1` (295, a measuring switch, off by default): First Results' Fringe Institute in
   place of the table's pick, its project funded first (`cases::FRINGE_FOCUS`), Fringe the
   only track ticked.
-  `telescope=N` (325; 6 by default since 326): when Act 2 rebuilds the Telescope (a
-  `Rebuild` row). 6 weighs it as a ship: its worth is the Earth warships its Alert adds by
-  the arrival (`view::rebuild_strength`, the alert level year by year with and without it,
-  read off the rules) plus the extra science its ×1.1 gives to the arrival, as credits at a
-  made resource's price; it takes the ship's
-  place while that worth a credit of what it still needs is at least the best class's
-  strength a credit. At 326's rate it pays in every timeline and stands by about 2104-2131.
-  0 never; 325's timings (1 all run first, 2 from the second run, 3 in a run's last days,
-  4 beside the rest as a ship is, 5 first with ships and Fund unblocked) each lost fleet
-  against never: [325's write-up](../experiments/results/325_telescope_alert/README.md).
+  `telescope=N` (325; 6 by default since 326): when Act 2 rebuilds the Telescope. 6 weighs
+  it as a ship (`view::rebuild_strength`: the warships its Alert adds by the arrival, plus its
+  science as credits) and funds it in the ship's place while that worth a credit is at least
+  the best class's; 0 never; 1-5, 325's other timings, each lost fleet:
+  [325's write-up](../experiments/results/325_telescope_alert/README.md).
 - **Plays the speculators' counters** (310; Act 2, Promote lines in Act 1 too once Trade
   Promotion is had; knobs `engines` and `promote`, each 1
   by default, 0 for 310's arms): once a market's pool has shown and a good ships, their
@@ -98,8 +93,12 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   starve-nothing count.
 - **Programs** (plain lines rewritten at each look: it never writes an `if` line nor loads a
   loadout; those are the hands-off player's): loads for the goods on hand, a launch; buys of what the target is short
-  (a waiting pad's fuel first, 249; science last); the best credit command, then the table's
-  Introspect. For a rank, Fund takes `fund_share` percent of the processors, paused while it
+  (a waiting pad's fuel first, 249; with `shipper` in Act 2 a launch's fuel whenever a pad
+  holds cargo; science last); the best credit command, then the table's
+  Introspect. **`energy_hold`** (335, on): in Act 2, while the target costs more energy than
+  is on hand (within the cap), the lines that eat energy pause (loads, Promote, Introspect,
+  Fund, buys but the fuel's and the target's own, an energy-eating credit command; the
+  boredom tool's seat runs on), so its energy gathers. For a rank, Fund takes `fund_share` percent of the processors, paused while it
   saves for a processor. The axis's tool command (Dream, Theorize; 245) runs from `tool_at`%
   of boredom's cap on a seat past main's and Fund's.
 - **Boredom has a price in Act 2** (277): a point is worth the run's credits a day so far
@@ -113,9 +112,8 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
 - **Act 2's rank** (272): with a free objective in Act 2, a run plays as for a rank until its
   committed axis reaches `ACT2_RANK` (5 from 272, 3 since 327). A Nationalist rank adds to
   the alert level a day ([rules/scouts.md](rules/scouts.md)); any axis's rank adds Earth
-  Tech control. `act2_rank=N` (326) sets it: at revision 121, 0 fell the mothership 1.5
-  timelines sooner and 7+ almost never; at 327's prices and Alert, 3 and 5 tie, about 2
-  timelines ahead of 0 (each item's write-up).
+  Tech control. `act2_rank=N` (326) sets it (at 327's prices and Alert, 3 and 5 tie, about 2
+  timelines ahead of 0: 327's write-up).
 - **Projects:** the table's project while open (Fund waits) takes the excess, its credits
   ahead of every building's; else the objective's, past what its target needs. **Its axis's
   rank-5 project** (291: the Lunar Power Exchange, the AI Consciousness Act, the Universal
@@ -134,11 +132,12 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   strength per whole price at buy prices, the one completed least, so the fleet mixes) the
   same way, from what the objective's project doesn't still need, its credits at no less than
   `fund_share` of the credits earned a day (`ship_share=N` sets that share apart; 326's 35
-  and 65 both read worse), every completion again (fresh seeds 4211-4214:
-  see experiments/results/299_ships_quests_excess_prose/). `fleet=N` (326, bits; 12 by
+  and 65 both read worse), every completion again (299). `fleet=N` (326, bits; 12 by
   default): 2 builds each class within a third of the best once a timeline first; 4 only
   until the career has Full Roster; 8 only once it has felled the mothership. 12 read best:
   [326's write-up](../experiments/results/326_telescope_rate_and_player_pass/README.md).
+  `ship_finish` (335, on): a class already paid into is funded until done before another,
+  while what it still owes can be had.
   Excess funding stays on (the default): what its caps would cut funds open projects.
 - **Cortex:** points along the table's path; a Theorem when Axioms allow.
 - **Retires** when nothing has moved (buildings, research, projects, scores, science, Earth

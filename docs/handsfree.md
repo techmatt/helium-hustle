@@ -57,15 +57,16 @@ blanks not counted) beside it: a slightly worse set that is 20% shorter is proba
 better one. When nothing wins, the measure is the fleet against the waves: the mean wave-1
 ratio (1.0 is an even fight), waves won and how far the arrival got.
 
-**Where it stands (331, rules 126):** the shipped set (51 lines, four programs)
-destroys the mothership in 21 of 24 careers within 8 timelines at 331's `swarm_scale` 3.0
-(fresh seeds 4955-4978), median first fall timeline 4.0, none in timeline 2 (332's fresh
-4979-5002: 22, median 3.0, none in 2). Skilled, with the set's Earth Tech play since 332, fell
-it in 2 of 24 there, medium in none. It is the strongest sim
-player, so `swarm_scale` is sized against it (Matt, Dec 11: its median first fall about
-timeline 4, none in timeline 2; [rulings/battle.md](rulings/battle.md)). Its variables: `FUNNEL_DAY` (all science to Earth from that run day), `CLIMBED` (the earner's
-flag that frees the economy's `research cheapest`) and `SPACE_TIMELINE` / `SPACE_RUN`
-(Focus turns from Industry to Aerospace); `RANK` is 328's. The reads:
+**Where it stands (331, rules 126):** the shipped set (51 lines, four programs) destroys
+the mothership in 21-24 of 24 careers within 8 timelines at `swarm_scale` 3.0, none in
+timeline 2 (median first fall: 4.0 on 331's fresh seeds 4955-4978, 3.0 on 332's 4979-5002,
+5.0 on 335's 5003-5026). Skilled, with its Earth Tech play (332) and fleet funding (335),
+fell it in 7 of 24 there (wave-1 strength 604 to the set's 686; launches 100 a timeline to
+187), medium in 3. The set is the strongest sim player, so `swarm_scale` is sized against
+it (Matt, Dec 11: median first fall about timeline 4, none in 2;
+[rulings/battle.md](rulings/battle.md)). Its variables: `FUNNEL_DAY` (all science to Earth
+from that day), `CLIMBED` (the earner's flag that frees `research cheapest`) and
+`SPACE_TIMELINE` / `SPACE_RUN` (Focus turns from Industry to Aerospace); `RANK` is 328's. Reads:
 `experiments/results/331_handsfree_retune_and_skilled_fallback/`.
 
 ## The player

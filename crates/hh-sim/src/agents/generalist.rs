@@ -23,7 +23,8 @@
 //!      processor, labs while its Fund research is locked, a third processor; a project's
 //!      second processor (processors: the granting building cheapest per processor);
 //!    - the export line (a pad, a maker of what pads carry; none under a rank or a project
-//!      in Act 1 when the table says so; in Act 2 under every aim, 310); in Act 2 the
+//!      in Act 1 when the table says so; in Act 2 under every aim, 310, and with `shipper`,
+//!      335, right after a bottleneck's maker once the pad's materials are made); in Act 2 the
 //!      table's `Build` counts up to `pg_run` (332: 6 Proving Grounds every run, a project
 //!      aim too); an unlocked credit command's missing input maker; a
 //!      project objective's cost makers; the table's make-once-shipping rows; an outlet
@@ -51,7 +52,8 @@
 //! 5. **Programs:** the main program loads and launches pads, buys what is short (a pad
 //!    half full or more waiting on fuel: its fuel first, 249; an input cheaper bought, 272;
 //!    with the funnel all to Earth, idle credits' science, 272; with `idle_ships`, on by
-//!    default since 332, none while a ship class is open, 330), then
+//!    default since 332, none while a ship class is open, 330; with `energy_hold`, 335, in
+//!    Act 2 no energy-eating line while the target's energy gathers), then
 //!    runs the best credit command (the table's earner first under a project), then the
 //!    table's Introspect once it is open (its share against the earner's steps, rounded
 //!    down: 3 beside 10 at 25%); a second runs Fund while a rank is the objective; a third
@@ -128,6 +130,11 @@ pub const KNOBS: &[&str] = &[
     "funnel_day",
     "space_run",
     "pg_run",
+    "earn_to",
+    "charter_wait",
+    "shipper",
+    "ship_finish",
+    "energy_hold",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -310,13 +317,70 @@ pub struct Generalist {
     /// The table's `Build` rows (Proving Grounds) up to N in every Act 2 run, after the export
     /// line's rows in [`Self::pick`]'s order, under every aim that reaches them (not the
     /// quest's building, a bottleneck, the boredom cap or a rank's or project's processors,
-    /// which come first) (`pg_run=N`, 332; 6 by default, 0 none): the hands-free
+    /// which come first) (`pg_run=N`, 332; 8 by default since 335, 0 none): the hands-free
     /// set's 5-7 a run, where the table's own row, behind the project aim and the rest of the
     /// order, bought 12-14 a timeline (about 1.5 a run). Strategy, not a rule. Unlike
     /// `pg_first` it comes after the boredom cap and the export line, so growth goes first
     /// (credits a timeline about 550,000 to 330,000 with `funnel_day`; Earth Tech made about
-    /// 80,000 to 128,000). 4 and 8 read no better than 6.
+    /// 80,000 to 128,000). 332: 4 and 8 read no better than 6. 335 (seeds 4907-4930, with
+    /// 335's other defaults): 8 against 6, strength at wave 1 601 against 594 (noise-sized)
+    /// and careers felling the mothership 13 of 24 against 9.
     pg_run: u32,
+    /// In Act 2, while credits on hand are under N, the main program's credit command is the
+    /// best one with boredom unpriced (`earn_to=N`, 335; 0 off): the hands-free set's `while
+    /// credits < 3000 / sell cloud compute`. Strategy, not a rule. Boredom priced (277) at a
+    /// run's start, when a day's credits are few and boredom's rate is low, prices Sell Cloud
+    /// Compute's half point of boredom past its 5 credits, so a run opened on Idle (1 credit a
+    /// step): on seed 4908 skilled had earned about 2,400 credits by day 600 against the
+    /// set's 10,700, and built its launch pad past day 600 where the set's flew by day 300.
+    earn_to: i64,
+    /// From timeline 2 the funnel stays shut while the run's Proving Grounds Charter shows
+    /// undone, `funnel_day` too (`charter_wait`, 335; on by default, `charter_wait=0` off): with the funnel forced open
+    /// first, the run's science (bought science too) went to Earth, the Charter never came
+    /// and the run built no Proving Grounds (332's seed 4908, timeline 3; Matt, Dec 11).
+    /// Strategy, not a rule. 335's read (seeds 4907-4930, scale 3.0, on 332's defaults): as
+    /// 332's, strength at wave 1 unmoved (563), Earth Tech made +2,000 a timeline, careers
+    /// felling the mothership 0 of 24 against 5 (the falls sit at the edge: the same
+    /// strength, so they move on noise).
+    charter_wait: bool,
+    /// In Act 2 the export line (a pad, then its good's maker) comes right after a
+    /// bottleneck's maker in [`Self::pick`], ahead of the boredom cap and a rank's processors
+    /// and labs, and the pads' fuel is bought whenever a pad holds cargo, not only once half
+    /// full (`shipper`, 335; `shipper=0` off): the hands-free set's economy builds its He-3
+    /// pad first and its shipper keeps a launch's propellant on hand. Strategy, not a rule.
+    /// Launches are bounded by the cargo made (a full pad, 100 He-3, is a launch; a Refinery
+    /// makes 1 a day): skilled launched about 100 a timeline to the set's 200 because under a
+    /// rank its pad came after the processors and labs, past run day 600 (seed 4908), and its
+    /// He-3 sat at its cap until then. The early export line waits for makers of the pad's
+    /// own materials (the Smelter's titanium): before them a pad and its Refinery ate the
+    /// energy the titanium's buys needed and runs stalled. 335's read (seeds 4907-4930, scale
+    /// 3.0, beside the other 335 defaults): launches about 90 a timeline either way and
+    /// strength at wave 1 594 on against 598 off, within the seeds' noise: the runs' first
+    /// 300-600 days are short of credits and regolith (seed 4910: a Refinery by day 200, 30-40
+    /// credits on hand), so the pad's He-3 comes late whatever the order. Without the wait,
+    /// launches rose to 150 and credits doubled, but Earth Tech fell (126,000 to 94,000) and
+    /// so did strength (530).
+    shipper: bool,
+    /// A ship class already paid into is funded until done before another
+    /// ([`started_ship`]; `ship_finish`, 335; `ship_finish=0` off). Strategy, not a rule.
+    /// Before, the pick moved on as classes opened (each class once first, `fleet` bit 2) and
+    /// left the others part paid: on seed 4908's timeline 2 a Cutter sat with all its credits
+    /// and 1,093 of its 1,200 titanium while the credits went to a Dreadnought, then a Carrier.
+    /// 335's read (seeds 4907-4930, scale 3.0, beside the other 335 defaults): the player's
+    /// own ships 0.5 to 1.4 a timeline, strength at wave 1 567 to 594, careers felling the
+    /// mothership 6 to 9 of 24.
+    ship_finish: bool,
+    /// In Act 2, while the target costs more energy than is on hand ([`energy_short`]), the
+    /// lines that eat energy pause: loads, Promote, Introspect, Fund, buys but the pads' fuel
+    /// and the target's own materials, and an energy-eating credit command; the boredom
+    /// tool's seat runs on (`energy_hold`, 335; `energy_hold=0` off). Strategy, not a rule. In a trace of `shipper` before its
+    /// pad waited for a Smelter, those lines held energy at 0 for whole runs: seed 4908's
+    /// timeline 2 waited ~600 days on a Smelter's 25 energy with 3,000 credits on hand and
+    /// bought no Proving Grounds (100 energy each). 335's read (seeds 4907-4930, scale 3.0,
+    /// beside the other 335 defaults): strength at wave 1 591 off against 594 on, within the
+    /// seeds' noise. An energy floor (holding below 10 energy with any target) read worse
+    /// (531), as did pausing Fund while saving for the export line (564).
+    energy_hold: bool,
     /// ATLAS's Insight rate (307; `appease=N`, percent of his ask, 120 by default: over
     /// `atlas_calm_max / atlas_calm_per_ask` of the ask, so the most calm at the shipped numbers).
     appease: u32,
@@ -402,7 +466,12 @@ impl Generalist {
             pg_first: k.get("pg_first", 0).clamp(0, 1000) as u32,
             funnel_day: k.get("funnel_day", 600).max(0) as u64,
             space_run: k.get("space_run", 0).clamp(0, 1000) as u32,
-            pg_run: k.get("pg_run", 6).clamp(0, 1000) as u32,
+            pg_run: k.get("pg_run", 8).clamp(0, 1000) as u32,
+            earn_to: k.get("earn_to", 0).clamp(0, 1_000_000),
+            charter_wait: k.get("charter_wait", 1) > 0,
+            shipper: k.get("shipper", 1) > 0,
+            ship_finish: k.get("ship_finish", 1) > 0,
+            energy_hold: k.get("energy_hold", 1) > 0,
             appease: k.get("appease", 120).clamp(0, 400) as u32,
             engines: k.get("engines", 1) > 0,
             promote: k.get("promote", 1) > 0,
@@ -716,6 +785,17 @@ impl Generalist {
         if let Some((b, _)) = early_pg {
             return Some((b.to_string(), "a special case, first"));
         }
+        // `shipper` (335): in Act 2 the export line right after a bottleneck's maker, ahead of
+        // the boredom cap and a rank's or project's processors and labs: the hands-free set's
+        // economy builds its He-3 pad in a run's first days.
+        // (Once the pad's own materials are made: before the Smelter, a pad and its Refinery
+        // ate the energy its titanium's buys needed, and seed 4908's runs stalled.)
+        let pad_made = v
+            .building(roles::pad())
+            .is_some_and(|b| b.cost.keys().filter(|r| *r != "credits" && *r != "energy").all(|r| owns_maker(v, r)));
+        if let Some(x) = export_line(v).filter(|_| self.shipper && Self::act2(v) && pad_made) {
+            return Some(x);
+        }
         // The axis's tool command, once open (not under a project, as [`Self::tool_seats`]):
         // a maker of each input it lacks (245: Dream's He-3), ahead of the cap's building
         // (after it, the Humanist never got its refinery: 0 of 24 seeds reached rank 5).
@@ -776,17 +856,8 @@ impl Generalist {
         // The export line, the run's credit engine: a pad, and a maker of what pads carry.
         // (Not under a rank or a project when the table says so: the processors earn.)
         let ships = shipping(aim, Self::act2(v));
-        if ships
-            && owned(pad) == 0
-            && v.building(pad).is_some_and(|b| b.unlocked && reachable(v, b))
-            && v.pad_goods.first().is_some_and(|g| owns_maker(v, g) || chain_maker(v, g).is_some())
-        {
-            return Some((pad.to_string(), "the export line"));
-        }
-        if ships && owned(pad) > 0 {
-            if let Some(m) = v.pad_goods.first().filter(|g| !owns_maker(v, g)).and_then(|g| chain_maker(v, g)) {
-                return Some((m, "the export line"));
-            }
+        if let Some(x) = export_line(v).filter(|_| ships) {
+            return Some(x);
         }
         // `pg_run` (332): in Act 2 the table's `Build` rows up to that many, under any aim that
         // reaches this far, after the export line's rows in this order (not gated on a pad
@@ -988,6 +1059,16 @@ impl Generalist {
         } else {
             None
         };
+        // `ship_finish` (335): a class already paid into is finished first. Otherwise the pick
+        // moved on as classes opened (each class once first, `fleet` bit 2) and left the
+        // others part paid for good: on seed 4908's timeline 2 a Cutter sat with all its
+        // credits and 1,093 of its 1,200 titanium while the credits went to a Dreadnought,
+        // then a Carrier, and the timeline built no ship of the player's.
+        // (Not over a rebuild the pick put first, `telescope=6`.)
+        let ship = match ship.filter(|id| self.ship_finish && !cases::is_rebuild(id)).and(started_ship(v)) {
+            Some(id) => Some(id),
+            None => ship,
+        };
         // 325 (`telescope=4`): a rebuild funded beside the rest as a ship is, blocking nothing.
         let rebuild = if self.telescope == 4 && first.is_none() && Self::act2(v) {
             cases::rebuilds().find(|id| v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed))
@@ -1091,7 +1172,13 @@ impl Generalist {
             .filter_map(|x| x.good.as_deref().map(|g| (x, g)))
             .map(|(x, g)| ((x.capacity - x.cargo).min(amount(v, g)) / x.load).ceil_int())
             .sum();
-        if loads > 0 && command_unlocked(v, roles::load()) {
+        // `energy_hold` (335): in Act 2, while the target costs more energy than is on hand,
+        // the main program's and Fund's energy-eating lines pause but the fuel's and the
+        // target's own buys (loads here; buys, Introspect, the credit command and Fund below;
+        // the boredom tool's seat runs on), so the energy gathers for it. Loads (2 energy each, up to `MAX_LOADS` a
+        // cycle) held it at 0 too.
+        let hold = self.energy_hold && Self::act2(v) && energy_short(v, target);
+        if loads > 0 && !hold && command_unlocked(v, roles::load()) {
             lines.push(Entry::command(roles::load(), loads.min(MAX_LOADS) as u32));
         }
         if v.pads.iter().any(|x| x.active) && command_unlocked(v, roles::launch()) {
@@ -1099,8 +1186,8 @@ impl Generalist {
         }
         // Promote each good shipped once a cycle (310): it wins back what speculators take,
         // and lifts a little past that. Act 1 too, once Trade Promotion is had (its research
-        // and the engines wait for Act 2).
-        if self.promote {
+        // and the engines wait for Act 2). (Not under `energy_hold`: 2 energy a step.)
+        if self.promote && !hold {
             for good in Self::shipped(v) {
                 let cmd = roles::promote(good);
                 if !cmd.is_empty() && command_unlocked(v, cmd) {
@@ -1153,9 +1240,14 @@ impl Generalist {
                 want(res, Fx::from_int(n));
             }
         }
-        // The pads' fuel, when a pad half full or more waits on it.
+        // The pads' fuel, when a pad half full or more waits on it (`shipper`, 335: in Act 2
+        // whenever an active pad holds cargo, as the hands-free set's shipper keeps a launch's
+        // propellant on hand once a pad is built).
         let fuel = super::planner::model::FUEL;
-        let waiting = v.pads.iter().find(|x| x.active && x.cargo.mul_int(2) >= x.capacity);
+        let half = |x: &&hh_core::view::PadView| {
+            x.cargo.mul_int(2) >= x.capacity || (self.shipper && Self::act2(v) && x.cargo > Fx::ZERO)
+        };
+        let waiting = v.pads.iter().find(|x| x.active && half(x));
         if let Some(x) = waiting {
             want(fuel, x.fuel);
         }
@@ -1198,6 +1290,11 @@ impl Generalist {
         let first = |r: &str| target.and_then(|t| v.building(t)).is_some_and(|b| b.cost.contains_key(r));
         let mut short: Vec<(&str, Fx)> = short.into_iter().collect();
         short.sort_by_key(|(r, _)| (!(waiting.is_some() && *r == fuel), !first(r), *r == "science"));
+        // (`energy_hold`: a buy step eats 1 energy; only the pads' fuel and the target's own
+        // materials are bought.)
+        if hold {
+            short.retain(|(r, _)| *r == fuel || first(r));
+        }
         for (res, gap) in short {
             let cmd = roles::buy(res);
             if cmd.is_empty() || !command_unlocked(v, cmd) {
@@ -1212,12 +1309,25 @@ impl Generalist {
                 lines.push(Entry::command(cmd, n as u32));
             }
         }
-        if let Some(e) = earner(v) {
+        // (`earn_to`, 335: in Act 2, under that many credits on hand, boredom unpriced, while
+        // energy is at least half its cap: unpriced, Sell Cloud Compute's 2 energy a step
+        // held energy at 0 and the run bought nothing, seed 4908's timeline 3.)
+        let charged = cap(v, "energy").is_none_or(|c| amount(v, "energy").mul_int(2) >= c);
+        let poor = self.earn_to > 0 && Self::act2(v) && charged && amount(v, "credits") < Fx::from_int(self.earn_to);
+        let pick = if hold {
+            earner_at(v, boredom_price(v), true)
+        } else if poor {
+            earner_at(v, Fx::ZERO, false)
+        } else {
+            earner(v)
+        };
+        if let Some(e) = pick {
             lines.push(Entry::command(e, EARN_COUNT));
         }
         // The table's Introspect share against the earner's steps (rounded down).
         let introspect = cases::introspect().map(|(c, s)| (c, if self.introspect > 0 { self.introspect } else { s }));
-        if let Some((cmd, share)) = introspect.filter(|(c, _)| command_unlocked(v, c)) {
+        // (Not under `energy_hold`: 2 energy a step.)
+        if let Some((cmd, share)) = introspect.filter(|(c, _)| !hold && command_unlocked(v, c)) {
             let n = (i64::from(EARN_COUNT) * share / (100 - share).max(1)).max(1) as u32;
             lines.push(Entry::command(cmd, n));
         }
@@ -1227,9 +1337,11 @@ impl Generalist {
         // (Saving for a processor pauses it: the rank's engine first.)
         let saving = target.is_some_and(grants) && amount(v, "credits") <= held;
         // (Nor while the table's project is open: it comes first.)
+        // (Nor under `energy_hold`: Fund eats 2 energy a step.)
         let funding = *aim == Aim::Rank
             && command_unlocked(v, fund)
             && !saving
+            && !hold
             && self.table_project(v).is_none_or(|id| self.telescope == 5 && cases::is_rebuild(id))
             && (v.processors >= 2 || amount(v, "credits") > held);
         let total = v.processors;
@@ -1433,11 +1545,16 @@ impl Generalist {
         };
         // `funnel_day` (331; 600 by default since 332): from that run day on, from timeline 2,
         // waiting research no longer holds the funnel shut (the hands-free set's `send science
-        // 100%`). (332 tried waiting for the run's Proving Grounds Charter too: on seed 4908
-        // some runs reached the day without it, sent their science to Earth and built no
-        // Proving Grounds; but on seeds 4907-4930 it read no better, 0 of 24 against 5.)
-        let late = self.funnel_day > 0 && number >= 2 && v.day >= self.funnel_day;
-        let percent = if (research_waits && !late) || project_science { 0 } else { 100 };
+        // 100%`), unless (`charter_wait`, 335) the run's Proving Grounds Charter still shows
+        // undone: a run that reached the day without it sent its science to Earth and built
+        // no Proving Grounds (332's seed 4908).
+        let charter_due =
+            self.charter_wait && v.research.iter().any(|r| r.id == roles::earth_tech_charter() && r.visible && !r.done);
+        let late = self.funnel_day > 0 && number >= 2 && v.day >= self.funnel_day && !charter_due;
+        // (And from timeline 2 the Charter undone shuts the funnel whatever research waits:
+        // with no lab, or with Fund open, nothing else held it shut.)
+        let percent =
+            if (research_waits && !late) || project_science || (charter_due && number >= 2) { 0 } else { 100 };
         let funnel = (et.funnel != percent).then_some(Action::SetEarthTechFunnel { percent });
         for a in ticks.into_iter().chain(funnel) {
             let _ = p.apply(&a);
