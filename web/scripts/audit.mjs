@@ -223,7 +223,9 @@ export const AUDIT = `(() => {
     const a = d.getBoundingClientRect();
     const range = document.createRange();
     range.selectNodeContents(name);
-    for (const r of range.getClientRects()) if (r.width && a.left < r.right - 0.5 && a.right > r.left + 0.5 && a.top < r.bottom - 0.5 && a.bottom > r.top + 0.5) { out.push({ kind: 'hidden', what: 'a dot over the tile name: ' + label(d.parentElement) }); break; }
+    // Text cut by the name's ellipsis still has rects past its box (341): clip to the box.
+    const nb = name.getBoundingClientRect();
+    for (const r of range.getClientRects()) if (r.width && a.left < Math.min(r.right, nb.right) - 0.5 && a.right > Math.max(r.left, nb.left) + 0.5 && a.top < r.bottom - 0.5 && a.bottom > r.top + 0.5) { out.push({ kind: 'hidden', what: 'a dot over the tile name: ' + label(d.parentElement) }); break; }
   }
   // A takeover's strip dated unlike the status bar under it (292: "Year 1, day 32" over
   // "2120, day 32").

@@ -1,8 +1,9 @@
 // The battle summary after an arrival wave (273): each side's combined strength as the
 // wave began, the multipliers behind it and, for a loss, the likely cause. The engine
 // computes every number (hh-core `view::battle_summary`); this only words them. The lines
-// on what built the fleet come from the swarm view of the battle's day (`behind`): the live
-// one after a wave beaten, the fallen timeline's last day behind a fall.
+// on what built the fleet come from the swarm view of the battle's day (`behind`): the one
+// kept as a beaten wave came (`waveBehind`, 341: the calendar runs on beneath it), the
+// fallen timeline's last day behind a fall.
 // Spec: docs/ui/battle-summary.md.
 
 import type { BattleSummary, Fx, Part, SwarmView, WaveFight } from '../engine';
@@ -19,7 +20,8 @@ const same = (x: BattleSummary, f: WaveFight) => x.wave === f.wave && x.day === 
  * timeline's last day kept as the backdrop). */
 export function summaryFor(s: Store, fight: WaveFight): { summary: BattleSummary | null; behind: SwarmView | null } {
   const live = s.view.swarm?.battle.summaries.find((x) => same(x, fight));
-  if (live && !s.fall) return { summary: live, behind: s.view.swarm ?? null };
+  // The swarm view kept as the wave came (341): the calendar runs on under a beaten wave.
+  if (live && !s.fall) return { summary: live, behind: (s.wave && same(live, s.wave) ? s.waveBehind : null) ?? s.view.swarm ?? null };
   const ended = s.fall?.summary.battle_summaries?.find((x) => same(x, fight)) ?? null;
   return { summary: ended, behind: s.backdrop?.swarm ?? null };
 }

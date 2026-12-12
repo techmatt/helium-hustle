@@ -910,7 +910,9 @@ fn reward_sentence(reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<
         }
         ProjectReward::Ship { ship } => {
             let name = crate::battle::shipped().cfg.ship(ship).map_or(ship.as_str(), |s| s.name.as_str());
-            format!("A {name} joins Earth's fleet.")
+            // "An Ark", "An AEGIS" (341: "A Ark").
+            let a = if name.starts_with(['A', 'E', 'I', 'O', 'U']) { "An" } else { "A" };
+            format!("{a} {name} joins Earth's fleet.")
         }
     })
 }

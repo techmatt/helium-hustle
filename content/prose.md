@@ -3120,6 +3120,10 @@ Unarmed ships of the swarm, watching Earth and learning how humanity fights.
 
 The fleet fights alone; the base works on.
 
+### `panels:arrival.fights_alone_fall.text` d340c132
+
+The fleet fights alone; the base waits.
+
 ### `panels:space.no_scout.text` 45fecbcb
 
 No scout has come this timeline.

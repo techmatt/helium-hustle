@@ -3077,10 +3077,20 @@ button.go:hover:not(:disabled) {
   color: var(--neg);
 }
 /* 340: the right column is narrow, its editors wrap: the slot takes its text's width (up to
-   half the row, then the ellipsis), so a "have N" or "locked" is not cut to nothing. */
+   half the row, then the ellipsis), so a "have N" or "locked" is not cut to nothing. 341: but
+   never at the editors' cost: a row that can fail keeps a slot of 3.5em whatever it says (no
+   basis of its own: it grows into what the editors leave), so "have 1" turning "needs 9" no
+   longer wraps the editors (a Build row was 33 px, then 55). A command row's name never
+   wraps (its ellipsis), so its reason keeps its own width and cuts the name instead. */
 .lines:not(.block-lines) .line-main > .line-status {
   flex: 0 0 auto;
   max-width: 50%;
+}
+.lines:not(.block-lines) .line.logic .line-main > .line-status {
+  flex: 1 1 0;
+}
+.lines:not(.block-lines) .line.logic:not([data-op='if'], [data-op='while'], [data-op='else'], [data-op='note']) .line-main > .line-status {
+  min-width: 3.5em;
 }
 .line-status.locked,
 .line-status.over-cap {

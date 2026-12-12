@@ -58,6 +58,9 @@ fn every_project_effect_reads_as_a_sentence() {
         said("blueprint_archive")
     );
     assert_eq!(said("earth_grid_expansion"), ["Buy Power costs 50% less.", "Opens the Microwave Receiver building."]);
+    // 341: "A Ark" and "A AEGIS" read with their article.
+    assert_eq!(said("ship_ark"), ["An Ark joins Earth's fleet."]);
+    assert_eq!(said("ship_picket"), ["A Picket joins Earth's fleet."]);
 }
 
 /// Matt's examples: the Meditation Garden, Precision Lithography, Grid Recalibration, the

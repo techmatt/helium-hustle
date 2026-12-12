@@ -5,6 +5,7 @@
 
 import { engine, type Action, type AutopilotTarget } from './engine';
 import { act, jumpAhead, pilotStatus, runAutopilot, stopAutopilot, store } from './store';
+import { flockFrame } from './ui/flock/world';
 
 /** The autopilot's budget in days. */
 const PILOT_BUDGET = 500_000;
@@ -32,6 +33,8 @@ export function installDebugHook(): void {
     /** The engine's `swarm` view now (read only; 241's screenshot script waits on it). */
     swarm: () => store.view?.swarm ?? null,
     /** What holds or shows now (read only; 338's check: an arrival wave holds no clock). */
+    /** The arrival picture's last framed frame (341): craft drawn, those outside the canvas. */
+    flock: () => flockFrame(),
     screens: () => ({ speed: store.speed, pages: store.storyPages.length, summary: !!store.summary, fall: store.fall?.phase ?? null, wave: store.wave?.wave ?? null }),
   };
 }

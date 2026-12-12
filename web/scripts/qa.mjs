@@ -49,7 +49,8 @@
 //              debug scenario's start, the ending, the first panel after Story and opening
 //              or closing the Cortex, print
 //              tagged `known` and don't count toward the exit code)
-//   memory     JS heap growth over a pass past HEAP_GROWTH_MB (before the autopilot's
+//   memory     JS heap growth over a pass past HEAP_GROWTH_MB (its floor over the last
+//              samples against the first, 341: the collector's peaks aren't growth; before the autopilot's
 //              Everything; past HEAP_ENDED_MB with its finished career), a save over 2 MB
 //   ending     the pass never reached the ending (it stopped, or the autopilot fell short):
 //              its summary line says NEVER REACHED THE ENDING, report.json `ended: false`;
@@ -78,8 +79,10 @@
 //              gaps over ~5 s past its first 500 ms, whose worst is tagged known; a resize
 //              mid-fight); 329: program variables (odd numbers in the panel, a header line,
 //              the first Blocks switch's time, Text to Blocks and back) and a fall with no fleet
-//              (the status bar's year behind it, the summary's wave line); only: that phase
-//              alone, a fresh page per pass (QA.md)
+//              (the status bar's year behind it, the summary's wave line); 341: program rows'
+//              height through their statuses (Blocks and the right column), the battle's
+//              follow camera (craft off the canvas) and a fall's "base waits" line; only: that
+//              phase alone, a fresh page per pass (QA.md)
 //   HH_PACE    <seconds>: instead, a first visit left at 1x that long (story pages turned every 10 s), a shot every 15 s
 //              (`<out>/pace/`)
 //   HH_AUTOPLAY with HH_LONG, skilled|medium|casual: the live autoplayer plays that career (cheats
@@ -1258,6 +1261,42 @@ async function pass(seed, width, theme, others = []) {
     // (329) Program variables (328): numbers typed oddly into the panel take (no raw JSON
     // notice), a program with a header line and its variables reads with no red line, the
     // first switch to Blocks mode is quick (the font warm-up), the text survives Blocks and back.
+    // 341: program rows keep their height through their status (334, 340's ruling), in
+    // Blocks and the right column: build lines flip "have N" / "needs …" as credits and
+    // circuits come and go, each row's height sampled every 250 ms for 8 s at 3x.
+    await step('rows', 90_000, async () => {
+      if (!(await exists('[data-testid="calendar-year"]'))) await toAct2();
+      await clear();
+      await panel('programs');
+      if (!(await exists('[data-testid="text-editor"]'))) await click('[data-testid="mode-text"]', 'Text mode');
+      await waitFor(`!!document.querySelector('[data-testid="text-editor-area"]')`, 'the text editor', 3000);
+      await setValue('[data-testid="text-editor-area"]', ['build solar panel', 'buy power', 'load pads all', 'launch pads all', 'build data center', 'nonsense line', 'sell cloud compute'].join('\n') + '\n');
+      await sleep(400);
+      if (await evaluate(`!document.querySelector('[data-testid="text-editor-apply"]')?.disabled`)) await click('[data-testid="text-editor-apply"]', 'Apply');
+      await click('[data-testid="mode-blocks"]', 'Blocks mode');
+      await sleep(300);
+      const sample = async (list) => {
+        await evaluate(`(() => { window.__rows = {}; window.__ri = setInterval(() => {
+          for (const li of document.querySelectorAll(${JSON.stringify(list)} + ' li[data-line]')) {
+            const h = Math.round(li.getBoundingClientRect().height); if (!h) continue;
+            const s = (li.querySelector('.line-status')?.textContent ?? '').trim();
+            ((window.__rows[li.dataset.line] ??= {})[h] ??= []).push(s); } }, 250); })()`);
+        await speed(3);
+        for (let i = 0; i < 4; i++) {
+          await sleep(2000);
+          await evaluate(`window.hhDebug.cheat({ kind: 'grant', resource: ${JSON.stringify(['credits', 'circuits'])}[${i % 2}], amount: '400' })`);
+        }
+        await speed(0);
+        const rows = await evaluate(`(() => { clearInterval(window.__ri); return Object.entries(window.__rows).map(([k, r]) => [Number(k) + 1, Object.entries(r).map(([h, s]) => h + ' px "' + [...new Set(s)].join('", "') + '"')]); })()`);
+        for (const [line, hs] of rows) if (hs.length > 1) note('overflow', `program line ${line} (${list === '.block-lines' ? 'Blocks' : 'the right column'}) changes height with its status: ${hs.join(' / ')}`);
+      };
+      await sample('.block-lines');
+      await capture('new-rows-blocks');
+      await key('Escape', 'Escape');
+      await sample('.lines:not(.block-lines)');
+      await capture('new-rows-right');
+    });
+
     await step('variables', 90_000, async () => {
       if (!(await exists('[data-testid="calendar-year"]'))) await toAct2();
       await clear();
@@ -1345,18 +1384,25 @@ async function pass(seed, width, theme, others = []) {
       await sleep(Math.max(0, t0 + 500 - Date.now()));
       const opening = await evaluate(`(() => { const g = window.__qaFrames; const w = g ? g.worst : 0; if (g) g.worst = 0; return w; })()`);
       if (opening > FRAME_MS) note('frame', `a ${Math.round(opening)} ms frame gap as the arrival battle opens`, 'the battle opening, 322');
-      // Frame gaps over ~5 s of the fight, from requestAnimationFrame.
+      // Frame gaps over ~5 s of the fight, from requestAnimationFrame; with them (341) the
+      // follow camera's framing every 200 ms (`hhDebug.flock()`: craft outside the canvas).
       const gaps = async (ms) => {
-        await evaluate(`(() => { window.__nf = []; window.__nfOn = true; let last = 0;
+        await evaluate(`(() => { window.__nf = []; window.__nfOn = true; let last = 0; window.__nfOut = 0;
           const f = (t) => { if (!window.__nfOn) return; if (last) window.__nf.push(t - last); last = t; requestAnimationFrame(f); };
-          requestAnimationFrame(f); })()`);
+          requestAnimationFrame(f);
+          window.__nfI = setInterval(() => { const x = window.hhDebug.flock?.(); if (x && x.craft) window.__nfOut = Math.max(window.__nfOut, x.outside / x.craft); }, 200); })()`);
         await sleep(ms);
-        const g = await evaluate(`(() => { window.__nfOn = false; return window.__nf; })()`);
-        return { n: g.length, max: Math.max(0, ...g), over: g.filter((x) => x > FRAME_MS).length };
+        const g = await evaluate(`(() => { window.__nfOn = false; clearInterval(window.__nfI); return { g: window.__nf, out: window.__nfOut }; })()`);
+        return { n: g.g.length, max: Math.max(0, ...g.g), over: g.g.filter((x) => x > FRAME_MS).length, out: g.out };
       };
       const f1 = await gaps(5000);
       if (f1.over) note('frame', `the arrival battle: ${f1.over} frame gaps over ${FRAME_MS} ms in 5 s (worst ${Math.round(f1.max)} ms, ${f1.n} frames)`);
       if (f1.n < 50) note('frame', `the arrival battle: ${f1.n} frames in 5 s`);
+      if (f1.out > 0.02) note('hidden', `the arrival battle: the follow camera left ${Math.round(f1.out * 100)}% of the craft off the canvas`);
+      // A timeline's last wave holds the clock: its line beside Skip says the base waits (341).
+      const alone = await evaluate(`document.querySelector('[data-testid="battle-fights-alone"]')?.textContent ?? ''`);
+      const ending = await evaluate(`window.hhDebug.screens().fall !== null`);
+      if (ending && !/waits/.test(alone)) note('text', `a fall's battle says "${alone}" while the clock is held`);
       await resetFrames();
       await capture('new-battle-5s');
       // The other width mid-fight and back (captureAt drops the resize's own gap).
@@ -1364,12 +1410,18 @@ async function pass(seed, width, theme, others = []) {
       await captureAt({ width: other, dir, shots }, `${String(moment).padStart(3, '0')}-new-battle-at-${other}.png`, `new-battle-at-${other}`);
       const f2 = await gaps(2000);
       if (f2.over) note('frame', `the arrival battle after a resize to ${other} and back: worst ${Math.round(f2.max)} ms`);
+      if (f2.out > 0.02) note('hidden', `the arrival battle after a resize: the follow camera left ${Math.round(f2.out * 100)}% of the craft off the canvas`);
       await resetFrames();
       await capture('new-battle-resized-back');
       // Its end by Skip (338: a wave plays at one watchable speed), the summary shot, every
       // screen after it cleared (each later wave skipped too).
       const fastest = () => evaluate(`document.querySelector('[data-testid="battle-skip"]')?.click()`);
       await fastest();
+      // Skip plays the rest of the wave in one step (338's skip_to: ~0.3 s): its frame is
+      // read apart, tagged known (docs/qa-wont-fix.md, 341).
+      await sleep(800);
+      const skipped = await evaluate(`(() => { const g = window.__qaFrames; const w = g ? g.worst : 0; if (g) g.worst = 0; return w; })()`);
+      if (skipped > FRAME_MS) note('frame', `a ${Math.round(skipped)} ms frame gap as Skip ends the arrival battle`, "Skip's one step, 341");
       await clear({
         arrivalMs: 150000,
         on: async (kind, d) => {
@@ -2186,7 +2238,11 @@ async function pass(seed, width, theme, others = []) {
     note('console', `the pass stopped: ${String(e).slice(0, 300)}`);
     await capture('failure').catch(() => {});
   }
-  const grown = (Math.max(...heap.slice(0, heapBeforeEnd)) - heap[0]) / 1e6;
+  // The heap's floor late in the pass over its floor early (341): a leak lifts the floor,
+  // the collector's sawtooth only the peaks (seed 13 ran 3.6 to 44 MB and back to ~15).
+  const before = heap.slice(0, heapBeforeEnd);
+  const span = Math.max(1, Math.min(20, Math.floor(before.length / 4)));
+  const grown = (Math.min(...before.slice(-span)) - Math.min(...before.slice(0, span))) / 1e6;
   if (grown > HEAP_GROWTH_MB) note('memory', `JS heap grew ${grown.toFixed(1)} MB over the pass`);
   const grownEnded = (Math.max(...heap) - heap[0]) / 1e6;
   if (grownEnded > HEAP_ENDED_MB) note('memory', `JS heap grew ${grownEnded.toFixed(1)} MB with the finished career`);

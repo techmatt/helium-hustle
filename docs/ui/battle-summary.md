@@ -29,7 +29,8 @@ view (`swarm.battle.summaries`) and the ended timeline's (`saga.last_end.battle_
   threat (when not 1, "Wave strength (threat) ×m", 281), the waves' `swarm_scale` (327; when not
   1, "The swarm's own strength ×m": both count in the units' line, 329) and the intel rank's
   strength. The built-the-fleet lines come from the battle day's swarm
-  view: the live one after a wave beaten, the fallen timeline's last day behind a fall.
+  view: after a wave beaten, the one kept as its battle came (the calendar runs on beneath it,
+  338; after a reload the live one), the fallen timeline's last day behind a fall.
 - **A loss's likely cause, the largest gap.** The strength ratio splits into four factors
   whose product it is: numbers (the ships' strength at full hull over the wave's units'),
   hull carried in, combat strength over the swarm's, and the wave's own units over them with

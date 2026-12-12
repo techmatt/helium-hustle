@@ -247,6 +247,12 @@ export const SIDE = {
 };
 const side = (human: boolean) => (human ? SIDE.human : SIDE.swarm);
 
+/** The last framed picture's craft count and those outside the canvas (341; read by
+ * `hhDebug.flock()` for the browser checks, display only). */
+export type FlockFrame = { craft: number; outside: number; scale: number; w: number; h: number; t: number };
+let lastFrame: FlockFrame | null = null;
+export const flockFrame = (): FlockFrame | null => lastFrame;
+
 export class World {
   groups = new Map<number, Group>();
   parts: Part[] = [];
@@ -882,25 +888,39 @@ export class World {
     // held frame): it frames Earth and every craft, eased, so it breathes with the fight.
     const r0 = FIELD.earth_radius * 1.6;
     let [x0, x1, y0, y1] = [-r0, r0, -r0, r0];
-    for (const g of this.groups.values())
-      for (const c of g.craft) {
+    // The biggest sprite's half size on screen (px): sprites keep their screen size, so the
+    // frame's margin is in pixels (341: a Resonator at the edge was cut).
+    let half = 0;
+    for (const g of this.groups.values()) {
+      if (g.craft.length) half = Math.max(half, g.size / 2);
+      for (const c of g.all()) {
         x0 = Math.min(x0, c.x);
         x1 = Math.max(x1, c.x);
         y0 = Math.min(y0, c.y);
         y1 = Math.max(y1, c.y);
       }
+    }
     const pad = 70;
     const tx = (x0 + x1) / 2;
     const ty = (y0 + y1) / 2;
-    const tScale = clamp(Math.min(w / (x1 - x0 + pad * 2), h / (y1 - y0 + pad * 2)), Math.max(1, Math.min(w, h)) / 2200, Math.max(1, Math.min(w, h)) / 700);
+    const least = Math.max(1, Math.min(w, h)) / 2200;
+    const tScale = clamp(Math.min(w / (x1 - x0 + pad * 2), h / (y1 - y0 + pad * 2)), least, Math.max(1, Math.min(w, h)) / 700);
     const now = performance.now();
     const k = this.lastDraw ? clamp((now - this.lastDraw) / 1000, 0, 0.1) : 1;
     this.lastDraw = now;
     const snap = k >= 1;
-    // Out quickly (nothing leaves the frame), in slowly.
+    // Out quickly, in slowly.
     this.scale = snap ? tScale : this.scale + (tScale - this.scale) * clamp(k * (tScale < this.scale ? 3 : 0.7), 0, 1);
     this.camX = snap ? tx : this.camX + (tx - this.camX) * clamp(k * 1.5, 0, 1);
     this.camY = snap ? ty : this.camY + (ty - this.camY) * clamp(k * 1.5, 0, 1);
+    // Nothing leaves the frame (341: a wave warping in at the edge was 75% off the canvas for
+    // ~1.5 s while the zoom eased out): never closer than keeps every craft, its sprite and a
+    // margin inside the canvas around the eased center.
+    const m = half + 8;
+    const dx = Math.max(x1 - this.camX, this.camX - x0, 1);
+    const dy = Math.max(y1 - this.camY, this.camY - y0, 1);
+    const fit = Math.min((w / 2 - m) / dx, (h / 2 - m) / dy);
+    if (fit > 0 && this.scale > fit) this.scale = Math.max(fit, least);
     drawBackdrop(ctx, w + left, h);
     const S = this.scale;
     ctx.save();
@@ -935,6 +955,18 @@ export class World {
     if (moon) ctx.drawImage(moon, mx - mr, my - mr, mr * 2, mr * 2);
     this.layers(ctx);
     ctx.restore();
+    // 341: what the camera framed, for the browser checks (`hhDebug.flock()`): craft drawn
+    // and how many sit outside the canvas (a ship's center past the edge).
+    let craft = 0;
+    let outside = 0;
+    for (const g of this.groups.values())
+      for (const c of g.all()) {
+        craft++;
+        const sx = left + w / 2 + (c.x - this.camX) * S;
+        const sy = h / 2 + (c.y - this.camY) * S;
+        if (sx < left || sx > left + w || sy < 0 || sy > h) outside++;
+      }
+    lastFrame = { craft, outside, scale: S, w, h, t: this.t };
   }
 
   /** The flocks, their fire and the particles, in field units under the current transform. */

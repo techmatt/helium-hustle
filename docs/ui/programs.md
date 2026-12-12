@@ -55,6 +55,8 @@ amber) and its reason is a compact slot on the row's own line, cut short with an
 build's "have N" slot becomes "needs <icon> 154", a command's name is followed by
 "· needs <icon> 154", an unparsed line says "not valid here", a locked one "locked". The full
 message ("needed 154 Credits, had 100", the engine's lock reason) is in the row's hover.
+In the narrow right column the slot keeps 3.5em on every row that can fail, and a longer
+reason gives way before the editors do, so they wrap the same whatever it says (341).
 
 **Over the cap.** When the need passes that resource's storage cap (the view's `need` and
 `cap`, compared for display: `programEdit.ts`, `capUnderNeed`), waiting never meets it: the

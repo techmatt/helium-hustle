@@ -515,6 +515,7 @@ function Battle({ s }: { s: Store }) {
       fight={fight}
       onDone={arrivalBattleDone}
       auto={clickingThrough()}
+      ending
       embedded
       {...summaryFor(s, fight)}
     />

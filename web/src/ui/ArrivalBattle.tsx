@@ -18,8 +18,9 @@ import { World } from './flock/world';
  * (Matt, Dec 11), with Skip. */
 export const WATCH_SPEED = 1;
 
-/** The battle's Skip button and its "fights alone" line, in both layouts. */
-function WatchControls({ skip }: { skip: (() => void) | null }) {
+/** The battle's Skip button and its "fights alone" line, in both layouts: a timeline's last
+ * wave (the fall's fight) holds the clock, so its line says the base waits (341). */
+function WatchControls({ skip, ending }: { skip: (() => void) | null; ending: boolean }) {
   return (
     <>
       {skip && (
@@ -27,8 +28,8 @@ function WatchControls({ skip }: { skip: (() => void) | null }) {
           Skip
         </button>
       )}
-      <span class="muted small">
-        <PanelLine id="arrival.fights_alone" />
+      <span class="muted small" data-testid="battle-fights-alone">
+        <PanelLine id={ending ? 'arrival.fights_alone_fall' : 'arrival.fights_alone'} />
       </span>
     </>
   );
@@ -49,6 +50,7 @@ export function ArrivalBattle({
   summary = null,
   behind = null,
   held = false,
+  ending = false,
 }: {
   year: number;
   fight: WaveFight;
@@ -62,6 +64,8 @@ export function ArrivalBattle({
   behind?: SwarmView | null;
   /** A story page is over it (338): the wave waits for it, unseen fighting none. */
   held?: boolean;
+  /** A timeline's last wave (a fall, or the Resonator destroyed): the clock is held. */
+  ending?: boolean;
 }) {
   const start = fight.start;
   const [, setFrame] = useState(0);
@@ -162,8 +166,10 @@ export function ArrivalBattle({
     const shipsLeft = total(ours);
     // The wave's whole size from its first tick (its units enter staggered), less those destroyed.
     const swarmLeft = f ? Math.max(0, f.wave_size - f.wave_killed) : 0;
-    // An endless wave cleared, its next coming (timeline 1): the field is empty a while.
-    const regroup = f && !f.outcome && f.cleared && f.next_wave_at !== null ? Math.max(0, (f.next_wave_at - f.tick) / TICKS_PER_SECOND) : null;
+    // An endless wave cleared, its next coming (timeline 1): the field is empty a while. Not
+    // the opening's lead-in, before any wave came (341: "Regrouping · back in 0 s" at every
+    // wave's start, and all the while a story page held it).
+    const regroup = f && !f.outcome && f.cleared && f.wave_size > 0 && f.next_wave_at !== null ? Math.max(0, (f.next_wave_at - f.tick) / TICKS_PER_SECOND) : null;
     return (
       <div class="space space-battle" data-testid="arrival-battle">
         <div class="space-strip" data-testid="battle-strip">
@@ -191,7 +197,8 @@ export function ArrivalBattle({
                   Regrouping
                   <span class="space-card-unit" data-testid="battle-regroup">
                     {' '}
-                    · back in {regroup.toFixed(0)} s
+                    · back in {regroup.toFixed(0)}
+                    {' '}s
                   </span>
                 </>
               ) : f && f.wave_size > 0 ? (
@@ -242,7 +249,7 @@ export function ArrivalBattle({
               )}
             </div>
           </div>
-          <WatchControls skip={f?.outcome ? null : skip} />
+          <WatchControls skip={f?.outcome ? null : skip} ending={ending} />
           {!f?.outcome && (
             <button type="button" class="primary" data-testid="arrival-continue" disabled>
               {regroup !== null ? 'Regrouping…' : 'Fighting…'}
@@ -284,7 +291,7 @@ export function ArrivalBattle({
         <h2>
           {year}: {fight.wave === 1 ? 'the swarm arrives' : `wave ${fight.wave}`}
         </h2>
-        <WatchControls skip={f?.outcome ? null : skip} />
+        <WatchControls skip={f?.outcome ? null : skip} ending={ending} />
         <button type="button" class="primary" data-testid="arrival-continue" disabled={!f?.outcome} onClick={onDone}>
           Continue
         </button>

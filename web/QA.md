@@ -71,11 +71,20 @@ Per pass:
   back; its end at 4x); variables (329: ".5" and "1e3" added in the panel, a program with a
   header line and the panel's names in Text with no red line, its body unchanged through Blocks
   and back, the first switch to Blocks over 250 ms a *frame* finding); the fall (329: the
-  status bar's year the arrival's, the summary's wave line never "0 waves").
+  status bar's year the arrival's, the summary's wave line never "0 waves"); 341: program
+  rows (*rows*: each Blocks and right-column row's height sampled as build lines flip "have
+  N" / "needs …", any change an *overflow* finding), the battle's follow camera (over 2% of
+  the craft off the canvas, read from `hhDebug.flock()`, a *hidden* finding), a fall's line
+  beside Skip ("the base waits"), and Skip's one-step frame read apart, tagged known.
   `HH_URL=… HH_NEW=only HH_SEEDS=11 HH_WIDTHS=1280 npm run qa`. Two one-off scripts beside
   it, kept in `experiments/results/329_bug_hunt/`: `hunt.mjs` (the fall, the Alert card,
   variables, 322's deferred rows, shots per width and theme) and `frames.mjs` (a slow frame's
-  long-animation-frame breakdown; `HH_ONLY=G` times each glyph's first draw).
+  long-animation-frame breakdown; `HH_ONLY=G` times each glyph's first draw). 341's
+  `experiments/results/341_bug_hunt/hunt.mjs` (`HH_WIDTH`, `HH_THEME`, `HH_ONLY` A-D, ~2.5
+  min) drives 330-340: a fall's wave as flocks (the camera's framing, frames, a resize and a
+  reload mid-wave, Skip mashed), timeline 2's waves 1 and 2 won and the hull carried between
+  them, Programs' rows through their statuses in both lists and the instruction filter, and
+  the project cards with the Ships group.
 - **At run 1's end and in every debug scenario** (each played, its panels audited): every
   breakdown opened; scenario-specific probes (`late_unlocks`: a pad's good switched, Recent
   Activity's unread count, an Events popup; `everything`: the takeovers, a program in every

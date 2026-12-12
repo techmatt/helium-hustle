@@ -29,6 +29,7 @@ import {
   type SideQuestView,
   type Stamped,
   type StoryView,
+  type SwarmView,
   type View,
   type WaveFight,
 } from './engine';
@@ -112,8 +113,12 @@ export interface Store {
   /** A fall being shown (216): its battle, its story, then its timeline summary. */
   fall: Fall | null;
   /** An arrival wave Earth's fleet beat (232) being replayed. It holds no clock (338: the
-   * game plays on beneath it at its own speed; its Continue, or a newer wave, closes it). */
+   * game plays on beneath it at its own speed; its Continue, a newer wave or the run's end closes it). */
   wave: WaveFight | null;
+  /** The swarm view as `wave` came (341): its battle summary's built-the-fleet lines read
+   * this, not the live view, which runs on under the wave (338). Not saved: after a reload
+   * they read the live view. */
+  waveBehind: SwarmView | null;
   /** The ended run's view, shown behind its summary until Continue (kept over a reload:
    * its state is saved with the summary). */
   backdrop: View | null;
@@ -198,6 +203,7 @@ export const store: Store = {
   summary: null,
   fall: null,
   wave: null,
+  waveBehind: null,
   backdrop: null,
   summaryBase: null,
   fresh: new Set(),
@@ -640,6 +646,10 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     // A run just ended: show its summary with the clock stopped; Continue plays the new
     // run at 1x, whatever speed was set before (Matt, 117).
     store.summary = v.last_run;
+    // A beaten wave still open as the run ended closes with it (341: the clock runs under a
+    // wave since 338, and after the summary's Continue the old wave replayed from its start).
+    store.wave = null;
+    store.waveBehind = null;
     // It comes up under a pointer aiming at something else: its Continue ignores a click
     // for a moment (227).
     movedAt = performance.now();
@@ -679,6 +689,7 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     // An arrival wave beaten (232): its battle takes over the Space screen while the
     // calendar plays on (338); a wave still showing gives way to the new one.
     store.wave = fights[fights.length - 1];
+    store.waveBehind = v.swarm ?? null;
     movedAt = performance.now();
     playlog.log('arrival_wave', { wave: store.wave.wave, outcome: store.wave.outcome });
     save();

@@ -7,9 +7,9 @@ The checker that finds most of these is `web/scripts/qa.mjs` ([web/QA.md](../web
 
 ## Fixed
 
-Rows 1-263 (bug hunts 007 to 322) are fixed, summarized here by kind so a hunt doesn't
+Rows 1-290 (bug hunts 007 to 329) are fixed, summarized here by kind so a hunt doesn't
 re-report them; the full rows are in git history (rows 1-77: this file before 032; 78-93:
-before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-170: before 204; 171-179: before 227; 180-198: before 252; 199-211: before 280; 212-224: before 292; 225-244: before 322; 245-263: before 329). A new fixed row continues the table below, and a later prune folds it here.
+before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-170: before 204; 171-179: before 227; 180-198: before 252; 199-211: before 280; 212-224: before 292; 225-244: before 322; 245-263: before 329; 264-290: before 341). A new fixed row continues the table below, and a later prune folds it here.
 
 - **Numbers and text** (#3, 13, 20, 32, 44, 45, 47, 53, 54, 64, 70): `num()` rounding and
   separators; signed ideology scores and next-rank targets; one floored `ranPercent`; "had"
@@ -85,6 +85,13 @@ before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-17
   Cortex notes; Projects' ◆ drawn; a help card over a breakdown; `handsfree --timelines 0`;
   docs numbers; qa's Cortex captures and `HH_NEW`; e2e's Programs tile under Cheats; text
   against play (help, lock reasons, refusals, singulars).
+- **Rows 264-290 (329):** ATLAS's numbers on a new run's first day; first-draw glyph
+  searches (one warm-up); entries settled as a timeline ends; "won 0 arrival waves"; the
+  Alert card's parts; the swarm's strength scale in Space and the summary; the Arrival
+  card's year; a 33rd variable, ".5"/"1e3" and misplaced names; qa's alert check; Broad
+  Front's verb; timeline 1's launches before the first scout; Conscience Vote's carried
+  projects; "(was ×0.33)"; wave steps' percent; "the alert level"; nested parentheses in
+  record rows; the Cortex hint over RHETORIC; "Circuit Boards" wrapping.
 
 Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_replays_…`,
 `a_partial_pass_building_that_ran_in_full_is_not_starved`, `unpaid_upkeep_withholds_…`,
@@ -93,37 +100,20 @@ Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_rep
 *breakdown*, *hidden*, *unread*, *storage blocked*, *autoplayer*, *ending*, *Act 2* and *overlap* checks, contrast.mjs,
 `an_unreadable_prior_action_is_listed_not_fatal`, `an_ideology_from_a_fresh_game_still_builds`.
 
-New fixed rows go in a table here (the next is 264): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 291): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
-| 264 | ATLAS's card showed the last run's Attention, ask and countdown on a new run's first day (322) | The view recomputes them from the new run's land on day 0 (`card_numbers`, `countdown_at`); state untouched, so no play change | `a_new_runs_first_day_shows_his_numbers_from_its_own_land` |
-| 265 | A capped resource a project takes showed "+N/day" at 500/500 (322) | View `to_projects`; the rate cell reads "(to projects)" | `a_capped_resource_feeding_a_project_reads_to_projects` |
-| 266 | The fall's backdrop dated the day before the arrival (322) | The status bar and strip show the fall's end day while the fall shows | qa `HH_NEW` *fall* |
-| 267 | "Locked" with no reason (322) | View `lock_reason`: "Needs research: X", "Needs Earth Tech: X", "Needs the project X" … | `a_locked_building_names_its_requirement` |
-| 268 | The first switch to Blocks took ~440 ms (322); profiled: one forced layout, the system font search for ⇤, the first glyph no bundled font has | One hidden glyph laid out while the engine loads pays the once-a-page search (35 ms after) | qa `HH_NEW` *variables* (over 250 ms a *frame* finding) |
-| 269 | Other glyphs Plex lacks may each cost a first-draw search (322) | Timed: the first costs ~420 ms, every later one ~0 (one search a page); row 268's warm-up covers all | `frames.mjs` `HH_ONLY=G` |
-| 270 | `hh-sim timelines` stamped an entry earned on a timeline's last wave in the next timeline (321) | Stamped with the reading before the change of timeline | `an_entry_settled_as_a_timeline_ends_is_stamped_with_it` |
-| 271 | The summary said "won 0 arrival waves … ×1 (0 waves)", the count twice (324) | "won no arrival waves: its records count ×1." | qa `HH_NEW` *fall* |
-| 272 | The Alert card's parts rounded to "0.3" each, not summing to the total (325) | Two places | — |
-| 273 | Space's swarm line gave the rank multiplier only; the arrival strength (327's scale) was missing | View `arrival_strength`; "×N at the arrival, its own strength times intel rank R's ×M" | — |
-| 274 | The battle summary's swarm math left out its strength scale; an alert past ×100 read "up to ×12195.1" (327) | A "The swarm's own strength" line; "over ×100" | — |
-| 275 | The Arrival card read "Wave 1 of 3 beaten in 2200. 2200" | The year only as "Now YYYY." when it differs | — |
-| 276 | A header line naming a 33rd variable read fine, then Apply refused it (328) | Red: "at most 32 variables"; Apply sends nothing while a header line is red | `tests/variables.rs` |
-| 277 | The Variables panel refused ".5" and "1e3" with a JSON error (328) | `decimalOf` normalizes the typed number | `npm run unit`; qa `HH_NEW` *variables* |
-| 278 | An unknown variable before the Fringe Institute named a panel the player can't see (328) | "…(variables open with the Fringe Institute)" | — |
-| 279 | `SET x = 3` suggested "(X)", itself refused; a line with two misplaced names showed "?" for one only (328) | Suggest only a valid name; every mark as "?" | `tests/variables.rs` |
-| 280 | Text (324-328): Insight's carry "25% of 800" shown boosted; the Telescope's card said its Alert rise twice; the Add tip left out two name rules; "the alert level starts with the timeline" (timeline 1's starts later) | "times its wave bonus"; one line; the full rule; "its alert level hasn't started" | — |
-| 281 | qa's Act 2 phase expected the alert level at 10% with the first scout and in 2100 (226's base, gone in 325) | Any share with the first scout; 0% in 2100 | qa itself |
-| 282 | Broad Front had no verb (322; its bar 5 rows) | "Reach 4 upgrades on every Earth Tech track by 2150." (Matt, Dec 11: 4 rows; revision 125) | — |
-| 283 | Timeline 1's warship launches (banners, Recent Activity) and Ideologies' alert line showed before the first scout (329) | Matt, Dec 11: held until it; the engine logs no launch (`scouts::day`) and the view gives no alert line before `scouts_seen` | `timeline_ones_launches_and_alert_line_wait_for_the_first_scout` |
-| 284 | Conscience Vote: two rank-5 projects carried into a super timeline and a third built there earned it (329, 324) | Matt, Dec 11: only completions in the timeline count (`Timeline.projects_carried`, was `ships_carried`; revision 125) | `a_rank_5_project_and_talent_points_spent` |
-| 285 | The summary's "was" compared the exact factor: "×0.33 (was ×0.33)" possible (329, 324) | Compares the shown text (and its "no record improved" line) | — |
-| 286 | `Math.round(100 * wave_step)`: 0.025 would read "3% more" (329, 324) | One decimal when not whole | `npm run unit` |
-| 287 | "Alert level" capitalized mid-sentence in content and help (329) | "the alert level" (the Telescope's line, Ideologies' effect, the Alert and Shipyard help) | — |
-| 288 | The summary's record rows nested parentheses: "Credits paid (credits record: Timeline 2, ×1.2 (2 waves))" (329, 324) | Matt, Dec 11: a colon, "Credits paid: credits record Timeline 2, ×1.2 (2 waves)" | — |
-| 289 | The Cortex's hint line covered the ring's RHETORIC label at 1280 (329, qa *overlap*) | Beside the wheel, in the margin left of the corona, or under the wheel when that margin is under 160 px | — |
-| 290 | "Circuit Boards" wrapped in the Resources column at 1280 (329) | One line, an ellipsis; the whole name in the row's card or tooltip | qa *overflow* |
+| 291 | The follow camera left up to 75% of a wave warping in off the canvas for ~1.5 s; a big sprite at the frame's edge was cut (338-339) | Never closer than keeps every craft, its sprite and a margin inside | qa `HH_NEW` *battle* (`hhDebug.flock()`) |
+| 292 | A fall's (or the Resonator's) battle said "the base works on" with the clock held (338) | "…the base waits." (`arrival.fights_alone_fall`) | qa `HH_NEW` *battle* |
+| 293 | A beaten wave's summary read its built-the-fleet lines (output, alert level, ship tech parts) from the live view, days on (338) | The swarm view kept as the wave came (`waveBehind`) | — |
+| 294 | Right-column program rows grew as "have 1" turned "needs 9" (33 to 55 px), against 340's ruling | The slot keeps 3.5em and grows into what the editors leave | qa `HH_NEW` *rows* |
+| 295 | A beaten wave open as its run ended replayed from its start after the run summary (338) | It closes with the run | — |
+| 296 | "A Ark joins Earth's fleet." (and "A AEGIS") on the instruction list's project card (334) | "An" before a vowel | `every_project_effect_reads_as_a_sentence` |
+| 297 | AI Consciousness Act's merged sentence was all red, its boredom relief too (334) | A group mixing a gain and a cost takes no tone | `npm run unit` |
+| 298 | "Regrouping · back in 4 s" wrapped its "s" alone at 1280 | A no-break space | — |
+| 299 | qa: the dot-over-name check counted text cut by the tile's ellipsis (Achievements at 1280); the heap check read the collector's peaks as growth (3.6 to 44 MB and back) | Clipped to the name's box; the heap's late floor against its early one | qa itself |
+| 300 | Every arrival wave opened on "Regrouping · back in 0 s" (its lead-in), and stayed so while a story page held it (253, shown at 338's watch speed) | Only once a wave has come | hunt.mjs E |
 
 ## Deferred (Matt's decisions)
 

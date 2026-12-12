@@ -193,9 +193,9 @@ production draw's placeholder weights.
   own ships likelier as it advances.
 - **What feeds combat strength**: the config's times Earth ship tech
   ([rules/production.md](../rules/production.md)).
-- **What opens the battle**: each arrival wave (216, 232), on the Space screen (250), joined
+- **What opens the battle**: each arrival wave, on the Space screen, joined
   at once, replaying the wave's record while the calendar runs on (338): a wave beaten,
-  Continue (or a newer wave) closes it; the fleet wiped out, on to the fall's scene and the timeline summary; the
+  Continue, a newer wave or the run's end closes it; the fleet wiped out, on to the fall's scene and the timeline summary; the
   mothership destroyed, to the timeline summary.
 - **What unlocks types**: Earth Tech's `ship` rows (232, [rules/earth_tech.md](../rules/earth_tech.md));
   Picket and Cutter from the start.

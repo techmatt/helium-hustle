@@ -24,6 +24,7 @@ import {
 } from '../src/ui/earthTechData.ts';
 import { grownSizes, packSections } from '../src/ui/sectionPack.ts';
 import { asRecorded } from '../src/ui/battleReplay.ts';
+import { sentenceTone } from '../src/ui/effectTone.ts';
 import { DOT_TEXT, padState, padsShortOfFuel, shortOfFuelText, tileFlags, tileNow } from '../src/ui/padState.ts';
 import { besideList, placeCard } from '../src/ui/helpPlace.ts';
 import { rowsFor } from '../src/ui/instructionRows.ts';
@@ -881,6 +882,16 @@ edits += 4;
   assert.equal(asRecorded(frame(9000), { outcome: 'won', ticks: 900 }).outcome, null);
   assert.equal(asRecorded(frame(900, 'won'), { outcome: 'won', ticks: 900 }).outcome, 'won');
   edits += 5;
+}
+
+// 341: a project card's merged sentence mixing a gain and a cost takes neither color.
+{
+  const it = (good, form = 'add') => ({ good, form });
+  assert.equal(sentenceTone({ items: [it(true), it(true, 'name')] }), 'pos');
+  assert.equal(sentenceTone({ items: [it(false)] }), 'neg');
+  assert.equal(sentenceTone({ items: [it(true), it(false)] }), 'mixed');
+  assert.equal(sentenceTone({ items: [it(false, 'name'), it(false)] }), 'neg');
+  edits += 4;
 }
 
 console.log(`unit ok (${cases.length + 4 + edits + pictures.length + act1.length} checks)`);

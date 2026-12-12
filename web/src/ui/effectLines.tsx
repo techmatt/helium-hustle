@@ -7,6 +7,7 @@ import type { EffectGroup, EffectItem, Fx, View } from '../engine';
 import { num } from '../format';
 import { mathText, ResChip } from './common';
 import { tip } from './helpText';
+import { sentenceTone } from './effectTone';
 
 /** A signed display number: "+50", "−0.4" (the cards' minus sign). */
 function signed(x: number, digits: number): string {
@@ -50,7 +51,9 @@ export function EffectGroups({ v, groups, dim = false, sentences = false }: { v:
       {groups.map((g) =>
         // 334: a project's card reads each group as the engine's sentence, led by its first icon.
         sentences && g.sentence ? (
-          <div class={`effect-group effect-sentence ${g.items.every((i) => i.form === 'name' || i.good) ? 'pos' : 'neg'}`} key={`${g.target}|${g.when ?? ''}`} data-effect-target={g.target} data-effect-sentence={g.sentence}>
+          // A merged group's sentences mixing a gain and a cost (AI Consciousness Act's
+          // Introspect: less boredom, more Circuit Boards) take neither tone (341).
+          <div class={`effect-group effect-sentence ${sentenceTone(g)}`} key={`${g.target}|${g.when ?? ''}`} data-effect-target={g.target} data-effect-sentence={g.sentence}>
             {g.items.find((i) => i.icon)?.icon && <ResChip v={v} id={g.items.find((i) => i.icon)!.icon!} />} {g.sentence}
           </div>
         ) : (

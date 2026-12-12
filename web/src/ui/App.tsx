@@ -208,6 +208,7 @@ export function App() {
             fight={s.fall.summary.end.battles[s.fall.summary.end.battles.length - 1]}
             onDone={arrivalBattleDone}
             auto={clickingThrough()}
+            ending
             {...summaryFor(s, s.fall.summary.end.battles[s.fall.summary.end.battles.length - 1])}
           />
         </div>
