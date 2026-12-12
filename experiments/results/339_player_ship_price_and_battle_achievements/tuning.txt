@@ -1,0 +1,169 @@
+## Price pass (old repair, swarm 3.0), hands-free
+m2_hf.jsonl: own a timeline mean 0.75 median 1 (n 109, timelines with one 75%); fell 23/24, first fall median t4.0 mean 4.58, t2 0; ships at the fall median 20; yards 95.0% (mean 94.6%)
+    iron_wall: earned 20; best p50 0.9565217391304348 p75 1.0 p90 1.0
+    full_roster: earned 0; best p50 1.0 p75 1.0 p90 1.0
+    overwhelming_force: earned 1; best p50 None p75 None p90 None
+    lean_fleet: earned 3; best p50 None p75 None p90 None
+p1.3_hf.jsonl: own a timeline mean 0.98 median 1 (n 89, timelines with one 73%); fell 24/24, first fall median t3.0 mean 3.71, t2 0; ships at the fall median 20.5; yards 91.5% (mean 91.2%)
+    iron_wall: earned 20; best p50 0.9545454545454546 p75 1.0 p90 1.0
+    full_roster: earned 0; best p50 1.0 p75 1.0 p90 1.0
+    overwhelming_force: earned 11; best p50 None p75 None p90 None
+    lean_fleet: earned 2; best p50 None p75 None p90 None
+  paired first fall vs base -0.88 (SE 0.36, n 24)
+p1.15_hf.jsonl: own a timeline mean 1.21 median 1 (n 89, timelines with one 73%); fell 24/24, first fall median t3.0 mean 3.71, t2 0; ships at the fall median 20.0; yards 90.0% (mean 88.8%)
+    iron_wall: earned 20; best p50 0.9545454545454546 p75 1.0 p90 1.0
+    full_roster: earned 0; best p50 1.0 p75 1.0 p90 1.0
+    overwhelming_force: earned 19; best p50 None p75 None p90 None
+    lean_fleet: earned 2; best p50 None p75 None p90 None
+  paired first fall vs base -0.88 (SE 0.38, n 24)
+p1.0_hf.jsonl: own a timeline mean 1.39 median 2.0 (n 84, timelines with one 71%); fell 23/24, first fall median t3.0 mean 3.54, t2 1; ships at the fall median 19; yards 89.5% (mean 89.0%)
+    iron_wall: earned 18; best p50 0.9565217391304348 p75 1.0 p90 1.0
+    full_roster: earned 0; best p50 1.0 p75 1.0 p90 1.0
+    overwhelming_force: earned 16; best p50 None p75 None p90 None
+    lean_fleet: earned 1; best p50 None p75 None p90 None
+  paired first fall vs base -1.04 (SE 0.38, n 24)
+r0.7_s3.0_hf.jsonl: own a timeline mean 2.01 median 3.0 (n 78, timelines with one 77%); fell 24/24, first fall median t3.0 mean 3.25, t2 1; ships at the fall median 18.5; yards 82.4% (mean 83.0%)
+    iron_wall: earned 9; best p50 0.9583333333333334 p75 1.0 p90 1.0
+    full_roster: earned 0; best p50 1.0 p75 1.0 p90 1.0
+    overwhelming_force: earned 22; best p50 None p75 None p90 None
+    lean_fleet: earned 2; best p50 None p75 None p90 None
+  paired first fall vs base -1.33 (SE 0.35, n 24)
+r0.5_s3.0_hf.jsonl: own a timeline mean 3.06 median 4 (n 71, timelines with one 90%); fell 24/24, first fall median t3.0 mean 2.96, t2 4; ships at the fall median 23.5; yards 79.6% (mean 77.0%)
+    iron_wall: earned 17; best p50 1.0 p75 1.0 p90 1.0
+    full_roster: earned 0; best p50 1.0 p75 1.0 p90 1.0
+    overwhelming_force: earned 21; best p50 None p75 None p90 None
+  paired first fall vs base -1.62 (SE 0.36, n 24)
+
+## Price pass, skilled
+m2_sk.jsonl: own a timeline mean 0.00 median 0.0 (n 192, timelines with one 0%); fell 11/24, first fall median t9.0 mean 7.25, t2 0; ships at the fall median 18; yards 100.0% (mean 100.0%)
+    yard_strength: earned 0; best p50 1.0 p75 1.0 p90 1.0
+    iron_wall: earned 15; best p50 0.9473684210526315 p75 1.0 p90 1.0
+    lean_fleet: earned 11; best p50 None p75 None p90 None
+p1.3_sk.jsonl: own a timeline mean 0.36 median 0.0 (n 192, timelines with one 36%); fell 15/24, first fall median t6.0 mean 6.21, t2 1; ships at the fall median 17; yards 94.7% (mean 94.9%)
+    yard_strength: earned 0; best p50 1.0 p75 1.0 p90 1.0
+    iron_wall: earned 17; best p50 0.9473684210526315 p75 1.0 p90 1.0
+    overwhelming_force: earned 2; best p50 None p75 None p90 None
+    lean_fleet: earned 4; best p50 None p75 None p90 None
+  paired first fall vs base -1.04 (SE 0.63, n 24)
+p1.15_sk.jsonl: own a timeline mean 0.62 median 1.0 (n 192, timelines with one 62%); fell 19/24, first fall median t5.0 mean 5.42, t2 1; ships at the fall median 16; yards 93.8% (mean 93.1%)
+    yard_strength: earned 0; best p50 0.915 p75 1.0 p90 1.0
+    iron_wall: earned 21; best p50 1.0 p75 1.0 p90 1.0
+    overwhelming_force: earned 3; best p50 None p75 None p90 None
+    lean_fleet: earned 2; best p50 None p75 None p90 None
+  paired first fall vs base -1.83 (SE 0.60, n 24)
+p1.0_sk.jsonl: own a timeline mean 0.72 median 1.0 (n 192, timelines with one 71%); fell 20/24, first fall median t4.5 mean 5.25, t2 0; ships at the fall median 17.5; yards 94.3% (mean 93.4%)
+    yard_strength: earned 0; best p50 0.909 p75 1.0 p90 1.0
+    iron_wall: earned 21; best p50 0.9545454545454546 p75 1.0 p90 1.0
+    overwhelming_force: earned 1; best p50 None p75 None p90 None
+    lean_fleet: earned 3; best p50 None p75 None p90 None
+  paired first fall vs base -2.00 (SE 0.60, n 24)
+r0.7_sk.jsonl: own a timeline mean 1.08 median 1.0 (n 192, timelines with one 88%); fell 20/24, first fall median t5.0 mean 5.33, t2 1; ships at the fall median 18.5; yards 91.5% (mean 90.2%)
+    yard_strength: earned 0; best p50 0.894 p75 0.913 p90 1.0
+    iron_wall: earned 11; best p50 0.9615384615384616 p75 1.0 p90 1.0
+    overwhelming_force: earned 5; best p50 None p75 None p90 None
+    lean_fleet: earned 2; best p50 None p75 None p90 None
+  paired first fall vs base -1.92 (SE 0.54, n 24)
+r0.5_sk.jsonl: own a timeline mean 1.73 median 2.0 (n 192, timelines with one 89%); fell 23/24, first fall median t4.0 mean 4.38, t2 1; ships at the fall median 22; yards 87.5% (mean 85.6%)
+    yard_strength: earned 0; best p50 0.807 p75 0.845 p90 1.0
+    iron_wall: earned 13; best p50 1.0 p75 1.0 p90 1.0
+    full_roster: earned 2; best p50 None p75 None p90 None
+    overwhelming_force: earned 21; best p50 None p75 None p90 None
+    lean_fleet: earned 1; best p50 None p75 None p90 None
+  paired first fall vs base -2.88 (SE 0.51, n 24)
+
+## Skilled knobs at 1.0
+p1.0_sk.jsonl: own a timeline mean 0.72 median 1.0 (n 192, timelines with one 71%); fell 20/24, first fall median t4.5 mean 5.25, t2 0; ships at the fall median 17.5; yards 94.3% (mean 93.4%)
+    yard_strength: earned 0; best p50 0.909 p75 1.0 p90 1.0
+    iron_wall: earned 21; best p50 0.9545454545454546 p75 1.0 p90 1.0
+    overwhelming_force: earned 1; best p50 None p75 None p90 None
+    lean_fleet: earned 3; best p50 None p75 None p90 None
+p1.0_ss75_sk.jsonl: own a timeline mean 0.88 median 1.0 (n 192, timelines with one 86%); fell 14/24, first fall median t7.0 mean 6.96, t2 2; ships at the fall median 18.0; yards 94.4% (mean 92.5%)
+    yard_strength: earned 0; best p50 0.901 p75 0.91 p90 1.0
+    iron_wall: earned 21; best p50 1.0 p75 1.0 p90 1.0
+    lean_fleet: earned 6; best p50 None p75 None p90 None
+  paired first fall vs base +1.71 (SE 0.75, n 24)
+p1.0_ss100_sk.jsonl: own a timeline mean 0.88 median 1.0 (n 192, timelines with one 88%); fell 5/24, first fall median t9.0 mean 8.29, t2 0; ships at the fall median 10; yards 90.0% (mean 91.4%)
+    yard_strength: earned 0; best p50 0.893 p75 0.903 p90 1.0
+    iron_wall: earned 12; best p50 0.9230769230769231 p75 0.95 p90 1.0
+    lean_fleet: earned 5; best p50 None p75 None p90 None
+  paired first fall vs base +3.04 (SE 0.58, n 24)
+p1.0_fund_share_25_sk.jsonl: own a timeline mean 0.62 median 1.0 (n 192, timelines with one 61%); fell 17/24, first fall median t6.0 mean 6.17, t2 0; ships at the fall median 19; yards 94.7% (mean 94.5%)
+    yard_strength: earned 0; best p50 0.913 p75 1.0 p90 1.0
+    iron_wall: earned 17; best p50 0.9565217391304348 p75 1.0 p90 1.0
+    overwhelming_force: earned 2; best p50 None p75 None p90 None
+    lean_fleet: earned 5; best p50 None p75 None p90 None
+  paired first fall vs base +0.92 (SE 0.75, n 24)
+p1.0_act2_rank_0_sk.jsonl: own a timeline mean 0.68 median 1.0 (n 192, timelines with one 61%); fell 0/24, first fall median t9.0 mean 9.00, t2 0; ships at the fall median -; yards nan% (mean nan%)
+    yard_strength: earned 0; best p50 0.846 p75 1.0 p90 1.0
+    iron_wall: earned 0; best p50 0.0 p75 0.0 p90 0.0
+  paired first fall vs base +3.75 (SE 0.46, n 24)
+p1.0_fleet_0_sk.jsonl: own a timeline mean 0.72 median 1.0 (n 192, timelines with one 71%); fell 20/24, first fall median t4.5 mean 5.25, t2 0; ships at the fall median 17.5; yards 94.3% (mean 93.4%)
+    yard_strength: earned 0; best p50 0.909 p75 1.0 p90 1.0
+    iron_wall: earned 21; best p50 0.9545454545454546 p75 1.0 p90 1.0
+    overwhelming_force: earned 1; best p50 None p75 None p90 None
+    lean_fleet: earned 3; best p50 None p75 None p90 None
+  paired first fall vs base +0.00 (SE 0.00, n 24)
+
+## swarm_scale on mult 0.7 + repair 10%
+m2_hf.jsonl: own a timeline mean 0.75 median 1 (n 109, timelines with one 75%); fell 23/24, first fall median t4.0 mean 4.58, t2 0; ships at the fall median 20; yards 95.0% (mean 94.6%)
+    iron_wall: earned 20; best p50 0.9565217391304348 p75 1.0 p90 1.0
+    full_roster: earned 0; best p50 1.0 p75 1.0 p90 1.0
+    overwhelming_force: earned 1; best p50 None p75 None p90 None
+    lean_fleet: earned 3; best p50 None p75 None p90 None
+b8_s3.0_hf.jsonl: own a timeline mean 2.05 median 3 (n 81, timelines with one 78%); fell 24/24, first fall median t3.0 mean 3.38, t2 1; ships at the fall median 18.0; yards 82.4% (mean 83.1%)
+    iron_wall: earned 10; best p50 0.9583333333333334 p75 1.0 p90 1.0
+    full_roster: earned 0; best p50 1.0 p75 1.0 p90 1.0
+    overwhelming_force: earned 22; best p50 None p75 None p90 None
+    lean_fleet: earned 2; best p50 None p75 None p90 None
+  paired first fall vs base -1.21 (SE 0.38, n 24)
+b8_s3.2_hf.jsonl: own a timeline mean 2.27 median 3 (n 101, timelines with one 82%); fell 23/24, first fall median t4.0 mean 4.25, t2 0; ships at the fall median 18; yards 82.4% (mean 83.0%)
+    iron_wall: earned 9; best p50 0.9545454545454546 p75 1.0 p90 1.0
+    full_roster: earned 0; best p50 1.0 p75 1.0 p90 1.0
+    overwhelming_force: earned 24; best p50 None p75 None p90 None
+    lean_fleet: earned 2; best p50 None p75 None p90 None
+  paired first fall vs base -0.33 (SE 0.46, n 24)
+b8_s3.4_hf.jsonl: own a timeline mean 2.41 median 3 (n 127, timelines with one 86%); fell 19/24, first fall median t5.0 mean 5.50, t2 0; ships at the fall median 18; yards 82.4% (mean 83.6%)
+    iron_wall: earned 7; best p50 0.9565217391304348 p75 1.0 p90 1.0
+    full_roster: earned 0; best p50 1.0 p75 1.0 p90 1.0
+    overwhelming_force: earned 9; best p50 None p75 None p90 None
+    lean_fleet: earned 2; best p50 None p75 None p90 None
+  paired first fall vs base +0.92 (SE 0.64, n 24)
+b8_s3.0_hf.jsonl: 57 timelines won wave 1 and met wave 2 (24 careers); E2/E1 median 0.96, p25 0.93, p75 0.99; under 1 in 89%, under 0.95 in 35% of timelines; careers' first such timeline under 0.95: 10/24; at the first fall: 5
+b8_s3.2_hf.jsonl: 77 timelines won wave 1 and met wave 2 (24 careers); E2/E1 median 0.95, p25 0.92, p75 0.98; under 1 in 86%, under 0.95 in 49% of timelines; careers' first such timeline under 0.95: 14/24; at the first fall: 8
+b8_s3.4_hf.jsonl: 103 timelines won wave 1 and met wave 2 (24 careers); E2/E1 median 0.94, p25 0.90, p75 0.98; under 1 in 84%, under 0.95 in 58% of timelines; careers' first such timeline under 0.95: 16/24; at the first fall: 8
+
+## Achievement sets
+old_iron_wall.jsonl: own a timeline mean 2.36 median 3 (n 115, timelines with one 84%); fell 22/24, first fall median t4.0 mean 4.88, t2 0; ships at the fall median 49.0; yards 93.9% (mean 93.9%)
+    iron_wall: earned 7; best p50 0.8863636363636364 p75 0.9259259259259259 p90 0.9534883720930233
+    full_roster: earned 0; best p50 1.0 p75 1.0 p90 1.0
+    overwhelming_force: earned 9; best p50 None p75 None p90 None
+    lean_fleet: earned 4; best p50 None p75 None p90 None
+m2_iron_wall.jsonl: own a timeline mean 0.66 median 1.0 (n 96, timelines with one 66%); fell 24/24, first fall median t3.0 mean 4.00, t2 0; ships at the fall median 19.0; yards 94.7% (mean 93.9%)
+    iron_wall: earned 20; best p50 1.0 p75 1.0 p90 1.0
+    full_roster: earned 0; best p50 1.0 p75 1.0 p90 1.0
+    overwhelming_force: earned 2; best p50 None p75 None p90 None
+    lean_fleet: earned 3; best p50 None p75 None p90 None
+  paired first fall vs base -0.88 (SE 0.43, n 24)
+f_iron_wall.jsonl: own a timeline mean 2.06 median 3.0 (n 88, timelines with one 80%); fell 24/24, first fall median t3.0 mean 3.67, t2 0; ships at the fall median 21.0; yards 85.7% (mean 83.8%)
+    iron_wall: earned 12; best p50 1.0 p75 1.0 p90 1.0
+    full_roster: earned 0; best p50 1.0 p75 1.0 p90 1.0
+    overwhelming_force: earned 21; best p50 None p75 None p90 None
+  paired first fall vs base -1.21 (SE 0.39, n 24)
+old_full_roster.jsonl: own a timeline mean 4.86 median 5.0 (n 192, timelines with one 89%); fell 0/24, first fall median t9.0 mean 9.00, t2 0; ships at the fall median -; yards nan% (mean nan%)
+    iron_wall: earned 0; best p50 0.0 p75 0.0 p90 0.0
+    full_roster: earned 24; best p50 3.0 p75 3.0 p90 3.0
+m2_full_roster.jsonl: own a timeline mean 0.88 median 1.0 (n 192, timelines with one 88%); fell 0/24, first fall median t9.0 mean 9.00, t2 0; ships at the fall median -; yards nan% (mean nan%)
+    iron_wall: earned 0; best p50 0.0 p75 0.0 p90 0.0
+    full_roster: earned 0; best p50 1.0 p75 1.0 p90 1.0
+  paired first fall vs base +0.00 (SE 0.00, n 24)
+f_full_roster.jsonl: own a timeline mean 4.54 median 5.0 (n 192, timelines with one 89%); fell 0/24, first fall median t9.0 mean 9.00, t2 0; ships at the fall median -; yards nan% (mean nan%)
+    iron_wall: earned 0; best p50 0.0 p75 0.0 p90 0.0
+    full_roster: earned 24; best p50 3.0 p75 3.0 p90 3.0
+  paired first fall vs base +0.00 (SE 0.00, n 24)
+
+## 238 bar
+r15: best single ranger 611k, best mix ranger_carrier 529k, margin +13.5%; singles ranger 611k tender 616k dreadnought 781k hornet 891k ark 1038k picket 1137k carrier 1164k cutter 1214k; mixes ranger_carrier 529k range 609k no_heal 636k hornet_ranger_tender 645k drawn_flat 662k
+r10: best single tender 616k, best mix ranger_carrier 534k, margin +13.3%; singles tender 616k ranger 617k dreadnought 787k hornet 891k ark 1038k picket 1137k carrier 1210k cutter 1214k; mixes ranger_carrier 534k range 643k no_heal 644k hornet_ranger_tender 652k drawn_flat 666k
+s3.2: best single ranger 626k, best mix ranger_carrier 550k, margin +12.1%; singles ranger 626k tender 650k dreadnought 815k hornet 1009k ark 1114k picket 1179k cutter 1282k carrier 1311k; mixes ranger_carrier 550k range 664k no_heal 668k ranger_dread 681k drawn_flat 688k
+s3.4: best single ranger 665k, best mix ranger_carrier 626k, margin +5.9%; singles ranger 665k tender 702k dreadnought 919k hornet 1014k ark 1180k picket 1312k carrier 1377k cutter 1386k; mixes ranger_carrier 626k range 677k drawn_flat 725k even_all 725k ranger_dread 726k
+s36: best single ranger 672k, best mix ranger_carrier 638k, margin +5.0%; singles ranger 672k tender 731k dreadnought 940k hornet 1151k ark 1236k picket 1453k carrier 1524k cutter 1531k; mixes ranger_carrier 638k no_heal 769k range 783k drawn_flat 783k even_all 783k

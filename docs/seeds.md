@@ -166,7 +166,13 @@ a22bd2b).
 5075-5098 (337: the same reads of an arm with the yards' output and `swarm_scale` × 0.8 at
 2289988, reverted, and 238's bar on battle seeds 5075-5090).
 
-5099-5122 (338's one paired read, revision 128: the hands-free set (`handsfree --timelines
+5099-5122 (338's one paired read, revision 127: the hands-free set (`handsfree --timelines
 8`), the fleet's pace until first contact against main's rules at f5ec200).
 
-Next free: 5123
+5123-5146 and 5147-5170 (339's two fresh reads, revision 128: the hands-free set
+(`handsfree --timelines 8`) and skilled (`timelines --timelines 8 --json`) on this branch at
+adc7bfa and on main at 5e8225d; its tuning reused spent 5003-5026, the achievement sets too;
+then `swarm_scale` 3.3 read on the 48 spent). 5171-5194 (339's final read of the shipped
+rules, `swarm_scale` 3.3: the same reads on the branch and on main at 5e8225d).
+
+Next free: 5195

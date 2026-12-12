@@ -6,7 +6,7 @@
 //! wave ends when one side is wiped out (or the mothership falls). Earth's fleet wiped out:
 //! Earth falls (`timeline` ends it, `fell`). A wave beaten: the calendar runs on
 //! (production, and repair: every ship mends a share of its hull a day) and the next comes
-//! a gap of half a full repair later. The last wave carries the mothership: beating it ends
+//! a gap of `wave_gap_repairs` full repairs later (339: a small share, so damage carries). The last wave carries the mothership: beating it ends
 //! the timeline `won` (`battle_won`; Matt, message 7409: a temporal reset,
 //! the next timeline in Act 3). From the arrival no retirement is possible
 //! (`career::retire_blocker`); a forced one brings the AI back online with no gap. Every
@@ -31,7 +31,7 @@ pub static DEF: ModuleDef = ModuleDef {
         name: "waves",
         params: &[
             param("repair_days", K::Int, Some(("1", "100000")), "calendar days a warship takes to mend from no hull to full after an arrival wave (every ship at once)"),
-            param("wave_gap_repairs", K::Fx, Some(("0", "100")), "the gap from one arrival wave to the next, in full repairs (repair_days): 0.5 is half a full repair, at least a day"),
+            param("wave_gap_repairs", K::Fx, Some(("0", "100")), "the gap from one arrival wave to the next, in full repairs (repair_days): 0.1 mends a tenth of a hull by the next wave, at least a day"),
             param("intel_extra", K::IntMap, Some(("0", "1000")), "units of each named enemy type each intel rank adds to every arrival wave"),
             param("intel_extra_cap", K::Int, Some(("0", "100000")), "the most units intel adds to one arrival wave"),
             param("ratio_for_90", K::Fx, Some(("1.01", "10")), "the strength ratio (the battle summary's, Earth's over the wave's) an arrival wave is won at about 9 times in 10, as the battle measures on its own (no hidden luck; 337's re-fit of 319's read); ratio 1 is a coin flip"),

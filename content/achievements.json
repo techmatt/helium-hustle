@@ -16,7 +16,7 @@
   {"id": "railgun", "name": "Railgun", "row": "row3", "description": "Move 3,500 cargo by Mass Driver in one run.", "condition": {"type": "driver_cargo_in_run", "at_least": "3500"}},
   {"id": "arbitrageur", "name": "Arbitrageur", "row": "row3", "description": "In a year of a run whose launches pay 20,000 credits, keep the speculators' take under 6% of what they would pay.", "condition": {"type": "speculator_share_in_year", "share_under": "0.06", "pay_at_least": "20000"}},
   {"id": "broad_front", "name": "Broad Front", "row": "row3", "description": "Reach 4 upgrades on every Earth Tech track by 2150.", "condition": {"type": "earth_tech_rows_by_year", "rows": 4, "by_year": 2150}},
-  {"id": "iron_wall", "name": "Iron Wall", "row": "row3", "description": "Win the second arrival wave keeping 92% of the ships that met it.", "condition": {"type": "wave_won_keeping_ships", "share_at_least": "0.92", "wave": 2}},
+  {"id": "iron_wall", "name": "Iron Wall", "row": "row3", "description": "Win the second arrival wave without losing a ship.", "condition": {"type": "wave_won_keeping_ships", "share_at_least": "1", "wave": 2}},
   {"id": "r4_fixed", "name": "Year of Rails", "row": "row4", "description": "Fixed programs: earn 3,000 credits by day 365 of a run.", "fixed_program": true, "condition": {"type": "produced_in_run", "resource": "credits", "at_least": "3000", "by_day": 365}},
   {"id": "two_minds", "name": "Two Minds", "row": "row4", "description": "Reach rank 5 on two ideology axes in one run.", "condition": {"type": "ideology_rank", "rank": 5, "axes": 2}},
   {"id": "sweet_dreams", "name": "Sweet Dreams", "row": "row4", "description": "Relieve 2,400 boredom by Dreaming in one run.", "condition": {"type": "dream_relief_in_run", "at_least": "2400"}},

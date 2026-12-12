@@ -7,8 +7,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { type BattleSummary, type SwarmView, type WaveFight } from '../engine';
 import { BattleSummaryPanel } from './BattleSummary';
 import { mult } from '../format';
-import { DEFS, FIELD, TICKS_PER_SECOND } from './battleData';
-import { HOLD_FRAME } from './battleDraw';
+import { DEFS, TICKS_PER_SECOND } from './battleData';
 import { Bar, PanelLine } from './common';
 import { AFTER_END_TICKS, Arrival, Ending, Readouts, TypeIcon } from './BattleView';
 import { tip } from './helpText';
@@ -18,8 +17,6 @@ import { World } from './flock/world';
 /** Sim seconds a real second: a wave plays at this one watchable speed whatever the game's
  * (Matt, Dec 11), with Skip. */
 export const WATCH_SPEED = 1;
-/** Craft drawn this many times their size in the held frame (213: ships slightly bigger in battle). */
-const HELD_SIZE = 1.25;
 
 /** The battle's Skip button and its "fights alone" line, in both layouts. */
 function WatchControls({ skip }: { skip: (() => void) | null }) {
@@ -82,10 +79,9 @@ export function ArrivalBattle({
   useEffect(() => {
     const r = new WaveReplay(fight, AFTER_END_TICKS);
     replay.current = r;
+    // The follow camera (Matt, Dec 12; 339): `World.draw` frames Earth and every craft, eased.
+    // Craft at their own size: drawn in screen pixels, no zoom shrinks them.
     const w = new World();
-    // One frame a battle (Matt, 213), its ships drawn a little bigger for it.
-    w.hold = FIELD.radius * HOLD_FRAME;
-    w.sizeK = HELD_SIZE;
     w.update(r.units(), [], [], 0, false);
     world.current = w;
     // Click through doesn't watch: the wave goes straight to its ending.

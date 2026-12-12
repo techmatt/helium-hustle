@@ -73,7 +73,12 @@ keeps a small job local, and the first rate guess); the planner owns both.
   main box: placement gives a shard to the slot expected to finish it first, by the rates it
   has measured. A read sized past that reaches the laptop.
 - **The first farm of a commit** builds the bundle first; the main box waits a while for it,
-  then starts alone. Later jobs on that commit start at once.
+  then starts alone. Later jobs on that commit start at once. The bundle's key hashes the
+  build inputs, `experiments/results/*/farm/` among them: commit every arm config of a sweep
+  together, before its first farm, or each commit rebuilds it.
+- **Run one job at a time.** Two jobs started together split the shards, and the second's go
+  to the main box while the laptop is busy (339). `--shard-seeds 3` keeps a 24-seed read
+  mostly on the laptop.
 
 What a career and a farmed read cost: [experiments-costs.md](experiments-costs.md); 308's proof
 read and its tables: `experiments/results/308_farm_careers/`.

@@ -1,5 +1,5 @@
 @startup
-# Hypervisor for Iron Wall (win wave 2 keeping 92% of its ships) and Overwhelming Force (win
+# Hypervisor for Iron Wall (win wave 2 losing no ship) and Overwhelming Force (win
 # a wave at x2.35 or more). 332: the shipped set (configs/sim/handsfree/, 331's retune) with
 # one change, the Cortex: vigilance-profile and vigilance-intel after vigilance-concern (the
 # swarm's intel grows 10% slower; fewer Lancers and a weaker swarm at the arrival). On 332's

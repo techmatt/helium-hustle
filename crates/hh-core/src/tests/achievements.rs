@@ -399,7 +399,7 @@ fn a_won_wave_settles_the_battle_entries() {
     last.ships_left = last.start.ships.len() as u32;
     achievements::on_wave(&r, &mut h, wave.unwrap(), true, &[]);
     assert!(earned(&h, "iron_wall"), "every ship kept");
-    // 327: one ship short of its share kept (95% of the ships that met the wave).
+    // One ship short of its share kept (339: the share is every ship that met the wave).
     let C::WaveWonKeepingShips { share_at_least, .. } = entry("iron_wall").condition else { panic!() };
     let t = h.saga.timeline.as_mut().unwrap();
     let last = t.battle.fights.last_mut().unwrap();

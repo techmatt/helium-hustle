@@ -5,10 +5,12 @@
 // runs at it and fire at their weapons' own pace. A scout fight has no tick battle in the
 // rules (its hull falls a little each day, docs/rules/scouts.md, *Fire*), so nothing drawn
 // here is a rule: the scout's hull and its end (destroyed, or gone on its day) are the view's.
+// While a scout is fought the camera eases in on the fight, and back out to the whole field
+// after (Matt, Dec 12; 339: flock fights follow the action).
 
 import type { ScoutView, SwarmView } from '../../engine';
 import { DEFS, TICKS_PER_SECOND, defIndex } from '../battleData';
-import { drawSpace, frameOf, scoutAt, shipsAt, type Frame } from '../spaceDraw';
+import { drawSpace, frameOf, scoutAt, shipsAt, type Cam, type Drawn, type Frame } from '../spaceDraw';
 import { World, type DeathIn, type ShotIn, type UnitIn } from './world';
 
 /** The staging (display only): a dart's reach round the scout's point and its pace, in the
@@ -22,6 +24,12 @@ const RING = 120;
 const RING_TURN = 0.35;
 /** Sprites this many times their battle size: the Space field is framed closer. */
 const SIZE_K = 1.2;
+/** The camera on a scout fight (Matt, Dec 12; 339: flock fights follow the action): picker
+ * pixels kept round the fight past its darts and ring, the most it zooms in on the field's
+ * framing, and its ease (a share of the way a second). */
+const CAM_PAD = 70;
+const CAM_ZOOM_MAX = 2.5;
+const CAM_EASE = 1.6;
 
 const SCOUT_ID = 1_000_000;
 const ease = (k: number) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
@@ -39,6 +47,8 @@ export class SpaceFleet {
   private nextId = 1;
   private scouts = new Map<number, ScoutView>();
   private last = 0;
+  /** The camera now, eased toward the fights' bounds (the whole field when none). */
+  private cam: Cam = { x: 0, y: 0, z: 1 };
   constructor() {
     this.world.overlay = true;
     this.world.sizeK = SIZE_K;
@@ -50,9 +60,14 @@ export class SpaceFleet {
     const ships = shipsAt(f0, sw, day, now);
     const flocked = new Set<number>();
     for (const d of ships) if (d.fighting) flocked.add(d.fighting.number);
-    const f = drawSpace(ctx, w, h, sw, day, now, flocked);
     const dt = this.last ? Math.min(0.1, Math.max(0, (now - this.last) / 1000)) : 0;
+    // The camera follows a staged scout fight and goes back to the whole field after; the
+    // first frame snaps to its target.
+    const to = this.follow(f0, sw, ships, flocked);
+    const k = this.last ? Math.min(1, dt * CAM_EASE) : 1;
+    this.cam = { x: this.cam.x + (to.x - this.cam.x) * k, y: this.cam.y + (to.y - this.cam.y) * k, z: this.cam.z + (to.z - this.cam.z) * k };
     this.last = now;
+    const f = drawSpace(ctx, w, h, sw, day, now, flocked, this.cam);
 
     // Ids by kind in fleet order: survivors keep their order, so the old list is matched as a
     // subsequence and a ship gone (lost in an arrival wave, drawn there) leaves quietly.
@@ -147,6 +162,29 @@ export class SpaceFleet {
     this.world.update(units, shots, deaths, dt, false);
     this.world.drawOver(ctx, f.scale);
     ctx.restore();
+  }
+
+  /** The camera's target: the bounds of every staged scout fight (each scout's point with its
+   * darts' reach, its hunters' ring and a margin), zoomed in on the field's framing up to
+   * `CAM_ZOOM_MAX` and kept inside it; the whole field (no zoom) when none is fought. */
+  private follow(f: Frame, sw: SwarmView, ships: Drawn[], flocked: Set<number>): Cam {
+    let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
+    for (const s of sw.scouts) {
+      if (!flocked.has(s.number)) continue;
+      const n = ships.filter((d) => d.fighting?.number === s.number).length;
+      const p = scoutAt(f, s, s.land);
+      const r = (RING + 12 * n + DART_MAX + CAM_PAD) * f.unit;
+      x0 = Math.min(x0, p.x - r);
+      x1 = Math.max(x1, p.x + r);
+      y0 = Math.min(y0, p.y - r);
+      y1 = Math.max(y1, p.y + r);
+    }
+    if (x0 > x1) return { x: 0, y: 0, z: 1 };
+    const z = Math.max(1, Math.min(CAM_ZOOM_MAX, (2 * f.hw) / (x1 - x0), (2 * f.hh) / (y1 - y0)));
+    // Never past the field's own frame: the center kept where the zoomed view stays inside it.
+    const mx = f.hw - f.hw / z;
+    const my = f.hh - f.hh / z;
+    return { x: Math.max(-mx, Math.min(mx, (x0 + x1) / 2)), y: Math.max(-my, Math.min(my, (y0 + y1) / 2)), z };
   }
 
   /** Where a fought scout is drawn: darting from point to point round its calendar point,

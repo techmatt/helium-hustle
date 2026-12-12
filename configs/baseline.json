@@ -122,7 +122,7 @@
     },
     "projects": {
       "variant": "drain",
-      "params": { "credits_per_day": "30", "other_per_day": "10", "energy_per_day": "50", "rank_fund_divisor": 2, "ship_price_mult": "2" }
+      "params": { "credits_per_day": "30", "other_per_day": "10", "energy_per_day": "50", "rank_fund_divisor": 2, "ship_price_mult": "0.7" }
     },
     "shipments": {
       "variant": "arc1",
@@ -251,8 +251,8 @@
     "arrival": {
       "variant": "waves",
       "params": {
-        "repair_days": 730,
-        "wave_gap_repairs": "0.5",
+        "repair_days": 3650,
+        "wave_gap_repairs": "0.1",
         "intel_extra": { "lancer": 1 },
         "intel_extra_cap": 4,
         "ratio_for_90": "1.13"

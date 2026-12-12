@@ -75,10 +75,15 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     par a tender-only fleet won). Mixes from sweeps: among mixes nearly as good as the best,
     the one with the most ability kinds firing at once. The arrival in 2200 (storyline).
     One typed source of the build-up (`BattleSource`), today the mock controls.
-  - **One frame a battle (Matt, 2026-12-02; 213).** The battle's frame holds one size from
-    start to end: the ships move, the frame doesn't (no follow camera, no grow on joining).
-    Ships draw slightly bigger in battle (Matt, 213). Default (213): the frame is the field
-    to just past the fleet's leash, waves entering from beyond its edge.
+  - **One frame a battle (Matt, 2026-12-02; 213), now the mock's only.** The cheats menu's
+    mock holds one frame size from start to end (no grow on joining), its ships drawn
+    slightly bigger; default (213): the field to just past the fleet's leash.
+  - **Flock fights follow the action (Matt, Dec 12; 339), replacing 213's held frame.**
+    Arrival waves, their replays (the fall's last wave too) and scout fights take 336's
+    prototype follow camera: a wave's frames Earth and every craft, eased; the Space field
+    eases in on a staged scout fight's bounds and back out after. *(default, 339)* The
+    1.25× craft scale dropped: craft are drawn in screen pixels, so no zoom shrinks them,
+    and the prototype Matt approved drew them at 1×.
 - **The Space screen (Matt, Dec 4; 250; spec [ui/space.md](../ui/space.md)).** Gravitas: important beats can't be missed, things feel big, details sit in
   dropdowns. **Layout:** a column of cards left of the Earth image (the image may shrink a
   little), each a big headline number, one plain sentence and a dropdown with the breakdown;
@@ -118,7 +123,7 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   unchanged). **A wave plays at a fixed watchable speed** whatever the game speed, with
   Skip; **the game doesn't pause.** No effects-quality setting. The prototype page deleted
   once shipped. *(defaults, 338)* Earth azure, the swarm orange-red (Matt to adjust); 8 craft
-  an Earth wing; the frame held as 213 rules (not the prototype's framing camera); a beaten
+  an Earth wing; the prototype's follow camera (Matt, Dec 12; 339, above); a beaten
   wave holds no clock, a fall still does; a newer wave replaces one still showing; a story
   page that day shows over the wave, which waits behind it; the cheats menu's mock keeps
   its old drawing.

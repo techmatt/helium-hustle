@@ -21,7 +21,12 @@ and darting with a trail. Earth's warships fly as flocks (338, `flock/space.ts`;
 flying out, and at a scout in a **staged fight**: the hunters ring it and make runs, each
 weapon firing at its own period, while the scout darts often and fast to new points away
 from them, labeled "staged" with its hull (the calendar's rules unchanged: scouts.md,
-*Fire*). A scout destroyed bursts; one gone on its day warps out.
+*Fire*). A scout destroyed bursts; one gone on its day warps out. **The camera follows a
+staged fight** (Matt, Dec 12; 339): it eases in on the bounds of every fight (each scout's
+darts and its hunters' ring, a margin round them; at most 2.5× the field's framing, never
+past its edge), and back out to the whole field once none is fought (`SpaceFleet.follow`;
+`drawSpace`'s `cam`). The flocks (a fought scout too) keep their screen size; Earth, the
+Moon and the other scouts zoom with the field.
 
 ## The cards
 

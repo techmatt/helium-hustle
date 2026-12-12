@@ -4654,7 +4654,8 @@ button.go:hover:not(:disabled) {
 }
 /* The build-up is a panel: the formation close up, the fleet as its storage beside it.
    Joining the battle sets the field to the whole takeover at once, no transition: a battle
-   keeps one frame size from its first tick (213). */
+   keeps one frame size from its first tick (213; the mock's: a flock fight's camera follows,
+   339). */
 .battle-field {
   flex: 1;
   min-width: 0;

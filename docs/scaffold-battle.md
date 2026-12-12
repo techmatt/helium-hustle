@@ -59,7 +59,7 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
 Rules: [rules/arrival.md](rules/arrival.md); `R.` is `modules.arrival.params.`. Wave `i` (1
 to 3) comes on day `A + (i − 1)·W`, `W = max(1, round(R.wave_gap_repairs · R.repair_days))`.
 A ship mends `H / R.repair_days` a day, `H` its full hull, so between waves it gains
-`R.wave_gap_repairs · H`: whole again from half its hull or better. The fleet a wave meets is
+`R.wave_gap_repairs · H` (339: a small share, so a wave's damage carries into the next). The fleet a wave meets is
 the last one's survivors plus `K·f·W / 365 / c` new ships. Intel at rank `n` makes the swarm
 `σ · S.intel_rank_mult^n` strong (`σ` = `waves.swarm_scale`, 327: every wave's units, hull and
 fire, and their estimate `W_i`, so the odds below hold) and adds `min(R.intel_extra_cap, n · Σ R.intel_extra)` units a
@@ -71,10 +71,12 @@ whatever `ρ`; 299). **Player-built ships** (299) add to `E` at their class's st
 flat price over its strength is its cost per strength
 ([rules/projects-ships.md](rules/projects-ships.md)), times `P.ship_price_mult`.
 **Earth builds most of the fleet** (327, Matt): at the arrival Earth's yards' ships are about
-two-thirds or more of skilled's `E` and the player builds about 2-4 a timeline; with filling
-Alert critical. The two levers move together, in closed form: `P.ship_price_mult = m` (the
-player's price per strength, `P.` the `projects` params) and `S.production_base = 300·m`,
-`S.production_growth = 12·m` (255's curve times `m`).
+two-thirds or more of skilled's `E` and the player builds about 2-4 pre-337 ships' strength a
+timeline (about 0.7-1.3 ships at 337's ×3; 339, #12549); with filling Alert critical. Two
+closed-form levers: `P.ship_price_mult = m` (the player's price per strength, `P.` the
+`projects` params) and Earth's output `S.production_base`, `S.production_growth` (255's curve
+times 2 since 327). 327 moved them together; 339 moved `m` alone (Matt's option b of 337) to
+bring skilled's own ships back into that band, the yards still building most of the fleet.
 
 - **Odds** (278, 281). A wave at summary ratio `ρ = E / (T_i · W_i)` (`E` Earth's strength,
   `W_i` the wave's units' at intel, `T_i` its `threat`) is won about `P(ρ) = ρ^k / (1 + ρ^k)`,

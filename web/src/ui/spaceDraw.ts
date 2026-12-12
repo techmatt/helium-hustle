@@ -73,6 +73,9 @@ const LAP_S = 140;
 /** The framing: its scale, Earth's drawn radius, the Moon's place, a picker pixel in field
  * units, and the canvas's half-width and half-height in field units. */
 export type Frame = { scale: number; earth: number; moon: Pt; unit: number; hw: number; hh: number };
+/** A camera on the fixed framing: the field point at the canvas's center, and a zoom (1: the
+ * whole area, as `frameOf` frames it). */
+export type Cam = { x: number; y: number; z: number };
 
 /** The fixed framing for a `w` by `h` canvas: the whole area in view, Earth at its center. */
 export function frameOf(sw: SwarmView, w: number, h: number): Frame {
@@ -265,14 +268,18 @@ const GLOW: Record<string, string> = { scout: '#d65cff', surveyor: '#4fe3ff' };
 
 /** Draws the field under the flocks: `day` is the calendar day with its fraction (the
  * tween's clock), `now` the page's clock in ms. Scouts numbered in `flocked` (fought now)
- * are the flocks' to draw. Returns the frame, left transformed to it (Earth at the origin,
- * field units): the caller draws the flocks, then restores. */
-export function drawSpace(ctx: CanvasRenderingContext2D, w: number, h: number, sw: SwarmView, day: number, now: number, flocked: Set<number>): Frame {
+ * are the flocks' to draw. `cam` is the camera (339: it follows a scout fight): the field
+ * point at the canvas's center and a zoom on the fixed framing. Returns the frame with its
+ * `scale` the zoomed one, left transformed to it (Earth at the origin, field units): the
+ * caller draws the flocks, then restores. */
+export function drawSpace(ctx: CanvasRenderingContext2D, w: number, h: number, sw: SwarmView, day: number, now: number, flocked: Set<number>, cam: Cam = { x: 0, y: 0, z: 1 }): Frame {
   drawBackdrop(ctx, w, h);
-  const f = frameOf(sw, w, h);
+  const f0 = frameOf(sw, w, h);
+  const f = { ...f0, scale: f0.scale * cam.z };
   ctx.save();
   ctx.translate(w / 2, h / 2);
   ctx.scale(f.scale, f.scale);
+  ctx.translate(-cam.x, -cam.y);
   const px = 1 / f.scale;
   // Earth, and the Moon off to its upper right.
   const air = ctx.createRadialGradient(0, 0, f.earth * 0.95, 0, 0, f.earth * 1.18);

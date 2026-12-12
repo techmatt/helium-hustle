@@ -61,21 +61,22 @@ fn a_strong_fleet_beats_two_waves_repairs_partway_and_destroying_the_mothership_
     assert_eq!((first.wave, first.outcome.as_str()), (1, "won"), "wave 1 beaten");
     assert!(!r.is_legal(&g, &Action::Retire) && !r.view(&g).can_retire, "no retirement from the arrival");
     let gap = arrival::gap_days(&r);
-    assert_eq!(t.battle.next, Some(t.day + gap), "wave 2 a gap of half a full repair later");
+    assert_eq!(t.battle.next, Some(t.day + gap), "wave 2 a gap of `wave_gap_repairs` full repairs later");
     // Since 235's screen a strong fleet comes out of wave 1 barely scratched, so two ships
     // are hurt by hand: one lightly, one badly.
     let t = g.saga.timeline.as_mut().unwrap();
-    for (k, share) in [(0, 3), (1, 1)] {
+    for (k, share) in [(0, 19), (1, 5)] {
         let w = &mut t.swarm.ships[k];
-        w.hull = arrival::full_hull(&w.kind).mul_ratio(share, 4);
+        w.hull = arrival::full_hull(&w.kind).mul_ratio(share, 20);
     }
     let t = g.saga.timeline.as_ref().unwrap();
     let after1: Vec<Fx> = t.swarm.ships.iter().map(|w| w.hull).collect();
     let full: Vec<Fx> = t.swarm.ships.iter().map(|w| arrival::full_hull(&w.kind)).collect();
-    // A ship at half or better mends fully by wave 2; one worse doesn't.
-    let half = |k: usize| after1[k] >= full[k].mul_ratio(1, 2);
-    assert!((0..after1.len()).any(|k| after1[k] < full[k] && half(k)), "a lightly hurt ship");
-    assert!((0..after1.len()).any(|k| !half(k)), "a badly hurt ship");
+    // The gap mends `wave_gap_repairs` of a full hull (339: a small share): a ship missing
+    // less than that is whole by wave 2; one worse isn't.
+    let light = |k: usize| full[k] - after1[k] <= full[k] * r.p.arrival.wave_gap_repairs;
+    assert!((0..after1.len()).any(|k| after1[k] < full[k] && light(k)), "a lightly hurt ship");
+    assert!((0..after1.len()).any(|k| !light(k)), "a badly hurt ship");
 
     r.advance(&mut g, gap - 1);
     let t = g.saga.timeline.as_ref().unwrap();

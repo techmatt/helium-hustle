@@ -1807,9 +1807,9 @@ Reach 4 upgrades on every Earth Tech track by 2150.
 
 Iron Wall
 
-### `achievements:iron_wall.description` e070d88f
+### `achievements:iron_wall.description` 648d418d
 
-Win the second arrival wave keeping 92% of the ships that met it.
+Win the second arrival wave without losing a ship.
 
 ### `achievements:r4_fixed.name` a719c275
 

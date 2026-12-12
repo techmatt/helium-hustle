@@ -132,7 +132,9 @@ set: `experiments/results/321_achievements_overhaul/`; the battle entries' re-se
 wave scale and ship prices (Full Roster's condition to any classes), by 321's targets:
 `experiments/results/327_wave_strength_scale/`, and to 330's and 331's scales (Iron Wall,
 Overwhelming Force, Lean Fleet; 331 on the hands-free set's careers, skilled winning no wave 3 at its scale):
-`experiments/results/330_skilled_learns_from_handsfree/`, `experiments/results/331_handsfree_retune_and_skilled_fallback/`. Hands Off the Lab's re-set (12,000) and a
+`experiments/results/330_skilled_learns_from_handsfree/`, `experiments/results/331_handsfree_retune_and_skilled_fallback/`;
+to 337's fewer, stronger ships (Iron Wall back to no ship lost; Full Roster kept at 3 classes,
+its set earning it at 339's ship price): `experiments/results/339_player_ship_price_and_battle_achievements/`. Hands Off the Lab's re-set (12,000) and a
 program set for each entry with what it earns: `configs/sim/achievements/`,
 `experiments/results/328_program_variables_and_achievement_programs/`.
 

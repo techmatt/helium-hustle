@@ -10,8 +10,8 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   [rules/arrival.md](../rules/arrival.md)).** Three waves from 2200, each about twice the
   last (placeholder sizes; resized in 319, *The battle overhaul*); the mothership comes in wave 3, and destroying it is
   `battle_won`. Earth falls only when its fleet is wiped out; no forced loss. Waves 2
-  and 3 come after a gap of half a full repair; between waves the calendar runs production
-  and repair. Patterns: one point, spread evenly round the field, or 2 to 3 vectors. Intel
+  and 3 come after a gap (a year); between waves the calendar runs production and a little
+  repair. Patterns: one point, spread evenly round the field, or 2 to 3 vectors. Intel
   scales the swarm's hull and damage per rank and may add a few ships per wave, up to a cap.
   Ship types open on Earth Tech tracks: Picket and Cutter from the start; Space Hornet and
   Ranger, Industry Tender and Dreadnought, Society Carrier and Ark; Fringe none. No ship
@@ -28,8 +28,12 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   leave-one-out per mix reported. **The win** (message 7409): after wave 3 is won the Act 2
   ending forces a temporal reset (outcome `won`), the next timeline starting in Act 3; Acts
   3 to 5's draft quests stay as they are. **Repair** (message 7411): one calendar rate for
-  every ship, the gap half of `repair_days`, no separate 10-20% layer. *(defaults, 232)*
-  `repair_days` 730 (gap a year); wave sizes sized so timeline 1's own fleet falls in wave 1
+  every ship, no separate layer. **Every wave costs something that carries forward** (Matt,
+  Dec 12; 339, amendment #12531): damage is kept and healing is hard, so a fleet that
+  overwhelms wave 1 doesn't meet wave 2 fresh (319's sizing assumes attrition carries); the
+  gap mends only a small share of hull, roughly 10-20% (*(default, 339)* 10%, the gap still
+  a year: at 15% a wave 1 won at twice its strength was mended almost whole), the Tender's repair the real way to heal, and the strongest player enters wave 2
+  measurably weaker than wave 1 in most careers. *(defaults, 232)* wave sizes sized so timeline 1's own fleet falls in wave 1
   (since 239 a third of 232's, each unit three times as strong); intel adds Lancers a rank, up
   to a cap; a
   forced retirement after the arrival has no gap (overriding the one-gap ruling of
@@ -105,9 +109,10 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   falls it at a median around timeline 4 and no career falls it in timeline 2; skilled
   lands where that puts it. Timeline 1 still always falls. **Earth builds most ships** (amendment #11590): filling
   Alert is critical; at the arrival Earth's warships are about two-thirds or more of skilled's
-  fleet strength and skilled builds about 2-4 ships a timeline, by the player's price per
+  fleet strength and skilled builds about 2-4 ships a timeline (in strength terms, Matt Dec
+  12, #12549: 2-4 of the ships before 337's ×3, so about 0.7-1.3 ships now), by the player's price per
   strength (`projects.ship_price_mult`, every class together) and shipyard output together,
-  both closed-form params; then Nationalist Alert per rank so the rank-5 play's first fall is
+  both closed-form params (339: the player's price lowered alone, Matt's option b of 337); then Nationalist Alert per rank so the rank-5 play's first fall is
   at least as good as rank 0's; then the scale against the best play.
 - **Nothing wins at random (Matt, Dec 6; 273).** Fleet strength predicts the battle. Wave 1
   falls only to a strong economy, usually a ship-focused timeline, though an economically

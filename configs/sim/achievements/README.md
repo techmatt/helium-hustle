@@ -32,7 +32,7 @@ entries no set reaches are out of reach:
 | Arbitrageur | `arbitrageur` |
 | Broad Front (not reached at its old 5 rows: 3 of 5; not read at 4, 330) | `broad_front` |
 | Twin Capstones | `twin_capstones` (`broad_front` too, steering after 2150) |
-| Full Roster | `full_roster` |
+| Full Roster | `full_roster` (339, tuning seeds 5003-5026: 24 careers of 24) |
 | Railgun | `railgun` |
-| Iron Wall, Overwhelming Force | `iron_wall` (332: the shipped set with vigilance-profile and vigilance-intel; at scale 3.0, fresh seeds 4979-5002: Iron Wall in 10 careers of 24, Overwhelming Force in 7, where the shipped set earns 7 and 5) |
+| Iron Wall, Overwhelming Force | `iron_wall` (332: the shipped set with vigilance-profile and vigilance-intel; at scale 3.0, fresh seeds 4979-5002: Iron Wall in 10 careers of 24, Overwhelming Force in 7, where the shipped set earns 7 and 5; 339, wave 2 won losing no ship, tuning seeds 5003-5026: Iron Wall in 12 of 24, the shipped set 9) |
 | Lean Fleet | `lean_fleet` (332: the shipped set without Cutters, the Vigilance line to vigilance-x; 8 careers of 24 on the same seeds, the shipped set 1) |

@@ -271,10 +271,6 @@ export class World {
   overlay = false;
   /** Sprites this many times their `PX` (the Space field's closer framing). */
   sizeK = 1;
-  /** A held frame (Matt, 213: the ships move, the frame doesn't): the field radius shown on
-   * the canvas's short side, Earth centered. Unset, the camera frames Earth and every craft
-   * (336's prototype). */
-  hold: number | null = null;
   w = 0;
   h = 0;
 
@@ -882,7 +878,8 @@ export class World {
     // The page's panel covers the left: the field centers in what's left of the width.
     const left = w > 900 ? this.inset : 0;
     w -= left;
-    // The camera frames Earth and every craft (eased, so it breathes with the fight).
+    // The follow camera (336's prototype; Matt, Dec 12: flock fights follow the action, no
+    // held frame): it frames Earth and every craft, eased, so it breathes with the fight.
     const r0 = FIELD.earth_radius * 1.6;
     let [x0, x1, y0, y1] = [-r0, r0, -r0, r0];
     for (const g of this.groups.values())
@@ -900,18 +897,10 @@ export class World {
     const k = this.lastDraw ? clamp((now - this.lastDraw) / 1000, 0, 0.1) : 1;
     this.lastDraw = now;
     const snap = k >= 1;
-    if (this.hold !== null) {
-      // Held: no camera to ease.
-      this.scale = Math.max(1, Math.min(w, h)) / 2 / this.hold;
-      this.camX = 0;
-      this.camY = 0;
-    }
     // Out quickly (nothing leaves the frame), in slowly.
-    else {
-      this.scale = snap ? tScale : this.scale + (tScale - this.scale) * clamp(k * (tScale < this.scale ? 3 : 0.7), 0, 1);
-      this.camX = snap ? tx : this.camX + (tx - this.camX) * clamp(k * 1.5, 0, 1);
-      this.camY = snap ? ty : this.camY + (ty - this.camY) * clamp(k * 1.5, 0, 1);
-    }
+    this.scale = snap ? tScale : this.scale + (tScale - this.scale) * clamp(k * (tScale < this.scale ? 3 : 0.7), 0, 1);
+    this.camX = snap ? tx : this.camX + (tx - this.camX) * clamp(k * 1.5, 0, 1);
+    this.camY = snap ? ty : this.camY + (ty - this.camY) * clamp(k * 1.5, 0, 1);
     drawBackdrop(ctx, w + left, h);
     const S = this.scale;
     ctx.save();

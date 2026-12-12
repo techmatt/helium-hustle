@@ -63,8 +63,10 @@ timeline; the replay rebuilds them from the same `BattleStart`.
 under construction keep building; 250's build time is longer than the gap), and every
 day each warship mends `1 / repair_days` of its full hull (its row's), up to full, all at once
 and at one rate. The next wave comes `wave_gap_repairs × repair_days` days later (rounded, at
-least one): half a full repair, so a ship at half its hull or better is about whole again (the
-daily share rounds down, so one at exactly half is a hair short) and a worse one isn't.
+least one): a small share of a full repair (339, Matt: every wave costs something that
+carries forward), so a ship mends that share of its hull by the next wave, whole again only
+if it lost no more, and a wave's damage mostly meets the next one. The Tender's repair in a
+fight is the real way to heal.
 
 **The mothership destroyed** (the last wave beaten): the timeline ends `won` (Matt, message
 7409: the Act 2 ending forces a temporal reset, as a fall does). The `battle_won` condition
@@ -179,8 +181,8 @@ None. The debug timeline's cheats ([cheats.md](cheats.md)): `warships {count}` a
 <!-- params:arrival -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `repair_days` | 730 | 1 to 100000 | Calendar days a warship takes to mend from no hull to full after an arrival wave (every ship at once). |
-| `wave_gap_repairs` | 0.5 | 0 to 100 | The gap from one arrival wave to the next, in full repairs (repair_days): 0.5 is half a full repair, at least a day. |
+| `repair_days` | 3650 | 1 to 100000 | Calendar days a warship takes to mend from no hull to full after an arrival wave (every ship at once). |
+| `wave_gap_repairs` | 0.1 | 0 to 100 | The gap from one arrival wave to the next, in full repairs (repair_days): 0.1 mends a tenth of a hull by the next wave, at least a day. |
 | `intel_extra` | lancer 1 | 0 to 1000 | Units of each named enemy type each intel rank adds to every arrival wave. |
 | `intel_extra_cap` | 4 | 0 to 100000 | The most units intel adds to one arrival wave. |
 | `ratio_for_90` | 1.13 | 1.01 to 10 | The strength ratio (the battle summary's, Earth's over the wave's) an arrival wave is won at about 9 times in 10, as the battle measures on its own (no hidden luck; 337's re-fit of 319's read); ratio 1 is a coin flip. |

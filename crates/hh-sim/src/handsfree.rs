@@ -1100,14 +1100,21 @@ pub fn report(r: &Rules, c: &Result1, set: Option<&Set>, quiet: bool, timed: boo
                 .battles
                 .iter()
                 .map(|w| {
-                    let ratio = hh_core::view::battle_summary(r, w).ratio;
+                    let summary = hh_core::view::battle_summary(r, w);
+                    let ratio = summary.ratio;
                     // The production-side levers as it began: alert fill, yards, ship tech.
                     let lv = w.levers.as_ref().map_or(String::new(), |l| {
                         let p = |x: Fx| x.round_to(Fx::from_f64(0.01));
                         format!(" (fill {} yards x{} tech x{})", p(l.alert_fill), p(l.shipyard), p(l.ship_tech))
                     });
                     // The ships that met it still alive after it (331: Iron Wall's measure).
-                    let kept = format!(" kept {}/{}", w.ships_left, w.start.ships.len());
+                    // And Earth's strength as it began (339: what the last wave's damage carried in).
+                    let kept = format!(
+                        " kept {}/{} str {}",
+                        w.ships_left,
+                        w.start.ships.len(),
+                        summary.earth.strength.round_to(Fx::ONE).floor_int()
+                    );
                     format!("w{} {} x{}{kept}{lv}", w.wave, w.outcome, ratio.round_to(Fx::from_f64(0.01)))
                 })
                 .collect();
