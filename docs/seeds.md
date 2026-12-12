@@ -175,4 +175,8 @@ adc7bfa and on main at 5e8225d; its tuning reused spent 5003-5026, the achieveme
 then `swarm_scale` 3.3 read on the 48 spent). 5171-5194 (339's final read of the shipped
 rules, `swarm_scale` 3.3: the same reads on the branch and on main at 5e8225d).
 
-Next free: 5195
+5195-5218 and 5219-5242 (340's two fresh reads, revision 128: skilled, medium and casual
+(`timelines --timelines 8 --json`; the second skilled and medium) on this branch and on main at
+159f824; its tuning reused spent 5171-5194).
+
+Next free: 5243

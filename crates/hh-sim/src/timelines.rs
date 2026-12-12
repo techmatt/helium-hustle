@@ -22,7 +22,9 @@ pub use achievements::Earned;
 mod market;
 pub use market::MarketRead;
 mod player_fleet;
+mod ship_funding;
 pub use player_fleet::{AtlasRead, FleetRead, RunLand};
+pub use ship_funding::ShipFunding;
 
 /// The projects a fall's `done` line reports by year: Artificial Cognition (258) and the
 /// rank-5 ideology projects (291), AEGIS (296: the hands-free programs fund it) and the Deep
@@ -86,6 +88,8 @@ pub struct Fall {
     /// 317: the program entries the player holds in its tabs (every tab, notes not
     /// counted), the mean over the timeline's ticks: the simplicity prior's length.
     pub program_len: Fx,
+    /// 340: the timeline's ship-project funding ([`ShipFunding`]).
+    pub ship_funding: ShipFunding,
 }
 
 /// Earth Tech at a timeline's end (237's pacing read): per track `(id, rows reached, rows,
@@ -225,6 +229,8 @@ struct Falls {
     /// 317: this timeline's program entries summed over its ticks, and its ticks
     /// ([`Fall::program_len`]).
     programs: (u64, u64),
+    /// 340's read ([`ShipFunding`]).
+    ship_funding: ShipFunding,
 }
 
 /// The program entries in a run's tabs, notes not counted (317's length).
@@ -351,7 +357,8 @@ impl Watch for Falls {
             v.buildings.iter().map(|b| (b.id.to_string(), (b.owned, agents::credits_price(b), worth(b)))).collect();
     }
 
-    fn acted(&mut self, p: &mut agents::Player, _agent: &dyn agents::Agent) {
+    fn acted(&mut self, p: &mut agents::Player, agent: &dyn agents::Agent) {
+        self.ship_funding.looked(&p.session().rules, &p.session().state, &agent.note());
         // A view's `owned` is the state's: with no copy bought, no view to build (305).
         let g = p.state();
         if !self.priced.iter().any(|(id, &(had, _, _))| g.owned(id) > had) {
@@ -394,7 +401,10 @@ impl Watch for Falls {
                 send_earth_tech(s, send);
             }
         }
+        let ships_before = ShipFunding::before(&s.rules, &s.state);
+        let (credits0, rate0) = (s.state.amount("credits"), ShipFunding::rate_set(&s.state));
         s.advance(1);
+        self.ship_funding.after(ships_before, credits0, rate0, &s.rules, &s.state);
         self.retired(&before, &s.state);
         snapshot_into(&mut before, &s.state);
         self.last = before;
@@ -511,6 +521,7 @@ impl Watch for Falls {
                     let (sum, ticks) = std::mem::take(&mut self.programs);
                     Fx::from_int(sum as i64).mul_ratio(1, ticks.max(1) as i64)
                 },
+                ship_funding: std::mem::take(&mut self.ship_funding),
             });
             self.just_fell = true;
             self.from_year = v.year.unwrap_or(v.start_year);
@@ -589,6 +600,7 @@ fn falls(s: &Session, want: u32, send: Option<Send>) -> Falls {
         reads: Default::default(),
         market: Default::default(),
         programs: (0, 0),
+        ship_funding: ShipFunding::default(),
     }
 }
 
@@ -792,6 +804,7 @@ pub fn text(r: &Read, c: &Career, timed: bool) -> String {
             e.fleet.len(),
             e.fleet_strength.floor_int()
         );
+        let _ = writeln!(t, "  ship funding: {}", f.ship_funding.line());
         // 307: the player's part of the fleet (player_fleet.rs), each run's land owned at
         // three quarters through, and ATLAS.
         let fl = &f.fleet;

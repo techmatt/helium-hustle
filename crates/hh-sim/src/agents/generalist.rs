@@ -135,6 +135,8 @@ pub const KNOBS: &[&str] = &[
     "shipper",
     "ship_finish",
     "energy_hold",
+    "ship_day",
+    "fuel_line",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -370,6 +372,28 @@ pub struct Generalist {
     /// own ships 0.5 to 1.4 a timeline, strength at wave 1 567 to 594, careers felling the
     /// mothership 6 to 9 of 24.
     ship_finish: bool,
+    /// `ship_day=N` (340; 1200 by default, 0 off): in Act 2, from run day N with a Ships-group
+    /// class open, the pick skips a bottleneck's maker and stops after the boredom cap's
+    /// building, `pg_run`'s Proving Grounds excepted (the picks ahead of the cap's, the export
+    /// line's among them, stand), so the credits gather: the ship takes its cap from what is on
+    /// hand (the excess over the gap), and the idle credits past [`IDLE_RESERVE`] go to Earth
+    /// Tech again (`idle_ships` holds them earlier). Before, every look saved for the next
+    /// building (a bottleneck's maker, Proving Grounds, the export line) and the ship got the
+    /// rest: seed 5171's timeline 2 spent 247,000 credits on buildings and commands and
+    /// 95,000 on ships (the hands-free set, 132,000 and 172,000), paid its Cutter about 5
+    /// credits a day of the cap's 30 and fell with 44,000 credits in a second one. The
+    /// hands-free set's earner funds its Cutters at the cap past 10,000 credits, which its
+    /// capped economy reaches mid-run. 340's tuning read (seeds 5171-5194, against 3 of 24
+    /// careers felling the mothership): 800 gave 2 (Earth Tech −12%), 1000 11, 1200 8, 1600 7.
+    ship_day: u64,
+    /// This look is past `ship_day` with a class open.
+    late: bool,
+    /// `fuel_line` (340, on): in Act 2 the first active pad's fuel is always wanted (cargo or
+    /// none), and its buy line is written whatever the look's credits (they ran short between
+    /// looks on about a quarter of skilled's days, and a pad waited for its fuel: 11 launches
+    /// a run to the hands-free set's 20 on one Refinery each). 340's tuning read beside
+    /// `ship_day=1200`: 15 of 24 careers fell the mothership (8 without), launches about even.
+    fuel_line: bool,
     /// In Act 2, while the target costs more energy than is on hand ([`energy_short`]), the
     /// lines that eat energy pause: loads, Promote, Introspect, Fund, buys but the pads' fuel
     /// and the target's own materials, and an energy-eating credit command; the boredom
@@ -471,6 +495,9 @@ impl Generalist {
             charter_wait: k.get("charter_wait", 1) > 0,
             shipper: k.get("shipper", 1) > 0,
             ship_finish: k.get("ship_finish", 1) > 0,
+            ship_day: k.get("ship_day", 1200).clamp(0, 1_000_000) as u64,
+            late: false,
+            fuel_line: k.get("fuel_line", 1) > 0,
             energy_hold: k.get("energy_hold", 1) > 0,
             appease: k.get("appease", 120).clamp(0, 400) as u32,
             engines: k.get("engines", 1) > 0,
@@ -745,6 +772,20 @@ impl Generalist {
         missing.and_then(|r| chain_maker(v, r)).map(|m| (m, "the rank's processors"))
     }
 
+    /// `pg_run`'s pick: in Act 2 the table's `Build` rows up to that many (332).
+    fn pg_each_run(&self, v: &View) -> Option<(String, &'static str)> {
+        if !Self::act2(v) {
+            return None;
+        }
+        let owned = |id: &str| v.building(id).map_or(0, |b| b.owned);
+        cases::builds()
+            .find(|(b, upto)| {
+                owned(b) < self.pg_run.min(*upto)
+                    && v.building(b).is_some_and(|x| x.unlocked && !x.at_limit && reachable(v, x))
+            })
+            .map(|(b, _)| (b.to_string(), "a special case, each run"))
+    }
+
     /// The building to work toward now (before resolving), with why.
     fn pick(&self, v: &View, r: &Rules, aim: &Aim) -> Option<(String, &'static str)> {
         let owned = |id: &str| v.building(id).map_or(0, |b| b.owned);
@@ -777,7 +818,7 @@ impl Generalist {
                 && owned(b) < self.pg_first.min(*upto)
                 && v.building(b).is_some_and(|x| x.unlocked && !x.at_limit && reachable(v, x))
         });
-        if let Some(res) = bottleneck(v) {
+        if let Some(res) = bottleneck(v).filter(|_| !self.late) {
             if let Some(m) = cheapest_maker(v, &res) {
                 return Some((m, "a bottleneck's maker"));
             }
@@ -815,6 +856,12 @@ impl Generalist {
             if let Some(b) = dome {
                 return Some((b.id.to_string(), "boredom's cap"));
             }
+        }
+        // `ship_day` (340): past that run day, with a ship class open, nothing after the
+        // boredom cap's building but `pg_run`'s Proving Grounds (Earth Tech's, not the run's):
+        // the run's last days pay a new copy back too little.
+        if self.late {
+            return self.pg_each_run(v);
         }
         let pad = roles::pad();
         match aim {
@@ -863,13 +910,8 @@ impl Generalist {
         // reaches this far, after the export line's rows in this order (not gated on a pad
         // owned): the hands-free set's Proving Grounds in every run, behind the growth
         // `pg_first` put them ahead of.
-        if Self::act2(v) {
-            if let Some((b, _)) = cases::builds().find(|(b, upto)| {
-                owned(b) < self.pg_run.min(*upto)
-                    && v.building(b).is_some_and(|x| x.unlocked && !x.at_limit && reachable(v, x))
-            }) {
-                return Some((b.to_string(), "a special case, each run"));
-            }
+        if let Some(x) = self.pg_each_run(v) {
+            return Some(x);
         }
         // An earner it has unlocked but can't run for want of an input's maker: that maker.
         if let Some(m) = earner_input(v) {
@@ -1247,7 +1289,9 @@ impl Generalist {
         let half = |x: &&hh_core::view::PadView| {
             x.cargo.mul_int(2) >= x.capacity || (self.shipper && Self::act2(v) && x.cargo > Fx::ZERO)
         };
-        let waiting = v.pads.iter().find(|x| x.active && half(x));
+        // (`fuel_line`, 340: in Act 2 the first active pad's, cargo or none, as the hands-free
+        // set's shipper keeps a launch's propellant once a pad is built.)
+        let waiting = v.pads.iter().find(|x| x.active && (half(x) || (self.fuel_line && Self::act2(v))));
         if let Some(x) = waiting {
             want(fuel, x.fuel);
         }
@@ -1272,9 +1316,10 @@ impl Generalist {
         // only past a funded ship's cap, the diff review's reading, never held any: a funded
         // ship sits at its cap whenever a look's excess tops a gap's 30 a day, and 330's
         // fresh read then played as main to the byte.)
-        let ships_open =
-            self.idle_ships && v.projects.iter().any(|x| x.group == Some("ships") && x.repeatable && x.unlocked);
-        let sending = self.et && !ships_open && v.earth_tech.as_ref().is_some_and(|e| e.funnel == 100);
+        // (`ship_day`, 340: late in a run the sends resume past the reserve, which holds the
+        // ship's cap for the gap and more.)
+        let held_back = self.idle_ships && ships_open(v) && !self.late;
+        let sending = self.et && !held_back && v.earth_tech.as_ref().is_some_and(|e| e.funnel == 100);
         let idle = amount(v, "credits") - held.mul_int(2) - Fx::from_int(IDLE_RESERVE);
         if sending && idle > Fx::ZERO {
             let n = (idle / Fx::from_int(2)).floor_int() / unit_price("science").floor_int().max(1);
@@ -1303,6 +1348,9 @@ impl Generalist {
             let room = cap(v, res).map_or(gap, |c| gap.min(c - amount(v, res)));
             // Science is bought only from what is past the target's own credits.
             let budget = if res == "science" { credits - held } else { credits };
+            // (`fuel_line`, 340: the pads' fuel line whatever the look's credits: the line
+            // buys as credits come in, ahead of the day's project drain.)
+            let budget = if self.fuel_line && Self::act2(v) && res == fuel { room * unit_price(res) } else { budget };
             let n = room.ceil_int().min(budget.floor_int() / unit_price(res).floor_int().max(1));
             if n > 0 {
                 credits -= unit_price(res).mul_int(n);
@@ -1641,6 +1689,11 @@ impl Generalist {
     }
 }
 
+/// A Ships-group class is open (299: only the classes are repeatable).
+fn ships_open(v: &View) -> bool {
+    v.projects.iter().any(|x| x.group == Some("ships") && x.repeatable && x.unlocked)
+}
+
 /// Whether the career holds an achievement for ships of several classes (Full Roster, 321), read
 /// off content by its condition (no entry named).
 fn roster_earned(g: &hh_core::GameState) -> bool {
@@ -1699,6 +1752,10 @@ impl Agent for Generalist {
         self.earth_tech(p, &aim);
         let focus = self.focus(p.view());
         Self::research(p, focus, self.charter);
+        self.late = {
+            let v = p.view();
+            self.ship_day > 0 && Self::act2(v) && v.day >= self.ship_day && ships_open(v)
+        };
         let target = self.build(p, &aim);
         if target.is_none() && !matches!(aim, Aim::Build(_)) {
             self.note = format!("{aim:?}: funding");

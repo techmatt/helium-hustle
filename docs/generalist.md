@@ -127,17 +127,9 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   project outlasts a building about 15 times), and on once paid into, whatever it pays that day.
   Its credits come at no less than `fund_share` of the credits earned a day: from leftovers
   alone growth took them all (seed 4133's Exchange: never past 440 of 2,000 in a timeline).
-  **Ships** (299): once the Ships group is open and the table's project is not, an open
-  repeatable class is funded (319, `view::ship_project`: of the classes within 4/5 of the best
-  strength per whole price at buy prices, the one completed least, so the fleet mixes) the
-  same way, from what the objective's project doesn't still need, its credits at no less than
-  `fund_share` of the credits earned a day (`ship_share=N` sets that share apart; 326's 35
-  and 65 both read worse), every completion again (299). `fleet=N` (326, bits; 12 by
-  default): 2 builds each class within a third of the best once a timeline first; 4 only
-  until the career has Full Roster; 8 only once it has felled the mothership. 12 read best:
-  [326's write-up](../experiments/results/326_telescope_rate_and_player_pass/README.md).
-  `ship_finish` (335, on): a class already paid into is funded until done before another,
-  while what it still owes can be had.
+  **Ships** (299): a ship class is funded the same way, and late in an Act 2 run the
+  building pick gives way to it (`ship_day`) and a pad's fuel is always bought
+  (`fuel_line`): [generalist-ships.md](generalist-ships.md).
   Excess funding stays on (the default): what its caps would cut funds open projects.
 - **Cortex:** points along the table's path; a Theorem when Axioms allow.
 - **Retires** when nothing has moved (buildings, research, projects, scores, science, Earth

@@ -1311,13 +1311,6 @@ tr.is-new td:first-child {
 .short-note {
   white-space: nowrap;
 }
-/* A failed line's reason: its own row under the name, so the name keeps its width. */
-.line-why {
-  grid-column: 2 / -1;
-  color: var(--neg);
-  font-size: 12px;
-  line-height: 1.2;
-}
 /* Resource rows open to their breakdown. */
 .res-table tr.res-row {
   cursor: pointer;
@@ -2431,9 +2424,6 @@ tr.is-new td:first-child {
 .line.is-locked .bar {
   opacity: 0.55;
 }
-.line-why.line-locked {
-  color: var(--accent-text);
-}
 .add-logic {
   display: flex;
   flex-wrap: wrap;
@@ -3061,19 +3051,18 @@ button.go:hover:not(:disabled) {
 .block-lines .line.logic {
   grid-template-columns: var(--gutter-w) 14px minmax(0, 1fr) auto;
 }
-.block-lines .line .line-why {
-  grid-column: 3 / -1;
-}
-/* 334 (P1): a Blocks row never changes height for its status. The reason is a slot on the
-   row's own line that takes no room of its own (flex-basis 0), so what it says never
-   wraps the editors; cut short with an ellipsis, the row's hover has it whole. */
+/* 334 (P1; 340: the right column's list too): a row never changes height for its status.
+   The reason is a slot on the row's own line that takes no room of its own (flex-basis 0),
+   so what it says never wraps the editors; cut short with an ellipsis, the row's hover has
+   it whole. */
 .line-main {
   display: flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
 }
-.line-main > .line-logic {
+.line-main > .line-logic,
+.line-main > .line-name {
   flex: 0 1 auto;
 }
 .line-status {
@@ -3087,8 +3076,19 @@ button.go:hover:not(:disabled) {
 .line-status.why {
   color: var(--neg);
 }
-.line-status.locked {
+/* 340: the right column is narrow, its editors wrap: the slot takes its text's width (up to
+   half the row, then the ellipsis), so a "have N" or "locked" is not cut to nothing. */
+.lines:not(.block-lines) .line-main > .line-status {
+  flex: 0 0 auto;
+  max-width: 50%;
+}
+.line-status.locked,
+.line-status.over-cap {
   color: var(--accent-text);
+}
+/* 340: a need over its resource's storage cap: amber, not red (more storage, not waiting). */
+.line.out-failed.over-cap {
+  background: var(--gold-tint);
 }
 /* An amber (locked) row tinted in place, as a failed one is red. */
 .block-lines .line.is-locked {

@@ -426,15 +426,23 @@ export function numBelow(x: Fx | number, limit: Fx | number): string {
 }
 
 /** A shortfall's short form, "needs ⚡2, had 0" (the chip for the resource). */
-export function ShortNote({ v, s, compact = false }: { v: View; s: ShortView; compact?: boolean }) {
-  // `compact` (334, the Programs view's rows): "needs <icon> 154", the rest in the hover.
+export function ShortNote({ v, s, compact = false, cap = null }: { v: View; s: ShortView; compact?: boolean; cap?: Fx | null }) {
+  // `compact` (334, program rows): "needs <icon> 154", the rest in the hover; `cap` (340, a
+  // need over the resource's storage cap, programEdit.ts `capUnderNeed`): "· cap 100" after it.
   return (
-    <span class="short-note">
+    <span class="short-note" data-over-cap={cap !== null ? '' : undefined}>
       needs <ResChip v={v} id={s.resource} />
       {num(s.need)}
       {compact ? '' : `, had ${hadText(s)}`}
+      {cap !== null ? ` · cap ${num(cap)}` : ''}
     </span>
   );
+}
+
+/** (340) A need over its resource's storage cap, in words for a hover: waiting never meets
+ * it, more storage does. */
+export function capText(v: View, resource: string, cap: Fx): string {
+  return `Over the cap: ${name(v, resource)} storage holds at most ${num(cap)}, so it needs more storage, not waiting`;
 }
 
 /** The share a short building or line ran at, floored (99.6% must not read 100%), the

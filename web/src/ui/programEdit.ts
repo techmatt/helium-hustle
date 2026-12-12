@@ -6,7 +6,40 @@
 // Pure (type imports only), so scripts/unit.mjs runs them under Node; the store call that
 // sends an edit is in programStore.ts.
 
-import type { Entry, Reading } from '../engine';
+import type { Clause, Entry, Fx, Reading } from '../engine';
+
+/** A typed name of one of `names` (the program variables), any case: that name; else null. */
+export function variableNamed(text: string, names: string[]): string | null {
+  const up = text.trim().toUpperCase();
+  return names.find((n) => n === up) ?? null;
+}
+
+/** A clause's number box: a number (`500`, `-2.5`) or a variable's name (`RESERVE`, the
+ * clause's `var`, its `value` then 0). Null: refused, or the same value written another way. */
+export function clauseValue(c: Clause, text: string, names: string[]): Clause | null {
+  const named = variableNamed(text, names);
+  if (named) return named === c.var ? null : { ...c, value: '0', var: named };
+  if (!/^-?\d{1,12}(\.\d{1,6})?$/.test(text)) return null;
+  if (!c.var && Number(text) === Number(c.value)) return null;
+  return { ...c, value: text, var: null };
+}
+
+/** A clause's `%` box: a whole number from 1, a variable's name (`CYCLE`, the clause's
+ * `modulo_var`, its `modulo` then 1, as the text form writes it) or empty (none). Null: refused. */
+export function clauseModulo(c: Clause, text: string, names: string[]): Clause | null {
+  if (text === '') return { ...c, modulo: null, modulo_var: null };
+  const named = variableNamed(text, names);
+  if (named) return { ...c, modulo: 1, modulo_var: named };
+  if (/^\d{1,6}$/.test(text) && Number(text) >= 1) return { ...c, modulo: Number(text), modulo_var: null };
+  return null;
+}
+
+/** The storage cap a shortfall's need passes (the view's two figures, compared for the row's
+ * note): the cap when the need is over it, so waiting never fills it; else null. */
+export function capUnderNeed(s: { resource: string; need: Fx }, resources: { id: string; cap: Fx | null }[]): Fx | null {
+  const cap = resources.find((r) => r.id === s.resource)?.cap ?? null;
+  return cap !== null && Number(s.need) > Number(cap) ? cap : null;
+}
 
 /** A line's depth: 0 at the top level. */
 export function depthOf(e: Entry | undefined): number {

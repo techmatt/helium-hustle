@@ -36,6 +36,9 @@ notice line says why. The panel holds no rules.
   lines name (`RESERVE = 3000`, from `program_text_with`). On Apply, a header line whose value
   differs from the table is sent as `set_variable` before the lines. A header line's gutter
   dot is a note's. An untouched draft follows a changed table.
-- **Blocks** (`ProgramLines.tsx`). A line that names a variable, including a `SET` line, shows
-  read-only as its text (the view's per-line `texts`) with "(edit in Text)". It can still
-  be dragged, indented or removed like any row.
+- **Blocks** (`ProgramLines.tsx`). An `if` or `while` row is edited as any: its reading
+  dropdown lists the variables after the built-in readings, and its value and `%` boxes
+  take a variable's name ([programs.md](programs.md), *Mode and conditions*). Any other
+  line that names a variable, including a `SET` line, shows read-only as its text (the
+  view's per-line `texts`) with "(edit in Text)". It can still be dragged, indented or
+  removed like any row.

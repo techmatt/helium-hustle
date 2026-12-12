@@ -9,8 +9,8 @@ import type { Amount, AtlasAction, Clause, Cmp, Condition, ConditionView, Entry,
 import { ATLAS_ACTIONS } from './adversaries';
 import { commandTip, held as heldAmount, num, slotLetter } from '../format';
 import { panelEntries } from './resourceOrder';
-import { Bar, ResChip, ShortNote, name, ranPercent, shortText } from './common';
-import { otherUnit, sameEntry } from './programEdit';
+import { Bar, ResChip, ShortNote, capText, name, shortText } from './common';
+import { capUnderNeed, clauseModulo, clauseValue, otherUnit, sameEntry } from './programEdit';
 import { tip, buttonTip } from './helpText';
 
 const CMPS: [Cmp, string][] = [
@@ -123,7 +123,12 @@ function readingEntries(v: View, r: Reading): { label: string; group: string | n
     if (g) g.readings.push(o);
     else out.push({ label: o.group ?? o.label, group: o.group, readings: [o] });
   }
-  if (!v.readings.some((o) => sameEntry(o.reading, r))) {
+  // The program variables after the built-in readings (`if MODE = 2`), each its own entry.
+  for (const x of v.variables ?? []) {
+    const reading: Reading = { kind: 'variable', name: x.name };
+    out.push({ label: x.name, group: null, readings: [{ reading, label: x.name, value: x.current, group: null, item: null }] });
+  }
+  if (!out.some((en) => en.readings.some((o) => sameEntry(o.reading, r)))) {
     out.unshift({ label: readingLabel(v, r), group: null, readings: [{ reading: r, label: readingLabel(v, r), value: null, group: null, item: null }] });
   }
   return out;
@@ -312,7 +317,12 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
   const at = entries.findIndex((en) => en.readings.some((o) => sameEntry(o.reading, c.reading)));
   const entry = entries[at];
   const thing = entry?.group ? entry.readings.findIndex((o) => sameEntry(o.reading, c.reading)) : -1;
-  const pick = (reading: Reading) => set({ ...c, reading, modulo: takesModulo(reading) ? c.modulo ?? null : null });
+  const pick = (reading: Reading) =>
+    set({ ...c, reading, modulo: takesModulo(reading) ? c.modulo ?? null : null, modulo_var: takesModulo(reading) ? c.modulo_var ?? null : null });
+  // The variables a number box takes by name (`credits < RESERVE`, `% CYCLE`).
+  const names = (v.variables ?? []).map((x) => x.name);
+  // Refused text reverts (NumberField redraws to the value).
+  const apply = (next: Clause | null) => next && set(next);
   return (
     <span class="clause">
       <select
@@ -338,19 +348,16 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
           ))}
         </select>
       )}
-      {takesModulo(c.reading) && (v.startup_open || c.modulo) && (
-        <label class="modulo" {...tip('Its remainder by this number (empty: none): timeline % 4 = 1 is every fourth timeline')}>
+      {takesModulo(c.reading) && (v.startup_open || c.modulo || c.modulo_var) && (
+        <label class="modulo" {...tip('Its remainder by this number or variable (empty: none): timeline % 4 = 1 is every fourth timeline')}>
           %
           <NumberField
-            inputMode="numeric"
+            inputMode="text"
             size={2}
             placeholder="–"
             aria-label="Remainder by"
-            value={c.modulo ? String(c.modulo) : ''}
-            commit={(text) => {
-              if (text === '') set({ ...c, modulo: null });
-              else if (/^\d{1,6}$/.test(text) && Number(text) >= 1) set({ ...c, modulo: Number(text) });
-            }}
+            value={c.modulo_var ?? (c.modulo ? String(c.modulo) : '')}
+            commit={(text) => apply(clauseModulo(c, text, names))}
           />
         </label>
       )}
@@ -363,7 +370,9 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
       </select>
       <NumberField
         aria-label="Number"
-        title={
+        inputMode="text"
+        size={c.var ? Math.max(4, c.var.length) : undefined}
+        title={`${
           c.reading.kind === 'percent'
             ? 'A percent of its cap'
             : c.reading.kind === 'per_day'
@@ -373,13 +382,11 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
                 : c.reading.kind === 'demand'
                   ? 'A percent, as Launch Pads shows demand'
                   : 'An amount'
-        }
-        // The engine's "500.000000" as 500.
-        value={String(Number(c.value))}
-        commit={(text) => {
-          // The same number written another way ("06", "500.0") is no edit.
-          if (/^-?\d{1,12}(\.\d{1,6})?$/.test(text) && Number(text) !== Number(c.value)) set({ ...c, value: text });
-        }}
+        }${names.length > 0 ? ", or a variable's name" : ''}`}
+        // The engine's "500.000000" as 500; a variable by its name.
+        value={c.var ?? String(Number(c.value))}
+        // The same number written another way ("06", "500.0") is no edit.
+        commit={(text) => apply(clauseValue(c, text, names))}
       />
       {toggles(v, c.reading) ? (
         <button
@@ -434,9 +441,8 @@ function ConditionEdit({ v, when, now, set }: { v: View; when: Condition; now: C
 /**
  * One command line's row: its chips and name, progress bar, count −/+ and why it failed.
  * The caller (ProgramLines.tsx) gives what it shares with the logic lines: the row's
- * class, drag handlers, tooltip tail (`ranText`) and indent button. `noted` holds the lines
- * that have shown a note since the program's lines last changed: such a line keeps the
- * note's row, so a note coming and going day to day moves no line below it.
+ * class, drag handlers, tooltip tail (`ranText`) and indent button. A reason is a compact
+ * slot after the name (334; 340: the right column too), so the row keeps its height.
  */
 export function ProgramLine(props: {
   v: View;
@@ -454,7 +460,6 @@ export function ProgramLine(props: {
   rowClass: string;
   drag: LiHTMLAttributes<HTMLLIElement>;
   indent: ComponentChildren;
-  noted: Set<number>;
   /** Blocks mode: the run gutter, first in the row. */
   gutter?: ComponentChildren;
   /** Blocks mode: the repeat count is a number field, first (`4x sell cloud compute`). */
@@ -462,7 +467,7 @@ export function ProgramLine(props: {
   bump: (by: number) => void;
   remove: () => void;
 }) {
-  const { v, e, i, outcome, current, step, short, ranText, rowClass, drag, indent, noted, gutter, setCount, bump, remove } = props;
+  const { v, e, i, outcome, current, step, short, ranText, rowClass, drag, indent, gutter, setCount, bump, remove } = props;
   const frac = current && step > 0 ? step / e.count : outcome ? 1 : 0;
   // A failed line says why (today's last run of it); the tooltip has it in full. No
   // command runs part way (rules 43), so a line that ran has nothing to say.
@@ -472,14 +477,19 @@ export function ProgramLine(props: {
   // that, a failure with no input short.
   const lockedWhy = props.locked;
   const locked = lockedWhy !== null || (outcome === 'failed' && !why && command?.unlocked === false);
-  if (why || locked) noted.add(i);
+  // 340: a need over its resource's storage cap (waiting never meets it): amber.
+  const over = why ? capUnderNeed(why, v.resources) : null;
   // The command's expenses and incomes, each run and for the line's repeat count.
   const flows = command ? commandTip(command, v, e.count) : '';
   // 334 (P1): the reason in full, for the row's hover and the name's (its tip is the nearest).
-  const said = why ? `. ${shortText(v, why)}` : locked ? `. ${lockedWhy ? `Locked: ${lockedWhy}` : 'Locked this run'}.` : '';
+  const said = why
+    ? `. ${shortText(v, why)}${over !== null ? `. ${capText(v, why.resource, over)}` : ''}`
+    : locked
+      ? `. ${lockedWhy ? `Locked: ${lockedWhy}` : 'Locked this run'}.`
+      : '';
   return (
     <li
-      class={`${rowClass}${locked && !lockedWhy ? ' is-locked' : ''}`}
+      class={`${rowClass}${locked && !lockedWhy ? ' is-locked' : ''}${over !== null ? ' over-cap' : ''}`}
       data-line={i}
       data-command={e.command}
       {...drag}
@@ -508,16 +518,20 @@ export function ProgramLine(props: {
           text in the name, so no line's text moves as the pointer walks. */}
       {/* Cut short in a narrow right column ("Sell Cloud Compute (x…"): the tooltip has it
           whole, with the command's flows (as the row's). */}
-      <span class="line-name" {...tip(`${setCount ? name(v, e.command) : `${name(v, e.command)} (x${e.count})`}${setCount ? said : ''}${flows ? `\n\n${flows}` : ''}`)}>
-        {panelEntries(v.resources, command?.produces ?? {}).map(([res]) => (
-          <ResChip key={res} v={v} id={res} />
-        ))}{' '}
-        {setCount ? name(v, e.command) : `${name(v, e.command)} (x${e.count})`}
-        {/* 334 (P1): in Blocks a reason stays on the row's line, compact; the hover has it whole. */}
-        {setCount && (why || locked) && (
-          <span class={`line-status ${why ? 'why' : 'locked'}`} data-line-why>
-            {' · '}
-            {why ? <ShortNote v={v} s={why} compact /> : 'locked'}
+      <span class="line-main" {...tip(`${setCount ? name(v, e.command) : `${name(v, e.command)} (x${e.count})`}${said}${flows ? `\n\n${flows}` : ''}`)}>
+        <span class="line-name">
+          {panelEntries(v.resources, command?.produces ?? {}).map(([res]) => (
+            <ResChip key={res} v={v} id={res} />
+          ))}{' '}
+          {setCount ? name(v, e.command) : `${name(v, e.command)} (x${e.count})`}
+        </span>
+        {/* 334 (P1; 340: the right column too): a reason stays on the row's line, compact,
+            in its own slot beside the name (the name's ellipsis never cuts it); the hover has
+            it whole. */}
+        {(why || locked) && (
+          <span class={`line-status ${why ? (over !== null ? 'over-cap' : 'why') : 'locked'}`} data-line-why>
+            {'· '}
+            {why ? <ShortNote v={v} s={why} compact cap={over} /> : 'locked'}
           </span>
         )}
       </span>
@@ -538,24 +552,6 @@ export function ProgramLine(props: {
           ×
         </button>
       </span>
-      {!setCount && !(why || locked) && noted.has(i) && (
-        <span class="line-why" aria-hidden="true">
-          {' '}
-        </span>
-      )}
-      {!setCount && (why || locked) && (
-        <span class="line-why" data-line-why>
-          {why ? (
-            <>
-              {Number(why.ran) > 0 ? `ran at ${ranPercent(why.ran)} · ` : ''}
-              <ShortNote v={v} s={why} />
-            </>
-          ) : (
-            // The engine's reason says it ("Buy Power isn't unlocked this run"); none, the bare words.
-            (lockedWhy ?? 'locked this run')
-          )}
-        </span>
-      )}
     </li>
   );
 }

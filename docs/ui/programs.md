@@ -48,10 +48,26 @@ Ships group's compact cards keep their short form (no picture or effect lines).
 
 ## Program rows keep their height
 
-A Blocks row never changes height for its status, running or paused, so editing never moves
-rows under the pointer. A failed, unparsed or locked row is tinted in place (red, red,
-amber) and its reason is a compact slot on its own line, cut short with an ellipsis: a
+A row never changes height for its status, running or paused, so editing never moves rows
+under the pointer: in Blocks and in the right column's list alike (`ProgramLines.tsx`), no
+reason line under the row. A failed, unparsed or locked row is tinted in place (red, red,
+amber) and its reason is a compact slot on the row's own line, cut short with an ellipsis: a
 build's "have N" slot becomes "needs <icon> 154", a command's name is followed by
 "· needs <icon> 154", an unparsed line says "not valid here", a locked one "locked". The full
 message ("needed 154 Credits, had 100", the engine's lock reason) is in the row's hover.
-The right column's list keeps its reason line under the row, reserved once shown.
+
+**Over the cap.** When the need passes that resource's storage cap (the view's `need` and
+`cap`, compared for display: `programEdit.ts`, `capUnderNeed`), waiting never meets it: the
+slot reads "needs <icon> 30 · cap 20", the row is tinted amber instead of red, and the hover
+adds that the storage holds at most 20, so it needs more storage, not waiting.
+
+## Mode and conditions
+
+The view opens in **Blocks** for a new player and whenever no mode is stored; it remembers
+the last mode picked (`hh-programs-mode`, a browser preference), Text one click away.
+
+An `if` or `while` row is edited in Blocks even when it names a variable: its reading
+dropdown lists the program variables (the view's `variables`, e.g. PHASE) after the built-in
+readings, and its value box and `%` box take a variable's name as well as a number
+(`credits < RESERVE`, `run day % CYCLE`; any case, sent as the clause's `var` or
+`modulo_var`), as the Text mode reads them. A name the table lacks is refused and reverts.

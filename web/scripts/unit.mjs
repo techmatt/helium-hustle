@@ -30,7 +30,7 @@ import { rowsFor } from '../src/ui/instructionRows.ts';
 import { offeredSpeed, speedsOffered } from '../src/speeds.ts';
 import { anyScenePages, beatPages, calendarYear, clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, scenePages, sideQuestPages, tellPages } from '../src/story.ts';
 import { act1Quests, content } from './content.mjs';
-import { blockLen, canAddElse, canIndent, elseDepth, insertLine, matchOrigins, moveLines, originsOf, otherUnit, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
+import { blockLen, canAddElse, canIndent, capUnderNeed, clauseModulo, clauseValue, elseDepth, variableNamed, insertLine, matchOrigins, moveLines, originsOf, otherUnit, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
 
 const cases = [
   [0, '0'],
@@ -298,6 +298,35 @@ assert.ok(!sameEntry(pct, { kind: 'percent', resource: 'ice' }));
 assert.ok(sameEntry({ kind: 'energy_per_day' }, { kind: 'energy_per_day' }));
 assert.ok(!sameEntry({ kind: 'energy_per_day' }, { kind: 'days_since_purchase' }));
 edits += 7;
+
+// 340: a clause's number and `%` boxes take a variable's name (`credits < RESERVE`, `% CYCLE`).
+{
+  const names = ['RESERVE', 'CYCLE'];
+  const c = { reading: { kind: 'amount', resource: 'credits' }, cmp: 'lt', value: '500.000000' };
+  assert.deepEqual(clauseValue(c, 'reserve', names), { ...c, value: '0', var: 'RESERVE' });
+  assert.deepEqual(clauseValue({ ...c, value: '0', var: 'RESERVE' }, '700', names), { ...c, value: '700', var: null });
+  assert.equal(clauseValue(c, '500.0', names), null, 'the same number written another way is no edit');
+  assert.equal(clauseValue(c, 'NOPE', names), null, 'an unknown name is refused');
+  assert.equal(clauseValue({ ...c, var: 'RESERVE' }, 'RESERVE', names), null);
+  assert.deepEqual(clauseValue({ ...c, value: '0', var: 'RESERVE' }, '0', names), { ...c, value: '0', var: null }, '0 is a number, not the variable');
+  const d = { reading: { kind: 'run_day' }, cmp: 'eq', value: '0' };
+  assert.deepEqual(clauseModulo(d, 'Cycle', names), { ...d, modulo: 1, modulo_var: 'CYCLE' });
+  assert.deepEqual(clauseModulo(d, '4', names), { ...d, modulo: 4, modulo_var: null });
+  assert.deepEqual(clauseModulo({ ...d, modulo: 1, modulo_var: 'CYCLE' }, '', names), { ...d, modulo: null, modulo_var: null });
+  assert.equal(clauseModulo(d, '0', names), null);
+  assert.equal(variableNamed(' reserve ', names), 'RESERVE');
+  edits += 11;
+}
+
+// 340: a shortfall over its resource's storage cap (the view's figures): the cap, else null.
+{
+  const res = [{ id: 'titanium', cap: '20.000000' }, { id: 'credits', cap: null }];
+  assert.equal(capUnderNeed({ resource: 'titanium', need: '30.000000' }, res), '20.000000');
+  assert.equal(capUnderNeed({ resource: 'titanium', need: '20.000000' }, res), null, 'a need at the cap fits');
+  assert.equal(capUnderNeed({ resource: 'credits', need: '1e9' }, res), null, 'no cap');
+  assert.equal(capUnderNeed({ resource: 'ice', need: '5' }, res), null, 'not in the view');
+  edits += 4;
+}
 
 // The instruction panel's insert, both Programs modes: below the cursor's line with its
 // indent; into an if's or else's body; an if or else with an empty body line; an empty

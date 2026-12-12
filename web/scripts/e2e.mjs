@@ -745,12 +745,14 @@ async function textEditor() {
   await click('[data-takeover-close="programs"]');
   await sleep(100);
   const block = () =>
-    evaluate(`[...document.querySelectorAll('.lines li')].map((l) => ({ op: l.dataset.op ?? 'command', locked: l.classList.contains('is-locked'), why: l.querySelector('.line-why')?.textContent ?? '' }))`);
+    // 340: the right column's rows keep their height too: a compact reason on the row's
+    // line, the full one in the row's hover.
+    evaluate(`[...document.querySelectorAll('.lines li')].map((l) => ({ op: l.dataset.op ?? 'command', locked: l.classList.contains('is-locked'), why: l.querySelector('[data-line-why]')?.textContent ?? '', tip: l.dataset.tip ?? '' }))`);
   const b1 = await block();
   check(b1.length === entries(p1), `the block editor keeps every line: ${b1.length} of ${entries(p1)}`);
   const unparsed = b1.filter((l) => l.op === 'unparsed');
-  check(unparsed.length === 1 && /frobnicate/.test(unparsed[0].why), `the junk line is an unparsed row with its reason: ${JSON.stringify(unparsed)}`);
-  check(b1.filter((l) => l.locked).length === 1 && b1.some((l) => l.locked && /^Fuel Cell Array isn't unlocked this run$/.test(l.why)), `the locked line is dimmed, saying why: ${JSON.stringify(b1.filter((l) => l.locked))}`);
+  check(unparsed.length === 1 && unparsed[0].why === 'not valid here' && /frobnicate/.test(unparsed[0].tip), `the junk line is an unparsed row with its reason: ${JSON.stringify(unparsed)}`);
+  check(b1.filter((l) => l.locked).length === 1 && b1.some((l) => l.locked && l.why === 'locked' && /: Fuel Cell Array isn't unlocked this run$/.test(l.tip)), `the locked line is dimmed, saying why: ${JSON.stringify(b1.filter((l) => l.locked))}`);
   check(b1.filter((l) => l.op === 'note').length === 1, 'the # line is a note row');
   await openText();
   await sleep(200);

@@ -259,9 +259,9 @@ Burnout
 
 Your work has started to bore you.
 
-### `events:boredom_bites.effect` 91bd4fb4
+### `events:boredom_bites.effect` 0c0fe12d
 
-From now on your boredom grows every day, on top of what your commands add, and it grows faster the longer a run lasts.
+From now on your boredom grows every day, on top of what your commands add, and it grows faster the longer a run lasts. In Act 1 it only builds up. From Act 2 on, boredom at its cap triggers a factory reset: you shut down and start over at a new facility.
 
 ### `events:boredom_bites.story` cb923081
 

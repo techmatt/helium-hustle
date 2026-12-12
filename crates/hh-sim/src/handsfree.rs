@@ -1147,6 +1147,9 @@ pub fn report(r: &Rules, c: &Result1, set: Option<&Set>, quiet: bool, timed: boo
                 if waves.is_empty() { "no wave".to_string() } else { waves.join(", ") },
                 join(f.done.iter().map(|(id, y)| format!("{id} {y}")))
             );
+            // 340: the timeline's ship-project funding, and its launches.
+            let launches = f.launches.last().map_or(0, |l| l.1);
+            let _ = writeln!(t, "    ships t{}: {} | launches {launches}", e.number, f.ship_funding.line());
         }
     }
     // The growth table (296): a line per timeline, kept under --quiet. Fleet strength at the

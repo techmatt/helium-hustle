@@ -130,6 +130,14 @@ career, not a farm line. A casual career's stall shows at once in `hh-sim trace 
 SPEC --seeds S --economy --every 100` (from the repo root: it reads `experiments/`).
 Readers: 326's `ana.py`, `pair.py` (paired first fall with SE), `hf.py`.
 
+**A timeline's ship funding** (340): `timelines` and `handsfree` print it per timeline, no
+debug build ([generalist-ships.md](generalist-ships.md)); `timelines --json` carries it as
+`ship_funding` (credits by project, credits spent by source, days at the cap, the looks).
+Where a single timeline's credits went: `trace --agents skilled --first-seed S --at T` at a
+tick in that timeline (`trace --economy --run N` printed
+nothing in 340's tries). 340's `summ.py` tables a `timelines --json` farm (falls, own ships, strength,
+launches, ship credits) and pairs it against a base.
+
 **Which build reads configs when:** `configs/baseline.json` is read at run time (an edit
 needs no rebuild); `content/` and `configs/battle.json` are compiled in (rebuild first).
 **Two builds play apart:** diff their `hh-sim timelines --json` chronicles run by run

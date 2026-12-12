@@ -62,11 +62,14 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   once Bootstrap is built and the Cortex open `load cortex`; their hovers are the Mass
   Driver's card and small text cards (the track, the row and whether reached or picked,
   the funnel, the setup).
-- **Program rows keep their height (Matt, Dec 11; 334).** In the Programs view a row never
-  changes height for its status, running or paused, so editing never shifts rows under the
-  pointer: an error or amber state tints the row in place and shows a compact reason on the
-  same line (a build's "have N" slot becomes "needs <icon> 154"); the full message ("needs
-  154, had 100") goes in the row's hover. Spec: [docs/ui/programs.md](../ui/programs.md).
+- **Program rows keep their height (Matt, Dec 11; 334; the right column's list too, Dec 12).**
+  In the Programs view and the right column's list a row never changes height for its
+  status, running or paused, so editing never shifts rows under the pointer: an error or
+  amber state tints the row in place and shows a compact reason on the same line (a build's
+  "have N" slot becomes "needs <icon> 154"); the full message ("needs 154, had 100") goes in
+  the row's hover. A cost over that resource's storage cap says so ("needs <icon> 30 · cap
+  20", amber) and the hover says more storage is needed, so the player builds storage rather
+  than waits. Spec: [docs/ui/programs.md](../ui/programs.md).
 - **Program tabs at a glance (Matt, 2026-11-26).** Each of the right column's program tabs
   shows its processor count beside its number (`1 ⚙2`); a tab with none shows just its
   number, dimmed. A tab with processors has a status light left of the number, judged on
@@ -100,8 +103,9 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   variables it names, and loading it adds the ones the table lacks without overwriting any;
   a variable may be a command's repeat count (`BATCH x sell cloud compute`), along with
   conditions, verb amounts and `build up to`; the unlock is a career flag, so it carries
-  into a super timeline; Blocks shows every line naming a variable read-only (edited in
-  Text); a program's mid-run `load` verb still leaves the fixed program challenge alone.
+  into a super timeline; Blocks shows a line naming a variable read-only (edited in Text),
+  except an `if` or `while`, whose reading list, value and `%` boxes take the variables (Matt,
+  Dec 12); a program's mid-run `load` verb still leaves the fixed program challenge alone.
   *Defaults (328, executor's picks):* a name is at least two characters (one capital is a
   program tab) and never a game name (`AEGIS`); editing an initial value sets the current
   value too; a `SET` from a reading that reads nothing fails and leaves the variable; a

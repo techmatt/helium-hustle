@@ -454,8 +454,8 @@ async function pass(seed, width, theme, others = []) {
           n: lines.length, cur: lines.map((l, i) => l.classList.contains('current') ? i : -1).filter((i) => i >= 0),
           out: lines.filter((l) => /out-/.test(l.className)).length,
           span: !!document.querySelector('[data-testid="lines-span"]'),
-          // Note rows shown (a line keeps its row once a note has shown): a first note
-          // may grow its line once; any other move is a finding.
+          // Note rows under a line: none since 340 (a reason is a compact slot on the
+          // row's line), so any move is a finding.
           notes: document.querySelectorAll('.lines .line-why').length,
           box: lines.map((l) => { const a = l.getBoundingClientRect(), b = l.querySelector('.line-name').getBoundingClientRect(); return [a.top, a.height, b.left, b.top].map(Math.round).join(','); }).join(';') };
       })()`);

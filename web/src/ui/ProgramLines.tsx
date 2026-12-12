@@ -2,14 +2,14 @@
 // view's Blocks mode (Programs.tsx, with a run gutter, a selected row and a repeat-count
 // field). Each row's editors are ProgramLogic.tsx's; every edit goes to the engine at once.
 
-import { useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import type { Entry } from '../engine';
 import { daysPerWake } from '../clock';
 import type { Store } from '../store';
-import { ShortNote, shortText } from './common';
+import { ShortNote, capText, shortText } from './common';
 import { RunGutter, skipReason } from './Gutter';
 import { LogicBody, OUTCOME_TEXT, ProgramLine, VariableLine, lineText } from './ProgramLogic';
-import { canIndent, depthOf, moveLines, removeLine, setIndent } from './programEdit';
+import { canIndent, capUnderNeed, depthOf, moveLines, removeLine, setIndent } from './programEdit';
 import { editProgram } from './programStore';
 import { tip, buttonTip } from './helpText';
 
@@ -26,13 +26,8 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
   const v = s.view;
   const p = v.programs[program];
   const [drag, setDrag] = useState<number | null>(null);
-  // Lines that have shown a note ("needs …") since this program's lines last changed keep
-  // the note's row, so a note coming and going day to day moves no line below it.
-  const noted = useRef<{ key: string; lines: Set<number> }>({ key: '', lines: new Set() });
   if (!p) return null;
   const entries = p.entries;
-  const notedKey = `${v.run}:${program}:${JSON.stringify(entries)}`;
-  if (noted.current.key !== notedKey) noted.current = { key: notedKey, lines: new Set() };
   // Above 10x one redraw covers several days: the pointer and "ran today" of the last
   // of them would hop around the queue (even backward), so each line instead shows what
   // it did over those days, with no pointer.
@@ -123,67 +118,65 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
               )}
             </>
           );
-          // 328: a line naming a program variable is shown read-only, as the Text mode writes it.
-          const varText = p.texts?.[i] ?? null;
+          // 328: a line naming a program variable is shown read-only, as the Text mode writes
+          // it; but an `if` or `while` is edited as any (340: its reading, number and `%` take
+          // a variable).
+          const varText = e.op === 'if' || e.op === 'while' ? null : (p.texts?.[i] ?? null);
           if (e.op !== 'command' || varText !== null) {
             const why = outcome === 'failed' ? (p.shorts[i] ?? null) : null;
+            // 340: a need over its resource's storage cap (waiting never meets it): amber.
+            const over = why ? capUnderNeed(why, v.resources) : null;
             // A note, an unparsed line (from the text editor) or an else never runs: no outcome.
             const kept = e.op === 'note' ? 'note-line' : e.op === 'unparsed' ? 'unparsed-line' : e.op === 'else' ? 'else-line' : '';
             const error = e.op === 'unparsed' ? (p.errors?.[i] ?? null) : null;
-            const tail = error ? `: not valid here: ${error}` : locked ? `: ${locked}` : kept ? '' : `: ${ranText}${why ? `. ${shortText(v, why)}` : ''}`;
+            const tail = error
+              ? `: not valid here: ${error}`
+              : locked
+                ? `: ${locked}`
+                : kept
+                  ? ''
+                  : `: ${ranText}${why ? `. ${shortText(v, why)}${over !== null ? `. ${capText(v, why.resource, over)}` : ''}` : ''}`;
             return (
-              <li key={`${i}-${e.op}`} class={`${rowClass} logic ${kept}`} data-line={i} data-op={e.op} {...dragProps} {...tip(`${varText ?? lineText(v, e)}${tail}`)}>
+              <li
+                key={`${i}-${e.op}`}
+                class={`${rowClass} logic ${kept}${over !== null ? ' over-cap' : ''}`}
+                data-line={i}
+                data-op={e.op}
+                {...dragProps}
+                {...tip(`${varText ?? lineText(v, e)}${tail}`)}
+              >
                 {gutter}
                 <span class="grip" aria-hidden>
                   ⠿
                 </span>
-                {blocks ? (
-                  // 334 (P1): a row never changes height for its status: the reason is a
-                  // compact slot on its own line (a build's "have N" slot), tinted, the full
-                  // message in its hover.
-                  <span class="line-main">
-                    {varText !== null ? <VariableLine text={varText} /> : <LogicBody v={v} e={e} now={p.conditions[i] ?? null} set={(x) => setLine(i, x)} owned={false} />}
-                    <span class={`line-status${error !== null || why ? ' why' : locked !== null ? ' locked' : ''}`} data-line-why={error !== null || locked !== null || why ? '' : undefined}>
-                      {error !== null ? (
-                        'not valid here'
-                      ) : locked !== null ? (
-                        'locked'
-                      ) : why ? (
-                        <ShortNote v={v} s={why} compact />
-                      ) : e.op === 'build' ? (
-                        <span class="muted" data-owned>
-                          have {v.buildings.find((b) => b.id === e.building)?.owned ?? 0}
-                        </span>
-                      ) : null}
-                    </span>
+                {/* 334 (P1; 340: the right column too): a row never changes height for its
+                    status: the reason is a compact slot on the row's line (a build's "have N"
+                    slot), tinted, the full message in its hover. */}
+                <span class="line-main">
+                  {varText !== null ? <VariableLine text={varText} /> : <LogicBody v={v} e={e} now={p.conditions[i] ?? null} set={(x) => setLine(i, x)} owned={false} />}
+                  <span
+                    class={`line-status${error !== null ? ' why' : locked !== null ? ' locked' : over !== null ? ' over-cap' : why ? ' why' : ''}`}
+                    data-line-why={error !== null || locked !== null || why ? '' : undefined}
+                  >
+                    {error !== null ? (
+                      'not valid here'
+                    ) : locked !== null ? (
+                      'locked'
+                    ) : why ? (
+                      <ShortNote v={v} s={why} compact cap={over} />
+                    ) : e.op === 'build' ? (
+                      <span class="muted" data-owned>
+                        have {v.buildings.find((b) => b.id === e.building)?.owned ?? 0}
+                      </span>
+                    ) : null}
                   </span>
-                ) : varText !== null ? (
-                  <VariableLine text={varText} />
-                ) : (
-                  <LogicBody v={v} e={e} now={p.conditions[i] ?? null} set={(x) => setLine(i, x)} />
-                )}
+                </span>
                 <span class="line-buttons">
                   {indent}
                   <button type="button" class="tiny" {...buttonTip('Remove')} onClick={() => remove(i)}>
                     ×
                   </button>
                 </span>
-                {blocks ? null : error !== null ? (
-                  <span class="line-why" data-line-why>
-                    {error}
-                  </span>
-                ) : locked !== null ? (
-                  <span class="line-why line-locked" data-line-locked>
-                    {/* The engine's reason says it ("Buy Power isn't unlocked this run"). */}
-                    {locked || 'locked this run'}
-                  </span>
-                ) : (
-                  why && (
-                    <span class="line-why" data-line-why>
-                      <ShortNote v={v} s={why} />
-                    </span>
-                  )
-                )}
               </li>
             );
           }
@@ -202,7 +195,6 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
               rowClass={rowClass}
               drag={dragProps}
               indent={indent}
-              noted={noted.current.lines}
               gutter={gutter}
               setCount={blocks ? (n) => setCount(i, n) : undefined}
               bump={(by) => bump(i, by)}
