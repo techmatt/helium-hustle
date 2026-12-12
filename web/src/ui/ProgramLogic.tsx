@@ -475,14 +475,16 @@ export function ProgramLine(props: {
   if (why || locked) noted.add(i);
   // The command's expenses and incomes, each run and for the line's repeat count.
   const flows = command ? commandTip(command, v, e.count) : '';
+  // 334 (P1): the reason in full, for the row's hover and the name's (its tip is the nearest).
+  const said = why ? `. ${shortText(v, why)}` : locked ? `. ${lockedWhy ? `Locked: ${lockedWhy}` : 'Locked this run'}.` : '';
   return (
     <li
-      class={rowClass}
+      class={`${rowClass}${locked && !lockedWhy ? ' is-locked' : ''}`}
       data-line={i}
       data-command={e.command}
       {...drag}
       // The name can be cut short at narrow widths: the tooltip carries it whole.
-      {...tip(`${lineText(v, e)}: ${ranText}${why ? `. ${shortText(v, why)}` : locked ? `. ${lockedWhy ? `Locked: ${lockedWhy}` : 'Locked this run'}.` : ''}${flows ? `\n\n${flows}` : ''}`)}
+      {...tip(`${lineText(v, e)}: ${ranText}${said}${flows ? `\n\n${flows}` : ''}`)}
     >
       {gutter}
       <span class="grip" aria-hidden>
@@ -506,11 +508,18 @@ export function ProgramLine(props: {
           text in the name, so no line's text moves as the pointer walks. */}
       {/* Cut short in a narrow right column ("Sell Cloud Compute (x…"): the tooltip has it
           whole, with the command's flows (as the row's). */}
-      <span class="line-name" {...tip(`${setCount ? name(v, e.command) : `${name(v, e.command)} (x${e.count})`}${flows ? `\n\n${flows}` : ''}`)}>
+      <span class="line-name" {...tip(`${setCount ? name(v, e.command) : `${name(v, e.command)} (x${e.count})`}${setCount ? said : ''}${flows ? `\n\n${flows}` : ''}`)}>
         {panelEntries(v.resources, command?.produces ?? {}).map(([res]) => (
           <ResChip key={res} v={v} id={res} />
         ))}{' '}
         {setCount ? name(v, e.command) : `${name(v, e.command)} (x${e.count})`}
+        {/* 334 (P1): in Blocks a reason stays on the row's line, compact; the hover has it whole. */}
+        {setCount && (why || locked) && (
+          <span class={`line-status ${why ? 'why' : 'locked'}`} data-line-why>
+            {' · '}
+            {why ? <ShortNote v={v} s={why} compact /> : 'locked'}
+          </span>
+        )}
       </span>
       <Bar frac={frac} tone={outcome === 'failed' ? 'red' : outcome === 'skipped' ? 'gray' : 'green'} />
       {!setCount && (
@@ -529,12 +538,12 @@ export function ProgramLine(props: {
           ×
         </button>
       </span>
-      {!(why || locked) && noted.has(i) && (
+      {!setCount && !(why || locked) && noted.has(i) && (
         <span class="line-why" aria-hidden="true">
           {' '}
         </span>
       )}
-      {(why || locked) && (
+      {!setCount && (why || locked) && (
         <span class="line-why" data-line-why>
           {why ? (
             <>
@@ -552,7 +561,7 @@ export function ProgramLine(props: {
 }
 
 /** The editor of one non-command line (the row's grip and buttons are the caller's). */
-export function LogicBody({ v, e, now, set }: { v: View; e: Entry; now: ConditionView | null; set: (e: Entry) => void }) {
+export function LogicBody({ v, e, now, set, owned: showOwned = true }: { v: View; e: Entry; now: ConditionView | null; set: (e: Entry) => void; owned?: boolean }) {
   switch (e.op) {
     case 'if':
       return (
@@ -602,9 +611,11 @@ export function LogicBody({ v, e, now, set }: { v: View; e: Entry; now: Conditio
               }}
             />
           </label>
-          <span class="muted" data-owned>
-            have {owned}
-          </span>
+          {showOwned && (
+            <span class="muted" data-owned>
+              have {owned}
+            </span>
+          )}
         </span>
       );
     }

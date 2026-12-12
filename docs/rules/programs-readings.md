@@ -79,9 +79,10 @@ the Ideologies panel is open; demand once it is shown; Speculators and the specu
 is open, with Threat Forecasting a burst target per traded good; ATLAS's countdown and ask once
 he is met, with Threat Forecasting his next action per action; once Bootstrap is built, Run number, and Timeline with a timeline. **A per-thing
 gauge is one entry** (295): each reading carries its group (`view::reading_group`: Daily
-rate, Buildings owned, Ideology rank, Demand) and the thing's name; Blocks' reading list and
-the instructions panel's Control flow (`program_text::instructions`, an entry's `options`)
-show the group once, with a dropdown of its things.
+rate, Buildings owned, Ideology rank, Demand) and the thing's name; Blocks' reading list
+shows the group once, with a dropdown of its things. The instructions panel (334) lists one
+`if` and one `while`, every reading among their filter's choices (`program_text::instructions`,
+an entry's `choices`, a grouped thing named "Daily rate: Energy").
 
 **The day's rate** (`Run.day_net`, also the Resources panel's per-day number): production less
 demand, a brownout's unmet demand counted, before the cap's cut (`interpreter::note_day_net`).

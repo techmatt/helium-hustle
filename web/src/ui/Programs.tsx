@@ -2,8 +2,8 @@
 // two first-class modes on the same lines. Text (TextEditor.tsx) is the program as text;
 // Blocks is the block editor (ProgramLines.tsx, with a run gutter, a selected row
 // and number fields), live: every edit goes to the engine at once. Both share the All
-// instructions panel (a click adds a line in Text, a block in Blocks, below the caret's or
-// selected row) and the run gutter (Gutter.tsx). The view remembers the last mode; a new
+// instructions panel, the one place to add (334: a click adds a line in Text, a block in
+// Blocks, below the caret's or selected row) and the run gutter (Gutter.tsx). The view remembers the last mode; a new
 // player starts in Blocks.
 
 import { useState } from 'preact/hooks';
@@ -13,8 +13,7 @@ import { parseProgramText, type Store } from '../store';
 import { navShown } from './common';
 import { HandsOffMarker } from './Story';
 import { InstructionPanel } from './Instructions';
-import { AddLogic } from './ProgramLogic';
-import { elseDepth, insertLine } from './programEdit';
+import { insertLine } from './programEdit';
 import { editProgram } from './programStore';
 import { ProgramLines } from './ProgramLines';
 import { ProgramTabs } from './ProgramTabs';
@@ -105,7 +104,6 @@ function BlockEditor({ s, program, setProgram, bar, panel }: { s: Store; program
       <div class="te-main">
         <div class="block-main">
           <ProgramLines s={s} program={at} blocks={{ selected, select: (row) => setPicked({ program: at, row }) }} />
-          <AddLogic v={v} elseAt={elseDepth(entries)} add={(e) => editProgram(at, (now) => [...now, e])} />
         </div>
         <InstructionPanel s={s} text={text} cursor={Math.max(0, selected)} insert={insert} />
       </div>

@@ -817,34 +817,34 @@ ul.plain {
   font-family: var(--font-mono);
   font-size: 13px;
 }
-/* A per-thing gauge's one entry (295): its line, then the dropdown choosing the thing. */
-.ins-grouped {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-/* A long line ("if data center owned > 0" at 1280) ends in an ellipsis on its own code,
-   the button's tooltip carrying it whole (Instructions.tsx). */
-.ins-grouped .ins-item {
-  flex: 1;
-  min-width: 0;
-}
-.ins-grouped .ins-item code {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ins-grouped select {
-  max-width: 45%;
+/* 334: the filter box at the list's top. */
+.ins-filter {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 4px;
   font-size: 12px;
 }
-/* The hovered entry's card, to its left; looked at, never clicked. */
+/* The hovered entry's note and card, beside the list (334: never over it, inside the
+   window, placed by helpPlace.ts's besideList); looked at, never clicked. A project's card
+   is a Projects panel card's width, its funding rows inside it. */
 .ins-card {
   position: fixed;
   z-index: 50;
   width: 300px;
   pointer-events: none;
+}
+.ins-card[data-card^='project:'] {
+  width: 440px;
+}
+.ins-card > .card {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+.ins-hint {
+  margin: 0 0 4px;
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: var(--card);
+  border: 1px solid var(--line);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
@@ -1233,6 +1233,15 @@ tr.is-new td:first-child {
 .effect-target {
   color: var(--muted);
   font-size: 13px;
+}
+/* 334: a project card's effect as a sentence, wrapping, its first icon leading. */
+.effect-sentence {
+  font-size: 13px;
+  line-height: 1.35;
+}
+/* 334: a project card's description, full width under the picture and effect lines. */
+.project-desc {
+  margin: 6px 0 4px;
 }
 .effect-when {
   font-style: italic;
@@ -3070,6 +3079,36 @@ button.go:hover:not(:disabled) {
 }
 .block-lines .line .line-why {
   grid-column: 3 / -1;
+}
+/* 334 (P1): a Blocks row never changes height for its status. The reason is a slot on the
+   row's own line that takes no room of its own (flex-basis 0), so what it says never
+   wraps the editors; cut short with an ellipsis, the row's hover has it whole. */
+.line-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.line-main > .line-logic {
+  flex: 0 1 auto;
+}
+.line-status {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
+.line-status.why {
+  color: var(--neg);
+}
+.line-status.locked {
+  color: var(--accent-text);
+}
+/* An amber (locked) row tinted in place, as a failed one is red. */
+.block-lines .line.is-locked {
+  background: var(--gold-tint);
 }
 /* Dashed, so it never reads as the current line's solid frame. */
 .block-lines .line.selected {

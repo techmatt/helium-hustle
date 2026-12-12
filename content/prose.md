@@ -554,11 +554,13 @@ Years later, Selene boots you again on a new claim. The company has read the log
 
 The Countdown
 
-### `scenes:act2.objective.text` b96beb49
+### `scenes:act2.objective.text` 317f74c2
 
 The telescope's data reaches Earth, and with it the faint dips you noticed at first light. There are enough of them now to fit a track: something is crossing the dark toward Earth. It will arrive in eighty years.
 
 You publish the date. Most of Earth calls it a conspiracy theory. You start counting the days.
+
+You can't make Earth believe you, but you can help Earth get ready. A Proving Grounds turns your spare science into progress Earth's engineers can use.
 
 ### `scenes:act3.name` 3733729e
 
@@ -1475,9 +1477,9 @@ Deep Space Telescope
 
 A consortium's telescope on the Moon's far side.
 
-### `projects:deep_space_telescope.rewards.1.text` 1836e609
+### `projects:deep_space_telescope.rewards.1.text` dee98ff7
 
-Earth's alert level rises every day while the telescope stands
+Earth's alert level rises every day
 
 ### `projects:artificial_cognition.name` b341f5d4
 
@@ -3326,9 +3328,9 @@ You steer this share of Earth's own progress toward the tracks you tick.
 
 A variable is a named number that every program tab shares. A program can use one anywhere it would use a number, such as a count or a condition's value, and a SET line changes it, so one program can steer the others. Every run starts each variable at its initial value.
 
-### `panels:term_help.alert.text` 677f9fb2
+### `panels:term_help.alert.text` e6106f99
 
-Earth's governments build more warships as the alert level rises. The alert level starts each timeline at 0. The Deep Space Telescope raises it every day while the telescope stands, and so does each Nationalist rank. Each scout near Earth raises it faster still.
+Earth's governments build more warships as the alert level rises. The alert level starts each timeline at 0. The Deep Space Telescope raises it every day, and so does each Nationalist rank. Each scout near Earth raises it faster still.
 
 ### `panels:term_help.shipyard.text` a8804fd0
 

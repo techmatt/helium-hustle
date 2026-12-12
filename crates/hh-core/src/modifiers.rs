@@ -176,7 +176,7 @@ impl Source {
 }
 
 /// A whole number with thousands separators, "1,106" (a label's count, display only).
-fn grouped(n: i64) -> String {
+pub(crate) fn grouped(n: i64) -> String {
     let digits = n.unsigned_abs().to_string();
     let mut out = String::new();
     for (i, c) in digits.chars().enumerate() {

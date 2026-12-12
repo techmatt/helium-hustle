@@ -426,11 +426,13 @@ export function numBelow(x: Fx | number, limit: Fx | number): string {
 }
 
 /** A shortfall's short form, "needs ⚡2, had 0" (the chip for the resource). */
-export function ShortNote({ v, s }: { v: View; s: ShortView }) {
+export function ShortNote({ v, s, compact = false }: { v: View; s: ShortView; compact?: boolean }) {
+  // `compact` (334, the Programs view's rows): "needs <icon> 154", the rest in the hover.
   return (
     <span class="short-note">
       needs <ResChip v={v} id={s.resource} />
-      {num(s.need)}, had {hadText(s)}
+      {num(s.need)}
+      {compact ? '' : `, had ${hadText(s)}`}
     </span>
   );
 }

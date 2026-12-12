@@ -438,7 +438,7 @@ function StoryModal({ s }: { s: Store }) {
 }
 
 /** A project completion's popup body: its card's description (Matt, 150), then its card
- * picture beside what it gives (one Reward line each) and what that completion cost, in
+ * picture beside what it gives (one "When completed:" line each) and what that completion cost, in
  * the mechanics style. */
 function ProjectDone({ v, p }: { v: View; p: NonNullable<StoryPage['project']> }) {
   const art = projectArt(p.id);
@@ -455,7 +455,7 @@ function ProjectDone({ v, p }: { v: View; p: NonNullable<StoryPage['project']> }
         <span class="mechanics" data-testid="mechanics">
           {p.rewards.map((r, i) => (
             <span class="mech-line mech-reward" key={i}>
-              <span class="mech-key">Reward:</span> {r}
+              <span class="mech-key">When completed:</span> {r}
             </span>
           ))}
           <span class="mech-line mech-cost">

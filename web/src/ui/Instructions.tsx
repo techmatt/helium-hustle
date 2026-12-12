@@ -1,18 +1,23 @@
-// The text editor's "All instructions" panel: every line the player can use right now, by
+// The Programs view's "All instructions" panel (334): one entry per instruction shape, by
 // group, as the engine lists them (`program_instructions`: revealed and not locked this run,
-// `else` only where it fits at the caret). Clicking one inserts it below
-// the caret's line (TextEditor.tsx); hovering one shows the card its Commands, Buildings,
-// Research or Projects panel shows, drawn live from the view.
+// `else` only where it fits at the caret). The list doesn't grow with content: a shape
+// (`build <building> up to N`) inserts its line filled with defaults, and the row's dropdowns
+// (Blocks) or its words (Text) pick the rest. The filter box at the top matches shapes and
+// the things they name ("solar" lists `build solar panel`, `build solar panel up to 2`),
+// filled in. Clicking an entry inserts it below the caret's line (TextEditor.tsx) or the
+// selected row (Programs.tsx); hovering one shows, beside the list, what a click does and the
+// card its Commands, Buildings, Research or Projects panel shows, drawn live from the view.
 
 import type { ComponentChildren } from 'preact';
-import { useMemo, useState } from 'preact/hooks';
-import type { Instruction, InstructionGroup, View } from '../engine';
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { InstructionGroup, View } from '../engine';
 import { programInstructions, type Store } from '../store';
 import { Card } from './Buildings';
 import { CommandBody } from './Commands';
 import { ResearchCard } from './Research';
 import { Project } from './Projects';
-import { tip } from './helpText';
+import { besideList } from './helpPlace';
+import { rowsFor, type Row } from './instructionRows';
 
 /** Re-ask the engine at most this often as the game plays (what is revealed changes). */
 const REFRESH_MS = 1000;
@@ -29,76 +34,58 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
       return [];
     }
   }, [text, cursor, tick]);
-  const [hover, setHover] = useState<{ card: string; top: number; right: number } | null>(null);
+  const [q, setQ] = useState('');
+  const shown = rowsFor(groups, q);
+  const panel = useRef<HTMLDivElement>(null);
+  // The hovered entry by its key: its line and card are read from this draw's rows (a
+  // shape's default follows what is affordable now), and it goes when the filter drops it.
+  const [hover, setHover] = useState<{ key: string; top: number; bottom: number } | null>(null);
+  const hovered = hover ? shown.flatMap((g) => g.rows).find((r) => r.key === hover.key) : undefined;
   return (
-    <div class="te-instructions" data-testid="instructions" onMouseLeave={() => setHover(null)}>
+    <div class="te-instructions" data-testid="instructions" ref={panel} onMouseLeave={() => setHover(null)}>
       <h3>All instructions</h3>
-      {groups.map((g) => (
+      <input
+        type="search"
+        class="ins-filter"
+        data-testid="instructions-filter"
+        aria-label="Filter instructions"
+        placeholder="Filter"
+        value={q}
+        onInput={(ev) => setQ(ev.currentTarget.value)}
+        onKeyDown={(ev) => {
+          // Enter inserts the first match; Escape clears.
+          if (ev.key === 'Enter' && q.trim() && shown[0]) insert(shown[0].rows[0].text);
+          if (ev.key === 'Escape') setQ('');
+        }}
+      />
+      {shown.map((g) => (
         <div key={g.name} class="ins-group" data-group={g.name}>
           <h4>{g.name}</h4>
           <ul>
-            {g.items.map((it) =>
-              it.options && it.options.length > 0 ? (
-                <GroupItem key={it.group ?? it.text} it={it} insert={insert} />
-              ) : (
-              <li key={it.text}>
+            {g.rows.map((row) => (
+              <li key={row.key}>
                 <button
                   type="button"
                   class="ins-item"
-                  data-instruction={it.text}
-                  {...tip('Insert below the cursor')}
+                  data-instruction={row.text.trim()}
+                  data-shape={row.shown}
                   // Keep the caret in the text area.
                   onMouseDown={(ev) => ev.preventDefault()}
-                  onClick={() => insert(it.text)}
+                  onClick={() => insert(row.text)}
                   onMouseEnter={(ev) => {
-                    if (!it.card) return setHover(null);
                     const r = ev.currentTarget.getBoundingClientRect();
-                    setHover({ card: it.card, top: r.top, right: window.innerWidth - r.left + 8 });
+                    setHover({ key: row.key, top: r.top, bottom: r.bottom });
                   }}
                 >
-                  <code>{it.text}</code>
+                  <code>{row.shown}</code>
                 </button>
               </li>
-              ),
-            )}
+            ))}
           </ul>
         </div>
       ))}
-      {hover && <HoverCard v={s.view} card={hover.card} top={hover.top} right={hover.right} />}
+      {hover && hovered && panel.current && <Beside v={s.view} row={hovered} top={hover.top} bottom={hover.bottom} list={panel.current} />}
     </div>
-  );
-}
-
-/** A per-thing gauge's one entry (295): a dropdown of its things and the button inserting
- * the chosen one's line. */
-function GroupItem({ it, insert }: { it: Instruction; insert: (line: string) => void }) {
-  const options = it.options ?? [];
-  // The chosen thing by its line, so a thing newly met (inserted in content order) moves
-  // no choice; one gone falls back to the first.
-  const [picked, setPicked] = useState<string | null>(null);
-  const at = Math.max(0, options.findIndex((o) => o.text === picked));
-  const chosen = options[at] ?? { label: '', text: it.text };
-  return (
-    <li class="ins-grouped" data-group-item={it.group}>
-      <button
-        type="button"
-        class="ins-item"
-        data-instruction={chosen.text}
-        // The line whole: a long one ends in an ellipsis (style.css, .ins-grouped).
-        {...tip(`Insert below the cursor: ${chosen.text}`)}
-        onMouseDown={(ev) => ev.preventDefault()}
-        onClick={() => insert(chosen.text)}
-      >
-        <code>{chosen.text}</code>
-      </button>
-      <select aria-label={it.group ?? 'Thing'} value={String(at)} onChange={(ev) => setPicked(options[Number(ev.currentTarget.value)]?.text ?? null)}>
-        {options.map((o, i) => (
-          <option key={i} value={String(i)}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </li>
   );
 }
 
@@ -114,14 +101,39 @@ function TextCard({ title, children }: { title: string; children: ComponentChild
   );
 }
 
-/** The card an entry names, from the view now (live), beside the entry. */
-function HoverCard({ v, card, top, right }: { v: View; card: string; top: number; right: number }) {
+/** The hovered entry's note and card, beside the list (never over it or the hovered line),
+ * kept inside the window: measured after each draw and placed by `besideList`. */
+function Beside({ v, row, top, bottom, list }: { v: View; row: Row; top: number; bottom: number; list: HTMLElement }) {
+  const el = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const box = el.current;
+    if (!box) return;
+    box.style.left = '0px';
+    box.style.top = '0px';
+    const p = besideList(list.getBoundingClientRect(), { top, bottom }, box.offsetWidth, box.offsetHeight, window.innerWidth, window.innerHeight);
+    box.style.left = `${Math.round(p.left)}px`;
+    box.style.top = `${Math.round(p.top)}px`;
+    box.dataset.side = p.side;
+    box.style.visibility = 'visible';
+  });
+  const body = row.card ? cardBody(v, row.card) : null;
+  return (
+    <div ref={el} class="ins-card" data-testid="instruction-card" data-card={row.card ?? ''} style={{ visibility: 'hidden', left: '0px', top: '0px' }}>
+      <p class="ins-hint small" data-testid="instruction-hint">
+        Insert below the cursor: <code>{row.text.trim()}</code>
+      </p>
+      {body}
+    </div>
+  );
+}
+
+/** The card an entry names, from the view now (live). */
+function cardBody(v: View, card: string) {
   const [kind, id] = card.split(/:(.*)/s);
-  let body = null;
   if (kind === 'command') {
     const c = v.commands.find((x) => x.id === id);
     if (c)
-      body = (
+      return (
         <div class="card command" data-id={c.id}>
           <div class="card-head">
             <h3>{c.name}</h3>
@@ -131,18 +143,18 @@ function HoverCard({ v, card, top, right }: { v: View; card: string; top: number
       );
   } else if (kind === 'building') {
     const b = v.buildings.find((x) => x.id === id);
-    if (b) body = <Card v={v} b={b} tags={false} fresh={NO_FRESH} />;
+    if (b) return <Card v={v} b={b} tags={false} fresh={NO_FRESH} />;
   } else if (kind === 'research') {
     const r = v.research.find((x) => x.id === id);
-    if (r) body = <ResearchCard v={v} r={r} fresh={NO_FRESH} />;
+    if (r) return <ResearchCard v={v} r={r} fresh={NO_FRESH} />;
   } else if (kind === 'project') {
     const p = v.projects.find((x) => x.id === id);
-    if (p) body = <Project v={v} p={p} fresh={NO_FRESH} />;
+    if (p) return <Project v={v} p={p} fresh={NO_FRESH} />;
   } else if (kind === 'track') {
     // 293: `focus <track>`.
     const t = v.earth_tech?.tracks.find((x) => x.id === id);
     if (t)
-      body = (
+      return (
         <TextCard title={`Focus: ${t.name}`}>
           <p>{t.description}</p>
           <p class="muted">Ticks {t.name} and unticks every other track: the funnel's and Proving Grounds' Earth Tech all go to it.</p>
@@ -154,7 +166,7 @@ function HoverCard({ v, card, top, right }: { v: View; card: string; top: number
       for (const u of t.upgrades) {
         const part = u.parts.find((p) => p.id === id);
         if (part)
-          body = (
+          return (
             <TextCard title={`Pick: ${part.name}`}>
               <p>
                 {t.name} row {u.row}, {u.name}: {part.description || 'one part of a "Pick one" row.'}
@@ -164,7 +176,7 @@ function HoverCard({ v, card, top, right }: { v: View; card: string; top: number
           );
       }
   } else if (kind === 'funnel' && v.earth_tech) {
-    body = (
+    return (
       <TextCard title="Send science">
         <p>The Earth Tech funnel: this share of science income goes to Earth, 1:1, in steps of {v.earth_tech.funnel_step}%.</p>
         <p class="muted">Now: {v.earth_tech.funnel}%.</p>
@@ -173,18 +185,11 @@ function HoverCard({ v, card, top, right }: { v: View; card: string; top: number
   } else if (kind === 'cortex_setup') {
     const l = v.library.find((x) => x.name === id);
     if (l)
-      body = (
+      return (
         <TextCard title={`Load cortex: ${l.name}`}>
           <p>Switches to the Cortex setup saved with this program: its list becomes the plan, and each new point goes to its first entry the build can take.</p>
         </TextCard>
       );
   }
-  if (!body) return null;
-  // Kept on screen: a card near the bottom opens upward.
-  const at = Math.max(8, Math.min(top, window.innerHeight - 340));
-  return (
-    <div class="ins-card" data-testid="instruction-card" data-card={card} style={{ top: `${at}px`, right: `${right}px` }}>
-      {body}
-    </div>
-  );
+  return null;
 }

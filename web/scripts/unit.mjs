@@ -25,7 +25,8 @@ import {
 import { grownSizes, packSections } from '../src/ui/sectionPack.ts';
 import { asRecorded } from '../src/ui/battleReplay.ts';
 import { DOT_TEXT, padState, padsShortOfFuel, shortOfFuelText, tileFlags, tileNow } from '../src/ui/padState.ts';
-import { placeCard } from '../src/ui/helpPlace.ts';
+import { besideList, placeCard } from '../src/ui/helpPlace.ts';
+import { rowsFor } from '../src/ui/instructionRows.ts';
 import { offeredSpeed, speedsOffered } from '../src/speeds.ts';
 import { anyScenePages, beatPages, calendarYear, clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, scenePages, sideQuestPages, tellPages } from '../src/story.ts';
 import { act1Quests, content } from './content.mjs';
@@ -203,6 +204,43 @@ edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b
   assert.deepEqual(tileNow(flags, 'earth_lab'), [DOT_TEXT.etWaiting]);
   assert.deepEqual(tileNow(flags, 'cortex'), []);
   assert.deepEqual(tileNow(tileFlags({ pads: [], earth_tech: null, cortex: null }), 'launch_pads'), []);
+}
+// 334: the instruction panel's filter: shapes by their words, things by their names, filled.
+{
+  const groups = [
+    { name: 'Commands', items: [{ label: 'idle', text: 'idle', card: 'command:idle' }] },
+    {
+      name: 'Build',
+      items: [
+        { label: 'build <building>', text: 'build data center', card: 'building:data_center', choices: [{ name: 'Data Center', text: 'build data center', card: 'building:data_center' }, { name: 'Solar Panel', text: 'build solar panel', card: 'building:solar_panel' }] },
+        { label: 'build <building> up to N', text: 'build data center up to 2', card: 'building:data_center', choices: [{ name: 'Solar Panel', text: 'build solar panel up to 2', card: 'building:solar_panel' }] },
+      ],
+    },
+  ];
+  const shown = (q) => rowsFor(groups, q).flatMap((g) => g.rows.map((r) => r.shown));
+  assert.deepEqual(shown(''), ['idle', 'build <building>', 'build <building> up to N']);
+  assert.deepEqual(shown('solar'), ['build solar panel', 'build solar panel up to 2']);
+  assert.deepEqual(shown('build'), ['build <building>', 'build <building> up to N']);
+  assert.deepEqual(shown('Solar up'), ['build solar panel up to 2']);
+  assert.equal(rowsFor(groups, 'solar')[0].rows[0].card, 'building:solar_panel');
+  // A gauge's kind is in its thing's name, not its line: "daily rate" finds the rates.
+  const flow = [{ name: 'Control flow', items: [{ label: 'if <reading> <comparison> N', text: 'if credits > 0', card: null, choices: [{ name: 'Daily rate: Energy', text: 'if energy per day > 0', card: null }, { name: 'Credits', text: 'if credits > 0', card: null }] }] }];
+  assert.deepEqual(rowsFor(flow, 'daily rate').flatMap((g) => g.rows.map((r) => r.shown)), ['if energy per day > 0']);
+}
+// 334: the instruction panel's card goes beside the list, never over it, inside the window,
+// a tall one near the bottom shifted up.
+{
+  const list = { left: 900, top: 100, right: 1200, bottom: 760 };
+  for (const [row, w, h] of [
+    [{ top: 120, bottom: 140 }, 400, 300],
+    [{ top: 720, bottom: 740 }, 400, 500],
+    [{ top: 400, bottom: 420 }, 400, 900],
+  ]) {
+    const p = besideList(list, row, w, h, 1280, 768);
+    assert.ok(p.left + w <= list.left, `over the list: ${JSON.stringify([row, p])}`);
+    assert.ok(p.top >= 0 && (h > 768 - 8 || p.top + h <= 768), `out of the window: ${JSON.stringify([row, p])}`);
+  }
+  assert.equal(besideList({ left: 10, top: 0, right: 300, bottom: 700 }, { top: 0, bottom: 20 }, 400, 300, 1280, 768).side, 'right');
 }
 // 302: a help card goes below its target, else above, else beside; never over it, never
 // out of the window.

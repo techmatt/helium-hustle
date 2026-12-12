@@ -356,18 +356,27 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
     let names: Vec<_> = groups.iter().map(|x| x.name).collect();
     assert_eq!(names.first(), Some(&"Commands"));
     assert_eq!(names.last(), Some(&"Control flow"));
-    // Every entry reads back as a line, none red at the top level.
+    // Every entry and every filled choice reads back as a line, none red at the top level.
     for item in groups.iter().flat_map(|x| &x.items) {
-        let p = parse(&r, &g, &item.text);
-        assert_ne!(p.lines[0].status, "red", "{}: {:?}", item.text, p.lines[0]);
+        for text in std::iter::once(&item.text).chain(item.choices.iter().map(|c| &c.text)) {
+            let p = parse(&r, &g, text);
+            assert_ne!(p.lines[0].status, "red", "{text}: {:?}", p.lines[0]);
+        }
     }
     let flow = &groups.last().unwrap().items;
-    assert!(flow.iter().any(|i| i.text == "if energy > 0%"), "{flow:?}");
-    assert!(flow.iter().any(|i| i.text == "if credits > 0"), "{flow:?}");
+    let ifs = flow.iter().find(|i| i.label == "if <reading> <comparison> N").unwrap();
+    assert!(ifs.choices.iter().any(|i| i.text == "if energy > 0%"), "{ifs:?}");
+    assert!(ifs.choices.iter().any(|i| i.text == "if credits > 0"), "{ifs:?}");
     assert!(flow.iter().all(|i| i.text != "else"), "no else at the top of an empty program");
+    // 334: one entry per shape, filled with a valid thing and N = 2.
     let build = groups.iter().find(|x| x.name == "Build").unwrap();
-    let owned = g.owned("solar_panel");
-    assert!(build.items.iter().any(|i| i.text == format!("build solar panel up to {}", owned + 1)));
+    let up_to = build.items.iter().find(|i| i.label == "build <building> up to N").unwrap();
+    assert!(up_to.text.starts_with("build ") && up_to.text.ends_with(" up to 2"), "{up_to:?}");
+    assert!(
+        up_to.choices.iter().any(|c| c.name == "Solar Panel" && c.text == "build solar panel up to 2"),
+        "{up_to:?}"
+    );
+    assert_eq!(build.items.len(), 3, "build, build up to and buy land: {build:?}");
     // `else` fits below an `if` or its body, never below a plain line or a second time.
     let text = "if credits > 0\n  idle\nidle\nif energy > 0%\nelse\n  idle";
     // On the `if` line it would take the body: only at the body's end.
@@ -385,6 +394,7 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
     let flow = instructions(&r, &g, nested, 2).pop().unwrap().items;
     assert!(flow.iter().any(|i| i.text == "  else"), "{flow:?}");
     assert_eq!(flow.iter().filter(|i| i.text.starts_with("while ")).count(), 1, "{flow:?}");
+    assert!(flow.iter().any(|i| i.text == "while credits < 1000"), "{flow:?}");
     // Only what can be used now: before program logic, nothing locked (amber) is listed.
     let fresh = r.new_game(1);
     let groups = instructions(&r, &fresh, "", 0);
@@ -394,4 +404,31 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
         assert!(["ok", "note"].contains(&p.lines[0].status), "{}: {:?}", item.text, p.lines[0]);
     }
     assert!(!groups.is_empty(), "the commands are usable on a fresh career");
+}
+
+#[test]
+fn the_instruction_panel_does_not_grow_with_content() {
+    // 334: one entry per shape; every visible building is a choice of the build shapes,
+    // never an entry of its own, and owning one more building of each adds no entry.
+    use crate::program_text::instructions;
+    let r = rules();
+    let mut g = logic_open(&r);
+    let entries = |g: &GameState| instructions(&r, g, "", 0).iter().map(|x| x.items.len()).sum::<usize>();
+    let groups = instructions(&r, &g, "", 0);
+    let build = groups.iter().find(|x| x.name == "Build").unwrap();
+    let visible = r.view(&g).buildings.iter().filter(|b| b.visible).count();
+    assert!(visible >= 2, "{visible}");
+    assert_eq!(build.items.len(), 3);
+    assert_eq!(build.items[0].choices.len(), visible, "{build:?}");
+    let before = entries(&g);
+    let switchable: Vec<String> =
+        r.view(&g).buildings.iter().filter(|b| b.visible && b.pausable).map(|b| b.id.to_string()).collect();
+    for id in switchable {
+        let n = g.owned(&id) + 1;
+        super::support::own(&mut g, &id, n);
+    }
+    let run = instructions(&r, &g, "", 0).into_iter().find(|x| x.name == "Buildings on/off").unwrap();
+    assert_eq!(run.items.len(), 1, "{run:?}");
+    // At most the `run` shape is new (its first switchable building now owned).
+    assert!(entries(&g) <= before + 1, "{before} -> {}", entries(&g));
 }

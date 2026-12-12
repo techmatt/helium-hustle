@@ -86,7 +86,8 @@ Three columns, a status bar:
   Cheats; pauses the game) and
   **Programs** (`Programs.tsx`):
   Text (`TextEditor.tsx`) and Blocks, the gutter (`Gutter.tsx`) and All instructions
-  (`Instructions.tsx`).
+  (`Instructions.tsx`: one entry per shape, the filter in `instructionRows.ts`, the hover
+  placed by `helpPlace.ts`; docs/ui/programs.md).
 - **Modals**, each holding the clock: the run summary (the ended run's last state behind
   it, saved with it); the story modal (`story.ts` `tellPages`, unit-checked) at a main-quest
   change, a side quest's or project's completion and each one-off event, the new task last

@@ -100,6 +100,8 @@ export interface EffectGroup {
   target: string;
   when: string | null;
   items: EffectItem[];
+  /** (334) The group as a full sentence, which a project's card shows; absent elsewhere. */
+  sentence?: string;
 }
 
 /** A building card's effect line, per working copy, lasting modifiers in, transient states out. */
@@ -423,16 +425,16 @@ export interface ParsedText {
   variables: [string, Fx][];
 }
 
-/** One entry of the text editor's instruction panel (`program_instructions`, only what can
- * be used now): a line as text and the card a hover shows (`command:<id>`, `building:<id>`,
- * `research:<id>`, `project:<id>`). */
+/** One entry of the Programs view's instruction panel (`program_instructions`, only what can
+ * be used now; 334: one per instruction shape): the shape in words (`build <building> up to
+ * N`), the line it inserts filled with defaults, the card a hover shows (`command:<id>`,
+ * `building:<id>`, `research:<id>`, `project:<id>`, ...), and, for a shape naming a thing,
+ * each thing's filled line (the filter's matches). */
 export interface Instruction {
+  label: string;
   text: string;
   card: string | null;
-  /** A per-thing gauge's one entry (295): its label and a dropdown of its things' lines;
-   * `text` is the first's. Absent for any other entry. */
-  group?: string;
-  options?: { label: string; text: string }[];
+  choices?: { name: string; text: string; card: string | null }[];
 }
 
 export interface InstructionGroup {

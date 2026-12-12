@@ -43,11 +43,17 @@ export function groupText(g: EffectGroup): string {
 
 /** Every group of a card, each its target line then its items in the cards' icon-and-number
  * style (a modified number with its ▲ and math on hover, as the building lines). */
-export function EffectGroups({ v, groups, dim = false }: { v: View; groups: EffectGroup[]; dim?: boolean }) {
+export function EffectGroups({ v, groups, dim = false, sentences = false }: { v: View; groups: EffectGroup[]; dim?: boolean; sentences?: boolean }) {
   if (groups.length === 0) return null;
   return (
     <div class={`effect-groups${dim ? ' dim' : ''}`}>
-      {groups.map((g) => (
+      {groups.map((g) =>
+        // 334: a project's card reads each group as the engine's sentence, led by its first icon.
+        sentences && g.sentence ? (
+          <div class={`effect-group effect-sentence ${g.items.every((i) => i.form === 'name' || i.good) ? 'pos' : 'neg'}`} key={`${g.target}|${g.when ?? ''}`} data-effect-target={g.target} data-effect-sentence={g.sentence}>
+            {g.items.find((i) => i.icon)?.icon && <ResChip v={v} id={g.items.find((i) => i.icon)!.icon!} />} {g.sentence}
+          </div>
+        ) : (
         <div class="effect-group" key={`${g.target}|${g.when ?? ''}`} data-effect-target={g.target}>
           <div class="effect-target">
             {g.target}
@@ -68,7 +74,8 @@ export function EffectGroups({ v, groups, dim = false }: { v: View; groups: Effe
             );
           })}
         </div>
-      ))}
+        ),
+      )}
     </div>
   );
 }

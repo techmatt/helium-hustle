@@ -131,7 +131,7 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   Activity. Quest completions pop up once a career anyway. **Project completions** (Matt,
   2026-11-27; 124): every one opens a popup as a quest completion does (never hidden as seen,
   not at a load, not under the autopilot): the project's name ("… complete"), its card's
-  description under it (Matt, 2026-11-28, 150), its card picture, a Reward line per reward and what that completion cost in total, in the
+  description under it (Matt, 2026-11-28, 150), its card picture, a "When completed:" line per reward (Matt, Dec 11) and what that completion cost in total, in the
   mechanics style; it lists in Events.
 - **Recent Activity filter (2026-11-25).** Checkboxes under the list show or hide each kind
   of line (shipments, quests, story, research, projects, achievements, adversaries, other),

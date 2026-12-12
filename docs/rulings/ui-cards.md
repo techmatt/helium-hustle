@@ -19,6 +19,15 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   effect lines say it. *Since 289* prose stays only for flavor no line carries (the Mass
   Driver's "no pads", the Meditation Garden's); the Arbitrage Engine's and Microwave
   Receiver's mechanics are effect lines. An empty `description` shows no line.
+- **Project cards (Matt, Dec 11; 334).** A project card uses the building card's layout (the
+  Data Center card is right): picture and effect lines on top, the description full width
+  below, then the funding rows full width, every button inside the card. Its effect lines
+  read as full sentences ("Blueprints research you bought before costs 20% less.", not
+  "−20% Cost of Blueprints research bought before"), still generated from content's effect
+  data (`EffectGroup.sentence`; the test `every_project_effect_reads_as_a_sentence`). Hover
+  cards stay within the viewport (flip or shift). *Default (334, staging question
+  unanswered):* sentences on every project card (panel, Saga, hover: one component); other
+  cards keep the lines above; the Ships group's compact cards keep no effect lines.
 - **Building card values (Matt, 2026-11-28; 145).** Effect lines show what one copy gives
   this run, every lasting modifier in (research, achievements, projects, quests, Earth Tech,
   its axis's rank): an Excavator's regolith line includes Regolith Processing's bonus once

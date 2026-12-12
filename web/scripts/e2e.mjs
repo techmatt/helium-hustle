@@ -45,8 +45,9 @@
 //      program-else.png.
 //   9. (Run before 5.) The text editor's All instructions panel: on a fresh career with
 //      Programming bought (scenario rich, Cheats off), only usable entries (nothing locked or
-//      amber); clicks writing an `if ... > 0` with its body, else only where it fits,
-//      hover cards; in scenario everything the same clicks Apply cleanly, the block view
+//      amber); one entry per shape (334), the filter finding things by name filled in;
+//      clicks writing an `if ... > 0` with its body, else only where it fits, hover cards
+//      beside the list; in scenario everything the same clicks Apply cleanly, the block view
 //      matches and the `if` runs at 1x. Shot instructions.png.
 //  10. (Run before 5.) The Programs view's Blocks mode, from scenario everything: the nav tile opens
 //      it in Blocks (a new player's mode), an if/else and a 4x line built by clicks and
@@ -889,7 +890,17 @@ async function instructionPanel() {
     const groups = await evaluate(`[...document.querySelectorAll('.ins-group')].map((g) => g.dataset.group)`);
     check(groups[0] === 'Commands' && groups.at(-1) === 'Control flow', `instruction groups: ${groups.join(', ')}`);
     const ifs = await entries('[data-group="Control flow"] [data-instruction^="if "]');
-    check(ifs.length > 0 && ifs.every((x) => / > 0%?$/.test(x.text)), `one if per reading, each > 0: ${ifs.map((x) => x.text).join(' | ')}`);
+    check(ifs.length === 1 && / > 0%?$/.test(ifs[0].text), `one if entry (334), > 0: ${ifs.map((x) => x.text).join(' | ')}`);
+    // 334: one entry per shape; `build <building> up to N` fills a building and 2.
+    const builds = await evaluate(`[...document.querySelectorAll('[data-group="Build"] .ins-item')].map((b) => b.dataset.shape + '=' + b.dataset.instruction)`);
+    check(builds.length === 3 && /^build <building> up to N=build .+ up to 2$/.test(builds[1]), `build shapes: ${builds.join(' | ')}`);
+    // The filter finds things by name, filled in.
+    await evaluate(`(() => { const f = document.querySelector('[data-testid="instructions-filter"]'); f.value = 'solar'; f.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await sleep(200);
+    const found = (await entries('[data-testid="instructions"] .ins-item')).map((x) => x.text);
+    check(found.includes('build solar panel') && found.includes('build solar panel up to 2'), `filter "solar": ${found.join(' | ')}`);
+    await evaluate(`(() => { const f = document.querySelector('[data-testid="instructions-filter"]'); f.value = ''; f.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await sleep(200);
     check(!(await exists('[data-instruction="else"]')), 'no else in an empty program');
     await click('[data-group="Control flow"] [data-instruction^="if "]');
     await sleep(300);
@@ -903,6 +914,9 @@ async function instructionPanel() {
     const cmdCard = await hover(`[data-group="Commands"] [data-instruction=${q(cmd.text)}]`);
     const bldCard = await hover('[data-group="Build"] .ins-item');
     check(/^command:/.test(cmdCard ?? '') && /^building:/.test(bldCard ?? ''), `hovers show the cards: ${cmdCard}, ${bldCard}`);
+    // 334: the note and card sit beside the list, never over it.
+    const beside = await evaluate(`(() => { const c = document.querySelector('[data-testid="instruction-card"]').getBoundingClientRect(); const l = document.querySelector('[data-testid="instructions"]').getBoundingClientRect(); return c.right <= l.left || c.left >= l.right; })()`);
+    check(beside, 'the hover card sits beside the list');
     // With the caret on the `if` line, a line goes into its body; no else there (it would take the body).
     await evaluate(`(() => { const a = document.querySelector(${q(AREA)}); a.focus(); a.setSelectionRange(0, 0); a.dispatchEvent(new KeyboardEvent('keyup')); })()`);
     await sleep(300);
@@ -1232,6 +1246,8 @@ async function programsBlocks() {
   const title = await evaluate(`document.querySelector('[data-takeover="programs"] h2').textContent`);
   check(title === 'Programs' && (await exists('[data-testid="block-editor"]')), `the Programs tile opens "${title}" in Blocks`);
   check(!(await exists('[data-testid="text-editor-open"]')), 'no Text editor button in the program panel');
+  // 334: the list is the one place to add: no Add bar in Blocks.
+  check(!(await exists('[data-testid="block-editor"] [data-testid="logic-add"]')), 'no Add bar in Blocks (the list adds)');
   const ins = (sel) => evaluate(`[...document.querySelectorAll(${q(sel)})].map((b) => ({ text: b.dataset.instruction }))`);
   const [cmd] = await ins('[data-group="Commands"] .ins-item');
   const add = async (sel) => {

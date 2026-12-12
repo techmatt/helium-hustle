@@ -34,3 +34,14 @@ export function placeCard(t: Box, w: number, h: number, vw: number, vh: number):
   if (t.left - GAP - w >= MARGIN) return { left: t.left - GAP - w, top: down, side: 'left' };
   return { left: across, top: Math.max(MARGIN, Math.min(t.bottom + GAP, vh - h - MARGIN)), side: 'below' };
 }
+
+/** (334) Where the instruction panel's hover note and card go: beside the list `list` (to
+ * its left, else its right), never over it, so never over the hovered line `row`; level with
+ * the row, shifted up or down to stay inside the window (pinned to the top if taller). With
+ * no room on either side, at the window's left edge. */
+export function besideList(list: Box, row: { top: number; bottom: number }, w: number, h: number, vw: number, vh: number): Placed {
+  const top = Math.max(MARGIN, Math.min(row.top, vh - h - MARGIN));
+  if (list.left - GAP - w >= MARGIN) return { left: list.left - GAP - w, top, side: 'left' };
+  if (list.right + GAP + w <= vw - MARGIN) return { left: list.right + GAP, top, side: 'right' };
+  return { left: MARGIN, top, side: 'left' };
+}

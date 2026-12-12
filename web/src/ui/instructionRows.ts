@@ -1,0 +1,38 @@
+// The instruction panel's rows for its filter (334). Pure, for the unit checks.
+
+import type { InstructionGroup } from '../engine';
+
+/** One line of the list: what it shows, the line a click inserts and its card. */
+export interface Row {
+  key: string;
+  shown: string;
+  text: string;
+  card: string | null;
+}
+
+/** The list's rows for filter `q`: every shape when empty; else the shapes whose words match
+ * and the things whose names match, each filled in. Every word of `q` must match, case
+ * aside. */
+export function rowsFor(groups: InstructionGroup[], q: string): { name: string; rows: Row[] }[] {
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const hit = (s: string) => words.every((w) => s.toLowerCase().includes(w));
+  return groups
+    .map((g) => {
+      const rows: Row[] = [];
+      const seen = new Set<string>();
+      const push = (r: Row) => {
+        if (seen.has(r.text)) return;
+        rows.push(r);
+        seen.add(r.text);
+      };
+      for (const it of g.items) {
+        if (words.length === 0 || hit(it.label)) push({ key: `s:${it.label}`, shown: it.label, text: it.text, card: it.card });
+        if (words.length === 0) continue;
+        // A thing by its name: every word in its name or line, one at least in its name
+        // ("build" alone lists the shapes, not every building; "daily rate" the rates).
+        for (const c of it.choices ?? []) if (hit(`${c.name} ${c.text}`) && words.some((w) => c.name.toLowerCase().includes(w))) push({ key: `c:${c.text}`, shown: c.text.trim(), text: c.text, card: c.card });
+      }
+      return { name: g.name, rows };
+    })
+    .filter((g) => g.rows.length > 0);
+}

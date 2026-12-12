@@ -33,24 +33,40 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   an argument (`run data center 1`, `build solar panel up to 2`, `fund <project> 50`). The
   old trailing count no longer reads (red, its reason naming the new form); saved state is
   unaffected. *Default (071):* `4X`, `4×`, `4*` and `4 x` read as `4x`.
-- **All instructions panel (2026-11-23).** Right of the program in both modes (no
-  search; a click adds a line in Text, a block in Blocks, below the caret's or selected
-  row): Commands; Build; Pads; Buildings on/off; Research and projects; Programs;
-  Control flow (one `if <reading> > 0` per reading on offer, a per-thing gauge's things one
-  entry with a dropdown since 295, one `while credits < 1000` since 311, `else` only where legal at the cursor, `#`). Only what the player can use right now: nothing locked
-  (no amber entries; 2026-11-23, replacing 070's amber default). Hover: the live card of the Commands / Buildings panel. Click: a new row below
-  the cursor's line with its indent, cursor moved there; an `if` adds an empty indented line
-  with the cursor on it; number slots 1, `up to N` owned + 1. *Defaults (070, 311):* `if` and
-  `while` go in at the cursor line's indent (one deeper under a block line; blocks nest since
-  311), `else` at its `if`'s (the deepest that reads), and each gets a body line too; an
-  empty cursor line is filled in place; research and project entries hover their panels'
-  cards. *Defaults (293):* Buildings on/off lists `run <building> <count running now>` per
-  owned building with upkeep; a **Timeline** group holds `set mass driver` per traded good
-  once a Mass Driver is owned and, once Bootstrap is built and a timeline runs, `focus` per
-  open track, `pick` per part of a row seen and `send science` at the funnel now, and once
-  Bootstrap is built and the Cortex open (a timeline or not) `load cortex` per saved program
-  with a Cortex setup; their hovers are the Mass Driver's card and
-  small text cards (the track, the row and whether reached or picked, the funnel, the setup).
+- **All instructions panel (2026-11-23; compact, Matt, Dec 11, 334).** Right of the program
+  in both modes, the one place to add there (Blocks has no Add bar; the right column keeps
+  its own): a click adds a line in Text, a block in Blocks, below the caret's or selected
+  row. **One entry per instruction shape**, grouped as Commands; Build; Pads; Buildings
+  on/off; Timeline; Research and projects; Programs; Control flow (`build <building>`,
+  `build <building> up to N`, `fund <project> N`, `if <reading> <comparison> N`, `while ...`,
+  `else` only where legal at the cursor, `#`, ...), so the list doesn't grow with content;
+  commands stay concrete. A shape inserts its line filled with defaults, the player picking
+  the rest in the row's dropdowns (Blocks) or words (Text). **A filter box** at the top
+  matches things by name and inserts them filled in ("solar": `build solar panel`,
+  `build solar panel up to 2`). Only what the player can use right now: nothing locked
+  (no amber entries; 2026-11-23, replacing 070's amber default); a locked choice picked in
+  a row is amber. Hover: beside the list, never over the hovered line, the note "Insert
+  below the cursor" and the live card of the Commands / Buildings / Research / Projects
+  panel, kept on screen. Click: a new row below the cursor's line with its indent, cursor
+  moved there; an `if` adds an empty indented line with the cursor on it. Spec:
+  [docs/ui/programs.md](../ui/programs.md). *Defaults (334):* a shape names its first thing,
+  preferring one usable now (a building or research affordable, a part reached and
+  unpicked); counts and amounts 2; `send science` at the funnel now; `if` at `> 0`;
+  `while credits < 1000`; the filter matches every typed word, a thing by its name; Enter
+  inserts the first match. *Defaults (070, 311):* `if` and `while` go in at the cursor
+  line's indent (one deeper under a block line; blocks nest since 311), `else` at its
+  `if`'s (the deepest that reads), and each gets a body line too; an empty cursor line is
+  filled in place. *Defaults (293):* `run <building> N` names owned buildings with upkeep;
+  the **Timeline** group holds `set mass driver <good>` once a Mass Driver is owned and,
+  once Bootstrap is built and a timeline runs, `focus`, `pick` and `send science`, and
+  once Bootstrap is built and the Cortex open `load cortex`; their hovers are the Mass
+  Driver's card and small text cards (the track, the row and whether reached or picked,
+  the funnel, the setup).
+- **Program rows keep their height (Matt, Dec 11; 334).** In the Programs view a row never
+  changes height for its status, running or paused, so editing never shifts rows under the
+  pointer: an error or amber state tints the row in place and shows a compact reason on the
+  same line (a build's "have N" slot becomes "needs <icon> 154"); the full message ("needs
+  154, had 100") goes in the row's hover. Spec: [docs/ui/programs.md](../ui/programs.md).
 - **Program tabs at a glance (Matt, 2026-11-26).** Each of the right column's program tabs
   shows its processor count beside its number (`1 ⚙2`); a tab with none shows just its
   number, dimmed. A tab with processors has a status light left of the number, judged on

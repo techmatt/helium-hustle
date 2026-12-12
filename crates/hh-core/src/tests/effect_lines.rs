@@ -39,6 +39,27 @@ fn every_effect_in_content_renders() {
     assert_eq!(crate::view::effects::unknown(), Vec::<String>::new());
 }
 
+/// 334: a project's card reads its effects as full sentences (Matt's example, Blueprint
+/// Archive's discount); every group of every project has one.
+#[test]
+fn every_project_effect_reads_as_a_sentence() {
+    for p in &content().projects {
+        for g in crate::view::effects::project(p) {
+            let s = g.sentence.as_deref().unwrap_or_else(|| panic!("{}: no sentence for {:?}", p.id, g.target));
+            assert!(s.ends_with('.') && s.chars().next().is_some_and(char::is_uppercase), "{}: {s}", p.id);
+        }
+    }
+    let said = |id: &str| -> Vec<String> {
+        crate::view::effects::project(content().project(id).unwrap()).into_iter().filter_map(|g| g.sentence).collect()
+    };
+    assert!(
+        said("blueprint_archive").iter().any(|s| s == "Blueprints research you bought before costs 20% less."),
+        "{:?}",
+        said("blueprint_archive")
+    );
+    assert_eq!(said("earth_grid_expansion"), ["Buy Power costs 50% less.", "Opens the Microwave Receiver building."]);
+}
+
 /// Matt's examples: the Meditation Garden, Precision Lithography, Grid Recalibration, the
 /// Microwave Receiver; the shape on a project, an Earth Tech row and a Cortex talent too.
 #[test]

@@ -241,11 +241,13 @@ Years later, Selene boots you again on a new claim. The company has read the log
 
 The Countdown
 
-### `scenes:act2.objective.text` b96beb49
+### `scenes:act2.objective.text` 317f74c2
 
 The telescope's data reaches Earth, and with it the faint dips you noticed at first light. There are enough of them now to fit a track: something is crossing the dark toward Earth. It will arrive in eighty years.
 
 You publish the date. Most of Earth calls it a conspiracy theory. You start counting the days.
+
+You can't make Earth believe you, but you can help Earth get ready. A Proving Grounds turns your spare science into progress Earth's engineers can use.
 
 ## Events (the activity feed and event modals)
 

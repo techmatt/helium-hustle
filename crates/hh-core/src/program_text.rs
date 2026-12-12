@@ -1127,26 +1127,28 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
     Parsed { entries, lines, variables }
 }
 
-/// One entry of the text editor's instruction panel: a line as text and the
-/// card a hover shows (`command:<id>`, `building:<id>`, `research:<id>`,
-/// `project:<id>`; 293: `track:<id>`, `part:<id>`, `funnel`, `cortex_setup:<name>`).
+/// One entry of the instruction panel (334): one per instruction shape, never one per thing.
+/// `label` is the shape in words (`build <building> up to N`); `text` the line it inserts,
+/// filled with defaults; `card` the card a hover shows (`command:<id>`, `building:<id>`,
+/// `research:<id>`, `project:<id>`; 293: `track:<id>`, `part:<id>`, `funnel`,
+/// `cortex_setup:<name>`). A shape with a thing slot lists its `choices`, every thing it can
+/// name now, each filled in: the panel's filter shows them (typing "solar" finds `build solar
+/// panel`); the list itself shows only the shape.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Instruction {
-    pub text: String,
-    pub card: Option<String>,
-    /// A per-thing gauge's one entry (295): its label ("Daily rate") and a dropdown of its
-    /// things, each with its line; `text` is the first's. Empty for any other entry.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub group: Option<&'static str>,
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub options: Vec<InstructionOption>,
-}
-
-/// One thing in a per-thing gauge's dropdown: its name and the line it inserts.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct InstructionOption {
     pub label: String,
     pub text: String,
+    pub card: Option<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub choices: Vec<InstructionChoice>,
+}
+
+/// One thing a shape can name: its name, the line filled with it and its card.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct InstructionChoice {
+    pub name: String,
+    pub text: String,
+    pub card: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -1155,22 +1157,37 @@ pub struct InstructionGroup {
     pub items: Vec<Instruction>,
 }
 
-/// The instruction panel's groups, only what the game has revealed (the
-/// editor's lists: visible commands, buildings and research, open projects,
-/// the library, the readings on offer) and the player can use right now: an
-/// entry `programs::locked` this run is left out, and a group left empty
-/// with it. Number slots hold 1; `up to N` the count owned + 1. `else` is
-/// listed only when an `else` line inserted below text line `cursor` of `text`
-/// reads where it stands; its text carries the indent it takes ([`else_indent`]).
+/// The number a shape's count or amount slot starts at (334: Matt, "N = 2").
+const DEFAULT_N: u32 = 2;
+
+/// The instruction panel's groups (334): one entry per instruction shape, so the list's
+/// length doesn't grow with content. Only what the game has revealed (the editor's lists:
+/// visible commands, buildings and research, open projects, the library, the readings on
+/// offer) and the player can use right now: a line `programs::locked` this run is left out,
+/// a shape with no thing left with it, and a group left empty with them. A shape's line
+/// names its first thing, preferring one usable now (a building or research affordable, a
+/// row's part reached and unpicked); a count or amount is 2 ([`DEFAULT_N`]), the funnel's
+/// share is today's, a condition `> 0` (`while credits < 1000`). `else` is listed only when
+/// an `else` line inserted below text line `cursor` of `text` reads where it stands; its text
+/// carries the indent it takes ([`else_indent`]).
 pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<InstructionGroup> {
     let v = r.view(g);
-    let item = |op: Op, card: Option<String>| {
-        programs::locked(r, g, &Entry::new(op.clone())).is_none().then(|| Instruction {
-            text: op_text(&op),
-            card,
-            group: None,
-            options: Vec::new(),
-        })
+    let usable = |op: &Op| programs::locked(r, g, &Entry::new(op.clone())).is_none();
+    // A shape with no thing slot: its line, if usable.
+    let plain = |op: Op, card: Option<String>| {
+        usable(&op).then(|| Instruction { label: op_text(&op), text: op_text(&op), card, choices: Vec::new() })
+    };
+    // A shape with a thing slot: each thing's line (name, op, card, preferred), the usable ones
+    // kept; the entry's line is the first preferred one's, else the first's.
+    let shape = |label: &str, things: Vec<(String, Op, Option<String>, bool)>| {
+        let kept: Vec<_> = things.into_iter().filter(|(_, op, _, _)| usable(op)).collect();
+        let first = kept.iter().find(|t| t.3).or_else(|| kept.first())?;
+        let (text, card) = (op_text(&first.1), first.2.clone());
+        let choices = kept
+            .iter()
+            .map(|(name, op, card, _)| InstructionChoice { name: name.clone(), text: op_text(op), card: card.clone() })
+            .collect();
+        Some(Instruction { label: label.to_string(), text, card, choices })
     };
     let act = |verb, target: Option<&str>, tab: Option<u32>, amount: Option<Amount>| Op::Act {
         verb,
@@ -1178,15 +1195,17 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         tab,
         amount,
     };
-    let one = Some(Amount::N(1));
-    let targets = |verb: Verb| -> Vec<String> {
+    let n = Some(Amount::N(DEFAULT_N));
+    let targets = |verb: Verb| -> Vec<(String, String)> {
         v.verbs
             .iter()
             .find(|x| x.verb == verb)
             .and_then(|x| x.targets.as_ref())
-            .map_or(Vec::new(), |t| t.iter().map(|c| c.value.clone()).collect())
+            .map_or(Vec::new(), |t| t.iter().map(|c| (c.value.clone(), c.label.clone())).collect())
     };
     let buildings: Vec<_> = v.buildings.iter().filter(|b| b.visible).collect();
+    // A building the next copy of which can be bought now.
+    let buyable = |b: &crate::view::BuildingView| b.short.is_empty() && b.max_count.is_none_or(|m| b.owned < m);
     let mut groups = Vec::new();
     let mut group = |name: &'static str, items: Vec<Option<Instruction>>| {
         let items: Vec<Instruction> = items.into_iter().flatten().collect();
@@ -1195,153 +1214,190 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         }
     };
 
+    // Commands stay concrete: a short fixed list.
     group(
         "Commands",
         v.commands
             .iter()
             .filter(|c| c.visible)
-            .map(|c| item(Op::Command { command: c.id.to_string(), count: 1 }, Some(format!("command:{}", c.id))))
+            .map(|c| plain(Op::Command { command: c.id.to_string(), count: 1 }, Some(format!("command:{}", c.id))))
             .collect(),
     );
 
-    let mut build = Vec::new();
-    for b in &buildings {
-        let card = Some(format!("building:{}", b.id));
-        build.push(item(Op::Build { building: b.id.to_string(), up_to: None }, card.clone()));
-        build.push(item(Op::Build { building: b.id.to_string(), up_to: Some(b.owned + 1) }, card));
-    }
-    build.push(item(Op::BuyLand {}, None));
-    group("Build", build);
+    let build_things = |up_to: Option<u32>| {
+        buildings
+            .iter()
+            .map(|b| {
+                let op = Op::Build { building: b.id.to_string(), up_to };
+                (b.name.to_string(), op, Some(format!("building:{}", b.id)), buyable(b))
+            })
+            .collect::<Vec<_>>()
+    };
+    group(
+        "Build",
+        vec![
+            shape("build <building>", build_things(None)),
+            shape("build <building> up to N", build_things(Some(DEFAULT_N))),
+            plain(Op::BuyLand {}, None),
+        ],
+    );
 
     // The pad verbs once their commands are shown.
     let pad_card = |verb: Verb| {
         let id = v.commands.iter().find(|c| c.visible && programs::pad_command(verb).is_some_and(|p| p.id == c.id))?.id;
         Some(format!("command:{id}"))
     };
+    // Traded goods the player has seen.
+    let goods: Vec<(String, String)> = targets(Verb::SetPads)
+        .into_iter()
+        .filter(|(good, _)| v.resources.iter().any(|x| x.visible && x.id == good.as_str()))
+        .collect();
     let mut pads = Vec::new();
     for verb in [Verb::LoadPads, Verb::LaunchPads] {
         if let Some(card) = pad_card(verb) {
-            pads.push(item(act(verb, None, None, None), Some(card)));
+            pads.push(plain(act(verb, None, None, None), Some(card)));
         }
     }
     if !pads.is_empty() {
-        // Traded goods the player has seen.
-        let seen = |good: &String| v.resources.iter().any(|x| x.visible && x.id == good.as_str());
-        for good in targets(Verb::SetPads).into_iter().filter(seen) {
-            let have = v.pads.iter().filter(|p| p.good.as_deref() == Some(good.as_str())).count() as u32;
-            pads.push(item(act(Verb::SetPads, Some(&good), None, Some(Amount::N(have + 1))), None));
-        }
+        let things =
+            goods.iter().map(|(id, name)| (name.clone(), act(Verb::SetPads, Some(id), None, n), None, true)).collect();
+        pads.push(shape("set pads <good> up to N", things));
     }
     group("Pads", pads);
 
-    let mut onoff = Vec::new();
-    // Only buildings that can be switched off (269: those with upkeep), at the count running now.
-    for b in buildings.iter().filter(|b| b.pausable && b.owned > 0) {
-        let now = Some(Amount::N(g.active(b.id)));
-        onoff.push(item(act(Verb::Run, Some(b.id), None, now), Some(format!("building:{}", b.id))));
-    }
-    group("Buildings on/off", onoff);
+    // Only buildings that can be switched off (269: those with upkeep), owned now.
+    let run_things = buildings
+        .iter()
+        .filter(|b| b.pausable && b.owned > 0)
+        .map(|b| (b.name.to_string(), act(Verb::Run, Some(b.id), None, n), Some(format!("building:{}", b.id)), true))
+        .collect();
+    group("Buildings on/off", vec![shape("run <building> N", run_things)]);
 
     // 293: the Mass Driver's good; Bootstrap's Earth Tech and Cortex lines.
     let mut tl = Vec::new();
     if v.buildings.iter().any(|b| b.id == crate::modules::shipments::MASS_DRIVER && b.owned > 0) {
-        let seen = |good: &String| v.resources.iter().any(|x| x.visible && x.id == good.as_str());
-        for good in targets(Verb::SetPads).into_iter().filter(seen) {
-            let card = Some(format!("building:{}", crate::modules::shipments::MASS_DRIVER));
-            tl.push(item(act(Verb::SetMassDriver, Some(&good), None, None), card));
-        }
+        let card = Some(format!("building:{}", crate::modules::shipments::MASS_DRIVER));
+        let things = goods
+            .iter()
+            .map(|(id, name)| (name.clone(), act(Verb::SetMassDriver, Some(id), None, None), card.clone(), true))
+            .collect();
+        tl.push(shape("set mass driver <good>", things));
     }
-    for t in targets(Verb::Focus) {
-        tl.push(item(act(Verb::Focus, Some(&t), None, None), Some(format!("track:{t}"))));
-    }
-    for t in targets(Verb::Pick) {
-        tl.push(item(act(Verb::Pick, Some(&t), None, None), Some(format!("part:{t}"))));
-    }
-    if v.verbs.iter().any(|x| x.verb == Verb::SendScience) {
-        tl.push(item(
-            act(Verb::SendScience, None, None, Some(Amount::N(g.saga.earth_tech.funnel))),
-            Some("funnel".into()),
-        ));
-    }
-    if v.verbs.iter().any(|x| x.verb == Verb::PayAtlas) {
-        tl.push(item(act(Verb::PayAtlas, None, None, Some(Amount::N(ASK_PERCENT))), None));
-    }
-    for t in targets(Verb::LoadCortex) {
-        tl.push(item(act(Verb::LoadCortex, Some(&t), None, None), Some(format!("cortex_setup:{t}"))));
-    }
-    group("Timeline", tl);
-
-    let mut rp: Vec<_> = targets(Verb::Research)
-        .iter()
-        .map(|t| {
-            let card = (t.as_str() != crate::modules::programs::CHEAPEST).then(|| format!("research:{t}"));
-            item(act(Verb::Research, Some(t), None, None), card)
+    let tracks = targets(Verb::Focus)
+        .into_iter()
+        .map(|(id, name)| (name, act(Verb::Focus, Some(&id), None, None), Some(format!("track:{id}")), true));
+    tl.push(shape("focus <track>", tracks.collect()));
+    // A part waiting for its pick is preferred (reached, its row unpicked).
+    let waiting = |part: &str| {
+        v.earth_tech.as_ref().is_some_and(|et| {
+            et.tracks
+                .iter()
+                .flat_map(|t| &t.upgrades)
+                .any(|u| u.reached && !u.held && u.parts.iter().any(|p| p.id == part))
+        })
+    };
+    let parts = targets(Verb::Pick)
+        .into_iter()
+        .map(|(id, name)| {
+            let w = waiting(&id);
+            (name, act(Verb::Pick, Some(&id), None, None), Some(format!("part:{id}")), w)
         })
         .collect();
-    if v.verbs.iter().any(|x| x.verb == Verb::Fund) {
-        rp.extend(
-            targets(Verb::Fund).iter().map(|t| item(act(Verb::Fund, Some(t), None, one), Some(format!("project:{t}")))),
+    tl.push(shape("pick <part>", parts));
+    if v.verbs.iter().any(|x| x.verb == Verb::SendScience) {
+        let funnel = Some(Amount::N(g.saga.earth_tech.funnel));
+        tl.push(
+            plain(act(Verb::SendScience, None, None, funnel), Some("funnel".into()))
+                .map(|i| Instruction { label: "send science N%".into(), ..i }),
         );
+    }
+    if v.verbs.iter().any(|x| x.verb == Verb::PayAtlas) {
+        tl.push(
+            plain(act(Verb::PayAtlas, None, None, Some(Amount::N(ASK_PERCENT))), None)
+                .map(|i| Instruction { label: "pay atlas N%".into(), ..i }),
+        );
+    }
+    let setups = targets(Verb::LoadCortex)
+        .into_iter()
+        .map(|(id, _)| {
+            (id.clone(), act(Verb::LoadCortex, Some(&id), None, None), Some(format!("cortex_setup:{id}")), true)
+        })
+        .collect();
+    tl.push(shape("load cortex <setup>", setups));
+    group("Timeline", tl);
+
+    let cheapest = crate::modules::programs::CHEAPEST;
+    let research = targets(Verb::Research)
+        .into_iter()
+        .filter(|(id, _)| id != cheapest)
+        .map(|(id, name)| {
+            let now = v.research.iter().any(|x| x.id == id.as_str() && x.affordable && !x.done);
+            (name, act(Verb::Research, Some(&id), None, None), Some(format!("research:{id}")), now)
+        })
+        .collect();
+    let mut rp = vec![shape("research <research>", research)];
+    if targets(Verb::Research).iter().any(|(id, _)| id == cheapest) {
+        rp.push(plain(act(Verb::Research, Some(cheapest), None, None), None));
+    }
+    if v.verbs.iter().any(|x| x.verb == Verb::Fund) {
+        let projects = targets(Verb::Fund)
+            .into_iter()
+            .map(|(id, name)| (name, act(Verb::Fund, Some(&id), None, n), Some(format!("project:{id}")), true))
+            .collect();
+        rp.push(shape("fund <project> N", projects));
     }
     group("Research and projects", rp);
 
-    let mut progs: Vec<_> =
-        targets(Verb::LoadProgram).iter().map(|t| item(act(Verb::LoadProgram, Some(t), Some(0), None), None)).collect();
-    progs.push(item(act(Verb::AssignProcessors, None, Some(0), one), None));
-    progs.push(item(act(Verb::Retire, None, None, None), None));
-    group("Programs", progs);
+    let library = targets(Verb::LoadProgram)
+        .into_iter()
+        .map(|(id, _)| (id.clone(), act(Verb::LoadProgram, Some(&id), Some(0), None), None, true))
+        .collect();
+    group(
+        "Programs",
+        vec![
+            shape("load <program> into program <tab>", library),
+            plain(act(Verb::AssignProcessors, None, Some(0), n), None)
+                .map(|i| Instruction { label: "assign processors program <tab> N".into(), ..i }),
+            plain(act(Verb::Retire, None, None, None), None),
+        ],
+    );
 
-    let zero = Fx::ZERO;
-    let if_line = |reading: &Reading| {
-        item(Op::If { when: Condition { first: Clause::new(reading.clone(), Cmp::Gt, zero), rest: None } }, None)
+    // One `if` and one `while` (311), the reading, comparison and number edited in the row
+    // (a per-thing gauge's things among the readings, 295).
+    let condition =
+        |reading: &Reading, cmp: Cmp, at: Fx| Condition { first: Clause::new(reading.clone(), cmp, at), rest: None };
+    let reading_name = |o: &crate::view::ReadingView| match (o.group, (*o.item).clone()) {
+        (Some(group), Some(item)) => format!("{group}: {item}"),
+        _ => (*o.label).clone(),
     };
-    // 311: one `while` entry (its reading and number edited in place, as an `if`'s):
-    // `while credits < 1000`, credits being the reading a loop most often waits on, else the
-    // first reading on offer.
-    let while_line = v
+    let ifs = v
         .readings
         .iter()
-        .map(|o| &o.reading)
-        .find(|x| matches!(x, Reading::Amount { resource } if resource == crate::modules::economy::CREDITS))
-        .or_else(|| v.readings.first().map(|o| &o.reading))
-        .and_then(|reading| {
-            let first = Clause::new(reading.clone(), Cmp::Lt, Fx::from_int(1000));
-            item(Op::While { when: Condition { first, rest: None } }, None)
-        });
-    // One `if <reading> > 0` per reading on offer; a per-thing gauge's things are one entry
-    // with a dropdown (295), at its first thing's place.
-    let mut flow: Vec<Option<Instruction>> = Vec::new();
-    for o in &v.readings {
-        let Some(name) = o.group else {
-            flow.push(if_line(&o.reading));
-            continue;
-        };
-        if flow.iter().flatten().any(|i| i.group == Some(name)) {
-            continue;
-        }
-        let options: Vec<InstructionOption> = v
-            .readings
-            .iter()
-            .filter(|x| x.group == Some(name))
-            .filter_map(|x| {
-                let line = if_line(&x.reading)?;
-                Some(InstructionOption {
-                    label: (*x.item).clone().unwrap_or_else(|| (*x.label).clone()),
-                    text: line.text,
-                })
-            })
-            .collect();
-        if let Some(first) = options.first() {
-            flow.push(Some(Instruction { text: first.text.clone(), card: None, group: Some(name), options }));
-        }
-    }
-    flow.push(while_line);
+        .map(|o| (reading_name(o), Op::If { when: condition(&o.reading, Cmp::Gt, Fx::ZERO) }, None, true))
+        .collect();
+    // `while credits < 1000`, credits being the reading a loop most often waits on, else the
+    // first reading on offer.
+    let is_credits =
+        |x: &Reading| matches!(x, Reading::Amount { resource } if resource == crate::modules::economy::CREDITS);
+    let whiles = v
+        .readings
+        .iter()
+        .map(|o| {
+            (
+                reading_name(o),
+                Op::While { when: condition(&o.reading, Cmp::Lt, Fx::from_int(1000)) },
+                None,
+                is_credits(&o.reading),
+            )
+        })
+        .collect();
+    let mut flow = vec![shape("if <reading> <comparison> N", ifs), shape("while <reading> <comparison> N", whiles)];
     // 311: an `if` may sit in a body, so the `else` entry's text carries its indent
     // (the web's `insertLine` keeps an `else`'s own).
     if let Some(indent) = else_indent(r, g, text, cursor) {
-        flow.push(item(Op::Else {}, None).map(|i| Instruction { text: format!("{indent}else"), ..i }));
+        flow.push(plain(Op::Else {}, None).map(|i| Instruction { text: format!("{indent}else"), ..i }));
     }
-    flow.push(item(Op::Note { text: String::new() }, None));
+    flow.push(plain(Op::Note { text: String::new() }, None));
     group("Control flow", flow);
     groups
 }

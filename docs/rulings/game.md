@@ -48,6 +48,9 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
 - **Name who acts on Earth (Matt, Dec 8; 299).** Prose never writes Earth as "it" doing things
   ("It hails them anyway"): name who acts (governments, admirals, militaries, the yards).
   Earth as a place or a possession ("Earth's fleet", "its power grids") stays.
+- **State only conditions that can vary (Matt, Dec 11).** For all new text: never state a
+  condition the player can't change ("while the telescope stands" for something that stands
+  the whole timeline); a condition goes in only when it can come and go.
 - **Story modals (2026-11-23).** Each chain quest's transition pauses the game with two
   modals (Matt, 2026-11-28, 139): the finished quest's completion (its payoff, its reward
   under it), then the next quest's intro (its story, its goal under it, no reward; at an act's start its

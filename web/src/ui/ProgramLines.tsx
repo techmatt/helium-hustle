@@ -137,14 +137,38 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                 <span class="grip" aria-hidden>
                   ⠿
                 </span>
-                {varText !== null ? <VariableLine text={varText} /> : <LogicBody v={v} e={e} now={p.conditions[i] ?? null} set={(x) => setLine(i, x)} />}
+                {blocks ? (
+                  // 334 (P1): a row never changes height for its status: the reason is a
+                  // compact slot on its own line (a build's "have N" slot), tinted, the full
+                  // message in its hover.
+                  <span class="line-main">
+                    {varText !== null ? <VariableLine text={varText} /> : <LogicBody v={v} e={e} now={p.conditions[i] ?? null} set={(x) => setLine(i, x)} owned={false} />}
+                    <span class={`line-status${error !== null || why ? ' why' : locked !== null ? ' locked' : ''}`} data-line-why={error !== null || locked !== null || why ? '' : undefined}>
+                      {error !== null ? (
+                        'not valid here'
+                      ) : locked !== null ? (
+                        'locked'
+                      ) : why ? (
+                        <ShortNote v={v} s={why} compact />
+                      ) : e.op === 'build' ? (
+                        <span class="muted" data-owned>
+                          have {v.buildings.find((b) => b.id === e.building)?.owned ?? 0}
+                        </span>
+                      ) : null}
+                    </span>
+                  </span>
+                ) : varText !== null ? (
+                  <VariableLine text={varText} />
+                ) : (
+                  <LogicBody v={v} e={e} now={p.conditions[i] ?? null} set={(x) => setLine(i, x)} />
+                )}
                 <span class="line-buttons">
                   {indent}
                   <button type="button" class="tiny" {...buttonTip('Remove')} onClick={() => remove(i)}>
                     ×
                   </button>
                 </span>
-                {error !== null ? (
+                {blocks ? null : error !== null ? (
                   <span class="line-why" data-line-why>
                     {error}
                   </span>

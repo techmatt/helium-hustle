@@ -151,15 +151,16 @@ export function Project({ v, p, fresh, compact = false }: { v: View; p: ProjectV
         {p.completed && !p.repeatable && <span class="ok">✓ Complete</span>}
         {!compact && <ScopeIcon keep={p.keep} />}
       </div>
-      {/* The picture sits under the title beside the text, as on a building card; the
-          funding rows run the card's full width below. */}
+      {/* 334: the building card's layout. The picture sits under the title beside the
+          effect lines (full sentences) and the status; the description runs the card's full
+          width below them, then the funding rows. */}
       <div class="card-body">
         {art && <img class="card-art" src={art} alt="" width={96} height={96} draggable={false} />}
         <div class="card-text">
-          {p.description && <p class="desc">{p.description}</p>}
+          {compact && p.description && <p class="desc">{p.description}</p>}
+          {!compact && <EffectGroups v={v} groups={p.effects} sentences />}
           {locked && <p class="muted small">Locked: {p.unlock_text}</p>}
           {!locked && p.fund_text && <p class="muted small" data-testid="project-fund-rank">{p.fund_text}</p>}
-          {!compact && <EffectGroups v={v} groups={p.effects} />}
           {compact ? (
             <p class={`small${p.completions > 0 ? ' ok' : ' muted'}`} data-testid="ship-built">
               Built this timeline: {p.completions}
@@ -192,6 +193,7 @@ export function Project({ v, p, fresh, compact = false }: { v: View; p: ProjectV
           )}
         </div>
       </div>
+      {!compact && p.description && <p class="desc project-desc">{p.description}</p>}
       {p.unlocked &&
         panelEntries(v.resources, p.costs).map(([res, cost]) => {
           const got = p.progress[res] ?? '0';

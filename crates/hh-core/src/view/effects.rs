@@ -28,6 +28,11 @@ pub struct EffectGroup {
     /// A condition lines can't say, as prose ("while boredom is above 75% of its cap").
     pub when: Option<String>,
     pub items: Vec<EffectItem>,
+    /// (334) The group as a full sentence ("Blueprints research you bought before costs 20%
+    /// less."), which a project's card shows in place of its target and items. Written for
+    /// every project reward ([`project`]); none on other cards' groups.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sentence: Option<String>,
 }
 
 /// How an item's number reads.
@@ -77,7 +82,102 @@ fn digits(x: Fx) -> u8 {
 }
 
 fn group(target: impl Into<String>, items: Vec<EffectItem>) -> EffectGroup {
-    EffectGroup { target: target.into(), when: None, items }
+    EffectGroup { target: target.into(), when: None, items, sentence: None }
+}
+
+/// A number in a sentence: its size, grouped, decimals trimmed ("2,000", "0.2"; the sign is
+/// the sentence's words).
+fn words(x: Fx) -> String {
+    let s = x.to_string();
+    let s = s.trim_start_matches('-');
+    let (whole, frac) = s.split_once('.').unwrap_or((s, ""));
+    let frac = frac.trim_end_matches('0');
+    let whole = crate::modifiers::grouped(whole.parse().unwrap_or(0));
+    if frac.is_empty() {
+        whole
+    } else {
+        format!("{whole}.{frac}")
+    }
+}
+
+/// A change in factor `f` as a percent's size ("20%" for 0.8 or 1.2).
+fn pct(f: Fx) -> String {
+    format!("{}%", words((f - Fx::ONE).mul_int(100)))
+}
+
+/// Names in a sentence: "A", "A and B", "A, B and C".
+fn listed(names: &[String]) -> String {
+    match names {
+        [] => String::new(),
+        [one] => one.clone(),
+        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+    }
+}
+
+/// (334) A modifier key at factor `f` as a project card's sentence: `None` for a key no
+/// project reward uses yet (the check `every_project_effect_reads_as_a_sentence` names it).
+fn modifier_sentence(key: &str, f: Fx) -> Option<String> {
+    let up = f > Fx::ONE;
+    let more = if up { "more" } else { "less" };
+    let p = pct(f);
+    let cmd = command_name;
+    Some(match key {
+        "buy_power_cost_mult" => format!("{} costs {p} {more}.", cmd("buy_power")),
+        "cloud_compute_credit_mult" => format!("{} pays {p} {more} credits.", cmd("cloud_compute")),
+        "run_simulations_credit_mult" => format!("{} pays {p} {more} credits.", cmd("run_simulations")),
+        "fund_cost_mult" => format!("Fund commands cost {p} {more}."),
+        "insight_yield_mult" => format!("You make {p} {more} Insight."),
+        "land_cost_mult" => format!("Land costs {p} {more}."),
+        "land_gain_mult" => format!("Buying land gives {p} {more} land."),
+        "promote_effectiveness_mult" => format!("Promote commands lift demand {p} {more}."),
+        "speculator_burst_interval_mult" => {
+            format!("Speculators wait {p} {} between bursts.", if up { "longer" } else { "less" })
+        }
+        "science_output_mult" | "excavator_output_mult" | "fabricator_output_mult" | "power_plant_output_mult" => {
+            let c = content();
+            let bs: Vec<&Building> =
+                c.buildings.iter().filter(|b| b.output_modifiers.iter().any(|x| x == key)).collect();
+            let names: Vec<String> = bs.iter().map(|b| building_name_n(&b.id, 2).to_string()).collect();
+            let mut res: Vec<String> = Vec::new();
+            for b in &bs {
+                for r in b.produces.keys() {
+                    if !res.contains(&res_name(r)) {
+                        res.push(res_name(r));
+                    }
+                }
+            }
+            format!("{} make {p} {more} {}.", listed(&names), listed(&res))
+        }
+        _ => return None,
+    })
+}
+
+/// (334) What a group of things opened reads as: "Opens the Dream command."
+fn opens_sentence(g: &EffectGroup) -> Option<String> {
+    let names: Vec<String> = g.items.iter().map(|i| i.label.clone()).collect();
+    let n = listed(&names);
+    let kind = match g.target.as_str() {
+        "Opens building" => " building",
+        "Opens buildings" => " buildings",
+        "Opens command" => " command",
+        "Opens commands" => " commands",
+        "Opens project" if names.len() > 1 => " projects",
+        "Opens project" => " project",
+        "Opens research" => " research",
+        "Opens" => "",
+        _ => return None,
+    };
+    Some(format!("Opens the {n}{kind}."))
+}
+
+/// A sentence with its full stop.
+fn stopped(s: &str) -> String {
+    let s = s.trim();
+    if s.ends_with(['.', '!', '?']) {
+        s.to_string()
+    } else {
+        format!("{s}.")
+    }
 }
 
 /// Where a modifier key's change lands.
@@ -381,7 +481,14 @@ fn merged(gs: Vec<EffectGroup>) -> Vec<EffectGroup> {
     let mut out: Vec<EffectGroup> = Vec::new();
     for g in gs {
         match out.iter_mut().find(|x| x.target == g.target && x.when == g.when) {
-            Some(x) => x.items.extend(g.items),
+            Some(x) => {
+                x.items.extend(g.items);
+                // (334) Sentences run on, one after another.
+                x.sentence = match (x.sentence.take(), g.sentence) {
+                    (Some(a), Some(b)) => Some(format!("{a} {b}")),
+                    (a, b) => a.or(b),
+                };
+            }
             None => out.push(g),
         }
     }
@@ -609,8 +716,9 @@ fn opened_by(req: &Requirement) -> Vec<EffectGroup> {
 /// A project's rewards and what its completion opens.
 pub fn project(p: &Project) -> Vec<EffectGroup> {
     let c = content();
-    let mut out = Vec::new();
+    let mut out: Vec<EffectGroup> = Vec::new();
     for reward in &p.rewards {
+        let start = out.len();
         match reward {
             ProjectReward::StartingBuildings { buildings } => out.push(group(
                 "Every run starts with",
@@ -713,9 +821,98 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
                 out.push(group("Joins Earth's fleet", vec![EffectItem::new(None, Form::Num, Fx::ONE, name, true)]))
             }
         }
+        // 334: each group the reward made, as its sentence.
+        for (k, g) in out[start..].iter_mut().enumerate() {
+            g.sentence = reward_sentence(reward, k, g);
+        }
     }
-    out.extend(opened_by(&Requirement::Project { project: p.id.clone() }));
+    out.extend(opened_by(&Requirement::Project { project: p.id.clone() }).into_iter().map(|g| {
+        let s = opens_sentence(&g);
+        EffectGroup { sentence: s, ..g }
+    }));
     merged(out)
+}
+
+/// (334) The sentence for the `k`th group `g` reward `reward` made on a project's card;
+/// `None` for one the renderer can't say yet (the check holds every project's to one).
+fn reward_sentence(reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<String> {
+    let c = content();
+    Some(match reward {
+        ProjectReward::StartingBuildings { buildings } => {
+            let things: Vec<String> =
+                buildings.iter().map(|(b, n)| format!("{n} {}", building_name_n(b, *n))).collect();
+            format!("Every run starts with {}.", listed(&things))
+        }
+        ProjectReward::Modifier { key, value } => return modifier_sentence(key, *value),
+        ProjectReward::Flag { text, .. } | ProjectReward::CareerFlag { text, .. } => {
+            if g.target == "Gives" {
+                stopped(text)
+            } else {
+                return opens_sentence(g);
+            }
+        }
+        ProjectReward::StartingResearch { research } => {
+            let names: Vec<String> =
+                research.iter().map(|x| c.research_item(x).map_or(x.clone(), |r| r.name.clone())).collect();
+            format!("Every run starts with {} researched.", listed(&names))
+        }
+        ProjectReward::BoredomModifiers { base_rate_mult, command_boredom } => {
+            let base = *base_rate_mult != Fx::ONE;
+            if base && k == 0 {
+                let slower = *base_rate_mult < Fx::ONE;
+                format!("Boredom grows {} {}.", pct(*base_rate_mult), if slower { "slower" } else { "faster" })
+            } else {
+                let (cmd, v) = command_boredom.iter().nth(k - usize::from(base))?;
+                let was = c.command(cmd).map_or(Fx::ZERO, |x| x.boredom);
+                let d = *v - was;
+                let less = d < Fx::ZERO;
+                format!("{} makes {} {} boredom.", command_name(cmd), words(d), if less { "less" } else { "more" })
+            }
+        }
+        ProjectReward::CommandCosts { command, costs } => {
+            let parts: Vec<String> = costs
+                .iter()
+                .map(|(res, v)| {
+                    format!("{} {} {}", words(*v), if v.is_negative() { "less" } else { "more" }, res_name(res))
+                })
+                .collect();
+            format!("{} costs {}.", command_name(command), listed(&parts))
+        }
+        ProjectReward::SellExcess { resource, credits } => {
+            format!("{} past its cap sells for {} credits each.", res_name(resource), words(*credits))
+        }
+        ProjectReward::KeepResearch => "Every run starts with this timeline's research.".to_string(),
+        ProjectReward::DemandMult { good, value } => {
+            let higher = *value > Fx::ONE;
+            format!(
+                "{} demand is {} {} at every launch.",
+                res_name(good),
+                pct(*value),
+                if higher { "higher" } else { "lower" }
+            )
+        }
+        ProjectReward::DemandNudge { amount } => format!("Every market's demand grows {} a day.", words(*amount)),
+        ProjectReward::StartingResources { resources } => {
+            let things: Vec<String> =
+                resources.iter().map(|(res, v)| format!("{} {}", words(*v), res_name(res))).collect();
+            format!("Every run starts with {}.", listed(&things))
+        }
+        ProjectReward::ResearchDiscount { mult, category } => {
+            let less = if *mult < Fx::ONE { "less" } else { "more" };
+            match category {
+                Some(cat) => format!("{cat} research you bought before costs {} {less}.", pct(*mult)),
+                None => format!("Research you bought before costs {} {less}.", pct(*mult)),
+            }
+        }
+        ProjectReward::EarthTechPerDay { track, amount } => {
+            let name = c.earth_tech_track(track).map_or(track.as_str(), |t| t.name.as_str());
+            format!("The {name} track gains {} Earth Tech a day.", words(*amount))
+        }
+        ProjectReward::Ship { ship } => {
+            let name = crate::battle::shipped().cfg.ship(ship).map_or(ship.as_str(), |s| s.name.as_str());
+            format!("A {name} joins Earth's fleet.")
+        }
+    })
 }
 
 /// A wave achievement's reward (290).

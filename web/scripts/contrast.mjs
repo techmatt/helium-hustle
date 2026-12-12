@@ -27,7 +27,8 @@ const PAIRS = [
   ['pos-text', ['ok-head']],
   ['text', ['page', 'panel', 'card', 'banner', 'strip', 'strip-hover', 'hover', 'disabled', 'skip-tint', 'ok-tint', 'ok-head', 'warn-head', 'bad-tint', 'sky', 'track', 'fill-green', 'fill-red', 'fill-gray', 'fill-blue']],
   ['muted', ['page', 'panel', 'card', 'banner', 'strip', 'hover', 'disabled', 'skip-tint', 'ok-tint', 'ok-head']],
-  ['accent-text', ['panel', 'card', 'banner', 'hover', 'warn-head']],
+  // 334: a locked Blocks row's "locked" on its gold tint.
+  ['accent-text', ['panel', 'card', 'banner', 'hover', 'warn-head', 'gold-tint']],
   ['pos', ['page', 'panel', 'card', 'ok-tint', 'skip-tint', 'hover']],
   ['neg', ['page', 'panel', 'card', 'bad-tint', 'hover', 'ok-tint', 'disabled']],
   ['info', ['panel', 'card', 'banner']],

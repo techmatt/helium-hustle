@@ -433,15 +433,16 @@ fn conditional_logic_opens_the_basic_gauges_grouped() {
     // A building owned once this career stays on offer after it is sold.
     g.career.owned_buildings.insert("excavator".into());
     assert!(owned(&g).contains(&"Regolith Excavator".to_string()), "{:?}", owned(&g));
-    // The instructions panel: one entry each, a dropdown of the things.
+    // The instructions panel (334): one `if` entry, every reading among its choices, a
+    // per-thing gauge's things named with their kind.
     let panel = crate::program_text::instructions(&r, &g, "", 0);
     let flow = panel.iter().find(|x| x.name == "Control flow").unwrap();
-    let grouped: Vec<_> = flow.items.iter().filter_map(|i| i.group).collect();
-    assert_eq!(grouped, ["Daily rate", "Buildings owned"]);
-    let rate = flow.items.iter().find(|i| i.group == Some("Daily rate")).unwrap();
-    assert!(rate.options.len() >= 4 && rate.options.iter().any(|o| o.text == "if energy per day > 0"), "{rate:?}");
-    assert!(flow.items.iter().any(|i| i.text == "if run day > 0"));
-    assert!(!flow.items.iter().any(|i| i.text.contains("since") || i.text.contains("year")));
+    let ifs = flow.items.iter().find(|i| i.label == "if <reading> <comparison> N").unwrap();
+    assert_eq!(flow.items.iter().filter(|i| i.text.starts_with("if ")).count(), 1, "{flow:?}");
+    let rate = ifs.choices.iter().find(|o| o.text == "if energy per day > 0").unwrap();
+    assert!(rate.name.starts_with("Daily rate: "), "{rate:?}");
+    assert!(ifs.choices.iter().any(|i| i.text == "if run day > 0"));
+    assert!(!ifs.choices.iter().any(|i| i.text.contains("since") || i.text.contains("year")));
     // Before Conditional Logic: none of them.
     let mut g = r.new_game(1);
     g.career.flags.insert(programs::LOGIC_FLAG.into());
