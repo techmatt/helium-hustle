@@ -30,6 +30,9 @@ pub struct FleetRead {
     /// What Earth would have made alone, and the rest (the player's).
     pub earth_own: Fx,
     pub player_made: Fx,
+    /// (337) Ships in the fleet, and the player's own among them (Ships-group completions).
+    pub ships: u32,
+    pub own_ships: u32,
 }
 
 /// One run's land owned (307's notice threshold read).
@@ -115,6 +118,8 @@ impl Reads {
                     .flat_map(move |s| std::iter::repeat_n(s, n))
             })
             .collect();
+        f.ships = t.swarm.ships.len() as u32;
+        f.own_ships = player.len() as u32;
         f.units_player = units(player);
         f.units_yard = units(t.swarm.ships.iter().map(|w| w.kind.clone())) - f.units_player;
         f.strength = sc::fleet_strength(r, g);

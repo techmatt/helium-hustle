@@ -135,8 +135,10 @@ def singles(a, costs):
     fleets = []
     for t in TYPES:
         # 238: a grid to 900 small ships costs about 6x the read (the battle is quadratic in
-        # units); 239: a third of 238's counts (every unit x3).
-        g = grid(1, 40, 30) if t in BIG else grid(2, 140, 34)
+        # units); 239: a third of 238's counts (every unit x3). `--grid` (337) moves the tops
+        # after a rescale.
+        small_hi, big_hi = (int(x) for x in a.grid.split(","))
+        g = grid(1, big_hi, 30) if t in BIG else grid(2, small_hi, 34)
         fleets += [{"name": f"{t}:{n}", "fleet": {t: n}} for n in g]
     rows = run(fleets, a, f"singles_r{a.rank}_s{a.first_seed}_{a.tag}")
     table = []
@@ -215,6 +217,7 @@ def main():
     p.add_argument("--tag", default="all")
     p.add_argument("--out", default=OUT, help="raw rows and fleet files (default out/shipcal/)")
     p.add_argument("--budgets", default="50,800,14", help="mixes: LO,HI,STEPS in thousands (geometric)")
+    p.add_argument("--grid", default="140,40", help="singles: SMALL_HI,BIG_HI, the grid's top counts")
     p.add_argument("--reuse", action="store_true", help="singles: recompute from the saved rows")
     p.add_argument("--no-loo", action="store_true", help="no leave-one-out variants")
     p.add_argument("--mix", action="append", default=[], help="NAME=SPEC: an extra mix")

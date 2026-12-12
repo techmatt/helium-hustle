@@ -1107,9 +1107,9 @@ async function storyView() {
     const a = p.querySelector('[data-testid="story-beat-active"]');
     const r = a?.getBoundingClientRect();
     return {
-      // The reached acts' bands (Cheats on also shows every later act with a scene, 173).
-      bands: [...p.querySelectorAll('[data-reached="1"] > [data-testid="act-band"]')].map((b) => b.textContent),
-      // Reached acts only: a later act shown by Cheats may have no art yet (Act 3's scene, 232: the plain band).
+      // Every act band shown (337: the reached acts' only, Cheats on or off).
+      bands: [...p.querySelectorAll('[data-testid="act-band"]')].map((b) => b.textContent),
+      // Reached acts only (Act 3's scene, 232: the plain band).
       bandArt: [...p.querySelectorAll('[data-reached="1"] > [data-testid="act-band"]')].map((b) => /url\\(/.test(getComputedStyle(b).backgroundImage)),
       thumbs: [...p.querySelectorAll('[data-testid="story-beat-done"]')].map((b) => b.querySelector('[data-testid="quest-pic-thumb"]')?.dataset.picture ?? ''),
       leftPic: document.querySelector('.col-right > .quest-scene [data-testid="quest-pic-scene"]')?.dataset.picture ?? null,
@@ -1169,31 +1169,18 @@ async function storyView() {
     `a finished beat's Replay replays its intro, then its completion: ${pages.map((p) => `${p.quest}/${p.kind}`).join(' ')}`,
   );
   await autoStory();
-  // Achievements: its own tile, the grid (282): shown rows of six, each with its reward.
-  check(await navVisible('achievements'), 'an Achievements nav tile');
-  await panel('achievements');
-  const ach = await evaluate(`(() => {
-    const p = document.querySelector('[data-panel="achievements"]');
-    return {
-      rows: [...p.querySelectorAll('[data-testid="achievement-row"]')].map((g) => g.dataset.row + ':' + g.querySelectorAll('[data-testid="badge"]').length),
-      states: [...p.querySelectorAll('[data-testid="badge"]')].map((b) => (b.classList.contains('is-earned') ? 'e' : 'u')).join(''),
-      rewards: [...p.querySelectorAll('.row-reward')].length,
-      medals: [...p.querySelectorAll('[data-testid="badge"] .badge-medal')].map((m) => (m.textContent === '★' ? 'e' : 'u')).join(''),
-      rule: !!p.querySelector('[data-testid="achievements-rule"]'),
-    };
-  })()`);
-  // 321: achievements are earned from Act 2 on and row 1 reveals at Act 2's start, so Act 1
-  // shows the rule and no rows (checked again from 2.1's checkpoint below).
-  check(ach.rule && ach.rows.length === 0, `Act 1: the row rule and no rows (${ach.rows.join(' ')})`);
-  await shot('achievements');
+  // Achievements (337, Matt): no tile in Act 1, where none can be earned; it appears at
+  // Act 2's start (checked from 2.1's checkpoint below).
+  check(!(await navVisible('achievements')), 'no Achievements nav tile in Act 1');
   // A side quest has no modal: its completion banner carries its picture. Full Cluster
   // (2.a, Act 2's since 288) opens with Act 2: from 2.1's checkpoint (toAct2), Complete all
   // research finishes it (12 research in one run).
   await evaluate(`window.__autoStory?.disconnect(); window.__autoStory = undefined`);
   await toAct2();
   await speed(0);
-  // Act 2: row 1 of six with its reward, each badge's medal agreeing with its state, and
-  // the hands-off marker (321) while the run's programs stay fixed.
+  // Act 2: the tile, row 1 of six with its reward, each badge's medal agreeing with its
+  // state, and the hands-off marker (321) while the run's programs stay fixed.
+  check(await navVisible('achievements'), 'an Achievements nav tile from Act 2 (337)');
   await panel('achievements');
   const ach2 = await evaluate(`(() => {
     const p = document.querySelector('[data-panel="achievements"]');
@@ -1742,26 +1729,19 @@ async function everyPanel() {
   const d0 = await day();
   await jump(30);
   await checkAct((await day()) === d0 + 30, `jump ahead 30 days (${d0} -> ${await day()})`);
-  // The cheat building (a Buildings card only while Cheats are on) and Complete all research.
+  // The cheat building (337, Matt: no card even with Cheats on; the action stays, through
+  // hhDebug) and Complete all research.
   await panel('buildings');
-  const cheatOwned = () => evaluate(`Number(document.querySelector('[data-testid="buy-cheat_building"]')?.dataset.owned ?? -1)`);
+  check(!(await exists('[data-testid="buy-cheat_building"]')), 'no cheat card with Cheats on (337)');
   const credits = () => evaluate(`Number(document.querySelector('tr.res-row[data-res="credits"]').dataset.amount)`);
   const c0 = await credits();
-  const cheatText = await evaluate(`document.querySelector('[data-testid="buy-cheat_building"] .effects').textContent`);
-  check(cheatText.includes('+1,000 / day credits') || cheatText.includes('+1000 / day credits'), `the Cheat Fountain reads +1000 credits a day: ${cheatText}`);
-  await click('[data-testid="buy-cheat_building"]');
-  await checkAct((await cheatOwned()) === 1 && c0 - (await credits()) === 1, `the cheat building buys for 1 credit (${c0} -> ${await credits()})`);
+  check(await evaluate(`window.hhDebug.cheat({ kind: 'cheat_building' })`), 'the cheat building action is taken');
+  await checkAct(c0 - (await credits()) === 1, `the cheat building buys for 1 credit (${c0} -> ${await credits()})`);
   await debugMenu();
   await completeResearch();
   await panel('research');
   const undone = await evaluate(`document.querySelectorAll('.card.research:not(.done)').length`);
   check(undone === 0 && (await exists('.card.research.done')), `Complete all research leaves no item undone (${undone})`);
-  await debugMenu();
-  await click('#cheats-toggle');
-  await panel('buildings');
-  check(!(await exists('[data-testid="buy-cheat_building"]')), 'no cheat card with Cheats off');
-  await debugMenu();
-  await click('#cheats-toggle');
   await click('#check-replay');
   check(/^Replay ok/.test(await noticeText()), `replay check of the scenario's game: ${await noticeText()}`);
 }

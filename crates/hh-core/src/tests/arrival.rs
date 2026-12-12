@@ -217,13 +217,14 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     let r = rules();
     let mut g = revealed(&r, 3);
     let b = shipped();
-    // A Cutter's one beam: √(300 × 60) = 134.16; a Lancer's √(270 × 30) = 90; a Drone's
-    // burst √(36 × 12) = 20.78; a scout, with no weapon, nothing; each times the one display
-    // scale (281); a ship's also times its type's worth (319: the Cutter's 1.29, so 173.07).
+    // A Cutter's one beam: √(900 × 180) = 402.49 (337: 239's × 3); a Lancer's √(270 × 30) =
+    // 90; a Drone's burst √(36 × 12) = 20.78; a scout, with no weapon, nothing; each times the
+    // one display scale (281); a ship's also times its type's worth (319; 337: the Cutter's
+    // 1.24, so 499.09).
     let scale = b.cfg.waves.strength_scale;
     assert_eq!(unit_strength(b, "lancer"), Fx::from_int(90) * scale);
-    assert_eq!(b.cfg.ship("cutter").unwrap().worth, Fx::parse("1.29").unwrap());
-    assert_eq!((unit_strength(b, "cutter") / scale).floor_int(), 173);
+    assert_eq!(b.cfg.ship("cutter").unwrap().worth, Fx::parse("1.24").unwrap());
+    assert_eq!((unit_strength(b, "cutter") / scale).floor_int(), 499);
     assert_eq!(unit_strength(b, "scout"), Fx::ZERO);
     assert_eq!(scouts::fleet_strength(&r, &g), Fx::ZERO, "no warships yet");
     let w1 = scouts::wave_strength(&r, &g, 1);
@@ -233,8 +234,8 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     let swarm = b.cfg.waves.swarm_scale;
     assert_eq!(scouts::arrival_strength(&r, 0), swarm);
     assert_eq!(w1, units * crate::battle::wave_threat(b, 1) * swarm, "rank 0: the wave's own units, its threat");
-    // 281: the scale puts wave 1 at about 100 (before `swarm_scale`).
-    assert!((w1.to_f64() / swarm.to_f64() - 100.0).abs() < 1.0, "wave 1 at about 100 × swarm_scale: {w1:?}");
+    // 281: the scale puts wave 1 at about 100 (before `swarm_scale`; 337's re-fit, 101.4).
+    assert!((w1.to_f64() / swarm.to_f64() - 100.0).abs() < 2.0, "wave 1 at about 100 × swarm_scale: {w1:?}");
     cheat(&r, &mut g, Cheat::Warships { count: 6 });
     let t = g.saga.timeline.as_ref().unwrap();
     let sum = t.swarm.ships.iter().fold(Fx::ZERO, |s, w| s + unit_strength(b, &w.kind));
@@ -371,11 +372,12 @@ fn a_won_wave_1_skips_an_unfinished_armada_to_silence_the_resonator() {
 fn the_battle_summary_gives_both_sides_the_factors_and_a_losss_cause() {
     let r = rules();
     let mut g = revealed(&r, 3);
-    cheat(&r, &mut g, Cheat::Warships { count: 4 });
+    // 337: one ship stands for three, so a third of the old four (rounded down) loses.
+    cheat(&r, &mut g, Cheat::Warships { count: 1 });
     cheat(&r, &mut g, Cheat::ToArrival);
     r.advance(&mut g, 1);
     let lost = crate::view::battle_summary(&r, &g.saga.history[0].battles[0]);
-    assert_eq!((lost.wave, lost.outcome.as_str(), lost.earth.ships), (1, "lost", 4));
+    assert_eq!((lost.wave, lost.outcome.as_str(), lost.earth.ships), (1, "lost", 1));
     assert!(lost.earth.strength > Fx::ZERO && lost.swarm.strength > lost.earth.strength);
     assert_eq!(lost.earth.hull_share, Fx::ONE, "a fresh fleet carries its full hull");
     let keys: Vec<&str> = lost.gaps.iter().map(|x| x.key.as_str()).collect();
@@ -452,7 +454,7 @@ fn more_ships_or_ship_tech_raise_the_shown_odds() {
 fn a_loss_names_the_production_lever_to_build() {
     let r = rules();
     let mut g = revealed(&r, 3);
-    cheat(&r, &mut g, Cheat::Warships { count: 4 });
+    cheat(&r, &mut g, Cheat::Warships { count: 1 });
     cheat(&r, &mut g, Cheat::ToArrival);
     r.advance(&mut g, 1);
     let mut f = g.saga.history[0].battles[0].clone();

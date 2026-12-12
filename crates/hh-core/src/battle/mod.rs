@@ -153,8 +153,30 @@ impl Rules {
 /// type has one home whether it fights on the calendar or in the battle. The mock and
 /// `hh-sim battle` may still load another file for their own experiments.
 pub fn shipped() -> &'static Rules {
+    let o = OVERRIDE.load(std::sync::atomic::Ordering::Acquire);
+    if !o.is_null() {
+        // SAFETY: only `set_override` stores here, a leaked `Box<Rules>` never freed.
+        return unsafe { &*o };
+    }
     static R: std::sync::OnceLock<Rules> = std::sync::OnceLock::new();
     R.get_or_init(|| Rules::from_json(SHIPPED_JSON).expect("configs/battle.json loads"))
+}
+
+/// A battle config the process plays in place of the shipped one (337: `hh-sim
+/// --battle-config`, so a sim read can arm a battle config without a build). Null: the
+/// shipped one. Never set by the game or the web build.
+static OVERRIDE: std::sync::atomic::AtomicPtr<Rules> = std::sync::atomic::AtomicPtr::new(std::ptr::null_mut());
+
+/// Plays `json` (a battle config) in place of `configs/battle.json` from now on, process-wide,
+/// or the shipped one again (`None`). For sim reads only: set it before any game starts, never
+/// while one plays. Each config set is leaked (a read sets one or two).
+pub fn set_override(json: Option<&str>) -> Result<(), String> {
+    let p = match json {
+        Some(j) => Box::into_raw(Box::new(Rules::from_json(j)?)),
+        None => std::ptr::null_mut(),
+    };
+    OVERRIDE.store(p, std::sync::atomic::Ordering::Release);
+    Ok(())
 }
 
 /// `configs/battle.json`'s bytes, built in: the game plays them, so the content hash covers

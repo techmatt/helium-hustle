@@ -848,14 +848,6 @@ ul.plain {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
-.cheated {
-  background: var(--neg);
-  color: var(--on-neg);
-  font-weight: 600;
-  font-size: 11px;
-  padding: 2px 6px;
-  border-radius: 3px;
-}
 
 /* ---- the sky ----
    The home for a later live view of the base (Flash/3D): swap what .sky holds, keep
@@ -2188,14 +2180,6 @@ tr.is-new td:first-child {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-/* The debug cheat building: hazard stripes, so it never passes for game content. */
-.card.cheat-card {
-  border: 2px dashed var(--neg);
-  background-image: repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--neg) 12%, transparent) 14px 28px);
-}
-.cheat-card .cheat-icon {
-  font-size: 18px;
 }
 .cheats {
   border: 1px dashed var(--neg);

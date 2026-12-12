@@ -73,6 +73,8 @@ pub fn run_joined(first: u64, count: u64, args: &str, tree: Arc<Tree>) -> Result
 }
 
 fn play(first: u64, count: u64, args: &[String], threads: usize) -> Result<String, Fail> {
+    // 337: set (or cleared) per shard, so a worker's earlier job never carries over.
+    let args = crate::take_battle_config(args)?;
     let Some((cmd, rest)) = args.split_first() else {
         return usage("farm: name the read: timelines or handsfree, then its options");
     };

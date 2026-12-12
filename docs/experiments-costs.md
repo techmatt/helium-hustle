@@ -83,6 +83,11 @@ next timelines make a smaller fleet, so an arm that helps the player wins more a
 after; read the timelines up to each seed's first win beside all of them. 307's `arms.py` and
 `bars.py`: `experiments/results/307_atlas_notice/`.
 
+**Ships at a fall** (337): handsfree's fall line reads `fleet N ships ... own P` (P: the
+player's Ships-group completions by wave 1's day; N less P the yards'), each wave `kept a/b`
+(b: the ships that met it); `timelines --json` has each timeline's `fleet.ships` and
+`own_ships`. 337's `falls.py` tables each career's first mothership fall from either.
+
 **Ship cost reads:** `scripts/shipcal/` (`calib.py` singles, mixes and the fit; `trial.py`
 a trial battle config; `pipeline.py` both end to end; `waves.py` the per-wave table; `--out`
 for each item's rows), on `hh-sim battle arrival`, 6 threads; a played check: `hh-sim
@@ -101,7 +106,13 @@ its fights into starts (319's `to_starts.py`); 207 starts × 10 ratios × 8 batt
 fights) ~50 s on 3 threads; 25k random-mix fights for a worth fit ~22 s on 3 threads. A
 `hh-sim timelines --json` farm of 24 generalist seeds × 8 timelines ~4-6 min. `calib.py mixes
 --budgets LO,HI,STEPS` takes thousands (`80,300,16`); a mix of every type has no B below the
-sum of one of each.
+sum of one of each. The threat re-fit (319, 337): `odds read --starts F --targets
+0.7,…,1.5 --battles 8 --waves own`, then 319's `fit_played.py` (each wave's threat × c, and
+`ratio_for_90`) and `odds_table.py ROWS R90` (shown odds against won); 417 starts × 8 × 8
+(27k fights) ~1 min on 3 threads. A worth fit plus calib singles and mixes for one counter
+table: 337's `cycle.py`, ~6-8 min on 3 threads.
+**Arms of `configs/battle.json`** (337): any hh-sim read takes `--battle-config F`, farm
+reads too; no rebuild or off-branch commit.
 
 **Achievement calibration** (321): `timelines --json` carries each entry's best per
 timeline (`bests`) and the career's earned entries; 24 generalist seeds × 6 timelines farm

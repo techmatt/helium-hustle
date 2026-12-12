@@ -10,11 +10,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 /** The building cards' pictures (`src/assets/buildings/<id>.webp`). */
 export const artIds = readdirSync(resolve(here, '../src/assets/buildings')).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5));
 /** Cards with no picture drawn yet (placeholder art, not a finding): content buildings with
- * no WebP, and the debug Cheat Fountain. A card whose picture exists but isn't shown still is. */
-const NO_ART = [
-  'cheat_building',
-  ...JSON.parse(readFileSync(resolve(here, '../../content/buildings.json'), 'utf-8')).map((b) => b.id).filter((id) => !artIds.includes(id)),
-];
+ * no WebP. A card whose picture exists but isn't shown still is. */
+const NO_ART = JSON.parse(readFileSync(resolve(here, '../../content/buildings.json'), 'utf-8')).map((b) => b.id).filter((id) => !artIds.includes(id));
 /** Each finding on screen now: `{ kind, what }`. */
 export const AUDIT = `(() => {
   const out = [];

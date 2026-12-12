@@ -89,7 +89,7 @@ fn the_cheat_building_adds_a_thousand_credits_and_ten_to_every_other_shown_incom
     assert!(crate::cheat::apply(&r, &mut broke, &crate::Cheat::CheatBuilding).is_err());
     s.apply(&cheat(crate::Cheat::CheatBuilding)).unwrap();
     assert_eq!(s.state.amount("credits"), honest.state.amount("credits") - f("1"));
-    assert_eq!(r.view(&s.state).cheat_building.owned, 1);
+    assert_eq!(s.state.run.cheat_buildings, 1);
     let (a, b) = (r.view(&honest.state), r.view(&s.state));
     for (h, c) in a.resources.iter().zip(&b.resources) {
         let want = match c.id {

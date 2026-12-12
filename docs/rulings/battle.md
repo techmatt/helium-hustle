@@ -63,7 +63,12 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   the new pairs are Carrier and small escorts, Ranger spotting for Hornets, and a Tender's
   repair of big ships; in the calendar's scout fights the counter applies and a damage pair
   counts when both types are at the site; the bar for "clearly fewer points" is 10% under
-  the best single type. **Roles** (message 7719): "one or two" counts roles, not rows: swarm
+  the best single type. **Leans (Matt, Dec 11; 337):** a mix pays off loosely, not by a
+  codified rule; capital ships (Dreadnought, Carrier, Ark, Tender) lean toward the mothership
+  and Lancers, small ships (Picket, Cutter, Hornet, Ranger) toward Drones. **(Matt, Dec 11;
+  337)** The Ranger, a scout and Resonator hunter, leans only a little toward Drones and more
+  toward the mothership and the fast role, and the Carrier's escort pair is × 2: on the full
+  lean a Ranger-only fleet beat every mix. **Roles** (message 7719): "one or two" counts roles, not rows: swarm
   (Drone), line (Lancer), heavy (mothership) and fast (the weaponless Scout and Surveyor), the
   fast role on light, quick types, never a big hull such as the Dreadnought.
 - **Scale (Matt, 2026-12-04; 239; design doc, Storyline tab;
@@ -75,7 +80,13 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   tool, reported; message 7750). No spatial index. *(defaults, 239)* One factor, 3, on both
   sides: every ship's hull and fire, and the Drone's and Lancer's with a third as many a
   wave; the one-off mothership, Scout and Surveyor unchanged; pair reaches × √3 (each ship
-  stands for three); ships and swarm units drawn about 1.2 times the size.
+  stands for three); ships and swarm units drawn about 1.2 times the size. **Fewer, stronger
+  ships (Matt, Dec 11; 337):** about 10-20 Earth ships when the mothership first falls (the
+  strongest player's median), most types soon drawn as flocks so the screen stays full;
+  Earth's yards build 70% or more of them. *(defaults, 337)* k = 3 on Earth's side alone (that
+  fall's count on 336's rules over 15): each type's hull, fire and
+  cost and the Ships projects' prices × 3, pair reaches × √3; `build_days` kept (255's
+  ruling, by size); the swarm unchanged.
 - **Arrival-wave difficulty (Matt, Dec 4; 248, parked P2).** Beating timeline 1's first
   arrival wave takes a significant, deliberate investment and never happens by accident; the
   second and third waves take more. No tuning in 248. Its first fresh read (seeds 3983-3988)

@@ -155,4 +155,15 @@ tuning reused spent 4907-4930).
 `--player medium`) and the shipped hands-free set (`handsfree --timelines 8`) on this branch
 at d1486d2 and on main at 7fab0b0; its tuning reused spent 4907-4930).
 
-Next free: 5027
+5027-5050 (337's first fresh read, revision 127: the shipped hands-free set (`handsfree
+--timelines 8`) and skilled (`timelines --timelines 8 --json`) on this branch at ec61103 and
+on main's rules at a22bd2b (revision 126 with the own-ship counts); its tuning reused spent
+5003-5026; it moved the fast-role counters, and 238's bar read on battle seeds 5027-5042).
+
+5051-5074 (337's final fresh read, of the shipped rules: the same reads at 9a00812 and
+a22bd2b).
+
+5075-5098 (337: the same reads of an arm with the yards' output and `swarm_scale` × 0.8 at
+2289988, reverted, and 238's bar on battle seeds 5075-5090).
+
+Next free: 5099

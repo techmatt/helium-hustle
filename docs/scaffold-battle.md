@@ -34,6 +34,11 @@ Rules: [rules/scouts.md](rules/scouts.md). `S.` is `modules.scouts.params.`; the
   `c` the drawn ships' mean cost, at a full bar `r = K / c` ships a year; each takes
   `b = warships.build_days / 365` years, its type's (255),
   so `N(t) ≈ ⌊r·(t − b)⌋`; a ramp from `f(0)` costs `r·(1 − f(0))·t_full / 2` ships.
+  (337: each ship's hull, fire and `c` × 3, so `r` is a third and `d̄` below three times: `D·r`
+  and `h` hold, while `1/r`, the wait for the first ship, triples: wave 1's escape bound eases,
+  and more of wave 2's scouts escape. 225's read, seeds 1-20: wave 2 destroyed 16 of 49, median
+  4.0 years (main 22, 5.3); wave 3 46 of 49, 4.0 (main 44 of 53, 4.4). Picket and Cutter at
+  0.6 on the fast role let wave 2 destroy only 11 and moved the first fall a timeline later.)
 - **Fire.** A ship's hull a year on a lone scout: `D = 365 · S.fight_seconds_per_day · cs ·
   d̄`, `cs` the combat strength (× ship tech, 250, and Aerospace's track passive, 270), `d̄` drawn ships' mean attack strength over targets ×
   counter on the scout's row × the damage pairs fighting it (238).
@@ -80,7 +85,7 @@ player's price per strength, `P.` the `projects` params) and `S.production_base 
   with production's points whatever the draw.
 - **The three waves** (319). Winning wave `i` at `ρ_i > 1` leaves about `E·√(1 − 1/ρ_i²)` (the
   square law), plus repair and the gap's new ships; at rank 0 `T_1·W_1 : T_2·W_2 : T_3·W_3` is about
-  100 : 105 : 205, so the mothership falls to a fleet well over twice wave 1's. Targets (Matt, Dec 9): the generalist never wins
+  100 : 117 : 221 (337's threats), so the mothership falls to a fleet well over twice wave 1's. Targets (Matt, Dec 9): the generalist never wins
   wave 1 in timeline 1 (endless), first wins it in timeline 2 or 3; the expert progresses visibly slower. The mothership
   (Matt, Dec 11; 331): `σ` alone is sized against the strongest sim player (the hands-free
   set) so its median first fall is around timeline 4 and none falls it in timeline 2: the

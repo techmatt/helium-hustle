@@ -255,7 +255,7 @@
         "wave_gap_repairs": "0.5",
         "intel_extra": { "lancer": 1 },
         "intel_extra_cap": 4,
-        "ratio_for_90": "1.17"
+        "ratio_for_90": "1.13"
       }
     }
   }

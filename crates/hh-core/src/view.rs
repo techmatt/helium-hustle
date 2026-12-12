@@ -600,20 +600,6 @@ pub struct NavView {
     pub visible: bool,
 }
 
-/// The cheat building: owned this run, its price in credits, what each adds a
-/// day to every shown income (and takes off boredom), and whether one is
-/// affordable now.
-#[derive(Debug, Clone, Serialize)]
-pub struct CheatBuildingView {
-    pub owned: u32,
-    pub cost: Fx,
-    /// A day's income to every shown resource but credits, and off boredom.
-    pub rate: Fx,
-    /// A day's income to credits.
-    pub credits_rate: Fx,
-    pub affordable: bool,
-}
-
 #[derive(Debug, Clone, Serialize)]
 pub struct BoredomView {
     pub amount: Fx,
@@ -704,9 +690,6 @@ pub struct View {
     pub boost: Option<crate::action::Boost>,
     /// Sandbox is on (`Cheat::Sandbox`): the bottom bar's SANDBOX tag, with Cheats on or off.
     pub sandbox: bool,
-    /// The debug cheat building (`Cheat::CheatBuilding`); the client shows it
-    /// only while its Cheats are on.
-    pub cheat_building: CheatBuildingView,
     /// The later acts (draft): calendar, swarm, vault, ending.
     pub saga: SagaView,
     /// Earth Tech (earth_tech.md), from Act 2's start.
@@ -973,13 +956,6 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         accelerated: g.accelerated,
         boost: g.boost,
         sandbox: g.run.sandbox,
-        cheat_building: CheatBuildingView {
-            owned: g.run.cheat_buildings,
-            cost: Fx::from_int(crate::cheat::CHEAT_BUILDING_COST),
-            rate: Fx::from_int(crate::cheat::CHEAT_BUILDING_RATE),
-            credits_rate: Fx::from_int(crate::cheat::CHEAT_BUILDING_CREDITS_RATE),
-            affordable: g.amount(economy::CREDITS) >= Fx::from_int(crate::cheat::CHEAT_BUILDING_COST),
-        },
         saga: saga::build(r, g, skip),
         earth_tech: self::earth_tech::build(r, g, same_run.then_some(&next), skip),
         swarm: Shown::new(skip, "swarm", || swarm::build(r, g)),

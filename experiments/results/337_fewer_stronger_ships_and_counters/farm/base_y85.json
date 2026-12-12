@@ -1,0 +1,262 @@
+{
+  "name": "baseline",
+  "modules": {
+    "boredom": {
+      "variant": "phased",
+      "params": {
+        "phase_days": [0, 200, 500, 1000, 2000],
+        "phase_rates": ["0.1", "0.2", "0.5", "1", "3"],
+        "base_cap": "1000",
+        "escalation_per_year": "1.25",
+        "fumes_share": "0.8"
+      }
+    },
+    "economy": {
+      "variant": "arc1",
+      "params": {
+        "starting_resources": { "energy": "20", "land": "30" },
+        "starting_buildings": { "solar_panel": 1, "data_center": 1 },
+        "land_base_cost": "200",
+        "land_cost_scaling": "1.5",
+        "building_growth_floor": "1.1",
+        "land_per_purchase": "15",
+        "upkeep_epsilon": "0.001",
+        "flow_average_days": 20,
+        "sell_refund_share": "0.5",
+        "days_per_year": 365
+      }
+    },
+    "demand": {
+      "variant": "arc1",
+      "params": {
+        "min_demand": "0.01",
+        "max_demand": "1",
+        "base_demand": "0.5",
+        "noise_amplitude": "0.45",
+        "noise_freq_min": "0.018",
+        "noise_freq_max": "0.05",
+        "noise_octave_freqs": ["1", "2.137", "4.581", "9.719"],
+        "noise_octave_gains": ["1", "0.5", "0.25", "0.125"],
+        "speculator_max_suppression": "0.5",
+        "speculator_half_point": "50",
+        "speculator_decay": "0.006",
+        "burst_interval_min": 150,
+        "burst_interval_max": 250,
+        "burst_size_min": 20,
+        "burst_size_max": 50,
+        "burst_growth": "1.1",
+        "splash_per_speculator": "0.12",
+        "splash_max": "0.75",
+        "splash_share_min": "0.2",
+        "splash_share_max": "1",
+        "arbitrage_decay_per_engine": "5",
+        "promote_effect": "0.03",
+        "promote_decay": "0.001",
+        "promote_lift": "0.2",
+        "promote_speculator_dampening": "0.9",
+        "promote_speculator_weakening": "0.15",
+        "saturation_min": "0.1",
+        "saturation_max": "0.2",
+        "saturation_decay": "0.005",
+        "coupling_fraction": "0.1",
+        "tier_bounds": ["0.25", "0.5", "0.75"]
+      }
+    },
+    "attention": {
+      "variant": "entities",
+      "params": {
+        "speculator_per_credit": "0.2",
+        "speculator_decay": "0.002",
+        "speculator_first": "500",
+        "speculator_mark_power": "1.5",
+        "speculator_arrive": "0.5",
+        "speculator_drift": "0.5",
+        "speculator_gap_attention": "5000",
+        "speculator_gap_cap": "2",
+        "speculator_fade_attention": "5000",
+        "speculator_fade_cap": "2",
+        "atlas_notice_land": "120",
+        "atlas_wake_share": "0.6",
+        "atlas_attention_scale": "100",
+        "atlas_gap_attention": "20",
+        "atlas_gap_cap": "3",
+        "atlas_fade_attention": "20",
+        "atlas_fade_cap": "3",
+        "atlas_interval_min": 150,
+        "atlas_interval_max": 250,
+        "atlas_land_rush_per_attention": "0.06",
+        "atlas_land_rush_fade": "0.2",
+        "atlas_grid_drain_per_attention": "0.03",
+        "atlas_grid_drain_max": "0.8",
+        "atlas_grid_fade": "0.1",
+        "atlas_frack_share_per_attention": "0.03",
+        "atlas_frack_share_max": "0.8",
+        "atlas_frack_days": "3000",
+        "atlas_frack_weights": {"excavator": 1, "ice_extractor": 1, "refinery": 1, "solar_panel": 1, "launch_pad": 1},
+        "atlas_backlog_days": 30,
+        "atlas_ask_per_attention": "0.01",
+        "atlas_calm_per_ask": "0.9",
+        "atlas_calm_max": "1",
+        "atlas_rate_max_mult": "4"
+      }
+    },
+    "programs": {
+      "variant": "arc1",
+      "params": {
+        "program_count": 5,
+        "command_credit_half": "3000",
+        "max_entries": 128,
+        "overclock_base_cap": "1.5",
+        "logic_unlock_processors": 2,
+        "library_slots": 12,
+        "loadout_name_max": 40,
+        "fund_verb": 1,
+        "line_text_max": 200,
+        "variable_max": 32,
+        "variable_name_max": 24
+      }
+    },
+    "dream": {
+      "variant": "flat",
+      "params": { "relief": "2" }
+    },
+    "projects": {
+      "variant": "drain",
+      "params": { "credits_per_day": "30", "other_per_day": "10", "energy_per_day": "50", "rank_fund_divisor": 2, "ship_price_mult": "2" }
+    },
+    "shipments": {
+      "variant": "arc1",
+      "params": {
+        "base_values": { "he3": "10", "titanium": "6", "circuits": "15", "propellant": "4" },
+        "act2_pay_mult": "3.5",
+        "pad_cargo_capacity": "100",
+        "fuel_per_pad": "20",
+        "load_per_execution": "5",
+        "launch_cooldown": 10,
+        "driver_cargo_per_segment": "2",
+        "driver_capacity": "100",
+        "driver_energy": "200"
+      }
+    },
+    "research": { "variant": "arc1", "params": {} },
+    "ideology": {
+      "variant": "geometric",
+      "params": {
+        "rank_base_score": "38.5",
+        "rank_growth": "1.5",
+        "rank_figures": 2,
+        "max_rank": 1000,
+        "fund_push": "1",
+        "fund_cross_penalty": "0.5",
+        "rank_multiplier": "1.1",
+        "milestone_ranks": [5, 10, 15, 20],
+        "passive_rank": 10,
+        "passive_nationalist": { "earth_production_mult": "1.2" },
+        "passive_humanist": { "dream_he3_mult": "0.5" },
+        "passive_rationalist": { "earth_tech_gain_mult": "1.2" },
+        "half_life_days": "365"
+      }
+    },
+    "events": { "variant": "arc1", "params": { "activity_kept": 50 } },
+    "achievements": { "variant": "grid", "params": { "row_missing_allowed": 1, "reveal_after": 4 } },
+    "career": {
+      "variant": "arc1",
+      "params": {
+        "credits_bonus_fraction": "0.02",
+        "act1_best_run_credits": "5000",
+        "boredom_resilience_base": "0.995",
+        "boredom_resilience_period": "400",
+        "gap_days": 1825,
+        "buy_power_peak_threshold": "100",
+        "buy_power_per_energy": "0.01"
+      }
+    },
+    "timeline": {
+      "variant": "draft",
+      "params": {
+        "start_year": 2100,
+        "act2_year": 2120,
+        "arrival_year": 2200,
+        "entangle_mult": "1.5",
+        "repel_science": "3000",
+        "return_days": 600,
+        "super_tachyon": "3000",
+        "super_arrival_days": 36500,
+        "super_carry": { "dyson_material": "1", "neodymium": "1", "credits": "0.25" },
+        "record_credit_bonus": "1",
+        "record_credit_half": "1000000",
+        "record_cross_per_rank": "0.1",
+        "record_focus_max": "0.25",
+        "record_focus_half": "100000",
+        "record_wave_bonus": "0.1"
+      }
+    },
+    "cortex": {
+      "variant": "placeholder",
+      "params": {
+        "point_base": "875",
+        "point_growth": "1.15",
+        "unlock_points": 1,
+        "humanist_yield_per_rank": "0.025",
+        "timeline_carry": "0.2"
+      }
+    },
+    "earth_tech": {
+      "variant": "placeholder",
+      "params": {
+        "passive_per_day": "0.92",
+        "funnel_step": 10,
+        "focus_per_rank": "0.0025",
+        "rationalist_active_per_rank": "0.025",
+        "rows": 12,
+        "track_total": "100000",
+        "row_exponent": "1"
+      }
+    },
+    "scouts": {
+      "variant": "draft",
+      "params": {
+        "first_year": 2160,
+        "wave_gap_min_years": 7,
+        "wave_gap_max_years": 9,
+        "wave_min": 1,
+        "wave_max": 4,
+        "first_wave_size": 1,
+        "scout_from": { "scout": 2160, "surveyor": 2180 },
+        "dwell_min_days": 60,
+        "dwell_max_days": 150,
+        "area_half_width": 720,
+        "area_half_height": 500,
+        "area_clear": 340,
+        "dart_min": 420,
+        "scout_spacing": 220,
+        "escape_years": 7,
+        "intel_per_scout_day": "1",
+        "intel_per_rank": "5475",
+        "intel_rank_mult": "1.1",
+        "jammer_intel_per_day": "6",
+        "concern_max": "10000",
+        "concern_start": "0",
+        "telescope_concern_per_day": "0.274",
+        "concern_per_rank": { "nationalist": "0.49" },
+        "concern_per_scout_day": "10",
+        "production_base": "510",
+        "production_growth": "20.4",
+        "launch_bonus_max": "0.25",
+        "launch_bonus_half": "60",
+        "fight_seconds_per_day": "0.0075",
+        "travel_per_speed": "0.35"
+      }
+    },
+    "arrival": {
+      "variant": "waves",
+      "params": {
+        "repair_days": 730,
+        "wave_gap_repairs": "0.5",
+        "intel_extra": { "lancer": 1 },
+        "intel_extra_cap": 4,
+        "ratio_for_90": "1.13"
+      }
+    }
+  }
+}

@@ -70,7 +70,9 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
 - **The achievements grid (Matt, Dec 7; 282; his Dec 9-10 set, 321).** Rows of 6; a row pays
   its reward with at most one entry missing, a single entry gives nothing. Entries are earned
   only from Act 2 on (321), then whenever earned, kept across every reset, never gating the
-  main quest; cheats and the Sandbox run count. Rows reveal at Act 2's start, Artificial
+  main quest; cheats and the Sandbox run count. **No tile in Act 1** (Matt, Dec 11; 337: with
+  no boredom yet too much is trivial): the Achievements tile appears at Act 2's start, when
+  entries can first be earned, and stays. Rows reveal at Act 2's start, Artificial
   Cognition, Feed the Yards, Earth's Armada and Silence the Resonator (321), once any entry of
   the row is earned, or once about 4 of the row before are; a shown row shows every entry.
   Every entry a bit of a challenge: master or overdo one mechanic, never "never do X" (321);

@@ -53,8 +53,8 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   content (`content/scenes.json`); the seen set is in the save. *Replays (Matt, 2026-11-29;
   173):* an act's band in Story plays its scene: Act 1's the new game's, a later act's the
   boundary into it (Act 2's: the end of Act 1, the Act 2 card, the objective modal). Only
-  the acts reached this career play; with Cheats on, every act with a scene (an unreached
-  one's band shows too). No Scenes row. An opaque black backdrop stays behind the slides for
+  the acts reached this career play and show: an act's band and panels stay hidden until the
+  career reaches it, Cheats on or off, and stay once reached (Matt, Dec 11; 337). No Scenes row. An opaque black backdrop stays behind the slides for
   the whole scene, so fades go through black, never the game UI. A scene plays alone, after any quest pair or one-off due on the same tick (172). At a
   boundary the ending quest's completion modal still plays first; the objective modal takes
   the act's first quest's story as its summary and its goal, replacing that quest's intro

@@ -152,8 +152,8 @@ keep its box.
   a seed; *Check replay* replays the record in wasm and compares fingerprints; the debug info line
   (`#debug-info`). **Cheats** (on by default for now, 289; `hh.cheats` '0' switches them off):
   the Earth Tech and Ideologies views' reveal of what's hidden (display only), **Set current quest** (docs/rulings/sim.md), the mock views,
-  the space battle, the checkpoints, the **cheat building** (a *Cheat Fountain* card on
-  Buildings; hh-core `cheat.rs`), the autoplayer. Engine actions:
+  the space battle, the checkpoints, the autoplayer (the **cheat building**, hh-core `cheat.rs`, has no
+  card since 337: scripts take it through `window.hhDebug.cheat`). Engine actions:
   replay stays exact; any cheat marks the save cheated (debug info only), the autopilot
   ACCELERATED too. Grant, set boredom, complete research, jump ahead and the autopilot
   ([simulator.md](../docs/simulator.md#accelerators)) have no controls (213): scripts use

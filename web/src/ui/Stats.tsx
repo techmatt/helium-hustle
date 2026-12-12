@@ -16,10 +16,10 @@ function BoredomStats({ v }: { v: View }) {
   const signed = (x: number) => `${x < 0 ? '−' : x > 0 ? '+' : ''}${num(Math.abs(x), 2)}`;
   return (
     <Section title="Boredom" testid="stats-boredom">
-      <p class="muted hint">
-        <PanelLine id="stats.boredom" vars={{ days: String(v.flow_average_days) }} />
-        {Number(b.escalation) !== 1 && ` ${panelText('stats.boredom_escalation', { growth: mult(b.escalation) })}`}
-      </p>
+      {/* 337 (Matt): no intro paragraph; the escalation's state stays, once past the last phase. */}
+      {Number(b.escalation) !== 1 && (
+        <p class="muted hint">{panelText('stats.boredom_escalation', { growth: mult(b.escalation) })}</p>
+      )}
       <div class="breakdown-grid">
         <div class="breakdown-card" data-testid="boredom-run-sources" data-res="boredom">
           <h4>
@@ -79,9 +79,6 @@ export function Stats({ s }: { s: Store }) {
       </Section>
       <BoredomStats v={v} />
       <Section title="Resource breakdown" testid="stats-breakdown">
-        <p class="muted hint">
-          <PanelLine id="stats.flows" vars={{ days: String(v.flow_average_days) }} />
-        </p>
         <div class="breakdown-grid">
           {/* Boredom's table is in the Boredom section above. */}
           {v.breakdown.filter((b) => b.resource !== 'boredom').map((b) => (

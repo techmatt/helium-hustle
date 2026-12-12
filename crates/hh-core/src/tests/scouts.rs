@@ -105,14 +105,15 @@ fn the_first_scout_comes_in_2160_and_the_bar_runs_from_the_reveal() {
     let v = r.view(&g).swarm.into_inner().expect("the battle screen opens at the first scout");
     assert_eq!((v.waves, v.rank), (1, 0));
     // Ship points (ramping with Earth concern) build warships within a few years (239: a ship
-    // costs three times 238's, so the first comes later than 238's three years).
+    // costs three times 238's, so the first comes later than 238's three years; 337: three
+    // times again, and later again).
     let mut years = 0;
     while g.saga.timeline.as_ref().unwrap().swarm.ships.is_empty() && years < 20 {
         years += 1;
         calendar_to(&r, &mut g, first + years * r.p.economy.days_per_year as u64);
     }
     println!("the first warship within {years} years");
-    assert!(years <= 10, "warships are built: none in {years} years");
+    assert!(years <= 18, "warships are built: none in {years} years");
 }
 
 /// Done-when (225): the first scout escapes after 7 years with intel risen; a later one is
@@ -125,8 +126,9 @@ fn the_first_scouts_escape_and_a_later_one_falls() {
     assert_eq!((first.wave, first.outcome.as_str()), (1, "escaped"), "{scouts:?}");
     assert!((years(&r, first) - r.p.scouts.escape_years as f64).abs() < 0.01, "teleports away after 7 years");
     let later = scouts.iter().find(|s| s.wave > 1 && s.outcome == "destroyed").expect("a later scout falls");
-    // 250's build times and ship tech move it (2.96 years on this seed).
-    assert!((2.5..=7.0).contains(&years(&r, later)), "about 5 years: {later:?}");
+    // 250's build times and ship tech move it (2.96 years on this seed; 337's fewer, stronger
+    // ships come later and hit harder: here wave 2's escape and wave 3's falls in 1.16).
+    assert!((1.0..=7.0).contains(&years(&r, later)), "about 5 years: {later:?}");
     assert!(g.saga.history[0].intel_rank > 0, "intel rose");
 }
 
@@ -413,6 +415,7 @@ fn unlocks_mean_fewer_starter_ships_and_more_types() {
     // More types over the three seeds together (248: one seed's 7-9 ships can draw only two
     // of the unlocked four, as many types as the start's two).
     let (mut types_none, mut types_some) = (std::collections::BTreeSet::new(), std::collections::BTreeSet::new());
+    let (mut starters_none, mut starters_some) = (0, 0);
     // The nine games side by side (286: one after another they took ~3 s).
     let games: Vec<(u64, Counts, Counts, Counts)> = std::thread::scope(|sc| {
         let at_arrival = &at_arrival;
@@ -433,12 +436,15 @@ fn unlocks_mean_fewer_starter_ships_and_more_types() {
             none.keys().all(|k| k == "picket" || k == "cutter"),
             "nothing unlocked builds the start's two: {none:?}"
         );
-        assert!(starters(&some) < starters(&none), "fewer Pickets and Cutters: {some:?} vs {none:?}");
+        // 337: with 5-7 ships a seed, the three seeds together (seed 3 draws a sixth starter).
+        starters_none += starters(&none);
+        starters_some += starters(&some);
         assert!(some.keys().any(|k| k != "picket" && k != "cutter"), "an unlocked type: {some:?}");
         assert_eq!(again, some, "the draw replays");
         types_none.extend(none.into_keys());
         types_some.extend(some.into_keys());
     }
+    assert!(starters_some < starters_none, "fewer Pickets and Cutters: {starters_some} vs {starters_none}");
     assert!(types_some.len() > types_none.len(), "more types: {types_some:?} vs {types_none:?}");
 }
 

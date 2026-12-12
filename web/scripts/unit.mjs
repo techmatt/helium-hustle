@@ -364,7 +364,8 @@ for (const e of act1) assert.ok(e.picture, `${e.beat ?? e.title} ${e.id} carries
   assert.deepEqual(nav.slice(0, 6).map((n) => n.id), head, 'the play tiles lead in their order');
   assert.deepEqual(nav.slice(-4).map((n) => n.id), utility, 'the utility tiles are the last rows');
   const early = nav.map((n) => t(n.id, n.visible.type === 'always'));
-  assert.deepEqual(ids(early), ['buildings', 'commands', ...utility], 'a new game packs its open tiles');
+  // 337: Achievements opens with Act 2.
+  assert.deepEqual(ids(early), ['buildings', 'commands', ...utility.slice(1)], 'a new game packs its open tiles');
 }
 // 50x and 200x wait for Accelerated Scheduling (amendment #3261); a faster speed drops to 10x.
 assert.deepEqual(speedsOffered(false), [0, 1, 3, 10]);

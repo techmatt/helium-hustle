@@ -14,7 +14,7 @@
   {"id": "vault", "name": "Vault", "visible": {"type": "panel", "panel": "vault"}},
   {"id": "dyson", "name": "Dyson", "visible": {"type": "panel", "panel": "dyson"}},
   {"id": "retirement", "name": "Retirement", "visible": {"type": "panel", "panel": "retirement"}},
-  {"id": "achievements", "name": "Achievements", "visible": {"type": "always"}},
+  {"id": "achievements", "name": "Achievements", "visible": {"type": "flag", "flag": "act2"}},
   {"id": "story", "name": "Story", "visible": {"type": "always"}},
   {"id": "stats", "name": "Stats", "visible": {"type": "always"}},
   {"id": "options", "name": "Options", "visible": {"type": "always"}}

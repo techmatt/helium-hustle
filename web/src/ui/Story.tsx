@@ -23,8 +23,8 @@ import { tip } from './helpText';
 /** An act's painted band: its scene's card image, else its own side band (art.tsx
  * `actBand`). When the act has a scene (the one that opens it: Act 1's is the
  * new game's, a later act's the boundary into it, the ending act's slides first) the band
- * plays it on a click or Enter. Bands show for the acts reached this career; with Cheats on
- * (`debug`) also for every act with a scene not reached yet. */
+ * plays it on a click or Enter. Bands show only for the acts reached this career (337, Matt:
+ * Cheats on or off; once reached, for good). */
 function ActBand({ act, name }: { act: number; name: string }) {
   const scene = sceneForAct(act);
   const card = scene?.slides.find((x) => x.card)?.image;
@@ -57,17 +57,9 @@ function ActBand({ act, name }: { act: number; name: string }) {
   );
 }
 
-/** The acts whose bands show: those reached, then with Cheats on every act with a scene
- * not reached yet. */
-function bands(v: View, cheats: boolean): { act: number; name: string; reached: boolean }[] {
-  const out = v.acts.map((a) => ({ act: a.act, name: a.name, reached: true }));
-  if (!cheats) return out;
-  for (let act = (out.at(-1)?.act ?? 0) + 1; ; act++) {
-    const s = sceneForAct(act);
-    if (!s) break;
-    out.push({ act, name: s.act_name, reached: false });
-  }
-  return out;
+/** The acts whose bands show: those reached this career (337: never one not reached). */
+function bands(v: View): { act: number; name: string }[] {
+  return v.acts.map((a) => ({ act: a.act, name: a.name }));
 }
 
 /** A finished quest's panels: its story's, then its payoff's. */
@@ -217,8 +209,8 @@ export function Story({ s }: { s: Store }) {
     <div class="panel story-panel" data-panel="story">
       <h2>Story</h2>
       <div class="story-timeline" data-testid="story-timeline">
-        {bands(v, s.cheatsEnabled).map((a) => (
-          <section key={a.act} class="story-act" data-act={a.act} data-reached={a.reached ? '1' : '0'}>
+        {bands(v).map((a) => (
+          <section key={a.act} class="story-act" data-act={a.act} data-reached="1">
             <ActBand act={a.act} name={a.name} />
             {done
               .filter((q) => q.act === a.act)

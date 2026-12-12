@@ -141,7 +141,9 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   [Earth Tech](../ui/earth-tech.md); the battle's: [battle](../ui/battle.md).
 - **Cheats (2026-11-23).** No CHEATED tag in the bottom bar; a cheated career stays marked
   in its save and files (and the debug info). The Cheat Fountain makes +1000 credits a day;
-  its other +10/day incomes and −10/day boredom are unchanged. **A lean Cheats menu (Matt,
+  its other +10/day incomes and −10/day boredom are unchanged. **No card** (Matt, Dec 11;
+  337: he doesn't use it): hidden even with Cheats on; the cheat action stays for tests and
+  browser scripts. **A lean Cheats menu (Matt,
   2026-12-02; 213):** no grant, set boredom, complete all research, autopilot row or jump
   ahead (the bottom bar's autoplay replaces the autopilot); code nothing else uses goes with
   its control, no dead code kept (it can be added back). The space battle stays. **On by

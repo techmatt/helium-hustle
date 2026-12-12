@@ -105,7 +105,8 @@ fn a_growing_fleet_never_moves_a_ship() {
 fn the_fleet_follows_its_closed_form() {
     let r = rules();
     let unlocked = start_types(&r, &[]);
-    let input = FleetInput { industry: Fx::from_int(2), combat_strength: Fx::ONE, days: 10_950, unlocked, seed: 1 };
+    // 337: ships cost three times 239's, so three times the industry.
+    let input = FleetInput { industry: Fx::from_int(6), combat_strength: Fx::ONE, days: 10_950, unlocked, seed: 1 };
     let f = build_fleet(&r.cfg, &input).unwrap();
     // 250: below a ship's day's draw, one keel at a time takes every point, so the ships
     // finished cost the points made less those in the keel still building (and the few
@@ -122,7 +123,7 @@ fn the_fleet_follows_its_closed_form() {
     );
     assert!(f.ships.first().is_some_and(|s| s.day >= build), "a ship takes the build time at least");
     // More industry builds more ships at once, each in the build time exactly.
-    let rich = FleetInput { industry: Fx::from_int(100), ..input.clone() };
+    let rich = FleetInput { industry: Fx::from_int(300), ..input.clone() };
     let g = build_fleet(&r.cfg, &rich).unwrap();
     assert!(g.building.len() > 5 && g.ships.len() > 50, "{} building, {} ships", g.building.len(), g.ships.len());
     // Ships are listed as they join, so the fleet on any day is a prefix of the next day's:
@@ -131,7 +132,7 @@ fn the_fleet_follows_its_closed_form() {
     let m = (1..=10)
         .map(|seed| {
             let middle = FleetInput {
-                industry: Fx::from_int(20),
+                industry: Fx::from_int(60),
                 unlocked: start_types(&r, &["hornet", "tender", "carrier"]),
                 seed,
                 ..input.clone()
@@ -282,14 +283,14 @@ fn no_fleet_loses_at_once() {
     assert_eq!((res.outcome.as_str(), res.wave, res.ticks), ("lost", 0, 1));
 }
 
-/// The bars (209, 232's three waves played straight through, no repair between): 3 early
-/// ships fall in wave 1; 54 of the full set beat the mothership on most seeds (239: a third
-/// of 232's 10 and 160, every unit three times as strong).
+/// The bars (209, 232's three waves played straight through, no repair between): 1 early
+/// ship falls in wave 1; 18 of the full set beat the mothership on most seeds (239: a third
+/// of 232's 10 and 160, every unit three times as strong; 337: Earth's a third again).
 #[test]
 fn the_bars_hold() {
     let r = rules();
-    let early = first_ships(&r, &start_types(&r, &[]), 3);
-    let full = first_ships(&r, &all_types(&r), 54);
+    let early = first_ships(&r, &start_types(&r, &[]), 1);
+    let full = first_ships(&r, &all_types(&r), 18);
     let (mut fell_early, mut won) = (0, 0);
     for seed in 1..=20 {
         let a = play(&r, &start(early.clone(), seed)).unwrap();
@@ -297,8 +298,8 @@ fn the_bars_hold() {
         let b = play(&r, &start(full.clone(), seed)).unwrap();
         won += u32::from(b.outcome == "won");
     }
-    assert!(fell_early == 20, "3 early ships fell in wave 1 on {fell_early} of 20");
-    assert!(won >= 14, "54 ships of the full set won on {won} of 20");
+    assert!(fell_early == 20, "1 early ship fell in wave 1 on {fell_early} of 20");
+    assert!(won >= 14, "18 ships of the full set won on {won} of 20");
 }
 
 #[test]
@@ -407,8 +408,9 @@ fn big_ships_screen_and_the_fleet_closes_together() {
             human: false,
             x: Fx::from_int(530),
             y: Fx::ZERO,
-            hp: def.hull,
-            max_hp: def.hull,
+            // 337: a ship's shot now kills a Drone outright; this one only has to move.
+            hp: def.hull.mul_int(100),
+            max_hp: def.hull.mul_int(100),
             wave: 1,
             home_x: Fx::ZERO,
             home_y: Fx::ZERO,
@@ -463,18 +465,24 @@ fn shot(r: &Rules, ship: &str) -> Fx {
 }
 
 /// 238: each ship type does its counter's multiple of its damage to each enemy type, and an
-/// attack takes the types it counters most first: a Cutter's beam passes over a nearer Drone
-/// for a Lancer. The calendar's coarse hit takes the counter too.
+/// attack takes the types it counters most first: a Cutter's beam passes over a nearer Lancer
+/// for a Drone (337: small ships lean toward Drones). The calendar's coarse hit takes the
+/// counter too.
 #[test]
 fn counters_set_damage_and_target_order() {
     let r = rules();
     let vs = |s: &str, e: &str| r.cfg.counters.factor(s, e);
-    assert!(vs("cutter", "lancer") > vs("cutter", "drone"), "the shipped Cutter counters Lancers");
-    let mut b = staged(&r, &[("cutter", 500, 0, None)], &[("drone", 560, 0), ("lancer", 620, 0)]);
-    let (drone, lancer) = (r.defs[r.def_index("drone").unwrap()].hull, r.defs[r.def_index("lancer").unwrap()].hull);
+    assert!(vs("cutter", "drone") > vs("cutter", "lancer"), "the shipped Cutter counters Drones");
+    let mut b = staged(&r, &[("cutter", 500, 0, None)], &[("lancer", 560, 0), ("drone", 620, 0)]);
+    let lancer = r.defs[r.def_index("lancer").unwrap()].hull;
+    let drone = r.defs[r.def_index("drone").unwrap()].hull;
     step(&r, &mut b);
-    assert_eq!(hull_of(&b, 100), drone, "the nearer Drone is passed over");
-    assert_eq!(hull_of(&b, 101), lancer - shot(&r, "cutter") * vs("cutter", "lancer"));
+    assert_eq!(hull_of(&b, 100), lancer, "the nearer Lancer is passed over");
+    assert_eq!(hull_of(&b, 101), drone - shot(&r, "cutter") * vs("cutter", "drone"), "the Drone takes it at its counter");
+    // Alone, the Lancer takes the beam at its counter.
+    let mut b = staged(&r, &[("cutter", 500, 0, None)], &[("lancer", 560, 0)]);
+    step(&r, &mut b);
+    assert_eq!(hull_of(&b, 100), lancer - shot(&r, "cutter") * vs("cutter", "lancer"));
     let hit = |s: &str, e: &str| crate::battle::coarse_hit(&r, s, e, &[], Fx::ONE, Fx::ONE);
     for (s, e) in [("picket", "drone"), ("picket", "scout"), ("ranger", "surveyor")] {
         assert_eq!(hit(s, e), hit(s, "nothing") * vs(s, e), "{s} on {e}");

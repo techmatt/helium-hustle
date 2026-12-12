@@ -1335,8 +1335,6 @@ export interface View {
   boost: { production: Fx; research: Fx; boredom: Fx } | null;
   /** Sandbox is on (256, a cheat): the bottom bar's SANDBOX tag, with Cheats on or off. */
   sandbox: boolean;
-  /** The debug cheat building, shown only while Cheats are on. */
-  cheat_building: { owned: number; cost: Fx; rate: Fx; credits_rate: Fx; affordable: boolean };
   /** The later acts (draft). */
   saga: SagaView;
   /** Earth Tech, from Act 2's start (null before). */

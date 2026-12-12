@@ -656,6 +656,20 @@ fn mean_of(best: &std::collections::BTreeMap<u64, u32>) -> f64 {
     best.values().map(|&v| f64::from(v)).sum::<f64>() / best.len().max(1) as f64
 }
 
+/// The player's own ships (337): the timeline's Ships-group completions (AEGIS too) on or
+/// before wave 1's day (the timeline's end when no wave was fought), from its chronicle.
+/// The fleet line's `fleet N ships` less these is what Earth's yards built.
+pub fn own_ships(e: &hh_core::state::TimelineEnd) -> usize {
+    let by = e.battles.first().map_or(u64::MAX, |w| w.day);
+    let c = hh_core::content::content();
+    e.chronicle
+        .pins
+        .iter()
+        .filter(|p| p.kind == "project" && !p.at.act1 && p.at.day <= by)
+        .filter(|p| c.project(&p.id).is_some_and(|row| row.group.as_deref() == Some("ships")))
+        .count()
+}
+
 /// A fall's ideology ranks in letter form (`N3`: the axis's initial, upper case, and its
 /// rank), axes at rank 0 left out when `skip_zero`.
 fn rank_letters(ranks: &std::collections::BTreeMap<String, i64>, skip_zero: bool) -> Vec<String> {
@@ -1099,7 +1113,7 @@ pub fn report(r: &Rules, c: &Result1, set: Option<&Set>, quiet: bool, timed: boo
                 .collect();
             let _ = writeln!(
                 t,
-                "t{:<2} {} {}-{} runs {:<2} | tabs {} | cortex {} | funnel {} focus {} | records: credits x{}, ranks {}, ET {}, Insight {} | rows {} | fleet {} ships str {} intel {} cost {} | {} | done {}",
+                "t{:<2} {} {}-{} runs {:<2} | tabs {} | cortex {} | funnel {} focus {} | records: credits x{}, ranks {}, ET {}, Insight {} | rows {} | fleet {} ships str {} intel {} cost {} own {} | {} | done {}",
                 e.number,
                 e.outcome,
                 f.from_year,
@@ -1122,6 +1136,7 @@ pub fn report(r: &Rules, c: &Result1, set: Option<&Set>, quiet: bool, timed: boo
                     .first()
                     .map_or(Fx::ZERO, |w| hh_core::modules::achievements::fleet_cost(w.start.ships.iter()))
                     .floor_int(),
+                own_ships(e),
                 if waves.is_empty() { "no wave".to_string() } else { waves.join(", ") },
                 join(f.done.iter().map(|(id, y)| format!("{id} {y}")))
             );

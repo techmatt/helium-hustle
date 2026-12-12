@@ -34,7 +34,7 @@ entry), `vectors` (2 or 3) or `spread` (8 or more). Wave 1 comes at one point (a
 10 Lancers and 30 Drones: the Scout since 236, so every wave fields three rows or more), wave 2
 spread over 12 (a Scout, 12 Lancers and 35 Drones), wave 3 down 3 vectors (a Surveyor, the
 mothership, 20 Lancers and 50 Drones). 319 cut waves 2 and 3 (from 20 and 60, 30 and 70) to
-about 1.05 and 2.05 times wave 1's estimated strength (threat included): winning a wave leaves a fleet about √(E² − W²) of
+about 1.17 and 2.21 times wave 1's estimated strength (threat included): winning a wave leaves a fleet about √(E² − W²) of
 its strength, so the fleet that beats waves 1 and 2 must still have the mothership's measure.
 
 **Scale (239).** Matt's budget ([../rulings/battle.md](../rulings/battle.md), *Scale*): about
@@ -43,6 +43,12 @@ for three of 238's: three times the hull and fire, a third as many (the one-off 
 Scout and Surveyor as they were), and each pair's reach × √3 so a ship covers as many partners.
 Intel's extra Lancers are whole units: 1 a rank, at most 4 (a third of 238's 2 and 12, rounded
 up, so ranks 1 to 5 add a little more than 238's did).
+**Fewer, stronger ships (337;** [../rulings/battle.md](../rulings/battle.md), *Scale*): Earth's
+side alone again by k = 3, the hands-free set's median ships at wave 3 of its first fall on 336's
+rules (45) over Matt's 15: each ship type's hull, every ability's strength (repair too) and
+`cost` × 3, each pair's reach × √3, and the Ships projects' prices × 3, so Earth's strength
+a point is unchanged and it fields about a third as many ships; the swarm, `build_days` and
+the draw's weights as they were. The battle is about to draw most types as flocks of craft.
 
 **Earth falls** when its fleet is wiped out (an empty fleet loses at once) or a wave is
 unfinished: the timeline ends
@@ -72,7 +78,7 @@ timeline starts in Act 3, from 2100.
 (278: every target an attack can take, as against a swarm; 258 divided each by its targets;
 `battle::unit_strength`; repair none; counters, pairs and reach ignored), times a ship type's
 `worth` (319: how it fights over its √(hull × fire), fitted on 25k random-mix fights so a
-mix's estimate matches its fight; Picket 0.52 to Hornet 1.55; AEGIS 1, not fitted; the swarm's 1), times one display
+mix's estimate matches its fight; refit on 337's counters; AEGIS 1, not fitted; the swarm's 1), times one display
 scale, `waves.strength_scale` in `configs/battle.json` (281, Matt: small numbers, wave 1
 about 100 before `swarm_scale`, so 100 × it at rank 0 since 327; it moves no ratio, odds or
 outcome; estimates are kept unrounded), times its side's strength: Earth's combat strength
@@ -83,7 +89,7 @@ hull; the battle summary's weighs each by √ of the hull share it began the wav
 units plus intel's extra ones at today's rank, times the wave's **threat**
 (`scouts::wave_strength`; 278, each wave row's `threat`: how it comes in and its numbers'
 worth past its units' strength, calibrated on played fights so an even ratio is an even
-fight: 0.70, 0.62 and 0.65 since 319; the battle never reads it). 2.5 First Encounter's `wave_won` reads the
+fight: refit in 337 on its played starts; the battle never reads it). 2.5 First Encounter's `wave_won` reads the
 battle record: wave 1 beaten in this timeline or an ended one (met with Armada
 unfinished, it skips Armada silently: [events.md](events.md)). A wave's first win in any
 timeline earns its wave achievement ([achievements.md](achievements.md)). The timeline's end keeps
@@ -112,14 +118,14 @@ the estimate is not exact: across real starts the summary's ratio misses the fig
 mix (less since 319's `worth`), by fleet size (a few ships against a big wave do a little better than estimated)
 and by the battle seed's formation and targeting. That error is the whole spread.
 
-**Measured** (`hh-sim odds`, starts from generalist and expert careers on fresh seeds, each
-scaled to a range of ratios; 319's read: [results](../../experiments/results/319_battle_overhaul/README.md)):
-even at ratio 1.0, won 85% in the bin around 1.18 and 93% around 1.29. Against the mean of
-each fight's own shown odds over its bin (84% and 93% there; a bin spreads its ratios, so this
-is not the summary's odds at the bin's mean ratio), all waves together are within 3 points
-in every bin, waves 1 and 3 alone within 4 and 7. Wave 2's curve is
-shallower (won more than shown below 1, up to 11 points at 0.7-0.9); one `ratio_for_90`
-serves all three.
+**Measured** (`hh-sim odds read`, starts from played careers, each scaled to a range of
+ratios). 337's read (skilled careers at the new scale, 26.7k fights;
+[results](../../experiments/results/337_fewer_stronger_ships_and_counters/README.md)): against
+the mean of each fight's own shown odds over its bin (a bin spreads its ratios, so this is not
+the summary's odds at the bin's mean ratio), all waves together are within a point in every
+bin, each wave alone within 8 (wave 3 shown a little high near even); one `ratio_for_90`
+serves all three (337's re-fit; 319's method:
+[results](../../experiments/results/319_battle_overhaul/README.md)).
 
 ## Mixed fleets: counters and pairs (238)
 
@@ -130,34 +136,33 @@ single types. The battle's rules: [../ui/battle.md](../ui/battle.md), *Counters*
 **Counters.** Each ship type does `counters.table[ship][enemy]` times its damage to each swarm
 type, and its attacks take the types it counters most first. The swarm's types fall in four
 roles (Matt, 238): swarm (Drone), line (Lancer), heavy (the mothership) and fast (the
-weaponless Scout and Surveyor). Each ship type is high on one or two roles and low on the rest;
-the fast role goes to light, quick types, not a big hull:
+weaponless Scout and Surveyor). The leans (Matt, Dec 11; 337), loose, each type its own values:
 
-| High on | Ship types |
+| Leans toward | Ship types |
 |---|---|
-| swarm | Picket, Tender, Carrier, Ark |
-| line | Cutter |
-| line and fast | Hornet |
-| line and heavy | Dreadnought, AEGIS (248) |
-| heavy and fast | Ranger |
+| swarm (and fast: Hornet) | Picket, Cutter, Hornet (small) |
+| fast and heavy, a little swarm | Ranger (small; 337's one exception, the mix bar's) |
+| heavy and line | Tender, Carrier, Dreadnought, Ark (capital), AEGIS (248) |
 
 Every wave fields swarm, line and fast (a Scout or Surveyor in each since 236), wave 3 heavy
-too, so every single type meets a role it is low on in every wave.
+too, so a fleet of small ships or of capitals alone meets a role it is weak on. 238's bar: the
+best mix beats all three waves on half the seeds for 10% fewer points than the best single
+type (337's read at rank 5: [results](../../experiments/results/337_fewer_stronger_ships_and_counters/README.md)).
 
 **Signature pairs** (`pairs`): a Carrier boosts the fire of small ships near it (its craft fight
-beside them), a Ranger the Hornets near it, and a Tender mends big ships near it faster. Big
+beside them; × 2 since 337), a Ranger the Hornets near it, and a Tender mends big ships near it faster. Big
 ships still screen the small (235).
 
-## Ship costs (233; 239; 319)
+## Ship costs (233; 239; 319; 337)
 
 A ship's `cost` (production points, `configs/battle.json`) tracks its strength in the arrival
-battle (319): every type's cost over its estimated strength (`worth` included) is the same,
-about 552 points per strength at the display scale, but for the start's pair, Picket and
-Cutter, × 1.15 (Matt, 236 and 238: noticeably worse value; a placeholder), and AEGIS (never
-drawn; its 250,000 and worth 1 are placeholders, not fitted). So a fleet's points
+battle (319): every type's cost over its estimated strength (`worth` included) is the same
+but for the start's pair, Picket and Cutter, × 1.15 (Matt, 236 and 238: noticeably worse value;
+a placeholder), and AEGIS (never drawn; its cost and worth 1 are placeholders, not fitted).
+337 kept that constant: × 3 for the rescale, then each cost moved with its refit worth. So a fleet's points
 buy about the same strength whatever the draw, and the strength predicts the fight. The
 worth fit, the costs it gave and the mixes read at equal strength:
-[319's results](../../experiments/results/319_battle_overhaul/README.md) (earlier fits:
+[337's results](../../experiments/results/337_fewer_stronger_ships_and_counters/README.md) (earlier fits: `319_battle_overhaul/`,
 `239_fewer_stronger_ships/`, `238_mixed_fleets/`, `236_fleet_production/`).
 
 **Production** (236) draws each ship from the open types, cheap ones more often and a
@@ -178,7 +183,7 @@ None. The debug timeline's cheats ([cheats.md](cheats.md)): `warships {count}` a
 | `wave_gap_repairs` | 0.5 | 0 to 100 | The gap from one arrival wave to the next, in full repairs (repair_days): 0.5 is half a full repair, at least a day. |
 | `intel_extra` | lancer 1 | 0 to 1000 | Units of each named enemy type each intel rank adds to every arrival wave. |
 | `intel_extra_cap` | 4 | 0 to 100000 | The most units intel adds to one arrival wave. |
-| `ratio_for_90` | 1.17 | 1.01 to 10 | The strength ratio (the battle summary's, Earth's over the wave's) an arrival wave is won at about 9 times in 10, as the battle measures on its own (no hidden luck; 319's read); ratio 1 is a coin flip. |
+| `ratio_for_90` | 1.13 | 1.01 to 10 | The strength ratio (the battle summary's, Earth's over the wave's) an arrival wave is won at about 9 times in 10, as the battle measures on its own (no hidden luck; 337's re-fit of 319's read); ratio 1 is a coin flip. |
 <!-- /params -->
 
 ## Content

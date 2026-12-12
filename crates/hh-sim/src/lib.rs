@@ -49,6 +49,7 @@ static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 pub const USAGE: &str = "usage:
   hh-sim --help                                    this usage (also printed, as an error, with no command)
+  any command (farm reads too) takes --battle-config F: play battle config F in place of the built-in configs/battle.json (337; `battle` reads its own --config)
   hh-sim run [--config F] [--seed S] [--ticks N] [--policy P] [--scenario NAME | --scenario-file F] [--save F] [--json]
   hh-sim replay [--summary] RECORD.json...   --summary: each end state as `run` prints it
   hh-sim show [--config F]
@@ -141,6 +142,25 @@ pub(crate) const THREADS: usize = 6;
 /// A file's text (errors name it).
 pub(crate) fn read(path: &str) -> Result<String, Fail> {
     files::read(path).map_err(Fail::Input)
+}
+
+/// `--battle-config F` taken out of a command line (337): the process plays F's battle
+/// config in place of the built-in `configs/battle.json` (or the built-in one when absent),
+/// so a sim read arms a battle config without a build. Read through the farm's file tree.
+pub(crate) fn take_battle_config(args: &[String]) -> Result<Vec<String>, Fail> {
+    let (mut out, mut file) = (Vec::new(), None);
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        if a == "--battle-config" {
+            file = Some(it.next().cloned().ok_or_else(|| Fail::Usage("--battle-config needs a value".into()))?);
+        } else {
+            out.push(a.clone());
+        }
+    }
+    let json = file.as_deref().map(read).transpose()?;
+    hh_core::battle::set_override(json.as_deref())
+        .map_err(|e| Fail::Input(format!("--battle-config {}: {e}", file.unwrap_or_default())))?;
+    Ok(out)
 }
 
 /// A comma-separated list, empty pieces dropped.
@@ -268,6 +288,14 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     if matches!(cmd.as_str(), "--help" | "-h" | "help") {
         return Ok(USAGE.to_string());
     }
+    // 337: `--battle-config F` on any command (the farm takes it per shard, from its tree).
+    let stripped;
+    let rest: &[String] = if cmd == "farm" {
+        rest
+    } else {
+        stripped = take_battle_config(rest)?;
+        &stripped
+    };
     if lab::COMMANDS.contains(&cmd.as_str()) {
         return lab::run(cmd, rest);
     }

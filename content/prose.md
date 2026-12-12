@@ -1525,17 +1525,17 @@ A fast escort. Its flak tears through drones.
 
 Tender
 
-### `projects:ship_tender.description` 59e3c655
+### `projects:ship_tender.description` bad889ef
 
-Mends the big ships near it and fires flak at drones.
+Mends the big ships near it; its flak favors lancers and the Resonator.
 
 ### `projects:ship_cutter.name` 1a434e36
 
 Cutter
 
-### `projects:ship_cutter.description` 5b041c78
+### `projects:ship_cutter.description` bc090f50
 
-Its beam cuts down lancers.
+Its beam cuts down drones.
 
 ### `projects:ship_ranger.name` e6cd637f
 
@@ -1549,25 +1549,25 @@ A slow railgun ship that hunts scouts and the Resonator.
 
 Hornet
 
-### `projects:ship_hornet.description` 4949cc74
+### `projects:ship_hornet.description` b76ca679
 
-Missile pods against lancers and scouts.
+Missile pods against drones and scouts.
 
 ### `projects:ship_ark.name` 8d88deda
 
 Ark
 
-### `projects:ship_ark.description` d994d08e
+### `projects:ship_ark.description` 29a2f94b
 
-A big ship that mends the fleet and fires flak at drones.
+A big ship that mends the fleet, strongest against lancers and the Resonator.
 
 ### `projects:ship_carrier.name` 271c5356
 
 Carrier
 
-### `projects:ship_carrier.description` 9cceaef7
+### `projects:ship_carrier.description` 77564dc0
 
-A big ship of missiles and flak; the small ships near it hit harder.
+A big ship of missiles and flak, strongest against lancers and the Resonator; the small ships near it hit harder.
 
 ### `projects:ship_dreadnought.name` 2f697ac8
 
@@ -3136,10 +3136,6 @@ No retirement now. Between waves every ship mends its whole hull in {repair}; th
 
 Left-click adds a point (at once while one is free now), right-click takes one back, free: a removed talent keeps working until your next retirement, and its point returns then. Every talent’s effect is a placeholder.
 
-### `panels:stats.boredom.text` 17bfa9a6
-
-What drives boredom and by how much: this run's total by source (reducers negative), then per day, the last day and a rolling average over about {days} days.
-
 ### `panels:stats.boredom_escalation.text` 44cd3678
 
 Past the last phase it escalates each year: growth is now {growth}.
@@ -3147,10 +3143,6 @@ Past the last phase it escalates each year: growth is now {growth}.
 ### `panels:stats.boredom_empty.text` 0fc1e628
 
 No boredom yet this run.
-
-### `panels:stats.flows.text` 9bbc517e
-
-Per day, by source (+) and sink (−): the last day, and a rolling average over about {days} days. Each day Solar Panels produce, programs are paid next, and buildings with upkeep share what is left.
 
 ### `panels:stats.modifiers_empty.text` 8598fef7
 
