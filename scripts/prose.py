@@ -102,6 +102,7 @@ SCREENS = [
     ('events:ongoing', 'Events (the activity feed and event modals)'),
     ('buildings', 'Buildings'),
     ('commands', 'Commands'),
+    ('command_groups', 'Commands: parameterized commands (Buy, Promote; 351)'),
     ('research', 'Research'),
     ('projects', 'Projects'),
     ('achievements', 'Achievements'),

@@ -227,7 +227,9 @@ pub fn edit_program(
         Some(&j) => {
             let (old, new) = (&p.entries[entry as usize].op, &entries[j as usize].op);
             match (old, new) {
-                (Op::Command { command: a, .. }, Op::Command { command: b, count }) if a == b => {
+                (Op::Command { command: a, target: ta, .. }, Op::Command { command: b, target: tb, count })
+                    if a == b && ta == tb =>
+                {
                     if step >= *count {
                         (wrap(j + 1), 0)
                     } else {
@@ -472,15 +474,22 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
         }
     };
     match &e.op {
-        Op::Command { command, count } => {
-            if c.command(command).is_none() {
-                return Err(format!("unknown command {command:?}"));
-            }
+        Op::Command { command, target, count } => {
+            // 351: a parameterized command (Buy, Promote) runs on one of its targets; the
+            // rest take none.
+            let x = match (c.command_group(command), target) {
+                (Some(g), None) => return Err(format!("{} needs a target", g.name)),
+                (Some(g), Some(t)) => {
+                    c.line_command(command, Some(t)).ok_or_else(|| format!("{} can't target {t:?}", g.name))?
+                }
+                (None, _) if c.command(command).is_none() => return Err(format!("unknown command {command:?}")),
+                (None, Some(t)) => return Err(format!("{command} takes no target ({t:?})")),
+                (None, None) => c.command(command).filter(|x| x.group.is_none()).ok_or_else(|| {
+                    format!("{command} is one target of a command: name its group and target")
+                })?,
+            };
             if *count == 0 {
-                return Err(format!(
-                    "{} runs 0 times",
-                    c.command(command).map_or(command.as_str(), |x| x.name.as_str())
-                ));
+                return Err(format!("{} runs 0 times", x.name));
             }
         }
         Op::Build { building, up_to } => {
@@ -537,8 +546,9 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         Op::Note { .. } | Op::Unparsed { .. } => return None,
         // A saved line may name a command since removed (266: Contest Claims): it stays
         // locked, passed over, never run.
-        Op::Command { command, .. } => {
-            return match c.command(command) {
+        // 351: a grouped command's row is its target's.
+        Op::Command { command, target, .. } => {
+            return match c.line_command(command, target.as_deref()) {
                 None => Some(format!("{command} is no longer a command")),
                 Some(x) if !unlocked(g, x) => Some(format!("{} isn't unlocked this run", x.name)),
                 // 328: a count from a variable needs program logic and variables.

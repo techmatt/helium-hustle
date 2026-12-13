@@ -65,6 +65,17 @@ category (economy.md). The view fills a description's `{days}` with those days (
 
 **Visible:** a command is shown when unlocked or used in any run.
 
+**Parameterized commands (Matt, 351): Buy and Promote.** Each is one command to the
+player, a resource its line's target: a program line names the group and the target
+(`buy ice`; JSON `{"command": "buy", "target": "ice"}`), and runs that target's row of
+`commands.json` (its `group` and `target`), with the row's own costs, unlock, effect and
+stats (`used_commands`, a card, its boredom by command, all by the row's id). A line naming a
+group with no target, or a target with no row in it, is refused when the program is set; a
+row's own id names it alone nowhere, and an old line naming one (`buy_ice`, `promote_he3`:
+saved programs, the library, scenarios, sim players) reads as its group and target
+(`content::legacy_command`). Fund and Overclock stay per-target commands, folded on the
+Commands page only.
+
 **Act 1 gates** (`requires`, kinds in [buildings.md](buildings.md)): Buy Science (10 credits and
 1 energy for 1 science, the only science before a Research Lab) opens with quest 1.1
 First Light's completion, and Launch Full Pads with 1.4 Full Load's (`quest_completed`); before
@@ -79,7 +90,9 @@ Regolith and Propellant 10, Science 10, Titanium 15.
 
 `content/commands.json`: `requires`, `costs`, `produces`, `boredom`, `effect` (with an
 overclock's `target`, `bonus`, `duration`), `scale_modifier`, and optional `ideology` (the
-axis whose boredom tool it is). `content/research.json`:
+axis whose boredom tool it is) and `group` with `target` (351). `content/command_groups.json`:
+each parameterized command's `id`, `name` and `slot` (what a target is, for the instruction
+panel's `buy <resource>`). `content/research.json`:
 `command_cost_override` and `overclock_cap` effects. `content/projects.json`:
 `boredom_modifiers` rewards.
 

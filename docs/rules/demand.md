@@ -103,7 +103,8 @@ A good's speculator pool shows once it has been above 0 this run (set by a burst
 ## Actions
 
 None of its own. Promote (`promote_*`, after Trade Promotion) is a command run by programs
-([commands.md](commands.md)); as an effect command it needs its full cost.
+([commands.md](commands.md)), one parameterized command: a line names `promote` and a good
+(351); as an effect command it needs its full cost.
 
 ## Params
 
@@ -149,7 +150,8 @@ Load checks: one gain per octave with a positive sum, each `*_min` at most its `
 
 ## Content
 
-- `content/commands.json`: `promote_*` (effect `promote`, its `good`). `content/buildings.json`: the `speculator_decay` effect marks a building
+- `content/commands.json`: `promote_*` (effect `promote`, its `good`; `group` `promote`, its `target` the good, the group
+  in `command_groups.json`). `content/buildings.json`: the `speculator_decay` effect marks a building
   as an Arbitrage Engine for the flat decay.
 
 ## Port notes

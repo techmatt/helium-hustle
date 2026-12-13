@@ -10,7 +10,7 @@ import type { Amount, AtlasAction, Clause, Cmp, Condition, ConditionView, Entry,
 import { ATLAS_ACTIONS } from './adversaries';
 import { capitalize, held as heldAmount, num, slotLetter } from '../format';
 import { panelEntries } from './resourceOrder';
-import { Bar, ResChip, ShortNote, capText, name, shortText } from './common';
+import { Bar, ResChip, ShortNote, capText, commandName, lineCommand, name, shortText } from './common';
 import { clauseModulo, clauseValue, otherUnit, sameEntry } from './programEdit';
 import { commandHelp, tip, buttonTip } from './helpText';
 
@@ -196,9 +196,11 @@ function conditionText(v: View, when: Condition): string {
 /** A line as text (tooltips, the notes key). */
 export function lineText(v: View, e: Entry): string {
   switch (e.op) {
-    case 'command':
-      if (e.var) return `${e.var} x ${name(v, e.command)}`;
-      return e.count > 1 ? `${e.count}x ${name(v, e.command)}` : name(v, e.command);
+    case 'command': {
+      const what = commandName(v, e);
+      if (e.var) return `${e.var} x ${what}`;
+      return e.count > 1 ? `${e.count}x ${what}` : what;
+    }
     case 'build':
       return `Build ${name(v, e.building)}${e.up_to != null ? ` up to ${e.var ?? e.up_to}` : ''}`;
     case 'buy_land':
@@ -465,15 +467,20 @@ export function ProgramLine(props: {
   gutter?: ComponentChildren;
   /** Blocks mode: the repeat count is a number field, first (`4x sell cloud compute`). */
   setCount?: (n: number) => void;
+  /** Blocks mode, a command with targets (351: Promote): the target is a dropdown. */
+  setTarget?: (target: string) => void;
   bump: (by: number) => void;
   remove: () => void;
 }) {
-  const { v, e, i, outcome, current, step, short, ranText, rowClass, drag, indent, gutter, setCount, bump, remove } = props;
+  const { v, e, i, outcome, current, step, short, ranText, rowClass, drag, indent, gutter, setCount, setTarget, bump, remove } = props;
   const frac = current && step > 0 ? step / e.count : outcome ? 1 : 0;
   // A failed line says why (today's last run of it); the tooltip has it in full. No
   // command runs part way (rules 43), so a line that ran has nothing to say.
   const why = outcome === 'failed' ? short : null;
-  const command = v.commands.find((c) => c.id === e.command);
+  // 351: a parameterized command's line (Buy, Promote) runs its target's row; the row's id
+  // keys its card and the scripts' `data-command`.
+  const command = lineCommand(v, e);
+  const id = command?.id ?? e.command;
   // A command locked again (used in an earlier run): the view's reason, or, failing
   // that, a failure with no input short.
   const lockedWhy = props.locked;
@@ -492,10 +499,10 @@ export function ProgramLine(props: {
     <li
       class={`${rowClass}${locked && !lockedWhy ? ' is-locked' : ''}${over !== null ? ' over-cap' : ''}`}
       data-line={i}
-      data-command={e.command}
+      data-command={id}
       {...drag}
       // The name can be cut short at narrow widths: the card's title carries it whole.
-      {...commandHelp(e.command, e.count, `${capitalize(ranText)}${said}`)}
+      {...commandHelp(id, e.count, `${capitalize(ranText)}${said}`)}
     >
       {gutter}
       <span class="grip" aria-hidden>
@@ -519,12 +526,35 @@ export function ProgramLine(props: {
           text in the name, so no line's text moves as the pointer walks. */}
       {/* Cut short in a narrow right column ("Sell Cloud Compute (x…"): the card has it
           whole, with the command's flows (as the row's). */}
-      <span class="line-main" {...commandHelp(e.command, e.count, said ? said.slice(2) : null)}>
+      <span class="line-main" {...commandHelp(id, e.count, said ? said.slice(2) : null)}>
         <span class="line-name">
           {panelEntries(v.resources, command?.produces ?? {}).map(([res]) => (
             <ResChip key={res} v={v} id={res} />
           ))}{' '}
-          {setCount ? name(v, e.command) : `${name(v, e.command)} (x${e.count})`}
+          {setTarget && command?.group && command.verb ? (
+            <>
+              {command.verb}{' '}
+              <select
+                aria-label={`${command.verb} target`}
+                data-testid="line-target"
+                value={command.target_id ?? ''}
+                onClick={(ev) => ev.stopPropagation()}
+                onChange={(ev) => setTarget(ev.currentTarget.value)}
+              >
+                {v.commands
+                  .filter((x) => x.group === command.group && x.target_id && (x.visible || x.id === command.id))
+                  .map((x) => (
+                    <option key={x.id} value={x.target_id ?? ''}>
+                      {x.target ?? x.name}
+                    </option>
+                  ))}
+              </select>
+            </>
+          ) : setCount ? (
+            commandName(v, e)
+          ) : (
+            `${commandName(v, e)} (x${e.count})`
+          )}
         </span>
         {/* 334 (P1; 340: the right column too): a reason stays on the row's line, compact,
             in its own slot beside the name (the name's ellipsis never cuts it); the hover has

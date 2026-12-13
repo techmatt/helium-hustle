@@ -44,6 +44,7 @@ pub(crate) const FILES: &[(&str, &str)] = &[
     ("scenes.json", include_str!("../../../content/scenes.json")),
     ("cortex.json", include_str!("../../../content/cortex.json")),
     ("cortex_effects.json", include_str!("../../../content/cortex_effects.json")),
+    ("command_groups.json", include_str!("../../../content/command_groups.json")),
 ];
 
 /// The modifier keys rewards may name (docs/rules/modifiers.md).
@@ -274,6 +275,27 @@ pub enum CommandEffect {
     },
 }
 
+/// (351) A parameterized command (Matt): one command to the player, a resource its line's
+/// target (`buy ice`, `promote titanium`), each target one row of `commands.json` with its own
+/// costs, unlock and effect (the row's `group` and `target`). `content/command_groups.json`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CommandGroup {
+    pub id: String,
+    /// The command's name ("Buy"); a row's name is it and the target's ("Buy Ice").
+    pub name: String,
+    /// What a target is, for the instruction panel's shape (`buy <resource>`).
+    pub slot: String,
+}
+
+/// (351) A grouped row's line form, `(group, target)`: `buy_ice` is `buy` on `ice`. Saved
+/// programs, the library, scenarios and sim players naming a row's id read as it. `None` for
+/// a row in no group, or no row.
+pub fn legacy_command(id: &str) -> Option<(&'static str, &'static str)> {
+    let c = content().command(id)?;
+    Some((c.group.as_deref()?, c.target.as_deref()?))
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Command {
@@ -290,6 +312,12 @@ pub struct Command {
     /// (Matt, 242: only Fund does).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ideology: Option<String>,
+    /// (351) The parameterized command it is one target of (`buy`), and that target (a
+    /// resource id): a program line names the group and the target, never this row's id.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target: Option<String>,
     pub effect: Option<CommandEffect>,
     /// A modifier key scaling both its costs and its production.
     pub scale_modifier: Option<String>,
@@ -1328,6 +1356,8 @@ pub struct Content {
     pub resources: Vec<Resource>,
     pub buildings: Vec<Building>,
     pub commands: Vec<Command>,
+    /// (351) The parameterized commands (Buy, Promote): their targets are `commands` rows.
+    pub command_groups: Vec<CommandGroup>,
     pub research: Vec<Research>,
     pub events: Vec<Event>,
     pub projects: Vec<Project>,
@@ -1431,6 +1461,7 @@ impl Content {
             resources: parse("resources.json")?,
             buildings: parse("buildings.json")?,
             commands: parse("commands.json")?,
+            command_groups: parse("command_groups.json")?,
             research: parse("research.json")?,
             events: parse("events.json")?,
             projects: parse("projects.json")?,
@@ -1568,6 +1599,21 @@ impl Content {
 
     pub fn command(&self, id: &str) -> Option<&Command> {
         by_id(&self.commands, &self.ids.commands, id, |x| &x.id)
+    }
+
+    /// (351) A parameterized command (Buy, Promote).
+    pub fn command_group(&self, id: &str) -> Option<&CommandGroup> {
+        self.command_groups.iter().find(|x| x.id == id)
+    }
+
+    /// (351) The row a program line runs: group `command`'s row for `target`, or with no
+    /// target the row `command` when it is in no group (a grouped row is named by its group
+    /// and target, never alone).
+    pub fn line_command(&self, command: &str, target: Option<&str>) -> Option<&Command> {
+        match target {
+            Some(t) => self.commands.iter().find(|x| x.group.as_deref() == Some(command) && x.target.as_deref() == Some(t)),
+            None => self.command(command).filter(|x| x.group.is_none()),
+        }
     }
 
     /// A message's text (every id in `MESSAGES` is there: `check`).

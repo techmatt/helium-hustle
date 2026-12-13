@@ -76,7 +76,8 @@ fn line_name(e: &Entry) -> String {
     let names = super::names();
     let name = |id: &str| names.get(id).copied().unwrap_or(id).to_string();
     let t = match &e.op {
-        Op::Command { command, .. } => return name(command),
+        // 351: a grouped command by its target's row ("Buy Ice").
+        Op::Command { .. } => return name(e.command_id().unwrap_or_default()),
         Op::Build { building, .. } => return format!("Build {}", name(building)),
         // 328: a variable standing for the line's number by its name.
         _ => crate::program_text::entry_text(e),

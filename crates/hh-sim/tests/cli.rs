@@ -143,16 +143,16 @@ fn set_opt(mut a: Vec<String>, k: &str, v: &str) -> Vec<String> {
 /// all. `python scripts/set_pins.py` copies them from the test's `games.jsonl`.
 /// (The handsoff rows play only the author's runs: [`HANDSOFF_PIN`] pins its loadout.)
 const PINNED: &[(&str, u64, &str)] = &[
-    ("random", 1, "b4ff57c96472861f"),
-    ("random", 2, "4f83c4af4202b7e0"),
-    ("greedy", 1, "36eac98cce8f046f"),
-    ("greedy", 2, "7197858df796a2e4"),
+    ("random", 1, "406e7c297231c00b"),
+    ("random", 2, "b13981ff526da1e8"),
+    ("greedy", 1, "b7c7234f314ce283"),
+    ("greedy", 2, "8dc6dc618d0b141e"),
     ("author", 1, "02c2234a419ee61e"),
     ("author", 2, "14a4f90f409052b2"),
     ("casual", 1, "3a9436a33b0b26a4"),
     ("casual", 2, "60c021f681430ddb"),
-    ("handsoff", 1, "ab898420989fc05b"),
-    ("handsoff", 2, "26e9605a7a8b1c87"),
+    ("handsoff", 1, "685e1c64719962b1"),
+    ("handsoff", 2, "4cf9da33177f2a37"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -315,7 +315,7 @@ fn the_full_view_plays_the_ladders_pinned_games() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "9cefbf9a46d9be55";
+const HANDSOFF_PIN: &str = "aaa063487cf4e8e9";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]
@@ -486,7 +486,7 @@ fn the_planner_under_the_author_and_the_reference_opening_play() {
 /// `planner/under.rs` or of the author's hooks keeps it; a change to how it plays, or a
 /// new search of the `career` strategies, moves it: `python scripts/set_pins.py` copies the
 /// new one in.
-const ECON_PIN: &str = "cb690c41a509917f";
+const ECON_PIN: &str = "4b494438902367e7";
 
 #[test]
 fn the_planner_under_the_author_is_pinned() {

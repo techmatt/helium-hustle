@@ -9,7 +9,12 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   target slot is typed by the verb, the amount `N`, `up to N` or `all`. No labels or
   jumps (variables: Matt, Dec 10, 328, [programs-editor.md](programs-editor.md)); a new capability is a new verb or reading, never new grammar (`else`,
   below, `%` in conditions, 293, and `while` with nested blocks, 311, are Matt's additions); per-target
-  commands (Buy X, Fund X) are one verb with a target. Conditions stay
+  commands (Fund X, Overclock X) are one verb with a target. **Promote and Buy are each one
+  parameterized command (Matt, Dec 13; 351, amendment #13174):** one card with a resource
+  dropdown on the Commands page, one program line with a resource choice (a dropdown in
+  Blocks, `promote titanium` / `buy ice` in text); same per-resource effects, costs and
+  unlocks (each target keeps its content row); old per-resource lines in saved programs and
+  sim players read as the new one. Fund and Overclock stay per-target commands. Conditions stay
   `<reading> <op> <number>` with one optional `and` / `or`; the right side is
   a number or (328) a variable. **Symbols (2026-11-23):** `op` is `>`, `<`, `>=` or `<=` (and `=`, Matt,
   2026-12-07; 293); the words

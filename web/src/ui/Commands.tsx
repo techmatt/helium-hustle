@@ -12,7 +12,12 @@ import { commandHelp, tip } from './helpText';
 
 export function Commands({ s, program }: { s: Store; program: number }) {
   const v = s.view;
-  const add = (id: string) => editProgram(program, (now) => [...now, { op: 'command', command: id, count: 1 }]);
+  // 351: a parameterized command's row (Buy, Promote) adds a line naming its group and target.
+  const add = (c: CommandView) =>
+    editProgram(program, (now) => [
+      ...now,
+      c.group && c.target_id ? { op: 'command', command: c.group, target: c.target_id, count: 1 } : { op: 'command', command: c.id, count: 1 },
+    ]);
   // Per-target commands fold into one card per verb, its target picked from a dropdown.
   const [picked, setPicked] = useState<Record<string, string>>({});
   const shown = v.commands.filter((c) => c.visible);
@@ -74,7 +79,7 @@ export function Commands({ s, program }: { s: Store; program: number }) {
                     {...commandHelp(c.id)}
                     // A double-click's second click on a modal's last button that lands
                     // here is not an add (as a card's buy, #31).
-                    onClick={(e) => (e.detail > 0 && justMoved() ? undefined : add(c.id))}
+                    onClick={(e) => (e.detail > 0 && justMoved() ? undefined : add(c))}
                   >
                     {c.unlocked ? 'Add to Program' : 'Locked'}
                   </button>

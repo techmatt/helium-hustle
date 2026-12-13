@@ -231,11 +231,11 @@ fn an_old_save_with_pause_lines_and_a_reset_plan_still_loads() {
     // The text still reads Run Simulations as the command.
     assert_eq!(
         crate::program_text::parse_op("run simulations").unwrap(),
-        Op::Command { command: "run_simulations".into(), count: 1 }
+        Op::Command { command: "run_simulations".into(), target: None, count: 1 }
     );
     assert_eq!(
         crate::program_text::parse_op("3x run simulations").unwrap(),
-        Op::Command { command: "run_simulations".into(), count: 3 }
+        Op::Command { command: "run_simulations".into(), target: None, count: 3 }
     );
 }
 

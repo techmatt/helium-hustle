@@ -1167,6 +1167,16 @@ Introspect
 
 Turn a processor's attention inward. Insight earns talent points in the Cortex.
 
+## Commands: parameterized commands (Buy, Promote; 351)
+
+### `command_groups:buy.name` 64e3cb0e
+
+Buy
+
+### `command_groups:promote.name` 5834dab0
+
+Promote
+
 ## Research
 
 ### `research:basic_blueprints.name` ac34833f

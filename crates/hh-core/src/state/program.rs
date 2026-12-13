@@ -61,7 +61,7 @@ impl<'de> Deserialize<'de> for Entry {
     fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Entry, D::Error> {
         let v = serde_json::Value::deserialize(d)?;
         let first = match serde_json::from_value::<StoredEntry>(v.clone()) {
-            Ok(e) => return Ok(Entry { op: e.op, depth: stored_depth(e.depth, e.indented), var: e.var }),
+            Ok(e) => return Ok(Entry { op: e.op.unlegacy(), depth: stored_depth(e.depth, e.indented), var: e.var }),
             Err(e) => e,
         };
         // Only a verb line whose verb is gone (293: `pause`, `resume`) falls back to its
@@ -140,9 +140,15 @@ impl Entry {
         out
     }
 
-    /// A top-level command line run `count` times before moving on.
+    /// A top-level command line run `count` times before moving on (a grouped row's id,
+    /// `buy_ice`, as its group and target: [`crate::content::legacy_command`]).
     pub fn command(command: &str, count: u32) -> Entry {
-        Entry::new(Op::Command { command: command.to_string(), count })
+        Entry::new(Op::Command { command: command.to_string(), target: None, count }.unlegacy())
+    }
+
+    /// (351) A top-level line of a grouped command on a target (`buy` on `ice`).
+    pub fn targeted(command: &str, target: &str, count: u32) -> Entry {
+        Entry::new(Op::Command { command: command.to_string(), target: Some(target.to_string()), count })
     }
 
     /// The same instruction one block deeper (in the body of the block line above).
@@ -157,9 +163,15 @@ impl Entry {
     }
 
     /// The command this line runs, if it is a command line.
+    /// (351) For a grouped command (`buy` on `ice`), its target's row (`buy_ice`); a line
+    /// naming no row (a removed command) gives the name it holds.
     pub fn command_id(&self) -> Option<&str> {
         match &self.op {
-            Op::Command { command, .. } => Some(command),
+            Op::Command { command, target, .. } => Some(
+                crate::content::content()
+                    .line_command(command, target.as_deref())
+                    .map_or(command.as_str(), |c| c.id.as_str()),
+            ),
             _ => None,
         }
     }
@@ -175,7 +187,8 @@ impl Entry {
     /// The line as terse text with content ids (traces and logs, not the UI).
     pub fn describe(&self) -> String {
         let text = match &self.op {
-            Op::Command { command, count } => format!("{command} x{count}"),
+            Op::Command { command, target: None, count } => format!("{command} x{count}"),
+            Op::Command { command, target: Some(t), count } => format!("{command} {t} x{count}"),
             Op::Build { building, up_to: None } => format!("build {building}"),
             Op::Build { building, up_to: Some(n) } => format!("build {building} up to {n}"),
             Op::BuyLand {} => "buy land".to_string(),
@@ -277,8 +290,15 @@ impl Condition {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Op {
-    /// Run `command` `count` times before moving on (a processor step each).
-    Command { command: String, count: u32 },
+    /// Run `command` `count` times before moving on (a processor step each). (351) For a
+    /// parameterized command (Buy, Promote) `command` is its group and `target` the resource,
+    /// which picks the row that runs (`content::line_command`); absent for the rest.
+    Command {
+        command: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        target: Option<String>,
+        count: u32,
+    },
     /// Buy one `building` (a processor step). With `up_to`, done (the step
     /// only) once that many are owned.
     Build { building: String, up_to: Option<u32> },
@@ -330,6 +350,18 @@ impl Op {
     /// A note or unparsed line: free, never runs, no outcome.
     pub fn is_text(&self) -> bool {
         matches!(self, Op::Note { .. } | Op::Unparsed { .. })
+    }
+
+    /// (351) A command line naming a grouped row's id (`promote_titanium`, as saved before
+    /// 351) as its group and target (`promote` on `titanium`); any other line as it was.
+    pub fn unlegacy(self) -> Op {
+        match self {
+            Op::Command { command, target: None, count } => match crate::content::legacy_command(&command) {
+                Some((c, t)) => Op::Command { command: c.to_string(), target: Some(t.to_string()), count },
+                None => Op::Command { command, target: None, count },
+            },
+            op => op,
+        }
     }
 }
 

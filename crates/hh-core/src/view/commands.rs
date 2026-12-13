@@ -16,17 +16,20 @@ pub(super) fn commands(r: &Rules, g: &GameState, skip: bool) -> Vec<CommandView>
         .iter()
         .map(|cmd| {
             let (costs, produces) = program_rules::flows(r, g, cmd);
-            let verb = match &cmd.effect {
-                Some(CommandEffect::Promote { .. }) => Some("Promote"),
-                Some(CommandEffect::Fund { .. }) => Some("Fund"),
-                Some(CommandEffect::Overclock { .. }) => Some("Overclock"),
-                None if cmd.costs.contains_key(economy::CREDITS) && cmd.produces.len() == 1 => Some("Buy"),
+            // 351: a parameterized command's rows (Buy, Promote) fold under its group's name.
+            let group = cmd.group.as_deref().and_then(|g| content().command_group(g));
+            let verb = match (&cmd.effect, group) {
+                (_, Some(g)) => Some(g.name.as_str()),
+                (Some(CommandEffect::Fund { .. }), _) => Some("Fund"),
+                (Some(CommandEffect::Overclock { .. }), _) => Some("Overclock"),
                 _ => None,
             };
             let target = verb.and_then(|vb| cmd.name.strip_prefix(vb)).map(str::trim);
             CommandView {
                 verb,
                 target,
+                group: cmd.group.as_deref(),
+                target_id: cmd.target.as_deref(),
                 id: &cmd.id,
                 name: &cmd.name,
                 description: command_description(g, cmd),

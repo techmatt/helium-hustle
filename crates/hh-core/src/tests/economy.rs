@@ -565,3 +565,72 @@ fn a_one_off_flow_enters_the_average_at_its_share_of_the_days() {
     r.advance(&mut g, 2);
     assert_eq!(g.run.flow_average["credits"]["land"].consumed, f("100"));
 }
+
+/// 351 (Matt): Promote is one command, its good the line's target. A `promote titanium`
+/// line pays Promote's cost and promotes titanium only; a line with no good, or one Promote
+/// doesn't take, is refused.
+#[test]
+fn a_promote_line_promotes_its_target_good_only() {
+    use super::support::put;
+    let r = rules();
+    let mut g = r.new_game(1);
+    g.run.research.insert("trade_promotion".into());
+    set(&mut g, "credits", "100");
+    set(&mut g, "energy", "50");
+    put(&r, &mut g, vec![Entry::targeted("promote", "titanium", 1)]).unwrap();
+    r.advance(&mut g, 1);
+    assert_eq!(super::outcomes(&g)[0], Some(crate::state::LineOutcome::Ran));
+    assert_eq!(g.run.stats.promotes, 1);
+    assert!(g.run.markets["titanium"].promote > Fx::ZERO);
+    for (good, m) in &g.run.markets {
+        if good != "titanium" {
+            assert_eq!(m.promote, Fx::ZERO, "{good} not promoted");
+        }
+    }
+    assert!(put(&r, &mut g, vec![Entry::command("promote", 1)]).unwrap_err().contains("needs a target"));
+    assert!(put(&r, &mut g, vec![Entry::targeted("promote", "ice", 1)]).unwrap_err().contains("can't target"));
+    assert!(put(&r, &mut g, vec![Entry::targeted("idle", "ice", 1)]).unwrap_err().contains("takes no target"));
+    // A grouped row named alone (not through `Entry::command`, which maps it) is refused.
+    let alone = Entry::new(crate::state::Op::Command { command: "buy_ice".into(), target: None, count: 1 });
+    assert!(put(&r, &mut g, vec![alone]).unwrap_err().contains("name its group and target"));
+}
+
+/// 351 (amendment #13174): Buy is one parameterized command too. A `buy` line on a resource
+/// runs that resource's row (its own cost and unlock): Buy Ice at Buy Ice's price; Buy
+/// Science stays locked until its quest, as its row was.
+#[test]
+fn a_buy_line_runs_its_targets_row() {
+    use super::support::put;
+    let r = rules();
+    let mut g = r.new_game(1);
+    set(&mut g, "credits", "100");
+    set(&mut g, "energy", "50");
+    put(&r, &mut g, vec![Entry::targeted("buy", "ice", 2)]).unwrap();
+    r.advance(&mut g, 2);
+    let price = crate::content::content().command("buy_ice").unwrap().costs["credits"];
+    assert_eq!(g.amount("ice"), f("2"));
+    assert_eq!(g.amount("credits"), f("100") - price - price);
+    let science = Entry::targeted("buy", "science", 1);
+    assert!(crate::modules::programs::locked(&r, &g, &science).is_some_and(|w| w.contains("Buy Science")));
+    assert_eq!(science.command_id(), Some("buy_science"));
+}
+
+/// 351: a grouped row's id (a saved program, a sim player) reads as its group and target.
+#[test]
+fn an_old_promote_id_reads_as_promote_on_its_good() {
+    let want = Entry::targeted("promote", "titanium", 2);
+    assert_eq!(Entry::command("promote_titanium", 2), want);
+    let saved: Entry = serde_json::from_str(r#"{"op":"command","command":"promote_titanium","count":2}"#).unwrap();
+    assert_eq!(saved, want);
+    assert_eq!(want.command_id(), Some("promote_titanium"));
+    assert_eq!(
+        serde_json::to_string(&want).unwrap(),
+        r#"{"op":"command","command":"promote","target":"titanium","count":2}"#
+    );
+    assert_eq!(Entry::command("buy_power", 1), Entry::targeted("buy", "energy", 1));
+    // A plain command's JSON carries no target.
+    assert_eq!(
+        serde_json::to_string(&Entry::command("idle", 1)).unwrap(),
+        r#"{"op":"command","command":"idle","count":1}"#
+    );
+}

@@ -65,7 +65,7 @@ pub fn entry_text(e: &Entry) -> String {
     let mut op = e.op.clone();
     match &mut op {
         // `BATCH x sell cloud compute`: the name, a spaced `x`, the command.
-        Op::Command { command, .. } => return format!("{v} x {}", name_of(command)),
+        Op::Command { command, target, .. } => return format!("{v} x {}", command_name(command, target.as_deref())),
         Op::Build { up_to: Some(n), .. } => *n = MARK,
         Op::Act { amount: Some(Amount::N(n)), .. } => *n = MARK,
         // `SET X = X + STEP`: the line's number is the step.
@@ -211,8 +211,8 @@ impl Levels {
 
 pub fn op_text(op: &Op) -> String {
     match op {
-        Op::Command { command, count: 1 } => name_of(command),
-        Op::Command { command, count } => format!("{count}x {}", name_of(command)),
+        Op::Command { command, target, count: 1 } => command_name(command, target.as_deref()),
+        Op::Command { command, target, count } => format!("{count}x {}", command_name(command, target.as_deref())),
         Op::Build { building, up_to: None } => format!("build {}", name_of(building)),
         Op::Build { building, up_to: Some(n) } => format!("build {} up to {n}", name_of(building)),
         Op::BuyLand {} => "buy land".to_string(),
@@ -274,8 +274,75 @@ fn lookup<'a>(rows: impl Iterator<Item = (&'a String, &'a String)>, words: &str)
     rows.find(|(id, name)| norm(name) == w || id.to_lowercase() == w).map(|(id, _)| id.clone())
 }
 
-fn command(words: &str) -> Option<String> {
-    lookup(content().commands.iter().map(|x| (&x.id, &x.name)), words)
+/// The command (and its target, 351) a line's words name: a command's name or id
+/// (`sell cloud compute`), for a parameterized command (Buy, Promote) one target's row by
+/// name or id (`buy ice`, `promote helium-3`, `promote_he3`) or the group's name then the
+/// target resource's (`promote he3`, `buy energy`). `Err` for a group named with no target;
+/// `Ok(None)` for a group and a target it doesn't take (`buy land` is a verb line; the
+/// parser's last word on it is [`group_error`]).
+fn command(words: &str) -> Result<Option<(String, Option<String>)>, String> {
+    let c = content();
+    let w = norm(words);
+    if let Some(id) = lookup(c.commands.iter().map(|x| (&x.id, &x.name)), &w) {
+        return Ok(Some(match crate::content::legacy_command(&id) {
+            Some((g, t)) => (g.to_string(), Some(t.to_string())),
+            None => (id, None),
+        }));
+    }
+    for g in &c.command_groups {
+        let (name, id) = (norm(&g.name), g.id.to_lowercase());
+        if w == name || w == id {
+            return Err(format!("{} names its {}: {} <{}>", g.name, g.slot, name, target_names(&g.id).join(" | ")));
+        }
+        let Some(rest) = w.strip_prefix(&format!("{name} ")).or_else(|| w.strip_prefix(&format!("{id} "))) else {
+            continue;
+        };
+        let rows = || c.commands.iter().filter(|x| x.group.as_deref() == Some(g.id.as_str()));
+        let targets: Vec<&String> = rows().filter_map(|x| x.target.as_ref()).collect();
+        let t = lookup(c.resources.iter().filter(|r| targets.contains(&&r.id)).map(|r| (&r.id, &r.name)), rest);
+        if let Some(t) = t {
+            return Ok(Some((g.id.clone(), Some(t))));
+        }
+    }
+    Ok(None)
+}
+
+/// (351) Why a line starting with a parameterized command's name doesn't read: the target
+/// it names isn't one of its own (`promote ice`). `None` for any other line.
+fn group_error(w: &[&str]) -> Option<String> {
+    let c = content();
+    let words = norm(&w.join(" "));
+    c.command_groups.iter().find_map(|g| {
+        let rest = words.strip_prefix(&format!("{} ", norm(&g.name)))?;
+        Some(format!("{} can't target {rest:?}: {}", g.name, target_names(&g.id).join(", ")))
+    })
+}
+
+/// (351) A group's targets as a line names them, lowercase: each row's name past the
+/// group's (`ice`, `power`).
+fn target_names(group: &str) -> Vec<String> {
+    let c = content();
+    let head = c.command_group(group).map_or(String::new(), |g| format!("{} ", norm(&g.name)));
+    c.commands
+        .iter()
+        .filter(|x| x.group.as_deref() == Some(group))
+        .map(|x| {
+            let n = norm(&x.name);
+            n.strip_prefix(&head).map_or(n.clone(), str::to_string)
+        })
+        .collect()
+}
+
+/// A command line's command as text: its row's name, lowercase (351: a grouped command's
+/// target's row, `buy ice`).
+fn command_name(command: &str, target: Option<&str>) -> String {
+    match content().line_command(command, target) {
+        Some(x) => x.name.to_lowercase(),
+        None => match target {
+            Some(t) => format!("{} {}", name_of(command), name_of(t)),
+            None => name_of(command),
+        },
+    }
 }
 
 fn building(words: &str) -> Result<String, String> {
@@ -316,7 +383,7 @@ fn lead_count<'a, 'b>(w: &'a [&'b str]) -> Option<(u32, &'a [&'b str])> {
 }
 
 /// A trailing count on a command (the old form, no longer read): its
-/// command's id.
+/// command (and target) as text.
 fn trailing_count(w: &[&str]) -> Option<String> {
     let (last, rest) = w.split_last()?;
     let last = last.trim_start_matches('(').trim_end_matches(')');
@@ -328,7 +395,8 @@ fn trailing_count(w: &[&str]) -> Option<String> {
     if matches!(rest.last(), Some(&("x" | "×" | "*"))) {
         rest.pop();
     }
-    command(&rest.join(" "))
+    let (c, target) = command(&rest.join(" ")).ok().flatten()?;
+    Some(command_name(&c, target.as_deref()))
 }
 
 /// Splits a trailing amount (`N` or `all`) off `words`.
@@ -865,23 +933,25 @@ fn parse_plain(line: &str) -> Result<Op, String> {
         };
         return Ok(if head == "while" { Op::While { when } } else { Op::If { when } });
     }
-    // A command's name (or id), its repeat count first: `4x sell cloud compute`.
-    if let Some(c) = command(&w.join(" ")) {
-        return Ok(Op::Command { command: c, count: 1 });
+    // A command's name (or id), its repeat count first: `4x sell cloud compute`; one with
+    // targets, its target after it (351): `promote titanium`.
+    if let Some((c, target)) = command(&w.join(" "))? {
+        return Ok(Op::Command { command: c, target, count: 1 });
     }
     if let Some((n, rest)) = lead_count(&w) {
-        let c = command(&rest.join(" ")).ok_or_else(|| format!("no command {:?} to repeat", rest.join(" ")))?;
+        let (c, target) =
+            command(&rest.join(" "))?.ok_or_else(|| format!("no command {:?} to repeat", rest.join(" ")))?;
         if n == 0 {
             return Err("a command runs at least once".to_string());
         }
-        return Ok(Op::Command { command: c, count: n });
+        return Ok(Op::Command { command: c, target, count: n });
     }
     // A trailing number is an argument, and a command takes none.
     if let Some(c) = trailing_count(&w) {
         return Err(format!(
             "a repeat count goes first: {}x {}",
             w.last().map_or("", |s| s.trim_matches(['(', ')', 'x', '×', '*'])),
-            name_of(&c)
+            c
         ));
     }
     let act =
@@ -976,7 +1046,7 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             let p = lookup(content().projects.iter().map(|x| (&x.id, &x.name)), &p.join(" "));
             act(Verb::Fund, Some(p.ok_or_else(|| format!("no project {:?}", rest.join(" ")))?), None, a)
         }
-        [first, ..] => return Err(format!("no command or verb {first:?}")),
+        [first, ..] => return Err(group_error(&w).unwrap_or_else(|| format!("no command or verb {first:?}"))),
         [] => return Err("an empty line".to_string()),
     };
     Ok(op)
@@ -1214,13 +1284,34 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         }
     };
 
-    // Commands stay concrete: a short fixed list.
+    // Commands stay concrete: a short fixed list; a parameterized command (351: Buy, Promote)
+    // is one shape where its first shown row stands, a choice per shown target.
+    let shown: Vec<_> = v.commands.iter().filter(|c| c.visible).collect();
     group(
         "Commands",
-        v.commands
+        shown
             .iter()
-            .filter(|c| c.visible)
-            .map(|c| plain(Op::Command { command: c.id.to_string(), count: 1 }, Some(format!("command:{}", c.id))))
+            .enumerate()
+            .filter(|(i, c)| c.group.is_none() || shown.iter().position(|x| x.group == c.group) == Some(*i))
+            .map(|(_, c)| {
+                let card = |id: &str| Some(format!("command:{id}"));
+                let (Some(group), Some(g)) = (c.group, c.group.and_then(|g| content().command_group(g))) else {
+                    return plain(Op::Command { command: c.id.to_string(), target: None, count: 1 }, card(c.id));
+                };
+                let things = shown
+                    .iter()
+                    .filter(|x| x.group == Some(group))
+                    .map(|x| {
+                        let op = Op::Command {
+                            command: group.to_string(),
+                            target: x.target_id.map(str::to_string),
+                            count: 1,
+                        };
+                        (x.target.unwrap_or(x.name).to_string(), op, card(x.id), true)
+                    })
+                    .collect();
+                shape(&format!("{} <{}>", norm(&g.name), g.slot), things)
+            })
             .collect(),
     );
 

@@ -67,6 +67,7 @@ impl Content {
             .map(|r| &r.id)
             .chain(self.buildings.iter().map(|b| &b.id))
             .chain(self.commands.iter().map(|b| &b.id))
+            .chain(self.command_groups.iter().map(|b| &b.id))
             .chain(self.research.iter().map(|b| &b.id))
             .chain(self.events.iter().map(|b| &b.id))
             .chain(self.projects.iter().map(|b| &b.id))
@@ -128,6 +129,23 @@ impl Content {
             }
             need(req(&c.requires), format!("{w}: bad requires"));
             need(c.scale_modifier.as_deref().is_none_or(modifier), format!("{w}: unknown modifier"));
+            // 351: a grouped row names a group, and a resource as its target, once in it.
+            match (&c.group, &c.target) {
+                (None, None) => {}
+                (Some(g), Some(t)) => {
+                    need(self.command_group(g).is_some(), format!("{w}: unknown command group {g:?}"));
+                    need(res(t), format!("{w}: target {t:?} is no resource"));
+                    let rows = self.commands.iter().filter(|x| x.group == c.group && x.target == c.target).count();
+                    need(rows == 1, format!("{w}: target {t:?} twice in group {g:?}"));
+                    // The target is what the row acts on: a Promote's good, else what it produces.
+                    let acts_on = match &c.effect {
+                        Some(CommandEffect::Promote { good }) => good == t,
+                        _ => c.produces.contains_key(t),
+                    };
+                    need(acts_on, format!("{w}: target {t:?} is not what the row promotes or produces"));
+                }
+                _ => need(false, format!("{w}: a group and a target go together")),
+            }
             match &c.effect {
                 Some(CommandEffect::Promote { good }) => need(res(good), format!("{w}: unknown good")),
                 Some(CommandEffect::Fund { axis: a }) => need(axis(a), format!("{w}: unknown axis")),
@@ -137,6 +155,10 @@ impl Content {
                 ),
                 _ => {}
             }
+        }
+        for g in &self.command_groups {
+            let rows = self.commands.iter().filter(|x| x.group.as_deref() == Some(g.id.as_str())).count();
+            need(rows > 0, format!("command group {:?} has no row", g.id));
         }
         for r in &self.research {
             let w = format!("research {:?}", r.id);

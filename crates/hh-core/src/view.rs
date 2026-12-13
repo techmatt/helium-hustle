@@ -220,11 +220,15 @@ pub struct CommandView {
     pub boredom_math: Shown<Option<LineMath>>,
     /// The axis whose boredom tool it is (its relief × that axis), if any.
     pub ideology: Option<Text>,
-    /// A per-target command folded into one verb (docs/rulings/programs.md, the flat
+    /// A per-target command folded into one card (docs/rulings/programs.md, the flat
     /// template): its verb (`Buy`, `Promote`, `Fund`, `Overclock`) and its
     /// target's label (the name past the verb). `None` for the rest.
-    pub verb: Option<&'static str>,
+    pub verb: Option<Text>,
     pub target: Option<Text>,
+    /// (351) A parameterized command's row (Buy, Promote): its group and target, what a
+    /// program line names (`{"command": "buy", "target": "ice"}`). `None` for the rest.
+    pub group: Option<Text>,
+    pub target_id: Option<Text>,
 }
 
 #[derive(Debug, Clone, Serialize)]

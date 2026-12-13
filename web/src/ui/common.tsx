@@ -2,7 +2,7 @@
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { engine, type Amounts, type FlowRow, type Fx, type LineMath, type ProgressView, type QuestView, type ResourceView, type ShortView, type View } from '../engine';
+import { engine, type Amounts, type CommandView, type FlowRow, type Fx, type LineMath, type ProgressView, type QuestView, type ResourceView, type ShortView, type View } from '../engine';
 import { boredomAmount, capitalize, num, perDay } from '../format';
 import { fillParts, fillText, rowById, type PanelTextRow } from '../panelText';
 import { storageGet, storageSet } from '../save';
@@ -366,6 +366,17 @@ export function navShown(v: View, id: string): boolean {
 
 export function name(v: View, id: string): string {
   return v.names[id] ?? id;
+}
+
+/** (351) The command row a program line runs: a parameterized command's (Buy, Promote) by
+ * its group and target, any other by its id. */
+export function lineCommand(v: View, e: { command: string; target?: string }): CommandView | undefined {
+  return v.commands.find((c) => (e.target ? c.group === e.command && c.target_id === e.target : c.id === e.command && !c.group));
+}
+
+/** A command line's command by name ("Buy Ice"; 351: a grouped command's target's row). */
+export function commandName(v: View, e: { command: string; target?: string }): string {
+  return lineCommand(v, e)?.name ?? (e.target ? `${name(v, e.command)} ${name(v, e.target)}` : name(v, e.command));
 }
 
 /** A price past its resource's cap is refused even when the stock covers it (267). */

@@ -204,9 +204,13 @@ export interface CommandView {
   boredom_math: LineMath | null;
   /** The axis whose boredom tool it is, if any. */
   ideology: string | null;
-  /** A per-target command folded into one verb (Buy, Promote, Fund, Overclock) and its target's label. */
+  /** A per-target command folded into one card (Buy, Promote, Fund, Overclock) and its target's label. */
   verb: string | null;
   target: string | null;
+  /** 351: a parameterized command's row (Buy, Promote): its group and target, what a
+   * program line names (`{ command: 'buy', target: 'ice' }`); null for the rest. */
+  group: string | null;
+  target_id: string | null;
 }
 
 /** The five comparisons, written `<`, `>`, `<=`, `>=`, `=`. */
@@ -305,7 +309,9 @@ export interface Condition {
 
 /** A program instruction (hh-core `state::Op`). */
 export type Op =
-  | { op: 'command'; command: string; count: number }
+  /** `target` (351): for a parameterized command (Buy, Promote) `command` is its group and
+   * `target` the resource, which picks the row that runs. */
+  | { op: 'command'; command: string; target?: string; count: number }
   | { op: 'build'; building: string; up_to: number | null }
   | { op: 'buy_land' }
   | { op: 'if'; when: Condition }

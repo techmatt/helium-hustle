@@ -40,7 +40,8 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   on/off; Timeline; Research and projects; Programs; Control flow (`build <building>`,
   `build <building> up to N`, `fund <project> N`, `if <reading> <comparison> N`, `while ...`,
   `else` only where legal at the cursor, `#`, ...), so the list doesn't grow with content;
-  commands stay concrete. A shape inserts its line filled with defaults, the player picking
+  commands stay concrete, but for Buy and Promote, one shape each (`buy <resource>`,
+  `promote <good>`, 351). A shape inserts its line filled with defaults, the player picking
   the rest in the row's dropdowns (Blocks) or words (Text). **A filter box** at the top
   matches things by name and inserts them filled in ("solar": `build solar panel`,
   `build solar panel up to 2`). Only what the player can use right now: nothing locked

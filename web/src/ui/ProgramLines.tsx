@@ -43,6 +43,8 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
     editProgram(program, (now) => now.map((x, j) => (j === i && x.op === 'command' ? { ...x, count: Math.max(1, x.count + by) } : x)));
   const setCount = (i: number, n: number) =>
     editProgram(program, (now) => now.map((x, j) => (j === i && x.op === 'command' ? { ...x, count: Math.max(1, n) } : x)));
+  const setTarget = (i: number, target: string) =>
+    editProgram(program, (now) => now.map((x, j) => (j === i && x.op === 'command' ? { ...x, target } : x)));
   return (
       <ol class={`lines${blocks ? ' block-lines' : ''}`} data-testid={blocks ? 'block-lines' : undefined}>
         {entries.map((e, i) => {
@@ -197,6 +199,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
               indent={indent}
               gutter={gutter}
               setCount={blocks ? (n) => setCount(i, n) : undefined}
+              setTarget={blocks ? (t) => setTarget(i, t) : undefined}
               bump={(by) => bump(i, by)}
               remove={() => remove(i)}
             />

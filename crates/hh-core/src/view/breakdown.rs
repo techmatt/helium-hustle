@@ -58,9 +58,12 @@ pub(super) fn source_label(g: &GameState, source: &str) -> String {
             let n: usize = n.parse().unwrap_or(0);
             match line.and_then(|l| l.parse::<usize>().ok()) {
                 Some(l) => {
-                    let what = match g.run.programs.get(n).and_then(|p| p.entries.get(l)).map(|e| &e.op) {
-                        Some(Op::Command { command, .. }) => {
-                            names.get(command.as_str()).copied().unwrap_or(command).to_string()
+                    let entry = g.run.programs.get(n).and_then(|p| p.entries.get(l));
+                    let what = match entry.map(|e| &e.op) {
+                        // 351: a grouped command by its target's row ("Buy Ice").
+                        Some(Op::Command { .. }) => {
+                            let id = entry.and_then(|e| e.command_id()).unwrap_or_default();
+                            names.get(id).copied().unwrap_or(id).to_string()
                         }
                         Some(Op::Build { building, .. }) => {
                             format!("Build {}", names.get(building.as_str()).copied().unwrap_or(building))

@@ -895,8 +895,11 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
             Op::Set { var, value } => (set_line(r, g, var, value), next),
             // 328: a count from a variable at 0 or less: done, the step only.
             Op::Command { count: 0, .. } => (LineOutcome::Done, next),
-            Op::Command { command, count } => {
-                let c = content().command(command).expect("set_program checked; `locked` passes over a removed one");
+            Op::Command { command, target, count } => {
+                // 351: a grouped command runs its target's row.
+                let c = content()
+                    .line_command(command, target.as_deref())
+                    .expect("set_program checked; `locked` passes over a removed one");
                 let outcome = execute(r, g, c, src, &short, None);
                 let p = &mut g.run.programs[i];
                 if *count > 1 {
@@ -950,7 +953,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
 fn with_var(r: &Rules, g: &GameState, op: Op, v: &str) -> Op {
     let n = variables::count(g, v);
     match op {
-        Op::Command { command, .. } => Op::Command { command, count: n },
+        Op::Command { command, target, .. } => Op::Command { command, target, count: n },
         Op::Build { building, up_to: Some(_) } => Op::Build { building, up_to: Some(n) },
         Op::Act { verb, target, tab, amount: Some(Amount::N(_)) } => {
             let n = if verb == Verb::SendScience {

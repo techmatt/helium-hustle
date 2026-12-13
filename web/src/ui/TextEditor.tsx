@@ -17,6 +17,7 @@ import { InstructionPanel } from './Instructions';
 import { insertLine, matchOrigins } from './programEdit';
 import { ProgramTabs } from './ProgramTabs';
 import { commandHelp, tip } from './helpText';
+import { lineCommand } from './common';
 
 /** Wait this long after the last keystroke before re-parsing. */
 const PARSE_DEBOUNCE_MS = 80;
@@ -339,7 +340,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
               // each run and for its repeat count, as the Commands panel draws them).
               const at = result?.lines[k]?.entry;
               const e = at != null ? result?.entries[at] : undefined;
-              const c = e?.op === 'command' ? v.commands.find((x) => x.id === e.command) : undefined;
+              const c = e?.op === 'command' ? lineCommand(v, e) : undefined;
               const hover = e?.op === 'command' && c ? commandHelp(c.id, e.count, st?.note) : tip(st?.note);
               return (
                 <div key={k} class={`te-row te-note te-note-${st?.dot ?? 'blank'}`} {...hover}>

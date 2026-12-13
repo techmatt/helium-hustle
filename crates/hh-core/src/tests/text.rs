@@ -61,7 +61,7 @@ fn text_reads_every_form_and_round_trips() {
         p.entries[3].op,
         Op::Act { verb: Verb::AssignProcessors, target: None, tab: Some(2), amount: Some(Amount::N(1)) }
     );
-    assert_eq!(p.entries[8].op, Op::Command { command: "cloud_compute".into(), count: 10 });
+    assert_eq!(p.entries[8].op, Op::Command { command: "cloud_compute".into(), target: None, count: 10 });
     assert!(p.entries[8].indented() && !p.entries[9].indented());
     // Written and read again: the same lines, and the text is a fixed point.
     let text = to_text(&p.entries);
@@ -97,7 +97,7 @@ fn every_verb_round_trips() {
         act(Verb::Fund, Some("foundation_grant"), None, Some(Amount::N(3))),
         Op::BuyLand {},
         Op::Build { building: "excavator".into(), up_to: Some(4) },
-        Op::Command { command: "idle".into(), count: 1 },
+        Op::Command { command: "idle".into(), target: None, count: 1 },
     ];
     // A saved program's name is free text: signs, `#`, a verb's word, odd spacing.
     let names = ["x>y", "a <= b", "Plan #2", "Pads Morning", "Big  Plan", "go into orbit"];
@@ -148,10 +148,48 @@ fn aliases_read_as_the_canonical_form() {
     }
 }
 
+/// 351: Promote's good follows its name, by name or id; an old id reads too; bare
+/// `promote` and a good it doesn't take are red with the form.
+#[test]
+fn promote_names_its_good_after_it() {
+    let want = Op::Command { command: "promote".into(), target: Some("titanium".into()), count: 3 };
+    for line in ["3x promote titanium", "3x Promote Titanium", "3x promote_titanium"] {
+        assert_eq!(parse_op(line), Ok(want.clone()), "{line}");
+    }
+    assert_eq!(crate::program_text::op_text(&want), "3x promote titanium");
+    let he3 = parse_op("promote helium-3").unwrap();
+    assert_eq!(he3, Op::Command { command: "promote".into(), target: Some("he3".into()), count: 1 });
+    assert_eq!(crate::program_text::op_text(&he3), "promote helium-3");
+    assert!(parse_op("promote").unwrap_err().contains("promote <"));
+    assert!(parse_op("promote ice").unwrap_err().contains("can't target"));
+    assert_eq!(parse_op("promote titanium 4").unwrap_err(), "a repeat count goes first: 4x promote titanium");
+    // A group and a resource id read too: `promote he3` is Promote Helium-3.
+    assert_eq!(parse_op("promote he3"), Ok(he3));
+}
+
+/// 351 (amendment #13174): Buy is one parameterized command: `buy ice` names the group and
+/// the target, written as its row's name; Buy Power by its name or its resource; `buy land`
+/// stays its own line.
+#[test]
+fn buy_names_its_resource_after_it() {
+    let ice = Op::Command { command: "buy".into(), target: Some("ice".into()), count: 10 };
+    for line in ["10x buy ice", "10x Buy Ice", "10x buy_ice"] {
+        assert_eq!(parse_op(line), Ok(ice.clone()), "{line}");
+    }
+    assert_eq!(crate::program_text::op_text(&ice), "10x buy ice");
+    let power = Op::Command { command: "buy".into(), target: Some("energy".into()), count: 1 };
+    assert_eq!(parse_op("buy power"), Ok(power.clone()));
+    assert_eq!(parse_op("buy energy"), Ok(power.clone()));
+    assert_eq!(crate::program_text::op_text(&power), "buy power");
+    assert_eq!(parse_op("buy land"), Ok(Op::BuyLand {}));
+    assert!(parse_op("buy").unwrap_err().contains("buy <regolith | ice | titanium | propellant | science | power>"));
+    assert!(parse_op("buy circuit boards").unwrap_err().contains("Buy can't target"));
+}
+
 #[test]
 fn a_repeat_count_leads_and_a_trailing_number_is_an_argument() {
     let op = parse_op("4x sell cloud compute").unwrap();
-    assert_eq!(op, Op::Command { command: "cloud_compute".into(), count: 4 });
+    assert_eq!(op, Op::Command { command: "cloud_compute".into(), target: None, count: 4 });
     assert_eq!(crate::program_text::op_text(&op), "4x sell cloud compute");
     // The old trailing form is no longer read; the reason shows the new one.
     for old in ["sell cloud compute 4", "sell cloud compute x4", "cloud_compute (x4)", "sell cloud compute x 4"] {

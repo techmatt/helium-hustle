@@ -8,7 +8,10 @@ too. One line a program line in the Blocks mode's words (display names, lowercas
 written), an indent for a body line (written two spaces a level; read: a line indented more
 than the one above is a level deeper, one back at a width seen above is at that level, a tab
 counts two spaces), `#` for a note, `else` alone on its line, `while <condition>` as `if`'s,
-a command as `[Nx] <name>`, its repeat count first; a trailing number is always an
+a command as `[Nx] <name>`, its repeat count first (351: Buy and Promote as the group and
+the target, written as the target's row's name, `buy ice`, `promote helium-3`; read also by
+the target resource's name or id, `buy energy`, `promote he3`; bare `buy` is red, and so is a
+target not its own); a trailing number is always an
 argument (a verb's), so `sell cloud compute 10` is red:
 
 ```

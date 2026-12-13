@@ -114,7 +114,7 @@ the page of the module that takes them (`crates/hh-core/src/action.rs` has them 
 
 ## Content
 
-`content/*.json`, embedded in `hh-core`: resources (17), buildings (26), commands (24),
+`content/*.json`, embedded in `hh-core`: resources (17), buildings (26), commands (24), their groups (2, `command_groups.json`: Buy and Promote, 351),
 research (30), events (38: twenty-two the quest chain, five side quests), projects (31), eight of them the Ships group's warship classes,
 achievements (30) in 5 rows (`achievement_rows.json`), wave achievements (3, `wave_achievements.json`), Earth Tech upgrades (41, `earth_tech*.json`), the Cortex
 (`cortex*.json`), the UI's nav tiles (`nav.json`, 19: when each panel's tile
