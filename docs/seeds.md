@@ -179,4 +179,8 @@ rules, `swarm_scale` 3.3: the same reads on the branch and on main at 5e8225d).
 (`timelines --timelines 8 --json`; the second skilled and medium) on this branch and on main at
 159f824; its tuning reused spent 5171-5194).
 
-Next free: 5243
+5243-5266 and 5267-5290 (342's two fresh reads, revision 129: the hands-free set (`handsfree
+--timelines 8`) and skilled (`timelines --timelines 8 --json`) on this branch and on main at
+18db68f; 238's bar on battle seeds 5243-5258; its tuning reused spent 5171-5194).
+
+Next free: 5291

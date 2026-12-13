@@ -72,7 +72,9 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   and Lancers, small ships (Picket, Cutter, Hornet, Ranger) toward Drones. **(Matt, Dec 11;
   337)** The Ranger, a scout and Resonator hunter, leans only a little toward Drones and more
   toward the mothership and the fast role, and the Carrier's escort pair is × 2: on the full
-  lean a Ranger-only fleet beat every mix. **Roles** (message 7719): "one or two" counts roles, not rows: swarm
+  lean a Ranger-only fleet beat every mix. *(defaults, 342)* the Ranger also weak on Lancers
+  (0.5), so a lone Ranger fleet meets a bad role; 238's bar holds at the shipped
+  `swarm_scale` and 0.1 over it. **Roles** (message 7719): "one or two" counts roles, not rows: swarm
   (Drone), line (Lancer), heavy (mothership) and fast (the weaponless Scout and Surveyor), the
   fast role on light, quick types, never a big hull such as the Dreadnought.
 - **Scale (Matt, 2026-12-04; 239; design doc, Storyline tab;

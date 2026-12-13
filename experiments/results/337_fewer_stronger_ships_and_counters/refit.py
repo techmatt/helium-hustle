@@ -14,7 +14,8 @@ cfg = json.load(open(sys.argv[1], encoding='utf-8'))
 new = {k: float(v) for k, v in (kv.split('=') for kv in sys.argv[3].split(','))}
 for s in cfg['ships']:
     if s['id'] in new:
-        w0, w1 = float(s['worth']), new[s['id']]
+        # 342: the stored (rounded) worth, so cost over shown strength stays equal across types.
+        w0, w1 = float(s['worth']), round(new[s['id']], 2)
         s['cost'] = fmt(round(float(s['cost']) * w1 / w0 / 50) * 50)
         s['worth'] = fmt(round(w1, 2))
 open(sys.argv[2], 'w', encoding='utf-8', newline='\n').write(dump(cfg))

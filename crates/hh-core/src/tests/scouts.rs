@@ -439,7 +439,8 @@ fn unlocks_mean_fewer_starter_ships_and_more_types() {
         // 337: with 5-7 ships a seed, the three seeds together (seed 3 draws a sixth starter).
         starters_none += starters(&none);
         starters_some += starters(&some);
-        assert!(some.keys().any(|k| k != "picket" && k != "cutter"), "an unlocked type: {some:?}");
+        // 342: no per-seed "an unlocked type": a seed's 4-7 ships can draw only the start's two
+        // (342's costs: one of the three did); the three together must, below.
         assert_eq!(again, some, "the draw replays");
         types_none.extend(none.into_keys());
         types_some.extend(some.into_keys());

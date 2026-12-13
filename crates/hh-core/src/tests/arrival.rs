@@ -220,12 +220,12 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     let b = shipped();
     // A Cutter's one beam: √(900 × 180) = 402.49 (337: 239's × 3); a Lancer's √(270 × 30) =
     // 90; a Drone's burst √(36 × 12) = 20.78; a scout, with no weapon, nothing; each times the
-    // one display scale (281); a ship's also times its type's worth (319; 337: the Cutter's
-    // 1.24, so 499.09).
+    // one display scale (281); a ship's also times its type's worth (319; 342: the Cutter's
+    // 1.28, so 515.19).
     let scale = b.cfg.waves.strength_scale;
     assert_eq!(unit_strength(b, "lancer"), Fx::from_int(90) * scale);
-    assert_eq!(b.cfg.ship("cutter").unwrap().worth, Fx::parse("1.24").unwrap());
-    assert_eq!((unit_strength(b, "cutter") / scale).floor_int(), 499);
+    assert_eq!(b.cfg.ship("cutter").unwrap().worth, Fx::parse("1.28").unwrap());
+    assert_eq!((unit_strength(b, "cutter") / scale).floor_int(), 515);
     assert_eq!(unit_strength(b, "scout"), Fx::ZERO);
     assert_eq!(scouts::fleet_strength(&r, &g), Fx::ZERO, "no warships yet");
     let w1 = scouts::wave_strength(&r, &g, 1);
@@ -235,7 +235,7 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     let swarm = b.cfg.waves.swarm_scale;
     assert_eq!(scouts::arrival_strength(&r, 0), swarm);
     assert_eq!(w1, units * crate::battle::wave_threat(b, 1) * swarm, "rank 0: the wave's own units, its threat");
-    // 281: the scale puts wave 1 at about 100 (before `swarm_scale`; 337's re-fit, 101.4).
+    // 281: the scale puts wave 1 at about 100 (before `swarm_scale`; 342's re-fit, 100.0).
     assert!((w1.to_f64() / swarm.to_f64() - 100.0).abs() < 2.0, "wave 1 at about 100 × swarm_scale: {w1:?}");
     cheat(&r, &mut g, Cheat::Warships { count: 6 });
     let t = g.saga.timeline.as_ref().unwrap();

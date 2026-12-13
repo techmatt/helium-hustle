@@ -110,9 +110,16 @@ sum of one of each. The threat re-fit (319, 337): `odds read --starts F --target
 0.7,…,1.5 --battles 8 --waves own`, then 319's `fit_played.py` (each wave's threat × c, and
 `ratio_for_90`) and `odds_table.py ROWS R90` (shown odds against won); 417 starts × 8 × 8
 (27k fights) ~1 min on 3 threads. A worth fit plus calib singles and mixes for one counter
-table: 337's `cycle.py`, ~6-8 min on 3 threads.
+table: 337's `cycle.py`, ~6-8 min on 3 threads; 342's (`tables.json` by name, 238's bar at two
+`swarm_scale` values on battle seeds 5027-5042) ~1.5 min on 6 threads, ~3 on 3 with the box
+busy; its `bar.py` the bar alone on configs as they stand (~40 s a config on 3). Threat starts
+need no farm: `to_starts.py` on a kept skilled `timelines --json` read (342: 340's 48
+careers, 843 starts × 8 × 8, ~1-2 min on 3). The bar moves 2-3 points between near-equal
+tables on 16 seeds: read a winner again on fresh battle seeds.
 **Arms of `configs/battle.json`** (337): any hh-sim read takes `--battle-config F`, farm
-reads too; no rebuild or off-branch commit.
+reads too; no rebuild or off-branch commit. Threats and `strength_scale` move no fall (342:
+a threats-only arm replayed main's falls exactly); costs do (the draw weights 1 / cost: 342's
+refit costs alone moved hands-free's first fall +1.3 timelines at a fixed `swarm_scale`).
 
 **Achievement calibration** (321): `timelines --json` carries each entry's best per
 timeline (`bests`) and the career's earned entries; 24 generalist seeds × 6 timelines farm

@@ -57,11 +57,11 @@ blanks not counted) beside it: a slightly worse set that is 20% shorter is proba
 better one. When nothing wins, the measure is the fleet against the waves: the mean wave-1
 ratio (1.0 is an even fight), waves won and how far the arrival got.
 
-**Where it stands (339, rules 128):** the shipped set (51 lines, four programs) destroys
-the mothership in 24 of 24 careers within 8 timelines at `swarm_scale` 3.3, none in
-timeline 2 (first fall median t3, mean 3.6, on 339's fresh seeds 5171-5194; t3.5, 3.9 over
-72), with about 2 ships of its own a timeline. Skilled fell it in 3 of 24 there (1.1 own
-ships a timeline). The set is the strongest sim player, so `swarm_scale` is sized against
+**Where it stands (342, rules 129):** the shipped set (51 lines, four programs) destroys
+the mothership in 43 of 48 careers within 8 timelines at `swarm_scale` 3.25, none in
+timeline 2 (first fall median t4, mean 4.7, on 342's fresh seeds 5243-5290), with about 2
+ships of its own a timeline and 16 ships at the fall. Skilled (340's play) fell it in 15 of
+48 there (1.1 own ships a timeline). The set is the strongest sim player, so `swarm_scale` is sized against
 it (Matt, Dec 11: median first fall about timeline 4, none in 2;
 [rulings/battle.md](rulings/battle.md)). Its variables: `FUNNEL_DAY` (all science to Earth
 from that day), `CLIMBED` (the earner's flag that frees `research cheapest`) and
