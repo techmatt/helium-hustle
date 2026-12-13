@@ -264,7 +264,6 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
           Apply
         </button>
       </div>
-      {panel}
       <p class="te-status" data-testid="text-editor-status">
         {applyError ? (
           <span class="neg">Not applied: {applyError}</span>
@@ -356,8 +355,12 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
           </div>
         </div>
       </div>
-      {/* The debounced parse's text: the engine isn't asked on every keystroke. */}
-      <InstructionPanel s={s} text={parsed?.text ?? draft} cursor={cursor} insert={insert} />
+      {/* 352: the right column, Variables and Library above All instructions. The debounced
+          parse's text: the engine isn't asked on every keystroke. */}
+      <div class="te-side">
+        {panel}
+        <InstructionPanel s={s} text={parsed?.text ?? draft} cursor={cursor} insert={insert} />
+      </div>
       </div>
     </div>
   );

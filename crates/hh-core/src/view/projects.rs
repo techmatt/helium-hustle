@@ -21,7 +21,7 @@ pub struct ProjectView {
     pub scope: Text,
     /// (299) The screen's group it shows in instead of its scope's: `ships`, or none.
     pub group: Option<Text>,
-    /// Its scope icon: `legacy` or `eternal` (`keep.rs`).
+    /// Its scope icon: `eternal` (a `forever` project, from the reveal) or none (`keep.rs`).
     pub keep: Option<Text>,
     /// Fundable now (`projects::unlocked`): its unlock holds and it isn't done; a repeatable
     /// one is never done.

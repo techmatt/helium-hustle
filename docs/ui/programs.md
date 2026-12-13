@@ -2,7 +2,9 @@
 
 The Programs view's All instructions list and its Blocks rows (334). Rulings:
 [rulings/programs-editor.md](../rulings/programs-editor.md), *All instructions panel* and
-*Program rows*. The Variables panel above both modes: [programs-variables.md](programs-variables.md).
+*Program rows*. The right column of both modes (352), top to bottom: the Variables panel
+([programs-variables.md](programs-variables.md)), the Library (below) and All instructions,
+which fills the rest; the main area holds only the program.
 
 ## The instruction list
 
@@ -84,14 +86,16 @@ readings, and its value box and `%` box take a variable's name as well as a numb
 
 ## The Library
 
-Saved programs live in the Programs view (Matt, Dec 12; 344), a **Library** panel under the
-Variables panel in both modes (`Library.tsx`): the count saved of the slots, a name box and
-**Save Program X** (the tab open in the view, as a new slot), and each saved program with
-**Load** (into that tab), **Overwrite** (that tab's lines, keeping the name), **Startup**
-(once Bootstrap is built), **Rename** and **Delete**. Its preview card shows only on the
+Saved programs live in the Programs view (Matt, Dec 12; 344), a **Library** list in the
+right column under Variables, in both modes (`Library.tsx`; 352). Its header folds it and
+shows the count saved of the slots ("Library 1/12"); on top, "Save Program X as [name]
+**Save**" (the tab open in the view, as a new slot); then each saved program as a row with
+its line count, **Load** (into that tab) and a **…** menu opening under the row:
+**Overwrite** (that tab's lines, keeping the name), **Startup** (once Bootstrap is built;
+the startup program's row is tagged "startup"), **Rename** and **Delete**. Its preview card shows only on the
 saved program's name, titled with that name ("Program A, run 1"), then its lines
 (`loadoutHelp`); the buttons show none. In Text mode Save takes the program as last
-applied, not an unapplied draft. The right column keeps the running program, its
+applied, not an unapplied draft. The game screen's right column keeps the running program, its
 processors (−/+) and Reset, and an **Editor** link opening the Programs view on its tab.
 
 **Kept outside the save, for now** (Matt, Dec 12: a debugging special case): the library is

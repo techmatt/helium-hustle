@@ -149,7 +149,8 @@ export function Project({ v, p, fresh, compact = false }: { v: View; p: ProjectV
       <div class="card-head">
         <h3>{p.name}</h3>
         {p.completed && !p.repeatable && <span class="ok">✓ Complete</span>}
-        {!compact && <ScopeIcon keep={p.keep} />}
+        {/* 352: only a project kept past a timeline's end is tagged (the engine's `keep`). */}
+        {!compact && <ScopeIcon keep={p.keep} line="Kept across timelines." />}
       </div>
       {/* 334: the building card's layout. The picture sits under the title beside the
           effect lines (full sentences) and the status; the description runs the card's full

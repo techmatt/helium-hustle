@@ -109,6 +109,8 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   timelines to explain). Hovering gives one line ("Kept when you retire."). The engine's view
   says which (`keep`); `ScopeIcon` in `icons.tsx`. *Default (099):* placeholder glyphs ◆ and ∞
   on the amber accent; the icon shows done or not; a side quest with no reward of its own would have none (none does today).
+  *Projects (Matt, 352):* no Legacy icon (every project outlasts a retirement); a
+  `forever` one shows Eternal ("Kept across timelines.") from the reveal.
 - **Kept research (Matt, 2026-11-28; 140).** Kept (legacy) research stands out: a gold left
   edge, a faint gold tint, and a small gold **∞** chip where ✓ Done sits, reading "✓ ∞ Kept"
   once bought; hovering it: "Kept forever: bought once for the whole career." The Research

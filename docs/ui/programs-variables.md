@@ -6,8 +6,11 @@ The Programs view's panel for program variables (328). Rules:
 
 ## Where and when
 
-`web/src/ui/VariablesPanel.tsx`, drawn by `Programs.tsx` under the top bar of both modes
-(Text and Blocks), so the table is in view while any tab is edited. It shows once the
+`web/src/ui/VariablesPanel.tsx`, drawn by `Programs.tsx` at the top of the right column of
+both modes (Text and Blocks; 352), above the Library and All instructions, so the table is
+in view while any tab is edited. A compact table, it scrolls on its own past about 6 rows;
+its header folds it (`SidePanel.tsx`, a browser preference) and shows the count
+("Variables 7"). It shows once the
 view's `variables_open` holds (the Fringe Institute, or Cheats) or while the table holds any
 variable. Its title is the `Variables` term, whose help card is `term_help.variables`
 (`content/panels.json`).

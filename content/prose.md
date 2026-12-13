@@ -2984,9 +2984,9 @@ Exact demand shows once Market Awareness is researched.
 
 No Launch Pads owned this run.
 
-### `panels:projects.intro.text` 4bd2700f
+### `panels:projects.intro.text` 86d83400
 
-Fund large projects a little each day. A project's progress and completions carry across retirements; its funding rates reset each run.
+Fund large projects a little each day. Progress carries across retirements.
 
 ### `panels:projects.empty.text` ae257618
 

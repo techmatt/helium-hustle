@@ -132,12 +132,14 @@ const SCOPE: Record<NonNullable<Keep>, { glyph: ComponentChildren; name: string;
   eternal: { glyph: '∞', name: 'Eternal', line: "Kept through everything, even a timeline's end." },
 };
 
-/** A card's corner scope icon, or nothing for a run-only card. Hovering gives one line. */
-export function ScopeIcon({ keep }: { keep: Keep }) {
+/** A card's corner scope icon, or nothing for a run-only card. Hovering gives one line
+ * (`line` in place of the scope's own, e.g. a project's). */
+export function ScopeIcon({ keep, line }: { keep: Keep; line?: string }) {
   if (!keep) return null;
   const s = SCOPE[keep];
+  const text = `${s.name}: ${line ?? s.line}`;
   return (
-    <span class={`scope-icon scope-${keep}`} data-keep={keep} {...tip(`${s.name}: ${s.line}`)} aria-label={`${s.name}: ${s.line}`}>
+    <span class={`scope-icon scope-${keep}`} data-keep={keep} {...tip(text)} aria-label={text}>
       {s.glyph}
     </span>
   );

@@ -692,8 +692,9 @@ async function programLogic(grant) {
   await speed(0);
   check(true, 'a program saved in one run loads in the next and runs');
   await shot('program-loadout');
-  // Delete is one click.
+  // Delete is in the row's "…" menu (352), no confirm.
   await click('[data-testid="open-editor"]');
+  await click('[data-testid="loadout-menu-0"]');
   await click('[data-testid="loadout-delete-0"]');
   await sleep(100);
   check((await evaluate(`document.querySelectorAll('[data-loadout]').length`)) === 0, 'a loadout deletes');
@@ -838,6 +839,7 @@ async function textEditor() {
   await checkAct(b2.length === entries(p1) && b2.some((l) => l.op === 'unparsed') && b2.some((l) => l.locked && l.why === 'locked' && /: Fuel Cell Array isn't unlocked this run$/.test(l.tip)),
     `the loadout loads every line in the new run, unparsed and locked ones kept: ${b2.length} lines, ${b2.filter((l) => l.locked).length} locked`);
   await click('[data-testid="open-editor"]');
+  await click(`[data-testid="loadout-menu-${slot}"]`);
   await click(`[data-testid="loadout-delete-${slot}"]`);
   await sleep(100);
   await click('[data-takeover-close="programs"]');

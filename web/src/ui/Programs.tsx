@@ -4,7 +4,8 @@
 // and number fields), live: every edit goes to the engine at once. Both share the All
 // instructions panel, the one place to add (334: a click adds a line in Text, a block in
 // Blocks, below the caret's or selected row) and the run gutter (Gutter.tsx). The view remembers the last mode; a new
-// player starts in Blocks. Above both: the Variables panel and the Library (Library.tsx, 344).
+// player starts in Blocks. The right column of both (352): the Variables panel, the Library
+// (Library.tsx, 344) and All instructions; the main area holds only the program.
 
 import { useState } from 'preact/hooks';
 import { engine } from '../engine';
@@ -64,9 +65,10 @@ function ProgramsView({ s, program, setProgram }: { s: Store; program: number; s
       <HandsOffMarker s={s} />
     </>
   );
-  // 328: the Variables panel above both modes; 344: the Library panel under it, saving the
-  // tab open here and loading into it. Keyed: a new tab or run starts its own default save
-  // name (134: it kept the first's).
+  // 352: the right column of both modes, top to bottom: Variables (328), the Library (344:
+  // saving the tab open here and loading into it), then All instructions; the main area
+  // holds only the program. Keyed: a new tab or run starts its own default save name (134:
+  // it kept the first's).
   const n = s.view.programs.length;
   const at = Math.min(program, Math.max(0, n - 1));
   const panel = (
@@ -111,12 +113,14 @@ function BlockEditor({ s, program, setProgram, bar, panel }: { s: Store; program
         {bar}
         <ProgramTabs programs={v.programs} at={at} testid="blocks-tab-" pick={setProgram} />
       </div>
-      {panel}
       <div class="te-main">
         <div class="block-main">
           <ProgramLines s={s} program={at} blocks={{ selected, select: (row) => setPicked({ program: at, row }) }} />
         </div>
-        <InstructionPanel s={s} text={text} cursor={Math.max(0, selected)} insert={insert} />
+        <div class="te-side">
+          {panel}
+          <InstructionPanel s={s} text={text} cursor={Math.max(0, selected)} insert={insert} />
+        </div>
       </div>
     </div>
   );

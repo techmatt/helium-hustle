@@ -3,6 +3,8 @@
 //! them. `legacy`: kept when the AI retires. `eternal`: kept through everything, a
 //! timeline's end included. Run-only research has none. Before the swarm's reveal
 //! every durable thing shows `legacy`: the difference needs timelines to explain.
+//! Projects are the exception (352): every one outlasts a retirement, so only a
+//! `forever` one is tagged, `eternal`, and only from the reveal.
 
 use crate::content::{Event, Research, ResearchEffect, Scope};
 use crate::modules::{career, timeline};
@@ -30,11 +32,12 @@ pub fn research(g: &GameState, item: &Research) -> Option<&'static str> {
 }
 
 /// A project, by its scope (projects.md): `timeline` lasts until a timeline's end,
-/// `forever` past it.
+/// `forever` past it. Every project outlasts a retirement, so only one that carries past a
+/// timeline's end is tagged (Matt, 352), and only from the reveal: before it, none is.
 pub fn project(g: &GameState, scope: Scope) -> Option<&'static str> {
     match scope {
-        Scope::Timeline => Some(LEGACY),
-        Scope::Forever => Some(eternal(g)),
+        Scope::Forever if career::flag_set(g, timeline::REVEAL_FLAG) => Some(ETERNAL),
+        _ => None,
     }
 }
 

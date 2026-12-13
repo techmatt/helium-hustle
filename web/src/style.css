@@ -593,35 +593,88 @@ ul.plain {
   align-items: center;
   gap: 12px;
 }
-/* 328: the Programs view's Variables panel, above both modes. */
-.variables-panel {
+/* 352: the Programs view's right column, top to bottom: Variables and the Library (each
+   folding, SidePanel.tsx), then All instructions, which fills the rest and scrolls alone. */
+.te-side {
+  min-height: 0;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
+  flex-direction: column;
+  gap: 8px;
+  /* A short window: the column scrolls rather than crush All instructions to nothing. */
+  overflow-y: auto;
+}
+.te-side > .te-instructions {
+  flex: 1;
+  min-height: 160px;
+}
+.pv-panel {
+  flex: none;
   padding: 4px 8px;
   border: 1px solid var(--line);
   border-radius: 4px;
   background: var(--panel);
 }
-.variables-title {
-  font-weight: 600;
-}
-.variables-list {
-  display: contents;
-  list-style: none;
-}
-.variable {
-  display: inline-flex;
+.pv-head {
+  display: flex;
   align-items: center;
   gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+.pv-fold {
+  border: 0;
+  background: transparent;
+  padding: 0 2px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.pv-title {
+  font-weight: 600;
+}
+.pv-panel .hint {
+  margin: 2px 0;
+}
+/* 328: the Variables panel, a compact table scrolling alone past about 6 rows. */
+.variables-scroll {
+  max-height: 11.5em;
+  overflow-y: auto;
+  margin-top: 2px;
+}
+.variables-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.variables-table th {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted);
+  text-align: left;
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+}
+.variables-table td {
+  padding: 1px 4px 1px 0;
+}
+.variables-table td:last-child {
+  width: 1px;
+}
+.variable-current {
+  font-variant-numeric: tabular-nums;
 }
 .variable-initial,
 .variable-new-value {
   width: 6em;
 }
+.variable-add {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
 .variable-new-name {
-  width: 9em;
+  flex: 1;
+  min-width: 0;
   text-transform: uppercase;
 }
 .variable-current.changed {
@@ -2842,65 +2895,66 @@ button.go:hover:not(:disabled) {
 .capped-rate.spare {
   color: var(--pos-text);
 }
-/* The Programs view's Library panel (344), under the Variables panel. */
-.library {
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--panel);
-  padding: 4px 8px;
-}
-.library-head {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-}
-.library-title {
-  font-weight: 600;
-}
+/* The Programs view's Library panel (344; 352: a list in the right column, under
+   Variables): the save box on top, then a row per saved program, its "…" menu opening
+   under it. */
 .library-save {
   display: flex;
   gap: 4px;
   align-items: center;
-  flex-wrap: wrap;
-  margin-left: auto;
+  margin-top: 2px;
+}
+.library-save label {
+  white-space: nowrap;
 }
 .library-save input {
-  width: 14em;
-}
-.library .hint {
-  margin: 2px 0 0;
+  flex: 1;
+  min-width: 0;
 }
 .library-list {
   list-style: none;
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   padding: 0;
-  max-height: 9.5em;
+  max-height: 12em;
   overflow-y: auto;
-}
-.library-list .loadout-name {
-  cursor: help;
 }
 .prog-editor-link {
   margin-left: auto;
 }
 .library-list li {
+  padding: 1px 0;
+  border-top: 1px solid var(--line);
+}
+.loadout-row {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 0;
+}
+.library-list .loadout-name,
+.library-list .loadout-rename {
+  flex: 1;
+  min-width: 0;
 }
 .library-list .loadout-name {
+  cursor: help;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.library-list .loadout-actions {
-  margin-left: auto;
-  display: flex;
-  gap: 2px;
+.loadout-lines {
+  white-space: nowrap;
 }
-/* The startup program's tag (293). */
+.loadout-menu {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 2px 0;
+}
+/* The startup program's row and tag (293). */
+.library-list li.startup .loadout-name {
+  font-weight: 600;
+}
 .library-list .startup-tag {
   color: var(--accent);
   font-size: 0.85em;
