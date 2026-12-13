@@ -13,7 +13,7 @@ How the engine is put together. The rules are in [rules/](rules/README.md); the 
   it handed out with its JSON, so a call on that same string skips the parse (a page
   wake's `view` after its `advance_run`). It also links
   `hh-sim`'s library for the debug sim players (the autopilot and the live
-  autoplayer, one seat: [simulator.md](simulator.md#accelerators)) and for the play record
+  autoplayer, one seat: [simulator-measuring.md](simulator-measuring.md#accelerators)) and for the play record
   every career keeps (`playrecord`, `milestones`; `web/src/record.ts`); `hh-sim` code it reaches must not read the
   clock (`Instant` panics in wasm) or the disk.
 - **`web/`**: Vite + TypeScript + Preact. Renders the engine's view, sends actions, owns
@@ -113,6 +113,13 @@ Shared derived values: `modifiers.rs` (the modifier framework, and each modifier
 display name), `visibility.rs` (a content `Visibility` condition on a state). Every milestone (quest,
 research, project, Earth Tech part, scout wave) goes through `GameState::note`: the one
 place to observe them (the chronicle's pins hook there).
+**Adversaries:** Attention, the speculators and every countdown in `modules/attention.rs`
+(the speculators' bursts on demand in `modules/demand.rs`), ATLAS in
+`modules/attention/atlas.rs` ([rules/attention.md](rules/attention.md)); scouts, intel, the
+alert level and warship output in `modules/scouts.rs` and `scouts/production.rs`
+([rules/scouts.md](rules/scouts.md)); the arrival's waves in `modules/arrival.rs`, their
+threats and costs in `configs/battle.json` read by `battle/config.rs`
+([rules/arrival.md](rules/arrival.md)).
 **Who plays the tick battle** (`battle/`): the game, one battle per arrival wave
 (`modules::arrival`); the page replays it, and the mock plays its own (hh-wasm
 `battle_*`); `hh-sim battle arrival` (the game's rules). From

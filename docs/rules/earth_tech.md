@@ -61,7 +61,8 @@ gap's days included (× its gain key, 1 with no talent), so by the arrival `pass
 timeline's years (timeline 1's from the reveal, a later one's from 2100): about 27% of a track
 in timeline 1 and 33% in a later one. Every track ends at its capstone (100,000, Fringe's too;
 Matt, 258: 255's 50,000 doubled with every threshold and `passive_per_day`, the Proving
-Grounds halved to 2 a day), keeping the funnel and the quests' Earth Tech made;
+Grounds halved to 2 a day), keeping the funnel and the quests' Earth Tech made; points a
+track gets past its capstone stay on it and reach nothing.
 Shipyard output no longer reads the tracks ([production.md](production.md)). The second ship row of each track (Ranger, Dreadnought, Ark) lies
 in row 9, past half the track.
 

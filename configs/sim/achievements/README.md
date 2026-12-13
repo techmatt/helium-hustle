@@ -4,7 +4,8 @@ One hands-free program set per achievement entry a program can target: saved pro
 play a career on their own from Act 2 (the benchmark: [docs/handsfree.md](../../../docs/handsfree.md)).
 They are examples to read: each file opens with what it does and why, and program variables
 (`NAME = value` header lines) name the numbers a set shares between tabs or is tuned on.
-Most start from the shipped set (`configs/sim/handsfree/`) and change what their entry needs.
+Most start from the shipped set as 328 left it (`configs/sim/handsfree/` before 331's
+retune), `iron_wall` and `lean_fleet` from 331's (332), and change what their entry needs.
 
 ```
 S=target/release/hh-sim.exe

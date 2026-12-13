@@ -9,7 +9,7 @@ import type { Store } from '../store';
 import { ShortNote, capText, shortText } from './common';
 import { RunGutter, skipReason } from './Gutter';
 import { LogicBody, OUTCOME_TEXT, ProgramLine, VariableLine, lineText } from './ProgramLogic';
-import { canIndent, capUnderNeed, depthOf, moveLines, removeLine, setIndent } from './programEdit';
+import { canIndent, depthOf, moveLines, removeLine, setIndent } from './programEdit';
 import { editProgram } from './programStore';
 import { tip, buttonTip } from './helpText';
 
@@ -125,7 +125,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
           if (e.op !== 'command' || varText !== null) {
             const why = outcome === 'failed' ? (p.shorts[i] ?? null) : null;
             // 340: a need over its resource's storage cap (waiting never meets it): amber.
-            const over = why ? capUnderNeed(why, v.resources) : null;
+            const over = why?.cap ?? null;
             // A note, an unparsed line (from the text editor) or an else never runs: no outcome.
             const kept = e.op === 'note' ? 'note-line' : e.op === 'unparsed' ? 'unparsed-line' : e.op === 'else' ? 'else-line' : '';
             const error = e.op === 'unparsed' ? (p.errors?.[i] ?? null) : null;

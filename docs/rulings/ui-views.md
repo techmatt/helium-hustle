@@ -106,7 +106,7 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   (297), three at most; a wave
   closes when its last scout is gone (destroyed or teleported away); the cheats menu's battle
   mock keeps its own panel.
-- **Flocks (Matt, Dec 11; 338; spec [ui/battle.md](../ui/battle.md), *The arrival's picture*;
+- **Flocks (Matt, Dec 11; 338; spec [ui/battle-view.md](../ui/battle-view.md), *The arrival's picture*;
   336's prototype approved).** The Space view draws arrival waves, scout fights and the fall's
   wave as flocks. Picket, Cutter, Hornet and Ranger fly as a flock of craft; Dreadnought,
   Carrier, Ark and Tender, the Scout, the Surveyor and the mothership as single ships; Drones
@@ -118,7 +118,7 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   against an organic cloud. **No idle drifting:** a flock with nothing in range closes at
   full speed or makes runs (rules may change for it if the strongest player's median first
   fall stays about where it was; 338's pace-until-contact moved it about a timeline earlier,
-  so the picture does it: [ui/battle.md](../ui/battle.md)). Between fights Earth's flocks hold a
+  so the picture does it: [ui/battle-view.md](../ui/battle-view.md)). Between fights Earth's flocks hold a
   slow orbit round Earth. **The scout fight stays staged**, labeled, the scout darting often
   and fast to new points away from the hunters (display only; the calendar's rules
   unchanged). **A wave plays at a fixed watchable speed** whatever the game speed, with

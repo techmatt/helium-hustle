@@ -13,7 +13,9 @@ excess production funding projects: [projects-ships.md](projects-ships.md).
 - No `run` scope (Matt, 246: every project lasts the timeline; run-long upgrades are
   research): a row naming it fails to load.
 - `timeline` (*global projects* to the player): in the career, kept across retirements, cleared at a
-  timeline's end unless a super timeline follows ([timeline.md](timeline.md)).
+  timeline's end unless a super timeline follows ([timeline.md](timeline.md)). Act 1 shares
+  timeline 1's book: a `timeline` project completed in Act 1 (the Telescope) still counts as
+  completed after the reveal, until timeline 1 ends.
 - `forever`: kept through every timeline end, progress and completions both (271: Fringe
   R9's "100 starting science" and R4's Bootstrap, each no longer offered once completed).
 

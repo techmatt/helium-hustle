@@ -412,7 +412,7 @@ fn unlocks_mean_fewer_starter_ships_and_more_types() {
         by
     };
     let starters = |by: &Counts| by.get("picket").copied().unwrap_or(0) + by.get("cutter").copied().unwrap_or(0);
-    // More types over the three seeds together (248: one seed's 7-9 ships can draw only two
+    // More types over the three seeds together (248: one seed's few ships can draw only two
     // of the unlocked four, as many types as the start's two).
     let (mut types_none, mut types_some) = (std::collections::BTreeSet::new(), std::collections::BTreeSet::new());
     let (mut starters_none, mut starters_some) = (0, 0);

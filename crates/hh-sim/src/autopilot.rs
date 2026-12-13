@@ -1,4 +1,4 @@
-//! The debug autopilot (an accelerator: docs/simulator.md, *Accelerators*): a
+//! The debug autopilot (an accelerator: docs/simulator-measuring.md, *Accelerators*): a
 //! sim player plays a career on from its current state, honestly, until a
 //! target is reached: the next milestone, the next main-quest step, or every
 //! milestone and main-quest step there is. Targets come from the data (the

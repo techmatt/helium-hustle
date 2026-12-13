@@ -149,14 +149,10 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
     let (mut base, mut began) = (Fx::ZERO, Fx::ZERO);
     for (i, kind) in s.ships.iter().enumerate() {
         *by_type.entry(kind.clone()).or_insert(0) += 1;
-        let u = battle::unit_strength(rules, kind);
         let full = battle::full_hull(rules, kind, cs);
-        let q = match s.hull.get(i) {
-            Some(&h) if full > Fx::ZERO => ratio(h, full).min(Fx::ONE).max(Fx::ZERO),
-            _ => Fx::ONE,
-        };
-        base += u;
-        began += u * q.root();
+        base += battle::unit_strength(rules, kind);
+        // (A ship with no recorded hull counts at full.)
+        began += crate::modules::scouts::strength_at_hull(rules, kind, s.hull.get(i).copied().unwrap_or(full), full);
     }
     let config_strength = rules.cfg.warships.combat_strength;
     let earth = EarthSide {

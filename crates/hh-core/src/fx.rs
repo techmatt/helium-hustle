@@ -228,6 +228,12 @@ impl Fx {
         Raw::try_from(div_floor(self.0 as Wide * o.0 as Wide, SCALE as Wide)).ok().map(Fx)
     }
 
+    /// `/` (same rounding), or `None` on overflow (345: a sim player dividing a saturated
+    /// rate). Panics on division by zero, as `/` does.
+    pub fn checked_div(self, o: Fx) -> Option<Fx> {
+        Raw::try_from(div_floor(self.0 as Wide * SCALE as Wide, o.0 as Wide)).ok().map(Fx)
+    }
+
     /// `+`, clamped to [`Fx::MAX`]/[`Fx::MIN`] instead of panicking: for an
     /// uncapped running total that a long game could push past the range.
     pub fn saturating_add(self, o: Fx) -> Fx {

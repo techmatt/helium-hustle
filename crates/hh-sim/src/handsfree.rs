@@ -41,9 +41,9 @@ use crate::{load_config, usage, Fail, BASELINE};
 pub const DIR: &str = "configs/sim/handsfree";
 
 pub const USAGE: &str = "\
-  hh-sim handsfree [--programs DIR] [--seed S | --seeds A,B,...] [--timelines N] [--threads T] [--quiet] [--trace]
+  hh-sim handsfree [--programs DIR] [--seed S | --seeds A,B,...] [--timelines N] [--threads T] [--quiet] [--trace | --trace-table]
                    [--old-start | --reference [--granted]] [--config PATH] [--without program_readings,bootstrap,introspect]
-                   [--stop-losing MEAN] [--vars NAME=V,...]
+                   [--stop-losing MEAN] [--vars NAME=V,...] [--knobs k=v,...] [--json]
                                                    the hands-free benchmark (294, 296; docs/handsfree.md): the programs in
                                                    DIR (default configs/sim/handsfree) play from Act 2's first run, owning
                                                    every programming unlock and the Cortex, until the mothership is
@@ -51,6 +51,7 @@ pub const USAGE: &str = "\
                                                    specialized in, the records, the fleet and the arrival, the growth
                                                    table, then the score (timelines to the win) and the programs' length;
                                                    --quiet: the growth table and score lines only; --trace: a line per run;
+                                                   --trace-table (345): a short row per run, under a header;
                                                    --old-start: 294's start (Programming and Conditional Logic only, the
                                                    rest earned, Bootstrap's lines by hand); --reference: the generalist
                                                    plays on with no hand-over (the yardstick); --granted: with the new
@@ -60,8 +61,12 @@ pub const USAGE: &str = "\
                                                    seeds' best possible mean score is above MEAN, the careers still
                                                    playing stop and those not begun are skipped, each named so;
                                                    --vars (328): the set's variables at these initial values (a
-                                                   loadout search's axes); each career's report lists the
-                                                   achievement entries earned after the hand-over
+                                                   loadout search's axes); --knobs (345): more of the
+                                                   generalist's knobs, for Act 1 and with --reference the
+                                                   player that plays on; --json (345): a JSON line a career
+                                                   (its falls as timelines --json writes them, score, entries;
+                                                   in a farm record beside the text); each career's report lists
+                                                   the achievement entries earned after the hand-over
 ";
 
 /// One saved program of the set: its name (the file's stem), lines and Cortex setup.
@@ -588,6 +593,9 @@ struct Watcher {
     done: Vec<Specialty>,
     /// `--trace`: each run's line as it ended, and the latest look at the running one.
     trace: Option<(Vec<String>, String)>,
+    /// `--trace-table` (345): each run's line is a short table row ([`run_row`]), with no
+    /// mid-run lines.
+    table: bool,
     /// `--reference`: no hand-over, the generalist plays on (the yardstick).
     reference: bool,
     /// `--old-start`: 294's hand-over (Programming and Conditional Logic only).
@@ -681,14 +689,15 @@ fn rank_letters(ranks: &std::collections::BTreeMap<String, i64>, skip_zero: bool
 }
 
 /// A run as it stands (`--trace`): its timeline, number and day, credits and science on hand,
-/// credits earned, science made this run, Earth Tech sent, the buildings owned and the projects done.
+/// credits earned, science made this run, Earth Tech made (the timeline's total, then the run's
+/// own funnel output, which Hands Off the Lab counts), the buildings owned and the projects done.
 fn run_line(r: &Rules, g: &hh_core::GameState) -> String {
     let tl = g.saga.timeline.as_ref();
     let mut owned: Vec<String> =
         g.run.buildings.iter().filter(|(_, h)| h.owned > 0).map(|(id, h)| format!("{id} {}", h.owned)).collect();
     owned.sort();
     format!(
-        "t{} run {} day {} (calendar day {}): credits {} (earned {}), science {} (made {}), ET made {}, research {}, boredom {}, energy {}, regolith {}, He-3 {}, N rank {} (score {}), alert {}%, launches {}, ships {}, rows in{}+sp{}, processors {}, Insight {}, talents {}, AEGIS paid {} | {}",
+        "t{} run {} day {} (calendar day {}): credits {} (earned {}), science {} (made {}), ET made {} (run {}), research {}, boredom {}, energy {}, regolith {}, He-3 {}, N rank {} (score {}), alert {}%, launches {} (run's shipments {}), ships {}, rows in{}+sp{}, processors {}, Insight {}, talents {}, AEGIS paid {} | {}",
         tl.map_or(0, |t| t.number),
         g.career.run_number,
         g.run.day,
@@ -698,6 +707,7 @@ fn run_line(r: &Rules, g: &hh_core::GameState) -> String {
         g.amount("science").floor_int(),
         g.run.stats.produced.get("science").map_or(0, |x| x.floor_int()),
         tl.map_or(0, |t| t.earth_tech_made.floor_int()),
+        g.run.stats.produced.get("earth_tech_points").map_or(0, |x| x.floor_int()),
         g.run.research.iter().map(|x| x.as_str()).collect::<Vec<_>>().join("+"),
         g.amount("boredom").floor_int(),
         g.amount("energy").floor_int(),
@@ -707,6 +717,7 @@ fn run_line(r: &Rules, g: &hh_core::GameState) -> String {
         hh_core::modules::ideology::score(g, "nationalist").floor_int(),
         tl.map_or(0, |t| (hh_core::modules::scouts::fill(r, &t.swarm) * Fx::from_int(100)).floor_int()),
         tl.map_or(0, |t| t.launches.floor_int()),
+        g.run.stats.shipments,
         tl.map_or(0, |t| t.swarm.ships.len()),
         hh_core::modules::earth_tech::rows_reached(g, "industry"),
         hh_core::modules::earth_tech::rows_reached(g, "space"),
@@ -715,6 +726,33 @@ fn run_line(r: &Rules, g: &hh_core::GameState) -> String {
         hh_core::modules::cortex::spent(&g.career.cortex),
         aegis_paid(g),
         owned.join(", ")
+    )
+}
+
+/// (345) `--trace-table`'s header, and a run as one short row: timeline, run and day, credits
+/// earned, Earth Tech made (the timeline's, then the run's), the Nationalist rank, alert,
+/// launches (the timeline's) and shipments (the run's), ships, the Industry and Aerospace
+/// rows, Insight.
+pub const ROW_HEAD: &str = "  t  run   day   earned   ET tl/run      N  alert  launches  shipments  ships  rows in+sp  Insight";
+
+fn run_row(r: &Rules, g: &hh_core::GameState) -> String {
+    let tl = g.saga.timeline.as_ref();
+    format!(
+        "{:>3} {:>4} {:>5} {:>8} {:>7}/{:<6} {:>2} {:>5}% {:>9} {:>10} {:>6} {:>7}+{:<3} {:>8}",
+        tl.map_or(0, |t| t.number),
+        g.career.run_number,
+        g.run.day,
+        g.run.stats.credits_earned.floor_int(),
+        tl.map_or(0, |t| t.earth_tech_made.floor_int()),
+        g.run.stats.produced.get("earth_tech_points").map_or(0, |x| x.floor_int()),
+        hh_core::modules::ideology::rank(r, g, "nationalist"),
+        tl.map_or(0, |t| (hh_core::modules::scouts::fill(r, &t.swarm) * Fx::from_int(100)).floor_int()),
+        tl.map_or(0, |t| t.launches.floor_int()),
+        g.run.stats.shipments,
+        tl.map_or(0, |t| t.swarm.ships.len()),
+        hh_core::modules::earth_tech::rows_reached(g, "industry"),
+        hh_core::modules::earth_tech::rows_reached(g, "space"),
+        g.amount("insight").floor_int(),
     )
 }
 
@@ -748,9 +786,7 @@ impl Watcher {
         }
         Ok(())
     }
-}
 
-impl Watcher {
     /// (328) The entries earned so far (each when first seen) and each entry's best
     /// standing while it can still be earned. Read before each tick and once after the
     /// last, so the state a tick leaves is seen; a retirement inside a tick swaps the run
@@ -829,8 +865,10 @@ impl Watch for Watcher {
         }
         if let Some(tr) = self.trace.as_mut().filter(|_| on) {
             if s.state.tick.is_multiple_of(10) {
-                tr.1 = run_line(&s.rules, &s.state);
+                tr.1 = if self.table { run_row(&s.rules, &s.state) } else { run_line(&s.rules, &s.state) };
             }
+        }
+        if let Some(tr) = self.trace.as_mut().filter(|_| on && !self.table) {
             if s.state.run.day == 300 {
                 // Mid-run: the lines locked now, and why (what walls a run in).
                 let g = &s.state;
@@ -910,6 +948,8 @@ pub struct Result1 {
     pub bootstrap: Option<(u32, u32)>,
     /// `--trace`: each run's line.
     pub runs: Vec<String>,
+    /// `--trace-table` (345): `runs` are table rows.
+    pub table: bool,
     pub ticks: u64,
     pub wall_s: f64,
     /// `--stop-losing` cut it short (or it never began).
@@ -923,7 +963,24 @@ pub struct Result1 {
     pub bests: Vec<String>,
 }
 
+/// (345) `--json`: a career's falls as `timelines --json` writes them (each wave's ratio and
+/// Earth's strength, the fleet, the records), its score and the entries: what the text's
+/// regex readers dug out of `report`.
+#[derive(Debug, serde::Serialize)]
+pub struct CareerJson<'a> {
+    pub seed: u64,
+    pub score: u32,
+    pub falls: &'a [Fall],
+    pub achievements: &'a [String],
+    pub bests: &'a [String],
+}
+
 impl Result1 {
+    /// (345) The career as `--json` writes it, `score` the read's.
+    pub fn json(&self, score: u32) -> CareerJson<'_> {
+        CareerJson { seed: self.seed, score, falls: &self.falls, achievements: &self.achievements, bests: &self.bests }
+    }
+
     /// The timeline the mothership was destroyed in (counted from the hand-over's), if any.
     pub fn won(&self) -> Option<u32> {
         self.falls.iter().find(|f| f.end.outcome == "won").map(|f| f.end.number)
@@ -949,6 +1006,8 @@ pub struct Opts {
     pub max_ticks: u64,
     /// `--trace`: a line per run.
     pub trace: bool,
+    /// `--trace-table` (345): with `trace`, each run as a short row.
+    pub table: bool,
     /// `--reference`: the generalist plays on.
     pub reference: bool,
     pub start: Start,
@@ -956,12 +1015,15 @@ pub struct Opts {
     pub without: Vec<String>,
     /// `--stop-losing`: the shared bar (none: every career plays out).
     pub stop_losing: Option<Arc<StopLosing>>,
+    /// `--knobs` (345): more of the generalist's knobs, for the Act 1 player and, with
+    /// `--reference`, the one that plays on (empty: none).
+    pub knobs: String,
 }
 
 /// Plays one career: the generalist to Act 2, then the set, through `want` timelines or the
 /// first win.
 pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Result<Result1, String> {
-    let Opts { want, max_ticks, trace, reference, start, ref without, ref stop_losing } = *o;
+    let Opts { want, max_ticks, trace, table, reference, start, ref without, ref stop_losing, ref knobs } = *o;
     #[cfg(not(target_arch = "wasm32"))]
     let clock = std::time::Instant::now();
     let mut s = Session::new(config, seed, None)?;
@@ -975,6 +1037,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
             start: None,
             bootstrap: None,
             runs: Vec::new(),
+            table,
             ticks: 0,
             wall_s: 0.0,
             stopped: true,
@@ -983,8 +1046,10 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         });
     }
     let handed = Arc::new(AtomicBool::new(false));
+    let mut spec = agents::skilled(None);
+    agents::add_knobs(&mut spec, knobs);
     let mut agent = HandsFree {
-        generalist: agents::build(&agents::skilled(None), seed)?,
+        generalist: agents::build(&spec, seed)?,
         startup: set.programs[0].name.clone(),
         handed: handed.clone(),
         loaded: None,
@@ -1002,6 +1067,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         now: Specialty::default(),
         done: Vec::new(),
         trace: trace.then(Default::default),
+        table,
         reference,
         old_start: start == Start::Old,
         granted_reference: start == Start::Granted,
@@ -1031,6 +1097,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         start: w.start,
         bootstrap: w.bootstrap,
         runs: w.trace.map(|t| t.0).unwrap_or_default(),
+        table,
         ticks: s.state.tick,
         wall_s,
         stopped: w.stopped,
@@ -1081,6 +1148,9 @@ pub fn report(r: &Rules, c: &Result1, set: Option<&Set>, quiet: bool, timed: boo
             c.ticks,
             c.bootstrap.map_or("never".to_string(), |(tl, run)| format!("from timeline {tl}, run {run}"))
         );
+        if c.table && !c.runs.is_empty() {
+            let _ = writeln!(t, "{ROW_HEAD}");
+        }
         for l in &c.runs {
             let _ = writeln!(t, "  {l}");
         }
@@ -1252,6 +1322,8 @@ pub struct Read {
     pub threads: usize,
     pub threads_given: bool,
     pub quiet: bool,
+    /// `--json` (345): a JSON line a career (`CareerJson`); in a farm record, beside the text.
+    pub json: bool,
     pub set: Set,
     pub config: hh_core::Config,
     pub rules: Rules,
@@ -1293,6 +1365,11 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             continue;
         }
         scores.push(r.score(&c));
+        if r.json {
+            t.push_str(&serde_json::to_string(&c.json(r.score(&c))).expect("a career serializes"));
+            t.push('\n');
+            continue;
+        }
         t.push_str(&report(&r.rules, &c, r.shown_set(), r.quiet, true));
     }
     if let Some(x) = opts.stop_losing.as_ref().filter(|x| x.stopped()) {
@@ -1306,7 +1383,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         );
         return Ok(t);
     }
-    if seeds.len() > 1 {
+    if seeds.len() > 1 && !r.json {
         t.push_str(&mean_line(&scores, want + 1, &r.length()));
     }
     Ok(t)
@@ -1315,6 +1392,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
 /// `handsfree`'s options, the set and config loaded; `None` for `help`.
 pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     let (mut seeds, mut want, mut threads, mut quiet, mut trace) = (vec![1u64], 20u32, 1usize, false, false);
+    let (mut json, mut table) = (false, false);
     let (mut seeds_given, mut threads_given) = (false, false);
     let (mut reference, mut old_start, mut granted) = (false, false, false);
     let mut config_path = BASELINE.to_string();
@@ -1322,6 +1400,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     let mut vars: Vec<(String, Fx)> = Vec::new();
     let mut stop_bar: Option<f64> = None;
     let mut dir = DIR.to_string();
+    let mut knobs = String::new();
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
@@ -1339,11 +1418,14 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
             "--threads" => (threads, threads_given) = (num(&val()?)?.max(1) as usize, true),
             "--programs" => dir = val()?,
             "--quiet" => quiet = true,
+            "--json" => json = true,
             "--trace" => trace = true,
+            "--trace-table" => (trace, table) = (true, true),
             "--reference" => reference = true,
             "--old-start" => old_start = true,
             "--granted" => granted = true,
             "--config" => config_path = val()?,
+            "--knobs" => knobs = val()?,
             "--without" => without = val()?.split(',').map(|s| s.trim().to_string()).collect(),
             // 328: a loadout search's axes: the set's variables at other initial values.
             "--vars" => {
@@ -1397,8 +1479,8 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     let config = load_config(&config_path)?;
     let rules = Rules::new(&config).map_err(Fail::Check)?;
     let stop_losing = stop_bar.map(|bar| Arc::new(StopLosing::new(bar, &seeds)));
-    let opts = Opts { want, max_ticks: 4_000_000, trace, reference, start, without, stop_losing };
-    Ok(Some(Read { seeds, seeds_given, threads, threads_given, quiet, set, config, rules, opts }))
+    let opts = Opts { want, max_ticks: 4_000_000, trace, table, reference, start, without, stop_losing, knobs };
+    Ok(Some(Read { seeds, seeds_given, threads, threads_given, quiet, json, set, config, rules, opts }))
 }
 
 /// A standing for the `bests:` line: whole numbers bare, others to two places.

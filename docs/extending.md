@@ -71,7 +71,7 @@ list), the web
 `modules/programs.rs` (`check_line`, `Block` if it opens or joins a block, `locked`),
 `programs/interpreter.rs` (`step`),
 `program_text.rs` (`op_text`, `parse_op`), the web `Op` (`engine.ts`), `ui/ProgramLogic.tsx`
-(`lineText`, `LogicBody`, `AddLogic`), `ui/ProgramLines.tsx`'s row (both the right column and
+(`lineText`, `LogicBody`), `ui/AddLogic.tsx`, `ui/ProgramLines.tsx`'s row (both the right column and
 the Programs view's Blocks mode), `ui/programEdit.ts` (the block shape, with its
 checks in `web/scripts/unit.mjs`, whose `lines()` helper writes the kinds it knows), the run
 gutter (`ui/Gutter.tsx` `entryStatus`, and its `if`/`while` test before `store.ts`'s

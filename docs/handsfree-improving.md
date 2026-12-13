@@ -1,0 +1,82 @@
+# Improving the hands-free programs
+
+How to read and improve the [hands-free benchmark](handsfree.md)'s program set
+(`configs/sim/handsfree/`): what `hh-sim handsfree --trace` prints, and the lessons from the
+passes so far. Split from [handsfree.md](handsfree.md) in 345.
+
+## Method and `--trace`
+
+Structure first, then numbers. Explore with `--timelines 8` and three seeds (a wave-1
+difference under ~0.05 is noise; the fleet is often bimodal by seed, so read all six of a
+drop-one), confirm on fresh seeds. `--trace` prints the following:
+
+- **A line per run:** credits on hand and earned, science, Earth Tech made (the timeline's,
+  then the run's own, which Hands Off the Lab counts), research done,
+  boredom, energy, regolith, He-3, the Nationalist rank and score, the alert fill, the
+  timeline's launches (each weighted by its fill, so a full pad is one:
+  [rules/shipments.md](rules/shipments.md)), the run's shipments and ships, the Industry and
+  Aerospace rows, the buildings owned, processors, Insight, talents taken and AEGIS paid.
+  `--trace-table` prints a short row a run instead (no mid-run lines): a timeline's shape at a
+  glance, no parser.
+- **The same line at run days 100, 300 and 600.** Day 300 also lists the research done and
+  every locked line with its reason.
+- **Each tab's lines at run day 600** with what each did that day, what it was short of, and
+  how many processors run. This is where a stall shows: a Data Center unpaid, a line
+  failing every pass.
+
+Lessons from 294's and 296's passes, all still true of the rules:
+
+- **Processors first.** With the new start, the Cortex's free point buys `logic-root`
+  (its extra processors): a set without it collapses to one processor and ~0-900 credits a run.
+  A run start puts every processor on Program A, so the hypervisor sets A to 1 before
+  giving the earner the rest.
+- **Steps are the economy.** Every line costs a step, done or not. Earn first while nothing
+  is affordable (311: `while credits < 3000`, where 296 used `if` with a big repeat) in a tab
+  of its own.
+- **Artificial Cognition's completion opens the fleet (317).** The new start grants the
+  project's unlocks but does not complete it, and only its completion opens Feed the Yards,
+  Earth's Armada, the Ships group and AEGIS: from 299 to 317 the set never reached them.
+  `fund artificial_cognition all` in timeline 1 opens them for the career.
+- **Warships from spare credits (317):** Cutters (wave 2's counter) funded past a reserve
+  of credits; with no reserve, or a low one, the economy starves (no propellant, no launches).
+- **Ship from the start (317):** since 310 a He-3 pad, loaded and launched by its own
+  one-processor tab, out-earns the fading compute.
+- **Earth Tech is the fleet (331).** Research is wiped at every retirement, and past the
+  Dome's blueprints `research cheapest` buys rows a set never uses: `send science 100%` from
+  run day 800, with 5-7 Proving Grounds a run, made three times the Earth Tech, and
+  Industry's capstone (shipyard output ×1.5) came about 2160 where it never had.
+- **Focus:** Industry to its capstone, then Aerospace (331). No line reads a track's rows,
+  so the turn is by run number, and it is a cliff: a run early and Industry never finishes
+  (no career of 48 won), a run late cost a timeline.
+- **A flag between tabs (331):** `research cheapest` in one tab takes the science a named
+  `research` in another is gathering (cheaper rows keep it under the dearer one's price).
+  The earner sets `CLIMBED` once its climb is done; the economy's line waits for it.
+- **Insight early:** the earner's Introspect (296: `10x` a pass, 5 or 20 cost fleet; 311:
+  `while credits >= 3000`, the same score) gives
+  timeline 1 the Insight record whose 0.2 carry pays timeline 2's points. A separate
+  Introspect tab works as well if it gets 4 processors in timeline 1; the same turn in
+  timeline 2 pushed the win to timeline 3.
+- **Less is more:** 294's extras (separate AEGIS and Introspect tabs, the opening titanium
+  and ice buys) cost nothing to drop; its Funds and science funnel came back (328: rank 3
+  fills Alert; 331). Removals are not additive, so confirm a combination on six seeds.
+- **The Cortex setup's order matters:** moving `vigilance-nationalist` from third, or
+  reaching for the branch tips (`logic-x`, `vigilance-x`, `logistics-x`), halved the
+  arrival fleet.
+- **Research in order:** no line reads whether a research is done, so a later one waits
+  for a stock its forerunner would have spent.
+- **Energy spirals.** A Data Center short of energy stops its processor; gate consumers on
+  `energy per day`. 328's sets found more: selling compute and Introspect hold energy at 0
+  early in a run, so a Smelter's 25 energy or the next panel never comes (the shipped set
+  sits there in timeline 1's runs 2-3); Proving Grounds draw 3 a day each, and their land
+  past ~120 owned brings ATLAS's grid drain; a buy priced over its resource's cap (titanium
+  20, propellant 30 before Depots) is refused, so a threshold above a cap never fires.
+  Programs are paid before building upkeep: a tab that Introspects or Dreams every pass
+  leaves refineries and Data Centers unpaid.
+- **Run length is the big lever** for most entries: the `endless_run` set's calm tab (Dream
+  and Humanists on extra Data Centers' processors, Serenity Cortex nodes) gives runs of
+  4,000-6,600 days, which carried Freight Line, Railgun and Hands Off the Lab.
+- **A locked `while` body stalls its tab** (its research not done): such loops go in a tab
+  whose stall costs nothing. A new Data Center's processor starts unassigned (`assign
+  processors N all`).
+- **Judge by the fleet, not the ratio:** the battle's ratio moves ±0.3 a timeline with
+  intel and the draws; the mean fleet at the arrival moves far less.

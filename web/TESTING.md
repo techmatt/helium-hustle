@@ -95,6 +95,9 @@ A story modal refuses every action and speed until read: `readStory()` reads one
   the Telescope's, its quests are completed by cheat until the Telescope's ends the run); `toFirstContact({ onRetire })` jumps to 2160 with one hand retirement from
   2153; `clearModals({ until, on })` clicks away popups, scenes, summaries and the
   arrival's battle (`on`: a hook per screen, qa's captures). qa's Act 2 phase uses all four.
+  A scenario's top-level `projects` are completed, not opened (docs/scenarios.md); a project
+  the first retirement opens (the Blueprint Archive, Foundation Grant) is fundable only once
+  a run has retired, as in every state `toAct2()` reaches.
 - **Act 2 with ideology ranks** (no cheat sets them): `toAct2`, then patch `run.ideology`
   scores in the save (below) and reload (237's `check.mjs`).
 - **The Space screen's card dropdowns** are `<details data-testid="space-more-<id>">`: a

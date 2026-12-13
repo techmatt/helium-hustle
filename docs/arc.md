@@ -90,58 +90,8 @@ aren't built yet):
 
 ## Act 2: the arrival (phase 1 built, draft)
 
-Act 2 starts when the Telescope (1.7) is finished, on a fresh base: Act 1's run retires at
-once. Its story beats are in
-[storyline.md](storyline.md); phase 1 (216) builds the loop's spine, and the beats with no
-mechanic yet are unbuilt.
-
-**The calendar** ([rules/timeline.md](rules/timeline.md)). Finishing the Telescope starts
-it: timeline 1 runs from 2120 (Act 1, uncounted, spans 2100 to 2120), every later timeline
-from 2100. A day is a tick and each retirement's gap moves it five years (placeholder). The
-swarm arrives on a fixed date, the first day of 2200, the same every timeline: nothing
-pushes it. Nothing counts before the Telescope, so a player who never finishes it never
-reaches a timeline's end; the discovery is career-long, so every later timeline runs its
-calendar whether or not the Telescope (which a timeline's end takes) is rebuilt. From 2160
-the swarm's scouts come in waves and Earth builds warships to hunt them, its types
-opened by Earth Tech. At the arrival the battle comes in three waves a year apart
-([rules/arrival.md](rules/arrival.md); placeholders): Earth falls when its fleet is wiped out
-(the temporal reset, after which the timeline records pass down), and the mothership in the
-third wave destroyed ends the timeline too, the next one in Act 3 (Matt, message 7409).
-
-**The main quest line holds only what the player must achieve** (Matt, Dec 5; 258;
-[rulings/act2.md](rulings/act2.md)): beats that come with time (the countdown, scouts, the
-arrival, Dr. Quinn's scenes) are scenes and banners, never quests. The Countdown is Act 2's
-objective modal (its text has no date; the date is a UI line under it); the arrival's Drones
-text is a modal beat in 2199 (timeline 1). Fleet strength is an estimate
-([rules/arrival.md](rules/arrival.md), *Fleet strength*).
-
-| Quest (id) | Condition | Opens | Status |
-|---|---|---|---|
-| 2.1 The Lunar Frontier `qexperiments_service` | a Proving Grounds (its research, about 250 science) | (Earth Tech runs from Act 2's start: [rules/earth_tech.md](rules/earth_tech.md)) | draft |
-| 2.2 Artificial Cognition `qartificial_cognition` | the Artificial Cognition global project (an economic goal, about 2.5 Telescopes; opened by Earth Tech's Society R1 since 289, R2 from 271) | for good: Introspect, Insight and the Cortex ([rules/cortex.md](rules/cortex.md)); the project returns every timeline, +25% Insight while built | draft |
-| 2.3 Feed the Yards `qfeed_the_yards` (299) | 50 full pads launched in one timeline (earlier launches count) | for good: launches raise shipyard output | draft |
-| 2.4 Earth's Armada `qearths_armada` | Earth's fleet strength at wave 1's (at today's intel; an even fight, 281) | the Ships group (player-built warships, [rules/projects-ships.md](rules/projects-ships.md)) | draft |
-| 2.5 First Encounter `qfirst_encounter` | wave 1 beaten (timeline 1's fall is certain, so a later timeline's goal); met early, it skips Armada silently | | draft |
-| 2.6 Silence the Resonator `qsilenced` | destroy the mothership (`battle_won`: a timeline ended `won`, the Act 2 ending scene) | Act 3, from the next timeline | draft |
-| 2.a Full cluster `qfull_cluster` (side, beside 2.1 on flag `act2`) | 12 research items bought in one run (Matt) | for good: every run starts with some Science | draft |
-| 2.b Friends Everywhere `qthree_voices` (side, beside 2.1 on flag `act2`) | career-best rank 5 on each axis, in any runs | for good: ideology decays slower in the retirement gap (`ideology_half_life_mult`) | draft |
-| 2.c Know Thyself `qknow_thyself` (side, after 2.2) | 3 talent points spent | for good: one more talent point | draft |
-| 2.d A Ship of Your Own `qship_of_your_own` (side, beside 2.4) | one Ships project completed | once: a second ship of that class | draft |
-
-**Act 2's first run opens** (288, what Act 1 no longer has): the first retirement's
-`first_retirement` (flag `retired`): the Retirement panel (voluntary retirement), Blueprint
-Archive, Foundation Grant and Conditional Logic, and Daydreaming, the boredom research and
-Recreation Dome Blueprints (the Dome needs them) once each run's Lab is built; `act2_opened`
-(flag `act2`, once the calendar runs): the side quests 2.a and 2.b; Running on Fumes (309,
-by the boredom cap Act 2 has); and the three rank-5 ideology projects, together.
-
-The story's beats ([storyline.md](storyline.md)) as built: Pressure valve, Rules, not orders
-and Packing light are unbuilt (no boredom sink; the control program and compression ruled
-Act 3 or later). Know thyself is Artificial Cognition's project and 2.c. Scouts: from 2160
-([rules/scouts.md](rules/scouts.md)), First Contact's slides in timeline 1, a modal at every
-later wave. Drones: the arrival (2200, flag `swarm_arrived`), no retirement from then on.
-First fall: Dr. Quinn's scene, then the timeline summary. The mothership: wave 3, down 3
-vectors.
+The calendar, the main quest line (2.1-2.6) and side quests (2.a-2.d), what Act 2's first run
+opens and the story's beats as built: [arc-act2.md](arc-act2.md).
 
 ## Acts 3-5: unaligned with the design doc
 

@@ -24,9 +24,11 @@ export interface Save {
   speed: Speed;
   /** A run summary still open (Continue plays the new run at 1x). */
   summary?: LastRun | null;
-  /** A fall left open (216): its battle, story or timeline summary. */
-  fall?: import('./store').Fall | null;
-  /** An arrival wave's replay left open (232). */
+  /** A fall left open (216): its battle, story or timeline summary. Only its phase since
+   * 345 (the summary is the engine's `saga.last_end`, read again on load). */
+  fall?: Pick<import('./store').Fall, 'phase'> | null;
+  /** An arrival wave's replay left open (232), dropped on load if the engine no longer holds
+   * its fight. */
   wave?: import('./engine').WaveFight | null;
   /** What the summarized run started with (the summary's deltas). */
   summaryBase?: SummaryBase | null;

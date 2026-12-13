@@ -99,7 +99,7 @@ export interface SummaryBase {
 
 /** A fall (216) on screen: the battle at the arrival, then the fall's story pages, then the
  * timeline summary; the clock is held throughout. `summary` is the engine's
- * `saga.last_end` (kept in the save); the screen behind it is the fallen timeline's last day
+ * `saga.last_end` (the save keeps only the phase); the screen behind it is the fallen timeline's last day
  * (`backdrop`, set where `refresh` detects a fall). */
 export interface Fall {
   phase: 'battle' | 'story' | 'summary';
@@ -896,7 +896,7 @@ function currentSave(): Save {
     // held meanwhile), so a reload mid-chain shows its unread pages again.
     speed: clock.speed,
     summary: store.summary,
-    fall: store.fall,
+    fall: store.fall && { phase: store.fall.phase },
     wave: store.wave,
     summaryBase: store.summaryBase,
     backdrop: ((store.summary || store.fall || store.storyPages.length > 0) && backdropState) || null,
@@ -1095,7 +1095,7 @@ export function act(action: Action): boolean {
   if (held() || pilotBusy()) {
     // A debug button pressed under one used to do nothing, silently (124): say why.
     if (action.type === 'cheat' && !pilotRunning())
-      setNotice(`Cheat refused: close the ${store.summary ? 'run summary' : store.fall ? 'fall' : store.wave ? 'battle' : 'popup'} first.`);
+      setNotice(`Cheat refused: close the ${heldBy() ?? 'popup'} first.`);
     return false;
   }
   const run = store.view.run;
@@ -1200,10 +1200,18 @@ function clearSummary(): void {
   store.summaryBase = null;
 }
 
-/** Something holds the clock: a run summary, story page or fall open (an arrival wave's
- * battle doesn't, 338). */
+/** What holds the clock, as a refusal names it: a run summary, fall or story page open (an
+ * arrival wave's battle doesn't, 338); null when nothing does. */
+function heldBy(): string | null {
+  if (store.summary) return 'run summary';
+  if (store.fall) return 'fall';
+  if (store.storyPages.length > 0) return 'popup';
+  return null;
+}
+
+/** Something holds the clock (`heldBy`). */
 function held(): boolean {
-  return !!store.summary || store.storyPages.length > 0 || !!store.fall;
+  return heldBy() !== null;
 }
 
 /** The last story page was read: a fall goes on to its timeline summary; otherwise play on
@@ -1313,17 +1321,17 @@ export function setCheatsEnabled(on: boolean): void {
 /** Jumps ahead: a marked cheat action, then the days played as usual (stopping at a
  * retirement, not at a quest change: its modal shows after), so replay stays exact. */
 export function jumpAhead(days: number): void {
-  // A waiting popup or run summary holds the clock: the jump would play no days (and still
-  // be marked in the record), so it refuses and says why (115). The clock's due wall time
-  // settles first, as it may open one.
-  const held = () => {
-    if (!store.summary && store.storyPages.length === 0) return false;
-    setNotice(`Jump ahead refused: close the ${store.summary ? 'run summary' : 'popup'} first.`);
-    return true;
+  // A waiting popup, run summary or fall holds the clock: the jump would play no days (and
+  // still be marked in the record), so it refuses and says why (115). The clock's due wall
+  // time settles first, as it may open one.
+  const refused = () => {
+    const why = heldBy();
+    if (why) setNotice(`Jump ahead refused: close the ${why} first.`);
+    return why !== null;
   };
-  if (held()) return;
+  if (refused()) return;
   clock.wake();
-  if (held()) return;
+  if (refused()) return;
   if (!act({ type: 'cheat', cheat: { kind: 'jump_ahead', days } })) return;
   runTicks(days, false);
   // The wall time the jump took to compute is no play time.
@@ -1560,14 +1568,15 @@ export function start(): void {
       refresh(true);
       // A run summary left open is still open, and so is a fall.
       store.summary = s.summary ?? null;
-      store.fall = s.fall ?? null;
-      // A fall saved before 324 holds the summary's old shape (records as bare numbers, no
-      // waves): show the engine's summary of the same end instead.
-      if (store.fall && typeof store.fall.summary?.waves !== 'number') {
-        const now = store.view.saga.last_end;
-        store.fall = now ? { ...store.fall, summary: now } : null;
-      }
-      store.wave = s.wave ?? null;
+      // Only the fall's phase is saved: its summary is the engine's `saga.last_end`, read
+      // again (a save from before 345 carries a summary of its own, in whatever shape its
+      // build wrote, and it is ignored).
+      const end = store.view.saga.last_end;
+      const phase = s.fall?.phase;
+      store.fall = end && (phase === 'battle' || phase === 'story' || phase === 'summary') ? { phase, summary: end } : null;
+      // A wave's replay only if the engine still holds its fight.
+      const wave = s.wave ?? null;
+      store.wave = wave && (store.view.swarm?.battle.fights ?? []).some((f) => f.wave === wave.wave && f.day === wave.day) ? wave : null;
       if (store.fall) {
         clock.speed = 0;
         store.speed = 0;

@@ -61,7 +61,7 @@ arrival day is divided by its strength, `entangle_mult`; a super timeline's is
    waves, the first that day. Earth's fleet wiped out, **Earth falls**: the timeline ends
    `fell`. The mothership destroyed in the last wave, the timeline ends `won` (Matt,
    message 7409: a temporal reset all the same), and `battle_won` holds from then on.
-   The web app replays each wave in the battle view ([../ui/battle.md](../ui/battle.md))
+   The web app replays each wave in the battle view ([../ui/battle-view.md](../ui/battle-view.md))
    from its record; `hh-sim timelines` reports them.
 
 **A timeline ends** (the temporal reset; or a super timeline begins). The timeline goes to

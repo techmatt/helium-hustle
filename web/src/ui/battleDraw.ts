@@ -2,7 +2,7 @@
 // unit drawn is an engine unit, glided between ticks; each hit is drawn by its ability's
 // kind (flak tracers, a held laser, a railgun's flash, missiles in flight, a repair line);
 // each death bursts. Display only: no rule lives here (positions, hits and deaths all come
-// from hh-core's `Frame`). Spec: docs/ui/battle.md.
+// from hh-core's `Frame`). Spec: docs/ui/battle-view.md.
 
 import type { BattleFrame } from '../engine';
 import { DEFS, FIELD, LOOK, type AbilityKind, type Def } from './battleData';

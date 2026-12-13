@@ -83,6 +83,12 @@ function repeatOf(p: ProgramView, j: number, of: number): RepeatState {
   return { of, done: Math.min(rep.done, of), failed: rep.failed, bits: rep.first_fails, skipped: rep.skipped ?? 0, skips: rep.first_skips ?? 0 };
 }
 
+/** Program variable `name`'s current value as a count: whole, at least 0 (unknown: 0). */
+function varCount(v: View, name: string): number {
+  const x = Number(v.variables.find((x) => x.name === name)?.current ?? 0);
+  return Number.isFinite(x) ? Math.max(0, Math.floor(x)) : 0;
+}
+
 /** A line that never runs: a note, or an `else` (with ELSE_TITLE). */
 export function noteStatus(title: string = DOT_TITLE.note): LineStatus {
   return { dot: 'note', note: null, title, fired: null, repeat: null };
@@ -124,7 +130,10 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   const skipped = `skipped: ${skipReason(e)}`;
   const note = dot === 'failed' ? (short ? `failed: ${shortText(v, short, true)}` : 'failed') : outcome === 'skipped' ? skipped : null;
   const fired = e.op === 'if' || e.op === 'while' ? ifFired(program, j) : null;
-  const repeat = e.op === 'command' && e.count > 1 ? repeatOf(p, j, e.count) : null;
+  // A count a variable stands for is its value now, whole and at least 0, as the engine
+  // resolves it each time the line runs (328, `variables::count`).
+  const of = e.op !== 'command' ? 0 : e.var ? varCount(v, e.var) : e.count;
+  const repeat = e.op === 'command' && of > 1 ? repeatOf(p, j, of) : null;
   // Done (293: a verb whose goal already holds) reads apart from ran in its title; a false
   // if or while took its step (gray, as the lines it skipped, but not skipped itself).
   const title = note ?? (outcome === 'done' ? DONE_TITLE : outcome === 'false' ? FALSE_TITLE : DOT_TITLE[dot]);

@@ -9,6 +9,8 @@ players: [agents.md](agents.md); the targets: [principles.md](principles.md).
 moves it to `C:\Code\helium-hustle-control\.conductor\kept\helium-hustle\<name>\`, and no
 worktree or the main checkout has it afterwards. A write-up citing `out/keep/<name>/` means
 that folder; a script a later item must rerun belongs under `experiments/results/`, committed.
+Write each read's exact command lines to a `recipe.txt` beside its output in `out/<item>/`
+(319: recovering them after a context compaction cost a transcript grep).
 
 ## Grids and specs
 
@@ -91,6 +93,13 @@ medium the medium start (Blueprint Archive, Lunar Cartography, Foundation Grant 
 not only the read text, so a later item can replay it (`strategy read new --file F --key K`):
 `python experiments/results/207_telescope_10k_warm_start/keep_found.py SRC KEY DEST`.
 
+**Farm reads** (345): `python scripts/falls.py BASE.jsonl [ARM.jsonl ...]` reads `handsfree`
+text records and `timelines --json` records alike: each read's careers that fell the mothership
+(a timeline ending `won`), the first fall's median and mean (never = `--never`, default 9),
+Earth's ships and the player's own ships at it, own ships a timeline, and each arm's paired
+first fall against the first file with its SE; `--upto T` reads timelines 1-T, `--json` gives
+the rows.
+
 ## Costs and recipes
 
 What a read costs, and the recipes (tuning a sim player, past run 1, Act 2, ship cost
@@ -110,6 +119,9 @@ Lunar Cartography on 3172 alone). The quick read is the three tiers' careers sid
 `hh-sim experiment experiments/balance.json --agents skilled=SPEC,medium=SPEC,casual=SPEC
 --seeds 4 --retirements 3` (the specs: `agents::{skilled, medium, casual}`), about a second
 a career in release.
+
+**After a review fix to a tuned agent rule**, or any change that moves play after a search,
+rerun one tuning arm on the new code before the fresh read (330, 337).
 
 - **Main, or any commit:** `python scripts/baseline.py <rev>` extracts it (`git archive`, no
   worktree registered) to `out/baseline/<sha>/` (the 7-character short sha), builds its release `hh-sim` in its own

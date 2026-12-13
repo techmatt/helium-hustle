@@ -10,7 +10,9 @@ tripped check and `no warnings` when clean; always exits 0 (warnings never gate)
 Its output can run past a terminal tail (a balance line per missed target): write it to
 a file (`> out/<item>/warnings.txt`) and read that. After a Rust change it rebuilds the
 test lanes' hh-sim (no release build since 320; seconds after `cargo test-fast`) and the
-wasm before parity and balance: a cold wasm build takes minutes.
+wasm before parity and balance: a cold wasm build takes minutes. Once built, the balance
+check takes ~20 s on the lanes' build (320, idle box); `--no-parity --no-balance` builds and
+plays nothing.
 
 Checks:
 - parity: the golden game's fingerprint natively (`hh-sim golden`) and in wasm

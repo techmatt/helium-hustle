@@ -131,7 +131,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 - **The autopilot's every-step test (Matt, 042_1; 203_1; 206).** A fresh career on the
   autopilot meets every main quest through the ending and prints the side steps it missed
   (203_1); while it meets every step, it requires them all (206: the side driver,
-  [simulator.md](../simulator.md), *Accelerators*, plays side content; the autopilot's
+  [simulator-measuring.md](../simulator-measuring.md), *Accelerators*, plays side content; the autopilot's
   only, never a tier). A side step it stops reaching drops back to the printed list.
 - **The hands-free benchmark (Matt, 2026-12-07; 294; 296).** Saved programs played from
   Act 2's first run ([handsfree.md](../handsfree.md)). Since 296 (Matt, Dec 8) the start owns

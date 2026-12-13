@@ -32,7 +32,7 @@ the paired mean first mothership fall behind skilled's, never counted as timelin
 | Player | Gap it should keep | Revision 121 |
 |---|---|---|
 | medium | within a timeline of skilled | +1.25 (SE 0.64); 19 of 24 fall |
-| casual | some careers fall it by timeline 8 | never (0 of 24): one chain step a 110-day look, ~35k credits a timeline |
+| casual | some careers fall it by timeline 8 | never (0 of 24), structural: one purchase-chain step a 110-day look, ~35k credits a timeline |
 | hands-free | within a timeline of skilled | +1.62 (SE 0.60); 17 of 24 fall |
 | expert | an Act 1 player; its Act 2 is its own (Matt, #11467) | never (0 of 24): its Act 1 plan reused in Act 2 |
 | hands-off | its loadout plays whole runs (falls are not its measure: no ship line) | fixed runs ~1,310 days (were ~15) |

@@ -33,7 +33,7 @@ Bootstrap) is false. One reading per thing
 Process Telemetry ([research.md](research.md)) sets its career flag `program_readings` (278;
 it shows once quest 2.2 Artificial Cognition is completed, 289), then for good; an `if` using
 one before then is locked ([programs.md](programs.md), *Locked lines*). The set past Days
-since a purchase is a draft (290, [../rulings/programs.md](../rulings/programs.md)).
+since a purchase is a draft (290, [../rulings/programs-readings.md](../rulings/programs-readings.md)).
 
 | Reading | Reads | Refused for |
 |---|---|---|

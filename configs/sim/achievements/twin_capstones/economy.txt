@@ -1,4 +1,4 @@
-# Economy (Program A, one processor): the shipped set's power, mining chain and He-3 pad,
+# Economy (Program A, one processor): 328's shipped set's power, mining chain and He-3 pad,
 # then Earth Tech first. Proving Grounds (1 Earth Tech a day for 3 energy) are the cheapest
 # Earth Tech there is, so every run builds GROUNDS_MAX of them. Not more: each takes 8 land,
 # and past ~120 land owned ATLAS notices the run; his grid drain (up to 80% of the panels'

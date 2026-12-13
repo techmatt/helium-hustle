@@ -6,7 +6,7 @@
 # economy gives the shipper its processor at the opening's end.
 # Cortex: logic-root first (its processors and 2 science a day), then logistics-head (Head
 # start: 100 of every basic good each run, the titanium, circuits and regolith the opening
-# is priced in), then rhetoric-income's credit a day; the rest as the shipped set.
+# is priced in), then rhetoric-income's credit a day; the rest as 328's shipped set.
 @cortex logic-root, logistics-head, rhetoric-income, serenity-cap, vigilance-nationalist, logistics-steady, rhetoric-prices, rhetoric-cloud, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
 load cortex hypervisor
 focus industry

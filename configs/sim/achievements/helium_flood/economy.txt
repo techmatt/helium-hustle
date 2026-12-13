@@ -1,4 +1,4 @@
-# Economy (Program A, one processor): the shipped set's economy with PADS Launch Pads on
+# Economy (Program A, one processor): 328's shipped set's economy with PADS Launch Pads on
 # He-3 in place of one (the flood tab, C, loads and launches them together) and land
 # bought a plot sooner, since a pad takes 4. One Refinery's 1 He-3 a day is enough: the
 # stock sits at its cap most of a run, so the pad count is what limits a flood.
@@ -20,6 +20,6 @@ build recreation_dome up to 5
 build storage_depot up to 4
 if energy per day > 3 and run number < 8
   build proving_grounds up to 12
-# A Launch Pad takes 4 land (the shipped set kept 3 free, so a second pad could stall).
+# A Launch Pad takes 4 land (328's shipped set kept 3 free, so a second pad could stall).
 if free land < 4
   buy land

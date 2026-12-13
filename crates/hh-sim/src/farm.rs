@@ -34,6 +34,14 @@ struct Record<'a> {
     /// timelines --json: the career, its `wall_s` 0.
     #[serde(skip_serializing_if = "Option::is_none")]
     career: Option<timelines::Career>,
+    /// handsfree --json (345): the falls, as `timelines --json` writes them.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    falls: Option<&'a [timelines::Fall]>,
+    /// handsfree --json (345): the entries earned (`id t<T> r<R> d<D>`) and the bests.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    achievements: Option<&'a [String]>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    bests: Option<&'a [String]>,
 }
 
 /// A record as `--table` reads it (a `career` is left for the reader).
@@ -90,8 +98,18 @@ fn play(first: u64, count: u64, args: &[String], threads: usize) -> Result<Strin
             for c in played {
                 let mut c = c?;
                 c.wall_s = 0.0;
-                let mut rec =
-                    Record { seed: c.seed, cmd, text: None, score: None, cap: None, length: None, career: None };
+                let mut rec = Record {
+                    seed: c.seed,
+                    cmd,
+                    text: None,
+                    score: None,
+                    cap: None,
+                    length: None,
+                    career: None,
+                    falls: None,
+                    achievements: None,
+                    bests: None,
+                };
                 if r.json {
                     rec.career = Some(c);
                 } else {
@@ -121,6 +139,9 @@ fn play(first: u64, count: u64, args: &[String], threads: usize) -> Result<Strin
                     cap: Some(r.opts.want + 1),
                     length: Some(length.clone()),
                     career: None,
+                    falls: r.json.then_some(c.falls.as_slice()),
+                    achievements: r.json.then_some(c.achievements.as_slice()),
+                    bests: r.json.then_some(c.bests.as_slice()),
                 };
                 out.push_str(&line(&rec));
             }
@@ -316,6 +337,10 @@ mod tests {
                 cap: Some(9),
                 length: Some("length 3 lines (a 3)".into()),
                 career: None,
+                // (345) A `--json` record's fields beside the text: `--table` reads past them.
+                falls: Some(&[]),
+                achievements: Some(&[]),
+                bests: None,
             })
         };
         let text = format!("{}{}", rec(1, 2), rec(2, 9));

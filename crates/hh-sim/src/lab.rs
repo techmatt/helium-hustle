@@ -1,5 +1,5 @@
 //! The measuring commands: `ladder`, `experiment`, `compare`, `balance`, `trace`
-//! (with its state dump and line replay), `agents`, `speed` (docs/simulator.md).
+//! (with its state dump and line replay), `agents`, `speed` (docs/simulator-measuring.md).
 //! `lib.rs` dispatches these here (`lib.rs::run` dispatches every other command).
 
 use std::fmt::Write as _;
@@ -34,12 +34,22 @@ struct Grid {
     at: Option<u64>,
     /// `trace --economy`: one career's economy over time ([`economy_trace`]).
     economy: bool,
-    /// `trace --economy --run N`: only that run.
+    /// `trace --economy --run N`: only that run (of every timeline unless `--timeline`).
     run: Option<u32>,
+    /// `trace --economy --timeline T` (345): only timeline T (0: Act 1); the career plays on
+    /// whatever its retirements until T ends (or `--max-ticks`).
+    timeline: Option<u32>,
     /// `trace --economy --every D`: a sample every D days (default 50).
     every: Option<u64>,
     /// `trace --refusals`: the player's refused actions, counted ([`refusals_trace`]).
     refusals: bool,
+    /// `trace --player P` (345): the player `timelines --player P` plays (`live::spec`), in
+    /// place of `--agents`.
+    player: Option<String>,
+    /// `trace --knobs K` (345): more of the player's knobs (`agents::add_knobs`).
+    knobs: Option<String>,
+    /// `trace --seed S` (345): that one seed (`--first-seed S --seeds 1`).
+    seed: Option<u64>,
 }
 
 /// Players, comma-separated; a piece with `=` after a spec with knobs is
@@ -79,6 +89,7 @@ fn parse(args: &[String]) -> Result<Grid, Fail> {
             "--economy" => g.economy = true,
             "--refusals" => g.refusals = true,
             "--run" => g.run = Some(num::<u32>(a, val(a)?)?),
+            "--timeline" => g.timeline = Some(num::<u32>(a, val(a)?)?),
             "--every" => g.every = Some(num::<u64>(a, val(a)?)?.max(1)),
             "--agents" => g.agents = Some(agent_list(&val(a)?)),
             "--humans" => g.humans = Some(list(&val(a)?)),
@@ -93,6 +104,9 @@ fn parse(args: &[String]) -> Result<Grid, Fail> {
             "--config" => g.config = Some(val(a)?),
             "--config-b" => g.config_b = Some(val(a)?),
             "--set" => g.set.push(val(a)?),
+            "--player" => g.player = Some(val(a)?),
+            "--knobs" => g.knobs = Some(val(a)?),
+            "--seed" => g.seed = Some(num(a, val(a)?)?),
             s if s.starts_with("--") => return usage(format!("unknown option {s}")),
             s if g.spec.is_none() => g.spec = Some(s.to_string()),
             s => return usage(format!("unexpected argument {s:?}")),
@@ -110,6 +124,17 @@ impl Grid {
         let mut s = Spec::from_json(&read(path)?).map_err(|e| Fail::Usage(format!("{path}: {e}")))?;
         if let Some(v) = &self.agents {
             s.agents = v.clone();
+        }
+        if let Some(p) = &self.player {
+            s.agents = vec![crate::live::spec(p, "none").map_err(Fail::Usage)?];
+        }
+        if let Some(k) = &self.knobs {
+            for a in &mut s.agents {
+                crate::agents::add_knobs(a, k);
+            }
+        }
+        if let Some(v) = self.seed {
+            (s.first_seed, s.seeds) = (v, 1);
         }
         if let Some(v) = &self.humans {
             s.humans = v.clone();
@@ -151,8 +176,20 @@ impl Grid {
         if self.refusals && (self.economy || self.at.is_some() || self.lines || self.every.is_some()) {
             return usage("trace --refusals takes only --run of trace's options");
         }
+        if (self.player.is_some() || self.knobs.is_some() || self.seed.is_some()) && cmd != "trace" {
+            return usage("--player, --knobs and --seed are trace's (timelines and handsfree take their own)");
+        }
+        if self.player.is_some() && self.agents.is_some() {
+            return usage("trace: --player or --agents, not both");
+        }
+        if self.seed.is_some() && (self.first_seed.is_some() || self.seeds.is_some()) {
+            return usage("trace: --seed or --first-seed/--seeds, not both");
+        }
         if self.every.is_some() && !self.economy {
             return usage("--every is trace --economy's");
+        }
+        if self.timeline.is_some() && !self.economy {
+            return usage("--timeline is trace --economy's");
         }
         if self.run.is_some() && !self.economy && !self.refusals {
             return usage("--run is trace --economy's and --refusals'");
@@ -270,6 +307,7 @@ pub fn run(cmd: &str, args: &[String]) -> Result<String, Fail> {
                     s.retirements,
                     s.max_ticks,
                     g.run,
+                    g.timeline,
                     g.every.unwrap_or(50),
                 );
             }
@@ -604,16 +642,24 @@ fn economy_trace(
     retirements: u32,
     max_ticks: u64,
     run: Option<u32>,
+    timeline: Option<u32>,
     every: u64,
 ) -> Result<String, Fail> {
     use crate::agents::{self, Player};
     use std::collections::BTreeMap;
+    /// The timeline's number, 0 in Act 1 (no timeline yet).
+    fn tl_of(g: &hh_core::GameState) -> u32 {
+        g.saga.timeline.as_ref().map_or(0, |t| t.number)
+    }
     struct Econ {
         out: String,
         only: Option<u32>,
+        /// `--timeline`: only that timeline's runs (a run number restarts at 1 in each).
+        only_tl: Option<u32>,
         every: u64,
         retirements: u32,
         run: u32,
+        tl: u32,
         next: u64,
         owned: BTreeMap<String, u32>,
         done: usize,
@@ -623,13 +669,15 @@ fn economy_trace(
             let note = agent.note();
             let trade = p.state().run.stats.trade_credits;
             let tl = p.state().saga.timeline.as_ref().map(|t| format!(" (timeline {})", t.number));
+            let now_tl = tl_of(p.state());
             let v = p.view();
-            if v.run != self.run {
+            if v.run != self.run || now_tl != self.tl {
                 self.run = v.run;
+                self.tl = now_tl;
                 self.next = 0;
                 self.owned.clear();
                 self.done = 0;
-                if self.only.is_none_or(|r| r == v.run) {
+                if self.only.is_none_or(|r| r == v.run) && self.only_tl.is_none_or(|t| t == now_tl) {
                     let _ = writeln!(self.out, "\n## Run {}{}", v.run, tl.unwrap_or_default());
                 }
             }
@@ -645,7 +693,7 @@ fn economy_trace(
                 bought.push(format!("{} research", done - self.done));
             }
             self.done = done;
-            if self.only.is_some_and(|r| r != v.run) {
+            if self.only.is_some_and(|r| r != v.run) || self.only_tl.is_some_and(|t| t != now_tl) {
                 return;
             }
             if !bought.is_empty() {
@@ -707,7 +755,12 @@ fn economy_trace(
             }
         }
         fn done(&self, s: &Session) -> bool {
-            s.state.career.retirements >= self.retirements
+            // A fall resets the retirement count (`timeline::end_timeline`), so `--timeline`
+            // plays past it and stops once the next timeline has begun.
+            match self.only_tl {
+                Some(t) => tl_of(&s.state) > t,
+                None => s.state.career.retirements >= self.retirements,
+            }
         }
     }
     let mut s = Session::new(config, seed, scenario).map_err(Fail::Usage)?;
@@ -717,9 +770,11 @@ fn economy_trace(
             "{agent}, seed {seed}: bought lines carry the player's note at that look; samples every {every} days\n"
         ),
         only: run,
+        only_tl: timeline,
         every,
         retirements,
         run: 0,
+        tl: 0,
         next: 0,
         owned: BTreeMap::new(),
         done: 0,

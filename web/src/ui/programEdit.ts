@@ -6,7 +6,7 @@
 // Pure (type imports only), so scripts/unit.mjs runs them under Node; the store call that
 // sends an edit is in programStore.ts.
 
-import type { Clause, Entry, Fx, Reading } from '../engine';
+import type { Clause, Entry, Reading } from '../engine';
 
 /** A typed name of one of `names` (the program variables), any case: that name; else null. */
 export function variableNamed(text: string, names: string[]): string | null {
@@ -32,13 +32,6 @@ export function clauseModulo(c: Clause, text: string, names: string[]): Clause |
   if (named) return { ...c, modulo: 1, modulo_var: named };
   if (/^\d{1,6}$/.test(text) && Number(text) >= 1) return { ...c, modulo: Number(text), modulo_var: null };
   return null;
-}
-
-/** The storage cap a shortfall's need passes (the view's two figures, compared for the row's
- * note): the cap when the need is over it, so waiting never fills it; else null. */
-export function capUnderNeed(s: { resource: string; need: Fx }, resources: { id: string; cap: Fx | null }[]): Fx | null {
-  const cap = resources.find((r) => r.id === s.resource)?.cap ?? null;
-  return cap !== null && Number(s.need) > Number(cap) ? cap : null;
 }
 
 /** A line's depth: 0 at the top level. */

@@ -69,7 +69,7 @@ pub struct ShipType {
     pub cost: Fx,
     /// (319) Its worth in battle over what the strength estimate's `√(hull × fire)` reads
     /// (counters, reach, pairs and how it moves): the estimate's factor for the type,
-    /// measured (docs/rules/arrival.md, *Ship costs*) so a fleet's estimate predicts its
+    /// measured (docs/rules/arrival-fleets.md, *Ship costs*) so a fleet's estimate predicts its
     /// battle whatever its mix.
     pub worth: Fx,
     pub abilities: Vec<Ability>,

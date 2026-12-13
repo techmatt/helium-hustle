@@ -37,7 +37,10 @@ to strength, material-heavy classes cheaper in credits on purpose; × 3 again in
 each ship three times as strong, [arrival.md](arrival.md), *Scale*). The rows below are the
 content's; every cost the game charges is a row's times `projects.ship_price_mult` (327, Matt:
 one price per strength for every class, so Earth's yards build most of the fleet; 327 scaled
-Earth's shipyard output with it, 339 lowered it alone: [production.md](production.md)):
+Earth's shipyard output with it, 339 lowered it alone: [production.md](production.md)).
+These prices are independent of Earth's yard `cost` (production points, `configs/battle.json`:
+[arrival-fleets.md](arrival-fleets.md), *Ship costs*): one is the player's price, the other
+Earth's. The player's rows:
 
 | Class | Credits | Titanium | Circuits | He-3 |
 |---|---|---|---|---|

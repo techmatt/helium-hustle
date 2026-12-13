@@ -66,8 +66,8 @@ the row's name, the Text mode's note column, the Commands panel's Add button.
 In the narrow right column the slot keeps 3.5em on every row that can fail, and a longer
 reason gives way before the editors do, so they wrap the same whatever it says (341).
 
-**Over the cap.** When the need passes that resource's storage cap (the view's `need` and
-`cap`, compared for display: `programEdit.ts`, `capUnderNeed`), waiting never meets it: the
+**Over the cap.** When the need passes that resource's storage cap (the engine's judgment:
+the shortfall's `ShortView.cap`, set only then, 345), waiting never meets it: the
 slot reads "needs <icon> 30 · cap 20", the row is tinted amber instead of red, and the hover
 adds that the storage holds at most 20, so it needs more storage, not waiting.
 

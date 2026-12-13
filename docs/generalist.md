@@ -37,9 +37,8 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   draw and its pulse spread over a load count as use (starve nothing buys the good's makers
   and energy).
 - **Prices** (317): a pad good's price is what the engine pays for a unit launched now
-  (`shipments::pay`), read at every look (`pay=1`; `pay=0` the config's base values). A
-  credit command's step stays at its content credits (`fade=1` and `fade=2`, pricing or
-  ranking it at the engine's faded figure, read worse: 317's write-up).
+  (`shipments::pay`), read at every look. A credit command's step stays at its content
+  credits (pricing or ranking it at the engine's faded figure read worse: 317's write-up).
 - **Buy or make** (272): an input whose cheapest maker's next copy is worth more than
   `BUY_DAYS` of buying what it makes (the buy's credits plus a step of the credit command) is
   bought, not made: the main program buys its shortfall over the next days (the Ice
@@ -51,14 +50,13 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   revealed waited for good and held the funnel shut). Never Programming or Grid Recalibration (`NEVER_BUY`,
   289: it buys power plants by price and would pay the surcharge on each). While a rank is funded, no science is bought for research (idle credits still buy science
   for Earth Tech while the funnel is open; with `idle_ships`, on since 332, not while a
-  ship class is open). Measuring knobs, all off: `vigil` (330), `pg_first`, `space_run`
-  (331), `earn_to` (335; each field's note in the code says what it read).
+  ship class is open).
 - **Earth Tech** (272): each "Pick one" takes the table's part (289: Credits +5% at
   Electrochemistry, so no Fuel Cells; the Meditation Garden at its row); the tracks ticked are the
   first of the table's rows not yet reached (else the open passive track whose next row is
   nearest), but from timeline `industry` on Industry alone, the table's rows aside (330:
   shipyard output's track; 2 by default; past its capstone the first rule again, `fallback`,
-  on since 332: Aerospace), or from timeline
+  on since 332: Aerospace; points a ticked track gets past its capstone buy nothing), or from timeline
   `ships` on Industry and Aerospace (278; 0 by default); plus Fringe until its first row, Fringe
   Dividends (only what is sent grows it; 297: ticked always, it lost a timeline or two to
   the win). The funnel sends all science income to
@@ -67,14 +65,11 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   past run day `funnel_day`, 600 since 332) and no project objective owes science, and from
   timeline 2 none while the run's Proving Grounds Charter shows undone (`charter_wait`, 335); then
   credits past twice the target's and a reserve buy science, which goes to Earth too.
-  `fringe=1` (295, a measuring switch, off by default): First Results' Fringe Institute in
-  place of the table's pick, its project funded first (`cases::FRINGE_FOCUS`), Fringe the
-  only track ticked.
-  `telescope=N` (325; 6 by default since 326): when Act 2 rebuilds the Telescope. 6 weighs
-  it as a ship (`view::rebuild_strength`: the warships its Alert adds by the arrival, plus its
-  science as credits) and funds it in the ship's place while that worth a credit is at least
-  the best class's; 0 never; 1-5, 325's other timings, each lost fleet:
-  [325's write-up](../experiments/results/325_telescope_alert/README.md).
+  `telescope` (326; on by default, `telescope=6`; `telescope=0` never): Act 2 weighs the
+  Telescope's rebuild as a ship (`view::rebuild_strength`: the warships its Alert adds by the
+  arrival, plus its science as credits) and funds it in the ship's place while that worth a
+  credit is at least the best class's (325's other timings each lost fleet:
+  [325's write-up](../experiments/results/325_telescope_alert/README.md)).
 - **Plays the speculators' counters** (310; Act 2, Promote lines in Act 1 too once Trade
   Promotion is had; knobs `engines` and `promote`, each 1
   by default, 0 for 310's arms): once a market's pool has shown and a good ships, their
@@ -115,7 +110,11 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   Tech control. `act2_rank=N` (326) sets it (at 327's prices and Alert, 3 beat 5 by 1.3-1.8
   timelines and 0 by about 2: 327's and 330's write-ups).
 - **Projects:** the table's project while open (Fund waits) takes the excess, its credits
-  ahead of every building's; else the objective's, past what its target needs. **Its axis's
+  ahead of every building's; else the objective's, past what its target needs. A look holds
+  the target building's price and sets project rates from what is past it; in the day the
+  programs' buys and commands spend first and the projects drain from what they leave
+  ([rules/README.md](rules/README.md), *The day*). A later timeline's first run is a fresh
+  base that earns little early on, so a project funded from it takes runs (325). **Its axis's
   rank-5 project** (291: the Lunar Power Exchange, the AI Consciousness Act, the Universal
   Research Archive), in Act 2 once open and while the table's project is not, is funded the
   same way beside the objective's, from
@@ -136,7 +135,8 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   Tech sent) for `stale_days`; labs and Fund move those most looks, so boredom ends most runs.
 
 **Special cases** (`generalist/cases.rs`; it names no building, command or research
-elsewhere, the Mass Driver's id aside, which is hh-core's `shipments::MASS_DRIVER`; `hh-sim
+elsewhere, the Mass Driver's id aside, which is hh-core's `shipments::MASS_DRIVER`; `roles.rs`'s
+`the_sim_players_name_no_content` holds it to that; `hh-sim
 agents` prints the table, each row with its why; a `Never` row is not bought even as a maker
 (none left: 277 made 248's Fuel Cells a `Skip`, bought only as energy's maker); `Pick` and `TrackFirst` rows steer Earth Tech, 272). Rows copied from
 the expert (222) are behaviors, never its counts or days, and frozen: nothing regenerated per

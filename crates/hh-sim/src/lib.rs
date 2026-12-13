@@ -69,10 +69,12 @@ pub const USAGE: &str = "usage:
   hh-sim experiment SPEC.json [GRID]               any spec
   hh-sim compare [--config A] [--config-b B] [--set module.key=value]... [GRID]
   hh-sim balance [GRID]                            balance: lines for the judge's missed targets
-  hh-sim trace [GRID] [--lines | --at T | --economy [--run N] [--every D] | --refusals [--run N]]
+  hh-sim trace [GRID] [--player P] [--knobs K] [--seed S] [--lines | --at T | --economy [--run N] [--timeline T] [--every D] | --refusals [--run N]]
                                                    one career's actions and milestones (--lines: each day's program lines run;
                                                    --at T: the state at career tick T instead, what walls a run in;
                                                    --economy: stocks, rates and buildings every D days (default 50), each purchase with the player's note;
+                                                   --timeline T: only timeline T's runs (0: Act 1; a run number restarts in each timeline), played past
+                                                   the retirements until T ends: raise --max-ticks to reach it; --player P, --knobs K, --seed S: as timelines';
                                                    --refusals: the player's refused actions per run, counted by kind (locked, prerequisite_earlier_run, unaffordable, ...) and action;
                                                    --seeds S[,S...]: trace each seed named (not a count; not with --first-seed))
   hh-sim summarize GAMES.jsonl [--milestones F]    a read's games: each run, the milestones, the career at the end
@@ -102,7 +104,7 @@ pub const USAGE: &str = "usage:
   hh-sim generalist [--seeds N] [--first-seed S] [--runs N] [--max-ticks N] [--threads T] [--tiers skilled,medium,casual,expert] [--agent SPEC]
                                                    the generalist's readouts (221): per seed, the run and day of each Act 1 main quest; per tier, the seeds with the Telescope by run 5
   hh-sim accelerate [--seed S] [--config F] [--agent SPEC] [--boost P,R,B | --no-boost] [--target milestone|quest|end|current:QUEST]
-                    [--budget TICKS] [--save RECORD]   debug: a fresh career on the autopilot (docs/simulator.md, Accelerators)
+                    [--budget TICKS] [--save RECORD]   debug: a fresh career on the autopilot (docs/simulator-measuring.md, Accelerators)
 GRID: [SPEC.json] [--agents a,b] [--humans a,b] [--seeds N] [--first-seed S]
       [--retirements N] [--max-ticks N] [--config F] [--set module.key=value]... [--threads T]
       [--out DIR (ladder, experiment, compare)] [--human-models F] [--milestones F]

@@ -77,40 +77,17 @@ pub(super) fn shipping(aim: &Aim, act2: bool) -> bool {
     act2 || !(cases::rule(cases::Rule::NoExportForRankOrProject) && matches!(aim, Aim::Rank | Aim::Project(_)))
 }
 
-/// The share of the boredom cap (percent) from which a run is in its last days: a forced
-/// retirement is near, and what is on hand is lost with the run (strategy, 325).
-pub(super) const LAST_DAYS_PCT: i64 = 85;
-
-/// Whether the run is in its last days ([`LAST_DAYS_PCT`]).
-pub(super) fn last_days(v: &View) -> bool {
-    cap(v, "boredom").is_some_and(|c| amount(v, "boredom").mul_int(100) >= c.mul_int(LAST_DAYS_PCT))
-}
-
-/// Whether the [`cases::Case::Rebuild`] rows are funded first now, by the `telescope` knob
-/// (325): only in Act 2; 0 never, 1 all run, 2 from the timeline's second run (its first, on a
-/// fresh base at ~1 credit a day, grows), 3 in a run's last days ([`last_days`]), 5 all run
-/// but blocking neither ships nor Fund.
-pub(super) fn rebuild_now(v: &View, knob: u32) -> bool {
-    v.earth_tech.is_some()
-        && match knob {
-            1 | 5 => true,
-            2 => v.run > 1,
-            3 => last_days(v),
-            _ => false,
-        }
-}
-
-/// The table's project ([`cases::projects`]) that is open and not completed, if any; the
-/// [`cases::Case::Rebuild`] rows only when `rebuild` ([`rebuild_now`]).
-pub(super) fn table_project(v: &View, rebuild: bool) -> Option<&'static str> {
-    cases::projects(rebuild).find(|id| v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed))
+/// The table's project ([`cases::projects`]) that is open and not completed, if any; never a
+/// [`cases::Case::Rebuild`] row (those take a ship's place, [`ship_project`]).
+pub(super) fn table_project(v: &View) -> Option<&'static str> {
+    cases::projects().find(|id| v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed))
 }
 
 /// A Ships-group class within this share of the best value is as good a buy (319).
 const SHIP_VALUE_BAND: (i64, i64) = (4, 5);
 
-/// A class not yet built this timeline within this share of the best value comes first with
-/// `fleet` bit 2 (326; strategy).
+/// A class not yet built this timeline within this share of the best value comes first while
+/// the roster rule holds ([`ship_project`]'s `roster`; 326, strategy).
 const ROSTER_BAND: (i64, i64) = (1, 3);
 
 /// The open ship class most paid into (its costs paid at buy prices over its price), if any
@@ -145,18 +122,18 @@ pub(super) fn started_ship(v: &View) -> Option<&'static str> {
 /// built least this timeline, since a mix beats one type (238's counters). The first in
 /// screen order on a tie. Strategy, not a rule.
 ///
-/// `rebuild` (326, the `telescope=6` knob): a rebuild row's id with what it is worth, as
+/// `rebuild` (326, the `telescope` knob): a rebuild row's id with what it is worth, as
 /// battle strength (its Alert's Earth ships, [`rebuild_strength`]) plus credits (its science
 /// ×1.1, [`rebuild_credits`]), the credits at the best class's strength per price. Its value
 /// per price of what it still needs, at least the best class's, takes the ship's place, also
 /// before any class is open, against the best class's figure then (the Ships group's rows
 /// show, locked).
 ///
-/// `fleet` bit 2 (326): a class not built this timeline within [`ROSTER_BAND`] of the best
+/// `roster` (326): a class not built this timeline within [`ROSTER_BAND`] of the best
 /// comes first (the best of those), so every class Earth builds gets one (Full Roster, 321)
 /// and the fleet mixes. (Pricing a cost the run makes at [`MADE_SHARE`], as a building's
 /// is, fell the mothership in 2 careers of 24 against 22: 326's read.)
-pub(super) fn ship_project(v: &View, rebuild: Option<(&'static str, Fx, Fx)>, fleet: u32) -> Option<&'static str> {
+pub(super) fn ship_project(v: &View, rebuild: Option<(&'static str, Fx, Fx)>, roster: bool) -> Option<&'static str> {
     let unit = unit_price;
     let price = |x: &hh_core::view::ProjectView| {
         x.costs.iter().fold(Fx::ZERO, |a, (r, n)| a + if r == "credits" { *n } else { *n * unit(r) })
@@ -193,7 +170,7 @@ pub(super) fn ship_project(v: &View, rebuild: Option<(&'static str, Fx, Fx)>, fl
         }
     }
     let best = open.iter().map(|o| o.0).max()?;
-    if fleet & 2 != 0 {
+    if roster {
         let floor = best.mul_ratio(ROSTER_BAND.0, ROSTER_BAND.1);
         let unbuilt = open.iter().filter(|o| o.1 == 0 && o.0 >= floor).max_by_key(|o| o.0);
         if let Some(o) = unbuilt {
@@ -233,7 +210,6 @@ pub(super) fn rebuild_strength(r: &Rules, g: &hh_core::GameState) -> Fx {
     let scout = if t.swarm.scouts.is_empty() { s.fx("concern_per_scout_day") * grow } else { Fx::ZERO };
     let first = timeline::day_of_year(r, s.int("first_year"));
     let levels = hh_core::modifiers::modifier(r, g, "earth_production_mult");
-    let growth = s.fx("production_growth");
     let year = r.config.module("economy").map_or(365, |e| e.int("days_per_year")).max(1) as u64;
     let (mut lo, mut lt, mut points) = (t.swarm.concern, t.swarm.concern, Fx::ZERO);
     let mut d = t.day;
@@ -243,10 +219,8 @@ pub(super) fn rebuild_strength(r: &Rules, g: &hh_core::GameState) -> Fx {
         let add = other + if d >= first { scout } else { Fx::ZERO };
         lo = (lo + add.mul_int(n as i64)).min(max);
         lt = (lt + (add + tel).mul_int(n as i64)).min(max);
-        // Earth production a year then (docs/rules/production.md): the timeline's first-day
-        // figure plus `production_growth` a year since, × today's level multipliers.
-        let since = timeline::years(r, d.saturating_sub(t.swarm.production_day));
-        let k = (t.swarm.production + growth * since) * levels;
+        // Earth production a year then (docs/rules/production.md), × today's level multipliers.
+        let k = scouts::production_before_levels(r, &t.swarm, d) * levels;
         points += k * ((lt - lo) / max) * timeline::years(r, n);
         d += n;
     }
@@ -701,12 +675,12 @@ pub(super) fn earner_cmd(v: &View) -> Option<&'static hh_core::content::Command>
 /// The best credit command it can run: makes credits alone, no effect; the most credits
 /// a step less its non-energy costs at their prices.
 pub(super) fn earner(v: &View) -> Option<&'static str> {
-    earner_at(v, boredom_price(v), false)
+    earner_at(v, false)
 }
 
-/// [`earner`] with boredom at `price` credits a point (`Fx::ZERO`: unpriced, `earn_to`, 335),
-/// and with `no_energy` only one that eats no energy (`energy_hold`, 335).
-pub(super) fn earner_at(v: &View, price: Fx, no_energy: bool) -> Option<&'static str> {
+/// [`earner`], with `no_energy` only one that eats no energy (`energy_hold`, 335).
+pub(super) fn earner_at(v: &View, no_energy: bool) -> Option<&'static str> {
+    let price = boredom_price(v);
     let open = |c: &&hh_core::content::Command| {
         c.effect.is_none()
             && c.produces.len() == 1
@@ -724,7 +698,7 @@ pub(super) fn earner_at(v: &View, price: Fx, no_energy: bool) -> Option<&'static
             return Some(c.id.as_str());
         }
     }
-    content().commands.iter().filter(open).max_by_key(|c| rank_worth(v, c, price)).map(|c| c.id.as_str())
+    content().commands.iter().filter(open).max_by_key(|c| step_worth(v, c, price)).map(|c| c.id.as_str())
 }
 
 /// Whether a Dream step (command `dream`) is worth more than the earner's (277): its relief
@@ -815,52 +789,17 @@ pub(super) fn reward_gain(v: &View, reward: &ProjectReward) -> Fx {
     }
 }
 
-thread_local! {
-    /// The `fade` knob (317), set by the player at each look; a career plays on one thread.
-    static FADE: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
-}
-
-/// Sets the `fade` knob ([`step_credits`]).
-pub fn set_fade(fade: u32) {
-    FADE.with(|x| x.set(fade));
-}
-
-/// The credits one step of command `c` makes: the content's, or with `fade=1` the
-/// engine's figure now ([`faded_credits`]).
-pub(super) fn step_credits(v: &View, c: &hh_core::content::Command) -> Fx {
-    if FADE.with(|x| x.get()) == 1 {
-        return faded_credits(v, c);
-    }
+/// The credits one step of command `c` makes: the content's (not the engine's figure now:
+/// 310's Act 2 fade scales every command's credits alike but not their boredom, which
+/// [`boredom_price`] prices on unfaded credits; 317's read of pricing by the fade lost).
+pub(super) fn step_credits(c: &hh_core::content::Command) -> Fx {
     c.produces.get("credits").copied().unwrap_or(Fx::ZERO)
-}
-
-/// The credits one step of command `c` makes now: the view's (`interpreter::flows`:
-/// talents, Earth Tech's adds and 310's fade, `sales_factor`).
-fn faded_credits(v: &View, c: &hh_core::content::Command) -> Fx {
-    let content = || c.produces.get("credits").copied().unwrap_or(Fx::ZERO);
-    v.commands
-        .iter()
-        .find(|x| x.id == c.id)
-        .map_or_else(content, |x| x.produces.get("credits").copied().unwrap_or(Fx::ZERO))
 }
 
 /// A credit command's step in credits: its credits, less its costs but energy at their buy
 /// prices, less the boredom it adds at `price` a point ([`boredom_price`], 277).
 pub(super) fn step_worth(v: &View, c: &hh_core::content::Command, price: Fx) -> Fx {
-    worth_of(v, c, price, step_credits(v, c))
-}
-
-/// [`step_worth`] for ranking the open earners: with `fade` 1 or 2 at the engine's
-/// figure now ([`faded_credits`]).
-fn rank_worth(v: &View, c: &hh_core::content::Command, price: Fx) -> Fx {
-    if FADE.with(|x| x.get()) == 0 {
-        return step_worth(v, c, price);
-    }
-    worth_of(v, c, price, faded_credits(v, c))
-}
-
-fn worth_of(v: &View, c: &hh_core::content::Command, price: Fx, credits: Fx) -> Fx {
-    credits
+    step_credits(c)
         - c.costs.iter().filter(|(r, _)| *r != "energy").map(|(r, n)| *n * unit_price(r)).fold(Fx::ZERO, |a, x| a + x)
         - command_boredom(v, &c.id).max(Fx::ZERO) * price
 }
@@ -887,7 +826,8 @@ pub(super) fn boredom_price(v: &View) -> Fx {
         .iter()
         .filter(|(s, _, x)| s.starts_with("command:") && *x > Fx::ZERO)
         .fold(Fx::ZERO, |a, (_, _, x)| a + *x);
-    let net = v.boredom.rate + added / days;
+    // Saturating (345): escalation saturates the rate at `Fx::MAX` deep into a long run.
+    let net = v.boredom.rate.saturating_add(added / days);
     if net <= Fx::ZERO {
         return Fx::ZERO;
     }

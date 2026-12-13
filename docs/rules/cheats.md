@@ -37,7 +37,7 @@ state's `cheated` mark for good (absent from an honest game's JSON; shown only i
 debug info); no rule reads it.
 
 Two cheats are **accelerators**, debug-only, for zooming a career through the arc
-([simulator.md](../simulator.md#accelerators)). **Boost** sets the career's factors (1 is
+([simulator-measuring.md](../simulator-measuring.md#accelerators)). **Boost** sets the career's factors (1 is
 off; state `boost`, absent until set): `production` multiplies every resource made but
 science (buildings, commands, launch payouts: one place, `GameState::produce`), `research`
 science made, `boredom` boredom's growth (the boredom multiplier). **Autopilot** marks

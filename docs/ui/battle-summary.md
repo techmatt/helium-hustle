@@ -17,7 +17,7 @@ view (`swarm.battle.summaries`) and the ended timeline's (`saga.last_end.battle_
   carried in); the swarm's wave units plus intel's extra ones, times the wave's threat and
   the swarm's strength.
 - **The odds** (278): the ratio and what it means, "ahead 1.20× — about 90%" ("behind",
-  "even" within 0.005), from `arrival::win_odds` ([rules/arrival.md](../rules/arrival.md),
+  "even" within 0.005), from `arrival::win_odds` ([rules/arrival-fleets.md](../rules/arrival-fleets.md),
   *Odds*: the battle's own measured spread, 281), to the nearest 5%, "under 5%" and "over
   95%" past them.
 - **The multipliers behind it.** Earth: its ships by type and their strength at full hull,

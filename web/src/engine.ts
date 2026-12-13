@@ -170,6 +170,8 @@ export interface ShortView {
   had: Fx;
   /** The fraction it ran at (0: not at all). */
   ran: Fx;
+  /** The resource's storage cap when `need` is over it (waiting never meets it); else null. */
+  cap: Fx | null;
 }
 
 /** One source's line in a resource's breakdown: the last day and the rolling average. */

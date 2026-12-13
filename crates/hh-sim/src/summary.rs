@@ -1,4 +1,4 @@
-//! `hh-sim summarize GAMES.jsonl` (docs/simulator.md): a read's per-game
+//! `hh-sim summarize GAMES.jsonl` (docs/simulator-measuring.md): a read's per-game
 //! tables from its `games.jsonl`, the lines a ladder or experiment writes
 //! (streamed as games finish, so a read still running can be summarized).
 //! Each game's runs, its milestones and its career's long goals at the end.

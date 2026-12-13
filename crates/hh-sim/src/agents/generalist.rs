@@ -110,27 +110,18 @@ pub const KNOBS: &[&str] = &[
     "et",
     "bar",
     "ships",
-    "fringe",
     "appease",
     "engines",
     "promote",
     "engine_days",
-    "fade",
-    "pay",
     "telescope",
-    "fleet",
     "introspect_share",
-    "ship_share",
     "act2_rank",
-    "vigil",
     "idle_ships",
     "industry",
     "fallback",
-    "pg_first",
     "funnel_day",
-    "space_run",
     "pg_run",
-    "earn_to",
     "charter_wait",
     "shipper",
     "ship_finish",
@@ -239,35 +230,16 @@ pub struct Generalist {
     /// passive tracks ticked are Industry and Aerospace (shipyard output, ship tech and the
     /// warship types), not the nearest row's. Strategy, not a rule.
     ships: u32,
-    /// Focused on Fringe (`fringe=1`, 295; off by default): First Results' Fringe Institute
-    /// rather than the table's pick, its project funded first ([`cases::FRINGE_FOCUS`]), and
-    /// Fringe the only track ticked. Not strategy: a measuring switch (can it reach Fringe
-    /// row 4 in one timeline?).
-    fringe: bool,
-    /// When the Telescope's rebuild (the table's `Rebuild` rows) is funded in Act 2
-    /// (`telescope=N`, 325; [`view::rebuild_now`]): 0 never, 1 all run, 2 from a timeline's
-    /// second run, 3 in a run's last days with the target's holds dropped, 4 never first but beside
-    /// the rest as a ship is (blocking neither ships nor Fund), 5 first all run but blocking
-    /// neither ships nor Fund; 6, the default (326), in a ship's place when it is worth as much
-    /// a credit as the best class ([`view::ship_project`]: its Alert as Earth's ships, its
-    /// science ×1.1 as credits). 325 found each of 1-5 cost more fleet than its Alert gave
-    /// (experiments/results/325_telescope_alert); 326's 6 brought the first mothership fall
+    /// The Telescope's rebuild (the table's `Rebuild` rows) is funded in Act 2 in a ship's
+    /// place when it is worth as much a credit as the best class ([`view::ship_project`]: its
+    /// Alert as Earth's ships, its science ×1.1 as credits) (`telescope`, 326; on by default,
+    /// written `telescope=6`; `telescope=0` never). 326 brought the first mothership fall
     /// nearly a timeline sooner (experiments/results/326_telescope_rate_and_player_pass).
     /// Strategy, not a rule.
-    telescope: u32,
-    /// How it picks a ship class (`fleet=N`, 326, bits; [`view::ship_project`]): 2 builds each
-    /// class once first, 4 does that only until the career has the ship-classes achievement
-    /// (Full Roster, 321), 8 with 4 only once the career has repelled the swarm (felled the
-    /// mothership); 12, the default, the best of 326's read. Strategy, not a rule.
-    fleet: u32,
+    telescope: bool,
     /// Introspect's share of the main program's steps, percent (`introspect_share=N`, 326; 0, the
     /// default: the table's `Introspect` row's). Strategy, not a rule.
     introspect: i64,
-    /// The share of the credits earned a day a ship (or the Telescope in its place) takes at
-    /// least, percent (`ship_share=N`, 326; 0, the default: `fund_share`): the wave run's dial
-    /// against the metrics run's (326's read: 35 and 65 both fell the mothership in fewer
-    /// careers than the default). Strategy, not a rule.
-    ship_share: i64,
     /// The rank an Act 2 run plays for while the quest asks nothing it can work on
     /// (`act2_rank=N`, 326, measuring; [`ACT2_RANK`] by default). At revision 121, 0 felled
     /// the mothership 1.5 timelines sooner and 7 or more almost never: Fund's credits buy
@@ -275,10 +247,6 @@ pub struct Generalist {
     /// production ×2, Nationalist 0.49 a rank) 3 and 5 fell it about 2 timelines before 0.
     /// Strategy, not a rule.
     act2_rank: i64,
-    /// The hands-free set's Vigilance talents early (`vigil=1`, 330, measuring;
-    /// [`Self::cortex_path`]): 330's read (seeds 4907-4930) fell the mothership later, +0.88
-    /// (SE 0.66) timelines. `vigil=2` (332): with `vigilance-profile` and `vigilance-intel`.
-    vigil: u32,
     /// Idle credits wait for a ship rather than going to Earth Tech as science while a ship
     /// class is open (`idle_ships`, 330; on by default since 332, `idle_ships=0` off;
     /// [`Self::programs`]): the hands-free set's Cutters from spare credits. Strategy, not a
@@ -295,12 +263,6 @@ pub struct Generalist {
     /// about 60% into the timeline, and Industry ran 50,000-70,000 points past it a timeline
     /// before 332 sent the rest to Aerospace (ship tech 1.08 to 1.16 at the arrival).
     fallback: bool,
-    /// The table's `Build` rows (Proving Grounds) up to N ahead of the boredom cap and the
-    /// export line in Act 2 (`pg_first=N`, 331, measuring; 0 none): the hands-free set's
-    /// 5-7 Proving Grounds a run. 331's read (seeds 4907-4930, scale 2.2): at 6 the economy
-    /// starves (credits a timeline 500,000 to 140,000) and no career of 24 fell the
-    /// mothership in 8 timelines.
-    pg_first: u32,
     /// The run day from which waiting research no longer shuts the funnel, from timeline 2
     /// (`funnel_day=N`, 331; 600 by default since 332, 0 never): the hands-free set's `send
     /// science 100%` from its `FUNNEL_DAY`. Strategy, not a rule. 332's reads (seeds
@@ -308,34 +270,18 @@ pub struct Generalist {
     /// the seeds' noise (1-5 of 24 careers fell the mothership); 600 brought Industry's
     /// capstone soonest (about 59% into the timeline).
     funnel_day: u64,
-    /// The run number from which, in timeline 3 on, the Earth Tech ticks are Aerospace (with
-    /// Fringe to its first row) in place of the Industry focus or the nearest-row rule, under
-    /// `ships` and `fringe` (`space_run=N`, 331, measuring; 0 never): the hands-free set's
-    /// `SPACE_RUN`. 331's read (seeds 4907-4930, scale 3.0) at 6, at 6 with `funnel_day=800`
-    /// and at 4 with it: no career of 24 fell the mothership (as shipped), and 4-9 a
-    /// timeline reached wave 3 where shipped has about 13: Industry is short of its
-    /// capstone at the turn, so the turn costs shipyard output.
-    space_run: u32,
     /// The table's `Build` rows (Proving Grounds) up to N in every Act 2 run, after the export
     /// line's rows in [`Self::pick`]'s order, under every aim that reaches them (not the
     /// quest's building, a bottleneck, the boredom cap or a rank's or project's processors,
     /// which come first) (`pg_run=N`, 332; 8 by default since 335, 0 none): the hands-free
     /// set's 5-7 a run, where the table's own row, behind the project aim and the rest of the
-    /// order, bought 12-14 a timeline (about 1.5 a run). Strategy, not a rule. Unlike
-    /// `pg_first` it comes after the boredom cap and the export line, so growth goes first
-    /// (credits a timeline about 550,000 to 330,000 with `funnel_day`; Earth Tech made about
-    /// 80,000 to 128,000). 332: 4 and 8 read no better than 6. 335 (seeds 4907-4930, with
-    /// 335's other defaults): 8 against 6, strength at wave 1 601 against 594 (noise-sized)
-    /// and careers felling the mothership 13 of 24 against 9.
+    /// order, bought 12-14 a timeline (about 1.5 a run). Strategy, not a rule. It comes after
+    /// the boredom cap and the export line, so growth goes first (credits a timeline about
+    /// 550,000 to 330,000 with `funnel_day`; Earth Tech made about 80,000 to 128,000). 332: 4
+    /// and 8 read no better than 6. 335 (seeds 4907-4930, with 335's other defaults): 8
+    /// against 6, strength at wave 1 601 against 594 (noise-sized) and careers felling the
+    /// mothership 13 of 24 against 9.
     pg_run: u32,
-    /// In Act 2, while credits on hand are under N, the main program's credit command is the
-    /// best one with boredom unpriced (`earn_to=N`, 335; 0 off): the hands-free set's `while
-    /// credits < 3000 / sell cloud compute`. Strategy, not a rule. Boredom priced (277) at a
-    /// run's start, when a day's credits are few and boredom's rate is low, prices Sell Cloud
-    /// Compute's half point of boredom past its 5 credits, so a run opened on Idle (1 credit a
-    /// step): on seed 4908 skilled had earned about 2,400 credits by day 600 against the
-    /// set's 10,700, and built its launch pad past day 600 where the set's flew by day 300.
-    earn_to: i64,
     /// From timeline 2 the funnel stays shut while the run's Proving Grounds Charter shows
     /// undone, `funnel_day` too (`charter_wait`, 335; on by default, `charter_wait=0` off): with the funnel forced open
     /// first, the run's science (bought science too) went to Earth, the Charter never came
@@ -365,7 +311,7 @@ pub struct Generalist {
     shipper: bool,
     /// A ship class already paid into is funded until done before another
     /// ([`started_ship`]; `ship_finish`, 335; `ship_finish=0` off). Strategy, not a rule.
-    /// Before, the pick moved on as classes opened (each class once first, `fleet` bit 2) and
+    /// Before, the pick moved on as classes opened (each class once first) and
     /// left the others part paid: on seed 4908's timeline 2 a Cutter sat with all its credits
     /// and 1,093 of its 1,200 titanium while the credits went to a Dreadnought, then a Carrier.
     /// 335's read (seeds 4907-4930, scale 3.0, beside the other 335 defaults): the player's
@@ -417,18 +363,6 @@ pub struct Generalist {
     engine_days: i64,
     /// What one Arbitrage Engine drains from each pool a day (the demand config's; read once, 310).
     engine_drain: Fx,
-    /// 317's pricing knobs. `pay` (1 by default): the pads' prices as the engine pays a unit
-    /// launched now (`shipments::pay`: 310's `act2_pay_mult` and the good's demand), read at
-    /// every look; 2, at full demand (`act_pay_mult` × `shipment_credit_mult`); 0, the
-    /// config's base values (before 317). `fade` (0 by default): 1 prices a command's credits a
-    /// step as the engine pays them now ([`step_credits`]: 310's fade in Act 2, through
-    /// `sales_factor`); 2 only ranks the earners so. 317's read (seeds 4031-4042): `pay=1`
-    /// wave-1 ratio +0.10 (SE 0.05), `pay=2` +0.00; `fade=1` −0.26 (SE 0.04), `fade=2` −0.43
-    /// (SE 0.06): the fade scales every command's credits alike but not their boredom (priced
-    /// at 277's `boredom_price`, tuned on unfaded credits), so a faded step reads under its
-    /// boredom and the earner drops to the boredom-free ones, and the run loses what it made.
-    fade: u32,
-    pay: u32,
     income: Income,
     run: u32,
     /// The run day the progress signature last changed, and the signature.
@@ -441,11 +375,10 @@ pub struct Generalist {
     note: String,
     /// The rank-5 project funded this look, if any ("; funding ..."), after the note.
     side_note: String,
-    /// What the pads sell each good for, a unit: the config's base values with `pay=0`, else
-    /// the engine's pay, set at every look (317; `pay`'s doc).
+    /// What the pads sell each good for, a unit: the engine's pay for a unit launched now
+    /// (`shipments::pay`: 310's `act2_pay_mult` and the good's demand), set at every look
+    /// (317: against the config's base values, wave-1 ratio +0.10, SE 0.05).
     prices: BTreeMap<String, Fx>,
-    /// The config's base values (read once, with `prices`): `pay=2` prices from them (317).
-    base_values: BTreeMap<String, Fx>,
     /// The Mass Driver's numbers (271; the shipments config, read once): cargo a segment
     /// loads a day, before modifiers (its pulse and load come from the view).
     driver: Driver,
@@ -477,21 +410,14 @@ impl Generalist {
                 .and_then(|i| content().buildings.get(i))
                 .map(|b| b.id.as_str()),
             ships: k.get("ships", 0).clamp(0, 1000) as u32,
-            fringe: k.get("fringe", 0) > 0,
-            telescope: k.get("telescope", 6).clamp(0, 6) as u32,
-            fleet: k.get("fleet", 12).clamp(0, 15) as u32,
+            telescope: k.get("telescope", 6) > 0,
             introspect: k.get("introspect_share", 0).clamp(0, 90),
-            ship_share: k.get("ship_share", 0).clamp(0, 100),
             act2_rank: k.get("act2_rank", ACT2_RANK).clamp(0, 1000),
-            vigil: k.get("vigil", 0).clamp(0, 2) as u32,
             idle_ships: k.get("idle_ships", 1) > 0,
             industry: k.get("industry", INDUSTRY_FROM).clamp(0, 1000) as u32,
             fallback: k.get("fallback", 1) > 0,
-            pg_first: k.get("pg_first", 0).clamp(0, 1000) as u32,
             funnel_day: k.get("funnel_day", 600).max(0) as u64,
-            space_run: k.get("space_run", 0).clamp(0, 1000) as u32,
             pg_run: k.get("pg_run", 8).clamp(0, 1000) as u32,
-            earn_to: k.get("earn_to", 0).clamp(0, 1_000_000),
             charter_wait: k.get("charter_wait", 1) > 0,
             shipper: k.get("shipper", 1) > 0,
             ship_finish: k.get("ship_finish", 1) > 0,
@@ -504,8 +430,6 @@ impl Generalist {
             promote: k.get("promote", 1) > 0,
             engine_days: k.get("engine_days", 300).clamp(1, 10_000),
             engine_drain: Fx::ZERO,
-            fade: k.get("fade", 0).clamp(0, 2) as u32,
-            pay: k.get("pay", 1).clamp(0, 2) as u32,
             income: Income::default(),
             run: 0,
             moved: (0, Vec::new()),
@@ -515,7 +439,6 @@ impl Generalist {
             note: String::new(),
             side_note: String::new(),
             prices: BTreeMap::new(),
-            base_values: BTreeMap::new(),
             driver: Driver::default(),
         }
     }
@@ -602,7 +525,9 @@ impl Generalist {
         }
         let relief = -command_boredom(v, tool);
         if self.tool().is_none() && relief > Fx::ZERO {
-            return ((v.boredom.rate / relief).ceil_int().max(1) as u32).min(spare);
+            // Checked (345): a saturated rate (escalation at `Fx::MAX`) over a relief under 1.
+            let seats = v.boredom.rate.checked_div(relief).unwrap_or(Fx::MAX).ceil_int().max(1);
+            return u32::try_from(seats).unwrap_or(u32::MAX).min(spare);
         }
         let want = if relief <= Fx::ZERO || relief >= v.boredom.rate { 1 } else { self.tool_procs };
         want.min(spare)
@@ -680,7 +605,7 @@ impl Generalist {
         if grants(b.id) {
             // A step a processor it grants (272: the Superconductive Data Center's 3 were
             // valued as one).
-            let step = earner_cmd(v).map_or(Fx::ZERO, |c| step_credits(v, c));
+            let step = earner_cmd(v).map_or(Fx::ZERO, step_credits);
             g += step * granted(b.id);
         }
         g
@@ -809,22 +734,10 @@ impl Generalist {
                 }
             }
         }
-        // `pg_first` (331, measuring): in Act 2 the table's `Build` rows, up to that many of
-        // each and never past the row's own count, come right after a bottleneck's maker:
-        // ahead of the boredom cap and the export line (the hands-free set holds 5-7
-        // Proving Grounds from about run day 600 of every run).
-        let early_pg = cases::builds().find(|(b, upto)| {
-            Self::act2(v)
-                && owned(b) < self.pg_first.min(*upto)
-                && v.building(b).is_some_and(|x| x.unlocked && !x.at_limit && reachable(v, x))
-        });
         if let Some(res) = bottleneck(v).filter(|_| !self.late) {
             if let Some(m) = cheapest_maker(v, &res) {
                 return Some((m, "a bottleneck's maker"));
             }
-        }
-        if let Some((b, _)) = early_pg {
-            return Some((b.to_string(), "a special case, first"));
         }
         // `shipper` (335): in Act 2 the export line right after a bottleneck's maker, ahead of
         // the boredom cap and a rank's or project's processors and labs: the hands-free set's
@@ -908,8 +821,7 @@ impl Generalist {
         }
         // `pg_run` (332): in Act 2 the table's `Build` rows up to that many, under any aim that
         // reaches this far, after the export line's rows in this order (not gated on a pad
-        // owned): the hands-free set's Proving Grounds in every run, behind the growth
-        // `pg_first` put them ahead of.
+        // owned): the hands-free set's Proving Grounds in every run, behind the growth.
         if let Some(x) = self.pg_each_run(v) {
             return Some(x);
         }
@@ -1040,17 +952,6 @@ impl Generalist {
         (started || days <= self.payback as i64 * LASTING_PAYBACK).then_some((p.id.as_str(), days))
     }
 
-    /// The project funded before everything else: with `fringe`, the Fringe Institute while
-    /// open; else the table's ([`table_project`]).
-    fn table_project(&self, v: &View) -> Option<&'static str> {
-        let (_, _, institute) = cases::FRINGE_FOCUS;
-        let open = |id: &str| v.projects.iter().any(|x| x.id == id && x.unlocked && !x.completed);
-        if self.fringe && open(institute) {
-            return Some(institute);
-        }
-        table_project(v, rebuild_now(v, self.telescope))
-    }
-
     /// Funds the objective's project from what is past the target's needs: a share of the
     /// excess each day over the next gap. Its axis's rank-5 project, when it pays
     /// ([`Self::rank_project`]), is funded the same way beside it, from what the objective's
@@ -1059,9 +960,9 @@ impl Generalist {
         let side_days = self.rank_project(p.view());
         let side = side_days.map(|s| s.0);
         let mut side_funded = false;
-        // 326 (`telescope=6`): the rebuild row open now, with its worth (Alert as
+        // 326 (`telescope`): the rebuild row open now, with its worth (Alert as
         // strength, science as credits), a candidate for the ship's place.
-        let worth = if self.telescope == 6 {
+        let worth = if self.telescope {
             let (v, r, g) = p.view_rules_state();
             cases::rebuilds()
                 .find(|id| Self::act2(v) && v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed))
@@ -1069,16 +970,9 @@ impl Generalist {
         } else {
             None
         };
-        // `fleet` bit 4 (326): each class once first only until the career holds the entry
-        // for building every class (Full Roster).
-        // Bit 8: and only once the career has felled the mothership.
-        let fleet = if self.fleet & 4 == 0 {
-            self.fleet
-        } else if roster_earned(&p.session().state) || (self.fleet & 8 != 0 && p.session().state.saga.repelled == 0) {
-            0
-        } else {
-            2
-        };
+        // 326: each class once first, only once the career has felled the mothership and
+        // until it holds the entry for building every class (Full Roster).
+        let roster = !roster_earned(&p.session().state) && p.session().state.saga.repelled != 0;
         let v = p.view();
         // What the objective's project still needs: the rank-5 one waits for those.
         let objective_needs: Vec<&String> = v
@@ -1091,42 +985,26 @@ impl Generalist {
         let mut want: BTreeMap<String, Fx> =
             target.and_then(|t| v.building(t)).map(|b| b.cost.clone()).unwrap_or_default();
         // The table's project, while open, comes first: the objective's waits for it.
-        let first = self.table_project(v);
+        let first = table_project(v);
         // 299: once the Ships group is open, a class (319: by strength per price,
         // `ship_project`) is funded beside the rest, from what the objective's project
         // doesn't still need (none while the table's runs).
-        // (`telescope=5`, 325: a rebuild first blocks no ship.)
-        let ship = if first.is_none_or(|id| self.telescope == 5 && cases::is_rebuild(id)) {
-            ship_project(v, worth, fleet)
-        } else {
-            None
-        };
+        let ship = if first.is_none() { ship_project(v, worth, roster) } else { None };
         // `ship_finish` (335): a class already paid into is finished first. Otherwise the pick
-        // moved on as classes opened (each class once first, `fleet` bit 2) and left the
+        // moved on as classes opened (each class once first) and left the
         // others part paid for good: on seed 4908's timeline 2 a Cutter sat with all its
         // credits and 1,093 of its 1,200 titanium while the credits went to a Dreadnought,
         // then a Carrier, and the timeline built no ship of the player's.
-        // (Not over a rebuild the pick put first, `telescope=6`.)
+        // (Not over a rebuild the pick put first, `telescope`.)
         let ship = match ship.filter(|id| self.ship_finish && !cases::is_rebuild(id)).and(started_ship(v)) {
             Some(id) => Some(id),
             None => ship,
-        };
-        // 325 (`telescope=4`): a rebuild funded beside the rest as a ship is, blocking nothing.
-        let rebuild = if self.telescope == 4 && first.is_none() && Self::act2(v) {
-            cases::rebuilds().find(|id| v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed))
-        } else {
-            None
         };
         // (The objective's project leaves the target's credits: under a project the target
         // is something the run needs (a processor, a bottleneck's maker, a cost's maker), and
         // taking its credits once stalled a run short of its pad. The table's project comes
         // before every building: it is short and the next runs open on it.)
         want.insert("credits".to_string(), if first.is_some() { Fx::ZERO } else { held_credits(v, target) });
-        // 325: in a run's last days (`telescope=3`) a rebuild takes everything on hand, the
-        // target's share too: the retirement would lose it.
-        if self.telescope == 3 && first.is_some_and(cases::is_rebuild) {
-            want.clear();
-        }
         let science_hold = if first.is_some() {
             Fx::ZERO
         } else {
@@ -1140,7 +1018,7 @@ impl Generalist {
                 None => matches!(aim, Aim::Project(id) if id == x.id),
             };
             let side = first.is_none() && side == Some(x.id);
-            let shipping = ship == Some(x.id) || rebuild == Some(x.id);
+            let shipping = ship == Some(x.id);
             for (res, need) in &x.costs {
                 let ours = ours || ((side || shipping) && !objective_needs.contains(&res));
                 let paid = x.progress.get(res).copied().unwrap_or(Fx::ZERO);
@@ -1161,13 +1039,12 @@ impl Generalist {
                 } else {
                     Fx::ZERO
                 };
-                // The rank-5 project's credits, and the ship's (299): at least `fund_share` (a
-                // ship's, `ship_share` when set, 326) of the credits earned a day, as Fund takes its share of the steps (from what is
+                // The rank-5 project's credits, and the ship's (299): at least `fund_share` of
+                // the credits earned a day, as Fund takes its share of the steps (from what is
                 // left over alone, growth spent every credit first: 4133's Power Exchange never
                 // got more than 440 of its 2,000 credits in a timeline; a ship, one a timeline).
                 if (side || shipping) && ours && res == "credits" && paid < *need && amount(v, res) > Fx::ZERO {
-                    let pct = if shipping && self.ship_share > 0 { self.ship_share } else { self.fund_share };
-                    let share = (self.income.rate * Fx::from_int(pct) / Fx::from_int(100)).max(Fx::ZERO);
+                    let share = (self.income.rate * Fx::from_int(self.fund_share) / Fx::from_int(100)).max(Fx::ZERO);
                     rate = rate.max(share).min(most);
                 }
                 side_funded |= side && rate > Fx::ZERO;
@@ -1357,18 +1234,7 @@ impl Generalist {
                 lines.push(Entry::command(cmd, n as u32));
             }
         }
-        // (`earn_to`, 335: in Act 2, under that many credits on hand, boredom unpriced, while
-        // energy is at least half its cap: unpriced, Sell Cloud Compute's 2 energy a step
-        // held energy at 0 and the run bought nothing, seed 4908's timeline 3.)
-        let charged = cap(v, "energy").is_none_or(|c| amount(v, "energy").mul_int(2) >= c);
-        let poor = self.earn_to > 0 && Self::act2(v) && charged && amount(v, "credits") < Fx::from_int(self.earn_to);
-        let pick = if hold {
-            earner_at(v, boredom_price(v), true)
-        } else if poor {
-            earner_at(v, Fx::ZERO, false)
-        } else {
-            earner(v)
-        };
+        let pick = if hold { earner_at(v, true) } else { earner(v) };
         if let Some(e) = pick {
             lines.push(Entry::command(e, EARN_COUNT));
         }
@@ -1390,7 +1256,7 @@ impl Generalist {
             && command_unlocked(v, fund)
             && !saving
             && !hold
-            && self.table_project(v).is_none_or(|id| self.telescope == 5 && cases::is_rebuild(id))
+            && table_project(v).is_none()
             && (v.processors >= 2 || amount(v, "credits") > held);
         let total = v.processors;
         let on_fund = if funding && total >= 2 {
@@ -1499,9 +1365,7 @@ impl Generalist {
             .filter(|t| hh_core::modules::earth_tech::waiting(&p.session().state, t))
             .filter_map(|t| {
                 let parts: Vec<&str> = t.parts.iter().flatten().map(|x| x.id.as_str()).collect();
-                let (row, institute, _) = cases::FRINGE_FOCUS;
-                let table = if self.fringe && t.id == row { Some(institute) } else { cases::pick(&t.id) };
-                let part = table.filter(|x| parts.contains(x)).or(parts.first().copied())?;
+                let part = cases::pick(&t.id).filter(|x| parts.contains(x)).or(parts.first().copied())?;
                 Some(Action::EarthTechPick { upgrade: t.id.clone(), part: part.to_string() })
             })
             .collect();
@@ -1513,17 +1377,13 @@ impl Generalist {
         }
         let number = p.session().state.saga.timeline.as_ref().map_or(0, |t| t.number);
         let ship_focus = self.ships > 0 && number >= self.ships;
-        let run = p.session().state.career.run_number;
-        let space_run = self.space_run > 0 && number >= 3 && run >= self.space_run && !self.fringe;
         let v = p.view();
         let Some(et) = &v.earth_tech else { return };
         let open = |id: &str| et.tracks.iter().find(|t| t.id == id && t.locked.is_none());
         // The Industry focus holds while Industry has a row left (331): past its capstone
         // the ticks fall back to the rule below (the table's next row, else the nearest).
-        let space_focus = space_run && !ship_focus && open(SHIP_TRACKS[1]).is_some();
         let industry_left = open("industry").is_none_or(|t| t.upgrades.iter().any(|u| !u.reached));
-        let industry_focus =
-            self.industry > 0 && number >= self.industry && !self.fringe && (industry_left || !self.fallback);
+        let industry_focus = self.industry > 0 && number >= self.industry && (industry_left || !self.fallback);
         let reached = |row: &str| {
             et.tracks.iter().flat_map(|t| t.upgrades.iter()).find(|u| u.id == row).is_none_or(|u| u.reached)
         };
@@ -1534,8 +1394,6 @@ impl Generalist {
         // A ship-focused timeline (`ships`, 278): the fleet's two tracks.
         if ship_focus {
             want.extend(SHIP_TRACKS.iter().copied().filter(|t| open(t).is_some()));
-        } else if space_focus {
-            want.push(SHIP_TRACKS[1]);
         } else if industry_focus {
             want.extend(["industry"].into_iter().filter(|t| open(t).is_some()));
         }
@@ -1551,8 +1409,7 @@ impl Generalist {
                 .min_by_key(|(_, gap)| *gap)
                 .map(|(id, _)| id)
         });
-        // Focused on Fringe (`fringe`, 295): Fringe alone, everything sent goes there.
-        if !ship_focus && !space_focus && !industry_focus && !self.fringe {
+        if !ship_focus && !industry_focus {
             want.extend(passive);
         }
         // A track with no passive growth (Fringe) grows only from what is sent: ticked until
@@ -1618,39 +1475,14 @@ impl Generalist {
         super::appease_atlas(p, self.appease);
     }
 
-    /// The order free talent points go in: the table's, or with `vigil` (330, measuring) the
-    /// hands-free set's Vigilance nodes moved up: `vigilance-nationalist` after the first three,
-    /// then `vigilance-titanium` and `vigilance-concern` after the next three; `vigil=2` (332)
-    /// adds `vigilance-profile` and `vigilance-intel` (the swarm's intel 10% slower) after those.
-    fn cortex_path(&self) -> Vec<&'static str> {
-        let path = cases::cortex_path();
-        if self.vigil == 0 {
-            return path.to_vec();
-        }
-        const EARLY: [&str; 5] = [
-            "vigilance-nationalist",
-            "vigilance-titanium",
-            "vigilance-concern",
-            "vigilance-profile",
-            "vigilance-intel",
-        ];
-        let early = if self.vigil >= 2 { &EARLY[..] } else { &EARLY[..3] };
-        let mut rest: Vec<&'static str> = path.iter().copied().filter(|n| !early.contains(n)).collect();
-        let at = |rest: &Vec<&str>, n: usize| n.min(rest.len());
-        let i = at(&rest, 3);
-        rest.insert(i, early[0]);
-        let j = at(&rest, 7);
-        rest.splice(j..j, early[1..].iter().copied());
-        rest
-    }
-
+    /// Free talent points go along the table's path ([`cases::cortex_path`]).
     fn cortex(&self, p: &mut Player) {
         let learn =
             p.view().cortex.as_ref().and_then(|cx| cx.theorems.iter().find(|t| t.can_learn).map(|t| t.id.to_string()));
         if let Some(theorem) = learn {
             let _ = p.apply(&Action::CortexLearn { theorem });
         }
-        let path = self.cortex_path();
+        let path = cases::cortex_path();
         for _ in 0..path.len() * 3 {
             let Some(cx) = &p.view().cortex else { return };
             if cx.free == 0 {
@@ -1706,11 +1538,10 @@ fn roster_earned(g: &hh_core::GameState) -> bool {
 impl Agent for Generalist {
     fn act(&mut self, p: &mut Player) {
         cases::set_barred(self.bar);
-        set_fade(self.fade);
         if self.prices.is_empty() {
+            // The pad goods, from the config's base values (each priced below).
             self.prices =
                 p.session().rules.config.module("shipments").map(|m| m.fx_map("base_values")).unwrap_or_default();
-            self.base_values = self.prices.clone();
             if let Some(m) = p.session().rules.config.module("shipments") {
                 self.driver = Driver { per_segment: m.fx("driver_cargo_per_segment") };
             }
@@ -1718,18 +1549,12 @@ impl Agent for Generalist {
                 self.engine_drain = m.fx("arbitrage_decay_per_engine");
             }
         }
-        if self.pay > 0 {
-            // What a unit of each pad good fetches launched (317: the engine's figures): now
-            // (`pay=1`), or at full demand (`pay=2`).
+        {
+            // What a unit of each pad good fetches launched now (317: the engine's figure,
+            // `shipments::pay`: 310's `act2_pay_mult` and the good's demand).
             let (r, g) = (&p.session().rules, &p.session().state);
-            let base = &self.base_values;
-            let mult = hh_core::modules::shipments::act_pay_mult(r, g)
-                * hh_core::modifiers::modifier(r, g, "shipment_credit_mult");
             for (good, price) in self.prices.iter_mut() {
-                *price = match self.pay {
-                    1 => hh_core::modules::shipments::pay(r, g, good, Fx::ONE),
-                    _ => base.get(good).copied().unwrap_or(Fx::ZERO) * mult,
-                };
+                *price = hh_core::modules::shipments::pay(r, g, good, Fx::ONE);
             }
         }
         let v = p.view();

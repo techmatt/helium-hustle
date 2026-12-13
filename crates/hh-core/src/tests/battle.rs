@@ -57,7 +57,7 @@ fn same_start_same_battle() {
 /// (and hull matches), so variety is in how a ship fights. Repair counts double (209's
 /// departure: at one for one, a fleet of tenders alone won the middle stage's sweep, a dull
 /// fight). Costs differ: they track each type's worth in the arrival battle (233,
-/// rules/arrival.md). The types production draws only: AEGIS (248), the one supership a
+/// rules/arrival-fleets.md). The types production draws only: AEGIS (248), the one supership a
 /// project builds (draw weight 0), is deliberately far above any budget.
 const REPAIR_WEIGHT: i64 = 2;
 #[test]

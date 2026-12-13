@@ -94,7 +94,13 @@ Three columns, a status bar:
   it, saved with it); the story modal (`story.ts` `tellPages`, unit-checked) at a main-quest
   change, a side quest's or project's completion and each one-off event, the new task last
   (a new game: the first quest's; the autopilot: none; a load: a saved chain's unread pages;
-  after a summary, once closed).
+  after a summary, once closed). The fall (its battle, story and timeline summary) holds it
+  too; an arrival wave's battle (`store.wave`) holds none (338), only waiting behind a story
+  page. `held()` in `store.ts` is the one test (`runTicks`, `act`, `setSpeed`, Click
+  through), and `heldBy()` names the screen in a refusal.
+- **UI text the web builds around figures** (the timeline records in `timelineData.ts`
+  `passesDown`, the timeline summary in `Saga.tsx`) is TS, not content: `content/prose.md`
+  doesn't carry it.
 
 Rates are per day; dates read "Year 4, day 112" (`format.ts`; durations stay in days), Act
 2's status bar "2134, day 40"; resource lists on cards follow the Resources
@@ -145,7 +151,7 @@ keep its box.
   card since 337: scripts take it through `window.hhDebug.cheat`). Engine actions:
   replay stays exact; any cheat marks the save cheated (debug info only), the autopilot
   ACCELERATED too. Grant, set boredom, complete research, jump ahead and the autopilot
-  ([simulator.md](../docs/simulator.md#accelerators)) have no controls (213): scripts use
+  ([simulator-measuring.md](../docs/simulator-measuring.md#accelerators)) have no controls (213): scripts use
   `window.hhDebug` (`src/debugHook.ts`, wrapped by `cdp.mjs`'s `driver`).
 - **The autoplayer** (docs/rulings/sim.md; `hh_sim::live`, wasm `Autoplayer`): Options'
   Autoplayer section has a select per `autoplayer_info` parameter. `runTicks` stops at its

@@ -5,6 +5,7 @@ shared copy of the per-item calib.py (233, then 235, 236, 238 and 239, each unde
     python scripts/shipcal/calib.py singles [--config F] [--rank R] [--seeds N] [--first-seed S] [--costs FILE] [--reuse] [--tag T] [--fit] [--out DIR]
     python scripts/shipcal/calib.py mixes   [--config F] [--rank R] [--seeds N] [--first-seed S] [--costs FILE]
         [--only a,b] [--mix NAME=SPEC] [--no-loo] [--tag T] [--budgets LO,HI,STEPS] [--out DIR]
+    Both take --game-config G (345): the game config the between-wave repair and intel come from.
 
 Needs a release hh-sim (`cargo build --release -p hh-sim`), or HH_SIM (env) naming another
 build (a before read's, from `scripts/baseline.py`, with HH_SIM_CWD its copy's root). Costs
@@ -93,6 +94,8 @@ def run(fleets, a, tag):
            "--first-seed", str(a.first_seed), "--threads", str(THREADS), "--json"]
     if a.config:
         cmd += ["--config", os.path.abspath(a.config)]
+    if a.game_config:
+        cmd += ["--game-config", os.path.abspath(a.game_config)]
     # HH_SIM_CWD: the root a baseline copy's hh-sim runs from (it reads configs/ there).
     res = subprocess.run(cmd, capture_output=True, text=True, check=True, cwd=os.environ.get("HH_SIM_CWD") or ROOT)
     rows = json.loads(res.stdout)
@@ -213,6 +216,7 @@ def main():
     p.add_argument("--first-seed", type=int, default=1)
     p.add_argument("--costs")
     p.add_argument("--config", help="a trial battle config (its costs are the read's)")
+    p.add_argument("--game-config", help="a trial game config: the between-wave repair and intel (345; default the baseline)")
     p.add_argument("--only", help="mixes: the built-in mixes to read, by name (`none`: only --mix's)")
     p.add_argument("--tag", default="all")
     p.add_argument("--out", default=OUT, help="raw rows and fleet files (default out/shipcal/)")

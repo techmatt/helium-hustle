@@ -31,7 +31,7 @@ import { rowsFor } from '../src/ui/instructionRows.ts';
 import { offeredSpeed, speedsOffered } from '../src/speeds.ts';
 import { anyScenePages, beatPages, calendarYear, clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, scenePages, sideQuestPages, tellPages } from '../src/story.ts';
 import { act1Quests, content } from './content.mjs';
-import { blockLen, canAddElse, canIndent, capUnderNeed, clauseModulo, clauseValue, elseDepth, variableNamed, insertLine, matchOrigins, moveLines, originsOf, otherUnit, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
+import { blockLen, canAddElse, canIndent, clauseModulo, clauseValue, elseDepth, variableNamed, insertLine, matchOrigins, moveLines, originsOf, otherUnit, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
 
 const cases = [
   [0, '0'],
@@ -301,16 +301,6 @@ edits += 7;
   assert.equal(clauseModulo(d, '0', names), null);
   assert.equal(variableNamed(' reserve ', names), 'RESERVE');
   edits += 11;
-}
-
-// 340: a shortfall over its resource's storage cap (the view's figures): the cap, else null.
-{
-  const res = [{ id: 'titanium', cap: '20.000000' }, { id: 'credits', cap: null }];
-  assert.equal(capUnderNeed({ resource: 'titanium', need: '30.000000' }, res), '20.000000');
-  assert.equal(capUnderNeed({ resource: 'titanium', need: '20.000000' }, res), null, 'a need at the cap fits');
-  assert.equal(capUnderNeed({ resource: 'credits', need: '1e9' }, res), null, 'no cap');
-  assert.equal(capUnderNeed({ resource: 'ice', need: '5' }, res), null, 'not in the view');
-  edits += 4;
 }
 
 // The instruction panel's insert, both Programs modes: below the cursor's line with its

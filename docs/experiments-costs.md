@@ -53,7 +53,7 @@ prints each timeline's "fleet N ships at the arrival, strength X" and Earth Tech
 career (release, one thread); 283's `fleet_read.py` pairs Nationalist and Humanist per seed (8
 seeds a side ~2.5 min on 3 workers). No sim player funds the rank-5 ideology projects.
 
-**The hands-free benchmark** (294, 296, [handsfree.md](handsfree.md); 305): a program career
+**The hands-free benchmark** (294, 296, [handsfree.md](handsfree.md), its `--trace` in [handsfree-improving.md](handsfree-improving.md); 305): a program career
 ~2.2 s a timeline on one thread, ~9,000 ticks a second (the generalist's `--reference` ~4.7 s,
 ~4,150); a career stops at its win; 6 seeds × 8 timelines that never win, on 3 threads, ~40 s
 (`--reference` ~76 s). In wasm (node) a career takes ~1.25× native. `--stop-losing MEAN`
@@ -73,7 +73,7 @@ each commit (a doc-only one too) waits for the bundle's build, ~100 s cold, ~36 
 90 s: farm a batch of reads after one commit; a read under a minute locally loses then.
 
 **An adversary's cost to the player's fleet** (307): `hh-sim timelines --json` gives each
-timeline's `fleet` (`player_made`: the fleet less Earth's own yards, [simulator.md](simulator.md)),
+timeline's `fleet` (`player_made`: the fleet less Earth's own yards, [simulator-measuring.md](simulator-measuring.md)),
 `runs_land` and `atlas`; an arm off is a config copy (`--config F`; `timelines` takes no `--set`). A
 generalist career of 8 timelines takes ~1 min on one thread (9-10 runs a timeline of
 ~2,300-3,400 ticks, the arrival ~day 36,500). Arms diverge chaotically: a toothless change
@@ -81,17 +81,21 @@ moves one timeline's player fleet ±12-22%, so 12 seeds × 6 timelines read the 
 ~2.7%. Wins confound later timelines: a won timeline resets, and the generalist's
 next timelines make a smaller fleet, so an arm that helps the player wins more and reads lower
 after; read the timelines up to each seed's first win beside all of them. 307's `arms.py` and
-`bars.py`: `experiments/results/307_atlas_notice/`.
+`bars.py`: `experiments/results/307_atlas_notice/`. The balance rule's read
+([rulings/adversaries.md](rulings/adversaries.md)): arms adversary inert, ignored (pay 0),
+partly and fully paid, on paired seeds; the metric is the player-made fleet up to each seed's
+first win.
 
 **Ships at a fall** (337): handsfree's fall line reads `fleet N ships ... own P` (P: the
 player's Ships-group completions by wave 1's day; N less P the yards'), each wave `kept a/b`
 (b: the ships that met it); `timelines --json` has each timeline's `fleet.ships` and
-`own_ships`. 337's `falls.py` tables each career's first mothership fall from either.
+`own_ships`. `scripts/falls.py` reads either ([experiments.md](experiments.md), *Farm reads*).
 
 **Ship cost reads:** `scripts/shipcal/` (`calib.py` singles, mixes and the fit; `trial.py`
-a trial battle config; `pipeline.py` both end to end; `waves.py` the per-wave table; `--out`
-for each item's rows), on `hh-sim battle arrival`, 6 threads; a played check: `hh-sim
-timelines --timelines 3`. Singles about 1 min, a few mixes about 1 min, with leave-one-out
+a trial battle config; `pipeline.py` both end to end; `waves.py` the per-wave table; the
+battle fit's below; `bars.py` timeline 1's wave-1 wins, the first wave-1 win and the first
+fall from `timelines --json`; `--out` for each item's rows, default `out/shipcal/`), on
+`hh-sim battle arrival`, 6 threads; a played check: `hh-sim timelines --timelines 3`. Singles about 1 min, a few mixes about 1 min, with leave-one-out
 about 3. The mixes grid steps about 23% a budget: confirm a smaller difference on a finer
 grid around its B50 (`--budgets 200,600,14`; 236's 16% "gain" was 1% there).
 
@@ -102,20 +106,26 @@ threads); `odds read --starts F` replays each at target ratios (`--waves all`; 3
 bins at `ratio_for_90`. The reader drops a battle-start field this revision lacks (a pre-281
 file's `fortune`) and names it on stderr; any other changed field still refuses to load.
 319: `odds collect` is a seeded career batch (farm it); instead farm `timelines --json` and turn
-its fights into starts (319's `to_starts.py`); 207 starts × 10 ratios × 8 battles (16.6k
+its fights into starts (`scripts/shipcal/to_starts.py`); 207 starts × 10 ratios × 8 battles (16.6k
 fights) ~50 s on 3 threads; 25k random-mix fights for a worth fit ~22 s on 3 threads. A
 `hh-sim timelines --json` farm of 24 generalist seeds × 8 timelines ~4-6 min. `calib.py mixes
 --budgets LO,HI,STEPS` takes thousands (`80,300,16`); a mix of every type has no B below the
 sum of one of each. The threat re-fit (319, 337): `odds read --starts F --targets
-0.7,…,1.5 --battles 8 --waves own`, then 319's `fit_played.py` (each wave's threat × c, and
-`ratio_for_90`) and `odds_table.py ROWS R90` (shown odds against won); 417 starts × 8 × 8
-(27k fights) ~1 min on 3 threads. A worth fit plus calib singles and mixes for one counter
-table: 337's `cycle.py`, ~6-8 min on 3 threads; 342's (`tables.json` by name, 238's bar at two
-`swarm_scale` values on battle seeds 5027-5042) ~1.5 min on 6 threads, ~3 on 3 with the box
-busy; its `bar.py` the bar alone on configs as they stand (~40 s a config on 3). Threat starts
-need no farm: `to_starts.py` on a kept skilled `timelines --json` read (342: 340's 48
-careers, 843 starts × 8 × 8, ~1-2 min on 3). The bar moves 2-3 points between near-equal
-tables on 16 seeds: read a winner again on fresh battle seeds.
+0.7,…,1.5 --battles 8 --waves own`, then `scripts/shipcal/fit_played.py` (each wave's threat
+× c, and `ratio_for_90`) and `odds_table.py ROWS R90` (shown odds against won); 417 starts × 8
+× 8 (27k fights) ~1 min on 3 threads. A worth fit plus calib singles and mixes for one counter
+table: `scripts/shipcal/cycle.py` (342's: a table by name from 342's `tables.json` or a file,
+`fit.py`'s worths, `refit.py`'s costs, 238's bar at two `swarm_scale` values on battle seeds
+5027-5042) ~1.5 min on 6 threads, ~3 on 3 with the box busy (337's, with its `counters.py`
+lean, ~6-8 min on 3); `bar238.py` the bar alone on configs as they stand (~40 s a config on
+3); `battlecfg.py` rescales a config or sets a field by path. The worth fit reads a
+random-mix start set (`mixes.py N SEED`): keep one seed across the tables compared, and check a
+winner's worths on a second set (`cycle.py` pins 342's, `2800 342`, unless `--starts`). A worth
+fit is systematic: it repeats on independent start sets (342: Ranger's on two), so a worth that
+moved between items moved with the rules, not the starts. Threat starts need no farm:
+`to_starts.py` on a kept skilled `timelines --json` read (342: 340's 48 careers, 843 starts × 8
+× 8, ~1-2 min on 3). The bar moves 2-3 points between near-equal tables on 16 seeds: read a
+winner again on fresh battle seeds.
 **Arms of `configs/battle.json`** (337): any hh-sim read takes `--battle-config F`, farm
 reads too; no rebuild or off-branch commit. Threats and `strength_scale` move no fall (342:
 a threats-only arm replayed main's falls exactly); costs do (the draw weights 1 / cost: 342's
@@ -135,15 +145,18 @@ seeds). A player's ship mix and Telescope year are each fall's chronicle `projec
 first fall's timeline (`cap` = never). Native `timelines --seed S --json` prints one pretty
 career, not a farm line. A casual career's stall shows at once in `hh-sim trace --agents
 SPEC --seeds S --economy --every 100` (from the repo root: it reads `experiments/`).
-Readers: 326's `ana.py`, `pair.py` (paired first fall with SE), `hf.py`.
+Falls and the paired first fall, both record shapes: `scripts/falls.py`; 326's `ana.py` the
+ship mix and Telescope year, `hf.py` hands-free's Telescope rebuilds.
 
 **A timeline's ship funding** (340): `timelines` and `handsfree` print it per timeline, no
 debug build ([generalist-ships.md](generalist-ships.md)); `timelines --json` carries it as
 `ship_funding` (credits by project, credits spent by source, days at the cap, the looks).
 Where a single timeline's credits went: `trace --agents skilled --first-seed S --at T` at a
-tick in that timeline (`trace --economy --run N` printed
-nothing in 340's tries). 340's `summ.py` tables a `timelines --json` farm (falls, own ships, strength,
-launches, ship credits) and pairs it against a base.
+tick in that timeline, or `trace --economy --timeline T --max-ticks M` for its runs over time
+(345: a run number restarts in each timeline and a plain trace stops at its retirements, so
+340's `--economy --run N` printed nothing). 340's `summ.py` tables a `timelines --json` farm (falls, own ships, strength,
+launches, ship credits) and pairs it against a base; its first fall is any ending but `fell`
+(`super` and `victory` too), `scripts/falls.py`'s only `won`.
 
 **Which build reads configs when:** `configs/baseline.json` is read at run time (an edit
 needs no rebuild); `content/` and `configs/battle.json` are compiled in (rebuild first).

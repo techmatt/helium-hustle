@@ -31,14 +31,19 @@ the repo's side of it (308).
    the default, a shard a seed, filled the box). A battle-config arm (a `swarm_scale`, a
    rescale, a counter table) passes `--battle-config F` among the read's options (337; any
    hh-sim command takes it): the shards play F, a file in the farm's tree, in place of the
-   compiled-in `configs/battle.json`, so no off-branch commit is needed (331's `scale_arm.py`,
-   gone). A baseline-config arm likewise passes `--config F`. An `--at` farm reads only its
-   commit, so the working tree may be edited while it runs.
+   compiled-in `configs/battle.json`, so no off-branch commit is needed. A baseline-config
+   arm likewise passes `--config F`. An `--at` farm reads only its commit, so the working
+   tree may be edited while it runs. Compare a player's variants as knob arms (`--knobs`)
+   farmed from one commit, not as commits apart: one bundle, one build (325, 330).
+   `farm-seeds --cancel` stops this item's farms: a multi-arm farm script `start`ed and
+   killed mid-run orphans the farm-seeds job it was on, so cancel it (335).
 3. Print the table: `hh-sim farm --table out/<item>/set.jsonl`. For handsfree that is each
    seed's report and the mean-score line, as `hh-sim handsfree --seeds 1,...,6` prints them, so
    a reader of that text (296's `summ.py`) reads it unchanged, except a reader of the wall times
    (296's `speed.py`), which finds none. `timelines --json` records carry
-   each career as `career` (its `wall_s` 0): read the JSON lines directly.
+   each career as `career` (its `wall_s` 0): read the JSON lines directly. With `--json`, a
+   handsfree record also carries `falls` (each timeline as `timelines --json` writes it),
+   `achievements` and `bests` beside its text (345). `scripts/falls.py` reads either shape.
 
 Seeds are spent as in any read: a fresh read takes them from the ledger ([seeds.md](seeds.md)).
 A read that needs every seed's score at once (`handsfree --stop-losing`) can't farm.

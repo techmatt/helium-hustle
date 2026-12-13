@@ -7,6 +7,8 @@ use std::collections::BTreeMap;
 use super::{names, Text};
 use crate::content::content;
 use crate::fx::Fx;
+use crate::modules::economy;
+use crate::rules::Rules;
 use crate::state::{Flow, GameState, Op, Short};
 
 /// One source's line in a resource's breakdown: the last day's flows and the
@@ -32,6 +34,9 @@ pub struct ShortView {
     pub had: Fx,
     /// The fraction it ran at (0: not at all).
     pub ran: Fx,
+    /// (340, 345) The resource's storage cap when `need` is over it (waiting never meets
+    /// it: the row's "cap N" note); `None` otherwise.
+    pub cap: Option<Fx>,
 }
 
 /// A resource's breakdown: its sources and sinks (sources first, each side
@@ -88,7 +93,7 @@ pub(super) fn source_label(g: &GameState, source: &str) -> String {
     }
 }
 
-pub(super) fn short_view(g: &GameState, source: &str, s: &Short) -> ShortView {
+pub(super) fn short_view(r: &Rules, g: &GameState, source: &str, s: &Short) -> ShortView {
     ShortView {
         source: source.to_string(),
         label: source_label(g, source),
@@ -96,11 +101,12 @@ pub(super) fn short_view(g: &GameState, source: &str, s: &Short) -> ShortView {
         need: s.need,
         had: s.had,
         ran: s.ran,
+        cap: economy::cap(r, g, &s.resource).filter(|c| s.need > *c),
     }
 }
 
 /// Every resource with a flow (the last day's or the average's) or a shortfall.
-pub(super) fn breakdown(g: &GameState) -> Vec<BreakdownView> {
+pub(super) fn breakdown(r: &Rules, g: &GameState) -> Vec<BreakdownView> {
     let (today, avg) = (&g.run.today.flows, &g.run.flow_average);
     content()
         .resources
@@ -138,7 +144,7 @@ pub(super) fn breakdown(g: &GameState) -> Vec<BreakdownView> {
                 .shorts
                 .iter()
                 .filter(|(_, s)| s.resource == res.id)
-                .map(|(k, s)| short_view(g, k, s))
+                .map(|(k, s)| short_view(r, g, k, s))
                 .collect();
             (!rows.is_empty() || !shorts.is_empty()).then_some(BreakdownView { resource: &res.id, rows, shorts })
         })

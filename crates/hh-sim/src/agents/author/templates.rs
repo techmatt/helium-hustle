@@ -129,7 +129,10 @@ pub(super) fn sustain_dreamers(v: &View, total: u32, tool: &str) -> u32 {
     // many processors where Dream's 2 takes one).
     let relief =
         v.commands.iter().find(|c| c.id == tool).map_or(Fx::ZERO, |c| -c.boredom).max(Fx::ONE.mul_ratio(1, 10));
-    ((v.boredom.rate + cmds) / relief).floor_int() as u32 + 1 + u32::from(two)
+    // Saturating (345, as 319's `days_left_capped`): escalation saturates at `Fx::MAX` deep
+    // into a long run.
+    let steps = v.boredom.rate.saturating_add(cmds).checked_div(relief).unwrap_or(Fx::MAX);
+    u32::try_from(steps.floor_int()).unwrap_or(u32::MAX).saturating_add(1 + u32::from(two))
 }
 
 /// The author's own axis to fund: the first in [`AXES`] whose rank project

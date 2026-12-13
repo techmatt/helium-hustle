@@ -54,7 +54,7 @@ edits) are upper bounds at `-j 6`, where the lanes at `--test-threads=2` took 21
 cargo test-fast                              # the fast lane, its binaries side by side: ~8 s built, +~7 s after a content or hh-core edit; a fresh worktree's first ~3 min at -j 6
 cargo test --workspace                       # the same tests one binary after another (bare `cargo test` too, which also builds the examples): ~11 s
 cargo test-all                               # the full run, slow lane too: ~28-36 s built (the autopilot's every-step test, ~27 s alone), ~3.5 min cold at -j 6
-python scripts/set_golden.py                 # the golden pins, from the lanes' build: ~2 s built, ~7 s after a content edit (320)
+python scripts/set_golden.py                 # the golden pins, from the lanes' build: ~2 s built, ~7 s after a content edit (320; a busy box: minutes, 337)
 cargo clippy --workspace --all-targets       # must stay clean; ~7 s
 cargo fmt --all                              # rustfmt.toml: 120 wide, "Max" heuristics; `-- --check` to verify; ~1 s
 cargo run -q -p hh-sim -- run --seed 1 --ticks 365 --policy script
@@ -124,7 +124,9 @@ game, the sim players' pins), what moves which constant, renamed ids and params:
 
 - Windows 10, Git Bash and PowerShell. 6 cores, 12 threads. LF line endings (`.gitattributes`);
   Git Bash `grep` can't detect CRLF: use `git ls-files --eol`. `git grep` a config key with
-  `-- ':!web/public'`: each checkpoint is one long line holding the config.
+  `-- ':!web/public'`: each checkpoint is one long line holding the config. A repo-wide grep
+  for a number or name excludes dated history, `git grep X -- ':!experiments' ':!reference'`
+  (326: one such grep returned 325 KB).
 - Python writes cp1252 and CRLF by default (`Path.write_text` too): scripts open files with
   `encoding='utf-8', newline='\n'` or write bytes (`write_bytes(t.encode('utf-8'))`), and
   one whose stdout is redirected to a file calls
@@ -139,7 +141,8 @@ game, the sim players' pins), what moves which constant, renamed ids and params:
   stop the port's listener (`Get-NetTCPConnection -LocalPort N`) before a new round.
 - Write a multi-line edit script with the Write tool and run the file: a Git Bash heredoc
   loses a level of backslash escaping, and conductor's hooks refuse heredocs and `sed -i` that
-  write files.
+  write files. Never rewrite a shell script while `sh` runs it (it reads the file as it
+  goes): write a new file name (327).
 - Never give a cargo build or test a shell `timeout`: killed mid-compile it exits 143 and the
   next run starts over; run a cold build detached (*Build and test*).
 - An agent's Bash `cd` persists into its later calls and into conductor's `start`: use absolute

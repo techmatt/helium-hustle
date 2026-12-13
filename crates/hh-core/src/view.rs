@@ -40,6 +40,7 @@ mod ideology_effects;
 mod keep;
 mod lab;
 mod nav;
+pub(crate) mod numbers;
 // The programs panel; the game's own programs module is `program_rules` here.
 mod programs;
 // The Projects panel; the game's own projects module is `modules::projects`.
@@ -1049,7 +1050,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         can_retire: career::retire_blocker(g).is_none(),
         retires_next: !same_run,
         activity: Shown::new(skip, "activity", || g.run.activity.clone()),
-        breakdown: Shown::new(skip, "breakdown", || breakdown(g)),
+        breakdown: Shown::new(skip, "breakdown", || breakdown(r, g)),
         flow_average_days: r.p.economy.flow_average_days,
         names: Shown::new(skip, "names", names),
     }

@@ -4,10 +4,10 @@
 // Every fleet, tick and result is hh-core's (`battle`, through wasm): the view animates the
 // engine's frames and holds no rules. The base is frozen only while the battle plays.
 // The real arrival's replay (`ArrivalBattle`) is ArrivalBattle.tsx, on this file's readouts.
-// Spec: docs/ui/battle.md.
+// Spec: docs/ui/battle-view.md.
 
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { store, setFrozen, setSpeed } from '../store';
+import { store, setFrozen, setNotice, setSpeed } from '../store';
 import type { Speed } from '../clock';
 import { engine, type BattleFleet, type BattleFrame, type BattleResult } from '../engine';
 import type { BattleSession } from '../wasm/hh_wasm.js';
@@ -56,6 +56,18 @@ export const SPEEDS = [1, 2, 4];
 /** Ticks the view keeps playing after the end (the fall, or the scatter). */
 export const AFTER_END_TICKS = 70;
 
+/** Says why a battle can't play here and returns it: the wasm refused the battle config
+ * (configs/battle.json is always this build's, and its structs refuse a field a stale wasm
+ * doesn't know). The game itself plays on (the mock and the arrival's replay show nothing). */
+export function replayFailed(e: unknown): string {
+  const text = `The battle can't replay on this build (${String(e)}): the wasm is likely stale; rebuild it (npm run wasm).`;
+  setNotice(text);
+  return text;
+}
+
+/** The mock's fleet when the wasm can't build one (`replayFailed`). */
+const NO_FLEET: BattleFleet = { combat_strength: '0', ships: [], building: [], points: '0', spent: '0' };
+
 /** A plain number as an `Fx` decimal string (at most six places). */
 const fx = (n: number): string => String(Math.round(n * 1e6) / 1e6);
 
@@ -74,10 +86,16 @@ export function BattleView({ source }: { source: BattleSource }) {
   /** Bumped to redraw the build-up's formation from scratch (back from a battle, a restart). */
   const [epoch, setEpoch] = useState(0);
   const totalDays = Math.max(0, (ARRIVAL_YEAR - bu.opening) * DAYS_PER_YEAR);
-  const fleet: BattleFleet = useMemo(
-    () => engine.battleFleet(BATTLE_CONFIG, { industry: fx(bu.industry), combat_strength: fx(bu.combatStrength), days: totalDays, unlocked: bu.unlocked, seed: bu.seed }),
-    [bu.industry, bu.combatStrength, totalDays, bu.unlocked.join(','), bu.seed],
-  );
+  const [fleet, fleetError]: [BattleFleet, unknown] = useMemo(() => {
+    try {
+      return [engine.battleFleet(BATTLE_CONFIG, { industry: fx(bu.industry), combat_strength: fx(bu.combatStrength), days: totalDays, unlocked: bu.unlocked, seed: bu.seed }), null];
+    } catch (e) {
+      return [NO_FLEET, e];
+    }
+  }, [bu.industry, bu.combatStrength, totalDays, bu.unlocked.join(','), bu.seed]);
+  useEffect(() => {
+    if (fleetError !== null) replayFailed(fleetError);
+  }, [fleetError]);
   const built = fleet.ships.filter((s) => s.day <= day);
   const renderer = useRef(new FieldRenderer());
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -109,7 +127,13 @@ export function BattleView({ source }: { source: BattleSource }) {
   const shown = built.length;
   useEffect(() => {
     if (phase !== 'buildup') return;
-    const s = engine.battleSession(BATTLE_CONFIG, fleetStart(fleet, day, bu.seed));
+    let s: BattleSession;
+    try {
+      s = engine.battleSession(BATTLE_CONFIG, fleetStart(fleet, day, bu.seed));
+    } catch (e) {
+      if (fleetError === null) replayFailed(e);
+      return;
+    }
     renderer.current.push(JSON.parse(s.frame()) as BattleFrame, performance.now(), 400, true);
     s.free();
     setFrame((n) => n + 1);
@@ -128,8 +152,16 @@ export function BattleView({ source }: { source: BattleSource }) {
   }, [phase, building, rate, day >= totalDays, totalDays]);
 
   const join = (startDay = day) => {
+    let s: BattleSession;
+    try {
+      s = engine.battleSession(BATTLE_CONFIG, fleetStart(fleet, startDay, bu.seed));
+    } catch (e) {
+      // The build-up stays (its close still works); the notice says why.
+      replayFailed(e);
+      setBuilding(false);
+      return;
+    }
     session.current?.free();
-    const s = engine.battleSession(BATTLE_CONFIG, fleetStart(fleet, startDay, bu.seed));
     session.current = s;
     after.current = 0;
     resultTaken.current = false;

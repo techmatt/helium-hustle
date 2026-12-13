@@ -348,6 +348,31 @@ fn a_done_line_costs_its_step_and_a_guarded_one_is_jumped() {
 }
 
 #[test]
+fn a_build_line_over_a_storage_cap_shows_the_cap_and_one_short_of_credits_none() {
+    // (340, 345) The row's "cap N" note is the engine's: `ShortView.cap`, set only when the
+    // need is over the resource's cap, so waiting never meets it.
+    let r = rules();
+    let mut g = logic_open(&r);
+    put(&r, &mut g, vec![build("solar_panel", None)]).unwrap();
+    r.advance(&mut g, 1);
+    let v = r.view(&g);
+    let why = v.programs[0].shorts[0].as_ref().unwrap();
+    assert_eq!((why.resource.as_str(), why.cap), ("credits", None), "credits have no cap");
+    // The second Data Center's titanium is past the base cap (267).
+    own(&mut g, "data_center", 1);
+    set(&mut g, "credits", "10000");
+    set(&mut g, "circuits", "100");
+    set(&mut g, "titanium", "100");
+    put(&r, &mut g, vec![build("data_center", None)]).unwrap();
+    r.advance(&mut g, 1);
+    assert_eq!(g.owned("data_center"), 1, "refused: past the cap");
+    let why = r.view(&g).programs[0].shorts[0].clone().unwrap();
+    let cap = crate::modules::economy::cap(&r, &g, &why.resource).unwrap();
+    assert!(why.need > cap);
+    assert_eq!(why.cap, Some(cap));
+}
+
+#[test]
 fn build_fails_and_advances_when_it_cannot_pay_or_has_no_land() {
     let r = rules();
     let mut g = logic_open(&r);

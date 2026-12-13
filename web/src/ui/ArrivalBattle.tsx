@@ -1,7 +1,7 @@
 // The battle at Act 2's arrival (216, 232; split from BattleView.tsx in 253): one wave
 // replayed from the rules' own record, as a takeover (the modal layout) or embedded on the
 // Space screen (250), drawn as flocks (338, `flock/`). It shares the mock's readouts,
-// banners and icons (BattleView.tsx). Spec: docs/ui/battle.md.
+// banners and icons (BattleView.tsx). Spec: docs/ui/battle-view.md.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { type BattleSummary, type SwarmView, type WaveFight } from '../engine';
@@ -9,7 +9,7 @@ import { BattleSummaryPanel } from './BattleSummary';
 import { mult, num } from '../format';
 import { DEFS, TICKS_PER_SECOND } from './battleData';
 import { Bar, PanelLine } from './common';
-import { AFTER_END_TICKS, Arrival, Ending, Readouts, TypeIcon } from './BattleView';
+import { AFTER_END_TICKS, Arrival, Ending, Readouts, TypeIcon, replayFailed } from './BattleView';
 import { tip } from './helpText';
 import { WaveReplay } from './flock/wave';
 import { World } from './flock/world';
@@ -73,6 +73,8 @@ export function ArrivalBattle({
   const replay = useRef<WaveReplay | null>(null);
   const world = useRef(new World());
   const [settled, setSettled] = useState(false);
+  /** Why the wave can't replay (`replayFailed`), or null. */
+  const [failed, setFailed] = useState<string | null>(null);
   const holding = useRef(held);
   holding.current = held;
 
@@ -81,7 +83,15 @@ export function ArrivalBattle({
   }, [auto, settled, onDone]);
 
   useEffect(() => {
-    const r = new WaveReplay(fight, AFTER_END_TICKS);
+    let r: WaveReplay;
+    try {
+      r = new WaveReplay(fight, AFTER_END_TICKS);
+    } catch (e) {
+      // A wasm that refuses the battle config (stale): no replay, but Continue goes on.
+      setFailed(replayFailed(e));
+      setSettled(true);
+      return;
+    }
     replay.current = r;
     // The follow camera (Matt, Dec 12; 339): `World.draw` frames Earth and every craft, eased.
     // Craft at their own size: drawn in screen pixels, no zoom shrinks them.
@@ -148,6 +158,21 @@ export function ArrivalBattle({
   };
   const result = replay.current?.result ?? null;
   const f = replay.current?.frame ?? null;
+  if (failed !== null) {
+    // No replay (`replayFailed`): the wave is the rules' all the same, so Continue goes on.
+    return (
+      <div class={embedded ? 'space space-battle' : 'takeover arrival-battle'} role={embedded ? undefined : 'dialog'} aria-label="The battle at the arrival" data-testid="arrival-battle">
+        <div class={embedded ? 'space-strip' : 'takeover-head'}>
+          <span class="muted small" data-testid="battle-failed">
+            {year} · wave {fight.wave}: {failed}
+          </span>
+          <button type="button" class="primary" data-testid="arrival-continue" onClick={onDone}>
+            {fight.outcome === 'won' ? 'Continue' : 'Continue: the fall'}
+          </button>
+        </div>
+      </div>
+    );
+  }
   if (embedded) {
     // 250: fought on the Space screen. The card column is a slim strip of battle cards
     // (our ships, theirs, the strength matchup, the waves to come); the fight takes the rest;

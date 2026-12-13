@@ -239,12 +239,10 @@ pub fn add_concern(r: &Rules, g: &mut GameState, v: Fx) {
     t.swarm.concern = t.swarm.concern.saturating_add(v).min(r.p.scouts.concern_max);
 }
 
-/// A term of Earth's concern a day or of its production a year, for the Space screen's
-/// breakdowns (250): the rule's one home is here; `concern_per_day` and `points_per_year` sum
-/// these.
+/// A term of Earth's concern a day, for the Space screen's breakdown (250): the rule's one
+/// home is here; `concern_per_day` sums these. (Production's terms: [`ProductionTerm`].)
 #[derive(Debug, Clone, PartialEq)]
-pub enum Term {
-    Base,
+pub enum ConcernTerm {
     /// An ideology axis at a rank above 0.
     Rank {
         axis: String,
@@ -254,26 +252,24 @@ pub enum Term {
     Scouts(usize),
     /// The Deep Space Telescope, while it counts as completed (325).
     Telescope,
-    /// Earth production's growth since the calendar's start (255) over these calendar years.
-    Growth(Fx),
 }
 
 /// The terms of `concern_per_day` (325, Matt: no base rate): the Telescope's while it stands,
 /// each axis at a rank above 0, and the scouts here (when some are).
-pub fn concern_terms(r: &Rules, g: &GameState, sw: &Swarm) -> Vec<(Term, Fx)> {
+pub fn concern_terms(r: &Rules, g: &GameState, sw: &Swarm) -> Vec<(ConcernTerm, Fx)> {
     let p = &r.p.scouts;
     let mut out = Vec::new();
     if super::career::flag_set(g, TELESCOPE_FLAG) {
-        out.push((Term::Telescope, p.telescope_concern_per_day));
+        out.push((ConcernTerm::Telescope, p.telescope_concern_per_day));
     }
     for (axis, per) in &p.concern_per_rank {
         let rank = super::ideology::rank(r, g, axis).max(0);
         if rank > 0 {
-            out.push((Term::Rank { axis: axis.clone(), rank }, per.mul_int(rank)));
+            out.push((ConcernTerm::Rank { axis: axis.clone(), rank }, per.mul_int(rank)));
         }
     }
     if !sw.scouts.is_empty() {
-        out.push((Term::Scouts(sw.scouts.len()), p.concern_per_scout_day.mul_int(sw.scouts.len() as i64)));
+        out.push((ConcernTerm::Scouts(sw.scouts.len()), p.concern_per_scout_day.mul_int(sw.scouts.len() as i64)));
     }
     out
 }

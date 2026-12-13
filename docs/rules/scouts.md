@@ -1,7 +1,7 @@
 # Scouts (module `scouts`, variant `draft`)
 
 The swarm's scouts before the arrival, its intel, and Earth's warships (225; Matt's rulings of
-2026-12-03, [../rulings/act2.md](../rulings/act2.md)). **Every number is a placeholder**; the
+2026-12-03, [../rulings/scouts.md](../rulings/scouts.md)). **Every number is a placeholder**; the
 scaffold is the point. Its pacing relations: [../scaffold-battle.md](../scaffold-battle.md), *Scouts*. The
 screen: [../ui/space.md](../ui/space.md).
 

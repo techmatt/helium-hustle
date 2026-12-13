@@ -249,7 +249,7 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
             shorts: (0..p.entries.len())
                 .map(|l| {
                     let k = format!("program:{i}:{l}");
-                    g.run.today.shorts.get(&k).map(|s| short_view(g, &k, s))
+                    g.run.today.shorts.get(&k).map(|s| short_view(r, g, &k, s))
                 })
                 .collect(),
             conditions: p

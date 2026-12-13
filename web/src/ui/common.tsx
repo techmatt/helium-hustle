@@ -428,7 +428,7 @@ export function numBelow(x: Fx | number, limit: Fx | number): string {
 /** A shortfall's short form, "needs ⚡2, had 0" (the chip for the resource). */
 export function ShortNote({ v, s, compact = false, cap = null }: { v: View; s: ShortView; compact?: boolean; cap?: Fx | null }) {
   // `compact` (334, program rows): "needs <icon> 154", the rest in the hover; `cap` (340, a
-  // need over the resource's storage cap, programEdit.ts `capUnderNeed`): "· cap 100" after it.
+  // need over the resource's storage cap, the engine's `ShortView.cap`): "· cap 100" after it.
   return (
     <span class="short-note" data-over-cap={cap !== null ? '' : undefined}>
       needs <ResChip v={v} id={s.resource} />

@@ -52,7 +52,7 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   placeholder; the start's pair costs 15% over its fair cost (the fair Picket still the anchor);
   wave 1 gains a Scout. One draw replaces 232's build mix and the mock's stages.
 - **Mixed fleets (Matt, 2026-12-04; 238; design doc, Storyline tab;
-  [rules/arrival.md](../rules/arrival.md)).** Mixed fleets beat single types in two ways.
+  [rules/arrival-fleets.md](../rules/arrival-fleets.md)).** Mixed fleets beat single types in two ways.
   **Counters:** each human ship type does extra damage to one or two swarm types and less to
   the others; swarm waves field three or more types, so a single-type fleet always meets a
   bad matchup and a mix covers them; the table is a placeholder, labeled as one in config.
@@ -120,8 +120,8 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   falls only to a strong economy, usually a ship-focused timeline, though an economically
   overpowered player may win without ship focus. After each wave the battle summary shows
   both sides' strength, what's behind it and a loss's likely cause
-  ([ui/battle.md](../ui/battle.md), *The battle summary*).
-- **Odds (Matt, Dec 6; 278; [rules/arrival.md](../rules/arrival.md), *Odds*).** An even
+  ([ui/battle-summary.md](../ui/battle-summary.md)).
+- **Odds (Matt, Dec 6; 278; [rules/arrival-fleets.md](../rules/arrival-fleets.md), *Odds*).** An even
   fight (ratio 1.0 as the summary computes it) is about a coin flip and the odds rise
   smoothly. **No hidden fortune (Matt, Dec 6; 281):** nothing wins by hidden luck; the
   spread is the battle's own, and `ratio_for_90` (the ratio won about 90%) is the value the

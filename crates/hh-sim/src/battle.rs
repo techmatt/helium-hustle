@@ -17,13 +17,15 @@ pub const BATTLE_CONFIG: &str = "configs/battle.json";
 
 pub const USAGE: &str = "\
   hh-sim battle fleet [FLEET] [--seed S] [--json]  the fleet the two factors build: ships, the day each joins, those under construction
-  hh-sim battle arrival --fleets FILE.json --rank R [--config F] [--seeds N] [--first-seed S] [--threads T] [--json] [--per-wave]
+  hh-sim battle arrival --fleets FILE.json --rank R [--config F] [--game-config G] [--seeds N] [--first-seed S] [--threads T] [--json] [--per-wave]
                                                    the arrival by its rules (arrival.md): each fleet (FILE: a JSON list of
                                                    {\"name\", \"fleet\": {type: count}}) against the shipped waves in turn at intel rank R
                                                    (its strength and extra units, fixed for all waves), survivors keep their hull and
                                                    mend over the gap; no production between waves. Prints wins, the wave lost on, progress (waves
                                                    beaten plus the share of the losing wave destroyed) and ships left; --per-wave adds
-                                                   each type's mean ships left after each wave (0 on a seed that lost it)
+                                                   each type's mean ships left after each wave (0 on a seed that lost it);
+                                                   --game-config (345): the game config the repair and intel come from
+                                                   (default configs/baseline.json)
 FLEET: [--config F (default configs/battle.json)] [--cs X (combat strength, default 1)]
        --industry I --days D [--unlocked a,b]: what I points a day build in D days (unlocked default: every type)
 ";
@@ -43,6 +45,8 @@ struct Opts {
     json: bool,
     /// `battle arrival --per-wave`: each type's ships left after each wave.
     per_wave: bool,
+    /// `battle arrival --game-config` (345): the game config for repair and intel.
+    game_config: String,
     /// The options given, for refusing one a subcommand doesn't read.
     given: Vec<String>,
 }
@@ -62,6 +66,7 @@ fn parse(args: &[String]) -> Result<Opts, Fail> {
         rank: None,
         json: false,
         per_wave: false,
+        game_config: crate::BASELINE.into(),
         given: Vec::new(),
     };
     let mut it = args.iter();
@@ -84,6 +89,7 @@ fn parse(args: &[String]) -> Result<Opts, Fail> {
             "--rank" => o.rank = Some(u32::try_from(num(val()?)?).map_err(|_| Fail::Usage("--rank too large".into()))?),
             "--json" => o.json = true,
             "--per-wave" => o.per_wave = true,
+            "--game-config" => o.game_config = val()?,
             s => return usage(format!("battle: unknown argument {s:?}")),
         }
     }
@@ -158,7 +164,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         "arrival" => refuse_unread(
             &o,
             sub,
-            &["--config", "--fleets", "--rank", "--seeds", "--first-seed", "--threads", "--json", "--per-wave"],
+            &["--config", "--game-config", "--fleets", "--rank", "--seeds", "--first-seed", "--threads", "--json", "--per-wave"],
         )?,
         _ => {}
     }
@@ -248,7 +254,8 @@ fn arrival_order(cfg: &hh_core::battle::config::BattleConfig, fleet: &BTreeMap<S
 /// Unlike the game, intel stays at `rank` for every wave (scouts still here raise it),
 /// nothing is built between waves, and Earth ship tech stays 1 (250: no Aerospace-track rows).
 /// `rules` (238: `--config`) play the battles and give the full hulls mended to (253);
-/// repair days and intel's extra units are the game config's (`configs/baseline.json`).
+/// repair days and intel's extra units are the game config's (`--game-config`, default
+/// `configs/baseline.json`).
 fn arrival_run(rules: &Rules, game: &hh_core::Rules, ships: &[String], rank: u32, seed: u64) -> ArrivalRun {
     use hh_core::modules::{arrival, scouts};
     let waves = rules.cfg.waves.list.len() as u32;
@@ -313,7 +320,7 @@ fn arrival(o: &Opts, rules: &Rules) -> Result<String, Fail> {
     };
     let fleets: Vec<ArrivalFleet> =
         serde_json::from_str(&read(file)?).map_err(|e| Fail::Usage(format!("{file}: {e}")))?;
-    let config = hh_core::Config::from_json(&read(crate::BASELINE)?).map_err(Fail::Usage)?;
+    let config = hh_core::Config::from_json(&read(&o.game_config)?).map_err(Fail::Usage)?;
     let game = hh_core::Rules::new(&config).map_err(Fail::Usage)?;
     let cfg = &rules.cfg;
     let mut jobs: Vec<(usize, u64, Vec<String>)> = Vec::new();

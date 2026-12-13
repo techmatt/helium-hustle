@@ -7,11 +7,10 @@ fueled late in a run. Numbers are strategy, not rules (docs/rulings/sim.md).
   repeatable class is funded (319, `view::ship_project`: of the classes within 4/5 of the best
   strength per whole price at buy prices, the one completed least, so the fleet mixes) the
   same way as the rank-5 project, from what the objective's project doesn't still need, its
-  credits at no less than `fund_share` of the credits earned a day (`ship_share=N` sets that
-  share apart; 326's 35 and 65 both read worse), every completion again (299). `fleet=N`
-  (326, bits; 12 by default): 2 builds each class within a third of the best once a timeline
-  first; 4 only until the career has Full Roster; 8 only once it has felled the mothership.
-  12 read best: [326's write-up](../experiments/results/326_telescope_rate_and_player_pass/README.md).
+  credits at no less than `fund_share` of the credits earned a day, every completion again
+  (299). Once the career has felled the mothership and until it has Full Roster, each class
+  within a third of the best is built once a timeline first (326, the best of its read:
+  [326's write-up](../experiments/results/326_telescope_rate_and_player_pass/README.md)).
   `ship_finish` (335, on): a class already paid into is funded until done before another,
   while what it still owes can be had.
 - **`ship_day`** (340; 1200 by default, 0 off): in Act 2, from run day 1200 with a class

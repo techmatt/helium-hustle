@@ -142,7 +142,7 @@ Triggers, conditions and unlocks are content (`content/events.json`).
 
 - **Twenty-two `story`:** Act 1's beats 1.1 First Light, 1.2 Smelting, ... 1.7 Deep Space
   Telescope (the swarm's reveal, which ends Act 1's one run: [career.md](career.md);
-  [../arc.md](../arc.md)), Act 2's 2.1 to 2.6 (2.3 Feed the Yards' `set_flag` `yards_fed`
+  [../arc.md](../arc.md)), Act 2's 2.1 to 2.6 ([../arc-act2.md](../arc-act2.md); 2.3 Feed the Yards' `set_flag` `yards_fed`
   turns launches into shipyard output, [production.md](production.md)), then the draft 3.1
   to 5.2 and the Epilogue.
 - **Five `side`**, each with a reward: 1.a Big Launch and 2.b Friends Everywhere a

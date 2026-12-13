@@ -19,7 +19,8 @@ export const q = (s) => JSON.stringify(s);
 export const READY = `/^(Year \\d|\\d{4}, day \\d)/.test(document.getElementById('day')?.textContent ?? '') && !!document.querySelector('.nav-tile')`;
 /** Nav tiles that open a takeover (`[data-takeover]`), not a `data-panel`: Programs (071),
  * Earth Tech (224), Space (225), the Timeline (243) and the Cortex (290). driver's
- * panel(id) opens either kind. */
+ * panel(id) opens either kind. The Variables and Library panels live only in the
+ * Programs takeover: panel('programs') first. */
 export const TAKEOVER_TILES = ['programs', 'timeline', 'earth_lab', 'space', 'cortex'];
 
 /** The page under test: HH_URL, with no default (the dev server's watcher reloads the

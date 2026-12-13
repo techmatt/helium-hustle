@@ -8,7 +8,7 @@ its integration). Rules: [rules/scouts.md](../rules/scouts.md),
 
 ## The field
 
-`SpaceView.tsx` (cards), `spaceDraw.ts` (the field), a takeover; the game runs on behind.
+`SpaceView.tsx` (cards), `spaceDraw.ts` (the field) over `spacePlace.ts` (where each unit is drawn), a takeover; the game runs on behind.
 First Contact's slides end on it; the `space` nav tile (from the career's first scout) and the
 left column's swarm row open it. **The field** (241): one fixed, close framing of the scouts'
 whole area round Earth, the Moon to its upper right, the picked art (`src/assets/space/`,
@@ -17,7 +17,7 @@ crystal swarm, the Scout, Surveyor, Drone and Lancer, and AEGIS, the phoenix, dr
 Dreadnought's length; the Resonator keeps 241's sprite); it draws the engine's
 `swarm` view tweened by a fractional day (display only): scouts drifting round their points
 and darting with a trail. Earth's warships fly as flocks (338, `flock/space.ts`; the look:
-[battle.md](battle.md), *The arrival's picture*): in a slow orbit round Earth between fights,
+[battle-view.md](battle-view.md), *The arrival's picture*): in a slow orbit round Earth between fights,
 flying out, and at a scout in a **staged fight**: the hunters ring it and make runs, each
 weapon firing at its own period, while the scout darts often and fast to new points away
 from them, labeled "staged" with its hull (the calendar's rules unchanged: scouts.md,
@@ -60,7 +60,7 @@ ships by type, the swarm's, the strength matchup, waves to come, Skip) and the f
 (the matchup: each side's combined strength as the wave began, the summary's "728 vs 325"; Matt,
 Dec 12, 344: was per-ship multipliers; a fall saved before summaries keeps those, "per ship"); at
 the end a result banner with the battle summary (273: both sides' strength, what's behind it,
-a loss's likely cause; [battle.md](battle.md), *The battle summary*) and Continue (after a
+a loss's likely cause; [battle-summary.md](battle-summary.md)) and Continue (after a
 fall, on to its scene). Without the Space
 tile (a cheat's arrival before any scout) it keeps the old panel. A wave the rules left
 `unfinished` ends at its recorded tick, lost; behind a fall's fight and story the fallen

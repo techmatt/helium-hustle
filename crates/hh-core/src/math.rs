@@ -36,7 +36,7 @@ pub fn on_circle(radius: Fx, turns: Fx) -> (Fx, Fx) {
     (Fx::from_f64(r * libm::cos(a)), Fx::from_f64(r * libm::sin(a)))
 }
 
-/// The odds a battle at strength ratio `ratio` is won (278, arrival.md *Odds*): `r^k / (1 +
+/// The odds a battle at strength ratio `ratio` is won (278, arrival-fleets.md *Odds*): `r^k / (1 +
 /// r^k)`, `k = ln 9 / ln ratio_for_90`, so ratio 1 is even and `ratio_for_90` wins 9 in 10.
 /// `ratio_for_90` must be above 1; a ratio of 0 or less has no chance.
 pub fn win_odds(ratio: Fx, ratio_for_90: Fx) -> Fx {

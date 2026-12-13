@@ -1,0 +1,60 @@
+# Rulings: scouts, the alert level and the Space view
+
+Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
+Split from [act2.md](act2.md) in 345, since that part was at the size margin. The rules as
+built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Earth's fleet:
+[battle.md](battle.md); shipyards and their output: [shipyards.md](shipyards.md).
+
+- **Scouts and intel (Matt, 2026-12-03; 225;
+  [rules/scouts.md](../rules/scouts.md)).** Scouts are swarm ships with no weapons, high hull
+  and speed: just another enemy type, one row each in the battle's enemy table, the calendar
+  fight's numbers derived from those rows by a stated conversion; two types, Scout (from
+  2160) and the heavier Surveyor (from about the 2180s). They come in **waves of 1 to 4 every
+  7 to 9 years** from 2160 until the arrival, count and gap seeded; a wave's scouts take
+  different places, so they split the fleet; arrival waves may carry a scout or two. **Intel:**
+  each scout alive raises it a day (no arrival lump); each rank makes swarm ships about 1.1x
+  stronger against human ships; a fall resets it; shown on the battle screen and adversary
+  panel. **Movement** (241: random points, below, replaced 225's named sites): a scout dwells
+  a few months at one point, then darts to another; Earth ships fight only where they are and
+  travel by ship speed; targeting is automatic, the player never directs ships. **Escape:** a scout not destroyed within 7
+  years teleports away. **First contact:** timeline 1's first scout gets story slides (it
+  destroys a batch of Earth's cargo and trade ships, story only; humanity calls it hostile
+  and starts building warships) and opens the battle screen; every later scout, any
+  timeline, a modal. **Production:** K ship points a year from shipyard output (an Earth Tech
+  track), scaled by the alert level (below, 226, replacing 225's start at the first scout); every ship takes one build time, keels laid as production funds them
+  (250, shipyards.md); the fleet is cumulative. **Calibration:** with production just started the first
+  scout most likely escapes, the next falls in about 5 years, later ones faster, closed-form
+  (scaffold). A retirement touches none of it: it runs on the calendar through the gap.
+  *(defaults, 225)* The Space nav tile (from the first scout ever,
+  kept) opens the screen; one modal a wave, not a scout; K from the Industry track's points.
+- **Alert level (Matt, 2026-12-03; 226;
+  [rules/scouts.md](../rules/scouts.md)).** A bar of 10,000; warship
+  output = shipyard output × the bar's fill. The battle screen shows the full shipyard
+  output with the alert-level-reduced figure beside it. **The Telescope (Matt, Dec 10; 325;
+  amendments 11354-11360):** the bar starts at 0 (`concern_start`, no head start) and runs
+  from every timeline's start, one rule for all (timeline 1's: the reveal, where the
+  Telescope stands); the bar, timeline 1's warship launch lines and banners and Ideologies'
+  alert line first *show* at the first scout (display only; Dec 11, 330). **Growth:**
+  no base rate (removed); the Deep Space Telescope adds a steady rate a day while it counts as
+  completed, sized so one standing from day 0 fills about 60% of the bar by the first
+  scout year (326, Matt, Dec 10: was a third; room under the bar keeps Nationalist worthwhile); Nationalist rank adds
+  rank × a placeholder rate a day, at any time; each scout alive adds 10 a day. The
+  Telescope's passive keeps science ×1.1 and lost Nationalist gain ×1.1; its card and the
+  Alert help say it raises Earth's alert level. It never falls, ignores retirements, and
+  starts over at 0 at a fall. The first wave is always a single scout in timeline 1. *(defaults, 226)* The single first
+  wave is timeline 1's only (later ones draw theirs); the Nationalist rate is `concern_per_rank` a day per
+  positive rank (Matt, Dec 7; 283: lowered so the Nationalist matters to the fleet without
+  deciding it alone; 327: raised, rank play worthwhile: [battle.md](battle.md)); the bar grows through a retirement's gap like the rest of the calendar.
+- **The Space view and random points (Matt, 2026-12-04; 241; design doc, Storyline tab;
+  replaces 225's named sites).** One fixed, close framing: no camera moves,
+  no big empty starfield; Earth fills a large part of the frame, the Moon off to one side, every
+  place a scout can go inside the frame. Ships big and real, the picked sprites (`space_art`;
+  the swarm's from `swarm_art`, since 261 crystal: [art.md](art.md)), each type readable at a glance. Nothing extra unless useful:
+  no labeled places (L1-L5, high and low orbit) or rings. **Scouts move to random points:** a
+  scout drifts slowly round a random point near Earth for a few months, visibly not still, then
+  darts swiftly to a new point away from it; Earth's ships hunt it wherever it goes, still
+  travel and fight only where they are, so several scouts still split the fleet. What looks
+  good beats exact parameters. The side panel became 250's column of cards with dropdowns
+  ([ui-views.md](ui-views.md), *The Space screen*). Bars: 225's scout timing and 239's counts still hold.
+  *(defaults, 241)* A ship with no scout to hunt goes home to Earth and parks in an orbit
+  round it (drawn); new ships are built at Earth; the drift is drawn, not a rule.

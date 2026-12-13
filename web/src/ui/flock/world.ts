@@ -3,7 +3,7 @@
 // weapons, impacts and debris. Display only: where a unit is, its hull, who fires at whom and
 // who dies all come from the driver (an arrival wave's replay, `wave.ts`; the Space field's
 // calendar and its staged scout fights, `space.ts`); nothing here decides a fight.
-// Spec: docs/ui/battle.md, *The view*.
+// Spec: docs/ui/battle-view.md, *The arrival's picture*.
 
 import { BATTLE_CONFIG, DEFS, LOOK, FIELD, type AbilityKind, type Def } from '../battleData';
 import { drawBackdrop } from '../battleDraw';

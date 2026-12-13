@@ -233,6 +233,17 @@ pub fn skilled(commit: Option<usize>) -> String {
     format!("generalist:commit={}", commit.unwrap_or(SKILLED_AXIS))
 }
 
+/// `--knobs` (273): more of the player's knobs after a spec's own (a later one wins), so an
+/// A/B variant needs no env switch; an unknown knob is the player's build error. The one
+/// home for `timelines`, `handsfree` and `trace`'s `--knobs`; an empty `k` adds nothing.
+pub fn add_knobs(spec: &mut String, k: &str) {
+    if k.is_empty() {
+        return;
+    }
+    spec.push(if spec.contains(':') { ',' } else { ':' });
+    spec.push_str(k);
+}
+
 /// The expert (Matt, 2026-12-03; 221): today's search-then-play player, the planner under
 /// the author (docs/planner.md) on its one-run Act 1 plan and the career strategies
 /// searched for its axis when stored (`strategy::career_key`), else the first axis's.

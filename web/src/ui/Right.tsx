@@ -25,7 +25,7 @@ import { daysPerWake } from '../clock';
 import { PanelLine, ProgressBar, Quest, ResChip, Section, name } from './common';
 import { QuestPicture, questPicture } from './art';
 import { Horizon } from './icons';
-import { AddLogic } from './ProgramLogic';
+import { AddLogic } from './AddLogic';
 import { openPrograms } from './views';
 import { elseDepth } from './programEdit';
 import { editProgram } from './programStore';

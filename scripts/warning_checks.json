@@ -162,7 +162,7 @@
       {
         "file": "crates/hh-core/src/math.rs",
         "literal": "9.0",
-        "why": "a definition, not a tunable: 9 to 1 is the 90% that `ratio_for_90` names (278, arrival.md *Odds*)"
+        "why": "a definition, not a tunable: 9 to 1 is the 90% that `ratio_for_90` names (278, arrival-fleets.md *Odds*)"
       },
       {
         "file": "crates/hh-core/src/math.rs",
@@ -180,9 +180,9 @@
         "why": "display only: with 105, the 5% room a lever needs to be named (278)"
       },
       {
-        "file": "crates/hh-core/src/modifiers.rs",
+        "file": "crates/hh-core/src/view/numbers.rs",
         "literal": "3",
-        "why": "display only: a source label's count grouped by thousands, \"1,106 launches\" (280, `grouped`)"
+        "why": "display only: a source label's count grouped by thousands, \"1,106 launches\" (280, `grouped`, moved here from modifiers.rs in 345)"
       }
     ]
   }

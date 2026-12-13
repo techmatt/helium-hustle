@@ -218,18 +218,20 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
             eta_days,
         })
         .collect();
-    let label = |t: scouts::Term, base: &str| match t {
-        scouts::Term::Base => base.to_string(),
-        scouts::Term::Rank { axis, rank } => format!("{} rank {rank}", capital(&axis)),
-        scouts::Term::Scouts(n) => format!("{n} {} here", if n == 1 { "scout" } else { "scouts" }),
-        scouts::Term::Telescope => "Deep Space Telescope".to_string(),
-        scouts::Term::Growth(years) => {
+    let concern_label = |t: scouts::ConcernTerm| match t {
+        scouts::ConcernTerm::Rank { axis, rank } => format!("{} rank {rank}", capital(&axis)),
+        scouts::ConcernTerm::Scouts(n) => format!("{n} {} here", if n == 1 { "scout" } else { "scouts" }),
+        scouts::ConcernTerm::Telescope => "Deep Space Telescope".to_string(),
+    };
+    let production_label = |t: scouts::ProductionTerm| match t {
+        scouts::ProductionTerm::Base => "Earth's base".to_string(),
+        scouts::ProductionTerm::Growth(years) => {
             format!("{} years' growth since {}", years.floor_int(), r.p.timeline.start_year)
         }
     };
     let mut concern_parts: Vec<PartView> = scouts::concern_terms(r, g, sw)
         .into_iter()
-        .map(|(t, x)| PartView { label: label(t, "Every day"), amount: x })
+        .map(|(t, x)| PartView { label: concern_label(t), amount: x })
         .collect();
     // The growth multiplier's share (the Cortex's, 266; Society's track passive, 270) as its
     // own part, named by its sources, so the parts sum to the total.
@@ -245,7 +247,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
     }
     let production_parts = scouts::production_terms(r, sw, d)
         .into_iter()
-        .map(|(t, x)| PartView { label: label(t, "Earth's base"), amount: x })
+        .map(|(t, x)| PartView { label: production_label(t), amount: x })
         .collect();
     let mut fleet: BTreeMap<String, u32> = BTreeMap::new();
     for w in &sw.ships {

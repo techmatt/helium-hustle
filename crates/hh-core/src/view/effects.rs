@@ -85,20 +85,8 @@ fn group(target: impl Into<String>, items: Vec<EffectItem>) -> EffectGroup {
     EffectGroup { target: target.into(), when: None, items, sentence: None }
 }
 
-/// A number in a sentence: its size, grouped, decimals trimmed ("2,000", "0.2"; the sign is
-/// the sentence's words).
-fn words(x: Fx) -> String {
-    let s = x.to_string();
-    let s = s.trim_start_matches('-');
-    let (whole, frac) = s.split_once('.').unwrap_or((s, ""));
-    let frac = frac.trim_end_matches('0');
-    let whole = crate::modifiers::grouped(whole.parse().unwrap_or(0));
-    if frac.is_empty() {
-        whole
-    } else {
-        format!("{whole}.{frac}")
-    }
-}
+// A number in a sentence: its size, grouped, decimals trimmed (`view::numbers`).
+use super::numbers::size_words as words;
 
 /// A change in factor `f` as a percent's size ("20%" for 0.8 or 1.2).
 fn pct(f: Fx) -> String {

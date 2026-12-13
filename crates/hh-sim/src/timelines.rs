@@ -62,6 +62,8 @@ pub struct Fall {
     /// The credit multiplier and each axis's record rank after the fall.
     pub credit_mult: Fx,
     pub ranks: BTreeMap<String, i64>,
+    /// (345) Every record after the fall with its source timeline and wave bonus.
+    pub records: Vec<RecordRead>,
     /// The Cortex (223): the most talent points spent at once in the timeline, and its
     /// retirements with a setup held: how many kept setup and Insight, and how many didn't.
     pub cortex: CortexRead,
@@ -168,6 +170,21 @@ pub struct BattleSummary {
     /// The battle's ratio as its summary shows it (`view::battle_summary`; 1.0 an even
     /// fight): 317's main measure while nothing wins.
     pub ratio: Fx,
+    /// (345) Earth's fleet strength as the wave began, as the summary shows it
+    /// (`earth.strength`; the handsfree line's `str`).
+    pub strength: Fx,
+}
+
+/// (345) A timeline record after a fall (`timeline::records`): its raw measure, the ended
+/// timeline it comes from (0: none yet), that timeline's waves won and wave bonus.
+#[derive(Debug, Clone, Serialize)]
+pub struct RecordRead {
+    /// `credits`, `insight`, `earth_tech`, or an axis for its investment.
+    pub name: String,
+    pub value: Fx,
+    pub timeline: u32,
+    pub waves: u32,
+    pub bonus: Fx,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -472,15 +489,19 @@ impl Watch for Falls {
             let battles = end
                 .battles
                 .iter()
-                .map(|w| BattleSummary {
-                    outcome: w.outcome.clone(),
-                    wave: w.wave,
-                    year: hh_core::modules::timeline::year_of(r, w.day),
-                    ships_start: w.start.ships.len() as u32,
-                    ships_left: w.ships_left,
-                    ticks: w.ticks,
-                    fingerprint: w.fingerprint.clone(),
-                    ratio: hh_core::view::battle_summary(r, w).ratio,
+                .map(|w| {
+                    let sum = hh_core::view::battle_summary(r, w);
+                    BattleSummary {
+                        outcome: w.outcome.clone(),
+                        wave: w.wave,
+                        year: hh_core::modules::timeline::year_of(r, w.day),
+                        ships_start: w.start.ships.len() as u32,
+                        ships_left: w.ships_left,
+                        ticks: w.ticks,
+                        fingerprint: w.fingerprint.clone(),
+                        ratio: sum.ratio,
+                        strength: sum.earth.strength,
+                    }
                 })
                 .collect();
             let (fleet, runs_land, atlas) = self.reads.take(g);
@@ -492,6 +513,17 @@ impl Watch for Falls {
                     (a.to_string(), hh_core::modules::timeline::record_rank_for(r, v))
                 })
                 .collect();
+            let read = |name: &str, x: &hh_core::modules::timeline::Record| RecordRead {
+                name: name.to_string(),
+                value: x.value,
+                timeline: x.timeline,
+                waves: x.waves,
+                bonus: x.bonus,
+            };
+            let mut records = vec![read("credits", &rec.credits)];
+            records.extend(rec.invested.iter().map(|(a, x)| read(a, x)));
+            records.push(read("insight", &rec.insight));
+            records.push(read("earth_tech", &rec.earth_tech));
             self.falls.push(Fall {
                 end,
                 from_year: self.from_year,
@@ -502,6 +534,7 @@ impl Watch for Falls {
                 battles,
                 credit_mult: hh_core::modules::timeline::credit_mult(r, g),
                 ranks,
+                records,
                 cortex: CortexRead {
                     wiped: g.career.cortex.is_empty(),
                     start_insight: g.amount(hh_core::modules::cortex::INSIGHT),
@@ -729,11 +762,8 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
         // the funnel and ticks to `--earth-tech` (`et=0`, 272: it sets its own otherwise).
         spec.push_str(if spec.contains(':') { ",charter=1,et=0" } else { ":charter=1,et=0" });
     }
-    if let Some(k) = knobs.filter(|k: &String| !k.is_empty()) {
-        // `--knobs` (273): more of the player's knobs, after the tier's (a later one wins), so an
-        // A/B variant needs no env switch; an unknown knob is the player's build error.
-        spec.push(if spec.contains(':') { ',' } else { ':' });
-        spec.push_str(&k);
+    if let Some(k) = knobs {
+        crate::agents::add_knobs(&mut spec, &k);
     }
     Ok(Some(Read { seed, want, max_ticks, player, config, spec, json, send }))
 }
@@ -859,6 +889,16 @@ pub fn text(r: &Read, c: &Career, timed: bool) -> String {
         );
         let ranks: Vec<String> = f.ranks.iter().map(|(a, r)| format!("{a} {r}")).collect();
         let _ = writeln!(t, "  records after: credits x{}, ranks [{}]", f.credit_mult, ranks.join(", "));
+        // (345) Where each record comes from: its timeline, waves won there and wave bonus.
+        let sources: Vec<String> = f
+            .records
+            .iter()
+            .filter(|x| x.timeline > 0)
+            .map(|x| format!("{} {} (t{}, {} waves, x{})", x.name, x.value.floor_int(), x.timeline, x.waves, x.bonus))
+            .collect();
+        if !sources.is_empty() {
+            let _ = writeln!(t, "  record sources: {}", sources.join(", "));
+        }
         let x = &f.cortex;
         let _ = writeln!(
             t,

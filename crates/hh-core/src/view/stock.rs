@@ -312,7 +312,7 @@ pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingVie
                 lock_reason: lock_reason(g, b),
                 visible: economy::visible(g, b),
                 stall: g.run.today.stalls.get(&b.id).copied(),
-                starved: g.run.today.shorts.get(src).map(|s| short_view(g, src, s)),
+                starved: g.run.today.shorts.get(src).map(|s| short_view(r, g, src, s)),
                 buy: Action::Buy { building: b.id.clone() },
             }
         })

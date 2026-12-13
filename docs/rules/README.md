@@ -16,7 +16,8 @@ what you learned for the next run.
 ## Modules
 
 Every module plays; each is one page. A config must name all of them. Each page's *Params*
-table is generated from `REGISTRY` and the baseline (`hh-sim params --write`; a test fails when stale).
+table is generated from `REGISTRY` and the baseline (`hh-sim params --write`; a test fails when stale),
+as are content's base costs of buildings, commands and research ([costs.md](costs.md), 345).
 
 | Module | Variant | Page | What |
 |---|---|---|---|
@@ -37,7 +38,7 @@ table is generated from `REGISTRY` and the baseline (`hh-sim params --write`; a 
 | `cortex` | `placeholder` | [cortex.md](cortex.md) | Insight from Introspect, talent points, the Cortex tree (placeholder effects), setups in loadouts. |
 | `earth_tech` | `placeholder` | [earth_tech.md](earth_tech.md), [earth_tech_rows.md](earth_tech_rows.md) | Act 2's Earth Tech: tracks, the funnel, Proving Grounds, track levers, upgrades; the named rows. |
 | `scouts` | `draft` | [scouts.md](scouts.md), [production.md](production.md) | The swarm's scouts before the arrival, its intel, the alert level; shipyard output, the shipyards and ship tech. |
-| `arrival` | `waves` | [arrival.md](arrival.md) | The arrival's three waves, repair between them, the fall or the mothership destroyed. |
+| `arrival` | `waves` | [arrival.md](arrival.md), [arrival-fleets.md](arrival-fleets.md) | The arrival's three waves, repair between them, the fall or the mothership destroyed; the shown odds, counters and pairs, ship costs. |
 
 ## The day
 

@@ -10,7 +10,8 @@
 
 import type { ScoutView, SwarmView } from '../../engine';
 import { DEFS, TICKS_PER_SECOND, defIndex } from '../battleData';
-import { drawSpace, frameOf, scoutAt, shipsAt, type Cam, type Drawn, type Frame } from '../spaceDraw';
+import { drawSpace } from '../spaceDraw';
+import { frameOf, scoutAt, shipsAt, type Cam, type Drawn, type Frame } from '../spacePlace';
 import { World, type DeathIn, type ShotIn, type UnitIn } from './world';
 
 /** The staging (display only): a dart's reach round the scout's point and its pace, in the

@@ -52,7 +52,7 @@ const PILOT_CHUNK = 2000;
 /** The autopilot's progress line (null while none ran this visit). */
 export const pilotStatus: { text: string | null; running: boolean } = { text: null, running: false };
 
-/** Hands the game to a sim player (the debug autopilot, docs/simulator.md *Accelerators*):
+/** Hands the game to a sim player (the debug autopilot, docs/simulator-measuring.md *Accelerators*):
  * it plays on, honestly and with the boost when given, until `target` is reached, the
  * budget is spent or Stop. Its actions (the boost and autopilot cheats first) join the
  * record and the play log as any others, so replay stays exact; the jump's days take no

@@ -50,7 +50,8 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   Higher Attention shortens the gap between its actions and slows how fast each action's
   effect fades, each up to a cap (params). What it does next is rolled when its last action
   lands. **Balance rule:** a player who ignores an adversary still does okay, not great;
-  beating it takes work, and beating it at least partly always pays. What an adversary demands
+  beating it takes work, and beating it at least partly always pays (its read:
+  [experiments-costs.md](../experiments-costs.md), *An adversary's cost*). What an adversary demands
   always grows with its Attention. The speculators move onto this timing rule; Act 1 is a
   tutorial with no balance target, so their numbers may change freely, each change recorded. *Defaults (306):* the countdown runs in countdown days at `speed =
   min(gap_cap, 1 + Attention / gap_attention)` a day, its length rolled at the last action

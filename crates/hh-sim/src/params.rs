@@ -3,6 +3,10 @@
 //! tables in `docs/rules/<module>.md` have one home. A page holds its table between
 //! `<!-- params:<module> -->` and `<!-- /params -->`; `--write` rewrites those blocks
 //! (with the baseline config), and a test fails when one differs.
+//!
+//! (345) The same for content: `docs/rules/costs.md` holds the buildings', commands' and
+//! research's base costs, generated from the embedded content between `<!-- params:costs-buildings -->`
+//! (and `costs-commands`, `costs-research`) and `<!-- /params -->` ([`cost_tables`]).
 
 use hh_core::config::Param;
 use hh_core::modules::{ModuleDef, REGISTRY};
@@ -88,6 +92,45 @@ pub fn table(def: &ModuleDef, config: &Config) -> String {
     out
 }
 
+/// Amounts as a cell: `id n` pairs in id order, `-` for none.
+fn amounts(a: &hh_core::content::Amounts) -> String {
+    if a.is_empty() {
+        return "-".into();
+    }
+    a.iter().map(|(k, v)| format!("{k} {}", fx(v))).collect::<Vec<_>>().join(", ")
+}
+
+/// The content cost pages' blocks (345): `(block id, table)`, each a table of base values as
+/// content writes them, before any modifier (the rules pages say what scales them). Ids, not
+/// names, so a text-only content edit leaves the page current.
+pub fn cost_tables() -> Vec<(&'static str, String)> {
+    let c = hh_core::content::content();
+    let mut b = String::from(
+        "| Building | Cost | Step | Land | Makes a day | Upkeep a day |\n|---|---|---|---|---|---|\n",
+    );
+    for x in &c.buildings {
+        b.push_str(&format!(
+            "| `{}` | {} | {} | {} | {} | {} |\n",
+            x.id,
+            amounts(&x.cost),
+            fx(&x.cost_scaling),
+            x.land,
+            amounts(&x.produces),
+            amounts(&x.upkeep)
+        ));
+    }
+    let mut m = String::from("| Command | Costs a step | Makes a step | Boredom a step |\n|---|---|---|---|\n");
+    for x in &c.commands {
+        m.push_str(&format!("| `{}` | {} | {} | {} |\n", x.id, amounts(&x.costs), amounts(&x.produces), fx(&x.boredom)));
+    }
+    let mut r = String::from("| Research | Science | After |\n|---|---|---|\n");
+    for x in &c.research {
+        let after = x.requires.as_deref().map_or("-".to_string(), |q| format!("`{q}`"));
+        r.push_str(&format!("| `{}` | {} | {after} |\n", x.id, fx(&x.cost)));
+    }
+    vec![("costs-buildings", b), ("costs-commands", m), ("costs-research", r)]
+}
+
 /// Every module's block with its markers, in registry order.
 pub fn all(config: &Config) -> String {
     REGISTRY.iter().map(|d| format!("{}\n{}{CLOSE}\n", open(d.id), table(d, config))).collect::<Vec<_>>().join("\n")
@@ -116,6 +159,19 @@ pub fn sync(root: &Path, config: &Config, write: bool) -> Result<Vec<String>, St
             stale.push(format!("docs/rules/{}.md", d.id));
         }
     }
+    // (345) The content cost page.
+    let path = root.join("docs").join("rules").join("costs.md");
+    let page = std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut want = page.clone();
+    for (id, block) in cost_tables() {
+        want = splice(&want, id, &block).map_err(|e| format!("{}: {e}", path.display()))?;
+    }
+    if want != page {
+        if write {
+            std::fs::write(&path, want).map_err(|e| format!("{}: {e}", path.display()))?;
+        }
+        stale.push("docs/rules/costs.md".into());
+    }
     Ok(stale)
 }
 
@@ -139,7 +195,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     }
     let changed = sync(Path::new("."), &c, true).map_err(Fail::Usage)?;
     Ok(if changed.is_empty() {
-        "docs/rules param tables already match\n".into()
+        "docs/rules param and cost tables already match\n".into()
     } else {
         format!("rewrote {}\n", changed.join(", "))
     })
@@ -159,7 +215,11 @@ mod tests {
         let json = std::fs::read_to_string(root.join(BASELINE)).expect("baseline config");
         let c = Config::from_json(&json).expect("baseline loads");
         let stale = sync(&root, &c, false).expect("every module page has its params markers");
-        assert!(stale.is_empty(), "param tables differ from REGISTRY in {}: run `{REGENERATE}`", stale.join(", "));
+        assert!(
+            stale.is_empty(),
+            "param or cost tables differ from REGISTRY or content in {}: run `{REGENERATE}`",
+            stale.join(", ")
+        );
     }
 
     #[test]

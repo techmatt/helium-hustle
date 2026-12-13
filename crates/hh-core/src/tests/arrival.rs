@@ -384,7 +384,7 @@ fn a_won_wave_1_skips_an_unfinished_armada_to_silence_the_resonator() {
     assert_eq!(skipped, ["qfeed_the_yards", "qearths_armada"]);
 }
 
-/// The battle summary (273, docs/ui/battle.md): a lost wave shows both sides' strength, the
+/// The battle summary (273, docs/ui/battle-summary.md): a lost wave shows both sides' strength, the
 /// factors whose product is their ratio, and a cause (the smallest factor below 1); a wave
 /// won has no cause. The summaries reach the views: the live arrival's and the ended
 /// timeline's.

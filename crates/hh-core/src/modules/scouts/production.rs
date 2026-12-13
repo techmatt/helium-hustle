@@ -16,12 +16,22 @@ pub fn production_before_levels(r: &Rules, sw: &Swarm, day: u64) -> Fx {
     sw.production.saturating_add(r.p.scouts.production_growth * since)
 }
 
+/// A term of Earth production a year, for the Space screen's breakdown (250; split from the
+/// concern's terms in 345): `production_terms` gives both.
+#[derive(Debug, Clone, PartialEq)]
+pub enum ProductionTerm {
+    /// Earth's base production.
+    Base,
+    /// Earth production's growth since the calendar's start (255) over these calendar years.
+    Growth(Fx),
+}
+
 /// The terms of Earth production a year on day `day` before its level multipliers: the base
 /// and the growth over the calendar years since the calendar's start.
-pub fn production_terms(r: &Rules, sw: &Swarm, day: u64) -> Vec<(Term, Fx)> {
+pub fn production_terms(r: &Rules, sw: &Swarm, day: u64) -> Vec<(ProductionTerm, Fx)> {
     let p = &r.p.scouts;
     let growth = production_before_levels(r, sw, day) - p.production_base;
-    vec![(Term::Base, p.production_base), (Term::Growth(years(r, day)), growth)]
+    vec![(ProductionTerm::Base, p.production_base), (ProductionTerm::Growth(years(r, day)), growth)]
 }
 
 /// Earth's warship output a year now: Earth production (`points_per_year`) times the bar's
@@ -119,11 +129,17 @@ pub fn fleet_strength_now(r: &Rules, g: &GameState) -> Fx {
     let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
     let rules = battle::shipped();
     let sum = t.swarm.ships.iter().fold(Fx::ZERO, |s, w| {
-        let full = crate::modules::arrival::full_hull(&w.kind);
-        let q = if full > Fx::ZERO { (w.hull / full).min(Fx::ONE).max(Fx::ZERO) } else { Fx::ONE };
-        s + battle::unit_strength(rules, &w.kind) * q.root()
+        s + strength_at_hull(rules, &w.kind, w.hull, crate::modules::arrival::full_hull(&w.kind))
     });
     sum * combat_strength(r, g)
+}
+
+/// A ship's [`battle::unit_strength`] at `hull` of its `full` hull: times √ of its hull
+/// share, the share held to 0-1 (1 with no full hull). The one home of that weighting
+/// (345): the battle summary's fleet going in and [`fleet_strength_now`] both use it.
+pub fn strength_at_hull(rules: &battle::Rules, kind: &str, hull: Fx, full: Fx) -> Fx {
+    let q = if full > Fx::ZERO { (hull / full).min(Fx::ONE).max(Fx::ZERO) } else { Fx::ONE };
+    battle::unit_strength(rules, kind) * q.root()
 }
 
 /// The estimate for ships of these types at combat strength `cs`: their unit strengths
