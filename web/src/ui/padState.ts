@@ -52,23 +52,10 @@ export function tileFlags(v: TileView): TileFlags {
   };
 }
 
-/** Each dot's words, as a tile's help card lists them in its "Now" row (302). */
+/** Each dot's words, its hover and accessible name (349: on the dot itself). */
 export const DOT_TEXT = {
   padReady: 'A pad is ready to launch',
   padNoCargo: 'A pad has No cargo: pick one',
   etWaiting: 'An Earth Tech upgrade waits for your pick',
   cortexPoint: 'A talent point to spend: an open talent could take it',
 };
-
-/** A tile's "Now" row: what its dots say today, in the dots' order; empty for none. */
-export function tileNow(f: TileFlags, id: string): string[] {
-  const out: string[] = [];
-  if (id === 'launch_pads') {
-    if (f.padReady) out.push(DOT_TEXT.padReady);
-    if (f.padNoCargo) out.push(DOT_TEXT.padNoCargo);
-    if (f.padsNoFuel > 0) out.push(shortOfFuelText(f.padsNoFuel));
-  }
-  if (id === 'earth_lab' && f.etWaiting) out.push(DOT_TEXT.etWaiting);
-  if (id === 'cortex' && f.cortexPoint) out.push(DOT_TEXT.cortexPoint);
-  return out;
-}

@@ -46,7 +46,7 @@ fn names(h: &ResourceHelp, label: &str) -> Vec<String> {
 }
 
 #[test]
-fn every_listed_resource_tile_and_term_has_its_help_text() {
+fn every_listed_resource_and_term_has_its_help_text() {
     let has = |id: String| assert!(panel_texts().iter().any(|p| p.id == id), "panels.json has no {id}");
     for res in [
         "energy",
@@ -67,10 +67,8 @@ fn every_listed_resource_tile_and_term_has_its_help_text() {
     ] {
         has(format!("resource_help.{res}"));
     }
-    // Every tile but the later acts' Vault and Dyson (302: they keep what they have).
-    for t in content().nav.iter().filter(|t| t.id != "vault" && t.id != "dyson") {
-        has(format!("nav_help.{}", t.id));
-    }
+    // No tile has a card (349): each view's intro line says what it does.
+    assert!(!panel_texts().iter().any(|p| p.id.starts_with("nav_help.")), "a nav_help row is left");
     for term in ["demand", "attention_speculators", "attention_atlas", "focus", "alert", "shipyard", "intel", "fleet"] {
         has(format!("term_help.{term}"));
     }

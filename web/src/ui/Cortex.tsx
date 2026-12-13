@@ -328,6 +328,7 @@ export const cortexTakeover: Takeover = {
   id: 'cortex',
   label: 'Cortex',
   title: <>The Cortex</>,
+  intro: 'cortex.intro',
   bleed: true,
   shown: (s) => !!s.view.cortex,
   render: (s) => <Cortex s={s} />,

@@ -10,7 +10,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { boredomRate, calendarDateText, dateText, held } from '../format';
 import { isFrozen, shownCalendarDay, store, togglePause, type Store } from '../store';
-import { BoredomBar, RateCell } from './common';
+import { BoredomBar, PanelLine, RateCell } from './common';
 import { Chip } from './icons';
 import { battleNow } from './SpaceView';
 import { tip } from './helpText';
@@ -22,6 +22,9 @@ export type Takeover = {
   label: string;
   /** The heading over the view. */
   title: ComponentChildren;
+  /** Its intro line under the head, a `content/panels.json` row (349: what the nav tile's
+   * card said); none for a view that draws its own (Timeline) or none (the battle). */
+  intro?: string;
   /** The view draws edge to edge: no padding, and it fits itself to the body (no scrolling). */
   bleed?: boolean;
   /** No status strip: the head keeps only its title, Pause and Close (181: the bottom bar
@@ -78,6 +81,11 @@ export function TakeoverView({
           </button>
         )}
       </div>
+      {t.intro && (
+        <p class="takeover-intro muted" data-testid="takeover-intro">
+          <PanelLine id={t.intro} />
+        </p>
+      )}
       {/* The notice, which the hidden middle column would hold. */}
       <div class="takeover-banners">{banners}</div>
       <div class={`takeover-body${t.bleed ? ' takeover-bleed' : ''}`}>{t.render(s)}</div>

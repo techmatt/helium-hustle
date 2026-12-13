@@ -16,7 +16,7 @@ import { justMoved, playedBeats, replayScene, replayStory, sceneForAct, type Sto
 import { paragraphsOf } from '../story';
 import { QuestPicture, actBand, scenePanel } from './art';
 import { ScopeIcon } from './icons';
-import { Mechanics, ProgressBar, QuestProgress, QuestTitle, numBelow } from './common';
+import { Mechanics, PanelLine, ProgressBar, QuestProgress, QuestTitle, numBelow } from './common';
 import { EffectGroups } from './effectLines';
 import { tip } from './helpText';
 
@@ -208,6 +208,9 @@ export function Story({ s }: { s: Store }) {
   return (
     <div class="panel story-panel" data-panel="story">
       <h2>Story</h2>
+      <p class="muted">
+        <PanelLine id="story.intro" />
+      </p>
       <div class="story-timeline" data-testid="story-timeline">
         {bands(v).map((a) => (
           <section key={a.act} class="story-act" data-act={a.act} data-reached="1">
@@ -375,7 +378,7 @@ export function Achievements({ s }: { s: Store }) {
         </span>
       </h2>
       <p class="muted intro" data-testid="achievements-rule">
-        A row pays its reward with at most {missing} missing; one achievement alone gives nothing. Each is earned
+        <PanelLine id="achievements.intro" /> A row pays its reward with at most {missing} missing; one achievement alone gives nothing. Each is earned
         once, from Act 2 on, in any run, and kept for good.{' '}
         {g.hands_off_days != null
           ? 'This run still counts for the fixed program challenges (★ Fixed programs).'

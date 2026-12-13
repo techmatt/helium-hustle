@@ -517,6 +517,14 @@ ul.plain {
   margin: 0;
   white-space: nowrap;
 }
+/* A takeover's intro line (349: what its nav tile's card said). */
+.takeover-intro {
+  margin: 0;
+  padding: 4px 12px;
+  font-size: 13px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
 /* 10 px gaps: at 1280 a late career's strip (four resources, the boredom bar at its
    minimum) about fits; wider figures wrap onto a second line rather than push Pause
    over Close or clip anything. */
@@ -1623,19 +1631,80 @@ tr.is-new td:first-child {
   font-size: 14px;
   line-height: 30px;
 }
-.axis-milestones {
-  margin: 4px auto 0;
-  width: fit-content;
-  text-align: left;
-  font-size: 0.85em;
+/* The milestone track (349, Earth Tech's row look): a line from rank 0 filling in the
+   faction's color, a circle at each milestone's rank with a short label under it. */
+.axis-track {
+  padding: 6px 48px 0;
 }
-.axis-milestone-rank {
-  display: inline-block;
-  min-width: 2.2em;
-  font-weight: 600;
+.axis-track-line {
+  position: relative;
+  height: 4px;
+  margin: 14px 0 52px;
+  border-radius: 2px;
+  background: var(--line);
 }
-.axis-milestone-on {
+.axis-track-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 2px;
+  background: var(--tone);
+  box-shadow: 0 0 6px var(--tone);
+}
+.axis-track-zero {
+  position: absolute;
+  top: -7px;
+  transform: translateX(-140%);
+  font-size: 12px;
+  color: var(--muted);
+}
+.axis-milestone {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: help;
+}
+.axis-milestone-dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-top: -14px;
+  border-radius: 50%;
+  border: 2px solid var(--tone);
+  background: var(--card);
+  font-size: 12px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.axis-milestone-on .axis-milestone-dot {
+  background: var(--tone);
+  color: var(--card);
+  box-shadow: 0 0 8px var(--tone);
+}
+/* A slot with nothing in it ("Requires Act 3"): dimmed and dashed, as Earth Tech's not-open row. */
+.axis-milestone-act3 {
+  opacity: 0.45;
+}
+.axis-milestone-act3 .axis-milestone-dot {
+  border-style: dashed;
+  border-color: var(--muted);
+}
+.axis-milestone-label {
+  margin-top: 4px;
+  width: 96px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.axis-milestone-hidden .axis-milestone-label {
+  color: var(--muted);
 }
 .axis-best {
   text-align: center;
@@ -4534,12 +4603,8 @@ button.go:hover:not(:disabled) {
 .et-n.et-cheat .et-nname {
   text-decoration: underline dotted;
 }
-.axis-milestone-cheat {
+.axis-milestone-cheat .axis-milestone-label {
   font-style: italic;
-}
-.axis-milestone-cheat .axis-milestone-rank,
-.axis-milestone-cheat.axis-milestone-on {
-  font-weight: 400;
 }
 .et-row.et-cheat {
   opacity: 0.6;
@@ -5389,14 +5454,6 @@ button.go:hover:not(:disabled) {
 .hc-items { display: flex; flex-wrap: wrap; gap: 2px 8px; }
 .hc-item { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .hc-item .nav-icon, .hc-pic { flex: none; border-radius: 3px; object-fit: cover; }
-.hc-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--pos);
-}
-.hc-now { white-space: normal; }
 .hc-foot { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
 /* 344: a command's card (its line's status, then its flows as the Commands card draws them)
    and a saved program's preview. */

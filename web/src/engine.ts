@@ -534,6 +534,12 @@ export interface MilestoneView {
   /** What the slot gives whether revealed or not, for cheats' reveal (Matt, 289; display
    * only); null for a slot not designed yet. */
   cheat_text: string | null;
+  /** The short label under the slot's circle on the card's track (349): a project's name,
+   * the passive's effect, or "Act 3"; shown as `text` is ("??" while it is null). */
+  label: string;
+  /** The circle shows filled (349): a project's once reached this timeline, the passive's
+   * only while it holds; never a slot with nothing in it. */
+  lit: boolean;
 }
 
 /** An effect in force from an ideology rank (hh-core `view::IdeologyEffect`; its doc says

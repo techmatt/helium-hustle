@@ -25,9 +25,10 @@ hidden-tile count `tests/economy.rs` asserts when the tile is hidden in Act 1 (2
 row is used and every id used is a row. The file is display only: outside `FILES` and the
 content hash, read by the web once through the wasm's `panel_texts()` (as `scenes()`), not
 a view field. A label, heading, hover or status line stays in the component. A help card's
-text (302) is a row there too: `resource_help.<id>`, `nav_help.<id>` or `term_help.<id>`;
-its icon rows are the engine's (`view/help.rs`), the card `web/src/ui/HelpCard.tsx`, and an
-element gets one by the attributes in `helpText.ts` (`resHelp`, `navHelp`, `<Term>`, and
+text (302) is a row there too: `resource_help.<id>` or `term_help.<id>` (349: nav tiles have
+none; a view's `<view>.intro` row says what it does); its icon rows are the engine's
+(`view/help.rs`), the card `web/src/ui/HelpCard.tsx`, and an element gets one by the
+attributes in `helpText.ts` (`resHelp`, `<Term>`, and
 `tip(text)` for a number hover).
 
 **A new Earth Tech effect kind** (as 269's `building_growth_cut`) touches `content.rs`

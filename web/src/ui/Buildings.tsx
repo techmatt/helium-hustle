@@ -8,7 +8,7 @@ import type { BuildingView, EffectLine, Fx, View } from '../engine';
 import { capitalize, num } from '../format';
 import { act, actAll, gameEpoch, seen, store, type Store } from '../store';
 import { buildingArt } from './cardArt';
-import { AxisMark, CostLine, ResChip, Section, cardButton, freshClass, mathText, name, navShown, needsStorage, ranPercent, shortText, useHint } from './common';
+import { AxisMark, CostLine, PanelLine, ResChip, Section, cardButton, freshClass, mathText, name, navShown, needsStorage, ranPercent, shortText, useHint } from './common';
 import { EffectGroups } from './effectLines';
 import { Chip } from './icons';
 import { padsShortOfFuel, shortOfFuelText } from './padState';
@@ -102,6 +102,9 @@ export function Buildings({ s }: { s: Store }) {
   return (
     <div class="panel" data-panel="buildings">
       <h2>Buildings</h2>
+      <p class="muted">
+        <PanelLine id="buildings.intro" />
+      </p>
       {/* The whole row buys land, like a green building card (the engine's view at click
           time, so quick clicks each count once). */}
       <div

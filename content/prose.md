@@ -2928,9 +2928,9 @@ Your last {building} can't be sold.
 
 ## Panels: intros and help lines (where each shows: its row's `place` in content/panels.json)
 
-### `panels:research.intro.text` 84d10b07
+### `panels:research.intro.text` fec80980
 
-Research resets each run.
+Spend science on blueprints and better methods. Research resets each run.
 
 ### `panels:research.empty.text` 9b66edc3
 
@@ -2972,9 +2972,9 @@ Exact demand shows once Market Awareness is researched.
 
 No Launch Pads owned this run.
 
-### `panels:projects.intro.text` e72c7077
+### `panels:projects.intro.text` 4bd2700f
 
-A project's progress and completions carry across retirements; its funding rates reset each run.
+Fund large projects a little each day. A project's progress and completions carry across retirements; its funding rates reset each run.
 
 ### `panels:projects.empty.text` ae257618
 
@@ -3248,71 +3248,47 @@ You send Earth Tech to Earth's scientists, and it moves their technology forward
 
 You gain Insight by studying your own mind. As it builds up, you earn talent points for your Cortex.
 
-### `panels:nav_help.buildings.text` d9d7d94d
+### `panels:buildings.intro.text` d9d7d94d
 
 Build, sell and switch off the buildings on your base.
 
-### `panels:nav_help.research.text` 3e782454
-
-Spend science on blueprints and better methods. Most research lasts until you retire.
-
-### `panels:nav_help.commands.text` 24249ab3
-
-See everything your processors can do, and add commands to a program to run them.
-
-### `panels:nav_help.programs.text` a98b8964
+### `panels:programs.intro.text` a98b8964
 
 Write longer programs, and save them to use again.
 
-### `panels:nav_help.launch_pads.text` e2a5a480
+### `panels:launch_pads.intro.text` e2a5a480
 
 Choose what each pad carries, check what Earth's buyers are paying, and launch.
 
-### `panels:nav_help.projects.text` 57f1af53
-
-Fund large projects a little each day. You keep your progress when you retire.
-
-### `panels:nav_help.adversaries.text` d1c15ed4
+### `panels:adversaries.intro.text` d1c15ed4
 
 See who has noticed you, what drew them, and what you can do about it.
 
-### `panels:nav_help.ideologies.text` 9198bedb
-
-See where you stand with Earth's three factions, and what each one gives its friends.
-
-### `panels:nav_help.timeline.text` ebd4aa94
-
-Look back over the calendar, and see how long you have until the swarm arrives.
-
-### `panels:nav_help.earth_lab.text` f7b40dd0
+### `panels:earth_tech.intro.text` f7b40dd0
 
 Follow the technology Earth's scientists are working on, and steer it.
 
-### `panels:nav_help.space.text` 576f95ad
+### `panels:space.intro.text` 576f95ad
 
 Watch Earth's fleet and the swarm's ships, and see how the two compare.
 
-### `panels:nav_help.cortex.text` e11bdb7f
+### `panels:cortex.intro.text` e11bdb7f
 
 Spend talent points to change how your mind works.
 
-### `panels:nav_help.retirement.text` 3d3e07cf
+### `panels:achievements.intro.text` 45d5409a
 
-End this run and start a new base. See what you would keep.
+Take on challenges.
 
-### `panels:nav_help.achievements.text` 626fa2af
-
-Take on challenges. A row nearly finished gives you a lasting reward.
-
-### `panels:nav_help.story.text` 5f425a73
+### `panels:story.intro.text` 5f425a73
 
 Read what has happened so far, and see your quests.
 
-### `panels:nav_help.stats.text` 078976fe
+### `panels:stats.intro.text` 078976fe
 
 Check the numbers behind this run and your whole career.
 
-### `panels:nav_help.options.text` 56b2bbca
+### `panels:options.intro.text` 56b2bbca
 
 Change settings and manage your saves.
 

@@ -4,7 +4,7 @@
 // are the engine's (`view.ideology_effects`), this only words them.
 
 import { useState } from 'preact/hooks';
-import type { IdeologyEffect } from '../engine';
+import type { IdeologyEffect, MilestoneView } from '../engine';
 import { capitalize, num, signed } from '../format';
 import { storageGet, storageSet } from '../save';
 import type { Store } from '../store';
@@ -102,6 +102,52 @@ function formula(e: IdeologyEffect): string {
   }
 }
 
+/** A faction's milestones (283) as a track (349, Earth Tech's row look): a line from rank 0
+ * filling to the current rank (never left of 0: a negative rank shows it empty), a circle
+ * at each slot's rank with a short label under it and the slot's whole text on hover. A
+ * circle fills as the engine's `lit` says (a project once reached, the passive while it
+ * holds); a slot with nothing in it ("Requires Act 3") shows dimmed. */
+function MilestoneTrack({ s, rank, axis, milestones }: { s: Store; rank: number; axis: string; milestones: MilestoneView[] }) {
+  const end = milestones.length > 0 ? milestones[milestones.length - 1].rank : 1;
+  const at = (r: number) => `${(Math.min(Math.max(r, 0), end) / end) * 100}%`;
+  return (
+    <div class="axis-track" data-testid={`axis-milestones-${axis}`} data-rank={rank}>
+      <div class="axis-track-line">
+        <div class="axis-track-fill" data-testid={`axis-track-fill-${axis}`} style={{ width: at(rank) }} />
+        <span class="axis-track-zero" style={{ left: '0%' }}>
+          0
+        </span>
+        {milestones.map((m) => {
+          // Cheats on (Matt, 289): an unrevealed slot's text shows, marked; display only.
+          // One with nothing in it (15, 20) always reads "Requires Act 3" (the engine's text).
+          const cheat = s.cheatsEnabled && m.text === null && m.cheat_text != null;
+          const act3 = m.cheat_text == null;
+          const shown = m.text !== null || cheat;
+          const full = cheat ? `${m.cheat_text}\nCheats: a player sees ?? here` : (m.text ?? '??');
+          return (
+            <div
+              key={m.rank}
+              class={`axis-milestone${m.lit ? ' axis-milestone-on' : ''}${act3 ? ' axis-milestone-act3' : ''}${m.revealed ? '' : ' axis-milestone-hidden'}${cheat ? ' axis-milestone-cheat' : ''}`}
+              style={{ left: at(m.rank) }}
+              data-rank={m.rank}
+              data-revealed={m.revealed ? '1' : '0'}
+              data-lit={m.lit ? '1' : '0'}
+              tabIndex={0}
+              {...tip(`Rank ${m.rank}: ${full}`)}
+            >
+              <span class="axis-milestone-dot">{m.rank}</span>
+              <span class="axis-milestone-label">
+                {shown ? m.label : '??'}
+                {cheat && <span class="cheat-tag"> (cheats)</span>}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 /** The Show every effect checkbox: kept per browser, as Hide completed (off by default). */
 const DETAILS_KEY = 'hh.ideologyDetails';
 
@@ -177,30 +223,7 @@ export function Ideologies({ s }: { s: Store }) {
               <div class={`axis-effect${a.rank < 0 ? ' axis-effect-down' : ''}`} data-testid={`axis-effect-${a.axis}`}>
                 {line}
               </div>
-              {/* Milestones (283): each slot's rank, and what it gives once any timeline reached it. */}
-              <ul class="plain axis-milestones" data-testid={`axis-milestones-${a.axis}`}>
-                {a.milestones.map((m) => {
-                  // Cheats on (Matt, 289): an unrevealed slot's text shows, marked; display only.
-                  // One with nothing in it (15, 20) always reads "Requires Act 3" (the engine's text).
-                  const cheat = s.cheatsEnabled && m.text === null && m.cheat_text != null;
-                  return (
-                    <li
-                      key={m.rank}
-                      class={`axis-milestone${m.on ? ' axis-milestone-on' : ''}${m.revealed ? '' : ' muted'}${cheat ? ' axis-milestone-cheat' : ''}`}
-                      data-rank={m.rank}
-                      data-revealed={m.revealed ? '1' : '0'}
-                    >
-                      <span class="axis-milestone-rank">{m.rank}</span> {cheat ? m.cheat_text : (m.text ?? '??')}
-                      {cheat && (
-                        <span class="cheat-tag" {...tip('Cheats: a player sees ?? here')}>
-                          {' '}
-                          cheats: ??
-                        </span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
+              <MilestoneTrack s={s} rank={a.rank} axis={a.axis} milestones={a.milestones} />
               <div class="axis-best muted">Career best rank: {v.career.max_ideology_ranks[a.axis] ?? 0}</div>
             </div>
           </div>

@@ -12,7 +12,7 @@ import { AdversaryTracker } from './adversaries';
 import { Chip, NavIcon } from './icons';
 import { navSlots } from './navSlots';
 import { DOT_TEXT, shortOfFuelText, tileFlags } from './padState';
-import { navHelp, resHelp, tip, buttonTip } from './helpText';
+import { resHelp, tip, buttonTip } from './helpText';
 import { FIRST_GROUP } from './resourceOrder';
 
 /** The Resources panel's two groups: `FIRST_GROUP` (resourceOrder.ts, the order every card's
@@ -77,10 +77,8 @@ export function Left({
             key={t.id}
             class={`nav-tile${panel === t.id ? ' active' : ''}${fading.current.has(t.id) ? ' fresh' : ''}${t.id === 'space' && scoutsHere ? ' nav-pulse' : ''}`}
             data-nav={t.id}
-            // The name whole, should its tile cut it: a tile's card (data-help) shows it and
-            // wins; a tile without one (Vault, Dyson) shows this tooltip.
-            {...tip(t.name)}
-            {...navHelp(t.id)}
+            // No hover (Matt, 349): each view's intro line says what it does. Only a dot
+            // shows its words, on the dot itself.
             onClick={() => {
               seen(`nav:${t.id}`);
               open(t.id);
@@ -88,14 +86,14 @@ export function Left({
           >
             <NavIcon id={t.id} />
             <span class="nav-name">{t.name}</span>
-            {/* The dots' words are the tile card's "Now" row (302); a tile without a card
-                (Vault, Dyson) keeps them as tooltips. */}
+            {/* Each dot's words on hovering the dot (349: the tiles' cards, which listed them
+                in a "Now" row, are gone). */}
             {navHasNews(t.id) && <span class="dot dot-new" title="Something new" />}
-            {t.id === 'launch_pads' && padReady && <span class="dot dot-ready" data-testid="pads-ready" aria-label={DOT_TEXT.padReady} />}
-            {t.id === 'launch_pads' && padNoCargo && <span class="dot dot-cargo" data-testid="pads-no-cargo" aria-label={DOT_TEXT.padNoCargo} />}
-            {t.id === 'launch_pads' && padsNoFuel > 0 && <span class="dot dot-fuel" data-testid="pads-no-fuel" aria-label={shortOfFuelText(padsNoFuel)} />}
-            {t.id === 'earth_lab' && etWaiting && <span class="dot dot-ready" data-testid="et-waiting-dot" aria-label={DOT_TEXT.etWaiting} />}
-            {t.id === 'cortex' && v.cortex?.spendable && <span class="dot dot-ready" data-testid="cortex-point-dot" aria-label={DOT_TEXT.cortexPoint} />}
+            {t.id === 'launch_pads' && padReady && <span class="dot dot-ready" data-testid="pads-ready" aria-label={DOT_TEXT.padReady} {...tip(DOT_TEXT.padReady)} />}
+            {t.id === 'launch_pads' && padNoCargo && <span class="dot dot-cargo" data-testid="pads-no-cargo" aria-label={DOT_TEXT.padNoCargo} {...tip(DOT_TEXT.padNoCargo)} />}
+            {t.id === 'launch_pads' && padsNoFuel > 0 && <span class="dot dot-fuel" data-testid="pads-no-fuel" aria-label={shortOfFuelText(padsNoFuel)} {...tip(shortOfFuelText(padsNoFuel))} />}
+            {t.id === 'earth_lab' && etWaiting && <span class="dot dot-ready" data-testid="et-waiting-dot" aria-label={DOT_TEXT.etWaiting} {...tip(DOT_TEXT.etWaiting)} />}
+            {t.id === 'cortex' && v.cortex?.spendable && <span class="dot dot-ready" data-testid="cortex-point-dot" aria-label={DOT_TEXT.cortexPoint} {...tip(DOT_TEXT.cortexPoint)} />}
           </button>
         ))}
       </nav>

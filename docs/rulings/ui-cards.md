@@ -40,15 +40,20 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
 
 ## Help cards
 
-- **Help cards (Matt, 2026-12-08; 302).** Hovering a resource (its Resources row or its chip),
-  a nav tile or a game term opens one small styled card, in place of the browser's tooltip:
-  a header in the thing's own color with its icon (a resource's chip, a tile's painted icon)
+- **No nav tile hovers (Matt, Dec 13; 349).** Hovering a top-left nav tile shows nothing:
+  each view's intro line (`<view>.intro` in `panels.json`, or a takeover's line under its
+  head) says what the view does, carrying what the tile's card said. *Default (349):* each
+  dot's words show on hovering the dot itself (the "Now" row is gone with the card); the
+  gray news dot keeps its browser tooltip.
+- **Help cards (Matt, 2026-12-08; 302).** Hovering a resource (its Resources row or its chip)
+  or a game term opens one small styled card, in place of the browser's tooltip:
+  a header in the thing's own color with its icon (a resource's chip, a term's tile icon)
   and name, its written text, then short icon rows. It fits the Earthrise look in both
   themes, stays a few lines (never a panel), opens quickly on hover and at once on keyboard
   focus, stays inside the window, never covers what it describes and never blocks a click
   (a card with room on no side of its target stays inside the window).
   - *Text is content:* `content/panels.json`'s `resource_help.<id>` (Boredom's
-    `boredom_capped` once it has a cap), `nav_help.<id>` and `term_help.<id>` rows, which
+    `boredom_capped` once it has a cap) and `term_help.<id>` rows, which
     `scripts/prose.py` exports. Terms: Demand, Attention, Focus, Alert level, Shipyard output,
     Intel, Fleet strength, wherever the word is a label (not story text). Attention has one
     card per adversary (`attention_speculators`, `attention_atlas`; Matt, 2026-12-09, 309;
@@ -59,9 +64,9 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
     kinds ("Buildings, Projects"). A row names only what the player has met, so a card never
     reveals a building, command, panel or story beat early; an empty row isn't shown, and
     Boredom's "cap from" lists only met cap sources (Recreation Domes), never "Act 2"
-    (amendment, 302). A tile's "Now" row says what its dots say today.
-  - Not quests (the quest box stays one goal line), the Vault and Dyson tiles or the later
-    acts' resources: they keep what they had. Nothing needed to make progress lives only in
+    (amendment, 302).
+  - Not quests (the quest box stays one goal line) or the later acts' resources: they keep
+    what they had. Nothing needed to make progress lives only in
     a hover.
 - **Hover cards look like the normal cards (Matt, Dec 12; 344).** A hover naming a command
   (program rows in Blocks, the right column and the Text mode's notes; the Commands panel's

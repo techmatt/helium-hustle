@@ -25,7 +25,7 @@ import {
 import { grownSizes, packSections } from '../src/ui/sectionPack.ts';
 import { asRecorded } from '../src/ui/battleReplay.ts';
 import { sentenceTone } from '../src/ui/effectTone.ts';
-import { DOT_TEXT, padState, padsShortOfFuel, shortOfFuelText, tileFlags, tileNow } from '../src/ui/padState.ts';
+import { padState, padsShortOfFuel, shortOfFuelText, tileFlags } from '../src/ui/padState.ts';
 import { besideList, placeCard } from '../src/ui/helpPlace.ts';
 import { rowsFor } from '../src/ui/instructionRows.ts';
 import { offeredSpeed, speedsOffered } from '../src/speeds.ts';
@@ -183,12 +183,10 @@ edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b
   assert.equal(padsShortOfFuel([pad(), pad(), pad({ fueled: true, cooldown: 2 }), pad({ active: false })]), 2);
   assert.equal(shortOfFuelText(2), '2 pads full, need propellant to launch');
   assert.equal(shortOfFuelText(1), '1 pad full, need propellant to launch');
-  // 302: the tiles' help cards' "Now" rows say what the dots say, and nothing without one.
+  // The nav tiles' dots (349: each with its own hover).
   const flags = tileFlags({ pads: [pad({ fueled: true, ready: true }), pad({ good: null })], earth_tech: { waiting: true }, cortex: null });
-  assert.deepEqual(tileNow(flags, 'launch_pads'), [DOT_TEXT.padReady, DOT_TEXT.padNoCargo]);
-  assert.deepEqual(tileNow(flags, 'earth_lab'), [DOT_TEXT.etWaiting]);
-  assert.deepEqual(tileNow(flags, 'cortex'), []);
-  assert.deepEqual(tileNow(tileFlags({ pads: [], earth_tech: null, cortex: null }), 'launch_pads'), []);
+  assert.deepEqual(flags, { padReady: true, padNoCargo: true, padsNoFuel: 0, etWaiting: true, cortexPoint: false });
+  assert.deepEqual(tileFlags({ pads: [], earth_tech: null, cortex: null }), { padReady: false, padNoCargo: false, padsNoFuel: 0, etWaiting: false, cortexPoint: false });
 }
 // 334: the instruction panel's filter: shapes by their words, things by their names, filled.
 {
@@ -830,7 +828,7 @@ edits += 4;
     .join('\n');
   // The help cards' rows (302) are named by their kind's prefix and the thing's id
   // (`resource_help.${id}`, helpText.ts and HelpCard.tsx).
-  const byPrefix = (id) => ['resource_help', 'nav_help', 'term_help'].some((p) => id.startsWith(`${p}.`) && src.includes(`\`${p}.\${`));
+  const byPrefix = (id) => ['resource_help', 'term_help'].some((p) => id.startsWith(`${p}.`) && src.includes(`\`${p}.\${`));
   for (const r of rows) assert.ok(src.includes(`'${r.id}'`) || src.includes(`"${r.id}"`) || byPrefix(r.id), `panels.json ${r.id}: no component names it`);
   // What a component names: panelText's first argument, PanelLine's id (a literal or a
   // ternary of literals).

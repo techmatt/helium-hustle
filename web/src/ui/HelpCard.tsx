@@ -1,6 +1,6 @@
 // The help card (302): one small styled hover card for the whole game, in place of the
 // browser's gray tooltip. An element opts in with an attribute (helpText.ts): `data-help`
-// names a resource (`res:<id>`), a nav tile (`nav:<id>`), a term (`term:<id>`), a command
+// names a resource (`res:<id>`), a term (`term:<id>`), a command
 // (`cmd:<id>`, 344: drawn as its Commands card) or a saved program (`loadout:<slot>`); `data-tip`
 // carries a number hover's text (base, modifiers, result) as its `title` did. One layer at
 // the app's root watches the pointer and keyboard focus and draws the innermost target's
@@ -17,7 +17,6 @@ import { lineText } from './ProgramLogic';
 import { helpText, termHelp } from './helpText';
 import { placeCard } from './helpPlace';
 import { Chip, chipColor, NavIcon } from './icons';
-import { tileFlags, tileNow } from './padState';
 
 /** Hover this long before a card opens; moving from one target to the next is instant. */
 const OPEN_MS = 120;
@@ -112,26 +111,6 @@ function ResourceCard({ v, id, foot }: { v: View; id: string; foot: boolean }) {
   );
 }
 
-function TileCard({ v, id }: { v: View; id: string }) {
-  const t = v.nav.find((x) => x.id === id);
-  const now = tileNow(tileFlags(v), id);
-  return (
-    <Frame color="var(--accent)" icon={<NavIcon id={id} size={20} />} name={t?.name ?? id} kind="tile">
-      <p class="hc-text">{helpText(`nav_help.${id}`)}</p>
-      {now.length > 0 && (
-        <Row label="Now">
-          {now.map((n) => (
-            <span class="hc-item hc-now" key={n}>
-              <span class="hc-dot" />
-              {n}
-            </span>
-          ))}
-        </Row>
-      )}
-    </Frame>
-  );
-}
-
 function TermCard({ id }: { id: string }) {
   const t = TERMS[id] ?? { name: id, tile: 'story' };
   return (
@@ -194,7 +173,6 @@ function Body({ v, t }: { v: View; t: HTMLElement }) {
   if (help) {
     const [kind, id] = [help.slice(0, help.indexOf(':')), help.slice(help.indexOf(':') + 1)];
     if (kind === 'res') return <ResourceCard v={v} id={id} foot={t.matches('tr.res-row:not(.no-breakdown)')} />;
-    if (kind === 'nav') return <TileCard v={v} id={id} />;
     if (kind === 'term') return <TermCard id={id} />;
     if (kind === 'cmd') return <CommandCard v={v} id={id} count={Number(t.dataset.helpCount ?? 1)} note={t.dataset.helpNote} />;
     if (kind === 'loadout') return <LoadoutCard v={v} slot={Number(id)} />;

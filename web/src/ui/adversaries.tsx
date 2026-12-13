@@ -193,6 +193,9 @@ export function Adversaries({ v }: { v: View }) {
   return (
     <div class="panel" data-panel="adversaries">
       <h2>Adversaries</h2>
+      <p class="muted">
+        <PanelLine id="adversaries.intro" />
+      </p>
       {v.swarm && <SwarmCard v={v} />}
       {v.atlas && <AtlasCard v={v} />}
       {seen.map((a) => (

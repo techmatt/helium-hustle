@@ -1,5 +1,5 @@
-// The help cards' written text (302): `content/panels.json`'s `resource_help.<id>`,
-// `nav_help.<id>` and `term_help.<id>` rows, and the attributes that give an element its card.
+// The help cards' written text (302): `content/panels.json`'s `resource_help.<id>` and
+// `term_help.<id>` rows (349: the nav tiles have no card), and the attributes that give an element its card.
 // Kept apart from common.tsx so icons.tsx can read it without an import cycle.
 
 import { engine } from '../engine';
@@ -31,11 +31,6 @@ export function loadoutHelp(slot: number): HelpAttrs {
 /** A resource's card, where content has text for it; otherwise nothing. */
 export function resHelp(id: string): HelpAttrs {
   return helpText(`resource_help.${id}`) === undefined ? {} : { 'data-help': `res:${id}` };
-}
-
-/** A nav tile's card, where content has text for it (not Vault or Dyson). */
-export function navHelp(id: string): HelpAttrs {
-  return helpText(`nav_help.${id}`) === undefined ? {} : { 'data-help': `nav:${id}` };
 }
 
 /** A term's card (`term_help.<id>`: demand, attention_speculators, attention_atlas, focus, alert, shipyard, intel, fleet). */

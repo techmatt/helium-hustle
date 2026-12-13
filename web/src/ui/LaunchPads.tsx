@@ -28,6 +28,9 @@ export function LaunchPads({ s }: { s: Store }) {
   return (
     <div class="panel" data-panel="launch_pads">
       <h2>Launch Pads</h2>
+      <p class="muted">
+        <PanelLine id="launch_pads.intro" />
+      </p>
       <Section title="Markets">
         <table class="grid-table">
           <thead>

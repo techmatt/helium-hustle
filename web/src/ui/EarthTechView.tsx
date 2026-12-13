@@ -36,6 +36,7 @@ export const earthTechTakeover: Takeover = {
   id: 'earth_lab',
   label: 'Earth Tech',
   title: <>Earth Tech</>,
+  intro: 'earth_tech.intro',
   noStrip: true,
   shown: (s) => navShown(s.view, 'earth_lab'),
   render: (s) => <EarthTechView s={s} />,

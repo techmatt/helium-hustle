@@ -65,6 +65,9 @@ export function Stats({ s }: { s: Store }) {
   return (
     <div class="panel" data-panel="stats">
       <h2>Stats</h2>
+      <p class="muted">
+        <PanelLine id="stats.intro" />
+      </p>
       <Section title={`This run (run ${v.run}, ${runDateText(v, v.day)})`}>
         <Rows
           rows={[

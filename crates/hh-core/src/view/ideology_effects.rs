@@ -173,6 +173,15 @@ pub struct MilestoneView {
     /// What the slot gives, revealed or not, for Cheats' reveal (P8, Matt, Dec 7; 289: display
     /// only); none for a slot with nothing in it, whose `text` always says "Requires Act 3".
     pub cheat_text: Option<String>,
+    /// The short label under the slot's circle on the card's track (349): the project's name,
+    /// the passive's effect, or "Act 3". Shown under the same rule as `text` (the card shows
+    /// "??" while `text` is none, cheats aside).
+    pub label: String,
+    /// The slot's circle shows filled on the track (349): a project's once reached (the
+    /// current rank, or this timeline's best, the career's best that a timeline's end clears,
+    /// is at least `rank`), the passive's only while it holds (`on`). Never for a slot with
+    /// nothing in it.
+    pub lit: bool,
 }
 
 /// An axis's milestones, in rank order: the project its rank opens (a project's
@@ -189,10 +198,10 @@ pub(super) fn milestones(r: &Rules, g: &GameState, axis: &str) -> Vec<MilestoneV
                 matches!(&x.unlock, crate::content::Condition::IdeologyRank { axis: a, rank: n } if a == axis && *n == m)
             });
             let designed = project.is_some() || m == p.passive_rank;
-            let text = if let Some(x) = project {
+            let (text, label) = if let Some(x) = project {
                 // 288: the rank-5 projects open from Act 2 on (`events::holds`).
                 let later = if crate::modules::career::act1(g) { " in Act 2" } else { "" };
-                format!("Opens the {} project{later}", x.name)
+                (format!("Opens the {} project{later}", x.name), x.name.to_string())
             } else if m == p.passive_rank {
                 let parts: Vec<String> = p
                     .passives
@@ -201,15 +210,19 @@ pub(super) fn milestones(r: &Rules, g: &GameState, axis: &str) -> Vec<MilestoneV
                     .flatten()
                     .map(|(k, v)| format!("{} ×{}", passive_subject(k), v.to_string().trim_end_matches('0').trim_end_matches('.')))
                     .collect();
-                format!("{} while rank {m} or more", parts.join("; "))
+                let label = parts.join("; ");
+                (format!("{label} while rank {m} or more"), label)
             } else {
                 // Matt, 2026-12-08: nothing at 15 or 20 in Act 2; the slot says so, reached or not.
-                "Requires Act 3".to_string()
+                ("Requires Act 3".to_string(), "Act 3".to_string())
             };
             let cheat_text = designed.then(|| text.clone());
             let text = (revealed || !designed).then_some(text);
+            let best = g.career.max_ideology_ranks.get(axis).copied().unwrap_or(0);
+            let on = designed && rank >= m;
+            let lit = if project.is_some() { rank.max(best) >= m } else { on };
             // A slot with nothing in it is never shown as on: it gives nothing.
-            MilestoneView { rank: m, revealed, on: designed && rank >= m, text, cheat_text }
+            MilestoneView { rank: m, revealed, on, text, cheat_text, label, lit }
         })
         .collect()
 }

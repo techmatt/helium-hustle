@@ -55,7 +55,7 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   force from the ideologies and how fast scores fade, each with its formula on hover. The
   effect lines are Matt's sentences in `panels.json` (2026-12-09; 309). The emblem is
   decorative (no alt beside the heading). *Default (242):* the engine's
-  `view.ideology_effects` rows; only what the player has seen is named.
+  `view.ideology_effects` rows; only what the player has seen is named. Milestones: [boredom.md](boredom.md) (349's track).
 - **Panel text (Matt, 2026-12-04; 242).** Every panel intro and help line lives in
   `content/panels.json` (one row each, `place` says where). An intro is one or two sentences
   for the player: what the panel is for and the decision it asks; nothing the player can see

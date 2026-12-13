@@ -100,5 +100,10 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   reached or not (display only; the ranks stay reachable). The rank-5 "major effects" are gone (Humanist's
   Dream without He-3). The Ideologies card shows each axis's milestones, 5 and 10 "??" until reached;
   once reached a milestone stays revealed in every later timeline (its own career-wide
-  record). Nationalist's per-rank alert level is lowered so it matters to the fleet without
+  record). *The milestone track (Matt, Dec 13; 349):* the milestones show as a track in Earth
+  Tech's row look, under the score bar (kept: it shows within-rank and negative progress):
+  circles at 5 / 10 / 15 / 20 on a row from 0 that fills by rank (empty at 0 or below, every
+  circle still shown), a short label under each and the full text on hover (cheats marker
+  included); a project's circle fills once reached (this timeline's best), the passive's
+  only while it holds, "Requires Act 3" ones dimmed as Earth Tech's not-open row. Nationalist's per-rank alert level is lowered so it matters to the fleet without
   deciding it alone.

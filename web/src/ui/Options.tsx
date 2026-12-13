@@ -40,6 +40,9 @@ export function Options({ s }: { s: Store }) {
   return (
     <div class="panel" data-panel="options">
       <h2>Options</h2>
+      <p class="muted">
+        <PanelLine id="options.intro" />
+      </p>
       <Section title="Game">
         <p>
           <PanelLine id="options.saves" />

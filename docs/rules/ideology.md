@@ -76,11 +76,15 @@ rank-5 milestone reads "Opens the X project in Act 2". A
 passive is the `passive_<axis>` param, modifier keys and factors, a source of the shared
 modifier framework ([modifiers.md](modifiers.md)) while on.
 
-**The milestone record.** The Ideologies card lists each axis's milestones; one not yet
-reached reads "??" (15 and 20: "Requires Act 3", above). At the end of each tick each axis's rank raises its career-wide record
+**The milestone record.** The Ideologies card shows each axis's milestones as a track (349):
+a circle at each slot's rank on a row from 0 filling to the current rank, a short label under
+each (the project's name, the passive's effect, "Act 3"); one not yet reached reads "??" (15
+and 20: "Requires Act 3", above, dimmed). At the end of each tick each axis's rank raises its career-wide record
 (`Saga::ideology_record`, never cleared, unlike the career's bests): a milestone at or under
-the record stays revealed in every later timeline, and shows as on while the current rank
-holds it.
+the record stays revealed in every later timeline. A project's circle shows filled once
+reached this timeline (the current rank or the career's best rank, which a timeline's end
+clears, at least its rank); the passive's only while the current rank holds it (display only:
+`MilestoneView::lit`).
 
 **Career bests.** At the end of each tick, and as a run closes (134: a score moved between days, then
 Retire), each axis's best rank and best score in the career are raised to the current ones (they start at 0, so a negative axis leaves them at 0).
