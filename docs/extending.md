@@ -31,7 +31,7 @@ none; a view's `<view>.intro` row says what it does); its icon rows are the engi
 attributes in `helpText.ts` (`resHelp`, `<Term>`, and
 `tip(text)` for a number hover).
 
-**A new Earth Tech effect kind** (as 269's `building_growth_cut`) touches `content.rs`
+**A new Earth Tech effect kind** (as 268's `axiom`) touches `content.rs`
 (`TechEffect`), `content/check.rs` (the Earth Tech effects `match`), `modules/earth_tech.rs`
 (`Effects`, `effects()`, a reader for the rule), the rule's own module, and
 `docs/rules/earth_tech_rows.md` (271's `when`, `command_output_add`, `science_per_scout`).

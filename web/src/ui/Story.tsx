@@ -208,9 +208,6 @@ export function Story({ s }: { s: Store }) {
   return (
     <div class="panel story-panel" data-panel="story">
       <h2>Story</h2>
-      <p class="muted">
-        <PanelLine id="story.intro" />
-      </p>
       <div class="story-timeline" data-testid="story-timeline">
         {bands(v).map((a) => (
           <section key={a.act} class="story-act" data-act={a.act} data-reached="1">

@@ -177,6 +177,10 @@ impl Content {
                             && *value > Fx::ZERO,
                         format!("{w}: building_cost_add: known buildings, a resource, a positive value"),
                     ),
+                    ResearchEffect::BuildingGrowthCut { amount, except } => need(
+                        *amount > Fx::ZERO && except.iter().all(|b| self.building(b).is_some()),
+                        format!("{w}: a growth cut needs a positive amount and known buildings in except"),
+                    ),
                     _ => {}
                 }
             }
@@ -601,10 +605,6 @@ impl Content {
                     TechEffect::Axiom { sector } => need(
                         self.cortex.sectors.iter().any(|s| &s.id == sector),
                         format!("{w}: axiom sector {sector:?} is no Cortex sector"),
-                    ),
-                    TechEffect::BuildingGrowthCut { amount, except } => need(
-                        *amount > Fx::ZERO && except.iter().all(|b| self.building(b).is_some()),
-                        format!("{w}: a growth cut needs a positive amount and known buildings in except"),
                     ),
                 }
             }

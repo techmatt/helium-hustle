@@ -12,8 +12,8 @@ elsewhere. Buying is a player action; research has no step of its own in
 Otherwise an item is shown, and so buyable, if its `reveal_when` holds now (its group's trigger
 this run, binding even for an item bought before, so every run's research unfolds in run 1's
 order) and it was bought in any run of the timeline (`career.researched`; a timeline's end
-empties it, [timeline.md](timeline.md)) or its `visible_when`
-holds now. Both take the same conditions:
+empties it, [timeline.md](timeline.md)) and each `research_purchased` or `earth_tech` in its
+`visible_when` holds now (350), or its `visible_when` holds now. Both take the same conditions:
 
 | Condition | Holds when |
 |---|---|
@@ -78,6 +78,10 @@ count as bought from day 0 of every run while the project counts as completed ([
   (0.75 circuits a day each; one buff a building: [../rulings/buildings.md](../rulings/buildings.md)).
 - `building_cost_add` (`buildings`, `resource`, `value`): each new copy of each named building
   costs `value` more of the resource, flat ([buildings.md](buildings.md), *Price*).
+- `building_growth_cut` (`amount`, `except`): Modular Construction (1000 science, *Blueprints*,
+  visible once `swarm_revealed` is set, so never in Act 1; 350, Earth Tech's Industry row 2 before):
+  `amount` off every reached building's price step, never below the floor
+  ([buildings.md](buildings.md), *Price growth*).
 - `all` (`effects`): several effects at once, each as on its own; never nested, never a
   `career_flag` (a flag is read only as a row's whole effect). Grid
   Recalibration (800 science, *Extraction*, shown while Earth Tech's Industry row 5 is held;
@@ -166,9 +170,9 @@ Research Lab is built) the Recreation Dome, through those buildings' `requires`
 | Quest 2.2 Artificial Cognition completed | Process Telemetry (above) |
 | Market Awareness bought | Speculator Analysis and Trade Promotion; Shipping Efficiency at 10 shipments |
 | Quest 1.6 Friends in High Places starts | Geopolitical Intelligence, Programming |
-| 1.6 completes | Overclock Protocols; Overclock Boost once it is bought |
 | 1.7 Deep Space Telescope completes | Novelty Simulation (draft, [timeline.md](timeline.md)) |
-| Flag `swarm_revealed` (Act 2) | Accelerated Scheduling (above); Precision Lithography (above, once its group is revealed); Proving Grounds Charter (250, *Blueprints*, no effect: the Proving Grounds' `requires`, [earth_tech.md](earth_tech.md)) |
+| Earth Tech's Overclocking held (Industry row 2, 350; it opens the overclock commands) | Overclock Boost |
+| Flag `swarm_revealed` (Act 2) | Modular Construction (above); Accelerated Scheduling (above); Precision Lithography (above, once its group is revealed); Proving Grounds Charter (250, *Blueprints*, no effect: the Proving Grounds' `requires`, [earth_tech.md](earth_tech.md)) |
 
 Propellant Synthesis shows with the propellant discovery event (its shipment count: `content/events.json`), once its group is. Act 2's side quest 2.a
 Full Cluster's `research_count` counts the items bought this run (Archive-granted Blueprints
@@ -179,8 +183,6 @@ id is fixed in code (`research::RESEARCH_PANEL`). Unlocks live on the unlocked r
 
 ## Port notes
 
-- Conflict: item count. The handoffs list 12 research items, the data 11; the engine has
-  the data's 11.
 - Conflict: Overclock cap. The Godot command text said "+200%" (rewritten to the engine's caps); Overclock Boost's data says the
   cap goes from 150% to 200%. The engine has a base cap of 1.5 in config
   (`programs.overclock_base_cap`) and Overclock Boost's `overclock_cap` 2.

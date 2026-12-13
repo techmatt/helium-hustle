@@ -29,7 +29,11 @@ Earth Tech's rows and where. The rest of Earth Tech (tracks, pacing, control, th
   research is) rather than giving the effect itself; Fringe R9 is a `forever` project whose
   completion turns the row into the +10% science passive from then on (Matt's grid over 264's
   "no replacement nodes" for this one row); a row the design leaves unnamed shows a short
-  effect label ("Price growth −0.05"; Modular Construction lost its name); the Mass Driver is
+  effect label; **Industry row 2 is Overclocking (Matt, Dec 13; 350)**: reaching it opens
+  Overclock Mining and Overclock Factories directly (Overclock Protocols research removed, so
+  overclocking leaves Act 1, intended), Overclock Boost staying research shown once the
+  commands are open; its old price growth cut is Modular Construction's research
+  ([buildings.md](buildings.md)); the Mass Driver is
   one launcher with a picked good, loading 2 a segment a day and launching a full 100 when the
   energy on hand (at most the cap: Batteries hold it) covers its 200 pulse, a full launch for 270's count; the Lunar Land Grant is
   ×1.25 on every land gain (purchases, a run's starting land); the Fusion Accord multiplies

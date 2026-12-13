@@ -14,7 +14,7 @@ only then: `visible_when: earth_tech`). A row the design leaves unnamed shows an
 | Row | Industry | Aerospace | Society | Fringe |
 |---|---|---|---|---|
 | 1 | Pick one (Electrochemistry): Fuel Cell Array (opens it) or Credits +5% (`credit_income_mult` ×1.05) | Lava-Tube Vault: opens it | Artificial Cognition: opens its project (shown from the start) | Pick one (First Results): Fringe Institute (opens its project) or Fringe Dividends (credits ×1.1) |
-| 2 | Price growth −0.05 | Mass Driver: opens it | Pick one (Meditation Garden): Meditation Garden (opens it) or Fund −10% (`fund_cost_mult` ×0.9) | Scout Study: 0.2 science a day per scout alive |
+| 2 | Overclocking: opens Overclock Mining and Overclock Factories | Mass Driver: opens it | Pick one (Meditation Garden): Meditation Garden (opens it) or Fund −10% (`fund_cost_mult` ×0.9) | Scout Study: 0.2 science a day per scout alive |
 | 3 | Tender-class | Momentum Tether: opens its research | Carrier-class | — |
 | 4 | Regolith Electrolysis: opens it | Hornet-class | — | Bootstrap: opens its career project; once built, Theorize gives Insight: +0.05 a Theorize |
 | 5 | Grid Recalibration: opens its research | Pick one: Heavy Lift (`cargo_capacity_mult` ×2) or Mass Driver energy −50% (`driver_energy_mult` ×0.5) | Broadcast Tower: opens its project; add-on Promote ×1.1 | — |
@@ -61,8 +61,9 @@ branch its `axiom` effect names (`earth_tech::axioms`, added to the tree's:
 with the timeline (a fall wipes it with the Cortex setup), and carries a placeholder bonus as
 its add-on, never on its track's lever key (271).
 
-**Price growth −0.05** (Industry R2, 269): a growth cut of 0.05 (×1.5 becomes ×1.45; not
-Proving Grounds, once-only buildings or the three placeholder buildings; [buildings.md](buildings.md), *Price growth*).
+**Overclocking** (Industry R2, 350; the price growth cut before, now Modular Construction's
+research, [research.md](research.md)): its flag opens both overclock commands ([commands.md](commands.md)),
+and holding it shows Overclock Boost (`visible_when: earth_tech`); none of them shows in Act 1.
 
 **Capstones** (248): each track's row 12, hard to reach and strong. Industry's **Total
 Mobilization**: `earth_production_mult` ×1.5 on shipyard output's ship points a year, at once

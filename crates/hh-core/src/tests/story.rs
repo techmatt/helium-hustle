@@ -119,7 +119,7 @@ fn act_1_reads_1_1_to_1_7() {
 /// Staggered unlocks: the first Research Lab opens only Regolith Processing, Panel
 /// Efficiency and Liquid Cooling; the first retirement Projects, Daydreaming and the Retirement
 /// panel; speculators' arrival Market Analysis; Friends in High Places Geopolitical Intelligence
-/// and Programming on start (shown from then on) and Overclock Protocols on completion.
+/// and Programming on start (shown from then on); no overclock research in Act 1 (350).
 #[test]
 fn unlocks_are_staggered() {
     let r = rules();
@@ -145,7 +145,7 @@ fn unlocks_are_staggered() {
     assert!(!shown(&r, &g).contains(&"market_awareness"));
     g.run.events.insert("speculators_arrive".into(), g.run.day);
     assert!(shown(&r, &g).contains(&"market_awareness"));
-    // Friends in High Places: Geopolitical Intelligence and Programming as it starts, Overclock Protocols once done.
+    // Friends in High Places: Geopolitical Intelligence and Programming as it starts.
     for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load"] {
         g.career.completed_quests.insert(q.into());
     }
@@ -153,9 +153,10 @@ fn unlocks_are_staggered() {
     g.career.completed_quests.insert("qtrade".into());
     assert_eq!(r.view(&g).quest.unwrap().id, "qa_voice");
     assert!(shown(&r, &g).contains(&"geopolitical_intelligence") && shown(&r, &g).contains(&"programming"));
-    assert!(!shown(&r, &g).contains(&"overclock_protocols"));
     g.career.completed_quests.insert("qa_voice".into());
-    assert!(shown(&r, &g).contains(&"overclock_protocols") && shown(&r, &g).contains(&"programming"));
+    assert!(shown(&r, &g).contains(&"programming"));
+    // 350: Overclock Boost waits for Earth Tech's Overclocking; Modular Construction for Act 2.
+    assert!(!shown(&r, &g).contains(&"overclock_boost") && !shown(&r, &g).contains(&"modular_construction"));
     // Process Telemetry waits for Artificial Cognition (289; Programming before);
     // Accelerated Scheduling for Act 2.
     g.career.flags.insert("programming".into());
@@ -170,6 +171,48 @@ fn unlocks_are_staggered() {
     assert!(!shown(&r, &g).contains(&"speculator_analysis"), "Market Awareness not bought this run");
     g.run.research.insert("market_awareness".into());
     assert!(shown(&r, &g).contains(&"speculator_analysis"));
+}
+
+/// 350 (Matt): Earth Tech's Overclocking (Industry row 2) opens the overclock commands and
+/// Overclock Boost; Modular Construction shows from Act 2 at 1000 science; an earlier run's
+/// purchase never stands in for a `research_purchased` gate this run (Stress Tolerance).
+#[test]
+fn overclocking_node_and_modular_construction() {
+    let r = rules();
+    let shown = |g: &GameState| -> Vec<&'static str> {
+        r.view(g).research.into_iter().filter(|x| x.visible).map(|x| x.id).collect()
+    };
+    let content = crate::content::content();
+    assert!(content.research_item("overclock_protocols").is_none(), "Overclock Protocols is gone");
+    let mc = content.research_item("modular_construction").unwrap();
+    assert_eq!((mc.cost, mc.category.as_str()), (f("1000"), "Blueprints"));
+    // Act 1: the panel open, every quest to the Telescope done, no Modular Construction.
+    let mut g = r.new_game(1);
+    g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
+    for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment", "qfull_load", "qtrade", "qa_voice"] {
+        g.career.completed_quests.insert(q.into());
+    }
+    assert!(!shown(&g).contains(&"modular_construction"));
+    // Act 2, a new run with Boost bought in an earlier one: hidden until the node is reached.
+    let mut g = super::with_tech(&r, &[]);
+    g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
+    g.career.researched.insert("overclock_boost".into());
+    assert!(shown(&g).contains(&"modular_construction"));
+    assert!(!shown(&g).contains(&"overclock_boost"));
+    let cmd = |id: &str| content.command(id).unwrap();
+    let open = |g: &GameState, id: &str| crate::modules::programs::unlocked(g, cmd(id));
+    assert!(!open(&g, "overclock_mining") && !open(&g, "overclock_factories"));
+    let mut g = super::with_tech(&r, &["overclocking"]);
+    g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
+    assert!(open(&g, "overclock_mining") && open(&g, "overclock_factories"));
+    assert!(shown(&g).contains(&"overclock_boost"));
+    // Stress Tolerance bought in an earlier run waits for Daydreaming this run.
+    g.career.flags.insert("retired".into());
+    g.career.researched.insert("stress_tolerance".into());
+    g.run.events.insert("research_lab_built".into(), g.run.day);
+    assert!(!shown(&g).contains(&"stress_tolerance"));
+    g.run.research.insert("dream_protocols".into());
+    assert!(shown(&g).contains(&"stress_tolerance"));
 }
 
 /// Research groups reveal by this run's triggers, items bought before included: run 2's

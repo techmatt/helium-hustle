@@ -126,7 +126,7 @@ A refused action changes nothing.
 | `starting_buildings` | data_center 1, solar_panel 1 | 0 to 1000 | Buildings owned (and active) at the start of every run. |
 | `land_base_cost` | 200 | 0 to 1000000000 | Credits for the first land purchase. |
 | `land_cost_scaling` | 1.5 | 1 to 10 | Each land purchase multiplies the next one's price by this. |
-| `building_growth_floor` | 1.1 | 1 to 10 | Earth Tech's flat growth cuts apply to buildings whose `cost_scaling` is above this, and never take one below it. |
+| `building_growth_floor` | 1.1 | 1 to 10 | Research's flat growth cuts (Modular Construction) apply to buildings whose `cost_scaling` is above this, and never take one below it. |
 | `land_per_purchase` | 15 | 0 to 1000000 | Land gained per purchase. |
 | `upkeep_epsilon` | 0.001 | 0 to 1 | A building pays full upkeep if short by no more than this. |
 | `flow_average_days` | 20 | 1 to 1000 | Days in the resource breakdown's rolling average (display only). |

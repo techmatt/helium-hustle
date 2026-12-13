@@ -72,7 +72,7 @@ pub fn cut_step(s: Fx, m: Fx) -> Fx {
 }
 
 /// Each copy's price step: [`unfloored_step`], never below `building_growth_floor` for a
-/// building Earth Tech's flat growth cuts reach ([`growth_cut_applies`], 269). Reaching the
+/// building the flat growth cuts reach ([`growth_cut_applies`], 269). Reaching the
 /// floor is a design bug, not a rule in play (the content test `growth_floor_never_reached`).
 pub fn cost_step(r: &Rules, g: &GameState, b: &Building) -> Fx {
     let s = unfloored_step(r, g, b);
@@ -83,22 +83,22 @@ pub fn cost_step(r: &Rules, g: &GameState, b: &Building) -> Fx {
     }
 }
 
-/// The price step before the floor: `cost_scaling` less Earth Tech's held flat growth cuts
-/// (269, `earth_tech::growth_cut`, for a building they reach), its growth then × the talents'
+/// The price step before the floor: `cost_scaling` less the flat growth cuts done this run
+/// (269, `research::growth_cut`, for a building they reach), its growth then × the talents'
 /// `building_cost_growth_mult` ([`cut_step`]).
 pub fn unfloored_step(r: &Rules, g: &GameState, b: &Building) -> Fx {
-    let flat = if growth_cut_applies(r, b) { crate::modules::earth_tech::growth_cut(g, &b.id) } else { Fx::ZERO };
+    let flat = if growth_cut_applies(r, b) { crate::modules::research::growth_cut(g, &b.id) } else { Fx::ZERO };
     cut_step(b.cost_scaling - flat, modifier(r, g, "building_cost_growth_mult"))
 }
 
-/// Earth Tech's flat growth cuts can reach `b` (Matt, Dec 5; 269): its `cost_scaling` is
+/// The flat growth cuts (Modular Construction since 350) can reach `b` (Matt, Dec 5; 269): its `cost_scaling` is
 /// above `building_growth_floor`, it isn't once-only (`max_count` 1) and some cut in content
-/// doesn't leave it out (`earth_tech::excepted`: the Act 3+ placeholders get no
-/// cut and no floor). Which held cuts reach it: `earth_tech::growth_cut`.
+/// doesn't leave it out (`research::growth_cut_excepted`: the Act 3+ placeholders get no
+/// cut and no floor). Which cuts done reach it: `research::growth_cut`.
 pub fn growth_cut_applies(r: &Rules, b: &Building) -> bool {
     b.cost_scaling > r.p.economy.building_growth_floor
         && b.max_count != Some(1)
-        && !crate::modules::earth_tech::excepted(&b.id)
+        && !crate::modules::research::growth_cut_excepted(&b.id)
 }
 
 /// Each land purchase's price step: `land_cost_scaling`, its growth × the talents'

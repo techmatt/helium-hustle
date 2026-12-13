@@ -430,8 +430,6 @@ struct Effects {
     ships: BTreeMap<&'static str, Vec<&'static str>>,
     /// The rows giving an Axiom, each with its sector (270).
     axioms: Vec<(&'static str, &'static str)>,
-    /// Flat building growth cuts (269): the giver, its amount and the buildings it leaves out.
-    growth_cuts: Vec<(&'static str, Fx, &'static [String])>,
 }
 
 fn effects() -> &'static Effects {
@@ -451,7 +449,6 @@ fn effects() -> &'static Effects {
                     TechEffect::Flag { flag } => ix.flags.entry(flag.as_str()).or_default().push(id),
                     TechEffect::Ship { ship } => ix.ships.entry(ship.as_str()).or_default().push(id),
                     TechEffect::Axiom { sector } => ix.axioms.push((id, sector.as_str())),
-                    TechEffect::BuildingGrowthCut { amount, except } => ix.growth_cuts.push((id, *amount, except)),
                 }
             }
         };
@@ -582,26 +579,6 @@ pub(crate) fn lever_sources_in(
             f(&t.id, n, lever_factor_at(t, n));
         }
     }
-}
-
-/// Every flat growth cut in content leaves `building` out (269; true with none): no cut can
-/// reach it, so the floor doesn't bind it either (`economy::growth_cut_applies`).
-pub fn excepted(building: &str) -> bool {
-    effects().growth_cuts.iter().all(|(_, _, except)| except.iter().any(|b| b == building))
-}
-
-/// The held flat growth cuts on `building`'s price step, summed (269): each held
-/// `building_growth_cut` not leaving it out. Whether the cuts reach the building at all
-/// (its step above the floor, not once-only) is `economy::growth_cut_applies`.
-pub fn growth_cut(g: &GameState, building: &str) -> Fx {
-    if none_held(g) {
-        return Fx::ZERO;
-    }
-    effects()
-        .growth_cuts
-        .iter()
-        .filter(|(id, _, except)| reached(g, id) && !except.iter().any(|b| b == building))
-        .fold(Fx::ZERO, |sum, (_, amount, _)| sum + *amount)
 }
 
 /// The rows' `modifier` effects on `key`, in content order (found once a key: 305).

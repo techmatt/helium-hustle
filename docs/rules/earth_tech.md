@@ -90,9 +90,7 @@ load error.
 **Upgrades** (`content/earth_tech.json`, one table, every row `"placeholder": true`): each row
 names a track, a `row` (rising within a track) and its effects: modifiers on existing keys ([README](README.md#modifiers)), a career
 flag held while the row is (`career::flag_set`), a warship type Earth's yards may build
-(`ship`, 232: [production.md](production.md)), an `axiom` (a Cortex branch's Axiom: [earth_tech_rows.md](earth_tech_rows.md)), a
-`building_growth_cut` (269: `amount` off every reached building's price step but those in its
-`except`, never below the floor: [buildings.md](buildings.md), *Price growth*), and (271) a
+(`ship`, 232: [production.md](production.md)), an `axiom` (a Cortex branch's Axiom: [earth_tech_rows.md](earth_tech_rows.md)), and (271) a
 modifier held only `when` a condition holds, a `command_output_add` and `science_per_scout`
 ([earth_tech_rows.md](earth_tech_rows.md), *Effect kinds*). A row without
 parts may carry an **add-on** (268): a second, smaller effect held with it (the view's "+

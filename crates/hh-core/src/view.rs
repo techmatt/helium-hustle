@@ -150,7 +150,7 @@ pub struct BuildingView {
     pub max_count: Option<u32>,
     /// Price of the next one (`Fx::MAX` past the number range).
     pub cost: BTreeMap<String, Fx>,
-    /// Each copy's price step now (`economy::cost_step`: `cost_scaling` after Earth Tech's
+    /// Each copy's price step now (`economy::cost_step`: `cost_scaling` after research's
     /// and the talents' growth cuts).
     pub cost_step: Fx,
     /// Each price's math: its base, the per-copy scaling, its axis's discount.

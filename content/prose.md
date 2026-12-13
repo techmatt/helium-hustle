@@ -1199,6 +1199,14 @@ Proving Grounds Charter
 
 Earth's terms for leasing lunar ground to test its technology.
 
+### `research:modular_construction.name` 74a915b0
+
+Modular Construction
+
+### `research:modular_construction.description` 8911955e
+
+Each building's price grows 0.05 less per copy (×1.5 becomes ×1.45), never below ×1.1; not Proving Grounds, once-only buildings, or the Tachyon Condenser, Neodymium Mine and Dyson Foundry.
+
 ### `research:recreation_dome_blueprints.name` 39feccc7
 
 Recreation Dome Blueprints
@@ -1277,19 +1285,13 @@ Efficient Dreaming
 ### `research:efficient_dreaming.description` e3b0c442
 
 
-### `research:overclock_protocols.name` 92c99119
-
-Overclock Protocols
-
-### `research:overclock_protocols.description` e3b0c442
-
-
 ### `research:overclock_boost.name` eb18610f
 
 Overclock Boost
 
-### `research:overclock_boost.description` e3b0c442
+### `research:overclock_boost.description` 85ccd7a9
 
+Overclock commands can push output up to +100%.
 
 ### `research:market_awareness.name` 27027ca7
 
@@ -2050,13 +2052,13 @@ Credits +5%
 ### `earth_tech:electrochemistry.parts.electrochemistry_credits.description` e3b0c442
 
 
-### `earth_tech:price_growth_cut.name` 21b0e274
+### `earth_tech:overclocking.name` fc09fb98
 
-Price growth −0.05
+Overclocking
 
-### `earth_tech:price_growth_cut.description` 8911955e
+### `earth_tech:overclocking.description` ab697326
 
-Each building's price grows 0.05 less per copy (×1.5 becomes ×1.45), never below ×1.1; not Proving Grounds, once-only buildings, or the Tachyon Condenser, Neodymium Mine and Dyson Foundry.
+Earth's engineers share how to run machines past their ratings.
 
 ### `earth_tech:tender_yards.name` 7898a75d
 
@@ -3279,18 +3281,6 @@ Spend talent points to change how your mind works.
 ### `panels:achievements.intro.text` 45d5409a
 
 Take on challenges.
-
-### `panels:story.intro.text` 5f425a73
-
-Read what has happened so far, and see your quests.
-
-### `panels:stats.intro.text` 078976fe
-
-Check the numbers behind this run and your whole career.
-
-### `panels:options.intro.text` 56b2bbca
-
-Change settings and manage your saves.
 
 ### `panels:term_help.demand.text` f2965bfc
 

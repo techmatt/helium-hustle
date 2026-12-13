@@ -33,11 +33,32 @@ impl Params {
 
 /// Shown (and so buyable): its `reveal_when` (this run's trigger for its group)
 /// holds, and it was bought in any run or its `visible_when` holds; never a
-/// career-flag item once its flag is set (Programming: bought once, for good).
+/// career-flag item once its flag is set (Programming: bought once, for good). An earlier
+/// run's purchase never stands in for a `research_purchased` or `earth_tech` in its
+/// `visible_when`: research resets each run, so those gates are read now (350).
 pub fn visible(g: &GameState, item: &Research) -> bool {
     !flag_held(g, item)
         && shows(g, &item.reveal_when)
-        && (g.career.researched.contains(&item.id) || shows(g, &item.visible_when))
+        && opened(g, item)
+}
+
+/// Its `visible_when` holds, or an earlier run bought it and its `research_purchased` gates
+/// hold this run ([`visible`]).
+fn opened(g: &GameState, item: &Research) -> bool {
+    shows(g, &item.visible_when)
+        || (g.career.researched.contains(&item.id) && research_gates_hold(g, &item.visible_when))
+}
+
+/// `v` with only its `research_purchased` and `earth_tech` gates read and every other condition
+/// taken as met: what an earlier run's purchase of the item can't stand in for (350: Overclock
+/// Boost waits for the Overclocking node that opens the commands it boosts).
+fn research_gates_hold(g: &GameState, v: &Visibility) -> bool {
+    match v {
+        Visibility::ResearchPurchased { .. } | Visibility::EarthTech { .. } => shows(g, v),
+        Visibility::AllOf { all } => all.iter().all(|x| research_gates_hold(g, x)),
+        Visibility::AnyOf { any } => any.iter().any(|x| research_gates_hold(g, x)),
+        _ => true,
+    }
 }
 
 /// What the views show (281): [`visible`], and its `requires` bought this run, so a row an
@@ -54,7 +75,7 @@ pub fn shown(g: &GameState, item: &Research) -> bool {
 pub fn revealed_by<'a>(g: &GameState, item: &'a Research) -> Option<&'a str> {
     if flag_held(g, item)
         || shows(g, &item.reveal_when)
-        || !(g.career.researched.contains(&item.id) || shows(g, &item.visible_when))
+        || !opened(g, item)
     {
         return None;
     }
@@ -193,6 +214,43 @@ fn cost_add_rows() -> &'static [CostAddRow] {
     })
 }
 
+/// Every `building_growth_cut` in content, in content order, found once: the item, its
+/// amount and the buildings it leaves out (269's cut, research since 350).
+type GrowthCutRow = (&'static str, Fx, &'static [String]);
+fn growth_cut_rows() -> &'static [GrowthCutRow] {
+    static ROWS: std::sync::OnceLock<Vec<GrowthCutRow>> = std::sync::OnceLock::new();
+    ROWS.get_or_init(|| {
+        content()
+            .research
+            .iter()
+            .flat_map(|item| item.effects().iter().map(move |e| (item, e)))
+            .filter_map(|(item, e)| match e {
+                ResearchEffect::BuildingGrowthCut { amount, except } => {
+                    Some((item.id.as_str(), *amount, except.as_slice()))
+                }
+                _ => None,
+            })
+            .collect()
+    })
+}
+
+/// Every flat growth cut in content leaves `building` out (269; true with none): no cut can
+/// reach it, so the floor doesn't bind it either (`economy::growth_cut_applies`).
+pub fn growth_cut_excepted(building: &str) -> bool {
+    growth_cut_rows().iter().all(|(_, _, except)| except.iter().any(|b| b == building))
+}
+
+/// The flat growth cuts done this run on `building`'s price step, summed (269; Modular
+/// Construction since 350): each `building_growth_cut` not leaving it out. Whether the cuts
+/// reach the building at all (its step above the floor, not once-only) is
+/// `economy::growth_cut_applies`.
+pub fn growth_cut(g: &GameState, building: &str) -> Fx {
+    growth_cut_rows()
+        .iter()
+        .filter(|(id, _, except)| g.run.research.contains(*id) && !except.iter().any(|b| b == building))
+        .fold(Fx::ZERO, |sum, (_, amount, _)| sum + *amount)
+}
+
 /// A research item revealing exact demand is done this run.
 pub fn reveals_demand(g: &GameState) -> bool {
     live_effects(g).any(|e| matches!(e, ResearchEffect::RevealDemand))
@@ -258,7 +316,15 @@ fn blocked_before_price<'a>(g: &GameState, item: &'a Research) -> Option<Blocked
         return Some(Blocked::Done);
     }
     if !visible(g, item) {
-        return Some(Blocked::Hidden);
+        // An earlier run's purchase waiting on its `requires` this run is told as that (272),
+        // though its own `research_purchased` gate hides it too (350).
+        let earlier = !flag_held(g, item)
+            && shows(g, &item.reveal_when)
+            && g.career.researched.contains(&item.id);
+        return Some(match &item.requires {
+            Some(req) if earlier && !g.run.research.contains(req) => Blocked::Prerequisite(req),
+            _ => Blocked::Hidden,
+        });
     }
     match &item.requires {
         Some(req) if !g.run.research.contains(req) => Some(Blocked::Prerequisite(req)),

@@ -51,7 +51,7 @@ pub static DEF: ModuleDef = ModuleDef {
                 "building_growth_floor",
                 K::Fx,
                 Some(("1", "10")),
-                "Earth Tech's flat growth cuts apply to buildings whose cost_scaling is above this, and never take one below it",
+                "Research's flat growth cuts (Modular Construction) apply to buildings whose cost_scaling is above this, and never take one below it",
             ),
             param("land_per_purchase", K::Fx, Some(("0", "1000000")), "land gained per purchase"),
             param(

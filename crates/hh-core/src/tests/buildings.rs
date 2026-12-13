@@ -5,7 +5,7 @@
 use super::support::{buy, own};
 use super::{f, rules, set, with_tech};
 use crate::action::Action;
-use crate::content::{content, BuildingEffect, TechEffect};
+use crate::content::{content, BuildingEffect, ResearchEffect};
 use crate::modules::{economy, projects};
 use crate::state::Verb;
 use crate::{Fx, Rules};
@@ -72,14 +72,21 @@ fn proving_grounds_price_grows_by_a_tenth_per_copy() {
     assert!(b.land > 0, "land stays its main cost");
 }
 
+/// Act 2 with Modular Construction done this run (350: the growth cut, research since).
+fn with_growth_cut(r: &Rules) -> crate::GameState {
+    let mut g = with_tech(r, &[]);
+    g.run.research.insert("modular_construction".into());
+    g
+}
+
 #[test]
-fn the_growth_node_takes_a_twentieth_off_each_building_it_reaches() {
+fn modular_construction_takes_a_twentieth_off_each_building_it_reaches() {
     let r = rules();
     let g0 = with_tech(&r, &[]);
-    let g = with_tech(&r, &["price_growth_cut"]);
+    let g = with_growth_cut(&r);
     for b in &content().buildings {
         let (before, after) = (economy::cost_step(&r, &g0, b), economy::cost_step(&r, &g, b));
-        assert_eq!(before, b.cost_scaling, "{}: no cut without the node", b.id);
+        assert_eq!(before, b.cost_scaling, "{}: no cut without the research", b.id);
         let excepted = ["tachyon_condenser", "neodymium_mine", "dyson_foundry"].contains(&b.id.as_str());
         let reached = b.cost_scaling > f("1.1") && b.max_count != Some(1) && !excepted;
         let want = if reached { b.cost_scaling - f("0.05") } else { b.cost_scaling };
@@ -93,7 +100,7 @@ fn the_growth_node_takes_a_twentieth_off_each_building_it_reaches() {
     assert_eq!(economy::price(&r, &g, depot)["credits"], want);
 }
 
-/// The Earth Tech view shows the growth node at Industry row 2 (no add-on since 271), the
+/// The Earth Tech view shows Overclocking at Industry row 2 (350; no add-on since 271), the
 /// Vault's node at Aerospace row 1 and the Mass Driver's at row 2 (Matt's grid, 271).
 #[test]
 fn the_earth_tech_view_shows_the_building_nodes() {
@@ -105,7 +112,7 @@ fn the_earth_tech_view_shows_the_building_nodes() {
         t.upgrades.iter().find(|u| u.row == row).map(|u| (u.id.to_string(), u.addon.map(str::to_string)))
     };
     let (id, addon) = at("industry", 2).unwrap();
-    assert_eq!(id, "price_growth_cut");
+    assert_eq!(id, "overclocking");
     assert!(addon.is_none());
     assert_eq!(at("space", 1).unwrap().0, "lava_tube_vaults");
     assert_eq!(at("space", 2).unwrap().0, "mass_driver_tech");
@@ -117,12 +124,12 @@ fn the_floor_holds_a_cut_step_up() {
     // A config whose floor sits just under a Depot's cut step: the floor binds.
     let cfg = super::baseline_with(&[("economy", "building_growth_floor", serde_json::json!("1.46"))]);
     let r = Rules::new(&cfg).unwrap();
-    let g = with_tech(&r, &["price_growth_cut"]);
+    let g = with_growth_cut(&r);
     assert_eq!(economy::unfloored_step(&r, &g, building("storage_depot")), f("1.45"));
     assert_eq!(economy::cost_step(&r, &g, building("storage_depot")), f("1.46"));
 }
 
-/// The ruling's check (Matt, Dec 5): with every Earth Tech growth cut and every Cortex
+/// The ruling's check (Matt, Dec 5): with every research growth cut and every Cortex
 /// building growth cut held at full rank at once (more than any one setup can hold), no
 /// building the cuts reach comes down to the floor. Reaching it is a design bug to record,
 /// not to fix by changing content.
@@ -132,16 +139,12 @@ fn growth_floor_never_reached() {
     let c = content();
     let floor = r.p.economy.building_growth_floor;
     let mut cuts: Vec<(Fx, &[String])> = Vec::new();
-    for t in &c.earth_tech {
-        let addon = t.addon.iter().flat_map(|a| a.effects.iter());
-        let parts = t.parts.iter().flatten().flat_map(|p| p.effects.iter());
-        for e in t.effects.iter().chain(addon).chain(parts) {
-            if let TechEffect::BuildingGrowthCut { amount, except } = e {
-                cuts.push((*amount, except));
-            }
+    for e in c.research.iter().flat_map(|x| x.effects()) {
+        if let ResearchEffect::BuildingGrowthCut { amount, except } = e {
+            cuts.push((*amount, except));
         }
     }
-    assert!(!cuts.is_empty(), "the growth node is in content");
+    assert!(!cuts.is_empty(), "Modular Construction is in content");
     let mut m = Fx::ONE;
     for t in &c.cortex.effects {
         for term in t.effects.iter().filter(|x| x.key == "building_cost_growth_mult") {

@@ -820,7 +820,7 @@ fn each_row_reached_moves_its_tracks_lever() {
     assert_eq!((tv.lever_rows, tv.lever), (2, f("0.92")));
     // Industry's first two rows (its first a "Pick one" since 289): Earth production +2% each.
     let prod = m(&g, "earth_production_mult");
-    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), th(&r, "price_growth_cut"));
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), th(&r, "overclocking"));
     r.advance(&mut g, 1);
     let credits = Action::EarthTechPick { upgrade: "electrochemistry".into(), part: "electrochemistry_credits".into() };
     r.apply(&mut g, &credits).unwrap();
@@ -856,10 +856,10 @@ fn each_tracks_next_row_shows_its_name() {
 fn industry_row_2_is_reached_with_row_1_unpicked() {
     let r = rules();
     let mut g = act2(&r);
-    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), th(&r, "price_growth_cut"));
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("industry".into(), th(&r, "overclocking"));
     r.advance(&mut g, 1);
     let row1 = crate::content::content().earth_tech("electrochemistry").unwrap();
     assert!(earth_tech::waiting(&g, row1), "row 1 waits for its pick");
-    assert!(earth_tech::held(&g, "price_growth_cut"), "row 2 reached and held all the same");
+    assert!(earth_tech::held(&g, "overclocking"), "row 2 reached and held all the same");
     assert!(!earth_tech::held(&g, "electrochemistry_credits"), "row 1 gives nothing unpicked");
 }

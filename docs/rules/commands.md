@@ -53,7 +53,8 @@ few ([cortex.md](cortex.md), *Effects*); so do Earth Tech's grid rows and the pr
 research they open (271: Buy Power's credits, Run Simulations' pay, Dream's Helium-3,
 Theorize's Insight: [earth_tech_rows.md](earth_tech_rows.md)).
 
-**Overclock.** Each execution adds its own stack on its `target` building category for
+**Overclock.** Overclock Mining and Overclock Factories open with Earth Tech's Overclocking
+(Industry row 2, its `overclocking` flag; 350), so never in Act 1. Each execution adds its own stack on its `target` building category for
 its `duration` days (plus the Cortex's `overclock_days_add`), live from the same
 day's pass of the buildings that take upkeep: a stack run on day `d` lasts while the day is
 below `d + days`. A category's overclock factor is the product of `1 + bonus` over its live

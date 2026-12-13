@@ -81,6 +81,7 @@ and a step for commands.
 | `advanced_blueprints` | 20 | - |
 | `accelerated_scheduling` | 2000 | - |
 | `proving_grounds_charter` | 250 | - |
+| `modular_construction` | 1000 | - |
 | `recreation_dome_blueprints` | 300 | - |
 | `regolith_processing` | 100 | - |
 | `panel_efficiency` | 150 | - |
@@ -92,7 +93,6 @@ and a step for commands.
 | `grid_recalibration` | 800 | - |
 | `stress_tolerance` | 360 | - |
 | `efficient_dreaming` | 300 | - |
-| `overclock_protocols` | 600 | - |
 | `overclock_boost` | 480 | - |
 | `market_awareness` | 100 | - |
 | `threat_forecasting` | 300 | - |

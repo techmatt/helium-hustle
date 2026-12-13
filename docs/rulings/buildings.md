@@ -29,16 +29,17 @@ boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildi
 - **Proving Grounds' price growth (Matt, Dec 5; 269).** ×1.1 a copy (was flat); land stays
   its main cost (Matt, Dec 8; 299: 8 land, was 4 since 277, and 600 credits; land should
   limit how many you build).
-- **Earth Tech's building growth cut (Matt, Dec 5; 269).** A node at Industry row 2 takes
-  0.05 off every building's price growth (×1.5 → ×1.45), for each building whose growth is
-  above ×1.1, but not Proving Grounds or once-only buildings. Assembly Lines, which sat on that
-  row, is its add-on. **Floor:** price growth never goes below ×1.1. Hitting the floor is a
-  design bug: a check (a test) holds that no building reaches it under the full Earth Tech and
-  Cortex stack; if one does, record it, and don't change content to avoid it. The Tachyon
+- **The building growth cut (Matt, Dec 5; 269; research since Dec 13, 350).** Modular
+  Construction, research of 1000 science (*Blueprints*, per run as all research; never shown in
+  Act 1, visible from Act 2 with no other gate; meant to be a poor buy until very late game),
+  takes 0.05 off every building's price growth (×1.5 → ×1.45), for each building whose growth is
+  above ×1.1, but not Proving Grounds or once-only buildings. It was Earth Tech's Industry row
+  2 until 350 (now Overclocking, [earth-tech-grid.md](earth-tech-grid.md)). **Floor:** price growth never goes below ×1.1. Hitting the floor is a
+  design bug: a check (a test) holds that no building reaches it under every research cut and
+  the full Cortex stack; if one does, record it, and don't change content to avoid it. The Tachyon
   Condenser, Neodymium Mine and Dyson Foundry are Act 3+ content, placeholders until designed
   (Matt, 2026-12-08; they open only from Act 4's quests): left out of the cut, otherwise
-  unchanged. *Defaults (269):* the node is "Modular Construction" (271's grid: "Price growth −0.05",
-  no add-on); the flat
+  unchanged. *Defaults (269):* the flat
   cut comes before the Cortex's percentage cut (`1 + (s − 0.05 − 1) × m`); the floor is a config
   param and binds only buildings the cut reaches.
 - **The Lava-Tube Vault (Matt, Dec 5; 269).** A sealed stretch of lava tube, opened by an

@@ -591,10 +591,6 @@ pub fn tech(effects: &[TechEffect], id: Option<&str>) -> Vec<EffectGroup> {
                     true,
                 )],
             )),
-            TechEffect::BuildingGrowthCut { amount, .. } => out.push(group(
-                "Every building",
-                vec![EffectItem::new(None, Form::Add, -*amount, "Price growth per copy", true)],
-            )),
         }
     }
     if let Some(id) = id {
@@ -677,6 +673,10 @@ pub fn research(item: &Research) -> Vec<EffectGroup> {
                     )],
                 ))
             }
+            ResearchEffect::BuildingGrowthCut { amount, .. } => out.push(group(
+                "Every building",
+                vec![EffectItem::new(None, Form::Add, -*amount, "Price growth per copy", true)],
+            )),
             ResearchEffect::All { .. } => {}
         }
     }

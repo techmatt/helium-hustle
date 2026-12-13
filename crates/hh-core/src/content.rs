@@ -350,6 +350,13 @@ pub enum ResearchEffect {
         resource: String,
         value: Fx,
     },
+    /// Takes `amount` off the price step (`cost_scaling`) of every building the flat cuts
+    /// reach (`economy::growth_cut_applies`) but those in `except`, while it is done this run
+    /// (269's Earth Tech cut, Modular Construction since 350; `research::growth_cut`).
+    BuildingGrowthCut {
+        amount: Fx,
+        except: Vec<String>,
+    },
     /// Several effects at once, each as on its own (289: Grid Recalibration's output and
     /// surcharge). Never nested.
     All {
@@ -787,10 +794,6 @@ pub enum TechEffect {
     /// One more Axiom of Cortex sector `sector` while held (268; typed by branch in 270,
     /// `earth_tech::axioms`).
     Axiom { sector: String },
-    /// Takes `amount` off the price step (`cost_scaling`) of every building the flat cuts
-    /// reach (`economy::growth_cut_applies`) but those in `except`, while held (269,
-    /// `earth_tech::growth_cut`).
-    BuildingGrowthCut { amount: Fx, except: Vec<String> },
 }
 
 /// When a held row's modifier applies (271).

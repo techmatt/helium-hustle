@@ -142,7 +142,7 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
 }
 
 /// Each price's math (`economy::price`): its content base, × its step (`economy::cost_step`:
-/// `cost_scaling` less Earth Tech's flat cuts, cut by talents, floored) per copy counted (owned less bonus copies; starting copies
+/// `cost_scaling` less research's flat cuts, cut by talents, floored) per copy counted (owned less bonus copies; starting copies
 /// count), ÷ its axis's modifier, × its cost modifiers, then rounded to whole units.
 fn cost_math(r: &Rules, g: &GameState, b: &Building, cost: &BTreeMap<String, Fx>) -> BTreeMap<String, LineMath> {
     let (counted, _) = economy::price_parts(r, g, b);
