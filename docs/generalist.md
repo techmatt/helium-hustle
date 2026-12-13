@@ -112,8 +112,8 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
 - **Act 2's rank** (272): with a free objective in Act 2, a run plays as for a rank until its
   committed axis reaches `ACT2_RANK` (5 from 272, 3 since 327). A Nationalist rank adds to
   the alert level a day ([rules/scouts.md](rules/scouts.md)); any axis's rank adds Earth
-  Tech control. `act2_rank=N` (326) sets it (at 327's prices and Alert, 3 and 5 tie, about 2
-  timelines ahead of 0: 327's write-up).
+  Tech control. `act2_rank=N` (326) sets it (at 327's prices and Alert, 3 beat 5 by 1.3-1.8
+  timelines and 0 by about 2: 327's and 330's write-ups).
 - **Projects:** the table's project while open (Fund waits) takes the excess, its credits
   ahead of every building's; else the objective's, past what its target needs. **Its axis's
   rank-5 project** (291: the Lunar Power Exchange, the AI Consciousness Act, the Universal
