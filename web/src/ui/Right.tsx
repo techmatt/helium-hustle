@@ -25,9 +25,7 @@ import { daysPerWake } from '../clock';
 import { PanelLine, ProgressBar, Quest, ResChip, Section, name } from './common';
 import { QuestPicture, questPicture } from './art';
 import { Horizon } from './icons';
-import { AddLogic } from './AddLogic';
 import { openPrograms } from './views';
-import { elseDepth } from './programEdit';
 import { editProgram } from './programStore';
 import { ProgramLines } from './ProgramLines';
 import { typeName } from './spaceDraw';
@@ -161,30 +159,34 @@ function Programs({
         ))}
       </div>
       <div class="prog-procs">
-        <span>
+        {/* 348 (Matt): −/+ sit with the count they change; Reset and Editor, the program's
+            own actions, stay on the right. */}
+        <span class="prog-count-ctl" data-testid="proc-count">
           ⚙ {p.processors} assigned
           {p.running < p.processors && <span class="neg" {...tip('Data Centers short of upkeep: the rest wait until it is paid')}>, {p.running} running</span>} (
           {v.processors_free} free)
+          <button
+            type="button"
+            class="tiny"
+            data-testid="proc-minus"
+            {...tip('Take a processor off this program')}
+            disabled={p.processors === 0}
+            onClick={() => procs(-1)}
+          >
+            −
+          </button>
+          <button
+            type="button"
+            class="tiny"
+            data-testid="proc-plus"
+            {...tip('Put a free processor on this program')}
+            disabled={v.processors_free === 0}
+            onClick={() => procs(1)}
+          >
+            +
+          </button>
         </span>
-        <button
-          type="button"
-          class="tiny"
-          data-testid="proc-minus"
-          disabled={p.processors === 0}
-          onClick={() => procs(-1)}
-        >
-          −
-        </button>
-        <button
-          type="button"
-          class="tiny"
-          data-testid="proc-plus"
-          disabled={v.processors_free === 0}
-          onClick={() => procs(1)}
-        >
-          +
-        </button>
-        <button type="button" class="tiny" {...tip('Clear this program')} disabled={entries.length === 0} onClick={() => editProgram(program, () => [])}>
+        <button type="button" class="tiny prog-reset" {...tip('Clear this program')} disabled={entries.length === 0} onClick={() => editProgram(program, () => [])}>
           Reset
         </button>
         {/* 344 (Matt): saving and loading live in the Programs view's Library panel; this
@@ -203,8 +205,8 @@ function Programs({
           <PanelLine id="programs.lines_span" vars={{ days: String(perRedraw) }} />
         </p>
       )}
+      {/* 348 (Matt): no Add row here; Build is on Commands, the rest in the Programs view. */}
       <ProgramLines s={s} program={program} />
-      <AddLogic v={v} elseAt={elseDepth(entries)} add={(e) => editProgram(program, (now) => [...now, e])} />
     </div>
   );
 }
@@ -429,7 +431,8 @@ function describe(v: View, a: Activity): ComponentChildren {
       // 328: the Fringe Institute opens program variables (`program_variables`).
       if (a.id === 'program_variables') return 'Programs can now use variables: named numbers every program shares';
       // The program instructions (`program_logic`).
-      return 'Programs can now use Build, Buy Land and verb lines';
+      // 348: Build from its Commands card; the rest from the Programs view.
+      return 'Programs can now use Build (a card on Commands), Buy Land and verb lines';
     // The timeline's lines (165: their ids showed, "swarm_overloaded").
     case 'timeline':
       return `Timeline ${a.id.replace(/^timeline_/, '')} began`;

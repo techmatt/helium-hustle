@@ -82,7 +82,9 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   ([rules/achievements.md](../rules/achievements.md)). *(defaults, 290)* Earned on the wave's
   first win in any timeline; wave 1's credits apply from the next timeline's first run. **Fleet strength** shown is
   an estimate (since 319 a type's measured worth stands in for counters, pairs): the Space screen's strength card "Our fleet N ·
-  Wave K ≈ M" (344), the timeline summary the fleet's at the arrival. **The Countdown modal** (HELIOS's
+  Wave K ≈ M" (344), the timeline summary the fleet's at the arrival. **One estimate (Matt
+  approved 345's E1; 348):** each ship at its hull now (√ of its hull share), for 2.4's
+  `fleet_share`, the chart, the summary and the Space screen alike. **The Countdown modal** (HELIOS's
   voice) ends Act 2's opening scene; the rule that retirements cost years is the Timeline
   view's text. Its narrative says "in eighty years" and the modal shows the date as a UI line
   (amendment 8409: narrative carries no digits). *(defaults, 258)* Fleet strength: Σ √(hull ×

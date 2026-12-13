@@ -1,11 +1,12 @@
 // The Commands panel: one card a command (a per-target verb folded into one), each added
-// to the program in hand. Shows what the view has.
+// to the program in hand, and Build's card once program instructions open (348). Shows what
+// the view has.
 
 import { useState } from 'preact/hooks';
 import type { Amounts, CommandView, View } from '../engine';
 import { boredomText, slotLetter } from '../format';
 import { justMoved, seen, type Store } from '../store';
-import { AxisMark, FlowLines, PanelLine, ResChip, freshClass, mathText } from './common';
+import { AxisMark, FlowLines, PanelLine, ResChip, freshClass, mathText, navShown } from './common';
 import { editProgram } from './programStore';
 import { commandHelp, tip } from './helpText';
 
@@ -22,6 +23,14 @@ export function Commands({ s, program }: { s: Store; program: number }) {
       <p class="muted">
         <PanelLine id="commands.intro" vars={{ program: slotLetter(program) }} />
       </p>
+      {/* 348 (Matt): Commands is the beginner page; Programs adds the rest. Shown only once
+          both the instructions and the Programs view are open (nothing upcoming telegraphed,
+          never pointing at a closed view). */}
+      {v.program_logic && navShown(v, 'programs') && (
+        <p class="muted hint" data-testid="commands-logic-hint">
+          <PanelLine id={v.if_open ? 'commands.logic_hint' : 'commands.logic_hint_early'} />
+        </p>
+      )}
       <div class="cards">
         {cards
           .map((first) => {
@@ -73,6 +82,49 @@ export function Commands({ s, program }: { s: Store; program: number }) {
               </div>
             );
           })}
+        <BuildCard v={v} program={program} />
+      </div>
+    </div>
+  );
+}
+
+/** 348 (Matt): Build as a Commands card, once program instructions open: a building
+ * dropdown, adding a `build` line (no count to stop at; the line sets one). Buy Land stays
+ * in the Programs view only (it spends every credit). */
+function BuildCard({ v, program }: { v: View; program: number }) {
+  const [picked, setPicked] = useState<string | null>(null);
+  if (!v.program_logic) return null;
+  const options = v.buildings.filter((b) => b.visible);
+  const building = options.find((b) => b.id === picked)?.id ?? options[0]?.id;
+  return (
+    <div class="card command" data-id="build" data-testid="command-build">
+      <div class="card-head">
+        <h3>
+          Build{' '}
+          <select aria-label="Build target" data-testid="target-build" value={building} onChange={(ev) => setPicked(ev.currentTarget.value)}>
+            {options.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
+            ))}
+          </select>
+        </h3>
+      </div>
+      <p class="desc">
+        <PanelLine id="commands.build" />
+      </p>
+      <div class="card-actions">
+        <button
+          type="button"
+          data-testid="add-build"
+          disabled={!building}
+          {...tip(`Add a Build line to Program ${slotLetter(program)}`)}
+          onClick={(e) =>
+            e.detail > 0 && justMoved() ? undefined : building && editProgram(program, (now) => [...now, { op: 'build', building, up_to: null }])
+          }
+        >
+          Add to Program
+        </button>
       </div>
     </div>
   );

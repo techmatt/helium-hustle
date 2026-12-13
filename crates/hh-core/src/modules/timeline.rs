@@ -319,7 +319,7 @@ fn timeline_end(r: &Rules, g: &GameState, outcome: &str) -> TimelineEnd {
             None => t.swarm.ships.iter().map(|w| w.kind.clone()).collect(),
         },
         fleet_strength: match t.battle.fights.first() {
-            Some(f) => super::scouts::strength_of(f.start.ships.iter().map(String::as_str), f.start.combat_strength),
+            Some(f) => super::scouts::start_strength(&f.start),
             None => super::scouts::fleet_strength(r, g),
         },
         intel_rank: super::scouts::rank(r, t.swarm.intel),

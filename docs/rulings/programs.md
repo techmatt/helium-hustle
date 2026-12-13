@@ -104,8 +104,8 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   "Add to Program" button and the loadout Save/Load buttons are there, as are processors
   (the Processors row). 1.1's hint (mechanics text, never its story: story-ui.md,
   *Quest mechanics text*) names Add to Program on Sell Cloud Compute as the way to earn credits. A player can play Act 1 up to the first Research Lab with the right
-  column's program alone (add, drag to reorder, remove, −/+ counts; logic lines from its
-  own add row once they open).
+  column's program alone (add, drag to reorder, remove, −/+ counts; Build from its Commands
+  card and other logic lines from the Programs view once they open, 348).
 - **No partial purchases (Matt, 2026-11-25; 119).** Every command needs its full cost for
   each execution, or that execution doesn't happen (a red dot naming what's short; its step
   still spent); repeat counts are per execution; a buy whose output would overflow its cap

@@ -115,17 +115,11 @@ pub fn combat_strength(r: &Rules, g: &GameState) -> Fx {
 }
 
 /// Earth's fleet strength estimate now (258; docs/rules/arrival.md, *Fleet strength*): each
-/// warship's [`battle::unit_strength`], summed, times the combat strength; 0 with no
-/// timeline. Counters, pairs, repair and hull lost are ignored: an estimate.
+/// warship's [`battle::unit_strength`] at the hull it has now ([`strength_at_hull`]: times √
+/// of its hull share, as a battle summary counts a fleet going in; 348, one estimate for the
+/// rules and the Space screen alike), summed, times the combat strength; 0 with no timeline.
+/// Counters, pairs and repair are ignored: an estimate.
 pub fn fleet_strength(r: &Rules, g: &GameState) -> Fx {
-    let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
-    strength_of(t.swarm.ships.iter().map(|w| w.kind.as_str()), combat_strength(r, g))
-}
-
-/// Display only (344; the Space view's matchup): [`fleet_strength`] with each ship counted
-/// at the hull it has now, its strength times √ of its hull share, as a battle summary counts
-/// a fleet going in (`view::battle_summary`). No rule reads it.
-pub fn fleet_strength_now(r: &Rules, g: &GameState) -> Fx {
     let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
     let rules = battle::shipped();
     let sum = t.swarm.ships.iter().fold(Fx::ZERO, |s, w| {
@@ -134,28 +128,21 @@ pub fn fleet_strength_now(r: &Rules, g: &GameState) -> Fx {
     sum * combat_strength(r, g)
 }
 
+/// A fought wave's fleet going in, as [`fleet_strength`] counts it: each ship at the hull it
+/// began with (none recorded: full), times the start's combat strength.
+pub fn start_strength(s: &battle::BattleStart) -> Fx {
+    let rules = battle::shipped();
+    let sum = s.ships.iter().enumerate().fold(Fx::ZERO, |sum, (i, kind)| {
+        let full = battle::full_hull(rules, kind, s.combat_strength);
+        sum + strength_at_hull(rules, kind, s.hull.get(i).copied().unwrap_or(full), full)
+    });
+    sum * s.combat_strength
+}
+
 /// A ship's [`battle::unit_strength`] at `hull` of its `full` hull: times √ of its hull
 /// share, the share held to 0-1 (1 with no full hull). The one home of that weighting
-/// (345): the battle summary's fleet going in and [`fleet_strength_now`] both use it.
+/// (345): the battle summary's fleet going in and [`fleet_strength`] both use it.
 pub fn strength_at_hull(rules: &battle::Rules, kind: &str, hull: Fx, full: Fx) -> Fx {
     let q = if full > Fx::ZERO { (hull / full).min(Fx::ONE).max(Fx::ZERO) } else { Fx::ONE };
     battle::unit_strength(rules, kind) * q.root()
-}
-
-/// The estimate for ships of these types at combat strength `cs`: their unit strengths
-/// summed, times `cs`, unrounded (281: the rescaled estimate's numbers are small; one home
-/// for [`fleet_strength`] and a fought wave's).
-pub fn strength_of<'a>(kinds: impl IntoIterator<Item = &'a str>, cs: Fx) -> Fx {
-    let rules = battle::shipped();
-    // A fleet runs in kinds: the last kind's strength is reused (305).
-    let mut last: Option<(&str, Fx)> = None;
-    let sum = kinds.into_iter().fold(Fx::ZERO, |s, k| {
-        let u = match last {
-            Some((id, u)) if id == k => u,
-            _ => battle::unit_strength(rules, k),
-        };
-        last = Some((k, u));
-        s + u
-    });
-    sum * cs
 }

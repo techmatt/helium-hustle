@@ -164,7 +164,7 @@ async function freshLogicGame(scenario = 'everything') {
   await setValue('#scenario', scenario);
   await click('#start-scenario');
   await speed(1);
-  await waitFor(`!!document.querySelector('[data-testid="logic-add"]')`, 'the instructions to unlock', 8000);
+  await waitFor(`window.hhDebug.logic()`, 'the instructions to unlock', 8000);
   await speed(0);
 }
 /** Ends the run the way the game allows there (cheats on). In Act 1 (288: no Retire, no
@@ -438,18 +438,31 @@ async function programLogic(grant) {
   await speed(0);
   await setValue('#scenario', 'late_unlocks');
   await click('#start-scenario');
-  check(!(await exists('[data-testid="logic-add"]')), 'before the unlock no logic buttons, and no hint says how they unlock');
+  await panel('commands');
+  check(!(await exists('[data-testid="command-build"]')) && !(await exists('[data-testid="commands-logic-hint"]')), 'before the unlock no Build card, and no hint says how it unlocks');
   await speed(1);
-  await waitFor(`!!document.querySelector('[data-testid="logic-add"]')`, 'the instructions to unlock', 8000);
+  await waitFor(`!!document.querySelector('[data-testid="command-build"]')`, 'the instructions to unlock', 8000);
   await speed(0);
+  // 348: the panel has no Add row; Build is a Commands card, Buy Land is not.
+  const noAddRow = () => evaluate(`![...document.querySelectorAll('[data-testid="programs"] .muted')].some((e) => e.textContent.trim() === 'Add:')`);
+  check((await noAddRow()) && (await exists('[data-testid="commands-logic-hint"]')), 'no Add row in the program panel; the Commands hint shows');
+  check(!(await evaluate(`[...document.querySelectorAll('[data-panel="commands"] .card h3')].some((h) => /buy land/i.test(h.textContent))`)), 'no Buy Land card on Commands');
   await click('.prog-tabs button[data-program="0"]');
   await click('.prog-procs button[data-tip="Clear this program"]');
   const line = (i) => `.lines li[data-line="${i}"]`;
   /** The program's lines: each line's op (a command line its command), `>` when indented. */
   const shapeOf = () => evaluate(`[...document.querySelectorAll('.lines li')].map((l) => (l.dataset.op ?? l.dataset.command) + (l.classList.contains('indented') ? '>' : '')).join(' ')`);
+  // 348: Build from its Commands card (the real path); the panel's Add row is gone and this
+  // scenario has no Programs view, so If, Buy Land and verbs append through hhDebug.addLine
+  // at the top level, as the row did.
   const add = async (text) => {
-    const ok = await evaluate(`(() => { const b = [...document.querySelectorAll('[data-testid="logic-add"] button')].find((b) => b.textContent.trim() === ${q(text)}); if (!b) return false; b.click(); return true; })()`);
-    if (!ok) throw new Error(`no Add button ${text}`);
+    if (text === 'Build') {
+      await panel('commands');
+      await click('[data-testid="add-build"]');
+    } else {
+      const kind = { If: 'if', 'Buy Land': 'buy_land', Verb: 'verb' }[text];
+      if (!kind || !(await evaluate(`window.hhDebug.addLine(0, ${q(kind)})`))) throw new Error(`no line added: ${text}`);
+    }
     await sleep(60);
   };
   /** Picks a dropdown's option by its text (display names), or types a number. */
@@ -1242,8 +1255,8 @@ async function programsBlocks() {
   const title = await evaluate(`document.querySelector('[data-takeover="programs"] h2').textContent`);
   check(title === 'Programs' && (await exists('[data-testid="block-editor"]')), `the Programs tile opens "${title}" in Blocks`);
   check(!(await exists('[data-testid="text-editor-open"]')), 'no Text editor button in the program panel');
-  // 334: the list is the one place to add: no Add bar in Blocks.
-  check(!(await exists('[data-testid="block-editor"] [data-testid="logic-add"]')), 'no Add bar in Blocks (the list adds)');
+  // 334: the list is the one place to add: no Add bar in Blocks (348: nor the program panel).
+  check(!(await evaluate(`[...document.querySelectorAll('[data-takeover="programs"] .muted')].some((e) => e.textContent.trim() === 'Add:')`)), 'no Add bar in Blocks (the list adds)');
   const ins = (sel) => evaluate(`[...document.querySelectorAll(${q(sel)})].map((b) => ({ text: b.dataset.instruction }))`);
   const [cmd] = await ins('[data-group="Commands"] .ins-item');
   const add = async (sel) => {

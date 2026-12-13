@@ -80,6 +80,11 @@ const MAKERS: &[(&str, &str)] = &[
 /// every one.
 pub const NEVER_BUY: &[&str] = &["programming", "grid_recalibration"];
 
+/// The research Conditional Logic waits for (348: Programming, so `if` is never bought before
+/// the Programs view): the hands-off player buys it to fund `if` (326), the one exception to
+/// [`NEVER_BUY`].
+pub const IF_RESEARCH: &str = "programming";
+
 /// Research a sim player may buy (not in [`NEVER_BUY`]).
 pub fn buys_research(id: &str) -> bool {
     !NEVER_BUY.contains(&id)

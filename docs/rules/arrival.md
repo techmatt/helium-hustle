@@ -86,8 +86,9 @@ about 100 before `swarm_scale`, so 100 × it at rank 0 since 327; it moves no ra
 outcome; estimates are kept unrounded), times its side's strength: Earth's combat strength
 (ship tech included) or the swarm's at its intel rank (`swarm_scale` times intel's,
 `scouts::arrival_strength`). A
-side's is its units' summed: Earth's fleet now (`scouts::fleet_strength`, each ship at full
-hull; the battle summary's weighs each by √ of the hull share it began the wave with), a wave's its
+side's is its units' summed: Earth's fleet now (`scouts::fleet_strength`, one estimate for
+the rules and the Space screen since 348: each ship weighed by √ of its hull share now, as the
+battle summary weighs each by the share it began the wave with), a wave's its
 units plus intel's extra ones at today's rank, times the wave's **threat**
 (`scouts::wave_strength`; 278, each wave row's `threat`: how it comes in and its numbers'
 worth past its units' strength, calibrated on played fights so an even ratio is an even

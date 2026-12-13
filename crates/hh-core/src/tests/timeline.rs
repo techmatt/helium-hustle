@@ -501,6 +501,8 @@ fn global_projects_effects_last_as_long_as_their_completion() {
     let r = rules();
     let mut g = revealed(&r);
     g.career.flags.insert(programs::LOGIC_FLAG.into());
+    // Conditional Logic opens with Programming (348).
+    g.career.flags.insert("programming".into());
     for q in ["qa_voice", "qdeep_space_telescope"] {
         g.career.completed_quests.insert(q.into());
         g.career.seen_events.insert(q.into());

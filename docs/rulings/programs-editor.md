@@ -34,8 +34,8 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   old trailing count no longer reads (red, its reason naming the new form); saved state is
   unaffected. *Default (071):* `4X`, `4×`, `4*` and `4 x` read as `4x`.
 - **All instructions panel (2026-11-23; compact, Matt, Dec 11, 334).** Right of the program
-  in both modes, the one place to add there (Blocks has no Add bar; the right column keeps
-  its own): a click adds a line in Text, a block in Blocks, below the caret's or selected
+  in both modes, the one place to add there (Blocks has no Add bar, nor since 348 the right
+  column): a click adds a line in Text, a block in Blocks, below the caret's or selected
   row. **One entry per instruction shape**, grouped as Commands; Build; Pads; Buildings
   on/off; Timeline; Research and projects; Programs; Control flow (`build <building>`,
   `build <building> up to N`, `fund <project> N`, `if <reading> <comparison> N`, `while ...`,
@@ -86,6 +86,18 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   command line (Load Launch Pads) that runs with nothing to load counts as run.
   *Default (293):* `pick` on a row not reached yet is gray "skipped", counted in full and
   not named as trouble in the hover.
+- **The program panel and Commands (Matt, Dec 12; 348).** The right column's panel: −/+ sit
+  next to "⚙ N assigned (M free)" as part of it; Reset and Editor stay on the right as the
+  program's own actions. No Add row there: existing `if`/`while` lines stay editable in it
+  (dropdowns, values, delete, reorder). Commands is the beginner page: Build is a card there
+  (a building dropdown, once program instructions open), with a hint line pointing to
+  Programs for If, While and other control flow. Buy Land is not a Commands card: it spends
+  every credit, so it stays in Programs, the advanced mode that can run any command.
+  *Default (348):* the hint shows only once program instructions and the Programs view are
+  both open, naming If and While only once `if` is open (before, Buy Land and verb lines).
+  **Logic waits for Programming (Matt, Dec 12, #13081):** until Programming opens the view,
+  Build is the only non-command line a player can add, and Conditional Logic opens only with
+  Programming, so `if` is never bought before the view that adds it.
 - **Variables (Matt, Dec 10; 328).** Named numbers make programs readable and let one program
   steer the others (a director tab sets high-level parameters; the other tabs react). Kept
   simple: names in capitals (digits and underscores too); one table shared by all five tabs;

@@ -2294,6 +2294,13 @@ tr.is-new td:first-child {
 .prog-procs > button {
   flex-shrink: 0;
 }
+/* 348: −/+ read as part of the count. */
+.prog-count-ctl > button {
+  margin-left: 4px;
+}
+.prog-count-ctl > button + button {
+  margin-left: 2px;
+}
 .hint {
   margin: 4px 0;
 }
@@ -2423,13 +2430,6 @@ tr.is-new td:first-child {
 .line.is-locked .line-name,
 .line.is-locked .bar {
   opacity: 0.55;
-}
-.add-logic {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  margin: 0 0 12px;
 }
 /* The line the next processor runs: an accent ring with a thick left edge, drawn by
    box-shadow so nothing in the line moves (its background still shows the outcome). */

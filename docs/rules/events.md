@@ -155,7 +155,8 @@ Triggers, conditions and unlocks are content (`content/events.json`).
   (`research_lab_built`; `act2_opened`, setting `act2` once a calendar runs, so never on Act
   1's last day, as the calendar starts after the events' check; `first_retirement`, which
   Act 1's end fires at once, as it fires every one-off event then holding, 297;
-  `a_voice_projects`: Projects with Conditional Logic and Lunar Cartography); the Speculators and ATLAS
+  `a_voice_projects`: Projects with Lunar Cartography; `programming_projects`: Conditional
+  Logic once Programming is owned, 348); the Speculators and ATLAS
   arrivals (the first sets `speculators_seen`; ATLAS's, silent, opens the Adversaries panel once
   he is met); Burnout (`boredom_bites`: boredom phase 2, `once`, setting the `burnout` flag
   that starts boredom, [boredom.md](boredom.md)); Political Currents; propellant discovery;

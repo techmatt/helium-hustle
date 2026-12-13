@@ -443,13 +443,19 @@ fn playtest_batch_1_reads_as_ruled() {
     g.run.stats.trade_credits = f("1500");
     r.advance(&mut g, 1);
     assert_eq!(r.view(&g).quest.unwrap().id, "qa_voice");
-    // Friends in High Places' start opens Projects and two global projects at their costs (Matt,
-    // 2026-11-27, 130; Blueprint Archive and Foundation Grant moved to Act 2, 288).
+    // Friends in High Places' start opens Projects and Lunar Cartography at its costs (Matt,
+    // 2026-11-27, 130; Blueprint Archive and Foundation Grant moved to Act 2, 288); Conditional
+    // Logic waits for Programming (348: `if` never before the Programs view).
     assert!(g.run.enabled_panels.contains("projects"));
-    let v = r.view(&g);
-    let open: Vec<_> =
-        v.projects.iter().filter(|p| p.unlocked).map(|p| (p.id, p.costs["credits"], p.costs["science"])).collect();
-    assert_eq!(open, [("lunar_cartography", f("1000"), f("500")), ("conditional_logic", f("1000"), f("500")),]);
+    let open = |g: &GameState| -> Vec<_> {
+        let v = r.view(g);
+        v.projects.iter().filter(|p| p.unlocked).map(|p| (p.id, p.costs["credits"], p.costs["science"])).collect()
+    };
+    assert_eq!(open(&g), [("lunar_cartography", f("1000"), f("500"))]);
+    let mut programmed = g.clone();
+    programmed.career.flags.insert("programming".into());
+    r.advance(&mut programmed, 1);
+    assert_eq!(open(&programmed), [("lunar_cartography", f("1000"), f("500")), ("conditional_logic", f("1000"), f("500"))]);
     let sides: Vec<_> = v.side_quests.iter().map(|s| (s.id, s.parent)).collect();
     assert!(sides.is_empty(), "no side quest hangs on a project (P1, 129): {sides:?}");
     // The first Research Lab opens its research silently; Full Cluster waits for Act 2 (288:
@@ -466,13 +472,15 @@ fn playtest_batch_1_reads_as_ruled() {
     let open = |g: &GameState| r.view(g).projects.into_iter().filter(|p| p.unlocked).map(|p| p.id).collect::<Vec<_>>();
     r.advance(&mut g, 1);
     assert!(g.run.enabled_panels.contains("projects"));
-    assert_eq!(open(&g), ["blueprint_archive", "foundation_grant", "lunar_cartography", "conditional_logic"]);
-    // A retirement before Friends in High Places still opens Projects with three of them.
+    // Conditional Logic waits for Programming (348).
+    assert_eq!(open(&g), ["blueprint_archive", "foundation_grant", "lunar_cartography"]);
+    // A retirement before Friends in High Places still opens Projects with two of them
+    // (Conditional Logic waits for Programming, 348).
     let mut g = r.new_game(2);
     g.career.retirements = 1;
     r.advance(&mut g, 1);
     let open: Vec<_> = r.view(&g).projects.iter().filter(|p| p.unlocked).map(|p| p.id).collect();
-    assert_eq!(open, ["blueprint_archive", "foundation_grant", "conditional_logic"]);
+    assert_eq!(open, ["blueprint_archive", "foundation_grant"]);
     assert!(g.run.enabled_panels.contains("projects") && r.view(&g).side_quests.is_empty());
     // Regolith Processing: +50% excavator output (2 a day -> 3).
     let mut g = r.new_game(1);

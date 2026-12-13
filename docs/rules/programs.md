@@ -85,7 +85,7 @@ Driver for `set mass driver`), research item (shown) or project (open to funding
 the first day `logic_unlock_processors` processors work, as programs start to run. `if` also
 needs its own flag (draft): `logic_if`, the Conditional Logic project's `flag` reward, held
 while it counts as completed ([projects.md](projects.md)): a `forever` project since 278, so
-for good once done. `while` opens with it (311). A loaded `if` or `while`
+for good once done, open only once Programming is owned (348). `while` opens with it (311). A loaded `if` or `while`
 not open is locked (*Locked lines*). The view's `if_open` says whether it is open.
 
 **Running** (each day): programs in order; each running processor of a program takes one

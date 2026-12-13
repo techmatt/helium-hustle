@@ -74,8 +74,8 @@ pub struct SwarmView {
     /// Human ships' combat strength (`scouts::combat_strength`: the battle config's times
     /// ship tech), the arrival battle's own.
     pub combat_strength: Fx,
-    /// Earth's fleet strength estimate at the hull it has now (258, 344:
-    /// `scouts::fleet_strength_now`) and the next wave's at today's intel
+    /// Earth's fleet strength estimate at the hull it has now (258, 344, 348:
+    /// `scouts::fleet_strength`, the rules' own) and the next wave's at today's intel
     /// (`scouts::wave_strength`): counters and pairs ignored. `next_wave` is 1 until a wave
     /// is beaten, 0 once none is left to come.
     pub fleet_strength: Fx,
@@ -324,7 +324,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         ship_tech: scouts::ship_tech(r, g),
         ship_tech_parts: parts("warship_strength_mult"),
         combat_strength: ours,
-        fleet_strength: scouts::fleet_strength_now(r, g),
+        fleet_strength: scouts::fleet_strength(r, g),
         next_wave,
         next_wave_strength: scouts::wave_strength(r, g, next_wave as usize),
         jammer_per_day: if crate::modules::career::flag_set(g, scouts::JAMMER_FLAG) {

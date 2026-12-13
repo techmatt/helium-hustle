@@ -1,6 +1,7 @@
 // A program's lines: a command line's row (ProgramLine), the editors of the lines that
 // aren't commands (if, build, buy land, verbs; the text editor's notes and unparsed
-// lines, shown but not edited here); the buttons that add them are AddLogic.tsx's. Every
+// lines, shown but not edited here); they are added in the Programs view's instruction list
+// (Build also from the Commands panel, 348). Every
 // option, value and true/false mark is the view's.
 
 import type { ComponentChildren, LiHTMLAttributes } from 'preact';

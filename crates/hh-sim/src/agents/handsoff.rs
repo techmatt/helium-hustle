@@ -148,6 +148,14 @@ impl HandsOff {
     /// `if` never opened and the hands-off player stayed the author at medium's looks, every
     /// run touching its programs by hand at its second look.
     fn fund_if(p: &mut Player) {
+        // 348: Conditional Logic is offered only once Programming is owned: buy it first.
+        let v = p.view();
+        if !v.if_open
+            && !v.projects.iter().any(|x| x.id == IF_PROJECT && x.unlocked)
+            && v.research.iter().any(|r| r.id == super::builder::IF_RESEARCH && r.visible && !r.done)
+        {
+            let _ = p.apply(&Action::Research { research: super::builder::IF_RESEARCH.to_string() });
+        }
         let v = p.view();
         let Some(x) = v.projects.iter().find(|x| x.id == IF_PROJECT && x.unlocked && !x.completed) else { return };
         let want: Vec<(String, Fx)> = x
@@ -223,7 +231,8 @@ impl Agent for HandsOff {
         let run = Self::run_key(p);
         let v = p.view();
         // The loadout guards with `if`: the author plays every run until
-        // `if` opens (a global project offered from Friends in High Places or the first retirement), and that run.
+        // `if` opens (a global project offered once Programming is owned, 348; `fund_if` buys
+        // it), and that run.
         // `if` stays open for good once Conditional Logic is done (a `forever` project).
         if v.if_open {
             self.first_run.get_or_insert(run);

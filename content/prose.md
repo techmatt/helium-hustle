@@ -2940,6 +2940,18 @@ Nothing to research yet.
 
 Commands run only from programs (right): each assigned processor runs one step a day. Adding goes to Program {program}.
 
+### `panels:commands.logic_hint.text` bcb0ff52
+
+Use Programs to add If, While and other control flow.
+
+### `panels:commands.logic_hint_early.text` ebedb6b0
+
+Use Programs to add Buy Land, verb lines and other instructions.
+
+### `panels:commands.build.text` 3baea37b
+
+Buys one of the chosen building each step it runs. Its line in the program can set a count to stop at.
+
 ### `panels:programs.empty.text` f00699e9
 
 Empty. Add commands from the Commands panel; each processor runs one step a day.

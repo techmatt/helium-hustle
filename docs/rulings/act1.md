@@ -79,8 +79,10 @@ beats, quest line, side quests and unlocks, and its pads.
   with each run's Lab. Each run's speculators' arrival opens the Market Analysis group (310: Speculator
   Analysis softens how much speculators weaken Promote; Disrupt Speculators is gone). Friends in High Places' start opens Geopolitical
   Intelligence, its completion Overclock Protocols. **Global projects open at Friends in High Places (Matt,
-  2026-11-26; 288):** its start opens the Projects panel with Conditional Logic and Lunar
-  Cartography (placeholder costs since 130: [rules/projects-rows.md](../rules/projects-rows.md)); the first retirement adds Blueprint Archive and Foundation Grant.
+  2026-11-26; 288):** its start opens the Projects panel with Lunar Cartography (placeholder
+  costs since 130: [rules/projects-rows.md](../rules/projects-rows.md)), and Conditional
+  Logic once Programming is owned (Matt, Dec 12, 348: `if` never before the Programs view
+  that adds it); the first retirement adds Blueprint Archive and Foundation Grant.
   The Recreation Dome is never ungated (Matt, 2026-11-25): it needs its own Blueprints research,
   Recreation Dome Blueprints, shown from the first retirement; Programming shows from
   Friends in High Places' start on, every later run too (Matt, 2026-11-26, question 111_1); Propellant Synthesis shows with the propellant discovery alone. The main quest

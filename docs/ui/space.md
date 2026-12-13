@@ -42,7 +42,7 @@ sentence lists each open type's build time; the fleet as art by type; dropdown: 
 types, the next keel), **Strength matchup** ("Our fleet N · Wave K ≈ M", the strength estimates of
 [rules/arrival.md](../rules/arrival.md); Matt, Dec 12, 344: the fleet at the hull it has now, as
 a battle summary counts it, and the next wave to come, none once the last is beaten; quest 2.4's
-measure counts full hull against wave 1, so they part once a wave has been fought; intel's rank, its bar and "+N a day
+measure is the same fleet estimate (348) against wave 1; intel's rank, its bar and "+N a day
 from K scouts"; dropdown: how the estimate counts, our combat strength ×A, the swarm's at the arrival
 (its scale times intel rank's, the multiplier Wave 1's estimate uses, 329), ship tech's rows
 and intel's sources) and **Scouts here** (hull,

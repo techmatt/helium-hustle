@@ -3,7 +3,9 @@
 // all research, jump ahead, the autopilot's targets). Each goes through the same path its
 // control did (`act`, `jumpAhead`, `runAutopilot`), so the record and replay are as before.
 
-import { engine, type Action, type AutopilotTarget } from './engine';
+import { engine, type Action, type AutopilotTarget, type Entry } from './engine';
+import { newAct } from './ui/ProgramLogic';
+import { editProgram } from './ui/programStore';
 import { act, jumpAhead, pilotStatus, runAutopilot, stopAutopilot, store } from './store';
 import { flockFrame } from './ui/flock/world';
 
@@ -32,6 +34,24 @@ export function installDebugHook(): void {
     pilot: pilotStatus,
     /** The engine's `swarm` view now (read only; 241's screenshot script waits on it). */
     swarm: () => store.view?.swarm ?? null,
+    /** Whether program instructions are open (348: e2e's wait, the panel's Add row gone). */
+    logic: () => store.view?.program_logic ?? false,
+    /** Appends a line to program `program` at the top level, as the panel's Add row did
+     * before 348 (e2e's section 6 writes its program so): `if` on the first reading > 0,
+     * `buy_land`, or the first verb's line. False when it isn't open. */
+    addLine: (program: number, kind: 'if' | 'buy_land' | 'verb'): boolean => {
+      const v = store.view;
+      if (!v?.program_logic) return false;
+      const first = v.readings[0]?.reading;
+      let e: Entry | null = null;
+      if (kind === 'if') e = first && v.if_open ? { op: 'if', when: { first: { reading: first, cmp: 'gt', value: '0' }, rest: null } } : null;
+      else if (kind === 'buy_land') e = { op: 'buy_land' };
+      else e = v.verbs[0] ? newAct(v, v.verbs[0].verb) : null;
+      if (!e) return false;
+      const line = e;
+      editProgram(program, (now) => [...now, line]);
+      return true;
+    },
     /** What holds or shows now (read only; 338's check: an arrival wave holds no clock). */
     /** The arrival picture's last framed frame (341): craft drawn, those outside the canvas. */
     flock: () => flockFrame(),

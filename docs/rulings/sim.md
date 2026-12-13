@@ -36,7 +36,8 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   same seeds (the ladder's *Hands-off* table, [experiments.md](../experiments.md#measures)).
   *Its start (Matt, 2026-12-01; 203, the default taken):* `if` already open, the golden
   start (`experiments/handsoff.json`). From a new game it funds Conditional Logic itself
-  until `if` opens (326; before, its first player funded only its goal's projects and `if`
+  until `if` opens, buying Programming first since 348 made the project wait for it, the one
+  sim player that does (326; before, its first player funded only its goal's projects and `if`
   never opened).
 - **View (009, default).** `per_day` and `next_run` keep playing a day or a retirement on a
   copy (exact; they show the next day, not the last). *Sim players get their own view (Matt,

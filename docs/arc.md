@@ -50,7 +50,8 @@ research they reveal waits for each run's own firing):
 | When | Event | Opens |
 |---|---|---|
 | the first Research Lab | `research_lab_built` (flag `research_lab`) | each run: the Self-Maintenance and Extraction research (Regolith Processing, Panel Efficiency, Liquid Cooling: opens Run Simulations) |
-| Friends in High Places' start (1.6) | `a_voice_projects` (flag `a_voice`) | the Projects panel and Act 1's global projects: Conditional Logic (opens `if`) and Lunar Cartography |
+| Friends in High Places' start (1.6) | `a_voice_projects` (flag `a_voice`) | the Projects panel and Lunar Cartography |
+| Programming owned | `programming_projects` | Conditional Logic (opens `if`; 348: never before the Programs view) |
 | speculators' arrival | `speculators_arrive` (flag `speculators_seen`) | the Adversaries panel; each run: the Market Analysis research group (Speculator Analysis softens how much speculators weaken Promote, and opens Speculator Dossier) |
 | ATLAS met (Act 2, flag `atlas_met`) | `atlas_arrives` | the Adversaries panel; each run: Threat Forecasting |
 

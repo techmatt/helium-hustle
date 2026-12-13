@@ -143,16 +143,16 @@ fn set_opt(mut a: Vec<String>, k: &str, v: &str) -> Vec<String> {
 /// all. `python scripts/set_pins.py` copies them from the test's `games.jsonl`.
 /// (The handsoff rows play only the author's runs: [`HANDSOFF_PIN`] pins its loadout.)
 const PINNED: &[(&str, u64, &str)] = &[
-    ("random", 1, "600ae1efc61002d6"),
+    ("random", 1, "b4ff57c96472861f"),
     ("random", 2, "4f83c4af4202b7e0"),
-    ("greedy", 1, "ba56832bc457f25e"),
-    ("greedy", 2, "906fe943a397e8ff"),
-    ("author", 1, "6a0ed91d27fd2652"),
-    ("author", 2, "314b12b7cd41a47a"),
-    ("casual", 1, "58c6c2d4939ed70b"),
-    ("casual", 2, "3341b7beb6b79911"),
-    ("handsoff", 1, "aebe62ee72ba0ef4"),
-    ("handsoff", 2, "110bd8577a72a025"),
+    ("greedy", 1, "36eac98cce8f046f"),
+    ("greedy", 2, "7197858df796a2e4"),
+    ("author", 1, "e5720734baf2f553"),
+    ("author", 2, "9be3f5fc49100861"),
+    ("casual", 1, "abdcd0f34768053a"),
+    ("casual", 2, "fe0d2340ebd7e1de"),
+    ("handsoff", 1, "ab898420989fc05b"),
+    ("handsoff", 2, "26e9605a7a8b1c87"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -315,7 +315,7 @@ fn the_full_view_plays_the_ladders_pinned_games() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "030f7d0362b78abe";
+const HANDSOFF_PIN: &str = "9cefbf9a46d9be55";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]
@@ -509,7 +509,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// `python scripts/set_pins.py` copies the new one.
-const GENERALIST_PIN: &str = "789c54eb65ada9fe";
+const GENERALIST_PIN: &str = "22955df213e8b9f5";
 
 #[test]
 fn the_generalist_is_pinned() {

@@ -7,8 +7,8 @@ The Programs view's All instructions list and its Blocks rows (334). Rulings:
 ## The instruction list
 
 `web/src/ui/Instructions.tsx`, right of the program in both modes (Text and Blocks), the one
-place to add a line there: Blocks has no Add bar (the right column's at-a-glance program
-keeps its own). The engine lists it (`program_text::instructions`, wasm
+place to add a line there: Blocks has no Add bar, nor the right column's at-a-glance program
+(348: Build is also a Commands card). The engine lists it (`program_text::instructions`, wasm
 `program_instructions`), grouped as before: Commands, Build, Pads, Buildings on/off,
 Timeline, Research and projects, Programs, Control flow.
 
