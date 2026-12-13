@@ -63,6 +63,13 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   - Not quests (the quest box stays one goal line), the Vault and Dyson tiles or the later
     acts' resources: they keep what they had. Nothing needed to make progress lives only in
     a hover.
+- **Hover cards look like the normal cards (Matt, Dec 12; 344).** A hover naming a command
+  (program rows in Blocks, the right column and the Text mode's notes; the Commands panel's
+  Add button) is the command's card: its name in the card's title, the line's status, then
+  its costs and gains drawn by the Commands card's own component (icons, red costs, green
+  gains; each run, then a repeat count's totals). One shared component, not per-card copies
+  ([ui/programs.md](../ui/programs.md), *Program rows*). A saved program's preview is a card
+  titled with its name. Building, research and number hovers carry no cost lists and stay.
 - **Number hovers share the card (302).** The hovers that explain a number (base, a line per
   modifier with its source, the result; prices; rates) and other descriptive hovers open in
   the same card, their content unchanged, buttons' hovers included (disabled ones too); a

@@ -164,6 +164,7 @@ impl Rules {
             Action::LoadLoadout { loadout, program } => programs::load_loadout(self, &mut h, *loadout, *program),
             Action::RenameLoadout { loadout, name } => programs::rename_loadout(self, &mut h, *loadout, name),
             Action::DeleteLoadout { loadout } => programs::delete_loadout(&mut h, *loadout),
+            Action::ImportLibrary { library } => programs::import_library(self, &mut h, library),
             Action::SetPadGood { pad, good } => shipments::set_pad_good(self, &mut h, *pad, good.as_deref()),
             Action::SetMassDriverGood { good } => shipments::set_driver_good(self, &mut h, good.as_deref()),
             Action::SetPadPaused { pad, paused } => shipments::set_pad_paused(&mut h, *pad, *paused),

@@ -99,7 +99,8 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   **Battle here:** an arrival wave is fought on the Space screen, not a separate panel: on its
   day the game switches to Space, the calendar pauses while it plays (until 338: it runs on,
   *Flocks* below), the cards collapse to a
-  slim strip of battle cards (our ships, theirs, the strength matchup, waves to come) so the
+  slim strip of battle cards (our ships, theirs, the strength matchup as combined strengths
+  (Matt, Dec 12; 344), waves to come) so the
   fight gets most of the screen, then a result banner with Continue (or the fall's scene).
   *(defaults, 250)* A banner stays about 6 seconds, clicks passing through it to the controls under it
   (297), three at most; a wave

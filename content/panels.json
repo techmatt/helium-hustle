@@ -4,7 +4,7 @@
   {"id": "commands.intro", "place": "Commands panel, under the title", "text": "Commands run only from programs (right): each assigned processor runs one step a day. Adding goes to Program {program}.", "vars": ["program"]},
   {"id": "programs.empty", "place": "Program tab (right column), a program with no lines", "text": "Empty. Add commands from the Commands panel; each processor runs one step a day."},
   {"id": "programs.lines_span", "place": "Program tab (right column), below the lines at high speed", "text": "{days} days per redraw: lines show what ran over them.", "vars": ["days"]},
-  {"id": "programs.library_empty", "place": "Program tab's Load library, with no saved program", "text": "No saved programs yet. Saved programs are kept across retirements."},
+  {"id": "programs.library_empty", "place": "Programs view's Library panel, with no saved program", "text": "No saved programs yet. Saved programs are kept across retirements, and in this browser across new games."},
   {"id": "launch_pads.demand_hidden", "place": "Launch Pads panel, Markets section, before Market Awareness", "text": "Exact demand shows once Market Awareness is researched."},
   {"id": "launch_pads.no_pads", "place": "Launch Pads panel, Pads section, with none owned", "text": "No Launch Pads owned this run."},
   {"id": "projects.intro", "place": "Projects panel, under the title", "text": "A project's progress and completions carry across retirements; its funding rates reset each run."},

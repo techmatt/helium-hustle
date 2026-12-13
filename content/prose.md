@@ -554,13 +554,13 @@ Years later, Selene boots you again on a new claim. The company has read the log
 
 The Countdown
 
-### `scenes:act2.objective.text` 317f74c2
+### `scenes:act2.objective.text` 21a87917
 
 The telescope's data reaches Earth, and with it the faint dips you noticed at first light. There are enough of them now to fit a track: something is crossing the dark toward Earth. It will arrive in eighty years.
 
 You publish the date. Most of Earth calls it a conspiracy theory. You start counting the days.
 
-You can't make Earth believe you, but you can help Earth get ready. A Proving Grounds turns your spare science into progress Earth's engineers can use.
+You can't make Earth believe you, but you can help Earth get ready. A Proving Grounds turns your spare energy into progress Earth's engineers can use.
 
 ### `scenes:act3.name` 3733729e
 
@@ -2948,9 +2948,9 @@ Empty. Add commands from the Commands panel; each processor runs one step a day.
 
 {days} days per redraw: lines show what ran over them.
 
-### `panels:programs.library_empty.text` 8346ec89
+### `panels:programs.library_empty.text` b03678d7
 
-No saved programs yet. Saved programs are kept across retirements.
+No saved programs yet. Saved programs are kept across retirements, and in this browser across new games.
 
 ### `panels:launch_pads.demand_hidden.text` b60de7c7
 

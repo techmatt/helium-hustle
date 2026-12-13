@@ -114,6 +114,10 @@ New fixed rows go in a table here (the next is 291): `| # | Finding | Fix | Guar
 | 298 | "Regrouping · back in 4 s" wrapped its "s" alone at 1280 | A no-break space | — |
 | 299 | qa: the dot-over-name check counted text cut by the tile's ellipsis (Achievements at 1280); the heap check read the collector's peaks as growth (3.6 to 44 MB and back) | Clipped to the name's box; the heap's late floor against its early one | qa itself |
 | 300 | Every arrival wave opened on "Regrouping · back in 0 s" (its lead-in), and stayed so while a story page held it (253, shown at 338's watch speed) | Only once a wave has come | hunt.mjs E |
+| 301 | The battle strip's Strength card read per-ship multipliers "×1 vs ×3.3" beside a fleet ahead 3.4× (341; Matt's call, 344) | The combined strengths, as the summary's "1,142 vs 334" | — |
+| 302 | Space's Strength matchup counted the fleet at full hull and named "Wave 1 ≈" after wave 1 was beaten (341; Matt's call, 344) | The fleet at its hull now; the next wave to come | — |
+| 303 | Act 2's objective said a Proving Grounds turns spare science into progress; it runs on energy (334, 341; Matt's call, 344) | "turns your spare energy into progress" | — |
+| 304 | Broadcast Tower's card: "demand grows 0.002 a day", a unit the panel never shows (341; Matt's call, 344) | "rises 0.2 points a day, up to Promote's limit" | — |
 
 ## Deferred (Matt's decisions)
 

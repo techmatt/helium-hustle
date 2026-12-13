@@ -26,7 +26,7 @@ import { PanelLine, ProgressBar, Quest, ResChip, Section, name } from './common'
 import { QuestPicture, questPicture } from './art';
 import { Horizon } from './icons';
 import { AddLogic } from './ProgramLogic';
-import { Library, type LibraryMode } from './Library';
+import { openPrograms } from './views';
 import { elseDepth } from './programEdit';
 import { editProgram } from './programStore';
 import { ProgramLines } from './ProgramLines';
@@ -124,7 +124,6 @@ function Programs({
 }) {
   const v = s.view;
   const p = v.programs[program];
-  const [library, setLibrary] = useState<LibraryMode | null>(null);
   if (!p) return null;
   const entries = p.entries;
   const perRedraw = daysPerWake(s.speed);
@@ -188,30 +187,12 @@ function Programs({
         <button type="button" class="tiny" {...tip('Clear this program')} disabled={entries.length === 0} onClick={() => editProgram(program, () => [])}>
           Reset
         </button>
-        <button
-          type="button"
-          class="tiny"
-          data-testid="loadout-save"
-          {...tip('Save this program to the library (kept across retirements)')}
-          aria-pressed={library === 'save'}
-          disabled={entries.length === 0}
-          onClick={() => setLibrary(library === 'save' ? null : 'save')}
-        >
-          Save
-        </button>
-        <button
-          type="button"
-          class="tiny"
-          data-testid="loadout-load"
-          {...tip('Load a saved program into this one')}
-          aria-pressed={library === 'load'}
-          onClick={() => setLibrary(library === 'load' ? null : 'load')}
-        >
-          Load{v.library.length > 0 ? ` (${v.library.length})` : ''}
+        {/* 344 (Matt): saving and loading live in the Programs view's Library panel; this
+            opens the view on this program's tab. */}
+        <button type="button" class="link small prog-editor-link" data-testid="open-editor" {...tip(`Edit Program ${slotLetter(program)} in the Programs view, with the library`)} onClick={openPrograms}>
+          Editor
         </button>
       </div>
-      {/* Keyed: a new tab or run starts its own default save name (134: it kept the first's). */}
-      {library && <Library key={`${program}:${v.run}`} v={v} program={program} mode={library} close={() => setLibrary(null)} />}
       {entries.length === 0 && (
         <p class="muted hint">
           <PanelLine id="programs.empty" />

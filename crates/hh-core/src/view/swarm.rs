@@ -74,10 +74,13 @@ pub struct SwarmView {
     /// Human ships' combat strength (`scouts::combat_strength`: the battle config's times
     /// ship tech), the arrival battle's own.
     pub combat_strength: Fx,
-    /// Earth's fleet strength estimate and the arrival's first wave's at today's intel
-    /// (258, `scouts::fleet_strength`, `scouts::wave_strength`): counters and pairs ignored.
+    /// Earth's fleet strength estimate at the hull it has now (258, 344:
+    /// `scouts::fleet_strength_now`) and the next wave's at today's intel
+    /// (`scouts::wave_strength`): counters and pairs ignored. `next_wave` is 1 until a wave
+    /// is beaten, 0 once none is left to come.
     pub fleet_strength: Fx,
-    pub wave1_strength: Fx,
+    pub next_wave: u32,
+    pub next_wave_strength: Fx,
     /// Intel by source (250): what the scouts here add a day and what the Swarm Jammer
     /// takes (0 unless complete).
     pub jammer_per_day: Fx,
@@ -192,6 +195,8 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
     let dpy = r.p.economy.days_per_year;
     let next_ship = sw.concern_since.and_then(|_| sw.next.clone());
     let ours = scouts::combat_strength(r, g);
+    // The wave the arrival fights next (as `arrival::day` numbers it); 0 with none left.
+    let next_wave = Some(t.battle.fights.len() as u32 + 1).filter(|&w| w as usize <= cfg.waves.list.len()).unwrap_or(0);
     let parts = |key: &str| -> Vec<PartView> {
         crate::modifiers::modifier_sources(r, g, key)
             .into_iter()
@@ -317,8 +322,9 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         ship_tech: scouts::ship_tech(r, g),
         ship_tech_parts: parts("warship_strength_mult"),
         combat_strength: ours,
-        fleet_strength: scouts::fleet_strength(r, g),
-        wave1_strength: scouts::wave_strength(r, g, 1),
+        fleet_strength: scouts::fleet_strength_now(r, g),
+        next_wave,
+        next_wave_strength: scouts::wave_strength(r, g, next_wave as usize),
         jammer_per_day: if crate::modules::career::flag_set(g, scouts::JAMMER_FLAG) {
             p.jammer_intel_per_day
         } else {

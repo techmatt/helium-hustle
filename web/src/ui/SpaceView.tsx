@@ -376,15 +376,19 @@ function Matchup({ sw }: { sw: SwarmView }) {
       term="fleet"
       big={
         // 258: the fleet strength estimate (each ship's √(hull × fire) times its type's fitted
-        // worth, 319) against the arrival's first wave at today's intel.
-        <span {...tip("An estimate: each ship's hull and fire, times its type's measured worth")}>
+        // worth, 319; at the hull it has now, 344) against the next wave at today's intel.
+        <span {...tip("An estimate: each ship's hull and fire, at the hull it has now, times its type's measured worth")}>
           <span class="space-earth-text" data-testid="space-fleet-strength">
             Our fleet {num(sw.fleet_strength, 0)}
           </span>
-          <span class="space-vs"> · </span>
-          <span class="space-swarm-text" data-testid="space-wave1-strength">
-            Wave 1 ≈ {num(sw.wave1_strength, 0)}
-          </span>
+          {sw.next_wave > 0 && (
+            <>
+              <span class="space-vs"> · </span>
+              <span class="space-swarm-text" data-testid="space-next-wave-strength">
+                Wave {sw.next_wave} ≈ {num(sw.next_wave_strength, 0)}
+              </span>
+            </>
+          )}
         </span>
       }
       sentence={
@@ -398,8 +402,8 @@ function Matchup({ sw }: { sw: SwarmView }) {
         <>
           <div class="muted">
             Strength is an estimate: each ship's √(hull × fire) times its type's measured worth (which folds in
-            counters, reach and pairs), summed at its side's multiplier; a wave's is times its threat. Wave 1's grows
-            with intel.
+            counters, reach and pairs), summed at its side's multiplier; a wave's is times its threat. Our ships
+            count at the hull they have now (damage carries between waves); the next wave's grows with intel.
           </div>
           <div class="space-earth-text" data-testid="space-ship-tech">
             Our ships: combat strength {mult(sw.combat_strength)}, Earth's base times ship tech (Aerospace track) {mult(sw.ship_tech)}

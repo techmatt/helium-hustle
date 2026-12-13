@@ -64,6 +64,8 @@ const CHEATS_KEY = 'hh.cheats';
 const FAST_CHEAT_KEY = 'hh.cheats.fast';
 /** Options' "Hide popups for events you've already seen" ('0': off; on by default). */
 const HIDE_SEEN_POPUPS_KEY = 'hh-hide-seen-popups';
+/** The program library kept outside the save (344): the engine's `library`, as JSON. */
+const LIBRARY_KEY = 'hh.library';
 
 /** Options' Misc switches: things to skip while developing (Matt, 199), not meant for the
  * final game. One row a switch (its id, its label, its default); it is remembered per
@@ -613,6 +615,34 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
       v = engine.view(game.state);
       save();
     }
+  }
+  // 344 (Matt, Dec 12; for now, a debugging special case): the program library lives in
+  // browser storage too and carries across games. A game just started or loaded takes the
+  // stored library (one engine action, logged and replayed as any); every later change to
+  // the game's library is copied back to storage.
+  if (!stoodDown && !pilotRunning()) {
+    const stored = storageGet(LIBRARY_KEY);
+    const now = JSON.stringify(v.library);
+    if (reset && stored !== null && stored !== now) {
+      const notice = store.notice;
+      let ok = false;
+      try {
+        ok = applyNow({ type: 'import_library', library: JSON.parse(stored) }, v.run, null);
+      } catch {
+        // Unreadable storage: as a refusal.
+      }
+      if (ok) {
+        v = engine.view(game.state);
+        save();
+      } else {
+        // Refused (another build's lines, say): the game's own library stands and is copied
+        // below; the refused one is kept aside, never lost.
+        store.notice = notice;
+        storageSet(`${LIBRARY_KEY}.refused`, stored);
+      }
+    }
+    const after = JSON.stringify(v.library);
+    if (after !== stored) storageSet(LIBRARY_KEY, after);
   }
   store.view = v;
   // Only the redraw after ticks has lines run; after an action or a load the queues may differ.

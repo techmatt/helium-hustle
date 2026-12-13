@@ -1,7 +1,7 @@
 // Browser check: drives headless Edge or Chrome over the DevTools protocol (no
 // packages) against a served page.
 //   1. A fresh game through the normal UI only (no debug menu): only Solar Panel and Data
-//      Center offered, the right-column program, Add to Program and loadout buttons but no
+//      Center offered, the right-column program, Add to Program and its Editor link but no
 //      Run, the Programs tile (Cheats, on by default, own Programming from day 0: 293), two
 //      quick adds both land, Act 1's scene, then 1.1's objective modal alone,
 //      then the opening through Full Load (`qfull_load`; quests by id, in content's order; each
@@ -649,23 +649,27 @@ async function programLogic(grant) {
   check(guarded.includes('out-false out-jumped -') && guarded.includes('- - out-ran') && guarded.every((d) => !d.includes('out-done')),
     `guarded by a false if: the if takes a day's step and jumps its body, Idle the next (${guarded.join('; ')})`);
 
-  // The loadout library: a program saved in this run loads in the next and runs.
+  // The loadout library (344: the Programs view's Library panel, opened by the right
+  // column's Editor link): a program saved in this run loads in the next and runs.
   await click('.prog-tabs button[data-program="0"]');
   const saved = await shapeOf();
-  await click('[data-testid="loadout-save"]');
+  await click('[data-testid="open-editor"]');
   await setValue('[data-testid="loadout-name"]', 'Builder');
   await click('[data-testid="loadout-save-new"]');
   await sleep(100);
+  await click('[data-takeover-close="programs"]');
   const runBefore = await run();
   // The scenario is in Act 1: the Telescope's completion ends the run (endRun).
   await endRun();
   check((await run()) > runBefore, `a new run: ${await run()}`);
   await click('.prog-tabs button[data-program="0"]');
   check((await evaluate(`document.querySelectorAll('.lines li').length`)) === 0, 'programs start empty in the new run');
-  await click('[data-testid="loadout-load"]');
+  await click('[data-testid="open-editor"]');
   const listed = await evaluate(`document.querySelector('[data-loadout="0"] .loadout-name')?.textContent ?? ''`);
   check(listed === 'Builder', `the library kept the saved program across retirement: ${listed}`);
   await click('[data-testid="loadout-load-0"]');
+  await sleep(100);
+  await click('[data-takeover-close="programs"]');
   await sleep(100);
   const loaded = await shapeOf();
   check(loaded === saved, `the loaded program: ${loaded}`);
@@ -676,11 +680,11 @@ async function programLogic(grant) {
   check(true, 'a program saved in one run loads in the next and runs');
   await shot('program-loadout');
   // Delete is one click.
-  await click('[data-testid="loadout-load"]');
+  await click('[data-testid="open-editor"]');
   await click('[data-testid="loadout-delete-0"]');
   await sleep(100);
   check((await evaluate(`document.querySelectorAll('[data-loadout]').length`)) === 0, 'a loadout deletes');
-  await click('[data-testid="loadout-load"]');
+  await click('[data-takeover-close="programs"]');
 }
 
 /** Section 7, from scenario everything (cheats on): the program text editor. L4's Program A
@@ -801,26 +805,29 @@ async function textEditor() {
 
   // A loadout of those lines, loaded at a fresh run: every line kept, the locked one dimmed.
   await click('.prog-tabs button[data-program="0"]');
-  await click('[data-testid="loadout-save"]');
+  await click('[data-testid="open-editor"]');
   await setValue('[data-testid="loadout-name"]', 'Text L4');
   await click('[data-testid="loadout-save-new"]');
   await sleep(100);
+  await click('[data-takeover-close="programs"]');
   const runBefore = await run();
   // The run ends (the scenario is in Act 1: the Telescope's completion ends it, endRun).
   await endRun();
   check((await run()) > runBefore, `a new run: ${await run()}`);
   await click('.prog-tabs button[data-program="0"]');
-  await click('[data-testid="loadout-load"]');
+  await click('[data-testid="open-editor"]');
   const slot = await evaluate(`[...document.querySelectorAll('[data-loadout]')].find((l) => l.querySelector('.loadout-name')?.textContent === 'Text L4')?.dataset.loadout ?? null`);
   await click(`[data-testid="loadout-load-${slot}"]`);
   await sleep(100);
+  await click('[data-takeover-close="programs"]');
+  await sleep(100);
   const b2 = await block();
-  await checkAct(b2.length === entries(p1) && b2.some((l) => l.op === 'unparsed') && b2.some((l) => l.locked && /^Fuel Cell Array isn't unlocked this run$/.test(l.why)),
+  await checkAct(b2.length === entries(p1) && b2.some((l) => l.op === 'unparsed') && b2.some((l) => l.locked && l.why === 'locked' && /: Fuel Cell Array isn't unlocked this run$/.test(l.tip)),
     `the loadout loads every line in the new run, unparsed and locked ones kept: ${b2.length} lines, ${b2.filter((l) => l.locked).length} locked`);
-  await click('[data-testid="loadout-load"]');
+  await click('[data-testid="open-editor"]');
   await click(`[data-testid="loadout-delete-${slot}"]`);
   await sleep(100);
-  await click('[data-testid="loadout-load"]');
+  await click('[data-takeover-close="programs"]');
 }
 
 /** Section 8, from scenario everything: an if/else typed in the text editor shows the
@@ -1528,7 +1535,7 @@ async function freshGame() {
     tile: !!document.querySelector('.nav-tile[data-nav="programs"]'),
     program: !!document.querySelector('[data-testid="programs"]'),
     add: !!document.querySelector('[data-testid="add-cloud_compute"]'),
-    loadout: !!document.querySelector('[data-testid="loadout-save"]') && !!document.querySelector('[data-testid="loadout-load"]'),
+    loadout: !!document.querySelector('[data-testid="open-editor"]'),
     run: [...document.querySelectorAll('button')].some((b) => /^run-/.test(b.dataset.testid ?? '') || b.textContent.trim() === 'Run'),
   })`);
   check(day1.tile && day1.program && day1.add && day1.loadout && !day1.run, `a new game (Cheats on): program, Add and loadouts, no Run, the Programs tile: ${JSON.stringify(day1)}`);

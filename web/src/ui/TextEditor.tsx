@@ -10,13 +10,13 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { engine, type Entry, type ParsedText, type ProgramView, type View } from '../engine';
-import { commandTip, slotLetter } from '../format';
+import { slotLetter } from '../format';
 import { act, parseProgramText, setNotice, store, type Store } from '../store';
 import { DOT_TITLE, ELSE_TITLE, GutterMark, entryStatus, flaggedStatus, noteStatus, type LineStatus } from './Gutter';
 import { InstructionPanel } from './Instructions';
 import { insertLine, matchOrigins } from './programEdit';
 import { ProgramTabs } from './ProgramTabs';
-import { tip } from './helpText';
+import { commandHelp, tip } from './helpText';
 
 /** Wait this long after the last keystroke before re-parsing. */
 const PARSE_DEBOUNCE_MS = 80;
@@ -335,13 +335,14 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
           <div class="te-col">
             {textLines.map((_, k) => {
               const st = statuses[k];
-              // A command line's note row adds the command's flows (each run, and its repeat count).
+              // A command line's note row is the command's card (344: its note, then its flows,
+              // each run and for its repeat count, as the Commands panel draws them).
               const at = result?.lines[k]?.entry;
               const e = at != null ? result?.entries[at] : undefined;
               const c = e?.op === 'command' ? v.commands.find((x) => x.id === e.command) : undefined;
-              const flows = e?.op === 'command' && c ? commandTip(c, v, e.count) : '';
+              const hover = e?.op === 'command' && c ? commandHelp(c.id, e.count, st?.note) : tip(st?.note);
               return (
-                <div key={k} class={`te-row te-note te-note-${st?.dot ?? 'blank'}`} {...tip([st?.note, flows].filter(Boolean).join('\n\n') || undefined)}>
+                <div key={k} class={`te-row te-note te-note-${st?.dot ?? 'blank'}`} {...hover}>
                   {st?.note}
                   {st?.fired && (
                     <span class="te-fired" data-fired={`${st.fired.fired}/${st.fired.of}`}>

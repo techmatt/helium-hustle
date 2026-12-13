@@ -112,6 +112,20 @@ pub fn fleet_strength(r: &Rules, g: &GameState) -> Fx {
     strength_of(t.swarm.ships.iter().map(|w| w.kind.as_str()), combat_strength(r, g))
 }
 
+/// Display only (344; the Space view's matchup): [`fleet_strength`] with each ship counted
+/// at the hull it has now, its strength times √ of its hull share, as a battle summary counts
+/// a fleet going in (`view::battle_summary`). No rule reads it.
+pub fn fleet_strength_now(r: &Rules, g: &GameState) -> Fx {
+    let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
+    let rules = battle::shipped();
+    let sum = t.swarm.ships.iter().fold(Fx::ZERO, |s, w| {
+        let full = crate::modules::arrival::full_hull(&w.kind);
+        let q = if full > Fx::ZERO { (w.hull / full).min(Fx::ONE).max(Fx::ZERO) } else { Fx::ONE };
+        s + battle::unit_strength(rules, &w.kind) * q.root()
+    });
+    sum * combat_strength(r, g)
+}
+
 /// The estimate for ships of these types at combat strength `cs`: their unit strengths
 /// summed, times `cs`, unrounded (281: the rescaled estimate's numbers are small; one home
 /// for [`fleet_strength`] and a fought wave's).

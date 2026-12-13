@@ -108,7 +108,7 @@ A story modal refuses every action and speed until read: `readStory()` reads one
   reload reads the patch (155's `check.mjs`).
 
 `npm run unit` (Node, no page) runs `scripts/unit.mjs` over the client's pure helpers:
-`src/format.ts` (numbers, held stock, dates, `delta`, `commandTip`, `fillRate`: an event
+`src/format.ts` (numbers, held stock, dates, `delta`, `fillRate`: an event
 effect's `{rate}`), `resourceOrder.ts` (the Resources panel's order), `programEdit.ts`'s line
 edits, `padState.ts` (pads short of propellant; the tiles' help card "Now" rows), the help
 card's placement (`helpPlace.ts`: beside its target, never over it, inside the window), `story.ts`'s act scenes, big beats and popups (told

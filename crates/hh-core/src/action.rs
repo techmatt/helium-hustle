@@ -70,6 +70,12 @@ pub enum Action {
     DeleteLoadout {
         loadout: u32,
     },
+    /// (344) Replace the whole loadout library with these saved programs: the web client's
+    /// copy kept outside the game save (browser storage), so a library carries across new
+    /// games and loaded saves (Matt, Dec 12: a debugging special case for now).
+    ImportLibrary {
+        library: Vec<crate::state::Loadout>,
+    },
     /// The good a pad carries; `good` null returns it to No cargo.
     SetPadGood {
         pad: u32,

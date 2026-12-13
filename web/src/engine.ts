@@ -1677,10 +1677,12 @@ export interface SwarmView {
   ship_tech_parts: Part[];
   /** Human ships' combat strength: the battle config's times ship tech. */
   combat_strength: Fx;
-  /** Earth's fleet strength estimate and the arrival's first wave's at today's intel (258;
-   * each ship's times its type's fitted worth, 319). */
+  /** Earth's fleet strength estimate at its hull now (258, 344; each ship's times its type's
+   * fitted worth, 319), and the next wave to come at today's intel: its number (1 until one
+   * is beaten; 0 with none left) and strength. */
   fleet_strength: Fx;
-  wave1_strength: Fx;
+  next_wave: number;
+  next_wave_strength: Fx;
   /** Intel the Swarm Jammer takes a day (0 unless complete). */
   jammer_per_day: Fx;
   /** What intel changes by in a day as things stand (252; the Jammer's take stops at 0). */

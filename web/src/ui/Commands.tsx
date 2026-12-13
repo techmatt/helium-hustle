@@ -2,12 +2,12 @@
 // to the program in hand. Shows what the view has.
 
 import { useState } from 'preact/hooks';
-import type { CommandView, View } from '../engine';
-import { boredomText, commandTip, slotLetter } from '../format';
+import type { Amounts, CommandView, View } from '../engine';
+import { boredomText, slotLetter } from '../format';
 import { justMoved, seen, type Store } from '../store';
 import { AxisMark, FlowLines, PanelLine, ResChip, freshClass, mathText } from './common';
 import { editProgram } from './programStore';
-import { tip } from './helpText';
+import { commandHelp, tip } from './helpText';
 
 export function Commands({ s, program }: { s: Store; program: number }) {
   const v = s.view;
@@ -62,7 +62,7 @@ export function Commands({ s, program }: { s: Store; program: number }) {
                     type="button"
                     data-testid={`add-${c.id}`}
                     disabled={!c.unlocked}
-                    {...tip(commandTip(c, v) || undefined)}
+                    {...commandHelp(c.id)}
                     // A double-click's second click on a modal's last button that lands
                     // here is not an add (as a card's buy, #31).
                     onClick={(e) => (e.detail > 0 && justMoved() ? undefined : add(c.id))}
@@ -84,37 +84,67 @@ function dreamHow(c: CommandView): string | undefined {
   return c.boredom_math ? mathText(c.boredom_math, (x) => boredomText(x)) : undefined;
 }
 
-/** A command card's description and flows (the Commands panel's, the text editor's hover). */
+/** A command card's description and flows (the Commands panel's, the instruction list's). */
 export function CommandBody({ v, c }: { v: View; c: CommandView }) {
   return (
     <>
       <p class="desc">{c.description}</p>
-      <div class="effects">
-        <FlowLines v={v} amounts={c.costs} sign={-1} suffix="" />
-        <FlowLines v={v} amounts={c.produces} sign={1} suffix="" />
-        {/* Signed: a reducer (Dream, Theorize) reads "−2 Boredom", good news, with the icon of
-            the axis that scales it. */}
-        {boredomText(c.boredom) && (
-          <div
-            class={`flow ${Number(c.boredom) > 0 ? 'neg' : 'pos'}${dreamHow(c) ? ' modified' : ''}`}
-            data-testid="command-boredom"
-            {...tip(dreamHow(c))}
-          >
-            <ResChip v={v} id="boredom" /> {boredomText(c.boredom)} Boredom
-            {dreamHow(c) && (
-              <span class="mod-mark" aria-label="modified">
-                ▲
-              </span>
-            )}
-            {c.ideology && (
-              <>
-                {' '}
-                <AxisMark v={v} axis={c.ideology} />
-              </>
-            )}
-          </div>
-        )}
-      </div>
+      <CommandFlows v={v} c={c} />
     </>
+  );
+}
+
+/** Amounts times `n`, for a repeat count's totals: display only (the view's figures). */
+function times(a: Amounts, n: number): Amounts {
+  return n === 1 ? a : Object.fromEntries(Object.entries(a).map(([k, x]) => [k, String(Number(x) * n)]));
+}
+
+/** One run's (or `n` runs') costs and gains: a resource's icon, red for a cost, green for a
+ * gain, then the boredom line. */
+function FlowBlock({ v, c, n }: { v: View; c: CommandView; n: number }) {
+  const boredom = Number(c.boredom) * n;
+  const how = n === 1 ? dreamHow(c) : undefined;
+  return (
+    <>
+      <FlowLines v={v} amounts={times(c.costs, n)} sign={-1} suffix="" />
+      <FlowLines v={v} amounts={times(c.produces, n)} sign={1} suffix="" />
+      {/* Signed: a reducer (Dream, Theorize) reads "−2 Boredom", good news, with the icon of
+          the axis that scales it. */}
+      {boredomText(boredom) && (
+        <div class={`flow ${boredom > 0 ? 'neg' : 'pos'}${how ? ' modified' : ''}`} data-testid="command-boredom" {...tip(how)}>
+          <ResChip v={v} id="boredom" /> {boredomText(boredom)} Boredom
+          {how && (
+            <span class="mod-mark" aria-label="modified">
+              ▲
+            </span>
+          )}
+          {c.ideology && (
+            <>
+              {' '}
+              <AxisMark v={v} axis={c.ideology} />
+            </>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** A command's flows (344: the one component for its card and every hover naming it): each
+ * run's, and for a repeat `count` over 1 headed "Each run" then the `count` runs' totals. */
+export function CommandFlows({ v, c, count = 1 }: { v: View; c: CommandView; count?: number }) {
+  if (count <= 1)
+    return (
+      <div class="effects">
+        <FlowBlock v={v} c={c} n={1} />
+      </div>
+    );
+  return (
+    <div class="effects">
+      <div class="effects-head">Each run</div>
+      <FlowBlock v={v} c={c} n={1} />
+      <div class="effects-head">{count} runs</div>
+      <FlowBlock v={v} c={c} n={count} />
+    </div>
   );
 }

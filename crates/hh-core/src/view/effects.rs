@@ -891,7 +891,11 @@ fn reward_sentence(reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<
                 if higher { "higher" } else { "lower" }
             )
         }
-        ProjectReward::DemandNudge { amount } => format!("Every market's demand grows {} a day.", words(*amount)),
+        // 344 (Matt): in the demand panel's percentage points, and its effect stops at
+        // Promote's limit (`demand::compute`'s `taken + lift`).
+        ProjectReward::DemandNudge { amount } => {
+            format!("Every market's demand rises {} points a day, up to Promote's limit.", words(amount.mul_int(100)))
+        }
         ProjectReward::StartingResources { resources } => {
             let things: Vec<String> =
                 resources.iter().map(|(res, v)| format!("{} {}", words(*v), res_name(res))).collect();

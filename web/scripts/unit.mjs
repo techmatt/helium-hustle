@@ -2,7 +2,7 @@
 //   node scripts/unit.mjs   (npm run unit)
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { boredomText, calendarDateText, commandTip, dateText, decimalOf, delta, fillRate, held, num, perDay, signed, slotLetter, small, span } from '../src/format.ts';
+import { boredomText, calendarDateText, dateText, decimalOf, delta, fillRate, held, num, perDay, signed, slotLetter, small, span } from '../src/format.ts';
 import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
 import { fillParts, fillText, rowById } from '../src/panelText.ts';
@@ -79,22 +79,6 @@ assert.equal(perDay(1500.4), '+1,500/day');
 // An event effect's `{rate}` reads as Stats shows boredom growth: 0.199 is +0.2, not a floored 0.19.
 assert.equal(fillRate('Current rate: {rate}.', '0.199'), 'Current rate: +0.2/day.');
 assert.equal(fillRate('No {rate} here.', null), 'No {rate} here.');
-// A command's tooltip: costs, produces, boredom, one per line; each run, then the repeat count's totals.
-{
-  const names = { energy: 'Energy', credits: 'Credits', boredom: 'Boredom', helium: 'Helium', regolith: 'Regolith' };
-  const v = { names, resources: [{ id: 'regolith' }, { id: 'helium' }, { id: 'boredom' }, { id: 'credits' }, { id: 'energy' }] };
-  const c = { costs: { energy: '2' }, produces: { credits: '5' }, boredom: '0.1' };
-  assert.equal(commandTip(c, v), 'Each run:\n−2 Energy\n+5 Credits\n+0.1 Boredom');
-  assert.equal(commandTip(c, v, 3), 'Each run:\n−2 Energy\n+5 Credits\n+0.1 Boredom\n\n3 runs:\n−6 Energy\n+15 Credits\n+0.3 Boredom');
-  assert.equal(commandTip({ costs: {}, produces: {}, boredom: '0' }, v, 4), '');
-  // A reducer (Dream) states what it removes; a command with no boredom says nothing of it.
-  const dream = { costs: { energy: '1' }, produces: {}, boredom: '-2.2' };
-  assert.equal(commandTip(dream, v, 2), 'Each run:\n−1 Energy\n−2.2 Boredom\n\n2 runs:\n−2 Energy\n−4.4 Boredom');
-  assert.equal(commandTip({ costs: { energy: '1' }, produces: {}, boredom: '0' }, v), 'Each run:\n−1 Energy');
-  // Each list in the Resources panel's order: its first group, then the engine's.
-  const mixed = { costs: { helium: '1', regolith: '1', credits: '1' }, produces: {}, boredom: '0' };
-  assert.equal(commandTip(mixed, v), 'Each run:\n−1 Credits\n−1 Regolith\n−1 Helium');
-}
 // The Resources panel's order: energy, credits, land, boredom, processors, then the engine's
 // order; an id not a resource last, as given.
 {

@@ -547,6 +547,36 @@ fn a_loadout_saved_in_one_run_loads_and_runs_in_the_next() {
 }
 
 #[test]
+fn an_imported_library_replaces_the_whole_library_and_survives_a_json_round_trip() {
+    // 344: the web client's copy of the library (browser storage) goes back in whole.
+    let r = rules();
+    let mut g = logic_open(&r);
+    put(&r, &mut g, vec![Entry::command("idle", 2)]).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Kept".into() }).unwrap();
+    let copy: Vec<crate::state::Loadout> =
+        serde_json::from_str(&serde_json::to_string(&r.view(&g).library).unwrap()).unwrap();
+    let mut fresh = logic_open(&r);
+    assert!(fresh.career.library.is_empty());
+    r.apply(&mut fresh, &Action::ImportLibrary { library: copy.clone() }).unwrap();
+    assert_eq!(fresh.career.library, g.career.library, "the same library in a new game");
+    r.apply(&mut fresh, &Action::LoadLoadout { loadout: 0, program: 0 }).unwrap();
+    assert_eq!(fresh.run.programs[0].entries, vec![Entry::command("idle", 2)]);
+    // Refusals change nothing: too many, or a blank name.
+    let before = fresh.clone();
+    let many = vec![copy[0].clone(); r.p.programs.library_slots + 1];
+    assert!(r.apply(&mut fresh, &Action::ImportLibrary { library: many }).is_err());
+    let blank = vec![crate::state::Loadout { name: "  ".into(), ..copy[0].clone() }];
+    assert!(r.apply(&mut fresh, &Action::ImportLibrary { library: blank }).is_err());
+    assert_eq!(fresh, before);
+    // The startup mark stays while its slot is held, and goes with it.
+    fresh.career.startup = Some(0);
+    r.apply(&mut fresh, &Action::ImportLibrary { library: copy }).unwrap();
+    assert_eq!(fresh.career.startup, Some(0));
+    r.apply(&mut fresh, &Action::ImportLibrary { library: vec![] }).unwrap();
+    assert_eq!(fresh.career.startup, None);
+}
+
+#[test]
 fn a_loaded_line_this_career_has_not_unlocked_is_skipped_free() {
     let r = rules();
     let mut g = r.new_game(1);

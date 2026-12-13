@@ -114,6 +114,7 @@ when a command is visible: [commands.md](commands.md).
 | `load_loadout {loadout, program}` | no such loadout or program; lines `set_program` refuses |
 | `rename_loadout {loadout, name}` / `delete_loadout {loadout}` | no such loadout; a blank or overlong name (deleting moves later slots up) |
 | `set_startup {loadout}` (null: none) | before Bootstrap; no such loadout |
+| `import_library {library}` (344: the whole library replaced, the web client's copy kept outside the save; the startup mark kept while its slot is held) | more than `library_slots` loadouts; a blank or overlong name |
 
 `set_program` (the UI's Reset) and a load restart the pointer at the top. `edit_program`
 (`from[j]`: new line `j`'s old line, null if new) keeps it on its instruction; a deleted line's

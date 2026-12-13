@@ -39,8 +39,10 @@ year; dropdown, 255: the base, the years' growth since 2100, the level multiplie
 total, then the growth a year now), **Shipyards** (each keel:
 type, progress, ETA at today's output, so small and big ships show different ETAs; the
 sentence lists each open type's build time; the fleet as art by type; dropdown: the open
-types, the next keel), **Strength matchup** ("Our fleet N · Wave 1 ≈ M", the strength estimates of
-[rules/arrival.md](../rules/arrival.md), quest 2.4's measure; intel's rank, its bar and "+N a day
+types, the next keel), **Strength matchup** ("Our fleet N · Wave K ≈ M", the strength estimates of
+[rules/arrival.md](../rules/arrival.md); Matt, Dec 12, 344: the fleet at the hull it has now, as
+a battle summary counts it, and the next wave to come, none once the last is beaten; quest 2.4's
+measure counts full hull against wave 1, so they part once a wave has been fought; intel's rank, its bar and "+N a day
 from K scouts"; dropdown: how the estimate counts, our combat strength ×A, the swarm's at the arrival
 (its scale times intel rank's, the multiplier Wave 1's estimate uses, 329), ship tech's rows
 and intel's sources) and **Scouts here** (hull,
@@ -54,7 +56,9 @@ the moment (252); the Space tile pulses while scouts are here.
 
 **The arrival on this screen** (250): on a wave's day the app opens Space; since 338 a beaten
 wave holds no clock, a fall's still does (Matt, Dec 11). `ArrivalBattle` (embedded) replaces the cards with a slim strip (our
-ships by type, the swarm's, the strength matchup, waves to come, Skip) and the fight takes the rest; at
+ships by type, the swarm's, the strength matchup, waves to come, Skip) and the fight takes the rest
+(the matchup: each side's combined strength as the wave began, the summary's "728 vs 325"; Matt,
+Dec 12, 344: was per-ship multipliers; a fall saved before summaries keeps those, "per ship"); at
 the end a result banner with the battle summary (273: both sides' strength, what's behind it,
 a loss's likely cause; [battle.md](battle.md), *The battle summary*) and Continue (after a
 fall, on to its scene). Without the Space

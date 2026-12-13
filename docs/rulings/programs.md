@@ -121,8 +121,10 @@ editors, gutter, instructions panel and program tabs: [programs-editor.md](progr
   ([architecture.md](../architecture.md#records-and-saves)). Sim players and the golden script never buy it (nothing they use is
   gated). The price takes the Archives' discounts like any research (ideology ranks no longer
   touch research prices, [rules/research.md](../rules/research.md)).
-- **Program loadouts (2026-11-20).** Each program has save / load buttons. A saved program
-  goes into a library that persists across retirements (career state), so a player keeps
+- **Program loadouts (2026-11-20).** Each program has save / load buttons (Matt, Dec 12; 344:
+  in the Programs view's Library panel, the right column an Editor link; the library also kept
+  in browser storage, across new games and loads, for now: [ui/programs.md](../ui/programs.md)).
+  A saved program goes into a library that persists across retirements (career state), so a player keeps
   programs for different stages and loads one into any program tab. Programs still empty on
   retirement; loading is how they come back. *Defaults (035):* a fixed slot count and display-name
   length (`programs.library_slots`, `loadout_name_max`), loading leaves processors as assigned; the buttons are open from run 1.

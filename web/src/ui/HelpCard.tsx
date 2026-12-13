@@ -1,6 +1,7 @@
 // The help card (302): one small styled hover card for the whole game, in place of the
 // browser's gray tooltip. An element opts in with an attribute (helpText.ts): `data-help`
-// names a resource (`res:<id>`), a nav tile (`nav:<id>`) or a term (`term:<id>`); `data-tip`
+// names a resource (`res:<id>`), a nav tile (`nav:<id>`), a term (`term:<id>`), a command
+// (`cmd:<id>`, 344: drawn as its Commands card) or a saved program (`loadout:<slot>`); `data-tip`
 // carries a number hover's text (base, modifiers, result) as its `title` did. One layer at
 // the app's root watches the pointer and keyboard focus and draws the innermost target's
 // card: quickly on hover, at once on focus, beside its target and never over it, inside the
@@ -11,6 +12,8 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { HelpItem, View } from '../engine';
 import { buildingArt } from './cardArt';
+import { CommandFlows } from './Commands';
+import { lineText } from './ProgramLogic';
 import { helpText, termHelp } from './helpText';
 import { placeCard } from './helpPlace';
 import { Chip, chipColor, NavIcon } from './icons';
@@ -138,6 +141,36 @@ function TermCard({ id }: { id: string }) {
   );
 }
 
+/** A command's card (344, `commandHelp`): its name in the card's title, the line's status,
+ * then its costs and gains as the Commands panel's card draws them (`CommandFlows`). */
+function CommandCard({ v, id, count, note }: { v: View; id: string; count: number; note: string | undefined }) {
+  const c = v.commands.find((x) => x.id === id);
+  if (!c) return <TipCard text={note ?? id} />;
+  return (
+    <Frame color="var(--accent)" icon={<NavIcon id="commands" size={20} />} name={count > 1 ? `${c.name} ×${count}` : c.name} kind="command">
+      {note && <p class="hc-text hc-note">{note}</p>}
+      <CommandFlows v={v} c={c} count={count} />
+    </Frame>
+  );
+}
+
+/** A saved program's preview (344, `loadoutHelp`): titled with its name, then its lines. */
+function LoadoutCard({ v, slot }: { v: View; slot: number }) {
+  const l = v.library[slot];
+  if (!l) return null;
+  return (
+    <Frame color="var(--accent)" icon={<NavIcon id="programs" size={20} />} name={l.name} kind="loadout">
+      <div class="hc-lines">
+        {l.entries.map((e, i) => (
+          <div key={i} class="hc-code" style={{ paddingLeft: `${(e.depth ?? 0) * 1.2}em` }}>
+            {lineText(v, e)}
+          </div>
+        ))}
+      </div>
+    </Frame>
+  );
+}
+
 /** A number hover's text: each line as it was, the math's operators lined up and its result
  * set off. A first line with no operator, when more follow, is its heading. */
 function TipCard({ text }: { text: string }) {
@@ -163,6 +196,8 @@ function Body({ v, t }: { v: View; t: HTMLElement }) {
     if (kind === 'res') return <ResourceCard v={v} id={id} foot={t.matches('tr.res-row:not(.no-breakdown)')} />;
     if (kind === 'nav') return <TileCard v={v} id={id} />;
     if (kind === 'term') return <TermCard id={id} />;
+    if (kind === 'cmd') return <CommandCard v={v} id={id} count={Number(t.dataset.helpCount ?? 1)} note={t.dataset.helpNote} />;
+    if (kind === 'loadout') return <LoadoutCard v={v} slot={Number(id)} />;
   }
   return <TipCard text={t.dataset.tip ?? ''} />;
 }

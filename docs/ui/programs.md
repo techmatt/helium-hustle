@@ -55,6 +55,14 @@ amber) and its reason is a compact slot on the row's own line, cut short with an
 build's "have N" slot becomes "needs <icon> 154", a command's name is followed by
 "· needs <icon> 154", an unparsed line says "not valid here", a locked one "locked". The full
 message ("needed 154 Credits, had 100", the engine's lock reason) is in the row's hover.
+
+**A command row's hover is the command's card** (Matt, Dec 12; 344): the help card titled
+with the command's name (× its repeat count), the row's status ("Last run today: failed.
+Needed …") under the title, then its costs and gains as the Commands panel's card draws them
+(`Commands.tsx`, `CommandFlows`: each resource's icon, costs red, gains green, boredom with
+its axis), "Each run" then the count's totals for a count over 1. The one component for
+every hover naming a command (`helpText.ts`, `commandHelp`): Blocks and right-column rows,
+the row's name, the Text mode's note column, the Commands panel's Add button.
 In the narrow right column the slot keeps 3.5em on every row that can fail, and a longer
 reason gives way before the editors do, so they wrap the same whatever it says (341).
 
@@ -73,3 +81,24 @@ dropdown lists the program variables (the view's `variables`, e.g. PHASE) after 
 readings, and its value box and `%` box take a variable's name as well as a number
 (`credits < RESERVE`, `run day % CYCLE`; any case, sent as the clause's `var` or
 `modulo_var`), as the Text mode reads them. A name the table lacks is refused and reverts.
+
+## The Library
+
+Saved programs live in the Programs view (Matt, Dec 12; 344), a **Library** panel under the
+Variables panel in both modes (`Library.tsx`): the count saved of the slots, a name box and
+**Save Program X** (the tab open in the view, as a new slot), and each saved program with
+**Load** (into that tab), **Overwrite** (that tab's lines, keeping the name), **Startup**
+(once Bootstrap is built), **Rename** and **Delete**. Its preview card shows only on the
+saved program's name, titled with that name ("Program A, run 1"), then its lines
+(`loadoutHelp`); the buttons show none. In Text mode Save takes the program as last
+applied, not an unapplied draft. The right column keeps the running program, its
+processors (−/+) and Reset, and an **Editor** link opening the Programs view on its tab.
+
+**Kept outside the save, for now** (Matt, Dec 12: a debugging special case): the library is
+career state in the engine, and the web client also keeps a copy in browser storage
+(`hh.library`, `store.ts`). Each change to the game's library is copied there; a game just
+started or loaded (a new career, a save or checkpoint loaded, a page reload) whose library
+differs takes the stored one whole, by one engine action (`import_library`, logged and
+replayed as any; the startup mark stays on its slot while that slot is held). One the
+engine refuses is kept aside (`hh.library.refused`) and the game's own stands. No file
+export yet.

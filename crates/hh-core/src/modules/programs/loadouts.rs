@@ -82,6 +82,22 @@ pub fn delete_loadout(g: &mut GameState, loadout: u32) -> Result<(), String> {
     Ok(())
 }
 
+/// Replaces the whole library with `library` (344: the web client's copy kept outside the
+/// save, so it carries across games). Each name is checked as a save's; at most
+/// `library_slots`. The startup mark stays on its slot while that slot is still held.
+pub fn import_library(r: &Rules, g: &mut GameState, library: &[Loadout]) -> Result<(), String> {
+    if library.len() > r.p.programs.library_slots {
+        return Err(format!("The library is full ({} loadouts)", r.p.programs.library_slots));
+    }
+    let mut kept = Vec::with_capacity(library.len());
+    for l in library {
+        kept.push(Loadout { name: loadout_name(r, &l.name)?, ..l.clone() });
+    }
+    g.career.startup = g.career.startup.filter(|&s| (s as usize) < kept.len());
+    g.career.library = kept;
+    Ok(())
+}
+
 /// Marks a saved program as the startup program (`None`: none), which loads into the first
 /// tab at every run's start (293). Needs Bootstrap.
 pub fn set_startup(g: &mut GameState, loadout: Option<u32>) -> Result<(), String> {

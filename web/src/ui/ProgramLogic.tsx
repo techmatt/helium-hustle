@@ -7,11 +7,11 @@ import type { ComponentChildren, LiHTMLAttributes } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Amount, AtlasAction, Clause, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ReadingView, SetValue, ShortView, Verb, View } from '../engine';
 import { ATLAS_ACTIONS } from './adversaries';
-import { commandTip, held as heldAmount, num, slotLetter } from '../format';
+import { capitalize, held as heldAmount, num, slotLetter } from '../format';
 import { panelEntries } from './resourceOrder';
 import { Bar, ResChip, ShortNote, capText, name, shortText } from './common';
 import { capUnderNeed, clauseModulo, clauseValue, otherUnit, sameEntry } from './programEdit';
-import { tip, buttonTip } from './helpText';
+import { commandHelp, tip, buttonTip } from './helpText';
 
 const CMPS: [Cmp, string][] = [
   ['gt', '>'],
@@ -479,9 +479,9 @@ export function ProgramLine(props: {
   const locked = lockedWhy !== null || (outcome === 'failed' && !why && command?.unlocked === false);
   // 340: a need over its resource's storage cap (waiting never meets it): amber.
   const over = why ? capUnderNeed(why, v.resources) : null;
-  // The command's expenses and incomes, each run and for the line's repeat count.
-  const flows = command ? commandTip(command, v, e.count) : '';
-  // 334 (P1): the reason in full, for the row's hover and the name's (its tip is the nearest).
+  // 334 (P1): the reason in full, for the row's hover and the name's (its card is the
+  // nearest). 344: both hovers are the command's card (`commandHelp`), its costs and gains as
+  // the Commands panel draws them, each run and for the line's repeat count.
   const said = why
     ? `. ${shortText(v, why)}${over !== null ? `. ${capText(v, why.resource, over)}` : ''}`
     : locked
@@ -493,8 +493,8 @@ export function ProgramLine(props: {
       data-line={i}
       data-command={e.command}
       {...drag}
-      // The name can be cut short at narrow widths: the tooltip carries it whole.
-      {...tip(`${lineText(v, e)}: ${ranText}${said}${flows ? `\n\n${flows}` : ''}`)}
+      // The name can be cut short at narrow widths: the card's title carries it whole.
+      {...commandHelp(e.command, e.count, `${capitalize(ranText)}${said}`)}
     >
       {gutter}
       <span class="grip" aria-hidden>
@@ -516,9 +516,9 @@ export function ProgramLine(props: {
       )}
       {/* The current line is marked by its frame (style.css `.line.current`), never by
           text in the name, so no line's text moves as the pointer walks. */}
-      {/* Cut short in a narrow right column ("Sell Cloud Compute (x…"): the tooltip has it
+      {/* Cut short in a narrow right column ("Sell Cloud Compute (x…"): the card has it
           whole, with the command's flows (as the row's). */}
-      <span class="line-main" {...tip(`${setCount ? name(v, e.command) : `${name(v, e.command)} (x${e.count})`}${said}${flows ? `\n\n${flows}` : ''}`)}>
+      <span class="line-main" {...commandHelp(e.command, e.count, said ? said.slice(2) : null)}>
         <span class="line-name">
           {panelEntries(v.resources, command?.produces ?? {}).map(([res]) => (
             <ResChip key={res} v={v} id={res} />

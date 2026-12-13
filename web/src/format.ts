@@ -1,8 +1,6 @@
 // Number display. Every number shown is an engine value; these only format it.
 
-import type { CommandView, Fx } from './engine';
-// With its extension: Node runs this file directly in the unit checks.
-import { panelEntries } from './ui/resourceOrder.ts';
+import type { Fx } from './engine';
 
 const SUFFIXES: [number, string][] = [
   [1e12, 'T'],
@@ -129,21 +127,6 @@ export function delta(now: Fx | number, was: Fx | number | undefined, places: nu
   return r === 0 ? null : r;
 }
 
-/** What a command tooltip reads from the view: names, and the resources' order. */
-export type TipView = { names: Record<string, string>; resources: readonly { id: string }[] };
-
-/** A command's "−2 Energy" lines: costs, then produces, each in the Resources panel's order,
- * then boredom (the Commands card's order). */
-function flowLines(c: CommandView, v: TipView, times: number): string[] {
-  const nm = (id: string) => v.names[id] ?? id;
-  const out: string[] = [];
-  for (const [res, amt] of panelEntries(v.resources, c.costs)) out.push(`−${num(Number(amt) * times)} ${nm(res)}`);
-  for (const [res, amt] of panelEntries(v.resources, c.produces)) out.push(`+${num(Number(amt) * times)} ${nm(res)}`);
-  const b = boredomText(Number(c.boredom) * times);
-  if (b) out.push(`${b} ${nm('boredom')}`);
-  return out;
-}
-
 /** A command's signed boredom figure ("+0.1", "−2"); empty for none. The view's value
  * (already × its axis), only formatted. */
 export function boredomText(x: Fx | number): string {
@@ -208,20 +191,6 @@ export function runDateText(v: RunDateView, runDay: number): string {
   const start = mark && mark.end === null && !mark.start.act1 ? mark.start.day : t.day - v.day;
   const day = runDay >= v.day ? t.day + (runDay - v.day) : Math.min(start + runDay, t.day);
   return calendarDateText(day, v.saga.start_year, v.saga.days_per_year);
-}
-
-/** A command's expenses and incomes as tooltip text, one per line ("−2 Energy", "+5 Credits",
- * "+0.1 Boredom", or for a reducer such as Dream "−2 Boredom" at its axis's rank now; nothing
- * about boredom for a command with no effect on it): "Each run:", then for a repeat count over
- * 1 "N runs:" and the totals. The one builder for every hover that names a command. The
- * figures are the view's; the total only multiplies them for display. Empty when the command
- * costs and makes nothing. */
-export function commandTip(c: CommandView, v: TipView, count = 1): string {
-  const each = flowLines(c, v, 1);
-  if (each.length === 0) return '';
-  const parts = [`Each run:\n${each.join('\n')}`];
-  if (count > 1) parts.push(`${count} runs:\n${flowLines(c, v, count).join('\n')}`);
-  return parts.join('\n\n');
 }
 
 /** A program slot's name in the UI: its letter, A for the first (index 0). Past Z (a config

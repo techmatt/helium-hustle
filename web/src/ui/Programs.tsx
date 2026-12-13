@@ -4,7 +4,7 @@
 // and number fields), live: every edit goes to the engine at once. Both share the All
 // instructions panel, the one place to add (334: a click adds a line in Text, a block in
 // Blocks, below the caret's or selected row) and the run gutter (Gutter.tsx). The view remembers the last mode; a new
-// player starts in Blocks.
+// player starts in Blocks. Above both: the Variables panel and the Library (Library.tsx, 344).
 
 import { useState } from 'preact/hooks';
 import { engine } from '../engine';
@@ -13,6 +13,7 @@ import { parseProgramText, type Store } from '../store';
 import { navShown } from './common';
 import { HandsOffMarker } from './Story';
 import { InstructionPanel } from './Instructions';
+import { Library } from './Library';
 import { insertLine } from './programEdit';
 import { editProgram } from './programStore';
 import { ProgramLines } from './ProgramLines';
@@ -62,8 +63,17 @@ function ProgramsView({ s, program, setProgram }: { s: Store; program: number; s
       <HandsOffMarker s={s} />
     </>
   );
-  // 328: the Variables panel above both modes.
-  const panel = <VariablesPanel v={s.view} />;
+  // 328: the Variables panel above both modes; 344: the Library panel under it, saving the
+  // tab open here and loading into it. Keyed: a new tab or run starts its own default save
+  // name (134: it kept the first's).
+  const n = s.view.programs.length;
+  const at = Math.min(program, Math.max(0, n - 1));
+  const panel = (
+    <>
+      <VariablesPanel v={s.view} />
+      {n > 0 && <Library key={`${at}:${s.view.run}`} v={s.view} program={at} />}
+    </>
+  );
   return mode === 'text' ? (
     <TextEditor s={s} program={program} setProgram={setProgram} bar={toggle} panel={panel} />
   ) : (

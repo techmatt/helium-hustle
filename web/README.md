@@ -63,7 +63,8 @@ Three columns, a status bar:
   Vault, Dyson (the outcome, once won).
 - **Right** (`Right.tsx`): the main quest in its own top slot; program tabs A to E (each
   the engine's status light, and a ⚙ count with processors: "B ⚙1") with processors −/+,
-  Reset, Save / Load (`Library.tsx`, the loadout library); a line per
+  Reset and an Editor link to the Programs view (whose Library panel, `Library.tsx`, saves and
+  loads programs, 344); a line per
   instruction (`ProgramLines.tsx`, row editors in `ProgramLogic.tsx`), dragged to reorder,
   tinted by today's outcome, the next line framed. Above 10x a redraw covers several days:
   each line shows its outcome over them (`advance_run`'s `lines`). Below the program:

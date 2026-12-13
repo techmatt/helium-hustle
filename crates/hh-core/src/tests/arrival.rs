@@ -243,6 +243,25 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     assert_eq!(scouts::fleet_strength(&r, &g), sum * scouts::combat_strength(&r, &g));
     // The Timeline chart plots the same estimate (281, message 9200).
     assert_eq!(crate::chronicle::sample_now(&r, &g, true).unwrap().fleet, scouts::fleet_strength(&r, &g));
+    // 344: the Space card's (display only) counts each ship at its hull now: the same at full
+    // hull; a ship at a quarter hull counts half (√ of its share), as a battle summary counts it.
+    assert_eq!(scouts::fleet_strength_now(&r, &g), scouts::fleet_strength(&r, &g));
+    let mut hurt = g.clone();
+    let w0 = &mut hurt.saga.timeline.as_mut().unwrap().swarm.ships[0];
+    let kind = w0.kind.clone();
+    w0.hull = crate::modules::arrival::full_hull(&kind) / Fx::from_int(4);
+    let lost = unit_strength(b, &kind) / Fx::from_int(2) * scouts::combat_strength(&r, &hurt);
+    let gap = scouts::fleet_strength(&r, &hurt) - scouts::fleet_strength_now(&r, &hurt) - lost;
+    assert!(gap.max(-gap) <= Fx::parse("0.00001").unwrap(), "a quarter hull counts half: off by {gap:?}");
+    assert_eq!(scouts::fleet_strength(&r, &hurt), scouts::fleet_strength(&r, &g), "the rules' estimate ignores hull");
+    hurt.career.flags.insert(scouts::SEEN_FLAG.into());
+    let v = r.view(&hurt).swarm.into_inner().expect("the swarm view once a scout was seen");
+    assert_eq!(v.fleet_strength, scouts::fleet_strength_now(&r, &hurt));
+    assert_eq!(
+        (v.next_wave, v.next_wave_strength),
+        (1, scouts::wave_strength(&r, &hurt, 1)),
+        "no wave fought: wave 1 next"
+    );
     g.saga.timeline.as_mut().unwrap().swarm.intel = r.p.scouts.intel_per_rank.mul_int(2);
     assert!(scouts::wave_strength(&r, &g, 1) > w1, "intel's extra units and strength raise it");
     // Earth's Armada (2.4) holds at its share of wave 1's.

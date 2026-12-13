@@ -14,7 +14,19 @@ export function helpText(id: string): string | undefined {
 }
 
 /** Every attribute below is read by `HelpLayer` (HelpCard.tsx), which draws the card. */
-type HelpAttrs = { 'data-help'?: string; 'data-tip'?: string };
+type HelpAttrs = { 'data-help'?: string; 'data-tip'?: string; 'data-help-count'?: string; 'data-help-note'?: string };
+
+/** A command's card (344, Matt: as the Commands panel's card): its name, `note` (a line's
+ * status) above its costs and gains with their icons, each run's and, for a repeat count
+ * over 1, the `count` runs' totals. Every hover naming a command uses it. */
+export function commandHelp(id: string, count = 1, note?: string | null): HelpAttrs {
+  return { 'data-help': `cmd:${id}`, 'data-help-count': String(count), ...(note ? { 'data-help-note': note } : {}) };
+}
+
+/** A saved program's preview card (344): the library slot's name, then its lines. */
+export function loadoutHelp(slot: number): HelpAttrs {
+  return { 'data-help': `loadout:${slot}` };
+}
 
 /** A resource's card, where content has text for it; otherwise nothing. */
 export function resHelp(id: string): HelpAttrs {

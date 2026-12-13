@@ -2773,28 +2773,47 @@ button.go:hover:not(:disabled) {
 .capped-rate.spare {
   color: var(--pos-text);
 }
-/* The loadout library under a program's toolbar. */
+/* The Programs view's Library panel (344), under the Variables panel. */
 .library {
   border: 1px solid var(--line);
   border-radius: 4px;
-  padding: 6px;
-  margin: 4px 0 8px;
+  background: var(--panel);
+  padding: 4px 8px;
+}
+.library-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.library-title {
+  font-weight: 600;
 }
 .library-save {
   display: flex;
   gap: 4px;
   align-items: center;
   flex-wrap: wrap;
-  margin-bottom: 4px;
+  margin-left: auto;
 }
 .library-save input {
-  flex: 1;
-  min-width: 8em;
+  width: 14em;
+}
+.library .hint {
+  margin: 2px 0 0;
 }
 .library-list {
   list-style: none;
-  margin: 0;
+  margin: 2px 0 0;
   padding: 0;
+  max-height: 9.5em;
+  overflow-y: auto;
+}
+.library-list .loadout-name {
+  cursor: help;
+}
+.prog-editor-link {
+  margin-left: auto;
 }
 .library-list li {
   display: flex;
@@ -5379,6 +5398,18 @@ button.go:hover:not(:disabled) {
 }
 .hc-now { white-space: normal; }
 .hc-foot { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+/* 344: a command's card (its line's status, then its flows as the Commands card draws them)
+   and a saved program's preview. */
+.hc-note { color: var(--muted); margin-bottom: 4px; }
+.help-card .effects { display: flex; flex-direction: column; gap: 1px; }
+.effects-head {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.effects-head:not(:first-child) { margin-top: 4px; }
+.hc-code { font-family: var(--font-mono); font-size: 11.5px; white-space: pre-wrap; }
 .hc-tip { white-space: pre-wrap; }
 .hc-tip.hc-math { font-family: var(--font-mono); font-size: 11.5px; }
 .hc-tip-head {
