@@ -164,7 +164,17 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         "arrival" => refuse_unread(
             &o,
             sub,
-            &["--config", "--game-config", "--fleets", "--rank", "--seeds", "--first-seed", "--threads", "--json", "--per-wave"],
+            &[
+                "--config",
+                "--game-config",
+                "--fleets",
+                "--rank",
+                "--seeds",
+                "--first-seed",
+                "--threads",
+                "--json",
+                "--per-wave",
+            ],
         )?,
         _ => {}
     }

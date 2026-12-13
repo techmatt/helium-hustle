@@ -129,6 +129,13 @@ fn grid(cmd: &str, agents: &str, extra: &[&str]) -> Vec<String> {
     a
 }
 
+/// `a` with option `k`'s value replaced by `v` (the CLI refuses an option given twice).
+fn set_opt(mut a: Vec<String>, k: &str, v: &str) -> Vec<String> {
+    let i = a.iter().position(|x| x == k).unwrap_or_else(|| panic!("{k} not in {a:?}"));
+    a[i + 1] = v.into();
+    a
+}
+
 /// The ladder's players' games on the small grid (seeds 1-2, careers of 2
 /// retirements), pinned: an agent edit that should play the same moves
 /// (a refactor) keeps these, as the core's `golden_game` does for the rules.
@@ -289,7 +296,7 @@ fn the_ladder_writes_results_and_plays_the_pinned_games() {
 /// `the_sim_players_view_is_the_full_view_without_what_they_never_read` checks the fields.)
 /// Until 286 one test played both grids.
 #[test]
-#[ignore = "slow lane: the ladder's grid again, on the full view (~2 s)"]
+#[ignore = "slow lane: the ladder's grid again, on the full view (~5-8 s)"]
 fn the_full_view_plays_the_ladders_pinned_games() {
     let _v = view_lock();
     let full = {
@@ -362,11 +369,14 @@ fn real_time_is_a_projection_that_changes_no_game() {
 }
 
 #[test]
-#[ignore = "slow lane: the grid at two thread counts (~3-5 s)"]
+#[ignore = "slow lane: the grid at two thread counts, side by side (~4 s)"]
 fn a_game_is_the_same_whatever_the_thread_count() {
+    // Medium's careers end by tick ~5,300; the random player, which never ends Act 1's run,
+    // plays 6,000 ticks, not the grid's 12,000 (346: its two games were ~8 s of the ~10).
     let fp = |threads: &str| {
         let dir = root(&format!("out/hh-sim-tests/threads{threads}"));
-        run(&grid("experiment", &format!("{MEDIUM},random"), &["--out", &dir, "--threads", threads])).unwrap();
+        let a = grid("experiment", &format!("{MEDIUM},random"), &["--out", &dir, "--threads", threads]);
+        run(&set_opt(a, "--max-ticks", "6000")).unwrap();
         let games = std::fs::read_to_string(format!("{dir}/games.jsonl")).unwrap();
         games
             .lines()
@@ -376,7 +386,13 @@ fn a_game_is_the_same_whatever_the_thread_count() {
             })
             .collect::<Vec<_>>()
     };
-    assert_eq!(fp("1"), fp("4"));
+    // The two grids side by side (346: ~12 s to ~7 s wall).
+    let (one, four) = std::thread::scope(|s| {
+        let one = s.spawn(|| fp("1"));
+        let four = fp("4");
+        (one.join().unwrap(), four)
+    });
+    assert_eq!(one, four);
 }
 
 #[test]
@@ -391,7 +407,9 @@ fn compare_pairs_two_configs_on_the_same_seeds() {
 #[test]
 fn balance_prints_only_balance_lines() {
     // Empty is fine: M2-M14 and run 1's bands are paused (judge.paused, Matt 2026-11-27).
-    let out = run(&grid("balance", "author", &[])).unwrap();
+    // The bare author never ends Act 1's run, so its lines are the same at 1,000 ticks as at
+    // the grid's 12,000 (346: empty at both; ~5 s to ~0.5 s).
+    let out = run(&set_opt(grid("balance", "author", &[]), "--max-ticks", "1000")).unwrap();
     assert!(out.lines().all(|l| l.starts_with("balance: ")), "{out}");
 }
 
@@ -407,7 +425,8 @@ fn balance_without_a_human_model_says_so() {
     spec["configs"] = serde_json::json!([baseline()]);
     let path = format!("{dir}/spec.json");
     std::fs::write(&path, spec.to_string()).unwrap();
-    let mut a = grid("balance", "author", &[]);
+    // The line is said whatever was played: a short game on one seed (346: ~5 s to ~0.2 s).
+    let mut a = set_opt(set_opt(grid("balance", "author", &[]), "--max-ticks", "300"), "--seeds", "1");
     a[1] = path;
     let at = a.iter().position(|x| x == "--humans").unwrap();
     a.drain(at..at + 2);
@@ -596,12 +615,14 @@ fn strategy_options_out_of_range_are_usage_errors() {
 #[test]
 fn agents_keep_their_knobs_and_cope_with_one_program() {
     let dir = root("out/hh-sim-tests/knobs");
-    let out = run(&grid(
+    // Neither player ends Act 1's run: 3,000 ticks of it, not the grid's 12,000 (346: ~7 s
+    // to ~2.5 s).
+    let a = grid(
         "experiment",
         "author:hand_gap=0,loads=10,greedy",
         &["--out", &dir, "--set", "programs.program_count=1", "--set", "economy.upkeep_epsilon=0.000001"],
-    ))
-    .unwrap();
+    );
+    let out = run(&set_opt(a, "--max-ticks", "3000")).unwrap();
     assert!(out.contains("| author:hand_gap=0,loads=10 |") && out.contains("| greedy |"), "{out}");
 }
 

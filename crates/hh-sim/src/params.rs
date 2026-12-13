@@ -105,9 +105,8 @@ fn amounts(a: &hh_core::content::Amounts) -> String {
 /// names, so a text-only content edit leaves the page current.
 pub fn cost_tables() -> Vec<(&'static str, String)> {
     let c = hh_core::content::content();
-    let mut b = String::from(
-        "| Building | Cost | Step | Land | Makes a day | Upkeep a day |\n|---|---|---|---|---|---|\n",
-    );
+    let mut b =
+        String::from("| Building | Cost | Step | Land | Makes a day | Upkeep a day |\n|---|---|---|---|---|---|\n");
     for x in &c.buildings {
         b.push_str(&format!(
             "| `{}` | {} | {} | {} | {} | {} |\n",
@@ -121,7 +120,13 @@ pub fn cost_tables() -> Vec<(&'static str, String)> {
     }
     let mut m = String::from("| Command | Costs a step | Makes a step | Boredom a step |\n|---|---|---|---|\n");
     for x in &c.commands {
-        m.push_str(&format!("| `{}` | {} | {} | {} |\n", x.id, amounts(&x.costs), amounts(&x.produces), fx(&x.boredom)));
+        m.push_str(&format!(
+            "| `{}` | {} | {} | {} |\n",
+            x.id,
+            amounts(&x.costs),
+            amounts(&x.produces),
+            fx(&x.boredom)
+        ));
     }
     let mut r = String::from("| Research | Science | After |\n|---|---|---|\n");
     for x in &c.research {

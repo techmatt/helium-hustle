@@ -546,7 +546,7 @@ mod tests {
     /// the budget. (286: split from the test above, whose qtrade half takes 0.1 s; this
     /// half plays the medium player until it stalls, ~17,000 ticks.)
     #[test]
-    #[ignore = "slow lane: the medium player until it stalls, ~17,000 ticks (~6 s)"]
+    #[ignore = "slow lane: the medium player until it stalls, ~17,000 ticks (~4 s)"]
     fn current_gives_up_on_a_stall() {
         let (_, ms, g) = fresh(5);
         let medium = crate::live::spec("medium", "none").unwrap();
@@ -558,7 +558,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "slow lane: a career on the autopilot, every step it can meet, through two falls (~12 s)"]
+    #[ignore = "slow lane: a career on the autopilot through two falls, ~16,000 ticks (~8 s)"]
     fn a_fresh_career_on_the_autopilot_reaches_every_step() {
         let (c, ms, g) = fresh(2);
         let boost = Some(parse_boost(DEFAULT_BOOST).unwrap());
@@ -655,11 +655,11 @@ mod tests {
         let main: Vec<Step> = steps(&ms).into_iter().filter(|x| is_main(&x.id)).collect();
         let wall =
             main.iter().position(|x| x.id.starts_with("quest:qearths_armada")).expect("Earth's Armada is a main step");
-        let beyond: Vec<&str> = main[wall..].iter().map(|x| x.name.as_str()).collect();
-        // Played in chunks, stopping once everything asserted below holds and every step
-        // but those past the wall is met: what more play could still change is then only
-        // the clock's checks in later timelines. A side step not met by then plays on to
-        // the budget, as before 260, so the printed list misses nothing a longer run meets.
+        // Played in chunks, stopping once everything asserted below holds: every main step
+        // before the wall met, the clock's checks seen, two falls (tick ~16,000 on seed 2).
+        // Until 346 a side step not yet met played on to the budget so the printed list
+        // missed nothing a longer run meets; with side steps the autopilot never meets, every
+        // run played all 60,000 ticks (~31 s), for a printout. The list is now "by the stop".
         let mut looked = false;
         let st = loop {
             let st = ap.step_watched(1000, |w, s| match w {
@@ -675,7 +675,8 @@ mod tests {
                 && seen.unbuilt_days > 0
                 && seen.refunded.iter().all(|t| !t.is_empty())
                 && ap.state().saga.ended >= 2
-                && st.left.iter().all(|n| beyond.contains(&n.as_str()));
+                && ap.state().career.completed_quests.contains("qartificial_cognition")
+                && main[..wall].iter().all(|x| !st.left.contains(&x.name));
             if settled || st.reached || st.gave_up {
                 break st;
             }
@@ -697,7 +698,7 @@ mod tests {
             main[..wall].iter().filter(|x| st.left.contains(&x.name)).map(|x| x.name.as_str()).collect();
         let side_left: Vec<&str> = st.left.iter().map(String::as_str).filter(|n| !main_left.contains(n)).collect();
         println!(
-            "side steps not reached: {}",
+            "side steps not reached by the stop: {}",
             if side_left.is_empty() { "none".to_string() } else { side_left.join("; ") }
         );
         assert!(early.is_empty(), "main-quest steps before Earth's Armada left: {early:?}");

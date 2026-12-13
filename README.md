@@ -46,14 +46,15 @@ Rust stable (nothing pins a version) with the `wasm32-unknown-unknown` target, w
 
 ## Build and test
 
-Times are on this machine, otherwise idle; 320's (the cold builds, `set_golden.py`, content
-edits) are upper bounds at `-j 6`, where the lanes at `--test-threads=2` took 21-37 s:
-[experiments/results/320_build_test_speed](experiments/results/320_build_test_speed/README.md).
+Times are on this machine; 320's (the cold builds, `set_golden.py`, content edits) are upper
+bounds at `-j 6`: [320](experiments/results/320_build_test_speed/README.md). The three test
+lanes' are 346's, built, at `--test-threads=2` on a box another project kept busy (an idle
+box with default threads runs them faster): [346](experiments/results/346_test_cleanup/README.md).
 
 ```sh
-cargo test-fast                              # the fast lane, its binaries side by side: ~8 s built, +~7 s after a content or hh-core edit; a fresh worktree's first ~3 min at -j 6
-cargo test --workspace                       # the same tests one binary after another (bare `cargo test` too, which also builds the examples): ~11 s
-cargo test-all                               # the full run, slow lane too: ~28-36 s built (the autopilot's every-step test, ~27 s alone), ~3.5 min cold at -j 6
+cargo test-fast                              # the fast lane, its binaries side by side: ~13 s built, +~7 s after a content or hh-core edit; a fresh worktree's first ~3-6 min at -j 6
+cargo test --workspace                       # the same tests one binary after another (bare `cargo test` too, which also builds the examples): ~25 s
+cargo test-all                               # the full run, slow lane too: ~27 s built (tests/cli.rs the longest binary), ~3.5 min cold at -j 6
 python scripts/set_golden.py                 # the golden pins, from the lanes' build: ~2 s built, ~7 s after a content edit (320; a busy box: minutes, 337)
 cargo clippy --workspace --all-targets       # must stay clean; ~7 s
 cargo fmt --all                              # rustfmt.toml: 120 wide, "Max" heuristics; `-- --check` to verify; ~1 s
@@ -64,7 +65,7 @@ node web/scripts/build-wasm.mjs              # -> web/src/wasm; ~80 s cold, <1 s
 node scripts/wasm-smoke.mjs                  # native = wasm on that build; ~1 s
 python scripts/warning_checks.py             # warning checks: ~1 s; after a Rust or content change the lanes' hh-sim and the wasm build, then parity and balance (~30 s once built, ~2.5 min with those builds (324): background it; --help)
 cd web && npm ci && npm run dev              # the browser UI (web/README.md)
-cd web && npm run wasm && npm test           # the web fast lane, ~1.5 s once web/src/wasm exists; a fresh worktree runs `npm ci` first
+cd web && npm run wasm && npm test           # the web fast lane, ~2.4 s once web/src/wasm exists (tsc ~1.6 s of it); a fresh worktree runs `npm ci` first
 ```
 
 Run `hh-sim` from the repo root: its default files (`configs/`, `experiments/`,
@@ -77,7 +78,8 @@ block means removing its struct and field too.
 **Test lanes.** When to run which: CLAUDE.md, *Working rules*. A test over ~2 s is marked
 `#[ignore = "slow lane: ..."]` and only `cargo test-all` (or `cargo test-slow`, those alone)
 runs it; a long seeded check splits its cases (`keel_etas`). A career test stops once all it
-asserts is settled (260); a game several tests read is played once (`golden_session`).
+asserts is settled (260, 346), a grid's player that never ends Act 1's run plays only as long
+as the test needs (346), and a game several tests read is played once (`golden_session`).
 The aliases (`.cargo/config.toml`) run `crates/xtask`: it builds as `cargo test --tests` does, then
 runs every test binary at once, each printed whole as it ends, then their times (a red
 binary's panics sit above the times: don't tail the log short). A bare word filters:

@@ -161,7 +161,11 @@ impl Source {
                 // Whole launches (fullness-weighted, rounded): "Shipments: 12 launches this timeline".
                 let n = l.round_whole().floor_int();
                 // Grouped as the client's numbers are (280: "1106 launches" by a late timeline).
-                format!("Shipments: {} {} this timeline", crate::view::numbers::grouped(n), if n == 1 { "launch" } else { "launches" })
+                format!(
+                    "Shipments: {} {} this timeline",
+                    crate::view::numbers::grouped(n),
+                    if n == 1 { "launch" } else { "launches" }
+                )
             }
             Source::Career => "Career peak power".to_string(),
             Source::Cortex(id) => format!("{} (Cortex)", crate::modules::cortex::talent_name(id)),

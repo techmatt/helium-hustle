@@ -733,7 +733,8 @@ fn run_line(r: &Rules, g: &hh_core::GameState) -> String {
 /// earned, Earth Tech made (the timeline's, then the run's), the Nationalist rank, alert,
 /// launches (the timeline's) and shipments (the run's), ships, the Industry and Aerospace
 /// rows, Insight.
-pub const ROW_HEAD: &str = "  t  run   day   earned   ET tl/run      N  alert  launches  shipments  ships  rows in+sp  Insight";
+pub const ROW_HEAD: &str =
+    "  t  run   day   earned   ET tl/run      N  alert  launches  shipments  ships  rows in+sp  Insight";
 
 fn run_row(r: &Rules, g: &hh_core::GameState) -> String {
     let tl = g.saga.timeline.as_ref();

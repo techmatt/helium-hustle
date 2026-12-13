@@ -194,10 +194,46 @@ const GOLDEN_CONTENT_HASH: &str = "84b82671c4d3284d";
 const GOLDEN_CONFIG_HASH: &str = "c7640508a4901c69";
 
 /// The golden game, played once per test binary and shared by the tests that read it
-/// (286: each played its own, ~1.5 s apiece).
+/// (286: each played its own, ~1.5 s apiece), with what its condition program did on the
+/// way: each guard line's outcomes (`seen`, lines 0-3) and the readings its `if`s read
+/// while the program held its five lines (346: `golden_game_runs_its_condition_program`
+/// played the same game again, tick by tick, ~1.7 s).
+struct Golden {
+    session: Session,
+    seen: [std::collections::BTreeSet<String>; 4],
+    readings: std::collections::BTreeSet<String>,
+}
+
+fn golden() -> &'static Golden {
+    static G: std::sync::OnceLock<Golden> = std::sync::OnceLock::new();
+    G.get_or_init(|| {
+        // Tick by tick. `set_golden.py` takes the pins from `driver::golden_session`'s one
+        // call, so were the two to play apart, `golden_game` would fail on the pin.
+        let mut s = crate::driver::golden_start(&baseline()).unwrap();
+        let mut seen: [std::collections::BTreeSet<String>; 4] = Default::default();
+        let mut readings = std::collections::BTreeSet::new();
+        for _ in 0..GOLDEN_TICKS {
+            play(&mut s, 1, GOLDEN_POLICY);
+            let program = &s.state.run.programs[0];
+            if program.entries.len() == 5 {
+                for e in &program.entries {
+                    if let crate::state::Op::If { when } = &e.op {
+                        readings.insert(when.first.reading.describe());
+                    }
+                }
+                for (&line, &o) in s.state.run.today.lines.get(&0).into_iter().flatten() {
+                    if let Some(set) = seen.get_mut(line as usize) {
+                        set.insert(format!("{o:?}"));
+                    }
+                }
+            }
+        }
+        Golden { session: s, seen, readings }
+    })
+}
+
 pub(crate) fn golden_session() -> &'static Session {
-    static S: std::sync::OnceLock<Session> = std::sync::OnceLock::new();
-    S.get_or_init(|| crate::driver::golden_session(&baseline()).unwrap())
+    &golden().session
 }
 
 #[test]
@@ -222,26 +258,7 @@ fn golden_game() {
 #[test]
 fn golden_game_runs_its_condition_program() {
     use crate::state::{LineOutcome as O, Reading};
-    use std::collections::BTreeSet;
-    let mut s = crate::driver::golden_start(&baseline()).unwrap();
-    let mut seen: [BTreeSet<String>; 4] = Default::default();
-    let mut readings = BTreeSet::new();
-    for _ in 0..GOLDEN_TICKS {
-        play(&mut s, 1, GOLDEN_POLICY);
-        let program = &s.state.run.programs[0];
-        if program.entries.len() == 5 {
-            for e in &program.entries {
-                if let crate::state::Op::If { when } = &e.op {
-                    readings.insert(when.first.reading.describe());
-                }
-            }
-            for (&line, &o) in s.state.run.today.lines.get(&0).into_iter().flatten() {
-                if let Some(set) = seen.get_mut(line as usize) {
-                    set.insert(format!("{o:?}"));
-                }
-            }
-        }
-    }
+    let Golden { seen, readings, .. } = golden();
     let has = |line: usize, o: O| seen[line].contains(&format!("{o:?}"));
     // Empty readings: the script never wrote its five-line guard program (a content or rules
     // change stalled its economy first). See where it stops: `hh-sim run --policy script

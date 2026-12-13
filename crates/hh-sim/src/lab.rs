@@ -258,6 +258,9 @@ pub fn run(cmd: &str, args: &[String]) -> Result<String, Fail> {
             sb.variants = vec![Variant { name: "b".into(), set: g.set.clone() }];
             let la = g.load(sa)?;
             let lb = g.load(sb)?;
+            // Side B's config built before side A plays: a bad --set is a usage error at
+            // once, not after side A's whole grid (346: ~5 s of the fast lane).
+            experiment::first_cell(&lb.spec, &files::read).map_err(Fail::Usage)?;
             let ra = experiment::run(&la, &files::read, g.threads, None).map_err(Fail::Usage)?;
             let rb = experiment::run(&lb, &files::read, g.threads, None).map_err(Fail::Usage)?;
             let name_b = if g.set.is_empty() { b_path.clone() } else { format!("{b_path} {}", g.set.join(" ")) };

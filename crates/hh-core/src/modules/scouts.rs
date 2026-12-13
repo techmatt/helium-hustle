@@ -244,10 +244,7 @@ pub fn add_concern(r: &Rules, g: &mut GameState, v: Fx) {
 #[derive(Debug, Clone, PartialEq)]
 pub enum ConcernTerm {
     /// An ideology axis at a rank above 0.
-    Rank {
-        axis: String,
-        rank: i64,
-    },
+    Rank { axis: String, rank: i64 },
     /// The scouts here (some).
     Scouts(usize),
     /// The Deep Space Telescope, while it counts as completed (325).

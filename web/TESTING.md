@@ -9,7 +9,7 @@ unlock from day 0 (293): a check of those unlocks calls the driver's `setCheats(
 before starting its game.
 
 **When to run them** (light testing per item, CLAUDE.md): a `web/` change runs `npm test`,
-the web fast lane (`npm run check` then `npm run unit`, ~1.5 s). e2e (~3 min) and qa
+the web fast lane (`npm run check` then `npm run unit`, ~2.4 s, tsc ~1.6 s of it). e2e (~3 min) and qa
 (~20 min) run only in a bug hunt or when the prompt asks; an item that changes a helper
 they read still fixes it, unrun. One browser at a time on this machine: several exhaust
 its memory.
