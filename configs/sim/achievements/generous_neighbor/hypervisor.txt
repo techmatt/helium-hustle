@@ -8,7 +8,7 @@
 # early runs end near day 780, before the earner reaches its 3000 credits, so they make no
 # Insight and never earn the next point.
 @cortex logic-root, serenity-cap, logistics-head, logic-rational, logic-introspect#0, logistics-steady, rhetoric-income, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-science, vigilance-nationalist, vigilance-titanium, serenity-humanist
-load cortex hypervisor
+load talents "hypervisor"
 focus industry
 load earn into 2
 load ship into 3

@@ -277,7 +277,7 @@ export type Verb =
   | 'focus'
   | 'pick'
   | 'send_science'
-  | 'load_cortex'
+  | 'load_talents'
   | 'research'
   | 'load_program'
   | 'assign_processors'
@@ -1243,7 +1243,8 @@ export interface CortexView {
   sectors: { id: string; name: string; axioms: number; axioms_free: number; axioms_earth_tech: number }[];
   nodes: CortexNodeView[];
   theorems: CortexTheoremView[];
-  loadouts: { loadout: number; name: string; has_setup: boolean; points: number; blocked: string | null; load: Action }[];
+  /** The Talents library (360): each saved setup, its talent count, why it can't load now. */
+  talents: { setup: number; name: string; points: number; blocked: string | null; load: Action }[];
 }
 
 /** The later acts (hh-core `view::SagaView`, draft): calendar, swarm, vault, ending. */
@@ -1389,10 +1390,12 @@ export interface View {
   variable_name_max: number;
   /** The loadout library (career): saved programs, in slot order. */
   library: Loadout[];
+  /** (360) The Talents library as saved (kept in browser storage too, as the library). */
+  talents: { name: string; setup: unknown }[];
   /** The startup program's library slot (293), and whether Bootstrap lets one be marked. */
   startup: number | null;
   startup_open: boolean;
-  library_slots: number;
+  /** The longest name a saved program or talent setup takes (360: no cap on either library). */
   loadout_name_max: number;
   readings: ReadingView[];
   /** The verbs an `act` line may use. */

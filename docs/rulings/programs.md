@@ -132,12 +132,18 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   in browser storage, across new games and loads, for now: [ui/programs.md](../ui/programs.md)).
   A saved program goes into a library that persists across retirements (career state), so a player keeps
   programs for different stages and loads one into any program tab. Programs still empty on
-  retirement; loading is how they come back. *Defaults (035):* a fixed slot count and display-name
-  length (`programs.library_slots`, `loadout_name_max`), loading leaves processors as assigned; the buttons are open from run 1.
+  retirement; loading is how they come back. **No cap (Matt, Dec 14; 360):** programs (and
+  talent setups) save without limit, the list scrolling. *Defaults (035):* a display-name
+  length (`loadout_name_max`), loading leaves processors as assigned; the buttons are open from run 1.
 - **Programs persist (2026-11-22).** A player's programs carry over across runs (a saved
   library); built as the loadout library (*Program loadouts*, above).
 - **"Add to Program" (2026-11-22)**, not "Add to Program 1": the active program is implied.
-- **Metaprogramming lines (Matt, Dec 14; 359).** `load "<program>" into program <tab>`,
+- **Metaprogramming lines (Matt, Dec 14; 359).** `load "<program>" into <tab>` (360: the
+  word "program" dropped, the old form still reads), **`load talents "<setup>"`** (360: as the
+  Cortex's Load button; refused before the Cortex opens or with no such setup; sim players
+  that set talents may use it, their play otherwise unchanged), **`assign processors <tab> N`**
+  (360, parked P1: up to N using spare processors, never taking from other programs; was
+  refused when fewer were free),
   `assign processors`, `retire` and **`set game speed <speed | pause>`**: only the speeds the
   player has (50x and 200x with Accelerated Scheduling, as the buttons); `pause` is a
   breakpoint (the game pauses on the line's day, the player resumes by hand, the program

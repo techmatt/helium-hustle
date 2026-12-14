@@ -38,10 +38,12 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   column): a click adds a line in Text, a block in Blocks, below the caret's or selected
   row. **One entry per instruction shape**, grouped as Commands; Build; Pads; Buildings
   on/off; Timeline; Research and projects; Metaprogramming (Matt, Dec 14, 359: `load`,
-  `assign processors`, `set game speed`, `retire`); Control flow, in **two columns** (359).
+  `assign processors`, `set game speed`, `retire`; 360: `load talents`); Control flow, in **two columns** (359).
   **Optional parts in brackets** on the one entry (359; labels are terse shorthand, the line
   inserted the full form, Matt, Dec 14: `set pads <good> [up to N]` inserts `up to 2`): `build <building> [up to N]`,
-  `fund <project> [N | all]`, `pay atlas [N%]`, `if <reading> <comparison> N [and | or …]`;
+  `fund <project> [N | all]`, `pay atlas [N%]` (Matt, Dec 14; 360: `if` and `while` without
+  "[and | or …]"; `load "<program>" into <tab>` and `assign processors <tab> N`, no word
+  "program");
   `while ...`, `else` only where legal at the cursor, `#`, ...), so the list doesn't grow with content;
   commands stay concrete, but for Buy and Promote, one shape each (`buy <resource>`,
   `promote <good>`, 351). A shape inserts its line filled with defaults, the player picking
@@ -61,10 +63,9 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   `if`'s (the deepest that reads), and each gets a body line too; an empty cursor line is
   filled in place. *Defaults (293):* `run <building> N` names owned buildings with upkeep;
   the **Timeline** group holds `set mass driver <good>` once a Mass Driver is owned and,
-  once Bootstrap is built and a timeline runs, `focus`, `pick` and `send science`, and
-  once Bootstrap is built and the Cortex open `load cortex`; their hovers are the Mass
-  Driver's card and small text cards (the track, the row and whether reached or picked,
-  the funnel, the setup).
+  once Bootstrap is built and a timeline runs, `focus`, `pick` and `send science`; their
+  hovers are the Mass Driver's card and small text cards (the track, the row and whether reached or picked,
+  the funnel). *(360)* `load talents` is a Metaprogramming line, no Bootstrap needed.
 - **Program rows keep their height (Matt, Dec 11; 334; the right column's list too, Dec 12).**
   In the Programs view and the right column's list a row never changes height for its
   status, running or paused, so editing never shifts rows under the pointer: an error or
@@ -72,7 +73,9 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   "have N" slot becomes "needs <icon> 154"); the full message ("needs 154, had 100") goes in
   the row's hover. A cost over that resource's storage cap says so ("needs <icon> 30 · cap
   20", amber) and the hover says more storage is needed, so the player builds storage rather
-  than waits. Spec: [docs/ui/programs.md](../ui/programs.md).
+  than waits. An If or While row in Blocks shows only a small ✓ or ✗ for its condition now,
+  no live value (Matt, Dec 14; 360: the value in its hover); Build's "have N" stays.
+  Spec: [docs/ui/programs.md](../ui/programs.md).
 - **Program tabs at a glance (Matt, 2026-11-26).** Each of the right column's program tabs
   shows its processor count beside its number (`1 ⚙2`); a tab with none shows just its
   number, dimmed. A tab with processors has a status light left of the number, judged on
@@ -135,6 +138,6 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   Library is a list: the "Save Program X as [name] Save" box on top, then each saved
   program as a row with its line count, Load and a "…" menu (Overwrite, Startup, Rename,
   Delete); the startup program's row shows it. Variables and Library fold, their headers
-  showing a count ("Variables 7", "Library 1/12"); All instructions fills the rest.
+  showing a count ("Variables 7", "Library 3"; 360: no cap); All instructions fills the rest.
   *Defaults (352):* the "…" menu opens as a strip under its row (no popover the list would
   clip); whether each panel is folded is a browser preference, open by default.

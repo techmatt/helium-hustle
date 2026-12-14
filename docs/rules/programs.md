@@ -67,8 +67,8 @@ researched ones Process Telemetry opens, Bootstrap's and `research cheapest`:
 **Startup program** (Bootstrap): one saved program loaded into the first tab at the start of
 every run: [programs-verbs.md](programs-verbs.md#startup-program).
 
-**Loadouts.** The library (`Career.library`, kept across retirements) holds up to
-`library_slots` saved programs, each a display name (trimmed, 1 to `loadout_name_max`
+**Loadouts.** The library (`Career.library`, kept across retirements) holds the saved
+programs, as many as are saved (360: no cap), each a display name (trimmed, 1 to `loadout_name_max`
 characters, duplicates allowed) and its lines. Saving copies a program's lines into a new
 slot or over one; loading replaces a program's lines with a slot's, as `set_program` does,
 processors unchanged. A saved program keeps every line, locked, note and unparsed ones too.
@@ -77,7 +77,7 @@ processors unchanged. A saved program keeps every line, locked, note and unparse
 `set_program`, a loadout or the `load` verb; when run it is passed over free, like a note (a
 locked `if` with its whole body and its `else`'s, a locked `while` with its body), and runs once unlocked (`programs::locked`; the view's per-line `locked` says why). Needs: program
 logic (every line but a command), `if`'s flag (an `else` and a `while` too: no flag of their own), a researched reading's research, the fund
-verb's switch, Bootstrap (`focus`, `pick`, `send science`, `load cortex`, the readings Run
+verb's switch, Bootstrap (`focus`, `pick`, `send science`, the readings Run
 number and Timeline, any `%`), and the line's command, building (`build`, `run`; the Mass
 Driver for `set mass driver`), research item (shown) or project (open to funding).
 
@@ -110,11 +110,11 @@ when a command is visible: [commands.md](commands.md).
 | `set_program {program, entries}` | more than `max_entries` lines; an unknown command, building or resource; a `count` or `up_to` of 0; a line deeper than *Blocks* allows; an `else` not at the depth of an `if` it follows (directly or after its body), a second one, or after a `while`; a reading of the wrong kind for its resource ([programs-readings.md](programs-readings.md)); a verb with an unknown or missing target (`load`: a blank name; one no loadout has fails when run), a tab or amount it doesn't take or lacks, an amount of 0 (but `assign_processors`, `fund`, `run` and `send_science`), `set_pads ... all`, `run` with no amount, `send_science` off `funnel_step`'s steps, past 100 or `all`; a `%` of 0 or on a reading other than run day, run number and timeline; a note or unparsed text over `line_text_max` characters or with a line break; or no such program. Never on what this run has unlocked (*Locked lines*) |
 | `edit_program {program, entries, from}` | what `set_program` refuses; `from` not one per line, or naming an old line out of range or twice |
 | `set_processors {program, processors}` | no such program, or the other programs' processors plus this number exceed what the active Data Centers grant |
-| `save_loadout {program, slot, name}` (`slot` null: a new slot) | no such program or slot; an empty program; a blank or overlong name; a new slot with the library full |
+| `save_loadout {program, slot, name}` (`slot` null: a new slot) | no such program or slot; an empty program; a blank or overlong name |
 | `load_loadout {loadout, program}` | no such loadout or program; lines `set_program` refuses |
 | `rename_loadout {loadout, name}` / `delete_loadout {loadout}` | no such loadout; a blank or overlong name (deleting moves later slots up) |
 | `set_startup {loadout}` (null: none) | before Bootstrap; no such loadout |
-| `import_library {library}` (344: the whole library replaced, the web client's copy kept outside the save; the startup mark kept while its slot is held) | more than `library_slots` loadouts; a blank or overlong name |
+| `import_library {library}` (344: the whole library replaced, the web client's copy kept outside the save; the startup mark kept while its slot is held) | a blank or overlong name (a Cortex setup a library from before 360 holds moves to the Talents library, [cortex.md](cortex.md)) |
 
 `set_program` (the UI's Reset) and a load restart the pointer at the top. `edit_program`
 (`from[j]`: new line `j`'s old line, null if new) keeps it on its instruction; a deleted line's
@@ -136,8 +136,7 @@ A program as text (`program_text`: export, parse, the Text view): [programs-text
 | `max_entries` | 128 | 1 to 10000 | Most lines in one program. |
 | `overclock_base_cap` | 1.5 | 1 to 100 | The most an overclock multiplies output, before research. |
 | `logic_unlock_processors` | 2 | 0 to 1000 | Working processors that first open every line but plain commands (a career first). |
-| `library_slots` | 12 | 0 to 1000 | Saved programs the loadout library holds (career state). |
-| `loadout_name_max` | 40 | 1 to 1000 | Most characters in a loadout's name. |
+| `loadout_name_max` | 40 | 1 to 1000 | Most characters in a saved program's or talent setup's name. |
 | `fund_verb` | 1 | 0 to 1 | 1: the `fund <project>` verb is on; 0: off (a line with it is locked: skipped free). |
 | `line_text_max` | 200 | 1 to 10000 | Most characters in a note or unparsed line's text. |
 | `variable_max` | 32 | 0 to 1000 | (328) most program variables in the table (a loaded program's may pass it). |

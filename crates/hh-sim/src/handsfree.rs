@@ -3,7 +3,8 @@
 //! 2's first run until the mothership is destroyed; the score is the timelines it took.
 //!
 //! The player: the generalist plays from a new game through Act 1. At Act 2's first run
-//! the set is put in the library (each program with the Cortex setup saved beside it) and
+//! the set is put in the library (each program's Cortex setup in the Talents library, named
+//! after it) and
 //! the start's unlocks are granted where the career lacks them ([`grant`]). The new start
 //! (296, the default) owns Bootstrap: the hand loads the startup program for that first run,
 //! marks it startup, and never acts again. The old start (`--old-start`, 294's) owns only
@@ -11,7 +12,7 @@
 //! - **before Bootstrap** the player's hand does only what Bootstrap's lines would do: it
 //!   loads the startup program into Program A at each run's start, and at each look it plays
 //!   the lines Bootstrap still locks, as if they were open: `focus`, `pick`, `send science`,
-//!   `load cortex`, and every line of a locked `if` block reading the timeline, the run
+//!   and every line of a locked `if` block reading the timeline, the run
 //!   number or a `%` (the run day alone opens with `if` since 295) (its `load`, `assign processors`, `research` and `retire`
 //!   lines; a command or a `build` in such a block is the program's own work and stays
 //!   undone). As in the game, a tab without a processor runs nothing, an `if` locked for
@@ -29,7 +30,7 @@ use std::sync::Arc;
 use hh_core::modules::achievements;
 use hh_core::modules::programs as prog;
 use hh_core::record::Session;
-use hh_core::state::{Amount, Clause, Condition, CortexSetup, Entry, Join, Loadout, Op, Reading, Verb};
+use hh_core::state::{Amount, Clause, Condition, CortexSetup, Entry, Join, Loadout, Op, Reading, TalentSetup, Verb};
 use hh_core::{Action, Fx, Rules};
 
 use crate::agents::{self, Agent, Player};
@@ -207,9 +208,6 @@ fn hand_over(
             prog::variables::set_variable(r, g, n, *v).map_err(|e| format!("{}: {e}", p.name))?;
         }
     }
-    if set.programs.len() > pr.library_slots {
-        return Err(format!("{} programs; the library holds {}", set.programs.len(), pr.library_slots));
-    }
     for p in &set.programs {
         if p.name.chars().count() > pr.loadout_name_max {
             return Err(format!("{}: a program name is at most {} characters", p.name, pr.loadout_name_max));
@@ -222,8 +220,17 @@ fn hand_over(
         .map(|p| Loadout {
             name: p.name.clone(),
             entries: p.entries.clone(),
-            cortex: p.cortex.as_ref().map(|order| CortexSetup { order: order.clone(), ..Default::default() }),
+            cortex: None,
             variables: prog::variables::named_in(g, &p.entries),
+        })
+        .collect();
+    // 360: each program's `@cortex` list a talent setup of its name, in the Talents library.
+    g.career.talents = set
+        .programs
+        .iter()
+        .filter_map(|p| {
+            let order = p.cortex.as_ref()?;
+            Some(TalentSetup { name: p.name.clone(), setup: CortexSetup { order: order.clone(), ..Default::default() } })
         })
         .collect();
     Ok(grant_without(g, old_start, without))
@@ -302,7 +309,7 @@ fn holds_open(r: &Rules, g: &hh_core::GameState, c: &Condition) -> Option<bool> 
 }
 
 fn bootstrap_verb(op: &Op) -> bool {
-    matches!(op, Op::Act { verb: Verb::Focus | Verb::Pick | Verb::SendScience | Verb::LoadCortex, .. })
+    matches!(op, Op::Act { verb: Verb::Focus | Verb::Pick | Verb::SendScience, .. })
 }
 
 /// The action a line would take now, as Bootstrap's program would run it (none: done, or
@@ -345,10 +352,6 @@ fn hand_action(r: &Rules, g: &hh_core::GameState, tab: u32, op: &Op) -> Option<A
             (hh_core::modules::earth_tech::active(g) && g.saga.earth_tech.funnel != *n)
                 .then_some(Action::SetEarthTechFunnel { percent: *n })
         }
-        Verb::LoadCortex => {
-            let at = prog::setup_named(g, target)?;
-            (!hh_core::modules::cortex::following(g, at)).then_some(Action::LoadCortex { loadout: at })
-        }
         Verb::LoadProgram => {
             let at = prog::loadout_named(g, target)?;
             let program = to.unwrap_or(tab);
@@ -357,9 +360,11 @@ fn hand_action(r: &Rules, g: &hh_core::GameState, tab: u32, op: &Op) -> Option<A
         Verb::AssignProcessors => {
             let program = to.unwrap_or(tab);
             let have = g.run.programs.get(program as usize)?.processors;
+            // 360: up to N, with spare processors only, as the game runs the line.
+            let spare = have + prog::free(g);
             let want = match amount {
-                Some(Amount::N(n)) => *n,
-                _ => have + prog::free(g),
+                Some(Amount::N(n)) => (*n).min(spare),
+                _ => spare,
             };
             (want != have).then_some(Action::SetProcessors { program, processors: want })
         }
@@ -850,8 +855,8 @@ impl Watch for Watcher {
                     self.now.tabs.insert(l.name.clone());
                 }
             }
-            if let Some(l) = (0..g.career.library.len()).find(|&i| hh_core::modules::cortex::following(g, i as u32)) {
-                self.now.cortex.insert(g.career.library[l].name.clone());
+            if let Some(l) = (0..g.career.talents.len()).find(|&i| hh_core::modules::cortex::following(g, i as u32)) {
+                self.now.cortex.insert(g.career.talents[l].name.clone());
             }
             if hh_core::modules::earth_tech::active(g) {
                 self.now.funnel.insert(g.saga.earth_tech.funnel);

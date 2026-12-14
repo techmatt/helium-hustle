@@ -22,13 +22,19 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   one free talent point (`unlock_points`), kept for good, so the Cortex opens with a point to
   spend. The Cortex tile shows a green dot while an unspent point could go to an open talent.
 - **Humanist rank multiplies Insight yield (Matt;** placeholder +2.5% per positive rank).
-- **Loadouts (Matt).** The Cortex setup is part of a loadout (the same loadouts programs use),
-  with free respec between saved setups.
-  - *(default, 223)* A setup is saved into a library slot by its own action (`save_cortex`) and
-    loaded by its own (`load_cortex`); loading a program (by hand, the `load` verb or the reset
-    plan) never changes the Cortex, and saving a program over a slot keeps its setup.
+- **The Talents library (Matt, Dec 14; 360, reversing 223's setups in program loadout
+  slots).** Talent setups have their own library, apart from programs, labeled "Talents" in
+  the Cortex: a "Save talents as [name] Save" box on top, then a row per saved setup with its
+  talent count, Load and a "…" menu (Rename, Delete, Overwrite), the Programs view's Library
+  pattern. Loading is a free respec into the setup; loading a program never touches talents.
+  No cap (the list scrolls). A program's `load talents "<name>"` line does what Load does
+  ([programs.md](programs.md), *Metaprogramming lines*). Setups saved in program slots before
+  carry over as setups named after the slot (trivial support). *(defaults, 360)* The panel
+  sits in the Cortex's left column above the Grand Theorems; the library is kept through
+  falls and, like the program library (344), in browser storage across new games; a setup's
+  name follows a saved program's rules.
 - **Ordered setups and loading (Matt, Dec 7; 290; replaces 223's "refused whole").** A setup
-  keeps the order its talents were taken in. A loadout bigger than the points held loads: it
+  keeps the order its talents were taken in. A setup bigger than the points held loads: it
   takes what it can in its saved order, and as points are earned takes the next talent by
   itself. *(defaults, 290)* A hand take after a load appends to the list, a hand removal drops
   its entry, and a respec empties the list and ends auto-spending; saving while a list is
@@ -77,9 +83,10 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
 - **The view (Matt).** The Cortex mock becomes the real takeover view, keeping its look, wired
   to the engine's state; Insight shows in Resources with an "Insight to next talent point" meter (Matt, Dec 13; 355).
   An ordinary nav tile with its icon opens it once the unlock is done (Matt, Dec 7; 290,
-  replacing 223's left-column button; order: [ui.md](ui.md), *Nav*). *(default, 223)* The debug grants of
-  Insight show only with Cheats on; the old debug toggles (the mock's button, story beats) are
-  gone.
+  replacing 223's left-column button; order: [ui.md](ui.md), *Nav*). The Cortex shows no
+  Insight cheat buttons (Matt, Dec 14; 360): the +100 / +1,000 / +10,000 grants live with the
+  other cheats (Options, Cheats); Respec stays. The old debug toggles (the mock's button,
+  story beats) are gone.
 - **Switching (Matt, 2026-12-03; 224).** A newly spent point works at once; removing a
   talent marks it pending: it stays active until the next retirement and its point returns
   only then. The player can queue a whole new build any time in a run (removals plus

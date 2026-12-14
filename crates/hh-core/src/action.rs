@@ -164,13 +164,27 @@ pub enum Action {
     },
     /// Every talent point and Axiom back, free.
     CortexRespec,
-    /// Saves the Cortex setup into a library loadout.
-    SaveCortex {
-        loadout: u32,
+    /// (360) Saves the Cortex setup into the Talents library: a new setup (`slot` null) or
+    /// over setup `slot`, named `name`.
+    SaveTalents {
+        slot: Option<u32>,
+        name: String,
     },
-    /// Switches to a loadout's saved Cortex setup (a free respec into it).
-    LoadCortex {
-        loadout: u32,
+    /// Switches to a saved talent setup (a free respec into it).
+    LoadTalents {
+        setup: u32,
+    },
+    RenameTalents {
+        setup: u32,
+        name: String,
+    },
+    DeleteTalents {
+        setup: u32,
+    },
+    /// (360) Replace the whole Talents library: the web client's copy kept outside the
+    /// save, as `ImportLibrary`'s, so saved setups carry across new games and loaded saves.
+    ImportTalents {
+        talents: Vec<crate::state::TalentSetup>,
     },
     /// Flags a research item to complete on its own once science permits, or unflags it
     /// (282: the achievements grid's auto-research reward).

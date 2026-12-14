@@ -1,5 +1,6 @@
 // The Programs view's Library panel (344, Matt, Dec 12; was the right column's Save and Load
-// row; 352: a list in the view's right column, under Variables, folding to "Library 1/12"):
+// row; 352: a list in the view's right column, under Variables, folding to "Library 3";
+// 360: no cap, the list scrolls):
 // the "Save Program X as [name] Save" box at the top (the tab open in the view, as a new
 // slot), then every saved program as a row with its line count, Load (into that tab) and a
 // "…" menu: Overwrite, Startup, Rename and Delete. The library is career state in the engine
@@ -41,7 +42,6 @@ export function Library({ v, program }: { v: View; program: number }) {
     return () => document.removeEventListener('pointerdown', close);
   }, [menu]);
   const lib = v.library;
-  const full = lib.length >= v.library_slots;
   const empty = (v.programs[program]?.entries.length ?? 0) === 0;
   const okName = name.trim().length > 0;
   const letter = slotLetter(program);
@@ -59,7 +59,7 @@ export function Library({ v, program }: { v: View; program: number }) {
           setMenu(null);
           toggle();
         }}
-        title="Library" count={`${lib.length}/${v.library_slots}`} testid="library-fold" />
+        title="Library" count={`${lib.length}`} testid="library-fold" />
       {open && (
         <>
           <div class="library-save">
@@ -71,20 +71,19 @@ export function Library({ v, program }: { v: View; program: number }) {
               value={name}
               maxLength={v.loadout_name_max}
               onInput={(e) => setName((e.target as HTMLInputElement).value)}
-              onKeyDown={(e) => e.key === 'Enter' && okName && !full && !empty && save(null)}
+              onKeyDown={(e) => e.key === 'Enter' && okName && !empty && save(null)}
             />
             <button
               type="button"
               class="tiny"
               data-testid="loadout-save-new"
-              disabled={!okName || full || empty}
-              {...tip(empty ? `Program ${letter} has no lines to save` : full ? 'The library is full: overwrite one below' : `Save Program ${letter} to the library (kept across retirements)`)}
+              disabled={!okName || empty}
+              {...tip(empty ? `Program ${letter} has no lines to save` : `Save Program ${letter} to the library (kept across retirements)`)}
               onClick={() => save(null)}
             >
               Save
             </button>
           </div>
-          {full && <p class="muted small hint">Library full: overwrite one below.</p>}
           {lib.length === 0 ? (
             <p class="muted hint">
               <PanelLine id="programs.library_empty" />

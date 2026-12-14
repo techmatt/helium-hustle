@@ -44,7 +44,7 @@ fn lines_read_and_write_their_variables() {
         "if alert level < ALERT_GOAL%",
         "BATCH x sell cloud compute",
         "build solar panel up to PANELS",
-        "assign processors program B CORES",
+        "assign processors B CORES",
         "send science SHARE%",
         "fund aegis RATE",
     ] {

@@ -10,7 +10,7 @@
 # Hypervisor: reloaded into Program A at every run's start; chains the earner (B), shipper
 # (C), calmer (D) and economy (A).
 @cortex logic-root, logistics-head, serenity-cap, rhetoric-income, rhetoric-prices, rhetoric-ranks#0, serenity-humanist, serenity-sleep#0, logistics-steady, serenity-dream, logistics-gather, logistics-power#0, logic-research, logic-science
-load cortex hypervisor
+load talents "hypervisor"
 focus industry
 load earn into 2
 load ship into 3

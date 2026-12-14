@@ -70,8 +70,8 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   Dec 5, 258; the Space screen's countdown overlay keeps them, 355);
   *default:* before the reveal, date and run only.
 - **Program slots are letters (2026-11-27; 129).** Slots are A to E everywhere: tabs, hovers,
-  loadouts and program text (`load X into program B`; the parser still takes the old
-  number); a slot with no processor shows only its letter. Every card lists resources in the
+  loadouts and program text (`load "X" into B`, 360; the parser still takes `into program B`
+  and the old number); a slot with no processor shows only its letter. Every card lists resources in the
   left Resources panel's order, land in its panel position (129, parked P2).
 - **Project funding (Matt, 2026-11-26; 116).** Holding a funding − or + keeps stepping: after
   ~0.4 s at ~10 steps a second, held past ~1.5 s 5 steps a repeat, past 3 s 10, stopping at 0

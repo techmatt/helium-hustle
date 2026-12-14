@@ -5,7 +5,7 @@
 # start puts every processor on A, so A and C go down to 1 before B takes the rest. No Focus
 # here: the steering in C ticks a track by calendar year.
 @cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, rhetoric-income, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
-load cortex hypervisor
+load talents "hypervisor"
 # The funnel setting outlasts a run: start each at 0, so its science buys research first.
 send science 0
 load earn into 2

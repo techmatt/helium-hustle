@@ -386,13 +386,15 @@ pub enum Verb {
     Pick,
     /// `send science <N>%` (293, Bootstrap): the Earth Tech funnel.
     SendScience,
-    /// `load cortex <saved program>` (293, Bootstrap): switches to its saved Cortex setup.
-    LoadCortex,
+    /// `load talents "<setup>"` (360, Metaprogramming; was 293's Bootstrap `load cortex`,
+    /// still read): loads a saved talent setup, as the Cortex's Load button does.
+    #[serde(alias = "load_cortex")]
+    LoadTalents,
     /// `research <item>`.
     Research,
-    /// `load <saved program> into <tab>`.
+    /// `load "<program>" into <tab>`.
     LoadProgram,
-    /// `assign processors <tab> N`.
+    /// `assign processors <tab> N` (360: up to N, with spare processors only).
     AssignProcessors,
     /// `retire`: a voluntary retirement at the day's end.
     Retire,

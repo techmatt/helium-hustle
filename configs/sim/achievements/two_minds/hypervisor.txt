@@ -7,7 +7,7 @@
 # economy's start by about a run.
 # D gets no processor here: the economy gives it each Data Center past the first.
 @cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, logic-rational, serenity-humanist, rhetoric-income, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-ranks#1, logic-research, logic-science
-load cortex hypervisor
+load talents "hypervisor"
 focus industry
 load earn into 2
 load ship into 3

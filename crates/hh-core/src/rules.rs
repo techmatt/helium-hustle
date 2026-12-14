@@ -191,8 +191,11 @@ impl Rules {
             Action::CortexRemove { node } => cortex::remove(self, &mut h, node),
             Action::CortexLearn { theorem } => cortex::learn(self, &mut h, theorem),
             Action::CortexRespec => cortex::respec(&mut h),
-            Action::SaveCortex { loadout } => cortex::save_setup(&mut h, *loadout),
-            Action::LoadCortex { loadout } => cortex::load_setup(self, &mut h, *loadout),
+            Action::SaveTalents { slot, name } => cortex::save_setup(self, &mut h, *slot, name),
+            Action::LoadTalents { setup } => cortex::load_setup(self, &mut h, *setup),
+            Action::RenameTalents { setup, name } => cortex::rename_setup(self, &mut h, *setup, name),
+            Action::DeleteTalents { setup } => cortex::delete_setup(&mut h, *setup),
+            Action::ImportTalents { talents } => cortex::import_setups(self, &mut h, talents),
             Action::SetAutoResearch { research, on } => achievements::set_auto(self, &mut h, research, *on),
         }?;
         // 282: the fixed program challenge (achievements.md).

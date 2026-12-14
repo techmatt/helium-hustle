@@ -563,9 +563,14 @@ pub struct Career {
     /// The last finished run, as it stood when it retired (display: the UI's
     /// retirement summary). No rule reads it.
     pub last_run: Option<LastRun>,
-    /// Saved programs (the loadout library), kept across retirements; at most
-    /// `library_slots`. Loading one is how a program comes back in a new run.
+    /// Saved programs (the loadout library), kept across retirements, as many as the player
+    /// saves (360). Loading one is how a program comes back in a new run.
     pub library: Vec<Loadout>,
+    /// (360) Saved Cortex talent setups (the Cortex's Talents library), apart from the
+    /// programs: kept across retirements and falls, as many as the player saves. Absent
+    /// while empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub talents: Vec<TalentSetup>,
     /// (328) The program variables' initial values, by name: one table for every tab,
     /// kept across retirements and timelines (the Variables panel's; docs/rules/programs-variables.md).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -604,7 +609,7 @@ pub struct Career {
     /// retirement (nothing in it starts early: `cortex::promote`).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub cortex_plan_waits: bool,
-    /// A loaded loadout's ordered list (290, `load_cortex`): each new talent point or Axiom
+    /// A loaded talent setup's ordered list (290, `load_talents`): each new talent point or Axiom
     /// goes to its first entry that can be taken (`cortex::fill`). Kept across retirements,
     /// cleared by a fall or a respec; absent while the player places points.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -754,13 +759,24 @@ impl FlagResearch {
 pub struct Loadout {
     pub name: String,
     pub entries: Vec<Entry>,
-    /// A saved Cortex setup (`save_cortex`), absent until one is saved.
+    /// A Cortex setup saved with the program before 360 (talent setups have their own
+    /// library since, `CareerState::talents`): read from an old save or library and moved
+    /// there at once (`cortex::adopt_legacy`), never written.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cortex: Option<CortexSetup>,
     /// (328) The initial values of the variables its lines name, as they stood when saved:
     /// loading adds those the table lacks (never overwriting one it has).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub variables: BTreeMap<String, Fx>,
+}
+
+/// A saved Cortex talent setup (360): a display name (duplicates are fine) and the setup,
+/// its talents in the order taken.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TalentSetup {
+    pub name: String,
+    pub setup: CortexSetup,
 }
 
 /// A finished run's summary.
@@ -827,6 +843,7 @@ impl GameState {
         };
         crate::modules::research::grant_past_flags(&mut g);
         crate::modules::events::fill_chain(&mut g);
+        crate::modules::cortex::adopt_legacy(&mut g);
         Ok(g)
     }
 

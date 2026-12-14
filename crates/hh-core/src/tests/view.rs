@@ -249,7 +249,7 @@ fn skip_shown(v: &mut crate::view::View) {
         }
     }
     if let Some(c) = v.cortex.as_mut() {
-        c.loadouts = Shown::Skipped("loadouts");
+        c.talents = Shown::Skipped("talents");
         for n in &mut c.nodes {
             n.remove_blocked = Shown::Skipped("remove_blocked");
             let parts = n.parts.iter_mut().filter_map(|p| p.effect.as_mut());

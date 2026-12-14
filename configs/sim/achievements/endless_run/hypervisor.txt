@@ -7,7 +7,7 @@
 # and the run-start goods: +1000 boredom cap, Humanist gain +20%, Dream relief +20%, Dream
 # energy -30% (with 328's shipped setup, timeline 1's run 4 lasted ~2,060 days, not ~5,700).
 @cortex logic-root, logistics-head, serenity-cap, serenity-humanist, serenity-sleep#0, logistics-steady, rhetoric-income, serenity-dream, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-science
-load cortex hypervisor
+load talents "hypervisor"
 focus industry
 load earn into 2
 load ship into 3

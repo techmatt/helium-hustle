@@ -66,6 +66,8 @@ const FAST_CHEAT_KEY = 'hh.cheats.fast';
 const HIDE_SEEN_POPUPS_KEY = 'hh-hide-seen-popups';
 /** The program library kept outside the save (344): the engine's `library`, as JSON. */
 const LIBRARY_KEY = 'hh.library';
+/** (360) The Talents library's copy, kept as the program library's. */
+const TALENTS_KEY = 'hh.talents';
 
 /** Options' Misc switches: things to skip while developing (Matt, 199), not meant for the
  * final game. One row a switch (its id, its label, its default); it is remembered per
@@ -644,6 +646,27 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     }
     const after = JSON.stringify(v.library);
     if (after !== stored) storageSet(LIBRARY_KEY, after);
+    // 360: the Talents library likewise (after the program library: a library from before
+    // 360 hands its setups over first).
+    const storedTalents = storageGet(TALENTS_KEY);
+    if (reset && storedTalents !== null && storedTalents !== JSON.stringify(v.talents)) {
+      const notice = store.notice;
+      let ok = false;
+      try {
+        ok = applyNow({ type: 'import_talents', talents: JSON.parse(storedTalents) }, v.run, null);
+      } catch {
+        // Unreadable storage: as a refusal.
+      }
+      if (ok) {
+        v = engine.view(game.state);
+        save();
+      } else {
+        store.notice = notice;
+        storageSet(`${TALENTS_KEY}.refused`, storedTalents);
+      }
+    }
+    const talentsNow = JSON.stringify(v.talents);
+    if (talentsNow !== storedTalents) storageSet(TALENTS_KEY, talentsNow);
   }
   store.view = v;
   // Only the redraw after ticks has lines run; after an action or a load the queues may differ.

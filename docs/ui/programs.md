@@ -20,11 +20,12 @@ group never split between them.
   `build <building> [up to N]`, `buy land`, `load pads all`, `launch pads all`,
   `set pads <good> [up to N]` (shorthand: it inserts `up to 2`, N being required), `run <building> N`, `set mass driver <good>`,
   `focus <track>`, `pick <part>`, `send science N%`, `pay atlas [N%]`,
-  `load cortex <setup>`, `research <research>`, `research cheapest`,
-  `fund <project> [N | all]`, `load "<program>" into program <tab>`,
-  `assign processors program <tab> <N | all>`, `set game speed <speed | pause>` (its
-  choices the speeds the player has), `retire`, `if <reading> <comparison> N [and | or …]`,
-  `while <reading> <comparison> N [and | or …]`, `else` (only where it fits at the caret),
+  `research <research>`, `research cheapest`,
+  `fund <project> [N | all]`, `load "<program>" into <tab>`,
+  `assign spare processors <tab> <N | all>`, `load talents "<setup>"` (360: once the Cortex
+  is open and a setup saved), `set game speed <speed | pause>` (its
+  choices the speeds the player has), `retire`, `if <reading> <comparison> N`,
+  `while <reading> <comparison> N` (360: no "[and | or …]"), `else` (only where it fits at the caret),
   `#`. Commands stay concrete, one entry each (a short fixed list).
 - **Inserting a shape** adds its line filled with defaults: the first thing it can name,
   preferring one usable now (a building or research affordable, a row's part reached and
@@ -91,7 +92,7 @@ readings, and its value box and `%` box take a variable's name as well as a numb
 
 Saved programs live in the Programs view (Matt, Dec 12; 344), a **Library** list in the
 right column under Variables, in both modes (`Library.tsx`; 352). Its header folds it and
-shows the count saved of the slots ("Library 1/12"); on top, "Save Program X as [name]
+shows the count saved ("Library 3"; 360: no cap, the list scrolls); on top, "Save Program X as [name]
 **Save**" (the tab open in the view, as a new slot); then each saved program as a row with
 its line count, **Load** (into that tab) and a **…** menu opening under the row:
 **Overwrite** (that tab's lines, keeping the name), **Startup** (once Bootstrap is built;

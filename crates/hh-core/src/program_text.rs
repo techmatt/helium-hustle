@@ -232,11 +232,12 @@ pub fn op_text(op: &Op) -> String {
                 Verb::Focus => format!("focus {}", t()),
                 Verb::Pick => format!("pick {}", t()),
                 Verb::SendScience => format!("send science {}%", amount.map_or(String::new(), amount_text)),
-                Verb::LoadCortex => format!("load cortex \"{}\"", target.as_deref().unwrap_or("")),
+                Verb::LoadTalents => format!("load talents \"{}\"", target.as_deref().unwrap_or("")),
                 Verb::Research => format!("research {}", t()),
                 // 359: a saved program's name quoted, as it is (names keep their case).
-                Verb::LoadProgram => format!("load \"{}\" into program {}", target.as_deref().unwrap_or(""), p()),
-                Verb::AssignProcessors => format!("assign processors program {}{}", p(), n()),
+                // 360: the tab by its letter alone (`into program A` still reads).
+                Verb::LoadProgram => format!("load \"{}\" into {}", target.as_deref().unwrap_or(""), p()),
+                Verb::AssignProcessors => format!("assign processors {}{}", p(), n()),
                 Verb::Retire => "retire".to_string(),
                 Verb::Fund => format!("fund {}{}", t(), n()),
                 Verb::PayAtlas => match amount {
@@ -633,21 +634,23 @@ fn load_program(line: &str) -> Result<Option<Op>, String> {
         return Ok(None);
     }
     let lower = rest.to_ascii_lowercase();
-    // `load cortex <saved program>` (293), the name as written: the word `cortex` first,
-    // unless the line reads whole as `load <name> into <tab>` (a saved program named
-    // "cortex ..." loads as before).
-    let cortex = lower.strip_prefix("cortex").is_some_and(|a| a.is_empty() || a.starts_with(char::is_whitespace));
+    // `load talents "<setup>"` (360; `load cortex <setup>`, 293's form, still reads), the
+    // name as written: the word first, unless the line reads whole as `load <name> into
+    // <tab>` (a saved program named "talents ..." loads as before).
+    let word = ["talents", "cortex"].into_iter().find(|w| {
+        lower.strip_prefix(w).is_some_and(|a| a.is_empty() || a.starts_with(char::is_whitespace))
+    });
     let into = lower.rfind(" into ").map(|at| {
         let tail = words_of(&rest[at + " into ".len()..]);
         let tail: Vec<&str> = tail.iter().map(String::as_str).collect();
         (at, tab_words(&tail).map(|(t, used)| (t, used == tail.len())))
     });
-    if cortex && !matches!(into, Some((_, Ok((_, true))))) {
-        let name = unquote(rest["cortex".len()..].trim());
+    if let Some(w) = word.filter(|_| !matches!(into, Some((_, Ok((_, true)))))) {
+        let name = unquote(rest[w.len()..].trim());
         if name.is_empty() {
-            return Err("load cortex <saved program>".to_string());
+            return Err("load talents \"<setup>\"".to_string());
         }
-        return Ok(Some(Op::Act { verb: Verb::LoadCortex, target: Some(name.to_string()), tab: None, amount: None }));
+        return Ok(Some(Op::Act { verb: Verb::LoadTalents, target: Some(name.to_string()), tab: None, amount: None }));
     }
     let Some((at, tab)) = into else {
         return Ok(None);
@@ -1047,12 +1050,12 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             let item = lookup(content().research.iter().map(|x| (&x.id, &x.name)), &rest.join(" "));
             act(Verb::Research, Some(item.ok_or_else(|| format!("no research {:?}", rest.join(" ")))?), None, None)
         }
-        ["load", ..] => return Err("load <saved program> into program <letter> (or load pads)".to_string()),
+        ["load", ..] => return Err("load \"<program>\" into <tab letter> (or load pads, load talents)".to_string()),
         ["assign", "processors", rest @ ..] => {
             let (t, used) = tab_words(rest)?;
             let (left, a) = tail_amount(&rest[used..]);
             if !left.is_empty() || a.is_none() {
-                return Err("assign processors program <letter> <count | all>".to_string());
+                return Err("assign processors <tab letter> <count | all>".to_string());
             }
             act(Verb::AssignProcessors, None, Some(t), a)
         }
@@ -1435,13 +1438,6 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
                 .map(|i| Instruction { label: "pay atlas [N%]".into(), ..i }),
         );
     }
-    let setups = targets(Verb::LoadCortex)
-        .into_iter()
-        .map(|(id, _)| {
-            (id.clone(), act(Verb::LoadCortex, Some(&id), None, None), Some(format!("cortex_setup:{id}")), true)
-        })
-        .collect();
-    tl.push(shape("load cortex <setup>", setups));
     group("Timeline", tl);
 
     let cheapest = crate::modules::programs::CHEAPEST;
@@ -1466,6 +1462,13 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     }
     group("Research and projects", rp);
 
+    // 360: a saved talent setup, by name.
+    let setups = targets(Verb::LoadTalents)
+        .into_iter()
+        .map(|(id, _)| {
+            (id.clone(), act(Verb::LoadTalents, Some(&id), None, None), Some(format!("cortex_setup:{id}")), true)
+        })
+        .collect();
     let library = targets(Verb::LoadProgram)
         .into_iter()
         .map(|(id, _)| (id.clone(), act(Verb::LoadProgram, Some(&id), Some(0), None), None, true))
@@ -1482,9 +1485,10 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     group(
         "Metaprogramming",
         vec![
-            shape("load \"<program>\" into program <tab>", library),
+            shape("load \"<program>\" into <tab>", library),
             plain(act(Verb::AssignProcessors, None, Some(0), n), None)
-                .map(|i| Instruction { label: "assign processors program <tab> <N | all>".into(), ..i }),
+                .map(|i| Instruction { label: "assign spare processors <tab> <N | all>".into(), ..i }),
+            shape("load talents \"<setup>\"", setups),
             shape("set game speed <speed | pause>", speeds),
             plain(act(Verb::Retire, None, None, None), None),
         ],
@@ -1520,8 +1524,8 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         })
         .collect();
     let mut flow = vec![
-        shape("if <reading> <comparison> N [and | or …]", ifs),
-        shape("while <reading> <comparison> N [and | or …]", whiles),
+        shape("if <reading> <comparison> N", ifs),
+        shape("while <reading> <comparison> N", whiles),
     ];
     // 311: an `if` may sit in a body, so the `else` entry's text carries its indent
     // (the web's `insertLine` keeps an `else`'s own).

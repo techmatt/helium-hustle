@@ -17,7 +17,7 @@
 # run start, so only the Earth Tech runs need to set it.
 LAB_RUN = 0
 
-load cortex hypervisor
+load talents "hypervisor"
 focus industry
 # The funnel setting outlasts a run: start every run at 0, so science buys research first.
 send science 0

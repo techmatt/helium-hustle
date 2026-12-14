@@ -3,6 +3,7 @@
 // stays exact; switched on, the Earth Tech and Ideologies views also show what a player
 // sees as "??" (display only, nothing marked cheated).
 
+import { Fragment } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { engine } from '../engine';
 import { onTheme, setTheme, theme, type Theme } from '../theme';
@@ -220,6 +221,20 @@ function Debug({ s }: { s: Store }) {
               Warships of every type at full hull; the calendar to the arrival's eve (232). Needs a timeline.
             </span>
           </p>
+          {/* 360: moved here from the Cortex's bar, beside the other cheats. */}
+          {s.view.cortex && (
+            <p data-testid="cheat-insight">
+              Insight:{' '}
+              {[100, 1_000, 10_000].map((n) => (
+                <Fragment key={n}>
+                  <button type="button" id={`cheat-insight-${n}`} onClick={() => act({ type: 'cheat', cheat: { kind: 'grant', resource: 'insight', amount: `${n}` } })}>
+                    +{n.toLocaleString('en-US')}
+                  </button>{' '}
+                </Fragment>
+              ))}
+              <span class="muted small">Grants Insight (the Cortex open).</span>
+            </p>
+          )}
           <PlayScene />
           <Checkpoints />
         </div>

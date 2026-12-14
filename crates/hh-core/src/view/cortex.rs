@@ -1,6 +1,6 @@
 //! The Cortex's part of the view (docs/rules/cortex.md): Insight and the talent points
 //! it earns, every node's state and what each talent does, the Grand Theorems, and the
-//! loadouts holding a saved setup.
+//! Talents library's saved setups (360).
 
 use serde::Serialize;
 
@@ -50,8 +50,9 @@ pub struct CortexView {
     pub sectors: Vec<SectorView>,
     pub nodes: Vec<NodeView>,
     pub theorems: Vec<TheoremView>,
-    /// Library loadouts: their slot, name and whether each holds a setup it could load now.
-    pub loadouts: super::Shown<Vec<SetupSlot>>,
+    /// (360) The Talents library: each saved setup, its talent count and whether it could
+    /// load now.
+    pub talents: super::Shown<Vec<SetupSlot>>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -145,12 +146,11 @@ pub struct TheoremView {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct SetupSlot {
-    pub loadout: u32,
+    pub setup: u32,
     pub name: String,
-    pub has_setup: bool,
     /// Its setup's entries (290: talent ranks and Theorems, in its order).
     pub points: u32,
-    /// Why it can't load now (none: it can, or it holds no setup).
+    /// Why it can't load now (none: it can).
     pub blocked: Option<String>,
     pub load: Action,
 }
@@ -250,18 +250,17 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
             effect: effect_view(c.effect(&t.id), skip),
         })
         .collect();
-    let loadouts = super::Shown::new(skip, "loadouts", || {
+    let talents = super::Shown::new(skip, "talents", || {
         g.career
-            .library
+            .talents
             .iter()
             .enumerate()
-            .map(|(i, l)| SetupSlot {
-                loadout: i as u32,
-                name: l.name.clone(),
-                has_setup: l.cortex.is_some(),
-                points: l.cortex.as_ref().map_or(0, cortex::listed),
-                blocked: if l.cortex.is_some() { cortex::load_blocker(g, i as u32) } else { None },
-                load: Action::LoadCortex { loadout: i as u32 },
+            .map(|(i, t)| SetupSlot {
+                setup: i as u32,
+                name: t.name.clone(),
+                points: cortex::listed(&t.setup),
+                blocked: cortex::load_blocker(g, i as u32),
+                load: Action::LoadTalents { setup: i as u32 },
             })
             .collect()
     });
@@ -301,6 +300,6 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
             .collect(),
         nodes,
         theorems,
-        loadouts,
+        talents,
     })
 }

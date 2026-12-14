@@ -462,7 +462,7 @@ fn conditional_logic_opens_the_basic_gauges_grouped() {
     // per-thing gauge's things named with their kind.
     let panel = crate::program_text::instructions(&r, &g, "", 0);
     let flow = panel.iter().find(|x| x.name == "Control flow").unwrap();
-    let ifs = flow.items.iter().find(|i| i.label == "if <reading> <comparison> N [and | or …]").unwrap();
+    let ifs = flow.items.iter().find(|i| i.label == "if <reading> <comparison> N").unwrap();
     assert_eq!(flow.items.iter().filter(|i| i.text.starts_with("if ")).count(), 1, "{flow:?}");
     let rate = ifs.choices.iter().find(|o| o.text == "if energy per day > 0").unwrap();
     assert!(rate.name.starts_with("Daily rate: "), "{rate:?}");
@@ -562,12 +562,13 @@ fn a_loadout_saved_in_one_run_loads_and_runs_in_the_next() {
     assert!(r.apply(&mut g, &Action::LoadLoadout { loadout: 3, program: 0 }).is_err());
     assert!(r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 99 }).is_err());
     assert_eq!(g, before);
-    while g.career.library.len() < r.p.programs.library_slots {
+    // 360: no cap; a 13th program saves.
+    while g.career.library.len() < 13 {
         save(&mut g, None, "more").unwrap();
     }
-    assert!(save(&mut g, None, "one too many").is_err(), "the library is full");
+    assert_eq!(g.career.library.len(), 13, "a 13th program saves");
     r.apply(&mut g, &Action::DeleteLoadout { loadout: 0 }).unwrap();
-    assert_eq!(g.career.library.len(), r.p.programs.library_slots - 1);
+    assert_eq!(g.career.library.len(), 12);
     assert_eq!(g.career.library[0].name, "more", "later slots move up");
 }
 
@@ -586,10 +587,8 @@ fn an_imported_library_replaces_the_whole_library_and_survives_a_json_round_trip
     assert_eq!(fresh.career.library, g.career.library, "the same library in a new game");
     r.apply(&mut fresh, &Action::LoadLoadout { loadout: 0, program: 0 }).unwrap();
     assert_eq!(fresh.run.programs[0].entries, vec![Entry::command("idle", 2)]);
-    // Refusals change nothing: too many, or a blank name.
+    // A refusal changes nothing: a blank name.
     let before = fresh.clone();
-    let many = vec![copy[0].clone(); r.p.programs.library_slots + 1];
-    assert!(r.apply(&mut fresh, &Action::ImportLibrary { library: many }).is_err());
     let blank = vec![crate::state::Loadout { name: "  ".into(), ..copy[0].clone() }];
     assert!(r.apply(&mut fresh, &Action::ImportLibrary { library: blank }).is_err());
     assert_eq!(fresh, before);

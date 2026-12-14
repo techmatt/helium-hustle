@@ -115,7 +115,7 @@ the node opens in the active setup; otherwise it waits, funded by the points pen
 removals will free, and starts the first day both hold (`cortex::promote`, day step 14;
 a waiting Theorem likewise once its Axioms are free). A removal is pending: the talent works until the retirement and its
 point returns only then. Re-adding a pending removal cancels it, with no new payout. A
-split's switch and a respec wait too (a loaded setup does not: *Loadouts*); a Theorem is learned at once when the
+split's switch and a respec wait too (a loaded setup does not: *Talents library*); a Theorem is learned at once when the
 active setup has the Axioms free. At the retirement (`career::new_run`) the build becomes
 the active setup, then start-of-run talents pay.
 
@@ -124,11 +124,14 @@ the active setup, then start-of-run talents pay.
 in tree order, core outward, then the Theorems (`cortex::order_of`). Removing a rank drops its
 last entry; a split's switch changes its entry in place.
 
-**Loadouts.** A library loadout may hold a Cortex setup (a program's `load cortex` line loads
-it too: [programs-verbs.md](programs-verbs.md)): `save_cortex` writes the build, in
-order, or the whole loaded list while one is loading (`cortex::saved_setup`); saving a program
-over the slot keeps it. `load_cortex` is refused only when the Cortex is shut, there is no such
-loadout or it holds no setup; a setup bigger than the points held loads. It empties the build
+**Talents library** (360). Saved setups have their own library (`Career.talents`, kept
+through retirements and falls, no cap), apart from programs: each a name (a saved program's
+rules) and a setup. `save_talents` writes the build in order, or the whole loaded list while
+one loads (`cortex::saved_setup`), new or over one. Loading a program never touches talents;
+a `load talents` line loads one by name ([programs-verbs.md](programs-verbs.md)). A setup an
+old save or library kept in a program slot moves here, named after it (`cortex::adopt_legacy`).
+`load_talents` (a free respec into it) is refused only with the Cortex shut or no such
+setup; a setup bigger than the points held loads. It empties the build
 (the active setup's talents become pending removals, *Switching*) and sets the **loaded list**
 (`Career.cortex_auto`): the saved order. While a point (or the Axioms) is free in the build,
 its first entry the build can take is taken, entries skipped earlier tried again each time
@@ -151,7 +154,10 @@ Insight record, [timeline-records.md](timeline-records.md)).
 | `cortex_remove {node}` | no rank held; it would strand a node or unpay a Theorem |
 | `cortex_learn {theorem}` | learned; too few free Axioms |
 | `cortex_respec` | not unlocked |
-| `save_cortex {loadout}` / `load_cortex {loadout}` | no such loadout; loading: not unlocked, or no setup saved |
+| `save_talents {slot, name}` (`slot` null: a new setup) | not unlocked; no such setup; a blank or overlong name |
+| `load_talents {setup}` | not unlocked; no such setup |
+| `rename_talents {setup, name}` / `delete_talents {setup}` | no such setup; a blank or overlong name (deleting moves later setups up) |
+| `import_talents {talents}` (all replaced: the web copy) | a blank or overlong name |
 
 ## Params
 

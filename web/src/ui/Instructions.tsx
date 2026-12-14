@@ -186,11 +186,12 @@ function cardBody(v: View, card: string) {
       </TextCard>
     );
   } else if (kind === 'cortex_setup') {
-    const l = v.library.find((x) => x.name === id);
-    if (l)
+    const t = v.cortex?.talents.find((x) => x.name === id);
+    if (t)
       return (
-        <TextCard title={`Load cortex: ${l.name}`}>
-          <p>Switches to the Cortex setup saved with this program: its list becomes the plan, and each new point goes to its first entry the build can take.</p>
+        <TextCard title={`Load talents: ${t.name}`}>
+          <p>Loads this saved talent setup, as the Cortex's Load button does: a free respec into it. Its list becomes the plan, and each new point goes to its first entry the build can take.</p>
+          <p class="muted">{t.points} talent{t.points === 1 ? '' : 's'}.</p>
         </TextCard>
       );
   }

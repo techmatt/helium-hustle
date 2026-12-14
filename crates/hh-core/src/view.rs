@@ -743,11 +743,12 @@ pub struct View {
     pub variable_name_max: usize,
     /// The loadout library (career): saved programs, in slot order.
     pub library: Vec<Loadout>,
+    /// (360) The Talents library as saved (the web client keeps a copy, as the library's).
+    pub talents: Vec<crate::state::TalentSetup>,
     /// The startup program's slot (293), and whether Bootstrap lets the player mark one.
     pub startup: Option<u32>,
     pub startup_open: bool,
-    /// Most loadouts the library holds, and the longest name.
-    pub library_slots: usize,
+    /// The longest name a saved program or talent setup takes (360: the libraries have no cap).
     pub loadout_name_max: usize,
     /// The readings a condition may use now.
     pub readings: Vec<ReadingView>,
@@ -999,9 +1000,9 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         variable_max: r.p.programs.variable_max,
         variable_name_max: r.p.programs.variable_name_max,
         library: g.career.library.clone(),
+        talents: g.career.talents.clone(),
         startup: g.career.startup,
         startup_open: crate::modules::programs::bootstrap_open(g),
-        library_slots: r.p.programs.library_slots,
         loadout_name_max: r.p.programs.loadout_name_max,
         readings,
         verbs,

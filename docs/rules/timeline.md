@@ -83,7 +83,7 @@ rank, swarm strength and scouts. Then:
   with the career, and the run's Insight with the run ([cortex.md](cortex.md)).
 - *Kept:* flags, owned and used
   ids, seen events, quests and sub-objectives, achievements, the log, the program library
-  (programs and loadouts) and its startup mark, `forever` projects (progress and completions), and the last
+  (programs and loadouts) and its startup mark, the Talents library (saved setups, 360), `forever` projects (progress and completions), and the last
   run's record (display: a run retired on the fall's tick shows its summary first; 234).
 
 A new run of the next timeline begins at once, its Insight the Insight record's share. What

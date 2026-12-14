@@ -75,7 +75,8 @@ from that day), `CLIMBED` (the earner's flag that frees `research cheapest`) and
 - The generalist plays a new game through Act 1. At Act 2's first run (the first run
   after the first retirement out of Act 1), before anyone looks at it (a run the
   generalist retired into by choice waits one tick), the hand-over replaces the career's
-  library with the set, each program with its Cortex setup saved beside it.
+  library with the set, and the Talents library with each program's Cortex setup, named
+  after the program (360).
 - **The new start (the default, 296)** grants every programming unlock the career lacks:
   Programming and Conditional Logic (`programming`, `program_logic`, `logic_if`), Process
   Telemetry's readings, Bootstrap (the career flag), Artificial Cognition's permanent
@@ -88,7 +89,7 @@ from that day), `CLIMBED` (the earner's flag that frees `research cheapest`) and
   the rest must be earned. Before Bootstrap, the hand does only what Bootstrap's lines
   would do. At each run's start it loads the startup program into Program A and puts every
   processor on it. At each look it plays the lines Bootstrap still locks, as if open:
-  `focus`, `pick`, `send science`, `load cortex`, and the `load`, `assign processors`,
+  `focus`, `pick`, `send science`, and the `load`, `assign processors`,
   `research` and `retire` lines of a locked `if` (or its `else`) reading the timeline, the
   run number or a `%` (the run day alone is open with `if` since 295). A command or a
   `build` in such a block is the program's own work and stays undone. As in the game, a
@@ -105,7 +106,7 @@ from that day), `CLIMBED` (the earner's flag that frees `research cheapest`) and
 
 Defaults taken while the rulings were open (staging, Dec 7-8; they stand until Matt rules):
 the flags are granted at the hand-over if missing; Cortex setups are written straight into
-the library entries; the generalist plays live up to Act 2 (no checkpoint); `--reference`
+the Talents library; the generalist plays live up to Act 2 (no checkpoint); `--reference`
 is the plain generalist, the granted one a side read.
 
 ## The program files
@@ -115,7 +116,8 @@ One file per saved program. The file's stem is its name (`load economy into 1` n
 
 - `# ...` is a note, kept out of the program.
 - `@startup` marks the hypervisor; a set has exactly one.
-- `@cortex a, b#1, ...` saves a Cortex setup beside the program (talent ids, `#n` a pick).
+- `@cortex a, b#1, ...` saves a talent setup named after the program (talent ids, `#n` a
+  pick), which `load talents "<name>"` loads.
 - Every other line is a program line in the game's text form (docs/rules/programs-text.md),
   indented under an `if`, `else` or `while` (blocks nest: two spaces a level).
 - `NAME = 3000`, anywhere, is a program variable's header line (328): the hand-over puts

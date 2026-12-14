@@ -32,7 +32,7 @@ const VERB_LABELS: Record<Verb, string> = {
   focus: 'Focus',
   pick: 'Pick',
   send_science: 'Send science',
-  load_cortex: 'Load cortex',
+  load_talents: 'Load talents',
   research: 'Research',
   load_program: 'Load',
   assign_processors: 'Assign processors',
@@ -164,7 +164,7 @@ function targetWords(v: View, id: string): string {
 function actText(v: View, e: Extract<Entry, { op: 'act' }>): string {
   const spec = v.verbs.find((x) => x.verb === e.verb);
   const target = e.target ? spec?.targets?.find((t) => t.value === e.target)?.label ?? targetWords(v, e.target) : spec?.target_all ? 'all' : '';
-  const tab = e.tab != null ? (e.verb === 'load_program' ? `into Program ${slotLetter(e.tab)}` : `Program ${slotLetter(e.tab)}`) : '';
+  const tab = e.tab != null ? (e.verb === 'load_program' ? `into ${slotLetter(e.tab)}` : slotLetter(e.tab)) : '';
   // 328: a variable standing for the amount by its name.
   const n = e.amount != null && e.amount !== 'all' ? (e.var ?? String(e.amount.n)) : '';
   const amount =
@@ -415,8 +415,8 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
         )
       )}
       {now && (
-        <span class={`cond-now ${now.holds ? 'is-true' : 'is-false'}`} data-cond-now {...tip(`${readingLabel(v, c.reading)} now`)}>
-          {shown(c.reading, now.value)} {now.holds ? '✓' : '✗'}
+        <span class={`cond-now ${now.holds ? 'is-true' : 'is-false'}`} data-cond-now {...tip(`${readingLabel(v, c.reading)} now: ${shown(c.reading, now.value)}`)}>
+          {now.holds ? '✓' : '✗'}
         </span>
       )}
     </span>

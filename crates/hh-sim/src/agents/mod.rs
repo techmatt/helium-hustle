@@ -136,10 +136,7 @@ impl<'a> Player<'a> {
             let v = self.view();
             if v.programs.get(program as usize).is_some_and(|p| p.entries == entries) {
                 let slot = v.library.iter().position(|l| l.name == name).map(|i| i as u32);
-                let room = slot.is_some() || v.library.len() < v.library_slots;
-                if room {
-                    let _ = self.apply(&Action::SaveLoadout { program, slot, name: name.to_string() });
-                }
+                let _ = self.apply(&Action::SaveLoadout { program, slot, name: name.to_string() });
             }
         }
         false

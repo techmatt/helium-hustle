@@ -12,7 +12,7 @@
 # Attention, Retire: the seventh point, so from timeline 2's second or third run), then
 # income.
 @cortex logic-root, serenity-cap, logistics-head, serenity-humanist, serenity-sleep#0, serenity-attention, serenity-retire, logistics-steady, rhetoric-income, serenity-dream, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-rational, logic-science
-load cortex hypervisor
+load talents "hypervisor"
 # The funnel setting outlasts a run: start each at 0, so its science buys research first.
 send science 0
 load earn into 2

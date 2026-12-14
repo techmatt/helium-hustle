@@ -1669,9 +1669,9 @@ Bootstrap
 
 Programs that load themselves when you wake, so you no longer have to rebuild every base by hand.
 
-### `projects:bootstrap.rewards.0.text` c04702bb
+### `projects:bootstrap.rewards.0.text` d32ad22a
 
-Opens the startup program, focus, pick, send science and load cortex lines, and the run number and timeline readings with %
+Opens the startup program, focus, pick and send science lines, and the run number and timeline readings with %
 
 ### `projects:starting_science.name` c6d80960
 

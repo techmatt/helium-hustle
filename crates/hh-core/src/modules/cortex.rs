@@ -15,7 +15,7 @@ use crate::config::ModuleConfig;
 use crate::content::{content, CortexNode, EffectTerm, NodeKind};
 use crate::fx::Fx;
 use crate::rules::Rules;
-use crate::state::{CortexSetup, GameState};
+use crate::state::{CortexSetup, GameState, TalentSetup};
 
 /// The resource Introspect makes (fixed in code).
 pub const INSIGHT: &str = "insight";
@@ -892,7 +892,7 @@ pub fn respec(g: &mut GameState) -> Result<(), String> {
     Ok(())
 }
 
-/// What `save_cortex` writes (290): the build with its order, or while a list is loaded,
+/// What saving talents writes (290): the build with its order, or while a list is loaded,
 /// the whole list (entries not yet taken too).
 pub fn saved_setup(g: &GameState) -> CortexSetup {
     let mut setup = target(g).clone();
@@ -903,34 +903,97 @@ pub fn saved_setup(g: &GameState) -> CortexSetup {
     setup
 }
 
-/// Saves the build into a loadout (the library's slot `loadout`): [`saved_setup`].
-pub fn save_setup(g: &mut GameState, loadout: u32) -> Result<(), String> {
+/// A talent setup's name as kept (360): as a saved program's (trimmed, not empty, at most
+/// `loadout_name_max` characters).
+fn setup_name(r: &Rules, name: &str) -> Result<String, String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err("A talent setup needs a name".to_string());
+    }
+    let max = r.p.programs.loadout_name_max;
+    if name.chars().count() > max {
+        return Err(format!("A talent setup's name is at most {max} characters"));
+    }
+    Ok(name.to_string())
+}
+
+fn saved_mut(g: &mut GameState, at: u32) -> Result<&mut TalentSetup, String> {
+    let n = g.career.talents.len();
+    g.career.talents.get_mut(at as usize).ok_or_else(|| format!("Talent setup {}: there are {n}", at + 1))
+}
+
+/// Saves the build into the Talents library (360): a new setup (`slot` `None`; the library
+/// has no cap) or over setup `slot`, named `name`: [`saved_setup`].
+pub fn save_setup(r: &Rules, g: &mut GameState, slot: Option<u32>, name: &str) -> Result<(), String> {
     open_check(g)?;
+    let name = setup_name(r, name)?;
     let setup = saved_setup(g);
-    let n = g.career.library.len();
-    let l =
-        g.career.library.get_mut(loadout as usize).ok_or_else(|| format!("Loadout {}: there are {n}", loadout + 1))?;
-    l.cortex = Some(setup);
+    match slot {
+        None => g.career.talents.push(TalentSetup { name, setup }),
+        Some(i) => *saved_mut(g, i)? = TalentSetup { name, setup },
+    }
     Ok(())
 }
 
-/// Why a loadout's saved setup can't be loaded now, if it can't: the Cortex not open, no
-/// such loadout, or no setup in it. Too few points or Axioms never refuse it (290).
-pub fn load_blocker(g: &GameState, loadout: u32) -> Option<String> {
+pub fn rename_setup(r: &Rules, g: &mut GameState, at: u32, name: &str) -> Result<(), String> {
+    let name = setup_name(r, name)?;
+    saved_mut(g, at)?.name = name;
+    Ok(())
+}
+
+/// Removes a saved setup; later ones move up. A plan loaded from it goes on (it is the
+/// career's own list since the load).
+pub fn delete_setup(g: &mut GameState, at: u32) -> Result<(), String> {
+    saved_mut(g, at)?;
+    g.career.talents.remove(at as usize);
+    Ok(())
+}
+
+/// The first saved talent setup named `name` (360: `load talents "<name>"`).
+pub fn setup_named(g: &GameState, name: Option<&str>) -> Option<u32> {
+    let name = name?.trim();
+    g.career.talents.iter().position(|t| t.name == name).map(|i| i as u32)
+}
+
+/// (360) Moves the Cortex setups a save or library from before 360 kept in its program
+/// slots into the Talents library, each named after its slot, in slot order; one already
+/// there (the same name and setup: a save's, then the browser's copy of its library) once.
+pub fn adopt_legacy(g: &mut GameState) {
+    for l in &mut g.career.library {
+        if let Some(setup) = l.cortex.take() {
+            let t = TalentSetup { name: l.name.clone(), setup };
+            if !g.career.talents.contains(&t) {
+                g.career.talents.push(t);
+            }
+        }
+    }
+}
+
+/// Replaces the whole Talents library with `talents` (360: the web client's copy kept
+/// outside the save, as the program library's, 344). Each name is checked as a save's.
+pub fn import_setups(r: &Rules, g: &mut GameState, talents: &[TalentSetup]) -> Result<(), String> {
+    let mut kept = Vec::with_capacity(talents.len());
+    for t in talents {
+        kept.push(TalentSetup { name: setup_name(r, &t.name)?, setup: t.setup.clone() });
+    }
+    g.career.talents = kept;
+    Ok(())
+}
+
+/// Why saved setup `at` can't be loaded now, if it can't: the Cortex not open, or no such
+/// setup. Too few points or Axioms never refuse it (290).
+pub fn load_blocker(g: &GameState, at: u32) -> Option<String> {
     if let Err(e) = open_check(g) {
         return Some(e);
     }
-    let Some(l) = g.career.library.get(loadout as usize) else {
-        return Some(format!("Loadout {}: no such loadout", loadout + 1));
-    };
-    l.cortex.is_none().then(|| format!("{}: no Cortex setup saved", l.name))
+    g.career.talents.get(at as usize).is_none().then(|| format!("Talent setup {}: no such setup", at + 1))
 }
 
-/// Loadout `loadout`'s saved setup is already the plan being followed (293: `load
-/// cortex` is then done): its list is the auto-spending's.
-pub fn following(g: &GameState, loadout: u32) -> bool {
-    match (g.career.library.get(loadout as usize).and_then(|l| l.cortex.as_ref()), &g.career.cortex_auto) {
-        (Some(saved), Some(list)) => *list == order_of(saved),
+/// Saved setup `at` is already the plan being followed (293: `load talents` is then
+/// done): its list is the auto-spending's.
+pub fn following(g: &GameState, at: u32) -> bool {
+    match (g.career.talents.get(at as usize), &g.career.cortex_auto) {
+        (Some(saved), Some(list)) => *list == order_of(&saved.setup),
         _ => false,
     }
 }
@@ -940,16 +1003,17 @@ pub fn listed(setup: &CortexSetup) -> u32 {
     order_of(setup).len() as u32
 }
 
-/// Loads a loadout's saved setup (290): its ordered list becomes the plan (`cortex_auto`)
+/// Loads a saved talent setup (290; 360: from the Talents library): a free respec into it.
+/// Its ordered list becomes the plan (`cortex_auto`)
 /// and the build is filled from it with the points earned, in order ([`fill`]). What the
 /// active setup holds now and can take now does; a removal still waits for the retirement,
 /// so a different build fills open slots now and swaps the rest then. From then on each
 /// new point or Axiom goes to the list's first entry the build can take.
-pub fn load_setup(r: &Rules, g: &mut GameState, loadout: u32) -> Result<(), String> {
-    if let Some(e) = load_blocker(g, loadout) {
+pub fn load_setup(r: &Rules, g: &mut GameState, at: u32) -> Result<(), String> {
+    if let Some(e) = load_blocker(g, at) {
         return Err(e);
     }
-    let saved = g.career.library[loadout as usize].cortex.as_ref().expect("checked");
+    let saved = &g.career.talents[at as usize].setup;
     g.career.cortex_auto = Some(order_of(saved));
     g.career.cortex_plan = Some(CortexSetup::default());
     g.career.cortex_plan_waits = false;

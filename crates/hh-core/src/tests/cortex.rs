@@ -1,11 +1,11 @@
 //! The Cortex (docs/rules/cortex.md): Insight from Introspect, the point curve, buying,
-//! removing and switching talents, Theorems, loadout setups, and what a retirement keeps
+//! removing and switching talents, Theorems, the Talents library (360), and what a retirement keeps
 //! and a fall wipes and passes down.
 
 use super::{f, set};
 use crate::action::Action;
 use crate::modules::{cortex, timeline};
-use crate::state::{CortexSetup, Entry};
+use crate::state::{CortexSetup, Entry, TalentSetup};
 use crate::GameState;
 
 /// The curve these tests count Insight on (a = 10, the baseline's before 290) and no unlock
@@ -22,6 +22,11 @@ fn open(r: &crate::Rules) -> GameState {
     let mut g = r.new_game(7);
     g.career.flags.insert(cortex::UNLOCK_FLAG.into());
     g
+}
+
+/// A saved talent setup named "build" (360: the Talents library).
+fn saved(setup: CortexSetup) -> TalentSetup {
+    TalentSetup { name: "build".into(), setup }
 }
 
 fn add(r: &crate::Rules, g: &mut GameState, node: &str, part: Option<u32>) -> Result<(), String> {
@@ -128,28 +133,91 @@ fn prerequisites_parts_removal_and_theorems() {
     assert!(!g.career.cortex.is_empty(), "every talent works until the retirement");
 }
 
+/// (360) The Talents library, apart from programs: save (no cap), rename, overwrite, delete,
+/// load as a free respec; programs never touch it, and a fall keeps it.
 #[test]
-fn a_loadout_holds_a_setup_with_free_respec() {
+fn the_talents_library_saves_renames_deletes_and_loads_with_free_respec() {
     let r = rules();
     let mut g = open(&r);
     set(&mut g, cortex::INSIGHT, "100");
-    r.apply(&mut g, &Action::SetProgram { program: 0, entries: vec![Entry::command("idle", 1)] }).unwrap();
-    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "a".into() }).unwrap();
     add(&r, &mut g, "serenity-cap", None).unwrap();
     add(&r, &mut g, "serenity-humanist", None).unwrap();
-    let saved = g.career.cortex.clone();
-    r.apply(&mut g, &Action::SaveCortex { loadout: 0 }).unwrap();
-    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: Some(0), name: "b".into() }).unwrap();
-    assert_eq!(g.career.library[0].cortex.as_ref(), Some(&saved), "saving the program over it keeps the setup");
-    assert_eq!(saved.order, ["serenity-cap", "serenity-humanist"], "in the order taken");
+    let held = g.career.cortex.clone();
+    let save = |g: &mut GameState, slot, name: &str| r.apply(g, &Action::SaveTalents { slot, name: name.into() });
+    save(&mut g, None, " a ").unwrap();
+    assert_eq!(g.career.talents[0].name, "a", "trimmed");
+    assert_eq!(g.career.talents[0].setup.ranks, held.ranks);
+    assert_eq!(g.career.talents[0].setup.order, ["serenity-cap", "serenity-humanist"], "in the order taken");
+    // Programs and talents apart: saving or loading a program touches no setup.
+    r.apply(&mut g, &Action::SetProgram { program: 0, entries: vec![Entry::command("idle", 1)] }).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "a".into() }).unwrap();
+    r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 1 }).unwrap();
+    assert_eq!(g.career.talents.len(), 1);
+    assert_eq!(g.career.cortex_auto, None, "loading a program loads no talents");
+    // Refusals change nothing.
+    let before = g.clone();
+    assert!(save(&mut g, None, "  ").is_err(), "a name is needed");
+    assert!(save(&mut g, Some(3), "x").is_err(), "no setup 4");
+    assert!(r.apply(&mut g, &Action::LoadTalents { setup: 3 }).is_err());
+    assert!(r.apply(&mut g, &Action::RenameTalents { setup: 0, name: "".into() }).is_err());
+    assert_eq!(g, before);
+    // No cap.
+    for k in 0..13 {
+        save(&mut g, None, &format!("more {k}")).unwrap();
+    }
+    assert_eq!(g.career.talents.len(), 14);
+    r.apply(&mut g, &Action::RenameTalents { setup: 0, name: "Serene".into() }).unwrap();
+    r.apply(&mut g, &Action::DeleteTalents { setup: 1 }).unwrap();
+    assert_eq!(g.career.talents[1].name, "more 1", "later setups move up");
+    // Load: a free respec into it.
     r.apply(&mut g, &Action::CortexRespec).unwrap();
     add(&r, &mut g, "logic-root", None).unwrap();
-    r.apply(&mut g, &Action::LoadCortex { loadout: 0 }).unwrap();
-    assert_eq!(cortex::target(&g).ranks, saved.ranks, "loading makes the setup the build");
-    assert_eq!(g.career.cortex_auto.as_deref(), Some(&saved.order[..]), "and its list the plan");
+    r.apply(&mut g, &Action::LoadTalents { setup: 0 }).unwrap();
+    assert_eq!(cortex::target(&g).ranks, held.ranks, "loading makes the setup the build");
+    assert_eq!(g.career.cortex_auto.as_deref(), Some(&held.order[..]), "and its list the plan");
+    assert!(cortex::following(&g, 0));
+    // Overwrite keeps the slot; the name is the one given.
+    save(&mut g, Some(1), "more 1").unwrap();
+    assert_eq!(g.career.talents[1].setup.order, held.order);
     // 290: never refused for too few points.
     set(&mut g, cortex::INSIGHT, "0");
-    assert!(r.apply(&mut g, &Action::LoadCortex { loadout: 0 }).is_ok());
+    assert!(r.apply(&mut g, &Action::LoadTalents { setup: 0 }).is_ok());
+    // A view row per setup, with its talent count.
+    let v = r.view(&g).cortex.unwrap();
+    let t = &*v.talents;
+    assert_eq!((t.len(), t[0].points), (13, 2));
+}
+
+/// (360) A save or library from before 360 kept setups in program slots: they carry over
+/// as talent setups named after the slot.
+#[test]
+fn setups_saved_in_program_slots_carry_over_named_after_the_slot() {
+    let r = rules();
+    let mut g = open(&r);
+    r.apply(&mut g, &Action::SetProgram { program: 0, entries: vec![Entry::command("idle", 1)] }).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Early".into() }).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Late".into() }).unwrap();
+    let setup = CortexSetup { order: vec!["logic-root".into()], ..Default::default() };
+    g.career.library[1].cortex = Some(setup.clone());
+    let old = GameState::from_json(&g.to_json()).unwrap();
+    assert_eq!(old.career.talents, vec![TalentSetup { name: "Late".into(), setup: setup.clone() }]);
+    assert!(old.career.library.iter().all(|l| l.cortex.is_none()), "moved, not copied");
+    // The browser's old copy of the same library, imported after: no second copy.
+    let mut again = old.clone();
+    r.apply(&mut again, &Action::ImportLibrary { library: g.career.library.clone() }).unwrap();
+    assert_eq!(again.career.talents, old.career.talents, "carried over once");
+    // The browser's copy of the Talents library goes back in whole (a new game).
+    let mut next = open(&r);
+    r.apply(&mut next, &Action::ImportTalents { talents: old.career.talents.clone() }).unwrap();
+    assert_eq!(next.career.talents, old.career.talents);
+    let blank = vec![TalentSetup { name: " ".into(), setup: CortexSetup::default() }];
+    assert!(r.apply(&mut next, &Action::ImportTalents { talents: blank }).is_err());
+    // A library imported from browser storage likewise.
+    let mut lib = g.career.library.clone();
+    lib[0].cortex = Some(setup);
+    let mut fresh = open(&r);
+    r.apply(&mut fresh, &Action::ImportLibrary { library: lib }).unwrap();
+    assert_eq!(fresh.career.talents.iter().map(|t| t.name.as_str()).collect::<Vec<_>>(), ["Early", "Late"]);
 }
 
 #[test]
@@ -326,15 +394,13 @@ fn a_setup_keeps_its_order() {
 fn a_loaded_list_fills_in_order_as_points_come() {
     let r = rules();
     let mut g = open(&r);
-    r.apply(&mut g, &Action::SetProgram { program: 0, entries: vec![Entry::command("idle", 1)] }).unwrap();
-    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "build".into() }).unwrap();
     // A list whose first entry needs the second: skipped, then taken once it can be.
-    g.career.library[0].cortex = Some(CortexSetup {
+    g.career.talents = vec![saved(CortexSetup {
         order: ["logic-rational", "logic-root", "logic-research", "logic-introspect#1"].map(String::from).to_vec(),
         ..Default::default()
-    });
+    })];
     set(&mut g, cortex::INSIGHT, "10");
-    r.apply(&mut g, &Action::LoadCortex { loadout: 0 }).unwrap();
+    r.apply(&mut g, &Action::LoadTalents { setup: 0 }).unwrap();
     assert_eq!(g.career.cortex.order, ["logic-root"], "one point: the first entry it can take");
     set(&mut g, cortex::INSIGHT, "21.5");
     r.advance(&mut g, 1);
@@ -354,8 +420,8 @@ fn a_loaded_list_fills_in_order_as_points_come() {
     r.advance(&mut g, 1);
     assert!(r.view(&g).cortex.unwrap().spendable);
     // Saving writes the whole list; a respec ends the auto-spending.
-    r.apply(&mut g, &Action::SaveCortex { loadout: 0 }).unwrap();
-    assert_eq!(g.career.library[0].cortex.as_ref().unwrap().order.len(), 4);
+    r.apply(&mut g, &Action::SaveTalents { slot: Some(0), name: "build".into() }).unwrap();
+    assert_eq!(g.career.talents[0].setup.order.len(), 4);
     r.apply(&mut g, &Action::CortexRespec).unwrap();
     assert_eq!(g.career.cortex_auto, None);
 }
@@ -366,11 +432,8 @@ fn a_loaded_list_fills_in_order_as_points_come() {
 fn the_plan_names_the_entry_the_next_point_takes() {
     let r = rules();
     let mut g = open(&r);
-    r.apply(&mut g, &Action::SetProgram { program: 0, entries: vec![Entry::command("idle", 1)] }).unwrap();
-    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "build".into() }).unwrap();
-    g.career.library[0].cortex =
-        Some(CortexSetup { order: ["logic-rational", "logic-root"].map(String::from).to_vec(), ..Default::default() });
-    r.apply(&mut g, &Action::LoadCortex { loadout: 0 }).unwrap();
+    g.career.talents = vec![saved(CortexSetup { order: ["logic-rational", "logic-root"].map(String::from).to_vec(), ..Default::default() })];
+    r.apply(&mut g, &Action::LoadTalents { setup: 0 }).unwrap();
     let auto = r.view(&g).cortex.unwrap().auto.unwrap();
     assert_eq!(auto.waiting, 2);
     assert_eq!(auto.next, Some(cortex::talent_name("logic-root")), "not the entry that needs it");
@@ -386,14 +449,12 @@ fn the_plan_names_the_entry_the_next_point_takes() {
 fn a_hand_take_appends_to_the_loaded_list() {
     let r = rules();
     let mut g = open(&r);
-    r.apply(&mut g, &Action::SetProgram { program: 0, entries: vec![Entry::command("idle", 1)] }).unwrap();
-    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "build".into() }).unwrap();
-    g.career.library[0].cortex = Some(CortexSetup {
+    g.career.talents = vec![saved(CortexSetup {
         order: ["logic-root", "logic-rational", "logic-research"].map(String::from).to_vec(),
         ..Default::default()
-    });
+    })];
     set(&mut g, cortex::INSIGHT, "10");
-    r.apply(&mut g, &Action::LoadCortex { loadout: 0 }).unwrap();
+    r.apply(&mut g, &Action::LoadTalents { setup: 0 }).unwrap();
     set(&mut g, cortex::INSIGHT, "21.5");
     add(&r, &mut g, "logistics-head", None).unwrap();
     let list = |g: &GameState| g.career.cortex_auto.clone().unwrap();
@@ -413,11 +474,8 @@ fn loading_a_different_build_swaps_at_the_retirement() {
     let mut g = open(&r);
     set(&mut g, cortex::INSIGHT, "10");
     add(&r, &mut g, "logistics-head", None).unwrap();
-    r.apply(&mut g, &Action::SetProgram { program: 0, entries: vec![Entry::command("idle", 1)] }).unwrap();
-    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "b".into() }).unwrap();
-    g.career.library[0].cortex =
-        Some(CortexSetup { order: vec!["logic-root".into(), "logic-rational".into()], ..Default::default() });
-    r.apply(&mut g, &Action::LoadCortex { loadout: 0 }).unwrap();
+    g.career.talents = vec![saved(CortexSetup { order: vec!["logic-root".into(), "logic-rational".into()], ..Default::default() })];
+    r.apply(&mut g, &Action::LoadTalents { setup: 0 }).unwrap();
     assert_eq!(g.career.cortex.order, ["logistics-head"], "no point free now: the swap waits");
     assert_eq!(cortex::target(&g).order, ["logic-root"]);
     retire(&r, &mut g);

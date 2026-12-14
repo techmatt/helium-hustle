@@ -452,14 +452,6 @@ pub fn loadout_named(g: &GameState, name: Option<&str>) -> Option<u32> {
     g.career.library.iter().position(|l| l.name == name).map(|i| i as u32)
 }
 
-/// The saved program `load cortex` loads for `name`: the first of that name with a Cortex
-/// setup (names may repeat), else the first of that name.
-pub fn setup_named(g: &GameState, name: Option<&str>) -> Option<u32> {
-    let trimmed = name?.trim();
-    let with_setup = g.career.library.iter().position(|l| l.name == trimmed && l.cortex.is_some());
-    with_setup.map(|i| i as u32).or_else(|| loadout_named(g, name))
-}
-
 /// Tab `tab` already holds exactly saved program `at`'s lines (293: `load` is then done,
 /// the pointer left alone).
 pub fn holds_loadout(g: &GameState, at: u32, tab: u32) -> bool {
@@ -569,8 +561,9 @@ fn act(
             }
             ok(crate::modules::earth_tech::set_funnel(r, g, n))
         }
-        Verb::LoadCortex => {
-            let Some(at) = setup_named(g, target) else {
+        // 360: a saved talent setup by name; refused before the Cortex opens.
+        Verb::LoadTalents => {
+            let Some(at) = crate::modules::cortex::setup_named(g, target) else {
                 return LineOutcome::Failed;
             };
             if crate::modules::cortex::following(g, at) {
@@ -614,10 +607,12 @@ fn act(
                 return LineOutcome::Failed;
             };
             let now = g.run.programs.get(t as usize).map_or(0, |p| p.processors);
+            // Every processor not on another program (360: never taken from one).
+            let spare = capacity(g).saturating_sub(assigned(g) - now);
             let n = match amount {
-                Some(Amount::N(k)) => k,
-                // Every processor not on another program.
-                _ => capacity(g).saturating_sub(assigned(g) - now),
+                // 360: up to N, as many as are spare.
+                Some(Amount::N(k)) => k.min(spare),
+                _ => spare,
             };
             if n == now {
                 return LineOutcome::Done;

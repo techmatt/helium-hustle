@@ -195,7 +195,14 @@ fn load_program_and_assign_processors_reach_other_tabs() {
     assert_eq!(run_one(&r, &mut g, act(Verb::AssignProcessors, None, Some(2), Some(Amount::All))), O::Ran);
     assert_eq!(g.run.programs[2].processors, free, "all: every processor not on another program");
     assert_eq!(run_one(&r, &mut g, act(Verb::AssignProcessors, None, Some(2), Some(Amount::All))), O::Done);
-    assert_eq!(run_one(&r, &mut g, act(Verb::AssignProcessors, None, Some(2), Some(Amount::N(99)))), O::Failed);
+    // 360: up to N with spare processors only, never taken from another program.
+    let others = programs::assigned(&g) - g.run.programs[2].processors;
+    assert_eq!(run_one(&r, &mut g, act(Verb::AssignProcessors, None, Some(2), Some(Amount::N(99)))), O::Done, "all spare already");
+    assert_eq!(programs::assigned(&g) - g.run.programs[2].processors, others, "none taken from the others");
+    assert_eq!(run_one(&r, &mut g, act(Verb::AssignProcessors, None, Some(2), Some(Amount::N(1)))), O::Ran);
+    assert_eq!(g.run.programs[2].processors, 1);
+    assert_eq!(run_one(&r, &mut g, act(Verb::AssignProcessors, None, Some(2), Some(Amount::N(99)))), O::Ran);
+    assert_eq!(g.run.programs[2].processors, free, "as many as are spare");
     // Loading into its own tab: the new lines start at the top.
     put(&r, &mut g, vec![act(Verb::LoadProgram, Some("Idle"), Some(0), None)]).unwrap();
     r.advance(&mut g, 1);
@@ -238,7 +245,7 @@ fn set_program_refuses_act_lines_with_the_wrong_slots() {
         act(Verb::SendScience, None, None, Some(Amount::N(7))),
         act(Verb::SendScience, None, None, Some(Amount::N(110))),
         act(Verb::SendScience, None, None, Some(Amount::All)),
-        act(Verb::LoadCortex, Some(" "), None, None),
+        act(Verb::LoadTalents, Some(" "), None, None),
         act(Verb::Research, None, None, None),
         act(Verb::SetPads, Some("he3"), None, None),
         act(Verb::SetPads, Some("he3"), None, Some(Amount::All)),
@@ -365,7 +372,8 @@ fn a_quoted_load_line_loads_a_saved_program_named_with_a_comma() {
     r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: name.into() }).unwrap();
     let op = parse_op("load \"Program A, run 1\" into program C").unwrap();
     assert_eq!(Entry::new(op.clone()), act(Verb::LoadProgram, Some(name), Some(2), None));
-    assert_eq!(op_text(&op), "load \"Program A, run 1\" into program C");
+    assert_eq!(op_text(&op), "load \"Program A, run 1\" into C", "360: the tab by its letter");
+    assert_eq!(parse_op("load \"Program A, run 1\" into C"), Ok(op.clone()));
     assert_eq!(parse_op("load Program A, run 1 into program C"), Ok(op.clone()), "unquoted, as before");
     assert_eq!(run_one(&r, &mut g, Entry::new(op)), O::Ran);
     assert_eq!(g.run.programs[2].entries, vec![Entry::command("idle", 2)]);

@@ -22,8 +22,8 @@ fn loadout_mut(g: &mut GameState, loadout: u32) -> Result<&mut Loadout, String> 
     g.career.library.get_mut(loadout as usize).ok_or_else(|| format!("Loadout {}: there are {n}", loadout + 1))
 }
 
-/// Saves a program's lines to the library: a new slot (`slot` `None`, while
-/// fewer than `library_slots` are held) or over an existing one.
+/// Saves a program's lines to the library: a new slot (`slot` `None`; 360: the library has
+/// no cap) or over an existing one.
 pub fn save_loadout(r: &Rules, g: &mut GameState, program: u32, slot: Option<u32>, name: &str) -> Result<(), String> {
     let name = loadout_name(r, name)?;
     let entries = g
@@ -37,13 +37,7 @@ pub fn save_loadout(r: &Rules, g: &mut GameState, program: u32, slot: Option<u32
     }
     let variables = super::variables::named_in(g, &entries);
     match slot {
-        None => {
-            if g.career.library.len() >= r.p.programs.library_slots {
-                return Err(format!("The library is full ({} loadouts)", r.p.programs.library_slots));
-            }
-            g.career.library.push(Loadout { name, entries, cortex: None, variables });
-        }
-        // Saving over a slot keeps its Cortex setup (`save_cortex` writes that).
+        None => g.career.library.push(Loadout { name, entries, cortex: None, variables }),
         Some(i) => {
             let l = loadout_mut(g, i)?;
             l.name = name;
@@ -83,18 +77,17 @@ pub fn delete_loadout(g: &mut GameState, loadout: u32) -> Result<(), String> {
 }
 
 /// Replaces the whole library with `library` (344: the web client's copy kept outside the
-/// save, so it carries across games). Each name is checked as a save's; at most
-/// `library_slots`. The startup mark stays on its slot while that slot is still held.
+/// save, so it carries across games). Each name is checked as a save's. The startup mark
+/// stays on its slot while that slot is still held. A Cortex setup a library from before
+/// 360 kept with a program joins the Talents library (`cortex::adopt_legacy`).
 pub fn import_library(r: &Rules, g: &mut GameState, library: &[Loadout]) -> Result<(), String> {
-    if library.len() > r.p.programs.library_slots {
-        return Err(format!("The library is full ({} loadouts)", r.p.programs.library_slots));
-    }
     let mut kept = Vec::with_capacity(library.len());
     for l in library {
         kept.push(Loadout { name: loadout_name(r, &l.name)?, ..l.clone() });
     }
     g.career.startup = g.career.startup.filter(|&s| (s as usize) < kept.len());
     g.career.library = kept;
+    crate::modules::cortex::adopt_legacy(g);
     Ok(())
 }
 

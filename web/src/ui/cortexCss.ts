@@ -69,7 +69,6 @@ export const CSS = `
 .cx-btn { background: var(--cx-btn-bg); color: var(--cx-text); border: 1px solid var(--cx-btn-line); border-radius: 3px; padding: 1px 8px; font-size: 12px; cursor: pointer; }
 .cx-btn:hover { border-color: var(--cx-accent); }
 .cx-danger { color: var(--cx-danger); }
-.cx-gates { display: flex; gap: 10px; align-items: center; margin-left: auto; font-size: 12px; }
 .cx-track { display: inline-block; width: 60px; height: 6px; background: var(--cx-track); border-radius: 3px; vertical-align: middle; overflow: hidden; }
 .cx-fill { display: block; height: 100%; background: var(--cx-accent); }
 /* The Theorem case on the left, the wheel on the right. The vignette darkens toward the edges,
@@ -240,6 +239,14 @@ export const CSS = `
    wheel's core (the middle of .cx-main) by auto margins, which fall to zero when it overflows,
    so a short window top-aligns it instead of clipping both ends. */
 .cx-side { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 20px 4px 20px 30px; }
+/* The Talents library (360): the Library panel's rows, above the Theorem case, scrolling. */
+.cx-talents { flex: 0 0 auto; margin: 0 0 18px; font-size: 12px; }
+.cx-talents-title { margin: 0 0 3px; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--cx-strong); }
+.cx-talents input { background: var(--cx-btn-bg); color: var(--cx-text); border: 1px solid var(--cx-btn-line); border-radius: 3px; padding: 1px 4px; font-size: 12px; }
+.cx-talents .cx-btn[disabled] { opacity: 0.5; cursor: default; }
+.cx-talents-list { max-height: 9.5em; }
+.cx-talents-list li { border-top-color: var(--cx-bar-line); }
+.cx-talents-empty { margin: 4px 0 0; }
 .cx-case { position: relative; display: flex; flex-direction: column; min-height: 0; margin: auto 0; padding: 0 9px 9px;
   background: var(--cx-case-frame); border: 1px solid var(--cx-case-line); border-radius: 7px;
   box-shadow: inset 0 1px 0 var(--cx-case-hi), 0 8px 26px var(--cx-case-shadow); }

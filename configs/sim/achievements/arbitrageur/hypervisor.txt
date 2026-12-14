@@ -9,7 +9,7 @@
 # - Focus is Aerospace, the freight track: Lava-Tube Vault (row 1), Mass Driver (row 2),
 #   Momentum Tether (row 3, half a launch's propellant).
 @cortex logic-root, logistics-head, serenity-cap, rhetoric-income, rhetoric-prices, logistics-steady, vigilance-nationalist, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-cloud, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
-load cortex hypervisor
+load talents "hypervisor"
 focus aerospace
 load earn into 2
 load ship into 3

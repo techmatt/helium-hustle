@@ -20,6 +20,7 @@ import { LOOP, SECTOR_DEFS, type Spec } from './cortexLayout';
 import { CSS } from './cortexCss';
 import { BEZEL_IN, BEZEL_OUT, CORONA, CORONA_IN, FIELD, SPAN, TICKS, at, f1, pt, rad } from './cortexDecor';
 import { tip } from './helpText';
+import { TalentsLibrary } from './TalentsLibrary';
 import { Diamond } from './icons';
 
 // ---- the drawing, in SVG units around the core at (0, 0) ----
@@ -334,9 +335,6 @@ export const cortexTakeover: Takeover = {
   render: (s) => <Cortex s={s} />,
 };
 
-/** Debug grants of Insight (a cheat: shown only while Cheats are on). */
-const GRANTS = [100, 1_000, 10_000];
-
 type Hover = { id: string; part: number | null };
 /** A hovered locked node's prerequisite: at full rank, or still missing. */
 type Need = 'have' | 'miss';
@@ -356,7 +354,6 @@ function Cortex({ s }: { s: Store }) {
   const [refusalAt, setRefusalAt] = useState<{ id: string; text: string; run: string } | null>(null);
   const refusal = refusalAt?.run === runKey ? refusalAt : null;
   const setRefusal = (r: { id: string; text: string } | null) => setRefusalAt(r && { ...r, run: runKey });
-  const [slot, setSlot] = useState(0);
   const [, setTick] = useState(0);
   const treeRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
@@ -435,16 +432,6 @@ function Cortex({ s }: { s: Store }) {
   };
   const respec = () => {
     if (act({ type: 'cortex_respec' })) say('Respec queued: every talent point and Axiom comes back at your next retirement, free');
-  };
-  const setups = cx.loadouts;
-  const pickSlot = setups.find((l) => l.loadout === slot) ?? setups[0] ?? null;
-  const saveSetup = () => {
-    if (pickSlot && act({ type: 'save_cortex', loadout: pickSlot.loadout })) say(`Saved this setup into ${pickSlot.name}`);
-  };
-  const loadSetup = () => {
-    if (!pickSlot?.has_setup) return;
-    if (pickSlot.blocked) return say(`Can’t load: ${pickSlot.blocked}`);
-    if (act(pickSlot.load)) say(`Loaded ${pickSlot.name}: its talents are taken in order as points come (a swap waits for your next retirement)`);
   };
   const enter = (id: string, part: number | null) => {
     if (refusal && refusal.id !== id) setRefusal(null);
@@ -537,7 +524,7 @@ function Cortex({ s }: { s: Store }) {
           <span
             class="cx-queued"
             data-testid="cortex-plan"
-            {...tip('A loaded loadout is the plan: each new talent point goes to its next talent that can be taken, in its saved order. Respec ends it.')}
+            {...tip('A loaded talent setup is the plan: each new talent point goes to its next talent that can be taken, in its saved order. Respec ends it.')}
           >
             Plan: <b>{cx.auto.waiting}</b> <span class="cx-dim">to take</span>
             {cx.auto.next ? (
@@ -583,50 +570,9 @@ function Cortex({ s }: { s: Store }) {
           )}
         </span>
         <span class="cx-actions">
-          {s.cheatsEnabled &&
-            GRANTS.map((g) => (
-              <button type="button" key={g} id={`cortex-grant-${g}`} class="cx-btn" {...tip('Cheat: grant Insight')} onClick={() => act({ type: 'cheat', cheat: { kind: 'grant', resource: 'insight', amount: `${g}` } })}>
-                +{fmt(g)}
-              </button>
-            ))}
           <button type="button" id="cortex-respec" class="cx-btn cx-danger" onClick={respec}>
             Respec
           </button>
-        </span>
-        <span class="cx-gates" data-testid="cortex-loadouts">
-          <span class="cx-dim">Loadout:</span>
-          {setups.length === 0 ? (
-            <span class="cx-dim">save a program as a loadout first (its Save, beside the program tabs)</span>
-          ) : (
-            <>
-              <select id="cortex-slot" value={pickSlot?.loadout ?? 0} onChange={(e) => setSlot(Number((e.target as HTMLSelectElement).value))}>
-                {setups.map((l) => (
-                  <option key={l.loadout} value={l.loadout}>
-                    {l.name}
-                    {l.has_setup ? ` (${l.points} talents)` : ''}
-                  </option>
-                ))}
-              </select>
-              <button type="button" id="cortex-save" class="cx-btn" onClick={saveSetup} {...tip('Saves this Cortex setup into the loadout')}>
-                Save setup
-              </button>
-              <button
-                type="button"
-                id="cortex-load"
-                class="cx-btn"
-                onClick={loadSetup}
-                aria-disabled={!pickSlot?.has_setup || !!pickSlot?.blocked}
-                {...tip(
-                  !pickSlot?.has_setup
-                    ? 'No setup saved in this loadout'
-                    : (pickSlot.blocked ??
-                      'Takes its talents in their saved order with the points you have, then each new point goes to the next it can take; a removal waits for your next retirement')
-                )}
-              >
-                Load setup
-              </button>
-            </>
-          )}
         </span>
       </div>
       <div class="cx-main">
@@ -808,6 +754,7 @@ function Cortex({ s }: { s: Store }) {
           </p>
         </div>
         <aside class="cx-side">
+          <TalentsLibrary cx={cx} nameMax={s.view.loadout_name_max} say={say} />
           {/* A brass display case: a frame with corner studs, a title plate on its top edge, and
               the plaques in a recessed well. */}
           <div class="cx-case" data-testid="cortex-theorems">

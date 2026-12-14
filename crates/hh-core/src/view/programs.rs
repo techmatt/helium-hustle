@@ -499,7 +499,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         out.push(v(Verb::Fund, "Fund", Some(open), false, false, "n_or_all"));
     }
     // 293: the Mass Driver's good, once it is unlocked; Bootstrap's lines once it is built
-    // (focus, pick and send science while a timeline runs; load cortex once the Cortex opens).
+    // (focus, pick and send science while a timeline runs).
     let c = crate::content::content();
     if c.building(shipments::MASS_DRIVER).is_some_and(|b| economy::unlocked(g, b)) {
         let traded: Vec<Choice> = g
@@ -533,15 +533,16 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
     if crate::modules::attention::atlas::rate_blocker(g).is_none() {
         out.push(v(Verb::PayAtlas, "Pay ATLAS", None, false, false, "percent"));
     }
-    // `load cortex` needs no timeline: the Cortex open, a saved program with a setup.
-    if programs::bootstrap_open(g) && crate::modules::cortex::unlocked(g) {
+    // 360: `load talents`, a Metaprogramming line, once the Cortex is open: each saved
+    // talent setup's name.
+    if crate::modules::cortex::unlocked(g) {
         let mut setups: Vec<Choice> = Vec::new();
-        for l in g.career.library.iter().filter(|l| l.cortex.is_some()) {
-            if !setups.iter().any(|c| c.value == l.name) {
-                setups.push(Choice { value: l.name.clone(), label: l.name.clone() });
+        for t in &g.career.talents {
+            if !setups.iter().any(|c| c.value == t.name) {
+                setups.push(Choice { value: t.name.clone(), label: t.name.clone() });
             }
         }
-        out.push(v(Verb::LoadCortex, "Load cortex", Some(setups), false, false, "none"));
+        out.push(v(Verb::LoadTalents, "Load talents", Some(setups), false, false, "none"));
     }
     out
 }

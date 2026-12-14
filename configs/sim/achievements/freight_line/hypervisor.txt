@@ -7,7 +7,7 @@
 # comes before the earner, whose Introspect would take every unit. The Cortex setup is
 # Endless Run's: Serenity right after the processors and the run-start goods.
 @cortex logic-root, logistics-head, serenity-cap, serenity-humanist, serenity-sleep#0, logistics-steady, rhetoric-income, serenity-dream, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-science
-load cortex hypervisor
+load talents "hypervisor"
 focus industry
 load ship into 2
 load earn into 3

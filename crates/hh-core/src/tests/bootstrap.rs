@@ -1,5 +1,5 @@
 //! Bootstrap (293, Matt's rulings of 2026-12-07): Fringe row 4's `forever` project (295), the
-//! lines it opens (`focus`, `pick`, `send science`, `load cortex`, the run number and
+//! lines it opens (`focus`, `pick`, `send science`, the run number and
 //! timeline readings, `%`), the startup program, the loop-safe verbs (`run`, `load`), the
 //! Cheats-on programming unlocks and an old save's removed lines.
 
@@ -84,9 +84,10 @@ fn a_bootstrap_program_does_each_job_once_then_is_done_while_it_loops() {
     g.career.library.push(Loadout {
         name: "Late".into(),
         entries: saved.clone(),
-        cortex: Some(setup),
+        cortex: None,
         variables: Default::default(),
     });
+    g.career.talents.push(crate::state::TalentSetup { name: "Late".into(), setup });
     // The row the pick names, reached; an open track to focus.
     cheat(&r, &mut g, Cheat::EarthTechRow { upgrade: "fringe_first".into() });
     let track = crate::content::content()
@@ -103,7 +104,7 @@ fn a_bootstrap_program_does_each_job_once_then_is_done_while_it_loops() {
         act(Verb::Focus, Some(&track), None, None).indent(),
         act(Verb::Pick, Some("fringe_dividends"), None, None).indent(),
         act(Verb::SendScience, None, None, Some(Amount::N(30))).indent(),
-        act(Verb::LoadCortex, Some("Late"), None, None).indent(),
+        act(Verb::LoadTalents, Some("Late"), None, None).indent(),
     ];
     // It reads back from its text, every line open.
     let text = crate::program_text::to_text(&lines);
@@ -263,13 +264,14 @@ fn equals_and_remainders_read_and_check() {
     assert!(r.apply(&mut g, &Action::SetProgram { program: 0, entries: vec![e] }).is_err(), "% 0");
 }
 
-/// `load cortex` reads first, unless the line reads whole as `load <name> into <tab>` (a
-/// saved program named "cortex ..."); a bare `load cortex` says what it wants. A typed `-`
-/// matches a part name's minus sign.
+/// `load talents` (360; 293's `load cortex` still reads) reads first, unless the line reads
+/// whole as `load <name> into <tab>` (a saved program named "cortex ..."); a bare `load
+/// talents` says what it wants. A typed `-` matches a part name's minus sign.
 #[test]
-fn load_cortex_and_pick_read_as_a_player_types_them() {
+fn load_talents_and_pick_read_as_a_player_types_them() {
     let parse = crate::program_text::parse_op;
-    let cortex = |name: &str| Op::Act { verb: Verb::LoadCortex, target: Some(name.into()), tab: None, amount: None };
+    let cortex = |name: &str| Op::Act { verb: Verb::LoadTalents, target: Some(name.into()), tab: None, amount: None };
+    assert_eq!(parse("load talents \"Late Game\"").unwrap(), cortex("Late Game"));
     assert_eq!(parse("load cortex Late Game").unwrap(), cortex("Late Game"));
     assert_eq!(parse("load cortex Into the Night").unwrap(), cortex("Into the Night"));
     assert_eq!(parse("load cortex A into the B side").unwrap(), cortex("A into the B side"));
@@ -277,30 +279,33 @@ fn load_cortex_and_pick_read_as_a_player_types_them() {
         parse("load cortex notes into program B").unwrap(),
         Op::Act { verb: Verb::LoadProgram, target: Some("cortex notes".into()), tab: Some(1), amount: None },
     );
-    assert_eq!(parse("load cortex").unwrap_err(), "load cortex <saved program>");
+    assert_eq!(parse("load talents").unwrap_err(), "load talents \"<setup>\"");
     let r = rules();
     let g = booted(&r);
     let parsed = crate::program_text::parse(&r, &g, "pick Fund -10%\n");
     assert_eq!(parsed.entries, vec![act(Verb::Pick, Some("meditation_fund_discount"), None, None)]);
 }
 
-/// `load cortex` takes the first saved program of its name that has a Cortex setup (names
-/// may repeat).
+/// (360) `load talents "<name>"` loads the Talents library's setup of that name, as its Load
+/// button does; refused before the Cortex opens or with no such setup. Bootstrap not needed.
 #[test]
-fn load_cortex_finds_the_named_program_with_a_setup() {
+fn load_talents_loads_the_named_setup_and_is_refused_without_one() {
     let r = rules();
-    let mut g = booted(&r);
-    let saved = |cortex| crate::state::Loadout {
-        name: "Main".into(),
-        entries: vec![Entry::command("idle", 1)],
-        cortex,
-        variables: Default::default(),
+    let mut g = super::logic_open(&r);
+    let setup = CortexSetup { order: vec!["serenity-cap".into()], ..CortexSetup::default() };
+    g.career.talents = vec![crate::state::TalentSetup { name: "Main".into(), setup }];
+    let run = |g: &mut GameState, name: &str| {
+        let lines = vec![act(Verb::LoadTalents, Some(name), None, None)];
+        r.apply(g, &Action::SetProgram { program: 0, entries: lines }).unwrap();
+        g.run.programs[0].processors = 1;
+        r.advance(g, 1);
+        super::outcomes(g)[0]
     };
-    g.career.library = vec![saved(None), saved(Some(Default::default()))];
+    assert_eq!(run(&mut g.clone(), "Main"), Some(O::Failed), "the Cortex isn't open yet");
     g.career.flags.insert(crate::modules::cortex::UNLOCK_FLAG.into());
-    let lines = vec![act(Verb::LoadCortex, Some("Main"), None, None)];
-    r.apply(&mut g, &Action::SetProgram { program: 0, entries: lines }).unwrap();
-    g.run.programs[0].processors = 1;
-    r.advance(&mut g, 1);
-    assert_ne!(super::outcomes(&g)[0], Some(O::Failed), "slot 1's setup, not slot 0's none");
+    assert_eq!(run(&mut g.clone(), "Other"), Some(O::Failed), "no such setup");
+    let mut h = g.clone();
+    assert_eq!(run(&mut h, "Main"), Some(O::Ran));
+    assert!(crate::modules::cortex::following(&h, 0), "the setup is the plan");
+    assert_eq!(h.career.cortex.rank("serenity-cap"), 1, "taken with the free point");
 }

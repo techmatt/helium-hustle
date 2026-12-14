@@ -87,13 +87,7 @@ pub static DEF: ModuleDef = ModuleDef {
                 Some(("0", "1000")),
                 "working processors that first open every line but plain commands (a career first)",
             ),
-            param(
-                "library_slots",
-                K::Int,
-                Some(("0", "1000")),
-                "saved programs the loadout library holds (career state)",
-            ),
-            param("loadout_name_max", K::Int, Some(("1", "1000")), "most characters in a loadout's name"),
+            param("loadout_name_max", K::Int, Some(("1", "1000")), "most characters in a saved program's or talent setup's name"),
             param(
                 "fund_verb",
                 K::Int,
@@ -120,7 +114,6 @@ pub struct Params {
     pub max_entries: usize,
     pub overclock_base_cap: Fx,
     pub logic_unlock_processors: u32,
-    pub library_slots: usize,
     pub loadout_name_max: usize,
     pub fund_verb: bool,
     pub line_text_max: usize,
@@ -136,7 +129,6 @@ impl Params {
             max_entries: mc.int("max_entries") as usize,
             overclock_base_cap: mc.fx("overclock_base_cap"),
             logic_unlock_processors: mc.int("logic_unlock_processors") as u32,
-            library_slots: mc.int("library_slots") as usize,
             loadout_name_max: mc.int("loadout_name_max") as usize,
             fund_verb: mc.int("fund_verb") == 1,
             line_text_max: mc.int("line_text_max") as usize,
@@ -639,7 +631,7 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
             .building(super::shipments::MASS_DRIVER)
             .filter(|b| !super::economy::unlocked(g, b))
             .map(|b| format!("{} isn't unlocked this run", b.name)),
-        Op::Act { verb: Verb::Focus | Verb::Pick | Verb::SendScience | Verb::LoadCortex, .. } => {
+        Op::Act { verb: Verb::Focus | Verb::Pick | Verb::SendScience, .. } => {
             (!bootstrap_open(g)).then(|| BOOTSTRAP_LOCKED.to_string())
         }
         Op::Act { verb: Verb::Fund, target, .. } => {
@@ -696,7 +688,7 @@ fn check_act(
         Verb::Focus => (target.is_some_and(|t| c.earth_tech_track(t).is_some()), false, Takes::No),
         Verb::Pick => (target.is_some_and(|p| matches!(c.earth_tech_any(p), Some((_, Some(_))))), false, Takes::No),
         Verb::SendScience => (target.is_none(), false, Takes::Required),
-        Verb::LoadCortex => (target.is_some_and(|s| !s.trim().is_empty()), false, Takes::No),
+        Verb::LoadTalents => (target.is_some_and(|s| !s.trim().is_empty()), false, Takes::No),
         Verb::Research => (target.is_some_and(|i| i == CHEAPEST || c.research_item(i).is_some()), false, Takes::No),
         Verb::LoadProgram => (target.is_some_and(|s| !s.trim().is_empty()), true, Takes::No),
         Verb::AssignProcessors => (target.is_none(), true, Takes::Required),
@@ -783,13 +775,13 @@ pub fn verb_words(verb: Verb) -> String {
         Verb::SetMassDriver => "set mass driver".to_string(),
         Verb::SetGameSpeed => "set game speed".to_string(),
         Verb::LoadProgram => "load".to_string(),
+        Verb::LoadTalents => "load talents".to_string(),
         _ => serde_json::to_value(verb).ok().and_then(|v| v.as_str().map(|s| s.replace('_', " "))).unwrap_or_default(),
     }
 }
 
 /// The career flag Bootstrap's project sets (293): it opens `focus`, `pick`, `send
-/// science`, `load cortex`, the run number and timeline readings, `%` and the startup
-/// program.
+/// science`, the run number and timeline readings, `%` and the startup program.
 pub const BOOTSTRAP_FLAG: &str = "bootstrap";
 
 /// Why an `if`, `else` or `while` line waits (322: "if isn't open yet" read on all three).

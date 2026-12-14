@@ -89,7 +89,7 @@ fn every_verb_round_trips() {
         act(Verb::Focus, Some("fringe"), None, None),
         act(Verb::Pick, Some("fringe_dividends"), None, None),
         act(Verb::SendScience, None, None, Some(Amount::N(30))),
-        act(Verb::LoadCortex, Some("Late Game"), None, None),
+        act(Verb::LoadTalents, Some("Late Game"), None, None),
         act(Verb::Research, Some("process_telemetry"), None, None),
         act(Verb::LoadProgram, Some("My Builder 2"), Some(1), None),
         act(Verb::AssignProcessors, None, Some(0), Some(Amount::N(0))),
@@ -402,7 +402,7 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
         }
     }
     let flow = &groups.last().unwrap().items;
-    let ifs = flow.iter().find(|i| i.label == "if <reading> <comparison> N [and | or …]").unwrap();
+    let ifs = flow.iter().find(|i| i.label == "if <reading> <comparison> N").unwrap();
     assert!(ifs.choices.iter().any(|i| i.text == "if energy > 0%"), "{ifs:?}");
     assert!(ifs.choices.iter().any(|i| i.text == "if credits > 0"), "{ifs:?}");
     assert!(flow.iter().all(|i| i.text != "else"), "no else at the top of an empty program");
@@ -423,7 +423,9 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
         "no 50x before Accelerated Scheduling"
     );
     assert_eq!(speed.text, "set game speed 10x");
-    assert!(meta.items.iter().any(|i| i.label == "assign processors program <tab> <N | all>"), "{meta:?}");
+    // 360: `assign processors A 2`, the tab by its letter; the label says spare.
+    let assign = meta.items.iter().find(|i| i.label == "assign spare processors <tab> <N | all>").expect("assign");
+    assert!(assign.text.starts_with("assign processors A "), "{meta:?}");
     // `else` fits below an `if` or its body, never below a plain line or a second time.
     let text = "if credits > 0\n  idle\nidle\nif energy > 0%\nelse\n  idle";
     // On the `if` line it would take the body: only at the body's end.
