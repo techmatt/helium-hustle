@@ -33,7 +33,7 @@ const TRACKED_PROJECTS: [&str; 6] =
     ["artificial_cognition", "power_exchange", "ai_consciousness", "research_archive", "aegis", "deep_space_telescope"];
 
 pub const USAGE: &str = "\
-  hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|expert] [--ideology AXIS|none] [--spec SPEC]
+  hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|strong|expert] [--ideology AXIS|none] [--spec SPEC]
                    [--max-ticks T] [--config F] [--json] [--earth-tech PERCENT,PG[,TRACK+TRACK]] [--knobs k=v,...]
                                                    a career from a new game through N timelines (default 3): each fall's
                                                    calendar, runs, credits, investment, arrival battle and the records after;

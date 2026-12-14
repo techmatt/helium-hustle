@@ -5,14 +5,19 @@ split from [sim.md](sim.md) (188).
 
 - **Two players (Matt, 2026-12-03; 221).** The **generalist** is the default everywhere a
   player is used: the skilled tier (casual and medium stay the same player at sparser
-  looks: `MEDIUM_GAP` 15 days, `CASUAL_GAP` 110), the live autoplay, `gameAtQuest`, the
+  looks: `MEDIUM_GAP` 15 days, `CASUAL_GAP` 110), the live autoplay (`strong` by default since
+  354, below), `gameAtQuest`, the
   checkpoints, and sizing or pacing reads. The **expert** is the search-then-play player
   (below), kept intact and run only when Matt asks. Its stored strategies leave routine
   work: no stale marks or warnings in reports, no regenerating after rules changes.
   The debug autopilot's drivers (Accelerate) stay the expert's: they chase side content and
   later acts the generalist does not play. *Defaults (221, open):* "expert" is the live
-  the autoplayer's fourth Player choice, last and
-  never the default; the judge's tiers are the generalist too. The hands-off measure's
+  autoplayer's last Player choice and
+  never the default; the judge's tiers are the generalist too. *(default, 354)* The live
+  autoplay's default Player is `strong`: the generalist as skilled plus the knobs that read
+  better from a new game (`agents::STRONG_KNOBS`; `table_hold`, Act 2's main quests sooner on
+  paired seeds), kept out of skilled so the checkpoints and the reads sized on skilled keep
+  their player. The hands-off measure's
   pre-`if` player stays the expert at medium's looks: on the generalist its loadout's run 2
   never researches (under the multi-run Act 1 of 221 it needed the Blueprint Archive the
   expert finished in run 1; since 288 the Archive is an Act 2 project and the loadout buys

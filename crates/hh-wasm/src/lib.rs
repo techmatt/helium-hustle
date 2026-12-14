@@ -431,7 +431,7 @@ pub struct Autoplayer {
 
 #[wasm_bindgen]
 impl Autoplayer {
-    /// `player`: `casual`, `medium`, `skilled` or `expert`; `ideology`: `none` or an axis.
+    /// `player`: `casual`, `medium`, `skilled`, `strong` or `expert`; `ideology`: `none` or an axis.
     #[wasm_bindgen(constructor)]
     pub fn new(state_json: &str, player: &str, ideology: &str) -> Result<Autoplayer, JsValue> {
         let (_, g) = load(state_json)?;

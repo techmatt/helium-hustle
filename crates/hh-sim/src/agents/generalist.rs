@@ -102,6 +102,7 @@ pub const KNOBS: &[&str] = &[
     "stale_days",
     "patience",
     "payback",
+    "table_hold",
     "fund_share",
     "tool_at",
     "tool_procs",
@@ -212,6 +213,10 @@ pub struct Generalist {
     stale_days: u64,
     patience: u64,
     payback: u64,
+    /// The table's project (the Blueprint Archive) holds back the target's credits and the
+    /// next research's science like any other project (`table_hold=1`, 354, the strong tier's;
+    /// 0, the default: it takes them all). Strategy, not a rule.
+    table_hold: bool,
     fund_share: i64,
     /// Boredom, in percent of its cap, from which the axis's tool command runs.
     tool_at: i64,
@@ -400,6 +405,7 @@ impl Generalist {
             stale_days: k.get("stale_days", 400).max(1) as u64,
             patience: k.get("patience", 40).max(1) as u64,
             payback: k.get("payback", 100).max(1) as u64,
+            table_hold: k.get("table_hold", 0) > 0,
             fund_share: k.get("fund_share", 50).clamp(0, 100),
             tool_at: k.get("tool_at", 33).clamp(0, 100),
             tool_procs: k.get("tool_procs", 1).clamp(0, 64) as u32,
@@ -1004,8 +1010,13 @@ impl Generalist {
         // is something the run needs (a processor, a bottleneck's maker, a cost's maker), and
         // taking its credits once stalled a run short of its pad. The table's project comes
         // before every building: it is short and the next runs open on it.)
-        want.insert("credits".to_string(), if first.is_some() { Fx::ZERO } else { held_credits(v, target) });
-        let science_hold = if first.is_some() {
+        // (`table_hold`, 354: the table's project too leaves the target's credits and the next
+        // research's science, so the run grows while it is funded from the excess. Without it
+        // Act 2's first run, one processor and the Blueprint Archive open, built next to
+        // nothing while it funded the Archive.)
+        let first_takes_all = first.is_some() && !self.table_hold;
+        want.insert("credits".to_string(), if first_takes_all { Fx::ZERO } else { held_credits(v, target) });
+        let science_hold = if first_takes_all {
             Fx::ZERO
         } else {
             v.research.iter().filter(|r| researchable(r)).map(|r| r.cost).min().unwrap_or(Fx::ZERO)

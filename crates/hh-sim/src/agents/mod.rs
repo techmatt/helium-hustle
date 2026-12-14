@@ -281,10 +281,22 @@ pub fn casual(commit: Option<usize>) -> String {
     format!("{},min_gap={CASUAL_GAP}", skilled(commit))
 }
 
+/// The strong tier (354): [`skilled`] with the knobs that read better from a new game, the
+/// live autoplayer's default. Knobs here, not in `skilled`, so the checkpoints and the reads
+/// sized on skilled keep their player.
+pub fn strong(commit: Option<usize>) -> String {
+    format!("{},{STRONG_KNOBS}", skilled(commit))
+}
+
+/// [`strong`]'s knobs over skilled's (354: `table_hold`, Act 2's first runs grow while the
+/// Blueprint Archive is funded).
+pub const STRONG_KNOBS: &str = "table_hold=1";
+
 /// The tiers by name, each a spec for an axis (`None`: the first): what `casual`, `medium`,
-/// `skilled` and `expert` mean wherever a player is named (the autoplayer, `hh-sim
+/// `skilled`, `strong` and `expert` mean wherever a player is named (the autoplayer, `hh-sim
 /// generalist --tiers`, and a bare tier name as an `--agents` spec, [`build`]).
-pub const TIERS: &[(&str, Tier)] = &[("casual", casual), ("medium", medium), ("skilled", skilled), ("expert", expert)];
+pub const TIERS: &[(&str, Tier)] =
+    &[("casual", casual), ("medium", medium), ("skilled", skilled), ("strong", strong), ("expert", expert)];
 
 /// A tier: its spec for an axis (`None`: the first).
 pub type Tier = fn(Option<usize>) -> String;

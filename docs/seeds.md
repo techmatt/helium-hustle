@@ -183,4 +183,8 @@ rules, `swarm_scale` 3.3: the same reads on the branch and on main at 5e8225d).
 --timelines 8`) and skilled (`timelines --timelines 8 --json`) on this branch and on main at
 18db68f; 238's bar on battle seeds 5243-5258; its tuning reused spent 5171-5194).
 
-Next free: 5291
+5291-5306 and 5307-5322 (354's reads, revision 131: `timelines --timelines 2 --json`, skilled,
+expert at 37dbd46 and skilled with `table_hold=1` at da65764, the pick; then the fresh before/after, skilled at 37dbd46
+against strong on this branch).
+
+Next free: 5323

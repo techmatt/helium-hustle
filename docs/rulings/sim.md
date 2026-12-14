@@ -83,8 +83,8 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   *Default (291), Matt to confirm:* the bar is 15 `payback`s (a timeline project outlasts a
   building about 15 times), and Insight is priced at 20 credits (unpriced, as any resource
   no command buys) ([generalist.md](../generalist.md)).
-- **Roster (131, default).** Fixtures `random`, `greedy`; tiers casual, medium and
-  skilled, all the generalist (Matt, 2026-12-03; 221: [sim-players.md](sim-players.md));
+- **Roster (131, default).** Fixtures `random`, `greedy`; tiers casual, medium,
+  skilled and strong (354), all the generalist (Matt, 2026-12-03; 221: [sim-players.md](sim-players.md));
   the expert (`author`, on request); the measure `handsoff`; the human models
   ([agents.md](../agents.md), *Roster*).
 - **Set current quest (Matt, 2026-11-29; 173).** A debug dropdown (Cheats on) of every main
@@ -115,7 +115,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   a cheat action in the game's state; a stale one that loads plays as this build's save.
 - **The live autoplayer (Matt, 2026-11-28; 158).** A sim player Matt hands his live game to
   and takes back (web/README.md, *The autoplayer*), cheats on only: On/Off and Click through
-  on the bottom bar, its settings in Options' Autoplayer section (Matt, Dec 4; 249): Player (casual, medium, skilled: the generalist, 221; then expert, last
+  on the bottom bar, its settings in Options' Autoplayer section (Matt, Dec 4; 249): Player (casual, medium, skilled, strong: the generalist, 221; strong the default, 354; then expert, last
   and never the default, on its stored strategies with no rollouts, 197; *default:* with no
   ideology, the Nationalist, every tier since 200), Ideology (none or an axis, the axis it commits to); more
   parameters may come. It plays live at the speed set, through the UI's action path, with

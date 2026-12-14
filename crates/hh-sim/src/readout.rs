@@ -143,7 +143,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
                 let k = Some(agents::SKILLED_AXIS);
                 let Some(tier) = agents::tier(x) else {
                     return Err(Fail::Usage(format!(
-                        "generalist: unknown tier {x:?} (skilled, medium, casual, expert)"
+                        "generalist: unknown tier {x:?} (skilled, strong, medium, casual, expert)"
                     )));
                 };
                 Ok((x.clone(), tier(k)))

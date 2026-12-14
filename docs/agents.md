@@ -120,7 +120,8 @@ sets `set pads he3 up to 1`.
 ## The generalist (`generalist.rs`)
 
 The default player (Matt, 2026-12-03; 221): casual, medium and skilled are it at other looks,
-and the live autoplayer plays it. What it does at each look, its special-case table and its
+strong is skilled with `agents::STRONG_KNOBS` (354), and the live autoplayer plays it (strong by
+default). What it does at each look, its special-case table and its
 readouts: [generalist.md](generalist.md).
 
 ## The program author (`author.rs`)

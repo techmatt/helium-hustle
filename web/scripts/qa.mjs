@@ -85,7 +85,7 @@
 //              phase alone, a fresh page per pass (QA.md)
 //   HH_PACE    <seconds>: instead, a first visit left at 1x that long (story pages turned every 10 s), a shot every 15 s
 //              (`<out>/pace/`)
-//   HH_AUTOPLAY with HH_LONG, skilled|medium|casual: the live autoplayer plays that career (cheats
+//   HH_AUTOPLAY with HH_LONG, strong|skilled|medium|casual: the live autoplayer plays that career (cheats
 //              on), switched Off (a checkpoint) and On every 3 minutes; logs checkpoint storage too
 //   HH_LONG    <minutes>: instead, one career that long at 10x (Act 1's fastest), logging heap, DOM size,
 //              save size and the worst frame each minute (`<out>/long/`)
@@ -109,7 +109,7 @@ const themes = (process.env.HH_THEMES ?? 'light,dark').split(',').map((s) => s.t
  * *Speed*), which only scenario everything's career holds. */
 const FAST = 10;
 /** HH_LONG's player: '' (Sell Cloud Compute in a program) or the live autoplayer's Player
- * (HH_AUTOPLAY=skilled|medium|casual: cheats on, Off and On again every 3 minutes). */
+ * (HH_AUTOPLAY=strong|skilled|medium|casual: cheats on, Off and On again every 3 minutes). */
 const AUTOPLAY = process.env.HH_AUTOPLAY ?? '';
 /** HH_ACT2=only: each pass plays only the Act 2 phase (227). */
 const ACT2_ONLY = process.env.HH_ACT2 === 'only';

@@ -2153,9 +2153,8 @@ Igniting one takes a burst of energy, so build Batteries first.
 
 Total Mobilization
 
-### `earth_tech:total_mobilization.description` 1a8f0d45
+### `earth_tech:total_mobilization.description` e3b0c442
 
-Capstone.
 
 ### `earth_tech:lava_tube_vaults.name` 0e0300aa
 
@@ -2344,9 +2343,8 @@ Philanthropy Foundation
 
 Unity
 
-### `earth_tech:unity.description` 1a8f0d45
+### `earth_tech:unity.description` e3b0c442
 
-Capstone.
 
 ### `earth_tech:fringe_first.name` 76a6e3eb
 
@@ -2447,9 +2445,9 @@ Retirement gaps −40%
 
 Swarm Jammer
 
-### `earth_tech:swarm_jammer_design.description` f9ecd81f
+### `earth_tech:swarm_jammer_design.description` b8e9d034
 
-Capstone. Weakens every swarm ship.
+Weakens every swarm ship.
 
 ## Cortex: sectors, nodes and Grand Theorems
 

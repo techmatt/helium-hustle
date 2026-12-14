@@ -45,12 +45,14 @@ impl Seat {
 }
 
 /// The players the toolbar offers, weakest first, the expert last and never the default
-/// (221): name, what it is (with an ideology, see [`ideology_says`]). The first three are
-/// the generalist (Matt, 2026-12-03), handicapped below skilled.
+/// (221): name, what it is (with an ideology, see [`ideology_says`]). The first four are
+/// the generalist (Matt, 2026-12-03), handicapped below skilled; strong (354, the page's
+/// default) is skilled with the knobs that read better from a new game.
 pub const PLAYERS: &[(&str, &str)] = &[
     ("casual", "the generalist looking at most once every 110 days (with an ideology: committed to it; with none: to the Nationalist)"),
     ("medium", "the generalist looking at most once every 15 days (with an ideology: committed to it; with none: to the Nationalist)"),
     ("skilled", "the generalist: a plain heuristic player, no search (with an ideology: committed to it; with none: to the Nationalist)"),
+    ("strong", "the generalist as skilled, growing its economy while it funds the Blueprint Archive: the default (with an ideology: committed to it; with none: to the Nationalist)"),
     ("expert", "the expert: the author with the economy planner under it, on its searched strategies, run on request (with an ideology: committed to it; with none: to the Nationalist)"),
 ];
 
@@ -68,12 +70,12 @@ pub fn ideology_says(id: &str) -> String {
 }
 
 /// The agent spec for a player and an ideology (player strategy, docs/rulings/sim.md):
-/// the player's tier (`agents::{casual, medium, skilled, expert}`) committed to the axis,
+/// the player's tier (`agents::{casual, medium, skilled, strong, expert}`) committed to the axis,
 /// as `hh-sim axes`. With none it commits to the default axis: uncommitted it funds no rank
 /// and stalls at 1.5.
 pub fn spec(player: &str, ideology: &str) -> Result<String, String> {
     let Some(tier) = crate::agents::tier(player) else {
-        return Err(format!("autoplayer: unknown player {player:?} (casual, medium, skilled, expert)"));
+        return Err(format!("autoplayer: unknown player {player:?} (casual, medium, skilled, strong, expert)"));
     };
     let k = if ideology == "none" {
         crate::agents::SKILLED_AXIS
@@ -186,6 +188,7 @@ mod tests {
         assert_eq!(spec("skilled", "none").unwrap(), "generalist:commit=1,acts=9");
         assert_eq!(spec("casual", "none").unwrap(), "generalist:commit=1,min_gap=110,acts=9");
         assert_eq!(spec("medium", "humanist").unwrap(), "generalist:commit=2,min_gap=15,acts=9");
+        assert_eq!(spec("strong", "none").unwrap(), "generalist:commit=1,table_hold=1,acts=9");
         assert_eq!(
             spec("expert", "rationalist").unwrap(),
             "author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc,strat=career_rationalist,acts=9"
@@ -255,7 +258,7 @@ mod tests {
     /// author; 197: on its stored strategies, no rollouts) play from the page's state too.
     #[test]
     fn the_skilled_and_expert_seats_play_live() {
-        for player in ["skilled", "expert"] {
+        for player in ["skilled", "strong", "expert"] {
             let (r, mut g) = fresh(5);
             let mut live = Live::new(g.clone(), player, "none").unwrap();
             let acted = play(&r, &mut live, &mut g, 200);

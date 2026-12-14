@@ -9,9 +9,9 @@ page's `cargo run -q --release -p hh-sim --`.
 The simulator measures balance and pacing: sim players ([agents.md](agents.md)) play whole
 careers in game time, against the targets in [principles.md](principles.md).
 
-`$SK` below stands for a player's spec. A bare tier name is one (`skilled`, `medium`,
+`$SK` below stands for a player's spec. A bare tier name is one (`skilled`, `strong`, `medium`,
 `casual`, `expert`: `agents::TIERS`, on the Nationalist): skilled is `generalist:commit=1`,
-medium and casual the same plus `min_gap=`, the expert the author's spec (agents.md,
+strong the same plus `agents::STRONG_KNOBS`, medium and casual plus `min_gap=`, the expert the author's spec (agents.md,
 *Roster*). Generalist beside expert on seed S: `trace --agents skilled --first-seed S
 --retirements 3`, the same with `expert`; then `--economy --every 50` or `--at T` where they part.
 
