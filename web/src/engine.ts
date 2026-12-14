@@ -283,7 +283,8 @@ export type Verb =
   | 'assign_processors'
   | 'retire'
   | 'fund'
-  | 'pay_atlas';
+  | 'pay_atlas'
+  | 'set_game_speed';
 
 /** An `act` line's amount: N, or all. */
 export type Amount = { n: number } | 'all';
@@ -298,8 +299,10 @@ export interface VerbView {
   target_all: boolean;
   /** It takes a program tab. */
   tab: boolean;
-  /** `percent`: send science's funnel step (293). */
-  amount: 'none' | 'optional' | 'n_or_all' | 'up_to' | 'percent';
+  /** `percent`: send science's funnel step (293); `speed`: one of `speeds` (359). */
+  amount: 'none' | 'optional' | 'n_or_all' | 'up_to' | 'percent' | 'speed';
+  /** `set game speed`'s choices (359): the speeds the player has, `value` the amount (0: pause). */
+  speeds?: { value: string; label: string }[];
 }
 
 export interface Condition {
@@ -1498,6 +1501,8 @@ export interface Advanced {
   /** It stopped at a big beat's moment (any scene trigger's, hh-core `timeline::beats_met`, 234). */
   beat?: boolean;
   ran: number;
+  /** (359) A `set game speed` line ran on the last tick (0: `pause`): the chunk stopped there. */
+  speed?: number;
   record?: RecordLine[];
 }
 

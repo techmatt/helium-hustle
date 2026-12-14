@@ -319,3 +319,54 @@ fn an_act_line_is_flat_json() {
         serde_json::from_str(r#"{"op":"act","verb":"assign_processors","tab":1,"amount":"all"}"#).unwrap();
     assert_eq!(back, act(Verb::AssignProcessors, None, Some(1), Some(Amount::All)));
 }
+
+/// 359: `set game speed <speed | pause>` runs as a step and is the day's ask
+/// (`speed_asked`); 50x and 200x wait for Accelerated Scheduling (locked, skipped free).
+#[test]
+fn set_game_speed_is_the_days_ask_and_only_speeds_the_player_has() {
+    use crate::program_text::{op_text, parse_op};
+    let r = rules();
+    let mut g = game(&r);
+    for (line, want) in [("set game speed 10x", 10), ("Set Game Speed 3", 3), ("set game speed pause", 0)] {
+        let op = parse_op(line).unwrap();
+        assert_eq!(parse_op(&op_text(&op)), Ok(op.clone()), "{line} round trip");
+        assert_eq!(run_one(&r, &mut g, Entry::new(op)), O::Ran, "{line}");
+        assert_eq!(programs::speed_asked(&g), Some(want), "{line}");
+    }
+    assert_eq!(op_text(&parse_op("set game speed 10").unwrap()), "set game speed 10x");
+    // No speed line today: no ask.
+    put(&r, &mut g, vec![Entry::command("idle", 1)]).unwrap();
+    r.advance(&mut g, 1);
+    assert_eq!(programs::speed_asked(&g), None);
+    // Only the game's speeds.
+    assert!(put(&r, &mut g, vec![Entry::new(parse_op("set game speed 7x").unwrap())]).is_err());
+    assert!(parse_op("set game speed").is_err());
+    // A speed is never a variable.
+    let p = crate::program_text::parse(&r, &g, "SPEED = 200\n\nset game speed SPEED");
+    assert_eq!(p.lines[2].status, "red", "{:?}", p.lines[2]);
+    // 50x waits for Accelerated Scheduling.
+    let fast = Entry::new(parse_op("set game speed 50x").unwrap());
+    assert_eq!(run_line(&r, &mut g, fast.clone()), None, "locked: skipped free");
+    assert_eq!(programs::speed_asked(&g), None);
+    g.career.flags.insert(crate::view::FAST_SPEEDS_FLAG.into());
+    assert_eq!(run_one(&r, &mut g, fast), O::Ran);
+    assert_eq!(programs::speed_asked(&g), Some(50));
+}
+
+/// 359: a saved program's name is quoted in a line (`load "Program A, run 1" into program
+/// C`); the old unquoted form still reads.
+#[test]
+fn a_quoted_load_line_loads_a_saved_program_named_with_a_comma() {
+    use crate::program_text::{op_text, parse_op};
+    let r = rules();
+    let mut g = game(&r);
+    put(&r, &mut g, vec![Entry::command("idle", 2)]).unwrap();
+    let name = "Program A, run 1";
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: name.into() }).unwrap();
+    let op = parse_op("load \"Program A, run 1\" into program C").unwrap();
+    assert_eq!(Entry::new(op.clone()), act(Verb::LoadProgram, Some(name), Some(2), None));
+    assert_eq!(op_text(&op), "load \"Program A, run 1\" into program C");
+    assert_eq!(parse_op("load Program A, run 1 into program C"), Ok(op.clone()), "unquoted, as before");
+    assert_eq!(run_one(&r, &mut g, Entry::new(op)), O::Ran);
+    assert_eq!(g.run.programs[2].entries, vec![Entry::command("idle", 2)]);
+}

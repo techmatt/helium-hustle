@@ -631,6 +631,9 @@ fn act(
             g.run.retire_asked = true;
             LineOutcome::Ran
         }
+        // 359: the clock is the client's; the line's running (`speed_asked`) is the ask. A
+        // speed not open yet is `locked`, passed over before it gets here.
+        Verb::SetGameSpeed => LineOutcome::Ran,
         // 306: ATLAS's Insight rate, N% of today's ask (at most the most allowed); none: the ask.
         Verb::PayAtlas => {
             use crate::modules::attention::atlas;

@@ -50,13 +50,15 @@ statement is red (a comment goes on its own line). **Aliases:** an id for a name
 `set pads <good> N` for `up to N`; a program tab (lettered A to E) as `program b`, `tab b`,
 `b`, or by number `program 2`, `p2`, `2`;
 `days since purchase` for `days since a purchase`. Written: `assign processors program B
-<N | all>`, `load <saved program> into program B` (the name keeps its case).
+<N | all>`, `load "<saved program>" into program B` (359: the name quoted, keeping its case,
+so a name with a comma reads; the unquoted form of before still reads, its words as they
+stand, and curly quotes read as straight).
 
 **Verbs** ([programs-verbs.md](programs-verbs.md)), written: `run <building> <N | all>` (the
 count required), `set mass driver <good>`, `focus <track>`, `pick <option>` (a part's name
 or id; the row is inferred), `send science <N>%` (the `%` optional), `pay atlas` or `pay
-atlas <N>%` (the `%` optional), `load cortex <saved
-program>` (the name kept as written). A command's name is tried before the `run` verb, so
+atlas <N>%` (the `%` optional), `load cortex "<saved program>"` (quoted as `load`'s, 359),
+`set game speed <N>x` or `set game speed pause` (359; `10` reads as `10x`). A command's name is tried before the `run` verb, so
 `run simulations` and `3x run simulations` are the command. An old `pause ...` or `resume
 ...` line is red: "pause is gone: run <building> <N | all> sets how many run". A saved
 program from before 293 holding one loads it as an `unparsed` line of its words ("pause data

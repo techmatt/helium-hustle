@@ -408,7 +408,7 @@ pub struct Choice {
 /// A verb on offer to the editor: its label, the choices for its target slot
 /// (`None`: it takes none; `target_all`: the slot may also be left at `all`,
 /// a line's `target` null), whether it takes a program tab, and its amount (`none`, `optional`:
-/// `N` or `all`, empty for 1; `n_or_all`, `up_to`).
+/// `N` or `all`, empty for 1; `n_or_all`, `up_to`; 359: `speed`, one of `speeds`).
 #[derive(Debug, Clone, Serialize)]
 pub struct VerbView {
     pub verb: Verb,
@@ -418,6 +418,10 @@ pub struct VerbView {
     pub target_all: bool,
     pub tab: bool,
     pub amount: &'static str,
+    /// (359) `set game speed`'s choices: the speeds the player has (`value` the amount, 0
+    /// `pause`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub speeds: Option<Vec<Choice>>,
 }
 
 /// Every verb of an `act` line, with its slots' choices now (visible
@@ -469,6 +473,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         target_all,
         tab,
         amount,
+        speeds: None,
     };
     let mut out = vec![
         v(Verb::LaunchPads, "Launch pads", Some(goods.clone()), true, false, "none"),
@@ -480,6 +485,14 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         v(Verb::AssignProcessors, "Assign processors", None, false, true, "n_or_all"),
         v(Verb::Retire, "Retire", None, false, false, "none"),
     ];
+    // 359: the speeds the player has (50x and 200x with Accelerated Scheduling), and pause.
+    let fast = crate::modules::career::flag_set(g, crate::view::FAST_SPEEDS_FLAG);
+    let speeds = programs::GAME_SPEEDS
+        .iter()
+        .filter(|&&s| fast || s <= programs::SLOW_SPEED_MAX)
+        .map(|&s| Choice { value: s.to_string(), label: if s == 0 { "Pause".to_string() } else { format!("{s}x") } })
+        .collect();
+    out.push(VerbView { speeds: Some(speeds), ..v(Verb::SetGameSpeed, "Set game speed", None, false, false, "speed") });
     if r.p.programs.fund_verb {
         // The editor writes `N` (0 stops it) or `all`; a line with no amount
         // is `all` too.

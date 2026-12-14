@@ -37,14 +37,16 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   in both modes, the one place to add there (Blocks has no Add bar, nor since 348 the right
   column): a click adds a line in Text, a block in Blocks, below the caret's or selected
   row. **One entry per instruction shape**, grouped as Commands; Build; Pads; Buildings
-  on/off; Timeline; Research and projects; Programs; Control flow (`build <building>`,
-  `build <building> up to N`, `fund <project> N`, `if <reading> <comparison> N`, `while ...`,
-  `else` only where legal at the cursor, `#`, ...), so the list doesn't grow with content;
+  on/off; Timeline; Research and projects; Metaprogramming (Matt, Dec 14, 359: `load`,
+  `assign processors`, `set game speed`, `retire`); Control flow, in **two columns** (359).
+  **Optional parts in brackets** on the one entry (359; labels are terse shorthand, the line
+  inserted the full form, Matt, Dec 14: `set pads <good> [up to N]` inserts `up to 2`): `build <building> [up to N]`,
+  `fund <project> [N | all]`, `pay atlas [N%]`, `if <reading> <comparison> N [and | or …]`;
+  `while ...`, `else` only where legal at the cursor, `#`, ...), so the list doesn't grow with content;
   commands stay concrete, but for Buy and Promote, one shape each (`buy <resource>`,
   `promote <good>`, 351). A shape inserts its line filled with defaults, the player picking
   the rest in the row's dropdowns (Blocks) or words (Text). **A filter box** at the top
-  matches things by name and inserts them filled in ("solar": `build solar panel`,
-  `build solar panel up to 2`). Only what the player can use right now: nothing locked
+  matches things by name and inserts them filled in ("solar": `build solar panel`). Only what the player can use right now: nothing locked
   (no amber entries; 2026-11-23, replacing 070's amber default); a locked choice picked in
   a row is amber. Hover: beside the list, never over the hovered line, the note "Insert
   below the cursor" and the live card of the Commands / Buildings / Research / Projects

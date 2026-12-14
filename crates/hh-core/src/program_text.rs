@@ -232,16 +232,21 @@ pub fn op_text(op: &Op) -> String {
                 Verb::Focus => format!("focus {}", t()),
                 Verb::Pick => format!("pick {}", t()),
                 Verb::SendScience => format!("send science {}%", amount.map_or(String::new(), amount_text)),
-                Verb::LoadCortex => format!("load cortex {}", target.as_deref().unwrap_or("")),
+                Verb::LoadCortex => format!("load cortex \"{}\"", target.as_deref().unwrap_or("")),
                 Verb::Research => format!("research {}", t()),
-                // A saved program's name as it is (names keep their case).
-                Verb::LoadProgram => format!("load {} into program {}", target.as_deref().unwrap_or(""), p()),
+                // 359: a saved program's name quoted, as it is (names keep their case).
+                Verb::LoadProgram => format!("load \"{}\" into program {}", target.as_deref().unwrap_or(""), p()),
                 Verb::AssignProcessors => format!("assign processors program {}{}", p(), n()),
                 Verb::Retire => "retire".to_string(),
                 Verb::Fund => format!("fund {}{}", t(), n()),
                 Verb::PayAtlas => match amount {
                     Some(a) => format!("pay atlas {}%", amount_text(*a)),
                     None => "pay atlas".to_string(),
+                },
+                Verb::SetGameSpeed => match amount {
+                    Some(Amount::N(0)) => "set game speed pause".to_string(),
+                    Some(a) => format!("set game speed {}x", amount_text(*a)),
+                    None => "set game speed".to_string(),
                 },
             }
         }
@@ -606,6 +611,17 @@ fn words_of(s: &str) -> Vec<String> {
 /// `load <saved program> into program N`, the name taken exactly as written
 /// (a saved program's name is free text: any case, spacing, `#` or sign);
 /// `None` for a line of another form.
+/// (359) A saved program's name as a line writes it: quoted (`"Program A, run 1"`, straight
+/// or curly quotes), or bare as before 359 (its words as they stand).
+fn unquote(name: &str) -> &str {
+    for (open, close) in [('"', '"'), ('\u{201c}', '\u{201d}')] {
+        if let Some(inner) = name.strip_prefix(open).and_then(|n| n.strip_suffix(close)) {
+            return inner.trim();
+        }
+    }
+    name
+}
+
 fn load_program(line: &str) -> Result<Option<Op>, String> {
     let body = line.trim();
     let Some((first, rest)) = body.split_once(char::is_whitespace) else {
@@ -627,7 +643,7 @@ fn load_program(line: &str) -> Result<Option<Op>, String> {
         (at, tab_words(&tail).map(|(t, used)| (t, used == tail.len())))
     });
     if cortex && !matches!(into, Some((_, Ok((_, true))))) {
-        let name = rest["cortex".len()..].trim();
+        let name = unquote(rest["cortex".len()..].trim());
         if name.is_empty() {
             return Err("load cortex <saved program>".to_string());
         }
@@ -636,7 +652,7 @@ fn load_program(line: &str) -> Result<Option<Op>, String> {
     let Some((at, tab)) = into else {
         return Ok(None);
     };
-    let name = rest[..at].trim();
+    let name = unquote(rest[..at].trim());
     let (t, whole) = tab?;
     if !whole {
         return Err("words after the program number".to_string());
@@ -1041,6 +1057,16 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             act(Verb::AssignProcessors, None, Some(t), a)
         }
         ["retire"] => act(Verb::Retire, None, None, None),
+        // 359: `set game speed 10x` (or `10`), `set game speed pause`.
+        ["set", "game", "speed", rest @ ..] => {
+            let n = match rest {
+                ["pause"] => 0,
+                [n, "x"] => count(n)?,
+                [n] => count(n.strip_suffix(['x', '\u{d7}']).unwrap_or(n))?,
+                _ => return Err("set game speed <speed | pause>".to_string()),
+            };
+            act(Verb::SetGameSpeed, None, None, Some(Amount::N(n)))
+        }
         ["fund", rest @ ..] => {
             let (p, a) = tail_amount(rest);
             let p = lookup(content().projects.iter().map(|x| (&x.id, &x.name)), &p.join(" "));
@@ -1198,7 +1224,7 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
 }
 
 /// One entry of the instruction panel (334): one per instruction shape, never one per thing.
-/// `label` is the shape in words (`build <building> up to N`); `text` the line it inserts,
+/// `label` is the shape in words, an optional part in brackets (359: `build <building> [up to N]`); `text` the line it inserts,
 /// filled with defaults; `card` the card a hover shows (`command:<id>`, `building:<id>`,
 /// `research:<id>`, `project:<id>`; 293: `track:<id>`, `part:<id>`, `funnel`,
 /// `cortex_setup:<name>`). A shape with a thing slot lists its `choices`, every thing it can
@@ -1327,8 +1353,8 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     group(
         "Build",
         vec![
-            shape("build <building>", build_things(None)),
-            shape("build <building> up to N", build_things(Some(DEFAULT_N))),
+            // 359: an optional part in brackets, one entry with it.
+            shape("build <building> [up to N]", build_things(None)),
             plain(Op::BuyLand {}, None),
         ],
     );
@@ -1352,7 +1378,8 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     if !pads.is_empty() {
         let things =
             goods.iter().map(|(id, name)| (name.clone(), act(Verb::SetPads, Some(id), None, n), None, true)).collect();
-        pads.push(shape("set pads <good> up to N", things));
+        // Shorthand (Matt, #13476): the label needn't match the line; it inserts `up to 2`.
+        pads.push(shape("set pads <good> [up to N]", things));
     }
     group("Pads", pads);
 
@@ -1405,7 +1432,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     if v.verbs.iter().any(|x| x.verb == Verb::PayAtlas) {
         tl.push(
             plain(act(Verb::PayAtlas, None, None, Some(Amount::N(ASK_PERCENT))), None)
-                .map(|i| Instruction { label: "pay atlas N%".into(), ..i }),
+                .map(|i| Instruction { label: "pay atlas [N%]".into(), ..i }),
         );
     }
     let setups = targets(Verb::LoadCortex)
@@ -1435,7 +1462,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             .into_iter()
             .map(|(id, name)| (name, act(Verb::Fund, Some(&id), None, n), Some(format!("project:{id}")), true))
             .collect();
-        rp.push(shape("fund <project> N", projects));
+        rp.push(shape("fund <project> [N | all]", projects));
     }
     group("Research and projects", rp);
 
@@ -1443,12 +1470,22 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         .into_iter()
         .map(|(id, _)| (id.clone(), act(Verb::LoadProgram, Some(&id), Some(0), None), None, true))
         .collect();
+    // 359: the game speed, each one the player has; `pause` a breakpoint.
+    let speeds = programs::GAME_SPEEDS
+        .iter()
+        .map(|&s| {
+            let op = act(Verb::SetGameSpeed, None, None, Some(Amount::N(s)));
+            let name = if s == 0 { "pause".to_string() } else { format!("{s}x") };
+            (name, op, None, s == programs::SLOW_SPEED_MAX)
+        })
+        .collect();
     group(
-        "Programs",
+        "Metaprogramming",
         vec![
-            shape("load <program> into program <tab>", library),
+            shape("load \"<program>\" into program <tab>", library),
             plain(act(Verb::AssignProcessors, None, Some(0), n), None)
-                .map(|i| Instruction { label: "assign processors program <tab> N".into(), ..i }),
+                .map(|i| Instruction { label: "assign processors program <tab> <N | all>".into(), ..i }),
+            shape("set game speed <speed | pause>", speeds),
             plain(act(Verb::Retire, None, None, None), None),
         ],
     );
@@ -1482,7 +1519,10 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             )
         })
         .collect();
-    let mut flow = vec![shape("if <reading> <comparison> N", ifs), shape("while <reading> <comparison> N", whiles)];
+    let mut flow = vec![
+        shape("if <reading> <comparison> N [and | or …]", ifs),
+        shape("while <reading> <comparison> N [and | or …]", whiles),
+    ];
     // 311: an `if` may sit in a body, so the `else` entry's text carries its indent
     // (the web's `insertLine` keeps an `else`'s own).
     if let Some(indent) = else_indent(r, g, text, cursor) {

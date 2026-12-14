@@ -402,19 +402,28 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
         }
     }
     let flow = &groups.last().unwrap().items;
-    let ifs = flow.iter().find(|i| i.label == "if <reading> <comparison> N").unwrap();
+    let ifs = flow.iter().find(|i| i.label == "if <reading> <comparison> N [and | or …]").unwrap();
     assert!(ifs.choices.iter().any(|i| i.text == "if energy > 0%"), "{ifs:?}");
     assert!(ifs.choices.iter().any(|i| i.text == "if credits > 0"), "{ifs:?}");
     assert!(flow.iter().all(|i| i.text != "else"), "no else at the top of an empty program");
-    // 334: one entry per shape, filled with a valid thing and N = 2.
+    // 334: one entry per shape, filled with a valid thing; 359: an optional part in
+    // brackets on the one entry.
     let build = groups.iter().find(|x| x.name == "Build").unwrap();
-    let up_to = build.items.iter().find(|i| i.label == "build <building> up to N").unwrap();
-    assert!(up_to.text.starts_with("build ") && up_to.text.ends_with(" up to 2"), "{up_to:?}");
-    assert!(
-        up_to.choices.iter().any(|c| c.name == "Solar Panel" && c.text == "build solar panel up to 2"),
-        "{up_to:?}"
+    let shape = build.items.iter().find(|i| i.label == "build <building> [up to N]").unwrap();
+    assert!(shape.choices.iter().any(|c| c.name == "Solar Panel" && c.text == "build solar panel"), "{shape:?}");
+    assert_eq!(build.items.len(), 2, "build [up to N] and buy land: {build:?}");
+    // 359: Metaprogramming: load, assign processors, set game speed (the speeds the player
+    // has, and pause) and retire.
+    let meta = groups.iter().find(|x| x.name == "Metaprogramming").unwrap();
+    let speed = meta.items.iter().find(|i| i.label == "set game speed <speed | pause>").unwrap();
+    let speeds: Vec<&str> = speed.choices.iter().map(|c| c.text.as_str()).collect();
+    assert_eq!(
+        speeds,
+        ["set game speed pause", "set game speed 1x", "set game speed 3x", "set game speed 10x"],
+        "no 50x before Accelerated Scheduling"
     );
-    assert_eq!(build.items.len(), 3, "build, build up to and buy land: {build:?}");
+    assert_eq!(speed.text, "set game speed 10x");
+    assert!(meta.items.iter().any(|i| i.label == "assign processors program <tab> <N | all>"), "{meta:?}");
     // `else` fits below an `if` or its body, never below a plain line or a second time.
     let text = "if credits > 0\n  idle\nidle\nif energy > 0%\nelse\n  idle";
     // On the `if` line it would take the body: only at the body's end.
@@ -456,7 +465,7 @@ fn the_instruction_panel_does_not_grow_with_content() {
     let build = groups.iter().find(|x| x.name == "Build").unwrap();
     let visible = r.view(&g).buildings.iter().filter(|b| b.visible).count();
     assert!(visible >= 2, "{visible}");
-    assert_eq!(build.items.len(), 3);
+    assert_eq!(build.items.len(), 2);
     assert_eq!(build.items[0].choices.len(), visible, "{build:?}");
     let before = entries(&g);
     let switchable: Vec<String> =

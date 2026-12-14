@@ -831,7 +831,8 @@ ul.plain {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 30%);
+  /* 359: wide enough for All instructions' two columns. */
+  grid-template-columns: minmax(0, 1fr) minmax(400px, 40%);
   gap: 10px;
 }
 .te-main .te-editor {
@@ -854,6 +855,22 @@ ul.plain {
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+/* 359: the groups in two columns, a group never split between them. */
+.ins-cols {
+  column-count: 2;
+  column-gap: 12px;
+}
+.ins-group {
+  break-inside: avoid;
+}
+.ins-cols .ins-group:first-child h4 {
+  margin-top: 2px;
+}
+/* A long shape wraps with a hanging indent, read as one entry. */
+.ins-cols .ins-item {
+  padding-left: calc(4px + 1em);
+  text-indent: -1em;
 }
 .te-instructions ul {
   list-style: none;

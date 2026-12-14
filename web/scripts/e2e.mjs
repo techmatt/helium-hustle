@@ -915,14 +915,15 @@ async function instructionPanel() {
     check(groups[0] === 'Commands' && groups.at(-1) === 'Control flow', `instruction groups: ${groups.join(', ')}`);
     const ifs = await entries('[data-group="Control flow"] [data-instruction^="if "]');
     check(ifs.length === 1 && / > 0%?$/.test(ifs[0].text), `one if entry (334), > 0: ${ifs.map((x) => x.text).join(' | ')}`);
-    // 334: one entry per shape; `build <building> up to N` fills a building and 2.
+    // 334: one entry per shape; 359: its optional part in brackets (`build <building> [up to
+    // N]`, filling a building).
     const builds = await evaluate(`[...document.querySelectorAll('[data-group="Build"] .ins-item')].map((b) => b.dataset.shape + '=' + b.dataset.instruction)`);
-    check(builds.length === 3 && /^build <building> up to N=build .+ up to 2$/.test(builds[1]), `build shapes: ${builds.join(' | ')}`);
+    check(builds.length === 2 && /^build <building> \[up to N\]=build .+$/.test(builds[0]), `build shapes: ${builds.join(' | ')}`);
     // The filter finds things by name, filled in.
     await evaluate(`(() => { const f = document.querySelector('[data-testid="instructions-filter"]'); f.value = 'solar'; f.dispatchEvent(new Event('input', { bubbles: true })); })()`);
     await sleep(200);
     const found = (await entries('[data-testid="instructions"] .ins-item')).map((x) => x.text);
-    check(found.includes('build solar panel') && found.includes('build solar panel up to 2'), `filter "solar": ${found.join(' | ')}`);
+    check(found.includes('build solar panel'), `filter "solar": ${found.join(' | ')}`);
     await evaluate(`(() => { const f = document.querySelector('[data-testid="instructions-filter"]'); f.value = ''; f.dispatchEvent(new Event('input', { bubbles: true })); })()`);
     await sleep(200);
     check(!(await exists('[data-instruction="else"]')), 'no else in an empty program');

@@ -39,6 +39,7 @@ const VERB_LABELS: Record<Verb, string> = {
   retire: 'Retire',
   fund: 'Fund',
   pay_atlas: 'Pay ATLAS',
+  set_game_speed: 'Set game speed',
 };
 
 /** A verb whose amount is a percent (`send science 40%`, `pay atlas 100%`). */
@@ -175,7 +176,11 @@ function actText(v: View, e: Extract<Entry, { op: 'act' }>): string {
           ? `up to ${n}`
           : percentVerb(e.verb)
             ? `${n}%`
-            : n;
+            : e.verb === 'set_game_speed'
+              ? n === '0'
+                ? 'pause'
+                : `${n}x`
+              : n;
   return [verbLabel(v, e.verb), target, tab, amount].filter((s) => s !== '').join(' ');
 }
 
@@ -715,7 +720,15 @@ export function newAct(v: View, verb: Verb): Extract<Entry, { op: 'act' }> {
   const target = spec?.targets ? (spec.target_all ? null : spec.targets[0]?.value ?? null) : null;
   // `pay atlas` starts with no amount: following his ask (306).
   const amount: Amount | null =
-    spec?.amount === 'up_to' ? { n: 1 } : spec?.amount === 'n_or_all' ? 'all' : spec?.amount === 'percent' && verb !== 'pay_atlas' ? { n: 0 } : null;
+    spec?.amount === 'up_to'
+      ? { n: 1 }
+      : spec?.amount === 'n_or_all'
+        ? 'all'
+        : spec?.amount === 'percent' && verb !== 'pay_atlas'
+          ? { n: 0 }
+          : spec?.amount === 'speed'
+            ? { n: 10 }
+            : null;
   return { op: 'act', verb, target, tab: spec?.tab ? 0 : null, amount };
 }
 
@@ -768,7 +781,18 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
           </select>
         </label>
       )}
-      {spec && spec.amount !== 'none' && (
+      {spec && spec.amount === 'speed' && (
+        // 359: `set game speed`, one of the speeds the player has, or pause.
+        <select aria-label="Speed" value={amountText} onChange={(ev) => set({ ...e, amount: { n: Number(ev.currentTarget.value) } })}>
+          {/* A speed not open yet (a locked line, kept amber) still shows as its own. */}
+          {[...(spec.speeds ?? []), ...((spec.speeds ?? []).some((x) => x.value === amountText) || !amountText ? [] : [{ value: amountText, label: `${amountText}x` }])].map((x) => (
+            <option key={x.value} value={x.value}>
+              {x.label}
+            </option>
+          ))}
+        </select>
+      )}
+      {spec && spec.amount !== 'none' && spec.amount !== 'speed' && (
         <label class="up-to">
           {spec.amount === 'up_to' ? 'up to' : ''}
           {/* A draft survives the daily redraws (NumberField); refused text reverts. */}

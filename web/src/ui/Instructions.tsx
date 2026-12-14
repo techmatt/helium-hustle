@@ -1,9 +1,10 @@
 // The Programs view's "All instructions" panel (334): one entry per instruction shape, by
 // group, as the engine lists them (`program_instructions`: revealed and not locked this run,
-// `else` only where it fits at the caret). The list doesn't grow with content: a shape
-// (`build <building> up to N`) inserts its line filled with defaults, and the row's dropdowns
+// `else` only where it fits at the caret), in two columns (359). The list doesn't grow with
+// content: a shape (`build <building> [up to N]`, an optional part in brackets, 359) inserts
+// its line filled with defaults, and the row's dropdowns
 // (Blocks) or its words (Text) pick the rest. The filter box at the top matches shapes and
-// the things they name ("solar" lists `build solar panel`, `build solar panel up to 2`),
+// the things they name ("solar" lists `build solar panel`),
 // filled in. Clicking an entry inserts it below the caret's line (TextEditor.tsx) or the
 // selected row (Programs.tsx); hovering one shows, beside the list, what a click does and the
 // card its Commands, Buildings, Research or Projects panel shows, drawn live from the view.
@@ -58,6 +59,7 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
           if (ev.key === 'Escape') setQ('');
         }}
       />
+      <div class="ins-cols">
       {shown.map((g) => (
         <div key={g.name} class="ins-group" data-group={g.name}>
           <h4>{g.name}</h4>
@@ -84,6 +86,7 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
           </ul>
         </div>
       ))}
+      </div>
       {hover && hovered && panel.current && <Beside v={s.view} row={hovered} top={hover.top} bottom={hover.bottom} list={panel.current} />}
     </div>
   );

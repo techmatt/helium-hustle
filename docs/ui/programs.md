@@ -11,18 +11,21 @@ which fills the rest; the main area holds only the program.
 `web/src/ui/Instructions.tsx`, right of the program in both modes (Text and Blocks), the one
 place to add a line there: Blocks has no Add bar, nor the right column's at-a-glance program
 (348: Build is also a Commands card). The engine lists it (`program_text::instructions`, wasm
-`program_instructions`), grouped as before: Commands, Build, Pads, Buildings on/off,
-Timeline, Research and projects, Programs, Control flow.
+`program_instructions`), grouped: Commands, Build, Pads, Buildings on/off, Timeline,
+Research and projects, Metaprogramming, Control flow; the groups flow in two columns (359), a
+group never split between them.
 
 - **One entry per instruction shape**, so the list's length doesn't grow with buildings,
-  research or projects: `build <building>`, `build <building> up to N`, `buy land`,
-  `load pads all`, `launch pads all`, `set pads <good> up to N`, `run <building> N`,
-  `set mass driver <good>`, `focus <track>`, `pick <part>`, `send science N%`,
-  `pay atlas N%`, `load cortex <setup>`, `research <research>`, `research cheapest`,
-  `fund <project> N`, `load <program> into program <tab>`,
-  `assign processors program <tab> N`, `retire`, `if <reading> <comparison> N`,
-  `while <reading> <comparison> N`, `else` (only where it fits at the caret), `#`.
-  Commands stay concrete, one entry each (a short fixed list).
+  research or projects, an optional part in brackets on its one entry (359):
+  `build <building> [up to N]`, `buy land`, `load pads all`, `launch pads all`,
+  `set pads <good> [up to N]` (shorthand: it inserts `up to 2`, N being required), `run <building> N`, `set mass driver <good>`,
+  `focus <track>`, `pick <part>`, `send science N%`, `pay atlas [N%]`,
+  `load cortex <setup>`, `research <research>`, `research cheapest`,
+  `fund <project> [N | all]`, `load "<program>" into program <tab>`,
+  `assign processors program <tab> <N | all>`, `set game speed <speed | pause>` (its
+  choices the speeds the player has), `retire`, `if <reading> <comparison> N [and | or …]`,
+  `while <reading> <comparison> N [and | or …]`, `else` (only where it fits at the caret),
+  `#`. Commands stay concrete, one entry each (a short fixed list).
 - **Inserting a shape** adds its line filled with defaults: the first thing it can name,
   preferring one usable now (a building or research affordable, a row's part reached and
   unpicked); counts and amounts 2; `send science` at the funnel's share now; an `if` at
@@ -30,7 +33,7 @@ Timeline, Research and projects, Programs, Control flow.
   words. A shape with nothing usable to name is left out, as is anything locked this run;
   a locked choice picked in a row is amber as before.
 - **The filter box** at the top matches every word typed against shapes' words and things'
-  names: "solar" lists `build solar panel` and `build solar panel up to 2`, filled in, each
+  names: "solar" lists `build solar panel`, filled in, each
   inserting itself and hovering its own card. Enter inserts the first match; Escape clears.
 - **Hover**: beside the list (to its left, else its right), never over it or the hovered
   line: a note, "Insert below the cursor: <the line>", and under it the card the entry

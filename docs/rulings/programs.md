@@ -137,6 +137,13 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
 - **Programs persist (2026-11-22).** A player's programs carry over across runs (a saved
   library); built as the loadout library (*Program loadouts*, above).
 - **"Add to Program" (2026-11-22)**, not "Add to Program 1": the active program is implied.
+- **Metaprogramming lines (Matt, Dec 14; 359).** `load "<program>" into program <tab>`,
+  `assign processors`, `retire` and **`set game speed <speed | pause>`**: only the speeds the
+  player has (50x and 200x with Accelerated Scheduling, as the buttons); `pause` is a
+  breakpoint (the game pauses on the line's day, the player resumes by hand, the program
+  going on from its next step; amendment #13469). The story's drops to 1x (355) still win;
+  the line speeds up again when it next runs. Sim players ignore it (no play effect). Program
+  names are **quoted** in text (a name with a comma reads); the old unquoted form still reads.
 - **`fund <project>` (2026-11-20).** A `fund <project> [amount]` verb funding a project the
   way the Projects panel does; it may be switched off later, one config change
   (`fund_verb`). *Defaults (039):* `fund P N` sets N a day on every cost of P (rules in

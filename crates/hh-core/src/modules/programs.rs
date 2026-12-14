@@ -26,6 +26,39 @@ pub mod variables;
 /// cheapest`; opened by Process Telemetry).
 pub const CHEAPEST: &str = "cheapest";
 
+/// (359) The speeds `set game speed` takes, 0 being `pause`: the speed buttons' (web
+/// `speeds.ts`, `SPEEDS`; Matt, docs/rulings/game.md, *Speed*).
+pub const GAME_SPEEDS: [u32; 6] = [0, 1, 3, 10, 50, 200];
+/// The fastest speed before Accelerated Scheduling (`view::FAST_SPEEDS_FLAG`) opens 50x and
+/// 200x (web `speeds.ts`, `SLOW_MAX`).
+pub const SLOW_SPEED_MAX: u32 = 10;
+/// Why a `set game speed` line past 10x waits.
+pub const FAST_SPEEDS_LOCKED: &str = "50x and 200x need Accelerated Scheduling";
+
+/// (359) The game speed a `set game speed` line asked for on the day just played (`today`),
+/// 0 for `pause`; `None` when no such line ran. The engine keeps no speed: the client's
+/// clock takes it. Several on one day: a `pause` wins, else the last in program and line
+/// order.
+pub fn speed_asked(g: &GameState) -> Option<u32> {
+    let mut asked = None;
+    for (p, lines) in &g.run.today.lines {
+        let Some(program) = g.run.programs.get(*p as usize) else { continue };
+        for (line, outcome) in lines {
+            if *outcome != LineOutcome::Ran {
+                continue;
+            }
+            if let Some(Entry { op: Op::Act { verb: Verb::SetGameSpeed, amount: Some(Amount::N(s)), .. }, .. }) =
+                program.entries.get(*line as usize)
+            {
+                if asked != Some(0) {
+                    asked = Some(*s);
+                }
+            }
+        }
+    }
+    asked
+}
+
 pub use interpreter::*;
 pub use loadouts::*;
 
@@ -617,6 +650,11 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
             (!super::projects::unlocked(r, g, p)).then(|| format!("{} isn't open to funding", p.name))
         }
         Op::Act { verb: Verb::PayAtlas, .. } => super::attention::atlas::rate_blocker(g).map(str::to_string),
+        // 359: the speeds the player has (50x and 200x with Accelerated Scheduling, as the
+        // speed buttons).
+        Op::Act { verb: Verb::SetGameSpeed, amount: Some(Amount::N(s)), .. } => (*s > SLOW_SPEED_MAX
+            && !super::career::flag_set(g, crate::view::FAST_SPEEDS_FLAG))
+        .then(|| FAST_SPEEDS_LOCKED.to_string()),
         Op::Act { verb: v @ (Verb::LaunchPads | Verb::LoadPads), .. } => {
             pad_command(*v).filter(|x| !unlocked(g, x)).map(|x| format!("{} isn't unlocked this run", x.name))
         }
@@ -665,7 +703,14 @@ fn check_act(
         Verb::Retire => (target.is_none(), false, Takes::No),
         Verb::Fund => (target.is_some_and(|p| c.project(p).is_some()), false, Takes::Optional),
         Verb::PayAtlas => (target.is_none(), false, Takes::Optional),
+        Verb::SetGameSpeed => (target.is_none(), false, Takes::Required),
     };
+    // 359: one of the game's speeds, 0 being `pause`.
+    if let (Verb::SetGameSpeed, Some(a)) = (verb, amount) {
+        if !matches!(a, Amount::N(n) if GAME_SPEEDS.contains(&n)) {
+            return Err("set game speed <1x | 3x | 10x | 50x | 200x | pause>".to_string());
+        }
+    }
     // The verb as the player writes it (`assign processors`), not its Rust name.
     let what = verb_words(verb);
     if !target_ok {
@@ -700,7 +745,12 @@ fn check_act(
         (_, Some(Amount::N(0)))
             if !matches!(
                 verb,
-                Verb::AssignProcessors | Verb::Fund | Verb::Run | Verb::SendScience | Verb::PayAtlas
+                Verb::AssignProcessors
+                    | Verb::Fund
+                    | Verb::Run
+                    | Verb::SendScience
+                    | Verb::PayAtlas
+                    | Verb::SetGameSpeed
             ) =>
         {
             Err(format!("{what}: an amount of 0"))
@@ -719,6 +769,8 @@ pub fn takes_var(op: &Op) -> bool {
     match op {
         Op::Command { .. } => true,
         Op::Build { up_to, .. } => up_to.is_some(),
+        // 359: a game speed is one of the speeds, never a variable.
+        Op::Act { verb: Verb::SetGameSpeed, .. } => false,
         Op::Act { amount: Some(Amount::N(_)), .. } => true,
         Op::Set { value: SetValue::Add(_) | SetValue::Sub(_), .. } => true,
         _ => false,
@@ -729,6 +781,7 @@ pub fn takes_var(op: &Op) -> bool {
 pub fn verb_words(verb: Verb) -> String {
     match verb {
         Verb::SetMassDriver => "set mass driver".to_string(),
+        Verb::SetGameSpeed => "set game speed".to_string(),
         Verb::LoadProgram => "load".to_string(),
         _ => serde_json::to_value(verb).ok().and_then(|v| v.as_str().map(|s| s.replace('_', " "))).unwrap_or_default(),
     }

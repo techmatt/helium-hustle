@@ -132,7 +132,8 @@ pub fn advance(state_json: &str, ticks: u32) -> Result<String, JsValue> {
 /// Runs up to `ticks` ticks, stopping after a tick that retired the run
 /// (forced), changed the active quest, ended the timeline or fought an arrival wave
 /// (232), so the client can show the retirement, the story modal or the battle before
-/// playing on. Returns `{"state": <the new state's
+/// playing on; and after a tick on which a `set game speed` line ran (359: `speed`, 0 for
+/// `pause`), so the client's clock takes the new speed from that day. Returns `{"state": <the new state's
 /// JSON, as a string>, "lines": <the program lines run over the ticks,
 /// hh_core::view::LinesRun>, "stopped": <it stopped early>, "ran": <the ticks
 /// run>}`: a client
@@ -160,6 +161,7 @@ fn advance_run_with(state_json: &str, ticks: u32, mut rec: Option<&mut Recorder>
     let mut lines = hh_core::view::LinesRun::default();
     let mut stopped = false;
     let mut beat = false;
+    let mut speed = None;
     let mut ran = 0u32;
     let mut record = Vec::new();
     for _ in 0..ticks {
@@ -182,6 +184,10 @@ fn advance_run_with(state_json: &str, ticks: u32, mut rec: Option<&mut Recorder>
             stopped = true;
             break;
         }
+        speed = hh_core::modules::programs::speed_asked(&g);
+        if speed.is_some() {
+            break;
+        }
     }
     #[derive(Serialize)]
     struct Advanced {
@@ -193,10 +199,14 @@ fn advance_run_with(state_json: &str, ticks: u32, mut rec: Option<&mut Recorder>
         #[serde(skip_serializing_if = "std::ops::Not::not")]
         beat: bool,
         ran: u32,
+        /// (359) The game speed a `set game speed` line asked for on the last tick run (0:
+        /// `pause`); the chunk stopped there.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        speed: Option<u32>,
         #[serde(skip_serializing_if = "Vec::is_empty")]
         record: Vec<hh_sim::playrecord::Line>,
     }
-    Ok(to_json(&Advanced { state: hand_out(g), lines, stopped, beat, ran, record }))
+    Ok(to_json(&Advanced { state: hand_out(g), lines, stopped, beat, ran, speed, record }))
 }
 
 /// The play record a career's log keeps as it plays (`hh_sim::playrecord`; Matt,

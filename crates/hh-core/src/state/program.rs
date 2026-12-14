@@ -402,6 +402,10 @@ pub enum Verb {
     /// (306) `pay atlas [N%]`: ATLAS's daily Insight rate at N% of today's ask (at most the
     /// most allowed); with no amount, following the ask (the default).
     PayAtlas,
+    /// (359) `set game speed <speed | pause>`: the amount is the speed (1, 3, 10, 50, 200;
+    /// 0 is `pause`). The clock is the client's: the engine only records that the line ran
+    /// (`programs::speed_asked`); it changes no state of its own.
+    SetGameSpeed,
 }
 
 /// (328) What a `SET` line gives its variable (no general expressions: Matt, Dec 10).

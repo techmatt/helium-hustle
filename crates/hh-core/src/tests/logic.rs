@@ -462,7 +462,7 @@ fn conditional_logic_opens_the_basic_gauges_grouped() {
     // per-thing gauge's things named with their kind.
     let panel = crate::program_text::instructions(&r, &g, "", 0);
     let flow = panel.iter().find(|x| x.name == "Control flow").unwrap();
-    let ifs = flow.items.iter().find(|i| i.label == "if <reading> <comparison> N").unwrap();
+    let ifs = flow.items.iter().find(|i| i.label == "if <reading> <comparison> N [and | or …]").unwrap();
     assert_eq!(flow.items.iter().filter(|i| i.text.starts_with("if ")).count(), 1, "{flow:?}");
     let rate = ifs.choices.iter().find(|o| o.text == "if energy per day > 0").unwrap();
     assert!(rate.name.starts_with("Daily rate: "), "{rate:?}");
