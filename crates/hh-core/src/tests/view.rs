@@ -78,7 +78,7 @@ fn the_view_shows_nav_tiles_from_content_and_the_next_run() {
     // The next run's starting credits count this run's credits.
     g.run.stats.credits_earned = f("5000");
     let v = r.view(&g);
-    assert_eq!(v.next_run.starting_credits, f("100"));
+    assert_eq!(v.next_run.starting_credits, f("500"), "10% of 5,000 (358)");
     assert_eq!(v.career.starting_credits, Fx::ZERO);
     assert!(v.last_run.is_none());
 }

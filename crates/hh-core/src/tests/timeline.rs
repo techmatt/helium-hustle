@@ -98,8 +98,8 @@ fn the_calendar_starts_in_act2_year_and_retirements_cost_the_gap() {
     let day = g.saga.timeline.as_ref().unwrap().day;
     retire(&r, &mut g, 1);
     assert_eq!(g.saga.timeline.as_ref().unwrap().day, day + r.p.career.gap_days, "one gap, every act");
-    assert_eq!(r.p.career.gap_days, 5 * r.p.economy.days_per_year as u64, "a retirement costs 5 years (Matt, 216)");
-    assert_eq!(timeline::year(&r, &g), Some(r.p.timeline.act2_year + 5));
+    assert_eq!(r.p.career.gap_days, 8 * r.p.economy.days_per_year as u64, "a retirement costs 8 years (Matt, 358)");
+    assert_eq!(timeline::year(&r, &g), Some(r.p.timeline.act2_year + 8));
 }
 
 #[test]

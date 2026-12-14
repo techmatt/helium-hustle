@@ -280,7 +280,12 @@ pub(super) fn settle(r: &Rules, g: &mut GameState) {
 /// One day of his effects' fade: the land price extra and the drain shrink by their
 /// yearly shares, each fracking's days run down; all `slow` times more slowly.
 fn fade(r: &Rules, g: &mut GameState) {
-    let s = slow(r, g, ATLAS);
+    fade_at(r, g, Fx::ONE);
+}
+
+/// [`fade`] `extra` times more slowly again (a retirement gap's day: `gap_fade_slow`).
+fn fade_at(r: &Rules, g: &mut GameState, extra: Fx) {
+    let s = slow(r, g, ATLAS) * extra;
     let keep_land = super::keep_day(r, p(r).land_rush_fade, s);
     let keep_grid = super::keep_day(r, p(r).grid_fade, s);
     let a = &mut g.career.atlas;
@@ -504,14 +509,16 @@ pub fn drain(g: &mut GameState, made: Fx) {
 }
 
 /// `days` of the retirement gap, day by day as in play (no countdown, no account): his
-/// effects fade a day at a time at his Attention's `slow` (his Attention has no decay,
-/// 307: the next day of play sets it from the new run's land).
+/// effects fade a day at a time at his Attention's `slow` × `gap_fade_slow` (358: an
+/// 8-year gap fades what a 5-year one did; his Attention has no decay, 307: the next day
+/// of play sets it from the new run's land).
 pub(super) fn gap_days(r: &Rules, g: &mut GameState, days: u64) {
+    let gap = r.p.attention.gap_fade_slow;
     for _ in 0..days {
         let a = &g.career.atlas;
         if a.land_rush == Fx::ZERO && a.grid_drain == Fx::ZERO && a.fracks.is_empty() {
             break;
         }
-        fade(r, g);
+        fade_at(r, g, gap);
     }
 }

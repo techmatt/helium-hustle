@@ -1,6 +1,6 @@
 //! **attention**: the adversaries (docs/rules/attention.md, draft). Each adversary has its
 //! Attention, kept in the career. The speculators' rises with credits earned and falls by a
-//! fraction each day (and through the retirement gap); ATLAS's is set each day from the
+//! fraction each day (more slowly through the retirement gap: `gap_fade_slow`); ATLAS's is set each day from the
 //! land owned once he has noticed the player (307, [`atlas`]). Every adversary acts on a countdown: higher Attention runs it faster
 //! and slows how fast each action's effect fades, each up to a cap (306).
 //!
@@ -43,6 +43,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("speculator_gap_cap", K::Fx, Some(("1", "100")), "draft: the most the speculator Attention speeds the burst countdown"),
             param("speculator_fade_attention", K::Fx, Some(("1", "100000000")), "draft: speculator Attention that halves how fast pools fade, then a third... (slow = min(fade_cap, 1 + Attention / this))"),
             param("speculator_fade_cap", K::Fx, Some(("1", "100")), "draft: the most the speculator Attention slows the pools' fade"),
+            param("gap_fade_slow", K::Fx, Some(("1", "100")), "how many times more slowly the speculators' Attention and ATLAS's effects fade on a retirement gap's day than on a played day (358: 1.6, so an 8-year gap fades what a 5-year one did)"),
             param("atlas_notice_land", K::Fx, Some(("1", "100000000")), "placeholder: land owned past which ATLAS notices the player (the first time each timeline)"),
             param("atlas_wake_share", K::Fx, Some(("0", "1")), "placeholder: share of the notice land past which ATLAS's strength starts once he has noticed"),
             param("atlas_attention_scale", K::Fx, Some(("0", "1000000")), "placeholder: ATLAS's Attention per notice land's worth of land owned past the wake share of it"),
@@ -109,6 +110,8 @@ impl Timing {
 pub struct Params {
     pub speculators: Kind,
     pub speculator_timing: Timing,
+    /// A retirement gap's day fades this many times more slowly than a played day (358).
+    pub gap_fade_slow: Fx,
     pub atlas: atlas::Params,
 }
 
@@ -125,6 +128,7 @@ impl Params {
                 drift: k("drift"),
             },
             speculator_timing: Timing::new(mc, "speculator"),
+            gap_fade_slow: mc.fx("gap_fade_slow"),
             atlas: atlas::Params::new(mc)?,
         })
     }
@@ -332,8 +336,8 @@ fn leave(g: &mut GameState, who: &str, kind: &str) {
     }
 }
 
-/// One day's Attention decay for every adversary (each day, and each day of the
-/// retirement gap): the Attention loses its `*_decay` fraction.
+/// One played day's Attention decay for every adversary: the Attention loses its `*_decay`
+/// fraction (a retirement gap's day keeps more: [`gap_days`]).
 pub(crate) fn decay_day(r: &Rules, g: &mut GameState) {
     for &who in ADVERSARIES {
         let d = decay_share(r, g, who);
@@ -367,18 +371,21 @@ pub fn day(r: &Rules, g: &mut GameState) {
 }
 
 /// `days` of the retirement gap: each Attention decays day by day (stopping once a
-/// day leaves it as it was), then each count drops to the entities its Attention
-/// still reaches the marks of (no draws in the gap); ATLAS's effects fade through it
-/// ([`atlas::gap_days`]); his Attention has no decay.
+/// day leaves it as it was), keeping `(1 − share) ^ (1 / gap_fade_slow)` of itself a day
+/// (358: a played day's share, `gap_fade_slow` times more slowly), then each count drops
+/// to the entities its Attention still reaches the marks of (no draws in the gap); ATLAS's
+/// effects fade through it ([`atlas::gap_days`]); his Attention has no decay.
 pub fn gap_days(r: &Rules, g: &mut GameState, days: u64) {
+    let slow = r.p.attention.gap_fade_slow;
     for &who in ADVERSARIES {
         if who == ATLAS {
             continue;
         }
         let d = decay_share(r, g, who);
+        let keep = crate::math::pow_frac((Fx::ONE - d).max(Fx::ZERO), Fx::ONE / slow).unwrap_or(Fx::ZERO).min(Fx::ONE);
         let a = entry(g, who);
         for _ in 0..days {
-            let next = (a.attention - a.attention * d).max(Fx::ZERO);
+            let next = (a.attention * keep).max(Fx::ZERO);
             if next == a.attention {
                 break;
             }

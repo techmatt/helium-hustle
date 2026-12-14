@@ -187,4 +187,8 @@ rules, `swarm_scale` 3.3: the same reads on the branch and on main at 5e8225d).
 expert at 37dbd46 and skilled with `table_hold=1` at da65764, the pick; then the fresh before/after, skilled at 37dbd46
 against strong on this branch).
 
-Next free: 5323
+5323-5370 and 5371-5394 (358's reads, revision 133: `timelines --timelines 2 --json --player
+strong`; 5323-5370 tuning (main d294a59 against knob and config arms), 5371-5394 the fresh
+before/after).
+
+Next free: 5395

@@ -12,7 +12,7 @@ mechanic yet are unbuilt.
 
 **The calendar** ([rules/timeline.md](rules/timeline.md)). Finishing the Telescope starts
 it: timeline 1 runs from 2120 (Act 1, uncounted, spans 2100 to 2120), every later timeline
-from 2100. A day is a tick and each retirement's gap moves it five years (placeholder). The
+from 2100. A day is a tick and each retirement's gap moves it eight years (Matt, 358). The
 swarm arrives on a fixed date, the first day of 2200, the same every timeline: nothing
 pushes it. Nothing counts before the Telescope, so a player who never finishes it never
 reaches a timeline's end; the discovery is career-long, so every later timeline runs its

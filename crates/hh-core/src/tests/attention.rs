@@ -5,13 +5,17 @@ use super::{f, rules};
 use crate::modules::attention::{attention, count, decay_day, gap_days, mark, ADVERSARIES, ENTITIES, SPECULATORS};
 use crate::state::Adversary;
 
-/// The gap's Attention decay is its days one by one, and the count drops to the
-/// entities whose marks the Attention still reaches.
+/// The gap's Attention decay is its days one by one, each `gap_fade_slow` (1.6) times
+/// slower than a played day's (358): 8 gap days leave what 5 played days do, to the
+/// daily factor's rounding (well under 0.5% over a whole 8-year gap). The count drops to
+/// the entities whose marks the Attention still reaches.
 #[test]
 fn the_gap_decays_attention_by_its_days_and_trims_the_count() {
     let r = rules();
+    assert_eq!(r.p.attention.gap_fade_slow, f("1.6"), "the sums below take 8 gap days for 5 played");
     for start in [None, Some("0"), Some("0.001"), Some("7.3"), Some("600"), Some("5000"), Some("90000")] {
-        for days in [0u64, 1, 2, 100, 1825] {
+        for played in [0u64, 5, 10, 100, 1825] {
+            let days = played * 8 / 5;
             let mut g = r.new_game(1);
             for &who in ADVERSARIES {
                 match start {
@@ -20,12 +24,14 @@ fn the_gap_decays_attention_by_its_days_and_trims_the_count() {
                 };
             }
             let mut by_day = g.clone();
-            for _ in 0..days {
+            for _ in 0..played {
                 decay_day(&r, &mut by_day);
             }
             gap_days(&r, &mut g, days);
             for &who in ADVERSARIES {
-                assert_eq!(attention(&g, who), attention(&by_day, who), "{start:?} for {days} days");
+                let (a, b) = (attention(&g, who), attention(&by_day, who));
+                let slack = b * f("0.005") + f("0.001");
+                assert!((a - b).max(b - a) <= slack, "{start:?} for {days} gap days: {a:?} against {b:?} played");
             }
             for &who in ENTITIES {
                 let n = count(&g, who);

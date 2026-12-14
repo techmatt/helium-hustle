@@ -113,8 +113,9 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   next day). *Defaults (035):* unmet demand counts only on an input that ran short; the rate
   counts everything the day's tick did to the stock (purchases by program lines, pad
   loading, boredom growth and Dream too).
-- **Rules port picks (004, defaults).** The starting-credits bonus is 0.02 of the best run
-  (`career.credits_bonus_fraction`), not the Godot build's /100. Ideology ranks are geometric
+- **Rules port picks (004, defaults).** The starting-credits bonus is a fraction of the best run
+  (`career.credits_bonus_fraction`), not the Godot build's /100: 0.02 from the data until 358's
+  re-tune for the 8-year retirement gap set it (executor's tuning). Ideology ranks are geometric
   ([rules/ideology.md](../rules/ideology.md)), not the data's `rank_thresholds`. Lunar
   Cartography opens at Friends in High Places ([act1.md](act1.md)). The boredom cap
   grows per Recreation Dome. Invented numbers (demand base, noise, coupling, cooldowns)

@@ -14,7 +14,7 @@ the career flag `atlas_met` (draft, [timeline.md](timeline.md)).
 
 | Adversary | Driver | Attention |
 |---|---|---|
-| speculators | credits earned | rises by each credit produced (a launch's pay, a command's or a building's credits; not grants, rewards, refunds or starting credits) × `speculator_per_credit`, × the talents' growth factor (`attention::growth_mult`, [cortex.md](cortex.md)); each day, and each day of the retirement gap, loses its `speculator_decay` fraction (× `attention_decay_mult`; `p −= p × decay`) |
+| speculators | credits earned | rises by each credit produced (a launch's pay, a command's or a building's credits; not grants, rewards, refunds or starting credits) × `speculator_per_credit`, × the talents' growth factor (`attention::growth_mult`, [cortex.md](cortex.md)); each day loses its `speculator_decay` fraction (× `attention_decay_mult`; `p −= p × decay`), and each day of the retirement gap keeps `(1 − decay) ^ (1 / gap_fade_slow)` of it (358: 1.6, so the 8-year gap fades what 5 played years would) |
 | atlas | land owned (307) | set each day from his strength (*ATLAS*): the land owned past a share of his notice mark, once he has noticed the player this timeline (Act 2 only, `attention::ATLAS_FROM_FLAG`), less the calm the player's Insight bought; no decay |
 
 **Timing (306).** Every adversary acts on a countdown, rolled when its last action lands.
@@ -109,6 +109,7 @@ sum this timeline (`tally`, the last calm), and
 | `speculator_gap_cap` | 2 | 1 to 100 | Draft: the most the speculator Attention speeds the burst countdown. |
 | `speculator_fade_attention` | 5000 | 1 to 100000000 | Draft: speculator Attention that halves how fast pools fade, then a third... (slow = min(fade_cap, 1 + Attention / this)). |
 | `speculator_fade_cap` | 2 | 1 to 100 | Draft: the most the speculator Attention slows the pools' fade. |
+| `gap_fade_slow` | 1.6 | 1 to 100 | How many times more slowly the speculators' Attention and ATLAS's effects fade on a retirement gap's day than on a played day (358: 1.6, so an 8-year gap fades what a 5-year one did). |
 | `atlas_notice_land` | 120 | 1 to 100000000 | Placeholder: land owned past which ATLAS notices the player (the first time each timeline). |
 | `atlas_wake_share` | 0.6 | 0 to 1 | Placeholder: share of the notice land past which ATLAS's strength starts once he has noticed. |
 | `atlas_attention_scale` | 100 | 0 to 1000000 | Placeholder: ATLAS's Attention per notice land's worth of land owned past the wake share of it. |

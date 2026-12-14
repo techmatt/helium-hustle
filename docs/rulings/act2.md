@@ -10,7 +10,10 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
 - **Act 2's projects (Matt, Dec 4; message 8082).** Every Act 2 project is timeline-scoped
   (global): a fall takes it; eternal projects come in Act 3+.
 - **Calendar (Matt, 2026-12-02; 216).** 365 days a year; a day is still a tick. A retirement
-  costs 5 years (placeholder, until talents shorten it). Act 1 always spans 2100 to 2120 and
+  costs 8 years (Matt, 2026-12-14; 358: was 5, his placeholder); Serenity's talent cuts 1 year,
+  Fringe ×0.6 and achievement row 2 ×0.9 stay. Per-retirement fading stays as at 5 years:
+  ideology's half-life, the speculators' Attention decay and ATLAS's fade run 1.6× slower in
+  the gap. Act 1 always spans 2100 to 2120 and
   is one run (Matt, 2026-12-07; 288): the calendar is hidden in it, and the retirement at its
   end moves no calendar. Act 2's start sets the date to 2120 on Act 2's first run's first
   day in timeline 1, which runs to the arrival; every later timeline runs from 2100. The

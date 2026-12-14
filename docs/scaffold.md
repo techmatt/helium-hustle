@@ -37,13 +37,14 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
   happened). **Built.**
 - **A retirement** takes no ticks: the next run starts in the same tick. What it costs is the
   **gap**, `G = ⌊(C.gap_days − days_per_year·⌊c⌋) × m⌋` (`c` the Cortex's `retirement_years_cut`, `G` ≥ 0; `m` the `gap_days_mult` modifier: Earth Tech's Fringe R11 ×0.6, 271; achievement row 2 ×0.9): ideology scores and adversary Attention decay through `G` days
-  (`career::gap`), and `G` is added to the timeline day (`timeline::on_retire`). So **the gap
+  (`career::gap`; 358: `C.gap_days` is 8 years and the decays run 1.6× slower in the gap, so
+  each retirement fades the share the 5-year gap did), and `G` is added to the timeline day (`timeline::on_retire`). So **the gap
   of Act 1's end is only a decay interval (no timeline exists yet), and every later gap
   spends calendar time**.
   No boredom or run day passes in it; Earth Tech's tracks gain `G` days of passive growth
   (232; no Focus). Passive alone gives a track `passive_per_day · days_per_year · Y` by the arrival,
-  `Y` the timeline's years, of its `track_total` (248; earth_tech.md). From the arrival `G = 0` and only a forced retirement happens. **Draft** (the length
-  a placeholder).
+  `Y` the timeline's years, of its `track_total` (248; earth_tech.md). From the arrival `G = 0` and only a forced retirement happens. **Draft**
+  (8 years, Matt, 358).
 - **The calendar.** `t` is the calendar day: days since the first day of `T.start_year`, so
   the year is `T.start_year + floor(t / days_per_year)`. `day_of(y) = (y − T.start_year) ×
   days_per_year`. **Draft.**

@@ -55,7 +55,8 @@ copies of the target running) still counts as acted, with no effect and no line 
 **Fade**, each day of his day and of the retirement gap: the land price extra and the drain
 keep `(1 − yearly)^(1 / (days_per_year × slow))` of themselves (`yearly` is
 `atlas_land_rush_fade`, `atlas_grid_fade`); each fracking's days fall by `1 / slow` and it
-ends at 0.
+ends at 0. On a gap's day `slow` is × `gap_fade_slow` (358: 1.6, so the 8-year gap fades
+what 5 played years would; [attention.md](attention.md)).
 
 **Appeasement.** Each day he asks for Insight (the ask, from his strength). A daily rate
 (`set_atlas_rate`, the `pay atlas` verb) is sent from new Insight before it reaches the stock

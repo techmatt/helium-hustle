@@ -132,6 +132,8 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   building pick gives way to it (`ship_day`) and a pad's fuel is always bought
   (`fuel_line`): [generalist-ships.md](generalist-ships.md).
   Excess funding stays on (the default): what its caps would cut funds open projects.
+  Off by default, from 358's re-tune: `proj_payback=N` (Act 2: under a project, buildings paying
+  back within N days) and `scope_first=1` (the Telescope's rebuild right after the table's project).
 - **Cortex:** points along the table's path; a Theorem when Axioms allow.
 - **Retires** when nothing has moved (buildings, research, projects, scores, science, Earth
   Tech sent) for `stale_days`; labs and Fund move those most looks, so boredom ends most runs.

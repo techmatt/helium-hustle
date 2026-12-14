@@ -568,7 +568,7 @@ mod tests {
         // checks moved after the second fall and no step was met after tick ~4,500.
         let mut ap = Autopilot::new(g, ms.clone(), DEFAULT_AGENT, Target::End, boost, 60_000, &[]).unwrap();
         // The calendar, tick by tick (216): nothing before 1.6; then 2120 to the
-        // arrival at 2200 (80 years), each retirement 5 years of it; every later
+        // arrival at 2200 (80 years), each retirement 8 years of it (358); every later
         // timeline's runs from 2100 to the same arrival, Telescope or not.
         use hh_core::modules::projects::completed;
         let r = hh_core::Rules::new(&c).unwrap();
@@ -624,7 +624,7 @@ mod tests {
                 if same {
                     let retired = u64::from(g.career.retirements - retirements);
                     // A gap stops on the arrival's eve (216). Its length is the engine's
-                    // (`career::gap_len`): 5 years less the talents' cut, × Fringe row 11's.
+                    // (`career::gap_len`): 8 years less the talents' cut, × Fringe row 11's.
                     let gap = hh_core::modules::career::gap_len(&r, g);
                     assert!(
                         b.day - a.day == 1 + retired * gap || (retired > 0 && b.day + 1 >= b.arrival),

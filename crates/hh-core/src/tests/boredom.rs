@@ -158,7 +158,7 @@ fn the_view_lists_each_ideology_effect_in_force_and_only_what_was_seen() {
     g.run.enabled_panels.insert("retirement".into());
     let v = r.view(&g);
     let last = v.ideology_effects.last().unwrap();
-    assert_eq!((last.kind, last.value), ("fade", f("365")));
+    assert_eq!((last.kind, last.value), ("fade", r.p.ideology.half_life_days));
 }
 
 /// The Ideologies panel's Details list (`view/ideology_effects.rs`) is written by hand, so

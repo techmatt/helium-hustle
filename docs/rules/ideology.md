@@ -102,7 +102,8 @@ side quest 2.b Friends Everywhere's reward (×2 once it is completed). The Corte
 `ideology_gap_decay_mult` then scales the day's loss, 1 minus that factor. A new run starts
 each axis at its carried score.
 A run keeps `0.5^(gap_days / half-life)` of the last run's scores (more with Friends
-Everywhere or the Cortex's decay talent).
+Everywhere or the Cortex's decay talent). The half-life is set with the gap (358, Matt): it
+scales with `gap_days`, so a retirement fades the share it did at the 5-year gap.
 Run 1, and the first run after a timeline's end (the career resets), start every axis at 0.
 
 ## Actions
@@ -128,7 +129,7 @@ Geopolitical Intelligence research.
 | `passive_nationalist` | earth_production_mult 1.2 | 0 to 100 | Nationalist's milestone passive: modifier keys and their factors. |
 | `passive_humanist` | dream_he3_mult 0.5 | 0 to 100 | Humanist's milestone passive: modifier keys and their factors. |
 | `passive_rationalist` | earth_tech_gain_mult 1.2 | 0 to 100 | Rationalist's milestone passive: modifier keys and their factors. |
-| `half_life_days` | 365 | 1 to 1000000 | Days of the retirement gap that halve every score (proportional decay toward 0). |
+| `half_life_days` | 584 | 1 to 1000000 | Days of the retirement gap that halve every score (proportional decay toward 0). |
 <!-- /params -->
 
 ## Content

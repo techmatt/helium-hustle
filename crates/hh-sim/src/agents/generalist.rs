@@ -129,6 +129,8 @@ pub const KNOBS: &[&str] = &[
     "energy_hold",
     "ship_day",
     "fuel_line",
+    "proj_payback",
+    "scope_first",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -345,6 +347,16 @@ pub struct Generalist {
     /// a run to the hands-free set's 20 on one Refinery each). 340's tuning read beside
     /// `ship_day=1200`: 15 of 24 careers fell the mothership (8 without), launches about even.
     fuel_line: bool,
+    /// `proj_payback` (358; 0, the default, off): in Act 2, under a project, the bit of
+    /// everything still buys a building that pays itself back within this many days, so a
+    /// run funding a project keeps growing (off, a project's run buys nothing past its
+    /// basics). Strategy, not a rule; in no tier (358's reads: Feed the Yards earlier,
+    /// Artificial Cognition unmoved).
+    proj_payback: u64,
+    /// `scope_first` (358; 0 off): in Act 2 the Telescope's rebuild row, once open, is
+    /// funded like the table's project, right after it (ahead of the objective's and the
+    /// ships'): its Alert runs from the day it stands, so every year earlier counts.
+    scope_first: bool,
     /// In Act 2, while the target costs more energy than is on hand ([`energy_short`]), the
     /// lines that eat energy pause: loads, Promote, Introspect, Fund, buys but the pads' fuel
     /// and the target's own materials, and an energy-eating credit command; the boredom
@@ -430,6 +442,8 @@ impl Generalist {
             ship_day: k.get("ship_day", 1200).clamp(0, 1_000_000) as u64,
             late: false,
             fuel_line: k.get("fuel_line", 1) > 0,
+            proj_payback: k.get("proj_payback", 0).clamp(0, 100_000) as u64,
+            scope_first: k.get("scope_first", 0) > 0,
             energy_hold: k.get("energy_hold", 1) > 0,
             appease: k.get("appease", 120).clamp(0, 400) as u32,
             engines: k.get("engines", 1) > 0,
@@ -889,11 +903,13 @@ impl Generalist {
         if let Some(x) = self.engine(v, r) {
             return Some(x);
         }
-        if matches!(aim, Aim::Project(_)) {
+        let project = matches!(aim, Aim::Project(_));
+        // (`proj_payback` in Act 2 alone: Act 1's Telescope run stays as it was.)
+        if project && (self.proj_payback == 0 || !Self::act2(v)) {
             return None;
         }
-        // The table's own counts (297): ahead of the bit of everything.
-        if let Some((b, _)) = cases::builds().find(|(b, upto)| {
+        // The table's own counts (297): ahead of the bit of everything (not under a project).
+        if let Some((b, _)) = cases::builds().filter(|_| !project).find(|(b, upto)| {
             owned(b) < *upto && v.building(b).is_some_and(|x| x.unlocked && !x.at_limit && reachable(v, x))
         }) {
             return Some((b.to_string(), "a special case"));
@@ -905,6 +921,12 @@ impl Generalist {
         let funded_rank = *aim == Aim::Rank && command_unlocked(v, roles::fund(self.axis));
         if research_first(v, self.focus(v)).is_some() && !funded_rank {
             return None;
+        }
+        if project {
+            // `proj_payback` (358): only what pays back fast, so the project's own credits
+            // come back to it within the run.
+            return (payback(best) <= Fx::from_int(self.proj_payback as i64))
+                .then(|| (best.id.to_string(), "a bit of everything, paying back to the project"));
         }
         if *aim != Aim::Rank || payback(best) <= Fx::from_int(self.payback as i64) {
             return Some((best.id.to_string(), "a bit of everything"));
@@ -991,7 +1013,8 @@ impl Generalist {
         let mut want: BTreeMap<String, Fx> =
             target.and_then(|t| v.building(t)).map(|b| b.cost.clone()).unwrap_or_default();
         // The table's project, while open, comes first: the objective's waits for it.
-        let first = table_project(v);
+        // (`scope_first`, 358: then the Telescope's rebuild row, when open.)
+        let first = table_project(v).or_else(|| worth.filter(|_| self.scope_first).map(|w| w.0));
         // 299: once the Ships group is open, a class (319: by strength per price,
         // `ship_project`) is funded beside the rest, from what the objective's project
         // doesn't still need (none while the table's runs).

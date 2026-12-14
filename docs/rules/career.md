@@ -52,8 +52,8 @@ run) except: the one-off events whose conditions now hold fire at once
 Act 2's day 0; `LastRun.act1_end` (and `forced`)
 is true, the message row is `act1_end` (`content/messages.json`), and it sets no best-run
 record (`best_run_days`, `best_run_credits`, `best_run_shipments`, `peak_power`); then it sets
-`best_run_credits` to `act1_best_run_credits` (5,000 in the baseline: 100 starting credits at
-0.02), so timeline 1's later runs start with credits from it until one beats it. Later
+`best_run_credits` to `act1_best_run_credits` (5,000 in the baseline: 500 starting credits at
+0.1), so timeline 1's later runs start with credits from it until one beats it. Later
 timelines start with the record at 0, as every timeline end clears it. The calendar: no
 timeline exists when this retirement runs, so its gap moves no calendar
 (`timeline::on_retire` returns without one); step 17 then starts timeline 1 at `act2_year`
@@ -67,10 +67,11 @@ Tech's Fringe R11, ×0.6, 271; achievement row 2, ×0.9), simulated one by one, 
 what is left is `0.5^(gap_days / half-life)` of each score, more once Act 2 side quest 2.b Friends
 Everywhere lengthens the half-life), and the speculators' Attention decays day by day,
 its count then dropping to what the Attention still holds, and ATLAS's effects fade day by
-day (his countdown stands still, his Attention is set from the new run's land the next day:
+day, both `gap_fade_slow` (1.6) times more slowly than on a played day (358: an 8-year gap
+fades what a 5-year one did; [attention.md](attention.md)) (his countdown stands still, his Attention is set from the new run's land the next day:
 [attention.md](attention.md)); with the Cortex's Low profile the Attention then clears whole. The career counts the gap's days. It is
 the one gap of every act: unseen at Act 1's end (no calendar yet), and from Act 2 on the same days
-move the calendar (a retirement costs five years, Matt's placeholder, one less with Serenity's talent). From the swarm's arrival (232, [arrival.md](arrival.md)) the gap is 0 days: a forced
+move the calendar (a retirement costs eight years, Matt, 358; one less with Serenity's talent). From the swarm's arrival (232, [arrival.md](arrival.md)) the gap is 0 days: a forced
 retirement brings the AI back online at once, nothing decays and the calendar holds.
 
 **A new run** (a new game is run 1 of a fresh career), in this order:
@@ -132,11 +133,11 @@ to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
 <!-- params:career -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `credits_bonus_fraction` | 0.02 | 0 to 10 | Starting credits: this fraction of the best run's credits earned (whole credits). |
+| `credits_bonus_fraction` | 0.1 | 0 to 10 | Starting credits: this fraction of the best run's credits earned (whole credits). |
 | `act1_best_run_credits` | 5000 | 0 to 100000000 | The best run's credits record Act 1's end sets (its one run sets no record of its own). |
 | `boredom_resilience_base` | 0.995 | 0.000001 to 1 | Boredom growth multiplier per resilience period of the longest run. |
 | `boredom_resilience_period` | 400 | 1 to 1000000 | Days of the longest run per resilience step. |
-| `gap_days` | 1825 | 0 to 100000 | Days of the retirement gap, simulated day by day (slow systems only). |
+| `gap_days` | 2920 | 0 to 100000 | Days of the retirement gap, simulated day by day (slow systems only). |
 | `buy_power_peak_threshold` | 100 | 0 to 1000000 | Peak energy production per day above which Buy Power scales. |
 | `buy_power_per_energy` | 0.01 | 0 to 10 | Buy Power scaling per unit of peak production over the threshold. |
 <!-- /params -->
@@ -153,7 +154,8 @@ enabled), and so is the modifier key `buy_power_mult` (`modifiers.rs` adds the c
 ## Port notes
 
 - Conflict: starting credits. The handoffs say best run credits / 100; the data's
-  `career_credits_bonus_fraction` is 0.02 (/50). The engine takes the data.
+  `career_credits_bonus_fraction` is 0.02 (/50). The engine took the data until 358 raised it to
+  0.1, so each run's head start makes up for the 8-year gap's fewer runs.
 - Starting land, milestones and quests' run filter: [economy.md](economy.md#port-notes),
   [events.md](events.md#port-notes).
 - Candidate: peak power is the gross energy buildings made in a day.
