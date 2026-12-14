@@ -1,0 +1,14 @@
+{
+ "title": "First Fall, slide 2: a smaller swarm",
+ "intro": "Item 356: repaints of the First Fall scene's slide s2_2 (\"Earth's fleets are gone, and the invaders descend swiftly on both Earth and its Moon.\") with a formation of a few dozen ships and descent streaks instead of a sky-filling swarm. Shown as the game's 16:9 crop (the bottom fifth sits under the text band). The current image is first; nothing is wired until a later item.",
+ "rows": [
+  {"id": "s2_2", "label": "First Fall, slide 2 (s2_2)", "note": "Earth's fleets are gone, and the invaders descend swiftly on both Earth and its Moon.",
+   "current": {"image": "web/src/assets/scenes/s2_2.webp", "label": "the shipped slide: a sky-filling swarm"},
+   "options": {
+    "wedge": "one wedge of about thirty drones sweeping toward the base",
+    "columns": "three chevrons of about ten drones descending in line",
+    "ribbon": "one long ribbon of drones peeling off into streaks onto the base",
+    "split": "one formation splitting, half toward Earth, half toward the base"
+   }}
+ ]
+}
