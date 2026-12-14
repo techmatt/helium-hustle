@@ -3,6 +3,7 @@
 // what the view's `saga` has; every number and rule comes from the engine. (The Timeline
 // view: TimelineView.tsx; Earth Tech: EarthTechView.tsx.)
 
+import type { ComponentChildren } from 'preact';
 import type { EndSummary, View } from '../engine';
 import { capitalize, num } from '../format';
 import { panelEntries } from './resourceOrder';
@@ -13,7 +14,7 @@ import { Chip } from './icons';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
 import { useRetireHover } from './retireHover';
-import { bonusText, recordSource } from './timelineData';
+import { bonusText } from './timelineData';
 
 /** The tag on every draft panel's header. */
 function Draft() {
@@ -73,143 +74,118 @@ export function CalendarRetire({ v }: { v: View }) {
 
 // ---- The timeline summary (216) -------------------------------------------------
 
-/** The timeline summary's body (216): this timeline against the one before, and the records
- * before and after its end. The modal (App) shows it. */
+/** The timeline summary's body (216; 357, Matt: much terser): this timeline's figures against
+ * the one before (an ideology's and Insight's rows only when this timeline's is not zero, the "Before" column
+ * only when there was one), the next timeline's bonuses that changed, each "(was …)", and one
+ * closing line on the wave bonus. The records' formulas and what passes back are on the
+ * Timeline page. The modal (App) shows it. */
 export function EndSummaryBody({ v, sum }: { v: View; sum: EndSummary }) {
   const e = sum.end;
   const prior = sum.prior;
   const better = (now: string, was: string | undefined) => was !== undefined && Number(now) > Number(was);
   // "was" compares the shown text (329): an exact change too small to show read
   // "×0.33 (was ×0.33)".
-  const pct = (x: string) => `${(Number(x) * 100).toFixed(2)}%`;
-  const [credits, wasCredits] = [modText(sum.after.credit_mult), modText(sum.before.credit_mult)];
-  const [focus, wasFocus] = [pct(sum.after.focus_base), pct(sum.before.focus_base)];
-  const [insight, wasInsight] = [num(sum.after.insight_start), num(sum.before.insight_start)];
-  const same =
-    credits === wasCredits &&
-    focus === wasFocus &&
-    insight === wasInsight &&
-    sum.after.axes.every((a, i) => modText(a.cross_factor) === modText(sum.before.axes[i]?.cross_factor ?? a.cross_factor));
+  const pct = (x: string) => `${+(Number(x) * 100).toFixed(2)}%`;
+  const changed: { key: string; label: string; now: string; was: string }[] = [];
+  const push = (key: string, label: string, now: string, was: string) => {
+    if (now !== was) changed.push({ key, label, now, was });
+  };
+  push('credits', 'Credits paid', modText(sum.after.credit_mult), modText(sum.before.credit_mult));
+  sum.after.axes.forEach((a, i) => {
+    const b = sum.before.axes[i];
+    const cross = modText(a.cross_factor);
+    push(`axis-${a.axis}`, `${capitalize(a.axis)} taken when funding another axis`, cross, b ? modText(b.cross_factor) : cross);
+  });
+  push('focus', 'Earth Tech control', pct(sum.after.focus_base), pct(sum.before.focus_base));
+  push('insight', 'Starting Insight', num(sum.after.insight_start), num(sum.before.insight_start));
+  const nonZero = (x: string | undefined) => x !== undefined && Number(x) !== 0;
+  // A row: this timeline's figure, the one before's ("–" without one), green when better.
+  const row = (key: string, label: ComponentChildren, now: string, was: string | undefined, show: (x: string) => string, up = true, testid?: string) => (
+    <tr key={key}>
+      <td>{label}</td>
+      <td class={`num${up && better(now, was) ? ' pos' : ''}`} data-testid={testid}>
+        {show(now)}
+      </td>
+      {prior && <td class="num muted">{was !== undefined ? show(was) : '–'}</td>}
+    </tr>
+  );
   return (
     <>
       <table class="grid-table kv" data-testid="timeline-summary-table">
-        <thead>
-          <tr>
-            <th />
-            <th class="num">Timeline {e.number}</th>
-            <th class="num">{prior ? `Timeline ${prior.number}` : 'Before'}</th>
-          </tr>
-        </thead>
+        {prior && (
+          <thead>
+            <tr>
+              <th />
+              <th class="num">Timeline {e.number}</th>
+              <th class="num">Timeline {prior.number}</th>
+            </tr>
+          </thead>
+        )}
         <tbody>
-          <tr>
-            <td>Credits earned</td>
-            <td class={`num${better(e.credits_earned, prior?.credits_earned) ? ' pos' : ''}`}>{num(e.credits_earned)}</td>
-            <td class="num muted">{prior ? num(prior.credits_earned) : '—'}</td>
-          </tr>
-          {v.saga.records.axes.map((a) => {
-            const now = e.invested[a.axis] ?? '0';
-            const was = prior ? (prior.invested[a.axis] ?? '0') : undefined;
-            return (
-              <tr key={a.axis}>
-                <td>
+          {row('credits', 'Credits earned', e.credits_earned, prior?.credits_earned, (x) => num(x))}
+          {row('tech', 'Earth Tech made', e.earth_tech_made, prior?.earth_tech_made, (x) => num(x), false)}
+          {row(
+            'fleet',
+            <span {...tip("An estimate (258): each warship's hull and fire, times its type's measured worth")}>
+              <Term id="fleet" /> at the arrival
+            </span>,
+            e.fleet_strength,
+            prior?.fleet_strength,
+            (x) => num(x, 0),
+            true,
+            'timeline-summary-fleet',
+          )}
+          {v.saga.records.axes
+            .filter((a) => nonZero(e.invested[a.axis]))
+            .map((a) =>
+              row(
+                `axis-${a.axis}`,
+                <>
                   <Chip id={a.axis} title={capitalize(a.axis)} /> Invested in {capitalize(a.axis)}
-                </td>
-                <td class={`num${better(now, was) ? ' pos' : ''}`}>{num(now)}</td>
-                <td class="num muted">{was !== undefined ? num(was) : '—'}</td>
-              </tr>
-            );
-          })}
-          <tr>
-            <td>
-              <Chip id="insight" title="Insight" /> Insight held at the end
-            </td>
-            <td class={`num${better(e.insight, prior?.insight) ? ' pos' : ''}`}>{num(e.insight)}</td>
-            <td class="num muted">{prior ? num(prior.insight) : '—'}</td>
-          </tr>
-          <tr>
-            <td>Earth Tech made</td>
-            <td class="num">{num(e.earth_tech_made)}</td>
-            <td class="num muted">{prior ? num(prior.earth_tech_made) : '—'}</td>
-          </tr>
-          <tr {...tip("An estimate (258): each warship's hull and fire, times its type's measured worth")}>
-            <td>
-              <Term id="fleet" /> at the arrival (est.)
-            </td>
-            <td class={`num${better(e.fleet_strength, prior?.fleet_strength) ? ' pos' : ''}`} data-testid="timeline-summary-fleet">
-              {num(e.fleet_strength, 0)}
-            </td>
-            <td class="num muted">{prior ? num(prior.fleet_strength, 0) : '—'}</td>
-          </tr>
+                </>,
+                e.invested[a.axis] ?? '0',
+                prior ? (prior.invested[a.axis] ?? '0') : undefined,
+                (x) => num(x),
+              ),
+            )}
+          {nonZero(e.insight) &&
+            row(
+              'insight',
+              <>
+                <Chip id="insight" title="Insight" /> Insight held
+              </>,
+              e.insight,
+              prior?.insight,
+              (x) => num(x),
+            )}
         </tbody>
       </table>
       {(e.wave_achievements ?? []).length > 0 && (
         <p data-testid="timeline-summary-waves">
           Wave achievements earned:{' '}
-          {(e.wave_achievements ?? []).map((n) => v.achievements.waves.find((w) => w.wave === n)?.name ?? `Wave ${n}`).join(', ')}{' '}
-          <span class="muted">(kept for good: the Achievements view)</span>
+          {(e.wave_achievements ?? []).map((n) => v.achievements.waves.find((w) => w.wave === n)?.name ?? `Wave ${n}`).join(', ')}
         </p>
       )}
-      <h3>What passes down</h3>
-      <p data-testid="timeline-summary-wave-bonus">
-        {/* 329: "won 0 arrival waves: … ×1 (0 waves)" read the count twice, and 0 as a number. */}
-        {sum.waves === 0
-          ? `Timeline ${e.number} won no arrival waves: its records count ${bonusText(sum.wave_bonus)}.`
-          : `Timeline ${e.number} won ${sum.waves === 1 ? '1 arrival wave' : `${sum.waves} arrival waves`}: its records count ${bonusText(sum.wave_bonus)}.`}{' '}
-        Each record is the timeline whose effect times its bonus is best.
-      </p>
-      <table class="grid-table kv" data-testid="timeline-summary-records">
-        <tbody>
-          <tr>
-            <td>
-              {/* 329: a colon, not outer parentheses around the source's own "(2 waves)". */}
-              Credits paid: credits record {recordSource(sum.after.credits)}
-            </td>
-            <td class="num">
-              {credits}
-              {wasCredits !== credits && <span class="pos"> (was {wasCredits})</span>}
-            </td>
-          </tr>
-          {sum.after.axes.map((a, i) => {
-            const b = sum.before.axes[i];
-            const cross = modText(a.cross_factor);
-            const wasCross = b ? modText(b.cross_factor) : cross;
-            return (
-              <tr key={a.axis}>
-                <td>
-                  {capitalize(a.axis)} record rank: what funding another axis takes from it{a.rank > 0 && `: ${recordSource(a.invested)}`}
-                </td>
-                <td class="num">
-                  rank {a.rank}, {cross}
-                  {wasCross !== cross && <span class="pos"> (was {wasCross})</span>}
-                </td>
-              </tr>
-            );
-          })}
-          <tr>
-            <td>
-              Earth Tech control a new timeline starts with: {num(sum.after.earth_tech.value)} Earth Tech made, {recordSource(sum.after.earth_tech)}
-            </td>
-            <td class="num">
-              {focus}
-              {wasFocus !== focus && <span class="pos"> (was {wasFocus})</span>}
-            </td>
-          </tr>
-          <tr>
-            <td>
-              Insight a new timeline starts with: {Math.round(100 * Number(sum.after.insight_carry))}% of the Insight record's {num(sum.after.insight.value)} times its wave bonus, {recordSource(sum.after.insight)}
-            </td>
-            <td class="num">
-              {insight}
-              {wasInsight !== insight && <span class="pos"> (was {wasInsight})</span>}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      {same && (
+      {changed.length > 0 ? (
+        <>
+          <h3>Next timeline starts with</h3>
+          <ul class="summary-changes" data-testid="timeline-summary-records">
+            {changed.map((c) => (
+              <li key={c.key}>
+                {c.label} {c.now} <span class="muted">(was {c.was})</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
         <p class="muted" data-testid="timeline-summary-same">
           <PanelLine id="timeline.summary_same" />
         </p>
       )}
+      <p class="muted small" data-testid="timeline-summary-wave-bonus">
+        {sum.waves === 0 ? 'No waves won' : sum.waves === 1 ? '1 wave won' : `${sum.waves} waves won`}, so records count {bonusText(sum.wave_bonus)}. Details on the Timeline
+        page.
+      </p>
     </>
   );
 }

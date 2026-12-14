@@ -12,6 +12,7 @@ import { Bar, PanelLine } from './common';
 import { AFTER_END_TICKS, Arrival, Ending, Readouts, TypeIcon, replayFailed } from './BattleView';
 import { tip } from './helpText';
 import { WaveReplay } from './flock/wave';
+import { playerPaused } from '../store';
 import { World } from './flock/world';
 
 /** Sim seconds a real second: a wave plays at this one watchable speed whatever the game's
@@ -115,7 +116,8 @@ export function ArrivalBattle({
     const loop = (now: number) => {
       // The next frame first: a throw in this one can't stop the loop.
       raf = requestAnimationFrame(loop);
-      const real = Math.min(0.1, Math.max(0, (now - last) / 1000));
+      // 357 (Matt): the player's pause stands the fight still (drawn, not played).
+      const real = playerPaused() ? 0 : Math.min(0.1, Math.max(0, (now - last) / 1000));
       last = now;
       const r = replay.current;
       const w = world.current;

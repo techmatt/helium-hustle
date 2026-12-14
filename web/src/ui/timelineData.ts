@@ -179,7 +179,7 @@ export function passesDown(rec: RecordsView, ended: number): string[] {
     const ax = capitalize(a.axis);
     if (a.rank > 0) out.push(`Your ${ax} record is ${sourced(a.invested, `rank ${a.rank}`)}: funding another axis takes ${factor(a.cross_factor)} as much from ${ax}.`);
   }
-  if (rec.insight.timeline > 0) out.push(`Your Insight record is ${sourced(rec.insight, `${whole(n(rec.insight.value))} Insight`)}: every new timeline starts with ${whole(n(rec.insight_start))}.`);
+  if (rec.insight.timeline > 0) out.push(`Your Insight record is ${sourced(rec.insight, `${whole(n(rec.insight.value))} Insight`)}: every new timeline starts with ${+(100 * n(rec.insight_carry)).toFixed(1)}% of it, ${whole(n(rec.insight_start))}.`);
   if (rec.earth_tech.timeline > 0) out.push(`Your Earth Tech record is ${sourced(rec.earth_tech, `${whole(n(rec.earth_tech.value))} Earth Tech made`)}: Earth Tech control starts at ${+(n(rec.focus_base) * 100).toFixed(2)}% in every new timeline.`);
   return out;
 }

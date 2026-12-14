@@ -158,7 +158,14 @@ export function Project({ v, p, fresh, compact = false }: { v: View; p: ProjectV
         {art && <img class="card-art" src={art} alt="" width={96} height={96} draggable={false} />}
         <div class="card-text">
           {compact && p.description && <p class="desc">{p.description}</p>}
-          {!compact && <EffectGroups v={v} groups={p.effects} sentences />}
+          {/* 357 (Matt): before its first completion, one "When completed:" heading over its
+              effects as bullets. */}
+          {!compact && p.completions === 0 && p.effects.length > 0 && (
+            <div class="effect-heading" data-testid="project-when-completed">
+              When completed:
+            </div>
+          )}
+          {!compact && <EffectGroups v={v} groups={p.effects} sentences bullets={p.completions === 0} />}
           {locked && <p class="muted small">Locked: {p.unlock_text}</p>}
           {!locked && p.fund_text && <p class="muted small" data-testid="project-fund-rank">{p.fund_text}</p>}
           {compact ? (

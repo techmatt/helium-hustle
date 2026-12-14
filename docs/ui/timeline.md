@@ -46,9 +46,9 @@ from the old 2.1 quest, 258); the bottom bar no longer shows years until arrival
   timeline and wave bonus (324), e.g. "Your credits record is Timeline 3's 800K credits,
   boosted ×1.2 by its 2 waves won: every new timeline gets ×1.53 credits", after a line on
   how waves boost records, and the Earth Tech record's base control (246). Hidden before the
-  first end. The timeline summary's records show the same source as "Timeline 2, ×1.2 (2
-  waves)" under a line with the ended timeline's waves won and bonus
-  ([../rules/timeline-records.md](../rules/timeline-records.md)).
+  first end. Under it, what passes back at a timeline's end (357: moved here from the
+  timeline summary, which lists only the bonuses that changed and points here;
+  [../rules/timeline-records.md](../rules/timeline-records.md)).
 - **Past timelines:** a faded bar each, with its outcome ("fell to wave 1, 2200").
 
 **Hover cards, no permanent details pane:** a run (years, length, credits, bests, why it

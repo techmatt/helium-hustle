@@ -44,10 +44,23 @@ export function groupText(g: EffectGroup): string {
 
 /** Every group of a card, each its target line then its items in the cards' icon-and-number
  * style (a modified number with its ▲ and math on hover, as the building lines). */
-export function EffectGroups({ v, groups, dim = false, sentences = false }: { v: View; groups: EffectGroup[]; dim?: boolean; sentences?: boolean }) {
+export function EffectGroups({
+  v,
+  groups,
+  dim = false,
+  sentences = false,
+  bullets = false,
+}: {
+  v: View;
+  groups: EffectGroup[];
+  dim?: boolean;
+  sentences?: boolean;
+  /** Each group a bullet, under a heading the caller draws (357: a project card's "When completed:"). */
+  bullets?: boolean;
+}) {
   if (groups.length === 0) return null;
   return (
-    <div class={`effect-groups${dim ? ' dim' : ''}`}>
+    <div class={`effect-groups${dim ? ' dim' : ''}${bullets ? ' effect-bullets' : ''}`}>
       {groups.map((g) =>
         // 334: a project's card reads each group as the engine's sentence, led by its first icon.
         sentences && g.sentence ? (

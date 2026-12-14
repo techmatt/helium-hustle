@@ -88,18 +88,22 @@ export function risingIsBad(id: string): boolean {
 }
 
 /** A quest's mechanics text, apart from its narrative in the mechanics style (the UI font
- * one size smaller on a faint warm tint, each line led by a small muted label, "Reward: …";
+ * one size smaller on a faint warm tint, each line led by a small muted label, "Reward: …" ("Reward (permanent): …" for a reward
+ * that lasts the whole career, `permanent`, 357);
  * docs/rulings/story-ui.md, *Quest mechanics text*): its goal (the same "Goal:" done or not: a ✓
  * on the card's title says it) and what completing it does; or a one-off event's effect.
  * `children` (a progress bar, sub-objectives) sit under the goal. */
 export function Mechanics({
   goal,
   reward,
+  permanent,
   effect,
   children,
 }: {
   goal?: string;
   reward?: string;
+  /** The reward lasts the whole career (the view's `reward_permanent`). */
+  permanent?: boolean;
   /** A one-off event's: what it does. */
   effect?: string;
   children?: ComponentChildren;
@@ -114,7 +118,7 @@ export function Mechanics({
     <span class="mechanics" data-testid="mechanics">
       {goal && line('mech-goal', 'Goal', goal)}
       {children}
-      {reward && line('mech-reward', 'Reward', reward)}
+      {reward && line('mech-reward', permanent ? 'Reward (permanent)' : 'Reward', reward)}
       {effect && line('mech-effect', 'Effect', effect)}
     </span>
   );

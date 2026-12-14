@@ -42,7 +42,7 @@ conditions' and rewards' numbers are content's (`content/events.json`).
 | 1.5 Supply Line | `qtrade` | 1.4 | credits from launches this run (from before the quest's start too) | nothing. Speculators arrive on their own (drawn by credits earned, [attention.md](rules/attention.md)) | draft |
 | 1.6 Friends in High Places | `qa_voice` | 1.5 | rank 5 on any ideology axis this run | on start, Geopolitical Intelligence (Fund, the Ideologies panel) and Programming (research, bought once for the career: the Programs view, the full editor; programs, Add to Program and loadouts are open from day 1) | draft |
 | 1.7 Deep Space Telescope | `qdeep_space_telescope` | 1.6 | the Deep Space Telescope global project (Act 1's capstone, four costs: Matt's numbers) | the run retires at once (`act1_end`); Act 2 on a fresh base: the `swarm_revealed` flag, the calendar (2120 in timeline 1), the Timeline view, Earth Tech, ATLAS | draft |
-| 1.a Big launch | `qbig_launch` (side) | the `speculators_seen` flag (beside 1.5) | one launch's pay past a threshold | for good: more launch pay (`shipment_credit_mult`) | draft |
+| 1.a Big launch | `qbig_launch` (side) | the `speculators_seen` flag (beside 1.5) | one launch's pay past a threshold | permanent: launch pads hold 20% more cargo (`pad_capacity_mult`, 357) | draft |
 
 **Silent unlocks** (one-off events, re-applied from day 0 of every later run once seen; the
 research they reveal waits for each run's own firing):

@@ -9,7 +9,8 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   and unlocks are their own content fields (a quest's `goal` and `reward`; a one-off's
   `effect`, where `{rate}` now lives) and always show apart, in the
   mechanics style (`Mechanics` in common.tsx; 108): the normal UI font one size smaller, each
-  line led by a small muted label inline ("Goal:", "Reward:", "Effect:"), on a faint
+  line led by a small muted label inline ("Goal:", "Reward:", "Effect:"; a career-long
+  reward's "Reward (permanent):", never "for good" in text: Matt, 357), on a faint
   warm tan tint with no border. No monospace and no blue strip, anywhere. "Goal: …" reads the
   same done or not (no "Done" label: a ✓ on the card's title says it). A reward is a
   headline, not an inventory: only what the player actually gets (a granted command,
@@ -113,7 +114,8 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
 - **Popups (Matt, 2026-11-26; 112).** Every one-off event (Propellant discovery, Political
   Currents, Burnout, Running on Fumes, each adversary's arrival: Matt, 2026-11-26, P7) and every main and side quest completion opens a
   popup when it fires (the story modal, the clock held until its last button). A side quest's
-  completion popup shows its reward, then it leaves the right panel. **Each quest boundary
+  completion popup shows its goal met under its title ("Goal: … ✓", 357) and its reward,
+  then it leaves the right panel. **Each quest boundary
   is two modals** (Matt, 2026-11-28, 139; main and side): the finished quest's *completion*
   (its title marked complete, its conclusion text (`payoff`) if any, then its Reward, no line
   when it has none: 1.2, 1.6, 1.7), then the next quest's *intro* (its story panels, then its
@@ -131,8 +133,9 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   Activity. Quest completions pop up once a career anyway. **Project completions** (Matt,
   2026-11-27; 124): every one opens a popup as a quest completion does (never hidden as seen,
   not at a load, not under the autopilot): the project's name ("… complete"), its card's
-  description under it (Matt, 2026-11-28, 150), its card picture, a "When completed:" line per reward (Matt, Dec 11) and what that completion cost in total, in the
-  mechanics style; it lists in Events.
+  description under it (Matt, 2026-11-28, 150), its card picture and its rewards as bullets under one "Now:" (Matt, 357; no Cost line, the
+  card keeps it), in the mechanics style; it lists in Events. A project card before its first
+  completion shows one "When completed:" heading over its effects as bullets (357).
 - **Recent Activity filter (2026-11-25).** Checkboxes under the list show or hide each kind
   of line (shipments, quests, story, research, projects, achievements, adversaries, other),
   one only for a kind already in the feed. *Default (096):* remembered per browser

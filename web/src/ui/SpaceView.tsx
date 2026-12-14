@@ -19,7 +19,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { Part, ScoutView, SwarmView, View } from '../engine';
 import { alertPercent, mult, num, small, span, yearOf } from '../format';
-import { arrivalBattleDone, clickingThrough, waveBattleDone, type Store } from '../store';
+import { arrivalBattleDone, clickingThrough, playerPaused, waveBattleDone, type Store } from '../store';
 import { Bar, PanelLine, navShown } from './common';
 import { ArrivalBattle } from './ArrivalBattle';
 import { summaryFor } from './BattleSummary';
@@ -73,6 +73,7 @@ function Field({ sw }: { sw: SwarmView }) {
     let raf = 0;
     const clock: Clock = { day: latest.current.day, at: performance.now(), per: 1000 };
     const fleet = new SpaceFleet();
+    let wall = performance.now();
     const loop = () => {
       // The next frame first: a throw in this one can't stop the loop.
       raf = requestAnimationFrame(loop);
@@ -88,7 +89,11 @@ function Field({ sw }: { sw: SwarmView }) {
         }
         ctx.setTransform(d, 0, 0, d, 0, 0);
         const now = performance.now();
-        if (w > 1 && h > 1) fleet.draw(ctx, w, h, latest.current, dayNow(clock, latest.current.day, now), now);
+        // 357: paused by the player, the tween's day stands still too.
+        const paused = playerPaused();
+        if (paused) clock.at += now - wall;
+        wall = now;
+        if (w > 1 && h > 1) fleet.draw(ctx, w, h, latest.current, dayNow(clock, latest.current.day, now), now, paused);
       }
     };
     raf = requestAnimationFrame(loop);

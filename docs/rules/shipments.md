@@ -37,7 +37,8 @@ and propellant on hand is at least its fuel: `fuel_per_pad × launch_fuel_mult` 
 Tether research, ×0.5; 271).
 
 **Launch Full Pads** launches, in pad order, every unpaused pad that can launch and holds a
-full `pad_cargo_capacity` (× the Cortex's `pad_capacity_mult` everywhere it is read). Each launch burns its fuel before the next pad is checked, so
+full `pad_cargo_capacity` (× `pad_capacity_mult` everywhere it is read: side quest 1.a Big Launch's ×1.2, live
+while it is completed (357), and the Cortex's). Each launch burns its fuel before the next pad is checked, so
 propellant can run out partway through.
 
 **A launch:**
@@ -135,8 +136,8 @@ carrying 20 titanium) and 1.4 Full Load (a full pad of He-3) teach.
 
 Modifiers read ([README.md](README.md)): `launch_fuel_mult`, `driver_energy_mult` (271),
 `cargo_capacity_mult` (Earth Tech's Heavy Lift),
-`shipment_credit_mult` (side quest 1.a Big Launch's ×1.1, live
-while it is completed; the Cortex's placeholder talents, [cortex.md](cortex.md)).
+`shipment_credit_mult` (the Cortex's placeholder talents, [cortex.md](cortex.md); Rapid Cycling),
+`pad_capacity_mult` (side quest 1.a Big Launch's ×1.2, 357; the Cortex's).
 
 ## Content
 

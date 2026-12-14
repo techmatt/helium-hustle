@@ -6,7 +6,7 @@ import { useState } from 'preact/hooks';
 import type { Fx, View } from '../engine';
 import { capitalize, mult, num, perDay, runDateText, signed } from '../format';
 import { act, type Store } from '../store';
-import { PanelLine, Rows, Section, navShown } from './common';
+import { PanelLine, Rows, Section, navShown, panelText } from './common';
 import { Chip } from './icons';
 import { retireHoverProps, setRetireHover, useRetireHoverCleared } from './retireHover';
 
@@ -35,6 +35,22 @@ export function NextRunRows({ v }: { v: View }) {
   return <Rows rows={rows} />;
 }
 
+/** What a retirement keeps (357, Matt): `retirement.carries_over`'s items, one bullet each
+ * (split at "; "), Programming once Programs is open. */
+function CarriesOver({ v }: { v: View }) {
+  const items = panelText('retirement.carries_over', { programming: navShown(v, 'programs') ? 'Programming' : '' })
+    .split('; ')
+    .map((x) => x.trim())
+    .filter((x) => x.length > 0);
+  return (
+    <ul class="carries-over" data-testid="carries-over">
+      {items.map((x) => (
+        <li key={x}>{x}</li>
+      ))}
+    </ul>
+  );
+}
+
 export function Retirement({ s }: { s: Store }) {
   const v = s.view;
   // The run the confirm was opened in: a run that ended meanwhile (boredom) drops it, so
@@ -51,7 +67,7 @@ export function Retirement({ s }: { s: Store }) {
     <div class="panel" data-panel="retirement">
       <h2>Retirement</h2>
       <p class="muted">
-        <PanelLine id="retirement.intro" vars={{ programming: navShown(v, 'programs') ? 'Programming, ' : '' }} />
+        <PanelLine id="retirement.intro" />
       </p>
       <Section title={`This run (${runDateText(v, v.day)})`}>
         <Rows
@@ -68,6 +84,9 @@ export function Retirement({ s }: { s: Store }) {
       </Section>
       <Section title="Next run bonuses (if you retire now)">
         <NextRunRows v={v} />
+      </Section>
+      <Section title="What carries over">
+        <CarriesOver v={v} />
       </Section>
       {!confirming ? (
         <button type="button" class="big" data-testid="retire" disabled={!v.can_retire} onClick={() => setConfirming(true)} {...retireHoverProps}>

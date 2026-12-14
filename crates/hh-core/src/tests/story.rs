@@ -439,17 +439,20 @@ fn trade_counts_the_whole_run() {
     assert!(g.career.completed_quests.contains("qtrade"));
 }
 
-/// The side quests' permanent rewards: Big Launch's +10% launch pay and Three
+/// The side quests' permanent rewards: Big Launch's 20% bigger pads (357) and Three
 /// Voices' slower ideology decay in the gap, live while completed.
 #[test]
 fn side_quest_rewards_are_permanent_modifiers() {
     let r = rules();
     let mut g = r.new_game(1);
-    assert_eq!(crate::modifiers::modifier(&r, &g, "shipment_credit_mult"), Fx::ONE);
+    assert_eq!(crate::modifiers::modifier(&r, &g, "pad_capacity_mult"), Fx::ONE);
+    let pad = crate::modules::shipments::pad_capacity(&r, &g);
     let plain = crate::modules::ideology::gap_decay_factor(&r, &g);
     g.career.completed_quests.insert("qbig_launch".into());
     g.career.completed_quests.insert("qthree_voices".into());
-    assert_eq!(crate::modifiers::modifier(&r, &g, "shipment_credit_mult"), f("1.1"));
+    assert_eq!(crate::modifiers::modifier(&r, &g, "pad_capacity_mult"), f("1.2"));
+    assert_eq!(crate::modules::shipments::pad_capacity(&r, &g), pad * f("1.2"));
+    assert_eq!(crate::modifiers::modifier(&r, &g, "shipment_credit_mult"), Fx::ONE, "no launch-pay bonus");
     assert_eq!(crate::modifiers::modifier(&r, &g, "ideology_half_life_mult"), f("2"));
     assert!(crate::modules::ideology::gap_decay_factor(&r, &g) > plain, "decays slower");
 }

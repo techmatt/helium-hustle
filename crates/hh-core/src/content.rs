@@ -915,6 +915,10 @@ pub struct Event {
     pub goal: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub reward: String,
+    /// (357) Its reward lasts the whole career: the UI labels it "Reward (permanent):"
+    /// (display only, never read by a rule; the reward text itself says no "for good").
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub reward_permanent: bool,
     /// A one-off event's mechanics text: what it does (may hold `{rate}`, filled for a
     /// boredom-phase event: Burnout).
     #[serde(default, skip_serializing_if = "String::is_empty")]

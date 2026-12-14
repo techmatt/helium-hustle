@@ -446,7 +446,7 @@ function describe(v: View, a: Activity): ComponentChildren {
     // `cleared_<wave>`.
     case 'scouts': {
       const [what, x, y] = a.id.split('_');
-      if (what === 'wave') return `Scouts: flight ${x} came (${y} ${y === '1' ? 'scout' : 'scouts'})`;
+      if (what === 'wave') return `Flight ${x} has arrived: ${y} ${y === '1' ? 'scout' : 'scouts'}`;
       if (what === 'destroyed') return `Scout #${x} destroyed by Earth's warships`;
       if (what === 'cleared') return `Scouts: flight ${x} closed, its last scout gone`;
       return `Scout #${x} teleported away`;

@@ -55,19 +55,30 @@ export class SpaceFleet {
     this.world.sizeK = SIZE_K;
   }
 
-  /** Draws the field and the flocks over it. `now` in ms. */
-  draw(ctx: CanvasRenderingContext2D, w: number, h: number, sw: SwarmView, day: number, now: number): void {
+  /** The battle's own clock (ms): the page's, standing still while the game is paused (357). */
+  private clock = 0;
+  private wall = 0;
+
+  /** Draws the field and the flocks over it. `wall` in ms, the page's clock; `paused`: the
+   * player paused the game, and ships, scouts and their fire stand still (357, Matt). */
+  draw(ctx: CanvasRenderingContext2D, w: number, h: number, sw: SwarmView, day: number, wall: number, paused = false): void {
+    if (this.wall && !paused) this.clock += Math.min(100, Math.max(0, wall - this.wall));
+    this.wall = wall;
+    const now = this.clock;
     const f0 = frameOf(sw, w, h);
+    // 357: craft kept in the field's frame, steered back from its edges.
+    this.world.bounds = { x0: -f0.hw, x1: f0.hw, y0: -f0.hh, y1: f0.hh };
     const ships = shipsAt(f0, sw, day, now);
     const flocked = new Set<number>();
     for (const d of ships) if (d.fighting) flocked.add(d.fighting.number);
     const dt = this.last ? Math.min(0.1, Math.max(0, (now - this.last) / 1000)) : 0;
+    const first = !this.last;
     // The camera follows a staged scout fight and goes back to the whole field after; the
     // first frame snaps to its target.
     const to = this.follow(f0, sw, ships, flocked);
-    const k = this.last ? Math.min(1, dt * CAM_EASE) : 1;
+    const k = first ? 1 : Math.min(1, dt * CAM_EASE);
     this.cam = { x: this.cam.x + (to.x - this.cam.x) * k, y: this.cam.y + (to.y - this.cam.y) * k, z: this.cam.z + (to.z - this.cam.z) * k };
-    this.last = now;
+    this.last = Math.max(1, now);
     const f = drawSpace(ctx, w, h, sw, day, now, flocked, this.cam);
 
     // Ids by kind in fleet order: survivors keep their order, so the old list is matched as a

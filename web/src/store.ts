@@ -1210,6 +1210,12 @@ function slowToOne(): void {
   lower();
 }
 
+/** The player paused the game (357): speed 0 with nothing holding the clock (a modal, a
+ * fall) and no freeze. The battle animations stand still then. */
+export function playerPaused(): boolean {
+  return store.speed === 0 && !held() && !frozen;
+}
+
 /** Pauses, or resumes at the last speed played (the space key). */
 export function togglePause(): void {
   setSpeed(store.speed === 0 ? resumeSpeed : 0);

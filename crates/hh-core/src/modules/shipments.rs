@@ -141,7 +141,8 @@ pub fn pad_active(g: &GameState, i: usize) -> bool {
     i < g.working(LAUNCH_PAD) as usize
 }
 
-/// A pad's cargo when full: `pad_cargo_capacity` × the talents' `pad_capacity_mult`.
+/// A pad's cargo when full: `pad_cargo_capacity` × `pad_capacity_mult` (side quest 1.a Big
+/// Launch's, 357; the talents').
 pub fn pad_capacity(r: &Rules, g: &GameState) -> Fx {
     r.p.shipments.pad_cargo_capacity * crate::modifiers::modifier(r, g, "pad_capacity_mult")
 }

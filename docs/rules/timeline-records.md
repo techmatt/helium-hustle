@@ -46,10 +46,10 @@ record with no effect (rank 0, say) still shows its best raw measure.
 
 **What the player sees.** The Timeline view carries the records and what each does, each
 with its source timeline and bonus, e.g. "×1.2 (2 waves)", under a line on how waves boost
-them. The timeline summary sets the last end against the one before it, with the records
-before and after it; it says how many waves that timeline won and its bonus, and each record
-row names its source timeline and bonus (its rows include the fleet's strength estimate as it
-met the arrival, 258). The Earth Tech view's Focus breakdown names the Earth Tech record's
+them, and what passes back at a timeline's end. The timeline summary (357: terse) sets the
+last end against the one before it (its rows include the fleet's strength estimate as it
+met the arrival, 258), lists only the next timeline's bonuses that changed, each "(was …)",
+and closes on how many waves it won and their bonus, pointing to the Timeline view. The Earth Tech view's Focus breakdown names the Earth Tech record's
 source the same way. The Sandbox cheat keeps its days out of the credits and investment
 records ([cheats.md](cheats.md)).
 

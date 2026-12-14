@@ -20,8 +20,9 @@ Rationalist `earth_tech_gain_mult` ×1.2.
 | `promote_weakening_mult` | Speculator Analysis (research, 310) | how much each speculator here weakens Promote ([demand.md](demand.md)) |
 | `land_cost_mult` | Lunar Cartography (global, from Friends in High Places) | land price |
 | `storage_cap_mult` | Cortex | every cap but energy's (and boredom's) |
-| `shipment_credit_mult` | 1.a Big Launch (side quest), Cortex, Rapid Cycling (research, from Earth Tech) | shipment payouts |
+| `shipment_credit_mult` | Cortex, Rapid Cycling (research, from Earth Tech) | shipment payouts |
 | `cargo_capacity_mult` | Earth Tech (Heavy Lift, the Aerospace Axiom's add-on) | cargo loaded per Load |
+| `pad_capacity_mult` | 1.a Big Launch (side quest, 357), Cortex | a pad's cargo when full |
 | `demand_ceiling` | none since 282 (Market Timer went) | the demand ceiling |
 | `ideology_gain_mult` | Achievements row 1 (282) | every Fund's push to its own axis ([ideology.md](ideology.md)) |
 | `buy_power_mult` | career peak power ([career.md](career.md)) | Buy Power's cost and output |

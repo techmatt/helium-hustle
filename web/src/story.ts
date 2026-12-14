@@ -27,6 +27,10 @@ export interface StoryPage {
   arrival?: boolean;
   /** The quest's own reward, on its completion's last page (mechanics text). */
   reward?: string;
+  /** That reward lasts the whole career: "Reward (permanent):" (357). */
+  rewardPermanent?: boolean;
+  /** A side quest's completion: its goal, met, under the title (357, Matt). */
+  doneGoal?: string;
   /** A one-off event's effect, on its last page (mechanics text). */
   effect?: string;
   /** Its quest's picture's file stem (above the paragraph), null when it has none. */
@@ -95,13 +99,16 @@ export function paragraphsOf(text: string): string[] {
 
 /** A finished quest's completion modal, main or side: its title marked complete, its
  * payoff panels (one page with no text when it has none), its reward on the last page
- * (no line when it has none). Nothing of the next quest's: that is its intro. */
+ * (no line when it has none); a side quest's repeats its goal under the title on every
+ * page (357). Nothing of the next quest's: that is its intro. */
 export function completionPages(q: StoryView, close: string): StoryPage[] {
   const texts = q.payoff && q.payoff.length > 0 ? q.payoff : [''];
-  const pages: StoryPage[] = texts.map((text) => ({ quest: q.id, title: q.title, kind: 'payoff', text, picture: q.picture ?? null }));
+  const doneGoal = q.chain === false && q.goal ? q.goal : undefined;
+  const pages: StoryPage[] = texts.map((text) => ({ quest: q.id, title: q.title, kind: 'payoff', text, picture: q.picture ?? null, doneGoal }));
   const last = pages[pages.length - 1];
   last.close = close;
   if (q.reward) last.reward = q.reward;
+  if (q.reward && q.reward_permanent) last.rewardPermanent = true;
   return pages;
 }
 
@@ -190,10 +197,11 @@ export function beatKey(id: string, occasion: string): string {
   return `${id}@${occasion}`;
 }
 
-/** A kill beat already played at a kill this career (261): played (its id) and one of its
- * kill occasions come. Cheats' Play scene alone (the id, no occasion) doesn't count, nor an
- * occasion passed unplayed (the autopilot, a load: no id). */
-function killBeatPlayed(id: string, t: Told): boolean {
+/** A once-a-career beat already played this career (261: a kill beat; 357: a `once` scouts
+ * beat): played (its id) and one of its timeline occasions come. Cheats' Play scene alone
+ * (the id, no occasion) doesn't count, nor an occasion passed unplayed (the autopilot, a
+ * load: no id). */
+function playedOnce(id: string, t: Told): boolean {
   if (!t.scenes.has(id)) return false;
   const at = beatKey(id, 't');
   for (const k of t.scenes) if (k.startsWith(at)) return true;
@@ -207,7 +215,7 @@ function inSpan(n: number, s: Span): boolean {
 /** The big beats due now (215), each once an occasion: a year beat once a timeline, when
  * the calendar (`calendarYear`) reaches its year in a timeline in its span; a fall beat at
  * each fall in its span (counted from the last redraw's `falls`); a scouts beat at each wave
- * in its span, once a timeline; a scout-kills beat at a kill in its span, once a career
+ * in its span, once a timeline (a `once` one once a career, 357); a scout-kills beat at a kill in its span, once a career
  * (261: until played, each timeline in its span gets its own chance); the ATLAS beat once a
  * career, when the view first has him (306). Only in play: a load, a
  * scenario's start or a new game marks what has come as come, playing nothing. Under the
@@ -244,10 +252,10 @@ function beatsDue(
       for (let n = before + 1; n <= falls; n++) if (inSpan(n, tr.falls)) come(s, `f${n}`);
     } else if (tr?.on === 'year' && year != null && timeline != null && year >= tr.year && inSpan(timeline, tr.timelines)) {
       come(s, `t${timeline}`);
-    } else if (tr?.on === 'scouts' && timeline != null && inSpan(timeline, tr.timelines)) {
-      // Each wave of scouts this timeline (225), once.
+    } else if (tr?.on === 'scouts' && timeline != null && inSpan(timeline, tr.timelines) && !(tr.once && playedOnce(s.id, t))) {
+      // Each wave of scouts this timeline (225), once; a `once` beat once a career (357).
       for (let n = 1; n <= waves; n++) if (inSpan(n, tr.waves)) come(s, `t${timeline}w${n}`);
-    } else if (tr?.on === 'scout_kills' && timeline != null && inSpan(timeline, tr.timelines) && !killBeatPlayed(s.id, t)) {
+    } else if (tr?.on === 'scout_kills' && timeline != null && inSpan(timeline, tr.timelines) && !playedOnce(s.id, t)) {
       // Each scout Earth destroys this timeline, once; and a kill beat plays once a career
       // (261, Matt: the First Kill comes in whichever timeline first destroys a scout).
       for (let n = 1; n <= kills; n++) if (inSpan(n, tr.kills)) come(s, `t${timeline}k${n}`);

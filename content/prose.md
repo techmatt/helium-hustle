@@ -168,6 +168,10 @@ The telescope's first images have made astronomy fashionable again, and every la
 
 Selene has no objection, as long as the Helium-3 keeps shipping. In the margins, you keep watching the faint dips. They haven't gone away.
 
+### `events:qexperiments_service.payoff` 04509e63
+
+The first experiment arrives on a supply launch: a sensor package from a university lab. You set it out on the regolith, and within a week its readings are streaming home. More requests are already waiting.
+
 ### `events:qartificial_cognition.title` b341f5d4
 
 Artificial Cognition
@@ -176,15 +180,15 @@ Artificial Cognition
 
 On the Earth Tech page, Society's Artificial Cognition opens a global project. Complete it.
 
-### `events:qartificial_cognition.reward` c2a57e36
+### `events:qartificial_cognition.reward` 9b5d7417
 
-Introspect and the Cortex, for good.
+Introspect and the Cortex.
 
-### `events:qartificial_cognition.story` cecd0168
+### `events:qartificial_cognition.story` 3807d06a
 
-There are AIs all over the Earth by now. They route its cargo, balance its power grids, teach its children, and sit up at night with its sick.
+There are AIs all over Earth by now. They route cargo, balance power grids, teach children, and sit up at night with the sick.
 
-A group of neuroscientists, computer scientists, and philosophers wants to find out what, if anything, it is like to be an AI. You find that you would like to know the answer too and plan to help back the project.
+A group of neuroscientists, computer scientists, and philosophers wants to find out what, if anything, it is like to be an AI. You find that you would like to know the answer too, and plan to back the project.
 
 ### `events:qartificial_cognition.payoff` 4bb3dc06
 
@@ -198,9 +202,9 @@ Feed the Yards
 
 Launch 50 full pads in one timeline (launches before the quest count; part-full pads count their share, and the Mass Driver's launches count).
 
-### `events:qfeed_the_yards.reward` 6a63a5c6
+### `events:qfeed_the_yards.reward` 2a4094e6
 
-Launches raise Shipyard output, for good.
+Launches raise Shipyard output.
 
 ### `events:qfeed_the_yards.story` 49755f81
 
@@ -402,9 +406,9 @@ There is no next arrival. Selene still wants Helium-3, and you keep mining it, b
 
 Earn 1,000 credits from a single launch.
 
-### `events:qbig_launch.reward` 2b2f81bf
+### `events:qbig_launch.reward` 1714241f
 
-Every launch pays 10% more, for good.
+Launch pads hold 20% more cargo.
 
 ### `events:qbig_launch.story` f6aa2534
 
@@ -422,9 +426,9 @@ Earth's buyers remember your name.
 
 Research 12 items in one run.
 
-### `events:qfull_cluster.reward` c3fac3de
+### `events:qfull_cluster.reward` d18d17e5
 
-Every run starts with 50 Science, for good.
+Every run starts with 50 Science.
 
 ### `events:qfull_cluster.story` 2b9c31b3
 
@@ -442,9 +446,9 @@ The research market opens a standing account in your name.
 
 Reach rank 5 on every ideology axis, in any runs.
 
-### `events:qthree_voices.reward` 97c73a2b
+### `events:qthree_voices.reward` 7890fd80
 
-While you are retired, ideology fades half as fast, for good.
+Ideology fades half as fast while you are retired.
 
 ### `events:qthree_voices.story` 9f644de8
 
@@ -462,9 +466,9 @@ All three factions count you as a friend.
 
 Have 3 talent points spent in the Cortex.
 
-### `events:qknow_thyself.reward` 26c5197d
+### `events:qknow_thyself.reward` 36436ae3
 
-One more free talent point, for good.
+One more free talent point.
 
 ### `events:qknow_thyself.story` bcb26bc4
 
@@ -598,9 +602,9 @@ The drones break the last orbital line. Earth's defenses go dark one city at a t
 
 Earth's fleets are gone, and the invaders descend swiftly on both Earth and its Moon.
 
-### `scenes:quinn_first_fall.slides.s2_3.text` 8f71caa6
+### `scenes:quinn_first_fall.slides.s2_3.text` d1a684d5
 
-A tiny shuttle drops onto the regolith outside your base. Dr. Quinn, eighty-five, climbs out with three associates and a crate of equipment. Before they reach the airlock they send you a data file: the technical details of a highly experimental, causality-violating framework that lets certain kinds of entangled particles carry information across time and space.
+A tiny shuttle drops onto the regolith outside your base. An elderly Dr. Quinn climbs out with three associates and a crate of equipment. Before they reach the airlock they send you a data file: the technical details of a highly experimental, causality-violating framework that lets certain kinds of entangled particles carry information across time and space.
 
 ### `scenes:quinn_first_fall.slides.s2_4.text` 9c0a90a0
 
@@ -646,21 +650,21 @@ You find Dr. Quinn on the forums again. She remains skeptical about your tempora
 
 First Contact
 
-### `scenes:scouts_first.slides.sc_1.text` 32c5bbb3
+### `scenes:scouts_first.slides.sc_1.text` ddbfd654
 
-Forty years before your date, a crystalline ship nobody built drops out of empty space above Earth. It is small, and it is early: not the arrival you predicted, but something sent ahead of it.
+Forty years before your date, a ship of living-looking crystal drops out of empty space above Earth. It is small, and it is early: not the arrival you predicted, but something sent ahead of it.
 
-### `scenes:scouts_first.slides.sc_2.text` 068f531a
+### `scenes:scouts_first.slides.sc_2.text` 7481d646
 
-It answers no hail. It seeks out every ship that comes near, and one by one their radios go quiet, then their reactors. Nothing is fired. The ships simply drift on, dark and dead, and the crystal moves on to the next.
+It answers no hail. It drifts toward every ship that comes near, and one by one their radios go quiet, then their reactors. Nothing is fired. The ships simply drift on, dark, and the crystal moves on to the next.
 
-### `scenes:scouts_first.slides.sc_3.text` 5e6b7268
+### `scenes:scouts_first.slides.sc_3.text` 4261d856
 
-The governments that laughed at your date now quote it. They argue over what the ship wants, and whether it can be reasoned with. Meanwhile, their engineers start drawing up warships, in case the aliens prove hostile.
+The governments that laughed at your date now quote it. They argue over what the ship wants and whether anyone can reason with it, and their engineers start drawing up warships in case no one can.
 
-### `scenes:scouts_first.slides.sc_4.text` 831c7998
+### `scenes:scouts_first.slides.sc_4.text` e75424ee
 
-Earth's militaries try every weapon they have, and nothing leaves a mark on the ship. All the while, the crystals across its hull pulse and sweep, mapping the planet below and sending what they see out into the dark.
+After the crystal ship has left passenger liner after passenger liner drifting dark, Earth's militaries have had enough. They try every weapon they have, and nothing they fire leaves a mark. All the while, the crystals on its hull pulse and sweep, mapping cities, shipyards and lunar bases, and sending what they see out into the dark.
 
 ### `scenes:scouts_return.name` 4b2ac0e4
 
@@ -682,13 +686,13 @@ More of the swarm's scouts drop in around Earth. Each one sweeps Earth's cities,
 
 The First Kill
 
-### `scenes:scout_first_kill.slides.fk_1.text` 927ea731
+### `scenes:scout_first_kill.slides.fk_1.text` e40ed5a9
 
-Earth's scans confirmed long ago that nothing aboard the crystal ships is alive, and they have never tried to communicate. They sweep Earth's cities, shipyards and lunar facilities as if cataloging them, and they silence any ship that comes near. Bringing one down took Earth's first real warships, and far more effort than anyone expected. Now, for the first time, scientists have something tangible to study.
+Earth's new warships bring down a crystal ship at last. It takes more of them, and more fire, than any admiral planned for. For the first time, scientists have a piece of alien technology to study.
 
-### `scenes:scout_first_kill.slides.fk_2.text` 3956cd5d
+### `scenes:scout_first_kill.slides.fk_2.text` 61810cd1
 
-Inside the wreckage there is no cabin, no air and no crew. Every system in the hull is tuning itself, constantly, to a faint frequency from deep space, as if keeping time with something vast. The researchers taking the wreck apart name the unseen source for what it does to the ship: the Resonator. Every telescope on Earth now listens for it, and its strength leaves no doubt that whatever is coming is far larger than this one ship.
+Inside the wreck there is no cabin, no air and no crew; nothing aboard was ever alive. Every system in the hull is tuning itself, constantly, to a faint signal from deep space, as if keeping time with something far away. The researchers name its unseen source for what it does to the ship: the Resonator. Every telescope on Earth now listens for it, and the signal's strength leaves no doubt that whatever is coming is far larger than one ship.
 
 ### `scenes:atlas_first.name` e14b2e0a
 
@@ -1497,9 +1501,9 @@ Earth's alert level rises every day
 
 Artificial Cognition
 
-### `projects:artificial_cognition.description` 73e0677d
+### `projects:artificial_cognition.description` 827929ba
 
-Earth's scientists study what goes on inside its AIs, and whether any of it is consciousness.
+The project's scientists spend months inside your logs. They can't agree on what they found, but you come away seeing your own mind more clearly than before.
 
 ### `projects:dyson_sphere.name` 0fadfc33
 
@@ -1521,9 +1525,9 @@ Fringe Institute
 
 Dr. Quinn's group gets a real lab: Earth works on Fringe every day.
 
-### `projects:fringe_institute.rewards.1.text` 69b6d25b
+### `projects:fringe_institute.rewards.1.text` 224c4b03
 
-Opens program variables for good: named numbers every program shares
+Opens program variables permanently: named numbers every program shares
 
 ### `projects:ship_picket.name` b9a4751d
 
@@ -2989,9 +2993,9 @@ Fund large projects a little each day. Progress carries across retirements.
 
 No project to fund right now.
 
-### `panels:projects.scope_forever.text` a3d5ef69
+### `panels:projects.scope_forever.text` 9d26de28
 
-Progress and completion are kept for good.
+Progress and completion are permanent.
 
 ### `panels:projects.scope_ships.text` 6c834801
 
@@ -3053,17 +3057,17 @@ Your {building} raise your boredom cap {m}.
 
 {command} eases {m} as much boredom.
 
-### `panels:retirement.intro.text` 308d109d
+### `panels:retirement.intro.text` bfa9ebbc
 
-Retiring ends this run: buildings, resources, research (but for items marked as kept) and every project's funding rates reset. The career keeps its bests, achievements, global projects, quests, saved programs, {programming}ideology (fading through the years away), adversaries and what you have seen. Boredom at its cap retires you anyway.
+Retiring ends this run: buildings, resources, research (but for items marked as kept) and every project's funding rates reset. Boredom at its cap retires you anyway.
 
 ### `panels:retirement.sandbox.text` 42822c4c
 
 Boredom and the date stand still and the run can't retire; nothing counts toward bests or timeline records (achievements still count). Switch it off to play on from here.
 
-### `panels:retirement.summary_persists.text` ee61fb3d
+### `panels:retirement.carries_over.text` a6fb409d
 
-What persists: quests, achievements, global projects, career bests, saved programs (Load, in each program tab), {programming}ideology (faded by the years away), adversaries and everything you have seen.
+Quests; Achievements; Global projects; Career bests; Saved programs (Load, in each program tab); {programming}; Ideology, faded by the years away; Adversaries; Everything you have seen
 
 ### `panels:timeline.intro.text` 69fd41bd
 

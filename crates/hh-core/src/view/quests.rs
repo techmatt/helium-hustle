@@ -16,6 +16,7 @@ pub(super) fn quest(r: &Rules, g: &GameState) -> Option<QuestView> {
         title: &q.title,
         goal: &q.goal,
         reward: &q.reward,
+        reward_permanent: q.reward_permanent,
         story: panels(&q.story),
         progress: progress(events::progress(r, g, &q.condition)),
         sub_objectives: match &q.condition {
@@ -51,6 +52,7 @@ pub(super) fn side_quests(r: &Rules, g: &GameState) -> Vec<SideQuestView> {
                 title: &e.title,
                 goal: &e.goal,
                 reward: &e.reward,
+                reward_permanent: e.reward_permanent,
                 story: panels(&e.story),
                 payoff: if done { panels(&e.payoff) } else { Vec::new() },
                 parent: match &e.trigger {
@@ -103,6 +105,7 @@ fn story(e: &'static Event) -> StoryView {
         summary: &e.summary,
         goal: &e.goal,
         reward: &e.reward,
+        reward_permanent: e.reward_permanent,
         effect: &e.effect,
         body: &e.body,
         rate: None,

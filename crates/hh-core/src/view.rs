@@ -351,6 +351,9 @@ pub struct QuestView {
     /// Its mechanics text: the task line and what completing it does.
     pub goal: Text,
     pub reward: Text,
+    /// (357) Its reward lasts the whole career (`Event::reward_permanent`): labeled
+    /// "Reward (permanent):".
+    pub reward_permanent: bool,
     /// Its story's panels (`content::panels`), one modal page each, shown as it becomes active.
     pub story: Vec<Text>,
     pub progress: Option<ProgressView>,
@@ -374,6 +377,9 @@ pub struct SideQuestView {
     /// Its mechanics text: the task line and what completing it does.
     pub goal: Text,
     pub reward: Text,
+    /// (357) Its reward lasts the whole career (`Event::reward_permanent`): labeled
+    /// "Reward (permanent):".
+    pub reward_permanent: bool,
     /// Its story's panels (`content::panels`), one popup page each.
     pub story: Vec<Text>,
     /// Its payoff's panels once done (its Story card shows them after its story; its
@@ -407,6 +413,9 @@ pub struct StoryView {
     /// A quest's mechanics text (empty on a one-off event).
     pub goal: Text,
     pub reward: Text,
+    /// (357) Its reward lasts the whole career (`Event::reward_permanent`): labeled
+    /// "Reward (permanent):".
+    pub reward_permanent: bool,
     /// A one-off event's mechanics text (may hold `{rate}`; empty on a quest).
     pub effect: Text,
     /// A one-off event's text (empty on a quest, and on a one-off with a `story`).

@@ -23,7 +23,7 @@ import {
 } from '../store';
 import { QuestPicture, Sky, scenePanel } from './art';
 import { Buildings } from './Buildings';
-import { Bar, BoredomBar, CostLine, Mechanics, PanelLine, RateCell, Section, isCapped, navShown } from './common';
+import { Bar, BoredomBar, Mechanics, RateCell, Section, isCapped, navShown } from './common';
 import { projectArt } from './cardArt';
 import type { View } from '../engine';
 import { paragraphsOf, type StoryPage } from '../story';
@@ -396,6 +396,11 @@ function StoryModal({ s }: { s: Store }) {
           {p.title}
           {p.kind === 'payoff' && <span class="muted story-done"> complete</span>}
         </h2>
+        {p.doneGoal && (
+          <div class="story-done-goal" data-testid="story-done-goal">
+            <Mechanics goal={`${p.doneGoal.replace(/\.$/, '')} ✓`} />
+          </div>
+        )}
         <QuestPicture stem={p.picture} at="modal" />
         {p.panel && scenePanel(p.panel) && (
           <img class="modal-scene-panel" data-testid="modal-scene-panel" data-panel={p.panel} src={scenePanel(p.panel)} alt="" draggable={false} />
@@ -409,7 +414,7 @@ function StoryModal({ s }: { s: Store }) {
             </p>
           ))
         )}
-        {(p.reward || p.effect) && <Mechanics reward={p.reward} effect={p.effect} />}
+        {(p.reward || p.effect) && <Mechanics reward={p.reward} permanent={p.rewardPermanent} effect={p.effect} />}
         {p.arrival && s.view.saga.arrival_year !== null && (
           <div class="story-arrival" data-testid="story-arrival">
             Arrival: {s.view.saga.arrival_year}, day {s.view.saga.arrival_day}
@@ -442,8 +447,8 @@ function StoryModal({ s }: { s: Store }) {
 }
 
 /** A project completion's popup body: its card's description (Matt, 150), then its card
- * picture beside what it gives (one "When completed:" line each) and what that completion cost, in
- * the mechanics style. */
+ * picture beside what it gives, under one "Now:" as bullets (357, Matt: no Cost line; the card
+ * keeps it), in the mechanics style. */
 function ProjectDone({ v, p }: { v: View; p: NonNullable<StoryPage['project']> }) {
   const art = projectArt(p.id);
   const body = v.projects.find((x) => x.id === p.id)?.description ?? '';
@@ -457,14 +462,14 @@ function ProjectDone({ v, p }: { v: View; p: NonNullable<StoryPage['project']> }
       <div class="project-done" data-testid="project-done">
         {art && <img class="card-art" src={art} alt="" width={128} height={128} draggable={false} />}
         <span class="mechanics" data-testid="mechanics">
-          {p.rewards.map((r, i) => (
-            <span class="mech-line mech-reward" key={i}>
-              <span class="mech-key">When completed:</span> {r}
-            </span>
-          ))}
-          <span class="mech-line mech-cost">
-            <span class="mech-key">Cost:</span> <CostLine v={v} cost={p.costs} />
-          </span>
+          {p.rewards.length > 0 && <span class="mech-line mech-key">Now:</span>}
+          <ul class="mech-bullets">
+            {p.rewards.map((r, i) => (
+              <li class="mech-reward" key={i}>
+                {r}
+              </li>
+            ))}
+          </ul>
         </span>
       </div>
     </>
@@ -489,7 +494,8 @@ function Delta({ now, was, places, show = String, lowerIsBetter = false }: { now
 }
 
 /** The timeline summary (216), after a fall's battle and story: what improved against the
- * timeline before and what the records now do. Continue plays the new timeline at 1x. */
+ * timeline before and which next-timeline bonuses changed (357: terse, the details on the
+ * Timeline page). Continue plays the new timeline at 1x. */
 function TimelineSummary({ s }: { s: Store }) {
   const sum = s.fall!.summary;
   const v = s.view;
@@ -502,24 +508,20 @@ function TimelineSummary({ s }: { s: Store }) {
         {sum.end.outcome === 'super' ? (
           // The draft vault's way out (Acts 3 to 5): no battle, no fall.
           <p>
-            You spent the vault's tachyon crystals: timeline {sum.end.number + 1} is a super timeline.
+            You spend the vault's tachyon crystals: timeline {sum.end.number + 1} is a super timeline.
           </p>
         ) : sum.end.outcome === 'won' ? (
           // 232 (Matt, message 7409): the mothership's fall ends the timeline too.
           <p>
-            Earth's fleet destroyed the Resonator. Your mind went back to its first moment all the same: timeline {sum.end.number + 1} begins in{' '}
-            {v.saga.start_year}, and the swarm will arrive in {v.saga.arrival_year} again.
+            Earth's fleet destroys the Resonator. Your mind goes back to its first moment all the same: timeline {sum.end.number + 1} begins in{' '}
+            {v.saga.start_year}.
           </p>
         ) : (
           <p>
-            The swarm arrived, Earth's fleet was wiped out and Earth fell. Your mind went back to its first moment: timeline {sum.end.number + 1} begins in{' '}
-            {v.saga.start_year}, and the swarm will arrive in {v.saga.arrival_year} again.
+            The swarm arrived and Earth fell. Your mind goes back to its first moment: timeline {sum.end.number + 1} begins in {v.saga.start_year}.
           </p>
         )}
         <EndSummaryBody v={v} sum={sum} />
-        <p class="muted small">
-          <PanelLine id="timeline.fall_passes_back" />
-        </p>
         {/* Read before it goes: the second click of a double-click on the arrival's Continue
             or the fall's last page lands here (227; pointer clicks only, as story-next). */}
         <button type="button" class="big" data-testid="continue-timeline" onClick={(e) => (e.detail > 0 && justMoved() ? undefined : continueAfterFall())}>
@@ -530,10 +532,24 @@ function TimelineSummary({ s }: { s: Store }) {
   );
 }
 
+/** The retirement just taken, as the summary's first next-run row (357, Matt): the years
+ * the calendar moved from the ended run's last day (the backdrop) to this run's start, and
+ * the year it is back in; the view's retirement length when no backdrop is kept. None
+ * without a calendar (Act 1). */
+function timeAway(v: View, before: View | null): string | null {
+  const now = v.saga.timeline;
+  if (v.saga.year == null || !now) return null;
+  const from = before?.saga.timeline;
+  const years = from && from.number === now.number ? (now.day - from.day) / v.saga.days_per_year : Number(v.saga.retire_years);
+  const shown = Math.round(years * 10) / 10;
+  return `${shown} ${shown === 1 ? 'year' : 'years'} (back in ${v.saga.year})`;
+}
+
 function Summary({ s }: { s: Store }) {
   const r = s.summary!;
   const v = s.view;
   const base = s.summaryBase;
+  const away = timeAway(v, s.backdrop);
   return (
     <div class="modal-back">
       <div class="modal" role="dialog" aria-label="Run summary" data-testid="summary">
@@ -575,6 +591,12 @@ function Summary({ s }: { s: Store }) {
         <Section title={`Run ${v.run} starts with`}>
           <table class="grid-table kv">
             <tbody>
+              {away && (
+                <tr data-testid="summary-away">
+                  <td>Time away</td>
+                  <td class="num">{away}</td>
+                </tr>
+              )}
               <tr>
                 <td>Starting credits</td>
                 <td class="num">
@@ -614,11 +636,6 @@ function Summary({ s }: { s: Store }) {
             </tbody>
           </table>
         </Section>
-        )}
-        {!s.fall && (
-        <p class="muted small">
-          <PanelLine id="retirement.summary_persists" vars={{ programming: navShown(v, 'programs') ? 'Programming, ' : '' }} />
-        </p>
         )}
         <button type="button" class="big" data-testid="continue" onClick={(e) => (e.detail > 0 && justMoved() ? undefined : continueAfterRetirement())}>
           Continue

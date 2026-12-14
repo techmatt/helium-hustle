@@ -181,9 +181,9 @@ Selene has no objection, as long as the Helium-3 keeps shipping. In the margins,
 
 Earn 1,000 credits from a single launch.
 
-### `events:qbig_launch.reward` 2b2f81bf
+### `events:qbig_launch.reward` 1714241f
 
-Every launch pays 10% more, for good.
+Launch pads hold 20% more cargo.
 
 ### `events:qbig_launch.story` f6aa2534
 

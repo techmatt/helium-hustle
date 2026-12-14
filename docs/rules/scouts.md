@@ -99,7 +99,9 @@ from then on.
 
 **Story.** A `scouts` scene trigger (`content/scenes.json`, as 215's year and fall beats) fires
 once a wave: timeline 1's first wave plays the First Contact slides, which end on the Space
-screen; every later wave, in any timeline, a modal (The Scouts Return). A
+screen; a later timeline's first wave a modal (The Scouts Return); the second wave a modal
+(More Scouts) once a career (`once`, 357), in the first timeline whose scouts reach it; every
+other wave only its activity line ("Flight 4 has arrived: 3 scouts"). A
 `scout_kills` trigger fires once a scout destroyed, its scene once a career: The First Kill
 (naming the Resonator) comes at the first scout destroyed in play in any timeline (Matt,
 Dec 5; 261). A timeline with no kill in play still reaches the battle unintroduced.

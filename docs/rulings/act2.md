@@ -49,8 +49,9 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
     effect, not its stored value (the credit term, not the leading 1; the rank term in the
     cross-penalty divisor; the Earth Tech Focus base; the Insight carried). Each record is
     the ended timeline with the best boosted effect, chosen per record, so records may come
-    from different timelines. The summary and the records' help text show each record's
-    bonus and source, "×1.2 (2 waves)", in full sentences.
+    from different timelines. The Timeline view and the records' help text show each
+    record's bonus and source, "×1.2 (2 waves)", in full sentences (the timeline's end
+    summary only what changed: Matt, 357).
   - *(defaults, 324)* A boosted Earth Tech base may pass `record_focus_max` (Focus's whole
     share stays at most 1); on equal boosted effects the larger raw measure, then the
     earlier timeline, holds the record.

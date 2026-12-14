@@ -118,6 +118,10 @@ export function TimelineView({ s }: { s: Store }) {
               <li key={t}>{t}</li>
             ))}
           </ul>
+          {/* 357: moved here from the timeline-end popup. */}
+          <p class="muted small" data-testid="tl-passes-back">
+            <PanelLine id="timeline.fall_passes_back" />
+          </p>
         </div>
       )}
       {d.past.length > 0 && <PastTimelines d={d} />}

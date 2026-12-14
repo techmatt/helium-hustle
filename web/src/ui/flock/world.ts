@@ -70,6 +70,10 @@ const PX: Record<string, number> = {
 const TAU = Math.PI * 2;
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+/** The arrival battle's Earth view (357), half its width and least half height in field
+ * units: past the Moon (drawn at x 760) with room round it. */
+const BOX_HALF_W = 900;
+const BOX_HALF_H = 560;
 // Closed form: a wing's loop and a craft's heading build up turns without bound.
 const wrap = (a: number) => a - TAU * Math.round(a / TAU);
 /** A whole count from a fractional expectation (particle density). */
@@ -253,6 +257,26 @@ export type FlockFrame = { craft: number; outside: number; scale: number; w: num
 let lastFrame: FlockFrame | null = null;
 export const flockFrame = (): FlockFrame | null => lastFrame;
 
+/** A box in field units (`World.bounds`). */
+export type Box = { x0: number; x1: number; y0: number; y1: number };
+
+/** The share of a box's half size inside which a place is left as it is; past it, places
+ * ease toward the edge and never cross it (357). */
+const BOX_FREE = 0.8;
+
+/** A place eased into [lo, hi] (357): unchanged in the box's inner `BOX_FREE`, past it
+ * squeezed (tanh) into the rest, so a unit far outside sits just inside the edge. */
+export function softIn(v: number, lo: number, hi: number): number {
+  const mid = (lo + hi) / 2;
+  const half = (hi - lo) / 2;
+  if (half <= 0) return mid;
+  const d = v - mid;
+  const free = half * BOX_FREE;
+  if (Math.abs(d) <= free) return v;
+  const room = half - free;
+  return mid + Math.sign(d) * (free + room * Math.tanh((Math.abs(d) - free) / room));
+}
+
 export class World {
   groups = new Map<number, Group>();
   parts: Part[] = [];
@@ -277,6 +301,9 @@ export class World {
   overlay = false;
   /** Sprites this many times their `PX` (the Space field's closer framing). */
   sizeK = 1;
+  /** The Earth view's box (357, Matt): units' places are eased inside it and craft near its
+   * edges steer back in, so the camera never zooms out past it. Null: no box. */
+  bounds: Box | null = null;
   w = 0;
   h = 0;
 
@@ -302,7 +329,10 @@ export class World {
   update(units: UnitIn[], shots: ShotIn[], deaths: DeathIn[], dt: number, warp: boolean): void {
     this.t += dt;
     for (const g of this.groups.values()) g.seen = false;
-    for (const u of units) {
+    const box = this.bounds;
+    for (const unit of units) {
+      // 357: a unit's place eased inside the Earth view's box (display only).
+      const u = box ? { ...unit, x: softIn(unit.x, box.x0, box.x1), y: softIn(unit.y, box.y0, box.y1) } : unit;
       let g = this.groups.get(u.id);
       if (!g) {
         g = new Group(u.id, u.def, u.x, u.y);
@@ -828,6 +858,18 @@ export class World {
 
   /** Momentum: steer toward a wanted velocity with limited thrust and turn rate; bank with the turn. */
   private move(c: Craft, wx: number, wy: number, maxSp: number, dt: number, agility: number, g: Group): void {
+    // 357: near the box's edge a craft steers back in, harder the farther past the free part.
+    const box = this.bounds;
+    if (box) {
+      const push = (v: number, lo: number, hi: number) => {
+        const half = (hi - lo) / 2;
+        const d = v - (lo + hi) / 2;
+        const free = half * BOX_FREE;
+        return Math.abs(d) <= free ? 0 : -Math.sign(d) * ((Math.abs(d) - free) / Math.max(1e-9, half - free)) * maxSp * 1.5;
+      };
+      wx += push(c.x, box.x0, box.x1);
+      wy += push(c.y, box.y0, box.y1);
+    }
     const ws = Math.hypot(wx, wy);
     if (ws > maxSp) {
       wx *= maxSp / ws;
@@ -884,6 +926,12 @@ export class World {
     // The page's panel covers the left: the field centers in what's left of the width.
     const left = w > 900 ? this.inset : 0;
     w -= left;
+    // 357 (Matt): the Earth view's box, Earth and the Moon with room round them at the
+    // canvas's shape; units and craft are kept in it (`bounds`), the camera never past it.
+    const bw = BOX_HALF_W;
+    const bh = Math.max(BOX_HALF_H, (bw * h) / Math.max(1, w));
+    const box: Box = { x0: -bw, x1: bw, y0: -bh, y1: bh };
+    this.bounds = box;
     // The follow camera (336's prototype; Matt, Dec 12: flock fights follow the action, no
     // held frame): it frames Earth and every craft, eased, so it breathes with the fight.
     const r0 = FIELD.earth_radius * 1.6;
@@ -900,6 +948,8 @@ export class World {
         y1 = Math.max(y1, c.y);
       }
     }
+    // Never framing past the box (357): a craft at its edge is steered back, not followed.
+    [x0, x1, y0, y1] = [Math.max(x0, box.x0), Math.min(x1, box.x1), Math.max(y0, box.y0), Math.min(y1, box.y1)];
     const pad = 70;
     const tx = (x0 + x1) / 2;
     const ty = (y0 + y1) / 2;

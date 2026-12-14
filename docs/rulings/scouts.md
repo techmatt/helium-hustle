@@ -27,6 +27,9 @@ built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Eart
   (scaffold). A retirement touches none of it: it runs on the calendar through the gap.
   *(defaults, 225)* The Space nav tile (from the first scout ever,
   kept) opens the screen; one modal a wave, not a scout; K from the Industry track's points.
+  **357 (Matt):** "More Scouts" pops up once a career, at the second flight; later flights get
+  only an activity line ("Flight 4 has arrived: 3 scouts"); "Scouts Return" at a new
+  timeline's first flight stays.
 - **Alert level (Matt, 2026-12-03; 226;
   [rules/scouts.md](../rules/scouts.md)).** A bar of 10,000; warship
   output = shipyard output × the bar's fill. The battle screen shows the full shipyard

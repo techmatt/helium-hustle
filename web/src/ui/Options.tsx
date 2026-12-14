@@ -191,7 +191,7 @@ function Debug({ s }: { s: Store }) {
           checked={s.cheatsEnabled}
           onChange={(e) => setCheatsEnabled((e.target as HTMLInputElement).checked)}
         />{' '}
-        Cheats (on by default for now; a cheat marks the game as cheated for good; Earth Tech and Ideologies show what's hidden, which marks
+        Cheats (on by default for now; a cheat marks the game as cheated permanently; Earth Tech and Ideologies show what's hidden, which marks
         nothing)
       </label>
       {s.cheatsEnabled && (

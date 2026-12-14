@@ -181,7 +181,7 @@ function Side({ x }: { x: SideQuestView }) {
             </span>
           }
         >
-          <Mechanics goal={x.goal} reward={x.reward}>
+          <Mechanics goal={x.goal} reward={x.reward} permanent={x.reward_permanent}>
             {bar}
           </Mechanics>
         </Card>
@@ -232,7 +232,7 @@ export function Story({ s }: { s: Store }) {
                           </span>
                         }
                       >
-                        <Mechanics goal={q.goal} reward={q.reward} />
+                        <Mechanics goal={q.goal} reward={q.reward} permanent={q.reward_permanent} />
                         <button type="button" class="link replay" data-testid="story-replay"
                           // Not the second click of a double-click on a modal's last button.
                           onClick={(e) => (e.detail > 0 && justMoved() ? undefined : replayStory(q))}
@@ -264,7 +264,7 @@ export function Story({ s }: { s: Store }) {
                         </span>
                       }
                     >
-                      <Mechanics goal={active.goal} reward={active.reward}>
+                      <Mechanics goal={active.goal} reward={active.reward} permanent={active.reward_permanent}>
                         <QuestProgress q={active} />
                       </Mechanics>
                     </Card>
@@ -376,7 +376,7 @@ export function Achievements({ s }: { s: Store }) {
       </h2>
       <p class="muted intro" data-testid="achievements-rule">
         <PanelLine id="achievements.intro" /> A row pays its reward with at most {missing} missing; one achievement alone gives nothing. Each is earned
-        once, from Act 2 on, in any run, and kept for good.{' '}
+        once, from Act 2 on, in any run, and kept permanently.{' '}
         {g.hands_off_days != null
           ? 'This run still counts for the fixed program challenges (★ Fixed programs).'
           : g.program_fixed
@@ -444,7 +444,7 @@ function WaveAchievements({ s }: { s: Store }) {
       <h3>
         Arrival waves{' '}
         <span class="muted">
-          · {g.waves.filter((w) => w.earned).length}/{g.waves.length} · each beaten wave's reward is kept for good
+          · {g.waves.filter((w) => w.earned).length}/{g.waves.length} · each beaten wave's reward is permanent
         </span>
       </h3>
       <div class="badges badges-row">

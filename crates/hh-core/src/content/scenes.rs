@@ -46,8 +46,14 @@ pub enum SceneTrigger {
     /// (1: the first).
     Fall { falls: Span },
     /// A wave of the swarm's scouts comes (225), the wave counted within `waves` (1: the
-    /// timeline's first) in a timeline numbered within `timelines`.
-    Scouts { waves: Span, timelines: Span },
+    /// timeline's first) in a timeline numbered within `timelines`. `once` (357): only in the
+    /// first timeline whose scouts reach `waves` (the beat plays once a career).
+    Scouts {
+        waves: Span,
+        timelines: Span,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        once: bool,
+    },
     /// Earth destroys a scout, the kill counted within `kills` (1: the timeline's first) in
     /// a timeline numbered within `timelines`.
     ScoutKills { kills: Span, timelines: Span },
@@ -308,7 +314,7 @@ impl Content {
                 Some(SceneTrigger::Fall { falls }) => {
                     need(span_ok(falls), format!("{w}: a fall trigger's falls run from 1, `to` not before `from`"))
                 }
-                Some(SceneTrigger::Scouts { waves, timelines }) => {
+                Some(SceneTrigger::Scouts { waves, timelines, .. }) => {
                     need(
                         span_ok(waves) && span_ok(timelines),
                         format!("{w}: a scouts trigger's waves and timelines run from 1, `to` not before `from`"),

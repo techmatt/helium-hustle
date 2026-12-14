@@ -611,6 +611,8 @@ export interface QuestView {
    * task and what completing it does. */
   goal: string;
   reward: string;
+  /** Its reward lasts the whole career: "Reward (permanent):" (357). */
+  reward_permanent: boolean;
   /** Its story's panels (the engine splits `story` at `--` lines), one modal page each,
    * shown when this quest begins; a panel's paragraphs are split by a blank line. */
   story: string[];
@@ -634,6 +636,8 @@ export interface StoryView {
   /** A quest's mechanics text: its task and what completing it did (empty on an event). */
   goal: string;
   reward: string;
+  /** Its reward lasts the whole career: "Reward (permanent):" (357). */
+  reward_permanent?: boolean;
   /** A one-off event's mechanics text: what it does (empty on a quest). May hold `{rate}`:
    * fill it with `fillRate` (format.ts). */
   effect: string;
@@ -681,6 +685,8 @@ export interface SideQuestView {
   /** Mechanics text: the one-line task and what completing it does. */
   goal: string;
   reward: string;
+  /** Its reward lasts the whole career: "Reward (permanent):" (357). */
+  reward_permanent: boolean;
   /** Its story's panels, one popup page each. */
   story: string[];
   /** Its payoff's panels once done (its Story card shows them after its story); empty while open. */
@@ -734,7 +740,8 @@ export interface Span {
 export type SceneTrigger =
   | { on: 'year'; year: number; timelines: Span }
   | { on: 'fall'; falls: Span }
-  | { on: 'scouts'; waves: Span; timelines: Span }
+  /** `once` (357): plays once a career, in the first timeline whose scouts reach `waves`. */
+  | { on: 'scouts'; waves: Span; timelines: Span; once?: boolean }
   | { on: 'scout_kills'; kills: Span; timelines: Span }
   /** ATLAS is met (306): once a career. */
   | { on: 'atlas_met' };
