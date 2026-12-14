@@ -67,7 +67,7 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   bar shows the calendar year (Matt, Dec 3; 234):** "2134, day 40", the calendar's year and
   day. **The calendar is one bottom-bar line (Matt, Dec 4; 249):** "Timeline 1 · 2125, day
   354 · Run 5" (no left-column strip; years until arrival left the bar for the Timeline view, Matt,
-  Dec 5, 258; the Space screen's Countdown card keeps them);
+  Dec 5, 258; the Space screen's countdown overlay keeps them, 355);
   *default:* before the reveal, date and run only.
 - **Program slots are letters (2026-11-27; 129).** Slots are A to E everywhere: tabs, hovers,
   loadouts and program text (`load X into program B`; the parser still takes the old

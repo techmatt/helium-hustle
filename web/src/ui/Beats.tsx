@@ -21,8 +21,8 @@ const MAX_SHOWN = 3;
 function beatOf(a: Activity): Omit<Beat, 'key'> | null {
   const [what, x, y] = a.id.split('_');
   if (a.kind === 'scouts' && what === 'wave')
-    return { side: 'swarm', head: 'Scouts sighted', text: `Wave ${x} of the swarm's scouts: ${y} ${y === '1' ? 'scout' : 'scouts'} near Earth` };
-  if (a.kind === 'scouts' && what === 'cleared') return { side: 'earth', head: 'Scout wave closed', text: `Wave ${x}'s last scout is gone` };
+    return { side: 'swarm', head: 'Scouts sighted', text: `Flight ${x} of the swarm's scouts: ${y} ${y === '1' ? 'scout' : 'scouts'} near Earth` };
+  if (a.kind === 'scouts' && what === 'cleared') return { side: 'earth', head: 'Scout flight closed', text: `Flight ${x}'s last scout is gone` };
   if (a.kind === 'warships' && what === 'launched')
     return { side: 'earth', head: 'Warship launched', text: `A ${typeName(a.id.slice('launched_'.length))} joins Earth's fleet` };
   return null;

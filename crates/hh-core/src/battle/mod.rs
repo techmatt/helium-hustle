@@ -434,8 +434,8 @@ pub fn coarse_hit(rules: &Rules, ship: &str, target: &str, beside: &[&str], comb
 /// multiplier 1: `√(hull × fire a second)`, its fire each attack's whole strength a second
 /// (278: every target it can take, as against a swarm; repair none), no counters, pairs or
 /// reach. A side's strength multiplier scales hull and fire both, so the estimate by it once.
-/// Times `waves.strength_scale` (281: one display scale for every estimate, wave 1 about 100;
-/// a ratio of two estimates doesn't move with it).
+/// Times `waves.strength_scale` (281: one display scale for every estimate; 355: wave 1 at
+/// intel rank 0 reads 100; a ratio of two estimates doesn't move with it).
 pub fn unit_strength(rules: &Rules, id: &str) -> Fx {
     rules.def_index(id).map_or(Fx::ZERO, |d| rules.units[d])
 }

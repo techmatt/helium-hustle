@@ -234,7 +234,7 @@ function SwarmCard({ v }: { v: View }) {
         </div>
         <dl class="adv-facts">
           <dt>Comes</dt>
-          <dd>In waves on the calendar, from the first scout until the arrival.</dd>
+          <dd>In flights on the calendar, from the first scout until the arrival.</dd>
           <dt>What they do</dt>
           <dd>
             <div>Each scout here raises the swarm's intel every day; each intel rank makes swarm ships stronger against human ships, the arrival's included.</div>

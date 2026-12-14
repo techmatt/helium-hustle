@@ -1,5 +1,5 @@
 // Kind icons for the Timeline view's milestone pins (179, 243; placeholder glyphs): an Earth
-// Tech upgrade, a quest, a scout wave, a research, a project. 16-unit line drawings in the
+// Tech upgrade, a quest, a scout flight, a research, a project. 16-unit line drawings in the
 // current color, so each takes its color from where it sits.
 
 import type { PinKind } from './timelineData';
@@ -9,7 +9,7 @@ const PATHS: Record<PinKind, string> = {
   earth: 'M8 2a6 6 0 1 1 0 12a6 6 0 1 1 0-12 M2 8h12 M8 2c-2.4 2.8-2.4 9.2 0 12 M8 2c2.4 2.8 2.4 9.2 0 12',
   // A flag on its pole: a quest done.
   quest: 'M4 14V2.5 M4 3h8l-2 3 2 3H4',
-  // A chevron with a trail: a scout wave coming in.
+  // A chevron with a trail: a scout flight coming in.
   scout: 'M3 4l5 4-5 4 M8 4l5 4-5 4',
   // A flask.
   research: 'M6 2h4 M6.5 2v4.5L3 13.5h10L9.5 6.5V2 M4.6 10.5h6.8',

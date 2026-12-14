@@ -999,8 +999,8 @@ async function pass(seed, width, theme, others = []) {
       await evaluate('window.__qaFrames && (window.__qaFrames.worst = 0)');
     };
     const concern = async () => {
-      // 250: the Alert level card, its headline "N%" (322: to one place, "10.4%").
-      const t = (await text('[data-testid="space-card-concern"]')) ?? '';
+      // 250: the alert level, "N%" (322: to one place, "10.4%"; 355: the overlay's bar).
+      const t = (await text('[data-testid="space-alert"]')) ?? '';
       const m = t.match(/(\d+(?:\.\d+)?)%/);
       return { pct: m ? Number(m[1]) : -1, text: t };
     };
@@ -1818,7 +1818,7 @@ async function pass(seed, width, theme, others = []) {
     try {
       await waitFor(`!!document.querySelector('[data-testid="summary"]')`, 'the forced retirement', 15000);
       const said = await evaluate(`document.querySelector('[data-testid="summary"]').textContent`);
-      if (!/reached its cap.*new facility/.test(said)) note('text', `forced retirement summary: ${said.slice(0, 80)}`);
+      if (!/overwhelms you.*new facility/.test(said)) note('text', `forced retirement summary: ${said.slice(0, 80)}`);
       const d = await day();
       await sleep(700);
       // The ended run's last day stays behind the summary until Continue (104).

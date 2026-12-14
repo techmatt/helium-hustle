@@ -4937,6 +4937,94 @@ button.go:hover:not(:disabled) {
   width: 100%;
   height: 100%;
 }
+/* 355: the overlay on the Earth view: the countdown top left, the alert bar along the
+   bottom edge, each opening its breakdown as a small panel. Light text over space in
+   either theme. */
+.space-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.space-overlay > * {
+  pointer-events: auto;
+}
+.space-ov-clock {
+  position: absolute;
+  top: 14px;
+  left: 18px;
+  padding: 2px 6px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  font-family: var(--font-head);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  /* --heat: 0% white, 100% the swarm's red (the last decade, gradually). */
+  color: color-mix(in srgb, #ff5a4c var(--heat, 0%), #eef2fa);
+  text-shadow: 0 1px 6px #000c;
+  cursor: pointer;
+}
+.space-ov-clock:hover,
+.space-ov-clock.open {
+  background: #ffffff10;
+}
+.space-ov-alert {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-top: 1px solid #6aa8ff40;
+  background: #0b1424cc;
+  cursor: pointer;
+  overflow: hidden;
+}
+.space-ov-alert-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: #2f6fd099;
+}
+.space-ov-alert-label {
+  position: relative;
+  display: block;
+  padding: 0 10px;
+  font-size: 11px;
+  line-height: 20px;
+  letter-spacing: 0.06em;
+  text-align: left;
+  color: #dce8ff;
+  text-shadow: 0 1px 2px #000;
+}
+.space-ov-alert:hover .space-ov-alert-fill,
+.space-ov-alert.open .space-ov-alert-fill {
+  background: #2f6fd0cc;
+}
+.space-ov-panel {
+  position: absolute;
+  left: 18px;
+  width: 320px;
+  max-height: calc(100% - 90px);
+  overflow-y: auto;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--space-earth);
+  border-radius: 6px;
+  background: var(--panel, #fff);
+  color: var(--text, inherit);
+  box-shadow: 0 4px 18px #0008;
+}
+.space-ov-panel-top {
+  top: 60px;
+  border-left-color: var(--space-swarm);
+}
+.space-ov-panel-bottom {
+  bottom: 28px;
+}
 .space-cards,
 .space-strip {
   width: 360px;

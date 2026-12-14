@@ -58,3 +58,10 @@ built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Eart
   ([ui-views.md](ui-views.md), *The Space screen*). Bars: 225's scout timing and 239's counts still hold.
   *(defaults, 241)* A ship with no scout to hunt goes home to Earth and parks in an orbit
   round it (drawn); new ships are built at Earth; the drift is drawn, not a rule.
+- **Flights, and 1x at the big moments (Matt, Dec 13; 355).** Player-facing text calls a
+  group of scouts a **flight** ("Flight 3's last scout is gone"); "wave" is kept only for the
+  2200 arrival's waves. Text only: params, ids and code names keep `wave`. Game speed drops to
+  1x at the career's first scouts (after First Contact's slides) and as each timeline's
+  arrival brings its first wave, so the battle and a fall play at readable speed; later
+  flights don't change it, and the player can speed up again at once. *(default, 355)* never
+  up from a pause (it resumes at 1x); not under the autoplayer's Click through.

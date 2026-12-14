@@ -8,13 +8,14 @@
 //
 // 250 (Matt's gravitas ruling, docs/ui/space.md): a column of cards left of Earth, each a
 // big headline number, one plain sentence and a dropdown with the breakdown, Earth's blue
-// and the Swarm's red: the countdown, the alert level, the shipyard output, the
-// shipyards (ships under construction, the fleet), the strength matchup and the scouts here.
+// and the Swarm's red: the shipyard output, the shipyards (ships under construction, the
+// fleet), the strength matchup and the scouts here. 355 (Matt): the countdown and the alert
+// level moved onto the Earth view as an overlay (`Overlay`), each opening its breakdown.
 // On an arrival wave's day the battle is fought here (`ArrivalBattle`, embedded): the cards
 // give way to a slim strip of battle cards and the fight takes the rest. The `space` nav
 // tile (the first scout's career flag) opens it as a takeover. Rules: docs/rules/scouts.md.
 
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { Part, ScoutView, SwarmView, View } from '../engine';
 import { alertPercent, mult, num, small, span, yearOf } from '../format';
@@ -168,16 +169,22 @@ function Parts({ parts, fmt, total }: { parts: Part[]; fmt: (x: string) => strin
   );
 }
 
-function Countdown({ sw, v }: { sw: SwarmView; v: View }) {
+/** The countdown's breakdown (355: the panel its overlay opens). */
+function CountdownMore({ sw, v }: { sw: SwarmView; v: View }) {
   const b = sw.battle;
   const last = b.fights[b.fights.length - 1];
-  const more = (
+  return (
     <>
+      {b.begun && (
+        <div>
+          {last ? `Wave ${last.wave} of ${b.waves} ${last.outcome === 'won' ? 'beaten' : 'lost'} in ${year(sw, v, last.day)}.` : 'The swarm is here.'}
+        </div>
+      )}
       <div>
         The swarm arrives in {v.saga.arrival_year} in {b.waves} waves; the Resonator comes in the last. Earth falls if its fleet is wiped out.
       </div>
       <div class="muted">
-        This timeline: {sw.arrived} scouts came in {sw.waves} {sw.waves === 1 ? 'wave' : 'waves'}, {sw.destroyed} destroyed, {sw.escaped}{' '}
+        This timeline: {sw.arrived} scouts came in {sw.waves} {sw.waves === 1 ? 'flight' : 'flights'}, {sw.destroyed} destroyed, {sw.escaped}{' '}
         teleported away.
       </div>
       {b.begun && (
@@ -190,78 +197,118 @@ function Countdown({ sw, v }: { sw: SwarmView; v: View }) {
       )}
     </>
   );
-  if (b.begun)
-    return (
-      <Card
-        id="countdown"
-        side="swarm"
-        title="The arrival"
-        big={b.next !== null ? span(b.next - sw.day, sw.days_per_year) : 'Now'}
-        unit={b.next !== null ? `to wave ${b.fights.length + 1}` : undefined}
-        sentence={
-          <>
-            {last ? `Wave ${last.wave} of ${b.waves} ${last.outcome === 'won' ? 'beaten' : 'lost'} in ${year(sw, v, last.day)}.` : 'The swarm is here.'}
-            {/* 329: the year alone after the sentence ("…beaten in 2200. 2200") read as a stray. */}
-            {(!last || year(sw, v, last.day) !== year(sw, v, sw.day)) && <span class="muted"> Now {year(sw, v, sw.day)}.</span>}
-          </>
-        }
-        more={more}
-      />
-    );
+}
+
+/** The alert level's breakdown (355: the panel its overlay bar opens). */
+function ConcernMore({ sw }: { sw: SwarmView }) {
+  if (sw.concern_since === null) return <div>Earth isn't worried yet: its alert level hasn't started.</div>;
+  const full = Number(sw.concern) >= Number(sw.concern_max);
   return (
-    <Card
-      id="countdown"
-      side="swarm"
-      title="Countdown"
-      // As the begun branch: "18 days" at the end, never "0 years".
-      big={v.saga.days_left != null ? span(v.saga.days_left, sw.days_per_year) : '—'}
-      unit="until arrival"
-      sentence={
-        <span data-testid="space-arrival-clock">
-          {year(sw, v, sw.day)}; the swarm arrives in {v.saga.arrival_year}.
-        </span>
-      }
-      more={more}
-    />
+    <>
+      <div>
+        The shipyards run at <b>{alertPercent(sw.concern_fill)}</b> of their output.
+      </div>
+      {/* 329: each part and the total at two places (the Telescope's 0.274 read "+0.3"
+          and a scout's 10 "+10" over a total "+10"). */}
+      <Parts parts={sw.concern_parts} fmt={(x) => `+${num(x, 2)}`} total={['A day', full ? 'full' : `+${num(sw.concern_per_day, 2)}`]} />
+      <div class="muted">
+        {num(sw.concern, 0)} of {num(sw.concern_max, 0)}. It never falls; a fall starts it over.
+      </div>
+    </>
   );
 }
 
-function Concern({ sw }: { sw: SwarmView }) {
+/** How far the countdown has shifted toward the swarm's red (355, Matt): none until the
+ * last decade, then gradually to full red at the arrival. Display only. */
+function countdownHeat(sw: SwarmView, v: View): number {
+  if (sw.battle.begun) return 1;
+  const left = v.saga.days_left;
+  if (left == null) return 0;
+  return Math.max(0, Math.min(1, 1 - left / sw.days_per_year / 10));
+}
+
+type Pop = 'countdown' | 'alert';
+
+/** The overlay on the Earth view (355, Matt: dramatic but restrained): the countdown top
+ * left over space, the alert level a thin labeled bar along the bottom edge; clicking
+ * either opens its breakdown as a small panel over the view (Esc, a click outside or a
+ * second click closes it). */
+function Overlay({ sw, v }: { sw: SwarmView; v: View }) {
+  const [open, setOpen] = useState<Pop | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      // Esc closes only the panel: the Space takeover listens on the window, after this.
+      e.stopPropagation();
+      setOpen(null);
+    };
+    const down = (e: MouseEvent) => {
+      if (root.current && !root.current.contains(e.target as Node)) setOpen(null);
+    };
+    document.addEventListener('keydown', key);
+    document.addEventListener('mousedown', down);
+    return () => {
+      document.removeEventListener('keydown', key);
+      document.removeEventListener('mousedown', down);
+    };
+  }, [open]);
+  const toggle = (p: Pop) => setOpen((o) => (o === p ? null : p));
+  const b = sw.battle;
+  const now = year(sw, v, sw.day);
+  // As before: "18 days" at the end, never "0 years".
+  const clock = b.begun
+    ? b.next !== null
+      ? `${span(b.next - sw.day, sw.days_per_year)} to wave ${b.fights.length + 1} · ${now}`
+      : `The swarm is here · ${now}`
+    : v.saga.days_left != null
+      ? `${span(v.saga.days_left, sw.days_per_year)} until arrival · ${v.saga.arrival_year}`
+      : `${now}`;
+  const heat = countdownHeat(sw, v);
+  const started = sw.concern_since !== null;
   const pct = alertPercent(sw.concern_fill);
-  if (sw.concern_since === null)
-    return (
-      <Card id="concern" side="earth" title="Alert level" term="alert" big="—" sentence="Earth isn't worried yet: its alert level hasn't started." />
-    );
-  const full = Number(sw.concern) >= Number(sw.concern_max);
   return (
-    <Card
-      id="concern"
-      side="earth"
-      title="Alert level"
-      term="alert"
-      big={pct}
-      sentence={
-        <>
-          The shipyards run at <b>{pct}</b> of their output.
-        </>
-      }
-      more={
-        <>
-          {/* 329: each part and the total at two places (the Telescope's 0.274 read "+0.3"
-              and a scout's 10 "+10" over a total "+10"). */}
-          <Parts
-            parts={sw.concern_parts}
-            fmt={(x) => `+${num(x, 2)}`}
-            total={['A day', full ? 'full' : `+${num(sw.concern_per_day, 2)}`]}
-          />
-          <div class="muted">
-            {num(sw.concern, 0)} of {num(sw.concern_max, 0)}. It never falls; a fall starts it over.
+    <div class="space-overlay" ref={root}>
+      <button
+        type="button"
+        class={`space-ov-clock${open === 'countdown' ? ' open' : ''}`}
+        style={{ '--heat': `${Math.round(heat * 100)}%` }}
+        data-testid="space-arrival-clock"
+        aria-expanded={open === 'countdown'}
+        onClick={() => toggle('countdown')}
+      >
+        {clock}
+      </button>
+      {open === 'countdown' && (
+        <div class="space-ov-panel space-ov-panel-top" data-testid="space-more-countdown">
+          <div class="space-card-title space-swarm-text">{b.begun ? 'The arrival' : 'Countdown'}</div>
+          <div class="space-card-detail">
+            <CountdownMore sw={sw} v={v} />
           </div>
-        </>
-      }
-    >
-      <Bar frac={Number(sw.concern_fill)} tone="blue" />
-    </Card>
+        </div>
+      )}
+      {open === 'alert' && (
+        <div class="space-ov-panel space-ov-panel-bottom" data-testid="space-more-concern">
+          <div class="space-card-title">
+            <Term id="alert">Alert level</Term>
+          </div>
+          <div class="space-card-detail">
+            <ConcernMore sw={sw} />
+          </div>
+        </div>
+      )}
+      <button
+        type="button"
+        class={`space-ov-alert${open === 'alert' ? ' open' : ''}`}
+        data-testid="space-alert"
+        aria-expanded={open === 'alert'}
+        onClick={() => toggle('alert')}
+      >
+        <span class="space-ov-alert-fill" style={{ width: `${Math.max(0, Math.min(1, Number(sw.concern_fill))) * 100}%` }} />
+        <span class="space-ov-alert-label">{started ? `Alert ${pct} · shipyards at ${pct} output` : "Alert not started: Earth isn't worried yet"}</span>
+      </button>
+    </div>
   );
 }
 
@@ -441,7 +488,7 @@ function ScoutRow({ sw, s }: { sw: SwarmView; s: ScoutView }) {
   const darting = s.land > sw.day;
   const status = darting ? 'darting' : s.ships_here > 0 ? `${s.ships_here} fighting` : s.hunters > 0 ? `${s.hunters} on the way` : 'unopposed';
   const hover = [
-    `Wave ${s.wave}.`,
+    `Flight ${s.wave}.`,
     s.ships_here > 0 ? `${s.ships_here} ${s.ships_here === 1 ? 'warship' : 'warships'} fighting it: ${small(s.damage_per_day, 2)} hull a day.` : 'No warship fighting it now.',
   ].join(' ');
   return (
@@ -540,8 +587,6 @@ export function SpaceView({ s }: { s: Store }) {
   return (
     <div class="space" data-testid="space-view">
       <div class="space-cards">
-        <Countdown sw={sw} v={v} />
-        <Concern sw={sw} />
         <Production sw={sw} />
         <Shipyards sw={sw} />
         <Matchup sw={sw} />
@@ -550,6 +595,7 @@ export function SpaceView({ s }: { s: Store }) {
       </div>
       <div class="space-main">
         <Field sw={sw} />
+        <Overlay sw={sw} v={v} />
       </div>
     </div>
   );

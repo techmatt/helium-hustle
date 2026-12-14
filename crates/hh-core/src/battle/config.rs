@@ -194,8 +194,8 @@ pub struct Waves {
     /// Each enemy starts moving up to this many ticks after its wave arrives (drawn).
     pub stagger_ticks: u32,
     /// One scale on every strength estimate (281, `battle::unit_strength`): sets the size
-    /// of the numbers shown (wave 1 about 100 at `swarm_scale` 1), never a ratio. The battle
-    /// never reads it.
+    /// of the numbers shown (355: wave 1's at intel rank 0 reads 100), never a ratio. The
+    /// battle never reads it.
     pub strength_scale: Fx,
     /// (327) The swarm's own strength in an arrival battle, as `warships.combat_strength` is
     /// Earth's: the game's `BattleStart::swarm_strength` is it times the intel rank's

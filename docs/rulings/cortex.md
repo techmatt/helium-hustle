@@ -75,7 +75,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
     (×0.75 a year). Head start is a start-of-run grant. Lean grid's cut is the Data
     Center's price only.
 - **The view (Matt).** The Cortex mock becomes the real takeover view, keeping its look, wired
-  to the engine's state; Insight shows in Resources with an "Insight to next point" meter.
+  to the engine's state; Insight shows in Resources with an "Insight to next talent point" meter (Matt, Dec 13; 355).
   An ordinary nav tile with its icon opens it once the unlock is done (Matt, Dec 7; 290,
   replacing 223's left-column button; order: [ui.md](ui.md), *Nav*). *(default, 223)* The debug grants of
   Insight show only with Cheats on; the old debug toggles (the mock's button, story beats) are

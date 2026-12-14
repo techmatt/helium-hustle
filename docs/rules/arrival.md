@@ -81,8 +81,8 @@ timeline starts in Act 3, from 2100.
 `battle::unit_strength`; repair none; counters, pairs and reach ignored), times a ship type's
 `worth` (319: how it fights over its √(hull × fire), fitted on 25k random-mix fights so a
 mix's estimate matches its fight; refit in 342; AEGIS 1, not fitted; the swarm's 1), times one display
-scale, `waves.strength_scale` in `configs/battle.json` (281, Matt: small numbers, wave 1
-about 100 before `swarm_scale`, so 100 × it at rank 0 since 327; it moves no ratio, odds or
+scale, `waves.strength_scale` in `configs/battle.json` (281, Matt: small numbers; 355, Matt: wave 1's
+base strength, at intel rank 0, reads 100, so rising intel shows as wave 1 above 100; it moves no ratio, odds or
 outcome; estimates are kept unrounded), times its side's strength: Earth's combat strength
 (ship tech included) or the swarm's at its intel rank (`swarm_scale` times intel's,
 `scouts::arrival_strength`). A

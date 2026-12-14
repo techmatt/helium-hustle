@@ -11,8 +11,8 @@ view (`swarm.battle.summaries`) and the ended timeline's (`saga.last_end.battle_
 `BattleSummary.tsx` words it.
 
 - **Each side's combined strength** as the wave began, by the fleet-strength estimate
-  ([rules/arrival.md](../rules/arrival.md), *Fleet strength*; whole numbers, wave 1 about
-  100 at rank 0 since 281's rescale, times 327's `swarm_scale`): Earth's ships `Σ s·√q`
+  ([rules/arrival.md](../rules/arrival.md), *Fleet strength*; whole numbers, wave 1 at
+  intel rank 0 reads 100, 355): Earth's ships `Σ s·√q`
   times combat strength (`s` a ship's unit strength, `q` the share of its full hull it
   carried in); the swarm's wave units plus intel's extra ones, times the wave's threat and
   the swarm's strength.

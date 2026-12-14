@@ -87,9 +87,12 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
 - **The Space screen (Matt, Dec 4; 250; spec [ui/space.md](../ui/space.md)).** Gravitas: important beats can't be missed, things feel big, details sit in
   dropdowns. **Layout:** a column of cards left of the Earth image (the image may shrink a
   little), each a big headline number, one plain sentence and a dropdown with the breakdown;
-  Earth's cards blue, the Swarm's red. Top down: the countdown (years to the arrival, the
-  date); the alert level (its fill and "The shipyards run at N% of their output"; its
-  sources and daily rate); shipyard output (realized ship points a year; full
+  Earth's cards blue, the Swarm's red. **Overlay (Matt, Dec 13; 355):** dramatic but
+  restrained, on the Earth image: the countdown top left over space in large type ("76.2
+  years until arrival · 2200"), shifting toward red over roughly the last decade; the alert
+  level a thin labeled bar along the bottom edge ("Alert 60.9% · shipyards at 60.9%
+  output"); clicking either opens its breakdown as a small panel over the view. The cards,
+  top down: shipyard output (realized ship points a year; full
   output and its sources); shipyards (each ship under construction with type, progress and
   ETA; the fleet as ship icons by type); the strength matchup ("Our ships ×A · Swarm ×B",
   intel's rank, its bar to the next and "+N a day from K scouts"; each source); the scouts

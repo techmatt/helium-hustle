@@ -89,7 +89,7 @@ export function buildText(s: BattleSummary): string {
 }
 
 /** A loss's likely cause, worded from the engine's largest gap. */
-/** A strength estimate as shown (281: small numbers, wave 1 about 100): whole. */
+/** A strength estimate as shown (281, 355: wave 1 at intel rank 0 reads 100): whole. */
 const est = (x: Fx | number) => num(x, 0);
 
 export function causeText(s: BattleSummary): string {
@@ -137,7 +137,7 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
               <Parts parts={behind.production_mult_parts} fmt={mult} />
               {/* Its parts are in the bar's own units (280: "+10 a day" read as points of the %). */}
               <Line label={<Term id="alert" />} value={`${alertPercent(behind.concern_fill)} · ${num(behind.concern, 0)} of ${num(behind.concern_max, 0)}`} />
-              {/* As the Space view's Alert level card shows them. */}
+              {/* As the Space view's alert breakdown shows them. */}
               <Parts parts={behind.concern_parts} fmt={(x) => `+${small(x, 1)} a day`} />
             </>
           )}

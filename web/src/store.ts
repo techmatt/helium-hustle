@@ -607,6 +607,7 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
   const endedBefore = store.view?.saga.ended;
   const lastRunBefore = store.view ? JSON.stringify(store.view.last_run ?? null) : undefined;
   const wavesBefore = store.view ? (store.view.swarm?.battle.fights.length ?? 0) : undefined;
+  const flightsBefore = store.view ? (store.view.swarm?.waves ?? 0) : undefined;
   let v = engine.view(game.state);
   // Cheats on (Matt, 293 ruling 6): every programming unlock owned, free, from day 1 and in
   // a save already played. Applied as it is (a story modal may hold `act`); no accelerator.
@@ -738,6 +739,13 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     backdropState = null;
     store.backdrop = null;
   }
+  // 355 (Matt): the game drops to 1x at the career's first scouts (timeline 1's first
+  // flight, after First Contact's slides) and as each timeline's arrival brings its first
+  // wave, so the moment, the battle and a fall play at a readable speed. Later flights and
+  // waves leave the speed alone; the player can speed up again at once.
+  const firstFlight = flightsBefore === 0 && (v.swarm?.waves ?? 0) > 0 && v.saga.timeline?.number === 1;
+  const firstWave = wavesBefore === 0 && fights.length > 0;
+  if ((firstFlight || firstWave) && !reset && !pilotRunning() && !clickingThrough()) slowToOne();
   if (act1End && !pilotRunning()) {
     // A new run starts at 1x after a retirement (Matt, 117), Act 1's end too (292: the
     // scene's last page played Act 2's first run on at Act 1's speed).
@@ -1185,6 +1193,21 @@ export function setSpeed(want: Speed): void {
   speedBeforeHold = s;
   save();
   emit();
+}
+
+/** Down to 1x, never up (355): a pause stays paused and resumes at 1x; under a modal, the
+ * speed it resumes comes down instead. */
+function slowToOne(): void {
+  const lower = () => {
+    if (speedBeforeStory > 1) speedBeforeStory = 1;
+    if (speedBeforeHold > 1) speedBeforeHold = 1;
+    if (resumeSpeed > 1) resumeSpeed = 1;
+  };
+  lower();
+  if (!held() && store.speed > 1) setSpeed(1);
+  // setSpeed first settles the ticks owed at the old speed: a day it plays may open pages,
+  // which hold the clock and keep the old speed to resume (setSpeed then sets nothing).
+  lower();
 }
 
 /** Pauses, or resumes at the last speed played (the space key). */

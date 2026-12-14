@@ -89,8 +89,8 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   view's text. Its narrative says "in eighty years" and the modal shows the date as a UI line
   (amendment 8409: narrative carries no digits). *(defaults, 258)* Fleet strength: Σ √(hull ×
   fire a second) a unit at its side's multiplier, wave 1 at today's intel with intel's extra
-  units; **small numbers (Matt, Dec 6; 281):** one display scale on every estimate, wave 1
-  about 100 (a pure rescale: ratios, odds and outcomes unchanged); no main quest open between Earth's Armada and timeline 1's fall; quest ids
+  units; **small numbers (Matt, Dec 6; 281):** one display scale on every estimate, wave 1's
+  base strength (intel rank 0) reads 100 (Matt, Dec 13; 355; a pure rescale: ratios, odds and outcomes unchanged); no main quest open between Earth's Armada and timeline 1's fall; quest ids
   `qexperiments_service` and `qsilenced` kept, retitled; the Drones text a modal beat in 2199,
   timeline 1; the +25% on every completion, the first's too.
 - **Act 2's steps to the fleet (Matt, Dec 8; 299).** Side quests **Know Thyself** (after

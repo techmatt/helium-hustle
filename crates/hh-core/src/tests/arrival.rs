@@ -235,8 +235,8 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     let swarm = b.cfg.waves.swarm_scale;
     assert_eq!(scouts::arrival_strength(&r, 0), swarm);
     assert_eq!(w1, units * crate::battle::wave_threat(b, 1) * swarm, "rank 0: the wave's own units, its threat");
-    // 281: the scale puts wave 1 at about 100 (before `swarm_scale`; 342's re-fit, 100.0).
-    assert!((w1.to_f64() / swarm.to_f64() - 100.0).abs() < 2.0, "wave 1 at about 100 × swarm_scale: {w1:?}");
+    // 355 (Matt): the scale puts wave 1's base strength, at rank 0, at 100.
+    assert!((w1.to_f64() - 100.0).abs() < 0.5, "wave 1 at 100 at rank 0: {w1:?}");
     cheat(&r, &mut g, Cheat::Warships { count: 6 });
     let t = g.saga.timeline.as_ref().unwrap();
     let sum = t.swarm.ships.iter().fold(Fx::ZERO, |s, w| s + unit_strength(b, &w.kind));

@@ -85,7 +85,7 @@ fn milestones_pin_with_their_day_and_the_view_names_them() {
     let kinds: Vec<_> = pins.iter().map(|p| (p.kind.as_str(), p.at.day)).collect();
     assert_eq!(kinds, [("research", day), ("scouts", day)], "a scout's wave pins; escapes and achievements don't");
     let v = r.view(&g);
-    assert_eq!(v.saga.pins["scouts:wave_2_3"].name, "Scout wave 2");
+    assert_eq!(v.saga.pins["scouts:wave_2_3"].name, "Scout flight 2");
     assert_eq!(v.saga.pins["scouts:wave_2_3"].opened, "3 scouts");
     assert_eq!(v.saga.pins["research:basic_blueprints"].name, "Basic Blueprints", "named from content");
 }

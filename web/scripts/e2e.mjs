@@ -1653,7 +1653,7 @@ async function freshGame() {
   await speed(10);
   await waitFor(`!!document.querySelector('[data-testid="summary"]')`, 'the forced retirement at the boredom cap', 30_000);
   const summaryText = await evaluate(`document.querySelector('[data-testid="summary"]').textContent`);
-  check(/reached its cap.*new facility/.test(summaryText), `boredom at its cap retires the run, the summary saying why and where you wake: "${summaryText.slice(0, 80)}"`);
+  check(/overwhelms you.*new facility/.test(summaryText), `boredom at its cap retires the run, the summary saying why and where you wake: "${summaryText.slice(0, 80)}"`);
   // The ended run's last day stays behind the summary until Continue (104).
   const paused1 = await day();
   await sleep(600);

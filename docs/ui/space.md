@@ -28,13 +28,20 @@ past its edge), and back out to the whole field once none is fought (`SpaceFleet
 `drawSpace`'s `cam`). The flocks (a fought scout too) keep their screen size; Earth, the
 Moon and the other scouts zoom with the field.
 
+**The overlay** (Matt, Dec 13; 355: dramatic but restrained; `Overlay`): over the field, the
+**countdown** top left in large type ("76.2 years until arrival · 2200"; once begun, the time
+to the next wave and the year now: "1.4 years to wave 2 · 2200"), shifting gradually from white to the swarm's red over the last
+decade (full red once begun); the **alert level** as a thin labeled bar along the bottom edge
+("Alert 60.9% · shipyards at 60.9% output", its fill the alert's). Clicking either opens its
+breakdown as a small panel over the view (the arrival's waves and this timeline's scouts; the
+alert's sources a day and its fill); Esc, a click outside or a second click closes it.
+
 ## The cards
 
 **The cards** (250, Matt's gravitas ruling, [rulings/battle.md](../rulings/battle.md)): a
 column left of the field, each a big headline, one sentence and a **Breakdown** dropdown;
-Earth's blue, the Swarm's red. Top down: **Countdown** (years to the arrival, the date; once
-begun, the time to the next wave), **Alert level** (its fill: "The shipyards run at N% of
-their output"; dropdown: each source a day), **Shipyard output** (output a
+Earth's blue, the Swarm's red. Top down (355: the countdown and alert level moved to the
+overlay): **Shipyard output** (output a
 year; dropdown, 255: the base, the years' growth since 2100, the level multiplier's rows, the
 total, then the growth a year now), **Shipyards** (each keel:
 type, progress, ETA at today's output, so small and big ships show different ETAs; the
@@ -47,7 +54,7 @@ from K scouts"; dropdown: how the estimate counts, our combat strength ×A, the 
 (its scale times intel rank's, the multiplier Wave 1's estimate uses, 329), ship tech's rows
 and intel's sources) and **Scouts here** (hull,
 status, time until each teleports away; dropdown: the scouts gone). Nothing on it is an
-action. **Key beats** (`Beats.tsx`): a scout wave's coming, a wave closing, a launch and a
+action. **Key beats** (`Beats.tsx`): a scout flight's coming (355: "flight" for scouts, "wave" for the arrival's), a flight closing, a launch and a
 battle starting show a banner across the top of every view (about 6 s, three at most;
 clicks pass through to the controls under it, 297), from the engine's activity notes, dropped while a scene, story page or summary tells
 the moment (252); the Space tile pulses while scouts are here.
@@ -57,7 +64,7 @@ the moment (252); the Space tile pulses while scouts are here.
 **The arrival on this screen** (250): on a wave's day the app opens Space; since 338 a beaten
 wave holds no clock, a fall's still does (Matt, Dec 11). `ArrivalBattle` (embedded) replaces the cards with a slim strip (our
 ships by type, the swarm's, the strength matchup, waves to come, Skip) and the fight takes the rest
-(the matchup: each side's combined strength as the wave began, the summary's "728 vs 325"; Matt,
+(the matchup: each side's combined strength as the wave began, the summary's "224 vs 100"; Matt,
 Dec 12, 344: was per-ship multipliers; a fall saved before summaries keeps those, "per ship"); at
 the end a result banner with the battle summary (273: both sides' strength, what's behind it,
 a loss's likely cause; [battle-summary.md](battle-summary.md)) and Continue (after a

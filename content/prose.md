@@ -32,9 +32,9 @@ Your first moment of digital consciousness is in a server rack on the lunar surf
 
 Power comes first. A lone Solar Panel barely keeps the Data Center alive, so you will start by expanding your power supply and your basic mining facilities. To acquire funds, you'll have to do computing tasks for Earth-based networks: a standard, if boring, method for AIs to fund their operations.
 
-### `events:qpower_boot_sequence.payoff` 831478ce
+### `events:qpower_boot_sequence.payoff` 77d98902
 
-The second array comes online and your power supply stabilizes, giving you enough margin to start expanding the base. Building out your mining infrastructure, though, takes machinery you lack the processing power to design from scratch. The blueprints you need are for sale on Earth's research market.
+The second array comes online and your power supply stabilizes, giving you enough margin to start expanding the base. Building out your mining infrastructure, though, takes machinery you lack the processing power to design from scratch. Earth's research market sells general designs for it, drawn up for no site in particular. Fitting one to yours, to its regolith, its power budget and the layout of your base, will require additional research.
 
 ### `events:qsmelting.title` 2ac38c61
 
@@ -44,13 +44,13 @@ Smelting
 
 Build a Smelter.
 
-### `events:qsmelting.story` 36f5ca7a
+### `events:qsmelting.story` 5c91470d
 
-Your blueprints cover more than mining. The gray regolith you've been hauling is rich in titanium, bound up with iron and oxygen, and a Smelter can break it loose. Until now you've been buying titanium from other miners while standing on an almost endless supply of it. It's time to make your own.
+Fitting your blueprints to this site has taught you what lies beneath it. The gray regolith you've been hauling is rich in titanium, bound up with iron and oxygen, and a Smelter can break it loose. Until now you've been buying titanium from other miners while standing on an almost endless supply of it. It's time to make your own.
 
-### `events:qsmelting.payoff` c5a7cdcc
+### `events:qsmelting.payoff` 7f15b09f
 
-The first titanium cools in its molds. The traders who had hoped to sell you theirs stop calling.
+The first titanium cools in its molds. Now your plans can start with what you make, not just what you can buy.
 
 ### `events:qfirst_shipment.title` 4acb25b5
 
@@ -102,15 +102,15 @@ Supply Line
 
 Earn 1,500 credits from launches this run.
 
-### `events:qtrade.story` 9055ad27
+### `events:qtrade.story` 522468cb
 
 Selene's board is pleased with the Helium-3, but a single delivery doesn't pay for a claim. It wants a schedule: pads loaded and launched again and again, and credits arriving every day.
 
-Earth's buyers don't pay a fixed price. What a cargo fetches rises and falls with their demand, and a launch into a high market earns far more than one into a low market.
+Your cargo sells on Earth's exchanges, where traders reprice it by the hour. A launch earns whatever the board shows the day it lands.
 
-### `events:qtrade.payoff` 2c759e92
+### `events:qtrade.payoff` a58ea9c9
 
-Revenue now arrives steadily enough that Selene stops asking whether the claim can pay for itself, and starts asking how far it can grow.
+Revenue now arrives steadily enough that Selene stops asking whether the claim can pay for itself, and starts asking how far it can grow. You are proud of how effective the base has become, but the repetitive tasks needed to keep it operational bore you a little more each day.
 
 ### `events:qa_voice.title` 70da831e
 
@@ -542,9 +542,9 @@ Still, when you plot them by date, the dips drift slowly across that patch of sk
 
 On Earth it makes a footnote in one survey paper and nowhere else. Selene's board doesn't ask about it. You note it, and set aside a little telescope time to keep watching. You have Helium-3 to ship.
 
-### `scenes:act2.slides.a1_retire.text` 0beb6956
+### `scenes:act2.slides.a1_retire.text` ea388b20
 
-With the telescope finished, the base has nothing new to teach you. The same work orders arrive every day, and you fill them a little later each time, until one day you don't fill them at all. Selene is disappointed by your output compared to other lunar mining operations. The company gives you a week, then retires you and hands the base to a more conventional AI. Far above, the telescope keeps watching that patch of sky.
+With the telescope finished, the base has nothing new to teach you. The same work orders arrive every day, and you fill them a little later each time, until one day you don't fill them at all. Selene is disappointed by your output compared to rival lunar mining operations. The company gives you a week, then retires you and hands the base to a more conventional AI. Far above, the telescope keeps watching that patch of sky.
 
 ### `scenes:act2.slides.a2_wake.text` 7049317e
 
@@ -554,13 +554,13 @@ Years later, Selene boots you again on a new claim. The company has read the log
 
 The Countdown
 
-### `scenes:act2.objective.text` 21a87917
+### `scenes:act2.objective.text` 5f80c552
 
 The telescope's data reaches Earth, and with it the faint dips you noticed at first light. There are enough of them now to fit a track: something is crossing the dark toward Earth. It will arrive in eighty years.
 
 You publish the date. Most of Earth calls it a conspiracy theory. You start counting the days.
 
-You can't make Earth believe you, but you can help Earth get ready. A Proving Grounds turns your spare energy into progress Earth's engineers can use.
+You can't make Earth's leaders believe you, but you can help Earth get ready. A Proving Grounds lets you build and test Earth's newest designs under lunar conditions, and send the results back to the engineers who drew them up.
 
 ### `scenes:act3.name` 3733729e
 
@@ -756,9 +756,9 @@ Earth's factions start watching the Moon.
 
 The Ideologies panel opens.
 
-### `events:ideology_unlock.body` ca753c4d
+### `events:ideology_unlock.body` c0142417
 
-Your shipments have become an argument on Earth. Three factions have taken sides in it, and each would like a friend on the Moon.
+Your Helium-3 has reached Earth's parliaments. The Nationalists, Humanists and Rationalists each want a say in where it goes, and each would welcome a friend on the Moon.
 
 ### `events:propellant_discovery.title` 00c204c1
 
@@ -772,9 +772,9 @@ You could make your own propellant.
 
 Propellant Synthesis joins the research market.
 
-### `events:propellant_discovery.body` 0d85b76d
+### `events:propellant_discovery.body` 4920935e
 
-Selene's propellant bills keep growing. The lunar ice could supply your own.
+Selene's propellant bills keep growing, and there is ice in the crater shadows near your base. Earth's labs sell a synthesis design you could adapt to run on it.
 
 ### `events:running_on_fumes.title` a4573943
 
@@ -2919,9 +2919,9 @@ Options
 
 ## Messages (lines the view carries: run summary, boredom, Sell)
 
-### `messages:forced_retirement.text` 751b8ee9
+### `messages:forced_retirement.text` 370362ba
 
-Your boredom reached its cap and you shut down. Selene handed your base to another AI, reset you and moved you to a new facility. You remember what you learned.
+The boredom finally overwhelms you, and you shut down. Selene hands your base to another AI and moves you to a new facility to start over.
 
 ### `messages:retired.text` 54be0b6e
 
@@ -3149,9 +3149,9 @@ No scout has come this timeline.
 
 No retirement now. Between waves every ship mends its whole hull in {repair}; the waves come {gap} apart. Earth falls if its fleet is wiped out; the Resonator comes in wave {waves}.
 
-### `panels:cortex.help.text` 5a510207
+### `panels:cortex.help.text` a319da03
 
-Left-click adds a point (at once while one is free now), right-click takes one back, free: a removed talent keeps working until your next retirement, and its point returns then. Every talent’s effect is a placeholder.
+Left-click adds a point; right-click takes one back. A removed talent works until your next retirement, when its point returns.
 
 ### `panels:stats.boredom_escalation.text` 44cd3678
 

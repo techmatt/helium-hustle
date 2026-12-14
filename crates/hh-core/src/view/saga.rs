@@ -94,11 +94,11 @@ fn pin_info(kind: &str, id: &str) -> PinInfo {
         }
         "project" => c.project(id).map_or_else(none, |x| (x.name.clone(), x.description.clone(), fx_lines::project(x))),
         "scouts" => {
-            // `wave_W_N`: wave W brought N scouts.
+            // `wave_W_N`: flight W brought N scouts (355: "flight" in the text, the id unchanged).
             let mut it = id.trim_start_matches("wave_").split('_');
             let w = it.next().unwrap_or("?");
             let n = it.next().unwrap_or("?");
-            (format!("Scout wave {w}"), format!("{n} scout{}", if n == "1" { "" } else { "s" }), Vec::new())
+            (format!("Scout flight {w}"), format!("{n} scout{}", if n == "1" { "" } else { "s" }), Vec::new())
         }
         _ => none(),
     };

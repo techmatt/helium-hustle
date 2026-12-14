@@ -230,7 +230,7 @@ function InsightMeter({ cx }: { cx: CortexView }) {
   return (
     <tr class="res-meter" data-res-meter="insight" {...tip(`Talent points: ${cx.free} free of ${cx.points}. The next comes at ${held(cx.next_cost)} more Insight than the last; spending a point costs no Insight.`)}>
       <td colSpan={3}>
-        <span class="muted small">Insight to next point</span> <b data-testid="insight-to-next">{held(cx.to_next)}</b>
+        <span class="muted small">Insight to next talent point</span> <b data-testid="insight-to-next">{held(cx.to_next)}</b>
         <span class="res-meter-track">
           <span class="res-meter-fill" style={{ width: `${pct}%` }} />
         </span>
