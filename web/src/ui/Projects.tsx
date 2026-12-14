@@ -20,10 +20,9 @@ export function Projects({ s }: { s: Store }) {
   const revealed = v.saga.timeline !== null;
   // The screen's groups in the engine's order (299, `projects::shown_order`, which excess
   // funding follows): Global, Ships (the player-built warships), Forever.
-  const groups: [string, (p: ProjectView) => boolean, string, string][] = [
-    revealed
-      ? ['timeline', (p) => p.scope === 'timeline' && !p.group, 'Global (this timeline)', panelText('projects.scope_timeline_revealed')]
-      : ['timeline', (p) => p.scope === 'timeline' && !p.group, 'Global', panelText('projects.scope_timeline')],
+  // A group's note is for special behavior only: Global has none (353).
+  const groups: [string, (p: ProjectView) => boolean, string, string | null][] = [
+    ['timeline', (p) => p.scope === 'timeline' && !p.group, revealed ? 'Global (this timeline)' : 'Global', null],
     ['ships', (p) => p.group === 'ships', 'Ships', panelText('projects.scope_ships')],
     ['forever', (p) => p.scope === 'forever' && !p.group, 'Forever', panelText('projects.scope_forever')],
   ];
@@ -59,7 +58,7 @@ export function Projects({ s }: { s: Store }) {
         const ships = group === 'ships';
         return (
           <Section key={group} title={`${title} (${items.length})`} dark testid={`projects-group-${group}`}>
-            <p class="muted small">{note}</p>
+            {note && <p class="muted small">{note}</p>}
             <div class={ships ? 'cards' : 'cards wide'}>
               {items.map((p) => (
                 <Project key={p.id} v={v} p={p} fresh={s.fresh} compact={ships} />

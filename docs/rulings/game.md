@@ -51,6 +51,9 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
 - **State only conditions that can vary (Matt, Dec 11).** For all new text: never state a
   condition the player can't change ("while the telescope stands" for something that stands
   the whole timeline); a condition goes in only when it can come and go.
+- **Terse card text (Matt, Dec 13; 353).** A card says what its thing does in one plain
+  sentence: no caps, floors, exception lists or design notes. Helper text (a group note) is
+  for special behavior only, never what every member does.
 - **Story modals (2026-11-23).** Each chain quest's transition pauses the game with two
   modals (Matt, 2026-11-28, 139): the finished quest's completion (its payoff, its reward
   under it), then the next quest's intro (its story, its goal under it, no reward; at an act's start its

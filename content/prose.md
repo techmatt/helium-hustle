@@ -1213,9 +1213,9 @@ Earth's terms for leasing lunar ground to test its technology.
 
 Modular Construction
 
-### `research:modular_construction.description` 8911955e
+### `research:modular_construction.description` 43f2cafa
 
-Each building's price grows 0.05 less per copy (×1.5 becomes ×1.45), never below ×1.1; not Proving Grounds, once-only buildings, or the Tachyon Condenser, Neodymium Mine and Dyson Foundry.
+Most buildings' prices climb more slowly as you build more of them.
 
 ### `research:recreation_dome_blueprints.name` 39feccc7
 
@@ -1314,9 +1314,9 @@ Market Awareness
 
 Threat Forecasting
 
-### `research:threat_forecasting.description` f2393cd5
+### `research:threat_forecasting.description` 5407ff5d
 
-Model your adversaries' next moves: each one's next action and its target show beside its countdown.
+Each adversary's next move and its target show beside its countdown.
 
 ### `research:speculator_analysis.name` 919f7d4d
 
@@ -1367,9 +1367,9 @@ Programs can read additional gauges.
 
 Programming
 
-### `research:programming.description` d529360e
+### `research:programming.description` 76dee448
 
-A full editor for your programs (text and blocks) with every instruction listed.
+A full program editor, with every instruction listed.
 
 ### `research:ice_extractor_tuning.name` dc427020
 
@@ -2145,17 +2145,17 @@ Earth's yards build Dreadnoughts (big: laser, railgun, flak).
 
 Fusion Plant
 
-### `earth_tech:fusion_plant_tech.description` d701ec27
+### `earth_tech:fusion_plant_tech.description` 7d2c243c
 
-Igniting one takes a big lump of energy, so Batteries must raise the energy cap first.
+Igniting one takes a burst of energy, so build Batteries first.
 
 ### `earth_tech:total_mobilization.name` b061448c
 
 Total Mobilization
 
-### `earth_tech:total_mobilization.description` e6350df4
+### `earth_tech:total_mobilization.description` 1a8f0d45
 
-Capstone. Each warship still takes its build time.
+Capstone.
 
 ### `earth_tech:lava_tube_vaults.name` 0e0300aa
 
@@ -2169,9 +2169,9 @@ A sealed lava tube.
 
 Mass Driver
 
-### `earth_tech:mass_driver_tech.description` e32b2e5e
+### `earth_tech:mass_driver_tech.description` 7d9f804d
 
-A long rail built in segments: no pads and no propellant. Batteries smooth its launches' energy pulse.
+A long rail launches cargo without pads or propellant.
 
 ### `earth_tech:momentum_tether_tech.name` 09f56c44
 
@@ -2255,9 +2255,9 @@ Capstone: humanity's one supership, worth several Dreadnoughts in the battle.
 
 Artificial Cognition
 
-### `earth_tech:artificial_cognition_tech.description` c34c2477
+### `earth_tech:artificial_cognition_tech.description` b2ca73fa
 
-Earth starts to ask what its AIs are thinking about. Completing the project opens the Cortex.
+Earth starts to ask what its AIs are thinking about. Its project opens the Cortex.
 
 ### `earth_tech:meditation_garden_tech.name` 87bd5c57
 
@@ -2344,9 +2344,9 @@ Philanthropy Foundation
 
 Unity
 
-### `earth_tech:unity.description` 968431a9
+### `earth_tech:unity.description` 1a8f0d45
 
-Capstone. Rhetoric talents still matter, and Fund is never all upside.
+Capstone.
 
 ### `earth_tech:fringe_first.name` 76a6e3eb
 
@@ -2382,9 +2382,9 @@ Scout Study
 
 Bootstrap
 
-### `earth_tech:bootstrap_tech.description` af1bc196
+### `earth_tech:bootstrap_tech.description` 2e3841ee
 
-Programs that run whole timelines. Once its project is built, the row is Theorize gives Insight instead and the project is no longer offered.
+Programs that run whole timelines.
 
 ### `earth_tech:bootstrap_tech.once_built.name` d4cb4f61
 
@@ -2422,9 +2422,8 @@ It goes with the timeline.
 
 100 starting science
 
-### `earth_tech:starting_science_tech.description` 019cfe82
+### `earth_tech:starting_science_tech.description` e3b0c442
 
-Once its project is built, the row is a passive instead and the project is no longer offered.
 
 ### `earth_tech:fringe_axiom_2.name` 2da5db11
 
@@ -2448,9 +2447,9 @@ Retirement gaps −40%
 
 Swarm Jammer
 
-### `earth_tech:swarm_jammer_design.description` 0390d308
+### `earth_tech:swarm_jammer_design.description` f9ecd81f
 
-Capstone. Stripping the swarm's intel weakens every swarm ship.
+Capstone. Weakens every swarm ship.
 
 ## Cortex: sectors, nodes and Grand Theorems
 
@@ -2960,9 +2959,9 @@ Use Programs to add If, While and other control flow.
 
 Use Programs to add Buy Land, verb lines and other instructions.
 
-### `panels:commands.build.text` 3baea37b
+### `panels:commands.build.text` cd9c6b4f
 
-Buys one of the chosen building each step it runs. Its line in the program can set a count to stop at.
+Buys one of the chosen building each step it runs.
 
 ### `panels:programs.empty.text` f00699e9
 
@@ -2991,14 +2990,6 @@ Fund large projects a little each day. Progress carries across retirements.
 ### `panels:projects.empty.text` ae257618
 
 No project to fund right now.
-
-### `panels:projects.scope_timeline.text` 8a18f0af
-
-Progress and completion outlast this run; funding rates reset with it.
-
-### `panels:projects.scope_timeline_revealed.text` b494b593
-
-Progress and completion carry across retirements until the timeline ends; funding rates reset, so set them again each run.
 
 ### `panels:projects.scope_forever.text` a3d5ef69
 
