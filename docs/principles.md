@@ -44,7 +44,7 @@ credits, a building count) is not seen.
 | M4 | First Retirement | first retirement (since 288 always Act 1's end, at the Telescope) | event | end of run 1 (its day: run 1's length bands, below) |
 | M5 | Positive Credit Flow | credits earned in the run over the last 100 days ≥ 25 a day | rate | runs 2–4 |
 | M6 | Speed Becomes Useful: automation + speed synergy | 3 Data Centers owned and credits earned ≥ 100 a day over 100 days | capability + rate | runs 3–5 |
-| M7 | Boredom Management: Dream and research extend runs | Dream run once in the career and Stress Tolerance bought in the run | event + capability | runs 4–8 |
+| M7 | Boredom Management: Dream and research extend runs | Dream run once in the career and Abstract Theorems: Class D bought in the run | event + capability | runs 4–8 |
 | M8 | Diversified Trade | 3 different goods launched in one run | event | runs 5–8 |
 | M9 | Credit Surplus | 20,000 credits held | stockpile (credits are uncapped) | runs 5–10 |
 | M10 | Market Manipulation: Promote active | a Promote run once in the career (310: Disrupt Speculators removed) | event | runs 6–10 |
@@ -69,7 +69,7 @@ paused (*The judge*), so nothing reads them until the judge is rebased.
   "positive" and "useful": M5's is above what one Cloud Compute processor earns, so it needs
   shipping or several processors. Credits earned can't be split between shipments and commands without a
   state change, so the rate counts both.
-- **M7** asks for Dream used and Stress Tolerance bought ("Dream and research"), not for a run
+- **M7** asks for Dream used and Class D bought ("Dream and research"), not for a run
   that actually lasted longer.
 - **M8**'s "diversified" is three goods of the four; a launch is seen as its good's market
   revenue rising over a tick, or a ready pad cooling down after it.

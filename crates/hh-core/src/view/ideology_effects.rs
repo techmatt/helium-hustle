@@ -13,10 +13,12 @@ use crate::state::GameState;
 
 /// One effect in force. `kind` says how to read the numbers:
 ///
-/// - `price`: a tagged building's next copy costs `value` (= 1 ÷ m) times its price,
-///   rounded to whole units; `factor` = m = `step ^ rank`.
+/// - `price`: a tagged building's next copy, or a tagged research category's items (the
+///   Abstract Theorems, 361), cost `value` (= 1 ÷ m) times its price, rounded to whole
+///   units; `factor` = m = `step ^ rank`.
 /// - `cap`: a boredom tool building's boredom cap × `value` (= m = `step ^ rank`).
-/// - `relief`: a boredom tool command's relief × `value` (= m = `step ^ rank`).
+/// - `relief`: a boredom tool command's relief, or a building's daily cut (the Dome, 361),
+///   × `value` (= m = `step ^ rank`).
 /// - `passive`: an axis's milestone passive (283), on while its rank is at least `rank`
 ///   (`passive_rank`): `subject` × `value`.
 /// - `insight`: Insight yield × `value` = 1 + `step` × `rank` (positive Humanist ranks).
@@ -76,6 +78,28 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
                 if tool {
                     v.push(row(Some(a), "cap", Some(&b.name), m, rank, p.rank_multiplier));
                 }
+                // 361: its daily cut × m (boredom.rs `building_relief_of`).
+                if b.effects.iter().any(|e| matches!(e, BuildingEffect::BoredomRelief { .. })) {
+                    v.push(row(Some(a), "relief", Some(&b.name), m, rank, p.rank_multiplier));
+                }
+            }
+            // 361: tagged research's science price ÷ m, whole units (research.rs `price`), one
+            // row for the axis's shown tagged research (the Abstract Theorems), named by its
+            // category in the singular (the panel pluralizes a price's subject).
+            let shown =
+                c.research.iter().find(|x| x.ideology.as_deref() == Some(a) && crate::modules::research::visible(g, x));
+            if let Some(x) = shown {
+                v.push(IdeologyEffect {
+                    factor: m,
+                    ..row(
+                        Some(a),
+                        "price",
+                        Some(x.category.trim_end_matches('s')),
+                        Fx::ONE / m,
+                        rank,
+                        p.rank_multiplier,
+                    )
+                });
             }
             // Dream's relief is always ×m (dream.rs); a flat relief only while it is one
             // (a project may set a command's boredom to none, interpreter.rs `flat_boredom`).

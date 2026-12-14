@@ -279,7 +279,7 @@ pub(super) fn research_first(v: &View, focus: Option<&str>) -> Option<Fx> {
 }
 
 /// A command's inputs other than energy and credits, as the view prices it now (Dream's
-/// He-3, halved while the Humanist rank-10 passive is on; Theorize's science).
+/// He-3, halved while the Humanist rank-10 passive is on).
 pub(super) fn tool_inputs<'v>(v: &'v View, tool: &'v str) -> impl Iterator<Item = (&'v str, Fx)> {
     v.commands
         .iter()
@@ -436,7 +436,7 @@ pub(super) fn glutted(v: &View, b: &BuildingView) -> bool {
 }
 
 /// Whether something draws on `res` as it runs: an owned building's upkeep, a command a
-/// seated program runs (Dream's He-3, Theorize's science), an open project's funding rate,
+/// seated program runs (Dream's He-3), an open project's funding rate,
 /// the pads' fuel while a pad runs, or science (research).
 pub(super) fn eaten(v: &View, res: &str) -> bool {
     res == "science"
@@ -735,6 +735,24 @@ pub(super) fn dream_relief(id: &str) -> Fx {
                 _ => None,
             })
             .fold(Fx::ZERO, |a, x| a + x)
+    })
+}
+
+/// What a working copy of building `id` takes off boredom a day (361: the Recreation Dome's
+/// cut), its tagged axis's modifier in.
+pub(crate) fn daily_relief(v: &View, id: &str) -> Fx {
+    content().building(id).map_or(Fx::ZERO, |b| {
+        let per = b
+            .effects
+            .iter()
+            .filter_map(|e| match e {
+                BuildingEffect::BoredomRelief { amount } => Some(*amount),
+                _ => None,
+            })
+            .fold(Fx::ZERO, |a, x| a + x);
+        let m =
+            b.ideology.as_deref().and_then(|a| v.ideology.iter().find(|x| x.axis == a)).map_or(Fx::ONE, |x| x.modifier);
+        per * m
     })
 }
 

@@ -31,7 +31,8 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   (below 1, never zero); each axis's ×m shows on its Ideologies card. It does exactly two
   things: its tagged buildings (its boredom building among them) cost ÷m, land
   excluded, and built buildings are unaffected; and its boredom tool's effect is ×m. Nothing
-  else scales by rank: not energy, general output or upkeep. It replaced every earlier
+  else scales by rank: not energy, general output or upkeep (one exception since 361, Matt:
+  Rationalist rank divides the Abstract Theorems' science prices). It replaced every earlier
   per-rank bonus and discount (demand, speculator decay, science output, land, research
   price, boredom growth, overclock duration). *Default (129):* the tags are Nationalist:
   Recreation Dome, Launch Pad, Arbitrage Engine; Humanist: Data Center, Battery;
@@ -67,14 +68,29 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   `demand.promote_lift`, a placeholder). It never offsets the player's own launch
   saturation, still fades daily and still dampens the pool. Undoing saturation is a later
   upgrade and abilities will raise the lift later: neither is built.
-- **Boredom tools (2026-11-27; 129, numbers placeholders, in `content/`).** Nationalist:
-  the Recreation Dome, its cap increase ×m (*Matt, 2026-12-01; 191:* its daily relief is
-  removed and returns later as a special power; no hook is kept for it). Humanist: Dream, flat relief ×m (replacing an older per-rank factor), costs
-  as before. Rationalist: Theorize, a new command spending science for flat relief ×m (its
-  relief a free variable by Matt's 130 ruling; *Matt, 2026-12-01; 191:* Dream is a big
-  effect on few processor steps, Theorize a small one spread over many, so a Rationalist
-  needs many processors on it; a baseline only, the three tools balanced against each
-  other in Act 2), its unlock beside Daydreaming's. *Default (129):* Theorize's unlock is the research Thought Experiments
+- **Boredom tools (Matt, 2026-12-14; 361, replacing 129's and 191's; numbers placeholders, in
+  `content/`).** Three tools attack boredom differently, each with its own main cost and
+  axis, and boredom is never solved. Distract, Novelty Simulation and Stress Tolerance are
+  removed. *Nationalist:* the Recreation Dome keeps its cap increase ×m and regains a small
+  daily cut ×m, clearly weaker than Dream (reversing 191's "no daily relief"). *Humanist:*
+  Dream, the strongest flat relief ×m but costly (high energy and Helium-3 a Dream), its base
+  relief modest without gardens; each Meditation Garden adds a little to every Dream, its
+  price rising steeply (about ×1.75 a copy); Efficient Dreaming (behind Daydreaming) cuts
+  Dream's energy, priced to pay only with several processors dreaming; rank 10 still halves
+  Dream's Helium-3. *Rationalist:* Theorize is mostly a science command with a small cut
+  ×m (Matt, #13556: it makes science for a little energy, no science cost; Fringe's "Theorize
+  gives Insight" row still applies); the
+  lever is the **Abstract Theorems**, research tiers Class D, C, B, A and S only (Matt,
+  #13560: S*, S** and S*** and their costs are an Act 3+ question), re-bought each run like
+  all research (the Universal Research Archive's keep applies to them too): Class D shows once
+  Thought Experiments is bought, each later tier once the one before is bought; each
+  scales the yearly escalation's excess over ×1 (Matt, #13567: ×0.8 a tier, the targets
+  binding, not the prompt's "roughly halved" illustration), never reaching flat; science
+  prices climbing steeply, ÷ the Rationalist modifier, Class S priced well past what pays off
+  in Act 2. Unchanged: the Serenity + Logic theorem (×0.8) and career resilience. **Targets
+  (Matt; win over any measure):** Act 2's longest possible run about 30 years (D to A), and
+  every tier (D to S) not near 100; the 100-year target is Act 3+'s,
+  not sized (the relations: scaffold.md). *Default (129):* Theorize's unlock is the research Thought Experiments
   (Self-Maintenance, shown and revealed with Daydreaming and listed right after it).
 - **Only Fund moves ideology (Matt, 2026-12-04; 242, replacing 129's axis nudges).** Using an
   axis's boredom tool (a Dome purchase, a Dream or Theorize run) no longer nudges its score;

@@ -6,7 +6,7 @@
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
-use crate::content::{content, Building, BuildingEffect, ProjectReward, ResearchEffect};
+use crate::content::{content, Building, BuildingEffect, ProjectReward};
 use crate::fx::Fx;
 use crate::rules::Rules;
 use crate::state::GameState;
@@ -104,16 +104,34 @@ fn axis_mod(r: &Rules, g: &GameState, b: &Building) -> Fx {
     b.ideology.as_deref().map_or(Fx::ONE, |a| super::ideology::modifier(r, g, a))
 }
 
-/// The stacked growth-rate multiplier: research (Stress Tolerance), completed
-/// projects (AI Consciousness Act), the `boredom_growth_mult` modifier and the
+/// What the working buildings' `boredom_relief` effects take off boredom a day: each copy's
+/// amount × its tagged axis's modifier (361: the Recreation Dome's daily cut, Nationalist).
+pub fn building_relief(r: &Rules, g: &GameState) -> Fx {
+    content().buildings.iter().fold(Fx::ZERO, |t, b| t.saturating_add(building_relief_of(r, g, b)))
+}
+
+/// One building type's part of [`building_relief`]: its working copies' cut a day.
+pub fn building_relief_of(r: &Rules, g: &GameState, b: &Building) -> Fx {
+    let n = g.working(&b.id) as i64;
+    if n == 0 {
+        return Fx::ZERO;
+    }
+    let per: Fx = b
+        .effects
+        .iter()
+        .filter_map(|e| if let BuildingEffect::BoredomRelief { amount } = e { Some(*amount) } else { None })
+        .fold(Fx::ZERO, |t, a| t + a);
+    if per == Fx::ZERO {
+        return Fx::ZERO;
+    }
+    per.mul_int(n) * axis_mod(r, g, b)
+}
+
+/// The stacked growth-rate multiplier: completed projects (AI Consciousness Act), the
+/// `boredom_growth_mult` modifier (the Cortex's talents, the Serenity + Logic theorem) and the
 /// career's boredom resilience; the debug boost's `boredom` factor when set.
 pub fn multiplier(r: &Rules, g: &GameState) -> Fx {
     let mut m = Fx::ONE;
-    for effect in super::research::live_effects(g) {
-        if let ResearchEffect::BoredomRateMultiplier { value } = effect {
-            m = m * *value;
-        }
-    }
     for (reward, n) in super::projects::live_rewards_counted(g) {
         if let ProjectReward::BoredomModifiers { base_rate_mult, .. } = reward {
             m = m * super::projects::stacked(*base_rate_mult, n);
@@ -142,9 +160,18 @@ pub fn years_past_last_phase(r: &Rules, day: u64) -> i64 {
     ((day - last) / r.p.economy.days_per_year as u64) as i64
 }
 
-/// The escalation factor: `escalation_per_year ^ full years past the last phase`.
-pub fn escalation(r: &Rules, day: u64) -> Fx {
-    r.p.boredom.escalation_per_year.pow_int(years_past_last_phase(r, day)).unwrap_or(Fx::MAX)
+/// The yearly escalation this run: `1 + (escalation_per_year − 1) × k`, `k` the
+/// `escalation_excess_mult` modifier (361: each Abstract Theorems tier bought this run). Never
+/// flat while `escalation_per_year` is above 1: every tier keeps a share of the excess.
+pub fn escalation_per_year(r: &Rules, g: &GameState) -> Fx {
+    let e = r.p.boredom.escalation_per_year;
+    Fx::ONE + (e - Fx::ONE) * crate::modifiers::modifier(r, g, "escalation_excess_mult")
+}
+
+/// The escalation factor: `per_year ^ full years past the last phase` ([`escalation_per_year`]
+/// for this run's; a tier bought mid-run cuts it at once, as if held all along).
+pub fn escalation(r: &Rules, per_year: Fx, day: u64) -> Fx {
+    per_year.pow_int(years_past_last_phase(r, day)).unwrap_or(Fx::MAX)
 }
 
 /// Today's escalation factor as the run grows by it: 1 in Act 1 (288) or before the last
@@ -153,7 +180,7 @@ pub fn escalation_now(r: &Rules, g: &GameState) -> Fx {
     if super::career::act1(g) {
         Fx::ONE
     } else {
-        escalation(r, clock(g))
+        escalation(r, escalation_per_year(r, g), clock(g))
     }
 }
 
@@ -192,6 +219,17 @@ pub fn grow(r: &Rules, g: &mut GameState) {
     let v = rate(r, g);
     g.add(BOREDOM, v);
     g.track("growth", BOREDOM, v, Fx::ZERO);
+    // 361: the domes' daily cut, after the growth, never below zero, tracked per building
+    // (`building:<id>`). Frozen with the rest in Sandbox (the tick skips this step).
+    for (i, b) in content().buildings.iter().enumerate() {
+        let cut = building_relief_of(r, g, b);
+        if cut > Fx::ZERO {
+            let was = g.amount(BOREDOM);
+            let now = (was - cut).max(Fx::ZERO);
+            g.run.resources.insert(BOREDOM.to_string(), now);
+            g.track(&super::economy::building_sources()[i], BOREDOM, Fx::ZERO, was - now);
+        }
+    }
 }
 
 /// Boredom reached `fumes_share` of its cap (Running on Fumes' cue, 309). Never in Act 1,

@@ -157,8 +157,16 @@ impl Brain {
                 .sum(),
             None => Fx::ZERO,
         };
-        let same = (fl.bored == cx.flow0.bored && cap_add <= Fx::ZERO) || cx.left <= Fx::ZERO;
-        let left = if same { cx.left } else { Self::days_left_capped(cx.s, cx.v, fl.bored, cap_add) };
+        // And one whose buildings cut boredom each day (361: the Dome's daily cut).
+        let cut_add: Fx = cx
+            .m
+            .recipes
+            .iter()
+            .enumerate()
+            .map(|(j, r)| crate::agents::generalist::daily_relief(cx.v, &r.id) * (sim.n[j] - cx.n0[j]).max(Fx::ZERO))
+            .sum();
+        let same = (fl.bored == cx.flow0.bored && cap_add <= Fx::ZERO && cut_add <= Fx::ZERO) || cx.left <= Fx::ZERO;
+        let left = if same { cx.left } else { Self::days_left_capped(cx.s, cx.v, fl.bored, cap_add, cut_add) };
         let gain = if same {
             fl.credits - cx.flow0.credits
         } else {

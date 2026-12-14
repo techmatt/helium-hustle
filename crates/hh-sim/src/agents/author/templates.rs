@@ -125,8 +125,8 @@ pub(super) fn sustain_dreamers(v: &View, total: u32, tool: &str) -> u32 {
     // set at twice Cloud Compute's 0.1 before rules 56, now below its 0.5
     // (content/commands.json); player strategy, kept through 164's re-search).
     let cmds = Fx::from_int(i64::from(total)).mul_ratio(1, 5);
-    // Over the tool's relief a step as the view gives it (191: Theorize's 0.4 takes
-    // many processors where Dream's 2 takes one).
+    // Over the tool's relief a step as the view gives it (Theorize's small cut takes
+    // many processors where Dream's takes few).
     let relief =
         v.commands.iter().find(|c| c.id == tool).map_or(Fx::ZERO, |c| -c.boredom).max(Fx::ONE.mul_ratio(1, 10));
     // Saturating (345, as 319's `days_left_capped`): escalation saturates at `Fx::MAX` deep

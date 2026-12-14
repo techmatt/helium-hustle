@@ -190,5 +190,8 @@ against strong on this branch).
 5323-5370 and 5371-5394 (358's reads, revision 133: `timelines --timelines 2 --json --player
 strong`; 5323-5370 tuning (main d294a59 against knob and config arms), 5371-5394 the fresh
 before/after).
+5395-5418 and 5419-5442 (361's reads, revision 135: `timelines --timelines 2 --json --player
+strong`, each main 82100734be against the branch; 5395-5418 a first look, 5419-5442 the fresh
+final read); 5443-5454 the same with `--ideology humanist` and `--ideology rationalist`.
 
-Next free: 5395
+Next free: 5455

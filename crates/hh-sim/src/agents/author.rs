@@ -898,8 +898,8 @@ impl Author {
             // Holding boredom down: Dream (or the committed axis's Theorize)
             // from a third of the cap ([`sustain_dreamers`] processors).
             let third = v.boredom.cap.is_some_and(|c| v.boredom.amount.mul_int(3) >= c);
-            // Theorize spends science: not while Fund's research (or the
-            // Blueprints before it) waits on it.
+            // A tool that spends science (none at present: Theorize makes it) waits
+            // while Fund's research (or the Blueprints before it) waits on it.
             let spends_science =
                 v.commands.iter().find(|c| c.id == tool).is_some_and(|c| c.costs.contains_key("science"));
             let science_free =
@@ -914,7 +914,7 @@ impl Author {
             // Nor, under the planner (189), while the goal asks for science.
             let science_free = science_free && !(spends_science && self.advice().science_spoken);
             // A tool whose step relieves less than a day's growth holds nothing on one
-            // processor (191: Theorize's 0.4): it takes the spare processors, never the
+            // processor (Theorize's small cut): it takes the spare processors, never the
             // seat Fund would have. One that does (Dream) always gets a processor.
             let relief = v.commands.iter().find(|c| c.id == tool).map_or(Fx::ZERO, |c| -c.boredom);
             let seat = u32::from(relief >= v.boredom.rate);

@@ -111,7 +111,7 @@ pub struct Advice {
     /// ([`Brain::refine`]).
     pub pause: Vec<String>,
     /// The goal asks for science (a research on its critical path, a basket's science): a
-    /// boredom tool that spends science (Theorize) waits.
+    /// boredom tool that spends science (none at present) waits.
     pub science_spoken: bool,
     pub note: String,
 }
@@ -453,11 +453,13 @@ impl Brain {
     /// plus `extra` a day from the commands the steps run (191: a command's boredom
     /// counts from day 0 of every run).
     fn days_left(s: &Session, v: &View, extra: Fx) -> Fx {
-        Self::days_left_capped(s, v, extra, Fx::ZERO)
+        Self::days_left_capped(s, v, extra, Fx::ZERO, Fx::ZERO)
     }
 
-    /// [`Brain::days_left`] with `cap_add` more boredom cap (a chain's Recreation Domes).
-    fn days_left_capped(s: &Session, v: &View, extra: Fx, cap_add: Fx) -> Fx {
+    /// [`Brain::days_left`] with `cap_add` more boredom cap and `cut_add` more daily cut (a
+    /// chain's Recreation Domes). The buildings owned now cut theirs each day too (361).
+    fn days_left_capped(s: &Session, v: &View, extra: Fx, cap_add: Fx, cut_add: Fx) -> Fx {
+        let cut = hh_core::modules::boredom::building_relief(&s.rules, &s.state).saturating_add(cut_add);
         let bm = s.rules.config.module("boredom").expect("boredom module");
         let (days, rates) = (bm.int_list("phase_days"), bm.fx_list("phase_rates"));
         // The phase and the engine's escalation past the last phase (1 before it) on
@@ -465,7 +467,8 @@ impl Brain {
         let clock = hh_core::modules::boredom::clock(&s.state) as i64 - v.day as i64;
         let phase =
             |d: i64| days.iter().rposition(|&x| x <= clock + d).and_then(|i| rates.get(i)).copied().unwrap_or(Fx::ONE);
-        let esc = |d: i64| hh_core::modules::boredom::escalation(&s.rules, (clock + d).max(0) as u64);
+        let per_year = hh_core::modules::boredom::escalation_per_year(&s.rules, &s.state);
+        let esc = |d: i64| hh_core::modules::boredom::escalation(&s.rules, per_year, (clock + d).max(0) as u64);
         let now = phase(v.day as i64);
         let started = hh_core::modules::boredom::started(&s.state);
         let burnout = days.get(1).copied().unwrap_or(0) - clock;
@@ -490,8 +493,9 @@ impl Brain {
             } else {
                 Fx::ZERO
             };
+            // The daily cut comes off after growth, never below zero (as the engine's).
             match growth.saturating_add(extra).checked_mul(Fx::from_int(step)) {
-                Some(x) => b = b.saturating_add(x),
+                Some(x) => b = b.saturating_add(x).saturating_sub(cut.mul_int(step)).max(Fx::ZERO),
                 None => break,
             }
             d += step;

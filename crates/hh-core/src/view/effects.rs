@@ -245,6 +245,7 @@ const KEYS: &[KeyLine] = &[
     k("introspect_energy_mult", Command("introspect"), Some("energy"), "Energy cost", false),
     k("command_boredom_mult", Plain("Every command"), Some("boredom"), "Boredom made", false),
     k("theorize_relief_mult", Command("theorize"), Some("boredom"), "Boredom relief", true),
+    k("escalation_excess_mult", Plain("Boredom"), Some("boredom"), "Yearly escalation above ×1", false),
     k("fund_cost_mult", Plain("Fund commands"), Some("credits"), "Cost", false),
     k("buy_power_energy_mult", Command("buy_power"), Some("energy"), "Energy bought", true),
     k("cloud_compute_credit_mult", Command("cloud_compute"), Some("credits"), "Credits", true),
@@ -618,13 +619,6 @@ pub fn research(item: &Research) -> Vec<EffectGroup> {
     let mut out = Vec::new();
     for e in item.effects() {
         match e {
-            ResearchEffect::BoredomRateMultiplier { value } => {
-                let change = *value - Fx::ONE;
-                out.push(group(
-                    "Boredom",
-                    vec![EffectItem::new(Some("boredom"), Form::Pct, change, "Growth", change < Fx::ZERO)],
-                ))
-            }
             ResearchEffect::CommandCostOverride { command, resource, value } => {
                 let was = c.command(command).and_then(|x| x.costs.get(resource)).copied().unwrap_or(Fx::ZERO);
                 let d = *value - was;
@@ -970,6 +964,30 @@ pub fn building(r: &Rules, g: &GameState, b: &Building) -> Vec<EffectGroup> {
                 item.digits = digits(value).min(2);
                 item.math = Some(LineMath { base: -*amount, factors, value: -value });
                 out.push(group(format!("{} (per {})", upgrade(command_name("dream")), short_name(b)), vec![item]));
+            }
+            BuildingEffect::BoredomRelief { amount } => {
+                // 361: each working copy's daily cut, × its tagged axis's modifier
+                // (`boredom::building_relief_of`).
+                let mut factors = Vec::new();
+                let mut value = *amount;
+                if let Some(axis) = b.ideology.as_deref() {
+                    let m = crate::modules::ideology::modifier(r, g, axis);
+                    if m != Fx::ONE {
+                        let mut name = axis.to_string();
+                        name[..1].make_ascii_uppercase();
+                        factors.push(Factor {
+                            label: format!("{name} rank {}", crate::modules::ideology::rank(r, g, axis)),
+                            value: m,
+                            divide: false,
+                            add: false,
+                        });
+                    }
+                    value = value * m;
+                }
+                let mut item = EffectItem::new(Some("boredom"), Form::Add, -value, "A day", true);
+                item.digits = digits(value).min(2);
+                item.math = Some(LineMath { base: -*amount, factors, value: -value });
+                out.push(group(format!("{} (per {})", res_name("boredom"), short_name(b)), vec![item]));
             }
             BuildingEffect::SpeculatorDecay => out.push(group(
                 format!("Speculators (per {})", short_name(b)),

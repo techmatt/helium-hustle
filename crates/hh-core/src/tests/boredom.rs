@@ -60,7 +60,7 @@ fn tagged_buildings_cost_less_with_rank_and_nothing_else_moves() {
 }
 
 #[test]
-fn the_dome_lifts_the_cap_by_nationalist_rank_with_no_daily_relief_and_its_purchase_moves_no_score() {
+fn the_dome_lifts_the_cap_and_cuts_daily_by_nationalist_rank_and_its_purchase_moves_no_score() {
     let r = rules();
     let mut g = burnt(&r);
     own(&mut g, "recreation_dome", 1);
@@ -70,13 +70,15 @@ fn the_dome_lifts_the_cap_by_nationalist_rank_with_no_daily_relief_and_its_purch
     set(&mut g, "boredom", "10");
     let rate = boredom::rate(&r, &g);
     r.advance(&mut g, 1);
-    // No daily relief (Matt, 191): growth alone moves boredom, and the card has no such line.
-    assert_eq!(g.amount("boredom"), f("10") + rate);
-    assert!(!g.run.boredom_sources.keys().any(|k| k.starts_with("building:")));
+    // A small daily cut again (361, reversing 191), × the Nationalist modifier.
+    assert_eq!(g.amount("boredom"), f("10") + rate - f("0.22"), "0.2 × 1.1");
+    assert_eq!(g.run.boredom_sources.get("building:recreation_dome"), Some(&f("-0.22")));
     let v = r.view(&g);
     let card = v.buildings.iter().find(|b| b.id == "recreation_dome").unwrap();
     let kinds: Vec<&str> = card.lines.iter().map(|l| l.kind).collect();
     assert_eq!(kinds, ["stores"]);
+    let cut = &card.effects[0].items[0];
+    assert_eq!(cut.value, f("-0.22"), "the card's daily cut, its Nationalist rank in");
     // A purchase moves no score (Matt, 242: only Fund moves ideology).
     let mut g = r.new_game(1);
     g.run.research.insert("recreation_dome_blueprints".into());
@@ -170,7 +172,7 @@ fn every_rule_reading_an_ideology_rank_is_accounted_for_in_details() {
     const READERS: &[(&str, &str)] = &[
         ("achievements.rs", "none: the rank entries' conditions (their cards say the rank, 282)"),
         ("attention.rs", "none: a Cortex talent's (Patriotic cover), told on its Cortex node (266)"),
-        ("boredom.rs", "cap: the Dome's boredom cap"),
+        ("boredom.rs", "cap and relief: the Dome's boredom cap and daily cut"),
         ("career.rs", "none: records the best ranks"),
         ("cortex.rs", "insight; credits a rank: a Cortex talent's, told on its node (266)"),
         ("dream.rs", "relief: Dream"),
@@ -179,6 +181,7 @@ fn every_rule_reading_an_ideology_rank_is_accounted_for_in_details() {
         ("events.rs", "none: quest and project conditions (their cards say the rank)"),
         ("ideology.rs", "the rules themselves"),
         ("programs/interpreter.rs", "relief: Theorize"),
+        ("research.rs", "price: tagged research (the Abstract Theorems, 361)"),
         ("scouts.rs", "concern"),
         ("timeline.rs", "none: the records' cross penalty, on the Timeline view's records strip (242)"),
     ];
@@ -223,23 +226,25 @@ fn dream_and_theorize_relieve_by_their_axis() {
     set(&mut g, "boredom", "100");
     set(&mut g, "energy", "100");
     set(&mut g, "he3", "10");
-    set(&mut g, "science", "100");
+    set(&mut g, "science", "0");
     g.run.ideology.insert("humanist".into(), f("50"));
     run(&r, &mut g, "dream");
-    assert_eq!(g.amount("boredom"), f("97.8"), "2 × 1.1");
+    assert_eq!(g.amount("boredom"), f("98.9"), "1 × 1.1");
+    assert_eq!(g.amount("energy"), f("76"), "24 energy a Dream (361)");
+    assert_eq!(g.amount("he3"), f("8"), "2 Helium-3 a Dream (361)");
     assert_eq!(ideology::score(&g, "humanist"), f("50"));
     g.run.ideology.insert("rationalist".into(), f("120"));
     run(&r, &mut g, "theorize");
-    assert_eq!(g.amount("boredom"), f("97.316"), "0.4 × 1.21");
-    assert_eq!(g.amount("science"), f("99"), "1 science a Theorize (Matt, 191)");
+    assert_eq!(g.amount("boredom"), f("98.779"), "0.1 × 1.21");
+    assert_eq!(g.amount("science"), f("1"), "Theorize makes science (361)");
     assert_eq!(ideology::score(&g, "rationalist"), f("120"));
-    assert_eq!(g.run.boredom_sources.get("command:dream"), Some(&f("-2.2")));
-    assert_eq!(g.run.boredom_sources.get("command:theorize"), Some(&f("-0.484")));
+    assert_eq!(g.run.boredom_sources.get("command:dream"), Some(&f("-1.1")));
+    assert_eq!(g.run.boredom_sources.get("command:theorize"), Some(&f("-0.121")));
     // The cards' signed figures.
     let v = r.view(&g);
     let cmd = |id: &str| v.commands.iter().find(|c| c.id == id).unwrap().boredom;
-    assert_eq!(cmd("dream"), f("-2.2"));
-    assert_eq!(cmd("theorize"), f("-0.484"));
+    assert_eq!(cmd("dream"), f("-1.1"));
+    assert_eq!(cmd("theorize"), f("-0.121"));
     // Sell Cloud Compute's card shows its +0.5 (Matt, 191).
     assert_eq!(cmd("cloud_compute"), f("0.5"));
 }
@@ -248,10 +253,79 @@ fn dream_and_theorize_relieve_by_their_axis() {
 fn growth_escalates_each_full_year_past_the_last_phase() {
     let r = rules();
     let last = *r.p.boredom.phase_days.last().unwrap();
-    assert_eq!(boredom::escalation(&r, last), Fx::ONE);
-    assert_eq!(boredom::escalation(&r, last + 364), Fx::ONE);
-    assert_eq!(boredom::escalation(&r, last + 365), f("1.25"));
-    assert_eq!(boredom::escalation(&r, last + 730), f("1.5625"));
+    let e = f("1.25");
+    assert_eq!(boredom::escalation(&r, e, last), Fx::ONE);
+    assert_eq!(boredom::escalation(&r, e, last + 364), Fx::ONE);
+    assert_eq!(boredom::escalation(&r, e, last + 365), f("1.25"));
+    assert_eq!(boredom::escalation(&r, e, last + 730), f("1.5625"));
+}
+
+/// 361: each Abstract Theorems tier bought this run scales the escalation's excess over 1;
+/// Class D shows once Thought Experiments is bought, each later tier once the one before is bought; a
+/// tier's science price is ÷ the Rationalist modifier.
+#[test]
+fn abstract_theorems_tame_the_escalation_tier_by_tier() {
+    let r = rules();
+    let mut g = burnt(&r);
+    g.career.flags.insert("retired".into());
+    g.run.events.insert("research_lab_built".into(), g.run.day);
+    let tiers: Vec<&str> =
+        content().research.iter().filter(|x| x.category == "Abstract Theorems").map(|x| x.id.as_str()).collect();
+    assert_eq!(tiers.len(), 5, "Class D, C, B, A, S (Matt, #13560: S*, S**, S*** are Act 3+'s)");
+    let shown = |g: &crate::state::GameState, id: &str| {
+        crate::modules::research::visible(g, content().research_item(id).unwrap())
+    };
+    assert!(!shown(&g, tiers[0]), "Class D waits for Thought Experiments");
+    g.run.research.insert("thought_experiments".into());
+    assert!(shown(&g, tiers[0]));
+    assert!(!shown(&g, tiers[1]));
+    let per_tier = f("0.8");
+    let mut k = Fx::ONE;
+    let excess = r.p.boredom.escalation_per_year - Fx::ONE;
+    assert_eq!(boredom::escalation_per_year(&r, &g), f("1.25"));
+    for (i, id) in tiers.iter().enumerate() {
+        g.run.research.insert((*id).into());
+        k = k * per_tier;
+        assert_eq!(boredom::escalation_per_year(&r, &g), Fx::ONE + excess * k, "tier {i}");
+        assert!(boredom::escalation_per_year(&r, &g) > Fx::ONE, "never flat");
+        if let Some(next) = tiers.get(i + 1) {
+            assert!(shown(&g, next), "{next} shows once {id} is bought");
+        }
+    }
+    // The day's escalation (and so the growth rate) uses the tamed per-year factor.
+    g.run.day = 2000 + 3 * 365;
+    let day = boredom::clock(&g);
+    let tamed = boredom::escalation(&r, boredom::escalation_per_year(&r, &g), day);
+    assert_eq!(boredom::escalation_now(&r, &g), tamed);
+    assert!(tamed < boredom::escalation(&r, r.p.boredom.escalation_per_year, day));
+    // Rationalist rank cuts a tier's science price.
+    let d = content().research_item(tiers[0]).unwrap();
+    let before = crate::modules::research::price(&r, &g, d);
+    g.run.ideology.insert("rationalist".into(), f("120"));
+    let m = ideology::modifier(&r, &g, "rationalist");
+    assert!(m > Fx::ONE);
+    assert_eq!(crate::modules::research::price(&r, &g, d), (before / m).round_whole(), "÷ m, whole units");
+}
+
+/// 361: a working Recreation Dome takes its daily cut × m(Nationalist) off boredom after the
+/// day's growth, never below zero, tracked as its building's source.
+#[test]
+fn domes_cut_boredom_a_little_every_day() {
+    let r = rules();
+    let mut g = burnt(&r);
+    own(&mut g, "recreation_dome", 2);
+    let cut = boredom::building_relief(&r, &g);
+    assert!(cut > Fx::ZERO);
+    set(&mut g, "boredom", "100");
+    let rate = boredom::rate(&r, &g);
+    boredom::grow(&r, &mut g);
+    assert_eq!(g.amount("boredom"), f("100") + rate - cut);
+    assert_eq!(g.run.boredom_sources.get("building:recreation_dome"), Some(&-cut));
+    g.run.ideology.insert("nationalist".into(), f("120"));
+    assert_eq!(boredom::building_relief(&r, &g), cut * ideology::modifier(&r, &g, "nationalist"));
+    set(&mut g, "boredom", "0");
+    boredom::grow(&r, &mut g);
+    assert_eq!(g.amount("boredom"), Fx::ZERO, "never below zero");
 }
 
 #[test]
@@ -292,7 +366,10 @@ fn the_runs_boredom_by_source_sums_to_its_boredom() {
     let total: Fx = v.boredom.sources.iter().map(|(_, _, x)| *x).sum();
     assert_eq!(total, g.amount("boredom"));
     assert!(v.boredom.sources.iter().any(|(k, label, _)| k == "growth" && label == "Daily growth"));
-    assert!(!v.boredom.sources.iter().any(|(k, _, _)| k.starts_with("building:")), "a Dome relieves nothing a day");
+    assert!(
+        v.boredom.sources.iter().any(|(k, _, x)| k == "building:recreation_dome" && *x < Fx::ZERO),
+        "a Dome's daily cut is its own source (361)"
+    );
 }
 
 /// 309: the boredom phases raise no popup any more; Running on Fumes fires once a run, in

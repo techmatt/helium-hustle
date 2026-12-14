@@ -118,7 +118,7 @@
     },
     "dream": {
       "variant": "flat",
-      "params": { "relief": "2" }
+      "params": { "relief": "1" }
     },
     "projects": {
       "variant": "drain",

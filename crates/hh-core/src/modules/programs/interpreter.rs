@@ -226,7 +226,7 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
         g.add(BOREDOM, b);
         g.track(&bsrc, BOREDOM, b, Fx::ZERO);
     } else if b < Fx::ZERO {
-        // A negative flat boredom relieves it (Theorize, Distract), never below zero.
+        // A negative flat boredom relieves it (Theorize), never below zero.
         let relief = (-b).min(g.amount(BOREDOM));
         g.add(BOREDOM, -relief);
         g.track(&bsrc, BOREDOM, Fx::ZERO, relief);

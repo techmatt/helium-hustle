@@ -262,12 +262,19 @@ fn boredom_rows(m: &Met) -> Vec<Option<HelpRow>> {
         }
     }
     for b in m.buildings() {
-        if b.effects.iter().any(|e| matches!(e, BuildingEffect::DreamRelief { .. })) {
+        if b.effects
+            .iter()
+            .any(|e| matches!(e, BuildingEffect::DreamRelief { .. } | BuildingEffect::BoredomRelief { .. }))
+        {
             eased.push(item("building", &b.id, &b.name));
         }
     }
+    // 361: the Abstract Theorems' tiers, which tame the yearly escalation.
     for x in m.research() {
-        if matches!(x.effect, Some(ResearchEffect::BoredomRateMultiplier { .. })) {
+        if x.effects()
+            .iter()
+            .any(|e| matches!(e, ResearchEffect::Modifiers { values } if values.contains_key("escalation_excess_mult")))
+        {
             eased.push(item("research", &x.id, &x.name));
         }
     }

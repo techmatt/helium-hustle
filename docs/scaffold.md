@@ -124,9 +124,9 @@ buys `1 / rate(L)` days, so in the escalation the same cap buys `e` times fewer 
 year, and the cap for a run of `k × L0` is `Bor(k × L0)`: geometric in `k`.
 
 **Flat relief `ρ` a day** (Dream's
-`modules.dream.params.relief` × m(Humanist); Theorize's negative `boredom` × m(Rationalist);
-Distract's, unscaled (draft); the commands' per execution, so `ρ` = executions a day ×
-relief): boredom floors at zero, so nothing accrues while `rate(d) ≤ ρ`. With `d*` the first
+`(relief + gardens) × m(Humanist)` an execution; Theorize's negative `boredom` × m(Rationalist)
+an execution; each working Dome's `boredom_relief` × m(Nationalist) a day; so `ρ` = executions a day ×
+relief + the domes' cut): boredom floors at zero, so nothing accrues while `rate(d) ≤ ρ`. With `d*` the first
 day `rate(d*) > ρ`, `L` solves
 
 ```
@@ -144,8 +144,27 @@ the growth rate on the run's last day,
 and `ρ(k) / rate(k × L0)` tends to 1 as `k` grows: in that limit each extra `L0` of run
 multiplies the relief needed by `e^(L0 / days_per_year)`. Near `k = 1` solve the line itself.
 
-**A rate multiplier `μ`** is the product of: research bought this run (`boredom_rate_multiplier`,
-`content/research.json`: Stress Tolerance, per run); completed projects' `base_rate_mult`
+**The Abstract Theorems** (361; research, per run) replace `e` by `e_n = 1 + (e − 1) × q^n`, `n`
+the tiers bought this run, `q` each tier's `escalation_excess_mult` (`content/research.json`);
+`e_n > 1` for every `n`. With relief `ρ`, the run holds at zero until the escalated rate
+passes it and then lasts the cap's tail:
+
+```
+L ≈ D + days_per_year × [ ln(ρ / (μ r)) + ln(1 + cap × ln e_n / (ρ × days_per_year)) ] / ln e_n
+```
+
+so a run's years past `D` scale as `1 / ln e_n` ≈ `1 / ((e − 1) q^n)`: each tier multiplies
+them by about `1/q`, and the tiers matter only once `ρ > μ r`. A tier's price is ÷
+m(Rationalist); the tier `n` an Act is meant to reach is the last whose price an Act's
+science over a run of that length affords. The tiers stop at Class S (Matt, #13560), priced
+past what pays off in Act 2, so every tier stays near Act 2's ceiling (Matt's targets below).
+
+**Efficient Dreaming** lowers Dream's energy by `ΔE` an execution for a science price `P`,
+bought each run: it pays when `P × v < ΔE × n × L`, `n` the processors dreaming each day and
+`v` science's worth in energy (at least a lab's upkeep a science). The price sets `n*`, the
+dreamers it takes to pay: several, not one.
+
+**A rate multiplier `μ`** is the product of: completed projects' `base_rate_mult`
 (`content/projects.json`: none below 1 since 283, per timeline); the `boredom_growth_mult`
 modifier (no Earth Tech row since 271's grid; the Cortex's active talents, kept across retirements, a removal
 holding until the next one, and wiped by a fall, cortex.md); and resilience,
@@ -154,20 +173,8 @@ day's growth alike, so it is exactly a cap multiplier: `L = f(cap / μ)`. For a 
 well into the escalation that is about `log(1/μ) / log(e)` more years, whatever the run's
 length: an additive gain.
 
-**A stretch `s`** (**not built**) scales the schedule's days: `B.phase_days × s` and the
-escalation year × `s`. Two things carry the name:
-
-- *Full stretch*: the schedule stretched and every rate ÷ `s`, so each phase holds the boredom
-  it held. `Bor_s(d) = Bor(d / s)`, and `L = s × L0` exactly: multiplicative, at any length.
-- *Schedule only* (rates untouched): `Bor_s(d) = s × Bor(d / s)`, `L = s × f(cap / s)`. More
-  than `L0`, less than `s × L0`.
-
-**Why a multiplier is weaker than the same-sized stretch.** `μ = 1/s` gives `f(s × cap)`; the
-full stretch gives `s × f(cap)`. `f` is concave with `f(0) = 0`, so `f(s × cap) ≤ s × f(cap)`,
-equal only if the rate never rose. A multiplier lowers the slope of a curve that still steepens
-on the same days; a stretch moves the days. The full stretch is the multiplier `1/s` *and* the
-schedule stretch together; the schedule-only stretch and the multiplier are not ordered (which
-is larger depends on where the cap falls on the curve).
+**A stretch `s`** (**not built**) scales the schedule's days, and why a multiplier is weaker
+than the same-sized stretch: [scaffold-stretch.md](scaffold-stretch.md).
 
 ## The Cortex's pace
 
@@ -195,8 +202,14 @@ Talent point `n` (0-based) costs `a·rⁿ` Insight (`a` = `cortex.point_base`, `
   3 amazing (strong boredom powers); eventually 1, which is hard and an Act 3+ matter.
 - Boredom bites hard early; the main grace is powers that expand it to give longer lifetimes
   (a stretch).
-- Dream is a big effect on few processor steps; Theorize a small effect over many; Domes are
+- Dream is a big effect on few processor steps; Domes are
   a building everyone gets a few of, and scale badly without Nationalist help.
+- (Matt, 361; wins over any measure) Boredom is never solved. Each tool has its own main
+  cost: Domes credits and land, Dream energy and Helium-3, the Rationalist's science
+  (Theorize mostly a science command with a small cut; the Abstract Theorems the lever).
+  Act 2's longest possible run, every Act 2 tool strong and the tiers Act 2 affords, is
+  around **30 years**; every tier (D to S) not near 100 years, which is Act 3+'s (#13560).
+  The table reading this: `experiments/results/361_boredom_tools_redesign/`.
 
 Read a target through the relations: `n` retirements a timeline is the `L` band under
 `R = n` above, as a multiple of `L0`; a tool that should reach `k × L0` needs the cap

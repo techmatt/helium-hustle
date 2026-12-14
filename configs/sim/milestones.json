@@ -38,7 +38,7 @@
       "id": "M7", "name": "Boredom Management", "says": "Dream and research extend runs (runs 4-8)",
       "when": { "type": "all_of", "of": [
         { "type": "commands_used", "groups": [["dream"]] },
-        { "type": "research", "research": "stress_tolerance" }
+        { "type": "research", "research": "abstract_theorems_d" }
       ] },
       "target": { "runs": [4, 8] }
     },

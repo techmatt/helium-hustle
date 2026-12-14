@@ -35,13 +35,12 @@ empties it, [timeline.md](timeline.md)) and each `research_purchased` or `earth_
 Visibility is checked only at purchase: an item that was shown and stops being so (boredom
 falls back) can't be bought until it holds again.
 
-**Price** in science: `cost` (ideology ranks don't touch it; science is research's only cost). It is × the Cortex's `research_cost_mult`, and × `research_repeat_cost_mult` for an
-item bought in an ended timeline ([cortex.md](cortex.md), *Effects*). Only the science price is discounted. If the item was bought
+**Price** in science (research's only cost): `cost` × the Cortex's `research_cost_mult`, and × `research_repeat_cost_mult` for an
+item bought in an ended timeline ([cortex.md](cortex.md), *Effects*); an item tagged to an
+`ideology` axis is ÷ that axis's modifier, rounded to whole units (361: the Abstract Theorems, Rationalist). If the item was bought
 in an earlier run, each live `research_discount` project reward whose
 `category` is null or the item's multiplies the price by its `mult`, in content order
-([projects.md](projects.md)): the Blueprint Archive's 0.8 (Blueprints only; the only one
-since 283, when the Universal Research Archive's 0.75 became `keep_research`: every run
-starts owning the timeline's research). Each product is floored once (the [rounding rule](numbers.md#rounding)).
+([projects.md](projects.md); the Blueprint Archive's, Blueprints only). Each product is floored once (the [rounding rule](numbers.md#rounding)).
 
 **Buying** checks, in order: the `research` panel is enabled this run (quest 1.1 First Light's completion opens
 it, [events.md](events.md); the nav's Research tile shows with it); not already bought this
@@ -55,7 +54,6 @@ count as bought from day 0 of every run while the project counts as completed ([
 
 **Effects** (`effect` on the row), each live while the item is bought this run:
 
-- `boredom_rate_multiplier`: multiplies boredom growth ([boredom.md](boredom.md)).
 - `command_cost_override`: replaces one resource cost of one command, before the
   command's scale modifier ([commands.md](commands.md)).
 - `overclock_cap`: the overclock cap becomes the larger of the base cap and `value`
@@ -166,11 +164,10 @@ Research Lab is built) the Recreation Dome, through those buildings' `requires`
 | When | Shows |
 |---|---|
 | Its group revealed | Regolith Processing, Panel Efficiency, Liquid Cooling (200 science, *Self-Maintenance*; no effect of its own: Run Simulations `requires` it, [commands.md](commands.md)), Market Awareness, Threat Forecasting |
-| First retirement (flag `retired`; Act 1's end, so from Act 2's first run, 288) | Daydreaming (Dream Protocols) and Thought Experiments (300 science, *Self-Maintenance*: Theorize, [commands.md](commands.md)); Stress Tolerance and Efficient Dreaming once it is bought |
+| First retirement (flag `retired`; Act 1's end, so from Act 2's first run, 288) | Daydreaming (Dream Protocols) and Thought Experiments (*Self-Maintenance*: Theorize, [commands.md](commands.md)); Efficient Dreaming once Daydreaming is bought; Abstract Theorems: Class D once Thought Experiments is, each later tier (C, B, A, S) once the one before is (361, [boredom.md](boredom.md)) |
 | Quest 2.2 Artificial Cognition completed | Process Telemetry (above) |
 | Market Awareness bought | Speculator Analysis and Trade Promotion; Shipping Efficiency at 10 shipments |
 | Quest 1.6 Friends in High Places starts | Geopolitical Intelligence, Programming |
-| 1.7 Deep Space Telescope completes | Novelty Simulation (draft, [timeline.md](timeline.md)) |
 | Earth Tech's Overclocking held (Industry row 2, 350; it opens the overclock commands) | Overclock Boost |
 | Flag `swarm_revealed` (Act 2) | Modular Construction (above); Accelerated Scheduling (above); Precision Lithography (above, once its group is revealed); Proving Grounds Charter (250, *Blueprints*, no effect: the Proving Grounds' `requires`, [earth_tech.md](earth_tech.md)) |
 

@@ -38,30 +38,41 @@ multiplies its rate once more: no fixed relief outlasts it. In Act 1 `years` cou
 (`boredom::escalation_now`). Growth is added straight to boredom; it is not production
 and does not count in the day's flows.
 
+**The Abstract Theorems** (361; `boredom::escalation_per_year`). This run's yearly factor is
+`1 + (escalation_per_year − 1) × k`, `k` the `escalation_excess_mult` modifier: each tier
+bought this run (Class D, C, B, A, S, research rows of the Rationalist,
+[research.md](research.md)) multiplies `k` by its value (below 1). The factor stays above 1
+with every tier: boredom is never solved. The rate reads this run's factor to the power of
+the full years, so a tier bought mid-run lowers the rate at once, as if held from the start.
+
 **Rate multiplier.** The product of, in this order (each `Fx` product rounded by the one rule
 in [README.md](README.md)):
 
-1. every research bought this run with a `boredom_rate_multiplier` effect (Stress Tolerance, ×0.85);
-2. every completed project with a `boredom_modifiers` reward, its `base_rate_mult` (none
+1. every completed project with a `boredom_modifiers` reward, its `base_rate_mult` (none
    below 1 since 283: the AI Consciousness Act's is 1);
-3. the `boredom_growth_mult` modifier (the Cortex's placeholder talents: [cortex.md](cortex.md));
-4. the career's boredom resilience, `boredom_resilience_base ^ (best_run_days / boredom_resilience_period)`
+2. the `boredom_growth_mult` modifier (the Cortex's placeholder talents and the Serenity +
+   Logic theorem: [cortex.md](cortex.md));
+3. the career's boredom resilience, `boredom_resilience_base ^ (best_run_days / boredom_resilience_period)`
    ([career.md](career.md)).
 
+**Daily cut** (361, reversing 191). After the growth, every working building with a
+`boredom_relief` effect takes its amount × its tagged axis's modifier off boredom, never
+below zero: the Recreation Dome's small cut × m(Nationalist), well under a Dream's.
+
 **Other sources.** Each command execution adds its flat `boredom` (or the replacement a
-completed project gives it: the AI Consciousness Act's small relief on Introspect, 283), and Dream, Theorize and Distract (its flat −10)
+completed project gives it: the AI Consciousness Act's small relief on Introspect, 283), and Dream and Theorize
 take boredom away, never
 below zero; see [commands.md](commands.md) and [dream.md](dream.md). Boredom is never a
-command product, so it never causes the output-cap skip.
+command product, so it never causes the output-cap skip (Theorize's science can: a
+Theorize that would pass the science cap is skipped and relieves nothing).
 
 **Sources.** Every boredom flow is tracked by source, signed, and summed over the run
-(`boredom_sources`, the Stats view's Boredom section): `growth` and `command:<id>` per
-command (Dream's included).
+(`boredom_sources`, the Stats view's Boredom section): `growth`, `command:<id>` per
+command (Dream's included) and `building:<id>` for a daily cut.
 
 **Cap** (from Act 2 on; `boredom::cap_value`). `cap = base_cap + Σ store(boredom) × m + c` over *working* buildings (active, upkeep
 paid), `c` the Cortex's `boredom_cap_add` ([cortex.md](cortex.md), *Effects*), `m` each building's tagged axis's modifier (1 untagged): each working Recreation Dome
-adds its content `store` of 100 × m(Nationalist), and that is all a Dome does to boredom
-(its daily relief is gone, Matt, 191). The `storage_cap_mult` modifier does not apply to
+adds its content `store` of 100 × m(Nationalist), besides its daily cut. The `storage_cap_mult` modifier does not apply to
 boredom. The cap is computed on demand, so buying, selling or idling a dome moves it at once.
 
 **Clamp.** Like energy, and unlike the other capped resources (which may sit over their
@@ -86,7 +97,7 @@ days in the Sandbox cheat, which freezes boredom while on ([cheats.md](cheats.md
 
 ## Actions
 
-None. Boredom moves only through the day and commands.
+None. Boredom moves only through the day (growth, then the daily cut) and commands.
 
 ## Params
 
@@ -109,8 +120,8 @@ boredom brings either sooner.
 ## Content
 
 `content/resources.json` row `boredom` (uncapped there: its cap is this module's);
-`content/buildings.json` `store` effects on boredom (Recreation Dome);
-`content/research.json` `boredom_rate_multiplier` effects; `content/projects.json`
+`content/buildings.json` `store` effects on boredom and `boredom_relief` effects (Recreation Dome);
+`content/research.json` `escalation_excess_mult` modifiers (the Abstract Theorems); `content/projects.json`
 `boredom_modifiers` rewards; `content/commands.json` per-command `boredom`;
 `content/events.json`: Burnout (`boredom_phase` 2) and Running on Fumes (`boredom_near_cap`).
 

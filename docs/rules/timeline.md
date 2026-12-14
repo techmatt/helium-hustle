@@ -119,11 +119,6 @@ vault holds `super_tachyon` and no quest waits on the vault's stock; spends it a
 timeline into a super timeline. Inside one, each retirement keeps `super_carry` fractions of
 those resources for the next run.
 
-**Distract** (content, plus one rule in programs): the Novelty Simulation research (shown
-once quest 1.7 is done) opens a command whose flat boredom is −10, so each run takes 10
-boredom off (never below zero) for 200 credits; like an effect command it needs its full
-cost.
-
 The Sandbox cheat freezes the date while on, Earth Tech's own growth with it, and keeps its
 days out of the timeline's credits and investment records ([cheats.md](cheats.md)).
 
@@ -155,8 +150,7 @@ days out of the timeline's credits and investment records ([cheats.md](cheats.md
 
 ## Content
 
-Resources `tachyon`, `neodymium`, `dyson_material`; buildings Tachyon Condenser, Neodymium Mine, Dyson Foundry; the Novelty
-Simulation research and Distract command; the Dyson Sphere project; Act 2's quests 2.1 The
+Resources `tachyon`, `neodymium`, `dyson_material`; buildings Tachyon Condenser, Neodymium Mine, Dyson Foundry; the Dyson Sphere project; Act 2's quests 2.1 The
 Lunar Frontier (a Proving Grounds), 2.2 Artificial Cognition (its project), 2.3 Feed the
 Yards (`timeline_launches`), 2.4 Earth's Armada (`fleet_share`), 2.5 First Encounter (after a
 fall, `wave_won`), 2.6 Silence the Resonator

@@ -89,6 +89,7 @@ use super::{amount, at_cap, axis_knob, cap, command_unlocked, credits_price, rol
 
 pub mod cases;
 mod view;
+pub(crate) use view::daily_relief;
 pub use view::unit_price;
 use view::*;
 
@@ -622,6 +623,8 @@ impl Generalist {
         if relief > Fx::ZERO {
             g += relief * dreams_a_day(v) * boredom_price(v);
         }
+        // A Recreation Dome's daily cut (361), boredom priced.
+        g += daily_relief(v, b.id) * boredom_price(v);
         if grants(b.id) {
             // A step a processor it grants (272: the Superconductive Data Center's 3 were
             // valued as one).

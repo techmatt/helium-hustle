@@ -86,6 +86,8 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "introspect_energy_mult",
     "command_boredom_mult",
     "theorize_relief_mult",
+    // 361: the Abstract Theorems' tiers, each × the yearly escalation's excess over 1.
+    "escalation_excess_mult",
     "fund_cost_mult",
     "buy_power_energy_mult",
     "cloud_compute_credit_mult",
@@ -221,6 +223,9 @@ pub enum BuildingEffect {
     /// Each working one adds `amount` to every Dream's relief, before its factors (271: the
     /// Meditation Garden, `dream::relief`).
     DreamRelief { amount: Fx },
+    /// Each working one takes `amount` × its tagged axis's modifier off boredom every day, not
+    /// below zero (361: the Recreation Dome's small daily cut, `boredom::building_relief`).
+    BoredomRelief { amount: Fx },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -327,9 +332,6 @@ pub struct Command {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ResearchEffect {
-    BoredomRateMultiplier {
-        value: Fx,
-    },
     CommandCostOverride {
         command: String,
         resource: String,
@@ -498,6 +500,10 @@ pub struct Research {
     pub cost: Fx,
     /// Another research item that must come first.
     pub requires: Option<String>,
+    /// The ideology axis it is tagged to, if any: its science price is ÷ that axis's
+    /// modifier (361: the Abstract Theorems, Rationalist; `research::price`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ideology: Option<String>,
     pub effect: Option<ResearchEffect>,
     pub visible_when: Visibility,
     /// This run's trigger for its group: it must hold even for an item bought in an

@@ -198,6 +198,14 @@ fn fringe_row_4_opens_bootstrap_then_gives_theorize_insight() {
     assert_eq!(row(&g).0, "Theorize gives Insight");
     assert!(!projects::unlocked(&r, &g, p), "no longer offered");
     assert_eq!(insight(&g), Some(f("0.05")));
+    // 361 (Matt, #13556): Theorize makes science now, and still the row's Insight beside it.
+    assert_eq!(programs::flows(&r, &g, theorize).1.get("science").copied(), Some(f("1")));
+    g.run.research.insert("thought_experiments".into());
+    g.run.resources.insert("energy".into(), f("10"));
+    g.run.resources.insert("science".into(), crate::fx::Fx::ZERO);
+    let had = g.amount("insight");
+    programs::execute(&r, &mut g, theorize, "program:0", "program:0:0", None);
+    assert_eq!((g.amount("science"), g.amount("insight") - had), (f("1"), f("0.05")));
     for e in [&focus, &modded] {
         assert_eq!(programs::locked(&r, &g, e), None);
     }

@@ -33,7 +33,7 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
    pays its full energy, then each pad takes what cargo there is, shipments.md.)
 6. It adds its flat `boredom`; a completed project with
    `boredom_modifiers` replaces a command's boredom with its own value. A negative one
-   (Theorize, the draft Distract) takes that much off, never below zero, × `m` of the
+   (Theorize's) takes that much off, never below zero, × `m` of the
    command's `ideology` axis when it has one (ideology.md); with no boredom to take off
    it still runs and pays its full cost (Dream too). It counts from day 0 of every
    run, before Burnout too (boredom.md, *Burnout starts the growth*).
@@ -81,7 +81,7 @@ Commands page only.
 First Light's completion, and Launch Full Pads with 1.4 Full Load's (`quest_completed`); before
 then pads launch by hand ([shipments.md](shipments.md)). Run Simulations (3 energy and 1 ice
 for 6 credits, no boredom) needs research Liquid Cooling. Theorize (Rationalist's boredom
-tool: 1 science for −0.4 boredom × m, a small effect over many steps; a baseline, Matt, 191) needs research Thought Experiments ([research.md](research.md)); it has no page of its own:
+tool: mostly science, energy for science with a small boredom cut × m; Matt, 361) needs research Thought Experiments ([research.md](research.md)); it has no page of its own:
 its relief is step 6 above, its modifier [ideology.md](ideology.md), its place among
 boredom's sources [boredom.md](boredom.md), *Other sources*. The Buy commands for goods cost 1 energy and credits: Ice 5,
 Regolith and Propellant 10, Science 10, Titanium 15.

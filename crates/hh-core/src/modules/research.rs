@@ -160,11 +160,16 @@ pub fn talent_factor(r: &Rules, g: &GameState, item: &Research) -> Fx {
     }
 }
 
-/// Its price in science: `cost` × [`talent_factor`], times a
+/// Its price in science: `cost` × [`talent_factor`], ÷ its tagged axis's modifier and rounded
+/// to whole units (361: the Abstract Theorems' Rationalist rank), times a
 /// live research-discount project reward's multiplier (each whose category, if
 /// it names one, is the item's) if bought in an earlier run.
 pub fn price(r: &Rules, g: &GameState, item: &Research) -> Fx {
     let mut c = item.cost * talent_factor(r, g, item);
+    if let Some(axis) = item.ideology.as_deref() {
+        // Whole units after ÷m, as a tagged building's price (131: what's shown is charged).
+        c = (c / super::ideology::modifier(r, g, axis)).round_whole();
+    }
     if g.career.researched.contains(&item.id) {
         for reward in super::projects::live_rewards(g) {
             if let ProjectReward::ResearchDiscount { mult, category } = reward {

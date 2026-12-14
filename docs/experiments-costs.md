@@ -160,6 +160,10 @@ launches, ship credits) and pairs it against a base; its first fall is any endin
 
 **Which build reads configs when:** `configs/baseline.json` is read at run time (an edit
 needs no rebuild); `content/` and `configs/battle.json` are compiled in (rebuild first).
+**Run lengths per timeline** (361): `timelines --json` holds them at
+`career.falls[].end.chronicle.runs[].days` (skip `start.act1` runs and each timeline's last,
+cut short); 361's `runs.py` tables them. No kept read holds a run's science income.
+
 **Two builds play apart:** diff their `hh-sim timelines --json` chronicles run by run
 first; it finds the fork in one step (248).
 

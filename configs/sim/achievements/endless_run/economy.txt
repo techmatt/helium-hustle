@@ -1,7 +1,7 @@
 # Economy (Program A, one processor): the shipped economy less Proving Grounds (their 3
 # energy a day each is Dream's energy), plus, once power is spare, more Data Centers (each a
 # processor for the calmer's Dreams) and refineries with their excavators (Dream's Helium-3).
-# The Dream research (Daydreaming, Efficient Dreaming, Stress Tolerance) is all cheap:
+# The Dream research (Daydreaming, then Efficient Dreaming):
 # `research cheapest` reaches it.
 if energy per day < 6
   build solar_panel

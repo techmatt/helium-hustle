@@ -40,15 +40,15 @@ too costly to represent is never reached.
 rank (exact, `Fx::pow_int`, floored to 10^-6 and at least 10^-6): ×1.1 per rank at baseline,
 so a negative rank gives `m` below 1, never zero. The Ideologies card shows each axis's ×m and, in words, what it gives now; Show every effect lists
 every effect below in force, with its formula (`view.ideology_effects`, 242).
-It does exactly two things, and nothing else scales by it (not energy, general output or
-upkeep; a positive Humanist rank also raises Insight's yield, by its own param, not by `m`:
-[cortex.md](cortex.md)):
+It divides tagged prices and multiplies the axis's boredom tool, and nothing else scales by it
+(not energy, general output or upkeep; a positive Humanist rank also raises Insight's yield,
+by its own param, not by `m`: [cortex.md](cortex.md)):
 
-| Axis | Tagged buildings, price ÷m ([buildings.md](buildings.md)) | Boredom tool, effect ×m |
+| Axis | Tagged, price ÷m ([buildings.md](buildings.md), [research.md](research.md)) | Boredom tool, effect ×m |
 |---|---|---|
-| Nationalist | Recreation Dome, Launch Pad, Arbitrage Engine | Recreation Dome: boredom cap ([boredom.md](boredom.md)) |
+| Nationalist | Recreation Dome, Launch Pad, Arbitrage Engine | Recreation Dome: boredom cap and daily cut ([boredom.md](boredom.md)) |
 | Humanist | Data Center, Battery | Dream relief ([dream.md](dream.md)) |
-| Rationalist | Research Lab, Fabricator | Theorize relief ([commands.md](commands.md)) |
+| Rationalist | Research Lab, Fabricator; the Abstract Theorems (science) | Theorize relief ([commands.md](commands.md)) |
 
 A building is tagged by its content `ideology` field: the next copy's whole price (every
 resource, never land) is ÷m, then rounded to whole units, halves up (Matt, 131: what's shown

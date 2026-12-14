@@ -38,6 +38,7 @@ Rationalist `earth_tech_gain_mult` ×1.2.
 | `insight_yield_mult` | Humanist ranks; Cortex talents; Artificial Cognition and the AI Consciousness Act (global) | Insight made ([cortex.md](cortex.md)) |
 | `earth_tech_gain_mult` | Rationalist's rank-10 passive (283); Second Wave Broken ×1.1 (a wave achievement, [achievements.md](achievements.md)) | every point every Earth Tech track gains ([earth_tech.md](earth_tech.md)) |
 | the four `<track>_gain_mult` keys; `energy_output_mult`, `titanium_output_mult` | Cortex talents; Earth Tech (the Fringe Axioms' add-ons) | each its one rule: [cortex.md](cortex.md), *Effects*; [earth_tech.md](earth_tech.md) |
+| `escalation_excess_mult` | the Abstract Theorems research (each tier, for its run) | the yearly escalation's excess over ×1 ([boredom.md](boredom.md)) |
 | The rest (`humanist_growth_mult` to `land_cost_growth_mult` in `MODIFIER_KEYS`) | Cortex talents; Earth Tech's projects and research too for `fund_cost_mult` (and the Meditation Garden row's Fund −10% pick), `cloud_compute_credit_mult`, `dream_relief_mult` | each its one rule: [cortex.md](cortex.md), *Effects* |
 | 271's keys (`buy_power_cost_mult` to `gap_days_mult`) | Earth Tech's grid: its projects, research and rows; Achievements row 2 for `gap_days_mult` (282) | each its one rule: [earth_tech_rows.md](earth_tech_rows.md) |
 

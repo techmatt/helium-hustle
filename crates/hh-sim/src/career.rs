@@ -52,7 +52,7 @@ pub struct RunResult {
     pub looks: u32,
     pub decisions: u32,
     pub actions: u32,
-    /// Boredom from daily growth and from commands net of Dream, summed over
+    /// Boredom from daily growth (less the buildings' daily cut) and from commands net of Dream, summed over
     /// the run's ticks.
     pub boredom_growth: f64,
     pub boredom_commands: f64,
@@ -333,7 +333,8 @@ impl<'a> Meter<'a> {
             self.idle += 1;
         }
         let b0 = s.state.amount(economy::BOREDOM);
-        let rate = boredom::rate(&s.rules, &s.state);
+        // Growth net of the buildings' daily cut (361), so the cut isn't counted as commands'.
+        let rate = boredom::rate(&s.rules, &s.state) - boredom::building_relief(&s.rules, &s.state);
         self.marks.tracker.before(s);
         s.advance(1);
         let mut ended = None;

@@ -38,7 +38,7 @@ and a step for commands.
 | `superconductive_data_center` | circuits 20, credits 600, energy 100, titanium 40 | 1.5 | 2 | - | energy 2, ice 3 |
 | `fusion_plant` | circuits 100, credits 5000, energy 200, titanium 300 | 1.5 | 3 | energy 60 | he3 1 |
 | `mass_driver` | circuits 30, credits 300, titanium 40 | 1.3 | 6 | - | - |
-| `meditation_garden` | credits 250, regolith 40 | 1.5 | 2 | - | - |
+| `meditation_garden` | credits 250, regolith 40 | 1.75 | 2 | - | - |
 <!-- /params -->
 
 ## Commands
@@ -56,8 +56,8 @@ and a step for commands.
 | `buy_science` | credits 10, energy 1 | science 1 | 0 |
 | `load_pads` | energy 2 | - | 0 |
 | `launch_pads` | - | - | 0 |
-| `dream` | energy 8, he3 0.5 | - | 0 |
-| `theorize` | science 1 | - | -0.4 |
+| `dream` | energy 24, he3 2 | - | 0 |
+| `theorize` | energy 2 | science 1 | -0.1 |
 | `overclock_mining` | energy 6, science 1 | - | 0 |
 | `overclock_factories` | energy 6, science 1 | - | 0 |
 | `promote_he3` | credits 3, energy 2 | - | 0 |
@@ -68,7 +68,6 @@ and a step for commands.
 | `fund_humanist` | credits 5, energy 2 | - | 0 |
 | `fund_rationalist` | credits 5, energy 2 | - | 0 |
 | `buy_power` | credits 40 | energy 20 | 0 |
-| `distract` | credits 200, energy 5 | - | -10 |
 | `introspect` | energy 2 | insight 1 | 0 |
 <!-- /params -->
 
@@ -91,8 +90,12 @@ and a step for commands.
 | `thought_experiments` | 300 | - |
 | `precision_lithography` | 250 | - |
 | `grid_recalibration` | 800 | - |
-| `stress_tolerance` | 360 | - |
-| `efficient_dreaming` | 300 | - |
+| `efficient_dreaming` | 20000 | - |
+| `abstract_theorems_d` | 500 | - |
+| `abstract_theorems_c` | 2000 | - |
+| `abstract_theorems_b` | 8000 | - |
+| `abstract_theorems_a` | 25000 | - |
+| `abstract_theorems_s` | 1000000 | - |
 | `overclock_boost` | 480 | - |
 | `market_awareness` | 100 | - |
 | `threat_forecasting` | 300 | - |
@@ -100,7 +103,6 @@ and a step for commands.
 | `trade_promotion` | 600 | - |
 | `shipping_efficiency` | 360 | - |
 | `geopolitical_intelligence` | 400 | - |
-| `novelty_simulation` | 300 | - |
 | `process_telemetry` | 300 | - |
 | `programming` | 200 | - |
 | `ice_extractor_tuning` | 800 | - |

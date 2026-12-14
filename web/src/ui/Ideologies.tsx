@@ -82,7 +82,7 @@ function formula(e: IdeologyEffect): string {
   const m = `${exact(e.step)}^${e.rank}`;
   switch (e.kind) {
     case 'price':
-      return `Next copy's price ÷ m, m = ${m} = ${exact(e.factor)}: × ${exact(e.value)}, rounded to whole units`;
+      return `Price ÷ m (a building's next copy, a research's science), m = ${m} = ${exact(e.factor)}: × ${exact(e.value)}, rounded to whole units`;
     case 'cap':
     case 'relief':
       return `m = ${m} = ${exact(e.value)}`;

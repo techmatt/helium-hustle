@@ -175,7 +175,7 @@ fn unlocks_are_staggered() {
 
 /// 350 (Matt): Earth Tech's Overclocking (Industry row 2) opens the overclock commands and
 /// Overclock Boost; Modular Construction shows from Act 2 at 1000 science; an earlier run's
-/// purchase never stands in for a `research_purchased` gate this run (Stress Tolerance).
+/// purchase never stands in for a `research_purchased` gate this run (Efficient Dreaming).
 #[test]
 fn overclocking_node_and_modular_construction() {
     let r = rules();
@@ -206,13 +206,13 @@ fn overclocking_node_and_modular_construction() {
     g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
     assert!(open(&g, "overclock_mining") && open(&g, "overclock_factories"));
     assert!(shown(&g).contains(&"overclock_boost"));
-    // Stress Tolerance bought in an earlier run waits for Daydreaming this run.
+    // Efficient Dreaming bought in an earlier run waits for Daydreaming this run.
     g.career.flags.insert("retired".into());
-    g.career.researched.insert("stress_tolerance".into());
+    g.career.researched.insert("efficient_dreaming".into());
     g.run.events.insert("research_lab_built".into(), g.run.day);
-    assert!(!shown(&g).contains(&"stress_tolerance"));
+    assert!(!shown(&g).contains(&"efficient_dreaming"));
     g.run.research.insert("dream_protocols".into());
-    assert!(shown(&g).contains(&"stress_tolerance"));
+    assert!(shown(&g).contains(&"efficient_dreaming"));
 }
 
 /// Research groups reveal by this run's triggers, items bought before included: run 2's

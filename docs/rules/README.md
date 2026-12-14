@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **134** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **135** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -47,8 +47,8 @@ counts it. Each tick, in this order (`Rules::tick`, `rules.rs`):
 
 1. Yesterday's flows fold into the breakdown's rolling average and the day's record
    clears (economy; display only).
-2. **Boredom** grows by the phase rate, escalated past the last phase from Act 2 on (boredom); then the
-   debug **cheat building**, if
+2. **Boredom** grows by the phase rate, escalated past the last phase from Act 2 on, less the
+   buildings' daily cut (boredom); then the debug **cheat building**, if
    bought, makes and relieves ([cheats.md](cheats.md); Sandbox freezes boredom and the
    calendar there).
 3. **Overclocks** past their last day expire (programs).
@@ -114,8 +114,8 @@ the page of the module that takes them (`crates/hh-core/src/action.rs` has them 
 
 ## Content
 
-`content/*.json`, embedded in `hh-core`: resources (17), buildings (26), commands (24), their groups (2, `command_groups.json`: Buy and Promote, 351),
-research (30), events (38: twenty-two the quest chain, five side quests), projects (31), eight of them the Ships group's warship classes,
+`content/*.json`, embedded in `hh-core`: resources (17), buildings (26), commands (23), their groups (2, `command_groups.json`: Buy and Promote, 351),
+research (33), events (38: twenty-two the quest chain, five side quests), projects (31), eight of them the Ships group's warship classes,
 achievements (30) in 5 rows (`achievement_rows.json`), wave achievements (3, `wave_achievements.json`), Earth Tech upgrades (41, `earth_tech*.json`), the Cortex
 (`cortex*.json`), the UI's nav tiles (`nav.json`, 19: when each panel's tile
 shows; display only) and the acts (`acts.json`, 5: each act's name and opening chain quest,

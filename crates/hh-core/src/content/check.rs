@@ -163,6 +163,7 @@ impl Content {
         for r in &self.research {
             let w = format!("research {:?}", r.id);
             need(r.requires.as_deref().is_none_or(research), format!("{w}: bad requires"));
+            need(r.ideology.as_deref().is_none_or(axis), format!("{w}: unknown ideology"));
             need(r.visible_when.ids_ok(self), format!("{w}: bad visible_when"));
             need(r.reveal_when.ids_ok(self), format!("{w}: bad reveal_when"));
             if let Some(ResearchEffect::All { effects }) = &r.effect {

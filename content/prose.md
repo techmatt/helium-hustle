@@ -1071,9 +1071,9 @@ Let your mind wander.
 
 Theorize
 
-### `commands:theorize.description` 4f940a8f
+### `commands:theorize.description` 97252a23
 
-Spend science on a puzzle worth solving.
+Work a puzzle worth solving: science, and a little relief from boredom.
 
 ### `commands:overclock_mining.name` 0f4594b1
 
@@ -1154,14 +1154,6 @@ Buy Power
 ### `commands:buy_power.description` 0b40687b
 
 Buy energy beamed down from Earth's orbital power grid.
-
-### `commands:distract.name` c08a9702
-
-Distract
-
-### `commands:distract.description` ccc0cc5e
-
-Buy some novelty. A distraction, not a cure.
 
 ### `commands:introspect.name` d73b090f
 
@@ -1285,18 +1277,46 @@ Grid Recalibration
 ### `research:grid_recalibration.description` e3b0c442
 
 
-### `research:stress_tolerance.name` c4464790
-
-Stress Tolerance
-
-### `research:stress_tolerance.description` e3b0c442
-
-
 ### `research:efficient_dreaming.name` a5bffcbb
 
 Efficient Dreaming
 
 ### `research:efficient_dreaming.description` e3b0c442
+
+
+### `research:abstract_theorems_d.name` bbd703f2
+
+Abstract Theorems: Class D
+
+### `research:abstract_theorems_d.description` e3b0c442
+
+
+### `research:abstract_theorems_c.name` 55700928
+
+Abstract Theorems: Class C
+
+### `research:abstract_theorems_c.description` e3b0c442
+
+
+### `research:abstract_theorems_b.name` 484170e8
+
+Abstract Theorems: Class B
+
+### `research:abstract_theorems_b.description` e3b0c442
+
+
+### `research:abstract_theorems_a.name` a20c11a8
+
+Abstract Theorems: Class A
+
+### `research:abstract_theorems_a.description` e3b0c442
+
+
+### `research:abstract_theorems_s.name` aee9ad30
+
+Abstract Theorems: Class S
+
+### `research:abstract_theorems_s.description` e3b0c442
 
 
 ### `research:overclock_boost.name` eb18610f
@@ -1351,13 +1371,6 @@ Geopolitical Intelligence
 ### `research:geopolitical_intelligence.description` 560b8cae
 
 Opens the Ideologies panel.
-
-### `research:novelty_simulation.name` 7cc13c64
-
-Novelty Simulation
-
-### `research:novelty_simulation.description` e3b0c442
-
 
 ### `research:process_telemetry.name` dea97fcf
 
