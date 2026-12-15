@@ -121,17 +121,25 @@ assert.equal(delta('150.4', '150', 0), null);
 assert.equal(delta('175', '150', 0), 25);
 assert.equal(delta('175', undefined, 0), null);
 
-// Program line edits. A line is written 'if X' (an `if`), 'while X' (a `while`), 'else', 'x'
+// Program line edits. A line is written 'if X' (an `if`), 'while X' (a `while`), 'else',
+// 'until done:' (374), 'x'
 // (a command), two spaces a level of depth (311: blocks nest); only `op` and `depth` matter
 // to these edits.
 const lines = (ls) =>
   ls.map((l) => {
     const t = l.trim();
-    const e = /^(if|while) /.test(t) ? { op: t.split(' ')[0], name: t } : t === 'else' ? { op: 'else' } : { op: 'command', command: t, count: 1 };
+    const e = /^(if|while) /.test(t)
+      ? { op: t.split(' ')[0], name: t }
+      : t === 'else'
+        ? { op: 'else' }
+        : t === 'until done:'
+          ? { op: 'until_done' }
+          : { op: 'command', command: t, count: 1 };
     const depth = (l.length - l.trimStart().length) / 2;
     return depth > 0 ? { ...e, depth } : e;
   });
-const text = (es) => es.map((e) => '  '.repeat(e.depth ?? 0) + (e.op === 'if' || e.op === 'while' ? e.name : e.op === 'else' ? 'else' : e.command));
+const text = (es) =>
+  es.map((e) => '  '.repeat(e.depth ?? 0) + (e.op === 'if' || e.op === 'while' ? e.name : e.op === 'else' ? 'else' : e.op === 'until_done' ? 'until done:' : e.command));
 let edits = 0;
 const edit = (got, want, what) => {
   assert.deepEqual(text(got), want, what);
@@ -328,8 +336,14 @@ edits += 6;
   assert.equal(elseDepth(lines(['while W', '  a'])), null, 'a while has no else');
   assert.deepEqual(insertLine(['while credits < 3000', '  idle'], 0, 'if credits > 0'), { lines: ['while credits < 3000', '  if credits > 0', '    ', '  idle'], last: 2 });
   assert.deepEqual(insertLine(['if X', '  if Y', '    a'], 2, '  else'), { lines: ['if X', '  if Y', '    a', '  else', '    '], last: 4 });
+  // 374: `until done:` opens a block like a while: a body, no else.
+  assert.equal(blockLen(lines(['until done:', '  a', '  b', 'c']), 0), 3, 'an until done takes its body');
+  assert.equal(elseDepth(lines(['until done:', '  a'])), null, 'an until done has no else');
+  edit(tidy(lines(['until done:', '    a'])), ['until done:', '  a'], 'tidy: one below an until done');
+  assert.deepEqual(insertLine(['idle'], 0, 'until done:'), { lines: ['idle', 'until done:', '  '], last: 2 });
+  assert.deepEqual(insertLine(['until done:', '  '], 0, 'build solar panel up to 2'), { lines: ['until done:', '  build solar panel up to 2', '  '], last: 1 });
 }
-edits += 12;
+edits += 16;
 
 // That every quest picture and every building, project, research, nav and resource row has
 // its file under src/assets/ is hh-core's fast-lane test (crates/hh-core/src/tests/art.rs, 362).

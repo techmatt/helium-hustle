@@ -703,9 +703,10 @@ fn in_body(p: &Program, block: usize, to: usize) -> bool {
     to > block && to < body_end(p, block)
 }
 
-/// The `while` lines whose bodies hold `line`, innermost first (311). Each body line's
-/// block line is the first line above it less deep (`check_line` keeps it one less).
-fn whiles_around(p: &Program, line: usize) -> Vec<usize> {
+/// The loop lines (`while`, 311; `until done`, 374) whose bodies hold `line`, innermost
+/// first. Each body line's block line is the first line above it less deep (`check_line`
+/// keeps it one less).
+fn loops_around(p: &Program, line: usize) -> Vec<usize> {
     let mut out = Vec::new();
     let mut depth = p.entries[line].depth;
     let mut j = line;
@@ -713,7 +714,7 @@ fn whiles_around(p: &Program, line: usize) -> Vec<usize> {
         j -= 1;
         if p.entries[j].depth < depth {
             depth = p.entries[j].depth;
-            if matches!(p.entries[j].op, Op::While { .. }) {
+            if matches!(p.entries[j].op, Op::While { .. } | Op::UntilDone {}) {
                 out.push(j);
             }
         }
@@ -721,15 +722,44 @@ fn whiles_around(p: &Program, line: usize) -> Vec<usize> {
     out
 }
 
+/// (374) Whether a step's line counts as done for an `until done` pass: run (an `up to N`
+/// line only with N now owned), done, or an `if`/`while` decided; not failed or skipped.
+fn pass_done(g: &GameState, op: &Op, outcome: LineOutcome) -> bool {
+    match outcome {
+        LineOutcome::Failed | LineOutcome::Skipped => false,
+        LineOutcome::Ran => match op {
+            Op::Build { building, up_to: Some(most) } => g.owned(building) >= *most,
+            _ => true,
+        },
+        LineOutcome::True | LineOutcome::False | LineOutcome::Jumped | LineOutcome::Done => true,
+    }
+}
+
+/// (374) After a step at `line`: a line not done marks every `until done` around it as
+/// unfinished this pass.
+fn note_pass(g: &mut GameState, i: usize, line: usize, op: &Op, outcome: LineOutcome) {
+    if pass_done(g, op, outcome) {
+        return;
+    }
+    let p = &mut g.run.programs[i];
+    for u in loops_around(p, line) {
+        if matches!(p.entries[u].op, Op::UntilDone {}) {
+            p.unfinished.insert(u as u32);
+        }
+    }
+}
+
 /// Where the pointer lands moving from `from` to `to` (311): with `checked` (a step was
 /// taken at `from`), each `while` around `from`, outermost first, is checked again and the
 /// first false one sends the pointer past its body; then a move that leaves the body of a
-/// `while` still around it (innermost first: its condition held) goes back to that body's
-/// first line, noted as looping in the day's tally. A free move (no step) that would go
-/// round is checked too, so a body of free lines still ends when its `while` turns false.
+/// loop still around it, innermost first: a `while` (its condition held) goes back to that
+/// body's first line, noted as looping in the day's tally; an `until done` (374) goes back
+/// likewise when its pass had a line not done, else it ends and the move goes on to the
+/// next loop out. A free move (no step) that would go round is checked too, so a body of
+/// free lines still ends when its `while` turns false.
 fn land(r: &Rules, g: &mut GameState, i: usize, from: usize, to: usize, checked: bool) -> usize {
     let p = &g.run.programs[i];
-    let mut around = whiles_around(p, from);
+    let mut around = loops_around(p, from);
     let mut to = to;
     if checked || around.iter().any(|&w| !in_body(p, w, to)) {
         let when = |w: usize| match &g.run.programs[i].entries[w].op {
@@ -744,12 +774,22 @@ fn land(r: &Rules, g: &mut GameState, i: usize, from: usize, to: usize, checked:
             around.drain(..=k);
         }
     }
-    let p = &g.run.programs[i];
     // Bodies nest: once `to` is in one, it is in every one around it.
-    if let Some(&w) = around.iter().find(|&&w| !in_body(p, w, to)) {
+    for w in around {
+        if in_body(&g.run.programs[i], w, to) {
+            break;
+        }
+        if matches!(g.run.programs[i].entries[w].op, Op::UntilDone {})
+            && !g.run.programs[i].unfinished.remove(&(w as u32))
+        {
+            // 374: every line done this pass: the block ends, the move goes on.
+            g.run.today.lines.entry(i as u32).or_default().insert(w as u32, LineOutcome::Done);
+            continue;
+        }
         to = w + 1;
         g.run.today.steps.entry(i as u32).or_default().looped = Some(w as u32);
         g.run.today.lines.entry(i as u32).or_default().insert(w as u32, LineOutcome::True);
+        break;
     }
     to
 }
@@ -837,7 +877,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
                         past
                     }
                 }
-                Op::Else {} | Op::While { .. } => jump_body(g, i, line),
+                Op::Else {} | Op::While { .. } | Op::UntilDone {} => jump_body(g, i, line),
                 _ => next,
             };
             let to = land(r, g, i, line, to, false);
@@ -873,6 +913,11 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
                 } else {
                     (LineOutcome::True, next)
                 }
+            }
+            // 374: into its body, a fresh pass (an empty body: done at once, past it).
+            Op::UntilDone {} => {
+                g.run.programs[i].unfinished.remove(&(line as u32));
+                (LineOutcome::Ran, next)
             }
             // Done: nothing to buy, the step only.
             Op::Build { building, up_to: Some(most) } if g.owned(building) >= *most => (LineOutcome::Done, next),
@@ -928,10 +973,15 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
                     rep.done += 1;
                 }
                 p.step += 1;
-                if p.step < *count {
+                // 374: in an `until done` body a failed run moves on to the next line (the
+                // pass is already not done), so cheaper lines still go ahead.
+                let moves_on = outcome == LineOutcome::Failed
+                    && loops_around(p, line).iter().any(|&u| matches!(p.entries[u].op, Op::UntilDone {}));
+                if p.step < *count && !moves_on {
                     // 311: a `while` around it is checked after each run; false, the
                     // pass ends there and the pointer leaves the body.
                     mark(g, line, outcome);
+                    note_pass(g, i, line, &op, outcome);
                     let to = land(r, g, i, line, line, true);
                     if to != line {
                         let p = &mut g.run.programs[i];
@@ -944,6 +994,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
             }
         };
         mark(g, line, outcome);
+        note_pass(g, i, line, &op, outcome);
         let to = land(r, g, i, line, to, true);
         let p = &mut g.run.programs[i];
         p.step = 0;

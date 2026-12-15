@@ -768,8 +768,6 @@ pub struct EarthTech {
     /// It shows its name from the start (270), not "??" until it is its track's next row
     /// or seen.
     pub shown: bool,
-    /// Its numbers are placeholders (every row, for now).
-    pub placeholder: bool,
 }
 
 /// A row's name once its project is built (293).

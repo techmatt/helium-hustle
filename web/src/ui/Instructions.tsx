@@ -18,6 +18,7 @@ import { CommandBody } from './Commands';
 import { ResearchCard } from './Research';
 import { Project } from './Projects';
 import { besideList } from './helpPlace';
+import { panelText } from './common';
 import { rowsFor, type Row } from './instructionRows';
 
 /** Re-ask the engine at most this often as the game plays (what is revealed changes). */
@@ -183,6 +184,13 @@ function cardBody(v: View, card: string) {
       <TextCard title="Send science">
         <p>The Earth Tech funnel: this share of science income goes to Earth, 1:1, in steps of {v.earth_tech.funnel_step}%.</p>
         <p class="muted">Now: {v.earth_tech.funnel}%.</p>
+      </TextCard>
+    );
+  } else if (kind === 'help' && id === 'until_done') {
+    // 374: a block line's own help, from content/panels.json.
+    return (
+      <TextCard title="Until done">
+        <p>{panelText('programs.until_done_help')}</p>
       </TextCard>
     );
   } else if (kind === 'cortex_setup') {

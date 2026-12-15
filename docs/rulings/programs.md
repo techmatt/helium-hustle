@@ -20,8 +20,8 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   2026-12-07; 293); the words
   above / below are gone everywhere (text, block view, docs, loadouts); state stores the
   comparison, so saved programs keep working. Pads are addressed only by good. Every line is open wherever program logic
-  is, but `if` and Bootstrap's lines, each with its own unlock (*Program logic unlocks* and
-  *Bootstrap*, below). No `wait until`
+  is, but `if` and Bootstrap's lines, each with its own unlock (*Program logic unlocks*, below, and
+  [programs-bootstrap.md](programs-bootstrap.md)). No `wait until`
   (2026-11-22): programs run every day, so `if` covers it. *Defaults (037):* the pad verbs run
   the Launch / Load commands' rows; `retire` retires at the day's end like the button.
 - **`else` (2026-11-23).** At its `if`'s depth: an `else` line directly follows an `if`'s
@@ -46,6 +46,13 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   (line N)` in its hover on any day a body went round or waited; lines store `"depth": N` (a saved
   `"indented": true` reads as depth 1). A program's processors share its one pointer, so a
   `while` plays the same on one processor or several.
+- **`until done:` (Matt, Dec 15; 374).** A block that runs its lines in passes and ends
+  after a pass in which every line is done: `up to N` once N are owned; a line with no target
+  once it succeeds that pass; a failed line is not done, and moves on so cheaper lines go
+  ahead. Nests like `if`/`while`, in the instruction list, with a short help entry (no
+  hand-holding: one that never finishes is the player's). *Defaults (374):* the block line
+  costs a step, going round free; no `else`; Conditional Logic; skipped is not done,
+  a jumped or locked line neither, a verb with nothing to do done; a failed `Nx` run moves on.
 - **The program language unlocks early (2026-11-23).** It opens mostly during Act 1
   (instructions, readings and features may still open there through quests, research or
   projects). Later progression adds little: Process Telemetry's readings (Act 2) and
@@ -62,23 +69,8 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   reads the command `Run Simulations`.
 - **New lines (Matt, 2026-12-07; 293),** open with normal programming: `set mass driver
   <good>`, the good the Mass Driver carries; `=` beside `>`, `<`, `>=`, `<=`.
-- **Bootstrap (Matt, 2026-12-07; 293; placeholder name).** A `forever` project at Fringe row
-  4 since 295 ([earth-tech-grid.md](earth-tech-grid.md)) unlocks for the career: **the startup
-  program**, one saved program the player marks, loaded into the first tab at the start of
-  every run (after a retirement, a fall or a won timeline alike), costing its processor like
-  any program, no free steps; the **readings** run day, run number (in the timeline) and
-  timeline number, and on these three only `%` (`if timeline % 4 = 1`; after `%` a number
-  or, 328, a variable); `focus <track>` (ticks that Earth Tech track, unticks the rest); `pick
-  <option>` (takes that part of a "Pick one" row; a row not reached does nothing and the
-  program moves on; a row already picked, either part, is done; a pick still holds for the
-  timeline); `send science <N>%` (the funnel in the slider's steps; the slider stays); `load
-  cortex <saved program>` became 360's `load talents "<setup>"`, a Metaprogramming line from
-  the Talents library, no Bootstrap (below). Before Bootstrap these
-  are locked lines as today: kept, amber, skipped free. The startup program replaces the
-  Meta panel and its reset plan, deleted. *Defaults (293):* run day is not Bootstrap's
-  (Conditional Logic's since 295), Bootstrap adds run number, timeline and `%` on all three; `pick` names the
-  part by name or id, the row inferred; the startup program is a library slot (renaming it
-  keeps the mark, deleting it clears it); Bootstrap costs half row 9's project.
+- **Bootstrap (Matt, 2026-12-07; 293; placeholder name):** the startup program and its
+  lines, moved to [programs-bootstrap.md](programs-bootstrap.md) in 374 for room.
 - **Every line costs a step (2026-11-22, 064; replaces 2026-11-20's free `if`).** Each line
   that runs takes one processor step, so play is easy to follow at 1×. A line with nothing to
   do (`research X` once researched, `run X N` with N already running, `set pads` already at N,

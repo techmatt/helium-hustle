@@ -493,7 +493,8 @@ function Node({
       data-pick={picked >= 0 ? u.parts[picked].id : ''}
       onMouseLeave={() => setPart(null)}
     >
-      {branch && <span class="et-pick-one">Pick one</span>}
+      {/* Matt, Dec 15 (374, parked P1): only while the choice waits to be made. */}
+      {u.waiting && <span class="et-pick-one">Pick one</span>}
       {u.capstone && <span class="et-pick-one et-capstone-tag">Capstone</span>}
       <Socket t={t} u={u} st={st} known={known} picked={picked} hover={part} onPart={setPart} onPick={pick} />
       <span class="et-nlabel">
@@ -619,7 +620,7 @@ function Socket({
 
 /** The hover card, in the Cortex's: the track and, for a row still to come, the time to it and
  * the points left (Matt, Dec 15; 373: one line, less text), name, the effect, when it was
- * reached, the state line, and the placeholder mark. */
+ * reached, and the state line. */
 function Card({
   t,
   u,
@@ -723,7 +724,6 @@ function Card({
       )}
       {u.seen_in !== null && !u.reached && <span class="et-card-cost">Seen in timeline {u.seen_in}</span>}
       {line && <span class={`et-card-why ${tone}`}>{line}</span>}
-      {u.placeholder && <span class="et-card-ph">Placeholder: numbers</span>}
     </span>
   );
 }

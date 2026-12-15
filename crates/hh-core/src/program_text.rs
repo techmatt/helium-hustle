@@ -219,6 +219,7 @@ pub fn op_text(op: &Op) -> String {
         Op::Else {} => "else".to_string(),
         Op::If { when } => format!("if {}", condition_text(when)),
         Op::While { when } => format!("while {}", condition_text(when)),
+        Op::UntilDone {} => "until done:".to_string(),
         Op::Act { verb, target, tab, amount } => {
             let t = || target.as_deref().map_or("all".to_string(), name_of);
             let n = || amount.map(|a| format!(" {}", amount_text(a))).unwrap_or_default();
@@ -935,6 +936,13 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             _ => Err("else stands alone: its lines go indented under it".to_string()),
         };
     }
+    // 374: `until done:` (the colon optional).
+    if w.first() == Some(&"until") {
+        return match w.as_slice() {
+            ["until", "done"] | ["until", "done:"] | ["until", "done", ":"] => Ok(Op::UntilDone {}),
+            _ => Err("until done stands alone: its lines go indented under it".to_string()),
+        };
+    }
     if let Some(&head @ ("if" | "while")) = w.first() {
         let rest = &w[1..];
         let joins: Vec<usize> =
@@ -1523,7 +1531,12 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             )
         })
         .collect();
-    let mut flow = vec![shape("if <reading> <comparison> N", ifs), shape("while <reading> <comparison> N", whiles)];
+    let mut flow = vec![
+        shape("if <reading> <comparison> N", ifs),
+        shape("while <reading> <comparison> N", whiles),
+        // 374: `until done:`, its lines indented under it.
+        plain(Op::UntilDone {}, Some("help:until_done".to_string())),
+    ];
     // 311: an `if` may sit in a body, so the `else` entry's text carries its indent
     // (the web's `insertLine` keeps an `else`'s own).
     if let Some(indent) = else_indent(r, g, text, cursor) {

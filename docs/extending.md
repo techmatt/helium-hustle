@@ -85,7 +85,8 @@ gutter (`ui/Gutter.tsx` `entryStatus`, and its `if`/`while` test before `store.t
 through `program_text::Levels` (`crates/hh-sim/src/handsfree.rs` `parse_program`,
 `agents/loadout.rs` `line`), `scenario.rs` (a scenario's programs are command lines only:
 `e.indented()`), and `docs/rules/programs.md`. A block line (311's `while`) also touches the
-interpreter's block walks (`body_end`, `whiles_around`, `jump_body`) and the sim's
+interpreter's block walks (`body_end`, `loops_around` and `land` for a loop like 374's `until
+done`, `jump_body`) and the sim's
 hand-walked blocks: `handsfree.rs` (`hand_actions`) and `agents/handsoff.rs`
 (`without_researched`). A kind with its own unlock flag also joins `cheat.rs`
 `PROGRAMMING_FLAGS` and the hands-free grant list (`handsfree.rs` `hand_over`); one a saved

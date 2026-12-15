@@ -325,6 +325,9 @@ export type Op =
   | { op: 'else' }
   /** (311) A step on reaching it; its body loops while it holds, checked after each step. */
   | { op: 'while'; when: Condition }
+  /** (374) `until done:` A step on reaching it; its body runs in passes until one where every
+   * line was done (an `up to N` line with N owned, any other line run). */
+  | { op: 'until_done' }
   | { op: 'act'; verb: Verb; target?: string | null; tab?: number | null; amount?: Amount | null }
   /** A `#` comment line from the text editor (text without the `#`): free, never runs. */
   | { op: 'note'; text: string }
@@ -1059,7 +1062,6 @@ export interface EarthTechUpgradeView {
   threshold: Fx;
   name: string;
   description: string;
-  placeholder: boolean;
   /** Its points came this timeline (a branch: it then waits for a pick), and the calendar
    * day they did. */
   reached: boolean;

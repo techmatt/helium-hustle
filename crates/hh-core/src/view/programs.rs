@@ -168,10 +168,14 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
     if let Some(why) = problem {
         parts.push(why);
     }
-    // 311: a loop is the player's to judge; the light says it is going round.
-    let looping = tally.looped.filter(|&w| p.entries.get(w as usize).is_some_and(|e| matches!(e.op, Op::While { .. })));
+    // 311: a loop is the player's to judge; the light says it is going round (374: an
+    // `until done` going round for another pass too).
+    let looping = tally
+        .looped
+        .filter(|&w| p.entries.get(w as usize).is_some_and(|e| matches!(e.op, Op::While { .. } | Op::UntilDone {})));
     if let Some(w) = looping {
-        parts.push(format!("looping: {} (line {})", crate::program_text::op_text(&p.entries[w as usize].op), w + 1));
+        let text = crate::program_text::op_text(&p.entries[w as usize].op);
+        parts.push(format!("looping: {} (line {})", text.trim_end_matches(':'), w + 1));
     }
     Some(ProgramStatus { light, steps: tally.taken, full: tally.full, tip: parts.join(" · "), looping })
 }

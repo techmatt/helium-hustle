@@ -1,0 +1,23 @@
+# Rulings: Bootstrap and the startup program
+
+Part of Matt's standing rulings ([index](../rulings-tools.md): what **locked** and **default**
+mean). Split from [programs.md](programs.md) in 374, since that part was at the size margin.
+The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
+
+- **Bootstrap (Matt, 2026-12-07; 293; placeholder name).** A `forever` project at Fringe row
+  4 since 295 ([earth-tech-grid.md](earth-tech-grid.md)) unlocks for the career: **the startup
+  program**, one saved program the player marks, loaded into the first tab at the start of
+  every run (after a retirement, a fall or a won timeline alike), costing its processor like
+  any program, no free steps; the **readings** run day, run number (in the timeline) and
+  timeline number, and on these three only `%` (`if timeline % 4 = 1`; after `%` a number
+  or, 328, a variable); `focus <track>` (ticks that Earth Tech track, unticks the rest); `pick
+  <option>` (takes that part of a "Pick one" row; a row not reached does nothing and the
+  program moves on; a row already picked, either part, is done; a pick still holds for the
+  timeline); `send science <N>%` (the funnel in the slider's steps; the slider stays); `load
+  cortex <saved program>` became 360's `load talents "<setup>"`, a Metaprogramming line from
+  the Talents library, no Bootstrap ([programs.md](programs.md), *Metaprogramming lines*). Before Bootstrap these
+  are locked lines as today: kept, amber, skipped free. The startup program replaces the
+  Meta panel and its reset plan, deleted. *Defaults (293):* run day is not Bootstrap's
+  (Conditional Logic's since 295), Bootstrap adds run number, timeline and `%` on all three; `pick` names the
+  part by name or id, the row inferred; the startup program is a library slot (renaming it
+  keeps the mark, deleting it clears it); Bootstrap costs half row 9's project.

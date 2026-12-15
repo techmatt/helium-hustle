@@ -218,7 +218,6 @@ function SwarmCard({ v }: { v: View }) {
         <div class="adv-head">
           <span class="adv-name">The swarm's scouts</span>
           <span class={`adv-status adv-${here > 0 ? 'active' : 'away'}`}>{here > 0 ? 'Active' : 'Away'}</span>
-          <span class="draft-tag">PLACEHOLDER</span>
           <span class="adv-count">
             {here} {here === 1 ? 'scout' : 'scouts'}
           </span>

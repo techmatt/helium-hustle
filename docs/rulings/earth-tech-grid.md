@@ -18,7 +18,7 @@ Earth Tech's rows and where. The rest of Earth Tech (tracks, pacing, control, th
   never replace a function, unless deliberately; an either/or is a tough choice, never one
   with an obvious winner; no foresight effects; Axiom add-ons and nodes don't repeat their
   track's passive lever. **Placeholder numbers:** vague amounts get concrete numbers, each
-  labeled a placeholder and checked against the params; per-run bonuses on cheap commands stay
+  checked against the params (no longer labeled placeholders: Matt, Dec 15; 374); per-run bonuses on cheap commands stay
   tiny. **Names:** nothing is named that the design doesn't name. **Off limits:** the Tachyon
   Condenser, Neodymium Mine and Dyson Foundry (Act 3+ placeholders until designed). **Artificial Cognition**
   (Society R1 since 289, swapped with the Meditation Garden at R2 so main quest 2.2 doesn't
@@ -84,5 +84,4 @@ Earth Tech's rows and where. The rest of Earth Tech (tracks, pacing, control, th
   the move: no sim player could reach row 7 (294); the thresholds stay put. The second deliberate exception to "no replacement nodes" (264,
   [earth-tech.md](earth-tech.md)). Price: a placeholder set relative to R9's project,
   affordable within a run or two by a player who has reached the row. What it unlocks (the
-  startup program and timeline-running program lines): [programs.md](programs.md),
-  *Bootstrap*. *Default (293):* half R9's price on each cost.
+  startup program and timeline-running program lines): [programs-bootstrap.md](programs-bootstrap.md). *Default (293):* half R9's price on each cost.

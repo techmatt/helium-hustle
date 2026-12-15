@@ -45,19 +45,19 @@ function atDepth(e: Entry, depth: number): Entry {
   return depth > 0 ? ({ ...rest, depth } as Entry) : (rest as Entry);
 }
 
-/** An `if`, `else` or `while`: the lines below it one deeper are its body. */
+/** An `if`, `else`, `while` or `until done`: the lines below it one deeper are its body. */
 export function opensBlock(e: Entry | undefined): boolean {
-  return e?.op === 'if' || e?.op === 'else' || e?.op === 'while';
+  return e?.op === 'if' || e?.op === 'else' || e?.op === 'while' || e?.op === 'until_done';
 }
 
-type Kind = 'plain' | 'if' | 'else' | 'while';
+type Kind = 'plain' | 'if' | 'else' | 'while' | 'until_done';
 
 /** What the lines above leave open (hh-core `programs::Block`): along the open chain, the
  * kind of the last line at each depth. */
 type Chain = Kind[];
 
 function kindOf(e: Entry): Kind {
-  return e.op === 'if' || e.op === 'else' || e.op === 'while' ? e.op : 'plain';
+  return e.op === 'if' || e.op === 'else' || e.op === 'while' || e.op === 'until_done' ? e.op : 'plain';
 }
 
 /** The deepest the next line may sit. */
@@ -280,10 +280,10 @@ export function insertLine(lines: string[], cursor: number, line: string): { lin
   const here = out[at] ?? '';
   const lead = (s: string) => /^[ \t]*/.exec(s)?.[0] ?? '';
   const isElse = /^\s*else\s*$/i.test(line);
-  const opens = /^\s*(if\s|while\s|else\s*$)/i.test(here);
+  const opens = /^\s*(if\s|while\s|else\s*$|until\s+done\s*:?\s*$)/i.test(here);
   const indent = isElse ? lead(line) : opens ? `${lead(here)}  ` : lead(here);
   const text = line.trim();
-  const block = /^(if|while)\s/i.test(text) || isElse;
+  const block = /^(if|while)\s/i.test(text) || /^until\s+done\s*:?$/i.test(text) || isElse;
   const added = block ? [indent + text, `${indent}  `] : [indent + text];
   const blank = here.trim() === '';
   const first = blank ? at : at + 1;

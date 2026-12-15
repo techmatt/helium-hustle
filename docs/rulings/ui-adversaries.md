@@ -25,3 +25,5 @@ Split from [ui.md](ui.md) in 362 for room; the adversaries' rules are
   *Near colors (Matt, 2026-11-28):* 10+ adversaries will come, so close to another use
   (speculators' gold, kept research's ∞ gold) is fine, never identical: where two match
   exactly, nudge one slightly (none did at 160).
+- **No placeholder labels in Acts 1-2 (Matt, Dec 15; 374).** The swarm's card carries no
+  PLACEHOLDER badge (nor do Earth Tech's node cards, [ui-views.md](ui-views.md)).

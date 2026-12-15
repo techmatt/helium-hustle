@@ -214,6 +214,8 @@ export function lineText(v: View, e: Entry): string {
       return `If ${conditionText(v, e.when)}`;
     case 'while':
       return `While ${conditionText(v, e.when)}`;
+    case 'until_done':
+      return 'Until done';
     case 'else':
       return 'Else';
     case 'act':
@@ -613,6 +615,12 @@ export function LogicBody({ v, e, now, set, owned: showOwned = true }: { v: View
       return (
         <span class="line-logic">
           <b>Else</b>
+        </span>
+      );
+    case 'until_done':
+      return (
+        <span class="line-logic">
+          <b>Until done</b>
         </span>
       );
     case 'build': {

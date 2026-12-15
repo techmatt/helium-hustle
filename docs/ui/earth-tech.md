@@ -67,7 +67,7 @@ open, says "Grows only from the Earth Tech you direct." under its points (248, 3
   the global project it (or the part hovered or picked) opens, if any ("Opens the global
   project ...", 248); for a reached node the calendar day it was reached; a state line (a
   reached node: on for the rest of the timeline; none for a node still to come, its top line
-  says it); "Placeholder: numbers".
+  says it).
 - **By track** (368: the old income breakdown, the rest of it now in the top): collapsible,
   folded at first; each track's rate a day by source (Earth's own, Focus, funnel, Proving
   Grounds, a project's daily grant), with each column's sum.
@@ -88,7 +88,8 @@ parts**, each shown by its initial letter. Reached, it waits for a pick and give
 until then; its track's later upgrades are reached at their thresholds as usual (293). A
 click on a part (or a program's `pick` line) sends
 `earth_tech_pick` (one click, no confirm; the hover card says first that it holds). **The
-choice holds for the timeline:** the other part dims. Content (271's grid,
+choice holds for the timeline:** the other part dims. Its "Pick one" tag shows only while the
+choice waits (reached, not picked): hidden before and gone once picked (Matt, Dec 15; 374). Content (271's grid,
 [rules/earth_tech_rows.md](../rules/earth_tech_rows.md)): Industry R7 (Superconductive Data
 Center or Ice Extractors +25%), Aerospace R5 (Heavy Lift or Mass Driver energy −50%), Fringe's
 First Results (the Fringe Institute project or Fringe Dividends, 248).

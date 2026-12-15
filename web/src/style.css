@@ -4176,7 +4176,7 @@ button.go:hover:not(:disabled) {
   --et-hi-mix: 62%; --et-fill-edge-a: 0.85; --et-e-glow-a: 0.18; --et-pulse: #ffffff; --et-owned-glyph: #ffffff;
   --et-owned-ring: #ffffff; --et-hover: #14120f; --et-tip-bg: #fdfcfa; --et-tip-line: #b9b3a8; --et-tip-shadow: rgb(0 0 0 / 22%);
   --et-tip-sep: #e0dbd2; --et-pick-bg: #8f5600; --et-pick-text: #ffffff; --et-ink-mix: 70%; --et-ok: #1f7a42; --et-own: #8f5600;
-  --et-muted: #625d55; --et-ph: #6b665d;
+  --et-muted: #625d55;
 }
 :root[data-theme='dark'] .et-view {
   --et-ground: #15181d; --et-sock: #0c0f13; --et-bezel-c: #64717e; --et-locked-fill: #111419; --et-locked-bezel: #343e48;
@@ -4184,7 +4184,7 @@ button.go:hover:not(:disabled) {
   --et-hi-mix: 0%; --et-fill-edge-a: 0.7; --et-e-glow-a: 0.22; --et-pulse: #ffffff; --et-owned-glyph: #0a0f15;
   --et-owned-ring: #ffffff; --et-hover: #ffffff; --et-tip-bg: #1a2028; --et-tip-line: #3f4c59; --et-tip-shadow: rgb(0 0 0 / 60%);
   --et-tip-sep: #2c3742; --et-pick-bg: #ffd27a; --et-pick-text: #0a0f15; --et-ink-mix: 100%; --et-ok: #7ee2a0; --et-own: #ffd27a;
-  --et-muted: #9aa8b5; --et-ph: #8693a0;
+  --et-muted: #9aa8b5;
 }
 .et-defs {
   position: absolute;
@@ -4711,11 +4711,6 @@ button.go:hover:not(:disabled) {
 }
 .et-card-why.own {
   color: var(--et-own);
-}
-.et-card-ph {
-  font-size: 10.5px;
-  font-style: italic;
-  color: var(--et-ph);
 }
 /* A row's add-on (268): a second, smaller effect, labeled as such. */
 .et-card-addon {

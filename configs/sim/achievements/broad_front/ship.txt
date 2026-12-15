@@ -19,7 +19,7 @@ load pads he3
 launch pads he3
 if launch_pad owned > 0 and propellant < 20
   20x buy propellant
-# The Fringe Institute: 0.92 Fringe a day, the gaps' days too. Fringe's first row comes in
+# The Fringe Institute: 1 Fringe a day, the gaps' days too. Fringe's first row comes in
 # a later timeline's first run, so the second run pays it (a timeline project: progress
 # outlasts a run). It wants 800 science, and the funnel at 100% leaves none, so that run
 # holds the funnel back to INSTITUTE_FUNNEL days. The draw waits (INSTITUTE_FROM) for the

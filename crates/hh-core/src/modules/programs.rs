@@ -275,6 +275,13 @@ pub fn edit_program(
         .filter_map(|(k, rep)| to.get(&k).map(|&j| (j, rep)))
         .filter(|&(j, _)| matches!(entries[j as usize].op, Op::Command { count, .. } if count > 1))
         .collect();
+    // (374) An `until done` pass's mark goes with its block line.
+    let unfinished = std::mem::take(&mut p.unfinished);
+    p.unfinished = unfinished
+        .into_iter()
+        .filter_map(|k| to.get(&k).copied())
+        .filter(|&j| matches!(entries[j as usize].op, Op::UntilDone {}))
+        .collect();
     p.entries = entries.to_vec();
     p.entry = entry;
     p.step = step;
@@ -332,11 +339,12 @@ enum Kind {
     If,
     Else,
     While,
+    UntilDone,
 }
 
 impl Block {
     /// The deepest the next line may sit: one below a block line (`if`, `else`,
-    /// `while`) above it, else no deeper than the line above.
+    /// `while`, `until done`) above it, else no deeper than the line above.
     pub fn deepest(&self) -> usize {
         match self.chain.last() {
             None => 0,
@@ -351,6 +359,7 @@ impl Block {
             Op::If { .. } => Kind::If,
             Op::Else {} => Kind::Else,
             Op::While { .. } => Kind::While,
+            Op::UntilDone {} => Kind::UntilDone,
             _ => Kind::Plain,
         };
         let mut chain = self.chain.clone();
@@ -366,6 +375,7 @@ impl Block {
             Some(Kind::If) => None,
             Some(Kind::Else) => Some("an if has one else"),
             Some(Kind::While) => Some("a while has no else"),
+            Some(Kind::UntilDone) => Some("an until done has no else"),
             _ => Some("an else needs an if before it"),
         }
     }
@@ -529,7 +539,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                 ));
             }
         }
-        Op::BuyLand {} => {}
+        Op::BuyLand {} | Op::UntilDone {} => {}
         Op::If { when } | Op::While { when } => {
             one(&when.first.reading)?;
             modulo(&when.first)?;
@@ -613,7 +623,7 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
             None
         }
         // Open whenever `if` is: no unlock of its own.
-        Op::Else {} => (!if_unlocked(g)).then(|| BLOCKS_LOCKED.to_string()),
+        Op::Else {} | Op::UntilDone {} => (!if_unlocked(g)).then(|| BLOCKS_LOCKED.to_string()),
         // 328: a `SET` from a reading waits as an `if` reading it would.
         Op::Set { value: SetValue::Reading(w), .. } => {
             if w.researched() && !super::research::opens_program_readings(g) {
@@ -786,7 +796,7 @@ pub fn verb_words(verb: Verb) -> String {
 pub const BOOTSTRAP_FLAG: &str = "bootstrap";
 
 /// Why an `if`, `else` or `while` line waits (322: "if isn't open yet" read on all three).
-const BLOCKS_LOCKED: &str = "if, else and while open with Conditional Logic";
+const BLOCKS_LOCKED: &str = "if, else, while and until done open with Conditional Logic";
 
 /// Why a Bootstrap line is locked before it.
 pub const BOOTSTRAP_LOCKED: &str = "needs Bootstrap (Fringe row 4's project)";
@@ -804,6 +814,7 @@ fn put_entries(g: &mut GameState, program: u32, entries: &[Entry]) -> Result<(),
     p.entry = 0;
     p.step = 0;
     p.repeats.clear();
+    p.unfinished.clear();
     // Today's line outcomes named the old lines.
     g.run.today.lines.remove(&program);
     if let Some(t) = g.run.today.steps.get_mut(&program) {

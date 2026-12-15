@@ -195,6 +195,7 @@ impl Entry {
             Op::If { when } => format!("if {}", when.describe()),
             Op::Else {} => "else".to_string(),
             Op::While { when } => format!("while {}", when.describe()),
+            Op::UntilDone {} => "until done".to_string(),
             Op::Act { verb, target, tab, amount } => {
                 let mut t =
                     serde_json::to_value(verb).ok().and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default();
@@ -317,6 +318,12 @@ pub enum Op {
     /// condition is checked again (false: past the body), and from the body's end the
     /// pointer goes back to its first line. An empty body waits on the `while` line.
     While { when: Condition },
+    /// (374) `until done:` A processor step when the pointer reaches it; its body runs in
+    /// passes and ends after a pass in which every line was done (an `up to N` line with N
+    /// owned, any other line run, not failed or skipped). A pass with a line not done goes
+    /// back to the body's first line. An empty body is done at once. A struct variant, so
+    /// a stray key is refused.
+    UntilDone {},
     /// `<verb> <target> [amount]` (a processor step;
     /// docs/rules/programs-verbs.md). The target slot is typed by the verb: `target` a building,
     /// good, research item or saved program's name, `tab` a program (0-based).
@@ -627,6 +634,11 @@ pub struct Program {
     /// loaded; an edit keeps the pass of a line the pointer stays on.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub repeats: BTreeMap<u32, Repeat>,
+    /// (374) The `until done` lines whose current pass has had a line not done (failed,
+    /// skipped, or an `up to N` still short): at the body's end they go round again. Set
+    /// afresh when the pointer reaches the block line and each time it goes round.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub unfinished: BTreeSet<u32>,
 }
 
 /// A repeated line's pass: runs done of it, how many failed, and which of the

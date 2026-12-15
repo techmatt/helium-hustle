@@ -411,6 +411,13 @@ fn hand_actions(r: &Rules, g: &hh_core::GameState) -> Vec<Action> {
             open.retain(|b| b.depth < e.depth || (keep && b.depth == e.depth));
             let (outer, outer_locked) = open.last().map_or((true, false), |b| (b.outer && b.holds, b.locked));
             match &e.op {
+                // 374: an `until done` the hand plays is played once, as a true `if`; locked
+                // (before Conditional Logic), its body is skipped, as in the game.
+                Op::UntilDone {} => {
+                    let holds = prog::locked(r, g, e).is_none();
+                    open.push(Open { depth: e.depth, outer, holds, locked: outer_locked, skip: !holds });
+                    continue;
+                }
                 // 311: a `while` the hand plays is played once, as an `if`.
                 Op::If { when } | Op::While { when } => {
                     let lock = prog::locked(r, g, e);

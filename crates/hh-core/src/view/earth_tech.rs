@@ -109,7 +109,6 @@ pub struct UpgradeView {
     pub threshold: Fx,
     pub name: Text,
     pub description: Text,
-    pub placeholder: bool,
     /// Reached this timeline (a branch: its points came), and the calendar day it was.
     pub reached: bool,
     pub reached_day: Option<u64>,
@@ -246,7 +245,6 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                         threshold: et::threshold(r, u.row),
                         name: built.map_or(u.name.as_str(), |o| o.name.as_str()),
                         description: built.map_or(u.description.as_str(), |o| o.description.as_str()),
-                        placeholder: u.placeholder,
                         reached,
                         reached_day: day_of(&u.id),
                         held: et::held(g, &u.id) || et::picked(g, u).is_some(),

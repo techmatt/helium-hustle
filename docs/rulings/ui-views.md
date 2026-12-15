@@ -45,12 +45,14 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     the Earth Tech record's base plus 0.25% per positive rank summed (246), to the checked;
     Active even across the checked, times Rationalist. Checkboxes stay, drawn as each
     category's emblem in the Cortex's language, lit when checked; nodes are Cortex nodes with
-    hover cards (what a node gave and when). An either/or node is a "Pick one" socket: until
+    hover cards (what a node gave and when). An either/or node is a "Pick one" socket (its "Pick one" tag only while the
+    choice waits: Matt, Dec 15; 374): until
     picked it gives nothing and the nav shows the green dot (since 293 its later nodes no
     longer wait: [earth-tech.md](earth-tech.md));
     the pick holds for the timeline. Header: Passive, Focus, Active tiles; a collapsible
     breakdown; no Unlocks log or NEXT callouts, a time-to-go under each next node.
-    Placeholders stay labeled. Spec and defaults: [ui/earth-tech.md](../ui/earth-tech.md).
+    No node card is labeled a placeholder (Matt, Dec 15; 374: Acts 1-2 show no placeholder
+    label). Spec and defaults: [ui/earth-tech.md](../ui/earth-tech.md).
     224 built passive, the funnel and the Proving Grounds ([rulings/act2.md](act2.md));
     Focus, Active's Experiment Lab runs and the Rationalist multiplier are ruled again (Dec
     4) and not built yet; the view's shape stands.
