@@ -254,6 +254,81 @@ mod tests {
         assert!(!done.is_empty(), "with acts: an Act 2 quest done: {done:?}");
     }
 
+    /// A full live-autoplay career (365, after 255's stall at a track's first branch): the
+    /// strong player (the page's default) with each Ideology choice, from a new game on seed 5
+    /// through Act 1 and `TIMELINES` Act 2 timelines, played the page's way. Every "Pick one"
+    /// branch it reaches is picked at its next look; with no ideology, each track's first branch
+    /// is reached and picked. A read on request, ~1-2 min (`HH_LIVE_CAREER=1 cargo test --release
+    /// -p hh-sim a_live_career -- --ignored`): the full lane skips it unset.
+    #[test]
+    #[ignore = "a read, on request: HH_LIVE_CAREER=1 (its doc)"]
+    fn a_live_career_passes_every_tracks_first_branch() {
+        if std::env::var("HH_LIVE_CAREER").is_err() {
+            return;
+        }
+        use hh_core::content::content;
+        use hh_core::modules::earth_tech as et;
+        const TIMELINES: u32 = 3;
+        // Each ideology: no branch left waiting past a look. The page's default (none) also
+        // reaches and picks each track's first branch (a committed Humanist's Aerospace
+        // may not reach its row 5 in 3 timelines: points, not a stall).
+        for ideology in ideologies() {
+            let (r, mut g) = fresh(5);
+            let mut live = Live::new(g.clone(), "strong", ideology).unwrap();
+            let (mut until, mut waited) = (0u64, std::collections::BTreeMap::<String, u32>::new());
+            let mut picked = std::collections::BTreeSet::<String>::new();
+            while g.saga.timeline.as_ref().map_or(0, |t| t.number) <= TIMELINES && g.tick < 3_000_000 {
+                if until == 0 {
+                    let look = live.look(g.clone());
+                    for a in &look.actions {
+                        r.apply(&mut g, a).expect("the autoplayer's action applies on the page's copy");
+                    }
+                    assert_eq!(g.fingerprint(), live.state().fingerprint(), "{ideology}: tick {}", g.tick);
+                    until = look.next;
+                    // A branch still waiting after a look: the look passed it by.
+                    for t in content().earth_tech.iter().filter(|t| et::waiting(&g, t)) {
+                        *waited.entry(t.id.clone()).or_default() += 1;
+                    }
+                    for t in content().earth_tech.iter().filter(|t| t.parts.is_some() && et::picked(&g, t).is_some()) {
+                        picked.insert(t.id.clone());
+                    }
+                }
+                let run = g.career.run_number;
+                r.advance(&mut g, 1);
+                until -= 1;
+                if g.career.run_number != run {
+                    until = 0;
+                }
+            }
+            eprintln!("{ideology}: to tick {}, branches picked {picked:?}", g.tick);
+            assert!(
+                g.saga.timeline.as_ref().is_some_and(|t| t.number > TIMELINES),
+                "{ideology}: the career passed timeline {TIMELINES} by tick {}",
+                g.tick
+            );
+            assert!(waited.is_empty(), "{ideology}: branches a look left waiting (looks): {waited:?}");
+            assert!(!picked.is_empty(), "{ideology}: no branch reached");
+            if ideology != "none" {
+                continue;
+            }
+            for track in &content().earth_tech_tracks {
+                let first = content()
+                    .earth_tech
+                    .iter()
+                    .filter(|t| t.track == track.id && t.parts.is_some())
+                    .min_by_key(|t| t.row);
+                if let Some(first) = first {
+                    assert!(
+                        picked.contains(&first.id),
+                        "{}: its first branch {} never picked: {picked:?}",
+                        track.id,
+                        first.id
+                    );
+                }
+            }
+        }
+    }
+
     /// The skilled seat (the generalist, 221) and the expert's (191: the planner under the
     /// author; 197: on its stored strategies, no rollouts) play from the page's state too.
     #[test]

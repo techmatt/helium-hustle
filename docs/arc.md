@@ -105,10 +105,10 @@ sooner in later timelines (by `entangle_mult`); a super timeline's is its own
 
 | Story step | Quest | Opens | Status |
 |---|---|---|---|
-| Catastrophic Success | 3.1 `qcatastrophic_success`: 400 Earth Tech made in a timeline | | unaligned |
-| Rules for Building | 3.2 `qrules_for_building`: 1,000 Earth Tech made in a timeline | none until Act 3 is designed (293: the Meta view and reset plan deleted) | unaligned |
+| Catastrophic Success | 3.1 `qcatastrophic_success`: 400 Earth Tech made in a timeline (a threshold from before 255/258's track rescale, waiting on Act 3's design) | | unaligned |
+| Rules for Building | 3.2 `qrules_for_building`: 1,000 Earth Tech made in a timeline (threshold predates 255/258's rescale) | none until Act 3 is designed (293: the Meta view and reset plan deleted) | unaligned |
 | False Victory | 3.3 `qfalse_victory`: repel the swarm once | a stronger, sooner swarm | unaligned |
-| The Vault | 4.1 `qthe_vault`: 2,000 Earth Tech made in a timeline | the Vault view, the Tachyon Condenser | unaligned |
+| The Vault | 4.1 `qthe_vault`: 2,000 Earth Tech made in a timeline (threshold predates 255/258's rescale; waits on Act 3's design) | the Vault view, the Tachyon Condenser | unaligned |
 | Filling the Vault | 4.2 `qfilling_vault`: tachyon in the vault | | unaligned |
 | Super Timeline | 4.3 `qsuper_timeline`: spend the vault | the Dyson view, Neodymium Mine, Dyson Foundry, the Dyson Sphere | unaligned |
 | Dyson Sphere | 5.1 `qdyson_sphere`: complete the Dyson Sphere | | unaligned |

@@ -55,7 +55,7 @@ Earth Tech's rows and where. The rest of Earth Tech (tracks, pacing, control, th
   global project giving humanity one unique supership, **AEGIS**, strong enough to let the
   player do much less elsewhere (placeholder: worth several Dreadnoughts in the battle mock).
   Society: **Unity**, since 271 funding one ideology lowers the others 50% less (it still
-  needs Rhetoric talents and is never all-positive). Fringe: **Swarm Jammer**, a global
+  needs Rhetoric talents and is never all-positive). Fringe: **Swarm Jammer**, a
   project that, once complete, removes a large amount of swarm intel every day (placeholder:
   enough to hold intel near zero at a normal scout pace). *(defaults, 248)* Capstone projects
   unlock while their row is held; AEGIS joins the fleet once, at completion, and is not

@@ -108,5 +108,9 @@ strong`, each main 82100734be against the branch; 5395-5418 a first look, 5419-5
 final read); 5443-5454 the same with `--ideology humanist` and `--ideology rationalist`.
 5455-5470 (363's Feed the Yards trace, revision 136: `timelines --timelines 2 --json --player
 strong`, main ba3f0ec4e5 against targets 8, 10 and 12; a tuning read, 12 picked on it).
+5471-5494 (365's tuning reads, revision 136: `timelines --timelines 8 --json`, skilled, medium
+and strong at main b28ab1e8ad and some 20 generalist arms by `--knobs`; `cap_at=20` picked on
+them). 5495-5542 (365's fresh final read, the same command: skilled, medium and strong at the
+branch, skilled and medium at main b28ab1e8ad).
 
-Next free: 5471
+Next free: 5543

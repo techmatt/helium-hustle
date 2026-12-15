@@ -16,7 +16,7 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   nothing; not one cheaper bought, below; of its makers, the cheapest per unit made, its
   upkeep over `UPKEEP_DAYS` counted, 277); once its boredom tool command is open, a maker of
   each input it lacks (Dream's He-3); a building that raises boredom's cap once boredom is
-  past half of it; the objective's line (a pad and its good's maker for a cargo; for a rank,
+  at `cap_at`% of it (20, 365); the objective's line (a pad and its good's maker for a cargo; for a rank,
   processors and labs while its Fund research is locked; for a project, a second processor);
   the export line (Act 1: not under a rank or a project aim; Act 2: under every aim since
   310, commands' credits fading with a run's sales, so runs that sold compute and never
@@ -52,7 +52,8 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   for Earth Tech while the funnel is open; with `idle_ships`, on since 332, not while a
   ship class is open).
 - **Earth Tech** (272): each "Pick one" takes the table's part (289: Credits +5% at
-  Electrochemistry, so no Fuel Cells; the Meditation Garden at its row); the tracks ticked are the
+  Electrochemistry, so no Fuel Cells; the Meditation Garden at its row), at the look it waits
+  (365's live read: seed 5, 3 timelines, each Ideology); the tracks ticked are the
   first of the table's rows not yet reached (else the open passive track whose next row is
   nearest), but from timeline `industry` on Industry alone, the table's rows aside (330:
   shipyard output's track; 2 by default; past its capstone the first rule again, `fallback`,
@@ -133,7 +134,8 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   (`fuel_line`): [generalist-ships.md](generalist-ships.md).
   Excess funding stays on (the default): what its caps would cut funds open projects.
   Off by default, from 358's re-tune: `proj_payback=N` (Act 2: under a project, buildings paying
-  back within N days) and `scope_first=1` (the Telescope's rebuild right after the table's project).
+  back within N days) and `scope_first=1` (the Telescope's rebuild right after the table's project); arms 365 read
+  and dropped: [its write-up](../experiments/results/365_sim_player_pass/README.md).
 - **Cortex:** points along the table's path; a Theorem when Axioms allow.
 - **Retires** when nothing has moved (buildings, research, projects, scores, science, Earth
   Tech sent) for `stale_days`; labs and Fund move those most looks, so boredom ends most runs.

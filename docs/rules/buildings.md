@@ -90,8 +90,8 @@ land (it is underground) and has no upkeep, so it always runs. Why it exists: a 
 Depot costs regolith against a regolith cap it raises, so without talents Depots stop at the
 copy whose price passes the cap; the Vault lifts that ceiling with credits.
 
-**Earth Tech's buildings** (Matt's grid, Dec 5; 271; numbers from 277's read where named; no card
-art). Each is buildable while its row's flag is held ([earth_tech_rows.md](earth_tech_rows.md)).
+**Earth Tech's buildings** (Matt's grid, Dec 5; 271; numbers from 277's read where named; card
+art since 275). Each is buildable while its row's flag is held ([earth_tech_rows.md](earth_tech_rows.md)).
 **Regolith Electrolysis** (Industry R4): 2 land, ×1.5, makes 1.5 titanium and 1 propellant
 a day for 8 energy and 3 regolith. **Superconductive Data Center** (Industry R7's pick): 2
 land, ×1.5, 600 credits, 40 titanium, 20 circuits and 100 energy, 3 processors for 3 ice and 2

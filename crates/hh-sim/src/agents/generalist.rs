@@ -18,7 +18,7 @@
 //!    - **starve nothing:** the input whose makers cover the least of what owned buildings,
 //!      the Mass Driver and the programs eat (content rates), worst first, gets its cheapest
 //!      maker, unless buying it beats making it ([`buy_instead`], 272);
-//!    - boredom past half its cap: a building that raises the cap (not under a project);
+//!    - boredom at `cap_at`% of its cap (20 since 365): a building that raises the cap (not under a project);
 //!    - the objective's line: a cargo quest's pad and its good's maker; a rank's second
 //!      processor, labs while its Fund research is locked, a third processor; a project's
 //!      second processor (processors: the granting building cheapest per processor);
@@ -132,6 +132,7 @@ pub const KNOBS: &[&str] = &[
     "fuel_line",
     "proj_payback",
     "scope_first",
+    "cap_at",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -221,6 +222,11 @@ pub struct Generalist {
     /// 0, the default: it takes them all). Strategy, not a rule.
     table_hold: bool,
     fund_share: i64,
+    /// `cap_at` (365; 20, was 50): boredom at this percent of its cap or past buys a building
+    /// that raises it (the Dome, with its daily cut since 361). 365's tuning read (seeds
+    /// 5471-5494, 8 timelines): 20 ran Act 2's runs ~180 days longer, launches +11 a timeline,
+    /// fleet strength +5.4 (SE 2.6); 10 and 5 longer runs still, strength +2.8 and +3.2.
+    cap_at: i64,
     /// Boredom, in percent of its cap, from which the axis's tool command runs.
     tool_at: i64,
     /// The most processors the tool command takes.
@@ -420,6 +426,7 @@ impl Generalist {
             payback: k.get("payback", 100).max(1) as u64,
             table_hold: k.get("table_hold", 0) > 0,
             fund_share: k.get("fund_share", 50).clamp(0, 100),
+            cap_at: k.get("cap_at", 20).clamp(0, 100),
             tool_at: k.get("tool_at", 33).clamp(0, 100),
             tool_procs: k.get("tool_procs", 1).clamp(0, 64) as u32,
             charter: k.get("charter", 1) > 0,
@@ -782,8 +789,10 @@ impl Generalist {
                 return Some((m, "the tool's input"));
             }
         }
-        // Boredom past half its cap: a building that raises the cap (the run's own clock).
-        if !matches!(aim, Aim::Project(_)) && cap(v, "boredom").is_some_and(|c| amount(v, "boredom").mul_int(2) >= c) {
+        // Boredom at `cap_at`% of its cap or past: a building that raises the cap (the run's own clock).
+        if !matches!(aim, Aim::Project(_))
+            && cap(v, "boredom").is_some_and(|c| amount(v, "boredom").mul_int(100) >= c.mul_int(self.cap_at))
+        {
             let dome = v
                 .buildings
                 .iter()

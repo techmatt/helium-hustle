@@ -32,7 +32,7 @@ $S balance                                    # the judge's missed targets, as b
 $S trace --agents $SK --retirements 2         # one career (the first agent at --first-seed; --seeds 4,7 traces each seed named, in turn; --retirements at least 1): actions, notes (#), the career log, a table by run
 $S trace --lines                              # ... and each day's program lines run, in queue order
 $S trace --agents $SK --first-seed 2 --at 1500   # the state at a tick: what walls a run in
-$S trace --economy --run 3 --every 50   # a run over time: stocks, rates, buys, why
+$S trace --economy --run 3 --every 50   # a run over time: stocks, rates, buys (each research named, 365), why
 $S trace --agents $SK --refusals --run 3   # refused actions per run by kind (hh_core::action::Refusal) and action: why a player stalls
 $S agents                                     # the rungs (agents.md, *Roster*)
 $S speed                                      # native engine speed

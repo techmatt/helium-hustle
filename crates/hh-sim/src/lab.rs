@@ -665,7 +665,8 @@ fn economy_trace(
         tl: u32,
         next: u64,
         owned: BTreeMap<String, u32>,
-        done: usize,
+        /// The research done this run (365: each purchase is named).
+        done: std::collections::BTreeSet<String>,
     }
     impl crate::career::Watch for Econ {
         fn acted(&mut self, p: &mut Player, agent: &dyn agents::Agent) {
@@ -679,7 +680,7 @@ fn economy_trace(
                 self.tl = now_tl;
                 self.next = 0;
                 self.owned.clear();
-                self.done = 0;
+                self.done.clear();
                 if self.only.is_none_or(|r| r == v.run) && self.only_tl.is_none_or(|t| t == now_tl) {
                     let _ = writeln!(self.out, "\n## Run {}{}", v.run, tl.unwrap_or_default());
                 }
@@ -691,11 +692,11 @@ fn economy_trace(
                     bought.push(format!("{} x{}", b.id, b.owned - had));
                 }
             }
-            let done = v.research.iter().filter(|r| r.done).count();
-            if done > self.done && v.day > 0 {
-                bought.push(format!("{} research", done - self.done));
+            for r in v.research.iter().filter(|r| r.done) {
+                if self.done.insert(r.id.to_string()) && v.day > 0 {
+                    bought.push(format!("research {}", r.id));
+                }
             }
-            self.done = done;
             if self.only.is_some_and(|r| r != v.run) || self.only_tl.is_some_and(|t| t != now_tl) {
                 return;
             }
@@ -780,7 +781,7 @@ fn economy_trace(
         tl: 0,
         next: 0,
         owned: BTreeMap::new(),
-        done: 0,
+        done: std::collections::BTreeSet::new(),
     };
     crate::career::drive(&mut s, a.as_mut(), max_ticks, &mut w).map_err(Fail::Usage)?;
     Ok(w.out)
