@@ -23,7 +23,7 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
 | Career days | `career.lifetime.days` | +`L` at each retirement (no gap days) | 0 | built |
 | Gap days | `career.gap_days` | +`C.gap_days` at each retirement | 0 | draft |
 | Retirements | `career.retirements`, `run_number` | +1 at each retirement | 0, run 1 | built |
-| Longest run | `career.best_run_days` | max with `L` at each retirement but Act 1's end | 0 | built |
+| Longest run | `career.best_run_days` | max with `L` at each retirement but Act 1's end; kept through falls (371) | 0 | built |
 | Timeline day `t` (calendar) | `saga.timeline.day` | +1 a tick, and +`C.gap_days` at each retirement (at most to `A` − 1) | `t0` = 0 | draft |
 | Arrival day `A` | `saga.timeline.arrival` | set at the timeline's start; a repel moves it | set anew | draft |
 
@@ -59,8 +59,8 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
   strength 1, or `T.entangle_mult` in timelines after the repel; a super timeline's is
   `T.super_arrival_days`; never below `t0 + 1`. Nothing else moves `A`. **Draft.**
 - **A temporal reset** (a timeline's end: a fall or a win) sets the clocks as the table says: the
-  `Career` state restarts at run 1, so retirements, career days, gap days and the longest run
-  (so boredom resilience) go, and `timeline` projects with them (a super timeline keeps
+  `Career` state restarts at run 1, so retirements, career days and gap days go (the longest
+  run stays, 371), and `timeline` projects with them (a super timeline keeps
   them), and the timeline's Earth Tech (Boredom
   Dampers among its upgrades) ends, and the Cortex's setup with them (its boredom talents). Flags (Burnout's among them: boredom grows from day 0), seen events (so
   voluntary retirement stays legal), quests, the library and `forever` projects stay
@@ -170,8 +170,10 @@ dreamers it takes to pay: since 367, about one or two over a long run.
 **A rate multiplier `μ`** is the product of: completed projects' `base_rate_mult`
 (`content/projects.json`: none below 1 since 283, per timeline); the `boredom_growth_mult`
 modifier (the Abstract Theorems' tiers this run, 367; no Earth Tech row since 271's grid; the Cortex's active talents, kept across retirements, a removal
-holding until the next one, and wiped by a fall, cortex.md); and resilience,
-`C.boredom_resilience_base ^ (best_run_days / C.boredom_resilience_period)`. It scales every
+holding until the next one, and wiped by a fall, cortex.md); and resistance (371),
+`1 − C.boredom_resistance_max × clamp((best − L_idle) / (A_full − L_idle), 0, 1)`, `L_idle` the
+idle run (`L0` with no tools) and `A_full` the whole timeline; it also cuts commands' boredom.
+It scales every
 day's growth alike, so it is exactly a cap multiplier: `L = f(cap / μ)`. For a run ending
 well into the escalation that is about `log(1/μ) / log(e)` more years, whatever the run's
 length: an additive gain.
@@ -199,10 +201,10 @@ Its relations (the point price, played days, the conservative player, the carry)
   (Theorize mostly a science command with a small cut; the Abstract Theorems the lever).
   Act 2's longest possible run, every Act 2 tool strong and the tiers Act 2 affords, is
   around **30 years**; every tier (D to S) not near 100 years, which is Act 3+'s (#13560).
-  The table reading this: `experiments/results/361_boredom_tools_redesign/`. **Over since
-  367** (Matt, #13892: start strong, back off after play): 361's sizing script reads the
-  realistic best (D to A) well past it, before the Theorems' growth cut, which it doesn't
-  model (the figures: [rulings/boredom.md](rulings/boredom.md)).
+  The table reading this: `experiments/results/361_boredom_tools_redesign/`. 367 put it
+  over on purpose; 371 backs off (Matt, Dec 15: Dream relief 1, gardens +0.5, Theorems'
+  growth cut ×0.85) and adds resistance from the longest run
+  ([rulings/boredom.md](rulings/boredom.md)).
 
 Read a target through the relations: `n` retirements a timeline is the `L` band under
 `R = n` above, as a multiple of `L0`; a tool that should reach `k × L0` needs the cap

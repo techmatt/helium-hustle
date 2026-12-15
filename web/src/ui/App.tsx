@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { SPEEDS, type Speed } from '../clock';
-import { boredomRate, calendarDateText, capitalize, dateText, delta, held, mult, num, perDay, runDateText, signed, yearOf } from '../format';
+import { boredomRate, calendarDateText, capitalize, dateText, delta, held, mult, num, perDay, resistanceCut, resistanceText, runDateText, signed, yearOf } from '../format';
 import {
   arrivalBattleDone,
   clickingThrough,
@@ -612,10 +612,15 @@ function Summary({ s }: { s: Store }) {
                 </td>
               </tr>
               <tr>
-                <td>Boredom growth (resilience)</td>
+                <td>Longest run</td>
                 <td class="num">
-                  {mult(v.career.boredom_resilience)}
-                  <Delta now={v.career.boredom_resilience} was={base?.boredom_resilience} places={2} lowerIsBetter />
+                  {resistanceText(v.career.best_run_days, v.career.boredom_resistance, v.saga.days_per_year)}
+                  <Delta
+                    now={String(resistanceCut(v.career.boredom_resistance))}
+                    was={base ? String(resistanceCut(base.boredom_resistance)) : undefined}
+                    places={1}
+                    show={(d) => `${num(d)} pts`}
+                  />
                 </td>
               </tr>
               {Number(v.career.buy_power_mult) !== 1 && (

@@ -870,7 +870,7 @@ export interface CareerView {
   best_run_shipments: number;
   peak_power: Fx;
   starting_credits: Fx;
-  boredom_resilience: Fx;
+  boredom_resistance: Fx;
   buy_power_mult: Fx;
   lifetime_shipments: number;
   lifetime_credits_earned: Fx;
@@ -882,7 +882,8 @@ export interface CareerView {
 
 export interface NextRunView {
   starting_credits: Fx;
-  boredom_resilience: Fx;
+  best_run_days: number;
+  boredom_resistance: Fx;
   buy_power_mult: Fx;
   ideology: AxisView[];
 }

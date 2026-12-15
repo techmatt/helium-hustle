@@ -17,7 +17,7 @@ in `i128` and floors once to 10^-6, so 1.15^2 is 1.3225, not the float floor 1.3
 serves every whole power in play (cost curves, land, ideology ranks and modifier, boredom's
 escalation, speculator bursts, talent points, intel rank strength, a repeatable project's cost
 growth). A negative power is `1 / x^|n|`, floored once. Only float factors use floats,
-through `libm` (`crate::math`): the fractional powers of boredom resilience, the retirement
+through `libm` (`crate::math`): the retirement
 gap's daily ideology decay, Epiphany's fade, ATLAS's effects' daily fade and the
 speculators' marks (n^`speculator_mark_power`; attention), Earth Tech's row thresholds; the
 arrival's win odds; the battle's points round a circle.

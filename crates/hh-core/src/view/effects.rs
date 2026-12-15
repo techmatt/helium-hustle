@@ -434,8 +434,19 @@ pub fn active_modifiers(r: &Rules, g: &GameState) -> Vec<EffectGroup> {
                     grp
                 })
             })
+            .chain(resistance_group(r, g))
             .collect(),
     )
+}
+
+/// (371) Boredom resistance as an active modifier: the career's longest run cuts boredom
+/// growth, beside the `boredom_growth_mult` key's sources (merged into its group).
+fn resistance_group(r: &Rules, g: &GameState) -> Option<EffectGroup> {
+    let change = crate::modules::career::boredom_resistance(r, g) - Fx::ONE;
+    (change != Fx::ZERO).then(|| {
+        let item = EffectItem::new(Some("boredom"), Form::Pct, change, "Growth (longest run)", change < Fx::ZERO);
+        group("Boredom", vec![item])
+    })
 }
 
 /// A modifier key at factor `f` (the change `f − 1`), as its group; `None` for a key the

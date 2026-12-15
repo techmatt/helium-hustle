@@ -643,8 +643,8 @@ pub struct CareerView {
     pub peak_power: Fx,
     /// Credits the next run starts with (from the bests so far, this run excluded).
     pub starting_credits: Fx,
-    /// The boredom growth multiplier from the longest run.
-    pub boredom_resilience: Fx,
+    /// The boredom growth multiplier from the career's longest run (371: boredom resistance).
+    pub boredom_resistance: Fx,
     /// The career's part of `buy_power_mult`.
     pub buy_power_mult: Fx,
     pub lifetime_shipments: u32,
@@ -659,7 +659,9 @@ pub struct CareerView {
 #[derive(Debug, Clone, Serialize)]
 pub struct NextRunView {
     pub starting_credits: Fx,
-    pub boredom_resilience: Fx,
+    /// The career's longest run after this one (371: what boredom resistance reads).
+    pub best_run_days: u64,
+    pub boredom_resistance: Fx,
     pub buy_power_mult: Fx,
     /// Each axis's starting score and rank (carried through the gap).
     pub ideology: Vec<AxisView>,

@@ -54,8 +54,9 @@ in [README.md](README.md)):
    below 1 since 283: the AI Consciousness Act's is 1);
 2. the `boredom_growth_mult` modifier (the Abstract Theorems' tiers bought this run, the
    Cortex's placeholder talents and the Serenity + Logic theorem: [cortex.md](cortex.md));
-3. the career's boredom resilience, `boredom_resilience_base ^ (best_run_days / boredom_resilience_period)`
-   ([career.md](career.md)).
+3. the career's boredom resistance (371), `1 − cut`, the cut linear in the career's longest
+   run, 0 at an idle run's length to `boredom_resistance_max` at the whole timeline
+   ([career.md](career.md)); it also multiplies every command's added boredom.
 
 **Daily cut** (361, reversing 191). After the growth, every working building with a
 `boredom_relief` effect takes its amount × its tagged axis's modifier off boredom, never

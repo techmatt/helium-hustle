@@ -16,11 +16,11 @@ is the Abstract Theorems, which slow boredom's growth and tame the yearly escala
 
 - Each Dream execution lowers boredom by `(relief + gardens) × m × dream_relief_mult`, not
   below zero, `gardens` the working Meditation Gardens' `dream_relief` (271, buildings.md;
-  each a quarter of `relief` since 367, their price rising per copy), `m` the Humanist modifier (ideology.md). A negative Humanist rank makes
+  each half of `relief` since 371, their price rising per copy), `m` the Humanist modifier (ideology.md). A negative Humanist rank makes
   the relief smaller than `relief`. Dreaming moves no Humanist score (only Fund does, 242).
-- Relief is flat: it doesn't fade with use, phase or run length. One processor dreaming
-  outruns the last phase's growth (before the escalation); gardens carry it into the
-  escalation.
+- Relief is flat: it doesn't fade with use, phase or run length. Since 371 one processor
+  dreaming without gardens holds only the earlier phases' growth; the last phase's takes
+  gardens or more Dreams, and the escalation outgrows any fixed number.
 - Dream is an effect command: it runs only when its full cost is on hand, otherwise it fails
   and does nothing (commands.md, *Running a command*). It is never skipped for caps (it
   produces nothing). It adds no boredom of its own.
@@ -44,7 +44,7 @@ None of its own: Dream is queued in a program (`set_program`, programs.md).
 <!-- params:dream -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `relief` | 4 | 0 to 1000000 | Boredom removed per Dream, before the Humanist modifier. |
+| `relief` | 1 | 0 to 1000000 | Boredom removed per Dream, before the Humanist modifier. |
 <!-- /params -->
 
 ## Content

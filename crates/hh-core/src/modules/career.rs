@@ -6,7 +6,6 @@ use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
 use crate::content::content;
 use crate::fx::Fx;
-use crate::math;
 use crate::rules::Rules;
 use crate::state::{GameState, Run};
 
@@ -32,16 +31,10 @@ pub static DEF: ModuleDef = ModuleDef {
                 "the best run's credits record Act 1's end sets (its one run sets no record of its own)",
             ),
             param(
-                "boredom_resilience_base",
+                "boredom_resistance_max",
                 K::Fx,
-                Some(("0.000001", "1")),
-                "boredom growth multiplier per resilience period of the longest run",
-            ),
-            param(
-                "boredom_resilience_period",
-                K::Fx,
-                Some(("1", "1000000")),
-                "days of the longest run per resilience step",
+                Some(("0", "1")),
+                "boredom resistance's cut to boredom growth for a longest run lasting the whole timeline (0 at an idle run's length, linear between)",
             ),
             param(
                 "gap_days",
@@ -70,8 +63,7 @@ pub static DEF: ModuleDef = ModuleDef {
 pub struct Params {
     pub credits_bonus_fraction: Fx,
     pub act1_best_run_credits: Fx,
-    pub boredom_resilience_base: Fx,
-    pub boredom_resilience_period: Fx,
+    pub boredom_resistance_max: Fx,
     pub gap_days: u64,
     pub buy_power_peak_threshold: Fx,
     pub buy_power_per_energy: Fx,
@@ -82,8 +74,7 @@ impl Params {
         Ok(Params {
             credits_bonus_fraction: mc.fx("credits_bonus_fraction"),
             act1_best_run_credits: mc.fx("act1_best_run_credits"),
-            boredom_resilience_base: mc.fx("boredom_resilience_base"),
-            boredom_resilience_period: mc.fx("boredom_resilience_period"),
+            boredom_resistance_max: mc.fx("boredom_resistance_max"),
             gap_days: mc.int("gap_days") as u64,
             buy_power_peak_threshold: mc.fx("buy_power_peak_threshold"),
             buy_power_per_energy: mc.fx("buy_power_per_energy"),
@@ -91,12 +82,79 @@ impl Params {
     }
 }
 
-/// Boredom growth multiplier from the longest run:
-/// `base ^ (best_run_days / period)` (through libm: a fractional power).
-pub fn boredom_resilience(r: &Rules, g: &GameState) -> Fx {
-    let p = &r.p.career;
-    let steps = Fx::from_int(g.career.best_run_days as i64) / p.boredom_resilience_period;
-    math::pow_frac(p.boredom_resilience_base, steps).unwrap_or(Fx::ONE)
+/// Boredom resistance (371, Matt): the boredom growth multiplier from the career's longest
+/// run (`best_run_days`, kept through falls): `1 − max × clamp((D − idle) / (full − idle), 0,
+/// 1)`, `idle` an idle run's length ([`idle_run_days`]) and `full` the whole timeline to the
+/// arrival ([`full_run_days`]). It multiplies the daily growth and every command's added
+/// boredom.
+pub fn boredom_resistance(r: &Rules, g: &GameState) -> Fx {
+    Fx::ONE - boredom_resistance_cut(r, g.career.best_run_days)
+}
+
+/// Boredom resistance's cut for a longest run of `days` (0 to `boredom_resistance_max`).
+pub fn boredom_resistance_cut(r: &Rules, days: u64) -> Fx {
+    let (idle, full) = (idle_run_days(r), full_run_days(r));
+    let max = r.p.career.boredom_resistance_max;
+    if days <= idle {
+        return Fx::ZERO;
+    }
+    if days >= full || full <= idle {
+        return max;
+    }
+    max.mul_ratio((days - idle) as i64, (full - idle) as i64)
+}
+
+/// The days a run lasts with no boredom tools (371): the base growth alone, phase by phase and
+/// in the last phase year by year with the escalation, from 0 to the base cap (no modifiers,
+/// no commands). Computed in closed form from the boredom config, no run simulated.
+pub fn idle_run_days(r: &Rules) -> u64 {
+    let b = &r.p.boredom;
+    let cap = b.base_cap;
+    let last = b.phase_rates.len() - 1;
+    let mut total = Fx::ZERO;
+    // Phase `i` from `start` at `rate` for at most `len` days: the day the cap is reached, if
+    // (the fewest whole days whose growth covers what is left, checked against the product).
+    let reach = |total: Fx, start: u64, rate: Fx, len: u64| -> Option<u64> {
+        let add = rate.mul_int(len as i64);
+        (rate > Fx::ZERO && total.saturating_add(add) >= cap).then(|| {
+            let need = cap - total;
+            let mut d = (need / rate).ceil_int().max(0);
+            while rate.mul_int(d) < need {
+                d += 1;
+            }
+            start + d as u64
+        })
+    };
+    for i in 0..last {
+        let len = b.phase_days[i + 1] - b.phase_days[i];
+        if let Some(d) = reach(total, b.phase_days[i], b.phase_rates[i], len) {
+            return d;
+        }
+        total = total.saturating_add(b.phase_rates[i].mul_int(len as i64));
+    }
+    let year = r.p.economy.days_per_year as u64;
+    // Year by year, the rate as `boredom::phase_rate` has it (the last phase's × the
+    // escalation to the full years past its start), at most to the whole timeline: a run
+    // reaching it (a zero last rate) counts as lasting the whole timeline.
+    let full = full_run_days(r);
+    let (mut day, mut k) = (b.phase_days[last], 0i64);
+    while day < full {
+        let esc = b.escalation_per_year.pow_int(k).unwrap_or(Fx::MAX);
+        let rate = b.phase_rates[last].checked_mul(esc).unwrap_or(Fx::MAX);
+        if let Some(d) = reach(total, day, rate, year) {
+            return d.min(full);
+        }
+        total = total.saturating_add(rate.mul_int(year as i64));
+        day += year;
+        k += 1;
+    }
+    full
+}
+
+/// The whole timeline to the arrival (371): `start_year`'s first day to `arrival_year`'s, the
+/// longest a run can last (later timelines start at `start_year`).
+pub fn full_run_days(r: &Rules) -> u64 {
+    super::timeline::day_of_year(r, r.p.timeline.arrival_year)
 }
 
 /// Buy Power scaling from peak production: `1 + max(0, peak − threshold) × per_energy`.
@@ -245,7 +303,7 @@ pub fn retire_as(r: &Rules, g: &mut GameState, ending: Ending) {
 /// What the next run would start with if this one retired now: the career as a
 /// retirement leaves it, with the carried ideology in the run, without the new run's
 /// setup (a third of a late view's cost, 094). Every next-run number (starting
-/// credits, resilience, Buy Power, ideology ranks) reads only these.
+/// credits, boredom resistance, Buy Power, ideology ranks) reads only these.
 pub fn next_run_preview(r: &Rules, g: &GameState) -> GameState {
     let mut h = g.clone();
     close_run(r, &mut h, Ending::Chosen);

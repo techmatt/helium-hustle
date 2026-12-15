@@ -72,7 +72,7 @@ the arrival's waves fought (`battles`), and its warships (those that met the arr
 rank, swarm strength and scouts. Then:
 
 - *Wiped:* everything a retirement wipes, and the career hard-resets to run 1: retirements,
-  lifetime totals, bests, ideology (bests and carried scores), the adversaries' Attention
+  lifetime totals, bests but the longest run, ideology (bests and carried scores), the adversaries' Attention
   (Attention and count) and ATLAS's state (not his `atlas_met` flag), gap days, peak power, and `timeline`
   (persistent, global) projects with every reward and building they give, `if` and the
   Archive's Blueprints included (a super timeline keeps `timeline` projects). Research goes
@@ -83,7 +83,8 @@ rank, swarm strength and scouts. Then:
   with the career, and the run's Insight with the run ([cortex.md](cortex.md)).
 - *Kept:* flags, owned and used
   ids, seen events, quests and sub-objectives, achievements, the log, the program library
-  (programs and loadouts) and its startup mark, the Talents library (saved setups, 360), `forever` projects (progress and completions), and the last
+  (programs and loadouts) and its startup mark, the Talents library (saved setups, 360), `forever` projects (progress and completions), the
+  longest run (`best_run_days`, 371: boredom resistance reads the career's), and the last
   run's record (display: a run retired on the fall's tick shows its summary first; 234).
 
 A new run of the next timeline begins at once, its Insight the Insight record's share. What

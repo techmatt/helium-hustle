@@ -71,7 +71,7 @@ fn the_cards_matt_named_read_as_ruled() {
     let mut g = super::revealed(&r, 3);
     let v = r.view(&g);
     let card = |v: &crate::view::View, id: &str| all(&v.building(id).unwrap().effects);
-    assert_eq!(card(&v, "meditation_garden"), ["Dream upgrade (per garden): -1 Boredom"]);
+    assert_eq!(card(&v, "meditation_garden"), ["Dream upgrade (per garden): -0.5 Boredom"]);
     // 361: the Dome's daily cut, its own line beside the cap.
     assert_eq!(card(&v, "recreation_dome"), ["Boredom (per dome): -0.2 A day"]);
     assert_eq!(card(&v, "microwave_receiver"), ["Opens command: Buy Power"]);
@@ -99,9 +99,9 @@ fn the_cards_matt_named_read_as_ruled() {
     let m = crate::modules::ideology::modifier(&r, &g, "humanist");
     assert!(m > crate::fx::Fx::ONE, "a Humanist rank");
     let item = &v.building("meditation_garden").unwrap().effects[0].items[0];
-    assert_eq!(item.value, -(f("1") * m));
+    assert_eq!(item.value, -(f("0.5") * m));
     let math = item.math.as_ref().unwrap();
-    assert_eq!((math.base, math.factors.len()), (f("-1"), 1));
+    assert_eq!((math.base, math.factors.len()), (f("-0.5"), 1));
 }
 
 /// The target's own card shows its total with every upgrade in, its sources on hover: Dream's
@@ -116,6 +116,6 @@ fn dreams_card_counts_the_gardens() {
     let math = dream.boredom_math.as_ref().unwrap();
     assert_eq!(math.value, dream.boredom);
     assert_eq!(dream.boredom, -crate::modules::dream::relief(&r, &g));
-    assert!(math.factors.iter().any(|x| x.add && x.label == "2 Meditation Gardens" && x.value == f("-2")));
+    assert!(math.factors.iter().any(|x| x.add && x.label == "2 Meditation Gardens" && x.value == f("-1")));
     assert!(v.commands.iter().filter(|c| c.id != "dream").all(|c| c.boredom_math.is_none()));
 }

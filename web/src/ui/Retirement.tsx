@@ -4,7 +4,7 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Fx, View } from '../engine';
-import { capitalize, mult, num, perDay, runDateText, signed } from '../format';
+import { capitalize, mult, num, perDay, resistanceText, runDateText, signed } from '../format';
 import { act, type Store } from '../store';
 import { PanelLine, Rows, Section, navShown, panelText } from './common';
 import { Chip } from './icons';
@@ -19,7 +19,13 @@ export function NextRunRows({ v }: { v: View }) {
   const n = v.next_run;
   const rows: [ComponentChildren, string][] = [
     ['Starting credits', changeText(c.starting_credits, n.starting_credits, (x) => num(x))],
-    ['Boredom growth (resilience)', changeText(c.boredom_resilience, n.boredom_resilience, mult)],
+    // 371: boredom resistance, from the career's longest run (kept through falls).
+    [
+      'Longest run',
+      c.best_run_days === n.best_run_days
+        ? resistanceText(n.best_run_days, n.boredom_resistance, v.saga.days_per_year)
+        : `${resistanceText(c.best_run_days, c.boredom_resistance, v.saga.days_per_year)} → ${resistanceText(n.best_run_days, n.boredom_resistance, v.saga.days_per_year)}`,
+    ],
   ];
   if (Number(n.buy_power_mult) !== 1) rows.push(['Buy Power scaling', changeText(c.buy_power_mult, n.buy_power_mult, mult)]);
   // A carried score either way once Ideologies is open: a negative one costs (m below 1;

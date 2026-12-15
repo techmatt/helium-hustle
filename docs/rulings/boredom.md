@@ -75,7 +75,7 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   daily cut ×m, clearly weaker than Dream (reversing 191's "no daily relief"). *Humanist:*
   Dream, the strongest flat relief ×m (367: cheap, a little energy and Helium-3, the base
   relief strong; 361's high price and modest relief made it a trap, 366); each Meditation
-  Garden adds a quarter of the base relief to every Dream, its price rising per copy;
+  Garden adds half the base relief to every Dream (371; a quarter in 367), its price rising per copy;
   Efficient Dreaming (behind Daydreaming) cuts Dream's energy; rank 10 still halves
   Dream's Helium-3. *Rationalist:* Theorize is mostly a science command with a small cut
   ×m (Matt, #13556: it makes science for a little energy, no science cost; Fringe's "Theorize
@@ -86,17 +86,31 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   Thought Experiments is bought, each later tier once the one before is bought; each
   scales the yearly escalation's excess over ×1 (Matt, #13567: ×0.8 a tier, the targets
   binding, not the prompt's "roughly halved" illustration), never reaching flat, and since
-  367 also slows boredom's growth (×0.7 a tier: runs end before the escalation counts); science
+  367 also slows boredom's growth (×0.85 a tier since 371, ×0.7 in 367: runs end before the escalation counts); science
   prices climbing steeply (D to A cheap since 367), ÷ the Rationalist modifier, Class S priced
-  well past what pays off in Act 2. Unchanged: the Serenity + Logic theorem (×0.8) and career resilience. **Targets
+  well past what pays off in Act 2. Unchanged: the Serenity + Logic theorem (×0.8). **Targets
   (Matt; win over any measure):** Act 2's longest possible run about 30 years (D to A), and
   every tier (D to S) not near 100; the 100-year target is Act 3+'s,
   not sized (the relations: scaffold.md). **367 (Matt, 2026-12-14, #13892) put the 30-year
   target over on purpose:** Dream and the Abstract Theorems made clearly worth using, starting
   strong to back off after play (Dream cheap with relief 4, gardens +1 a Dream; each tier also
   cuts boredom growth ×0.7, the small rules change); 361's sizing script reads about 48 years
-  for the realistic best before the growth cut, which it doesn't model, roughly 60+ with it. *Default (129):* Theorize's unlock is the research Thought Experiments
+  for the realistic best before the growth cut, which it doesn't model, roughly 60+ with it.
+  **371 backs off (Matt, Dec 15), the 30-year target standing:** below. *Default (129):* Theorize's unlock is the research Thought Experiments
   (Self-Maintenance, shown and revealed with Daydreaming and listed right after it).
+- **Back-off and boredom resistance (Matt, 2026-12-15; 371; numbers in config and content).**
+  370 showed Dream broke boredom (runs lasting a whole timeline). *Dream:* its base relief
+  1 (was 4), its cost unchanged (5 energy, 0.25 Helium-3); each Meditation Garden +0.5 a
+  Dream (amendment #14102, not the prompt's +1.25; was +1), so Dream is strong only with a
+  reasonable number of Gardens. *Abstract Theorems:* the growth cut ×0.85 a tier (was ×0.7).
+  *Boredom resistance* (replacing 129's resilience, a power of the best run within a
+  timeline): it reads the **longest run ever in the career**, kept through falls and resets;
+  its cut to boredom growth is linear, 0% at the length of an idle run (no boredom tools,
+  from the boredom phases in closed form) rising to 20% for a run lasting the whole timeline
+  to the arrival, clamped between; it cuts all daily growth, base and commands', and stacks
+  with the Theorems. Shown on the Retirement view ("Longest run: N years · boredom growth
+  −X%") and in Stats' Active modifiers. *For now (Matt):* the first mothership fall may land
+  at timeline 5-6; `swarm_scale` stays (he adjusts it later).
 - **Only Fund moves ideology (Matt, 2026-12-04; 242, replacing 129's axis nudges).** Using an
   axis's boredom tool (a Dome purchase, a Dream or Theorize run) no longer nudges its score;
   only Fund commands move ideology (another axis's Fund still takes from it). A nudge back

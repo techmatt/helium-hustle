@@ -213,7 +213,8 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
     assert_eq!((end.battles[0].wave, end.battles[0].outcome.as_str()), (1, "lost"));
     let t = g.saga.timeline.as_ref().unwrap();
     assert_eq!((t.number, t.day), (2, 0));
-    assert_eq!((g.career.run_number, g.career.retirements, g.career.best_run_days), (1, 0, 0));
+    // 371: the longest run is the career's, kept through the fall (boredom resistance reads it).
+    assert_eq!((g.career.run_number, g.career.retirements, g.career.best_run_days), (1, 0, 900));
     assert!(g.career.completed_quests.contains("qpower_boot_sequence"), "quests are kept");
     assert!(g.career.achievements.contains("first_profit"), "achievements are kept");
     assert!(g.career.ideology.is_empty() && g.career.adversaries.is_empty(), "ideology and Attention wiped");
@@ -700,4 +701,27 @@ fn a_rank_on_one_axis_shows_its_progress() {
     g.career.max_ideology_ranks.insert("humanist".into(), 3);
     assert_eq!(crate::modules::events::progress(&r, &g, &c), Some((f("3"), f("5"))));
     assert!(!crate::modules::events::holds(&r, &g, "", &c));
+}
+
+/// (371) A run the fall cuts short, one lasting to the arrival, sets the career's longest run
+/// as a retirement would (boredom resistance reads it); a run with Sandbox days sets none.
+#[test]
+fn a_run_lasting_to_the_fall_sets_the_longest_run() {
+    let r = rules();
+    for sandboxed in [false, true] {
+        let mut g = revealed(&r);
+        g.career.best_run_days = 900;
+        g.run.day = 5000;
+        if sandboxed {
+            g.run.sandbox_days = 1;
+        }
+        reach_arrival(&r, &mut g);
+        assert_eq!(g.saga.ended, 1, "the fall");
+        let best = g.career.best_run_days;
+        if sandboxed {
+            assert_eq!(best, 900, "a Sandbox run sets no record");
+        } else {
+            assert!((5000..=5001).contains(&best), "the fallen run's length: {best}");
+        }
+    }
 }

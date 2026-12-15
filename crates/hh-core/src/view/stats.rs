@@ -11,7 +11,8 @@ pub(super) fn next_run(r: &Rules, g: &GameState) -> NextRunView {
     let after = career::next_run_preview(r, g);
     NextRunView {
         starting_credits: career::starting_credits(r, &after),
-        boredom_resilience: career::boredom_resilience(r, &after),
+        best_run_days: after.career.best_run_days,
+        boredom_resistance: career::boredom_resistance(r, &after),
         buy_power_mult: career::buy_power_mult(r, &after),
         ideology: axes(r, &after),
     }
@@ -80,7 +81,7 @@ pub(super) fn career(r: &Rules, g: &GameState) -> CareerView {
         best_run_shipments: g.career.best_run_shipments,
         peak_power: g.career.peak_power,
         starting_credits: career::starting_credits(r, g),
-        boredom_resilience: career::boredom_resilience(r, g),
+        boredom_resistance: career::boredom_resistance(r, g),
         buy_power_mult: career::buy_power_mult(r, g),
         lifetime_shipments: g.career.lifetime.shipments,
         lifetime_credits_earned: g.career.lifetime.credits_earned,

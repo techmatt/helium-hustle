@@ -111,9 +111,14 @@ to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
 **Career bonuses.** Derived from the career on demand, never stored:
 
 - *Starting credits*, above (applied once, at run start).
-- *Boredom resilience*: `boredom_resilience_base ^ (best_run_days / boredom_resilience_period)`
-  multiplies boredom growth ([boredom.md](boredom.md)). A fractional power, through `libm`:
-  a best run of two periods multiplies growth by the base squared.
+- *Boredom resistance* (371, Matt; shown on the Retirement view and in Stats' Active
+  modifiers): `1 − max × clamp((best_run_days − idle) / (full − idle), 0, 1)`, `max`
+  `boredom_resistance_max`, `idle` an idle run's length (`career::idle_run_days`: the base
+  growth alone from 0 to `base_cap`, phase by phase and the last phase year by year with the
+  escalation, in closed form) and `full` the whole timeline to the arrival (`start_year` to
+  `arrival_year`). It multiplies the daily growth and every command's added boredom
+  ([boredom.md](boredom.md)), stacking with the Abstract Theorems. `best_run_days` is the
+  career's: a timeline's end keeps it ([timeline.md](timeline.md)).
 - *Buy Power scaling*: `1 + max(0, peak_power − buy_power_peak_threshold) × buy_power_per_energy`,
   folded into the `buy_power_mult` modifier, which multiplies both Buy Power's cost and its
   energy ([programs.md](programs.md)). `peak_power` is the most energy buildings made (gross,
@@ -136,8 +141,7 @@ to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
 |---|---|---|---|
 | `credits_bonus_fraction` | 0.1 | 0 to 10 | Starting credits: this fraction of the best run's credits earned (whole credits). |
 | `act1_best_run_credits` | 5000 | 0 to 100000000 | The best run's credits record Act 1's end sets (its one run sets no record of its own). |
-| `boredom_resilience_base` | 0.995 | 0.000001 to 1 | Boredom growth multiplier per resilience period of the longest run. |
-| `boredom_resilience_period` | 400 | 1 to 1000000 | Days of the longest run per resilience step. |
+| `boredom_resistance_max` | 0.2 | 0 to 1 | Boredom resistance's cut to boredom growth for a longest run lasting the whole timeline (0 at an idle run's length, linear between). |
 | `gap_days` | 2920 | 0 to 100000 | Days of the retirement gap, simulated day by day (slow systems only). |
 | `buy_power_peak_threshold` | 100 | 0 to 1000000 | Peak energy production per day above which Buy Power scales. |
 | `buy_power_per_energy` | 0.01 | 0 to 10 | Buy Power scaling per unit of peak production over the threshold. |

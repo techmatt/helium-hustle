@@ -229,21 +229,21 @@ fn dream_and_theorize_relieve_by_their_axis() {
     set(&mut g, "science", "0");
     g.run.ideology.insert("humanist".into(), f("50"));
     run(&r, &mut g, "dream");
-    assert_eq!(g.amount("boredom"), f("95.6"), "4 × 1.1 (367)");
+    assert_eq!(g.amount("boredom"), f("98.9"), "1 × 1.1 (371)");
     assert_eq!(g.amount("energy"), f("95"), "5 energy a Dream (367)");
     assert_eq!(g.amount("he3"), f("9.75"), "0.25 Helium-3 a Dream (367)");
     assert_eq!(ideology::score(&g, "humanist"), f("50"));
     g.run.ideology.insert("rationalist".into(), f("120"));
     run(&r, &mut g, "theorize");
-    assert_eq!(g.amount("boredom"), f("95.479"), "0.1 × 1.21");
+    assert_eq!(g.amount("boredom"), f("98.779"), "0.1 × 1.21");
     assert_eq!(g.amount("science"), f("1"), "Theorize makes science (361)");
     assert_eq!(ideology::score(&g, "rationalist"), f("120"));
-    assert_eq!(g.run.boredom_sources.get("command:dream"), Some(&f("-4.4")));
+    assert_eq!(g.run.boredom_sources.get("command:dream"), Some(&f("-1.1")));
     assert_eq!(g.run.boredom_sources.get("command:theorize"), Some(&f("-0.121")));
     // The cards' signed figures.
     let v = r.view(&g);
     let cmd = |id: &str| v.commands.iter().find(|c| c.id == id).unwrap().boredom;
-    assert_eq!(cmd("dream"), f("-4.4"));
+    assert_eq!(cmd("dream"), f("-1.1"));
     assert_eq!(cmd("theorize"), f("-0.121"));
     // Sell Cloud Compute's card shows its +0.5 (Matt, 191).
     assert_eq!(cmd("cloud_compute"), f("0.5"));
@@ -287,7 +287,7 @@ fn abstract_theorems_tame_the_escalation_tier_by_tier() {
     for (i, id) in tiers.iter().enumerate() {
         g.run.research.insert((*id).into());
         k = k * per_tier;
-        growth = growth * f("0.7");
+        growth = growth * f("0.85");
         assert_eq!(boredom::escalation_per_year(&r, &g), Fx::ONE + excess * k, "tier {i}");
         // 367: each tier also slows every phase's growth.
         let m = crate::modifiers::modifier(&r, &g, "boredom_growth_mult");
@@ -468,4 +468,43 @@ fn the_fumes_jump_scenario_retires_with_running_on_fumes_in_its_summary() {
         (run, true, ["running_on_fumes".to_string()].as_slice())
     );
     assert_eq!(r.view(&g).last_run_unseen[0].title, "Running on Fumes");
+}
+
+/// Boredom resistance (371, Matt): the career's longest run cuts boredom growth linearly, 0 at
+/// an idle run's length (the base growth alone to the base cap, in closed form), the max for
+/// a run lasting the whole timeline to the arrival, clamped; it cuts the daily growth and a
+/// command's added boredom alike.
+#[test]
+fn boredom_resistance_reads_the_longest_run_linearly_and_cuts_growth_and_commands() {
+    use crate::modules::career;
+    let r = rules();
+    let idle = career::idle_run_days(&r);
+    // Walk the base growth day by day to the cap: the closed form agrees.
+    let (b, mut total, mut day) = (&r.p.boredom, Fx::ZERO, 0u64);
+    while total < b.base_cap {
+        let i = boredom::phase(&r, day) as usize - 1;
+        let mut rate = b.phase_rates[i];
+        if i + 1 == b.phase_rates.len() {
+            rate = rate * boredom::escalation(&r, b.escalation_per_year, day);
+        }
+        total += rate;
+        day += 1;
+    }
+    assert_eq!(idle, day, "the closed form's idle run");
+    let full = career::full_run_days(&r);
+    let max = r.p.career.boredom_resistance_max;
+    assert_eq!(career::boredom_resistance_cut(&r, 0), Fx::ZERO);
+    assert_eq!(career::boredom_resistance_cut(&r, idle), Fx::ZERO);
+    assert_eq!(career::boredom_resistance_cut(&r, full), max);
+    assert_eq!(career::boredom_resistance_cut(&r, full * 2), max, "clamped");
+    let mid = idle + (full - idle) / 2;
+    assert_eq!(career::boredom_resistance_cut(&r, mid), max.mul_ratio((mid - idle) as i64, (full - idle) as i64));
+
+    let mut g = burnt(&r);
+    let cloud = content().commands.iter().find(|c| c.id == "cloud_compute").unwrap();
+    let (rate0, cmd0) = (boredom::rate(&r, &g), programs::flat_boredom(&r, &g, cloud));
+    g.career.best_run_days = full;
+    let keep = Fx::ONE - max;
+    assert_eq!(boredom::rate(&r, &g), rate0 * keep, "the daily growth");
+    assert_eq!(programs::flat_boredom(&r, &g, cloud), cmd0 * keep, "a command's added boredom");
 }

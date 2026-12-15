@@ -108,7 +108,8 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
   331, amendment #11975, replacing 327's "skilled's best play about timeline 5"): the
   mothership should take carried progress (records, Focus, Insight carry, talents) even for
   the best play, so whichever sim player is strongest (since 331 the hands-free set) first
-  falls it at a median around timeline 4 and no career falls it in timeline 2; skilled
+  falls it at a median around timeline 4 and no career falls it in timeline 2 (Matt, Dec
+  15, 371: timeline 5-6 is fine for now, `swarm_scale` kept, he adjusts later); skilled
   lands where that puts it. Timeline 1 still always falls. **Earth builds most ships** (amendment #11590): filling
   Alert is critical; at the arrival Earth's warships are about two-thirds or more of skilled's
   fleet strength and skilled builds about 2-4 ships a timeline (in strength terms, Matt Dec

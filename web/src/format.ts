@@ -44,6 +44,19 @@ export function span(days: number, daysPerYear: number): string {
   return `${(d / daysPerYear).toFixed(1)} years`;
 }
 
+/** Boredom resistance's cut (371) in percent, from the view's growth multiplier. */
+export function resistanceCut(m: Fx | number): number {
+  return (1 - Number(m)) * 100;
+}
+
+/** Boredom resistance (371) in words: the career's longest run and its cut to boredom
+ * growth, "4.6 years · boredom growth −1.2%", or "no cut yet" while the run is no longer
+ * than an idle one (the view's multiplier, only formatted). */
+export function resistanceText(days: number, m: Fx | number, daysPerYear: number): string {
+  const cut = num(resistanceCut(m));
+  return `${span(days, daysPerYear)} · ${cut === '0' ? 'no boredom growth cut yet' : `boredom growth −${cut}%`}`;
+}
+
 /** `num`, but a positive figure too small to show reads "<0.1" (at 1 digit), never "0":
  * a speculator pool of 0.04 still takes some demand, and an arrival odds of
  * 0.03% still says one may come (165). Under 10, `digits` places; from 10 up, whole. */

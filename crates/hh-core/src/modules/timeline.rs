@@ -355,6 +355,11 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
     g.note("timeline_end", outcome);
     let bought = g.career.researched.iter().cloned();
     g.saga.researched_before.extend(bought);
+    // 371: the run the timeline's end cuts short (one lasting to the arrival) counts toward the
+    // career's longest run as a retirement's does, Sandbox runs excepted (`career::close_run`).
+    if !crate::cheat::sandboxed(g) {
+        g.career.best_run_days = g.career.best_run_days.max(g.run.day);
+    }
     let c = std::mem::take(&mut g.career);
     let super_timeline = outcome == "super";
     g.career = Career {
@@ -369,6 +374,8 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         skipped_quests: c.skipped_quests,
         // 299: a setting, kept through falls.
         excess_off: c.excess_off,
+        // 371: the career's longest run, kept through falls (boredom resistance reads it).
+        best_run_days: c.best_run_days,
         completed_sub_objectives: c.completed_sub_objectives,
         achievements: c.achievements,
         // 282: the flags are the player's standing orders, kept with the achievements.
@@ -391,7 +398,6 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         // best ideology ranks are a timeline's, not the career's).
         retirements: 0,
         lifetime: Default::default(),
-        best_run_days: 0,
         best_run_credits: Fx::ZERO,
         best_run_shipments: 0,
         max_ideology_ranks: Default::default(),

@@ -129,7 +129,7 @@ pub fn building_relief_of(r: &Rules, g: &GameState, b: &Building) -> Fx {
 
 /// The stacked growth-rate multiplier: completed projects (AI Consciousness Act), the
 /// `boredom_growth_mult` modifier (the Cortex's talents, the Serenity + Logic theorem) and the
-/// career's boredom resilience; the debug boost's `boredom` factor when set.
+/// career's boredom resistance; the debug boost's `boredom` factor when set.
 pub fn multiplier(r: &Rules, g: &GameState) -> Fx {
     let mut m = Fx::ONE;
     for (reward, n) in super::projects::live_rewards_counted(g) {
@@ -138,7 +138,7 @@ pub fn multiplier(r: &Rules, g: &GameState) -> Fx {
         }
     }
     m = m * crate::modifiers::modifier(r, g, "boredom_growth_mult");
-    m * super::career::boredom_resilience(r, g) * g.boost.map_or(Fx::ONE, |b| b.boredom)
+    m * super::career::boredom_resistance(r, g) * g.boost.map_or(Fx::ONE, |b| b.boredom)
 }
 
 /// The career flag Burnout's event sets (`content/events.json`, `boredom_bites`).
