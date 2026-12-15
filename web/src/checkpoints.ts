@@ -2,7 +2,7 @@
 // natively, one as each Act 1 quest starts and Act 2's first (2.1, 234), and a few named
 // ones with debug overrides,
 // written by `hh-sim checkpoints make` into `public/checkpoints/` (docs/checkpoints.md).
-// The debug menu loads one instead of playing to it in the page. No rules here: a file is
+// Options' Cheats loads one instead of playing to it in the page. No rules here: a file is
 // a state the engine wrote, with the seed and actions that replay to it.
 
 import type { Stamped } from './engine';
@@ -15,6 +15,8 @@ export interface SavedCheckpoint {
   quest: string | null;
   /** A named one is its own debug entry; the others are Set current quest's. */
   named: boolean;
+  /** A named one listed under Start from only behind the developer switch (372, src/dev.ts). */
+  dev?: boolean;
   /** The rules revision and config it was made on: another than this build's is stale. */
   rules_revision: number;
   config_hash: string;

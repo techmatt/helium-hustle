@@ -24,10 +24,15 @@ export const READY = `/^(Year \\d|\\d{4}, day \\d)/.test(document.getElementById
 export const TAKEOVER_TILES = ['programs', 'timeline', 'earth_lab', 'space', 'cortex'];
 
 /** The page under test: HH_URL, with no default (the dev server's watcher reloads the
- * page on any crates/ edit, so checks run against `vite preview`). */
+ * page on any crates/ edit, so checks run against `vite preview`), opened with the developer
+ * switch `?dev` (372, src/dev.ts) so Options' Developer section is there for the checks. */
 export function pageUrl(script, run = `npm run ${script}`) {
   const url = process.env.HH_URL;
-  if (url) return url;
+  if (url) {
+    const u = new URL(url);
+    u.searchParams.set('dev', '');
+    return u.href;
+  }
   console.error(`${script}: set HH_URL to a served static build, e.g.
   npm run build && npx vite preview --port 55267 --strictPort
   HH_URL=http://localhost:55267/ ${run}`);

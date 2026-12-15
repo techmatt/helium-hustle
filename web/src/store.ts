@@ -69,11 +69,13 @@ const LIBRARY_KEY = 'hh.library';
 /** (360) The Talents library's copy, kept as the program library's. */
 const TALENTS_KEY = 'hh.talents';
 
-/** Options' Misc switches: things to skip while developing (Matt, 199), not meant for the
- * final game. One row a switch (its id, its label, its default); it is remembered per
- * browser under `hh-skip-<id>` and read with `store.skips[id]`. Adding one: a row here
+/** Options' skip switches: things to skip while developing (Matt, 199), not meant for the
+ * final game. One row a switch (its id, its label, its hover, its default); it is remembered
+ * per browser under `hh-skip-<id>` and read with `store.skips[id]`. Adding one: a row here
  * and the place that reads it. */
-export const DEV_SKIPS = [{ id: 'intro', label: 'Skip intro (a new game starts straight in play; the scene still replays from Story)', on: true }] as const;
+export const DEV_SKIPS = [
+  { id: 'intro', label: 'Skip intro', says: 'A new game starts straight in play; the scene still replays from Story.', on: true },
+] as const;
 export type DevSkip = (typeof DEV_SKIPS)[number]['id'];
 const skipKey = (id: DevSkip) => `hh-skip-${id}`;
 
@@ -135,7 +137,7 @@ export interface Store {
   storyPages: StoryPage[];
   /** "Hide popups for events you've already seen" (Options' checkbox; per browser). */
   hideSeenPopups: boolean;
-  /** Options' Misc switches (`DEV_SKIPS`; per browser). */
+  /** Options' skip switches (`DEV_SKIPS`; per browser). */
   skips: Record<DevSkip, boolean>;
   cheatsEnabled: boolean;
   /** Cheats' "All speeds" (Matt, 216): 50x and 200x without Accelerated Scheduling while
@@ -488,7 +490,7 @@ export function setHideSeenPopups(on: boolean): void {
   emit();
 }
 
-/** Options' Misc switches (remembered per browser). */
+/** Options' skip switches (remembered per browser). */
 export function setDevSkip(id: DevSkip, on: boolean): void {
   store.skips = { ...store.skips, [id]: on };
   storageSet(skipKey(id), on ? '1' : '0');
@@ -1209,15 +1211,6 @@ export function actAll(actions: Action[]): void {
   for (const a of actions) if (!act(a)) break;
 }
 
-/** While set, the clock stays paused: nothing resumes it (the space battle mock, 208: the
- * base is frozen while the battle plays). */
-let frozen = false;
-
-export function setFrozen(on: boolean): void {
-  frozen = on;
-  emit();
-}
-
 /** The calendar day the date lines show (null before the reveal). Behind a fall the screen
  * keeps the fallen timeline's last state, the tick before the arrival: it is dated by the
  * day the timeline ended (329; 322 read "2199, day 365" under "2200: the swarm arrives"). */
@@ -1227,16 +1220,11 @@ export function shownCalendarDay(s: Store): number | null {
   return s.fall && s.backdrop && s.view === s.backdrop ? s.fall.summary.end.days : t.day;
 }
 
-/** The clock is frozen (a takeover hides its Pause button then: nothing could resume). */
-export function isFrozen(): boolean {
-  return frozen;
-}
-
 export function setSpeed(want: Speed): void {
   // 50x and 200x wait for Accelerated Scheduling (the view's `fast_speeds`).
   const s = offeredSpeed(want, fastSpeeds(store.view));
   if (stoodDown) return;
-  if (s !== 0 && (pilotBusy() || frozen)) return;
+  if (s !== 0 && pilotBusy()) return;
   // Settle the ticks owed at the old speed first: they may end the run, and then the
   // summary holds the clock stopped.
   clock.wake();
@@ -1268,9 +1256,9 @@ function slowToOne(): void {
 }
 
 /** The player paused the game (357): speed 0 with nothing holding the clock (a modal, a
- * fall) and no freeze. The battle animations stand still then. */
+ * fall). The battle animations stand still then. */
 export function playerPaused(): boolean {
-  return store.speed === 0 && !held() && !frozen;
+  return store.speed === 0 && !held();
 }
 
 /** Pauses, or resumes at the last speed played (the space key). */
@@ -1702,7 +1690,7 @@ export function start(): void {
   playlog.log('session_start', sessionFields(how));
   checkpoint();
   sessionOpen = true;
-  // The saved debug checkpoints this build ships: the debug menu lists them once read.
+  // The saved debug checkpoints this build ships: Options' Cheats lists them once read.
   void loadIndex().then(emit);
   // Claims the career: a tab already playing it stands down (below, in that tab).
   save();

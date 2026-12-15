@@ -3194,18 +3194,6 @@ Nothing moved it the last day.
 
 No events this run yet.
 
-### `panels:options.saves.text` 6d3e925f
-
-The game saves itself in this browser every second and when you leave. Closing the page pauses it: there is no offline progress.
-
-### `panels:options.keys.text` 05bbcb86
-
-Keys: space pauses or resumes, 1 to 5 pick 1x to 200x.
-
-### `panels:options.dev_skips.text` 9ceefe9a
-
-Things to skip while developing.
-
 ### `panels:resource_help.energy.text` d412d882
 
 Your buildings and most of your commands run on energy. Batteries let you store more of it.

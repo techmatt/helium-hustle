@@ -41,7 +41,7 @@ The engine rules that bind every item are in [CLAUDE.md](../../CLAUDE.md), *Engi
   rules revision and config hash. An autosave from older rules is tried as it is, on the
   current config, and kept if the engine loads it; one that doesn't load is set aside (the
   last 3, exportable from Options), never deleted, and a new game starts with a one-line
-  notice. Named scenario starts in the debug menu double as sim starting states.
+  notice. Named scenario starts in the Developer section (`?dev`) double as sim starting states.
 - **Breaking changes.** No saves are live, so a rules change needs no caution: err on the side
   of breaking things, keep save handling minimal, and add no compatibility code for old saves
   (beyond the try-as-is above) until the game is more stable.

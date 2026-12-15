@@ -1,4 +1,4 @@
-//! Earth's production draw (236) and the battle mock's fleet from the two factors (209).
+//! Earth's production draw (236) and a fleet from the two factors (209, `build_fleet`).
 //!
 //! - **The draw.** Each new ship is drawn from the types open, type `t` with weight
 //!   `warships.draw.weight[t] / cost[t]`: cheap ships come more often than dear ones, and
@@ -9,9 +9,10 @@
 //!   (255) to build, drawing its cost over that time a day from the points made. No yard count: a keel is
 //!   laid whenever the points not yet drawn cover the next ship's day's draw, so more
 //!   production builds more ships at once. The game's production (`modules::scouts`) and
-//!   the mock's fleet run this one rule.
+//!   `build_fleet` run this one rule.
 //!
-//! The mock's fleet (`build_fleet`), a pure function of industry a day, combat strength,
+//! `build_fleet` (for `hh-sim battle`'s fleets and the tests; the page's space battle mock
+//! that also called it is gone, 372): a pure function of industry a day, combat strength,
 //! days of build-up, the unlocked ship types and a seed: industry `I` a day goes to the
 //! yards each day from day 1, and each ship joins the fleet the day it is finished.
 
@@ -22,7 +23,7 @@ use crate::fx::Fx;
 use crate::rng::Stream;
 use crate::state::Keel;
 
-/// The stream every production draw comes from (the game's, the mock's and the sweeps').
+/// The stream every production draw comes from (the game's, `build_fleet`'s and the sweeps').
 pub const WARSHIPS: &str = "warships";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

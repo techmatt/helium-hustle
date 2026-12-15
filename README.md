@@ -25,7 +25,7 @@ implemented: [docs/rules/](docs/rules/README.md).
 | `web/` | The browser UI ([web/README.md](web/README.md)). `web/src/engine.ts` mirrors hh-core's `View` by hand, and hh-sim reads view fields the page doesn't: grep both before dropping or renaming one. |
 | `configs/` | Game configs: modules, variants and every tunable number. `configs/sim/`: the simulator's data. |
 | `content/` | Game data, embedded in `hh-core` (`include_str!`: rebuild `hh-sim` after an edit, before a read); `prose.md` is `scripts/prose.py`'s export of every player-facing string. |
-| `scenarios/` | Named starting states for the sim and the web debug menu, embedded in `hh-core` ([docs/scenarios.md](docs/scenarios.md)). |
+| `scenarios/` | Named starting states for the sim and the web Developer section (`?dev`), embedded in `hh-core` ([docs/scenarios.md](docs/scenarios.md)). |
 | `experiments/` | Experiment specs; `results/<item>/` holds an item's write-up and working papers ([docs/experiments.md](docs/experiments.md)). |
 | `scripts/` | Python and node helpers; each one's usage is its `--help` or docstring. Named where they are used: below, CLAUDE.md and `docs/`. |
 | `docs/` | The rules (`rules/`, `rules-history.md`), Matt's rulings (`rulings.md`), the pacing relations ([scaffold.md](docs/scaffold.md), [scaffold-battle.md](docs/scaffold-battle.md), [scaffold-cortex.md](docs/scaffold-cortex.md)), the storyline for Acts 1-2 ([storyline.md](docs/storyline.md)), debug checkpoints ([checkpoints.md](docs/checkpoints.md)), the expert's strategies ([strategies.md](docs/strategies.md)), the design and the tools; start from [docs/rules/README.md](docs/rules/README.md) or [docs/rulings.md](docs/rulings.md). |

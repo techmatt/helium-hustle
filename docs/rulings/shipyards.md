@@ -13,8 +13,8 @@ built: [rules/production.md](../rules/production.md); the battle they feed:
   fund another, so more production builds more ships at once. The type drawn stays 236's.
   *(default, 250)* A bank of unspent production; a keel is laid while it covers the next
   ship's day's draw, and keels draw oldest first, so at most the newest is short and nothing
-  sits idle; ships under construction keep building between arrival waves; the mock builds
-  by the same rule.
+  sits idle; ships under construction keep building between arrival waves; `build_fleet`
+  (`hh-sim battle`'s fleets) builds by the same rule.
 - **Shipyard output (Matt, Dec 5; 255; [rules/production.md](../rules/production.md)).**
   Its own curve, X + Y × (years since 2100), by the calendar, so a given year's production is
   the same in every timeline; it no longer comes from Earth Tech track points. The alert level

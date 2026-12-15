@@ -1,7 +1,7 @@
 # Debug checkpoints
 
-Saved games the web debug menu loads instead of playing to them in the page (Matt,
-2026-12-01; 193; the ruling: [rulings/sim.md](rulings/sim.md), *Set current quest*). A debug
+Saved games Options' Cheats loads instead of playing to them in the page (Matt,
+2026-12-01; 193; the ruling: [rulings/sim-debug.md](rulings/sim-debug.md), *Set current quest*). A debug
 tool: no rule or content reads one.
 
 ## What they are
@@ -10,20 +10,28 @@ One career of the skilled player, the generalist (`agents::skilled`, committed t
 Nationalist: `vs::skilled_player`; Matt, 2026-12-03; 221), on one fixed seed, played
 natively, with a save written:
 
-- **as each Act 1 quest becomes current, and Act 2's first** (2.1 The Lunar Frontier, the
-  career's last moment: 234; file `<quest id>.json`): Debug's *Set current quest* loads it,
+- **as each Act 1 quest becomes current, and Act 2's first** (2.1 The Lunar Frontier, 234;
+  no later quest's, 372; file `<quest id>.json`): Cheats' *Set current quest* loads it,
   and qa's Act 2 phase starts from 2.1's. A quest with no checkpoint (the later ones) is
   still played live in the page (`gameAtQuest`, `web/src/autoplay.ts`).
 - **for each named checkpoint** in `configs/sim/checkpoints.json`: a moment in that same
   career (`when`: the first moment of run `run` or a later one, or with `project_unfunded`
   the first at which that project is open with nothing paid, or with `finishes` the first
   moment that project is open in the run that completes it, whichever run that is) and its
-  **overrides**, a list of cheat actions (`Action::Cheat`'s JSON) applied to the save. The
-  debug menu lists it under *Start from* (Cheats on). `telescope_run` ("Telescope run";
-  `run3_telescope` before 255, Matt's P1 ruling, [rulings/sim-players.md](rulings/sim-players.md))
-  is the first moment the Telescope is open in the run that finishes it (since 288 always
-  Act 1's one run: run 1; its day in `index.json`), holding what the runs before left (its funding so far
-  included: the Telescope is global), with the Telescope's four costs overridden.
+  **overrides**, a list of cheat actions (`Action::Cheat`'s JSON) applied to the save. Options
+  lists it under Cheats' *Start from*; a row with `"dev": true` is listed only behind the
+  developer switch (`?dev` in the page's URL, `web/src/dev.ts`). Matt's two (372):
+  - `act2_start` ("Act 2 start", `when: {run: 2}`): right after the Telescope retires Act 1,
+    at timeline 1's start (the same moment as 2.1's quest checkpoint).
+  - `act2_timeline4` ("Act 2 Timeline 4", `when: {timeline: 4}`): the first moment of
+    timeline 4, the career played on through three timelines by the same player (the strong
+    tier committed to the Nationalist is this spec, `agents::strong`); due only if no timeline
+    was won before it (the mothership never destroyed), so a seed where it was doesn't fit.
+    The career then runs ~55,000 ticks, and `make` ~20 s; this file is the big one (~1.5 MB).
+  - `telescope_run` ("Telescope run", dev only; `run3_telescope` before 255, Matt's P1 ruling,
+    [rulings/sim-players.md](rulings/sim-players.md); kept for `strategy read telescope_run`):
+    the first moment the Telescope is open in the run that finishes it (run 1), with its four
+    costs overridden.
 
 An override changes that one game only: it is a cheat in the game's own state and action
 list (`project_costs` sets `GameState::cost_overrides`, docs/rules/cheats.md), so
@@ -39,7 +47,7 @@ day, the player's spec and code (`player_code`), the overrides, the career's act
 cargo run --release -p hh-sim -- checkpoints make
 ```
 
-About a second; it rewrites every file and the index, and checks each file's actions replay
+About 20 seconds (the career to timeline 4); it rewrites every file and the index, and checks each file's actions replay
 to its state. It reports the career's first rank 5 (run and day). It fails (files still
 written) when the career no longer fits: the arc must complete (the main quest moves past
 Act 1) and every named checkpoint must come due. It names any file an earlier career left
@@ -48,7 +56,9 @@ plays seeds in turn and names the first that fits, to set as `seed` in
 `configs/sim/checkpoints.json`.
 
 **Rebuilt automatically (Matt, 2026-12-03; 221).** One made on another rules revision,
-config, player spec or player code is *stale* (`checkpoints::stale`). The player code (273,
+config, player spec or player code is *stale* (`checkpoints::stale`), and so are all when the
+spec's seed moves or a named row is missing from the index or its `dev` flipped (372; another
+`when` alone is not noticed: regenerate by hand). The player code (273,
 `player_code` in each file and the index) is a hash over the sources compiled in that decide
 the generalist's play (`checkpoints::PLAYER_SOURCES`: the generalist and its tables, the
 agents' seat and helpers, `agents/buy.rs`, the builder's research list, the planner's
@@ -57,13 +67,13 @@ too, reads stale. The full lane (`cargo test-all`, the
 slow test `stale_checkpoints_are_rebuilt`) rebuilds stale ones into the tree, to commit with
 the change that moved them, under a file lock (`checkpoints::current`) that a test reading
 them takes too, so one running beside the rebuild waits for it (229). `make` plays the
-player built into the binary: rebuild `hh-sim` after editing it. As a backstop the debug menu marks one from another revision,
+player built into the binary: rebuild `hh-sim` after editing it. As a backstop Start from and Set current quest mark one from another revision,
 and still loads it when the engine can read its state (it plays on under today's rules but
 keeps the config in its state, and its log no longer replays from the seed); `python
 scripts/warning_checks.py` reports ones made on another rules revision (kind
 `checkpoints`).
 
-**Adding one.** A row in `named` (id, name, `when`, `overrides`), then regenerate. A new
+**Adding one.** A row in `named` (id, name, `when`, `overrides`, optional `dev`), then regenerate. A new
 kind of moment is a field on `When` in `crates/hh-sim/src/checkpoints.rs`; a new kind of
 override is a `Cheat`.
 

@@ -1581,31 +1581,9 @@ export const engine = {
    * its actions for the page to apply and the ticks to its next look. Free it when done. */
   autoplayer: (state: string, params: AutoplayParams): wasm.Autoplayer => new wasm.Autoplayer(state, params.player, params.ideology),
   autoplayerInfo: (): AutoplayerInfo => JSON.parse(wasm.autoplayer_info()),
-  /** The space battle (209, hh-core's `battle`): the fleet the two factors build. */
-  battleFleet: (config: string, input: BattleFleetInput): BattleFleet => JSON.parse(wasm.battle_fleet(config, JSON.stringify(input))),
-  /** A battle the view steps a tick at a time. Free it when done. */
+  /** A space battle (209, hh-core's `battle`) the view steps a tick at a time. Free it when done. */
   battleSession: (config: string, start: BattleStart): wasm.BattleSession => new wasm.BattleSession(config, JSON.stringify(start)),
 };
-
-/** `hh_core::battle::fleet::FleetInput`. */
-export interface BattleFleetInput {
-  industry: Fx;
-  combat_strength: Fx;
-  days: number;
-  unlocked: string[];
-  /** The production draw's seed. */
-  seed: number;
-}
-
-/** `hh_core::battle::fleet::Fleet`. */
-export interface BattleFleet {
-  combat_strength: Fx;
-  ships: { ship: string; day: number }[];
-  /** Ships still under construction on the last day (250). */
-  building: Keel[];
-  points: Fx;
-  spent: Fx;
-}
 
 /** `hh_core::battle::BattleStart`. */
 export interface BattleStart {
@@ -1613,10 +1591,10 @@ export interface BattleStart {
   /** Each ship's hull at the start (232: a hurt ship); absent or empty: all whole. */
   hull?: Fx[];
   combat_strength: Fx;
-  /** The swarm's strength from its intel (225; 1 in the mock). */
+  /** The swarm's strength from its intel (225). */
   swarm_strength: Fx;
   seed: number;
-  /** The one wave it plays (232, an arrival wave), 1-based; absent or 0: every wave in turn (the mock). */
+  /** The one wave it plays (232, an arrival wave), 1-based; absent or 0: every wave in turn. */
   wave?: number;
   /** Units the swarm's intel adds to the wave (232). */
   extra?: { unit: string; count: number }[];

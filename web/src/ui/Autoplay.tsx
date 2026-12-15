@@ -2,7 +2,7 @@
 // On/Off and Click through (219, off by default: presses on through the screens that hold the
 // clock). In Options (249), its settings: one select per parameter the engine lists
 // (`autoplayer_info`), so a new parameter needs no code here; and the named checkpoints Off
-// saves.
+// saves (listed only in the Developer section, behind `?dev`: 372).
 
 import { useState } from 'preact/hooks';
 import { engine } from '../engine';
@@ -19,7 +19,7 @@ const CLICK_TIP =
 const TIP =
   'Autoplayer: a sim player plays this game live, at the speed set, until switched off; ' +
   'it waits while a popup, the run summary or a fall is open, unless Click through is on. It writes its own programs into the ' +
-  'loadouts, so yours there get overwritten, and sets how many of each building run. Off saves a named checkpoint (Options, Checkpoints).';
+  'loadouts, so yours there get overwritten, and sets how many of each building run. Its Player and Ideology are in Options, Cheats.';
 
 let info: ReturnType<typeof engine.autoplayerInfo> | null = null;
 
@@ -44,14 +44,14 @@ export function AutoplayBar({ s }: { s: Store }) {
   );
 }
 
-/** Options' Autoplayer settings (249: moved off the bottom bar, which keeps On/Off and Click
- * through): one select per parameter the engine lists (Player, Ideology). */
+/** The autoplayer's settings in Options' Cheats (249: moved off the bottom bar, which keeps
+ * On/Off and Click through; 372: under Cheats): one select per parameter the engine lists
+ * (Player, Ideology); a change applies at once while it plays. */
 export function AutoplaySettings({ s }: { s: Store }) {
   info ??= engine.autoplayerInfo();
   void s.version;
   return (
     <div class="autoplay-settings" data-testid="autoplay-settings">
-      <p class="muted small">On/Off and Click through are on the bottom bar. A change here applies at once while it plays.</p>
       <p>
         {info.params.map((p) => (
           <label key={p.id} {...tip(p.label)} class="opt-row">

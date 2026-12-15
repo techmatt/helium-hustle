@@ -1797,22 +1797,19 @@ async function pass(seed, width, theme, others = []) {
       await capture(`late-${id}`);
     }
     await cardProbe('late');
-    // The other theme from the debug menu: the late screens again in it.
+    // The other theme from Options: the late screens again in it.
     const other = theme === 'dark' ? 'light' : 'dark';
     await panel('options');
-    if (!(await exists('#debug-theme'))) await click('[data-testid="debug"] .fold-head', 'debug fold');
-    await click(`#debug-theme [data-theme-pick="${other}"]`, `theme ${other}`);
+    await click(`#theme [data-theme-pick="${other}"]`, `theme ${other}`);
     for (const id of ['buildings', 'commands', 'launch_pads', 'research', 'projects', 'ideologies', 'stats']) {
       if (!(await exists(`.nav-tile[data-nav="${id}"]`))) continue;
       await panel(id);
       await capture(`other-theme-${other}-${id}`);
     }
     await panel('options');
-    if (!(await exists('#debug-theme'))) await click('[data-testid="debug"] .fold-head', 'debug fold');
-    await click(`#debug-theme [data-theme-pick="${theme}"]`, `theme ${theme}`);
+    await click(`#theme [data-theme-pick="${theme}"]`, `theme ${theme}`);
     // A forced retirement at 10x: boredom set just under its cap, the clock run.
     await panel('options');
-    if (!(await exists('#cheats-toggle'))) await click('[data-testid="debug"] .fold-head', 'debug fold');
     // At the cap the Resources row shows ("229 / 1,200"; a tunable), not just under it: a
     // career with Cheat Fountains loses boredom by the day and would never get there.
     const boredomCap = await evaluate(`Number((document.querySelector('[data-res="boredom"]')?.closest('tr')?.textContent.match(/\\/\\s*([\\d,]+)/)?.[1] ?? '1000').replace(/,/g, ''))`);
@@ -1861,6 +1858,7 @@ async function pass(seed, width, theme, others = []) {
     if (saveKb > 2048) note('memory', `the save is ${Math.round(saveKb)} KB`);
     // The play log on disk replays to the logged fingerprint (`hh-sim playlog`).
     await panel('options');
+    if (!(await exists('[data-testid="playlog-status"]'))) await click('[data-testid="debug"] .fold-head', 'debug fold');
     const career = await evaluate(`document.querySelector('[data-testid="playlog-status"]')?.dataset.career ?? ''`);
     const logDir = await evaluate(`fetch('/__playlog?career=' + encodeURIComponent(${q(career)})).then((r) => r.ok ? r.json() : {}).then((j) => j.dir ?? '').catch(() => '')`);
     const exe = process.platform === 'win32' ? '.exe' : '';

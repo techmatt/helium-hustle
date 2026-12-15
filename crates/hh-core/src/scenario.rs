@@ -1,5 +1,5 @@
 //! Scenarios: named starting states laid over a new game, for the sim
-//! (`hh-sim run --scenario NAME`) and the web debug menu. The embedded ones
+//! (`hh-sim run --scenario NAME`) and the web Developer section (`?dev`). The embedded ones
 //! live in `scenarios/` (one file each, listed in `FILES`); any file in the
 //! same format loads with [`Scenario::from_json`].
 //!
@@ -24,7 +24,7 @@ use crate::fx::Fx;
 use crate::state::{Adversary, Entry, GameState, Holding};
 
 const FILES: &[(&str, &str)] = &[
-    // First: the debug menu's default pick.
+    // First: the Developer section's default pick.
     ("everything.json", include_str!("../../../scenarios/everything.json")),
     ("rich.json", include_str!("../../../scenarios/rich.json")),
     ("at_cap.json", include_str!("../../../scenarios/at_cap.json")),

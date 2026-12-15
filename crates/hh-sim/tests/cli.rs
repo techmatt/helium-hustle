@@ -1162,7 +1162,7 @@ fn vs_human_skilled_reads_an_older_record_and_today_replays_best_effort() {
 /// or the player move (Matt, 2026-12-03): stale ones are written into the tree here, to be
 /// committed with the change; the stale-checkpoint warning is the backstop.
 #[test]
-#[ignore = "slow lane: rebuilds stale debug checkpoints (one generalist career, seconds)"]
+#[ignore = "slow lane: rebuilds stale debug checkpoints (one generalist career to timeline 4, ~20 s)"]
 fn stale_checkpoints_are_rebuilt() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
     // Under the lock a checkpoint-reading test takes too (`checkpoints::current`).

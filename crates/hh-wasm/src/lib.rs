@@ -533,15 +533,6 @@ fn parse<T: serde::de::DeserializeOwned>(json: &str, what: &str) -> Result<T, Js
     serde_json::from_str(json).map_err(|e| err(format!("bad {what} JSON: {e}")))
 }
 
-/// The fleet the two factors build (`hh_core::battle::fleet::build_fleet`): `input_json`
-/// is a `FleetInput`; returns the `Fleet` (each ship with the day it joins).
-#[wasm_bindgen]
-pub fn battle_fleet(config_json: &str, input_json: &str) -> Result<String, JsValue> {
-    let r = battle_rules(config_json)?;
-    let input = parse(input_json, "fleet input")?;
-    hh_core::battle::fleet::build_fleet(&r.cfg, &input).map(|f| to_json(&f)).map_err(err)
-}
-
 /// A whole battle (`hh_core::battle::play`): `start_json` is a `BattleStart` (its seed a
 /// number); returns the `BattleResult`.
 #[wasm_bindgen]

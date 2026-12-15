@@ -121,8 +121,8 @@ alert level and warship output in `modules/scouts.rs` and `scouts/production.rs`
 threats and costs in `configs/battle.json` read by `battle/config.rs`
 ([rules/arrival.md](rules/arrival.md)).
 **Who plays the tick battle** (`battle/`): the game, one battle per arrival wave
-(`modules::arrival`); the page replays it, and the mock plays its own (hh-wasm
-`battle_*`); `hh-sim battle arrival` (the game's rules). From
+(`modules::arrival`); the page replays it (hh-wasm `BattleSession`);
+`hh-sim battle arrival` (the game's rules). From
 64 units a tick's targets, pair partners and nearest foes come from a grid of nearby cells
 (`battle/grid.rs`, 262), not a scan of every unit; the test `the_grid_plays_as_the_scan`
 holds the two tick for tick.

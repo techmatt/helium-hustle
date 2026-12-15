@@ -8,7 +8,7 @@ findings list before a hunt, and never re-report an item on it.
 |---|---|
 | Sell All's native `confirm()` lets game time run while it is open, then plays it before the sells | The clock catches up on wall time by design (as for a background tab); the sells land between the right ticks and a run that ended is refused with a notice |
 | Opening the Cortex takes one 300-400 ms frame (the whole wheel), closing it 570-630 ms under qa's load (122, the mock; 223's real view not re-measured) | Once an open; qa's `cortexProbe` reads it uncounted |
-| Starting a debug scenario takes a 0.3-1.3 s frame | Debug menu only: a new game built and its first view drawn |
+| Starting a debug scenario takes a 0.3-1.3 s frame | Developer section only: a new game built and its first view drawn |
 | The autopilot's Everything from scenario story_acts never reaches the ending | Debug only: a display scenario whose quests are marked done with no game behind them |
 | The first panel opened after Story takes a 100-160 ms frame (likely the act bands' decoding) | Once a visit, under the 250 ms bar on a quiet box; `<img decoding="async">` bands if it grows |
 | The debug autopilot's *Everything* ends on a 1.3-1.4 s frame (~28,000 days in ~12 s) | Debug only: its last chunk and the ending drawn at once |

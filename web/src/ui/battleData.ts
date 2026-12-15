@@ -1,7 +1,7 @@
-// The space battle mock's data (209): the battle config (configs/battle.json, the engine's,
-// read here for names and drawing only), the unit types in the engine's order, how each is
-// drawn, and the build-up's placeholders. No rules: fleets, battles and results come from
-// hh-core through wasm (engine.ts). Spec: docs/ui/battle.md.
+// The space battle's data (209): the battle config (configs/battle.json, the engine's, read
+// here for names and drawing only), the unit types in the engine's order and how each is
+// drawn. No rules: battles and results come from hh-core through wasm (engine.ts).
+// Spec: docs/ui/battle.md.
 
 import battleConfigText from '../../../configs/battle.json?raw';
 
@@ -17,10 +17,9 @@ type ConfigView = {
   ships: ShipRow[];
   enemies: EnemyRow[];
   waves: { list: { entries: number; units: { unit: string; count: number }[] }[] };
-  warships: { start: string[]; build_days: Record<string, number> };
 };
 
-export const battleConfig: ConfigView = JSON.parse(battleConfigText);
+const battleConfig: ConfigView = JSON.parse(battleConfigText);
 
 /** A unit type as the view draws it, indexed as the engine's `Rules::defs` (ships, then the enemy's). */
 export type Def = {
@@ -70,12 +69,6 @@ export const DEFS: Def[] = [
 ];
 
 export const SHIP_IDS: string[] = battleConfig.ships.map((s) => s.id);
-/** The mock's unlock presets (236: production draws from whatever is unlocked): the start's
- * types, or every type. */
-export const UNLOCKS: { name: string; types: string[] }[] = [
-  { name: 'start', types: battleConfig.warships.start },
-  { name: 'all', types: SHIP_IDS },
-];
 export const defIndex = (id: string): number => DEFS.findIndex((d) => d.id === id);
 export const TICKS_PER_SECOND = battleConfig.ticks_per_second;
 export const FIELD = Object.fromEntries(Object.entries(battleConfig.field).map(([k, v]) => [k, Number(v)])) as Record<string, number>;
@@ -101,18 +94,3 @@ export const LOOK: Record<string, { color: string; trim: string; size: number }>
   scout: { color: '#ffb03d', trim: '#fff0c8', size: 10 },
   surveyor: { color: '#e06a3a', trim: '#ffd8b8', size: 16 },
 };
-
-/** The build-up's placeholders (Integration, docs/ui/battle.md): the arrival's year (about
- * 2200, docs/storyline.md), and a year's days (the game's `days_per_year`). */
-export const ARRIVAL_YEAR = 2200;
-export const DAYS_PER_YEAR = 365;
-
-/** The mock's presets: an early fleet that falls, an Act 2 fleet that wins, an end game. Their
- * industry is 239's ×2.4 over the earlier presets (ship costs scaled with 239's ships). */
-export type BuildUp = { industry: number; combatStrength: number; opening: number; unlocked: string[]; seed: number };
-const unlockTypes = (name: string): string[] => UNLOCKS.find((s) => s.name === name)?.types ?? [];
-export const PRESETS: { id: string; label: string; start: Omit<BuildUp, 'seed'> }[] = [
-  { id: 'early', label: 'Early fleet', start: { industry: 3.6, combatStrength: 1, opening: 2170, unlocked: unlockTypes('start') } },
-  { id: 'act2', label: 'Act 2 fleet', start: { industry: 25.2, combatStrength: 1, opening: 2170, unlocked: unlockTypes('all') } },
-  { id: 'end', label: 'End game', start: { industry: 72, combatStrength: 1.5, opening: 2160, unlocked: unlockTypes('all') } },
-];

@@ -3,7 +3,8 @@
 The client's checks: the e2e browser check, the unit checks and the QA checker. Building
 and serving the page: [README.md](README.md). e2e and qa share the DevTools harness
 `scripts/cdp.mjs`, whose `driver()` holds the page helpers both use (`panel`, a panel or a
-takeover by `TAKEOVER_TILES`; `runOnly`, `pickCommand`, the debug menu): a UI change a helper
+takeover by `TAKEOVER_TILES`; `runOnly`, `pickCommand`, `debugMenu`: Options' Developer
+section, drawn only behind `?dev`, which `pageUrl` adds to `HH_URL`; 372): a UI change a helper
 reads is fixed there once. **Cheats are on by default** (289) and own every programming
 unlock from day 0 (293): a check of those unlocks calls the driver's `setCheats(false)`
 before starting its game.
@@ -52,7 +53,7 @@ into Act 2 (as the driver's `toAct2` does from an Act 1 checkpoint).
 11. Story and Achievements (`storyView`), played by the autopilot to Friends in High Places (`qa_voice`).
 
 Any uncaught page error fails the run. Run it against `vite preview` (CLAUDE.md).
-`panel()` closes the debug menu; `grant()` and the other cheats go through `window.hhDebug`
+`panel()` closes the Developer section; `grant()` and the other cheats go through `window.hhDebug`
 and need no menu open.
 In Act 2, `#day` shows the calendar date ("2134, day 40"; also
 `[data-testid="calendar-year"]`). A run that ends during a jump retires into a gap of
@@ -83,7 +84,7 @@ A story modal refuses every action and speed until read: `readStory()` reads one
   `[data-testid="mode-text"]`, Escape closes it. One-offs fire only under real play (the
   autopilot plays past popups): 112's `check_prop.mjs` takes two autopilot quest steps, then
   launches by hand with grants and 4-day jumps. What each scenario reaches is its
-  `description` in `scenarios/<name>.json` (the debug menu's hover). Cheat grants clamp at
+  `description` in `scenarios/<name>.json` (the Developer section's hover). Cheat grants clamp at
   the resource's cap (boredom at its cap), so a stock above cap needs a cap building first
   (it then stays over when the cap falls: over-cap stock, docs/rules/economy.md).
   A popup holds the clock, so a check reads it away (`autoStory`) before timing days.

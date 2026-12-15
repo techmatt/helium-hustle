@@ -85,8 +85,8 @@ Three columns, a status bar:
   dot, shows once quest 2.2 Artificial Cognition is done), Earth Tech (`EarthTechView.tsx`, its nav tile), the
   Timeline (`TimelineView.tsx`, its nav tile), the Space screen (`SpaceView.tsx`, its nav
   tile; arrival waves in `ArrivalBattle.tsx`; both drawn as flocks by `ui/flock/`: `world.ts`
-  the picture, `wave.ts` a wave's replay, `space.ts` the field's fleet), the battle mock (`BattleView.tsx`, from
-  Cheats; pauses the game) and
+  the picture, `wave.ts` a wave's replay, `space.ts` the field's fleet; the readouts
+  `BattleView.tsx`) and
   **Programs** (`Programs.tsx`):
   Text (`TextEditor.tsx`) and Blocks, the gutter (`Gutter.tsx`) and All instructions
   (`Instructions.tsx`: one entry per shape, the filter in `instructionRows.ts`, the hover
@@ -112,7 +112,7 @@ hovered or opened.
 
 ## Theme
 
-Earthrise, light (the default) or dark, picked in Options or the debug menu,
+Earthrise, light (the default) or dark, picked in Options,
 remembered in `localStorage` `hh.theme` (`index.html` applies it before the first paint).
 The two share markup, layout and art; only the color tokens atop `src/style.css` differ,
 so switching moves nothing (e2e-checked). Chips (resources, axes, adversaries) keep their true
@@ -144,21 +144,28 @@ keep its box.
   discarded with a notice.
 - **One tab at a time:** a page claims the save when it loads; a tab already playing it
   sees the change (`storage` event), stops and says to reload.
-- **Debug menu** (Options → Debug): the theme, a scenario (`scenarios/`) or a new game from
-  a seed; *Check replay* replays the record in wasm and compares fingerprints; the debug info line
-  (`#debug-info`). **Cheats** (on by default for now, 289; `hh.cheats` '0' switches them off):
-  the Earth Tech and Ideologies views' reveal of what's hidden (display only), **Set current quest** (docs/rulings/sim.md), the mock views,
-  the space battle, the checkpoints, the autoplayer (the **cheat building**, hh-core `cheat.rs`, has no
-  card since 337: scripts take it through `window.hhDebug.cheat`). Engine actions:
+- **Options** (372, Matt: only what he asked for or needs for play): the theme, Hide popups
+  for events you've seen, Skip intro, Start a new career; then **Cheats** (on by default for
+  now, 289; `hh.cheats` '0' switches them off): with it on, **Start from** (Act 2 start, Act 2
+  Timeline 4: docs/checkpoints.md), **Set current quest** (docs/rulings/sim-debug.md), All
+  speeds, Play scene and the autoplayer's Player and Ideology, plus the Earth Tech and
+  Ideologies views' reveal of what's hidden (display only).
+- **Developer section** (behind the developer switch: `?dev` in the URL, `src/dev.ts`; the
+  browser scripts' `pageUrl` adds it): a scenario (`scenarios/`) or a new game from a seed;
+  *Check replay* replays the record in wasm and compares fingerprints; the debug info line
+  (`#debug-info`); the play log's line; saves set aside; and with Cheats on the debug
+  timeline (+40 warships, To the arrival), Insight grants, the autoplayer's saved checkpoints
+  and the developer-only Start from (Telescope run). The **cheat building** (hh-core
+  `cheat.rs`) has no card since 337: scripts take it through `window.hhDebug.cheat`. Cheats are engine actions:
   replay stays exact; any cheat marks the save cheated (debug info only), the autopilot
   ACCELERATED too. Grant, set boredom, complete research, jump ahead and the autopilot
   ([simulator-measuring.md](../docs/simulator-measuring.md#accelerators)) have no controls (213): scripts use
   `window.hhDebug` (`src/debugHook.ts`, wrapped by `cdp.mjs`'s `driver`).
-- **The autoplayer** (docs/rulings/sim.md; `hh_sim::live`, wasm `Autoplayer`): Options'
-  Autoplayer section has a select per `autoplayer_info` parameter. `runTicks` stops at its
+- **The autoplayer** (docs/rulings/sim-debug.md; `hh_sim::live`, wasm `Autoplayer`): Options'
+  Cheats has a select per `autoplayer_info` parameter. `runTicks` stops at its
   looks, applying its actions by `applyNow` (`act`'s path); a modal holding the clock holds
-  it too, unless Click through. **Off saves a named checkpoint** (the 10 newest in
-  `hh.checkpoints`, under Cheats with Load and Delete): Load closes the career's log and
+  it too, unless Click through. **Off saves a named checkpoint** behind `?dev` only (the 10 newest in
+  `hh.checkpoints`, in the Developer section with Load and Delete): Load closes the career's log and
   reloads the page to it under a new log, header `human_from_tick`. It and the autopilot
   never play at once.
 

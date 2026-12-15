@@ -1,7 +1,10 @@
-// Options: the career, keyboard help, and the debug menu (scenario starts, replay check,
-// and the cheats, on by default for now: Matt, 289). Cheats are engine actions, so replay
-// stays exact; switched on, the Earth Tech and Ideologies views also show what a player
-// sees as "??" (display only, nothing marked cheated).
+// Options (372, Matt: only what he asked for or needs for play): the options (theme, seen
+// popups, Skip intro, a new career) and Cheats (the switch; with it on, Start from, Set
+// current quest, All speeds, Play scene and the autoplayer's Player and Ideology). Cheats
+// are engine actions, so replay stays exact; switched on, the Earth Tech and Ideologies
+// views also show what a player sees as "??" (display only, nothing marked cheated). The
+// executors' tools (scenarios, seed, replay check, debug cheats, saved checkpoints) sit in
+// the Developer section, drawn only behind the developer switch (`?dev`, src/dev.ts).
 
 import { Fragment } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
@@ -29,26 +32,24 @@ import {
   stopAutopilot,
   type Store,
 } from '../store';
-import { PanelLine, Section } from './common';
-import { openBattle } from './views';
+import { Section } from './common';
 import { AutoplaySettings, Checkpoints } from './Autoplay';
 import { downloadText, listAside, MAX_ASIDE } from '../save';
 import { overrideText, savedCheckpoints, type SavedCheckpoint } from '../checkpoints';
 import { tip } from './helpText';
+import { DEV } from '../dev';
+
+const CHEATS_TIP =
+  'Cheats: a cheat marks the game as cheated permanently. While on, Earth Tech and Ideologies show what is hidden (that marks nothing).';
+const FAST_TIP = '50x and 200x without Accelerated Scheduling (a display switch, nothing in the replay).';
 
 export function Options({ s }: { s: Store }) {
   const [confirm, setConfirm] = useState(false);
   return (
     <div class="panel" data-panel="options">
       <h2>Options</h2>
-      <Section title="Game">
-        <p>
-          <PanelLine id="options.saves" />
-        </p>
-        <p class="muted small">
-          <PanelLine id="options.keys" />
-        </p>
-        <ThemePick id="theme" />
+      <div class="options-main" data-testid="options-main">
+        <ThemePick />
         <p>
           <label>
             <input
@@ -60,13 +61,19 @@ export function Options({ s }: { s: Store }) {
             Hide popups for events you've already seen
           </label>
         </p>
-        <p class="small" data-testid="playlog-status" data-career={playlog.currentCareer() ?? ''}>
-          {playlog.status === 'off'
-            ? 'Play log: not recording (no log server; play through npm run dev).'
-            : playlog.status === 'failed'
-            ? `Play log: NOT recording: the log server refused it (${playlog.lastError}).`
-            : `Play log: recording this career to ${playlog.logDir || 'the dev server'}${playlog.currentCareer() ? ` as ${playlog.currentCareer()}.jsonl` : ''}.`}
-        </p>
+        {DEV_SKIPS.map((k) => (
+          <p key={k.id}>
+            <label {...tip(k.says)}>
+              <input
+                type="checkbox"
+                data-testid={`skip-${k.id}`}
+                checked={s.skips[k.id]}
+                onChange={(ev) => setDevSkip(k.id, (ev.target as HTMLInputElement).checked)}
+              />{' '}
+              {k.label}
+            </label>
+          </p>
+        ))}
         {!confirm ? (
           <button type="button" onClick={() => setConfirm(true)}>
             Start a new career…
@@ -89,42 +96,43 @@ export function Options({ s }: { s: Store }) {
             </button>
           </div>
         )}
-      </Section>
-      <Section title="Misc" testid="misc">
-        <p class="muted small">
-          <PanelLine id="options.dev_skips" />
-        </p>
-        {DEV_SKIPS.map((k) => (
-          <p key={k.id}>
-            <label>
-              <input
-                type="checkbox"
-                data-testid={`skip-${k.id}`}
-                checked={s.skips[k.id]}
-                onChange={(ev) => setDevSkip(k.id, (ev.target as HTMLInputElement).checked)}
-              />{' '}
-              {k.label}
+      </div>
+      <Section title="Cheats" testid="cheats-section">
+        <label class="opt-row" {...tip(CHEATS_TIP)}>
+          <input
+            type="checkbox"
+            id="cheats-toggle"
+            checked={s.cheatsEnabled}
+            onChange={(e) => setCheatsEnabled((e.target as HTMLInputElement).checked)}
+          />{' '}
+          Cheats
+        </label>
+        {s.cheatsEnabled && (
+          <div class="cheats" data-testid="cheats">
+            <SetQuest names={s.view.names} />
+            <label class="opt-row" {...tip(FAST_TIP)}>
+              <input type="checkbox" id="fast-cheat" checked={s.fastCheat} onChange={(e) => setFastCheat((e.target as HTMLInputElement).checked)} /> All
+              speeds
             </label>
-          </p>
-        ))}
+            <PlayScene />
+            {/* The autoplayer's Player and Ideology (249); On/Off and Click through are on the bottom bar. */}
+            <div data-testid="autoplayer">
+              <AutoplaySettings s={s} />
+            </div>
+          </div>
+        )}
       </Section>
-      <Debug s={s} />
-      {/* The autoplayer's settings (249), with cheats on as its bottom-bar toggle. */}
-      {s.cheatsEnabled && (
-        <Section title="Autoplayer" testid="autoplayer">
-          <AutoplaySettings s={s} />
-        </Section>
-      )}
+      {DEV && <Developer s={s} />}
     </div>
   );
 }
 
-/** Light or dark, remembered in this browser. In Options and again in the debug menu. */
-function ThemePick({ id }: { id: string }) {
+/** Light or dark, remembered in this browser. */
+function ThemePick() {
   const [t, setT] = useState<Theme>(theme());
   useEffect(() => onTheme(() => setT(theme())), []);
   return (
-    <p class="theme-pick" role="group" aria-label="Theme" id={id}>
+    <p class="theme-pick" role="group" aria-label="Theme" id="theme">
       <span>Theme</span>
       {(['light', 'dark'] as const).map((x) => (
         <button type="button" key={x} data-theme-pick={x} aria-pressed={t === x} onClick={() => setTheme(x)}>
@@ -135,7 +143,10 @@ function ThemePick({ id }: { id: string }) {
   );
 }
 
-function Debug({ s }: { s: Store }) {
+/** The executors' tools (372: behind `?dev`, never in Matt's sight): scenarios, a seed's new
+ * game, the replay check, the engine line, saves set aside, the play log's line, and with
+ * Cheats on the debug cheats and the autoplayer's saved checkpoints. */
+function Developer({ s }: { s: Store }) {
   const v = s.view;
   const scenarios = engine.scenarios();
   const [scenario, setScenario] = useState(scenarios[0]?.name ?? '');
@@ -150,8 +161,7 @@ function Debug({ s }: { s: Store }) {
     }
   };
   return (
-    <Section title="Debug" open={false} testid="debug">
-      <ThemePick id="debug-theme" />
+    <Section title="Developer" open={false} testid="debug">
       <p>
         <label>
           Scenario{' '}
@@ -184,31 +194,16 @@ function Debug({ s }: { s: Store }) {
         {v.cheated ? ' · CHEATED' : ''}
         {v.accelerated ? ' · ACCELERATED' : ''}
       </p>
+      <p class="small" data-testid="playlog-status" data-career={playlog.currentCareer() ?? ''}>
+        {playlog.status === 'off'
+          ? 'Play log: not recording (no log server; play through npm run dev).'
+          : playlog.status === 'failed'
+          ? `Play log: NOT recording: the log server refused it (${playlog.lastError}).`
+          : `Play log: recording this career to ${playlog.logDir || 'the dev server'}${playlog.currentCareer() ? ` as ${playlog.currentCareer()}.jsonl` : ''}.`}
+      </p>
       <AsideSaves />
-      <label>
-        <input
-          type="checkbox"
-          id="cheats-toggle"
-          checked={s.cheatsEnabled}
-          onChange={(e) => setCheatsEnabled((e.target as HTMLInputElement).checked)}
-        />{' '}
-        Cheats (on by default for now; a cheat marks the game as cheated permanently; Earth Tech and Ideologies show what's hidden, which marks
-        nothing)
-      </label>
       {s.cheatsEnabled && (
-        <div class="cheats" data-testid="cheats">
-          <SetQuest names={s.view.names} />
-          <label class="opt-row">
-            <input type="checkbox" id="fast-cheat" checked={s.fastCheat} onChange={(e) => setFastCheat((e.target as HTMLInputElement).checked)} /> All
-            speeds: 50x and 200x without Accelerated Scheduling (on by default; a display switch, nothing in the replay)
-          </label>
-          <p class="mock-views-option">
-            <button type="button" id="open-battle" onClick={openBattle}>
-              Space battle
-            </button>{' '}
-            <span class="draft-tag">MOCK</span>{' '}
-            <span class="muted small">The Act 2 battle on a placeholder model, wired into nothing. The game pauses while it is open.</span>
-          </p>
+        <div class="cheats" data-testid="dev-cheats">
           <p data-testid="debug-timeline">
             Debug timeline:{' '}
             <button type="button" id="cheat-warships" onClick={() => act({ type: 'cheat', cheat: { kind: 'warships', count: 40 } })}>
@@ -221,7 +216,6 @@ function Debug({ s }: { s: Store }) {
               Warships of every type at full hull; the calendar to the arrival's eve (232). Needs a timeline.
             </span>
           </p>
-          {/* 360: moved here from the Cortex's bar, beside the other cheats. */}
           {s.view.cortex && (
             <p data-testid="cheat-insight">
               Insight:{' '}
@@ -235,7 +229,6 @@ function Debug({ s }: { s: Store }) {
               <span class="muted small">Grants Insight (the Cortex open).</span>
             </p>
           )}
-          <PlayScene />
           <Checkpoints />
         </div>
       )}
@@ -272,7 +265,7 @@ function PlayScene() {
   if (beats.length === 0) return null;
   return (
     <p>
-      <label>
+      <label {...tip("Story's big beats, whatever their trigger. A played one shows in Story's Scenes.")}>
         Play scene{' '}
         <select
           id="play-scene"
@@ -291,13 +284,16 @@ function PlayScene() {
             </option>
           ))}
         </select>
-      </label>{' '}
-      <span class="muted small">Story's big beats, whatever their trigger. A played one shows in Story's Scenes.</span>
+      </label>
     </p>
   );
 }
 
-/** Set current quest (Matt, 173): every main quest in chain order; picking one starts a new
+const QUEST_TIP =
+  "A quest marked checkpoint loads the skilled player's saved game at its start. Any other: a new career the skilled player plays to it in the page, then any quest it can't reach is forced complete.";
+
+/** Start from (372: Act 2 start, Act 2 Timeline 4; a developer's one only behind `?dev`) and
+ * Set current quest (Matt, 173): every main quest in chain order; picking one starts a new
  * career played on to it (store.ts `setCurrentQuest`), its progress in the autopilot's line. */
 function SetQuest({ names }: { names: Record<string, string> }) {
   const chain = engine.autopilotInfo().chain;
@@ -309,65 +305,64 @@ function SetQuest({ names }: { names: Record<string, string> }) {
     const c = saved.find((x) => !x.named && x.quest === quest);
     return c ? ` · checkpoint${stale(c)}` : '';
   };
-  const named = saved.filter((c) => c.named);
+  const named = saved.filter((c) => c.named && (DEV || !c.dev));
   return (
     <>
-    {named.length > 0 && (
-      <p data-testid="saved-checkpoints">
-        Start from{' '}
-        {named.map((c) => (
-          <button
-            key={c.id}
-            class="saved-checkpoint"
-            data-checkpoint={c.id}
-            disabled={pilotStatus.running}
-            {...tip(`Run ${c.run}, day ${c.day}, seed ${c.seed}, made on rules revision ${c.rules_revision}. ${c.overrides.map((o) => overrideText(o, names)).join('; ')}`)}
-            onClick={() => loadSavedCheckpoint(c)}
-          >
-            {c.name}
-            {stale(c)}
-          </button>
-        ))}{' '}
-        <span class="muted small">Saved checkpoints with debug overrides (hover for what each changes).</span>
-      </p>
-    )}
-    <p>
-      <label>
-        Set current quest{' '}
-        <select
-          id="set-quest"
-          value=""
-          disabled={pilotStatus.running}
-          onChange={(e) => {
-            const el = e.target as HTMLSelectElement;
-            const quest = el.value;
-            el.value = '';
-            if (quest) setCurrentQuest(quest);
-          }}
-        >
-          <option value="">Pick a quest…</option>
-          {chain.map((q) => (
-            <option key={q.id} value={q.id}>
-              {q.name}
-              {mark(q.id)}
-            </option>
+      {named.length > 0 && (
+        <p data-testid="saved-checkpoints">
+          Start from{' '}
+          {named.map((c) => (
+            <Fragment key={c.id}>
+              <button
+                type="button"
+                class="saved-checkpoint"
+                data-checkpoint={c.id}
+                disabled={pilotStatus.running}
+                {...tip(
+                  `Run ${c.run}, day ${c.day}, seed ${c.seed}, made on rules revision ${c.rules_revision}.${c.overrides.length ? ` ${c.overrides.map((o) => overrideText(o, names)).join('; ')}` : ''}`,
+                )}
+                onClick={() => loadSavedCheckpoint(c)}
+              >
+                {c.name}
+                {stale(c)}
+              </button>{' '}
+            </Fragment>
           ))}
-        </select>
-      </label>{' '}
-      <span class="muted small">
-        A quest marked checkpoint loads the skilled player's saved game at its start. Any other: a new career the skilled player plays to
-        it in the page, then any quest it can't reach is forced complete.
-      </span>
-    </p>
-    {/* Its progress line, and Stop while it plays (the scout or the real run). */}
-    <p class="muted small" id="pilot-status" data-running={pilotStatus.running ? '1' : '0'} hidden={!pilotStatus.running && !pilotStatus.text}>
-      {pilotStatus.text}{' '}
-      {pilotStatus.running && (
-        <button type="button" id="pilot-stop" onClick={stopAutopilot}>
-          Stop
-        </button>
+        </p>
       )}
-    </p>
+      <p>
+        <label {...tip(QUEST_TIP)}>
+          Set current quest{' '}
+          <select
+            id="set-quest"
+            value=""
+            disabled={pilotStatus.running}
+            onChange={(e) => {
+              const el = e.target as HTMLSelectElement;
+              const quest = el.value;
+              el.value = '';
+              if (quest) setCurrentQuest(quest);
+            }}
+          >
+            <option value="">Pick a quest…</option>
+            {chain.map((q) => (
+              <option key={q.id} value={q.id}>
+                {q.name}
+                {mark(q.id)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </p>
+      {/* Its progress line, and Stop while it plays (the scout or the real run). */}
+      <p class="muted small" id="pilot-status" data-running={pilotStatus.running ? '1' : '0'} hidden={!pilotStatus.running && !pilotStatus.text}>
+        {pilotStatus.text}{' '}
+        {pilotStatus.running && (
+          <button type="button" id="pilot-stop" onClick={stopAutopilot}>
+            Stop
+          </button>
+        )}
+      </p>
     </>
   );
 }

@@ -141,7 +141,7 @@ to run 1, keeping less than a retirement does: [timeline.md](timeline.md).
 |---|---|---|---|
 | `credits_bonus_fraction` | 0.1 | 0 to 10 | Starting credits: this fraction of the best run's credits earned (whole credits). |
 | `act1_best_run_credits` | 5000 | 0 to 100000000 | The best run's credits record Act 1's end sets (its one run sets no record of its own). |
-| `boredom_resistance_max` | 0.2 | 0 to 1 | Boredom resistance's cut to boredom growth for a longest run lasting the whole timeline (0 at an idle run's length, linear between). |
+| `boredom_resistance_max` | 0.25 | 0 to 1 | Boredom resistance's cut to boredom growth for a longest run lasting the whole timeline (0 at an idle run's length, linear between). |
 | `gap_days` | 2920 | 0 to 100000 | Days of the retirement gap, simulated day by day (slow systems only). |
 | `buy_power_peak_threshold` | 100 | 0 to 1000000 | Peak energy production per day above which Buy Power scales. |
 | `buy_power_per_energy` | 0.01 | 0 to 10 | Buy Power scaling per unit of peak production over the threshold. |

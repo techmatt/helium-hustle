@@ -106,8 +106,9 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   *Boredom resistance* (replacing 129's resilience, a power of the best run within a
   timeline): it reads the **longest run ever in the career**, kept through falls and resets;
   its cut to boredom growth is linear, 0% at the length of an idle run (no boredom tools,
-  from the boredom phases in closed form) rising to 20% for a run lasting the whole timeline
-  to the arrival, clamped between; it cuts all daily growth, base and commands', and stacks
+  from the boredom phases in closed form) rising to 25% (Matt, Dec 15, 372; was 20%) for a
+  run lasting the whole timeline to the arrival, clamped between; sized for the long arc
+  through Act 5, so it doing little in Act 2 is intended; it cuts all daily growth, base and commands', and stacks
   with the Theorems. Shown on the Retirement view ("Longest run: N years · boredom growth
   −X%") and in Stats' Active modifiers. *For now (Matt):* the first mothership fall may land
   at timeline 5-6; `swarm_scale` stays (he adjusts it later).

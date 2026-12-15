@@ -1,4 +1,4 @@
-// Opening a takeover from outside App (the cheats menu's space battle): App registers its
+// Opening a takeover from outside App (the right column's Programs link): App registers its
 // opener once.
 
 let openView: (id: string | null) => void = () => {};
@@ -12,9 +12,4 @@ export function setViewOpener(f: (id: string | null) => void): void {
  * right column shows (App gives the view that program). */
 export function openPrograms(): void {
   openView('programs');
-}
-
-/** Opens the space battle mock's takeover (208: its button is in the cheats menu). */
-export function openBattle(): void {
-  openView('space_battle');
 }

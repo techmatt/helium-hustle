@@ -1,11 +1,12 @@
-# Space battle (mock)
+# Space battle
 
 Act 2's space battle. The model is in `hh-core` (`battle/`, config
-[configs/battle.json](../../configs/battle.json)); the views (`web/src/ui/BattleView.tsx` drawn by
-`battleDraw.ts`, `ArrivalBattle.tsx` by `flock/`, names `battleData.ts`) run it through wasm; `hh-sim battle arrival`
+[configs/battle.json](../../configs/battle.json)); the view (`web/src/ui/ArrivalBattle.tsx` drawn by
+`flock/`, its readouts `BattleView.tsx`, names `battleData.ts`) runs it through wasm; `hh-sim battle arrival`
 fights the arrival natively. The rules play it at Act 2's arrival, one wave a battle, and the view
-replays each wave's record (*Integration*, below; [rules/arrival.md](../rules/arrival.md)). Options → Debug → Cheats → **Space battle** opens
-the mock. A game's arrival plays in the Space tab's takeover (not a modal); to reach one: Set
+replays each wave's record (*Integration*, below; [rules/arrival.md](../rules/arrival.md)). The
+Space battle mock (208, from the Cheats menu) is deleted (Matt, 372: wired into nothing).
+A game's arrival plays in the Space tab's takeover (not a modal); to reach one: Set
 current quest 1.6, complete it, then the `warships` and `to_arrival` cheats and a jump. Rulings: [rulings/ui-views.md](../rulings/ui-views.md),
 [rulings/battle.md](../rulings/battle.md).
 
@@ -15,7 +16,7 @@ current quest 1.6, complete it, then the `warships` and `to_arrival` cheats and 
   wave 5; [rulings/battle.md](../rulings/battle.md)), and destroying it wins.
 - **One loss condition: humanity's forces reach zero.** Earth falls as the consequence.
 - A **forced takeover on its own clock**: about 10 ticks a second, about 5 s between waves;
-  fast and deadly. The base is frozen while it plays (the mock's and a fall's; a beaten wave since
+  fast and deadly. The base is frozen while it plays (a fall's; a beaten wave since
   338: the game plays on beneath it, Matt, Dec 11).
 - **The player does nothing once battle is joined.** What humanity built decides it.
 - **The fleet comes from two factors**, industry a day and combat strength, over the
@@ -124,7 +125,8 @@ the **Surveyor** (hull 800, speed 180, bigger, orange, a second ring). Waves 1 a
 - **Closed form**: `N(D) ≈ I · (D − t) / c̄` ships by day `D`, `t` the build time and `c̄`
   the drawn ships' mean cost. Combat strength multiplies hull and ability strength.
 
-One draw builds the game's fleet and the mock's (236).
+One draw builds the game's fleet and `build_fleet`'s (236); `build_fleet` runs for
+`hh-sim battle`'s fleets and hh-core's tests (the page no longer calls it: the mock that did is gone).
 
 Bars (`the_bars_hold`, the three waves straight through with no repair): 1 of the start's ships falls in wave 1; 18 drawn from every type beat
 the mothership on most seeds. The arrival's read (repair, production between waves):
@@ -132,8 +134,7 @@ the mothership on most seeds. The arrival's read (repair, production between wav
 
 ## The view
 
-The build-up, the battle's look, the arrival's picture, a ship's size on screen, the Space
-screen and the battle summary: [battle-view.md](battle-view.md).
+The readouts, the arrival's picture, the Space screen and the battle summary: [battle-view.md](battle-view.md).
 
 ## Integration (Matt's to decide, but where 216 and 225 set it)
 

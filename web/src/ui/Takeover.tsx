@@ -1,6 +1,7 @@
-// The takeover view: a large view (the Cortex, Programs, Earth Tech, Space, the Timeline,
-// the battle mock) that covers the middle and right columns while the left column stays.
-// Each opens from its nav tile (the Cortex's too, since 290) or Cheats (App.tsx); the opener
+// The takeover view: a large view (the Cortex, Programs, Earth Tech, Space, the Timeline)
+// that covers the middle and right columns while the left column stays.
+// Each opens from its nav tile (the Cortex's too, since 290; Programs also from the right
+// column's Editor link, App.tsx); the opener
 // again, Esc or ✕ closes it. The game keeps
 // running behind it: the columns it covers stay mounted, only hidden, and a slim status
 // strip on top shows the day, boredom, a few key resources and pause (a `noStrip` view
@@ -9,7 +10,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { boredomRate, calendarDateText, dateText, held } from '../format';
-import { isFrozen, shownCalendarDay, store, togglePause, type Store } from '../store';
+import { shownCalendarDay, store, togglePause, type Store } from '../store';
 import { BoredomBar, PanelLine, RateCell } from './common';
 import { Chip } from './icons';
 import { battleNow } from './SpaceView';
@@ -72,9 +73,9 @@ export function TakeoverView({
     <section class="takeover" data-takeover={t.id} aria-label={t.label}>
       <div class="takeover-head">
         <h2>{t.title}</h2>
-        {/* No Pause while the clock is frozen or an arrival wave is fought here (250's Space
-            screen, a fall's last wave too: 280): nothing could resume then (252). */}
-        {t.noStrip ? !isFrozen() && !battleNow(s) && <PauseButton s={s} /> : <StatusStrip s={s} />}
+        {/* No Pause while an arrival wave is fought here (250's Space screen, a fall's last
+            wave too: 280): nothing could resume then (252). */}
+        {t.noStrip ? !battleNow(s) && <PauseButton s={s} /> : <StatusStrip s={s} />}
         {!locked && (
           <button type="button" class="takeover-close" data-takeover-close={t.id} {...tip('Close (Esc)')} onClick={close}>
             ✕ Close

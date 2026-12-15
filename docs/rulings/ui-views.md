@@ -54,8 +54,8 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     224 built passive, the funnel and the Proving Grounds ([rulings/act2.md](act2.md));
     Focus, Active's Experiment Lab runs and the Rationalist multiplier are ruled again (Dec
     4) and not built yet; the view's shape stands.
-- **Space battle (Matt, 2026-12-02; 208).** A mock takeover to see whether a cheap model
-  carries a picture worth watching; spec [ui/battle.md](../ui/battle.md). Waves, the
+- **Space battle (Matt, 2026-12-02; 208).** Began as a mock takeover to see whether a cheap
+  model carries a picture worth watching; spec [ui/battle.md](../ui/battle.md). Waves, the
   mothership in the last (about wave 5; wave 3 since 232, [act2.md](act2.md)) (destroying it wins); one loss condition, humanity's forces at
   zero (Earth falls with them); a forced takeover on its own clock (about 10 ticks a second,
   about 5 s between waves) with the base frozen; nothing the player does once it is joined
@@ -69,15 +69,15 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     battle`. The Moon stays as scenery.
   - **At the arrival (Matt, 2026-12-02; 216; 232; 250).** Act 2's arrival is fought a wave at
     a time since 232, on the Space screen since 250 (*The Space screen*, below); the fleet wiped out is the fall.
-  - **Defaults (208, 209).** Also opened from the cheats menu (a button, no nav tile); the game
-    runs on through the build-up and pauses once battle is joined. A continuous plane, reach
+  - **The mock deleted (Matt, Dec 15; 372).** "Delete the Space battle mock (wired into
+    nothing)." The Cheats menu's Space battle button and its takeover (the build-up, its
+    placeholder controls, Join battle, its held-frame battle) are gone; the arrival's replay
+    keeps the readouts, banners and icons.
+  - **Defaults (208, 209).** A continuous plane, reach
     a distance; the enemy closes to inside its reach. Repair counts double in the budget (at
     par a tender-only fleet won). Mixes from sweeps: among mixes nearly as good as the best,
     the one with the most ability kinds firing at once. The arrival in 2200 (storyline).
-    One typed source of the build-up (`BattleSource`), today the mock controls.
-  - **One frame a battle (Matt, 2026-12-02; 213), now the mock's only.** The cheats menu's
-    mock holds one frame size from start to end (no grow on joining), its ships drawn
-    slightly bigger; default (213): the field to just past the fleet's leash.
+  - **One frame a battle (Matt, 2026-12-02; 213)** was the mock's; it went with it.
   - **Flock fights follow the action (Matt, Dec 12; 339), replacing 213's held frame.**
     Arrival waves, their replays (the fall's last wave too) and scout fights take 336's
     prototype follow camera: a wave's frames Earth and every craft, eased; the Space field
@@ -109,8 +109,7 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   fight gets most of the screen, then a result banner with Continue (or the fall's scene).
   *(defaults, 250)* A banner stays about 6 seconds, clicks passing through it to the controls under it
   (297), three at most; a wave
-  closes when its last scout is gone (destroyed or teleported away); the cheats menu's battle
-  mock keeps its own panel.
+  closes when its last scout is gone (destroyed or teleported away).
 - **Flocks (Matt, Dec 11; 338; spec [ui/battle-view.md](../ui/battle-view.md), *The arrival's picture*;
   336's prototype approved).** The Space view draws arrival waves, scout fights and the fall's
   wave as flocks. Picket, Cutter, Hornet and Ranger fly as a flock of craft; Dreadnought,
@@ -131,5 +130,4 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   once shipped. *(defaults, 338)* Earth azure, the swarm orange-red (Matt to adjust); 8 craft
   an Earth wing; the prototype's follow camera (Matt, Dec 12; 339, above); a beaten
   wave holds no clock, a fall still does; a newer wave replaces one still showing; a story
-  page that day shows over the wave, which waits behind it; the cheats menu's mock keeps
-  its old drawing.
+  page that day shows over the wave, which waits behind it.

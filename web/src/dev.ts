@@ -1,0 +1,7 @@
+// The developer switch (372, Matt: what he sees in Options is only what he asked for or
+// needs for play). `?dev` in the page's URL shows Options' Developer section and the
+// developer-only Start from checkpoints; without it they are not drawn. The page's
+// browser scripts open it with `?dev` (web/scripts/cdp.mjs, `pageUrl`), so their checks
+// still reach those tools. A display switch only: nothing in the game reads it.
+
+export const DEV = typeof location !== 'undefined' && new URLSearchParams(location.search).has('dev');

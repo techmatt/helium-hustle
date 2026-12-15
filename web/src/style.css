@@ -3628,29 +3628,13 @@ button.go:hover:not(:disabled) {
 }
 
 /* ---- the Timeline and Earth Tech views (TimelineView.tsx, EarthTechView.tsx). `xv-` is
-   shared (the battle mock's strip too), `tl-` the Timeline's, `et-` Earth Tech's. ---- */
+   shared, `tl-` the Timeline's, `et-` Earth Tech's. ---- */
 .xv {
   display: flex;
   flex-direction: column;
   gap: 10px;
   max-width: 1500px;
   position: relative;
-}
-.xv-mock {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-  padding: 5px 8px;
-  border: 1px dashed var(--btn-line);
-  border-radius: 4px;
-  font-size: 12px;
-  color: var(--muted);
-}
-.xv-mock-label {
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 11px;
 }
 .xv-seg {
   display: inline-flex;
@@ -3674,17 +3658,6 @@ button.go:hover:not(:disabled) {
   color: var(--sel-text);
   border-color: var(--accent);
   position: relative;
-}
-.xv-mock-check {
-  cursor: pointer;
-  user-select: none;
-}
-.xv-mock-check input {
-  vertical-align: middle;
-  margin: 0 2px 0 0;
-}
-.mock-views-option {
-  margin: 8px 0;
 }
 .xv-head {
   flex-direction: row;
@@ -4850,31 +4823,14 @@ button.go:hover:not(:disabled) {
 .et-popup p {
   margin: 0;
 }
-/* ---- the space battle mock (208, rebuilt 209; BattleView.tsx, the field a canvas): space is
-   dark in both themes ---- */
+/* ---- the space battle (208, rebuilt 209; the arrival's replay, ArrivalBattle.tsx, its
+   readouts BattleView.tsx): space is dark in both themes ---- */
 .battle {
   display: flex;
   flex-direction: column;
   gap: 8px;
   height: 100%;
   min-height: 520px;
-}
-.battle-controls input[type='number'] {
-  width: 64px;
-}
-.battle-ctl {
-  white-space: nowrap;
-}
-.battle-types {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 2px 8px;
-}
-.battle-join {
-  font-weight: 600;
-  background: #b3261e;
-  color: #ffffff;
-  border-color: #7a1712;
 }
 .battle-main {
   flex: 1;
@@ -4883,10 +4839,7 @@ button.go:hover:not(:disabled) {
   gap: 12px;
   justify-content: center;
 }
-/* The build-up is a panel: the formation close up, the fleet as its storage beside it.
-   Joining the battle sets the field to the whole takeover at once, no transition: a battle
-   keeps one frame size from its first tick (213; the mock's: a flock fight's camera follows,
-   339). */
+/* The field fills the battle beside its readouts (a flock fight's camera follows, 339). */
 .battle-field {
   flex: 1;
   min-width: 0;
@@ -5574,9 +5527,6 @@ button.go:hover:not(:disabled) {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.battle-storage-total {
-  margin: 2px 0 4px;
-}
 .battle-forces {
   border-collapse: collapse;
   width: 100%;
@@ -5602,13 +5552,6 @@ button.go:hover:not(:disabled) {
 .battle-gone {
   opacity: 0.45;
   text-decoration: line-through;
-}
-.battle-gone-soft {
-  opacity: 0.5;
-}
-.battle-reach-key {
-  white-space: nowrap;
-  font-size: 12px;
 }
 
 /* -- The Insight row's meter in Resources (223): Insight still to go to the next talent point. */

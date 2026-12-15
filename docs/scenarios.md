@@ -1,6 +1,6 @@
 # Scenarios
 
-Split from [architecture.md](architecture.md). The checkpoints the debug menu loads are
+Split from [architecture.md](architecture.md). The checkpoints Options' Cheats loads are
 another thing: [checkpoints.md](checkpoints.md).
 
 Named starting states (`scenarios/*.json`, listed in `scenario.rs` `FILES`), laid over a
@@ -14,7 +14,7 @@ the new game's value, panels add to the run's enabled panels, programs replace q
 first (command lines only), the tick sets the run's day too (the burst countdown runs from
 the start as in any run), and processors gained go to the first program. Unknown ids are
 errors naming them. `hh-sim run --scenario NAME` (or `--scenario-file F`) and the web
-debug menu use them. A record carries its scenario in full, so a later edit to the file
+Developer section (`?dev`) use them. A record carries its scenario in full, so a later edit to the file
 can't change an old record. `everything` (first, the menu's default) is Matt's test-all
 start: Act 1's beats 1.1-1.6 and 1.a done, Act 2's side quests 2.a and 2.b too, every Act 1 view open, a rich working base;
 the rest serve tests and e2e (`golden_start` the golden; `story_acts`, every chain quest

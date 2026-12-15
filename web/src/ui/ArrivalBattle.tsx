@@ -1,7 +1,7 @@
 // The battle at Act 2's arrival (216, 232; split from BattleView.tsx in 253): one wave
 // replayed from the rules' own record, as a takeover (the modal layout) or embedded on the
-// Space screen (250), drawn as flocks (338, `flock/`). It shares the mock's readouts,
-// banners and icons (BattleView.tsx). Spec: docs/ui/battle-view.md.
+// Space screen (250), drawn as flocks (338, `flock/`). Its readouts, banners and icons
+// are BattleView.tsx's. Spec: docs/ui/battle-view.md.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { type BattleSummary, type SwarmView, type WaveFight } from '../engine';

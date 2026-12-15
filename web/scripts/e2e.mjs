@@ -1596,7 +1596,7 @@ async function freshGame() {
   check(!(await evaluate(`document.getElementById('status')?.textContent ?? document.querySelector('.status').textContent`)).includes('CHEATED'), 'an honest game is not marked');
 
   // The play log of that career, on disk through the dev server.
-  await panel('options');
+  await debugMenu();
   const career = await evaluate(`document.querySelector('[data-testid="playlog-status"]').dataset.career`);
   const logDir = await evaluate(`fetch('/__playlog?career=${career}').then((r) => r.json()).then((j) => j.dir)`);
   check(career.startsWith('bot_'), `an automated browser's career is filed as a bot's: ${career}`);
@@ -1751,7 +1751,7 @@ async function everyPanel() {
   const gone = await evaluate(
     `['#cheat-grant', '#cheat-set-boredom', '#cheat-complete-research', '#accel-quest', '#cheat-jump'].filter((s) => document.querySelector(s))`,
   );
-  check(gone.length === 0 && (await exists('#open-battle')), `the Cheats menu's removed controls are gone, the space battle stays (${gone.join(', ')})`);
+  check(gone.length === 0 && !(await exists('#open-battle')), `the Cheats menu's removed controls are gone, the space battle mock too (${gone.join(', ')})`);
   const d0 = await day();
   await jump(30);
   await checkAct((await day()) === d0 + 30, `jump ahead 30 days (${d0} -> ${await day()})`);
@@ -1947,10 +1947,9 @@ async function themeSection() {
   await speed(0);
   await panel('options');
   await debugMenu();
-  // The debug menu's MOCK tags (179) are the first Plex Mono 600 on the page: let it load,
-  // or its swap lands between the two layouts (204).
+  // Let any Plex Mono 600 on the page load, or its swap lands between the two layouts (204).
   await evaluate(`document.fonts.load("600 11px 'IBM Plex Mono'").then(() => new Promise((r) => setTimeout(r, 300)))`);
-  await pick('light', '#debug-theme');
+  await pick('light');
   await pick('dark');
   await pick('light');
 }

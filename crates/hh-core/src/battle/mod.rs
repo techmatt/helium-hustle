@@ -1,7 +1,7 @@
 //! The Act 2 space battle (209): a pure, seeded function of the starting fleet. The game's
 //! rules play it (232): each of the arrival's waves is one battle of one wave (the
-//! `arrival` module), whose start the timeline records and the view replays; the
-//! cheats-only mock (through hh-wasm) plays every wave in turn. The
+//! `arrival` module), whose start the timeline records and the view replays; a start
+//! with no wave set (tests) plays every wave in turn. The
 //! game's rules also read its config's rows ([`shipped`]): the scouts and Earth's warships
 //! of the calendar's scout fight (225, the `scouts` module, at a day's coarse step:
 //! [`coarse_hit`]). Spec: docs/ui/battle.md.
@@ -150,8 +150,8 @@ impl Rules {
 
 /// The battle config the game plays (225): `configs/battle.json`, built in. The game's
 /// rules read its rows (the scouts, Earth's warships) through this, so a unit
-/// type has one home whether it fights on the calendar or in the battle. The mock and
-/// `hh-sim battle` may still load another file for their own experiments.
+/// type has one home whether it fights on the calendar or in the battle. `hh-sim battle`
+/// may still load another file for its own experiments.
 pub fn shipped() -> &'static Rules {
     let o = OVERRIDE.load(std::sync::atomic::Ordering::Acquire);
     if !o.is_null() {
@@ -197,11 +197,11 @@ pub struct BattleStart {
     pub combat_strength: Fx,
     /// Multiplies the enemy's hull and every ability's strength: the swarm's intel
     /// against human ships (225, the `scouts` module) times the waves' `swarm_scale` (327,
-    /// `scouts::arrival_strength`); 1 in the mock unless set.
+    /// `scouts::arrival_strength`); 1 in a start outside the game (`BattleStart::mock`) unless set.
     pub swarm_strength: Fx,
     pub seed: u64,
     /// The one wave this battle plays (232: each arrival wave is its own battle, the
-    /// `arrival` module), 1-based; 0 (the mock, the sweeps): every wave in turn.
+    /// `arrival` module), 1-based; 0 (tests): every wave in turn.
     #[serde(default)]
     pub wave: u32,
     /// Units the swarm's intel adds to each wave it plays (232).
@@ -215,7 +215,8 @@ pub struct BattleStart {
 }
 
 impl BattleStart {
-    /// A start outside the game (the mock, the sweeps, tests): every ship whole, the swarm
+    /// A start outside the game (`hh-sim battle`, the odds, tests; the name is from the
+    /// page's space battle mock, gone since 372): every ship whole, the swarm
     /// at strength 1, every wave in turn, no intel extras. The game's own start
     /// (`arrival`) sets every field itself; others override fields with `..`.
     pub fn mock(ships: Vec<String>, combat_strength: Fx, seed: u64) -> Self {

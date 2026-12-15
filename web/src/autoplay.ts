@@ -12,6 +12,7 @@ import type { Autopilot, Autoplayer } from './wasm/hh_wasm.js';
 import * as playlog from './playlog';
 import { freeQuietly, pilotStep } from './record';
 import { addCheckpoint, storageGet, storageSet, type Save } from './save';
+import { DEV } from './dev';
 
 // ---- the store's hooks ---------------------------------------------------------------
 
@@ -425,7 +426,7 @@ export function setAutoplayParam(id: keyof AutoplayParams, value: string): void 
 }
 
 /** Off: the game is the player's again. `keep`: save a named checkpoint of where the
- * autoplayer left it (not when the career it played is gone). */
+ * autoplayer left it (not when the career it played is gone; only behind `?dev`, 372). */
 export function stopAutoplay(keep: boolean): void {
   if (!live) return;
   // The days owed are still the autoplayer's.
@@ -436,7 +437,8 @@ export function stopAutoplay(keep: boolean): void {
   autoplay.on = false;
   autoplay.spec = '';
   freeQuietly(ap);
-  if (!keep) {
+  // Its saved checkpoints load only from the Developer section (372): without `?dev` none is kept.
+  if (!keep || !DEV) {
     playlog.log('autoplay', { on: false });
     h.emit();
     return;

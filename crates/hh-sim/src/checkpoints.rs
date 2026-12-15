@@ -1,11 +1,12 @@
 //! `hh-sim checkpoints`: debug checkpoints (Matt, 2026-12-01; 193; docs/checkpoints.md).
-//! A checkpoint is a saved game the web debug menu loads instead of playing
+//! A checkpoint is a saved game Options' Cheats loads instead of playing
 //! there: `make` plays one career of the skilled player, the generalist
 //! ([`crate::vs::skilled_player`], Matt 2026-12-03), on one seed and writes a save at the
 //! moment each Act 1 quest becomes current and Act 2's first (2.1, the career's last
 //! moment: 234), and one for each named checkpoint in
 //! `configs/sim/checkpoints.json` (a moment in the same career, with debug overrides: cheat
-//! actions applied to the save, so they hold only in games started from it). Each file
+//! actions applied to the save, so they hold only in games started from it; the career plays
+//! on into Act 2 for one at a later timeline, 372). Each file
 //! carries the rules revision, config hash and player it was made with, the seed and the
 //! career's actions to that moment, so a play log begun from it replays from the seed.
 //! [`stale`] says when those no longer match today's; the full lane rebuilds them then
@@ -56,12 +57,18 @@ struct Named {
     name: String,
     when: When,
     overrides: Vec<Cheat>,
+    /// A developer's checkpoint (372): the page lists it under Start from only behind its
+    /// developer switch (`?dev`), kept for the tools that read it.
+    #[serde(default)]
+    dev: bool,
 }
 
 /// The first moment in run `run` or a later one; with `project_unfunded`, the first at
 /// which that project is open with nothing paid. With `finishes` (255, P1), the first
 /// moment that project is open, not yet done, in the run that completes it, whichever run
-/// that is (the career's earlier runs that open it and don't finish it don't count).
+/// that is (the career's earlier runs that open it and don't finish it don't count). With
+/// `timeline` (372), the first moment of that timeline, due only if the career has not yet
+/// destroyed the mothership (no timeline won before it): a seed where it has doesn't fit.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct When {
@@ -71,6 +78,8 @@ struct When {
     project_unfunded: Option<String>,
     #[serde(default)]
     finishes: Option<String>,
+    #[serde(default)]
+    timeline: Option<u32>,
 }
 
 /// A checkpoint file. `state` is the engine's state JSON, as a string.
@@ -83,6 +92,9 @@ pub struct Checkpoint {
     pub quest: Option<String>,
     /// Whether Set current quest loads it for `quest` (a named one is its own entry).
     pub named: bool,
+    /// A named one listed only behind the page's developer switch ([`Named::dev`]).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub dev: bool,
     pub rules_revision: u32,
     pub config_hash: String,
     #[serde(with = "seed_string")]
@@ -121,6 +133,8 @@ struct Maker<'a> {
     pending: BTreeMap<String, (u32, Checkpoint)>,
     /// The career's first rank 5, as (axis, run, day).
     rank5: Option<(String, u32, u64)>,
+    /// A quest checkpoint taken for Act 2's first quest (the only Act 2 one).
+    act2_quest: bool,
     failed: Option<String>,
 }
 
@@ -135,10 +149,14 @@ impl Maker<'_> {
                 self.rank5 = Some((a.to_string(), g.career.run_number, g.run.day));
             }
         }
-        // Act 1's quests, and Act 2's first (2.1, 234): the career stops as it comes.
-        if let Some(q) = quest.filter(|q| content().act_of(&q.id).is_some_and(|a| a <= 2)) {
+        // Act 1's quests, and Act 2's first (2.1, 234); the career plays on past it only for
+        // a named checkpoint later in Act 2 (372), whose quests take none.
+        let act = quest.and_then(|q| content().act_of(&q.id));
+        let first_of_act2 = act == Some(2) && !self.act2_quest;
+        if let Some(q) = quest.filter(|_| act == Some(1) || first_of_act2) {
+            self.act2_quest |= first_of_act2;
             if self.taken.insert(q.id.clone()) {
-                if let Some(c) = self.take(s, &q.id, &q.title, false, &[]) {
+                if let Some(c) = self.take(s, &q.id, &q.title, false, false, &[]) {
                     self.out.push(c);
                 }
             }
@@ -146,6 +164,17 @@ impl Maker<'_> {
         let run = g.career.run_number;
         for n in &self.spec.named {
             if self.taken.contains(&n.id) || run < n.when.run {
+                continue;
+            }
+            if let Some(want) = n.when.timeline {
+                let now = g.saga.timeline.as_ref().map(|t| t.number);
+                // Never due once the mothership has fallen (a timeline won) before it.
+                if now == Some(want) && !g.saga.history.iter().any(|h| h.outcome == "won") {
+                    self.taken.insert(n.id.clone());
+                    if let Some(c) = self.take(s, &n.id, &n.name, true, n.dev, &n.overrides) {
+                        self.out.push(c);
+                    }
+                }
                 continue;
             }
             if let Some(id) = &n.when.finishes {
@@ -161,7 +190,7 @@ impl Maker<'_> {
                         self.taken.insert(n.id.clone());
                     }
                 } else if projects::unlocked(&s.rules, g, p) && self.pending.get(&n.id).is_none_or(|(r, _)| *r < run) {
-                    if let Some(c) = self.take(s, &n.id, &n.name, true, &n.overrides) {
+                    if let Some(c) = self.take(s, &n.id, &n.name, true, n.dev, &n.overrides) {
                         self.pending.insert(n.id.clone(), (run, c));
                     }
                 }
@@ -174,7 +203,7 @@ impl Maker<'_> {
                 })
             });
             if open && self.taken.insert(n.id.clone()) {
-                if let Some(c) = self.take(s, &n.id, &n.name, true, &n.overrides) {
+                if let Some(c) = self.take(s, &n.id, &n.name, true, n.dev, &n.overrides) {
                     self.out.push(c);
                 }
             }
@@ -182,7 +211,15 @@ impl Maker<'_> {
     }
 
     /// The checkpoint now (None, with `failed` set, if an override doesn't apply).
-    fn take(&mut self, s: &Session, id: &str, name: &str, named: bool, overrides: &[Cheat]) -> Option<Checkpoint> {
+    fn take(
+        &mut self,
+        s: &Session,
+        id: &str,
+        name: &str,
+        named: bool,
+        dev: bool,
+        overrides: &[Cheat],
+    ) -> Option<Checkpoint> {
         let mut actions = s.record().actions;
         let mut state = s.state.clone();
         if !overrides.is_empty() {
@@ -209,6 +246,7 @@ impl Maker<'_> {
             name: name.into(),
             quest: events::active_quest(&state).map(|q| q.id.clone()),
             named,
+            dev,
             rules_revision: RULES_REVISION,
             config_hash: state.config.hash(),
             seed: state.seed,
@@ -236,9 +274,15 @@ impl Watch for Maker<'_> {
         self.see(s);
         Ok(())
     }
-    /// The arc is complete once the main quest current is past Act 1.
+    /// The arc is complete once the main quest current is past Act 1; the career plays on
+    /// until each `timeline` checkpoint is taken or can no longer come due (its timeline
+    /// passed, or the mothership fallen).
     fn done(&self, s: &Session) -> bool {
-        self.failed.is_some() || past_act_1(&s.state)
+        let g = &s.state;
+        let now = g.saga.timeline.as_ref().map_or(0, |t| t.number);
+        let won = g.saga.history.iter().any(|h| h.outcome == "won");
+        let settled = |n: &Named| n.when.timeline.is_none_or(|want| self.taken.contains(&n.id) || won || now > want);
+        self.failed.is_some() || (past_act_1(g) && self.spec.named.iter().all(settled))
     }
 }
 
@@ -267,6 +311,7 @@ fn career(spec: &Spec, seed: u64, root: &Path) -> Result<Played, String> {
         out: Vec::new(),
         pending: BTreeMap::new(),
         rank5: None,
+        act2_quest: false,
         failed: None,
     };
     w.see(&s);
@@ -327,6 +372,18 @@ pub fn stale(root: &Path) -> Result<Option<String>, String> {
     let player = crate::vs::skilled_player();
     let player = agents::named(&player).1;
     let code = player_code();
+    // The spec's seed and named rows (372): one added, or its `dev` flipped, since they were made.
+    let spec: Spec = serde_json::from_str(&crate::files::read(&at(root, SPEC))?).map_err(|e| format!("{SPEC}: {e}"))?;
+    let seed = spec.seed.to_string();
+    if let Some(c) = index.iter().find(|c| c["seed"].as_str() != Some(seed.as_str())) {
+        return Ok(Some(format!("{}: made on seed {}; {SPEC} names {seed}", c["id"], c["seed"])));
+    }
+    for n in &spec.named {
+        let entry = index.iter().find(|c| c["id"].as_str() == Some(n.id.as_str()));
+        if entry.is_none_or(|c| c["dev"].as_bool().unwrap_or(false) != n.dev) {
+            return Ok(Some(format!("{}: in {SPEC} but not in the index as written", n.id)));
+        }
+    }
     for c in &index {
         let (rev, h, p) = (c["rules_revision"].as_u64(), c["config_hash"].as_str(), c["player"].as_str());
         let k = c["player_code"].as_str();

@@ -51,7 +51,6 @@ import { timelineTakeover } from './TimelineView';
 import { earthTechTakeover } from './EarthTechView';
 import { battleNow, spaceTakeover } from './SpaceView';
 import { Beats } from './Beats';
-import { battleTakeover } from './BattleView';
 import { ArrivalBattle } from './ArrivalBattle';
 import { summaryFor } from './BattleSummary';
 import { setViewOpener } from './views';
@@ -74,12 +73,12 @@ export function App() {
   const [program, setProgram] = useState(0);
   const [takeoverId, setTakeoverRaw] = useState<string | null>(null);
   // 250: while an arrival wave is fought on the Space screen nothing switches away from it
-  // (Esc, ✕, a nav tile, the cheats menu): closing would unmount the fight and restart it.
+  // (Esc, ✕, a nav tile, the Editor link): closing would unmount the fight and restart it.
   const spaceLocked = useRef(false);
   const setTakeoverId = useCallback((next: string | null | ((cur: string | null) => string | null)) => {
     setTakeoverRaw((cur) => (spaceLocked.current ? spaceTakeover.id : typeof next === 'function' ? next(cur) : next));
   }, []);
-  // The cheats menu opens the space battle mock (208).
+  // The right column's Editor link opens Programs (344).
   useEffect(() => setViewOpener(setTakeoverId), []);
   // First Contact's slides (timeline 1's first scouts) end on the Space screen (225).
   useEffect(
@@ -140,8 +139,7 @@ export function App() {
    * `timeline` tile, 243) and the Cortex (an ordinary tile since 290). */
   const tileTakeovers = [programs.id, earthTechTakeover.id, spaceTakeover.id, timelineTakeover.id, cortexTakeover.id];
   // A takeover whose button hides closes with it.
-  // The space battle mock (208) opens from the cheats menu only.
-  const takeover = [cortexTakeover, programs, earthTechTakeover, spaceTakeover, timelineTakeover, battleTakeover].find((t) => t.id === takeoverId && t.shown(s)) ?? null;
+  const takeover = [cortexTakeover, programs, earthTechTakeover, spaceTakeover, timelineTakeover].find((t) => t.id === takeoverId && t.shown(s)) ?? null;
   // ...for good: its button showing again later doesn't reopen it.
   useEffect(() => {
     if (takeoverId !== null && takeover === null) setTakeoverId(null);
