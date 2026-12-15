@@ -154,7 +154,10 @@ L ≈ D + days_per_year × [ ln(ρ / (μ r)) + ln(1 + cap × ln e_n / (ρ × day
 ```
 
 so a run's years past `D` scale as `1 / ln e_n` ≈ `1 / ((e − 1) q^n)`: each tier multiplies
-them by about `1/q`, and the tiers matter only once `ρ > μ r`. A tier's price is ÷
+them by about `1/q`, and through `e_n` the tiers matter only once `ρ > μ r`. Each tier also
+multiplies `μ` by its `boredom_growth_mult` `g` (367), so `n` tiers are a cap multiplier of
+`g^−n` from the day they are bought (*A rate multiplier* below): that part pays in runs that
+end before the escalation, which most Act 2 runs do (366). A tier's price is ÷
 m(Rationalist); the tier `n` an Act is meant to reach is the last whose price an Act's
 science over a run of that length affords. The tiers stop at Class S (Matt, #13560), priced
 past what pays off in Act 2, so every tier stays near Act 2's ceiling (Matt's targets below).
@@ -162,11 +165,11 @@ past what pays off in Act 2, so every tier stays near Act 2's ceiling (Matt's ta
 **Efficient Dreaming** lowers Dream's energy by `ΔE` an execution for a science price `P`,
 bought each run: it pays when `P × v < ΔE × n × L`, `n` the processors dreaming each day and
 `v` science's worth in energy (at least a lab's upkeep a science). The price sets `n*`, the
-dreamers it takes to pay: several, not one.
+dreamers it takes to pay: since 367, about one or two over a long run.
 
 **A rate multiplier `μ`** is the product of: completed projects' `base_rate_mult`
 (`content/projects.json`: none below 1 since 283, per timeline); the `boredom_growth_mult`
-modifier (no Earth Tech row since 271's grid; the Cortex's active talents, kept across retirements, a removal
+modifier (the Abstract Theorems' tiers this run, 367; no Earth Tech row since 271's grid; the Cortex's active talents, kept across retirements, a removal
 holding until the next one, and wiped by a fall, cortex.md); and resilience,
 `C.boredom_resilience_base ^ (best_run_days / C.boredom_resilience_period)`. It scales every
 day's growth alike, so it is exactly a cap multiplier: `L = f(cap / μ)`. For a run ending
@@ -196,7 +199,10 @@ Its relations (the point price, played days, the conservative player, the carry)
   (Theorize mostly a science command with a small cut; the Abstract Theorems the lever).
   Act 2's longest possible run, every Act 2 tool strong and the tiers Act 2 affords, is
   around **30 years**; every tier (D to S) not near 100 years, which is Act 3+'s (#13560).
-  The table reading this: `experiments/results/361_boredom_tools_redesign/`.
+  The table reading this: `experiments/results/361_boredom_tools_redesign/`. **Over since
+  367** (Matt, #13892: start strong, back off after play): 361's sizing script reads the
+  realistic best (D to A) well past it, before the Theorems' growth cut, which it doesn't
+  model (the figures: [rulings/boredom.md](rulings/boredom.md)).
 
 Read a target through the relations: `n` retirements a timeline is the `L` band under
 `R = n` above, as a multiple of `L0`; a tool that should reach `k × L0` needs the cap

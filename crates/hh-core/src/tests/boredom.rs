@@ -229,21 +229,21 @@ fn dream_and_theorize_relieve_by_their_axis() {
     set(&mut g, "science", "0");
     g.run.ideology.insert("humanist".into(), f("50"));
     run(&r, &mut g, "dream");
-    assert_eq!(g.amount("boredom"), f("98.9"), "1 × 1.1");
-    assert_eq!(g.amount("energy"), f("76"), "24 energy a Dream (361)");
-    assert_eq!(g.amount("he3"), f("8"), "2 Helium-3 a Dream (361)");
+    assert_eq!(g.amount("boredom"), f("95.6"), "4 × 1.1 (367)");
+    assert_eq!(g.amount("energy"), f("95"), "5 energy a Dream (367)");
+    assert_eq!(g.amount("he3"), f("9.75"), "0.25 Helium-3 a Dream (367)");
     assert_eq!(ideology::score(&g, "humanist"), f("50"));
     g.run.ideology.insert("rationalist".into(), f("120"));
     run(&r, &mut g, "theorize");
-    assert_eq!(g.amount("boredom"), f("98.779"), "0.1 × 1.21");
+    assert_eq!(g.amount("boredom"), f("95.479"), "0.1 × 1.21");
     assert_eq!(g.amount("science"), f("1"), "Theorize makes science (361)");
     assert_eq!(ideology::score(&g, "rationalist"), f("120"));
-    assert_eq!(g.run.boredom_sources.get("command:dream"), Some(&f("-1.1")));
+    assert_eq!(g.run.boredom_sources.get("command:dream"), Some(&f("-4.4")));
     assert_eq!(g.run.boredom_sources.get("command:theorize"), Some(&f("-0.121")));
     // The cards' signed figures.
     let v = r.view(&g);
     let cmd = |id: &str| v.commands.iter().find(|c| c.id == id).unwrap().boredom;
-    assert_eq!(cmd("dream"), f("-1.1"));
+    assert_eq!(cmd("dream"), f("-4.4"));
     assert_eq!(cmd("theorize"), f("-0.121"));
     // Sell Cloud Compute's card shows its +0.5 (Matt, 191).
     assert_eq!(cmd("cloud_compute"), f("0.5"));
@@ -281,12 +281,17 @@ fn abstract_theorems_tame_the_escalation_tier_by_tier() {
     assert!(!shown(&g, tiers[1]));
     let per_tier = f("0.8");
     let mut k = Fx::ONE;
+    let mut growth = Fx::ONE;
     let excess = r.p.boredom.escalation_per_year - Fx::ONE;
     assert_eq!(boredom::escalation_per_year(&r, &g), f("1.25"));
     for (i, id) in tiers.iter().enumerate() {
         g.run.research.insert((*id).into());
         k = k * per_tier;
+        growth = growth * f("0.7");
         assert_eq!(boredom::escalation_per_year(&r, &g), Fx::ONE + excess * k, "tier {i}");
+        // 367: each tier also slows every phase's growth.
+        let m = crate::modifiers::modifier(&r, &g, "boredom_growth_mult");
+        assert_eq!(m, growth, "tier {i}'s growth cut");
         assert!(boredom::escalation_per_year(&r, &g) > Fx::ONE, "never flat");
         if let Some(next) = tiers.get(i + 1) {
             assert!(shown(&g, next), "{next} shows once {id} is bought");

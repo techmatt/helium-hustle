@@ -3314,17 +3314,17 @@ ATLAS watches how much land you own. Once you own enough for him to notice, the 
 
 You steer this share of Earth's own progress toward the tracks you tick.
 
-### `panels:term_help.variables.text` 1c8e2929
+### `panels:term_help.variables.text` c6ac61d7
 
-A variable is a named number that every program tab shares. A program can use one anywhere it would use a number, such as a count or a condition's value, and a SET line changes it, so one program can steer the others. Every run starts each variable at its initial value.
+A named number every program tab shares. A SET line changes it, so one program can steer the others.
 
 ### `panels:term_help.alert.text` e6106f99
 
 Earth's governments build more warships as the alert level rises. The alert level starts each timeline at 0. The Deep Space Telescope raises it every day, and so does each Nationalist rank. Each scout near Earth raises it faster still.
 
-### `panels:term_help.shipyard.text` a8804fd0
+### `panels:term_help.shipyard.text` 41bfb26d
 
-Earth's shipyards build warships at this rate now: their full output times the alert level. As the alert level rises, they build more.
+Earth's shipyards build warships at this rate now: their full output times the alert level.
 
 ### `panels:term_help.intel.text` 8c4f4ac9
 

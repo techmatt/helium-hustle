@@ -367,7 +367,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
 }
 
 /** A header line's gutter title (328). */
-const HEADER_TITLE = "A program variable's initial value: every run starts with it (the Variables panel shows it too).";
+const HEADER_TITLE = "A variable's initial value: this line never runs.";
 
 /** Each text line's status: red and amber from the parse; an ok line takes the outcome of
  * the program line it matches (the draft's lines may differ from the program's). */

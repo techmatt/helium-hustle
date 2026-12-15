@@ -98,6 +98,6 @@ land, ×1.5, 600 credits, 40 titanium, 20 circuits and 100 energy, 3 processors 
 energy a day. **Fusion Plant** (Industry R11): 3 land, 60 energy a day for 1 Helium-3; its price
 includes 200 energy, the ignition. **Mass Driver** (Aerospace R2): a segment of one
 launcher, 6 land, ×1.3, credits, titanium and circuits ([shipments.md](shipments.md), *The Mass
-Driver*). **Meditation Garden** (Society R2's pick, its Meditation Garden part): 2 land, 250 credits and 40 regolith, no upkeep;
-each working one adds `dream_relief` to every Dream's relief, its price rising steeply per copy ([dream.md](dream.md)).
+Driver*). **Meditation Garden** (Society R2's pick, its Meditation Garden part): 2 land, 200 credits and 30 regolith, no upkeep;
+each working one adds `dream_relief` to every Dream's relief, its price rising per copy ([dream.md](dream.md)).
 **Fuel Cell Array** (Industry R1's pick, Electrochemistry's Fuel Cell Array part): 2 land, ×1.5, 15 energy a day for 1 propellant.

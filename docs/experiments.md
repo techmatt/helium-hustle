@@ -106,12 +106,16 @@ state as it stops (the set stops at its first win: the next timeline's day 0) to
 --from F --timelines N --player P [--ideology X] [--knobs K]` plays N more timelines from that
 state (its own saved config; its `achievements` list counts what the career already held). A set's state keeps its startup program, so Bootstrap would load
 the set's hypervisor each run: set `career.startup` to null before a generalist plays it.
-Local runs only (a farm reads no file outside its tree). 366's boredom-tools read played
+Local runs only (a farm reads no file outside its tree). `--from` plays the state's saved
+config and ignores `--config`: a read of a `configs/baseline.json` change patches the
+checkpoints' `config` first (367's `patch_ck.py`). 366's boredom-tools read played
 each tool hard with the generalist's measuring knobs: Domes `cap_at=0`; Dream (any axis, its
 Gardens bought as the Dome is, once Dream is open) `dream_tool=1,tool_at=0,tool_procs=8`;
 Theorize (the Rationalist's tool) `tool_at=0,tool_procs=8`; the Abstract Theorems as focus
 research once the table's rows are bought `theorems=1`; its table:
-`experiments/results/366_winning_generalist/tools_tab.py`.
+`experiments/results/366_winning_generalist/tools_tab.py`. Since 367 `theorems` is on by
+default and `dream_tool` for the Humanist, and Dream takes seats for the day's growth;
+367's arms turn them off for the base (`experiments/results/367_dream_and_theorems_boost/`).
 
 ## Costs and recipes
 

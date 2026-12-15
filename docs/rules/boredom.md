@@ -44,14 +44,16 @@ bought this run (Class D, C, B, A, S, research rows of the Rationalist,
 [research.md](research.md)) multiplies `k` by its value (below 1). The factor stays above 1
 with every tier: boredom is never solved. The rate reads this run's factor to the power of
 the full years, so a tier bought mid-run lowers the rate at once, as if held from the start.
+Each tier also carries a `boredom_growth_mult` (367), so it slows every phase's growth from
+the day it is bought, not only the escalation (which most runs reach late or never).
 
 **Rate multiplier.** The product of, in this order (each `Fx` product rounded by the one rule
 in [README.md](README.md)):
 
 1. every completed project with a `boredom_modifiers` reward, its `base_rate_mult` (none
    below 1 since 283: the AI Consciousness Act's is 1);
-2. the `boredom_growth_mult` modifier (the Cortex's placeholder talents and the Serenity +
-   Logic theorem: [cortex.md](cortex.md));
+2. the `boredom_growth_mult` modifier (the Abstract Theorems' tiers bought this run, the
+   Cortex's placeholder talents and the Serenity + Logic theorem: [cortex.md](cortex.md));
 3. the career's boredom resilience, `boredom_resilience_base ^ (best_run_days / boredom_resilience_period)`
    ([career.md](career.md)).
 
@@ -124,7 +126,7 @@ boredom brings either sooner.
 
 `content/resources.json` row `boredom` (uncapped there: its cap is this module's);
 `content/buildings.json` `store` effects on boredom and `boredom_relief` effects (Recreation Dome);
-`content/research.json` `escalation_excess_mult` modifiers (the Abstract Theorems); `content/projects.json`
+`content/research.json` `escalation_excess_mult` and `boredom_growth_mult` modifiers (the Abstract Theorems); `content/projects.json`
 `boredom_modifiers` rewards; `content/commands.json` per-command `boredom`;
 `content/events.json`: Burnout (`boredom_phase` 2) and Running on Fumes (`boredom_near_cap`).
 

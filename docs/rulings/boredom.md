@@ -73,10 +73,10 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   axis, and boredom is never solved. Distract, Novelty Simulation and Stress Tolerance are
   removed. *Nationalist:* the Recreation Dome keeps its cap increase ×m and regains a small
   daily cut ×m, clearly weaker than Dream (reversing 191's "no daily relief"). *Humanist:*
-  Dream, the strongest flat relief ×m but costly (high energy and Helium-3 a Dream), its base
-  relief modest without gardens; each Meditation Garden adds a little to every Dream, its
-  price rising steeply (about ×1.75 a copy); Efficient Dreaming (behind Daydreaming) cuts
-  Dream's energy, priced to pay only with several processors dreaming; rank 10 still halves
+  Dream, the strongest flat relief ×m (367: cheap, a little energy and Helium-3, the base
+  relief strong; 361's high price and modest relief made it a trap, 366); each Meditation
+  Garden adds a quarter of the base relief to every Dream, its price rising per copy;
+  Efficient Dreaming (behind Daydreaming) cuts Dream's energy; rank 10 still halves
   Dream's Helium-3. *Rationalist:* Theorize is mostly a science command with a small cut
   ×m (Matt, #13556: it makes science for a little energy, no science cost; Fringe's "Theorize
   gives Insight" row still applies); the
@@ -85,12 +85,17 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   all research (the Universal Research Archive's keep applies to them too): Class D shows once
   Thought Experiments is bought, each later tier once the one before is bought; each
   scales the yearly escalation's excess over ×1 (Matt, #13567: ×0.8 a tier, the targets
-  binding, not the prompt's "roughly halved" illustration), never reaching flat; science
-  prices climbing steeply, ÷ the Rationalist modifier, Class S priced well past what pays off
-  in Act 2. Unchanged: the Serenity + Logic theorem (×0.8) and career resilience. **Targets
+  binding, not the prompt's "roughly halved" illustration), never reaching flat, and since
+  367 also slows boredom's growth (×0.7 a tier: runs end before the escalation counts); science
+  prices climbing steeply (D to A cheap since 367), ÷ the Rationalist modifier, Class S priced
+  well past what pays off in Act 2. Unchanged: the Serenity + Logic theorem (×0.8) and career resilience. **Targets
   (Matt; win over any measure):** Act 2's longest possible run about 30 years (D to A), and
   every tier (D to S) not near 100; the 100-year target is Act 3+'s,
-  not sized (the relations: scaffold.md). *Default (129):* Theorize's unlock is the research Thought Experiments
+  not sized (the relations: scaffold.md). **367 (Matt, 2026-12-14, #13892) put the 30-year
+  target over on purpose:** Dream and the Abstract Theorems made clearly worth using, starting
+  strong to back off after play (Dream cheap with relief 4, gardens +1 a Dream; each tier also
+  cuts boredom growth ×0.7, the small rules change); 361's sizing script reads about 48 years
+  for the realistic best before the growth cut, which it doesn't model, roughly 60+ with it. *Default (129):* Theorize's unlock is the research Thought Experiments
   (Self-Maintenance, shown and revealed with Daydreaming and listed right after it).
 - **Only Fund moves ideology (Matt, 2026-12-04; 242, replacing 129's axis nudges).** Using an
   axis's boredom tool (a Dome purchase, a Dream or Theorize run) no longer nudges its score;

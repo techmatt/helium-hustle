@@ -57,12 +57,15 @@
 //!    runs the best credit command (the table's earner first under a project), then the
 //!    table's Introspect once it is open (its share against the earner's steps, rounded
 //!    down: 3 beside 10 at 25%); a second runs Fund while a rank is the objective; a third
-//!    runs the committed axis's boredom tool when it is a command (Dream for the
-//!    Humanist, Theorize for the Rationalist; 245), from `tool_at`% of boredom's cap, on
+//!    runs the boredom tool when it is a command (Theorize for the Rationalist, 245; Dream
+//!    for the Humanist, and with `dream_tool`, on for the Humanist since 367, on enough seats
+//!    to meet the day's growth, a buyable Meditation Garden instead of the Dome), from `tool_at`% of boredom's cap, on
 //!    up to `tool_procs` processors (one for a tool whose step relieves at least a day's
 //!    growth), never the last main or Fund seat, and not under a project. Its research
 //!    is the rank's second focus, after Fund's; its inputs count as eaten (the starve-
-//!    nothing step). The Nationalist's tool is the Dome, a building (step 3).
+//!    nothing step). The Nationalist's other tool is the Dome, a building (step 3). With
+//!    `theorems` (on since 367) the Abstract Theorems' tiers up to Class A are the focus
+//!    research in Act 2 once the table's research rows are bought.
 //! 6. **Cortex:** free talent points go along the table's path, each open node to full rank
 //!    (a split's part named after `#`, else its first), after learning the first Grand
 //!    Theorem its free Axioms buy. **ATLAS** (307): once his rate can be set, each look sets
@@ -156,6 +159,9 @@ const MAX_LOADS: i64 = 40;
 /// Research whose missing science costs at most this many credits is bought before any
 /// more growth (strategy).
 const RESEARCH_FIRST: i64 = 300;
+/// The dearest Abstract Theorems tier `theorems` makes the focus (367): Class S (priced past
+/// what pays off in Act 2, 361) is never saved for.
+const THEOREM_MAX: i64 = 10_000;
 /// A material it makes is valued at this percent of its buy price (strategy).
 const MADE_SHARE: i64 = 25;
 /// What a resource no command buys is valued at, in credits a unit, when pricing a
@@ -367,12 +373,18 @@ pub struct Generalist {
     rush_day: u64,
     /// This look is past `rush_day` with a class open.
     rush: bool,
-    /// `dream_tool=1` (366, measuring: the boredom tools read): Dream is the tool command for
-    /// any axis, run on up to `tool_procs` seats from `tool_at`%, so Meditation Gardens pay
-    /// as while it dreams. Not strategy: a switch for a read.
+    /// `dream_tool` (366; on for the Humanist since 367): Dream is the tool command for any
+    /// axis, from `tool_at`% on enough seats to meet the day's growth (at most `tool_procs`),
+    /// and a buyable Meditation Garden is bought instead of the Dome. 367's read from 366's
+    /// checkpoints, paired against both knobs off (waves won a timeline, Earth Tech):
+    /// Humanist +0.08, −2k; Nationalist −0.08, −8k (its base already Dreams, 277: off);
+    /// Rationalist +0.46, +5k (off: its tool stays Theorize)
+    /// (experiments/results/367_dream_and_theorems_boost).
     dream: bool,
-    /// `theorems=1` (366, measuring): the escalation research (the Abstract Theorems'
-    /// tiers) is the focus research ahead of every other, science bought for it.
+    /// `theorems` (366; on since 367): the escalation research (the Abstract Theorems'
+    /// tiers to `THEOREM_MAX`) is the focus research ahead of every other, science bought
+    /// for it. 367's read: waves +0.54 (Rationalist), +0.08 and Earth Tech +10k (Humanist),
+    /// −0.08 and +9k (Nationalist).
     theorems: bool,
     /// `fuel_line` (340, on): in Act 2 the first active pad's fuel is always wanted (cargo or
     /// none), and its buy line is written whatever the look's credits (they ran short between
@@ -478,8 +490,8 @@ impl Generalist {
             late: false,
             rush_day: k.get("rush_day", 1400).clamp(0, 1_000_000) as u64,
             rush: false,
-            dream: k.get("dream_tool", 0) > 0,
-            theorems: k.get("theorems", 0) > 0,
+            dream: k.get("dream_tool", i64::from(axis_knob(k.get("commit", 1)) == Some("humanist"))) > 0,
+            theorems: k.get("theorems", 1) > 0,
             fuel_line: k.get("fuel_line", 1) > 0,
             proj_payback: k.get("proj_payback", 0).clamp(0, 100_000) as u64,
             scope_first: k.get("scope_first", 0) > 0,
@@ -537,14 +549,15 @@ impl Generalist {
         if let Aim::Build(id) = &self.aim {
             return building_research(v, id);
         }
-        // `theorems` (366, measuring): the escalation research first, once open and once the
+        // `theorems` (366; on since 367): the escalation research first, once open and once the
         // table's rows (the Dome's blueprints among them) are bought: ahead of those, the
-        // Rationalist's runs lost the Dome and ran ~300 days shorter.
+        // Rationalist's runs lost the Dome and ran ~300 days shorter. No tier past `THEOREM_MAX`.
         let table_open = || cases::research().any(|x| v.research.iter().any(|r| r.id == x && researchable(r)));
         if self.theorems && Self::act2(v) && !table_open() {
-            if let Some(r) =
-                roles::escalation_research().find(|id| v.research.iter().any(|r| r.id == *id && researchable(r)))
-            {
+            let tier = |id: &str| {
+                v.research.iter().any(|r| r.id == id && researchable(r) && r.cost <= Fx::from_int(THEOREM_MAX))
+            };
+            if let Some(r) = roles::escalation_research().find(|id| tier(id)) {
                 return Some(r);
             }
         }
@@ -602,7 +615,12 @@ impl Generalist {
             let seats = v.boredom.rate.checked_div(relief).unwrap_or(Fx::MAX).ceil_int().max(1);
             return u32::try_from(seats).unwrap_or(u32::MAX).min(spare);
         }
-        let want = if !self.dream && (relief <= Fx::ZERO || relief >= v.boredom.rate) { 1 } else { self.tool_procs };
+        // `dream_tool` (367): enough Dreams to meet the day's growth, at most `tool_procs`.
+        if self.dream && relief > Fx::ZERO {
+            let seats = v.boredom.rate.checked_div(relief).unwrap_or(Fx::MAX).ceil_int().max(1);
+            return u32::try_from(seats).unwrap_or(u32::MAX).min(self.tool_procs).min(spare);
+        }
+        let want = if relief <= Fx::ZERO || relief >= v.boredom.rate { 1 } else { self.tool_procs };
         want.min(spare)
     }
 
@@ -838,7 +856,7 @@ impl Generalist {
         if !matches!(aim, Aim::Project(_))
             && cap(v, "boredom").is_some_and(|c| amount(v, "boredom").mul_int(100) >= c.mul_int(self.cap_at))
         {
-            // `dream_tool` (366, measuring): a Dream's relief building (the Meditation Garden) first,
+            // `dream_tool` (366; on since 367): a Dream's relief building (the Meditation Garden) first,
             // once Dream itself is open (before, a Garden relieves nothing).
             let dreams = self.dream && self.tool().is_some_and(|t| command_unlocked(v, t));
             let garden = v

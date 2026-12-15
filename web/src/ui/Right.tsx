@@ -102,7 +102,7 @@ function SideQuests({ v }: { v: View }) {
       }}
     >
       {open.map((q) => (
-        <button type="button" key={q.id} class="side-pin-item" data-side-quest={q.id} {...tip('Show this side quest')} onClick={() => showSideQuest(q)}>
+        <button type="button" key={q.id} class="side-pin-item" data-side-quest={q.id} {...tip(q.goal)} onClick={() => showSideQuest(q)}>
           <span class="side-pin-title">{q.title}</span>
           {q.progress && <ProgressBar p={q.progress} />}
         </button>

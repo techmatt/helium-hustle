@@ -38,7 +38,7 @@ and a step for commands.
 | `superconductive_data_center` | circuits 20, credits 600, energy 100, titanium 40 | 1.5 | 2 | - | energy 2, ice 3 |
 | `fusion_plant` | circuits 100, credits 5000, energy 200, titanium 300 | 1.5 | 3 | energy 60 | he3 1 |
 | `mass_driver` | circuits 30, credits 300, titanium 40 | 1.3 | 6 | - | - |
-| `meditation_garden` | credits 250, regolith 40 | 1.75 | 2 | - | - |
+| `meditation_garden` | credits 200, regolith 30 | 1.3 | 2 | - | - |
 <!-- /params -->
 
 ## Commands
@@ -56,7 +56,7 @@ and a step for commands.
 | `buy_science` | credits 10, energy 1 | science 1 | 0 |
 | `load_pads` | energy 2 | - | 0 |
 | `launch_pads` | - | - | 0 |
-| `dream` | energy 24, he3 2 | - | 0 |
+| `dream` | energy 5, he3 0.25 | - | 0 |
 | `theorize` | energy 2 | science 1 | -0.1 |
 | `overclock_mining` | energy 6, science 1 | - | 0 |
 | `overclock_factories` | energy 6, science 1 | - | 0 |
@@ -90,11 +90,11 @@ and a step for commands.
 | `thought_experiments` | 300 | - |
 | `precision_lithography` | 250 | - |
 | `grid_recalibration` | 800 | - |
-| `efficient_dreaming` | 20000 | - |
-| `abstract_theorems_d` | 500 | - |
-| `abstract_theorems_c` | 2000 | - |
-| `abstract_theorems_b` | 8000 | - |
-| `abstract_theorems_a` | 25000 | - |
+| `efficient_dreaming` | 5000 | - |
+| `abstract_theorems_d` | 100 | - |
+| `abstract_theorems_c` | 300 | - |
+| `abstract_theorems_b` | 1000 | - |
+| `abstract_theorems_a` | 3000 | - |
 | `abstract_theorems_s` | 1000000 | - |
 | `overclock_boost` | 480 | - |
 | `market_awareness` | 100 | - |

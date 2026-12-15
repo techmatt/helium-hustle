@@ -95,16 +95,18 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   is on hand (within the cap), the lines that eat energy pause (loads, Promote, Introspect,
   Fund, buys but the fuel's and the target's own, an energy-eating credit command; the
   boredom tool's seat runs on), so its energy gathers. For a rank, Fund takes `fund_share` percent of the processors, paused while it
-  saves for a processor. The axis's tool command (Dream, Theorize; 245) runs from `tool_at`%
-  of boredom's cap on a seat past main's and Fund's.
+  saves for a processor. The boredom tool runs from `tool_at`% of boredom's
+  cap on seats past main's and Fund's: Theorize for the Rationalist (245), Dream for the
+  Humanist (`dream_tool`, on for it since 367: seats for the day's growth, a buyable
+  Meditation Garden instead of a Dome). With
+  `theorems` (367) the Abstract Theorems to Class A are Act 2's first focus research.
 - **Boredom has a price in Act 2** (277): a point is worth the run's credits a day so far
   over the day's boredom (growth plus what commands added a day this run), since it brings
   the forced retirement and its years-long gap nearer. The credit command is the one whose
   step is worth most after its boredom at that price, and none whose step is worth nothing
-  (Sell Cloud Compute gives way to Run Simulations, or to no sale). An axis whose tool is
-  not a command (the Nationalist's Dome) runs Dream as its tool while a Dream's relief at that
-  price, less its costs, is worth more than an earner's step, on enough seats to meet the
-  day's growth. Act 1 is a tutorial and not a balance target: no price there.
+  (Sell Cloud Compute gives way to Run Simulations, or to no sale). With `dream_tool=0` a
+  Nationalist runs Dream while a Dream's relief at that price, less its costs, beats an
+  earner's step. Act 1 is a tutorial and not a balance target: no price there.
 - **Act 2's rank** (272): with a free objective in Act 2, a run plays as for a rank until its
   committed axis reaches `ACT2_RANK` (5 from 272, 3 since 327). A Nationalist rank adds to
   the alert level a day ([rules/scouts.md](rules/scouts.md)); any axis's rank adds Earth
@@ -141,10 +143,10 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   Tech sent) for `stale_days`; labs and Fund move those most looks, so boredom ends most runs.
 
 **Special cases** (`generalist/cases.rs`; it names no building, command or research
-elsewhere, the Mass Driver's id aside, which is hh-core's `shipments::MASS_DRIVER`; `roles.rs`'s
-`the_sim_players_name_no_content` holds it to that; `hh-sim
+elsewhere, the Mass Driver's id aside (hh-core's `shipments::MASS_DRIVER`), held so by
+`roles.rs`'s `the_sim_players_name_no_content`; `hh-sim
 agents` prints the table, each row with its why; a `Never` row is not bought even as a maker
-(none left: 277 made 248's Fuel Cells a `Skip`, bought only as energy's maker); `Pick` and `TrackFirst` rows steer Earth Tech, 272). Rows copied from
+(none left); `Pick` and `TrackFirst` rows steer Earth Tech, 272). Rows copied from
 the expert (222) are behaviors, never its counts or days, and frozen: nothing regenerated per
 rules revision (the players as a pair, [rulings/sim-players.md](rulings/sim-players.md)).
 
@@ -156,8 +158,7 @@ points, Industry then Aerospace ticked (timeline 1 only since 330), Fringe to it
 (`experiments/results/297_paged_fixes/`). Introspect takes a third of the earning steps (326).
 
 **Its Act 2 runs** (307's reads, before 358's 8-year gap). Late in a run its stocks sit at their
-caps while it waits on boredom, so an adversary acting only late in a run hits little; one
-whose effects carry into the next run bites. `hh-sim timelines --json` gives each run's land
+caps while it waits on boredom: an adversary acting only then hits little. `hh-sim timelines --json` gives each run's land
 owned (`runs_land`; 307's write-up reads it).
 
 **Readouts, not bars** (`hh-sim generalist`): per seed, the run and day of each Act 1 main

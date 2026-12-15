@@ -26,7 +26,7 @@ Rationalist `earth_tech_gain_mult` ×1.2.
 | `demand_ceiling` | none since 282 (Market Timer went) | the demand ceiling |
 | `ideology_gain_mult` | Achievements row 1 (282) | every Fund's push to its own axis ([ideology.md](ideology.md)) |
 | `buy_power_mult` | career peak power ([career.md](career.md)) | Buy Power's cost and output |
-| `boredom_growth_mult` | Cortex | boredom growth |
+| `boredom_growth_mult` | the Abstract Theorems research (each tier, for its run, 367), Cortex | boredom growth |
 | `ideology_cross_mult` | Earth Tech (Unity: ×0.5), Cortex | Fund's cross-penalty on the other axes |
 | `credit_income_mult` | Fringe Dividends, Electrochemistry's Credits +5% pick, Society Axiom (Earth Tech), Cortex | Every credit the rules pay |
 | `earth_production_mult` | Earth Tech (Total Mobilization, Industry's track passive), shipments ([production.md](production.md)), Cortex | Earth's warship points a year |

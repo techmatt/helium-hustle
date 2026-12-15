@@ -57,7 +57,9 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   axis at each skill (funds its axis, uses its boredom tool, buys its tagged buildings, a
   sensible retirement), read by `hh-sim axes`. *Since 221* each is the generalist committed
   to the axis (medium at its sparser looks; *since 245* it runs its axis's tool command,
-  Dream or Theorize, as the Nationalist buys Domes); `axes` reports each axis's
+  Dream or Theorize, as the Nationalist buys Domes; *since 367*, executor default, every
+  axis buys the Abstract Theorems to Class A first in Act 2, and the Humanist buys a
+  Meditation Garden instead of a Dome while one is buyable); `axes` reports each axis's
   result against the bars below, so a weak or broken axis shows as a number. The bars were
   set on the expert (the planner under the author, 191) when Act 1 was three runs: skilled
   run 1 finishes Blueprint Archive and Lunar Cartography but ends under ~80% of the rank-5

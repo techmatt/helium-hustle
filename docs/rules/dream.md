@@ -8,26 +8,29 @@ variant.
 Dream is Humanist's boredom tool, the strongest flat relief of the three (361): Recreation
 Domes (Nationalist) add cap and a small daily cut ([boredom.md](boredom.md)), Theorize
 (Rationalist) is mostly a science command with a small cut, and the Rationalist's real lever
-is the Abstract Theorems, which tame the yearly escalation (boredom.md). Dream's price is its
-energy and Helium-3.
+is the Abstract Theorems, which slow boredom's growth and tame the yearly escalation
+(boredom.md). Dream's price is its energy, a little Helium-3 and the processor step (cut in
+367 so that leaning on it pays: 366 found it a trap at a late economy).
 
 ## Rules
 
 - Each Dream execution lowers boredom by `(relief + gardens) × m × dream_relief_mult`, not
   below zero, `gardens` the working Meditation Gardens' `dream_relief` (271, buildings.md;
-  each a small part of `relief`, their price rising steeply per copy, 361), `m` the Humanist modifier (ideology.md). A negative Humanist rank makes
+  each a quarter of `relief` since 367, their price rising per copy), `m` the Humanist modifier (ideology.md). A negative Humanist rank makes
   the relief smaller than `relief`. Dreaming moves no Humanist score (only Fund does, 242).
-- Relief is flat: it doesn't fade with use, phase or run length. Without gardens it is
-  modest (361).
+- Relief is flat: it doesn't fade with use, phase or run length. One processor dreaming
+  outruns the last phase's growth (before the escalation); gardens carry it into the
+  escalation.
 - Dream is an effect command: it runs only when its full cost is on hand, otherwise it fails
   and does nothing (commands.md, *Running a command*). It is never skipped for caps (it
   produces nothing). It adds no boredom of its own.
-- Its cost and unlock are content: energy and Helium-3 per execution (high since 361;
+- Its cost and unlock are content: energy and Helium-3 per execution (low since 367: at 361's
+  high price a player dreaming hard launched about a third as often;
   Helium-3 × `dream_he3_mult`, the Dream +50% research's ×2, 271; energy × the talents'
   `dream_energy_mult`), unlocked by the Daydreaming research (id `dream_protocols`).
 - Efficient Dreaming (research, shown once Daydreaming is bought) lowers Dream's energy cost
-  (`command_cost_override`). Priced in science so it pays back only with several processors
-  dreaming over a run (361; the relation is in [scaffold.md](../scaffold.md), *Boredom*).
+  (`command_cost_override`). Priced in science to pay back with a processor or two
+  dreaming over a run (the relation is in [scaffold.md](../scaffold.md), *Boredom*).
 - While Humanist's rank is at least 10, its milestone passive halves Dream's Helium-3
   (`dream_he3_mult` ×0.5, ideology.md, *Milestones*; 283 replaced the rank-5 Dream without
   Helium-3).
@@ -41,7 +44,7 @@ None of its own: Dream is queued in a program (`set_program`, programs.md).
 <!-- params:dream -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `relief` | 1 | 0 to 1000000 | Boredom removed per Dream, before the Humanist modifier. |
+| `relief` | 4 | 0 to 1000000 | Boredom removed per Dream, before the Humanist modifier. |
 <!-- /params -->
 
 ## Content

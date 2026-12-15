@@ -63,7 +63,7 @@ function VariableRow({ x }: { x: VariableView }) {
       <td>
         <code class="variable-name">{x.name}</code>
       </td>
-      <td {...tip(`${x.name}'s initial value: every run starts with it. Changing it sets the current value too.`)}>
+      <td {...tip(`Changing ${x.name}'s initial value sets its current value too.`)}>
         <input
           type="text"
           inputMode="decimal"
