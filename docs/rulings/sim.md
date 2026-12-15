@@ -143,6 +143,11 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   missing (Bootstrap as the career flag, Process Telemetry as its flag, so never re-bought);
   Cortex setups written straight into the library; the generalist plays live to Act 2;
   `--reference` is the plain generalist (`--granted` gives it the new start's unlocks).
+- **Achievements are earned in a mode (Matt, Dec 14; 366).** A player earns them in a
+  dedicated mode: it switches into a setup aimed at one row (or at as many entries as it can
+  get), then back to normal play. Their bonuses are strictly positive, so their worth is never
+  judged by whether normal play earns them; sim checks use the achievement program sets
+  (`configs/sim/achievements/`).
 - **Tuning items farm their careers (Matt, 2026-12-09; 308).** A read of independent careers
   runs through `farm-seeds` on the remote workers, not as local batches
   ([farming.md](../farming.md)). *Executor defaults (308, until Matt rules):* farmed files come

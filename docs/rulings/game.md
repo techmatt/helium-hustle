@@ -98,7 +98,8 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   Dec 12: no ship lost again, the fleet a third as many ships; the battle entries low priority
   while the battle is redone: err toward too easy, re-set with a quick check only) and
   Overwhelming Force (a wave won at a shown strength ratio; no odds entry: no luck); the marker reads "Hands off since day 1 (N days)"; kept ids keep a
-  save's earned status. Rules: [rules/achievements.md](../rules/achievements.md).
+  save's earned status. Rules: [rules/achievements.md](../rules/achievements.md). Earned in a
+  mode, judged by their bonus alone (Dec 14; 366): [sim.md](sim.md).
 - **Launches are the main income (Matt, Dec 9; 310, #10636, #10639).** Launches are 60%+ of a
   skilled player's credits (the Act 2 generalist's, speculators on and both counters played,
   up to each seed's first win). Reach it by cutting other income (Cloud Compute first: early-run

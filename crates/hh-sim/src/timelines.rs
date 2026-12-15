@@ -35,13 +35,16 @@ const TRACKED_PROJECTS: [&str; 6] =
 pub const USAGE: &str = "\
   hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|strong|expert] [--ideology AXIS|none] [--spec SPEC]
                    [--max-ticks T] [--config F] [--json] [--earth-tech PERCENT,PG[,TRACK+TRACK]] [--knobs k=v,...]
+                   [--from STATE] [--save STATE]
                                                    a career from a new game through N timelines (default 3): each fall's
                                                    calendar, runs, credits, investment, arrival battle and the records after;
                                                    --knobs: more of the player's knobs (the generalist's, `generalist::KNOBS`),
                                                    after the tier's and --earth-tech's, a later one winning;
                                                    --earth-tech: in Act 2 the player also sends PERCENT of its science and
                                                    keeps PG Proving Grounds (246's read: can it triple Earth's own science?);
-                                                   with tracks (255: industry+space), it ticks them, so what it sends goes there
+                                                   with tracks (255: industry+space), it ticks them, so what it sends goes there;
+                                                   --save STATE: the state as the career stops, written to STATE (366);
+                                                   --from STATE: play on from that saved state (its own config), N more timelines
 ";
 
 /// One fall, as the command prints it.
@@ -232,6 +235,9 @@ struct Falls {
     quests: std::collections::BTreeSet<String>,
     /// The last tick ended a timeline.
     just_fell: bool,
+    /// Resumed from a saved state (`--from`, 366): the first tick's new quests are the last
+    /// timeline's, dropped.
+    resumed: bool,
     /// This timeline's purchases so far ([`Fall::spent`]), and each building's copies owned
     /// and next copy's price (credits alone, and [`worth`]) at the look's start.
     spent: BTreeMap<String, Spent>,
@@ -437,6 +443,9 @@ impl Watch for Falls {
         cx.peak_spent = cx.peak_spent.max(hh_core::modules::cortex::spent(&g.career.cortex));
         if let Some(y) = hh_core::modules::timeline::year(r, g) {
             self.ships_built = self.ships_built.max(hh_core::modules::projects::ships_built(g));
+            if std::mem::take(&mut self.resumed) {
+                self.quests = g.career.completed_quests.clone();
+            }
             if g.career.completed_quests.len() != self.quests.len() {
                 let new: Vec<String> = g.career.completed_quests.difference(&self.quests).cloned().collect();
                 // Events check before the timeline ends within a tick, so a quest the end
@@ -608,6 +617,25 @@ impl Watch for Chronicle {
     }
 }
 
+/// [`Falls`] for a resumed state (`--from`, 366): the first fall counts from the state's
+/// year, tick and retirements, and the quests and tracked projects it already holds are not
+/// its own.
+fn resumed(s: &Session, mut w: Falls) -> Falls {
+    let g = &s.state;
+    if let Some(y) = hh_core::modules::timeline::year(&s.rules, g) {
+        w.from_year = y;
+    }
+    (w.started_tick, w.retirements) = (g.tick, g.career.retirements);
+    w.quests = g.career.completed_quests.clone();
+    for (i, id) in TRACKED_PROJECTS.iter().enumerate() {
+        w.built[i] = hh_core::modules::projects::completed(g, id);
+    }
+    // Quests a fall completes land on the tick after it (`Falls::tick`), and a state is saved
+    // on the falling tick: those are the last timeline's, not the resumed one's.
+    w.resumed = true;
+    w
+}
+
 fn falls(s: &Session, want: u32, send: Option<Send>) -> Falls {
     Falls {
         want,
@@ -627,6 +655,7 @@ fn falls(s: &Session, want: u32, send: Option<Send>) -> Falls {
         built: [false; TRACKED_PROJECTS.len()],
         quests: Default::default(),
         just_fell: false,
+        resumed: false,
         spent: BTreeMap::new(),
         priced: BTreeMap::new(),
         achievements: Some(AchievementRead::default()),
@@ -651,12 +680,52 @@ pub fn career_sending(
     max_ticks: u64,
     send: Option<Send>,
 ) -> Result<Career, String> {
+    career_from(config, seed, spec, want, max_ticks, send, &Frozen::default())
+}
+
+/// A frozen state to play from and to (366's boredom-tools read): `from`, a state file
+/// (`GameState::to_json`) played on in place of a new game, its `want` timelines counted
+/// from the ones it has ended; `save`, the state written there once the career stops.
+#[derive(Clone, Default)]
+pub struct Frozen {
+    pub from: Option<String>,
+    pub save: Option<String>,
+}
+
+/// [`career_sending`] from a frozen state and saving one ([`Frozen`]).
+pub fn career_from(
+    config: &hh_core::Config,
+    seed: u64,
+    spec: &str,
+    want: u32,
+    max_ticks: u64,
+    send: Option<Send>,
+    frozen: &Frozen,
+) -> Result<Career, String> {
     #[cfg(not(target_arch = "wasm32"))]
     let start = std::time::Instant::now();
-    let mut s = Session::new(config, seed, None)?;
+    let (mut s, want) = match &frozen.from {
+        Some(f) => {
+            let json = std::fs::read_to_string(f).map_err(|e| format!("--from {f}: {e}"))?;
+            let state = hh_core::GameState::from_json(&json)?;
+            let ended = state.saga.ended;
+            // The saved state carries its own config (the read's `--config` is not used).
+            (Session::resume(state)?, ended + want)
+        }
+        None => (Session::new(config, seed, None)?, want),
+    };
     let mut agent = agents::build(spec, seed)?;
     let mut w = falls(&s, want, send);
+    if frozen.from.is_some() {
+        w = resumed(&s, w);
+    }
     drive(&mut s, agent.as_mut(), max_ticks, &mut w)?;
+    if let Some(f) = &frozen.save {
+        let dir = std::path::Path::new(f).parent().filter(|d| !d.as_os_str().is_empty());
+        dir.map_or(Ok(()), std::fs::create_dir_all)
+            .and_then(|()| std::fs::write(f, s.state.to_json()))
+            .map_err(|e| format!("--save {f}: {e}"))?;
+    }
     #[cfg(not(target_arch = "wasm32"))]
     let wall_s = start.elapsed().as_secs_f64();
     #[cfg(target_arch = "wasm32")]
@@ -685,13 +754,15 @@ pub struct Read {
     pub spec: String,
     pub json: bool,
     pub send: Option<Send>,
+    /// `--from` / `--save` (366).
+    pub frozen: Frozen,
 }
 
 impl Read {
     /// One seed's career. A bad spec (an unknown knob) is bad input, found before it plays.
     pub fn play(&self, seed: u64) -> Result<Career, Fail> {
         agents::build(&self.spec, seed).map_err(Fail::Usage)?;
-        career_sending(&self.config, seed, &self.spec, self.want, self.max_ticks, self.send.clone())
+        career_from(&self.config, seed, &self.spec, self.want, self.max_ticks, self.send.clone(), &self.frozen)
             .map_err(Fail::Check)
     }
 }
@@ -712,6 +783,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     let (mut config, mut json) = (BASELINE.to_string(), false);
     let (mut send, mut knobs) = (None, None);
     let mut spec_given: Option<String> = None;
+    let mut frozen = Frozen::default();
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
@@ -728,6 +800,8 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
             "--config" => config = val()?,
             "--json" => json = true,
             "--knobs" => knobs = Some(val()?),
+            "--from" => frozen.from = Some(val()?),
+            "--save" => frozen.save = Some(val()?),
             "--earth-tech" => {
                 let v = val()?;
                 let bad = || Fail::Usage(format!("--earth-tech: PERCENT,PG, not {v}"));
@@ -765,7 +839,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     if let Some(k) = knobs {
         crate::agents::add_knobs(&mut spec, &k);
     }
-    Ok(Some(Read { seed, want, max_ticks, player, config, spec, json, send }))
+    Ok(Some(Read { seed, want, max_ticks, player, config, spec, json, send, frozen }))
 }
 
 /// A career's text report. `timed`: its wall time on the first line (the farm's records

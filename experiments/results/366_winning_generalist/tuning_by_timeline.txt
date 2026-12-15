@@ -1,0 +1,36 @@
+base.jsonl
+  t1 n=24 str 55 yard 52 pl 0 waves 0.00 won 0 sy 1.24 tech 1.060 ET 25 shipcr 32 earned 193 ind 4.2 spa 3.0
+  t2 n=24 str 121 yard 103 pl 14 waves 1.75 won 0 sy 2.11 tech 1.098 ET 94 shipcr 79 earned 252 ind 11.0 spa 4.9
+  t3 n=24 str 118 yard 96 pl 14 waves 1.50 won 0 sy 2.12 tech 1.133 ET 113 shipcr 84 earned 280 ind 11.0 spa 6.7
+  t4 n=24 str 142 yard 115 pl 16 waves 1.92 won 0 sy 2.11 tech 1.146 ET 118 shipcr 90 earned 285 ind 11.0 spa 7.3
+  t5 n=24 str 137 yard 109 pl 16 waves 1.71 won 0 sy 2.11 tech 1.151 ET 122 shipcr 89 earned 287 ind 11.0 spa 7.5
+  t6 n=24 str 135 yard 107 pl 16 waves 1.42 won 0 sy 2.11 tech 1.154 ET 123 shipcr 92 earned 291 ind 11.0 spa 7.7
+  t7 n=24 str 133 yard 105 pl 17 waves 1.71 won 0 sy 2.11 tech 1.147 ET 119 shipcr 96 earned 305 ind 11.0 spa 7.3
+  t8 n=24 str 133 yard 106 pl 16 waves 1.58 won 0 sy 2.10 tech 1.148 ET 119 shipcr 91 earned 288 ind 11.0 spa 7.4
+rd1400.jsonl
+  t1 n=24 str 65 yard 56 pl 5 waves 0.00 won 0 sy 1.24 tech 1.060 ET 24 shipcr 42 earned 190 ind 4.0 spa 3.0
+  t2 n=24 str 137 yard 103 pl 27 waves 1.96 won 0 sy 2.11 tech 1.099 ET 94 shipcr 120 earned 250 ind 11.0 spa 5.0
+  t3 n=24 str 129 yard 89 pl 29 waves 1.54 won 0 sy 2.11 tech 1.141 ET 116 shipcr 134 earned 311 ind 11.0 spa 7.0
+  t4 n=24 str 143 yard 99 pl 30 waves 1.67 won 0 sy 2.12 tech 1.149 ET 121 shipcr 141 earned 330 ind 11.0 spa 7.4
+  t5 n=24 str 150 yard 111 pl 26 waves 1.83 won 0 sy 2.11 tech 1.150 ET 123 shipcr 145 earned 319 ind 11.0 spa 7.5
+  t6 n=24 str 154 yard 110 pl 30 waves 1.88 won 0 sy 2.11 tech 1.146 ET 119 shipcr 158 earned 344 ind 11.0 spa 7.3
+  t7 n=24 str 162 yard 117 pl 29 waves 2.04 won 2 sy 2.11 tech 1.154 ET 127 shipcr 157 earned 349 ind 11.0 spa 7.7
+  t8 n=24 str 149 yard 106 pl 31 waves 1.83 won 0 sy 2.11 tech 1.147 ET 120 shipcr 157 earned 343 ind 11.0 spa 7.3
+n_tel0.jsonl
+  t1 n=24 str 65 yard 56 pl 5 waves 0.00 won 0 sy 1.24 tech 1.060 ET 24 shipcr 42 earned 190 ind 4.0 spa 3.0
+  t2 n=24 str 130 yard 100 pl 27 waves 1.88 won 0 sy 2.05 tech 1.087 ET 85 shipcr 126 earned 237 ind 10.9 spa 4.3
+  t3 n=24 str 144 yard 99 pl 33 waves 1.75 won 0 sy 2.11 tech 1.133 ET 112 shipcr 164 earned 300 ind 11.0 spa 6.6
+  t4 n=24 str 162 yard 110 pl 37 waves 2.00 won 1 sy 2.12 tech 1.144 ET 119 shipcr 175 earned 333 ind 11.0 spa 7.2
+  t5 n=24 str 169 yard 114 pl 40 waves 2.04 won 2 sy 2.11 tech 1.147 ET 121 shipcr 181 earned 356 ind 11.0 spa 7.4
+  t6 n=24 str 161 yard 104 pl 42 waves 1.88 won 1 sy 2.11 tech 1.138 ET 116 shipcr 191 earned 371 ind 11.0 spa 6.9
+  t7 n=24 str 163 yard 110 pl 37 waves 1.75 won 0 sy 2.08 tech 1.140 ET 119 shipcr 178 earned 359 ind 11.0 spa 7.0
+  t8 n=24 str 146 yard 94 pl 39 waves 1.58 won 0 sy 2.05 tech 1.125 ET 112 shipcr 180 earned 352 ind 10.9 spa 6.2
+hf.jsonl
+  t1 n=24 str 49 yard 47 pl 0 waves 0.00 won 0 sy 1.08 tech 1.060 ET 10 shipcr 0 earned 35 ind 4.0 spa 3.0
+  t2 n=24 str 75 yard 73 pl 0 waves 0.25 won 0 sy 1.83 tech 1.060 ET 91 shipcr 0 earned 156 ind 11.0 spa 3.0
+  t3 n=24 str 116 yard 97 pl 10 waves 1.29 won 2 sy 1.90 tech 1.137 ET 124 shipcr 50 earned 235 ind 11.0 spa 6.9
+  t4 n=22 str 174 yard 122 pl 36 waves 2.14 won 6 sy 2.07 tech 1.139 ET 120 shipcr 155 earned 250 ind 11.0 spa 7.0
+  t5 n=16 str 157 yard 108 pl 34 waves 1.75 won 2 sy 1.94 tech 1.137 ET 108 shipcr 152 earned 220 ind 10.5 spa 6.9
+  t6 n=14 str 163 yard 113 pl 36 waves 1.93 won 2 sy 1.98 tech 1.136 ET 113 shipcr 159 earned 226 ind 10.6 spa 6.8
+  t7 n=12 str 141 yard 90 pl 38 waves 1.75 won 0 sy 2.03 tech 1.142 ET 119 shipcr 168 earned 239 ind 10.7 spa 7.1
+  t8 n=12 str 157 yard 105 pl 39 waves 1.83 won 1 sy 2.03 tech 1.142 ET 120 shipcr 170 earned 240 ind 10.8 spa 7.1

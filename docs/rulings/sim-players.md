@@ -40,7 +40,9 @@ split from [sim.md](sim.md) (188).
   Once the career has felled the mothership and until it holds Full Roster, a class within a
   third of the best not yet built this timeline comes first; in Act 2 the Telescope's rebuild
   takes a ship's place while its worth (its Alert's Earth warships plus its extra science, as
-  credits) a credit is at least the best class's.
+  credits) a credit is at least the best class's (off by default since 366). *(default, 366)*
+  From run day 1400 of an Act 2 run the ship takes its most a day and idle credits wait for
+  it (`rush_day`), as the hands-free set funds its Cutters once its economy is built.
   **Special cases** for this game are allowed, kept in one short, readable table
   (*default, 221:* Rust, `agents/generalist/cases.rs`). The no-content-names rule binds the
   expert only.

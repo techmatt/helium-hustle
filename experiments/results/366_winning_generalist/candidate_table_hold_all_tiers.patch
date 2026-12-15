@@ -1,0 +1,13 @@
+diff --git a/crates/hh-sim/src/agents/generalist.rs b/crates/hh-sim/src/agents/generalist.rs
+index 0d43b512..ca6ddb39 100644
+--- a/crates/hh-sim/src/agents/generalist.rs
++++ b/crates/hh-sim/src/agents/generalist.rs
+@@ -451,7 +451,7 @@ impl Generalist {
+             stale_days: k.get("stale_days", 400).max(1) as u64,
+             patience: k.get("patience", 40).max(1) as u64,
+             payback: k.get("payback", 100).max(1) as u64,
+-            table_hold: k.get("table_hold", 0) > 0,
++            table_hold: k.get("table_hold", 1) > 0,
+             fund_share: k.get("fund_share", 50).clamp(0, 100),
+             cap_at: k.get("cap_at", 20).clamp(0, 100),
+             tool_at: k.get("tool_at", 33).clamp(0, 100),

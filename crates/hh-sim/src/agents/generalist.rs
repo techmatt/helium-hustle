@@ -133,6 +133,9 @@ pub const KNOBS: &[&str] = &[
     "proj_payback",
     "scope_first",
     "cap_at",
+    "rush_day",
+    "dream_tool",
+    "theorems",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -246,10 +249,12 @@ pub struct Generalist {
     ships: u32,
     /// The Telescope's rebuild (the table's `Rebuild` rows) is funded in Act 2 in a ship's
     /// place when it is worth as much a credit as the best class ([`view::ship_project`]: its
-    /// Alert as Earth's ships, its science ×1.1 as credits) (`telescope`, 326; on by default,
-    /// written `telescope=6`; `telescope=0` never). 326 brought the first mothership fall
-    /// nearly a timeline sooner (experiments/results/326_telescope_rate_and_player_pass).
-    /// Strategy, not a rule.
+    /// Alert as Earth's ships, its science ×1.1 as credits) (`telescope`, 326; `telescope=6`
+    /// on, `telescope=0` never: off by default since 366). 326 brought the first mothership
+    /// fall nearly a timeline sooner (experiments/results/326_telescope_rate_and_player_pass);
+    /// beside 366's `rush_day` the rebuild's credits are worth more as ships (366's tuning
+    /// read: strength +7.3, SE 3.0; 4 of 24 careers felled the mothership against 2), as the
+    /// hands-free set never rebuilds it. Strategy, not a rule.
     telescope: bool,
     /// Introspect's share of the main program's steps, percent (`introspect_share=N`, 326; 0, the
     /// default: the table's `Introspect` row's). Strategy, not a rule.
@@ -348,6 +353,27 @@ pub struct Generalist {
     ship_day: u64,
     /// This look is past `ship_day` with a class open.
     late: bool,
+    /// `rush_day=D` (366; 1400 by default, 0 off): in Act 2, from run day D with a Ships-group
+    /// class open, the ship takes its most a day of each cost on hand (every cost, as the
+    /// hands-free set's `fund ship_cutter all`), and idle credits stop buying science for Earth
+    /// Tech: they wait for the ship. Strategy, not a rule. Before, past `ship_day` the idle
+    /// credits went back to Earth Tech and the ship got the excess over a gap, ~35% of the
+    /// credits a timeline to the set's ~65%. 366's tuning read (seeds 5471-5494, 8 timelines,
+    /// strong): strength at the arrival against 0 (off) +8.9 (SE 2.9) at 1000, +11.1 at 1200,
+    /// +14.8 (SE 2.6) at 1400, +13.1 at 1600, +11.4 at 1800; 600 −50 (launches 97 to 34: an
+    /// early drain starves the run). Draining credits alone (+6.4 at 1000), a credits mark
+    /// (5,000: −24) and one class only (no 4/5 band: −1.1, and +5.8 beside 1000) were read and
+    /// dropped (experiments/results/366_winning_generalist).
+    rush_day: u64,
+    /// This look is past `rush_day` with a class open.
+    rush: bool,
+    /// `dream_tool=1` (366, measuring: the boredom tools read): Dream is the tool command for
+    /// any axis, run on up to `tool_procs` seats from `tool_at`%, so Meditation Gardens pay
+    /// as while it dreams. Not strategy: a switch for a read.
+    dream: bool,
+    /// `theorems=1` (366, measuring): the escalation research (the Abstract Theorems'
+    /// tiers) is the focus research ahead of every other, science bought for it.
+    theorems: bool,
     /// `fuel_line` (340, on): in Act 2 the first active pad's fuel is always wanted (cargo or
     /// none), and its buy line is written whatever the look's credits (they ran short between
     /// looks on about a quarter of skilled's days, and a pad waited for its fuel: 11 launches
@@ -360,7 +386,8 @@ pub struct Generalist {
     /// basics). Strategy, not a rule; in no tier (358's reads: Feed the Yards earlier,
     /// Artificial Cognition unmoved).
     proj_payback: u64,
-    /// `scope_first` (358; 0 off): in Act 2 the Telescope's rebuild row, once open, is
+    /// `scope_first` (358; 0 off; only with `telescope=6`, off by default since 366, which
+    /// weighs the rebuild): in Act 2 the Telescope's rebuild row, once open, is
     /// funded like the table's project, right after it (ahead of the objective's and the
     /// ships'): its Alert runs from the day it stands, so every year earlier counts.
     scope_first: bool,
@@ -436,7 +463,7 @@ impl Generalist {
                 .and_then(|i| content().buildings.get(i))
                 .map(|b| b.id.as_str()),
             ships: k.get("ships", 0).clamp(0, 1000) as u32,
-            telescope: k.get("telescope", 6) > 0,
+            telescope: k.get("telescope", 0) > 0,
             introspect: k.get("introspect_share", 0).clamp(0, 90),
             act2_rank: k.get("act2_rank", ACT2_RANK).clamp(0, 1000),
             idle_ships: k.get("idle_ships", 1) > 0,
@@ -449,6 +476,10 @@ impl Generalist {
             ship_finish: k.get("ship_finish", 1) > 0,
             ship_day: k.get("ship_day", 1200).clamp(0, 1_000_000) as u64,
             late: false,
+            rush_day: k.get("rush_day", 1400).clamp(0, 1_000_000) as u64,
+            rush: false,
+            dream: k.get("dream_tool", 0) > 0,
+            theorems: k.get("theorems", 0) > 0,
             fuel_line: k.get("fuel_line", 1) > 0,
             proj_payback: k.get("proj_payback", 0).clamp(0, 100_000) as u64,
             scope_first: k.get("scope_first", 0) > 0,
@@ -506,6 +537,17 @@ impl Generalist {
         if let Aim::Build(id) = &self.aim {
             return building_research(v, id);
         }
+        // `theorems` (366, measuring): the escalation research first, once open and once the
+        // table's rows (the Dome's blueprints among them) are bought: ahead of those, the
+        // Rationalist's runs lost the Dome and ran ~300 days shorter.
+        let table_open = || cases::research().any(|x| v.research.iter().any(|r| r.id == x && researchable(r)));
+        if self.theorems && Self::act2(v) && !table_open() {
+            if let Some(r) =
+                roles::escalation_research().find(|id| v.research.iter().any(|r| r.id == *id && researchable(r)))
+            {
+                return Some(r);
+            }
+        }
         // The speculators' counters' research (310), once they are met and a good ships.
         if let Some(r) = self.counter_research(v) {
             return Some(r);
@@ -524,6 +566,9 @@ impl Generalist {
     /// The committed axis's boredom tool when it is a command (Dream, Theorize; the
     /// Nationalist's is a building, the Dome).
     fn tool(&self) -> Option<&'static str> {
+        if self.dream {
+            return Some(roles::dream()).filter(|d| !d.is_empty());
+        }
         roles::tool_command(self.axis)
     }
 
@@ -557,7 +602,7 @@ impl Generalist {
             let seats = v.boredom.rate.checked_div(relief).unwrap_or(Fx::MAX).ceil_int().max(1);
             return u32::try_from(seats).unwrap_or(u32::MAX).min(spare);
         }
-        let want = if relief <= Fx::ZERO || relief >= v.boredom.rate { 1 } else { self.tool_procs };
+        let want = if !self.dream && (relief <= Fx::ZERO || relief >= v.boredom.rate) { 1 } else { self.tool_procs };
         want.min(spare)
     }
 
@@ -793,6 +838,17 @@ impl Generalist {
         if !matches!(aim, Aim::Project(_))
             && cap(v, "boredom").is_some_and(|c| amount(v, "boredom").mul_int(100) >= c.mul_int(self.cap_at))
         {
+            // `dream_tool` (366, measuring): a Dream's relief building (the Meditation Garden) first,
+            // once Dream itself is open (before, a Garden relieves nothing).
+            let dreams = self.dream && self.tool().is_some_and(|t| command_unlocked(v, t));
+            let garden = v
+                .buildings
+                .iter()
+                .filter(|b| dreams && b.unlocked && !b.at_limit && dream_relief(b.id) > Fx::ZERO)
+                .min_by_key(|b| Self::worth(v, b));
+            if let Some(b) = garden {
+                return Some((b.id.to_string(), "the Dream's garden"));
+            }
             let dome = v
                 .buildings
                 .iter()
@@ -1093,6 +1149,10 @@ impl Generalist {
                     let share = (self.income.rate * Fx::from_int(self.fund_share) / Fx::from_int(100)).max(Fx::ZERO);
                     rate = rate.max(share).min(most);
                 }
+                // `rush_day` (366): late in a run the ship takes its most a day of what is on hand.
+                if shipping && ours && self.rush && paid < *need && amount(v, res) > Fx::ZERO {
+                    rate = most;
+                }
                 side_funded |= side && rate > Fx::ZERO;
                 if x.rates.get(res).copied().unwrap_or(Fx::ZERO) != rate {
                     acts.push(Action::SetProjectRate { project: x.id.to_string(), resource: res.clone(), rate });
@@ -1241,7 +1301,8 @@ impl Generalist {
         // fresh read then played as main to the byte.)
         // (`ship_day`, 340: late in a run the sends resume past the reserve, which holds the
         // ship's cap for the gap and more.)
-        let held_back = self.idle_ships && ships_open(v) && !self.late;
+        // (`rush_day`, 366: a rushing run holds them for the ship, late or not.)
+        let held_back = (self.idle_ships && ships_open(v) && !self.late) || self.rush;
         let sending = self.et && !held_back && v.earth_tech.as_ref().is_some_and(|e| e.funnel == 100);
         let idle = amount(v, "credits") - held.mul_int(2) - Fx::from_int(IDLE_RESERVE);
         if sending && idle > Fx::ZERO {
@@ -1609,6 +1670,7 @@ impl Agent for Generalist {
             self.run = v.run;
             self.moved = (v.day, Vec::new());
         }
+        self.rush = self.rush_day > 0 && Self::act2(v) && ships_open(v) && v.day >= self.rush_day;
         super::pick_cargo(p);
         super::hand_launch(p);
         self.aim = aim(p.view());

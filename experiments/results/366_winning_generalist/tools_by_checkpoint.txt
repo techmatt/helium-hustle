@@ -1,0 +1,10 @@
+seed         5474 5475 5477 5478 5479 5482 5484 5485 5487 5488 5489 5490 5491
+nat base        1    3W   2    2    3W   2    1    2    2    2    2    2    2 
+nat domes       1    2    2    2    2    2    1    2    2    2    2    2    2 
+nat dream       0    0    1    1    1    2    1    2    1    1    2    0    0 
+nat theorems    1    2    2    2    2    2    2    2    2    2    2    2    2 
+rat base        1    0    0    1    0    0    1    0    1    1    2    1    1 
+rat domes       1    0    2    1    0    0    1    1    0    0    2    1    1 
+rat dream       0    0    0    0    0    0    1    0    0    0    0    0    0 
+rat theorize    1    0    1    1    0    1    1    0    2    1    2    1    1 
+rat theorems    1    0    1    1    1    0    2    2    0    0    2    0    0 

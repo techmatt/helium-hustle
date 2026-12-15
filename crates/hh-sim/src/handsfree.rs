@@ -44,7 +44,7 @@ pub const DIR: &str = "configs/sim/handsfree";
 pub const USAGE: &str = "\
   hh-sim handsfree [--programs DIR] [--seed S | --seeds A,B,...] [--timelines N] [--threads T] [--quiet] [--trace | --trace-table]
                    [--old-start | --reference [--granted]] [--config PATH] [--without program_readings,bootstrap,introspect]
-                   [--stop-losing MEAN] [--vars NAME=V,...] [--knobs k=v,...] [--json]
+                   [--stop-losing MEAN] [--vars NAME=V,...] [--knobs k=v,...] [--json] [--save DIR]
                                                    the hands-free benchmark (294, 296; docs/handsfree.md): the programs in
                                                    DIR (default configs/sim/handsfree) play from Act 2's first run, owning
                                                    every programming unlock and the Cortex, until the mothership is
@@ -67,7 +67,8 @@ pub const USAGE: &str = "\
                                                    player that plays on; --json (345): a JSON line a career
                                                    (its falls as timelines --json writes them, score, entries;
                                                    in a farm record beside the text); each career's report lists
-                                                   the achievement entries earned after the hand-over
+                                                   the achievement entries earned after the hand-over;
+                                                   --save DIR (366): each career's last state as DIR/<seed>.json
 ";
 
 /// One saved program of the set: its name (the file's stem), lines and Cortex setup.
@@ -1028,12 +1029,16 @@ pub struct Opts {
     /// `--knobs` (345): more of the generalist's knobs, for the Act 1 player and, with
     /// `--reference`, the one that plays on (empty: none).
     pub knobs: String,
+    /// `--save DIR` (366): each career's state as it stops, written to `DIR/<seed>.json`
+    /// (`timelines --from` plays on from it).
+    pub save: Option<String>,
 }
 
 /// Plays one career: the generalist to Act 2, then the set, through `want` timelines or the
 /// first win.
 pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Result<Result1, String> {
-    let Opts { want, max_ticks, trace, table, reference, start, ref without, ref stop_losing, ref knobs } = *o;
+    let Opts { want, max_ticks, trace, table, reference, start, ref without, ref stop_losing, ref knobs, ref save } =
+        *o;
     #[cfg(not(target_arch = "wasm32"))]
     let clock = std::time::Instant::now();
     let mut s = Session::new(config, seed, None)?;
@@ -1089,6 +1094,12 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         at: (0, String::new()),
     };
     drive(&mut s, &mut agent, max_ticks, &mut w)?;
+    if let Some(dir) = save {
+        let f = format!("{dir}/{seed}.json");
+        std::fs::create_dir_all(dir)
+            .and_then(|()| std::fs::write(&f, s.state.to_json()))
+            .map_err(|e| format!("--save {f}: {e} (a local read only: a farm's workers write no files)"))?;
+    }
     // 328: what the last tick earned.
     if w.granted.is_some() || (w.reference && act2(&s.state)) {
         w.watch_achievements(&s);
@@ -1411,6 +1422,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     let mut stop_bar: Option<f64> = None;
     let mut dir = DIR.to_string();
     let mut knobs = String::new();
+    let mut save = None;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
@@ -1436,6 +1448,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
             "--granted" => granted = true,
             "--config" => config_path = val()?,
             "--knobs" => knobs = val()?,
+            "--save" => save = Some(val()?),
             "--without" => without = val()?.split(',').map(|s| s.trim().to_string()).collect(),
             // 328: a loadout search's axes: the set's variables at other initial values.
             "--vars" => {
@@ -1489,7 +1502,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     let config = load_config(&config_path)?;
     let rules = Rules::new(&config).map_err(Fail::Check)?;
     let stop_losing = stop_bar.map(|bar| Arc::new(StopLosing::new(bar, &seeds)));
-    let opts = Opts { want, max_ticks: 4_000_000, trace, table, reference, start, without, stop_losing, knobs };
+    let opts = Opts { want, max_ticks: 4_000_000, trace, table, reference, start, without, stop_losing, knobs, save };
     Ok(Some(Read { seeds, seeds_given, threads, threads_given, quiet, json, set, config, rules, opts }))
 }
 

@@ -26,6 +26,7 @@ $S handsfree --config out/me/cfg.json          # another config (an ablation of 
 $S handsfree --seeds 1,2,3,4,5,6 --stop-losing 4 # stop once the mean score can't be 4 or less
 $S handsfree --reference --knobs ship_day=0    # a generalist variant (its knobs, as timelines')
 $S handsfree --seeds 1,2 --json                # a JSON line a career: falls as timelines --json, entries
+$S handsfree --seeds 1,2 --save out/me/cp      # each career's last state, for `timelines --from` (366)
 ```
 
 A batch of seeds farms to the remote workers (308): `farm-seeds 1 6 out/<item>/r.jsonl

@@ -20,6 +20,18 @@ fueled late in a run. Numbers are strategy, not rules (docs/rulings/sim.md).
   The credits then gather and the ship takes its funding cap from them. Before, each look
   saved for the next building and the ship got what was left: on 339's fresh-read seeds about
   a sixth of the cap.
+- **`rush_day`** (366; 1400 by default, 0 off): in Act 2, from run day 1400 with a class
+  open, the ship is funded at its most a day of each cost on hand that the objective's
+  project doesn't still need (as the hands-free set's
+  earner funds its Cutters `all` once its economy is built), holding nothing back for the
+  look's target (a Dome waits on what the drain leaves) or the next research, and the idle
+  credits stop buying science for Earth Tech: they wait for the ship. It sits after
+  `ship_day`, so the building pick has already stopped growing the run (a `rush_day` below
+  `ship_day` drains beside the full pick: unread). Before, past `ship_day` those credits went
+  back to Earth Tech and the ship got only the excess over a gap: about 35% of a timeline's
+  credits reached ships, against the set's ~65%, so it built about one Cutter a timeline to
+  the set's three. Earlier is worse: from day 600 the drain starved the run (launches a
+  timeline 97 to 34). The tuning arms: [366's write-up](../experiments/results/366_winning_generalist/README.md).
 - **`fuel_line`** (340, on): in Act 2 the first active pad's fuel (one launch's) is wanted
   even before it holds cargo, and its buy line is written whatever the look's credits, as
   the hands-free set's shipper keeps fuel on a built pad. Skilled was short of credits at

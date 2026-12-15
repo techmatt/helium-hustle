@@ -112,5 +112,12 @@ strong`, main ba3f0ec4e5 against targets 8, 10 and 12; a tuning read, 12 picked 
 and strong at main b28ab1e8ad and some 20 generalist arms by `--knobs`; `cap_at=20` picked on
 them). 5495-5542 (365's fresh final read, the same command: skilled, medium and strong at the
 branch, skilled and medium at main b28ab1e8ad).
+5471-5494 again (366's tuning reads, revision 136: `timelines --timelines 8 --json --player
+strong` and some 15 knob arms, and `handsfree --timelines 8 --json`; `rush_day` picked on
+them). 5474, 5475, 5477, 5478 and 5482 (366's boredom-tools checkpoints: the hands-free
+careers that won, saved at the next timeline's start). 5543-5590 (366's fresh final read, 8
+timelines: strong, skilled and medium at the branch, the hands-free set, strong at main
+e53f0aec6f). 5591-5638 (366's part 3 read, 8 timelines: skilled and medium, both with
+`--knobs table_hold=1`, at f3bd2066).
 
-Next free: 5543
+Next free: 5639

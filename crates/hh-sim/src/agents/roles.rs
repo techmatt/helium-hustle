@@ -207,6 +207,20 @@ pub fn promote_softener() -> Option<&'static str> {
         .map(|r| r.id.as_str())
 }
 
+/// The research that tames boredom's escalation (the Abstract Theorems' tiers): every row
+/// whose effect multiplies `escalation_excess_mult`, in content order.
+pub fn escalation_research() -> impl Iterator<Item = &'static str> {
+    content()
+        .research
+        .iter()
+        .filter(|r| match &r.effect {
+            Some(ResearchEffect::Modifier { key, .. }) => key == "escalation_excess_mult",
+            Some(ResearchEffect::Modifiers { values }) => values.contains_key("escalation_excess_mult"),
+            _ => false,
+        })
+        .map(|r| r.id.as_str())
+}
+
 /// An axis's rank project: the first project content unlocks by a rank on that axis.
 pub fn rank_project(axis: &str) -> Option<&'static str> {
     content()

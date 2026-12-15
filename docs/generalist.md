@@ -66,7 +66,7 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   past run day `funnel_day`, 600 since 332) and no project objective owes science, and from
   timeline 2 none while the run's Proving Grounds Charter shows undone (`charter_wait`, 335); then
   credits past twice the target's and a reserve buy science, which goes to Earth too.
-  `telescope` (326; on by default, `telescope=6`; `telescope=0` never): Act 2 weighs the
+  `telescope` (326; `telescope=6`; off since 366, its credits worth more as ships): Act 2 weighs the
   Telescope's rebuild as a ship (`view::rebuild_strength`: the warships its Alert adds by the
   arrival, plus its science as credits) and funds it in the ship's place while that worth a
   credit is at least the best class's (325's other timings each lost fleet:
@@ -130,11 +130,11 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   Its credits come at no less than `fund_share` of the credits earned a day: from leftovers
   alone growth took them all (seed 4133's Exchange: never past 440 of 2,000 in a timeline).
   **Ships** (299): a ship class is funded the same way, and late in an Act 2 run the
-  building pick gives way to it (`ship_day`) and a pad's fuel is always bought
-  (`fuel_line`): [generalist-ships.md](generalist-ships.md).
+  building pick gives way to it (`ship_day`), later still it takes its most a day (`rush_day`,
+  366), and a pad's fuel is always bought (`fuel_line`): [generalist-ships.md](generalist-ships.md).
   Excess funding stays on (the default): what its caps would cut funds open projects.
   Off by default, from 358's re-tune: `proj_payback=N` (Act 2: under a project, buildings paying
-  back within N days) and `scope_first=1` (the Telescope's rebuild right after the table's project); arms 365 read
+  back within N days) and `scope_first=1` (with `telescope=6`: the rebuild after the table's project); arms 365 read
   and dropped: [its write-up](../experiments/results/365_sim_player_pass/README.md).
 - **Cortex:** points along the table's path; a Theorem when Axioms allow.
 - **Retires** when nothing has moved (buildings, research, projects, scores, science, Earth
