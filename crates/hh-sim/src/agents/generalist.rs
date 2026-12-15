@@ -226,9 +226,9 @@ pub struct Generalist {
     stale_days: u64,
     patience: u64,
     payback: u64,
-    /// The table's project (the Blueprint Archive) holds back the target's credits and the
-    /// next research's science like any other project (`table_hold=1`, 354, the strong tier's;
-    /// 0, the default: it takes them all). Strategy, not a rule.
+    /// The table's project (the Blueprint Archive, AEGIS) holds back the target's credits and the
+    /// next research's science like any other project (`table_hold=1`, the default in every
+    /// tier since 369; 0: it takes them all). Strategy, not a rule.
     table_hold: bool,
     fund_share: i64,
     /// `cap_at` (365; 20, was 50): boredom at this percent of its cap or past buys a building
@@ -463,7 +463,7 @@ impl Generalist {
             stale_days: k.get("stale_days", 400).max(1) as u64,
             patience: k.get("patience", 40).max(1) as u64,
             payback: k.get("payback", 100).max(1) as u64,
-            table_hold: k.get("table_hold", 0) > 0,
+            table_hold: k.get("table_hold", 1) > 0,
             fund_share: k.get("fund_share", 50).clamp(0, 100),
             cap_at: k.get("cap_at", 20).clamp(0, 100),
             tool_at: k.get("tool_at", 33).clamp(0, 100),

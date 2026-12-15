@@ -47,12 +47,12 @@ impl Seat {
 /// The players the toolbar offers, weakest first, the expert last and never the default
 /// (221): name, what it is (with an ideology, see [`ideology_says`]). The first four are
 /// the generalist (Matt, 2026-12-03), handicapped below skilled; strong (354, the page's
-/// default) is skilled with the knobs that read better from a new game.
+/// default) is skilled itself since 369 (`agents::strong`).
 pub const PLAYERS: &[(&str, &str)] = &[
     ("casual", "the generalist looking at most once every 110 days (with an ideology: committed to it; with none: to the Nationalist)"),
     ("medium", "the generalist looking at most once every 15 days (with an ideology: committed to it; with none: to the Nationalist)"),
     ("skilled", "the generalist: a plain heuristic player, no search (with an ideology: committed to it; with none: to the Nationalist)"),
-    ("strong", "the generalist as skilled, growing its economy while it funds the Blueprint Archive: the default (with an ideology: committed to it; with none: to the Nationalist)"),
+    ("strong", "the generalist as skilled: the default (with an ideology: committed to it; with none: to the Nationalist)"),
     ("expert", "the expert: the author with the economy planner under it, on its searched strategies, run on request (with an ideology: committed to it; with none: to the Nationalist)"),
 ];
 
@@ -188,7 +188,7 @@ mod tests {
         assert_eq!(spec("skilled", "none").unwrap(), "generalist:commit=1,acts=9");
         assert_eq!(spec("casual", "none").unwrap(), "generalist:commit=1,min_gap=110,acts=9");
         assert_eq!(spec("medium", "humanist").unwrap(), "generalist:commit=2,min_gap=15,acts=9");
-        assert_eq!(spec("strong", "none").unwrap(), "generalist:commit=1,table_hold=1,acts=9");
+        assert_eq!(spec("strong", "none").unwrap(), "generalist:commit=1,acts=9");
         assert_eq!(
             spec("expert", "rationalist").unwrap(),
             "author:econ=1,cond=0,commit=3,fund_procs=3,plan=econ_arc,strat=career_rationalist,acts=9"

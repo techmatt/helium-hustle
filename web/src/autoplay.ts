@@ -309,8 +309,8 @@ function playToQuest(
 
 const AUTOPLAY_KEY = 'hh.autoplay';
 
-/** The Player a browser with no choice kept starts on (354: `strong`, the generalist with the
- * knobs that read better from a new game; hh-sim `live::PLAYERS`). */
+/** The Player a browser with no choice kept starts on (354: `strong`, the generalist as
+ * skilled since 369; hh-sim `live::PLAYERS`). */
 const DEFAULT_PLAYER = 'strong';
 
 function loadAutoplayParams(): AutoplayParams {

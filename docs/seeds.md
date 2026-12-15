@@ -118,6 +118,9 @@ them). 5474, 5475, 5477, 5478 and 5482 (366's boredom-tools checkpoints: the han
 careers that won, saved at the next timeline's start). 5543-5590 (366's fresh final read, 8
 timelines: strong, skilled and medium at the branch, the hands-free set, strong at main
 e53f0aec6f). 5591-5638 (366's part 3 read, 8 timelines: skilled and medium, both with
-`--knobs table_hold=1`, at f3bd2066).
+`--knobs table_hold=1`, at f3bd2066). 5639-5686 (369's fresh read, revision 138:
+`timelines --timelines 8 --json`, skilled and medium with `table_hold=1` their default, at
+f6fcd031). 5471-5494 again (369's diagnosis: skilled and medium, `--knobs table_hold=0` and
+`=1`, the same command, at 1340caee).
 
-Next free: 5639
+Next free: 5687

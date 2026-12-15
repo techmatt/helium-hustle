@@ -278,16 +278,12 @@ pub fn casual(commit: Option<usize>) -> String {
     format!("{},min_gap={CASUAL_GAP}", skilled(commit))
 }
 
-/// The strong tier (354): [`skilled`] with the knobs that read better from a new game, the
-/// live autoplayer's default. Knobs here, not in `skilled`, so the checkpoints and the reads
-/// sized on skilled keep their player.
+/// The strong tier (354): the live autoplayer's default, [`skilled`] itself since 369 (its one
+/// knob, `table_hold`, is every tier's default now). The name stays so the toolbar's default
+/// and a browser's kept choice still mean a player.
 pub fn strong(commit: Option<usize>) -> String {
-    format!("{},{STRONG_KNOBS}", skilled(commit))
+    skilled(commit)
 }
-
-/// [`strong`]'s knobs over skilled's (354: `table_hold`, Act 2's first runs grow while the
-/// Blueprint Archive is funded).
-pub const STRONG_KNOBS: &str = "table_hold=1";
 
 /// The tiers by name, each a spec for an axis (`None`: the first): what `casual`, `medium`,
 /// `skilled`, `strong` and `expert` mean wherever a player is named (the autoplayer, `hh-sim

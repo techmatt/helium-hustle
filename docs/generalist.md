@@ -1,8 +1,8 @@
 # The generalist (`agents/generalist.rs`)
 
 The default sim player (Matt, 2026-12-03; 221; [rulings/sim-players.md](rulings/sim-players.md)),
-split from [agents.md](agents.md) in 272: casual, medium and skilled are it at other looks, strong is skilled with
-`agents::STRONG_KNOBS` (354), and the live autoplayer plays it (strong by default) in wasm (`live::spec`; its `acts=9` changes nothing for it).
+split from [agents.md](agents.md) in 272: casual, medium and skilled are it at other looks, strong is skilled
+(354, 369), and the live autoplayer plays it (strong by default) in wasm (`live::spec`; its `acts=9` changes nothing for it).
 Heuristic: nothing searched or stored. Its **objective** is the main quest's next step read
 from the quest's condition (a building, a cargo, trade credits, a rank, a project). In Act 2,
 while the quest asks for nothing it can work on (2.4 Earth's Armada's fleet share, 2.5's wave),
@@ -113,8 +113,8 @@ a run plays for rank `ACT2_RANK` (3 since 327) on its committed axis instead (be
   Tech control. `act2_rank=N` (326) sets it (at 327's prices and Alert, 3 beat 5 by 1.3-1.8
   timelines and 0 by about 2: 327's and 330's write-ups).
 - **Projects:** the table's project while open (Fund waits) takes the excess, its credits
-  ahead of every building's (`table_hold=1`, 354, strong's: past the target's price, as any
-  project; without it Act 2's first run, one processor, builds next to nothing while it funds); else the objective's, past
+  ahead of every building's (past the target's price, as any project: `table_hold`, every
+  tier's since 369; with `table_hold=0` Act 2's first run, one processor, builds next to nothing while it funds); else the objective's, past
   what its target needs. A look holds
   the target building's price and sets project rates from what is past it; in the day the
   programs' buys and commands spend first and the projects drain from what they leave

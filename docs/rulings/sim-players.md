@@ -14,10 +14,13 @@ split from [sim.md](sim.md) (188).
   later acts the generalist does not play. *Defaults (221, open):* "expert" is the live
   autoplayer's last Player choice and
   never the default; the judge's tiers are the generalist too. *(default, 354)* The live
-  autoplay's default Player is `strong`: the generalist as skilled plus the knobs that read
-  better from a new game (`agents::STRONG_KNOBS`; `table_hold`, Act 2's main quests sooner on
-  paired seeds), kept out of skilled so the checkpoints and the reads sized on skilled keep
-  their player. The hands-off measure's
+  autoplay's default Player is `strong`, since 369 the generalist as skilled.
+  **`table_hold` in every tier (Matt, 2026-12-14; 354, 366, 369):** `table_hold=1` is the
+  generalist's default, so skilled, medium, casual, strong and the checkpoints all play it
+  (354 had it strong's alone; 366 read skilled ahead of medium only with it). *`table_hold`:*
+  the special-case table's project (the Blueprint Archive, AEGIS) leaves the target
+  building's credits and the next research's science like any other project, so Act 2's
+  first runs grow while the Archive is funded (`table_hold=0`: it takes them all). The hands-off measure's
   pre-`if` player stays the expert at medium's looks: on the generalist its loadout's run 2
   never researches (under the multi-run Act 1 of 221 it needed the Blueprint Archive the
   expert finished in run 1; since 288 the Archive is an Act 2 project and the loadout buys
