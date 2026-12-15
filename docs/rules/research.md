@@ -69,29 +69,28 @@ count as bought from day 0 of every run while the project counts as completed ([
   ([attention.md](attention.md), [programs-readings.md](programs-readings.md)).
 - `modifier` (`key`, `value`): multiplies the modifier `key` by `value`, one more source in
   the shared modifier framework ([README.md](README.md), *Modifiers*). Regolith Processing
-  (100 science, category *Extraction*, visible once this run's Research Lab is built): `excavator_output_mult`
-  1.5, so Regolith Excavators make 50% more ([economy.md](economy.md)). Precision Lithography
-  (250 science, *Extraction*, visible once `swarm_revealed` is set, so from Act 2, once this
-  run's Research Lab is built; 289): `fabricator_output_mult` 1.5, so Fabricators make 50% more
-  (0.75 circuits a day each; one buff a building: [../rulings/buildings.md](../rulings/buildings.md)).
+  (*Extraction*, visible once this run's Research Lab is built): `excavator_output_mult`
+  ([economy.md](economy.md)). Precision Lithography (*Extraction*, visible once
+  `swarm_revealed` is set, so from Act 2, once this run's Research Lab is built; 289):
+  `fabricator_output_mult` (one buff a building: [../rulings/buildings.md](../rulings/buildings.md)).
 - `building_cost_add` (`buildings`, `resource`, `value`): each new copy of each named building
   costs `value` more of the resource, flat ([buildings.md](buildings.md), *Price*).
-- `building_growth_cut` (`amount`, `except`): Modular Construction (1000 science, *Blueprints*,
+- `building_growth_cut` (`amount`, `except`): Modular Construction (*Blueprints*,
   visible once `swarm_revealed` is set, so never in Act 1; 350, Earth Tech's Industry row 2 before):
   `amount` off every reached building's price step, never below the floor
   ([buildings.md](buildings.md), *Price growth*).
 - `all` (`effects`): several effects at once, each as on its own; never nested, never a
   `career_flag` (a flag is read only as a row's whole effect). Grid
-  Recalibration (800 science, *Extraction*, shown while Earth Tech's Industry row 5 is held;
-  289): `power_plant_output_mult` 1.15, so every Solar Panel, Fuel Cell Array and Fusion
-  Plant makes 15% more energy, and a `building_cost_add` of 2,000 credits on each new one.
+  Recalibration (*Extraction*, shown while Earth Tech's Industry row 5 is held; 289):
+  `power_plant_output_mult` (Solar Panels, Fuel Cell Arrays and Fusion Plants) and a
+  credits `building_cost_add` on each new one.
 - `building_output_add` (`building`, `resource`, `value`): each copy of the building makes
   `value` more of the resource, added to its `produces` before the output factor
   ([economy.md](economy.md)). Panel Efficiency (placeholder, *Extraction*, shown as Regolith
-  Processing is): each Solar Panel makes 1 more energy.
+  Processing is): Solar Panels' energy.
 - `career_flag` (`flag`): buying it sets the career flag `flag`, which retirements and a
   timeline's end keep (research lasts a run or forever, never a timeline: Matt, Dec 4;
-  message 8082); while the flag holds the item never shows. Programming (200 science, visible once quest 1.6
+  message 8082); while the flag holds the item never shows. Programming (visible once quest 1.6
   Friends in High Places starts, from then on, category *Programs*) sets
   `programming`. The `programming` flag shows
   the Programs nav tile (`nav.json`, a `flag` condition) and with it the Programs view (the
@@ -102,7 +101,7 @@ count as bought from day 0 of every run while the project counts as completed ([
   visible once `swarm_revealed` is set, so from Act 2) sets `fast_speeds`, a career flag a
   timeline's end keeps: the view's `fast_speeds` opens the 50x and 200x game speeds in the UI
   (display only; no rule reads it; the web Cheats menu's toggle, on by default, offers them too).
-  Process Telemetry (300 science, visible once quest 2.2 Artificial Cognition is completed,
+  Process Telemetry (visible once quest 2.2 Artificial Cognition is completed,
   289; category *Program Analysis*; "Programs can read additional gauges.", none listed, as
   gauges get added over time) sets `program_readings`: programs' researched readings and `research cheapest` open for
   good ([programs-readings.md](programs-readings.md); 278, Matt: program unlocks last a
@@ -140,30 +139,31 @@ Every number is on the content rows: costs, visibility thresholds and effect val
 
 ## Content
 
-`content/research.json`: 30 rows (five opened by Earth Tech rows, 271: a `visible_when`
-`earth_tech {tech}`, shown while the row is held; one with a `modifiers` effect, several
-keys at once: [earth_tech_rows.md](earth_tech_rows.md)), each with `cost`, optional `requires`, optional `effect`,
+`content/research.json`: rows (some opened by Earth Tech rows, 271: a `visible_when`
+`earth_tech {tech}`, shown while the row is held; a `modifiers` effect sets several keys at
+once: [earth_tech_rows.md](earth_tech_rows.md)), each with `cost`, optional `requires`, optional `effect`,
 `visible_when`, `reveal_when`, a `category` and a placeholder `description`. A group (a
 category) is revealed by its rows' `reveal_when`, a trigger of this run (the same on each row,
-but for Recreation Dome Blueprints and Grid Recalibration, revealed always, so shown with its Earth Tech row before a Lab):
+but for Recreation Dome Blueprints and the rows an Earth Tech row opens, revealed always, so
+shown with their Earth Tech row before a Lab):
 
 | Group | Revealed |
 |---|---|
 | Blueprints, Political Influence, Programs, Overclock Algorithms, Program Analysis | always (their `visible_when` gates them) |
-| Self-Maintenance, Extraction, and Recreation Dome Blueprints | once a Research Lab is built this run (the silent one-off `research_lab_built` fired) |
+| Self-Maintenance, Extraction, Abstract Theorems, and Recreation Dome Blueprints | once a Research Lab is built this run (the silent one-off `research_lab_built` fired) |
 | Market Analysis | once speculators are present this run (the one-off `speculators_arrive` fired); Threat Forecasting alone also once ATLAS is met (`atlas_arrives` fired this run) |
 
-The *Blueprints* category comes first: Basic Blueprints (10 science, always visible; no quest asks for it) unlocks the Regolith
-Excavator, Smelter, Launch Pad and Storage Depot, Advanced Blueprints (20, visible once
+The *Blueprints* category comes first: Basic Blueprints (always visible; no quest asks for it) unlocks the Regolith
+Excavator, Smelter, Launch Pad and Storage Depot, Advanced Blueprints (visible once
 quest 1.3 First Shipment is completed) the Battery, Refinery, Fabricator and Research Lab, and
-Recreation Dome Blueprints (300, placeholder, visible from the first retirement, Act 1's end, once its run's
+Recreation Dome Blueprints (placeholder, visible from the first retirement, Act 1's end, once its run's
 Research Lab is built) the Recreation Dome, through those buildings' `requires`
 ([economy.md](economy.md)). Within a revealed group, items open by their `visible_when`
 ([events.md](events.md)):
 
 | When | Shows |
 |---|---|
-| Its group revealed | Regolith Processing, Panel Efficiency, Liquid Cooling (200 science, *Self-Maintenance*; no effect of its own: Run Simulations `requires` it, [commands.md](commands.md)), Market Awareness, Threat Forecasting |
+| Its group revealed | Regolith Processing, Panel Efficiency, Liquid Cooling (*Self-Maintenance*; no effect of its own: Run Simulations `requires` it, [commands.md](commands.md)), Market Awareness, Threat Forecasting |
 | First retirement (flag `retired`; Act 1's end, so from Act 2's first run, 288) | Daydreaming (Dream Protocols) and Thought Experiments (*Self-Maintenance*: Theorize, [commands.md](commands.md)); Efficient Dreaming once Daydreaming is bought; Abstract Theorems: Class D once Thought Experiments is, each later tier (C, B, A, S) once the one before is (361, [boredom.md](boredom.md)) |
 | Quest 2.2 Artificial Cognition completed | Process Telemetry (above) |
 | Market Awareness bought | Speculator Analysis and Trade Promotion; Shipping Efficiency at 10 shipments |
@@ -180,13 +180,7 @@ id is fixed in code (`research::RESEARCH_PANEL`). Unlocks live on the unlocked r
 
 ## Port notes
 
-- Conflict: Overclock cap. The Godot command text said "+200%" (rewritten to the engine's caps); Overclock Boost's data says the
-  cap goes from 150% to 200%. The engine has a base cap of 1.5 in config
-  (`programs.overclock_base_cap`) and Overclock Boost's `overclock_cap` 2.
-- Changed: Geopolitical Intelligence shows once quest 1.6 Friends in High Places starts (the handoffs had
-  QAutomate, the data QMarket, a quest no longer in the line).
-- Conflict: the data's research `unlocks_commands` lists duplicate each command's own
-  `requires`. Dropped: the command's `requires` is the one home.
-- Conflict: Shipping Efficiency's 7 replaces the per-Load amount, whose base 5 appears in
-  both a command effect and `game_config`; the base lives once, in
-  `shipments.load_per_execution`.
+- Godot's overclock cap text and data disagreed: the base cap is config
+  (`programs.overclock_base_cap`), Overclock Boost's `overclock_cap` raises it. Its research
+  `unlocks_commands` lists were dropped (a command's `requires` is the one home), and
+  Shipping Efficiency's per-Load base lives once, in `shipments.load_per_execution`.

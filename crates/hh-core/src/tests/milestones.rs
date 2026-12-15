@@ -76,13 +76,23 @@ fn a_milestone_reached_stays_revealed_after_the_rank_falls_and_the_timeline_ends
     assert!(a.milestones[2..].iter().all(|m| m.text.as_deref() == Some("Requires Act 3") && m.cheat_text.is_none()));
     // 349's track: short labels; the circles at 5 and 10 lit, 15 and 20 never.
     let labels: Vec<_> = a.milestones.iter().map(|m| (m.label.as_str(), m.lit)).collect();
-    assert_eq!(labels, [("Lunar Power Exchange", true), ("Shipyard output ×1.2", true), ("Act 3", false), ("Act 3", false)]);
+    assert_eq!(
+        labels,
+        [("Lunar Power Exchange", true), ("Shipyard output ×1.2", true), ("Act 3", false), ("Act 3", false)]
+    );
     // Back to rank 3 in the same timeline: the project's circle stays lit (its best reached
     // 5), the passive's goes out (it holds only at 10 or more).
     set_rank(&r, &mut g, "nationalist", 3);
     let lit = |g: &crate::GameState| {
         let v = r.view(g);
-        v.ideology.iter().find(|a| a.axis == "nationalist").unwrap().milestones.iter().map(|m| m.lit).collect::<Vec<_>>()
+        v.ideology
+            .iter()
+            .find(|a| a.axis == "nationalist")
+            .unwrap()
+            .milestones
+            .iter()
+            .map(|m| m.lit)
+            .collect::<Vec<_>>()
     };
     assert_eq!(lit(&g), [true, false, false, false]);
     super::reach_arrival(&r, &mut g);

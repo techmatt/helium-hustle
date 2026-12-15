@@ -232,7 +232,7 @@ pub(super) fn milestones(r: &Rules, g: &GameState, axis: &str) -> Vec<MilestoneV
                     .get(axis)
                     .into_iter()
                     .flatten()
-                    .map(|(k, v)| format!("{} ×{}", passive_subject(k), v.to_string().trim_end_matches('0').trim_end_matches('.')))
+                    .map(|(k, v)| format!("{} ×{}", passive_subject(k), super::numbers::trimmed(*v)))
                     .collect();
                 let label = parts.join("; ");
                 (format!("{label} while rank {m} or more"), label)

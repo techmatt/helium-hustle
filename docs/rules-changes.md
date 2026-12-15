@@ -23,8 +23,10 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   `configs/baseline.json` value; the fingerprint only with play the golden game reaches. So an
   edit that plays the same (a description) runs `set_golden.py` alone: no bump, no row.
 - **Removing or renaming a content id** (a quest, say): `git grep` `scenarios/` too; a
-  scenario naming a missing id panics at first use and fails every test (258); a project's
-  card art (`web/src/assets/projects/<id>`) moves with it (`npm run unit`).
+  scenario naming a missing id panics at first use and fails every test (258); its art moves
+  with it. Every building, project, research, nav and resource row needs its file under
+  `web/src/assets/` (`projects/`, `research/<id>.svg`, `chips/` for resources...), checked in
+  the fast lane (`crates/hh-core/src/tests/art.rs`).
 - **The sim players' pinned games** live in `crates/hh-sim/tests/cli.rs`. Run `cargo test-all
   -p hh-sim` (failing pins write their games to `out/hh-sim-tests/`), then `python
   scripts/set_pins.py` copies them in (it prints each games file's time and warns on one older

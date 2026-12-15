@@ -30,6 +30,8 @@ Checks:
   generated file, exempt from the cap) out of date with `content/`, or its round trip not clean;
   or a relative link (or `#anchor`) in a doc outside experiments/ and reference/ that resolves
   to nothing, or a `docs/<page>.md` named in code, scripts or configs that doesn't exist.
+- fmt: a Rust file `cargo fmt --all -- --check` would change (rustfmt.toml; ~1 s, no build):
+  main drifted unnoticed until 362's one-commit `cargo fmt --all`.
 - balance: each target the judge misses (`hh-sim balance` on experiments/balance.json,
   the judge's one home; its bands and thresholds are configs/sim/milestones.json's,
   described in docs/principles.md).
@@ -466,6 +468,19 @@ def wanted(flag, paths, changed):
 FLAGS = ("--all", "--no-parity", "--no-balance", "--human")
 
 
+def check_fmt():
+    """Rust files `cargo fmt --check` would change (CLAUDE.md: leave it clean)."""
+    r = subprocess.run(["cargo", "fmt", "--all", "--", "--check", "-l"], cwd=ROOT, capture_output=True,
+                       text=True, encoding="utf-8", errors="replace")
+    # rustfmt prints absolute paths (Windows: `\\?\C:\...`): keep the part from `crates/`.
+    paths = [line.strip().replace("\\", "/") for line in r.stdout.splitlines() if line.strip()]
+    files = sorted({p[p.find("crates/"):] if "crates/" in p else p for p in paths})
+    if files:
+        warn("fmt", f"`cargo fmt --all` would change {len(files)} file(s): {', '.join(files)}")
+    elif r.returncode != 0:
+        warn("fmt", f"`cargo fmt --all -- --check` failed: {r.stderr.strip()[:200]}")
+
+
 def check_checkpoints():
     """Saved debug checkpoints made on another rules revision (docs/checkpoints.md)."""
     index = ROOT / "web" / "public" / "checkpoints" / "index.json"
@@ -494,6 +509,7 @@ def main():
         check_tunables(settings)
         check_floats()
         check_docs()
+        check_fmt()
         check_qa()
         check_checkpoints()
         changed = touched()

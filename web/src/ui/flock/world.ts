@@ -68,7 +68,7 @@ const PX: Record<string, number> = {
 };
 
 const TAU = Math.PI * 2;
-const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+export const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 /** The arrival battle's Earth view (357), half its width and least half height in field
  * units: past the Moon (drawn at x 760) with room round it. */

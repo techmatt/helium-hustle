@@ -74,8 +74,8 @@ beats, quest line, side quests and unlocks, and its pads.
   boredom, meant to pair with the Ice Extractor). Process Telemetry is not Act 1's: 300
   science, shown once quest 2.2 Artificial Cognition completes (Matt, 2026-12-07; 289; 281
   had it at Programming), its readings lifetime. The first retirement (Act 1's
-  end, so Act 2's first run) opens the Retirement panel, and from then on Daydreaming, the
-  boredom research and Recreation Dome Blueprints
+  end, so Act 2's first run) opens the Retirement panel, and from then on Daydreaming, Thought
+  Experiments and Recreation Dome Blueprints
   with each run's Lab. Each run's speculators' arrival opens the Market Analysis group (310: Speculator
   Analysis softens how much speculators weaken Promote; Disrupt Speculators is gone). Friends in High Places' start opens Geopolitical
   Intelligence (no overclocking in Act 1 since 350: Earth Tech's Overclocking opens it). **Global projects open at Friends in High Places (Matt,

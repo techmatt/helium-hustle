@@ -135,12 +135,6 @@ impl Params {
     }
 }
 
-/// Whether every product is at or over its cap (nothing to make room for); never for
-/// no products. A building so is "output at cap".
-pub fn all_capped(r: &Rules, g: &GameState, products: &Amounts) -> bool {
-    !products.is_empty() && products.keys().all(|res| cap(r, g, res).is_some_and(|c| g.amount(res) >= c))
-}
-
 /// Whether making `products` would put any capped one over its cap (held +
 /// output > cap): a command so is skipped (commands.md).
 pub fn would_overflow(r: &Rules, g: &GameState, products: &Amounts) -> bool {
@@ -328,13 +322,8 @@ pub fn refresh(g: &mut GameState) {
     super::programs::trim_processors(g);
 }
 
-/// The multiplier on `b`'s production now: its output modifiers times its
-/// category's overclock.
-pub fn output_factor(r: &Rules, g: &GameState, b: &Building) -> Fx {
-    output_factor_in(&mut Memo::new(r, g), b)
-}
-
-/// [`output_factor`] through a state's remembered modifiers.
+/// The multiplier on `b`'s production now, through a state's remembered modifiers: its
+/// output modifiers times its category's overclock.
 fn output_factor_in<'a>(m: &mut Memo<'a>, b: &'a Building) -> Fx {
     let mut f = super::programs::overclock_factor(m.r, m.g, &b.category);
     for k in &b.output_modifiers {

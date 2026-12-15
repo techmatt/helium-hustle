@@ -141,7 +141,6 @@ export function dateText(day: number, daysPerYear: number): string {
   return `Year ${Math.floor(d / daysPerYear) + 1}, day ${(d % daysPerYear) + 1}`;
 }
 
-/** The calendar year of a timeline's calendar day (0: `startYear`'s first day). */
 /** A typed number as the engine's decimal ("5", "0.5", "-2.25"), rounded to 6 places; null
  * for text that isn't a number. 329: the Variables panel sent `.5`, `5.`, `+5` or `1e3` as
  * typed, and the engine's refusal came back as a raw "bad action JSON" notice. */
@@ -156,6 +155,7 @@ export function decimalOf(text: string): string | null {
   return s === '-0' || s === '' ? '0' : s;
 }
 
+/** The calendar year of a timeline's calendar day (0: `startYear`'s first day). */
 export function yearOf(calendarDay: number, startYear: number, daysPerYear: number): number {
   return startYear + Math.floor(Math.max(0, Math.floor(calendarDay)) / daysPerYear);
 }

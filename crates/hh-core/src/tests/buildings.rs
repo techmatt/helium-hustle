@@ -1,5 +1,5 @@
 //! Matt's Dec 5 building rulings (269): the Microwave Receiver once only, no switching off a
-//! building with no upkeep, Proving Grounds' growth, Earth Tech's flat growth cut and its floor,
+//! building with no upkeep, Proving Grounds' growth, research's flat growth cut (Modular Construction, 350) and its floor,
 //! and the Lava-Tube Vault.
 
 use super::support::{buy, own};

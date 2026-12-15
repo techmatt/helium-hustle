@@ -73,12 +73,6 @@ export function upgradeLabel(u: EarthTechUpgradeView): { text: string; seen: boo
   return { text: '??', seen: false, unknown: true };
 }
 
-/** A calendar day as "2127, day 140" (the calendar's first year plus whole years). */
-export function calendarText(day: number, startYear: number, daysPerYear: number): string {
-  const d = Math.max(0, Math.floor(day));
-  return `${startYear + Math.floor(d / daysPerYear)}, day ${(d % daysPerYear) + 1}`;
-}
-
 /** The funnel's percent one step down or up, kept within 0 to 100. */
 export function funnelStep(v: Pick<EarthTechView, 'funnel' | 'funnel_step'>, dir: -1 | 1): number {
   return Math.max(0, Math.min(100, v.funnel + dir * v.funnel_step));

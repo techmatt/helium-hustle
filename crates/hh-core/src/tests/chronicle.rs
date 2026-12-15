@@ -43,7 +43,7 @@ fn act_1_runs_pass_to_timeline_1_and_a_fall_archives_the_chronicle() {
 
     // A retirement in the calendar: the run closes on its day, the gap's years sample
     // without scores, the next run opens after the gap. A day on first, off 2120's first
-    // day (288: the reveal's), so the gap's five year starts fall inside it.
+    // day (288: the reveal's), so each of the gap's year starts falls inside it.
     r.advance(&mut g, 1);
     let day = g.saga.timeline.as_ref().unwrap().day;
     set(&mut g, "boredom", "0");

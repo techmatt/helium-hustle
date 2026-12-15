@@ -41,7 +41,7 @@ buildings' `grant` effects (1 per working Data Center); assignments are bounded 
 ones' grants, paid or not (programs.md). Launch Pads owned and pads are matched
 (shipments.md).
 
-**Buildings** (prices, Earth Tech's growth cut and its floor, buying, `requires`, selling,
+**Buildings** (prices, research's growth cut and its floor, buying, `requires`, selling,
 switching off, the Lava-Tube Vault): [buildings.md](buildings.md).
 
 **Land.** The next land purchase costs

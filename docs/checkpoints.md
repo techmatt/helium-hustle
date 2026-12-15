@@ -51,7 +51,8 @@ plays seeds in turn and names the first that fits, to set as `seed` in
 config, player spec or player code is *stale* (`checkpoints::stale`). The player code (273,
 `player_code` in each file and the index) is a hash over the sources compiled in that decide
 the generalist's play (`checkpoints::PLAYER_SOURCES`: the generalist and its tables, the
-agents' seat and helpers, the builder's research list, the look loop), so a change there under the same spec, a comment
+agents' seat and helpers, `agents/buy.rs`, the builder's research list, the planner's
+`model.rs`, the look loop), so a change there under the same spec, a comment
 too, reads stale. The full lane (`cargo test-all`, the
 slow test `stale_checkpoints_are_rebuilt`) rebuilds stale ones into the tree, to commit with
 the change that moved them, under a file lock (`checkpoints::current`) that a test reading

@@ -432,7 +432,10 @@ fn a_loaded_list_fills_in_order_as_points_come() {
 fn the_plan_names_the_entry_the_next_point_takes() {
     let r = rules();
     let mut g = open(&r);
-    g.career.talents = vec![saved(CortexSetup { order: ["logic-rational", "logic-root"].map(String::from).to_vec(), ..Default::default() })];
+    g.career.talents = vec![saved(CortexSetup {
+        order: ["logic-rational", "logic-root"].map(String::from).to_vec(),
+        ..Default::default()
+    })];
     r.apply(&mut g, &Action::LoadTalents { setup: 0 }).unwrap();
     let auto = r.view(&g).cortex.unwrap().auto.unwrap();
     assert_eq!(auto.waiting, 2);
@@ -474,7 +477,8 @@ fn loading_a_different_build_swaps_at_the_retirement() {
     let mut g = open(&r);
     set(&mut g, cortex::INSIGHT, "10");
     add(&r, &mut g, "logistics-head", None).unwrap();
-    g.career.talents = vec![saved(CortexSetup { order: vec!["logic-root".into(), "logic-rational".into()], ..Default::default() })];
+    g.career.talents =
+        vec![saved(CortexSetup { order: vec!["logic-root".into(), "logic-rational".into()], ..Default::default() })];
     r.apply(&mut g, &Action::LoadTalents { setup: 0 }).unwrap();
     assert_eq!(g.career.cortex.order, ["logistics-head"], "no point free now: the swap waits");
     assert_eq!(cortex::target(&g).order, ["logic-root"]);

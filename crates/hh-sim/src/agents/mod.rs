@@ -123,7 +123,7 @@ impl<'a> Player<'a> {
     /// keeping their programs across retirements would: a saved loadout with
     /// these lines is loaded; otherwise the lines are written, and, when
     /// `keep` names a role, saved to the slot of that name (overwritten when it
-    /// differs, a new slot while there is room). Returns whether it loaded.
+    /// differs, else a new slot). Returns whether it loaded.
     pub fn put_program(&mut self, program: u32, entries: Vec<Entry>, keep: Option<&str>) -> bool {
         let v = self.view();
         if let Some(i) = v.library.iter().position(|l| l.entries == entries) {
@@ -358,7 +358,7 @@ pub fn kind(player: &str) -> &str {
 /// seed.
 ///
 /// Knob values are integers, but one: `handsoff`'s `loadout=<path>` plays
-/// another loadout file instead of the built-in one (native only: a loadout
+/// another loadout file instead of the built-in one (from disk, or the farm's tree: a loadout
 /// sweep is one ladder of named variants, no rebuild; the path can't hold a
 /// `,`, the knob separator).
 pub fn build(player: &str, seed: u64) -> Result<Box<dyn Agent>, String> {
@@ -382,7 +382,7 @@ pub fn build(player: &str, seed: u64) -> Result<Box<dyn Agent>, String> {
             loadout_path = Some(v);
             continue;
         }
-        // `plan=<name>`: `econ_arc` (`plan.rs`), or a path to a plan's JSON (native only).
+        // `plan=<name>`: `econ_arc` (`plan.rs`), or a path to a plan's JSON (disk, or the farm's tree).
         if kind == "author" && k == "plan" {
             plan = Some(read_plan(v)?);
             continue;
@@ -449,7 +449,7 @@ pub fn build(player: &str, seed: u64) -> Result<Box<dyn Agent>, String> {
 }
 
 /// A `plan=<name>` knob's plan: [`plan::ECON_ARC`], else a plan JSON file at that path
-/// (native only).
+/// (from disk, or the farm's tree in a farm run).
 fn read_plan(name: &str) -> Result<plan::Plan, String> {
     if name == plan::ECON_ARC {
         return plan::econ_arc();

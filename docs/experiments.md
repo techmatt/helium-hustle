@@ -138,8 +138,8 @@ rerun one tuning arm on the new code before the fresh read (330, 337).
   `content/` or `configs/`, rebuild there with an absolute `CARGO_TARGET_DIR`
   ([README](../README.md#build-and-test)), run from it. A `--set` is enough for a param.
 - **Another plan file, same binary:** `econ_arc` is built in (`agents/plan.rs`); the
-  `author` knob `plan=<path>.json` plays a plan file instead (native only, the path from
-  the working directory), with no rebuild.
+  `author` knob `plan=<path>.json` plays a plan file instead (the path from the working
+  directory; a farm read's from its file tree, docs/farming.md), with no rebuild.
 - **Golden plays the same** (a refactor, or a state-only change): diff a pre-change binary's
   `run --policy script --scenario golden_start --seed 18446744073709551615 --ticks 2000` printout against the new
   one's; when play is unchanged only the fingerprint lines differ. A config-only change

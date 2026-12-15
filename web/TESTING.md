@@ -117,9 +117,10 @@ edits, `padState.ts` (pads short of propellant; the tiles' help card "Now" rows)
 card's placement (`helpPlace.ts`: beside its target, never over it, inside the window), `story.ts`'s act scenes, big beats and popups (told
 once a run, a seen one hidden, nothing seen under the autopilot or at a load), the nav
 slots, the offered speeds, `sectionPack.ts` (the Buildings view's rows), the Timeline's
-and Earth Tech's data shaping (`timelineData.ts`, `earthTechData.ts`), that every quest
-`picture` has a file and Act 1's eight quests (seven on the chain, side quest 1.a) each
-carry one, that the Cortex's drawing
+and Earth Tech's data shaping (`timelineData.ts`, `earthTechData.ts`), the instruction
+rows (`instructionRows.ts`), effect lines' tone (`effectTone.ts`), that Act 1's eight
+quests (seven on the chain, side quest 1.a) each carry a `picture` (that each picture and
+each content row's art has its file is hh-core's `tests/art.rs`, 362), that the Cortex's drawing
 (`cortexLayout.ts`) places exactly content's nodes, that `panelText.ts` matches
 `content/panels.json`, and battleReplay's `asRecorded`; then `scripts/contrast.mjs`
 the text-on-background pairs in its hand-kept `PAIRS` list, in both themes, at

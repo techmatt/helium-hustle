@@ -37,9 +37,9 @@ Rationalist `earth_tech_gain_mult` ×1.2.
 | `ideology_half_life_mult` | 2.b Friends Everywhere (Act 2 side quest) | the retirement gap's ideology half-life ([ideology.md](ideology.md)) |
 | `insight_yield_mult` | Humanist ranks; Cortex talents; Artificial Cognition and the AI Consciousness Act (global) | Insight made ([cortex.md](cortex.md)) |
 | `earth_tech_gain_mult` | Rationalist's rank-10 passive (283); Second Wave Broken ×1.1 (a wave achievement, [achievements.md](achievements.md)) | every point every Earth Tech track gains ([earth_tech.md](earth_tech.md)) |
-| the four `<track>_gain_mult` keys; `energy_output_mult`, `titanium_output_mult` | Cortex talents; Earth Tech (the Fringe Axioms' add-ons) | each its one rule: [cortex.md](cortex.md), *Effects*; [earth_tech.md](earth_tech.md) |
+| the four `<track>_gain_mult` keys; `energy_output_mult`, `titanium_output_mult` | Cortex talents; Earth Tech (the Fringe Axioms' add-ons) | each its one rule: *Talent keys* below; [earth_tech.md](earth_tech.md) |
 | `escalation_excess_mult` | the Abstract Theorems research (each tier, for its run) | the yearly escalation's excess over ×1 ([boredom.md](boredom.md)) |
-| The rest (`humanist_growth_mult` to `land_cost_growth_mult` in `MODIFIER_KEYS`) | Cortex talents; Earth Tech's projects and research too for `fund_cost_mult` (and the Meditation Garden row's Fund −10% pick), `cloud_compute_credit_mult`, `dream_relief_mult` | each its one rule: [cortex.md](cortex.md), *Effects* |
+| The rest (`humanist_growth_mult` to `land_cost_growth_mult` in `MODIFIER_KEYS`) | Cortex talents; Earth Tech's projects and research too for `fund_cost_mult` (and the Meditation Garden row's Fund −10% pick), `cloud_compute_credit_mult`, `dream_relief_mult` | each its one rule: *Talent keys* below |
 | 271's keys (`buy_power_cost_mult` to `gap_days_mult`) | Earth Tech's grid: its projects, research and rows; Achievements row 2 for `gap_days_mult` (282) | each its one rule: [earth_tech_rows.md](earth_tech_rows.md) |
 
 A building lists the keys that multiply its output (`output_modifiers`), and may list keys
@@ -47,3 +47,49 @@ that multiply its price (`cost_modifiers`); a resource the keys that multiply ev
 building's output of it (its own `output_modifiers`); a command its `scale_modifier`. An achievement row's, a wave achievement's and a `forever` project's rewards apply from the moment they are
 earned (a row: once it pays) and in every later run, across timelines; global (`timeline`) ones for the rest of
 the timeline; research ones for the rest of their run.
+
+## Talent keys
+
+The keys a Cortex talent may name (`content/cortex_effects.json`; how a term applies:
+[cortex.md](cortex.md), *Effects*; moved here in 362 for room) and the one rule each feeds. A
+modifier key among them also takes the sources in the table above.
+
+| Key | The rule that reads it |
+|---|---|
+| `boredom_cap_add` | added to boredom's cap (`boredom::cap`) |
+| `boredom_growth_mult` | boredom's daily growth ([boredom.md](boredom.md)) |
+| `command_boredom_mult` | a command's boredom when it adds some (`flat_boredom`) |
+| `theorize_relief_mult` | the Rationalist relief's (Theorize's) boredom removed |
+| `dream_relief_mult`, `dream_energy_mult` | Dream's relief; its Energy cost |
+| `introspect_energy_mult` | Introspect's Energy cost |
+| `insight_yield_mult` | Insight a command makes (Introspect's) |
+| `dream_insight_add`, `introspect_science_add`, `run_simulations_insight_add` | an extra output of that command each execution (`programs::flows`), after the yield |
+| `cloud_compute_credit_mult`, `buy_power_energy_mult` | Sell Cloud Compute's credits; Buy Power's Energy (after its `scale_modifier`) |
+| `fund_cost_mult` | every Fund command's costs |
+| `humanist_growth_mult`, `rationalist_growth_mult`, `nationalist_growth_mult` | a Fund's push to its own axis ([ideology.md](ideology.md)) |
+| `ideology_cross_mult` | Fund's loss on the other axes |
+| `ideology_gap_decay_mult` | the retirement's daily ideology loss, 1 − the half-life factor |
+| `fund_society_add` | Society Earth Tech each Fund adds (an open track; not counted as made) |
+| `fund_nationalist_concern_add` | alert level each Fund Nationalists adds (once its bar runs) |
+| `credits_per_day`, `science_per_day`, `credits_per_day_per_rank` | produced each day after the buildings (`cortex::day`), the last × the positive ideology ranks summed |
+| `processors_add` | processors beside the buildings' grants (`programs::capacity`, `economy::refresh`) |
+| `gathering_mult`, `raw_gathering_mult`, `titanium_output_mult`, `refined_output_mult`, `energy_output_mult`, `epiphany_output_mult` | buildings' output of a resource whose row lists the key (`output_modifiers` in `resources.json`; `economy::resource_factor`) |
+| `building_energy_upkeep_mult` | buildings' Energy upkeep |
+| `data_center_cost_mult` | the Data Center's price (its `cost_modifiers`; land untouched) |
+| `building_cost_growth_mult`, `land_cost_growth_mult` | a growth cut on each building's `cost_scaling` (after research's flat cuts, [buildings.md](buildings.md)); on `land_cost_scaling` |
+| `storage_cap_mult` | every cap but Energy's and boredom's ([economy.md](economy.md)) |
+| `pad_capacity_mult` | a pad's cargo when full (`shipments::pad_capacity`) |
+| `shipment_credit_mult`, `credit_income_mult` | launch pay; every credit the rules pay |
+| `promote_lift_mult` | how far Promote lifts demand (`promote_lift`) |
+| `project_titanium_mult`, `project_science_mult` | what a unit contributes to a project: its titanium or science cost ÷ the key |
+| `research_cost_mult`, `research_repeat_cost_mult` | every research cost; the latter for an item bought in an ended timeline (`Saga.researched_before`) |
+| `overclock_days_add` | days an overclock lasts |
+| `retirement_years_cut` | whole years off the retirement's `gap_days` (`career::gap_len`) |
+| `attention_clear_at_retirement` | above 0: the retirement clears every adversary's Attention and count |
+| `attention_decay_mult`, `attention_growth_mult` | Attention's daily fade share; every Attention gain |
+| `attention_cut_per_nationalist_rank` | every Attention gain × (1 − it × the positive Nationalist rank) |
+| `earth_concern_growth_mult`, `gap_concern_growth_mult` | the alert level a day; on a retirement's days too ([scouts.md](scouts.md)) |
+| `intel_growth_mult` | intel a scout adds a day |
+| `society_gain_mult`, `industry_gain_mult`, `fringe_gain_mult`, `space_gain_mult` | every point that track gains ([earth_tech.md](earth_tech.md)) |
+| `active_per_rank_add` | added to Active's multiplier × the positive ideology ranks summed |
+| `earth_production_mult` | shipyard output, the warship points a year |

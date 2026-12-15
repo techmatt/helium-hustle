@@ -16,8 +16,8 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   timeline under conservative assumptions: one processor running only Introspect through
   every played day of a full timeline, no yield bonuses (the unlock's point on top). `a` is
   set so that much Insight buys 10 points, measured on the sim player's timelines 2 and 3 and
-  rounded to a clean number (the relation: [scaffold.md](../scaffold.md), *The Cortex's
-  pace*). If it proves too strong, Matt nerfs it later.
+  rounded to a clean number (the relation:
+  [scaffold-cortex.md](../scaffold-cortex.md)). If it proves too strong, Matt nerfs it later.
 - **The unlock's point (Matt, Dec 7; 290).** Artificial Cognition's first completion gives
   one free talent point (`unlock_points`), kept for good, so the Cortex opens with a point to
   spend. The Cortex tile shows a green dot while an unspent point could go to an open talent.

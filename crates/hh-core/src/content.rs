@@ -1621,7 +1621,9 @@ impl Content {
     /// and target, never alone).
     pub fn line_command(&self, command: &str, target: Option<&str>) -> Option<&Command> {
         match target {
-            Some(t) => self.commands.iter().find(|x| x.group.as_deref() == Some(command) && x.target.as_deref() == Some(t)),
+            Some(t) => {
+                self.commands.iter().find(|x| x.group.as_deref() == Some(command) && x.target.as_deref() == Some(t))
+            }
             None => self.command(command).filter(|x| x.group.is_none()),
         }
     }

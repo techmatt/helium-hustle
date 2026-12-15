@@ -673,7 +673,11 @@ fn scope_icons_show_legacy_until_the_reveal_then_eternal() {
     let v = r.view(&g);
     assert_eq!(research(&v, "programming"), Some("legacy"), "before the reveal, Legacy");
     assert_eq!(research(&v, "regolith_processing"), None, "run-only research shows nothing");
-    assert_eq!(project(&v, "conditional_logic"), None, "every project outlasts a retirement: no tag before the reveal (352)");
+    assert_eq!(
+        project(&v, "conditional_logic"),
+        None,
+        "every project outlasts a retirement: no tag before the reveal (352)"
+    );
     assert_eq!(side(&v, "qbig_launch"), Some("legacy"));
     g.career.flags.insert(timeline::REVEAL_FLAG.into());
     let v = r.view(&g);

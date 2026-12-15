@@ -72,8 +72,8 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   <option>` (takes that part of a "Pick one" row; a row not reached does nothing and the
   program moves on; a row already picked, either part, is done; a pick still holds for the
   timeline); `send science <N>%` (the funnel in the slider's steps; the slider stays); `load
-  cortex <saved program>` (switches to the Cortex setup saved with it, with 290's
-  auto-spending; done when that setup is already the plan followed). Before Bootstrap these
+  cortex <saved program>` became 360's `load talents "<setup>"`, a Metaprogramming line from
+  the Talents library, no Bootstrap (below). Before Bootstrap these
   are locked lines as today: kept, amber, skipped free. The startup program replaces the
   Meta panel and its reset plan, deleted. *Defaults (293):* run day is not Bootstrap's
   (Conditional Logic's since 295), Bootstrap adds run number, timeline and `%` on all three; `pick` names the

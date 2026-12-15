@@ -4,7 +4,7 @@
 // Writes hh_farm.js and hh_farm_bg.wasm (wasm-pack, --target web, release); files.mjs, the
 // farm's file tree (every .json and .txt under configs/ and experiments/results/*/farm/, the
 // folders `hh_sim::files::Tree::from_disk` walks natively); then farm.mjs, the bundle's ES
-// module (`bundle_js`): default export init(), and fingerprint() and run(first, count, args).
+// module (`bundle_js`): default export init(), and fingerprint(), engine() and run(first, count, args).
 // In Node, init() reads the wasm from beside farm.mjs; a browser fetches it. Needs wasm-pack
 // (cargo install wasm-pack --locked) and the wasm32-unknown-unknown target, as `npm run wasm` does.
 import { spawnSync } from 'node:child_process';

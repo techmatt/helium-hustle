@@ -96,8 +96,8 @@ scene or the later-falls modal; then the next timeline starts at 2100.
   run: ideology decays, the Swarm advances, Earth Tech holds. Act 1's one gap, at its end, is
   simulated but never shown: no year counter, no calendar.
 - **The calendar starts at the Telescope (1.7)**, so no timeline can end before it (Matt,
-  2026-12-02, [rulings/act2.md](rulings/act2.md)). A year is 365 days and a retirement costs 5
-  years (placeholder, until talents shorten it). Act 1 always spans 2100 to 2120 in one run,
+  2026-12-02, [rulings/act2.md](rulings/act2.md)). A year is 365 days and a retirement costs 8
+  years (Matt, 358; talents shorten it). Act 1 always spans 2100 to 2120 in one run,
   with the calendar hidden, and its end's retirement moves no calendar; Act 2's start sets
   the date to 2120 on its first run's first day in timeline 1,
   which runs to the arrival, and every later timeline runs from 2100. The arrival is a fixed

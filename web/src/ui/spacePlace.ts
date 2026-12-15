@@ -114,7 +114,8 @@ export const sizeOf = (f: Frame, id: string): number => (SHOWN[id] ?? 60) * f.un
 const pt = (p: Point): Pt => ({ x: Number(p.x), y: Number(p.y) });
 const same = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
 const isHome = (p: Point) => Number(p.x) === 0 && Number(p.y) === 0;
-const ease = (k: number) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
+/** Ease in and out over k in 0..1 (also flock/space.ts's camera). */
+export const ease = (k: number) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
 const progress = (day: number, depart: number, land: number) => (land <= depart ? 1 : Math.min(1, Math.max(0, (day - depart) / (land - depart))));
 
 /** A scout's drift off its point on (fractional) day `day`: a slow, slightly uneven loop. */

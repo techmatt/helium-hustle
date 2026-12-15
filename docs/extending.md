@@ -19,6 +19,11 @@ a lookup), `content/check.rs` (the id-uniqueness chain, its own checks, and the
 text) and the `docs/rules/README.md` count. A new nav tile (`content/nav.json`) also moves the
 hidden-tile count `tests/economy.rs` asserts when the tile is hidden in Act 1 (290).
 
+**A new content row** the page draws (a building, project, research, nav tile or resource)
+needs its art under `web/src/assets/` (`buildings/`, `projects/`, `research/<id>.svg`, `nav/`,
+`chips/`), a quest's `picture` its `quests/<stem>.webp`: `tests/art.rs` checks both in the
+fast lane. A placeholder glyph is fine until a draw replaces it.
+
 **A panel intro or help line** is a row of `content/panels.json` (242: `id` `<panel>.<line>`,
 `place`, `text`, `vars` for its `{name}` placeholders), shown with `PanelLine` or `panelText`
 (`web/src/ui/common.tsx`), never written in a component; `npm run unit` checks that every

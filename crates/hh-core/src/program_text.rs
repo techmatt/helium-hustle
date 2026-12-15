@@ -637,9 +637,9 @@ fn load_program(line: &str) -> Result<Option<Op>, String> {
     // `load talents "<setup>"` (360; `load cortex <setup>`, 293's form, still reads), the
     // name as written: the word first, unless the line reads whole as `load <name> into
     // <tab>` (a saved program named "talents ..." loads as before).
-    let word = ["talents", "cortex"].into_iter().find(|w| {
-        lower.strip_prefix(w).is_some_and(|a| a.is_empty() || a.starts_with(char::is_whitespace))
-    });
+    let word = ["talents", "cortex"]
+        .into_iter()
+        .find(|w| lower.strip_prefix(w).is_some_and(|a| a.is_empty() || a.starts_with(char::is_whitespace)));
     let into = lower.rfind(" into ").map(|at| {
         let tail = words_of(&rest[at + " into ".len()..]);
         let tail: Vec<&str> = tail.iter().map(String::as_str).collect();
@@ -1523,10 +1523,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             )
         })
         .collect();
-    let mut flow = vec![
-        shape("if <reading> <comparison> N", ifs),
-        shape("while <reading> <comparison> N", whiles),
-    ];
+    let mut flow = vec![shape("if <reading> <comparison> N", ifs), shape("while <reading> <comparison> N", whiles)];
     // 311: an `if` may sit in a body, so the `else` entry's text carries its indent
     // (the web's `insertLine` keeps an `else`'s own).
     if let Some(indent) = else_indent(r, g, text, cursor) {

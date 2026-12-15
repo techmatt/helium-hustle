@@ -99,7 +99,7 @@ from that day), `CLIMBED` (the earner's flag that frees `research cheapest`) and
   changes nothing. Once Bootstrap is built it marks the startup program and stops.
 - `--without` takes flags out of the new start (`program_readings`, `bootstrap`,
   `introspect`); without Bootstrap the hand plays its lines as under the old start.
-- A set the game would refuse (more programs than library slots, a long name, a misplaced
+- A set the game would refuse (a long name, a misplaced
   `else`) stops the career with an error at the hand-over.
 - Everything else (research, buildings, projects, Earth Tech) is earned in play. No cheats,
   no rules or balance changes.

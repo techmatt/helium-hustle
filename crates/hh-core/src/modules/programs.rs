@@ -509,9 +509,10 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                 }
                 (None, _) if c.command(command).is_none() => return Err(format!("unknown command {command:?}")),
                 (None, Some(t)) => return Err(format!("{command} takes no target ({t:?})")),
-                (None, None) => c.command(command).filter(|x| x.group.is_none()).ok_or_else(|| {
-                    format!("{command} is one target of a command: name its group and target")
-                })?,
+                (None, None) => c
+                    .command(command)
+                    .filter(|x| x.group.is_none())
+                    .ok_or_else(|| format!("{command} is one target of a command: name its group and target"))?,
             };
             if *count == 0 {
                 return Err(format!("{} runs 0 times", x.name));

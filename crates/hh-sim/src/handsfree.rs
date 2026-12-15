@@ -115,7 +115,8 @@ impl Set {
 
 /// Reads one program file. Lines are the game's text form (`hh_core::program_text`, as a
 /// loadout file's); a `#` opening the line or after a space starts a note; `@startup` marks the startup program; `@cortex a, b,
-/// ...` is the Cortex setup saved with it, in order (`node`, `node#part`, a Theorem id);
+/// ...` is a talent setup named after it in the Talents library (360), in order (`node`,
+/// `node#part`, a Theorem id);
 /// (328) `NAME = <number>` is a program variable and its initial value (the set's table is
 /// every file's, one value a name).
 pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> {
@@ -189,9 +190,9 @@ pub fn read_set(dir: &str) -> Result<Set, String> {
 }
 
 /// The hand-over at Act 2's first run (the watch's, before that run's first tick): the set
-/// into the library (any earlier slots cleared, as a player tidying it), each setup beside
-/// its program, and the start's unlocks owned ([`grant_without`]). Returns what it granted.
-/// A set the game would refuse (too many programs, a name too long, a program badly formed:
+/// into the library (any earlier slots cleared, as a player tidying it), each `@cortex` list a
+/// talent setup of its program's name (360), and the start's unlocks owned ([`grant_without`]).
+/// Returns what it granted. A set the game would refuse (a name too long, a program badly formed:
 /// an `else` out of place, too many lines) is an error here, not a panic mid-career.
 fn hand_over(
     r: &Rules,
@@ -230,7 +231,10 @@ fn hand_over(
         .iter()
         .filter_map(|p| {
             let order = p.cortex.as_ref()?;
-            Some(TalentSetup { name: p.name.clone(), setup: CortexSetup { order: order.clone(), ..Default::default() } })
+            Some(TalentSetup {
+                name: p.name.clone(),
+                setup: CortexSetup { order: order.clone(), ..Default::default() },
+            })
         })
         .collect();
     Ok(grant_without(g, old_start, without))

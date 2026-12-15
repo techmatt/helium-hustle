@@ -143,7 +143,7 @@ export interface BuildingView {
   affordable: boolean;
   /** It owns as many as its limit allows. */
   at_limit: boolean;
-  /** Each copy's price step now, after Earth Tech's and the talents' growth cuts. */
+  /** Each copy's price step now, after research's and the talents' growth cuts. */
   cost_step: Fx;
   /** It can be switched off (it has upkeep): the card shows its run-fewer/run-more buttons. */
   pausable: boolean;

@@ -501,7 +501,10 @@ fn playtest_batch_1_reads_as_ruled() {
     let mut programmed = g.clone();
     programmed.career.flags.insert("programming".into());
     r.advance(&mut programmed, 1);
-    assert_eq!(open(&programmed), [("lunar_cartography", f("1000"), f("500")), ("conditional_logic", f("1000"), f("500"))]);
+    assert_eq!(
+        open(&programmed),
+        [("lunar_cartography", f("1000"), f("500")), ("conditional_logic", f("1000"), f("500"))]
+    );
     let sides: Vec<_> = v.side_quests.iter().map(|s| (s.id, s.parent)).collect();
     assert!(sides.is_empty(), "no side quest hangs on a project (P1, 129): {sides:?}");
     // The first Research Lab opens its research silently; Full Cluster waits for Act 2 (288:

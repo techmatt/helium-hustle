@@ -7,7 +7,7 @@ import type { Store } from '../store';
 import { Breakdown, PanelLine, ResChip, Rows, Section, name, panelText } from './common';
 import { EffectGroups } from './effectLines';
 
-/** Stats' Boredom section: this run's boredom by source (the view's, signed, totalling the
+/** Stats' Boredom section: this run's boredom by source (the view's, signed, totaling the
  * current boredom), then the per-day sources, last day and rolling average. */
 function BoredomStats({ v }: { v: View }) {
   const b = v.boredom;

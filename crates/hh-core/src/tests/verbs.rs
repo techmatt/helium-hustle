@@ -197,7 +197,11 @@ fn load_program_and_assign_processors_reach_other_tabs() {
     assert_eq!(run_one(&r, &mut g, act(Verb::AssignProcessors, None, Some(2), Some(Amount::All))), O::Done);
     // 360: up to N with spare processors only, never taken from another program.
     let others = programs::assigned(&g) - g.run.programs[2].processors;
-    assert_eq!(run_one(&r, &mut g, act(Verb::AssignProcessors, None, Some(2), Some(Amount::N(99)))), O::Done, "all spare already");
+    assert_eq!(
+        run_one(&r, &mut g, act(Verb::AssignProcessors, None, Some(2), Some(Amount::N(99)))),
+        O::Done,
+        "all spare already"
+    );
     assert_eq!(programs::assigned(&g) - g.run.programs[2].processors, others, "none taken from the others");
     assert_eq!(run_one(&r, &mut g, act(Verb::AssignProcessors, None, Some(2), Some(Amount::N(1)))), O::Ran);
     assert_eq!(g.run.programs[2].processors, 1);

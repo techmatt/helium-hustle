@@ -2,7 +2,7 @@
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Split from [game.md](game.md) in 306. The Adversaries view and tracker are
-[ui.md](ui.md)'s; the rules, [rules/attention.md](../rules/attention.md).
+[ui-adversaries.md](ui-adversaries.md)'s; the rules, [rules/attention.md](../rules/attention.md).
 
 - **Adversaries and their Attention (Matt, 2026-11-28; 155; candidate, design doc's
   Adversaries tab, *Entities*).** The speculators are a count of concrete entities; zero is

@@ -49,6 +49,9 @@ Locked by Matt: changing any of these is his decision, not an implementation det
   `hh-core`.
 - **Before the report**, `git grep` each renamed name and each changed number, and reread the
   `docs/rules/` file a changed mechanic touches: a diff doesn't show the prose it left stale.
+  A removed or moved mechanic: grep its prose names too ("Stress Tolerance", "Earth Tech's
+  growth cut", "the boredom research"), not only its id, across `docs/`, `content/` text and
+  `crates/` comments and param descriptions.
 
 ## Docs rules
 
@@ -64,7 +67,8 @@ Locked by Matt: changing any of these is his decision, not an implementation det
   `docs/rules-history.md` (revision, what changed, why) in the same commit.
 - **A change to a clock or a boredom or pacing rule** (run, gap, timeline, boredom growth, cap
   or relief) updates the relations in `docs/scaffold.md` in the same commit; a scout, fleet or
-  arrival rule, those in `docs/scaffold-battle.md`.
+  arrival rule, those in `docs/scaffold-battle.md`; the Cortex's point price, Insight or carry,
+  `docs/scaffold-cortex.md`.
 - **Facts learned while working go in the page for their area**, never only in a report: build,
   test and this machine in `README.md`; a read's cost and recipe in `docs/experiments-costs.md`.
 
@@ -77,11 +81,12 @@ builds run at `-j 6` under `nice`, `-j 3` only while another item runs alongside
 - **Testing is light by default** (docs/rulings/engine.md, *Testing*). After every change, run
   the fast lane (`cargo test-fast`) and the checks for what you touched (`npm test` in `web/`).
   Before a commit that touches Rust, `content/` or `configs/`, also run the full run,
-  `cargo test-all`. Two kinds of commit skip it: Markdown or `web/` alone; and an edit to only
+  `cargo test-all` (it rebuilds stale debug checkpoints into `web/public/checkpoints/`, even
+  for a comment in the generalist's sources: commit them, docs/checkpoints.md). Two kinds of commit skip it: Markdown or `web/` alone; and an edit to only
   story, help or UI text in `content/` (fingerprint and `RULES_REVISION` unmoved), which runs
   `python scripts/set_golden.py` (it moves only the golden content hash) and then the fast lane.
   A test over ~2 s moves to the slow lane, never deleted. Leave
-  `cargo clippy --workspace --all-targets` clean.
+  `cargo clippy --workspace --all-targets` and `cargo fmt --all -- --check` clean.
 - **Heavy reads only on request** (a bug hunt, or the prompt asks), never as routine: a full
   `npm run qa`, e2e, balance reads (`hh-sim balance` beyond the warning check's, ladders,
   before/after reads) and other sweeps. A before/after read (against main, another commit, or

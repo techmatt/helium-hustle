@@ -28,7 +28,7 @@ pub const YIELD_KEY: &str = "insight_yield_mult";
 pub const YIELD_AXIS: &str = crate::content::HUMANIST;
 
 /// The talent keys: sums of `per_rank` × rank over held talents, each read by the one rule
-/// it names (docs/rules/cortex.md, *Effects*). A talent may also name a modifier key
+/// it names (docs/rules/modifiers.md, *Talent keys*). A talent may also name a modifier key
 /// (`content::MODIFIER_KEYS`), which joins `modifier`'s product instead.
 pub const TALENT_KEYS: &[&str] = &[
     // Boredom (boredom.rs, programs/interpreter.rs).

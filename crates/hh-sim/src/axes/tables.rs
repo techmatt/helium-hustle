@@ -206,20 +206,9 @@ pub(super) fn last_run_output(cases: &[Case], n: u32) -> String {
             paid.join(", ")
         );
     }
-    let median = |v: &mut Vec<i64>| {
-        v.sort_unstable();
-        let k = v.len();
-        if k == 0 {
-            0
-        } else if k % 2 == 1 {
-            v[k / 2]
-        } else {
-            (v[k / 2 - 1] + v[k / 2]) / 2
-        }
-    };
     let (mut med, mut seventy) = (String::new(), String::new());
     for g in WINDOW_GOODS {
-        let m = all.get_mut(g).map_or(0, median);
+        let m = all.get(g).map_or(0, |v| crate::median(v.clone()).unwrap_or(0));
         med.push_str(&format!(" {m} |"));
         seventy.push_str(&format!(" {} |", m * 7 / 10));
     }

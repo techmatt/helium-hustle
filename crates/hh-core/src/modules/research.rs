@@ -37,9 +37,7 @@ impl Params {
 /// run's purchase never stands in for a `research_purchased` or `earth_tech` in its
 /// `visible_when`: research resets each run, so those gates are read now (350).
 pub fn visible(g: &GameState, item: &Research) -> bool {
-    !flag_held(g, item)
-        && shows(g, &item.reveal_when)
-        && opened(g, item)
+    !flag_held(g, item) && shows(g, &item.reveal_when) && opened(g, item)
 }
 
 /// Its `visible_when` holds, or an earlier run bought it and its `research_purchased` gates
@@ -73,10 +71,7 @@ pub fn shown(g: &GameState, item: &Research) -> bool {
 /// and that is an event whose condition is owning one of a building. None when it is
 /// shown already, or hidden for another reason.
 pub fn revealed_by<'a>(g: &GameState, item: &'a Research) -> Option<&'a str> {
-    if flag_held(g, item)
-        || shows(g, &item.reveal_when)
-        || !opened(g, item)
-    {
+    if flag_held(g, item) || shows(g, &item.reveal_when) || !opened(g, item) {
         return None;
     }
     let Visibility::EventCompleted { event } = &item.reveal_when else { return None };
@@ -323,9 +318,7 @@ fn blocked_before_price<'a>(g: &GameState, item: &'a Research) -> Option<Blocked
     if !visible(g, item) {
         // An earlier run's purchase waiting on its `requires` this run is told as that (272),
         // though its own `research_purchased` gate hides it too (350).
-        let earlier = !flag_held(g, item)
-            && shows(g, &item.reveal_when)
-            && g.career.researched.contains(&item.id);
+        let earlier = !flag_held(g, item) && shows(g, &item.reveal_when) && g.career.researched.contains(&item.id);
         return Some(match &item.requires {
             Some(req) if earlier && !g.run.research.contains(req) => Blocked::Prerequisite(req),
             _ => Blocked::Hidden,

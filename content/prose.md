@@ -3078,9 +3078,9 @@ Retiring ends this run: buildings, resources, research (but for items marked as 
 
 Boredom and the date stand still and the run can't retire; nothing counts toward bests or timeline records (achievements still count). Switch it off to play on from here.
 
-### `panels:retirement.carries_over.text` a6fb409d
+### `panels:retirement.carries_over.text` 8b8cd30f
 
-Quests; Achievements; Global projects; Career bests; Saved programs (Load, in each program tab); {programming}; Ideology, faded by the years away; Adversaries; Everything you have seen
+Quests; Achievements; Global projects; Career bests; Saved programs (Load, in the Programs view's Library); {programming}; Ideology, faded by the years away; Adversaries; Everything you have seen
 
 ### `panels:timeline.intro.text` 69fd41bd
 

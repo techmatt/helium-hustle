@@ -40,7 +40,7 @@ Recalibration (800 science: power plants ×1.15, each new one 2,000 credits more
 launches burn half the propellant), Rapid Cycling (`shipment_credit_mult` ×1.2), Dream +50%
 (`dream_relief_mult` ×1.5 and `dream_he3_mult` ×2).
 
-**Effect kinds a row may hold** beyond modifiers, flags, ships, Axioms and the growth cut
+**Effect kinds a row may hold** beyond modifiers, flags, ships and Axioms
 ([earth_tech.md](earth_tech.md), *Upgrades*): a modifier `when` a condition holds (271:
 `boredom_above {share}` of the boredom cap; `project_completed {project}`,
 Fringe R9's once-done rule; 293: `all {all}`, every one of a list, no shipped row's since

@@ -11,8 +11,8 @@
 import type { ScoutView, SwarmView } from '../../engine';
 import { DEFS, TICKS_PER_SECOND, defIndex } from '../battleData';
 import { drawSpace } from '../spaceDraw';
-import { frameOf, scoutAt, shipsAt, type Cam, type Drawn, type Frame } from '../spacePlace';
-import { World, type DeathIn, type ShotIn, type UnitIn } from './world';
+import { ease, frameOf, scoutAt, shipsAt, type Cam, type Drawn, type Frame } from '../spacePlace';
+import { World, rnd, type DeathIn, type ShotIn, type UnitIn } from './world';
 
 /** The staging (display only): a dart's reach round the scout's point and its pace, in the
  * field's picker pixels (`Frame.unit`) and seconds; the hunters' ring round the scout. */
@@ -33,8 +33,6 @@ const CAM_ZOOM_MAX = 2.5;
 const CAM_EASE = 1.6;
 
 const SCOUT_ID = 1_000_000;
-const ease = (k: number) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
-const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
 type Dart = { fx: number; fy: number; tx: number; ty: number; t: number; dur: number; next: number };
 

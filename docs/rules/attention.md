@@ -86,7 +86,7 @@ in force, the set rate, the most allowed, the open account's `paid` and
 `owed`, the last settled account (`settled`: days, asked, paid, the calm it set) and their
 sum this timeline (`tally`, the last calm), and
 `rate_blocked`. Programs read the countdowns, the ask and the forecasts
-([programs-readings.md](programs-readings.md)). The UI: [../rulings/ui.md](../rulings/ui.md).
+([programs-readings.md](programs-readings.md)). The UI: [../rulings/ui-adversaries.md](../rulings/ui-adversaries.md).
 
 ## Actions
 

@@ -5,6 +5,12 @@
 
 use crate::fx::Fx;
 
+/// `x` with its trailing zeros trimmed ("1.5", "2", "0.002": every digit kept).
+pub(crate) fn trimmed(x: Fx) -> String {
+    let s = x.to_string();
+    s.trim_end_matches('0').trim_end_matches('.').to_string()
+}
+
 /// A whole number with thousands separators, "1,106" (a label's count).
 pub(crate) fn grouped(n: i64) -> String {
     let digits = n.unsigned_abs().to_string();

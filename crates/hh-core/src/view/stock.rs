@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 
 use super::breakdown::short_view;
+use super::numbers::trimmed;
 use super::{BuildingView, EffectLine, Factor, LineMath, ResourceView, Shown, Text};
 use crate::action::Action;
 use crate::content::{content, Building, BuildingEffect};
@@ -43,12 +44,6 @@ pub(super) fn resources(r: &Rules, g: &GameState, next: &GameState, same_run: bo
             visible: economy::shown(g, res),
         })
         .collect()
-}
-
-/// `x` with its trailing zeros trimmed ("1.5", "2").
-fn trimmed(x: Fx) -> String {
-    let s = x.to_string();
-    s.trim_end_matches('0').trim_end_matches('.').to_string()
 }
 
 fn capitalize(s: &str) -> String {

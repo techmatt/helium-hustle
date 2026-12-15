@@ -77,9 +77,9 @@ Placeholder choices (049), all for Matt to keep or replace:
   one's scores; adversary Attention decays and their counts fall with it. Retirement
   keeps loadouts, bests and firsts, achievements, quests, global projects, ideology and
   adversaries.
-- **Mapped onto what existed.** Self-Maintenance (the lesser boredom measure) is Stress
-  Tolerance, in the research category of that name; Daydreaming is the renamed Dream
-  Protocols. Market Awareness is a research item, not a quest.
+- **Mapped onto what existed.** Self-Maintenance is a research category (Daydreaming, the
+  renamed Dream Protocols, and Thought Experiments among it; its lesser boredom measure,
+  Stress Tolerance, went in 361). Market Awareness is a research item, not a quest.
 
 **Achievement candidates** (performance tests, out of the quest line; achievements for them
 aren't built yet):

@@ -262,8 +262,7 @@ pub(crate) fn reward_text(p: &Project) -> Vec<String> {
             }
             ProjectReward::DemandNudge { amount } => {
                 // Every digit: the nudge is small (0.002), two places would read "0".
-                let s = amount.to_string();
-                let s = if s.contains('.') { s.trim_end_matches('0').trim_end_matches('.') } else { &s };
+                let s = super::numbers::trimmed(*amount);
                 format!("Every market's demand nudged up {s} a day (Promote adds more each)")
             }
             ProjectReward::StartingResources { resources } => {

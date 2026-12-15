@@ -9,13 +9,12 @@
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { EarthTechTrackView, EarthTechUpgradeView, EarthTechView as ETView, View } from '../engine';
-import { capitalize, num, small } from '../format';
+import { calendarDateText, capitalize, num, small } from '../format';
 import { act, store, type Store } from '../store';
 import { PanelLine, Section, navShown } from './common';
 import { EffectGroups, groupText } from './effectLines';
 import { Term } from './HelpCard';
 import {
-  calendarText,
   funnelStep,
   newlyReached,
   hiddenTrack,
@@ -618,7 +617,7 @@ function Card({
   const name = !known ? `?? (${branch ? 'a pick of two' : 'an upgrade'})` : pp ? pp.name : u.name;
   // The prose lines can't say (289: a condition, story text); the effect lines below say the rest.
   const text = !known ? null : pp ? pp.description : branch ? null : u.description;
-  const when = (day: number) => calendarText(day, cal.start, cal.perYear);
+  const when = (day: number) => calendarDateText(day, cal.start, cal.perYear);
   let line: string;
   let tone = 'muted';
   switch (st) {

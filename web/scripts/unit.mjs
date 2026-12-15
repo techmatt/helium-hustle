@@ -9,7 +9,6 @@ import { fillParts, fillText, rowById } from '../src/panelText.ts';
 import { DRAWN_IDS } from '../src/ui/cortexLayout.ts';
 import { clusterPins, headerParts, outcomeText, passesDown, pointAt, recordSource, timelineFromView, valuesOf, waveBonusText } from '../src/ui/timelineData.ts';
 import {
-  calendarText,
   etaDays,
   etaText,
   funnelStep,
@@ -331,19 +330,8 @@ edits += 6;
 }
 edits += 12;
 
-// Every quest `picture` in content names a file the client has (a dangling stem would show
-// nothing, silently: art.tsx `questPicture`).
-const pictures = JSON.parse(readFileSync(new URL('../../content/events.json', import.meta.url), 'utf8')).filter((e) => e.picture);
-const pictureFiles = new Set(readdirSync(new URL('../src/assets/quests/', import.meta.url)).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)));
-for (const e of pictures) assert.ok(pictureFiles.has(e.picture), `${e.id}: picture ${e.picture} has no src/assets/quests/${e.picture}.webp`);
-// Every building, project, research, nav tile and resource row has its art (275 wired the
-// last placeholders; 280): a content row added without art shows a blank card or chip.
-for (const [file, dir] of [['buildings', 'buildings'], ['projects', 'projects'], ['research', 'research'], ['nav', 'nav'], ['resources', 'chips']]) {
-  const rows = JSON.parse(readFileSync(new URL(`../../content/${file}.json`, import.meta.url), 'utf8'));
-  const stems = new Set(readdirSync(new URL(`../src/assets/${dir}/`, import.meta.url)).map((f) => f.replace(/\.(webp|svg)$/, '')));
-  // The Ships group's cards are compact, with no art (299).
-  for (const r of rows.filter((r) => r.group !== 'ships')) assert.ok(stems.has(r.id), `${file}.json ${r.id}: no src/assets/${dir}/${r.id}.webp or .svg`);
-}
+// That every quest picture and every building, project, research, nav and resource row has
+// its file under src/assets/ is hh-core's fast-lane test (crates/hh-core/src/tests/art.rs, 362).
 // Every Act 1 quest (1.1-1.7: the chain before Act 2's opener, numbered by the engine, 1.2
 // Smelting since 288; the side quest 1.a: 1.c, Blueprints for Everyone, went in 129, and 288
 // moved 1.b and 1.d to Act 2 as 2.a and 2.b) carries one.
@@ -784,7 +772,7 @@ edits += 4;
   assert.equal(upgradeLabel(sp.upgrades[0]).seen, true);
   assert.equal(upgradeLabel(sp.upgrades[1]).text, '??');
   // A calendar day: the start year plus whole years.
-  assert.equal(calendarText(400, 2100, 365), '2101, day 36');
+  assert.equal(calendarDateText(400, 2100, 365), '2101, day 36');
   // The funnel steps within 0 to 100.
   assert.equal(funnelStep(v, 1), 60);
   assert.equal(funnelStep({ funnel: 100, funnel_step: 10 }, 1), 100);
@@ -866,4 +854,4 @@ edits += 4;
   edits += 4;
 }
 
-console.log(`unit ok (${cases.length + 4 + edits + pictures.length + act1.length} checks)`);
+console.log(`unit ok (${cases.length + 4 + edits + act1.length} checks)`);

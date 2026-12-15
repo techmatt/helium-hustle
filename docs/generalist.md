@@ -153,7 +153,7 @@ are not; Artificial Cognition is, as quest 2.2's objective. 297's rows (Cortex's
 points, Industry then Aerospace ticked (timeline 1 only since 330), Fringe to its first row) each won on seeds 1-6
 (`experiments/results/297_paged_fixes/`). Introspect takes a third of the earning steps (326).
 
-**Its Act 2 runs** (307's reads): 9-10 runs a timeline. Late in a run its stocks sit at their
+**Its Act 2 runs** (307's reads, before 358's 8-year gap). Late in a run its stocks sit at their
 caps while it waits on boredom, so an adversary acting only late in a run hits little; one
 whose effects carry into the next run bites. `hh-sim timelines --json` gives each run's land
 owned (`runs_land`; 307's write-up reads it).

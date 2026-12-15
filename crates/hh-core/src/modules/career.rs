@@ -112,7 +112,7 @@ pub fn starting_credits(r: &Rules, g: &GameState) -> Fx {
 
 /// Act 1 (288): the career before the Deep Space Telescope's completion, which sets
 /// `swarm_revealed` (once a career). Act 1 is one run: boredom has no cap and no
-/// escalation, and no retirement but the Telescope's ([`act1_end`]).
+/// escalation, and no retirement but the Telescope's ([`Ending::Act1End`]).
 pub fn act1(g: &GameState) -> bool {
     !flag_set(g, super::timeline::REVEAL_FLAG)
 }
