@@ -26,4 +26,6 @@ and buildings, with no link between the files: edit the three together). Their c
 `rich` (as hh-sim's `tests/cli.rs` does); e2e plays `late_unlocks` (sections 2, 6, 11), `everything` (7-10), `rich` and `at_cap`
 (3, 5) and `pad_loading` (5); `speculators_due` is for hand checks (speculators' first
 arrival popup: 116's `check.mjs`), `speculator_crowd` (five speculators, a burst's splash) for
-hand checks and `tests/attention.rs`'s play-through. An edit to a scenario, or to the content it leans on, reruns both.
+hand checks and `tests/attention.rs`'s play-through; `fumes_jump` (four Domes, boredom short of
+Running on Fumes: sell the Domes and play a day) for Running on Fumes in the run summary (363),
+played by `tests/boredom.rs`. An edit to a scenario, or to the content it leans on, reruns both.

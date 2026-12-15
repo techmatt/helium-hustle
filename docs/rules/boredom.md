@@ -89,7 +89,10 @@ tick.
 **Running on Fumes** (309; `boredom::near_cap`). From Act 2 on, the day boredom is at least
 `fumes_share` of the cap (`boredom_near_cap`, [events-conditions.md](events-conditions.md)),
 the one-off event Running on Fumes fires, once a run: a warning that forced retirement is
-near. It changes nothing. The phases raise no event of their own (their popups went in 309);
+near. It changes nothing. When it fires on the day the cap retires the run (boredom crossing
+both in one day, as when selling domes drops the cap), the new run would replace it before its
+popup shows, so the run's record keeps it (`LastRun::unseen`, 363) and the run summary shows it
+above the forced retirement's line. The phases raise no event of their own (their popups went in 309);
 only Burnout reads a phase.
 
 The phase and escalation read boredom's clock (`boredom::clock`), the run's day less its

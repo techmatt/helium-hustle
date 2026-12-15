@@ -186,7 +186,7 @@ function CountdownMore({ sw, v }: { sw: SwarmView; v: View }) {
         </div>
       )}
       <div>
-        The swarm arrives in {v.saga.arrival_year} in {b.waves} waves; the Resonator comes in the last. Earth falls if its fleet is wiped out.
+        The swarm arrives in {v.saga.arrival_year} in {b.waves} waves; the Resonator comes in the last. Earth falls if its fleet is wiped out, or if a wave is still undecided at the battle's time limit.
       </div>
       <div class="muted">
         This timeline: {sw.arrived} scouts came in {sw.waves} {sw.waves === 1 ? 'flight' : 'flights'}, {sw.destroyed} destroyed, {sw.escaped}{' '}

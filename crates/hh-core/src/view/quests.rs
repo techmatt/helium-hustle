@@ -132,6 +132,13 @@ fn event_story(r: &Rules, g: &GameState, e: &'static Event) -> StoryView {
     s
 }
 
+/// (363) The last run's warnings its forced retirement left unseen (`LastRun::unseen`:
+/// Running on Fumes fired on the day the cap retired it), for its summary.
+pub(super) fn last_run_unseen(r: &Rules, g: &GameState) -> Vec<StoryView> {
+    let ids = g.career.last_run.as_ref().map(|l| l.unseen.as_slice()).unwrap_or_default();
+    ids.iter().filter_map(|id| content().event(id)).map(|e| event_story(r, g, e)).collect()
+}
+
 /// The one-off events (not quests or side quests) fired this run, oldest first by the day
 /// each fired (content order within a day).
 pub(super) fn event_texts(r: &Rules, g: &GameState) -> Vec<StoryView> {

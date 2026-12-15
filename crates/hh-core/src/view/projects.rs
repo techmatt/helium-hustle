@@ -358,7 +358,7 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
             "Earth's yards build the {}",
             crate::battle::shipped().cfg.ship(ship).map_or(ship.as_str(), |s| s.name.as_str())
         ),
-        Condition::TimelineLaunches { count } => format!("Launch {} full pads this timeline", n(*count)),
+        Condition::QuestLaunches { count } => format!("Launch {} full pads", n(*count)),
         Condition::TalentsSpent { count } => format!("Spend {count} talent points in the Cortex"),
         Condition::ShipBuilt => "Build a ship in the Ships group".to_string(),
     }

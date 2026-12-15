@@ -85,6 +85,11 @@ pub struct Timeline {
     /// wiped by a fall.
     #[serde(default)]
     pub launches: Fx,
+    /// (363) Of `launches`, those made while the active quest's condition was
+    /// `quest_launches` (2.3 Feed the Yards): what that condition counts. Kept through
+    /// retirements, wiped by a fall. Absent while 0.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub quest_launches: Fx,
     /// A super timeline's `timeline`-scope project completions carried in from the timeline
     /// before (322: Ships-group ones; 330: every one): Full Roster and `projects_completed`
     /// (Conscience Vote) count only completions in this one. Absent while empty.

@@ -11,8 +11,8 @@ pub(super) fn aim(v: &View) -> Aim {
         Some(Condition::LaunchCargo { resource, .. } | Condition::LaunchFull { resource }) => {
             Aim::Ship(resource.clone())
         }
-        // 299: Feed the Yards (the timeline's launches) is shipping, as trade is.
-        Some(Condition::TradeCredits { .. } | Condition::LaunchCredits { .. } | Condition::TimelineLaunches { .. }) => {
+        // 299: Feed the Yards (launches while it is open, 363) is shipping, as trade is.
+        Some(Condition::TradeCredits { .. } | Condition::LaunchCredits { .. } | Condition::QuestLaunches { .. }) => {
             Aim::Trade
         }
         Some(Condition::IdeologyRankAny { .. } | Condition::IdeologyRank { .. }) => Aim::Rank,

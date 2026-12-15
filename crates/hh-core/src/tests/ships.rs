@@ -150,21 +150,49 @@ fn excess_production_at_a_cap_funds_an_open_project_and_the_stock_stays_at_its_c
     assert_eq!(g.run.today.overflow.get("titanium").copied(), Some(f("5")));
 }
 
+/// 363: Feed the Yards counts only the launches made while it is open (299 counted the
+/// whole timeline's, so a steady shipper finished it the day it opened).
 #[test]
 fn feed_the_yards_turns_launches_into_shipyard_output_for_good() {
     let r = rules();
     let mut g = revealed(&r, 3);
-    complete_chain_before(&mut g, "qfeed_the_yards");
     let q = content().event("qfeed_the_yards").unwrap();
-    let crate::content::Condition::TimelineLaunches { count } = q.condition else { panic!("{:?}", q.condition) };
-    g.saga.timeline.as_mut().unwrap().launches = count - f("0.5");
+    let crate::content::Condition::QuestLaunches { count } = q.condition else { panic!("{:?}", q.condition) };
+    let cap = crate::modules::shipments::pad_capacity(&r, &g);
+    let good = crate::modules::shipments::goods(&r)[0].clone();
+    g.run.pads.push(crate::state::Pad { good: Some(good), paused: false, cargo: Fx::ZERO, cooldown: 0 });
+    let launch = |g: &mut GameState, cargo: Fx| {
+        g.run.pads[0].cargo = cargo;
+        g.run.pads[0].cooldown = 0;
+        crate::modules::shipments::launch(&r, g, 0);
+    };
+    // Twice the target before the quest opens (Artificial Cognition still active): none count.
+    complete_chain_before(&mut g, "qartificial_cognition");
+    let whole = count.ceil_int();
+    for _ in 0..2 * whole {
+        launch(&mut g, cap);
+    }
+    let t = |g: &GameState| g.saga.timeline.clone().unwrap();
+    assert_eq!((t(&g).launches, t(&g).quest_launches), (Fx::from_int(2 * whole), Fx::ZERO));
+    complete_chain_before(&mut g, "qfeed_the_yards");
+    events::check(&r, &mut g);
+    assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qfeed_the_yards"), "not done at once");
+    // Open: a half-full pad counts half, up to half a launch short of the target.
+    launch(&mut g, cap.mul_ratio(1, 2));
+    for _ in 1..whole {
+        launch(&mut g, cap);
+    }
+    assert_eq!(t(&g).quest_launches, count - f("0.5"));
     events::check(&r, &mut g);
     assert_eq!(events::active_quest(&g).map(|e| e.id.as_str()), Some("qfeed_the_yards"));
     assert_eq!(scouts::launch_factor(&r, &g), Fx::ONE, "nothing from launches before it is done");
-    g.saga.timeline.as_mut().unwrap().launches = count;
+    launch(&mut g, cap.mul_ratio(1, 2));
     events::check(&r, &mut g);
     assert!(g.career.completed_quests.contains("qfeed_the_yards"));
     assert!(scouts::launch_factor(&r, &g) > Fx::ONE, "all the timeline's launches count at once");
+    // Done: later launches add to the timeline's count, not the quest's.
+    launch(&mut g, cap);
+    assert_eq!(t(&g).quest_launches, count);
     // For good: the next timeline's launches count from day 0.
     super::reach_arrival(&r, &mut g);
     g.saga.timeline.as_mut().unwrap().launches = f("1");

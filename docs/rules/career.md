@@ -32,7 +32,8 @@ else a forced one, else a voluntary one a program's `retire` line asked for that
   once as the quest completes), `timeline` (global) and `forever` project
   progress and completions, the Cortex's setup ([cortex.md](cortex.md)), achievements, the log, and the last finished run's summary
   (display: its number, length, whether forced, whether Act 1's end, stats and final ranks,
-  for the UI's run summary).
+  and a forced retirement's unseen Running on Fumes ([boredom.md](boredom.md)), for the UI's
+  run summary).
 
 **Retirement.** `retire_as` logs `retired`, `forced_retirement` or `act1_end`, records the run's summary,
 folds the run into the

@@ -35,6 +35,7 @@ const FILES: &[(&str, &str)] = &[
     ("golden_start.json", include_str!("../../../scenarios/golden_start.json")),
     ("story_acts.json", include_str!("../../../scenarios/story_acts.json")),
     ("cortex.json", include_str!("../../../scenarios/cortex.json")),
+    ("fumes_jump.json", include_str!("../../../scenarios/fumes_jump.json")),
 ];
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

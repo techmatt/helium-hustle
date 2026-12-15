@@ -152,7 +152,7 @@ days out of the timeline's credits and investment records ([cheats.md](cheats.md
 
 Resources `tachyon`, `neodymium`, `dyson_material`; buildings Tachyon Condenser, Neodymium Mine, Dyson Foundry; the Dyson Sphere project; Act 2's quests 2.1 The
 Lunar Frontier (a Proving Grounds), 2.2 Artificial Cognition (its project), 2.3 Feed the
-Yards (`timeline_launches`), 2.4 Earth's Armada (`fleet_share`), 2.5 First Encounter (after a
+Yards (`quest_launches`), 2.4 Earth's Armada (`fleet_share`), 2.5 First Encounter (after a
 fall, `wave_won`), 2.6 Silence the Resonator
 (`battle_won`: the mothership destroyed), then Acts 3 to 5's draft quests and the
 Epilogue ([../arc.md](../arc.md)); nav tiles `timeline`, `earth_lab`, `vault`,

@@ -812,6 +812,9 @@ pub struct View {
     pub last_run: Option<LastRun>,
     /// Why it ended, the run summary's line (`content/messages.json`), if any.
     pub last_run_why: Option<Text>,
+    /// (363) The warnings the last run's forced retirement left unseen (Running on Fumes
+    /// fired on the day the cap retired it): the run summary shows each.
+    pub last_run_unseen: Vec<StoryView>,
     /// This run's running totals (the state's own).
     pub run_stats: RunStats,
     pub boredom: BoredomView,
@@ -1047,6 +1050,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
                 career::Ending::Chosen.kind()
             })
         }),
+        last_run_unseen: quests::last_run_unseen(r, g),
         run_stats: g.run.stats.clone(),
         boredom: BoredomView {
             amount: g.amount(economy::BOREDOM),

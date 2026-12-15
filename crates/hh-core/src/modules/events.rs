@@ -154,7 +154,7 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::EarthBuilds { ship } => {
             g.saga.timeline.is_some() && super::earth_tech::open_ships(g).iter().any(|s| s == ship)
         }
-        Condition::TimelineLaunches { count } => g.saga.timeline.as_ref().is_some_and(|t| t.launches >= *count),
+        Condition::QuestLaunches { count } => g.saga.timeline.as_ref().is_some_and(|t| t.quest_launches >= *count),
         Condition::TalentsSpent { count } => super::cortex::spent(&g.career.cortex) >= *count,
         Condition::ShipBuilt => super::projects::ships_built(g) > 0,
     }
@@ -206,8 +206,8 @@ pub fn progress(r: &Rules, g: &GameState, c: &Condition) -> Option<(Fx, Fx)> {
             Some((super::scouts::fleet_strength(r, g).floor_whole(), Fx::from_int(target.ceil_int())))
         }
         // Whole launches, down (a launch weighted by a part-full pad counts its share).
-        Condition::TimelineLaunches { count } => {
-            let l = g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.launches);
+        Condition::QuestLaunches { count } => {
+            let l = g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.quest_launches);
             Some((l.floor_whole(), *count))
         }
         Condition::TalentsSpent { count } => {
@@ -260,7 +260,7 @@ pub fn kind(c: &Condition) -> &'static str {
         Condition::Victory => "victory",
         Condition::AllNow { .. } => "all_now",
         Condition::EarthBuilds { .. } => "earth_builds",
-        Condition::TimelineLaunches { .. } => "timeline_launches",
+        Condition::QuestLaunches { .. } => "quest_launches",
         Condition::TalentsSpent { .. } => "talents_spent",
         Condition::ShipBuilt => "ship_built",
     }

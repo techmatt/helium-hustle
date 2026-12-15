@@ -846,6 +846,8 @@ export interface LastRun {
   forced: boolean;
   /** Act 1's end (288): the Telescope retired it; the act scene tells it, no run summary. */
   act1_end?: boolean;
+  /** (363) Warnings its forced retirement left unseen (Running on Fumes on its last day). */
+  unseen?: string[];
   stats: RunStats;
   ideology_ranks: Record<string, number>;
 }
@@ -1463,6 +1465,8 @@ export interface View {
   last_run: LastRun | null;
   /** Why it ended, the run summary's line (content/messages.json). */
   last_run_why: string | null;
+  /** (363) The warnings the last run's forced retirement left unseen: the run summary shows each. */
+  last_run_unseen: StoryView[];
   run_stats: RunStats;
   boredom: {
     amount: Fx;

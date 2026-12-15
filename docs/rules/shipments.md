@@ -60,7 +60,9 @@ propellant can run out partway through.
    speculators' Attention, [attention.md](attention.md)), empties the pad and sets its cooldown to `launch_cooldown`.
    While a timeline runs (and Sandbox is off) it also adds the launch to the timeline's launches, weighted by how
    full the pad was (cargo over a full pad's, at most 1): shipments raise shipyard output
-   (270, [production.md](production.md)).
+   (270, [production.md](production.md)). While the active quest is a `quest_launches` one
+   (Feed the Yards), the same weight goes to the timeline's quest launches too (363,
+   [events-conditions.md](events-conditions.md)).
 4. Raises the good's launch saturation and adds the pay to its burst-target revenue
    ([demand.md](demand.md)). Demand moves at the next day's update, so every launch of a good
    in one day pays the same demand.

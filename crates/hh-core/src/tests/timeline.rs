@@ -273,19 +273,22 @@ fn a_retirement_never_carries_the_calendar_past_the_arrival() {
 /// A forced retirement within a gap of the arrival (234): its gap stops on the eve, the
 /// same tick's day brings the arrival and, with no fleet, the fall; the retired run's
 /// record survives the fall, so its summary can show first.
+/// (363: rechecked 227's note, 100 days and 3 years before the arrival.)
 #[test]
 fn a_forced_retirement_into_the_fall_keeps_its_run_record() {
-    let r = rules();
-    let mut g = revealed(&r);
-    let arrival = g.saga.timeline.as_ref().unwrap().arrival;
-    g.saga.timeline.as_mut().unwrap().day = arrival - 100;
-    let run = g.career.run_number;
-    let cap = crate::modules::boredom::cap(&r, &g).expect("Act 2: a cap");
-    g.run.resources.insert("boredom".into(), cap);
-    r.advance(&mut g, 1);
-    assert_eq!(g.saga.ended, 1, "the same tick falls");
-    let last = g.career.last_run.as_ref().expect("the run's record survives the fall");
-    assert_eq!((last.run, last.forced), (run, true));
+    for before in [100, 3 * 365] {
+        let r = rules();
+        let mut g = revealed(&r);
+        let arrival = g.saga.timeline.as_ref().unwrap().arrival;
+        g.saga.timeline.as_mut().unwrap().day = arrival - before;
+        let run = g.career.run_number;
+        let cap = crate::modules::boredom::cap(&r, &g).expect("Act 2: a cap");
+        g.run.resources.insert("boredom".into(), cap);
+        r.advance(&mut g, 1);
+        assert_eq!(g.saga.ended, 1, "the same tick falls ({before} days before)");
+        let last = g.career.last_run.as_ref().expect("the run's record survives the fall");
+        assert_eq!((last.run, last.forced), (run, true));
+    }
 }
 
 /// Funding in Act 1, before the reveal, counts toward no timeline record (234).

@@ -558,6 +558,13 @@ function Summary({ s }: { s: Store }) {
               days played, one past a retirement inside a day's tick (boredom cap, `retire`). */}
           Run {r.run} ended on {s.backdrop ? runDateText(s.backdrop, s.backdrop.day) : dateText(Math.max(0, r.days - 1), v.days_per_year)}
         </h2>
+        {/* (363) A warning that fired on the day the cap retired the run (Running on Fumes):
+            the new run replaced it before its popup could show, so it shows here, first. */}
+        {(v.last_run_unseen ?? []).map((w) => (
+          <p class="summary-warning" data-testid="summary-warning" key={w.id}>
+            <strong>{w.title}.</strong> This warning came on the day you shut down. {w.summary} {w.body}
+          </p>
+        ))}
         <p data-testid="summary-why">{v.last_run_why}</p>
         <Section title={`Run ${r.run}`}>
           <table class="grid-table kv">

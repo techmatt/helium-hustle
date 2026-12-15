@@ -697,9 +697,10 @@ pub enum Condition {
     EarthBuilds {
         ship: String,
     },
-    /// (299) This timeline's launches, each weighted by how full it was (`Timeline::launches`,
-    /// the Mass Driver's included), reach `count`.
-    TimelineLaunches {
+    /// (363) The launches made while a quest with this condition was the active quest, this
+    /// timeline, each weighted by how full it was, the Mass Driver's included
+    /// (`Timeline::quest_launches`), reach `count`. Launches before it opened don't count.
+    QuestLaunches {
         count: Fx,
     },
     /// (299) At least `count` talent points spent in the Cortex's build now.

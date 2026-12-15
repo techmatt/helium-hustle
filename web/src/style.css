@@ -822,6 +822,13 @@ ul.plain {
 .te-note-failed {
   color: var(--neg);
 }
+/* (363) A warning the run summary shows because the retirement came the day it fired. */
+.summary-warning {
+  color: var(--accent-text);
+  background: var(--warn-head);
+  padding: 6px 10px;
+  border-radius: 4px;
+}
 .te-fired {
   color: var(--muted);
   font-variant-numeric: tabular-nums;

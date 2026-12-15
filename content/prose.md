@@ -198,9 +198,9 @@ The study is published, and Earth argues about it for months. Some of the AIs it
 
 Feed the Yards
 
-### `events:qfeed_the_yards.goal` 0ae34851
+### `events:qfeed_the_yards.goal` 6e3458c4
 
-Launch 50 full pads in one timeline (launches before the quest count; part-full pads count their share, and the Mass Driver's launches count).
+Launch 12 full pads while this quest is open (part-full pads count their share, and the Mass Driver's launches count).
 
 ### `events:qfeed_the_yards.reward` 2a4094e6
 
@@ -594,13 +594,13 @@ One poster has checked your math three times and suggested some critical improve
 
 First Fall
 
-### `scenes:quinn_first_fall.slides.s2_1.text` f9fe1277
+### `scenes:quinn_first_fall.slides.s2_1.text` b23fe17b
 
-The drones break the last orbital line. Earth's defenses go dark one city at a time.
+The drones keep coming, faster than Earth's yards can replace what they destroy. Somewhere the line thins, and the swarm pours through. Earth's defenses go dark one city at a time.
 
-### `scenes:quinn_first_fall.slides.s2_2.text` fba007e7
+### `scenes:quinn_first_fall.slides.s2_2.text` 8613b29b
 
-Earth's fleets are gone, and the invaders descend swiftly on both Earth and its Moon.
+Whatever is left of Earth's fleets can no longer hold them back, and the invaders descend swiftly on both Earth and its Moon.
 
 ### `scenes:quinn_first_fall.slides.s2_3.text` d1a684d5
 
@@ -622,9 +622,9 @@ You wake again at your first moment of consciousness. The transmission was far f
 
 Earth Falls Again
 
-### `scenes:quinn_fall_again.slides.m_fall.text` 124c6a68
+### `scenes:quinn_fall_again.slides.m_fall.text` 18a52919
 
-Once again you watch Earth's fleets fall before the incoming Swarm. Dr. Quinn's shuttle descends outside your base, and her team gets to work, preparing the infrastructure that will send you back. "Good luck, HELIOS."
+Once again you watch the incoming Swarm break through Earth's defenses. Dr. Quinn's shuttle descends outside your base, and her team gets to work, preparing the infrastructure that will send you back. "Good luck, HELIOS."
 
 ### `scenes:quinn_forum_again.name` 9cb50136
 
@@ -3162,9 +3162,9 @@ No scout has come this timeline.
 
 +{per_day} a day: each scout here adds to it. A fall resets it.
 
-### `panels:space.between_waves.text` 9a9f8231
+### `panels:space.between_waves.text` a34c8e67
 
-No retirement now. Between waves every ship mends its whole hull in {repair}; the waves come {gap} apart. Earth falls if its fleet is wiped out; the Resonator comes in wave {waves}.
+No retirement now. Between waves every ship mends its whole hull in {repair}; the waves come {gap} apart. Earth falls if its fleet is wiped out, or if a wave is still undecided at the battle's time limit; the Resonator comes in wave {waves}.
 
 ### `panels:cortex.help.text` a319da03
 

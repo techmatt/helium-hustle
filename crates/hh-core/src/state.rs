@@ -790,6 +790,11 @@ pub struct LastRun {
     /// (`forced` is set too). The act scene tells it, not a run summary.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub act1_end: bool,
+    /// (363) A forced retirement's warnings the player never saw: the one-off events with
+    /// condition `boredom_near_cap` (Running on Fumes) fired on the run's last day, the
+    /// day the cap retired it, so the run summary shows them. Absent while empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unseen: Vec<String>,
     pub stats: RunStats,
     /// Each axis's rank when it ended.
     pub ideology_ranks: BTreeMap<String, i64>,

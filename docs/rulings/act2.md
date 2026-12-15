@@ -73,8 +73,10 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   **Artificial Cognition** (a global project, sized as a deliberate economic goal; its first
   completion opens Introspect and the Cortex for good, replacing Earth Tech's Introspection
   row; back every later timeline, rebuilt it boosts the Cortex: placeholder Insight +25%),
-  **Feed the Yards** (299: 50 full pads launched in one timeline, earlier launches counting, set
-  from a timeline 1 read: the generalist has 0 when it opens in 2177; its reward, for good, is the
+  **Feed the Yards** (363's prompt: only launches made while it is open count, 12 full pads;
+  299 counted the whole timeline's, 50, so a steady shipper finished it the day it opened; 12
+  keeps the strong player's pace on main, about 2 years from Artificial Cognition, seeds
+  5455-5470; its reward, for good, is the
   shipments bonus to shipyard output, which gives nothing and hides its line until then),
   **Earth's Armada** (Earth's fleet strength a share of the first wave's: placeholder; since 281 all of it, an even fight on 278's
   estimate, about where half fell on the old one; since 299 it opens the Ships group),

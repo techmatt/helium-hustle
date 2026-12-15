@@ -272,11 +272,13 @@ fn close_run(r: &Rules, g: &mut GameState, ending: Ending) {
     g.note(ending.kind(), "");
     let ideology_ranks =
         crate::content::AXES.iter().map(|&a| (a.to_string(), super::ideology::rank(r, g, a))).collect();
+    let unseen = if ending == Ending::Forced { unseen_warnings(g) } else { Vec::new() };
     g.career.last_run = Some(crate::state::LastRun {
         run: g.career.run_number,
         days: day,
         forced: ending != Ending::Chosen,
         act1_end,
+        unseen,
         stats: s.clone(),
         ideology_ranks,
     });
@@ -302,6 +304,21 @@ fn close_run(r: &Rules, g: &mut GameState, ending: Ending) {
     c.run_number += 1;
     c.ideology = g.run.ideology.clone();
     gap(r, g);
+}
+
+/// (363) The near-cap warnings (one-off events with condition `boredom_near_cap`: Running on
+/// Fumes) a forced retirement fired on the run's last tick, the tick that retired it: the
+/// next run's start replaces the run before the player sees them, so its summary shows them.
+/// The tick numbers the day before retiring, so the last tick's events carry `day - 1`.
+fn unseen_warnings(g: &GameState) -> Vec<String> {
+    let last = g.run.day.saturating_sub(1);
+    content()
+        .events
+        .iter()
+        .filter(|e| e.is_one_off() && !e.silent && matches!(e.condition, crate::content::Condition::BoredomNearCap))
+        .filter(|e| g.run.events.get(&e.id).is_some_and(|&d| d >= last))
+        .map(|e| e.id.clone())
+        .collect()
 }
 
 /// The retirement gap (draft): `gap_days` days (the result of playing them one by

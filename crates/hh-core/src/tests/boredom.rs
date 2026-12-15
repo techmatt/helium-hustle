@@ -408,3 +408,59 @@ fn running_on_fumes_fires_once_past_its_share_and_no_phase_popup_does() {
     r.advance(&mut g, 1);
     assert!(g.run.events.contains_key("running_on_fumes"));
 }
+
+/// 363: boredom that crosses `fumes_share` and reaches the cap on one day retires the run
+/// that day, before Running on Fumes' popup can show: the run's record keeps the warning,
+/// and the run summary shows it beside its cause. A warning seen days before isn't repeated.
+#[test]
+fn running_on_fumes_fired_on_the_retiring_day_shows_in_the_run_summary() {
+    let r = rules();
+    let mut g = burnt(&r);
+    let run = g.career.run_number;
+    let cap = boredom::cap(&r, &g).unwrap();
+    // Just under the share: the next day's jump crosses it and reaches the cap.
+    g.run.resources.insert("boredom".into(), cap * r.p.boredom.fumes_share * f("0.99"));
+    r.advance(&mut g, 1);
+    assert!(!g.run.events.contains_key("running_on_fumes"));
+    g.run.resources.insert("boredom".into(), cap);
+    r.advance(&mut g, 1);
+    let last = g.career.last_run.as_ref().expect("retired");
+    assert_eq!((last.run, last.forced), (run, true), "the cap retired it that day");
+    assert_eq!(last.unseen, ["running_on_fumes"]);
+    let v = r.view(&g);
+    assert!(v.event_texts.iter().all(|e| e.id != "running_on_fumes"), "the new run never showed it");
+    let shown: Vec<&str> = v.last_run_unseen.iter().map(|e| e.id).collect();
+    assert_eq!(shown, ["running_on_fumes"], "the run summary shows it");
+    assert_eq!(v.last_run_why, Some(content().message("forced_retirement")), "and names the cause");
+    // Fired days before the cap: seen as a popup then, not repeated in the summary.
+    g.run.resources.insert("boredom".into(), cap * r.p.boredom.fumes_share);
+    r.advance(&mut g, 2);
+    assert!(g.run.events.contains_key("running_on_fumes"));
+    g.run.resources.insert("boredom".into(), cap);
+    r.advance(&mut g, 1);
+    let last = g.career.last_run.as_ref().unwrap();
+    assert_eq!((last.run, last.unseen.len()), (run + 1, 0));
+    assert!(r.view(&g).last_run_unseen.is_empty());
+}
+
+/// 363's debug scenario `fumes_jump`, played as its description says: four Domes sold at
+/// once drop the cap under boredom, so Running on Fumes and the cap come on one day.
+#[test]
+fn the_fumes_jump_scenario_retires_with_running_on_fumes_in_its_summary() {
+    let r = rules();
+    let mut g = r.start(1, Some(crate::scenario::scenario("fumes_jump").unwrap()));
+    let cap = boredom::cap(&r, &g).expect("Act 2: a cap");
+    assert!(g.amount("boredom") < cap * r.p.boredom.fumes_share, "starts short of the share");
+    let run = g.career.run_number;
+    for _ in 0..4 {
+        r.apply(&mut g, &Action::Sell { building: "recreation_dome".into() }).unwrap();
+    }
+    assert!(g.amount("boredom") >= boredom::cap(&r, &g).unwrap(), "the cap now under boredom");
+    r.advance(&mut g, 1);
+    let last = g.career.last_run.as_ref().expect("retired that day");
+    assert_eq!(
+        (last.run, last.forced, last.unseen.as_slice()),
+        (run, true, ["running_on_fumes".to_string()].as_slice())
+    );
+    assert_eq!(r.view(&g).last_run_unseen[0].title, "Running on Fumes");
+}
