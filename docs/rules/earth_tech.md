@@ -58,8 +58,8 @@ the draft repel's measure, [timeline.md](timeline.md)).
 the arrival; a skilled player's Proving Grounds and labs in a good timeline 2 add about half of
 one track. Passive alone gives each open passive track `passive_per_day × days` by a day, the
 gap's days included (× its gain key, 1 with no talent), so by the arrival `passive_per_day × days_per_year × Y`, `Y` the
-timeline's years (timeline 1's from the reveal, a later one's from 2100): about 27% of a track
-in timeline 1 and 33% in a later one. Every track ends at its capstone (100,000, Fringe's too;
+timeline's years (timeline 1's from the reveal, a later one's from 2100): about 29% of a track
+in timeline 1 and 36% in a later one. Every track ends at its capstone (100,000, Fringe's too;
 Matt, 258: 255's 50,000 doubled with every threshold and `passive_per_day`, the Proving
 Grounds halved to 2 a day), keeping the funnel and the quests' Earth Tech made; points a
 track gets past its capstone stay on it and reach nothing.
@@ -143,7 +143,7 @@ build (Artificial Cognition, [projects-rows.md](projects-rows.md); the rule: [ru
 <!-- params:earth_tech -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `passive_per_day` | 0.92 | 0 to 1000000 | Earth Tech each open track gains a day on its own. |
+| `passive_per_day` | 1 | 0 to 1000000 | Earth Tech each open track gains a day on its own. |
 | `funnel_step` | 10 | 1 to 100 | The funnel's step, in percent: its setting is a multiple of this, 0 to 100. |
 | `focus_per_rank` | 0.0025 | 0 to 1 | Focus: the share of passive redirected to the checked tracks per positive ideology rank, summed over the axes, on top of the Earth Tech record's base. |
 | `rationalist_active_per_rank` | 0.025 | 0 to 10 | Active (what the player sends) is multiplied by 1 plus this per positive Rationalist rank. |

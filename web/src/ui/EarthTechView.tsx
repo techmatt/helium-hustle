@@ -17,6 +17,8 @@ import { Term } from './HelpCard';
 import {
   andList,
   dayTotals,
+  etaDays,
+  etaText,
   newlyReached,
   nextUpgrade,
   reachedIds,
@@ -615,8 +617,9 @@ function Socket({
   );
 }
 
-/** The hover card, in the Cortex's: track and threshold, name, the effect, what it needs,
- * when it was reached, the state line, and the placeholder mark. */
+/** The hover card, in the Cortex's: the track and, for a row still to come, the time to it and
+ * the points left (Matt, Dec 15; 373: one line, less text), name, the effect, when it was
+ * reached, the state line, and the placeholder mark. */
 function Card({
   t,
   u,
@@ -640,8 +643,9 @@ function Card({
   // The prose lines can't say (289: a condition, story text); the effect lines below say the rest.
   const text = !known ? null : pp ? pp.description : branch ? null : u.description;
   const when = (day: number) => calendarDateText(day, cal.start, cal.perYear);
-  let line: string;
+  let line: string | null = null;
   let tone = 'muted';
+  let head = t.name;
   switch (st) {
     case 'locked':
       line = `${t.locked}: its points start when it opens.`;
@@ -661,15 +665,19 @@ function Card({
           : 'Reached: on for the rest of this timeline.';
       tone = 'own';
       break;
-    default:
-      // A positive remainder never reads "0 points to go" (small: "<0.1").
-      line = `${small(Math.max(0, n(u.threshold) - n(t.points)))} points to go.`;
+    default: {
+      // The time at the track's rate now (as its row's "to go"), then the points left; a
+      // positive remainder never reads "0 points to go" (small: "<0.1").
+      const days = etaDays(t, u, n(t.rate));
+      const time = days === null ? 'not growing now' : etaText(days, cal.perYear);
+      head = `${t.name} · ${time} · ${small(Math.max(0, n(u.threshold) - n(t.points)))} points to go`;
+    }
   }
   const pickedPart = picked >= 0 ? u.parts[picked] : null;
   return (
     <span class="et-card" role="tooltip">
       <span class="et-card-kind" style={{ color: `color-mix(in srgb, ${color(t.id)} var(--et-ink-mix), var(--text))` }}>
-        {t.name} · {branch ? 'Pick one' : u.capstone ? 'Capstone' : u.axiom ? `${u.axiom} Axiom` : 'Upgrade'} · Row {u.row} · {num(u.threshold)} pts
+        {head}
       </span>
       <span class="et-card-name">{name}</span>
       {branch && known && (
@@ -714,7 +722,7 @@ function Card({
         </span>
       )}
       {u.seen_in !== null && !u.reached && <span class="et-card-cost">Seen in timeline {u.seen_in}</span>}
-      <span class={`et-card-why ${tone}`}>{line}</span>
+      {line && <span class={`et-card-why ${tone}`}>{line}</span>}
       {u.placeholder && <span class="et-card-ph">Placeholder: numbers</span>}
     </span>
   );

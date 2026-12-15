@@ -53,7 +53,7 @@ in [README.md](README.md)):
 1. every completed project with a `boredom_modifiers` reward, its `base_rate_mult` (none
    below 1 since 283: the AI Consciousness Act's is 1);
 2. the `boredom_growth_mult` modifier (the Abstract Theorems' tiers bought this run, the
-   Cortex's placeholder talents and the Serenity + Logic theorem: [cortex.md](cortex.md));
+   Cortex's talents and the Serenity + Logic theorem: [cortex.md](cortex.md));
 3. the career's boredom resistance (371), `1 − cut`, the cut linear in the career's longest
    run, 0 at an idle run's length to `boredom_resistance_max` at the whole timeline
    ([career.md](career.md)); it also multiplies every command's added boredom.

@@ -91,6 +91,8 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "fund_cost_mult",
     "buy_power_energy_mult",
     "cloud_compute_credit_mult",
+    // 373: the Rhetoric fork's Cloud Compute arm, Sell Cloud Compute's boredom.
+    "cloud_compute_boredom_mult",
     "attention_decay_mult",
     "attention_growth_mult",
     "society_gain_mult",
@@ -1387,7 +1389,7 @@ pub struct Content {
     /// Act scenes and big beats (display only, but for the `year` trigger of a scene that
     /// opens an Earth Tech track, `EarthTechTrack::opens_with`).
     pub scenes: Vec<Scene>,
-    /// The Cortex's tree (`cortex.json`) and its placeholder effects (`cortex_effects.json`).
+    /// The Cortex's tree (`cortex.json`) and its talents' effects (`cortex_effects.json`).
     pub cortex: Cortex,
     /// Each list's rows by id, for the lookups below (305: they were scans).
     #[serde(skip)]

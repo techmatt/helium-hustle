@@ -1,8 +1,8 @@
 # Cortex (module `cortex`, variant `placeholder`)
 
 Act 2's talent tree (phase 2's F, 223; Matt's tree, 266): Insight, the talent points it earns
-and the Cortex they are spent in. Every talent's number is a placeholder; names are only
-those Matt gave ([../rulings/cortex.md](../rulings/cortex.md)).
+and the Cortex they are spent in. The talents and their numbers are Matt's, unmarked;
+names are only those Matt gave ([../rulings/cortex.md](../rulings/cortex.md)).
 
 ## Rules
 
@@ -53,8 +53,7 @@ Serenity, Fringe's Rhetoric and Logistics); they go with the timeline, and a fal
 setup with them, so no learned Theorem is left unpaid. The view gives the Axioms earned and
 free, how many came from Earth Tech, and each branch's.
 
-**Effects** (`content/cortex_effects.json`; Matt's tree, 266, every row `"placeholder": true`:
-every number is his placeholder): one row per talent (a node, a split's part as `node#k`, a
+**Effects** (`content/cortex_effects.json`; Matt's tree, 266): one row per talent (a node, a split's part as `node#k`, a
 Theorem) with its `text` and its terms, each a key and a `per_rank`. A **modifier key**
 ([README](README.md#modifiers)) takes the factor 1 + `per_rank` × rank into `modifier`'s
 product; a **talent key** (`cortex::TALENT_KEYS`) adds `per_rank` × rank to a sum the one rule

@@ -59,6 +59,7 @@ modifier key among them also takes the sources in the table above.
 | `boredom_cap_add` | added to boredom's cap (`boredom::cap`) |
 | `boredom_growth_mult` | boredom's daily growth ([boredom.md](boredom.md)) |
 | `command_boredom_mult` | a command's boredom when it adds some (`flat_boredom`) |
+| `cloud_compute_boredom_mult` | Sell Cloud Compute's own boredom, after `command_boredom_mult` (`flat_boredom`) |
 | `theorize_relief_mult` | the Rationalist relief's (Theorize's) boredom removed |
 | `dream_relief_mult`, `dream_energy_mult` | Dream's relief; its Energy cost |
 | `introspect_energy_mult` | Introspect's Energy cost |

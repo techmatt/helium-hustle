@@ -37,6 +37,8 @@ const TALENT_EXTRAS: &[(&str, &str, &str)] = &[
     ("introspect", "science", "introspect_science_add"),
     ("run_simulations", "insight", "run_simulations_insight_add"),
 ];
+/// Talents' factors on one command's own boredom (373): (command, modifier key).
+const TALENT_BOREDOM: &[(&str, &str)] = &[("cloud_compute", "cloud_compute_boredom_mult")];
 
 /// The modifier keys [`flows`] reads only behind [`command_factors_may_be_live`]:
 /// `fund_cost_mult` and the factor tables' keys (its test's list).
@@ -157,8 +159,8 @@ pub fn boredom_effect(r: &Rules, g: &GameState, c: &Command) -> Fx {
 
 /// The flat boredom one execution adds: the content's, unless a completed
 /// project's boredom modifiers replace it, from day 0 of every run (Burnout
-/// starts only the daily growth), × the talents' `command_boredom_mult` and the career's
-/// boredom resistance (371); a relief
+/// starts only the daily growth), × the talents' `command_boredom_mult` (and the command's own
+/// key in `TALENT_BOREDOM`, 373) and the career's boredom resistance (371); a relief
 /// (negative) is × its tagged axis's modifier when it has one (Theorize, the Rationalist
 /// relief, also × `theorize_relief_mult`).
 pub fn flat_boredom(r: &Rules, g: &GameState, c: &Command) -> Fx {
@@ -171,7 +173,11 @@ pub fn flat_boredom(r: &Rules, g: &GameState, c: &Command) -> Fx {
         }
     }
     if b > Fx::ZERO {
-        return b * modifier(r, g, "command_boredom_mult") * crate::modules::career::boredom_resistance(r, g);
+        let mut b = b * modifier(r, g, "command_boredom_mult");
+        if let Some(&(_, key)) = TALENT_BOREDOM.iter().find(|(id, _)| *id == c.id) {
+            b = b * modifier(r, g, key);
+        }
+        return b * crate::modules::career::boredom_resistance(r, g);
     }
     if b < Fx::ZERO {
         if let Some(axis) = &c.ideology {

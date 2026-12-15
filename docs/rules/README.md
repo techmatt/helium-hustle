@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **140** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **141** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -35,7 +35,7 @@ as are content's base costs of buildings, commands and research ([costs.md](cost
 | `achievements` | `grid` | [achievements.md](achievements.md) | The achievements grid: rows of six, a row's reward paid with at most one missing. |
 | `career` | `arc1` | [career.md](career.md) | Runs, retirement and its gap, what persists, career bonuses. |
 | `timeline` | `draft` | [timeline.md](timeline.md), [timeline-records.md](timeline-records.md) | Act 2's calendar, the arrival, temporal reset; **draft** Acts 3 to 5 (vault, super timeline, ending); the timeline records and their wave bonus (timeline-records.md). |
-| `cortex` | `placeholder` | [cortex.md](cortex.md) | Insight from Introspect, talent points, the Cortex tree (placeholder effects), the Talents library. |
+| `cortex` | `placeholder` | [cortex.md](cortex.md) | Insight from Introspect, talent points, the Cortex tree and its talents, the Talents library. |
 | `earth_tech` | `placeholder` | [earth_tech.md](earth_tech.md), [earth_tech_rows.md](earth_tech_rows.md) | Act 2's Earth Tech: tracks, the funnel, Proving Grounds, track levers, upgrades; the named rows. |
 | `scouts` | `draft` | [scouts.md](scouts.md), [production.md](production.md) | The swarm's scouts before the arrival, its intel, the alert level; shipyard output, the shipyards and ship tech. |
 | `arrival` | `waves` | [arrival.md](arrival.md), [arrival-fleets.md](arrival-fleets.md) | The arrival's three waves, repair between them, the fall or the mothership destroyed; the shown odds, counters and pairs, ship costs. |

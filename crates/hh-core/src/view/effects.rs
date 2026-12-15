@@ -269,6 +269,7 @@ const KEYS: &[KeyLine] = &[
     k("fund_cost_mult", Plain("Fund commands"), Some("credits"), "Cost", false),
     k("buy_power_energy_mult", Command("buy_power"), Some("energy"), "Energy bought", true),
     k("cloud_compute_credit_mult", Command("cloud_compute"), Some("credits"), "Credits", true),
+    k("cloud_compute_boredom_mult", Command("cloud_compute"), Some("boredom"), "Boredom made", false),
     k("attention_decay_mult", Plain("Adversaries"), None, "Attention decay", true),
     k("attention_growth_mult", Plain("Adversaries"), None, "Attention growth", false),
     k("society_gain_mult", Plain("Society track"), Some("earth_tech_points"), "Earth Tech gain", true),

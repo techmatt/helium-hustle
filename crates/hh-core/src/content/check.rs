@@ -699,7 +699,6 @@ impl Content {
                     format!("{w}: decay_per_year needs a modifier key and a share between 0 and 1"),
                 );
             }
-            need(e.placeholder, format!("cortex effect {:?}: every row is labeled placeholder", e.talent));
             need(
                 e.grant.iter().all(|(r, v)| self.resource(r).is_some() && *v > Fx::ZERO),
                 format!("cortex effect {:?}: a grant names an unknown resource or no amount", e.talent),

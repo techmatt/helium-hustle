@@ -4,7 +4,7 @@
 use super::*;
 
 /// The Cortex (docs/rules/cortex.md): its sectors, nodes and Grand Theorems, and the
-/// one table of what each talent does (every number a placeholder).
+/// one table of what each talent does.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Cortex {
@@ -83,8 +83,6 @@ pub struct Theorem {
 }
 
 /// One talent's effects (266, Matt's tree): its text, its terms and a start-of-run grant.
-/// Every row says `"placeholder": true` (the content check holds it): every number is
-/// Matt's placeholder.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TalentEffect {
@@ -96,7 +94,6 @@ pub struct TalentEffect {
     /// at most once a run (224). Absent for most.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub grant: Amounts,
-    pub placeholder: bool,
 }
 
 /// One term of a talent's effect. A modifier key (`content::MODIFIER_KEYS`) takes the factor

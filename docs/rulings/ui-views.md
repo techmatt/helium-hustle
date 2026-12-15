@@ -85,7 +85,8 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     1.25× craft scale dropped: craft are drawn in screen pixels, so no zoom shrinks them,
     and the prototype Matt approved drew them at 1×.
 - **The Space screen (Matt, Dec 4; 250; spec [ui/space.md](../ui/space.md)).** Gravitas: important beats can't be missed, things feel big, details sit in
-  dropdowns. **Layout:** a column of cards left of the Earth image (the image may shrink a
+  dropdowns. **No longer a placeholder (Matt, Dec 15; 373):** no PLACEHOLDER badge on its
+  title, no placeholder note under the cards. **Layout:** a column of cards left of the Earth image (the image may shrink a
   little), each a big headline number, one plain sentence and a dropdown with the breakdown;
   Earth's cards blue, the Swarm's red. **Overlay (Matt, Dec 13; 355):** dramatic but
   restrained, on the Earth image: the countdown top left over space in large type ("76.2

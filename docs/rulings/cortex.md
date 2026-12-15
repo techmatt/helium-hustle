@@ -64,9 +64,14 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
     the Unified Theorem (Epiphany) one of each of the five.
   - An "OR block" is an exclusive pick (a split socket); a "Y split" is a fork whose two arms
     are both takeable, either opening the next node.
+  - **Rhetoric opens with a Y split (Matt, Dec 15; 373):** two entries, a daily credit
+    income and a Sell Cloud Compute boost (credits and less boredom), either opening the
+    hub (sale prices), which opens the rest as before. Both arms are takeable (Matt's
+    answer: a Y split, not an OR block), like Logistics' opening.
   - A growth cut scales only the growth above ×1 (a ×1.15 step at −10% becomes ×1.135); "grows
     X% slower" does the same for a daily rate.
-  - Every number is a placeholder (rows `"placeholder": true`). Only Matt's names are used; an
+  - **No longer placeholders (Matt, Dec 15; 373):** the talents and their numbers are final,
+    unmarked (no `"placeholder"` on the rows, no tooltip line). Only Matt's names are used; an
     unnamed node stays unnamed. No story gates (Matt, 2026-12-08): the three never opened and
     were removed; a later act's beats can grant Axioms directly, with no node in the tree.
   - One grammar: every drawn line is a prerequisite and every prerequisite is drawn; Y splits
@@ -81,7 +86,9 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
     (×0.75 a year). Head start is a start-of-run grant. Lean grid's cut is the Data
     Center's price only.
 - **The view (Matt).** The Cortex mock becomes the real takeover view, keeping its look, wired
-  to the engine's state; Insight shows in Resources with an "Insight to next talent point" meter (Matt, Dec 13; 355).
+  to the engine's state; Insight shows in Resources with an "Insight to next talent point" meter (Matt, Dec 13; 355), and under it "N unspent points" while any are free in the build (Matt, Dec 15; 373: nothing at 0).
+  **Less text (Matt, Dec 15; 373):** a talent's tooltip heads with its name only, in its
+  sector's color (no sector or layout line); an end node's cost line says it grants an Axiom.
   An ordinary nav tile with its icon opens it once the unlock is done (Matt, Dec 7; 290,
   replacing 223's left-column button; order: [ui.md](ui.md), *Nav*). The Cortex shows no
   Insight cheat buttons (Matt, Dec 14; 360): the +100 / +1,000 / +10,000 grants live with the

@@ -3,8 +3,8 @@
 //! a function of the Insight held, so spending one consumes nothing and a respec is free.
 //! The career holds the setup: a retirement keeps it and the Insight, a fall wipes both,
 //! and the next timeline starts with `timeline_carry` of the Insight record × its wave bonus.
-//! Every talent's effect is a row of `content/cortex_effects.json` (Matt's tree, 266; every
-//! number a placeholder): modifier keys join `modifier`'s product through [`sources_in`], and
+//! Every talent's effect is a row of `content/cortex_effects.json` (Matt's tree, 266):
+//! modifier keys join `modifier`'s product through [`sources_in`], and
 //! talent keys ([`TALENT_KEYS`]) are sums the rule naming each reads through [`bonus`].
 
 use std::collections::{BTreeMap, BTreeSet};

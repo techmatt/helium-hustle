@@ -3,8 +3,8 @@
 // rule (points, ranks, what opens, what a removal would strand, Axioms) comes from the
 // engine's view (`View.cortex`) and every click is an engine action; this file holds only the
 // drawing: each node's place, glyph and role, by its content id (`cortexLayout.ts`). Talent
-// effects come from content/cortex_effects.json through the view, every number in them a
-// placeholder; an unnamed talent's view name is its effect text. It follows the app's theme: its
+// effects come from content/cortex_effects.json through the view; an unnamed talent's view
+// name is its effect text. It follows the app's theme: its
 // colors are `--cx-*` tokens set per theme in CSS (`cortexCss.ts`), sector colors included; the
 // frame's decoration is `cortexDecor.ts`.
 
@@ -94,8 +94,6 @@ type Node = {
   /** Its effect as effect lines (289: the engine's, one rank's). */
   lines: EffectGroup[];
   glyph: string;
-  /** Its place in the sector's shape, for the tooltip. */
-  role: string;
   ranks: number;
   /** Parents at full rank: any one opens it, or all of them when `all`. None: it opens from the core. */
   req: string[];
@@ -149,7 +147,6 @@ function layout(cx: CortexView): void {
       text: effectText(v.effect),
       lines: effectLines(v.effect),
       glyph: d.sp.g,
-      role: d.sp.role,
       ranks: v.ranks,
       req: v.req,
       all: v.all || undefined,
@@ -167,7 +164,7 @@ function layout(cx: CortexView): void {
     if (!na || !nb) continue;
     const r = (Math.hypot(na.x, na.y) + Math.hypot(nb.x, nb.y)) / 2;
     const [x, y] = at(r, center(sectorIndex(v.sector)) + SPAN / 2);
-    placed.push({ id: v.id, sector: v.sector, kind: 'bridge', name: v.name, named: v.named, text: effectText(v.effect), lines: effectLines(v.effect), glyph: 'bridge', role: 'bridge', ranks: 1, req: v.req, all: true, x, y, size: NODE_R + 1 });
+    placed.push({ id: v.id, sector: v.sector, kind: 'bridge', name: v.name, named: v.named, text: effectText(v.effect), lines: effectLines(v.effect), glyph: 'bridge', ranks: 1, req: v.req, all: true, x, y, size: NODE_R + 1 });
   }
   NODES = placed;
   BY_ID = new Map(NODES.map((n) => [n.id, n]));
@@ -1011,15 +1008,13 @@ function Socket({
   );
 }
 
-/** The tooltip: name, ranks, effect, cost, and why it's locked or refused. */
+/** The tooltip: name (in its sector's color), ranks, effect, cost, and why it's locked or refused. */
 function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; st: State; tpFree: number; refusal: string | null }) {
   const s = sectorOf(n.sector);
   const pp = n.parts && part !== null ? n.parts[part] : null;
-  const kind =
-    n.kind === 'bridge'
-      ? `Bridge · ${s.name} and ${nextSector(n.sector).name}`
-      : `${s.name} · ${s.shape} · ${n.kind === 'end' ? 'end node: grants an Axiom' : n.role}`;
-  const cost = n.parts ? '1 talent point, one part lit at a time (switching is free)' : n.ranks > 1 ? `1 talent point a rank, ${n.ranks} ranks` : '1 talent point';
+  const price = n.parts ? '1 talent point, one part lit at a time (switching is free)' : n.ranks > 1 ? `1 talent point a rank, ${n.ranks} ranks` : '1 talent point';
+  // An end node's Axiom is a rule fact, kept when the kind line went (373).
+  const cost = n.kind === 'end' ? `${price} · grants a ${s.name} Axiom` : price;
   const pend = live.pending[n.id];
   const removing = pend === 'removing';
   // A talent pending removal: a click on it keeps it (re-adding cancels the removal).
@@ -1039,11 +1034,11 @@ function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; s
   const tone = refusal ? 'cx-tip-bad' : keep || st === 'buyable' || (st === 'partial' && tpFree >= 1) || switchable ? 'cx-tip-ok' : st === 'owned' ? 'cx-tip-own' : 'cx-tip-muted';
   return (
     <>
-      <div class="cx-tip-kind" style={{ color: n.kind === 'bridge' ? undefined : `color-mix(in srgb, ${color(s.id)} var(--cx-ink-mix), var(--cx-strong))` }}>
-        {kind}
+      {/* The title only (Matt, Dec 15; 373): its name, or an unnamed talent's effect; the
+          sector shows by its color (a bridge, between two, in the plain ink). */}
+      <div class="cx-tip-name" style={{ color: n.kind === 'bridge' ? undefined : `color-mix(in srgb, ${color(s.id)} var(--cx-ink-mix), var(--cx-strong))` }}>
+        {pp ? pp.name : n.name}
       </div>
-      {/* The title: its name, or an unnamed talent's effect (then not repeated below). */}
-      <div class="cx-tip-name">{pp ? pp.name : n.name}</div>
       {n.parts?.some((q) => q.named) && (
         <div class="cx-tip-parts">
           {n.parts.map((q, i) => (
@@ -1074,7 +1069,6 @@ function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; s
       <div class={`cx-tip-why ${tone}`} data-testid="cortex-tip-why">
         {line}
       </div>
-      <div class="cx-tip-ph">Numbers are placeholders</div>
     </>
   );
 }

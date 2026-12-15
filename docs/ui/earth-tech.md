@@ -20,8 +20,7 @@ all until it opens (Matt, 2026-12-07; 289): no row, tick box, lever line, breakd
 in the targets text; nothing upcoming telegraphed. The view knows one by the engine's track
 `hidden` (`earthTechData.ts`, `hiddenTrack`). Fringe,
 open, says "Grows only from the Earth Tech you direct." under its points (248, 368). Every track ends in its
-**capstone** (248): a larger node with a gold glow and a "Capstone" tag; its card's kind line
-reads Capstone.
+**capstone** (248): a larger node with a gold glow and a "Capstone" tag.
 
 ## The view
 
@@ -61,11 +60,14 @@ reads Capstone.
   node is reached; 368).
 - **Time-to-go:** a line under each open track's next node ("279 days to go", from the
   track's rate; "not growing now" at a rate of 0). An unpicked branch holds nothing up (293).
-- **Hover card** (the Cortex's tooltip): track, kind (Upgrade, Pick one, "<Branch> Axiom", Capstone),
-  row and threshold; name (or "??"); its effect; its add-on, if any ("+ add-on: ...", 268);
+- **Hover card** (the Cortex's tooltip): its top line the track and, for a node still to
+  come, the time to it at the track's rate and the points left ("Industry · 24.5 years ·
+  75K points to go", Matt, Dec 15; 373: less text, no kind, row or threshold); name (or
+  "??"); its effect; its add-on, if any ("+ add-on: ...", 268);
   the global project it (or the part hovered or picked) opens, if any ("Opens the global
   project ...", 248); for a reached node the calendar day it was reached; a state line (a
-  reached node: on for the rest of the timeline); "Placeholder: numbers".
+  reached node: on for the rest of the timeline; none for a node still to come, its top line
+  says it); "Placeholder: numbers".
 - **By track** (368: the old income breakdown, the rest of it now in the top): collapsible,
   folded at first; each track's rate a day by source (Earth's own, Focus, funnel, Proving
   Grounds, a project's daily grant), with each column's sum.

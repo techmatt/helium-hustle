@@ -223,7 +223,8 @@ export function Left({
 }
 
 /** Under Insight in Resources: the Insight still to go to the next talent point, as a meter
- * (the engine's numbers, View.cortex; 223). */
+ * (the engine's numbers, View.cortex; 223), and under it the unspent points when there are
+ * any (Matt, Dec 15; 373: "4 unspent points", nothing at 0). */
 function InsightMeter({ cx }: { cx: CortexView }) {
   const cost = Number(cx.next_cost);
   const pct = cost > 0 ? Math.min(100, (100 * Number(cx.next_progress)) / cost) : 0;
@@ -234,6 +235,11 @@ function InsightMeter({ cx }: { cx: CortexView }) {
         <span class="res-meter-track">
           <span class="res-meter-fill" style={{ width: `${pct}%` }} />
         </span>
+        {cx.free > 0 && (
+          <div class="res-meter-unspent small" data-testid="insight-unspent">
+            {cx.free} unspent {cx.free === 1 ? 'point' : 'points'}
+          </div>
+        )}
       </td>
     </tr>
   );

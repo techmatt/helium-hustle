@@ -359,11 +359,11 @@ fn passive_alone_reaches_about_a_third_of_each_track_by_the_arrival() {
                 days
             );
             // About a third: timeline 1 (from the reveal, 2120) a little under, a later one
-            // (from 2100) a little over.
-            assert!(share >= f("0.25") && share <= f("0.36"), "{track}: {share} of the track by passive alone");
+            // (from 2100) a little over (373: passive 1 a day puts it near 0.37).
+            assert!(share >= f("0.25") && share <= f("0.38"), "{track}: {share} of the track by passive alone");
             if later {
                 let need = end / pts(&g, track);
-                assert!(need >= f("2.8") && need <= f("3.2"), "{track}: the whole track is {need}x Earth's own");
+                assert!(need >= f("2.6") && need <= f("3.2"), "{track}: the whole track is {need}x Earth's own");
                 // The second ship row of each track (Ranger, Dreadnought, Ark) lies past it.
                 let ships: Vec<_> = rows
                     .iter()

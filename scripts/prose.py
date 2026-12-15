@@ -111,7 +111,7 @@ SCREENS = [
     ('earth_tech_tracks', 'Earth Tech: tracks'),
     ('earth_tech', 'Earth Tech: upgrades'),
     ('cortex', 'Cortex: sectors, nodes and Grand Theorems'),
-    ('cortex_effects', 'Cortex: talent effects (placeholder numbers)'),
+    ('cortex_effects', 'Cortex: talent effects'),
     ('resources', 'Resources'),
     ('nav', 'Navigation'),
     ('messages', 'Messages (lines the view carries: run summary, boredom, Sell)'),

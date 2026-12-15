@@ -9,7 +9,8 @@
 // its two feeds (Cortex.tsx places it at their mean radius), so each feed here is placed on the
 // side of its sector that faces the bridge's neighbor.
 
-/** A node's drawing: its sector-local id, glyph, place and role (and a split's part glyphs). */
+/** A node's drawing: its sector-local id, glyph, place and role (a note on the shape, not
+ * shown since 373; and a split's part glyphs). */
 export type Spec = {
   s: string;
   g: string;
@@ -24,7 +25,7 @@ export type SectorDef = { id: string; name: string; shape: string; specs: Spec[]
 /** Serenity's loop: center 262 out, radius 88; `deg` 0 faces the core. */
 export const LOOP: [number, number, number] = [0, 262, 88];
 const loop = (deg: number): [number, number] => [LOOP[2] * Math.sin((deg * Math.PI) / 180), LOOP[1] - LOOP[2] * Math.cos((deg * Math.PI) / 180)];
-/** Rhetoric's fan: the hub's place; vane `k` (-2 to 2) sits 170 from it, 26° a step off the center line. */
+/** Rhetoric's fan: the hub's place; vane `k` (-1.5 to 2) sits 170 from it, 26° a step off the center line. */
 const HUB: [number, number] = [0, 190];
 const vane = (k: number): [number, number] => [HUB[0] + 170 * Math.sin((k * 26 * Math.PI) / 180), HUB[1] + 170 * Math.cos((k * 26 * Math.PI) / 180)];
 /** Vigilance's ladder: each rail's offset from the center line, then the heights of its three steps (rungs join the upper two). */
@@ -88,10 +89,10 @@ export const SECTOR_DEFS: SectorDef[] = [
     name: 'Rhetoric',
     shape: 'fan',
     specs: [
-      { s: 'income', g: 'credits.coins', at: [0, 108], role: 'entry' },
-      { s: 'prices', g: 'credits.note', at: HUB, role: 'the fan’s hub: opens every vane' },
-      { s: 'decay', g: 'boredom.hourglass', at: vane(-2), role: 'a vane; feeds the bridge to Logic' },
-      { s: 'cloud', g: 'processors.layers', at: vane(-1), role: 'a vane' },
+      { s: 'income', g: 'credits.coins', at: [-36, 108], role: 'entry, one arm of the Y: rejoins in a V at the hub' },
+      { s: 'cloud', g: 'processors.layers', at: [36, 108], role: 'entry, one arm of the Y: rejoins in a V at the hub' },
+      { s: 'prices', g: 'credits.note', at: HUB, role: 'the fan’s hub: either arm opens it; opens every vane' },
+      { s: 'decay', g: 'boredom.hourglass', at: vane(-1.5), role: 'a vane; feeds the bridge to Logic' },
       { s: 'ranks', g: 'axiom', at: vane(0), role: 'the center vane', pg: ['nationalist.banner', 'credits.coins'] },
       { s: 'fund', g: 'humanist.person', at: vane(1), role: 'a vane' },
       { s: 'promote', g: 'speech', at: vane(2), role: 'a vane; feeds the bridge to Vigilance' },

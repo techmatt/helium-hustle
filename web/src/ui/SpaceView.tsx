@@ -33,11 +33,7 @@ import { tip } from './helpText';
 export const spaceTakeover: Takeover = {
   id: 'space',
   label: 'Space',
-  title: (
-    <>
-      Space <span class="draft-tag">PLACEHOLDER</span>
-    </>
-  ),
+  title: 'Space',
   intro: 'space.intro',
   noStrip: true,
   shown: (s) => navShown(s.view, 'space'),
@@ -619,7 +615,6 @@ export function SpaceView({ s }: { s: Store }) {
         <Shipyards sw={sw} />
         <Matchup sw={sw} />
         <Scouts sw={sw} v={v} />
-        <div class="muted small">Placeholder: names and numbers.</div>
       </div>
       <div class="space-main">
         <Field sw={sw} />

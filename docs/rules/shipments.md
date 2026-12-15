@@ -138,7 +138,7 @@ carrying 20 titanium) and 1.4 Full Load (a full pad of He-3) teach.
 
 Modifiers read ([README.md](README.md)): `launch_fuel_mult`, `driver_energy_mult` (271),
 `cargo_capacity_mult` (Earth Tech's Heavy Lift),
-`shipment_credit_mult` (the Cortex's placeholder talents, [cortex.md](cortex.md); Rapid Cycling),
+`shipment_credit_mult` (the Cortex's talents, [cortex.md](cortex.md); Rapid Cycling),
 `pad_capacity_mult` (side quest 1.a Big Launch's ×1.2, 357; the Cortex's).
 
 ## Content

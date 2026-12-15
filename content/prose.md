@@ -2540,7 +2540,7 @@ Long watch
 
 Epiphany
 
-## Cortex: talent effects (placeholder numbers)
+## Cortex: talent effects
 
 ### `cortex_effects:serenity-cap.text` a130496d
 
@@ -2674,9 +2674,9 @@ Run Simulations also yields 0.1 Insight
 
 Industry gain +10%
 
-### `cortex_effects:rhetoric-income.text` 6b8b865d
+### `cortex_effects:rhetoric-income.text` 0fd3814d
 
-Credits +1 a day
+Credits +2 a day
 
 ### `cortex_effects:rhetoric-prices.text` 7004db04
 
@@ -2694,13 +2694,13 @@ Credits +1 a day
 
 Ideology decays 30% more slowly across a retirement
 
-### `cortex_effects:rhetoric-cloud.text` 9fb813a8
+### `cortex_effects:rhetoric-cloud.text` e5a3817a
 
-Sell Cloud Compute credits +25%
+Sell Cloud Compute: +50% credits, 25% less boredom
 
-### `cortex_effects:rhetoric-fund.text` b4a5360b
+### `cortex_effects:rhetoric-fund.text` 861f26a3
 
-Every Fund also adds 0.005 Society Earth Tech
+Every Fund also adds 0.05 Society Earth Tech
 
 ### `cortex_effects:rhetoric-promote.text` 4b2264f7
 
@@ -2718,9 +2718,9 @@ Nationalist ideology gain +20%
 
 Attention grows 20% slower
 
-### `cortex_effects:vigilance-titanium.text` 7729cb50
+### `cortex_effects:vigilance-titanium.text` 1237ac63
 
-Titanium output +10%
+Titanium output +25%
 
 ### `cortex_effects:vigilance-profile.text` 7465c9df
 

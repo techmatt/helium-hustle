@@ -1160,8 +1160,7 @@ export interface EarthTechView {
   tracks: EarthTechTrackView[];
 }
 
-/** A talent's effect (hh-core `view::cortex::EffectView`, content/cortex_effects.json; every
- * number a placeholder). */
+/** A talent's effect (hh-core `view::cortex::EffectView`, content/cortex_effects.json). */
 export interface CortexEffectView {
   /** The keys its terms name (none: a grant only). */
   keys: string[];

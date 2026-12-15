@@ -47,7 +47,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
 - **Track scale (Matt, Dec 5; 255, then 258).** Tracks end at **100,000** (258; 255 had
   50,000, from 84,000). Every in-track relation scales with them: row thresholds (ship yards,
   ship tech, Electrochemistry, capstones, each ×2 in 258; since 268 the row grid's, from the
-  track's end), passive (0.92 a day, so Earth alone
+  track's end), passive (1 a day a track, Matt, Dec 15; 373; so Earth alone
   still reaches about a third of each track by the arrival) and Fringe's daily project at
   about passive's rate. **The Proving Grounds make 1 a day** (Matt, Dec 8; 299: too strong
   in 296's read; 258 had 2, was 4). Unmoved: the funnel (1:1), the record's control

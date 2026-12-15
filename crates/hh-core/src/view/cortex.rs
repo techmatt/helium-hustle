@@ -155,8 +155,7 @@ pub struct SetupSlot {
     pub load: Action,
 }
 
-/// A talent's effect as the view shows it: its row's text and keys (266: Matt's tree; every
-/// number a placeholder).
+/// A talent's effect as the view shows it: its row's text and keys (266: Matt's tree).
 fn effect_view(e: Option<&'static TalentEffect>, skip: bool) -> Option<EffectView> {
     let e = e?;
     Some(EffectView {

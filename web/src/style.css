@@ -4665,8 +4665,6 @@ button.go:hover:not(:disabled) {
 }
 .et-card-kind {
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
 }
 .et-card-name {
   font-size: 15px;
@@ -5572,6 +5570,10 @@ button.go:hover:not(:disabled) {
   display: block;
   height: 100%;
   background: #f5a524;
+}
+/* Unspent talent points (373), under the meter: the theme's accent ink, so it reads as a call. */
+.res-meter-unspent {
+  color: var(--accent-text);
 }
 
 /* Earth Tech capstones (248): each track's last node, larger, with a gold ring and a tag. */
