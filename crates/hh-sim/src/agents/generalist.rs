@@ -139,6 +139,9 @@ pub const KNOBS: &[&str] = &[
     "rush_day",
     "dream_tool",
     "theorems",
+    "dream_any",
+    "dream_extra",
+    "both",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -386,6 +389,17 @@ pub struct Generalist {
     /// for it. 367's read: waves +0.54 (Rationalist), +0.08 and Earth Tech +10k (Humanist),
     /// −0.08 and +9k (Nationalist).
     theorems: bool,
+    /// `dream_any` (370, on): Dream as another axis's tool while it pays (277); off, a
+    /// Nationalist or Rationalist without `dream_tool` never Dreams (370's no-tool base). The
+    /// Humanist's own tool is Dream, so it still Dreams on the plain tool seat (245) unless
+    /// `tool_at=100` too.
+    dream_any: bool,
+    /// `dream_extra` (370, 0): Dream seats past those meeting the day's growth (as another
+    /// axis's tool; with `dream_tool`, still within `tool_procs`), so boredom falls (370's arms).
+    dream_extra: u32,
+    /// `both` (370, off): with `dream_tool`, the tool program also runs the axis's own tool
+    /// command (Theorize) beside Dream once it is open, on twice the seats (370's arms).
+    both: bool,
     /// `fuel_line` (340, on): in Act 2 the first active pad's fuel is always wanted (cargo or
     /// none), and its buy line is written whatever the look's credits (they ran short between
     /// looks on about a quarter of skilled's days, and a pad waited for its fuel: 11 launches
@@ -492,6 +506,9 @@ impl Generalist {
             rush: false,
             dream: k.get("dream_tool", i64::from(axis_knob(k.get("commit", 1)) == Some("humanist"))) > 0,
             theorems: k.get("theorems", 1) > 0,
+            dream_any: k.get("dream_any", 1) > 0,
+            dream_extra: k.get("dream_extra", 0).clamp(0, 64) as u32,
+            both: k.get("both", 0) > 0,
             fuel_line: k.get("fuel_line", 1) > 0,
             proj_payback: k.get("proj_payback", 0).clamp(0, 100_000) as u64,
             scope_first: k.get("scope_first", 0) > 0,
@@ -588,8 +605,15 @@ impl Generalist {
     /// The boredom tool it runs: the axis's tool command, else (277) Dream in Act 2 while
     /// a Dream is worth more than an earner's step, boredom priced ([`boredom_price`]).
     fn boredom_tool(&self, v: &View) -> Option<&'static str> {
-        self.tool()
-            .or_else(|| Some(roles::dream()).filter(|d| !d.is_empty() && v.earth_tech.is_some() && dream_pays(v, d)))
+        self.tool().or_else(|| {
+            Some(roles::dream())
+                .filter(|d| self.dream_any && !d.is_empty() && v.earth_tech.is_some() && dream_pays(v, d))
+        })
+    }
+
+    /// The axis's own tool command run beside Dream (`both`, 370): Theorize for the Rationalist.
+    fn second_tool(&self) -> Option<&'static str> {
+        roles::tool_command(self.axis).filter(|t| self.both && self.dream && Some(*t) != self.tool())
     }
 
     /// Processors the boredom tool takes now (at most `spare`): none unless it is
@@ -613,12 +637,17 @@ impl Generalist {
         if self.tool().is_none() && relief > Fx::ZERO {
             // Checked (345): a saturated rate (escalation at `Fx::MAX`) over a relief under 1.
             let seats = v.boredom.rate.checked_div(relief).unwrap_or(Fx::MAX).ceil_int().max(1);
-            return u32::try_from(seats).unwrap_or(u32::MAX).min(spare);
+            return u32::try_from(seats).unwrap_or(u32::MAX).saturating_add(self.dream_extra).min(spare);
         }
-        // `dream_tool` (367): enough Dreams to meet the day's growth, at most `tool_procs`.
+        // `dream_tool` (367): enough Dreams to meet the day's growth, at most `tool_procs`;
+        // with `both` (370) twice that, half the steps the axis's own tool.
         if self.dream && relief > Fx::ZERO {
             let seats = v.boredom.rate.checked_div(relief).unwrap_or(Fx::MAX).ceil_int().max(1);
-            return u32::try_from(seats).unwrap_or(u32::MAX).min(self.tool_procs).min(spare);
+            let seats = u32::try_from(seats).unwrap_or(u32::MAX).saturating_add(self.dream_extra).min(self.tool_procs);
+            // Doubled only once the second tool is open (its line is written then, below).
+            let second = self.second_tool().is_some_and(|s| command_unlocked(v, s));
+            let seats = if second { seats.saturating_mul(2) } else { seats };
+            return seats.min(spare);
         }
         let want = if relief <= Fx::ZERO || relief >= v.boredom.rate { 1 } else { self.tool_procs };
         want.min(spare)
@@ -1413,7 +1442,12 @@ impl Generalist {
         }
         let v = p.view();
         let tool_lines = match self.boredom_tool(v) {
-            Some(t) if on_tool > 0 => vec![Entry::command(t, 1)],
+            Some(t) if on_tool > 0 => {
+                let mut l = vec![Entry::command(t, 1)];
+                // `both` (370): the axis's own tool beside Dream, once it is open.
+                l.extend(self.second_tool().filter(|s| command_unlocked(v, s)).map(|s| Entry::command(s, 1)));
+                l
+            }
             _ => Vec::new(),
         };
         if v.programs.get(TOOL as usize).is_some_and(|x| x.entries != tool_lines) {

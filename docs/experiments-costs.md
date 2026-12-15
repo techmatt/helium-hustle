@@ -163,6 +163,9 @@ needs no rebuild); `content/` and `configs/battle.json` are compiled in (rebuild
 **Run lengths per timeline** (361): `timelines --json` holds them at
 `career.falls[].end.chronicle.runs[].days` (skip `start.act1` runs and each timeline's last,
 cut short); 361's `runs.py` tables them. No kept read holds a run's science income.
+370: two timelines `--from` a late checkpoint ~15 s (release, one thread), 1,369 such jobs
+~85 min at 6 threads on a busy box; a 48-career × 8-timeline `timelines` farm on the main box
+alone (no browser joined) ~9-11 min.
 
 **Two builds play apart:** diff their `hh-sim timelines --json` chronicles run by run
 first; it finds the fork in one step (248).

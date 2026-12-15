@@ -122,5 +122,11 @@ e53f0aec6f). 5591-5638 (366's part 3 read, 8 timelines: skilled and medium, both
 `timelines --timelines 8 --json`, skilled and medium with `table_hold=1` their default, at
 f6fcd031). 5471-5494 again (369's diagnosis: skilled and medium, `--knobs table_hold=0` and
 `=1`, the same command, at 1340caee).
+5687-5710 (370's checkpoints, revision 138: `timelines --timelines 4 --save` 5687-5698, `handsfree
+--timelines 8 --save` 5699-5710). 5711-5758 (370's tuning reads: `timelines --timelines 8 --json
+--player strong`, each ideology, some 20 knob arms and 4 back-off arms; the hands-free set and 6
+tool variants on 5711-5734). 5759-5806 (370's fresh read, the same command, Nationalist: shipped,
+Dream alone, and relief 2 with the Theorems at ×0.85 at a reverted commit; a no-tool arm begun and
+cancelled). 5807-5854 (370's confirming read: shipped and Dream alone, the same command).
 
-Next free: 5687
+Next free: 5855
