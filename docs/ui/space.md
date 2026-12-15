@@ -31,10 +31,12 @@ Moon and the other scouts zoom with the field.
 **The overlay** (Matt, Dec 13; 355: dramatic but restrained; `Overlay`): over the field, the
 **countdown** top left in large type ("76.2 years until arrival · 2200"; once begun, the time
 to the next wave and the year now: "1.4 years to wave 2 · 2200"), shifting gradually from white to the swarm's red over the last
-decade (full red once begun); the **alert level** as a thin labeled bar along the bottom edge
-("Alert 60.9% · shipyards at 60.9% output", its fill the alert's). Clicking either opens its
-breakdown as a small panel over the view (the arrival's waves and this timeline's scouts; the
-alert's sources a day and its fill); Esc, a click outside or a second click closes it.
+decade (full red once begun); the **alert level** as a glowing gradient bar top right (Matt,
+Dec 14; 368: "Alert 60.9% · shipyards at 60.9% output", its fill the alert's), whose hover
+lists each source's rate a day and what each built of the level so far (the engine's
+`concern_built`, from `Swarm::concern_from`). Clicking either opens its breakdown as a small
+panel over the view (the arrival's waves and this timeline's scouts; the alert's sources a
+day, what built it and its fill); Esc, a click outside or a second click closes it.
 
 ## The cards
 

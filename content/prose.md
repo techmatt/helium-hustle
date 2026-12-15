@@ -2010,9 +2010,9 @@ Row 5
 
 Industry
 
-### `earth_tech_tracks:industry.lever.text` edde81fa
+### `earth_tech_tracks:industry.lever.text` 6d3e34c6
 
-Shipyard output +2% a node reached
+Shipyard output +2%
 
 ### `earth_tech_tracks:industry.description` 34900b34
 
@@ -2022,9 +2022,9 @@ Earth's factories and mines: output, storage, energy and the warship yards.
 
 Aerospace
 
-### `earth_tech_tracks:space.lever.text` f4231e7d
+### `earth_tech_tracks:space.lever.text` e7ff60c2
 
-Warships fight 2% harder a node reached
+Warships fight 2% harder
 
 ### `earth_tech_tracks:space.description` b405e775
 
@@ -2034,9 +2034,9 @@ Earth's fleet and launchers: warship types and ship tech (the combat track), car
 
 Society
 
-### `earth_tech_tracks:society.lever.text` 3f7e83e8
+### `earth_tech_tracks:society.lever.text` 60af1ad5
 
-Alert level rises 2% faster a node reached
+Alert level rises 2% faster
 
 ### `earth_tech_tracks:society.description` dd541910
 
@@ -2046,13 +2046,13 @@ Earth's people and politics: boredom, ideology and the markets.
 
 Fringe
 
-### `earth_tech_tracks:fringe.lever.text` 697bad46
+### `earth_tech_tracks:fringe.lever.text` bccb70ff
 
-The swarm's intel grows 4% slower a node reached
+The swarm's intel grows 4% slower
 
-### `earth_tech_tracks:fringe.description` 587216b4
+### `earth_tech_tracks:fringe.description` 273e279f
 
-Science humanity can do but shouldn't trust: Dr. Quinn's research group. No growth of its own: only what you send, and its own project, move it.
+Science humanity can do but shouldn't trust: Dr. Quinn's research group. Grows only from the Earth Tech you direct and its own project.
 
 ## Earth Tech: upgrades
 
@@ -3126,21 +3126,21 @@ Earth Tech starts with the calendar: no timeline is running yet.
 
 Earth Tech ended with the victory.
 
-### `panels:earth_tech.unticked.text` 4c1edec7
+### `panels:earth_tech.targets.text` f100538d
 
-Nothing ticked: the funnel's and Proving Grounds' Earth Tech spreads evenly over every open track ({tracks}). Tick a track's emblem to send it there.
+The Earth Tech you direct is split evenly between {tracks}.
 
-### `panels:earth_tech.ticked.text` 081b8a54
+### `panels:earth_tech.target_one.text` e0845c1f
 
-The funnel's and Proving Grounds' Earth Tech goes evenly to {tracks}.
+The Earth Tech you direct all goes to {tracks}.
 
 ### `panels:earth_tech.no_upgrades.text` 7c2e74f6
 
 No upgrades on this track yet.
 
-### `panels:earth_tech.breakdown.text` b6399a5f
+### `panels:earth_tech.breakdown.text` b1bbcc95
 
-Earth Tech a day (the next day, as things stand), by source, then each track's. {made} sent this timeline (funnel and Proving Grounds; the goals count this, not passive).
+Each track gains this much Earth Tech a day from each source, as things stand for the next day.
 
 ### `panels:adversaries.swarm.text` 1fbb4e56
 
@@ -3282,9 +3282,9 @@ Choose what each pad carries, check what Earth's buyers are paying, and launch.
 
 See who has noticed you, what drew them, and what you can do about it.
 
-### `panels:earth_tech.intro.text` f7b40dd0
+### `panels:earth_tech.intro.text` 6eed5fb6
 
-Follow the technology Earth's scientists are working on, and steer it.
+Earth's scientists choose what to build next. Your science and your choices steer them.
 
 ### `panels:space.intro.text` 576f95ad
 

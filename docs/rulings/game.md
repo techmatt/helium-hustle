@@ -20,7 +20,8 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   ❚❚ 1x 3x 10x (Matt, 2026-11-26): 50x and 200x wait for Accelerated Scheduling, a permanent
   research unlock from Act 2 for about 2,000 science; a Cheats toggle, on by default, offers
   them for debugging ([act2.md](act2.md)); a save at 50x or 200x without it reloads at 10x. A new run
-  starts at 1x after a retirement, whatever speed was set (Matt, 2026-11-26; 117).
+  starts at 1x after a retirement, whatever speed was set (Matt, 2026-11-26; 117), and a new
+  career at 1x (Matt, Dec 14; 368).
 - **Run-1 real time.** 1x stays 1 tick a second; the 25-35 real-minute target for run 1 is what
   moves ([principles.md](../principles.md)).
 - **Tuning.** Every number is open. Matt plays the UI build and decides where fine-tuning

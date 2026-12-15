@@ -64,11 +64,31 @@ pub struct EffectItem {
     /// The math behind a current value (a building's per-copy number with the player's
     /// bonuses in, a target's total), for its hover; none for a content number.
     pub math: Option<LineMath>,
+    /// What makes a live modifier's total (Stats' Active modifiers, Matt Dec 14): each source
+    /// other than ×1 and its own change (0.25 reads "+25%"); none elsewhere.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub sources: Vec<SourceShare>,
+}
+
+/// One source of a live modifier and its own change (`factor − 1`).
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct SourceShare {
+    pub label: String,
+    pub value: Fx,
 }
 
 impl EffectItem {
     fn new(icon: Option<&'static str>, form: Form, value: Fx, label: impl Into<String>, good: bool) -> EffectItem {
-        EffectItem { icon, form, value, digits: digits(value), label: label.into(), good, math: None }
+        EffectItem {
+            icon,
+            form,
+            value,
+            digits: digits(value),
+            label: label.into(),
+            good,
+            math: None,
+            sources: Vec::new(),
+        }
     }
     fn name(label: impl Into<String>) -> EffectItem {
         EffectItem::new(None, Form::Name, Fx::ZERO, label, true)
@@ -391,7 +411,7 @@ fn buildings_words(ids: &[&str], plural: bool) -> String {
 
 /// Every modifier off 1 now, as its group (Stats' Active modifiers, 297), groups with one
 /// target and condition merged; a key the renderer doesn't know (none: `unknown` holds it)
-/// reads its display name.
+/// reads its display name. Each item carries its key's sources other than ×1 (Matt, Dec 14).
 pub fn active_modifiers(r: &Rules, g: &GameState) -> Vec<EffectGroup> {
     merged(
         crate::content::MODIFIER_KEYS
@@ -399,10 +419,19 @@ pub fn active_modifiers(r: &Rules, g: &GameState) -> Vec<EffectGroup> {
             .filter_map(|&k| {
                 let f = crate::modifiers::modifier(r, g, k);
                 (f != Fx::ONE).then(|| {
-                    modifier(k, f).unwrap_or_else(|| {
+                    let mut grp = modifier(k, f).unwrap_or_else(|| {
                         let label = crate::modifiers::display_name_or_words(k);
                         group(label, vec![EffectItem::new(None, Form::Pct, f - Fx::ONE, "", true)])
-                    })
+                    });
+                    let sources: Vec<SourceShare> = crate::modifiers::modifier_sources(r, g, k)
+                        .into_iter()
+                        .filter(|&(_, x)| x != Fx::ONE)
+                        .map(|(s, x)| SourceShare { label: s.label(), value: x - Fx::ONE })
+                        .collect();
+                    for item in &mut grp.items {
+                        item.sources = sources.clone();
+                    }
+                    grp
                 })
             })
             .collect(),

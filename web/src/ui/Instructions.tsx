@@ -160,7 +160,7 @@ function cardBody(v: View, card: string) {
       return (
         <TextCard title={`Focus: ${t.name}`}>
           <p>{t.description}</p>
-          <p class="muted">Ticks {t.name} and unticks every other track: the funnel's and Proving Grounds' Earth Tech all go to it.</p>
+          <p class="muted">Ticks {t.name} and unticks every other track: all the Earth Tech you direct goes to it.</p>
         </TextCard>
       );
   } else if (kind === 'part') {

@@ -118,16 +118,18 @@ function MilestoneTrack({ s, rank, axis, milestones }: { s: Store; rank: number;
           0
         </span>
         {milestones.map((m) => {
-          // Cheats on (Matt, 289): an unrevealed slot's text shows, marked; display only.
-          // One with nothing in it (15, 20) always reads "Requires Act 3" (the engine's text).
+          // Cheats on (Matt, 289): an unrevealed slot's text shows as a player sees it once
+          // revealed, unmarked (Matt, Dec 14); display only. One with nothing in it (15, 20)
+          // always reads "Requires Act 3" (the engine's text).
           const cheat = s.cheatsEnabled && m.text === null && m.cheat_text != null;
           const act3 = m.cheat_text == null;
           const shown = m.text !== null || cheat;
-          const full = cheat ? `${m.cheat_text}\nCheats: a player sees ?? here` : (m.text ?? '??');
+          const full = cheat ? (m.cheat_text ?? '??') : (m.text ?? '??');
+          const hidden = !m.revealed && !cheat;
           return (
             <div
               key={m.rank}
-              class={`axis-milestone${m.lit ? ' axis-milestone-on' : ''}${act3 ? ' axis-milestone-act3' : ''}${m.revealed ? '' : ' axis-milestone-hidden'}${cheat ? ' axis-milestone-cheat' : ''}`}
+              class={`axis-milestone${m.lit ? ' axis-milestone-on' : ''}${act3 ? ' axis-milestone-act3' : ''}${hidden ? ' axis-milestone-hidden' : ''}`}
               style={{ left: at(m.rank) }}
               data-rank={m.rank}
               data-revealed={m.revealed ? '1' : '0'}
@@ -138,7 +140,6 @@ function MilestoneTrack({ s, rank, axis, milestones }: { s: Store; rank: number;
               <span class="axis-milestone-dot">{m.rank}</span>
               <span class="axis-milestone-label">
                 {shown ? m.label : '??'}
-                {cheat && <span class="cheat-tag"> (cheats)</span>}
               </span>
             </div>
           );

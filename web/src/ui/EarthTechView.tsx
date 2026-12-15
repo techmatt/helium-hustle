@@ -15,9 +15,9 @@ import { PanelLine, Section, navShown } from './common';
 import { EffectGroups, groupText } from './effectLines';
 import { Term } from './HelpCard';
 import {
-  funnelStep,
+  andList,
+  dayTotals,
   newlyReached,
-  hiddenTrack,
   nextUpgrade,
   reachedIds,
   shownTracks,
@@ -106,36 +106,19 @@ function EarthTechView({ s }: { s: Store }) {
   // too; display only, from the view (no action, nothing recorded as seen).
   const reveal = s.cheatsEnabled;
   const tracks = shownTracks(et, reveal);
-  const open = et.tracks.filter((t) => !t.locked);
-  const anyTicked = open.some((t) => t.ticked);
-  const goesTo = targetNames(et).join(', ');
   // The rows every track shares (268): each track's slots line up with the others'.
   const slots = Math.max(1, et.thresholds.length);
   return (
     <div class="xv et-view" data-view="earth-tech">
       <Defs tracks={tracks} />
-      <Header v={v} et={et} />
-      {!anyTicked ? (
-        <p class="et-hint" data-testid="et-hint">
-          <PanelLine id="earth_tech.unticked" vars={{ tracks: goesTo }} />
-        </p>
-      ) : (
-        <p class="et-hint" data-testid="et-targets">
-          <PanelLine id="earth_tech.ticked" vars={{ tracks: goesTo }} />
-        </p>
-      )}
-      {reveal && (
-        <p class="et-hint et-cheat-note" data-testid="et-cheat-note">
-          Cheats: what a player doesn't see yet shows dimmed and marked; display only.
-        </p>
-      )}
+      <Header v={v} et={et} tracks={tracks} />
       <div class="et-rows">
         <Scale et={et} />
         {tracks.map((t) => (
           <TrackRow key={t.id} t={t} slots={slots} cal={cal} reveal={reveal} />
         ))}
       </div>
-      <Breakdown et={et} tracks={tracks} />
+      <Breakdown tracks={tracks} />
       {popup && (
         <div class="et-popup card" role="status" data-testid="et-popup" key={popup.key}>
           <div class="et-popup-head">
@@ -179,94 +162,144 @@ function Defs({ tracks }: { tracks: EarthTechTrackView[] }) {
 /** A percent of a 0-1 share ("3%", "2.5%"). */
 const pct = (x: number) => `${+(x * 100).toFixed(2)}%`;
 
-/** The Rationalist multiplier on Active (the funnel's and Proving Grounds'), as a chip. */
+/** A track's rate by source, for its hover (the engine's parts). */
+function rateParts(t: EarthTechTrackView): string {
+  const parts: [string, string][] = [
+    ["Earth's own", t.from_passive],
+    ['Focus', t.from_focus],
+    ['funnel', t.from_funnel],
+    ['Proving Grounds', t.from_proving_grounds],
+    ['project', t.from_project],
+  ];
+  const some = parts.filter(([, x]) => n(x) > 0);
+  return some.length ? some.map(([k, x]) => `${rate(n(x))} ${k}`).join(' + ') : 'Nothing reaches it now.';
+}
+
+/** A multiplier, at most three places, trailing zeros cut ("1", "1.05"). */
+const times = (x: string) => n(x).toFixed(3).replace(/\.?0+$/, '');
+
+/** The Rationalist multiplier on the Earth Tech you direct (the funnel's and Other income's), as
+ * a chip beside the funnel (368: shown there; its hover says it covers Other income too). */
 function ActiveMult({ et }: { et: ETView }) {
-  const m = n(et.active_mult);
   return (
     <span
       class="et-mult"
       data-testid="et-active-mult"
-      {...tip(`Active (funnel and Proving Grounds) reaches Earth times ${m.toFixed(3).replace(/\.?0+$/, '')}: +${pct(n(et.active_per_rank))} per positive Rationalist rank, and a Cortex Theorem's part per positive rank on any faction. Passive and Focus are not multiplied.`)}
+      {...tip(`Everything you direct, the funnel and Other income, reaches Earth ×${times(et.active_mult)}: +${pct(n(et.active_per_rank))} per positive Rationalist rank, and a Cortex Theorem's part per positive rank on any faction. The rates shown here include it; Earth's own research is not multiplied.`)}
     >
-      ×{m.toFixed(3).replace(/\.?0+$/, '')} Rationalist
+      Rationalist ×{times(et.active_mult)}
     </span>
   );
 }
 
-/** Four tiles: Passive, Focus, the Funnel (its setting), Proving Grounds. */
 /** Why Focus goes nowhere: nothing ticked, or only tracks that take no Focus (Fringe, 248). */
 function noFocus(et: ETView): string {
-  return et.tracks.some((t) => t.ticked) ? 'no checked track takes Focus' : 'nothing checked';
+  return et.tracks.some((t) => t.ticked) ? 'None of the tracks you tick takes Focus.' : 'You tick no track, so it goes nowhere.';
 }
 
-function Header({ v, et }: { v: View; et: ETView }) {
+/** The top (368): the day's total, Earth's own research, and the group you direct (Focus, the
+ * funnel, Other income, where it goes). */
+function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrackView[] }) {
   const setFunnel = (percent: number) => act({ type: 'set_earth_tech_funnel', percent });
   const pg = v.buildings.find((b) => b.id === 'proving_grounds');
   const share = n(et.focus_share);
-  const none = et.checked.length === 0;
+  const tot = dayTotals(tracks);
+  const own = andList(tracks.filter((t) => !t.locked && t.passive).map((t) => t.name));
+  const fromRanks = et.ranks.reduce((a, r) => a + n(r.share), 0);
+  const positive = et.ranks.filter((r) => r.rank > 0);
+  const projects = tracks.filter((t) => !t.locked && n(t.from_project) > 0);
+  const targets = targetNames(et);
   return (
     <div class="et-head" data-testid="et-head">
-      <div class="et-tile" data-tile="passive">
-        <span class="xv-kicker">Passive</span>
-        <span class="et-tile-num" data-testid="et-passive">
-          {rate(n(et.passive))}
-        </span>
-        <span class="muted small">
-          {rate(n(et.passive_per_day))} on each of the {et.passive_tracks} open tracks that grow on their own (not counted as sent)
-          {n(et.focus) > 0 && `, less Focus's ${pct(share)}`}
+      <div class="et-total" data-testid="et-total">
+        <span class="xv-kicker">Earth Tech</span>
+        <span class="et-total-num">{rate(tot.total)}</span>
+        <span class="muted">
+          {rate(tot.own)} Earth's own + {rate(tot.directed)} directed by you
         </span>
       </div>
-      <div class="et-tile" data-tile="focus">
-        <span class="xv-kicker">
-          <Term id="focus" />
-        </span>
-        <span class="et-tile-num" data-testid="et-focus">
-          {pct(share)} <span class="et-tile-sub" data-testid="et-focus-rate">{rate(n(et.focus))}</span>
-        </span>
-        <span class="muted small">
-          {none ? `${noFocus(et)}: passive stays even` : `of passive, to the ${et.checked.length} checked`} · {pct(n(et.focus_base))} from your Earth Tech record, plus {pct(n(et.focus_per_rank))} per positive ideology rank
-        </span>
+      <div class="et-group" data-group="own">
+        <h3 class="xv-kicker">
+          Earth's own research
+        </h3>
+        <p data-testid="et-own">
+          Earth's scientists make {rate(tot.own)}
+          {own && `, distributing their research between ${own}`}.
+        </p>
       </div>
-      <div class="et-tile" data-tile="funnel">
-        <span class="xv-kicker">Funnel</span>
-        <span class="et-tile-num et-funnel">
-          <button
-            type="button"
-            class="tiny"
-            data-testid="et-funnel-down"
-            aria-label="Funnel less science"
-            disabled={et.funnel <= 0}
-            onClick={() => setFunnel(funnelStep(et, -1))}
-          >
-            −
-          </button>
-          <span data-testid="et-funnel">{et.funnel}%</span>
-          <button
-            type="button"
-            class="tiny"
-            data-testid="et-funnel-up"
-            aria-label="Funnel more science"
-            disabled={et.funnel >= 100}
-            onClick={() => setFunnel(funnelStep(et, 1))}
-          >
-            +
-          </button>{' '}
-          <span class="et-tile-sub" data-testid="et-funnel-rate">
-            {rate(n(et.from_funnel))}
-          </span>{' '}
-          <ActiveMult et={et} />
-        </span>
-        <span class="muted small">
-          of your science income goes to Earth Tech instead, 1:1 (steps of {et.funnel_step}%) ·{' '}
-          <span data-testid="et-made">{num(et.made)}</span> sent this timeline, Proving Grounds' included
-        </span>
-      </div>
-      <div class="et-tile" data-tile="proving-grounds">
-        <span class="xv-kicker">Proving Grounds</span>
-        <span class="et-tile-num" data-testid="et-pg">
-          {rate(n(et.from_proving_grounds))}
-        </span>
-        <span class="muted small">{pg && pg.owned > 0 ? `from ${pg.owned} Proving Grounds` : 'none built'}</span>
+      <div class="et-group et-directed" data-group="directed">
+        <h3 class="xv-kicker">
+          Directed by you
+        </h3>
+        <div class="et-parts">
+          <div class="et-part" data-part="focus">
+            <span class="et-part-head">
+              <Term id="focus" />{' '}
+              <span class="et-part-num" data-testid="et-focus">
+                {pct(share)}
+              </span>{' '}
+              <span class="et-part-rate" data-testid="et-focus-rate">
+                {rate(n(et.focus))}
+              </span>
+            </span>
+            <span class="small">{et.checked.length ? 'of Earth’s own research goes to the tracks you tick.' : noFocus(et)}</span>
+            <ul class="et-sources muted small" data-testid="et-focus-sources">
+              <li {...tip(et.focus_record.timeline > 0 ? `${num(n(et.focus_record.value))} made: ${recordSource(et.focus_record)}` : 'No record yet.')}>
+                Your Earth Tech record: {pct(n(et.focus_base))}
+              </li>
+              <li>
+                +{pct(n(et.focus_per_rank))} per positive ideology rank
+                {positive.length > 0 && `: +${pct(fromRanks)} (${positive.map((r) => `${capitalize(r.axis)} ${r.rank}`).join(', ')})`}
+              </li>
+            </ul>
+          </div>
+          <div class="et-part" data-part="funnel">
+            <span class="et-part-head">
+              <span>Funnel</span>{' '}
+              <span class="et-part-num" data-testid="et-funnel">
+                {et.funnel}%
+              </span>{' '}
+              <span class="et-part-rate" data-testid="et-funnel-rate">
+                {rate(tot.funnel)}
+              </span>{' '}
+              <ActiveMult et={et} />
+            </span>
+            <input
+              type="range"
+              class="et-funnel-slider"
+              data-testid="et-funnel-slider"
+              aria-label="Share of your science sent to Earth"
+              min={0}
+              max={100}
+              step={et.funnel_step}
+              value={et.funnel}
+              onInput={(e) => {
+                const p = Number((e.currentTarget as HTMLInputElement).value);
+                if (p !== et.funnel) setFunnel(p);
+              }}
+            />
+            <span class="small">of your science becomes Earth Tech, one for one.</span>
+          </div>
+          <div class="et-part" data-part="other">
+            <span class="et-part-head">Other income</span>
+            <ul class="et-sources small" data-testid="et-other">
+              <li data-source="proving-grounds">
+                {pg && pg.owned > 0 ? `Proving Grounds ×${pg.owned}: +${rate(tot.provingGrounds)}` : 'Proving Grounds: none built'}
+              </li>
+              {projects.map((t) => (
+                <li key={t.id} data-source={`project-${t.id}`}>
+                  {t.name}'s project: +{rate(n(t.from_project))}
+                </li>
+              ))}
+            </ul>
+            <span class="muted small">
+              Sent this timeline: <span data-testid="et-made">{num(et.made)}</span>
+            </span>
+          </div>
+        </div>
+        <p class="et-where small" data-testid="et-targets">
+          <PanelLine id={targets.length === 1 ? 'earth_tech.target_one' : 'earth_tech.targets'} vars={{ tracks: andList(targets) || 'no open track' }} />
+        </p>
       </div>
     </div>
   );
@@ -294,32 +327,28 @@ function TrackRow({ t, slots, cal, reveal }: { t: EarthTechTrackView; slots: num
   // A track with no upgrades draws no chain.
   const end = t.upgrades.length ? x(t.upgrades[t.upgrades.length - 1].row) : 0;
   return (
-    <div class={`et-row${t.ticked ? ' checked' : ''}${t.locked ? ' locked' : ''}${hiddenTrack(t) ? ' et-cheat' : ''}`} data-category={t.id} style={{ '--cat': color(t.id) }}>
+    <div class={`et-row${t.ticked ? ' checked' : ''}${t.locked ? ' locked' : ''}`} data-category={t.id} style={{ '--cat': color(t.id) }}>
       <div class="et-label">
         <Emblem t={t} />
         <div class="et-label-text">
           <span class="et-name" {...tip(t.description)}>
             {t.name}
           </span>
-          <span class="et-rate" data-testid={`et-rate-${t.id}`} {...tip(`${rate(n(t.from_passive))} passive + ${rate(n(t.from_focus))} focus + ${rate(n(t.from_funnel))} funnel + ${rate(n(t.from_proving_grounds))} Proving Grounds${n(t.from_project) > 0 ? ` + ${rate(n(t.from_project))} project` : ''}`)}>
+          <span class="et-rate" data-testid={`et-rate-${t.id}`} {...tip(rateParts(t))}>
             {t.locked ?? rate(n(t.rate))}
           </span>
           <span class="muted small" data-testid={`et-points-${t.id}`}>
             {num(t.points)} pts
           </span>
-          {hiddenTrack(t) && (
-            <span class="cheat-tag" data-testid={`et-cheat-hidden-${t.id}`} {...tip("Cheats: a player doesn't see this track until it opens")}>
-              cheats: hidden, not open
-            </span>
-          )}
           {!t.locked && (
-            <span class="muted small et-lever" data-testid={`et-lever-${t.id}`} {...tip(t.lever_text)}>
-              {t.lever_rows > 0 ? `${t.lever_text}: ×${n(t.lever).toFixed(2)}` : t.lever_text}
+            <span class="muted small et-lever" data-testid={`et-lever-${t.id}`}>
+              Each node reached: {t.lever_text}
+              {t.lever_rows > 0 && ` (now ×${n(t.lever).toFixed(2)})`}
             </span>
           )}
           {!t.passive && !t.locked && (
             <span class="muted small et-no-passive" data-testid={`et-no-passive-${t.id}`}>
-              no growth of its own, no Focus
+              Grows only from the Earth Tech you direct.
             </span>
           )}
         </div>
@@ -367,8 +396,8 @@ function TrackRow({ t, slots, cal, reveal }: { t: EarthTechTrackView; slots: num
 function Scale({ et }: { et: ETView }) {
   const slots = Math.max(1, et.thresholds.length);
   return (
-    <div class="et-scale" data-testid="et-scale" aria-label="Each row's threshold, shared by every track">
-      <span class="et-scale-label muted small">Row threshold</span>
+    <div class="et-scale" data-testid="et-scale" aria-label="The points each row is reached at, the same on every track">
+      <span class="et-scale-label muted small">Points to reach</span>
       <div class="et-scale-marks" style={{ '--slots': slots }}>
         {et.thresholds.map((th, i) => (
           <span key={i} class="et-scale-mark" style={{ left: `${((i + 0.5) * 100) / slots}%` }} data-row={i + 1} {...tip(`Row ${i + 1}: ${num(th)} points`)}>
@@ -396,7 +425,7 @@ function Emblem({ t }: { t: EarthTechTrackView }) {
   const toggle = () => {
     if (!t.locked) act({ type: 'set_earth_tech_track', track: t.id, on: !t.ticked });
   };
-  const hint = t.locked ?? (t.ticked ? 'Ticked: gets the funnel’s and Proving Grounds’ Earth Tech. Click to untick.' : 'Click to tick: the funnel’s and Proving Grounds’ Earth Tech goes to the ticked tracks.');
+  const hint = t.locked ?? (t.ticked ? 'Ticked: it gets the Earth Tech you direct and Focus. Click to untick.' : 'Click to tick: the Earth Tech you direct and Focus go to the ticked tracks.');
   return (
     <button
       type="button"
@@ -445,17 +474,17 @@ function Node({
   const lab = upgradeLabel(u);
   const branch = u.parts.length > 0;
   const st: NodeState = t.locked ? 'locked' : u.waiting ? 'waiting' : u.reached ? 'reached' : isNext ? 'next' : lab.unknown ? 'unknown' : 'seen';
-  // Cheats' reveal (289): a "??" node shows its name, parts and text, marked `et-cheat`.
-  const cheat = reveal && lab.unknown;
-  const known = !lab.unknown || cheat;
+  // Cheats' reveal (289): a "??" node shows its name, parts and text as a player sees them once
+  // known, unmarked (Matt, Dec 14).
+  const known = !lab.unknown || reveal;
   const picked = u.parts.findIndex((p) => p.picked);
-  const shownName = branch ? (picked >= 0 ? u.parts[picked].name : known ? u.parts.map((p) => p.name).join(' / ') : '??') : cheat ? u.name : lab.text;
+  const shownName = branch ? (picked >= 0 ? u.parts[picked].name : known ? u.parts.map((p) => p.name).join(' / ') : '??') : known ? u.name : lab.text;
   const pick = (i: number) => {
     if (u.waiting) act({ type: 'earth_tech_pick', upgrade: u.id, part: u.parts[i].id });
   };
   return (
     <div
-      class={`et-n et-${st}${branch ? ' et-branch' : ''}${u.capstone ? ' et-capstone' : ''}${u.waiting ? ' et-click' : ''}${cheat ? ' et-cheat' : ''} side-${side}`}
+      class={`et-n et-${st}${branch ? ' et-branch' : ''}${u.capstone ? ' et-capstone' : ''}${u.waiting ? ' et-click' : ''} side-${side}`}
       style={{ left }}
       data-node={u.id}
       data-state={st}
@@ -470,18 +499,13 @@ function Node({
           {shownName}
         </span>
         {lab.seen && <span class="et-seen-in" {...tip(`seen in timeline ${u.seen_in}`)}>seen in timeline {u.seen_in}</span>}
-        {cheat && (
-          <span class="cheat-tag" {...tip('Cheats: a player sees ?? here')}>
-            cheats: ??
-          </span>
-        )}
         {toGo && (
           <span class="et-togo" data-testid="et-togo">
             {toGo}
           </span>
         )}
       </span>
-      <Card t={t} u={u} st={st} known={known} cheat={cheat} picked={picked} part={part} cal={cal} />
+      <Card t={t} u={u} st={st} known={known} picked={picked} part={part} cal={cal} />
     </div>
   );
 }
@@ -598,7 +622,6 @@ function Card({
   u,
   st,
   known,
-  cheat,
   picked,
   part,
   cal,
@@ -607,7 +630,6 @@ function Card({
   u: EarthTechUpgradeView;
   st: NodeState;
   known: boolean;
-  cheat: boolean;
   picked: number;
   part: number | null;
   cal: Cal;
@@ -694,136 +716,61 @@ function Card({
       {u.seen_in !== null && !u.reached && <span class="et-card-cost">Seen in timeline {u.seen_in}</span>}
       <span class={`et-card-why ${tone}`}>{line}</span>
       {u.placeholder && <span class="et-card-ph">Placeholder: numbers</span>}
-      {cheat && <span class="et-card-ph cheat-tag">Cheats: a player sees ?? here</span>}
     </span>
   );
 }
 
-/** The income breakdown, folded like Stats' sections: the next day's Earth Tech (projected,
- * 234) by source, then each track's. */
-function Breakdown({ et, tracks }: { et: ETView; tracks: EarthTechTrackView[] }) {
-  const open = et.passive_tracks;
-  // Every open passive track keeps the same passive, and Focus splits evenly over the
-  // checked ones: the engine's per-track values, read off the first of each.
-  const kept = et.tracks.find((t) => !t.locked && t.passive)?.from_passive ?? '0';
-  const focusEach = et.tracks.find((t) => et.checked.includes(t.id))?.from_focus ?? '0';
-  const row = (label: string, value: string, cls = '') => (
-    <tr class={cls} key={label}>
-      <td>{label}</td>
-      <td class="num">{value}</td>
-    </tr>
-  );
-  const goesTo = targetNames(et).join(', ') || 'no open track';
+/** The breakdown by track, folded like Stats' sections (368: the rest moved to the top): each
+ * track's Earth Tech a day by source, the engine's parts (projected, 234). */
+function Breakdown({ tracks }: { tracks: EarthTechTrackView[] }) {
+  const cols: [string, (t: EarthTechTrackView) => string][] = [
+    ["Earth's own", (t) => t.from_passive],
+    ['Focus', (t) => t.from_focus],
+    ['Funnel', (t) => t.from_funnel],
+    ['Proving Grounds', (t) => t.from_proving_grounds],
+    ['Project', (t) => t.from_project],
+  ];
+  const sum = (f: (t: EarthTechTrackView) => string) => tracks.reduce((a, t) => a + n(f(t)), 0);
   return (
-    <Section title="Income breakdown" open={false} testid="et-breakdown" cls="card et-breakdown">
+    <Section title="By track" open={false} testid="et-breakdown" cls="card et-breakdown">
       <p class="muted hint">
-        <PanelLine id="earth_tech.breakdown" vars={{ made: num(et.made) }} />
+        <PanelLine id="earth_tech.breakdown" />
       </p>
-      <div class="breakdown-grid">
-        <div class="breakdown-card" data-source="passive">
-          <h4>Passive</h4>
-          <table class="breakdown-table">
-            <tbody>
-              {row('Passive in all', rate(n(et.passive)))}
-              {n(et.focus) > 0 && row(`Less Focus (${pct(n(et.focus_share))})`, `−${rate(n(et.focus))}`)}
-              {row(`Each of ${open} open tracks that grow on their own`, rate(n(kept)), 'et-sum')}
-              {tracks.filter((t) => t.locked).map((t) => row(`${t.name} (locked)`, rate(0)))}
-              {tracks.filter((t) => !t.locked && !t.passive).map((t) => row(`${t.name} (no growth of its own)`, rate(0)))}
-            </tbody>
-          </table>
-        </div>
-        <div class="breakdown-card" data-source="focus">
-          <h4>
-            <Term id="focus" />
-          </h4>
-          <table class="breakdown-table">
-            <tbody>
-              {row(
-                et.focus_record.timeline > 0
-                  ? `Earth Tech record (${num(n(et.focus_record.value))} made: ${recordSource(et.focus_record)})`
-                  : 'Earth Tech record (none yet)',
-                `+${pct(n(et.focus_base))}`,
-              )}
-              {et.ranks.map((r) =>
-                row(`${capitalize(r.axis)} rank ${r.rank < 0 ? `−${-r.rank} (negative gives nothing)` : r.rank}`, n(r.share) > 0 ? `+${pct(n(r.share))}` : '0%'),
-              )}
-              {row('Focus share', pct(n(et.focus_share)), 'et-sum')}
-              {row(`Of passive ${rate(n(et.passive))}`, et.checked.length ? rate(n(et.focus)) : `${noFocus(et)}: 0`)}
-              {et.checked.length > 0 && row(`Each of ${et.checked.length} checked`, rate(n(focusEach)), 'et-sum')}
-            </tbody>
-          </table>
-        </div>
-        <div class="breakdown-card" data-source="funnel">
-          <h4>Funnel</h4>
-          <table class="breakdown-table">
-            <tbody>
-              {row('Share of science income', `${et.funnel}%`)}
-              {row('Funnel in all', rate(n(et.from_funnel)), 'et-sum')}
-              {row('Goes evenly to', goesTo)}
-            </tbody>
-          </table>
-        </div>
-        <div class="breakdown-card" data-source="proving-grounds">
-          <h4>Proving Grounds</h4>
-          <table class="breakdown-table">
-            <tbody>
-              {row('Proving Grounds in all', rate(n(et.from_proving_grounds)), 'et-sum')}
-              {row('Goes evenly to', goesTo)}
-            </tbody>
-          </table>
-        </div>
-        <div class="breakdown-card" data-source="active">
-          <h4>Active</h4>
-          <table class="breakdown-table">
-            <tbody>
-              {row('Funnel and Proving Grounds', rate(n(et.from_funnel) + n(et.from_proving_grounds)))}
-              {row(`Active multiplier (Rationalist +${pct(n(et.active_per_rank))} a positive rank; Cortex)`, `×${+n(et.active_mult).toFixed(3)}`)}
-              {row('Active in all', rate(n(et.active)), 'et-sum')}
-            </tbody>
-          </table>
-        </div>
-        <div class="breakdown-card et-bycat" data-source="tracks">
-          <h4>By track</h4>
-          <table class="breakdown-table">
-            <thead>
-              <tr>
-                <th />
-                <th>Passive</th>
-                <th>Focus</th>
-                <th>Funnel</th>
-                <th>Proving Grounds</th>
-                <th>Project</th>
-                <th>Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tracks.map((t) => (
-                <tr key={t.id} data-category={t.id}>
-                  <td>
-                    <span class="xv-swatch" style={{ background: color(t.id) }} /> {t.name}
-                  </td>
-                  <td class="num">{n(t.from_passive).toFixed(3)}</td>
-                  <td class="num">{n(t.from_focus).toFixed(3)}</td>
-                  <td class="num">{n(t.from_funnel).toFixed(2)}</td>
-                  <td class="num">{n(t.from_proving_grounds).toFixed(2)}</td>
-                  <td class="num">{n(t.from_project).toFixed(2)}</td>
-                  <td class="num et-sum">{n(t.rate).toFixed(3)}</td>
-                </tr>
-              ))}
-              <tr class="et-sum">
-                <td>All tracks</td>
-                <td class="num">{tracks.reduce((a, t) => a + n(t.from_passive), 0).toFixed(3)}</td>
-                <td class="num">{n(et.focus).toFixed(3)}</td>
-                <td class="num" colSpan={2}>
-                  {n(et.active).toFixed(2)} (Active, ×{+n(et.active_mult).toFixed(3)})
+      <table class="breakdown-table et-bycat">
+        <thead>
+          <tr>
+            <th />
+            {cols.map(([h]) => (
+              <th key={h}>{h}</th>
+            ))}
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {tracks.map((t) => (
+            <tr key={t.id} data-category={t.id}>
+              <td>
+                <span class="xv-swatch" style={{ background: color(t.id) }} /> {t.name}
+              </td>
+              {cols.map(([h, f]) => (
+                <td key={h} class="num">
+                  {n(f(t)).toFixed(2)}
                 </td>
-                <td class="num">{tracks.reduce((a, t) => a + n(t.from_project), 0).toFixed(2)}</td>
-                <td class="num" />
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+              ))}
+              <td class="num et-sum">{n(t.rate).toFixed(2)}</td>
+            </tr>
+          ))}
+          <tr class="et-sum">
+            <td>All tracks</td>
+            {cols.map(([h, f]) => (
+              <td key={h} class="num">
+                {sum(f).toFixed(2)}
+              </td>
+            ))}
+            <td class="num">{sum((t) => t.rate).toFixed(2)}</td>
+          </tr>
+        </tbody>
+      </table>
     </Section>
   );
 }

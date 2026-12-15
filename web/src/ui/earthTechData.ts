@@ -73,15 +73,36 @@ export function upgradeLabel(u: EarthTechUpgradeView): { text: string; seen: boo
   return { text: '??', seen: false, unknown: true };
 }
 
-/** The funnel's percent one step down or up, kept within 0 to 100. */
-export function funnelStep(v: Pick<EarthTechView, 'funnel' | 'funnel_step'>, dir: -1 | 1): number {
-  return Math.max(0, Math.min(100, v.funnel + dir * v.funnel_step));
-}
-
-/** The tracks' names the funnel's and Proving Grounds' Earth Tech goes to (the engine's
- * `targets`, in its order). */
+/** The tracks' names the Earth Tech you direct (the funnel's and Proving Grounds') goes to (the
+ * engine's `targets`, in its order). */
 export function targetNames(v: EarthTechView): string[] {
   return v.targets.map((id) => v.tracks.find((t) => t.id === id)?.name ?? id);
+}
+
+/** Names as prose: "A", "A and B", "A, B and C". */
+export function andList(names: string[]): string {
+  return names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+/** The view's top lines, summed from the engine's per-track parts (each already × its track's
+ * gain, and the funnel's and Proving Grounds' × the Rationalist multiplier): Earth's own
+ * (passive, Focus's redirect included) and what you direct (the funnel's, Proving Grounds'
+ * and projects'), with the funnel's and Proving Grounds' apart for their lines. Display only:
+ * the engine computed every part. */
+export function dayTotals(tracks: EarthTechTrackView[]): { own: number; directed: number; total: number; funnel: number; provingGrounds: number } {
+  let own = 0;
+  let funnel = 0;
+  let provingGrounds = 0;
+  let projects = 0;
+  for (const t of tracks) {
+    if (t.locked) continue;
+    own += Number(t.from_passive) + Number(t.from_focus);
+    funnel += Number(t.from_funnel);
+    provingGrounds += Number(t.from_proving_grounds);
+    projects += Number(t.from_project);
+  }
+  const directed = funnel + provingGrounds + projects;
+  return { own, directed, total: own + directed, funnel, provingGrounds };
 }
 
 /** Upgrades (and picked parts) reached in `now` that were not in `before`, for the popup:

@@ -1121,6 +1121,18 @@ export function newCareer(): void {
     return;
   }
   newGame(randomSeed(), null, 'new career');
+  // A new career plays at 1x (Matt, Dec 14): its intro resumes at 1x, not the old career's speed.
+  speedBeforeStory = 1;
+  speedBeforeHold = 1;
+  resumeSpeed = 1;
+  if (store.speed > 1) {
+    clock.setSpeed(1);
+    playlog.log('speed', { from: store.speed, speed: 1 });
+    store.speed = 1;
+    emit();
+  }
+  // Saved either way: a reload during the intro resumes it at 1x too.
+  save();
   setNotice(null);
 }
 

@@ -435,7 +435,7 @@ export function Achievements({ s }: { s: Store }) {
 
 /** The wave achievements (290): apart from the grid's rows, each a permanent reward for
  * beating an arrival wave the first time in any timeline. "??" until the arrival has been
- * seen; Cheats on shows them, marked. */
+ * seen; Cheats on shows them as a player sees them once seen, unmarked (Matt, Dec 14). */
 function WaveAchievements({ s }: { s: Store }) {
   const g = s.view.achievements;
   const known = g.waves_known || s.cheatsEnabled;
@@ -451,7 +451,7 @@ function WaveAchievements({ s }: { s: Store }) {
         {g.waves.map((w) => (
           <div
             key={w.id}
-            class={`badge ${w.earned ? 'is-earned' : 'is-unearned'}${!g.waves_known && known ? ' et-cheat' : ''}`}
+            class={`badge ${w.earned ? 'is-earned' : 'is-unearned'}`}
             data-wave-achievement={w.id}
           >
             <span class="badge-medal" role="img" aria-label={w.earned ? 'Earned' : 'Not earned yet'}>

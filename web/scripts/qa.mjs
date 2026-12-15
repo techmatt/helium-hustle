@@ -1017,12 +1017,19 @@ async function pass(seed, width, theme, others = []) {
       if ((await navs()).includes('earth_lab')) {
         await panel('earth_lab');
         const r0 = await text('[data-testid="et-funnel-rate"]');
-        if (await exists('[data-testid="et-funnel-up"]')) {
-          await click('[data-testid="et-funnel-up"]', 'the funnel up');
+        if (await exists('[data-testid="et-funnel-slider"]')) {
+          // The slider (Matt, Dec 14): one step up, then back, as a drag would send them.
+          const slide = (dir) =>
+            evaluate(`(() => {
+              const s = document.querySelector('[data-testid="et-funnel-slider"]');
+              s.value = String(Number(s.value) + ${dir} * Number(s.step));
+              s.dispatchEvent(new Event('input', { bubbles: true }));
+            })()`);
+          await slide(1);
           await sleep(150);
           const r1 = await text('[data-testid="et-funnel-rate"]');
           await capture('act2-funnel-up');
-          await click('[data-testid="et-funnel-down"]', 'the funnel down');
+          await slide(-1);
           await sleep(150);
           const r2 = await text('[data-testid="et-funnel-rate"]');
           // Act 2's first run starts fresh (288): with no science income yet every step reads

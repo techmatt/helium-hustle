@@ -46,6 +46,9 @@ pub struct SwarmView {
     /// What concern gains a day, by source (250): the base, each axis's ranks, the scouts
     /// here (those above zero).
     pub concern_parts: Vec<PartView>,
+    /// The alert level now by what built it (Matt, Dec 14): the opening fill, each source's
+    /// rises so far, a talent's one-off adds (`Swarm::concern_from`), largest first.
+    pub concern_built: Vec<PartView>,
     /// Earth's production: started (the bar's first day), Earth production's ship points a
     /// year (full), the warship output a year (production times the bar's fill), the points
     /// made and not yet drawn by a ship, and the next ship and its cost.
@@ -245,6 +248,26 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         let label = if names.is_empty() { "Growth multipliers".to_string() } else { names.join(", ") };
         concern_parts.push(PartView { label, amount: talents });
     }
+    let built_label = |k: &str| match k {
+        scouts::START_KEY => "Start of the timeline".to_string(),
+        scouts::TALENTS_KEY => "Talents".to_string(),
+        "telescope" => "Deep Space Telescope".to_string(),
+        "scouts" => "Scouts".to_string(),
+        k => k.strip_prefix("rank:").map_or_else(|| k.to_string(), |a| format!("{} ranks", capital(a))),
+    };
+    let mut concern_built: Vec<PartView> = sw
+        .concern_from
+        .iter()
+        .filter(|(_, x)| **x > Fx::ZERO)
+        .map(|(k, x)| PartView { label: built_label(k), amount: *x })
+        .collect();
+    // A save from before the totals were kept (368) holds a level they don't cover: its rest
+    // as its own line, so the parts sum to the level.
+    let kept = sw.concern_from.values().fold(Fx::ZERO, |s, x| s.saturating_add(*x));
+    if sw.concern_since.is_some() && sw.concern > kept {
+        concern_built.push(PartView { label: "Before this was tracked".to_string(), amount: sw.concern - kept });
+    }
+    concern_built.sort_by_key(|p| std::cmp::Reverse(p.amount));
     let production_parts = scouts::production_terms(r, sw, d)
         .into_iter()
         .map(|(t, x)| PartView { label: production_label(t), amount: x })
@@ -303,6 +326,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
             Fx::ZERO
         },
         concern_parts,
+        concern_built,
         concern_since: sw.concern_since,
         points_per_year: if sw.concern_since.is_some() { scouts::points_per_year(r, g) } else { Fx::ZERO },
         output_per_year,

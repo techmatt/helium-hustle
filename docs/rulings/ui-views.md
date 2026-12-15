@@ -90,8 +90,10 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   Earth's cards blue, the Swarm's red. **Overlay (Matt, Dec 13; 355):** dramatic but
   restrained, on the Earth image: the countdown top left over space in large type ("76.2
   years until arrival · 2200"), shifting toward red over roughly the last decade; the alert
-  level a thin labeled bar along the bottom edge ("Alert 60.9% · shipyards at 60.9%
-  output"); clicking either opens its breakdown as a small panel over the view. The cards,
+  level (Matt, Dec 14; 368) a prominent glowing gradient bar at the top ("Alert 60.9% ·
+  shipyards at 60.9% output"), its hover each source's rate a day and its share of the
+  level so far (the engine keeps those totals); clicking either opens its breakdown as a
+  small panel over the view. The cards,
   top down: shipyard output (realized ship points a year; full
   output and its sources); shipyards (each ship under construction with type, progress and
   ETA; the fleet as ship icons by type); the strength matchup ("Our ships ×A · Swarm ×B",

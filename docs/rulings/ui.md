@@ -131,15 +131,21 @@ The story side (quest text, Story cards, the right panel, popups, quest pictures
   ahead (the bottom bar's autoplay replaces the autopilot); code nothing else uses goes with
   its control, no dead code kept (it can be added back). The space battle stays. **On by
   default for now (Matt, 2026-12-07; 289)**, until switched off. On, the Earth Tech and
-  Ideologies views show everything a player sees as "??" (names, texts, pick options) and a
-  track not open yet, dimmed and tagged: display only, nothing recorded, not cheated; an
-  undesigned milestone stays "??". **Cheats on owns every programming unlock (Matt,
+  Ideologies views and the wave achievements show everything a player sees as "??" (names,
+  texts, pick options) and a track not open yet: display only, nothing recorded, not
+  cheated; an undesigned milestone stays "??". **Unmarked (Matt, Dec 14; 368):** a reveal
+  shows exactly as a player sees it once unlocked: no "(cheats)" tags, "cheats: ??" labels
+  or cheat dimming in any view; Matt checks the real hidden states with Cheats off. **Cheats on owns every programming unlock (Matt,
   2026-12-07; 293)**, free, from day 1 and in existing saves: Programming, Conditional
   Logic, Process Telemetry's readings and Bootstrap, so Matt can test them at once. Turning
   Cheats off needn't take them back. It does not mark the game `accelerated` (his play logs
   stay readable). *Defaults (293):* it is a cheat action, so it sets `cheated` like every
   cheat ([rules/cheats.md](../rules/cheats.md)); e2e and browser scripts switch Cheats off
   where they test locked program lines.
+- **Stats (Matt, Dec 14; 368).** Each resource's breakdown opens with a bold, ruled-off Net
+  row (its sources summed, last day and average); Career labels carry no qualifiers, "Years
+  played" in years; Active modifiers list each source and its own share under the total (one
+  source on the same line), percents to at most one place.
 - **The autoplayer toolbar (Matt, 2026-11-28; 158):** [sim.md](sim.md), *The live autoplayer*.
 - **Screenshots stay out of git (2026-11-22; changed 2026-12-04, 245, and 2026-12-08, 298).**
   Screenshots are for the executor's own checks (Matt looks at the game directly): taken only

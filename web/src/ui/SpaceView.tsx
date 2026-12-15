@@ -216,11 +216,33 @@ function ConcernMore({ sw }: { sw: SwarmView }) {
       {/* 329: each part and the total at two places (the Telescope's 0.274 read "+0.3"
           and a scout's 10 "+10" over a total "+10"). */}
       <Parts parts={sw.concern_parts} fmt={(x) => `+${num(x, 2)}`} total={['A day', full ? 'full' : `+${num(sw.concern_per_day, 2)}`]} />
+      {sw.concern_built.length > 0 && (
+        <>
+          <div class="muted">What built it so far:</div>
+          <Parts parts={sw.concern_built} fmt={(x) => num(x, 0)} total={['Now', num(sw.concern, 0)]} />
+        </>
+      )}
       <div class="muted">
         {num(sw.concern, 0)} of {num(sw.concern_max, 0)}. It never falls; a fall starts it over.
       </div>
     </>
   );
+}
+
+/** The alert bar's hover (Matt, Dec 14): each source's rate a day now, then what each built
+ * of the level so far. */
+function alertHover(sw: SwarmView): string {
+  if (sw.concern_since === null) return "Earth isn't worried yet: its alert level hasn't started.";
+  const full = Number(sw.concern) >= Number(sw.concern_max);
+  const day = sw.concern_parts.map((p) => `${p.label}: +${num(p.amount, 2)} a day`);
+  const built = sw.concern_built.map((p) => `${p.label}: ${num(p.amount, 0)}`);
+  return [
+    full ? 'Full: it rises no further.' : `It rises +${num(sw.concern_per_day, 2)} a day:`,
+    ...(full ? [] : day),
+    '',
+    `What built the ${num(sw.concern, 0)} so far:`,
+    ...built,
+  ].join('\n');
 }
 
 /** How far the countdown has shifted toward the swarm's red (355, Matt): none until the
@@ -235,9 +257,9 @@ function countdownHeat(sw: SwarmView, v: View): number {
 type Pop = 'countdown' | 'alert';
 
 /** The overlay on the Earth view (355, Matt: dramatic but restrained): the countdown top
- * left over space, the alert level a thin labeled bar along the bottom edge; clicking
- * either opens its breakdown as a small panel over the view (Esc, a click outside or a
- * second click closes it). */
+ * left over space, the alert level a glowing labeled bar top right (Matt, Dec 14), its hover
+ * saying what built it; clicking either opens its breakdown as a small panel over the view
+ * (Esc, a click outside or a second click closes it). */
 function Overlay({ sw, v }: { sw: SwarmView; v: View }) {
   const [open, setOpen] = useState<Pop | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -294,7 +316,7 @@ function Overlay({ sw, v }: { sw: SwarmView; v: View }) {
         </div>
       )}
       {open === 'alert' && (
-        <div class="space-ov-panel space-ov-panel-bottom" data-testid="space-more-concern">
+        <div class="space-ov-panel space-ov-panel-alert" data-testid="space-more-concern">
           <div class="space-card-title">
             <Term id="alert">Alert level</Term>
           </div>
@@ -309,6 +331,7 @@ function Overlay({ sw, v }: { sw: SwarmView; v: View }) {
         data-testid="space-alert"
         aria-expanded={open === 'alert'}
         onClick={() => toggle('alert')}
+        {...tip(alertHover(sw))}
       >
         <span class="space-ov-alert-fill" style={{ width: `${Math.max(0, Math.min(1, Number(sw.concern_fill))) * 100}%` }} />
         <span class="space-ov-alert-label">{started ? `Alert ${pct} · shipyards at ${pct} output` : "Alert not started: Earth isn't worried yet"}</span>

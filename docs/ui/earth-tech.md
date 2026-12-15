@@ -19,36 +19,46 @@ shows "Opens with <quest>" until then, gets nothing and can't be ticked. A track
 all until it opens (Matt, 2026-12-07; 289): no row, tick box, lever line, breakdown row or name
 in the targets text; nothing upcoming telegraphed. The view knows one by the engine's track
 `hidden` (`earthTechData.ts`, `hiddenTrack`). Fringe,
-open, says "no growth of its own, no Focus" under its points (248). Every track ends in its
+open, says "Grows only from the Earth Tech you direct." under its points (248, 368). Every track ends in its
 **capstone** (248): a larger node with a gold glow and a "Capstone" tag; its card's kind line
 reads Capstone.
 
 ## The view
 
-- **Header:** four tiles. **Passive** (a day, on each open track that grows on its own; not counted as sent; less
-  Focus's share while Focus runs); **Focus** (its share of passive, Earth Tech control: the record's base plus the ranks'
-  (246), and what it redirects a day to the checked tracks, or "nothing checked"; 237; "no checked track takes Focus" with only Fringe checked, 248);
-  **Funnel** (its share with − and + buttons in the engine's step, sending
-  `set_earth_tech_funnel`, what it sends a day, the Rationalist multiplier chip on Active
-  ("×m Rationalist", the engine's `active_mult`; 237), and the Earth Tech sent this timeline with
-  Proving Grounds', what the goals count); **Proving Grounds** (a day, or "none built"). Under them, where the funnel's and Proving Grounds' Earth Tech goes: the ticked
-  tracks, or every open one when none is ticked, with a hint.
-- **The row scale** (268): above the tracks, each row's threshold once (the engine's
-  `thresholds`), over its column; no node shows its own threshold.
+- **The top** (368): Earth Tech a day, split into Earth's own and what you direct (the
+  tracks' engine parts summed, `dayTotals`). Then two groups. **Earth's own research**
+  (Passive): "Earth's scientists make 2.8/day, distributing their research between
+  Industry, Aerospace and Society." (the open tracks that grow on their own, from content).
+  **Directed by you:** **Focus** (its share, "of Earth's own research goes to the tracks you
+  tick", what it moves a day, and one line per source: your Earth Tech record, +x% per
+  positive ideology rank; 237, 246); **Funnel** (its share on a 0-100% slider in the engine's
+  step, Matt Dec 14, sending `set_earth_tech_funnel`; "of your science becomes Earth Tech, one
+  for one", what it sends a day, and the "Rationalist ×m" chip, the engine's `active_mult`,
+  whose hover says it multiplies Other income too; the funnel's and Other income's rates have
+  it in, summed from the tracks' engine parts); **Other income** (one line per source:
+  "Proving Grounds ×6: +6.0/day" or "none built", each track's project grant, more sources to
+  come; and "Sent this timeline", what the goals count); and one line for where it goes ("The
+  Earth Tech you direct is split evenly between Industry and Fringe": the ticked tracks, or
+  every open one with none ticked).
+- **The row scale** (268): above the tracks, "Points to reach", each row's threshold once
+  (the engine's `thresholds`), over its column; no node shows its own threshold.
 - **One row per track:** its emblem (the tick, a Cortex socket: lit when ticked, dim when
   not, a lock when locked; a click sends `set_earth_tech_track`), name, rate and points;
   then its 12 slots, one per shared row, lined up with every other track's (268): each
   upgrade in its row's slot, a row the track leaves empty an **empty slot** (a dim dashed
   socket, "Row k: empty"). The line runs to the last row's node, lit in the track's color up
-  to the last reached node and on toward the next by the points' share.
-  A node's labels keep to its slot (at 1280 about 64 px), a long name or "seen in timeline
-  N" cut with an ellipsis, whole in its title and the hover card (252).
+  to the last reached node and on toward the next by the points' share. A ticked row
+  (Matt, Dec 14) has its whole border in the track's color and a darker tone over the row.
+  A node's labels keep to its slot (at 1280 about 64 px): a long name wraps to two lines
+  (368), cut past that, and "seen in timeline N" with an ellipsis, each whole in its title
+  and the hover card (252).
 - **Nodes are Cortex nodes,** a round socket with the track's emblem. States: reached
   (filled, glowing), next and waiting on a pick (dashed rim), seen in an earlier timeline
   (name muted, "seen in timeline N"), unseen ("??"), locked. 270: each open track's next
   node not reached shows its name (and card) even unseen, as does a row flagged `shown` in
   content; the engine says which (`known`). Each open track's label carries its track
-  passive's line (its text, and its factor once a node is reached).
+  passive's line ("Each node reached: Shipyard output +2% (now ×1.08)", the factor once a
+  node is reached; 368).
 - **Time-to-go:** a line under each open track's next node ("279 days to go", from the
   track's rate; "not growing now" at a rate of 0). An unpicked branch holds nothing up (293).
 - **Hover card** (the Cortex's tooltip): track, kind (Upgrade, Pick one, "<Branch> Axiom", Capstone),
@@ -56,14 +66,14 @@ reads Capstone.
   the global project it (or the part hovered or picked) opens, if any ("Opens the global
   project ...", 248); for a reached node the calendar day it was reached; a state line (a
   reached node: on for the rest of the timeline); "Placeholder: numbers".
-- **Income breakdown:** collapsible, folded at first: by source (passive less Focus; Focus
-  by ideology rank; funnel; Proving Grounds; Active times the Rationalist multiplier) and
-  each track's rate by source, a project's daily grant (the Fringe Institute's) its own column.
+- **By track** (368: the old income breakdown, the rest of it now in the top): collapsible,
+  folded at first; each track's rate a day by source (Earth's own, Focus, funnel, Proving
+  Grounds, a project's daily grant), with each column's sum.
 - **Unlock popup:** an upgrade reached while the view is open pops up briefly.
 - **Cheats' reveal** (Matt, 2026-12-07; 289): with Cheats on, every "??" node shows its name,
-  effect, pick options and card, its name in italics, tagged "cheats: ??", and a track not
-  open yet shows, dimmed and tagged "cheats: hidden, not open". Display only, from the view's
-  `name`, `description` and `parts`: no action, nothing recorded as seen, not cheated.
+  effect, pick options and card, and a track not open yet shows, all unmarked, as a player
+  sees them once unlocked (Matt, Dec 14). Display only, from the view's `name`,
+  `description` and `parts`: no action, nothing recorded as seen, not cheated.
 - **Nav dot:** the tile shows the green dot (`dot-ready`) while a branch waits for a pick.
 
 **The Cortex** (268): its Axioms line adds "(N from Earth Tech)" while Earth Tech's Axiom nodes

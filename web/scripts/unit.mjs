@@ -9,9 +9,10 @@ import { fillParts, fillText, rowById } from '../src/panelText.ts';
 import { DRAWN_IDS } from '../src/ui/cortexLayout.ts';
 import { clusterPins, headerParts, outcomeText, passesDown, pointAt, recordSource, timelineFromView, valuesOf, waveBonusText } from '../src/ui/timelineData.ts';
 import {
+  andList,
+  dayTotals,
   etaDays,
   etaText,
-  funnelStep,
   newlyReached,
   nextUpgrade,
   reachedIds,
@@ -773,13 +774,16 @@ edits += 4;
   assert.equal(upgradeLabel(sp.upgrades[1]).text, '??');
   // A calendar day: the start year plus whole years.
   assert.equal(calendarDateText(400, 2100, 365), '2101, day 36');
-  // The funnel steps within 0 to 100.
-  assert.equal(funnelStep(v, 1), 60);
-  assert.equal(funnelStep({ funnel: 100, funnel_step: 10 }, 1), 100);
-  assert.equal(funnelStep({ funnel: 0, funnel_step: 10 }, -1), 0);
   // Where the funnel's and Proving Grounds' go: the engine's targets, by name.
   assert.deepEqual(targetNames(v), ['Industry']);
   assert.deepEqual(targetNames({ ...v, targets: ['industry', 'space'] }), ['Industry', 'Space']);
+  // Names as prose (368), and the top's totals from the tracks' parts (a locked track's none).
+  assert.equal(andList([]), '');
+  assert.equal(andList(['Industry']), 'Industry');
+  assert.equal(andList(['Industry', 'Fringe']), 'Industry and Fringe');
+  assert.equal(andList(['Industry', 'Aerospace', 'Society']), 'Industry, Aerospace and Society');
+  const tot = dayTotals([{ ...ind, from_focus: '0.25', from_funnel: '3', from_proving_grounds: '1' }, sp, { ...fr, from_passive: '9' }]);
+  assert.deepEqual(tot, { own: 1.25, directed: 4, total: 5.25, funnel: 3, provingGrounds: 1 });
   // The popup's news: nothing on the first look, then what was reached since.
   assert.deepEqual(newlyReached(null, v), []);
   const before = reachedIds(v);

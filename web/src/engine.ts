@@ -92,6 +92,9 @@ export interface EffectItem {
   good: boolean;
   /** A current value's math (a building's per-copy number with bonuses in), for its hover. */
   math: LineMath | null;
+  /** A live modifier's sources other than ×1, each with its own change (Stats' Active
+   * modifiers; absent elsewhere). */
+  sources?: { label: string; value: Fx }[];
 }
 
 /** One target and what changes on it (hh-core `view::effects::EffectGroup`, 289): "Fabricator
@@ -1696,6 +1699,8 @@ export interface SwarmView {
   next_ship_per_day: Fx;
   /** What concern gains a day, by source (250). */
   concern_parts: Part[];
+  /** The alert level now by what built it, largest first (Matt, Dec 14; `Swarm::concern_from`). */
+  concern_built: Part[];
   /** Shipyard output by source (255: the base and the years' growth, before the level
    * multipliers); its growth a year now, the growth rows' multiplier and its sources; the
    * level multiplier and its sources. */

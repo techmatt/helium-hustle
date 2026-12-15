@@ -484,8 +484,9 @@ function signedAt(x: number, digits: number): string {
 }
 
 /** A resource's breakdown: each source (+) and sink (−) per day, net per source, the last
- * day's and (with `avg`) the rolling average's; then who went short of it. */
-export function Breakdown({ v, id, avg = false }: { v: View; id: string; avg?: boolean }) {
+ * day's and (with `avg`) the rolling average's; then who went short of it. With `net`
+ * (Stats, Matt Dec 14) the table opens with a Net row, the sum of each column's sources. */
+export function Breakdown({ v, id, avg = false, net = false }: { v: View; id: string; avg?: boolean; net?: boolean }) {
   const b = v.breakdown.find((x) => x.resource === id);
   // Boredom at its rate's two places (format.ts, boredomRate): +0.01/day is growth, not nothing.
   const signed = (x: number) => signedAt(x, id === 'boredom' ? 2 : 1);
@@ -505,6 +506,7 @@ export function Breakdown({ v, id, avg = false }: { v: View; id: string; avg?: b
           </tr>
         </thead>
         <tbody>
+          {net && <NetRow b={b} id={id} avg={avg} signed={signed} />}
           {b.rows.map((r) => {
             const day = Number(r.produced) - Number(r.consumed);
             const mean = Number(r.avg_produced) - Number(r.avg_consumed);
@@ -535,6 +537,21 @@ export function Breakdown({ v, id, avg = false }: { v: View; id: string; avg?: b
         </ul>
       )}
     </div>
+  );
+}
+
+/** A breakdown's Net row: the sum of every source's last day and average (display only, the
+ * engine's rows summed), set apart from the rows under it. */
+function NetRow({ b, id, avg, signed }: { b: View['breakdown'][number]; id: string; avg: boolean; signed: (x: number) => string }) {
+  const day = b.rows.reduce((a, r) => a + Number(r.produced) - Number(r.consumed), 0);
+  const mean = b.rows.reduce((a, r) => a + Number(r.avg_produced) - Number(r.avg_consumed), 0);
+  const tone = (x: number) => ((risingIsBad(id) ? -x : x) > 0 ? 'pos' : x === 0 ? '' : 'neg');
+  return (
+    <tr class="breakdown-net" data-source="net">
+      <td>Net</td>
+      <td class={`num ${tone(day)}`}>{signed(day) || '0'}</td>
+      {avg && <td class={`num ${tone(mean)}`}>{signed(mean) || '0'}</td>}
+    </tr>
   );
 }
 

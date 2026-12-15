@@ -213,6 +213,36 @@ pub fn timeline_start(r: &Rules, t: &mut Timeline) {
 fn start_concern(r: &Rules, sw: &mut Swarm, d: u64) {
     sw.concern_since = Some(d);
     sw.concern = r.p.scouts.concern_max * r.p.scouts.concern_start;
+    sw.concern_from = BTreeMap::from([(START_KEY.to_string(), sw.concern)]);
+}
+
+/// `Swarm::concern_from`'s keys for the bar's opening fill and a talent's one-off add.
+pub const START_KEY: &str = "start";
+pub const TALENTS_KEY: &str = "talents";
+
+/// A concern term's key in `Swarm::concern_from`.
+pub fn term_key(t: &ConcernTerm) -> String {
+    match t {
+        ConcernTerm::Telescope => "telescope".to_string(),
+        ConcernTerm::Rank { axis, .. } => format!("rank:{axis}"),
+        ConcernTerm::Scouts(_) => "scouts".to_string(),
+    }
+}
+
+/// Credits a day's rise `added` to the day's `terms` by their share (display only: the
+/// last term takes the rounding, so the parts sum to the rise).
+fn credit_concern(sw: &mut Swarm, terms: &[(ConcernTerm, Fx)], added: Fx) {
+    let raw = terms.iter().fold(Fx::ZERO, |s, (_, x)| s.saturating_add(*x));
+    if added <= Fx::ZERO || raw <= Fx::ZERO {
+        return;
+    }
+    let mut left = added;
+    for (i, (t, x)) in terms.iter().enumerate() {
+        let part = if i + 1 == terms.len() { left } else { (added * *x / raw).min(left) };
+        left -= part;
+        let e = sw.concern_from.entry(term_key(t)).or_insert(Fx::ZERO);
+        *e = e.saturating_add(part);
+    }
 }
 
 /// The bar's fill: concern over `concern_max` (0 before the bar appears).
@@ -236,7 +266,10 @@ pub fn add_concern(r: &Rules, g: &mut GameState, v: Fx) {
     if v <= Fx::ZERO || t.swarm.concern_since.is_none() {
         return;
     }
+    let before = t.swarm.concern;
     t.swarm.concern = t.swarm.concern.saturating_add(v).min(r.p.scouts.concern_max);
+    let e = t.swarm.concern_from.entry(TALENTS_KEY.to_string()).or_insert(Fx::ZERO);
+    *e = e.saturating_add(t.swarm.concern - before);
 }
 
 /// A term of Earth's concern a day, for the Space screen's breakdown (250): the rule's one
@@ -598,7 +631,11 @@ pub fn day(r: &Rules, g: &mut GameState, in_gap: bool) {
     // Earth concern rises once its bar runs, never past full, never down.
     if sw.concern_since.is_some() {
         let gap = if in_gap { crate::modifiers::modifier(r, g, "gap_concern_growth_mult") } else { Fx::ONE };
+        let before = sw.concern;
         sw.concern = sw.concern.saturating_add(concern_per_day(r, g, &sw) * gap).min(p.concern_max);
+        let terms = concern_terms(r, g, &sw);
+        let added = sw.concern - before;
+        credit_concern(&mut sw, &terms, added);
     }
     g.saga.timeline.as_mut().expect("checked").swarm = sw;
 }

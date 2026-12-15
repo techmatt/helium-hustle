@@ -197,6 +197,12 @@ pub struct Swarm {
     /// Earth concern (226): rises each day once its bar runs, up to `concern_max`, never
     /// falls; its fill scales Earth's warship output.
     pub concern: Fx,
+    /// `concern` by what built it (Matt, Dec 14; the Space view's alert hover): `start` (the
+    /// bar's opening fill), `telescope`, `rank:<axis>`, `scouts` (each day's rise split over
+    /// that day's terms by their share, its multipliers folded in) and `talents` (a talent's
+    /// one-off add). Display only: no rule reads it.
+    #[serde(default)]
+    pub concern_from: BTreeMap<String, Fx>,
     /// Ship points made and not yet drawn by a ship under construction (250: the bank a new
     /// keel is laid from).
     pub points: Fx,

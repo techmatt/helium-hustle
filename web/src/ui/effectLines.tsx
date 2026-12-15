@@ -3,6 +3,7 @@
 // (its target, its items' icons, numbers and labels) from content's effect data; this only
 // formats the numbers, so a number changed in content changes everywhere.
 
+import { Fragment } from 'preact';
 import type { EffectGroup, EffectItem, Fx, View } from '../engine';
 import { num } from '../format';
 import { mathText, ResChip } from './common';
@@ -15,12 +16,13 @@ function signed(x: number, digits: number): string {
   return `${x < 0 ? '−' : '+'}${s}`;
 }
 
-/** An item's number as it reads: "+50%", "−0.4", "7", or nothing for a name. */
-export function itemNumber(i: EffectItem): string {
+/** An item's number as it reads: "+50%", "−0.4", "7", or nothing for a name. `pctDigits`
+ * caps a percent's places (Stats' Active modifiers: one, Matt Dec 14). */
+export function itemNumber(i: EffectItem, pctDigits = 6): string {
   const x = Number(i.value);
   switch (i.form) {
     case 'pct':
-      return `${signed(x * 100, Math.max(0, i.digits - 2))}%`;
+      return `${signed(x * 100, Math.min(pctDigits, Math.max(0, i.digits - 2)))}%`;
     case 'add':
       return signed(x, i.digits);
     case 'num':
@@ -31,10 +33,18 @@ export function itemNumber(i: EffectItem): string {
 }
 
 /** An item in words: "+50% Circuit Boards", "Buy Power". */
-export function itemText(i: EffectItem): string {
-  const n = itemNumber(i);
+export function itemText(i: EffectItem, pctDigits = 6): string {
+  const n = itemNumber(i, pctDigits);
   return n ? `${n} ${i.label}` : i.label;
 }
+
+/** A source's own change as a percent, at most `digits` places ("+25%", "−4.5%"). */
+function sourcePct(x: string, digits: number): string {
+  return `${signed(Number(x) * 100, digits)}%`;
+}
+
+/** The same sources (an output group's items share their key's). */
+const sameSources = (a: EffectItem | undefined, b: EffectItem) => JSON.stringify(a?.sources ?? []) === JSON.stringify(b.sources ?? []);
 
 /** A group in words, one line: "Fabricator upgrade: +50% Circuit Boards" (hovers, tests). */
 export function groupText(g: EffectGroup): string {
@@ -50,6 +60,7 @@ export function EffectGroups({
   dim = false,
   sentences = false,
   bullets = false,
+  pctDigits = 6,
 }: {
   v: View;
   groups: EffectGroup[];
@@ -57,6 +68,8 @@ export function EffectGroups({
   sentences?: boolean;
   /** Each group a bullet, under a heading the caller draws (357: a project card's "When completed:"). */
   bullets?: boolean;
+  /** At most this many places on a percent (Stats' Active modifiers: 1). */
+  pctDigits?: number;
 }) {
   if (groups.length === 0) return null;
   return (
@@ -78,15 +91,28 @@ export function EffectGroups({
           {g.items.map((i, k) => {
             const how = i.math ? mathText(i.math, (x: Fx) => itemNumber({ ...i, value: x })) : undefined;
             const tone = i.form === 'name' ? 'name' : i.good ? 'pos' : 'neg';
+            // Its sources once, after the last item sharing them: one on the item's own line,
+            // several each on its own line under it (Matt, Dec 14).
+            const src = i.sources && i.sources.length > 0 && !sameSources(g.items[k + 1], i) ? i.sources : [];
+            const one = src.length === 1 && (k === 0 || !sameSources(g.items[k - 1], i));
             return (
-              <div class={`flow effect-item ${tone}${how ? ' modified' : ''}`} key={k} {...tip(how)} data-effect-item={itemText(i)}>
-                {i.icon && <ResChip v={v} id={i.icon} />} {itemText(i)}
-                {how && (
-                  <span class="mod-mark" aria-label="modified">
-                    ▲
-                  </span>
-                )}
-              </div>
+              <Fragment key={k}>
+                <div class={`flow effect-item ${tone}${how ? ' modified' : ''}`} {...tip(how)} data-effect-item={itemText(i)}>
+                  {i.icon && <ResChip v={v} id={i.icon} />} {itemText(i, pctDigits)}
+                  {how && (
+                    <span class="mod-mark" aria-label="modified">
+                      ▲
+                    </span>
+                  )}
+                  {one && <span class="effect-source muted"> · {src[0].label}</span>}
+                </div>
+                {!one &&
+                  src.map((s, j) => (
+                    <div class="effect-source muted small" key={j} data-effect-source={s.label}>
+                      {s.label}: {sourcePct(s.value, pctDigits)}
+                    </div>
+                  ))}
+              </Fragment>
             );
           })}
         </div>

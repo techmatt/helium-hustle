@@ -52,7 +52,7 @@ function BoredomStats({ v }: { v: View }) {
           <h4>
             <ResChip v={v} id="boredom" /> Per day
           </h4>
-          <Breakdown v={v} id="boredom" avg />
+          <Breakdown v={v} id="boredom" avg net />
         </div>
       </div>
     </Section>
@@ -86,7 +86,7 @@ export function Stats({ s }: { s: Store }) {
               <h4>
                 <ResChip v={v} id={b.resource} /> {name(v, b.resource)}
               </h4>
-              <Breakdown v={v} id={b.resource} avg />
+              <Breakdown v={v} id={b.resource} avg net />
             </div>
           ))}
         </div>
@@ -95,17 +95,18 @@ export function Stats({ s }: { s: Store }) {
         <Rows
           rows={[
             ['Retirements', c.retirements],
-            ['Days played (finished runs)', num(c.lifetime_days)],
-            ['Credits earned (finished runs)', num(c.lifetime_credits_earned)],
-            ['Shipments (finished runs)', c.lifetime_shipments],
-            ['Buildings built (finished runs)', c.lifetime_buildings_built],
-            ['Research completed (finished runs)', c.lifetime_research_completed],
+            // Finished runs' totals; no qualifiers on the labels (Matt, Dec 14).
+            ['Years played', `${num(Number(c.lifetime_days) / v.saga.days_per_year)} years`],
+            ['Credits earned', num(c.lifetime_credits_earned)],
+            ['Shipments', c.lifetime_shipments],
+            ['Buildings built', c.lifetime_buildings_built],
+            ['Research completed', c.lifetime_research_completed],
             // Act 1's run sets no record (288): the bests are Act 2's runs (297); best run
             // credits starts at a floor Act 1's end sets (`act1_best_run_credits`).
-            ['Longest run (Act 2 runs)', `${num(c.best_run_days)} ${c.best_run_days === 1 ? 'day' : 'days'}`],
-            ['Best run credits (Act 2 runs, or Act 1\'s floor)', num(c.best_run_credits)],
-            ['Best run shipments (Act 2 runs)', c.best_run_shipments],
-            ['Peak energy production (Act 2 runs)', perDay(c.peak_power)],
+            ['Longest run', `${num(c.best_run_days)} ${c.best_run_days === 1 ? 'day' : 'days'}`],
+            ['Best run credits', num(c.best_run_credits)],
+            ['Best run shipments', c.best_run_shipments],
+            ['Peak energy production', perDay(c.peak_power)],
           ]}
         />
       </Section>
@@ -116,7 +117,7 @@ export function Stats({ s }: { s: Store }) {
           </p>
         ) : (
           // In display names (297: the keys showed).
-          <EffectGroups v={v} groups={v.active_modifiers} />
+          <EffectGroups v={v} groups={v.active_modifiers} pctDigits={1} />
         )}
         {v.overclocks.length > 0 && (
           <Rows rows={v.overclocks.map((o) => [o.name, `+${num(Number(o.bonus) * 100)}% through ${runDateText(v, o.until_day - 1)}`])} />

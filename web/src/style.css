@@ -1311,6 +1311,10 @@ tr.is-new td:first-child {
   color: var(--muted);
   font-size: 13px;
 }
+/* A live modifier's sources (Stats, Matt Dec 14): under its total, indented. */
+div.effect-source {
+  padding-left: 22px;
+}
 /* 334: a project card's effect as a sentence, wrapping, its first icon leading. */
 .effect-sentence {
   font-size: 13px;
@@ -1446,6 +1450,12 @@ tr.is-new td:first-child {
 }
 .breakdown-table tr.lost td:first-child {
   font-style: italic;
+}
+/* Stats' Net row (Matt, Dec 14): bold, ruled off from the sources under it. */
+.breakdown-table tr.breakdown-net td {
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 2px;
 }
 .breakdown-shorts {
   margin: 4px 0 0;
@@ -4209,13 +4219,85 @@ button.go:hover:not(:disabled) {
   height: 0;
   overflow: hidden;
 }
-/* The header: four tiles. */
+/* The top (368): the day's total over two groups, Earth's own and Directed by you (Focus, the
+   funnel, Other income side by side, where it goes under them). */
 .et-head {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
   gap: 10px;
 }
-/* The Rationalist multiplier on Active, a chip beside the funnel's rate (237). */
+.et-total {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.et-total-num {
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 700;
+}
+.et-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  background: var(--et-ground);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.et-group h3 {
+  margin: 0;
+}
+.et-group p {
+  margin: 0;
+}
+.et-parts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.et-part {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.et-part + .et-part {
+  border-left: 1px solid var(--line);
+  padding-left: 14px;
+}
+.et-part-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-weight: 600;
+}
+.et-part-num {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 700;
+}
+.et-part-rate {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+.et-sources {
+  margin: 0;
+  padding-left: 16px;
+}
+.et-funnel-slider {
+  width: 100%;
+  accent-color: var(--accent, currentColor);
+}
+.et-where {
+  margin: 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+/* The Rationalist multiplier on what you direct, a chip beside the funnel's rate (237). */
 .et-mult {
   font-family: var(--font-body);
   font-size: 12px;
@@ -4225,41 +4307,6 @@ button.go:hover:not(:disabled) {
   border: 1px solid var(--line);
   border-radius: 10px;
   white-space: nowrap;
-}
-.et-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px 14px;
-  background: var(--et-ground);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
-.et-tile-num {
-  font-family: var(--font-head);
-  font-size: 24px;
-  font-weight: 700;
-}
-.et-tile-sub {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--muted);
-}
-/* The funnel's setting between its − and + buttons. */
-.et-funnel {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.et-funnel button {
-  min-width: 26px;
-  font-size: 15px;
-}
-.et-hint {
-  margin: 0;
-  font-size: 13px;
-  color: var(--muted);
 }
 /* One row a category, on the Cortex's plain ground, tinted with the category's color. */
 .et-rows {
@@ -4279,9 +4326,14 @@ button.go:hover:not(:disabled) {
   border-left: 3px solid color-mix(in srgb, var(--cat) 45%, transparent);
   border-radius: 6px;
 }
+/* A ticked row (Matt, Dec 14): its whole border in the track's color and a darker tone over
+   the whole row, under the gradient, so it reads at a glance. */
 .et-row.checked {
-  border-left-color: var(--cat);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--cat) 18%, var(--et-ground)), var(--et-ground) 70%);
+  border-color: var(--cat);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cat) 55%, transparent);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--cat) 18%, transparent), transparent 70%),
+    color-mix(in srgb, #000 8%, var(--et-ground));
 }
 .et-label {
   display: flex;
@@ -4560,9 +4612,17 @@ button.go:hover:not(:disabled) {
   box-sizing: border-box;
   padding: 0 3px;
 }
-/* One line each within the node's slot; cut with an ellipsis, the whole in its title and
-   the hover card (252). The time to go wraps within the slot instead. */
-.et-nname,
+/* A name wraps to two lines within the node's slot (368), cut only past that, the whole in its
+   title and the hover card (252); "seen in" stays one line. The time to go wraps freely. */
+.et-nname {
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
 .et-seen-in {
   max-width: 100%;
   overflow: hidden;
@@ -4686,24 +4746,6 @@ button.go:hover:not(:disabled) {
   font-style: italic;
   color: var(--et-ph);
 }
-/* Cheats' reveal (289; the Earth Tech and Ideologies views): what a player sees as "??", or
-   not at all (a track not open yet), shows dimmed and tagged. */
-.cheat-tag {
-  font-size: 10.5px;
-  font-style: italic;
-  color: var(--neg);
-}
-/* Italic only where the font ships it (Plex Sans 400 italic): Rajdhani has no italic, so a
-   revealed node's name is dotted-underlined instead (292: both were faked by the browser). */
-.et-n.et-cheat .et-nname {
-  text-decoration: underline dotted;
-}
-.axis-milestone-cheat .axis-milestone-label {
-  font-style: italic;
-}
-.et-row.et-cheat {
-  opacity: 0.6;
-}
 /* A row's add-on (268): a second, smaller effect, labeled as such. */
 .et-card-addon {
   font-size: 11.5px;
@@ -4760,7 +4802,7 @@ button.go:hover:not(:disabled) {
   stroke-dasharray: 3 4;
   opacity: 0.8;
 }
-/* The income breakdown (folded, as Stats' sections). */
+/* The breakdown by track (folded, as Stats' sections). */
 .et-breakdown .et-sum td {
   font-weight: 600;
   border-top: 1px solid var(--line);
@@ -5010,16 +5052,19 @@ button.go:hover:not(:disabled) {
 .space-ov-clock.open {
   background: #ffffff10;
 }
+/* The alert level (Matt, Dec 14): a glowing gradient bar, top right, the countdown's
+   counterpart; its hover says what built it, a click opens its breakdown below it. */
 .space-ov-alert {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 20px;
+  top: 18px;
+  right: 18px;
+  width: min(480px, 46%);
+  height: 30px;
   padding: 0;
-  border: none;
-  border-top: 1px solid #6aa8ff40;
-  background: #0b1424cc;
+  border: 1px solid #7fb4ff80;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #0a1322ee, #050a14ee);
+  box-shadow: 0 0 14px #3d8bff55, inset 0 1px 4px #000c;
   cursor: pointer;
   overflow: hidden;
 }
@@ -5028,22 +5073,31 @@ button.go:hover:not(:disabled) {
   left: 0;
   top: 0;
   bottom: 0;
-  background: #2f6fd099;
+  border-radius: 15px;
+  background: linear-gradient(90deg, #1d4fb8, #3d8bff 55%, #8fd0ff);
+  box-shadow: 0 0 16px #5aa2ffaa, inset 0 1px 0 #ffffff66, inset 0 -3px 6px #00103080;
+  transition: width 0.4s ease;
 }
 .space-ov-alert-label {
   position: relative;
   display: block;
-  padding: 0 10px;
-  font-size: 11px;
-  line-height: 20px;
-  letter-spacing: 0.06em;
+  padding: 0 14px;
+  font-family: var(--font-head);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: 0.05em;
   text-align: left;
-  color: #dce8ff;
-  text-shadow: 0 1px 2px #000;
+  white-space: nowrap;
+  color: #f2f7ff;
+  text-shadow: 0 1px 3px #000, 0 0 8px #3d8bffaa;
 }
-.space-ov-alert:hover .space-ov-alert-fill,
-.space-ov-alert.open .space-ov-alert-fill {
-  background: #2f6fd0cc;
+/* Over the global button hover (its light ground hid the label). */
+.space-ov-alert:hover:not(:disabled),
+.space-ov-alert.open {
+  background: linear-gradient(180deg, #0a1322ee, #050a14ee);
+  border-color: #a9ccff;
+  box-shadow: 0 0 22px #5aa2ffaa, inset 0 1px 4px #000c;
 }
 .space-ov-panel {
   position: absolute;
@@ -5063,8 +5117,10 @@ button.go:hover:not(:disabled) {
   top: 60px;
   border-left-color: var(--space-swarm);
 }
-.space-ov-panel-bottom {
-  bottom: 28px;
+.space-ov-panel-alert {
+  top: 58px;
+  left: auto;
+  right: 18px;
 }
 .space-cards,
 .space-strip {
