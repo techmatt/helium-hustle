@@ -92,10 +92,11 @@ builds run at `-j 6` under `nice`, `-j 3` only while another item runs alongside
   before/after reads) and other sweeps. A before/after read (against main, another commit, or
   new rules with old agents) builds its other side with `python scripts/baseline.py`
   (docs/experiments.md, *Reads against another revision*).
-- **Farm a read of many careers** (`handsfree` batches, `timelines` on several seeds) through
-  `farm-seeds`, never as local batches. Put candidate files under
-  `experiments/results/<item>/farm/` and commit; then `farm-seeds FIRST COUNT out/<item>/r.jsonl
-  handsfree --timelines 8 …` (the read's own options, no seed or thread flags), and
+- **Farm a read of many careers** (`handsfree` batches, `timelines` on several seeds, `--from`
+  states) through `farm-seeds`, never as local batches. Put candidate files under
+  `experiments/results/<item>/farm/` and commit; then `farm-seeds --at HEAD FIRST COUNT
+  out/<item>/r.jsonl handsfree --timelines 8 …` (the last commit: plain `farm-seeds` plays the
+  working tree, edits made mid-farm included; the read's own options, no seed or thread flags), and
   `hh-sim farm --table` prints the local run's table less its wall times. Each commit's first
   farm waits for its wasm bundle, so farm a batch of reads after one commit. A paired read's
   other side farms with `farm-seeds --at <commit>`. Recipe: [docs/farming.md](docs/farming.md).

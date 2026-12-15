@@ -1,0 +1,38 @@
+# Program blocks, loops and `until done:`
+
+Part of the `programs` module ([programs.md](programs.md): lines, processors, running, locked lines); split from it in 375.
+
+**Blocks** (nested since 311). A line has a `depth`: 0 at the top, one more than the `if`,
+`else`, `while` or `until done` whose body holds it (the lines below a block line, one deeper). A line sits
+at most one deeper than a block line above it, else no deeper than the line above. Blocks nest
+to any depth (the line count bounds them). An `else` stands at its `if`'s depth, directly after
+that `if` or its body (an empty body is fine), one per `if`; no `else if` (an `if` indented
+under the `else` says it), and a `while` or `until done` takes none. Any line (a note too) may sit in a body.
+
+**Loops** (311). Inside a `while`'s body, after every step taken there (an `Nx` line's each run;
+a line that fails or is done still takes its step) each `while` around the line is checked
+again, outermost first: the first false one sends the pointer to the line after its body (the
+`while`s inside it are left with it, an `Nx` pass cut short). Still true at the body's end, the
+pointer goes back to the body's first line, not to the `while` line (free: no step). Free lines
+check nothing until one would go round, which checks the `while`s too, so a body of free lines
+(locked or notes) idles while its `while` holds and ends when it turns false. A loop that never
+ends is the player's to fix: the tab's status light shows a ↻ and its hover `looping: while
+<condition> (line N)` on any day a body went round or an empty body waited
+(`StepTally.looped`, the view's `looping`).
+
+**Until done** (374, Matt). `until done:` runs its body in passes and ends after a pass in
+which every line was done. A step's line is *not done* when it fails or is skipped (a
+command short of its energy or past its cap, an unaffordable build, a `pick` on a row not
+reached), or when it is a `build ... up to N` that ran but still leaves fewer than N owned;
+anything else is done: a line with no target (a plain `build`, a command, a verb) once it
+runs, an `up to N` once N are owned, an `if` or `while` once decided. A not-done step marks
+every `until done` around it (`Program.unfinished`). Lines a false `if` jumps count neither
+way; free lines (a locked one too) check nothing; a verb with nothing to do (no pad ready)
+is done. Inside the body a failure moves on to the next line, an `Nx` line's too, so cheaper
+lines still go ahead. At the body's end (the move leaving it, *Loops*'
+go-round point): a marked pass goes back to the body's first line (free; the light's ↻,
+`looping: until done (line N)`), a fresh pass; an unmarked one ends the block (its line's
+outcome `done`) and the move goes on, through any loop around it. Reaching the `until done`
+line starts a fresh pass. A block that can never finish is the player's to fix, as a
+`while`'s. It nests like `if` and `while`, takes no `else`, and opens with Conditional
+Logic.

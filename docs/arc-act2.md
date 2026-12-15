@@ -50,7 +50,7 @@ Recreation Dome Blueprints (the Dome needs them) once each run's Lab is built; `
 (flag `act2`, once the calendar runs): the side quests 2.a and 2.b; Running on Fumes (309,
 by the boredom cap Act 2 has); and the three rank-5 ideology projects, together.
 
-The story's beats ([storyline.md](storyline.md)) as built: Pressure valve, Rules, not orders
+The story's beats ([storyline-beats.md](storyline-beats.md#act-2-beats)) as built: Pressure valve, Rules, not orders
 and Packing light are unbuilt (no boredom sink; the control program and compression ruled
 Act 3 or later). Know thyself is Artificial Cognition's project and 2.c. Scouts: from 2160
 ([rules/scouts.md](rules/scouts.md)), First Contact's slides in timeline 1, a modal at every

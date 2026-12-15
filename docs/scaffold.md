@@ -6,7 +6,8 @@ in the same commit.** It holds relations, never values (those live in `configs/`
 and the generated tables);
 the rules themselves are [rules/boredom.md](rules/boredom.md), [rules/career.md](rules/career.md)
 and [rules/timeline.md](rules/timeline.md); Act 2's scout, fleet and arrival relations are
-[scaffold-battle.md](scaffold-battle.md). Each part is marked **built** (a rule the engine
+[scaffold-battle.md](scaffold-battle.md); Matt's pacing targets
+[scaffold-targets.md](scaffold-targets.md). Each part is marked **built** (a rule the engine
 plays in Act 1), **draft** (the engine plays it, but it is a placeholder: the `timeline`
 module, or marked draft in its rules page) or **target** (Matt's, not a rule).
 
@@ -36,15 +37,16 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
   reaches its cap, or chosen (legal once the game's first retirement, Act 1's end, has
   happened). **Built.**
 - **A retirement** takes no ticks: the next run starts in the same tick. What it costs is the
-  **gap**, `G = ⌊(C.gap_days − days_per_year·⌊c⌋) × m⌋` (`c` the Cortex's `retirement_years_cut`, `G` ≥ 0; `m` the `gap_days_mult` modifier: Earth Tech's Fringe R11 ×0.6, 271; achievement row 2 ×0.9): ideology scores and adversary Attention decay through `G` days
-  (`career::gap`; 358: `C.gap_days` is 8 years and the decays run 1.6× slower in the gap, so
-  each retirement fades the share the 5-year gap did), and `G` is added to the timeline day (`timeline::on_retire`). So **the gap
-  of Act 1's end is only a decay interval (no timeline exists yet), and every later gap
-  spends calendar time**.
-  No boredom or run day passes in it; Earth Tech's tracks gain `G` days of passive growth
-  (232; no Focus). Passive alone gives a track `passive_per_day · days_per_year · Y` by the arrival,
-  `Y` the timeline's years, of its `track_total` (248; earth_tech.md). From the arrival `G = 0` and only a forced retirement happens. **Draft**
-  (8 years, Matt, 358).
+  **gap**, `G = ⌊(C.gap_days − days_per_year·⌊c⌋) × m⌋` (`c` the Cortex's
+  `retirement_years_cut`, `G` ≥ 0; `m` the `gap_days_mult` modifier, from Earth Tech and an
+  achievement row): ideology scores and adversary Attention decay through `G` days
+  (`career::gap`, at the gap's own slower decay), and `G` is added to the timeline day
+  (`timeline::on_retire`). So **the gap of Act 1's end is only a decay interval (no timeline
+  exists yet), and every later gap spends calendar time**. No boredom or run day passes in
+  it; Earth Tech's tracks gain `G` days of passive growth (no Focus). Passive alone gives a
+  track `passive_per_day · days_per_year · Y` by the arrival, `Y` the timeline's years, of its
+  `track_total` (earth_tech.md). From the arrival `G = 0` and only a forced retirement
+  happens. **Draft.**
 - **The calendar.** `t` is the calendar day: days since the first day of `T.start_year`, so
   the year is `T.start_year + floor(t / days_per_year)`. `day_of(y) = (y − T.start_year) ×
   days_per_year`. **Draft.**
@@ -160,16 +162,17 @@ multiplies `μ` by its `boredom_growth_mult` `g` (367), so `n` tiers are a cap m
 end before the escalation, which most Act 2 runs do (366). A tier's price is ÷
 m(Rationalist); the tier `n` an Act is meant to reach is the last whose price an Act's
 science over a run of that length affords. The tiers stop at Class S (Matt, #13560), priced
-past what pays off in Act 2, so every tier stays near Act 2's ceiling (Matt's targets below).
+past what pays off in Act 2, so every tier stays near Act 2's ceiling
+([scaffold-targets.md](scaffold-targets.md)).
 
 **Efficient Dreaming** lowers Dream's energy by `ΔE` an execution for a science price `P`,
 bought each run: it pays when `P × v < ΔE × n × L`, `n` the processors dreaming each day and
 `v` science's worth in energy (at least a lab's upkeep a science). The price sets `n*`, the
-dreamers it takes to pay: since 367, about one or two over a long run.
+dreamers it takes to pay.
 
 **A rate multiplier `μ`** is the product of: completed projects' `base_rate_mult`
-(`content/projects.json`: none below 1 since 283, per timeline); the `boredom_growth_mult`
-modifier (the Abstract Theorems' tiers this run, 367; no Earth Tech row since 271's grid; the Cortex's active talents, kept across retirements, a removal
+(`content/projects.json`, per timeline); the `boredom_growth_mult` modifier (the Abstract
+Theorems' tiers this run; the Cortex's active talents, kept across retirements, a removal
 holding until the next one, and wiped by a fall, cortex.md); and resistance (371),
 `1 − C.boredom_resistance_max × clamp((best − L_idle) / (A_full − L_idle), 0, 1)`, `L_idle` the
 idle run (`L0` with no tools) and `A_full` the whole timeline; it also cuts commands' boredom.
@@ -184,28 +187,10 @@ than the same-sized stretch: [scaffold-stretch.md](scaffold-stretch.md).
 ## The Cortex's pace
 
 Its relations (the point price, played days, the conservative player, the carry) are
-[scaffold-cortex.md](scaffold-cortex.md) (split out in 362 for room).
+[scaffold-cortex.md](scaffold-cortex.md).
 
 ## Matt's targets (2026-12-01): targets, not built rules
 
-- A default lifetime (`L0`) is the baseline. Each faction's boredom trick reaches about
-  2 × `L0` with significant investment, and not easily past that until the player is strong.
-- Retirements a timeline: about 10 very weak, 6 reasonable (good boredom management),
-  3 amazing (strong boredom powers); eventually 1, which is hard and an Act 3+ matter.
-- Boredom bites hard early; the main grace is powers that expand it to give longer lifetimes
-  (a stretch).
-- Dream is a big effect on few processor steps; Domes are
-  a building everyone gets a few of, and scale badly without Nationalist help.
-- (Matt, 361; wins over any measure) Boredom is never solved. Each tool has its own main
-  cost: Domes credits and land, Dream energy and Helium-3, the Rationalist's science
-  (Theorize mostly a science command with a small cut; the Abstract Theorems the lever).
-  Act 2's longest possible run, every Act 2 tool strong and the tiers Act 2 affords, is
-  around **30 years**; every tier (D to S) not near 100 years, which is Act 3+'s (#13560).
-  The table reading this: `experiments/results/361_boredom_tools_redesign/`. 367 put it
-  over on purpose; 371 backs off (Matt, Dec 15: Dream relief 1, gardens +0.5, Theorems'
-  growth cut ×0.85) and adds resistance from the longest run
-  ([rulings/boredom.md](rulings/boredom.md)).
-
-Read a target through the relations: `n` retirements a timeline is the `L` band under
-`R = n` above, as a multiple of `L0`; a tool that should reach `k × L0` needs the cap
-`Bor(k × L0)` or the relief `ρ(k)`. Values belong to the reports reading them.
+Lifetimes against `L0`, retirements a timeline, each tool's cost and Act 2's longest run
+(about 30 years), and how to read them through the relations above:
+[scaffold-targets.md](scaffold-targets.md).

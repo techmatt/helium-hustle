@@ -75,9 +75,7 @@ pub fn run_joined(first: u64, count: u64, args: &str, tree: Arc<Tree>) -> Result
     if v.first().is_some_and(|a| a == "--threads") {
         v.drain(..v.len().min(2));
     }
-    run_text(first, count, &v, 1, tree).map_err(|e| match e {
-        Fail::Usage(s) | Fail::Input(s) | Fail::Check(s) | Fail::Report(s) => s,
-    })
+    run_text(first, count, &v, 1, tree).map_err(Fail::into_message)
 }
 
 fn play(first: u64, count: u64, args: &[String], threads: usize) -> Result<String, Fail> {
@@ -94,6 +92,9 @@ fn play(first: u64, count: u64, args: &[String], threads: usize) -> Result<Strin
     match cmd.as_str() {
         "timelines" => {
             let Some(r) = timelines::parse(rest)? else { return usage("farm: help is not a read") };
+            if r.frozen.save.is_some() {
+                return usage("farm: --save writes a file no worker hands back: not a farmable read");
+            }
             let played = crate::pool::par_map(seeds.len(), threads, |j| r.play(seeds[j]));
             for c in played {
                 let mut c = c?;
@@ -185,16 +186,10 @@ pub fn table(text: &str) -> Result<String, String> {
 pub fn fingerprint(tree: Arc<Tree>) -> Result<String, String> {
     let hash = tree.hash();
     let args: Vec<String> = ["timelines", "--timelines", "1", "--max-ticks", "2500"].map(String::from).to_vec();
-    let text = run_text(1, 1, &args, 1, tree.clone()).map_err(|e| match e {
-        Fail::Usage(s) | Fail::Input(s) | Fail::Check(s) | Fail::Report(s) => s,
-    })?;
+    let text = run_text(1, 1, &args, 1, tree.clone()).map_err(Fail::into_message)?;
     let programs = files::with_tree(Some(tree), || -> Result<String, String> {
         let r = handsfree::parse(&[])
-            .map_err(|e| match e {
-                Fail::Usage(s) | Fail::Input(s) | Fail::Check(s) | Fail::Report(s) => {
-                    format!("handsfree's defaults: {s}")
-                }
-            })?
+            .map_err(|e| format!("handsfree's defaults: {}", e.into_message()))?
             .expect("not help");
         let opts = handsfree::Opts { max_ticks: 6_000, ..r.opts.clone() };
         let c = handsfree::career(&r.config, 1, &r.set, &opts)?;
@@ -312,6 +307,7 @@ mod tests {
             "handsfree --seeds 1,2",
             "handsfree --stop-losing 3",
             "handsfree --threads 2",
+            "timelines --save out/s.json",
             "battle arrival",
             "",
         ] {

@@ -1,8 +1,20 @@
 # The generalist's ships
 
-How the generalist ([generalist.md](generalist.md)) funds its own ships and keeps its pads
-fueled late in a run. Numbers are strategy, not rules (docs/rulings/sim.md).
+How the generalist ([generalist.md](generalist.md), *Projects*) funds its axis's rank-5
+project and its own ships and keeps its pads fueled late in a run. Numbers are strategy, not
+rules (docs/rulings/sim.md); each knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md).
 
+- **Its axis's rank-5 project** (291: the Lunar Power Exchange, the AI Consciousness Act, the
+  Universal Research Archive), in Act 2 once open and while the table's project is not, is
+  funded as any project beside the objective's, from what that one doesn't still need, when
+  it pays: the rest of its cost at buy prices (a quarter of that for a resource it makes) over
+  its rewards' worth a day (`reward_gain`: energy the cap throws away × the sale price;
+  Insight a day × 0.25 at 20 credits, less Introspect's circuits, plus its boredom relief at
+  the boredom price; the science of the run's research over the run's days, at least 600)
+  within 15 `payback`s (a timeline project outlasts a building about 15 times), and on once
+  paid into, whatever it pays that day. Its credits come at no less than `fund_share` of the
+  credits earned a day: from leftovers alone growth took them all (seed 4133's Exchange:
+  never past 440 of 2,000 in a timeline).
 - **Ships** (299): once the Ships group is open and the table's project is not, an open
   repeatable class is funded (319, `view::ship_project`: of the classes within 4/5 of the best
   strength per whole price at buy prices, the one completed least, so the fleet mixes) the

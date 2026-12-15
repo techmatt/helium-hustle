@@ -3,7 +3,7 @@
 Launch pads turn stockpiled goods into credits: commands load cargo onto pads, a launch burns
 propellant and pays by the good's demand ([demand.md](demand.md)). Loading and launching happen
 when programs run their commands ([programs.md](programs.md)); pads cool down later in the same
-day ([the day](README.md#the-day)).
+day ([the day](day.md)).
 
 ## Rules
 

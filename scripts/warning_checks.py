@@ -29,7 +29,9 @@ Checks:
   inside the 1 KB margin below it (over 14,336 bytes, `wc -c`); or `content/prose.md` (a
   generated file, exempt from the cap) out of date with `content/`, or its round trip not clean;
   or a relative link (or `#anchor`) in a doc outside experiments/ and reference/ that resolves
-  to nothing, or a `docs/<page>.md` named in code, scripts or configs that doesn't exist.
+  to nothing, or a `docs/<page>.md` named in code, scripts or configs that doesn't exist, or
+  a `page.md, *Section*` reference (docs, code, scripts) whose page has no heading or bold
+  lead of that name (375: a split left the pointer behind).
 - fmt: a Rust file `cargo fmt --all -- --check` would change (rustfmt.toml; ~1 s, no build):
   main drifted unnoticed until 362's one-commit `cargo fmt --all`.
 - balance: each target the judge misses (`hh-sim balance` on experiments/balance.json,
@@ -373,6 +375,44 @@ def check_links():
         for name in sorted(set(re.findall(r"docs/[\w\-/]+\.md", text))):
             if not (ROOT / name).exists():
                 warn("docs", f"{f}: names a missing {name}")
+    check_sections(tracked)
+
+
+SECTION_REF = re.compile(r"([\w./\-]+\.md)\)?,? \*([^*\n]{2,80})\*")
+
+
+def md_sections(path, cache={}):
+    """A page's section names, lowercased: its headings and its bold paragraph leads."""
+    if path not in cache:
+        text = path.read_text(encoding="utf-8")
+        names = {m.group(1).strip().lower() for m in re.finditer(r"^#+\s+(.*)$", text, re.M)}
+        names |= {re.sub(r"\s+", " ", m.group(1)).strip().lower() for m in re.finditer(r"\*\*(.+?)\*\*", text, re.S)}
+        cache[path] = names
+    return cache[path]
+
+
+def check_sections(tracked):
+    """(375) A `page.md, *Section*` reference (in a doc, code or a script) whose page exists but
+    has no heading or bold lead of that name: a split moved the section and left the pointer."""
+    for f in tracked:
+        if f.startswith(("experiments/", "reference/", "web/public/", "content/")):
+            continue
+        if not f.endswith((".md", ".rs", ".ts", ".tsx", ".py", ".mjs")):
+            continue
+        try:
+            text = (ROOT / f).read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        base = (ROOT / f).parent
+        for m in SECTION_REF.finditer(text):
+            name, section = m.group(1), m.group(2).strip().strip("`").lower()
+            dirs = [base, ROOT, ROOT / "docs", ROOT / "docs" / "rules", ROOT / "docs" / "rulings"]
+            page = next((d / name for d in dirs if (d / name).is_file()), None)
+            if page is None:
+                continue
+            if not any(s.startswith(section) or section in s for s in md_sections(page.resolve())):
+                line = text.count("\n", 0, m.start()) + 1
+                warn("docs", f"{f}:{line}: {name}, *{m.group(2)}*: no such section in {rel(page.resolve())}")
 
 
 def check_balance():

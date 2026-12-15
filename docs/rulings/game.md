@@ -5,7 +5,7 @@ Programs have their own part ([programs.md](programs.md)); boredom and ideology 
 ([boredom.md](boredom.md)); projects, bonuses and retirement theirs
 ([projects.md](projects.md)); Act 1's quest line, unlocks and pads theirs ([act1.md](act1.md));
 Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversaries theirs
-([adversaries.md](adversaries.md)).
+([adversaries.md](adversaries.md)); achievements theirs ([achievements.md](achievements.md)).
 
 - **Pillars (locked).** Plans beat waiting: the game is solved by clever plans, manual early and
   programs later at high speed ("unlimited speed" is about 200x for now). Programs are the core
@@ -59,48 +59,17 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   modals (Matt, 2026-11-28, 139): the finished quest's completion (its payoff, its reward
   under it), then the next quest's intro (its story, its goal under it, no reward; at an act's start its
   scene instead), in the
-  mechanics style (story-ui.md, *Quest mechanics text* and *Popups*). **Text format (Matt, 2026-11-27; 135):**
+  mechanics style (story-ui.md, *Quest mechanics text*; story-popups.md, *Popups*). **Text format (Matt, 2026-11-27; 135):**
   a quest has `title`, `story` and an optional `payoff`, each one text, panels split by a
   line holding only `--` and paragraphs inside a panel kept (no `body`: that is a one-off's);
   one panel a modal, one button, play resumes
   after the last; a chain's unread pages and the speed it resumes are in the save, so a
-  reload mid-chain shows them again (082's deferral). No modal at game start but Act 1's scene (story-ui.md, *Act scenes*); side quests and one-off events pop up too (story-ui.md, *Popups*); sims
+  reload mid-chain shows them again (082's deferral). No modal at game start but Act 1's scene (story-ui.md, *Act scenes*); side quests and one-off events pop up too (story-popups.md, *Popups*); sims
   never see them (UI only). Placeholder story for every Act 1 beat lives only in content
   (`story` and `payoff` on the quest rows); docs point at it, never copy it. Matt's story
   pass comes much later.
 - **Adversaries** (their Attention, the speculators, adversaries by act, the countdown, Threat Forecasting, ATLAS): [adversaries.md](adversaries.md) (split in 306).
-- **Achievements and real time (Matt, Dec 6; 273).** An achievement may use real (wall-clock)
-  time only as a rare exception, to check automation.
-- **The achievements grid (Matt, Dec 7; 282; his Dec 9-10 set, 321).** Rows of 6; a row pays
-  its reward with at most one entry missing, a single entry gives nothing. Entries are earned
-  only from Act 2 on (321), then whenever earned, kept across every reset, never gating the
-  main quest; cheats and the Sandbox run count. **No tile in Act 1** (Matt, Dec 11; 337: with
-  no boredom yet too much is trivial): the Achievements tile appears at Act 2's start, when
-  entries can first be earned, and stays. Rows reveal at Act 2's start, Artificial
-  Cognition, Feed the Yards, Earth's Armada and Silence the Resonator (321), once any entry of
-  the row is earned, or once about 4 of the row before are; a shown row shows every entry.
-  Every entry a bit of a challenge: master or overdo one mechanic, never "never do X" (321);
-  never what the main quest delivers on its own, attemptable almost any time (day, run or
-  timeline scope), no luck, counting what is gained in the scope. Each
-  row's first is a fixed program challenge (no program edits, loadout loads or processor
-  changes after the run's first day, no hand purchases of buildings, research or land;
-  project funding and Earth Tech or Cortex picks allowed), with a hands-off marker on the
-  Achievements and Programs pages only, no locked mode (321). No ideology rank cap. Conscience
-  Vote (row 2) is all three rank-5 ideology projects completed in one timeline (Matt, Dec 10;
-  324), none carried into a super timeline (Dec 11; 330). Broad Front is 4 rows on every
-  Earth Tech track by 2150 (Matt, Dec 11; was 5). Numbers
-  provisional from generalist reads; specialized-program calibration later (Matt, 321).
-  *Defaults (282):* row 4's +1 talent point is a flat point in every timeline; row 2's gap
-  cut 10%; auto-research flags kept in the career; "fleet cost" in ship points.
-  *Defaults (321):* Powerhouse counts program commands' energy only; Arbitrageur reads
-  run-years with a launch-pay floor; "field every class" is a Ships-group ship of each class
-  Earth builds (AEGIS no class; 327: any 3 classes, at its ship prices); the battle entries
-  Iron Wall (wave 2 won, no ship lost; 327: 95% of its ships kept, 330: 94%, 331: 92%; 339, Matt
-  Dec 12: no ship lost again, the fleet a third as many ships; the battle entries low priority
-  while the battle is redone: err toward too easy, re-set with a quick check only) and
-  Overwhelming Force (a wave won at a shown strength ratio; no odds entry: no luck); the marker reads "Hands off since day 1 (N days)"; kept ids keep a
-  save's earned status. Rules: [rules/achievements.md](../rules/achievements.md). Earned in a
-  mode, judged by their bonus alone (Dec 14; 366): [sim.md](sim.md).
+- **Achievements** (real time only to check automation, the achievements grid): [achievements.md](achievements.md) (split in 375).
 - **Launches are the main income (Matt, Dec 9; 310, #10636, #10639).** Launches are 60%+ of a
   skilled player's credits (the Act 2 generalist's, speculators on and both counters played,
   up to each seed's first win). Reach it by cutting other income (Cloud Compute first: early-run

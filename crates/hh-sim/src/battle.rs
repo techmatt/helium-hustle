@@ -1,7 +1,6 @@
 //! `hh-sim battle`: the space battle (hh-core's `battle`) from the command line: build a
-//! fleet from the two factors, or fight the arrival by its rules over seeds (209's one-battle
-//! model, `play` and `sweep`, went in 297). Every rule is hh-core's; this reads files, fans
-//! out and prints.
+//! fleet from the two factors, or fight the arrival by its rules over seeds. Every rule is
+//! hh-core's; this reads files, fans out and prints.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;

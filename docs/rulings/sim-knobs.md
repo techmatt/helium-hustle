@@ -1,0 +1,86 @@
+# Sim knobs: what each one is
+
+Beside the sim players' rulings ([sim-players.md](sim-players.md), [sim.md](sim.md); index:
+[../rulings-tools.md](../rulings-tools.md)), so one read answers "what is `X`". One line a
+knob: what it does, the item that added it, and whether it is on by default. Defaults and
+the reads behind them live in the code (`Generalist::new` and each field's doc comment in
+`crates/hh-sim/src/agents/generalist.rs`), not here; how the player uses them:
+[../generalist.md](../generalist.md). A knob is player strategy, never a rule
+([sim.md](sim.md), sim agents' numbers exempt from configs). Set one with `--knobs k=v,...`
+(`timelines`, `handsfree`) or in a spec (`generalist:k=v`). A test holds this page to the
+generalist's `KNOBS` list: a new knob gets its line here.
+
+## The generalist
+
+**Who and how often it looks**
+
+- `commit`: the axis it commits to, 1-based in content's `AXES` (1 Nationalist, 2 Humanist, 3 Rationalist).
+- `min_gap`, `max_gap`: the fewest and most days between looks (casual and medium are the generalist at a larger `min_gap`).
+- `acts`: accepted and ignored (the live autoplayer's spec appends `acts=9`; the generalist plays every act alike).
+- `bar`: a building it never buys (content's Nth, 1-based): a measuring switch for an A/B read (277), not strategy.
+
+**Building and growth**
+
+- `payback`: under a rank, the bit of everything buys only buildings paying back within this many days; also bounds a rank-5 project's and an Arbitrage Engine's payback.
+- `patience`: days of income it counts on when deciding a rank's processors are still within reach.
+- `stale_days`: retires once nothing has moved (buildings, research, projects, scores, science, Earth Tech sent) for this many days.
+- `cap_at` (365): boredom at this percent of its cap or past buys a building that raises the cap (the Dome).
+- `pg_run` (332, on): up to this many Proving Grounds in every Act 2 run, after the export line.
+- `shipper` (335, on): in Act 2 the export line (a pad, then its good's maker) right after the bottleneck's maker, and pad fuel bought whenever a pad holds cargo.
+- `energy_hold` (335, on): in Act 2, while the target costs more energy than is on hand, the lines that eat energy pause.
+- `proj_payback` (358, off): in Act 2, under a project, still buys buildings paying back within this many days.
+
+**Projects, ranks and the table**
+
+- `table_hold` (354, 369; on in every tier): the special-case table's project (Blueprint Archive, AEGIS) leaves the target building's credits and the next research's science like any project; `table_hold=0`: it takes them all.
+- `fund_share`: the share of processors Fund takes under a rank, and the least share of a day's credits a rank-5 project or a ship class gets.
+- `act2_rank` (326): the rank an Act 2 run plays for on its axis while the quest asks nothing it can work on.
+- `introspect_share` (326): Introspect's share of the main program's steps (0: the table's `Introspect` row decides).
+
+**Boredom tools**
+
+- `tool_at`: boredom, in percent of its cap, from which the axis's tool command runs.
+- `tool_procs`: the most processors the tool command takes.
+- `dream_tool` (366; on for the Humanist since 367): Dream is the tool for any axis, on enough seats to meet the day's growth, and a buyable Meditation Garden replaces the Dome.
+- `dream_any` (370, on): Dream as another axis's tool while it pays; off, a Nationalist or Rationalist without `dream_tool` never Dreams.
+- `dream_extra` (370, off): Dream seats past those meeting the day's growth, so boredom falls.
+- `both` (370, off): with `dream_tool`, the tool program also runs the axis's own tool (Theorize) beside Dream.
+- `theorems` (366; on since 367): the Abstract Theorems' tiers are Act 2's first focus research once the table's research rows are bought.
+
+**Earth Tech**
+
+- `charter` (248; on since 272): saves science for the Proving Grounds Charter first in Act 2.
+- `charter_wait` (335, on): from timeline 2 the funnel stays shut while the run's Charter shows undone.
+- `et` (272, on): sets the funnel and ticks itself; `et=0` only takes the picks (`timelines --earth-tech` sets the rest).
+- `funnel_day` (331): from timeline 2, the run day past which waiting research no longer shuts the funnel.
+- `industry` (330): the first timeline whose ticks go to Industry alone (0: none).
+- `fallback` (331; on since 332): past Industry's capstone, the ticks go to the table's next row (Aerospace).
+- `ships` (278, off): the first timeline whose ticks go to Industry and Aerospace (0: none).
+
+**Ships**
+
+- `ship_finish` (335, on): a ship class already paid into is funded to completion before another.
+- `ship_day` (340, on): from this run day in Act 2, with a ship class open, the building pick gives way so credits gather for the ship.
+- `rush_day` (366, on): from this run day in Act 2, with a class open, the ship takes its most a day of each cost and idle credits wait for it.
+- `idle_ships` (330; on since 332): idle credits wait for a ship rather than buying science for Earth Tech while a class is open.
+- `fuel_line` (340, on): in Act 2 the first active pad's fuel is always wanted and its buy line always written.
+- `telescope` (326; off since 366): `telescope=6` funds the Telescope's rebuild in a ship's place while it is worth as much a credit.
+- `scope_first` (358, off): with `telescope=6`, the rebuild is funded right after the table's project.
+
+**Adversaries**
+
+- `appease` (307): ATLAS's rate as a percent of his ask, set at each look.
+- `engines` (310, on): buys Arbitrage Engines when they pay back.
+- `engine_days` (310): days of an engine's drain an engine is valued over.
+- `promote` (310, on): a Promote line for each good shipped.
+
+## The expert (author and planner)
+
+Named in [sim-players.md](sim-players.md); the full list is the author's and the planner's
+`KNOBS` (`agents/author.rs`, `agents/planner/under.rs`) and the strategy fields
+([../strategies.md](../strategies.md)).
+
+- `tool`, `promote`: its boredom tool and Promote; `=0` switches each off (197).
+- `econ`: the planner under the author (191); always 1 (`econ=0`, the plain author, was removed in 200 and is refused).
+- `plan`, `strat`: the arc plan (`econ_arc` or a plan file) and the start whose stored strategies it plays.
+- `goal_from`, `learn`: strategy fields, not knobs (199, 200): [../strategies.md](../strategies.md).

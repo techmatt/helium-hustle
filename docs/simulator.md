@@ -53,10 +53,10 @@ play-log file that won't load prints its cause alone (exit 2). Documented elsewh
 ([checkpoints.md](checkpoints.md)), `generalist` ([generalist.md](generalist.md)), `handsfree`
 ([handsfree.md](handsfree.md)) and `farm` ([farming.md](farming.md)).
 
-**A read of many careers farms** (308): `farm-seeds 1 6 out/<item>/r.jsonl handsfree
+**A read of many careers farms** (308): `farm-seeds --at HEAD 1 6 out/<item>/r.jsonl handsfree
 --timelines 8`, then `hh-sim farm --table out/<item>/r.jsonl` prints the local run's table,
 less its wall times.
-`timelines` reads farm the same way; candidate files go under `experiments/results/<item>/farm/`,
+`timelines` reads farm the same way (`--from` too, one state a seed by `{seed}`, 375); candidate files go under `experiments/results/<item>/farm/`,
 committed first. The recipe, the records and the file tree: [farming.md](farming.md).
 
 ## Measuring play

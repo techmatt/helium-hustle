@@ -17,7 +17,7 @@ is logged too (`achievement_row`). An entry id no longer in the content (an olde
 counts for nothing.
 
 **Checks.** Every condition a standing settles is checked at the day's step 13 ([the
-day](README.md#the-day)), after the clamp, the events and auto-research, and again after
+day](day.md)), after the clamp, the events and auto-research, and again after
 every launch (by a program's Launch command or the Launch action). A launch's own pay is read
 at the launch; a run-year's speculator share at the run-year's last day's step 13; an arrival
 wave's conditions when the wave is fought.

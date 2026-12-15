@@ -78,7 +78,7 @@ impl Rules {
         }
     }
 
-    /// One day, in this order (docs/rules/README.md, *The day*).
+    /// One day, in this order (docs/rules/day.md).
     fn tick(&self, g: &mut GameState) {
         g.tick += 1;
         // 288: the Telescope's completion today (step 12 sets the reveal) ends Act 1's run.

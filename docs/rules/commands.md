@@ -2,7 +2,7 @@
 
 What one execution of a command does, and overclocks. Commands run only as program lines
 ([programs.md](programs.md): a step each, in the programs step of [the
-day](README.md#the-day)); expired overclocks drop
+day](day.md)); expired overclocks drop
 earlier that day, before the building pass.
 The module's params, `overclock_base_cap` among them, are in [programs.md](programs.md#params).
 

@@ -1829,9 +1829,9 @@ async function pass(seed, width, theme, others = []) {
       if ((await day()) !== d || !(await exists('[data-testid="summary"]'))) note('input', `forced retirement: day ${d} -> ${await day()} under the summary`);
       // Its "ended on" date is the one the status bar shows behind it (134: a day later).
       const dates = await evaluate(`[(document.querySelector('[data-testid="summary"] h2')?.textContent ?? '').replace(/^.*ended on /, ''), document.getElementById('day')?.textContent ?? '']`);
-      // In Act 2 (288: this run is) the summary dates by the run ("Year 1, day 180") and the
-      // status bar by the calendar: a deferred row (docs/qa-findings.md, *Act 2 dates*), so
-      // only the same form is compared.
+      // Only the same form is compared: 252 found the summary dating Act 2 by the run ("Year 1,
+      // day 180") and the status bar by the calendar; 297 put Act 2's dates on the calendar
+      // everywhere, so the guard now only skips a mixed pair should one come back.
       const sameForm = /^Year \d/.test(dates[0]) === /^Year \d/.test(dates[1]);
       if (sameForm && dates[0] !== dates[1]) note('text', `forced retirement: the summary says it ended on ${dates[0]}, the status bar behind it ${dates[1]}`);
       await capture('forced-summary');

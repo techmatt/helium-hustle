@@ -1,4 +1,4 @@
-//! Plan-following for the author (docs/agents.md, *Plans*): the current phase set on the
+//! Plan-following for the author (docs/author.md, *Plans*): the current phase set on the
 //! directives at each look, and the build-out's stall clock (`Author::grew_day`).
 
 use hh_core::View;

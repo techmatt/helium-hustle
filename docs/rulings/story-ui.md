@@ -1,7 +1,8 @@
-# Rulings: story UI, the right panel and popups
+# Rulings: story UI
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
-Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
+Split from [ui.md](ui.md) (art, cards, nav, bars) at 124. The right panel and popups:
+[story-popups.md](story-popups.md) (split in 375).
 
 - **Quest mechanics text (Matt, 2026-11-25; locked).** Mechanics never live in narrative
   text. A quest's `story` and `payoff` (and a one-off event's `summary`, `body` and
@@ -101,45 +102,7 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124.
   and Reward lines (the active beat's How lines too); a finished main beat's expanded card
   offers *Replay its story* (its modals). The spine is one unbroken line behind every dot,
   the active beat's included, with side quests branching off it.
-- **Right panel (Matt, 2026-11-26; 112).** Top to bottom: the main-quest box (pinned); the program;
-  **Events**, one line per one-off event fired this run (title and its one-line summary, if any; no
-  body or Effect) and per project completion this run ("Project complete."; 124), newest
-  first, a click reopening its popup; **Side Quests** (Matt,
-  2026-11-26), a fold like Events, "Side Quests (done/started)", folded showing the
-  closest-to-done one's progress, the open ones only (title and progress bar; a click opens its
-  intro popup: story, goal), hidden when none is open; Recent Activity, open, filling only the
-  height left above the scene art at the panel's foot (newest first, cut off, a "Show all" that
-  expands it; long programs shrink it: Matt, 2026-11-28; 155). The boredom phases raise no
-  event (309: [boredom.md](boredom.md)). No "Completed" section and no side-quest banner: Story is the quest archive.
-- **Popups (Matt, 2026-11-26; 112).** Every one-off event (Propellant discovery, Political
-  Currents, Burnout, Running on Fumes, each adversary's arrival: Matt, 2026-11-26, P7) and every main and side quest completion opens a
-  popup when it fires (the story modal, the clock held until its last button). A side quest's
-  completion popup shows its goal met under its title ("Goal: … ✓", 357) and its reward,
-  then it leaves the right panel. **Each quest boundary
-  is two modals** (Matt, 2026-11-28, 139; main and side): the finished quest's *completion*
-  (its title marked complete, its conclusion text (`payoff`) if any, then its Reward, no line
-  when it has none: 1.2, 1.6, 1.7), then the next quest's *intro* (its story panels, then its
-  Goal only, never another quest's reward; a side quest's popup from the right panel too; an
-  act's first quest gets its act scene instead: *Act scenes*).
-  A quest with neither payoff nor reward still gets its completion, its title alone
-  (default, 139). Replay in Story is the quest's intro, then its completion. **Popup order**
-  (Matt, 2026-11-28; 140): popups due together show the trigger-based ones first (events,
-  research and feasibility beats, side quests, project completions), then the main-quest
-  boundary last and together (the completion, then the next quest's intro), never split by
-  another popup. **"Hide popups for
-  events you've already seen"**, a checkbox in Options (Matt, 2026-11-26), on by default, remembered per browser
-  (`localStorage`): when on, an event whose popup this career has shown before (any earlier
-  run; the set is kept in the save) doesn't pop up again but still lands in Events and Recent
-  Activity. Quest completions pop up once a career anyway. **Project completions** (Matt,
-  2026-11-27; 124): every one opens a popup as a quest completion does (never hidden as seen,
-  not at a load, not under the autopilot): the project's name ("… complete"), its card's
-  description under it (Matt, 2026-11-28, 150), its card picture and its rewards as bullets under one "Now:" (Matt, 357; no Cost line, the
-  card keeps it), in the mechanics style; it lists in Events. A project card before its first
-  completion shows one "When completed:" heading over its effects as bullets (357).
-- **Recent Activity filter (2026-11-25).** Checkboxes under the list show or hide each kind
-  of line (shipments, quests, story, research, projects, achievements, adversaries, other),
-  one only for a kind already in the feed. *Default (096):* remembered per browser
-  (`localStorage`), not in the save.
+- **The right panel, popups and the Recent Activity filter**: [story-popups.md](story-popups.md) (split in 375).
 - **Story art and title (2026-11-23, story_title_art_r2).** Each act opens with a painted
   side band (3:1, title at the left) showing its act's card image, the one its scene uses,
   so a newly picked card updates the band too (Matt, 2026-11-30; 176). An act without a card

@@ -6,7 +6,7 @@ and the functions in them. Paths are under `crates/hh-core/src/` unless named ot
 also follows [rules-changes.md](rules-changes.md) (the golden game, `RULES_REVISION`).
 
 **A new module** touches its `modules/<id>.rs`, `modules/mod.rs` (`mod`, `REGISTRY`, `Params`), `rules.rs` (`Rules::tick`, its place in
-the day), `configs/baseline.json`, `docs/rules/README.md` (*Modules*, *The day*) and a
+the day), `configs/baseline.json`, `docs/rules/README.md` (*Modules*), `docs/rules/day.md` and a
 `docs/rules/<id>.md` page whose `<!-- params:<id> -->` block
 `hh-sim params --write` fills; a new event condition (quests and project unlocks share
 them), `content.rs` (`Condition`), `content/check.rs` (`condition_ok`), `modules/events.rs` (`holds`, `progress`, `kind`),

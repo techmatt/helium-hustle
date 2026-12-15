@@ -127,6 +127,15 @@ pub enum Fail {
     Report(String),
 }
 
+impl Fail {
+    /// The failure's text, whatever its kind.
+    pub fn into_message(self) -> String {
+        match self {
+            Fail::Usage(s) | Fail::Input(s) | Fail::Check(s) | Fail::Report(s) => s,
+        }
+    }
+}
+
 /// Default files, relative to the repo root (the CLI runs from there).
 pub(crate) const BASELINE: &str = "configs/baseline.json";
 pub(crate) const MILESTONES: &str = "configs/sim/milestones.json";

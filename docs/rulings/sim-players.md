@@ -1,7 +1,8 @@
 # Rulings: sim players, plans and the planner
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean),
-split from [sim.md](sim.md) (188).
+split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `rush_day`,
+`cap_at`, ...): [sim-knobs.md](sim-knobs.md).
 
 - **Two players (Matt, 2026-12-03; 221).** The **generalist** is the default everywhere a
   player is used: the skilled tier (casual and medium stay the same player at sparser

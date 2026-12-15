@@ -5,7 +5,7 @@ Deep Space Telescope quest's completion sets `swarm_revealed`, and that completi
 the run at once (*Act 1's end*, below). From Act 2 on a run ends in retirement, forced when
 boredom reaches its cap ([boredom.md](boredom.md)) or chosen by the player; the next run
 starts at once with a fresh operation, and a few career bonuses earned from personal bests.
-A retirement inside a tick is step 16 of [the day](README.md#the-day): Act 1's end first,
+A retirement inside a tick is step 16 of [the day](day.md): Act 1's end first,
 else a forced one, else a voluntary one a program's `retire` line asked for that day
 (programs.md); the Retire action retires between days.
 

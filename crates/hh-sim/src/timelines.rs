@@ -44,7 +44,9 @@ pub const USAGE: &str = "\
                                                    keeps PG Proving Grounds (246's read: can it triple Earth's own science?);
                                                    with tracks (255: industry+space), it ticks them, so what it sends goes there;
                                                    --save STATE: the state as the career stops, written to STATE (366);
-                                                   --from STATE: play on from that saved state (its own config), N more timelines
+                                                   --from STATE: play on from that saved state, N more timelines, under its own
+                                                   config or, with --config, that one (375); `{seed}` in STATE or --save's
+                                                   path is the seed, so a farm plays one state a seed (states under a farm/)
 ";
 
 /// One fall, as the command prints it.
@@ -685,11 +687,36 @@ pub fn career_sending(
 
 /// A frozen state to play from and to (366's boredom-tools read): `from`, a state file
 /// (`GameState::to_json`) played on in place of a new game, its `want` timelines counted
-/// from the ones it has ended; `save`, the state written there once the career stops.
+/// from the ones it has ended; `save`, the state written there once the career stops. In
+/// either path `{seed}` stands for the career's seed (375: one saved state a seed, so a
+/// `--from` read farms, its states under `experiments/results/<item>/farm/`).
 #[derive(Clone, Default)]
 pub struct Frozen {
     pub from: Option<String>,
     pub save: Option<String>,
+    /// `--config` given beside `--from` (375): the state plays on under the read's config in
+    /// place of the one it was saved with. Without it, the state's own config.
+    pub config_given: bool,
+}
+
+/// `path` with `{seed}` as `seed`.
+fn seeded(path: &str, seed: u64) -> String {
+    path.replace("{seed}", &seed.to_string())
+}
+
+/// The session a career plays: a new game, or the `--from` state (read through the farm's
+/// tree when one is set, `files.rs`) under its own config or, with `--config`, the read's.
+/// Its timelines to play counted from the career's start.
+fn start(config: &hh_core::Config, seed: u64, want: u32, frozen: &Frozen) -> Result<(Session, u32), String> {
+    let Some(f) = &frozen.from else { return Ok((Session::new(config, seed, None)?, want)) };
+    let f = seeded(f, seed);
+    let json = crate::files::read(&f).map_err(|e| format!("--from {e}"))?;
+    let mut state = hh_core::GameState::from_json(&json).map_err(|e| format!("--from {f}: {e}"))?;
+    if frozen.config_given {
+        state.config = std::sync::Arc::new(config.clone());
+    }
+    let ended = state.saga.ended;
+    Ok((Session::resume(state).map_err(|e| format!("--from {f}: {e}"))?, ended + want))
 }
 
 /// [`career_sending`] from a frozen state and saving one ([`Frozen`]).
@@ -703,17 +730,8 @@ pub fn career_from(
     frozen: &Frozen,
 ) -> Result<Career, String> {
     #[cfg(not(target_arch = "wasm32"))]
-    let start = std::time::Instant::now();
-    let (mut s, want) = match &frozen.from {
-        Some(f) => {
-            let json = std::fs::read_to_string(f).map_err(|e| format!("--from {f}: {e}"))?;
-            let state = hh_core::GameState::from_json(&json)?;
-            let ended = state.saga.ended;
-            // The saved state carries its own config (the read's `--config` is not used).
-            (Session::resume(state)?, ended + want)
-        }
-        None => (Session::new(config, seed, None)?, want),
-    };
+    let start_time = std::time::Instant::now();
+    let (mut s, want) = start(config, seed, want, frozen)?;
     let mut agent = agents::build(spec, seed)?;
     let mut w = falls(&s, want, send);
     if frozen.from.is_some() {
@@ -721,13 +739,14 @@ pub fn career_from(
     }
     drive(&mut s, agent.as_mut(), max_ticks, &mut w)?;
     if let Some(f) = &frozen.save {
+        let f = &seeded(f, seed);
         let dir = std::path::Path::new(f).parent().filter(|d| !d.as_os_str().is_empty());
         dir.map_or(Ok(()), std::fs::create_dir_all)
             .and_then(|()| std::fs::write(f, s.state.to_json()))
             .map_err(|e| format!("--save {f}: {e}"))?;
     }
     #[cfg(not(target_arch = "wasm32"))]
-    let wall_s = start.elapsed().as_secs_f64();
+    let wall_s = start_time.elapsed().as_secs_f64();
     #[cfg(target_arch = "wasm32")]
     let wall_s = 0.0;
     let (achievements, bests) = w.achievements.expect("`timelines` reads achievements").into_parts();
@@ -797,7 +816,10 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
             // --player and --ideology.
             "--spec" => spec_given = Some(val()?),
             "--ideology" => ideology = val()?,
-            "--config" => config = val()?,
+            "--config" => {
+                config = val()?;
+                frozen.config_given = true;
+            }
             "--json" => json = true,
             "--knobs" => knobs = Some(val()?),
             "--from" => frozen.from = Some(val()?),
@@ -1035,4 +1057,36 @@ pub fn text(r: &Read, c: &Career, timed: bool) -> String {
         }
     }
     t
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use super::*;
+    use crate::files::{self, Tree};
+
+    /// (375) `--from` reads its state through the farm's tree, `{seed}` naming one state a
+    /// seed, and plays on under the state's config, or the read's when `--config` is given.
+    #[test]
+    fn from_reads_a_seeded_state_under_the_given_config() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let mut tree = Tree::from_disk(&root).unwrap();
+        let base = hh_core::Config::from_json(&tree.0["configs/baseline.json"]).unwrap();
+        let mut s = Session::new(&base, 7, None).unwrap();
+        s.advance(5);
+        tree.0.insert("experiments/results/t/farm/g7.json".into(), s.state.to_json());
+        let alt = hh_core::Config { name: "alt".into(), ..base.clone() };
+        files::with_tree(Some(Arc::new(tree)), || {
+            let mut frozen =
+                Frozen { from: Some("experiments/results/t/farm/g{seed}.json".into()), ..Frozen::default() };
+            let (s, want) = start(&alt, 7, 2, &frozen).unwrap();
+            assert_eq!((s.state.tick, s.rules.config.name.as_str(), want), (5, base.name.as_str(), 2));
+            frozen.config_given = true;
+            let (s, _) = start(&alt, 7, 2, &frozen).unwrap();
+            assert_eq!(s.rules.config.name, "alt", "--config replaces the saved config");
+            let missing = start(&alt, 8, 2, &frozen).err().unwrap_or_default();
+            assert!(missing.contains("g8.json"), "seed 8 has no state: {missing}");
+        });
+    }
 }

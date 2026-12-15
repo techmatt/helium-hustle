@@ -2,13 +2,12 @@
 
 The `author` rung: the frame the planner runs under, for the expert and the hands-off
 player before `if` (casual, medium and skilled are the generalist: [agents.md](agents.md),
-the roster, the rules every player follows, when it looks). Split from agents.md (133) at the docs size margin.
-
+the roster, the rules every player follows, when it looks).
 
 What it builds and researches is the planner's ([planner.md](planner.md)); the author buys
 that pick and nothing else, and owns programs, pads, projects, Dream, Fund and retirement.
 What the committed players' and a plan's goals change is in `author/directives.rs` (a plan's
-phase is set on them at each look: [agents.md](agents.md), *Plans*); every program text it
+phase is set on them at each look: *Plans*, below); every program text it
 writes, saved or not, is built in `author/templates.rs`. A target past a cap is skipped.
 
 **The whole chain at a look** (Matt, 2026-11-28; 154). Every player's main program bridges
@@ -91,3 +90,24 @@ less than a day's growth takes only spare processors, never Fund's seat; the `to
 `promote` knobs at 0 switch the tool and Promote off. A plan's `only` (the reference opening)
 makes the author a fixed script, the planner not asked: the build order's next entry and the
 plan's research, Cloud Compute as the filler, no project funded, no stale retirement.
+
+## Plans (`agents/plan.rs`)
+
+Matt's ruling (2026-11-28): players run plans. One plan is committed, the hand-written
+`econ_arc` (`configs/sim/plans/econ_arc.json`, built in; planner.md), one Act 1 run (no
+retire phase, no `run:` phases), and the expert plays it (the generalist tiers play none; a
+`plan=<path>.json` still plays any plan file). A **plan** is data (serde JSON): phases in
+order, each starting at a landmark (`start`, `quest:<id>` done, `research:<id>` bought this
+run, `project:<id>` done, `building:<id>:<n>` owned this run, `run:<n>` run n or later),
+never a day; the current phase is the last whose landmark is met, so a phase with a later
+one's landmark never plays (a test asserts `econ_arc` has none); `quest:` and `project:` are
+career-wide, so the last such phase met opens every later run until a this-run or `run:<n>`
+landmark is met (quest, research and project ids, and what each quest opens: `hh-sim
+gates`). A plan may name an `axis` (148): the player then funds it, uses its boredom tool and
+scores its tagged buildings up, as the `commit` knob does. A phase's fields (`plan::Phase`'s
+doc comments say each), all optional (unset: the author's own rule): `labs`, `build`,
+`research` and `science` (set aside each look but under `only`: the planner picks what to
+build, research and buy science for), `bank`, `fund`, `reserve`,
+`diversify`/`market`/`main_last`, `sustain`, `pause`, `hold` and `stale_days` (these two run
+1 only), `retire` (180), `share` (183), `only` (189). The author plays the phase at each look
+(`Author::follow_plan`).

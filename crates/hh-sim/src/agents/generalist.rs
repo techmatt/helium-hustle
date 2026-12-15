@@ -235,9 +235,8 @@ pub struct Generalist {
     table_hold: bool,
     fund_share: i64,
     /// `cap_at` (365; 20, was 50): boredom at this percent of its cap or past buys a building
-    /// that raises it (the Dome, with its daily cut since 361). 365's tuning read (seeds
-    /// 5471-5494, 8 timelines): 20 ran Act 2's runs ~180 days longer, launches +11 a timeline,
-    /// fleet strength +5.4 (SE 2.6); 10 and 5 longer runs still, strength +2.8 and +3.2.
+    /// that raises it (the Dome, with its daily cut since 361). Strategy, not a rule; its read:
+    /// experiments/results/365_sim_player_pass.
     cap_at: i64,
     /// Boredom, in percent of its cap, from which the axis's tool command runs.
     tool_at: i64,
@@ -259,92 +258,64 @@ pub struct Generalist {
     /// The Telescope's rebuild (the table's `Rebuild` rows) is funded in Act 2 in a ship's
     /// place when it is worth as much a credit as the best class ([`view::ship_project`]: its
     /// Alert as Earth's ships, its science ×1.1 as credits) (`telescope`, 326; `telescope=6`
-    /// on, `telescope=0` never: off by default since 366). 326 brought the first mothership
-    /// fall nearly a timeline sooner (experiments/results/326_telescope_rate_and_player_pass);
-    /// beside 366's `rush_day` the rebuild's credits are worth more as ships (366's tuning
-    /// read: strength +7.3, SE 3.0; 4 of 24 careers felled the mothership against 2), as the
-    /// hands-free set never rebuilds it. Strategy, not a rule.
+    /// on, `telescope=0` never: off by default since 366, beside `rush_day` the rebuild's
+    /// credits being worth more as ships, as the hands-free set never rebuilds it). Strategy,
+    /// not a rule; its reads: experiments/results/326_telescope_rate_and_player_pass, 366_winning_generalist.
     telescope: bool,
     /// Introspect's share of the main program's steps, percent (`introspect_share=N`, 326; 0, the
     /// default: the table's `Introspect` row's). Strategy, not a rule.
     introspect: i64,
     /// The rank an Act 2 run plays for while the quest asks nothing it can work on
-    /// (`act2_rank=N`, 326, measuring; [`ACT2_RANK`] by default). At revision 121, 0 felled
-    /// the mothership 1.5 timelines sooner and 7 or more almost never: Fund's credits buy
-    /// fewer warships as Alert than as ships. At 327's prices and Alert (ship price ×2,
-    /// production ×2, Nationalist 0.49 a rank) 3 and 5 fell it about 2 timelines before 0.
-    /// Strategy, not a rule.
+    /// (`act2_rank=N`, 326, measuring; [`ACT2_RANK`] by default): Fund's credits buy fewer
+    /// warships as Alert than as ships, so a low rank fells the mothership sooner. Strategy,
+    /// not a rule; its reads: experiments/results/326_telescope_rate_and_player_pass, 327_wave_strength_scale.
     act2_rank: i64,
     /// Idle credits wait for a ship rather than going to Earth Tech as science while a ship
     /// class is open (`idle_ships`, 330; on by default since 332, `idle_ships=0` off;
     /// [`Self::programs`]): the hands-free set's Cutters from spare credits. Strategy, not a
-    /// rule. 332's read (seeds 4907-4930, scale 3.0, beside the other 332 defaults): 5 of 24
-    /// careers fell the mothership in 8 timelines against 2 without it.
+    /// rule; its read: experiments/results/332_skilled_earth_tech_and_set_rebase.
     idle_ships: bool,
     /// The first timeline whose Earth Tech ticks Industry alone (`industry=N`, 330;
     /// [`INDUSTRY_FROM`] by default, 0 none). Strategy, not a rule.
     industry: u32,
     /// Past Industry's capstone the Industry focus gives way to the table's next row
     /// (Aerospace, to AEGIS), else the nearest (`fallback`, 331; on by default since 332,
-    /// `fallback=0` off). Strategy, not a rule. Alone it did nothing (331: skilled reached the
-    /// capstone only about the arrival); with `pg_run` and `funnel_day` the capstone comes
-    /// about 60% into the timeline, and Industry ran 50,000-70,000 points past it a timeline
-    /// before 332 sent the rest to Aerospace (ship tech 1.08 to 1.16 at the arrival).
+    /// `fallback=0` off): points past the capstone buy nothing. Strategy, not a rule; its
+    /// reads: experiments/results/331_handsfree_retune_and_skilled_fallback, 332_skilled_earth_tech_and_set_rebase.
     fallback: bool,
     /// The run day from which waiting research no longer shuts the funnel, from timeline 2
     /// (`funnel_day=N`, 331; 600 by default since 332, 0 never): the hands-free set's `send
-    /// science 100%` from its `FUNNEL_DAY`. Strategy, not a rule. 332's reads (seeds
-    /// 4907-4930, scale 3.0, with `pg_run=6` and `fallback`): 400, 600 and 800 alike within
-    /// the seeds' noise (1-5 of 24 careers fell the mothership); 600 brought Industry's
-    /// capstone soonest (about 59% into the timeline).
+    /// science 100%` from its `FUNNEL_DAY`. Strategy, not a rule; its reads:
+    /// experiments/results/332_skilled_earth_tech_and_set_rebase.
     funnel_day: u64,
     /// The table's `Build` rows (Proving Grounds) up to N in every Act 2 run, after the export
     /// line's rows in [`Self::pick`]'s order, under every aim that reaches them (not the
     /// quest's building, a bottleneck, the boredom cap or a rank's or project's processors,
     /// which come first) (`pg_run=N`, 332; 8 by default since 335, 0 none): the hands-free
-    /// set's 5-7 a run, where the table's own row, behind the project aim and the rest of the
-    /// order, bought 12-14 a timeline (about 1.5 a run). Strategy, not a rule. It comes after
-    /// the boredom cap and the export line, so growth goes first (credits a timeline about
-    /// 550,000 to 330,000 with `funnel_day`; Earth Tech made about 80,000 to 128,000). 332: 4
-    /// and 8 read no better than 6. 335 (seeds 4907-4930, with 335's other defaults): 8
-    /// against 6, strength at wave 1 601 against 594 (noise-sized) and careers felling the
-    /// mothership 13 of 24 against 9.
+    /// set's few a run, where the table's own row, behind the project aim, bought about one
+    /// and a half a run. Growth goes first. Strategy, not a rule; its reads:
+    /// experiments/results/332_skilled_earth_tech_and_set_rebase, 335_skilled_launches_and_fleet_funding.
     pg_run: u32,
     /// From timeline 2 the funnel stays shut while the run's Proving Grounds Charter shows
-    /// undone, `funnel_day` too (`charter_wait`, 335; on by default, `charter_wait=0` off): with the funnel forced open
-    /// first, the run's science (bought science too) went to Earth, the Charter never came
-    /// and the run built no Proving Grounds (332's seed 4908, timeline 3; Matt, Dec 11).
-    /// Strategy, not a rule. 335's read (seeds 4907-4930, scale 3.0, on 332's defaults): as
-    /// 332's, strength at wave 1 unmoved (563), Earth Tech made +2,000 a timeline, careers
-    /// felling the mothership 0 of 24 against 5 (the falls sit at the edge: the same
-    /// strength, so they move on noise).
+    /// undone, `funnel_day` too (`charter_wait`, 335; on by default, `charter_wait=0` off):
+    /// with the funnel forced open first, the run's science (bought science too) went to
+    /// Earth, the Charter never came and the run built no Proving Grounds (Matt, Dec 11).
+    /// Strategy, not a rule; its read: experiments/results/335_skilled_launches_and_fleet_funding.
     charter_wait: bool,
     /// In Act 2 the export line (a pad, then its good's maker) comes right after a
     /// bottleneck's maker in [`Self::pick`], ahead of the boredom cap and a rank's processors
     /// and labs, and the pads' fuel is bought whenever a pad holds cargo, not only once half
     /// full (`shipper`, 335; `shipper=0` off): the hands-free set's economy builds its He-3
-    /// pad first and its shipper keeps a launch's propellant on hand. Strategy, not a rule.
-    /// Launches are bounded by the cargo made (a full pad, 100 He-3, is a launch; a Refinery
-    /// makes 1 a day): skilled launched about 100 a timeline to the set's 200 because under a
-    /// rank its pad came after the processors and labs, past run day 600 (seed 4908), and its
-    /// He-3 sat at its cap until then. The early export line waits for makers of the pad's
-    /// own materials (the Smelter's titanium): before them a pad and its Refinery ate the
-    /// energy the titanium's buys needed and runs stalled. 335's read (seeds 4907-4930, scale
-    /// 3.0, beside the other 335 defaults): launches about 90 a timeline either way and
-    /// strength at wave 1 594 on against 598 off, within the seeds' noise: the runs' first
-    /// 300-600 days are short of credits and regolith (seed 4910: a Refinery by day 200, 30-40
-    /// credits on hand), so the pad's He-3 comes late whatever the order. Without the wait,
-    /// launches rose to 150 and credits doubled, but Earth Tech fell (126,000 to 94,000) and
-    /// so did strength (530).
+    /// pad first and its shipper keeps a launch's propellant on hand. Launches are bounded by
+    /// the cargo made, and under a rank the pad used to come after the processors and labs.
+    /// The early export line waits for makers of the pad's own materials (the Smelter's
+    /// titanium): before them a pad and its Refinery ate the energy the titanium's buys needed
+    /// and runs stalled. Strategy, not a rule; its read: experiments/results/335_skilled_launches_and_fleet_funding.
     shipper: bool,
     /// A ship class already paid into is funded until done before another
-    /// ([`started_ship`]; `ship_finish`, 335; `ship_finish=0` off). Strategy, not a rule.
-    /// Before, the pick moved on as classes opened (each class once first) and
-    /// left the others part paid: on seed 4908's timeline 2 a Cutter sat with all its credits
-    /// and 1,093 of its 1,200 titanium while the credits went to a Dreadnought, then a Carrier.
-    /// 335's read (seeds 4907-4930, scale 3.0, beside the other 335 defaults): the player's
-    /// own ships 0.5 to 1.4 a timeline, strength at wave 1 567 to 594, careers felling the
-    /// mothership 6 to 9 of 24.
+    /// ([`started_ship`]; `ship_finish`, 335; `ship_finish=0` off): the pick used to move on
+    /// as classes opened and leave the others part paid. Strategy, not a rule; its read:
+    /// experiments/results/335_skilled_launches_and_fleet_funding.
     ship_finish: bool,
     /// `ship_day=N` (340; 1200 by default, 0 off): in Act 2, from run day N with a Ships-group
     /// class open, the pick skips a bottleneck's maker and stops after the boredom cap's
@@ -352,42 +323,29 @@ pub struct Generalist {
     /// line's among them, stand), so the credits gather: the ship takes its cap from what is on
     /// hand (the excess over the gap), and the idle credits past [`IDLE_RESERVE`] go to Earth
     /// Tech again (`idle_ships` holds them earlier). Before, every look saved for the next
-    /// building (a bottleneck's maker, Proving Grounds, the export line) and the ship got the
-    /// rest: seed 5171's timeline 2 spent 247,000 credits on buildings and commands and
-    /// 95,000 on ships (the hands-free set, 132,000 and 172,000), paid its Cutter about 5
-    /// credits a day of the cap's 30 and fell with 44,000 credits in a second one. The
-    /// hands-free set's earner funds its Cutters at the cap past 10,000 credits, which its
-    /// capped economy reaches mid-run. 340's tuning read (seeds 5171-5194, against 3 of 24
-    /// careers felling the mothership): 800 gave 2 (Earth Tech −12%), 1000 11, 1200 8, 1600 7.
+    /// building and the ship got the rest; the hands-free set funds its Cutters at the cap once
+    /// its economy is built. Strategy, not a rule; its read:
+    /// experiments/results/340_skilled_spending_and_launches.
     ship_day: u64,
     /// This look is past `ship_day` with a class open.
     late: bool,
     /// `rush_day=D` (366; 1400 by default, 0 off): in Act 2, from run day D with a Ships-group
     /// class open, the ship takes its most a day of each cost on hand (every cost, as the
     /// hands-free set's `fund ship_cutter all`), and idle credits stop buying science for Earth
-    /// Tech: they wait for the ship. Strategy, not a rule. Before, past `ship_day` the idle
-    /// credits went back to Earth Tech and the ship got the excess over a gap, ~35% of the
-    /// credits a timeline to the set's ~65%. 366's tuning read (seeds 5471-5494, 8 timelines,
-    /// strong): strength at the arrival against 0 (off) +8.9 (SE 2.9) at 1000, +11.1 at 1200,
-    /// +14.8 (SE 2.6) at 1400, +13.1 at 1600, +11.4 at 1800; 600 −50 (launches 97 to 34: an
-    /// early drain starves the run). Draining credits alone (+6.4 at 1000), a credits mark
-    /// (5,000: −24) and one class only (no 4/5 band: −1.1, and +5.8 beside 1000) were read and
-    /// dropped (experiments/results/366_winning_generalist).
+    /// Tech: they wait for the ship. Strategy, not a rule. An early day starves the run; the
+    /// days read and the variants dropped: experiments/results/366_winning_generalist.
     rush_day: u64,
     /// This look is past `rush_day` with a class open.
     rush: bool,
     /// `dream_tool` (366; on for the Humanist since 367): Dream is the tool command for any
     /// axis, from `tool_at`% on enough seats to meet the day's growth (at most `tool_procs`),
-    /// and a buyable Meditation Garden is bought instead of the Dome. 367's read from 366's
-    /// checkpoints, paired against both knobs off (waves won a timeline, Earth Tech):
-    /// Humanist +0.08, −2k; Nationalist −0.08, −8k (its base already Dreams, 277: off);
-    /// Rationalist +0.46, +5k (off: its tool stays Theorize)
-    /// (experiments/results/367_dream_and_theorems_boost).
+    /// and a buyable Meditation Garden is bought instead of the Dome. Off for the Nationalist
+    /// (its base already Dreams, 277) and the Rationalist (its tool stays Theorize); its read:
+    /// experiments/results/367_dream_and_theorems_boost.
     dream: bool,
     /// `theorems` (366; on since 367): the escalation research (the Abstract Theorems'
     /// tiers to `THEOREM_MAX`) is the focus research ahead of every other, science bought
-    /// for it. 367's read: waves +0.54 (Rationalist), +0.08 and Earth Tech +10k (Humanist),
-    /// −0.08 and +9k (Nationalist).
+    /// for it. Its read: experiments/results/367_dream_and_theorems_boost.
     theorems: bool,
     /// `dream_any` (370, on): Dream as another axis's tool while it pays (277); off, a
     /// Nationalist or Rationalist without `dream_tool` never Dreams (370's no-tool base). The
@@ -402,9 +360,8 @@ pub struct Generalist {
     both: bool,
     /// `fuel_line` (340, on): in Act 2 the first active pad's fuel is always wanted (cargo or
     /// none), and its buy line is written whatever the look's credits (they ran short between
-    /// looks on about a quarter of skilled's days, and a pad waited for its fuel: 11 launches
-    /// a run to the hands-free set's 20 on one Refinery each). 340's tuning read beside
-    /// `ship_day=1200`: 15 of 24 careers fell the mothership (8 without), launches about even.
+    /// looks, and a pad waited for its fuel). Strategy, not a rule; its read:
+    /// experiments/results/340_skilled_spending_and_launches.
     fuel_line: bool,
     /// `proj_payback` (358; 0, the default, off): in Act 2, under a project, the bit of
     /// everything still buys a building that pays itself back within this many days, so a
@@ -420,13 +377,9 @@ pub struct Generalist {
     /// In Act 2, while the target costs more energy than is on hand ([`energy_short`]), the
     /// lines that eat energy pause: loads, Promote, Introspect, Fund, buys but the pads' fuel
     /// and the target's own materials, and an energy-eating credit command; the boredom
-    /// tool's seat runs on (`energy_hold`, 335; `energy_hold=0` off). Strategy, not a rule. In a trace of `shipper` before its
-    /// pad waited for a Smelter, those lines held energy at 0 for whole runs: seed 4908's
-    /// timeline 2 waited ~600 days on a Smelter's 25 energy with 3,000 credits on hand and
-    /// bought no Proving Grounds (100 energy each). 335's read (seeds 4907-4930, scale 3.0,
-    /// beside the other 335 defaults): strength at wave 1 591 off against 594 on, within the
-    /// seeds' noise. An energy floor (holding below 10 energy with any target) read worse
-    /// (531), as did pausing Fund while saving for the export line (564).
+    /// tool's seat runs on (`energy_hold`, 335; `energy_hold=0` off): without it those lines
+    /// held energy at 0 for whole runs and a target waited on its energy. Strategy, not a
+    /// rule; its read (and the variants dropped): experiments/results/335_skilled_launches_and_fleet_funding.
     energy_hold: bool,
     /// ATLAS's Insight rate (307; `appease=N`, percent of his ask, 120 by default: over
     /// `atlas_calm_max / atlas_calm_per_ask` of the ask, so the most calm at the shipped numbers).
@@ -1778,5 +1731,21 @@ impl Agent for Generalist {
 
     fn note(&self) -> String {
         format!("{}{}", self.note, self.side_note)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// (375) Every knob has its one-line definition beside the sim rulings.
+    #[test]
+    fn every_knob_is_defined_in_the_knobs_page() {
+        let page = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/rulings/sim-knobs.md");
+        let text = std::fs::read_to_string(&page).unwrap();
+        let missing: Vec<&str> = super::KNOBS
+            .iter()
+            .copied()
+            .filter(|k| !text.contains(&format!("- `{k}`")) && !text.contains(&format!(", `{k}`")))
+            .collect();
+        assert!(missing.is_empty(), "docs/rulings/sim-knobs.md has no line for {missing:?}");
     }
 }

@@ -1,7 +1,7 @@
 # Programs (module `programs`, variant `arc1`)
 
 Program tabs, the processors that run them and the instruction set; what a command does when
-run, and overclocks, are in [commands.md](commands.md); when programs run: [the day](README.md#the-day).
+run, and overclocks, are in [commands.md](commands.md); when programs run: [the day](day.md).
 
 ## Rules
 
@@ -31,46 +31,13 @@ to do or not:
 | a verb | `act` (`verb`, `target`, `tab`, `amount`) | [programs-verbs.md](programs-verbs.md). |
 | `if <condition>` | `if` (`when`) | Its step, nothing else; it never fails. Checked once, when the pointer reaches it. True: the pointer moves into its body, which then runs whole, whatever the condition does meanwhile. False: the pointer jumps past the whole body at once, however long, into its `else`'s body when one follows. |
 | `else` | `else` | **Free**, no outcome: its `if` decides. Reached from the `if`'s body (it was true), the pointer passes it and jumps its body. |
-| `while <condition>` | `while` (`when`) | Its step when the pointer reaches it; it never fails (311). False: the pointer jumps past its whole body. True: into its body, which loops (*Loops*, below). An empty body is a wait: while true the pointer stays on the `while`, a step each. |
-| `until done:` | `until_done` | (374) Its step when the pointer reaches it, a fresh pass; it never fails. Into its body, which runs in passes (*Until done*, below). An empty body is done at once: past it. |
+| `while <condition>` | `while` (`when`) | Its step when the pointer reaches it; it never fails (311). False: the pointer jumps past its whole body. True: into its body, which loops ([programs-blocks.md](programs-blocks.md), *Loops*). An empty body is a wait: while true the pointer stays on the `while`, a step each. |
+| `until done:` | `until_done` | (374) Its step when the pointer reaches it, a fresh pass; it never fails. Into its body, which runs in passes ([programs-blocks.md](programs-blocks.md), *Until done*). An empty body is done at once: past it. |
 | `SET <VAR> = ...` | `set` (`variable`, `value`) | (328) Gives a program variable a number, a reading's value or itself ± N: [programs-variables.md](programs-variables.md). |
 | `# <text>` | `note` (`text`) | **Free**, never runs, no outcome: a comment kept with the program. |
 | a line that doesn't read | `unparsed` (`text`) | **Free**, never runs, no outcome: a Text-mode line kept as written until fixed (*Text form*). |
 
-**Blocks** (nested since 311). A line has a `depth`: 0 at the top, one more than the `if`,
-`else`, `while` or `until done` whose body holds it (the lines below a block line, one deeper). A line sits
-at most one deeper than a block line above it, else no deeper than the line above. Blocks nest
-to any depth (the line count bounds them). An `else` stands at its `if`'s depth, directly after
-that `if` or its body (an empty body is fine), one per `if`; no `else if` (an `if` indented
-under the `else` says it), and a `while` or `until done` takes none. Any line (a note too) may sit in a body.
-
-**Loops** (311). Inside a `while`'s body, after every step taken there (an `Nx` line's each run;
-a line that fails or is done still takes its step) each `while` around the line is checked
-again, outermost first: the first false one sends the pointer to the line after its body (the
-`while`s inside it are left with it, an `Nx` pass cut short). Still true at the body's end, the
-pointer goes back to the body's first line, not to the `while` line (free: no step). Free lines
-check nothing until one would go round, which checks the `while`s too, so a body of free lines
-(locked or notes) idles while its `while` holds and ends when it turns false. A loop that never
-ends is the player's to fix: the tab's status light shows a ↻ and its hover `looping: while
-<condition> (line N)` on any day a body went round or an empty body waited
-(`StepTally.looped`, the view's `looping`).
-
-**Until done** (374, Matt). `until done:` runs its body in passes and ends after a pass in
-which every line was done. A step's line is *not done* when it fails or is skipped (a
-command short of its energy or past its cap, an unaffordable build, a `pick` on a row not
-reached), or when it is a `build ... up to N` that ran but still leaves fewer than N owned;
-anything else is done: a line with no target (a plain `build`, a command, a verb) once it
-runs, an `up to N` once N are owned, an `if` or `while` once decided. A not-done step marks
-every `until done` around it (`Program.unfinished`). Lines a false `if` jumps count neither
-way; free lines (a locked one too) check nothing; a verb with nothing to do (no pad ready)
-is done. Inside the body a failure moves on to the next line, an `Nx` line's too, so cheaper
-lines still go ahead. At the body's end (the move leaving it, *Loops*'
-go-round point): a marked pass goes back to the body's first line (free; the light's ↻,
-`looping: until done (line N)`), a fresh pass; an unmarked one ends the block (its line's
-outcome `done`) and the move goes on, through any loop around it. Reaching the `until done`
-line starts a fresh pass. A block that can never finish is the player's to fix, as a
-`while`'s. It nests like `if` and `while`, takes no `else`, and opens with Conditional
-Logic.
+**Blocks, loops and `until done:`** (311, 374): how lines nest under `if`, `else`, `while` and `until done`, how a `while` body loops and how an `until done` body runs in passes: [programs-blocks.md](programs-blocks.md).
 
 **Verbs** (`act` lines; `state::Verb`): each verb, when it is done, and Bootstrap's lines:
 [programs-verbs.md](programs-verbs.md).
@@ -112,7 +79,7 @@ step from the shared pointer, one after another: a program's processors share on
 steps, through a `while` too (311). A step passes over free lines (notes, unparsed and locked lines; a locked `if` with its
 body and its `else`'s; a locked `while` with its body; an `else` with its body) until it reaches a line that costs it: that line runs once and the pointer advances
 whatever the outcome (ran, skipped, failed or done): a command line's run count rises and,
-at its `count`, the pointer moves on; an `if` moves into its body, or past it (into an `else`'s body); a `while` likewise (no `else`); any other line moves on at once; then *Loops* applies. The pointer wraps from the last line to the first. A step that passes as
+at its `count`, the pointer moves on; an `if` moves into its body, or past it (into an `else`'s body); a `while` likewise (no `else`); any other line moves on at once; then *Loops* applies ([programs-blocks.md](programs-blocks.md)). The pointer wraps from the last line to the first. A step that passes as
 many free lines as the program has (one loop) idles.
 An empty program does nothing. Each line's outcome today (`state::LineOutcome`; a false
 `if`'s or `while`'s body, and a passed `else`'s, `jumped` unless it ran earlier that day) is display only. A failed `build` or
@@ -125,7 +92,7 @@ when a command is visible: [commands.md](commands.md).
 
 | Action | Refused when |
 |---|---|
-| `set_program {program, entries}` | more than `max_entries` lines; an unknown command, building or resource; a `count` or `up_to` of 0; a line deeper than *Blocks* allows; an `else` not at the depth of an `if` it follows (directly or after its body), a second one, or after a `while` or `until done`; a reading of the wrong kind for its resource ([programs-readings.md](programs-readings.md)); a verb with an unknown or missing target (`load`: a blank name; one no loadout has fails when run), a tab or amount it doesn't take or lacks, an amount of 0 (but `assign_processors`, `fund`, `run` and `send_science`), `set_pads ... all`, `run` with no amount, `send_science` off `funnel_step`'s steps, past 100 or `all`; a `%` of 0 or on a reading other than run day, run number and timeline; a note or unparsed text over `line_text_max` characters or with a line break; or no such program. Never on what this run has unlocked (*Locked lines*) |
+| `set_program {program, entries}` | more than `max_entries` lines; an unknown command, building or resource; a `count` or `up_to` of 0; a line deeper than *Blocks* allows ([programs-blocks.md](programs-blocks.md)); an `else` not at the depth of an `if` it follows (directly or after its body), a second one, or after a `while` or `until done`; a reading of the wrong kind for its resource ([programs-readings.md](programs-readings.md)); a verb with an unknown or missing target (`load`: a blank name; one no loadout has fails when run), a tab or amount it doesn't take or lacks, an amount of 0 (but `assign_processors`, `fund`, `run` and `send_science`), `set_pads ... all`, `run` with no amount, `send_science` off `funnel_step`'s steps, past 100 or `all`; a `%` of 0 or on a reading other than run day, run number and timeline; a note or unparsed text over `line_text_max` characters or with a line break; or no such program. Never on what this run has unlocked (*Locked lines*) |
 | `edit_program {program, entries, from}` | what `set_program` refuses; `from` not one per line, or naming an old line out of range or twice |
 | `set_processors {program, processors}` | no such program, or the other programs' processors plus this number exceed what the active Data Centers grant |
 | `save_loadout {program, slot, name}` (`slot` null: a new slot) | no such program or slot; an empty program; a blank or overlong name |

@@ -29,7 +29,7 @@ $S handsfree --seeds 1,2 --json                # a JSON line a career: falls as 
 $S handsfree --seeds 1,2 --save out/me/cp      # each career's last state, for `timelines --from` (366)
 ```
 
-A batch of seeds farms to the remote workers (308): `farm-seeds 1 6 out/<item>/r.jsonl
+A batch of seeds farms to the remote workers (308): `farm-seeds --at HEAD 1 6 out/<item>/r.jsonl
 handsfree --timelines 8`, then `$S farm --table out/<item>/r.jsonl` prints this output less the
 wall times; a candidate set farms from `experiments/results/<item>/farm/` ([farming.md](farming.md)).
 

@@ -6,7 +6,7 @@ boredom tool moves no score); each whole rank on an axis raises its one modifier
 milestone ranks each give one thing (a project, a passive). A retirement carries
 the scores into the next run, decayed through the retirement gap. Funding
 happens when a program runs a Fund command; the career's bests are tracked at the end of
-[the day](README.md#the-day).
+[the day](day.md).
 
 ## Rules
 

@@ -8,7 +8,7 @@ side, has a `story` (no `body`: that is a one-off's) and may have a `payoff`. Ea
 is one text: panels split by a line holding only `--`, paragraphs inside a panel by a blank
 line; the view carries the panels (`content::panels`), one modal page each, and Story's
 cards show one at a time; a one-off's popup is its `story` pages (Burnout's) or its `body`.
-What each popup shows and when: rulings/story-ui.md, *Popups*. A
+What each popup shows and when: rulings/story-popups.md, *Popups*. A
 quest (chain or side) may name a `picture`, the stem of a web asset (`[a-z0-9_]`; the view
 carries it on `quest`, `story` and `side_quests`; where it shows: rulings/story-ui.md,
 *Quest pictures*). **Act scenes** (`content/scenes.json`, UI only): slides with an image
@@ -21,8 +21,7 @@ modal (`modal`). When they play: rulings/story-ui.md.
 Act 2's scene (`act2`, 288): `a1_end1` to `a1_end4`, `a1_retire` (its own image, 304),
 the Act 2 card, `a2_wake` (image `a1_3`, kept by Matt's pick in 304), then the Countdown objective; the web
 skips the run summary for an `act1_end` retirement, which the scene tells. The
-objective's path from content to the modal: [architecture.md](../architecture.md), the
-*The view*.
+objective's path from content to the modal: [architecture-view.md](../architecture-view.md).
 
 **Activity feed** (display: no rule reads it). The run keeps a feed of what happened, by
 day: each completed quest, earned achievement, completed project and bought research (the

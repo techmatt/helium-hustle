@@ -28,7 +28,7 @@ serves all three (342's re-fit; 319's method:
 
 ## Mixed fleets: counters and pairs (238)
 
-Matt's ruling ([../rulings/battle.md](../rulings/battle.md), *Mixed fleets*): a mix beats
+Matt's ruling ([../rulings/battle-fleets.md](../rulings/battle-fleets.md), *Mixed fleets*): a mix beats
 single types. The battle's rules: [../ui/battle.md](../ui/battle.md), *Counters* and
 *Signature pairs*; both tables are placeholders in `configs/battle.json`.
 

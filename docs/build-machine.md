@@ -1,0 +1,15 @@
+# Build speed, profiling and disk
+
+Facts about building and measuring on this machine, split from the [README](../README.md) (375), whose *Build and test* and *This machine* hold the commands and traps.
+
+## Build speed
+
+A fresh target dir's first build goes mostly to hh-core and hh-sim at the test profile's `opt-level = 2`, lib and test harness each; third-party crates are ~13 s of it, so a shared target dir or sccache would save little (and our crates' incremental and test-harness units are what sccache can't cache). 320 (`--timings`, nothing beside it): 184 s at `-j 6`, 282 s at `-j 3` (`-j 2` and a load beside it: 285 saw ~9 min), so a cold build's time is mostly its job count. The test profile keeps line tables only, the lanes build no examples, and `set_golden.py` and the warning checks run the lanes' `target/debug/hh-sim.exe` (as fast as release for a golden game or `balance`): an item's routine needs no release build. rust-lld links no faster than the default linker here. The test, `--release` and `--profile fast` builds share no artifacts: each one's first build is cold. `-p <crate>` alone resolves features unlike `--workspace`, recompiling proc-macro deps (~1 min): for one test, `cargo test --workspace <filter>`.
+
+## Profiling
+
+samply and the Windows Performance Toolkit need an elevated shell (headless, samply hangs on the UAC prompt). Profile with 305's in-process sampler (`sampler_*.txt` in `experiments/results/305_sim_speed/`: suspend, unwind, 1 ms samples, callers of a hot symbol or lines of a function), or 262's temporary timers (`instr.py`, `experiments/results/262_profiling_performance/README.md`).
+
+## Disk
+
+The main checkout's `target/` is only the wasm build cache (`npm run game` serves `web/src/wasm/`, not `target/`), and cargo keeps each superseded dependency hash beside the new one, so it doubles within days; deleting it costs one cold wasm build. Cleanup recipe and link-safe scripts: `experiments/results/169_disk_cleanup/`.

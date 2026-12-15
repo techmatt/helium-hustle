@@ -37,13 +37,13 @@ mothership, 20 Lancers and 50 Drones). 319 cut waves 2 and 3 (from 20 and 60, 30
 about 1.17 and 2.21 times wave 1's estimated strength (threat included): winning a wave leaves a fleet about √(E² − W²) of
 its strength, so the fleet that beats waves 1 and 2 must still have the mothership's measure.
 
-**Scale (239).** Matt's budget ([../rulings/battle.md](../rulings/battle.md), *Scale*): about
+**Scale (239).** Matt's budget ([../rulings/battle-fleets.md](../rulings/battle-fleets.md), *Scale*): about
 40 Earth ships and 150 swarm units a battle at most. Each ship and each Drone and Lancer stands
 for three of 238's: three times the hull and fire, a third as many (the one-off mothership,
 Scout and Surveyor as they were), and each pair's reach × √3 so a ship covers as many partners.
 Intel's extra Lancers are whole units: 1 a rank, at most 4 (a third of 238's 2 and 12, rounded
 up, so ranks 1 to 5 add a little more than 238's did).
-**Fewer, stronger ships (337;** [../rulings/battle.md](../rulings/battle.md), *Scale*): Earth's
+**Fewer, stronger ships (337;** [../rulings/battle-fleets.md](../rulings/battle-fleets.md), *Scale*): Earth's
 side alone again by k = 3, the hands-free set's median ships at wave 3 of its first fall on 336's
 rules (45) over Matt's 15: each ship type's hull, every ability's strength (repair too) and
 `cost` × 3, each pair's reach × √3, and the Ships projects' prices × 3, so Earth's strength

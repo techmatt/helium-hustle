@@ -10,19 +10,23 @@ the repo's side of it (308).
 ## How a tuning item farms a read
 
 1. Put any candidate files the read uses (a program set, a trial config, a `loadout=` or
-   `plan=` file) under `experiments/results/<item>/farm/`, and **commit**: the farm builds and
-   runs the committed tree (`pin`), and a worker reads only the farm's file tree (below).
-   Uncommitted changes are copied into the farm tree at each call (with a warning), so edit
-   no source while a script of several farms runs: its later arms would play the edit (327), and each call on a changed tree waits for a new
-   wasm bundle (340).
-2. Farm the seeds, the read's own arguments after the output file, without seeds or threads:
+   `plan=` file, `timelines --from` states) under `experiments/results/<item>/farm/`, and
+   **commit**: a worker reads only the farm's file tree (below).
+2. Farm the last commit, **`farm-seeds --at HEAD`**, the read's own arguments after the output
+   file, without seeds or threads:
 
    ```sh
-   farm-seeds 1 6 out/<item>/set.jsonl handsfree --timelines 8 --programs experiments/results/<item>/farm/set
-   farm-seeds 1 6 out/<item>/ref.jsonl handsfree --timelines 8 --reference
-   farm-seeds 4031 8 out/<item>/tl.jsonl timelines --timelines 3 --knobs ships=4
+   farm-seeds --at HEAD 1 6 out/<item>/set.jsonl handsfree --timelines 8 --programs experiments/results/<item>/farm/set
+   farm-seeds --at HEAD 1 6 out/<item>/ref.jsonl handsfree --timelines 8 --reference
+   farm-seeds --at HEAD 4031 8 out/<item>/tl.jsonl timelines --timelines 3 --knobs ships=4
    ```
 
+   Plain `farm-seeds` (no `--at`) farms the **working tree as it stands at each call**,
+   uncommitted edits copied in (with a warning): an edit made while a script of several farms
+   runs reaches its later arms (327; 363 reran a farm for it), and each call on a changed tree
+   waits for a new wasm bundle (340). With `--at HEAD` the working tree may be edited while a
+   farm runs; use plain `farm-seeds` only to farm an uncommitted change on purpose. (Making
+   the last commit conductor's default is conductor's change, not the repo's.)
    Its last stderr line says where the shards ran. `farm-seeds --at <commit> …` farms another
    commit (a paired read's old side); `--native-only` keeps a job off the browsers;
    `--shard-seeds N` puts N seeds in a shard, so a batch on the main box alone takes fewer
@@ -32,8 +36,12 @@ the repo's side of it (308).
    rescale, a counter table) passes `--battle-config F` among the read's options (337; any
    hh-sim command takes it): the shards play F, a file in the farm's tree, in place of the
    compiled-in `configs/battle.json`, so no off-branch commit is needed. A baseline-config
-   arm likewise passes `--config F`. An `--at` farm reads only its commit, so the working
-   tree may be edited while it runs. Compare a player's variants as knob arms (`--knobs`)
+   arm likewise passes `--config F`. **A `--from` read farms** (375): one saved state a seed,
+   named with `{seed}` (`timelines --from experiments/results/<item>/farm/cks/g{seed}.json
+   --timelines 2`; seeds with no state fail), each played on under its own saved config or,
+   with `--config F`, under F; `--save` can't farm. Every file under a `farm/` folder goes
+   into each later bundle, and a late-timeline state runs to megabytes (a debug checkpoint's
+   ~2 MB): commit only the states the read uses, and with many, `--native-only`. Compare a player's variants as knob arms (`--knobs`)
    farmed from one commit, not as commits apart: one bundle, one build (325, 330).
    `farm-seeds --cancel` stops this item's farms: a multi-arm farm script `start`ed and
    killed mid-run orphans the farm-seeds job it was on, so cancel it (335).

@@ -1,7 +1,7 @@
 # Economy (module `economy`, variant `arc1`)
 
 Resources, storage caps, buildings (buy, sell, set active), land, the daily building
-production and the end-of-day clamp. In [the day](README.md#the-day), demand is set first;
+production and the end-of-day clamp. In [the day](day.md), demand is set first;
 then upkeep-free buildings produce, programs run, and the buildings that take upkeep resolve
 on what is left; the clamp runs late in the day, after shipments and bursts. Prices and amounts are `Fx`; counts
 (owned, active, land bought) are integers.
@@ -54,7 +54,7 @@ each purchase, by hand or program, records the price paid (Land rush's size). Th
 and grows with (307). `land_bought` counts this run's purchases.
 
 **Daily resolution**, over building types in content order, each type's active copies
-together, in two stages around the programs ([the day](README.md#the-day)): first the
+together, in two stages around the programs ([the day](day.md)): first the
 types that take no upkeep (`produce_free`: Solar Panels), then programs run and pay, then
 the types that take upkeep (`resolve`) on what is left. So programs are paid before any
 building's upkeep, from the stock and the upkeep-free production; energy an upkeep

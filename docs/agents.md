@@ -39,26 +39,9 @@ the paired mean first mothership fall behind skilled's, never counted as timelin
 
 ## Plans (`agents/plan.rs`)
 
-Matt's ruling (2026-11-28): players run plans. One plan is committed, the hand-written
-`econ_arc` (`configs/sim/plans/econ_arc.json`, built in; planner.md), since 288 one Act 1
-run (no retire phase, no `run:` phases), and
-the expert plays it (the generalist tiers play none; a `plan=<path>.json` still plays any
-plan file). A **plan** is data
-(serde JSON): phases in order, each starting at a landmark (`start`, `quest:<id>` done,
-`research:<id>` bought this run, `project:<id>` done, `building:<id>:<n>` owned this run,
-`run:<n>` run n or later),
-never a day; the current phase is the last whose landmark is met, so a phase with a later
-one's landmark never plays (a test asserts `econ_arc` has none); `quest:` and
-`project:` are career-wide, so the last such phase met opens every later run until a
-this-run or `run:<n>` landmark is met (quest, research and project
-ids, and what each quest opens: `hh-sim gates`). A plan may name an `axis` (148): the player
-then funds it, uses its boredom tool and scores its tagged buildings up, as the `commit` knob
-does. A phase's fields (`plan::Phase`'s doc comments say each), all optional (unset: the
-author's own rule): `labs`, `build`, `research` and `science` (set aside each look but
-under `only`: the planner picks what to build, research and buy science for), `bank`, `fund`,
-`reserve`, `diversify`/`market`/`main_last`, `sustain`, `pause`, `hold` and `stale_days`
-(these two run 1 only), `retire` (180), `share` (183), `only` (189). The author plays the phase
-at each look (`Author::follow_plan`).
+Players run plans (Matt, 2026-11-28); the expert plays the one committed plan, `econ_arc`;
+the generalist tiers play none. What a plan is and how the author follows it:
+[author.md](author.md#plans-agentsplanrs), *Plans*.
 
 ## Rules every player follows
 
@@ -120,8 +103,8 @@ sets `set pads he3 up to 1`.
 ## The generalist (`generalist.rs`)
 
 The default player (Matt, 2026-12-03; 221): casual, medium and skilled are it at other looks,
-strong is skilled (354; one knob apart until 369 made `table_hold` every tier's), and the live autoplayer plays it (strong by
-default). What it does at each look, its special-case table and its
+strong is skilled, and the live autoplayer plays it (strong by default). Each knob in one
+line: [rulings/sim-knobs.md](rulings/sim-knobs.md). What it does at each look, its special-case table and its
 readouts: [generalist.md](generalist.md).
 
 ## The program author (`author.rs`)
@@ -148,9 +131,7 @@ header; 328: `NAME = 3000` header lines give program variables, set before the t
 loadout change (then re-pin `HANDSOFF_PIN`).
 Each reset it loads the tabs through the library and seats processors by its `seat` line.
 Until `if` opens it funds Conditional Logic (the project that opens it) from the credits and
-science on hand over 10 days (326: since 288 made it a project nothing funded it, so the player never
-reached its loadout, and the expert at medium's looks rewrote its programs within ~15 days);
-it loads the loadout at the next run's day 0.
+science on hand over 10 days (unfunded, the player would never reach its loadout); it loads the loadout at the next run's day 0.
 317's loadout (one tab, for 310's Act 2 economy) ships He-3 from early in a run and sells
 compute only in a `while credits < 200` bootstrap loop: a run has one processor, a step a
 day, so every line costs a day and the shorter program wins.

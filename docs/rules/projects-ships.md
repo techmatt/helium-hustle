@@ -63,7 +63,7 @@ years, over several runs); times `ship_price_mult` in play.
 
 **Send excess production to projects** (299): one career setting, on by default, kept
 through retirements and falls (`excess_off` in the career, set by `set_excess_funding`). At
-the day's clamp ([README.md](README.md#the-day), step 11), before anything is cut:
+the day's clamp ([README.md](day.md), step 11), before anything is cut:
 
 1. Each stock's `keep` is read first (`economy::kept`: its cap, or what it held without
    today's production when over it; energy its cap), and what it would lose, `over = stock

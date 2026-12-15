@@ -3,7 +3,7 @@
 Projects are large builds funded a little each day: the player sets, per project and
 resource, how much the project takes per day, and it completes once every cost is paid.
 A row's scope says how long its progress and completions last. Funding drains after
-programs and buildings run, step 8 of [the day](README.md#the-day). The Ships group and
+programs and buildings run, step 8 of [the day](day.md). The Ships group and
 excess production funding projects: [projects-ships.md](projects-ships.md).
 
 ## Rules
@@ -118,7 +118,7 @@ done: the most, over its costs still owed, of owed / rate rounded up (stock asid
 while an owed cost has no rate. The Stats panel lists every live project reward. The view's
 `project_done` lists this run's completions from the career log (day, which completion in
 its scope, its rewards, and what that completion cost: the cost after the completions
-before it); the UI pops each up and lists it in Events (rulings/story-ui.md, *Popups*).
+before it); the UI pops each up and lists it in Events (rulings/story-popups.md, *Popups*).
 
 ## Actions
 

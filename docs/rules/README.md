@@ -25,11 +25,11 @@ as are content's base costs of buildings, commands and research ([costs.md](cost
 | `economy` | `arc1` | [economy.md](economy.md), [buildings.md](buildings.md) | Resources, caps, buildings and their daily resolution, land; prices, buying, selling, switching off (buildings.md). |
 | `demand` | `arc1` | [demand.md](demand.md) | Demand per tradeable good: noise, speculators, saturation, Promote. |
 | `attention` | `entities` | [attention.md](attention.md) | **Draft** Each adversary's Attention and countdown: the speculators' count (what draws them in and drives them out); ATLAS's notice, strength, actions and appeasement on [atlas.md](atlas.md) (307). |
-| `programs` | `arc1` | [programs.md](programs.md), [programs-verbs.md](programs-verbs.md), [programs-readings.md](programs-readings.md), [programs-text.md](programs-text.md), [programs-variables.md](programs-variables.md), [commands.md](commands.md) | Programs, processors, instructions (`if` blocks, `build`); verbs and the startup program (programs-verbs.md); conditions and readings (programs-readings.md); the text form (programs-text.md); variables and `SET` (programs-variables.md); running commands, overclocks (commands.md). |
+| `programs` | `arc1` | [programs.md](programs.md), [programs-blocks.md](programs-blocks.md), [programs-verbs.md](programs-verbs.md), [programs-readings.md](programs-readings.md), [programs-text.md](programs-text.md), [programs-variables.md](programs-variables.md), [commands.md](commands.md) | Programs, processors, instructions (`build`); blocks, `while` loops and `until done` (programs-blocks.md); verbs and the startup program (programs-verbs.md); conditions and readings (programs-readings.md); the text form (programs-text.md); variables and `SET` (programs-variables.md); running commands, overclocks (commands.md). |
 | `dream` | `flat` | [dream.md](dream.md) | What Dream does to boredom. |
 | `projects` | `drain` | [projects.md](projects.md), [projects-rows.md](projects-rows.md), [projects-ships.md](projects-ships.md) | Projects scoped to a timeline or forever (none to a run), funded over time. |
 | `shipments` | `arc1` | [shipments.md](shipments.md) | Launch pads, loading, launching, payouts. |
-| `research` | `arc1` | [research.md](research.md) | Science-bought upgrades, gated by visibility. |
+| `research` | `arc1` | [research.md](research.md), [research-rows.md](research-rows.md) | Science-bought upgrades, gated by visibility; the rows and when each shows (research-rows.md). |
 | `ideology` | `geometric` | [ideology.md](ideology.md) | Three axes, Fund commands, ranks and each axis's modifier. |
 | `events` | `arc1` | [events.md](events.md), [events-conditions.md](events-conditions.md), [events-display.md](events-display.md) | The quest chain, side quests and one-off events, with their unlocks; story modals and the activity feed (events-display.md). |
 | `achievements` | `grid` | [achievements.md](achievements.md) | The achievements grid: rows of six, a row's reward paid with at most one missing. |
@@ -42,75 +42,7 @@ as are content's base costs of buildings, commands and research ([costs.md](cost
 
 ## The day
 
-One tick is one in-game day. The run's day (`run.day`) is 0 on its first day until step 15
-counts it. Each tick, in this order (`Rules::tick`, `rules.rs`):
-
-1. Yesterday's flows fold into the breakdown's rolling average and the day's record
-   clears (economy; display only).
-2. **Boredom** grows by the phase rate, escalated past the last phase from Act 2 on, less the
-   buildings' daily cut (boredom); then the debug **cheat building**, if
-   bought, makes and relieves ([cheats.md](cheats.md); Sandbox freezes boredom and the
-   calendar there).
-3. **Overclocks** past their last day expire (programs).
-4. **Adversaries**: ATLAS's appeasement settles yesterday, the speculators' Attention
-   decays, a speculator may arrive or drift away, then ATLAS's day (in Act 2 he may notice
-   the land owned; his Attention and ask set from it; once he has noticed, his effects fade
-   and his countdown runs, an action landing when it runs out) (attention); then
-   **demand** decays its forces and is set for the day (demand).
-5. **Upkeep-free buildings** (Solar Panels) produce (economy); then ATLAS's **Grid
-   disruption** drains its share of that energy, up to what is there (atlas).
-6. **Programs** run, paid first: each processor one step (programs, with shipments,
-   demand, ideology and dream for their commands' effects, economy for `build`).
-7. **Buildings that take upkeep** resolve on what is left: full passes, then partial
-   production (economy); then the **Cortex**'s daily credits and science (cortex) and a
-   paid achievement row's daily credits (achievements).
-8. **Projects** drain their funding (projects).
-9. The **Mass Driver** loads and may launch, then **pads** cool down (shipments).
-10. The **burst countdown** runs; a **speculator burst** when it runs out, landing only while
-    a speculator is here (demand); then Scout Study's science (earth_tech_rows).
-11. The day's **rate** per resource is kept for the Resources panel's per-day number (programs),
-    then the **clamp**: what is over a cap first funds open projects
-   ([projects-ships.md](projects-ships.md#excess-production)), then a completed Lunar Power Exchange
-    sells what is left over its cap, then today's production past a cap is cut (a stock over its cap keeps what it
-    held without it), energy and boredom cut to their caps (boredom has none in Act 1), the cut counted as overflow, and
-    every resource lifted to zero (economy, *Over-cap stock*).
-12. **Quests, side quests and events** check their conditions (events); then
-    **auto-research** buys the flagged items it can (achievements).
-13. **Achievements** check the day's flows, the run's and the timeline's totals (achievements).
-14. **Ideology** bests are recorded in the career (ideology); a queued **Cortex** addition
-    starts once a point is free for it (cortex).
-15. The run's **day** count rises.
-16. If the Telescope's quest completed today (Act 1 held at the tick's start and no longer
-    does), the run **retires as Act 1's end**, Sandbox or not. Otherwise boredom at its cap
-    **forces retirement**, or a program's `retire` line that ran today retires the run
-    voluntarily, after sending the run's Earth Tech. The next run starts at once (career).
-17. **Timeline** (after the reveal): Earth Tech's day (earth_tech), the calendar moves a day,
-    the swarm's scouts and Earth's warships have it (scouts); from the arrival date, repair
-    and the wave due: Earth falls with its fleet, the timeline is won with the mothership (arrival).
-    A quest a timeline's end completes is checked at step 12 of the next tick, so it lands in
-    the next timeline.
-18. The **activity feed** is cut to its newest `activity_kept` lines (events; display only).
-    The same trim ends every applied action.
-
-**Where each step lives** (`Rules::tick`'s calls; put a new rule beside its step's): 1
-`economy::fold_flow_average`, then `run.today` cleared; 2 `boredom::grow`, `cheat::tick`;
-3 `programs::expire_overclocks`; 4 `demand::update` (`attention::day` first); 5
-`economy::produce_free`, `attention::atlas::drain`; 6
-`programs::run`; 7 `economy::resolve`, `cortex::day`, `achievements::day`; 8
-`projects::drain`; 9 `shipments::driver_day`, `shipments::tick`; 10 `demand::bursts`,
-`earth_tech::scout_science`; 11 `cheat::sandbox_hold` (Sandbox only), `programs::note_day_net`,
-`economy::clamp` (`projects::fund_excess`, `sell_excess`, the cut); 12
-`events::check`, `achievements::auto_research`; 13 `achievements::check`; 14
-`ideology::track`, `cortex::promote`; 16 `career::retire_as` (`earth_tech::send`, `close_run`,
-`timeline::on_retire` for the gap, `new_run`); 17 `timeline::tick`; 18
-`events::trim_activity`. A run's income must land by step 10 for the day's rate to count it
-(`scout_study_science_lands_in_the_days_rate`). Two traps: a launch inside the tick (a
-program's Launch at step 6, the Mass Driver at step 9) comes before the clamp, so stock read
-there can sit over its cap; and `run.today` clears only at step 1, so an action between
-ticks (a hand Launch) counts in the day just ended.
-
-Player actions apply between ticks; an illegal one changes nothing. Actions are listed on
-the page of the module that takes them (`crates/hh-core/src/action.rs` has them all).
+The order of a tick's steps and where each lives in code: [day.md](day.md).
 
 ## Content
 

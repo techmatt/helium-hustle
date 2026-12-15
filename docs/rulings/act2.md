@@ -65,7 +65,7 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
 - **No Act 3+ draft in Act 2 (Matt, 2026-12-03; 219).** Acts 3 to 5's draft content stays out
   of Act 2's reach (the Chorus, a fifth Earth Tech track, is Act 3+: [earth-tech.md](earth-tech.md)).
 - **Act 2 alignment (Matt, 2026-12-02; 216).** [arc-act2.md](../arc-act2.md) maps Act 2's story
-  beats (The countdown to Silenced, listed in [storyline.md](../storyline.md)) to
+  beats (The countdown to Silenced, listed in [storyline-beats.md](../storyline-beats.md)) to
   what phase 1 builds; a beat with no mechanic yet is marked unbuilt.
 - **Act 2's main quest line (Matt, Dec 5; 258).** It holds only what the player must achieve;
   beats that come with time (the countdown, scouts, the arrival, Dr. Quinn's scenes) are

@@ -3,7 +3,7 @@
 Each tradeable good ([shipments.md](shipments.md)) has a market whose **demand** scales what a
 launch pays. Demand is set once a day, after boredom grows and expired overclocks drop and
 before any building produces or program runs its commands; speculator bursts land after pads cool down
-([the day](README.md#the-day)). So whatever commands do today (launches, Promote)
+([the day](day.md)). So whatever commands do today (launches, Promote)
 shows in demand tomorrow.
 
 ## Rules

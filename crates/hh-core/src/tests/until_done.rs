@@ -1,4 +1,4 @@
-//! `until done:` blocks (374; docs/rules/programs.md, *Until done*). One processor takes one
+//! `until done:` blocks (374; docs/rules/programs-blocks.md, *Until done*). One processor takes one
 //! step a day, so each `advance` below is one step.
 
 use super::support::own;

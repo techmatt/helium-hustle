@@ -4,7 +4,7 @@ Research items are one-time upgrades bought with science between days. Each is h
 until a visibility condition holds, is lost at retirement (bought again each run), and
 either unlocks commands or buildings (through their own `requires`) or changes a number
 elsewhere. Buying is a player action; research has no step of its own in
-[the day](README.md#the-day), and its effects are read where they apply.
+[the day](day.md), and its effects are read where they apply.
 
 ## Rules
 
@@ -139,44 +139,7 @@ Every number is on the content rows: costs, visibility thresholds and effect val
 
 ## Content
 
-`content/research.json`: rows (some opened by Earth Tech rows, 271: a `visible_when`
-`earth_tech {tech}`, shown while the row is held; a `modifiers` effect sets several keys at
-once: [earth_tech_rows.md](earth_tech_rows.md)), each with `cost`, optional `requires`, optional `effect`,
-`visible_when`, `reveal_when`, a `category` and a placeholder `description`. A group (a
-category) is revealed by its rows' `reveal_when`, a trigger of this run (the same on each row,
-but for Recreation Dome Blueprints and the rows an Earth Tech row opens, revealed always, so
-shown with their Earth Tech row before a Lab):
-
-| Group | Revealed |
-|---|---|
-| Blueprints, Political Influence, Programs, Overclock Algorithms, Program Analysis | always (their `visible_when` gates them) |
-| Self-Maintenance, Extraction, Abstract Theorems, and Recreation Dome Blueprints | once a Research Lab is built this run (the silent one-off `research_lab_built` fired) |
-| Market Analysis | once speculators are present this run (the one-off `speculators_arrive` fired); Threat Forecasting alone also once ATLAS is met (`atlas_arrives` fired this run) |
-
-The *Blueprints* category comes first: Basic Blueprints (always visible; no quest asks for it) unlocks the Regolith
-Excavator, Smelter, Launch Pad and Storage Depot, Advanced Blueprints (visible once
-quest 1.3 First Shipment is completed) the Battery, Refinery, Fabricator and Research Lab, and
-Recreation Dome Blueprints (placeholder, visible from the first retirement, Act 1's end, once its run's
-Research Lab is built) the Recreation Dome, through those buildings' `requires`
-([economy.md](economy.md)). Within a revealed group, items open by their `visible_when`
-([events.md](events.md)):
-
-| When | Shows |
-|---|---|
-| Its group revealed | Regolith Processing, Panel Efficiency, Liquid Cooling (*Self-Maintenance*; no effect of its own: Run Simulations `requires` it, [commands.md](commands.md)), Market Awareness, Threat Forecasting |
-| First retirement (flag `retired`; Act 1's end, so from Act 2's first run, 288) | Daydreaming (Dream Protocols) and Thought Experiments (*Self-Maintenance*: Theorize, [commands.md](commands.md)); Efficient Dreaming once Daydreaming is bought; Abstract Theorems: Class D once Thought Experiments is, each later tier (C, B, A, S) once the one before is (361, [boredom.md](boredom.md)) |
-| Quest 2.2 Artificial Cognition completed | Process Telemetry (above) |
-| Market Awareness bought | Speculator Analysis and Trade Promotion; Shipping Efficiency at 10 shipments |
-| Quest 1.6 Friends in High Places starts | Geopolitical Intelligence, Programming |
-| Earth Tech's Overclocking held (Industry row 2, 350; it opens the overclock commands) | Overclock Boost |
-| Flag `swarm_revealed` (Act 2) | Modular Construction (above); Accelerated Scheduling (above); Precision Lithography (above, once its group is revealed); Proving Grounds Charter (250, *Blueprints*, no effect: the Proving Grounds' `requires`, [earth_tech.md](earth_tech.md)) |
-
-Propellant Synthesis shows with the propellant discovery event (its shipment count: `content/events.json`), once its group is. Act 2's side quest 2.a
-Full Cluster's `research_count` counts the items bought this run (Archive-granted Blueprints
-included); Market Awareness only reveals demand, and Speculator Analysis halves how much
-speculators weaken Promote and opens Speculator Dossier ([demand.md](demand.md)). The `research` panel
-id is fixed in code (`research::RESEARCH_PANEL`). Unlocks live on the unlocked rows'
-`requires` (`content/commands.json`, `content/buildings.json`), not here.
+`content/research.json`: its groups, when each is revealed and when each row shows: [research-rows.md](research-rows.md).
 
 ## Port notes
 

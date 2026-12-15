@@ -1,4 +1,4 @@
-//! `while` blocks and nesting (311; docs/rules/programs.md, *Blocks* and *Running*).
+//! `while` blocks and nesting (311; docs/rules/programs-blocks.md, and programs.md, *Running*).
 //! One processor takes one step a day, so each `advance` below is one step unless the
 //! test seats more.
 

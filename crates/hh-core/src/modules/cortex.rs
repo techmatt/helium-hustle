@@ -742,7 +742,7 @@ pub fn add(r: &Rules, g: &mut GameState, id: &str, part: Option<u32>) -> Result<
 /// part is the active one or none is active; a Theorem when the active setup has its Axioms
 /// free; repeated until none moves. A start-of-run talent pays then, once a run. A loaded
 /// list first fills the build ([`fill`]). After an edit, and each day (Insight may have
-/// freed a point: docs/rules/README.md, *The day*). A respec's empty build waits whole for
+/// freed a point: docs/rules/day.md). A respec's empty build waits whole for
 /// the retirement (`cortex_plan_waits`).
 pub fn promote(r: &Rules, g: &mut GameState) {
     fill(r, g);

@@ -103,12 +103,13 @@ the rows.
 **From a frozen state** (366): `hh-sim handsfree --seeds A,B --save DIR` writes each career's
 state as it stops (the set stops at its first win: the next timeline's day 0) to
 `DIR/<seed>.json`, and `hh-sim timelines --save F` the same for one career. `hh-sim timelines
---from F --timelines N --player P [--ideology X] [--knobs K]` plays N more timelines from that
-state (its own saved config; its `achievements` list counts what the career already held). A set's state keeps its startup program, so Bootstrap would load
+--from F --timelines N --player P [--ideology X] [--knobs K] [--config C]` plays N more
+timelines from that state (its `achievements` list counts what the career already held),
+under its own saved config or, with `--config`, under C (375; 367 had to patch its
+checkpoints' `config` instead). A set's state keeps its startup program, so Bootstrap would load
 the set's hypervisor each run: set `career.startup` to null before a generalist plays it.
-Local runs only (a farm reads no file outside its tree). `--from` plays the state's saved
-config and ignores `--config`: a read of a `configs/baseline.json` change patches the
-checkpoints' `config` first (367's `patch_ck.py`). 366's boredom-tools read played
+`{seed}` in F is the seed, so `--from DIR/{seed}.json` plays each seed's own state and farms
+with the states under `experiments/results/<item>/farm/` ([farming.md](farming.md)). 366's boredom-tools read played
 each tool hard with the generalist's measuring knobs: Domes `cap_at=0`; Dream (any axis, its
 Gardens bought as the Dome is, once Dream is open) `dream_tool=1,tool_at=0,tool_procs=8`;
 Theorize (the Rationalist's tool) `tool_at=0,tool_procs=8`; the Abstract Theorems as focus
@@ -124,8 +125,9 @@ run lengths included): `experiments/results/370_break_boredom_tools_overnight/`.
 
 ## Costs and recipes
 
-What a read costs, and the recipes (tuning a sim player, past run 1, Act 2, ship cost
-reads, battle odds, which build reads configs when): [experiments-costs.md](experiments-costs.md).
+What a read costs, and the recipes (tuning a sim player, past run 1, Act 2, which build
+reads configs when): [experiments-costs.md](experiments-costs.md); ship cost reads and battle
+odds: [experiments-costs-battle.md](experiments-costs-battle.md).
 
 ## Reads against another revision
 

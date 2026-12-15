@@ -1,4 +1,4 @@
-//! What one view costs (docs/architecture.md, *The view*), split into its state
+//! What one view costs (docs/architecture-view.md), split into its state
 //! copies, and a digest of every view's JSON over the golden game: a refactor
 //! that only reshapes how the view is built keeps the digest.
 //! `cargo run --release -p hh-sim --example view_bench` (~10 s).

@@ -1,7 +1,7 @@
 # Dream (module `dream`, variant `flat`)
 
 What the Dream command does to boredom. Dream is a command, so it runs when a processor
-reaches it in a program, in the programs step of [the day](README.md#the-day) (programs.md).
+reaches it in a program, in the programs step of [the day](day.md) (programs.md).
 It is a module of its own so another Dream (such as Dream Echo, not built) can be added as a
 variant.
 

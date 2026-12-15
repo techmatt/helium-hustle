@@ -362,7 +362,7 @@ fn earth_tech_research_shows_with_its_row() {
 }
 
 /// The day's order (271's diff review): Scout Study's science lands in the run's day, so the
-/// day's rate (`programs::note_day_net`, step 11 of docs/rules/README.md, *The day*) counts
+/// day's rate (`programs::note_day_net`, step 11 of docs/rules/day.md) counts
 /// it, not in the timeline's step 17 after it.
 #[test]
 fn scout_study_science_lands_in_the_days_rate() {

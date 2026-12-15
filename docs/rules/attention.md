@@ -29,7 +29,7 @@ speed, `ceil((interval − charge) / speed)` (`attention::days_left`).
 Attention at which it can arrive (310: a power, not 155's geometric step, so the count keeps
 growing with credits earned and holding them takes ever more Arbitrage Engines).
 
-**The day.** Each day, before demand is set ([the day](README.md#the-day), step 4, inside
+**The day.** Each day, before demand is set ([the day](day.md), step 4, inside
 demand's update), after the decay, one draw `u` uniform in 0..1 (stream `adversaries`, drawn
 every day):
 
