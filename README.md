@@ -49,7 +49,10 @@ Rust stable (nothing pins a version) with the `wasm32-unknown-unknown` target, w
 Times are on this machine; 320's (the cold builds, `set_golden.py`, content edits) are upper
 bounds at `-j 6`: [320](experiments/results/320_build_test_speed/README.md). The three test
 lanes' are 383's, built, at `--test-threads=2` on a quiet box (default threads run them
-faster): [383](experiments/results/383_test_cleanup/README.md).
+faster): [383](experiments/results/383_test_cleanup/README.md). An item's Rust builds and
+lanes run below normal priority at 6 jobs, 3 while another item runs alongside (CLAUDE.md):
+`nice -n 10 cargo test-fast -j 6` (the lanes pass `-j` to their build; conductor's `start`
+runs a job below normal already).
 
 ```sh
 cargo test-fast                              # the fast lane, its binaries side by side: ~10 s built (hh-core's the longest), +~7 s after a content or hh-core edit; a fresh worktree's first ~3-6 min at -j 6

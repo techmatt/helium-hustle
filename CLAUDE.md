@@ -35,10 +35,10 @@ Locked by Matt: changing any of these is his decision, not an implementation det
   at once, and **only through `libm`** (wrapped in `crate::math`): platform float functions
   break native = wasm. Never `#[allow]` the lint that bans them.
 - **`RULES_REVISION` and a pinned golden game.** Any change to how games play out bumps
-  `RULES_REVISION` (from the constant in `crates/hh-core/src/lib.rs`, not a number in the
-  prompt) and updates the golden constants: the steps, and which change moves which constant, are
-  in [docs/rules-changes.md](docs/rules-changes.md). Give the new revision in the rules-history
-  row and the report. A moved fingerprint means play changed; a rename or refactor leaves it put.
+  `RULES_REVISION` (read it from `crates/hh-core/src/lib.rs`, not from the prompt) and updates
+  the golden constants: steps, and which change moves which constant, in
+  [docs/rules-changes.md](docs/rules-changes.md). Give the new revision in the rules-history row
+  and the report. A moved fingerprint means play changed; a rename or refactor leaves it put.
 - **Every tunable number lives in a config** under `configs/`, with **no defaults in code**: a
   missing key is a load error, never a silent fallback. A test may build its own config. Sim
   agents' numbers are player strategy, not rules, and exempt (docs/rulings/sim.md).
@@ -49,7 +49,7 @@ Locked by Matt: changing any of these is his decision, not an implementation det
   `hh-core`.
 - **Before the report**, `git grep` each renamed name and each changed number, and reread the
   `docs/rules/` file a changed mechanic touches: a diff doesn't show the prose it left stale.
-  A removed or moved mechanic: grep its prose names too ("Stress Tolerance", "Earth Tech's
+  For a removed or moved mechanic, grep its prose names too ("Stress Tolerance", "Earth Tech's
   growth cut", "the boredom research"), not only its id, across `docs/`, `content/` text and
   `crates/` comments and param descriptions.
 
@@ -59,10 +59,11 @@ Locked by Matt: changing any of these is his decision, not an implementation det
   sections ("NNN's changes"), no archive files. History is git and the item's write-up under
   `experiments/results/<item>/`.
 - **Each doc stays under 14,336 B** (15 KB less a 1 KB margin): README, CLAUDE.md, every
-  `web/*.md` and every page under `docs/`. `wc -c` a page before adding to it. Trim a full page
-  first (cut what the code or a generated table already says), or split a whole topic into a
-  sibling page both link, never into an archive. Then fix every link and `file.md, *Section*`
-  reference to the moved text, or leave the heading as a one-line stub that links on.
+  `web/*.md` and every page under `docs/`. `wc -c` a page before adding to it. If it is full,
+  trim it first (cut what the code or a generated table already says), or split a whole topic
+  into a sibling page both link, never into an archive; then fix every link and
+  `file.md, *Section*` reference to the moved text, or leave the old heading as a one-line stub
+  that links on.
 - **Every rules change** updates the `docs/rules/` files it touches and adds its row to
   `docs/rules-history.md` (revision, what changed, why) in the same commit.
 - **A change to a clock or a boredom or pacing rule** (run, gap, timeline, boredom growth, cap
@@ -74,32 +75,30 @@ Locked by Matt: changing any of these is his decision, not an implementation det
 
 ## Working rules
 
-Commands, their times and a fresh worktree's first steps: README, *Build and test*. Rust
-builds run at `-j 6` under `nice`, `-j 3` only while another item runs alongside.
+Commands, their times and a fresh worktree's first steps: README, *Build and test*.
 
 - **Commit to the branch you are on.** Leave nothing uncommitted. Never commit to or push `main`.
+- **Rust builds run at `-j 6` under `nice`**, `-j 3` only while another item runs alongside
+  (README, *Build and test*).
 - **Testing is light by default** (docs/rulings/engine.md, *Testing*). After every change, run
   the fast lane (`cargo test-fast`) and the checks for what you touched (`npm test` in `web/`).
   Before a commit that touches Rust, `content/` or `configs/`, also run the full run,
-  `cargo test-all` (it rebuilds stale debug checkpoints into `web/public/checkpoints/`, even
-  for a comment in the generalist's sources: commit them, docs/checkpoints.md). Two kinds of commit skip it: Markdown or `web/` alone; and an edit to only
-  story, help or UI text in `content/` (fingerprint and `RULES_REVISION` unmoved), which runs
-  `python scripts/set_golden.py` (it moves only the golden content hash) and then the fast lane.
+  `cargo test-all`; it rebuilds stale debug checkpoints into `web/public/checkpoints/` (even
+  after a comment edit in the generalist's sources), and you commit them (docs/checkpoints.md).
+  Two kinds of commit skip the full run: Markdown or `web/` alone; and an edit to only story,
+  help or UI text in `content/` (fingerprint and `RULES_REVISION` unmoved), which runs
+  `python scripts/set_golden.py` (it moves only the golden content hash), then the fast lane.
   A test over ~2 s moves to the slow lane, never deleted. Leave
   `cargo clippy --workspace --all-targets` and `cargo fmt --all -- --check` clean.
 - **Heavy reads only on request** (a bug hunt, or the prompt asks), never as routine: a full
   `npm run qa`, e2e, balance reads (`hh-sim balance` beyond the warning check's, ladders,
-  before/after reads) and other sweeps. A before/after read (against main, another commit, or
-  new rules with old agents) builds its other side with `python scripts/baseline.py`
+  before/after reads) and other sweeps. A before/after read builds its other side (main,
+  another commit, or new rules with old agents) with `python scripts/baseline.py`
   (docs/experiments.md, *Reads against another revision*).
 - **Farm a read of many careers** (`handsfree` batches, `timelines` on several seeds, `--from`
-  states) through `farm-seeds`, never as local batches. Put candidate files under
-  `experiments/results/<item>/farm/` and commit; then `farm-seeds --at HEAD FIRST COUNT
-  out/<item>/r.jsonl handsfree --timelines 8 …` (the last commit: plain `farm-seeds` plays the
-  working tree, edits made mid-farm included; the read's own options, no seed or thread flags), and
-  `hh-sim farm --table` prints the local run's table less its wall times. Each commit's first
-  farm waits for its wasm bundle, so farm a batch of reads after one commit. A paired read's
-  other side farms with `farm-seeds --at <commit>`. Recipe: [docs/farming.md](docs/farming.md).
+  states) through conductor's `farm-seeds --at HEAD`, never as local batches: commit its
+  candidate files under `experiments/results/<item>/farm/` first, and farm a batch of reads
+  after one commit. The command, its options and the table: [docs/farming.md](docs/farming.md).
 - **Rebuild `hh-sim` before a read after editing `content/`, `scenarios/` or
   `configs/battle.json`:** `hh-core` embeds them (README, *Layout*).
 - **Background any step over ~30 seconds** (builds, tests, sims, servers) and wait on the real
@@ -120,9 +119,9 @@ builds run at `-j 6` under `nice`, `-j 3` only while another item runs alongside
 - **Times are local, 12-hour clock** (2:45pm), in reports, docs and progress lines.
 - **American English everywhere:** content, docs, UI, comments and names.
 - **Scratch and run output go in `out/`** (git-ignored), never `%TEMP%`.
-- **Screenshots stay out of git:** your own checks, taken only when needed, go in
-  `C:\Code\gdrive-sync\helium-hustle\screenshots\<item>\`; only those a write-up needs are
-  committed to the item's results folder (docs/rulings/ui.md).
+- **Screenshots stay out of git:** take your own only when needed and keep them in
+  `C:\Code\gdrive-sync\helium-hustle\screenshots\<item>\`; commit only those a write-up needs,
+  to the item's results folder (docs/rulings/ui.md).
 
 ## Report
 
