@@ -1,10 +1,9 @@
 //! Shipments: pads, their cargo, launches, demand and the activity feed's shipments.
 
 use super::support::{own, program};
-use super::{baseline, f, rules, set};
-use crate::driver::{play, Policy};
+use super::{f, rules, set};
 use crate::modules::economy;
-use crate::{Action, Fx, Session};
+use crate::{Action, Fx};
 
 #[test]
 fn shipments_load_launch_pay_and_cool_down() {
@@ -135,9 +134,7 @@ fn demand_stays_in_its_band_and_moves() {
 #[test]
 fn the_activity_feed_logs_shipments_and_quests_and_keeps_the_newest() {
     let r = rules();
-    let mut s = Session::new(&baseline(), 1, None).unwrap();
-    play(&mut s, 900, Policy::Script);
-    let a = &s.state.run.activity;
+    let a = &super::script_state(900).run.activity;
     assert!(a.iter().any(|x| x.kind == "quest" && x.id == "qpower_boot_sequence"));
     let ship = a.iter().find(|x| x.kind == "shipment").expect("a shipment by day 900");
     assert!(ship.amount.is_some_and(|v| v > Fx::ZERO) && ship.quantity.is_some());

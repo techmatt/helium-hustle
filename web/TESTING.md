@@ -13,7 +13,7 @@ unlock from day 0 (293): a check of those unlocks calls the driver's `setCheats(
 before starting its game.
 
 **When to run them** (light testing per item, CLAUDE.md): a `web/` change runs `npm test`,
-the web fast lane (`npm run check` then `npm run unit`, ~2.4 s, tsc ~1.6 s of it). e2e (~3 min) and qa
+the web fast lane (`npm run check` then `npm run unit`, ~2.4 s, tsc ~1.6 s of it). e2e (~2.5 min) and qa
 (~20 min) run only in a bug hunt or when the prompt asks; an item that changes a helper
 they read still fixes it, unrun. One browser at a time on this machine: several exhaust
 its memory.
@@ -29,9 +29,10 @@ protocol (no packages; the harness, shared with qa, is `scripts/cdp.mjs`) agains
 served page: `HH_URL`, required (it exits naming `vite preview` when unset),
 `HH_BROWSER` for a browser off the usual paths, `HH_SHOTS=<dir>` to save PNGs (an item's
 results folder; never copied to the shared screenshots folder unless asked, CLAUDE.md).
-About 2:40 (156 s in 291, beside a sim build): section 1 ~1:15 (Act 1's opening at 10x, its
-fastest, to Full Load, then the Telescope's checkpoint and the autopilot into Act 2);
-sections 2 to 11 ~1:20.
+About 2:30 (148 s in 383, a quiet box; each section prints its time): section 1 ~1:08
+(Act 1's opening at 10x, its fastest, to Full Load, then the Telescope's checkpoint and the
+autopilot into Act 2), 3 and 6 ~19 s each, 10 ~10 s, the rest ~1-6 s each. Game time at the
+page's speeds is most of it: what is left to cut is in 383's write-up.
 `HH_ONLY=<n>[,<n>...]` runs only those sections (what a skipped one leaves behind is set up
 directly). **What each section checks is `scripts/e2e.mjs`'s header**; in short, run in the
 order 1, 2, 3, 6 to 11, 5, 4. Quests are named by id in content's order, never by number.

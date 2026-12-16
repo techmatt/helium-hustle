@@ -4,10 +4,9 @@
 use super::support::own;
 use super::{revealed, rules};
 use crate::content::{content, panel_texts};
-use crate::driver::{play, Policy};
 use crate::modules::{economy, programs};
 use crate::view::{ResourceHelp, View};
-use crate::{GameState, Session};
+use crate::GameState;
 
 /// Every item a card's rows name is met in `g`: a shown building or command, a shown tile,
 /// research or a project only once its panel's tile shows.
@@ -93,11 +92,10 @@ fn a_fresh_games_cards_name_only_what_it_has_met() {
 
 #[test]
 fn cards_stay_inside_what_is_met_through_a_scripted_game() {
-    let mut s = Session::new(&super::baseline(), 3, None).unwrap();
-    for _ in 0..40 {
-        play(&mut s, 25, Policy::Script);
-        let v = s.rules.view(&s.state);
-        all_met(&s.state, &v);
+    // The shared scripted game (383: its own, seed 3's first 1,000 ticks, before), every 25 ticks.
+    let r = rules();
+    for g in super::script_game() {
+        all_met(g, &r.view(g));
     }
 }
 

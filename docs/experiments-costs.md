@@ -13,7 +13,10 @@ engine natively (`hh-sim speed`, 305): ~60,000 ticks a second plain on the golde
 arrival of 1,000 ships ~0.19 s. A program career's time is ~90% plain ticks; a generalist's
 about 40% ticks, 50% its views (a fifth of that the day played on a copy, `peek`). Where the
 time goes and what is left to gain: [305](../experiments/results/305_sim_speed/README.md)
-(262 and 137 before it).
+(262 and 137 before it). Every `experiment` and `ladder` run from the repo root also times the
+engine for its table's speed lines (`lab::speed_line`: the golden game, 20,000 plain ticks, then
+`scripts/wasm-speed.mjs` when the wasm is built), ~5 s of each: a one-game, 100-tick grid takes
+~5.2 s (383).
 
 **The page's own cost**: headless Edge's main thread busy under 10 ms a wall second at 1x,
 about 60 (a new game) to 100 (`everything`) at 200x (305); a wake (every 100 ms) ~1.2-3 ms of wasm, the rest Preact's redraw.

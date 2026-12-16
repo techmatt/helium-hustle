@@ -571,16 +571,15 @@ fn forced_retirement_starts_the_next_run_with_career_bonuses() {
 #[test]
 fn the_script_reaches_the_first_shipment_and_plays_act_1_on() {
     let r = rules();
-    let mut s = Session::new(&baseline(), 1, None).unwrap();
-    play(&mut s, 2000, Policy::Script);
-    let c = &s.state.career;
+    let g = super::script_state(2000);
+    let c = &g.career;
     for q in ["qpower_boot_sequence", "qsmelting", "qfirst_shipment"] {
         assert!(c.completed_quests.contains(q), "{q}");
     }
     assert_eq!((c.retirements, c.run_number), (0, 1));
-    assert!(s.state.run.stats.shipments >= 1);
-    assert!(s.state.amount("boredom") > r.p.boredom.base_cap, "{}", s.state.amount("boredom"));
-    let v = r.view(&s.state);
+    assert!(g.run.stats.shipments >= 1);
+    assert!(g.amount("boredom") > r.p.boredom.base_cap, "{}", g.amount("boredom"));
+    let v = r.view(g);
     assert_eq!(v.boredom.cap, None);
     assert!(!v.can_retire);
 }

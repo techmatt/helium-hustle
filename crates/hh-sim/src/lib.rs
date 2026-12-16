@@ -42,7 +42,7 @@ pub(crate) fn median(mut xs: Vec<i64>) -> Option<i64> {
     (n > 0).then(|| if n % 2 == 1 { xs[n / 2] } else { (xs[n / 2 - 1] + xs[n / 2]) / 2 })
 }
 
-// The unit tests' binary (main.rs and tests/cli.rs set their own): see main.rs.
+// The unit tests' binary (main.rs and tests/*.rs set their own): see main.rs.
 #[cfg(test)]
 #[global_allocator]
 static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;

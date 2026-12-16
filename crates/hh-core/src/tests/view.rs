@@ -1,19 +1,17 @@
 //! The view: its legality flags, pads, nav tiles, the story timeline and event texts.
 
 use super::support::{buy, own};
-use super::{baseline, f, rules, set};
-use crate::driver::{play, Policy};
-use crate::{Action, Fx, GameState, Session};
+use super::{f, rules, set};
+use crate::{Action, Fx, GameState};
 
 #[test]
 fn the_views_can_apply_flags_agree_with_is_legal() {
     // The view answers "would it apply" with blocker functions, not by playing the
     // action on a copy; they must say what `apply` says.
-    let mut s = Session::new(&baseline(), 7, None).unwrap();
+    // The shared scripted game every 25 ticks (383: its own, seed 7's first 1,500 ticks, before).
+    let r = &rules();
     let mut checked = [0u32; 2];
-    for _ in 0..60 {
-        play(&mut s, 25, Policy::Script);
-        let (r, g) = (&s.rules, &s.state);
+    for g in super::script_game() {
         let v = r.view(g);
         assert_eq!(v.can_buy_land, r.is_legal(g, &Action::BuyLand), "land at tick {}", g.tick);
         assert_eq!(v.can_retire, r.is_legal(g, &Action::Retire), "retire at tick {}", g.tick);

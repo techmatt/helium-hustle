@@ -48,13 +48,13 @@ Rust stable (nothing pins a version) with the `wasm32-unknown-unknown` target, w
 
 Times are on this machine; 320's (the cold builds, `set_golden.py`, content edits) are upper
 bounds at `-j 6`: [320](experiments/results/320_build_test_speed/README.md). The three test
-lanes' are 346's, built, at `--test-threads=2` on a box another project kept busy (an idle
-box with default threads runs them faster): [346](experiments/results/346_test_cleanup/README.md).
+lanes' are 383's, built, at `--test-threads=2` on a quiet box (default threads run them
+faster): [383](experiments/results/383_test_cleanup/README.md).
 
 ```sh
-cargo test-fast                              # the fast lane, its binaries side by side: ~13 s built, +~7 s after a content or hh-core edit; a fresh worktree's first ~3-6 min at -j 6
-cargo test --workspace                       # the same tests one binary after another (bare `cargo test` too, which also builds the examples): ~25 s
-cargo test-all                               # the full run, slow lane too: ~27 s built (tests/cli.rs the longest binary), ~3.5 min cold at -j 6
+cargo test-fast                              # the fast lane, its binaries side by side: ~10 s built (hh-core's the longest), +~7 s after a content or hh-core edit; a fresh worktree's first ~3-6 min at -j 6
+cargo test --workspace                       # the same tests one binary after another (bare `cargo test` too, which also builds the examples): ~18 s
+cargo test-all                               # the full run, slow lane too: ~25 s built (tests/cli.rs the longest binary), ~37 s when it rebuilds stale checkpoints, ~3.5 min cold at -j 6
 python scripts/set_golden.py                 # the golden pins, from the lanes' build: ~2 s built, ~7 s after a content edit (320; a busy box: minutes, 337)
 cargo clippy --workspace --all-targets       # must stay clean; ~7 s
 cargo fmt --all                              # rustfmt.toml: 120 wide, "Max" heuristics; `-- --check` to verify; ~1 s
@@ -79,7 +79,8 @@ block means removing its struct and field too.
 `#[ignore = "slow lane: ..."]` and only `cargo test-all` (or `cargo test-slow`, those alone)
 runs it; a long seeded check splits its cases (`keel_etas`). A career test stops once all it
 asserts is settled (260, 346), a grid's player that never ends Act 1's run plays only as long
-as the test needs (346), and a game several tests read is played once (`golden_session`).
+as the test needs (346), and a game several tests read is played once (`golden_session`,
+hh-core's `script_game`).
 The aliases (`.cargo/config.toml`) run `crates/xtask`: it builds as `cargo test --tests` does, then
 runs every test binary at once, each printed whole as it ends, then their times (a red
 binary's panics sit above the times: don't tail the log short). A bare word filters:
@@ -89,8 +90,9 @@ alone can outlast the tests by many minutes, the linker's `vctip.exe` still runn
 tests, run the test binary (`<exe> --list`, `<exe> --exact <name>`), under
 `target/debug/build/<crate>/<hash>/out/` (per-test times: `RUSTC_BOOTSTRAP=1 <exe> -Z
 unstable-options --report-time`; set on `cargo` instead, it rebuilds everything). `cargo test`
-runs its binaries one after another (their sum); in `cli.rs` the tests holding `view_lock`
-run one after another too. Why a cold build takes what it does, and what does not speed it up (sccache, rust-lld, a shared target dir): [docs/build-machine.md](docs/build-machine.md). In `web/`, e2e and qa are the browser lanes, on request only (web/TESTING.md); qa, the bug
+runs its binaries one after another (their sum). `cli.rs` plays the full-view grid in a child
+process of itself (`full_view_child`), so no test there holds a lock; the checkpoint rebuild
+is a binary of its own (`tests/checkpoints.rs`), so a stale one starts with the lane (383). Why a cold build takes what it does, and what does not speed it up (sccache, rust-lld, a shared target dir): [docs/build-machine.md](docs/build-machine.md). In `web/`, e2e and qa are the browser lanes, on request only (web/TESTING.md); qa, the bug
 hunts' checker (`HH_NEW=1` adds ATLAS, `while`, program rows, the battle, variables and the fall), is [web/QA.md](web/QA.md).
 
 **A second target dir** (a parallel helper) is set absolute:

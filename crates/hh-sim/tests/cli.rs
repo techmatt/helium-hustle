@@ -158,29 +158,10 @@ const PINNED: &[(&str, u64, &str)] = &[
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
-/// side by side: a test that checks their games against pins holds this while it plays, so
-/// the drift test's full view never leaks into another's games.
-static VIEW: std::sync::Mutex<()> = std::sync::Mutex::new(());
-
-fn view_lock() -> std::sync::MutexGuard<'static, ()> {
-    VIEW.lock().unwrap_or_else(|e| e.into_inner())
-}
-
-/// Sim players read the full view until dropped (a failed assertion included).
-struct FullView;
-
-impl FullView {
-    fn on() -> Self {
-        hh_sim::agents::set_full_view(true);
-        FullView
-    }
-}
-
-impl Drop for FullView {
-    fn drop(&mut self) {
-        hh_sim::agents::set_full_view(false);
-    }
-}
+/// side by side: the full view is switched on only in a child process of this test binary
+/// ([`full_view_child`]), so no test here ever plays on it and none needs a lock (383: the
+/// pinned tests held one, so the two ladder grids played one after the other).
+const FULL_VIEW_CHILD: &str = "HH_FULL_VIEW_CHILD";
 
 const LADDER_PLAYERS: &str =
     "random,greedy,author=generalist:commit=1,min_gap=15,casual=generalist:commit=1,min_gap=110,handsoff";
@@ -232,10 +213,11 @@ fn played(dir: &str) -> Vec<(String, u64, String)> {
 
 /// The ladder's grid, played on the sim players' own view, prints its tables, writes its
 /// results and plays `PINNED`'s games. The same grid on the full view plays them too:
-/// [`the_full_view_plays_the_ladders_pinned_games`], in the slow lane.
+/// [`the_full_view_plays_the_ladders_pinned_games`]. Both in the slow lane (383: ~6 s, a third
+/// of the fast lane's tests; the fast lane's agent pins are the generalist's and the planner's).
 #[test]
+#[ignore = "slow lane: the ladder's grid, 10 careers (~6 s)"]
 fn the_ladder_writes_results_and_plays_the_pinned_games() {
-    let _v = view_lock();
     let dir = root("out/hh-sim-tests/ladder");
     let out = run(&grid("experiment", LADDER_PLAYERS, &["--out", &dir, "--threads", "5"])).unwrap();
     for want in [
@@ -293,22 +275,36 @@ fn the_ladder_writes_results_and_plays_the_pinned_games() {
 
 /// The sim players' view (`Rules::agent_view`, docs/rulings/sim.md *View*) plays the same
 /// games as the full view: the ladder's grid on the full view plays `PINNED`, as the
-/// fast lane's [`the_ladder_writes_results_and_plays_the_pinned_games`] does on their own.
+/// ladder's [`the_ladder_writes_results_and_plays_the_pinned_games`] does on their own.
 /// (A field the view leaves out that a player starts reading panics instead; hh-core's
 /// `the_sim_players_view_is_the_full_view_without_what_they_never_read` checks the fields.)
-/// Until 286 one test played both grids.
+/// Until 286 one test played both grids. The grid plays in a child process of this test
+/// binary ([`full_view_child`]), so it runs beside the other tests (383).
 #[test]
-#[ignore = "slow lane: the ladder's grid again, on the full view (~5-8 s)"]
+#[ignore = "slow lane: the ladder's grid again, on the full view (~6-8 s)"]
 fn the_full_view_plays_the_ladders_pinned_games() {
-    let _v = view_lock();
-    let full = {
-        let _full = FullView::on();
-        let dir = root("out/hh-sim-tests/views-full");
-        run(&grid("experiment", LADDER_PLAYERS, &["--out", &dir, "--threads", "5"])).unwrap();
-        played(&dir)
-    };
+    let dir = root("out/hh-sim-tests/views-full");
+    let _ = std::fs::remove_file(format!("{dir}/games.jsonl"));
+    let exe = std::env::current_exe().unwrap();
+    let child = std::process::Command::new(exe)
+        .args(["--exact", "full_view_child", "--test-threads=1", "--nocapture"])
+        .env(FULL_VIEW_CHILD, &dir)
+        .output()
+        .unwrap();
+    let said = format!("{}{}", String::from_utf8_lossy(&child.stdout), String::from_utf8_lossy(&child.stderr));
+    assert!(child.status.success() && said.contains("1 passed"), "the full-view child failed: {said}");
     let pinned: Vec<(String, u64, String)> = PINNED.iter().map(|&(a, s, f)| (a.into(), s, f.into())).collect();
-    assert_eq!(full, pinned, "the full view played other games than PINNED (the sim players' view's)");
+    assert_eq!(played(&dir), pinned, "the full view played other games than PINNED (the sim players' view's)");
+}
+
+/// The full-view grid, in the child process [`the_full_view_plays_the_ladders_pinned_games`]
+/// starts (`HH_FULL_VIEW_CHILD` names its output folder): the full view is switched on for
+/// that whole process. Run any other way, it does nothing.
+#[test]
+fn full_view_child() {
+    let Ok(dir) = std::env::var(FULL_VIEW_CHILD) else { return };
+    hh_sim::agents::set_full_view(true);
+    run(&grid("experiment", LADDER_PLAYERS, &["--out", &dir, "--threads", "5"])).unwrap();
 }
 
 /// The hands-off player's own play, pinned: the one player funds only its
@@ -322,7 +318,6 @@ const HANDSOFF_PIN: &str = "da082327368ce52f";
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]
 fn the_handsoff_loadout_ships_and_buys_after_if_opens() {
-    let _v = view_lock();
     let dir = root("out/hh-sim-tests/handsoff");
     let mut a = grid("experiment", "handsoff", &["--out", &dir]);
     a[1] = root("experiments/handsoff.json");
@@ -346,6 +341,7 @@ fn the_handsoff_loadout_ships_and_buys_after_if_opens() {
 }
 
 #[test]
+#[ignore = "slow lane: medium's grid twice (~3 s)"]
 fn real_time_is_a_projection_that_changes_no_game() {
     let fp = |humans: &str| {
         let dir = root(&format!("out/hh-sim-tests/humans-{}", humans.replace(',', "-")));
@@ -398,6 +394,7 @@ fn a_game_is_the_same_whatever_the_thread_count() {
 }
 
 #[test]
+#[ignore = "slow lane: medium's grid on two configs (~3 s)"]
 fn compare_pairs_two_configs_on_the_same_seeds() {
     let out = run(&grid("compare", MEDIUM, &["--set", "ideology.rank_base_score=10"])).unwrap();
     assert!(out.contains("## Paired") && out.contains("run 1 ticks") && out.contains("# Side B"), "{out}");
@@ -492,7 +489,6 @@ const ECON_PIN: &str = "1754fe658c7ea17b";
 
 #[test]
 fn the_planner_under_the_author_is_pinned() {
-    let _v = view_lock();
     let dir = root("out/hh-sim-tests/econ");
     let econ = hh_sim::agents::expert(Some(1));
     let mut a = grid("experiment", &econ, &["--out", &dir, "--max-ticks", "400"]);
@@ -515,7 +511,6 @@ const GENERALIST_PIN: &str = "8d751f72a586d1de";
 
 #[test]
 fn the_generalist_is_pinned() {
-    let _v = view_lock();
     let dir = root("out/hh-sim-tests/generalist");
     let spec = hh_sim::agents::skilled(Some(1));
     let mut a = grid("experiment", &spec, &["--out", &dir, "--max-ticks", "1000"]);
@@ -537,7 +532,6 @@ fn the_generalist_is_pinned() {
 /// rank 5's score in some run.
 #[test]
 fn the_committed_generalists_play_their_own_axes() {
-    let _v = view_lock();
     let c = baseline();
     let out = run(&args(&[
         "axes",
@@ -1158,17 +1152,4 @@ fn vs_human_skilled_reads_an_older_record_and_today_replays_best_effort() {
     std::fs::write(&bad, format!("{}\n{buy}\n{}\n", lines[0], lines[1..].join("\n"))).unwrap();
     let out = run(&args(&["playlog", &bad, "--today"])).unwrap();
     assert!(out.contains("First stops working: run 1 day 1 (tick 1): Buy Data Center skipped,"), "{out}");
-}
-
-/// 221: the saved debug checkpoints are rebuilt automatically when the rules, the config
-/// or the player move (Matt, 2026-12-03): stale ones are written into the tree here, to be
-/// committed with the change; the stale-checkpoint warning is the backstop.
-#[test]
-#[ignore = "slow lane: rebuilds stale debug checkpoints (one generalist career to timeline 4, ~20 s)"]
-fn stale_checkpoints_are_rebuilt() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
-    // Under the lock a checkpoint-reading test takes too (`checkpoints::current`).
-    if hh_sim::checkpoints::current(&root).unwrap().is_some() {
-        assert_eq!(hh_sim::checkpoints::stale(&root).unwrap(), None);
-    }
 }

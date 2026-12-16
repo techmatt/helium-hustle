@@ -364,7 +364,13 @@ async function playOpening() {
       const pad = await evaluate(`(() => { const p = document.querySelector('[data-pad="0"]'); return p ? p.querySelector('select').value + ' ' + p.dataset.cargo + ' ' + p.dataset.padState : '-'; })()`);
       console.log(`     day ${s.day}, quest ${s.quest}, credits ${s.res.credits}, science ${s.res.science ?? '-'}, titanium ${s.res.titanium ?? '-'}, he3 ${s.res.he3 ?? '-'}, propellant ${s.res.propellant ?? '-'}, pad ${pad}, program ${s.lines.join(',')}`);
     }
-    if (await exists('[data-panel="commands"] [data-id="launch_pads"], [data-testid="add-launch_pads"], [data-panel="commands"] option[value="launch_pads"]')) fullPads = true;
+    // One read of the page (383): Full Load can complete between `look()` and here, its wake
+    // showing Launch Full Pads with qtrade's modal; only a sighting while the same render still
+    // shows this quest, no modal open, is too early.
+    const early = await evaluate(`(() => !!document.querySelector('[data-panel="commands"] [data-id="launch_pads"], [data-testid="add-launch_pads"], [data-panel="commands"] option[value="launch_pads"]')
+      && document.querySelector('[data-testid="quest"]')?.dataset.quest === ${q(quest)}
+      && !document.querySelector('[data-testid="story-modal"]'))()`);
+    if (early) fullPads = true;
     // Research: Basic Blueprints for the extraction chain (the Smelter, the pad), Advanced
     // Blueprints for Full Load's Refinery.
     const want = quest === 'qsmelting' || quest === 'qfirst_shipment' ? 'basic_blueprints' : quest === 'qfull_load' ? 'advanced_blueprints' : null;
@@ -1602,12 +1608,27 @@ async function freshGame() {
   const career = await evaluate(`document.querySelector('[data-testid="playlog-status"]').dataset.career`);
   const logDir = await evaluate(`fetch('/__playlog?career=${career}').then((r) => r.json()).then((j) => j.dir)`);
   check(career.startsWith('bot_'), `an automated browser's career is filed as a bot's: ${career}`);
-  await sleep(2500); // the page sends its log every 2 s
   const logFile = resolve(logDir, `${career}.jsonl`);
-  const logLines = existsSync(logFile) ? readFileSync(logFile, 'utf8').trim().split('\n').map((l) => JSON.parse(l)) : [];
-  const kinds = new Set(logLines.map((l) => l.kind));
+  const readLog = (strict) =>
+    (existsSync(logFile) ? readFileSync(logFile, 'utf8').trim().split('\n') : []).flatMap((l) => {
+      try {
+        return [JSON.parse(l)];
+      } catch (e) {
+        if (strict) throw e;
+        return [];
+      }
+    });
+  const logComplete = (ls) => {
+    const kinds = new Set(ls.map((l) => l.kind));
+    return ls[0]?.kind === 'header' && ls[0].commit && ['action', 'speed', 'panel', 'session_start'].every((k) => kinds.has(k));
+  };
+  // The page sends its log every 2 s: read until it holds what the check wants, at most 5 s
+  // (383: a fixed 2.5 s before), then once more strictly (a line half written while polling
+  // is skipped there, never here).
+  for (const end = Date.now() + 5000; !logComplete(readLog(false)) && Date.now() < end; ) await sleep(100);
+  const logLines = readLog(true);
   check(
-    logLines[0]?.kind === 'header' && logLines[0].commit && ['action', 'speed', 'panel', 'session_start'].every((k) => kinds.has(k)),
+    logComplete(logLines),
     `the play log is on disk: ${logFile} (${logLines.length} lines, ${logLines.filter((l) => l.kind === 'action').length} actions)`,
   );
 
@@ -1979,8 +2000,11 @@ async function skipped(n) {
 try {
   if (ONLY) console.log(`HH_ONLY: sections ${[...ONLY].join(', ')}`);
   for (const [i, [n, section]] of SECTIONS.entries()) {
-    if (!ONLY || ONLY.has(n)) await section();
-    else if (SECTIONS.slice(i + 1).some(([m]) => ONLY.has(m))) await skipped(n);
+    const t0 = Date.now();
+    if (!ONLY || ONLY.has(n)) {
+      await section();
+      console.log(`     section ${n}: ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    } else if (SECTIONS.slice(i + 1).some(([m]) => ONLY.has(m))) await skipped(n);
   }
   check(pageErrors.length === 0, `no page errors${pageErrors.length ? `: ${pageErrors.join(' | ')}` : ''}`);
 } catch (e) {

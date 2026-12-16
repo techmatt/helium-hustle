@@ -68,7 +68,8 @@ the generalist's play (`checkpoints::PLAYER_SOURCES`: the generalist and its tab
 agents' seat and helpers, `agents/buy.rs`, the builder's research list, the planner's
 `model.rs`, the look loop), so a change there under the same spec, a comment
 too, reads stale. The full lane (`cargo test-all`, the
-slow test `stale_checkpoints_are_rebuilt`) rebuilds stale ones into the tree, to commit with
+slow test `stale_checkpoints_are_rebuilt`, in its own binary `tests/checkpoints.rs` so it
+starts with the lane, 383) rebuilds stale ones into the tree, to commit with
 the change that moved them, under a file lock (`checkpoints::current`) that a test reading
 them takes too, so one running beside the rebuild waits for it (229). `make` plays the
 player built into the binary: rebuild `hh-sim` after editing it. As a backstop Start from and Set current quest mark one from another revision,

@@ -239,6 +239,35 @@ pub(crate) fn golden_session() -> &'static Session {
     &golden().session
 }
 
+/// Ticks between [`script_game`]'s states, and how many it keeps.
+pub(crate) const SCRIPT_EVERY: u64 = 25;
+const SCRIPT_STATES: usize = 80;
+
+/// One scripted game from a new game on seed 1, 2,000 ticks: its state every
+/// [`SCRIPT_EVERY`] ticks (`[i]` at tick `(i + 1) * SCRIPT_EVERY`), played once per test binary
+/// and shared by the tests that walk or end a scripted game (383: four played their own,
+/// ~4.6 s together).
+pub(crate) fn script_game() -> &'static [crate::GameState] {
+    static G: std::sync::OnceLock<Vec<crate::GameState>> = std::sync::OnceLock::new();
+    G.get_or_init(|| {
+        let mut s = Session::new(&baseline(), 1, None).unwrap();
+        (0..SCRIPT_STATES)
+            .map(|_| {
+                play(&mut s, SCRIPT_EVERY, crate::driver::Policy::Script);
+                s.state.clone()
+            })
+            .collect()
+    })
+}
+
+/// [`script_game`]'s state at tick `tick` (a multiple of [`SCRIPT_EVERY`]).
+pub(crate) fn script_state(tick: u64) -> &'static crate::GameState {
+    assert!(tick > 0 && tick.is_multiple_of(SCRIPT_EVERY), "{tick}");
+    let g = &script_game()[(tick / SCRIPT_EVERY - 1) as usize];
+    assert_eq!(g.tick, tick);
+    g
+}
+
 #[test]
 fn golden_game() {
     let s = golden_session();

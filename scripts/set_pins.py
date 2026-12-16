@@ -7,13 +7,13 @@ does the golden game). Run the tests first, failing pins and all:
     python scripts/set_pins.py
 
 Sets `PINNED` (the ladder's players, from ladder/games.jsonl), `HANDSOFF_PIN`
-(handsoff/games.jsonl, written by a slow-lane test: `cargo test-all` runs it) and
-`GENERALIST_PIN` (generalist/games.jsonl) and `ECON_PIN` (the expert's,
+(handsoff/games.jsonl; these two written by slow-lane tests: `cargo test-all` runs
+them) and `GENERALIST_PIN` (generalist/games.jsonl) and `ECON_PIN` (the expert's,
 econ/games.jsonl). A pin whose games file is missing is left as is and named.
 Prints what it set, each games file's modification time, and a warning for a file
 older than the newest read by more than STALE_S (a run that didn't write it: the
-hands-off file after a `cargo test-fast`, or a test-all that panicked first), whose
-pin it still copies.
+ladder's and hands-off files after a `cargo test-fast`, or a test-all that panicked
+first), whose pin it still copies.
 """
 
 import datetime

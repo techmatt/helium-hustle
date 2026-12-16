@@ -10,7 +10,7 @@
 //! carries the rules revision, config hash and player it was made with, the seed and the
 //! career's actions to that moment, so a play log begun from it replays from the seed.
 //! [`stale`] says when those no longer match today's; the full lane rebuilds them then
-//! (`tests/cli.rs`), under the lock [`current`] takes, which a test reading them takes too.
+//! (`tests/checkpoints.rs`), under the lock [`current`] takes, which a test reading them takes too.
 //!
 //! `vs` plays the skilled player on from a checkpoint (the same state, so the same seed
 //! and overrides) and sets it beside a play log begun from that checkpoint: what each has
