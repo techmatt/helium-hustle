@@ -38,11 +38,12 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   of everything. Excess resources go toward the single current objective (the main quest's
   next step, or a project). Plain rules for research, retirement, ideology and programs.
   *(default, 299; the prompt asks for "a simple rule")* Ships: once the Ships group opens,
-  of the open classes within 4/5 of the best battle strength per whole price, the one
+  of the open classes within 4/5 (`ship_band`) of the best battle strength per whole price, the one
   completed least (319, `view::ship_project`), funded as the axis's rank-5 project is (credits at no less than
-  `fund_share` of income), every completion again; excess funding left on. *(default, 326)*
-  Once the career has felled the mothership and until it holds Full Roster, a class within a
-  third of the best not yet built this timeline comes first; in Act 2 the Telescope's rebuild
+  `ship_share` of income), every completion again; excess funding left on. *(default, 378)*
+  Only a class whose credits still owed the timeline's earning pace can pay by the arrival
+  (`ship_reach`). *(default, 326)* Once the career has felled the mothership and until it
+  holds Full Roster, a class within a third (`roster_band`) of the best not yet built this timeline comes first; in Act 2 the Telescope's rebuild
   takes a ship's place while its worth (its Alert's Earth warships plus its extra science, as
   credits) a credit is at least the best class's (off by default since 366). *(default, 366)*
   From run day 1400 of an Act 2 run the ship takes its most a day and idle credits wait for

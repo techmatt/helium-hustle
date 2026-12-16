@@ -83,18 +83,11 @@ pub(super) fn table_project(v: &View) -> Option<&'static str> {
     cases::projects().find(|id| v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed))
 }
 
-/// A Ships-group class within this share of the best value is as good a buy (319).
-const SHIP_VALUE_BAND: (i64, i64) = (4, 5);
-
-/// A class not yet built this timeline within this share of the best value comes first while
-/// the roster rule holds ([`ship_project`]'s `roster`; 326, strategy).
-const ROSTER_BAND: (i64, i64) = (1, 3);
-
 /// The open ship class most paid into (its costs paid at buy prices over its price), if any
 /// is part paid and what it still owes can be had: each cost on hand, made, or bought by a
 /// command open now (335's `ship_finish`; circuits have no buy, so a Carrier short of them
 /// with no Fabricator would hold the ship's place for good).
-pub(super) fn started_ship(v: &View) -> Option<&'static str> {
+pub(super) fn started_ship(v: &View, reach: &dyn Fn(&hh_core::view::ProjectView) -> bool) -> Option<&'static str> {
     let worth = |m: &BTreeMap<String, Fx>| {
         m.iter().fold(Fx::ZERO, |a, (r, n)| a + if r == "credits" { *n } else { *n * unit_price(r) })
     };
@@ -110,7 +103,7 @@ pub(super) fn started_ship(v: &View) -> Option<&'static str> {
     v.projects
         .iter()
         .filter(|x| x.group == Some("ships") && x.repeatable && x.unlocked && super::super::fundable(x))
-        .filter(|x| x.progress.values().any(|n| *n > Fx::ZERO) && had(x))
+        .filter(|x| x.progress.values().any(|n| *n > Fx::ZERO) && had(x) && reach(x))
         .map(|x| (worth(&x.progress) * Fx::from_int(1000) / worth(&x.costs).max(Fx::ONE), x.id))
         .max_by_key(|o| o.0)
         .map(|o| o.1)
@@ -118,7 +111,7 @@ pub(super) fn started_ship(v: &View) -> Option<&'static str> {
 
 /// The Ships group's class to buy (299; 319): of the open repeatable ones (AEGIS aside, the
 /// table's), the most battle strength (the estimate's, its class's measured worth in it) per
-/// whole price at buy prices; among those within [`SHIP_VALUE_BAND`] of the best, the one
+/// whole price at buy prices; among those within `band`% of the best (`ship_band`, 4/5 since 319), the one
 /// built least this timeline, since a mix beats one type (238's counters). The first in
 /// screen order on a tie. Strategy, not a rule.
 ///
@@ -129,11 +122,21 @@ pub(super) fn started_ship(v: &View) -> Option<&'static str> {
 /// before any class is open, against the best class's figure then (the Ships group's rows
 /// show, locked).
 ///
-/// `roster` (326): a class not built this timeline within [`ROSTER_BAND`] of the best
+/// `roster` (326): a class not built this timeline within that percent (`roster_band`, a
+/// third since 326; 33 since 378) of the best
 /// comes first (the best of those), so every class Earth builds gets one (Full Roster, 321)
 /// and the fleet mixes. (Pricing a cost the run makes at [`MADE_SHARE`], as a building's
 /// is, fell the mothership in 2 careers of 24 against 22: 326's read.)
-pub(super) fn ship_project(v: &View, rebuild: Option<(&'static str, Fx, Fx)>, roster: bool) -> Option<&'static str> {
+///
+/// `reach` (378, the `ship_reach` knob): only a class it can still finish by the arrival
+/// counts as open ([`Generalist::ship_reachable`]).
+pub(super) fn ship_project(
+    v: &View,
+    rebuild: Option<(&'static str, Fx, Fx)>,
+    roster: Option<i64>,
+    reach: &dyn Fn(&hh_core::view::ProjectView) -> bool,
+    band: i64,
+) -> Option<&'static str> {
     let unit = unit_price;
     let price = |x: &hh_core::view::ProjectView| {
         x.costs.iter().fold(Fx::ZERO, |a, (r, n)| a + if r == "credits" { *n } else { *n * unit(r) })
@@ -143,6 +146,7 @@ pub(super) fn ship_project(v: &View, rebuild: Option<(&'static str, Fx, Fx)>, ro
         v.projects
             .iter()
             .filter(|x| x.group == Some("ships") && x.repeatable && (x.unlocked || !unlocked))
+            .filter(|x| !unlocked || reach(x))
             .filter_map(|x| {
                 let class = x.id.strip_prefix("ship_")?;
                 let p = price(x);
@@ -170,14 +174,14 @@ pub(super) fn ship_project(v: &View, rebuild: Option<(&'static str, Fx, Fx)>, ro
         }
     }
     let best = open.iter().map(|o| o.0).max()?;
-    if roster {
-        let floor = best.mul_ratio(ROSTER_BAND.0, ROSTER_BAND.1);
+    if let Some(band) = roster {
+        let floor = best.mul_ratio(band, 100);
         let unbuilt = open.iter().filter(|o| o.1 == 0 && o.0 >= floor).max_by_key(|o| o.0);
         if let Some(o) = unbuilt {
             return Some(o.2);
         }
     }
-    let floor = best.mul_ratio(SHIP_VALUE_BAND.0, SHIP_VALUE_BAND.1);
+    let floor = best.mul_ratio(band, 100);
     let mut pick: Option<&(Fx, u32, &'static str)> = None;
     for o in open.iter().filter(|o| o.0 >= floor) {
         if pick.is_none_or(|p| (o.1, std::cmp::Reverse(o.0)) < (p.1, std::cmp::Reverse(p.0))) {
@@ -837,6 +841,7 @@ pub(super) fn boredom_price(v: &View) -> Fx {
     if v.earth_tech.is_none() || v.day == 0 {
         return Fx::ZERO;
     }
+    let mult = BOREDOM_VALUE.with(std::cell::Cell::get);
     let days = Fx::from_int(v.day as i64);
     let added = v
         .boredom
@@ -849,7 +854,18 @@ pub(super) fn boredom_price(v: &View) -> Fx {
     if net <= Fx::ZERO {
         return Fx::ZERO;
     }
-    (v.run_stats.credits_earned / days) / net
+    ((v.run_stats.credits_earned / days) / net).mul_int(mult) / Fx::from_int(100)
+}
+
+thread_local! {
+    /// The `boredom_value` knob (378, percent): [`boredom_price`] × it / 100. Set by the player
+    /// at each look, as `cases::set_barred`; a career plays on one thread.
+    static BOREDOM_VALUE: std::cell::Cell<i64> = const { std::cell::Cell::new(100) };
+}
+
+/// Sets the `boredom_value` knob's percent for [`boredom_price`].
+pub(super) fn set_boredom_value(percent: i64) {
+    BOREDOM_VALUE.with(|x| x.set(percent));
 }
 
 /// The maker of an input an unlocked credit command (as [`earner`] reads one) lacks.

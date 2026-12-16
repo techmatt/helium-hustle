@@ -33,7 +33,8 @@ generalist's `KNOBS` list: a new knob gets its line here.
 **Projects, ranks and the table**
 
 - `table_hold` (354, 369; on in every tier): the special-case table's project (Blueprint Archive, AEGIS) leaves the target building's credits and the next research's science like any project; `table_hold=0`: it takes them all.
-- `fund_share`: the share of processors Fund takes under a rank, and the least share of a day's credits a rank-5 project or a ship class gets.
+- `fund_share`: the share of processors Fund takes under a rank, and the least share of a day's credits a rank-5 project gets (a ship class's: `ship_share`, which defaults to it).
+- `rank_procs` (378): the processors a rank objective buys whatever they cost; past them, only within `patience`.
 - `act2_rank` (326): the rank an Act 2 run plays for on its axis while the quest asks nothing it can work on.
 - `introspect_share` (326): Introspect's share of the main program's steps (0: the table's `Introspect` row decides).
 
@@ -44,8 +45,11 @@ generalist's `KNOBS` list: a new knob gets its line here.
 - `dream_tool` (366; on for the Humanist since 367): Dream is the tool for any axis, on enough seats to meet the day's growth, and a buyable Meditation Garden replaces the Dome.
 - `dream_any` (370, on): Dream as another axis's tool while it pays; off, a Nationalist or Rationalist without `dream_tool` never Dreams.
 - `dream_extra` (370, off): Dream seats past those meeting the day's growth, so boredom falls.
+- `boredom_value` (378, 300): the boredom price (the run's credits a day over the day's boredom) in percent, wherever a point is priced (Dream as another axis's tool, the credit command, a Dome's cut, a Garden).
+- `dream_procs` (378, 8): in Act 2, with the boredom tool running, processors up to this many whatever they cost, so the tool's seats come on top of main's and Fund's; 0 off.
 - `both` (370, off): with `dream_tool`, the tool program also runs the axis's own tool (Theorize) beside Dream.
 - `theorems` (366; on since 367): the Abstract Theorems' tiers are Act 2's first focus research once the table's research rows are bought.
+- `theorem_max` (378): the dearest tier, in science, `theorems` makes the focus (Class S is priced past it).
 
 **Earth Tech**
 
@@ -64,6 +68,11 @@ generalist's `KNOBS` list: a new knob gets its line here.
 - `rush_day` (366, on): from this run day in Act 2, with a class open, the ship takes its most a day of each cost and idle credits wait for it.
 - `idle_ships` (330; on since 332): idle credits wait for a ship rather than buying science for Earth Tech while a class is open.
 - `fuel_line` (340, on): in Act 2 the first active pad's fuel is always wanted and its buy line always written.
+- `ship_reach` (378, 50): a ship class is funded (and a part-paid one finished first) only while the credits it still owes are within this percent of what the timeline's earning pace (credits earned over its days so far) brings by the arrival, plus the credits on hand; 0 off.
+- `ship_share` (378): the least share of a day's credits a ship class gets (`fund_share` before 378; defaults to it).
+- `roster_band` (378; 326's third): once the career has felled the mothership and until Full Roster, a class not built this timeline within this percent of the best comes first.
+- `ship_band` (378; 319's 4/5): a ship class within this percent of the best strength per price is as good a buy; of those, the one built least is funded.
+- `idle_reserve` (378): credits kept on hand before idle credits buy science for Earth Tech.
 - `telescope` (326; off since 366): `telescope=6` funds the Telescope's rebuild in a ship's place while it is worth as much a credit.
 - `scope_first` (358, off): with `telescope=6`, the rebuild is funded right after the table's project.
 

@@ -102,9 +102,12 @@ a run plays for rank `ACT2_RANK` on its committed axis instead (below). At each 
   over the day's boredom (growth plus what commands added a day this run), since it brings
   the forced retirement and its years-long gap nearer. The credit command is the one whose
   step is worth most after its boredom at that price, and none whose step is worth nothing
-  (Sell Cloud Compute gives way to Run Simulations, or to no sale). With `dream_tool=0` a
+  (Sell Cloud Compute gives way to Run Simulations, or to no sale); `boredom_value` scales
+  that price. With `dream_tool=0` a
   Nationalist runs Dream while a Dream's relief at that price, less its costs, beats an
-  earner's step. Act 1 is a tutorial and not a balance target: no price there.
+  earner's step. With `dream_procs`, while the tool runs, it buys processors up to that
+  many (ahead of the boredom cap's building), so the tool's seats come on top of main's and
+  Fund's. Act 1 is a tutorial and not a balance target: no price there.
 - **Act 2's rank:** with a free objective in Act 2, a run plays as for a rank until its
   committed axis reaches `ACT2_RANK` (`act2_rank` overrides it; the reads: 327's and 330's
   write-ups). A Nationalist rank adds to the alert level a day

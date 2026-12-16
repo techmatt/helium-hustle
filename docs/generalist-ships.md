@@ -16,15 +16,22 @@ rules (docs/rulings/sim.md); each knob in one line: [rulings/sim-knobs.md](rulin
   credits earned a day: from leftovers alone growth took them all (seed 4133's Exchange:
   never past 440 of 2,000 in a timeline).
 - **Ships** (299): once the Ships group is open and the table's project is not, an open
-  repeatable class is funded (319, `view::ship_project`: of the classes within 4/5 of the best
-  strength per whole price at buy prices, the one completed least, so the fleet mixes) the
-  same way as the rank-5 project, from what the objective's project doesn't still need, its
-  credits at no less than `fund_share` of the credits earned a day, every completion again
+  repeatable class is funded (319, `view::ship_project`: of the classes within `ship_band`
+  of the best strength per whole price at buy prices, the one completed least, so the fleet
+  mixes) the same way as the rank-5 project, from what the objective's project doesn't still
+  need, its credits at no less than `ship_share` of the credits earned a day, every completion again
   (299). Once the career has felled the mothership and until it has Full Roster, each class
-  within a third of the best is built once a timeline first (326, the best of its read:
+  within a third (`roster_band`) of the best is built once a timeline first (326, the best of its read:
   [326's write-up](../experiments/results/326_telescope_rate_and_player_pass/README.md)).
   `ship_finish` (335, on): a class already paid into is funded until done before another,
-  while what it still owes can be had.
+  while what it still owes can be had. `ship_reach` (378; 50 by default, 0 off): a class counts as open (for
+  the pick and for `ship_finish`) only while the credits it still owes are within that
+  percent of what the timeline's earning pace brings by the arrival (its credits earned so
+  far over its calendar days, gaps counted) plus the credits on hand. Before it, the pick
+  moved on to the class least built (a Dreadnought) late in a timeline, and it sat part paid
+  at the arrival: 28% of the ship credits in 378's baseline. With every open class out of
+  reach, no ship is funded, but `idle_ships`, `ship_day` and `rush_day` still hold credits
+  as for one; those credits count toward the reach, so the cheapest class comes back in.
 - **`ship_day`** (340; 1200 by default, 0 off): in Act 2, from run day 1200 with a class
   open, the building pick skips a bottleneck's maker and stops after the boredom cap's
   building, `pg_run`'s Proving Grounds excepted (they are Earth Tech's, not the run's), and

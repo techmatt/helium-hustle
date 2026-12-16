@@ -76,7 +76,8 @@ each commit (a doc-only one too) waits for the bundle's build, ~100 s cold, ~36 
 timeline's `fleet` (`player_made`: the fleet less Earth's own yards, [simulator-measuring.md](simulator-measuring.md)),
 `runs_land` and `atlas`; an arm off is a config copy (`--config F`; `timelines` takes no `--set`). A
 generalist career of 8 timelines takes ~1 min on one thread (48 `--player strong` careers
-through `farm-seeds`, one browser worker beside the main box: 7-9 min, 371; 9-10 runs a timeline of
+through `farm-seeds`, one browser worker beside the main box: 7-9 min, 371; the main box
+alone, 6 slots: 9-10 min, 378; 9-10 runs a timeline of
 ~2,300-3,400 ticks, the arrival ~day 36,500). Arms diverge chaotically: a toothless change
 moves one timeline's player fleet ±12-22%, so 12 seeds × 6 timelines read the arm mean to SE
 ~2.7%. Wins confound later timelines: a won timeline resets, and the generalist's

@@ -142,6 +142,15 @@ pub const KNOBS: &[&str] = &[
     "dream_any",
     "dream_extra",
     "both",
+    "ship_reach",
+    "ship_share",
+    "ship_band",
+    "theorem_max",
+    "rank_procs",
+    "idle_reserve",
+    "dream_procs",
+    "boredom_value",
+    "roster_band",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -155,7 +164,8 @@ const TOOL: u32 = 2;
 const EARN_COUNT: u32 = 10;
 /// Credits a unit of energy is worth to the payback order (strategy).
 const ENERGY_VALUE: i64 = 1;
-/// Processors a rank objective buys toward whatever they cost (strategy).
+/// Processors a rank objective buys toward whatever they cost (strategy; the `rank_procs`
+/// knob's default since 378).
 const RANK_PROCESSORS: u32 = 3;
 /// The most load steps a program line asks for at once.
 const MAX_LOADS: i64 = 40;
@@ -164,7 +174,7 @@ const MAX_LOADS: i64 = 40;
 const RESEARCH_FIRST: i64 = 300;
 /// The dearest Abstract Theorems tier `theorems` makes the focus (367): Class S (priced past
 /// what pays off in Act 2, 361) is never saved for.
-const THEOREM_MAX: i64 = 10_000;
+const THEOREM_MAX: i64 = 10_000; // the `theorem_max` knob's default since 378
 /// A material it makes is valued at this percent of its buy price (strategy).
 const MADE_SHARE: i64 = 25;
 /// What a resource no command buys is valued at, in credits a unit, when pricing a
@@ -180,7 +190,7 @@ const BUY_DAYS: i64 = 150;
 const BUY_COVER_DAYS: i64 = 10;
 /// Credits kept on hand before idle credits buy science for Earth Tech, and the most
 /// science one look's line buys (strategy, 272).
-const IDLE_RESERVE: i64 = 1000;
+const IDLE_RESERVE: i64 = 1000; // the `idle_reserve` knob's default since 378
 const MAX_SEND: i64 = 200;
 /// The rank on the committed axis an Act 2 run plays for when the main quest asks nothing
 /// it can work on (strategy, 272: a Nationalist rank raises Earth concern a day). 3 since
@@ -384,6 +394,43 @@ pub struct Generalist {
     /// ATLAS's Insight rate (307; `appease=N`, percent of his ask, 120 by default: over
     /// `atlas_calm_max / atlas_calm_per_ask` of the ask, so the most calm at the shipped numbers).
     appease: u32,
+    /// `ship_reach=N` (378; percent, 0 off): a Ships-group class is funded, and a part-paid
+    /// one finished first (`ship_finish`), only while what it still owes in credits is within
+    /// N% of what the timeline's earning pace (credits earned so far over its days, gaps
+    /// counted) brings by the arrival, plus the credits on hand. Before it, a class the
+    /// pick moved to late (a Dreadnought, the one least built) sat part paid at the arrival:
+    /// 28% of the ship credits in the 378 baseline. Strategy, not a rule.
+    ship_reach: i64,
+    /// `ship_share=N` (378; percent): the least share of a day's credits a ship class gets
+    /// (`fund_share` before 378, which still sets the rank-5 project's). Strategy.
+    ship_share: i64,
+    /// `ship_band=N` (378; percent, 80: 319's 4/5): a ship class within N% of the best
+    /// strength per price is as good a buy, and the one built least of those is funded.
+    ship_band: i64,
+    /// `theorem_max=N` (378; [`THEOREM_MAX`] by default): the dearest Abstract Theorems tier
+    /// `theorems` makes the focus research, in science.
+    theorem_max: i64,
+    /// `rank_procs=N` (378; [`RANK_PROCESSORS`] by default): the processors a rank objective
+    /// buys toward whatever they cost; past them, only within `patience`.
+    rank_procs: u32,
+    /// `idle_reserve=N` (378; [`IDLE_RESERVE`] by default): credits kept on hand before
+    /// idle credits buy science for Earth Tech.
+    idle_reserve: i64,
+    /// `dream_procs=N` (378; 8 by default, 0 off): in Act 2, with the boredom tool running (from `tool_at`),
+    /// processors up to N whatever they cost, ahead of the boredom cap's building, so the tool's
+    /// seats come on top of main's and Fund's. Strategy, not a rule.
+    dream_procs: u32,
+    /// `boredom_value=N` (378; percent, 300 by default, 100 the plain price): the boredom price ([`boredom_price`]: the run's
+    /// credits a day over the day's boredom) × N / 100, wherever a point is priced (Dream as
+    /// another axis's tool, the credit command's boredom, a Dome's daily cut, a Garden).
+    /// The run average undervalues a day of the run's end, which a point of boredom costs:
+    /// at 100 the Nationalist's Dream almost never paid, so its tool never ran. Its read
+    /// (with `dream_procs`): experiments/results/378_stronger_parameterized_generalist.
+    boredom_value: i64,
+    /// `roster_band=N` (378; percent, 33: 326's third): once the career has felled the
+    /// mothership and until Full Roster, a class not built this timeline within N% of the
+    /// best strength per price comes first.
+    roster_band: i64,
     /// The speculators' counters (310; each on by default, `engines=0` / `promote=0` off, the
     /// arms of 310's read): Arbitrage Engines bought when they pay back
     /// ([`Self::engine_gain`]), and a Promote line for each good shipped.
@@ -467,6 +514,15 @@ impl Generalist {
             scope_first: k.get("scope_first", 0) > 0,
             energy_hold: k.get("energy_hold", 1) > 0,
             appease: k.get("appease", 120).clamp(0, 400) as u32,
+            ship_reach: k.get("ship_reach", 50).clamp(0, 10_000),
+            ship_share: k.get("ship_share", k.get("fund_share", 50)).clamp(0, 100),
+            ship_band: k.get("ship_band", 80).clamp(0, 100),
+            theorem_max: k.get("theorem_max", THEOREM_MAX).clamp(0, 1_000_000_000),
+            rank_procs: k.get("rank_procs", i64::from(RANK_PROCESSORS)).clamp(0, 64) as u32,
+            idle_reserve: k.get("idle_reserve", IDLE_RESERVE).clamp(0, 1_000_000_000),
+            dream_procs: k.get("dream_procs", 8).clamp(0, 64) as u32,
+            boredom_value: k.get("boredom_value", 300).clamp(0, 10_000),
+            roster_band: k.get("roster_band", 33).clamp(0, 100),
             engines: k.get("engines", 1) > 0,
             promote: k.get("promote", 1) > 0,
             engine_days: k.get("engine_days", 300).clamp(1, 10_000),
@@ -525,7 +581,7 @@ impl Generalist {
         let table_open = || cases::research().any(|x| v.research.iter().any(|r| r.id == x && researchable(r)));
         if self.theorems && Self::act2(v) && !table_open() {
             let tier = |id: &str| {
-                v.research.iter().any(|r| r.id == id && researchable(r) && r.cost <= Fx::from_int(THEOREM_MAX))
+                v.research.iter().any(|r| r.id == id && researchable(r) && r.cost <= Fx::from_int(self.theorem_max))
             };
             if let Some(r) = roles::escalation_research().find(|id| tier(id)) {
                 return Some(r);
@@ -762,7 +818,7 @@ impl Generalist {
             // (Per processor granted, 272: the Superconductive Data Center's 3.)
             .min_by_key(|b| Self::worth(v, b) / granted(b.id).max(Fx::ONE))?;
         let reach = self.income.rate.mul_int(self.patience as i64) + amount(v, "credits");
-        if v.processors >= upto && (upto < RANK_PROCESSORS || Self::worth(v, b) > reach) {
+        if v.processors >= upto && (upto < self.rank_procs || Self::worth(v, b) > reach) {
             return None;
         }
         if reachable(v, b) {
@@ -834,6 +890,18 @@ impl Generalist {
                 return Some((m, "the tool's input"));
             }
         }
+        // `dream_procs` (378): with the boredom tool running, processors up to that many, so
+        // the tool's seats (Dream's: enough to meet the day's growth) leave main's and Fund's.
+        // Ahead of the cap's building: after it, a Dome was always there to buy first.
+        if self.dream_procs > v.processors && Self::act2(v) && !matches!(aim, Aim::Project(_)) {
+            let running = self.boredom_tool(v).is_some_and(|t| command_unlocked(v, t))
+                && v.boredom.cap.is_some_and(|c| v.boredom.amount.mul_int(100) >= c.mul_int(self.tool_at));
+            if running {
+                if let Some(x) = self.rank_processors(v, self.dream_procs) {
+                    return Some((x.0, "the tool's processors"));
+                }
+            }
+        }
         // Boredom at `cap_at`% of its cap or past: a building that raises the cap (the run's own clock).
         if !matches!(aim, Aim::Project(_))
             && cap(v, "boredom").is_some_and(|c| amount(v, "boredom").mul_int(100) >= c.mul_int(self.cap_at))
@@ -889,7 +957,7 @@ impl Generalist {
                         }
                     }
                 }
-                if let Some(x) = self.rank_processors(v, RANK_PROCESSORS) {
+                if let Some(x) = self.rank_processors(v, self.rank_procs) {
                     return Some(x);
                 }
             }
@@ -1048,6 +1116,31 @@ impl Generalist {
         (started || days <= self.payback as i64 * LASTING_PAYBACK).then_some((p.id.as_str(), days))
     }
 
+    /// Whether a Ships-group class can be finished by the arrival (`ship_reach`, 378): the
+    /// credits it still owes within `ship_reach`% of what the timeline's earning pace brings by
+    /// the arrival (its credits earned so far over its calendar days, gaps counted: timeline
+    /// 1's from the reveal over days counted from 2100, so it reads low there), plus the credits
+    /// on hand. Every class passes with the knob at 0, before the timeline has earned anything,
+    /// or with no timeline. (A first form read the pace off the credits paid into ships: one
+    /// slow start held every class shut, and the ships' pace stayed at nothing.)
+    fn ship_reachable<'v>(
+        &self,
+        v: &'v View,
+        tday: u64,
+        tleft: u64,
+        earned: Fx,
+    ) -> impl Fn(&hh_core::view::ProjectView) -> bool + 'v {
+        let credits = |m: &BTreeMap<String, Fx>| m.get("credits").copied().unwrap_or(Fx::ZERO);
+        let on = self.ship_reach > 0 && earned > Fx::ZERO && tday > 0;
+        let budget = if on {
+            // One i128 step (`mul_ratio`): earned × days left × percent overflows an i64 product.
+            earned.mul_ratio(tleft as i64 * self.ship_reach, tday as i64 * 100).saturating_add(amount(v, "credits"))
+        } else {
+            Fx::MAX
+        };
+        move |x: &hh_core::view::ProjectView| !on || (credits(&x.costs) - credits(&x.progress)) <= budget
+    }
+
     /// Funds the objective's project from what is past the target's needs: a share of the
     /// excess each day over the next gap. Its axis's rank-5 project, when it pays
     /// ([`Self::rank_project`]), is funded the same way beside it, from what the objective's
@@ -1069,7 +1162,16 @@ impl Generalist {
         // 326: each class once first, only once the career has felled the mothership and
         // until it holds the entry for building every class (Full Roster).
         let roster = !roster_earned(&p.session().state) && p.session().state.saga.repelled != 0;
+        // `ship_reach` (378): the timeline's calendar day and the days to its arrival.
+        let (tday, tleft, earned) = p
+            .session()
+            .state
+            .saga
+            .timeline
+            .as_ref()
+            .map_or((0, 0, Fx::ZERO), |t| (t.day, t.arrival.saturating_sub(t.day), t.credits_earned));
         let v = p.view();
+        let reach = self.ship_reachable(v, tday, tleft, earned);
         // What the objective's project still needs: the rank-5 one waits for those.
         let objective_needs: Vec<&String> = v
             .projects
@@ -1086,14 +1188,18 @@ impl Generalist {
         // 299: once the Ships group is open, a class (319: by strength per price,
         // `ship_project`) is funded beside the rest, from what the objective's project
         // doesn't still need (none while the table's runs).
-        let ship = if first.is_none() { ship_project(v, worth, roster) } else { None };
+        let ship = if first.is_none() {
+            ship_project(v, worth, roster.then_some(self.roster_band), &reach, self.ship_band)
+        } else {
+            None
+        };
         // `ship_finish` (335): a class already paid into is finished first. Otherwise the pick
         // moved on as classes opened (each class once first) and left the
         // others part paid for good: on seed 4908's timeline 2 a Cutter sat with all its
         // credits and 1,093 of its 1,200 titanium while the credits went to a Dreadnought,
         // then a Carrier, and the timeline built no ship of the player's.
         // (Not over a rebuild the pick put first, `telescope`.)
-        let ship = match ship.filter(|id| self.ship_finish && !cases::is_rebuild(id)).and(started_ship(v)) {
+        let ship = match ship.filter(|id| self.ship_finish && !cases::is_rebuild(id)).and(started_ship(v, &reach)) {
             Some(id) => Some(id),
             None => ship,
         };
@@ -1141,12 +1247,14 @@ impl Generalist {
                 } else {
                     Fx::ZERO
                 };
-                // The rank-5 project's credits, and the ship's (299): at least `fund_share` of
+                // The rank-5 project's credits, and the ship's (299): at least `fund_share` (the
+                // ship's: `ship_share`, 378) of
                 // the credits earned a day, as Fund takes its share of the steps (from what is
                 // left over alone, growth spent every credit first: 4133's Power Exchange never
                 // got more than 440 of its 2,000 credits in a timeline; a ship, one a timeline).
                 if (side || shipping) && ours && res == "credits" && paid < *need && amount(v, res) > Fx::ZERO {
-                    let share = (self.income.rate * Fx::from_int(self.fund_share) / Fx::from_int(100)).max(Fx::ZERO);
+                    let pct = if shipping { self.ship_share } else { self.fund_share };
+                    let share = (self.income.rate * Fx::from_int(pct) / Fx::from_int(100)).max(Fx::ZERO);
                     rate = rate.max(share).min(most);
                 }
                 // `rush_day` (366): late in a run the ship takes its most a day of what is on hand.
@@ -1159,6 +1267,7 @@ impl Generalist {
                 }
             }
         }
+        drop(reach);
         self.side_note = match side_days {
             // i64::MAX days: paid into, worth nothing today (no excess energy to sell).
             Some((id, i64::MAX)) if side_funded => format!("; funding {id} (paid into)"),
@@ -1304,7 +1413,7 @@ impl Generalist {
         // (`rush_day`, 366: a rushing run holds them for the ship, late or not.)
         let held_back = (self.idle_ships && ships_open(v) && !self.late) || self.rush;
         let sending = self.et && !held_back && v.earth_tech.as_ref().is_some_and(|e| e.funnel == 100);
-        let idle = amount(v, "credits") - held.mul_int(2) - Fx::from_int(IDLE_RESERVE);
+        let idle = amount(v, "credits") - held.mul_int(2) - Fx::from_int(self.idle_reserve);
         if sending && idle > Fx::ZERO {
             let n = (idle / Fx::from_int(2)).floor_int() / unit_price("science").floor_int().max(1);
             if n > 0 {
@@ -1650,6 +1759,7 @@ fn roster_earned(g: &hh_core::GameState) -> bool {
 impl Agent for Generalist {
     fn act(&mut self, p: &mut Player) {
         cases::set_barred(self.bar);
+        set_boredom_value(self.boredom_value);
         if self.prices.is_empty() {
             // The pad goods, from the config's base values (each priced below).
             self.prices =

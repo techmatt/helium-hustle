@@ -130,6 +130,9 @@ Dream alone, and relief 2 with the Theorems at ×0.85 at a reverted commit; a no
 cancelled). 5807-5854 (370's confirming read: shipped and Dream alone, the same command).
 5855-5902 (371's fresh read, revision 139: `timelines --timelines 8 --json --player strong
 --ideology nationalist`, and the same at main 352f5a4c, revision 138, paired). 5711-5758 again
-(371's re-tune check: the same command, 5 knob arms, revision 139).
+(371's re-tune check: the same command, 5 knob arms, revision 139). 5711-5758 again (378's
+tuning reads, revision 144: the same command, Nationalist, `--player strong` and `medium`, 9
+knob arms). 5903-5950 (378's fresh read, revision 144: the same command, strong at main dedc330c
+and at 375202bc, and medium at 375202bc).
 
-Next free: 5903
+Next free: 5951
