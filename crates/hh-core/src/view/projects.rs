@@ -274,6 +274,9 @@ pub(crate) fn reward_text(p: &Project) -> Vec<String> {
                 Some(cat) => format!("{cat} research bought in an earlier run costs ×{}", two_places(*mult)),
                 None => format!("Research bought in an earlier run costs ×{}", two_places(*mult)),
             },
+            ProjectReward::CareerResearchDiscount { mult } => {
+                format!("Research done before in this career, any timeline, costs ×{}", two_places(*mult))
+            }
         })
         .collect();
     for b in &content().buildings {

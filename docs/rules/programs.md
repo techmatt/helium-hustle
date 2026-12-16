@@ -67,7 +67,7 @@ number and Timeline, any `%`), and the line's command, building (`build`, `run`;
 Driver for `set mass driver`), research item (shown) or project (open to funding).
 **The editor's lists** (376, display only): every command, building, research item, project,
 Earth Tech track and resource unlocked at any point this career (`Career.unlocked`, noted at
-each day's end by `career::note_unlocked`, kept through retirements and falls), not only
+each day's end and each retirement (386) by `career::note_unlocked`, kept through retirements and falls), not only
 what this run has; one not available now is `unavailable` (greyed, still choosable) and its
 line is locked as above. The instructions panel keeps a line whose only lock is its thing
 from earlier this career (`programs::feature_locked` none).

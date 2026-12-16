@@ -119,6 +119,11 @@ pub fn stacked(v: Fx, n: u32) -> Fx {
     (Fx::ONE + (v - Fx::ONE).mul_int(i64::from(n))).max(Fx::ZERO)
 }
 
+/// Like [`live_rewards`], with each reward's project.
+pub fn live_rewards_of(g: &GameState) -> impl Iterator<Item = (&'static Project, &'static ProjectReward)> + '_ {
+    completed_in_order(g).into_iter().flat_map(|(p, _)| p.rewards.iter().map(move |r| (p, r)))
+}
+
 /// Like [`live_rewards`], with each reward's project's completion count.
 pub fn live_rewards_counted(g: &GameState) -> impl Iterator<Item = (&'static ProjectReward, u32)> + '_ {
     completed_in_order(g).into_iter().flat_map(|(p, n)| p.rewards.iter().map(move |r| (r, n)))

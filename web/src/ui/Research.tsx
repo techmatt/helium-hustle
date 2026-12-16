@@ -49,6 +49,21 @@ export function Research({ s }: { s: Store }) {
   );
 }
 
+/** A discounted price's full price struck through, with each project's cut on hover (386: the
+ * Universal Research Archive's 25% off research done before in the career). Nothing when the
+ * price has no discount. */
+function DiscountedFrom({ r }: { r: ResearchView }) {
+  if (r.discounts.length === 0) return null;
+  const cuts = r.discounts.map((d) => `${d.project}: −${Math.round((1 - Number(d.mult)) * 100)}%`);
+  return (
+    <>
+      <s class="muted" data-testid={`full-cost-${r.id}`} {...tip(cuts.join('. '))}>
+        {num(r.full_cost)}
+      </s>{' '}
+    </>
+  );
+}
+
 /** A research card is its Research button, like a building card (`cardButton`). The view
  * shows a row only once its `requires` is bought this run (281), so a card never waits on one. */
 export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh: Set<string> }) {
@@ -92,7 +107,14 @@ export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh:
       {!r.done && (
         <div class="card-actions">
           <span>
-            <ResChip v={v} id="science" /> {num(r.cost)} Science
+            <ResChip v={v} id="science" /> <DiscountedFrom r={r} />
+            {num(r.cost)} Science
+            {r.discounts.length > 0 && (
+              <span class="muted" data-testid={`discount-${r.id}`}>
+                {' '}
+                (−{Math.round((1 - Number(r.cost) / Number(r.full_cost)) * 100)}%)
+              </span>
+            )}
           </span>
           <span class={hint ? 'buy-hint short' : 'buy-hint muted'}>
             {hint ?? (r.over_cap.length > 0 ? needsStorage(v, r.over_cap) : '')}

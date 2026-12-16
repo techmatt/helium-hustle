@@ -123,7 +123,7 @@ impl Model {
         let amounts = |m: &hh_core::content::Amounts, f: Fx| -> Vec<(usize, Fx)> {
             m.iter().filter(|(k, _)| k.as_str() != "boredom").map(|(k, x)| (ix(k), *x * f)).collect()
         };
-        let adds = hh_core::modules::economy::output_adds(&s.state);
+        let adds = hh_core::modules::economy::base_changes(&s.state);
         let mut recipes = Vec::new();
         for b in &c.buildings {
             let bv = v.buildings.iter().find(|x| x.id == b.id.as_str());
@@ -139,7 +139,13 @@ impl Model {
                 id: b.id.clone(),
                 kind: Kind::Building,
                 command: String::new(),
-                ins: amounts(&b.upkeep, Fx::ONE),
+                ins: amounts(
+                    &b.upkeep
+                        .iter()
+                        .map(|(k, x)| (k.clone(), hh_core::modules::economy::base_upkeep(&adds, b, *x)))
+                        .collect(),
+                    Fx::ONE,
+                ),
                 outs: amounts(
                     &b.produces
                         .iter()
@@ -289,6 +295,15 @@ impl Model {
                     for o in r.outs.iter_mut().filter(|o| o.0 == at) {
                         o.1 = o.1 * (base + *value) / base;
                     }
+                }
+            }
+        }
+        // A scale on a building's base rates (386: Rich Fuel Mix): its recipe's ins and outs
+        // all × value.
+        if let Some(ResearchEffect::BuildingScale { building, value }) = effect {
+            for r in m.recipes.iter_mut().filter(|r| r.kind == Kind::Building && r.id == *building) {
+                for x in r.ins.iter_mut().chain(r.outs.iter_mut()) {
+                    x.1 = x.1 * *value;
                 }
             }
         }

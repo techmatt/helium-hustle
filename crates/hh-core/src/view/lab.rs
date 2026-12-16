@@ -1,6 +1,6 @@
 //! The Research panel: each research item's price, state and scope icon.
 
-use super::{keep, ResearchView};
+use super::{keep, ResearchDiscountView, ResearchView};
 use crate::content::content;
 use crate::modules::*;
 use crate::rules::Rules;
@@ -15,7 +15,13 @@ pub(super) fn research(r: &Rules, g: &GameState, skip: bool) -> Vec<ResearchView
         // good, the run it was bought in included.
         .filter(|item| !research::flag_held(g, item))
         .map(|item| {
-            let cost = research::price(r, g, item);
+            let full_cost = research::full_price(r, g, item);
+            let discounts: Vec<ResearchDiscountView> = research::discounts(g, item)
+                .into_iter()
+                .map(|(p, mult)| ResearchDiscountView { project: &p.name, mult })
+                .collect();
+            // `research::price`'s own product, so the card's number is what's charged.
+            let cost = discounts.iter().fold(full_cost, |c, d| c * d.mult);
             let over_cap = economy::over_cap(r, g, &research::needs_at(cost));
             ResearchView {
                 id: &item.id,
@@ -23,6 +29,8 @@ pub(super) fn research(r: &Rules, g: &GameState, skip: bool) -> Vec<ResearchView
                 description: &item.description,
                 category: &item.category,
                 cost,
+                full_cost,
+                discounts,
                 requires: item.requires.as_deref(),
                 done: g.run.research.contains(&item.id),
                 visible: research::shown(g, item),

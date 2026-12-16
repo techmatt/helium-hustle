@@ -634,7 +634,7 @@ pub struct Career {
 }
 
 /// (376) What has been unlocked at any point this career, by kind (content ids), noted each
-/// day (`career::note_unlocked`): the Programs editor's option lists.
+/// day and at each retirement (`career::note_unlocked`): the Programs editor's option lists.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Unlocked {

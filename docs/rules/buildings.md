@@ -100,4 +100,5 @@ includes 200 energy, the ignition. **Mass Driver** (Aerospace R2): a segment of 
 launcher, 6 land, ×1.3, credits, titanium and circuits ([shipments.md](shipments.md), *The Mass
 Driver*). **Meditation Garden** (Society R2's pick, its Meditation Garden part): 2 land, 200 credits and 30 regolith, no upkeep;
 each working one adds `dream_relief` to every Dream's relief, its price rising per copy ([dream.md](dream.md)).
-**Fuel Cell Array** (Industry R1's pick, Electrochemistry's Fuel Cell Array part): 2 land, ×1.5, 15 energy a day for 1 propellant.
+**Fuel Cell Array** (Industry R1's pick, Electrochemistry's Fuel Cell Array part): 2 land, ×1.3 (Matt, Dec 16, with 100 credits and 10 circuits), 15 energy a day for 1 propellant;
+Rich Fuel Mix research makes both ×1.5 ([research.md](research.md)).

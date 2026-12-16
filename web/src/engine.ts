@@ -514,12 +514,22 @@ export interface MarketView {
   speculators: Fx | null;
 }
 
+/** A project's discount on a research price: the project's name and the price's multiplier. */
+export interface ResearchDiscountView {
+  project: string;
+  mult: Fx;
+}
+
 export interface ResearchView {
   id: string;
   name: string;
   description: string;
   category: string;
   cost: Fx;
+  /** Its price before the project discounts; `cost` when none. */
+  full_cost: Fx;
+  /** Each live project discount on its price (386: the Universal Research Archive's). */
+  discounts: ResearchDiscountView[];
   requires: string | null;
   done: boolean;
   visible: boolean;

@@ -52,6 +52,18 @@ fn capitalize(s: &str) -> String {
     c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect())
 }
 
+/// The factors research `building_scale`s give `b`'s base rates (386: Rich Fuel Mix).
+fn scale_factors(ch: &economy::BaseChanges, b: &Building) -> Vec<Factor> {
+    ch.scales_of(b)
+        .map(|s| Factor {
+            label: crate::modifiers::Source::Research(s.research).label(),
+            value: s.value,
+            divide: false,
+            add: false,
+        })
+        .collect()
+}
+
 /// The factors each live source of the modifier `keys` gives (×1 left out).
 pub(super) fn key_factors(r: &Rules, g: &GameState, keys: &[&str]) -> Vec<Factor> {
     keys.iter()
@@ -82,10 +94,11 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
     };
     let keys: Vec<&str> = b.output_modifiers.iter().map(String::as_str).collect();
     let output = keys.iter().fold(Fx::ONE, |f, k| f * modifier(r, g, k));
-    let adds = economy::output_adds(g);
+    let adds = economy::base_changes(g);
     for (res, &base) in &b.produces {
         // Research's flat additions first (`economy::base_output`), then the multipliers.
         let mut factors: Vec<Factor> = adds
+            .adds
             .iter()
             .filter(|a| a.building == b.id && a.resource == res.as_str())
             .map(|a| Factor {
@@ -95,6 +108,7 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
                 add: true,
             })
             .collect();
+        factors.extend(scale_factors(&adds, b));
         factors.extend(key_factors(r, g, &keys));
         // The resource's own output keys (266: the talents' gathering, Energy and Epiphany).
         let res_keys: Vec<&str> =
@@ -109,7 +123,10 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
         } else {
             &["building_upkeep_mult"]
         };
-        line("upkeep", res, base, key_factors(r, g, keys), base * economy::upkeep_factor(r, g, res));
+        let mut factors = scale_factors(&adds, b);
+        factors.extend(key_factors(r, g, keys));
+        let value = economy::base_upkeep(&adds, b, base) * economy::upkeep_factor(r, g, res);
+        line("upkeep", res, base, factors, value);
     }
     for e in &b.effects {
         if let BuildingEffect::Store { resource, amount } = e {

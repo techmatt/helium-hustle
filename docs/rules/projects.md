@@ -99,6 +99,8 @@ at 0), and `n` times each starting building; the others live once (no row repeat
 - `research_discount`: research bought in an earlier run (career-wide) costs `mult` of its
   price, only research of `category` (a research row's) when it names one, any when null
   ([research.md](research.md)).
+- (386) `career_research_discount`: research bought in any run of the career, any timeline
+  (`saga.researched_before` too), costs `mult` of its price ([research.md](research.md)).
 - (271) `demand_mult`: `good`'s demand at launch × `value` ([shipments.md](shipments.md));
   `demand_nudge`: `amount` added to every good's promote a day ([demand.md](demand.md));
   `starting_resources`: `resources` added at every run's start ([career.md](career.md)).

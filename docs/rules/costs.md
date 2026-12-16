@@ -26,7 +26,7 @@ and a step for commands.
 | `battery` | credits 60, titanium 6 | 1.5 | 1 | - | - |
 | `storage_depot` | credits 60, regolith 30 | 1.5 | 3 | - | - |
 | `arbitrage_engine` | circuits 6, credits 120, titanium 16 | 1.25 | 1 | - | energy 2 |
-| `fuel_cell` | circuits 40, credits 500 | 1.5 | 2 | energy 15 | propellant 1 |
+| `fuel_cell` | circuits 10, credits 100 | 1.3 | 2 | energy 15 | propellant 1 |
 | `microwave_receiver` | credits 500, regolith 100, titanium 200 | 1 | 15 | - | - |
 | `recreation_dome` | circuits 30, credits 300 | 1.5 | 3 | - | - |
 | `lava_tube_vault` | credits 3000, titanium 200 | 2.2 | 0 | - | - |
@@ -90,6 +90,7 @@ and a step for commands.
 | `thought_experiments` | 300 | - |
 | `precision_lithography` | 250 | - |
 | `grid_recalibration` | 800 | - |
+| `rich_fuel_mix` | 1500 | - |
 | `efficient_dreaming` | 5000 | - |
 | `abstract_theorems_d` | 100 | - |
 | `abstract_theorems_c` | 300 | - |

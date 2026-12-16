@@ -329,6 +329,33 @@ fn building_lines_show_lasting_modifiers_with_their_math() {
     assert_eq!(g.run.today.flows["regolith"]["building:excavator"].produced, f("3"));
 }
 
+/// 386 (Matt, Dec 16): with Rich Fuel Mix researched a Fuel Cell Array's card reads 22.5
+/// energy for 1.5 propellant, and the day makes and burns that.
+#[test]
+fn rich_fuel_mix_makes_a_fuel_cell_make_and_burn_half_again() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    let line = |g: &GameState, kind: &str, res: &str| {
+        let v = r.view(g);
+        let card = v.building("fuel_cell").unwrap();
+        card.lines.iter().find(|l| l.kind == kind && l.resource == res).map(|l| l.math.clone()).unwrap()
+    };
+    assert_eq!((line(&g, "produces", "energy").value, line(&g, "upkeep", "propellant").value), (f("15"), f("1")));
+    g.run.research.insert("rich_fuel_mix".into());
+    let (made, burned) = (line(&g, "produces", "energy"), line(&g, "upkeep", "propellant"));
+    assert_eq!((made.base, made.value), (f("15"), f("22.5")));
+    assert_eq!((burned.base, burned.value), (f("1"), f("1.5")));
+    assert_eq!((made.factors[0].label.as_str(), made.factors[0].value), ("Rich Fuel Mix", f("1.5")));
+    assert_eq!(burned.factors.len(), 1);
+    // The day's numbers are the card's.
+    g.run.buildings.insert("fuel_cell".into(), crate::state::Holding::starting(1));
+    g.run.resources.insert("propellant".into(), f("100"));
+    g.run.resources.insert("energy".into(), Fx::ZERO);
+    r.advance(&mut g, 1);
+    let flow = |res: &str| g.run.today.flows[res]["building:fuel_cell"];
+    assert_eq!((flow("energy").produced, flow("propellant").consumed), (f("22.5"), f("1.5")));
+}
+
 /// Panel Efficiency (195): 150 science, each Solar Panel makes 1 more energy, on the
 /// card (a `+` factor) and in the day; Propellant Synthesis costs 75.
 #[test]

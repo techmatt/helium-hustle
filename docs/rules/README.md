@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **144** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **145** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -47,7 +47,7 @@ The order of a tick's steps and where each lives in code: [day.md](day.md).
 ## Content
 
 `content/*.json`, embedded in `hh-core`: resources (17), buildings (26), commands (23), their groups (2, `command_groups.json`: Buy and Promote, 351),
-research (33), events (38: twenty-two the quest chain, five side quests), projects (31), eight of them the Ships group's warship classes,
+research (34), events (38: twenty-two the quest chain, five side quests), projects (31), eight of them the Ships group's warship classes,
 achievements (30) in 5 rows (`achievement_rows.json`), wave achievements (3, `wave_achievements.json`), Earth Tech upgrades (41, `earth_tech*.json`), the Cortex
 (`cortex*.json`), the UI's nav tiles (`nav.json`, 19: when each panel's tile
 shows; display only) and the acts (`acts.json`, 5: each act's name and opening chain quest,

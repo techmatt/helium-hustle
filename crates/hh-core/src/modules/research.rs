@@ -155,26 +155,47 @@ pub fn talent_factor(r: &Rules, g: &GameState, item: &Research) -> Fx {
     }
 }
 
-/// Its price in science: `cost` × [`talent_factor`], ÷ its tagged axis's modifier and rounded
-/// to whole units (361: the Abstract Theorems' Rationalist rank), times a
-/// live research-discount project reward's multiplier (each whose category, if
-/// it names one, is the item's) if bought in an earlier run.
+/// Its price in science: [`full_price`] times each of its [`discounts`].
 pub fn price(r: &Rules, g: &GameState, item: &Research) -> Fx {
-    let mut c = item.cost * talent_factor(r, g, item);
-    if let Some(axis) = item.ideology.as_deref() {
+    discounts(g, item).into_iter().fold(full_price(r, g, item), |c, (_, mult)| c * mult)
+}
+
+/// Its price before the project discounts: `cost` × [`talent_factor`], ÷ its tagged axis's
+/// modifier and rounded to whole units (361: the Abstract Theorems' Rationalist rank).
+pub fn full_price(r: &Rules, g: &GameState, item: &Research) -> Fx {
+    let c = item.cost * talent_factor(r, g, item);
+    match item.ideology.as_deref() {
         // Whole units after ÷m, as a tagged building's price (131: what's shown is charged).
-        c = (c / super::ideology::modifier(r, g, axis)).round_whole();
+        Some(axis) => (c / super::ideology::modifier(r, g, axis)).round_whole(),
+        None => c,
     }
-    if g.career.researched.contains(&item.id) {
-        for reward in super::projects::live_rewards(g) {
-            if let ProjectReward::ResearchDiscount { mult, category } = reward {
-                if category.as_ref().is_none_or(|cat| *cat == item.category) {
-                    c = c * *mult;
-                }
+}
+
+/// Bought in some run of this career: this timeline's (`career.researched`) or an ended
+/// one's (`saga.researched_before`).
+pub fn bought_in_career(g: &GameState, item: &Research) -> bool {
+    g.career.researched.contains(&item.id) || g.saga.researched_before.contains(&item.id)
+}
+
+/// The live project rewards that discount `item` now, each with its project and multiplier,
+/// in content order (the order [`price`] applies them in): a `research_discount` (its
+/// category, if it names one, the item's) if bought in an earlier run of this timeline; a
+/// `career_research_discount` (386: the Universal Research Archive) if bought in any run of
+/// the career ([`bought_in_career`]).
+pub fn discounts(g: &GameState, item: &Research) -> Vec<(&'static crate::content::Project, Fx)> {
+    let this_timeline = g.career.researched.contains(&item.id);
+    let career = bought_in_career(g, item);
+    super::projects::live_rewards_of(g)
+        .filter_map(|(p, reward)| match reward {
+            ProjectReward::ResearchDiscount { mult, category }
+                if this_timeline && category.as_ref().is_none_or(|cat| *cat == item.category) =>
+            {
+                Some((p, *mult))
             }
-        }
-    }
-    c
+            ProjectReward::CareerResearchDiscount { mult } if career => Some((p, *mult)),
+            _ => None,
+        })
+        .collect()
 }
 
 /// The effects of every research item done this run, in content order (the order

@@ -126,6 +126,7 @@ New fixed rows go in a table here (the next is 291): `| # | Finding | Fix | Guar
 | 310 | qa (and 280's drive.mjs): First Contact found by its slide's "nobody built", which 357 rewrote: Act 2's battle, fall and timeline-2 checks never ran ("no First Contact by 2166") | Found by the scene's id (`data-scene="scouts_first"`, cdp.mjs) | qa itself |
 | 311 | qa: the grammar program's `assign processors program B all` and `load qa program into program B` no longer read back as written (360's canonical `B`, `"qa program"`) | The forms as 360 writes them | qa itself |
 | 312 | Programs Text: Apply rewrote the player's text to the engine's at once (`ELSE` as `else`): 328's resync compared the text, not only the entries and the variable table (e2e red since) | Resync only when the entries or the table moved; Apply keeps the typed text unless its lines or header values differ from the engine's (a panel change since); the engine's text on reopen | e2e section 8; hunt.mjs G |
+| 313 | A building unlocked by research bought while paused, then Retire at once, never joined the career's unlocked set (Programs pickers): it was noted each day only (376; code read, 381) | `career::close_run` notes the set too (386, a rules bump) | `a_retirement_notes_what_the_run_unlocked_since_its_last_day` |
 
 ## Deferred (Matt's decisions)
 

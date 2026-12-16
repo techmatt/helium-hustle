@@ -52,3 +52,10 @@ boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildi
   lifts that ceiling with credits. *Defaults (269):* the node is "Lava-Tube Vaults"; the Vault's
   share scales with `storage_cap_mult` as a Depot's does; the growth cut reaches it (×1.3 above
   the floor).
+- **The Fuel Cell Array and Rich Fuel Mix (Matt, Dec 16; 386, from 385's viability read).** The
+  Fuel Cell Array costs 100 credits and 10 circuits, its price step ×1.3. Rich Fuel Mix, a new
+  research (name and price placeholders), needs Electrochemistry (shown while its Fuel Cell
+  Array pick is held) and makes each Fuel Cell burn 50% more propellant and make 50% more
+  energy, before every other modifier. *Default (386):* its price "1.5× Electrochemistry's" is
+  read as 1.5× Electrochemistry's last science price as research (before 248, 1,000), as
+  Electrochemistry is an Earth Tech row now (question 386_1 to Matt).

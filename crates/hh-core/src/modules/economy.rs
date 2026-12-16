@@ -369,26 +369,58 @@ pub struct OutputAdd {
     pub value: Fx,
 }
 
-/// The `building_output_add`s of research done this run, in content order.
-pub fn output_adds(g: &GameState) -> Vec<OutputAdd> {
-    content()
-        .research
-        .iter()
-        .filter(|item| g.run.research.contains(&item.id))
-        .flat_map(|item| item.effects().iter().map(move |e| (item, e)))
-        .filter_map(|(item, e)| match e {
+/// One live research `building_scale` (386: Rich Fuel Mix): each copy of `building` makes
+/// and burns `value` times as much, before every factor.
+pub struct BaseScale {
+    pub research: &'static str,
+    pub building: &'static str,
+    pub value: Fx,
+}
+
+/// What research done this run does to buildings' base rates: the `building_output_add`s and
+/// `building_scale`s, each in content order.
+#[derive(Default)]
+pub struct BaseChanges {
+    pub adds: Vec<OutputAdd>,
+    pub scales: Vec<BaseScale>,
+}
+
+impl BaseChanges {
+    /// The scales naming `b`.
+    pub fn scales_of<'a>(&'a self, b: &'a Building) -> impl Iterator<Item = &'a BaseScale> + 'a {
+        self.scales.iter().filter(move |s| s.building == b.id)
+    }
+}
+
+/// The research `building_output_add`s and `building_scale`s done this run, in content order.
+pub fn base_changes(g: &GameState) -> BaseChanges {
+    let mut out = BaseChanges::default();
+    let done = content().research.iter().filter(|item| g.run.research.contains(&item.id));
+    for (item, e) in done.flat_map(|item| item.effects().iter().map(move |e| (item, e))) {
+        match e {
             ResearchEffect::BuildingOutputAdd { building, resource, value } => {
-                Some(OutputAdd { research: &item.id, building, resource, value: *value })
+                out.adds.push(OutputAdd { research: &item.id, building, resource, value: *value })
             }
-            _ => None,
-        })
-        .collect()
+            ResearchEffect::BuildingScale { building, value } => {
+                out.scales.push(BaseScale { research: &item.id, building, value: *value })
+            }
+            _ => {}
+        }
+    }
+    out
 }
 
 /// One copy of `b`'s `res` production before its output factor: its `produces` amount
-/// `base` plus each of `adds` naming it.
-pub fn base_output(adds: &[OutputAdd], b: &Building, res: &str, base: Fx) -> Fx {
-    adds.iter().filter(|a| a.building == b.id && a.resource == res).fold(base, |x, a| x + a.value)
+/// `base` plus each of the adds naming it, times each of the scales naming `b`.
+pub fn base_output(ch: &BaseChanges, b: &Building, res: &str, base: Fx) -> Fx {
+    let added = ch.adds.iter().filter(|a| a.building == b.id && a.resource == res).fold(base, |x, a| x + a.value);
+    ch.scales_of(b).fold(added, |x, s| x * s.value)
+}
+
+/// One copy of `b`'s upkeep of a resource before its upkeep factor: its `upkeep` amount `base`
+/// times each of the scales naming `b`.
+pub fn base_upkeep(ch: &BaseChanges, b: &Building, base: Fx) -> Fx {
+    ch.scales_of(b).fold(base, |x, s| x * s.value)
 }
 
 /// Buildings that take no upkeep produce (the day's first stage, before
@@ -432,7 +464,7 @@ pub(crate) fn building_sources() -> &'static [String] {
 /// rest. Returns the energy made.
 fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
     let eps = r.p.economy.upkeep_epsilon;
-    let adds = output_adds(g);
+    let adds = base_changes(g);
     let mut energy_made = Fx::ZERO;
     // Per running building: (id, production, upkeep) for its active count, all read from
     // the day's state before any building runs (its modifiers remembered: 305).
@@ -464,7 +496,7 @@ fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
                 .iter()
                 .map(|(res, &v)| {
                     let uf = *upk_f.entry(res.as_str()).or_insert_with(|| upkeep_factor_in(&mut m, res));
-                    (res.as_str(), v.mul_int(n) * uf)
+                    (res.as_str(), base_upkeep(&adds, b, v).mul_int(n) * uf)
                 })
                 .collect();
             if !prod.is_empty() && prod.iter().all(|&(res, _)| cap_in(&mut m, res).is_some_and(|c| g.amount(res) >= c))

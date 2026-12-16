@@ -300,6 +300,13 @@ pub struct MarketView {
     pub speculators: Option<Fx>,
 }
 
+/// A project's discount on a research price: the project's name and the price's multiplier.
+#[derive(Debug, Clone, Serialize)]
+pub struct ResearchDiscountView {
+    pub project: Text,
+    pub mult: Fx,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct ResearchView {
     pub id: Text,
@@ -307,6 +314,11 @@ pub struct ResearchView {
     pub description: Text,
     pub category: Text,
     pub cost: Fx,
+    /// Its price before the project discounts (`research::full_price`); `cost` when none.
+    pub full_cost: Fx,
+    /// Each live project discount on its price, in the order applied (386: the Universal
+    /// Research Archive's, Blueprint Archive's; `research::discounts`).
+    pub discounts: Vec<ResearchDiscountView>,
     /// Research it needs first, if any.
     pub requires: Option<Text>,
     pub done: bool,

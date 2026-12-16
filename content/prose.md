@@ -1277,6 +1277,13 @@ Grid Recalibration
 ### `research:grid_recalibration.description` e3b0c442
 
 
+### `research:rich_fuel_mix.name` 5a4bee13
+
+Rich Fuel Mix
+
+### `research:rich_fuel_mix.description` e3b0c442
+
+
 ### `research:efficient_dreaming.name` a5bffcbb
 
 Efficient Dreaming

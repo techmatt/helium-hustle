@@ -40,7 +40,11 @@ item bought in an ended timeline ([cortex.md](cortex.md), *Effects*); an item ta
 `ideology` axis is ÷ that axis's modifier, rounded to whole units (361: the Abstract Theorems, Rationalist). If the item was bought
 in an earlier run, each live `research_discount` project reward whose
 `category` is null or the item's multiplies the price by its `mult`, in content order
-([projects.md](projects.md); the Blueprint Archive's, Blueprints only). Each product is floored once (the [rounding rule](numbers.md#rounding)).
+([projects.md](projects.md); the Blueprint Archive's, Blueprints only); if it was bought in
+any run of the career (this timeline's or an ended one's, `saga.researched_before`), each
+live `career_research_discount` (386: the Universal Research Archive's) multiplies it by its
+`mult` too. Each product is floored once (the [rounding rule](numbers.md#rounding)). The
+Research card shows the price before these discounts struck through, its cut on hover.
 
 **Buying** checks, in order: the `research` panel is enabled this run (quest 1.1 First Light's completion opens
 it, [events.md](events.md); the nav's Research tile shows with it); not already bought this
@@ -88,6 +92,10 @@ count as bought from day 0 of every run while the project counts as completed ([
   `value` more of the resource, added to its `produces` before the output factor
   ([economy.md](economy.md)). Panel Efficiency (placeholder, *Extraction*, shown as Regolith
   Processing is): Solar Panels' energy.
+- `building_scale` (`building`, `value`): each copy of the building makes and burns `value`
+  times as much, its `produces` (after the adds) and its `upkeep`, before every factor
+  ([economy.md](economy.md)). Rich Fuel Mix (386, placeholder name and price, *Extraction*,
+  shown while Earth Tech's Fuel Cell Array part is held): Fuel Cell Arrays ×1.5.
 - `career_flag` (`flag`): buying it sets the career flag `flag`, which retirements and a
   timeline's end keep (research lasts a run or forever, never a timeline: Matt, Dec 4;
   message 8082); while the flag holds the item never shows. Programming (visible once quest 1.6

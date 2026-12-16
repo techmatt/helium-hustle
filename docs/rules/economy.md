@@ -61,9 +61,10 @@ building's upkeep, from the stock and the upkeep-free production; energy an upke
 building makes (Fuel Cell) reaches programs the next day, through the stock. Each stage:
 
 1. Each type's production is `produces × active × output factor` (`produces` plus any live
-   research `building_output_add` naming it, [research.md](research.md)), where the output factor is
+   research `building_output_add` naming it, then × any `building_scale`, [research.md](research.md)), where the output factor is
    the overclock factor for its `category` (commands.md) times each of its
-   `output_modifiers` and of its resource's. Its upkeep is `upkeep × active × building_upkeep_mult`.
+   `output_modifiers` and of its resource's. Its upkeep is `upkeep × active × building_upkeep_mult`
+   (`upkeep` × any `building_scale` naming it).
 2. A type whose every product is at or over its cap is marked `output_capped` for the day; it
    still pays and produces.
 3. **Full passes:** each pending type whose every upkeep resource has at least

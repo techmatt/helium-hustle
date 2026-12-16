@@ -41,6 +41,19 @@ fn a_building_unlocked_in_an_earlier_run_is_listed_greyed_and_its_line_passed_ov
     assert!(programs::feature_locked(&r, &g, &line).is_none());
 }
 
+/// 386 (381's deferred row): a building unlocked by research bought while paused, then Retire
+/// at once with no day run between, is noted by the retirement itself.
+#[test]
+fn a_retirement_notes_what_the_run_unlocked_since_its_last_day() {
+    let r = rules();
+    let mut g = logic_open(&r);
+    g.career.flags.insert(timeline::REVEAL_FLAG.into());
+    g.run.research.insert(RESEARCH.into());
+    assert!(!g.career.unlocked.buildings.contains(BUILDING), "no day has run since");
+    super::support::retire(&r, &mut g);
+    assert!(g.career.unlocked.buildings.contains(BUILDING), "noted at the retirement");
+}
+
 #[test]
 fn the_set_is_kept_through_a_fall() {
     let r = rules();

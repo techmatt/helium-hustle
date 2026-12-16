@@ -193,6 +193,10 @@ impl Content {
                         let makes = self.building(building).is_some_and(|b| b.produces.contains_key(resource));
                         need(makes, format!("{w}: {building:?} doesn't make {resource:?}"));
                     }
+                    ResearchEffect::BuildingScale { building, value } => need(
+                        self.building(building).is_some() && *value > Fx::ZERO,
+                        format!("{w}: building_scale needs a known building and a positive value"),
+                    ),
                     ResearchEffect::BuildingCostAdd { buildings, resource, value } => need(
                         !buildings.is_empty()
                             && buildings.iter().all(|b| self.building(b).is_some())
@@ -330,6 +334,10 @@ impl Content {
                             && *mult <= Fx::ONE
                             && category.as_ref().is_none_or(|c| self.research.iter().any(|x| x.category == *c)),
                         format!("{w}: research_discount mult outside (0, 1] or unknown category"),
+                    ),
+                    ProjectReward::CareerResearchDiscount { mult } => need(
+                        *mult > Fx::ZERO && *mult <= Fx::ONE,
+                        format!("{w}: career_research_discount mult outside (0, 1]"),
                     ),
                     ProjectReward::EarthTechPerDay { track, amount } => need(
                         self.earth_tech_track(track).is_some() && *amount > Fx::ZERO,

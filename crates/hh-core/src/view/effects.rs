@@ -695,6 +695,19 @@ pub fn research(item: &Research) -> Vec<EffectGroup> {
                 upgrade(building_name(building)),
                 vec![EffectItem::new(res_icon(resource), Form::Add, *value, res_name(resource), true)],
             )),
+            ResearchEffect::BuildingScale { building, value } => {
+                // Its output a gain and its upkeep a cost, each by the same percent (386).
+                let d = *value - Fx::ONE;
+                let made = c.building(building).into_iter().flat_map(|b| b.produces.keys());
+                let burned = c.building(building).into_iter().flat_map(|b| b.upkeep.keys());
+                let items = made
+                    .map(|res| EffectItem::new(res_icon(res), Form::Pct, d, res_name(res), d > Fx::ZERO))
+                    .chain(burned.map(|res| {
+                        EffectItem::new(res_icon(res), Form::Pct, d, format!("{} upkeep", res_name(res)), d < Fx::ZERO)
+                    }))
+                    .collect();
+                out.push(group(upgrade(building_name(building)), items))
+            }
             ResearchEffect::BuildingCostAdd { buildings, resource, value } => {
                 let ids: Vec<&str> = buildings.iter().map(String::as_str).collect();
                 out.push(group(
@@ -835,6 +848,16 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
                     true,
                 )],
             )),
+            ProjectReward::CareerResearchDiscount { mult } => out.push(group(
+                "Research",
+                vec![EffectItem::new(
+                    Some("science"),
+                    Form::Pct,
+                    *mult - Fx::ONE,
+                    "Cost of research done before this career",
+                    true,
+                )],
+            )),
             ProjectReward::EarthTechPerDay { track, amount } => out.push(group(
                 format!("{} track", c.earth_tech_track(track).map_or(track.as_str(), |t| t.name.as_str())),
                 vec![EffectItem::new(Some("earth_tech_points"), Form::Add, *amount, "Earth Tech a day", true)],
@@ -930,6 +953,10 @@ fn reward_sentence(reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<
                 Some(cat) => format!("{cat} research you bought before costs {} {less}.", pct(*mult)),
                 None => format!("Research you bought before costs {} {less}.", pct(*mult)),
             }
+        }
+        ProjectReward::CareerResearchDiscount { mult } => {
+            let less = if *mult < Fx::ONE { "less" } else { "more" };
+            format!("Research done before in this career, any timeline, costs {} {less}.", pct(*mult))
         }
         ProjectReward::EarthTechPerDay { track, amount } => {
             let name = c.earth_tech_track(track).map_or(track.as_str(), |t| t.name.as_str());

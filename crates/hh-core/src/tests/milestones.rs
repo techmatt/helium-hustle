@@ -164,3 +164,31 @@ fn the_research_archive_starts_each_run_with_the_timelines_research() {
     super::support::retire(&r, &mut g);
     assert!(g.run.research.contains("basic_blueprints"), "the Archive keeps it");
 }
+
+/// 386 (Matt, Dec 16): with the Archive built in a later timeline, research done earlier in the
+/// career shows 25% off on its card; research never done keeps its price.
+#[test]
+fn the_research_archive_takes_a_quarter_off_research_done_earlier_in_the_career() {
+    use crate::modules::research;
+    let r = rules();
+    let mut g = super::logic_open(&r);
+    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
+    g.career.completed_quests.insert("qpower_boot_sequence".into());
+    let c = crate::content();
+    let (done, never) = (c.research_item("regolith_processing").unwrap(), c.research_item("panel_efficiency").unwrap());
+    g.career.researched.insert(done.id.clone());
+    r.advance(&mut g, 1);
+    super::reach_arrival(&r, &mut g);
+    assert_eq!(g.saga.ended, 1, "the fall: a later timeline");
+    assert!(!g.career.researched.contains(&done.id), "this timeline hasn't bought it");
+    let card = |g: &crate::GameState, id: &str| r.view(g).research.iter().find(|x| x.id == id).cloned().unwrap();
+    let full = research::full_price(&r, &g, done);
+    assert_eq!(card(&g, &done.id).cost, full, "no discount without the Archive");
+    projects::mark_completed(&mut g, "research_archive");
+    let row = card(&g, &done.id);
+    assert_eq!((row.full_cost, row.cost), (full, full * f("0.75")));
+    assert_eq!(research::price(&r, &g, done), row.cost, "the card's price is what's charged");
+    assert_eq!(row.discounts.iter().map(|d| d.project).collect::<Vec<_>>(), ["Universal Research Archive"]);
+    let other = card(&g, &never.id);
+    assert!(other.discounts.is_empty() && other.cost == other.full_cost, "never done: full price");
+}

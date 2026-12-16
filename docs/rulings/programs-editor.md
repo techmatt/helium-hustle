@@ -76,7 +76,7 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   still be chosen. At run time a line naming one not available now is skipped as the
   interpreter already treats a line it can't carry out (no new failure mode). The career's
   unlocked set is saved state; the "Start from Act N" starts fill it with what a player
-  would have unlocked by then. *Defaults (376):* noted at each day's end (`Career.unlocked`:
+  would have unlocked by then. *Defaults (376):* noted at each day's end and (386) each retirement (`Career.unlocked`:
   buildings buyable, commands unlocked, research shown, projects open, Earth Tech tracks
   open, resources shown), kept through falls; the reading lists count a resource shown
   earlier; a line's own kind still has to be open (program logic, `if`, Bootstrap, Process

@@ -367,10 +367,18 @@ pub enum ResearchEffect {
         values: BTreeMap<String, Fx>,
     },
     /// Each copy of `building` makes `value` more `resource`, added to its `produces`
-    /// before the output factor, while it is done this run (`economy::output_adds`).
+    /// before the output factor, while it is done this run (`economy::base_changes`).
     BuildingOutputAdd {
         building: String,
         resource: String,
+        value: Fx,
+    },
+    /// Each copy of `building` makes and burns `value` times as much: its every `produces`
+    /// amount (after the flat adds) and `upkeep` amount, before every factor, while it is done
+    /// this run (386: Rich Fuel Mix on the Fuel Cell Array; `economy::base_output`,
+    /// `economy::base_upkeep`).
+    BuildingScale {
+        building: String,
         value: Fx,
     },
     /// Each new copy of every building in `buildings` costs `value` more `resource`, flat:
@@ -1119,6 +1127,12 @@ pub enum ProjectReward {
     /// While completed, each run starts owning every research the career bought this
     /// timeline (283: the Universal Research Archive).
     KeepResearch,
+    /// While completed, research bought at any point in the career (any run of this timeline
+    /// or of an ended one, `research::bought_in_career`) costs this much of its price (Matt,
+    /// Dec 16; 386: the Universal Research Archive).
+    CareerResearchDiscount {
+        mult: Fx,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

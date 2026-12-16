@@ -215,7 +215,8 @@ pub fn flag_set(g: &GameState, flag: &str) -> bool {
 /// buyable (`economy::unlocked`), command unlocked, research item shown to buy
 /// (`research::visible`), project open to funding, Earth Tech track open and resource shown.
 /// The Programs editor lists these at any later time, greyed when not available then. Day
-/// step 14, before a retirement can end the run; display only.
+/// step 14, and again as a retirement closes the run (386: `close_run`, so what research
+/// bought while paused opened counts before a Retire); display only.
 pub fn note_unlocked(r: &Rules, g: &mut GameState) {
     let c = content();
     let mut u = std::mem::take(&mut g.career.unlocked);
@@ -356,6 +357,10 @@ fn close_run(r: &Rules, g: &mut GameState, ending: Ending) {
     if !g.run.sandbox {
         super::ideology::track(r, g);
     }
+    // The run's last unlocks join the career's set before the run goes (386, 381's deferred
+    // row: a building opened by research bought while paused, then Retire at once, was never
+    // noted, the day step being the only other place that notes).
+    note_unlocked(r, g);
     let act1_end = ending == Ending::Act1End;
     let bests = !crate::cheat::sandboxed(g) && !act1_end;
     crate::chronicle::run_end(r, g, ending.kind());

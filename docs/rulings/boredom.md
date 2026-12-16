@@ -128,9 +128,10 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   the AI Consciousness Act, Nationalist one selling excess power (the Lunar Power Exchange:
   energy past the cap at the day's end sells at a modest rate, no boredom, well below Sell
   Cloud Compute's per energy), Rationalist the Universal Research Archive (each run starts
-  owning the timeline's research, Matt's answer to 283's question 1; priced high in science,
-  circuits and credits, a real investment from a timeline-3 start, not calibrated on
-  timeline 1). Rank 10: a strong passive while the current rank is at least 10 (Humanist
+  owning the timeline's research, Matt's answer to 283's question 1; Matt, Dec 16 (386):
+  10,000 credits, 1,000 science and 1,000 circuits, and while it stands any research done at
+  any point in the career, any timeline, costs 25% less, for the late-game boredom-reduction
+  talents; the discount shows where research prices do). Rank 10: a strong passive while the current rank is at least 10 (Humanist
   Dream −50% He-3, Rationalist every Earth Tech gain +20%, Nationalist Shipyard output +20%).
   Ranks 15 and 20 have nothing in Act 2 (Matt, 2026-12-08): their slots read "Requires Act 3",
   reached or not (display only; the ranks stay reachable). The rank-5 "major effects" are gone (Humanist's
