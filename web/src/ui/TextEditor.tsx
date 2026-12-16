@@ -160,9 +160,14 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   // The program changed from outside (a load_program line, a loaded save, 328: a variable's
   // initial value in the panel): an untouched draft follows it; an edited one is kept, and
   // Apply replaces the program with it.
+  // 381: only a real change resyncs: an Apply leaves the entries as the base already holds
+  // them, and the player's own text (`ELSE`, a spacing) stays until the view reopens.
   const tableJson = JSON.stringify(v.variables.map((x) => [x.name, x.initial]));
+  const syncedTable = useRef(tableJson);
   useEffect(() => {
-    if (currentJson === base.entries && textOf(p.entries) === base.text) return;
+    const tableMoved = tableJson !== syncedTable.current;
+    syncedTable.current = tableJson;
+    if (currentJson === base.entries && !tableMoved) return;
     if (edited(draft, base, parsed)) return;
     const text = textOf(p.entries);
     setBase({ entries: currentJson, text });
@@ -199,8 +204,14 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     setApplyError(null);
     const json = JSON.stringify(r.entries);
     // The engine may hold the lines a little differently (an indent it dropped): show its text then.
-    const text = parsed?.text === draft && parsed.result && JSON.stringify(parsed.result.entries) === json ? draft : textOf(r.entries);
-    setBase({ entries: json, text });
+    // So may its header lines (381: a value the Variables panel changed since the draft's).
+    const engineText = textOf(r.entries);
+    const same =
+      parsed?.text === draft &&
+      parsed.result &&
+      JSON.stringify(parsed.result.entries) === json &&
+      JSON.stringify(parsed.result.variables) === JSON.stringify(parse(engineText).result?.variables ?? []);
+    const text = same ? draft : engineText;    setBase({ entries: json, text });
     if (text !== draft) setDraft(text);
   };
 

@@ -55,6 +55,8 @@ export function installDebugHook(): void {
     /** What holds or shows now (read only; 338's check: an arrival wave holds no clock). */
     /** The arrival picture's last framed frame (341): craft drawn, those outside the canvas. */
     flock: () => flockFrame(),
+    /** The engine's view as the page holds it (read only; 381's driver reads `known`, the Cortex draft). */
+    view: () => store.view ?? null,
     screens: () => ({ speed: store.speed, pages: store.storyPages.length, summary: !!store.summary, fall: store.fall?.phase ?? null, wave: store.wave?.wave ?? null }),
   };
 }

@@ -117,7 +117,10 @@ function MilestoneTrack({ s, rank, axis, milestones }: { s: Store; rank: number;
         <span class="axis-track-zero" style={{ left: '0%' }}>
           0
         </span>
-        {milestones.map((m) => {
+        {milestones.map((m, i) => {
+          // 381: a label is never wider than the room to its nearest neighbor (ranks 5 and 10
+          // on a 20 track at 1280 drew "Lunar Power Exchange" over "Shipyard output ×1.2").
+          const room = Math.min(...[milestones[i - 1], milestones[i + 1]].filter((x) => x !== undefined).map((x) => Math.abs(x.rank - m.rank)), end);
           // Cheats on (Matt, 289): an unrevealed slot's text shows as a player sees it once
           // revealed, unmarked (Matt, Dec 14); display only. One with nothing in it (15, 20)
           // always reads "Requires Act 3" (the engine's text).
@@ -130,7 +133,7 @@ function MilestoneTrack({ s, rank, axis, milestones }: { s: Store; rank: number;
             <div
               key={m.rank}
               class={`axis-milestone${m.lit ? ' axis-milestone-on' : ''}${act3 ? ' axis-milestone-act3' : ''}${hidden ? ' axis-milestone-hidden' : ''}`}
-              style={{ left: at(m.rank) }}
+              style={{ left: at(m.rank), width: `calc(${(room / end) * 100}% - 6px)` }}
               data-rank={m.rank}
               data-revealed={m.revealed ? '1' : '0'}
               data-lit={m.lit ? '1' : '0'}

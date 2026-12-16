@@ -282,7 +282,16 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
         free,
         active_spent: cortex::spent(active),
         free_now: cortex::free_now(r, g),
-        pending: g.career.cortex_plan.is_some(),
+        // 381: an open draft's own additions and learned Theorems start when play resumes, not
+        // at the retirement: only what waits past the commit (a removal or switch of something
+        // working before the draft, or a change made before it) reads as queued.
+        pending: g.career.cortex_plan.is_some()
+            && (base.is_none()
+                || nodes.iter().any(|n| {
+                    matches!(n.pending, Some(Pending::Removing | Pending::Switching))
+                        || (n.pending.is_some() && !n.draft)
+                })
+                || theorems.iter().any(|t| t.learned != t.active && (t.active || !t.draft))),
         draft: base.is_some(),
         draft_changes: (nodes.iter().filter(|n| n.draft).count() + theorems.iter().filter(|t| t.draft).count()) as u32,
         bonus_points: cortex::bonus_points(r, g),

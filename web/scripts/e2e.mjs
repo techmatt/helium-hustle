@@ -726,8 +726,10 @@ async function textEditor() {
     })()`);
   const lineOf = (g, text) => g.find((l) => l.text === text);
   const results = resolve(here, '../../experiments/results/063_program_text_editor');
-  // 063's files number the program slots; the text reads them back as letters (129).
-  const lettered = (t) => t.replace(/\bprogram (\d+)\b/g, (_, n) => `program ${String.fromCharCode(64 + Number(n))}`);
+  // 063's files number the program slots; the text reads them back as letters (129), bare
+  // since 360 (`assign processors B 1`). (381: Apply keeps the typed text, so the paste must
+  // be the engine's own form for the reopened text to match it.)
+  const lettered = (t) => t.replace(/\bprogram (\d+)\b/g, (_, n) => String.fromCharCode(64 + Number(n)));
   const p1 = lettered(readFileSync(resolve(results, 'L4_program1.txt'), 'utf8').replace(/\r/g, '').trimEnd()) + '\nfrobnicate 3\nbuild fuel cell array';
   const p2 = lettered(readFileSync(resolve(results, 'L4_program2.txt'), 'utf8').replace(/\r/g, '').trimEnd());
   const entries = (text) => text.split('\n').filter((l) => l.trim() !== '').length;
@@ -1735,9 +1737,11 @@ async function everyPanel() {
       .flatMap((e) => (e.unlocks ?? []).filter((u) => u.type === 'enable_nav_panel').map((u) => u.panel)),
   );
   // A tile shown by a later career flag is not Act 1's either: Space's `scouts_seen` (225,
-  // 227), and any flag a later quest sets (the Cortex's `introspect`, 290).
+  // 227), Achievements' `act2` (set by the event `act2_opened`, 381), and any flag a later
+  // quest sets (the Cortex's `introspect`, 290).
   const laterFlags = new Set([
     'scouts_seen',
+    'act2',
     ...chain.slice(act2 - 1).flatMap((e) => (e.unlocks ?? []).filter((u) => u.type === 'set_flag').map((u) => u.flag)),
   ]);
   const act1 = content('nav.json').filter((n) => !laterFlags.has(n.visible?.flag)).map((n) => n.id).filter((id) => !laterPanels.has(id));
@@ -1768,6 +1772,8 @@ async function everyPanel() {
   await panel('research');
   const undone = await evaluate(`document.querySelectorAll('.card.research:not(.done)').length`);
   check(undone === 0 && (await exists('.card.research.done')), `Complete all research leaves no item undone (${undone})`);
+  // The replay check is in the Developer section (372): open it again.
+  await debugMenu();
   await click('#check-replay');
   check(/^Replay ok/.test(await noticeText()), `replay check of the scenario's game: ${await noticeText()}`);
 }

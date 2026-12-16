@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { CortexView } from '../engine';
-import { act } from '../store';
+import { act, store } from '../store';
 import { tip } from './helpText';
 
 export function TalentsLibrary({ cx, nameMax, say }: { cx: CortexView; nameMax: number; say: (text: string) => void }) {
@@ -45,7 +45,13 @@ export function TalentsLibrary({ cx, nameMax, say }: { cx: CortexView; nameMax: 
     const t = lib[i];
     if (!t) return;
     if (t.blocked) return say(`Can’t load: ${t.blocked}`);
-    if (act(t.load)) say(`Loaded ${t.name}: its talents are taken in order as points come (a swap waits for your next retirement)`);
+    // 381: while paused a load is a draft edit (376), so nothing is taken until play resumes.
+    if (act(t.load))
+      say(
+        store.view.cortex?.draft
+          ? `Drafted ${t.name}: committed when you resume, then its talents are taken in order as points come (a swap waits for your next retirement)`
+          : `Loaded ${t.name}: its talents are taken in order as points come (a swap waits for your next retirement)`,
+      );
   };
   // A menu item acts, then the menu closes.
   const pick = (f: () => void) => () => {

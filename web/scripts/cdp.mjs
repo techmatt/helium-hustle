@@ -416,8 +416,9 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await speed(0);
     await waitFor(`!!document.querySelector('[data-testid="calendar-year"]')`, 'the calendar', 10000);
   };
-  /** First Contact's scene ("nobody built") on screen. */
-  const atFirstContact = async () => /nobody built/.test((await text('[data-testid="scene"]')) ?? '');
+  /** First Contact's scene on screen, by its id (381: its first slide's "nobody built",
+   * matched here until 357 rewrote it, left qa's Act 2 phase short of First Contact). */
+  const atFirstContact = () => exists('[data-testid="scene"][data-scene="scouts_first"]');
   /** From Act 2, the calendar jumped to First Contact (2160) and left on its scene: 200-day
    * jumps, then 5 from 2159, with one hand retirement from `retireAt` (2153: a run ending on
    * its own near 2160 would put the first wave in a retirement's gap, shown only after it).
@@ -436,8 +437,11 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
           await sleep(250);
           await click('[data-testid="retire-confirm"]', 'retire confirm');
           await sleep(250);
-          await clearModals({ on });
-          await onRetire();
+          // The run back online in the gap's last years can open on First Contact (381: read
+          // away here, it was never seen below): stop at it.
+          await clearModals({ until: atFirstContact, on });
+          met = await atFirstContact();
+          if (!met) await onRetire();
         }
         continue;
       }

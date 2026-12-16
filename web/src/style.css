@@ -1732,13 +1732,14 @@ div.effect-source {
 }
 /* The milestone track (349, Earth Tech's row look): a line from rank 0 filling in the
    faction's color, a circle at each milestone's rank with a short label under it. */
+/* 381: room under the line for three label lines (labels narrowed to their room, below). */
 .axis-track {
   padding: 6px 48px 0;
 }
 .axis-track-line {
   position: relative;
   height: 4px;
-  margin: 14px 0 52px;
+  margin: 14px 0 66px;
   border-radius: 2px;
   background: var(--line);
 }
@@ -1795,9 +1796,16 @@ div.effect-source {
   border-style: dashed;
   border-color: var(--muted);
 }
+/* The milestone's width is the room to its nearest neighbor (Ideologies.tsx); its label
+   fills it, never past 96 px, nor narrower than its longest word (centered, it stays clear of
+   its neighbor's: "Consciousness" beside "Helium-3" at 1280). */
+.axis-milestone {
+  max-width: 96px;
+}
 .axis-milestone-label {
   margin-top: 4px;
-  width: 96px;
+  width: 100%;
+  min-width: min-content;
   text-align: center;
   font-size: 12px;
   line-height: 1.2;
@@ -4978,6 +4986,7 @@ button.go:hover:not(:disabled) {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  container-type: inline-size;
 }
 .space-overlay > * {
   pointer-events: auto;
@@ -5072,6 +5081,23 @@ button.go:hover:not(:disabled) {
   top: 58px;
   left: auto;
   right: 18px;
+}
+/* 381: a narrow Earth view (1280's ~600 px) drew the alert bar over the countdown
+   ("31.9 years until arriva|Alert 100%…"): the bar goes under it, on the left, and its
+   breakdown under the bar. */
+@container (max-width: 820px) {
+  .space-ov-alert {
+    top: 60px;
+    left: 18px;
+    right: auto;
+    width: min(480px, calc(100% - 36px));
+  }
+  .space-ov-panel-alert,
+  .space-ov-panel-top {
+    top: 100px;
+    left: 18px;
+    right: auto;
+  }
 }
 .space-cards,
 .space-strip {

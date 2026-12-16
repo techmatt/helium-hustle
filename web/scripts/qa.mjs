@@ -159,10 +159,10 @@ const GRAMMAR = [
   'run smelter 1',
   'run smelter all',
   'research process telemetry',
-  // Program slots read back as letters (129; a number is still read).
-  'assign processors program B all',
+  // Program slots read back as bare letters (360: `program B` and a number still read).
+  'assign processors B all',
   'fund foundation grant 100',
-  'load qa program into program B',
+  'load "qa program" into B',
   '#',
   'idle',
 ].join('\n');
@@ -851,7 +851,7 @@ async function pass(seed, width, theme, others = []) {
       try {
         await waitFor(`!window.hhDebug.pilot.running`, 'the autopilot step', 90000);
       } catch (e) {
-        note('input', `the autopilot's next quest step from "${quest}" (${when}) never finished: ${String(e).slice(0, 100)}`);
+        note('input', `the autopilot's next quest step from "${quest}" (${when}) never finished: ${String(e).slice(0, 100)}; its line: ${(await page.pilotText()).slice(0, 200)}`);
         await evaluate(`window.hhDebug.stop()`);
         break;
       }
@@ -1466,7 +1466,11 @@ async function pass(seed, width, theme, others = []) {
     // The pass's theme, picked from Options as a player would.
     if (theme !== 'light') await click(`#theme [data-theme-pick="${theme}"]`, `theme ${theme}`);
     if ((await evaluate('document.documentElement.dataset.theme')) !== theme) note('input', `the Options theme toggle did not switch to ${theme}`);
-    await click('[data-testid="debug"] .fold-head', 'debug fold');
+    // Cheats off before the new game (381): on by default, they own every programming unlock
+    // from day 0 (293), and run 1's loop, which ends once the Programs tile shows, ended on
+    // day 0 with nothing played.
+    await page.setCheats(false);
+    if (!(await exists('#seed'))) await click('[data-testid="debug"] .fold-head', 'debug fold');
     await setValue('#seed', seed);
     await click('#new-game', 'new game');
     await capture('new-game');

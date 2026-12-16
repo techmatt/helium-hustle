@@ -22,4 +22,6 @@ findings list before a hunt, and never re-report an item on it.
 | A program error's line number counts program lines; in Text the variable header and blank line come first (329, 328) | Every program error numbers the same way; the Text editor marks the red line itself |
 | Skip ends the arrival battle with one ~270-420 ms frame (341, under qa's load) | The rest of the wave run in one step after a click (338's `skip_to`, 0.3 s against 1.6 s a frame at a time); qa reads it apart, tagged known |
 | A save from before 338 reloaded mid-wave stays paused after the wave's Continue (341) | Old saves only (a wave held the clock then): one unpause |
+| A Cortex draft stays open after a Resume shorter than a day (mashed pause/resume), though its chip says "when you resume" (381) | The rule commits it on the next day played (cortex.md, *Draft*); the chip is right once a day runs |
+| Restart in Text with an unapplied edit restarts the saved program, the edit kept unsaved (381) | The editor says "Unsaved: Apply, or leave the view, to save"; Restart is the engine's program's |
 | `SET X = CREDITS` is refused (329) | 328's choice: a reading is never a variable's value (`capital_words_the_parser_knows_read_as_themselves`) |

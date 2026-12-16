@@ -504,6 +504,7 @@ fn a_paused_draft_grants_nothing_until_resume_which_pays_once() {
     assert!(v.draft);
     assert_eq!(v.draft_changes, 1);
     assert!(v.nodes.iter().find(|n| n.id == "logistics-head").unwrap().draft);
+    assert!(!v.pending, "381: a drafted addition starts at Resume, not queued for the retirement");
     r.apply(&mut g, &Action::CortexRemove { node: "logistics-head".into() }).unwrap();
     assert_eq!(cortex::free_points(&r, &g), 1, "a pick undone in the same pause refunds at once");
     assert_eq!(g.career.cortex_plan, None, "nothing pending");
@@ -542,6 +543,7 @@ fn a_draft_removal_of_a_committed_talent_waits_for_the_retirement() {
     let v = r.view(&g).cortex.unwrap();
     let n = v.nodes.iter().find(|n| n.id == "logistics-steady").unwrap();
     assert!(n.draft && n.pending == Some(crate::view::Pending::Removing));
+    assert!(v.pending, "381: a drafted removal of a working talent is queued for the retirement");
     assert!(g.career.cortex_draft.is_some(), "the view's peek left the draft open");
     r.advance(&mut g, 1);
     assert_eq!(g.career.cortex.rank("logistics-steady"), 1, "still active after Resume");

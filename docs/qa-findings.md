@@ -118,6 +118,14 @@ New fixed rows go in a table here (the next is 291): `| # | Finding | Fix | Guar
 | 302 | Space's Strength matchup counted the fleet at full hull and named "Wave 1 ≈" after wave 1 was beaten (341; Matt's call, 344) | The fleet at its hull now; the next wave to come | — |
 | 303 | Act 2's objective said a Proving Grounds turns spare science into progress; it runs on energy (334, 341; Matt's call, 344) | "turns your spare energy into progress" | — |
 | 304 | Broadcast Tower's card: "demand grows 0.002 a day", a unit the panel never shows (341; Matt's call, 344) | "rises 0.2 points a day, up to Promote's limit" | — |
+| 305 | A talent drafted while paused also showed "Queued for your next retirement" beside the Draft chip's "take effect when you resume" (376) | The view's `pending` counts only what waits past the commit: a removal or switch, or a change made before the draft | `a_paused_draft_grants_nothing_…`, `a_draft_removal_…` |
+| 306 | Ideologies' milestone labels drew over each other at 1280 ("Lunar Power Exchange" over "Shipyard output ×1.2"; 349) | A label is as wide as the room to its nearest milestone (≤ 96 px); the track's sides 24 px, room for three lines | 381's hunt.mjs D (qa's *overlap*) |
+| 307 | Loading a talent setup while paused said its talents "are taken in order as points come": it is a draft, nothing taken until Resume (376) | "Drafted …: committed when you resume, then …" | — |
+| 308 | At 1280 Space's alert bar sat over the countdown ("31.9 years until arriva" under "Alert 100%…"; 355) | Under 820 px of Earth view the bar and both panels go under the countdown, on the left | 381's hunt.mjs E, qa's *overlap* |
+| 309 | qa: run 1 played nothing since Cheats became on by default with every programming unlock (293): its loop ends when the Programs tile shows, on day 0 | Cheats off before the pass's new game | qa itself |
+| 310 | qa (and 280's drive.mjs): First Contact found by its slide's "nobody built", which 357 rewrote: Act 2's battle, fall and timeline-2 checks never ran ("no First Contact by 2166") | Found by the scene's id (`data-scene="scouts_first"`, cdp.mjs) | qa itself |
+| 311 | qa: the grammar program's `assign processors program B all` and `load qa program into program B` no longer read back as written (360's canonical `B`, `"qa program"`) | The forms as 360 writes them | qa itself |
+| 312 | Programs Text: Apply rewrote the player's text to the engine's at once (`ELSE` as `else`): 328's resync compared the text, not only the entries and the variable table (e2e red since) | Resync only when the entries or the table moved; Apply keeps the typed text unless its lines or header values differ from the engine's (a panel change since); the engine's text on reopen | e2e section 8; hunt.mjs G |
 
 ## Deferred (Matt's decisions)
 

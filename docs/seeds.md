@@ -133,6 +133,8 @@ cancelled). 5807-5854 (370's confirming read: shipped and Dream alone, the same 
 (371's re-tune check: the same command, 5 knob arms, revision 139). 5711-5758 again (378's
 tuning reads, revision 144: the same command, Nationalist, `--player strong` and `medium`, 9
 knob arms). 5903-5950 (378's fresh read, revision 144: the same command, strong at main dedc330c
-and at 375202bc, and medium at 375202bc).
+and at 375202bc, and medium at 375202bc). 5951-5966 (381's bug hunt, revision 144:
+taken for a farmed `timelines --timelines 8 --json` read; no farm on that item's PATH, so only
+5951 played, natively, `--player strong` and `--player casual`, for crashes and stalls).
 
-Next free: 5951
+Next free: 5967

@@ -84,7 +84,14 @@ Per pass:
   min) drives 330-340: a fall's wave as flocks (the camera's framing, frames, a resize and a
   reload mid-wave, Skip mashed), timeline 2's waves 1 and 2 won and the hull carried between
   them, Programs' rows through their statuses in both lists and the instruction filter, and
-  the project cards with the Ships group.
+  the project cards with the Ships group. 381's `experiments/results/381_bug_hunt/hunt.mjs`
+  (same settings, `HH_ONLY` A-G, ~2 min a width) drives 342-378: the Cortex draft (ranks
+  taken and taken back while paused, a reload, Resume, a retirement and a jump with one
+  open; reads `hhDebug.view()`), the career-wide pickers (Act 2's run 2: greyed options in
+  the Build card, Blocks and Text, a greyed line run), Restart (Text and Blocks, dirty,
+  mashed, an empty program), every tile audited, Space's overlay (the countdown clear of the
+  alert bar), and the page without `?dev` (Options, Start from, Autoplay Off, Space pausing
+  a Cortex edit into a draft), and Text Apply against the Variables panel.
 - **At run 1's end and in every debug scenario** (each played, its panels audited): every
   breakdown opened; scenario-specific probes (`late_unlocks`: a pad's good switched, Recent
   Activity's unread count, an Events popup; `everything`: the takeovers, a program in every
