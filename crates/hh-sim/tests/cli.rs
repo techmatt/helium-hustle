@@ -142,6 +142,8 @@ fn set_opt(mut a: Vec<String>, k: &str, v: &str) -> Vec<String> {
 /// One that changes play updates them and says so; a rules change moves them
 /// all. `python scripts/set_pins.py` copies them from the test's `games.jsonl`.
 /// (The handsoff rows play only the author's runs: [`HANDSOFF_PIN`] pins its loadout.)
+/// The `author` rows are the generalist at medium's looks, not the expert
+/// ([`LADDER_PLAYERS`]): a generalist edit moves them with casual's.
 const PINNED: &[(&str, u64, &str)] = &[
     ("random", 1, "eb11a79601e35a70"),
     ("random", 2, "974e9a20428252f3"),
