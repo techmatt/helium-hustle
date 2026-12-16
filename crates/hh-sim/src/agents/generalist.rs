@@ -155,6 +155,11 @@ pub const KNOBS: &[&str] = &[
     "dream_procs",
     "boredom_value",
     "roster_band",
+    "lean",
+    "lean_n",
+    "ship_only",
+    "ship_pref",
+    "rank_force",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -435,6 +440,23 @@ pub struct Generalist {
     /// mothership and until Full Roster, a class not built this timeline within N% of the
     /// best strength per price comes first.
     roster_band: i64,
+    /// `lean=N` (385; content's Nth building, 1-based; 0 off): a specialist leaning on one
+    /// building owns up to `lean_n` of it ahead of the bit of everything and the table's
+    /// counts (not under a project), past the table's skip of it, and each Earth Tech "Pick
+    /// one" takes the part that opens it. A measuring switch for the viability pass, as `bar`.
+    lean: Option<&'static str>,
+    lean_n: u32,
+    /// `ship_only=N` (385; the Ships group's Nth class in content order, 1-based; 0 off):
+    /// only that class is funded (AEGIS, the table's project, aside).
+    ship_only: Option<&'static str>,
+    /// `ship_pref=1` (385, off): `ship_only` holds only once its class is open; before, the
+    /// usual pick.
+    ship_pref: bool,
+    /// `rank_force=1` (385, off): its axis's rank-5 project is funded beside the objective
+    /// once open ([`Self::fund_project`]'s way: no table project open), whatever its payback.
+    /// It opens only on a run playing for rank 5 (`act2_rank=5`). `rank_force=-1`: never
+    /// funded (a rank-5 run without its project, the with-and-without read).
+    rank_force: i64,
     /// The speculators' counters (310; each on by default, `engines=0` / `promote=0` off, the
     /// arms of 310's read): Arbitrage Engines bought when they pay back
     /// ([`Self::engine_gain`]), and a Promote line for each good shipped.
@@ -527,6 +549,17 @@ impl Generalist {
             dream_procs: k.get("dream_procs", 8).clamp(0, 64) as u32,
             boredom_value: k.get("boredom_value", 300).clamp(0, 10_000),
             roster_band: k.get("roster_band", 33).clamp(0, 100),
+            lean: usize::try_from(k.get("lean", 0) - 1)
+                .ok()
+                .and_then(|i| content().buildings.get(i))
+                .map(|b| b.id.as_str()),
+            lean_n: k.get("lean_n", 8).clamp(0, 1000) as u32,
+            ship_only: usize::try_from(k.get("ship_only", 0) - 1)
+                .ok()
+                .and_then(|i| content().projects.iter().filter(|p| p.group.as_deref() == Some("ships")).nth(i))
+                .map(|p| p.id.as_str()),
+            ship_pref: k.get("ship_pref", 0) > 0,
+            rank_force: k.get("rank_force", 0).clamp(-1, 1),
             engines: k.get("engines", 1) > 0,
             promote: k.get("promote", 1) > 0,
             engine_days: k.get("engine_days", 300).clamp(1, 10_000),
@@ -578,6 +611,14 @@ impl Generalist {
         // Charter): that research.
         if let Aim::Build(id) = &self.aim {
             return building_research(v, id);
+        }
+        // `lean` (385): the lean building's research, once it can be bought.
+        if let Some(r) = self
+            .lean
+            .and_then(|b| building_research(v, b))
+            .filter(|id| v.research.iter().any(|r| r.id == *id && researchable(r)))
+        {
+            return Some(r);
         }
         // `theorems` (366; on since 367): the escalation research first, once open and once the
         // table's rows (the Dome's blueprints among them) are bought: ahead of those, the
@@ -1048,6 +1089,14 @@ impl Generalist {
         if project && (self.proj_payback == 0 || !Self::act2(v)) {
             return None;
         }
+        // `lean` (385): the specialist's building, up to `lean_n`, first.
+        if let Some(b) = self.lean.filter(|b| {
+            !project
+                && owned(b) < self.lean_n
+                && v.building(b).is_some_and(|x| x.unlocked && !x.at_limit && reachable(v, x))
+        }) {
+            return Some((b.to_string(), "the lean"));
+        }
         // The table's own counts (297): ahead of the bit of everything (not under a project).
         if let Some((b, _)) = cases::builds().filter(|_| !project).find(|(b, upto)| {
             owned(b) < *upto && v.building(b).is_some_and(|x| x.unlocked && !x.at_limit && reachable(v, x))
@@ -1095,16 +1144,22 @@ impl Generalist {
     /// Its axis's rank-5 project (291), when it pays: in Act 2, open and not done, the
     /// rest of its cost at buy prices ([`Self::worth`]'s way) over what its rewards are worth
     /// a day ([`reward_gain`]) within [`LASTING_PAYBACK`] `payback`s, the bit of everything's
-    /// bar for a building stretched to a timeline's life. With the days it would take, for
-    /// the note.
+    /// bar for a building stretched to a timeline's life (with `rank_force`, whenever open).
+    /// With the days it would take, for the note.
     fn rank_project(&self, v: &View) -> Option<(&'static str, i64)> {
         v.earth_tech.as_ref()?;
+        if self.rank_force < 0 {
+            return None;
+        }
         let p = content().project(roles::rank_project(self.axis)?)?;
         let x = v.projects.iter().find(|x| x.id == p.id && x.unlocked && !x.completed)?;
         let gain = p.rewards.iter().fold(Fx::ZERO, |a, r| a + reward_gain(v, r));
         // Once paid into, it stays funded while its rewards are worth anything: the gains
         // read off one day (a full store's overflow, a day's Insight) come and go.
         let started = x.progress.values().any(|n| *n > Fx::ZERO);
+        if self.rank_force > 0 {
+            return Some((p.id.as_str(), i64::MAX));
+        }
         if gain <= Fx::ZERO {
             return started.then_some((p.id.as_str(), i64::MAX));
         }
@@ -1175,7 +1230,11 @@ impl Generalist {
             .as_ref()
             .map_or((0, 0, Fx::ZERO), |t| (t.day, t.arrival.saturating_sub(t.day), t.credits_earned));
         let v = p.view();
-        let reach = self.ship_reachable(v, tday, tleft, earned);
+        let reachable = self.ship_reachable(v, tday, tleft, earned);
+        // `ship_only` (385): no other class counts as open (with `ship_pref`, once that one
+        // is open).
+        let only = self.ship_only.filter(|o| !self.ship_pref || v.projects.iter().any(|x| x.id == *o && x.unlocked));
+        let reach = move |x: &hh_core::view::ProjectView| only.is_none_or(|o| o == x.id) && reachable(x);
         // What the objective's project still needs: the rank-5 one waits for those.
         let objective_needs: Vec<&String> = v
             .projects
@@ -1590,7 +1649,9 @@ impl Generalist {
             .filter(|t| hh_core::modules::earth_tech::waiting(&p.session().state, t))
             .filter_map(|t| {
                 let parts: Vec<&str> = t.parts.iter().flatten().map(|x| x.id.as_str()).collect();
-                let part = cases::pick(&t.id).filter(|x| parts.contains(x)).or(parts.first().copied())?;
+                let part = lean_part(self.lean, t)
+                    .or(cases::pick(&t.id).filter(|x| parts.contains(x)))
+                    .or(parts.first().copied())?;
                 Some(Action::EarthTechPick { upgrade: t.id.clone(), part: part.to_string() })
             })
             .collect();
@@ -1757,6 +1818,20 @@ fn roster_earned(g: &hh_core::GameState) -> bool {
     content().achievements.iter().any(|a| {
         matches!(a.condition, hh_core::content::AchievementCondition::ShipClassesBuilt { .. })
             && g.career.achievements.contains(&a.id)
+    })
+}
+
+/// The part of Earth Tech's "Pick one" `t` that opens building `lean` (`lean`, 385): one
+/// setting the career flag the building requires.
+fn lean_part(lean: Option<&str>, t: &hh_core::content::EarthTech) -> Option<&'static str> {
+    let b = content().building(lean?)?;
+    let hh_core::content::Requirement::Flag { flag } = &b.requires else { return None };
+    let row = content().earth_tech.iter().find(|x| x.id == t.id)?;
+    row.parts.iter().flatten().find_map(|x| {
+        x.effects
+            .iter()
+            .any(|e| matches!(e, hh_core::content::TechEffect::Flag { flag: f } if f == flag))
+            .then_some(x.id.as_str())
     })
 }
 

@@ -110,6 +110,12 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   ([farming.md](../farming.md)). *Executor defaults (308, until Matt rules):* farmed files come
   from `configs/` and `experiments/results/*/farm/` only; a record and `--table` leave out each
   career's wall time, so a farmed table equals the local one less that token.
+- **A faction's mechanic is judged by its faction's objective (Matt, 2026-12-16; 385).**
+  Players switch factions for different objectives (Earth Tech may come easier as a
+  Rationalist even where a Nationalist makes more wave progress), so a faction's mechanic is
+  measured on what that faction serves, with it against without it, not by Nationalist wave
+  wins. A sim player's failure to win on an axis is a finding about that player's play, never
+  worded as the axis being weak.
 - **Warning checks.** Surfaced, never gating; which are on: `scripts/warning_checks.py`'s docstring.
 - **Judge paused (Matt, 2026-11-27).** The judge's M2-M14 lines and run 1's length bands
   (ticks and real minutes) for author and casual are off (`judge.paused` in

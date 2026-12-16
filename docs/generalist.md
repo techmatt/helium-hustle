@@ -111,7 +111,9 @@ a run plays for rank `ACT2_RANK` on its committed axis instead (below). At each 
 - **Act 2's rank:** with a free objective in Act 2, a run plays as for a rank until its
   committed axis reaches `ACT2_RANK` (`act2_rank` overrides it; the reads: 327's and 330's
   write-ups). A Nationalist rank adds to the alert level a day
-  ([rules/scouts.md](rules/scouts.md)); any axis's rank adds Earth Tech control.
+  ([rules/scouts.md](rules/scouts.md)); any axis's rank adds Earth Tech control. At the
+  default rank (3) its axis's rank-5 project never opens; with `act2_rank=5` its payback rule
+  funds it every timeline (385).
 - **Projects:** the table's project while open (Fund waits) takes the excess, its credits
   ahead of every building's (past the target's price, as any project, with `table_hold`;
   with `table_hold=0` Act 2's first run, one processor, builds next to nothing while it

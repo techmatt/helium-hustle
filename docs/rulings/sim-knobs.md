@@ -18,6 +18,7 @@ generalist's `KNOBS` list: a new knob gets its line here.
 - `min_gap`, `max_gap`: the fewest and most days between looks (casual and medium are the generalist at a larger `min_gap`).
 - `acts`: accepted and ignored (the live autoplayer's spec appends `acts=9`; the generalist plays every act alike).
 - `bar`: a building it never buys (content's Nth, 1-based): a measuring switch for an A/B read (277), not strategy.
+- `lean`, `lean_n` (385, off): a specialist leaning on content's Nth building (1-based) owns up to `lean_n` (8) of it ahead of the bit of everything, the table's counts and cheap research (not under a project), past the table's skip; its research, once buyable, is the focus research (after a quest building's), and each Earth Tech "Pick one" takes the part opening it.
 
 **Building and growth**
 
@@ -34,6 +35,7 @@ generalist's `KNOBS` list: a new knob gets its line here.
 
 - `table_hold` (354, 369; on in every tier): the special-case table's project (Blueprint Archive, AEGIS) leaves the target building's credits and the next research's science like any project; `table_hold=0`: it takes them all.
 - `fund_share`: the share of processors Fund takes under a rank, and the least share of a day's credits a rank-5 project gets (a ship class's: `ship_share`, which defaults to it).
+- `rank_force` (385, off): its axis's rank-5 project is funded beside the objective once open (Act 2, no table project), whatever its payback; it opens only on a run playing for rank 5 (`act2_rank=5`); `rank_force=-1` never funds it.
 - `rank_procs` (378): the processors a rank objective buys whatever they cost; past them, only within `patience`.
 - `act2_rank` (326): the rank an Act 2 run plays for on its axis while the quest asks nothing it can work on.
 - `introspect_share` (326): Introspect's share of the main program's steps (0: the table's `Introspect` row decides).
@@ -70,6 +72,8 @@ generalist's `KNOBS` list: a new knob gets its line here.
 - `fuel_line` (340, on): in Act 2 the first active pad's fuel is always wanted and its buy line always written.
 - `ship_reach` (378, 50): a ship class is funded (and a part-paid one finished first) only while the credits it still owes are within this percent of what the timeline's earning pace (credits earned over its days so far) brings by the arrival, plus the credits on hand; 0 off.
 - `ship_share` (378): the least share of a day's credits a ship class gets (`fund_share` before 378; defaults to it).
+- `ship_only` (385, off): only the Ships group's Nth class (content order, 1-based; 8 the Dreadnought) is funded, AEGIS aside.
+- `ship_pref` (385, off): `ship_only` holds only once its class is open; before, the usual pick.
 - `roster_band` (378; 326's third): once the career has felled the mothership and until Full Roster, a class not built this timeline within this percent of the best comes first.
 - `ship_band` (378; 319's 4/5): a ship class within this percent of the best strength per price is as good a buy; of those, the one built least is funded.
 - `idle_reserve` (378): credits kept on hand before idle credits buy science for Earth Tech.
