@@ -6,8 +6,9 @@ and serving the page: [README.md](README.md). e2e and qa share the DevTools harn
 takeover by `TAKEOVER_TILES`; `runOnly`, `pickCommand`, `debugMenu`: Options' Developer
 section, drawn only behind `?dev`, which `pageUrl` adds to `HH_URL`; 372; a one-off driver
 handed `driver(b, { url })` directly loads `url` with `?dev` itself, or `debugMenu` and
-`cheats` find no section; a named checkpoint is a click on `[data-checkpoint="<id>"]` after
-`cheats()`): a UI change a helper reads is fixed there once. **Cheats are on by default** (289) and own every programming
+`cheats` find no section; `checkpoint(quest)` loads a quest's saved checkpoint and
+`namedCheckpoint(id)` a Start from one, `[data-checkpoint="<id>"]`, each waiting out the
+reload): a UI change a helper reads is fixed there once. **Cheats are on by default** (289) and own every programming
 unlock from day 0 (293): a check of those unlocks calls the driver's `setCheats(false)`
 before starting its game.
 

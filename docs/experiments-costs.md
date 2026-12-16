@@ -127,7 +127,10 @@ launches, ship credits) and pairs it against a base; its first fall is any endin
 needs no rebuild); `content/` and `configs/battle.json` are compiled in (rebuild first).
 **Run lengths per timeline** (361): `timelines --json` holds them at
 `career.falls[].end.chronicle.runs[].days` (skip `start.act1` runs and each timeline's last,
-cut short); 361's `runs.py` tables them. No kept read holds a run's science income.
+cut short); `python scripts/tab.py runs F.jsonl` tables a farm's run by run (days, credits,
+launches, forced retirements, the share of a timeline in runs; processors are not in the
+record) and `tab.py left` its ship funding (credits left in unfinished ships, 378);
+`tab.py careers` is the arms table (below). No kept read holds a run's science income.
 370: two timelines `--from` a late checkpoint ~15 s (release, one thread), 1,369 such jobs
 ~85 min at 6 threads on a busy box; a 48-career × 8-timeline `timelines` farm on the main box
 alone (no browser joined) ~9-11 min.

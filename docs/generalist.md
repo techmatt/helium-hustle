@@ -138,7 +138,11 @@ agents` prints the table, each row with its why; a `Never` row is not bought eve
 are behaviors, never its counts or days, and frozen: nothing regenerated per rules revision
 (the players as a pair, [rulings/sim-players.md](rulings/sim-players.md)).
 
-**What it buys of Earth Tech's buildings:** Meditation Gardens while it dreams, Mass Driver
+**What it buys of Earth Tech's buildings:** Meditation Gardens while it dreams (the Garden
+is Society's second row and the `TrackFirst` rows take Society only to its first, Artificial
+Cognition, so a Garden waits for the other ticks to reach it: 378 found an Industry-first
+Nationalist seldom had one; and at the plain boredom price, `boredom_value=100`, its Dream
+almost never paid, hence the knob's default), Mass Driver
 segments, Regolith Electrolysis, Vaults; the Fusion Plant and Superconductive Data Center
 when granted at a timeline's start (`hh-sim late-row`); Proving Grounds (above). AEGIS is
 funded once open (a `Project` row); Earth Tech's other projects are not; Artificial

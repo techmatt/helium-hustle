@@ -2010,28 +2010,20 @@ async function pass(seed, width, theme, others = []) {
         evaluate(`({ quest: document.querySelector('[data-testid="quest"]')?.dataset.quest ?? null, day: Number(document.getElementById('day')?.dataset.day),
           run: document.getElementById('run')?.textContent ?? '', speed: document.querySelector('#speeds button[aria-pressed="true"]')?.dataset.speed ?? null,
           popup: document.querySelector('[data-testid="story-modal"]')?.dataset.quest ?? null, scene: !!document.querySelector('[data-testid="scene"]') })`);
-      const reloaded = async (go, what) => {
-        await evaluate('window.__stale = true');
-        await go();
-        await waitFor('!window.__stale', `the reload to ${what}`, 15000);
-        await waitFor(READY, `the page at ${what}`, 15000);
-        await sleep(600);
-        await evaluate(FRAMES);
-      };
       try {
         await page.cheats();
         const index = await evaluate(`fetch('checkpoints/index.json').then((r) => r.json())`);
         for (const c of index) {
           await page.debugMenu();
-          if (c.named) await reloaded(() => click(`.saved-checkpoint[data-checkpoint="${c.id}"]`, `start from ${c.id}`), c.id);
+          // The driver's checkpoint and namedCheckpoint: the reload, or a failed load's notice thrown.
+          if (c.named) await page.namedCheckpoint(c.id, { ms: 15000 });
           else {
             const label = await evaluate(`[...document.querySelectorAll('#set-quest option')].find((o) => o.value === ${q(c.quest)})?.textContent ?? ''`);
             if (!/checkpoint/.test(label) || /stale/.test(label)) note('input', `Set current quest's ${c.quest} reads "${label}" (a checkpoint, not stale, expected)`);
-            // The driver's checkpoint: the reload, or a failed load's notice thrown.
             await page.checkpoint(c.quest, { ms: 15000 });
-            await sleep(100);
-            await evaluate(FRAMES);
           }
+          await sleep(100);
+          await evaluate(FRAMES);
           const w = await where();
           await capture(`checkpoint-${c.id}`);
           if ((!c.named && w.quest !== c.quest) || w.day !== c.day || !w.run.includes(String(c.run)))

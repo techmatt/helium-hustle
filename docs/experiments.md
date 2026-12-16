@@ -120,8 +120,10 @@ default and `dream_tool` for the Humanist, and Dream takes seats for the day's g
 370 added `dream_any=0` (no off-axis Dream; with `theorems=0,dream_tool=0,cap_at=100,tool_at=100`
 a player with no tool at all: the Humanist needs `tool_at=100`, Dream being its own tool),
 `dream_extra=N` and `both=1` (Dream beside Theorize). Its arms, the content back-offs it
-farmed with `farm-seeds --at` on a commit made and reverted, and `tab.py` (any read's table,
-run lengths included): `experiments/results/370_break_boredom_tools_overnight/`.
+farmed with `farm-seeds --at` on a commit made and reverted:
+`experiments/results/370_break_boredom_tools_overnight/`. Any read's arms table, paired by
+seed against its first file: `python scripts/tab.py careers BASE.jsonl ARM.jsonl …` (370's
+`tab.py`; its `runs` and `left` modes in [experiments-costs.md](experiments-costs.md)).
 
 ## Costs and recipes
 
@@ -135,7 +137,9 @@ Every read of another tree runs from that tree's root (*Paths*, above): a base b
 the branch's worktree reads the branch's `configs/` and may fail to load them.
 
 **Judge an A/B on the bar's own number**, not a proxy (248's Fuel Cells barely moved
-credits but cut the sends 20×).
+credits but cut the sends 20×). **A bar quoted from an earlier read holds at that read's
+revision** (its write-up names it): if `RULES_REVISION` or the player moved since, say so
+before reading against it (369).
 
 **A sim-player change is read for every tier, not just its target.** The builder and the
 author are shared, and a loss can show only on a fresh seed (154: one plan-run player lost

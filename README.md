@@ -83,8 +83,9 @@ as the test needs (346), and a game several tests read is played once (`golden_s
 The aliases (`.cargo/config.toml`) run `crates/xtask`: it builds as `cargo test --tests` does, then
 runs every test binary at once, each printed whole as it ends, then their times (a red
 binary's panics sit above the times: don't tail the log short). A bare word filters:
-`cargo test-all -p hh-core golden`. Backgrounded, wait on the process or end the command
-`; echo EXIT $?` and wait for `^EXIT` (a guessed done-line may never print). To time single
+`cargo test-all -p hh-core golden`. Backgrounded, end the command `; echo EXIT $?` and wait
+for `^EXIT` (a guessed done-line may never print) with the pid beside it: a wait on the pid
+alone can outlast the tests by many minutes, the linker's `vctip.exe` still running (369). To time single
 tests, run the test binary (`<exe> --list`, `<exe> --exact <name>`), under
 `target/debug/build/<crate>/<hash>/out/` (per-test times: `RUSTC_BOOTSTRAP=1 <exe> -Z
 unstable-options --report-time`; set on `cargo` instead, it rebuilds everything). `cargo test`

@@ -4,7 +4,8 @@
 //   launch(opts)     a browser with one page: { send, evaluate, errors, close }
 //   driver(b, opts)  page helpers on it: waitFor, load, click, panel (a panel or a takeover:
 //                    TAKEOVER_TILES), debugMenu, cheats, setCheats, grant...,
-//                    and the Act 2 routes: clearModals, checkpoint, toAct2, toFirstContact
+//                    and the Act 2 routes: clearModals, checkpoint (a quest's),
+//                    namedCheckpoint (Start from's), toAct2, toFirstContact
 //   shortCommand     the buy for a building's short resource (both first-shipment loops)
 //   HH_BROWSER       a browser off the usual paths
 import { spawn, spawnSync } from 'node:child_process';
@@ -380,18 +381,30 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await cheats();
     const label = await evaluate(`[...document.querySelectorAll('#set-quest option')].find((o) => o.value === ${q(quest)})?.textContent ?? ''`);
     if (!/checkpoint/.test(label)) throw new Error(`Set current quest's ${quest} has no saved checkpoint ("${label}")`);
+    await reloadTo(() => setValue('#set-quest', quest), `${quest}'s checkpoint`, ms);
+  };
+  /** Loads the named checkpoint `id` (checkpoints/index.json's `named` rows: Act 2 start,
+   * Act 2 Timeline 4, ...) through Options' Start from (`[data-checkpoint=id]`) and waits for
+   * the page there, as `checkpoint`. A `dev` one draws only behind `?dev` (pageUrl adds it). */
+  const namedCheckpoint = async (id, { ms = 30000 } = {}) => {
+    await debugMenu();
+    await reloadTo(() => click(`.saved-checkpoint[data-checkpoint=${q(id)}]`, `start from ${id}`), `checkpoint ${id}`, ms);
+  };
+  /** Runs `go` (a pick that reloads the page to a saved checkpoint) and waits for the page
+   * after the reload; throws on a failed load's `#notice` or after `ms`. */
+  const reloadTo = async (go, what, ms) => {
     await evaluate('window.__stale = true');
-    await setValue('#set-quest', quest);
+    await go();
     for (const end = Date.now() + ms; ; await sleep(poll)) {
-      if (Date.now() > end) throw new Error(`timed out waiting for ${quest}'s checkpoint`);
+      if (Date.now() > end) throw new Error(`timed out waiting for ${what}`);
       // Mid-reload an evaluate can fail: try again.
       const s = await evaluate(`({ stale: !!window.__stale, notice: document.getElementById('notice')?.textContent ?? '', ready: ${READY} })`).catch(() => null);
       if (!s) continue;
-      if (s.stale && CHECKPOINT_FAILED.test(s.notice)) throw new Error(`${quest}'s checkpoint: ${s.notice}`);
+      if (s.stale && CHECKPOINT_FAILED.test(s.notice)) throw new Error(`${what}: ${s.notice}`);
       if (!s.stale && s.ready) break;
     }
     await sleep(settle);
-    await waitFor(READY, `the page at ${quest}'s checkpoint`, readyMs);
+    await waitFor(READY, `the page at ${what}`, readyMs);
   };
   /** Into Act 2 with the calendar running, paused: `quest`'s saved checkpoint (default 2.1
    * The Lunar Frontier, 2120; an Act 1 one, such as the Telescope's `qdeep_space_telescope`,
@@ -483,6 +496,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     heldJump,
     clearModals,
     checkpoint,
+    namedCheckpoint,
     toAct2,
     atFirstContact,
     toFirstContact,

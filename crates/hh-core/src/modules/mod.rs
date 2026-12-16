@@ -7,6 +7,21 @@
 //! career), so modules are not isolated objects: [`crate::Rules`] holds every
 //! module's params ([`Params`]) and calls their functions in one tick order
 //! (`rules.rs`). Every module in the registry must be in the config.
+//!
+//! **Is it open now**, by kind (the names differ by module; `career::note_unlocked` reads
+//! the first of each row):
+//! - building: `economy::unlocked` (buyable, prices aside), `economy::visible` (shown: also
+//!   one owned in any run, for a building-count requirement)
+//! - command: `programs::unlocked`, `programs::visible` (also used in any run), both in
+//!   `programs/interpreter.rs`
+//! - research item: `research::visible` (offered to buy), `research::shown` (the views':
+//!   its `requires` bought this run too)
+//! - project: `projects::unlocked` (open to funding)
+//! - Earth Tech track: `earth_tech::track_open`
+//! - resource: `economy::shown`
+//! - a program line: `programs::locked`, its kind's gates (`programs::feature_locked`) and the
+//!   thing it names
+//! - the Cortex: `cortex::unlocked`
 
 use crate::config::ModuleConfig;
 
