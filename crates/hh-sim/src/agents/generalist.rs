@@ -18,7 +18,10 @@
 //!    - **starve nothing:** the input whose makers cover the least of what owned buildings,
 //!      the Mass Driver and the programs eat (content rates), worst first, gets its cheapest
 //!      maker, unless buying it beats making it ([`buy_instead`], 272);
-//!    - boredom at `cap_at`% of its cap (20 since 365): a building that raises the cap (not under a project);
+//!    - in Act 2, with the boredom tool running, processors up to `dream_procs` (378, 8);
+//!    - boredom at `cap_at`% of its cap (20 since 365): a building that raises the cap (not
+//!      under a project). Once the Dome is researched (no copy limit) this always
+//!      returns from `cap_at` on, so a rule placed after it is skipped while boredom is that high;
 //!    - the objective's line: a cargo quest's pad and its good's maker; a rank's second
 //!      processor, labs while its Fund research is locked, a third processor; a project's
 //!      second processor (processors: the granting building cheapest per processor);
@@ -44,7 +47,8 @@
 //! 4. **Excess to the one objective:** past what the target needs, credits and goods
 //!    fund the table's project while it is open (its credits ahead of every building's),
 //!    else the main quest's project, and processors run Fund for a rank quest (paused
-//!    while saving for a processor or while the table's project is open).
+//!    while saving for a processor or while the table's project is open). In Act 2 a ship
+//!    class is funded beside it, only one it can finish by the arrival (`ship_reach`, 378).
 //!    **Glutted makers idle** ([`glutted`], 249): one eating a material into goods all at
 //!    their cap, with no pad or Mass Driver room and no owned building eating them, is set
 //!    inactive (and eats nothing in the starve-nothing count) until one of its goods has

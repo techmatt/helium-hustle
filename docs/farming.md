@@ -11,7 +11,11 @@ the repo's side of it (308).
 
 1. Put any candidate files the read uses (a program set, a trial config, a `loadout=` or
    `plan=` file, `timelines --from` states) under `experiments/results/<item>/farm/`, and
-   **commit**: a worker reads only the farm's file tree (below).
+   **commit**: a worker reads only the farm's file tree (below). A new or moved player knob:
+   first play one seed natively with it (`timelines --seed S --timelines 2 --knobs K`, ~40 s)
+   and confirm it acts (its note in `trace --economy`, or a changed `looks` or ships line). A
+   knob that never fires farms byte-identical to the base: 378's `dream_procs`, placed behind
+   a step that always returned, cost two 10-minute arms.
 2. Farm the last commit, **`farm-seeds --at HEAD`**, the read's own arguments after the output
    file, without seeds or threads:
 
