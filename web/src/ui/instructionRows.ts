@@ -8,6 +8,8 @@ export interface Row {
   shown: string;
   text: string;
   card: string | null;
+  /** (376) Names a thing unlocked earlier this career but locked this run: greyed. */
+  unavailable?: boolean;
 }
 
 /** The list's rows for filter `q`: every shape when empty; else the shapes whose words match
@@ -26,11 +28,11 @@ export function rowsFor(groups: InstructionGroup[], q: string): { name: string; 
         seen.add(r.text);
       };
       for (const it of g.items) {
-        if (words.length === 0 || hit(it.label)) push({ key: `s:${it.label}`, shown: it.label, text: it.text, card: it.card });
+        if (words.length === 0 || hit(it.label)) push({ key: `s:${it.label}`, shown: it.label, text: it.text, card: it.card, unavailable: it.unavailable });
         if (words.length === 0) continue;
         // A thing by its name: every word in its name or line, one at least in its name
         // ("build" alone lists the shapes, not every building; "daily rate" the rates).
-        for (const c of it.choices ?? []) if (hit(`${c.name} ${c.text}`) && words.some((w) => c.name.toLowerCase().includes(w))) push({ key: `c:${c.text}`, shown: c.text.trim(), text: c.text, card: c.card });
+        for (const c of it.choices ?? []) if (hit(`${c.name} ${c.text}`) && words.some((w) => c.name.toLowerCase().includes(w))) push({ key: `c:${c.text}`, shown: c.text.trim(), text: c.text, card: c.card, unavailable: c.unavailable });
       }
       return { name: g.name, rows };
     })

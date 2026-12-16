@@ -1239,8 +1239,10 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
 /// filled with defaults; `card` the card a hover shows (`command:<id>`, `building:<id>`,
 /// `research:<id>`, `project:<id>`; 293: `track:<id>`, `part:<id>`, `funnel`,
 /// `cortex_setup:<name>`). A shape with a thing slot lists its `choices`, every thing it can
-/// name now, each filled in: the panel's filter shows them (typing "solar" finds `build solar
-/// panel`); the list itself shows only the shape.
+/// name (376: unlocked at any point this career), each filled in: the panel's filter shows
+/// them (typing "solar" finds `build solar panel`); the list itself shows only the shape.
+/// (376) `unavailable`: a line naming a thing unlocked earlier this career but locked this
+/// run (absent when false): the panel greys it, still insertable.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Instruction {
     pub label: String,
@@ -1248,14 +1250,19 @@ pub struct Instruction {
     pub card: Option<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub choices: Vec<InstructionChoice>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub unavailable: bool,
 }
 
-/// One thing a shape can name: its name, the line filled with it and its card.
+/// One thing a shape can name: its name, the line filled with it and its card (376: greyed
+/// when `unavailable`, as [`Instruction`]'s).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct InstructionChoice {
     pub name: String,
     pub text: String,
     pub card: Option<String>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub unavailable: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -1270,7 +1277,9 @@ const DEFAULT_N: u32 = 2;
 /// The instruction panel's groups (334): one entry per instruction shape, so the list's
 /// length doesn't grow with content. Only what the game has revealed (the editor's lists:
 /// visible commands, buildings and research, open projects, the library, the readings on
-/// offer) and the player can use right now: a line `programs::locked` this run is left out,
+/// offer; 376: each unlocked at any point this career) and the player can use: a line
+/// `programs::locked` this run is left out unless only the thing it names is locked and that
+/// thing was unlocked earlier this career (`programs::feature_locked`; then `unavailable`),
 /// a shape with no thing left with it, and a group left empty with them. A shape's line
 /// names its first thing, preferring one usable now (a building or research affordable, a
 /// row's part reached and unpicked); a count or amount is 2 ([`DEFAULT_N`]), the funnel's
@@ -1280,21 +1289,60 @@ const DEFAULT_N: u32 = 2;
 pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<InstructionGroup> {
     let v = r.view(g);
     let usable = |op: &Op| programs::locked(r, g, &Entry::new(op.clone())).is_none();
-    // A shape with no thing slot: its line, if usable.
-    let plain = |op: Op, card: Option<String>| {
-        usable(&op).then(|| Instruction { label: op_text(&op), text: op_text(&op), card, choices: Vec::new() })
+    // 376: a line kept: usable now, or its kind open and the thing it names unlocked at any
+    // point this career (the view's lists).
+    let kept_op = |op: &Op| {
+        usable(op) || (known_thing(&v, g, op) && programs::feature_locked(r, g, &Entry::new(op.clone())).is_none())
     };
-    // A shape with a thing slot: each thing's line (name, op, card, preferred), the usable ones
-    // kept; the entry's line is the first preferred one's, else the first's.
+    // 376: usable now and not greyed in Blocks: the view's choice for an `act` line's target
+    // and its reading for an `if` or `while` (`unavailable`), so both editors grey alike.
+    let now = |op: &Op| {
+        let greyed = match op {
+            Op::Act { verb, target: Some(t), .. } => v
+                .verbs
+                .iter()
+                .find(|x| x.verb == *verb)
+                .and_then(|x| x.targets.as_ref())
+                .and_then(|ts| ts.iter().find(|c| c.value == *t))
+                .is_some_and(|c| c.unavailable),
+            Op::If { when } | Op::While { when } => {
+                v.readings.iter().any(|o| o.unavailable && o.reading == when.first.reading)
+            }
+            _ => false,
+        };
+        usable(op) && !greyed
+    };
+    // A shape with no thing slot: its line, if kept.
+    let plain = |op: Op, card: Option<String>| {
+        kept_op(&op).then(|| Instruction {
+            label: op_text(&op),
+            text: op_text(&op),
+            card,
+            choices: Vec::new(),
+            unavailable: !now(&op),
+        })
+    };
+    // A shape with a thing slot: each thing's line (name, op, card, preferred), the kept ones
+    // listed; the entry's line is the first preferred usable one's, else the first usable,
+    // else the first.
     let shape = |label: &str, things: Vec<(String, Op, Option<String>, bool)>| {
-        let kept: Vec<_> = things.into_iter().filter(|(_, op, _, _)| usable(op)).collect();
-        let first = kept.iter().find(|t| t.3).or_else(|| kept.first())?;
+        let kept: Vec<_> = things.into_iter().filter(|(_, op, _, _)| kept_op(op)).collect();
+        let first = kept
+            .iter()
+            .find(|t| t.3 && now(&t.1))
+            .or_else(|| kept.iter().find(|t| now(&t.1)))
+            .or_else(|| kept.first())?;
         let (text, card) = (op_text(&first.1), first.2.clone());
         let choices = kept
             .iter()
-            .map(|(name, op, card, _)| InstructionChoice { name: name.clone(), text: op_text(op), card: card.clone() })
+            .map(|(name, op, card, _)| InstructionChoice {
+                name: name.clone(),
+                text: op_text(op),
+                card: card.clone(),
+                unavailable: !now(op),
+            })
             .collect();
-        Some(Instruction { label: label.to_string(), text, card, choices })
+        Some(Instruction { label: label.to_string(), text, card, choices, unavailable: false })
     };
     let act = |verb, target: Option<&str>, tab: Option<u32>, amount: Option<Amount>| Op::Act {
         verb,
@@ -1310,7 +1358,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             .and_then(|x| x.targets.as_ref())
             .map_or(Vec::new(), |t| t.iter().map(|c| (c.value.clone(), c.label.clone())).collect())
     };
-    let buildings: Vec<_> = v.buildings.iter().filter(|b| b.visible).collect();
+    let buildings: Vec<_> = v.buildings.iter().filter(|b| b.known).collect();
     // A building the next copy of which can be bought now.
     let buyable = |b: &crate::view::BuildingView| b.short.is_empty() && b.max_count.is_none_or(|m| b.owned < m);
     let mut groups = Vec::new();
@@ -1323,7 +1371,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
 
     // Commands stay concrete: a short fixed list; a parameterized command (351: Buy, Promote)
     // is one shape where its first shown row stands, a choice per shown target.
-    let shown: Vec<_> = v.commands.iter().filter(|c| c.visible).collect();
+    let shown: Vec<_> = v.commands.iter().filter(|c| c.known).collect();
     group(
         "Commands",
         shown
@@ -1378,7 +1426,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     // Traded goods the player has seen.
     let goods: Vec<(String, String)> = targets(Verb::SetPads)
         .into_iter()
-        .filter(|(good, _)| v.resources.iter().any(|x| x.visible && x.id == good.as_str()))
+        .filter(|(good, _)| v.resources.iter().any(|x| x.known && x.id == good.as_str()))
         .collect();
     let mut pads = Vec::new();
     for verb in [Verb::LoadPads, Verb::LaunchPads] {
@@ -1394,17 +1442,21 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     }
     group("Pads", pads);
 
-    // Only buildings that can be switched off (269: those with upkeep), owned now.
+    // Only buildings that can be switched off (269: those with upkeep); one owned now first.
     let run_things = buildings
         .iter()
-        .filter(|b| b.pausable && b.owned > 0)
-        .map(|b| (b.name.to_string(), act(Verb::Run, Some(b.id), None, n), Some(format!("building:{}", b.id)), true))
+        .filter(|b| b.pausable)
+        .map(|b| {
+            let op = act(Verb::Run, Some(b.id), None, n);
+            (b.name.to_string(), op, Some(format!("building:{}", b.id)), b.owned > 0)
+        })
         .collect();
     group("Buildings on/off", vec![shape("run <building> N", run_things)]);
 
     // 293: the Mass Driver's good; Bootstrap's Earth Tech and Cortex lines.
     let mut tl = Vec::new();
-    if v.buildings.iter().any(|b| b.id == crate::modules::shipments::MASS_DRIVER && b.owned > 0) {
+    // 376: once the Mass Driver is unlocked at any point this career (the view's verb).
+    if v.verbs.iter().any(|x| x.verb == Verb::SetMassDriver) {
         let card = Some(format!("building:{}", crate::modules::shipments::MASS_DRIVER));
         let things = goods
             .iter()
@@ -1545,6 +1597,29 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     flow.push(plain(Op::Note { text: String::new() }, None));
     group("Control flow", flow);
     groups
+}
+
+/// (376) The thing `op` names was unlocked at any point this career (the view's lists and
+/// `Career.unlocked`): a building, command, research item, project or Earth Tech track. A
+/// line naming none is not kept by this.
+fn known_thing(v: &crate::view::View, g: &GameState, op: &Op) -> bool {
+    let u = &g.career.unlocked;
+    let building = |id: &str| v.buildings.iter().any(|b| b.id == id && b.known);
+    match op {
+        Op::Build { building: b, .. } => building(b),
+        Op::Command { command, target, .. } => content()
+            .line_command(command, target.as_deref())
+            .is_some_and(|c| v.commands.iter().any(|x| x.id == c.id && x.known)),
+        Op::Act { verb, target: Some(t), .. } => match verb {
+            Verb::Run => building(t),
+            Verb::SetMassDriver => building(crate::modules::shipments::MASS_DRIVER),
+            Verb::Research => u.research.contains(t),
+            Verb::Fund => u.projects.contains(t),
+            Verb::Focus => u.tracks.contains(t),
+            _ => false,
+        },
+        _ => false,
+    }
 }
 
 /// (311) The indent an `else` inserted below text line `cursor` takes (an `if` may sit in a

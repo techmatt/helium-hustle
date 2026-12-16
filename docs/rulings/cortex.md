@@ -104,6 +104,18 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   retirement too (a loaded setup since 290 takes what it can at once: *Ordered setups*); a Theorem is learned at once when the working setup has its
   Axioms; the start-of-run talent is Head start (266: +100 of every basic good a rank). Its grant is granted as starting
   credits are, not counted as credits earned (Matt, Dec 3; 234).
+- **Changes while paused are a draft (Matt, Dec 15; 376).** Goal: try out and undo Cortex
+  choices freely while paused; nothing locks in until play resumes. While paused, spending,
+  removing and re-spending points is free and counts for nothing yet: no grants (Head
+  start's +100s unpaid) and nothing used up (its once-a-run limit unspent). Resuming commits
+  the draft: its points take effect, Head start pays then and its limit counts from then.
+  Undoing a pick made in the same pause refunds its point at once; removing a talent
+  committed before the pause follows *Switching* (active until the retirement, point back
+  then). Unpaused play is unchanged. The view marks the uncommitted draft changes.
+  *(defaults, 376)* The client opens the draft (`cortex_draft`) on a Cortex edit while the
+  player has paused (speed 0, no modal holding the clock), and the next day played commits
+  it, however it is played (Resume, a step, a jump); a retirement while paused takes the
+  draft's build with the rest. The view's rates count nothing of a draft.
 - **The generalist (Matt: a plain rule with its reason).** *(default, 223)* Two rows in its
   table: Introspect (once open) on about a quarter of the earning steps (3 beside the earner's
   10), and points along one path: first `logic-root`, `logistics-head` and `serenity-cap` (297,

@@ -95,6 +95,9 @@ pub struct ResourceView {
     /// That day's demand left unmet (`per_day` reads this far below the change, the cap aside).
     pub unmet: Fx,
     pub visible: bool,
+    /// (376) Shown now or at any point this career (`Career.unlocked`): the Programs
+    /// editor's reading lists name it.
+    pub known: bool,
 }
 
 /// One factor in a card line's math: `× value` (`÷` when `divide`, `+` when `add`: a flat
@@ -192,6 +195,9 @@ pub struct BuildingView {
     /// building owned but locked, Foundation Grant's copies, said "Locked" with no why).
     pub lock_reason: Option<String>,
     pub visible: bool,
+    /// (376) Unlocked now or at any point this career (`Career.unlocked`): the Programs
+    /// editor lists it, greyed while not `unlocked`.
+    pub known: bool,
     /// Its stall today, if any.
     pub stall: Option<Stall>,
     /// Ran below full capacity today: the input it was short of and the
@@ -209,6 +215,9 @@ pub struct CommandView {
     pub description: Cow<'static, str>,
     pub unlocked: bool,
     pub visible: bool,
+    /// (376) Unlocked now or at any point this career (`Career.unlocked`): the Programs
+    /// editor lists it, greyed while not `unlocked`.
+    pub known: bool,
     pub costs: BTreeMap<String, Fx>,
     pub produces: BTreeMap<String, Fx>,
     /// What one run does to boredom now, signed (negative: it relieves),

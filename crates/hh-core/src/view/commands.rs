@@ -35,6 +35,7 @@ pub(super) fn commands(r: &Rules, g: &GameState, skip: bool) -> Vec<CommandView>
                 description: command_description(g, cmd),
                 unlocked: program_rules::unlocked(g, cmd),
                 visible: program_rules::visible(g, cmd),
+                known: program_rules::visible(g, cmd) || g.career.unlocked.commands.contains(&cmd.id),
                 costs,
                 produces,
                 boredom: program_rules::boredom_effect(r, g, cmd),

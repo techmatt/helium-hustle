@@ -614,11 +614,42 @@ pub struct Career {
     /// cleared by a fall or a respec; absent while the player places points.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cortex_auto: Option<Vec<String>>,
+    /// (376) A Cortex draft is open: Cortex edits made while the game is paused (an action's
+    /// `draft`) change only the build and work nothing until the next day played commits
+    /// them (`cortex::commit_draft`). Holds the build as it stood when the draft opened, so
+    /// the view can mark the draft's changes. Absent while no draft is open.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cortex_draft: Option<CortexSetup>,
+    /// (376) Everything unlocked at any point this career: the Programs editor lists these
+    /// (`career::note_unlocked`). Kept through retirements and falls. Display only: no rule
+    /// reads it.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub unlocked: Unlocked,
     /// ATLAS, Act 2's rival AI (306, attention.md): his countdown, next action, effects and
     /// the player's Insight rate. Kept across retirements, cleared by a fall. Absent while
     /// untouched.
     #[serde(default, skip_serializing_if = "is_default")]
     pub atlas: Atlas,
+}
+
+/// (376) What has been unlocked at any point this career, by kind (content ids), noted each
+/// day (`career::note_unlocked`): the Programs editor's option lists.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Unlocked {
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub buildings: BTreeSet<String>,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub commands: BTreeSet<String>,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub research: BTreeSet<String>,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub projects: BTreeSet<String>,
+    /// Earth Tech tracks.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub tracks: BTreeSet<String>,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub resources: BTreeSet<String>,
 }
 
 /// ATLAS's state (306, 307, docs/rules/atlas.md).

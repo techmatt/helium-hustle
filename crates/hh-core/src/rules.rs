@@ -74,6 +74,9 @@ impl Rules {
     /// Runs `n` ticks.
     pub fn advance(&self, g: &mut GameState, n: u64) {
         for _ in 0..n {
+            // 376: playing on (Resume) commits a Cortex draft first. Here, not in `tick`:
+            // the view's one-day peek leaves a draft open, so its rates count nothing of it.
+            cortex::commit_draft(self, g);
             self.tick(g);
         }
     }
@@ -128,6 +131,8 @@ impl Rules {
             ideology::track(self, g);
         }
         cortex::promote(self, g);
+        // 376: the career's unlocked set (the Programs editor's lists), before a retirement.
+        career::note_unlocked(self, g);
         g.run.day += 1;
         if act1 && !career::act1(g) {
             // Act 1's end (288): Selene retires the run at once, no choice, Sandbox or not;
@@ -191,6 +196,7 @@ impl Rules {
             Action::CortexRemove { node } => cortex::remove(self, &mut h, node),
             Action::CortexLearn { theorem } => cortex::learn(self, &mut h, theorem),
             Action::CortexRespec => cortex::respec(&mut h),
+            Action::CortexDraft => cortex::open_draft(&mut h),
             Action::SaveTalents { slot, name } => cortex::save_setup(self, &mut h, *slot, name),
             Action::LoadTalents { setup } => cortex::load_setup(self, &mut h, *setup),
             Action::RenameTalents { setup, name } => cortex::rename_setup(self, &mut h, *setup, name),
@@ -202,7 +208,8 @@ impl Rules {
         if achievements::touches_program(a, h.run.day) {
             h.run.program_touched = true;
         }
-        if !matches!(a, Action::Cheat { .. }) {
+        // 376: opening a Cortex draft is the client's bookkeeping, not an order.
+        if !matches!(a, Action::Cheat { .. } | Action::CortexDraft) {
             h.run.last_order = Some(h.run.day);
         }
         events::trim_activity(self, &mut h);

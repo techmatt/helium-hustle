@@ -257,6 +257,30 @@ pub fn apply_plan(g: &mut GameState) {
         g.career.cortex = p;
     }
     g.career.cortex_plan_waits = false;
+    // 376: a retirement while paused takes a draft's build with the rest.
+    g.career.cortex_draft = None;
+}
+
+/// (376) Opens a Cortex draft: Cortex edits made while the game is paused. Until the next
+/// day played ([`commit_draft`]), an edit changes only the build: nothing new works, no
+/// grant pays, no once-a-run limit is spent, and taking back a rank added in the draft
+/// frees its point at once (it is only a build entry). Removing a talent that was active
+/// before is pending, as ever (*Switching*). Keeps the build as it stood, for the view.
+pub fn open_draft(g: &mut GameState) -> Result<(), String> {
+    open_check(g)?;
+    if g.career.cortex_draft.is_none() {
+        g.career.cortex_draft = Some(target(g).clone());
+    }
+    Ok(())
+}
+
+/// (376) Commits an open draft (the game plays on): what the build added starts as
+/// *Switching* says ([`promote`]), a start-of-run talent paying then. Nothing with none
+/// open.
+pub fn commit_draft(r: &Rules, g: &mut GameState) {
+    if g.career.cortex_draft.take().is_some() {
+        promote(r, g);
+    }
 }
 
 /// Pays a start-of-run talent's grant for its active ranks not yet paid this run.
@@ -746,7 +770,8 @@ pub fn add(r: &Rules, g: &mut GameState, id: &str, part: Option<u32>) -> Result<
 /// the retirement (`cortex_plan_waits`).
 pub fn promote(r: &Rules, g: &mut GameState) {
     fill(r, g);
-    if g.career.cortex_plan_waits {
+    // 376: a draft (edits while paused) starts nothing until it is committed.
+    if g.career.cortex_plan_waits || g.career.cortex_draft.is_some() {
         return;
     }
     let Some(plan) = g.career.cortex_plan.as_ref() else { return };

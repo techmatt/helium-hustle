@@ -65,6 +65,12 @@ logic (every line but a command), `if`'s flag (an `else` and a `while` too: no f
 verb's switch, Bootstrap (`focus`, `pick`, `send science`, the readings Run
 number and Timeline, any `%`), and the line's command, building (`build`, `run`; the Mass
 Driver for `set mass driver`), research item (shown) or project (open to funding).
+**The editor's lists** (376, display only): every command, building, research item, project,
+Earth Tech track and resource unlocked at any point this career (`Career.unlocked`, noted at
+each day's end by `career::note_unlocked`, kept through retirements and falls), not only
+what this run has; one not available now is `unavailable` (greyed, still choosable) and its
+line is locked as above. The instructions panel keeps a line whose only lock is its thing
+from earlier this career (`programs::feature_locked` none).
 
 **Unlock.** Every line but a command needs the career flag `program_logic`: set (and logged)
 the first day `logic_unlock_processors` processors work, as programs start to run. `if` also

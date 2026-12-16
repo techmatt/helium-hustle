@@ -577,6 +577,19 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
 /// command, building, research item or project). Such a line is kept; run,
 /// it is passed over free like a note (an `if` with its body).
 pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
+    lock(r, g, e, true)
+}
+
+/// (376) [`locked`] with the thing a line names taken as unlocked (its command, building,
+/// research item or project; a pad line's command still counts): why the line's own kind
+/// isn't open yet. The
+/// Programs editor offers a thing unlocked earlier this career on a line whose kind is open.
+pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
+    lock(r, g, e, false)
+}
+
+/// [`locked`]; `things`: whether the thing a line names counts (false: [`feature_locked`]).
+fn lock(r: &Rules, g: &GameState, e: &Entry, things: bool) -> Option<String> {
     let c = content();
     match &e.op {
         Op::Note { .. } | Op::Unparsed { .. } => return None,
@@ -586,7 +599,7 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         Op::Command { command, target, .. } => {
             return match c.line_command(command, target.as_deref()) {
                 None => Some(format!("{command} is no longer a command")),
-                Some(x) if !unlocked(g, x) => Some(format!("{} isn't unlocked this run", x.name)),
+                Some(x) if things && !unlocked(g, x) => Some(format!("{} isn't unlocked this run", x.name)),
                 // 328: a count from a variable needs program logic and variables.
                 Some(_) if e.var.is_some() && !logic_unlocked(g) => {
                     Some(format!("program logic opens at {} working processors", r.p.programs.logic_unlock_processors))
@@ -634,6 +647,7 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
                 None
             }
         }
+        _ if !things && thing_line(&e.op) => None,
         Op::Build { building, .. } | Op::Act { verb: Verb::Run, target: Some(building), .. } => c
             .building(building)
             .filter(|b| !super::economy::unlocked(g, b))
@@ -650,7 +664,7 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
                 return Some("the fund verb is off".to_string());
             }
             let p = target.as_deref().and_then(|t| c.project(t))?;
-            (!super::projects::unlocked(r, g, p)).then(|| format!("{} isn't open to funding", p.name))
+            (things && !super::projects::unlocked(r, g, p)).then(|| format!("{} isn't open to funding", p.name))
         }
         Op::Act { verb: Verb::PayAtlas, .. } => super::attention::atlas::rate_blocker(g).map(str::to_string),
         // 359: the speeds the player has (50x and 200x with Accelerated Scheduling, as the
@@ -669,6 +683,19 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
             .filter(|it| !super::research::visible(g, it))
             .map(|it| format!("{} isn't shown yet", it.name)),
         _ => None,
+    }
+}
+
+/// (376) A line whose only lock past its kind's is the thing it names (`lock`'s `things`).
+fn thing_line(op: &Op) -> bool {
+    match op {
+        Op::Build { .. } => true,
+        Op::Act { verb, target, .. } => match verb {
+            Verb::Run | Verb::SetMassDriver => true,
+            Verb::Research => target.as_deref() != Some(CHEAPEST),
+            _ => false,
+        },
+        _ => false,
     }
 }
 

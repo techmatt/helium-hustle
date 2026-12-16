@@ -81,6 +81,17 @@ split's switch and a respec wait too (a loaded setup does not: *Talents library*
 active setup has the Axioms free. At the retirement (`career::new_run`) the build becomes
 the active setup, then start-of-run talents pay.
 
+**Draft** (Matt, Dec 15; 376). Cortex edits made while the game is paused are a draft: the
+client sends `cortex_draft` before the first, which keeps the build as it stands
+(`Career.cortex_draft`, for the view). While a draft is open nothing in the build starts
+(`cortex::promote` takes nothing), so no grant pays and no once-a-run limit is spent; a rank
+added in the draft is only a build entry, so taking it back frees its point at once, and
+removing a talent active before the draft is pending as above. The next day played commits
+it first (`cortex::commit_draft`, in `Rules::advance`, before the day): the build's additions
+start by the rule above and Head start pays then. A retirement while paused applies the
+build with the draft in it. The view marks each node and Theorem the draft changed
+(`draft`), and its one-day peek for rates counts nothing of the draft.
+
 **Order.** A setup keeps the order its talents were taken in (`CortexSetup.order`, entries
 `node`, `node#k` for a split's part, or a Theorem id, one per rank); a setup without one reads
 in tree order, core outward, then the Theorems (`cortex::order_of`). Removing a rank drops its
@@ -116,6 +127,7 @@ Insight record, [timeline-records.md](timeline-records.md)).
 | `cortex_remove {node}` | no rank held; it would strand a node or unpay a Theorem |
 | `cortex_learn {theorem}` | learned; too few free Axioms |
 | `cortex_respec` | not unlocked |
+| `cortex_draft` (opens a draft; nothing if one is open: *Draft*) | not unlocked |
 | `save_talents {slot, name}` (`slot` null: a new setup) | not unlocked; no such setup; a blank or overlong name |
 | `load_talents {setup}` | not unlocked; no such setup |
 | `rename_talents {setup, name}` / `delete_talents {setup}` | no such setup; a blank or overlong name (deleting moves later setups up) |

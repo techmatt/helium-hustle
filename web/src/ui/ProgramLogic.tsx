@@ -343,7 +343,7 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
         onChange={(ev) => pick(entries[Number(ev.currentTarget.value)].readings[0].reading)}
       >
         {entries.map((en, i) => (
-          <option key={i} value={String(i)}>
+          <option key={i} value={String(i)} {...greyed(en.readings.every((o) => o.unavailable))}>
             {en.label}
           </option>
         ))}
@@ -352,7 +352,7 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
         // 295: a per-thing gauge's thing (a resource's daily rate, a building's count owned).
         <select aria-label={entry.group} {...tip(entry.readings[thing]?.item ?? undefined)} value={String(thing)} onChange={(ev) => pick(entry.readings[Number(ev.currentTarget.value)].reading)}>
           {entry.readings.map((o, i) => (
-            <option key={i} value={String(i)}>
+            <option key={i} value={String(i)} {...greyed(o.unavailable)}>
               {o.item ?? o.label}
             </option>
           ))}
@@ -549,9 +549,9 @@ export function ProgramLine(props: {
                 onChange={(ev) => setTarget(ev.currentTarget.value)}
               >
                 {v.commands
-                  .filter((x) => x.group === command.group && x.target_id && (x.visible || x.id === command.id))
+                  .filter((x) => x.group === command.group && x.target_id && (x.known || x.id === command.id))
                   .map((x) => (
-                    <option key={x.id} value={x.target_id ?? ''}>
+                    <option key={x.id} value={x.target_id ?? ''} {...greyed(!x.unlocked)}>
                       {x.target ?? x.name}
                     </option>
                   ))}
@@ -594,6 +594,12 @@ export function ProgramLine(props: {
   );
 }
 
+/** (376) An option unlocked earlier this career but not available now: greyed, still
+ * choosable (a line naming it is passed over or fails as any line it can't carry out). */
+export function greyed(off: boolean | undefined): { class?: string; title?: string } {
+  return off ? { class: 'unavailable', title: 'Not available right now: unlocked earlier this career' } : {};
+}
+
 /** The editor of one non-command line (the row's grip and buttons are the caller's). */
 export function LogicBody({ v, e, now, set, owned: showOwned = true }: { v: View; e: Entry; now: ConditionView | null; set: (e: Entry) => void; owned?: boolean }) {
   switch (e.op) {
@@ -624,14 +630,15 @@ export function LogicBody({ v, e, now, set, owned: showOwned = true }: { v: View
         </span>
       );
     case 'build': {
-      const options = v.buildings.filter((b) => b.visible || b.id === e.building);
+      // 376: every building unlocked this career, greyed while locked this run.
+      const options = v.buildings.filter((b) => b.known || b.id === e.building);
       const owned = v.buildings.find((b) => b.id === e.building)?.owned ?? 0;
       return (
         <span class="line-logic">
           <b>Build</b>
           <select aria-label="Building" value={e.building} onChange={(ev) => set({ ...e, building: ev.currentTarget.value })}>
             {options.map((b) => (
-              <option key={b.id} value={b.id}>
+              <option key={b.id} value={b.id} {...greyed(!b.unlocked)}>
                 {b.name}
               </option>
             ))}
@@ -747,7 +754,8 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
   const targets = spec?.targets ?? null;
   const known = !e.target || targets?.some((t) => t.value === e.target);
   // A line whose verb isn't on offer now (locked, kept amber) shows its target as words.
-  const options = targets && !known && e.target ? [{ value: e.target, label: targetWords(v, e.target) }, ...targets] : targets;
+  const options: { value: string; label: string; unavailable?: boolean }[] | null =
+    targets && !known && e.target ? [{ value: e.target, label: targetWords(v, e.target) }, ...targets] : targets;
   const verbs = spec ? v.verbs : [{ verb: e.verb, label: verbLabel(v, e.verb), targets: null, target_all: false }, ...v.verbs];
   const amountText = e.amount == null ? '' : e.amount === 'all' ? 'all' : String(e.amount.n);
   return (
@@ -769,7 +777,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
         <select aria-label="Target" value={e.target ?? ''} onChange={(ev) => set({ ...e, target: ev.currentTarget.value === '' ? null : ev.currentTarget.value })}>
           {spec?.target_all && <option value="">all</option>}
           {options.map((t) => (
-            <option key={t.value} value={t.value}>
+            <option key={t.value} value={t.value} {...greyed(t.unavailable)}>
               {t.label}
             </option>
           ))}

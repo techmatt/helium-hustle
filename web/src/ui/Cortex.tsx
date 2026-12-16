@@ -184,6 +184,8 @@ const live = {
   activeRanks: {} as Record<string, number>,
   activePicks: {} as Record<string, number>,
   pending: {} as Record<string, Pending>,
+  /** (376) Nodes and Theorems an open draft (edits while paused) changed. */
+  draft: new Set<string>(),
   states: {} as Record<string, State>,
   blocks: {} as Record<string, string | null>,
   theorems: new Set<string>(),
@@ -202,6 +204,7 @@ function refresh(cx: CortexView): void {
   live.activeRanks = {};
   live.activePicks = {};
   live.pending = {};
+  live.draft = new Set([...cx.nodes, ...cx.theorems].filter((x) => x.draft).map((x) => x.id));
   live.states = {};
   live.blocks = {};
   for (const n of cx.nodes) {
@@ -218,6 +221,8 @@ function refresh(cx: CortexView): void {
   live.canLearn = new Set(cx.theorems.filter((t) => t.can_learn).map((t) => t.id));
 }
 const rank = (id: string) => live.ranks[id] ?? 0;
+/** (376) The action just made was a draft one (the game paused): read from the view it left. */
+const drafting = () => !!store.view.cortex?.draft;
 const fullIn = (id: string) => {
   const n = BY_ID.get(id);
   return !!n && rank(id) >= n.ranks;
@@ -383,7 +388,17 @@ function Cortex({ s }: { s: Store }) {
       if (live.picks[n.id] === part) return;
       const from = n.parts[live.picks[n.id]].name;
       if (act({ type: 'cortex_add', node: n.id, part }))
-        say(pendingAfter(n.id) === 'switching' ? `Switching ${from} to ${n.parts[part].name} at your next retirement` : `Switched to ${n.parts[part].name}`);
+        say(
+          drafting()
+            ? `Drafted ${n.parts[part].name}: ${
+                pendingAfter(n.id) === 'switching'
+                  ? 'the switch applies at your next retirement'
+                  : pendingAfter(n.id) === 'adding'
+                    ? 'committed when you resume'
+                    : 'nothing changes'
+              }`
+            : pendingAfter(n.id) === 'switching' ? `Switching ${from} to ${n.parts[part].name} at your next retirement` : `Switched to ${n.parts[part].name}`,
+        );
       return;
     }
     const st = stateOf(n);
@@ -406,6 +421,7 @@ function Cortex({ s }: { s: Store }) {
       }
       return say(`Kept ${nm}: its removal is canceled`);
     }
+    if (drafting()) return say(`Drafted ${nm}: committed when you resume, then it starts once a point is free (undo it free until then)`);
     if (after === 'adding') return say(`Queued ${nm}: it waits for a free point or your next retirement`);
     say(n.kind === 'end' && r >= n.ranks ? `+1 Axiom from ${sectorOf(n.sector).name}` : n.parts ? `Took ${nm}` : `Bought ${nm}${n.ranks > 1 ? ` (${r}/${n.ranks})` : ''}`);
   };
@@ -419,12 +435,14 @@ function Cortex({ s }: { s: Store }) {
     setRefusal(null);
     const nm = n.parts ? n.parts[live.picks[n.id]].name : n.name;
     if (!act({ type: 'cortex_remove', node: n.id })) return;
+    if (drafting() && pendingAfter(n.id) !== 'removing') return say(`Took back ${nm}: its point is free again`);
     say(pendingAfter(n.id) === 'removing' ? `Removing ${nm} at your next retirement: it works until then` : `Took back the queued ${nm}`);
   };
   const learn = (t: Theorem) => {
     if (!live.canLearn.has(t.id)) return;
     if (!act({ type: 'cortex_learn', theorem: t.id })) return;
     const now = store.view.cortex?.theorems.find((x) => x.id === t.id)?.active;
+    if (drafting()) return say(`Drafted ${t.name}: committed when you resume`);
     say(now ? `Learned ${t.name}` : `Learning ${t.name} at your next retirement`);
   };
   const respec = () => {
@@ -529,6 +547,17 @@ function Cortex({ s }: { s: Store }) {
                 <span class="cx-dim">, next</span> {cx.auto.next}
               </>
             ) : null}
+          </span>
+        )}
+        {cx.draft && cx.draft_changes > 0 && (
+          <span
+            class="cx-queued cx-draft-chip"
+            data-testid="cortex-draft"
+            {...tip(
+              "The game is paused: Cortex changes are a draft. Try and undo them freely; nothing takes effect and nothing is granted until you resume. Removing a talent you had before this pause still waits for your next retirement.",
+            )}
+          >
+            Draft · <b>{cx.draft_changes}</b> <span class="cx-dim">{cx.draft_changes === 1 ? 'change' : 'changes'} not yet committed: they take effect when you resume</span>
           </span>
         )}
         {cx.pending && (
@@ -775,10 +804,11 @@ function Cortex({ s }: { s: Store }) {
                   <button
                     type="button"
                     key={t.id}
-                    class={`cx-plaque${have ? ' cx-have' : ''}${have !== works ? ' cx-plaque-pending' : ''}${can ? ' cx-can' : ''}${unified ? ' cx-unified' : ''}`}
+                    class={`cx-plaque${have ? ' cx-have' : ''}${have !== works ? ' cx-plaque-pending' : ''}${live.draft.has(t.id) ? ' cx-draft' : ''}${can ? ' cx-can' : ''}${unified ? ' cx-unified' : ''}`}
                     data-theorem={t.id}
                     data-learned={have ? '1' : '0'}
                     data-active={works ? '1' : '0'}
+                    data-draft={live.draft.has(t.id) ? '1' : '0'}
                     aria-disabled={!can}
                     onMouseEnter={light(t.branches)}
                     onMouseLeave={light([])}
@@ -944,12 +974,13 @@ function Socket({
       : null;
   return (
     <g
-      class={`cx-node cx-${n.kind} cx-${drawSt}${pend ? ` cx-pend-${pend}` : ''}${hover !== undefined ? ' cx-hover' : ''}${refused ? ' cx-refused' : ''}`}
+      class={`cx-node cx-${n.kind} cx-${drawSt}${pend ? ` cx-pend-${pend}` : ''}${live.draft.has(n.id) ? ' cx-draft' : ''}${hover !== undefined ? ' cx-hover' : ''}${refused ? ' cx-refused' : ''}`}
       transform={`translate(${f1(n.x)} ${f1(n.y)})`}
       style={{ color: c }}
       data-node={n.id}
       data-state={st}
       data-pending={pend ?? ''}
+      data-draft={live.draft.has(n.id) ? '1' : '0'}
       data-rank={rank(n.id)}
       data-active-rank={activeRank}
       data-pick={pick ?? ''}
@@ -1022,8 +1053,13 @@ function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; s
   const line = refusal ?? (keep ? 'Click to keep it: that cancels the removal.' : why(n, st, tpFree, part));
   const activePick = live.activePicks[n.id];
   // What the next retirement does here (224), above the status line.
-  const pendLine =
-    pend === 'removing'
+  const pendLine = live.draft.has(n.id)
+    ? pend === 'removing'
+      ? 'Draft: removing at your next retirement once you resume; works until then.'
+      : pend === 'switching'
+        ? `Draft: switching at your next retirement once you resume${n.parts && activePick !== undefined ? `: ${n.parts[activePick].name} works until then` : ''}.`
+        : 'Draft: not yet committed. Committed when you resume, it starts once a point is free; undo it free until then.'
+    : pend === 'removing'
       ? 'Removing at your next retirement: works until then.'
       : pend === 'adding'
         ? 'Adding: waits for a free point or your next retirement.'
@@ -1062,7 +1098,7 @@ function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; s
       </div>
       <div class="cx-tip-cost">Cost: {cost}</div>
       {pendLine && (
-        <div class={`cx-tip-pend cx-tip-pend-${pend}`} data-testid="cortex-tip-pending">
+        <div class={`cx-tip-pend cx-tip-pend-${live.draft.has(n.id) ? 'draft' : pend}`} data-testid="cortex-tip-pending">
           {pendLine}
         </div>
       )}

@@ -413,6 +413,9 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         cortex_plan: None,
         cortex_plan_waits: false,
         cortex_auto: None,
+        cortex_draft: None,
+        // 376: what the Programs editor lists, kept through falls as the library is.
+        unlocked: c.unlocked,
     };
     super::research::timeline_reset(g);
     start_timeline(r, g, number + 1, super_timeline);

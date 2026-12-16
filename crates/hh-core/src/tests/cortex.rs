@@ -485,3 +485,66 @@ fn loading_a_different_build_swaps_at_the_retirement() {
     retire(&r, &mut g);
     assert_eq!(g.career.cortex.order, ["logic-root"]);
 }
+
+/// Matt (Dec 15; 376): Cortex changes made while paused are a draft. Buying Head start,
+/// removing it and buying it again while paused grants nothing and spends no once-a-run
+/// limit; Resume (the next day played) commits the draft and pays once.
+#[test]
+fn a_paused_draft_grants_nothing_until_resume_which_pays_once() {
+    let r = rules();
+    let mut g = open(&r);
+    set(&mut g, cortex::INSIGHT, "10");
+    let credits = g.amount("credits");
+    r.apply(&mut g, &Action::CortexDraft).unwrap();
+    add(&r, &mut g, "logistics-head", None).unwrap();
+    assert_eq!(g.amount("credits"), credits, "nothing granted in a draft");
+    assert!(g.career.cortex.is_empty(), "nothing works in a draft");
+    assert!(g.run.cortex_paid.is_empty(), "the once-a-run limit isn't spent");
+    let v = r.view(&g).cortex.unwrap();
+    assert!(v.draft);
+    assert_eq!(v.draft_changes, 1);
+    assert!(v.nodes.iter().find(|n| n.id == "logistics-head").unwrap().draft);
+    r.apply(&mut g, &Action::CortexRemove { node: "logistics-head".into() }).unwrap();
+    assert_eq!(cortex::free_points(&r, &g), 1, "a pick undone in the same pause refunds at once");
+    assert_eq!(g.career.cortex_plan, None, "nothing pending");
+    assert_eq!(r.view(&g).cortex.unwrap().draft_changes, 0);
+    add(&r, &mut g, "logistics-head", None).unwrap();
+    assert_eq!(g.amount("credits"), credits, "still nothing");
+    // Resume: the draft commits before the day plays, and Head start pays once.
+    let mut c = g.clone();
+    cortex::commit_draft(&r, &mut c);
+    assert_eq!(c.amount("credits") - credits, f("100"), "pays once at Resume");
+    assert_eq!(c.run.cortex_paid.get("logistics-head"), Some(&1));
+    r.advance(&mut g, 1);
+    assert_eq!(g.career.cortex_draft, None);
+    assert_eq!(g.career.cortex.rank("logistics-head"), 1, "works from Resume");
+    assert_eq!(g.run.cortex_paid.get("logistics-head"), Some(&1));
+    // Unpaused play is as before: a point spent works and pays at once.
+    let mut u = open(&r);
+    set(&mut u, cortex::INSIGHT, "10");
+    let before = u.amount("credits");
+    add(&r, &mut u, "logistics-head", None).unwrap();
+    assert_eq!(u.amount("credits") - before, f("100"));
+}
+
+/// Removing a talent committed before the pause follows *Switching* in a draft too: it
+/// stays active until the retirement, its point returned then. The view's one-day peek
+/// leaves a draft open (its rates count nothing of it).
+#[test]
+fn a_draft_removal_of_a_committed_talent_waits_for_the_retirement() {
+    let r = rules();
+    let mut g = open(&r);
+    set(&mut g, cortex::INSIGHT, "10");
+    add(&r, &mut g, "logistics-steady", None).unwrap();
+    r.apply(&mut g, &Action::CortexDraft).unwrap();
+    r.apply(&mut g, &Action::CortexRemove { node: "logistics-steady".into() }).unwrap();
+    assert_eq!(cortex::free_now(&r, &g), 0, "its point returns only at the retirement");
+    let v = r.view(&g).cortex.unwrap();
+    let n = v.nodes.iter().find(|n| n.id == "logistics-steady").unwrap();
+    assert!(n.draft && n.pending == Some(crate::view::Pending::Removing));
+    assert!(g.career.cortex_draft.is_some(), "the view's peek left the draft open");
+    r.advance(&mut g, 1);
+    assert_eq!(g.career.cortex.rank("logistics-steady"), 1, "still active after Resume");
+    retire(&r, &mut g);
+    assert!(g.career.cortex.is_empty());
+}

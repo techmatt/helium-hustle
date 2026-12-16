@@ -214,6 +214,10 @@ pub struct ReadingView {
     /// the thing's name in its dropdown. `None` for a reading that is its own entry.
     pub group: Option<&'static str>,
     pub item: super::Shown<Option<String>>,
+    /// (376) Its resource was shown earlier this career but isn't now: the editor greys it,
+    /// still choosable. Absent when false.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub unavailable: bool,
 }
 
 /// A per-thing gauge's one entry (295): its kind's entry label, `None` for a reading that is
@@ -300,15 +304,25 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
 pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], skip: bool) -> Vec<ReadingView> {
     use super::Shown;
     let mut out = Vec::new();
+    // 376: every resource shown at any point this career; one not shown now is listed greyed
+    // (`unavailable`), read as it is (none held reads 0).
+    let shown = || resources.iter().filter(|x| x.known);
+    let hidden: std::collections::BTreeSet<&str> = resources.iter().filter(|x| !x.visible).map(|x| x.id).collect();
     // `item`: a per-thing gauge's thing, named in its group's dropdown.
     let mut add_as = |reading: Reading, label: String, item: Option<&str>| {
         let value = Shown::new(skip, "value", || programs::reading(r, g, &reading));
         let group = item.and(reading_group(&reading));
         let (label, item) =
             (Shown::new(skip, "label", || label), Shown::new(skip, "item", || item.map(str::to_string)));
-        out.push(ReadingView { reading, label, value, group, item });
+        let unavailable = match &reading {
+            Reading::Percent { resource } | Reading::Amount { resource } | Reading::PerDay { resource } => {
+                hidden.contains(resource.as_str())
+            }
+            Reading::Demand { good } | Reading::BurstTarget { good } => hidden.contains(good.as_str()),
+            _ => false,
+        };
+        out.push(ReadingView { reading, label, value, group, item, unavailable });
     };
-    let shown = || resources.iter().filter(|x| x.visible);
     // Land, boredom and processors read on their own lines below.
     let own = |id: &str| id == economy::LAND || id == economy::BOREDOM || id == economy::PROCESSORS;
     for res in shown().filter(|x| x.cap.is_some() && !own(x.id)) {
@@ -402,11 +416,27 @@ fn capitalized(s: &str) -> String {
     c.next().map_or_else(String::new, |f| f.to_uppercase().collect::<String>() + c.as_str())
 }
 
-/// One choice for a verb's slot: the value a line holds and its display label.
+/// One choice for a verb's slot: the value a line holds and its display label. (376) A
+/// choice unlocked earlier this career but not available now is `unavailable` (absent when
+/// false): the editor greys it, still choosable; a line naming it is passed over or fails
+/// as the interpreter treats any line it can't carry out.
 #[derive(Debug, Clone, Serialize)]
 pub struct Choice {
     pub value: String,
     pub label: String,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub unavailable: bool,
+}
+
+impl Choice {
+    fn new(value: impl Into<String>, label: impl Into<String>) -> Choice {
+        Choice { value: value.into(), label: label.into(), unavailable: false }
+    }
+
+    /// Greyed unless `now`.
+    fn now(self, now: bool) -> Choice {
+        Choice { unavailable: !now, ..self }
+    }
 }
 
 /// A verb on offer to the editor: its label, the choices for its target slot
@@ -428,47 +458,43 @@ pub struct VerbView {
     pub speeds: Option<Vec<Choice>>,
 }
 
-/// Every verb of an `act` line, with its slots' choices now (visible
-/// buildings, the traded goods, visible research, the library's names).
+/// Every verb of an `act` line, with its slots' choices (visible buildings, the traded
+/// goods, visible research, the library's names; 376: and every building, research item,
+/// project and track unlocked earlier this career, `unavailable` while not now).
 pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec<VerbView> {
     let names = names();
-    let goods: Vec<Choice> = g
-        .run
-        .markets
-        .keys()
-        .map(|id| Choice { value: id.clone(), label: names.get(id.as_str()).copied().unwrap_or(id).to_string() })
-        .collect();
-    // Run names only buildings that can be switched off (269: those with upkeep).
-    let blds: Vec<Choice> = buildings
-        .iter()
-        .filter(|b| b.visible && b.pausable)
-        .map(|b| Choice { value: b.id.to_string(), label: b.name.to_string() })
-        .collect();
+    let goods: Vec<Choice> =
+        g.run.markets.keys().map(|id| Choice::new(id.clone(), names.get(id.as_str()).copied().unwrap_or(id))).collect();
+    let known = &g.career.unlocked;
+    // Run names only buildings that can be switched off (269: those with upkeep); 376: every
+    // one unlocked this career, greyed while locked this run (its line is then passed over).
+    let blds: Vec<Choice> =
+        buildings.iter().filter(|b| b.known && b.pausable).map(|b| Choice::new(b.id, b.name).now(b.unlocked)).collect();
     // 290: `research cheapest` first, once Process Telemetry opens it.
-    let cheapest = research::opens_program_readings(g)
-        .then(|| Choice { value: programs::CHEAPEST.to_string(), label: "Cheapest".to_string() });
+    let cheapest = research::opens_program_readings(g).then(|| Choice::new(programs::CHEAPEST, "Cheapest"));
     let research: Vec<Choice> = cheapest
         .into_iter()
         .chain(
             crate::content::content()
                 .research
                 .iter()
-                .filter(|it| research::shown(g, it))
-                .map(|it| Choice { value: it.id.clone(), label: it.name.clone() }),
+                .filter(|it| research::shown(g, it) || known.research.contains(&it.id))
+                .map(|it| Choice::new(it.id.clone(), it.name.clone()).now(research::shown(g, it))),
         )
         .collect();
     let mut saved: Vec<Choice> = Vec::new();
     for l in &g.career.library {
         if !saved.iter().any(|c| c.value == l.name) {
-            saved.push(Choice { value: l.name.clone(), label: l.name.clone() });
+            saved.push(Choice::new(l.name.clone(), l.name.clone()));
         }
     }
-    // Projects open to funding now (unlocked, not completed).
+    // Projects open to funding now (unlocked, not completed); 376: and those open earlier
+    // this career, greyed.
     let open: Vec<Choice> = crate::content::content()
         .projects
         .iter()
-        .filter(|p| projects::unlocked(r, g, p))
-        .map(|p| Choice { value: p.id.clone(), label: p.name.clone() })
+        .filter(|p| projects::unlocked(r, g, p) || known.projects.contains(&p.id))
+        .map(|p| Choice::new(p.id.clone(), p.name.clone()).now(projects::unlocked(r, g, p)))
         .collect();
     let v = |verb, label, targets: Option<Vec<Choice>>, target_all, tab, amount| VerbView {
         verb,
@@ -494,7 +520,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
     let speeds = programs::GAME_SPEEDS
         .iter()
         .filter(|&&s| fast || s <= programs::SLOW_SPEED_MAX)
-        .map(|&s| Choice { value: s.to_string(), label: if s == 0 { "Pause".to_string() } else { format!("{s}x") } })
+        .map(|&s| Choice::new(s.to_string(), if s == 0 { "Pause".to_string() } else { format!("{s}x") }))
         .collect();
     out.push(VerbView { speeds: Some(speeds), ..v(Verb::SetGameSpeed, "Set game speed", None, false, false, "speed") });
     if r.p.programs.fund_verb {
@@ -502,15 +528,15 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         // is `all` too.
         out.push(v(Verb::Fund, "Fund", Some(open), false, false, "n_or_all"));
     }
-    // 293: the Mass Driver's good, once it is unlocked; Bootstrap's lines once it is built
-    // (focus, pick and send science while a timeline runs).
+    // 293: the Mass Driver's good, once it is unlocked (376: at any point this career);
+    // Bootstrap's lines once it is built (focus, pick and send science while a timeline runs).
     let c = crate::content::content();
-    if c.building(shipments::MASS_DRIVER).is_some_and(|b| economy::unlocked(g, b)) {
+    if c.building(shipments::MASS_DRIVER).is_some_and(|b| economy::unlocked(g, b) || known.buildings.contains(&b.id)) {
         let traded: Vec<Choice> = g
             .run
             .markets
             .keys()
-            .map(|id| Choice { value: id.clone(), label: names.get(id.as_str()).copied().unwrap_or(id).to_string() })
+            .map(|id| Choice::new(id.clone(), names.get(id.as_str()).copied().unwrap_or(id)))
             .collect();
         out.push(v(Verb::SetMassDriver, "Set mass driver", Some(traded), false, false, "none"));
     }
@@ -518,8 +544,8 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         let tracks: Vec<Choice> = c
             .earth_tech_tracks
             .iter()
-            .filter(|t| earth_tech::track_open(r, g, t))
-            .map(|t| Choice { value: t.id.clone(), label: t.name.clone() })
+            .filter(|t| earth_tech::track_open(r, g, t) || known.tracks.contains(&t.id))
+            .map(|t| Choice::new(t.id.clone(), t.name.clone()).now(earth_tech::track_open(r, g, t)))
             .collect();
         // Every part of a row the mind has seen: a pick may wait for its row.
         let parts: Vec<Choice> = c
@@ -527,7 +553,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
             .iter()
             .filter(|t| g.saga.earth_tech.seen.contains_key(&t.id))
             .flat_map(|t| t.parts.iter().flatten())
-            .map(|p| Choice { value: p.id.clone(), label: p.name.clone() })
+            .map(|p| Choice::new(p.id.clone(), p.name.clone()))
             .collect();
         out.push(v(Verb::Focus, "Focus", Some(tracks), false, false, "none"));
         out.push(v(Verb::Pick, "Pick", Some(parts), false, false, "none"));
@@ -543,7 +569,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         let mut setups: Vec<Choice> = Vec::new();
         for t in &g.career.talents {
             if !setups.iter().any(|c| c.value == t.name) {
-                setups.push(Choice { value: t.name.clone(), label: t.name.clone() });
+                setups.push(Choice::new(t.name.clone(), t.name.clone()));
             }
         }
         out.push(v(Verb::LoadTalents, "Load talents", Some(setups), false, false, "none"));

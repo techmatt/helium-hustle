@@ -164,6 +164,10 @@ pub enum Action {
     },
     /// Every talent point and Axiom back, free.
     CortexRespec,
+    /// (376) Opens a Cortex draft (the client sends it before a Cortex edit made while the
+    /// game is paused): until the next day played, Cortex edits change only the build;
+    /// nothing works or pays until then (`cortex::open_draft`). Nothing if one is open.
+    CortexDraft,
     /// (360) Saves the Cortex setup into the Talents library: a new setup (`slot` null) or
     /// over setup `slot`, named `name`.
     SaveTalents {

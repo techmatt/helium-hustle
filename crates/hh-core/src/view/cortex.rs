@@ -26,6 +26,10 @@ pub struct CortexView {
     pub free_now: u32,
     /// A build is queued for the next retirement: pending removals, additions or switches.
     pub pending: bool,
+    /// (376) A Cortex draft is open (edits made while paused, working nothing until play
+    /// resumes), and how many nodes and Theorems it changed from the build before it.
+    pub draft: bool,
+    pub draft_changes: u32,
     /// Of `points`, those Artificial Cognition's first completion gives (290, `unlock_points`).
     pub bonus_points: u32,
     /// A point is free in the build and some open talent could take it (290): the nav
@@ -106,6 +110,8 @@ pub struct NodeView {
     pub active_rank: u32,
     pub active_pick: Option<u32>,
     pub pending: Option<Pending>,
+    /// (376) An open draft changed its rank or pick (uncommitted until play resumes).
+    pub draft: bool,
     pub req: &'static [String],
     pub all: bool,
     pub parts: Vec<PartView>,
@@ -140,6 +146,8 @@ pub struct TheoremView {
     /// Learned in the build, and in the active setup (working now).
     pub learned: bool,
     pub active: bool,
+    /// (376) An open draft learned or dropped it (uncommitted until play resumes).
+    pub draft: bool,
     pub can_learn: bool,
     pub effect: Option<EffectView>,
 }
@@ -180,7 +188,9 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
     let axioms = cortex::axioms_earned(g, setup);
     let (earned_by, free_by, et_by) =
         (cortex::axioms_earned_by(g, setup), cortex::free_axioms(g, setup), crate::modules::earth_tech::axioms(g));
-    let nodes = c
+    // 376: the build before an open draft, to mark the draft's changes.
+    let base = g.career.cortex_draft.as_ref();
+    let nodes: Vec<NodeView> = c
         .nodes
         .iter()
         .map(|n| {
@@ -218,6 +228,7 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
                 active_rank,
                 active_pick,
                 pending,
+                draft: base.is_some_and(|b| b.rank(&n.id) != rank || (rank > 0 && b.picks.get(&n.id).copied() != pick)),
                 req: &n.req,
                 all: n.all,
                 parts,
@@ -234,7 +245,7 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
             }
         })
         .collect();
-    let theorems = c
+    let theorems: Vec<TheoremView> = c
         .theorems
         .iter()
         .map(|t| TheoremView {
@@ -245,6 +256,7 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
             axioms: t.sectors.len() as u32,
             learned: setup.theorems.contains(&t.id),
             active: active.theorems.contains(&t.id),
+            draft: base.is_some_and(|b| b.theorems.contains(&t.id) != setup.theorems.contains(&t.id)),
             can_learn: cortex::can_learn(g, &t.id),
             effect: effect_view(c.effect(&t.id), skip),
         })
@@ -271,6 +283,8 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
         active_spent: cortex::spent(active),
         free_now: cortex::free_now(r, g),
         pending: g.career.cortex_plan.is_some(),
+        draft: base.is_some(),
+        draft_changes: (nodes.iter().filter(|n| n.draft).count() + theorems.iter().filter(|t| t.draft).count()) as u32,
         bonus_points: cortex::bonus_points(r, g),
         spendable: cortex::spendable(r, g),
         auto: g.career.cortex_auto.as_ref().map(|l| {

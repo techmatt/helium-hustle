@@ -61,11 +61,30 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   inserts the first match. *Defaults (070, 311):* `if` and `while` go in at the cursor
   line's indent (one deeper under a block line; blocks nest since 311), `else` at its
   `if`'s (the deepest that reads), and each gets a body line too; an empty cursor line is
-  filled in place. *Defaults (293):* `run <building> N` names owned buildings with upkeep;
-  the **Timeline** group holds `set mass driver <good>` once a Mass Driver is owned and,
+  filled in place. *Defaults (293):* `run <building> N` names buildings with upkeep (376:
+  every one unlocked this career, an owned one first);
+  the **Timeline** group holds `set mass driver <good>` once a Mass Driver is unlocked (376:
+  at any point this career) and,
   once Bootstrap is built and a timeline runs, `focus`, `pick` and `send science`; their
   hovers are the Mass Driver's card and small text cards (the track, the row and whether reached or picked,
   the funnel). *(360)* `load talents` is a Metaprogramming line, no Bootstrap needed.
+- **Pickers list everything unlocked this career (Matt, Dec 15; 376).** Goal: design
+  programs before things are available right now. Every option list in the editor (Blocks'
+  dropdowns for build, run, research, fund, buy, set pads, focus, pick and the like, and the
+  instructions panel, Text's autocomplete) lists everything unlocked at any point this
+  career, not just what is available now; in Blocks one not available now is greyed but can
+  still be chosen. At run time a line naming one not available now is skipped as the
+  interpreter already treats a line it can't carry out (no new failure mode). The career's
+  unlocked set is saved state; the "Start from Act N" starts fill it with what a player
+  would have unlocked by then. *Defaults (376):* noted at each day's end (`Career.unlocked`:
+  buildings buyable, commands unlocked, research shown, projects open, Earth Tech tracks
+  open, resources shown), kept through falls; the reading lists count a resource shown
+  earlier; a line's own kind still has to be open (program logic, `if`, Bootstrap, Process
+  Telemetry's readings), only its named thing may be from earlier; "skipped" is the
+  existing *Locked lines* pass-over (a building, command, research item or project not
+  unlocked, shown or open this run);
+  the Act N starts are the debug checkpoints, whose careers are played, so their set is the
+  player's own; an old save's set starts at its next day.
 - **Program rows keep their height (Matt, Dec 11; 334; the right column's list too, Dec 12).**
   In the Programs view and the right column's list a row never changes height for its
   status, running or paused, so editing never shifts rows under the pointer: an error or

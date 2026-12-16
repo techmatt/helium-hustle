@@ -1152,6 +1152,9 @@ function firstSeed(): string {
 }
 
 /** Applies an engine action between ticks; returns whether it applied. */
+/** The actions that edit the Cortex build (376: made while paused, a draft). */
+const CORTEX_EDITS = new Set(['cortex_add', 'cortex_remove', 'cortex_learn', 'cortex_respec', 'load_talents']);
+
 export function act(action: Action): boolean {
   if (stoodDown) {
     setNotice(ANOTHER_TAB);
@@ -1173,6 +1176,10 @@ export function act(action: Action): boolean {
     setNotice('The run ended just before that: nothing was done.');
     return false;
   }
+  // 376: a Cortex edit while the player has paused is a draft: the engine opens one first,
+  // and the next day played (Resume) commits it.
+  if (CORTEX_EDITS.has(action.type) && playerPaused() && store.view.cortex && !store.view.cortex.draft)
+    applyNow({ type: 'cortex_draft' }, run, null);
   const ok = applyNow(action, run, null);
   if (ok) store.notice = null;
   save();

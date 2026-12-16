@@ -3,7 +3,8 @@
 Part of the rules ([README.md](README.md)): the order of a tick, and where each step lives in code (split from the README in 375).
 
 One tick is one in-game day. The run's day (`run.day`) is 0 on its first day until step 15
-counts it. Each tick, in this order (`Rules::tick`, `rules.rs`):
+counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
+[cortex.md](cortex.md), *Draft*). Each tick, in this order (`Rules::tick`, `rules.rs`):
 
 1. Yesterday's flows fold into the breakdown's rolling average and the day's record
    clears (economy; display only).
@@ -38,7 +39,8 @@ counts it. Each tick, in this order (`Rules::tick`, `rules.rs`):
     **auto-research** buys the flagged items it can (achievements).
 13. **Achievements** check the day's flows, the run's and the timeline's totals (achievements).
 14. **Ideology** bests are recorded in the career (ideology); a queued **Cortex** addition
-    starts once a point is free for it (cortex).
+    starts once a point is free for it (cortex); what is unlocked now joins the career's
+    unlocked set, the Programs editor's lists (career; display only, 376).
 15. The run's **day** count rises.
 16. If the Telescope's quest completed today (Act 1 held at the tick's start and no longer
     does), the run **retires as Act 1's end**, Sandbox or not. Otherwise boredom at its cap
@@ -61,7 +63,7 @@ counts it. Each tick, in this order (`Rules::tick`, `rules.rs`):
 `earth_tech::scout_science`; 11 `cheat::sandbox_hold` (Sandbox only), `programs::note_day_net`,
 `economy::clamp` (`projects::fund_excess`, `sell_excess`, the cut); 12
 `events::check`, `achievements::auto_research`; 13 `achievements::check`; 14
-`ideology::track`, `cortex::promote`; 16 `career::retire_as` (`earth_tech::send`, `close_run`,
+`ideology::track`, `cortex::promote`, `career::note_unlocked`; 16 `career::retire_as` (`earth_tech::send`, `close_run`,
 `timeline::on_retire` for the gap, `new_run`); 17 `timeline::tick`; 18
 `events::trim_activity`. A run's income must land by step 10 for the day's rate to count it
 (`scout_study_science_lands_in_the_days_rate`). Two traps: a launch inside the tick (a

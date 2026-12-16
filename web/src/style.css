@@ -2527,6 +2527,11 @@ div.effect-source {
   gap: 3px 4px;
   min-width: 0;
 }
+/* 376: an option unlocked earlier this career but not available now: greyed, choosable. */
+option.unavailable,
+.ins-item.unavailable code {
+  color: var(--muted, #888);
+}
 .line-logic select,
 .line-logic input {
   font: inherit;

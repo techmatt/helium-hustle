@@ -22,6 +22,7 @@ mod battle;
 mod bootstrap;
 mod boredom;
 mod buildings;
+mod career_unlocks;
 mod cheats;
 mod chronicle;
 mod config;
@@ -190,8 +191,8 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
 // scripts/wasm-smoke.mjs); never type them (README, *Rules changes*).
-const GOLDEN_REVISION: u32 = 142;
-const GOLDEN_FINGERPRINT: &str = "98dd756fd6976dfb";
+const GOLDEN_REVISION: u32 = 143;
+const GOLDEN_FINGERPRINT: &str = "dc4f3151422e3959";
 const GOLDEN_CONTENT_HASH: &str = "ee82fe09f3df6593";
 const GOLDEN_CONFIG_HASH: &str = "3824f8dbd3167cd4";
 

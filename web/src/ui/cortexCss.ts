@@ -207,6 +207,11 @@ export const CSS = `
 .cx-tip-pend-removing { color: var(--cx-bad); }
 .cx-tip-pend-adding { color: var(--cx-ok); }
 .cx-tip-pend-switching { color: var(--cx-own); }
+/* 376: a draft's changes (made while paused, uncommitted until Resume). */
+.cx-tip-pend-draft { color: var(--cx-own); }
+.cx-draft-chip { border: 1px dashed currentColor; border-radius: 4px; padding: 0 6px; }
+.cx-node.cx-draft .cx-bezel { stroke: var(--cx-own); stroke-width: 2.6; stroke-dasharray: 2 2; }
+.cx-plaque.cx-draft { outline: 2px dashed var(--cx-own); outline-offset: 2px; }
 .cx-plaque.cx-plaque-pending { border-style: dashed; }
 .cx-hover .cx-bezel { stroke: var(--cx-hover); stroke-width: 2.4; }
 .cx-refused .cx-bezel { stroke: var(--cx-refused); stroke-width: 3; }

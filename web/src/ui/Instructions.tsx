@@ -69,7 +69,7 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
               <li key={row.key}>
                 <button
                   type="button"
-                  class="ins-item"
+                  class={`ins-item${row.unavailable ? ' unavailable' : ''}`}
                   data-instruction={row.text.trim()}
                   data-shape={row.shown}
                   // Keep the caret in the text area.

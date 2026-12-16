@@ -211,6 +211,40 @@ pub fn flag_set(g: &GameState, flag: &str) -> bool {
     g.career.flags.contains(flag) || super::projects::flag_live(g, flag) || super::earth_tech::flag_held(g, flag)
 }
 
+/// (376) Notes what is unlocked now into the career's set (`Career.unlocked`): each building
+/// buyable (`economy::unlocked`), command unlocked, research item shown to buy
+/// (`research::visible`), project open to funding, Earth Tech track open and resource shown.
+/// The Programs editor lists these at any later time, greyed when not available then. Day
+/// step 14, before a retirement can end the run; display only.
+pub fn note_unlocked(r: &Rules, g: &mut GameState) {
+    let c = content();
+    let mut u = std::mem::take(&mut g.career.unlocked);
+    let note = |set: &mut std::collections::BTreeSet<String>, id: &str, now: &dyn Fn() -> bool| {
+        if !set.contains(id) && now() {
+            set.insert(id.to_string());
+        }
+    };
+    for b in &c.buildings {
+        note(&mut u.buildings, &b.id, &|| super::economy::unlocked(g, b));
+    }
+    for x in &c.commands {
+        note(&mut u.commands, &x.id, &|| super::programs::unlocked(g, x));
+    }
+    for it in &c.research {
+        note(&mut u.research, &it.id, &|| super::research::visible(g, it));
+    }
+    for p in &c.projects {
+        note(&mut u.projects, &p.id, &|| super::projects::unlocked(r, g, p));
+    }
+    for t in &c.earth_tech_tracks {
+        note(&mut u.tracks, &t.id, &|| super::earth_tech::track_open(r, g, t));
+    }
+    for res in &c.resources {
+        note(&mut u.resources, &res.id, &|| super::economy::shown(g, res));
+    }
+    g.career.unlocked = u;
+}
+
 /// Starts a run on the current career (a new game, or after a retirement):
 /// the config's starting state, career bonuses, bonus buildings, the seen
 /// events' unlocks, live starting research, empty programs and fresh markets.

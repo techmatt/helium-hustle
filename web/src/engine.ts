@@ -61,6 +61,8 @@ export interface ResourceView {
   /** Demand left unmet that day (`per_day` reads this far below the change, the cap aside). */
   unmet: Fx;
   visible: boolean;
+  /** (376) Shown now or at any point this career: the Programs editor lists it. */
+  known: boolean;
 }
 
 /** One factor in a card value's math: `× value` (`÷` when `divide`, `+` when `add`: a flat
@@ -158,6 +160,8 @@ export interface BuildingView {
   /** Locked: what it still needs, named ("Needs research: Advanced Blueprints", 329). */
   lock_reason: string | null;
   visible: boolean;
+  /** (376) Unlocked now or at any point this career: the Programs editor lists it, greyed while not `unlocked`. */
+  known: boolean;
   stall: 'input_starved' | 'output_capped' | null;
   /** Ran below full capacity today: the input it was short of. */
   starved: ShortView | null;
@@ -199,6 +203,8 @@ export interface CommandView {
   description: string;
   unlocked: boolean;
   visible: boolean;
+  /** (376) Unlocked now or at any point this career: the Programs editor lists it, greyed while not `unlocked`. */
+  known: boolean;
   costs: Amounts;
   produces: Amounts;
   /** What one run does to boredom now, signed (negative: it relieves), already × its axis. */
@@ -297,7 +303,8 @@ export interface VerbView {
   verb: Verb;
   label: string;
   /** Choices for the target slot (null: the verb takes none). */
-  targets: { value: string; label: string }[] | null;
+  /** (376) `unavailable`: unlocked earlier this career, not now (greyed, still choosable). */
+  targets: { value: string; label: string; unavailable?: boolean }[] | null;
   /** The target may be left at all. */
   target_all: boolean;
   /** It takes a program tab. */
@@ -364,6 +371,8 @@ export interface ReadingView {
    * "Demand") and the thing's name in its dropdown; null for a reading that is its own entry. */
   group: string | null;
   item: string | null;
+  /** (376) Its resource was shown earlier this career but isn't now: greyed, still choosable. */
+  unavailable?: boolean;
 }
 
 /** A saved program in the loadout library: a display name and its lines. */
@@ -451,7 +460,9 @@ export interface Instruction {
   label: string;
   text: string;
   card: string | null;
-  choices?: { name: string; text: string; card: string | null }[];
+  choices?: { name: string; text: string; card: string | null; unavailable?: boolean }[];
+  /** (376) Names a thing unlocked earlier this career but locked this run: greyed. */
+  unavailable?: boolean;
 }
 
 export interface InstructionGroup {
@@ -1193,6 +1204,8 @@ export interface CortexNodeView {
    * can (a point frees up, a prerequisite becomes active) or at the next retirement; a
    * removal or switch waits for the next retirement. */
   pending: 'adding' | 'removing' | 'switching' | null;
+  /** (376) An open Cortex draft changed its rank or pick: uncommitted until play resumes. */
+  draft: boolean;
   req: string[];
   all: boolean;
   /** Each part's name, or for an unnamed part its effect's text (`named` says which). */
@@ -1213,6 +1226,8 @@ export interface CortexTheoremView {
   /** Learned in the build, and in the active setup (working now). */
   learned: boolean;
   active: boolean;
+  /** (376) An open Cortex draft learned or dropped it: uncommitted until play resumes. */
+  draft: boolean;
   can_learn: boolean;
   effect: CortexEffectView | null;
 }
@@ -1230,6 +1245,10 @@ export interface CortexView {
   free_now: number;
   /** A build is queued for the next retirement (224). */
   pending: boolean;
+  /** (376) A Cortex draft is open (edits made while paused work nothing until play resumes),
+   * and how many nodes and Theorems it changed. */
+  draft: boolean;
+  draft_changes: number;
   /** Of `points`, those Artificial Cognition's first completion gives (290). */
   bonus_points: number;
   /** A free point some open talent could take: the nav tile's green dot (290). */

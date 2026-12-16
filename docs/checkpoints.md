@@ -37,6 +37,10 @@ An override changes that one game only: it is a cheat in the game's own state an
 list (`project_costs` sets `GameState::cost_overrides`, docs/rules/cheats.md), so
 content and config are untouched and the game still replays from its seed.
 
+A checkpoint is the career's whole state, so a new career-level field (376's
+`Career.unlocked`, the Programs editor's lists) is filled in for Start from by the rebuild
+alone: the player's own career sets it, no per-act list.
+
 Files live in `web/public/checkpoints/` (served as `checkpoints/`; `index.json` lists them).
 Each carries the rules revision and config hash it was made on, the seed, its tick, run and
 day, the player's spec and code (`player_code`), the overrides, the career's actions to that moment and the state.

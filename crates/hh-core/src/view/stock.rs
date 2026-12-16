@@ -42,6 +42,7 @@ pub(super) fn resources(r: &Rules, g: &GameState, next: &GameState, same_run: bo
                 Fx::ZERO
             },
             visible: economy::shown(g, res),
+            known: economy::shown(g, res) || g.career.unlocked.resources.contains(&res.id),
         })
         .collect()
 }
@@ -306,6 +307,7 @@ pub(super) fn buildings(r: &Rules, g: &GameState, skip: bool) -> Vec<BuildingVie
                 unlocked: economy::unlocked(g, b),
                 lock_reason: lock_reason(g, b),
                 visible: economy::visible(g, b),
+                known: economy::visible(g, b) || g.career.unlocked.buildings.contains(&b.id),
                 stall: g.run.today.stalls.get(&b.id).copied(),
                 starved: g.run.today.shorts.get(src).map(|s| short_view(r, g, src, s)),
                 buy: Action::Buy { building: b.id.clone() },

@@ -97,7 +97,9 @@ keep its box.
   replay stays exact; any cheat marks the save cheated (debug info only), the autopilot
   ACCELERATED too. Grant, set boredom, complete research, jump ahead and the autopilot
   ([simulator-measuring.md](../docs/simulator-measuring.md#accelerators)) have no controls (213): scripts use
-  `window.hhDebug` (`src/debugHook.ts`, wrapped by `cdp.mjs`'s `driver`).
+  `window.hhDebug` (`src/debugHook.ts`, wrapped by `cdp.mjs`'s `driver`). A script buying a
+  Cortex talent clicks the node's inner `<g>` (`[data-node="id"] g`); removing is a
+  `contextmenu` event on the `[data-node]` group.
 - **The autoplayer** (docs/rulings/sim-debug.md; `hh_sim::live`, wasm `Autoplayer`): Options'
   Cheats has a select per `autoplayer_info` parameter. `runTicks` stops at its
   looks, applying its actions by `applyNow` (`act`'s path); a modal holding the clock holds
