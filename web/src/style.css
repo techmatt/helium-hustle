@@ -63,6 +63,31 @@
   --et-space: #2f6bc9;
   --et-society: #23864a;
   --et-fringe: #7b4bc0;
+  /* (387) The Programs Text mode's colors, the palette's hues: control flow the accent text,
+     verbs --info, named things the teal, numbers the violet, variables the red axis. */
+  --syn-control: #8f5600;
+  --syn-verb: #1f5fa8;
+  --syn-thing: #00727a;
+  --syn-number: #7b2d9e;
+  --syn-variable: #b4352c;
+  /* A resource's own color as text (its chip's hue, icons.tsx, darkened to read). */
+  --res-energy: #6b5b00;
+  --res-regolith: #7f5227;
+  --res-ice: #006388;
+  --res-he3: #3939ff;
+  --res-titanium: #5d5d5d;
+  --res-circuits: #1c6857;
+  --res-propellant: #0e5fa5;
+  --res-credits: #186c22;
+  --res-science: #6b18ff;
+  --res-land: #2e6a30;
+  --res-boredom: #5d5d5d;
+  --res-processors: #a021a0;
+  --res-earth_tech_points: #235f9c;
+  --res-tachyon: #006669;
+  --res-neodymium: #49616c;
+  --res-dyson_material: #8a4f00;
+  --res-insight: #825206;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -116,6 +141,28 @@
   --et-space: #8ab4f8;
   --et-society: #62d98b;
   --et-fringe: #c39bf0;
+  --syn-control: #f7b955;
+  --syn-verb: #8ab4f8;
+  --syn-thing: #4fd6dc;
+  --syn-number: #d29bf0;
+  --syn-variable: #f28b82;
+  --res-energy: #f5d000;
+  --res-regolith: #d09a66;
+  --res-ice: #aee9ff;
+  --res-he3: #9a9aff;
+  --res-titanium: #c4c4c4;
+  --res-circuits: #35c4a4;
+  --res-propellant: #58aaf1;
+  --res-credits: #2ecc40;
+  --res-science: #b890ff;
+  --res-land: #5ab85e;
+  --res-boredom: #a4a4a4;
+  --res-processors: #e480e4;
+  --res-earth_tech_points: #74a9e0;
+  --res-tachyon: #00c2c7;
+  --res-neodymium: #90a8b4;
+  --res-dyson_material: #ff9f1c;
+  --res-insight: #f5a524;
 }
 :root {
   --font-head: 'Rajdhani', 'Bahnschrift', sans-serif;
@@ -756,6 +803,63 @@ ul.plain {
   align-items: center;
   justify-content: center;
 }
+/* 387: the text area's text is clear over a colored copy of it (.te-colors), scrolled with it:
+   the same font, padding and line height, so each glyph lands on its twin. */
+.te-code {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+.te-colors {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: var(--te-pad) 8px;
+  overflow: hidden;
+  pointer-events: none;
+  white-space: pre;
+  tab-size: 2;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: var(--te-line);
+  color: var(--text);
+}
+/* Room past the last line and the longest, so it scrolls as far as the text area. */
+.te-colors::after {
+  content: '';
+  display: block;
+  height: 80px;
+}
+.te-cline {
+  height: var(--te-line);
+  width: max-content;
+  padding-right: 80px;
+}
+/* See-through, so the colored text shows under a selection. */
+.te-area::selection {
+  color: transparent;
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+/* The kinds' colors (codeColors.tsx): the editor and the All instructions list alike. */
+.syn-control {
+  color: var(--syn-control);
+}
+.syn-verb {
+  color: var(--syn-verb);
+}
+.syn-thing {
+  color: var(--syn-thing);
+}
+.syn-number {
+  color: var(--syn-number);
+}
+.syn-variable {
+  color: var(--syn-variable);
+}
+.syn-comment {
+  color: var(--muted);
+  font-style: italic;
+}
 .te-area {
   display: block;
   width: 100%;
@@ -774,7 +878,9 @@ ul.plain {
   font-size: 14px;
   line-height: var(--te-line);
   background: transparent;
-  color: var(--text);
+  position: relative;
+  color: transparent;
+  caret-color: var(--text);
 }
 .te-area:focus-visible {
   box-shadow: inset 0 0 0 2px var(--accent);
@@ -2537,7 +2643,8 @@ div.effect-source {
 }
 /* 376: an option unlocked earlier this career but not available now: greyed, choosable. */
 option.unavailable,
-.ins-item.unavailable code {
+.ins-item.unavailable code,
+.ins-item.unavailable code span {
   color: var(--muted, #888);
 }
 .line-logic select,

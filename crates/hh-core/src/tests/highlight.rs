@@ -1,0 +1,86 @@
+//! (387) The Text mode's colors (`program_highlight`): each kind found, offsets in UTF-16
+//! units, the instruction panel's shapes cut alike.
+
+use crate::program_highlight::tokens;
+
+/// Each colored span of the one-line `line` as (its text, kind, resource).
+fn spans(line: &str) -> Vec<(String, &'static str, Option<String>)> {
+    let units: Vec<u16> = line.encode_utf16().collect();
+    tokens(line)
+        .remove(0)
+        .into_iter()
+        .map(|t| (String::from_utf16_lossy(&units[t.from..t.to]), t.kind, t.resource))
+        .collect()
+}
+
+fn kinds(line: &str) -> Vec<(String, &'static str)> {
+    spans(line).into_iter().map(|(s, k, _)| (s, k)).collect()
+}
+
+fn pairs(want: &[(&str, &'static str)]) -> Vec<(String, &'static str)> {
+    want.iter().map(|(s, k)| (s.to_string(), *k)).collect()
+}
+
+#[test]
+fn every_kind_has_its_color() {
+    assert_eq!(kinds("# seat the processors"), pairs(&[("# seat the processors", "comment")]));
+    assert_eq!(kinds("RESERVE = 3000"), pairs(&[("RESERVE", "variable"), ("3000", "number")]));
+    assert_eq!(
+        kinds("if credits > RESERVE and energy < 20%"),
+        pairs(&[
+            ("if", "control"),
+            ("credits", "thing"),
+            ("RESERVE", "variable"),
+            ("and", "control"),
+            ("energy", "thing"),
+            ("20%", "number")
+        ])
+    );
+    assert_eq!(
+        kinds("  build solar panel up to 6"),
+        pairs(&[("build", "verb"), ("solar panel", "thing"), ("6", "number")])
+    );
+    assert_eq!(kinds("4x sell cloud compute"), pairs(&[("4x", "number"), ("sell cloud compute", "verb")]));
+    assert_eq!(kinds("BATCH x sell cloud compute"), pairs(&[("BATCH", "variable"), ("sell cloud compute", "verb")]));
+    assert_eq!(
+        kinds("fund foundation grant 2"),
+        pairs(&[("fund", "verb"), ("foundation grant", "thing"), ("2", "number")])
+    );
+    assert_eq!(kinds("research Basic Blueprints"), pairs(&[("research", "verb"), ("Basic Blueprints", "thing")]));
+    assert_eq!(kinds("until done:"), pairs(&[("until done:", "control")]));
+    assert_eq!(kinds("else"), pairs(&[("else", "control")]));
+    // A quoted saved program's name is never matched.
+    assert_eq!(kinds("load \"solar panel\" into B"), pairs(&[("load", "verb")]));
+}
+
+#[test]
+fn a_resource_carries_its_id() {
+    let s = spans("if Helium-3 per day > 2");
+    assert_eq!(s[1], ("Helium-3".to_string(), "thing", Some("he3".to_string())));
+    assert_eq!(spans("build solar panel")[1].2, None);
+}
+
+#[test]
+fn offsets_are_utf16_units() {
+    // `≥` is one UTF-16 unit, an emoji two.
+    let t = tokens("# 🚀\nif credits ≥ 5");
+    assert_eq!((t[0][0].from, t[0][0].to), (0, 4));
+    assert_eq!(t[1].iter().map(|x| (x.from, x.to)).collect::<Vec<_>>(), vec![(0, 2), (3, 10), (13, 14)]);
+}
+
+#[test]
+fn shapes_color_as_their_lines() {
+    assert_eq!(
+        kinds("build <building> [up to N]"),
+        pairs(&[("build", "verb"), ("<building>", "thing"), ("N", "number")])
+    );
+    assert_eq!(
+        kinds("assign spare processors <tab> <N | all>"),
+        pairs(&[("assign spare processors", "verb"), ("<tab>", "thing"), ("<N | all>", "number")])
+    );
+    assert_eq!(kinds("send science N%"), pairs(&[("send science", "verb"), ("N%", "number")]));
+    assert_eq!(
+        kinds("if <reading> <comparison> N"),
+        pairs(&[("if", "control"), ("<reading>", "thing"), ("N", "number")])
+    );
+}

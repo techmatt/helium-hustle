@@ -11,7 +11,8 @@
 
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { InstructionGroup, View } from '../engine';
+import { engine, type CodeToken, type InstructionGroup, type View } from '../engine';
+import { codeSpans } from './codeColors';
 import { programInstructions, type Store } from '../store';
 import { Card } from './Buildings';
 import { CommandBody } from './Commands';
@@ -38,6 +39,20 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
   }, [text, cursor, tick]);
   const [q, setQ] = useState('');
   const shown = rowsFor(groups, q);
+  // 387: each entry in the Text mode's colors, so the list doubles as their legend.
+  const lines = shown.flatMap((g) => g.rows.map((r) => r.shown)).join('\n');
+  const colors = useMemo(() => {
+    const cut = (() => {
+      try {
+        return engine.programTokens(lines);
+      } catch {
+        return [];
+      }
+    })();
+    const out = new Map<string, CodeToken[]>();
+    lines.split('\n').forEach((l, k) => out.set(l, cut[k] ?? []));
+    return out;
+  }, [lines]);
   const panel = useRef<HTMLDivElement>(null);
   // The hovered entry by its key: its line and card are read from this draw's rows (a
   // shape's default follows what is affordable now), and it goes when the filter drops it.
@@ -80,7 +95,7 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
                     setHover({ key: row.key, top: r.top, bottom: r.bottom });
                   }}
                 >
-                  <code>{row.shown}</code>
+                  <code>{codeSpans(row.shown, colors.get(row.shown))}</code>
                 </button>
               </li>
             ))}

@@ -22,7 +22,9 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   inside it selects text without dragging the row.
 - **Text mode (2026-11-22).** The block view's words, `#` notes kept, aliases fine; red
   and amber lines kept; saved on Apply or leaving; copy/paste is import/export.
-  *Defaults (063):* blanks dropped.
+  *Defaults (063):* blanks dropped. **Colors** (Matt, Dec 16, 387): control flow, verbs,
+  named things (a resource its own), numbers, variables, comments; a red line plain; All
+  instructions alike, as the legend.
 - **One gutter (2026-11-23).** Both modes show run state the same way: green ran, gray
   skipped, red unparsed, amber locked, fired k/10 on `if`s, the reasons. A repeated line
   shows one small dot per run up to 8 (green done, red failed, gray skipped at its cap as a

@@ -61,7 +61,8 @@ function VariableRow({ x }: { x: VariableView }) {
   return (
     <tr class="variable" data-variable={x.name}>
       <td>
-        <code class="variable-name">{x.name}</code>
+        {/* 387: in the Text mode's variable color, the legend's sixth kind. */}
+        <code class="variable-name syn-variable">{x.name}</code>
       </td>
       <td {...tip(`Changing ${x.name}'s initial value sets its current value too.`)}>
         <input

@@ -6,9 +6,10 @@
 // (closing, Esc, a nav tile, another program's tab, the page closing), so a half-typed
 // line never runs. (328) Header lines first (`RESERVE = 3000`) carry the program variables
 // its lines name: Apply sets each one's initial value (`set_variable`) before the lines.
+// (387) The text is drawn in colors by kind: a colored copy under the clear text area.
 
 import type { ComponentChildren } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { engine, type Entry, type ParsedText, type ProgramView, type View } from '../engine';
 import { slotLetter } from '../format';
 import { act, parseProgramText, setNotice, store, type Store } from '../store';
@@ -18,6 +19,7 @@ import { insertLine, matchOrigins } from './programEdit';
 import { ProgramTabs } from './ProgramTabs';
 import { commandHelp, tip } from './helpText';
 import { lineCommand } from './common';
+import { codeSpans } from './codeColors';
 
 /** Wait this long after the last keystroke before re-parsing. */
 const PARSE_DEBOUNCE_MS = 80;
@@ -127,6 +129,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   const area = useRef<HTMLTextAreaElement>(null);
   const gutter = useRef<HTMLDivElement>(null);
   const notes = useRef<HTMLDivElement>(null);
+  const colors = useRef<HTMLPreElement>(null);
   const lastParse = useRef(0);
   // The caret's text line (the instruction panel inserts below it), and where an insert
   // puts the caret once the new draft is drawn.
@@ -248,6 +251,10 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     if (!a) return;
     if (gutter.current) gutter.current.scrollTop = a.scrollTop;
     if (notes.current) notes.current.scrollTop = a.scrollTop;
+    if (colors.current) {
+      colors.current.scrollTop = a.scrollTop;
+      colors.current.scrollLeft = a.scrollLeft;
+    }
   };
   useLayoutEffect(sync);
 
@@ -258,6 +265,15 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   const red = result?.lines.filter((l) => l.status === 'red').length ?? 0;
   const amber = result?.lines.filter((l) => l.status === 'amber').length ?? 0;
   const outside = currentJson !== base.entries && dirty;
+  // 387: the colors, cut from the draft as typed (the engine's words, by look); a line the
+  // last parse left red stays plain.
+  const tokens = useMemo(() => {
+    try {
+      return engine.programTokens(draft);
+    } catch {
+      return [];
+    }
+  }, [draft]);
 
   return (
     <div class="text-editor" data-testid="text-editor" data-program={program}>
@@ -310,6 +326,16 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
             })}
           </div>
         </div>
+        <div class="te-code">
+        {/* 387: the colored copy of the text under the text area, whose own text is clear. */}
+        <pre class="te-colors" ref={colors} aria-hidden="true" data-testid="text-editor-colors">
+          {textLines.map((line, k) => (
+            <div key={k} class="te-cline" data-red={result?.lines[k]?.status === 'red' ? '' : undefined}>
+              {result?.lines[k]?.status === 'red' ? line : codeSpans(line, tokens[k])}
+              {line === '' ? ' ' : null}
+            </div>
+          ))}
+        </pre>
         <textarea
           ref={area}
           class="te-area"
@@ -342,6 +368,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
             }
           }}
         />
+        </div>
         <div class="te-notes" ref={notes}>
           <div class="te-col">
             {textLines.map((_, k) => {

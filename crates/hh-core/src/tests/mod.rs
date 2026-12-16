@@ -34,6 +34,7 @@ mod energy;
 mod fx;
 mod grid;
 mod help;
+mod highlight;
 mod logic;
 mod loops;
 mod milestones;

@@ -95,7 +95,7 @@ fn name_of(id: &str) -> String {
 }
 
 /// Every "Pick one" row's parts: (id, name).
-fn parts() -> impl Iterator<Item = (&'static String, &'static String)> {
+pub(crate) fn parts() -> impl Iterator<Item = (&'static String, &'static String)> {
     content().earth_tech.iter().flat_map(|t| t.parts.iter().flatten()).map(|p| (&p.id, &p.name))
 }
 

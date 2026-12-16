@@ -305,6 +305,13 @@ pub fn parse_program_text(state_json: &str, text: &str) -> Result<String, JsValu
     Ok(to_json(&hh_core::program_text::parse(&r, &g, text)))
 }
 
+/// (387) The Text mode's colors: each line of `text` as its colored spans,
+/// `[[{"from", "to", "kind", "resource"?}]]` (`hh_core::program_highlight::tokens`).
+#[wasm_bindgen]
+pub fn program_tokens(text: &str) -> String {
+    to_json(&hh_core::program_highlight::tokens(text))
+}
+
 /// The text editor's instruction panel for the state's run, `cursor` the text
 /// line the caret is on: `[{"name", "items": [{"text", "card"}]}]` (locked lines left out)
 /// (`hh_core::program_text::instructions`).

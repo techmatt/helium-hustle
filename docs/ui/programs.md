@@ -36,6 +36,15 @@ group never split between them.
 - **The filter box** at the top matches every word typed against shapes' words and things'
   names: "solar" lists `build solar panel`, filled in, each
   inserting itself and hovering its own card. Enter inserts the first match; Escape clears.
+- **Colors (387)**: each entry in the Text mode's colors, so the list is their legend. The
+  engine cuts a line by look (`program_highlight::tokens`, wasm `program_tokens`): control
+  flow, the leading verb or command, named things (a resource in its own color, `--res-<id>`),
+  numbers, variables, `#` comments; a shape's `<slot>` colors as a thing (`<comparison>`
+  plain, as signs are), its `N` as a number. The Variables panel's names take the variable
+  color, completing the legend (the list has no variable shape).
+  In Text mode the text area's text is clear over a colored copy (`codeColors.tsx`); a line
+  the last parse left red stays plain. Colors: `--syn-*` and `--res-*` in `style.css`, both
+  themes, held to 4.5:1 by `contrast.mjs`.
 - **Hover**: beside the list (to its left, else its right), never over it or the hovered
   line: a note, "Insert below the cursor: <the line>", and under it the card the entry
   names (the Commands, Buildings, Research or Projects panel's, live). Measured after each

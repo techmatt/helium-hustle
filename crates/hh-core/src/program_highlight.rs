@@ -1,0 +1,323 @@
+//! (387) The Programs view's Text-mode colors: each line of a program's text cut into
+//! colored spans by kind. Display only: nothing here reads or runs a line (that is
+//! [`crate::program_text`]'s), and the words are matched by look, not by parse; the editor
+//! leaves a line the parser can't read in the plain color. The same cut colors the "All
+//! instructions" list's shapes (`build <building> [up to N]`), so the list is the legend.
+//!
+//! Kinds: `control` (`if`, `else`, `while`, `until done:`, a condition's `and` / `or`),
+//! `verb` (a line's leading verb or command: `build`, `fund`, `sell cloud compute`),
+//! `thing` (a building, research, project, resource, Earth Tech track or part by name or id,
+//! a shape's `<slot>`; a resource's carries its id for its own color), `number` (`3000`,
+//! `20%`, `4x`, a shape's `N`), `variable` (an ALL-CAPS name a variable may take) and
+//! `comment` (a `#` line). Anything else (`up to`, `>=`, a quoted saved program) is plain.
+
+use serde::Serialize;
+
+use crate::content::content;
+use crate::modules::programs::variables::{not_a_game_word, well_formed};
+
+/// One colored span of a line, in UTF-16 code units (a JS string's indexes) from the
+/// line's start.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Token {
+    pub from: usize,
+    pub to: usize,
+    pub kind: &'static str,
+    /// A `thing` that is a resource: its id (the client's color for it).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub resource: Option<String>,
+}
+
+/// The verbs a line can start with, beside the commands' names (`program_text::parse_plain`).
+const VERBS: [&str; 22] = [
+    "build",
+    "buy land",
+    "launch",
+    "launch pads",
+    "load pads",
+    "set pads",
+    "run",
+    "set mass driver",
+    "focus",
+    "pick",
+    "send science",
+    "pay atlas",
+    "research",
+    "load",
+    "load talents",
+    "load cortex",
+    "assign processors",
+    "assign spare processors",
+    "retire",
+    "set game speed",
+    "fund",
+    "set",
+];
+
+/// The block lines' words (`until done:` with or without its colon).
+const CONTROL: [&str; 6] = ["if", "else", "while", "until done", "until done:", "until done :"];
+
+/// A named phrase (lowercase, one space apart): its kind and, for a resource, its id.
+struct Name {
+    words: String,
+    kind: &'static str,
+    resource: Option<String>,
+}
+
+/// Every phrase matched by look, verbs and control first.
+struct Vocab {
+    verbs: Vec<String>,
+    things: Vec<Name>,
+    /// The most words a phrase holds.
+    longest: usize,
+}
+
+fn norm(s: &str) -> String {
+    s.replace('\u{2212}', "-").split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
+}
+
+fn vocab() -> Vocab {
+    let c = content();
+    let mut verbs: Vec<String> = VERBS.iter().map(|v| v.to_string()).collect();
+    for x in &c.commands {
+        verbs.push(norm(&x.name));
+        verbs.push(norm(&x.id));
+    }
+    for g in &c.command_groups {
+        verbs.push(norm(&g.name));
+        verbs.push(norm(&g.id));
+    }
+    let mut things: Vec<Name> = Vec::new();
+    let mut add = |id: &str, name: &str, resource: bool| {
+        for w in [norm(name), norm(id)] {
+            things.push(Name { words: w, kind: "thing", resource: resource.then(|| id.to_string()) });
+        }
+    };
+    for x in &c.resources {
+        add(&x.id, &x.name, true);
+    }
+    for x in &c.buildings {
+        add(&x.id, &x.name, false);
+    }
+    for x in &c.research {
+        add(&x.id, &x.name, false);
+    }
+    for x in &c.projects {
+        add(&x.id, &x.name, false);
+    }
+    for x in &c.earth_tech_tracks {
+        add(&x.id, &x.name, false);
+    }
+    for (id, name) in crate::program_text::parts() {
+        add(id, name, false);
+    }
+    things.retain(|n| !n.words.is_empty());
+    let count = |s: &str| s.split(' ').count();
+    let longest = verbs.iter().map(|v| count(v)).chain(things.iter().map(|n| count(&n.words))).max().unwrap_or(1);
+    Vocab { verbs, things, longest }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Lex {
+    Word,
+    /// A quoted saved program or talent setup: plain, never matched.
+    Quoted,
+    /// A shape's slot, `<building>`.
+    Slot,
+    /// A comparison or sum sign, a bracket.
+    Sign,
+}
+
+struct Word {
+    from: usize,
+    to: usize,
+    raw: String,
+    /// Lowercase, a typed minus sign as `-`.
+    low: String,
+    lex: Lex,
+}
+
+/// The characters that end a word and stand alone.
+const SIGNS: [char; 9] = ['<', '>', '=', '≥', '≤', '+', '[', ']', '|'];
+
+fn lex(line: &str) -> Vec<Word> {
+    let mut at = 0usize;
+    let cs: Vec<(usize, char)> = line
+        .chars()
+        .map(|c| {
+            let p = at;
+            at += c.len_utf16();
+            (p, c)
+        })
+        .collect();
+    let end = at;
+    let pos = |k: usize| cs.get(k).map_or(end, |x| x.0);
+    let ch = |k: usize| cs.get(k).map(|x| x.1);
+    let mut out = Vec::new();
+    let mut k = 0;
+    while let Some(c) = ch(k) {
+        if c.is_whitespace() {
+            k += 1;
+            continue;
+        }
+        let start = k;
+        let close = match c {
+            '"' => Some('"'),
+            '\u{201c}' => Some('\u{201d}'),
+            _ => None,
+        };
+        // A slot: `<` then letters, spaces and `|` up to its `>` (`<N | all>`).
+        let slot = (c == '<' && ch(k + 1).is_some_and(|x| x.is_ascii_alphabetic()))
+            .then(|| {
+                let mut j = k + 1;
+                while let Some(x) = ch(j) {
+                    if x == '>' {
+                        return Some(j);
+                    }
+                    if !(x.is_ascii_alphabetic() || x == ' ' || x == '|' || x == '_') {
+                        return None;
+                    }
+                    j += 1;
+                }
+                None
+            })
+            .flatten();
+        let lex = if let Some(close) = close {
+            k += 1;
+            while ch(k).is_some_and(|x| x != close) {
+                k += 1;
+            }
+            k = (k + 1).min(cs.len());
+            Lex::Quoted
+        } else if let Some(j) = slot {
+            k = j + 1;
+            Lex::Slot
+        } else if SIGNS.contains(&c) {
+            k += 1;
+            if matches!(c, '<' | '>' | '=') && ch(k) == Some('=') {
+                k += 1;
+            }
+            Lex::Sign
+        } else {
+            while ch(k).is_some_and(|x| !x.is_whitespace() && !SIGNS.contains(&x) && x != '"') {
+                k += 1;
+            }
+            Lex::Word
+        };
+        let raw: String = cs[start..k].iter().map(|x| x.1).collect();
+        out.push(Word { from: pos(start), to: pos(k), low: raw.replace('\u{2212}', "-").to_lowercase(), raw, lex });
+    }
+    out
+}
+
+/// A number as a line writes one: `3000`, `0.5`, `-3`, `20%`, a repeat count `4x`, or a
+/// shape's `N` (`N%`, `Nx`).
+fn is_number(raw: &str) -> bool {
+    let s = raw.strip_suffix(['%', 'x', '×', '*']).unwrap_or(raw);
+    if s == "N" || raw == "%" {
+        return true;
+    }
+    let s = s.strip_prefix(['-', '\u{2212}']).unwrap_or(s);
+    !s.is_empty() && s.chars().all(|c| c.is_ascii_digit() || c == '.') && s.chars().any(|c| c.is_ascii_digit())
+}
+
+/// An ALL-CAPS name a variable may take, a repeat count's `x` after it allowed (`BATCHx`).
+fn is_variable(raw: &str) -> bool {
+    let stem = raw.strip_suffix('x').filter(|s| well_formed(s)).unwrap_or(raw);
+    well_formed(stem) && not_a_game_word(stem)
+}
+
+/// The words `ws[i..i + n]` as one phrase, or `None` when one of them isn't a plain word.
+fn phrase(ws: &[Word], i: usize, n: usize) -> Option<String> {
+    let part = ws.get(i..i + n)?;
+    part.iter().all(|w| w.lex == Lex::Word).then(|| part.iter().map(|w| w.low.as_str()).collect::<Vec<_>>().join(" "))
+}
+
+/// The longest phrase from `i` that `hit` takes: its word count and what `hit` gave.
+fn longest<T>(v: &Vocab, ws: &[Word], i: usize, hit: impl Fn(&str) -> Option<T>) -> Option<(usize, T)> {
+    (1..=v.longest.min(ws.len().saturating_sub(i)))
+        .rev()
+        .find_map(|n| phrase(ws, i, n).and_then(|p| hit(&p)).map(|t| (n, t)))
+}
+
+fn line_tokens(v: &Vocab, line: &str) -> Vec<Token> {
+    let tok = |from, to, kind, resource| Token { from, to, kind, resource };
+    let lead: usize = line.chars().take_while(|c| c.is_whitespace()).map(char::len_utf16).sum();
+    if line.trim_start().starts_with('#') {
+        let len: usize = line.trim_end().chars().map(char::len_utf16).sum();
+        return vec![tok(lead, len, "comment", None)];
+    }
+    let ws = lex(line);
+    let mut out = Vec::new();
+    // A repeat count before a command (`4x`, `4 x`, `BATCH x`, `BATCHx`): the verb after it.
+    let mut start = 0;
+    if let Some(w) = ws.first().filter(|w| w.lex == Lex::Word && (is_number(&w.raw) || is_variable(&w.raw))) {
+        let spaced = ws.get(1).is_some_and(|x| x.lex == Lex::Word && matches!(x.raw.as_str(), "x" | "×" | "*"));
+        let counted = w.raw.ends_with(['x', '×', '*']) && w.raw.len() > 1;
+        if spaced {
+            start = 2;
+        } else if counted {
+            start = 1;
+        }
+    }
+    let condition = ws.first().is_some_and(|w| w.low == "if" || w.low == "while");
+    let mut i = 0;
+    while let Some(w) = ws.get(i) {
+        match w.lex {
+            Lex::Quoted | Lex::Sign => {
+                i += 1;
+                continue;
+            }
+            Lex::Slot => {
+                // `<comparison>` stands for a sign: plain, as the signs are.
+                let inner = w.raw.trim_start_matches('<').trim_start();
+                if inner != "comparison>" {
+                    let n = inner.starts_with('N') && !inner[1..].starts_with(|c: char| c.is_ascii_alphabetic());
+                    out.push(tok(w.from, w.to, if n { "number" } else { "thing" }, None));
+                }
+                i += 1;
+                continue;
+            }
+            Lex::Word => {}
+        }
+        if i == start {
+            let head = |p: &str| {
+                (CONTROL.contains(&p) || v.verbs.iter().any(|x| x == p)).then(|| {
+                    if CONTROL.contains(&p) {
+                        "control"
+                    } else {
+                        "verb"
+                    }
+                })
+            };
+            if let Some((n, kind)) = longest(v, &ws, i, head) {
+                out.push(tok(w.from, ws[i + n - 1].to, kind, None));
+                i += n;
+                continue;
+            }
+        }
+        if condition && (w.low == "and" || w.low == "or") {
+            out.push(tok(w.from, w.to, "control", None));
+            i += 1;
+            continue;
+        }
+        if let Some((n, name)) = longest(v, &ws, i, |p| v.things.iter().find(|t| t.words == p)) {
+            out.push(tok(w.from, ws[i + n - 1].to, name.kind, name.resource.clone()));
+            i += n;
+            continue;
+        }
+        if is_number(&w.raw) {
+            out.push(tok(w.from, w.to, "number", None));
+        } else if is_variable(&w.raw) {
+            out.push(tok(w.from, w.to, "variable", None));
+        }
+        i += 1;
+    }
+    out
+}
+
+/// Each line of `text` (split at `\n`) as its colored spans, in order.
+pub fn tokens(text: &str) -> Vec<Vec<Token>> {
+    let v = vocab();
+    text.split('\n').map(|l| line_tokens(&v, l)).collect()
+}

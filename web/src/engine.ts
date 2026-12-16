@@ -451,6 +451,15 @@ export interface ParsedText {
   variables: [string, Fx][];
 }
 
+/** (387) One colored span of a program text line (`program_highlight::Token`), in the line's
+ * string indexes; `resource`: a resource's id, for its own color. */
+export interface CodeToken {
+  from: number;
+  to: number;
+  kind: 'control' | 'verb' | 'thing' | 'number' | 'variable' | 'comment';
+  resource?: string;
+}
+
 /** One entry of the Programs view's instruction panel (`program_instructions`, only what can
  * be used now; 334: one per instruction shape): the shape in words (`build <building> up to
  * N`), the line it inserts filled with defaults, the card a hover shows (`command:<id>`,
@@ -1591,6 +1600,8 @@ export const engine = {
    * from `variables` (the view's table): the Text mode's and export's form. */
   programTextWith: (entries: Entry[], variables: VariableView[]): string =>
     wasm.program_text_with(JSON.stringify(entries), JSON.stringify(Object.fromEntries(variables.map((x) => [x.name, x.initial])))),
+  /** (387) The Text mode's colors: each line of `text` as its colored spans. */
+  programTokens: (text: string): CodeToken[][] => JSON.parse(wasm.program_tokens(text)),
   /** Parses the text editor's text against the state (for what is unlocked this run).
    * Throws a string when the text can't be taken at all (too many lines). */
   parseProgramText: (state: string, text: string): ParsedText => JSON.parse(wasm.parse_program_text(state, text)),
