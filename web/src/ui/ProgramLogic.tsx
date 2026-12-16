@@ -821,7 +821,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
               spec.amount === 'up_to'
                 ? 'A whole number from 1'
                 : e.verb === 'pay_atlas'
-                  ? 'A percent of his ask today, or empty to follow the ask'
+                  ? 'A percent of his ask today, or empty to match it'
                   : spec.amount === 'percent'
                   ? 'A percent of science income, in the funnel slider\'s steps'
                   : e.verb === 'run'

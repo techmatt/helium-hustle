@@ -72,6 +72,10 @@ pub struct Timeline {
     /// Act 1's runs are not in it; 234): the credit record's measure (timeline.md).
     #[serde(default)]
     pub credits_earned: Fx,
+    /// (377) Insight paid to ATLAS this timeline, across its runs (Generous Neighbor).
+    /// Absent while 0.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub atlas_paid: Fx,
     /// Positive investment in each ideology axis this timeline, from its start (Fund
     /// pushes; what funding another axis takes is ignored): the investment
     /// record's measure (timeline.md). Absent while empty.

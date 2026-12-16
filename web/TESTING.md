@@ -4,8 +4,10 @@ The client's checks: the e2e browser check, the unit checks and the QA checker. 
 and serving the page: [README.md](README.md). e2e and qa share the DevTools harness
 `scripts/cdp.mjs`, whose `driver()` holds the page helpers both use (`panel`, a panel or a
 takeover by `TAKEOVER_TILES`; `runOnly`, `pickCommand`, `debugMenu`: Options' Developer
-section, drawn only behind `?dev`, which `pageUrl` adds to `HH_URL`; 372): a UI change a helper
-reads is fixed there once. **Cheats are on by default** (289) and own every programming
+section, drawn only behind `?dev`, which `pageUrl` adds to `HH_URL`; 372; a one-off driver
+handed `driver(b, { url })` directly loads `url` with `?dev` itself, or `debugMenu` and
+`cheats` find no section; a named checkpoint is a click on `[data-checkpoint="<id>"]` after
+`cheats()`): a UI change a helper reads is fixed there once. **Cheats are on by default** (289) and own every programming
 unlock from day 0 (293): a check of those unlocks calls the driver's `setCheats(false)`
 before starting its game.
 

@@ -5,13 +5,14 @@
 
 import { useState } from 'preact/hooks';
 import type { AtlasAction, AtlasView, View } from '../engine';
-import { mult, num, small } from '../format';
+import { calendarDateText, mult, num, small } from '../format';
 import { act } from '../store';
 import { Bar, PanelLine, ResChip, Section, name } from './common';
 import { stems } from './assets';
 import { NavIcon } from './icons';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
+import { openSpace } from './views';
 
 type Adversary = View['adversaries'][number];
 
@@ -233,15 +234,22 @@ function SwarmCard({ v }: { v: View }) {
         </div>
         <dl class="adv-facts">
           <dt>Comes</dt>
-          <dd>In flights on the calendar, from the first scout until the arrival.</dd>
+          <dd data-testid="adversary-swarm-comes">
+            In flights on the calendar, from {calendarDateText(sw.first_flight_day, v.saga.start_year, v.saga.days_per_year)} until the arrival.
+          </dd>
           <dt>What they do</dt>
           <dd>
             <div>Each scout here raises the swarm's intel every day; each intel rank makes swarm ships stronger against human ships, the arrival's included.</div>
-            <div>A scout Earth's warships don't destroy within {sw.escape_years} years teleports away.</div>
-            <div>A fall resets the intel.</div>
+            <div>A scout that isn't destroyed within {sw.escape_years} years teleports away.</div>
           </dd>
           <dt>Counters</dt>
-          <dd>Earth's warships hunt them on their own (the Space view).</dd>
+          <dd>
+            Build warships earlier in the timeline. Earth's warships hunt them on their own (see{' '}
+            <button type="button" class="link" data-testid="adversary-swarm-space" {...tip('Open Space')} onClick={openSpace}>
+              Space
+            </button>
+            ).
+          </dd>
         </dl>
       </div>
     </div>
@@ -255,11 +263,6 @@ export const ATLAS_ACTIONS: Record<AtlasAction, string> = {
   grid_disruption: 'Grid disruption',
   lunar_fracking: 'Lunar fracking',
 };
-
-/** "Next action in N days" (306): his countdown, always shown once he is met. */
-function atlasCountdown(a: AtlasView): string {
-  return a.countdown === null ? 'Next action: not counting down' : `Next action in ${days(a.countdown)}`;
-}
 
 /** ATLAS's card (306), from his meeting in the career: his Attention (no entities, no
  * mark), his countdown, the forecast with Threat Forecasting (nothing without: no hints),
@@ -290,9 +293,12 @@ function AtlasCard({ v }: { v: View }) {
             ? `He noticed you this timeline. Land owned: ${num(a.land_owned, 0)}; he grows stronger the further past ${num(a.wake_land, 0)} it goes.`
             : `He notices you once you own more than ${num(a.notice_land, 0)} land in a timeline (now ${num(a.land_owned, 0)}).`}
         </div>
-        <div class="adv-countdown" data-testid="atlas-countdown">
-          {atlasCountdown(a)}
-        </div>
+        {/* "Next action in N days" (306), only while he is counting down (377). */}
+        {a.countdown !== null && (
+          <div class="adv-countdown" data-testid="atlas-countdown">
+            Next action in {days(a.countdown)}
+          </div>
+        )}
         {a.forecasting && (
           <div class="adv-forecast" data-testid="atlas-forecast">
             Next: {next ?? <span class="muted">not chosen yet</span>}
@@ -308,10 +314,10 @@ function AtlasCard({ v }: { v: View }) {
               Land rush: land costs more{Number(a.land_rush) > 0 ? ` (now +${small(a.land_rush)} credits)` : ''}.
             </div>
             <div>
-              Grid disruption: drains a share of your Solar Panels' energy every day
+              Grid disruption: drains a share of your energy output every day
               {Number(a.grid_drain) > 0 ? ` (now ${Number(a.grid_drain) * 100 < 0.5 ? 'under 1%' : `${num(Number(a.grid_drain) * 100, 0)}%`})` : ''}.
             </div>
-            <div>Lunar fracking: holds off a share of one of your buildings' copies for a while.</div>
+            <div>Lunar fracking: shuts down part of one of your building types for a while.</div>
             {a.fracks
               .filter((f) => f.copies > 0)
               .map((f, i) => (
@@ -331,8 +337,8 @@ function AtlasCard({ v }: { v: View }) {
   );
 }
 
-/** ATLAS's daily Insight rate (306): a slider from 0 to the most allowed and "Match ask"
- * (follow the ask, the default); until Insight opens, the requirement in its place. */
+/** ATLAS's daily Insight rate (306): a slider from 0 to the most allowed and "Match" (377)
+ * (pay what he asks, the default); until Insight opens, the requirement in its place. */
 function AtlasRate({ v, a }: { v: View; a: AtlasView }) {
   const [draft, setDraft] = useState<number | null>(null);
   const max = Number(a.max_rate);
@@ -341,7 +347,7 @@ function AtlasRate({ v, a }: { v: View; a: AtlasView }) {
   return (
     <div class="atlas-rate" data-testid="atlas-rate">
       <div>
-        He asks <ResChip v={v} id="insight" /> <b class="num">{num(a.ask, 2)}</b> {name(v, 'insight')} a day.
+        He can be placated by providing him <ResChip v={v} id="insight" /> <b class="num">{num(a.ask, 2)}</b> {name(v, 'insight')} a day.
       </div>
       {a.rate_blocked ? (
         <div class="muted" data-testid="atlas-rate-blocked">
@@ -368,11 +374,11 @@ function AtlasRate({ v, a }: { v: View; a: AtlasView }) {
               }}
             />
             <button type="button" disabled={a.rate_set === null} {...tip('Pay what he asks each day')} onClick={() => act({ type: 'set_atlas_rate' })}>
-              Match ask
+              Match
             </button>
           </div>
           <div>
-            Paying <b class="num">{num(a.rate, 2)}</b> a day{a.rate_set === null ? ', following the ask' : ''}. Owed now:{' '}
+            Paying <b class="num">{num(a.rate, 2)}</b> a day. Owed now:{' '}
             <span class="num">{num(a.owed, 2)}</span>, taken from your next Insight (paid so far: <span class="num">{num(a.paid, 2)}</span>).
           </div>
         </>

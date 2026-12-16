@@ -77,7 +77,7 @@
         "speculator_fade_cap": "2",
         "gap_fade_slow": "1.6",
         "atlas_notice_land": "120",
-        "atlas_wake_share": "0.6",
+        "atlas_wake_share": "0.5",
         "atlas_attention_scale": "100",
         "atlas_gap_attention": "20",
         "atlas_gap_cap": "3",

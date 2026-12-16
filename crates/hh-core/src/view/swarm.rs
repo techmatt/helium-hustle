@@ -37,6 +37,9 @@ pub struct SwarmView {
     pub intel_per_day: Fx,
     /// Years a scout has before it teleports away.
     pub escape_years: i64,
+    /// (377) The calendar day the timeline's first flight of scouts comes (`first_year`'s
+    /// first day, every timeline): the Adversaries card's "from" date.
+    pub first_flight_day: u64,
     /// Earth concern's bar (226): concern now, the bar when full, its fill, and what it
     /// gains a day now (0 once full); none of it before the bar appears.
     pub concern: Fx,
@@ -317,6 +320,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         next_rank_at: p.intel_per_rank.mul_int(i64::from(rank) + 1),
         intel_per_day: crate::modules::scouts::intel_per_scout(r, g).mul_int(sw.scouts.len() as i64),
         escape_years: p.escape_years,
+        first_flight_day: crate::modules::timeline::day_of_year(r, p.first_year),
         concern: sw.concern,
         concern_max: p.concern_max,
         concern_fill: scouts::fill(r, sw),

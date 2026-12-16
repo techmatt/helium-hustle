@@ -144,7 +144,7 @@ fn attention_speeds_the_countdown_and_slows_the_fade_up_to_caps() {
 }
 
 /// Land rush adds the last land price paid × Attention × its rate to the land price;
-/// Grid disruption drains a share of each day's Solar Panel energy; Lunar fracking holds a
+/// Grid disruption drains a share of the energy made; Lunar fracking holds a
 /// share of one building's copies off; each fades.
 #[test]
 fn the_three_actions_land_their_effects_and_fade() {
@@ -182,7 +182,7 @@ fn the_three_actions_land_their_effects_and_fade() {
     assert!(drain > Fx::ZERO && drain <= Fx::ONE);
     g.run.resources.insert(economy::ENERGY.into(), f("50"));
     atlas::drain(&mut g, f("20"));
-    assert_eq!(g.amount(economy::ENERGY), f("50") - f("20") * drain, "its share of the day's Solar Panel energy");
+    assert_eq!(g.amount(economy::ENERGY), f("50") - f("20") * drain, "its share of the energy just made");
     g.run.resources.insert(economy::ENERGY.into(), f("1"));
     atlas::drain(&mut g, f("20"));
     assert_eq!(g.amount(economy::ENERGY), (f("1") - f("20") * drain).max(Fx::ZERO), "up to the energy there");
@@ -382,4 +382,38 @@ fn land_owned_counts_land_under_paid_copies() {
     h.free = 1;
     g.run.buildings.insert(b.id.clone(), h);
     assert_eq!(economy::land_owned(&g), f("10") + Fx::from_int(2 * b.land as i64));
+}
+
+/// 377: Grid disruption drains every energy source's output, an upkeep-paying Fuel Cell's
+/// once it has run; and the timeline counts the Insight paid him (Generous Neighbor).
+#[test]
+fn grid_disruption_drains_every_source_and_the_timeline_counts_insight() {
+    let r = rules();
+    let mut g = super::revealed(&r, 3);
+    g.career.flags.insert(attention::ATLAS_FROM_FLAG.into());
+    g.run.buildings.clear();
+    g.run.buildings.insert("fuel_cell".into(), crate::state::Holding::starting(4));
+    g.run.resources.insert("propellant".into(), f("100"));
+    g.run.resources.insert(economy::ENERGY.into(), Fx::ZERO);
+    g.career.atlas.grid_drain = f("0.5");
+    r.advance(&mut g, 1);
+    let flow = |src: &str| g.run.today.flows[economy::ENERGY].get(src).copied().unwrap_or_default();
+    let made = flow("building:fuel_cell").produced;
+    assert!(made > Fx::ZERO, "the Fuel Cells ran");
+    assert_eq!(flow("atlas").consumed, made * f("0.5"), "half the Fuel Cells' energy drained");
+
+    // The timeline's count of Insight paid.
+    let mut g = super::revealed(&r, 3);
+    g.career.flags.insert(attention::ATLAS_FROM_FLAG.into());
+    g.career.flags.insert(crate::modules::cortex::UNLOCK_FLAG.into());
+    set_land(&mut g, mark(&r, "1.5"));
+    attention::day(&r, &mut g);
+    assert!(atlas::noticed(&g));
+    set_land(&mut g, mark(&r, "2"));
+    attention::day(&r, &mut g);
+    let owed = atlas::owed(&r, &g);
+    assert!(owed > Fx::ZERO);
+    attention::produce(&r, &mut g, "test", crate::modules::cortex::INSIGHT, owed * f("2"));
+    assert_eq!(g.run.stats.atlas_paid, owed);
+    assert_eq!(g.saga.timeline.as_ref().unwrap().atlas_paid, owed, "the timeline counts it too");
 }

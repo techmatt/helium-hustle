@@ -37,6 +37,12 @@ pub enum Action {
         entries: Vec<Entry>,
         from: Vec<Option<u32>>,
     },
+    /// (377) Restart a program: its pointer back to line 1 and its run state cleared (every
+    /// `until done` pass and repeat block's progress), its lines unchanged. Not a program
+    /// edit: the fixed program challenge's hands-off marker stands.
+    RestartProgram {
+        program: u32,
+    },
     /// (328) Add a program variable or set its initial value (its current value too).
     SetVariable {
         name: String,

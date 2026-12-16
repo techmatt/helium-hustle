@@ -1916,9 +1916,9 @@ Reach the last upgrade of any two Earth Tech tracks in one timeline.
 
 Generous Neighbor
 
-### `achievements:generous_neighbor.description` ad75a8e5
+### `achievements:generous_neighbor.description` 9c3fa81a
 
-Give ATLAS 750 Insight in one run.
+Give ATLAS 1,000 Insight in one timeline.
 
 ### `achievements:endless_run.name` 26f7d965
 

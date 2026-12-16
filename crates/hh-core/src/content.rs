@@ -1176,8 +1176,8 @@ pub enum AchievementCondition {
     PromotesInRun { at_least: u32 },
     /// Run: research completed this run, on or before the run's day `by_day`.
     ResearchByDay { at_least: u32, by_day: u64 },
-    /// Run: Insight paid to ATLAS this run.
-    AtlasPaidInRun { at_least: Fx },
+    /// Timeline: Insight paid to ATLAS this timeline, across its runs (377; was a run's).
+    AtlasPaidInTimeline { at_least: Fx },
     /// Run, at the end of each run-year (days 1-365, 366-730, ...): launches paid at least
     /// `pay_at_least` credits in it and speculators took under `share_under` of what they
     /// would have paid with none.

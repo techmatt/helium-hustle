@@ -214,7 +214,8 @@ pub struct RunStats {
     /// Cargo the Mass Driver launched this run (282). Absent while 0.
     #[serde(default, skip_serializing_if = "is_default")]
     pub driver_cargo: Fx,
-    /// (321) Insight paid to ATLAS this run (an achievement's count). Absent while 0.
+    /// (321) Insight paid to ATLAS this run. Absent while 0. Generous Neighbor counts the
+    /// timeline's (`Timeline::atlas_paid`) since 377; this stays for saves that hold it.
     #[serde(default, skip_serializing_if = "is_default")]
     pub atlas_paid: Fx,
     /// (321) The run-year so far (days 1-365, 366-730, ...): credits launches paid in it and
@@ -667,7 +668,7 @@ pub struct Atlas {
     pub acted: u32,
     /// Land rush's extra on the land price, in credits (fading).
     pub land_rush: Fx,
-    /// Grid disruption's drain: the share of each day's Solar Panel energy taken (307; fading).
+    /// Grid disruption's drain: the share of each day's energy output taken (307, 377; fading).
     pub grid_drain: Fx,
     /// Lunar fracking's holds, each running down.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

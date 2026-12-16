@@ -111,7 +111,7 @@ sum this timeline (`tally`, the last calm), and
 | `speculator_fade_cap` | 2 | 1 to 100 | Draft: the most the speculator Attention slows the pools' fade. |
 | `gap_fade_slow` | 1.6 | 1 to 100 | How many times more slowly the speculators' Attention and ATLAS's effects fade on a retirement gap's day than on a played day (358: 1.6, so an 8-year gap fades what a 5-year one did). |
 | `atlas_notice_land` | 120 | 1 to 100000000 | Placeholder: land owned past which ATLAS notices the player (the first time each timeline). |
-| `atlas_wake_share` | 0.6 | 0 to 1 | Placeholder: share of the notice land past which ATLAS's strength starts once he has noticed. |
+| `atlas_wake_share` | 0.5 | 0 to 1 | Placeholder: share of the notice land past which ATLAS's strength starts once he has noticed. |
 | `atlas_attention_scale` | 100 | 0 to 1000000 | Placeholder: ATLAS's Attention per notice land's worth of land owned past the wake share of it. |
 | `atlas_gap_attention` | 20 | 1 to 100000000 | Placeholder: ATLAS's Attention per extra day his countdown runs each day (speed = min(gap_cap, 1 + Attention / this)). |
 | `atlas_gap_cap` | 3 | 1 to 100 | Placeholder: the most his Attention speeds his countdown. |
@@ -121,8 +121,8 @@ sum this timeline (`tally`, the last calm), and
 | `atlas_interval_max` | 250 | 1 to 100000 | Placeholder: most countdown days between ATLAS's actions (at speed 1). |
 | `atlas_land_rush_per_attention` | 0.06 | 0 to 1000 | Placeholder: Land rush's extra land price per unit of ATLAS's Attention, as a multiple of the last land price paid. |
 | `atlas_land_rush_fade` | 0.2 | 0 to 1 | Placeholder: share of Land rush's extra land price gone per year (at slow 1). |
-| `atlas_grid_drain_per_attention` | 0.03 | 0 to 1 | Placeholder: share of each day's Solar Panel energy a Grid disruption adds to the drain, per unit of ATLAS's Attention. |
-| `atlas_grid_drain_max` | 0.8 | 0 to 1 | Placeholder: the most share of each day's Solar Panel energy his drains take together. |
+| `atlas_grid_drain_per_attention` | 0.03 | 0 to 1 | Placeholder: share of each day's energy output (every energy building's, 377) a Grid disruption adds to the drain, per unit of ATLAS's Attention. |
+| `atlas_grid_drain_max` | 0.8 | 0 to 1 | Placeholder: the most share of each day's energy output his drains take together. |
 | `atlas_grid_fade` | 0.1 | 0 to 1 | Placeholder: share of a Grid disruption's drain gone per year (at slow 1). |
 | `atlas_frack_share_per_attention` | 0.03 | 0 to 1 | Placeholder: share of the target's running copies a Lunar fracking holds off, per unit of ATLAS's Attention (rounded up). |
 | `atlas_frack_share_max` | 0.8 | 0 to 1 | Placeholder: the most share of the target's running copies one Lunar fracking holds off. |

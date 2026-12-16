@@ -409,7 +409,7 @@ pub enum Verb {
     /// its costs, as the Projects panel does.
     Fund,
     /// (306) `pay atlas [N%]`: ATLAS's daily Insight rate at N% of today's ask (at most the
-    /// most allowed); with no amount, following the ask (the default).
+    /// most allowed); with no amount, matching the ask (the default).
     PayAtlas,
     /// (359) `set game speed <speed | pause>`: the amount is the speed (1, 3, 10, 50, 200;
     /// 0 is `pause`). The clock is the client's: the engine only records that the line ran

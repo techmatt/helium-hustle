@@ -230,8 +230,15 @@ fn the_run_counts_settle_their_entries() {
     achievements::check(&r, &mut g);
     assert!(earned(&g, "quick_study"));
 
-    let C::AtlasPaidInRun { at_least } = entry("generous_neighbor").condition else { panic!() };
+    // 377: Generous Neighbor counts the timeline's Insight to ATLAS, across its runs.
+    let C::AtlasPaidInTimeline { at_least } = entry("generous_neighbor").condition else { panic!() };
     g.run.stats.atlas_paid = at_least;
+    achievements::check(&r, &mut g);
+    assert!(!earned(&g, "generous_neighbor"), "a run's payments alone don't count");
+    g.saga.timeline.as_mut().unwrap().atlas_paid = at_least - Fx::from_int(1);
+    achievements::check(&r, &mut g);
+    assert!(!earned(&g, "generous_neighbor"));
+    g.saga.timeline.as_mut().unwrap().atlas_paid = at_least;
     achievements::check(&r, &mut g);
     assert!(earned(&g, "generous_neighbor"));
 }

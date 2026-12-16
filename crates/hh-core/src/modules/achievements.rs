@@ -284,7 +284,9 @@ pub fn standing(r: &Rules, g: &GameState, c: &C) -> Option<(Fx, Fx, bool)> {
         C::ShippedInADay { good, at_least } => (flow(&g.run.today.shipped, good), *at_least, false),
         C::PromotesInRun { at_least } => (count(g.run.stats.promotes), count(*at_least), false),
         C::ResearchByDay { at_least, .. } => (count(g.run.stats.research_completed), count(*at_least), false),
-        C::AtlasPaidInRun { at_least } => (g.run.stats.atlas_paid, *at_least, false),
+        C::AtlasPaidInTimeline { at_least } => {
+            (g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.atlas_paid), *at_least, false)
+        }
         C::ShipmentsThisRun { at_least } => (count(g.run.stats.shipments), count(*at_least), false),
         C::RunDays { days } => (whole(g.run.day as i64), whole(*days as i64), false),
         C::BuildingsByDay { at_least, .. } => {

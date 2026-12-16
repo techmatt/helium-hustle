@@ -1,5 +1,5 @@
 @startup
-# Generous Neighbor set: give ATLAS 750 Insight in one run (and make 1,850 for Deep Thought).
+# Generous Neighbor set: give ATLAS 1,000 Insight in a timeline (and make 1,850 for Deep Thought).
 # Hypervisor: reloaded into Program A at every run's start. It loads the Cortex setup, sets
 # Focus and chains the earner (B), the shipper (C) and the economy (A); A and C keep one
 # processor each, B (Introspect) takes the rest.

@@ -100,6 +100,7 @@ when a command is visible: [commands.md](commands.md).
 |---|---|
 | `set_program {program, entries}` | more than `max_entries` lines; an unknown command, building or resource; a `count` or `up_to` of 0; a line deeper than *Blocks* allows ([programs-blocks.md](programs-blocks.md)); an `else` not at the depth of an `if` it follows (directly or after its body), a second one, or after a `while` or `until done`; a reading of the wrong kind for its resource ([programs-readings.md](programs-readings.md)); a verb with an unknown or missing target (`load`: a blank name; one no loadout has fails when run), a tab or amount it doesn't take or lacks, an amount of 0 (but `assign_processors`, `fund`, `run` and `send_science`), `set_pads ... all`, `run` with no amount, `send_science` off `funnel_step`'s steps, past 100 or `all`; a `%` of 0 or on a reading other than run day, run number and timeline; a note or unparsed text over `line_text_max` characters or with a line break; or no such program. Never on what this run has unlocked (*Locked lines*) |
 | `edit_program {program, entries, from}` | what `set_program` refuses; `from` not one per line, or naming an old line out of range or twice |
+| `restart_program {program}` (377, the Programs view's Restart) | no such program |
 | `set_processors {program, processors}` | no such program, or the other programs' processors plus this number exceed what the active Data Centers grant |
 | `save_loadout {program, slot, name}` (`slot` null: a new slot) | no such program or slot; an empty program; a blank or overlong name |
 | `load_loadout {loadout, program}` | no such loadout or program; lines `set_program` refuses |
@@ -107,7 +108,11 @@ when a command is visible: [commands.md](commands.md).
 | `set_startup {loadout}` (null: none) | before Bootstrap; no such loadout |
 | `import_library {library}` (344: the whole library replaced, the web client's copy kept outside the save; the startup mark kept while its slot is held) | a blank or overlong name (a Cortex setup a library from before 360 holds moves to the Talents library, [cortex.md](cortex.md)) |
 
-`set_program` (the UI's Reset) and a load restart the pointer at the top. `edit_program`
+`set_program` (the UI's Reset) and a load restart the pointer at the top. `restart_program`
+does so with the lines unchanged: the pointer to line 1 with no runs done, every repeat
+line's pass and `until done` mark cleared, so each line runs fresh from the next step
+(paused, the next tick); it is no program edit, so the hands-off marker stands
+([achievements.md](achievements.md)). `edit_program`
 (`from[j]`: new line `j`'s old line, null if new) keeps it on its instruction; a deleted line's
 pointer goes to the line after the last kept one above (wrapping). Repeat records and
 today's outcomes move with their lines. A body line carries `"depth": N` (left out at 0; a line

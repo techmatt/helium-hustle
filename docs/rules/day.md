@@ -23,7 +23,8 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
 6. **Programs** run, paid first: each processor one step (programs, with shipments,
    demand, ideology and dream for their commands' effects, economy for `build`).
 7. **Buildings that take upkeep** resolve on what is left: full passes, then partial
-   production (economy); then the **Cortex**'s daily credits and science (cortex) and a
+   production (economy), Grid disruption draining its share of the energy they made
+   (atlas); then the **Cortex**'s daily credits and science (cortex) and a
    paid achievement row's daily credits (achievements).
 8. **Projects** drain their funding (projects).
 9. The **Mass Driver** loads and may launch, then **pads** cool down (shipments).
@@ -58,7 +59,7 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
 `economy::fold_flow_average`, then `run.today` cleared; 2 `boredom::grow`, `cheat::tick`;
 3 `programs::expire_overclocks`; 4 `demand::update` (`attention::day` first); 5
 `economy::produce_free`, `attention::atlas::drain`; 6
-`programs::run`; 7 `economy::resolve`, `cortex::day`, `achievements::day`; 8
+`programs::run`; 7 `economy::resolve` (its own `attention::atlas::drain`), `cortex::day`, `achievements::day`; 8
 `projects::drain`; 9 `shipments::driver_day`, `shipments::tick`; 10 `demand::bursts`,
 `earth_tech::scout_science`; 11 `cheat::sandbox_hold` (Sandbox only), `programs::note_day_net`,
 `economy::clamp` (`projects::fund_excess`, `sell_excess`, the cut); 12

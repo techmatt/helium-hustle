@@ -3616,7 +3616,7 @@ button.go:hover:not(:disabled) {
 .adv-forecast {
   font-size: 13px;
 }
-/* ATLAS's appeasement (306): the slider beside "Match ask". */
+/* ATLAS's appeasement (306): the slider beside "Match" (377). */
 .atlas-rate {
   display: flex;
   flex-direction: column;

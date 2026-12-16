@@ -568,12 +568,12 @@ pub struct AtlasView {
     /// His actions landed this timeline.
     pub acted: u32,
     /// His effects now: Land rush's extra on the land price, Grid disruption's share of
-    /// each day's Solar Panel energy drained (307), each Lunar fracking's hold.
+    /// each day's energy output drained (307, 377), each Lunar fracking's hold.
     pub land_rush: Fx,
     pub grid_drain: Fx,
     pub fracks: Vec<FrackView>,
     /// Today's ask, the rate in force (the player's, else the ask), the player's set rate
-    /// (absent: following the ask), the most the player may set; the open account's days
+    /// (absent: matching the ask), the most the player may set; the open account's days
     /// (before today), what new Insight has paid into it and what it still wants.
     pub ask: Fx,
     pub rate: Fx,

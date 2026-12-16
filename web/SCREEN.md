@@ -41,7 +41,8 @@ Three columns, a status bar:
   On/Off and Click through (`ui/Autoplay.tsx`, [README.md](README.md), *The autoplayer*).
 - **Takeover views** (`Takeover.tsx`, listed in `ui/App.tsx`): a large view over the middle
   and right columns, under a slim strip with the day, key resources and
-  pause; the game runs on behind it. Esc or a nav tile closes one. Users: the Cortex
+  pause; the game runs on behind it. Esc or a nav tile closes one; a component outside App
+  opens one through `ui/views.ts` (`openPrograms`, `openSpace`: the swarm card's Space link). Users: the Cortex
   (`Cortex.tsx`; layout, decoration, CSS: `cortex*.ts`; its Talents library of saved setups,
   `TalentsLibrary.tsx`, 360; its nav tile, with the green point
   dot, shows once quest 2.2 Artificial Cognition is done), Earth Tech (`EarthTechView.tsx`, its nav tile), the

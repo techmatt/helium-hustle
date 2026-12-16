@@ -1,5 +1,5 @@
-// Opening a takeover from outside App (the right column's Programs link): App registers its
-// opener once.
+// Opening a takeover from outside App (the right column's Programs link, the swarm card's
+// Space link): App registers its opener once.
 
 let openView: (id: string | null) => void = () => {};
 
@@ -12,4 +12,9 @@ export function setViewOpener(f: (id: string | null) => void): void {
  * right column shows (App gives the view that program). */
 export function openPrograms(): void {
   openView('programs');
+}
+
+/** Opens the Space view (377: the Adversaries view's swarm card links to it). */
+export function openSpace(): void {
+  openView('space');
 }

@@ -80,8 +80,8 @@ a run plays for rank `ACT2_RANK` on its committed axis instead (below). At each 
 - **Appeases ATLAS:** once his rate can be set, it pays `appease`% of his ask (0 to 400; by
   default enough for the most calm, `atlas_calm_max / atlas_calm_per_ask` of the ask at the
   shipped numbers): at each look it sets his rate to that share of his ask then (100: the
-  engine's follow-the-ask setting), and between looks the rate stays put. With no ask (a
-  run's land below his wake share) it leaves the rate following the ask: a rate fixed at 0
+  engine's match-the-ask setting), and between looks the rate stays put. With no ask (a
+  run's land below his wake share) it leaves the rate matching the ask: a rate fixed at 0
   between its looks would pay nothing as land grew.
 - **Idles a glutted maker:** one eating a material into goods all at their cap, with
   no pad or Mass Driver room and no building eating them; it eats nothing in the

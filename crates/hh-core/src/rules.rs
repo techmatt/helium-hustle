@@ -162,6 +162,7 @@ impl Rules {
             Action::EditProgram { program, entries, from } => {
                 programs::edit_program(self, &mut h, *program, entries, from)
             }
+            Action::RestartProgram { program } => programs::restart(&mut h, *program),
             Action::SetProcessors { program, processors } => programs::set_processors(&mut h, *program, *processors),
             Action::SetVariable { name, value } => programs::variables::set_variable(self, &mut h, name, *value),
             Action::RemoveVariable { name } => programs::variables::remove_variable(&mut h, name),

@@ -42,10 +42,11 @@ copies of the target running) still counts as acted, with no effect and no line 
   (`atlas::land_rush`), `price` the last land price paid in Act 2 this timeline (before any,
   the current price before his extra) ([economy.md](economy.md)).
 - *Grid disruption* (307: a share, so it bites any economy alike): the drain's share rises
-  by `atlas_grid_drain_per_attention × a`, at most `atlas_grid_drain_max` in all. Each day
-  after the upkeep-free buildings produce (step 5), it takes that share of the energy they
-  made, up to the energy there, before programs and upkeep pay; only what it takes counts
-  (source `atlas`), never a shortfall.
+  by `atlas_grid_drain_per_attention × a`, at most `atlas_grid_drain_max` in all. It takes
+  that share of every energy building's output (377; Solar Panels only before), each time up
+  to the energy there: after the upkeep-free buildings produce (step 5), before programs and
+  upkeep pay; and after the buildings that take upkeep run (Fuel Cells, Fusion Plants), of
+  the energy they made. Only what it takes counts (source `atlas`), never a shortfall.
 - *Lunar fracking*: `ceil(running × min(atlas_frack_share_max, atlas_frack_share_per_attention
   × a))` copies of the target (`running` its copies running then; 307) held off for
   `atlas_frack_days` days. A building's held copies are the sum of its frackings', at most

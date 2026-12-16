@@ -213,6 +213,21 @@ pub fn set_program(r: &Rules, g: &mut GameState, program: u32, entries: &[Entry]
     put_entries(g, program, entries)
 }
 
+/// (377) Restarts a program: the pointer back to line 1 with no runs done, every repeat
+/// line's pass and `until done` mark cleared, so each line runs fresh from the next step
+/// (paused: the next tick). Its lines and today's outcomes stay; today's loop mark goes.
+pub fn restart(g: &mut GameState, program: u32) -> Result<(), String> {
+    let p = program_mut(g, program)?;
+    p.entry = 0;
+    p.step = 0;
+    p.repeats.clear();
+    p.unfinished.clear();
+    if let Some(t) = g.run.today.steps.get_mut(&program) {
+        t.looped = None;
+    }
+    Ok(())
+}
+
 /// Edits a program's queue without moving its pointer (Matt, 140): `from[j]` is
 /// the old line new line `j` came from (`None`: a new line), each old line at
 /// most once. The pointer stays on its instruction wherever that line went,

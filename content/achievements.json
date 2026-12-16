@@ -26,7 +26,7 @@
   {"id": "r5_fixed", "name": "Pure Research", "row": "row5", "description": "Fixed programs: earn 7,000 science in a run.", "fixed_program": true, "condition": {"type": "produced_in_run", "resource": "science", "at_least": "7000"}},
   {"id": "billionaire", "name": "Timeline Tycoon", "row": "row5", "description": "Earn 650,000 credits in a timeline.", "condition": {"type": "credits_in_timeline", "at_least": "650000"}},
   {"id": "twin_capstones", "name": "Twin Capstones", "row": "row5", "description": "Reach the last upgrade of any two Earth Tech tracks in one timeline.", "condition": {"type": "earth_tech_final", "tracks": 2}},
-  {"id": "generous_neighbor", "name": "Generous Neighbor", "row": "row5", "description": "Give ATLAS 750 Insight in one run.", "condition": {"type": "atlas_paid_in_run", "at_least": "750"}},
+  {"id": "generous_neighbor", "name": "Generous Neighbor", "row": "row5", "description": "Give ATLAS 1,000 Insight in one timeline.", "condition": {"type": "atlas_paid_in_timeline", "at_least": "1000"}},
   {"id": "endless_run", "name": "Endless Run", "row": "row5", "description": "Have a single run last 13 years.", "condition": {"type": "run_days", "days": 4745}},
   {"id": "lean_fleet", "name": "Lean Fleet", "row": "row5", "description": "Win wave 3 with a fleet that cost under 320,000 ship points as it met wave 1.", "condition": {"type": "wave_won_under_cost", "wave": 3, "cost_at_most": "320000"}}
 ]

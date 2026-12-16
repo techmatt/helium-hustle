@@ -1331,12 +1331,12 @@ export interface AtlasView {
   /** His actions landed this timeline. */
   acted: number;
   /** His effects now: Land rush's extra credits on the land price, Grid disruption's share
-   * of each day's Solar Panel energy drained (307), each Lunar fracking's hold (`copies` of
+   * of each day's energy output drained (307, 377), each Lunar fracking's hold (`copies` of
    * `building` off for `days` more). */
   land_rush: Fx;
   grid_drain: Fx;
   fracks: { building: string; copies: number; days: number }[];
-  /** Today's ask (Insight a day), the rate in force, the player's set rate (null: following
+  /** Today's ask (Insight a day), the rate in force, the player's set rate (null: matching
    * the ask), the most the player may set; the open account's days (before today), the
    * Insight paid into it and what it still wants (it settles once paid up). */
   ask: Fx;
@@ -1683,6 +1683,8 @@ export interface SwarmView {
   next_rank_at: Fx;
   intel_per_day: Fx;
   escape_years: number;
+  /** (377) The calendar day the timeline's first flight of scouts comes. */
+  first_flight_day: number;
   /** The alert level's bar (226; `concern` in code): zero before it appears. */
   concern: Fx;
   concern_max: Fx;

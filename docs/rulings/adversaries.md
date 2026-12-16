@@ -46,7 +46,8 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   threat from Act 3. ATLAS at epic land is the exception (Matt, Dec 9; 307): ignoring him then
   is genuinely painful.
 - **Every adversary acts on a countdown (Matt, Dec 9; 306; design doc's Adversaries tab).**
-  For every adversary, speculators included: it acts on a countdown that is always shown.
+  For every adversary, speculators included: it acts on a countdown that is always shown
+  while it runs (377: ATLAS's card shows no line before his starts).
   Higher Attention shortens the gap between its actions and slows how fast each action's
   effect fades, each up to a cap (params). What it does next is rolled when its last action
   lands. **Balance rule:** a player who ignores an adversary still does okay, not great;
@@ -109,14 +110,16 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
     most calm ([generalist.md](../generalist.md)).
   - *Defaults (307):* land owned is the free land plus the land under paid copies; strength
     = `attention_scale × max(0, land − wake_share × X) / X` (× the talents' growth factor),
-    so he wakes a little before X; his Attention is his strength less the calm, no decay;
+    so he wakes before X (**Matt, Dec 15; 377:** `wake_share` 50%, the land that draws him
+    once he has noticed half the land where he notices; was 60%); his Attention is his strength less the calm, no decay;
     his card shows once he is met (the first notice in a career, career flag `atlas_met`) and
     his countdown starts at each timeline's notice, his first action after a full countdown
     (306's next-day action left a payer no time to pay); the ask is
     `ask_per_attention ×` his strength (before calm); an account that settles sets the calm,
     `min(calm_max, calm_per_ask × paid / asked)`, held until the next settles; Land rush's
     size is `last price × Attention × land_rush_per_attention`; Grid disruption drains a share
-    of each day's Solar Panel energy (`per_attention × Attention`, the shares stacking to a cap)
+    of each day's energy output, every energy source's (Matt, Dec 15; 377: was Solar Panels'
+    alone) (`per_attention × Attention`, the shares stacking to a cap)
     and Lunar fracking holds off a share of the target's running copies (rounded up, capped),
     so his actions bite a small and a large economy alike and partial calm is partial harm
     (absolute sizes made a part payer lose the whole grid, then the Insight that paid him;

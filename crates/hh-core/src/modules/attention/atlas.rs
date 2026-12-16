@@ -220,6 +220,9 @@ pub fn pay(r: &Rules, g: &mut GameState, v: Fx) -> Fx {
     let take = want.min(v);
     g.career.atlas.paid += take;
     g.run.stats.atlas_paid = g.run.stats.atlas_paid.saturating_add(take);
+    if let Some(t) = g.saga.timeline.as_mut() {
+        t.atlas_paid = t.atlas_paid.saturating_add(take);
+    }
     v - take
 }
 
@@ -350,7 +353,7 @@ pub fn land_rush(r: &Rules, a: Fx, price: Fx) -> Fx {
     a.checked_mul(p(r).land_rush_per_attention).and_then(|m| price.checked_mul(m)).unwrap_or(Fx::MAX)
 }
 
-/// The share of each day's Solar Panel energy a Grid disruption at Attention `a` adds to
+/// The share of each day's energy output a Grid disruption at Attention `a` adds to
 /// the drain (307): `grid_drain_per_attention × a`.
 pub fn grid_drain(r: &Rules, a: Fx) -> Fx {
     a.checked_mul(p(r).grid_drain_per_attention).unwrap_or(Fx::MAX)
@@ -494,9 +497,10 @@ pub(super) fn day(r: &Rules, g: &mut GameState) {
     sync_fracked(g);
 }
 
-/// Grid disruption's drain for the day (after the upkeep-free buildings made their
-/// energy, `made`, before programs and the buildings that take upkeep): its share of what
-/// they made, up to the energy there (307).
+/// Grid disruption's drain of `made`, energy the buildings just made: its share of it, up
+/// to the energy there (307). Called twice a day (377: every energy source, not only Solar
+/// Panels): on the upkeep-free buildings' energy before programs and upkeep, and on the
+/// upkeep-paying buildings' energy once they have run.
 pub fn drain(g: &mut GameState, made: Fx) {
     let share = g.career.atlas.grid_drain.min(Fx::ONE);
     if share <= Fx::ZERO || made <= Fx::ZERO {

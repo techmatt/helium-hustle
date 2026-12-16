@@ -409,7 +409,10 @@ pub fn resolve(r: &Rules, g: &mut GameState, free_energy: Fx) {
     for h in g.run.buildings.values_mut() {
         h.unpaid = 0;
     }
-    let energy_made = free_energy + resolve_stage(r, g, false);
+    let paid_energy = resolve_stage(r, g, false);
+    // 377: Grid disruption drains every energy source's output, the paid ones' too.
+    super::attention::atlas::drain(g, paid_energy);
+    let energy_made = free_energy + paid_energy;
     // Effects follow the copies paid for (processors, pads, caps, decay): from
     // the next day on, as the effects are read after this pass.
     if g.run.buildings.values().map(|h| h.unpaid).ne(before) {

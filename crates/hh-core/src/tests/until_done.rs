@@ -152,6 +152,53 @@ fn a_repeated_lines_failed_run_moves_on_in_the_block() {
     assert_eq!(at(&g), 2, "three runs, then on");
 }
 
+/// 377: Restart, mid-`until done` with a repeat line part run, sends the pointer to line 1
+/// with every pass cleared, and leaves the hands-off marker ("Hands off since") standing.
+#[test]
+fn restart_mid_until_done_goes_to_line_one_and_keeps_hands_off() {
+    let r = rules();
+    let mut g = super::revealed(&r, 1);
+    g.career.flags.insert(crate::modules::programs::LOGIC_FLAG.into());
+    super::open_if(&mut g);
+    put(
+        &r,
+        &mut g,
+        vec![
+            Entry::command("idle", 1),
+            until(),
+            Entry::targeted("buy", "ice", 3).indent(),
+            Entry::command("idle", 1).indent(),
+        ],
+    );
+    // As though the program were set on the run's first day: the challenge stands.
+    g.run.program_touched = false;
+    let day = |g: &mut GameState| {
+        set(g, "credits", "1000");
+        set(g, "ice", "0");
+        set(g, "energy", "100");
+        r.advance(g, 1);
+    };
+    // Line 1, the block line, then the first of `3x buy ice`.
+    for _ in 0..3 {
+        day(&mut g);
+    }
+    assert_eq!((at(&g), g.run.programs[0].step), (2, 1), "mid-block, one run of three done");
+    assert!(!g.run.programs[0].repeats.is_empty());
+    let hands_off = crate::modules::achievements::hands_off_days(&g);
+    assert!(hands_off.is_some(), "the marker shows in Act 2 with the program untouched");
+    r.apply(&mut g, &Action::RestartProgram { program: 0 }).unwrap();
+    let p = &g.run.programs[0];
+    assert_eq!((p.entry, p.step), (0, 0), "back to line 1, fresh");
+    assert!(p.repeats.is_empty() && p.unfinished.is_empty());
+    assert!(!g.run.program_touched);
+    assert_eq!(crate::modules::achievements::hands_off_days(&g), hands_off, "Hands off since unchanged");
+    // Paused, the next tick runs line 1.
+    day(&mut g);
+    assert_eq!(outcomes(&g)[0], Some(O::Ran));
+    assert_eq!(at(&g), 1);
+    assert!(!crate::modules::achievements::touches_program(&Action::RestartProgram { program: 0 }, 5));
+}
+
 #[test]
 fn an_empty_until_done_is_done_at_once() {
     let r = rules();
