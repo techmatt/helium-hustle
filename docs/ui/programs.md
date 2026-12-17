@@ -98,6 +98,13 @@ adds that the storage holds at most 20, so it needs more storage, not waiting.
 The view opens in **Blocks** for a new player and whenever no mode is stored; it remembers
 the last mode picked (`hh-programs-mode`, a browser preference), Text one click away.
 
+**Tab and Shift+Tab** (390) indent and un-indent. In Blocks they move the selected row as its
+⇥ and ⇤ buttons do (`programEdit.ts`, `indentRow`): a block line takes its body along, a move
+the nesting rules refuse does nothing, and the selection follows the line; a typing field,
+or a control elsewhere reached by keyboard, keeps its Tab. In Text, over selected lines each
+gains or loses two spaces (`indentText`; Shift+Tab also un-indents the caret's line); with
+no lines selected Tab types two spaces.
+
 An `if` or `while` row is edited in Blocks even when it names a variable: its reading
 dropdown lists the program variables (the view's `variables`, e.g. PHASE) after the built-in
 readings, and its value box and `%` box take a variable's name as well as a number

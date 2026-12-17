@@ -7,7 +7,7 @@
 // player starts in Blocks. The right column of both (352): the Variables panel, the Library
 // (Library.tsx, 344) and All instructions; the main area holds only the program.
 
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { engine } from '../engine';
 import { storageGet, storageSet } from '../save';
 import { parseProgramText, type Store } from '../store';
@@ -15,7 +15,7 @@ import { navShown } from './common';
 import { HandsOffMarker } from './Story';
 import { InstructionPanel } from './Instructions';
 import { Library } from './Library';
-import { insertLine } from './programEdit';
+import { indentRow, insertLine } from './programEdit';
 import { editProgram } from './programStore';
 import { ProgramLines } from './ProgramLines';
 import { ProgramTabs } from './ProgramTabs';
@@ -90,7 +90,35 @@ function BlockEditor({ s, program, setProgram, bar, panel }: { s: Store; program
   const p = n > 0 ? v.programs[Math.min(program, n - 1)] : null;
   // The row the instruction panel adds below: the last until one is clicked.
   const [picked, setPicked] = useState<{ program: number; row: number } | null>(null);
-  if (!p) return null;
+  // 390: Tab indents the selected row (a block line with its body) and Shift+Tab un-indents
+  // it, as its ⇥ and ⇤ buttons do (a move they refuse does nothing); the selection follows
+  // the line. Only with focus on the page or the lines (a clicked row leaves it there): a
+  // typing field, and a control elsewhere reached by keyboard, keep their Tab.
+  const keys = useRef({ at: 0, selected: -1 });
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key !== 'Tab' || ev.ctrlKey || ev.altKey || ev.metaKey || ev.defaultPrevented) return;
+      const t = ev.target as HTMLElement | null;
+      const free = !t || t === document.body || t === document.documentElement || !!t.closest('.block-lines');
+      if (!free || t?.isContentEditable || t?.closest('input, textarea, select')) return;
+      ev.preventDefault();
+      const { at: prog, selected: row } = keys.current;
+      if (row < 0) return;
+      let to = row;
+      editProgram(prog, (now) => {
+        const r = indentRow(now, row, !ev.shiftKey);
+        to = r.row;
+        return r.entries;
+      });
+      setPicked({ program: prog, row: to });
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+  if (!p) {
+    keys.current = { at: 0, selected: -1 };
+    return null;
+  }
   const at = Math.min(program, n - 1);
   const entries = p.entries;
   const selected = picked && picked.program === at ? Math.min(picked.row, entries.length - 1) : entries.length - 1;
@@ -107,6 +135,7 @@ function BlockEditor({ s, program, setProgram, bar, panel }: { s: Store; program
     editProgram(at, () => parsed.entries);
     setPicked({ program: at, row: row ?? parsed.entries.length - 1 });
   };
+  keys.current = { at, selected };
   return (
     <div class="text-editor block-editor" data-testid="block-editor" data-program={at}>
       <div class="te-bar">

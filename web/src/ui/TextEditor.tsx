@@ -15,7 +15,7 @@ import { slotLetter } from '../format';
 import { act, parseProgramText, setNotice, store, type Store } from '../store';
 import { DOT_TITLE, ELSE_TITLE, GutterMark, entryStatus, flaggedStatus, noteStatus, type LineStatus } from './Gutter';
 import { InstructionPanel } from './Instructions';
-import { insertLine, matchOrigins } from './programEdit';
+import { indentText, insertLine, matchOrigins } from './programEdit';
 import { ProgramTabs } from './ProgramTabs';
 import { commandHelp, tip } from './helpText';
 import { lineCommand } from './common';
@@ -357,14 +357,28 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
           onScroll={sync}
           onKeyDown={(ev) => {
             // Tab indents (two spaces) rather than leaving the field; Esc still closes the view.
-            if (ev.key === 'Tab' && !ev.shiftKey && !ev.ctrlKey && !ev.altKey && !ev.metaKey) {
-              ev.preventDefault();
-              // insertText keeps the browser's undo; it fires the input event itself.
-              if (!document.execCommand('insertText', false, '  ')) {
-                const a = ev.currentTarget;
-                a.setRangeText('  ', a.selectionStart, a.selectionEnd, 'end');
+            // 390: over selected lines, Tab indents each and Shift+Tab un-indents them (the
+            // caret's line too), as in a code editor.
+            if (ev.key !== 'Tab' || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+            const a = ev.currentTarget;
+            const r = indentText(a.value, a.selectionStart, a.selectionEnd, ev.shiftKey);
+            ev.preventDefault();
+            if (r) {
+              a.setSelectionRange(r.from, r.to);
+              // insertText (delete for an emptied span) keeps the browser's undo; it fires
+              // the input event itself.
+              const done = r.insert === '' ? document.execCommand('delete') : document.execCommand('insertText', false, r.insert);
+              if (!done) {
+                a.setRangeText(r.insert, r.from, r.to, 'end');
                 setDraft(a.value);
               }
+              a.setSelectionRange(r.start, r.end);
+              noteCursor();
+            } else if (!ev.shiftKey && !document.execCommand('insertText', false, '  ')) {
+              // No lines selected: Tab types two spaces. Shift+Tab with nothing to un-indent
+              // does nothing (it stays in the field).
+              a.setRangeText('  ', a.selectionStart, a.selectionEnd, 'end');
+              setDraft(a.value);
             }
           }}
         />

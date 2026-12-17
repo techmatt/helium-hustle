@@ -31,7 +31,7 @@ import { rowsFor } from '../src/ui/instructionRows.ts';
 import { offeredSpeed, speedsOffered } from '../src/speeds.ts';
 import { anyScenePages, beatPages, calendarYear, clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, scenePages, sideQuestPages, tellPages } from '../src/story.ts';
 import { act1Quests, content } from './content.mjs';
-import { blockLen, canAddElse, canIndent, clauseModulo, clauseValue, elseDepth, variableNamed, insertLine, matchOrigins, moveLines, originsOf, otherUnit, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
+import { blockLen, canAddElse, canIndent, clauseModulo, clauseValue, elseDepth, variableNamed, indentRow, indentText, insertLine, matchOrigins, moveLines, originsOf, otherUnit, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
 
 const cases = [
   [0, '0'],
@@ -319,6 +319,27 @@ assert.deepEqual(insertLine(['if credits > 0', '  idle'], 0, '4x idle'), { lines
 assert.deepEqual(insertLine(['else'], 0, 'idle'), { lines: ['else', '  idle'], last: 1 });
 assert.deepEqual(insertLine(['  idle'], 0, 'else'), { lines: ['  idle', 'else', '  '], last: 2 });
 edits += 6;
+// 390: Text mode's Tab / Shift+Tab over selected lines.
+{
+  const t = 'a\nb\nc\nd';
+  const apply = (r) => r && t.slice(0, r.from) + r.insert + t.slice(r.to);
+  // Three lines selected, from inside the first to inside the third: all three indent.
+  const r = indentText(t, 0, 5, false);
+  assert.equal(apply(r), '  a\n  b\n  c\nd', 'Tab indents every selected line');
+  assert.deepEqual([r.start, r.end], [0, 11], 'and selects them');
+  assert.equal(indentText('  a\n  b\n  c\nd', 0, 11, true).insert, 'a\nb\nc', 'Shift+Tab un-indents them');
+  // A selection ending at a line's start leaves that line.
+  assert.equal(apply(indentText(t, 0, 4, false)), '  a\n  b\nc\nd', 'not the line the selection ends before');
+  assert.equal(indentText(t, 1, 1, false), null, 'no selection: Tab types as before');
+  assert.equal(indentText('abc', 0, 2, false), null, 'part of one line: as before');
+  assert.equal(apply(indentText(t, 2, 3, false)), 'a\n  b\nc\nd', 'one whole line indents');
+  const caret = indentText('x\n    b', 5, 5, true);
+  assert.equal(caret.insert, '  b', 'Shift+Tab un-indents the caret line');
+  assert.deepEqual([caret.start, caret.end], [3, 3]);
+  assert.equal(indentText(' a\nb', 0, 4, true).insert, 'a\nb', 'up to two spaces');
+  assert.equal(indentText('a\nb', 0, 3, true), null, 'nothing to un-indent');
+  edits += 10;
+}
 
 // 311: nested blocks. A while takes its body; an else stands at its if's depth; an indent
 // takes a line's whole block a level deeper, an outdent moves it out below the block above.
@@ -330,6 +351,23 @@ edits += 6;
   edit(setIndent(lines(nest), 2, false), ['while W', '  if X', '  else', '    b', '  a', '  c', 'd'], 'outdent from a nested if: below its else, a level up');
   edit(setIndent(lines(['while W', '  if Y', '  if X', '    b']), 2, true), ['while W', '  if Y', '    if X', '      b'], 'an if indents with its body');
   edit(setIndent(lines(['while W', '  a', '  if X', '    b']), 2, true), ['while W', '  a', '  if X', '    b'], 'never under a plain line');
+  // 390: Tab / Shift+Tab in Blocks: an `if` with a two-line body indents as a group and
+  // un-indents back; the selected row follows the line; a refused move leaves all put.
+  {
+    const start = ['while W', '  a', 'if X', '  b', '  c'];
+    const inn = indentRow(lines(start), 2, true);
+    edit(inn.entries, ['while W', '  a', '  if X', '    b', '    c'], 'Tab: the if and its body');
+    assert.equal(inn.row, 2);
+    const out = indentRow(inn.entries, 2, false);
+    edit(out.entries, start, 'Shift+Tab undoes it');
+    assert.equal(out.row, 2);
+    const moved = indentRow(lines(['if X', '  a', '  b']), 1, false);
+    edit(moved.entries, ['if X', '  b', 'a'], 'an un-indent moves the line below its block');
+    assert.equal(moved.row, 2, 'and the selection with it');
+    const refused = indentRow(lines(['a', 'b']), 1, true);
+    edit(refused.entries, ['a', 'b'], 'a refused indent does nothing');
+    assert.equal(refused.row, 1);
+  }
   edit(removeLine(lines(nest), 0), ['if X', '  a', 'else', '  b', 'c', 'd'], 'a removed while lifts its body a level');
   edit(tidy(lines(['while W', '    a'])), ['while W', '  a'], 'tidy: no deeper than one below the block line');
   assert.equal(elseDepth(lines(['while W', '  if X', '    a'])), 1, 'an else added at the end follows the nested if');

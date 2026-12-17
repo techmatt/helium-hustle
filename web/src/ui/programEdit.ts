@@ -184,6 +184,46 @@ export function setIndent(es: Entry[], i: number, indent: boolean): Entry[] {
   return tidy(next);
 }
 
+/** (390) [`setIndent`] for the Blocks mode's Tab and Shift+Tab: the lines and the row line
+ * `i` landed on (an un-indent moves it below its block), so the selection follows it. A move
+ * the nesting rules refuse leaves both as they were. */
+export function indentRow(es: Entry[], i: number, indent: boolean): { entries: Entry[]; row: number } {
+  const entries = setIndent(tagged(es), i, indent);
+  const row = entries.findIndex((e) => (e as Tagged)[ORIGIN] === i);
+  return { entries, row: row < 0 ? i : row };
+}
+
+/** (390) The Text mode's Tab and Shift+Tab over the selection `start`..`end` of `text`:
+ * every line it touches (not the last when the selection ends at that line's start) gains
+ * two spaces, or loses up to two leading ones. Returns the replaced span of whole lines
+ * (`from`..`to`), its new text and the selection to set over it; null when Tab should
+ * type as before (no selection, or one inside a single line) or nothing changes. */
+export function indentText(
+  text: string,
+  start: number,
+  end: number,
+  outdent: boolean,
+): { from: number; to: number; insert: string; start: number; end: number } | null {
+  const from = text.lastIndexOf('\n', start - 1) + 1;
+  const nl = text.indexOf('\n', end > start && text[end - 1] === '\n' ? end - 1 : end);
+  const to = nl < 0 ? text.length : nl;
+  const whole = start === from && end >= to && end > start;
+  if (!outdent && !whole && !text.slice(start, end).includes('\n')) return null;
+  const lines = text.slice(from, to).split('\n');
+  const cut = lines.map((l) => (outdent ? (l.match(/^ {1,2}/)?.[0].length ?? 0) : 0));
+  const out = lines.map((l, k) => (outdent ? l.slice(cut[k]) : `  ${l}`));
+  const insert = out.join('\n');
+  if (insert === text.slice(from, to)) return null;
+  // The caret alone (Shift+Tab with nothing selected) stays where it was on its text.
+  if (start === end) {
+    const at = Math.max(from, start - cut[0]);
+    return { from, to, insert, start: at, end: at };
+  }
+  // Otherwise the whole lines, and a line break the selection took after them.
+  const span = from + insert.length;
+  return { from, to, insert, start: from, end: end > to ? span + 1 : span };
+}
+
 function sameReading(a: Reading, b: Reading): boolean {
   return JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
 }
