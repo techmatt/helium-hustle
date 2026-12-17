@@ -2,9 +2,11 @@
 // line, `if`, `else` and `while` bodies indented, two spaces a level, `#` notes), which is also its copy and paste import and
 // export. The engine parses the text (`parse_program_text`) and writes it
 // (`program_text`); this file never parses. The draft re-parses as it is typed, with each
-// line's status in the gutter, and is saved (`set_program`) only on Apply or on leaving
+// line's status in the gutter, and is saved (`set_program`) on Apply or on leaving
 // (closing, Esc, a nav tile, another program's tab, the page closing), so a half-typed
-// line never runs. (328) Header lines first (`RESERVE = 3000`) carry the program variables
+// line never runs. (391) Paused, it applies itself once typing stops (`AUTO_APPLY_MS`; the
+// button reads "Applied"); running, also on any game-speed change the player makes (a speed
+// button or key, pause or resume; `onPlayerSpeed`), never on a program's `set game speed`. (328) Header lines first (`RESERVE = 3000`) carry the program variables
 // its lines name: Apply sets each one's initial value (`set_variable`) before the lines.
 // (387) The text is drawn in colors by kind: a colored copy under the clear text area.
 
@@ -12,7 +14,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { engine, type Entry, type ParsedText, type ProgramView, type View } from '../engine';
 import { slotLetter } from '../format';
-import { act, parseProgramText, setNotice, store, type Store } from '../store';
+import { act, onPlayerSpeed, parseProgramText, setNotice, store, type Store } from '../store';
 import { DOT_TITLE, ELSE_TITLE, GutterMark, entryStatus, flaggedStatus, noteStatus, type LineStatus } from './Gutter';
 import { InstructionPanel } from './Instructions';
 import { indentText, insertLine, matchOrigins } from './programEdit';
@@ -26,6 +28,8 @@ const PARSE_DEBOUNCE_MS = 80;
 /** Re-parse an untouched draft at most this often as the game plays (what is unlocked
  * this run can change). */
 const REPARSE_MS = 1000;
+/** (391) Paused, a draft applies itself this long after the last keystroke. */
+const AUTO_APPLY_MS = 300;
 
 /** Drafts a leave couldn't save (the engine or the clock refused: too many lines, the run
  * just ended), by program: the next open starts from it, so leaving never loses the text. */
@@ -52,6 +56,14 @@ function textOf(entries: Entry[]): string {
 function changedHeaders(r: ParsedText, baseText: string): [string, string][] {
   const was = new Map(parse(baseText).result?.variables ?? []);
   return r.variables.filter(([n, x]) => was.get(n) !== x && store.view.variables.find((t) => t.name === n)?.initial !== x);
+}
+
+/** (391) A changed header the auto-apply leaves for Apply: a variable not in the table that
+ * no line of the draft names yet (the player may still be typing it, or the line using it). */
+function headerWaiting(r: ParsedText, text: string, baseText: string): boolean {
+  const lines = text.split('\n').filter((_, k) => r.lines[k]?.entry != null);
+  const named = (n: string) => lines.some((l) => new RegExp(`\\b${n}\\b`).test(l));
+  return changedHeaders(r, baseText).some(([n]) => !store.view.variables.some((t) => t.name === n) && !named(n));
 }
 
 /** What the draft was last synced to: the program's lines (JSON) and their text. */
@@ -198,7 +210,11 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     };
   }, []);
 
-  const apply = () => {
+  // Reads the latest draft: the auto-apply timer and the speed hook call it after a redraw.
+  // `auto` (391, the paused timer): the typed text stays whenever the engine holds its lines,
+  // its header lines as typed, so a pause in typing never rewrites the text under the caret.
+  const apply = (auto = false) => {
+    const { draft, base, parsed } = latest.current;
     const r = applyDraft(program, draft, base.text);
     if ('error' in r) {
       setApplyError(r.error);
@@ -213,10 +229,57 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
       parsed?.text === draft &&
       parsed.result &&
       JSON.stringify(parsed.result.entries) === json &&
-      JSON.stringify(parsed.result.variables) === JSON.stringify(parse(engineText).result?.variables ?? []);
-    const text = same ? draft : engineText;    setBase({ entries: json, text });
+      (auto || JSON.stringify(parsed.result.variables) === JSON.stringify(parse(engineText).result?.variables ?? []));
+    const text = same ? draft : engineText;
+    const next = { entries: json, text };
+    latest.current.base = next;
+    setBase(next);
     if (text !== draft) setDraft(text);
   };
+  const applyRef = useRef(apply);
+  applyRef.current = apply;
+
+  // 391: paused, typing applies itself once it stops; a program's own pause does not
+  // apply a draft typed while running (only typing starts the timer). `heldOver`: the
+  // draft has an edit the timer won't take (typed while running, or a header waiting for a
+  // line to name its variable), so Apply is offered even while paused.
+  const paused = s.speed === 0;
+  const pausedNow = useRef(paused);
+  pausedNow.current = paused;
+  const [heldOver, setHeldOver] = useState(false);
+  useEffect(() => {
+    setHeldOver(!pausedNow.current && draft !== latest.current.base.text);
+    if (!pausedNow.current) return;
+    const fire = () => {
+      const l = latest.current;
+      if (!pausedNow.current || !edited(l.draft, l.base, l.parsed)) return;
+      // Wait for the draft's own parse, so the text is kept as typed.
+      if (l.parsed?.text !== l.draft) {
+        t = window.setTimeout(fire, PARSE_DEBOUNCE_MS);
+        return;
+      }
+      // A new variable's header no line names yet would set a half-typed name: it waits.
+      if (l.parsed.result && headerWaiting(l.parsed.result, l.draft, l.base.text)) {
+        setHeldOver(true);
+        return;
+      }
+      applyRef.current(true);
+    };
+    let t = window.setTimeout(fire, AUTO_APPLY_MS);
+    return () => window.clearTimeout(t);
+  }, [draft]);
+
+  // 391: any game-speed change the player makes applies the draft first (its parse brought
+  // up to date: a click just after a keystroke keeps the text as typed).
+  useEffect(
+    () =>
+      onPlayerSpeed(() => {
+        const l = latest.current;
+        if (l.parsed?.text !== l.draft) l.parsed = parse(l.draft);
+        if (edited(l.draft, l.base, l.parsed)) applyRef.current();
+      }),
+    [],
+  );
 
   const noteCursor = () => {
     const a = area.current;
@@ -265,6 +328,8 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   const red = result?.lines.filter((l) => l.status === 'red').length ?? 0;
   const amber = result?.lines.filter((l) => l.status === 'amber').length ?? 0;
   const outside = currentJson !== base.entries && dirty;
+  // 391: paused, the button only reads "Applied" (an auto-apply that failed offers it again).
+  const autoApplied = paused && !applyError && !outside && !(dirty && heldOver);
   // 387: the colors, cut from the draft as typed (the engine's words, by look); a line the
   // last parse left red stays plain.
   const tokens = useMemo(() => {
@@ -284,11 +349,17 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
           type="button"
           class="te-apply"
           data-testid="text-editor-apply"
-          disabled={!dirty}
-          {...tip(dirty ? 'Save the text as this program (leaving the view saves too)' : 'Nothing changed')}
-          onClick={apply}
+          disabled={autoApplied || !dirty}
+          {...tip(
+            autoApplied
+              ? 'Paused: edits apply as you type'
+              : dirty
+                ? 'Save the text as this program (leaving the view or changing the game speed saves too)'
+                : 'Nothing changed',
+          )}
+          onClick={() => apply()}
         >
-          Apply
+          {autoApplied ? 'Applied' : 'Apply'}
         </button>
       </div>
       <p class="te-status" data-testid="text-editor-status">
@@ -306,7 +377,9 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
               {outside
                 ? 'The program changed outside the editor: Apply replaces it with this text.'
                 : dirty
-                  ? 'Unsaved: Apply, or leave the view, to save.'
+                  ? autoApplied
+                    ? 'Applying when you stop typing.'
+                    : 'Unsaved: Apply, change the game speed, or leave the view, to save.'
                   : 'Saved.'}
             </span>
           </>

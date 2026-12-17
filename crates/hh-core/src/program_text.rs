@@ -1529,7 +1529,9 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     let setups = targets(Verb::LoadTalents)
         .into_iter()
         .map(|(id, _)| {
-            (id.clone(), act(Verb::LoadTalents, Some(&id), None, None), Some(format!("cortex_setup:{id}")), true)
+            // 391: the empty library's placeholder has no setup card.
+            let card = (id != programs::NO_SAVED_TALENTS).then(|| format!("cortex_setup:{id}"));
+            (id.clone(), act(Verb::LoadTalents, Some(&id), None, None), card, true)
         })
         .collect();
     let library = targets(Verb::LoadProgram)

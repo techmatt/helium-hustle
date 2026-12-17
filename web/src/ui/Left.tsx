@@ -5,7 +5,7 @@ import { Fragment, type ComponentChildren } from 'preact';
 import type { CortexView } from '../engine';
 import { speedsOffered } from '../clock';
 import { boredomAmount, boredomRate, capitalize, held, num, perDay, signed } from '../format';
-import { fastSpeeds, navHasNews, seen, setSpeed, type Store } from '../store';
+import { fastSpeeds, navHasNews, playerSetSpeed, seen, type Store } from '../store';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Breakdown, RateCell, Section, isCapped, modText, navShown, risingIsBad } from './common';
 import { AdversaryTracker } from './adversaries';
@@ -107,7 +107,7 @@ export function Left({
               data-speed={sp}
               aria-pressed={s.speed === sp}
               {...buttonTip(sp === 0 ? 'Pause (space)' : `${sp} days per second`)}
-              onClick={() => setSpeed(sp)}
+              onClick={() => playerSetSpeed(sp)}
             >
               {sp === 0 ? '❚❚' : `${sp}x`}
             </button>

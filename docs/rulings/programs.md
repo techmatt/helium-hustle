@@ -7,7 +7,7 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
 
 - **One flat program template (2026-11-20).** Every line is `<verb> <target> [amount]`: the
   target slot is typed by the verb, the amount `N`, `up to N` or `all`. No labels or
-  jumps (variables: Matt, Dec 10, 328, [programs-editor.md](programs-editor.md)); a new capability is a new verb or reading, never new grammar (`else`,
+  jumps (variables: Matt, Dec 10, 328, [programs-panels.md](programs-panels.md)); a new capability is a new verb or reading, never new grammar (`else`,
   below, `%` in conditions, 293, and `while` with nested blocks, 311, are Matt's additions); per-target
   commands (Fund X, Overclock X) are one verb with a target. **Promote and Buy are each one
   parameterized command (Matt, Dec 13; 351, amendment #13174):** one card with a resource

@@ -789,8 +789,9 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
   return (
     <span class="line-logic" data-verb={e.verb}>
       <select aria-label="Verb" value={e.verb} onChange={(ev) => set({ ...newAct(v, ev.currentTarget.value as Verb), ...(e.depth ? { depth: e.depth } : {}) })}>
-        {/* A verb with nothing to name yet (Load with an empty library, Fund with no
-            open project) would make a line the engine refuses: offered, not pickable. */}
+        {/* A verb with nothing to name yet (Fund with no open project) would make a line the
+            engine refuses: offered, not pickable. (391: Load with an empty library names its
+            placeholder, so it is pickable.) */}
         {verbs.map((x) => {
           const none = !!x.targets && x.targets.length === 0 && !x.target_all && x.verb !== e.verb;
           return (

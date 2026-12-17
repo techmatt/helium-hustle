@@ -2,7 +2,7 @@
 
 The Programs view's panel for program variables (328). Rules:
 [rules/programs-variables.md](../rules/programs-variables.md); ruling:
-[rulings/programs-editor.md](../rulings/programs-editor.md), *Variables*.
+[rulings/programs-panels.md](../rulings/programs-panels.md), *Variables*.
 
 ## Where and when
 

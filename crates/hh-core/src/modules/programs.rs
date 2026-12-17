@@ -25,6 +25,17 @@ pub mod variables;
 /// The research verb's target that buys the cheapest research on sale (290, `research
 /// cheapest`; opened by Process Telemetry).
 pub const CHEAPEST: &str = "cheapest";
+/// (391) The name dropdowns' one entry while the program library is empty: a `load` line
+/// left on it does nothing and is done.
+pub const NO_SAVED_PROGRAMS: &str = "<no saved programs>";
+/// (391) The same for `load talents` while the Talents library is empty.
+pub const NO_SAVED_TALENTS: &str = "<no saved talents>";
+
+/// (391) `target` is the empty library's placeholder `name` and names no saved entry
+/// (`named`: the library's lookup).
+pub fn empty_library_line(target: Option<&str>, name: &str, named: Option<u32>) -> bool {
+    named.is_none() && target.is_some_and(|t| t.trim() == name)
+}
 
 /// (359) The speeds `set game speed` takes, 0 being `pause`: the speed buttons' (web
 /// `speeds.ts`, `SPEEDS`; Matt, docs/rulings/game.md, *Speed*).

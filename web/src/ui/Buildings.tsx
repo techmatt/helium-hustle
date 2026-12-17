@@ -118,7 +118,10 @@ export function Buildings({ s }: { s: Store }) {
       >
         <ResChip v={v} id="land" size={16} />
         <strong>Land</strong>
-        <span class="muted">{num(land?.amount ?? '0')} free</span>
+        {/* A14905: free land, and land owned in all (free plus built on, the view's `land_owned`). */}
+        <span class="muted" data-testid="land-counts">
+          {num(land?.amount ?? '0')} free · {num(v.land_owned)} owned
+        </span>
         <span class="land-offer">
           +{num(v.land_per_purchase)} land for {num(v.land_price)} credits
         </span>

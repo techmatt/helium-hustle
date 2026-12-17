@@ -36,7 +36,8 @@
 //   4. The theme: light by default; the Options and debug toggles switch it with no
 //      element moving, and a reload keeps it.
 //   7. (Run before 5.) The program text editor, from scenario everything: a pasted
-//      program with a red (junk) and an amber (locked) line, Apply, green and gray dots
+//      program with a red (junk) and an amber (locked) line, applied by itself while paused
+//      (391; running, by a 3x click), green and gray dots
 //      and an if's fired count; the block editor keeps every line (unparsed and locked
 //      rows); the text round-trips; a tab switch saves; a loadout of it loads in the
 //      next run (Act 2's first, as in 6) with every line. Shot text-editor.png.
@@ -710,7 +711,8 @@ async function programLogic(grant) {
 
 /** Section 7, from scenario everything (cheats on): the program text editor. L4's Program A
  * (experiments/results/063_program_text_editor) pasted with a junk line (red, its reason)
- * and a locked building (amber); Apply; days run (green and gray dots, an if's fired
+ * and a locked building (amber); applied by itself while paused, by a 3x click while
+ * running (391); days run (green and gray dots, an if's fired
  * count); the block editor keeps every line, the unparsed and locked ones marked; the
  * text round-trips; another tab's paste saves on switching back; a loadout saved with
  * those lines loads after a retirement with all of them, the locked one shown locked.
@@ -752,10 +754,11 @@ async function textEditor() {
   check(g0.filter((l) => l.status === 'red' || l.status === 'amber').length === 2 && lineOf(g0, "# 060's L4, Program 1: build, and seat processors as Data Centers add them")?.status === 'note',
     `only those two flagged, the # line a note: ${g0.map((l) => l.status).join(' ')}`);
   check(/1 line unparsed, 1 locked/.test(await evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`)), 'the status line counts them');
-  check(await enabled('[data-testid="text-editor-apply"]'), 'Apply is on for a changed draft');
-  await click('[data-testid="text-editor-apply"]');
-  await sleep(200);
-  await checkAct(!(await enabled('[data-testid="text-editor-apply"]')), 'and off once applied');
+  // 391: paused, the draft applies itself once typing stops; the button reads "Applied".
+  const applyButton = () => evaluate(`document.querySelector('[data-testid="text-editor-apply"]').textContent`);
+  await sleep(300);
+  await checkAct(!(await enabled('[data-testid="text-editor-apply"]')) && (await applyButton()) === 'Applied', 'paused, the draft applies itself; the button reads Applied');
+  check(/Saved/.test(await evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`)), 'and the status says Saved');
   const applied = await area();
   // Days run: the gutter lights by each line's outcome, and an if counts its days true.
   await speed(10);
@@ -768,6 +771,21 @@ async function textEditor() {
     `if lines show their fired count: ${fired.map((l) => `${l.text.slice(0, 24)}: ${l.fired}`).join('; ')}`);
   check(lineOf(g1, 'frobnicate 3')?.status === 'red' && lineOf(g1, 'build fuel cell array')?.status === 'amber', 'red and amber stay flagged after the days');
   check((await area()) === applied, 'the draft and caret text survive the redraws');
+  // 391: running, an edit waits for Apply or a game-speed change the player makes (3x here).
+  const programLines = () => evaluate(`document.querySelectorAll('.te-gutter [data-line-status]').length`);
+  await speed(1);
+  await paste(`${applied}\n2x idle`);
+  await sleep(400);
+  const waiting = await evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`);
+  check((await enabled('[data-testid="text-editor-apply"]')) && (await applyButton()) === 'Apply' && /Unsaved/.test(waiting), `running, the edit waits: ${waiting}`);
+  await speed(3);
+  await sleep(200);
+  const after3x = await evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`);
+  check(!(await enabled('[data-testid="text-editor-apply"]')) && /Saved/.test(after3x), `clicking 3x applies it: ${after3x}`);
+  await paste(applied);
+  await speed(0);
+  await sleep(200);
+  check(/Saved/.test(await evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`)) && (await programLines()) > 0, 'pausing applies the restored text');
   await shot('text-editor');
   await click('[data-takeover-close="programs"]');
   await sleep(100);
@@ -807,8 +825,10 @@ async function textEditor() {
   await paste(tooMany);
   const g2 = await gutter();
   const over = g2.filter((l) => l.status === 'red');
-  check(over.length === 2 && over.every((l) => /at most 128 lines/.test(l.note)) && /2 lines unparsed/.test(await evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`)),
-    `130 lines: the 2 past the limit are red, "${over[0]?.note}"`);
+  // 391: paused, the paste auto-applies and is refused: the status says so, Apply offered again.
+  await sleep(200);
+  check(over.length === 2 && over.every((l) => /at most 128 lines/.test(l.note)) && /^Not applied/.test(await evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`)) && (await enabled('[data-testid="text-editor-apply"]')),
+    `130 lines: the 2 past the limit are red, "${over[0]?.note}"; the auto-apply refused, Apply offered`);
   await click('[data-testid="text-editor-apply"]');
   await sleep(200);
   const refused = await evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`);

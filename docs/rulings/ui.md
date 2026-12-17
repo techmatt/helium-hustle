@@ -112,7 +112,10 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   so the layout only grows in a run (selling never re-merges) and a new run starts packed;
   display memory only, rebuilt after a reload (default). A row split off (by an unlock, or a
   narrower window) fades in; a fold holds while rows re-pack. Short header bars; cards keep
-  their own height in a row.
+  their own height in a row. **The Land banner** atop the view shows free land and land
+  owned in all, "Land 12 free · 45 owned" (Matt, Dec 17; 391), owned being
+  `economy::land_owned` (free plus land under bought copies; `buy land up to N`'s and ATLAS's
+  count).
 - **Launch Pads short of propellant (Matt, 2026-11-28; 140).** While any pad is full but
   can't launch for lack of propellant, the Launch Pad building card turns yellow and the
   Launch Pads nav tile shows a yellow dot, both with the hover "N pads full, need propellant

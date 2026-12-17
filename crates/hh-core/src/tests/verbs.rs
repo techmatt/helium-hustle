@@ -382,3 +382,48 @@ fn a_quoted_load_line_loads_a_saved_program_named_with_a_comma() {
     assert_eq!(run_one(&r, &mut g, Entry::new(op)), O::Ran);
     assert_eq!(g.run.programs[2].entries, vec![Entry::command("idle", 2)]);
 }
+
+/// (391) With an empty library, `load` and `load talents` are still offered, naming the
+/// library's placeholder; a line left on it does nothing and is done, inside `until done:`
+/// too; once a program is saved the placeholder goes.
+#[test]
+fn an_empty_library_offers_its_placeholder_and_a_line_on_it_is_done() {
+    use crate::program_text::{instructions, op_text, parse_op};
+    use crate::state::Op;
+    let r = rules();
+    let mut g = game(&r);
+    g.career.flags.insert(crate::modules::cortex::UNLOCK_FLAG.into());
+    assert!(g.career.library.is_empty() && g.career.talents.is_empty());
+    let targets = |g: &GameState, verb: Verb| -> Vec<String> {
+        let v = r.view(g);
+        let x = v.verbs.iter().find(|x| x.verb == verb).expect("offered");
+        x.targets.as_ref().unwrap().iter().map(|c| c.value.clone()).collect()
+    };
+    assert_eq!(targets(&g, Verb::LoadProgram), [programs::NO_SAVED_PROGRAMS]);
+    assert_eq!(targets(&g, Verb::LoadTalents), [programs::NO_SAVED_TALENTS]);
+    let groups = instructions(&r, &g, "", 0);
+    let meta = groups.iter().find(|x| x.name == "Metaprogramming").expect("meta");
+    let text = |label: &str| meta.items.iter().find(|i| i.label == label).map(|i| i.text.clone());
+    assert_eq!(text("load talents \"<setup>\"").as_deref(), Some("load talents \"<no saved talents>\""));
+    assert_eq!(text("load \"<program>\" into <tab>").as_deref(), Some("load \"<no saved programs>\" into A"));
+    // The line reads back as itself and does nothing, done.
+    let load = act(Verb::LoadProgram, Some(programs::NO_SAVED_PROGRAMS), Some(2), None);
+    let talents = act(Verb::LoadTalents, Some(programs::NO_SAVED_TALENTS), None, None);
+    for e in [&load, &talents] {
+        assert_eq!(parse_op(&op_text(&e.op)), Ok(e.op.clone()));
+    }
+    assert_eq!(run_one(&r, &mut g, load.clone()), O::Done);
+    assert_eq!(run_one(&r, &mut g, talents.clone()), O::Done);
+    let own_tab = act(Verb::LoadProgram, Some(programs::NO_SAVED_PROGRAMS), Some(0), None);
+    assert_eq!(run_one(&r, &mut g, own_tab), O::Done);
+    assert!(g.run.programs[2].entries.is_empty());
+    // Inside `until done:` the block is done at its first pass: the line after it runs.
+    let block = vec![Entry::new(Op::UntilDone {}), load.indent(), talents.indent(), Entry::command("idle", 1)];
+    put(&r, &mut g, block).unwrap();
+    r.advance(&mut g, 4);
+    assert_eq!(outcomes(&g)[3], Some(O::Ran), "{:?}", outcomes(&g));
+    // A saved program replaces the placeholder in the list.
+    put(&r, &mut g, vec![Entry::command("idle", 2)]).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Idle".into() }).unwrap();
+    assert_eq!(targets(&g, Verb::LoadProgram), ["Idle"]);
+}

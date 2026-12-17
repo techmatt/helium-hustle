@@ -3,7 +3,7 @@
 Split from [programs.md](programs.md) (lines, steps, blocks, actions); 328, Matt's Dec 10
 design. The text forms are in [programs-text.md](programs-text.md); the panel is
 [../ui/programs-variables.md](../ui/programs-variables.md); the ruling is
-[../rulings/programs-editor.md](../rulings/programs-editor.md), *Variables*.
+[../rulings/programs-panels.md](../rulings/programs-panels.md), *Variables*.
 
 A program variable is a named number that all `program_count` tabs share. One program can
 set a variable that the others read, so a "director" tab can steer the rest. There are no

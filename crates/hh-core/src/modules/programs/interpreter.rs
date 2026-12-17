@@ -603,7 +603,12 @@ fn act(
         }
         // 360: a saved talent setup by name; refused before the Cortex opens.
         Verb::LoadTalents => {
-            let Some(at) = crate::modules::cortex::setup_named(g, target) else {
+            let named = crate::modules::cortex::setup_named(g, target);
+            // 391: left on the empty library's placeholder: nothing to do, done.
+            if empty_library_line(target, NO_SAVED_TALENTS, named) {
+                return LineOutcome::Done;
+            }
+            let Some(at) = named else {
                 return LineOutcome::Failed;
             };
             if crate::modules::cortex::following(g, at) {
@@ -638,6 +643,8 @@ fn act(
             ok(crate::modules::research::buy(r, g, item))
         }
         Verb::LoadProgram => match (loadout_named(g, target), tab) {
+            // 391: left on the empty library's placeholder: nothing to do, done.
+            (None, _) if empty_library_line(target, NO_SAVED_PROGRAMS, None) => LineOutcome::Done,
             (Some(at), Some(t)) if holds_loadout(g, at, t) => LineOutcome::Done,
             (Some(at), Some(t)) => ok(load_loadout(r, g, at, t)),
             _ => LineOutcome::Failed,
@@ -959,7 +966,12 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
             Op::BuyLand { .. } => (buy_land(r, g, &short), next),
             Op::Act { verb: Verb::LoadProgram, target, tab: Some(t), .. }
                 if *t as usize == i
-                    && !loadout_named(g, target.as_deref()).is_some_and(|at| holds_loadout(g, at, *t)) =>
+                    && !loadout_named(g, target.as_deref()).is_some_and(|at| holds_loadout(g, at, *t))
+                    && !empty_library_line(
+                        target.as_deref(),
+                        NO_SAVED_PROGRAMS,
+                        loadout_named(g, target.as_deref()),
+                    ) =>
             {
                 // Loading into its own tab: the new lines start at the top
                 // (their first runs at the next step). Already holding them: done, below.

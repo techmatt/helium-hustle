@@ -10,7 +10,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { boredomRate, calendarDateText, dateText, held } from '../format';
-import { shownCalendarDay, store, togglePause, type Store } from '../store';
+import { playerTogglePause, shownCalendarDay, store, type Store } from '../store';
 import { BoredomBar, PanelLine, RateCell } from './common';
 import { Chip } from './icons';
 import { battleNow } from './SpaceView';
@@ -133,7 +133,7 @@ function PauseButton({ s }: { s: Store }) {
       id="takeover-pause"
       aria-pressed={paused}
       {...tip(paused ? 'Resume (space)' : 'Pause (space)')}
-      onClick={togglePause}
+      onClick={playerTogglePause}
     >
       {paused ? '▶ Resume' : `❚❚ Pause (${s.speed}x)`}
     </button>

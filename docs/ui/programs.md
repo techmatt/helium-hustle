@@ -23,7 +23,8 @@ group never split between them.
   `research <research>`, `research cheapest`,
   `fund <project> [N | all]`, `load "<program>" into <tab>`,
   `assign spare processors <tab> <N | all>`, `load talents "<setup>"` (360: once the Cortex
-  is open and a setup saved), `set game speed <speed | pause>` (its
+  is open), both listed with an empty library too (391: naming its one dropdown entry,
+  `<no saved programs>` / `<no saved talents>`), `set game speed <speed | pause>` (its
   choices the speeds the player has), `retire`, `if <reading> <comparison> N`,
   `while <reading> <comparison> N` (360: no "[and | or …]"), `else` (only where it fits at the caret),
   `#`. Commands stay concrete, one entry each (a short fixed list).

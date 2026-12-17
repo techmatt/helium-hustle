@@ -1273,6 +1273,28 @@ export function togglePause(): void {
   setSpeed(store.speed === 0 ? resumeSpeed : 0);
 }
 
+/** (391) Called before every game-speed change the player makes (a speed button or key, a
+ * pause or resume), never for a program's `set game speed` or the game's own: the Text
+ * editor applies its draft then. */
+const playerSpeedHooks = new Set<() => void>();
+
+export function onPlayerSpeed(f: () => void): () => void {
+  playerSpeedHooks.add(f);
+  return () => playerSpeedHooks.delete(f);
+}
+
+/** The player picked speed `want` (a speed button or key). */
+export function playerSetSpeed(want: Speed): void {
+  for (const f of [...playerSpeedHooks]) f();
+  setSpeed(want);
+}
+
+/** The player paused or resumed (the space key, a Pause button). */
+export function playerTogglePause(): void {
+  for (const f of [...playerSpeedHooks]) f();
+  togglePause();
+}
+
 /** No run summary open, nor its backdrop. */
 function clearSummary(): void {
   store.summary = null;

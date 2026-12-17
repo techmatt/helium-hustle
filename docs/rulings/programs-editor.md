@@ -3,6 +3,8 @@
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Split from [programs.md](programs.md) (293): the Programs view and its editors, the gutter,
 the instructions panel and the program tabs. The language itself: [programs.md](programs.md).
+Variables and the right column (Variables, Library, All instructions):
+[programs-panels.md](programs-panels.md) (split in 391).
 
 - **Programs view (2026-11-23, replaces the Text editor's button and title).** A
   **Programs** nav tile opens a full-width takeover titled "Programs" on the active
@@ -12,7 +14,7 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   builds in Blocks). The view remembers the last mode; a new player starts in Blocks.
   Blocks is the block editor, controls minimal (add, drag, indent, delete, number fields).
   *Defaults (071):* the mode is a browser preference (localStorage), not game state; Blocks
-  edits apply at once (as the right column), Text on Apply or leaving; a Blocks row is
+  edits apply at once (as the right column), Text as *Text mode* says; a Blocks row is
   selected by a click; a note's text is a field; a panel `if` or `while` goes below the
   selected row at its indent (311; before, after the row's whole block), so it never takes
   lines below into its body.
@@ -22,6 +24,14 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   inside it selects text without dragging the row.
 - **Text mode (2026-11-22).** The block view's words, `#` notes kept, aliases fine; red
   and amber lines kept; saved on Apply or leaving; copy/paste is import/export.
+  **Auto-apply (Matt, Dec 17; 391).** Paused, edits apply on their own about 300 ms after
+  typing stops (Apply's own apply, red lines kept), the button disabled reading "Applied".
+  Running, they wait for Apply, leaving Text mode or any game-speed change the player makes
+  (a speed button or key, pause or resume included); a program's `set game speed` never
+  applies the draft. *Defaults (391):* a failed auto-apply shows "Not applied" and offers
+  Apply again; a program's own pause doesn't apply a draft typed while running (only typing
+  starts the timer), Apply offered for it; a header for a new variable no line names yet
+  waits for Apply (no half-typed variable is made); an auto-apply keeps the text as typed.
   *Defaults (063):* blanks dropped. **Colors** (Matt, Dec 16, 387): control flow, verbs,
   named things (a resource its own), numbers, variables, comments; a red line plain; All
   instructions alike, as the legend.
@@ -70,6 +80,11 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   once Bootstrap is built and a timeline runs, `focus`, `pick` and `send science`; their
   hovers are the Mass Driver's card and small text cards (the track, the row and whether reached or picked,
   the funnel). *(360)* `load talents` is a Metaprogramming line, no Bootstrap needed.
+  **Load with an empty library (Matt, Dec 17; 391):** `load <program> into <tab>` and
+  `load talents` are listed (here and in Blocks' pickers) whenever their feature is open
+  (unlock gates unchanged), even with nothing saved; then the name dropdown holds one entry,
+  "<no saved programs>" / "<no saved talents>", and a line left on it does nothing and is
+  done (never stalls `until done`).
 - **Pickers list everything unlocked this career (Matt, Dec 15; 376).** Goal: design
   programs before things are available right now. Every option list in the editor (Blocks'
   dropdowns for build, run, research, fund, buy, set pads, focus, pick and the like, and the
@@ -127,40 +142,3 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   **Logic waits for Programming (Matt, Dec 12, #13081):** until Programming opens the view,
   Build is the only non-command line a player can add, and Conditional Logic opens only with
   Programming, so `if` is never bought before the view that adds it.
-- **Variables (Matt, Dec 10; 328).** Named numbers make programs readable and let one program
-  steer the others (a director tab sets high-level parameters; the other tabs react). Kept
-  simple: names in capitals (digits and underscores too); one table shared by all five tabs;
-  a variable stands anywhere a number goes; `SET X = <number | reading>`, `SET X = X + N`,
-  `SET X = X - N`, no general expressions. Initial values are a loadout-level setting: a
-  **Variables** panel in the Programs view (352: atop its right column) lists each variable's name, editable
-  initial value and live current value; every run starts from the initial values. Text shows
-  them as header lines (`RESERVE = 3000`), and copy/paste carries them; Blocks may show
-  variable lines read-only. Saves carry the table; older saves load with none. A line naming
-  an unknown variable is red. Unlock: the Fringe Institute's first completion opens
-  variables for the career (as Conditional Logic opens `if`); always open with Cheats. The
-  sim's program readers understand them and loadout searches tune them as axes.
-  *Defaults (328, staging questions unanswered):* the table is one per career, kept across
-  retirements and timelines like the library; a saved program carries the values of the
-  variables it names, and loading it adds the ones the table lacks without overwriting any;
-  a variable may be a command's repeat count (`BATCH x sell cloud compute`), along with
-  conditions, verb amounts and `build up to`; the unlock is a career flag, so it carries
-  into a super timeline; Blocks shows a line naming a variable read-only (edited in Text),
-  except an `if` or `while`, whose reading list, value and `%` boxes take the variables (Matt,
-  Dec 12); a program's mid-run `load` verb still leaves the fixed program challenge alone.
-  *Defaults (328, executor's picks):* a name is at least two characters (one capital is a
-  program tab) and never a game name (`AEGIS`); editing an initial value sets the current
-  value too; a `SET` from a reading that reads nothing fails and leaves the variable; a
-  count or `up to` from a variable at 0 or less is done; the panel shows once variables are
-  open or while any exist, and adds, edits and removes them (a removal refused while a line
-  names it); `set_variable` and `remove_variable` after day 0 break the fixed program
-  challenge as an edit does.
-- **The right column (Matt, Dec 13; 352).** The Programs view's right column is, top to
-  bottom, **Variables**, **Library**, **All instructions**; the main area holds only the
-  program. Variables is a compact table (name, start as a number-width input, current value
-  as plain text, ×; an add row at the bottom) scrolling on its own past about 6 rows. The
-  Library is a list: the "Save Program X as [name] Save" box on top, then each saved
-  program as a row with its line count, Load and a "…" menu (Overwrite, Startup, Rename,
-  Delete); the startup program's row shows it. Variables and Library fold, their headers
-  showing a count ("Variables 7", "Library 3"; 360: no cap); All instructions fills the rest.
-  *Defaults (352):* the "…" menu opens as a strip under its row (no popover the list would
-  clip); whether each panel is folded is a browser preference, open by default.

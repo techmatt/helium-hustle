@@ -492,6 +492,10 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
             saved.push(Choice::new(l.name.clone(), l.name.clone()));
         }
     }
+    // 391: an empty library offers its placeholder, so `load` is listed (a line on it is done).
+    if saved.is_empty() {
+        saved.push(Choice::new(programs::NO_SAVED_PROGRAMS, programs::NO_SAVED_PROGRAMS));
+    }
     // Projects open to funding now (unlocked, not completed); 376: and those open earlier
     // this career, greyed.
     let open: Vec<Choice> = crate::content::content()
@@ -575,6 +579,10 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
             if !setups.iter().any(|c| c.value == t.name) {
                 setups.push(Choice::new(t.name.clone(), t.name.clone()));
             }
+        }
+        // 391: as `load`'s, an empty Talents library's placeholder.
+        if setups.is_empty() {
+            setups.push(Choice::new(programs::NO_SAVED_TALENTS, programs::NO_SAVED_TALENTS));
         }
         out.push(v(Verb::LoadTalents, "Load talents", Some(setups), false, false, "none"));
     }

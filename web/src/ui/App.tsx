@@ -14,9 +14,9 @@ import {
   noteOpened,
   setAfterStory,
   setNotice,
-  setSpeed,
+  playerSetSpeed,
+  playerTogglePause,
   shownCalendarDay,
-  togglePause,
   useStore,
   waveBattleDone,
   type Store,
@@ -97,8 +97,8 @@ export function App() {
       if (e.key === ' ') {
         e.preventDefault();
         // A held space repeats: one press, one toggle.
-        if (!e.repeat) togglePause();
-      } else if (KEY_SPEEDS[e.key]) setSpeed(KEY_SPEEDS[e.key]);
+        if (!e.repeat) playerTogglePause();
+      } else if (KEY_SPEEDS[e.key]) playerSetSpeed(KEY_SPEEDS[e.key]);
     };
     window.addEventListener('keydown', onKey);
     // The second click of a double-click on a modal's last button lands on whatever was
