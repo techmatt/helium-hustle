@@ -8,13 +8,14 @@
 // client also keeps it in browser storage, so it carries across new games and loaded saves
 // (store.ts, `LIBRARY_KEY`). Once Bootstrap is built (293), one saved program may be marked
 // the startup program: it loads into Program A at every run's start, and its row says so.
-// Every change is an engine action; the engine checks names and slots. A saved program's
+// Every change is an engine action; the engine checks names and slots. Saving under a name
+// the library holds replaces that program in place (389), noticed "Replaced <name>". A saved program's
 // preview card shows on its name only (`loadoutHelp`), titled with that name.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { View } from '../engine';
 import { slotLetter } from '../format';
-import { act } from '../store';
+import { act, setNotice, store } from '../store';
 import { PanelLine } from './common';
 import { loadoutHelp, tip } from './helpText';
 import { FoldHead, useFold } from './SidePanel';
@@ -45,7 +46,14 @@ export function Library({ v, program }: { v: View; program: number }) {
   const empty = (v.programs[program]?.entries.length ?? 0) === 0;
   const okName = name.trim().length > 0;
   const letter = slotLetter(program);
-  const save = (slot: number | null) => act({ type: 'save_loadout', program, slot, name: slot === null ? name : (lib[slot]?.name ?? name) });
+  const save = (slot: number | null) => {
+    const as = slot === null ? name.trim() : (lib[slot]?.name ?? name);
+    if (!act({ type: 'save_loadout', program, slot, name: as })) return;
+    // 389: a new save under a name already held replaced that program in place (the
+    // engine's call; the list not growing shows it).
+    const grew = store.view.library.length > lib.length;
+    setNotice(slot !== null ? `Saved Program ${letter} over ${as}` : grew ? `Saved Program ${letter} as ${as}` : `Replaced ${as}`);
+  };
   // A menu item acts, then the menu closes.
   const pick = (f: () => void) => () => {
     setMenu(null);

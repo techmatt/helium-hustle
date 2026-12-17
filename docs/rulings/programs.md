@@ -111,6 +111,11 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   retirement; loading is how they come back. **No cap (Matt, Dec 14; 360):** programs (and
   talent setups) save without limit, the list scrolling. *Defaults (035):* a display-name
   length (`loadout_name_max`), loading leaves processors as assigned; the buttons are open from run 1.
+- **Saving under a held name overwrites (Matt, Dec 17; 389).** In the program library and
+  the Talents library ([cortex.md](cortex.md)) alike, saving under a name already in that
+  library replaces that entry in place (its position kept), no duplicate; the notice says
+  "Replaced <name>" instead of "Saved", no confirm dialog. Duplicate names already held stay
+  until deleted; a save under that name replaces the first one listed.
 - **Programs persist (2026-11-22).** A player's programs carry over across runs (a saved
   library); built as the loadout library (*Program loadouts*, above).
 - **"Add to Program" (2026-11-22)**, not "Add to Program 1": the active program is implied.

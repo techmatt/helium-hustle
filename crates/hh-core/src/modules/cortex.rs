@@ -953,6 +953,8 @@ pub fn save_setup(r: &Rules, g: &mut GameState, slot: Option<u32>, name: &str) -
     open_check(g)?;
     let name = setup_name(r, name)?;
     let setup = saved_setup(g);
+    // 389: a new save under a name the library holds replaces the first setup of that name.
+    let slot = slot.or_else(|| setup_named(g, Some(&name)));
     match slot {
         None => g.career.talents.push(TalentSetup { name, setup }),
         Some(i) => *saved_mut(g, i)? = TalentSetup { name, setup },

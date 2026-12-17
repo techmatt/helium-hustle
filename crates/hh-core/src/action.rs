@@ -58,7 +58,7 @@ pub enum Action {
         processors: u32,
     },
     /// Save a program's lines to the loadout library: a new slot (`slot`
-    /// null) or over slot `slot`.
+    /// null; 389: over the first loadout already of that name, if any) or over slot `slot`.
     SaveLoadout {
         program: u32,
         slot: Option<u32>,
@@ -175,7 +175,8 @@ pub enum Action {
     /// nothing works or pays until then (`cortex::open_draft`). Nothing if one is open.
     CortexDraft,
     /// (360) Saves the Cortex setup into the Talents library: a new setup (`slot` null) or
-    /// over setup `slot`, named `name`.
+    /// over setup `slot`, named `name` (389: `slot` null over the first setup already of
+    /// that name, if any).
     SaveTalents {
         slot: Option<u32>,
         name: String,

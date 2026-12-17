@@ -100,7 +100,8 @@ last entry; a split's switch changes its entry in place.
 **Talents library** (360). Saved setups have their own library (`Career.talents`, kept
 through retirements and falls, no cap), apart from programs: each a name (a saved program's
 rules) and a setup. `save_talents` writes the build in order, or the whole loaded list while
-one loads (`cortex::saved_setup`), new or over one. Loading a program never touches talents;
+one loads (`cortex::saved_setup`), new or over one; a new save under a name already held
+replaces the first setup of that name in place (389, as a saved program's). Loading a program never touches talents;
 a `load talents` line loads one by name ([programs-verbs.md](programs-verbs.md)). A setup an
 old save or library kept in a program slot moves here, named after it (`cortex::adopt_legacy`).
 `load_talents` (a free respec into it) is refused only with the Cortex shut or no such

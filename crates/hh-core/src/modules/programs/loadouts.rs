@@ -23,7 +23,8 @@ fn loadout_mut(g: &mut GameState, loadout: u32) -> Result<&mut Loadout, String> 
 }
 
 /// Saves a program's lines to the library: a new slot (`slot` `None`; 360: the library has
-/// no cap) or over an existing one.
+/// no cap) or over an existing one. A new save under a name the library holds replaces the
+/// first loadout of that name in place (389), name included.
 pub fn save_loadout(r: &Rules, g: &mut GameState, program: u32, slot: Option<u32>, name: &str) -> Result<(), String> {
     let name = loadout_name(r, name)?;
     let entries = g
@@ -36,6 +37,7 @@ pub fn save_loadout(r: &Rules, g: &mut GameState, program: u32, slot: Option<u32
         return Err(format!("Program {}: nothing to save", slot_letter(program)));
     }
     let variables = super::variables::named_in(g, &entries);
+    let slot = slot.or_else(|| g.career.library.iter().position(|l| l.name == name).map(|i| i as u32));
     match slot {
         None => g.career.library.push(Loadout { name, entries, cortex: None, variables }),
         Some(i) => {

@@ -5,6 +5,7 @@
 // Overwrite. Loading is a free respec into the setup (its talents taken in order as points
 // come, a swap waiting for the next retirement); loading a program never touches talents.
 // No cap: the list scrolls. Every change is an engine action; the engine checks names.
+// Saving under a name the list holds replaces that setup in place (389), noticed "Replaced".
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { CortexView } from '../engine';
@@ -37,8 +38,11 @@ export function TalentsLibrary({ cx, nameMax, say }: { cx: CortexView; nameMax: 
   const save = (slot: number | null) => {
     const as = slot === null ? name.trim() : (lib[slot]?.name ?? name);
     if (act({ type: 'save_talents', slot, name: as })) {
-      say(slot === null ? `Saved this setup as ${as}` : `Saved this setup over ${as}`);
-      if (slot === null) setName(`Talents ${lib.length + 2}`);
+      // 389: a new save under a name already held replaced that setup (the engine's call;
+      // the list not growing shows it).
+      const grew = (store.view.cortex?.talents.length ?? 0) > lib.length;
+      say(slot !== null ? `Saved this setup over ${as}` : grew ? `Saved this setup as ${as}` : `Replaced ${as}`);
+      if (grew) setName(`Talents ${lib.length + 2}`);
     }
   };
   const load = (i: number) => {
@@ -76,7 +80,7 @@ export function TalentsLibrary({ cx, nameMax, say }: { cx: CortexView; nameMax: 
             if (e.key === 'Enter' && okName) save(null);
           }}
         />
-        <button type="button" class="cx-btn" data-testid="talents-save-new" disabled={!okName} {...tip('Save this talent setup, in the order taken, as a new entry (kept across retirements and timelines)')} onClick={() => save(null)}>
+        <button type="button" class="cx-btn" data-testid="talents-save-new" disabled={!okName} {...tip('Save this talent setup, in the order taken, as a new entry, or over the first one of that name (kept across retirements and timelines)')} onClick={() => save(null)}>
           Save
         </button>
       </div>

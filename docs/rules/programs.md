@@ -55,8 +55,9 @@ every run: [programs-verbs.md](programs-verbs.md#startup-program).
 
 **Loadouts.** The library (`Career.library`, kept across retirements) holds the saved
 programs, as many as are saved (360: no cap), each a display name (trimmed, 1 to `loadout_name_max`
-characters, duplicates allowed) and its lines. Saving copies a program's lines into a new
-slot or over one; loading replaces a program's lines with a slot's, as `set_program` does,
+characters) and its lines. Saving copies a program's lines into a new slot or over one; a new
+save under a name already held replaces the first loadout of that name in place (389: no
+duplicate; duplicates already held, from an import, stay until deleted); loading replaces a program's lines with a slot's, as `set_program` does,
 processors unchanged. A saved program keeps every line, locked, note and unparsed ones too.
 
 **Locked lines.** A line whose need this run hasn't met is kept, never refused, by
@@ -103,7 +104,7 @@ when a command is visible: [commands.md](commands.md).
 | `edit_program {program, entries, from}` | what `set_program` refuses; `from` not one per line, or naming an old line out of range or twice |
 | `restart_program {program}` (377, the Programs view's Restart) | no such program |
 | `set_processors {program, processors}` | no such program, or the other programs' processors plus this number exceed what the active Data Centers grant |
-| `save_loadout {program, slot, name}` (`slot` null: a new slot) | no such program or slot; an empty program; a blank or overlong name |
+| `save_loadout {program, slot, name}` (`slot` null: a new slot, or the first of that name) | no such program or slot; an empty program; a blank or overlong name |
 | `load_loadout {loadout, program}` | no such loadout or program; lines `set_program` refuses |
 | `rename_loadout {loadout, name}` / `delete_loadout {loadout}` | no such loadout; a blank or overlong name (deleting moves later slots up) |
 | `set_startup {loadout}` (null: none) | before Bootstrap; no such loadout |

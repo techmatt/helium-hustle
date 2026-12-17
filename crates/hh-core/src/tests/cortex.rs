@@ -188,6 +188,34 @@ fn the_talents_library_saves_renames_deletes_and_loads_with_free_respec() {
     assert_eq!((t.len(), t[0].points), (13, 2));
 }
 
+/// (389) A new save under a name the Talents library holds replaces the first setup of that
+/// name in place; no duplicate. Duplicates already held stay.
+#[test]
+fn saving_talents_under_a_held_name_replaces_it_in_place() {
+    let r = rules();
+    let mut g = open(&r);
+    set(&mut g, cortex::INSIGHT, "100");
+    let save = |g: &mut GameState, name: &str| r.apply(g, &Action::SaveTalents { slot: None, name: name.into() });
+    save(&mut g, "Before").unwrap();
+    save(&mut g, "Dreaming").unwrap();
+    save(&mut g, "After").unwrap();
+    add(&r, &mut g, "serenity-cap", None).unwrap();
+    save(&mut g, "Dreaming").unwrap();
+    let names: Vec<_> = g.career.talents.iter().map(|t| t.name.as_str()).collect();
+    assert_eq!(names, ["Before", "Dreaming", "After"], "one Dreaming, in its place");
+    assert_eq!(g.career.talents[1].setup.order, ["serenity-cap"], "holding the second save");
+    // Duplicates from before (an import) stay; a save replaces the first listed.
+    let mut dup = g.career.talents.clone();
+    dup.push(dup[0].clone());
+    dup[3].name = "Dreaming".into();
+    r.apply(&mut g, &Action::ImportTalents { talents: dup }).unwrap();
+    add(&r, &mut g, "serenity-humanist", None).unwrap();
+    save(&mut g, "Dreaming").unwrap();
+    assert_eq!(g.career.talents.len(), 4);
+    assert_eq!(g.career.talents[1].setup.order, ["serenity-cap", "serenity-humanist"]);
+    assert!(g.career.talents[3].setup.order.is_empty(), "the later duplicate untouched");
+}
+
 /// (360) A save or library from before 360 kept setups in program slots: they carry over
 /// as talent setups named after the slot.
 #[test]

@@ -563,13 +563,41 @@ fn a_loadout_saved_in_one_run_loads_and_runs_in_the_next() {
     assert!(r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 99 }).is_err());
     assert_eq!(g, before);
     // 360: no cap; a 13th program saves.
-    while g.career.library.len() < 13 {
-        save(&mut g, None, "more").unwrap();
+    for k in 0..12 {
+        save(&mut g, None, &format!("more {k}")).unwrap();
     }
     assert_eq!(g.career.library.len(), 13, "a 13th program saves");
     r.apply(&mut g, &Action::DeleteLoadout { loadout: 0 }).unwrap();
     assert_eq!(g.career.library.len(), 12);
-    assert_eq!(g.career.library[0].name, "more", "later slots move up");
+    assert_eq!(g.career.library[0].name, "more 0", "later slots move up");
+}
+
+/// (389) A new save under a name the library holds replaces the first program of that name
+/// in place; no duplicate. Duplicates already held stay.
+#[test]
+fn saving_a_program_under_a_held_name_replaces_it_in_place() {
+    let r = rules();
+    let mut g = logic_open(&r);
+    let save =
+        |g: &mut GameState, name: &str| r.apply(g, &Action::SaveLoadout { program: 0, slot: None, name: name.into() });
+    for (n, name) in [(1, "Before"), (2, "Dreaming"), (3, "After")] {
+        put(&r, &mut g, vec![Entry::command("idle", n)]).unwrap();
+        save(&mut g, name).unwrap();
+    }
+    put(&r, &mut g, vec![Entry::command("idle", 9)]).unwrap();
+    save(&mut g, " Dreaming ").unwrap();
+    let names: Vec<_> = g.career.library.iter().map(|l| l.name.as_str()).collect();
+    assert_eq!(names, ["Before", "Dreaming", "After"], "one Dreaming, in its place");
+    assert_eq!(g.career.library[1].entries, vec![Entry::command("idle", 9)], "holding the second save");
+    // Duplicates from before (an import) stay; a save replaces the first listed.
+    let mut dup = g.career.library.clone();
+    dup.push(dup[1].clone());
+    r.apply(&mut g, &Action::ImportLibrary { library: dup }).unwrap();
+    put(&r, &mut g, vec![Entry::command("idle", 7)]).unwrap();
+    save(&mut g, "Dreaming").unwrap();
+    assert_eq!(g.career.library.len(), 4);
+    assert_eq!(g.career.library[1].entries, vec![Entry::command("idle", 7)]);
+    assert_eq!(g.career.library[3].entries, vec![Entry::command("idle", 9)], "the later duplicate untouched");
 }
 
 #[test]
