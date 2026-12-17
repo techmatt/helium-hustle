@@ -68,7 +68,7 @@ pub(super) fn source_label(g: &GameState, source: &str) -> String {
                         Some(Op::Build { building, .. }) => {
                             format!("Build {}", names.get(building.as_str()).copied().unwrap_or(building))
                         }
-                        Some(Op::BuyLand {}) => "Buy Land".to_string(),
+                        Some(Op::BuyLand { .. }) => "Buy Land".to_string(),
                         _ => String::new(),
                     };
                     format!("Program {}, line {}: {}", crate::state::slot_letter(n as u32), l + 1, what)

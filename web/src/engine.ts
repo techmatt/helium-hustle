@@ -326,7 +326,8 @@ export type Op =
    * `target` the resource, which picks the row that runs. */
   | { op: 'command'; command: string; target?: string; count: number }
   | { op: 'build'; building: string; up_to: number | null }
-  | { op: 'buy_land' }
+  /** (388) `up_to`: done once that much land is owned in all (absent: buy one every pass). */
+  | { op: 'buy_land'; up_to?: number | null }
   | { op: 'if'; when: Condition }
   /** Follows an `if` or its body: its indented lines run when that `if` was false. Free. */
   | { op: 'else' }
@@ -396,6 +397,9 @@ export interface ProgramView {
   shorts: (ShortView | null)[];
   /** Per line, an `if` line's condition as it reads now. */
   conditions: (ConditionView | null)[];
+  /** (388) Per line, an `up to` line's target held now (the test `until done` uses; null: no
+   * target). Blocks tints a held one. */
+  targets_met: (boolean | null)[];
   /** (328) Per line naming a program variable, its text (Blocks shows it read-only). */
   texts: (string | null)[];
   /** Per line, why it is not unlocked this run (it is kept, and skipped). */
@@ -1420,6 +1424,8 @@ export interface View {
   land_step: Fx;
   land_per_purchase: Fx;
   can_buy_land: boolean;
+  /** (388) Land owned in all, free plus built on (`buy land up to N`'s count). */
+  land_owned: Fx;
   commands: CommandView[];
   programs: ProgramView[];
   /** `build`, `buy land` and verb lines may be queued (a career first). */

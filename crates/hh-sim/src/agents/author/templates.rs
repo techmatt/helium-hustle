@@ -166,7 +166,7 @@ pub(super) fn construction(v: &View, b: &hh_core::view::BuildingView, filler: &s
     if amount(v, "land") < land {
         let short = Clause::new(Reading::FreeLand, Cmp::Lt, land);
         lines.push(when(short, Some(stock_at_least(v, "credits", v.land_price))));
-        lines.push(Entry::new(Op::BuyLand {}).indent());
+        lines.push(Entry::new(Op::BuyLand { up_to: None }).indent());
     }
     let credits = credits_price(b);
     // The other input furthest from its price (as a share of it).
@@ -332,7 +332,7 @@ pub(super) fn build_order_program(v: &View, order: &[(String, u32, Vec<Bridge>)]
         // A short `buy land` fails, a step: no credits clause, as the land
         // price moves with every purchase.
         lines.push(when(clause(Reading::FreeLand, Cmp::Lt, i64::from(land)), None));
-        lines.push(Entry::new(Op::BuyLand {}).indent());
+        lines.push(Entry::new(Op::BuyLand { up_to: None }).indent());
     }
     // Every purchase of a building merges into one `up to` line, at its first
     // place (each input at the most any of its purchases asked), and counts

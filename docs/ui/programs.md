@@ -17,7 +17,7 @@ group never split between them.
 
 - **One entry per instruction shape**, so the list's length doesn't grow with buildings,
   research or projects, an optional part in brackets on its one entry (359):
-  `build <building> [up to N]`, `buy land`, `load pads all`, `launch pads all`,
+  `build <building> [up to N]`, `buy land [up to N]` (388: inserts plain `buy land`), `load pads all`, `launch pads all`,
   `set pads <good> [up to N]` (shorthand: it inserts `up to 2`, N being required), `run <building> N`, `set mass driver <good>`,
   `focus <track>`, `pick <part>`, `send science N%`, `pay atlas [N%]`,
   `research <research>`, `research cheapest`,
@@ -70,6 +70,13 @@ amber) and its reason is a compact slot on the row's own line, cut short with an
 build's "have N" slot becomes "needs <icon> 154", a command's name is followed by
 "· needs <icon> 154", an unparsed line says "not valid here", a locked one "locked". The full
 message ("needed 154 Credits, had 100", the engine's lock reason) is in the row's hover.
+
+In Blocks (388) an `up to` line whose target is held now (`build ... up to N`, `buy land up
+to N`, `set pads ... up to N`; the view's `targets_met`, the test `until done` uses) has its
+editor box tinted light green, in an `until done` block or not; other lines never are (their
+done is per pass). Buy Land's row has Build's "up to" field (empty: buy every pass) and a
+"have N" slot, the land owned in all. An `if` or `while` clause's state now is a small filled
+box, dark green true, dark red false (its value in the hover).
 
 **A command row's hover is the command's card** (Matt, Dec 12; 344): the help card titled
 with the command's name (× its repeat count), the row's status ("Last run today: failed.

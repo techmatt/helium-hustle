@@ -12,7 +12,7 @@ counts two spaces), `#` for a note, `else` alone on its line, `while <condition>
 a command as `[Nx] <name>`, its repeat count first (351: Buy and Promote as the group and
 the target, written as the target's row's name, `buy ice`, `promote helium-3`; read also by
 the target resource's name or id, `buy energy`, `promote he3`; bare `buy` is red, and so is a
-target not its own); a trailing number is always an
+target not its own); `buy land [up to N]` as `build`'s `up to` (388); a trailing number is always an
 argument (a verb's), so `sell cloud compute 10` is red:
 
 ```
@@ -28,7 +28,7 @@ launch pads all
 digits and underscores (two characters or more, no game name) where a number goes is a
 variable: `while credits < RESERVE`, `if energy < LOW%`, `if MODE = 2` (on the left, a
 reading), `if run day % CYCLE = 0`, `BATCH x sell cloud compute` (a count: the name, a spaced
-`x`), `build solar panel up to PANELS`, `send science SHARE%`. A game name in capitals where
+`x`), `build solar panel up to PANELS`, `buy land up to ACRES`, `send science SHARE%`. A game name in capitals where
 a number goes is red, saying so. A line is read as written first; only one that doesn't
 read so is read again with its capital words as variables: all of them, then fewer, so a
 word the parser knows in capitals (`IF`, `pay ATLAS`) still reads as itself.

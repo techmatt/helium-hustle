@@ -95,7 +95,7 @@ fn every_verb_round_trips() {
         act(Verb::AssignProcessors, None, Some(0), Some(Amount::N(0))),
         act(Verb::Retire, None, None, None),
         act(Verb::Fund, Some("foundation_grant"), None, Some(Amount::N(3))),
-        Op::BuyLand {},
+        Op::BuyLand { up_to: None },
         Op::Build { building: "excavator".into(), up_to: Some(4) },
         Op::Command { command: "idle".into(), target: None, count: 1 },
     ];
@@ -181,7 +181,7 @@ fn buy_names_its_resource_after_it() {
     assert_eq!(parse_op("buy power"), Ok(power.clone()));
     assert_eq!(parse_op("buy energy"), Ok(power.clone()));
     assert_eq!(crate::program_text::op_text(&power), "buy power");
-    assert_eq!(parse_op("buy land"), Ok(Op::BuyLand {}));
+    assert_eq!(parse_op("buy land"), Ok(Op::BuyLand { up_to: None }));
     assert!(parse_op("buy").unwrap_err().contains("buy <regolith | ice | titanium | propellant | science | power>"));
     assert!(parse_op("buy circuit boards").unwrap_err().contains("Buy can't target"));
 }

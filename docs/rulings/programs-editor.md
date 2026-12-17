@@ -94,8 +94,10 @@ the instructions panel and the program tabs. The language itself: [programs.md](
   "have N" slot becomes "needs <icon> 154"); the full message ("needs 154, had 100") goes in
   the row's hover. A cost over that resource's storage cap says so ("needs <icon> 30 · cap
   20", amber) and the hover says more storage is needed, so the player builds storage rather
-  than waits. An If or While row in Blocks shows only a small ✓ or ✗ for its condition now,
-  no live value (Matt, Dec 14; 360: the value in its hover); Build's "have N" stays.
+  than waits. An If or While row in Blocks shows only a small filled box for its condition
+  now, dark green true, dark red false (Matt, Dec 17; 388; was ✓ / ✗, Dec 14), no live value
+  (360: the value in its hover); Build's "have N" stays. An `up to` line with its target held
+  (the `until done` test) is tinted light green, in a block or not (Matt, Dec 17; 388).
   Spec: [docs/ui/programs.md](../ui/programs.md).
 - **Program tabs at a glance (Matt, 2026-11-26).** Each of the right column's program tabs
   shows its processor count beside its number (`1 ⚙2`); a tab with none shows just its

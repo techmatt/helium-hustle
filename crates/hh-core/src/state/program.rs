@@ -191,7 +191,8 @@ impl Entry {
             Op::Command { command, target: Some(t), count } => format!("{command} {t} x{count}"),
             Op::Build { building, up_to: None } => format!("build {building}"),
             Op::Build { building, up_to: Some(n) } => format!("build {building} up to {n}"),
-            Op::BuyLand {} => "buy land".to_string(),
+            Op::BuyLand { up_to: None } => "buy land".to_string(),
+            Op::BuyLand { up_to: Some(n) } => format!("buy land up to {n}"),
             Op::If { when } => format!("if {}", when.describe()),
             Op::Else {} => "else".to_string(),
             Op::While { when } => format!("while {}", when.describe()),
@@ -303,8 +304,13 @@ pub enum Op {
     /// Buy one `building` (a processor step). With `up_to`, done (the step
     /// only) once that many are owned.
     Build { building: String, up_to: Option<u32> },
-    /// Buy land (a processor step). A struct variant, so a stray key is refused.
-    BuyLand {},
+    /// Buy land (a processor step). (388) With `up_to`, done (the step only) once that much
+    /// land is owned in all (`economy::land_owned`: free plus built on). A struct variant,
+    /// so a stray key is refused.
+    BuyLand {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        up_to: Option<u32>,
+    },
     /// A processor step. True: the indented lines below run (and an `else`'s
     /// body after them is jumped). False: the pointer jumps past them, into
     /// the `else`'s body when one follows.

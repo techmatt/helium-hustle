@@ -24,6 +24,13 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   [programs-bootstrap.md](programs-bootstrap.md)). No `wait until`
   (2026-11-22): programs run every day, so `if` covers it. *Defaults (037):* the pad verbs run
   the Launch / Load commands' rows; `retire` retires at the day's end like the button.
+- **`buy land [up to N]` (Matt, Dec 17; 388).** Modeled on `build ... up to N`: one purchase a
+  step while the land owned in all (free plus built on) is under N; at N or more it does
+  nothing and is done, inside `until done:` too (not done until N is owned). Plain `buy land`
+  is unchanged. Blocks has Build's "up to" field; Text, the instructions entry
+  (`buy land [up to N]`) and a variable in N follow. *Default (388):* "owned" is
+  `economy::land_owned` (ATLAS's count), not the free land alone; a purchase adds
+  `land_per_purchase` (15), so it may overshoot N.
 - **Blocks: `else`, `while` and `until done:`** (2026-11-23; 311; 374): [programs-blocks.md](programs-blocks.md) (split in 375).
 - **The program language unlocks early (2026-11-23).** It opens mostly during Act 1
   (instructions, readings and features may still open there through quests, research or

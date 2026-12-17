@@ -5,6 +5,7 @@
 import { useState } from 'preact/hooks';
 import type { Entry } from '../engine';
 import { daysPerWake } from '../clock';
+import { num } from '../format';
 import type { Store } from '../store';
 import { ShortNote, capText, shortText } from './common';
 import { RunGutter, skipReason } from './Gutter';
@@ -141,7 +142,8 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             return (
               <li
                 key={`${i}-${e.op}`}
-                class={`${rowClass} logic ${kept}${over !== null ? ' over-cap' : ''}`}
+                class={`${rowClass} logic ${kept}${over !== null ? ' over-cap' : ''}${p.targets_met?.[i] ? ' target-met' : ''}`}
+                data-target-met={p.targets_met?.[i] ? '' : undefined}
                 data-line={i}
                 data-op={e.op}
                 {...dragProps}
@@ -169,6 +171,10 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                     ) : e.op === 'build' ? (
                       <span class="muted" data-owned>
                         have {v.buildings.find((b) => b.id === e.building)?.owned ?? 0}
+                      </span>
+                    ) : e.op === 'buy_land' ? (
+                      <span class="muted" data-owned>
+                        have {num(v.land_owned)}
                       </span>
                     ) : null}
                   </span>

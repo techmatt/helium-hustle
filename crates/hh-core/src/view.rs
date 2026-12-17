@@ -746,6 +746,8 @@ pub struct View {
     /// Land one Buy Land adds, and whether Buy Land applies now.
     pub land_per_purchase: Fx,
     pub can_buy_land: bool,
+    /// (388) Land owned in all, free plus built on (`buy land up to N`'s count).
+    pub land_owned: Fx,
     pub commands: Vec<CommandView>,
     pub programs: Vec<ProgramView>,
     /// `build`, `buy land` and verb lines may be queued (a career first: the
@@ -1007,6 +1009,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         land_step: economy::land_step(r, g),
         land_per_purchase: crate::modules::economy::land_per_purchase(r, g),
         can_buy_land: economy::land_blocker(r, g).is_none(),
+        land_owned: economy::land_owned(g),
         commands,
         programs: programs::programs(r, g, &running),
         program_logic: program_rules::logic_unlocked(g),

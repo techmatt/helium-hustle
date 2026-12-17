@@ -296,3 +296,118 @@ fn until_done_reads_and_writes_as_text() {
     let u = flow.items.iter().find(|i| i.text == "until done:").expect("until done offered");
     assert_eq!(u.card.as_deref(), Some("help:until_done"));
 }
+
+/// (388) Rules whose Buy Land adds 1 land (the baseline's adds 15), so `up to owned + 2`
+/// takes two purchases.
+fn one_land_rules() -> Rules {
+    let json = super::BASELINE.replace("\"land_per_purchase\": \"15\"", "\"land_per_purchase\": \"1\"");
+    assert_ne!(json, super::BASELINE, "the baseline's land_per_purchase moved");
+    Rules::new(&crate::Config::from_json(&json).unwrap()).unwrap()
+}
+
+fn buy_land(up_to: Option<u32>) -> Entry {
+    Entry::new(Op::BuyLand { up_to })
+}
+
+fn land(g: &GameState) -> i64 {
+    crate::modules::economy::land_owned(g).floor_int()
+}
+
+#[test]
+fn buy_land_up_to_buys_until_the_total_is_owned_then_is_done() {
+    let r = one_land_rules();
+    let mut g = logic_open(&r);
+    let start = land(&g);
+    let target = u32::try_from(start + 2).unwrap();
+    put(&r, &mut g, vec![buy_land(Some(target))]);
+    let mut outs = Vec::new();
+    for _ in 0..5 {
+        stock(&mut g);
+        r.advance(&mut g, 1);
+        outs.push(outcomes(&g)[0]);
+    }
+    assert_eq!(land(&g), start + 2, "two land bought, no more");
+    assert_eq!(g.run.land_bought, 2);
+    assert_eq!(outs, [Some(O::Ran), Some(O::Ran), Some(O::Done), Some(O::Done), Some(O::Done)]);
+    assert_eq!(buy_land(Some(target)).describe(), format!("buy land up to {target}"));
+    // Plain `buy land` still buys every pass.
+    put(&r, &mut g, vec![buy_land(None)]);
+    stock(&mut g);
+    r.advance(&mut g, 1);
+    assert_eq!(land(&g), start + 3);
+    // Up to 0 is refused, as Build's.
+    let err = r.apply(&mut g, &Action::SetProgram { program: 0, entries: vec![buy_land(Some(0))] }).unwrap_err();
+    assert!(err.contains("buy land up to 0"), "{err}");
+}
+
+/// Credits for any land price, and energy to keep the processors working.
+fn stock(g: &mut GameState) {
+    set(g, "credits", "1000000");
+    set(g, "energy", "100");
+}
+
+#[test]
+fn until_done_ends_once_the_buy_land_target_is_owned() {
+    let r = one_land_rules();
+    let mut g = logic_open(&r);
+    let start = land(&g);
+    let target = u32::try_from(start + 2).unwrap();
+    put(&r, &mut g, vec![until(), buy_land(Some(target)).indent(), Entry::command("idle", 1)]);
+    let mut left_on = None;
+    for day in 0..8 {
+        stock(&mut g);
+        r.advance(&mut g, 1);
+        if left_on.is_none() && at(&g) == 2 {
+            left_on = Some(day);
+            assert_eq!(land(&g), start + 2);
+        }
+    }
+    // Block line, buy (short: round), buy (held), then the block ends: the idle line next.
+    assert_eq!(left_on, Some(2), "pointer at {}", at(&g));
+    assert_eq!(land(&g), start + 2, "held, never more");
+}
+
+#[test]
+fn the_view_marks_up_to_lines_whose_target_is_held() {
+    // 388 (A14863): Blocks tints an `up to` line with its target held, in a block or not.
+    let r = rules();
+    let mut g = logic_open(&r);
+    own(&mut g, "storage_depot", 2);
+    let land_now = u32::try_from(land(&g)).unwrap();
+    put(
+        &r,
+        &mut g,
+        vec![
+            build("storage_depot", Some(2)),
+            build("storage_depot", Some(3)),
+            build("storage_depot", None),
+            until(),
+            buy_land(Some(land_now)).indent(),
+            buy_land(Some(land_now + 1)).indent(),
+            buy_land(None),
+            Entry::command("idle", 1),
+        ],
+    );
+    let met = r.view(&g).programs[0].targets_met.clone();
+    assert_eq!(met, [Some(true), Some(false), None, None, Some(true), Some(false), None, None]);
+}
+
+#[test]
+fn buy_land_up_to_reads_and_writes_as_text() {
+    let r = rules();
+    let g = logic_open(&r);
+    let p = crate::program_text::parse(&r, &g, "buy land up to 60\nbuy land");
+    assert_eq!(p.entries[0].op, Op::BuyLand { up_to: Some(60) });
+    assert_eq!(p.entries[1].op, Op::BuyLand { up_to: None });
+    assert_eq!(crate::program_text::op_text(&p.entries[0].op), "buy land up to 60");
+    assert_eq!(crate::program_text::parse(&r, &g, "buy land up to 0").lines[0].status, "red");
+    // Old JSON (no `up_to`) still loads; a plain line writes none.
+    let old: Entry = serde_json::from_str(r#"{"op":"buy_land"}"#).unwrap();
+    assert_eq!(old.op, Op::BuyLand { up_to: None });
+    assert_eq!(serde_json::to_string(&old).unwrap(), r#"{"op":"buy_land"}"#);
+    // The All instructions entry shows the optional part and inserts plain `buy land`.
+    let groups = crate::program_text::instructions(&r, &g, "", 0);
+    let b = groups.iter().find(|g| g.name == "Build").expect("a Build group");
+    let i = b.items.iter().find(|i| i.text == "buy land").expect("buy land offered");
+    assert_eq!(i.label, "buy land [up to N]");
+}

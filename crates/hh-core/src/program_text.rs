@@ -66,7 +66,7 @@ pub fn entry_text(e: &Entry) -> String {
     match &mut op {
         // `BATCH x sell cloud compute`: the name, a spaced `x`, the command.
         Op::Command { command, target, .. } => return format!("{v} x {}", command_name(command, target.as_deref())),
-        Op::Build { up_to: Some(n), .. } => *n = MARK,
+        Op::Build { up_to: Some(n), .. } | Op::BuyLand { up_to: Some(n) } => *n = MARK,
         Op::Act { amount: Some(Amount::N(n)), .. } => *n = MARK,
         // `SET X = X + STEP`: the line's number is the step.
         Op::Set { var: x, value: SetValue::Add(_) } => return format!("SET {x} = {x} + {v}"),
@@ -215,7 +215,8 @@ pub fn op_text(op: &Op) -> String {
         Op::Command { command, target, count } => format!("{count}x {}", command_name(command, target.as_deref())),
         Op::Build { building, up_to: None } => format!("build {}", name_of(building)),
         Op::Build { building, up_to: Some(n) } => format!("build {} up to {n}", name_of(building)),
-        Op::BuyLand {} => "buy land".to_string(),
+        Op::BuyLand { up_to: None } => "buy land".to_string(),
+        Op::BuyLand { up_to: Some(n) } => format!("buy land up to {n}"),
         Op::Else {} => "else".to_string(),
         Op::If { when } => format!("if {}", condition_text(when)),
         Op::While { when } => format!("while {}", condition_text(when)),
@@ -817,7 +818,7 @@ fn unmark(mut op: Op, names: &[String]) -> Result<(Op, Option<String>), String> 
                 *count = 1;
             }
         }
-        Op::Build { up_to: Some(n), .. } => {
+        Op::Build { up_to: Some(n), .. } | Op::BuyLand { up_to: Some(n) } => {
             if let Some(v) = marked(*n, names) {
                 var = Some(v);
                 *n = 1;
@@ -994,7 +995,8 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             let (b, n) = up_to(rest)?;
             Op::Build { building: building(&b)?, up_to: n }
         }
-        ["buy", "land"] => Op::BuyLand {},
+        ["buy", "land"] => Op::BuyLand { up_to: None },
+        ["buy", "land", "up", "to", n] => Op::BuyLand { up_to: Some(count(n)?) },
         ["launch"] => act(Verb::LaunchPads, None, None, None),
         ["launch", "pads", rest @ ..] => act(Verb::LaunchPads, good(&rest.join(" "))?, None, None),
         ["load", "pads", rest @ ..] => act(Verb::LoadPads, good(&rest.join(" "))?, None, None),
@@ -1414,7 +1416,8 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         vec![
             // 359: an optional part in brackets, one entry with it.
             shape("build <building> [up to N]", build_things(None)),
-            plain(Op::BuyLand {}, None),
+            // 388: `up to N` optional too; the entry inserts plain `buy land`.
+            plain(Op::BuyLand { up_to: None }, None).map(|i| Instruction { label: "buy land [up to N]".into(), ..i }),
         ],
     );
 

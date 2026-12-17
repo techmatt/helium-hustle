@@ -40,7 +40,7 @@ fn the_briefs_program_builds_a_base_unattended() {
             first: clause(Reading::FreeLand, Cmp::Lt, "1"),
             rest: Some(Joined { join: Join::And, clause: amount("credits", Cmp::Gt, "500") }),
         }),
-        Entry::new(Op::BuyLand {}).indent(),
+        Entry::new(Op::BuyLand { up_to: None }).indent(),
         when(one(amount("credits", Cmp::Gt, "800"))),
         build("data_center", Some(3)).indent(),
     ];
@@ -390,7 +390,7 @@ fn build_fails_and_advances_when_it_cannot_pay_or_has_no_land() {
     assert_eq!(g.run.today.shorts["program:0:0"].resource, "land");
     assert_eq!(g.owned("solar_panel"), 1);
     // Buy Land as an instruction, then the build goes through.
-    put(&r, &mut g, vec![Entry::new(Op::BuyLand {}), build("solar_panel", None)]).unwrap();
+    put(&r, &mut g, vec![Entry::new(Op::BuyLand { up_to: None }), build("solar_panel", None)]).unwrap();
     r.advance(&mut g, 2);
     assert_eq!(g.run.land_bought, 1);
     assert_eq!(g.owned("solar_panel"), 2);
@@ -675,7 +675,7 @@ fn set_program_refuses_what_the_language_does_not_allow() {
         assert!(put(&r, &mut g, entries.clone()).is_err(), "{entries:?}");
     }
     let boredom = one(clause(Reading::Percent { resource: "boredom".into() }, Cmp::Gt, "1"));
-    put(&r, &mut g, vec![when(cond), Entry::new(Op::BuyLand {}).indent(), when(boredom)]).unwrap();
+    put(&r, &mut g, vec![when(cond), Entry::new(Op::BuyLand { up_to: None }).indent(), when(boredom)]).unwrap();
     // The unit toggle: a capped stock, boredom too, may read its amount.
     put(&r, &mut g, vec![when(one(amount("energy", Cmp::Gt, "1"))), when(one(amount("boredom", Cmp::Gt, "1")))])
         .unwrap();
@@ -793,7 +793,7 @@ fn a_line_is_json_with_an_op_tag() {
     assert_eq!(json, r#"{"op":"build","building":"solar_panel","up_to":4,"depth":1}"#);
     assert_eq!(serde_json::from_str::<Entry>(&json).unwrap(), line);
     // 311: a line two blocks deep; one saved before 311 as `indented` reads as depth 1.
-    let deep = Entry::new(Op::BuyLand {}).indent().indent();
+    let deep = Entry::new(Op::BuyLand { up_to: None }).indent().indent();
     assert_eq!(serde_json::to_string(&deep).unwrap(), r#"{"op":"buy_land","depth":2}"#);
     assert_eq!(serde_json::from_str::<Entry>(r#"{"op":"buy_land","depth":2}"#).unwrap(), deep);
     assert_eq!(serde_json::from_str::<Entry>(r#"{"op":"buy_land","indented":true}"#).unwrap().depth, 1);
@@ -817,7 +817,7 @@ fn a_line_is_json_with_an_op_tag() {
     )
     .unwrap();
     let Action::SetProgram { entries, .. } = a else { panic!() };
-    assert_eq!(entries[1], Entry::new(Op::BuyLand {}).indent());
+    assert_eq!(entries[1], Entry::new(Op::BuyLand { up_to: None }).indent());
     // Gone: `wait until`, a reading on the right side, comparators but the five.
     let clause = |rest: &str| {
         format!(

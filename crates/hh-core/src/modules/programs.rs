@@ -554,7 +554,12 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                 ));
             }
         }
-        Op::BuyLand {} | Op::UntilDone {} => {}
+        Op::BuyLand { up_to } => {
+            if *up_to == Some(0) {
+                return Err("buy land up to 0".to_string());
+            }
+        }
+        Op::UntilDone {} => {}
         Op::If { when } | Op::While { when } => {
             one(&when.first.reading)?;
             modulo(&when.first)?;
@@ -807,11 +812,11 @@ fn check_act(
 }
 
 /// (328) The line has a number of its own a variable may stand in: a command's repeat
-/// count, `build`'s `up to`, a verb's amount (`all` aside).
+/// count, `build`'s and `buy land`'s `up to`, a verb's amount (`all` aside).
 pub fn takes_var(op: &Op) -> bool {
     match op {
         Op::Command { .. } => true,
-        Op::Build { up_to, .. } => up_to.is_some(),
+        Op::Build { up_to, .. } | Op::BuyLand { up_to } => up_to.is_some(),
         // 359: a game speed is one of the speeds, never a variable.
         Op::Act { verb: Verb::SetGameSpeed, .. } => false,
         Op::Act { amount: Some(Amount::N(_)), .. } => true,

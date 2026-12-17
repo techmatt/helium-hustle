@@ -34,6 +34,10 @@
   --fill-gray: #c4beb4;
   --fill-blue: #93bce9;
   --ok-tint: #eaf5ee;
+  /* 388: Blocks' `up to` line with its target held; a condition's box, true and false. */
+  --met-tint: #d9f0e1;
+  --cond-true: #1a6b39;
+  --cond-false: #9e2a22;
   /* The mechanics lines' ground (quest goals, rewards, event effects): a faint warm tan. */
   --mech-tint: #f7efe2;
   --ok-head: #d3ecdb;
@@ -118,6 +122,9 @@
   --fill-gray: #4f4c55;
   --fill-blue: #2d5a92;
   --ok-tint: #1e2c24;
+  --met-tint: #22402d;
+  --cond-true: #2f9c5a;
+  --cond-false: #c0463c;
   --mech-tint: #2c2821;
   --ok-head: #213a2b;
   --warn-head: #3a311c;
@@ -2683,16 +2690,24 @@ option.unavailable,
   padding: 0 4px;
   cursor: pointer;
 }
+/* 388: a condition's state now, a small filled box: dark green true, dark red false. */
 .cond-now {
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex: none;
 }
 .cond-now.is-true {
-  color: var(--pos);
+  background: var(--cond-true);
 }
 .cond-now.is-false {
-  color: var(--muted);
+  background: var(--cond-false);
+}
+/* 388: an `up to` line whose target is held now (the engine's `targets_met`, the test
+   `until done` uses): its editor box a light green, whatever the row's outcome. */
+.block-lines .line.target-met .line-logic {
+  background: var(--met-tint);
 }
 .line-buttons {
   display: inline-flex;

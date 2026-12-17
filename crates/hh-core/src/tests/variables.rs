@@ -242,6 +242,24 @@ fn a_variable_sets_a_count_up_to_and_amount() {
 }
 
 #[test]
+fn a_variable_sets_buy_lands_up_to() {
+    // 388: `buy land up to ACRES`, the target from the variable at the step; held: done.
+    let r = rules();
+    let mut g = open(&r);
+    let owned = crate::modules::economy::land_owned(&g).floor_int();
+    var(&r, &mut g, "ACRES", &owned.to_string());
+    let e = lines(&r, &g, "buy land up to ACRES");
+    assert_eq!(e[0].var.as_deref(), Some("ACRES"));
+    assert_eq!(entry_text(&e[0]), "buy land up to ACRES");
+    put(&r, &mut g, e).unwrap();
+    set(&mut g, "credits", "1000000");
+    set(&mut g, "energy", "100");
+    r.advance(&mut g, 1);
+    assert_eq!(outcomes(&g)[0], Some(O::Done));
+    assert_eq!(g.run.land_bought, 0);
+}
+
+#[test]
 fn variables_wait_for_the_fringe_institute() {
     let r = rules();
     let mut g = logic_open(&r);

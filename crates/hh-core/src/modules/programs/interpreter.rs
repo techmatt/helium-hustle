@@ -441,6 +441,41 @@ fn build(r: &Rules, g: &mut GameState, building: &str, short: &str) -> LineOutco
     }
 }
 
+/// (388) `buy land up to N`'s target held: at least `most` land owned in all (free plus
+/// built on, `economy::land_owned`).
+fn land_held(g: &GameState, most: u32) -> bool {
+    crate::modules::economy::land_owned(g) >= Fx::from_int(i64::from(most))
+}
+
+/// Pads pointed at `good` now (`set pads <good> up to N`'s count).
+fn pads_on(g: &GameState, good: &str) -> u32 {
+    (0..g.run.pads.len()).filter(|&i| crate::modules::shipments::on(g, i, Some(good))).count() as u32
+}
+
+/// (388) An `up to` line's target held now: `Some(true)` with `build <b> up to N` at N
+/// owned, `buy land up to N` at N land owned in all, or `set pads <good> up to N` with N
+/// pads on the good (the step's own tests, so `until done` and the Blocks tint agree);
+/// `None` for a line with no target.
+fn held(g: &GameState, op: &Op) -> Option<bool> {
+    match op {
+        Op::Build { building, up_to: Some(most) } => Some(g.owned(building) >= *most),
+        Op::BuyLand { up_to: Some(most) } => Some(land_held(g, *most)),
+        Op::Act { verb: Verb::SetPads, target: Some(good), amount: Some(Amount::N(n)), .. } => {
+            Some(pads_on(g, good) >= *n)
+        }
+        _ => None,
+    }
+}
+
+/// (388) Per line of the view: an `up to` line's target held now, its number from its
+/// variable when one stands in it (`held`); `None` for a line with no target.
+pub fn target_met(r: &Rules, g: &GameState, e: &Entry) -> Option<bool> {
+    match &e.var {
+        Some(v) => held(g, &with_var(r, g, e.op.clone(), v)),
+        None => held(g, &e.op),
+    }
+}
+
 fn buy_land(r: &Rules, g: &mut GameState, short: &str) -> LineOutcome {
     let needs =
         BTreeMap::from([(crate::modules::economy::CREDITS.to_string(), crate::modules::economy::land_price(r, g))]);
@@ -515,9 +550,7 @@ fn act(
             let (Some(good), Some(Amount::N(n))) = (target, amount) else {
                 return LineOutcome::Failed;
             };
-            let have =
-                (0..g.run.pads.len()).filter(|&i| crate::modules::shipments::on(g, i, Some(good))).count() as u32;
-            if have >= n {
+            if pads_on(g, good) >= n {
                 LineOutcome::Done
             } else if crate::modules::shipments::point_idle(r, g, good, n) > 0 {
                 LineOutcome::Ran
@@ -728,7 +761,7 @@ fn pass_done(g: &GameState, op: &Op, outcome: LineOutcome) -> bool {
     match outcome {
         LineOutcome::Failed | LineOutcome::Skipped => false,
         LineOutcome::Ran => match op {
-            Op::Build { building, up_to: Some(most) } => g.owned(building) >= *most,
+            Op::Build { up_to: Some(_), .. } | Op::BuyLand { up_to: Some(_) } => held(g, op) == Some(true),
             _ => true,
         },
         LineOutcome::True | LineOutcome::False | LineOutcome::Jumped | LineOutcome::Done => true,
@@ -920,9 +953,10 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
                 (LineOutcome::Ran, next)
             }
             // Done: nothing to buy, the step only.
-            Op::Build { building, up_to: Some(most) } if g.owned(building) >= *most => (LineOutcome::Done, next),
+            // 388 for land: done once that much land is owned in all, the step only.
+            Op::Build { .. } | Op::BuyLand { .. } if held(g, &op) == Some(true) => (LineOutcome::Done, next),
             Op::Build { building, .. } => (build(r, g, building, &short), next),
-            Op::BuyLand {} => (buy_land(r, g, &short), next),
+            Op::BuyLand { .. } => (buy_land(r, g, &short), next),
             Op::Act { verb: Verb::LoadProgram, target, tab: Some(t), .. }
                 if *t as usize == i
                     && !loadout_named(g, target.as_deref()).is_some_and(|at| holds_loadout(g, at, *t)) =>
@@ -1004,13 +1038,14 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
 }
 
 /// (328) The line's own number from variable `v`'s value now, whole and at least 0: a
-/// command's count, `build`'s `up to`, a verb's amount (`send science`'s down to the
+/// command's count, `build`'s and `buy land`'s `up to`, a verb's amount (`send science`'s down to the
 /// funnel's step, at most 100).
 fn with_var(r: &Rules, g: &GameState, op: Op, v: &str) -> Op {
     let n = variables::count(g, v);
     match op {
         Op::Command { command, target, .. } => Op::Command { command, target, count: n },
         Op::Build { building, up_to: Some(_) } => Op::Build { building, up_to: Some(n) },
+        Op::BuyLand { up_to: Some(_) } => Op::BuyLand { up_to: Some(n) },
         Op::Act { verb, target, tab, amount: Some(Amount::N(_)) } => {
             let n = if verb == Verb::SendScience {
                 let step = r.p.earth_tech.funnel_step.max(1);

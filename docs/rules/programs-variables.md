@@ -32,7 +32,7 @@ building's, resource's, research's, project's or Earth Tech track's id or name i
   right the clause's `var`, read when the condition is checked; and after its `%`
   (`run day % CYCLE = 0`, the clause's `modulo_var`), whole, rounded down, a value below 1
   reading nothing (the clause is false), as `% 0` does;
-- for a line's own number (`Entry.var`): a command's repeat count, `build`'s `up to`, a
+- for a line's own number (`Entry.var`): a command's repeat count, `build`'s and `buy land`'s `up to`, a
   verb's amount (`assign processors`, `run`, `set pads ... up to`, `fund`, `send science`,
   `pay atlas`), but not `all`, or a `SET`'s step (`SET X = X + STEP`).
 

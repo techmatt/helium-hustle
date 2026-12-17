@@ -550,9 +550,9 @@ async function programLogic(grant) {
   const ids = await evaluate(`document.querySelector('.lines').textContent`);
   check(!/[a-z]_[a-z]/.test(ids), 'lines show display names, never ids');
   await grant('credits', '300');
-  const now = () => evaluate(`[...document.querySelectorAll('.lines li')].map((l) => [...l.querySelectorAll('[data-cond-now]')].map((c) => c.textContent.trim()).join(' | '))`);
+  const now = () => evaluate(`[...document.querySelectorAll('.lines li')].map((l) => [...l.querySelectorAll('[data-cond-now]')].map((c) => (c.dataset.condNow === 'true' ? '✓' : '✗')).join(' | '))`);
   const before = await now();
-  // 360: a ✓ or ✗ alone (the value only in its hover).
+  // 360: a mark alone (the value only in its hover); 388: a filled box, read here as ✓ or ✗.
   check(/^[✓✗]$/.test(before[1]) && before[3].split(' | ').length === 2 && /^[✓✗]$/.test(before[5]), `conditions show ✓/✗ live: ${before[1]}; ${before[3]}; ${before[5]}`);
   await speed(10);
   await waitFor(`document.querySelector(${q(line(5))})?.classList.contains('out-false')`, 'the program to reach its false if', 8000);

@@ -209,7 +209,7 @@ export function lineText(v: View, e: Entry): string {
     case 'build':
       return `Build ${name(v, e.building)}${e.up_to != null ? ` up to ${e.var ?? e.up_to}` : ''}`;
     case 'buy_land':
-      return 'Buy Land';
+      return `Buy Land${e.up_to != null ? ` up to ${e.var ?? e.up_to}` : ''}`;
     case 'if':
       return `If ${conditionText(v, e.when)}`;
     case 'while':
@@ -417,9 +417,14 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
         )
       )}
       {now && (
-        <span class={`cond-now ${now.holds ? 'is-true' : 'is-false'}`} data-cond-now {...tip(`${readingLabel(v, c.reading)} now: ${shown(c.reading, now.value)}`)}>
-          {now.holds ? '✓' : '✗'}
-        </span>
+        // 388: a small filled box, dark green true, dark red false (the value in its hover).
+        <span
+          class={`cond-now ${now.holds ? 'is-true' : 'is-false'}`}
+          data-cond-now={now.holds ? 'true' : 'false'}
+          role="img"
+          aria-label={now.holds ? 'true' : 'false'}
+          {...tip(`${now.holds ? 'True' : 'False'}: ${readingLabel(v, c.reading)} now ${shown(c.reading, now.value)}`)}
+        />
       )}
     </span>
   );
@@ -670,9 +675,32 @@ export function LogicBody({ v, e, now, set, owned: showOwned = true }: { v: View
       return (
         <span class="line-logic">
           <b>Buy Land</b>
+          {/* 388: as Build's, the land owned in all. */}
+          <label class="up-to">
+            up to
+            <NumberField
+              inputMode="numeric"
+              placeholder="any"
+              aria-label="Up to"
+              title="Stop once this much land is owned in all, free plus built on (empty: buy one every pass)"
+              value={e.up_to == null ? '' : String(e.up_to)}
+              commit={(text) => {
+                // Empty: no limit. Anything but a whole number from 1 reverts.
+                if (text === '') {
+                  const { up_to: _, ...rest } = e;
+                  set(rest);
+                } else if (/^\d{1,9}$/.test(text) && Number(text) >= 1) set({ ...e, up_to: Number(text) });
+              }}
+            />
+          </label>
           <span class="muted">
             {num(v.land_price)} {name(v, 'credits')}
           </span>
+          {showOwned && (
+            <span class="muted" data-owned>
+              have {num(v.land_owned)}
+            </span>
+          )}
         </span>
       );
     case 'act':
