@@ -47,16 +47,23 @@ pub fn save_loadout(r: &Rules, g: &mut GameState, program: u32, slot: Option<u32
             l.variables = variables;
         }
     }
+    // (395) The tab's lines are saved now: a program's `load` may replace them.
+    g.run.programs[program as usize].mark_saved();
     Ok(())
 }
 
 /// Replaces a program's lines with a loadout's ([`super::set_program`]: what this run
 /// hasn't unlocked yet loads, and is passed over free when run). Its variables the table
-/// lacks join it first (328).
+/// lacks join it first (328). This is the Library's Load and a run's startup load, which
+/// replace whatever the tab holds; a program's `load` line asks [`super::load_blocked`] first.
 pub fn load_loadout(r: &Rules, g: &mut GameState, loadout: u32, program: u32) -> Result<(), String> {
     let l = loadout_mut(g, loadout)?.clone();
     super::variables::adopt(g, &l);
-    super::set_program(r, g, program, &l.entries)
+    super::check_entries(r, g, program, &l.entries)?;
+    super::put_entries(g, program, &l.entries)?;
+    // (395) Loaded lines are saved ones.
+    g.run.programs[program as usize].mark_saved();
+    Ok(())
 }
 
 pub fn rename_loadout(r: &Rules, g: &mut GameState, loadout: u32, name: &str) -> Result<(), String> {

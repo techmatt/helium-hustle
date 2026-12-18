@@ -221,6 +221,8 @@ fn program_mut(g: &mut GameState, program: u32) -> Result<&mut Program, String> 
 /// ([`locked`] says why).
 pub fn set_program(r: &Rules, g: &mut GameState, program: u32, entries: &[Entry]) -> Result<(), String> {
     check_entries(r, g, program, entries)?;
+    // (395) An edit, not a load: the lines last loaded or saved are kept to compare with.
+    program_mut(g, program)?.editing();
     put_entries(g, program, entries)
 }
 
@@ -308,6 +310,7 @@ pub fn edit_program(
         .filter_map(|k| to.get(&k).copied())
         .filter(|&j| matches!(entries[j as usize].op, Op::UntilDone {}))
         .collect();
+    p.editing();
     p.entries = entries.to_vec();
     p.entry = entry;
     p.step = step;

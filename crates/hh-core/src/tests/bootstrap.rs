@@ -136,9 +136,15 @@ fn a_bootstrap_program_does_each_job_once_then_is_done_while_it_loops() {
     }
     assert_eq!(again[0], Some(O::True));
     assert!(again[1..].iter().all(|o| *o == Some(O::Done)), "{again:?}");
-    // A hand-edited tab differs: `load` restores the saved version from the top.
-    r.apply(&mut g, &Action::SetProgram { program: 1, entries: vec![Entry::command("idle", 3)] }).unwrap();
+    // 395: a hand-edited tab holds unsaved edits, which `load` never replaces; saved, the
+    // next pass restores the named program from the top.
+    let edited = vec![Entry::command("idle", 3)];
+    r.apply(&mut g, &Action::SetProgram { program: 1, entries: edited.clone() }).unwrap();
     r.advance(&mut g, 2);
+    assert_eq!(g.run.programs[1].entries, edited);
+    r.apply(&mut g, &Action::SaveLoadout { program: 1, slot: None, name: "Edited".into() }).unwrap();
+    // One step a day: the six lines round to the `load` again.
+    r.advance(&mut g, 6);
     assert_eq!(g.run.programs[1].entries, saved);
 }
 

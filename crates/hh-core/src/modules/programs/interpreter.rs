@@ -503,6 +503,18 @@ pub fn holds_loadout(g: &GameState, at: u32, tab: u32) -> bool {
     }
 }
 
+/// (395) A `load "<program>" into <tab>` line that would replace unsaved edits: the saved
+/// program is there, the tab doesn't hold it already, and the tab's lines are unsaved
+/// ([`Program::unsaved`]). The line doesn't load: done, the step only (display: its own
+/// tab's light, as a pad line with no pad ready). The tab it names, if so.
+pub fn load_blocked(g: &GameState, op: &Op) -> Option<u32> {
+    let Op::Act { verb: Verb::LoadProgram, target, tab: Some(t), .. } = op else {
+        return None;
+    };
+    let at = loadout_named(g, target.as_deref())?;
+    (!holds_loadout(g, at, *t) && g.run.programs.get(*t as usize).is_some_and(Program::unsaved)).then_some(*t)
+}
+
 /// The command a pad verb ran (lines saved before 393 read as its line, `Op::unlegacy`),
 /// its costs and boredom included: Launch Pads or Load Pads.
 pub fn pad_command(verb: Verb) -> Option<&'static Command> {
@@ -648,6 +660,8 @@ fn act(
             // 391: left on the empty library's placeholder: nothing to do, done.
             (None, _) if empty_library_line(target, NO_SAVED_PROGRAMS, None) => LineOutcome::Done,
             (Some(at), Some(t)) if holds_loadout(g, at, t) => LineOutcome::Done,
+            // 395: never over unsaved edits; done, the step only ([`load_blocked`]).
+            (Some(_), Some(t)) if g.run.programs.get(t as usize).is_some_and(Program::unsaved) => LineOutcome::Done,
             (Some(at), Some(t)) => ok(load_loadout(r, g, at, t)),
             _ => LineOutcome::Failed,
         },
@@ -886,11 +900,13 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
         // The line's note is today's last run's.
         g.run.today.shorts.remove(&short);
         // A step's outcome, and the tab's tally of steps (display: its light):
-        // a failure; a skip (an output would pass its cap, or `load`/`launch pads`
-        // with no pad ready) or a step that noted a short, neither; anything else in full (a verb with its
+        // a failure; a skip (an output would pass its cap, `load`/`launch pads`
+        // with no pad ready, or 395 a `load` into a tab with unsaved edits) or a step that noted a short, neither; anything else in full (a verb with its
         // goal already met is done, like `build ... up to N`).
         // (393) A pad line whose count is a variable at 0 is done as any command's is: in full.
-        let verb = pads_verb(&op) && !var.as_ref().is_some_and(|v| variables::count(g, v) == 0);
+        // (395) A `load` held back by its tab's unsaved edits likewise: its `Done` is no load.
+        let blocked = load_blocked(g, &op).is_some();
+        let verb = blocked || pads_verb(&op) && !var.as_ref().is_some_and(|v| variables::count(g, v) == 0);
         // 293: a `pick` on a row not reached yet is skipped, not trouble: in full.
         let pick = matches!(op, Op::Act { verb: Verb::Pick, .. });
         let mark = |g: &mut GameState, l: usize, o: LineOutcome| {
@@ -973,6 +989,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
             Op::BuyLand { .. } => (buy_land(r, g, &short), next),
             Op::Act { verb: Verb::LoadProgram, target, tab: Some(t), .. }
                 if *t as usize == i
+                    && !blocked
                     && !loadout_named(g, target.as_deref()).is_some_and(|at| holds_loadout(g, at, *t))
                     && !empty_library_line(
                         target.as_deref(),

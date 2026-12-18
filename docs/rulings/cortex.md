@@ -25,7 +25,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
 - **The Talents library (Matt, Dec 14; 360, reversing 223's setups in program loadout
   slots).** Talent setups have their own library, apart from programs, labeled "Talents" in
   the Cortex: a "Save talents as [name] Save" box on top, then a row per saved setup with its
-  talent count, Load and a "…" menu (Rename, Delete, Overwrite), the Programs view's Library
+  talent count, Load, Overwrite (395: beside Load) and a "…" menu (Rename, Delete), the Programs view's Library
   pattern. Loading is a free respec into the setup; loading a program never touches talents.
   No cap (the list scrolls). A program's `load talents "<name>"` line does what Load does
   ([programs.md](programs.md), *Metaprogramming lines*). Setups saved in program slots before

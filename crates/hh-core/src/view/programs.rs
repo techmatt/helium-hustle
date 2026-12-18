@@ -123,6 +123,7 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
     if problem.is_none() {
         for (l, e) in p.entries.iter().enumerate() {
             let short = g.run.today.shorts.get(&format!("program:{i}:{l}"));
+            let held_back = programs::load_blocked(g, &e.op);
             let why = match (today.and_then(|t| t.get(&(l as u32))), short) {
                 // A `build` whose price passes its cap (267) needs storage, not stock.
                 (_, Some(s)) if crate::modules::economy::cap(r, g, &s.resource).is_some_and(|c| s.need > c) => {
@@ -139,6 +140,10 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
                 // 293: a `pick` whose row isn't reached yet is no trouble.
                 (Some(LineOutcome::Skipped), None) if matches!(e.op, Op::Act { verb: Verb::Pick, .. }) => continue,
                 (Some(LineOutcome::Skipped), None) => "output would pass its cap".to_string(),
+                // (395) A `load` held back: the tab it names has unsaved edits.
+                (Some(LineOutcome::Done), None) if held_back.is_some() => {
+                    format!("Program {} has unsaved edits", crate::state::slot_letter(held_back.unwrap_or_default()))
+                }
                 // (393) Not a pad line whose count is a variable at 0: done as any command's.
                 (Some(LineOutcome::Done), None)
                     if programs::pads_verb(&e.op)

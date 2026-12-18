@@ -84,6 +84,17 @@ Variables and the right column (Variables, Library, All instructions):
   (unlock gates unchanged), even with nothing saved; then the name dropdown holds one entry,
   "<no saved programs>" / "<no saved talents>", and a line left on it does nothing and is
   done (never stalls `until done`).
+- **A program's `load` never replaces unsaved work (Matt, Dec 17; 395).** If the tab a
+  `load "<program>" into <tab>` line names has unsaved edits (its text differs from what was
+  last loaded into or saved from that tab; an empty tab never counts; text written from
+  scratch and never saved does), the line does not load: it is done, the step only, and its
+  own tab's light goes yellow with "<tab> has unsaved edits" (the "no pad ready" pattern).
+  Saving the tab to the Library, or a manual Load into it, clears the state, and the next
+  pass loads normally. A manual Load from the Library still overwrites without a block. The
+  state is saved with the game and goes wherever the tab's text goes. *Defaults (395):* a
+  line loading into its own tab is held back the same way; a tab already holding the named
+  program's lines is done as before (no yellow); an edit undone is not unsaved; a Text draft
+  not applied yet is not the tab's text (it is kept as a draft, as before).
 - **Pickers list everything unlocked this career (Matt, Dec 15; 376).** Goal: design
   programs before things are available right now. Every option list in the editor (Blocks'
   dropdowns for build, run, research, fund, buy, set pads, focus, pick and the like, and the

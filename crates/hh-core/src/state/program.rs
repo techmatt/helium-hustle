@@ -657,6 +657,49 @@ pub struct Program {
     /// afresh when the pointer reaches the block line and each time it goes round.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub unfinished: BTreeSet<u32>,
+    /// (395) How the lines stand against the Library: a program's `load ... into` this tab
+    /// never replaces unsaved lines ([`Program::unsaved`]).
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub saved: Saved,
+}
+
+/// (395) A tab's lines against what was last loaded into it or saved from it.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Saved {
+    /// Nothing was ever loaded into the tab or saved from it: any lines are unsaved.
+    #[default]
+    Never,
+    /// The lines are the ones last loaded or saved.
+    Same,
+    /// The lines were edited since; these are the ones last loaded or saved.
+    Was(Vec<Entry>),
+}
+
+impl Program {
+    /// (395) The tab holds unsaved edits: lines, and not the ones last loaded into it or
+    /// saved from it (an empty tab never does; lines written from scratch and never saved do).
+    pub fn unsaved(&self) -> bool {
+        !self.entries.is_empty()
+            && match &self.saved {
+                Saved::Never => true,
+                Saved::Same => false,
+                Saved::Was(base) => *base != self.entries,
+            }
+    }
+
+    /// (395) The lines are about to be edited (not loaded): keeps the ones last loaded or
+    /// saved to compare with.
+    pub fn editing(&mut self) {
+        if self.saved == Saved::Same {
+            self.saved = Saved::Was(self.entries.clone());
+        }
+    }
+
+    /// (395) The lines now are the ones last loaded or saved.
+    pub fn mark_saved(&mut self) {
+        self.saved = Saved::Same;
+    }
 }
 
 /// A repeated line's pass: runs done of it, how many failed, and which of the

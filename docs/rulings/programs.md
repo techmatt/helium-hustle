@@ -54,8 +54,8 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
 - **Verbs are safe to loop (Matt, 2026-12-07; 293).** A program loops, so a line whose goal
   already holds is *done* (its step, nothing else), as `research X` is. `load <saved
   program> into <tab>` is done when the tab already holds exactly that saved program's lines,
-  the pointer left alone; a hand-edited tab differs, so `load` restores the saved version
-  from the top. **`run <building> <N | all>` replaces `pause` and `resume`**, which go
+  the pointer left alone; a tab holding other saved lines is loaded from the top, one with
+  unsaved edits left alone (395: [programs-editor.md](programs-editor.md)). **`run <building> <N | all>` replaces `pause` and `resume`**, which go
   everywhere (language, editors, docs, sim loadouts): it sets how many run, exactly N, or all
   owned when N is more; `run X 0` stops them; the same buildings `pause` took. Text still
   reads the command `Run Simulations`.

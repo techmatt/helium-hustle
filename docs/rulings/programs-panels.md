@@ -37,8 +37,8 @@ gutter and instructions panel: [programs-editor.md](programs-editor.md).
   program. Variables is a compact table (name, start as a number-width input, current value
   as plain text, ×; an add row at the bottom) scrolling on its own past about 6 rows. The
   Library is a list: the "Save Program X as [name] Save" box on top, then each saved
-  program as a row with its line count, Load and a "…" menu (Overwrite, Startup, Rename,
-  Delete); the startup program's row shows it. Variables and Library fold, their headers
+  program as a row with its line count, Load, Overwrite (Matt, Dec 17; 395: beside Load,
+  same style, quiet as before) and a "…" menu (Startup, Rename, Delete); the startup program's row shows it. Variables and Library fold, their headers
   showing a count ("Variables 7", "Library 3"; 360: no cap); All instructions fills the rest.
   *Defaults (352):* the "…" menu opens as a strip under its row (no popover the list would
   clip); whether each panel is folded is a browser preference, open by default.

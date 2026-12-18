@@ -59,6 +59,15 @@ characters) and its lines. Saving copies a program's lines into a new slot or ov
 save under a name already held replaces the first loadout of that name in place (389: no
 duplicate; duplicates already held, from an import, stay until deleted); loading replaces a program's lines with a slot's, as `set_program` does,
 processors unchanged. A saved program keeps every line, locked, note and unparsed ones too.
+**Unsaved edits (395).** Each tab keeps how its lines stand against the library
+(`Program.saved`): `never` loaded or saved, the `same` lines as last loaded into it or saved
+from it, or edited since (`was`, with those lines). A tab has unsaved edits when it holds
+lines and they are not the ones last loaded or saved (never-saved lines count, an empty tab
+never, an edit undone doesn't). `save_loadout` from the tab and `load_loadout` into it (the
+Library's Load, the startup program) make its lines the saved ones; `set_program` and
+`edit_program` are edits. The `load` verb never replaces unsaved edits
+([programs-verbs.md](programs-verbs.md)); `load_loadout` always replaces. A new run's tabs
+start empty, `never`.
 
 **Locked lines.** A line whose need this run hasn't met is kept, never refused, by
 `set_program`, a loadout or the `load` verb; when run it is passed over free, like a note (a

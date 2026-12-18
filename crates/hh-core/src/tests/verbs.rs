@@ -207,10 +207,82 @@ fn load_program_and_assign_processors_reach_other_tabs() {
     assert_eq!(g.run.programs[2].processors, 1);
     assert_eq!(run_one(&r, &mut g, act(Verb::AssignProcessors, None, Some(2), Some(Amount::N(99)))), O::Ran);
     assert_eq!(g.run.programs[2].processors, free, "as many as are spare");
-    // Loading into its own tab: the new lines start at the top.
+    // Loading into its own tab: the new lines start at the top (395: its own lines saved).
     put(&r, &mut g, vec![act(Verb::LoadProgram, Some("Idle"), Some(0), None)]).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Loader".into() }).unwrap();
     r.advance(&mut g, 1);
     assert_eq!(g.run.programs[0].entries, vec![Entry::command("idle", 2)]);
+}
+
+/// (395) A program's `load ... into <tab>` never replaces unsaved edits: the line is done,
+/// the step only, its own tab's light yellow naming the tab, until the tab is saved to the
+/// Library or loaded into by hand. An empty tab, or lines as loaded or saved, load.
+#[test]
+fn a_load_line_never_replaces_a_tabs_unsaved_edits() {
+    use crate::view::Light;
+    let r = rules();
+    let mut g = game(&r);
+    own_free(&mut g, "data_center", 3);
+    own_free(&mut g, "solar_panel", 10);
+    let idle = vec![Entry::command("idle", 2)];
+    let mine = vec![Entry::command("idle", 3)];
+    let load = act(Verb::LoadProgram, Some("Idle"), Some(1), None);
+    let set = |g: &mut GameState, program: u32, entries: &[Entry]| {
+        r.apply(g, &Action::SetProgram { program, entries: entries.to_vec() }).unwrap();
+    };
+    let save = |g: &mut GameState, program: u32, name: &str| {
+        r.apply(g, &Action::SaveLoadout { program, slot: None, name: name.into() }).unwrap();
+    };
+    let status = |g: &GameState| r.view(g).programs[0].status.clone().unwrap();
+    set(&mut g, 1, &idle);
+    assert!(g.run.programs[1].unsaved(), "written from scratch, never saved");
+    save(&mut g, 1, "Idle");
+    assert!(!g.run.programs[1].unsaved());
+    set(&mut g, 1, &[]);
+    assert!(!g.run.programs[1].unsaved(), "an empty tab never counts");
+    // Into the empty tab: loads.
+    assert_eq!(run_one(&r, &mut g, load.clone()), O::Ran);
+    assert_eq!(g.run.programs[1].entries, idle);
+    assert!(!g.run.programs[1].unsaved(), "as loaded");
+    // Edited since: held back pass after pass, done, the light yellow and naming the tab.
+    set(&mut g, 1, &mine);
+    assert!(g.run.programs[1].unsaved());
+    for _ in 0..3 {
+        r.advance(&mut g, 1);
+        assert_eq!(outcomes(&g)[0], Some(O::Done));
+        assert_eq!(g.run.programs[1].entries, mine, "the unsaved lines stay");
+        let s = status(&g);
+        assert_eq!((s.light, s.full), (Light::Yellow, 0), "{}", s.tip);
+        assert!(s.tip.ends_with(": Program B has unsaved edits"), "{}", s.tip);
+    }
+    // Edited back to the lines as loaded: nothing unsaved, and it holds them already.
+    r.apply(&mut g, &Action::EditProgram { program: 1, entries: idle.clone(), from: vec![None] }).unwrap();
+    assert!(!g.run.programs[1].unsaved(), "back to what was loaded");
+    set(&mut g, 1, &mine);
+    // Saved to the Library: the next pass loads.
+    save(&mut g, 1, "Mine");
+    r.advance(&mut g, 1);
+    assert_eq!(outcomes(&g)[0], Some(O::Ran));
+    assert_eq!(g.run.programs[1].entries, idle);
+    assert_eq!(status(&g).light, Light::Green);
+    // A manual Load from the Library replaces unsaved lines without a block, and clears it.
+    set(&mut g, 1, &mine);
+    let at = programs::loadout_named(&g, Some("Mine")).unwrap();
+    set(&mut g, 1, &[Entry::command("idle", 4)]);
+    r.apply(&mut g, &Action::LoadLoadout { loadout: at, program: 1 }).unwrap();
+    assert_eq!(g.run.programs[1].entries, mine);
+    assert!(!g.run.programs[1].unsaved());
+    r.advance(&mut g, 1);
+    assert_eq!(g.run.programs[1].entries, idle, "the line loads again");
+    // Into its own tab, its own lines unsaved: held back too.
+    let own_tab = act(Verb::LoadProgram, Some("Idle"), Some(0), None);
+    assert_eq!(run_one(&r, &mut g, own_tab.clone()), O::Done);
+    assert_eq!(g.run.programs[0].entries, vec![own_tab]);
+    assert!(status(&g).tip.ends_with(": Program A has unsaved edits"), "{}", status(&g).tip);
+    // The state is saved state: a reloaded game holds it.
+    let back: GameState = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
+    assert_eq!(back, g);
+    assert!(back.run.programs[0].unsaved() && !back.run.programs[1].unsaved());
 }
 
 #[test]

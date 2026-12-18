@@ -2,8 +2,9 @@
 // row; 352: a list in the view's right column, under Variables, folding to "Library 3";
 // 360: no cap, the list scrolls):
 // the "Save Program X as [name] Save" box at the top (the tab open in the view, as a new
-// slot), then every saved program as a row with its line count, Load (into that tab) and a
-// "…" menu: Overwrite, Startup, Rename and Delete. The library is career state in the engine
+// slot), then every saved program as a row with its line count, Load (into that tab),
+// Overwrite (that tab's lines over it; 395: beside Load) and a "…" menu: Startup, Rename and
+// Delete. The library is career state in the engine
 // (it outlives retirement, and loading is how a program comes back in a later run); the web
 // client also keeps it in browser storage, so it carries across new games and loaded saves
 // (store.ts, `LIBRARY_KEY`). Once Bootstrap is built (293), one saved program may be marked
@@ -158,6 +159,16 @@ export function Library({ v, program }: { v: View; program: number }) {
                     </button>
                     <button
                       type="button"
+                      class="tiny"
+                      data-testid={`loadout-overwrite-${i}`}
+                      disabled={empty}
+                      {...tip(`Save Program ${letter}'s lines over this one, keeping its name`)}
+                      onClick={() => save(i)}
+                    >
+                      Overwrite
+                    </button>
+                    <button
+                      type="button"
                       class="tiny loadout-more"
                       data-testid={`loadout-menu-${i}`}
                       aria-haspopup="menu"
@@ -170,17 +181,6 @@ export function Library({ v, program }: { v: View; program: number }) {
                   </div>
                   {menu === i && (
                     <div class="loadout-menu" role="menu">
-                      <button
-                        type="button"
-                        role="menuitem"
-                        class="tiny"
-                        data-testid={`loadout-overwrite-${i}`}
-                        disabled={empty}
-                        {...tip(`Save Program ${letter}'s lines over this one, keeping its name`)}
-                        onClick={pick(() => save(i))}
-                      >
-                        Overwrite
-                      </button>
                       {(v.startup_open || v.startup === i) && (
                         <button
                           type="button"

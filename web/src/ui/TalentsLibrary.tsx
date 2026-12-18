@@ -1,8 +1,8 @@
 // The Cortex's Talents library (360, Matt, Dec 14: talent setups apart from programs; was a
 // loadout picker in the Cortex bar): the Programs view's Library pattern, in the Cortex's
 // left column above the Grand Theorems. A "Save talents as [name] Save" box on top, then
-// every saved setup as a row with its talent count, Load and a "…" menu: Rename, Delete and
-// Overwrite. Loading is a free respec into the setup (its talents taken in order as points
+// every saved setup as a row with its talent count, Load, Overwrite (395: beside Load) and a
+// "…" menu: Rename and Delete. Loading is a free respec into the setup (its talents taken in order as points
 // come, a swap waiting for the next retirement); loading a program never touches talents.
 // No cap: the list scrolls. Every change is an engine action; the engine checks names.
 // Saving under a name the list holds replaces that setup in place (389). A save shows no
@@ -141,6 +141,9 @@ export function TalentsLibrary({ cx, nameMax, say }: { cx: CortexView; nameMax: 
                 >
                   Load
                 </button>
+                <button type="button" class="cx-btn" data-testid={`talents-overwrite-${i}`} {...tip('Save this talent setup over this one, keeping its name')} onClick={() => save(i)}>
+                  Overwrite
+                </button>
                 <button
                   type="button"
                   class="cx-btn loadout-more"
@@ -169,9 +172,6 @@ export function TalentsLibrary({ cx, nameMax, say }: { cx: CortexView; nameMax: 
                   </button>
                   <button type="button" role="menuitem" class="cx-btn" data-testid={`talents-delete-${i}`} onClick={pick(() => act({ type: 'delete_talents', setup: i }) && say(`Deleted ${t.name}`))}>
                     Delete
-                  </button>
-                  <button type="button" role="menuitem" class="cx-btn" data-testid={`talents-overwrite-${i}`} {...tip('Save this talent setup over this one, keeping its name')} onClick={pick(() => save(i))}>
-                    Overwrite
                   </button>
                 </div>
               )}
