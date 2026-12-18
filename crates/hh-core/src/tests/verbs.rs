@@ -24,6 +24,11 @@ fn run_line(r: &Rules, g: &mut GameState, e: Entry) -> Option<O> {
     outcomes(g)[0]
 }
 
+/// A pad command's line (`load pads [good]`, `launch pads [good]`).
+fn pad(command: &str, good: Option<&str>) -> Entry {
+    Entry::new(crate::state::Op::Command { command: command.into(), target: good.map(str::to_string), count: 1 })
+}
+
 /// [`run_line`] for a line that runs.
 fn run_one(r: &Rules, g: &mut GameState, e: Entry) -> O {
     run_line(r, g, e).expect("ran")
@@ -77,16 +82,12 @@ fn research_buys_once_and_is_done_after() {
 }
 
 #[test]
-fn pad_verbs_with_nothing_to_do_cost_the_step_only() {
+fn pad_lines_with_nothing_to_do_cost_the_step_only() {
     let r = rules();
     let mut g = game(&r);
     let mut early = g.clone();
     early.career.completed_quests.remove("qfull_load");
-    assert_eq!(
-        run_line(&r, &mut early, act(Verb::LaunchPads, None, None, None)),
-        None,
-        "locked (before 1.3 is done): skipped free"
-    );
+    assert_eq!(run_line(&r, &mut early, pad("launch_pads", None)), None, "locked (before 1.3 is done): skipped free");
     own_free(&mut g, "launch_pad", 1);
     own_free(&mut g, "solar_panel", 10);
     set(&mut g, "he3", "0");
@@ -95,7 +96,7 @@ fn pad_verbs_with_nothing_to_do_cost_the_step_only() {
     let mut bare = g.clone();
     put(&r, &mut bare, vec![]).unwrap();
     r.advance(&mut bare, 1);
-    for line in [act(Verb::LaunchPads, None, None, None), act(Verb::LoadPads, Some("he3"), None, None)] {
+    for line in [pad("launch_pads", None), pad("load_pads", Some("he3"))] {
         let mut h = g.clone();
         assert_eq!(run_one(&r, &mut h, line), O::Done, "no pad ready, nothing to load");
         assert_eq!(h.run.resources, bare.run.resources, "no costs, no boredom");
@@ -148,7 +149,7 @@ fn folded_readings_guard_assign_and_set_pads_exactly() {
 }
 
 #[test]
-fn pad_verbs_and_readings_address_pads_by_good() {
+fn pad_lines_and_readings_address_pads_by_good() {
     let r = rules();
     let mut g = game(&r);
     own_free(&mut g, "launch_pad", 2);
@@ -161,7 +162,7 @@ fn pad_verbs_and_readings_address_pads_by_good() {
     assert_eq!(run_one(&r, &mut g, set_ti), O::Done, "one carries it already");
     set(&mut g, "titanium", "40");
     set(&mut g, "he3", "0");
-    assert_eq!(run_one(&r, &mut g, act(Verb::LoadPads, Some("titanium"), None, None)), O::Ran);
+    assert_eq!(run_one(&r, &mut g, pad("load_pads", Some("titanium"))), O::Ran);
     let per = crate::modules::shipments::load_amount(&r, &g);
     let cargo = |g: &GameState, good: &str| {
         g.run.pads.iter().filter(|p| p.good.as_deref() == Some(good)).fold(Fx::ZERO, |s, p| s + p.cargo)
@@ -173,9 +174,9 @@ fn pad_verbs_and_readings_address_pads_by_good() {
     set(&mut g, "propellant", "100");
     // Paused, it doesn't launch: done.
     g.run.pads[ti].paused = true;
-    assert_eq!(run_one(&r, &mut g, act(Verb::LaunchPads, Some("titanium"), None, None)), O::Done);
+    assert_eq!(run_one(&r, &mut g, pad("launch_pads", Some("titanium"))), O::Done);
     g.run.pads[ti].paused = false;
-    assert_eq!(run_one(&r, &mut g, act(Verb::LaunchPads, Some("titanium"), None, None)), O::Ran);
+    assert_eq!(run_one(&r, &mut g, pad("launch_pads", Some("titanium"))), O::Ran);
     assert_eq!(g.run.stats.shipments, 1);
 }
 
@@ -325,7 +326,10 @@ fn set_program_refuses_act_lines_with_the_wrong_slots() {
         act(Verb::Research, None, None, None),
         act(Verb::SetPads, Some("he3"), None, None),
         act(Verb::SetPads, Some("he3"), None, Some(Amount::All)),
-        act(Verb::LaunchPads, Some("regolith"), None, None),
+        pad("launch_pads", Some("regolith")),
+        // A pad line is its command's line (393): the verbs only read lines saved before.
+        act(Verb::LaunchPads, None, None, None),
+        act(Verb::LoadPads, Some("he3"), None, None),
         act(Verb::AssignProcessors, None, Some(99), Some(Amount::N(1))),
         act(Verb::Retire, Some("x"), None, None),
         act(Verb::LoadProgram, Some("x"), None, None),

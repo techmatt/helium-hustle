@@ -1,4 +1,5 @@
-//! Thin wasm-bindgen layer over `hh-core`. No rules live here.
+//! Thin wasm-bindgen layer over `hh-core` and `hh-sim`'s players in the page (the debug
+//! autopilot, the live autoplayer, the play record). No rules live here.
 //!
 //! Configs, states, actions, views and records cross the boundary as JSON
 //! strings; seeds are decimal strings (any `u64`). Errors (bad JSON, a bad

@@ -7,6 +7,7 @@ import { useState } from 'preact/hooks';
 import type { IdeologyEffect, MilestoneView } from '../engine';
 import { capitalize, num, signed } from '../format';
 import { storageGet, storageSet } from '../save';
+import { IDEOLOGY_DETAILS_KEY as DETAILS_KEY } from '../storageKeys';
 import type { Store } from '../store';
 import { Bar, PanelLine, modText, panelText } from './common';
 import { emblemArt } from './cardArt';
@@ -152,8 +153,8 @@ function MilestoneTrack({ s, rank, axis, milestones }: { s: Store; rank: number;
   );
 }
 
-/** The Show every effect checkbox: kept per browser, as Hide completed (off by default). */
-const DETAILS_KEY = 'hh.ideologyDetails';
+// The Show every effect checkbox: kept per browser (`DETAILS_KEY`), as Hide completed (off
+// by default).
 
 export function Ideologies({ s }: { s: Store }) {
   const v = s.view;

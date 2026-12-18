@@ -1,0 +1,28 @@
+# Programs: the library and the editor's lists
+
+Part of [programs.md](programs.md): the saved programs a career keeps, how a tab's lines
+stand against them, and the lists the editor offers.
+
+**Loadouts.** The library (`Career.library`, kept across retirements) holds the saved
+programs, as many as are saved (360: no cap), each a display name (trimmed, 1 to `loadout_name_max`
+characters) and its lines. Saving copies a program's lines into a new slot or over one; a new
+save under a name already held replaces the first loadout of that name in place (389: no
+duplicate; duplicates already held, from an import, stay until deleted); loading replaces a program's lines with a slot's, as `set_program` does,
+processors unchanged. A saved program keeps every line, locked, note and unparsed ones too.
+
+**Unsaved edits (395).** Each tab keeps how its lines stand against the library
+(`Program.saved`): `never` loaded or saved, the `same` lines as last loaded into it or saved
+from it, or edited since (`was`, with those lines). A tab has unsaved edits when it holds
+lines and they are not the ones last loaded or saved (never-saved lines count, an empty tab
+never, an edit undone doesn't). `save_loadout` from the tab and `load_loadout` into it (the
+Library's Load, the startup program) make its lines the saved ones; `set_program` and
+`edit_program` are edits. The `load` verb never replaces unsaved edits
+([programs-verbs.md](programs-verbs.md)); `load_loadout` always replaces. A new run's tabs
+start empty, `never`.
+
+**The editor's lists** (376, display only): every command, building, research item, project,
+Earth Tech track and resource unlocked at any point this career (`Career.unlocked`, noted at
+each day's end and each retirement (386) by `career::note_unlocked`, kept through retirements and falls), not only
+what this run has; one not available now is `unavailable` (grayed, still choosable) and its
+line is locked ([programs.md](programs.md), *Locked lines*). The instructions panel keeps a line whose only lock is its thing
+from earlier this career (`programs::feature_locked` none).

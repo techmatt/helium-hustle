@@ -5,10 +5,11 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { storageGet, storageSet } from '../save';
+import { foldKey } from '../storageKeys';
 
 /** Open unless the player folded it; kept per panel. */
 export function useFold(key: string): [boolean, () => void] {
-  const storeKey = `hh-fold-${key}`;
+  const storeKey = foldKey(key);
   const [open, setOpen] = useState(() => storageGet(storeKey) !== 'closed');
   const toggle = () => {
     setOpen(!open);

@@ -2648,7 +2648,7 @@ div.effect-source {
   gap: 3px 4px;
   min-width: 0;
 }
-/* 376: an option unlocked earlier this career but not available now: greyed, choosable. */
+/* 376: an option unlocked earlier this career but not available now: grayed, choosable. */
 option.unavailable,
 .ins-item.unavailable code,
 .ins-item.unavailable code span {
@@ -3661,9 +3661,6 @@ button.go:hover:not(:disabled) {
 .mech-bullets {
   margin: 2px 0 0;
   padding-left: 1.2em;
-}
-.mech-cost .cost-line {
-  vertical-align: middle;
 }
 
 /* ---- adversaries (adversaries.tsx) ---- */

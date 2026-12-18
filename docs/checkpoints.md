@@ -19,7 +19,7 @@ natively, with a save written:
   the first at which that project is open with nothing paid, or with `finishes` the first
   moment that project is open in the run that completes it, whichever run that is) and its
   **overrides**, a list of cheat actions (`Action::Cheat`'s JSON) applied to the save. The Menu
-  lists it under Saves' *New game from…* (Cheats on; *Start from* before 396); a row with `"dev": true` is listed only behind the
+  lists it under Saves' *New game from…* (Cheats on); a row with `"dev": true` is listed only behind the
   developer switch (`?dev` in the page's URL, `web/src/dev.ts`). Matt's two (372):
   - `act2_start` ("Act 2 start", `when: {run: 2}`): right after the Telescope retires Act 1,
     at timeline 1's start (the same moment as 2.1's quest checkpoint).
@@ -28,7 +28,7 @@ natively, with a save written:
     tier committed to the Nationalist is this spec, `agents::strong`); due only if no timeline
     was won before it (the mothership never destroyed), so a seed where it was doesn't fit.
     The career then runs ~55,000 ticks, and `make` ~20 s; this file is the big one (~1.5 MB).
-  - `telescope_run` ("Telescope run", dev only; `run3_telescope` before 255, Matt's P1 ruling,
+  - `telescope_run` ("Telescope run", dev only; Matt's P1 ruling,
     [rulings/sim-players.md](rulings/sim-players.md); kept for `strategy read telescope_run`):
     the first moment the Telescope is open in the run that finishes it (run 1), with its four
     costs overridden.

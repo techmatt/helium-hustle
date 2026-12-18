@@ -8,7 +8,7 @@ import { boredomText, slotLetter } from '../format';
 import { justMoved, seen, type Store } from '../store';
 import { AxisMark, FlowLines, PanelLine, ResChip, freshClass, mathText, navShown } from './common';
 import { editProgram } from './programStore';
-import { greyed } from './ProgramLogic';
+import { grayed } from './ProgramLogic';
 import { commandHelp, tip } from './helpText';
 
 export function Commands({ s, program }: { s: Store; program: number }) {
@@ -100,7 +100,7 @@ export function Commands({ s, program }: { s: Store; program: number }) {
 function BuildCard({ v, program }: { v: View; program: number }) {
   const [picked, setPicked] = useState<string | null>(null);
   if (!v.program_logic) return null;
-  // 376: every building unlocked this career, greyed while locked this run.
+  // 376: every building unlocked this career, grayed while locked this run.
   const options = v.buildings.filter((b) => b.known);
   const building = options.find((b) => b.id === picked)?.id ?? options.find((b) => b.unlocked)?.id ?? options[0]?.id;
   return (
@@ -110,7 +110,7 @@ function BuildCard({ v, program }: { v: View; program: number }) {
           Build{' '}
           <select aria-label="Build target" data-testid="target-build" value={building} onChange={(ev) => setPicked(ev.currentTarget.value)}>
             {options.map((b) => (
-              <option key={b.id} value={b.id} {...greyed(!b.unlocked)}>
+              <option key={b.id} value={b.id} {...grayed(!b.unlocked)}>
                 {b.name}
               </option>
             ))}

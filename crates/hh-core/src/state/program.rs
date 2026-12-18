@@ -66,7 +66,7 @@ impl<'de> Deserialize<'de> for Entry {
         };
         // Only a verb line whose verb is gone (293: `pause`, `resume`) falls back to its
         // words, kept as text (programs-text.md shows it red with the reason); any other
-        // line that doesn't read is refused as before (a misspelt key, no `op`).
+        // line that doesn't read is refused as before (a misspelled key, no `op`).
         let o = match v.as_object() {
             Some(o)
                 if o.get("op").and_then(|x| x.as_str()) == Some("act")

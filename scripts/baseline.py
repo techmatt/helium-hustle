@@ -1,5 +1,5 @@
 """A built copy of another revision, for reads against it (docs/experiments.md,
-*Reads against another revision*).
+*Reads against another revision*: docs/experiments-baseline.md).
 
     python scripts/baseline.py <rev> [--agents-from <rev2>]
     python scripts/baseline.py <rev> --web

@@ -87,8 +87,8 @@ Per pass:
   the project cards with the Ships group. 381's `experiments/results/381_bug_hunt/hunt.mjs`
   (same settings, `HH_ONLY` A-G, ~2 min a width) drives 342-378: the Cortex draft (ranks
   taken and taken back while paused, a reload, Resume, a retirement and a jump with one
-  open; reads `hhDebug.view()`), the career-wide pickers (Act 2's run 2: greyed options in
-  the Build card, Blocks and Text, a greyed line run), Restart (Text and Blocks, dirty,
+  open; reads `hhDebug.view()`), the career-wide pickers (Act 2's run 2: grayed options in
+  the Build card, Blocks and Text, a grayed line run), Restart (Text and Blocks, dirty,
   mashed, an empty program), every tile audited, Space's overlay (the countdown clear of the
   alert bar), and the page without `?dev` (the Menu, New game from…, Autoplay Off, Space pausing
   a Cortex edit into a draft), and Text Apply against the Variables panel.

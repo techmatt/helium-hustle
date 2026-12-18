@@ -30,7 +30,7 @@ implemented: [docs/rules/](docs/rules/README.md).
 | `scripts/` | Python and node helpers; each one's usage is its `--help` or docstring. Named where they are used: below, CLAUDE.md and `docs/`. |
 | `docs/` | The rules (`rules/`, `rules-history.md`), Matt's rulings (`rulings.md`), the pacing relations ([scaffold.md](docs/scaffold.md), [scaffold-battle.md](docs/scaffold-battle.md), [scaffold-cortex.md](docs/scaffold-cortex.md)), the storyline for Acts 1-2 ([storyline.md](docs/storyline.md)), debug checkpoints ([checkpoints.md](docs/checkpoints.md)), the expert's strategies ([strategies.md](docs/strategies.md)), the design and the tools; start from [docs/rules/README.md](docs/rules/README.md) or [docs/rulings.md](docs/rulings.md). |
 | `reference/` | The Godot snapshot. Never edited. |
-| `art/` | Generated art and picker images, never committed: a link to the main checkout's `art/`, itself a junction into the project's Drive home, `C:\Code\gdrive-sync\helium-hustle\art\`. The shared draw (Codex CLI) and picker scripts: [scripts/art/](scripts/art/README.md), each round's recipe in its item's `experiments/results/<item>/`; a picker is `art/pickers/<round>/manifest.json`. What ships is `web/src/assets/` ([web/README.md](web/README.md), *Theme*). Finished and rejected rounds move to `C:\Code\gdrive-sync\helium-hustle\archive\` at the same relative path. |
+| `art/` | Generated art and picker images, never committed: a link to the main checkout's `art/` (the reference looks kept in git: [docs/art/](docs/art/README.md)), itself a junction into the project's Drive home, `C:\Code\gdrive-sync\helium-hustle\art\`. The shared draw (Codex CLI) and picker scripts: [scripts/art/](scripts/art/README.md), each round's recipe in its item's `experiments/results/<item>/`; a picker is `art/pickers/<round>/manifest.json`. What ships is `web/src/assets/` ([web/README.md](web/README.md), *Theme*). Finished and rejected rounds move to `C:\Code\gdrive-sync\helium-hustle\archive\` at the same relative path. |
 | `out/` | Scratch and run output, git-ignored. |
 
 **One wasm build for the page**, `web/src/wasm/` (git-ignored), by `node web/scripts/build-wasm.mjs`, which
@@ -67,8 +67,9 @@ cargo build --profile fast -p hh-sim         # a sim player's edit loop: target/
 node web/scripts/build-wasm.mjs              # -> web/src/wasm; ~80 s cold, <1 s when inputs are unchanged
 node scripts/wasm-smoke.mjs                  # native = wasm on that build; ~1 s
 python scripts/warning_checks.py             # warning checks: ~1 s; after a Rust or content change the lanes' hh-sim and the wasm build, then parity and balance (~30 s once built, ~2.5 min with those builds (324): background it; --help)
-cd web && npm ci && npm run dev              # the browser UI (web/README.md)
-cd web && npm run wasm && npm test           # the web fast lane, ~2.4 s once web/src/wasm exists (tsc ~1.6 s of it); a fresh worktree runs `npm ci` first
+cd web && npm ci && npm run wasm             # a fresh worktree, once: node_modules, then web/src/wasm (tsc and `npm test` need it)
+cd web && npm test                           # the web fast lane, ~2.4 s (tsc ~1.6 s of it)
+cd web && npm run dev                        # the browser UI (web/README.md)
 ```
 
 Run `hh-sim` from the repo root: its default files (`configs/`, `experiments/`,
@@ -80,7 +81,9 @@ block means removing its struct and field too.
 
 **Test lanes.** When to run which: CLAUDE.md, *Working rules*. A test over ~2 s is marked
 `#[ignore = "slow lane: ..."]` and only `cargo test-all` (or `cargo test-slow`, those alone)
-runs it; a long seeded check splits its cases (`keel_etas`). A career test stops once all it
+runs it; a long seeded check splits its cases (`keel_etas`). A second form, `#[ignore = "a
+read, on request: HH_X=1 ..."]`, marks a read no lane plays: it returns at once unless its
+variable is set. A career test stops once all it
 asserts is settled (260, 346), a grid's player that never ends Act 1's run plays only as long
 as the test needs (346), and a game several tests read is played once (`golden_session`,
 hh-core's `script_game`).
@@ -89,21 +92,16 @@ runs every test binary at once, each printed whole as it ends, then their times 
 binary's panics sit above the times: don't tail the log short). A bare word filters:
 `cargo test-all -p hh-core golden`. Backgrounded, end the command `; echo EXIT $?` and wait
 for `^EXIT` (a guessed done-line may never print) with the pid beside it: a wait on the pid
-alone can outlast the tests by many minutes, the linker's `vctip.exe` still running (369). To time single
-tests, run the test binary (`<exe> --list`, `<exe> --exact <name>`), under
-`target/debug/build/<crate>/<hash>/out/` (per-test times: `RUSTC_BOOTSTRAP=1 <exe> -Z
-unstable-options --report-time`; set on `cargo` instead, it rebuilds everything). `cargo test`
-runs its binaries one after another (their sum). `cli.rs` plays the full-view grid in a child
-process of itself (`full_view_child`), so no test there holds a lock; the checkpoint rebuild
-is a binary of its own (`tests/checkpoints.rs`), so a stale one starts with the lane (383). Why a cold build takes what it does, and what does not speed it up (sccache, rust-lld, a shared target dir): [docs/build-machine.md](docs/build-machine.md). In `web/`, e2e and qa are the browser lanes, on request only (web/TESTING.md); qa, the bug
+alone can outlast the tests by many minutes, the linker's `vctip.exe` still running (369). Timing single
+tests, how the lanes' binaries run, and why a cold build takes what it does (sccache, rust-lld
+and a shared target dir don't help): [docs/build-machine.md](docs/build-machine.md). In `web/`, e2e and qa are the browser lanes, on request only (web/TESTING.md); qa, the bug
 hunts' checker (`HH_NEW=1` adds ATLAS, `while`, program rows, the battle, variables and the fall), is [web/QA.md](web/QA.md).
 
 **A second target dir** (a parallel helper) is set absolute:
 `CARGO_TARGET_DIR="$(git rev-parse --show-toplevel)/out/target-<name>"`. wasm-pack runs cargo
 in `crates/hh-wasm`, so a relative one lands there. `git apply --3way` wants index = work tree (`git add -A`).
 
-**A private copy of a revision:** `python scripts/baseline.py <rev>` (docs/experiments.md,
-*Reads against another revision*). A hand-made copy (`git archive`) needs `content/`,
+**A private copy of a revision:** `python scripts/baseline.py <rev>` ([docs/experiments-baseline.md](docs/experiments-baseline.md)). A hand-made copy (`git archive`) needs `content/`,
 `configs/` and `scenarios/` to build, and for tests also `docs/rules/README.md`,
 `scripts/wasm-smoke.mjs` and `experiments/results/063_program_text_editor/`: the build
 embeds them (`include_str!`); hh-sim's tests also read `060_loadout_exploration/loadouts/`, and
@@ -144,7 +142,7 @@ game, the sim players' pins), what moves which constant, renamed ids and params:
   with `wait_for`) and a heredoc that writes a file outside `out/`.
 - Windows can't replace a running exe: copy a binary to `out/` to run it while rebuilding,
   and run it from the repo root (`out/<item>/hh-sim.exe ...`; it reads `configs/` relative to
-  the cwd). Python's `subprocess` on Windows needs that exe's absolute path.
+  the cwd).
   `warning_checks.py` and `set_golden.py` rebuild the test lanes' `target/debug/hh-sim.exe`
   (so do the lanes, building hh-sim's integration tests), so they fail ("Access is denied") while that
   binary runs. Stopping a background shell does not

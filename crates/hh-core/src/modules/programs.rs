@@ -701,9 +701,6 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         Op::Act { verb: Verb::SetGameSpeed, amount: Some(Amount::N(s)), .. } => (*s > SLOW_SPEED_MAX
             && !super::career::flag_set(g, crate::view::FAST_SPEEDS_FLAG))
         .then(|| FAST_SPEEDS_LOCKED.to_string()),
-        Op::Act { verb: v @ (Verb::LaunchPads | Verb::LoadPads), .. } => {
-            pad_command(*v).filter(|x| !unlocked(g, x)).map(|x| format!("{} isn't unlocked this run", x.name))
-        }
         Op::Act { verb: Verb::Research, target: Some(item), .. } if item == CHEAPEST => {
             (!super::research::opens_program_readings(g)).then(|| "research cheapest needs research first".to_string())
         }
@@ -761,7 +758,8 @@ fn check_act(
     }
     // (target ok, tab wanted, amount)
     let (target_ok, wants_tab, amount_rule) = match verb {
-        Verb::LaunchPads | Verb::LoadPads => (target.is_none_or(traded), false, Takes::No),
+        // (393) A pad line is its command's line; the verbs stay only to read lines saved before.
+        Verb::LaunchPads | Verb::LoadPads => return Err(format!("{} is a command line", verb_words(verb))),
         Verb::SetPads => (target.is_some_and(traded), false, Takes::Required),
         Verb::Run => (target.is_some_and(|b| c.building(b).is_some()), false, Takes::Required),
         Verb::SetMassDriver => (target.is_some_and(traded), false, Takes::No),
@@ -837,7 +835,7 @@ fn check_act(
 
 /// (328) The line has a number of its own a variable may stand in: a command's repeat
 /// count, `build`'s and `buy land`'s `up to`, a verb's amount (`all` aside).
-pub fn takes_var(op: &Op) -> bool {
+fn takes_var(op: &Op) -> bool {
     match op {
         Op::Command { .. } => true,
         Op::Build { up_to, .. } | Op::BuyLand { up_to } => up_to.is_some(),
@@ -908,7 +906,7 @@ pub fn set_processors(g: &mut GameState, program: u32, n: u32) -> Result<(), Str
 }
 
 /// The overclock cap: the base, or a research item's raised cap.
-pub fn overclock_cap(r: &Rules, g: &GameState) -> Fx {
+fn overclock_cap(r: &Rules, g: &GameState) -> Fx {
     let mut cap = r.p.programs.overclock_base_cap;
     for effect in super::research::live_effects(g) {
         if let ResearchEffect::OverclockCap { value } = effect {

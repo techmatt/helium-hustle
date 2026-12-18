@@ -11,7 +11,7 @@ experiments/results/342_counter_refit_for_swarm_headroom/); cycle.py imports `ba
 --first-seed defaults to 5027, the battle seeds 337-342 tuned on (calib.py's own default is 1):
 read a winner again on fresh battle seeds. --scales: the bar on a copy of each config at each
 `waves.swarm_scale` (written to --out) in place of the config as it stands. --tag: the rows'
-tag (default: the config's file name). One margin line per config and scale, printed and
+tag (default: `bar_<the config's file stem>`; each row adds `_<first seed>x<seeds>`). One margin line per config and scale, printed and
 appended to DIR/bars.txt; calib's rows go to DIR/cal/. --out defaults to out/shipcal/.
 Needs a release hh-sim (calib.py's HH_SIM and THREADS, env, apply).
 """

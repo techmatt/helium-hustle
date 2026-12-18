@@ -673,19 +673,7 @@ fn falls(s: &Session, want: u32, send: Option<Send>) -> Falls {
 
 /// Plays one career through `want` timelines.
 pub fn career(config: &hh_core::Config, seed: u64, spec: &str, want: u32, max_ticks: u64) -> Result<Career, String> {
-    career_sending(config, seed, spec, want, max_ticks, None)
-}
-
-/// [`career`], the player also sending Earth Tech (`--earth-tech`).
-pub fn career_sending(
-    config: &hh_core::Config,
-    seed: u64,
-    spec: &str,
-    want: u32,
-    max_ticks: u64,
-    send: Option<Send>,
-) -> Result<Career, String> {
-    career_from(config, seed, spec, want, max_ticks, send, &Frozen::default())
+    career_from(config, seed, spec, want, max_ticks, None, &Frozen::default())
 }
 
 /// A frozen state to play from and to (366's boredom-tools read): `from`, a state file
@@ -722,7 +710,8 @@ fn start(config: &hh_core::Config, seed: u64, want: u32, frozen: &Frozen) -> Res
     Ok((Session::resume(state).map_err(|e| format!("--from {f}: {e}"))?, ended + want))
 }
 
-/// [`career_sending`] from a frozen state and saving one ([`Frozen`]).
+/// [`career`], the player also sending Earth Tech (`send`, `--earth-tech`), from a frozen
+/// state and saving one ([`Frozen`]).
 pub fn career_from(
     config: &hh_core::Config,
     seed: u64,

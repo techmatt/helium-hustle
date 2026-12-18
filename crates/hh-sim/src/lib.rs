@@ -45,6 +45,12 @@ pub(crate) fn median(mut xs: Vec<i64>) -> Option<i64> {
     (n > 0).then(|| if n % 2 == 1 { xs[n / 2] } else { (xs[n / 2 - 1] + xs[n / 2]) / 2 })
 }
 
+/// The baseline config, as this build embeds it: what a unit test plays on.
+#[cfg(test)]
+pub(crate) fn test_config() -> hh_core::Config {
+    hh_core::Config::from_json(include_str!("../../../configs/baseline.json")).expect("baseline")
+}
+
 // The unit tests' binary (main.rs and tests/*.rs set their own): see main.rs.
 #[cfg(test)]
 #[global_allocator]

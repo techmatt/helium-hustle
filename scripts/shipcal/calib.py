@@ -2,7 +2,7 @@
 shared copy of the per-item calib.py (233, then 235, 236, 238 and 239, each under
 `experiments/results/<item>/`; 239's is this one's source).
 
-    python scripts/shipcal/calib.py singles [--config F] [--rank R] [--seeds N] [--first-seed S] [--costs FILE] [--reuse] [--tag T] [--fit] [--out DIR]
+    python scripts/shipcal/calib.py singles [--config F] [--rank R] [--seeds N] [--first-seed S] [--costs FILE] [--grid SMALL_HI,BIG_HI] [--reuse] [--tag T] [--fit] [--out DIR]
     python scripts/shipcal/calib.py mixes   [--config F] [--rank R] [--seeds N] [--first-seed S] [--costs FILE]
         [--only a,b] [--mix NAME=SPEC] [--no-loo] [--tag T] [--budgets LO,HI,STEPS] [--out DIR]
     Both take --game-config G (345): the game config the between-wave repair and intel come from.

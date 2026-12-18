@@ -47,11 +47,14 @@ fleet strength per side: a late row judged without reaching it. Driver:
 between; `--config` a trial config; `--per-wave` each type's ships left after each wave). On
 one thread an arrival of 200 ships takes ~0.07 s, of 1,000 ~0.2 s (262). Drivers: `scripts/shipcal/`.
 
-Each command refuses an option it doesn't read (`hh-sim help` lists each one's; `battle` and
-`timelines` keep theirs in `hh-sim <command> help`); a config, milestones, human-models or
+Each command refuses an option it doesn't read (`hh-sim help` lists each one's; `battle`,
+`timelines`, `handsfree`, `farm`, `ab`, `late-row`, `cortex-read` and `odds` keep theirs in
+`hh-sim <command> help`); a config, milestones, human-models or
 play-log file that won't load prints its cause alone (exit 2). Documented elsewhere: `checkpoints`
 ([checkpoints.md](checkpoints.md)), `generalist` ([generalist.md](generalist.md)), `handsfree`
-([handsfree.md](handsfree.md)) and `farm` ([farming.md](farming.md)).
+([handsfree.md](handsfree.md)), `farm` ([farming.md](farming.md)), `cortex-read`
+([experiments-costs.md](experiments-costs.md)) and `odds`
+([experiments-costs-battle.md](experiments-costs-battle.md)).
 
 **A read of many careers farms** (308): `farm-seeds --at HEAD 1 6 out/<item>/r.jsonl handsfree
 --timelines 8`, then `hh-sim farm --table out/<item>/r.jsonl` prints the local run's table,

@@ -3,10 +3,10 @@
 // index.html sets the attribute before the first paint, so the page never flashes.
 
 import { storageSet } from './save';
+import { THEME_KEY as KEY } from './storageKeys';
 
 export type Theme = 'light' | 'dark';
 
-const KEY = 'hh.theme';
 const listeners = new Set<() => void>();
 
 export function theme(): Theme {

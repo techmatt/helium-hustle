@@ -13,3 +13,17 @@ samply and the Windows Performance Toolkit need an elevated shell (headless, sam
 ## Disk
 
 The main checkout's `target/` is only the wasm build cache (`npm run game` serves `web/src/wasm/`, not `target/`), and cargo keeps each superseded dependency hash beside the new one, so it doubles within days; deleting it costs one cold wasm build. Cleanup recipe and link-safe scripts: `experiments/results/169_disk_cleanup/`.
+
+## How the test lanes run
+
+When to run which lane: CLAUDE.md, *Working rules*; the commands and their times: README,
+*Build and test*.
+
+- **Timing single tests:** run the test binary (`<exe> --list`, `<exe> --exact <name>`), under
+  `target/debug/build/<crate>/<hash>/out/`. Per-test times: `RUSTC_BOOTSTRAP=1 <exe> -Z
+  unstable-options --report-time`; set on `cargo` instead, the variable rebuilds everything.
+- **`cargo test`** runs its binaries one after another (their sum); the aliases run them at
+  once (`crates/xtask`).
+- **No test holds a lock:** `cli.rs` plays the full-view grid in a child process of itself
+  (`full_view_child`), and the checkpoint rebuild is a binary of its own
+  (`tests/checkpoints.rs`), so a stale checkpoint starts with the lane (383).

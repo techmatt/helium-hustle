@@ -8,6 +8,7 @@
       "crates/hh-core/src/rng.rs": "ChaCha seed widths and hex parsing",
       "crates/hh-core/src/driver.rs": "the golden game's fixed seed, length and policy, and the script's build order",
       "crates/hh-core/src/program_text.rs": "a text form, no rules: word counts and a table's length",
+      "crates/hh-core/src/program_text/instructions.rs": "display only, no rules: the instruction panel's default N and a filled-in example (split from program_text.rs, 397)",
       "crates/hh-core/src/program_highlight.rs": "display only, no rules: the Text mode's colors (387), word positions and word lists' lengths",
       "crates/hh-core/src/content/scenes.rs": "display only, no rules: a pan's two crops and a crop's percent bounds",
       "crates/hh-core/src/view/effects.rs": "display only, no rules: the effect lines' shown places and a share shown as a percent (289)",

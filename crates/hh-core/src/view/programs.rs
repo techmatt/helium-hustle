@@ -81,7 +81,7 @@ fn line_name(e: &Entry) -> String {
     let t = match &e.op {
         // 351: a grouped command by its target's row ("Buy Ice"). 393: a pad line naming a
         // good by its text ("Load pads helium-3").
-        Op::Command { target, .. } if target.is_none() || !programs::pads_verb(&e.op) => {
+        Op::Command { target, .. } if target.is_none() || !programs::pads_line(&e.op) => {
             return name(e.command_id().unwrap_or_default())
         }
         Op::Build { building, .. } => return format!("Build {}", name(building)),
@@ -146,7 +146,7 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
                 }
                 // (393) Not a pad line whose count is a variable at 0: done as any command's.
                 (Some(LineOutcome::Done), None)
-                    if programs::pads_verb(&e.op)
+                    if programs::pads_line(&e.op)
                         && !e.var.as_ref().is_some_and(|v| programs::variables::count(g, v) == 0) =>
                 {
                     "no pad ready".to_string()
@@ -231,7 +231,7 @@ pub struct ReadingView {
     /// the thing's name in its dropdown. `None` for a reading that is its own entry.
     pub group: Option<&'static str>,
     pub item: super::Shown<Option<String>>,
-    /// (376) Its resource was shown earlier this career but isn't now: the editor greys it,
+    /// (376) Its resource was shown earlier this career but isn't now: the editor grays it,
     /// still choosable. Absent when false.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub unavailable: bool,
@@ -322,7 +322,7 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
 pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], skip: bool) -> Vec<ReadingView> {
     use super::Shown;
     let mut out = Vec::new();
-    // 376: every resource shown at any point this career; one not shown now is listed greyed
+    // 376: every resource shown at any point this career; one not shown now is listed grayed
     // (`unavailable`), read as it is (none held reads 0).
     let shown = || resources.iter().filter(|x| x.known);
     let hidden: std::collections::BTreeSet<&str> = resources.iter().filter(|x| !x.visible).map(|x| x.id).collect();
@@ -436,7 +436,7 @@ fn capitalized(s: &str) -> String {
 
 /// One choice for a verb's slot: the value a line holds and its display label. (376) A
 /// choice unlocked earlier this career but not available now is `unavailable` (absent when
-/// false): the editor greys it, still choosable; a line naming it is passed over or fails
+/// false): the editor grays it, still choosable; a line naming it is passed over or fails
 /// as the interpreter treats any line it can't carry out.
 #[derive(Debug, Clone, Serialize)]
 pub struct Choice {
@@ -451,7 +451,7 @@ impl Choice {
         Choice { value: value.into(), label: label.into(), unavailable: false }
     }
 
-    /// Greyed unless `now`.
+    /// Grayed unless `now`.
     fn now(self, now: bool) -> Choice {
         Choice { unavailable: !now, ..self }
     }
@@ -485,7 +485,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         g.run.markets.keys().map(|id| Choice::new(id.clone(), names.get(id.as_str()).copied().unwrap_or(id))).collect();
     let known = &g.career.unlocked;
     // Run names only buildings that can be switched off (269: those with upkeep); 376: every
-    // one unlocked this career, greyed while locked this run (its line is then passed over).
+    // one unlocked this career, grayed while locked this run (its line is then passed over).
     let blds: Vec<Choice> =
         buildings.iter().filter(|b| b.known && b.pausable).map(|b| Choice::new(b.id, b.name).now(b.unlocked)).collect();
     // 290: `research cheapest` first, once Process Telemetry opens it.
@@ -511,7 +511,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         saved.push(Choice::new(programs::NO_SAVED_PROGRAMS, programs::NO_SAVED_PROGRAMS));
     }
     // Projects open to funding now (unlocked, not completed); 376: and those open earlier
-    // this career, greyed.
+    // this career, grayed.
     let open: Vec<Choice> = crate::content::content()
         .projects
         .iter()

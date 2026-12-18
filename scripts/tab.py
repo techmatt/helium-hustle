@@ -129,6 +129,8 @@ def table(arms, base_name):
 
 def records(path):
     for line in open(path, encoding='utf-8'):
+        if not line.strip():
+            continue
         r = json.loads(line)
         yield r.get('career') or r
 
@@ -195,6 +197,9 @@ def main():
         base_name = a[i + 1]
         del a[i:i + 2]
     arms = {}
+    if len(a) < 2 or a[0] not in ('careers', 'ck', 'runs', 'left'):
+        print(__doc__)
+        sys.exit(0 if a and a[0] in ('-h', '--help') else 1)
     if a[0] == 'runs':
         return runs_table(a[1:], first)
     if a[0] == 'left':
@@ -204,6 +209,8 @@ def main():
             name = os.path.basename(path).rsplit('.', 1)[0]
             items = {}
             for line in open(path, encoding='utf-8'):
+                if not line.strip():
+                    continue
                 r = json.loads(line)
                 # `timelines --json` farms carry `career`; `handsfree --json` its `falls` at the top.
                 items[r['seed']] = career(r.get('career') or r, first)

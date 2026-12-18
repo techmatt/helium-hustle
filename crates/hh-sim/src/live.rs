@@ -152,7 +152,7 @@ mod tests {
     use super::*;
 
     fn fresh(seed: u64) -> (hh_core::Rules, GameState) {
-        let c = hh_core::Config::from_json(include_str!("../../../configs/baseline.json")).unwrap();
+        let c = crate::test_config();
         let r = hh_core::Rules::new(&c).unwrap();
         let g = r.start(seed, None);
         (r, g)

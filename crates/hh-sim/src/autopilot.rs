@@ -483,7 +483,7 @@ mod tests {
     use super::*;
 
     fn fresh(seed: u64) -> (hh_core::Config, Milestones, GameState) {
-        let c = hh_core::Config::from_json(include_str!("../../../configs/baseline.json")).unwrap();
+        let c = crate::test_config();
         let ms = Milestones::from_json(include_str!("../../../configs/sim/milestones.json")).unwrap();
         let g = Session::new(&c, seed, None).unwrap().state;
         (c, ms, g)

@@ -34,7 +34,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   falls and, like the program library, it is the player's, not a save's (396: [ui-options.md](ui-options.md)); a setup's
   name follows a saved program's rules. Saving under a name already held replaces that
   setup in place, and a save shows no notice, its row flashing instead (Matt, Dec 17; 389,
-  392: [programs.md](programs.md), *Saving under a held name overwrites*, *Saves are quiet*).
+  392: [programs-library.md](programs-library.md), *Saving under a held name overwrites*, *Saves are quiet*).
 - **Ordered setups and loading (Matt, Dec 7; 290; replaces 223's "refused whole").** A setup
   keeps the order its talents were taken in. A setup bigger than the points held loads: it
   takes what it can in its saved order, and as points are earned takes the next talent by

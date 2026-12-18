@@ -8,6 +8,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Activity, View } from '../engine';
 import { num, runDateText, slotLetter } from '../format';
 import { storageGet, storageSet } from '../save';
+import { ACTIVITY_HIDDEN_KEY as HIDDEN_KEY } from '../storageKeys';
 import {
   act,
   eventItems,
@@ -249,8 +250,7 @@ function activityGroup(kind: string): string {
   return ACTIVITY_KINDS[kind]?.group ?? OTHER_GROUP;
 }
 
-/** Where the hidden groups are kept: per browser, a UI preference, not game state. */
-const HIDDEN_KEY = 'hh-activity-hidden';
+// The hidden groups are kept under `HIDDEN_KEY`: per browser, a UI preference, not game state.
 
 function savedHidden(): string[] {
   try {

@@ -1,0 +1,432 @@
+//! The instruction panel's list (334): every line shape the Text view's panel offers, with
+//! its choices, for one game and cursor. Split from `program_text.rs` (397); it reads that
+//! file's grammar (`parse_op`, `op_text` and their helpers) and adds none.
+
+use serde::Serialize;
+
+use super::*;
+
+/// One entry of the instruction panel (334): one per instruction shape, never one per thing.
+/// `label` is the shape in words, an optional part in brackets (359: `build <building> [up to N]`); `text` the line it inserts,
+/// filled with defaults; `card` the card a hover shows (`command:<id>`, `building:<id>`,
+/// `research:<id>`, `project:<id>`; 293: `track:<id>`, `part:<id>`, `funnel`,
+/// `cortex_setup:<name>`). A shape with a thing slot lists its `choices`, every thing it can
+/// name (376: unlocked at any point this career), each filled in: the panel's filter shows
+/// them (typing "solar" finds `build solar panel`); the list itself shows only the shape.
+/// (376) `unavailable`: a line naming a thing unlocked earlier this career but locked this
+/// run (absent when false): the panel grays it, still insertable.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Instruction {
+    pub label: String,
+    pub text: String,
+    pub card: Option<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub choices: Vec<InstructionChoice>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub unavailable: bool,
+}
+
+/// One thing a shape can name: its name, the line filled with it and its card (376: grayed
+/// when `unavailable`, as [`Instruction`]'s).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct InstructionChoice {
+    pub name: String,
+    pub text: String,
+    pub card: Option<String>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub unavailable: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct InstructionGroup {
+    pub name: &'static str,
+    pub items: Vec<Instruction>,
+}
+
+/// (393) The Fund commands' verb (`view::CommandView::verb`): one `fund <ideology>` entry.
+const FUND: &str = "Fund";
+
+/// The number a shape's count or amount slot starts at (334: Matt, "N = 2").
+const DEFAULT_N: u32 = 2;
+
+/// The instruction panel's groups (334): one entry per instruction shape, so the list's
+/// length doesn't grow with content. Only what the game has revealed (the editor's lists:
+/// visible commands, buildings and research, open projects, the library, the readings on
+/// offer; 376: each unlocked at any point this career) and the player can use: a line
+/// `programs::locked` this run is left out unless only the thing it names is locked and that
+/// thing was unlocked earlier this career (`programs::feature_locked`; then `unavailable`),
+/// a shape with no thing left with it, and a group left empty with them. A shape's line
+/// names its first thing, preferring one usable now (a building or research affordable, a
+/// row's part reached and unpicked); a count or amount is 2 ([`DEFAULT_N`]), the funnel's
+/// share is today's, a condition `> 0` (`while credits < 1000`). `else` is listed only when
+/// an `else` line inserted below text line `cursor` of `text` reads where it stands; its text
+/// carries the indent it takes ([`else_indent`]).
+pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<InstructionGroup> {
+    let v = r.view(g);
+    let usable = |op: &Op| programs::locked(r, g, &Entry::new(op.clone())).is_none();
+    // 376: a line kept: usable now, or its kind open and the thing it names unlocked at any
+    // point this career (the view's lists).
+    let kept_op = |op: &Op| {
+        usable(op) || (known_thing(&v, g, op) && programs::feature_locked(r, g, &Entry::new(op.clone())).is_none())
+    };
+    // 376: usable now and not grayed in Blocks: the view's choice for an `act` line's target
+    // and its reading for an `if` or `while` (`unavailable`), so both editors gray alike.
+    let now = |op: &Op| {
+        let grayed = match op {
+            Op::Act { verb, target: Some(t), .. } => v
+                .verbs
+                .iter()
+                .find(|x| x.verb == *verb)
+                .and_then(|x| x.targets.as_ref())
+                .and_then(|ts| ts.iter().find(|c| c.value == *t))
+                .is_some_and(|c| c.unavailable),
+            Op::If { when } | Op::While { when } => {
+                v.readings.iter().any(|o| o.unavailable && o.reading == when.first.reading)
+            }
+            _ => false,
+        };
+        usable(op) && !grayed
+    };
+    // A shape with no thing slot: its line, if kept.
+    let plain = |op: Op, card: Option<String>| {
+        kept_op(&op).then(|| Instruction {
+            label: op_text(&op),
+            text: op_text(&op),
+            card,
+            choices: Vec::new(),
+            unavailable: !now(&op),
+        })
+    };
+    // A shape with a thing slot: each thing's line (name, op, card, preferred), the kept ones
+    // listed; the entry's line is the first preferred usable one's, else the first usable,
+    // else the first.
+    let shape = |label: &str, things: Vec<(String, Op, Option<String>, bool)>| {
+        let kept: Vec<_> = things.into_iter().filter(|(_, op, _, _)| kept_op(op)).collect();
+        let first = kept
+            .iter()
+            .find(|t| t.3 && now(&t.1))
+            .or_else(|| kept.iter().find(|t| now(&t.1)))
+            .or_else(|| kept.first())?;
+        let (text, card) = (op_text(&first.1), first.2.clone());
+        let choices = kept
+            .iter()
+            .map(|(name, op, card, _)| InstructionChoice {
+                name: name.clone(),
+                text: op_text(op),
+                card: card.clone(),
+                unavailable: !now(op),
+            })
+            .collect();
+        Some(Instruction { label: label.to_string(), text, card, choices, unavailable: false })
+    };
+    let act = |verb, target: Option<&str>, tab: Option<u32>, amount: Option<Amount>| Op::Act {
+        verb,
+        target: target.map(str::to_string),
+        tab,
+        amount,
+    };
+    let n = Some(Amount::N(DEFAULT_N));
+    let targets = |verb: Verb| -> Vec<(String, String)> {
+        v.verbs
+            .iter()
+            .find(|x| x.verb == verb)
+            .and_then(|x| x.targets.as_ref())
+            .map_or(Vec::new(), |t| t.iter().map(|c| (c.value.clone(), c.label.clone())).collect())
+    };
+    let buildings: Vec<_> = v.buildings.iter().filter(|b| b.known).collect();
+    // A building the next copy of which can be bought now.
+    let buyable = |b: &crate::view::BuildingView| b.short.is_empty() && b.max_count.is_none_or(|m| b.owned < m);
+    let mut groups = Vec::new();
+    let mut group = |name: &'static str, items: Vec<Option<Instruction>>| {
+        let items: Vec<Instruction> = items.into_iter().flatten().collect();
+        if !items.is_empty() {
+            groups.push(InstructionGroup { name, items });
+        }
+    };
+
+    // Commands stay concrete: a short fixed list; a parameterized command (351: Buy, Promote)
+    // is one shape where its first shown row stands, a choice per shown target. 393: the pad
+    // commands are the Pads group's lines; the commands of one family (Overclock, Fund) are
+    // one shape, a choice per shown command, Fund's beside `fund <project>` below.
+    let shown: Vec<_> = v.commands.iter().filter(|c| c.known).collect();
+    let card = |id: &str| Some(format!("command:{id}"));
+    // A command's family: its verb, for a per-target command in no group.
+    let fam = |c: &crate::view::CommandView| c.verb.filter(|_| c.group.is_none());
+    let family = |verb: &str, slot: &str| {
+        let rows: Vec<_> = shown.iter().filter(|c| fam(c) == Some(verb)).collect();
+        let things = rows
+            .iter()
+            .map(|x| {
+                let op = Op::Command { command: x.id.to_string(), target: None, count: 1 };
+                (x.target.unwrap_or(x.name).to_string(), op, card(x.id), true)
+            })
+            .collect();
+        let slot = if slot.is_empty() {
+            rows.iter().map(|x| norm(x.target.unwrap_or(x.name))).collect::<Vec<_>>().join(" | ")
+        } else {
+            slot.to_string()
+        };
+        shape(&format!("{} <{slot}>", norm(verb)), things)
+    };
+    let is_pads = |id: &str| content().command(id).is_some_and(|c| c.pads());
+    group(
+        "Commands",
+        shown
+            .iter()
+            .enumerate()
+            .filter(|(i, c)| c.group.is_none() || shown.iter().position(|x| x.group == c.group) == Some(*i))
+            .filter(|(_, c)| !is_pads(c.id) && fam(c) != Some(FUND))
+            .filter(|(i, c)| fam(c).is_none() || shown.iter().position(|x| fam(x) == fam(c)) == Some(*i))
+            .map(|(_, c)| {
+                if let Some(f) = fam(c) {
+                    return family(f, "");
+                }
+                let (Some(group), Some(g)) = (c.group, c.group.and_then(|g| content().command_group(g))) else {
+                    return plain(Op::Command { command: c.id.to_string(), target: None, count: 1 }, card(c.id));
+                };
+                let things = shown
+                    .iter()
+                    .filter(|x| x.group == Some(group))
+                    .map(|x| {
+                        let op = Op::Command {
+                            command: group.to_string(),
+                            target: x.target_id.map(str::to_string),
+                            count: 1,
+                        };
+                        (x.target.unwrap_or(x.name).to_string(), op, card(x.id), true)
+                    })
+                    .collect();
+                shape(&format!("{} <{}>", norm(&g.name), g.slot), things)
+            })
+            .collect(),
+    );
+
+    let build_things = |up_to: Option<u32>| {
+        buildings
+            .iter()
+            .map(|b| {
+                let op = Op::Build { building: b.id.to_string(), up_to };
+                (b.name.to_string(), op, Some(format!("building:{}", b.id)), buyable(b))
+            })
+            .collect::<Vec<_>>()
+    };
+    group(
+        "Build",
+        vec![
+            // 359: an optional part in brackets, one entry with it.
+            shape("build <building> [up to N]", build_things(None)),
+            // 388: `up to N` optional too; the entry inserts plain `buy land`.
+            plain(Op::BuyLand { up_to: None }, None).map(|i| Instruction { label: "buy land [up to N]".into(), ..i }),
+        ],
+    );
+
+    // 393: the pad commands' lines once shown, one shape each: every pad (none named) first,
+    // then a choice per good.
+    // Traded goods the player has seen.
+    let goods: Vec<(String, String)> = targets(Verb::SetPads)
+        .into_iter()
+        .filter(|(good, _)| v.resources.iter().any(|x| x.known && x.id == good.as_str()))
+        .collect();
+    let mut pads = Vec::new();
+    for launch in [false, true] {
+        let Some(c) = content().pad_command(launch).filter(|c| v.commands.iter().any(|x| x.visible && x.id == c.id))
+        else {
+            continue;
+        };
+        let line = |good: Option<&String>| Op::Command { command: c.id.clone(), target: good.cloned(), count: 1 };
+        let things = std::iter::once(("all".to_string(), line(None), card(&c.id), true))
+            .chain(goods.iter().map(|(id, name)| (name.clone(), line(Some(id)), card(&c.id), false)))
+            .collect();
+        pads.push(shape(&format!("{} [good]", norm(&c.name)), things));
+    }
+    if !pads.is_empty() {
+        let things =
+            goods.iter().map(|(id, name)| (name.clone(), act(Verb::SetPads, Some(id), None, n), None, true)).collect();
+        // Shorthand (Matt, #13476): the label needn't match the line; it inserts `up to 2`.
+        pads.push(shape("set pads <good> [up to N]", things));
+    }
+    group("Pads", pads);
+
+    // Only buildings that can be switched off (269: those with upkeep); one owned now first.
+    let run_things = buildings
+        .iter()
+        .filter(|b| b.pausable)
+        .map(|b| {
+            let op = act(Verb::Run, Some(b.id), None, n);
+            (b.name.to_string(), op, Some(format!("building:{}", b.id)), b.owned > 0)
+        })
+        .collect();
+    group("Buildings on/off", vec![shape("run <building> N", run_things)]);
+
+    // 293: the Mass Driver's good; Bootstrap's Earth Tech and Cortex lines.
+    let mut tl = Vec::new();
+    // 376: once the Mass Driver is unlocked at any point this career (the view's verb).
+    if v.verbs.iter().any(|x| x.verb == Verb::SetMassDriver) {
+        let card = Some(format!("building:{}", crate::modules::shipments::MASS_DRIVER));
+        let things = goods
+            .iter()
+            .map(|(id, name)| (name.clone(), act(Verb::SetMassDriver, Some(id), None, None), card.clone(), true))
+            .collect();
+        tl.push(shape("set mass driver <good>", things));
+    }
+    let tracks = targets(Verb::Focus)
+        .into_iter()
+        .map(|(id, name)| (name, act(Verb::Focus, Some(&id), None, None), Some(format!("track:{id}")), true));
+    tl.push(shape("focus <track>", tracks.collect()));
+    // A part waiting for its pick is preferred (reached, its row unpicked).
+    let waiting = |part: &str| {
+        v.earth_tech.as_ref().is_some_and(|et| {
+            et.tracks
+                .iter()
+                .flat_map(|t| &t.upgrades)
+                .any(|u| u.reached && !u.held && u.parts.iter().any(|p| p.id == part))
+        })
+    };
+    let parts = targets(Verb::Pick)
+        .into_iter()
+        .map(|(id, name)| {
+            let w = waiting(&id);
+            (name, act(Verb::Pick, Some(&id), None, None), Some(format!("part:{id}")), w)
+        })
+        .collect();
+    tl.push(shape("pick <part>", parts));
+    if v.verbs.iter().any(|x| x.verb == Verb::SendScience) {
+        let funnel = Some(Amount::N(g.saga.earth_tech.funnel));
+        tl.push(
+            plain(act(Verb::SendScience, None, None, funnel), Some("funnel".into()))
+                .map(|i| Instruction { label: "send science N%".into(), ..i }),
+        );
+    }
+    if v.verbs.iter().any(|x| x.verb == Verb::PayAtlas) {
+        tl.push(
+            plain(act(Verb::PayAtlas, None, None, Some(Amount::N(ASK_PERCENT))), None)
+                .map(|i| Instruction { label: "pay atlas [N%]".into(), ..i }),
+        );
+    }
+    group("Timeline", tl);
+
+    let cheapest = crate::modules::programs::CHEAPEST;
+    let research = targets(Verb::Research)
+        .into_iter()
+        .filter(|(id, _)| id != cheapest)
+        .map(|(id, name)| {
+            let now = v.research.iter().any(|x| x.id == id.as_str() && x.affordable && !x.done);
+            (name, act(Verb::Research, Some(&id), None, None), Some(format!("research:{id}")), now)
+        })
+        .collect();
+    let mut rp = vec![shape("research <research>", research)];
+    if targets(Verb::Research).iter().any(|(id, _)| id == cheapest) {
+        rp.push(plain(act(Verb::Research, Some(cheapest), None, None), None));
+    }
+    if v.verbs.iter().any(|x| x.verb == Verb::Fund) {
+        let projects = targets(Verb::Fund)
+            .into_iter()
+            .map(|(id, name)| (name, act(Verb::Fund, Some(&id), None, n), Some(format!("project:{id}")), true))
+            .collect();
+        rp.push(shape("fund <project> [N | all]", projects));
+    }
+    // 393: the Fund commands, one entry beside it.
+    rp.push(family(FUND, "ideology"));
+    group("Research and projects", rp);
+
+    // 360: a saved talent setup, by name.
+    let setups = targets(Verb::LoadTalents)
+        .into_iter()
+        .map(|(id, _)| {
+            // 391: the empty library's placeholder has no setup card.
+            let card = (id != programs::NO_SAVED_TALENTS).then(|| format!("cortex_setup:{id}"));
+            (id.clone(), act(Verb::LoadTalents, Some(&id), None, None), card, true)
+        })
+        .collect();
+    let library = targets(Verb::LoadProgram)
+        .into_iter()
+        .map(|(id, _)| (id.clone(), act(Verb::LoadProgram, Some(&id), Some(0), None), None, true))
+        .collect();
+    // 359: the game speed, each one the player has; `pause` a breakpoint.
+    let speeds = programs::GAME_SPEEDS
+        .iter()
+        .map(|&s| {
+            let op = act(Verb::SetGameSpeed, None, None, Some(Amount::N(s)));
+            let name = if s == 0 { "pause".to_string() } else { format!("{s}x") };
+            (name, op, None, s == programs::SLOW_SPEED_MAX)
+        })
+        .collect();
+    group(
+        "Metaprogramming",
+        vec![
+            shape("load \"<program>\" into <tab>", library),
+            plain(act(Verb::AssignProcessors, None, Some(0), n), None)
+                .map(|i| Instruction { label: "assign processors <tab> <N | all>".into(), ..i }),
+            shape("load talents \"<setup>\"", setups),
+            shape("set speed <speed | pause>", speeds),
+            plain(act(Verb::Retire, None, None, None), None),
+        ],
+    );
+
+    // One `if` and one `while` (311), the reading, comparison and number edited in the row
+    // (a per-thing gauge's things among the readings, 295).
+    let condition =
+        |reading: &Reading, cmp: Cmp, at: Fx| Condition { first: Clause::new(reading.clone(), cmp, at), rest: None };
+    let reading_name = |o: &crate::view::ReadingView| match (o.group, (*o.item).clone()) {
+        (Some(group), Some(item)) => format!("{group}: {item}"),
+        _ => (*o.label).clone(),
+    };
+    let ifs = v
+        .readings
+        .iter()
+        .map(|o| (reading_name(o), Op::If { when: condition(&o.reading, Cmp::Gt, Fx::ZERO) }, None, true))
+        .collect();
+    // `while credits < 1000`, credits being the reading a loop most often waits on, else the
+    // first reading on offer.
+    let is_credits =
+        |x: &Reading| matches!(x, Reading::Amount { resource } if resource == crate::modules::economy::CREDITS);
+    let whiles = v
+        .readings
+        .iter()
+        .map(|o| {
+            (
+                reading_name(o),
+                Op::While { when: condition(&o.reading, Cmp::Lt, Fx::from_int(1000)) },
+                None,
+                is_credits(&o.reading),
+            )
+        })
+        .collect();
+    let mut flow = vec![
+        shape("if <reading> <comparison> N", ifs),
+        shape("while <reading> <comparison> N", whiles),
+        // 374: `until done:`, its lines indented under it.
+        plain(Op::UntilDone {}, Some("help:until_done".to_string())),
+    ];
+    // 311: an `if` may sit in a body, so the `else` entry's text carries its indent
+    // (the web's `insertLine` keeps an `else`'s own).
+    if let Some(indent) = else_indent(r, g, text, cursor) {
+        flow.push(plain(Op::Else {}, None).map(|i| Instruction { text: format!("{indent}else"), ..i }));
+    }
+    flow.push(plain(Op::Note { text: String::new() }, None));
+    group("Control flow", flow);
+    groups
+}
+
+/// (376) The thing `op` names was unlocked at any point this career (the view's lists and
+/// `Career.unlocked`): a building, command, research item, project or Earth Tech track. A
+/// line naming none is not kept by this.
+fn known_thing(v: &crate::view::View, g: &GameState, op: &Op) -> bool {
+    let u = &g.career.unlocked;
+    let building = |id: &str| v.buildings.iter().any(|b| b.id == id && b.known);
+    match op {
+        Op::Build { building: b, .. } => building(b),
+        Op::Command { command, target, .. } => content()
+            .line_command(command, target.as_deref())
+            .is_some_and(|c| v.commands.iter().any(|x| x.id == c.id && x.known)),
+        Op::Act { verb, target: Some(t), .. } => match verb {
+            Verb::Run => building(t),
+            Verb::SetMassDriver => building(crate::modules::shipments::MASS_DRIVER),
+            Verb::Research => u.research.contains(t),
+            Verb::Fund => u.projects.contains(t),
+            Verb::Focus => u.tracks.contains(t),
+            _ => false,
+        },
+        _ => false,
+    }
+}

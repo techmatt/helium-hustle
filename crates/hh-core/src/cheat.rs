@@ -30,7 +30,7 @@ pub const CHEAT_SOURCE: &str = "cheat_building";
 
 /// The grant cheat may grant this content resource: not processors (they
 /// come from Data Centers) nor boredom (set it instead).
-pub fn grantable(resource: &str) -> bool {
+fn grantable(resource: &str) -> bool {
     resource != PROCESSORS && resource != BOREDOM
 }
 

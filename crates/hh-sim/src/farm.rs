@@ -129,6 +129,9 @@ fn play(first: u64, count: u64, args: &[String], threads: usize) -> Result<Strin
             if r.opts.stop_losing.is_some() {
                 return usage("farm: --stop-losing stops every seed on the others' scores: not a farmable read");
             }
+            if r.opts.save.is_some() && crate::files::current().is_some() {
+                return usage("farm: --save writes files no worker hands back: not a farmable read");
+            }
             let (config, set, opts) = (&r.config, &r.set, &r.opts);
             let played = crate::pool::par_map(seeds.len(), threads, |j| handsfree::career(config, seeds[j], set, opts));
             let length = r.length();
@@ -318,6 +321,7 @@ mod tests {
             "handsfree --stop-losing 3",
             "handsfree --threads 2",
             "timelines --save out/s.json",
+            "handsfree --save out/s",
             "battle arrival",
             "",
         ] {

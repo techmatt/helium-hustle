@@ -7,9 +7,10 @@ The checker that finds most of these is `web/scripts/qa.mjs` ([web/QA.md](../web
 
 ## Fixed
 
-Rows 1-290 (bug hunts 007 to 329) are fixed, summarized here by kind so a hunt doesn't
-re-report them; the full rows are in git history (rows 1-77: this file before 032; 78-93:
-before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-170: before 204; 171-179: before 227; 180-198: before 252; 199-211: before 280; 212-224: before 292; 225-244: before 322; 245-263: before 329; 264-290: before 341). A new fixed row continues the table below, and a later prune folds it here.
+Rows 1-313 (bug hunts 007 to 381) are fixed, summarized here by kind so a hunt doesn't
+re-report them; the full rows are in git history (`git log -p -- docs/qa-findings.md`: each
+prune's commit holds the rows it folded). A new fixed row continues the table below, and a
+later prune folds it here.
 
 - **Numbers and text** (#3, 13, 20, 32, 44, 45, 47, 53, 54, 64, 70): `num()` rounding and
   separators; signed ideology scores and next-rank targets; one floored `ranPercent`; "had"
@@ -92,41 +93,28 @@ before 090; 94-116: before 122; 117-125: before 134; 126-145: before 165; 146-17
   Front's verb; timeline 1's launches before the first scout; Conscience Vote's carried
   projects; "(was ×0.33)"; wave steps' percent; "the alert level"; nested parentheses in
   record rows; the Cortex hint over RHETORIC; "Circuit Boards" wrapping.
+- **Rows 291-313 (341, 381):** the follow camera keeping every craft in frame; "the base
+  waits" under a held clock; a beaten wave's summary read from the view as the wave came, and
+  closing with its run; "Regrouping" only once a wave has come, its "s" unbroken; program rows
+  keeping their height; "An Ark"; no tone on a sentence mixing a gain and a cost; the Strength
+  card's combined strengths, at the hull now, against the next wave; Act 2's objective and
+  Broadcast Tower's card wording; drafts while paused (no "Queued" note, the setup's notice);
+  Ideologies' milestone labels and Space's alert bar at 1280; Text's Apply keeping the typed
+  text; a building bought while paused, then Retire, joining `Career.unlocked` (the Programs
+  pickers: `career::close_run` calls `career::note_unlocked`); qa's own (the dot-over-name
+  and heap checks, Cheats off for run 1, First Contact by its scene id, 360's canonical forms).
 
 Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_replays_…`,
 `a_partial_pass_building_that_ran_in_full_is_not_starved`, `unpaid_upkeep_withholds_…`,
 `forced_retirement_…`, `npm run unit`, e2e, and qa's *text*, *overflow*, *program frame*,
 *input*, *card probe*, *story modal*, *contrast*, *second tab*, *assets*, *play log*,
 *breakdown*, *hidden*, *unread*, *storage blocked*, *autoplayer*, *ending*, *Act 2* and *overlap* checks, contrast.mjs,
-`an_unreadable_prior_action_is_listed_not_fatal`, `an_ideology_from_a_fresh_game_still_builds`.
+`an_unreadable_prior_action_is_listed_not_fatal`, `an_ideology_from_a_fresh_game_still_builds`,
+`every_project_effect_reads_as_a_sentence`, `a_paused_draft_grants_nothing_…`,
+`a_retirement_notes_what_the_run_unlocked_since_its_last_day`, qa's `HH_NEW` *battle* and
+*rows*, e2e section 8 (Text's Apply), 381's hunt.mjs.
 
-New fixed rows go in a table here (the next is 291): `| # | Finding | Fix | Guard |`.
-
-| # | Finding | Fix | Guard |
-|---|---|---|---|
-| 291 | The follow camera left up to 75% of a wave warping in off the canvas for ~1.5 s; a big sprite at the frame's edge was cut (338-339) | Never closer than keeps every craft, its sprite and a margin inside | qa `HH_NEW` *battle* (`hhDebug.flock()`) |
-| 292 | A fall's (or the Resonator's) battle said "the base works on" with the clock held (338) | "…the base waits." (`arrival.fights_alone_fall`) | qa `HH_NEW` *battle* |
-| 293 | A beaten wave's summary read its built-the-fleet lines (output, alert level, ship tech parts) from the live view, days on (338) | The swarm view kept as the wave came (`waveBehind`) | — |
-| 294 | Right-column program rows grew as "have 1" turned "needs 9" (33 to 55 px), against 340's ruling | The slot keeps 3.5em and grows into what the editors leave | qa `HH_NEW` *rows* |
-| 295 | A beaten wave open as its run ended replayed from its start after the run summary (338) | It closes with the run | — |
-| 296 | "A Ark joins Earth's fleet." (and "A AEGIS") on the instruction list's project card (334) | "An" before a vowel | `every_project_effect_reads_as_a_sentence` |
-| 297 | AI Consciousness Act's merged sentence was all red, its boredom relief too (334) | A group mixing a gain and a cost takes no tone | `npm run unit` |
-| 298 | "Regrouping · back in 4 s" wrapped its "s" alone at 1280 | A no-break space | — |
-| 299 | qa: the dot-over-name check counted text cut by the tile's ellipsis (Achievements at 1280); the heap check read the collector's peaks as growth (3.6 to 44 MB and back) | Clipped to the name's box; the heap's late floor against its early one | qa itself |
-| 300 | Every arrival wave opened on "Regrouping · back in 0 s" (its lead-in), and stayed so while a story page held it (253, shown at 338's watch speed) | Only once a wave has come | hunt.mjs E |
-| 301 | The battle strip's Strength card read per-ship multipliers "×1 vs ×3.3" beside a fleet ahead 3.4× (341; Matt's call, 344) | The combined strengths, as the summary's "1,142 vs 334" | — |
-| 302 | Space's Strength matchup counted the fleet at full hull and named "Wave 1 ≈" after wave 1 was beaten (341; Matt's call, 344) | The fleet at its hull now; the next wave to come | — |
-| 303 | Act 2's objective said a Proving Grounds turns spare science into progress; it runs on energy (334, 341; Matt's call, 344) | "turns your spare energy into progress" | — |
-| 304 | Broadcast Tower's card: "demand grows 0.002 a day", a unit the panel never shows (341; Matt's call, 344) | "rises 0.2 points a day, up to Promote's limit" | — |
-| 305 | A talent drafted while paused also showed "Queued for your next retirement" beside the Draft chip's "take effect when you resume" (376) | The view's `pending` counts only what waits past the commit: a removal or switch, or a change made before the draft | `a_paused_draft_grants_nothing_…`, `a_draft_removal_…` |
-| 306 | Ideologies' milestone labels drew over each other at 1280 ("Lunar Power Exchange" over "Shipyard output ×1.2"; 349) | A label is as wide as the room to its nearest milestone (≤ 96 px); the track's sides 24 px, room for three lines | 381's hunt.mjs D (qa's *overlap*) |
-| 307 | Loading a talent setup while paused said its talents "are taken in order as points come": it is a draft, nothing taken until Resume (376) | "Drafted …: committed when you resume, then …" | — |
-| 308 | At 1280 Space's alert bar sat over the countdown ("31.9 years until arriva" under "Alert 100%…"; 355) | Under 820 px of Earth view the bar and both panels go under the countdown, on the left | 381's hunt.mjs E, qa's *overlap* |
-| 309 | qa: run 1 played nothing since Cheats became on by default with every programming unlock (293): its loop ends when the Programs tile shows, on day 0 | Cheats off before the pass's new game | qa itself |
-| 310 | qa (and 280's drive.mjs): First Contact found by its slide's "nobody built", which 357 rewrote: Act 2's battle, fall and timeline-2 checks never ran ("no First Contact by 2166") | Found by the scene's id (`data-scene="scouts_first"`, cdp.mjs) | qa itself |
-| 311 | qa: the grammar program's `assign processors program B all` and `load qa program into program B` no longer read back as written (360's canonical `B`, `"qa program"`) | The forms as 360 writes them | qa itself |
-| 312 | Programs Text: Apply rewrote the player's text to the engine's at once (`ELSE` as `else`): 328's resync compared the text, not only the entries and the variable table (e2e red since) | Resync only when the entries or the table moved; Apply keeps the typed text unless its lines or header values differ from the engine's (a panel change since); the engine's text on reopen | e2e section 8; hunt.mjs G |
-| 313 | A building unlocked by research bought while paused, then Retire at once, never joined the career's unlocked set (Programs pickers): it was noted each day only (376; code read, 381) | `career::close_run` notes the set too (386, a rules bump) | `a_retirement_notes_what_the_run_unlocked_since_its_last_day` |
+New fixed rows go in a table here (the next is 314): `| # | Finding | Fix | Guard |`.
 
 ## Deferred (Matt's decisions)
 

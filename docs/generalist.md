@@ -10,7 +10,8 @@ from the quest's condition (a building, a cargo, trade credits, a rank, a projec
 while the quest asks for nothing it can work on (2.4 Earth's Armada's fleet share, 2.5's wave),
 a run plays for rank `ACT2_RANK` on its committed axis instead (below). A look reads one view
 of the game, built again only after a purchase, launch, pick, Cortex point or retirement
-(`one_view`), so its other choices read the game as the look found it. At each look:
+(`one_view`), so its other choices read the game as the look found it (the check a change
+to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). At each look:
 
 - **Builds**, the first that applies (the full order: the module doc of
   `generalist.rs`): the quest's building, or a science maker while that building waits on
@@ -115,7 +116,7 @@ of the game, built again only after a purchase, launch, pick, Cortex point or re
   write-ups). A Nationalist rank adds to the alert level a day
   ([rules/scouts.md](rules/scouts.md)); any axis's rank adds Earth Tech control. At the
   default rank (3) its axis's rank-5 project never opens; with `act2_rank=5` its payback rule
-  funds it every timeline (385).
+  funds it every timeline (385); `rank_force=1` (whatever the payback) needs `act2_rank=5` too.
 - **Projects:** the table's project while open (Fund waits) takes the excess, its credits
   ahead of every building's (past the target's price, as any project, with `table_hold`;
   with `table_hold=0` Act 2's first run, one processor, builds next to nothing while it

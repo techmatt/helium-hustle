@@ -29,7 +29,9 @@ the repo's side of it (308).
    uncommitted edits copied in (with a warning): an edit made while a script of several farms
    runs reaches its later arms (327; 363 reran a farm for it), and each call on a changed tree
    waits for a new wasm bundle (340). With `--at HEAD` the working tree may be edited while a
-   farm runs; use plain `farm-seeds` only to farm an uncommitted change on purpose. (Making
+   farm runs, but HEAD is read as each farm starts: a script of several farms passes one sha
+   (`--at $(git rev-parse HEAD)`), or a commit made mid-script reaches its later arms (385).
+   Use plain `farm-seeds` only to farm an uncommitted change on purpose. (Making
    the last commit conductor's default is conductor's change, not the repo's.)
    Its last stderr line says where the shards ran. `farm-seeds --at <commit> …` farms another
    commit (a paired read's old side); `--native-only` keeps a job off the browsers;

@@ -13,7 +13,7 @@ number is a placeholder**; the scaffold is the point, not the balance. The view:
 quest 1.7) and from the first day (day 0) of every later timeline. No project unlocks it; the Earth Tech nav
 tile opens with the reveal. Nothing of it runs in Act 1.
 
-**Tracks** (`content/earth_tech_tracks.json`): Industry, Aerospace (id `space`; Space until 270), Society and Fringe. A track
+**Tracks** (`content/earth_tech_tracks.json`): Industry, Aerospace (id `space`), Society and Fringe. A track
 is locked until it opens: it gains nothing and can't be ticked. A `requires` quest opens it
 when done (none now). An `opens_with` scene (248: Fringe's, Dr. Quinn's forum scene
 `quinn_forum`) opens it when that scene's `year` trigger comes: in a timeline within the

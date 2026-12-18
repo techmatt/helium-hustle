@@ -467,7 +467,7 @@ mod tests {
     /// same milestones and landmarks a [`crate::career::Meter`] finds on that career.
     #[test]
     fn a_record_reads_back_as_the_meter_measures() {
-        let config = hh_core::Config::from_json(include_str!("../../../configs/baseline.json")).unwrap();
+        let config = crate::test_config();
         let ms = Milestones::from_json(include_str!("../../../configs/sim/milestones.json")).unwrap();
         // A scripted career's actions, played again under a meter and a recorder.
         let mut played = Session::new(&config, 7, None).unwrap();
@@ -528,7 +528,7 @@ mod tests {
     /// career that retires.
     #[test]
     fn a_record_keeps_quests_research_first_builds_and_why_runs_end() {
-        let config = hh_core::Config::from_json(include_str!("../../../configs/baseline.json")).unwrap();
+        let config = crate::test_config();
         let ms = Milestones::from_json(include_str!("../../../configs/sim/milestones.json")).unwrap();
         let mut played = Session::new(&config, 7, None).unwrap();
         hh_core::driver::play(&mut played, 2000, hh_core::driver::Policy::Script);

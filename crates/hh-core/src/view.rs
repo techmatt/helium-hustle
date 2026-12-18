@@ -196,7 +196,7 @@ pub struct BuildingView {
     pub lock_reason: Option<String>,
     pub visible: bool,
     /// (376) Unlocked now or at any point this career (`Career.unlocked`): the Programs
-    /// editor lists it, greyed while not `unlocked`.
+    /// editor lists it, grayed while not `unlocked`.
     pub known: bool,
     /// Its stall today, if any.
     pub stall: Option<Stall>,
@@ -216,7 +216,7 @@ pub struct CommandView {
     pub unlocked: bool,
     pub visible: bool,
     /// (376) Unlocked now or at any point this career (`Career.unlocked`): the Programs
-    /// editor lists it, greyed while not `unlocked`.
+    /// editor lists it, grayed while not `unlocked`.
     pub known: bool,
     pub costs: BTreeMap<String, Fx>,
     pub produces: BTreeMap<String, Fx>,

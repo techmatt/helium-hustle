@@ -83,6 +83,7 @@ mod tests {
         assert!(check(&[row("a.b", "x {n} y", &[])]).is_err(), "an unlisted placeholder");
         assert!(check(&[row("a.b", "x", &["n"])]).is_err(), "a listed var unused");
         assert!(check(&[row("ab", "x", &[])]).is_err(), "no panel part");
+        assert!(check(&[row("a.b.c", "x", &[])]).is_err(), "two dots");
         assert!(check(&[row("a.b", "x", &[]), row("a.b", "y", &[])]).is_err(), "an id twice");
     }
 }

@@ -305,7 +305,7 @@ mod tests {
     fn the_loadout_reads() {
         let l = loadout::parse(LOADOUT).unwrap();
         assert!(!l.programs.is_empty());
-        let cfg = hh_core::Config::from_json(include_str!("../../../../configs/baseline.json")).unwrap();
+        let cfg = crate::test_config();
         let s = hh_core::Session::new(&cfg, 1, None).unwrap();
         let v = s.rules.view(&s.state);
         for (t, e) in &l.programs {

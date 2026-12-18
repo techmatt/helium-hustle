@@ -104,11 +104,16 @@ pub struct Before {
     earned: Fx,
 }
 
+/// A ship class is open: the days [`ShipFunding`] counts.
+fn class_open(r: &Rules, g: &GameState) -> bool {
+    g.saga.timeline.is_some()
+        && hh_core::content::content().projects.iter().filter(|p| p.is_ship()).any(|p| projects::unlocked(r, g, p))
+}
+
 impl ShipFunding {
     /// Read at a tick's start.
     pub fn before(r: &Rules, g: &GameState) -> Before {
-        let ships = || hh_core::content::content().projects.iter().filter(|p| p.is_ship());
-        let open = g.saga.timeline.is_some() && ships().any(|p| projects::unlocked(r, g, p));
+        let open = class_open(r, g);
         let mut at = Vec::new();
         if open {
             at.reserve_exact(rows().len());
@@ -193,9 +198,7 @@ impl ShipFunding {
 
     /// Counts a look's note while a class is open.
     pub fn looked(&mut self, r: &Rules, g: &GameState, note: &str) {
-        let open = g.saga.timeline.is_some()
-            && hh_core::content::content().projects.iter().filter(|p| p.is_ship()).any(|p| projects::unlocked(r, g, p));
-        if open {
+        if class_open(r, g) {
             let key = note.split(';').next().unwrap_or("").trim().to_string();
             *self.looks.entry(key).or_default() += 1;
         }

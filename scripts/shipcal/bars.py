@@ -1,4 +1,5 @@
-"""Progression bars from `hh-sim timelines --json` careers: timeline 1's wave-1 wins, the
+"""Progression bars from a farm's `timelines --json` records (a line a seed, the career under
+`career`; `hh-sim timelines --json` alone prints one bare career): timeline 1's wave-1 wins, the
 first wave-1 win's timeline, the first mothership fall's timeline (share in timelines 3-6,
 mean and median of those that fall), each share with its binomial SE. 319's bars.py
 (experiments/results/319_battle_overhaul/), unchanged but for reading UTF-8. Handsfree text
@@ -20,7 +21,7 @@ def main():
         print(__doc__)
         return 0 if len(sys.argv) > 1 else 1
     for path in sys.argv[1:]:
-        careers = [json.loads(l)['career'] for l in open(path, encoding='utf-8') if l.strip()]
+        careers = [(r.get('career') or r) for r in (json.loads(l) for l in open(path, encoding='utf-8') if l.strip())]
         n = len(careers)
         t1_wins, first_w1, first_ms = 0, [], []
         for c in careers:

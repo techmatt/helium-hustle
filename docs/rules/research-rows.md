@@ -3,7 +3,8 @@
 Part of [research.md](research.md) (a sibling page, split in 375 at the size margin): the content, its groups and when each row shows. Buying, costs and effects follow research.md.
 
 `content/research.json`: rows (some opened by Earth Tech rows, 271: a `visible_when`
-`earth_tech {tech}`, shown while the row is held; a `modifiers` effect sets several keys at
+`earth_tech {tech}`, `tech` an Earth Tech row's id, shown while the row is held: `git grep
+'"earth_tech"' content/research.json` lists them, Grid Recalibration and Rich Fuel Mix among them; a `modifiers` effect sets several keys at
 once: [earth_tech_rows.md](earth_tech_rows.md)), each with `cost`, optional `requires`, optional `effect`,
 `visible_when`, `reveal_when`, a `category` and a placeholder `description`. A group (a
 category) is revealed by its rows' `reveal_when`, a trigger of this run (the same on each row,

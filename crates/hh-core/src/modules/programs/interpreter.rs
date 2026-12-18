@@ -515,12 +515,6 @@ pub fn load_blocked(g: &GameState, op: &Op) -> Option<u32> {
     (!holds_loadout(g, at, *t) && g.run.programs.get(*t as usize).is_some_and(Program::unsaved)).then_some(*t)
 }
 
-/// The command a pad verb ran (lines saved before 393 read as its line, `Op::unlegacy`),
-/// its costs and boredom included: Launch Pads or Load Pads.
-pub fn pad_command(verb: Verb) -> Option<&'static Command> {
-    content().pad_command(verb == Verb::LaunchPads)
-}
-
 /// (393) One run of a pad command's program line (`load pads [good]`, `launch pads [good]`;
 /// `only` its good, none for every pad): with no pad to load or launch, done, the step only,
 /// no costs or boredom; else the command's row as the command runs it, on those pads.
@@ -541,7 +535,6 @@ fn pad_line(r: &Rules, g: &mut GameState, c: &Command, only: Option<&str>, src: 
 
 /// Runs one `act` line (docs/rules/programs-verbs.md). `Done`: nothing was
 /// left to do (the step only, like a finished `build ... up to N`).
-#[allow(clippy::too_many_arguments)]
 fn act(
     r: &Rules,
     g: &mut GameState,
@@ -549,17 +542,13 @@ fn act(
     target: Option<&str>,
     tab: Option<u32>,
     amount: Option<Amount>,
-    src: &str,
     short: &str,
 ) -> LineOutcome {
     let ok = |res: Result<(), String>| if res.is_ok() { LineOutcome::Ran } else { LineOutcome::Failed };
     match verb {
-        // A line built in code as the verb (a stored one reads as its command's line, 393):
-        // the same run.
-        Verb::LaunchPads | Verb::LoadPads => match pad_command(verb) {
-            Some(c) => pad_line(r, g, c, target, src, short),
-            None => LineOutcome::Failed,
-        },
+        // Never a program's line: a stored one reads as its command's line (393,
+        // `Op::unlegacy`) and `set_program` refuses one built in code.
+        Verb::LaunchPads | Verb::LoadPads => LineOutcome::Failed,
         Verb::SetPads => {
             let (Some(good), Some(Amount::N(n))) = (target, amount) else {
                 return LineOutcome::Failed;
@@ -867,12 +856,8 @@ fn jump_body(g: &mut GameState, i: usize, line: usize) -> usize {
 
 /// A `load pads` or `launch pads` line: its `Done` is a pad not ready, a
 /// skip (display: the tab's light), not a goal met.
-pub fn pads_verb(op: &Op) -> bool {
-    match op {
-        Op::Act { verb: Verb::LoadPads | Verb::LaunchPads, .. } => true,
-        Op::Command { command, .. } => content().command(command).is_some_and(|c| c.pads()),
-        _ => false,
-    }
+pub fn pads_line(op: &Op) -> bool {
+    matches!(op, Op::Command { command, .. } if content().command(command).is_some_and(|c| c.pads()))
 }
 
 /// Whether program `i`'s line `line` is the `else` of an `if` at `depth`.
@@ -906,7 +891,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
         // (393) A pad line whose count is a variable at 0 is done as any command's is: in full.
         // (395) A `load` held back by its tab's unsaved edits likewise: its `Done` is no load.
         let blocked = load_blocked(g, &op).is_some();
-        let verb = blocked || pads_verb(&op) && !var.as_ref().is_some_and(|v| variables::count(g, v) == 0);
+        let verb = blocked || pads_line(&op) && !var.as_ref().is_some_and(|v| variables::count(g, v) == 0);
         // 293: a `pick` on a row not reached yet is skipped, not trouble: in full.
         let pick = matches!(op, Op::Act { verb: Verb::Pick, .. });
         let mark = |g: &mut GameState, l: usize, o: LineOutcome| {
@@ -1009,9 +994,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
                 }
                 (LineOutcome::Failed, next)
             }
-            Op::Act { verb, target, tab, amount } => {
-                (act(r, g, *verb, target.as_deref(), *tab, *amount, src, &short), next)
-            }
+            Op::Act { verb, target, tab, amount } => (act(r, g, *verb, target.as_deref(), *tab, *amount, &short), next),
             Op::Set { var, value } => (set_line(r, g, var, value), next),
             // 328: a count from a variable at 0 or less: done, the step only.
             Op::Command { count: 0, .. } => (LineOutcome::Done, next),

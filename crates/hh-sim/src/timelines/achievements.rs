@@ -184,7 +184,7 @@ mod tests {
     /// on its last read day; one earned within a timeline, and Act 1's, keep their own tick.
     #[test]
     fn an_entry_settled_as_a_timeline_ends_is_stamped_with_it() {
-        let cfg = hh_core::Config::from_json(include_str!("../../../../configs/baseline.json")).unwrap();
+        let cfg = crate::test_config();
         let s = hh_core::Session::new(&cfg, 1, None).unwrap();
         let (r, mut g) = (&s.rules, s.state.clone());
         let mut a = AchievementRead::default();

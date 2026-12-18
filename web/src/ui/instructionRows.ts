@@ -8,7 +8,7 @@ export interface Row {
   shown: string;
   text: string;
   card: string | null;
-  /** (376) Names a thing unlocked earlier this career but locked this run: greyed. */
+  /** (376) Names a thing unlocked earlier this career but locked this run: grayed. */
   unavailable?: boolean;
 }
 

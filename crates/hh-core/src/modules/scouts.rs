@@ -221,7 +221,7 @@ pub const START_KEY: &str = "start";
 pub const TALENTS_KEY: &str = "talents";
 
 /// A concern term's key in `Swarm::concern_from`.
-pub fn term_key(t: &ConcernTerm) -> String {
+fn term_key(t: &ConcernTerm) -> String {
     match t {
         ConcernTerm::Telescope => "telescope".to_string(),
         ConcernTerm::Rank { axis, .. } => format!("rank:{axis}"),
@@ -359,7 +359,7 @@ pub fn wave_strength(r: &Rules, g: &GameState, wave: usize) -> Fx {
 /// its attacks on one target in reach, at combat strength `strength` (`combat_strength`:
 /// the config's times ship tech), with the battle's counter on the scout's type and the
 /// damage pairs of the types `beside` it there (238).
-pub fn ship_damage(r: &Rules, kind: &str, scout: &str, beside: &[&str], strength: Fx) -> Fx {
+fn ship_damage(r: &Rules, kind: &str, scout: &str, beside: &[&str], strength: Fx) -> Fx {
     battle::coarse_hit(battle::shipped(), kind, scout, beside, strength, r.p.scouts.fight_seconds_per_day)
 }
 

@@ -6,6 +6,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { ProjectView, View } from '../engine';
 import { num } from '../format';
 import { act, justMoved, seen, store, type Store } from '../store';
+import { HIDE_COMPLETED_PROJECTS_KEY } from '../storageKeys';
 import { Bar, PanelLine, ResChip, Section, freshClass, name, numBelow, panelText, useHideCompleted } from './common';
 import { EffectGroups } from './effectLines';
 import { panelEntries } from './resourceOrder';
@@ -27,7 +28,7 @@ export function Projects({ s }: { s: Store }) {
     ['forever', (p) => p.scope === 'forever' && !p.group, 'Forever', panelText('projects.scope_forever')],
   ];
   // Finished one-offs show as done cards unless hidden (the default).
-  const hide = useHideCompleted('hh.hideCompleted.projects', true);
+  const hide = useHideCompleted(HIDE_COMPLETED_PROJECTS_KEY, true);
   return (
     <div class="panel" data-panel="projects">
       <div class="panel-head">

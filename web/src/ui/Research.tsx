@@ -4,6 +4,7 @@
 import type { ResearchView, View } from '../engine';
 import { held, num, perDay } from '../format';
 import { act, seen, store, type Store } from '../store';
+import { HIDE_COMPLETED_RESEARCH_KEY } from '../storageKeys';
 import { PanelLine, ResChip, Section, cardButton, freshClass, needsStorage, useHideCompleted, useHint } from './common';
 import { EffectGroups } from './effectLines';
 import { KeptChip, ResearchChip } from './icons';
@@ -11,7 +12,7 @@ import { tip } from './helpText';
 
 export function Research({ s }: { s: Store }) {
   const v = s.view;
-  const hide = useHideCompleted('hh.hideCompleted.research', false);
+  const hide = useHideCompleted(HIDE_COMPLETED_RESEARCH_KEY, false);
   const shown = v.research.filter((r) => (r.visible || r.done) && hide.shows(r.id, r.done));
   const cats = [...new Set(v.research.map((r) => r.category))];
   const sci = v.resources.find((r) => r.id === 'science');

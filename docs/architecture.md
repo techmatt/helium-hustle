@@ -24,7 +24,8 @@ How the engine is put together. The rules are in [rules/](rules/README.md); the 
 - **No I/O**: no files, network, env vars, stdout or logging. Content (`content/`) and
   scenarios (`scenarios/`) are embedded with `include_str!`; configs are handed in. One
   exception, for sim reads only: `content::set_variant` (set by `hh-sim strategy
-  --content DIR`, before content first loads) swaps in other content files for that process.
+  --content DIR` or any command's `--content-set`, 394, before content first loads) swaps in
+  other content files for that process.
 - **No clock**: time is a tick count passed in (`Rules::advance`). `std::time::Instant`
   and `SystemTime` are banned.
 - **No global RNG**: randomness comes only from per-purpose streams in `GameState::rng`,

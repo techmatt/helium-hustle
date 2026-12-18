@@ -92,6 +92,12 @@ pub(super) fn source_label(g: &GameState, source: &str) -> String {
             crate::modules::earth_tech::FUNNEL_SOURCE => "Sent to Earth Tech",
             // The Cortex talents' science and credits a day (`cortex::day`; read raw before 392).
             "cortex" => "Cortex talents",
+            // (397) These four read raw until now: the achievements' credits a day, ATLAS's
+            // grid drain, the science from studying scouts, the Mass Driver's cargo and pulse.
+            "achievements" => "Achievements",
+            crate::modules::attention::ATLAS => "ATLAS",
+            crate::modules::earth_tech::SCOUT_STUDY => "Scout study",
+            crate::modules::shipments::MASS_DRIVER => "Mass Driver",
             crate::cheat::CHEAT_SOURCE => "Cheat Fountain",
             other => other,
         }
@@ -156,4 +162,46 @@ pub(super) fn breakdown(r: &Rules, g: &GameState) -> Vec<BreakdownView> {
             (!rows.is_empty() || !shorts.is_empty()).then_some(BreakdownView { resource: &res.id, rows, shorts })
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::source_label;
+
+    /// (397) Every bare source key the engine records a flow under has a label: one without
+    /// reads raw in a breakdown (`cortex` until 392; `achievements`, `atlas`, `scout_study`
+    /// and `mass_driver` until 397). A new `produce`, `consume` or `track` source adds its
+    /// key here and its label above. Whatever the scripted game recorded has one too.
+    #[test]
+    fn every_bare_flow_source_has_a_label() {
+        let r = crate::tests::rules();
+        let g = r.new_game(1);
+        let bare = [
+            "pads",
+            "launch",
+            "buy",
+            "sell",
+            "land",
+            "research",
+            "projects",
+            "growth",
+            "cap",
+            "event",
+            "cortex",
+            "achievements",
+            crate::modules::earth_tech::FUNNEL_SOURCE,
+            crate::modules::attention::ATLAS,
+            crate::modules::earth_tech::SCOUT_STUDY,
+            crate::modules::shipments::MASS_DRIVER,
+            crate::cheat::CHEAT_SOURCE,
+        ];
+        for key in bare {
+            assert_ne!(source_label(&g, key), key, "no label for the flow source {key:?}");
+        }
+        for g in crate::tests::script_game() {
+            for key in g.run.today.flows.values().flat_map(|by| by.keys()) {
+                assert_ne!(&source_label(g, key), key, "no label for the flow source {key:?}");
+            }
+        }
+    }
 }

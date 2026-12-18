@@ -83,7 +83,12 @@ keep its box.
   and the two restart points (the current run's and timeline's first day) in IndexedDB
   (`src/savedb.ts`, `src/saves.ts`); every load reloads the page to the loaded game, paused,
   after autosaving the game in play. The Programs and Talents libraries are the player's,
-  laid over every game as it loads. Files: the libraries, one save, everything.
+  laid over every game as it loads. Files: the libraries, one save, everything. In the
+  view, a run's first day is `day === 0`; `saga.timeline` is null through Act 1, and timeline
+  1's `day` starts at `act2_year`'s first calendar day (a later timeline's at 0).
+- **Storage keys:** every localStorage key is declared in `src/storageKeys.ts`, with the
+  list of those that are no setting (`NOT_SETTINGS`: a backup's settings are every other
+  `hh*` key). index.html and the browser scripts name theirs as plain strings.
 - **One tab at a time:** a page claims the save when it loads; a tab already playing it
   sees the change (`storage` event), stops and says to reload.
 - **The Menu's Settings tab** (372, Matt: only what he asked for or needs for play): the

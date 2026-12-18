@@ -120,7 +120,7 @@ pub fn on_wave_won(g: &mut GameState, wave: u32) {
 }
 
 /// The wave achievements earned, in wave order.
-pub fn waves_earned(g: &GameState) -> impl Iterator<Item = &'static WaveAchievement> + '_ {
+fn waves_earned(g: &GameState) -> impl Iterator<Item = &'static WaveAchievement> + '_ {
     content().wave_achievements.iter().filter(|w| g.saga.waves_beaten.contains(&w.wave))
 }
 
@@ -385,7 +385,7 @@ fn earn(r: &Rules, g: &mut GameState, a: &Achievement) {
 
 /// The day being run is a run-year's last (`days_per_year` days a run-year: 321's speculator
 /// share).
-pub fn run_year_ends(r: &Rules, g: &GameState) -> bool {
+fn run_year_ends(r: &Rules, g: &GameState) -> bool {
     (g.run.day + 1).is_multiple_of(run_year_days(r))
 }
 

@@ -53,21 +53,8 @@ researched ones Process Telemetry opens, Bootstrap's and `research cheapest`:
 **Startup program** (Bootstrap): one saved program loaded into the first tab at the start of
 every run: [programs-verbs.md](programs-verbs.md#startup-program).
 
-**Loadouts.** The library (`Career.library`, kept across retirements) holds the saved
-programs, as many as are saved (360: no cap), each a display name (trimmed, 1 to `loadout_name_max`
-characters) and its lines. Saving copies a program's lines into a new slot or over one; a new
-save under a name already held replaces the first loadout of that name in place (389: no
-duplicate; duplicates already held, from an import, stay until deleted); loading replaces a program's lines with a slot's, as `set_program` does,
-processors unchanged. A saved program keeps every line, locked, note and unparsed ones too.
-**Unsaved edits (395).** Each tab keeps how its lines stand against the library
-(`Program.saved`): `never` loaded or saved, the `same` lines as last loaded into it or saved
-from it, or edited since (`was`, with those lines). A tab has unsaved edits when it holds
-lines and they are not the ones last loaded or saved (never-saved lines count, an empty tab
-never, an edit undone doesn't). `save_loadout` from the tab and `load_loadout` into it (the
-Library's Load, the startup program) make its lines the saved ones; `set_program` and
-`edit_program` are edits. The `load` verb never replaces unsaved edits
-([programs-verbs.md](programs-verbs.md)); `load_loadout` always replaces. A new run's tabs
-start empty, `never`.
+**The library** (saved programs, a tab's unsaved edits, and the editor's career-wide lists):
+[programs-library.md](programs-library.md).
 
 **Locked lines.** A line whose need this run hasn't met is kept, never refused, by
 `set_program`, a loadout or the `load` verb; when run it is passed over free, like a note (a
@@ -76,12 +63,6 @@ logic (every line but a command), `if`'s flag (an `else` and a `while` too: no f
 verb's switch, Bootstrap (`focus`, `pick`, `send science`, the readings Run
 number and Timeline, any `%`), and the line's command, building (`build`, `run`; the Mass
 Driver for `set mass driver`), research item (shown) or project (open to funding).
-**The editor's lists** (376, display only): every command, building, research item, project,
-Earth Tech track and resource unlocked at any point this career (`Career.unlocked`, noted at
-each day's end and each retirement (386) by `career::note_unlocked`, kept through retirements and falls), not only
-what this run has; one not available now is `unavailable` (greyed, still choosable) and its
-line is locked as above. The instructions panel keeps a line whose only lock is its thing
-from earlier this career (`programs::feature_locked` none).
 
 **Unlock.** Every line but a command needs the career flag `program_logic`: set (and logged)
 the first day `logic_unlock_processors` processors work, as programs start to run. `if` also

@@ -99,7 +99,7 @@ Variables and the right column (Variables, Library, All instructions):
   programs before things are available right now. Every option list in the editor (Blocks'
   dropdowns for build, run, research, fund, buy, set pads, focus, pick and the like, and the
   instructions panel, Text's autocomplete) lists everything unlocked at any point this
-  career, not just what is available now; in Blocks one not available now is greyed but can
+  career, not just what is available now; in Blocks one not available now is grayed but can
   still be chosen. At run time a line naming one not available now is skipped as the
   interpreter already treats a line it can't carry out (no new failure mode). The career's
   unlocked set is saved state; the "Start from Act N" starts fill it with what a player

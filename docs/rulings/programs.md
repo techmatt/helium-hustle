@@ -116,25 +116,8 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   ([architecture.md](../architecture.md#records-and-saves)). Sim players and the golden script never buy it (nothing they use is
   gated). The price takes the Archives' discounts like any research (ideology ranks no longer
   touch research prices, [rules/research.md](../rules/research.md)).
-- **Program loadouts (2026-11-20).** Each program has save / load buttons (Matt, Dec 12; 344:
-  in the Programs view's Library panel, the right column an Editor link; the library is the
-  player's, not a save's, since 396: [ui/programs.md](../ui/programs.md), [ui-options.md](ui-options.md)).
-  A saved program goes into a library that persists across retirements (career state), so a player keeps
-  programs for different stages and loads one into any program tab. Programs still empty on
-  retirement; loading is how they come back. **No cap (Matt, Dec 14; 360):** programs (and
-  talent setups) save without limit, the list scrolling. *Defaults (035):* a display-name
-  length (`loadout_name_max`), loading leaves processors as assigned; the buttons are open from run 1.
-- **Saving under a held name overwrites (Matt, Dec 17; 389).** In the program library and
-  the Talents library ([cortex.md](cortex.md)) alike, saving under a name already in that
-  library replaces that entry in place (its position kept), no duplicate, no confirm dialog.
-  Duplicate names already held stay until deleted; a save under that name replaces the first
-  one listed.
-- **Saves are quiet (Matt, Dec 17; 392; replaces 389's "Replaced <name>" notice).** In both
-  libraries a save (new, over a held name, or Overwrite) shows no notice; the row it wrote
-  flashes briefly in the list, scrolled into view. A refused save (an empty name, say) still
-  says why.
-- **Programs persist (2026-11-22).** A player's programs carry over across runs (a saved
-  library); built as the loadout library (*Program loadouts*, above).
+- **The library: loadouts, saving under a held name, quiet saves, programs persisting**
+  (2026-11-20; 344; 389; 392): [programs-library.md](programs-library.md) (split in 397).
 - **"Add to Program" (2026-11-22)**, not "Add to Program 1": the active program is implied.
 - **Metaprogramming lines (Matt, Dec 14; 359).** `load "<program>" into <tab>` (360: the
   word "program" dropped, the old form still reads), **`load talents "<setup>"`** (360: as the

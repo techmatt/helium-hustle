@@ -87,14 +87,15 @@ Commands, their times and a fresh worktree's first steps: README, *Build and tes
   after a comment edit in the generalist's sources), and you commit them (docs/checkpoints.md).
   Two kinds of commit skip the full run: Markdown or `web/` alone; and an edit to only story,
   help or UI text in `content/` (fingerprint and `RULES_REVISION` unmoved), which runs
-  `python scripts/set_golden.py` (it moves only the golden content hash), then the fast lane.
+  `python scripts/set_golden.py` (it moves only the golden content hash) and
+  `python scripts/prose.py export` (the tracked `content/prose.md`), then the fast lane.
   A test over ~2 s moves to the slow lane, never deleted. Leave
   `cargo clippy --workspace --all-targets` and `cargo fmt --all -- --check` clean.
 - **Heavy reads only on request** (a bug hunt, or the prompt asks), never as routine: a full
   `npm run qa`, e2e, balance reads (`hh-sim balance` beyond the warning check's, ladders,
   before/after reads) and other sweeps. A before/after read builds its other side (main,
   another commit, or new rules with old agents) with `python scripts/baseline.py`
-  (docs/experiments.md, *Reads against another revision*).
+  (docs/experiments-baseline.md).
 - **Farm a read of many careers** (`handsfree` batches, `timelines` on several seeds, `--from`
   states) through conductor's `farm-seeds --at HEAD`, never as local batches: commit its
   candidate files under `experiments/results/<item>/farm/` first, and farm a batch of reads
@@ -143,5 +144,6 @@ report, every item runs `python scripts/warning_checks.py` and lists each line i
 the header's `warnings:` line, led by its kind. The kinds, their flags and what is not checked
 yet: the script's docstring.
 
-One more, by hand, also kind **docs:** a rules change without its `docs/rules-history.md` row,
-or a `RULES_REVISION` bump without the golden constants moved (or the reverse).
+The script also checks, as kind **docs**, a `RULES_REVISION` with no `docs/rules-history.md`
+row, and a bump without the golden constants moved (or the reverse). One more, by hand, also
+**docs:** a rules change that bumped nothing at all.

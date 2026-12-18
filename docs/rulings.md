@@ -10,7 +10,8 @@ A new ruling, or a change to one, updates its line in its part in place. A part 
 size margin splits again (a new file here, a row below); never trim a ruling to make room.
 The index is two pages: the game's parts below; programs, the engine, the sim players,
 art and the UI in [rulings-tools.md](rulings-tools.md) (split in 297). A new part's row goes
-on the page of its area.
+on the page of its area. Before designing a change to a mechanic, `git grep -i` its name in
+`docs/rulings/`: a default may already cover the case (393 found one after building).
 
 **Rulings and docs record decisions, not derived numbers (Matt, 2026-11-28; 148).** A
 ruling or a current doc carries a number only when the number is the decision (a target or

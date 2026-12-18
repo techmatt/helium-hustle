@@ -676,7 +676,7 @@ mod tests {
     use super::*;
 
     fn log_with(header_extra: Value, lines: &[Value]) -> Log {
-        let c = Config::from_json(include_str!("../../../configs/baseline.json")).unwrap();
+        let c = crate::test_config();
         let mut h = serde_json::json!({
             "kind": "header", "format": FORMAT, "career": "t", "rules_revision": RULES_REVISION,
             "config_hash": c.hash(), "config": c, "seed": "1", "scenario": null, "prior_actions": [],

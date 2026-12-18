@@ -1,4 +1,4 @@
-"""Every arrival wave fought in timelines jsonl files, as `hh-sim odds read` starts (what
+"""Every arrival wave fought in a farm's `timelines --json` records (a line a seed), as `hh-sim odds read` starts (what
 `odds collect` keeps), timeline 1's endless wave and timelines after a career's first win left
 out. 319's to_starts.py (experiments/results/319_battle_overhaul/), unchanged but for reading
 and writing UTF-8.
@@ -16,7 +16,8 @@ for path in sys.argv[2:]:
     for line in open(path, encoding='utf-8'):
         if not line.strip():
             continue
-        c = json.loads(line)['career']
+        r = json.loads(line)
+        c = r.get('career') or r
         for f in c['falls']:
             e = f['end']
             for b in e['battles']:

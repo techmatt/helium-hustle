@@ -1,0 +1,70 @@
+// Every key the page keeps in localStorage, in one place (397): each was declared where it
+// is used before, across ten files. Read and write them through save.ts (`storageGet`,
+// `storageSet`, `storageRemove`). All start `hh` (`STORAGE_PREFIX`): the Menu's Wipe
+// everything removes every such key, and Export everything keeps the ones that are settings,
+// which is every key not in `NOT_SETTINGS`. A new key goes here, and in `NOT_SETTINGS` when a
+// backup's settings must not carry it. Two prefixes are in use, `hh.` and `hh-`; a stored key
+// is never renamed without reading the old one.
+//
+// Not through this file: index.html's inline script reads `hh.theme` before the first paint,
+// and the browser scripts (web/scripts/e2e.mjs, qa.mjs, cdp.mjs) write keys as plain strings.
+// The saves themselves are in IndexedDB (savedb.ts).
+
+/** What every key starts with. */
+export const STORAGE_PREFIX = 'hh';
+
+// ---- the game and its debug copies (no settings) ------------------------------------------
+
+/** The game in play (save.ts). */
+export const SAVE_KEY = 'hh.save';
+/** Autosaves the engine couldn't load, set aside to study (save.ts, 290). */
+export const ASIDE_KEY = 'hh.save.aside';
+/** The debug autoplayer's named checkpoints (save.ts, 158). */
+export const CHECKPOINTS_KEY = 'hh.checkpoints';
+/** The steps the autopilot has met in this career (autoplay.ts). */
+export const PILOT_MET_KEY = 'hh.pilotMet';
+/** The program library kept outside the save (344): the engine's `library`, as JSON. */
+export const LIBRARY_KEY = 'hh.library';
+/** (360) The Talents library's copy, kept as the program library's. */
+export const TALENTS_KEY = 'hh.talents';
+/** A stored library this build's engine refused, kept aside (`hh.library.refused`). */
+export const refusedKey = (library: string) => `${library}.refused`;
+
+// ---- settings -----------------------------------------------------------------------------
+
+export const CHEATS_KEY = 'hh.cheats';
+/** Cheats' "All speeds" (216): on unless switched off. */
+export const FAST_CHEAT_KEY = 'hh.cheats.fast';
+/** Settings' "Hide popups for events you've already seen" ('0': off; on by default). */
+export const HIDE_SEEN_POPUPS_KEY = 'hh-hide-seen-popups';
+/** A Settings skip switch (store.ts `DEV_SKIPS`): `hh-skip-<id>`. */
+export const skipKey = (id: string) => `hh-skip-${id}`;
+/** The debug autoplayer's choices (autoplay.ts). */
+export const AUTOPLAY_KEY = 'hh.autoplay';
+/** The debug toolbar's Click through (219). */
+export const CLICK_THROUGH_KEY = 'hh.autoplay.clickThrough';
+/** The color theme (theme.ts; index.html reads it too). */
+export const THEME_KEY = 'hh.theme';
+/** Ideologies' Show every effect checkbox. */
+export const IDEOLOGY_DETAILS_KEY = 'hh.ideologyDetails';
+/** The Programs view's last mode, Text or Blocks. */
+export const PROGRAMS_MODE_KEY = 'hh-programs-mode';
+/** Recent Activity's hidden groups. */
+export const ACTIVITY_HIDDEN_KEY = 'hh-activity-hidden';
+/** A folded panel of the Programs view's right column (ui/SidePanel.tsx): `hh-fold-<panel>`. */
+export const foldKey = (panel: string) => `hh-fold-${panel}`;
+/** Hide completed, on Projects and on Research. */
+export const HIDE_COMPLETED_PROJECTS_KEY = 'hh.hideCompleted.projects';
+export const HIDE_COMPLETED_RESEARCH_KEY = 'hh.hideCompleted.research';
+
+/** Storage keys that are no setting: the game, its debug copies, the libraries. */
+export const NOT_SETTINGS: ReadonlySet<string> = new Set([
+  SAVE_KEY,
+  ASIDE_KEY,
+  CHECKPOINTS_KEY,
+  PILOT_MET_KEY,
+  LIBRARY_KEY,
+  TALENTS_KEY,
+  refusedKey(LIBRARY_KEY),
+  refusedKey(TALENTS_KEY),
+]);

@@ -272,7 +272,8 @@ pub fn credit_factor(r: &Rules, g: &GameState) -> Fx {
 }
 
 /// The production path for buildings, commands and launches, into
-/// [`GameState::produce`] (one-off grants such as a Cortex talent's go there directly). Credits earned also raise the
+/// [`GameState::produce`] (a one-off grant such as a Cortex talent's is added to the stock,
+/// [`GameState::add`], and is no production). Credits earned also raise the
 /// speculator Attention; science first passes Earth Tech's funnel
 /// ([`super::earth_tech::funnel`]); new Insight first pays ATLAS's rate ([`atlas::pay`]).
 /// Every credit the rules pay out passes here; the debug boost on it counts, the debug

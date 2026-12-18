@@ -13,6 +13,7 @@ import * as playlog from './playlog';
 import { freeQuietly, pilotStep } from './record';
 import { addCheckpoint, storageGet, storageSet, type Save } from './save';
 import { DEV } from './dev';
+import { AUTOPLAY_KEY, CLICK_THROUGH_KEY, PILOT_MET_KEY } from './storageKeys';
 
 // ---- the store's hooks ---------------------------------------------------------------
 
@@ -162,7 +163,6 @@ export function abortAutopilot(): void {
 /** The steps the autopilot has met in this career (`hh.pilotMet`): a milestone met in an
  * earlier run (a run's building count, a credit rate) stays met for the next *Next
  * milestone*. */
-const PILOT_MET_KEY = 'hh.pilotMet';
 function pilotMet(career: string): string[] {
   try {
     const v = JSON.parse(storageGet(PILOT_MET_KEY) ?? 'null') as { career?: string; met?: string[] } | null;
@@ -308,8 +308,6 @@ function playToQuest(
 // holds the clock, and Off hands the game back, saving a named checkpoint. It comes back
 // Off after a reload (its player's memory is not saved); its choices are kept.
 
-const AUTOPLAY_KEY = 'hh.autoplay';
-
 /** The Player a browser with no choice kept starts on (354: `strong`, the generalist as
  * skilled since 369; hh-sim `live::PLAYERS`). */
 const DEFAULT_PLAYER = 'strong';
@@ -323,8 +321,8 @@ function loadAutoplayParams(): AutoplayParams {
   }
 }
 
-/** The toolbar's Click through (Matt, 219, message 6911): off by default, remembered per browser. */
-const CLICK_THROUGH_KEY = 'hh.autoplay.clickThrough';
+// The toolbar's Click through (Matt, 219, message 6911): off by default, remembered per
+// browser (`CLICK_THROUGH_KEY`).
 
 /** The toolbar's state: on or off, its choices, the agent spec playing, and Click through:
  * while the autoplayer is on, the store presses on through every screen that holds the clock

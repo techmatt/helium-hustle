@@ -1,8 +1,8 @@
 # Experiments
 
 Grid reads with `hh-sim` (`ladder`, `experiment`, `compare`, `balance`, `trace`): the spec,
-the output, what each measure means, what a read costs, and recipes for reads against another
-revision. The commands themselves: [simulator.md](simulator.md); the seed ledger: [seeds.md](seeds.md); the
+the output, what each measure means, and where a read's costs and the recipes for reads
+against another revision are. The commands themselves: [simulator.md](simulator.md); the seed ledger: [seeds.md](seeds.md); the
 players: [agents.md](agents.md); the targets: [principles.md](principles.md).
 
 **Kept outputs.** An item's `out/keep/<name>/` leaves the worktree when it ends: conductor
@@ -10,7 +10,13 @@ moves it to `C:\Code\helium-hustle-control\.conductor\kept\helium-hustle\<name>\
 worktree or the main checkout has it afterwards. A write-up citing `out/keep/<name>/` means
 that folder; a script a later item must rerun belongs under `experiments/results/`, committed.
 Write each read's exact command lines to a `recipe.txt` beside its output in `out/<item>/`
-(319: recovering them after a context compaction cost a transcript grep).
+(319: recovering them after a context compaction cost a transcript grep), with the commit it
+read (`git rev-parse HEAD`). **A kept read still fits** while nothing its careers play moved
+since that commit: the same `RULES_REVISION`, and no diff in `content/`, the configs it
+names, `crates/hh-core` or the player's sources (`git diff --stat <sha> HEAD -- <those>`;
+the player's: `checkpoints.rs` `PLAYER_SOURCES`). When a diff is only a refactor, re-farm two
+of its seeds and compare the lines byte for byte before reusing the rest (385 re-farmed a
+whole read that had not moved). `hh-sim ab`'s batches check themselves (their `.key`).
 
 ## Grids and specs
 
@@ -133,43 +139,5 @@ odds: [experiments-costs-battle.md](experiments-costs-battle.md).
 
 ## Reads against another revision
 
-Every read of another tree runs from that tree's root (*Paths*, above): a base binary run in
-the branch's worktree reads the branch's `configs/` and may fail to load them.
-
-**Judge an A/B on the bar's own number**, not a proxy (248's Fuel Cells barely moved
-credits but cut the sends 20×). **A bar quoted from an earlier read holds at that read's
-revision** (its write-up names it): if `RULES_REVISION` or the player moved since, say so
-before reading against it (369).
-
-**A sim-player change is read for every tier, not just its target.** The builder and the
-author are shared, and a loss can show only on a fresh seed (154: one plan-run player lost
-Lunar Cartography on 3172 alone). The quick read is the three tiers' careers side by side:
-`hh-sim experiment experiments/balance.json --agents skilled=SPEC,medium=SPEC,casual=SPEC
---seeds 4 --retirements 3` (the specs: `agents::{skilled, medium, casual}`), about a second
-a career in release.
-
-**After a review fix to a tuned agent rule**, or any change that moves play after a search,
-rerun one tuning arm on the new code before the fresh read (330, 337).
-
-- **Main, or any commit:** `python scripts/baseline.py <rev>` extracts it (`git archive`, no
-  worktree registered) to `out/baseline/<sha>/` (the 7-character short sha), builds its release `hh-sim` in its own
-  target dir and prints the copy's root and binary: run the binary from that root. It sees
-  committed files only.
-- **New rules, old agents:** `python scripts/baseline.py HEAD --agents-from main` lays main's
-  `crates/hh-sim/src/agents/` over a copy of `HEAD`. Agents and engine must still compile
-  together.
-- **A UI before/after:** `python scripts/baseline.py main --web` builds the copy's page
-  (this tree's `web/node_modules` linked in, its own wasm, `vite build`; ~2 min cold) and
-  prints its `vite preview` line: serve it on the item's port, beside this tree's preview
-  (its play logs stay in the copy, never the synced folder).
-- **A content or config what-if** (a readonly item included): a copy as above, edit its
-  `content/` or `configs/`, rebuild there with an absolute `CARGO_TARGET_DIR`
-  ([README](../README.md#build-and-test)), run from it. A `--set` is enough for a param.
-- **Another plan file, same binary:** `econ_arc` is built in (`agents/plan.rs`); the
-  `author` knob `plan=<path>.json` plays a plan file instead (the path from the working
-  directory; a farm read's from its file tree, docs/farming.md), with no rebuild.
-- **Golden plays the same** (a refactor, or a state-only change): diff a pre-change binary's
-  `run --policy script --scenario golden_start --seed 18446744073709551615 --ticks 2000` printout against the new
-  one's; when play is unchanged only the fingerprint lines differ. A config-only change
-  (a new key) that plays the same moves no fingerprint at all (the fingerprint leaves the
-  config out), so the ladder's pins prove it directly.
+`python scripts/baseline.py <rev>` and the rules for a before/after read:
+[experiments-baseline.md](experiments-baseline.md).

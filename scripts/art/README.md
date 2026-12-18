@@ -48,7 +48,7 @@ wrinkled" (212), and never with a cane (Matt).
 - `picker.py` has no sprite layout: a ship round composes its own sheet (e.g.
   `experiments/results/240_space_art_round/compose.py`).
 - Shipped sprites are `web/src/assets/space/*.webp`, their display sizes in
-  `web/src/ui/spaceDraw.ts` `SHOWN`; slides are `web/src/assets/scenes/`.
+  `web/src/ui/spacePlace.ts` `SHOWN`; slides are `web/src/assets/scenes/`.
 - Image-tool quirks: a style ref with a strong subject gets that subject copied, and "tug"
   without "space" can come back as a sea tug.
 

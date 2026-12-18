@@ -214,7 +214,7 @@ pub fn flag_set(g: &GameState, flag: &str) -> bool {
 /// (376) Notes what is unlocked now into the career's set (`Career.unlocked`): each building
 /// buyable (`economy::unlocked`), command unlocked, research item shown to buy
 /// (`research::visible`), project open to funding, Earth Tech track open and resource shown.
-/// The Programs editor lists these at any later time, greyed when not available then. Day
+/// The Programs editor lists these at any later time, grayed when not available then. Day
 /// step 14, and again as a retirement closes the run (386: `close_run`, so what research
 /// bought while paused opened counts before a Retire); display only.
 pub fn note_unlocked(r: &Rules, g: &mut GameState) {

@@ -33,7 +33,7 @@ text is a modal beat in 2199 (timeline 1). Fleet strength is an estimate
 | Quest (id) | Condition | Opens | Status |
 |---|---|---|---|
 | 2.1 The Lunar Frontier `qexperiments_service` | a Proving Grounds (its research, about 250 science) | (Earth Tech runs from Act 2's start: [rules/earth_tech.md](rules/earth_tech.md)) | draft |
-| 2.2 Artificial Cognition `qartificial_cognition` | the Artificial Cognition global project (an economic goal, about 2.5 Telescopes; opened by Earth Tech's Society R1 since 289, R2 from 271) | for good: Introspect, Insight and the Cortex ([rules/cortex.md](rules/cortex.md)); the project returns every timeline, +25% Insight while built | draft |
+| 2.2 Artificial Cognition `qartificial_cognition` | the Artificial Cognition global project (an economic goal, about 2.5 Telescopes; opened by Earth Tech's Society R1) | for good: Introspect, Insight and the Cortex ([rules/cortex.md](rules/cortex.md)); the project returns every timeline, +25% Insight while built | draft |
 | 2.3 Feed the Yards `qfeed_the_yards` (299) | 12 full pads launched while it is open (363; earlier launches don't count) | for good: launches raise shipyard output | draft |
 | 2.4 Earth's Armada `qearths_armada` | Earth's fleet strength at wave 1's (at today's intel; an even fight, 281) | the Ships group (player-built warships, [rules/projects-ships.md](rules/projects-ships.md)) | draft |
 | 2.5 First Encounter `qfirst_encounter` | wave 1 beaten (timeline 1's fall is certain, so a later timeline's goal); met early, it skips Armada silently | | draft |

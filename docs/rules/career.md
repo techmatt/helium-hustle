@@ -159,8 +159,8 @@ enabled), and so is the modifier key `buy_power_mult` (`modifiers.rs` adds the c
 ## Port notes
 
 - Conflict: starting credits. The handoffs say best run credits / 100; the data's
-  `career_credits_bonus_fraction` is 0.02 (/50). The engine took the data until 358 raised it to
-  0.1, so each run's head start makes up for the 8-year gap's fewer runs.
+  `career_credits_bonus_fraction` is 0.02 (/50). The engine takes neither: its fraction is
+  sized so each run's head start makes up for the retirement gap's fewer runs (358).
 - Starting land, milestones and quests' run filter: [economy.md](economy.md#port-notes),
   [events.md](events.md#port-notes).
 - Candidate: peak power is the gross energy buildings made in a day.

@@ -1,8 +1,11 @@
 // The DevTools-protocol harness shared by e2e.mjs, qa.mjs and
 // experiments/results/027_art_in_game/shots.mjs: headless Edge or Chrome, no packages.
 //   pageUrl(script)  HH_URL, required (a `vite preview` of a static build; exits if unset)
-//   launch(opts)     a browser with one page: { send, evaluate, errors, close }
-//   driver(b, opts)  page helpers on it: waitFor, load, click, panel (a panel or a takeover:
+//   launch(opts)     a browser with one page: { send, evaluate, errors, close }; `opts.profileRoot`
+//                    (a scratch folder under out/) is required
+//   capture(b, file) a screenshot of the page to a file
+//   driver(b, opts)  page helpers on it (no `evaluate` or `send`: those are `launch()`'s; `load`
+//                    opens `opts.url` as given, so pass `pageUrl()`'s for `?dev`): waitFor, load, click, panel (a panel or a takeover:
 //                    TAKEOVER_TILES), debugMenu, cheats, setCheats, grant...,
 //                    and the Act 2 routes: clearModals, checkpoint (a quest's),
 //                    namedCheckpoint (New game from…'s), toAct2, toFirstContact

@@ -1,4 +1,4 @@
-//! `--content-set FILE.ID.PATH=VALUE` (394): one content number changed for this process, so
+//! `--content-set FILE.ID.PATH=VALUE` (394): a content number changed for this process (the flag repeats), so
 //! a read arms a content value without a commit or a build (`hh-sim ab`'s content arms).
 //! `buildings.fusion_plant.produces.energy=40` is the `energy` of `produces` in the row of
 //! `content/buildings.json` whose `id` is `fusion_plant`. The embedded file's text is

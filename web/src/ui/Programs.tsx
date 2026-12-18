@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { engine } from '../engine';
 import { storageGet, storageSet } from '../save';
+import { PROGRAMS_MODE_KEY as MODE_KEY } from '../storageKeys';
 import { parseProgramText, type Store } from '../store';
 import { navShown } from './common';
 import { HandsOffMarker } from './Story';
@@ -25,8 +26,7 @@ import { VariablesPanel } from './VariablesPanel';
 
 type ProgramsMode = 'text' | 'blocks';
 
-/** Where the last mode is kept (a UI preference, not game state). */
-const MODE_KEY = 'hh-programs-mode';
+// The last mode is kept under `MODE_KEY` (a UI preference, not game state).
 
 function savedMode(): ProgramsMode {
   return storageGet(MODE_KEY) === 'text' ? 'text' : 'blocks';

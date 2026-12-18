@@ -24,8 +24,6 @@ const CMPS: [Cmp, string][] = [
 
 /** Verbs' labels for a line whose verb isn't on offer now (a locked line, kept amber). */
 const VERB_LABELS: Record<Verb, string> = {
-  launch_pads: 'Launch pads',
-  load_pads: 'Load pads',
   set_pads: 'Set pads',
   run: 'Run',
   set_mass_driver: 'Set mass driver',
@@ -343,7 +341,7 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
         onChange={(ev) => pick(entries[Number(ev.currentTarget.value)].readings[0].reading)}
       >
         {entries.map((en, i) => (
-          <option key={i} value={String(i)} {...greyed(en.readings.every((o) => o.unavailable))}>
+          <option key={i} value={String(i)} {...grayed(en.readings.every((o) => o.unavailable))}>
             {en.label}
           </option>
         ))}
@@ -352,7 +350,7 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
         // 295: a per-thing gauge's thing (a resource's daily rate, a building's count owned).
         <select aria-label={entry.group} {...tip(entry.readings[thing]?.item ?? undefined)} value={String(thing)} onChange={(ev) => pick(entry.readings[Number(ev.currentTarget.value)].reading)}>
           {entry.readings.map((o, i) => (
-            <option key={i} value={String(i)} {...greyed(o.unavailable)}>
+            <option key={i} value={String(i)} {...grayed(o.unavailable)}>
               {o.item ?? o.label}
             </option>
           ))}
@@ -560,7 +558,7 @@ export function ProgramLine(props: {
                 {v.commands
                   .filter((x) => x.group === command.group && x.target_id && (x.known || x.id === command.id))
                   .map((x) => (
-                    <option key={x.id} value={x.target_id ?? ''} {...greyed(!x.unlocked)}>
+                    <option key={x.id} value={x.target_id ?? ''} {...grayed(!x.unlocked)}>
                       {x.target ?? x.name}
                     </option>
                   ))}
@@ -599,7 +597,7 @@ export function ProgramLine(props: {
                 {v.commands
                   .filter((x) => x.verb === command.verb && !x.group && (x.known || x.id === command.id))
                   .map((x) => (
-                    <option key={x.id} value={x.id} {...greyed(!x.unlocked)}>
+                    <option key={x.id} value={x.id} {...grayed(!x.unlocked)}>
                       {x.target ?? x.name}
                     </option>
                   ))}
@@ -642,9 +640,9 @@ export function ProgramLine(props: {
   );
 }
 
-/** (376) An option unlocked earlier this career but not available now: greyed, still
+/** (376) An option unlocked earlier this career but not available now: grayed, still
  * choosable (a line naming it is passed over or fails as any line it can't carry out). */
-export function greyed(off: boolean | undefined): { class?: string; title?: string } {
+export function grayed(off: boolean | undefined): { class?: string; title?: string } {
   return off ? { class: 'unavailable', title: 'Not available right now: unlocked earlier this career' } : {};
 }
 
@@ -678,7 +676,7 @@ export function LogicBody({ v, e, now, set, owned: showOwned = true }: { v: View
         </span>
       );
     case 'build': {
-      // 376: every building unlocked this career, greyed while locked this run.
+      // 376: every building unlocked this career, grayed while locked this run.
       const options = v.buildings.filter((b) => b.known || b.id === e.building);
       const owned = v.buildings.find((b) => b.id === e.building)?.owned ?? 0;
       return (
@@ -686,7 +684,7 @@ export function LogicBody({ v, e, now, set, owned: showOwned = true }: { v: View
           <b>Build</b>
           <select aria-label="Building" value={e.building} onChange={(ev) => set({ ...e, building: ev.currentTarget.value })}>
             {options.map((b) => (
-              <option key={b.id} value={b.id} {...greyed(!b.unlocked)}>
+              <option key={b.id} value={b.id} {...grayed(!b.unlocked)}>
                 {b.name}
               </option>
             ))}
@@ -849,7 +847,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
         <select aria-label="Target" value={e.target ?? ''} onChange={(ev) => set({ ...e, target: ev.currentTarget.value === '' ? null : ev.currentTarget.value })}>
           {spec?.target_all && <option value="">all</option>}
           {options.map((t) => (
-            <option key={t.value} value={t.value} {...greyed(t.unavailable)}>
+            <option key={t.value} value={t.value} {...grayed(t.unavailable)}>
               {t.label}
             </option>
           ))}

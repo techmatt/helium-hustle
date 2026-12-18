@@ -5,8 +5,9 @@ and serving the page: [README.md](README.md). e2e and qa share the DevTools harn
 `scripts/cdp.mjs`, whose `driver()` holds the page helpers both use (`panel`, a panel or a
 takeover by `TAKEOVER_TILES`; `runOnly`, `pickCommand`, `debugMenu`: the Menu's Developer
 section (`panel('menu')` lands on its Settings tab; `menuTab('saves')` for Saves), drawn only behind `?dev`, which `pageUrl` adds to `HH_URL`; 372; a one-off driver
-handed `driver(b, { url })` directly loads `url` with `?dev` itself, or `debugMenu` and
-`cheats` find no section; `checkpoint(quest)` loads a quest's saved checkpoint and
+handing `driver(b, { url })` its own `url` passes `pageUrl()`'s or adds `?dev` itself (`load`
+opens `url` as given), or `debugMenu` and `cheats` find no section; `driver()` returns page
+helpers only: `evaluate` and `send` are on `launch()`'s object; `checkpoint(quest)` loads a quest's saved checkpoint and
 `namedCheckpoint(id)` a New game from… one, `[data-checkpoint="<id>"]`, each waiting out the
 reload): a UI change a helper reads is fixed there once. **Cheats are on by default** (289) and own every programming
 unlock from day 0 (293): a check of those unlocks calls the driver's `setCheats(false)`

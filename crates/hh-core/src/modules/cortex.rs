@@ -701,7 +701,7 @@ fn open_check(g: &GameState) -> Result<(), String> {
 
 /// Why adding to a node (its next rank; for a split, its part `part`) is refused, if it
 /// is. An owned split switching to another part is free.
-pub fn add_blocker(r: &Rules, g: &GameState, id: &str, part: Option<u32>) -> Option<String> {
+fn add_blocker(r: &Rules, g: &GameState, id: &str, part: Option<u32>) -> Option<String> {
     if let Err(e) = open_check(g) {
         return Some(e);
     }

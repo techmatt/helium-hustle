@@ -852,7 +852,7 @@ mod tests {
     #[test]
     fn the_spec_reads_and_its_overrides_apply() {
         let spec: Spec = serde_json::from_str(include_str!("../../../configs/sim/checkpoints.json")).unwrap();
-        let config = hh_core::Config::from_json(include_str!("../../../configs/baseline.json")).unwrap();
+        let config = crate::test_config();
         assert!(!spec.named.is_empty());
         for n in &spec.named {
             let mut s = Session::new(&config, spec.seed, None).unwrap();

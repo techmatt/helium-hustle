@@ -160,7 +160,7 @@ export interface BuildingView {
   /** Locked: what it still needs, named ("Needs research: Advanced Blueprints", 329). */
   lock_reason: string | null;
   visible: boolean;
-  /** (376) Unlocked now or at any point this career: the Programs editor lists it, greyed while not `unlocked`. */
+  /** (376) Unlocked now or at any point this career: the Programs editor lists it, grayed while not `unlocked`. */
   known: boolean;
   stall: 'input_starved' | 'output_capped' | null;
   /** Ran below full capacity today: the input it was short of. */
@@ -203,7 +203,7 @@ export interface CommandView {
   description: string;
   unlocked: boolean;
   visible: boolean;
-  /** (376) Unlocked now or at any point this career: the Programs editor lists it, greyed while not `unlocked`. */
+  /** (376) Unlocked now or at any point this career: the Programs editor lists it, grayed while not `unlocked`. */
   known: boolean;
   costs: Amounts;
   produces: Amounts;
@@ -279,10 +279,9 @@ export interface Clause {
  * plus or minus a number. */
 export type SetValue = { number: Fx } | { reading: Reading } | { add: Fx } | { sub: Fx };
 
-/** The verbs of an `act` line (hh-core `state::Verb`). */
+/** The verbs of an `act` line (hh-core `state::Verb`, less `launch_pads` and `load_pads`:
+ * the engine keeps those only to read lines saved before 393, as command lines). */
 export type Verb =
-  | 'launch_pads'
-  | 'load_pads'
   | 'set_pads'
   | 'run'
   | 'set_mass_driver'
@@ -306,7 +305,7 @@ export interface VerbView {
   verb: Verb;
   label: string;
   /** Choices for the target slot (null: the verb takes none). */
-  /** (376) `unavailable`: unlocked earlier this career, not now (greyed, still choosable). */
+  /** (376) `unavailable`: unlocked earlier this career, not now (grayed, still choosable). */
   targets: { value: string; label: string; unavailable?: boolean }[] | null;
   /** The target may be left at all. */
   target_all: boolean;
@@ -375,7 +374,7 @@ export interface ReadingView {
    * "Demand") and the thing's name in its dropdown; null for a reading that is its own entry. */
   group: string | null;
   item: string | null;
-  /** (376) Its resource was shown earlier this career but isn't now: greyed, still choosable. */
+  /** (376) Its resource was shown earlier this career but isn't now: grayed, still choosable. */
   unavailable?: boolean;
 }
 
@@ -477,7 +476,7 @@ export interface Instruction {
   text: string;
   card: string | null;
   choices?: { name: string; text: string; card: string | null; unavailable?: boolean }[];
-  /** (376) Names a thing unlocked earlier this career but locked this run: greyed. */
+  /** (376) Names a thing unlocked earlier this career but locked this run: grayed. */
   unavailable?: boolean;
 }
 

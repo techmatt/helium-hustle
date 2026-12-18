@@ -2,8 +2,8 @@
 only): every ship type's hull, each ability's strength (repair too) and cost x k; each pair's
 reach x sqrt(k) (a ship stands for k, so it covers as many partners). The swarm, waves, worth,
 targets, build days and the draw's weights are unchanged. 337's rescale.py
-(experiments/results/337_fewer_stronger_ships_and_counters/); refit.py and cycle.py import its
-`dump` (the shipped file's layout) and `fmt`.
+(experiments/results/337_fewer_stronger_ships_and_counters/); refit.py, cycle.py and bar238.py import its
+`write` (the shipped file's layout, `dump`) and refit.py its `fmt`.
 
     python scripts/shipcal/battlecfg.py K IN.json OUT.json [--set path=value ...] [--threats T1,T2,T3]
 
@@ -39,8 +39,6 @@ def set_path(cfg, path, value):
             node = next(x for x in node if x.get('id') == key)
         else:
             node = node[key]
-        if key == 'ships' and isinstance(node, list):
-            continue
     last = keys[-1]
     if isinstance(node, list):
         raise SystemExit(f'{path}: ends at a list')

@@ -9,8 +9,9 @@ import type { LastRun, Scenario, Stamped } from './engine';
 import type { Speed } from './clock';
 import type { StoryPage } from './story';
 import type { SummaryBase } from './store';
+import { ASIDE_KEY, CHECKPOINTS_KEY, SAVE_KEY, STORAGE_PREFIX } from './storageKeys';
 
-export const SAVE_KEY = 'hh.save';
+export { SAVE_KEY };
 
 export interface Save {
   /** The career's play log (src/playlog.ts). */
@@ -96,11 +97,11 @@ export function storageRemove(key: string): void {
   } catch {}
 }
 
-/** Every key the game keeps in localStorage (all start `hh`): the Menu's Wipe everything
- * removes them, and Export everything reads the settings among them. */
+/** Every key the game keeps in localStorage (all start `hh`; storageKeys.ts lists them): the
+ * Menu's Wipe everything removes them, and Export everything reads the settings among them. */
 export function storageKeys(): string[] {
   try {
-    return Object.keys(localStorage).filter((k) => k.startsWith('hh'));
+    return Object.keys(localStorage).filter((k) => k.startsWith(STORAGE_PREFIX));
   } catch {
     return [];
   }
@@ -129,7 +130,6 @@ export function loadSave(revision: number, configHash: string): Loaded {
 
 // ---- saves set aside (290: an autosave the engine can't load, kept to study) ----------
 
-const ASIDE_KEY = 'hh.save.aside';
 /** Saves set aside, newest first; older ones drop off. */
 export const MAX_ASIDE = 3;
 
@@ -199,7 +199,6 @@ export function writeSave(save: Save): string | null {
 
 // ---- named checkpoints (debug: the autoplayer's switch-off, 158) ----------------------
 
-const CHECKPOINTS_KEY = 'hh.checkpoints';
 /** Checkpoints kept, newest first; older ones drop off (and while storage is full). */
 export const MAX_CHECKPOINTS = 10;
 

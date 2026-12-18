@@ -56,7 +56,7 @@ pub struct Timeline {
     /// The swarm's strength this timeline.
     pub strength: Fx,
     /// Earth Tech made this timeline: what was sent (funnel, Proving Grounds), not the
-    /// tracks' passive growth.
+    /// tracks' passive growth. (`science_made` in older saves.)
     #[serde(alias = "science_made")]
     pub earth_tech_made: Fx,
     /// A super timeline (Act 4): vault spent, resources and projects survive retirements.
@@ -97,6 +97,7 @@ pub struct Timeline {
     /// A super timeline's `timeline`-scope project completions carried in from the timeline
     /// before (322: Ships-group ones; 330: every one): Full Roster and `projects_completed`
     /// (Conscience Vote) count only completions in this one. Absent while empty.
+    /// (`ships_carried` in older saves.)
     #[serde(default, alias = "ships_carried", skip_serializing_if = "BTreeMap::is_empty")]
     pub projects_carried: BTreeMap<String, u32>,
 }
@@ -195,7 +196,8 @@ pub struct Swarm {
     /// Scouts gone, in the order they went.
     pub gone: Vec<ScoutGone>,
     /// The calendar day Earth concern's bar, and with it warship production, started
-    /// (timeline 1's first scout's; a later timeline's first day).
+    /// (timeline 1's first scout's; a later timeline's first day). (`producing_since` in
+    /// older saves.)
     #[serde(alias = "producing_since")]
     pub concern_since: Option<u64>,
     /// Earth concern (226): rises each day once its bar runs, up to `concern_max`, never
@@ -310,6 +312,7 @@ pub struct TimelineEnd {
     /// The calendar day it ended on, and its year.
     pub days: u64,
     pub year: i64,
+    /// Earth Tech made in it (`science_made` in older saves).
     #[serde(alias = "science_made")]
     pub earth_tech_made: Fx,
     pub strength: Fx,

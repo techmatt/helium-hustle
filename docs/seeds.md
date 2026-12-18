@@ -127,7 +127,7 @@ f6fcd031). 5471-5494 again (369's diagnosis: skilled and medium, `--knobs table_
 --player strong`, each ideology, some 20 knob arms and 4 back-off arms; the hands-free set and 6
 tool variants on 5711-5734). 5759-5806 (370's fresh read, the same command, Nationalist: shipped,
 Dream alone, and relief 2 with the Theorems at ×0.85 at a reverted commit; a no-tool arm begun and
-cancelled). 5807-5854 (370's confirming read: shipped and Dream alone, the same command).
+canceled). 5807-5854 (370's confirming read: shipped and Dream alone, the same command).
 5855-5902 (371's fresh read, revision 139: `timelines --timelines 8 --json --player strong
 --ideology nationalist`, and the same at main 352f5a4c, revision 138, paired). 5711-5758 again
 (371's re-tune check: the same command, 5 knob arms, revision 139). 5711-5758 again (378's

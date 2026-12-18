@@ -336,7 +336,7 @@ fn frack_target(r: &Rules, g: &mut GameState) -> String {
 
 /// The share of a building's running copies a Lunar fracking at Attention `a` holds off
 /// (307): `min(frack_share_max, frack_share_per_attention × a)`.
-pub fn frack_share(r: &Rules, a: Fx) -> Fx {
+fn frack_share(r: &Rules, a: Fx) -> Fx {
     a.checked_mul(p(r).frack_share_per_attention).unwrap_or(Fx::MAX).min(p(r).frack_share_max).max(Fx::ZERO)
 }
 
@@ -409,7 +409,7 @@ fn land(r: &Rules, g: &mut GameState) {
 
 /// His strength as today's Attention and ask were set from it (at his day): the card's
 /// "of S" beside the Attention, so the two agree while the player buys land paused (322).
-pub fn day_strength(r: &Rules, g: &GameState) -> Fx {
+fn day_strength(r: &Rules, g: &GameState) -> Fx {
     let k = p(r).ask_per_attention;
     if k > Fx::ZERO {
         g.career.atlas.ask / k
@@ -508,7 +508,7 @@ pub fn drain(g: &mut GameState, made: Fx) {
     }
     let take = (made * share).min(g.amount(ENERGY).max(Fx::ZERO));
     if take > Fx::ZERO {
-        g.consume("atlas", ENERGY, take);
+        g.consume(super::ATLAS, ENERGY, take);
     }
 }
 

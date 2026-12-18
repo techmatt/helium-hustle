@@ -31,7 +31,10 @@ Checks:
   or a relative link (or `#anchor`) in a doc outside experiments/ and reference/ that resolves
   to nothing, or a `docs/<page>.md` named in code, scripts or configs that doesn't exist, or
   a `page.md, *Section*` reference (docs, code, scripts) whose page has no heading or bold
-  lead of that name (375: a split left the pointer behind).
+  lead of that name (375: a split left the pointer behind); or (397, by hand before)
+  `RULES_REVISION` with no row in docs/rules-history.md, the golden constants' revision
+  (`GOLDEN_REVISION`) behind it, or the golden fingerprint moved since the branch left main
+  with `RULES_REVISION` unmoved. A rules change with no bump at all is still a hand check.
 - fmt: a Rust file `cargo fmt --all -- --check` would change (rustfmt.toml; ~1 s, no build):
   main drifted unnoticed until 362's one-commit `cargo fmt --all`.
 - balance: each target the judge misses (`hh-sim balance` on experiments/balance.json,
@@ -335,6 +338,32 @@ def check_docs():
     if prose.returncode != 0:
         warn("docs", f"content/prose.md: {prose.stdout.strip() or prose.stderr.strip()}")
     check_links()
+    check_rules_docs()
+
+
+def check_rules_docs():
+    """A rules revision without its history row or its golden constants, or a moved golden
+    fingerprint without a bump (CLAUDE.md, *Warning checks*; docs/rules-changes.md)."""
+    lib_rs, tests_rs = "crates/hh-core/src/lib.rs", "crates/hh-core/src/tests/mod.rs"
+    num = lambda pat, text: (lambda m: m and m.group(1))(re.search(pat, text or ""))
+    revision = lambda text: num(r"pub const RULES_REVISION: u32 = (\d+);", text)
+    fingerprint = lambda text: num(r'GOLDEN_FINGERPRINT: &str = "([0-9a-f]{16})"', text)
+    lib = (ROOT / lib_rs).read_text(encoding="utf-8")
+    tests = (ROOT / tests_rs).read_text(encoding="utf-8")
+    now = revision(lib)
+    history = (ROOT / "docs" / "rules-history.md").read_text(encoding="utf-8")
+    if now and not re.search(rf"^\| {now} \|", history, re.M):
+        warn("docs", f"RULES_REVISION {now} has no row in docs/rules-history.md")
+    golden = num(r"const GOLDEN_REVISION: u32 = (\d+);", tests)
+    if now != golden:
+        warn("docs", f"RULES_REVISION is {now}, the golden constants' {golden} (python scripts/set_golden.py)")
+    base = run(["git", "merge-base", "HEAD", "main"])
+    if base.returncode != 0:
+        return
+    show = lambda path: (lambda r: r.stdout if r.returncode == 0 else None)(run(["git", "show", f"{base.stdout.strip()}:{path}"]))
+    was, was_print = revision(show(lib_rs)), fingerprint(show(tests_rs))
+    if was and was_print and was == now and was_print != fingerprint(tests):
+        warn("docs", f"the golden fingerprint moved since main ({was_print} to {fingerprint(tests)}) but RULES_REVISION is still {now}")
 
 
 def md_anchors(path):

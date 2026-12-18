@@ -215,7 +215,8 @@ pub struct RunStats {
     #[serde(default, skip_serializing_if = "is_default")]
     pub driver_cargo: Fx,
     /// (321) Insight paid to ATLAS this run. Absent while 0. Generous Neighbor counts the
-    /// timeline's (`Timeline::atlas_paid`) since 377; this stays for saves that hold it.
+    /// timeline's (`Timeline::atlas_paid`) since 377; `atlas::pay` still adds to this one, which
+    /// no rule reads.
     #[serde(default, skip_serializing_if = "is_default")]
     pub atlas_paid: Fx,
     /// (321) The run-year so far (days 1-365, 366-730, ...): credits launches paid in it and

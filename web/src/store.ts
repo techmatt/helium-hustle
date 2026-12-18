@@ -53,6 +53,7 @@ import * as playlog from './playlog';
 import { advance, logRecord, observe, openLog, recorderJson, startRecorder, type LogGame } from './record';
 import { downloadText, dropOldestCheckpoint, loadSave, SAVE_KEY, setAside, storageGet, storageKeys, storageRemove, storageSet, writeSave, type Checkpoint, type CheckpointRef, type Save } from './save';
 import { openIndexedDb } from './savedb';
+import { CHEATS_KEY, FAST_CHEAT_KEY, HIDE_SEEN_POPUPS_KEY, LIBRARY_KEY, NOT_SETTINGS, STORAGE_PREFIX, TALENTS_KEY, refusedKey, skipKey } from './storageKeys';
 import {
   AUTOSAVE_MS,
   LIBRARIES_FORMAT,
@@ -77,15 +78,6 @@ const MAX_CHUNK = 1_000_000;
 const ANOTHER_TAB = 'This game is playing in another tab. Reload this tab to play here.';
 /** Autosave at most this often while ticking (and always on an action or leaving). */
 const SAVE_EVERY_MS = 1000;
-const CHEATS_KEY = 'hh.cheats';
-/** Cheats' "All speeds" (216): on unless switched off. */
-const FAST_CHEAT_KEY = 'hh.cheats.fast';
-/** Settings' "Hide popups for events you've already seen" ('0': off; on by default). */
-const HIDE_SEEN_POPUPS_KEY = 'hh-hide-seen-popups';
-/** The program library kept outside the save (344): the engine's `library`, as JSON. */
-const LIBRARY_KEY = 'hh.library';
-/** (360) The Talents library's copy, kept as the program library's. */
-const TALENTS_KEY = 'hh.talents';
 
 /** Settings' skip switches: things to skip while developing (Matt, 199), not meant for the
  * final game. One row a switch (its id, its label, its hover, its default); it is remembered
@@ -95,7 +87,6 @@ export const DEV_SKIPS = [
   { id: 'intro', label: 'Skip intro', says: 'A new game starts straight in play; the scene still replays from Story.', on: true },
 ] as const;
 export type DevSkip = (typeof DEV_SKIPS)[number]['id'];
-const skipKey = (id: DevSkip) => `hh-skip-${id}`;
 
 interface Game {
   state: string;
@@ -663,7 +654,7 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
         // Refused (another build's lines, say): the game's own library stands and is copied
         // below; the refused one is kept aside, never lost.
         store.notice = notice;
-        storageSet(`${LIBRARY_KEY}.refused`, stored);
+        storageSet(refusedKey(LIBRARY_KEY), stored);
       }
     }
     const after = JSON.stringify(v.library);
@@ -684,7 +675,7 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
         save();
       } else {
         store.notice = notice;
-        storageSet(`${TALENTS_KEY}.refused`, storedTalents);
+        storageSet(refusedKey(TALENTS_KEY), storedTalents);
       }
     }
     const talentsNow = JSON.stringify(v.talents);
@@ -1707,18 +1698,6 @@ export function fingerprint(): string {
 // in browser storage (`LIBRARY_KEY`, `TALENTS_KEY`) is laid over every game as it loads
 // (`refresh`), so no load, restart or new game changes them.
 
-/** Storage keys that are no setting: the game, its debug copies, the libraries. */
-const NOT_SETTINGS = new Set([
-  SAVE_KEY,
-  'hh.save.aside',
-  'hh.checkpoints',
-  'hh.pilotMet',
-  LIBRARY_KEY,
-  TALENTS_KEY,
-  `${LIBRARY_KEY}.refused`,
-  `${TALENTS_KEY}.refused`,
-]);
-
 /** Why this build's engine can't read `save` (another revision's, tried as it is on this
  * build's config, 290), or null. No conversion: one that doesn't read can't be loaded. */
 function saveUnreadable(save: Save): string | null {
@@ -1770,7 +1749,7 @@ const savesHost = {
   },
   restore: (settings: Record<string, string>, libraries: { programs: unknown[]; talents: unknown[] }): void => {
     for (const k of storageKeys()) if (!NOT_SETTINGS.has(k)) storageRemove(k);
-    for (const [k, v] of Object.entries(settings)) if (k.startsWith('hh') && !NOT_SETTINGS.has(k)) storageSet(k, v);
+    for (const [k, v] of Object.entries(settings)) if (k.startsWith(STORAGE_PREFIX) && !NOT_SETTINGS.has(k)) storageSet(k, v);
     storageSet(LIBRARY_KEY, JSON.stringify(libraries.programs));
     storageSet(TALENTS_KEY, JSON.stringify(libraries.talents));
   },

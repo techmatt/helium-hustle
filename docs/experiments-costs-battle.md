@@ -7,7 +7,7 @@ battle rules: [rules/arrival.md](rules/arrival.md).
 **Ship cost reads:** `scripts/shipcal/` (`calib.py` singles, mixes and the fit; `trial.py`
 a trial battle config; `pipeline.py` both end to end; `waves.py` the per-wave table; the
 battle fit's below; `bars.py` timeline 1's wave-1 wins, the first wave-1 win and the first
-fall from `timelines --json`; `--out` for each item's rows, default `out/shipcal/`), on
+fall from a farm's `timelines --json` records; `--out` for each item's rows, default `out/shipcal/`), on
 `hh-sim battle arrival`, 6 threads; a played check: `hh-sim timelines --timelines 3`. Singles about 1 min, a few mixes about 1 min, with leave-one-out
 about 3. The mixes grid steps about 23% a budget: confirm a smaller difference on a finer
 grid around its B50 (`--budgets 200,600,14`; 236's 16% "gain" was 1% there).

@@ -12,7 +12,8 @@ the day), `configs/baseline.json`, `docs/rules/README.md` (*Modules*), `docs/rul
 them), `content.rs` (`Condition`), `content/check.rs` (`condition_ok`), `modules/events.rs` (`holds`, `progress`, `kind`),
 `view/projects.rs` (`condition_text`) and `hh-sim`'s `agents/planner/under/goal.rs`.
 
-**A new content file** is a top-level array, one row per line (`parse`; no header row, so a
+**A new content file** is a top-level array, one row per line (`parse`; `python
+scripts/format_content.py` lays a file out so, `--check` lists files that aren't; no header row, so a
 file-wide label such as "placeholder" goes on each row). It touches `content.rs` (`FILES`, the `Content` field, `Content::load`,
 a lookup), `content/check.rs` (the id-uniqueness chain, its own checks, and the
 "nothing sets flag" list if its rows set flags), `scripts/prose.py` (`SCREENS`, if it holds
@@ -36,7 +37,7 @@ none; a view's `<view>.intro` row says what it does); its icon rows are the engi
 attributes in `helpText.ts` (`resHelp`, `<Term>`, and
 `tip(text)` for a number hover).
 
-**A new Earth Tech effect kind** (as 268's `axiom`) touches `content.rs`
+**A new Earth Tech effect kind** (as 268's `axiom`) touches `content/earth_tech.rs`
 (`TechEffect`), `content/check.rs` (the Earth Tech effects `match`), `modules/earth_tech.rs`
 (`Effects`, `effects()`, a reader for the rule), the rule's own module, and
 `docs/rules/earth_tech_rows.md` (271's `when`, `command_output_add`, `science_per_scout`).
@@ -49,7 +50,7 @@ an Earth Tech row in a test: `t.earth_tech.reached.insert(id, t.day)` on a revea
 (`tests/mod.rs`, `with_tech`); a test of a Space-panel field sets the `scouts_seen` flag
 (`scouts::SEEN_FLAG`) first, as the swarm view is `None` before it. **A track's passive** (270) is the track row's `lever`
 (a modifier key, `per_node`, `text`): a new one needs only the content row, joining
-`modifier` through `earth_tech::lever_sources`. **An Axiom** names its Cortex sector
+`modifier` through `earth_tech::levers_on` and `lever_sources_in`. **An Axiom** names its Cortex sector
 (`{"type": "axiom", "sector": ...}`); a Theorem's cost is one Axiom of each of its `sectors`.
 
 **A new source of an existing modifier key** is a `Source` variant (`modifiers.rs`) plus a
@@ -82,14 +83,14 @@ the Programs view's Blocks mode), `ui/programEdit.ts` (the block shape, with its
 checks in `web/scripts/unit.mjs`, whose `lines()` helper writes the kinds it knows), the run
 gutter (`ui/Gutter.tsx` `entryStatus`, and its `if`/`while` test before `store.ts`'s
 `ifFired` for a line reading a condition), the sim's text readers, both reading indentation
-through `program_text::Levels` (`crates/hh-sim/src/handsfree.rs` `parse_program`,
+through `program_text::Levels` (`crates/hh-sim/src/handsfree/set.rs` `parse_program`,
 `agents/loadout.rs` `line`), `scenario.rs` (a scenario's programs are command lines only:
 `e.indented()`), and `docs/rules/programs.md`. A block line (311's `while`) also touches the
 interpreter's block walks (`body_end`, `loops_around` and `land` for a loop like 374's `until
 done`, `jump_body`) and the sim's
-hand-walked blocks: `handsfree.rs` (`hand_actions`) and `agents/handsoff.rs`
+hand-walked blocks: `handsfree/hand.rs` (`hand_actions`) and `agents/handsoff.rs`
 (`without_researched`). A kind with its own unlock flag also joins `cheat.rs`
-`PROGRAMMING_FLAGS` and the hands-free grant list (`handsfree.rs` `hand_over`); one a saved
+`PROGRAMMING_FLAGS` and the hands-free grant list (`handsfree/hand.rs` `hand_over`); one a saved
 loadout carries besides its lines (328's variables) also touches `modules/programs/loadouts.rs` and
 the handsoff agent's `load` (`agents/handsoff.rs`).
 

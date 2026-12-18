@@ -555,7 +555,7 @@ mod tests {
 
     #[test]
     fn a_reseed_changes_every_stream_and_the_dims_come_from_content() {
-        let config = hh_core::Config::from_json(include_str!("../../../../configs/baseline.json")).expect("baseline");
+        let config = crate::test_config();
         let g = Session::new(&config, 7, None).expect("session").state;
         let mut h = g.clone();
         reseed(&mut h, 8);
