@@ -34,7 +34,7 @@ const TRACKED_PROJECTS: [&str; 6] =
 
 pub const USAGE: &str = "\
   hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|strong|expert] [--ideology AXIS|none] [--spec SPEC]
-                   [--max-ticks T] [--config F] [--json] [--earth-tech PERCENT,PG[,TRACK+TRACK]] [--knobs k=v,...]
+                   [--max-ticks T] [--config F] [--set module.key=value]... [--json] [--earth-tech PERCENT,PG[,TRACK+TRACK]] [--knobs k=v,...]
                    [--from STATE] [--save STATE]
                                                    a career from a new game through N timelines (default 3): each fall's
                                                    calendar, runs, credits, investment, arrival battle and the records after;
@@ -43,6 +43,8 @@ pub const USAGE: &str = "\
                                                    --earth-tech: in Act 2 the player also sends PERCENT of its science and
                                                    keeps PG Proving Grounds (246's read: can it triple Earth's own science?);
                                                    with tracks (255: industry+space), it ticks them, so what it sends goes there;
+                                                   --set: a config param changed, as `compare --set` (394; with --from the state
+                                                   plays on under the read's config so changed);
                                                    --save STATE: the state as the career stops, written to STATE (366);
                                                    --from STATE: play on from that saved state, N more timelines, under its own
                                                    config or, with --config, that one (375); `{seed}` in STATE or --save's
@@ -389,7 +391,8 @@ impl Watch for Falls {
         if !self.priced.iter().any(|(id, &(had, _, _))| g.owned(id) > had) {
             return;
         }
-        let v = p.view();
+        // The true view, whatever the player kept (`one_view`).
+        let v = p.watch_view();
         for b in &v.buildings {
             let Some(&(had, credits, whole)) = self.priced.get(b.id) else { continue };
             if b.owned <= had {
@@ -801,6 +804,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     let (mut player, mut ideology) = ("skilled".to_string(), "none".to_string());
     let (mut config, mut json) = (BASELINE.to_string(), false);
     let (mut send, mut knobs) = (None, None);
+    let mut sets: Vec<String> = Vec::new();
     let mut spec_given: Option<String> = None;
     let mut frozen = Frozen::default();
     let mut it = args.iter();
@@ -822,6 +826,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
             }
             "--json" => json = true,
             "--knobs" => knobs = Some(val()?),
+            "--set" => sets.push(val()?),
             "--from" => frozen.from = Some(val()?),
             "--save" => frozen.save = Some(val()?),
             "--earth-tech" => {
@@ -841,7 +846,12 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
             s => return usage(format!("timelines: unknown argument {s}")),
         }
     }
-    let config = load_config(&config)?;
+    let mut config = load_config(&config)?;
+    if !sets.is_empty() {
+        // 394: a config arm. A `--from` state then plays on under this config, not its own.
+        config = crate::experiment::apply_set(&config, &sets).map_err(Fail::Usage)?;
+        frozen.config_given = true;
+    }
     if let Some(p) = send.as_ref().map(|s| s.percent) {
         // The funnel moves in its steps: 25 with steps of 10 would be refused and read as 0%.
         let step = config.module("earth_tech").map_or(1, |m| m.int("funnel_step").max(1)) as u32;

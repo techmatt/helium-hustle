@@ -16,6 +16,8 @@ pub fn try_buy(p: &mut Player, id: &str) -> bool {
         let price_credits = credits_price(b);
         if amount(v, "credits") >= v.land_price + price_credits {
             let _ = p.apply(&Action::BuyLand);
+            // A kept view (`Player::set_seat`) still shows the land short.
+            p.refresh();
         }
     }
     let v = p.view();

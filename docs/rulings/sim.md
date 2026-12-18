@@ -44,7 +44,11 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   2026-11-28; 138, overturns 009's "full view"):* `Rules::agent_view`, the one builder with a
   skip flag, leaves out the fields no sim player reads (`view::Shown`: next-run preview,
   breakdown, story, event texts, nav and others); reading one panics. Play is identical to
-  the full view, checked on the pinned careers.
+  the full view, checked on the pinned careers. *Speed-ups that change the generalist's play
+  (Matt, 2026-12-17; 394):* one may be applied when the player is no weaker on timelines won
+  over 48+ fresh seeds (checked with `handsfree --reference` and the ladder too); all of an
+  item's go into one checkpoint rebuild and re-pin. Kept so far: `one_view`
+  ([sim-knobs.md](sim-knobs.md)); `no_peek` and a larger `max_gap` were not.
 - **Oracle (013; removed, 199).** The rollout player and its ceiling spec are gone
   ([sim-players.md](sim-players.md), *The expert*); `hh-sim ladder` and `vs-human` never played it.
 - **Play logs across rules changes (Matt, 2026-11-27; 135).** A log loads tolerantly (a

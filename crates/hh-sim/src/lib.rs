@@ -6,12 +6,15 @@ use hh_core::{
 };
 use std::fmt::Write as _;
 
+#[cfg(not(target_arch = "wasm32"))]
+pub mod ab;
 pub mod agents;
 pub mod autopilot;
 pub mod axes;
 pub mod battle;
 pub mod career;
 pub mod checkpoints;
+pub mod content_set;
 pub mod cortex_read;
 pub mod experiment;
 pub mod farm;
@@ -50,6 +53,7 @@ static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;
 pub const USAGE: &str = "usage:
   hh-sim --help                                    this usage (also printed, as an error, with no command)
   any command (farm reads too) takes --battle-config F: play battle config F in place of the built-in configs/battle.json (337; `battle` reads its own --config)
+  and --content-set FILE.ID.PATH=VALUE: one content number changed for this process (394: buildings.fusion_plant.produces.energy=40)
   hh-sim run [--config F] [--seed S] [--ticks N] [--policy P] [--scenario NAME | --scenario-file F] [--save F] [--json]
   hh-sim replay [--summary] RECORD.json...   --summary: each end state as `run` prints it
   hh-sim show [--config F]
@@ -60,6 +64,7 @@ pub const USAGE: &str = "usage:
   hh-sim timelines [--seed S] [--timelines N] [--player P] [options]   a career through N timelines (216): `hh-sim timelines help`
   hh-sim handsfree [--programs DIR] [--seeds A,B] [--timelines N]   the hands-free benchmark (294): `hh-sim handsfree help`
   hh-sim farm READ --seed F --games C [--out O] | --table FILE | --fingerprint   a read's careers, a JSON line a seed, for remote workers (308): `hh-sim farm help`
+  hh-sim ab TARGET VALUE,VALUE[,...] [options]     an A/B read on paired seeds, from late fork states, stopping when clear (394): `hh-sim ab help`
   hh-sim late-row --row ROW --building B [options]   a late Earth Tech row's building from a timeline's start, buying against barring (277): `hh-sim late-row help`
   hh-sim cortex-read [--seed S] [--days D] [--player P]   each Cortex talent's effect on a played state (266): `hh-sim cortex-read help`
   hh-sim odds collect|read ...                     an arrival wave's win rate against its strength ratio (278): `hh-sim odds` for its options
@@ -301,10 +306,11 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     }
     // 337: `--battle-config F` on any command (the farm takes it per shard, from its tree).
     let stripped;
-    let rest: &[String] = if cmd == "farm" {
+    // 394: `--content-set FILE.ID.PATH=VALUE` likewise (`ab` hands it to its arms' reads).
+    let rest: &[String] = if cmd == "farm" || cmd == "ab" {
         rest
     } else {
-        stripped = take_battle_config(rest)?;
+        stripped = content_set::take(&take_battle_config(rest)?)?;
         &stripped
     };
     if lab::COMMANDS.contains(&cmd.as_str()) {
@@ -323,6 +329,8 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         "handsfree" => return handsfree::run(rest),
         #[cfg(not(target_arch = "wasm32"))]
         "farm" => return farm::cli(rest),
+        #[cfg(not(target_arch = "wasm32"))]
+        "ab" => return ab::cli(rest),
         "odds" => return odds::run(rest),
         "late-row" => return late_row::run(rest),
         "cortex-read" => return cortex_read::run(rest),

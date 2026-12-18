@@ -1,0 +1,24 @@
+ab knobs: one_view=0 / - (one_view=0 the base); strong humanist, 8 timelines from a new game; seeds 6501-6548 (48 of at most 48); rules revision 150
+- against one_view=0 on 48 paired seeds (play differed on 48):
+  measure       one_view=0          - difference        SE      t
+  won                0.000      0.000      0.000     0.000    0.0  <
+  waves              1.266      1.247     -0.018     0.038   -0.5
+  first_win          9.000      9.000      0.000     0.000    0.0
+  ratio              1.292      1.286     -0.006     0.016   -0.4
+  fleet              133.9      133.4     -0.472     1.504   -0.3
+  player_fleet        73.2       72.7     -0.523     1.023   -0.5
+  credits           335290     328635      -6655      2758   -2.4
+  not settled on won (|t| under 2.5)
+stopped: the seed budget is spent. wall 1178 s (fork states 0 s for 0 played, the rest found; arms 1178 s, farmed); records in out/394_ab_eval_profiling_and_speed/ov_humanist
+ab knobs: one_view=0 / - (one_view=0 the base); strong rationalist, 8 timelines from a new game; seeds 6501-6548 (48 of at most 48); rules revision 150
+- against one_view=0 on 48 paired seeds (play differed on 48):
+  measure       one_view=0          - difference        SE      t
+  won                0.000      0.000      0.000     0.000    0.0  <
+  waves              0.958      0.948     -0.010     0.041   -0.3
+  first_win          9.000      9.000      0.000     0.000    0.0
+  ratio              1.137      1.116     -0.021     0.014   -1.6
+  fleet              122.2      121.5     -0.735     1.407   -0.5
+  player_fleet        61.3       59.5     -1.782     1.049   -1.7
+  credits           266850     265983     -866.4      1964   -0.4
+  not settled on won (|t| under 2.5)
+stopped: the seed budget is spent. wall 875 s (fork states 0 s for 0 played, the rest found; arms 875 s, farmed); records in out/394_ab_eval_profiling_and_speed/ov_rationalist

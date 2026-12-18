@@ -486,6 +486,10 @@ impl HandsFree {
 }
 
 impl Agent for HandsFree {
+    fn seat(&self, p: &mut Player) {
+        self.generalist.seat(p);
+    }
+
     fn act(&mut self, p: &mut Player) {
         if self.waiting(p.state()) {
             return;

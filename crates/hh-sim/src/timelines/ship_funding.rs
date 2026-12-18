@@ -43,24 +43,60 @@ pub struct ShipFunding {
     pub spent_by: BTreeMap<String, Fx>,
 }
 
-/// The Ships group's paid so far this timeline, by project and resource.
-fn paid(r: &Rules, g: &GameState) -> BTreeMap<(&'static str, &'static str), Fx> {
-    let mut out = BTreeMap::new();
-    for p in hh_core::content::content().projects.iter().filter(|p| p.is_ship() || p.costs.contains_key("credits")) {
-        let done = projects::completions(g, p);
-        let prog = projects::progress(g, p);
-        for res in p.costs.keys() {
-            let mut n = projects::cost_after(r, g, p, res, 0).mul_int(i64::from(done));
-            n += prog.and_then(|m| m.get(res)).copied().unwrap_or(Fx::ZERO);
-            out.insert((p.id.as_str(), res.as_str()), n);
+/// One (project, resource) the read follows: a Ships-group project's costs, and any project's
+/// with a credits cost.
+struct Row {
+    p: &'static hh_core::content::Project,
+    res: &'static str,
+    ship: bool,
+}
+
+/// The rows, by (project id, resource): found once (the order a map keyed by them reads in).
+fn rows() -> &'static [Row] {
+    static ROWS: std::sync::OnceLock<Vec<Row>> = std::sync::OnceLock::new();
+    ROWS.get_or_init(|| {
+        let mut rows: Vec<Row> = hh_core::content::content()
+            .projects
+            .iter()
+            .filter(|p| p.is_ship() || p.costs.contains_key("credits"))
+            .flat_map(|p| p.costs.keys().map(move |res| Row { p, res: res.as_str(), ship: p.is_ship() }))
+            .collect();
+        rows.sort_by_key(|x| (x.p.id.as_str(), x.res));
+        rows
+    })
+}
+
+/// The Ships group's paid so far this timeline, one value per [`rows`] row, to `each`
+/// (completions × cost + progress; a project's book entries are looked up once for its rows,
+/// and its cost only once it has a completion).
+fn paid(r: &Rules, g: &GameState, mut each: impl FnMut(usize, &'static Row, Fx)) {
+    // The last row's project, with its completions and progress.
+    let (mut of, mut done, mut prog) = ("", 0, None);
+    for (i, row) in rows().iter().enumerate() {
+        if of != row.p.id {
+            (of, done, prog) = (row.p.id.as_str(), projects::completions(g, row.p), projects::progress(g, row.p));
+        }
+        let mut n =
+            if done == 0 { Fx::ZERO } else { projects::cost_after(r, g, row.p, row.res, 0).mul_int(i64::from(done)) };
+        n += prog.and_then(|m| m.get(row.res)).copied().unwrap_or(Fx::ZERO);
+        each(i, row, n);
+    }
+}
+
+/// Adds `d` to `map`'s `key` entry (new: `d`).
+fn bump(map: &mut BTreeMap<String, Fx>, key: &str, d: Fx) {
+    match map.get_mut(key) {
+        Some(e) => *e += d,
+        None => {
+            map.insert(key.to_string(), d);
         }
     }
-    out
 }
 
 /// What a tick's start holds for [`ShipFunding::after`].
 pub struct Before {
-    paid: BTreeMap<(&'static str, &'static str), Fx>,
+    /// The paid so far, by [`rows`] row (empty when no class is open).
+    paid: Vec<Fx>,
     ended: u32,
     open: bool,
     /// The run and its credits earned so far.
@@ -73,13 +109,12 @@ impl ShipFunding {
     pub fn before(r: &Rules, g: &GameState) -> Before {
         let ships = || hh_core::content::content().projects.iter().filter(|p| p.is_ship());
         let open = g.saga.timeline.is_some() && ships().any(|p| projects::unlocked(r, g, p));
-        Before {
-            paid: if open { paid(r, g) } else { BTreeMap::new() },
-            ended: g.saga.ended,
-            open,
-            run: g.career.retirements,
-            earned: g.run.stats.credits_earned,
+        let mut at = Vec::new();
+        if open {
+            at.reserve_exact(rows().len());
+            paid(r, g, |_, _, n| at.push(n));
         }
+        Before { paid: at, ended: g.saga.ended, open, run: g.career.retirements, earned: g.run.stats.credits_earned }
     }
 
     /// Adds the tick from `b` (a fall's tick adds nothing: the timeline's ships went with it).
@@ -98,25 +133,24 @@ impl ShipFunding {
         self.broke_days += u32::from(start_credits < cap);
         // (`top`: the most one ship took, for the cap, which is each project's.)
         let (mut credits, mut other, mut top) = (Fx::ZERO, Fx::ZERO, Fx::ZERO);
-        for (key, n) in &paid(r, g) {
-            let d = *n - b.paid.get(key).copied().unwrap_or(Fx::ZERO);
+        paid(r, g, |i, row, n| {
+            let d = n - b.paid[i];
             if d <= Fx::ZERO {
-                continue;
+                return;
             }
-            let ship = hh_core::content::content().project(key.0).is_some_and(|p| p.is_ship());
-            if ship {
-                *self.paid.entry(key.1.to_string()).or_default() += d;
+            if row.ship {
+                bump(&mut self.paid, row.res, d);
             }
-            if key.1 == "credits" {
-                *self.credits_to.entry(key.0.to_string()).or_default() += d;
-                if ship {
+            if row.res == "credits" {
+                bump(&mut self.credits_to, &row.p.id, d);
+                if row.ship {
                     credits += d;
                     top = top.max(d);
                 } else {
                     other += d;
                 }
             }
-        }
+        });
         if credits > Fx::ZERO {
             self.funded_days += 1;
             self.capped_days += u32::from(top >= cap);
@@ -129,19 +163,30 @@ impl ShipFunding {
         }
         if let Some(f) = g.run.today.flows.get("credits") {
             for (src, x) in f.iter().filter(|(_, x)| x.consumed > Fx::ZERO) {
-                *self.spent_by.entry(src.clone()).or_default() += x.consumed;
+                bump(&mut self.spent_by, src, x.consumed);
             }
         }
-        self.left.clear();
+        // (`left` holds ship ids only: each ship's entry is set or dropped.)
         for p in hh_core::content::content().projects.iter().filter(|p| p.is_ship()) {
             let k = projects::completions(g, p);
             if k > 0 {
-                let e = self.built.entry(p.id.clone()).or_default();
-                *e = (*e).max(k);
+                match self.built.get_mut(&p.id) {
+                    Some(e) => *e = (*e).max(k),
+                    None => {
+                        self.built.insert(p.id.clone(), k);
+                    }
+                }
             }
             let c = projects::progress(g, p).and_then(|m| m.get("credits")).copied().unwrap_or(Fx::ZERO);
             if c > Fx::ZERO {
-                self.left.insert(p.id.clone(), c);
+                match self.left.get_mut(&p.id) {
+                    Some(e) => *e = c,
+                    None => {
+                        self.left.insert(p.id.clone(), c);
+                    }
+                }
+            } else if !self.left.is_empty() {
+                self.left.remove(&p.id);
             }
         }
     }

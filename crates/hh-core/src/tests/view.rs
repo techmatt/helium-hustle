@@ -280,6 +280,25 @@ fn the_sim_players_view_is_the_full_view_without_what_they_never_read() {
     assert!(serde_json::to_string(&r.view(g)).is_ok());
 }
 
+/// (394) `Rules::agent_view_no_peek` is the sim players' view but for the resources' rates
+/// (the last played day's, from the state) and `retires_next`; in Act 1, with no Earth Tech.
+#[test]
+fn the_view_without_a_peek_differs_only_in_its_rates() {
+    let s = super::golden_session();
+    let (r, g) = (&s.rules, &s.state);
+    let mut a = r.agent_view(g);
+    let b = r.agent_view_no_peek(g);
+    assert!(a.earth_tech.is_none(), "an Act 1 game");
+    for (x, y) in a.resources.iter().zip(&b.resources) {
+        assert_eq!((x.id, x.amount, x.cap, x.visible, x.known), (y.id, y.amount, y.cap, y.visible, y.known));
+        assert_eq!(y.per_day, g.run.day_net.get(y.id).copied().unwrap_or(Fx::ZERO), "{}", y.id);
+    }
+    assert!(b.resources.iter().any(|x| x.change_per_day != Fx::ZERO), "some stock moved the day before");
+    a.resources = b.resources.clone();
+    a.retires_next = false;
+    assert_eq!(format!("{a:?}"), format!("{b:?}"));
+}
+
 /// The same in Act 2, where the Earth Tech and Cortex views and their `Shown` fields are
 /// built: the Cortex open and an Earth Tech row reached.
 #[test]

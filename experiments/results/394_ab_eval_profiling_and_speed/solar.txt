@@ -1,0 +1,24 @@
+ab content:buildings.solar_panel.produces.energy: 6 / 5 / 7 (6 the base); strong nationalist, timeline 2 from each seed's own start of timeline 2; seeds 6453-6500 (48 of at most 48); rules revision 150
+5 against 6 on 48 paired seeds (play differed on 48):
+  measure                6          5 difference        SE      t
+  won                0.042      0.000     -0.042     0.029   -1.4
+  waves              1.875      1.896     +0.021     0.070    0.3
+  first_win          1.958      2.000     +0.042     0.029    1.4
+  ratio              1.802      1.721     -0.081     0.053   -1.5
+  fleet              180.2      172.5     -7.647     5.241   -1.5
+  player_fleet        89.1       80.3     -8.862     3.535   -2.5
+  credits           291546     259552     -31994      6418   -5.0  <
+  solar_panel copies bought: 2133 on 48 seeds at 6, 2326 on 48 at 5
+  5 is lower on credits (|t| >= 2.5)
+7 against 6 on 48 paired seeds (play differed on 48):
+  measure                6          7 difference        SE      t
+  won                0.042      0.271     +0.229     0.068    3.4
+  waves              1.875      2.229     +0.354     0.096    3.7
+  first_win          1.958      1.729     -0.229     0.068   -3.4
+  ratio              1.802      2.055     +0.253     0.056    4.5
+  fleet              180.2      205.4      +25.3     5.624    4.5
+  player_fleet        89.1      108.6      +19.5     3.944    4.9
+  credits           291546     286381      -5165      7927   -0.7  <
+  solar_panel copies bought: 2133 on 48 seeds at 6, 2172 on 48 at 7
+  not settled on credits (|t| under 2.5)
+stopped: the seed budget is spent. wall 183 s (fork states 25 s for 48 played, the rest found; arms 157 s); records in out/394_ab_eval_profiling_and_speed/solar

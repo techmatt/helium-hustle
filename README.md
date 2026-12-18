@@ -128,7 +128,8 @@ game, the sim players' pins), what moves which constant, renamed ids and params:
   `encoding='utf-8', newline='\n'` or write bytes (`write_bytes(t.encode('utf-8'))`), and
   one whose stdout is redirected to a file calls
   `sys.stdout.reconfigure(encoding='utf-8', newline='\n')` first. A CRLF `content/*.json`
-  file moves the content hash (178: the build embeds its bytes).
+  file moves the content hash (178: the build embeds its bytes). `subprocess` takes a binary
+  under `out/` by absolute path (`os.path.abspath`): a relative one with `/` is not found.
 - Profiling (samply and WPT need elevation; the in-process sampler instead): [docs/build-machine.md](docs/build-machine.md).
 - Stopping an `npx vite preview` may leave the vite child on its port, serving the old build:
   stop the port's listener (`Get-NetTCPConnection -LocalPort N`) before a new round.

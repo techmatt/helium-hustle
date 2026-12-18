@@ -491,6 +491,7 @@ pub fn drive(
             // The view's `run` is the state's: read there, a look builds no view it doesn't
             // read, nor one more after acting (305).
             let seen_run = p.state().career.run_number;
+            agent.seat(&mut p);
             watch.before(&mut p);
             agent.act(&mut p);
             watch.acted(&mut p, agent);
@@ -534,7 +535,7 @@ impl Watch for Measured<'_> {
         if self.trace {
             let n = agent.note();
             if !n.is_empty() {
-                self.notes.push((p.view().tick, n));
+                self.notes.push((p.state().tick, n));
             }
         }
     }

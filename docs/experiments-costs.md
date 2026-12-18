@@ -57,8 +57,8 @@ career (release, one thread); 283's `fleet_read.py` pairs Nationalist and Humani
 seeds a side ~2.5 min on 3 workers). No sim player funds the rank-5 ideology projects.
 
 **The hands-free benchmark** (294, 296, [handsfree.md](handsfree.md), its `--trace` in [handsfree-improving.md](handsfree-improving.md); 305): a program career
-~2.2 s a timeline on one thread, ~9,000 ticks a second (the generalist's `--reference` ~4.7 s,
-~4,150); a career stops at its win; 6 seeds × 8 timelines that never win, on 3 threads, ~40 s
+~2.2 s a timeline on one thread, ~9,000 ticks a second (the generalist's `--reference` ~4.5 s,
+~4,000 over an 8-timeline career, 394); a career stops at its win; 6 seeds × 8 timelines that never win, on 3 threads, ~40 s
 (`--reference` ~76 s). In wasm (node) a career takes ~1.25× native. `--stop-losing MEAN`
 cuts a clearly losing batch short. Drop-one and combination scripts (`dropone.py`, `combo.py`,
 `abl.sh`, `summ.py`): `experiments/results/296_hands_free_programs_2/`. Read the fleet
@@ -139,6 +139,20 @@ record) and `tab.py left` its ship funding (credits left in unfinished ships, 37
 370: two timelines `--from` a late checkpoint ~15 s (release, one thread), 1,369 such jobs
 ~85 min at 6 threads on a busy box; a 48-career × 8-timeline `timelines` farm on the main box
 alone (no browser joined) ~9-11 min.
+
+**An A/B question** (394, `hh-sim ab`, [simulator.md](simulator.md)): arms diverge from the
+first day the number is read, and pairing then removes almost none of the noise in timelines
+won (the paired difference's spread is that of two unrelated careers), so `won` is bought
+with seeds: 48 seeds read a difference in wins a career to SE ~0.12 whether the arms play 8
+timelines or only timelines 3-4, where the strongest player's wins are (nearly none before 3
+or after 5: a third of the days for the same answer). A measure near the changed number
+(`credits` in the timeline it first matters) settles on 24 seeds. Where a strong career's time goes
+(since 394's fixes and the generalist's one view a look): about three fifths real days, a
+fifth the player's views, a tenth its decisions; 96 seeds forked at timeline 3 for 2
+timelines, two arms, ~10 min on 6 threads.
+Before `ab` a content arm was a commit farmed whole (each new commit's first farm also builds
+it and its bundle, minutes). Times and the profile:
+[394](../experiments/results/394_ab_eval_profiling_and_speed/README.md).
 
 **Two builds play apart:** diff their `hh-sim timelines --json` chronicles run by run
 first; it finds the fork in one step (248).

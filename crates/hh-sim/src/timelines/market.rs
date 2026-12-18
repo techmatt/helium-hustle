@@ -87,14 +87,33 @@ impl Tracker {
         self.last = now;
         let run = (g.career.run_number, g.saga.timeline.as_ref().map(|t| t.number));
         let new_run = self.run.replace(run).is_some_and(|was| was != run);
-        let last = std::mem::replace(&mut self.commands, s.command_credits.clone());
+        let r = &mut self.read;
+        // A counted tick adds each command's rise (its entry made at the first, a rise or not).
+        let mut add = |id: &String, v: Fx, was: Fx| {
+            if counted {
+                let d = rise(v, was, new_run);
+                match r.by_command.get_mut(id) {
+                    Some(e) => *e += d,
+                    None => {
+                        r.by_command.insert(id.clone(), d);
+                    }
+                }
+            }
+        };
+        // The same commands as the last tick (most ticks): the values written over, no copy.
+        if self.commands.len() == s.command_credits.len() && self.commands.keys().eq(s.command_credits.keys()) {
+            for ((id, v), was) in s.command_credits.iter().zip(self.commands.values_mut()) {
+                add(id, *v, *was);
+                *was = *v;
+            }
+        } else {
+            let last = std::mem::replace(&mut self.commands, s.command_credits.clone());
+            for (id, v) in &s.command_credits {
+                add(id, *v, last.get(id).copied().unwrap_or(Fx::ZERO));
+            }
+        }
         if !counted {
             return;
-        }
-        let r = &mut self.read;
-        for (id, v) in &s.command_credits {
-            let e = r.by_command.entry(id.clone()).or_default();
-            *e += rise(*v, last.get(id).copied().unwrap_or(Fx::ZERO), new_run);
         }
         r.credits += rise(now.0, c, new_run);
         r.launch_credits += rise(now.1, l, new_run);

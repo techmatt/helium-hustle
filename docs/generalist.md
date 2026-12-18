@@ -8,7 +8,9 @@ how the player behaves. Its ships and pad fuel: [generalist-ships.md](generalist
 Heuristic: nothing searched or stored. Its **objective** is the main quest's next step read
 from the quest's condition (a building, a cargo, trade credits, a rank, a project). In Act 2,
 while the quest asks for nothing it can work on (2.4 Earth's Armada's fleet share, 2.5's wave),
-a run plays for rank `ACT2_RANK` on its committed axis instead (below). At each look:
+a run plays for rank `ACT2_RANK` on its committed axis instead (below). A look reads one view
+of the game, built again only after a purchase, launch, pick, Cortex point or retirement
+(`one_view`), so its other choices read the game as the look found it. At each look:
 
 - **Builds**, the first that applies (the full order: the module doc of
   `generalist.rs`): the quest's building, or a science maker while that building waits on

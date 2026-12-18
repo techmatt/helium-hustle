@@ -81,6 +81,8 @@ pub fn run_joined(first: u64, count: u64, args: &str, tree: Arc<Tree>) -> Result
 fn play(first: u64, count: u64, args: &[String], threads: usize) -> Result<String, Fail> {
     // 337: set (or cleared) per shard, so a worker's earlier job never carries over.
     let args = crate::take_battle_config(args)?;
+    // 394: a content arm's shard. One content a process: a worker that has loaded another refuses.
+    let args = crate::content_set::take(&args)?;
     let Some((cmd, rest)) = args.split_first() else {
         return usage("farm: name the read: timelines or handsfree, then its options");
     };
@@ -92,7 +94,7 @@ fn play(first: u64, count: u64, args: &[String], threads: usize) -> Result<Strin
     match cmd.as_str() {
         "timelines" => {
             let Some(r) = timelines::parse(rest)? else { return usage("farm: help is not a read") };
-            if r.frozen.save.is_some() {
+            if r.frozen.save.is_some() && crate::files::current().is_some() {
                 return usage("farm: --save writes a file no worker hands back: not a farmable read");
             }
             let played = crate::pool::par_map(seeds.len(), threads, |j| r.play(seeds[j]));
@@ -205,12 +207,13 @@ pub fn fingerprint(tree: Arc<Tree>) -> Result<String, String> {
 }
 
 pub const USAGE: &str = "usage:
-  hh-sim farm [--threads T] timelines|handsfree [its options] --seed F --games C [--out O]
+  hh-sim farm [--threads T] [--disk] timelines|handsfree [its options] --seed F --games C [--out O]
       the careers of seeds F .. F + C, one JSON line a seed in seed order (no seeds in the
       options; handsfree without --stop-losing); conductor's farm-seeds runs it in shards
   hh-sim farm --table FILE     the read as the plain command prints it, less wall times
   hh-sim farm --fingerprint    the native reference a remote worker must reproduce
-Files come from configs/ and experiments/results/*/farm/ only (.json and .txt), as on every worker.";
+Files come from configs/ and experiments/results/*/farm/ only (.json and .txt), as on every worker;
+--disk (394, a local run only: `hh-sim ab`'s arms) reads any path from the disk instead.";
 
 /// `hh-sim farm ...`.
 #[cfg(not(target_arch = "wasm32"))]
@@ -220,6 +223,7 @@ pub fn cli(args: &[String]) -> Result<String, Fail> {
         return fingerprint(tree()?).map(|f| f + "\n").map_err(Fail::Check);
     }
     let (mut first, mut count, mut out, mut threads, mut table_of) = (None, None, None, 1usize, None);
+    let mut disk = false;
     // The farm's own `--seed`, `--games` and `--out` are each one's last (conductor appends them
     // after the read); an earlier one stays in the read, which refuses a seed as a worker's
     // `run` does, so a job fails alike on every worker.
@@ -242,6 +246,7 @@ pub fn cli(args: &[String]) -> Result<String, Fail> {
             "--out" => out = Some(val()?),
             "--threads" => threads = num(val()?)?.max(1) as usize,
             "--table" => table_of = Some(val()?),
+            "--disk" => disk = true,
             "help" | "--help" => return Ok(USAGE.into()),
             _ => rest.push(a.clone()),
         }
@@ -252,7 +257,12 @@ pub fn cli(args: &[String]) -> Result<String, Fail> {
         let (Some(first), Some(count)) = (first, count) else {
             return usage(format!("farm: --seed F --games C (the seed range) and the read\n{USAGE}"));
         };
-        run_text(first, count, &rest, threads, tree()?)?
+        if disk {
+            // 394: files straight from the disk (`ab`'s local arms: fork states under out/).
+            files::with_tree(None, || play(first, count, &rest, threads))?
+        } else {
+            run_text(first, count, &rest, threads, tree()?)?
+        }
     };
     match out {
         Some(path) => {

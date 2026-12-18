@@ -66,9 +66,9 @@ pub struct Reads {
     insight: Fx,
 }
 
-fn units(kinds: impl IntoIterator<Item = String>) -> Fx {
+fn units<'a>(kinds: impl IntoIterator<Item = &'a str>) -> Fx {
     let rules = hh_core::battle::shipped();
-    kinds.into_iter().fold(Fx::ZERO, |s, k| s + hh_core::battle::unit_strength(rules, &k))
+    kinds.into_iter().fold(Fx::ZERO, |s, k| s + hh_core::battle::unit_strength(rules, k))
 }
 
 impl Reads {
@@ -104,24 +104,27 @@ impl Reads {
             f.points_base += k / m;
         }
         let c = hh_core::content::content();
-        let player: Vec<String> = c
-            .projects
-            .iter()
-            .flat_map(|p| {
-                let n = hh_core::modules::projects::completions(g, p) as usize;
-                p.rewards
-                    .iter()
-                    .filter_map(|rw| match rw {
-                        hh_core::content::ProjectReward::Ship { ship } => Some(ship.clone()),
-                        _ => None,
-                    })
-                    .flat_map(move |s| std::iter::repeat_n(s, n))
-            })
-            .collect();
+        // The player's ships: each project's ship rewards, once per completion (the names
+        // borrowed: this runs every tick).
+        let player = || {
+            c.projects
+                .iter()
+                .filter(|p| p.rewards.iter().any(|rw| matches!(rw, hh_core::content::ProjectReward::Ship { .. })))
+                .flat_map(|p| {
+                    let n = hh_core::modules::projects::completions(g, p) as usize;
+                    p.rewards
+                        .iter()
+                        .filter_map(|rw| match rw {
+                            hh_core::content::ProjectReward::Ship { ship } => Some(ship.as_str()),
+                            _ => None,
+                        })
+                        .flat_map(move |s| std::iter::repeat_n(s, n))
+                })
+        };
         f.ships = t.swarm.ships.len() as u32;
-        f.own_ships = player.len() as u32;
-        f.units_player = units(player);
-        f.units_yard = units(t.swarm.ships.iter().map(|w| w.kind.clone())) - f.units_player;
+        f.own_ships = player().count() as u32;
+        f.units_player = units(player());
+        f.units_yard = units(t.swarm.ships.iter().map(|w| w.kind.as_str())) - f.units_player;
         f.strength = sc::fleet_strength(r, g);
         f.ship_tech = sc::ship_tech(r, g);
         let base_cs = if f.ship_tech > Fx::ZERO { sc::combat_strength(r, g) / f.ship_tech } else { Fx::ZERO };

@@ -959,24 +959,34 @@ fn axes(r: &Rules, g: &GameState) -> Vec<AxisView> {
 
 /// The full view (every client but the sim players).
 pub fn build(r: &Rules, g: &GameState) -> View {
-    build_for(r, g, false)
+    build_for(r, g, false, true)
 }
 
 /// The view; `skip` (the sim players' view, [`Rules::agent_view`]) leaves out the
 /// [`Shown`] fields, the ones no sim player reads. Every other field is the same.
-pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
+/// Without `peek` ([`Rules::agent_view_no_peek`]) no day is played on a copy: the resources'
+/// rates and Earth Tech's are the last played day's, read from the state
+/// (`stock::resources_played`), and `retires_next` is false.
+pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> View {
     let c = content();
     // Every part reads `g` unchanged: each modifier is worked out once for the view (305).
     let _memo = crate::modifiers::ViewMemo::new(r, g);
-    let mut next = r.peek(g);
-    // A fall tomorrow (the arrival's eve, a losing wave's) restarts the career at run 1:
-    // the day's rates are read from it with the swarm held off, not taken for a
-    // retirement's (234).
-    if next.saga.ended != g.saga.ended {
-        next = r.peek_held(g);
-    }
-    let same_run = next.career.run_number == g.career.run_number;
-    let resources = stock::resources(r, g, &next, same_run);
+    let next = peek.then(|| {
+        let next = r.peek(g);
+        // A fall tomorrow (the arrival's eve, a losing wave's) restarts the career at run 1:
+        // the day's rates are read from it with the swarm held off, not taken for a
+        // retirement's (234).
+        if next.saga.ended != g.saga.ended {
+            r.peek_held(g)
+        } else {
+            next
+        }
+    });
+    let same_run = next.as_ref().is_none_or(|n| n.career.run_number == g.career.run_number);
+    let resources = match &next {
+        Some(next) => stock::resources(r, g, next, same_run),
+        None => stock::resources_played(r, g),
+    };
     let buildings = stock::buildings(r, g, skip);
     let commands = commands::commands(r, g, skip);
     let markets = trade::markets(r, g);
@@ -1003,7 +1013,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool) -> View {
         boost: g.boost,
         sandbox: g.run.sandbox,
         saga: saga::build(r, g, skip),
-        earth_tech: self::earth_tech::build(r, g, same_run.then_some(&next), skip),
+        earth_tech: self::earth_tech::build(r, g, next.as_ref().filter(|_| same_run), skip),
         swarm: Shown::new(skip, "swarm", || swarm::build(r, g)),
         cortex: self::cortex::build(r, g, skip),
         resources,

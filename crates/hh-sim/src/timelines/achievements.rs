@@ -25,8 +25,9 @@ pub struct Earned {
 pub(super) struct AchievementRead {
     /// Each achievement entry as the career earned it.
     pub earned: Vec<Earned>,
-    /// Each entry's best standing by timeline (0: Act 1).
-    pub bests: BTreeMap<(String, u32), Fx>,
+    /// Each entry's best standing by timeline (0: Act 1): timeline, then entry (read every
+    /// tick, so an entry is found by its name, not by a copy of it).
+    bests: BTreeMap<u32, BTreeMap<String, Fx>>,
     /// (321) The run-year's start: ((timeline, run number), the run's speculator take and
     /// launch pay then), for the speculator share's read.
     year_start: ((u32, u32), Fx, Fx),
@@ -39,9 +40,14 @@ pub(super) struct AchievementRead {
 }
 
 impl AchievementRead {
-    fn best(&mut self, id: String, tl: u32, v: Fx) {
-        let best = self.bests.entry((id, tl)).or_insert(v);
-        *best = (*best).max(v);
+    fn best(&mut self, id: &str, tl: u32, v: Fx) {
+        let of = self.bests.entry(tl).or_default();
+        match of.get_mut(id) {
+            Some(best) => *best = (*best).max(v),
+            None => {
+                of.insert(id.to_string(), v);
+            }
+        }
     }
 
     /// (321) The event-settled entries' own reads: each run-year's speculator share
@@ -59,9 +65,9 @@ impl AchievementRead {
             self.year_start = (run, s.speculator_take, s.trade_credits);
             for a in &hh_core::content::content().achievements {
                 if let C::SpeculatorShareInYear { pay_at_least, .. } = &a.condition {
-                    self.best(format!("{}(pay)", a.id), tl, pay);
+                    self.best(&format!("{}(pay)", a.id), tl, pay);
                     if pay >= *pay_at_least && pay > Fx::ZERO {
-                        self.best(a.id.clone(), tl, Fx::ONE - take / (pay + take));
+                        self.best(&a.id, tl, Fx::ONE - take / (pay + take));
                     }
                 }
             }
@@ -92,9 +98,9 @@ impl AchievementRead {
             for a in &hh_core::content::content().achievements {
                 match &a.condition {
                     C::WaveWonKeepingShips { wave, .. } if wave.is_none_or(|w| w == f.wave) => {
-                        self.best(a.id.clone(), tl, kept)
+                        self.best(&a.id, tl, kept)
                     }
-                    C::WaveWonAtRatio { .. } => self.best(a.id.clone(), tl, ratio),
+                    C::WaveWonAtRatio { .. } => self.best(&a.id, tl, ratio),
                     _ => {}
                 }
             }
@@ -123,8 +129,9 @@ impl AchievementRead {
                 // Read by `read_events`.
                 C::SpeculatorShareInYear { .. } | C::WaveWonKeepingShips { .. } | C::WaveWonAtRatio { .. } => None,
                 C::ShipClassesBuilt { .. } => {
-                    self.best(format!("{}(open)", a.id), tl, Fx::from_int(i64::from(ach::ship_classes(g).1)));
-                    Some(Fx::from_int(i64::from(ach::ship_classes(g).0)))
+                    let (built, open) = ach::ship_classes(g);
+                    self.best(&format!("{}(open)", a.id), tl, Fx::from_int(i64::from(open)));
+                    Some(Fx::from_int(i64::from(built)))
                 }
                 // The cost of the fleet that met wave 1, once it has.
                 C::WaveWonUnderCost { .. } => g
@@ -136,10 +143,10 @@ impl AchievementRead {
                 c => ach::standing(r, g, c).filter(|_| ach::window_open(r, g, c)).map(|s| s.0),
             };
             if let Some(v) = v {
-                self.best(a.id.clone(), tl, v);
+                self.best(&a.id, tl, v);
                 // A fixed program challenge's own count: only in a run still fixed.
                 if a.fixed_program && ach::program_fixed(g) {
-                    self.best(format!("{}(fixed)", a.id), tl, v);
+                    self.best(&format!("{}(fixed)", a.id), tl, v);
                 }
             }
         }
@@ -159,7 +166,11 @@ impl AchievementRead {
 
     /// The entries earned, and the bests as rows: (entry, timeline, best).
     pub(super) fn into_parts(self) -> (Vec<Earned>, Vec<(String, u32, Fx)>) {
-        (self.earned, self.bests.into_iter().map(|((id, t), v)| (id, t, v)).collect())
+        // By entry, then timeline.
+        let mut rows: Vec<(String, u32, Fx)> =
+            self.bests.into_iter().flat_map(|(t, of)| of.into_iter().map(move |(id, v)| (id, t, v))).collect();
+        rows.sort_by(|a, b| (&a.0, a.1).cmp(&(&b.0, b.1)));
+        (self.earned, rows)
     }
 }
 

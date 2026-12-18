@@ -91,7 +91,9 @@ keeps a small job local, and the first rate guess); the planner owns both.
   main box: placement gives a shard to the slot expected to finish it first, by the rates it
   has measured. A read sized past that reaches the laptop.
 - **The first farm of a commit** builds the bundle first; the main box waits a while for it,
-  then starts alone. Later jobs on that commit start at once. The bundle's key hashes the
+  then starts alone; a commit that changes Rust also builds the native `hh-sim` in the farm
+  tree before its job starts (394: ~8 min a commit on a loaded box, so arms that differ by a
+  number go through `hh-sim ab`, one commit). Later jobs on that commit start at once. The bundle's key hashes the
   build inputs, `experiments/results/*/farm/` among them: commit every arm config of a sweep
   together, before its first farm, or each commit rebuilds it.
 - **Run one job at a time.** Two jobs started together split the shards, and the second's go

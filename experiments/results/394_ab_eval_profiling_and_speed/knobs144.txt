@@ -1,0 +1,32 @@
+ab knobs: - / one_view=1 / no_peek=1 / one_view=1+no_peek=1 (- the base); strong nationalist, 8 timelines from a new game; seeds 6063-6206 (144 of at most 144); rules revision 150
+one_view=1 against - on 144 paired seeds (play differed on 144):
+  measure                - one_view=1 difference        SE      t
+  won                0.152      0.166     +0.014     0.009    1.5  <
+  waves              1.308      1.389     +0.081     0.030    2.7
+  first_win          4.417      4.604     +0.188     0.206    0.9
+  ratio              1.466      1.499     +0.033     0.020    1.6
+  fleet              148.2      151.4     +3.269     1.995    1.6
+  player_fleet        78.6       80.5     +1.871     1.312    1.4
+  credits           300773     305981      +5208      2741    1.9
+  not settled on won (|t| under 2.5)
+no_peek=1 against - on 144 paired seeds (play differed on 144):
+  measure                -  no_peek=1 difference        SE      t
+  won                0.152      0.151     -0.001     0.008   -0.1  <
+  waves              1.308      1.332     +0.023     0.032    0.7
+  first_win          4.417      4.542     +0.125     0.222    0.6
+  ratio              1.466      1.472     +0.006     0.021    0.3
+  fleet              148.2      148.8     +0.586     2.135    0.3
+  player_fleet        78.6       78.7     +0.114     1.409    0.1
+  credits           300773     295267      -5506      2863   -1.9
+  not settled on won (|t| under 2.5)
+one_view=1+no_peek=1 against - on 144 paired seeds (play differed on 144):
+  measure                -one_view=1+no_peek=1 difference        SE      t
+  won                0.152      0.149     -0.003     0.008   -0.3  <
+  waves              1.308      1.306     -0.002     0.033   -0.1
+  first_win          4.417      4.340     -0.076     0.224   -0.3
+  ratio              1.466      1.450     -0.016     0.022   -0.7
+  fleet              148.2      146.5     -1.637     2.194   -0.7
+  player_fleet        78.6       77.1     -1.503     1.396   -1.1
+  credits           300773     294013      -6760      2722   -2.5
+  not settled on won (|t| under 2.5)
+stopped: the seed budget is spent. wall 1913 s (fork states 0 s for 0 played, the rest found; arms 1913 s, farmed); records in out/394_ab_eval_profiling_and_speed/knobs48

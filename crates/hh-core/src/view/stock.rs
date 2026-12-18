@@ -47,6 +47,46 @@ pub(super) fn resources(r: &Rules, g: &GameState, next: &GameState, same_run: bo
         .collect()
 }
 
+/// Every resource with no day played on a copy (`Rules::agent_view_no_peek`): the rates are
+/// the last played day's, as the state holds them. `per_day` is `Run.day_net`, `overflow` and
+/// `unmet` are `Run.today`'s (an action since that day's tick counts in them too) and
+/// `to_projects` is `Run.project_excess`. `change_per_day` is put together from those:
+/// `day_net` plus the unmet demand, less the overflow and the projects' excess. It leaves out
+/// what the day's tick did after the rate was noted other than the cap's cut (an excess
+/// sale's take and credits, an event's grant, a stock below zero lifted to it).
+pub(super) fn resources_played(r: &Rules, g: &GameState) -> Vec<ResourceView> {
+    let of = |m: &BTreeMap<String, Fx>, id: &str| m.get(id).copied().unwrap_or(Fx::ZERO);
+    content()
+        .resources
+        .iter()
+        .map(|res| {
+            let per_day = of(&g.run.day_net, &res.id);
+            let overflow = of(&g.run.today.overflow, &res.id);
+            let unmet = of(&g.run.today.unmet, &res.id);
+            let to_projects = g
+                .run
+                .project_excess
+                .values()
+                .filter_map(|m| m.get(&res.id))
+                .fold(Fx::ZERO, |a, &v| a.saturating_add(v));
+            ResourceView {
+                id: &res.id,
+                name: &res.name,
+                amount: g.amount(&res.id),
+                cap: economy::cap(r, g, &res.id),
+                per_day,
+                // Saturating: boredom's overflow can sit at `Fx::MAX` (345).
+                change_per_day: per_day.saturating_add(unmet).saturating_sub(overflow).saturating_sub(to_projects),
+                overflow,
+                unmet,
+                to_projects,
+                visible: economy::shown(g, res),
+                known: economy::shown(g, res) || g.career.unlocked.resources.contains(&res.id),
+            }
+        })
+        .collect()
+}
+
 fn capitalize(s: &str) -> String {
     let mut c = s.chars();
     c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect())

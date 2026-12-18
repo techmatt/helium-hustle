@@ -674,7 +674,7 @@ fn economy_trace(
             let trade = p.state().run.stats.trade_credits;
             let tl = p.state().saga.timeline.as_ref().map(|t| format!(" (timeline {})", t.number));
             let now_tl = tl_of(p.state());
-            let v = p.view();
+            let v = p.watch_view();
             if v.run != self.run || now_tl != self.tl {
                 self.run = v.run;
                 self.tl = now_tl;

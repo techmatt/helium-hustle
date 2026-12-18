@@ -507,7 +507,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// `python scripts/set_pins.py` copies the new one.
-const GENERALIST_PIN: &str = "8d751f72a586d1de";
+const GENERALIST_PIN: &str = "91cb60d1baf5b662";
 
 #[test]
 fn the_generalist_is_pinned() {

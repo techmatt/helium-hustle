@@ -160,6 +160,8 @@ pub const KNOBS: &[&str] = &[
     "ship_only",
     "ship_pref",
     "rank_force",
+    "one_view",
+    "no_peek",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -457,6 +459,15 @@ pub struct Generalist {
     /// It opens only on a run playing for rank 5 (`act2_rank=5`). `rank_force=-1`: never
     /// funded (a rank-5 run without its project, the with-and-without read).
     rank_force: i64,
+    /// `one_view` (394, on; `one_view=0` off): a speed knob. The look's view is kept after an accepted action
+    /// (`Player::set_seat`), so later choices of the look read the game as it was before them;
+    /// it is built again only after a purchase (a building, land, research), a hand launch, a
+    /// pad's cargo pick, an Earth Tech pick, a Cortex point or a retirement. Off, every
+    /// accepted action drops the view and the next read builds it again.
+    one_view: bool,
+    /// `no_peek=1` (394, off): a speed knob. Its views are built with no day played on a copy
+    /// (`Rules::agent_view_no_peek`): the rates are the last played day's. Changes play.
+    no_peek: bool,
     /// The speculators' counters (310; each on by default, `engines=0` / `promote=0` off, the
     /// arms of 310's read): Arbitrage Engines bought when they pay back
     /// ([`Self::engine_gain`]), and a Promote line for each good shipped.
@@ -560,6 +571,8 @@ impl Generalist {
                 .map(|p| p.id.as_str()),
             ship_pref: k.get("ship_pref", 0) > 0,
             rank_force: k.get("rank_force", 0).clamp(-1, 1),
+            one_view: k.get("one_view", 1) > 0,
+            no_peek: k.get("no_peek", 0) > 0,
             engines: k.get("engines", 1) > 0,
             promote: k.get("promote", 1) > 0,
             engine_days: k.get("engine_days", 300).clamp(1, 10_000),
@@ -730,6 +743,8 @@ impl Generalist {
             if p.apply(&Action::Research { research }).is_err() {
                 return any;
             }
+            // `one_view`: the next pick reads what this one bought.
+            p.refresh();
             any = true;
         }
     }
@@ -1137,6 +1152,8 @@ impl Generalist {
             if !try_buy(p, &id) {
                 return Some(id);
             }
+            // `one_view`: the next pick reads this copy and what it cost.
+            p.refresh();
         }
         None
     }
@@ -1579,14 +1596,15 @@ impl Generalist {
             p.put_program(TOOL, tool_lines, None);
         }
         // Seats: Fund's and the tool's first down, then main takes the rest, then theirs up.
-        let v = p.view();
+        // (Seats are read from the state, as the view shows them: under `one_view` the view
+        // kept is from before the seats set here.)
+        let now = |p: &Player, prog: u32| p.state().run.programs.get(prog as usize).map(|x| x.processors);
         let seats = |p: &mut Player, prog: u32, n: u32| {
-            if p.view().programs.get(prog as usize).is_some_and(|x| x.processors != n) {
+            if now(p, prog).is_some_and(|x| x != n) {
                 let _ = p.apply(&Action::SetProcessors { program: prog, processors: n });
             }
         };
-        let fund_now = v.programs.get(FUND as usize).map_or(0, |x| x.processors);
-        let tool_now = v.programs.get(TOOL as usize).map_or(0, |x| x.processors);
+        let (fund_now, tool_now) = (now(p, FUND).unwrap_or(0), now(p, TOOL).unwrap_or(0));
         if fund_now > on_fund {
             seats(p, FUND, on_fund);
         }
@@ -1598,7 +1616,8 @@ impl Generalist {
         seats(p, TOOL, on_tool);
         // Any other program's seats come back to main.
         let others: Vec<u32> = p
-            .view()
+            .state()
+            .run
             .programs
             .iter()
             .enumerate()
@@ -1608,9 +1627,8 @@ impl Generalist {
         for i in others {
             seats(p, i, 0);
         }
-        if !p.view().programs.is_empty() {
-            let free = p.view().processors_free;
-            let main = p.view().programs[MAIN as usize].processors;
+        if let Some(main) = now(p, MAIN) {
+            let free = hh_core::modules::programs::free(p.state());
             if free > 0 {
                 seats(p, MAIN, main + free);
             }
@@ -1655,8 +1673,13 @@ impl Generalist {
                 Some(Action::EarthTechPick { upgrade: t.id.clone(), part: part.to_string() })
             })
             .collect();
+        let mut picked = false;
         for a in picks {
-            let _ = p.apply(&a);
+            picked |= p.apply(&a).is_ok();
+        }
+        if picked {
+            // `one_view`: a pick opens tracks and rows the rest of the look reads.
+            p.refresh();
         }
         if !self.et {
             return;
@@ -1767,6 +1790,7 @@ impl Generalist {
             p.view().cortex.as_ref().and_then(|cx| cx.theorems.iter().find(|t| t.can_learn).map(|t| t.id.to_string()));
         if let Some(theorem) = learn {
             let _ = p.apply(&Action::CortexLearn { theorem });
+            p.refresh();
         }
         let path = cases::cortex_path();
         for _ in 0..path.len() * 3 {
@@ -1788,6 +1812,8 @@ impl Generalist {
             if p.apply(&Action::CortexAdd { node, part }).is_err() {
                 return;
             }
+            // `one_view`: the next point reads this one's rank.
+            p.refresh();
         }
     }
 
@@ -1836,7 +1862,13 @@ fn lean_part(lean: Option<&str>, t: &hh_core::content::EarthTech) -> Option<&'st
 }
 
 impl Agent for Generalist {
+    fn seat(&self, p: &mut Player) {
+        p.set_seat(self.one_view, self.no_peek);
+    }
+
     fn act(&mut self, p: &mut Player) {
+        // (Again here: a loop that never called `seat`.)
+        p.set_seat(self.one_view, self.no_peek);
         cases::set_barred(self.bar);
         set_boredom_value(self.boredom_value);
         if self.prices.is_empty() {
@@ -1902,6 +1934,8 @@ impl Agent for Generalist {
             self.moved = (v.day, sig);
         } else if v.can_retire && v.day.saturating_sub(self.moved.0) >= self.stale_days {
             let _ = p.apply(&Action::Retire);
+            // `one_view`: the next look's gap reads the new run.
+            p.refresh();
         }
     }
 

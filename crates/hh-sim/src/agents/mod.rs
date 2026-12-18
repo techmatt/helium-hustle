@@ -47,22 +47,76 @@ pub struct Player<'a> {
     /// The refusals of this look, when a watch asked for them ([`Player::record_refusals`]):
     /// each refused action, its kind and apply's text. A read only: play never sees it.
     refused: Option<Vec<(Action, Refusal, String)>>,
+    /// The look's view is kept after an accepted action ([`Player::set_seat`]; the generalist's
+    /// `one_view`) until [`Player::refresh`].
+    hold: bool,
+    /// Views are built with no day played on a copy (`Rules::agent_view_no_peek`; the
+    /// generalist's `no_peek`).
+    no_peek: bool,
+    /// Under `hold`: an action was accepted since `view` was built.
+    stale: bool,
+    /// Under `hold`, the true view a watch asked for while `view` was stale
+    /// ([`Player::watch_view`]); play never reads it.
+    watch: Option<View>,
 }
 
 impl<'a> Player<'a> {
     pub fn new(s: &'a mut Session) -> Self {
-        Player { s, view: None, applied: 0, refused: None }
+        Player { s, view: None, applied: 0, refused: None, hold: false, no_peek: false, stale: false, watch: None }
     }
 
-    /// The current view (rebuilt after an action changed the game): the sim players' view
+    fn build_view(&self) -> View {
+        let (r, g) = (&self.s.rules, &self.s.state);
+        if FULL_VIEW.load(Ordering::Relaxed) {
+            r.view(g)
+        } else if self.no_peek {
+            r.agent_view_no_peek(g)
+        } else {
+            r.agent_view(g)
+        }
+    }
+
+    /// The current view (rebuilt after an action changed the game; under `hold`, the one built
+    /// before the look's actions until [`Player::refresh`]): the sim players' view
     /// (`Rules::agent_view`, docs/rulings/sim.md *View*), or the full one under
     /// [`set_full_view`].
     pub fn view(&mut self) -> &View {
         if self.view.is_none() {
-            let (r, g) = (&self.s.rules, &self.s.state);
-            self.view = Some(if FULL_VIEW.load(Ordering::Relaxed) { r.view(g) } else { r.agent_view(g) });
+            self.view = Some(self.build_view());
         }
         self.view.as_ref().expect("just built")
+    }
+
+    /// How this seat's views are kept and built (394, the generalist's speed knobs; a player
+    /// sets it in [`Agent::seat`] and at its look's start): `hold`, the view stays as built
+    /// after an accepted action; `no_peek`, views come from `Rules::agent_view_no_peek`. A
+    /// view built the other way is dropped.
+    pub fn set_seat(&mut self, hold: bool, no_peek: bool) {
+        if self.no_peek != no_peek || (self.stale && !hold) {
+            (self.view, self.watch, self.stale) = (None, None, false);
+        }
+        (self.hold, self.no_peek) = (hold, no_peek);
+    }
+
+    /// Drops a view kept past an accepted action, so the next [`Player::view`] is built from
+    /// the state as it is; nothing otherwise (without `hold` no view is ever stale).
+    pub fn refresh(&mut self) {
+        if self.stale {
+            (self.view, self.watch, self.stale) = (None, None, false);
+        }
+    }
+
+    /// The view of the state as it is, for a watch that measures after the player acted:
+    /// [`Player::view`] unless that one is kept past an action, then one built aside, which
+    /// play never reads.
+    pub fn watch_view(&mut self) -> &View {
+        if !self.stale {
+            return self.view();
+        }
+        if self.watch.is_none() {
+            self.watch = Some(self.build_view());
+        }
+        self.watch.as_ref().expect("just built")
     }
 
     /// The view and the rules it was built by, together (a player pricing with an engine
@@ -96,7 +150,12 @@ impl<'a> Player<'a> {
         let r = self.s.apply(a);
         match &r {
             Ok(()) => {
-                self.view = None;
+                if self.hold && self.view.is_some() {
+                    self.stale = true;
+                } else {
+                    self.view = None;
+                }
+                self.watch = None;
                 self.applied += 1;
             }
             // A refused action left the state as it was: classified on it.
@@ -159,6 +218,10 @@ impl<'a> Player<'a> {
 /// looks whenever a decision is useful and skips stretches that need none
 /// (docs/agents.md, *When it looks*).
 pub trait Agent: Send {
+    /// Sets up the look's seat before any view is built ([`Player::set_seat`]); the career
+    /// loop (`career::drive`) calls it ahead of its watch. By default nothing.
+    fn seat(&self, _p: &mut Player) {}
+
     /// One look at the game: read the view, act.
     fn act(&mut self, p: &mut Player);
 
@@ -545,8 +608,13 @@ pub fn pick_cargo(p: &mut Player) {
         })
         .map(|i| Action::SetPadGood { pad: i as u32, good: first.clone() })
         .collect();
+    let mut picked = false;
     for a in picks {
-        let _ = p.apply(&a);
+        picked |= p.apply(&a).is_ok();
+    }
+    if picked {
+        // A kept view (`Player::set_seat`) would pick the same pads again.
+        p.refresh();
     }
 }
 
@@ -594,6 +662,8 @@ pub fn hand_launch(p: &mut Player) {
     // An emptied pad takes its cargo now: left for the next look, the standing
     // cycle loaded the old good again and the switch to He-3 never came (154).
     if launched {
+        // On the emptied pads, not a kept view's (`Player::set_seat`).
+        p.refresh();
         pick_cargo(p);
     }
 }

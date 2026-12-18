@@ -1,0 +1,13 @@
+ab content:buildings.fusion_plant.produces.energy: 60 / 40 (60 the base); strong nationalist, 8 timelines from a new game; seeds 6015-6062 (48 of at most 48); rules revision 150
+40 against 60 on 48 paired seeds (play differed on 48):
+  measure               60         40 difference        SE      t
+  won                0.148      0.167     +0.018     0.014    1.3  <
+  waves              1.237      1.250     +0.013     0.048    0.3
+  first_win          4.125      3.812     -0.312     0.317   -1.0
+  ratio              1.423      1.415     -0.008     0.033   -0.2
+  fleet              144.1      143.3     -0.830     3.292   -0.3
+  player_fleet        74.8       74.3     -0.480     2.181   -0.2
+  credits           299576     287449     -12126      4498   -2.7
+  fusion_plant copies bought: 89 on 42 seeds at 60, 96 on 37 at 40
+  not settled on won (|t| under 2.5)
+stopped: the seed budget is spent. wall 971 s (fork states 0 s for 0 played, the rest found; arms 971 s, farmed); records in out/394_ab_eval_profiling_and_speed/trial_farm8

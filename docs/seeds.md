@@ -139,6 +139,15 @@ taken for a farmed `timelines --timelines 8 --json` read; no farm on that item's
 5711-5758 again (385's viability tuning reads, revision 144: the same command, Nationalist, about
 20 knob and cost arms; Humanist and Rationalist, 3 arms each, two on 5711-5734 alone). 5967-6014
 (385's fresh read, revision 144: the same command, Nationalist: the generalist and 5 specialists,
-two on cost-arm commits).
+two on cost-arm commits). 6015-6062 (394's trial question, revision 150, the strong
+Nationalist: `timelines --timelines 8 --json` at main 84faa68a and on a Fusion Plant energy 40
+commit, and `hh-sim ab content:buildings.fusion_plant.produces.energy 60,40` from forks).
+6063-6110 (394's speed-knob checks, revision 150: `hh-sim ab knobs ... --farm --timelines 8`,
+the strong Nationalist with `one_view`, `no_peek` and `max_gap` arms; `handsfree --reference`).
+6111-6206 (394: the same read's `one_view` and `no_peek` arms on 96 more). 6207-6212 (394:
+the ladder, each tier with and without `one_view`). 6213-6452 (394: the trial question again
+with `one_view` on, `hh-sim ab ... --from-timeline 3 --timelines 2`). 6453-6500 (394: `hh-sim
+ab content:buildings.solar_panel.produces.energy 6,5,7`, timeline 2's credits). 6501-6548
+(394: the strong Humanist and Rationalist with and without `one_view`, 8 timelines).
 
-Next free: 6015
+Next free: 6549

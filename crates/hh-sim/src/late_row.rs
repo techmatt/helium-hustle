@@ -47,7 +47,7 @@ impl Watch for Span {
         self.had = p.view().building(&self.building).map_or(0, |b| b.owned);
     }
     fn acted(&mut self, p: &mut agents::Player, _agent: &dyn agents::Agent) {
-        let now = p.view().building(&self.building).map_or(0, |b| b.owned);
+        let now = p.watch_view().building(&self.building).map_or(0, |b| b.owned);
         self.copies += now.saturating_sub(self.had);
     }
     fn done(&self, s: &Session) -> bool {

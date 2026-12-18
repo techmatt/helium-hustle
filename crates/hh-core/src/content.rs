@@ -1459,7 +1459,7 @@ fn by_id<'a, T>(rows: &'a [T], ix: &BTreeMap<String, usize>, id: &str, of: impl 
 
 /// A content variant for a sim read (197): files that stand in for the embedded ones in
 /// this process. Unset in the game and in every test: only `hh-sim strategy --content`
-/// sets it, before content is first read.
+/// and `--content-set` (394) set it, before content is first read.
 static VARIANT: OnceLock<Vec<(String, String)>> = OnceLock::new();
 /// Set once content has loaded: a variant after that would change nothing but the hash.
 static LOADED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
@@ -1469,11 +1469,24 @@ pub fn file_names() -> Vec<&'static str> {
     FILES.iter().map(|f| f.0).collect()
 }
 
+/// An embedded content file's own text (never the variant's), by name.
+pub fn embedded(name: &str) -> Option<&'static str> {
+    FILES.iter().find(|f| f.0 == name).map(|f| f.1)
+}
+
+/// The content variant set in this process (empty: the embedded content).
+pub fn variant() -> &'static [(String, String)] {
+    VARIANT.get().map_or(&[], Vec::as_slice)
+}
+
 /// Sets the content variant (name, text): once, and before [`content`] is first called
-/// (content loads once a process).
+/// (content loads once a process). Setting the variant already set again is fine.
 pub fn set_variant(files: Vec<(String, String)>) -> Result<(), String> {
     if let Some(bad) = files.iter().find(|f| !FILES.iter().any(|x| x.0 == f.0)) {
         return Err(format!("content variant: no content file named {:?}", bad.0));
+    }
+    if variant() == files.as_slice() {
+        return Ok(());
     }
     if LOADED.load(std::sync::atomic::Ordering::SeqCst) {
         return Err("content variant: content has loaded already (set it first)".to_string());

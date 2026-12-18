@@ -16,6 +16,8 @@ generalist's `KNOBS` list: a new knob gets its line here.
 
 - `commit`: the axis it commits to, 1-based in content's `AXES` (1 Nationalist, 2 Humanist, 3 Rationalist).
 - `min_gap`, `max_gap`: the fewest and most days between looks (casual and medium are the generalist at a larger `min_gap`).
+- `one_view` (394, on; `one_view=0` off; Matt's Dec 17 ruling: a speed-up that changes the generalist's play is kept when it is no weaker on timelines won over 48+ fresh seeds): a speed knob. A look keeps the view built before its actions (later choices read the game as it was before them), building it again only after a purchase (building, land, research), a hand launch, a pad's cargo pick, an Earth Tech pick, a Cortex point or a retirement; program seats are read from the state.
+- `no_peek` (394, off): a speed knob that changes play. Its views play no day on a copy (`Rules::agent_view_no_peek`): the resources' rates and Earth Tech's are the last played day's, a day behind and blind to the look's own actions.
 - `acts`: accepted and ignored (the live autoplayer's spec appends `acts=9`; the generalist plays every act alike).
 - `bar`: a building it never buys (content's Nth, 1-based): a measuring switch for an A/B read (277), not strategy.
 - `lean`, `lean_n` (385, off): a specialist leaning on content's Nth building (1-based) owns up to `lean_n` (8) of it ahead of the bit of everything, the table's counts and cheap research (not under a project), past the table's skip; its research, once buyable, is the focus research (after a quest building's), and each Earth Tech "Pick one" takes the part opening it.

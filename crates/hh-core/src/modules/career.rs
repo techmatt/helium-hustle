@@ -219,30 +219,59 @@ pub fn flag_set(g: &GameState, flag: &str) -> bool {
 /// bought while paused opened counts before a Retire); display only.
 pub fn note_unlocked(r: &Rules, g: &mut GameState) {
     let c = content();
-    let mut u = std::mem::take(&mut g.career.unlocked);
-    let note = |set: &mut std::collections::BTreeSet<String>, id: &str, now: &dyn Fn() -> bool| {
-        if !set.contains(id) && now() {
-            set.insert(id.to_string());
+    // Each kind's rows by id, found once: a set is walked beside them, so a row already
+    // noted costs a step of the walk, not a lookup (394).
+    struct ById {
+        buildings: Vec<usize>,
+        commands: Vec<usize>,
+        research: Vec<usize>,
+        projects: Vec<usize>,
+        tracks: Vec<usize>,
+        resources: Vec<usize>,
+    }
+    static BY_ID: std::sync::OnceLock<ById> = std::sync::OnceLock::new();
+    let by_id = BY_ID.get_or_init(|| {
+        fn order<T>(rows: &[T], id: impl Fn(&T) -> &str) -> Vec<usize> {
+            let mut ix: Vec<usize> = (0..rows.len()).collect();
+            ix.sort_by_key(|&i| id(&rows[i]));
+            ix
         }
-    };
-    for b in &c.buildings {
-        note(&mut u.buildings, &b.id, &|| super::economy::unlocked(g, b));
+        ById {
+            buildings: order(&c.buildings, |x| &x.id),
+            commands: order(&c.commands, |x| &x.id),
+            research: order(&c.research, |x| &x.id),
+            projects: order(&c.projects, |x| &x.id),
+            tracks: order(&c.earth_tech_tracks, |x| &x.id),
+            resources: order(&c.resources, |x| &x.id),
+        }
+    });
+    /// Adds to `set` each row's id (`order`: the rows by id) not in it for which `now` holds.
+    fn note<T>(
+        set: &mut std::collections::BTreeSet<String>,
+        rows: &'static [T],
+        order: &[usize],
+        id: impl Fn(&'static T) -> &'static str,
+        now: impl Fn(&'static T) -> bool,
+    ) {
+        let mut new: Vec<&'static str> = Vec::new();
+        let mut have = set.iter().map(String::as_str).peekable();
+        for &i in order {
+            let id = id(&rows[i]);
+            while have.next_if(|h| *h < id).is_some() {}
+            if have.peek() != Some(&id) && now(&rows[i]) {
+                new.push(id);
+            }
+        }
+        set.extend(new.into_iter().map(str::to_string));
     }
-    for x in &c.commands {
-        note(&mut u.commands, &x.id, &|| super::programs::unlocked(g, x));
-    }
-    for it in &c.research {
-        note(&mut u.research, &it.id, &|| super::research::visible(g, it));
-    }
-    for p in &c.projects {
-        note(&mut u.projects, &p.id, &|| super::projects::unlocked(r, g, p));
-    }
-    for t in &c.earth_tech_tracks {
-        note(&mut u.tracks, &t.id, &|| super::earth_tech::track_open(r, g, t));
-    }
-    for res in &c.resources {
-        note(&mut u.resources, &res.id, &|| super::economy::shown(g, res));
-    }
+    let mut u = std::mem::take(&mut g.career.unlocked);
+    let g_ = &*g;
+    note(&mut u.buildings, &c.buildings, &by_id.buildings, |x| &x.id, |b| super::economy::unlocked(g_, b));
+    note(&mut u.commands, &c.commands, &by_id.commands, |x| &x.id, |x| super::programs::unlocked(g_, x));
+    note(&mut u.research, &c.research, &by_id.research, |x| &x.id, |it| super::research::visible(g_, it));
+    note(&mut u.projects, &c.projects, &by_id.projects, |x| &x.id, |p| super::projects::unlocked(r, g_, p));
+    note(&mut u.tracks, &c.earth_tech_tracks, &by_id.tracks, |x| &x.id, |t| super::earth_tech::track_open(r, g_, t));
+    note(&mut u.resources, &c.resources, &by_id.resources, |x| &x.id, |res| super::economy::shown(g_, res));
     g.career.unlocked = u;
 }
 

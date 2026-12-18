@@ -232,7 +232,15 @@ impl Rules {
     /// fields no sim player reads (`view::Shown`; reading one panics). Play on it is
     /// identical to play on [`Rules::view`].
     pub fn agent_view(&self, g: &GameState) -> View {
-        crate::view::build_for(self, g, true)
+        crate::view::build_for(self, g, true, true)
+    }
+
+    /// [`agent_view`](Self::agent_view) with no day played on a copy (394: a sim player's
+    /// speed knob, the generalist's `no_peek`): the resources' rates and Earth Tech's are the
+    /// last played day's, read from the state (`view::stock::resources_played`), and
+    /// `retires_next` is false. Every other field is the same. Play on it is not identical.
+    pub fn agent_view_no_peek(&self, g: &GameState) -> View {
+        crate::view::build_for(self, g, true, false)
     }
 
     /// The state one day on, for the view's expected change per day.
