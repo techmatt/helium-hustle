@@ -1,0 +1,544 @@
+== memchr callers, inline chain (8054 samples)
+  1.60% BTreeMap::get@map.rs:724 < modifiers::sources@modifiers.rs:103 < modifiers::each_source@modifiers.rs:188 < modifiers::modifier_now@modifiers.rs:319
+  0.83% modifiers::each_source@modifiers.rs:217 < modifiers::modifier_now@modifiers.rs:319
+  0.65% boredom::cap_value@boredom.rs:87
+  0.60% BTreeMap::get@map.rs:724 < BTreeMap::contains_key@map.rs:985 < fx::Fx>@state.rs:172
+  0.50% BTreeMap::get_mut@map.rs:1013 < fx::Fx>@state.rs:175
+  0.50% economy::base_changes@economy.rs:399
+  0.48% BTreeMap::get@map.rs:724 < content::by_id@content.rs:1205 < Content::resource@content.rs:1394
+  0.46% BTreeMap::get_mut@map.rs:1013 < AchievementRead::best@achievements.rs:45
+  0.45% economy::resolve_stage@economy.rs:481
+  0.43% BTreeMap::get@map.rs:724 < BTreeMap::contains_key@map.rs:985 < reached::closure$0@earth_tech.rs:396 < Option::as_ref@option.rs:662 < earth_tech::reached@earth_tech.rs:396 < earth_tech::held@earth_tech.rs:414
+  0.41% shown::closure$0@economy.rs:194 < impl$171::any@macros.rs:327 < economy::shown@economy.rs:193
+  0.38% impl$15::compare@cmp.rs:339 < impl$2::cmp@cmp.rs:40 < impl$26::cmp@mod.rs:4311 < impl$84::cmp@string.rs:354 < NodeRef::find_key_index@search.rs:235 < NodeRef::search_node@search.rs:209 < NodeRef::search_tree@search.rs:58 < BTreeMap::get@map.rs:724 < interpreter::note_day_net@interpreter.rs:385
+  0.38% events::quest_open_or_done@events.rs:91
+  0.37% BTreeMap::get_mut@map.rs:1013 < state::slot@state.rs:175 < GameState::track@state.rs:964
+  0.37% BTreeMap::get@map.rs:724 < BTreeMap::contains_key@map.rs:985 < state::slot@state.rs:172 < GameState::track@state.rs:964
+  0.37% BTreeMap::get@map.rs:724 < content::by_id@content.rs:1205 < Content::project@content.rs:1456
+  0.36% open_ships::closure$1@earth_tech.rs:292 < open_ships::closure_env$1>@function.rs:298
+  0.36% BTreeMap::get@map.rs:724 < content::by_id@content.rs:1205 < Content::earth_tech@content.rs:1460
+  0.35% impl$15::compare@cmp.rs:339 < impl$2::cmp@cmp.rs:40 < impl$26::cmp@mod.rs:4311 < impl$84::cmp@string.rs:354 < NodeRef::find_key_index@search.rs:235 < NodeRef::search_node@search.rs:209 < NodeRef::search_tree@search.rs:58 < BTreeMap::get@map.rs:724 < BTreeMap::contains_key@map.rs:985 < rows_reached::closure$0@earth_tech.rs:531 < to_usize::closure$0@filter.rs:138 < map_fold::closure$0@map.rs:88 < impl$171::fold@macros.rs:274 < impl$2::fold@map.rs:128 < impl$48::sum@accum.rs:52 < Iterator::sum@iterator.rs:3680 < impl$3::count@filter.rs:142 < earth_tech::rows_reached@earth_tech.rs:531
+  0.34% BTreeMap::get@map.rs:724 < GameState::amount@state.rs:899 < economy::kept_under@economy.rs:592
+  0.32% BTreeMap::get@map.rs:724 < modifier_now::closure_env$0> >@ideology.rs:174
+  0.31% economy::clamp@economy.rs:645
+  0.31% BTreeMap::get@map.rs:724 < projects::progress@projects.rs:226
+  0.29% impl$15::compare@cmp.rs:339 < impl$2::cmp@cmp.rs:40 < impl$0::cmp@traits.rs:22 < NodeRef::find_key_index@search.rs:235 < NodeRef::search_node@search.rs:209 < NodeRef::search_tree@search.rs:58 < BTreeMap::get@map.rs:724 < cortex::live_in@cortex.rs:1113 < modifier_now::closure_env$0> >@cortex.rs:1129
+  0.29% impl$15::compare@cmp.rs:339 < impl$2::cmp@cmp.rs:40 < impl$26::cmp@mod.rs:4311 < impl$84::cmp@string.rs:354 < NodeRef::find_key_index@search.rs:235 < NodeRef::search_node@search.rs:209 < NodeRef::search_tree@search.rs:58 < BTreeMap::entry@map.rs:1515 < economy::fold_flow_average@economy.rs:703
+  0.27% economy::clamp@economy.rs:651
+  0.27% impl$15::compare@cmp.rs:339 < impl$2::cmp@cmp.rs:40 < impl$26::cmp@mod.rs:4311 < impl$84::cmp@string.rs:354 < NodeRef::find_key_index@search.rs:235 < NodeRef::search_node@search.rs:209 < NodeRef::search_tree@search.rs:58 < BTreeMap::entry@map.rs:1515 < alloc::Global>@map.rs:1050
+  0.26% BTreeMap::get@map.rs:724 < content::by_id@content.rs:1205 < Content::building@content.rs:1398
+  0.26% BTreeMap::get@map.rs:724 < fold_flow_average::closure$1@economy.rs:709 < Option::and_then@option.rs:1544 < economy::fold_flow_average@economy.rs:709
+  0.25% PartialOrd::lt@cmp.rs:1503 < impl$10::lt@cmp.rs:2472 < note::closure$0@career.rs:260 < Peekable::next_if@peekable.rs:289 < note_unlocked::note@career.rs:260 < career::note_unlocked@career.rs:269
+  0.25% PartialOrd::lt@cmp.rs:1503 < impl$10::lt@cmp.rs:2472 < note::closure$0@career.rs:260 < Peekable::next_if@peekable.rs:289 < note_unlocked::note@career.rs:260 < career::note_unlocked@career.rs:270
+  0.22% BTreeMap::get@map.rs:724 < BTreeMap::contains_key@map.rs:985 < reached::closure$0@earth_tech.rs:396 < Option::as_ref@option.rs:662 < earth_tech::reached@earth_tech.rs:396 < earth_tech::advance@earth_tech.rs:711
+  0.22% PartialOrd::lt@cmp.rs:1503 < impl$10::lt@cmp.rs:2472 < note::closure$0@career.rs:260 < Peekable::next_if@peekable.rs:289 < note_unlocked::note@career.rs:260 < career::note_unlocked@career.rs:271
+  0.21% impl$15::compare@cmp.rs:339 < impl$2::cmp@cmp.rs:40 < impl$0::cmp@traits.rs:22 < NodeRef::find_key_index@search.rs:235 < NodeRef::search_node@search.rs:209 < NodeRef::search_tree@search.rs:58 < BTreeMap::get@map.rs:724 < GameState::working@state.rs:914 < economy::stored@economy.rs:275
+  0.21% BTreeMap::get@map.rs:724 < BTreeMap::contains_key@map.rs:985 < BTreeSet::contains@set.rs:610 < career::flag_set@career.rs:211 < career::act1@career.rs:175 < achievements::open_to_earn@achievements.rs:211 < achievements::may_earn@achievements.rs:355 < achievements::holds@achievements.rs:361 < achievements::check_some@achievements.rs:425
+  0.21% BTreeMap::get@map.rs:724 < GameState::working@state.rs:914 < boredom::building_relief_of@boredom.rs:115
+  0.21% BTreeMap::get@map.rs:724 < BTreeMap::contains_key@map.rs:985 < BTreeSet::contains@set.rs:610 < active_quest::closure$1@events.rs:69 < check::closure$0@iterator.rs:2965 < filter_try_fold::closure$0@filter.rs:86 < Iterator::try_fold@iterator.rs:2490 < impl$3::try_fold@filter.rs:157 < Iterator::find@iterator.rs:2969 < events::active_quest@events.rs:69 < events::check@events.rs:483
+  0.21% BTreeMap::get@map.rs:724 < GameState::amount@state.rs:899 < attention::produce@attention.rs:282
+  0.21% PartialOrd::lt@cmp.rs:1503 < impl$10::lt@cmp.rs:2472 < note::closure$0@career.rs:260 < Peekable::next_if@peekable.rs:289 < note_unlocked::note@career.rs:260 < career::note_unlocked@career.rs:272
+  0.20% BTreeMap::get@map.rs:724 < projects::flag_live@projects.rs:523
+  0.20% events::check@events.rs:501
+  0.20% BTreeMap::get@map.rs:724 < cortex::index@cortex.rs:1092 < cortex::live@cortex.rs:1101 < cortex::bonus@cortex.rs:1146
+  0.20% BTreeMap::get@map.rs:724 < GameState::amount@state.rs:899 < clamp::closure$1@economy.rs:623 < map_try_fold::closure$0@map.rs:95 < Iterator::try_fold@iterator.rs:2490 < clamp::closu@map.rs:121
+  0.20% impl$15::compare@cmp.rs:339 < impl$2::cmp@cmp.rs:40 < impl$0::cmp@traits.rs:22 < NodeRef::find_key_index@search.rs:235 < NodeRef::search_node@search.rs:209 < NodeRef::search_tree@search.rs:58 < BTreeMap::get@map.rs:724 < Content::project_position@content.rs:1449 < projects::completed_in_order@projects.rs:106
+  0.19% impl$15::compare@cmp.rs:339 < impl$2::cmp@cmp.rs:40 < impl$26::cmp@mod.rs:4311 < impl$84::cmp@string.rs:354 < NodeRef::find_key_index@search.rs:235 < NodeRef::search_node@search.rs:209 < NodeRef::search_tree@search.rs:58 < BTreeMap::entry@map.rs:1515 < economy::fold_flow_average@economy.rs:701
+  0.19% projects::fund_excess@projects.rs:374
+  0.19% BTreeMap::get@map.rs:724 < Content::earth_tech_any@content.rs:1469
+  0.16% BTreeMap::get@map.rs:724 < projects::completions@projects.rs:84 < achievements::completed_here@achievements.rs:254 < closure$0::closure$0@achievements.rs:269 < impl$171::any@macros.rs:327 < ship_classes::closure$0@achievements.rs:267 < to_usize::closure$0@filter.rs:138 < map_fold::closure$0@map.rs:88 < impl$171::fold@macros.rs:274 < impl$2::fold@map.rs:128 < impl$48::sum@accum.rs:52 < Iterator::sum@iterator.rs:3680 < impl$3::count@filter.rs:142 < achievements::ship_classes@achievements.rs:273
+  0.16% events::triggered@events.rs:43
+  0.16% impl$5::equal_same_length@cmp.rs:157 < impl$0::eq@cmp.rs:24 < impl$9::eq@cmp.rs:2453 < impl$1::eq@traits.rs:31 < impl$9::eq@cmp.rs:2453 < by_id::closure$1@content.rs:1205 < Option::filter@option.rs:1582 < content::by_id@content.rs:1205 < Content::earth_tech@content.rs:1460
+  0.16% BTreeMap::get@map.rs:724 < ideology::score@ideology.rs:208 < ideology::rank@ideology.rs:212
+  0.16% impl$15::compare@cmp.rs:339 < impl$2::cmp@cmp.rs:40 < impl$0::cmp@traits.rs:22 < NodeRef::find_key_index@search.rs:235 < NodeRef::search_node@search.rs:209 < NodeRef::search_tree@search.rs:58 < BTreeMap::get@map.rs:724 < BTreeMap::contains_key@map.rs:985 < BTreeSet::contains@set.rs:610 < modifiers::each_source@modifiers.rs:211 < modifiers::modifier_now@modifiers.rs:319
+  0.16% earth_tech::flag_held@earth_tech.rs:282
+  0.15% impl$15::compare@cmp.rs:339 < impl$2::cmp@cmp.rs:40 < impl$0::cmp@traits.rs:22 < NodeRef::find_key_index@search.rs:235 < NodeRef::search_node@search.rs:209 < NodeRef::search_tree@search.rs:58 < BTreeMap::get@map.rs:724 < BTreeMap::contains_key@map.rs:985 < reached::closure$0@earth_tech.rs:396 < Option::is_some_and@option.rs:662 < earth_tech::reached@earth_tech.rs:396 < earth_tech::held_modifiers_in@earth_tech.rs:605 < modifiers::each_source@modifiers.rs:215 < modifiers::modifier_now@modifiers.rs:319
+  0.15% economy::resolve_stage@economy.rs:502
+  0.14% impl$99::ne@string.rs:2761 < ship_funding::paid@ship_funding.rs:76 < ShipFunding::before@ship_funding.rs:120
+  0.14% note_unlocked::note@career.rs:261 < career::note_unlocked@career.rs:269
+  0.14% impl$5::equal_same_length@cmp.rs:157 < impl$0::eq@cmp.rs:24 < impl$9::eq@cmp.rs:2453 < impl$1::eq@traits.rs:31 < impl$9::eq@cmp.rs:2453 < get::closure$0@modifiers.rs:347 < impl$171::find@macros.rs:344 < Memo::get@modifiers.rs:347
+  0.14% impl$96::eq@string.rs:2745 < impl$9::eq@cmp.rs:2453 < closure$1::closure$0@modifiers.rs:293 < impl$171::find@macros.rs:344 < closure$1::closure$1@modifiers.rs:293 < Option::as_ref@option.rs:1165 < modifier::closure$1@modifiers.rs:293 < LocalKey::try_with@local.rs:463 < fx::Fx> > > > >@local.rs:427
+  0.14% impl$15::compare@cmp.rs:339 < impl$2::cmp@cmp.rs:40 < impl$26::cmp@mod.rs:4311 < impl$84::cmp@string.rs:354 < NodeRef::find_key_index@search.rs:235 < NodeRef::search_node@search.rs:209 < string::String>@search.rs:58
+  0.14% shown::closure$1@economy.rs:196 < impl$171::any@macros.rs:327 < economy::shown@economy.rs:196
+  0.14% earth_tech::picked@earth_tech.rs:402
+  0.14% impl$0::eq@partial_eq.rs:15 < impl$81::eq@string.rs:350 < advance::closure$0@earth_tech.rs:710 < impl$3::call_mut@function.rs:298 < impl$171::find@macros.rs:344 < impl$3::next@filter.rs:98 < earth_tech::advance@earth_tech.rs:710
+  0.14% impl$15::compare@cmp.rs:339 < impl$2::cmp@cmp.rs:40 < impl$26::cmp@mod.rs:4311 < impl$84::cmp@string.rs:354 < NodeRef::find_key_index@search.rs:235 < NodeRef::search_node@search.rs:209 < NodeRef::search_tree@search.rs:58 < BTreeMap::get@map.rs:724 < BTreeMap::contains_key@map.rs:985 < BTreeSet::contains@set.rs:610 < live_effects::closure$0@research.rs:204 < impl$3::call_mut@function.rs:298 < impl$171::find@macros.rs:344 < impl$3::next@filter.rs:98 < impl$2::next@map.rs:107 < impl$11::next@fuse.rs:403 < impl$3::next@fuse.rs:51 < impl$20::next@flatten.rs:526 < impl$3::next@flatten.rs:64 < shipments::load_amount@shipments.rs:154
+  0.12% impl$99::ne@string.rs:2761 < ship_funding::paid@ship_funding.rs:76 < ShipFunding::after@ship_funding.rs:141
+  0.12% impl$15::compare@cmp.rs:339 < impl$2::cmp@cmp.rs:40 < impl$0::cmp@traits.rs:22 < NodeRef::find_key_index@search.rs:235 < NodeRef::search_node@search.rs:209 < NodeRef::search_tree@search.rs:58 < BTreeMap::get@map.rs:724 < cortex::live_in@cortex.rs:1113 < cortex::live@cortex.rs:1101 < cortex::bonus@cortex.rs:1146
+  0.12% BTreeMap::get@map.rs:724 < economy::stored@economy.rs:274
+  0.12% events::triggered@events.rs:41
+  0.11% BTreeMap::get@map.rs:724 < BTreeMap::contains_key@map.rs:985 < reached::closure$0@earth_tech.rs:396 < Option::as_ref@option.rs:662 < earth_tech::reached@earth_tech.rs:396 < earth_tech::waiting@earth_tech.rs:408
+  0.11% cortex::reqs_met@cortex.rs:351 < cortex::opens@cortex.rs:346
+  0.11% economy::shown@economy.rs:197
+  0.11% BTreeMap::get@map.rs:724 < projects::drain@projects.rs:297
+  0.11% PartialOrd::lt@cmp.rs:1503 < impl$10::lt@cmp.rs:2472 < note::closure$0@career.rs:260 < Peekable::next_if@peekable.rs:289 < note_unlocked::note@career.rs:260 < career::note_unlocked@career.rs:274
+  0.11% BTreeMap::get@map.rs:724 < BTreeMap::contains_key@map.rs:985 < visibility::shows@visibility.rs:16
+  0.11% BTreeMap::get@map.rs:724 < base_cost::closure$0@projects.rs:159 < FnOnce::call_once@function.rs:250 < Option::and_then@option.rs:1067 < projects::base_cost@projects.rs:166 < projects::cost_after@projects.rs:173
+  0.11% BTreeMap::get@map.rs:724 < paid::closure$0@ship_funding.rs:81 < Option::and_then@option.rs:1544 < ship_funding::paid@ship_funding.rs:81 < ShipFunding::before@ship_funding.rs:120
+  0.11% BTreeMap::get@map.rs:724 < projects::completions@projects.rs:84
+  0.11% BTreeMap::get@map.rs:724 < BTreeMap::contains_key@map.rs:985 < BTreeSet::contains@set.rs:610 < career::flag_set@career.rs:211 < buildings::requirement_met@buildings.rs:15
+  0.11% BTreeMap::get@map.rs:724 < BTreeMap::contains_key@map.rs:985 < BTreeSet::contains@set.rs:610 < buildings::requirement_met@buildings.rs:14
+  0.10% BTreeMap::get@map.rs:724 < BTreeMap::contains_key@map.rs:985 < BTreeSet::contains@set.rs:610 < Content::event_gated@content.rs:1509
+== self (8054 samples)
+ 29.43% memchr
+  4.42% memmove
+  3.81% mi_malloc_aligned
+  3.43% hh_core::modifiers::modifier_now
+  1.61% hh_core::modules::career::note_unlocked
+  1.50% mi_free
+  1.29% hh_core::modules::economy::resolve_stage
+  1.18% hh_core::state::slot<hh_core::fx::Fx>
+  1.15% hh_core::modules::economy::fold_flow_average
+  1.04% hh_core::modules::economy::shown
+  0.93% hh_core::content::Content::resource
+  0.89% hh_core::state::GameState::track
+  0.84% hh_core::modules::boredom::cap_value
+  0.70% hh_core::modules::events::quest_open_or_done
+  0.68% alloc::string::impl$6::clone
+  0.66% hh_core::modules::projects::fund_excess
+  0.66% hh_core::modules::cortex::sources_in<hh_core::modifiers::each_source::closure_env$2<hh_core::modifiers::modifier_now::closure_env$0> >
+  0.65% hh_core::modules::earth_tech::held
+  0.60% hh_core::modules::ideology::passive_sources<hh_core::modifiers::each_source::closure_env$3<hh_core::modifiers::modifier_now::closure_env$0> >
+  0.58% hh_core::modules::earth_tech::rows_reached
+  0.57% hh_core::modules::economy::clamp
+  0.57% hh_core::modules::economy::base_changes
+  0.57% hh_core::content::Content::earth_tech
+  0.57% hh_core::modules::achievements::standing
+  0.57% hh_core::modules::events::holds
+  0.56% hh_core::modules::timeline::records_of
+  0.55% hh_sim::timelines::ship_funding::ShipFunding::after
+  0.53% core::ops::function::impls::impl$3::call_mut<tuple$<ref$<ref$<hh_core::battle::config::ShipType> > >,hh_core::modules::earth_tech::open_ships::closure_env$1>
+  0.50% hh_core::modules::achievements::check_some
+  0.47% hh_core::modules::economy::buildings::requirement_met
+  0.47% alloc::collections::btree::map::IntoIter::dying_next<alloc::string::String,hh_core::fx::Fx,alloc::alloc::Global>
+  0.46% hh_core::modules::cortex::bonus
+  0.45% hh_core::modules::events::check
+  0.43% hh_core::modules::projects::completed_in_order
+  0.43% memcpy
+  0.43% hh_core::modules::economy::stored
+  0.41% hh_core::modules::earth_tech::advance
+  0.38% hh_sim::timelines::ship_funding::ShipFunding::before
+  0.38% mi_free_block_local
+  0.38% hh_core::modules::projects::progress
+  0.36% core::iter::adapters::map::impl$2::fold<hh_core::view::cortex::NodeView,core::slice::iter::Iter<hh_core::content::cortex::CortexNode>,hh_core::view::cortex::build::closure_env$0,tuple$<>,core::iter::traits::iterator::Iterator::for_each::call::closure_env$0
+  0.36% mi_theap_realloc_aligned
+  0.36% hh_core::content::Content::project
+  0.36% hh_core::modules::demand::noise
+  0.35% alloc::collections::btree::map::BTreeMap::insert<alloc::string::String,hh_core::fx::Fx,alloc::alloc::Global>
+  0.35% hh_core::content::Content::act_of
+  0.35% hh_core::modules::programs::interpreter::note_day_net
+  0.35% hh_core::modules::boredom::building_relief_of
+  0.34% core::iter::adapters::map::impl$2::fold<hh_core::view::earth_tech::UpgradeView,core::slice::iter::Iter<ref$<hh_core::content::earth_tech::EarthTech> >,hh_core::view::earth_tech::build::closure$5::closure_env$3,tuple$<>,core::iter::traits::iterator::Iterato
+  0.34% hh_sim::timelines::achievements::AchievementRead::best
+  0.32% hh_core::modules::attention::produce
+  0.32% hh_core::modules::projects::completions
+  0.32% hh_core::modules::programs::interpreter::run
+  0.32% hh_core::modules::projects::cost_after
+  0.31% hh_core::modules::events::triggered
+  0.31% hh_core::modules::economy::kept_under
+  0.31% hh_core::content::Content::building
+  0.30% core::ops::function::FnOnce::call_once<hh_core::modifiers::VIEW_MEMO::constant$0::closure_env$0,tuple$<enum2$<core::option::Option<ref_mut$<enum2$<core::option::Option<core::cell::RefCell<enum2$<core::option::Option<hh_core::modifiers::Remembered> > > > > 
+  0.30% hh_core::modules::scouts::day
+  0.30% std::thread::local::LocalKey::with<core::cell::RefCell<enum2$<core::option::Option<hh_core::modifiers::Remembered> > >,hh_core::modifiers::modifier::closure_env$1,enum2$<core::option::Option<enum2$<core::option::Option<hh_core::fx::Fx> > > > >
+== inclusive (8054 samples)
+100.00% std::sys::backtrace::__rust_begin_short_backtrace<hhprof::main::closure_env$0,alloc::string::String>
+100.00% std::sys::thread::windows::impl$0::new::thread_start
+100.00% hh_sim::timelines::career_from
+100.00% BaseThreadInitThunk
+100.00% hh_sim::timelines::run
+100.00% hh_sim::run
+100.00% hh_sim::timelines::Read::play
+100.00% core::ops::function::FnOnce::call_once<std::thread::lifecycle::spawn_unchecked::closure_env$1<hhprof::main::closure_env$0,alloc::string::String>,tuple$<> >
+100.00% RtlUserThreadStart
+ 68.86% hh_sim::timelines::impl$1::tick
+ 61.50% hh_core::rules::Rules::tick
+ 54.66% hh_core::record::Session::advance
+ 29.43% memchr
+ 24.05% hh_core::view::build_for
+ 24.03% hh_core::rules::Rules::agent_view
+ 20.54% hh_sim::timelines::impl$1::before
+ 11.67% hh_core::modules::economy::resolve_stage
+  9.13% hh_core::modules::economy::resolve
+  8.77% hh_core::modifiers::modifier_now
+  8.70% hh_sim::agents::generalist::impl$1::act
+  8.53% hh_core::modules::economy::clamp
+  7.31% hh_core::modules::career::note_unlocked
+  6.30% hh_core::modules::programs::interpreter::run
+  5.74% hh_core::modules::timeline::tick
+  4.82% hh_core::modules::attention::produce
+  4.74% hh_core::modules::events::holds
+  4.51% mi_malloc_aligned
+  4.42% memmove
+  4.25% hh_core::modules::programs::interpreter::execute
+  3.65% hh_core::modules::events::check
+  3.56% hh_core::modules::scouts::day
+  3.29% hh_sim::timelines::achievements::AchievementRead::read
+  3.28% hh_core::modules::achievements::standing
+  3.18% hh_core::state::GameState::track
+  3.17% alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::BuildingView,core::iter::adapters::map::Map<core::iter::adapters::zip::Zip<core::slice::iter::Iter<hh_core::content::Building>,core::slice::iter::Iter<alloc::string::String> >,hh_core::vie
+  3.14% core::iter::adapters::map::impl$2::fold<hh_core::view::BuildingView,core::iter::adapters::zip::Zip<core::slice::iter::Iter<hh_core::content::Building>,core::slice::iter::Iter<alloc::string::String> >,hh_core::view::stock::buildings::closure_env$0,tuple$<>,
+  2.92% hh_core::state::slot<hh_core::fx::Fx>
+  2.68% hh_core::modules::achievements::check_some
+  2.67% hh_core::modules::achievements::check
+  2.67% hh_core::modules::economy::cap_in
+  2.67% alloc::string::impl$6::clone
+  2.64% hh_core::modules::projects::fund_excess
+  2.46% hh_core::modules::economy::fold_flow_average
+  2.38% alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::fx::Fx,core::iter::adapters::map::Map<core::slice::iter::Iter<alloc::string::String>,hh_core::modules::economy::clamp::closure_env$0> >
+  2.23% hh_core::state::impl$6::clone
+  2.20% hh_core::record::Session::apply
+  2.20% hh_sim::agents::Player::apply
+  2.19% hh_core::rules::Rules::apply
+  2.06% hh_core::state::GameState::produce
+  2.05% alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::projects::ProjectView,core::iter::adapters::map::Map<core::slice::iter::Iter<hh_core::content::Project>,hh_core::view::projects::projects::closure_env$0> >
+  2.04% core::iter::adapters::map::impl$2::fold<hh_core::view::projects::ProjectView,core::slice::iter::Iter<hh_core::content::Project>,hh_core::view::projects::projects::closure_env$0,tuple$<>,core::iter::traits::iterator::Iterator::for_each::call::closure_env$0<
+  2.02% hh_core::state::GameState::produce_unboosted
+  1.99% hh_core::modules::boredom::cap_value
+  1.97% hh_sim::timelines::player_fleet::Reads::before_arrival
+  1.97% mi_free
+  1.97% hh_sim::timelines::ship_funding::ShipFunding::before
+  1.90% hh_sim::timelines::ship_funding::ShipFunding::after
+  1.84% alloc::vec::spec_from_iter_nested::impl$0::from_iter<hh_core::view::ResearchView,core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::slice::iter::Iter<hh_core::content::Research>,hh_core::view::lab::research::closure_env$0>,hh_core::v
+  1.83% hh_core::view::earth_tech::build
+  1.81% hh_core::modules::boredom::grow
+  1.80% hh_core::modules::career::retire_as
+  1.76% core::iter::adapters::map::impl$2::next<hh_core::view::ResearchView,core::iter::adapters::filter::Filter<core::slice::iter::Iter<hh_core::content::Research>,hh_core::view::lab::research::closure_env$0>,hh_core::view::lab::research::closure_env$1>
+  1.76% hh_core::modules::timeline::on_retire
+  1.76% hh_core::modules::earth_tech::grow_passive
+  1.75% hh_core::modules::economy::shown
+  1.75% hh_sim::agents::generalist::Generalist::programs
+  1.75% alloc::vec::spec_from_iter_nested::impl$1::from_iter<tuple$<ref$<str$>,hh_core::fx::Fx>,core::iter::adapters::map::Map<alloc::collections::btree::map::Iter<alloc::string::String,hh_core::fx::Fx>,hh_core::modules::economy::resolve_stage::closure_env$0> >
+  1.74% hh_core::modifiers::Memo::get
+  1.65% core::iter::adapters::map::impl$2::fold<tuple$<ref$<str$>,hh_core::fx::Fx>,alloc::collections::btree::map::Iter<alloc::string::String,hh_core::fx::Fx>,hh_core::modules::economy::resolve_stage::closure_env$0,tuple$<>,core::iter::traits::iterator::Iterator::
+  1.63% core::iter::adapters::map::impl$2::fold<hh_core::view::earth_tech::TrackView,core::slice::iter::Iter<hh_core::content::earth_tech::EarthTechTrack>,hh_core::view::earth_tech::build::closure_env$5,tuple$<>,core::iter::traits::iterator::Iterator::for_each::ca
+  1.63% alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::earth_tech::TrackView,core::iter::adapters::map::Map<core::slice::iter::Iter<hh_core::content::earth_tech::EarthTechTrack>,hh_core::view::earth_tech::build::closure_env$5> >
+  1.63% hh_core::modules::demand::compute
+  1.61% hh_core::view::cortex::build
+  1.59% hh_core::modules::earth_tech::held
+  1.54% hh_core::content::Content::resource
+  1.51% alloc::raw_vec::RawVecInner::finish_grow<alloc::alloc::Global>
+  1.44% alloc::vec::spec_from_iter_nested::impl$0::from_iter<alloc::string::String,core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::slice::iter::Iter<hh_core::battle::config::ShipType>,hh_core::modules::earth_tech::open_ships::closure_env$
+  1.43% hh_core::modules::scouts::production::points_per_year
+  1.38% hh_core::modules::projects::drain
+  1.35% hh_core::modules::earth_tech::picked
+  1.34% hh_core::modules::programs::interpreter::flows
+  1.34% hh_core::modules::economy::resource_factor_in
+  1.30% hh_core::modules::earth_tech::gain_mult
+  1.30% hh_core::modules::events::quest_open_or_done
+  1.29% hh_core::modules::demand::update
+  1.24% hh_sim::timelines::impl$1::acted
+  1.23% alloc::fmt::format::format_inner
+  1.19% hh_core::modules::economy::base_changes
+  1.19% hh_core::modules::programs::interpreter::note_day_net
+  1.19% hh_core::modules::events::fire_one_offs
+  1.18% alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::CommandView,core::iter::adapters::map::Map<core::slice::iter::Iter<hh_core::content::Command>,hh_core::view::commands::commands::closure_env$0> >
+  1.17% core::ptr::drop_glue<hh_core::state::GameState>
+  1.15% core::iter::adapters::map::impl$2::fold<hh_core::view::CommandView,core::slice::iter::Iter<hh_core::content::Command>,hh_core::view::commands::commands::closure_env$0,tuple$<>,core::iter::traits::iterator::Iterator::for_each::call::closure_env$0<hh_core::v
+  1.13% hh_core::modules::boredom::cap
+  1.13% hh_core::content::Content::earth_tech
+  1.12% alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::earth_tech::UpgradeView,core::iter::adapters::map::Map<core::slice::iter::Iter<ref$<hh_core::content::earth_tech::EarthTech> >,hh_core::view::earth_tech::build::closure$5::closure_env$3> >
+  1.12% core::iter::adapters::map::impl$2::fold<hh_core::view::earth_tech::UpgradeView,core::slice::iter::Iter<ref$<hh_core::content::earth_tech::EarthTech> >,hh_core::view::earth_tech::build::closure$5::closure_env$3,tuple$<>,core::iter::traits::iterator::Iterato
+  1.11% hh_sim::agents::Player::watch_view
+  1.08% alloc::collections::btree::map::impl$2::clone::clone_subtree<alloc::string::String,i64,alloc::alloc::Global>
+  1.08% hh_core::modules::earth_tech::send
+  1.07% hh_core::modules::ideology::passive_sources<hh_core::modifiers::each_source::closure_env$3<hh_core::modifiers::modifier_now::closure_env$0> >
+  1.06% hh_core::modules::projects::completed_in_order
+  1.04% hh_core::modules::earth_tech::open_ships
+  1.03% core::fmt::write
+  1.03% hh_core::modules::earth_tech::rows_reached
+  0.99% hh_core::modules::cortex::day
+  0.98% core::ops::function::impls::impl$3::call_mut<tuple$<ref$<ref$<hh_core::battle::config::ShipType> > >,hh_core::modules::earth_tech::open_ships::closure_env$1>
+  0.98% hh_core::modules::cortex::sources_in<hh_core::modifiers::each_source::closure_env$2<hh_core::modifiers::modifier_now::closure_env$0> >
+  0.91% hh_core::modules::economy::buildings::requirement_met
+  0.91% alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::cortex::NodeView,core::iter::adapters::map::Map<core::slice::iter::Iter<hh_core::content::cortex::CortexNode>,hh_core::view::cortex::build::closure_env$0> >
+  0.91% core::iter::adapters::map::impl$2::fold<hh_core::view::cortex::NodeView,core::slice::iter::Iter<hh_core::content::cortex::CortexNode>,hh_core::view::cortex::build::closure_env$0,tuple$<>,core::iter::traits::iterator::Iterator::for_each::call::closure_env$0
+  0.89% hh_core::modules::projects::cost_after
+  0.88% hh_core::modules::earth_tech::advance
+  0.88% hh_core::modules::achievements::ship_classes
+  0.86% core::iter::adapters::map::impl$2::fold<hh_core::view::ResourceView,core::slice::iter::Iter<hh_core::content::Resource>,hh_core::view::stock::resources::closure_env$0,tuple$<>,core::iter::traits::iterator::Iterator::for_each::call::closure_env$0<hh_core::v
+  0.86% alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::ResourceView,core::iter::adapters::map::Map<core::slice::iter::Iter<hh_core::content::Resource>,hh_core::view::stock::resources::closure_env$0> >
+  0.82% hh_core::content::Content::project
+  0.82% hh_sim::timelines::achievements::AchievementRead::best
+  0.79% hh_core::modules::cortex::bonus
+  0.78% hh_core::modules::economy::stored
+  0.77% hh_core::modules::boredom::rate
+  0.77% alloc::collections::btree::map::BTreeMap::insert<alloc::string::String,hh_core::state::Flow,alloc::alloc::Global>
+  0.76% alloc::vec::spec_from_iter_nested::impl$1::from_iter<tuple$<ref$<str$>,hh_core::fx::Fx>,core::iter::adapters::map::Map<alloc::collections::btree::map::Iter<alloc::string::String,hh_core::fx::Fx>,hh_core::modules::economy::resolve_stage::closure_env$1> >
+  0.74% core::ptr::drop_glue<hh_core::view::View>
+  0.74% hh_core::modules::economy::buildings::land_owned
+  0.74% hh_core::modules::projects::progress
+  0.73% std::thread::local::LocalKey::with<core::cell::RefCell<enum2$<core::option::Option<hh_core::modifiers::Remembered> > >,hh_core::modifiers::modifier::closure_env$1,enum2$<core::option::Option<enum2$<core::option::Option<hh_core::fx::Fx> > > > >
+  0.73% hh_core::modules::timeline::records_of
+  0.73% core::ptr::drop_glue<hh_core::state::Today>
+  0.73% alloc::raw_vec::impl$7::reserve::do_reserve_and_handle<alloc::alloc::Global>
+  0.71% mi_theap_malloc_zero_aligned_at_generic
+  0.71% hh_core::modules::economy::buildings::price
+  0.70% alloc::collections::btree::map::BTreeMap::insert<alloc::string::String,hh_core::fx::Fx,alloc::alloc::Global>
+  0.70% hh_core::modules::economy::kept_under
+  0.68% alloc::collections::btree::map::impl$88::from_iter<alloc::string::String,hh_core::fx::Fx,core::iter::adapters::map::Map<alloc::collections::btree::map::Keys<alloc::string::String,hh_core::fx::Fx>,hh_core::modules::projects::costs::closure_env$0> >
+  0.67% hh_core::modules::economy::buildings::unlocked
+  0.66% hh_core::content::Content::building
+  0.66% hh_core::modules::attention::atlas::day
+  0.66% hh_core::modules::scouts::intel_after_day
+  0.66% mi_theap_realloc_aligned
+  0.65% hh_core::modules::boredom::near_cap
+  0.65% hh_core::modules::boredom::building_relief_of
+  0.65% alloc::collections::btree::map::impl$2::clone::clone_subtree<alloc::string::String,alloc::collections::btree::set_val::SetValZST,alloc::alloc::Global>
+  0.65% hh_core::modules::projects::completed
+  0.65% hh_core::modules::scouts::concern_per_day
+  0.63% hh_core::modules::events::triggered
+  0.63% hh_sim::agents::generalist::view::unit_price
+  0.63% core::iter::adapters::map::impl$2::fold<tuple$<ref$<str$>,hh_core::fx::Fx>,alloc::collections::btree::map::Iter<alloc::string::String,hh_core::fx::Fx>,hh_core::modules::economy::resolve_stage::closure_env$1,tuple$<>,core::iter::traits::iterator::Iterator::
+  0.63% hh_core::modules::achievements::row_paid
+  0.61% hh_sim::agents::generalist::view::flows
+== edges caller -> callee
+100.00% hh_sim::run -> hh_sim::timelines::run
+100.00% hh_sim::timelines::Read::play -> hh_sim::timelines::career_from
+100.00% hh_sim::timelines::run -> hh_sim::timelines::Read::play
+ 68.86% hh_sim::timelines::career_from -> hh_sim::timelines::impl$1::tick
+ 54.66% hh_core::record::Session::advance -> hh_core::rules::Rules::tick
+ 54.66% hh_sim::timelines::impl$1::tick -> hh_core::record::Session::advance
+ 24.03% hh_core::rules::Rules::agent_view -> hh_core::view::build_for
+ 20.54% hh_sim::timelines::career_from -> hh_sim::timelines::impl$1::before
+ 19.89% hh_sim::timelines::impl$1::before -> hh_core::rules::Rules::agent_view
+  9.13% hh_core::rules::Rules::tick -> hh_core::modules::economy::resolve
+  8.93% hh_core::modules::economy::resolve -> hh_core::modules::economy::resolve_stage
+  8.70% hh_sim::timelines::career_from -> hh_sim::agents::generalist::impl$1::act
+  8.53% hh_core::rules::Rules::tick -> hh_core::modules::economy::clamp
+  7.31% hh_core::rules::Rules::tick -> hh_core::modules::career::note_unlocked
+  6.84% hh_core::view::build_for -> hh_core::rules::Rules::tick
+  6.30% hh_core::rules::Rules::tick -> hh_core::modules::programs::interpreter::run
+  5.74% hh_core::rules::Rules::tick -> hh_core::modules::timeline::tick
+  4.25% hh_core::modules::programs::interpreter::run -> hh_core::modules::programs::interpreter::execute
+  3.61% hh_core::rules::Rules::tick -> hh_core::modules::events::check
+  3.29% hh_sim::timelines::impl$1::tick -> hh_sim::timelines::achievements::AchievementRead::read
+  3.17% hh_core::view::build_for -> alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::BuildingView,core::iter::adapters::map::Map<core::iter::adapters::zip::Zip<core::slice::iter::Iter<hh_core::content::Building>,core::slice::iter::Iter<alloc::string::String> >,hh_core::vie
+  3.14% alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::BuildingView,core::iter::adapters::map::Map<core::iter::adapters::zip::Zip<core::slice::iter::Iter<hh_core::content::Building>,core::slice::iter::Iter<alloc::string::String> >,hh_core::vie -> core::iter::adapters::map::impl$2::fold<hh_core::view::BuildingView,core::iter::adapters::zip::Zip<core::slice::iter::Iter<hh_core::content::Building>,core::slice::iter::Iter<alloc::string::String> >,hh_core::view::stock::buildings::closure_env$0,tuple$<>,
+  2.82% hh_core::modifiers::modifier_now -> memchr
+  2.77% hh_sim::agents::generalist::impl$1::act -> hh_core::rules::Rules::agent_view
+  2.74% hh_core::rules::Rules::tick -> hh_core::modules::economy::resolve_stage
+  2.67% hh_core::rules::Rules::tick -> hh_core::modules::achievements::check
+  2.67% hh_core::modules::achievements::check -> hh_core::modules::achievements::check_some
+  2.64% hh_core::modules::economy::clamp -> hh_core::modules::projects::fund_excess
+  2.62% hh_core::modules::economy::resolve_stage -> hh_core::modules::attention::produce
+  2.57% hh_core::modules::timeline::tick -> hh_core::modules::scouts::day
+  2.50% hh_core::modules::events::holds -> hh_core::modules::events::holds
+  2.46% hh_core::rules::Rules::tick -> hh_core::modules::economy::fold_flow_average
+  2.38% hh_core::modules::economy::clamp -> alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::fx::Fx,core::iter::adapters::map::Map<core::slice::iter::Iter<alloc::string::String>,hh_core::modules::economy::clamp::closure_env$0> >
+  2.20% hh_sim::agents::Player::apply -> hh_core::record::Session::apply
+  2.19% hh_core::record::Session::apply -> hh_core::rules::Rules::apply
+  2.06% hh_core::modules::attention::produce -> hh_core::state::GameState::produce
+  2.05% hh_core::view::build_for -> alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::projects::ProjectView,core::iter::adapters::map::Map<core::slice::iter::Iter<hh_core::content::Project>,hh_core::view::projects::projects::closure_env$0> >
+  2.04% alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::projects::ProjectView,core::iter::adapters::map::Map<core::slice::iter::Iter<hh_core::content::Project>,hh_core::view::projects::projects::closure_env$0> > -> core::iter::adapters::map::impl$2::fold<hh_core::view::projects::ProjectView,core::slice::iter::Iter<hh_core::content::Project>,hh_core::view::projects::projects::closure_env$0,tuple$<>,core::iter::traits::iterator::Iterator::for_each::call::closure_env$0<
+  2.02% hh_core::state::GameState::produce -> hh_core::state::GameState::produce_unboosted
+  1.97% hh_sim::timelines::impl$1::tick -> hh_sim::timelines::player_fleet::Reads::before_arrival
+  1.97% hh_sim::timelines::impl$1::tick -> hh_sim::timelines::ship_funding::ShipFunding::before
+  1.90% hh_sim::timelines::impl$1::tick -> hh_sim::timelines::ship_funding::ShipFunding::after
+  1.84% hh_core::view::build_for -> alloc::vec::spec_from_iter_nested::impl$0::from_iter<hh_core::view::ResearchView,core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::slice::iter::Iter<hh_core::content::Research>,hh_core::view::lab::research::closure_env$0>,hh_core::v
+  1.83% hh_core::view::build_for -> hh_core::view::earth_tech::build
+  1.81% hh_core::rules::Rules::tick -> hh_core::modules::boredom::grow
+  1.80% hh_core::rules::Rules::tick -> hh_core::modules::career::retire_as
+  1.76% hh_core::modules::career::retire_as -> hh_core::modules::timeline::on_retire
+  1.76% alloc::vec::spec_from_iter_nested::impl$0::from_iter<hh_core::view::ResearchView,core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::slice::iter::Iter<hh_core::content::Research>,hh_core::view::lab::research::closure_env$0>,hh_core::v -> core::iter::adapters::map::impl$2::next<hh_core::view::ResearchView,core::iter::adapters::filter::Filter<core::slice::iter::Iter<hh_core::content::Research>,hh_core::view::lab::research::closure_env$0>,hh_core::view::lab::research::closure_env$1>
+  1.75% hh_sim::agents::generalist::impl$1::act -> hh_sim::agents::generalist::Generalist::programs
+  1.75% hh_core::modules::economy::resolve_stage -> alloc::vec::spec_from_iter_nested::impl$1::from_iter<tuple$<ref$<str$>,hh_core::fx::Fx>,core::iter::adapters::map::Map<alloc::collections::btree::map::Iter<alloc::string::String,hh_core::fx::Fx>,hh_core::modules::economy::resolve_stage::closure_env$0> >
+  1.74% hh_core::modules::achievements::check_some -> hh_core::modules::achievements::standing
+  1.73% alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::fx::Fx,core::iter::adapters::map::Map<core::slice::iter::Iter<alloc::string::String>,hh_core::modules::economy::clamp::closure_env$0> > -> hh_core::modules::economy::cap_in
+  1.65% alloc::vec::spec_from_iter_nested::impl$1::from_iter<tuple$<ref$<str$>,hh_core::fx::Fx>,core::iter::adapters::map::Map<alloc::collections::btree::map::Iter<alloc::string::String,hh_core::fx::Fx>,hh_core::modules::economy::resolve_stage::closure_env$0> > -> core::iter::adapters::map::impl$2::fold<tuple$<ref$<str$>,hh_core::fx::Fx>,alloc::collections::btree::map::Iter<alloc::string::String,hh_core::fx::Fx>,hh_core::modules::economy::resolve_stage::closure_env$0,tuple$<>,core::iter::traits::iterator::Iterator::
+  1.63% hh_core::view::earth_tech::build -> alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::earth_tech::TrackView,core::iter::adapters::map::Map<core::slice::iter::Iter<hh_core::content::earth_tech::EarthTechTrack>,hh_core::view::earth_tech::build::closure_env$5> >
+  1.63% alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::earth_tech::TrackView,core::iter::adapters::map::Map<core::slice::iter::Iter<hh_core::content::earth_tech::EarthTechTrack>,hh_core::view::earth_tech::build::closure_env$5> > -> core::iter::adapters::map::impl$2::fold<hh_core::view::earth_tech::TrackView,core::slice::iter::Iter<hh_core::content::earth_tech::EarthTechTrack>,hh_core::view::earth_tech::build::closure_env$5,tuple$<>,core::iter::traits::iterator::Iterator::for_each::ca
+  1.63% hh_core::rules::Rules::tick -> hh_core::modules::demand::compute
+  1.61% hh_core::view::build_for -> hh_core::view::cortex::build
+  1.59% hh_core::modules::career::note_unlocked -> memchr
+  1.54% hh_sim::timelines::achievements::AchievementRead::read -> hh_core::modules::achievements::standing
+  1.45% hh_core::modules::timeline::tick -> hh_core::modules::earth_tech::grow_passive
+  1.40% hh_core::modules::programs::interpreter::execute -> hh_core::modules::attention::produce
+  1.39% hh_core::modules::career::note_unlocked -> hh_core::modules::economy::shown
+  1.38% hh_core::rules::Rules::tick -> hh_core::modules::projects::drain
+  1.34% core::iter::adapters::map::impl$2::fold<tuple$<ref$<str$>,hh_core::fx::Fx>,alloc::collections::btree::map::Iter<alloc::string::String,hh_core::fx::Fx>,hh_core::modules::economy::resolve_stage::closure_env$0,tuple$<>,core::iter::traits::iterator::Iterator:: -> hh_core::modules::economy::resource_factor_in
+  1.32% hh_core::modules::scouts::production::points_per_year -> hh_core::modifiers::modifier_now
+  1.29% hh_core::rules::Rules::tick -> hh_core::modules::demand::update
+  1.24% hh_core::modules::career::note_unlocked -> hh_core::modules::events::holds
+  1.24% hh_core::rules::Rules::apply -> hh_core::state::impl$6::clone
+  1.24% hh_sim::timelines::career_from -> hh_sim::timelines::impl$1::acted
+  1.23% hh_sim::timelines::impl$1::tick -> hh_core::modules::earth_tech::picked
+  1.20% hh_core::modules::events::holds -> hh_core::modules::events::quest_open_or_done
+  1.19% hh_core::modules::events::check -> hh_core::modules::events::fire_one_offs
+  1.19% hh_core::modules::economy::resolve_stage -> hh_core::modules::economy::base_changes
+  1.18% hh_core::view::build_for -> alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::CommandView,core::iter::adapters::map::Map<core::slice::iter::Iter<hh_core::content::Command>,hh_core::view::commands::commands::closure_env$0> >
+  1.18% hh_core::rules::Rules::tick -> hh_core::modules::programs::interpreter::note_day_net
+  1.15% hh_core::modules::earth_tech::gain_mult -> hh_core::modifiers::modifier_now
+  1.15% hh_sim::agents::generalist::impl$1::act -> hh_sim::agents::Player::apply
+  1.15% alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::CommandView,core::iter::adapters::map::Map<core::slice::iter::Iter<hh_core::content::Command>,hh_core::view::commands::commands::closure_env$0> > -> core::iter::adapters::map::impl$2::fold<hh_core::view::CommandView,core::slice::iter::Iter<hh_core::content::Command>,hh_core::view::commands::commands::closure_env$0,tuple$<>,core::iter::traits::iterator::Iterator::for_each::call::closure_env$0<hh_core::v
+  1.13% hh_core::state::GameState::produce_unboosted -> hh_core::state::slot<hh_core::fx::Fx>
+  1.12% hh_core::state::slot<hh_core::fx::Fx> -> memchr
+  1.12% core::iter::adapters::map::impl$2::fold<hh_core::view::earth_tech::TrackView,core::slice::iter::Iter<hh_core::content::earth_tech::EarthTechTrack>,hh_core::view::earth_tech::build::closure_env$5,tuple$<>,core::iter::traits::iterator::Iterator::for_each::ca -> alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::earth_tech::UpgradeView,core::iter::adapters::map::Map<core::slice::iter::Iter<ref$<hh_core::content::earth_tech::EarthTech> >,hh_core::view::earth_tech::build::closure$5::closure_env$3> >
+  1.12% alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::earth_tech::UpgradeView,core::iter::adapters::map::Map<core::slice::iter::Iter<ref$<hh_core::content::earth_tech::EarthTech> >,hh_core::view::earth_tech::build::closure$5::closure_env$3> > -> core::iter::adapters::map::impl$2::fold<hh_core::view::earth_tech::UpgradeView,core::slice::iter::Iter<ref$<hh_core::content::earth_tech::EarthTech> >,hh_core::view::earth_tech::build::closure$5::closure_env$3,tuple$<>,core::iter::traits::iterator::Iterato
+  1.11% hh_sim::timelines::impl$1::acted -> hh_sim::agents::Player::watch_view
+  1.11% hh_sim::agents::Player::watch_view -> hh_core::rules::Rules::agent_view
+  1.08% hh_core::modules::earth_tech::picked -> hh_core::content::Content::earth_tech
+  1.08% hh_core::modules::timeline::tick -> hh_core::modules::earth_tech::send
+  1.07% hh_sim::timelines::impl$1::tick -> hh_core::modules::earth_tech::held
+  1.07% hh_core::modifiers::modifier_now -> hh_core::modules::ideology::passive_sources<hh_core::modifiers::each_source::closure_env$3<hh_core::modifiers::modifier_now::closure_env$0> >
+  1.04% hh_core::modules::earth_tech::open_ships -> alloc::vec::spec_from_iter_nested::impl$0::from_iter<alloc::string::String,core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::slice::iter::Iter<hh_core::battle::config::ShipType>,hh_core::modules::earth_tech::open_ships::closure_env$
+  1.04% hh_core::modifiers::Memo::get -> hh_core::modifiers::modifier_now
+  1.04% hh_core::modules::events::holds -> hh_core::modules::earth_tech::open_ships
+  1.01% hh_core::modules::boredom::cap -> hh_core::modules::boredom::cap_value
+  0.99% hh_core::rules::Rules::tick -> hh_core::modules::cortex::day
+  0.99% hh_core::modules::timeline::on_retire -> hh_core::modules::scouts::day
+  0.99% hh_core::view::build_for -> hh_core::state::impl$6::clone
+  0.99% hh_core::modules::earth_tech::grow_passive -> hh_core::modules::earth_tech::gain_mult
+  0.98% hh_core::modifiers::modifier_now -> hh_core::modules::cortex::sources_in<hh_core::modifiers::each_source::closure_env$2<hh_core::modifiers::modifier_now::closure_env$0> >
+  0.98% alloc::vec::spec_from_iter_nested::impl$0::from_iter<alloc::string::String,core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::slice::iter::Iter<hh_core::battle::config::ShipType>,hh_core::modules::earth_tech::open_ships::closure_env$ -> core::ops::function::impls::impl$3::call_mut<tuple$<ref$<ref$<hh_core::battle::config::ShipType> > >,hh_core::modules::earth_tech::open_ships::closure_env$1>
+  0.97% hh_core::modules::economy::resolve_stage -> hh_core::state::GameState::track
+  0.96% hh_core::modules::achievements::standing -> hh_core::modules::earth_tech::rows_reached
+  0.94% hh_core::modules::scouts::day -> hh_core::modules::scouts::production::points_per_year
+  0.91% hh_core::view::cortex::build -> alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::cortex::NodeView,core::iter::adapters::map::Map<core::slice::iter::Iter<hh_core::content::cortex::CortexNode>,hh_core::view::cortex::build::closure_env$0> >
+  0.91% alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::cortex::NodeView,core::iter::adapters::map::Map<core::slice::iter::Iter<hh_core::content::cortex::CortexNode>,hh_core::view::cortex::build::closure_env$0> > -> core::iter::adapters::map::impl$2::fold<hh_core::view::cortex::NodeView,core::slice::iter::Iter<hh_core::content::cortex::CortexNode>,hh_core::view::cortex::build::closure_env$0,tuple$<>,core::iter::traits::iterator::Iterator::for_each::call::closure_env$0
+  0.88% hh_core::modules::programs::interpreter::execute -> hh_core::modules::programs::interpreter::flows
+  0.87% hh_core::modules::economy::cap_in -> hh_core::content::Content::resource
+  0.86% alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::ResourceView,core::iter::adapters::map::Map<core::slice::iter::Iter<hh_core::content::Resource>,hh_core::view::stock::resources::closure_env$0> > -> core::iter::adapters::map::impl$2::fold<hh_core::view::ResourceView,core::slice::iter::Iter<hh_core::content::Resource>,hh_core::view::stock::resources::closure_env$0,tuple$<>,core::iter::traits::iterator::Iterator::for_each::call::closure_env$0<hh_core::v
+  0.86% hh_core::view::build_for -> alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::ResourceView,core::iter::adapters::map::Map<core::slice::iter::Iter<hh_core::content::Resource>,hh_core::view::stock::resources::closure_env$0> >
+  0.84% hh_core::modules::economy::resource_factor_in -> hh_core::modifiers::Memo::get
+  0.84% hh_core::state::GameState::produce_unboosted -> hh_core::state::GameState::track
+  0.84% hh_core::modules::events::fire_one_offs -> hh_core::modules::events::holds
+  0.83% hh_core::modules::attention::produce -> hh_core::modifiers::modifier_now
+  0.82% hh_sim::timelines::achievements::AchievementRead::read -> hh_sim::timelines::achievements::AchievementRead::best
+  0.82% hh_core::modules::economy::fold_flow_average -> memchr
+  0.77% hh_core::state::GameState::track -> alloc::collections::btree::map::BTreeMap::insert<alloc::string::String,hh_core::state::Flow,alloc::alloc::Global>
+  0.77% hh_core::modules::cortex::day -> hh_core::modules::attention::produce
+  0.76% hh_core::state::GameState::track -> memchr
+  0.76% hh_core::modules::economy::resolve_stage -> alloc::vec::spec_from_iter_nested::impl$1::from_iter<tuple$<ref$<str$>,hh_core::fx::Fx>,core::iter::adapters::map::Map<alloc::collections::btree::map::Iter<alloc::string::String,hh_core::fx::Fx>,hh_core::modules::economy::resolve_stage::closure_env$1> >
+  0.71% hh_core::modules::boredom::grow -> hh_core::modules::boredom::rate
+  0.68% core::iter::adapters::map::impl$2::fold<hh_core::view::BuildingView,core::iter::adapters::zip::Zip<core::slice::iter::Iter<hh_core::content::Building>,core::slice::iter::Iter<alloc::string::String> >,hh_core::view::stock::buildings::closure_env$0,tuple$<>, -> hh_core::modules::economy::buildings::price
+  0.68% hh_core::modules::economy::resolve_stage -> memchr
+  0.68% core::iter::adapters::map::impl$2::fold<hh_core::view::projects::ProjectView,core::slice::iter::Iter<hh_core::content::Project>,hh_core::view::projects::projects::closure_env$0,tuple$<>,core::iter::traits::iterator::Iterator::for_each::call::closure_env$0< -> alloc::collections::btree::map::impl$88::from_iter<alloc::string::String,hh_core::fx::Fx,core::iter::adapters::map::Map<alloc::collections::btree::map::Keys<alloc::string::String,hh_core::fx::Fx>,hh_core::modules::projects::costs::closure_env$0> >
+  0.67% hh_core::modules::economy::cap_in -> hh_core::modules::boredom::cap
+  0.66% hh_core::modules::demand::update -> hh_core::modules::attention::atlas::day
+  0.66% hh_core::modules::economy::shown -> memchr
+  0.66% hh_core::modules::economy::clamp -> memchr
+  0.66% hh_core::modules::scouts::day -> hh_core::modules::scouts::intel_after_day
+  0.65% hh_core::state::impl$6::clone -> alloc::collections::btree::map::impl$2::clone::clone_subtree<alloc::string::String,alloc::collections::btree::set_val::SetValZST,alloc::alloc::Global>
+  0.65% hh_core::modules::boredom::cap_value -> memchr
+  0.65% hh_core::modules::boredom::grow -> hh_core::modules::boredom::building_relief_of
+  0.65% hh_core::modules::scouts::day -> hh_core::modules::scouts::concern_per_day
+  0.63% hh_core::rules::Rules::apply -> core::ptr::drop_glue<hh_core::state::GameState>
+  0.63% hh_core::modules::economy::resolve_stage -> hh_core::state::slot<hh_core::fx::Fx>
+  0.63% alloc::vec::spec_from_iter_nested::impl$1::from_iter<tuple$<ref$<str$>,hh_core::fx::Fx>,core::iter::adapters::map::Map<alloc::collections::btree::map::Iter<alloc::string::String,hh_core::fx::Fx>,hh_core::modules::economy::resolve_stage::closure_env$1> > -> core::iter::adapters::map::impl$2::fold<tuple$<ref$<str$>,hh_core::fx::Fx>,alloc::collections::btree::map::Iter<alloc::string::String,hh_core::fx::Fx>,hh_core::modules::economy::resolve_stage::closure_env$1,tuple$<>,core::iter::traits::iterator::Iterator::
+  0.62% hh_core::modules::earth_tech::send -> hh_core::modules::earth_tech::advance
+  0.61% hh_core::modules::events::holds -> hh_core::modules::boredom::near_cap
+  0.60% hh_sim::timelines::impl$1::before -> alloc::collections::btree::map::impl$88::from_iter<alloc::string::String,tuple$<u32,hh_core::fx::Fx,hh_core::fx::Fx>,core::iter::adapters::map::Map<core::slice::iter::Iter<hh_core::view::BuildingView>,hh_sim::timelines::impl$1::before::closure_env$0> >
+  0.60% hh_core::modules::demand::compute -> hh_core::modules::demand::noise
+  0.60% core::iter::adapters::map::impl$2::fold<hh_core::view::projects::ProjectView,core::slice::iter::Iter<hh_core::content::Project>,hh_core::view::projects::projects::closure_env$0,tuple$<>,core::iter::traits::iterator::Iterator::for_each::call::closure_env$0< -> hh_core::modules::events::holds
+  0.60% hh_core::modules::projects::fund_excess -> hh_core::modules::events::holds
+  0.58% hh_core::rules::Rules::tick -> hh_core::modules::boredom::at_cap
+  0.58% hh_core::rules::Rules::tick -> core::ptr::drop_glue<hh_core::state::Today>
+  0.58% core::ptr::drop_glue<hh_core::state::GameState> -> core::ptr::drop_glue<hh_core::state::Run>
+  0.58% hh_core::modules::career::note_unlocked -> hh_core::modules::research::visible
+  0.57% hh_core::modules::programs::interpreter::run -> alloc::fmt::format::format_inner
+  0.57% hh_core::modules::economy::clamp -> alloc::vec::spec_from_iter::impl$0::from_iter<tuple$<alloc::string::String,hh_core::fx::Fx>,core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::iter::adapters::map::Map<core::iter::adapters::zip::Zip<core::slice::iter::Iter<alloc::str
+  0.57% core::ptr::drop_glue<hh_core::state::GameState> -> core::ptr::drop_glue<hh_core::state::Career>
+  0.56% hh_core::modules::attention::produce -> hh_core::modules::earth_tech::funnel
+  0.56% hh_sim::agents::Player::put_program -> hh_sim::agents::Player::apply
+  0.56% hh_core::modules::boredom::rate -> hh_core::modules::boredom::multiplier
+  0.56% hh_core::modules::projects::unlocked -> hh_core::modules::events::holds
+  0.56% hh_sim::agents::generalist::Generalist::programs -> hh_sim::agents::Player::put_program
+  0.56% hh_core::modules::economy::buildings::land_owned -> hh_core::content::Content::building
+  0.55% hh_core::content::Content::resource -> memchr
+  0.55% hh_core::modules::earth_tech::grow_projects -> hh_core::modules::earth_tech::project_per_day
+  0.55% hh_sim::timelines::impl$1::tick -> hh_sim::timelines::market::Tracker::day
+  0.55% alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::fx::Fx,core::iter::adapters::map::Map<core::slice::iter::Iter<alloc::string::String>,hh_core::modules::economy::clamp::closure_env$0> > -> hh_core::modules::economy::kept_under
+  0.53% hh_sim::timelines::career_from -> core::ptr::drop_glue<hh_sim::agents::Player>
+  0.53% alloc::vec::spec_from_iter::impl$0::from_iter<tuple$<alloc::string::String,hh_core::fx::Fx>,core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::iter::adapters::map::Map<core::iter::adapters::zip::Zip<core::slice::iter::Iter<alloc::str -> core::iter::adapters::map::impl$2::try_fold<tuple$<ref$<alloc::string::String>,hh_core::fx::Fx>,core::iter::adapters::zip::Zip<core::slice::iter::Iter<alloc::string::String>,core::slice::iter::Iter<hh_core::fx::Fx> >,hh_core::modules::economy::clamp::closu
+  0.53% hh_core::modules::boredom::near_cap -> hh_core::modules::boredom::cap_value
+  0.53% hh_core::view::build_for -> core::ptr::drop_glue<hh_core::state::GameState>
+  0.53% core::ptr::drop_glue<hh_sim::agents::Player> -> core::ptr::drop_glue<hh_core::view::View>
+  0.52% hh_core::content::Content::earth_tech -> memchr
+  0.52% hh_core::modules::events::check -> hh_core::modules::events::holds
+  0.52% hh_core::modules::economy::resolve_stage -> hh_core::modifiers::modifier_now
+  0.52% hh_sim::timelines::ship_funding::ShipFunding::before -> hh_core::modules::projects::unlocked
+  0.51% alloc::collections::btree::map::impl$88::from_iter<alloc::string::String,hh_core::fx::Fx,core::iter::adapters::map::Map<alloc::collections::btree::map::Keys<alloc::string::String,hh_core::fx::Fx>,hh_core::modules::projects::costs::closure_env$0> > -> alloc::vec::spec_from_iter::impl$0::from_iter<tuple$<alloc::string::String,hh_core::fx::Fx>,core::iter::adapters::map::Map<alloc::collections::btree::map::Keys<alloc::string::String,hh_core::fx::Fx>,hh_core::modules::projects::costs::closure_env$0> >
+  0.50% hh_sim::timelines::player_fleet::Reads::before_arrival -> hh_core::modules::scouts::production::output_per_year
+  0.50% hh_core::modules::economy::base_changes -> memchr
+  0.48% hh_core::modules::projects::completed -> hh_core::content::Content::project
+  0.48% hh_core::rules::Rules::tick -> hh_core::modules::achievements::day
+  0.48% hh_core::modules::projects::fund_excess -> alloc::vec::spec_from_iter_nested::impl$0::from_iter<ref$<hh_core::content::Project>,core::iter::adapters::copied::Copied<core::iter::adapters::chain::Chain<core::iter::adapters::filter::Filter<core::slice::iter::Iter<ref$<hh_core::content::Project> >,hh_c
+  0.48% hh_core::modules::scouts::production::output_per_year -> hh_core::modules::scouts::production::points_per_year
+  0.48% hh_core::modules::scouts::production::combat_strength -> hh_core::modifiers::modifier_now
+  0.47% hh_core::modules::achievements::day -> hh_core::modules::achievements::row_paid
+  0.47% alloc::vec::spec_from_iter_nested::impl$0::from_iter<alloc::string::String,core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<alloc::collections::btree::map::Iter<alloc::string::String,hh_core::fx::Fx>,hh_core::modules::economy::over_cap:: -> hh_core::modules::economy::cap_in
+  0.47% hh_core::modules::economy::cap_in -> hh_core::modules::economy::stored
+  0.47% hh_core::modules::achievements::standing -> hh_core::modules::achievements::ship_classes
+  0.47% alloc::collections::btree::map::impl$88::from_iter<alloc::string::String,tuple$<u32,hh_core::fx::Fx,hh_core::fx::Fx>,core::iter::adapters::map::Map<core::slice::iter::Iter<hh_core::view::BuildingView>,hh_sim::timelines::impl$1::before::closure_env$0> > -> core::iter::adapters::map::impl$2::fold<tuple$<alloc::string::String,tuple$<u32,hh_core::fx::Fx,hh_core::fx::Fx> >,core::slice::iter::Iter<hh_core::view::BuildingView>,hh_sim::timelines::impl$1::before::closure_env$0,tuple$<>,core::iter::traits::iterator::
+  0.47% hh_core::modules::career::note_unlocked -> hh_core::modules::economy::buildings::unlocked
+  0.47% hh_core::modules::earth_tech::held -> hh_core::content::Content::earth_tech_any
+  0.46% core::iter::adapters::map::impl$2::fold<hh_core::view::CommandView,core::slice::iter::Iter<hh_core::content::Command>,hh_core::view::commands::commands::closure_env$0,tuple$<>,core::iter::traits::iterator::Iterator::for_each::call::closure_env$0<hh_core::v -> hh_core::modules::programs::interpreter::flows
+  0.46% hh_core::modules::earth_tech::grow_passive -> hh_core::modules::earth_tech::passive_split
+  0.46% hh_sim::timelines::achievements::AchievementRead::best -> memchr
+  0.45% hh_core::content::Content::project -> memchr
+  0.45% alloc::vec::spec_from_iter::impl$0::from_iter<tuple$<alloc::string::String,hh_core::fx::Fx>,core::iter::adapters::map::Map<alloc::collections::btree::map::Keys<alloc::string::String,hh_core::fx::Fx>,hh_core::modules::projects::costs::closure_env$0> > -> core::iter::adapters::map::impl$2::fold<tuple$<alloc::string::String,hh_core::fx::Fx>,alloc::collections::btree::map::Keys<alloc::string::String,hh_core::fx::Fx>,hh_core::modules::projects::costs::closure_env$0,tuple$<>,core::iter::traits::iterator::Iterat
+  0.45% hh_core::modules::attention::produce -> hh_core::modules::timeline::credit_mult
+  0.45% hh_core::modules::events::check -> hh_core::content::Content::act_of
+  0.45% hh_core::modules::boredom::at_cap -> hh_core::modules::boredom::cap_value
+  0.43% core::iter::adapters::map::impl$2::fold<hh_core::view::BuildingView,core::iter::adapters::zip::Zip<core::slice::iter::Iter<hh_core::content::Building>,core::slice::iter::Iter<alloc::string::String> >,hh_core::view::stock::buildings::closure_env$0,tuple$<>, -> alloc::vec::spec_from_iter_nested::impl$0::from_iter<alloc::string::String,core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<alloc::collections::btree::map::Iter<alloc::string::String,hh_core::fx::Fx>,hh_core::modules::economy::over_cap::
+  0.43% hh_core::modules::earth_tech::held -> memchr
+  0.43% hh_core::modules::achievements::standing -> hh_core::modules::earth_tech::final_reached
+  0.43% hh_core::modules::economy::cap_in -> hh_core::modifiers::Memo::get
+  0.42% hh_core::modules::events::check -> memchr
+  0.42% hh_sim::timelines::ship_funding::ShipFunding::after -> hh_core::modules::projects::progress
+  0.41% core::iter::adapters::map::impl$2::fold<tuple$<alloc::string::String,tuple$<u32,hh_core::fx::Fx,hh_core::fx::Fx> >,core::slice::iter::Iter<hh_core::view::BuildingView>,hh_sim::timelines::impl$1::before::closure_env$0,tuple$<>,core::iter::traits::iterator:: -> hh_sim::timelines::worth
+  0.41% hh_core::modules::economy::resource_factor_in -> hh_core::content::Content::resource
+  0.41% hh_core::modules::timeline::credit_mult -> hh_core::modules::timeline::records_of
+  0.41% hh_core::modules::timeline::tick -> hh_core::modules::earth_tech::grow_projects
+  0.41% core::iter::adapters::map::impl$2::next<hh_core::view::ResearchView,core::iter::adapters::filter::Filter<core::slice::iter::Iter<hh_core::content::Research>,hh_core::view::lab::research::closure_env$0>,hh_core::view::lab::research::closure_env$1> -> hh_core::modules::research::buyable_at
+  0.41% hh_core::modules::events::check -> hh_core::modules::events::triggered
+  0.41% hh_core::view::build_for -> hh_core::view::programs::programs
+  0.41% hh_core::modules::programs::interpreter::note_day_net -> memchr
+  0.40% hh_core::state::slot<hh_core::fx::Fx> -> alloc::collections::btree::map::BTreeMap::insert<alloc::string::String,hh_core::fx::Fx,alloc::alloc::Global>
+  0.40% hh_core::modules::earth_tech::rows_reached -> memchr
+  0.40% hh_core::modules::achievements::ship_classes -> alloc::vec::spec_from_iter_nested::impl$0::from_iter<alloc::string::String,core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::slice::iter::Iter<hh_core::battle::config::ShipType>,hh_core::modules::earth_tech::open_ships::closure_env$
+  0.40% hh_core::rules::Rules::tick -> hh_core::modules::ideology::track
+  0.40% hh_sim::agents::generalist::view::unit_price -> hh_sim::agents::roles::buy
+  0.40% hh_sim::timelines::player_fleet::Reads::before_arrival -> hh_core::modules::scouts::production::fleet_strength
+  0.40% hh_core::modules::scouts::intel_after_day -> hh_core::modifiers::modifier_now
+  0.40% hh_core::view::programs::programs -> alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::programs::ProgramView,core::iter::adapters::map::Map<core::iter::adapters::enumerate::Enumerate<core::iter::adapters::zip::Zip<core::slice::iter::Iter<hh_core::state::program::Program>,all
+  0.40% hh_core::modules::ideology::passive_sources<hh_core::modifiers::each_source::closure_env$3<hh_core::modifiers::modifier_now::closure_env$0> > -> memchr
+  0.40% hh_sim::timelines::achievements::AchievementRead::read -> hh_core::modules::achievements::ship_classes
+  0.38% hh_sim::timelines::worth -> hh_sim::agents::generalist::view::unit_price
+  0.38% alloc::vec::spec_from_iter_nested::impl$0::from_iter<ref$<hh_core::content::Project>,core::iter::adapters::copied::Copied<core::iter::adapters::chain::Chain<core::iter::adapters::filter::Filter<core::slice::iter::Iter<ref$<hh_core::content::Project> >,hh_c -> core::iter::adapters::copied::impl$1::next<core::iter::adapters::chain::Chain<core::iter::adapters::filter::Filter<core::slice::iter::Iter<ref$<hh_core::content::Project> >,hh_core::modules::projects::excess_order::closure_env$1>,core::iter::adapters::filt
+  0.38% hh_sim::agents::generalist::impl$1::act -> hh_sim::agents::buy::try_buy
+  0.38% hh_core::modules::events::quest_open_or_done -> memchr
+  0.38% alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::programs::ProgramView,core::iter::adapters::map::Map<core::iter::adapters::enumerate::Enumerate<core::iter::adapters::zip::Zip<core::slice::iter::Iter<hh_core::state::program::Program>,all -> core::iter::adapters::map::impl$2::fold<hh_core::view::programs::ProgramView,core::iter::adapters::enumerate::Enumerate<core::iter::adapters::zip::Zip<core::slice::iter::Iter<hh_core::state::program::Program>,alloc::vec::into_iter::IntoIter<alloc::vec::Vec
+  0.38% hh_core::modules::achievements::row_paid -> core::iter::adapters::copied::impl$1::fold<core::iter::adapters::flatten::Flatten<core::option::IntoIter<ref$<alloc::vec::Vec<ref$<hh_core::content::achievements::Achievement>,alloc::alloc::Global> > > >,ref$<hh_core::content::achievements::Achievement>,us
+  0.38% hh_core::modules::demand::update -> hh_core::modules::attention::day
+  0.37% hh_sim::timelines::player_fleet::Reads::before_arrival -> hh_core::modifiers::modifier_now
+  0.37% alloc::collections::btree::map::BTreeMap::insert<alloc::string::String,hh_core::state::Flow,alloc::alloc::Global> -> alloc::collections::btree::map::entry::VacantEntry::insert_entry<alloc::string::String,hh_core::state::Flow,alloc::alloc::Global>
+  0.37% hh_core::modules::scouts::concern_per_day -> hh_core::modifiers::modifier_now
+  0.37% hh_core::modules::research::buyable_at -> hh_core::modules::research::blocked_before_price
+  0.36% hh_core::modules::economy::kept_under -> memchr
+  0.36% core::ops::function::impls::impl$3::call_mut<tuple$<ref$<ref$<hh_core::battle::config::ShipType> > >,hh_core::modules::earth_tech::open_ships::closure_env$1> -> memchr
+  0.36% hh_core::modules::earth_tech::project_per_day -> hh_core::modules::projects::completed_in_order
+  0.36% hh_sim::agents::generalist::impl$1::act -> hh_sim::agents::generalist::view::bottleneck
+  0.36% core::ptr::drop_glue<hh_core::state::Today> -> alloc::collections::btree::map::impl$0::drop<alloc::string::String,alloc::collections::btree::map::BTreeMap<alloc::string::String,hh_core::state::Flow,alloc::alloc::Global>,alloc::alloc::Global>
+  0.36% hh_core::modules::scouts::day -> hh_core::modules::scouts::production::combat_strength
+  0.36% hh_sim::timelines::impl$1::tick -> hh_sim::timelines::player_fleet::Reads::start
+  0.36% hh_core::modules::earth_tech::advance -> memchr
+  0.35% hh_core::modules::projects::drain -> hh_core::modules::events::holds
+  0.35% hh_core::view::build_for -> alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::AxisView,core::iter::adapters::map::Map<core::slice::iter::Iter<ref$<str$> >,hh_core::view::axes::closure_env$0> >
+  0.35% hh_core::modules::projects::fund_excess -> memchr
+  0.34% hh_core::modules::earth_tech::funnel -> hh_core::state::GameState::track
+  0.34% core::iter::adapters::map::impl$2::fold<tuple$<ref$<str$>,hh_core::fx::Fx>,alloc::collections::btree::map::Iter<alloc::string::String,hh_core::fx::Fx>,hh_core::modules::economy::resolve_stage::closure_env$1,tuple$<>,core::iter::traits::iterator::Iterator:: -> hh_core::modules::economy::upkeep_factor_in
+  0.34% hh_sim::timelines::impl$1::tick -> hh_core::modules::projects::completed
+  0.34% hh_core::modules::projects::cost_after -> hh_core::modifiers::modifier_now
+  0.34% hh_core::content::Content::building -> memchr
+  0.34% hh_core::modules::cortex::bonus -> memchr
+  0.34% core::iter::adapters::map::impl$2::fold<hh_core::view::ResourceView,core::slice::iter::Iter<hh_core::content::Resource>,hh_core::view::stock::resources::closure_env$0,tuple$<>,core::iter::traits::iterator::Iterator::for_each::call::closure_env$0<hh_core::v -> hh_core::modules::economy::shown
+  0.34% hh_sim::timelines::player_fleet::Reads::start -> hh_core::modules::economy::buildings::land_owned
+  0.34% alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::AxisView,core::iter::adapters::map::Map<core::slice::iter::Iter<ref$<str$> >,hh_core::view::axes::closure_env$0> > -> core::iter::adapters::map::impl$2::fold<hh_core::view::AxisView,core::slice::iter::Iter<ref$<str$> >,hh_core::view::axes::closure_env$0,tuple$<>,core::iter::traits::iterator::Iterator::for_each::call::closure_env$0<hh_core::view::AxisView,alloc::vec::impl$
+  0.34% core::iter::adapters::map::impl$2::next<hh_core::view::ResearchView,core::iter::adapters::filter::Filter<core::slice::iter::Iter<hh_core::content::Research>,hh_core::view::lab::research::closure_env$0>,hh_core::view::lab::research::closure_env$1> -> hh_core::modules::research::discounts
+  0.34% hh_core::modules::economy::stored -> memchr
+  0.32% hh_sim::agents::generalist::view::flows -> hh_sim::agents::generalist::view::earner_at
+  0.32% hh_core::modules::economy::clamp -> hh_core::modules::boredom::cap
+  0.32% hh_core::view::build_for -> alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::PadView,core::iter::adapters::map::Map<core::ops::range::Range<usize>,hh_core::view::trade::pads::closure_env$0> >
+  0.32% hh_sim::timelines::ship_funding::ShipFunding::before -> hh_core::modules::projects::progress
+  0.32% alloc::vec::spec_from_iter_nested::impl$1::from_iter<hh_core::view::PadView,core::iter::adapters::map::Map<core::ops::range::Range<usize>,hh_core::view::trade::pads::closure_env$0> > -> core::iter::adapters::map::impl$2::fold<hh_core::view::PadView,core::ops::range::Range<usize>,hh_core::view::trade::pads::closure_env$0,tuple$<>,core::iter::traits::iterator::Iterator::for_each::call::closure_env$0<hh_core::view::PadView,alloc::vec::impl$2

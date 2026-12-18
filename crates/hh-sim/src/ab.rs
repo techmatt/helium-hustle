@@ -2,7 +2,7 @@
 //!
 //! `hh-sim ab content:buildings.fusion_plant.produces.energy 60,40 --from-timeline 3` plays
 //! each seed's career once to the start of timeline 3 (the fork: a saved state a seed, kept
-//! and reused by every later question with the same player, config and content), then each
+//! and reused by every later question with the same player, player code, config and content), then each
 //! value's arm from that state for `--timelines` more, and reports each arm against the
 //! first: the paired difference of each measure, its standard error and t. It plays the
 //! seeds in batches and stops once the primary measure's answer is clear (|t| at `--z`, or
@@ -33,21 +33,22 @@ pub const USAGE: &str = "\
               knobs (each VALUE a knob list, + between knobs, - for none: knobs -,a=1,a=1+b=2).
       --from-timeline K (default 1, a new game): each seed's career is played once, at the shipped
               numbers, to timeline K's start and saved (--states D, default a folder under out/ab/states/
-              named for the player, config, content and revision, reused by later questions); every arm
+              named for the player, its code, config, content and revision, reused by later questions); every arm
               plays on from that state. Right when the number cannot matter before timeline K; for one
               that matters all along it reads the number's effect on a mid-career game instead.
       --timelines N: the timelines each arm plays (default 8 from a new game, 2 from a fork).
       Seeds --first-seed S (default 1) on, --batch B (default 12) at a time, at most --max-seeds M (default 48).
       After each batch: per arm against the first, each measure's paired difference, SE and t. From
       --min-seeds (default 24) on it stops when, on --metric (default won: the share of the arm's timelines
-      won), every arm is decided: |t| >= --z (default 2.5: about 5% two-sided over the three looks from 24
+      won), every arm is decided: |t| >= --z (default 2.5: about 4% two-sided over the three looks from 24
       to 48 seeds), or with --resolve D, Z standard errors within D (no difference as large as D), or no
       seed's play differed at all.
       --player (default strong) --ideology (default nationalist) --knobs --config: the player and config of every arm.
       --threads T (default 6): the careers side by side, locally. --farm: each arm's batch through
       conductor's farm-seeds --at HEAD instead (run from Git Bash; a content arm --native-only; a fork's
       states must be committed under an experiments/results/<item>/farm/ folder: --states).
-      --dir D: the run's records (default out/ab/<target>-<hash of the options>); a batch found there is not played again.
+      --dir D: the run's records (default out/ab/<target>-<hash of the options>); a batch found there is not played
+              again when its .key file (the fork, the arm's read, a farm's commit) matches, and is refused when not.
 ";
 
 /// What an arm changes.
@@ -719,6 +720,29 @@ mod tests {
         // A farm's fork states live where every worker reads them.
         assert!(matches!(parse(&args("knob:a 1,2 --farm --from-timeline 3")), Err(Fail::Usage(_))));
         assert!(parse(&args("knob:a 1,2 --farm --from-timeline 3 --states experiments/results/x/farm/s")).is_ok());
+    }
+
+    /// A found batch is this question's only by its key file, and two arms that played the
+    /// same game read as the same play whatever their specs say.
+    #[test]
+    fn a_found_batch_is_checked_and_play_is_compared_without_the_spec() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../out/hh-sim-tests/ab");
+        std::fs::create_dir_all(&root).unwrap();
+        let o = parse(&args("knob:min_gap 1,3")).unwrap().unwrap();
+        let file = |name: &str, agent: &str| {
+            let p = root.join(name).to_string_lossy().into_owned();
+            let record = format!("{{\"seed\": 1, \"career\": {{\"agent\": \"{agent}\", \"falls\": []}}}}\n");
+            std::fs::write(&p, record).unwrap();
+            p
+        };
+        let (a, b) = (file("a.jsonl", "g:min_gap=1"), file("b.jsonl", "g:min_gap=3"));
+        assert_eq!(read_arm(&o, &a).unwrap()[0].1.career, read_arm(&o, &b).unwrap()[0].1.career);
+        // With no key file, or another arm's, the batch is refused, not read as this arm's.
+        let _ = std::fs::remove_file(format!("{a}.key"));
+        assert!(matches!(play_arm(&o, "1", 1, 1, &a, None), Err(Fail::Check(_))));
+        std::fs::write(format!("{a}.key"), format!("{}\n{}\nlocal\n", o.key, o.arm("1").join(" "))).unwrap();
+        assert!(play_arm(&o, "1", 1, 1, &a, None).is_ok());
+        assert!(matches!(play_arm(&o, "3", 1, 1, &a, None), Err(Fail::Check(_))));
     }
 
     #[test]

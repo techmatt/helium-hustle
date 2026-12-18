@@ -119,8 +119,13 @@ wins a timeline either way; waves −0.018 ± 0.038 and −0.010 ± 0.041; the H
 ## What is left in a career
 
 After the exact fixes (the same sampler): real days 41%, views 41% (`Generalist::programs`
-22%), `note_unlocked` 6%, ship funding 3%. With `one_view`: real days 58%, views 18%, the
-player's decisions 9%, `note_unlocked` 7%. The next exact candidates, none started:
+22%), `note_unlocked` 6%, ship funding 3%. With `one_view=1,no_peek=1` (the one profile taken
+after the knobs, before `no_peek` was dropped): real days 58%, views 18%, the player's
+decisions 9%, `note_unlocked` 7%. The shipped player, `one_view` alone, profiled the same
+way in 400: real days 55%, views 24% (the look's one view 20%, of which the day played on a
+copy 7%), the player's decisions 9%, `note_unlocked` 7%, and `timelines`' own per-day reads
+still 11% (ship funding 4%, achievements 3%, Earth Tech 2%, fleet 2%): a watch that skips
+them for a read of wins and fleets is the largest exact step left. The next exact candidates, none started:
 `Rules::apply` clones the whole state for an action (~3%); `note_unlocked` could skip days
 on which no flag, count or research moved; interned ids for string-keyed state (the tick's
 `resolve` and `clamp`, 16%).

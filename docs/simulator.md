@@ -15,7 +15,7 @@ $S scenarios                                            # the embedded scenarios
 $S gates                                                # what each quest opens, from the content
 $S golden                                               # the golden game's fingerprint and hashes
 $S battle fleet --industry 10.5 --days 10950 --seed 1   # the fleet two factors build (ui/battle.md); also arrival
-$S timelines --seed 11 --timelines 3                    # a career through N falls (--json)
+$S timelines --seed 11 --timelines 3                    # a career through N falls (--json: one indented object; farmed, a {seed, career} line a seed)
 ```
 
 `timelines` plays a live player from a new game until N timelines have ended. Each end (a
@@ -95,7 +95,7 @@ value for the process, and `timelines` takes `--set` as `compare` does.
   that changes no seed's play never came into play.
 - **Stopping**: seeds go in batches (`--batch`, default 12). From `--min-seeds` (default 24)
   on it stops when `--metric` (default `won`) is decided for every arm: |t| at `--z` (default
-  2.5, about 5% two-sided over the three looks from 24 to 48 seeds); or, with `--resolve D`, once the difference plus Z standard errors is within D ("no
+  2.5, about 4% two-sided over the three looks from 24 to 48 seeds for a normal measure, 400's simulation); or, with `--resolve D`, once the difference plus Z standard errors is within D ("no
   difference as large as D"); or no seed's play differed; or `--max-seeds` (default 48) are
   spent. Pick the measure the number most plausibly moves: `won` needs the most seeds. Arms
   diverge chaotically after the fork, so pairing removes little noise: a lone |t| on `won`

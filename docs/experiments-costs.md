@@ -11,8 +11,8 @@ upper bound on a shared box with nothing beside it, the same output). The
 engine natively (`hh-sim speed`, 305): ~60,000 ticks a second plain on the golden game,
 ~1,480 with a view a tick. One thread (305): `timelines --seed 4031 --timelines 3` ~14.5 s, an
 arrival of 1,000 ships ~0.19 s. A program career's time is ~90% plain ticks; a generalist's
-about 40% ticks, 50% its views (a fifth of that the day played on a copy, `peek`). Where the
-time goes and what is left to gain: [305](../experiments/results/305_sim_speed/README.md)
+shares: *An A/B question* below. Where the
+time went before 394 and what is left to gain: [305](../experiments/results/305_sim_speed/README.md)
 (262 and 137 before it). Every `experiment` and `ladder` run from the repo root also times the
 engine for its table's speed lines (`lab::speed_line`: the golden game, 20,000 plain ticks, then
 `scripts/wasm-speed.mjs` when the wasm is built), ~5 s of each: a one-game, 100-tick grid takes
@@ -146,10 +146,12 @@ first day the number is read, and pairing then removes almost none of the noise 
 won (the paired difference's spread is that of two unrelated careers), so `won` is bought
 with seeds: 48 seeds read a difference in wins a career to SE ~0.12 whether the arms play 8
 timelines or only timelines 3-4, where the strongest player's wins are (nearly none before 3
-or after 5: a third of the days for the same answer). A measure near the changed number
+or after 5: a third of the days for the same answer). The strong Humanist and Rationalist won no timeline in 8 on 48 seeds (394), so on
+those axes read `waves` or `credits`. A measure near the changed number
 (`credits` in the timeline it first matters) settles on 24 seeds. Where a strong career's time goes
-(since 394's fixes and the generalist's one view a look): about three fifths real days, a
-fifth the player's views, a tenth its decisions; 96 seeds forked at timeline 3 for 2
+(since 394's fixes and the generalist's one view a look): 55% real days, 24% the
+player's views (7% the day played on a copy), 9% its decisions, 11% `timelines`' own per-day
+reads (400's profile of a 3-timeline career); 96 seeds forked at timeline 3 for 2
 timelines, two arms, ~10 min on 6 threads.
 Before `ab` a content arm was a commit farmed whole (each new commit's first farm also builds
 it and its bundle, minutes). Times and the profile:
