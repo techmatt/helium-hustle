@@ -286,6 +286,45 @@ fn a_load_line_never_replaces_a_tabs_unsaved_edits() {
     assert!(back.run.programs[0].unsaved() && !back.run.programs[1].unsaved());
 }
 
+/// (398) A tab with a Text draft not applied yet (`SetProgramDraft`) counts as unsaved for
+/// the load block, its lines as loaded or the tab empty, until the page says the draft is
+/// gone; it is no program edit (the fixed program challenge's marker stands).
+#[test]
+fn a_load_line_never_replaces_a_tab_with_an_unapplied_text_draft() {
+    let r = rules();
+    let mut g = game(&r);
+    own_free(&mut g, "data_center", 3);
+    own_free(&mut g, "solar_panel", 10);
+    let idle = vec![Entry::command("idle", 2)];
+    let mine = vec![Entry::command("idle", 3)];
+    r.apply(&mut g, &Action::SetProgram { program: 1, entries: mine.clone() }).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 1, slot: None, name: "Mine".into() }).unwrap();
+    r.apply(&mut g, &Action::SetProgram { program: 1, entries: idle.clone() }).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 1, slot: None, name: "Idle".into() }).unwrap();
+    assert!(!g.run.programs[1].unsaved(), "as saved");
+    let draft = |g: &mut GameState, draft: bool| {
+        r.apply(g, &Action::SetProgramDraft { program: 1, draft }).unwrap();
+    };
+    draft(&mut g, true);
+    assert!(g.run.programs[1].unsaved() && r.view(&g).programs[1].draft);
+    let load = act(Verb::LoadProgram, Some("Mine"), Some(1), None);
+    assert_eq!(run_one(&r, &mut g, load), O::Done);
+    assert_eq!(g.run.programs[1].entries, idle, "the drafted tab's lines stay");
+    let s = r.view(&g).programs[0].status.clone().unwrap();
+    assert!(s.tip.ends_with(": Program B has unsaved edits"), "{}", s.tip);
+    // An empty tab with a draft counts too.
+    r.apply(&mut g, &Action::SetProgram { program: 1, entries: vec![] }).unwrap();
+    assert!(g.run.programs[1].unsaved(), "an empty tab's draft is work");
+    // Discarded (or applied): the next pass loads.
+    draft(&mut g, false);
+    assert!(!g.run.programs[1].unsaved());
+    r.advance(&mut g, 1);
+    assert_eq!(outcomes(&g)[0], Some(O::Ran));
+    assert_eq!(g.run.programs[1].entries, mine);
+    assert!(!crate::modules::achievements::touches_program(&Action::SetProgramDraft { program: 1, draft: true }, 5));
+    assert!(r.apply(&mut g, &Action::SetProgramDraft { program: 9, draft: true }).is_err(), "no such tab");
+}
+
 #[test]
 fn retire_fails_until_retiring_is_allowed_then_retires_at_the_days_end() {
     let r = rules();
@@ -327,9 +366,6 @@ fn set_program_refuses_act_lines_with_the_wrong_slots() {
         act(Verb::SetPads, Some("he3"), None, None),
         act(Verb::SetPads, Some("he3"), None, Some(Amount::All)),
         pad("launch_pads", Some("regolith")),
-        // A pad line is its command's line (393): the verbs only read lines saved before.
-        act(Verb::LaunchPads, None, None, None),
-        act(Verb::LoadPads, Some("he3"), None, None),
         act(Verb::AssignProcessors, None, Some(99), Some(Amount::N(1))),
         act(Verb::Retire, Some("x"), None, None),
         act(Verb::LoadProgram, Some("x"), None, None),

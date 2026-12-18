@@ -16,8 +16,8 @@ the line is **done**: its step, no costs, no boredom (for the tab's light a skip
 ready"). The plain line is open as its command is, before program logic; a line naming a
 good needs program logic. The forms before 393 read as these: the verb lines `load pads
 <good | all>` and `launch pads <good | all>` (a saved `act` line with verb `load_pads` or
-`launch_pads` loads as the command's line, `Op::unlegacy`; `set_program` refuses a line
-handed in as either verb) and the command lines `load
+`launch_pads` loads as the command's line, `legacy_pad_line`; the verbs themselves are gone,
+398) and the command lines `load
 launch pads` and `launch full pads` (the rows' `aliases`).
 
 ## Verbs

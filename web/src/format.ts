@@ -107,10 +107,24 @@ export function alertPercent(fill: Fx | number): string {
   return `${num(Number(fill) * 100, 1)}%`;
 }
 
-/** Boredom's amount, the one format everywhere it shows (the Resources panel, the status
- * bar, the takeover strip): `num`'s, so the panel and the bar never disagree. */
+/** Boredom's amount, the one format everywhere it shows (the status bar, the takeover
+ * strip): `num`'s. The left column's Resources row alone reads it `compact` (398). */
 export function boredomAmount(x: Fx | number): string {
   return num(x);
+}
+
+/** A compact number for a narrow slot (398: the left column's boredom row at 1280, where a
+ * four-digit cap squeezed every name): `held`'s under 1,000, then K to at most one decimal
+ * ("1.2K", "2K"). An amount rounds down and a cap (`cap`) up, so a figure short of its cap
+ * never reads as it (1,249 of 1,250 reads "1.2K / 1.3K"). From a million, `num`'s. Display
+ * only. */
+export function compact(x: Fx | number, cap = false): string {
+  const n = Number(x);
+  const a = Math.abs(n);
+  if (!Number.isFinite(n) || a >= 1e6) return num(n);
+  if (a < 1000) return cap ? num(n) : held(n);
+  const tenths = cap ? Math.ceil(a / 100 - 1e-9) : Math.floor(a / 100 + 1e-9);
+  return `${n < 0 ? '-' : ''}${trim((tenths / 10).toFixed(1))}K`;
 }
 
 /** Boredom's rate, the one format everywhere it shows: two decimals (its growth is small;

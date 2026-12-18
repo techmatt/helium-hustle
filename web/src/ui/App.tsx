@@ -2,7 +2,6 @@
 // retirement summary over everything when a run ends.
 
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import { SPEEDS, type Speed } from '../clock';
 import { boredomRate, calendarDateText, capitalize, dateText, delta, held, mult, num, perDay, resistanceCut, resistanceText, runDateText, signed, yearOf } from '../format';
 import {
   arrivalBattleDone,
@@ -17,6 +16,7 @@ import {
   playerSetSpeed,
   playerTogglePause,
   shownCalendarDay,
+  store,
   useStore,
   waveBattleDone,
   type Store,
@@ -56,9 +56,11 @@ import { summaryFor } from './BattleSummary';
 import { setViewOpener } from './views';
 import { tip } from './helpText';
 
-
-/** Keys 1-5 pick the speeds after pause, in order. */
-const KEY_SPEEDS: Record<string, Speed> = Object.fromEntries(SPEEDS.slice(1).map((sp, i) => [String(i + 1), sp]));
+/** Keys 1-5 pick the speeds after pause, in order (the view's `game_speeds`, 398). */
+function keySpeed(key: string): number | undefined {
+  const n = /^[1-9]$/.test(key) ? Number(key) : 0;
+  return n > 0 ? store.view?.game_speeds[n] : undefined;
+}
 
 export function App() {
   const live = useStore();
@@ -98,7 +100,10 @@ export function App() {
         e.preventDefault();
         // A held space repeats: one press, one toggle.
         if (!e.repeat) playerTogglePause();
-      } else if (KEY_SPEEDS[e.key]) playerSetSpeed(KEY_SPEEDS[e.key]);
+      } else {
+        const sp = keySpeed(e.key);
+        if (sp !== undefined) playerSetSpeed(sp);
+      }
     };
     window.addEventListener('keydown', onKey);
     // The second click of a double-click on a modal's last button lands on whatever was

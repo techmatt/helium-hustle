@@ -2,10 +2,12 @@
 // The game in play stays in localStorage (`hh.save`, save.ts: it must be written as the page
 // closes, which only a synchronous store can do); named saves, autosaves and the two restart
 // points go here, since a late save runs to megabytes and localStorage holds about five in
-// all. Three stores: `meta` (a save's row, small, read whole for the list), `body` (its game,
-// as JSON text, read one at a time) and `kv` (the restart points of the game in play).
-// `memoryDb` is the same interface over maps, for the unit checks and a browser with no
-// IndexedDB (saves then last only until the page closes, and the Menu says so).
+// all. Four stores: `meta` (a save's row, small, read whole for the list), `body` (its game,
+// as JSON text, read one at a time), `kv` (the restart points of the game in play) and
+// `actions` (398: the game in play's action list, in chunks: gameActions.ts; `hh.save` keeps
+// only the actions not yet written here). `memoryDb` is the same interface over maps, for the
+// unit checks and a browser with no IndexedDB (saves then last only until the page closes,
+// and the Menu says so; the game in play keeps its whole action list in `hh.save`).
 
 /** A save's row in the Menu's list: all the list shows, without its game. */
 export interface SaveMeta {
@@ -36,19 +38,43 @@ export interface SaveDb {
   remove(ids: string[]): Promise<void>;
   get(key: string): Promise<string | null>;
   set(key: string, value: string | null): Promise<void>;
-  /** Everything gone: saves and keys. */
+  /** Everything gone: saves, keys and the game in play's actions. */
   clear(): Promise<void>;
-  /** Everything replaced by `rows` and `keys`, in one step: all of it lands or none does
-   * (Import everything). */
+  /** Every save and key replaced by `rows` and `keys`, in one step: all of it lands or none
+   * does (Import everything). The game in play's actions are left as they are. */
   replaceAll(rows: { meta: SaveMeta; body: string }[], keys: Record<string, string>): Promise<void>;
+  /** (398) Writes chunks of game `game`'s action list, each `[start, text]`: the position of
+   * its first action, and its actions as a JSON array. One transaction: resolves once
+   * committed. */
+  putChunks(game: string, chunks: [number, string][]): Promise<void>;
+  /** Game `game`'s chunks, as `[start, text]` in start order. */
+  chunks(game: string): Promise<[number, string][]>;
+  /** The games that have chunks stored. */
+  chunkGames(): Promise<string[]>;
+  /** Every chunk of these games gone. */
+  dropChunks(games: string[]): Promise<void>;
 }
 
-export function memoryDb(): SaveDb {
+/** A chunk's key in the `actions` store: the game's key, `#`, its start padded so the keys
+ * sort in start order. A game key holds no `#`. */
+export function chunkKey(game: string, start: number): string {
+  return `${game}#${String(start).padStart(10, '0')}`;
+}
+
+function chunkOf(key: string): [string, number] {
+  const at = key.lastIndexOf('#');
+  return [key.slice(0, at), Number(key.slice(at + 1))];
+}
+
+/** `durable`: true for the unit checks of what IndexedDB would do (a browser with no
+ * IndexedDB gets the default, false). */
+export function memoryDb(durable = false): SaveDb {
   const meta = new Map<string, SaveMeta>();
   const body = new Map<string, string>();
   const kv = new Map<string, string>();
+  const chunks = new Map<string, string>();
   return {
-    durable: false,
+    durable,
     list: async () => [...meta.values()].map((m) => ({ ...m })),
     body: async (id) => body.get(id) ?? null,
     put: async (m, b) => {
@@ -74,6 +100,7 @@ export function memoryDb(): SaveDb {
       meta.clear();
       body.clear();
       kv.clear();
+      chunks.clear();
     },
     replaceAll: async (rows, keys) => {
       meta.clear();
@@ -85,11 +112,30 @@ export function memoryDb(): SaveDb {
       }
       for (const [k, v] of Object.entries(keys)) kv.set(k, v);
     },
+    putChunks: async (game, list) => {
+      for (const [start, t] of list) chunks.set(chunkKey(game, start), t);
+    },
+    chunks: async (game) =>
+      [...chunks.entries()]
+        .filter(([k]) => chunkOf(k)[0] === game)
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+        .map(([k, t]): [number, string] => [chunkOf(k)[1], t]),
+    chunkGames: async () => [...new Set([...chunks.keys()].map((k) => chunkOf(k)[0]))],
+    dropChunks: async (games) => {
+      for (const k of [...chunks.keys()]) if (games.includes(chunkOf(k)[0])) chunks.delete(k);
+    },
   };
 }
 
 const DB_NAME = 'helium-hustle';
-const STORES = ['meta', 'body', 'kv'] as const;
+/** 2 (398): the `actions` store added. */
+const DB_VERSION = 2;
+/** How long an open blocked by another tab's connection waits before the page goes on
+ * without the store (398). */
+const BLOCKED_MS = 5000;
+const STORES = ['meta', 'body', 'kv', 'actions'] as const;
+/** The stores a save's rows and keys live in (Import everything replaces these). */
+const SAVE_STORES = ['meta', 'body', 'kv'] as const;
 type StoreName = (typeof STORES)[number];
 
 function request<T>(r: IDBRequest<T>): Promise<T> {
@@ -111,11 +157,24 @@ function done(t: IDBTransaction): Promise<void> {
 /** The browser's IndexedDB store; rejects where the browser has none or blocks it. */
 export async function openIndexedDb(): Promise<SaveDb> {
   if (typeof indexedDB === 'undefined') throw new Error('no IndexedDB');
-  const open = indexedDB.open(DB_NAME, 1);
+  const open = indexedDB.open(DB_NAME, DB_VERSION);
   open.onupgradeneeded = () => {
     for (const s of STORES) if (!open.result.objectStoreNames.contains(s)) open.result.createObjectStore(s);
   };
-  const db = await request(open);
+  // 398: an upgrade an older tab's connection blocks (one frozen, its versionchange never
+  // heard) would hold the page on Loading: after BLOCKED_MS blocked, the page goes on
+  // without the store (a connection that opens later is closed at once).
+  const db = await new Promise<IDBDatabase>((resolve, reject) => {
+    let gaveUp = false;
+    open.onsuccess = () => (gaveUp ? open.result.close() : resolve(open.result));
+    open.onerror = () => reject(open.error);
+    open.onblocked = () =>
+      setTimeout(() => {
+        if (open.readyState === 'done') return;
+        gaveUp = true;
+        reject(new Error('the save store is held by another tab of an older build'));
+      }, BLOCKED_MS);
+  });
   // Another tab upgrading or wiping the database must not wait on this one.
   db.onversionchange = () => db.close();
   const tx = (stores: StoreName[], mode: IDBTransactionMode) => db.transaction(stores, mode);
@@ -157,13 +216,33 @@ export async function openIndexedDb(): Promise<SaveDb> {
       return done(t);
     },
     replaceAll: (rows, keys) => {
-      const t = tx([...STORES], 'readwrite');
-      for (const s of STORES) t.objectStore(s).clear();
+      const t = tx([...SAVE_STORES], 'readwrite');
+      for (const s of SAVE_STORES) t.objectStore(s).clear();
       for (const r of rows) {
         t.objectStore('meta').put(r.meta, r.meta.id);
         t.objectStore('body').put(r.body, r.meta.id);
       }
       for (const [k, v] of Object.entries(keys)) t.objectStore('kv').put(v, k);
+      return done(t);
+    },
+    putChunks: (game, list) => {
+      const t = tx(['actions'], 'readwrite');
+      for (const [start, text] of list) t.objectStore('actions').put(text, chunkKey(game, start));
+      return done(t);
+    },
+    chunks: async (game) => {
+      const s = tx(['actions'], 'readonly').objectStore('actions');
+      const range = IDBKeyRange.bound(`${game}#`, `${game}#\uffff`);
+      const [keys, texts] = await Promise.all([request(s.getAllKeys(range)), request(s.getAll(range) as IDBRequest<string[]>)]);
+      return keys.map((k, i): [number, string] => [chunkOf(String(k))[1], texts[i]]);
+    },
+    chunkGames: async () => {
+      const keys = await request(tx(['actions'], 'readonly').objectStore('actions').getAllKeys());
+      return [...new Set(keys.map((k) => chunkOf(String(k))[0]))];
+    },
+    dropChunks: (games) => {
+      const t = tx(['actions'], 'readwrite');
+      for (const g of games) t.objectStore('actions').delete(IDBKeyRange.bound(`${g}#`, `${g}#\uffff`));
       return done(t);
     },
   };

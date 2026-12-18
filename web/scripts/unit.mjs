@@ -2,7 +2,7 @@
 //   node scripts/unit.mjs   (npm run unit)
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { boredomText, calendarDateText, dateText, decimalOf, delta, fillRate, held, num, perDay, signed, slotLetter, small, span } from '../src/format.ts';
+import { boredomText, calendarDateText, compact, dateText, decimalOf, delta, fillRate, held, num, perDay, signed, slotLetter, small, span } from '../src/format.ts';
 import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
 import { fillParts, fillText, rowById } from '../src/panelText.ts';
@@ -28,7 +28,7 @@ import { sentenceTone } from '../src/ui/effectTone.ts';
 import { padState, padsShortOfFuel, shortOfFuelText, tileFlags } from '../src/ui/padState.ts';
 import { besideList, placeCard } from '../src/ui/helpPlace.ts';
 import { rowsFor } from '../src/ui/instructionRows.ts';
-import { offeredSpeed, speedsOffered } from '../src/speeds.ts';
+import { isSpeed, offeredSpeed, speedsOffered } from '../src/speeds.ts';
 import { anyScenePages, beatPages, calendarYear, clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, scenePages, sideQuestPages, tellPages } from '../src/story.ts';
 import { act1Quests, content } from './content.mjs';
 import { memoryDb } from '../src/savedb.ts';
@@ -86,6 +86,14 @@ const cases = [
 for (const [n, want] of cases) assert.equal(num(n), want, `num(${n})`);
 // Whole numbers read as toLocaleString('en-US') does (num keeps one formatter, 094).
 for (const n of [-0, -9999, -150, 0, 7, 100, 1000, 9999, 3.25e3]) assert.equal(num(n), n.toLocaleString('en-US'), `num(${n})`);
+// The left column's boredom row (398): K from 1,000, one decimal at most, an amount rounded
+// down and a cap up, so an amount short of its cap never reads as it.
+for (const [n, want] of [[12.34, '12.3'], [999, '999'], [999.96, '999'], [1000, '1K'], [1202, '1.2K'], [1249.9, '1.2K'], [1999.6, '1.9K'], [2000, '2K'], [12_345, '12.3K'], [999_999, '999.9K'], [2_500_000, '2.5M']]) {
+  assert.equal(compact(n), want, `compact(${n})`);
+}
+for (const [n, want] of [[1000, '1K'], [1250, '1.3K'], [1562.5, '1.6K'], [2000, '2K'], [999, '999']]) {
+  assert.equal(compact(n, true), want, `compact(${n}, cap)`);
+}
 // A stock rounds down to what it shows: 5.96 held is not the 6 a price asks (138).
 const heldCases = [
   [5.96, '5.9'],
@@ -438,9 +446,12 @@ for (const e of act1) assert.ok(e.picture, `${e.beat ?? e.title} ${e.id} carries
   assert.deepEqual(ids(early), ['buildings', 'commands', ...utility.slice(1)], 'a new game packs its open tiles');
 }
 // 50x and 200x wait for Accelerated Scheduling (amendment #3261); a faster speed drops to 10x.
-assert.deepEqual(speedsOffered(false), [0, 1, 3, 10]);
-assert.deepEqual(speedsOffered(true), [0, 1, 3, 10, 50, 200]);
-assert.deepEqual([offeredSpeed(200, false), offeredSpeed(50, false), offeredSpeed(3, false), offeredSpeed(200, true)], [10, 10, 3, 200]);
+// 398: the speeds are the view's (`game_speeds`, `slow_speed_max`).
+const sv = { game_speeds: [0, 1, 3, 10, 50, 200], slow_speed_max: 10 };
+assert.deepEqual(speedsOffered(sv, false), [0, 1, 3, 10]);
+assert.deepEqual(speedsOffered(sv, true), [0, 1, 3, 10, 50, 200]);
+assert.deepEqual([offeredSpeed(sv, 200, false), offeredSpeed(sv, 50, false), offeredSpeed(sv, 3, false), offeredSpeed(sv, 200, true)], [10, 10, 3, 200]);
+assert.deepEqual([isSpeed(sv, 3), isSpeed(sv, 2000), isSpeed(sv, '3')], [true, false, false]);
 edits += 4;
 
 // Act scenes (story.ts `scenePages`, docs/rulings/story-ui.md *Act scenes*): a new game opens
@@ -1072,6 +1083,95 @@ edits += 4;
   assert.equal(savesView.list.some((m) => m.id === 'bk'), false);
   await wipeEverything();
   assert.deepEqual([left.at(-1), (await db.list()).length, await db.get('points')], ['wiped', 0, null]);
+  edits += 31;
+}
+
+// 398: the game in play's action list in IndexedDB (src/gameActions.ts), over a durable
+// memoryDb; `hh.save` as a JSON round trip of `pack`'s output.
+{
+  const { CHUNK, assemble, chunksOf, gameActions, isPaged } = await import('../src/gameActions.ts');
+  const stamped = (n, from = 0) => Array.from({ length: n }, (_, i) => ({ tick: from + i, action: { type: 'cheat', cheat: { kind: 'grant', resource: 'insight', amount: `${from + i}` } } }));
+  const asStored = (packed) => JSON.parse(JSON.stringify({ state: '{}', ...packed }));
+  const db = memoryDb(true);
+  const ga = gameActions(db);
+  // A long list: the first save carries it all as the tail, the store then holds it.
+  const list = stamped(CHUNK * 2 + 345);
+  let packed = ga.pack(list);
+  assert.ok(isPaged(packed) && packed.actionsStored === 0 && packed.actionsTail.length === list.length, 'a new key starts with every action in the tail');
+  ga.wrote(true);
+  await ga.idle();
+  const key = packed.actionsKey;
+  assert.deepEqual((await db.chunks(key)).map(([s]) => s), [0, CHUNK, CHUNK * 2], 'chunks keyed by their first position');
+  packed = ga.pack(list);
+  assert.deepEqual([packed.actionsKey, packed.actionsStored, packed.actionsTail.length], [key, list.length, 0], 'the next save names the stored count, no tail');
+  // Appends: the tail is only what the store doesn't hold yet; a write rewrites from the last chunk.
+  for (const a of stamped(700, list.length)) list.push(a);
+  packed = ga.pack(list);
+  assert.deepEqual([packed.actionsStored, packed.actionsTail.length], [CHUNK * 2 + 345, 700]);
+  const reread = await gameActions(db).unpack(asStored(packed));
+  assert.deepEqual(reread, JSON.parse(JSON.stringify(list)), 'stored count plus tail reassembles the exact list');
+  ga.wrote(true);
+  await ga.idle();
+  assert.deepEqual((await db.chunks(key)).map(([s]) => s), [0, CHUNK, CHUNK * 2, CHUNK * 3]);
+  assert.deepEqual(await gameActions(db).unpack(asStored(ga.pack(list))), JSON.parse(JSON.stringify(list)), 'round trip after the append was stored');
+  // The store ahead of the save (a write committed, the page closed before the next save):
+  // only the first `actionsStored` count, then the tail.
+  const behind = { state: '{}', actionsKey: key, actionsStored: 1500, actionsTail: list.slice(1500, 1510) };
+  assert.deepEqual(await gameActions(db).unpack(JSON.parse(JSON.stringify(behind))), JSON.parse(JSON.stringify(list.slice(0, 1510))));
+  // Missing chunks: refused, never a shorter list.
+  await assert.rejects(gameActions(db).unpack({ ...behind, actionsStored: list.length + 1 }), /only 3045 of its 3046 stored actions/);
+  await db.dropChunks([key]);
+  await db.putChunks(key, chunksOf(list, 0, CHUNK).concat(chunksOf(list, CHUNK * 2, CHUNK * 3)));
+  await assert.rejects(gameActions(db).unpack({ ...behind, actionsStored: CHUNK * 3 }), /only 1000 of its 3000/, 'a gap in the chunks');
+  assert.throws(() => assemble([[0, '{"a":1}']], 1, []), /do not read as a list/);
+  // No IndexedDB: inline, as before 398; a paged save can't be read there.
+  const none = gameActions(memoryDb());
+  assert.deepEqual(none.pack(list), { actions: list });
+  await assert.rejects(none.unpack(behind), /IndexedDB/);
+  // A save from before 398 (actions inline) loads as it is; its next save moves to a key.
+  const old = stamped(50);
+  const ga2 = gameActions(db);
+  const oldList = await ga2.unpack(JSON.parse(JSON.stringify({ state: '{}', actions: old })));
+  assert.deepEqual(oldList, old, 'an inline save still loads');
+  packed = ga2.pack(oldList);
+  assert.ok(isPaged(packed) && packed.actionsTail.length === 50 && packed.actionsKey !== key);
+  // A page's first landed save drops every other game's chunks; a replaced list gets a new
+  // key, and the old one goes once a save naming the new one lands.
+  await db.putChunks('stale', [[0, '[]']]);
+  ga2.wrote(true);
+  await ga2.idle();
+  assert.deepEqual((await db.chunkGames()).sort(), [packed.actionsKey]);
+  const first = packed.actionsKey;
+  const fresh = stamped(3);
+  packed = ga2.pack(fresh);
+  assert.notEqual(packed.actionsKey, first, 'a list that replaces the game gets a fresh key');
+  ga2.wrote(false);
+  await ga2.idle();
+  assert.deepEqual((await db.chunkGames()).sort(), [first, packed.actionsKey].sort(), 'kept while hh.save still names the old key');
+  ga2.pack(fresh);
+  ga2.wrote(true);
+  await ga2.idle();
+  assert.deepEqual(await db.chunkGames(), [packed.actionsKey]);
+  // persist (a load): the whole list stored first, nothing in the tail; discard drops it.
+  const p2 = await ga2.persist(list);
+  assert.deepEqual([p2.actionsStored, p2.actionsTail.length], [list.length, 0]);
+  assert.deepEqual(await gameActions(db).unpack(asStored(p2)), JSON.parse(JSON.stringify(list)));
+  ga2.discard(p2);
+  await ga2.idle();
+  assert.deepEqual(await db.chunkGames(), [packed.actionsKey]);
+  // Import everything replaces saves and keys, never the game in play's actions; a wipe does.
+  await db.replaceAll([], {});
+  assert.deepEqual(await db.chunkGames(), [packed.actionsKey]);
+  await db.clear();
+  assert.deepEqual(await db.chunkGames(), []);
+  // A set-aside save's key (`spare`) outlives the first sweep; any other is dropped.
+  await db.putChunks('aside', [[0, '[]']]);
+  await db.putChunks('stale', [[0, '[]']]);
+  const ga3 = gameActions(db, () => ['aside']);
+  const kept3 = ga3.pack(stamped(2));
+  ga3.wrote(true);
+  await ga3.idle();
+  assert.deepEqual((await db.chunkGames()).sort(), ['aside', kept3.actionsKey].sort(), 'a set-aside save keeps its chunks');
   edits += 31;
 }
 

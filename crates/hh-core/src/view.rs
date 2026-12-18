@@ -288,6 +288,9 @@ pub struct DriverView {
     pub energy: Fx,
     /// The energy on hand covers a launch's pulse now.
     pub powered: bool,
+    /// (398) Its cargo is full: it launches at the day's end once `powered`
+    /// (`shipments::driver_ready`).
+    pub ready: bool,
     /// The credits a full launch would pay now (the credit multipliers included).
     pub pays: Fx,
 }
@@ -327,6 +330,9 @@ pub struct ResearchView {
     pub done: bool,
     pub visible: bool,
     pub affordable: bool,
+    /// (398) The science still missing for its price, none once the stock covers it
+    /// (`research::short_of`).
+    pub short: Option<Fx>,
     /// Resources whose cost exceeds their cap: refused until storage grows (267).
     pub over_cap: Vec<String>,
     /// Its scope icon: `legacy`, `eternal` or none (run-only; `keep.rs`).
@@ -854,6 +860,11 @@ pub struct View {
     /// The 50x and 200x game speeds are open: the career flag Accelerated Scheduling
     /// sets (display only; no rule reads it).
     pub fast_speeds: bool,
+    /// (398) Every game speed, 0 being pause (`programs::GAME_SPEEDS`), and the fastest open
+    /// before Accelerated Scheduling (`programs::SLOW_SPEED_MAX`): the page's speed buttons
+    /// and keys read them here, never from a copy.
+    pub game_speeds: Vec<u32>,
+    pub slow_speed_max: u32,
     pub can_retire: bool,
     /// The next day ends this run by a retirement (boredom reaches its cap, or Act 1's end
     /// in Act 1, 288, which has no cap): the per-day
@@ -1104,6 +1115,8 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         nav,
         help,
         fast_speeds: g.career.flags.contains(FAST_SPEEDS_FLAG),
+        game_speeds: crate::modules::programs::GAME_SPEEDS.to_vec(),
+        slow_speed_max: crate::modules::programs::SLOW_SPEED_MAX,
         can_retire: career::retire_blocker(g).is_none(),
         retires_next: !same_run,
         activity: Shown::new(skip, "activity", || g.run.activity.clone()),

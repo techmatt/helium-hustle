@@ -1,14 +1,17 @@
 // The game in play, kept in localStorage (`hh.save`) and tagged with the rules revision and
-// config hash; the Menu's named saves, autosaves and restart points are saves.ts's, in
+// config hash; its action list, but for the actions not yet stored, in IndexedDB (398:
+// gameActions.ts); the Menu's named saves, autosaves and restart points are saves.ts's, in
 // IndexedDB (savedb.ts). A save from another revision or config is tried as it is, on this
 // build's config (Matt, 290: docs/rulings/engine.md, *Saves*); one the engine can't load at
 // page load is set aside (`hh.save.aside`, the newest few, each exportable from Settings'
-// Developer section), never deleted, and a new game starts.
+// Developer section, its whole action list inline), never deleted, and a new game starts.
+// In memory a `Save` always holds the whole list: only `writeSave` and `loadSave` page it.
 
 import type { LastRun, Scenario, Stamped } from './engine';
 import type { Speed } from './clock';
 import type { StoryPage } from './story';
 import type { SummaryBase } from './store';
+import { isPaged, type GameActions, type PackedActions, type PagedActions } from './gameActions';
 import { ASIDE_KEY, CHECKPOINTS_KEY, SAVE_KEY, STORAGE_PREFIX } from './storageKeys';
 
 export { SAVE_KEY };
@@ -107,25 +110,74 @@ export function storageKeys(): string[] {
   }
 }
 
-/** A save (`older`: from another rules revision or config, to try on this one), or why
- * one was dropped (with its career's play log id, to close it). */
-type Loaded = { save: Save; older?: string } | { discarded: string; careerId?: string } | null;
+/** A save (`older`: from another rules revision or config, to try on this one; `text`: the
+ * save as stored, its whole action list inline, to set aside), or why one was dropped (with
+ * its career's play log id, to close it). */
+type Loaded =
+  | { save: Save; older?: string; text: () => string }
+  | { discarded: string; careerId?: string }
+  // 398: a paged save while IndexedDB is not open: left as it is, to load on a later visit.
+  | { unavailable: string }
+  | null;
 
-/** The saved game, and whether it is from another revision or config; or why it was dropped. */
-export function loadSave(revision: number, configHash: string): Loaded {
+/** `hh.save` as stored: a `Save` with its actions packed (gameActions.ts). */
+type StoredSave = Omit<Save, 'actions'> & PackedActions;
+
+/** The page's action store (store.ts sets it before the first load or write). */
+let paged: GameActions | null = null;
+
+export function useGameActions(g: GameActions): void {
+  paged = g;
+}
+
+/** The page's action store, if set. */
+export function gameActionsInUse(): GameActions | null {
+  return paged;
+}
+
+/** A stored save with its whole list inline (what a set-aside save keeps). */
+function inline(stored: Record<string, unknown>, actions: Stamped[]): Save {
+  const { actionsKey: _k, actionsStored: _s, actionsTail: _t, ...rest } = stored as Partial<PagedActions> & Record<string, unknown>;
+  return { ...(rest as unknown as Save), actions };
+}
+
+/** The saved game, its action list read back whole from IndexedDB when it is kept there,
+ * and whether it is from another revision or config; or why it was dropped. A save whose
+ * stored actions are missing is set aside as it stands, never loaded short. */
+export async function loadSave(revision: number, configHash: string): Promise<Loaded> {
   const raw = storageGet(SAVE_KEY);
   if (raw === null) return null;
-  let save: Save | null = null;
+  let stored: StoredSave | null = null;
   try {
-    save = JSON.parse(raw) as Save;
+    stored = JSON.parse(raw) as StoredSave;
   } catch {}
-  if (save === null || typeof save !== 'object' || typeof save.state !== 'string' || !Array.isArray(save.actions)) {
+  if (stored === null || typeof stored !== 'object' || typeof stored.state !== 'string' || (!Array.isArray((stored as { actions?: unknown }).actions) && !isPaged(stored))) {
     setAside(raw, 'unreadable');
     return { discarded: 'The saved game could not be read; it was set aside (Menu, Settings) and a new game started.' };
   }
-  if (save.revision !== revision) return { save, older: `rules revision ${save.revision} (this is ${revision})` };
-  if (save.configHash !== configHash) return { save, older: `another config (${save.configHash}, this is ${configHash})` };
-  return { save };
+  // 398: its actions are in IndexedDB, which this visit has no connection to (a passing
+  // failure, a private window): the save stays as it is, never set aside (its stored actions
+  // would be swept later), and the page plays nothing (store.ts `start`).
+  if (isPaged(stored) && (!paged || !paged.durable)) {
+    return { unavailable: "The saved game's action list is kept in the browser's IndexedDB, which did not open on this visit. The save is kept as it is: reload the page to play it." };
+  }
+  let actions: Stamped[];
+  try {
+    if (!paged) throw new Error('no action store');
+    actions = await paged.unpack(stored);
+  } catch (e) {
+    setAside(raw, `its action list could not be read: ${e}`);
+    return {
+      discarded: `The saved game's action list could not be read back from the browser's IndexedDB (${e instanceof Error ? e.message : e}); the save was set aside (Menu, Settings) and a new game started.`,
+      careerId: stored.careerId,
+    };
+  }
+  // Its own copy: the load path rebases `state` in place, and the set-aside copy is as stored.
+  const save = inline(stored as unknown as Record<string, unknown>, actions);
+  const text = isPaged(stored) ? () => JSON.stringify(inline(stored as unknown as Record<string, unknown>, actions)) : () => raw;
+  if (save.revision !== revision) return { save, text, older: `rules revision ${save.revision} (this is ${revision})` };
+  if (save.configHash !== configHash) return { save, text, older: `another config (${save.configHash}, this is ${configHash})` };
+  return { save, text };
 }
 
 // ---- saves set aside (290: an autosave the engine can't load, kept to study) ----------
@@ -139,6 +191,19 @@ export interface Aside {
   why: string;
   /** The autosave's JSON as it was stored. */
   raw: string;
+}
+
+/** The IndexedDB keys of set-aside saves whose actions are kept there (398): the action
+ * store never sweeps them. */
+export function asideKeys(): string[] {
+  return listAside().flatMap((a) => {
+    try {
+      const x: unknown = JSON.parse(a.raw);
+      return isPaged(x) ? [x.actionsKey] : [];
+    } catch {
+      return [];
+    }
+  });
 }
 
 export function listAside(): Aside[] {
@@ -186,14 +251,58 @@ export function downloadText(text: string, name: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-/** Writes the save; on failure (storage full) returns why, so the page can say so. */
+/** `save` as `hh.save` stores it (`packed`: its actions, from `paged.pack`). */
+function storedText(save: Save, packed: PackedActions): string {
+  const { actions: _all, ...rest } = save;
+  return JSON.stringify({ ...rest, ...packed } satisfies StoredSave);
+}
+
+/** Writes the save (398: its actions past those already in IndexedDB inline, the rest
+ * written there after); on failure (storage full) returns why, so the page can say so. */
 export function writeSave(save: Save): string | null {
+  const packed = paged ? paged.pack(save.actions) : { actions: save.actions };
+  let failed: string | null = null;
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(save));
-    return null;
+    localStorage.setItem(SAVE_KEY, storedText(save, packed));
   } catch (e) {
     console.warn('autosave failed', e);
-    return String(e);
+    failed = String(e);
+  }
+  paged?.wrote(failed === null);
+  return failed;
+}
+
+/** Writes `save`, a game that replaces the one in play (a load: the page reloads to it next),
+ * its whole action list put in IndexedDB first, so `hh.save` takes no long tail. On failure
+ * returns why, and the game in play's save stands. `retry`: called once more after a full
+ * storage, while it returns true (the oldest checkpoints dropped). `mine`: false once
+ * another tab has taken the game over (while the actions were written), and nothing is. */
+export async function writeLoadedSave(save: Save, retry: () => boolean, mine: () => boolean): Promise<string | null> {
+  let packed: PackedActions = { actions: save.actions };
+  if (paged) {
+    try {
+      packed = await paged.persist(save.actions);
+    } catch (e) {
+      // The store refused: inline, as before 398 (it may still fit).
+      console.warn('actions not stored', e);
+    }
+  }
+  if (!mine()) {
+    paged?.discard(packed);
+    return 'another tab took the game over';
+  }
+  const text = storedText(save, packed);
+  for (;;) {
+    try {
+      localStorage.setItem(SAVE_KEY, text);
+      paged?.stop();
+      return null;
+    } catch (e) {
+      if (retry()) continue;
+      console.warn('save failed', e);
+      paged?.discard(packed);
+      return String(e);
+    }
   }
 }
 

@@ -2744,6 +2744,25 @@ option.unavailable,
 .line .bar {
   min-width: 0;
 }
+/* 398 (381: "Buy Prope… · needs 10" beside an empty bar at 1280): in the right column a
+   command row is a flex row whose bar gives way first. Its shrink weight (1000 × 48px)
+   dwarfs the name's, so the bar narrows to nothing before the name loses a letter; with
+   room to spare the name's slot grows and the bar keeps its 48px at the right. */
+.lines:not(.block-lines) .line:not(.logic) {
+  display: flex;
+}
+.lines:not(.block-lines) .line:not(.logic) > * {
+  flex: none;
+}
+.lines:not(.block-lines) .line:not(.logic) > .grip {
+  width: 14px;
+}
+.lines:not(.block-lines) .line:not(.logic) > .line-main {
+  flex: 1 1 auto;
+}
+.lines:not(.block-lines) .line:not(.logic) > .bar {
+  flex: 0 1000 48px;
+}
 .line .grip {
   cursor: grab;
   color: var(--muted);
@@ -4802,15 +4821,26 @@ button.go:hover:not(:disabled) {
   padding: 0 3px;
 }
 /* A name wraps to two lines within the node's slot (368), cut only past that, the whole in its
-   title and the hover card (252); "seen in" stays one line. The time to go wraps freely. */
+   title and the hover card (252); "seen in" stays one line. The time to go wraps freely.
+   Lines break only at spaces (Matt via 398: `break-word` cut "Overclocki / ng" at 1280): each
+   word is its own nowrap box, a word wider than the slot ending in an ellipsis. */
 .et-nname {
   max-width: 100%;
   overflow: hidden;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
+  word-break: normal;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
+}
+.et-word {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: top;
 }
 .et-seen-in {
   max-width: 100%;

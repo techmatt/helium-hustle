@@ -38,7 +38,11 @@ The engine rules that bind every item are in [CLAUDE.md](../../CLAUDE.md), *Engi
 ## Saves
 
 - **Saves (locked; Matt, Dec 7, 290 rewrites it).** The game in play is a localStorage save
-  tagged with the rules revision and config hash. One from older rules is tried as it is, on
+  tagged with the rules revision and config hash; since 398 its action list lives in IndexedDB
+  (the state and the small fields stay in localStorage, with the actions not yet stored there),
+  and a save whose stored actions are missing is set aside, never loaded short (its stored
+  chunks kept with it); one whose IndexedDB does not open on a visit is left as it is, the
+  page playing nothing and saying to reload. One from older rules is tried as it is, on
   the current config, and kept if the engine loads it; one that doesn't load is set aside (the
   last 3, exportable from the Menu's Developer section), never deleted, and a new game starts
   with a one-line notice. The Menu's named saves, autosaves and restart points (396:

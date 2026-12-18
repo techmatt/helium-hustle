@@ -101,8 +101,15 @@ export function Stats({ s }: { s: Store }) {
             ['Shipments', c.lifetime_shipments],
             ['Buildings built', c.lifetime_buildings_built],
             ['Research completed', c.lifetime_research_completed],
-            // Act 1's run sets no record (288): the bests are Act 2's runs (297); best run
-            // credits starts at a floor Act 1's end sets (`act1_best_run_credits`).
+          ]}
+        />
+      </Section>
+      {/* Act 1's run sets no record (288): the bests are Act 2's runs (297), said once in the
+          heading, the labels plain (Matt, Dec 14; 398). Best run credits starts at a floor
+          Act 1's end sets (`act1_best_run_credits`). */}
+      <Section title="Career bests (Act 2 runs)" testid="stats-bests">
+        <Rows
+          rows={[
             ['Longest run', `${num(c.best_run_days)} ${c.best_run_days === 1 ? 'day' : 'days'}`],
             ['Best run credits', num(c.best_run_credits)],
             ['Best run shipments', c.best_run_shipments],

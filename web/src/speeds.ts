@@ -1,19 +1,30 @@
-// The game speeds the player picks from (the clock runs them: clock.ts). Plain TypeScript,
-// so the unit checks load it in Node.
+// The game speeds the player picks from (the clock runs them: clock.ts). The list and the
+// fastest speed before Accelerated Scheduling are the engine's (398: the view's
+// `game_speeds` and `slow_speed_max`, hh-core `programs::GAME_SPEEDS`; Matt,
+// docs/rulings/game.md, *Speed*); this file only picks from them. Plain TypeScript, so the
+// unit checks load it in Node.
 
-/** Every speed; 200x is the fastest (Matt, docs/rulings/game.md, *Speed*). */
-export const SPEEDS = [0, 1, 3, 10, 50, 200] as const;
-export type Speed = (typeof SPEEDS)[number];
-/** The fastest speed before Accelerated Scheduling (the view's `fast_speeds`) opens 50x and
- * 200x (Matt, 2026-11-26, amendment #3261). */
-const SLOW_MAX = 10;
+/** A game speed, 0 being pause: one of the view's `game_speeds`. */
+export type Speed = number;
 
-/** The speeds offered: 50x and 200x only once `fast` (the view's `fast_speeds`). */
-export function speedsOffered(fast: boolean): readonly Speed[] {
-  return fast ? SPEEDS : SPEEDS.filter((s) => s <= SLOW_MAX);
+/** What the view says about the speeds. */
+export interface Speeds {
+  game_speeds: readonly number[];
+  slow_speed_max: number;
 }
 
-/** A speed as offered now: one past the slow speeds drops to 10x until `fast`. */
-export function offeredSpeed(s: Speed, fast: boolean): Speed {
-  return fast || s <= SLOW_MAX ? s : SLOW_MAX;
+/** Whether `x` is one of the game's speeds. */
+export function isSpeed(v: Speeds, x: unknown): x is Speed {
+  return typeof x === 'number' && v.game_speeds.includes(x);
+}
+
+/** The speeds offered: those past `slow_speed_max` (50x and 200x) only once `fast` (the
+ * view's `fast_speeds`). */
+export function speedsOffered(v: Speeds, fast: boolean): readonly Speed[] {
+  return fast ? v.game_speeds : v.game_speeds.filter((s) => s <= v.slow_speed_max);
+}
+
+/** A speed as offered now: one past the slow speeds drops to the slow maximum until `fast`. */
+export function offeredSpeed(v: Speeds, s: Speed, fast: boolean): Speed {
+  return fast || s <= v.slow_speed_max ? s : v.slow_speed_max;
 }

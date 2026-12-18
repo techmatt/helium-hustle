@@ -75,7 +75,8 @@ under the pointer: in Blocks and in the right column's list alike (`ProgramLines
 reason line under the row. A failed, unparsed or locked row is tinted in place (red, red,
 amber) and its reason is a compact slot on the row's own line, cut short with an ellipsis: a
 build's "have N" slot becomes "needs <icon> 154", a command's name is followed by
-"· needs <icon> 154", an unparsed line says "not valid here", a locked one "locked". The full
+"· needs <icon> 154" (in the right column the row's progress bar narrows to nothing before
+the name is cut; 398), an unparsed line says "not valid here", a locked one "locked". The full
 message ("needed 154 Credits, had 100", the engine's lock reason) is in the row's hover.
 
 In Blocks (388) an `up to` line whose target is held now (`build ... up to N`, `buy land up

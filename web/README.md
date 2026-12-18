@@ -78,7 +78,13 @@ keep its box.
   ticking, on every action and speed change, and when the page is hidden or closed: the
   state, the record and the speed (a speed no longer offered reloads as 1x), tagged with the
   rules revision and config hash. One from another revision or config is tried as it is; one
-  the engine can't read is set aside with a notice (290).
+  the engine can't read is set aside with a notice (290). Its action list (398,
+  `src/gameActions.ts`) is in IndexedDB's `actions` store, in chunks of 1,000 under a key per
+  game: `hh.save` keeps `actionsKey`, `actionsStored` (in the store for certain) and
+  `actionsTail` (the rest, so a page close loses nothing); with no IndexedDB, `actions`
+  inline as before. A paged save on a visit whose IndexedDB does not open is left as it is
+  (the page writes nothing and says to reload); a set-aside save's chunks are never swept.
+  A script reading the action list reads it from both.
 - **The Menu** (396; [docs/ui/menu.md](../docs/ui/menu.md)): named saves, rolling autosaves
   and the two restart points (the current run's and timeline's first day) in IndexedDB
   (`src/savedb.ts`, `src/saves.ts`); every load reloads the page to the loaded game, paused,

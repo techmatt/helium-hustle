@@ -49,7 +49,8 @@ open, says "Grows only from the Earth Tech you direct." under its points (248, 3
   to the last reached node and on toward the next by the points' share. A ticked row
   (Matt, Dec 14) has its whole border in the track's color and a darker tone over the row.
   A node's labels keep to its slot (at 1280 about 64 px): a long name wraps to two lines
-  (368), cut past that, and "seen in timeline N" with an ellipsis, each whole in its title
+  (368), breaking only at spaces (398), a word too long for the slot ending in an ellipsis,
+  cut past two lines, and "seen in timeline N" with an ellipsis, each whole in its title
   and the hover card (252).
 - **Nodes are Cortex nodes,** a round socket with the track's emblem. States: reached
   (filled, glowing), next and waiting on a pick (dashed rim), seen in an earlier timeline

@@ -73,7 +73,11 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   2026-11-26, over 109's default): the open tiles pack from the top in `content/nav.json`'s
   order with no gaps, a panel that opens appears with a short fade and the unread dot; every nav
   dot (unread, pad ready, No cargo) sits inside its tile, right edge, centered on the label,
-  side by side when a tile shows more than one. The order (Matt, Dec 7; 290, over 124's):
+  side by side when a tile shows more than one. A name the column cuts (1280) has a plain
+  title while cut, never when whole (Matt via 398, over 349's no-hover rule in
+  [ui-cards.md](ui-cards.md) for that case only). The left column's boredom row reads compact
+  ("1.2K / 2K", K from 1,000; a four-digit cap cut its names at 1280), there only: the status
+  bar keeps full figures (Matt via 398). The order (Matt, Dec 7; 290, over 124's):
   Buildings, Research, Commands, Programs, Launch Pads, Projects, Adversaries, Ideologies,
   Timeline, Earth Tech, Space, Cortex, Retirement, Achievements, Story, Stats, Menu; hidden
   tiles close up. *(default, 290)* Vault and Dyson go after Cortex and before
@@ -129,7 +133,8 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
 - **The Menu (Options before 396) and cheats**: [ui-options.md](ui-options.md) (split in 375).
 - **Stats (Matt, Dec 14; 368).** Each resource's breakdown opens with a bold, ruled-off Net
   row (its sources summed, last day and average); Career labels carry no qualifiers, "Years
-  played" in years; Active modifiers list each source and its own share under the total (one
+  played" in years; the four bests sit in their own section, "Career bests (Act 2 runs)",
+  the qualifier in the heading only (Matt via 398's prompt: Act 1's run sets no record); Active modifiers list each source and its own share under the total (one
   source on the same line), percents to at most one place.
 - **The autoplayer toolbar (Matt, 2026-11-28; 158):** [sim-debug.md](sim-debug.md), *The live autoplayer*.
 - **Screenshots stay out of git (2026-11-22; changed 2026-12-04, 245, and 2026-12-08, 298).**

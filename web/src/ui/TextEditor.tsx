@@ -97,6 +97,14 @@ function edited(draft: string, base: Base, parsed: Parse | null): boolean {
   return true;
 }
 
+/** (398) Tells the engine whether the tab has a Text draft not applied yet, only when that
+ * changes (`set_program_draft`): while it does, a program's `load` into the tab is held back
+ * as for unsaved edits (docs/rulings/programs-editor.md). */
+function syncDraft(program: number, draft: boolean): void {
+  const p = store.view?.programs[program];
+  if (p && p.draft !== draft && !store.summary) act({ type: 'set_program_draft', program, draft });
+}
+
 /** Sends the draft's lines as the program, unless they are its lines already. The pointer
  * stays on its instruction (`edit_program`, 140): the lines kept are matched by their
  * instruction, counts aside. Returns the program's lines after, or the error. */
@@ -200,8 +208,13 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
         if ('error' in r) {
           unsaved.set(program, l.draft);
           setNotice(`Programs: Program ${slotLetter(program)} not saved (${r.error}); the text is kept there.`);
-        } else latest.current.base = { entries: JSON.stringify(r.entries), text: l.draft };
+          // 398: the kept text is still a draft the engine must count.
+          syncDraft(program, true);
+          return;
+        }
+        latest.current.base = { entries: JSON.stringify(r.entries), text: l.draft };
       }
+      syncDraft(program, false);
     };
     window.addEventListener('pagehide', leave);
     return () => {
@@ -277,6 +290,9 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
         const l = latest.current;
         if (l.parsed?.text !== l.draft) l.parsed = parse(l.draft);
         if (edited(l.draft, l.base, l.parsed)) applyRef.current();
+        // 398: still unapplied (it failed): the engine hears of it before the clock moves.
+        const c = latest.current;
+        if (edited(c.draft, c.base, c.parsed)) syncDraft(program, true);
       }),
     [],
   );
@@ -330,6 +346,11 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   const outside = currentJson !== base.entries && dirty;
   // 391: paused, the button only reads "Applied" (an auto-apply that failed offers it again).
   const autoApplied = paused && !applyError && !outside && !(dirty && heldOver);
+  // 398: a draft the clock can play past unapplied (typed while running, a failed or held-back
+  // auto-apply) is told to the engine, so a program's `load` never replaces the tab under it.
+  // Paused typing that applies itself in ~300 ms isn't told (it never meets a tick).
+  const holdsDraft = dirty && (!paused || applyError !== null || heldOver);
+  useEffect(() => syncDraft(program, holdsDraft), [holdsDraft, s.version]);
   // 387: the colors, cut from the draft as typed (the engine's words, by look); a line the
   // last parse left red stays plain.
   const tokens = useMemo(() => {

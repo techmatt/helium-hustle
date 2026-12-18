@@ -45,7 +45,8 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   head) says what the view does, carrying what the tile's card said; the Menu (Options then), Stats and Story
   have none (Matt, Dec 13, answering 349's question 1: those views explain themselves). *Default (349):* each
   dot's words show on hovering the dot itself (the "Now" row is gone with the card); the
-  gray news dot keeps its browser tooltip.
+  gray news dot keeps its browser tooltip. (398, 381's deferred row) A tile's name cut by
+  its width takes a plain title with the whole name, only while it is cut.
 - **Help cards (Matt, 2026-12-08; 302).** Hovering a resource (its Resources row or its chip)
   or a game term opens one small styled card, in place of the browser's tooltip:
   a header in the thing's own color with its icon (a resource's chip, a term's tile icon)

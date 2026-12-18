@@ -23,7 +23,8 @@ only timelines 1-T (a first fall past T counts as never). `--json` prints one ro
 
 Standard library only. Replaces the per-item readers (326 ana.py, 330/337 falls.py, 339/340
 summ.py and the like), which stay with their write-ups; 339's `summ.py` also reads the battle
-achievements' bests.
+achievements' bests. `first_fall` is the one first-fall rule: `scripts/tab.py` and
+`scripts/shipcal/bars.py` import it.
 """
 import argparse
 import json
@@ -36,6 +37,13 @@ import sys
 TL_LINE = re.compile(r'^t(\d+)\s+(\w+) ')
 FLEET = re.compile(r'fleet (\d+) ships str (\d+) intel (\d+) cost (\d+)(?: own (\d+))?')
 WAVE = re.compile(r'w(\d) (\w+) x[\d.]+ kept (\d+)/(\d+)')
+
+
+def first_fall(timelines):
+    """The first fall: the tag of the first `(tag, outcome)` pair whose outcome is `won`, else
+    None. The tag is the caller's: a timeline number, a count from `--from`, or the timeline
+    itself."""
+    return next((tag for tag, outcome in timelines if outcome == 'won'), None)
 
 
 def hf_timelines(rec):
@@ -82,7 +90,7 @@ def careers(path, upto=None):
                 sys.exit(f'{path}: seed {rec.get("seed")}: neither a handsfree nor a timelines --json record')
             if upto is not None:
                 tls = [t for t in tls if t['n'] <= upto]
-            first = next((t for t in tls if t['outcome'] == 'won'), None)
+            first = first_fall((t, t['outcome']) for t in tls)
             w3 = first['waves'].get(3) if first else None
             rows.append(dict(file=path, seed=rec['seed'], cmd=rec.get('cmd'),
                              fall=first['n'] if first else None,

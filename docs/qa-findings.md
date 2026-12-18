@@ -114,7 +114,17 @@ Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_rep
 `a_retirement_notes_what_the_run_unlocked_since_its_last_day`, qa's `HH_NEW` *battle* and
 *rows*, e2e section 8 (Text's Apply), 381's hunt.mjs.
 
-New fixed rows go in a table here (the next is 314): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 321): `| # | Finding | Fix | Guard |`.
+
+| # | Finding | Fix | Guard |
+|---|---|---|---|
+| 314 | The arrival battle (30 warships) took ~146 s at 4x before Continue (322) | Continue works from the start in both layouts: early, it skips to the result and goes on (398) | qa's *input* check |
+| 315 | At 1280 a nav tile's name beside a dot was cut with nothing to read it by (381) | A plain title on the name only while it is cut, set as the pointer enters (398) | none (by hand) |
+| 316 | At 1280 Earth Tech's node names broke mid-word ("Overclocki / ng") (381) | Lines break only at spaces; a word too long for the slot ends in an ellipsis (`.et-word`, 398) | qa's *overflow* check |
+| 317 | At 1280 in Act 2 a four-digit boredom cap cut every name in the left column (381) | The left column's boredom row reads compact ("1.2K / 2K"; `compact`), the status bar in full (398) | `npm run unit` (`compact`) |
+| 318 | Act 1's right column cut its first command ("Buy Prope… · needs 10") beside an empty bar at 1280 (381) | The right column's command row is a flex row whose bar gives way before the name (398) | none (by hand) |
+| 319 | Stats' Career bests read "Longest run 0 days" after a ten-year Act 1 run (381) | The four bests in their own section, "Career bests (Act 2 runs)", labels plain (398) | 297's browser.mjs reads "(Act 2 runs)" |
+| 320 | A save held every action: ~40,000 actions outgrew localStorage (`hh.save` 1.67 M characters at a sim-played Timeline 4, 396) | The game in play's action list is in IndexedDB in chunks; `hh.save` keeps the state and the actions not stored yet (398) | `npm run unit` (`gameActions`), 398's `storage_check.mjs` |
 
 ## Deferred (Matt's decisions)
 

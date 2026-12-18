@@ -37,11 +37,11 @@ pub fn empty_library_line(target: Option<&str>, name: &str, named: Option<u32>) 
     named.is_none() && target.is_some_and(|t| t.trim() == name)
 }
 
-/// (359) The speeds `set speed` takes, 0 being `pause`: the speed buttons' (web
-/// `speeds.ts`, `SPEEDS`; Matt, docs/rulings/game.md, *Speed*).
+/// (359) The speeds `set speed` takes, 0 being `pause`, and the speed buttons' (the view's
+/// `game_speeds`, 398; Matt, docs/rulings/game.md, *Speed*).
 pub const GAME_SPEEDS: [u32; 6] = [0, 1, 3, 10, 50, 200];
 /// The fastest speed before Accelerated Scheduling (`view::FAST_SPEEDS_FLAG`) opens 50x and
-/// 200x (web `speeds.ts`, `SLOW_MAX`).
+/// 200x (the view's `slow_speed_max`).
 pub const SLOW_SPEED_MAX: u32 = 10;
 /// Why a `set speed` line past 10x waits.
 pub const FAST_SPEEDS_LOCKED: &str = "50x and 200x need Accelerated Scheduling";
@@ -224,6 +224,13 @@ pub fn set_program(r: &Rules, g: &mut GameState, program: u32, entries: &[Entry]
     // (395) An edit, not a load: the lines last loaded or saved are kept to compare with.
     program_mut(g, program)?.editing();
     put_entries(g, program, entries)
+}
+
+/// (398) The page's Text draft of a tab stands (`draft`) or is gone (applied or discarded):
+/// [`Program::unsaved`] counts it, so a program's `load` into the tab is held back.
+pub fn set_draft(g: &mut GameState, program: u32, draft: bool) -> Result<(), String> {
+    program_mut(g, program)?.draft = draft;
+    Ok(())
 }
 
 /// (377) Restarts a program: the pointer back to line 1 with no runs done, every repeat
@@ -758,8 +765,6 @@ fn check_act(
     }
     // (target ok, tab wanted, amount)
     let (target_ok, wants_tab, amount_rule) = match verb {
-        // (393) A pad line is its command's line; the verbs stay only to read lines saved before.
-        Verb::LaunchPads | Verb::LoadPads => return Err(format!("{} is a command line", verb_words(verb))),
         Verb::SetPads => (target.is_some_and(traded), false, Takes::Required),
         Verb::Run => (target.is_some_and(|b| c.building(b).is_some()), false, Takes::Required),
         Verb::SetMassDriver => (target.is_some_and(traded), false, Takes::No),

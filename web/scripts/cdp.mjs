@@ -350,10 +350,12 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await setBoredom(0);
     await jump(days);
   };
-  /** Clicks away, as a player would, what stands over the game: the arrival's battle (once
-   * its Continue enables), the timeline summary, scene slides, story pages, the run summary;
-   * until `until()` holds or none is left. `on(kind, detail)` runs before each click (a
-   * script's captures): kind `arrival` (as it shows), `arrival-ended` ({ ms } waited),
+  /** Clicks away, as a player would, what stands over the game: the arrival's battle (Skip,
+   * then its Continue once the result shows; 398: Continue works from the start, but a
+   * capture wants the ending), the timeline summary, scene slides, story pages, the run
+   * summary; until `until()` holds or none is left. `on(kind, detail)` runs before each click
+   * (a script's captures): kind `arrival` (as it shows), `arrival-ended` ({ ms } from Skip to
+   * the result),
    * `timeline-summary`, `scene` ({ text }), `story` ({ quest }), `summary`. */
   const clearModals = async ({ until = async () => false, on = async () => {}, max = 80, pause = 250, arrivalMs = 90000 } = {}) => {
     for (let i = 0; i < max; i++) {
@@ -363,7 +365,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
         // A wave plays at one watchable speed (338): its Skip goes to the ending.
         if (await exists('[data-testid="battle-skip"]')) await click('[data-testid="battle-skip"]', 'the battle Skip');
         const t0 = Date.now();
-        await waitFor(`!document.querySelector('[data-testid="arrival-continue"]').disabled`, 'the arrival battle ends', arrivalMs);
+        await waitFor(`!!document.querySelector('[data-testid="battle-ending"]') || !document.querySelector('[data-testid="battle-canvas"]')`, 'the arrival battle ends', arrivalMs);
         await on('arrival-ended', { ms: Date.now() - t0 });
         await click('[data-testid="arrival-continue"]', 'the arrival Continue');
       } else if (await exists('[data-testid="timeline-summary"]')) {

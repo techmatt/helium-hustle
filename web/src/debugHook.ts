@@ -32,6 +32,12 @@ export function installDebugHook(): void {
     stop: (): void => stopAutopilot(),
     /** Its progress line: `{ text, running }`. */
     pilot: pilotStatus,
+    /** (398) The game's action count (read only): the action list itself is in IndexedDB,
+     * so e2e and qa count it here rather than in `hh.save`. */
+    actionCount: (): number => store.actionCount,
+    /** (398) Program tab `i` as the engine's view holds it now (read only): its lines, light
+     * and `draft` (398's browser check of the load block). */
+    program: (i: number) => store.view?.programs[i] ?? null,
     /** The engine's `swarm` view now (read only; 241's screenshot script waits on it). */
     swarm: () => store.view?.swarm ?? null,
     /** Whether program instructions are open (348: e2e's wait, the panel's Add row gone). */

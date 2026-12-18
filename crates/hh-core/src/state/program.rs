@@ -57,9 +57,36 @@ fn stored_depth(depth: u8, indented: bool) -> u8 {
     }
 }
 
+/// (393) A pad verb's line as saved before 393 (`{"op":"act","verb":"load_pads"}`, or
+/// `launch_pads`, an optional good as its target) reads as its command's line on the same
+/// good, count 1. The verbs themselves are gone (398); no content pad command: none.
+fn legacy_pad_line(v: &serde_json::Value) -> Option<Entry> {
+    let o = v.as_object()?;
+    if o.get("op")?.as_str()? != "act" {
+        return None;
+    }
+    let launch = match o.get("verb")?.as_str()? {
+        "launch_pads" => true,
+        "load_pads" => false,
+        _ => return None,
+    };
+    let command = crate::content::content().pad_command(launch)?.id.clone();
+    let text = |k: &str| o.get(k).and_then(|x| x.as_str()).map(str::to_string);
+    let depth = o.get("depth").and_then(|x| x.as_u64()).map_or(0, |d| d.min(u8::MAX as u64) as u8);
+    let indented = o.get("indented").and_then(|x| x.as_bool()).unwrap_or(false);
+    Some(Entry {
+        op: Op::Command { command, target: text("target"), count: 1 },
+        depth: stored_depth(depth, indented),
+        var: text("var"),
+    })
+}
+
 impl<'de> Deserialize<'de> for Entry {
     fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Entry, D::Error> {
         let v = serde_json::Value::deserialize(d)?;
+        if let Some(e) = legacy_pad_line(&v) {
+            return Ok(e);
+        }
         let first = match serde_json::from_value::<StoredEntry>(v.clone()) {
             Ok(e) => return Ok(Entry { op: e.op.unlegacy(), depth: stored_depth(e.depth, e.indented), var: e.var }),
             Err(e) => e,
@@ -368,22 +395,14 @@ impl Op {
     }
 
     /// (351) A command line naming a grouped row's id (`promote_titanium`, as saved before
-    /// 351) as its group and target (`promote` on `titanium`); (393) a pad verb's line
-    /// (`load pads` and `launch pads` as saved before 393) as its command's line on the
-    /// same good; any other line as it was.
+    /// 351) as its group and target (`promote` on `titanium`); any other line as it was.
+    /// (A pad verb's line saved before 393 is read as its command's by `legacy_pad_line`.)
     pub fn unlegacy(self) -> Op {
         match self {
             Op::Command { command, target: None, count } => match crate::content::legacy_command(&command) {
                 Some((c, t)) => Op::Command { command: c.to_string(), target: Some(t.to_string()), count },
                 None => Op::Command { command, target: None, count },
             },
-            // 393: a pad verb's line is its command's (`load pads [good]`).
-            Op::Act { verb: verb @ (Verb::LoadPads | Verb::LaunchPads), target, tab, amount } => {
-                match crate::content::content().pad_command(verb == Verb::LaunchPads) {
-                    Some(c) => Op::Command { command: c.id.clone(), target, count: 1 },
-                    None => Op::Act { verb, target, tab, amount },
-                }
-            }
             op => op,
         }
     }
@@ -393,11 +412,6 @@ impl Op {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Verb {
-    /// Before 393, `launch pads <good | all>`: read as the Launch Pads command's line
-    /// (`Op::unlegacy`), never written.
-    LaunchPads,
-    /// Before 393, `load pads <good | all>`: read as the Load Pads command's line.
-    LoadPads,
     /// `set pads <good> up to N`: points idle pads at the good.
     SetPads,
     /// `run <building> <N | all>` (293, replacing `pause` and `resume`): exactly N of it
@@ -661,6 +675,10 @@ pub struct Program {
     /// never replaces unsaved lines ([`Program::unsaved`]).
     #[serde(default, skip_serializing_if = "is_default")]
     pub saved: Saved,
+    /// (398) The page holds a Text draft of this tab not applied yet (`SetProgramDraft`):
+    /// the engine never sees its lines, but the tab counts as unsaved while it stands.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub draft: bool,
 }
 
 /// (395) A tab's lines against what was last loaded into it or saved from it.
@@ -679,13 +697,16 @@ pub enum Saved {
 impl Program {
     /// (395) The tab holds unsaved edits: lines, and not the ones last loaded into it or
     /// saved from it (an empty tab never does; lines written from scratch and never saved do).
+    /// (398) A Text draft not applied yet counts too, an empty tab's included, until the page
+    /// says it was applied or discarded.
     pub fn unsaved(&self) -> bool {
-        !self.entries.is_empty()
-            && match &self.saved {
-                Saved::Never => true,
-                Saved::Same => false,
-                Saved::Was(base) => *base != self.entries,
-            }
+        self.draft
+            || !self.entries.is_empty()
+                && match &self.saved {
+                    Saved::Never => true,
+                    Saved::Same => false,
+                    Saved::Was(base) => *base != self.entries,
+                }
     }
 
     /// (395) The lines are about to be edited (not loaded): keeps the ones last loaded or

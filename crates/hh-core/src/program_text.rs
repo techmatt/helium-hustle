@@ -229,8 +229,6 @@ pub fn op_text(op: &Op) -> String {
             let n = || amount.map(|a| format!(" {}", amount_text(a))).unwrap_or_default();
             let p = || crate::state::slot_letter(tab.unwrap_or(0));
             match verb {
-                // Never a program's line (393: read as its command's line, `Op::unlegacy`).
-                Verb::LaunchPads | Verb::LoadPads => programs::verb_words(*verb),
                 Verb::SetPads => format!("set pads {} up to{}", t(), n()),
                 Verb::Run => format!("run {}{}", t(), n()),
                 Verb::SetMassDriver => format!("set mass driver {}", t()),

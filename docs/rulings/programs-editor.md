@@ -93,8 +93,14 @@ Variables and the right column (Variables, Library, All instructions):
   pass loads normally. A manual Load from the Library still overwrites without a block. The
   state is saved with the game and goes wherever the tab's text goes. *Defaults (395):* a
   line loading into its own tab is held back the same way; a tab already holding the named
-  program's lines is done as before (no yellow); an edit undone is not unsaved; a Text draft
-  not applied yet is not the tab's text (it is kept as a draft, as before).
+  program's lines is done as before (no yellow); an edit undone is not unsaved.
+- **An unapplied Text draft counts as unsaved (Matt, Dec 18; 398).** A tab with a Text draft
+  typed and not applied yet has unsaved edits for the load block, exactly as applied unsaved
+  edits do, until the draft is applied and saved or discarded; the page tells the engine
+  (`set_program_draft`). *Defaults (398):* told only when the clock can pass it unapplied
+  (typed while running, a failed or held-back auto-apply; paused typing applies in ~300 ms);
+  an empty tab's draft counts; a reload drops drafts (they live in the page), so the flag
+  clears on load.
 - **Pickers list everything unlocked this career (Matt, Dec 15; 376).** Goal: design
   programs before things are available right now. Every option list in the editor (Blocks'
   dropdowns for build, run, research, fund, buy, set pads, focus, pick and the like, and the

@@ -129,6 +129,22 @@ impl Content {
             }
             need(req(&c.requires), format!("{w}: bad requires"));
             need(c.scale_modifier.as_deref().is_none_or(modifier), format!("{w}: unknown modifier"));
+            // 398: each factor names a key its kind reads (a talent's sum for `extra`, a
+            // modifier otherwise), a resource unless it is on boredom, and one kind and
+            // resource once (each is applied once, so their order never matters).
+            for (i, f) in c.factors.iter().enumerate() {
+                let key_ok = match f.on {
+                    FactorOn::Extra => crate::modules::cortex::TALENT_KEYS.contains(&f.key.as_str()),
+                    _ => modifier(&f.key),
+                };
+                need(key_ok, format!("{w}: factor key {:?} is unknown for {:?}", f.key, f.on));
+                need(
+                    (f.on == FactorOn::Boredom) == f.resource.is_none() && f.resource.as_deref().is_none_or(res),
+                    format!("{w}: factor {:?} names a bad resource", f.key),
+                );
+                let twice = c.factors[..i].iter().any(|x| x.on == f.on && x.resource == f.resource);
+                need(!twice, format!("{w}: two {:?} factors on {:?}", f.on, f.resource));
+            }
             // 351: a grouped row names a group, and a resource as its target, once in it.
             match (&c.group, &c.target) {
                 (None, None) => {}

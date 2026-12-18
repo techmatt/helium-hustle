@@ -35,6 +35,7 @@ pub(super) fn research(r: &Rules, g: &GameState, skip: bool) -> Vec<ResearchView
                 done: g.run.research.contains(&item.id),
                 visible: research::shown(g, item),
                 affordable: research::buyable_at(g, item, cost, &over_cap),
+                short: research::short_of(g, cost),
                 over_cap,
                 keep: keep::research(g, item),
                 auto: g.career.auto_research.contains(&item.id),

@@ -956,7 +956,7 @@ async function pass(seed, width, theme, others = []) {
     const onModal = async (kind, d) => {
       if (kind === 'arrival') await capture('act2-arrival');
       else if (kind === 'arrival-ended') {
-        if (d.ms > 60000) note('input', `the arrival's battle took ${Math.round(d.ms / 1000)} s to let Continue`);
+        if (d.ms > 60000) note('input', `the arrival's battle took ${Math.round(d.ms / 1000)} s to show its result`);
         await capture('act2-arrival-ended');
         await battleSummaryProbe();
       } else if (kind === 'timeline-summary') await capture('act2-timeline-summary');
@@ -1435,7 +1435,7 @@ async function pass(seed, width, theme, others = []) {
         on: async (kind, d) => {
           if (kind === 'arrival') await fastest();
           else if (kind === 'arrival-ended') {
-            if (d.ms > 5000) note('input', `the arrival battle (30 warships, skipped) took ${Math.round(d.ms / 1000)} s to let Continue`);
+            if (d.ms > 5000) note('input', `the arrival battle (30 warships, skipped) took ${Math.round(d.ms / 1000)} s to show its result`);
             await capture('new-battle-ended');
           } else await onModal(kind, d);
         },
@@ -1815,9 +1815,10 @@ async function pass(seed, width, theme, others = []) {
     await click(`#theme [data-theme-pick="${theme}"]`, `theme ${theme}`);
     // A forced retirement at 10x: boredom set just under its cap, the clock run.
     await panel('menu');
-    // At the cap the Resources row shows ("229 / 1,200"; a tunable), not just under it: a
+    // At the cap the Resources row holds (`data-cap`; a tunable), not just under it: a
     // career with Cheat Fountains loses boredom by the day and would never get there.
-    const boredomCap = await evaluate(`Number((document.querySelector('[data-res="boredom"]')?.closest('tr')?.textContent.match(/\\/\\s*([\\d,]+)/)?.[1] ?? '1000').replace(/,/g, ''))`);
+    // The row's exact cap (398: the left column shows it compact, "1K").
+    const boredomCap = await evaluate(`Number(document.querySelector('tr[data-res="boredom"]')?.dataset.cap ?? 1000)`);
     await page.setBoredom(boredomCap);
     // The summary comes up over Buildings: a double-click on Continue must not let its
     // second click land on whatever the summary covered (a card buys on a click).
@@ -1840,14 +1841,15 @@ async function pass(seed, width, theme, others = []) {
       const sameForm = /^Year \d/.test(dates[0]) === /^Year \d/.test(dates[1]);
       if (sameForm && dates[0] !== dates[1]) note('text', `forced retirement: the summary says it ended on ${dates[0]}, the status bar behind it ${dates[1]}`);
       await capture('forced-summary');
-      // The cards behind the summary are the ended run's (104): count the save's Buy actions.
-      const owned = `JSON.parse(localStorage.getItem('hh.save')).actions.filter((a) => a.action.type === 'buy').length`;
+      // The cards behind the summary are the ended run's (104): count the game's actions
+      // (398: the list is in IndexedDB; any action at all is the finding).
+      const owned = `window.hhDebug.actionCount()`;
       const o0 = await evaluate(owned);
       const p = await evaluate(`(() => { const r = document.querySelector('[data-testid="continue"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
       await mouse(p.x, p.y, { clicks: 2 });
       const under = await evaluate(`(() => { const e = document.elementFromPoint(${p.x}, ${p.y}); return e ? (e.closest('.card, button')?.className ?? e.tagName) : ''; })()`);
       const hint = await evaluate(`[...document.querySelectorAll('.buy-hint.short')].map((h) => h.textContent).join(' ')`);
-      if ((await evaluate(owned)) !== o0 || hint) note('input', `a double-click on Continue: its second click landed on ${under} (Buy actions ${o0} -> ${await evaluate(owned)}${hint ? `, hint "${hint}"` : ''})`);
+      if ((await evaluate(owned)) !== o0 || hint) note('input', `a double-click on Continue: its second click landed on ${under} (actions ${o0} -> ${await evaluate(owned)}${hint ? `, hint "${hint}"` : ''})`);
       // Nor selects what it landed on (165: the whole panel under it highlighted).
       if (await selection()) note('input', `a double-click on Continue selected text under it: "${(await selection()).slice(0, 40)}"`);
       await evaluate('getSelection().removeAllRanges()');
@@ -2141,7 +2143,7 @@ async function pass(seed, width, theme, others = []) {
         while (await exists('[data-testid="arrival-continue"], [data-testid="timeline-summary"], [data-testid="scene"], [data-testid="story-modal"], [data-testid="summary"]')) {
           if (await exists('[data-testid="arrival-continue"]')) {
             await evaluate(`document.querySelector('[data-testid="battle-skip"]')?.click()`);
-            await waitFor(`!document.querySelector('[data-testid="arrival-continue"]').disabled`, 'the battle ends', 120000);
+            await waitFor(`!!document.querySelector('[data-testid="battle-ending"]') || !document.querySelector('[data-testid="battle-canvas"]')`, 'the battle ends', 120000);
             await click('[data-testid="arrival-continue"]', 'the arrival Continue');
           } else if (await exists('[data-testid="timeline-summary"]')) await click('[data-testid="continue-timeline"]', 'the timeline summary Continue');
           else if (await exists('[data-testid="summary"]')) await click('[data-testid="continue"]', 'the run summary Continue');

@@ -26,7 +26,10 @@ nothing).
   the Tender's repair is a beam, the Resonator releases drones. **A follow camera** (Matt, Dec
   12; 339) frames Earth and every craft, eased (`World.draw`); craft keep their screen size
   (no 1.25×). Scout fights: [space.md](space.md). A wave plays at one speed (`WATCH_SPEED`, a sim second a second) whatever the game's, **Skip**
-  ends it; a story page that day shows over it and the wave waits.
+  ends it; a story page that day shows over it and the wave waits. **Continue** works from
+  the start, in both layouts (Matt via 398; 322's deferred row): pressed while the wave plays
+  it skips to the result and goes on at once, landing where a Continue after the replay does
+  (the engine already holds the wave's result: the replay is display).
 - **`battleDraw.ts`:** the starfield backdrop and each type's silhouette (`drawBackdrop`,
   `drawUnit`; `drawIcon` for the readouts' icons), for the arrival's picture and the Space
   screen. The mock's own field renderer went with it (372).

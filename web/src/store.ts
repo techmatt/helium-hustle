@@ -14,7 +14,7 @@
 
 import { useEffect, useState } from 'preact/hooks';
 import baselineConfig from '../../configs/baseline.json?raw';
-import { Clock, SPEEDS, offeredSpeed, type Speed } from './clock';
+import { Clock, isSpeed, offeredSpeed, type Speed } from './clock';
 import {
   engine,
   type Action,
@@ -51,8 +51,27 @@ import {
 } from './autoplay';
 import * as playlog from './playlog';
 import { advance, logRecord, observe, openLog, recorderJson, startRecorder, type LogGame } from './record';
-import { downloadText, dropOldestCheckpoint, loadSave, SAVE_KEY, setAside, storageGet, storageKeys, storageRemove, storageSet, writeSave, type Checkpoint, type CheckpointRef, type Save } from './save';
-import { openIndexedDb } from './savedb';
+import {
+  asideKeys,
+  downloadText,
+  dropOldestCheckpoint,
+  gameActionsInUse,
+  loadSave,
+  SAVE_KEY,
+  setAside,
+  storageGet,
+  storageKeys,
+  storageRemove,
+  storageSet,
+  useGameActions,
+  writeLoadedSave,
+  writeSave,
+  type Checkpoint,
+  type CheckpointRef,
+  type Save,
+} from './save';
+import { gameActions } from './gameActions';
+import { memoryDb, openIndexedDb, type SaveDb } from './savedb';
 import { CHEATS_KEY, FAST_CHEAT_KEY, HIDE_SEEN_POPUPS_KEY, LIBRARY_KEY, NOT_SETTINGS, STORAGE_PREFIX, TALENTS_KEY, refusedKey, skipKey } from './storageKeys';
 import {
   AUTOSAVE_MS,
@@ -168,6 +187,9 @@ let game: Game;
 let sessionOpen = false;
 /** Another tab took this career over: this page stops playing, saving and logging. */
 let stoodDown = false;
+/** 398: the saved game's actions are in an IndexedDB this visit could not open: nothing is
+ * written over its save (`start`). */
+let saveHeld = false;
 let lastSave = 0;
 /** When the Menu's last rolling autosave was asked for (`save`). */
 let lastAutosave = performance.now();
@@ -1018,15 +1040,15 @@ function runTicks(ticks: number, toQuest = true): void {
 /** (359) A program's `set speed` line: the clock takes its speed from the day it ran
  * (0 pauses; the player resumes by hand). The engine offers only speeds the player has. */
 function programSpeed(s: number): void {
-  const want = SPEEDS.find((x) => x === s);
-  if (want === undefined) return;
+  if (!isSpeed(store.view, s)) return;
+  const want = s;
   // The wake in progress has run its days: none more are owed at the old speed.
   clock.forgetTimeAway();
   setSpeed(want);
 }
 
 function save(): void {
-  if (stoodDown) return;
+  if (stoodDown || saveHeld) return;
   lastSave = performance.now();
   if (lastSave - lastCheckpoint > CHECKPOINT_MS) checkpoint();
   const s = currentSave();
@@ -1076,6 +1098,9 @@ function currentSave(): Save {
 }
 
 export function setNotice(text: string | null): void {
+  // 398: the same notice again changes nothing, so a refusal repeated in an effect (a
+  // stood-down tab's Text draft flag) never re-renders the page in a loop.
+  if (store.notice === text) return;
   store.notice = text;
   emit();
 }
@@ -1184,8 +1209,8 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
   // intro to hold the clock) started at one without it plays at 10x (165: it ran on at
   // 200x with no speed button lit).
   const fast = fastSpeeds(store.view);
-  resumeSpeed = offeredSpeed(resumeSpeed, fast);
-  const sp = offeredSpeed(store.speed, fast);
+  resumeSpeed = offeredSpeed(store.view, resumeSpeed, fast);
+  const sp = offeredSpeed(store.view, store.speed, fast);
   if (store.storyPages.length === 0 && sp !== store.speed) {
     clock.setSpeed(sp);
     playlog.log('speed', { from: store.speed, speed: sp });
@@ -1301,9 +1326,10 @@ export function act(action: Action): boolean {
 }
 
 /** Applies an action to the game in hand and logs it (`by`: `autoplayer` for the
- * autoplayer's moves, null for the player's); the one path every action takes. `run`:
- * the run before it. No save or redraw. */
-function applyNow(action: Action, run: number, by: 'autoplayer' | null): boolean {
+ * autoplayer's moves, `load` for the page's own bookkeeping at a load (398), null for the
+ * player's, whose lines alone carry pacing); the one path every action takes. `run`: the
+ * run before it. No save or redraw. */
+function applyNow(action: Action, run: number, by: 'autoplayer' | 'load' | null): boolean {
   const before = game.state;
   try {
     game.state = engine.apply(game.state, action);
@@ -1342,7 +1368,7 @@ export function shownCalendarDay(s: Store): number | null {
 
 export function setSpeed(want: Speed): void {
   // 50x and 200x wait for Accelerated Scheduling (the view's `fast_speeds`).
-  const s = offeredSpeed(want, fastSpeeds(store.view));
+  const s = offeredSpeed(store.view, want, fastSpeeds(store.view));
   if (stoodDown) return;
   if (s !== 0 && pilotBusy()) return;
   // Settle the ticks owed at the old speed first: they may end the run, and then the
@@ -1518,8 +1544,8 @@ export function setFastCheat(on: boolean): void {
  * play and the one a resume goes back to come down to 10x, so no speed runs unlit (165). */
 function dropFastSpeeds(): void {
   if (fastSpeeds(store.view)) return;
-  resumeSpeed = offeredSpeed(resumeSpeed, false);
-  setSpeed(offeredSpeed(store.speed, false));
+  resumeSpeed = offeredSpeed(store.view, resumeSpeed, false);
+  setSpeed(offeredSpeed(store.view, store.speed, false));
 }
 
 export function setCheatsEnabled(on: boolean): void {
@@ -1632,13 +1658,13 @@ export function loadSavedCheckpoint(c: SavedCheckpoint): void {
 
 /** Writes `loaded` as the save and reloads the page to it (the career in play, already
  * settled and checkpointed, closes its log); false, and the reason said, if storage would
- * not take it. Every load goes through saves.ts `leaveTo`, which calls this last. */
-function reloadTo(loaded: Save, name: string): boolean {
+ * not take it. Every load goes through saves.ts `leaveTo`, which calls this last and waits. */
+async function reloadTo(loaded: Save, name: string): Promise<boolean> {
   // No career id: the load opens a new log for it; paused, as a load after a jump. Storage
   // full: the oldest checkpoints go first, as for the autosave (the one loading is in hand).
+  // 398: its actions go to IndexedDB first, so a long game's save fits.
   loaded = { ...loaded, page: playlog.pageId };
-  let failed = writeSave(loaded);
-  while (failed && dropOldestCheckpoint()) failed = writeSave(loaded);
+  const failed = await writeLoadedSave(loaded, dropOldestCheckpoint, () => !stoodDown);
   // The career in play goes on (165: its log was closed before a failed write).
   if (failed) {
     setNotice(`Loading ${name} failed (${failed}).`);
@@ -1734,7 +1760,7 @@ const savesHost = {
   leave: reloadTo,
   reload: (why: string): void => {
     // The same career goes on after the reload: its log is not closed.
-    writeSave({ ...currentSave(), speed: 0 });
+    if (!saveHeld) writeSave({ ...currentSave(), speed: 0 });
     playlog.log('session_end', { reason: why });
     leavePage();
   },
@@ -1857,6 +1883,8 @@ export function importLibraries(f: LibrariesFile, overwrite: boolean): void {
 function standDown(): void {
   if (stoodDown) return;
   stoodDown = true;
+  // 398: nor to the action store (the other tab writes and tidies it now).
+  gameActionsInUse()?.stop();
   abortAutopilot();
   stopAutoplay(false);
   clock.stop();
@@ -1876,8 +1904,9 @@ function readSavePage(): string | undefined {
   }
 }
 
-/** Loads the save (or starts a new game) and starts the clock. */
-export function start(): void {
+/** Loads the save (or starts a new game) and starts the clock. Async since 398: the save's
+ * action list is read back from IndexedDB before anything plays. */
+export async function start(): Promise<void> {
   configHash = engine.resolveConfig(baselineConfig).hash;
   store.configHash = configHash;
   void playlog.start();
@@ -1887,7 +1916,14 @@ export function start(): void {
     day: store.view?.day ?? 0,
     speed: store.speed,
   }));
-  const loaded = loadSave(engine.rulesRevision(), configHash);
+  // 398: one IndexedDB connection, for the game in play's actions and the Menu's saves.
+  const db: SaveDb = await openIndexedDb().catch((e) => {
+    console.warn('no save store', e);
+    return memoryDb();
+  });
+  // A set-aside save's stored actions are never swept (its export reads them).
+  useGameActions(gameActions(db, asideKeys));
+  const loaded = await loadSave(engine.rulesRevision(), configHash);
   let how = 'new';
   if (loaded && 'save' in loaded) {
     try {
@@ -1899,7 +1935,8 @@ export function start(): void {
         s.revision = engine.rulesRevision();
         s.configHash = configHash;
       }
-      const fast = fastSpeeds(engine.view(s.state)); // throws if the engine can't read it
+      const loadedView = engine.view(s.state); // throws if the engine can't read it
+      const fast = fastSpeeds(loadedView);
       game = { state: s.state, seed: s.seed, scenario: s.scenario, actions: s.actions, careerId: s.careerId ?? '' };
       // A save from before play logs: its log starts now, carrying the actions so far.
       const fresh = !game.careerId;
@@ -1926,8 +1963,8 @@ export function start(): void {
       how = 'save';
       // A speed no longer offered (an older save's 2000x or 10000x debug speed) reloads as 1x;
       // 50x or 200x without Accelerated Scheduling as 10x.
-      const normal = (x: number): x is Speed => (SPEEDS as readonly number[]).includes(x);
-      const offered = (x: Speed) => offeredSpeed(x, fast);
+      const normal = (x: unknown): x is Speed => isSpeed(loadedView, x);
+      const offered = (x: Speed) => offeredSpeed(loadedView, x, fast);
       const speed = offered(normal(s.speed) ? s.speed : 1);
       clock.speed = speed;
       store.speed = speed;
@@ -1947,6 +1984,12 @@ export function start(): void {
       // The scenes this career has played and the beat occasions come: none plays again.
       told.scenes.clear();
       if (Array.isArray(s.seenScenes)) for (const id of s.seenScenes) if (typeof id === 'string') told.scenes.add(id);
+      // 398: a Text draft lives only in the page and none outlives it, so a tab the engine
+      // still counts as drafted (`set_program_draft`) is cleared.
+      const drafted = (JSON.parse(game.state) as { run?: { programs?: { draft?: boolean }[] } }).run?.programs ?? [];
+      drafted.forEach((p, program) => {
+        if (p.draft) applyNow({ type: 'set_program_draft', program, draft: false }, head().career.run_number, 'load');
+      });
       refresh(true);
       // A run summary left open is still open, and so is a fall.
       store.summary = s.summary ?? null;
@@ -1977,7 +2020,8 @@ export function start(): void {
       }
     } catch (e) {
       // 290: never deleted: set aside to study (Settings' Developer section lists and exports it).
-      const raw = storageGet(SAVE_KEY) ?? JSON.stringify(loaded.save);
+      // 398: as stored, its whole action list inline (none of it left only in IndexedDB).
+      const raw = loaded.text();
       const kept = setAside(raw, `${loaded.older ?? 'this build'}: ${e}`);
       // Storage too full to set it aside: it goes to a downloaded file instead.
       if (!kept) downloadText(raw, 'helium-hustle-save.json');
@@ -1988,6 +2032,17 @@ export function start(): void {
       setNotice(`The saved game${loaded.older ? `, from ${loaded.older},` : ''} could not be loaded, so it was ${where} and a new game started.`);
       how = 'save unreadable';
     }
+  } else if (loaded && 'unavailable' in loaded) {
+    // 398: a game to show, played and saved by nothing: the save stays for a later visit.
+    saveHeld = true;
+    newGame(firstSeed(), null, 'save unavailable');
+    stoodDown = true;
+    gameActionsInUse()?.stop();
+    clock.stop();
+    clock.speed = 0;
+    store.speed = 0;
+    setNotice(loaded.unavailable);
+    how = 'save unavailable';
   } else {
     // A discarded save's career keeps its log, closed.
     if (loaded?.careerId) playlog.log('career_end', { reason: loaded.discarded, offline: true }, loaded.careerId);
@@ -2002,7 +2057,7 @@ export function start(): void {
   // fit it; a missing one is read off the state the page loaded (`pointsOfState`), unless a
   // run has started since.
   const loadedPoints = pointsOfState();
-  void initSaves(savesHost, openIndexedDb).then((stored) => {
+  void initSaves(savesHost, async () => db).then((stored) => {
     if (stoodDown) return;
     const at = standing();
     const pick = (which: keyof Points): Point | null =>

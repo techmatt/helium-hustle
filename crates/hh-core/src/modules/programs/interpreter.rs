@@ -5,6 +5,7 @@
 //! checks, processors and overclocks.
 
 use super::*;
+use crate::content::FactorOn;
 
 /// The command's unlock holds now.
 pub fn unlocked(g: &GameState, c: &Command) -> bool {
@@ -16,35 +17,14 @@ pub fn visible(g: &GameState, c: &Command) -> bool {
     unlocked(g, c) || g.career.used_commands.contains(&c.id)
 }
 
-/// Talents' factors on one cost or output of one command (docs/rules/cortex.md, *Effects*):
-/// (command, resource, modifier key).
-/// 271 adds Earth Tech's: Buy Power's credits (Earth Grid Expansion), Dream's Helium-3 (the
-/// Dream research) and Run Simulations' pay (Lunar Laser Uplink).
-const TALENT_COSTS: &[(&str, &str, &str)] = &[
-    ("dream", "energy", "dream_energy_mult"),
-    ("introspect", "energy", "introspect_energy_mult"),
-    ("buy_power", "credits", "buy_power_cost_mult"),
-    ("dream", "he3", "dream_he3_mult"),
-];
-const TALENT_OUTPUTS: &[(&str, &str, &str)] = &[
-    ("cloud_compute", "credits", "cloud_compute_credit_mult"),
-    ("buy_power", "energy", "buy_power_energy_mult"),
-    ("run_simulations", "credits", "run_simulations_credit_mult"),
-];
-/// Talents' extra output of one command each execution: (command, resource, talent key).
-const TALENT_EXTRAS: &[(&str, &str, &str)] = &[
-    ("dream", "insight", "dream_insight_add"),
-    ("introspect", "science", "introspect_science_add"),
-    ("run_simulations", "insight", "run_simulations_insight_add"),
-];
-/// Talents' factors on one command's own boredom (373): (command, modifier key).
-const TALENT_BOREDOM: &[(&str, &str)] = &[("cloud_compute", "cloud_compute_boredom_mult")];
-
 /// The modifier keys [`flows`] reads only behind [`command_factors_may_be_live`]:
-/// `fund_cost_mult` and the factor tables' keys (its test's list).
+/// `fund_cost_mult` and the commands' cost and output factors' keys (content's `factors`,
+/// 398; its test's list).
 #[cfg(test)]
 pub(crate) fn guarded_factor_keys() -> impl Iterator<Item = &'static str> {
-    std::iter::once("fund_cost_mult").chain(TALENT_COSTS.iter().chain(TALENT_OUTPUTS).map(|&(_, _, k)| k))
+    let factors = crate::content::content().commands.iter().flat_map(|c| &c.factors);
+    std::iter::once("fund_cost_mult")
+        .chain(factors.filter(|f| matches!(f.on, FactorOn::Cost | FactorOn::Output)).map(|f| f.key.as_str()))
 }
 
 /// Whether any of [`flows`]' talent, Earth Tech and milestone-passive command factors can
@@ -105,19 +85,22 @@ pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BT
             let m = modifier(r, g, "fund_cost_mult");
             costs.values_mut().for_each(|v| *v = *v * m);
         }
-        for &(cmd, res, key) in TALENT_COSTS {
-            if let (true, Some(v)) = (cmd == c.id, costs.get_mut(res)) {
-                *v = *v * modifier(r, g, key);
+        // 398: the command's content `factors` (talents' and Earth Tech's): each kind and
+        // resource once, so the order within a kind changes nothing.
+        let factors = |on: FactorOn| c.factors.iter().filter(move |f| f.on == on);
+        for f in factors(FactorOn::Cost) {
+            if let Some(v) = f.resource.as_deref().and_then(|res| costs.get_mut(res)) {
+                *v = *v * modifier(r, g, &f.key);
             }
         }
-        for &(cmd, res, key) in TALENT_OUTPUTS {
-            if let (true, Some(v)) = (cmd == c.id, produces.get_mut(res)) {
-                *v = *v * modifier(r, g, key);
+        for f in factors(FactorOn::Output) {
+            if let Some(v) = f.resource.as_deref().and_then(|res| produces.get_mut(res)) {
+                *v = *v * modifier(r, g, &f.key);
             }
         }
-        for &(cmd, res, key) in TALENT_EXTRAS {
-            let add = crate::modules::cortex::bonus(g, key);
-            if cmd == c.id && add > Fx::ZERO {
+        for f in factors(FactorOn::Extra) {
+            let add = crate::modules::cortex::bonus(g, &f.key);
+            if let (Some(res), true) = (f.resource.as_deref(), add > Fx::ZERO) {
                 *crate::state::slot(&mut produces, res) += add;
             }
         }
@@ -160,7 +143,7 @@ pub fn boredom_effect(r: &Rules, g: &GameState, c: &Command) -> Fx {
 /// The flat boredom one execution adds: the content's, unless a completed
 /// project's boredom modifiers replace it, from day 0 of every run (Burnout
 /// starts only the daily growth), × the talents' `command_boredom_mult` (and the command's own
-/// key in `TALENT_BOREDOM`, 373) and the career's boredom resistance (371); a relief
+/// `boredom` factor in content, 373, 398) and the career's boredom resistance (371); a relief
 /// (negative) is × its tagged axis's modifier when it has one (Theorize, the Rationalist
 /// relief, also × `theorize_relief_mult`).
 pub fn flat_boredom(r: &Rules, g: &GameState, c: &Command) -> Fx {
@@ -174,8 +157,8 @@ pub fn flat_boredom(r: &Rules, g: &GameState, c: &Command) -> Fx {
     }
     if b > Fx::ZERO {
         let mut b = b * modifier(r, g, "command_boredom_mult");
-        if let Some(&(_, key)) = TALENT_BOREDOM.iter().find(|(id, _)| *id == c.id) {
-            b = b * modifier(r, g, key);
+        if let Some(f) = c.factors.iter().find(|f| f.on == FactorOn::Boredom) {
+            b = b * modifier(r, g, &f.key);
         }
         return b * crate::modules::career::boredom_resistance(r, g);
     }
@@ -546,9 +529,6 @@ fn act(
 ) -> LineOutcome {
     let ok = |res: Result<(), String>| if res.is_ok() { LineOutcome::Ran } else { LineOutcome::Failed };
     match verb {
-        // Never a program's line: a stored one reads as its command's line (393,
-        // `Op::unlegacy`) and `set_program` refuses one built in code.
-        Verb::LaunchPads | Verb::LoadPads => LineOutcome::Failed,
         Verb::SetPads => {
             let (Some(good), Some(Amount::N(n))) = (target, amount) else {
                 return LineOutcome::Failed;

@@ -336,7 +336,34 @@ pub struct Command {
     pub effect: Option<CommandEffect>,
     /// A modifier key scaling both its costs and its production.
     pub scale_modifier: Option<String>,
+    /// (398) The Cortex talents' and Earth Tech's factors on its flows (docs/rules/cortex.md,
+    /// *Effects*; `programs::flows`, `programs::flat_boredom`). Absent: none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub factors: Vec<CommandFactor>,
     pub description: String,
+}
+
+/// (398) One factor on a command's flows: a modifier key's product on one cost (`cost`), one
+/// output (`output`) or its own boredom (`boredom`, no resource), or a talent's sum added to
+/// one output each execution (`extra`, `cortex::bonus`). Costs and outputs are scaled only
+/// while `programs::command_factors_may_be_live`; boredom always.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CommandFactor {
+    pub on: FactorOn,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resource: Option<String>,
+    pub key: String,
+}
+
+/// (398) What a [`CommandFactor`] acts on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FactorOn {
+    Cost,
+    Output,
+    Extra,
+    Boredom,
 }
 
 impl Command {

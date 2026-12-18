@@ -70,6 +70,7 @@ pub(super) fn driver(r: &Rules, g: &GameState) -> Option<DriverView> {
         per_day: shipments::driver_per_day(r, g),
         energy,
         powered: shipments::driver_energy_on_hand(r, g) >= energy,
+        ready: shipments::driver_ready(r, g),
         pays,
     })
 }

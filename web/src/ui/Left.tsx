@@ -4,7 +4,7 @@
 import { Fragment, type ComponentChildren } from 'preact';
 import type { CortexView } from '../engine';
 import { speedsOffered } from '../clock';
-import { boredomAmount, boredomRate, capitalize, held, num, perDay, signed } from '../format';
+import { boredomRate, capitalize, compact, held, num, perDay, signed } from '../format';
 import { fastSpeeds, navHasNews, playerSetSpeed, seen, type Store } from '../store';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Breakdown, RateCell, Section, isCapped, modText, navShown, risingIsBad } from './common';
@@ -85,7 +85,18 @@ export function Left({
             }}
           >
             <NavIcon id={t.id} />
-            <span class="nav-name">{t.name}</span>
+            {/* A plain title only while the column cuts the name (398, 381's "Achievem…"):
+                set or cleared as the pointer enters, so a whole name has no hover (349). */}
+            <span
+              class="nav-name"
+              onMouseEnter={(e) => {
+                const el = e.currentTarget;
+                if (el.scrollWidth > el.clientWidth) el.title = t.name;
+                else el.removeAttribute('title');
+              }}
+            >
+              {t.name}
+            </span>
             {/* Each dot's words on hovering the dot (349: the tiles' cards, which listed them
                 in a "Now" row, are gone). */}
             {navHasNews(t.id) && <span class="dot dot-new" title="Something new" />}
@@ -100,7 +111,7 @@ export function Left({
       <div class="speed">
         <div class="label">Game Speed</div>
         <div class="speeds" id="speeds" role="group" aria-label="Speed">
-          {speedsOffered(fastSpeeds(v)).map((sp) => (
+          {speedsOffered(v, fastSpeeds(v)).map((sp) => (
             <button
               type="button"
               key={sp}
@@ -123,10 +134,12 @@ export function Left({
                 const cap = r.cap === null ? null : Number(r.cap);
                 const full = cap !== null && amt >= cap;
                 const empty = amt <= 0;
-                // Boredom reads as the status bar shows it (format.ts, boredomAmount / boredomRate).
+                // Boredom's rate reads as the status bar shows it (format.ts, boredomRate); its
+                // amount and cap compact here only ("1.2K / 2K", 398: a four-digit cap cut
+                // every name in the column at 1280). The status bar keeps the full figures.
                 const bored = r.id === 'boredom';
-                const amount = bored ? boredomAmount(r.amount) : held(r.amount);
-                let shown = r.cap === null ? amount : `${amount} / ${num(r.cap)}`;
+                const amount = bored ? compact(r.amount) : held(r.amount);
+                let shown = r.cap === null ? amount : `${amount} / ${bored ? compact(r.cap, true) : num(r.cap)}`;
                 // The rate is the engine's (tomorrow's). At its
                 // cap it reads the surplus the cap throws away, muted and marked; capped
                 // Energy's surplus is spare power, good news: it shows green. Short, it reads
@@ -154,6 +167,8 @@ export function Left({
                   <tr
                     data-res={r.id}
                     data-amount={r.amount}
+                    // The exact cap for scripts (boredom's shows compact, 398).
+                    data-cap={r.cap ?? undefined}
                     class={`res-row${opens ? '' : ' no-breakdown'}${isOpen ? ' open' : ''}${s.fresh.has(`resource:${r.id}`) ? ' is-new' : ''}`}
                     // The name whole, should the column cut it (329): a resource's card
                     // (data-help) names it and wins; a row without one shows this tooltip.

@@ -31,7 +31,8 @@ async function main(): Promise<void> {
   const engine = loadEngine();
   warmFallbackFonts();
   await engine;
-  start();
+  // 398: async, the save's actions are read back from IndexedDB.
+  await start();
   installDebugHook();
   // The boot line goes: left under the app, a page scrolled into view (a focused control
   // near the bottom) showed "Loading…" below the status bar and cut the title.

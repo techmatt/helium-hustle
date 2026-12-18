@@ -207,9 +207,14 @@ pub fn set_rate(r: &Rules, g: &mut GameState, rate: Option<Fx>) -> Result<(), St
     Ok(())
 }
 
-/// `v` new Insight: the open account's rate, summed over its days, takes what it still
-/// wants first; returns what reaches the stock.
-pub fn pay(r: &Rules, g: &mut GameState, v: Fx) -> Fx {
+/// The flow source Insight's breakdown shows his share under ("Paid to ATLAS", 398).
+pub const PAID_SOURCE: &str = "atlas_paid";
+
+/// `v` new Insight from `source`: the open account's rate, summed over its days, takes what
+/// it still wants first; returns what reaches the stock. Insight's flows show the share
+/// (398, as the Earth Tech funnel's for Science): made by `source`, then sent under
+/// [`PAID_SOURCE`], so its breakdown nets to the stock's change. Flows are display only.
+pub fn pay(r: &Rules, g: &mut GameState, source: &str, v: Fx) -> Fx {
     if v <= Fx::ZERO || !noticed(g) {
         return v;
     }
@@ -223,6 +228,10 @@ pub fn pay(r: &Rules, g: &mut GameState, v: Fx) -> Fx {
     if let Some(t) = g.saga.timeline.as_mut() {
         t.atlas_paid = t.atlas_paid.saturating_add(take);
     }
+    // What the stock would have gained: the share takes Insight's debug boost, as the rest does.
+    let shown = crate::cheat::boosted(g, crate::modules::cortex::INSIGHT, take);
+    g.track(source, crate::modules::cortex::INSIGHT, shown, Fx::ZERO);
+    g.track(PAID_SOURCE, crate::modules::cortex::INSIGHT, Fx::ZERO, shown);
     v - take
 }
 

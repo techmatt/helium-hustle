@@ -129,9 +129,12 @@ fn merge(logged: &Value, today: &Value, path: &str, depth: u32, w: &mut Vec<Stri
     Value::Object(out)
 }
 
-/// The page's fastest speed but a debug one (`web/src/speeds.ts`, `SPEEDS`): a log
-/// that played faster used a debug speed, an accelerator.
-pub const MAX_SPEED: u32 = 200;
+/// The page's fastest speed but a debug one (hh-core's `programs::GAME_SPEEDS`, the view's
+/// `game_speeds`): a log that played faster used a debug speed, an accelerator.
+pub const MAX_SPEED: u32 = {
+    let s = hh_core::modules::programs::GAME_SPEEDS;
+    s[s.len() - 1]
+};
 
 /// An accelerator's action: a boost, the autopilot, the cheat building, or a research or
 /// quest completed by cheat ([`ACCELERATOR_KINDS`] by name).

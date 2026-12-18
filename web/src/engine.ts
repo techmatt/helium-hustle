@@ -279,8 +279,8 @@ export interface Clause {
  * plus or minus a number. */
 export type SetValue = { number: Fx } | { reading: Reading } | { add: Fx } | { sub: Fx };
 
-/** The verbs of an `act` line (hh-core `state::Verb`, less `launch_pads` and `load_pads`:
- * the engine keeps those only to read lines saved before 393, as command lines). */
+/** The verbs of an `act` line (hh-core `state::Verb`; a pad verb's line saved before 393
+ * reads as its command's line, 398). */
 export type Verb =
   | 'set_pads'
   | 'run'
@@ -412,6 +412,9 @@ export interface ProgramView {
   repeats: (Repeat | null)[];
   /** The tab's status light, judged on the last day played; null with no processors. */
   status: ProgramStatus | null;
+  /** (398) The engine holds that this page has a Text draft of the tab not applied yet
+   * (`set_program_draft`): a program's `load` into the tab is held back meanwhile. */
+  draft: boolean;
 }
 
 /** A program tab's light: green every step ran in full, yellow some were short or
@@ -495,6 +498,8 @@ export interface DriverView {
   per_day: Fx;
   energy: Fx;
   powered: boolean;
+  /** (398) Its cargo is full: it launches at the day's end once `powered`. */
+  ready: boolean;
   pays: Fx;
 }
 
@@ -549,6 +554,8 @@ export interface ResearchView {
   done: boolean;
   visible: boolean;
   affordable: boolean;
+  /** (398) The science still missing for its price; null once the stock covers it. */
+  short: Fx | null;
   /** Resources whose cost exceeds their cap: refused until storage grows (267). */
   over_cap: string[];
   keep: Keep;
@@ -1538,6 +1545,10 @@ export interface View {
   help: ResourceHelp[];
   /** The 50x and 200x speeds are open (Accelerated Scheduling, bought once a career). */
   fast_speeds: boolean;
+  /** (398) Every game speed, 0 being pause, and the fastest open before Accelerated
+   * Scheduling: the speed buttons and keys read them here (speeds.ts). */
+  game_speeds: number[];
+  slow_speed_max: number;
   can_retire: boolean;
   /** The next day ends this run by a retirement (boredom at its cap): the per-day rates read 0.
    * A fall next day is not one (its rates are the day's with the swarm held off, 234). */

@@ -33,6 +33,8 @@ import os
 import statistics as st
 import sys
 
+from falls import first_fall
+
 
 def timeline(f):
     e = f['end']
@@ -55,9 +57,10 @@ def timeline(f):
 
 
 def career(c, first):
-    tls = [timeline(f) for f in c['falls'][first - 1:]]
-    fall = next((i + first for i, t in enumerate(tls) if t['won']), None)
-    return tls, fall
+    falls = c['falls'][first - 1:]
+    # Counted from `first`, not the timeline's number: `ck` checkpoints count from the checkpoint.
+    fall = first_fall(enumerate((f['end']['outcome'] for f in falls), first))
+    return [timeline(f) for f in falls], fall
 
 
 def summarize(items):

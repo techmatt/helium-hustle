@@ -181,7 +181,8 @@ export function LaunchPads({ s }: { s: Store }) {
  * launches when full and the energy on hand covers its pulse. No pads, no propellant. */
 function MassDriver({ v }: { v: View }) {
   const d = v.mass_driver!;
-  const full = Number(d.cargo) >= Number(d.capacity);
+  // Full: the engine's `ready` (398), never the page's own comparison.
+  const full = d.ready;
   const label = d.good === null ? 'No cargo: pick one' : full ? (d.powered ? 'Launches today' : 'Full: needs energy') : 'loading';
   return (
     <Section title={`Mass Driver (${d.segments} segment${d.segments === 1 ? '' : 's'})`}>

@@ -23,6 +23,7 @@ what the page keeps beside it (`save.ts`'s `Save`).
 | What | Store | Why there |
 |---|---|---|
 | The game in play (`hh.save`) | localStorage | It is written as the page closes, which only a synchronous store can do. |
+| Its action list (398, `gameActions.ts`) | IndexedDB, store `actions`, in chunks; `hh.save` keeps the actions not yet stored there | The list only grows (~1.5 M characters at a sim player's Timeline 4); with no IndexedDB it stays in `hh.save`. |
 | Settings (theme, cheats, folds, …) | localStorage, keys starting `hh` | Small, read at boot. |
 | The two libraries (`hh.library`, `hh.talents`) | localStorage | As since 344 and 360. |
 | Named saves, autosaves, the restart points | IndexedDB, database `helium-hustle` (`savedb.ts`) | A save runs to megabytes; localStorage holds about 5 MB in all. |

@@ -61,7 +61,8 @@ what 5 played years would; [attention.md](attention.md)).
 
 **Appeasement.** Each day he asks for Insight (the ask, from his strength). A daily rate
 (`set_atlas_rate`, the `pay atlas` verb) is sent from new Insight before it reaches the stock
-(`attention::produce`) until the open account is paid up; it pays only once he has noticed
+(`attention::produce`; Insight's day flows show it, made by its source and "Paid to ATLAS",
+398) until the open account is paid up; it pays only once he has noticed
 the player this timeline. Unset, the rate follows the ask; set, it is at most
 `atlas_rate_max_mult ×` the ask. Programs make Insight in lumps (an Introspect line runs some
 days, not all), so the days gather in an **account**: each day's first step adds yesterday's

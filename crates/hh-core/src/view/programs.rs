@@ -44,6 +44,9 @@ pub struct ProgramView {
     /// The tab's light, judged on the last day played; `None` with no
     /// processors assigned.
     pub status: Option<ProgramStatus>,
+    /// (398) The engine holds that the page has a Text draft of this tab not applied yet
+    /// (`SetProgramDraft`): the page tells it only when that changes.
+    pub draft: bool,
 }
 
 /// A program tab's status light: how its steps went the last day played.
@@ -304,6 +307,7 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
                 .collect(),
             repeats: (0..p.entries.len() as u32).map(|l| p.repeats.get(&l).copied()).collect(),
             status: status(r, g, i, running[i]),
+            draft: p.draft,
         })
         .collect()
 }

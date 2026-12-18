@@ -381,9 +381,15 @@ pub fn driver_per_day(r: &Rules, g: &GameState) -> Fx {
     r.p.shipments.driver_cargo_per_segment.mul_int(i64::from(g.working(MASS_DRIVER)))
 }
 
+/// (398) The Mass Driver's cargo is full (`driver_capacity`): it launches once the energy on
+/// hand covers its pulse.
+pub fn driver_ready(r: &Rules, g: &GameState) -> bool {
+    g.run.driver.cargo >= r.p.shipments.driver_capacity
+}
+
 /// The Mass Driver's day (271; after the buildings' day, so today's energy is in): with a
 /// good and a segment working, it loads [`driver_per_day`] from the good's stockpile up to
-/// `driver_capacity`; once full, it launches if the energy on hand covers its pulse
+/// `driver_capacity`; once full ([`driver_ready`]), it launches if the energy on hand covers its pulse
 /// ([`driver_energy`]), paying as a pad launch does (a full launch for the timeline's count).
 /// No pad, no Load, no propellant.
 pub fn driver_day(r: &Rules, g: &mut GameState) {
@@ -398,7 +404,7 @@ pub fn driver_day(r: &Rules, g: &mut GameState) {
         g.run.driver.cargo += take;
     }
     let pulse = driver_energy(r, g);
-    if g.run.driver.cargo >= cap && driver_energy_on_hand(r, g) >= pulse {
+    if driver_ready(r, g) && driver_energy_on_hand(r, g) >= pulse {
         g.consume(MASS_DRIVER, super::economy::ENERGY, pulse);
         let cargo = std::mem::take(&mut g.run.driver.cargo);
         record_launch(r, g, MASS_DRIVER, &good, cargo, cap);

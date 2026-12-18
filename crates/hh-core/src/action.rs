@@ -43,6 +43,13 @@ pub enum Action {
     RestartProgram {
         program: u32,
     },
+    /// (398) The page's Text editor holds a draft of this tab not applied yet (`draft`
+    /// true), or no longer does (applied or discarded): while it stands a program's `load`
+    /// into the tab is held back as for unsaved edits. Not a program edit.
+    SetProgramDraft {
+        program: u32,
+        draft: bool,
+    },
     /// (328) Add a program variable or set its initial value (its current value too).
     SetVariable {
         name: String,

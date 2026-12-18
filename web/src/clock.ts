@@ -5,7 +5,7 @@
 // is closed: there is no offline progress.
 
 import type { Speed } from './speeds';
-export { SPEEDS, offeredSpeed, speedsOffered, type Speed } from './speeds';
+export { isSpeed, offeredSpeed, speedsOffered, type Speed } from './speeds';
 
 /** Ticks per second at 1x. */
 const TICKS_PER_SECOND = 1;

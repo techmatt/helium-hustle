@@ -15,7 +15,9 @@ export const STORAGE_PREFIX = 'hh';
 
 // ---- the game and its debug copies (no settings) ------------------------------------------
 
-/** The game in play (save.ts). */
+/** The game in play (save.ts). Since 398 its action list is in IndexedDB (gameActions.ts):
+ * this key holds `actionsKey`, `actionsStored` and `actionsTail` in place of `actions`
+ * (`actions` inline only where the browser gives no IndexedDB). */
 export const SAVE_KEY = 'hh.save';
 /** Autosaves the engine couldn't load, set aside to study (save.ts, 290). */
 export const ASIDE_KEY = 'hh.save.aside';

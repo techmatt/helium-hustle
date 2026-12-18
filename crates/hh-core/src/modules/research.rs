@@ -355,10 +355,17 @@ fn blocked_at_price(g: &GameState, price: Fx, over: &[String]) -> Option<Blocked
     if !over.is_empty() {
         return Some(Blocked::OverCap(over.to_vec()));
     }
-    if g.amount(SCIENCE) < price {
+    if short_of(g, price).is_some() {
         return Some(Blocked::Short);
     }
     None
+}
+
+/// (398) The science still missing at `price` (its [`price`]): none once the stock covers it
+/// (the card's "Short of Science (N more)").
+pub fn short_of(g: &GameState, price: Fx) -> Option<Fx> {
+    let more = price - g.amount(SCIENCE);
+    (more > Fx::ZERO).then_some(more)
 }
 
 /// [`blocker`] is none: `item` can be bought now (a yes/no that words no refusal).

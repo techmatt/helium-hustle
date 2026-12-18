@@ -163,6 +163,7 @@ impl Rules {
                 programs::edit_program(self, &mut h, *program, entries, from)
             }
             Action::RestartProgram { program } => programs::restart(&mut h, *program),
+            Action::SetProgramDraft { program, draft } => programs::set_draft(&mut h, *program, *draft),
             Action::SetProcessors { program, processors } => programs::set_processors(&mut h, *program, *processors),
             Action::SetVariable { name, value } => programs::variables::set_variable(self, &mut h, name, *value),
             Action::RemoveVariable { name } => programs::variables::remove_variable(&mut h, name),
@@ -209,8 +210,9 @@ impl Rules {
         if achievements::touches_program(a, h.run.day) {
             h.run.program_touched = true;
         }
-        // 376: opening a Cortex draft is the client's bookkeeping, not an order.
-        if !matches!(a, Action::Cheat { .. } | Action::CortexDraft) {
+        // 376: opening a Cortex draft is the client's bookkeeping, not an order; so is 398's
+        // Text draft flag.
+        if !matches!(a, Action::Cheat { .. } | Action::CortexDraft | Action::SetProgramDraft { .. }) {
             h.run.last_order = Some(h.run.day);
         }
         events::trim_activity(self, &mut h);

@@ -286,7 +286,7 @@ pub fn produce(r: &Rules, g: &mut GameState, source: &str, resource: &str, v: Fx
     // The Earth Tech funnel takes its share of science income first (earth_tech.md).
     let v = if resource == super::economy::SCIENCE { super::earth_tech::funnel(g, source, v) } else { v };
     // 306: ATLAS's Insight rate is sent from new Insight before it reaches the stock.
-    let v = if resource == super::cortex::INSIGHT { atlas::pay(r, g, v) } else { v };
+    let v = if resource == super::cortex::INSIGHT { atlas::pay(r, g, source, v) } else { v };
     g.produce(source, resource, v);
     if resource == super::economy::CREDITS {
         // What was actually added (the debug boost included), never below 0.

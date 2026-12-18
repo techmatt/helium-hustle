@@ -498,8 +498,10 @@ function Node({
       {u.capstone && <span class="et-pick-one et-capstone-tag">Capstone</span>}
       <Socket t={t} u={u} st={st} known={known} picked={picked} hover={part} onPart={setPart} onPick={pick} />
       <span class="et-nlabel">
+        {/* Lines break only at spaces (398: "Overclocki / ng" at 1280); a word too long for
+            the slot ends in an ellipsis (each word its own cut box, style.css .et-word). */}
         <span class="et-nname" {...tip(shownName)}>
-          {shownName}
+          {shownName.split(' ').flatMap((w, i) => [i > 0 ? ' ' : null, <span class="et-word" key={i}>{w}</span>])}
         </span>
         {lab.seen && <span class="et-seen-in" {...tip(`seen in timeline ${u.seen_in}`)}>seen in timeline {u.seen_in}</span>}
         {toGo && (

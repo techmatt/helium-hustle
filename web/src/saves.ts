@@ -256,8 +256,9 @@ export interface Host {
   settle(): void;
   /** The clock again, after a leave that failed. */
   resume(): void;
-  /** Writes `save` as the game in play and reloads the page to it; false if it couldn't. */
-  leave(save: Save, why: string): boolean;
+  /** Writes `save` as the game in play and reloads the page to it; false if it couldn't
+   * (398: it may wait, its actions are written to IndexedDB first). */
+  leave(save: Save, why: string): boolean | Promise<boolean>;
   /** Reloads the page to the game in play, paused (a restore that kept it). */
   reload(why: string): void;
   /** The libraries and settings in browser storage, and writing them (a backup's). */
@@ -489,7 +490,7 @@ export function leaveTo(body: SaveBody, name: string): Promise<void> {
       return failed(`Loading "${name}"`, e);
     }
     const loaded: Save = { ...body.save, careerId: undefined, record: null, speed: 0, page: undefined };
-    if (!host.leave(loaded, name)) {
+    if (!(await host.leave(loaded, name))) {
       // The game in play goes on: its points again.
       await db.set(POINTS_KEY, before).catch(() => {});
       host.resume();
@@ -605,7 +606,7 @@ export function importEverything(f: BackupFile): Promise<void> {
     host.restore(f.settings, f.libraries);
     if (!reads) return host.reload('a backup restored');
     const loaded: Save = { ...f.game.save, careerId: undefined, record: null, speed: 0, page: undefined };
-    if (!host.leave(loaded, 'a backup file')) {
+    if (!(await host.leave(loaded, 'a backup file'))) {
       // The game in play goes on (the saves, libraries and settings are the backup's now).
       await db.set(POINTS_KEY, JSON.stringify(host.points())).catch(() => {});
       host.resume();

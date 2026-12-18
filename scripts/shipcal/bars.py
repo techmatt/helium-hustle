@@ -2,13 +2,17 @@
 `career`; `hh-sim timelines --json` alone prints one bare career): timeline 1's wave-1 wins, the
 first wave-1 win's timeline, the first mothership fall's timeline (share in timelines 3-6,
 mean and median of those that fall), each share with its binomial SE. 319's bars.py
-(experiments/results/319_battle_overhaul/), unchanged but for reading UTF-8. Handsfree text
+(experiments/results/319_battle_overhaul/), unchanged but for reading UTF-8 and taking the first
+fall from scripts/falls.py's `first_fall`. Handsfree text
 records: 331's bars_hf.py (experiments/results/331_handsfree_retune_and_skilled_fallback/); a read's falls and own ships, both
 shapes: scripts/falls.py.
 
 usage: python scripts/shipcal/bars.py FILE.jsonl [FILE.jsonl ...]
 """
-import json, math, statistics, sys
+import json, math, os, statistics, sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from falls import first_fall  # scripts/falls.py
 
 
 def share(k, n):
@@ -25,7 +29,7 @@ def main():
         n = len(careers)
         t1_wins, first_w1, first_ms = 0, [], []
         for c in careers:
-            fw1 = fms = None
+            fw1 = None
             for f in c['falls']:
                 e = f['end']
                 won = {b['wave'] for b in e['battles'] if b['outcome'] == 'won'}
@@ -33,10 +37,8 @@ def main():
                     t1_wins += 1
                 if 1 in won and fw1 is None:
                     fw1 = e['number']
-                if e['outcome'] == 'won' and fms is None:
-                    fms = e['number']
             first_w1.append(fw1)
-            first_ms.append(fms)
+            first_ms.append(first_fall((f['end']['number'], f['end']['outcome']) for f in c['falls']))
         print(f"== {path}: {n} careers, {careers[0]['agent'] if careers else '?'}")
         print("timeline 1 wave-1 wins:", share(t1_wins, n))
         print("first wave-1 win in timeline 2 or 3:", share(sum(1 for x in first_w1 if x in (2, 3)), n),

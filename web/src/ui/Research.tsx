@@ -75,9 +75,9 @@ export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh:
     const now = store.view.research.find((x) => x.id === r.id);
     if (!now || now.done) return;
     if (!now.affordable) {
-      // How much more, never "0 more" (199.96 held shows as 200 beside a 200 price).
-      const sci = Number(store.view.resources.find((x) => x.id === 'science')?.amount ?? 0);
-      const more = Number(now.cost) - sci;
+      // How much more (the engine's `short`, 398), never "0 more" (199.96 held shows as 200
+      // beside a 200 price).
+      const more = Number(now.short ?? 0);
       // Rounded up, so the gap never reads smaller than it is (whole from 100 up, as num shows).
       const up = more >= 100 ? Math.ceil(more) : Math.ceil(more * 10) / 10;
       const short = more > 0 ? ` (${more < 0.1 ? 'under 0.1' : num(up)} more)` : '';

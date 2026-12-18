@@ -67,7 +67,8 @@ day works at once. It is added as starting credits are (234): no credits earned 
 credit quests, the timeline record) and no production.
 
 Each key a talent may name and the one rule that reads it: [modifiers.md](modifiers.md),
-*Talent keys*.
+*Talent keys*. A key on one command's cost, output or boredom, or added to its output, is a
+row of that command's `factors` in `content/commands.json` (398; [commands.md](commands.md)).
 
 **Switching** (Matt, 2026-12-03; 224). The career holds the **active** setup (what works)
 and, when they differ, a **build** queued for the next retirement (`Career.cortex_plan`);

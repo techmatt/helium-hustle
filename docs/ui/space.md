@@ -70,7 +70,8 @@ ships by type, the swarm's, the strength matchup, waves to come, Skip) and the f
 Dec 12, 344: was per-ship multipliers; a fall saved before summaries keeps those, "per ship"); at
 the end a result banner with the battle summary (273: both sides' strength, what's behind it,
 a loss's likely cause; [battle-summary.md](battle-summary.md)) and Continue (after a
-fall, on to its scene). Without the Space
+fall, on to its scene). The strip's Continue works while the wave plays (398): it skips to
+the result and goes on at once. Without the Space
 tile (a cheat's arrival before any scout) it keeps the old panel. A wave the rules left
 `unfinished` ends at its recorded tick, lost; behind a fall's fight and story the fallen
 timeline's last day stays on screen (252).

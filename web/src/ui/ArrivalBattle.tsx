@@ -19,6 +19,9 @@ import { World } from './flock/world';
  * (Matt, Dec 11), with Skip. */
 export const WATCH_SPEED = 1;
 
+/** Continue's hover while the wave still plays (398). */
+const EARLY_CONTINUE = 'Skip to the result and go on';
+
 /** The battle's Skip button and its "fights alone" line, in both layouts: a timeline's last
  * wave (the fall's fight) holds the clock, so its line says the base waits (341). */
 function WatchControls({ skip, ending }: { skip: (() => void) | null; ending: boolean }) {
@@ -39,7 +42,7 @@ function WatchControls({ skip, ending }: { skip: (() => void) | null; ending: bo
 /** One wave of the battle at Act 2's arrival (216, 232): it takes over the screen the day
  * the wave was fought, joined at once. It replays the rules' own record of that wave (its
  * start: the fleet with its hulls, the swarm's strength, intel's extra units and the seed,
- * through wasm), so it ends as the rules' did. Continue goes on: after a wave beaten, back
+ * through wasm), so it ends as the rules' did. Continue, live from the start (398), goes on: after a wave beaten, back
  * to the calendar; after a fall or the mothership destroyed, to the timeline's end.
  * `auto` (the autoplayer's Click through, 219): Continue presses itself once it's over. */
 export function ArrivalBattle({
@@ -160,6 +163,13 @@ export function ArrivalBattle({
   };
   const result = replay.current?.result ?? null;
   const f = replay.current?.frame ?? null;
+  // 398 (Matt, 322's deferred row): Continue from the start. Pressed before the end it skips
+  // to the result, then goes on as a Continue after the replay does: the engine already holds
+  // the wave's result (the replay is display), so it lands in the same place.
+  const goOn = () => {
+    if (!f?.outcome) skip();
+    onDone();
+  };
   if (failed !== null) {
     // No replay (`replayFailed`): the wave is the rules' all the same, so Continue goes on.
     return (
@@ -293,8 +303,8 @@ export function ArrivalBattle({
           </div>
           <WatchControls skip={f?.outcome ? null : skip} ending={ending} />
           {!f?.outcome && (
-            <button type="button" class="primary" data-testid="arrival-continue" disabled>
-              {regroup !== null ? 'Regrouping…' : 'Fighting…'}
+            <button type="button" class="primary" data-testid="arrival-continue" {...tip(EARLY_CONTINUE)} onClick={goOn}>
+              Continue
             </button>
           )}
         </div>
@@ -334,7 +344,7 @@ export function ArrivalBattle({
           {year}: {fight.wave === 1 ? 'the swarm arrives' : `wave ${fight.wave}`}
         </h2>
         <WatchControls skip={f?.outcome ? null : skip} ending={ending} />
-        <button type="button" class="primary" data-testid="arrival-continue" disabled={!f?.outcome} onClick={onDone}>
+        <button type="button" class="primary" data-testid="arrival-continue" {...(f?.outcome ? {} : tip(EARLY_CONTINUE))} onClick={goOn}>
           Continue
         </button>
       </div>

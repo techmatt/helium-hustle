@@ -1689,7 +1689,8 @@ async function freshGame() {
 
   // Act 2 has a boredom cap: at it the run retires, the summary saying why and holding the
   // clock, and a double-click on Continue buys nothing under it.
-  const boredomCap = await evaluate(`Number((document.querySelector('tr[data-res="boredom"]')?.textContent.match(/\\/\\s*([\\d,]+)/)?.[1] ?? '0').replace(/,/g, ''))`);
+  // The row's exact cap (398: the left column shows it compact, "1K").
+  const boredomCap = await evaluate(`Number(document.querySelector('tr[data-res="boredom"]')?.dataset.cap ?? 0)`);
   check(boredomCap > 0, `Act 2's boredom shows its cap: ${boredomCap}`);
   storyAuto = true;
   await autoStory();
@@ -1706,16 +1707,17 @@ async function freshGame() {
   await shot('run-summary');
   // A real double-click on Continue over the Buildings panel: its second click lands on
   // whatever the summary covered, and must not reach a card. The cards behind the summary
-  // are the ended run's (104), so the save's Buy actions count, not the cards.
+  // are the ended run's (104), so the game's action count counts, not the cards (398: the
+  // action list is in IndexedDB; any action at all fails it).
   {
-    const owned = `JSON.parse(localStorage.getItem('hh.save')).actions.filter((a) => a.action.type === 'buy').length`;
+    const owned = `window.hhDebug.actionCount()`;
     const o0 = await evaluate(owned);
     const p = await evaluate(`(() => { const r = document.querySelector('[data-testid="continue"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
     for (const clickCount of [1, 2])
       for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: p.x, y: p.y, button: 'left', clickCount });
     await sleep(200);
     const hint = await evaluate(`[...document.querySelectorAll('.buy-hint.short')].map((h) => h.textContent).join(' ')`);
-    check((await evaluate(owned)) === o0 && !hint, `a double-click on Continue buys nothing under it (${o0} -> ${await evaluate(owned)} Buy actions${hint ? `, "${hint}"` : ''})`);
+    check((await evaluate(owned)) === o0 && !hint, `a double-click on Continue buys nothing under it (${o0} -> ${await evaluate(owned)} actions${hint ? `, "${hint}"` : ''})`);
   }
   await sleep(1500);
   check((await run()) === 3 && !(await exists('[data-testid="summary"]')), `the next run plays on (run ${await run()}, day ${await day()})`);

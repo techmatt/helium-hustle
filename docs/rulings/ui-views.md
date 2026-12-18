@@ -110,6 +110,8 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   slim strip of battle cards (our ships, theirs, the strength matchup as combined strengths
   (Matt, Dec 12; 344), waves to come) so the
   fight gets most of the screen, then a result banner with Continue (or the fall's scene).
+  Continue works from the start, skipping to the result (Matt via 398, 322's deferred row;
+  spec [ui/battle-view.md](../ui/battle-view.md)).
   *(defaults, 250)* A banner stays about 6 seconds, clicks passing through it to the controls under it
   (297), three at most; a wave
   closes when its last scout is gone (destroyed or teleported away).

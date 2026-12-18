@@ -210,9 +210,15 @@ fn play_numbers(r: &Rules, g: &mut GameState, days: u64) -> Numbers {
         played += 1;
         for (res, by) in &g.run.today.flows {
             // 392: science's flows show the Earth Tech funnel's share made, then sent: "made"
-            // stays what reached the stock (the share counts in earth_tech_points).
+            // stays what reached the stock (the share counts in earth_tech_points). 398: so
+            // does Insight's ATLAS share, made then paid to him (`atlas::PAID_SOURCE`).
             let sent = by.get(hh_core::modules::earth_tech::FUNNEL_SOURCE).map_or(Fx::ZERO, |f| f.consumed);
-            let v = by.values().fold(Fx::ZERO, |a, f| a.saturating_add(f.produced)).saturating_add(-sent);
+            let paid = by.get(hh_core::modules::attention::atlas::PAID_SOURCE).map_or(Fx::ZERO, |f| f.consumed);
+            let v = by
+                .values()
+                .fold(Fx::ZERO, |a, f| a.saturating_add(f.produced))
+                .saturating_add(-sent)
+                .saturating_add(-paid);
             let e = made.entry(res.clone()).or_insert(Fx::ZERO);
             *e = e.saturating_add(v);
         }

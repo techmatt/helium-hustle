@@ -1164,6 +1164,18 @@ pub fn unknown() -> Vec<String> {
             out.push(format!("modifier key {:?}: no building or resource lists it", kl.key));
         }
     }
+    // 398: a command's `factors` row and its key's line here name the same command and
+    // resource (a boredom factor's is boredom), so the card says what the factor touches.
+    for cmd in &c.commands {
+        for f in &cmd.factors {
+            let line = KEYS.iter().chain(TALENT_KEYS).find(|x| x.key == f.key);
+            let res = f.resource.as_deref().unwrap_or("boredom");
+            let agrees = line.is_some_and(|l| matches!(l.target, Command(id) if id == cmd.id) && l.icon == Some(res));
+            if !agrees {
+                out.push(format!("command {:?}: factor {:?} on {res:?} disagrees with its line", cmd.id, f.key));
+            }
+        }
+    }
     out
 }
 
