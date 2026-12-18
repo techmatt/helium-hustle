@@ -14,7 +14,7 @@ if he3 > DREAM_HE3
   load pads he3
   load pads he3
   load pads he3
-launch pads all
+launch pads
 if launch_pad owned > 0 and propellant < FUEL
   5x buy propellant
 if credits > RICH and propellant < 60%

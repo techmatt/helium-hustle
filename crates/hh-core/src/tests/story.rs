@@ -46,7 +46,7 @@ fn the_opening_unlocks_one_mechanic_at_a_time() {
     own(&mut g, "launch_pad", 1);
     assert!(r.apply(&mut g, &Action::SetPadGood { pad: 0, good: Some("he3".into()) }).is_err());
     r.apply(&mut g, &Action::SetPadGood { pad: 0, good: Some("titanium".into()) }).unwrap();
-    assert!(!r.view(&g).commands.iter().any(|c| c.id == "launch_pads" && c.unlocked), "Launch Full Pads waits for 1.3");
+    assert!(!r.view(&g).commands.iter().any(|c| c.id == "launch_pads" && c.unlocked), "Launch Pads waits for 1.3");
     g.run.pads[0].cargo = f("20");
     r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
     r.advance(&mut g, 1);
@@ -104,7 +104,7 @@ fn act_1_reads_1_1_to_1_7() {
     // A reward line lists only real grants: none for a quest that grants nothing, and
     // panels aren't rewards (1.6 opens the Timeline and Earth Tech unlisted; 136).
     let reward = |id: &str| c.event(id).unwrap().reward.as_str();
-    assert_eq!(reward("qfull_load"), "The Launch Full Pads command.");
+    assert_eq!(reward("qfull_load"), "The Launch Pads command.");
     for id in ["qsmelting", "qfirst_shipment", "qtrade", "qa_voice", "qdeep_space_telescope"] {
         assert_eq!(reward(id), "", "{id} grants nothing");
     }
@@ -401,7 +401,7 @@ fn the_lab_opens_with_advanced_blueprints() {
     assert_eq!((g.owned("research_lab"), g.owned("data_center")), (1, 1));
 }
 
-/// 1.4 Full Load's completion opens Launch Full Pads.
+/// 1.4 Full Load's completion opens Launch Pads.
 #[test]
 fn full_load_opens_launch_full_pads() {
     let r = rules();

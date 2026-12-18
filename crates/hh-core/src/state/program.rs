@@ -294,7 +294,9 @@ impl Condition {
 pub enum Op {
     /// Run `command` `count` times before moving on (a processor step each). (351) For a
     /// parameterized command (Buy, Promote) `command` is its group and `target` the resource,
-    /// which picks the row that runs (`content::line_command`); absent for the rest.
+    /// which picks the row that runs (`content::line_command`); (393) for a pad command
+    /// (Load Pads, Launch Pads) `target` is the one good whose pads it works on, absent for
+    /// every pad; absent for the rest.
     Command {
         command: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -366,13 +368,22 @@ impl Op {
     }
 
     /// (351) A command line naming a grouped row's id (`promote_titanium`, as saved before
-    /// 351) as its group and target (`promote` on `titanium`); any other line as it was.
+    /// 351) as its group and target (`promote` on `titanium`); (393) a pad verb's line
+    /// (`load pads` and `launch pads` as saved before 393) as its command's line on the
+    /// same good; any other line as it was.
     pub fn unlegacy(self) -> Op {
         match self {
             Op::Command { command, target: None, count } => match crate::content::legacy_command(&command) {
                 Some((c, t)) => Op::Command { command: c.to_string(), target: Some(t.to_string()), count },
                 None => Op::Command { command, target: None, count },
             },
+            // 393: a pad verb's line is its command's (`load pads [good]`).
+            Op::Act { verb: verb @ (Verb::LoadPads | Verb::LaunchPads), target, tab, amount } => {
+                match crate::content::content().pad_command(verb == Verb::LaunchPads) {
+                    Some(c) => Op::Command { command: c.id.clone(), target, count: 1 },
+                    None => Op::Act { verb, target, tab, amount },
+                }
+            }
             op => op,
         }
     }
@@ -382,9 +393,10 @@ impl Op {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Verb {
-    /// `launch pads <good | all>`: Launch Full Pads, on that good's pads.
+    /// Before 393, `launch pads <good | all>`: read as the Launch Pads command's line
+    /// (`Op::unlegacy`), never written.
     LaunchPads,
-    /// `load pads <good | all>`: Load Launch Pads, on that good's pads.
+    /// Before 393, `load pads <good | all>`: read as the Load Pads command's line.
     LoadPads,
     /// `set pads <good> up to N`: points idle pads at the good.
     SetPads,
@@ -417,7 +429,7 @@ pub enum Verb {
     /// (306) `pay atlas [N%]`: ATLAS's daily Insight rate at N% of today's ask (at most the
     /// most allowed); with no amount, matching the ask (the default).
     PayAtlas,
-    /// (359) `set game speed <speed | pause>`: the amount is the speed (1, 3, 10, 50, 200;
+    /// (359; 393: written `set speed`) `set speed <speed | pause>`: the amount is the speed (1, 3, 10, 50, 200;
     /// 0 is `pause`). The clock is the client's: the engine only records that the line ran
     /// (`programs::speed_asked`); it changes no state of its own.
     SetGameSpeed,

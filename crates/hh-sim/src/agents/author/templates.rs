@@ -243,6 +243,11 @@ pub(super) fn act(verb: Verb, target: Option<&str>, amount: Option<Amount>) -> E
     Entry::new(Op::Act { verb, target: target.map(str::to_string), tab: None, amount })
 }
 
+/// (393) A pad command's line on every pad: Launch Pads (`launch`) or Load Pads.
+pub(super) fn pad_line(launch: bool) -> Entry {
+    Entry::command(if launch { roles::launch() } else { roles::load() }, 1)
+}
+
 /// `if a [and b]`.
 pub(super) fn when(first: Clause, and: Option<Clause>) -> Entry {
     let rest = and.map(|clause| Joined { join: Join::And, clause });
@@ -260,8 +265,8 @@ pub(super) const LOAD: i64 = 5;
 /// costs a step (rev 19), so it guards only what a bare line would waste:
 /// with no pad it is the filler alone. Once a pad stands, fuel while
 /// propellant is under a launch's worth and a pad holds cargo (fewer than all
-/// idle); `launch pads all` bare (done when none is full: the step a guard
-/// would take); `load pads all` `ship_loads` times once He-3 holds that many
+/// idle); `launch pads` bare (done when none is full: the step a guard
+/// would take); `load pads` `ship_loads` times once He-3 holds that many
 /// loads (at most its cap now): one `if` a batch, not one a load. With two pads or
 /// more, `set pads he3 up to 1` bare (done while one carries it) and an idle
 /// pad pointed at a good (dearest first, He-3 aside) at its cap while two are
@@ -279,12 +284,12 @@ pub(super) fn ship_cycle(v: &View, dearest: &[String], filler: &str, ship_loads:
         lines.extend([
             when(stock_below(v, FUEL_RES, Fx::from_int(FUEL)), Some(idle(Cmp::Lt, pads))),
             e(roles::buy(FUEL_RES), 1).indent(),
-            act(Verb::LaunchPads, None, None),
+            pad_line(true),
             when(stock_at_least(v, "he3", Fx::from_int(LOAD * loads)), None),
         ]);
-        // The verb, not the command: with no pad to take cargo (one full,
-        // cooling) it is done, a step and no energy.
-        lines.extend((0..loads).map(|_| act(Verb::LoadPads, None, None).indent()));
+        // With no pad to take cargo (one full, cooling) the line is done, a step and
+        // no energy.
+        lines.extend((0..loads).map(|_| pad_line(false).indent()));
     }
     if pads > 1 {
         // He-3 keeps a pad: an idle pad points back (done when one carries it).

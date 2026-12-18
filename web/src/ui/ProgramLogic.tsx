@@ -39,7 +39,7 @@ const VERB_LABELS: Record<Verb, string> = {
   retire: 'Retire',
   fund: 'Fund',
   pay_atlas: 'Pay ATLAS',
-  set_game_speed: 'Set game speed',
+  set_game_speed: 'Set speed',
 };
 
 /** A verb whose amount is a percent (`send science 40%`, `pay atlas 100%`). */
@@ -481,10 +481,12 @@ export function ProgramLine(props: {
   setCount?: (n: number) => void;
   /** Blocks mode, a command with targets (351: Promote): the target is a dropdown. */
   setTarget?: (target: string) => void;
+  /** Blocks mode, a command of a family (393: Fund, Overclock): the command is a dropdown. */
+  setCommand?: (command: string) => void;
   bump: (by: number) => void;
   remove: () => void;
 }) {
-  const { v, e, i, outcome, current, step, short, ranText, rowClass, drag, indent, gutter, setCount, setTarget, bump, remove } = props;
+  const { v, e, i, outcome, current, step, short, ranText, rowClass, drag, indent, gutter, setCount, setTarget, setCommand, bump, remove } = props;
   const frac = current && step > 0 ? step / e.count : outcome ? 1 : 0;
   // A failed line says why (today's last run of it); the tooltip has it in full. No
   // command runs part way (rules 43), so a line that ran has nothing to say.
@@ -493,6 +495,8 @@ export function ProgramLine(props: {
   // keys its card and the scripts' `data-command`.
   const command = lineCommand(v, e);
   const id = command?.id ?? e.command;
+  // 393: a pad line's goods (`set pads`'s, the traded ones), once program logic is open.
+  const goods = (command?.pads && v.program_logic && v.verbs.find((x) => x.verb === 'set_pads')?.targets) || null;
   // A command locked again (used in an earlier run): the view's reason, or, failing
   // that, a failure with no input short.
   const lockedWhy = props.locked;
@@ -557,6 +561,45 @@ export function ProgramLine(props: {
                   .filter((x) => x.group === command.group && x.target_id && (x.known || x.id === command.id))
                   .map((x) => (
                     <option key={x.id} value={x.target_id ?? ''} {...greyed(!x.unlocked)}>
+                      {x.target ?? x.name}
+                    </option>
+                  ))}
+              </select>
+            </>
+          ) : setTarget && command?.pads && (goods || e.target) ? (
+            // 393: `load pads [good]`: every pad, or one good's.
+            <>
+              {command.name}{' '}
+              <select
+                aria-label={`${command.name} good`}
+                data-testid="line-target"
+                value={e.target ?? ''}
+                onClick={(ev) => ev.stopPropagation()}
+                onChange={(ev) => setTarget(ev.currentTarget.value)}
+              >
+                <option value="">all</option>
+                {(goods ?? [{ value: e.target ?? '', label: name(v, e.target ?? '') }]).map((x) => (
+                  <option key={x.value} value={x.value}>
+                    {x.label}
+                  </option>
+                ))}
+              </select>
+            </>
+          ) : setCommand && command?.verb && !command.group ? (
+            // 393: a family's commands (Fund, Overclock) are one line shape: the target picks the command.
+            <>
+              {command.verb}{' '}
+              <select
+                aria-label={`${command.verb} target`}
+                data-testid="line-target"
+                value={command.id}
+                onClick={(ev) => ev.stopPropagation()}
+                onChange={(ev) => setCommand(ev.currentTarget.value)}
+              >
+                {v.commands
+                  .filter((x) => x.verb === command.verb && !x.group && (x.known || x.id === command.id))
+                  .map((x) => (
+                    <option key={x.id} value={x.id} {...greyed(!x.unlocked)}>
                       {x.target ?? x.name}
                     </option>
                   ))}
@@ -827,7 +870,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
         </label>
       )}
       {spec && spec.amount === 'speed' && (
-        // 359: `set game speed`, one of the speeds the player has, or pause.
+        // 359: `set speed`, one of the speeds the player has, or pause.
         <select aria-label="Speed" value={amountText} onChange={(ev) => set({ ...e, amount: { n: Number(ev.currentTarget.value) } })}>
           {/* A speed not open yet (a locked line, kept amber) still shows as its own. */}
           {[...(spec.speeds ?? []), ...((spec.speeds ?? []).some((x) => x.value === amountText) || !amountText ? [] : [{ value: amountText, label: `${amountText}x` }])].map((x) => (

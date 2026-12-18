@@ -30,6 +30,7 @@ pub(super) fn commands(r: &Rules, g: &GameState, skip: bool) -> Vec<CommandView>
                 target,
                 group: cmd.group.as_deref(),
                 target_id: cmd.target.as_deref(),
+                pads: cmd.pads(),
                 id: &cmd.id,
                 name: &cmd.name,
                 description: command_description(g, cmd),

@@ -145,16 +145,16 @@ fn set_opt(mut a: Vec<String>, k: &str, v: &str) -> Vec<String> {
 /// The `author` rows are the generalist at medium's looks, not the expert
 /// ([`LADDER_PLAYERS`]): a generalist edit moves them with casual's.
 const PINNED: &[(&str, u64, &str)] = &[
-    ("random", 1, "eb11a79601e35a70"),
+    ("random", 1, "f878f70a3321232c"),
     ("random", 2, "974e9a20428252f3"),
-    ("greedy", 1, "0835831e4e6a418e"),
-    ("greedy", 2, "1f49e088c3890f75"),
+    ("greedy", 1, "8c17555209933a31"),
+    ("greedy", 2, "06401671f0ae3e43"),
     ("author", 1, "9fdf3b5c1ae644b3"),
-    ("author", 2, "b42b02b47b554293"),
-    ("casual", 1, "4f56cacff74bb13d"),
-    ("casual", 2, "7bb5340b09674d13"),
-    ("handsoff", 1, "7a373ee8fc104754"),
-    ("handsoff", 2, "6356c325718f84c0"),
+    ("author", 2, "788be9ae87578d9c"),
+    ("casual", 1, "6103cc3c83924360"),
+    ("casual", 2, "63cb9f908fec5127"),
+    ("handsoff", 1, "4919da0681306540"),
+    ("handsoff", 2, "2e2557f8fd177204"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -313,7 +313,7 @@ fn full_view_child() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "da082327368ce52f";
+const HANDSOFF_PIN: &str = "0f7595eedff6b9bb";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]

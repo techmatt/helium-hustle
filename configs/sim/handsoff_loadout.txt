@@ -11,7 +11,7 @@
 # the Refinery (Basic then Advanced Blueprints), titanium only until the Smelter (for the
 # second Solar Panel), three panels, four Excavators, the Smelter (its own titanium after
 # that), a Launch Pad, a Refinery and one Storage Depot (more He-3 room, so a pad's load
-# builds up between loads). Then load and launch full pads, and keep a launch's propellant
+# builds up between loads). Then load and launch pads, and keep a launch's propellant
 # once there is a pad. Once a launch has paid (over 1,000 credits) it grows: a second
 # Refinery, panels to five (power for it: cutting them starves the run of energy), and an
 # Excavator a pass while free land lasts, which keeps the run buying until then (the hand's
@@ -36,7 +36,7 @@ build refinery up to 1
 build storage_depot up to 1
 set pads he3 up to 1
 10x load_pads
-launch pads all
+launch pads
 if propellant < 20 and owned launch_pad > 0
   10x buy_propellant
 if credits > 1000

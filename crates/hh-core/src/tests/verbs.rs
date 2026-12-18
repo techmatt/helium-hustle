@@ -11,7 +11,7 @@ use crate::{Action, Fx, Rules};
 fn game(r: &Rules) -> GameState {
     let mut g = logic_open(r);
     g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
-    // Launch Full Pads opens with 1.4 Full Load.
+    // Launch Pads opens with 1.4 Full Load.
     g.career.completed_quests.insert("qfull_load".into());
     g
 }
@@ -331,32 +331,32 @@ fn an_act_line_is_flat_json() {
     assert_eq!(back, act(Verb::AssignProcessors, None, Some(1), Some(Amount::All)));
 }
 
-/// 359: `set game speed <speed | pause>` runs as a step and is the day's ask
+/// 359: `set speed <speed | pause>` (393: `set game speed` before) runs as a step and is the day's ask
 /// (`speed_asked`); 50x and 200x wait for Accelerated Scheduling (locked, skipped free).
 #[test]
 fn set_game_speed_is_the_days_ask_and_only_speeds_the_player_has() {
     use crate::program_text::{op_text, parse_op};
     let r = rules();
     let mut g = game(&r);
-    for (line, want) in [("set game speed 10x", 10), ("Set Game Speed 3", 3), ("set game speed pause", 0)] {
+    for (line, want) in [("set speed 10x", 10), ("Set Game Speed 3", 3), ("set speed pause", 0)] {
         let op = parse_op(line).unwrap();
         assert_eq!(parse_op(&op_text(&op)), Ok(op.clone()), "{line} round trip");
         assert_eq!(run_one(&r, &mut g, Entry::new(op)), O::Ran, "{line}");
         assert_eq!(programs::speed_asked(&g), Some(want), "{line}");
     }
-    assert_eq!(op_text(&parse_op("set game speed 10").unwrap()), "set game speed 10x");
+    assert_eq!(op_text(&parse_op("set game speed 10").unwrap()), "set speed 10x");
     // No speed line today: no ask.
     put(&r, &mut g, vec![Entry::command("idle", 1)]).unwrap();
     r.advance(&mut g, 1);
     assert_eq!(programs::speed_asked(&g), None);
     // Only the game's speeds.
-    assert!(put(&r, &mut g, vec![Entry::new(parse_op("set game speed 7x").unwrap())]).is_err());
-    assert!(parse_op("set game speed").is_err());
+    assert!(put(&r, &mut g, vec![Entry::new(parse_op("set speed 7x").unwrap())]).is_err());
+    assert!(parse_op("set speed").is_err());
     // A speed is never a variable.
-    let p = crate::program_text::parse(&r, &g, "SPEED = 200\n\nset game speed SPEED");
+    let p = crate::program_text::parse(&r, &g, "SPEED = 200\n\nset speed SPEED");
     assert_eq!(p.lines[2].status, "red", "{:?}", p.lines[2]);
     // 50x waits for Accelerated Scheduling.
-    let fast = Entry::new(parse_op("set game speed 50x").unwrap());
+    let fast = Entry::new(parse_op("set speed 50x").unwrap());
     assert_eq!(run_line(&r, &mut g, fast.clone()), None, "locked: skipped free");
     assert_eq!(programs::speed_asked(&g), None);
     g.career.flags.insert(crate::view::FAST_SPEEDS_FLAG.into());
@@ -426,4 +426,86 @@ fn an_empty_library_offers_its_placeholder_and_a_line_on_it_is_done() {
     put(&r, &mut g, vec![Entry::command("idle", 2)]).unwrap();
     r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Idle".into() }).unwrap();
     assert_eq!(targets(&g, Verb::LoadProgram), ["Idle"]);
+}
+
+/// 393: a pad line is its command's line, one form: `2x load pads` repeats; with nothing to
+/// load it is done, the step only; a good after it works on that good's pads alone. The
+/// forms before it read as it, typed or saved. The plain line is open before program logic
+/// (it is a command), a line naming a good only with it.
+#[test]
+fn pad_lines_are_one_form_and_repeat() {
+    use crate::program_text::{op_text, parse, parse_op};
+    use crate::state::Op;
+    let r = rules();
+    let mut g = game(&r);
+    own_free(&mut g, "launch_pad", 2);
+    own_free(&mut g, "solar_panel", 10);
+    set(&mut g, "he3", "0");
+    set(&mut g, "titanium", "0");
+    let line = |command: &str, good: Option<&str>, count| Op::Command {
+        command: command.into(),
+        target: good.map(str::to_string),
+        count,
+    };
+    let two = line("load_pads", None, 2);
+    for text in ["2x load pads", "2x load pads all", "2 x Load Launch Pads", "2x load_pads"] {
+        assert_eq!(parse_op(text), Ok(two.clone()), "{text}");
+    }
+    assert_eq!(op_text(&two), "2x load pads");
+    assert_eq!(parse_op("load launch pads"), Ok(line("load_pads", None, 1)));
+    assert_eq!(parse_op("launch full pads"), Ok(line("launch_pads", None, 1)));
+    assert_eq!(parse_op("3x launch pads titanium"), Ok(line("launch_pads", Some("titanium"), 3)));
+    assert_eq!(op_text(&line("launch_pads", Some("he3"), 1)), "launch pads helium-3");
+    assert!(parse_op("load pads castle").unwrap_err().contains("no good"), "an unknown good says so");
+    assert!(parse_op("load pads 3").unwrap_err().contains("3x load pads"), "a trailing count's hint");
+    // A count from a variable, as any command's.
+    let p = parse(&r, &g, "BATCH = 2\n\nBATCH x load pads helium-3");
+    assert_eq!(p.entries[0].var.as_deref(), Some("BATCH"), "{:?}", p.lines);
+    // A line saved as the verb (before 393) reads as the command's line.
+    let old: Entry = serde_json::from_str(r#"{"op": "act", "verb": "load_pads", "target": "he3"}"#).unwrap();
+    assert_eq!(old.op, line("load_pads", Some("he3"), 1));
+    let old: Entry = serde_json::from_str(r#"{"op": "act", "verb": "launch_pads"}"#).unwrap();
+    assert_eq!(old.op, line("launch_pads", None, 1));
+    // Nothing to load: done, and the day is the day without the line.
+    let mut bare = g.clone();
+    put(&r, &mut bare, vec![]).unwrap();
+    r.advance(&mut bare, 1);
+    let mut h = g.clone();
+    assert_eq!(run_one(&r, &mut h, Entry::new(two.clone())), O::Done);
+    assert_eq!(h.run.resources, bare.run.resources, "no costs, no boredom");
+    // Titanium on one pad, stock for it: a repeated `load pads titanium` loads a step each.
+    assert_eq!(run_one(&r, &mut g, act(Verb::SetPads, Some("titanium"), None, Some(Amount::N(1)))), O::Ran);
+    set(&mut g, "titanium", "40");
+    let per = crate::modules::shipments::load_amount(&r, &g);
+    let cargo = |g: &GameState| g.run.pads.iter().fold(Fx::ZERO, |s, p| s + p.cargo);
+    let steps = g.run.programs[0].processors;
+    let twice = Entry::new(line("load_pads", Some("titanium"), 2 * steps));
+    put(&r, &mut g, vec![twice, Entry::command("idle", 1)]).unwrap();
+    r.advance(&mut g, 1);
+    assert_eq!(cargo(&g), per.mul_int(i64::from(steps)), "a load each step");
+    assert_eq!(g.run.programs[0].entry, 0, "the repeat goes on");
+    r.advance(&mut g, 1);
+    assert_eq!(cargo(&g), per.mul_int(i64::from(2 * steps)));
+    assert_eq!(g.run.programs[0].entry, 1, "then the next line");
+    // A count from a variable at 0: done in full, not the light's "no pad ready".
+    let mut zero = g.clone();
+    zero.career.flags.insert(programs::variables::VARIABLES_FLAG.into());
+    r.apply(&mut zero, &Action::SetVariable { name: "NONE".into(), value: Fx::ZERO }).unwrap();
+    let mut none = Entry::new(line("launch_pads", None, 1));
+    none.var = Some("NONE".into());
+    put(&r, &mut zero, vec![none]).unwrap();
+    r.advance(&mut zero, 1);
+    let light = r.view(&zero).programs[0].status.clone().unwrap();
+    assert_eq!(outcomes(&zero)[0], Some(O::Done));
+    assert!(light.steps == light.full && !light.tip.contains("no pad ready"), "{}", light.tip);
+    // `load pads helium-3` leaves the titanium pad alone: no He-3 pad, so done.
+    assert_eq!(run_one(&r, &mut g, Entry::new(line("load_pads", Some("he3"), 1))), O::Done);
+    // Before program logic the plain line is open, a good's waits; no such good is refused.
+    let mut early = r.new_game(1);
+    assert!(!programs::logic_unlocked(&early));
+    own_free(&mut early, "launch_pad", 1);
+    assert_eq!(programs::locked(&r, &early, &Entry::new(line("load_pads", None, 1))), None);
+    assert!(programs::locked(&r, &early, &Entry::new(line("load_pads", Some("he3"), 1))).is_some());
+    assert!(put(&r, &mut early, vec![Entry::new(line("load_pads", Some("energy"), 1))]).is_err());
+    assert!(put(&r, &mut early, vec![Entry::new(line("idle", Some("he3"), 1))]).is_err());
 }

@@ -37,16 +37,16 @@ pub fn empty_library_line(target: Option<&str>, name: &str, named: Option<u32>) 
     named.is_none() && target.is_some_and(|t| t.trim() == name)
 }
 
-/// (359) The speeds `set game speed` takes, 0 being `pause`: the speed buttons' (web
+/// (359) The speeds `set speed` takes, 0 being `pause`: the speed buttons' (web
 /// `speeds.ts`, `SPEEDS`; Matt, docs/rulings/game.md, *Speed*).
 pub const GAME_SPEEDS: [u32; 6] = [0, 1, 3, 10, 50, 200];
 /// The fastest speed before Accelerated Scheduling (`view::FAST_SPEEDS_FLAG`) opens 50x and
 /// 200x (web `speeds.ts`, `SLOW_MAX`).
 pub const SLOW_SPEED_MAX: u32 = 10;
-/// Why a `set game speed` line past 10x waits.
+/// Why a `set speed` line past 10x waits.
 pub const FAST_SPEEDS_LOCKED: &str = "50x and 200x need Accelerated Scheduling";
 
-/// (359) The game speed a `set game speed` line asked for on the day just played (`today`),
+/// (359) The game speed a `set speed` line asked for on the day just played (`today`),
 /// 0 for `pause`; `None` when no such line ran. The engine keeps no speed: the client's
 /// clock takes it. Several on one day: a `pause` wins, else the last in program and line
 /// order.
@@ -544,7 +544,12 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                     c.line_command(command, Some(t)).ok_or_else(|| format!("{} can't target {t:?}", g.name))?
                 }
                 (None, _) if c.command(command).is_none() => return Err(format!("unknown command {command:?}")),
-                (None, Some(t)) => return Err(format!("{command} takes no target ({t:?})")),
+                // 393: a pad command's line may name one traded good.
+                (None, Some(t)) => match c.command(command).filter(|x| x.pads()) {
+                    Some(x) if r.p.shipments.base_values.contains_key(t) => x,
+                    Some(x) => return Err(format!("{}: {t:?} isn't a traded good", x.name)),
+                    None => return Err(format!("{command} takes no target ({t:?})")),
+                },
                 (None, None) => c
                     .command(command)
                     .filter(|x| x.group.is_none())
@@ -636,6 +641,11 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
                     Some(format!("program logic opens at {} working processors", r.p.programs.logic_unlock_processors))
                 }
                 Some(_) if e.var.is_some() && !variables::open(g) => Some(variables::VARIABLES_LOCKED.to_string()),
+                // 393: a pad line naming a good is program logic's (as the pad verbs were);
+                // the plain command stays open before it.
+                Some(x) if x.pads() && target.is_some() && !logic_unlocked(g) => {
+                    Some(format!("program logic opens at {} working processors", r.p.programs.logic_unlock_processors))
+                }
                 Some(_) => None,
             };
         }
@@ -767,7 +777,7 @@ fn check_act(
     // 359: one of the game's speeds, 0 being `pause`.
     if let (Verb::SetGameSpeed, Some(a)) = (verb, amount) {
         if !matches!(a, Amount::N(n) if GAME_SPEEDS.contains(&n)) {
-            return Err("set game speed <1x | 3x | 10x | 50x | 200x | pause>".to_string());
+            return Err("set speed <1x | 3x | 10x | 50x | 200x | pause>".to_string());
         }
     }
     // The verb as the player writes it (`assign processors`), not its Rust name.
@@ -840,7 +850,7 @@ pub fn takes_var(op: &Op) -> bool {
 pub fn verb_words(verb: Verb) -> String {
     match verb {
         Verb::SetMassDriver => "set mass driver".to_string(),
-        Verb::SetGameSpeed => "set game speed".to_string(),
+        Verb::SetGameSpeed => "set speed".to_string(),
         Verb::LoadProgram => "load".to_string(),
         Verb::LoadTalents => "load talents".to_string(),
         _ => serde_json::to_value(verb).ok().and_then(|v| v.as_str().map(|s| s.replace('_', " "))).unwrap_or_default(),

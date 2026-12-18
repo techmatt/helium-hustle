@@ -21,7 +21,7 @@ index is below the number of working Launch Pads (active, upkeep paid:
 [economy.md](economy.md)): switching Launch Pads off, or leaving their upkeep unpaid, idles
 the last pads, which keep their cargo.
 
-**Loading** (Load Launch Pads). Every active, unpaused pad with a good, in loading-priority order of its
+**Loading** (the Load Pads command). Every active, unpaused pad with a good, in loading-priority order of its
 good (then pad order), takes from its good's stockpile:
 
 `take = min(load amount, pad_cargo_capacity − cargo, stockpile)` (never below 0)
@@ -36,7 +36,7 @@ load is fine: the pad takes what there is.
 and propellant on hand is at least its fuel: `fuel_per_pad × launch_fuel_mult` (Momentum
 Tether research, ×0.5; 271).
 
-**Launch Full Pads** launches, in pad order, every unpaused pad that can launch and holds a
+**The Launch Pads command** launches, in pad order, every unpaused pad that can launch and holds a
 full `pad_cargo_capacity` (× `pad_capacity_mult` everywhere it is read: side quest 1.a Big Launch's ×1.2, live
 while it is completed (357), and the Cortex's). Each launch burns its fuel before the next pad is checked, so
 propellant can run out partway through.
@@ -75,7 +75,7 @@ later. A manual launch between days loses no day: the next tick's commands still
 cooldown, so a program can launch that pad again only on the `launch_cooldown + 1`th tick.
 
 **Loading priority** is an ordering of every tradeable good, reset to content order each run.
-Load Launch Pads serves pads in this order of their goods (pad order within a good), so a
+Load Pads serves pads in this order of their goods (pad order within a good), so a
 short stockpile goes to the higher-priority good's pads first; each pad still loads only its
 own good. It no longer picks a new pad's good (a new pad has No cargo).
 
@@ -109,13 +109,15 @@ unpaused, cooled down) and the default loading priority.
   switching goods (or to No cargo) returns all its cargo to that good's stockpile, past its
   cap if need be (267, economy.md, *Over-cap stock*).
 - **`set_pad_paused { pad, paused }`**: pauses or resumes a pad. A paused pad keeps its good
-  and cargo; Load and Launch Full Pads skip it. Illegal only for a missing pad.
+  and cargo; Load Pads and Launch Pads skip it. Illegal only for a missing pad.
 - **`set_loading_priority { goods }`**: replaces the loading priority. Illegal unless the list
   holds every tradeable good exactly once.
 
-Pad indices are 0-based. The commands Load Launch Pads and Launch Full Pads run through
-programs; they need their full cost to run (Load costs energy; Launch Full Pads has no cost of
-its own, the propellant is the launch's). Launch Full Pads is locked until quest 1.4
+Pad indices are 0-based. The commands Load Pads and Launch Pads (393; Load Launch Pads and Launch Full Pads before)
+run through programs, on every pad or one good's (`load pads [good]`,
+[programs-verbs.md](programs-verbs.md), *Pad lines*); they need their full cost to run (Load
+Pads costs energy; Launch Pads has no cost of its own, the propellant is the launch's). The
+Launch Pads command is locked until quest 1.4
 Full Load is completed (`requires: quest_completed`, [commands.md](commands.md)); before
 then a pad launches by hand (`launch`, from its card), which 1.3 First Shipment (one launch
 carrying 20 titanium) and 1.4 Full Load (a full pad of He-3) teach.
@@ -129,7 +131,7 @@ carrying 20 titanium) and 1.4 Full Load (a full pad of He-3) teach.
 | `act2_pay_mult` | 3.5 | 0 to 1000 | Draft (310): launch pay's factor from Act 2 (Act 1, the tutorial, pays base values). |
 | `pad_cargo_capacity` | 100 | 1 to 1000000 | Cargo a pad holds when full. |
 | `fuel_per_pad` | 20 | 0 to 1000000 | Propellant burned per launch. |
-| `load_per_execution` | 5 | 0 to 1000000 | Units Load Launch Pads puts on each pad, before research. |
+| `load_per_execution` | 5 | 0 to 1000000 | Units Load Pads puts on each pad, before research. |
 | `launch_cooldown` | 10 | 0 to 100000 | Days after a launch before the pad can launch again. |
 | `driver_cargo_per_segment` | 2 | 0 to 1000000 | Cargo each Mass Driver segment loads a day from its good's stockpile. |
 | `driver_capacity` | 100 | 1 to 1000000 | Cargo the Mass Driver launches at once. |

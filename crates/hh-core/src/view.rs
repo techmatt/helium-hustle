@@ -238,6 +238,9 @@ pub struct CommandView {
     /// program line names (`{"command": "buy", "target": "ice"}`). `None` for the rest.
     pub group: Option<Text>,
     pub target_id: Option<Text>,
+    /// (393) A pad command (Load Pads, Launch Pads): its program line may name one traded
+    /// good (`{"command": "load_pads", "target": "he3"}`), none for every pad.
+    pub pads: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -253,7 +256,7 @@ pub struct PadView {
     pub cooldown: u32,
     /// Propellant a launch burns.
     pub fuel: Fx,
-    /// Cargo one Load Launch Pads moves onto it, at most.
+    /// Cargo one Load Pads moves onto it, at most.
     pub load: Fx,
     /// The credits it would pay launched now: its worth (`shipments::payout`) times the credit
     /// record's multiplier and `credit_income_mult` (252: the screen showed the worth, short of

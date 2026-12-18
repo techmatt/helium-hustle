@@ -325,10 +325,22 @@ pub struct Command {
     pub group: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target: Option<String>,
+    /// (393) Earlier names a program line still reads it by ("Load Launch Pads"): never
+    /// written or listed. Absent: none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub aliases: Vec<String>,
     pub effect: Option<CommandEffect>,
     /// A modifier key scaling both its costs and its production.
     pub scale_modifier: Option<String>,
     pub description: String,
+}
+
+impl Command {
+    /// (393) A pad command (Load Pads, Launch Pads): its program line may name one good,
+    /// and is done, the step only, with no pad to work on.
+    pub fn pads(&self) -> bool {
+        matches!(self.effect, Some(CommandEffect::LoadPads | CommandEffect::LaunchFullPads))
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -1633,14 +1645,26 @@ impl Content {
 
     /// (351) The row a program line runs: group `command`'s row for `target`, or with no
     /// target the row `command` when it is in no group (a grouped row is named by its group
-    /// and target, never alone).
+    /// and target, never alone). (393) A pad command's row whatever good its line names
+    /// (`load pads helium-3`: the target is the good its pads carry, not a row).
     pub fn line_command(&self, command: &str, target: Option<&str>) -> Option<&Command> {
         match target {
-            Some(t) => {
-                self.commands.iter().find(|x| x.group.as_deref() == Some(command) && x.target.as_deref() == Some(t))
-            }
+            Some(t) => self
+                .commands
+                .iter()
+                .find(|x| x.group.as_deref() == Some(command) && x.target.as_deref() == Some(t))
+                .or_else(|| self.command(command).filter(|x| x.pads())),
             None => self.command(command).filter(|x| x.group.is_none()),
         }
+    }
+
+    /// (393) The pad command: Launch Pads (`launch`) or Load Pads.
+    pub fn pad_command(&self, launch: bool) -> Option<&Command> {
+        self.commands.iter().find(|c| match c.effect {
+            Some(CommandEffect::LaunchFullPads) => launch,
+            Some(CommandEffect::LoadPads) => !launch,
+            _ => false,
+        })
     }
 
     /// A message's text (every id in `MESSAGES` is there: `check`).

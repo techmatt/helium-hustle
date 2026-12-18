@@ -8,7 +8,7 @@
 MIN_DEMAND = 40
 
 assign processors 3 all
-3x load launch pads
+3x load pads
 # Before the first speculator there is no take, and no demand shows until Market Awareness
 # (which needs them): launch freely until then.
 if speculators < 1 or helium-3 demand >= MIN_DEMAND

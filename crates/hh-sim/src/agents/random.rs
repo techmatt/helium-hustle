@@ -99,7 +99,7 @@ impl Agent for Random {
             }
         }
         // Its fixed hands besides retiring, after its buys: a new pad gets a
-        // cargo, and before Launch Full Pads opens a full pad launches by hand.
+        // cargo, and before Launch Pads opens a full pad launches by hand.
         super::pick_cargo(p);
         super::hand_launch(p);
     }

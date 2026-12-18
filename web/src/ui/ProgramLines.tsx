@@ -44,8 +44,18 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
     editProgram(program, (now) => now.map((x, j) => (j === i && x.op === 'command' ? { ...x, count: Math.max(1, x.count + by) } : x)));
   const setCount = (i: number, n: number) =>
     editProgram(program, (now) => now.map((x, j) => (j === i && x.op === 'command' ? { ...x, count: Math.max(1, n) } : x)));
+  // 393: no target (a pad line on every pad) drops the field.
   const setTarget = (i: number, target: string) =>
-    editProgram(program, (now) => now.map((x, j) => (j === i && x.op === 'command' ? { ...x, target } : x)));
+    editProgram(program, (now) =>
+      now.map((x, j) => {
+        if (j !== i || x.op !== 'command') return x;
+        const { target: _old, ...rest } = x;
+        return target ? { ...rest, target } : rest;
+      }),
+    );
+  // 393: another command of the line's family (Fund, Overclock), its count kept.
+  const setCommand = (i: number, command: string) =>
+    editProgram(program, (now) => now.map((x, j) => (j === i && x.op === 'command' ? { ...x, command } : x)));
   return (
       <ol class={`lines${blocks ? ' block-lines' : ''}`} data-testid={blocks ? 'block-lines' : undefined}>
         {entries.map((e, i) => {
@@ -206,6 +216,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
               gutter={gutter}
               setCount={blocks ? (n) => setCount(i, n) : undefined}
               setTarget={blocks ? (t) => setTarget(i, t) : undefined}
+              setCommand={blocks ? (c) => setCommand(i, c) : undefined}
               bump={(by) => bump(i, by)}
               remove={() => remove(i)}
             />

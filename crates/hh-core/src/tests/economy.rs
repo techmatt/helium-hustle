@@ -198,7 +198,7 @@ fn programs_are_paid_before_upkeep_and_the_breakdown_shows_who_went_short() {
     let energy_before = g.amount("energy");
     r.advance(&mut g, 1);
     let v = r.view(&g);
-    // Load Launch Pads ran on the Solar Panels' power; a building with upkeep went short.
+    // Load Pads ran on the Solar Panels' power; a building with upkeep went short.
     assert_eq!(v.programs[0].outcomes[0], Some(crate::state::LineOutcome::Ran));
     // Buy Titanium on 10 credits fails each day (no partial purchase) and says why.
     assert_eq!(v.programs[0].outcomes[1], Some(crate::state::LineOutcome::Failed));
@@ -476,23 +476,18 @@ fn program_tabs_light_by_how_the_last_day_went() {
     let s = status(&g).unwrap();
     assert_eq!((s.light, s.steps, s.full), (Light::Red, 2, 0), "{}", s.tip);
     // A locked line is skipped free: every step ran in full, but yellow, named.
-    let load = crate::state::Entry::new(crate::state::Op::Act {
-        verb: crate::state::Verb::LoadPads,
-        target: None,
-        tab: None,
-        amount: None,
-    });
+    let load = Entry::command("load_pads", 1);
     r.apply(&mut g, &Action::SetProgram { program: 0, entries: vec![load, Entry::command("idle", 1)] }).unwrap();
     r.advance(&mut g, 1);
     let s = status(&g).unwrap();
     assert_eq!((s.light, s.steps, s.full), (Light::Yellow, 2, 2), "{}", s.tip);
-    assert!(s.tip.ends_with("Load pads all: locked (Load Launch Pads isn't unlocked this run)"), "{}", s.tip);
+    assert!(s.tip.ends_with("Load Pads: locked (Load Pads isn't unlocked this run)"), "{}", s.tip);
     // Unlocked, with no pad ready (a new pad carries No cargo): a skip, yellow, named.
     own(&mut g, "launch_pad", 1);
     r.advance(&mut g, 1);
     let s = status(&g).unwrap();
     assert_eq!((s.light, s.steps, s.full), (Light::Yellow, 2, 1), "{}", s.tip);
-    assert!(s.tip.ends_with("Load pads all: no pad ready"), "{}", s.tip);
+    assert!(s.tip.ends_with("Load Pads: no pad ready"), "{}", s.tip);
     // A paused Data Center takes its processor off the tab: one processor, green again.
     program(&r, &mut g, &[("idle", 1)]);
     r.apply(&mut g, &Action::SetActive { building: "data_center".into(), active: 1 }).unwrap();

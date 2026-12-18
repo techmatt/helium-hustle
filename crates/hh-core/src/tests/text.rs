@@ -80,8 +80,9 @@ fn every_verb_round_trips() {
     let act =
         |verb, target: Option<&str>, tab, amount| Op::Act { verb, target: target.map(str::to_string), tab, amount };
     let ops = [
-        act(Verb::LaunchPads, Some("he3"), None, None),
-        act(Verb::LoadPads, None, None, None),
+        // 393: a pad line is its command's, a good after it or none.
+        Op::Command { command: "launch_pads".into(), target: Some("he3".into()), count: 1 },
+        Op::Command { command: "load_pads".into(), target: None, count: 3 },
         act(Verb::SetPads, Some("titanium"), None, Some(Amount::N(2))),
         act(Verb::Run, Some("smelter"), None, Some(Amount::All)),
         act(Verb::Run, Some("data_center"), None, Some(Amount::N(0))),
@@ -131,7 +132,19 @@ fn a_locked_line_is_skipped_free_and_says_why() {
 #[test]
 fn aliases_read_as_the_canonical_form() {
     for (a, b) in [
-        ("launch", "launch pads all"),
+        ("launch", "launch pads"),
+        // 393: the forms before it read as the one form.
+        ("launch pads all", "launch pads"),
+        ("load pads all", "load pads"),
+        ("Load Launch Pads", "load pads"),
+        ("launch full pads", "launch pads"),
+        ("2x load pads all", "2x load pads"),
+        ("3x load launch pads", "3x load pads"),
+        ("2x launch pads Helium-3", "2x launch pads helium-3"),
+        ("load_pads he3", "load pads helium-3"),
+        ("set game speed 3x", "set speed 3x"),
+        ("set game speed pause", "set speed pause"),
+        ("assign spare processors B all", "assign processors B all"),
         ("IF   Credits <= 5", "if credits <= 5"),
         ("if energy≥50%", "if energy >= 50%"),
         ("if energy≤50%", "if energy <= 50%"),
@@ -412,19 +425,19 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
     let shape = build.items.iter().find(|i| i.label == "build <building> [up to N]").unwrap();
     assert!(shape.choices.iter().any(|c| c.name == "Solar Panel" && c.text == "build solar panel"), "{shape:?}");
     assert_eq!(build.items.len(), 2, "build [up to N] and buy land: {build:?}");
-    // 359: Metaprogramming: load, assign processors, set game speed (the speeds the player
+    // 359: Metaprogramming: load, assign processors, set speed (the speeds the player
     // has, and pause) and retire.
     let meta = groups.iter().find(|x| x.name == "Metaprogramming").unwrap();
-    let speed = meta.items.iter().find(|i| i.label == "set game speed <speed | pause>").unwrap();
+    let speed = meta.items.iter().find(|i| i.label == "set speed <speed | pause>").unwrap();
     let speeds: Vec<&str> = speed.choices.iter().map(|c| c.text.as_str()).collect();
     assert_eq!(
         speeds,
-        ["set game speed pause", "set game speed 1x", "set game speed 3x", "set game speed 10x"],
+        ["set speed pause", "set speed 1x", "set speed 3x", "set speed 10x"],
         "no 50x before Accelerated Scheduling"
     );
-    assert_eq!(speed.text, "set game speed 10x");
-    // 360: `assign processors A 2`, the tab by its letter; the label says spare.
-    let assign = meta.items.iter().find(|i| i.label == "assign spare processors <tab> <N | all>").expect("assign");
+    assert_eq!(speed.text, "set speed 10x");
+    // 360: `assign processors A 2`, the tab by its letter; 393: the label as the line.
+    let assign = meta.items.iter().find(|i| i.label == "assign processors <tab> <N | all>").expect("assign");
     assert!(assign.text.starts_with("assign processors A "), "{meta:?}");
     // `else` fits below an `if` or its body, never below a plain line or a second time.
     let text = "if credits > 0\n  idle\nidle\nif energy > 0%\nelse\n  idle";
@@ -453,6 +466,54 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
         assert!(["ok", "note"].contains(&p.lines[0].status), "{}: {:?}", item.text, p.lines[0]);
     }
     assert!(!groups.is_empty(), "the commands are usable on a fresh career");
+}
+
+/// 393: the list shows one form each and no old one: the pad commands only as the Pads
+/// group's `load pads [good]` and `launch pads [good]`, the Fund commands as one `fund
+/// <ideology>` beside `fund <project>`, the Overclock commands as one entry.
+#[test]
+fn the_instruction_panel_lists_only_the_short_forms() {
+    use crate::program_text::instructions;
+    let r = rules();
+    let mut g = logic_open(&r);
+    g.career.completed_quests.insert("qfull_load".into());
+    g.run.research.insert("geopolitical_intelligence".into());
+    g.career.flags.insert("overclocking".into());
+    super::support::own(&mut g, "launch_pad", 1);
+    r.advance(&mut g, 1);
+    let groups = instructions(&r, &g, "", 0);
+    let group = |name: &str| groups.iter().find(|x| x.name == name).unwrap_or_else(|| panic!("{name}: {groups:?}"));
+    let labels = |name: &str| group(name).items.iter().map(|i| i.label.as_str()).collect::<Vec<_>>();
+    assert_eq!(labels("Pads"), ["load pads [good]", "launch pads [good]", "set pads <good> [up to N]"]);
+    let load = &group("Pads").items[0];
+    assert_eq!((load.text.as_str(), load.card.as_deref()), ("load pads", Some("command:load_pads")));
+    // A choice per traded good seen so far (titanium, on a new game), after every pad.
+    assert_eq!(load.choices[0].text, "load pads");
+    assert!(load.choices.iter().any(|c| c.text == "load pads titanium"), "{load:?}");
+    let commands = labels("Commands");
+    assert!(commands.contains(&"overclock <mining | factories>"), "{commands:?}");
+    assert!(commands.iter().all(|l| !l.contains("pads") && !l.starts_with("fund")), "{commands:?}");
+    let over = group("Commands").items.iter().find(|i| i.label.starts_with("overclock")).unwrap();
+    let texts: Vec<&str> = over.choices.iter().map(|c| c.text.as_str()).collect();
+    assert_eq!(texts, ["overclock mining", "overclock factories"]);
+    let rp = labels("Research and projects");
+    assert!(rp.contains(&"fund <ideology>"), "{rp:?}");
+    let fund = group("Research and projects").items.iter().find(|i| i.label == "fund <ideology>").unwrap();
+    let texts: Vec<&str> = fund.choices.iter().map(|c| c.text.as_str()).collect();
+    assert_eq!(texts, ["fund nationalists", "fund humanists", "fund rationalists"]);
+    let meta = labels("Metaprogramming");
+    assert!(meta.contains(&"set speed <speed | pause>") && meta.contains(&"assign processors <tab> <N | all>"));
+    // No old form anywhere in the list, and every line reads.
+    for item in groups.iter().flat_map(|x| &x.items) {
+        for text in [&item.label, &item.text].into_iter().chain(item.choices.iter().map(|c| &c.text)) {
+            for old in ["launch full", "load launch", "game speed", "spare", "pads all"] {
+                assert!(!text.contains(old), "{text}");
+            }
+        }
+        for text in std::iter::once(&item.text).chain(item.choices.iter().map(|c| &c.text)) {
+            assert_ne!(parse(&r, &g, text).lines[0].status, "red", "{text}");
+        }
+    }
 }
 
 #[test]

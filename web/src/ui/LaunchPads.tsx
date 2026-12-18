@@ -141,8 +141,8 @@ export function LaunchPads({ s }: { s: Store }) {
               </div>
               <div class="muted small">
                 {p.good === null
-                  ? 'No cargo: pick a good for Load Launch Pads to load'
-                  : `Each Load Launch Pads run loads up to ${num(p.load)} ${name(v, p.good)}`}{' '}
+                  ? 'No cargo: pick a good for Load Pads to load'
+                  : `Each Load Pads run loads up to ${num(p.load)} ${name(v, p.good)}`}{' '}
                 · a launch burns the fuel from the shared pool
                 {p.cooldown > 0 ? ` · cooling down ${p.cooldown} day${p.cooldown === 1 ? '' : 's'}` : ''}
               </div>
@@ -161,7 +161,7 @@ export function LaunchPads({ s }: { s: Store }) {
                 <button
                   type="button"
                   class="tiny"
-                  {...tip(p.paused ? undefined : 'A paused pad neither loads nor launches through Launch Full Pads; Launch still works')}
+                  {...tip(p.paused ? undefined : 'A paused pad neither loads nor launches through Launch Pads; Launch still works')}
                   onClick={() => act({ type: 'set_pad_paused', pad: i, paused: !p.paused })}
                 >
                   {p.paused ? 'Resume loading' : 'Pause loading'}

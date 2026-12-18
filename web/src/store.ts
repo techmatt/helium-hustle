@@ -861,7 +861,7 @@ function runTicks(ticks: number, toQuest = true): void {
   const fought = fights();
   const waved = () => fights() !== fought;
   let lines: LinesRun | null = null;
-  // 359: the speed a `set game speed` line asked for (0: pause), taken once the days stop.
+  // 359: the speed a `set speed` line asked for (0: pause), taken once the days stop.
   let asked: number | undefined;
   while (ticks > 0) {
     // The autoplayer's look falls due before the next tick: it acts, then the days go on
@@ -897,7 +897,7 @@ function runTicks(ticks: number, toQuest = true): void {
     // A big beat's moment (any scene trigger's, 234) stops a jump too: its
     // slides show on its day, the jump's other days not played.
     if (r.stopped && (toQuest || head().career.run_number !== run || fell() || waved() || r.beat)) break;
-    // 359: a `set game speed` line ran: the days stop on its day (a pause is a breakpoint),
+    // 359: a `set speed` line ran: the days stop on its day (a pause is a breakpoint),
     // the rest of this wake's, owed at the old speed, not played. A jump and the autopilot
     // play on past it.
     // The speed already playing: nothing to take, the days go on.
@@ -913,7 +913,7 @@ function runTicks(ticks: number, toQuest = true): void {
   refresh();
 }
 
-/** (359) A program's `set game speed` line: the clock takes its speed from the day it ran
+/** (359) A program's `set speed` line: the clock takes its speed from the day it ran
  * (0 pauses; the player resumes by hand). The engine offers only speeds the player has. */
 function programSpeed(s: number): void {
   const want = SPEEDS.find((x) => x === s);
@@ -1274,7 +1274,7 @@ export function togglePause(): void {
 }
 
 /** (391) Called before every game-speed change the player makes (a speed button or key, a
- * pause or resume), never for a program's `set game speed` or the game's own: the Text
+ * pause or resume), never for a program's `set speed` or the game's own: the Text
  * editor applies its draft then. */
 const playerSpeedHooks = new Set<() => void>();
 

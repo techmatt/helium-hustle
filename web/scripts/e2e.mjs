@@ -6,7 +6,7 @@
 //      quick adds both land, Act 1's scene, then 1.1's objective modal alone,
 //      then the opening through Full Load (`qfull_load`; quests by id, in content's order; each
 //      quest change a modal chain holding the clock; the first pad offers Titanium only;
-//      Launch Full Pads never shown), no Retirement tile and boredom with no cap (Act 1 is
+//      Launch Pads never shown), no Retirement tile and boredom with no cap (Act 1 is
 //      one run, 288), the career's play log on disk as a bot's. Then from the Telescope's
 //      checkpoint the autopilot finishes it: the run retires at once into Act 2 (2120, run
 //      2, a scene and no run summary, the Retirement tile open), and at Act 2's boredom cap
@@ -295,7 +295,7 @@ const ACT1 = act1Quests().map((e) => e.id);
 /** Plays the opening from the screen, reading each story modal as it opens. Returns the
  * quests reached and the transitions seen; checks as it goes that every quest change came
  * with a modal that held the clock, that the first pad offered Titanium only, and that
- * Launch Full Pads never showed. qa.mjs's run 1 is the other copy of this loop, kept apart
+ * Launch Pads never showed. qa.mjs's run 1 is the other copy of this loop, kept apart
  * on purpose: it plays on past Full Load to look at screens (a longer ORDER, a launch at 10
  * cargo), where this one stops there checking the story (a full 20 / 100 before a launch). */
 async function playOpening() {
@@ -366,7 +366,7 @@ async function playOpening() {
       console.log(`     day ${s.day}, quest ${s.quest}, credits ${s.res.credits}, science ${s.res.science ?? '-'}, titanium ${s.res.titanium ?? '-'}, he3 ${s.res.he3 ?? '-'}, propellant ${s.res.propellant ?? '-'}, pad ${pad}, program ${s.lines.join(',')}`);
     }
     // One read of the page (383): Full Load can complete between `look()` and here, its wake
-    // showing Launch Full Pads with qtrade's modal; only a sighting while the same render still
+    // showing Launch Pads with qtrade's modal; only a sighting while the same render still
     // shows this quest, no modal open, is too early.
     const early = await evaluate(`(() => !!document.querySelector('[data-panel="commands"] [data-id="launch_pads"], [data-testid="add-launch_pads"], [data-panel="commands"] option[value="launch_pads"]')
       && document.querySelector('[data-testid="quest"]')?.dataset.quest === ${q(quest)}
@@ -432,7 +432,7 @@ async function playOpening() {
     await sleep(60);
   }
   check(pausedAll, 'every story modal held the clock (paused, no day passed)');
-  check(!fullPads, 'Launch Full Pads stays hidden through the opening (it opens when Full Load completes)');
+  check(!fullPads, 'Launch Pads stays hidden through the opening (it opens when Full Load completes)');
   return reached;
 }
 

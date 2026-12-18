@@ -4,6 +4,21 @@ Split from [programs.md](programs.md) (lines, steps, `if`, locks, actions); cond
 readings are in [programs-readings.md](programs-readings.md), the text forms in
 [programs-text.md](programs-text.md).
 
+## Pad lines
+
+`load pads [good]` and `launch pads [good]` (393) are the commands Load Pads and Launch
+Pads as program lines (`{"op": "command", "command": "load_pads", "target": "he3",
+"count": 2}`), one form each: with a good, that good's pads alone (`target` a traded good,
+else refused); with none, every pad. A repeat count goes first as on any command (`2x load
+pads`, `BATCH x load pads`). Each run is the command's row, its costs and boredom
+([commands.md](commands.md)); with no pad that would take cargo, or none that would launch,
+the line is **done**: its step, no costs, no boredom (for the tab's light a skip, "no pad
+ready"). The plain line is open as its command is, before program logic; a line naming a
+good needs program logic. The forms before 393 read as these: the verb lines `load pads
+<good | all>` and `launch pads <good | all>` (a saved `act` line with verb `load_pads` or
+`launch_pads` loads as the command's line, `Op::unlegacy`) and the command lines `load
+launch pads` and `launch full pads` (the rows' `aliases`).
+
 ## Verbs
 
 `act` lines (`state::Verb`). The target slot is typed by the verb; `tab` is a program
@@ -13,8 +28,6 @@ can't act fails.
 
 | Verb | What it does |
 |---|---|
-| `launch pads <good \| all>` (`target` null: all) | Runs Launch Full Pads (its row's costs and boredom) on that good's pads; done with none that would launch. |
-| `load pads <good \| all>` | Runs Load Launch Pads on that good's pads; done when none would take cargo. |
 | `set pads <good> up to N` | While fewer than N pads carry it, an idle pad (empty, another good or No cargo) switches, in pad order. Done at N; fails when none could. |
 | `run <building> <N \| all>` (`run`; amount required, 0 allowed) | Sets exactly N running, or all owned when N is more (`all`: all owned), as Set Active; `run X 0` stops them. Done when already so. Only a building with upkeep (269, [buildings.md](buildings.md)), the line refused otherwise. |
 | `set mass driver <good>` (`set_mass_driver`; a traded good) | The good the Mass Driver carries, as Set Mass Driver Good ([shipments.md](shipments.md)); done when it already carries it; fails where that action is refused (no Mass Driver owned). Locked until the Mass Driver is unlocked. |
@@ -23,7 +36,7 @@ can't act fails.
 | `assign processors <tab> N` (N may be 0) | Sets the tab's processors to N, or as many as are spare if fewer (360: never taking one from another program; `all`: every one not on another program), as `set_processors`. Done when it already holds that many. A program cut stops at its new count that day; one raised gains them the next. |
 | `load talents "<setup>"` (`load_talents`; 360) | Loads the first saved talent setup of that name, as the Cortex's Load button does: a free respec into it, with its auto-spending (`cortex::load_setup`, [cortex.md](cortex.md), *Talents library*); done when `career.cortex_auto` already is that setup (`cortex::following`). Fails with no setup of that name or the Cortex not open; (391) naming `<no saved talents>` with no setup of that name, does nothing, done. |
 | `retire` | Fails unless retiring is allowed (career.md); else the run retires at the day's end, as the Retire action. |
-| `set game speed <speed \| pause>` (`set_game_speed`; amount 1, 3, 10, 50 or 200, 0 for `pause`; 359) | Runs (a step), changing no game state: the clock is the client's. The client stops the days played on the day it ran (`programs::speed_asked`, wasm `advance_run`'s `speed`) and plays on at that speed; `pause` pauses, a breakpoint the player resumes by hand, the program going on from its next step. The story's drops to 1x (355) still win on their day; the line speeds up again when it next runs. 50x and 200x are locked until Accelerated Scheduling, as the speed buttons. Sim players ignore it. |
+| `set speed <speed \| pause>` (`set_game_speed`; amount 1, 3, 10, 50 or 200, 0 for `pause`; 359; 393: `set game speed` before, still read) | Runs (a step), changing no game state: the clock is the client's. The client stops the days played on the day it ran (`programs::speed_asked`, wasm `advance_run`'s `speed`) and plays on at that speed; `pause` pauses, a breakpoint the player resumes by hand, the program going on from its next step. The story's drops to 1x (355) still win on their day; the line speeds up again when it next runs. 50x and 200x are locked until Accelerated Scheduling, as the speed buttons. Sim players ignore it. |
 | `fund <project> [N \| all]` | Sets its daily rate on each cost to N, as the Projects panel does, each at most its most a day (`all` or none: the most); 0 stops it. Done when so; fails when the project isn't open. |
 | `pay atlas [N%]` (`pay_atlas`; amount N only, 0 allowed; 306) | Sets ATLAS's daily Insight rate to N% of today's ask, at most the most allowed; with no amount, matching the ask each day, as `set_atlas_rate` ([attention.md](attention.md), *ATLAS*). Done when the rate already is that; a locked line, its reason the rate's blocker, until he is met and the Cortex is unlocked. |
 | `focus <track>` (`focus`; Bootstrap) | Ticks that Earth Tech track and unticks every other ([earth_tech.md](earth_tech.md)); done when the ticked set is exactly it; fails with no timeline or a locked track. |

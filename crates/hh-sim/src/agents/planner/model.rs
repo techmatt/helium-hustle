@@ -21,7 +21,7 @@ pub const FUEL: &str = "propellant";
 pub enum Kind {
     Building,
     Command,
-    /// Load Launch Pads on a good, with the launch folded in: cargo in, credits out.
+    /// Load Pads on a good, with the launch folded in: cargo in, credits out.
     Ship,
 }
 
@@ -41,7 +41,7 @@ pub struct Recipe {
     pub stores: Vec<(usize, Fx)>,
     /// Buyable or runnable now.
     pub open: bool,
-    /// A command gated on owning buildings (Load Launch Pads: a Launch Pad): open once
+    /// A command gated on owning buildings (Load Pads: a Launch Pad): open once
     /// the counts hold that many.
     pub gate: Option<(String, u32)>,
     /// Research that would open it (visible, not bought), when that is all it lacks.

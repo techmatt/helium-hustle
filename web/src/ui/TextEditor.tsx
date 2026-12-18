@@ -6,7 +6,7 @@
 // (closing, Esc, a nav tile, another program's tab, the page closing), so a half-typed
 // line never runs. (391) Paused, it applies itself once typing stops (`AUTO_APPLY_MS`; the
 // button reads "Applied"); running, also on any game-speed change the player makes (a speed
-// button or key, pause or resume; `onPlayerSpeed`), never on a program's `set game speed`. (328) Header lines first (`RESERVE = 3000`) carry the program variables
+// button or key, pause or resume; `onPlayerSpeed`), never on a program's `set speed`. (328) Header lines first (`RESERVE = 3000`) carry the program variables
 // its lines name: Apply sets each one's initial value (`set_variable`) before the lines.
 // (387) The text is drawn in colors by kind: a colored copy under the clear text area.
 

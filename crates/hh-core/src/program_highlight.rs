@@ -33,8 +33,6 @@ const VERBS: [&str; 22] = [
     "build",
     "buy land",
     "launch",
-    "launch pads",
-    "load pads",
     "set pads",
     "run",
     "set mass driver",
@@ -49,8 +47,11 @@ const VERBS: [&str; 22] = [
     "assign processors",
     "assign spare processors",
     "retire",
+    "set speed",
     "set game speed",
     "fund",
+    // 393: the list's one entry for the Overclock commands, `overclock <mining | factories>`.
+    "overclock",
     "set",
 ];
 
@@ -82,6 +83,8 @@ fn vocab() -> Vocab {
     for x in &c.commands {
         verbs.push(norm(&x.name));
         verbs.push(norm(&x.id));
+        // 393: an earlier name still reads ("load launch pads"), so it colors.
+        verbs.extend(x.aliases.iter().map(|a| norm(a)));
     }
     for g in &c.command_groups {
         verbs.push(norm(&g.name));

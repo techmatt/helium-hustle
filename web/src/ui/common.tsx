@@ -373,14 +373,19 @@ export function name(v: View, id: string): string {
 }
 
 /** (351) The command row a program line runs: a parameterized command's (Buy, Promote) by
- * its group and target, any other by its id. */
-export function lineCommand(v: View, e: { command: string; target?: string }): CommandView | undefined {
-  return v.commands.find((c) => (e.target ? c.group === e.command && c.target_id === e.target : c.id === e.command && !c.group));
+ * its group and target, any other by its id (393: a pad command's whatever good its line names). */
+export function lineCommand(v: View, e: { command: string; target?: string | null }): CommandView | undefined {
+  return v.commands.find((c) =>
+    e.target ? (c.group === e.command && c.target_id === e.target) || (c.pads && c.id === e.command) : c.id === e.command && !c.group,
+  );
 }
 
-/** A command line's command by name ("Buy Ice"; 351: a grouped command's target's row). */
-export function commandName(v: View, e: { command: string; target?: string }): string {
-  return lineCommand(v, e)?.name ?? (e.target ? `${name(v, e.command)} ${name(v, e.target)}` : name(v, e.command));
+/** A command line's command by name ("Buy Ice"; 351: a grouped command's target's row; 393: a
+ * pad line's good after it, "Load Pads Helium-3"). */
+export function commandName(v: View, e: { command: string; target?: string | null }): string {
+  const c = lineCommand(v, e);
+  if (c?.pads && e.target) return `${c.name} ${name(v, e.target)}`;
+  return c?.name ?? (e.target ? `${name(v, e.command)} ${name(v, e.target)}` : name(v, e.command));
 }
 
 /** A price past its resource's cap is refused even when the stock covers it (267). */

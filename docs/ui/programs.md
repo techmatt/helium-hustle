@@ -17,17 +17,23 @@ group never split between them.
 
 - **One entry per instruction shape**, so the list's length doesn't grow with buildings,
   research or projects, an optional part in brackets on its one entry (359):
-  `build <building> [up to N]`, `buy land [up to N]` (388: inserts plain `buy land`), `load pads all`, `launch pads all`,
+  `build <building> [up to N]`, `buy land [up to N]` (388: inserts plain `buy land`), `load pads [good]`, `launch pads [good]` (393: each inserts the plain line, every pad),
   `set pads <good> [up to N]` (shorthand: it inserts `up to 2`, N being required), `run <building> N`, `set mass driver <good>`,
   `focus <track>`, `pick <part>`, `send science N%`, `pay atlas [N%]`,
   `research <research>`, `research cheapest`,
   `fund <project> [N | all]`, `load "<program>" into <tab>`,
-  `assign spare processors <tab> <N | all>`, `load talents "<setup>"` (360: once the Cortex
+  `assign processors <tab> <N | all>`, `load talents "<setup>"` (360: once the Cortex
   is open), both listed with an empty library too (391: naming its one dropdown entry,
-  `<no saved programs>` / `<no saved talents>`), `set game speed <speed | pause>` (its
+  `<no saved programs>` / `<no saved talents>`), `set speed <speed | pause>` (its
   choices the speeds the player has), `retire`, `if <reading> <comparison> N`,
   `while <reading> <comparison> N` (360: no "[and | or …]"), `else` (only where it fits at the caret),
-  `#`. Commands stay concrete, one entry each (a short fixed list).
+  `#`. Commands stay concrete, one entry each (a short fixed list), but (393) the pad
+  commands, which are the Pads group's two entries, and a family's: `overclock <mining |
+  factories>` in Commands and `fund <ideology>` beside `fund <project>`, each inserting its
+  first command's line (`fund nationalists`). In Blocks a pad row has a good dropdown
+  (all, or one good, once program logic is open) and a Fund or Overclock row a dropdown
+  of its family's commands. No old form is listed (they still read:
+  [rules/programs-text.md](../rules/programs-text.md)).
 - **Inserting a shape** adds its line filled with defaults: the first thing it can name,
   preferring one usable now (a building or research affordable, a row's part reached and
   unpicked); counts and amounts 2; `send science` at the funnel's share now; an `if` at

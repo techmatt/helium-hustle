@@ -27,7 +27,7 @@ Variables and the right column (Variables, Library, All instructions):
   **Auto-apply (Matt, Dec 17; 391).** Paused, edits apply on their own about 300 ms after
   typing stops (Apply's own apply, red lines kept), the button disabled reading "Applied".
   Running, they wait for Apply, leaving Text mode or any game-speed change the player makes
-  (a speed button or key, pause or resume included); a program's `set game speed` never
+  (a speed button or key, pause or resume included); a program's `set speed` never
   applies the draft. *Defaults (391):* a failed auto-apply shows "Not applied" and offers
   Apply again; a program's own pause doesn't apply a draft typed while running (only typing
   starts the timer), Apply offered for it; a header for a new variable no line names yet
@@ -50,12 +50,11 @@ Variables and the right column (Variables, Library, All instructions):
   column): a click adds a line in Text, a block in Blocks, below the caret's or selected
   row. **One entry per instruction shape**, grouped as Commands; Build; Pads; Buildings
   on/off; Timeline; Research and projects; Metaprogramming (Matt, Dec 14, 359: `load`,
-  `assign processors`, `set game speed`, `retire`; 360: `load talents`); Control flow, in **two columns** (359).
+  `assign processors`, `set speed`, `retire`; 360: `load talents`); Control flow, in **two columns** (359).
   **Optional parts in brackets** on the one entry (359; labels are terse shorthand, the line
   inserted the full form, Matt, Dec 14: `set pads <good> [up to N]` inserts `up to 2`): `build <building> [up to N]`,
   `fund <project> [N | all]`, `pay atlas [N%]` (Matt, Dec 14; 360: `if` and `while` without
-  "[and | or …]"; `load "<program>" into <tab>` and `assign spare processors <tab> <N | all>` (written
-  `assign processors <tab> N`), no word "program");
+  "[and | or …]"; `load "<program>" into <tab>` and `assign processors <tab> <N | all>` (393: no "spare"), no word "program");
   `while ...`, `else` only where legal at the cursor, `#`, ...), so the list doesn't grow with content;
   commands stay concrete, but for Buy and Promote, one shape each (`buy <resource>`,
   `promote <good>`, 351). A shape inserts its line filled with defaults, the player picking
@@ -120,14 +119,14 @@ Variables and the right column (Variables, Library, All instructions):
   the last day played: green, every step ran in full; yellow, some steps were short, failed
   or skipped; red, nothing useful ran (empty, no step taken, every step failed, or a line
   that doesn't read). Its hover says why ("2 processors · 6 of 8 steps ran in full · Load
-  Launch Pads: short on energy"). The engine judges it (the view's `status`, from a per-day
+  Pads: short on energy"). The engine judges it (the view's `status`, from a per-day
   step tally); the open tab's "N assigned (M free)" line stays. *Defaults (114):* skipped
   is an output that would pass its cap or `load`/`launch pads` with no pad ready (another verb with its goal
   met is done, in full); a
   failed step is short (no command runs part way); a locked line or a processor not running (Data Centers unpaid)
   makes it yellow too; no step taken (also before the first day with processors) is red; an
-  edit keeps the day's tally; the hover names the first line in trouble, in line order. A
-  command line (Load Launch Pads) that runs with nothing to load counts as run.
+  edit keeps the day's tally; the hover names the first line in trouble, in line order. *Default (393, replacing 114's "counts as run"):* every pad line with nothing to load or
+  launch is that skip, the old command lines too.
   *Default (293):* `pick` on a row not reached yet is gray "skipped", counted in full and
   not named as trouble in the hover.
 - **The program panel and Commands (Matt, Dec 12; 348).** The right column's panel: −/+ sit

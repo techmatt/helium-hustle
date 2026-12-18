@@ -94,7 +94,7 @@ Every player (random, greedy, the generalist, the author and those built on it) 
 a pad with No cargo, or a first pad on another good (empty, or its cargo fits back in the
 stockpile), carries the first good a pad may carry now (`pad_goods`: Titanium during 1.2 and 1.3,
 then He-3; `agents::pick_cargo`, each look; the golden script re-points every empty pad
-likewise). Until Launch Full Pads opens (1.4), every player hand-launches a full pad or one
+likewise). Until the Launch Pads command opens (1.4), every player hand-launches a full pad or one
 holding a `launch_cargo` quest's amount (`agents::hand_launch`; so 1.4, a full pad of He-3,
 always needs a Refinery and a hand look), and a pad it empties takes
 its cargo pick in the same look (else the standing cycle reloads the old good). The hands-off loadout

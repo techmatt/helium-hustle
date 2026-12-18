@@ -99,7 +99,7 @@ mod tests {
     #[test]
     fn it_reads_every_form() {
         let l = parse(
-            "seat: 1=all 2=1 # c\n[2]\nif he3 > 10% or credits < 20\n  load pads all\nlaunch pads he3\n\
+            "seat: 1=all 2=1 # c\n[2]\nif he3 > 10% or credits < 20\n  load pads\nlaunch pads he3\n\
              set pads he3 up to 1\nbuild smelter up to 2\nbuy land\nassign processors 3 all\nfund foundation_grant 3\n5x dream\nretire\n",
         )
         .unwrap();

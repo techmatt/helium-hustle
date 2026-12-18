@@ -41,7 +41,7 @@ pub static DEF: ModuleDef = ModuleDef {
                 "load_per_execution",
                 K::Fx,
                 Some(("0", "1000000")),
-                "units Load Launch Pads puts on each pad, before research",
+                "units Load Pads puts on each pad, before research",
             ),
             param(
                 "launch_cooldown",
@@ -159,7 +159,7 @@ pub fn load_amount(r: &Rules, g: &GameState) -> Fx {
     per * modifier(r, g, "cargo_capacity_mult")
 }
 
-/// Load Launch Pads: each active, unpaused pad takes up to the load amount
+/// Load Pads: each active, unpaused pad takes up to the load amount
 /// from its good's stockpile, to its capacity; pads load in loading-priority
 /// order of their goods (pad order within a good), so a short stockpile goes
 /// to the higher-priority good's pads first. A No-cargo pad loads nothing.
@@ -199,13 +199,13 @@ pub fn would_load(r: &Rules, g: &GameState, only: Option<&str>) -> bool {
     (0..g.run.pads.len()).any(|i| on(g, i, only) && load_take(g, i, per, cap) > Fx::ZERO)
 }
 
-/// Whether Launch Full Pads would launch any of `only`'s pads now (a `launch
+/// Whether Launch Pads would launch any of `only`'s pads now (a `launch
 /// pads` line with none is done).
 pub fn would_launch(r: &Rules, g: &GameState, only: Option<&str>) -> bool {
     (0..g.run.pads.len()).any(|i| launches(r, g, i, only))
 }
 
-/// Pad `i` launches under Launch Full Pads for `only`: its good, unpaused,
+/// Pad `i` launches under Launch Pads for `only`: its good, unpaused,
 /// ready.
 pub fn launches(r: &Rules, g: &GameState, i: usize, only: Option<&str>) -> bool {
     on(g, i, only) && !g.run.pads[i].paused && ready(r, g, i)
@@ -235,7 +235,7 @@ pub fn on(g: &GameState, i: usize, only: Option<&str>) -> bool {
     only.is_none_or(|good| pad_good(g, i) == Some(good))
 }
 
-/// Launch Full Pads: every active, unpaused, full pad that can launch does, in
+/// Launch Pads: every active, unpaused, full pad that can launch does, in
 /// pad order. With `only`, just that good's pads (`launch pads <good>`).
 pub fn launch_full(r: &Rules, g: &mut GameState, only: Option<&str>) {
     for i in 0..g.run.pads.len() {

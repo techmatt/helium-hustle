@@ -22,8 +22,21 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   comparison, so saved programs keep working. Pads are addressed only by good. Every line is open wherever program logic
   is, but `if` and Bootstrap's lines, each with its own unlock (*Program logic unlocks*, below, and
   [programs-bootstrap.md](programs-bootstrap.md)). No `wait until`
-  (2026-11-22): programs run every day, so `if` covers it. *Defaults (037):* the pad verbs run
+  (2026-11-22): programs run every day, so `if` covers it. *Defaults (037):* the pad lines run
   the Launch / Load commands' rows; `retire` retires at the day's end like the button.
+- **No duplicate instructions, no extra words (Matt, Dec 17; 393).** "Extra words like
+  'launch' are bad." The pad commands are **Load Pads** and **Launch Pads** (Commands page,
+  help text), one program form each: `load pads [good]`, `launch pads [good]`, no good
+  meaning every pad (`all` optional), with `Nx` as on any command. `set speed <speed |
+  pause>`; `assign processors <tab> <N | all>` (as the Blocks row); one list entry `fund
+  <ideology>` beside `fund <project>`, one `overclock <mining | factories>`. Old forms keep
+  parsing as aliases, so existing and saved programs work, but are never listed or offered.
+  Blocks, Text, colors and the sim's program text follow. *Defaults (393):* a pad line is its
+  command's line (a count, an optional good), done with the step only when no pad can load
+  or launch (the verb's behavior, now the old command lines' too, the tab's light yellow
+  "no pad ready": confirmed by Matt, message #14968); a good's line still
+  needs program logic, the plain one opens with its command; Fund and Overclock keep one
+  command each, folded in the list and in a Blocks row's dropdown.
 - **`buy land [up to N]` (Matt, Dec 17; 388).** Modeled on `build ... up to N`: one purchase a
   step while the land owned in all (free plus built on) is under N; at N or more it does
   nothing and is done, inside `until done:` too (not done until N is owned). Plain `buy land`
@@ -129,7 +142,7 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   that set talents may use it, their play otherwise unchanged), **`assign processors <tab> N`**
   (360, parked P1: up to N using spare processors, never taking from other programs; was
   refused when fewer were free),
-  `assign processors`, `retire` and **`set game speed <speed | pause>`**: only the speeds the
+  `assign processors`, `retire` and **`set speed <speed | pause>`** (393: was `set game speed`): only the speeds the
   player has (50x and 200x with Accelerated Scheduling, as the buttons); `pause` is a
   breakpoint (the game pauses on the line's day, the player resumes by hand, the program
   going on from its next step; amendment #13469). The story's drops to 1x (355) still win;

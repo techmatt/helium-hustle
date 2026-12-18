@@ -12,7 +12,7 @@ counts two spaces), `#` for a note, `else` alone on its line, `while <condition>
 a command as `[Nx] <name>`, its repeat count first (351: Buy and Promote as the group and
 the target, written as the target's row's name, `buy ice`, `promote helium-3`; read also by
 the target resource's name or id, `buy energy`, `promote he3`; bare `buy` is red, and so is a
-target not its own); `buy land [up to N]` as `build`'s `up to` (388); a trailing number is always an
+target not its own; 393: a pad command as `load pads [good]`, `launch pads [good]`, none or `all` every pad, written without it); `buy land [up to N]` as `build`'s `up to` (388); a trailing number is always an
 argument (a verb's), so `sell cloud compute 10` is red:
 
 ```
@@ -21,7 +21,7 @@ if propellant < 20%
 else
   while credits < 3000
     sell cloud compute
-launch pads all
+2x launch pads
 ```
 
 **Variables** (328, [programs-variables.md](programs-variables.md)). A word in capitals,
@@ -47,7 +47,7 @@ Reading is case-insensitive with any spacing. `20%` is a `percent` reading, `20`
 where it is, is **red** and kept as an `unparsed` line (an indent deeper than it can hold
 stays in its text, two spaces a level); one that reads but is locked is **amber**; blank lines are dropped. A `#` after a
 statement is red (a comment goes on its own line). **Aliases:** an id for a name
-(`solar_panel`); `≥`, `≤` for `>=`, `<=`, `==` for `=` (comparisons are symbols only); a count as `NX`, `N×`, `N*` or `N x`; `launch` for `launch pads all`;
+(`solar_panel`); `≥`, `≤` for `>=`, `<=`, `==` for `=` (comparisons are symbols only); a count as `NX`, `N×`, `N*` or `N x`; `launch` for `launch pads`; (393) the forms of before: `load launch pads`, `launch full pads`, `load pads all`, `set game speed ...`, `assign spare processors ...`;
 `set pads <good> N` for `up to N`; a program tab (lettered A to E) as `program b`, `tab b`,
 `b`, or by number `program 2`, `p2`, `2`;
 `days since purchase` for `days since a purchase`. Written: `assign processors B
@@ -61,7 +61,7 @@ count required), `set mass driver <good>`, `focus <track>`, `pick <option>` (a p
 or id; the row is inferred), `send science <N>%` (the `%` optional), `pay atlas` or `pay
 atlas <N>%` (the `%` optional), `load talents "<setup>"` (quoted as `load`'s; 360: 293's
 `load cortex <setup>` still reads),
-`set game speed <N>x` or `set game speed pause` (359; `10` reads as `10x`). A command's name is tried before the `run` verb, so
+`set speed <N>x` or `set speed pause` (359; `10` reads as `10x`). A command's name is tried before the `run` verb, so
 `run simulations` and `3x run simulations` are the command. An old `pause ...` or `resume
 ...` line is red: "pause is gone: run <building> <N | all> sets how many run". A saved
 program from before 293 holding one loads it as an `unparsed` line of its words ("pause data

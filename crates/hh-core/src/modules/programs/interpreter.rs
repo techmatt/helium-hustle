@@ -503,15 +503,28 @@ pub fn holds_loadout(g: &GameState, at: u32, tab: u32) -> bool {
     }
 }
 
-/// The command a pad verb runs, its costs and boredom included: Launch Full
-/// Pads or Load Launch Pads.
+/// The command a pad verb ran (lines saved before 393 read as its line, `Op::unlegacy`),
+/// its costs and boredom included: Launch Pads or Load Pads.
 pub fn pad_command(verb: Verb) -> Option<&'static Command> {
-    let is: fn(&CommandEffect) -> bool = if verb == Verb::LaunchPads {
-        |e| matches!(e, CommandEffect::LaunchFullPads)
+    content().pad_command(verb == Verb::LaunchPads)
+}
+
+/// (393) One run of a pad command's program line (`load pads [good]`, `launch pads [good]`;
+/// `only` its good, none for every pad): with no pad to load or launch, done, the step only,
+/// no costs or boredom; else the command's row as the command runs it, on those pads.
+fn pad_line(r: &Rules, g: &mut GameState, c: &Command, only: Option<&str>, src: &str, short: &str) -> LineOutcome {
+    if !unlocked(g, c) {
+        return LineOutcome::Failed;
+    }
+    let busy = if matches!(c.effect, Some(CommandEffect::LaunchFullPads)) {
+        crate::modules::shipments::would_launch(r, g, only)
     } else {
-        |e| matches!(e, CommandEffect::LoadPads)
+        crate::modules::shipments::would_load(r, g, only)
     };
-    content().commands.iter().find(|c| c.effect.as_ref().is_some_and(is))
+    if !busy {
+        return LineOutcome::Done;
+    }
+    execute(r, g, c, src, short, only)
 }
 
 /// Runs one `act` line (docs/rules/programs-verbs.md). `Done`: nothing was
@@ -529,23 +542,12 @@ fn act(
 ) -> LineOutcome {
     let ok = |res: Result<(), String>| if res.is_ok() { LineOutcome::Ran } else { LineOutcome::Failed };
     match verb {
-        Verb::LaunchPads | Verb::LoadPads => {
-            // Locked, it fails; with nothing to load or launch, done: the
-            // step only, no costs or boredom. Else the command's row as the
-            // command runs it.
-            let Some(c) = pad_command(verb).filter(|c| unlocked(g, c)) else {
-                return LineOutcome::Failed;
-            };
-            let busy = if verb == Verb::LaunchPads {
-                crate::modules::shipments::would_launch(r, g, target)
-            } else {
-                crate::modules::shipments::would_load(r, g, target)
-            };
-            if !busy {
-                return LineOutcome::Done;
-            }
-            execute(r, g, c, src, short, target)
-        }
+        // A line built in code as the verb (a stored one reads as its command's line, 393):
+        // the same run.
+        Verb::LaunchPads | Verb::LoadPads => match pad_command(verb) {
+            Some(c) => pad_line(r, g, c, target, src, short),
+            None => LineOutcome::Failed,
+        },
         Verb::SetPads => {
             let (Some(good), Some(Amount::N(n))) = (target, amount) else {
                 return LineOutcome::Failed;
@@ -852,7 +854,11 @@ fn jump_body(g: &mut GameState, i: usize, line: usize) -> usize {
 /// A `load pads` or `launch pads` line: its `Done` is a pad not ready, a
 /// skip (display: the tab's light), not a goal met.
 pub fn pads_verb(op: &Op) -> bool {
-    matches!(op, Op::Act { verb: Verb::LoadPads | Verb::LaunchPads, .. })
+    match op {
+        Op::Act { verb: Verb::LoadPads | Verb::LaunchPads, .. } => true,
+        Op::Command { command, .. } => content().command(command).is_some_and(|c| c.pads()),
+        _ => false,
+    }
 }
 
 /// Whether program `i`'s line `line` is the `else` of an `if` at `depth`.
@@ -883,7 +889,8 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
         // a failure; a skip (an output would pass its cap, or `load`/`launch pads`
         // with no pad ready) or a step that noted a short, neither; anything else in full (a verb with its
         // goal already met is done, like `build ... up to N`).
-        let verb = pads_verb(&op);
+        // (393) A pad line whose count is a variable at 0 is done as any command's is: in full.
+        let verb = pads_verb(&op) && !var.as_ref().is_some_and(|v| variables::count(g, v) == 0);
         // 293: a `pick` on a row not reached yet is skipped, not trouble: in full.
         let pick = matches!(op, Op::Act { verb: Verb::Pick, .. });
         let mark = |g: &mut GameState, l: usize, o: LineOutcome| {
@@ -996,7 +1003,11 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
                 let c = content()
                     .line_command(command, target.as_deref())
                     .expect("set_program checked; `locked` passes over a removed one");
-                let outcome = execute(r, g, c, src, &short, None);
+                let outcome = if c.pads() {
+                    pad_line(r, g, c, target.as_deref(), src, &short)
+                } else {
+                    execute(r, g, c, src, &short, None)
+                };
                 let p = &mut g.run.programs[i];
                 if *count > 1 {
                     // A pass's first run starts its record afresh.

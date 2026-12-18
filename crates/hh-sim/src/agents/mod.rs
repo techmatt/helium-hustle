@@ -571,7 +571,7 @@ pub fn pick_branches(p: &mut Player) {
     }
 }
 
-/// Before Launch Full Pads opens (1.4 Full Load's completion), a player launches pads by
+/// Before Launch Pads opens (1.4 Full Load's completion), a player launches pads by
 /// hand from their cards: a full one, or one carrying what the active
 /// `launch_cargo` quest asks for (1.3's 20 titanium). Player strategy.
 pub fn hand_launch(p: &mut Player) {

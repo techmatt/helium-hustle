@@ -132,7 +132,7 @@ pub fn advance(state_json: &str, ticks: u32) -> Result<String, JsValue> {
 /// Runs up to `ticks` ticks, stopping after a tick that retired the run
 /// (forced), changed the active quest, ended the timeline or fought an arrival wave
 /// (232), so the client can show the retirement, the story modal or the battle before
-/// playing on; and after a tick on which a `set game speed` line ran (359: `speed`, 0 for
+/// playing on; and after a tick on which a `set speed` line ran (359: `speed`, 0 for
 /// `pause`), so the client's clock takes the new speed from that day. Returns `{"state": <the new state's
 /// JSON, as a string>, "lines": <the program lines run over the ticks,
 /// hh_core::view::LinesRun>, "stopped": <it stopped early>, "ran": <the ticks
@@ -199,7 +199,7 @@ fn advance_run_with(state_json: &str, ticks: u32, mut rec: Option<&mut Recorder>
         #[serde(skip_serializing_if = "std::ops::Not::not")]
         beat: bool,
         ran: u32,
-        /// (359) The game speed a `set game speed` line asked for on the last tick run (0:
+        /// (359) The game speed a `set speed` line asked for on the last tick run (0:
         /// `pause`); the chunk stopped there.
         #[serde(skip_serializing_if = "Option::is_none")]
         speed: Option<u32>,

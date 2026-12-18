@@ -83,9 +83,9 @@ Full Load
 
 Ship a full pad of Helium-3.
 
-### `events:qfull_load.reward` b339f586
+### `events:qfull_load.reward` db89b618
 
-The Launch Full Pads command.
+The Launch Pads command.
 
 ### `events:qfull_load.story` 41625eef
 

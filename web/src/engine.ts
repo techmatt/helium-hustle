@@ -220,6 +220,9 @@ export interface CommandView {
    * program line names (`{ command: 'buy', target: 'ice' }`); null for the rest. */
   group: string | null;
   target_id: string | null;
+  /** 393: a pad command (Load Pads, Launch Pads): its program line may name one traded good
+   * (`{ command: 'load_pads', target: 'he3' }`), none for every pad. */
+  pads: boolean;
 }
 
 /** The five comparisons, written `<`, `>`, `<=`, `>=`, `=`. */
@@ -311,7 +314,7 @@ export interface VerbView {
   tab: boolean;
   /** `percent`: send science's funnel step (293); `speed`: one of `speeds` (359). */
   amount: 'none' | 'optional' | 'n_or_all' | 'up_to' | 'percent' | 'speed';
-  /** `set game speed`'s choices (359): the speeds the player has, `value` the amount (0: pause). */
+  /** `set speed`'s choices (359): the speeds the player has, `value` the amount (0: pause). */
   speeds?: { value: string; label: string }[];
 }
 
@@ -1557,7 +1560,7 @@ export interface Advanced {
   /** It stopped at a big beat's moment (any scene trigger's, hh-core `timeline::beats_met`, 234). */
   beat?: boolean;
   ran: number;
-  /** (359) A `set game speed` line ran on the last tick (0: `pause`): the chunk stopped there. */
+  /** (359) A `set speed` line ran on the last tick (0: `pause`): the chunk stopped there. */
   speed?: number;
   record?: RecordLine[];
 }

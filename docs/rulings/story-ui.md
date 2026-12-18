@@ -15,7 +15,7 @@ Split from [ui.md](ui.md) (art, cards, nav, bars) at 124. The right panel and po
   warm tan tint with no border. No monospace and no blue strip, anywhere. "Goal: …" reads the
   same done or not (no "Done" label: a ✓ on the card's title says it). A reward is a
   headline, not an inventory: only what the player actually gets (a granted command,
-  building, resource or lasting bonus; 1.4: "The Launch Full Pads command."), never research
+  building, resource or lasting bonus; 1.4: "The Launch Pads command."), never research
   merely appearing on the market (players find it by the unread dots; Matt, 2026-11-26);
   secondary effects go unlisted; panels aren't rewards (Matt, 2026-11-28, 136: 1.7 opens the
   Timeline panel and the Experiment Lab with no Reward line; 138: 1.1's line drops the

@@ -79,8 +79,11 @@ fn line_name(e: &Entry) -> String {
     let names = super::names();
     let name = |id: &str| names.get(id).copied().unwrap_or(id).to_string();
     let t = match &e.op {
-        // 351: a grouped command by its target's row ("Buy Ice").
-        Op::Command { .. } => return name(e.command_id().unwrap_or_default()),
+        // 351: a grouped command by its target's row ("Buy Ice"). 393: a pad line naming a
+        // good by its text ("Load pads helium-3").
+        Op::Command { target, .. } if target.is_none() || !programs::pads_verb(&e.op) => {
+            return name(e.command_id().unwrap_or_default())
+        }
         Op::Build { building, .. } => return format!("Build {}", name(building)),
         // 328: a variable standing for the line's number by its name.
         _ => crate::program_text::entry_text(e),
@@ -136,7 +139,13 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
                 // 293: a `pick` whose row isn't reached yet is no trouble.
                 (Some(LineOutcome::Skipped), None) if matches!(e.op, Op::Act { verb: Verb::Pick, .. }) => continue,
                 (Some(LineOutcome::Skipped), None) => "output would pass its cap".to_string(),
-                (Some(LineOutcome::Done), None) if programs::pads_verb(&e.op) => "no pad ready".to_string(),
+                // (393) Not a pad line whose count is a variable at 0: done as any command's.
+                (Some(LineOutcome::Done), None)
+                    if programs::pads_verb(&e.op)
+                        && !e.var.as_ref().is_some_and(|v| programs::variables::count(g, v) == 0) =>
+                {
+                    "no pad ready".to_string()
+                }
                 _ => continue,
             };
             problem = Some(format!("{}: {why}", line_name(e)));
@@ -456,7 +465,7 @@ pub struct VerbView {
     pub target_all: bool,
     pub tab: bool,
     pub amount: &'static str,
-    /// (359) `set game speed`'s choices: the speeds the player has (`value` the amount, 0
+    /// (359) `set speed`'s choices: the speeds the player has (`value` the amount, 0
     /// `pause`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub speeds: Option<Vec<Choice>>,
@@ -514,8 +523,6 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         speeds: None,
     };
     let mut out = vec![
-        v(Verb::LaunchPads, "Launch pads", Some(goods.clone()), true, false, "none"),
-        v(Verb::LoadPads, "Load pads", Some(goods.clone()), true, false, "none"),
         v(Verb::SetPads, "Set pads", Some(goods), false, false, "up_to"),
         v(Verb::Run, "Run", Some(blds), false, false, "n_or_all"),
         v(Verb::Research, "Research", Some(research), false, false, "none"),
@@ -530,7 +537,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         .filter(|&&s| fast || s <= programs::SLOW_SPEED_MAX)
         .map(|&s| Choice::new(s.to_string(), if s == 0 { "Pause".to_string() } else { format!("{s}x") }))
         .collect();
-    out.push(VerbView { speeds: Some(speeds), ..v(Verb::SetGameSpeed, "Set game speed", None, false, false, "speed") });
+    out.push(VerbView { speeds: Some(speeds), ..v(Verb::SetGameSpeed, "Set speed", None, false, false, "speed") });
     if r.p.programs.fund_verb {
         // The editor writes `N` (0 stops it) or `all`; a line with no amount
         // is `all` too.

@@ -226,8 +226,11 @@ pub fn op_text(op: &Op) -> String {
             let n = || amount.map(|a| format!(" {}", amount_text(a))).unwrap_or_default();
             let p = || crate::state::slot_letter(tab.unwrap_or(0));
             match verb {
-                Verb::LaunchPads => format!("launch pads {}", t()),
-                Verb::LoadPads => format!("load pads {}", t()),
+                // A stored pad verb reads as its command's line (393): the same text.
+                Verb::LaunchPads | Verb::LoadPads => match programs::pad_command(*verb) {
+                    Some(c) => command_name(&c.id, target.as_deref()),
+                    None => programs::verb_words(*verb),
+                },
                 Verb::SetPads => format!("set pads {} up to{}", t(), n()),
                 Verb::Run => format!("run {}{}", t(), n()),
                 Verb::SetMassDriver => format!("set mass driver {}", t()),
@@ -247,9 +250,9 @@ pub fn op_text(op: &Op) -> String {
                     None => "pay atlas".to_string(),
                 },
                 Verb::SetGameSpeed => match amount {
-                    Some(Amount::N(0)) => "set game speed pause".to_string(),
-                    Some(a) => format!("set game speed {}x", amount_text(*a)),
-                    None => "set game speed".to_string(),
+                    Some(Amount::N(0)) => "set speed pause".to_string(),
+                    Some(a) => format!("set speed {}x", amount_text(*a)),
+                    None => "set speed".to_string(),
                 },
             }
         }
@@ -285,17 +288,37 @@ fn lookup<'a>(rows: impl Iterator<Item = (&'a String, &'a String)>, words: &str)
 /// The command (and its target, 351) a line's words name: a command's name or id
 /// (`sell cloud compute`), for a parameterized command (Buy, Promote) one target's row by
 /// name or id (`buy ice`, `promote helium-3`, `promote_he3`) or the group's name then the
-/// target resource's (`promote he3`, `buy energy`). `Err` for a group named with no target;
+/// target resource's (`promote he3`, `buy energy`); (393) for a pad command its name, an
+/// earlier name or its id, then a good or `all` (`load pads helium-3`, `load launch pads`).
+/// `Err` for a group named with no target or a pad command with no such good;
 /// `Ok(None)` for a group and a target it doesn't take (`buy land` is a verb line; the
 /// parser's last word on it is [`group_error`]).
 fn command(words: &str) -> Result<Option<(String, Option<String>)>, String> {
     let c = content();
     let w = norm(words);
-    if let Some(id) = lookup(c.commands.iter().map(|x| (&x.id, &x.name)), &w) {
+    // 393: an earlier name still reads ("load launch pads"), after every current one.
+    let named = lookup(c.commands.iter().map(|x| (&x.id, &x.name)), &w)
+        .or_else(|| lookup(c.commands.iter().flat_map(|x| x.aliases.iter().map(move |a| (&x.id, a))), &w));
+    if let Some(id) = named {
         return Ok(Some(match crate::content::legacy_command(&id) {
             Some((g, t)) => (g.to_string(), Some(t.to_string())),
             None => (id, None),
         }));
+    }
+    // 393: a pad command, its good after it (`load pads helium-3`; `all` or none: every
+    // pad); `launch` alone still reads as Launch Pads.
+    if w == "launch" {
+        if let Some(x) = c.pad_command(true) {
+            return Ok(Some((x.id.clone(), None)));
+        }
+    }
+    for x in c.commands.iter().filter(|x| x.pads()) {
+        let names = std::iter::once(&x.name).chain(&x.aliases).map(|n| norm(n)).chain([x.id.to_lowercase()]);
+        for name in names {
+            if let Some(rest) = w.strip_prefix(&format!("{name} ")) {
+                return good(rest).map(|g| Some((x.id.clone(), g)));
+            }
+        }
     }
     for g in &c.command_groups {
         let (name, id) = (norm(&g.name), g.id.to_lowercase());
@@ -342,9 +365,14 @@ fn target_names(group: &str) -> Vec<String> {
 }
 
 /// A command line's command as text: its row's name, lowercase (351: a grouped command's
-/// target's row, `buy ice`).
+/// target's row, `buy ice`; 393: a pad command's with its good, `load pads helium-3`).
 fn command_name(command: &str, target: Option<&str>) -> String {
     match content().line_command(command, target) {
+        // 393: a pad command's good after its name; none named, every pad.
+        Some(x) if x.pads() => match target {
+            Some(t) => format!("{} {}", x.name.to_lowercase(), name_of(t)),
+            None => x.name.to_lowercase(),
+        },
         Some(x) => x.name.to_lowercase(),
         None => match target {
             Some(t) => format!("{} {}", name_of(command), name_of(t)),
@@ -363,7 +391,7 @@ fn resource(words: &str) -> Result<String, String> {
         .ok_or_else(|| format!("no reading or resource {:?}", words.trim()))
 }
 
-/// A good of the pad verbs (`all`: none named).
+/// A good of a pad line (`all`: none named).
 fn good(words: &str) -> Result<Option<String>, String> {
     if norm(words) == "all" || words.trim().is_empty() {
         return Ok(None);
@@ -963,8 +991,12 @@ fn parse_plain(line: &str) -> Result<Op, String> {
     }
     // A command's name (or id), its repeat count first: `4x sell cloud compute`; one with
     // targets, its target after it (351): `promote titanium`.
-    if let Some((c, target)) = command(&w.join(" "))? {
-        return Ok(Op::Command { command: c, target, count: 1 });
+    match command(&w.join(" ")) {
+        Ok(Some((c, target))) => return Ok(Op::Command { command: c, target, count: 1 }),
+        Ok(None) => {}
+        // `load pads 3`: the count's hint, below, says more than "no good".
+        Err(_) if trailing_count(&w).is_some() => {}
+        Err(why) => return Err(why),
     }
     if let Some((n, rest)) = lead_count(&w) {
         let (c, target) =
@@ -997,9 +1029,6 @@ fn parse_plain(line: &str) -> Result<Op, String> {
         }
         ["buy", "land"] => Op::BuyLand { up_to: None },
         ["buy", "land", "up", "to", n] => Op::BuyLand { up_to: Some(count(n)?) },
-        ["launch"] => act(Verb::LaunchPads, None, None, None),
-        ["launch", "pads", rest @ ..] => act(Verb::LaunchPads, good(&rest.join(" "))?, None, None),
-        ["load", "pads", rest @ ..] => act(Verb::LoadPads, good(&rest.join(" "))?, None, None),
         ["set", "pads", rest @ ..] => {
             let (g, n) = up_to(rest)?;
             let (g, n) = match n {
@@ -1061,7 +1090,9 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             act(Verb::Research, Some(item.ok_or_else(|| format!("no research {:?}", rest.join(" ")))?), None, None)
         }
         ["load", ..] => return Err("load \"<program>\" into <tab letter> (or load pads, load talents)".to_string()),
-        ["assign", "processors", rest @ ..] => {
+        ["launch", ..] => return Err("launch pads [good]".to_string()),
+        // 393: `assign spare processors`, the list's label before it, reads too.
+        ["assign", "processors", rest @ ..] | ["assign", "spare", "processors", rest @ ..] => {
             let (t, used) = tab_words(rest)?;
             let (left, a) = tail_amount(&rest[used..]);
             if !left.is_empty() || a.is_none() {
@@ -1070,13 +1101,14 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             act(Verb::AssignProcessors, None, Some(t), a)
         }
         ["retire"] => act(Verb::Retire, None, None, None),
-        // 359: `set game speed 10x` (or `10`), `set game speed pause`.
-        ["set", "game", "speed", rest @ ..] => {
+        // 359: `set speed 10x` (or `10`), `set speed pause`; 393: `set game speed`, its
+        // form before, still reads.
+        ["set", "speed", rest @ ..] | ["set", "game", "speed", rest @ ..] => {
             let n = match rest {
                 ["pause"] => 0,
                 [n, "x"] => count(n)?,
                 [n] => count(n.strip_suffix(['x', '\u{d7}']).unwrap_or(n))?,
-                _ => return Err("set game speed <speed | pause>".to_string()),
+                _ => return Err("set speed <speed | pause>".to_string()),
             };
             act(Verb::SetGameSpeed, None, None, Some(Amount::N(n)))
         }
@@ -1273,6 +1305,9 @@ pub struct InstructionGroup {
     pub items: Vec<Instruction>,
 }
 
+/// (393) The Fund commands' verb (`view::CommandView::verb`): one `fund <ideology>` entry.
+const FUND: &str = "Fund";
+
 /// The number a shape's count or amount slot starts at (334: Matt, "N = 2").
 const DEFAULT_N: u32 = 2;
 
@@ -1372,16 +1407,42 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     };
 
     // Commands stay concrete: a short fixed list; a parameterized command (351: Buy, Promote)
-    // is one shape where its first shown row stands, a choice per shown target.
+    // is one shape where its first shown row stands, a choice per shown target. 393: the pad
+    // commands are the Pads group's lines; the commands of one family (Overclock, Fund) are
+    // one shape, a choice per shown command, Fund's beside `fund <project>` below.
     let shown: Vec<_> = v.commands.iter().filter(|c| c.known).collect();
+    let card = |id: &str| Some(format!("command:{id}"));
+    // A command's family: its verb, for a per-target command in no group.
+    let fam = |c: &crate::view::CommandView| c.verb.filter(|_| c.group.is_none());
+    let family = |verb: &str, slot: &str| {
+        let rows: Vec<_> = shown.iter().filter(|c| fam(c) == Some(verb)).collect();
+        let things = rows
+            .iter()
+            .map(|x| {
+                let op = Op::Command { command: x.id.to_string(), target: None, count: 1 };
+                (x.target.unwrap_or(x.name).to_string(), op, card(x.id), true)
+            })
+            .collect();
+        let slot = if slot.is_empty() {
+            rows.iter().map(|x| norm(x.target.unwrap_or(x.name))).collect::<Vec<_>>().join(" | ")
+        } else {
+            slot.to_string()
+        };
+        shape(&format!("{} <{slot}>", norm(verb)), things)
+    };
+    let is_pads = |id: &str| content().command(id).is_some_and(|c| c.pads());
     group(
         "Commands",
         shown
             .iter()
             .enumerate()
             .filter(|(i, c)| c.group.is_none() || shown.iter().position(|x| x.group == c.group) == Some(*i))
+            .filter(|(_, c)| !is_pads(c.id) && fam(c) != Some(FUND))
+            .filter(|(i, c)| fam(c).is_none() || shown.iter().position(|x| fam(x) == fam(c)) == Some(*i))
             .map(|(_, c)| {
-                let card = |id: &str| Some(format!("command:{id}"));
+                if let Some(f) = fam(c) {
+                    return family(f, "");
+                }
                 let (Some(group), Some(g)) = (c.group, c.group.and_then(|g| content().command_group(g))) else {
                     return plain(Op::Command { command: c.id.to_string(), target: None, count: 1 }, card(c.id));
                 };
@@ -1421,21 +1482,24 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         ],
     );
 
-    // The pad verbs once their commands are shown.
-    let pad_card = |verb: Verb| {
-        let id = v.commands.iter().find(|c| c.visible && programs::pad_command(verb).is_some_and(|p| p.id == c.id))?.id;
-        Some(format!("command:{id}"))
-    };
+    // 393: the pad commands' lines once shown, one shape each: every pad (none named) first,
+    // then a choice per good.
     // Traded goods the player has seen.
     let goods: Vec<(String, String)> = targets(Verb::SetPads)
         .into_iter()
         .filter(|(good, _)| v.resources.iter().any(|x| x.known && x.id == good.as_str()))
         .collect();
     let mut pads = Vec::new();
-    for verb in [Verb::LoadPads, Verb::LaunchPads] {
-        if let Some(card) = pad_card(verb) {
-            pads.push(plain(act(verb, None, None, None), Some(card)));
-        }
+    for launch in [false, true] {
+        let Some(c) = content().pad_command(launch).filter(|c| v.commands.iter().any(|x| x.visible && x.id == c.id))
+        else {
+            continue;
+        };
+        let line = |good: Option<&String>| Op::Command { command: c.id.clone(), target: good.cloned(), count: 1 };
+        let things = std::iter::once(("all".to_string(), line(None), card(&c.id), true))
+            .chain(goods.iter().map(|(id, name)| (name.clone(), line(Some(id)), card(&c.id), false)))
+            .collect();
+        pads.push(shape(&format!("{} [good]", norm(&c.name)), things));
     }
     if !pads.is_empty() {
         let things =
@@ -1523,6 +1587,8 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             .collect();
         rp.push(shape("fund <project> [N | all]", projects));
     }
+    // 393: the Fund commands, one entry beside it.
+    rp.push(family(FUND, "ideology"));
     group("Research and projects", rp);
 
     // 360: a saved talent setup, by name.
@@ -1552,9 +1618,9 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         vec![
             shape("load \"<program>\" into <tab>", library),
             plain(act(Verb::AssignProcessors, None, Some(0), n), None)
-                .map(|i| Instruction { label: "assign spare processors <tab> <N | all>".into(), ..i }),
+                .map(|i| Instruction { label: "assign processors <tab> <N | all>".into(), ..i }),
             shape("load talents \"<setup>\"", setups),
-            shape("set game speed <speed | pause>", speeds),
+            shape("set speed <speed | pause>", speeds),
             plain(act(Verb::Retire, None, None, None), None),
         ],
     );

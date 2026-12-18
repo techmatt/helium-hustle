@@ -9,7 +9,7 @@
 # until then the circuits pad just waits, full.
 CIRCUIT_DEMAND = 55
 
-load pads all
+load pads
 launch pads he3
 if circuits demand > CIRCUIT_DEMAND
   launch pads circuits

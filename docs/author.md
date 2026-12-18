@@ -39,7 +39,7 @@ each reset and keep their lines while unassigned (`author/templates.rs`). Every 
 step (rev 19) and a bare line that can't act costs the same one step, so they guard only what
 a bare line would waste: `ship` (1, its numbers percents of the caps when written; with
 no pad, the filler alone; once one stands, fuel while Propellant is under a launch's worth
-and a pad holds cargo, `launch pads all` bare, `load pads all` `ship_loads` times once
+and a pad holds cargo, `launch pads` bare, `load pads` `ship_loads` times once
 Helium-3 holds that many loads; with two pads or more, `set pads he3 up to 1` bare and the same
 `up to 1` for a good `> 99%` while two are idle; then the filler × `fill`; a hand plan
 replaces it while the target waits on a bought input), `dream watch` (2: dream past

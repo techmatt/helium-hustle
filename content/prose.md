@@ -80,9 +80,9 @@ Full Load
 
 Ship a full pad of Helium-3.
 
-### `events:qfull_load.reward` b339f586
+### `events:qfull_load.reward` db89b618
 
-The Launch Full Pads command.
+The Launch Pads command.
 
 ### `events:qfull_load.story` 41625eef
 
@@ -1043,17 +1043,17 @@ Buy Science
 
 Buy research time from Earth's labs.
 
-### `commands:load_pads.name` 85ed47f2
+### `commands:load_pads.name` 947ea81f
 
-Load Launch Pads
+Load Pads
 
 ### `commands:load_pads.description` 54f64019
 
 Load each active pad from its cargo's stockpile.
 
-### `commands:launch_pads.name` 31e2517b
+### `commands:launch_pads.name` 27fd9fbc
 
-Launch Full Pads
+Launch Pads
 
 ### `commands:launch_pads.description` 157b3239
 

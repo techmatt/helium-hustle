@@ -44,6 +44,10 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   `web/scripts/cdp.mjs`, which throws on that notice), so a browser check before the full
   lane runs `checkpoints make` first. The expert's stored strategies are re-searched only when Matt asks
   ([docs/strategies.md](strategies.md)).
+- **The checkpoint career may stop fitting** when the sim players' play moves (the rebuild
+  fails with "the career does not fit"; 393): `hh-sim checkpoints make --find FIRST..LAST`
+  names a seed that fits, to set in `configs/sim/checkpoints.json` (docs/checkpoints.md,
+  *Regenerating*), then the full run again.
 - **A param** added, removed or re-ranged: `cargo run -q --release -p hh-sim -- params
   --write` regenerates the `docs/rules/` param tables, before `cargo test-all` (a test checks
   the tables).

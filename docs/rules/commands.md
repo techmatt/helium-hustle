@@ -38,7 +38,7 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
    it still runs and pays its full cost (Dream too). It counts from day 0 of every
    run, before Burnout too (boredom.md, *Burnout starts the growth*).
 7. The command is marked used in the career (it stays visible in later runs), and its effect
-   applies: Load (shipments.md), Launch full pads (shipments.md), Dream (dream.md), Promote
+   applies: Load Pads (shipments.md), Launch Pads (shipments.md), Dream (dream.md), Promote
    (demand.md; it counts in the run's `promotes`), Fund (ideology.md), Overclock (below).
    A command's `ideology` (its boredom tool's axis) scales its relief only: running it moves
    no ideology score (Matt, 242; ideology.md).
@@ -74,11 +74,20 @@ group with no target, or a target with no row in it, is refused when the program
 row's own id names it alone nowhere, and an old line naming one (`buy_ice`, `promote_he3`:
 saved programs, the library, scenarios, sim players) reads as its group and target
 (`content::legacy_command`). Fund and Overclock stay per-target commands, folded on the
-Commands page only.
+Commands page and, since 393, in the Programs editor (one entry in the instruction list, a
+dropdown in a Blocks row: [ui/programs.md](../ui/programs.md)); a line still holds its own
+command's id.
+
+**Pad commands (393): Load Pads and Launch Pads.** A program line may name one traded good
+after the command (`load pads helium-3`; JSON `{"command": "load_pads", "target": "he3"}`):
+it works on that good's pads alone, and runs the same row. Their lines are done, the step
+only, with no pad to work on ([programs-verbs.md](programs-verbs.md), *Pad lines*). A row's
+`aliases` are earlier names a line still reads it by ("Load Launch Pads", "Launch Full
+Pads"), never written or listed.
 
 **Act 1 gates** (`requires`, kinds in [buildings.md](buildings.md)): Buy Science (10 credits and
 1 energy for 1 science, the only science before a Research Lab) opens with quest 1.1
-First Light's completion, and Launch Full Pads with 1.4 Full Load's (`quest_completed`); before
+First Light's completion, and Launch Pads with 1.4 Full Load's (`quest_completed`); before
 then pads launch by hand ([shipments.md](shipments.md)). Run Simulations (3 energy and 1 ice
 for 6 credits, no boredom) needs research Liquid Cooling. Theorize (Rationalist's boredom
 tool: mostly science, energy for science with a small boredom cut × m; Matt, 361) needs research Thought Experiments ([research.md](research.md)); it has no page of its own:

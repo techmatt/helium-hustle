@@ -150,7 +150,7 @@ const GRAMMAR = [
   'if credits > 100',
   '  buy regolith',
   'if helium-3 < 50% and free processors > 0',
-  '  load pads all',
+  '  load pads',
   'if energy per day < -5 or days since a purchase > 30',
   '  launch pads helium-3',
   'if free land > 1 or idle pads > 0',
@@ -1277,7 +1277,7 @@ async function pass(seed, width, theme, others = []) {
       await panel('programs');
       if (!(await exists('[data-testid="text-editor"]'))) await click('[data-testid="mode-text"]', 'Text mode');
       await waitFor(`!!document.querySelector('[data-testid="text-editor-area"]')`, 'the text editor', 3000);
-      await setValue('[data-testid="text-editor-area"]', ['build solar panel', 'buy power', 'load pads all', 'launch pads all', 'build data center', 'nonsense line', 'sell cloud compute'].join('\n') + '\n');
+      await setValue('[data-testid="text-editor-area"]', ['build solar panel', 'buy power', 'load pads', 'launch pads', 'build data center', 'nonsense line', 'sell cloud compute'].join('\n') + '\n');
       await sleep(400);
       if (await evaluate(`!document.querySelector('[data-testid="text-editor-apply"]')?.disabled`)) await click('[data-testid="text-editor-apply"]', 'Apply');
       await click('[data-testid="mode-blocks"]', 'Blocks mode');

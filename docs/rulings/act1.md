@@ -33,7 +33,7 @@ beats, quest line, side quests and unlocks, and its pads.
   built yet; candidates in arc.md).
 - **Act 1's main quest line (2026-11-26, numbers placeholders, in `content/`).** 1.1 First
   Light (Solar Panels), 1.2 Smelting (a Smelter; Matt's parked edit, 288), 1.3 First
-  Shipment (a titanium launch), 1.4 Full Load (a full He-3 pad; Launch Full Pads opens), 1.5
+  Shipment (a titanium launch), 1.4 Full Load (a full He-3 pad; the Launch Pads command opens), 1.5
   Supply Line (credits from launches this run), 1.6 Friends in High Places (rank 5 on any
   axis; Geopolitical Intelligence and Programming open as it starts), 1.7 Deep Space
   Telescope. A quest's number comes from its place in the chain, never the data. No Science
@@ -44,7 +44,7 @@ beats, quest line, side quests and unlocks, and its pads.
   (credits and energy into science) and the research view. 1.1's completion
   grants a pad launch's propellant once a career (Matt, 2026-11-27); pads carry Titanium only
   while 1.2 or 1.3 is active; a partial pad launches by
-  hand from its card. Load Launch Pads opens with the first pad. 1.5 never mentions
+  hand from its card. Load Pads opens with the first pad. 1.5 never mentions
   speculators, who arrive on their own (playtest batch 1, 2026-11-25). *Default (095):* 1.6
   reads this run's rank.
 - **Burnout and the rival AI leave the line (2026-11-25).** Burnout: the first time boredom bites is
