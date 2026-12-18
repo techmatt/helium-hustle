@@ -33,8 +33,8 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   sits in the Cortex's left column above the Grand Theorems; the library is kept through
   falls and, like the program library (344), in browser storage across new games; a setup's
   name follows a saved program's rules. Saving under a name already held replaces that
-  setup in place, "Replaced <name>" (Matt, Dec 17; 389: [programs.md](programs.md),
-  *Saving under a held name overwrites*).
+  setup in place, and a save shows no notice, its row flashing instead (Matt, Dec 17; 389,
+  392: [programs.md](programs.md), *Saving under a held name overwrites*, *Saves are quiet*).
 - **Ordered setups and loading (Matt, Dec 7; 290; replaces 223's "refused whole").** A setup
   keeps the order its talents were taken in. A setup bigger than the points held loads: it
   takes what it can in its saved order, and as points are earned takes the next talent by

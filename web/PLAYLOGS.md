@@ -34,6 +34,11 @@ be replayed exactly and set against the sim players (`hh-sim playlog`, `hh-sim v
   The store feeds the recorder every state it reaches. A recorder that throws is turned off, never
   the game. It is saved with the game; a save from before records starts one `resumed`.
 
+**A log's state at a tick:** `hh-sim playlog` only measures. To see a day's stock, flows,
+shortfalls and rates in a replayed log, use 392's trace,
+[`trace392.rs`](../experiments/results/392_science_zero_bug_and_quiet_saves/trace392.rs) (its
+header has the recipe).
+
 An autopilot's actions are logged as any others, its days closed by `jump_end` as a jump's. The autoplayer's
 `action` lines carry `by: "autoplayer"` (no pacing fields), and `autoplay` lines mark it
 on (player, ideology, spec) and off; `vs-human --skilled` reads the human from its last move.

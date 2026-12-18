@@ -88,6 +88,10 @@ pub(super) fn source_label(g: &GameState, source: &str) -> String {
             "cap" => "Lost to cap",
             // An event's grant (292: it showed as a raw "event").
             "event" => "Events",
+            // 392: Earth Tech's funnel share, out of the science that made it.
+            crate::modules::earth_tech::FUNNEL_SOURCE => "Sent to Earth Tech",
+            // The Cortex talents' science and credits a day (`cortex::day`; read raw before 392).
+            "cortex" => "Cortex talents",
             crate::cheat::CHEAT_SOURCE => "Cheat Fountain",
             other => other,
         }

@@ -25,6 +25,10 @@ use crate::state::{GameState, LineOutcome};
 /// the tracks (fixed in code).
 pub const EARTH_TECH_POINTS: &str = "earth_tech_points";
 
+/// The flow source the funnel's share leaves science under ("Sent to Earth Tech" in a
+/// resource's breakdown, 392).
+pub const FUNNEL_SOURCE: &str = "funnel";
+
 pub static DEF: ModuleDef = ModuleDef {
     id: "earth_tech",
     variants: &[VariantDef {
@@ -258,12 +262,17 @@ pub fn funnel_share(g: &GameState) -> Fx {
 /// Science income `v` from `source` passes here (`attention::produce`): while Earth
 /// Tech runs, the funnel's share of it goes to Earth Tech instead, 1:1; the rest, returned,
 /// is the player's. The share takes science's debug boost, as the science it replaces would.
+/// Science's own flows show the share too (392: at 100% a Research Lab read "Nothing
+/// moved it"): made by `source`, then sent under [`FUNNEL_SOURCE`], so its breakdown
+/// nets to the stock's change. Flows are display only; no rule reads them.
 pub fn funnel(g: &mut GameState, source: &str, v: Fx) -> Fx {
     if !active(g) || g.saga.earth_tech.funnel == 0 || v <= Fx::ZERO {
         return v;
     }
     let sent = v * funnel_share(g);
     let pts = crate::cheat::boosted(g, super::economy::SCIENCE, sent);
+    g.track(source, super::economy::SCIENCE, pts, Fx::ZERO);
+    g.track(FUNNEL_SOURCE, super::economy::SCIENCE, Fx::ZERO, pts);
     g.produce_unboosted(source, EARTH_TECH_POINTS, pts);
     v - sent
 }

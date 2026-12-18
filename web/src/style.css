@@ -3140,6 +3140,32 @@ button.go:hover:not(:disabled) {
   color: var(--accent);
   font-size: 0.85em;
 }
+/* A save's row flashes where it went (392: saves show no notice; both libraries). */
+/* Two identical animations, alternated per save, so a row saved again restarts its flash. */
+.library-list li.saved-flash-0 {
+  animation: saved-flash-0 1.2s ease-out;
+}
+.library-list li.saved-flash-1 {
+  animation: saved-flash-1 1.2s ease-out;
+}
+@keyframes saved-flash-0 {
+  from,
+  25% {
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+}
+@keyframes saved-flash-1 {
+  from,
+  25% {
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .library-list li.saved-flash {
+    animation: none;
+    background: color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+}
 /* An if clause's `% N` field (293). */
 .clause .modulo {
   display: inline-flex;

@@ -9,15 +9,17 @@
 // (store.ts, `LIBRARY_KEY`). Once Bootstrap is built (293), one saved program may be marked
 // the startup program: it loads into Program A at every run's start, and its row says so.
 // Every change is an engine action; the engine checks names and slots. Saving under a name
-// the library holds replaces that program in place (389), noticed "Replaced <name>". A saved program's
+// the library holds replaces that program in place (389). A save shows no notice: the row
+// it wrote flashes (392, `savedFlash.ts`); a refused one says why. A saved program's
 // preview card shows on its name only (`loadoutHelp`), titled with that name.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { View } from '../engine';
 import { slotLetter } from '../format';
-import { act, setNotice, store } from '../store';
+import { act, store } from '../store';
 import { PanelLine } from './common';
 import { loadoutHelp, tip } from './helpText';
+import { savedIndex, useSavedFlash } from './savedFlash';
 import { FoldHead, useFold } from './SidePanel';
 
 export function Library({ v, program }: { v: View; program: number }) {
@@ -28,6 +30,7 @@ export function Library({ v, program }: { v: View; program: number }) {
   const [menu, setMenu] = useState<number | null>(null);
   const list = useRef<HTMLUListElement>(null);
   const renameBox = useRef<HTMLInputElement>(null);
+  const [flashClass, flash] = useSavedFlash(list, 'data-loadout');
   // Preact ignores autoFocus: the rename box takes focus itself (the menu that opened it is gone).
   useEffect(() => {
     if (renaming !== null) renameBox.current?.focus();
@@ -49,10 +52,10 @@ export function Library({ v, program }: { v: View; program: number }) {
   const save = (slot: number | null) => {
     const as = slot === null ? name.trim() : (lib[slot]?.name ?? name);
     if (!act({ type: 'save_loadout', program, slot, name: as })) return;
-    // 389: a new save under a name already held replaced that program in place (the
-    // engine's call; the list not growing shows it).
-    const grew = store.view.library.length > lib.length;
-    setNotice(slot !== null ? `Saved Program ${letter} over ${as}` : grew ? `Saved Program ${letter} as ${as}` : `Replaced ${as}`);
+    // 392: no notice; the row it wrote flashes. 389: a new save under a name already held
+    // replaced that program in place (the engine's call; the list not growing shows it).
+    const after = store.view.library;
+    flash(savedIndex(after, after.length > lib.length, slot, as));
   };
   // A menu item acts, then the menu closes.
   const pick = (f: () => void) => () => {
@@ -102,7 +105,7 @@ export function Library({ v, program }: { v: View; program: number }) {
                 <li
                   key={i}
                   data-loadout={i}
-                  class={v.startup === i ? 'startup' : undefined}
+                  class={[v.startup === i && 'startup', flashClass(i)].filter(Boolean).join(' ') || undefined}
                   onFocusOut={(e) => {
                     // Focus leaving the row closes its menu.
                     if (menu === i && !e.currentTarget.contains(e.relatedTarget as Node | null)) setMenu(null);

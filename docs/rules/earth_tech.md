@@ -71,7 +71,10 @@ in row 9, past half the track.
 `focus` sets the ticks: [programs-verbs.md](programs-verbs.md)). While Earth Tech runs, that share of every science gain (buildings, commands:
 everything passing `attention::produce`) goes to the `earth_tech_points` stock instead of to
 science, 1:1, under the same source (the debug boost applies to it as to science). So at
-50% the player's science income halves.
+50% the player's science income halves. Science's breakdown shows the share both ways (392):
+made by its source, then the same amount out under "Sent to Earth Tech", netting to the
+stock's change, so at 100% a Research Lab shows its make and its send instead of "Nothing
+moved it".
 
 **The Proving Grounds** (`proving_grounds`, opened by the Proving Grounds Charter research,
 250 science, shown from the reveal): a building that makes 1 Earth Tech and 0.5 credits a day

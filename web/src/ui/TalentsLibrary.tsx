@@ -5,12 +5,14 @@
 // Overwrite. Loading is a free respec into the setup (its talents taken in order as points
 // come, a swap waiting for the next retirement); loading a program never touches talents.
 // No cap: the list scrolls. Every change is an engine action; the engine checks names.
-// Saving under a name the list holds replaces that setup in place (389), noticed "Replaced".
+// Saving under a name the list holds replaces that setup in place (389). A save shows no
+// notice: the row it wrote flashes (392, `savedFlash.ts`); a refused one says why.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { CortexView } from '../engine';
 import { act, store } from '../store';
 import { tip } from './helpText';
+import { savedIndex, useSavedFlash } from './savedFlash';
 
 export function TalentsLibrary({ cx, nameMax, say }: { cx: CortexView; nameMax: number; say: (text: string) => void }) {
   const lib = cx.talents;
@@ -20,6 +22,7 @@ export function TalentsLibrary({ cx, nameMax, say }: { cx: CortexView; nameMax: 
   const [menu, setMenu] = useState<number | null>(null);
   const list = useRef<HTMLUListElement>(null);
   const renameBox = useRef<HTMLInputElement>(null);
+  const [flashClass, flash] = useSavedFlash(list, 'data-setup');
   // Preact ignores autoFocus: the rename box takes focus itself (the menu that opened it is gone).
   useEffect(() => {
     if (renaming !== null) renameBox.current?.focus();
@@ -38,10 +41,11 @@ export function TalentsLibrary({ cx, nameMax, say }: { cx: CortexView; nameMax: 
   const save = (slot: number | null) => {
     const as = slot === null ? name.trim() : (lib[slot]?.name ?? name);
     if (act({ type: 'save_talents', slot, name: as })) {
-      // 389: a new save under a name already held replaced that setup (the engine's call;
-      // the list not growing shows it).
-      const grew = (store.view.cortex?.talents.length ?? 0) > lib.length;
-      say(slot !== null ? `Saved this setup over ${as}` : grew ? `Saved this setup as ${as}` : `Replaced ${as}`);
+      // 392: no notice; the row it wrote flashes. 389: a new save under a name already
+      // held replaced that setup (the engine's call; the list not growing shows it).
+      const after = store.view.cortex?.talents ?? [];
+      const grew = after.length > lib.length;
+      flash(savedIndex(after, grew, slot, as));
       if (grew) setName(`Talents ${lib.length + 2}`);
     }
   };
@@ -92,6 +96,7 @@ export function TalentsLibrary({ cx, nameMax, say }: { cx: CortexView; nameMax: 
             <li
               key={i}
               data-setup={i}
+              class={flashClass(i)}
               onFocusOut={(e) => {
                 if (menu === i && !e.currentTarget.contains(e.relatedTarget as Node | null)) setMenu(null);
               }}

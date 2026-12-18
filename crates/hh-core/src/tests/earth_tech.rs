@@ -74,6 +74,33 @@ fn a_50_percent_funnel_halves_science_income_and_grows_the_ticked_tracks() {
     assert_eq!((v.funnel, v.from_funnel, v.from_proving_grounds), (50, sent, Fx::ZERO));
 }
 
+/// 392 (Matt's Act 2 career, a 100% funnel): the labs' science all went to Earth, so
+/// Science's breakdown was empty, "Nothing moved it". Now it shows the labs' make and the
+/// funnel's send, netting to the rate (0) and the stock's change (none).
+#[test]
+fn a_full_funnel_shows_in_sciences_breakdown_netting_to_its_rate() {
+    let r = rules();
+    let mut g = act2(&r);
+    with_labs(&mut g);
+    r.apply(&mut g, &Action::SetEarthTechFunnel { percent: 100 }).unwrap();
+    r.advance(&mut g, 1);
+    let before = g.amount("science");
+    r.advance(&mut g, 1);
+    assert_eq!(g.amount("science"), before, "every bit of science went to Earth");
+    let v = r.view(&g);
+    // The same day's (the breakdown's) science sent: the labs' Earth Tech points.
+    let made = g.run.today.flows[earth_tech::EARTH_TECH_POINTS]["building:research_lab"].produced;
+    assert!(made > Fx::ZERO, "the labs made science");
+    let b = v.breakdown.iter().find(|b| b.resource == "science").expect("science has a breakdown");
+    let row = |s: &str| b.rows.iter().find(|x| x.source == s).unwrap_or_else(|| panic!("a {s} row"));
+    let (lab, sent) = (row("building:research_lab"), row(earth_tech::FUNNEL_SOURCE));
+    assert_eq!((lab.produced, lab.consumed), (made, Fx::ZERO), "the labs' make");
+    assert_eq!((sent.produced, sent.consumed, sent.label.as_str()), (Fx::ZERO, made, "Sent to Earth Tech"));
+    let net = b.rows.iter().fold(Fx::ZERO, |s, x| s + x.produced - x.consumed);
+    let rate = v.resources.iter().find(|x| x.id == "science").unwrap().per_day;
+    assert_eq!((net, rate), (Fx::ZERO, Fx::ZERO), "the rows net to the rate");
+}
+
 /// The view projects the funnel (234): a step set while paused, before any day plays on
 /// it, shows the next day's rate at once (it read the last played day's: none).
 #[test]
