@@ -21,6 +21,9 @@ export const STORAGE_PREFIX = 'hh';
 export const SAVE_KEY = 'hh.save';
 /** Autosaves the engine couldn't load, set aside to study (save.ts, 290). */
 export const ASIDE_KEY = 'hh.save.aside';
+/** (399) The page that last opened the game: written before it reads `hh.save`, so the tab
+ * playing stops before its save is read, not after the read (store.ts `start`). */
+export const CLAIM_KEY = 'hh.claim';
 /** The debug autoplayer's named checkpoints (save.ts, 158). */
 export const CHECKPOINTS_KEY = 'hh.checkpoints';
 /** The steps the autopilot has met in this career (autoplay.ts). */
@@ -63,6 +66,7 @@ export const HIDE_COMPLETED_RESEARCH_KEY = 'hh.hideCompleted.research';
 export const NOT_SETTINGS: ReadonlySet<string> = new Set([
   SAVE_KEY,
   ASIDE_KEY,
+  CLAIM_KEY,
   CHECKPOINTS_KEY,
   PILOT_MET_KEY,
   LIBRARY_KEY,

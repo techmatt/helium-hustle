@@ -7,7 +7,7 @@ The checker that finds most of these is `web/scripts/qa.mjs` ([web/QA.md](../web
 
 ## Fixed
 
-Rows 1-313 (bug hunts 007 to 381) are fixed, summarized here by kind so a hunt doesn't
+Rows 1-320 (bug hunts 007 to 381, fixed by 398) are fixed, summarized here by kind so a hunt doesn't
 re-report them; the full rows are in git history (`git log -p -- docs/qa-findings.md`: each
 prune's commit holds the rows it folded). A new fixed row continues the table below, and a
 later prune folds it here.
@@ -103,6 +103,9 @@ later prune folds it here.
   text; a building bought while paused, then Retire, joining `Career.unlocked` (the Programs
   pickers: `career::close_run` calls `career::note_unlocked`); qa's own (the dot-over-name
   and heap checks, Cheats off for run 1, First Contact by its scene id, 360's canonical forms).
+- **Rows 314-320 (381, fixed in 398):** the arrival's Continue from the start; a cut nav
+  name's title; Earth Tech names broken only at spaces; the left column's compact boredom
+  cap; Act 1's first command row; "Career bests (Act 2 runs)"; the action list in IndexedDB.
 
 Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_replays_…`,
 `a_partial_pass_building_that_ran_in_full_is_not_starved`, `unpaid_upkeep_withholds_…`,
@@ -112,19 +115,29 @@ Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_rep
 `an_unreadable_prior_action_is_listed_not_fatal`, `an_ideology_from_a_fresh_game_still_builds`,
 `every_project_effect_reads_as_a_sentence`, `a_paused_draft_grants_nothing_…`,
 `a_retirement_notes_what_the_run_unlocked_since_its_last_day`, qa's `HH_NEW` *battle* and
-*rows*, e2e section 8 (Text's Apply), 381's hunt.mjs.
+*rows*, e2e section 8 (Text's Apply), 381's hunt.mjs, 398's `storage_check.mjs`.
 
-New fixed rows go in a table here (the next is 321): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 338): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
-| 314 | The arrival battle (30 warships) took ~146 s at 4x before Continue (322) | Continue works from the start in both layouts: early, it skips to the result and goes on (398) | qa's *input* check |
-| 315 | At 1280 a nav tile's name beside a dot was cut with nothing to read it by (381) | A plain title on the name only while it is cut, set as the pointer enters (398) | none (by hand) |
-| 316 | At 1280 Earth Tech's node names broke mid-word ("Overclocki / ng") (381) | Lines break only at spaces; a word too long for the slot ends in an ellipsis (`.et-word`, 398) | qa's *overflow* check |
-| 317 | At 1280 in Act 2 a four-digit boredom cap cut every name in the left column (381) | The left column's boredom row reads compact ("1.2K / 2K"; `compact`), the status bar in full (398) | `npm run unit` (`compact`) |
-| 318 | Act 1's right column cut its first command ("Buy Prope… · needs 10") beside an empty bar at 1280 (381) | The right column's command row is a flex row whose bar gives way before the name (398) | none (by hand) |
-| 319 | Stats' Career bests read "Longest run 0 days" after a ten-year Act 1 run (381) | The four bests in their own section, "Career bests (Act 2 runs)", labels plain (398) | 297's browser.mjs reads "(Act 2 runs)" |
-| 320 | A save held every action: ~40,000 actions outgrew localStorage (`hh.save` 1.67 M characters at a sim-played Timeline 4, 396) | The game in play's action list is in IndexedDB in chunks; `hh.save` keeps the state and the actions not stored yet (398) | `npm run unit` (`gameActions`), 398's `storage_check.mjs` |
+| 321 | In Text mode the Library's Load into a tab with an unapplied draft kept the draft on screen; the next speed change or leaving applied it over the loaded lines (398's surface) | The editor drops the draft for the loaded lines and clears the draft flag (`followProgram`, 399) | hunt.mjs D |
+| 322 | The Library's Save and Overwrite in Text mode saved the engine's old lines, not the unapplied text on screen (the row flashed as saved); an empty tab with typed text had Save off | The draft is applied first (`flushDraft`), refused with a notice if it won't apply (399) | hunt.mjs D |
+| 323 | Leaving Text with an edit that would not apply (paused, under 300 ms) wiped its own "not saved" notice at once (the draft flag's action cleared it) | The flag is told before the notice (399) | none (by hand) |
+| 324 | A space typed while running (lines unchanged) set and cleared the draft flag: two recorded actions and two saves a keystroke | The flag reads a parse of the text as it is (399) | hunt.mjs D |
+| 325 | Loading saves one after another wrote an autosave of each unplayed copy: five loads rolled the game played before off the autosaves | No autosave of a game loaded from a listed save and unplayed since (`Save.origin`, 399) | `npm run unit` |
+| 326 | A double-clicked Load (or Load then Restart) queued a second load behind the first: it failed as "another tab" and put the old game's restart points back | A load, restore or wipe under way ignores another (`leaving`, 399) | `npm run unit` |
+| 327 | Opening a second tab: the first tab went on saving while the second read its actions from IndexedDB (async since 398), and the second's claim wrote over that play | A page claims the game (`hh.claim`) once its store opens, before reading the save; the tab playing stands down at once, the newer of two claims wins, and a page back from the bfcache reads it (399) | qa's *second tab* check, hunt.mjs C, G |
+| 328 | With the saved game held (IndexedDB not opened), Export everything exported the stand-in game, the Menu blamed "another tab", and Wipe everything left the IndexedDB saves | A stand-in page refuses Save as, Overwrite, Export and Import everything, naming why; Wipe deletes the database it did not open, and an open queued behind that gives up on its own clock (399) | none (by hand) |
+| 329 | A save that could not be read nor set aside (storage full) was written over by the new game, the notice saying it was set aside | It downloads as a file, and the notice says so (399) | none (by hand) |
+| 330 | A stood-down tab finishing Import everything (a backup its build can't read) wrote its old game over the other tab's | A stood-down tab reloads without writing (399) | none (by hand) |
+| 331 | An imported save from a clock ahead kept its time, and every later save sorted and was named after it | An imported time is never ahead of now (399) | `npm run unit` |
+| 332 | A long save name was cut in its row with nothing to read it by | The name carries a tip (399) | hunt.mjs A (qa's *overflow*) |
+| 333 | Text mode's comments drew a faked italic (IBM Plex Mono italic not bundled; 387) | The italic face bundled (399) | qa's *assets* check, hunt.mjs D |
+| 334 | At 1280 the right column cut a Build or Buy Land up-to row's "have 200" to "have …" (388), and the row's hover didn't carry the count | The hover ends "Have N" (399) | qa's *overflow* check |
+| 335 | All instructions broke `load talents "<setup>"` after its opening quote at 1280 (387's colored spans) | Each word of a shape kept whole (`codeWords`, 399) | hunt.mjs F (qa's *overflow*) |
+| 336 | qa's audit flagged by design: Text mode's colored copy past its clip, a nav name titled as the pointer enters (398), cut text whose hover (`data-tip`, a card's note) carries it | audit.mjs reads those as carried (399) | qa |
+| 337 | e2e section 7 compared Program B with 063's old pad forms, which 393 writes back short | e2e maps them first (399) | e2e |
 
 ## Deferred (Matt's decisions)
 

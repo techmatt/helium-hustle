@@ -142,13 +142,16 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             // A note, an unparsed line (from the text editor) or an else never runs: no outcome.
             const kept = e.op === 'note' ? 'note-line' : e.op === 'unparsed' ? 'unparsed-line' : e.op === 'else' ? 'else-line' : '';
             const error = e.op === 'unparsed' ? (p.errors?.[i] ?? null) : null;
+            // 399: a build's or land's "have N" slot is cut at 1280 ("have …"): the hover says it too.
+            const have =
+              e.op === 'build' ? `. Have ${v.buildings.find((b) => b.id === e.building)?.owned ?? 0}` : e.op === 'buy_land' ? `. Have ${num(v.land_owned)}` : '';
             const tail = error
               ? `: not valid here: ${error}`
               : locked
                 ? `: ${locked}`
                 : kept
                   ? ''
-                  : `: ${ranText}${why ? `. ${shortText(v, why)}${over !== null ? `. ${capText(v, why.resource, over)}` : ''}` : ''}`;
+                  : `: ${ranText}${why ? `. ${shortText(v, why)}${over !== null ? `. ${capText(v, why.resource, over)}` : ''}` : have}`;
             return (
               <li
                 key={`${i}-${e.op}`}

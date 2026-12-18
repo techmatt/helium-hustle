@@ -100,7 +100,8 @@ Variables and the right column (Variables, Library, All instructions):
   (`set_program_draft`). *Defaults (398):* told only when the clock can pass it unapplied
   (typed while running, a failed or held-back auto-apply; paused typing applies in ~300 ms);
   an empty tab's draft counts; a reload drops drafts (they live in the page), so the flag
-  clears on load.
+  clears on load. *Defaults (399):* the Library's manual Load replaces an open draft too
+  (the editor shows the loaded lines); its Save and Overwrite apply the draft first.
 - **Pickers list everything unlocked this career (Matt, Dec 15; 376).** Goal: design
   programs before things are available right now. Every option list in the editor (Blocks'
   dropdowns for build, run, research, fund, buy, set pads, focus, pick and the like, and the

@@ -37,7 +37,8 @@ export const AUDIT = `(() => {
     const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     // Text clipped by its own box (overflow hidden, or an ellipsis).
     // An ellipsis is fine where a tooltip (on it or a parent) carries the whole text.
-    const tooltip = (el.closest('[title],[data-tip]')?.dataset.tip ?? el.closest('[title]')?.getAttribute('title')) ?? '';
+    // 399: a name titled as the pointer enters, only while cut (the nav tiles, 398), counts.
+    const tooltip = (el.closest('[title],[data-tip]')?.dataset.tip ?? el.closest('[title]')?.getAttribute('title') ?? el.closest('[data-hover-title]')?.dataset.hoverTitle ?? el.closest('[data-help-note]')?.dataset.helpNote) ?? '';
     // Its text as shown: an icon's <title> (a chip's "Credits") is no clipped text.
     const whole = [...el.querySelectorAll('svg')].reduce((t, s) => t.replace(s.textContent, ''), el.textContent || '').trim();
     // An ellipsis drawn shows a cut even one pixel over (134: "Year 1, day 2…" at 101 > 100).
@@ -60,6 +61,9 @@ export const AUDIT = `(() => {
   // Text cut off by a clipping ancestor (a column with overflow-x hidden), not its own box.
   for (const el of document.querySelectorAll('body *')) {
     if (!shown(el) || el.closest('svg')) continue;
+    // 399: Text mode's colored copy (aria-hidden) scrolls under the text area by design: a
+    // long line runs past its clip as the text area's own does.
+    if (el.closest('[data-testid="text-editor-colors"]')) continue;
     if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
     const r = el.getBoundingClientRect();
     for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
@@ -67,6 +71,10 @@ export const AUDIT = `(() => {
       if (o !== 'hidden' && o !== 'clip') continue;
       const pr = p.getBoundingClientRect();
       const inner = pr.left + p.clientLeft + p.clientWidth;
+      // 399: as for a box's own clip, a tooltip carrying the whole text makes the cut fine.
+      const hover = ((el.closest('[title],[data-tip]')?.dataset.tip ?? el.closest('[title]')?.getAttribute('title')) ?? '').toLowerCase();
+      const own = (el.textContent ?? '').trim().toLowerCase();
+      if (own && hover.includes(own)) break;
       if (r.right > inner + 1 || r.left < pr.left - 1) out.push({ kind: 'overflow', what: 'text cut off by ' + label(p).slice(0, 30) + ': ' + label(el) + ' right ' + Math.round(r.right) + ' > ' + Math.round(inner) });
       break;
     }

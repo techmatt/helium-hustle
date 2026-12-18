@@ -12,7 +12,7 @@
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { engine, type CodeToken, type InstructionGroup, type View } from '../engine';
-import { codeSpans } from './codeColors';
+import { codeWords } from './codeColors';
 import { programInstructions, type Store } from '../store';
 import { Card } from './Buildings';
 import { CommandBody } from './Commands';
@@ -95,7 +95,7 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
                     setHover({ key: row.key, top: r.top, bottom: r.bottom });
                   }}
                 >
-                  <code>{codeSpans(row.shown, colors.get(row.shown))}</code>
+                  <code>{codeWords(row.shown, colors.get(row.shown))}</code>
                 </button>
               </li>
             ))}

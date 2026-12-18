@@ -53,6 +53,7 @@ import * as playlog from './playlog';
 import { advance, logRecord, observe, openLog, recorderJson, startRecorder, type LogGame } from './record';
 import {
   asideKeys,
+  asideWhere,
   downloadText,
   dropOldestCheckpoint,
   gameActionsInUse,
@@ -72,7 +73,7 @@ import {
 } from './save';
 import { gameActions } from './gameActions';
 import { memoryDb, openIndexedDb, type SaveDb } from './savedb';
-import { CHEATS_KEY, FAST_CHEAT_KEY, HIDE_SEEN_POPUPS_KEY, LIBRARY_KEY, NOT_SETTINGS, STORAGE_PREFIX, TALENTS_KEY, refusedKey, skipKey } from './storageKeys';
+import { CHEATS_KEY, CLAIM_KEY, FAST_CHEAT_KEY, HIDE_SEEN_POPUPS_KEY, LIBRARY_KEY, NOT_SETTINGS, STORAGE_PREFIX, TALENTS_KEY, refusedKey, skipKey } from './storageKeys';
 import {
   AUTOSAVE_MS,
   LIBRARIES_FORMAT,
@@ -82,6 +83,7 @@ import {
   initSaves,
   keepPoints,
   leaveTo,
+  markOf,
   mergeByName,
   pointFits,
   type LibrariesFile,
@@ -95,6 +97,9 @@ import { anyScenePages, beatPages, clearTold, eventPages, newTold, projectKey, p
 const MAX_CHUNK = 1_000_000;
 /** What a tab that stood down (another tab plays the career) says when used. */
 const ANOTHER_TAB = 'This game is playing in another tab. Reload this tab to play here.';
+/** (399) The Menu's refusal while the saved game waits for IndexedDB (`saveHeld`): the game
+ * shown is a stand-in, so nothing is saved, exported or replaced from it. */
+const SAVE_HELD = 'The saved game did not load on this visit (its action list is in IndexedDB, which did not open). Reload the page to play it.';
 /** Autosave at most this often while ticking (and always on an action or leaving). */
 const SAVE_EVERY_MS = 1000;
 
@@ -121,6 +126,8 @@ const CHECKPOINT_MS = 10_000;
 let lastCheckpoint = 0;
 /** The saved debug checkpoint the game in hand was started from, if any (kept in its save). */
 let startedFrom: CheckpointRef | null = null;
+/** (399) The Menu save the game in play was loaded from, while it is unchanged (save.ts `origin`). */
+let origin: { id: string; mark: string } | null = null;
 
 /** A run's starting values, as the career view gives them. */
 export interface SummaryBase {
@@ -1094,6 +1101,7 @@ function currentSave(): Save {
     record: recorderJson(),
     page: playlog.pageId,
     ...(startedFrom ? { checkpoint: startedFrom } : {}),
+    ...(origin ? { origin } : {}),
   };
 }
 
@@ -1184,6 +1192,7 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
   game = { state, seed, scenario, actions: [], careerId: '' };
   seenRun = null;
   startedFrom = null;
+  origin = null;
   gameEpoch++;
   // The `if` history was the old game's.
   ifHistory.length = 0;
@@ -1744,7 +1753,8 @@ const savesHost = {
   fingerprint: (state: string): string => engine.fingerprint(state),
   when: (state: string): string => whenText(engine.view(state)),
   points: (): Points => points,
-  blocked: (): string | null => (stoodDown ? ANOTHER_TAB : pilotRunning() ? 'The autopilot is playing: Stop it first.' : null),
+  blocked: (): string | null =>
+    saveHeld ? SAVE_HELD : stoodDown ? ANOTHER_TAB : pilotRunning() ? 'The autopilot is playing: Stop it first.' : null,
   unreadable: saveUnreadable,
   settle: (): void => {
     stopAutoplay(false);
@@ -1760,7 +1770,8 @@ const savesHost = {
   leave: reloadTo,
   reload: (why: string): void => {
     // The same career goes on after the reload: its log is not closed.
-    if (!saveHeld) writeSave({ ...currentSave(), speed: 0 });
+    // 399: nor a tab another one took the game from (it would write its older game over).
+    if (!saveHeld && !stoodDown) writeSave({ ...currentSave(), speed: 0 });
     playlog.log('session_end', { reason: why });
     leavePage();
   },
@@ -1895,6 +1906,12 @@ function standDown(): void {
   setNotice('This game is now playing in another tab. Reload this tab to play here instead.');
 }
 
+/** (399) A claim as `hh.claim` holds it: the page and when it opened the game. */
+function readClaim(raw: string | null): { page: string; at: number } | null {
+  const [page, at] = (raw ?? '').split(' ');
+  return page && Number.isFinite(Number(at)) ? { page, at: Number(at) } : null;
+}
+
 /** The page that wrote the save now, if it says. */
 function readSavePage(): string | undefined {
   try {
@@ -1907,6 +1924,18 @@ function readSavePage(): string | undefined {
 /** Loads the save (or starts a new game) and starts the clock. Async since 398: the save's
  * action list is read back from IndexedDB before anything plays. */
 export async function start(): Promise<void> {
+  // 399: claims the game before reading its save. Reading it waits on IndexedDB (398), and
+  // the tab playing it would go on saving meanwhile, play this page's claim then wrote
+  // over; told now, it stands down at once and its last save is the one read here. A
+  // third tab's claim while this one loads makes this one stand down once loaded.
+  // Two pages opening at once: the newer claim wins (ties by page id), so one plays.
+  let claimedElsewhere = false;
+  const claim = { page: playlog.pageId, at: Date.now() };
+  const early = (e: StorageEvent) => {
+    const other = e.key === CLAIM_KEY ? readClaim(e.newValue) : null;
+    if (other && (other.at > claim.at || (other.at === claim.at && other.page > claim.page))) claimedElsewhere = true;
+  };
+  window.addEventListener('storage', early);
   configHash = engine.resolveConfig(baselineConfig).hash;
   store.configHash = configHash;
   void playlog.start();
@@ -1921,6 +1950,9 @@ export async function start(): Promise<void> {
     console.warn('no save store', e);
     return memoryDb();
   });
+  // 399: claimed once the store is open: a page that can't open it may not load a paged
+  // save (it holds it, playing nothing), so it leaves the tab playing alone.
+  if (db.durable) storageSet(CLAIM_KEY, `${claim.page} ${claim.at}`);
   // A set-aside save's stored actions are never swept (its export reads them).
   useGameActions(gameActions(db, asideKeys));
   const loaded = await loadSave(engine.rulesRevision(), configHash);
@@ -1942,6 +1974,7 @@ export async function start(): Promise<void> {
       const fresh = !game.careerId;
       if (fresh) game.careerId = openLog(logGame(), game.actions, s.humanFrom, s.checkpoint);
       startedFrom = s.checkpoint ?? null;
+      origin = s.origin && typeof s.origin.id === 'string' ? { id: s.origin.id, mark: s.origin.mark ?? '' } : null;
       // The checkpoint itself just loaded (not a later autoplayer checkpoint of its game).
       if (fresh && s.checkpoint && s.humanFrom === s.checkpoint.tick) {
         const made = s.checkpoint.rules_revision;
@@ -1991,6 +2024,9 @@ export async function start(): Promise<void> {
         if (p.draft) applyNow({ type: 'set_program_draft', program, draft: false }, head().career.run_number, 'load');
       });
       refresh(true);
+      // 399: a game just loaded from a Menu save takes its mark now, after the libraries
+      // were laid over it (`refresh`), so an unplayed copy is known as one.
+      if (origin && !origin.mark) origin = { id: origin.id, mark: markOf(game, engine.fingerprint(game.state)) };
       // A run summary left open is still open, and so is a fall.
       store.summary = s.summary ?? null;
       // Only the fall's phase is saved: its summary is the engine's `saga.last_end`, read
@@ -2028,7 +2064,7 @@ export async function start(): Promise<void> {
       // `offline`: written at a later visit, so it has no place in the career's time.
       if (loaded.save.careerId) playlog.log('career_end', { reason: `save unreadable: ${e}`, offline: true }, loaded.save.careerId);
       newGame(firstSeed(), null, 'save unreadable');
-      const where = kept ? 'set aside (Menu, Settings)' : 'downloaded as a file (storage is full)';
+      const where = asideWhere(kept);
       setNotice(`The saved game${loaded.older ? `, from ${loaded.older},` : ''} could not be loaded, so it was ${where} and a new game started.`);
       how = 'save unreadable';
     }
@@ -2046,6 +2082,8 @@ export async function start(): Promise<void> {
   } else {
     // A discarded save's career keeps its log, closed.
     if (loaded?.careerId) playlog.log('career_end', { reason: loaded.discarded, offline: true }, loaded.careerId);
+    // 399: not even set aside (storage full): the new game's save would write over it.
+    if (loaded?.lost) downloadText(loaded.lost, 'helium-hustle-save.json');
     newGame(firstSeed(), null, loaded ? 'save discarded' : 'first visit');
     if (loaded) setNotice(loaded.discarded);
     if (loaded) how = 'save discarded';
@@ -2069,12 +2107,14 @@ export async function start(): Promise<void> {
   // The saved debug checkpoints this build ships: Settings' Cheats lists them once read.
   void loadIndex().then(emit);
   // Claims the career: a tab already playing it stands down (below, in that tab).
+  window.removeEventListener('storage', early);
+  if (claimedElsewhere) standDown();
   save();
   clock.start();
-  // One page plays a career at a time: when another tab of this game saves (`storage`
-  // fires only in the other pages), this one stands down rather than overwrite it.
+  // One page plays a career at a time: when another tab of this game claims it or saves
+  // (`storage` fires only in the other pages), this one stands down rather than overwrite it.
   window.addEventListener('storage', (e) => {
-    if (e.key === SAVE_KEY) standDown();
+    if (e.key === SAVE_KEY || e.key === CLAIM_KEY) standDown();
   });
   // Leaving the page pauses the game (no offline progress): save what was played.
   window.addEventListener('pagehide', () => {
@@ -2092,7 +2132,9 @@ export async function start(): Promise<void> {
   window.addEventListener('pageshow', (e) => {
     if (e.persisted && !stoodDown) {
       // A cached page hears no storage events: another tab may have claimed the career.
-      if (readSavePage() !== playlog.pageId) {
+      // 399: nor the claim of a page still reading the save.
+      const claimed = readClaim(storageGet(CLAIM_KEY));
+      if (readSavePage() !== playlog.pageId || (claimed && claimed.page !== playlog.pageId)) {
         standDown();
         return;
       }

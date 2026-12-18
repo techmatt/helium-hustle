@@ -91,7 +91,17 @@ Per pass:
   the Build card, Blocks and Text, a grayed line run), Restart (Text and Blocks, dirty,
   mashed, an empty program), every tile audited, Space's overlay (the countdown clear of the
   alert bar), and the page without `?dev` (the Menu, New game from…, Autoplay Off, Space pausing
-  a Cortex edit into a draft), and Text Apply against the Variables panel.
+  a Cortex edit into a draft), and Text Apply against the Variables panel. 399's
+  `experiments/results/399_bug_hunt/hunt.mjs` (same settings, `HH_ONLY` A-G, ~3 min) drives
+  the Menu and storage (381-398): the three tabs with many saves (long names, a row's "…"
+  menu, the delete and wipe confirmations, audited), odd input on loads (a double-clicked
+  Load, Load then Restart, a save made at 10x, Enter and keys in the name box), reloads at
+  10x and a second tab against the action count and fingerprint, a `hh.save` whose stored
+  actions are gone, Wipe everything against what IndexedDB and localStorage still hold, the
+  Library's Load and Save against a Text draft, the three files' imports twice over (A-E);
+  Text mode's colors and gutter against the text scrolled four ways, Tab, Shift+Tab and Ctrl+Z
+  over selected lines, a keystroke's draw time, every pad form, Blocks and back (F); two tabs
+  opened at once on a playing game (G).
 - **At run 1's end and in every debug scenario** (each played, its panels audited): every
   breakdown opened; scenario-specific probes (`late_unlocks`: a pad's good switched, Recent
   Activity's unread count, an Events popup; `everything`: the takeovers, a program in every

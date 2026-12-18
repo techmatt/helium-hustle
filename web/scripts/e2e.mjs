@@ -737,7 +737,10 @@ async function textEditor() {
   // 063's files number the program slots; the text reads them back as letters (129), bare
   // since 360 (`assign processors B 1`). (381: Apply keeps the typed text, so the paste must
   // be the engine's own form for the reopened text to match it.)
-  const lettered = (t) => t.replace(/\bprogram (\d+)\b/g, (_, n) => String.fromCharCode(64 + Number(n)));
+  // 399: and 393's short pad forms (`load pads`, a bare `launch pads`), which the engine
+  // writes back in place of the old ones the files still use.
+  const lettered = (t) => t.replace(/\bprogram (\d+)\b/g, (_, n) => String.fromCharCode(64 + Number(n)))
+    .replace(/\bload launch pads\b/g, 'load pads').replace(/\blaunch pads all\b/g, 'launch pads');
   const p1 = lettered(readFileSync(resolve(results, 'L4_program1.txt'), 'utf8').replace(/\r/g, '').trimEnd()) + '\nfrobnicate 3\nbuild fuel cell array';
   const p2 = lettered(readFileSync(resolve(results, 'L4_program2.txt'), 'utf8').replace(/\r/g, '').trimEnd());
   const entries = (text) => text.split('\n').filter((l) => l.trim() !== '').length;
@@ -812,7 +815,8 @@ async function textEditor() {
   check((await area()).trimEnd() === applied.trimEnd(), 'switching tabs shows each program its own text');
   await click('[data-testid="text-editor-tab-1"]');
   await sleep(200);
-  check((await area()).trimEnd() === p2 && !(await enabled('[data-testid="text-editor-apply"]')), 'the other tab saved on switching away');
+  const backB = (await area()).trimEnd();
+  check(backB === p2 && !(await enabled('[data-testid="text-editor-apply"]')), `the other tab saved on switching away${backB === p2 ? ' (Apply still on)' : `: ${JSON.stringify(backB.slice(0, 160))} vs ${JSON.stringify(p2.slice(0, 160))}`}`);
   // Esc closes, back on the block editor of the tab open in the editor.
   await evaluate(`document.querySelector(${q(AREA)}).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
   await sleep(100);

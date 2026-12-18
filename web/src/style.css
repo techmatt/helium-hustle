@@ -867,6 +867,10 @@ ul.plain {
   color: var(--muted);
   font-style: italic;
 }
+/* 399: a word of an instruction's shape never breaks inside (codeColors.tsx `codeWords`). */
+.code-word {
+  white-space: nowrap;
+}
 .te-area {
   display: block;
   width: 100%;

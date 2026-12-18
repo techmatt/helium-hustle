@@ -89,6 +89,8 @@ export function Left({
                 set or cleared as the pointer enters, so a whole name has no hover (349). */}
             <span
               class="nav-name"
+              // 399: audit.mjs reads the name as carried by this hover title.
+              data-hover-title={t.name}
               onMouseEnter={(e) => {
                 const el = e.currentTarget;
                 if (el.scrollWidth > el.clientWidth) el.title = t.name;

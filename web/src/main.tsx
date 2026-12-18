@@ -6,6 +6,8 @@ import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/400-italic.css';
 import '@fontsource/ibm-plex-sans/600.css';
 import '@fontsource/ibm-plex-mono/400.css';
+// 399: Text mode's comments (387, `.syn-comment`) are italic.
+import '@fontsource/ibm-plex-mono/400-italic.css';
 import '@fontsource/ibm-plex-mono/600.css';
 import { render } from 'preact';
 import { installDebugHook } from './debugHook';

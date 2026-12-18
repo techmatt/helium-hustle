@@ -67,6 +67,11 @@ export interface Save {
   /** The saved debug checkpoint this game was started from (src/checkpoints.ts): its log's
    * header names it. `rules_revision`: the revision the checkpoint was made on. */
   checkpoint?: CheckpointRef;
+  /** (399) The Menu save this game was loaded from (its row id) and the game's mark once
+   * loaded (`mark` empty until the page that loads it sets it): while the game still has
+   * that mark it is that save unchanged, and a load leaving it writes no autosave of it
+   * (saves.ts `leaveTo`). */
+  origin?: { id: string; mark: string };
 }
 
 /** A saved debug checkpoint, as a save and a play log's header name it. */
@@ -115,7 +120,9 @@ export function storageKeys(): string[] {
  * its career's play log id, to close it). */
 type Loaded =
   | { save: Save; older?: string; text: () => string }
-  | { discarded: string; careerId?: string }
+  // 399: `lost`, the save as stored when even setting it aside failed (storage full): the
+  // caller downloads it, since the new game's first save writes over it.
+  | { discarded: string; careerId?: string; lost?: string }
   // 398: a paged save while IndexedDB is not open: left as it is, to load on a later visit.
   | { unavailable: string }
   | null;
@@ -152,8 +159,8 @@ export async function loadSave(revision: number, configHash: string): Promise<Lo
     stored = JSON.parse(raw) as StoredSave;
   } catch {}
   if (stored === null || typeof stored !== 'object' || typeof stored.state !== 'string' || (!Array.isArray((stored as { actions?: unknown }).actions) && !isPaged(stored))) {
-    setAside(raw, 'unreadable');
-    return { discarded: 'The saved game could not be read; it was set aside (Menu, Settings) and a new game started.' };
+    const kept = setAside(raw, 'unreadable');
+    return { discarded: `The saved game could not be read; it was ${asideWhere(kept)} and a new game started.`, lost: kept ? undefined : raw };
   }
   // 398: its actions are in IndexedDB, which this visit has no connection to (a passing
   // failure, a private window): the save stays as it is, never set aside (its stored actions
@@ -166,10 +173,11 @@ export async function loadSave(revision: number, configHash: string): Promise<Lo
     if (!paged) throw new Error('no action store');
     actions = await paged.unpack(stored);
   } catch (e) {
-    setAside(raw, `its action list could not be read: ${e}`);
+    const kept = setAside(raw, `its action list could not be read: ${e}`);
     return {
-      discarded: `The saved game's action list could not be read back from the browser's IndexedDB (${e instanceof Error ? e.message : e}); the save was set aside (Menu, Settings) and a new game started.`,
+      discarded: `The saved game's action list could not be read back from the browser's IndexedDB (${e instanceof Error ? e.message : e}); the save was ${kept ? asideWhere(kept) : 'downloaded as a file without those actions (storage is full)'} and a new game started.`,
       careerId: stored.careerId,
+      lost: kept ? undefined : raw,
     };
   }
   // Its own copy: the load path rebases `state` in place, and the set-aside copy is as stored.
@@ -181,6 +189,11 @@ export async function loadSave(revision: number, configHash: string): Promise<Lo
 }
 
 // ---- saves set aside (290: an autosave the engine can't load, kept to study) ----------
+
+/** Where a save `setAside` returned `kept` for went, as the notice says it. */
+export function asideWhere(kept: boolean): string {
+  return kept ? 'set aside (Menu, Settings)' : 'downloaded as a file (storage is full)';
+}
 
 /** Saves set aside, newest first; older ones drop off. */
 export const MAX_ASIDE = 3;

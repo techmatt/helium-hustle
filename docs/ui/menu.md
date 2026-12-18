@@ -24,6 +24,7 @@ what the page keeps beside it (`save.ts`'s `Save`).
 |---|---|---|
 | The game in play (`hh.save`) | localStorage | It is written as the page closes, which only a synchronous store can do. |
 | Its action list (398, `gameActions.ts`) | IndexedDB, store `actions`, in chunks; `hh.save` keeps the actions not yet stored there | The list only grows (~1.5 M characters at a sim player's Timeline 4); with no IndexedDB it stays in `hh.save`. |
+| The page that last opened the game (`hh.claim`, 399) | localStorage, written once the page's IndexedDB opens, before it reads the save | The tab playing stands down at once, so its last save is the one read; the newer of two claims wins. |
 | Settings (theme, cheats, folds, …) | localStorage, keys starting `hh` | Small, read at boot. |
 | The two libraries (`hh.library`, `hh.talents`) | localStorage | As since 344 and 360. |
 | Named saves, autosaves, the restart points | IndexedDB, database `helium-hustle` (`savedb.ts`) | A save runs to megabytes; localStorage holds about 5 MB in all. |
@@ -46,12 +47,15 @@ arrives, the list and the points are gone), and the Saves tab says so.
 - **Autosaves** are their own list, the newest few (`saves.ts` `MAX_AUTOSAVES`): one every
   few minutes of play (`AUTOSAVE_MS`), and one of the game in play just before anything
   replaces it (a load, a restart, a new game, a backup). None is written while the newest
-  save already holds the same moment (the same state fingerprint and action count). An autosave is never written over a named save, and only autosaves
-  roll off.
+  save already holds the same moment (the same state fingerprint and action count), nor
+  before a load while the game in play is a save it was loaded from, unplayed since and still
+  listed (399: `Save.origin`), so looking through saves never rolls the game played before
+  off. An autosave is never written over a named save, and only autosaves roll off.
 - **Loading anything lands paused.** Every load (a save, an autosave, a restart point, a
   "New game from…" start, a backup) goes through `saves.ts` `leaveTo`: the game in play is
   autosaved, the loaded game's restart points are written, `hh.save` is replaced and the page
-  reloads to it at speed 0, under a new play log whose header carries its actions.
+  reloads to it at speed 0, under a new play log whose header carries its actions. A second
+  load, restore or wipe asked while one lands (a double click) is ignored (399).
 - **Older saves.** A save from another rules revision or config is tried as it is on this
   build's config (the engine's `rebase_config`, as the game in play has been since 290). One
   the engine cannot read is marked "older version", its Load off; nothing converts it.

@@ -128,7 +128,10 @@ export function Saves({ s }: { s: Store }) {
             ref={renameBox}
           />
         ) : (
-          <span class="loadout-name save-name">{m.kind === 'named' ? m.name : new Date(m.at).toLocaleString()}</span>
+          // 399: a long name is cut to its row; the tip carries it whole.
+          <span class="loadout-name save-name" {...tip(m.kind === 'named' ? m.name : undefined)}>
+            {m.kind === 'named' ? m.name : new Date(m.at).toLocaleString()}
+          </span>
         )}
         {older(m) && (
           <span class="save-older" data-testid="save-older" {...tip(`This build cannot read it (${older(m)}), so it cannot be loaded.`)}>

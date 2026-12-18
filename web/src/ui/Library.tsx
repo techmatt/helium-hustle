@@ -17,11 +17,12 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { View } from '../engine';
 import { slotLetter } from '../format';
-import { act, store } from '../store';
+import { act, setNotice, store } from '../store';
 import { PanelLine } from './common';
 import { loadoutHelp, tip } from './helpText';
 import { savedIndex, useSavedFlash } from './savedFlash';
 import { FoldHead, useFold } from './SidePanel';
+import { draftLines, flushDraft, followProgram } from './TextEditor';
 
 export function Library({ v, program }: { v: View; program: number }) {
   const [open, toggle] = useFold('library');
@@ -47,11 +48,15 @@ export function Library({ v, program }: { v: View; program: number }) {
     return () => document.removeEventListener('pointerdown', close);
   }, [menu]);
   const lib = v.library;
-  const empty = (v.programs[program]?.entries.length ?? 0) === 0;
+  // 399: a Text draft typed and not applied yet counts: Save applies it first.
+  const empty = (draftLines(program) ?? v.programs[program]?.entries.length ?? 0) === 0;
   const okName = name.trim().length > 0;
   const letter = slotLetter(program);
   const save = (slot: number | null) => {
     const as = slot === null ? name.trim() : (lib[slot]?.name ?? name);
+    // 399: the lines on screen: an open Text draft is applied first (it may be refused).
+    const why = flushDraft(program);
+    if (why) return setNotice(`Program ${letter} not saved to the Library (${why}).`);
     if (!act({ type: 'save_loadout', program, slot, name: as })) return;
     // 392: no notice; the row it wrote flashes. 389: a new save under a name already held
     // replaced that program in place (the engine's call; the list not growing shows it).
@@ -153,7 +158,7 @@ export function Library({ v, program }: { v: View; program: number }) {
                       class="tiny"
                       data-testid={`loadout-load-${i}`}
                       {...tip(`Replace Program ${letter}'s lines with these`)}
-                      onClick={() => act({ type: 'load_loadout', loadout: i, program })}
+                      onClick={() => act({ type: 'load_loadout', loadout: i, program }) && followProgram(program)}
                     >
                       Load
                     </button>

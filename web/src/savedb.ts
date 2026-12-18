@@ -133,6 +133,16 @@ const DB_VERSION = 2;
 /** How long an open blocked by another tab's connection waits before the page goes on
  * without the store (398). */
 const BLOCKED_MS = 5000;
+
+/** (399) Deletes the whole database, best effort (Wipe everything on a page that did not
+ * open it: the request waits while another tab holds a connection). */
+export function dropDatabase(): void {
+  try {
+    if (typeof indexedDB !== 'undefined') indexedDB.deleteDatabase(DB_NAME);
+  } catch (e) {
+    console.warn('save store not deleted', e);
+  }
+}
 const STORES = ['meta', 'body', 'kv', 'actions'] as const;
 /** The stores a save's rows and keys live in (Import everything replaces these). */
 const SAVE_STORES = ['meta', 'body', 'kv'] as const;
@@ -166,8 +176,15 @@ export async function openIndexedDb(): Promise<SaveDb> {
   // without the store (a connection that opens later is closed at once).
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
     let gaveUp = false;
-    open.onsuccess = () => (gaveUp ? open.result.close() : resolve(open.result));
-    open.onerror = () => reject(open.error);
+    // 399: an open queued behind a pending delete (Wipe everything on a page an older tab
+    // kept from the store) hears no `blocked`: it gives up on its own clock too.
+    const deadline = setTimeout(() => {
+      if (open.readyState === 'done') return;
+      gaveUp = true;
+      reject(new Error('the save store did not open'));
+    }, 2 * BLOCKED_MS);
+    open.onsuccess = () => (clearTimeout(deadline), gaveUp ? open.result.close() : resolve(open.result));
+    open.onerror = () => (clearTimeout(deadline), reject(open.error));
     open.onblocked = () =>
       setTimeout(() => {
         if (open.readyState === 'done') return;

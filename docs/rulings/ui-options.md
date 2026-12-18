@@ -25,7 +25,8 @@ as built: [rules/cheats.md](../rules/cheats.md); the Menu as built: [ui/menu.md]
   opens, a desktop build, other new settings, sound. *Defaults (396):* saves, autosaves and
   restart points in IndexedDB, the game in play still in localStorage (its action list in
   IndexedDB since 398: [engine.md](engine.md), *Saves*); the newest 5
-  autosaves, one every 5 minutes of play and one before anything replaces the game in play;
+  autosaves, one every 5 minutes of play and one before anything replaces the game in play
+  (399: none of a game loaded from a listed save and not played since);
   Save as under a held name replaces that save (as the Library's Save, 389); "New game
   from…" offers a new career always and the saved starts only with Cheats on (372's gate);
   Import everything is a restore (it replaces, after a confirmation) and Import save keeps

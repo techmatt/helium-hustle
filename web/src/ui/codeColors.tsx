@@ -24,3 +24,20 @@ export function codeSpans(line: string, tokens: CodeToken[] | undefined): Compon
   if (at < line.length) out.push(line.slice(at));
   return out;
 }
+
+/** (399) `codeSpans` with each space-separated word kept whole on a wrapped line (the All
+ * instructions list: `load talents "<setup>"` broke after its opening quote at 1280). */
+export function codeWords(line: string, tokens: CodeToken[] | undefined): ComponentChildren {
+  const out: ComponentChildren[] = [];
+  let start = 0;
+  for (const word of line.split(' ')) {
+    const end = start + word.length;
+    if (out.length > 0) out.push(' ');
+    const own = (tokens ?? [])
+      .filter((t) => t.to > start && t.from < end)
+      .map((t) => ({ ...t, from: Math.max(t.from, start) - start, to: Math.min(t.to, end) - start }));
+    if (word) out.push(<span class="code-word">{codeSpans(word, own)}</span>);
+    start = end + 1;
+  }
+  return out;
+}

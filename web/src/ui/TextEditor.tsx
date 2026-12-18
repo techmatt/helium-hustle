@@ -35,6 +35,33 @@ const AUTO_APPLY_MS = 300;
  * just ended), by program: the next open starts from it, so leaving never loses the text. */
 const unsaved = new Map<number, string>();
 
+/** (399) The open Text draft, for the Library beside it (Library.tsx). The Library's Save
+ * and Overwrite save the lines on screen, so an edited draft is applied first (`flush`:
+ * null, or why it would not apply); its Load overwrites the tab without a block (395), a
+ * draft included, so the editor then shows the loaded lines (`follow`). */
+const drafts = new Map<number, { flush: () => string | null; follow: () => void; lines: () => number | null }>();
+
+/** Applies program `program`'s edited Text draft, if one is open: null when there is none
+ * or it applied, else why not. */
+export function flushDraft(program: number): string | null {
+  return drafts.get(program)?.flush() ?? null;
+}
+
+/** After a Library Load into `program`: an open Text draft is dropped for the loaded lines. */
+export function followProgram(program: number): void {
+  unsaved.delete(program);
+  const open = drafts.get(program);
+  if (open) open.follow();
+  // No editor open (Blocks): a draft a failed leave kept is gone with it, and so is its flag.
+  else syncDraft(program, false);
+}
+
+/** The lines program `program`'s open Text draft would save, when it holds edits not
+ * applied yet (a header or note alone saves none); null when it holds none. */
+export function draftLines(program: number): number | null {
+  return drafts.get(program)?.lines() ?? null;
+}
+
 /** The Programs view's Text mode on `program` (Programs.tsx); `bar` is drawn in its top bar
  * (the Text | Blocks toggle). */
 export function TextEditor({ s, program, setProgram, bar, panel }: { s: Store; program: number; setProgram: (i: number) => void; bar: ComponentChildren; panel?: ComponentChildren }) {
@@ -207,9 +234,10 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
         // Shown in the notice line once the view is gone.
         if ('error' in r) {
           unsaved.set(program, l.draft);
-          setNotice(`Programs: Program ${slotLetter(program)} not saved (${r.error}); the text is kept there.`);
-          // 398: the kept text is still a draft the engine must count.
+          // 398: the kept text is still a draft the engine must count. 399: told before the
+          // notice, since an accepted action clears the notice line.
           syncDraft(program, true);
+          setNotice(`Programs: Program ${slotLetter(program)} not saved (${r.error}); the text is kept there.`);
           return;
         }
         latest.current.base = { entries: JSON.stringify(r.entries), text: l.draft };
@@ -226,12 +254,12 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   // Reads the latest draft: the auto-apply timer and the speed hook call it after a redraw.
   // `auto` (391, the paused timer): the typed text stays whenever the engine holds its lines,
   // its header lines as typed, so a pause in typing never rewrites the text under the caret.
-  const apply = (auto = false) => {
+  const apply = (auto = false): string | null => {
     const { draft, base, parsed } = latest.current;
     const r = applyDraft(program, draft, base.text);
     if ('error' in r) {
       setApplyError(r.error);
-      return;
+      return r.error;
     }
     setApplyError(null);
     const json = JSON.stringify(r.entries);
@@ -248,9 +276,41 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     latest.current.base = next;
     setBase(next);
     if (text !== draft) setDraft(text);
+    return null;
   };
   const applyRef = useRef(apply);
   applyRef.current = apply;
+
+  // 399: the Library's hooks (`drafts`, above).
+  useEffect(() => {
+    drafts.set(program, {
+      // Read during the Library's render: a parse of its own, the editor's left as it is.
+      lines: () => {
+        const l = latest.current;
+        const now = l.parsed?.text === l.draft ? l.parsed : parse(l.draft);
+        return edited(l.draft, l.base, now) ? (now.result?.entries.length ?? 0) : null;
+      },
+      // A click: the parse brought up to date first, so the text is kept as typed.
+      flush: () => {
+        const l = latest.current;
+        if (l.parsed?.text !== l.draft) l.parsed = parse(l.draft);
+        return edited(l.draft, l.base, l.parsed) ? applyRef.current() : null;
+      },
+      follow: () => {
+        const entries = store.view.programs[program]?.entries ?? [];
+        const text = textOf(entries);
+        const next = { entries: JSON.stringify(entries), text };
+        latest.current = { draft: text, base: next, parsed: parse(text) };
+        setBase(next);
+        setDraft(text);
+        setApplyError(null);
+        syncDraft(program, false);
+      },
+    });
+    return () => {
+      drafts.delete(program);
+    };
+  }, []);
 
   // 391: paused, typing applies itself once it stops; a program's own pause does not
   // apply a draft typed while running (only typing starts the timer). `heldOver`: the
@@ -350,7 +410,13 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   // auto-apply) is told to the engine, so a program's `load` never replaces the tab under it.
   // Paused typing that applies itself in ~300 ms isn't told (it never meets a tick).
   const holdsDraft = dirty && (!paused || applyError !== null || heldOver);
-  useEffect(() => syncDraft(program, holdsDraft), [holdsDraft, s.version]);
+  // 399: read off a parse of the text as it is: before the debounced parse catches up, any
+  // keystroke reads as an edit, so a space typed while running set the flag and cleared it
+  // again (two recorded actions and saves a keystroke).
+  useEffect(() => {
+    const l = latest.current;
+    syncDraft(program, holdsDraft && edited(l.draft, l.base, l.parsed?.text === l.draft ? l.parsed : parse(l.draft)));
+  }, [holdsDraft, s.version]);
   // 387: the colors, cut from the draft as typed (the engine's words, by look); a line the
   // last parse left red stays plain.
   const tokens = useMemo(() => {

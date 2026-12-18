@@ -39,6 +39,7 @@ import {
   clashes,
   freeName,
   importEverything,
+  importOne,
   initSaves,
   load,
   overwrite,
@@ -995,10 +996,11 @@ edits += 4;
 
   // The store's bookkeeping over memoryDb, a stand-in host for the game in play.
   let tick = 5;
+  let origin;
   const notices = [];
   const left = [];
   const host = {
-    snapshot: () => ({ ...save, state: `{"tick":${tick}}` }),
+    snapshot: () => ({ ...save, state: `{"tick":${tick}}`, ...(origin ? { origin } : {}) }),
     fingerprint: (st) => `f${JSON.parse(st).tick ?? 'p'}`,
     when: (st) => `day ${JSON.parse(st).tick ?? 0}`,
     points: () => ({ run: p, timeline: null }),
@@ -1050,6 +1052,11 @@ edits += 4;
   assert.deepEqual([left[0].sv.speed, JSON.parse(left[0].sv.state).tick, left[0].sv.careerId], [0, 6, undefined]);
   assert.equal(sorted(savesView.list, 'auto')[0].when, 'day 20', 'the game in play, kept before the load');
   assert.equal(JSON.parse(await db.get('points')).run.tick, 800, "the loaded save's own points");
+  // 399: a second load asked while the first lands (a double click) is ignored; the page's
+  // reload (initSaves again) clears that.
+  await load(idA);
+  assert.equal(left.length, 1, 'a second load while one lands is ignored');
+  await initSaves(host, async () => db);
   // A restart point loads through the same door.
   await restart('timeline');
   assert.equal(left.length, 1);
@@ -1073,12 +1080,33 @@ edits += 4;
   assert.deepEqual(savesView.list.length && (await db.list()).map((m) => m.name).sort(), ['Autosave', 'kept']);
   assert.equal((await db.list()).find((m) => m.kind === 'auto').when, 'day 30', 'the game in play, kept');
   assert.deepEqual([JSON.parse(left.at(-1).sv.state).tick, left.at(-1).sv.speed, JSON.parse(await db.get('points')).run.tick], [77, 0, 70]);
+  await initSaves(host, async () => db);
   // One whose game this build can't read restores the rest and keeps the game in play.
   const oldBackup = { ...backup, game: { save: { ...save, revision: 99 }, points: { run: null, timeline: null } } };
   assert.equal(backupGameReads(oldBackup), false);
   await importEverything(oldBackup);
   assert.deepEqual([left.at(-1), (await db.list()).map((m) => m.name), JSON.parse(await db.get('points')).run.tick], [{ reload: 'a backup restored' }, ['kept'], 800]);
   await initSaves(host, async () => db);
+  // 399: a game loaded from a listed save and not played since is that save: leaving it
+  // writes no autosave (looking through saves never rolls the played game off); played, it does.
+  tick = 40;
+  const autos = () => sorted(savesView.list, 'auto').length;
+  const autos0 = autos();
+  origin = { id: 'bk', mark: markOf({ ...save, state: '{"tick":40}' }, 'f40') };
+  await load('bk');
+  assert.equal(autos(), autos0, 'an unplayed copy of a listed save: no autosave');
+  assert.deepEqual(left.at(-1).sv.origin, { id: 'bk', mark: '' }, 'the loaded game names its save');
+  await initSaves(host, async () => db);
+  tick = 41;
+  await load('bk');
+  assert.equal(autos(), autos0 + 1, 'played since: autosaved');
+  await initSaves(host, async () => db);
+  origin = undefined;
+  // 399: an imported save's time from a clock ahead is brought to now.
+  const future = Date.now() + 1e9;
+  const fid = await importOne(JSON.stringify({ format: 'hh-save/1', meta: meta('fut', 'named', future, 'future'), body: { save, points: { run: null, timeline: null } } }));
+  assert.ok(savesView.list.find((m) => m.id === fid).at <= Date.now(), 'no save time ahead of now');
+  await remove(fid);
   await remove('bk');
   assert.equal(savesView.list.some((m) => m.id === 'bk'), false);
   await wipeEverything();

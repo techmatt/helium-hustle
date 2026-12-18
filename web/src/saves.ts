@@ -8,7 +8,7 @@
 
 import type { Save } from './save';
 // `.ts`: Node runs this file as it is for the unit checks.
-import { memoryDb, type SaveDb, type SaveMeta } from './savedb.ts';
+import { dropDatabase, memoryDb, type SaveDb, type SaveMeta } from './savedb.ts';
 
 /** A restart point: a game's state on the first day of a run, with what a save keeps beside
  * the state. Its actions are the first `actions` of its game's list (a point is always
@@ -278,6 +278,10 @@ const POINTS_KEY = 'points';
 let host: Host;
 let db: SaveDb = memoryDb();
 let ready: Promise<void> = Promise.resolve();
+/** (399) A load, restore or wipe is under way (the page reloads when it lands): a second
+ * one asked meanwhile (a double click, Load then Restart) is ignored, never queued behind
+ * it to fail as "another tab" and put the old game's restart points back. */
+let leaving = false;
 /** One write at a time, in the order asked. */
 let chain: Promise<unknown> = Promise.resolve();
 
@@ -313,6 +317,7 @@ function failed(what: string, e: unknown): void {
  * store to use (the unit checks hand `memoryDb`). */
 export function initSaves(h: Host, open: () => Promise<SaveDb>): Promise<Points> {
   host = h;
+  leaving = false;
   savesView.ready = false;
   ready = open()
     .catch((e) => {
@@ -374,6 +379,14 @@ export function keepPoints(points: Points): void {
   void queued(() => db.set(POINTS_KEY, text)).catch((e) => console.warn('restart points not kept', e));
 }
 
+/** (399) A page whose game is a stand-in (the saved one held, or playing in another tab)
+ * stores nothing of it: says why and returns true. */
+function refused(): boolean {
+  const why = host.blocked();
+  if (why) host.notice(why);
+  return why !== null;
+}
+
 /** The last save's time: two saves in one millisecond still sort in the order made. */
 let lastAt = 0;
 
@@ -403,7 +416,7 @@ function bodyNow(settle: boolean): { save: Save; text: string } {
  * Save). Resolves with the row's id, or null if it failed (said in the notice line). */
 export function saveAs(name: string): Promise<string | null> {
   name = name.trim();
-  if (!name) return Promise.resolve(null);
+  if (!name || refused()) return Promise.resolve(null);
   const { save, text } = bodyNow(true);
   return queued(async () => {
     const old = savesView.list.find((m) => m.kind === 'named' && m.name === name);
@@ -417,6 +430,7 @@ export function saveAs(name: string): Promise<string | null> {
 
 /** Overwrite: the game in play over this named save, its name kept. */
 export function overwrite(id: string): Promise<string | null> {
+  if (refused()) return Promise.resolve(null);
   const { save, text } = bodyNow(true);
   return queued(async () => {
     const m = savesView.list.find((x) => x.id === id && x.kind === 'named');
@@ -467,7 +481,8 @@ async function autosaveOf(save: Save, text: string): Promise<void> {
 
 /** The one way a stored game replaces the game in play: the game in play is autosaved, the
  * loaded game's restart points are written, and the page reloads to it, paused. */
-export function leaveTo(body: SaveBody, name: string): Promise<void> {
+export function leaveTo(body: SaveBody, name: string, from?: string): Promise<void> {
+  if (leaving) return Promise.resolve();
   const why = host.blocked();
   if (why) {
     host.notice(why);
@@ -478,24 +493,36 @@ export function leaveTo(body: SaveBody, name: string): Promise<void> {
     host.notice(`"${name}" is from an older version this build cannot read (${unread}).`);
     return Promise.resolve();
   }
+  leaving = true;
   host.settle();
   const now = bodyNow(false);
   const before = JSON.stringify(host.points());
   return queued(async () => {
     try {
-      await autosaveOf(now.save, now.text);
+      // 399: a game loaded from a save and not played since is that save: no autosave of it,
+      // so looking through saves never rolls the game played before off the autosaves.
+      if (!unchangedCopy(now.save)) await autosaveOf(now.save, now.text);
       await db.set(POINTS_KEY, JSON.stringify(body.points));
     } catch (e) {
+      leaving = false;
       host.resume();
       return failed(`Loading "${name}"`, e);
     }
-    const loaded: Save = { ...body.save, careerId: undefined, record: null, speed: 0, page: undefined };
+    const loaded: Save = { ...body.save, careerId: undefined, record: null, speed: 0, page: undefined, origin: from ? { id: from, mark: '' } : undefined };
     if (!(await host.leave(loaded, name))) {
       // The game in play goes on: its points again.
+      leaving = false;
       await db.set(POINTS_KEY, before).catch(() => {});
       host.resume();
     }
   });
+}
+
+/** (399) Whether `save` is the Menu save it was loaded from, unplayed, and that save is still
+ * listed. */
+function unchangedCopy(save: Save): boolean {
+  const o = save.origin;
+  return !!o && !!o.mark && o.mark === markOf(save, host.fingerprint(save.state)) && savesView.list.some((m) => m.id === o.id);
 }
 
 /** Load: a named save or an autosave. */
@@ -503,7 +530,7 @@ export function load(id: string): Promise<void> {
   const m = savesView.list.find((x) => x.id === id);
   if (!m) return Promise.resolve();
   return queued(() => bodyOf(id)).then(
-    (b) => leaveTo({ save: b.save, points: pointsOf(b) }, m.name),
+    (b) => leaveTo({ save: b.save, points: pointsOf(b) }, m.name, m.id),
     (e) => failed(`Loading "${m.name}"`, e),
   );
 }
@@ -548,7 +575,9 @@ export function importOne(text: string): Promise<string | null> {
   return queued(async () => {
     const name = freeName(f.meta.name, savesView.list.filter((m) => m.kind === 'named').map((m) => m.name));
     const body = JSON.stringify(f.body);
-    const meta: SaveMeta = { ...f.meta, id: `named:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`, kind: 'named', name, size: body.length };
+    // 399: a file's time from a clock ahead is brought to now, so later saves sort and read
+    // by their own time (`metaOf` puts each past every listed one).
+    const meta: SaveMeta = { ...f.meta, at: Math.min(f.meta.at, Date.now()), id: `named:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`, kind: 'named', name, size: body.length };
     await db.put(meta, body);
     await relist();
     void checkOlder();
@@ -558,6 +587,8 @@ export function importOne(text: string): Promise<string | null> {
 
 /** Export everything: the game in play, every save, both libraries and the settings. */
 export function exportEverything(): Promise<void> {
+  // 399: a stand-in page would export the stand-in as the game.
+  if (refused()) return Promise.resolve();
   const game: SaveBody = { save: bodyNow(true).save, points: host.points() };
   return queued(async () => {
     const saves: BackupFile['saves'] = [];
@@ -578,19 +609,22 @@ export function backupGameReads(f: BackupFile): boolean {
  * in play joins the autosaves first. A backup whose game this build can't read restores the
  * rest, and the game in play stays (reloaded paused). The caller has confirmed. */
 export function importEverything(f: BackupFile): Promise<void> {
+  if (leaving) return Promise.resolve();
   const why = host.blocked();
   if (why) {
     host.notice(why);
     return Promise.resolve();
   }
   const reads = backupGameReads(f);
+  leaving = true;
   host.settle();
   const now = bodyNow(false);
   return queued(async () => {
     try {
       const rows = f.saves.map((s) => {
         const body = JSON.stringify(s.body);
-        return { meta: { ...s.meta, size: body.length }, body };
+        // 399: no time ahead of now (the game in play's autosave stays the newest).
+        return { meta: { ...s.meta, at: Math.min(s.meta.at, Date.now()), size: body.length }, body };
       });
       // The game in play, replaced by the backup's: kept as the newest autosave.
       if (reads) rows.push({ meta: metaOf('auto', 'Autosave', now.save, now.text), body: now.text });
@@ -600,6 +634,7 @@ export function importEverything(f: BackupFile): Promise<void> {
         { [POINTS_KEY]: JSON.stringify(reads ? f.game.points : host.points()) },
       );
     } catch (e) {
+      leaving = false;
       host.resume();
       return failed('Import everything', e);
     }
@@ -608,6 +643,7 @@ export function importEverything(f: BackupFile): Promise<void> {
     const loaded: Save = { ...f.game.save, careerId: undefined, record: null, speed: 0, page: undefined };
     if (!(await host.leave(loaded, 'a backup file'))) {
       // The game in play goes on (the saves, libraries and settings are the backup's now).
+      leaving = false;
       await db.set(POINTS_KEY, JSON.stringify(host.points())).catch(() => {});
       host.resume();
       await relist().catch(() => {});
@@ -618,14 +654,21 @@ export function importEverything(f: BackupFile): Promise<void> {
 /** Wipe everything: every save, both libraries, the settings and the game in play. The
  * caller has confirmed. */
 export function wipeEverything(): Promise<void> {
+  if (leaving) return Promise.resolve();
+  leaving = true;
   host.settle();
   return queued(async () => {
     try {
       await db.clear();
     } catch (e) {
+      leaving = false;
       host.resume();
       return failed('Wipe everything', e);
     }
+    // 399: a page that did not open IndexedDB (blocked by an older tab, a passing failure)
+    // cleared only its stand-in: the database itself is deleted too (it may wait for
+    // the other tab to close).
+    if (!db.durable) dropDatabase();
     host.wipe();
   });
 }
