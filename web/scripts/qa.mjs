@@ -690,12 +690,13 @@ async function pass(seed, width, theme, others = []) {
       while (await press(i, '−')) await sleep(60);
     }
   };
-  /** The right column's popups (112) under a real mouse, over Options: an Events line
+  /** The right column's popups (112) under a real mouse, over the Menu: an Events line
    * clicked opens one popup holding the clock; its OK double-clicked closes it and the
    * second click lands on nothing (122: it opened "Start a new career…"'s confirm). */
   const popupProbe = async (when) => {
     await speed(0);
-    await panel('options');
+    // The Saves tab: its "Start a new career…" is the button 122's second click reached.
+    await page.menuTab('saves');
     const at = (sel) => evaluate(`(() => { const e = document.querySelector(${q(sel)}); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
     const line = await at('[data-event]');
     if (!line) return note('input', `popup probe (${when}): no Events line to click`);
@@ -710,7 +711,7 @@ async function pass(seed, width, theme, others = []) {
     await sleep(200);
     if (await exists('[data-testid="story-modal"]')) note('input', `popup probe (${when}): a double-click on an Events popup's OK left it open`);
     if (await exists('.confirm')) {
-      note('input', `popup probe (${when}): a double-click on an Events popup's OK: its second click opened Options' confirm`);
+      note('input', `popup probe (${when}): a double-click on an Events popup's OK: its second click opened the Menu's confirm`);
       await click('.confirm button:last-child', 'cancel the confirm');
     }
     if ((await evaluate(`document.querySelector('#speeds button[aria-pressed="true"]')?.dataset.speed`)) !== '3') note('input', `popup probe (${when}): after an Events popup the speed isn't the 3x before it`);
@@ -1451,7 +1452,7 @@ async function pass(seed, width, theme, others = []) {
       await page.readStory();
       // The pass's theme (252: HH_ACT2=only shot every pass light).
       if (theme !== 'light') {
-        await panel('options');
+        await panel('menu');
         await click(`#theme [data-theme-pick="${theme}"]`, `theme ${theme}`);
       }
       if (ACT2_ONLY) await act2Probe();
@@ -1462,10 +1463,10 @@ async function pass(seed, width, theme, others = []) {
     await load();
     await capture('first-visit');
     await page.readStory();
-    await panel('options');
-    // The pass's theme, picked from Options as a player would.
+    await panel('menu');
+    // The pass's theme, picked from the Menu's Settings as a player would.
     if (theme !== 'light') await click(`#theme [data-theme-pick="${theme}"]`, `theme ${theme}`);
-    if ((await evaluate('document.documentElement.dataset.theme')) !== theme) note('input', `the Options theme toggle did not switch to ${theme}`);
+    if ((await evaluate('document.documentElement.dataset.theme')) !== theme) note('input', `the Menu's theme toggle did not switch to ${theme}`);
     // Cheats off before the new game (381): on by default, they own every programming unlock
     // from day 0 (293), and run 1's loop, which ends once the Programs tile shows, ended on
     // day 0 with nothing played.
@@ -1752,7 +1753,7 @@ async function pass(seed, width, theme, others = []) {
     if ((await day()) !== savedDay || (await run()) !== savedRun) note('input', `reload: day ${savedDay} run ${savedRun} came back as day ${await day()} run ${await run()}`);
     await capture('reloaded');
     // The replay check over the whole career, from the debug menu.
-    await panel('options');
+    await panel('menu');
     if (!(await exists('#check-replay'))) await click('[data-testid="debug"] .fold-head', 'debug fold');
     await click('#check-replay', 'check replay');
     const n = await evaluate(`document.getElementById('notice')?.textContent ?? ''`);
@@ -1801,19 +1802,19 @@ async function pass(seed, width, theme, others = []) {
       await capture(`late-${id}`);
     }
     await cardProbe('late');
-    // The other theme from Options: the late screens again in it.
+    // The other theme from the Menu: the late screens again in it.
     const other = theme === 'dark' ? 'light' : 'dark';
-    await panel('options');
+    await panel('menu');
     await click(`#theme [data-theme-pick="${other}"]`, `theme ${other}`);
     for (const id of ['buildings', 'commands', 'launch_pads', 'research', 'projects', 'ideologies', 'stats']) {
       if (!(await exists(`.nav-tile[data-nav="${id}"]`))) continue;
       await panel(id);
       await capture(`other-theme-${other}-${id}`);
     }
-    await panel('options');
+    await panel('menu');
     await click(`#theme [data-theme-pick="${theme}"]`, `theme ${theme}`);
     // A forced retirement at 10x: boredom set just under its cap, the clock run.
-    await panel('options');
+    await panel('menu');
     // At the cap the Resources row shows ("229 / 1,200"; a tunable), not just under it: a
     // career with Cheat Fountains loses boredom by the day and would never get there.
     const boredomCap = await evaluate(`Number((document.querySelector('[data-res="boredom"]')?.closest('tr')?.textContent.match(/\\/\\s*([\\d,]+)/)?.[1] ?? '1000').replace(/,/g, ''))`);
@@ -1861,7 +1862,7 @@ async function pass(seed, width, theme, others = []) {
     const saveKb = await evaluate(`(localStorage.getItem('hh.save') ?? '').length / 1024`);
     if (saveKb > 2048) note('memory', `the save is ${Math.round(saveKb)} KB`);
     // The play log on disk replays to the logged fingerprint (`hh-sim playlog`).
-    await panel('options');
+    await panel('menu');
     if (!(await exists('[data-testid="playlog-status"]'))) await click('[data-testid="debug"] .fold-head', 'debug fold');
     const career = await evaluate(`document.querySelector('[data-testid="playlog-status"]')?.dataset.career ?? ''`);
     const logDir = await evaluate(`fetch('/__playlog?career=' + encodeURIComponent(${q(career)})).then((r) => r.ok ? r.json() : {}).then((j) => j.dir ?? '').catch(() => '')`);
@@ -1881,7 +1882,7 @@ async function pass(seed, width, theme, others = []) {
     /** The notice line's text ('' when none). */
     const noticeText = () => evaluate(`document.getElementById('notice')?.textContent ?? ''`);
     /** The live autoplayer (158; cheats on): its toolbar in the bottom bar, every option of
-     * every select in Options' Autoplayer section (249) taken without a refusal, On at 10x playing days, a jump ahead with it on
+     * every select in Settings' Autoplayer section (249) taken without a refusal, On at 10x playing days, a jump ahead with it on
      * playing every day asked (165: it stopped at the first popup), Off saving a checkpoint
      * that lists with Load on, and Load reloading the page to that checkpoint's day. */
     const autoplayProbe = async () => {
@@ -1890,10 +1891,10 @@ async function pass(seed, width, theme, others = []) {
         await page.cheats();
         await waitFor(`!!document.getElementById('autoplay-toggle')`, 'the autoplayer toolbar', 3000);
         await capture('autoplay-toolbar');
-        await evaluate(`document.querySelector('.nav-tile[data-nav="options"]')?.click()`);
-        await waitFor(`!!document.querySelector('[data-testid="autoplayer"] select')`, "Options' Autoplayer section", 3000).catch(() => {});
+        await page.menuTab('settings');
+        await waitFor(`!!document.querySelector('[data-testid="autoplayer"] select')`, "Settings' Autoplayer section", 3000).catch(() => {});
         const selects = await evaluate(`[...document.querySelectorAll('[data-testid="autoplayer"] select')].map((s) => ({ id: s.id, value: s.value, options: [...s.options].map((o) => o.value) }))`);
-        if (!selects.length) note('input', "Options' Autoplayer section has no parameter selects");
+        if (!selects.length) note('input', "Settings' Autoplayer section has no parameter selects");
         for (const s of selects) {
           for (const o of s.options) {
             await setValue(`#${s.id}`, o);
@@ -1930,7 +1931,7 @@ async function pass(seed, width, theme, others = []) {
         const rows = await evaluate(`[...document.querySelectorAll('[data-testid="checkpoints"] .checkpoint')].map((p) => ({ text: p.textContent, off: p.querySelector('.checkpoint-load')?.disabled ?? true }))`);
         await capture('autoplay-checkpoints');
         const row = rows.find((r) => name && r.text.includes(name));
-        if (name && !row) note('input', `checkpoint "${name}" not listed in Options`);
+        if (name && !row) note('input', `checkpoint "${name}" not listed in the Menu`);
         else if (row?.off) note('input', `checkpoint "${name}" listed with its Load off`);
         if (row && !row.off) {
           const want = await day();
@@ -2000,7 +2001,7 @@ async function pass(seed, width, theme, others = []) {
       }
     };
     /** The saved debug checkpoints (193; 204, first pass only, ~25 s): each Act 1 one
-     * through Set current quest, and each named one through Start from, lands on its
+     * through Set current quest, and each named one through New game from…, lands on its
      * index row's quest, run and day, paused, with no popup from an earlier quest and no
      * scene; then a quest with no checkpoint (the chain's last): while its scout plays,
      * a speed and Autoplay On are refused, and Stop ends it, said so. */
@@ -2062,8 +2063,8 @@ async function pass(seed, width, theme, others = []) {
     if (NEW) await newProbe();
     phase('the debug scenarios');
     // Every debug-menu scenario, every panel it shows, a few days played. The list is in
-    // the Debug fold, closed again once Options remounts: open it before reading.
-    await panel('options');
+    // the Debug fold, closed again once the Menu remounts: open it before reading.
+    await panel('menu');
     if (!(await exists('#scenario'))) await click('[data-testid="debug"] .fold-head', 'debug fold');
     // story_acts first: the autopilot's Everything below plays on from the last one, and
     // story_acts' chain quests are marked done with no game behind them (no ending in
@@ -2073,7 +2074,7 @@ async function pass(seed, width, theme, others = []) {
     );
     if (!scenarios.length) note('input', 'the debug menu listed no scenarios: none audited');
     for (const sc of scenarios) {
-      await panel('options');
+      await panel('menu');
       if (!(await exists('#scenario'))) await click('[data-testid="debug"] .fold-head', 'debug fold');
       await setValue('#scenario', sc);
       await click('#start-scenario', `start ${sc}`);
@@ -2338,7 +2339,9 @@ async function longRun(minutes) {
   await js(`for (let i = 0; i < 40; i++) document.querySelector('[data-testid="story-next"]')?.click()`);
   if (AUTOPLAY) {
     // Cheats on (the toolbar's gate), the player picked; the loop below keeps it On.
-    await js(`document.querySelector('.nav-tile[data-nav="options"]').click()`);
+    await js(`document.querySelector('.nav-tile[data-nav="menu"]').click()`);
+    await sleep(200);
+    await js(`document.querySelector('[data-testid="menu-tab-settings"]')?.click()`);
     await sleep(200);
     await js(`document.querySelector('[data-testid="debug"] .fold-head')?.click()`);
     await sleep(200);

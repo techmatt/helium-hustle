@@ -30,7 +30,7 @@ Per pass:
 - **The live autoplayer** (165, ~20 s): cheats on, every toolbar option taken, On at 10x, a
   60-day jump with it on, Off's checkpoint listed and loaded (the page reloads to its day).
 - **The saved debug checkpoints** (204, first pass only, ~25 s): each one in
-  `public/checkpoints/index.json` loaded (Set current quest, Start from) lands on its row's
+  `public/checkpoints/index.json` loaded (Set current quest, New game from…) lands on its row's
   quest, run and day, paused, under no earlier popup or scene; Set current quest to the
   chain's last quest refuses a speed and Autoplay On while its scout plays, and Stop ends it.
 - **Act 2** (227, every pass, ~2 min): from 2.1's checkpoint (2120; 234),
@@ -90,7 +90,7 @@ Per pass:
   open; reads `hhDebug.view()`), the career-wide pickers (Act 2's run 2: greyed options in
   the Build card, Blocks and Text, a greyed line run), Restart (Text and Blocks, dirty,
   mashed, an empty program), every tile audited, Space's overlay (the countdown clear of the
-  alert bar), and the page without `?dev` (Options, Start from, Autoplay Off, Space pausing
+  alert bar), and the page without `?dev` (the Menu, New game from…, Autoplay Off, Space pausing
   a Cortex edit into a draft), and Text Apply against the Variables panel.
 - **At run 1's end and in every debug scenario** (each played, its panels audited): every
   breakdown opened; scenario-specific probes (`late_unlocks`: a pad's good switched, Recent
@@ -121,7 +121,7 @@ time goes (291, one width, on a loaded box: 8:14 in all): run 1 to Act 1's end ~
 Act 2's retirement, run 3, the late panels and Act 2 ~2:15, the debug scenarios ~1:30,
 *Everything* ~0:20, every card ~0:15; inside those, captures took 63 s at the one width.
 Switch the theme with the page's `setTheme` (`theme.ts`): setting `<html>`'s `data-theme`
-alone recolors the page but leaves the saved choice and the Options toggle behind.
+alone recolors the page but leaves the saved choice and the Settings toggle behind.
 
 Output (`HH_QA_OUT`, default `out/qa`, wiped): a PNG per moment in
 `<out>/<seed>-<width>-<theme>/`, a contact sheet per seed and width, and `report.json`

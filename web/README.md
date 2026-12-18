@@ -49,7 +49,7 @@ clock, number and date formats and the "new" markers, each with its source file:
 
 ## Theme
 
-Earthrise, light (the default) or dark, picked in Options,
+Earthrise, light (the default) or dark, picked in the Menu's Settings,
 remembered in `localStorage` `hh.theme` (`index.html` applies it before the first paint).
 The two share markup, layout and art; only the color tokens atop `src/style.css` differ,
 so switching moves nothing (e2e-checked). Chips (resources, axes, adversaries) keep their true
@@ -74,17 +74,23 @@ keep its box.
   pauses or resumes, 1 to 5 pick 1x to 200x; a card reached with Tab buys on Enter.
 - **Actions** apply between ticks, stamped with the current tick; an illegal one shows the
   engine's reason in the notice line.
-- **Autosave:** `localStorage` `hh.save`, at most once a second while ticking, on every
-  action and speed change, and when the page is hidden or closed: the state, the record
-  and the speed (a speed no longer offered reloads as 1x), tagged with the rules revision and config
-  hash. A save from another revision or config, or one the engine can't read, is
-  discarded with a notice.
+- **The game in play:** `localStorage` `hh.save`, written at most once a second while
+  ticking, on every action and speed change, and when the page is hidden or closed: the
+  state, the record and the speed (a speed no longer offered reloads as 1x), tagged with the
+  rules revision and config hash. One from another revision or config is tried as it is; one
+  the engine can't read is set aside with a notice (290).
+- **The Menu** (396; [docs/ui/menu.md](../docs/ui/menu.md)): named saves, rolling autosaves
+  and the two restart points (the current run's and timeline's first day) in IndexedDB
+  (`src/savedb.ts`, `src/saves.ts`); every load reloads the page to the loaded game, paused,
+  after autosaving the game in play. The Programs and Talents libraries are the player's,
+  laid over every game as it loads. Files: the libraries, one save, everything.
 - **One tab at a time:** a page claims the save when it loads; a tab already playing it
   sees the change (`storage` event), stops and says to reload.
-- **Options** (372, Matt: only what he asked for or needs for play): the theme, Hide popups
-  for events you've seen, Skip intro, Start a new career; then **Cheats** (on by default for
-  now, 289; `hh.cheats` '0' switches them off): with it on, **Start from** (Act 2 start, Act 2
-  Timeline 4: docs/checkpoints.md), **Set current quest** (docs/rulings/sim-debug.md), All
+- **The Menu's Settings tab** (372, Matt: only what he asked for or needs for play): the
+  theme, Hide popups for events you've seen, Skip intro, Wipe everything; then **Cheats** (on
+  by default for now, 289; `hh.cheats` '0' switches them off): with it on, the Saves tab's
+  **New game from…** starts (Act 2 start, Act 2 Timeline 4: docs/checkpoints.md; a new career
+  is offered always), **Set current quest** (docs/rulings/sim-debug.md), All
   speeds, Play scene and the autoplayer's Player and Ideology, plus the Earth Tech and
   Ideologies views' reveal of what's hidden (display only).
 - **Developer section** (behind the developer switch: `?dev` in the URL, `src/dev.ts`; the
@@ -92,7 +98,7 @@ keep its box.
   *Check replay* replays the record in wasm and compares fingerprints; the debug info line
   (`#debug-info`); the play log's line; saves set aside; and with Cheats on the debug
   timeline (+40 warships, To the arrival), Insight grants, the autoplayer's saved checkpoints
-  and the developer-only Start from (Telescope run). The **cheat building** (hh-core
+  and the developer-only New game from… start (Telescope run). The **cheat building** (hh-core
   `cheat.rs`) has no card since 337: scripts take it through `window.hhDebug.cheat`. Cheats are engine actions:
   replay stays exact; any cheat marks the save cheated (debug info only), the autopilot
   ACCELERATED too. Grant, set boredom, complete research, jump ahead and the autopilot
@@ -100,7 +106,7 @@ keep its box.
   `window.hhDebug` (`src/debugHook.ts`, wrapped by `cdp.mjs`'s `driver`). A script buying a
   Cortex talent clicks the node's inner `<g>` (`[data-node="id"] g`); removing is a
   `contextmenu` event on the `[data-node]` group.
-- **The autoplayer** (docs/rulings/sim-debug.md; `hh_sim::live`, wasm `Autoplayer`): Options'
+- **The autoplayer** (docs/rulings/sim-debug.md; `hh_sim::live`, wasm `Autoplayer`): Settings'
   Cheats has a select per `autoplayer_info` parameter. `runTicks` stops at its
   looks, applying its actions by `applyNow` (`act`'s path); a modal holding the clock holds
   it too, unless Click through. **Off saves a named checkpoint** behind `?dev` only (the 10 newest in

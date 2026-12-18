@@ -1,6 +1,6 @@
 // The live autoplayer's toolbar (debug, cheats on; Matt, 2026-11-28): in the bottom bar,
 // On/Off and Click through (219, off by default: presses on through the screens that hold the
-// clock). In Options (249), its settings: one select per parameter the engine lists
+// clock). In the Menu's Settings (249), its settings: one select per parameter the engine lists
 // (`autoplayer_info`), so a new parameter needs no code here; and the named checkpoints Off
 // saves (listed only in the Developer section, behind `?dev`: 372).
 
@@ -19,7 +19,7 @@ const CLICK_TIP =
 const TIP =
   'Autoplayer: a sim player plays this game live, at the speed set, until switched off; ' +
   'it waits while a popup, the run summary or a fall is open, unless Click through is on. It writes its own programs into the ' +
-  'loadouts, so yours there get overwritten, and sets how many of each building run. Its Player and Ideology are in Options, Cheats.';
+  'loadouts, so yours there get overwritten, and sets how many of each building run. Its Player and Ideology are in the Menu, under Settings, Cheats.';
 
 let info: ReturnType<typeof engine.autoplayerInfo> | null = null;
 
@@ -44,7 +44,7 @@ export function AutoplayBar({ s }: { s: Store }) {
   );
 }
 
-/** The autoplayer's settings in Options' Cheats (249: moved off the bottom bar, which keeps
+/** The autoplayer's settings in Settings' Cheats (249: moved off the bottom bar, which keeps
  * On/Off and Click through; 372: under Cheats): one select per parameter the engine lists
  * (Player, Ideology); a change applies at once while it plays. */
 export function AutoplaySettings({ s }: { s: Store }) {
@@ -74,7 +74,7 @@ export function AutoplaySettings({ s }: { s: Store }) {
   );
 }
 
-/** Options' checkpoints (newest first): Load reloads the page to one, under a new play log. */
+/** Settings' checkpoints (newest first): Load reloads the page to one, under a new play log. */
 export function Checkpoints() {
   const [, redraw] = useState(0);
   const list = listCheckpoints();

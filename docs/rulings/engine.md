@@ -37,11 +37,13 @@ The engine rules that bind every item are in [CLAUDE.md](../../CLAUDE.md), *Engi
 
 ## Saves
 
-- **Saves (locked; Matt, Dec 7, 290 rewrites it).** A localStorage autosave tagged with the
-  rules revision and config hash. An autosave from older rules is tried as it is, on the
-  current config, and kept if the engine loads it; one that doesn't load is set aside (the
-  last 3, exportable from Options), never deleted, and a new game starts with a one-line
-  notice. Named scenario starts in the Developer section (`?dev`) double as sim starting states.
+- **Saves (locked; Matt, Dec 7, 290 rewrites it).** The game in play is a localStorage save
+  tagged with the rules revision and config hash. One from older rules is tried as it is, on
+  the current config, and kept if the engine loads it; one that doesn't load is set aside (the
+  last 3, exportable from the Menu's Developer section), never deleted, and a new game starts
+  with a one-line notice. The Menu's named saves, autosaves and restart points (396:
+  [ui-options.md](ui-options.md)) follow the same rule: tried as they are, and one that does
+  not read is marked "older version" and cannot be loaded. Named scenario starts in the Developer section (`?dev`) double as sim starting states.
 - **Breaking changes.** No saves are live, so a rules change needs no caution: err on the side
   of breaking things, keep save handling minimal, and add no compatibility code for old saves
   (beyond the try-as-is above) until the game is more stable.

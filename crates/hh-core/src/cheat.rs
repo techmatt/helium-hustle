@@ -1,4 +1,4 @@
-//! Debug cheats (Options' Cheats and Developer section offer the cheat building and Set current quest, the
+//! Debug cheats (Settings' Cheats and Developer section offer the cheat building and Set current quest, the
 //! Developer section Grant Insight buttons; the rest serve tests and the browser scripts'
 //! `window.hhDebug`). They are actions like
 //! any other, so a cheated game replays exactly; any cheat marks the game

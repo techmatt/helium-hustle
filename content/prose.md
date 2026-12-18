@@ -2937,9 +2937,9 @@ Story
 
 Stats
 
-### `nav:options.name` d0db8b5e
+### `nav:menu.name` 99af6606
 
-Options
+Menu
 
 ## Messages (lines the view carries: run summary, boredom, Sell)
 
@@ -2993,9 +2993,9 @@ Empty. Add commands from the Commands panel; each processor runs one step a day.
 
 {days} days per redraw: lines show what ran over them.
 
-### `panels:programs.library_empty.text` b03678d7
+### `panels:programs.library_empty.text` 38b0a0e8
 
-No saved programs yet. Saved programs are kept across retirements, and in this browser across new games.
+No saved programs yet. Your saved programs stay with you across retirements, new games and loaded saves.
 
 ### `panels:launch_pads.demand_hidden.text` b60de7c7
 
@@ -3316,6 +3316,82 @@ You steer this share of Earth's own progress toward the tracks you tick.
 ### `panels:term_help.variables.text` c6ac61d7
 
 A named number every program tab shares. A SET line changes it, so one program can steer the others.
+
+### `panels:menu.saves_empty.text` d83b9b58
+
+No saved games yet. A save keeps the whole game as it stands, in this browser.
+
+### `panels:menu.autosaves.text` 2321adb4
+
+The game saves itself here every few minutes and before you load another game. It keeps the newest {count}.
+
+### `panels:menu.restart.text` f499ca8d
+
+The game keeps the first day of this run and of this timeline. Going back to either one costs nothing.
+
+### `panels:menu.restart_act1.text` 9ab25444
+
+The game keeps the first day of this run. Going back to it costs nothing.
+
+### `panels:menu.restart_no_run.text` 6b778a81
+
+The game did not keep this run's first day. It keeps the next run's.
+
+### `panels:menu.restart_no_timeline.text` 1f916305
+
+The game did not keep this timeline's first day. It keeps the next timeline's.
+
+### `panels:menu.new_career_confirm.text` fce62914
+
+Start a new career from the beginning? The game in play stays in the autosaves.
+
+### `panels:menu.no_store.text` dfd42267
+
+This browser gives the game no place to keep saves. The saves and restart points here are gone when the page reloads, which loading a game also does. Export a save to keep it.
+
+### `panels:menu.library_clash.text` e353d629
+
+Your libraries already hold these names: {names}. Overwrite them with the file's, or skip them?
+
+### `panels:menu.backup_confirm.text` 22cd7523
+
+Replace every save, both libraries and the settings in this browser with this backup's ({saves} saves, made {date})? The page reloads to the backup's game, paused, and the game in play joins the autosaves.
+
+### `panels:menu.backup_confirm_older.text` 69c973a7
+
+Replace every save, both libraries and the settings in this browser with this backup's ({saves} saves, made {date})? This build cannot read the backup's own game, so the game in play stays, paused.
+
+### `panels:menu.wipe_confirm.text` 3ab31f8e
+
+Erase every save, both libraries, the settings and the game in play from this browser? Only a backup file brings them back.
+
+### `panels:menu.about_version.text` 5457ec92
+
+Helium Hustle, version {version}, rules revision {revision}.
+
+### `panels:menu.key_pause.text` 9371261b
+
+Pauses the game, or resumes it at the last speed.
+
+### `panels:menu.key_speed.text` 1701c6d9
+
+Sets the game's speed, 1 for the slowest.
+
+### `panels:menu.key_close.text` 94df82b7
+
+Closes the open view, or skips a scene's slides.
+
+### `panels:menu.key_read.text` 6bb9bd87
+
+Reads on from a story page.
+
+### `panels:menu.key_indent.text` 4bbcc421
+
+Indents the selected line in the Programs view, or takes one indent back.
+
+### `panels:menu.key_talent.text` 702fd588
+
+On a Cortex talent, Enter adds a point, Delete takes one back and the arrows pick between its options.
 
 ### `panels:term_help.alert.text` e6106f99
 

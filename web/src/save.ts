@@ -1,7 +1,9 @@
-// Autosave in localStorage, tagged with the rules revision and config hash. A save from
-// another revision or config is tried as it is, on this build's config (Matt, 290:
-// docs/rulings/engine.md, *Saves*); one the engine can't load is set aside (`hh.save.aside`,
-// the newest few, each exportable from Options), never deleted, and a new game starts.
+// The game in play, kept in localStorage (`hh.save`) and tagged with the rules revision and
+// config hash; the Menu's named saves, autosaves and restart points are saves.ts's, in
+// IndexedDB (savedb.ts). A save from another revision or config is tried as it is, on this
+// build's config (Matt, 290: docs/rulings/engine.md, *Saves*); one the engine can't load at
+// page load is set aside (`hh.save.aside`, the newest few, each exportable from Settings'
+// Developer section), never deleted, and a new game starts.
 
 import type { LastRun, Scenario, Stamped } from './engine';
 import type { Speed } from './clock';
@@ -88,10 +90,20 @@ export function storageSet(key: string, value: string): void {
   } catch {}
 }
 
-function storageRemove(key: string): void {
+export function storageRemove(key: string): void {
   try {
     localStorage.removeItem(key);
   } catch {}
+}
+
+/** Every key the game keeps in localStorage (all start `hh`): the Menu's Wipe everything
+ * removes them, and Export everything reads the settings among them. */
+export function storageKeys(): string[] {
+  try {
+    return Object.keys(localStorage).filter((k) => k.startsWith('hh'));
+  } catch {
+    return [];
+  }
 }
 
 /** A save (`older`: from another rules revision or config, to try on this one), or why
@@ -108,7 +120,7 @@ export function loadSave(revision: number, configHash: string): Loaded {
   } catch {}
   if (save === null || typeof save !== 'object' || typeof save.state !== 'string' || !Array.isArray(save.actions)) {
     setAside(raw, 'unreadable');
-    return { discarded: 'The saved game could not be read; it was set aside (Options) and a new game started.' };
+    return { discarded: 'The saved game could not be read; it was set aside (Menu, Settings) and a new game started.' };
   }
   if (save.revision !== revision) return { save, older: `rules revision ${save.revision} (this is ${revision})` };
   if (save.configHash !== configHash) return { save, older: `another config (${save.configHash}, this is ${configHash})` };

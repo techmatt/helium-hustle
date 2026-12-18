@@ -3,7 +3,7 @@
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 The story side (quest text, Story cards, quest pictures) is [story-ui.md](story-ui.md), the
 right panel and popups [story-popups.md](story-popups.md); art direction and reference looks,
-[art.md](art.md); the Options page and cheats, [ui-options.md](ui-options.md).
+[art.md](art.md); the Menu and cheats, [ui-options.md](ui-options.md).
 
 - **Effect lines, building lines and building card values:** [ui-cards.md](ui-cards.md)
   (split in 289).
@@ -75,7 +75,7 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   dot (unread, pad ready, No cargo) sits inside its tile, right edge, centered on the label,
   side by side when a tile shows more than one. The order (Matt, Dec 7; 290, over 124's):
   Buildings, Research, Commands, Programs, Launch Pads, Projects, Adversaries, Ideologies,
-  Timeline, Earth Tech, Space, Cortex, Retirement, Achievements, Story, Stats, Options; hidden
+  Timeline, Earth Tech, Space, Cortex, Retirement, Achievements, Story, Stats, Menu; hidden
   tiles close up. *(default, 290)* Vault and Dyson go after Cortex and before
   Retirement, still hidden (Meta's tile deleted in 293). Painted icons, no chip glyphs; the Cortex tile's is a stand-in
   (Artificial Cognition's project art) and shows a green dot while a talent point can be spent.
@@ -126,7 +126,7 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
 - **Mock views** (the Cortex mock, real since 223; Earth Tech, real since 224; the Timeline, real since 243; the space battle's mock, deleted in 372):
   [ui-views.md](ui-views.md). View specs: [Timeline](../ui/timeline.md),
   [Earth Tech](../ui/earth-tech.md); the battle's: [battle](../ui/battle.md).
-- **The Options page and cheats**: [ui-options.md](ui-options.md) (split in 375).
+- **The Menu (Options before 396) and cheats**: [ui-options.md](ui-options.md) (split in 375).
 - **Stats (Matt, Dec 14; 368).** Each resource's breakdown opens with a bold, ruled-off Net
   row (its sources summed, last day and average); Career labels carry no qualifiers, "Years
   played" in years; Active modifiers list each source and its own share under the total (one

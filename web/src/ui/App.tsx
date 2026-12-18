@@ -30,7 +30,7 @@ import { paragraphsOf, type StoryPage } from '../story';
 import { Chip } from './icons';
 import { HelpLayer } from './HelpCard';
 import { Left } from './Left';
-import { Options } from './Options';
+import { Menu } from './Menu';
 import { AutoplayBar } from './Autoplay';
 import { Adversaries } from './adversaries';
 import { Commands } from './Commands';
@@ -103,7 +103,7 @@ export function App() {
     window.addEventListener('keydown', onKey);
     // The second click of a double-click on a modal's last button lands on whatever was
     // under it once the modal is gone: no click outside a modal counts for a moment after
-    // one moves (`justMoved`), whatever is there (122: Options' "Start a new career…"
+    // one moves (`justMoved`), whatever is there (122: Options' "Start a new career…", the Saves tab's since 396,
     // opened its confirm; cards, beats and Add to Program had their own guards). Pointer
     // clicks only: a key or a script's click() (detail 0) still acts.
     const onClick = (e: MouseEvent) => {
@@ -267,8 +267,8 @@ function Panel({ id, s, program }: { id: string; s: Store; program: number }) {
       return <Dyson s={s} />;
     case 'retirement':
       return <Retirement s={s} />;
-    case 'options':
-      return <Options s={s} />;
+    case 'menu':
+      return <Menu s={s} />;
     default:
       return <Buildings s={s} />;
   }

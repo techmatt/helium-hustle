@@ -172,7 +172,7 @@ export async function flush(keepalive = false): Promise<void> {
         console.warn(`play log: the server refused a batch (${lastError}); dropped`);
       } else {
         // Refused (the log folder can't be written): kept and retried, so the file is
-        // whole once the server can write again; Options says it isn't recording.
+        // whole once the server can write again; Settings says it isn't recording.
         lastError = `${r.status} ${await r.text().catch(() => '')}`.trim().slice(0, 200);
         status = 'failed';
         console.warn(`play log: the server refused a batch (${lastError}); kept to retry`);
@@ -201,11 +201,11 @@ export function flushOnLeave(): void {
   }
 }
 
-/** Asks the server where logs go (shown in Options), and starts the flush timer. */
+/** Asks the server where logs go (shown in Settings), and starts the flush timer. */
 export async function start(): Promise<void> {
   try {
     // A browser under automation logs as a bot, which the server files elsewhere: ask
-    // for that folder, so Options names the one the lines really go to.
+    // for that folder, so Settings names the one the lines really go to.
     const r = await fetch(navigator.webdriver ? `${ENDPOINT}?career=bot_` : ENDPOINT);
     if (r.status === 404) status = 'off';
     else if (r.ok) {

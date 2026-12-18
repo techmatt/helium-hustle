@@ -3166,6 +3166,64 @@ button.go:hover:not(:disabled) {
     background: color-mix(in srgb, var(--accent) 25%, transparent);
   }
 }
+/* The Menu (396): its tabs (the Programs view's mode toggle), and the Saves tab's lists in
+   the Library's row layout, each list as long as it needs. */
+.menu-tabs {
+  margin-bottom: 8px;
+}
+.menu-body h3 {
+  margin: 12px 0 2px;
+}
+.menu-body section:first-of-type h3 {
+  margin-top: 0;
+}
+.menu-saves .library-save {
+  max-width: 34em;
+}
+.save-list {
+  max-height: none;
+  max-width: 44em;
+}
+.library-list .save-name {
+  cursor: default;
+}
+.save-older {
+  color: var(--neg);
+  font-size: 0.85em;
+  white-space: nowrap;
+  cursor: help;
+}
+.save-confirm {
+  justify-content: flex-end;
+  padding: 2px 0;
+}
+.menu-clash {
+  flex-wrap: wrap;
+  max-width: 44em;
+  margin: 4px 0;
+}
+.menu-wipe {
+  margin-top: 16px;
+}
+.menu-keys {
+  border-collapse: collapse;
+}
+.menu-keys th {
+  text-align: left;
+  font-weight: 400;
+  white-space: nowrap;
+  padding: 2px 12px 2px 0;
+}
+.menu-keys td {
+  padding: 2px 0;
+}
+.menu-keys kbd {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.9em;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0 4px;
+}
 /* An if clause's `% N` field (293). */
 .clause .modulo {
   display: inline-flex;

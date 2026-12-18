@@ -30,7 +30,7 @@ quest text, scenes, Story cards and quest pictures stay there.
   research and feasibility beats, side quests, project completions), then the main-quest
   boundary last and together (the completion, then the next quest's intro), never split by
   another popup. **"Hide popups for
-  events you've already seen"**, a checkbox in Options (Matt, 2026-11-26), on by default, remembered per browser
+  events you've already seen"**, a checkbox in the Menu's Settings (Matt, 2026-11-26), on by default, remembered per browser
   (`localStorage`): when on, an event whose popup this career has shown before (any earlier
   run; the set is kept in the save) doesn't pop up again but still lands in Events and Recent
   Activity. Quest completions pop up once a career anyway. **Project completions** (Matt,

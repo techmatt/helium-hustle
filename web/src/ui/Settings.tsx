@@ -1,6 +1,8 @@
-// Options (372, Matt: only what he asked for or needs for play): the options (theme, seen
-// popups, Skip intro, a new career) and Cheats (the switch; with it on, Start from, Set
-// current quest, All speeds, Play scene and the autoplayer's Player and Ideology). Cheats
+// The Menu's Settings tab (396; Options before it, 372, Matt: only what he asked for or needs
+// for play): the settings (theme, seen popups, Skip intro), Cheats (the switch; with it on,
+// Set current quest, All speeds, Play scene and the autoplayer's Player and Ideology) and
+// Wipe everything, behind a confirmation. A new career and the saved starts (Start from,
+// before 396) are the Saves tab's "New game from…" (Saves.tsx). Cheats
 // are engine actions, so replay stays exact; switched on, the Earth Tech and Ideologies
 // views also show what a player sees as "??" (display only, nothing marked cheated). The
 // executors' tools (scenarios, seed, replay check, debug cheats, saved checkpoints) sit in
@@ -16,7 +18,6 @@ import {
   playBeat,
   checkReplay,
   fingerprint,
-  newCareer,
   newGame,
   pilotStatus,
   setCheatsEnabled,
@@ -27,15 +28,15 @@ import {
   act,
   setCurrentQuest,
   checkpointStale,
-  loadSavedCheckpoint,
   setNotice,
   stopAutopilot,
   type Store,
 } from '../store';
-import { Section } from './common';
+import { PanelLine, Section } from './common';
+import { wipeEverything } from '../saves';
 import { AutoplaySettings, Checkpoints } from './Autoplay';
 import { downloadText, listAside, MAX_ASIDE } from '../save';
-import { overrideText, savedCheckpoints, type SavedCheckpoint } from '../checkpoints';
+import { savedCheckpoints, type SavedCheckpoint } from '../checkpoints';
 import { tip } from './helpText';
 import { DEV } from '../dev';
 
@@ -43,11 +44,10 @@ const CHEATS_TIP =
   'Cheats: a cheat marks the game as cheated permanently. While on, Earth Tech and Ideologies show what is hidden (that marks nothing).';
 const FAST_TIP = '50x and 200x without Accelerated Scheduling (a display switch, nothing in the replay).';
 
-export function Options({ s }: { s: Store }) {
+export function Settings({ s }: { s: Store }) {
   const [confirm, setConfirm] = useState(false);
   return (
-    <div class="panel" data-panel="options">
-      <h2>Options</h2>
+    <>
       <div class="options-main" data-testid="options-main">
         <ThemePick />
         <p>
@@ -74,28 +74,6 @@ export function Options({ s }: { s: Store }) {
             </label>
           </p>
         ))}
-        {!confirm ? (
-          <button type="button" onClick={() => setConfirm(true)}>
-            Start a new career…
-          </button>
-        ) : (
-          <div class="confirm">
-            <span>Erase this career and start over?</span>
-            <button
-              type="button"
-              class="danger"
-              onClick={() => {
-                setConfirm(false);
-                newCareer();
-              }}
-            >
-              Yes, start over
-            </button>
-            <button type="button" onClick={() => setConfirm(false)}>
-              Cancel
-            </button>
-          </div>
-        )}
       </div>
       <Section title="Cheats" testid="cheats-section">
         <label class="opt-row" {...tip(CHEATS_TIP)}>
@@ -109,7 +87,7 @@ export function Options({ s }: { s: Store }) {
         </label>
         {s.cheatsEnabled && (
           <div class="cheats" data-testid="cheats">
-            <SetQuest names={s.view.names} />
+            <SetQuest />
             <label class="opt-row" {...tip(FAST_TIP)}>
               <input type="checkbox" id="fast-cheat" checked={s.fastCheat} onChange={(e) => setFastCheat((e.target as HTMLInputElement).checked)} /> All
               speeds
@@ -123,7 +101,35 @@ export function Options({ s }: { s: Store }) {
         )}
       </Section>
       {DEV && <Developer s={s} />}
-    </div>
+      {/* 396 (Matt, Dec 18): everything the game keeps in this browser, gone, once confirmed. */}
+      <div class="menu-wipe" data-testid="wipe">
+        {!confirm ? (
+          <button type="button" class="danger" data-testid="wipe-everything" onClick={() => setConfirm(true)}>
+            Wipe everything…
+          </button>
+        ) : (
+          <div class="confirm">
+            <span>
+              <PanelLine id="menu.wipe_confirm" />
+            </span>
+            <button
+              type="button"
+              class="danger"
+              data-testid="wipe-confirm"
+              onClick={() => {
+                setConfirm(false);
+                void wipeEverything();
+              }}
+            >
+              Wipe everything
+            </button>
+            <button type="button" onClick={() => setConfirm(false)}>
+              Cancel
+            </button>
+          </div>
+        )}
+      </div>
+    </>
   );
 }
 
@@ -292,10 +298,9 @@ function PlayScene() {
 const QUEST_TIP =
   "A quest marked checkpoint loads the skilled player's saved game at its start. Any other: a new career the skilled player plays to it in the page, then any quest it can't reach is forced complete.";
 
-/** Start from (372: Act 2 start, Act 2 Timeline 4; a developer's one only behind `?dev`) and
- * Set current quest (Matt, 173): every main quest in chain order; picking one starts a new
+/** Set current quest (Matt, 173): every main quest in chain order; picking one starts a new
  * career played on to it (store.ts `setCurrentQuest`), its progress in the autopilot's line. */
-function SetQuest({ names }: { names: Record<string, string> }) {
+function SetQuest() {
   const chain = engine.autopilotInfo().chain;
   const saved = savedCheckpoints();
   // Stale by its revision, or (same revision) by its config (204: "stale: rules 63" on 63).
@@ -305,31 +310,8 @@ function SetQuest({ names }: { names: Record<string, string> }) {
     const c = saved.find((x) => !x.named && x.quest === quest);
     return c ? ` · checkpoint${stale(c)}` : '';
   };
-  const named = saved.filter((c) => c.named && (DEV || !c.dev));
   return (
     <>
-      {named.length > 0 && (
-        <p data-testid="saved-checkpoints">
-          Start from{' '}
-          {named.map((c) => (
-            <Fragment key={c.id}>
-              <button
-                type="button"
-                class="saved-checkpoint"
-                data-checkpoint={c.id}
-                disabled={pilotStatus.running}
-                {...tip(
-                  `Run ${c.run}, day ${c.day}, seed ${c.seed}, made on rules revision ${c.rules_revision}.${c.overrides.length ? ` ${c.overrides.map((o) => overrideText(o, names)).join('; ')}` : ''}`,
-                )}
-                onClick={() => loadSavedCheckpoint(c)}
-              >
-                {c.name}
-                {stale(c)}
-              </button>{' '}
-            </Fragment>
-          ))}
-        </p>
-      )}
       <p>
         <label {...tip(QUEST_TIP)}>
           Set current quest{' '}

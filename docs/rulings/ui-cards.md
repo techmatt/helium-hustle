@@ -42,7 +42,7 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
 
 - **No nav tile hovers (Matt, Dec 13; 349).** Hovering a top-left nav tile shows nothing:
   each view's intro line (`<view>.intro` in `panels.json`, or a takeover's line under its
-  head) says what the view does, carrying what the tile's card said; Options, Stats and Story
+  head) says what the view does, carrying what the tile's card said; the Menu (Options then), Stats and Story
   have none (Matt, Dec 13, answering 349's question 1: those views explain themselves). *Default (349):* each
   dot's words show on hovering the dot itself (the "Now" row is gone with the card); the
   gray news dot keeps its browser tooltip.

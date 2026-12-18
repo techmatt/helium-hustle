@@ -31,7 +31,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   ([programs.md](programs.md), *Metaprogramming lines*). Setups saved in program slots before
   carry over as setups named after the slot (trivial support). *(defaults, 360)* The panel
   sits in the Cortex's left column above the Grand Theorems; the library is kept through
-  falls and, like the program library (344), in browser storage across new games; a setup's
+  falls and, like the program library, it is the player's, not a save's (396: [ui-options.md](ui-options.md)); a setup's
   name follows a saved program's rules. Saving under a name already held replaces that
   setup in place, and a save shows no notice, its row flashing instead (Matt, Dec 17; 389,
   392: [programs.md](programs.md), *Saving under a held name overwrites*, *Saves are quiet*).
@@ -94,7 +94,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   An ordinary nav tile with its icon opens it once the unlock is done (Matt, Dec 7; 290,
   replacing 223's left-column button; order: [ui.md](ui.md), *Nav*). The Cortex shows no
   Insight cheat buttons (Matt, Dec 14; 360): the +100 / +1,000 / +10,000 grants live with the
-  other cheats (Options, Cheats); Respec stays. The old debug toggles (the mock's button,
+  other cheats (the Menu's Settings, Cheats); Respec stays. The old debug toggles (the mock's button,
   story beats) are gone.
 - **Switching (Matt, 2026-12-03; 224).** A newly spent point works at once; removing a
   talent marks it pending: it stays active until the next retirement and its point returns

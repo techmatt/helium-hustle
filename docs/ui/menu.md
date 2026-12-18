@@ -1,0 +1,104 @@
+# The Menu: saves, restart points, files
+
+The left nav's last tile (396; Options before it), as built. Its rulings:
+[rulings/ui-options.md](../rulings/ui-options.md). Three tabs (`ui/Menu.tsx`); the tab last
+open stays open while the page lives.
+
+- **Saves** (`ui/Saves.tsx`): named saves, autosaves, the two restart points, "New game
+  from…" and the files, below.
+- **Settings** (`ui/Settings.tsx`): what Options held (the theme, Hide popups for events
+  you've seen, Skip intro, Cheats, the Developer section behind `?dev`) and **Wipe
+  everything**, behind a confirmation: every save, both libraries, the settings and the game
+  in play go, and the page reloads as a first visit.
+- **About**: the engine's version, the rules revision, and the keyboard shortcuts the page
+  has (Space, 1 to 5, Esc, Enter, Tab and Shift+Tab in the Programs view, the keys on a
+  Cortex talent). A new shortcut adds its row to `content/panels.json` (`menu.key_<id>`) and
+  its entry to `Menu.tsx`'s `KEYS`.
+
+No rules are involved: the engine is unchanged, and a save is the engine's state JSON with
+what the page keeps beside it (`save.ts`'s `Save`).
+
+## Where things are kept
+
+| What | Store | Why there |
+|---|---|---|
+| The game in play (`hh.save`) | localStorage | It is written as the page closes, which only a synchronous store can do. |
+| Settings (theme, cheats, folds, …) | localStorage, keys starting `hh` | Small, read at boot. |
+| The two libraries (`hh.library`, `hh.talents`) | localStorage | As since 344 and 360. |
+| Named saves, autosaves, the restart points | IndexedDB, database `helium-hustle` (`savedb.ts`) | A save runs to megabytes; localStorage holds about 5 MB in all. |
+
+A save is as large as its game's state plus its action list (the record that replays it),
+so it grows with the career; a restart point is a state alone. Measured sizes and the room
+they leave: the item's write-up,
+[396](../../experiments/results/396_menu_saves_restart_points_global_libraries/README.md).
+A browser that gives no IndexedDB still plays: the saves and restart points then live in
+memory until the page reloads, which a load or a restart does itself (the loaded game
+arrives, the list and the points are gone), and the Saves tab says so.
+
+## Saves
+
+- **Named saves** are rows in the Programs Library's layout and wording: a "Save game as
+  [name] Save" box, then per row **Load** and **Overwrite**, and under "…" **Rename**,
+  **Export** and **Delete**. Saving under a name already held replaces that save, and a
+  rename to a name another save holds is refused. Overwrite and Save show no notice (the
+  row flashes); Delete asks first.
+- **Autosaves** are their own list, the newest few (`saves.ts` `MAX_AUTOSAVES`): one every
+  few minutes of play (`AUTOSAVE_MS`), and one of the game in play just before anything
+  replaces it (a load, a restart, a new game, a backup). None is written while the newest
+  save already holds the same moment (the same state fingerprint and action count). An autosave is never written over a named save, and only autosaves
+  roll off.
+- **Loading anything lands paused.** Every load (a save, an autosave, a restart point, a
+  "New game from…" start, a backup) goes through `saves.ts` `leaveTo`: the game in play is
+  autosaved, the loaded game's restart points are written, `hh.save` is replaced and the page
+  reloads to it at speed 0, under a new play log whose header carries its actions.
+- **Older saves.** A save from another rules revision or config is tried as it is on this
+  build's config (the engine's `rebase_config`, as the game in play has been since 290). One
+  the engine cannot read is marked "older version", its Load off; nothing converts it.
+
+## Restart points
+
+The game keeps exactly two points, each the state on a run's first day: the start of the
+current run and the start of the current timeline. "Restart this run" and "Restart this
+timeline" load them, paused; nothing is charged or recorded against the game. A new run
+replaces the run's point; a new timeline (a fall, or Act 2 opening timeline 1) replaces both
+(`store.ts` `capturePoints`, called where `refresh` sees the run or timeline change); nothing
+older is kept. Before Act 2 there is no timeline: the timeline's point is the game's first
+day, and the tab shows only "Restart this run" (Act 1 never mentions timelines). A run whose
+first day the page never held (the autopilot played past it between redraws) has no point,
+and the older run's is dropped.
+
+Each save carries the two points of its own game, so a loaded save restarts to its own run
+and timeline. A game that arrives without them (a save from before 396, the autoplayer's
+debug checkpoints) gets the points its own state gives: a point for the run only if it
+stands on the run's first day, and for the timeline only if that run is the timeline's
+first. Otherwise the row is off and says the game did not keep that first day, until the
+next run starts.
+
+## Libraries
+
+The Programs Library and the Talents library are the player's, not a save's. The engine
+still holds them in the career's state (a program's `load` line reads them there, so replay
+stays exact); the page keeps the player's copy in browser storage and lays it over every game
+as it loads, by one `import_library` and one `import_talents` action (`store.ts` `refresh`).
+So loading a save, a restart point or a "New game from…" start never changes them, and each
+change made in play is copied back at once.
+
+## Files
+
+- **Export libraries / Import libraries:** one file, `hh-libraries/1`, with every saved
+  program and talent setup. Import merges by name: a new name is added at the end; if any
+  name is already held the page lists them once and asks **Overwrite them** or **Skip them**
+  for the lot. A line the engine no longer reads is kept as an `unparsed` line holding its
+  JSON, which the editor shows as any bad line; a program or setup the engine refuses even
+  so (its name) is left out, and the notice line counts them.
+- **Export everything / Import everything:** one backup file, `hh-backup/1`: the game in
+  play, every named save and autosave, both libraries and the settings. Import is a restore:
+  after a confirmation it replaces what the browser holds, in one IndexedDB transaction (all
+  of it lands or none), and reloads to the backup's game, paused; the game it replaces joins
+  the autosaves. A backup whose own game this build cannot read restores the rest and keeps
+  the game in play (the confirmation says which).
+- **Export** on a save's row writes that save (`hh-save/1`); **Import save…** adds a save
+  file to the named saves, under "name (2)" if the name is taken.
+
+The browser check of all of this, through the page's own controls:
+`experiments/results/396_menu_saves_restart_points_global_libraries/saves_check.mjs`.

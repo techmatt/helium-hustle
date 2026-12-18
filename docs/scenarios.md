@@ -1,6 +1,6 @@
 # Scenarios
 
-Split from [architecture.md](architecture.md). The checkpoints Options' Cheats loads are
+Split from [architecture.md](architecture.md). The checkpoints the Menu loads are
 another thing: [checkpoints.md](checkpoints.md).
 
 Named starting states (`scenarios/*.json`, listed in `scenario.rs` `FILES`), laid over a

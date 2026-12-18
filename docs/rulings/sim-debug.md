@@ -36,7 +36,7 @@ Split from [sim.md](sim.md) in 372: the tools that start or play a game for Matt
   a cheat action in the game's state; a stale one that loads plays as this build's save.
 - **The live autoplayer (Matt, 2026-11-28; 158).** A sim player Matt hands his live game to
   and takes back (web/README.md, *The autoplayer*), cheats on only: On/Off and Click through
-  on the bottom bar, its settings in Options' Cheats (Matt, Dec 4; 249; under Cheats since 372): Player (casual, medium, skilled, strong: the generalist, 221; strong the default, 354; then expert, last
+  on the bottom bar, its settings in Settings' Cheats (Matt, Dec 4; 249; under Cheats since 372): Player (casual, medium, skilled, strong: the generalist, 221; strong the default, 354; then expert, last
   and never the default, on its stored strategies with no rollouts, 197; *default:* with no
   ideology, the Nationalist, every tier since 200), Ideology (none or an axis, the axis it commits to); more
   parameters may come. It plays live at the speed set, through the UI's action path, with

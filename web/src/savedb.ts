@@ -1,0 +1,170 @@
+// Where the Menu's saves are kept (396): the browser's IndexedDB, database `helium-hustle`.
+// The game in play stays in localStorage (`hh.save`, save.ts: it must be written as the page
+// closes, which only a synchronous store can do); named saves, autosaves and the two restart
+// points go here, since a late save runs to megabytes and localStorage holds about five in
+// all. Three stores: `meta` (a save's row, small, read whole for the list), `body` (its game,
+// as JSON text, read one at a time) and `kv` (the restart points of the game in play).
+// `memoryDb` is the same interface over maps, for the unit checks and a browser with no
+// IndexedDB (saves then last only until the page closes, and the Menu says so).
+
+/** A save's row in the Menu's list: all the list shows, without its game. */
+export interface SaveMeta {
+  id: string;
+  kind: 'named' | 'auto';
+  name: string;
+  /** Wall-clock ms it was written. */
+  at: number;
+  /** The rules revision and config it was written on. */
+  revision: number;
+  configHash: string;
+  /** Where its game stands, as the bottom bar reads ("Timeline 1 · 2125, day 354 · Run 5"). */
+  when: string;
+  /** Its body's length in characters. */
+  size: number;
+  /** Where its game stood (saves.ts `markOf`): two saves of one moment share it. */
+  mark: string;
+}
+
+export interface SaveDb {
+  /** False: nothing here outlives the page (`memoryDb` standing in for IndexedDB). */
+  readonly durable: boolean;
+  list(): Promise<SaveMeta[]>;
+  body(id: string): Promise<string | null>;
+  put(meta: SaveMeta, body: string): Promise<void>;
+  /** A row's name alone (Rename). */
+  rename(id: string, name: string): Promise<void>;
+  remove(ids: string[]): Promise<void>;
+  get(key: string): Promise<string | null>;
+  set(key: string, value: string | null): Promise<void>;
+  /** Everything gone: saves and keys. */
+  clear(): Promise<void>;
+  /** Everything replaced by `rows` and `keys`, in one step: all of it lands or none does
+   * (Import everything). */
+  replaceAll(rows: { meta: SaveMeta; body: string }[], keys: Record<string, string>): Promise<void>;
+}
+
+export function memoryDb(): SaveDb {
+  const meta = new Map<string, SaveMeta>();
+  const body = new Map<string, string>();
+  const kv = new Map<string, string>();
+  return {
+    durable: false,
+    list: async () => [...meta.values()].map((m) => ({ ...m })),
+    body: async (id) => body.get(id) ?? null,
+    put: async (m, b) => {
+      meta.set(m.id, { ...m });
+      body.set(m.id, b);
+    },
+    rename: async (id, name) => {
+      const m = meta.get(id);
+      if (m) meta.set(id, { ...m, name });
+    },
+    remove: async (ids) => {
+      for (const id of ids) {
+        meta.delete(id);
+        body.delete(id);
+      }
+    },
+    get: async (key) => kv.get(key) ?? null,
+    set: async (key, value) => {
+      if (value === null) kv.delete(key);
+      else kv.set(key, value);
+    },
+    clear: async () => {
+      meta.clear();
+      body.clear();
+      kv.clear();
+    },
+    replaceAll: async (rows, keys) => {
+      meta.clear();
+      body.clear();
+      kv.clear();
+      for (const r of rows) {
+        meta.set(r.meta.id, { ...r.meta });
+        body.set(r.meta.id, r.body);
+      }
+      for (const [k, v] of Object.entries(keys)) kv.set(k, v);
+    },
+  };
+}
+
+const DB_NAME = 'helium-hustle';
+const STORES = ['meta', 'body', 'kv'] as const;
+type StoreName = (typeof STORES)[number];
+
+function request<T>(r: IDBRequest<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+
+/** Resolves once the transaction has committed (what it wrote is on disk). */
+function done(t: IDBTransaction): Promise<void> {
+  return new Promise((resolve, reject) => {
+    t.oncomplete = () => resolve();
+    t.onerror = () => reject(t.error);
+    t.onabort = () => reject(t.error ?? new Error('the save store refused the write'));
+  });
+}
+
+/** The browser's IndexedDB store; rejects where the browser has none or blocks it. */
+export async function openIndexedDb(): Promise<SaveDb> {
+  if (typeof indexedDB === 'undefined') throw new Error('no IndexedDB');
+  const open = indexedDB.open(DB_NAME, 1);
+  open.onupgradeneeded = () => {
+    for (const s of STORES) if (!open.result.objectStoreNames.contains(s)) open.result.createObjectStore(s);
+  };
+  const db = await request(open);
+  // Another tab upgrading or wiping the database must not wait on this one.
+  db.onversionchange = () => db.close();
+  const tx = (stores: StoreName[], mode: IDBTransactionMode) => db.transaction(stores, mode);
+  return {
+    durable: true,
+    list: () => request(tx(['meta'], 'readonly').objectStore('meta').getAll() as IDBRequest<SaveMeta[]>),
+    body: async (id) => ((await request(tx(['body'], 'readonly').objectStore('body').get(id))) as string | undefined) ?? null,
+    put: (m, b) => {
+      const t = tx(['meta', 'body'], 'readwrite');
+      t.objectStore('meta').put(m, m.id);
+      t.objectStore('body').put(b, m.id);
+      return done(t);
+    },
+    rename: async (id, name) => {
+      const t = tx(['meta'], 'readwrite');
+      const s = t.objectStore('meta');
+      const m = (await request(s.get(id))) as SaveMeta | undefined;
+      if (m) s.put({ ...m, name }, id);
+      return done(t);
+    },
+    remove: (ids) => {
+      const t = tx(['meta', 'body'], 'readwrite');
+      for (const id of ids) {
+        t.objectStore('meta').delete(id);
+        t.objectStore('body').delete(id);
+      }
+      return done(t);
+    },
+    get: async (key) => ((await request(tx(['kv'], 'readonly').objectStore('kv').get(key))) as string | undefined) ?? null,
+    set: (key, value) => {
+      const t = tx(['kv'], 'readwrite');
+      if (value === null) t.objectStore('kv').delete(key);
+      else t.objectStore('kv').put(value, key);
+      return done(t);
+    },
+    clear: () => {
+      const t = tx([...STORES], 'readwrite');
+      for (const s of STORES) t.objectStore(s).clear();
+      return done(t);
+    },
+    replaceAll: (rows, keys) => {
+      const t = tx([...STORES], 'readwrite');
+      for (const s of STORES) t.objectStore(s).clear();
+      for (const r of rows) {
+        t.objectStore('meta').put(r.meta, r.meta.id);
+        t.objectStore('body').put(r.body, r.meta.id);
+      }
+      for (const [k, v] of Object.entries(keys)) t.objectStore('kv').put(v, k);
+      return done(t);
+    },
+  };
+}

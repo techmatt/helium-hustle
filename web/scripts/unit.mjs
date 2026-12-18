@@ -31,6 +31,33 @@ import { rowsFor } from '../src/ui/instructionRows.ts';
 import { offeredSpeed, speedsOffered } from '../src/speeds.ts';
 import { anyScenePages, beatPages, calendarYear, clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, scenePages, sideQuestPages, tellPages } from '../src/story.ts';
 import { act1Quests, content } from './content.mjs';
+import { memoryDb } from '../src/savedb.ts';
+import {
+  MAX_AUTOSAVES,
+  autosave,
+  backupGameReads,
+  clashes,
+  freeName,
+  importEverything,
+  initSaves,
+  load,
+  overwrite,
+  markOf,
+  mergeByName,
+  pointFits,
+  readBackupFile,
+  readLibrariesFile,
+  readSaveFile,
+  remove,
+  rename,
+  restart,
+  rolledOff,
+  saveAs,
+  saveOfPoint,
+  savesView,
+  sorted,
+  wipeEverything,
+} from '../src/saves.ts';
 import { blockLen, canAddElse, canIndent, clauseModulo, clauseValue, elseDepth, variableNamed, indentRow, indentText, insertLine, matchOrigins, moveLines, originsOf, otherUnit, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
 
 const cases = [
@@ -401,9 +428,9 @@ for (const e of act1) assert.ok(e.picture, `${e.beat ?? e.title} ${e.id} carries
   assert.deepEqual(ids([t('a', false)]), []);
   const nav = JSON.parse(readFileSync(new URL('../../content/nav.json', import.meta.url), 'utf8'));
   // Read row by row in two columns (Matt, 124): Buildings, Research / Commands, Programs /
-  // Launch Pads, Projects / ... / Achievements, Story / Stats, Options.
+  // Launch Pads, Projects / ... / Achievements, Story / Stats, Menu.
   const head = ['buildings', 'research', 'commands', 'programs', 'launch_pads', 'projects'];
-  const utility = ['achievements', 'story', 'stats', 'options'];
+  const utility = ['achievements', 'story', 'stats', 'menu'];
   assert.deepEqual(nav.slice(0, 6).map((n) => n.id), head, 'the play tiles lead in their order');
   assert.deepEqual(nav.slice(-4).map((n) => n.id), utility, 'the utility tiles are the last rows');
   const early = nav.map((n) => t(n.id, n.visible.type === 'always'));
@@ -908,6 +935,144 @@ edits += 4;
   assert.equal(sentenceTone({ items: [it(true), it(false)] }), 'mixed');
   assert.equal(sentenceTone({ items: [it(false, 'name'), it(false)] }), 'neg');
   edits += 4;
+}
+
+// 396: the Menu's saves (saves.ts): which restart point is the game's, the autosaves that
+// roll off, a libraries merge by name, the files' shapes, and the store's bookkeeping over
+// `memoryDb` (an autosave never replaces a named save).
+{
+  const now = { seed: '7', tick: 900, run: 3, ended: 1, timeline: true };
+  const p = { state: '{}', actions: 4, tick: 800, seed: '7', run: 3, ended: 1, timeline: true, revision: 1, configHash: 'c', when: '', seenPopups: [], seenScenes: [] };
+  assert.equal(pointFits(p, 'run', now), true);
+  assert.equal(pointFits({ ...p, run: 2 }, 'run', now), false, "another run's start");
+  assert.equal(pointFits({ ...p, run: 1 }, 'timeline', now), true, "the timeline's start is its first run's");
+  assert.equal(pointFits({ ...p, ended: 0 }, 'timeline', now), false, "another timeline's");
+  assert.equal(pointFits({ ...p, tick: 901 }, 'run', now), false, 'ahead of the game');
+  assert.equal(pointFits({ ...p, seed: '8' }, 'run', now), false);
+  assert.equal(pointFits({ ...p, timeline: false }, 'timeline', now), false, 'Act 1 point, Act 2 game');
+  assert.equal(pointFits(null, 'run', now), false);
+  const meta = (id, kind, at, name = id) => ({ id, kind, name, at, revision: 1, configHash: 'c', when: '', size: 1, mark: id });
+  const list = [meta('n1', 'named', 1, 'b'), ...[5, 9, 2, 7, 3, 8, 4].map((at) => meta(`a${at}`, 'auto', at)), meta('n2', 'named', 2, 'a')];
+  assert.deepEqual(rolledOff(list, 5).sort(), ['a2', 'a3'], 'the oldest autosaves, never a named save');
+  assert.deepEqual(rolledOff(list.slice(0, 4), 5), []);
+  assert.deepEqual(sorted(list, 'named').map((m) => m.name), ['a', 'b']);
+  assert.deepEqual(sorted(list, 'auto').map((m) => m.at), [9, 8, 7, 5, 4, 3, 2]);
+  assert.equal(freeName('A', ['B']), 'A');
+  assert.equal(freeName('A', ['A', 'A (2)']), 'A (3)');
+  const have = [{ name: 'x', v: 1 }, { name: 'y', v: 1 }];
+  const inc = [{ name: 'y', v: 2 }, { name: 'z', v: 2 }, { name: 'z', v: 3 }];
+  assert.deepEqual(clashes(have, inc), ['y']);
+  assert.deepEqual(mergeByName(have, inc, false), [{ name: 'x', v: 1 }, { name: 'y', v: 1 }, { name: 'z', v: 3 }], 'skip: held names stay, new ones join');
+  assert.deepEqual(mergeByName(have, inc, true), [{ name: 'x', v: 1 }, { name: 'y', v: 2 }, { name: 'z', v: 3 }], 'overwrite: in place');
+  assert.throws(() => readLibrariesFile('nope'), /does not read as JSON/);
+  assert.throws(() => readLibrariesFile('{"format":"hh-save/1"}'), /not a libraries file \(it says "hh-save\/1"\)/);
+  const lib = readLibrariesFile(JSON.stringify({ format: 'hh-libraries/1', rules_revision: 3, programs: [{ name: 'p', entries: [] }, { entries: [] }], talents: [{ name: 't', setup: {} }, 5] }));
+  assert.deepEqual([lib.programs.length, lib.talents.length, lib.rules_revision], [1, 1, 3], 'rows that are no program or setup are dropped');
+  const save = { revision: 1, configHash: 'c', state: '{"tick":5}', seed: '7', scenario: null, actions: [{ tick: 1 }, { tick: 2 }, { tick: 3 }], speed: 3 };
+  assert.throws(() => readSaveFile(JSON.stringify({ format: 'hh-save/1', meta: meta('n', 'named', 1), body: {} })), /holds no game/);
+  const sf = readSaveFile(JSON.stringify({ format: 'hh-save/1', meta: meta('n', 'named', 1), body: { save, points: { run: p, timeline: 'junk' } } }));
+  assert.deepEqual([sf.body.points.run.tick, sf.body.points.timeline], [800, null], 'a point that is none reads as missing');
+  assert.throws(() => readBackupFile(JSON.stringify({ format: 'hh-backup/1' })), /holds no game/);
+  const bf = readBackupFile(JSON.stringify({ format: 'hh-backup/1', at: 4, game: { save }, saves: [{ meta: meta('n', 'named', 1), body: { save } }, { meta: 1 }], libraries: { programs: [1] }, settings: { 'hh.theme': 'dark', bad: 3 } }));
+  assert.deepEqual([bf.saves.length, bf.libraries.programs.length, bf.libraries.talents.length, bf.settings], [1, 1, 0, { 'hh.theme': 'dark' }]);
+  const back = saveOfPoint({ ...p, actions: 2 }, { ...save, resumeSpeed: 10 });
+  assert.deepEqual([back.actions.length, back.speed, back.state, back.resumeSpeed, back.record], [2, 0, '{}', 10, null], "a point loads paused with its game's first actions");
+  assert.equal(markOf(save, 'f1'), markOf({ ...save }, 'f1'));
+  assert.notEqual(markOf(save, 'f1'), markOf(save, 'f2'), 'another state at the same tick is another moment');
+  assert.throws(() => readSaveFile(JSON.stringify({ format: 'hh-save/1', meta: { ...meta('n', 'named', 1), id: undefined }, body: { save } })), /holds no game/, 'a row with no id');
+  edits += 31;
+
+  // The store's bookkeeping over memoryDb, a stand-in host for the game in play.
+  let tick = 5;
+  const notices = [];
+  const left = [];
+  const host = {
+    snapshot: () => ({ ...save, state: `{"tick":${tick}}` }),
+    fingerprint: (st) => `f${JSON.parse(st).tick ?? 'p'}`,
+    when: (st) => `day ${JSON.parse(st).tick ?? 0}`,
+    points: () => ({ run: p, timeline: null }),
+    blocked: () => null,
+    unreadable: (sv) => (sv.revision === 99 ? 'too old' : null),
+    settle: () => {},
+    resume: () => {},
+    leave: (sv, why) => (left.push({ sv, why }), true),
+    reload: (why) => left.push({ reload: why }),
+    libraries: () => ({ programs: [], talents: [] }),
+    settings: () => ({}),
+    restore: () => {},
+    wipe: () => left.push('wiped'),
+    revision: () => 1,
+    notice: (t) => notices.push(t),
+    emit: () => {},
+    download: () => {},
+  };
+  const db = memoryDb();
+  const stored = await initSaves(host, async () => db);
+  assert.deepEqual(stored, { run: null, timeline: null });
+  const idA = await saveAs(' A ');
+  assert.equal(savesView.list.length, 1);
+  assert.equal(savesView.list[0].name, 'A');
+  tick = 6;
+  assert.equal(await saveAs('A'), idA, 'a save under a held name replaces it in place');
+  assert.equal(savesView.list.length, 1);
+  await autosave();
+  assert.equal(savesView.list.length, 1, 'the newest save holds this very moment: no autosave');
+  for (tick = 7; tick < 15; tick++) await autosave();
+  assert.equal(sorted(savesView.list, 'auto').length, MAX_AUTOSAVES);
+  assert.equal(sorted(savesView.list, 'named').length, 1, 'autosaves roll off, never a named save');
+  await rename(idA, 'B');
+  assert.equal(savesView.list.find((m) => m.id === idA).name, 'B');
+  // Overwrite writes the row it was pressed on, and a rename can't make two of one name.
+  tick = 15;
+  const idC = await saveAs('C');
+  await rename(idC, 'B');
+  assert.equal(savesView.list.find((m) => m.id === idC).name, 'C', 'a held name is refused');
+  assert.match(notices.at(-1), /already named "B"/);
+  tick = 16;
+  assert.equal(await overwrite(idC), idC);
+  assert.deepEqual([savesView.list.find((m) => m.id === idC).when, savesView.list.find((m) => m.id === idA).when], ['day 16', 'day 6']);
+  await remove(idC);
+  // A load: the game in play is autosaved, the loaded game's points written, the page left paused.
+  tick = 20;
+  await load(idA);
+  assert.equal(left.length, 1);
+  assert.deepEqual([left[0].sv.speed, JSON.parse(left[0].sv.state).tick, left[0].sv.careerId], [0, 6, undefined]);
+  assert.equal(sorted(savesView.list, 'auto')[0].when, 'day 20', 'the game in play, kept before the load');
+  assert.equal(JSON.parse(await db.get('points')).run.tick, 800, "the loaded save's own points");
+  // A restart point loads through the same door.
+  await restart('timeline');
+  assert.equal(left.length, 1);
+  assert.match(notices.at(-1), /did not keep this timeline's first day/);
+  await restart('run');
+  assert.deepEqual([left.length, left[1].sv.state, left[1].sv.speed], [2, '{}', 0]);
+  // One the engine can't read is refused, and nothing is left.
+  await db.put({ ...savesView.list.find((m) => m.id === idA), id: 'old', name: 'old', revision: 99 }, JSON.stringify({ save: { ...save, revision: 99 }, points: { run: null, timeline: null } }));
+  await initSaves(host, async () => db);
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(savesView.unreadable.get('old'), 'too old', 'marked older version');
+  await load('old');
+  assert.equal(left.length, 2);
+  assert.match(notices.at(-1), /older version this build cannot read/);
+  // Import everything: the backup's rows and points replace the store's in one step, the
+  // game in play joins the autosaves, and the page leaves for the backup's game, paused.
+  const backup = readBackupFile(JSON.stringify({ format: 'hh-backup/1', at: 1, game: { save: { ...save, state: '{"tick":77}' }, points: { run: { ...p, tick: 70 }, timeline: null } }, saves: [{ meta: meta('bk', 'named', 1, 'kept'), body: { save } }], libraries: {}, settings: {} }));
+  assert.equal(backupGameReads(backup), true);
+  tick = 30;
+  await importEverything(backup);
+  assert.deepEqual(savesView.list.length && (await db.list()).map((m) => m.name).sort(), ['Autosave', 'kept']);
+  assert.equal((await db.list()).find((m) => m.kind === 'auto').when, 'day 30', 'the game in play, kept');
+  assert.deepEqual([JSON.parse(left.at(-1).sv.state).tick, left.at(-1).sv.speed, JSON.parse(await db.get('points')).run.tick], [77, 0, 70]);
+  // One whose game this build can't read restores the rest and keeps the game in play.
+  const oldBackup = { ...backup, game: { save: { ...save, revision: 99 }, points: { run: null, timeline: null } } };
+  assert.equal(backupGameReads(oldBackup), false);
+  await importEverything(oldBackup);
+  assert.deepEqual([left.at(-1), (await db.list()).map((m) => m.name), JSON.parse(await db.get('points')).run.tick], [{ reload: 'a backup restored' }, ['kept'], 800]);
+  await initSaves(host, async () => db);
+  await remove('bk');
+  assert.equal(savesView.list.some((m) => m.id === 'bk'), false);
+  await wipeEverything();
+  assert.deepEqual([left.at(-1), (await db.list()).length, await db.get('points')], ['wiped', 0, null]);
+  edits += 31;
 }
 
 console.log(`unit ok (${cases.length + 4 + edits + act1.length} checks)`);

@@ -21,6 +21,7 @@ import {
   type InstructionGroup,
   type LastRun,
   type LinesRun,
+  type Loadout,
   type EndSummary,
   type ParsedText,
   type ProjectDoneView,
@@ -33,7 +34,7 @@ import {
   type View,
   type WaveFight,
 } from './engine';
-import { fillRate } from './format';
+import { calendarDateText, dateText, fillRate } from './format';
 import {
   abortAutopilot,
   autoplayLeft,
@@ -50,7 +51,24 @@ import {
 } from './autoplay';
 import * as playlog from './playlog';
 import { advance, logRecord, observe, openLog, recorderJson, startRecorder, type LogGame } from './record';
-import { downloadText, dropOldestCheckpoint, loadSave, SAVE_KEY, setAside, storageGet, storageSet, writeSave, type Checkpoint, type CheckpointRef, type Save } from './save';
+import { downloadText, dropOldestCheckpoint, loadSave, SAVE_KEY, setAside, storageGet, storageKeys, storageRemove, storageSet, writeSave, type Checkpoint, type CheckpointRef, type Save } from './save';
+import { openIndexedDb } from './savedb';
+import {
+  AUTOSAVE_MS,
+  LIBRARIES_FORMAT,
+  NO_POINTS,
+  autosave,
+  clashes,
+  initSaves,
+  keepPoints,
+  leaveTo,
+  mergeByName,
+  pointFits,
+  type LibrariesFile,
+  type Point,
+  type Points,
+  type Standing,
+} from './saves';
 import { checkpointsRead, fetchCheckpoint, loadIndex, savedCheckpoints, type SavedCheckpoint } from './checkpoints';
 import { anyScenePages, beatPages, clearTold, eventPages, newTold, projectKey, projectPages, runTag, replayPages, sideQuestPages, tellPages, type StoryPage } from './story';
 /** wasm's `advance_run` takes a u32 tick count; larger catch-ups go in chunks. */
@@ -62,14 +80,14 @@ const SAVE_EVERY_MS = 1000;
 const CHEATS_KEY = 'hh.cheats';
 /** Cheats' "All speeds" (216): on unless switched off. */
 const FAST_CHEAT_KEY = 'hh.cheats.fast';
-/** Options' "Hide popups for events you've already seen" ('0': off; on by default). */
+/** Settings' "Hide popups for events you've already seen" ('0': off; on by default). */
 const HIDE_SEEN_POPUPS_KEY = 'hh-hide-seen-popups';
 /** The program library kept outside the save (344): the engine's `library`, as JSON. */
 const LIBRARY_KEY = 'hh.library';
 /** (360) The Talents library's copy, kept as the program library's. */
 const TALENTS_KEY = 'hh.talents';
 
-/** Options' skip switches: things to skip while developing (Matt, 199), not meant for the
+/** Settings' skip switches: things to skip while developing (Matt, 199), not meant for the
  * final game. One row a switch (its id, its label, its hover, its default); it is remembered
  * per browser under `hh-skip-<id>` and read with `store.skips[id]`. Adding one: a row here
  * and the place that reads it. */
@@ -135,9 +153,9 @@ export interface Store {
   /** The popup's pages still to read (a main-story transition, a side quest's completion,
    * a one-off event), the open one first (the clock is paused while any are left). */
   storyPages: StoryPage[];
-  /** "Hide popups for events you've already seen" (Options' checkbox; per browser). */
+  /** "Hide popups for events you've already seen" (Settings' checkbox; per browser). */
   hideSeenPopups: boolean;
-  /** Options' skip switches (`DEV_SKIPS`; per browser). */
+  /** Settings' skip switches (`DEV_SKIPS`; per browser). */
   skips: Record<DevSkip, boolean>;
   cheatsEnabled: boolean;
   /** Cheats' "All speeds" (Matt, 216): 50x and 200x without Accelerated Scheduling while
@@ -160,6 +178,8 @@ let sessionOpen = false;
 /** Another tab took this career over: this page stops playing, saving and logging. */
 let stoodDown = false;
 let lastSave = 0;
+/** When the Menu's last rolling autosave was asked for (`save`). */
+let lastAutosave = performance.now();
 let saveFailed = false;
 let configHash = '';
 /** The speed the story modal's last page resumes. */
@@ -483,14 +503,14 @@ export function showSideQuest(q: SideQuestView): void {
   showPages(sideQuestPages(q));
 }
 
-/** Options' "Hide popups for events you've already seen" (remembered per browser). */
+/** Settings' "Hide popups for events you've already seen" (remembered per browser). */
 export function setHideSeenPopups(on: boolean): void {
   store.hideSeenPopups = on;
   storageSet(HIDE_SEEN_POPUPS_KEY, on ? '1' : '0');
   emit();
 }
 
-/** Options' skip switches (remembered per browser). */
+/** Settings' skip switches (remembered per browser). */
 export function setDevSkip(id: DevSkip, on: boolean): void {
   store.skips = { ...store.skips, [id]: on };
   storageSet(skipKey(id), on ? '1' : '0');
@@ -778,7 +798,98 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     if (store.storyPages.length > 0) speedBeforeStory = 1;
     else setSpeed(1);
   }
+  // 396: a new run replaces the run's restart point; a new timeline (a fall, or Act 2
+  // opening timeline 1) replaces both. After the story is told, so what it showed is seen.
+  // Told from the run last seen in this game, not from the view before: the autopilot's
+  // redraws are resets too, and the runs it plays must not leave an older run's point.
+  const timeline = timelineKey(v);
+  const run = `${timeline}:${v.run}`;
+  if (seenRun !== null && !stoodDown) {
+    if (timeline !== seenTimeline) capturePoints(true);
+    else if (run !== seenRun) capturePoints(false);
+  }
+  seenTimeline = timeline;
+  seenRun = run;
   emit();
+}
+
+// ---- restart points (396) ----------------------------------------------------------------
+// The game keeps exactly two automatic points (Matt, Dec 18): the first day of the current
+// run and of the current timeline, each a state the engine wrote, loaded by the Menu's
+// "Restart this run" and "Restart this timeline" (saves.ts `restart`), free. A new run
+// replaces the run's point; a new timeline replaces both; nothing older is kept. A game
+// loaded partway through a run that brought no points (a debug checkpoint, a save from
+// before 396) has none until its next run starts.
+
+let points: Points = NO_POINTS;
+/** The run and timeline of the game in hand as `refresh` last saw them (null: a game just
+ * put in hand, whose points `newGame` or `start` sets). */
+let seenRun: string | null = null;
+let seenTimeline: string | null = null;
+
+/** The restart points of the game in play (the Menu's Saves tab reads them). */
+export function restartPoints(): Points {
+  return points;
+}
+
+/** Which timeline a view is in: the timelines ended before it, and whether one is open
+ * (none through Act 1; Act 2 opens timeline 1). */
+function timelineKey(v: Pick<View, 'saga'>): string {
+  return `${v.saga.ended}:${v.saga.timeline ? 1 : 0}`;
+}
+
+/** Where the game in play stands (`pointFits`). */
+function standing(): Standing {
+  const g = head();
+  return { seed: game.seed, tick: g.tick, run: g.career.run_number, ended: g.saga?.ended ?? 0, timeline: !!g.saga?.timeline };
+}
+
+/** The game in hand as a restart point, if it stands on a run's first day. */
+function pointNow(): Point | null {
+  const g = head();
+  if (g.run.day !== 0) return null;
+  const at = standing();
+  return {
+    state: game.state,
+    actions: game.actions.length,
+    tick: at.tick,
+    seed: at.seed,
+    run: at.run,
+    ended: at.ended,
+    timeline: at.timeline,
+    revision: engine.rulesRevision(),
+    configHash,
+    when: whenText(engine.view(game.state)),
+    seenPopups: [...told.seenPopups],
+    seenScenes: [...told.scenes],
+  };
+}
+
+/** A run just started: its point replaces the run's, and (`both`) the timeline's. Not on a
+ * run's first day (the autopilot played on past it before a redraw): no point for it, and
+ * the older run's is dropped. */
+function capturePoints(both: boolean): void {
+  const p = pointNow();
+  points = { run: p, timeline: both ? p : points.timeline };
+  keepPoints(points);
+}
+
+/** A game loaded with a point missing (a debug checkpoint, a save from before 396): the
+ * points its own state gives. A run's first day is that run's point; it is the timeline's
+ * too when it is the timeline's first run (run 1 of a later timeline; Act 2's first run,
+ * the career's second since Act 1 is one run, 288; or a new game's first day). */
+function pointsOfState(): Points {
+  const p = pointNow();
+  if (!p) return NO_POINTS;
+  const first = p.tick === 0 || (p.timeline && p.run === (p.ended > 0 ? 1 : 2));
+  return { run: p, timeline: first ? p : null };
+}
+
+/** Where a game stands, as a save's row reads: the bottom bar's line. */
+function whenText(v: View): string {
+  const t = v.saga.timeline;
+  if (!v.saga.revealed || !t) return `${dateText(v.day, v.days_per_year)} · Run ${v.run}`;
+  return `Timeline ${t.number} · ${calendarDateText(t.day, v.saga.start_year, v.saga.days_per_year)} · Run ${v.run}`;
 }
 
 // ---- `if` history (the text editor's "fired k/10") --------------------------------------
@@ -935,6 +1046,12 @@ function save(): void {
   // that fails again says it again): the game is no longer being kept.
   if (failed && (!saveFailed || store.notice === null)) store.notice = `Autosave failed (${failed}): progress since is not kept in this browser.`;
   saveFailed = failed !== null;
+  // 396: the Menu's rolling autosaves, one every while the game is played (never while the
+  // autopilot plays a career to a quest: its game is not the player's yet).
+  if (sessionOpen && lastSave - lastAutosave > AUTOSAVE_MS && !pilotBusy()) {
+    lastAutosave = lastSave;
+    void autosave();
+  }
 }
 
 /** The game in hand as a save (the autosave's, and a checkpoint's). */
@@ -1045,8 +1162,11 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
   if (game) {
     checkpoint();
     playlog.log('career_end', { reason: why });
+    // 396: the game a new one replaces stays in the Menu's autosaves.
+    if (sessionOpen && !stoodDown) void autosave();
   }
   game = { state, seed, scenario, actions: [], careerId: '' };
+  seenRun = null;
   startedFrom = null;
   gameEpoch++;
   // The `if` history was the old game's.
@@ -1067,6 +1187,8 @@ export function newGame(seed: string, scenario: Scenario | null, why = 'new game
   clearTold(told);
   save();
   refresh(true, 'intro');
+  // 396: a new game's first day is its run's and its timeline's restart point.
+  capturePoints(true);
   // 50x and 200x wait for Accelerated Scheduling: a new game (a debug scenario has no
   // intro to hold the clock) started at one without it plays at 10x (165: it ran on at
   // 200x with no speed button lit).
@@ -1459,11 +1581,10 @@ export function loadCheckpoint(c: Checkpoint): void {
   if (!checkpointLoads(c)) {
     return setNotice(`Checkpoint "${c.name}" is from another rules revision or config: it can't load.`);
   }
+  // The autopilot gives way to a checkpoint's load, as before 396.
   stopAutoplay(false);
   abortAutopilot();
-  clock.wake();
-  checkpoint();
-  reloadTo({ ...c.save, careerId: undefined, record: null, speed: 0, page: playlog.pageId }, c.name);
+  void leaveTo({ save: c.save, points: NO_POINTS }, `checkpoint "${c.name}"`);
 }
 
 /** A saved debug checkpoint is stale: made on another rules revision or config. */
@@ -1494,26 +1615,24 @@ export function loadSavedCheckpoint(c: SavedCheckpoint): void {
       } catch (e) {
         return setNotice(`Checkpoint "${c.name}" (rules revision ${f.rules_revision}) does not load on this build: ${e}. Regenerate: hh-sim checkpoints make.`);
       }
-      stopAutoplay(false);
-      abortAutopilot();
-      clock.wake();
-      checkpoint();
-      reloadTo(
+      void leaveTo(
         {
-          revision: engine.rulesRevision(),
-          configHash,
-          state: f.state,
-          seed: f.seed,
-          scenario: null,
-          actions: f.actions,
-          speed: 0,
-          seenScenes: allScenes().filter((s) => s.act != null && s.act <= act).map((s) => s.id),
-          record: null,
-          page: playlog.pageId,
-          humanFrom: f.tick,
-          checkpoint: { id: f.id, name: f.name, rules_revision: f.rules_revision, config_hash: f.config_hash, tick: f.tick },
+          save: {
+            revision: engine.rulesRevision(),
+            configHash,
+            state: f.state,
+            seed: f.seed,
+            scenario: null,
+            actions: f.actions,
+            speed: 0,
+            seenScenes: allScenes().filter((s) => s.act != null && s.act <= act).map((s) => s.id),
+            record: null,
+            humanFrom: f.tick,
+            checkpoint: { id: f.id, name: f.name, rules_revision: f.rules_revision, config_hash: f.config_hash, tick: f.tick },
+          },
+          points: NO_POINTS,
         },
-        f.name,
+        `checkpoint "${f.name}"`,
       );
     },
     (e) => setNotice(`Checkpoint "${c.name}" could not be read (${e}).`),
@@ -1521,17 +1640,27 @@ export function loadSavedCheckpoint(c: SavedCheckpoint): void {
 }
 
 /** Writes `loaded` as the save and reloads the page to it (the career in play, already
- * settled and checkpointed, closes its log). */
-function reloadTo(loaded: Save, name: string): void {
+ * settled and checkpointed, closes its log); false, and the reason said, if storage would
+ * not take it. Every load goes through saves.ts `leaveTo`, which calls this last. */
+function reloadTo(loaded: Save, name: string): boolean {
   // No career id: the load opens a new log for it; paused, as a load after a jump. Storage
   // full: the oldest checkpoints go first, as for the autosave (the one loading is in hand).
+  loaded = { ...loaded, page: playlog.pageId };
   let failed = writeSave(loaded);
   while (failed && dropOldestCheckpoint()) failed = writeSave(loaded);
   // The career in play goes on (165: its log was closed before a failed write).
-  if (failed) return setNotice(`Checkpoint load failed (${failed}).`);
-  playlog.log('career_end', { reason: `checkpoint loaded: ${name}` });
-  playlog.log('session_end', { reason: 'checkpoint loaded' });
-  // This page writes nothing more over it.
+  if (failed) {
+    setNotice(`Loading ${name} failed (${failed}).`);
+    return false;
+  }
+  playlog.log('career_end', { reason: `loaded: ${name}` });
+  playlog.log('session_end', { reason: 'loaded' });
+  leavePage();
+  return true;
+}
+
+/** This page writes nothing more over the save, closes its log and reloads. */
+function leavePage(): void {
   stoodDown = true;
   clock.stop();
   playlog.flushOnLeave();
@@ -1569,6 +1698,177 @@ export function checkReplay(): void {
 
 export function fingerprint(): string {
   return engine.fingerprint(game.state);
+}
+
+// ---- the Menu's saves and files (396) -----------------------------------------------------
+// saves.ts holds the saves; here is what it needs of the game in play (`savesHost`), and the
+// libraries' files. The libraries are the player's, not a save's (Matt, Dec 18): the engine
+// holds them in the career's state, where a program's `load` line reads them, and the copy
+// in browser storage (`LIBRARY_KEY`, `TALENTS_KEY`) is laid over every game as it loads
+// (`refresh`), so no load, restart or new game changes them.
+
+/** Storage keys that are no setting: the game, its debug copies, the libraries. */
+const NOT_SETTINGS = new Set([
+  SAVE_KEY,
+  'hh.save.aside',
+  'hh.checkpoints',
+  'hh.pilotMet',
+  LIBRARY_KEY,
+  TALENTS_KEY,
+  `${LIBRARY_KEY}.refused`,
+  `${TALENTS_KEY}.refused`,
+]);
+
+/** Why this build's engine can't read `save` (another revision's, tried as it is on this
+ * build's config, 290), or null. No conversion: one that doesn't read can't be loaded. */
+function saveUnreadable(save: Save): string | null {
+  try {
+    const older = save.revision !== engine.rulesRevision() || save.configHash !== configHash;
+    engine.view(older ? engine.rebaseConfig(save.state, baselineConfig) : save.state);
+    return null;
+  } catch (e) {
+    return `rules revision ${save.revision}: ${e}`;
+  }
+}
+
+const savesHost = {
+  snapshot: (settle: boolean): Save => {
+    if (settle && !stoodDown) clock.wake();
+    return currentSave();
+  },
+  fingerprint: (state: string): string => engine.fingerprint(state),
+  when: (state: string): string => whenText(engine.view(state)),
+  points: (): Points => points,
+  blocked: (): string | null => (stoodDown ? ANOTHER_TAB : pilotRunning() ? 'The autopilot is playing: Stop it first.' : null),
+  unreadable: saveUnreadable,
+  settle: (): void => {
+    stopAutoplay(false);
+    abortAutopilot();
+    clock.wake();
+    checkpoint();
+    save();
+    clock.stop();
+  },
+  resume: (): void => {
+    clock.start();
+  },
+  leave: reloadTo,
+  reload: (why: string): void => {
+    // The same career goes on after the reload: its log is not closed.
+    writeSave({ ...currentSave(), speed: 0 });
+    playlog.log('session_end', { reason: why });
+    leavePage();
+  },
+  libraries: () => ({ programs: store.view.library, talents: store.view.talents }),
+  settings: (): Record<string, string> => {
+    const out: Record<string, string> = {};
+    for (const k of storageKeys()) {
+      const v = NOT_SETTINGS.has(k) ? null : storageGet(k);
+      if (v !== null) out[k] = v;
+    }
+    return out;
+  },
+  restore: (settings: Record<string, string>, libraries: { programs: unknown[]; talents: unknown[] }): void => {
+    for (const k of storageKeys()) if (!NOT_SETTINGS.has(k)) storageRemove(k);
+    for (const [k, v] of Object.entries(settings)) if (k.startsWith('hh') && !NOT_SETTINGS.has(k)) storageSet(k, v);
+    storageSet(LIBRARY_KEY, JSON.stringify(libraries.programs));
+    storageSet(TALENTS_KEY, JSON.stringify(libraries.talents));
+  },
+  wipe: (): void => {
+    playlog.log('career_end', { reason: 'wiped' });
+    playlog.log('session_end', { reason: 'wiped' });
+    // This page writes nothing more: the reload finds a first visit.
+    stoodDown = true;
+    for (const k of storageKeys()) storageRemove(k);
+    leavePage();
+  },
+  revision: (): number => engine.rulesRevision(),
+  notice: setNotice,
+  emit,
+  download: downloadText,
+};
+
+/** Export libraries: every saved program and talent setup in one file (programs name
+ * talent setups and each other, so they travel together). */
+export function exportLibraries(): void {
+  const file: LibrariesFile = { format: LIBRARIES_FORMAT, rules_revision: engine.rulesRevision(), programs: store.view.library, talents: store.view.talents };
+  downloadText(JSON.stringify(file), `helium-hustle-libraries-${new Date().toISOString().slice(0, 10)}.json`);
+}
+
+/** The names a libraries file shares with the libraries (Import asks once for the lot). */
+export function libraryClashes(f: LibrariesFile): { programs: string[]; talents: string[] } {
+  return { programs: clashes(store.view.library, f.programs), talents: clashes(store.view.talents, f.talents) };
+}
+
+/** Whether the engine takes `action` on the game in hand (tried on a copy, nothing kept). */
+function engineTakes(action: Action): boolean {
+  try {
+    engine.apply(game.state, action);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The most of an unread line's JSON kept as its `unparsed` text (the engine caps a line's
+ * text; `loads` below checks the result against the engine itself). */
+const UNREAD_TEXT_MAX = 120;
+
+/** A file's program as the engine reads it: a line it no longer knows is kept as an
+ * `unparsed` line holding the start of its JSON (the editor marks it as any bad line);
+ * null for a program it refuses even so (its name). A program mended so is tried as the
+ * Library's Load would load it: if its blocks no longer stand (a block's own line was the
+ * unread one), its lines are kept unindented instead. */
+function readableProgram(p: LibrariesFile['programs'][number]): Loadout | null {
+  const takes = (x: unknown) => engineTakes({ type: 'import_library', library: [x] } as Action);
+  if (takes(p)) return p as Loadout;
+  const entries = p.entries.map((e) => {
+    if (takes({ name: 'x', entries: [e] })) return e as Record<string, unknown>;
+    const depth = Number((e as { depth?: unknown } | null)?.depth) || 0;
+    return { op: 'unparsed', text: JSON.stringify(e).slice(0, UNREAD_TEXT_MAX), ...(depth > 0 ? { depth } : {}) } as Record<string, unknown>;
+  });
+  const fixed = { ...p, entries };
+  if (!takes(fixed)) return null;
+  const loads = (x: unknown): boolean => {
+    try {
+      engine.apply(engine.apply(game.state, { type: 'import_library', library: [x] } as Action), { type: 'load_loadout', loadout: 0, program: 0 });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  if (loads(fixed)) return fixed as Loadout;
+  const flat = { ...p, entries: entries.map(({ depth: _, ...e }) => e) };
+  return (loads(flat) ? flat : fixed) as Loadout;
+}
+
+/** Import libraries: the file's programs and talent setups merged into the libraries by
+ * name. A new name is added; a name already held is replaced (`overwrite`) or left. Says
+ * what it did in the notice line. */
+export function importLibraries(f: LibrariesFile, overwrite: boolean): void {
+  if (stoodDown) return setNotice(ANOTHER_TAB);
+  const why = heldBy();
+  if (why || pilotBusy()) return setNotice(`Import libraries: close the ${why ?? 'autopilot'} first.`);
+  const programs = f.programs.map(readableProgram);
+  const talents = f.talents.filter((t) => engineTakes({ type: 'import_talents', talents: [t] } as Action));
+  const readPrograms = programs.filter((p): p is Loadout => p !== null);
+  const before = store.view;
+  const held = libraryClashes({ ...f, programs: readPrograms, talents });
+  const refused = f.programs.length - readPrograms.length + (f.talents.length - talents.length);
+  // Talent setups first: a program's `load talents` line names one.
+  const ok =
+    act({ type: 'import_talents', talents: mergeByName(before.talents, talents, overwrite) } as Action) &&
+    act({ type: 'import_library', library: mergeByName(before.library, readPrograms, overwrite) });
+  if (!ok) return;
+  const count = (n: number, what: string) => `${n} ${what}${n === 1 ? '' : 's'}`;
+  const clashed = held.programs.length + held.talents.length;
+  const added = new Set(readPrograms.map((p) => p.name)).size + new Set(talents.map((t) => t.name)).size - clashed;
+  setNotice(
+    `Libraries imported: ${count(added, 'new entry').replace('entrys', 'entries')} added` +
+      (clashed > 0 ? `, ${clashed} already held ${overwrite ? 'overwritten' : 'skipped'}` : '') +
+      (refused > 0 ? `, ${refused} this build could not read left out` : '') +
+      '.',
+  );
 }
 
 // ---- tabs and start --------------------------------------------------------------------
@@ -1697,7 +1997,7 @@ export function start(): void {
         store.backdrop = null;
       }
     } catch (e) {
-      // 290: never deleted: set aside to study (Options lists and exports it).
+      // 290: never deleted: set aside to study (Settings' Developer section lists and exports it).
       const raw = storageGet(SAVE_KEY) ?? JSON.stringify(loaded.save);
       const kept = setAside(raw, `${loaded.older ?? 'this build'}: ${e}`);
       // Storage too full to set it aside: it goes to a downloaded file instead.
@@ -1705,7 +2005,7 @@ export function start(): void {
       // `offline`: written at a later visit, so it has no place in the career's time.
       if (loaded.save.careerId) playlog.log('career_end', { reason: `save unreadable: ${e}`, offline: true }, loaded.save.careerId);
       newGame(firstSeed(), null, 'save unreadable');
-      const where = kept ? 'set aside (Options)' : 'downloaded as a file (storage is full)';
+      const where = kept ? 'set aside (Menu, Settings)' : 'downloaded as a file (storage is full)';
       setNotice(`The saved game${loaded.older ? `, from ${loaded.older},` : ''} could not be loaded, so it was ${where} and a new game started.`);
       how = 'save unreadable';
     }
@@ -1719,7 +2019,20 @@ export function start(): void {
   playlog.log('session_start', sessionFields(how));
   checkpoint();
   sessionOpen = true;
-  // The saved debug checkpoints this build ships: Options' Cheats lists them once read.
+  // 396: the Menu's saves and the restart points. The stored points are the game's if they
+  // fit it; a missing one is read off the state the page loaded (`pointsOfState`), unless a
+  // run has started since.
+  const loadedPoints = pointsOfState();
+  void initSaves(savesHost, openIndexedDb).then((stored) => {
+    if (stoodDown) return;
+    const at = standing();
+    const pick = (which: keyof Points): Point | null =>
+      points[which] ?? (pointFits(stored[which], which, at) ? stored[which] : pointFits(loadedPoints[which], which, at) ? loadedPoints[which] : null);
+    points = { run: pick('run'), timeline: pick('timeline') };
+    keepPoints(points);
+    emit();
+  });
+  // The saved debug checkpoints this build ships: Settings' Cheats lists them once read.
   void loadIndex().then(emit);
   // Claims the career: a tab already playing it stands down (below, in that tab).
   save();

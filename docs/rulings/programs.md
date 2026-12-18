@@ -117,8 +117,8 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   gated). The price takes the Archives' discounts like any research (ideology ranks no longer
   touch research prices, [rules/research.md](../rules/research.md)).
 - **Program loadouts (2026-11-20).** Each program has save / load buttons (Matt, Dec 12; 344:
-  in the Programs view's Library panel, the right column an Editor link; the library also kept
-  in browser storage, across new games and loads, for now: [ui/programs.md](../ui/programs.md)).
+  in the Programs view's Library panel, the right column an Editor link; the library is the
+  player's, not a save's, since 396: [ui/programs.md](../ui/programs.md), [ui-options.md](ui-options.md)).
   A saved program goes into a library that persists across retirements (career state), so a player keeps
   programs for different stages and loads one into any program tab. Programs still empty on
   retirement; loading is how they come back. **No cap (Matt, Dec 14; 360):** programs (and

@@ -1,10 +1,10 @@
 # Cheats
 
 Split from [README.md](README.md) (256). Debug actions, none of them a rule a player meets;
-the UI offers them only while Cheats are on (Options).
+the UI offers them only while Cheats are on (the Menu's Settings).
 
 The cheats are actions (`Action::Cheat`, `cheat.rs`), so a cheated game replays exactly
-(Options' Cheats offers Set current quest and the checkpoints; the
+(Settings' Cheats offers Set current quest, the Menu's Saves the checkpoint starts; the
 Retirement page's Test modes box, Sandbox; the rest, the cheat building included since 337, are for tests and the browser scripts,
 web/README.md): **grant** adds to a resource up to its cap (not processors or boredom),
 **set boredom** sets it up to its cap (at the cap the run retires on the next tick; Act 1

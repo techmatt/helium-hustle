@@ -5,7 +5,7 @@
 //   driver(b, opts)  page helpers on it: waitFor, load, click, panel (a panel or a takeover:
 //                    TAKEOVER_TILES), debugMenu, cheats, setCheats, grant...,
 //                    and the Act 2 routes: clearModals, checkpoint (a quest's),
-//                    namedCheckpoint (Start from's), toAct2, toFirstContact
+//                    namedCheckpoint (New game from…'s), toAct2, toFirstContact
 //   shortCommand     the buy for a building's short resource (both first-shipment loops)
 //   HH_BROWSER       a browser off the usual paths
 import { spawn, spawnSync } from 'node:child_process';
@@ -26,7 +26,7 @@ export const TAKEOVER_TILES = ['programs', 'timeline', 'earth_lab', 'space', 'co
 
 /** The page under test: HH_URL, with no default (the dev server's watcher reloads the
  * page on any crates/ edit, so checks run against `vite preview`), opened with the developer
- * switch `?dev` (372, src/dev.ts) so Options' Developer section is there for the checks. */
+ * switch `?dev` (372, src/dev.ts) so the Menu's Developer section (Settings tab) is there for the checks. */
 export function pageUrl(script, run = `npm run ${script}`) {
   const url = process.env.HH_URL;
   if (url) {
@@ -132,7 +132,7 @@ export async function launch({ width, height, emulate = false, profileRoot, port
   };
   try {
     await send('Page.enable');
-    // Options' "Skip intro" (a development switch, default on) is off under every browser
+    // Settings' "Skip intro" (a development switch, default on) is off under every browser
     // lane with page storage unless a script sets it: the checks see a new game as a player will, scene first.
     await send('Page.addScriptToEvaluateOnNewDocument', {
       source: `try { if (localStorage.getItem('hh-skip-intro') === null) localStorage.setItem('hh-skip-intro', '0'); } catch {}`,
@@ -219,10 +219,19 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     }
     await click(`.nav-tile[data-nav="${id}"]`, `panel ${id}`);
     await waitFor(`!!document.querySelector('[data-panel="${id}"]')`, `the ${id} panel`, 3000);
+    // The Menu (396) opens on the tab last open: the checks' controls (theme, Cheats, the
+    // Developer section) are its Settings tab's; `menuTab('saves')` for the Saves tab.
+    if (id === 'menu') await menuTab('settings');
   };
-  /** Opens the debug section of Options (it starts folded). */
+  /** The Menu's tab `tab` (saves, settings, about), the Menu open. */
+  const menuTab = async (tab) => {
+    if (!(await exists('[data-panel="menu"]'))) await click('.nav-tile[data-nav="menu"]', 'panel menu');
+    if (!(await exists(`[data-panel="menu"][data-menu-tab="${tab}"]`))) await click(`[data-testid="menu-tab-${tab}"]`, `menu tab ${tab}`);
+    await waitFor(`!!document.querySelector('[data-panel="menu"][data-menu-tab="${tab}"]')`, `the Menu's ${tab} tab`, 3000);
+  };
+  /** Opens the debug section of the Menu's Settings tab (it starts folded). */
   const debugMenu = async () => {
-    await panel('options');
+    await panel('menu');
     if (!(await exists('#scenario'))) await click('[data-testid="debug"] .fold-head', 'debug fold');
   };
   /** The debug menu with its cheats section open. */
@@ -373,7 +382,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
   /** What `#notice` says when a saved checkpoint can't load (src/store.ts
    * `loadSavedCheckpoint`: a stale one the engine can't read, "Regenerate: hh-sim
    * checkpoints make"). */
-  const CHECKPOINT_FAILED = /does not load|can't load|could not be read|Checkpoint load failed/;
+  const CHECKPOINT_FAILED = /does not load|can't load|could not be read|cannot read|Loading .* failed/;
   /** Loads `quest`'s saved debug checkpoint through Set current quest (cheats on; the page
    * reloads to it) and waits for the page there. Throws when the quest has none (its pick
    * would start a skilled player's scout instead) and on a failed load's `#notice`. */
@@ -384,10 +393,10 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await reloadTo(() => setValue('#set-quest', quest), `${quest}'s checkpoint`, ms);
   };
   /** Loads the named checkpoint `id` (checkpoints/index.json's `named` rows: Act 2 start,
-   * Act 2 Timeline 4, ...) through Options' Start from (`[data-checkpoint=id]`) and waits for
+   * Act 2 Timeline 4, ...) through the Menu's New game from… (Saves tab, `[data-checkpoint=id]`) and waits for
    * the page there, as `checkpoint`. A `dev` one draws only behind `?dev` (pageUrl adds it). */
   const namedCheckpoint = async (id, { ms = 30000 } = {}) => {
-    await debugMenu();
+    await menuTab('saves');
     await reloadTo(() => click(`.saved-checkpoint[data-checkpoint=${q(id)}]`, `start from ${id}`), `checkpoint ${id}`, ms);
   };
   /** Runs `go` (a pick that reloads the page to a saved checkpoint) and waits for the page
@@ -484,6 +493,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     speed,
     panel,
     debugMenu,
+    menuTab,
     cheats,
     setCheats,
     cheat,

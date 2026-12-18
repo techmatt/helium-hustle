@@ -1,5 +1,5 @@
 //! `hh-sim checkpoints`: debug checkpoints (Matt, 2026-12-01; 193; docs/checkpoints.md).
-//! A checkpoint is a saved game Options' Cheats loads instead of playing
+//! A checkpoint is a saved game the web Menu loads instead of playing
 //! there: `make` plays one career of the skilled player, the generalist
 //! ([`crate::vs::skilled_player`], Matt 2026-12-03), on one seed and writes a save at the
 //! moment each Act 1 quest becomes current and Act 2's first (2.1, the career's last
@@ -57,7 +57,7 @@ struct Named {
     name: String,
     when: When,
     overrides: Vec<Cheat>,
-    /// A developer's checkpoint (372): the page lists it under Start from only behind its
+    /// A developer's checkpoint (372): the page lists it under New game from… only behind its
     /// developer switch (`?dev`), kept for the tools that read it.
     #[serde(default)]
     dev: bool,

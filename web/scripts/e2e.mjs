@@ -33,7 +33,7 @@
 //      then Ready (green Launch, border, nav dot), a boredom beat that leaves the main
 //      quest pinned and counts unread in a folded Story until it is open and on screen
 //      for a second, and phase 3 superseding it in Story. Shots read-*.png, parked-*.png.
-//   4. The theme: light by default; the Options and debug toggles switch it with no
+//   4. The theme: light by default; the Menu's Settings and debug toggles switch it with no
 //      element moving, and a reload keeps it.
 //   7. (Run before 5.) The program text editor, from scenario everything: a pasted
 //      program with a red (junk) and an amber (locked) line, applied by itself while paused
@@ -1939,7 +1939,7 @@ async function readabilitySection() {
   await readability(grant);
 }
 
-// ---- 4. the theme: light by default; the Options toggle switches it, moving nothing ----
+// ---- 4. the theme: light by default; the Menu's Settings toggle switches it, moving nothing ----
 /** Section 4. Dismisses a notice first (section 5 leaves the replay check's up). */
 async function themeSection() {
   const theme = () => evaluate('document.documentElement.dataset.theme');
@@ -1973,7 +1973,7 @@ async function themeSection() {
   const looks = {};
   for (const t of ['light', 'dark']) {
     if (t === 'dark') {
-      await panel('options');
+      await panel('menu');
       await pick('dark');
     }
     for (const p of ['buildings', 'commands']) {
@@ -1992,7 +1992,7 @@ async function themeSection() {
   await load(url);
   check((await theme()) === 'dark', 'a reload keeps the dark theme');
   await speed(0);
-  await panel('options');
+  await panel('menu');
   await debugMenu();
   // Let any Plex Mono 600 on the page load, or its swap lands between the two layouts (204).
   await evaluate(`document.fonts.load("600 11px 'IBM Plex Mono'").then(() => new Promise((r) => setTimeout(r, 300)))`);

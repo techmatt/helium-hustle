@@ -11,8 +11,8 @@ be replayed exactly and set against the sim players (`hh-sim playlog`, `hh-sim v
   `HH_PLAYLOG_DIR`, else `C:\Code\gdrive-sync\helium-hustle\playlogs\` when that folder's
   parent exists, else `out/playlogs/`. A browser under automation (`webdriver`) gets a
   `bot_` career, kept out of the synced folder. The page sends every 2 s, when
-  hidden, and in a beacon when closed. With no server nothing is recorded (Options says
-  so); a server that can't write answers 500 and the page keeps the lines and retries.
+  hidden, and in a beacon when closed. With no server nothing is recorded (the Menu's Developer
+  section says so); a server that can't write answers 500 and the page keeps the lines and retries.
 - **One file per career:** `<local start time>_<random tag>_seed-<seed>.jsonl`. A new game
   or a discarded save closes the old file with a `career_end` line and starts a new one. An
   older save that loads on newer rules or config (290) keeps its file and writes a `rebased`

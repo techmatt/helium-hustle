@@ -334,7 +334,7 @@ export function tellPages(
   const entering = !!quest && quest.id !== t.lastQuest && !t.opened.has(quest.id);
   const crossed = quest?.act != null && (fresh || (mode === 'play' && t.lastAct !== null && quest.act !== t.lastAct));
   const due = quest && entering && crossed && !opts.pilot ? sceneDue(quest, opts.scenes ?? [], t) : undefined;
-  // Options' "Skip intro" (a development switch): a brand-new game's opening scene and
+  // Settings' "Skip intro" (a development switch): a brand-new game's opening scene and
   // first intro don't play. The scene counts as seen, so its band in Story replays it.
   const skip = fresh && !!opts.skipIntro;
   let placed = false;

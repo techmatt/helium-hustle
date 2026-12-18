@@ -36,7 +36,7 @@ fn the_everything_scenario_opens_every_act_1_view() {
         "stats",
         "story",
         "retirement",
-        "options",
+        "menu",
     ] {
         assert!(shown.contains(&id), "{id} hidden: {shown:?}");
     }

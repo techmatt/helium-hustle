@@ -3,11 +3,11 @@
 The client's checks: the e2e browser check, the unit checks and the QA checker. Building
 and serving the page: [README.md](README.md). e2e and qa share the DevTools harness
 `scripts/cdp.mjs`, whose `driver()` holds the page helpers both use (`panel`, a panel or a
-takeover by `TAKEOVER_TILES`; `runOnly`, `pickCommand`, `debugMenu`: Options' Developer
-section, drawn only behind `?dev`, which `pageUrl` adds to `HH_URL`; 372; a one-off driver
+takeover by `TAKEOVER_TILES`; `runOnly`, `pickCommand`, `debugMenu`: the Menu's Developer
+section (`panel('menu')` lands on its Settings tab; `menuTab('saves')` for Saves), drawn only behind `?dev`, which `pageUrl` adds to `HH_URL`; 372; a one-off driver
 handed `driver(b, { url })` directly loads `url` with `?dev` itself, or `debugMenu` and
 `cheats` find no section; `checkpoint(quest)` loads a quest's saved checkpoint and
-`namedCheckpoint(id)` a Start from one, `[data-checkpoint="<id>"]`, each waiting out the
+`namedCheckpoint(id)` a New game from… one, `[data-checkpoint="<id>"]`, each waiting out the
 reload): a UI change a helper reads is fixed there once. **Cheats are on by default** (289) and own every programming
 unlock from day 0 (293): a check of those unlocks calls the driver's `setCheats(false)`
 before starting its game.
@@ -146,6 +146,14 @@ a timeline-1 arrival can run to the battle's time limit, so `clearModals` clicks
 Skip (`battle-skip`, 338). An arrival wave holds no clock: `hhDebug.screens()` reads what
 holds or shows. `complete_quest` meets only the main quest; a
 goal already met (Armada's fleet share after a `warships` cheat) completes on the next day.
+
+A one-off driver feeding the page a file and catching one it offers (396's
+`experiments/results/396_menu_saves_restart_points_global_libraries/saves_check.mjs`):
+`Page.setInterceptFileChooserDialog`, click the button, then `DOM.setFileInputFiles` on the
+hidden `[data-testid="file-input"]`; a download is read by patching `URL.createObjectURL`
+through `Page.addScriptToEvaluateOnNewDocument`. A `content/panels.json` id is
+`<panel>.<line>` with one dot: a second dot fails only at engine load (the page's "Engine
+failed to load: unreachable"), so run `cargo test-fast` after adding rows.
 
 ## QA checker
 

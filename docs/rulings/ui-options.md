@@ -1,12 +1,39 @@
-# Rulings: the Options page and cheats
+# Rulings: the Menu and cheats
 
 Part of Matt's standing rulings ([index](../rulings-tools.md): what **locked** and **default**
 mean). Split from [ui.md](ui.md) (375), since that part was near the size margin. The cheats
-as built: [rules/cheats.md](../rules/cheats.md).
+as built: [rules/cheats.md](../rules/cheats.md); the Menu as built: [ui/menu.md](../ui/menu.md).
 
-- **The Options page (Matt, Dec 15; 372).** What Matt sees is only what he asked for or needs
-  for play: Options (Theme, Hide popups for events you've seen, Skip intro, Start a new
-  career) and Cheats (the switch; Start from: Act 2 start and Act 2 Timeline 4; Set current
+- **The Menu (locked; Matt, Dec 18; 396).** Options is the Menu, with tabs Saves, Settings
+  and About. *Saves:* named saves (Save as, Load, Overwrite, Rename, Delete, in the Programs
+  Library's row layout and wording: Load and Overwrite on the row, the rest under "…";
+  Overwrite is quiet, Delete confirms); autosaves, a short rolling list of their own, never
+  replacing a named save; **loading anything lands paused**; "New game from…" (Start from,
+  moved here). *Restart points, always free:* the game keeps exactly two automatic points,
+  the start of the current run and of the current timeline; "Restart this run" and "Restart
+  this timeline" each load theirs paused; a new run replaces the run's, a new timeline both;
+  nothing older is kept; no cost, penalty or achievement lockout. *Libraries are global:* the
+  Programs Library and the Talents library persist outside any save, and no load, restart or
+  new game changes them. *Files:* Export and Import libraries (one file for both; import
+  merges, new names added, the clashes listed once and overwritten or skipped for the lot; a
+  line the game no longer knows still imports, marked as any bad line); Export and Import
+  everything (all saves, both libraries and the settings in one backup file); Export and
+  Import one save. *Older saves:* one that still reads loads as it is; one that does not is
+  marked "older version" and cannot be loaded; no conversion code. *Settings* holds what
+  Options showed and **Wipe everything**, behind a confirmation. *About:* the version, the
+  rules revision and the keyboard shortcuts that exist. Not asked: pausing when the Menu
+  opens, a desktop build, other new settings, sound. *Defaults (396):* saves, autosaves and
+  restart points in IndexedDB, the game in play still in localStorage; the newest 5
+  autosaves, one every 5 minutes of play and one before anything replaces the game in play;
+  Save as under a held name replaces that save (as the Library's Save, 389); "New game
+  from…" offers a new career always and the saved starts only with Cheats on (372's gate);
+  Import everything is a restore (it replaces, after a confirmation) and Import save keeps
+  both under "name (2)"; a game loaded partway through a run that brought no points has
+  none until its next run (the row says so); a restart loads under a new play log, as every
+  load does.
+- **The Settings tab (Matt, Dec 15; 372: the Options page).** What Matt sees is only what he
+  asked for or needs for play: the settings (Theme, Hide popups for events you've seen, Skip
+  intro) and Cheats (the switch; Set current
   quest; All speeds; Play scene; the autoplayer's Player and Ideology). Executors' tools
   (scenarios, seed and replay check, the engine line, saves set aside, the play-log line,
   the debug timeline, Insight grants, saved autoplayer checkpoints, Telescope run) sit behind

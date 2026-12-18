@@ -132,11 +132,12 @@ saved program's name, titled with that name ("Program A, run 1"), then its lines
 applied, not an unapplied draft. The game screen's right column keeps the running program, its
 processors (−/+) and Reset, and an **Editor** link opening the Programs view on its tab.
 
-**Kept outside the save, for now** (Matt, Dec 12: a debugging special case): the library is
-career state in the engine, and the web client also keeps a copy in browser storage
-(`hh.library`, `store.ts`). Each change to the game's library is copied there; a game just
-started or loaded (a new career, a save or checkpoint loaded, a page reload) whose library
-differs takes the stored one whole, by one engine action (`import_library`, logged and
-replayed as any; the startup mark stays on its slot while that slot is held). One the
-engine refuses is kept aside (`hh.library.refused`) and the game's own stands. No file
-export yet.
+**The library is the player's, not a save's** (Matt, Dec 18; 396, a debugging special case
+since Dec 12): it is career state in the engine, and the web client keeps the player's copy
+in browser storage (`hh.library`, `store.ts`). Each change to the game's library is copied
+there; a game just started or loaded (a new career, a save, restart point or checkpoint
+loaded, a page reload) whose library differs takes the stored one whole, by one engine
+action (`import_library`, logged and replayed as any; the startup mark stays on its slot
+while that slot is held). One the engine refuses is kept aside (`hh.library.refused`) and
+the game's own stands. Its file, with the Talents library's, is the Menu's Export and Import
+libraries ([menu.md](menu.md)).

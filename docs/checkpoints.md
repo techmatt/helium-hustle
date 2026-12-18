@@ -1,6 +1,6 @@
 # Debug checkpoints
 
-Saved games Options' Cheats loads instead of playing to them in the page (Matt,
+Saved games the Menu loads (Saves' *New game from…*, Settings' *Set current quest*) instead of playing to them in the page (Matt,
 2026-12-01; 193; the ruling: [rulings/sim-debug.md](rulings/sim-debug.md), *Set current quest*). A debug
 tool: no rule or content reads one.
 
@@ -18,8 +18,8 @@ natively, with a save written:
   career (`when`: the first moment of run `run` or a later one, or with `project_unfunded`
   the first at which that project is open with nothing paid, or with `finishes` the first
   moment that project is open in the run that completes it, whichever run that is) and its
-  **overrides**, a list of cheat actions (`Action::Cheat`'s JSON) applied to the save. Options
-  lists it under Cheats' *Start from*; a row with `"dev": true` is listed only behind the
+  **overrides**, a list of cheat actions (`Action::Cheat`'s JSON) applied to the save. The Menu
+  lists it under Saves' *New game from…* (Cheats on; *Start from* before 396); a row with `"dev": true` is listed only behind the
   developer switch (`?dev` in the page's URL, `web/src/dev.ts`). Matt's two (372):
   - `act2_start` ("Act 2 start", `when: {run: 2}`): right after the Telescope retires Act 1,
     at timeline 1's start (the same moment as 2.1's quest checkpoint).
@@ -38,7 +38,7 @@ list (`project_costs` sets `GameState::cost_overrides`, docs/rules/cheats.md), s
 content and config are untouched and the game still replays from its seed.
 
 A checkpoint is the career's whole state, so a new career-level field (376's
-`Career.unlocked`, the Programs editor's lists) is filled in for Start from by the rebuild
+`Career.unlocked`, the Programs editor's lists) is filled in for New game from… by the rebuild
 alone: the player's own career sets it, no per-act list.
 
 Files live in `web/public/checkpoints/` (served as `checkpoints/`; `index.json` lists them).
@@ -72,7 +72,7 @@ slow test `stale_checkpoints_are_rebuilt`, in its own binary `tests/checkpoints.
 starts with the lane, 383) rebuilds stale ones into the tree, to commit with
 the change that moved them, under a file lock (`checkpoints::current`) that a test reading
 them takes too, so one running beside the rebuild waits for it (229). `make` plays the
-player built into the binary: rebuild `hh-sim` after editing it. As a backstop Start from and Set current quest mark one from another revision,
+player built into the binary: rebuild `hh-sim` after editing it. As a backstop New game from… and Set current quest mark one from another revision,
 and still loads it when the engine can read its state (it plays on under today's rules but
 keeps the config in its state, and its log no longer replays from the seed); `python
 scripts/warning_checks.py` reports ones made on another rules revision (kind
@@ -93,7 +93,7 @@ LOG` replays it from the seed, and `vs-human LOG --skilled` judges only what cam
 
 **Exporting a log** needs no step: the dev server and `vite preview` write
 `<career>.jsonl` as the game plays, in `C:\Code\gdrive-sync\helium-hustle\playlogs\` on
-Matt's machine. Options shows the career id. `python scripts/playlogs.py` tables the newest
+Matt's machine. The Menu's Developer section shows the career id. `python scripts/playlogs.py` tables the newest
 logs (rules revision, checkpoint, each run's days and credits earned, quests completed, what
 the last snapshot had paid into each project), so the log a prompt means is one read.
 
