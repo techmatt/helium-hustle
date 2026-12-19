@@ -2,12 +2,15 @@
 // The Cortex follows the app's theme (Matt, 053): contrast first, on a plain solid ground inside
 // the rim; decoration only outside the bezel (Matt, 055). Every color is a `--cx-*` token: the light block is the default (as the app's
 // is), the dark block overrides it; sector colors are tokens too, re-tuned for each ground.
+// The sector colors sit on the root (404): the app's hover card, drawn outside `.cx-root`, colors
+// an Axiom's name with them.
 export const CSS = `
+:root { --cx-serenity: #2f6bc9; --cx-logistics: #b86e00; --cx-logic: #23864a; --cx-rhetoric: #c8433a; --cx-vigilance: #7b4bc0; }
+:root[data-theme='dark'] { --cx-serenity: #8ab4f8; --cx-logistics: #f5a524; --cx-logic: #62d98b; --cx-rhetoric: #f28b82; --cx-vigilance: #c39bf0; }
 .cx-root {
   --cx-bg: #efede8; --cx-text: #211f1b; --cx-dim: #5f5a52; --cx-strong: #14120f;
   --cx-bar-bg: #e4e1da; --cx-bar-line: #cdc8bd; --cx-num: #8f5600;
   --cx-btn-bg: #faf9f6; --cx-btn-line: #b9b3a8; --cx-accent: #b86e00; --cx-danger: #b4352c; --cx-track: #d6d1c7;
-  --cx-serenity: #2f6bc9; --cx-logistics: #b86e00; --cx-logic: #23864a; --cx-rhetoric: #c8433a; --cx-vigilance: #7b4bc0;
   --cx-floor-a: 0.07; --cx-floor-lit-a: 0.16;
   --cx-sock: #fbfaf7; --cx-bezel: #8c867c; --cx-locked-fill: #e7e4de; --cx-locked-bezel: #b5afa4; --cx-locked-a: 0.55;
   --cx-other-fill: #ebe8e2; --cx-part-hov: #f6ead6;
@@ -35,7 +38,6 @@ export const CSS = `
   --cx-bg: #15181d; --cx-text: #d8dee6; --cx-dim: #8b97a3; --cx-strong: #f1f4f7;
   --cx-bar-bg: #0f1216; --cx-bar-line: #262e37; --cx-num: #ffd27a;
   --cx-btn-bg: #1d242c; --cx-btn-line: #3a4652; --cx-accent: #f5a524; --cx-danger: #f28b82; --cx-track: #262e37;
-  --cx-serenity: #8ab4f8; --cx-logistics: #f5a524; --cx-logic: #62d98b; --cx-rhetoric: #f28b82; --cx-vigilance: #c39bf0;
   --cx-floor-a: 0.045; --cx-floor-lit-a: 0.11;
   --cx-sock: #0c0f13; --cx-bezel: #64717e; --cx-locked-fill: #111419; --cx-locked-bezel: #343e48; --cx-locked-a: 0.45;
   --cx-other-fill: #0e1115; --cx-part-hov: #1f2a36;
@@ -65,6 +67,10 @@ export const CSS = `
   background: var(--cx-bar-bg); border-bottom: 1px solid var(--cx-bar-line); font-size: 13px; }
 .cx-bar b { font-family: var(--font-mono); color: var(--cx-num); }
 .cx-dim { color: var(--cx-dim); }
+.cx-axioms { display: inline-flex; align-items: center; gap: 10px; }
+.cx-ax { display: inline-flex; align-items: center; gap: 3px; cursor: default; }
+.cx-ax b { color: inherit; }
+.cx-ax-none { opacity: 0.35; }
 .cx-actions { display: flex; gap: 5px; }
 .cx-btn { background: var(--cx-btn-bg); color: var(--cx-text); border: 1px solid var(--cx-btn-line); border-radius: 3px; padding: 1px 8px; font-size: 12px; cursor: pointer; }
 .cx-btn:hover { border-color: var(--cx-accent); }

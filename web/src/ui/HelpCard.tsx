@@ -3,7 +3,8 @@
 // names a resource (`res:<id>`), a term (`term:<id>`), a command
 // (`cmd:<id>`, 344: drawn as its Commands card), a building, research item or project
 // (`building:<id>`, `research:<id>`, `project:<id>`, 401: a program row's, drawn as its panel's
-// card, read-only; `data-help-locked` adds "Locked: …") or a saved program (`loadout:<slot>`); `data-tip`
+// card, read-only; `data-help-locked` adds "Locked: …"), a saved program (`loadout:<slot>`) or a
+// Cortex branch's Axiom (`axiom:<branch>`, 404); `data-tip`
 // carries a number hover's text (base, modifiers, result) as its `title` did. One layer at
 // the app's root watches the pointer and keyboard focus and draws the innermost target's
 // card: quickly on hover, at once on focus, beside its target and never over it, inside the
@@ -220,6 +221,24 @@ function TipCard({ text }: { text: string }) {
   );
 }
 
+/** (404) An Axiom's hover (`axiomHelp`, Matt, Dec 18): "◆ Rhetoric Axiom" in the branch's
+ * color, then how many the build holds and how many are free; nothing else. The color token
+ * is the Cortex's (cortexCss.ts sets it on the root while the Cortex is open). */
+function AxiomCard({ v, id }: { v: View; id: string }) {
+  const s = v.cortex?.sectors.find((x) => x.id === id);
+  if (!s) return <TipCard text={id} />;
+  return (
+    <div class="hc-body hc-tip" data-axiom-card={id}>
+      <div class="hc-tip-head" style={{ color: `var(--cx-${id})` }}>
+        ◆ {s.name} Axiom
+      </div>
+      <div class="hc-line">
+        You hold {s.axioms} · {s.axioms_free} free
+      </div>
+    </div>
+  );
+}
+
 function Body({ v, t }: { v: View; t: HTMLElement }) {
   const help = t.dataset.help;
   if (help) {
@@ -229,6 +248,7 @@ function Body({ v, t }: { v: View; t: HTMLElement }) {
     if (kind === 'cmd') return <CommandCard v={v} id={id} count={Number(t.dataset.helpCount ?? 1)} note={t.dataset.helpNote} locked={t.dataset.helpLocked} />;
     if (kind === 'building' || kind === 'research' || kind === 'project') return <ThingCard v={v} kind={kind} id={id} note={t.dataset.helpNote} locked={t.dataset.helpLocked} />;
     if (kind === 'loadout') return <LoadoutCard v={v} slot={Number(id)} />;
+    if (kind === 'axiom') return <AxiomCard v={v} id={id} />;
   }
   return <TipCard text={t.dataset.tip ?? ''} />;
 }

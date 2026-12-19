@@ -19,7 +19,7 @@ import type { Takeover } from './Takeover';
 import { LOOP, SECTOR_DEFS, type Spec } from './cortexLayout';
 import { CSS } from './cortexCss';
 import { BEZEL_IN, BEZEL_OUT, CORONA, CORONA_IN, FIELD, SPAN, TICKS, at, f1, pt, rad } from './cortexDecor';
-import { tip } from './helpText';
+import { axiomHelp, tip } from './helpText';
 import { TalentsLibrary } from './TalentsLibrary';
 import { Diamond } from './icons';
 
@@ -370,7 +370,6 @@ function Cortex({ s }: { s: Store }) {
   const redraw = () => setTick((x) => x + 1);
   const tpFree = cx.free;
   const nextCost = num(cx.next_cost);
-  const axEarned = cx.axioms;
   const axFree = cx.axioms_free;
   const say = (text: string) => {
     live.flash = text;
@@ -577,21 +576,21 @@ function Cortex({ s }: { s: Store }) {
             <span class="cx-fill" style={{ width: `${nextCost > 0 ? (100 * num(cx.next_progress)) / nextCost : 0}%` }} />
           </span>
         </span>
-        <span>
-          Axioms <b id="cortex-axioms">{axFree}</b> <span class="cx-dim">free of {axEarned}</span>
+        {/* Each branch's Axioms as a diamond in its color, free/held (Matt, Dec 18; 404); a
+            branch holding none is dimmed. A diamond's hover names it with its counts. */}
+        <span class="cx-axioms" data-testid="cortex-axioms">
+          {cx.sectors.map((x) => (
+            <span key={x.id} class={`cx-ax${x.axioms === 0 ? ' cx-ax-none' : ''}`} data-axiom-branch={x.id} style={{ color: color(x.id) }} {...axiomHelp(x.id)}>
+              <Diamond />
+              <b>
+                {x.axioms_free}/{x.axioms}
+              </b>
+            </span>
+          ))}
           {cx.axioms_earth_tech > 0 && (
             <span class="cx-dim" data-testid="cortex-axioms-earth-tech" {...tip("Earth Tech's Axiom nodes give these while held; they go with the timeline.")}>
               {' '}
               ({cx.axioms_earth_tech} from Earth Tech)
-            </span>
-          )}
-          {axEarned > 0 && (
-            <span class="cx-dim" data-testid="cortex-axioms-by-branch" {...tip('Each Axiom is of one branch; a Theorem takes one Axiom of each of its branches.')}>
-              {' '}
-              {cx.sectors
-                .filter((x) => x.axioms > 0)
-                .map((x) => `${x.name} ${x.axioms_free}/${x.axioms}`)
-                .join(' · ')}
             </span>
           )}
         </span>
@@ -834,8 +833,11 @@ function Cortex({ s }: { s: Store }) {
                         'Unlearned at your next retirement: works until then'
                       ) : (
                         <>
+                          {/* One Axiom of each branch: each diamond's hover is its branch's (404). */}
                           {Array.from({ length: t.cost }, (_, k) => (
-                            <Diamond key={k} />
+                            <span key={k} class="cx-cost-ax" data-axiom-branch={t.branches[k]} {...(t.branches[k] ? axiomHelp(t.branches[k]) : {})}>
+                              <Diamond />
+                            </span>
                           ))}{' '}
                           <span class="cx-dim">{can ? 'learn' : `${t.cost} Axioms, one of each branch`}</span>
                         </>
@@ -1045,7 +1047,18 @@ function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; s
   const pp = n.parts && part !== null ? n.parts[part] : null;
   const price = n.parts ? '1 talent point, one part lit at a time (switching is free)' : n.ranks > 1 ? `1 talent point a rank, ${n.ranks} ranks` : '1 talent point';
   // An end node's Axiom is a rule fact, kept when the kind line went (373).
-  const cost = n.kind === 'end' ? `${price} · grants a ${s.name} Axiom` : price;
+  // "Grants a ◆ Vigilance Axiom", the symbol and name in the branch's color (Matt, Dec 18; 404).
+  const cost =
+    n.kind === 'end' ? (
+      <>
+        {price} · Grants a{' '}
+        <span class="cx-tip-axiom" style={{ color: `color-mix(in srgb, ${color(s.id)} var(--cx-ink-mix), var(--cx-strong))` }}>
+          ◆ {s.name} Axiom
+        </span>
+      </>
+    ) : (
+      price
+    );
   const pend = live.pending[n.id];
   const removing = pend === 'removing';
   // A talent pending removal: a click on it keeps it (re-adding cancels the removal).

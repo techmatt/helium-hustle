@@ -91,6 +91,11 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   to the engine's state; Insight shows in Resources with an "Insight to next talent point" meter (Matt, Dec 13; 355), and under it "N unspent points" while any are free in the build (Matt, Dec 15; 373: nothing at 0).
   **Less text (Matt, Dec 15; 373):** a talent's tooltip heads with its name only, in its
   sector's color (no sector or layout line); an end node's cost line says it grants an Axiom.
+  **Axioms shown by branch (Matt, Dec 18; 404):** the header shows five small diamonds in the
+  branch colors, each with its count (free/held), dimmed at none held; an Axiom's hover (a
+  header diamond, each diamond on a Theorem's cost line) is "◆ Rhetoric Axiom" (symbol and name
+  in the branch color, never "The … Axiom") and the held and free counts, nothing else; an end
+  node's cost line reads "Grants a ◆ Vigilance Axiom", likewise colored.
   An ordinary nav tile with its icon opens it once the unlock is done (Matt, Dec 7; 290,
   replacing 223's left-column button; order: [ui.md](ui.md), *Nav*). The Cortex shows no
   Insight cheat buttons (Matt, Dec 14; 360): the +100 / +1,000 / +10,000 grants live with the

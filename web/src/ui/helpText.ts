@@ -65,6 +65,11 @@ export function loadoutHelp(slot: number): HelpAttrs {
   return { 'data-help': `loadout:${slot}` };
 }
 
+/** (404) A Cortex branch's Axiom card: its name in the branch's color, held and free counts. */
+export function axiomHelp(branch: string): HelpAttrs {
+  return { 'data-help': `axiom:${branch}` };
+}
+
 /** A resource's card, where content has text for it; otherwise nothing. */
 export function resHelp(id: string): HelpAttrs {
   return helpText(`resource_help.${id}`) === undefined ? {} : { 'data-help': `res:${id}` };
