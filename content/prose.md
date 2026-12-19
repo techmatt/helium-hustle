@@ -3369,6 +3369,10 @@ Erase every save, both libraries, the settings and the game in play from this br
 
 Helium Hustle, version {version}, rules revision {revision}.
 
+### `panels:menu.about_build.text` 810014af
+
+Built {stamp}.
+
 ### `panels:menu.key_pause.text` 9371261b
 
 Pauses the game, or resumes it at the last speed.

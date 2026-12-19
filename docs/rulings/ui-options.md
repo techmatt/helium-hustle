@@ -21,7 +21,8 @@ as built: [rules/cheats.md](../rules/cheats.md); the Menu as built: [ui/menu.md]
   Import one save. *Older saves:* one that still reads loads as it is; one that does not is
   marked "older version" and cannot be loaded; no conversion code. *Settings* holds what
   Options showed and **Wipe everything**, behind a confirmation. *About:* the version, the
-  rules revision and the keyboard shortcuts that exist. Not asked: pausing when the Menu
+  rules revision, the build stamp (date and short commit; Matt, Dec 19; 407) and the
+  keyboard shortcuts that exist. Not asked: pausing when the Menu
   opens, a desktop build, other new settings, sound. *Defaults (396):* saves, autosaves and
   restart points in IndexedDB, the game in play still in localStorage (its action list in
   IndexedDB since 398: [engine.md](engine.md), *Saves*); the newest 5
@@ -33,6 +34,11 @@ as built: [rules/cheats.md](../rules/cheats.md); the Menu as built: [ui/menu.md]
   both under "name (2)"; a game loaded partway through a run that brought no points has
   none until its next run (the row says so); a restart loads under a new play log, as every
   load does.
+- **The test deployment (Matt, Dec 19; 407).** A copy on GitHub Pages,
+  techmatt.github.io/helium-hustle, from this repo's `gh-pages` branch (only the built site,
+  one fresh commit force-pushed each deploy). Not continuous: it changes only when Matt runs
+  the deploy (`npm run deploy` in `web/`, web/README.md); public but unlinked (`noindex`),
+  usually stale is fine. The developer switch (`?dev`) and cheats stay there.
 - **The Settings tab (Matt, Dec 15; 372: the Options page).** What Matt sees is only what he
   asked for or needs for play: the settings (Theme, Hide popups for events you've seen, Skip
   intro) and Cheats (the switch; Set current

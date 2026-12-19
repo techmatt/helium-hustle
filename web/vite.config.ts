@@ -86,6 +86,30 @@ function commit(): string {
   }
 }
 
+/** The deploy build (`HH_DEPLOY=1`, set by scripts/deploy_pages.mjs): the GitHub Pages copy at
+ * techmatt.github.io/helium-hustle/ (web/README.md, *Deploy*). */
+const DEPLOY = process.env.HH_DEPLOY === '1';
+
+/** The build stamp the Menu's About shows (407): local date and 12-hour time, and the short
+ * commit, `+dirty` with uncommitted changes. Taken when Vite starts (a dev server's is its start). */
+function buildStamp(): string {
+  const now = new Date();
+  const date = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const time = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(' ', '').toLowerCase();
+  const c = commit();
+  const short = c === 'unknown' ? c : c.slice(0, 9) + (c.endsWith('+dirty') ? '+dirty' : '');
+  return `${date} ${time}, ${short}`;
+}
+
+/** The deploy build only: a `noindex` meta tag (the copy is public but unlinked). */
+function noindex(): Plugin {
+  return {
+    name: 'hh-noindex',
+    apply: 'build',
+    transformIndexHtml: () => [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' }, injectTo: 'head-prepend' }],
+  };
+}
+
 /**
  * The play log endpoint (dev server and preview): `POST /__playlog` with
  * `{career, lines}` appends the lines to `<dir>/<career>.jsonl`, stamping a header line
@@ -153,8 +177,16 @@ function playlogServer(): Plugin {
 }
 
 export default defineConfig({
-  base: './',
-  plugins: [engineWatch(), playlogServer()],
+  // The deploy build lives under the repo's Pages subfolder; every other build is relative.
+  base: DEPLOY ? '/helium-hustle/' : './',
+  plugins: [engineWatch(), playlogServer(), ...(DEPLOY ? [noindex()] : [])],
+  // Its own folder, so web/dist (what `vite preview` serves for checks) stays a local build.
+  build: DEPLOY ? { outDir: resolve(repo, 'out', 'pages-build'), emptyOutDir: true } : {},
+  define: {
+    __HH_BUILD__: JSON.stringify(buildStamp()),
+    // A static host has no play log server: the page never sends to one (src/playlog.ts).
+    __HH_STATIC__: JSON.stringify(DEPLOY),
+  },
   // TSX renders through Preact's automatic JSX runtime.
   oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
   // `host: true`: listen on the LAN too (Vite prints a Network URL), so the game plays from

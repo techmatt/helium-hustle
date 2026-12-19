@@ -10,7 +10,8 @@ open stays open while the page lives.
   you've seen, Skip intro, Cheats, the Developer section behind `?dev`) and **Wipe
   everything**, behind a confirmation: every save, both libraries, the settings and the game
   in play go, and the page reloads as a first visit.
-- **About**: the engine's version, the rules revision, and the keyboard shortcuts the page
+- **About**: the engine's version, the rules revision, the build stamp (407: when the page
+  was built, local date and time, and the short commit), and the keyboard shortcuts the page
   has (Space, 1 to 5, Esc, Enter, Tab and Shift+Tab in the Programs view, the keys on a
   Cortex talent). A new shortcut adds its row to `content/panels.json` (`menu.key_<id>`) and
   its entry to `Menu.tsx`'s `KEYS`.

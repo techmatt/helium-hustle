@@ -101,6 +101,7 @@
   {"id": "menu.backup_confirm_older", "place": "Menu, Saves tab, confirming Import everything when this build cannot read the backup's game", "text": "Replace every save, both libraries and the settings in this browser with this backup's ({saves} saves, made {date})? This build cannot read the backup's own game, so the game in play stays, paused.", "vars": ["saves", "date"]},
   {"id": "menu.wipe_confirm", "place": "Menu, Settings tab, confirming Wipe everything", "text": "Erase every save, both libraries, the settings and the game in play from this browser? Only a backup file brings them back."},
   {"id": "menu.about_version", "place": "Menu, About tab, first line", "text": "Helium Hustle, version {version}, rules revision {revision}.", "vars": ["version", "revision"]},
+  {"id": "menu.about_build", "place": "Menu, About tab, second line: when this page was built and from which commit", "text": "Built {stamp}.", "vars": ["stamp"]},
   {"id": "menu.key_pause", "place": "Menu, About tab, keyboard shortcuts: Space", "text": "Pauses the game, or resumes it at the last speed."},
   {"id": "menu.key_speed", "place": "Menu, About tab, keyboard shortcuts: 1 to 5", "text": "Sets the game's speed, 1 for the slowest."},
   {"id": "menu.key_close", "place": "Menu, About tab, keyboard shortcuts: Esc", "text": "Closes the open view, or skips a scene's slides."},

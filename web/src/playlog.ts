@@ -12,13 +12,16 @@
 import type { Scenario, Stamped } from './engine';
 
 const FORMAT = 'hh-playlog/1';
-const ENDPOINT = '/__playlog';
+/** Beside the page (`./__playlog` from the dev server's root), never an absolute path. */
+const ENDPOINT = `${import.meta.env.BASE_URL}__playlog`;
 /** Send queued lines at most this often (and when the page is hidden or closed). */
 const FLUSH_MS = 2000;
 /** Lines kept while the server can't be reached (oldest dropped past this). */
 const MAX_QUEUED = 50_000;
 /** Lines per request at most. */
 const MAX_BATCH = 2_000;
+/** The deploy build (407) is on a static host: no log server, so nothing is ever sent. */
+const STATIC = typeof __HH_STATIC__ !== 'undefined' && __HH_STATIC__;
 
 export interface Where {
   tick: number;
@@ -51,7 +54,7 @@ let career: string | null = null;
 let queue: { career: string; line: string }[] = [];
 let sending = false;
 /** `on`: the server took the last lines; `off`: there is no log server (a static build). */
-export let status: 'on' | 'off' | 'pending' | 'failed' = 'pending';
+export let status: 'on' | 'off' | 'pending' | 'failed' = STATIC ? 'off' : 'pending';
 /** `failed`: what the server said when it last refused a batch. */
 export let lastError = '';
 export let logDir = '';
@@ -203,6 +206,7 @@ export function flushOnLeave(): void {
 
 /** Asks the server where logs go (shown in Settings), and starts the flush timer. */
 export async function start(): Promise<void> {
+  if (STATIC) return;
   try {
     // A browser under automation logs as a bot, which the server files elsewhere: ask
     // for that folder, so Settings names the one the lines really go to.

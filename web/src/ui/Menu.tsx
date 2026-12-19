@@ -1,7 +1,8 @@
 // The Menu (396, Matt, Dec 18; Options before it): the left nav's last tile, three tabs.
 // Saves (Saves.tsx): named saves, autosaves, the two restart points, "New game from…" and
 // the files. Settings (Settings.tsx): what Options held, and Wipe everything. About: the
-// version, the rules revision and the keyboard shortcuts the page has. The tab last open
+// version, the rules revision, the build stamp (407: date, time and commit, from
+// vite.config.ts) and the keyboard shortcuts the page has. The tab last open
 // stays open while the page lives.
 
 import { useState } from 'preact/hooks';
@@ -60,6 +61,9 @@ function About() {
     <div class="menu-about" data-testid="menu-about">
       <p data-testid="about-version">
         <PanelLine id="menu.about_version" vars={{ version: engine.version(), revision: String(engine.rulesRevision()) }} />
+      </p>
+      <p class="small" data-testid="about-build">
+        <PanelLine id="menu.about_build" vars={{ stamp: __HH_BUILD__ }} />
       </p>
       <h3>Keyboard shortcuts</h3>
       <table class="menu-keys">

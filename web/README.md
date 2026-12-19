@@ -17,7 +17,17 @@ npm run wasm                                 # only rebuild web/src/wasm/ (~80 s
 npm run check                                # typecheck
 npm run build                                # wasm + typecheck + static site in web/dist/
 npm run preview                              # serve web/dist/
+npm run deploy                               # build and publish to GitHub Pages (below; ~2 min warm)
 ```
+
+- **Deploy** (407): `npm run deploy` (`scripts/deploy_pages.mjs`, options in its header)
+  publishes to https://techmatt.github.io/helium-hustle/, only when run. It refuses
+  uncommitted changes (`--force` stamps `+dirty`), builds with `HH_DEPLOY=1` (base
+  `/helium-hustle/`, a `noindex` meta tag, no play log), checks the site (no file over
+  100 MB, the total against Pages' 1 GB, no absolute or localhost asset URLs), then
+  force-pushes it as the one commit of the `gh-pages` branch, via a fresh repo in
+  `out/pages/`. It builds into `out/pages-build/`, never `web/dist`. Saves are the browser's, per origin, as locally; `?dev` works there too.
+  Every build's Menu > About shows its stamp: date, time and commit (`vite.config.ts`).
 
 - **A fresh worktree fails `tsc`** (`npm run check`, so `npm test`) until `npm run wasm` has
   built `web/src/wasm/`.

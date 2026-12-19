@@ -110,6 +110,7 @@ Commands, their times and a fresh worktree's first steps: README, *Build and tes
   `CARGO_TARGET_DIR` (README, *Build and test*).
 - **A read that must not be tuned on** takes fresh seeds (`python scripts/seeds.py next N
   --take`) and records them in the ledger, [docs/seeds.md](docs/seeds.md).
+- **Deploy to GitHub Pages only when Matt asks:** `npm run deploy` in `web/` (web/README.md).
 - **Browser checks, sweeps and e2e run against `vite preview`** (a static build), never the dev
   server: its watcher rebuilds the wasm and reloads the page when engine sources change.
 - **Write-up scripts under `experiments/results/` read `web/src` as text:** before removing or
