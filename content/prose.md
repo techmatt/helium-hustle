@@ -3389,6 +3389,10 @@ Reads on from a story page.
 
 Indents the selected line in the Programs view, or takes one indent back.
 
+### `panels:menu.key_save.text` 074fb68e
+
+In the Programs view, saves the open program over the Library program it came from, or picks a name for a new one.
+
 ### `panels:menu.key_talent.text` 702fd588
 
 On a Cortex talent, Enter adds a point, Delete takes one back and the arrows pick between its options.

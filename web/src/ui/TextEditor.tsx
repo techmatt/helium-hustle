@@ -37,7 +37,7 @@ const AUTO_APPLY_MS = 300;
 const unsaved = new Map<number, string>();
 
 /** (399) The open Text draft, for the Library beside it (Library.tsx). The Library's Save
- * and Overwrite save the lines on screen, so an edited draft is applied first (`flush`:
+ * (new and a row's, 402: and Ctrl+S) save the lines on screen, so an edited draft is applied first (`flush`:
  * null, or why it would not apply); its Load overwrites the tab without a block (395), a
  * draft included, so the editor then shows the loaded lines (`follow`). */
 const drafts = new Map<number, { flush: () => string | null; follow: () => void; lines: () => number | null }>();

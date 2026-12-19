@@ -600,6 +600,52 @@ fn saving_a_program_under_a_held_name_replaces_it_in_place() {
     assert_eq!(g.career.library[3].entries, vec![Entry::command("idle", 9)], "the later duplicate untouched");
 }
 
+/// (402) A tab's source: set by Save-as, Save over a slot and Load; another tab saving over
+/// it leaves a clean tab clean (395); deleting it clears it, a later slot's moves up; an
+/// import keeps it by name.
+#[test]
+fn a_tab_remembers_the_library_program_it_came_from() {
+    let r = rules();
+    let mut g = logic_open(&r);
+    let save = |g: &mut GameState, program: u32, slot: Option<u32>, name: &str| {
+        r.apply(g, &Action::SaveLoadout { program, slot, name: name.into() })
+    };
+    assert_eq!(g.run.programs[0].source, None);
+    put(&r, &mut g, vec![Entry::command("idle", 1)]).unwrap();
+    save(&mut g, 0, None, "One").unwrap();
+    save(&mut g, 0, None, "Two").unwrap();
+    assert_eq!(g.run.programs[0].source, Some(1), "Save-as: the new slot");
+    save(&mut g, 0, Some(0), "One").unwrap();
+    assert_eq!(g.run.programs[0].source, Some(0), "Save over a slot");
+    r.apply(&mut g, &Action::LoadLoadout { loadout: 1, program: 1 }).unwrap();
+    assert_eq!(g.run.programs[1].source, Some(1), "Load");
+    assert!(!r.view(&g).programs[1].unsaved);
+    // Another tab saving over tab 1's source: tab 1 stays clean.
+    put(&r, &mut g, vec![Entry::command("idle", 4)]).unwrap();
+    save(&mut g, 0, Some(1), "Two").unwrap();
+    assert!(!r.view(&g).programs[1].unsaved, "395: not marked");
+    assert_eq!(g.run.programs[0].source, Some(1), "the slot it saved over");
+    // Emptied, a tab with a source reads unsaved (no saved program is empty).
+    let set1 =
+        |g: &mut GameState, entries: Vec<Entry>| r.apply(g, &Action::SetProgram { program: 1, entries }).unwrap();
+    let kept = g.run.programs[1].entries.clone();
+    set1(&mut g, vec![]);
+    assert!(r.view(&g).programs[1].unsaved, "an emptied tab");
+    set1(&mut g, kept);
+    assert!(!r.view(&g).programs[1].unsaved, "an edit undone");
+    save(&mut g, 0, Some(0), "One").unwrap();
+    // Deleting slot 0: tab 0's source goes, tab 1's moves up.
+    r.apply(&mut g, &Action::DeleteLoadout { loadout: 0 }).unwrap();
+    assert_eq!((g.run.programs[0].source, g.run.programs[1].source), (None, Some(0)));
+    // An import keeps it by name.
+    let mut lib = g.career.library.clone();
+    lib.insert(0, crate::state::Loadout { name: "First".into(), ..lib[0].clone() });
+    r.apply(&mut g, &Action::ImportLibrary { library: lib }).unwrap();
+    assert_eq!(g.run.programs[1].source, Some(1), "Two, now second");
+    r.apply(&mut g, &Action::ImportLibrary { library: vec![] }).unwrap();
+    assert_eq!(g.run.programs[1].source, None);
+}
+
 #[test]
 fn an_imported_library_replaces_the_whole_library_and_survives_a_json_round_trip() {
     // 344: the web client's copy of the library (browser storage) goes back in whole.

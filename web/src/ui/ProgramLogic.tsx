@@ -13,6 +13,7 @@ import { panelEntries } from './resourceOrder';
 import { Bar, ResChip, ShortNote, capText, commandName, lineCommand, name, shortText } from './common';
 import { clauseModulo, clauseValue, otherUnit, sameEntry } from './programEdit';
 import { commandHelp, tip, buttonTip } from './helpText';
+import { groupBuildings, groupTargets, type Grouped } from './pickerGroups';
 
 const CMPS: [Cmp, string][] = [
   ['gt', '>'],
@@ -686,11 +687,15 @@ export function LogicBody({ v, e, now, set, owned: showOwned = true }: { v: View
         <span class="line-logic">
           <b>Build</b>
           <select aria-label="Building" value={e.building} onChange={(ev) => set({ ...e, building: ev.currentTarget.value })}>
-            {options.map((b) => (
-              <option key={b.id} value={b.id} {...grayed(!b.unlocked)}>
-                {b.name}
-              </option>
-            ))}
+            {/* 402: under the Buildings panel's section headings, in its order. */}
+            <GroupedOptions
+              list={groupBuildings(v, options)}
+              option={(b) => (
+                <option key={b.id} value={b.id} {...grayed(!b.unlocked)}>
+                  {b.name}
+                </option>
+              )}
+            />
           </select>
           <label class="up-to">
             up to
@@ -819,6 +824,20 @@ export function newAct(v: View, verb: Verb): Extract<Entry, { op: 'act' }> {
   return { op: 'act', verb, target, tab: spec?.tab ? 0 : null, amount };
 }
 
+/** (402) A dropdown's options under `<optgroup>` headings: the ungrouped first. */
+function GroupedOptions<T>({ list, option }: { list: Grouped<T>; option: (item: T) => ComponentChildren }) {
+  return (
+    <>
+      {list.loose.map(option)}
+      {list.groups.map((g) => (
+        <optgroup key={g.label} label={g.label}>
+          {g.items.map(option)}
+        </optgroup>
+      ))}
+    </>
+  );
+}
+
 /** The one editor of every verb: `<verb> <target> [tab] [amount]`, each slot a dropdown or a
  * number as the view's verb list says. */
 function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set: (e: Entry) => void }) {
@@ -849,11 +868,15 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
       {options && (
         <select aria-label="Target" value={e.target ?? ''} onChange={(ev) => set({ ...e, target: ev.currentTarget.value === '' ? null : ev.currentTarget.value })}>
           {spec?.target_all && <option value="">all</option>}
-          {options.map((t) => (
-            <option key={t.value} value={t.value} {...grayed(t.unavailable)}>
-              {t.label}
-            </option>
-          ))}
+          {/* 402: Research's and Fund's choices under their panel's headings. */}
+          <GroupedOptions
+            list={groupTargets(v, e.verb, options)}
+            option={(t) => (
+              <option key={t.value} value={t.value} {...grayed(t.unavailable)}>
+                {t.label}
+              </option>
+            )}
+          />
         </select>
       )}
       {!spec && e.target && <span class="muted">{targetWords(v, e.target)}</span>}

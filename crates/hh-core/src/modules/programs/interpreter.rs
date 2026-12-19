@@ -628,7 +628,14 @@ fn act(
         Verb::LoadProgram => match (loadout_named(g, target), tab) {
             // 391: left on the empty library's placeholder: nothing to do, done.
             (None, _) if empty_library_line(target, NO_SAVED_PROGRAMS, None) => LineOutcome::Done,
-            (Some(at), Some(t)) if holds_loadout(g, at, t) => LineOutcome::Done,
+            (Some(at), Some(t)) if holds_loadout(g, at, t) => {
+                // (402) The tab holds that program: it is the tab's source, as a load makes it,
+                // unless its source holds those lines too (a copy saved under another name).
+                if !g.run.programs[t as usize].source.is_some_and(|s| holds_loadout(g, s, t)) {
+                    g.run.programs[t as usize].source = Some(at);
+                }
+                LineOutcome::Done
+            }
             // 395: never over unsaved edits; done, the step only ([`load_blocked`]).
             (Some(_), Some(t)) if g.run.programs.get(t as usize).is_some_and(Program::unsaved) => LineOutcome::Done,
             (Some(at), Some(t)) => ok(load_loadout(r, g, at, t)),

@@ -51,6 +51,7 @@ const KEYS = [
   { id: 'close', text: 'menu.key_close', keys: ['Esc'] },
   { id: 'read', text: 'menu.key_read', keys: ['Enter'] },
   { id: 'indent', text: 'menu.key_indent', keys: ['Tab', 'Shift+Tab'] },
+  { id: 'save', text: 'menu.key_save', keys: ['Ctrl+S'] },
   { id: 'talent', text: 'menu.key_talent', keys: ['Enter', 'Delete', '←', '→'] },
 ] as const;
 

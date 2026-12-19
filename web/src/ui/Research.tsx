@@ -9,12 +9,13 @@ import { PanelLine, ResChip, Section, cardButton, freshClass, needsStorage, useH
 import { EffectGroups } from './effectLines';
 import { KeptChip, ResearchChip } from './icons';
 import { tip } from './helpText';
+import { researchSections } from './pickerGroups';
 
 export function Research({ s }: { s: Store }) {
   const v = s.view;
   const hide = useHideCompleted(HIDE_COMPLETED_RESEARCH_KEY, false);
   const shown = v.research.filter((r) => (r.visible || r.done) && hide.shows(r.id, r.done));
-  const cats = [...new Set(v.research.map((r) => r.category))];
+  const cats = researchSections(v);
   const sci = v.resources.find((r) => r.id === 'science');
   return (
     <div class="panel" data-panel="research">

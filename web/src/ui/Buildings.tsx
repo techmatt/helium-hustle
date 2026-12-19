@@ -14,6 +14,7 @@ import { Chip } from './icons';
 import { padsShortOfFuel, shortOfFuelText } from './padState';
 import { inPanelOrder } from './resourceOrder';
 import { grownSizes, packSections } from './sectionPack';
+import { buildingSections } from './pickerGroups';
 import { tip, buttonTip } from './helpText';
 
 /** The building whose copies are the pads (`v.pads`). */
@@ -22,13 +23,6 @@ const LAUNCH_PAD = 'launch_pad';
 /** `?all-cards` in the URL (the QA checker's): every building's card, revealed or not, so
  * every card picture can be looked at. Display only; off in normal use. */
 const ALL_CARDS = new URLSearchParams(location.search).has('all-cards');
-
-/** Capacity (storage and boredom caps) is the second section, after Core (Matt, 140).
- * Display only: the building rows keep their content order, which the engine resolves in. */
-function sectionOrder(cats: string[]): string[] {
-  const rest = cats.filter((c) => c !== 'core' && c !== 'capacity');
-  return [...cats.filter((c) => c === 'core'), ...cats.filter((c) => c === 'capacity'), ...rest];
-}
 
 /** This run's memory for the packing (144), display only: each category's buildings shown
  * so far (sizes only grow), and when each row of the last layout appeared (its fade-in). A
@@ -80,7 +74,8 @@ export function Buildings({ s }: { s: Store }) {
   const land = v.resources.find((r) => r.id === 'land');
   const shown = v.buildings.filter((b) => b.visible || b.owned > 0 || ALL_CARDS);
   // Categories in content order of their first building, but Capacity right after Core (140).
-  const categories = sectionOrder([...new Set(v.buildings.map((b) => b.category))]);
+  // Capacity second, after Core (140; shared with Blocks' Build dropdown, 402).
+  const categories = buildingSections(v);
   const tags = navShown(v, 'ideologies');
   // Sections packed into rows by fit (144): sized by what the run has shown, never fewer.
   const [probe, cols] = useColumns();

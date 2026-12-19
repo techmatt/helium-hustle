@@ -102,6 +102,24 @@ Variables and the right column (Variables, Library, All instructions):
   an empty tab's draft counts; a reload drops drafts (they live in the page), so the flag
   clears on load. *Defaults (399):* the Library's manual Load replaces an open draft too
   (the editor shows the loaded lines); its Save and Overwrite apply the draft first.
+- **A tab's source program (Matt, Dec 18; 402).** Each tab remembers its source Library
+  program: a Load (manual, startup or a program's `load` line), Save and Save-as set it;
+  deleting that program clears it; it is saved with the game (`Program.source`). The tab
+  reads "Program B (BasicStart)" clean, "Program B (BasicStart*)" with unsaved edits (395's
+  state, a draft included), a long name cut with "…"; with no source, plain "Program B".
+  **Ctrl+S** (Blocks and Text; Text applies its draft first, as Save does) saves the open tab
+  over its source, holding off the browser's save-page dialog; with no source it focuses
+  the "Save Program X as" name. The Library's rows: [programs-panels.md](programs-panels.md).
+  395's rule stands: another tab saving over the source leaves a clean tab clean. *Defaults
+  (402):* a `load` line done because the tab already holds the program sets the source too
+  (unless its source holds the same lines);
+  a library imported from browser storage keeps a source by name; Cmd+S works as Ctrl+S.
+- **Blocks' dropdowns under headings (Matt, Dec 18; 402).** Build, Research and Fund list
+  their choices under their panel's section headings, in its order (Buildings' categories,
+  Core and Capacity first; Research's categories; Projects' Global, Ships, Forever), a
+  heading only where its group lists something; which items show is unchanged; Text is
+  unchanged. *Default (402):* command lines get none (the Commands panel has no sections;
+  Buy's and Promote's targets are already their own dropdowns); `cheapest` stays on top.
 - **Pickers list everything unlocked this career (Matt, Dec 15; 376).** Goal: design
   programs before things are available right now. Every option list in the editor (Blocks'
   dropdowns for build, run, research, fund, buy, set pads, focus, pick and the like, and the
@@ -131,22 +149,8 @@ Variables and the right column (Variables, Library, All instructions):
   (360: the value in its hover); Build's "have N" stays. An `up to` line with its target held
   (the `until done` test) is tinted light green, in a block or not (Matt, Dec 17; 388).
   Spec: [docs/ui/programs.md](../ui/programs.md).
-- **Program tabs at a glance (Matt, 2026-11-26).** Each of the right column's program tabs
-  shows its processor count beside its number (`1 ⚙2`); a tab with none shows just its
-  number, dimmed. A tab with processors has a status light left of the number, judged on
-  the last day played: green, every step ran in full; yellow, some steps were short, failed
-  or skipped; red, nothing useful ran (empty, no step taken, every step failed, or a line
-  that doesn't read). Its hover says why ("2 processors · 6 of 8 steps ran in full · Load
-  Pads: short on energy"). The engine judges it (the view's `status`, from a per-day
-  step tally); the open tab's "N assigned (M free)" line stays. *Defaults (114):* skipped
-  is an output that would pass its cap or `load`/`launch pads` with no pad ready (another verb with its goal
-  met is done, in full); a
-  failed step is short (no command runs part way); a locked line or a processor not running (Data Centers unpaid)
-  makes it yellow too; no step taken (also before the first day with processors) is red; an
-  edit keeps the day's tally; the hover names the first line in trouble, in line order. *Default (393, replacing 114's "counts as run"):* every pad line with nothing to load or
-  launch is that skip, the old command lines too.
-  *Default (293):* `pick` on a row not reached yet is gray "skipped", counted in full and
-  not named as trouble in the hover.
+- **Program tabs at a glance (Matt, 2026-11-26):** the right column's tab lights, in
+  [programs-panels.md](programs-panels.md) (moved in 402).
 - **The program panel and Commands (Matt, Dec 12; 348).** The right column's panel: −/+ sit
   next to "⚙ N assigned (M free)" as part of it; Reset and Editor stay on the right as the
   program's own actions. No Add row there: existing `if`/`while` lines stay editable in it

@@ -418,6 +418,11 @@ export interface ProgramView {
   /** (398) The engine holds that this page has a Text draft of the tab not applied yet
    * (`set_program_draft`): a program's `load` into the tab is held back meanwhile. */
   draft: boolean;
+  /** (402) The Library program (its index) the tab came from or was last saved to: a Load,
+   * Save or Save-as sets it, deleting that program clears it. Absent: none. */
+  source?: number | null;
+  /** (402) The tab holds unsaved edits (a draft included): the label's "*", the row's yellow. */
+  unsaved: boolean;
 }
 
 /** A program tab's light: green every step ran in full, yellow some were short or

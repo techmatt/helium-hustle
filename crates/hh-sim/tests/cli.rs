@@ -147,14 +147,14 @@ fn set_opt(mut a: Vec<String>, k: &str, v: &str) -> Vec<String> {
 const PINNED: &[(&str, u64, &str)] = &[
     ("random", 1, "f878f70a3321232c"),
     ("random", 2, "974e9a20428252f3"),
-    ("greedy", 1, "548cba0c5cbf9220"),
-    ("greedy", 2, "8061f376be3732c8"),
+    ("greedy", 1, "a29d4831befd98d8"),
+    ("greedy", 2, "3acd6dedc887b5a8"),
     ("author", 1, "9fdf3b5c1ae644b3"),
     ("author", 2, "788be9ae87578d9c"),
     ("casual", 1, "6103cc3c83924360"),
     ("casual", 2, "63cb9f908fec5127"),
-    ("handsoff", 1, "e12e94dfa20f0147"),
-    ("handsoff", 2, "11fa56ce4eedc59d"),
+    ("handsoff", 1, "b9e70b913370e1b5"),
+    ("handsoff", 2, "d0be6ca3f7338c25"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -313,7 +313,7 @@ fn full_view_child() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "d9bb6ff38dfd425e";
+const HANDSOFF_PIN: &str = "7d6b9cf10223abe4";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]

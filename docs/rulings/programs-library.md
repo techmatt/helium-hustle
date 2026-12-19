@@ -18,7 +18,7 @@ panel and its rows: [programs-panels.md](programs-panels.md).
   Duplicate names already held stay until deleted; a save under that name replaces the first
   one listed.
 - **Saves are quiet (Matt, Dec 17; 392; replaces 389's "Replaced <name>" notice).** In both
-  libraries a save (new, over a held name, or Overwrite) shows no notice; the row it wrote
+  libraries a save (new, over a held name, or a row's Save) shows no notice; the row it wrote
   flashes briefly in the list, scrolled into view. A refused save (an empty name, say) still
   says why.
 - **Programs persist (2026-11-22).** A player's programs carry over across runs (a saved

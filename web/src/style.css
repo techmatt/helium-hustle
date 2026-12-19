@@ -42,6 +42,8 @@
   --mech-tint: #f7efe2;
   --ok-head: #d3ecdb;
   --warn-head: #f5e6c3;
+  /* A tab light's yellow (a held `load`, 395), and 402's unsaved source row, tinted. */
+  --load-yellow: #e3b505;
   /* Kept (legacy) research (140): a gold edge, a faint gold tint, the ∞ chip's text. */
   --gold: #c9a227;
   --gold-tint: #fcf7e6;
@@ -745,6 +747,15 @@ ul.plain {
 .te-tabs button {
   font-family: var(--font-head);
   font-weight: 700;
+}
+/* 402: the tab's source Library program, cut with "…" when long. */
+.te-tab-source {
+  display: inline-block;
+  max-width: 12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
 }
 .te-tabs button.active {
   background: var(--sel-bg);
@@ -2559,7 +2570,7 @@ div.effect-source {
   background: var(--pos);
 }
 .prog-light.yellow {
-  background: #e3b505;
+  background: var(--load-yellow);
 }
 .prog-light.red {
   background: var(--neg);
@@ -3162,6 +3173,19 @@ button.go:hover:not(:disabled) {
 .library-list .startup-tag {
   color: var(--accent);
   font-size: 0.85em;
+}
+/* 402: the open tab's source program: light green clean, yellow with unsaved edits; a row's
+   Save asking "Overwrite?" stands out. */
+.library-list li.source-clean {
+  background: var(--met-tint);
+}
+.library-list li.source-unsaved {
+  background: color-mix(in srgb, var(--load-yellow) 40%, transparent);
+}
+.library-list button.armed {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
 }
 /* A save's row flashes where it went (392: saves show no notice; both libraries). */
 /* Two identical animations, alternated per save, so a row saved again restarts its flash. */

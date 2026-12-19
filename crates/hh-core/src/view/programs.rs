@@ -51,6 +51,12 @@ pub struct ProgramView {
     /// (398) The engine holds that the page has a Text draft of this tab not applied yet
     /// (`SetProgramDraft`): the page tells it only when that changes.
     pub draft: bool,
+    /// (402) The Library program the tab came from or was last saved to (`Program::source`).
+    pub source: Option<u32>,
+    /// (402) The tab holds unsaved edits (`Program::unsaved`, a draft included; an emptied
+    /// tab with a source too, as no saved program is empty): its label's "*" and its source
+    /// row's yellow.
+    pub unsaved: bool,
 }
 
 /// A program tab's status light: how its steps went the last day played.
@@ -313,6 +319,8 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
             repeats: (0..p.entries.len() as u32).map(|l| p.repeats.get(&l).copied()).collect(),
             status: status(r, g, i, running[i]),
             draft: p.draft,
+            source: p.source,
+            unsaved: p.unsaved() || p.source.is_some() && p.entries.is_empty(),
         })
         .collect()
 }

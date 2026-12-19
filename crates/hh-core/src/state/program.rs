@@ -679,6 +679,11 @@ pub struct Program {
     /// the engine never sees its lines, but the tab counts as unsaved while it stands.
     #[serde(default, skip_serializing_if = "is_default")]
     pub draft: bool,
+    /// (402) The Library program the tab's lines came from or were last saved to: set by a
+    /// Load (manual, startup or a program's `load`), Save and Save-as; cleared with its slot.
+    /// The view labels the tab with it and Ctrl+S saves over it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<u32>,
 }
 
 /// (395) A tab's lines against what was last loaded into it or saved from it.

@@ -13,20 +13,16 @@ import { panelEntries } from './resourceOrder';
 import { projectArt } from './cardArt';
 import { ScopeIcon } from './icons';
 import { tip } from './helpText';
+import { projectGroups } from './pickerGroups';
 
 export function Projects({ s }: { s: Store }) {
   const v = s.view;
-  // Timelines go unnamed until the swarm's reveal (1.11 starts the calendar): nothing
-  // upcoming is telegraphed (ui.md).
-  const revealed = v.saga.timeline !== null;
-  // The screen's groups in the engine's order (299, `projects::shown_order`, which excess
-  // funding follows): Global, Ships (the player-built warships), Forever.
-  // A group's note is for special behavior only: Global has none (353).
-  const groups: [string, (p: ProjectView) => boolean, string, string | null][] = [
-    ['timeline', (p) => p.scope === 'timeline' && !p.group, revealed ? 'Global (this timeline)' : 'Global', null],
-    ['ships', (p) => p.group === 'ships', 'Ships', panelText('projects.scope_ships')],
-    ['forever', (p) => p.scope === 'forever' && !p.group, 'Forever', panelText('projects.scope_forever')],
-  ];
+  // The screen's groups (`projectGroups`: Global, Ships, Forever in the engine's order;
+  // shared with Blocks' Fund dropdown, 402). Timelines go unnamed until the swarm's reveal:
+  // nothing upcoming is telegraphed (ui.md). A group's note is for special behavior only:
+  // Global has none (353).
+  const notes: Record<string, string> = { ships: panelText('projects.scope_ships'), forever: panelText('projects.scope_forever') };
+  const groups: [string, (p: ProjectView) => boolean, string, string | null][] = projectGroups(v).map(([k, member, title]) => [k, member, title, notes[k] ?? null]);
   // Finished one-offs show as done cards unless hidden (the default).
   const hide = useHideCompleted(HIDE_COMPLETED_PROJECTS_KEY, true);
   return (

@@ -3,8 +3,11 @@
 // 360: no cap, the list scrolls):
 // the "Save Program X as [name] Save" box at the top (the tab open in the view, as a new
 // slot), then every saved program as a row with its line count, Load (into that tab),
-// Overwrite (that tab's lines over it; 395: beside Load) and a "…" menu: Startup, Rename and
-// Delete. The library is career state in the engine
+// Save (that tab's lines over it; 395: beside Load) and a "…" menu: Startup, Rename and
+// Delete. 402: the tab's source program (the engine's `source`: the one it was loaded from or
+// saved to) is tinted, green clean, yellow with unsaved edits; its Save saves at once, any
+// other row's Save asks "Overwrite?" first (a second press saves; ~3 s or a press elsewhere
+// disarms). Ctrl+S saves over the source, or with none focuses the Save-as name. The library is career state in the engine
 // (it outlives retirement, and loading is how a program comes back in a later run); the web
 // client also keeps it in browser storage, so it carries across new games and loaded saves
 // (store.ts, `LIBRARY_KEY`). Once Bootstrap is built (293), one saved program may be marked
@@ -24,12 +27,19 @@ import { savedIndex, useSavedFlash } from './savedFlash';
 import { FoldHead, useFold } from './SidePanel';
 import { draftLines, flushDraft, followProgram } from './TextEditor';
 
+/** (402) How long a row's "Overwrite?" stays armed. */
+const ARM_MS = 3000;
+
 export function Library({ v, program }: { v: View; program: number }) {
   const [open, toggle] = useFold('library');
   const [name, setName] = useState(`Program ${slotLetter(program)}, run ${v.run}`);
   const [renaming, setRenaming] = useState<number | null>(null);
   const [newName, setNewName] = useState('');
   const [menu, setMenu] = useState<number | null>(null);
+  // 402: the row whose Save asks "Overwrite?" now.
+  const [armed, setArmed] = useState<number | null>(null);
+  const nameBox = useRef<HTMLInputElement>(null);
+  const focusName = useRef(false);
   const list = useRef<HTMLUListElement>(null);
   const renameBox = useRef<HTMLInputElement>(null);
   const [flashClass, flash] = useSavedFlash(list, 'data-loadout');
@@ -47,7 +57,31 @@ export function Library({ v, program }: { v: View; program: number }) {
     document.addEventListener('pointerdown', close);
     return () => document.removeEventListener('pointerdown', close);
   }, [menu]);
+  // 402: an armed Save disarms after ~3 s or a press anywhere but on it.
+  useEffect(() => {
+    if (armed === null) return;
+    const t = window.setTimeout(() => setArmed(null), ARM_MS);
+    const away = (e: PointerEvent) => {
+      const b = list.current?.querySelector(`[data-testid="loadout-overwrite-${armed}"]`);
+      if (!b?.contains(e.target as Node)) setArmed(null);
+    };
+    document.addEventListener('pointerdown', away);
+    return () => {
+      window.clearTimeout(t);
+      document.removeEventListener('pointerdown', away);
+    };
+  }, [armed]);
+  // 402: Ctrl+S was pressed with no source while folded: the name box takes focus once open.
+  useEffect(() => {
+    if (open && focusName.current) {
+      focusName.current = false;
+      nameBox.current?.focus();
+      nameBox.current?.select();
+    }
+  }, [open]);
   const lib = v.library;
+  const source = v.programs[program]?.source ?? null;
+  const unsaved = v.programs[program]?.unsaved ?? false;
   // 399: a Text draft typed and not applied yet counts: Save applies it first.
   const empty = (draftLines(program) ?? v.programs[program]?.entries.length ?? 0) === 0;
   const okName = name.trim().length > 0;
@@ -62,6 +96,37 @@ export function Library({ v, program }: { v: View; program: number }) {
     // replaced that program in place (the engine's call; the list not growing shows it).
     const after = store.view.library;
     flash(savedIndex(after, after.length > lib.length, slot, as));
+  };
+  // 402: Ctrl+S (Cmd+S) anywhere in the view saves the tab over its source, the browser's
+  // save-page dialog held off; with no source, the Save-as name box takes focus.
+  const latest = useRef({ source, empty, save, open, toggle });
+  latest.current = { source, empty, save, open, toggle };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || (e.code !== 'KeyS' && e.key.toLowerCase() !== 's')) return;
+      e.preventDefault();
+      if (e.repeat) return;
+      const l = latest.current;
+      if (l.source !== null && store.view.library[l.source]) {
+        if (!l.empty) l.save(l.source);
+        else setNotice(`Program ${slotLetter(program)} has no lines to save`);
+      } else if (l.open) {
+        nameBox.current?.focus();
+        nameBox.current?.select();
+      } else {
+        focusName.current = true;
+        l.toggle();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+  // A row's Save (402): on the source row at once; elsewhere a first press arms it.
+  const rowSave = (i: number) => {
+    if (i === source || armed === i) {
+      setArmed(null);
+      save(i);
+    } else setArmed(i);
   };
   // A menu item acts, then the menu closes.
   const pick = (f: () => void) => () => {
@@ -83,6 +148,7 @@ export function Library({ v, program }: { v: View; program: number }) {
             <label for="loadout-name">Save Program {letter} as</label>
             <input
               id="loadout-name"
+              ref={nameBox}
               type="text"
               data-testid="loadout-name"
               value={name}
@@ -111,7 +177,7 @@ export function Library({ v, program }: { v: View; program: number }) {
                 <li
                   key={i}
                   data-loadout={i}
-                  class={[v.startup === i && 'startup', flashClass(i)].filter(Boolean).join(' ') || undefined}
+                  class={[v.startup === i && 'startup', source === i && (unsaved ? 'source-unsaved' : 'source-clean'), flashClass(i)].filter(Boolean).join(' ') || undefined}
                   onFocusOut={(e) => {
                     // Focus leaving the row closes its menu.
                     if (menu === i && !e.currentTarget.contains(e.relatedTarget as Node | null)) setMenu(null);
@@ -164,13 +230,19 @@ export function Library({ v, program }: { v: View; program: number }) {
                     </button>
                     <button
                       type="button"
-                      class="tiny"
                       data-testid={`loadout-overwrite-${i}`}
                       disabled={empty}
-                      {...tip(`Save Program ${letter}'s lines over this one, keeping its name`)}
-                      onClick={() => save(i)}
+                      class={armed === i ? 'tiny armed' : 'tiny'}
+                      {...tip(
+                        i === source
+                          ? `Save Program ${letter}'s lines over this one, its source (Ctrl+S)`
+                          : armed === i
+                            ? `Press again to save Program ${letter}'s lines over this one`
+                            : `Save Program ${letter}'s lines over this one, keeping its name (asks first)`
+                      )}
+                      onClick={() => rowSave(i)}
                     >
-                      Overwrite
+                      {armed === i ? 'Overwrite?' : 'Save'}
                     </button>
                     <button
                       type="button"

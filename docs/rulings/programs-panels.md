@@ -1,7 +1,7 @@
 # Rulings: program variables and the Programs view's right column
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
-Split from [programs-editor.md](programs-editor.md) (391): program variables and the
+Split from [programs-editor.md](programs-editor.md) (391; 402: the tab lights): program variables and the
 Variables panel, and the right column (Variables, Library, All instructions). The editors,
 gutter and instructions panel: [programs-editor.md](programs-editor.md).
 
@@ -37,8 +37,31 @@ gutter and instructions panel: [programs-editor.md](programs-editor.md).
   program. Variables is a compact table (name, start as a number-width input, current value
   as plain text, ×; an add row at the bottom) scrolling on its own past about 6 rows. The
   Library is a list: the "Save Program X as [name] Save" box on top, then each saved
-  program as a row with its line count, Load, Overwrite (Matt, Dec 17; 395: beside Load,
-  same style, quiet as before) and a "…" menu (Startup, Rename, Delete); the startup program's row shows it. Variables and Library fold, their headers
+  program as a row with its line count, Load, Save (Matt, Dec 17; 395: beside Load,
+  same style, quiet as before; 402: was Overwrite) and a "…" menu (Startup, Rename, Delete); the startup program's row shows it. Variables and Library fold, their headers
   showing a count ("Variables 7", "Library 3"; 360: no cap); All instructions fills the rest.
   *Defaults (352):* the "…" menu opens as a strip under its row (no popover the list would
   clip); whether each panel is folded is a browser preference, open by default.
+- **Library Save and tints (Matt, Dec 18; 402).** On the open tab's source row
+  ([programs-editor.md](programs-editor.md), *A tab's source program*) Save saves at once;
+  on any other row the first press turns it to "Overwrite?", a second saves (that row
+  becomes the source), and a press elsewhere or ~3 s disarms it. Only the source row is
+  tinted: light green clean, yellow with unsaved edits. *Default (402):* the yellow is the load
+  block's tab light (`--load-yellow`) at 40% over the row, the green the held `up to` line's;
+  an emptied tab with a source reads unsaved.
+- **Program tabs at a glance (Matt, 2026-11-26; from programs-editor.md, 402).** Each of the right column's program tabs
+  shows its processor count beside its number (`1 ⚙2`); a tab with none shows just its
+  number, dimmed. A tab with processors has a status light left of the number, judged on
+  the last day played: green, every step ran in full; yellow, some steps were short, failed
+  or skipped; red, nothing useful ran (empty, no step taken, every step failed, or a line
+  that doesn't read). Its hover says why ("2 processors · 6 of 8 steps ran in full · Load
+  Pads: short on energy"). The engine judges it (the view's `status`, from a per-day
+  step tally); the open tab's "N assigned (M free)" line stays. *Defaults (114):* skipped
+  is an output that would pass its cap or `load`/`launch pads` with no pad ready (another verb with its goal
+  met is done, in full); a
+  failed step is short (no command runs part way); a locked line or a processor not running (Data Centers unpaid)
+  makes it yellow too; no step taken (also before the first day with processors) is red; an
+  edit keeps the day's tally; the hover names the first line in trouble, in line order. *Default (393, replacing 114's "counts as run"):* every pad line with nothing to load or
+  launch is that skip, the old command lines too.
+  *Default (293):* `pick` on a row not reached yet is gray "skipped", counted in full and
+  not named as trouble in the hover.
