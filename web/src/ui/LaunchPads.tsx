@@ -86,10 +86,11 @@ export function LaunchPads({ s }: { s: Store }) {
         <div class="cards">
           {v.pads.map((p, i) => {
             // The head's tint: green Ready, yellow paused (a paused full pad reads Paused),
-            // red full but short of fuel, yellow No cargo (Load skips it), neutral loading or idle.
+            // red full but short of fuel, yellow No cargo (Load skips it), neutral loading, idle or
+            // returning (403: after a launch it neither loads nor launches for its cooldown days).
             const state = padState(p);
             const ready = state === 'ready';
-            const label = { idle: p.unpaid ? 'idle: upkeep unpaid' : 'inactive', paused: 'Paused', nocargo: 'No cargo: pick one', ready: 'Ready', blocked: Number(propellant) > 0 ? 'Full: insufficient fuel' : 'Full: no fuel', cooling: `Full: ready in ${p.cooldown} day${p.cooldown === 1 ? '' : 's'}`, loading: 'loading' }[state];
+            const label = { idle: p.unpaid ? 'idle: upkeep unpaid' : 'inactive', paused: 'Paused', nocargo: 'No cargo: pick one', ready: 'Ready', blocked: Number(propellant) > 0 ? 'Full: insufficient fuel' : 'Full: no fuel', returning: `Returning (${p.cooldown} day${p.cooldown === 1 ? '' : 's'})`, loading: 'loading' }[state];
             return (
             <div
               class={`card pad pad-${state}${p.active ? '' : ' idle'}${ready ? ' ready' : ''}`}
@@ -101,7 +102,7 @@ export function LaunchPads({ s }: { s: Store }) {
             >
               <div class="card-head">
                 <h3>Pad {i + 1}</h3>
-                <span class={`pad-status${ready ? ' pad-ready' : p.unpaid || state === 'nocargo' ? ' neg' : state === 'idle' || state === 'loading' || state === 'cooling' ? ' muted' : ''}`}>{label}</span>
+                <span class={`pad-status${ready ? ' pad-ready' : p.unpaid || state === 'nocargo' ? ' neg' : state === 'idle' || state === 'loading' || state === 'returning' ? ' muted' : ''}`}>{label}</span>
               </div>
               <label
                 {...tip(
@@ -144,7 +145,7 @@ export function LaunchPads({ s }: { s: Store }) {
                   ? 'No cargo: pick a good for Load Pads to load'
                   : `Each Load Pads run loads up to ${num(p.load)} ${name(v, p.good)}`}{' '}
                 · a launch burns the fuel from the shared pool
-                {p.cooldown > 0 ? ` · cooling down ${p.cooldown} day${p.cooldown === 1 ? '' : 's'}` : ''}
+                {p.cooldown > 0 ? ` · returning: no loading or launch for ${p.cooldown} day${p.cooldown === 1 ? '' : 's'}` : ''}
               </div>
               <div>
                 Would pay <ResChip v={v} id="credits" /> {num(p.pays)} credits now

@@ -300,6 +300,8 @@ impl Econ {
             energy = (energy - self.market_cost.1).max(Fx::ZERO);
             market_spend = self.market_cost.0;
         }
+        // A pad's most cargo a day: a full pad per return timer and a day (403: it loads only once
+        // back, so this is an upper bound that assumes it fills in a day).
         let through = self.pad_cap.mul_ratio(1, self.cooldown + 1);
         let mut fuel_free = made[self.fuel].max(Fx::ZERO);
         let fuel_buy = self.buy.get(&self.fuel).copied();

@@ -243,6 +243,7 @@ export type Reading =
         | 'free_processors'
         | 'free_land'
         | 'idle_pads'
+        | 'returning_pads'
         | 'days_since_purchase'
         | 'run_day'
         | 'run_number'

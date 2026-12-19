@@ -699,9 +699,10 @@ pub fn at_cap(v: &View, res: &str) -> bool {
     cap(v, res).is_some_and(|c| amount(v, res) >= c)
 }
 
-/// Whether an active pad on `res` has room for more of it.
+/// Whether an active pad on `res` has room for more of it and can load now (403: not one
+/// returning from a launch).
 pub fn pad_takes(v: &View, res: &str) -> bool {
-    v.pads.iter().any(|p| p.active && p.good.as_deref() == Some(res) && p.cargo < p.capacity)
+    v.pads.iter().any(|p| p.active && p.cooldown == 0 && p.good.as_deref() == Some(res) && p.cargo < p.capacity)
 }
 
 /// A resource's net change a day in the view.

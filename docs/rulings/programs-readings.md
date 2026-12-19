@@ -27,4 +27,5 @@ The readings as implemented: [rules/programs-readings.md](../rules/programs-read
   ideology ranks, demand, speculators and `research cheapest`; `%` stays Bootstrap's. The golden game runs a short condition program, pinning the interpreter, from the
   `golden_start` scenario with `if` open (049_1). *Defaults (040):* `free processors` is
   granted by active buildings less assigned (what `assign processors ... all` would add);
-  `idle pads` is pads with no cargo (a cooling pad counts, and a No-cargo pad, 069).
+  `idle pads` is pads with no cargo (a No-cargo pad counts, 069), not a pad returning from a launch
+  (Matt, Dec 18; 403: an empty pad waiting is not a No-cargo pad); `returning pads` counts those (403).

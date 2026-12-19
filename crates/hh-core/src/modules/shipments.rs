@@ -1,4 +1,4 @@
-//! **shipments**: launch pads, loading, launching, payouts and cooldowns
+//! **shipments**: launch pads, loading, launching, payouts and pads' return timers
 //! (docs/rules/shipments.md).
 
 use std::collections::BTreeMap;
@@ -47,7 +47,7 @@ pub static DEF: ModuleDef = ModuleDef {
                 "launch_cooldown",
                 K::Int,
                 Some(("0", "100000")),
-                "days after a launch before the pad can launch again",
+                "days a pad is returning after a launch: it neither loads nor launches",
             ),
             param(
                 "driver_cargo_per_segment",
@@ -159,7 +159,7 @@ pub fn load_amount(r: &Rules, g: &GameState) -> Fx {
     per * modifier(r, g, "cargo_capacity_mult")
 }
 
-/// Load Pads: each active, unpaused pad takes up to the load amount
+/// Load Pads: each active, unpaused pad not returning takes up to the load amount
 /// from its good's stockpile, to its capacity; pads load in loading-priority
 /// order of their goods (pad order within a good), so a short stockpile goes
 /// to the higher-priority good's pads first. A No-cargo pad loads nothing.
@@ -182,11 +182,11 @@ pub fn load(r: &Rules, g: &mut GameState, only: Option<&str>) {
     }
 }
 
-/// What Load puts aboard pad `i` now (0 when No cargo, paused, inactive, full
-/// or out of the good).
+/// What Load puts aboard pad `i` now (0 when No cargo, paused, inactive,
+/// returning, full or out of the good).
 fn load_take(g: &GameState, i: usize, per: Fx, cap: Fx) -> Fx {
     let Some(good) = pad_good(g, i) else { return Fx::ZERO };
-    if !pad_active(g, i) || g.run.pads[i].paused {
+    if !pad_active(g, i) || g.run.pads[i].paused || returning(g, i) {
         return Fx::ZERO;
     }
     per.min(cap - g.run.pads[i].cargo).min(g.amount(good)).max(Fx::ZERO)
@@ -211,7 +211,7 @@ pub fn launches(r: &Rules, g: &GameState, i: usize, only: Option<&str>) -> bool 
     on(g, i, only) && !g.run.pads[i].paused && ready(r, g, i)
 }
 
-/// A pad can launch now: active, cooled down, cargo aboard and fuel in stock
+/// A pad can launch now: active, not returning, cargo aboard and fuel in stock
 /// (only a pad with a good holds cargo).
 pub fn can_launch(r: &Rules, g: &GameState, i: usize) -> bool {
     let p = &g.run.pads[i];
@@ -245,11 +245,18 @@ pub fn launch_full(r: &Rules, g: &mut GameState, only: Option<&str>) {
     }
 }
 
-/// Pad `i` is idle: no cargo aboard (a No-cargo pad always is). `set pads`
-/// switches only idle pads (of another good or No cargo), and the `idle pads`
-/// reading counts them.
+/// Pad `i` is idle: no cargo aboard and not returning (a No-cargo pad not
+/// returning always is; 403: an empty pad waiting out its return is not idle).
+/// `set pads` switches only idle pads (of another good or No cargo), and the
+/// `idle pads` reading counts them.
 pub fn idle(g: &GameState, i: usize) -> bool {
-    g.run.pads[i].cargo == Fx::ZERO
+    g.run.pads[i].cargo == Fx::ZERO && !returning(g, i)
+}
+
+/// Pad `i` is returning (403): its `launch_cooldown` days after a launch, when it neither
+/// loads nor launches. The `returning pads` reading counts these.
+pub fn returning(g: &GameState, i: usize) -> bool {
+    g.run.pads[i].cooldown > 0
 }
 
 /// `set pads <good> up to N`: while fewer than `n` pads carry `good`, an idle
@@ -303,7 +310,7 @@ pub fn act_pay_mult(r: &Rules, g: &GameState) -> Fx {
 
 /// Launches pad `i` (checked by the caller): burns fuel, pays `base value ×
 /// demand × cargo × shipment_credit_mult`, saturates the good's demand and
-/// starts the cooldown.
+/// starts its return timer (403).
 pub fn launch(r: &Rules, g: &mut GameState, i: usize) {
     let fuel = fuel(r, g);
     g.consume("launch", PROPELLANT, fuel);
@@ -458,7 +465,7 @@ pub fn launch_action(r: &Rules, g: &mut GameState, pad: u32) -> Result<(), Strin
         return Err(format!("launch: no pad {}", pad + 1));
     }
     if !can_launch(r, g, i) {
-        return Err(format!("launch: pad {} can't launch (inactive, cooling down, empty or no fuel)", pad + 1));
+        return Err(format!("launch: pad {} can't launch (inactive, returning, empty or no fuel)", pad + 1));
     }
     launch(r, g, i);
     Ok(())
@@ -520,7 +527,7 @@ pub fn set_loading_priority(r: &Rules, g: &mut GameState, order: &[String]) -> R
     Ok(())
 }
 
-/// Each day, pads cool down.
+/// Each day, returning pads' timers run down.
 pub fn tick(g: &mut GameState) {
     for p in &mut g.run.pads {
         p.cooldown = p.cooldown.saturating_sub(1);

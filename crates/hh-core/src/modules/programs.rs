@@ -490,6 +490,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             | Reading::AtlasAsk
             | Reading::FreeLand
             | Reading::IdlePads
+            | Reading::ReturningPads
             | Reading::DaysSincePurchase
             | Reading::RunDay
             | Reading::RunNumber

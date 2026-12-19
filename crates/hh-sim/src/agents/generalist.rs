@@ -1068,13 +1068,10 @@ impl Generalist {
                 }
             }
         }
-        // A good piling at its cap that the pads carry, with no pad on it short of full:
-        // another pad, its outlet.
+        // A good piling at its cap that the pads carry, with no pad on it short of full and
+        // loading (403: a returning pad takes nothing): another pad, its outlet.
         if ships && v.building(pad).is_some_and(|b| b.unlocked && reachable(v, b)) {
-            let piling = v.pad_goods.first().into_iter().any(|g| {
-                at_cap(v, g)
-                    && !v.pads.iter().any(|x| x.active && x.good.as_deref() == Some(g.as_str()) && x.cargo < x.capacity)
-            });
+            let piling = v.pad_goods.first().into_iter().any(|g| at_cap(v, g) && !crate::agents::pad_takes(v, g));
             if piling {
                 return Some((pad.to_string(), "an outlet for a full store"));
             }
@@ -1378,7 +1375,8 @@ impl Generalist {
         let v = p.view();
         let mut lines: Vec<Entry> = Vec::new();
         // Use what it makes: as many loads as the goods on hand fill the pads' room, then a
-        // launch.
+        // launch. (403: a returning pad's room counts too: the program stands until the next
+        // look, up to `max_gap` days, and a Load with no pad to take cargo is done for a step.)
         let loads: i64 = v
             .pads
             .iter()

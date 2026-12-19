@@ -78,6 +78,12 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   generalist's launching before cutting further. *310's mix:* Act 2's launch pay ×3.5 (`act2_pay_mult`; Act 1, the tutorial, as before); its command
   credits fade as `half / (half + the run's command credits)` (half 3,000; Act 1 in full); Exchange energy
   0.1 credits; Rhetoric's credits halved; Proving Grounds unchanged.
+- **Launch pads return (Matt, Dec 18; 403).** After a launch a pad is returning for
+  `launch_cooldown` days: it neither loads nor launches (one timer, both effects), keeps its good,
+  and is not idle. Intent: shipping all a good makes takes several pads of it (pads ≈ 1 + rate ×
+  timer / pad capacity; at about +6 Helium-3 a day, 2-3 He-3 pads). The timer's value is a
+  placeholder, tuned later from Matt's play. The Mass Driver has none; fuel, manual launches and
+  new runs (pads start ready) are unchanged.
 - **The day's rate is production less demand (2026-11-20).** What buildings and programs
   wanted counts, met or not, so Energy reads negative all through a brownout; a capped
   resource's rate is its uncapped rate. It is the Resources panel's per-day number (for the

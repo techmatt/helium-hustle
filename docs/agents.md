@@ -118,7 +118,7 @@ The expert: the author with the planner under it, on its stored strategies
 Every player looks when a decision is useful; how often is a knob. After acting, the author
 reads, from the view alone, the ticks until: its target is affordable (credits at this run's
 income a day between its last two looks; other costs at the view's `per_day`); the next
-research it wants is affordable; boredom reaches `dream_at`; the pad's cooldown ends; a stale
+research it wants is affordable; boredom reaches `dream_at`; a returning pad is back; a stale
 run would retire. The soonest not already true is its gap, clamped to
 `min_gap`..`max_gap`; `max_gap` covers what it can't foresee (events, demand, stalls). Greedy
 waits for its target or `max_gap`; random looks every `every` ticks; a forced retirement (Act 2 on) or

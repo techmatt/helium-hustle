@@ -1047,17 +1047,17 @@ Buy research time from Earth's labs.
 
 Load Pads
 
-### `commands:load_pads.description` 54f64019
+### `commands:load_pads.description` 35b10e66
 
-Load each active pad from its cargo's stockpile.
+Load each active pad from its cargo's stockpile. A pad returning from a launch takes nothing until it is back.
 
 ### `commands:launch_pads.name` 27fd9fbc
 
 Launch Pads
 
-### `commands:launch_pads.description` 157b3239
+### `commands:launch_pads.description` 211f7065
 
-Launch every full pad.
+Launch every full pad. A launched pad is returning for a while: it neither loads nor launches until it is back.
 
 ### `commands:dream.name` c6d5ed75
 

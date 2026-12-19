@@ -1085,8 +1085,8 @@ impl Author {
 
     /// The ticks until a decision is next useful, from what it can see: its
     /// target or the next research coming within reach (at its credit income
-    /// and the view's rates), boredom reaching `dream_at`, the pad's cooldown
-    /// ending, and the day a stale run would retire; at least `min_gap`, at
+    /// and the view's rates), boredom reaching `dream_at`, a returning pad
+    /// back (403), and the day a stale run would retire; at least `min_gap`, at
     /// most `max_gap` (what it can't foresee: events, demand, a stall).
     fn plan_gap(&self, v: &View, target: Option<&str>) -> u64 {
         let mut soon = u64::MAX;
@@ -1106,8 +1106,9 @@ impl Author {
                 sooner(&mut soon, t);
             }
         }
-        if let Some(pad) = v.pads.iter().find(|p| p.active && p.cooldown > 0) {
-            sooner(&mut soon, u64::from(pad.cooldown));
+        // (403: the soonest back of the returning pads, not the first.)
+        if let Some(days) = v.pads.iter().filter(|p| p.active && p.cooldown > 0).map(|p| p.cooldown).min() {
+            sooner(&mut soon, u64::from(days));
         }
         if v.can_retire && self.dir.retires_stale(v) {
             let stale = v.day.saturating_sub(self.built_day);

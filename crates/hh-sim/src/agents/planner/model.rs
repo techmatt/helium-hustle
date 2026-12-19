@@ -48,7 +48,8 @@ pub struct Recipe {
     pub needs: Option<String>,
     /// Content modifier keys scaling its output.
     pub mods: Vec<String>,
-    /// A `Ship`'s most steps a day (per pad: the pads' cargo over the cooldown).
+    /// A `Ship`'s most steps a day (per pad: the pads' cargo over the return timer and a day;
+    /// 403: an upper bound, as a pad loads only once back).
     pub max: Option<Fx>,
 }
 

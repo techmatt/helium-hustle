@@ -72,7 +72,7 @@ paused (*The judge*), so nothing reads them until the judge is rebased.
 - **M7** asks for Dream used and Class D bought ("Dream and research"), not for a run
   that actually lasted longer.
 - **M8**'s "diversified" is three goods of the four; a launch is seen as its good's market
-  revenue rising over a tick, or a ready pad cooling down after it.
+  revenue rising over a tick, or a ready pad returning after it.
 - **M9**'s threshold is set well above what one idle Cloud Compute processor earns in a
   forced-length run, so idling can't meet it.
 - **M10** counts use in the career, not both in the same run.

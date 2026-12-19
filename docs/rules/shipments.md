@@ -2,8 +2,8 @@
 
 Launch pads turn stockpiled goods into credits: commands load cargo onto pads, a launch burns
 propellant and pays by the good's demand ([demand.md](demand.md)). Loading and launching happen
-when programs run their commands ([programs.md](programs.md)); pads cool down later in the same
-day ([the day](day.md)).
+when programs run their commands ([programs.md](programs.md)); a launched pad is **returning** for a while
+after, neither loading nor launching, and its timer runs down later in the same day ([the day](day.md)).
 
 ## Rules
 
@@ -12,16 +12,16 @@ day ([the day](day.md)).
 resource, or an empty map, is a config load error.
 
 **Pads.** There is one pad per Launch Pad owned (`launch_pad`), in purchase order. Each pad
-holds a good or **No cargo**, a paused flag, its cargo and a cooldown in days. Whenever
-buildings change, pads are matched to the count: a new pad has No cargo, empty and cooled down, so
+holds a good or **No cargo**, a paused flag, its cargo and its return timer in days (`cooldown`). Whenever
+buildings change, pads are matched to the count: a new pad has No cargo, empty and not returning, so
 the player picks its good (`set_pad_good`); selling a Launch Pad drops the last pad, cargo and
 all. A No-cargo pad is idle: Load skips it, it never holds cargo, and the `idle_pads` reading
-counts it ([programs.md](programs.md)). A state saved before No cargo reads back with its pads' goods (the web's autosave from another rules revision is still discarded: [rulings/engine.md](../rulings/engine.md)). A pad is **active** while its
+counts it ([programs.md](programs.md)); a returning pad is not idle (below). A state saved before No cargo reads back with its pads' goods (the web's autosave from another rules revision is still discarded: [rulings/engine.md](../rulings/engine.md)). A pad is **active** while its
 index is below the number of working Launch Pads (active, upkeep paid:
 [economy.md](economy.md)): switching Launch Pads off, or leaving their upkeep unpaid, idles
 the last pads, which keep their cargo.
 
-**Loading** (the Load Pads command). Every active, unpaused pad with a good, in loading-priority order of its
+**Loading** (the Load Pads command). Every active, unpaused pad with a good that is not returning, in loading-priority order of its
 good (then pad order), takes from its good's stockpile:
 
 `take = min(load amount, pad_cargo_capacity − cargo, stockpile)` (never below 0)
@@ -32,7 +32,7 @@ in the loading-priority order of their good; pad order only breaks ties within a
 short stockpile fills that good's first pads and leaves its later ones short. A partial
 load is fine: the pad takes what there is.
 
-**Can launch.** A pad can launch when it is active, its cooldown is 0, it holds some cargo,
+**Can launch.** A pad can launch when it is active, not returning, it holds some cargo,
 and propellant on hand is at least its fuel: `fuel_per_pad × launch_fuel_mult` (Momentum
 Tether research, ×0.5; 271).
 
@@ -57,7 +57,7 @@ propellant can run out partway through.
    condition reads) and raises the good's
    best cargo (the most of it one launch carried this run, `best_cargo`, which the
    `launch_cargo` and `launch_full` conditions read; the pay, as credits earned, raises the
-   speculators' Attention, [attention.md](attention.md)), empties the pad and sets its cooldown to `launch_cooldown`.
+   speculators' Attention, [attention.md](attention.md)), empties the pad and sets it returning for `launch_cooldown` days (it keeps its good).
    While a timeline runs (and Sandbox is off) it also adds the launch to the timeline's launches, weighted by how
    full the pad was (cargo over a full pad's, at most 1): shipments raise shipyard output
    (270, [production.md](production.md)). While the active quest is a `quest_launches` one
@@ -69,10 +69,16 @@ propellant can run out partway through.
 5. Checks the achievements: this launch's pay and demand, then every other condition
    (cargo shipped today, shipments this run; [achievements.md](achievements.md)).
 
-**Cooldown.** At the end of each day's commands (after projects drain), every pad's cooldown
-drops by 1, stopping at 0. A pad launched by a program can launch again `launch_cooldown` days
-later. A manual launch between days loses no day: the next tick's commands still see the full
-cooldown, so a program can launch that pad again only on the `launch_cooldown + 1`th tick.
+**Returning** (403, Matt's ruling, Dec 18). A pad is returning while its timer is above 0: Load
+Pads skips it, so it stays empty, and it can't launch; it keeps its good, `set pads` won't switch it
+and the `idle_pads` reading doesn't count it (an empty pad waiting is not a No-cargo pad); the
+`returning_pads` reading counts it ([programs-readings.md](programs-readings.md)). At the end of
+each day's commands (after projects drain), every pad's timer drops by 1, stopping at 0. A pad
+launched by a program loads again `launch_cooldown` days later. A manual launch between days
+loses no day: the next tick's commands still see the full timer, so a program loads that pad
+again only on the `launch_cooldown + 1`th tick. The intent: one pad ships at most a pad's cargo
+per timer plus its filling days, so shipping all a good makes takes several pads of it, about
+`1 + rate × launch_cooldown / pad_cargo_capacity`.
 
 **Loading priority** is an ordering of every tradeable good, reset to content order each run.
 Load Pads serves pads in this order of their goods (pad order within a good), so a
@@ -93,12 +99,12 @@ segment returns the cargo aboard to its good's stockpile, which may pass the cap
 (`shipments::driver_sold`, 290). A new run empties it and clears its good.
 
 **A new run** starts with fresh pads (one per Launch Pad the run starts with, No cargo, empty,
-unpaused, cooled down) and the default loading priority.
+unpaused, not returning) and the default loading priority.
 
 ## Actions
 
 - **`launch { pad }`**: launches that pad now. Works on a paused pad and on one that is not
-  full. Illegal if there is no such pad, or it can't launch (inactive, cooling down, empty, or
+  full. Illegal if there is no such pad, or it can't launch (inactive, returning, empty, or
   propellant below `fuel_per_pad`).
 - **`set_pad_good { pad, good }`**: sets the good a pad carries; `good` null returns it to
   No cargo. Illegal if the good is not tradeable, the pad doesn't exist, or the active
@@ -132,7 +138,7 @@ carrying 20 titanium) and 1.4 Full Load (a full pad of He-3) teach.
 | `pad_cargo_capacity` | 100 | 1 to 1000000 | Cargo a pad holds when full. |
 | `fuel_per_pad` | 20 | 0 to 1000000 | Propellant burned per launch. |
 | `load_per_execution` | 5 | 0 to 1000000 | Units Load Pads puts on each pad, before research. |
-| `launch_cooldown` | 10 | 0 to 100000 | Days after a launch before the pad can launch again. |
+| `launch_cooldown` | 25 | 0 to 100000 | Days a pad is returning after a launch: it neither loads nor launches. |
 | `driver_cargo_per_segment` | 2 | 0 to 1000000 | Cargo each Mass Driver segment loads a day from its good's stockpile. |
 | `driver_capacity` | 100 | 1 to 1000000 | Cargo the Mass Driver launches at once. |
 | `driver_energy` | 200 | 0 to 1000000 | Energy one Mass Driver launch draws, before `driver_energy_mult`. |
@@ -155,7 +161,9 @@ Modifiers read ([README.md](README.md)): `launch_fuel_mult`, `driver_energy_mult
 
 - Conflict: load per execution was 5 in both the command effect and `game_config`; the engine
   keeps one home, the config's `load_per_execution`.
-- Candidate: the 10-day launch cooldown is the handoff's number; the data has none.
+- Ruling (Matt, Dec 18; revision 155): the launch cooldown is a return timer, blocking loading
+  as well as launching; 25 days is a placeholder, to be tuned from Matt's play (the handoff's
+  10-day launch-only cooldown before).
 - Candidate: a manual launch needs only some cargo (not a full pad) and fuel, and works on a
   paused pad.
 - Ruling (revision 4; 267): a loaded pad may switch goods; its cargo returns to the stockpile,

@@ -69,7 +69,7 @@ center 1"), so its program and the library still load; any other unreadable save
 still refused.
 
 **Readings** ([programs-readings.md](programs-readings.md)), written: a resource's name (`20%`
-a percent, `20` an amount), `free processors`, `free land`, `idle pads`, `<resource> per day`,
+a percent, `20` an amount), `free processors`, `free land`, `idle pads`, `returning pads`, `<resource> per day`,
 `days since a purchase`, `<building> owned` (or `owned <building>`), `run day` (or `day`),
 `year`, `years to the arrival` (or `years to arrival`), `alert level` (a percent, its `%`
 optional), `<axis> rank` (`humanist rank`), `<good> demand` (a percent, its `%` optional), `speculators`,

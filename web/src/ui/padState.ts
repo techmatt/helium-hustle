@@ -3,18 +3,18 @@
 
 import type { PadView, View } from '../engine';
 
-export type PadState = 'idle' | 'paused' | 'nocargo' | 'ready' | 'blocked' | 'cooling' | 'loading';
+export type PadState = 'idle' | 'returning' | 'paused' | 'nocargo' | 'ready' | 'blocked' | 'loading';
 
-/** Inactive, paused, No cargo, ready, full but short of propellant (`blocked`), full and
- * cooling down, or loading. */
+/** Inactive, returning after a launch (403: its `cooldown` days, when it neither loads nor
+ * launches), paused, No cargo, ready, full but short of propellant (`blocked`), or loading. */
 export function padState(p: PadView): PadState {
   const full = Number(p.cargo) >= Number(p.capacity);
   if (!p.active) return 'idle';
+  if (p.cooldown > 0) return 'returning';
   if (p.paused) return 'paused';
   if (p.good === null) return 'nocargo';
   if (p.ready) return 'ready';
   if (full && !p.fueled) return 'blocked';
-  if (full && p.cooldown > 0) return 'cooling';
   return 'loading';
 }
 

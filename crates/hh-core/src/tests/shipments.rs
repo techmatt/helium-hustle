@@ -27,11 +27,45 @@ fn shipments_load_launch_pay_and_cool_down() {
     r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
     assert_eq!(g.amount("credits"), pay);
     assert_eq!(g.amount("propellant"), f("5"));
-    assert_eq!((g.run.stats.shipments, g.run.pads[0].cooldown), (1, 10));
+    let back = r.p.shipments.launch_cooldown;
+    assert_eq!((g.run.stats.shipments, g.run.pads[0].cooldown), (1, back));
     assert!(g.run.markets["he3"].saturation >= f("0.1"));
     g.run.pads[0].cargo = f("100");
     set(&mut g, "propellant", "25");
-    assert!(r.apply(&mut g, &Action::Launch { pad: 0 }).is_err(), "cooling down");
+    assert!(r.apply(&mut g, &Action::Launch { pad: 0 }).is_err(), "returning");
+}
+
+/// 403: a launched pad is returning for `launch_cooldown` days: Load Pads leaves it empty, it
+/// keeps its good, `idle pads` doesn't count it and `returning pads` does; on the day the timer
+/// runs out it loads again.
+#[test]
+fn a_returning_pad_neither_loads_nor_counts_idle_until_back() {
+    use crate::state::Reading;
+    let r = rules();
+    let read = |g: &crate::state::GameState, what: Reading| crate::modules::programs::reading(&r, g, &what);
+    let mut g = r.new_game(1);
+    own(&mut g, "launch_pad", 1);
+    own(&mut g, "solar_panel", 3);
+    r.apply(&mut g, &Action::SetPadGood { pad: 0, good: Some("he3".into()) }).unwrap();
+    g.run.pads[0].cargo = f("100");
+    set(&mut g, "propellant", "25");
+    r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
+    let back = r.p.shipments.launch_cooldown;
+    assert!(back > 1, "the test needs a timer of a few days");
+    assert_eq!((g.run.pads[0].cooldown, g.run.pads[0].good.as_deref()), (back, Some("he3")), "keeps its good");
+    assert_eq!(read(&g, Reading::IdlePads), Some(Fx::ZERO), "a returning pad is not idle");
+    assert_eq!(read(&g, Reading::ReturningPads), Some(Fx::ONE));
+    program(&r, &mut g, &[("load_pads", 1)]);
+    // A manual launch between days loses no day: the next `back` ticks' Loads see it returning.
+    for day in 0..back {
+        set(&mut g, "he3", "50");
+        r.advance(&mut g, 1);
+        assert_eq!(g.run.pads[0].cargo, Fx::ZERO, "day {day}: returning, Load skips it");
+    }
+    assert_eq!(g.run.pads[0].cooldown, 0);
+    assert_eq!(read(&g, Reading::ReturningPads), Some(Fx::ZERO));
+    r.advance(&mut g, 1);
+    assert_eq!(g.run.pads[0].cargo, f("5"), "back: Load fills it again");
 }
 
 #[test]

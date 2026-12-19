@@ -328,7 +328,7 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
 /// The readings on offer, one per thing, only what the player has unlocked:
 /// the fill percent of each visible capped resource, then boredom's; the
 /// amount of each visible uncapped one (credits, science); free processors
-/// and free land; idle pads once there is a pad; with `if` (Conditional Logic,
+/// and free land; idle and returning pads once there is a pad; with `if` (Conditional Logic,
 /// 295) the basic gauges: each visible resource's day's rate, each building
 /// owned this career's count and the run's day; Process Telemetry's past them.
 /// A capped resource's entry is its percent; a clause may read its amount
@@ -376,6 +376,7 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
     add_as(Reading::FreeLand, "Free land".to_string(), None);
     if !g.run.pads.is_empty() {
         add_as(Reading::IdlePads, "Idle pads".to_string(), None);
+        add_as(Reading::ReturningPads, "Returning pads".to_string(), None);
     }
     // The basic gauges (Matt, Dec 8; 295), with `if`: only what the player has met.
     if programs::if_unlocked(g) {

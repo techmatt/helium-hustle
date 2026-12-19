@@ -264,8 +264,9 @@ pub(super) const LOAD: i64 = 5;
 /// changes (and is rewritten) when a cap or the pad count does. Every `if`
 /// costs a step (rev 19), so it guards only what a bare line would waste:
 /// with no pad it is the filler alone. Once a pad stands, fuel while
-/// propellant is under a launch's worth and a pad holds cargo (fewer than all
-/// idle); `launch pads` bare (done when none is full: the step a guard
+/// propellant is under a launch's worth and a pad holds cargo or is returning
+/// (fewer than all idle; 403: a returning pad is not idle, so the fuel comes
+/// during its return, ready for its next launch); `launch pads` bare (done when none is full: the step a guard
 /// would take); `load pads` `ship_loads` times once He-3 holds that many
 /// loads (at most its cap now): one `if` a batch, not one a load. With two pads or
 /// more, `set pads he3 up to 1` bare (done while one carries it) and an idle
@@ -287,8 +288,8 @@ pub(super) fn ship_cycle(v: &View, dearest: &[String], filler: &str, ship_loads:
             pad_line(true),
             when(stock_at_least(v, "he3", Fx::from_int(LOAD * loads)), None),
         ]);
-        // With no pad to take cargo (one full, cooling) the line is done, a step and
-        // no energy.
+        // With no pad to take cargo (full, or returning from a launch) the line is done, a
+        // step and no energy.
         lines.extend((0..loads).map(|_| pad_line(false).indent()));
     }
     if pads > 1 {

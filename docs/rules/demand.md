@@ -2,7 +2,7 @@
 
 Each tradeable good ([shipments.md](shipments.md)) has a market whose **demand** scales what a
 launch pays. Demand is set once a day, after boredom grows and expired overclocks drop and
-before any building produces or program runs its commands; speculator bursts land after pads cool down
+before any building produces or program runs its commands; speculator bursts land after pads' return timers run down
 ([the day](day.md)). So whatever commands do today (launches, Promote)
 shows in demand tomorrow.
 
@@ -58,7 +58,7 @@ speculator may arrive or drift away, ATLAS's day: [attention.md](attention.md));
    0.002; 271).
 
 **Speculator bursts** come on the speculators' countdown ([attention.md](attention.md)). Each
-day, after pads cool down, the countdown runs `speed = min(speculator_gap_cap, 1 + Attention /
+day, after pads' return timers run down, the countdown runs `speed = min(speculator_gap_cap, 1 + Attention /
 speculator_gap_attention)` countdown days (`burst_charge`); a burst is due once that reaches
 the interval rolled at the last burst (`burst_interval`). Its target
 is drawn (stream `speculators`) in proportion to each good's shipment revenue since the last

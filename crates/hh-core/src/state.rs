@@ -111,7 +111,8 @@ pub struct Pad {
     pub good: Option<String>,
     pub paused: bool,
     pub cargo: Fx,
-    /// Days until it can launch again.
+    /// Days it is still returning from its last launch (403): above 0 it neither loads nor
+    /// launches (`shipments::returning`).
     pub cooldown: u32,
 }
 

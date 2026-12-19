@@ -261,6 +261,7 @@ impl Reading {
             Reading::FreeProcessors => "free processors".to_string(),
             Reading::FreeLand => "free land".to_string(),
             Reading::IdlePads => "idle pads".to_string(),
+            Reading::ReturningPads => "returning pads".to_string(),
             Reading::PerDay { resource } => format!("{resource} per day"),
             Reading::DaysSincePurchase => "days since a purchase".to_string(),
             Reading::Owned { building } => format!("{building} owned"),
@@ -574,8 +575,10 @@ pub enum Reading {
     FreeProcessors,
     /// Land not built on.
     FreeLand,
-    /// Pads with no cargo aboard (a cooling pad and a No-cargo pad count).
+    /// Pads with no cargo aboard that are not returning (a No-cargo pad counts; 403).
     IdlePads,
+    /// Pads returning after a launch (403: `shipments::returning`), which neither load nor launch.
+    ReturningPads,
     /// A resource's last full day's rate (`Run.day_net`): production less demand,
     /// a brownout's unmet demand counted (Energy per day is one, 290). A basic gauge
     /// (295): open with `if` (Conditional Logic), as `Owned` and `RunDay` are.
@@ -630,6 +633,7 @@ impl Reading {
                 | Reading::FreeProcessors
                 | Reading::FreeLand
                 | Reading::IdlePads
+                | Reading::ReturningPads
                 | Reading::Variable { .. }
         ) && !self.basic_gauge()
             && !self.bootstrap()

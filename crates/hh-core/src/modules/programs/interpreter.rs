@@ -275,6 +275,10 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
             let n = (0..g.run.pads.len()).filter(|&i| crate::modules::shipments::idle(g, i)).count();
             Some(Fx::from_int(n as i64))
         }
+        Reading::ReturningPads => {
+            let n = (0..g.run.pads.len()).filter(|&i| crate::modules::shipments::returning(g, i)).count();
+            Some(Fx::from_int(n as i64))
+        }
         // Researched readings read nothing (the clause is false) until their
         // research is done (for good: its career flag); Bootstrap's until it is built.
         w if w.researched() && !crate::modules::research::opens_program_readings(g) => None,

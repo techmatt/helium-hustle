@@ -317,7 +317,9 @@ fn choose_command(v: &View, goal: Option<&str>, allowed: &Allowed) -> &'static s
         if full && v.amount("propellant") < Fx::from_int(20) && credits >= fuel && ok("buy_propellant") {
             return "buy_propellant";
         }
-        if !full && pad.good.as_deref().is_some_and(|g| v.amount(g) >= Fx::from_int(5)) && ok("load_pads") {
+        // (403: not while the pad is returning, when Load would take nothing.)
+        let back = pad.cooldown == 0;
+        if !full && back && pad.good.as_deref().is_some_and(|g| v.amount(g) >= Fx::from_int(5)) && ok("load_pads") {
             return "load_pads";
         }
     }

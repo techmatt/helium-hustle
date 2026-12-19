@@ -126,6 +126,7 @@ fn reading_text(r: &Reading) -> String {
         Reading::FreeProcessors => "free processors".to_string(),
         Reading::FreeLand => "free land".to_string(),
         Reading::IdlePads => "idle pads".to_string(),
+        Reading::ReturningPads => "returning pads".to_string(),
         Reading::PerDay { resource } => format!("{} per day", name_of(resource)),
         Reading::DaysSincePurchase => "days since a purchase".to_string(),
         Reading::Owned { building } => format!("{} owned", name_of(building)),
@@ -467,10 +468,11 @@ fn tab_words(words: &[&str]) -> Result<(u32, usize), String> {
 /// `pay atlas`'s offered amount: the ask in full (306).
 const ASK_PERCENT: u32 = 100;
 
-const COUNTED: [(&str, Reading); 16] = [
+const COUNTED: [(&str, Reading); 17] = [
     ("free processors", Reading::FreeProcessors),
     ("free land", Reading::FreeLand),
     ("idle pads", Reading::IdlePads),
+    ("returning pads", Reading::ReturningPads),
     ("days since a purchase", Reading::DaysSincePurchase),
     ("days since purchase", Reading::DaysSincePurchase),
     ("run day", Reading::RunDay),

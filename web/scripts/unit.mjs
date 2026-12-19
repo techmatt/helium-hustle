@@ -224,6 +224,9 @@ edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b
   assert.equal(padState(pad({ fueled: true, ready: true })), 'ready');
   assert.equal(padState(pad({ cargo: '99' })), 'loading', 'not full');
   assert.equal(padState(pad({ paused: true })), 'paused');
+  // 403: a launched pad returns, empty, for its cooldown: it reads Returning, paused or not.
+  assert.equal(padState(pad({ cargo: '0', cooldown: 25 })), 'returning');
+  assert.equal(padState(pad({ cargo: '0', cooldown: 3, paused: true })), 'returning');
   assert.equal(padsShortOfFuel([pad(), pad(), pad({ fueled: true, cooldown: 2 }), pad({ active: false })]), 2);
   assert.equal(shortOfFuelText(2), '2 pads full, need propellant to launch');
   assert.equal(shortOfFuelText(1), '1 pad full, need propellant to launch');

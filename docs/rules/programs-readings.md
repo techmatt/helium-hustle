@@ -18,7 +18,8 @@ Bootstrap) is false. One reading per thing
 | `amount` (`resource`) | What the day's clamp would leave (`economy::kept`): today's production at most to the cap. | land, processors |
 | `free_processors` | Processors active buildings grant that no program holds (`processors_free`): `> 0` exactly when `assign processors <tab> all` would add some. | |
 | `free_land` | Land not built on. | |
-| `idle_pads` | Pads with no cargo aboard (a cooling pad and a No-cargo pad count). | |
+| `idle_pads` | Pads with no cargo aboard and not returning (a No-cargo pad counts; a pad returning from a launch does not, 403). | |
+| `returning_pads` | Pads returning from a launch (403, [shipments.md](shipments.md), *Returning*): they neither load nor launch. | |
 
 **Basic gauges** (Matt, Dec 8; 295; `Reading::basic_gauge`): open whenever `if` is
 (Conditional Logic), with no research of their own.
@@ -71,7 +72,7 @@ A capped resource (and boredom) is one entry of the editor's list with a **unit 
 number box reads `%` (`percent`) or an amount (`amount`), "Propellant < 20%" or "< 20".
 
 **On offer.** The view's `readings` (`view/programs.rs`) offer the open ones: visible
-resources only, idle pads once there is a pad; with `if` (295), Run day, a day's rate for
+resources only, idle and returning pads once there is a pad; with `if` (295), Run day, a day's rate for
 each visible resource but land and processors, and the count of each building owned now or
 earlier this career (`Career.owned_buildings`); with Process Telemetry, Days since a purchase;
 Year, Years to the arrival and Alert level once there is a timeline; the ideology ranks once

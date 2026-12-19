@@ -77,6 +77,8 @@ function readingLabel(v: View, r: Reading): string {
       return 'Free land';
     case 'idle_pads':
       return 'Idle pads';
+    case 'returning_pads':
+      return 'Returning pads';
     case 'per_day':
       return `${name(v, r.resource)} per day`;
     case 'days_since_purchase':

@@ -27,7 +27,7 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
    (atlas); then the **Cortex**'s daily credits and science (cortex) and a
    paid achievement row's daily credits (achievements).
 8. **Projects** drain their funding (projects).
-9. The **Mass Driver** loads and may launch, then **pads** cool down (shipments).
+9. The **Mass Driver** loads and may launch, then returning **pads**' timers run down (shipments).
 10. The **burst countdown** runs; a **speculator burst** when it runs out, landing only while
     a speculator is here (demand); then Scout Study's science (earth_tech_rows).
 11. The day's **rate** per resource is kept for the Resources panel's per-day number (programs),
