@@ -235,6 +235,20 @@ const drawPick = (id: string): number | undefined => live.picks[id] ?? live.acti
 const stateOf = (n: Node): State => live.states[n.id] ?? 'locked';
 const fmt = (x: number) => Math.round(x).toLocaleString('en-US');
 const num = (x: string) => Number(x);
+const plural = (n: number, word: string) => (n === 1 ? word : `${word}s`);
+
+/** (408, Matt, Dec 19) What the next retirement changes, each part only when it applies:
+ * "+1 talent, −1 talent, 1 part switched, 1 point back to spend". */
+function retirementChanges(cx: CortexView): string {
+  const parts: string[] = [];
+  if (cx.talents_added > 0) parts.push(`+${cx.talents_added} ${plural(cx.talents_added, 'talent')}`);
+  if (cx.talents_removed > 0) parts.push(`−${cx.talents_removed} ${plural(cx.talents_removed, 'talent')}`);
+  if (cx.switches > 0) parts.push(`${cx.switches} ${plural(cx.switches, 'part')} switched`);
+  const back = cx.points_back;
+  if (back > 0) parts.push(`${back} ${plural(back, 'point')} back to spend`);
+  if (back < 0) parts.push(`${-back} more ${plural(-back, 'point')} spent`);
+  return parts.join(', ') || 'the build as queued';
+}
 
 /** The tooltip's status line for a node (or one part of a split socket). */
 function why(n: Node, st: State, tpFree: number, part: number | null): string {
@@ -523,6 +537,8 @@ function Cortex({ s }: { s: Store }) {
   const needLock = hn && stateOf(hn) === 'locked' ? hn : null;
   const need: Record<string, Need> = {};
   for (const p of needLock?.req ?? []) need[p] = fullIn(p) ? 'have' : 'miss';
+  const freeSectors = cx.sectors.filter((x) => x.axioms_free > 0);
+  const freeAxioms = new Map(cx.sectors.map((x) => [x.id, x.axioms_free]));
   return (
     <div class="cx-root" data-testid="cortex">
       <style>{CSS}</style>
@@ -556,7 +572,7 @@ function Cortex({ s }: { s: Store }) {
               "The game is paused: Cortex changes are a draft. Try and undo them freely; nothing takes effect and nothing is granted until you resume. Removing a talent you had before this pause still waits for your next retirement.",
             )}
           >
-            Draft · <b>{cx.draft_changes}</b> <span class="cx-dim">{cx.draft_changes === 1 ? 'change' : 'changes'} not yet committed: they take effect when you resume</span>
+            Draft: <b>{cx.draft_changes}</b> {cx.draft_changes === 1 ? 'change' : 'changes'}<span class="cx-dim">, applied when you resume</span>
           </span>
         )}
         {cx.pending && (
@@ -565,9 +581,8 @@ function Cortex({ s }: { s: Store }) {
             data-testid="cortex-queued"
             {...tip('Removals keep working until your next retirement and their points return only then; an addition waits for a free point or your next retirement, and starts the first day it can. Re-adding a talent being removed cancels its removal.')}
           >
-            Queued for your next retirement · <span class="cx-dim">working now</span> <b>{cx.active_spent}</b> <span class="cx-dim">spent,</span>{' '}
-            <b>{cx.free_now}</b> <span class="cx-dim">free · in the build</span> <b>{cx.spent}</b> <span class="cx-dim">spent,</span> <b>{cx.free}</b>{' '}
-            <span class="cx-dim">free</span>
+            <span class="cx-dim">Active now:</span> <b>{cx.active_talents}</b> {plural(cx.active_talents, 'talent')}{' '}
+            <span class="cx-dim">· At next retirement:</span> {retirementChanges(cx)}
           </span>
         )}
         <span {...tip(`The next talent point comes at ${fmt(nextCost)} more Insight than the last: points come from Insight held, so spending one costs no Insight`)}>
@@ -575,24 +590,6 @@ function Cortex({ s }: { s: Store }) {
           <span class="cx-track">
             <span class="cx-fill" style={{ width: `${nextCost > 0 ? (100 * num(cx.next_progress)) / nextCost : 0}%` }} />
           </span>
-        </span>
-        {/* Each branch's Axioms as a diamond in its color, free/held (Matt, Dec 18; 404); a
-            branch holding none is dimmed. A diamond's hover names it with its counts. */}
-        <span class="cx-axioms" data-testid="cortex-axioms">
-          {cx.sectors.map((x) => (
-            <span key={x.id} class={`cx-ax${x.axioms === 0 ? ' cx-ax-none' : ''}`} data-axiom-branch={x.id} style={{ color: color(x.id) }} {...axiomHelp(x.id)}>
-              <Diamond />
-              <b>
-                {x.axioms_free}/{x.axioms}
-              </b>
-            </span>
-          ))}
-          {cx.axioms_earth_tech > 0 && (
-            <span class="cx-dim" data-testid="cortex-axioms-earth-tech" {...tip("Earth Tech's Axiom nodes give these while held; they go with the timeline.")}>
-              {' '}
-              ({cx.axioms_earth_tech} from Earth Tech)
-            </span>
-          )}
         </span>
         <span class="cx-actions">
           <button type="button" id="cortex-respec" class="cx-btn cx-danger" onClick={respec}>
@@ -780,6 +777,25 @@ function Cortex({ s }: { s: Store }) {
         </div>
         <aside class="cx-side">
           <TalentsLibrary cx={cx} nameMax={s.view.loadout_name_max} say={say} />
+          {/* Available Axioms (Matt, Dec 19; 408): only while one is free, each branch with a
+              free Axiom as "◆ Logic ×2" in its color, with its 404 hover. */}
+          {freeSectors.length > 0 && (
+            <div class="cx-axioms" data-testid="cortex-axioms">
+              <h3 class="cx-axioms-title">Available Axioms</h3>
+              <div class="cx-axioms-list">
+                {freeSectors.map((x) => (
+                  <span key={x.id} class="cx-ax" data-axiom-branch={x.id} style={{ color: color(x.id) }} {...axiomHelp(x.id)}>
+                    <Diamond /> {x.name} <b>×{x.axioms_free}</b>
+                  </span>
+                ))}
+                {cx.axioms_earth_tech > 0 && (
+                  <span class="cx-dim" data-testid="cortex-axioms-earth-tech" {...tip("Earth Tech's Axiom nodes give these while held; they go with the timeline.")}>
+                    ({cx.axioms_earth_tech} held from Earth Tech)
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
           {/* A brass display case: a frame with corner studs, a title plate on its top edge, and
               the plaques in a recessed well. */}
           <div class="cx-case" data-testid="cortex-theorems">
@@ -817,10 +833,15 @@ function Cortex({ s }: { s: Store }) {
                   >
                     <span class="cx-rivet cx-rivet-l" />
                     <span class="cx-rivet cx-rivet-r" />
+                    {/* 408 (Matt, Dec 19): each branch's stud lights while one of its Axioms is
+                        free (or the Theorem is learned, its Axioms spent on it), dim otherwise. */}
                     <span class="cx-plaque-studs">
-                      {t.branches.map((b) => (
-                        <span key={b} class="cx-stud" style={{ background: color(b) }} title={sectorOf(b).name} />
-                      ))}
+                      {t.branches.map((b) => {
+                        const lit = have || (freeAxioms.get(b) ?? 0) > 0;
+                        return (
+                          <span key={b} class={`cx-stud${lit ? '' : ' cx-stud-dim'}`} data-lit={lit ? '1' : '0'} style={{ background: color(b) }} title={sectorOf(b).name} />
+                        );
+                      })}
                     </span>
                     <span class="cx-plaque-name">{(t.name)}</span>
                     <span class="cx-plaque-text">{t.text}</span>
@@ -838,8 +859,9 @@ function Cortex({ s }: { s: Store }) {
                             <span key={k} class="cx-cost-ax" data-axiom-branch={t.branches[k]} {...(t.branches[k] ? axiomHelp(t.branches[k]) : {})}>
                               <Diamond />
                             </span>
-                          ))}{' '}
-                          <span class="cx-dim">{can ? 'learn' : `${t.cost} Axioms, one of each branch`}</span>
+                          ))}
+                          {/* 408: no "N Axioms, one of each branch" line: the studs above show which are free. */}
+                          {can && <span class="cx-dim"> learn</span>}
                         </>
                       )}
                     </span>

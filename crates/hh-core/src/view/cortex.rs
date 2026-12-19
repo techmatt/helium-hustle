@@ -24,6 +24,16 @@ pub struct CortexView {
     /// addition takes one at once, else it waits for the next retirement (224).
     pub active_spent: u32,
     pub free_now: u32,
+    /// (408) Talents (ranks held plus learned Theorems) in the active setup; those the build
+    /// adds to it and takes from it at the retirement (by rank; an open draft's own additions
+    /// start at Resume, so count in neither), its split parts switching, and the points the
+    /// retirement returns (negative: spends): the header's "Active now: N talents · At next
+    /// retirement: …" line.
+    pub active_talents: u32,
+    pub talents_added: u32,
+    pub talents_removed: u32,
+    pub switches: u32,
+    pub points_back: i64,
     /// A build is queued for the next retirement: pending removals, additions or switches.
     pub pending: bool,
     /// (376) A Cortex draft is open (edits made while paused, working nothing until play
@@ -173,6 +183,13 @@ fn effect_view(e: Option<&'static TalentEffect>, skip: bool) -> Option<EffectVie
     })
 }
 
+/// (408) Talents `a` holds beyond `b`: ranks over `b`'s, node by node, and Theorems `b`
+/// lacks.
+fn talents_beyond(a: &crate::state::CortexSetup, b: &crate::state::CortexSetup) -> u32 {
+    let ranks: u32 = a.ranks.iter().map(|(id, &n)| n.saturating_sub(b.rank(id))).sum();
+    ranks + a.theorems.difference(&b.theorems).count() as u32
+}
+
 pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
     if !cortex::unlocked(g) {
         return None;
@@ -190,6 +207,21 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
         (cortex::axioms_earned_by(g, setup), cortex::free_axioms(g, setup), crate::modules::earth_tech::axioms(g));
     // 376: the build before an open draft, to mark the draft's changes.
     let base = g.career.cortex_draft.as_ref();
+    // 408: what waits for the retirement: the build less an open draft's own additions,
+    // which start at Resume (381, as `pending` reads them); re-adding a pending removal
+    // cancels it, so a rank the active setup holds stays.
+    let queued = match base {
+        None => setup.clone(),
+        Some(b) => {
+            let mut q = setup.clone();
+            for (id, n) in &mut q.ranks {
+                *n = (*n).min(b.rank(id).max(active.rank(id)));
+            }
+            q.ranks.retain(|_, n| *n > 0);
+            q.theorems.retain(|t| b.theorems.contains(t) || active.theorems.contains(t));
+            q
+        }
+    };
     let nodes: Vec<NodeView> = c
         .nodes
         .iter()
@@ -282,6 +314,11 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
         free,
         active_spent: cortex::spent(active),
         free_now: cortex::free_now(r, g),
+        active_talents: cortex::spent(active) + active.theorems.len() as u32,
+        talents_added: talents_beyond(&queued, active),
+        talents_removed: talents_beyond(active, &queued),
+        points_back: i64::from(cortex::spent(active)) - i64::from(cortex::spent(&queued)),
+        switches: nodes.iter().filter(|n| n.pending == Some(Pending::Switching)).count() as u32,
         // 381: an open draft's own additions and learned Theorems start when play resumes, not
         // at the retirement: only what waits past the commit (a removal or switch of something
         // working before the draft, or a change made before it) reads as queued.

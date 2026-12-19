@@ -1289,6 +1289,15 @@ export interface CortexView {
   /** Points the active setup holds, and those free now (an addition takes one at once). */
   active_spent: number;
   free_now: number;
+  /** (408) Talents (ranks plus Theorems) active now; those the build adds and takes away at
+   * the retirement (by rank; a draft's own additions start at Resume), split parts
+   * switching, and the points the retirement returns (negative: spends): the header's
+   * retirement line. */
+  active_talents: number;
+  talents_added: number;
+  talents_removed: number;
+  switches: number;
+  points_back: number;
   /** A build is queued for the next retirement (224). */
   pending: boolean;
   /** (376) A Cortex draft is open (edits made while paused work nothing until play resumes),

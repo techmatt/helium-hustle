@@ -556,6 +556,64 @@ fn a_paused_draft_grants_nothing_until_resume_which_pays_once() {
     assert_eq!(u.amount("credits") - before, f("100"));
 }
 
+/// Matt (Dec 19; 408): Save writes the plan as shown, an uncommitted draft applied (and a
+/// loaded list's entries not yet taken), and commits nothing; loading it gives that tree.
+#[test]
+fn saving_writes_the_drafted_plan_and_loading_it_gives_that_tree() {
+    let r = rules();
+    let mut g = open(&r);
+    set(&mut g, cortex::INSIGHT, "40");
+    add(&r, &mut g, "logic-root", None).unwrap();
+    add(&r, &mut g, "logistics-head", None).unwrap();
+    r.apply(&mut g, &Action::CortexDraft).unwrap();
+    r.apply(&mut g, &Action::CortexRemove { node: "logistics-head".into() }).unwrap();
+    add(&r, &mut g, "logic-rational", None).unwrap();
+    add(&r, &mut g, "logistics-steady", None).unwrap();
+    let drafted = cortex::target(&g).clone();
+    assert_eq!(drafted.order, ["logic-root", "logic-rational", "logistics-steady"]);
+    // The header's retirement line: the drafted additions start at Resume, not counted.
+    let v = r.view(&g).cortex.unwrap();
+    assert_eq!((v.active_talents, v.talents_added, v.talents_removed, v.points_back), (2, 0, 1, 1));
+    let save = |g: &mut GameState, name: &str| r.apply(g, &Action::SaveTalents { slot: None, name: name.into() });
+    save(&mut g, "plan").unwrap();
+    assert!(g.career.cortex_draft.is_some(), "saving commits nothing");
+    assert_eq!(g.career.cortex.order, ["logic-root", "logistics-head"], "nothing drafted works yet");
+    assert_eq!(g.career.talents[0].setup.order, drafted.order, "the drafted tree, in order");
+    // Another build, then Load: the drafted tree.
+    r.advance(&mut g, 1);
+    r.apply(&mut g, &Action::CortexRespec).unwrap();
+    retire(&r, &mut g);
+    set(&mut g, cortex::INSIGHT, "40");
+    r.apply(&mut g, &Action::LoadTalents { setup: 0 }).unwrap();
+    let t = cortex::target(&g);
+    assert_eq!((&t.ranks, &t.picks, &t.order), (&drafted.ranks, &drafted.picks, &drafted.order));
+
+    // A loaded list with entries not yet taken: the plan as shown is the build, the draft
+    // applied, then those entries, in order.
+    let mut g = open(&r);
+    g.career.talents = vec![saved(CortexSetup {
+        order: ["logic-root", "logic-rational", "logic-research"].map(String::from).to_vec(),
+        ..Default::default()
+    })];
+    set(&mut g, cortex::INSIGHT, "10");
+    r.apply(&mut g, &Action::LoadTalents { setup: 0 }).unwrap();
+    set(&mut g, cortex::INSIGHT, "21.5");
+    r.advance(&mut g, 1);
+    assert_eq!(g.career.cortex.order, ["logic-root", "logic-rational"]);
+    r.apply(&mut g, &Action::CortexDraft).unwrap();
+    r.apply(&mut g, &Action::CortexRemove { node: "logic-rational".into() }).unwrap();
+    // A third point: a hand take in the draft goes on the list's end.
+    set(&mut g, cortex::INSIGHT, "40");
+    add(&r, &mut g, "logistics-head", None).unwrap();
+    let shown = g.career.cortex_auto.clone().unwrap();
+    assert_eq!(shown.first().map(String::as_str), Some("logic-root"));
+    assert_eq!(shown.last().map(String::as_str), Some("logistics-head"));
+    assert!(!shown.iter().any(|e| e == "logic-rational"), "the drafted removal is out of the plan");
+    save(&mut g, "plan").unwrap();
+    assert_eq!(g.career.talents[1].setup.order, shown);
+    assert!(g.career.cortex_draft.is_some(), "saving commits nothing");
+}
+
 /// Removing a talent committed before the pause follows *Switching* in a draft too: it
 /// stays active until the retirement, its point returned then. The view's one-day peek
 /// leaves a draft open (its rates count nothing of it).
@@ -572,6 +630,8 @@ fn a_draft_removal_of_a_committed_talent_waits_for_the_retirement() {
     let n = v.nodes.iter().find(|n| n.id == "logistics-steady").unwrap();
     assert!(n.draft && n.pending == Some(crate::view::Pending::Removing));
     assert!(v.pending, "381: a drafted removal of a working talent is queued for the retirement");
+    // 408's header line: "Active now: 1 talent · At next retirement: −1 talent, 1 point back".
+    assert_eq!((v.active_talents, v.talents_added, v.talents_removed, v.switches, v.points_back), (1, 0, 1, 0, 1));
     assert!(g.career.cortex_draft.is_some(), "the view's peek left the draft open");
     r.advance(&mut g, 1);
     assert_eq!(g.career.cortex.rank("logistics-steady"), 1, "still active after Resume");

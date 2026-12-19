@@ -67,10 +67,6 @@ export const CSS = `
   background: var(--cx-bar-bg); border-bottom: 1px solid var(--cx-bar-line); font-size: 13px; }
 .cx-bar b { font-family: var(--font-mono); color: var(--cx-num); }
 .cx-dim { color: var(--cx-dim); }
-.cx-axioms { display: inline-flex; align-items: center; gap: 10px; }
-.cx-ax { display: inline-flex; align-items: center; gap: 3px; cursor: default; }
-.cx-ax b { color: inherit; }
-.cx-ax-none { opacity: 0.35; }
 .cx-actions { display: flex; gap: 5px; }
 .cx-btn { background: var(--cx-btn-bg); color: var(--cx-text); border: 1px solid var(--cx-btn-line); border-radius: 3px; padding: 1px 8px; font-size: 12px; cursor: pointer; }
 .cx-btn:hover { border-color: var(--cx-accent); }
@@ -256,6 +252,14 @@ export const CSS = `
 .cx-talents-list { max-height: 9.5em; }
 .cx-talents-list li { border-top-color: var(--cx-bar-line); }
 .cx-talents-empty { margin: 4px 0 0; }
+/* Available Axioms (408): above the Theorem case, only while one is free. */
+/* It and the case center together in the column's spare height (the case alone: margin auto). */
+.cx-axioms { flex: 0 0 auto; margin: auto 0 14px; font-size: 12px; }
+.cx-axioms + .cx-case { margin-top: 0; }
+.cx-axioms-title { margin: 0 0 3px; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--cx-strong); }
+.cx-axioms-list { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.cx-ax { display: inline-flex; align-items: center; gap: 4px; cursor: default; font-weight: 600; }
+.cx-ax b { color: inherit; }
 .cx-case { position: relative; display: flex; flex-direction: column; min-height: 0; margin: auto 0; padding: 0 9px 9px;
   background: var(--cx-case-frame); border: 1px solid var(--cx-case-line); border-radius: 7px;
   box-shadow: inset 0 1px 0 var(--cx-case-hi), 0 8px 26px var(--cx-case-shadow); }
@@ -286,6 +290,7 @@ export const CSS = `
 .cx-rivet-r { right: 6px; }
 .cx-plaque-studs { display: flex; gap: 5px; }
 .cx-stud { width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid var(--cx-stud-line); }
+.cx-stud-dim { opacity: 0.25; filter: grayscale(0.6); }
 .cx-plaque-name { font-size: 12.5px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--cx-brass-name); }
 .cx-plaque-text { font-size: 11px; line-height: 1.3; color: var(--cx-brass-sub); }
 .cx-plaque.cx-have .cx-plaque-text { color: inherit; }

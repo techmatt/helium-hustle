@@ -91,11 +91,21 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   to the engine's state; Insight shows in Resources with an "Insight to next talent point" meter (Matt, Dec 13; 355), and under it "N unspent points" while any are free in the build (Matt, Dec 15; 373: nothing at 0).
   **Less text (Matt, Dec 15; 373):** a talent's tooltip heads with its name only, in its
   sector's color (no sector or layout line); an end node's cost line says it grants an Axiom.
-  **Axioms shown by branch (Matt, Dec 18; 404):** the header shows five small diamonds in the
-  branch colors, each with its count (free/held), dimmed at none held; an Axiom's hover (a
-  header diamond, each diamond on a Theorem's cost line) is "◆ Rhetoric Axiom" (symbol and name
-  in the branch color, never "The … Axiom") and the held and free counts, nothing else; an end
-  node's cost line reads "Grants a ◆ Vigilance Axiom", likewise colored.
+  **Axioms shown by branch (Matt, Dec 18; 404; Dec 19; 408):** an **Available Axioms** box
+  above the Grand Theorems, shown only while an Axiom is free, lists only the branches with
+  one free ("◆ Rhetoric ×1  ◆ Logic ×2", branch colors) and the "(N held from Earth Tech)" aside
+  (it replaced 404's header diamonds). A Theorem card has no "N Axioms" text line: its top
+  diamonds light for each branch with an Axiom free and stay dim otherwise *(default, 408:
+  lit on a learned card)*. An Axiom's hover (a box entry, each diamond on a Theorem's cost
+  line) is "◆ Rhetoric Axiom" (symbol and name in the branch color, never "The … Axiom") and
+  the held and free counts, nothing else; an end node's cost line reads "Grants a ◆ Vigilance
+  Axiom", likewise colored. **Header lines (Matt, Dec 19; 408):** while something is queued
+  for the retirement, "Active now: 5 talents · At next retirement: −1 talent, 1 point back to
+  spend", each part only when it applies ("+1 talent", "1 part switched") *(defaults, 408: a
+  talent is a rank or a Theorem; spending more reads "N more points spent"; a draft's own
+  additions, starting at Resume (381), count in neither)*; an open draft
+  reads "Draft: 3 changes, applied when you resume". Save writes the plan as shown, a draft
+  included, and commits nothing (408).
   An ordinary nav tile with its icon opens it once the unlock is done (Matt, Dec 7; 290,
   replacing 223's left-column button; order: [ui.md](ui.md), *Nav*). The Cortex shows no
   Insight cheat buttons (Matt, Dec 14; 360): the +100 / +1,000 / +10,000 grants live with the
