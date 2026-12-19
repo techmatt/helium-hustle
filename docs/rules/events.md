@@ -159,7 +159,8 @@ Triggers, conditions and unlocks are content (`content/events.json`).
   Logic once Programming is owned, 348); the Speculators and ATLAS
   arrivals (the first sets `speculators_seen`; ATLAS's, silent, opens the Adversaries panel once
   he is met); Burnout (`boredom_bites`: boredom phase 2, `once`, setting the `burnout` flag
-  that starts boredom, [boredom.md](boredom.md)); Political Currents; propellant discovery;
+  that starts boredom, [boredom.md](boredom.md)); Political Currents; propellant discovery (`once`,
+  401: Propellant Synthesis's `event_seen`, [research-rows.md](research-rows.md));
   Running on Fumes (`running_on_fumes`, 309: once a run, the day boredom reaches the
   boredom module's `fumes_share` of its cap, condition `boredom_near_cap`, so never in Act 1,
   which has no cap; it unlocks nothing). The boredom phases raise no event of their own

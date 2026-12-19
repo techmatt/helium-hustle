@@ -37,6 +37,10 @@ pub struct ProgramView {
     /// Per line, why it won't run yet this run (`programs::locked`): kept,
     /// and skipped free when run (an `if` with its body).
     pub locked: Vec<Option<String>>,
+    /// (401) Per line, what the building, research item, command or project it names waits
+    /// on ("requires 4 shipments", `programs::thing_locked`), while that thing is locked: its
+    /// hover card's Locked line (`locked` when only the line's kind is).
+    pub requires: Vec<Option<String>>,
     /// Per line, an `unparsed` line's reason it doesn't read.
     pub errors: Vec<Option<String>>,
     /// Per repeated command line, its current or last pass (the gutter's dots).
@@ -296,6 +300,7 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
                 .map(|e| (!e.variables().is_empty()).then(|| crate::program_text::entry_text(e)))
                 .collect(),
             locked: p.entries.iter().map(|e| programs::locked(r, g, e)).collect(),
+            requires: p.entries.iter().map(|e| programs::thing_locked(r, g, e)).collect(),
             errors: p
                 .entries
                 .iter()

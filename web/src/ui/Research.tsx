@@ -67,7 +67,7 @@ function DiscountedFrom({ r }: { r: ResearchView }) {
 
 /** A research card is its Research button, like a building card (`cardButton`). The view
  * shows a row only once its `requires` is bought this run (281), so a card never waits on one. */
-export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh: Set<string> }) {
+export function ResearchCard({ v, r, fresh, readOnly = false }: { v: View; r: ResearchView; fresh: Set<string>; readOnly?: boolean }) {
   const key = `research:${r.id}`;
   const [hint, showHint] = useHint();
   // Reads the engine's view now, not this render's: a double-click researches once.
@@ -93,9 +93,9 @@ export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh:
       data-id={r.id}
       data-testid={`research-${r.id}`}
       aria-disabled={!r.affordable}
-      {...tip(r.affordable ? 'Click to research' : undefined)}
-      onMouseEnter={() => seen(key)}
-      {...(r.done ? {} : cardButton(research))}
+      {...(readOnly
+        ? {}
+        : { ...tip(r.affordable ? 'Click to research' : undefined), onMouseEnter: () => seen(key), ...(r.done ? {} : cardButton(research)) })}
     >
       <div class="card-head">
         <ResearchChip id={r.id} category={r.category} title={r.category} />
@@ -117,13 +117,15 @@ export function ResearchCard({ v, r, fresh }: { v: View; r: ResearchView; fresh:
               </span>
             )}
           </span>
-          <span class={hint ? 'buy-hint short' : 'buy-hint muted'}>
-            {hint ?? (r.over_cap.length > 0 ? needsStorage(v, r.over_cap) : '')}
-          </span>
+          {!readOnly && (
+            <span class={hint ? 'buy-hint short' : 'buy-hint muted'}>
+              {hint ?? (r.over_cap.length > 0 ? needsStorage(v, r.over_cap) : '')}
+            </span>
+          )}
         </div>
       )}
       {/* Auto-research (282, the achievements grid's row 3): bought on its own once affordable. */}
-      {v.achievements.auto_research && (r.auto || !r.done) && (
+      {v.achievements.auto_research && (r.auto || !r.done) && !readOnly && (
         <label
           class="auto-flag"
           data-testid={`auto-${r.id}`}

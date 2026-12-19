@@ -5905,6 +5905,17 @@ button.go:hover:not(:disabled) {
 /* 344: a command's card (its line's status, then its flows as the Commands card draws them)
    and a saved program's preview. */
 .hc-note { color: var(--muted); margin-bottom: 4px; }
+.hc-desc { margin-bottom: 4px; }
+/* 401: a program row's card for the building, research item or project it names: that
+   panel's own card, read-only, at the panel's width, then its Locked line. */
+.help-card:has(> .hc-panel-card) { max-width: 340px; font-size: 13px; }
+.hc-panel-card { width: 320px; }
+.hc-panel-card > .card { border: none; border-radius: 0; }
+.hc-locked { margin: 4px 0 0; color: var(--accent-text); font-weight: 600; }
+.hc-panel-card .hc-locked { margin: 0; }
+.hc-panel-card > .hc-body { border-top: 1px solid var(--line); }
+.hc-panel-card > .hc-panel-note { border-top: none; border-bottom: 1px solid var(--line); }
+.hc-panel-note .hc-note { margin: 0; }
 .help-card .effects { display: flex; flex-direction: column; gap: 1px; }
 .effects-head {
   color: var(--muted);

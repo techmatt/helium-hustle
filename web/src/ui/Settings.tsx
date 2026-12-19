@@ -1,7 +1,8 @@
 // The Menu's Settings tab (396; Options before it, 372, Matt: only what he asked for or needs
 // for play): the settings (theme, seen popups, Skip intro), Cheats (the switch; with it on,
-// Set current quest, All speeds, Play scene and the autoplayer's Player and Ideology) and
-// Wipe everything, behind a confirmation. A new career and the saved starts (Start from,
+// Set current quest, All speeds, Play scene and the autoplayer's Player and Ideology), the
+// saves set aside when there are any (401: for every player) and Wipe everything, behind a
+// confirmation. A new career and the saved starts (Start from,
 // before 396) are the Saves tab's "New game from…" (Saves.tsx). Cheats
 // are engine actions, so replay stays exact; switched on, the Earth Tech and Ideologies
 // views also show what a player sees as "??" (display only, nothing marked cheated). The
@@ -100,6 +101,8 @@ export function Settings({ s }: { s: Store }) {
           </div>
         )}
       </Section>
+      {/* 401 (Matt, Dec 18): for every player, where the set-aside notice sends them. */}
+      <AsideSaves />
       {DEV && <Developer s={s} />}
       {/* 396 (Matt, Dec 18): everything the game keeps in this browser, gone, once confirmed. */}
       <div class="menu-wipe" data-testid="wipe">
@@ -150,7 +153,7 @@ function ThemePick() {
 }
 
 /** The executors' tools (372: behind `?dev`, never in Matt's sight): scenarios, a seed's new
- * game, the replay check, the engine line, saves set aside, the play log's line, and with
+ * game, the replay check, the engine line, the play log's line, and with
  * Cheats on the debug cheats and the autoplayer's saved checkpoints. */
 function Developer({ s }: { s: Store }) {
   const v = s.view;
@@ -207,7 +210,6 @@ function Developer({ s }: { s: Store }) {
           ? `Play log: NOT recording: the log server refused it (${playlog.lastError}).`
           : `Play log: recording this career to ${playlog.logDir || 'the dev server'}${playlog.currentCareer() ? ` as ${playlog.currentCareer()}.jsonl` : ''}.`}
       </p>
-      <AsideSaves />
       {s.cheatsEnabled && (
         <div class="cheats" data-testid="dev-cheats">
           <p data-testid="debug-timeline">

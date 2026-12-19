@@ -1,7 +1,9 @@
 // The help card (302): one small styled hover card for the whole game, in place of the
 // browser's gray tooltip. An element opts in with an attribute (helpText.ts): `data-help`
 // names a resource (`res:<id>`), a term (`term:<id>`), a command
-// (`cmd:<id>`, 344: drawn as its Commands card) or a saved program (`loadout:<slot>`); `data-tip`
+// (`cmd:<id>`, 344: drawn as its Commands card), a building, research item or project
+// (`building:<id>`, `research:<id>`, `project:<id>`, 401: a program row's, drawn as its panel's
+// card, read-only; `data-help-locked` adds "Locked: …") or a saved program (`loadout:<slot>`); `data-tip`
 // carries a number hover's text (base, modifiers, result) as its `title` did. One layer at
 // the app's root watches the pointer and keyboard focus and draws the innermost target's
 // card: quickly on hover, at once on focus, beside its target and never over it, inside the
@@ -11,8 +13,12 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { HelpItem, View } from '../engine';
+import { Card as BuildingCard } from './Buildings';
 import { buildingArt } from './cardArt';
 import { CommandFlows } from './Commands';
+import { navShown } from './common';
+import { Project } from './Projects';
+import { ResearchCard } from './Research';
 import { lineText } from './ProgramLogic';
 import { helpText, termHelp } from './helpText';
 import { placeCard } from './helpPlace';
@@ -122,14 +128,60 @@ function TermCard({ id }: { id: string }) {
 
 /** A command's card (344, `commandHelp`): its name in the card's title, the line's status,
  * then its costs and gains as the Commands panel's card draws them (`CommandFlows`). */
-function CommandCard({ v, id, count, note }: { v: View; id: string; count: number; note: string | undefined }) {
+function CommandCard({ v, id, count, note, locked }: { v: View; id: string; count: number; note: string | undefined; locked: string | undefined }) {
   const c = v.commands.find((x) => x.id === id);
   if (!c) return <TipCard text={note ?? id} />;
   return (
     <Frame color="var(--accent)" icon={<NavIcon id="commands" size={20} />} name={count > 1 ? `${c.name} ×${count}` : c.name} kind="command">
       {note && <p class="hc-text hc-note">{note}</p>}
+      {c.description && <p class="hc-text hc-desc">{c.description}</p>}
       <CommandFlows v={v} c={c} count={count} />
+      <LockedLine locked={locked} />
     </Frame>
+  );
+}
+
+/** (401) A locked program row's last line: "Locked: requires X" (the view's reason). */
+function LockedLine({ locked }: { locked: string | undefined }) {
+  if (!locked) return null;
+  return (
+    <p class="hc-locked" data-testid="help-card-locked">
+      Locked: {locked}
+    </p>
+  );
+}
+
+/** (401, `thingHelp`) The Buildings, Research or Projects panel's own card for what a program
+ * row names, read-only (no buying or funding), then the row's Locked line. */
+function ThingCard({ v, kind, id, note, locked }: { v: View; kind: string; id: string; note: string | undefined; locked: string | undefined }) {
+  const none = new Set<string>();
+  let card: ComponentChildren = null;
+  if (kind === 'building') {
+    const b = v.buildings.find((x) => x.id === id);
+    if (b) card = <BuildingCard v={v} b={b} tags={navShown(v, 'ideologies')} fresh={none} readOnly />;
+  } else if (kind === 'research') {
+    const r = v.research.find((x) => x.id === id);
+    if (r) card = <ResearchCard v={v} r={r} fresh={none} readOnly />;
+  } else {
+    const p = v.projects.find((x) => x.id === id);
+    // The Ships group's cards are compact, as the Projects panel draws them.
+    if (p) card = <Project v={v} p={p} fresh={none} compact={p.group === 'ships'} readOnly />;
+  }
+  if (card === null) return <TipCard text={locked ? `Locked: ${locked}` : id} />;
+  return (
+    <div class="hc-panel-card" data-help-kind={kind}>
+      {note && (
+        <div class="hc-body hc-panel-note">
+          <p class="hc-text hc-note">{note}</p>
+        </div>
+      )}
+      {card}
+      {locked && (
+        <div class="hc-body">
+          <LockedLine locked={locked} />
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -174,7 +226,8 @@ function Body({ v, t }: { v: View; t: HTMLElement }) {
     const [kind, id] = [help.slice(0, help.indexOf(':')), help.slice(help.indexOf(':') + 1)];
     if (kind === 'res') return <ResourceCard v={v} id={id} foot={t.matches('tr.res-row:not(.no-breakdown)')} />;
     if (kind === 'term') return <TermCard id={id} />;
-    if (kind === 'cmd') return <CommandCard v={v} id={id} count={Number(t.dataset.helpCount ?? 1)} note={t.dataset.helpNote} />;
+    if (kind === 'cmd') return <CommandCard v={v} id={id} count={Number(t.dataset.helpCount ?? 1)} note={t.dataset.helpNote} locked={t.dataset.helpLocked} />;
+    if (kind === 'building' || kind === 'research' || kind === 'project') return <ThingCard v={v} kind={kind} id={id} note={t.dataset.helpNote} locked={t.dataset.helpLocked} />;
     if (kind === 'loadout') return <LoadoutCard v={v} slot={Number(id)} />;
   }
   return <TipCard text={t.dataset.tip ?? ''} />;
@@ -187,6 +240,16 @@ export function Term({ id, children }: { id: string; children?: ComponentChildre
       {children ?? TERMS[id]?.name ?? id}
     </span>
   );
+}
+
+/** The live layer's pointer: what a hover at a target does (open its card after the delay). */
+let pointer: ((t: HTMLElement | null) => void) | null = null;
+
+/** (401) Points the card layer at `t` (null: away from any card) as a hover would, for a
+ * target under another element that takes the pointer: the Text mode's name tokens, drawn
+ * under its text area. Only an element with a card (`data-help`, `data-tip`) opens one. */
+export function helpPointAt(t: HTMLElement | null) {
+  pointer?.(t && t.matches(HELP_SELECTOR) ? t : null);
 }
 
 /** The one card layer, at the app's root. */
@@ -208,8 +271,7 @@ export function HelpLayer({ v }: { v: View }) {
       t?.setAttribute('aria-describedby', 'help-card');
       setTarget(t);
     };
-    const over = (e: MouseEvent) => {
-      const t = targetOf(e.target);
+    const point = (t: HTMLElement | null) => {
       // Moving within the target waiting to open keeps its timer running.
       if (t !== null && t === pending.current) return;
       pending.current = null;
@@ -226,6 +288,8 @@ export function HelpLayer({ v }: { v: View }) {
         timer.current = window.setTimeout(() => show(t), OPEN_MS);
       }
     };
+    const over = (e: MouseEvent) => point(targetOf(e.target));
+    pointer = point;
     const leave = (e: MouseEvent) => {
       if (e.relatedTarget === null) show(null);
     };
@@ -259,6 +323,7 @@ export function HelpLayer({ v }: { v: View }) {
     window.addEventListener('blur', hide);
     return () => {
       window.clearTimeout(timer.current);
+      if (pointer === point) pointer = null;
       document.removeEventListener('mouseover', over);
       document.removeEventListener('mouseout', leave);
       document.removeEventListener('focusin', focus);

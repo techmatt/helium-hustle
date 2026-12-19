@@ -36,8 +36,9 @@ as built: [rules/cheats.md](../rules/cheats.md); the Menu as built: [ui/menu.md]
 - **The Settings tab (Matt, Dec 15; 372: the Options page).** What Matt sees is only what he
   asked for or needs for play: the settings (Theme, Hide popups for events you've seen, Skip
   intro) and Cheats (the switch; Set current
-  quest; All speeds; Play scene; the autoplayer's Player and Ideology). Executors' tools
-  (scenarios, seed and replay check, the engine line, saves set aside, the play-log line,
+  quest; All speeds; Play scene; the autoplayer's Player and Ideology), and the saves set
+  aside whenever there is one (Matt, Dec 18; 401: where the set-aside notice sends every
+  player). Executors' tools (scenarios, seed and replay check, the engine line, the play-log line,
   the debug timeline, Insight grants, saved autoplayer checkpoints, Telescope run) sit behind
   a developer switch he never sees (`?dev` in the URL, web/README.md), kept for executors'
   checks and scripts; code nothing uses is deleted (the space battle mock).

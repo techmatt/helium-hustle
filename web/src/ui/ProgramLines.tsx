@@ -5,14 +5,14 @@
 import { useState } from 'preact/hooks';
 import type { Entry } from '../engine';
 import { daysPerWake } from '../clock';
-import { num } from '../format';
+import { capitalize, num } from '../format';
 import type { Store } from '../store';
 import { ShortNote, capText, shortText } from './common';
 import { RunGutter, skipReason } from './Gutter';
 import { LogicBody, OUTCOME_TEXT, ProgramLine, VariableLine, lineText } from './ProgramLogic';
 import { canIndent, depthOf, moveLines, removeLine, setIndent } from './programEdit';
 import { editProgram } from './programStore';
-import { tip, buttonTip } from './helpText';
+import { tip, buttonTip, lineThing, lockedLine, thingHelp } from './helpText';
 
 /** The Blocks mode's extras over the right column's list: a selected row (the instruction
  * panel adds below it), the run gutter and a number field for repeat counts. */
@@ -64,6 +64,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
           const current = !span && p.running > 0 && i === p.entry;
           // Valid but not unlocked this run: kept, dimmed, skipped by the engine.
           const locked = p.locked?.[i] ?? null;
+          const cardLocked = lockedLine(locked, p.requires?.[i] ?? null);
           // Part way through its runs: that share; otherwise full once it ran today.
           const sel = blocks?.selected === i;
           const depth = depthOf(e);
@@ -152,6 +153,11 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                 : kept
                   ? ''
                   : `: ${ranText}${why ? `. ${shortText(v, why)}${over !== null ? `. ${capText(v, why.resource, over)}` : ''}` : have}`;
+            // 401: a Build, Research or Fund row's hover is the card of what it names (its
+            // panel's, read-only), the status above it and "Locked: requires X" below; the
+            // line's text and status stay in `data-tip` for the scripts (the card wins).
+            const thing = varText === null && error === null ? lineThing(e) : null;
+            const card = thing && thingHelp(thing.kind, thing.id, locked ? null : capitalize(tail.slice(2)), cardLocked);
             return (
               <li
                 key={`${i}-${e.op}`}
@@ -161,6 +167,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                 data-op={e.op}
                 {...dragProps}
                 {...tip(`${varText ?? lineText(v, e)}${tail}`)}
+                {...card}
               >
                 {gutter}
                 <span class="grip" aria-hidden>
@@ -212,6 +219,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
               step={p.step}
               short={p.shorts[i] ?? null}
               locked={locked}
+              cardLocked={cardLocked}
               ranText={ranText}
               rowClass={rowClass}
               drag={dragProps}

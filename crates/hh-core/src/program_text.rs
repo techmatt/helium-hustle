@@ -1130,6 +1130,9 @@ pub struct TextLine {
     pub entry: Option<usize>,
     pub status: &'static str,
     pub reason: Option<String>,
+    /// (401) An amber line's thing's own wait (`programs::thing_locked`, "requires 4
+    /// shipments"), while the thing it names is locked: its name token's card's Locked line.
+    pub requires: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -1191,7 +1194,7 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
     for raw in text.split('\n') {
         let body = raw.trim();
         if body.is_empty() {
-            lines.push(TextLine { entry: None, status: "blank", reason: None });
+            lines.push(TextLine { entry: None, status: "blank", reason: None, requires: None });
             continue;
         }
         if in_head && !body.starts_with('#') {
@@ -1211,7 +1214,7 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
                         .then(|| programs::variables::name_ok(r, &n).err().or_else(full))
                         .flatten();
                     let status = if why.is_some() { "red" } else { "header" };
-                    lines.push(TextLine { entry: None, status, reason: why });
+                    lines.push(TextLine { entry: None, status, reason: why, requires: None });
                     continue;
                 }
                 None => in_head = false,
@@ -1252,8 +1255,9 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
         } else {
             (status, reason)
         };
-        lines.push(TextLine { entry: Some(entries.len()), status, reason });
         let e = Entry { op, depth, var };
+        let requires = (status == "amber").then(|| programs::thing_locked(r, g, &e)).flatten();
+        lines.push(TextLine { entry: Some(entries.len()), status, reason, requires });
         block = block.after(&e);
         entries.push(e);
     }

@@ -232,7 +232,9 @@ function whyNot(v: View, b: BuildingView): string {
   return `Short of ${b.short.map((r) => name(v, r)).join(', ')}.`;
 }
 
-export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: boolean; fresh: Set<string> }) {
+/** A building's card. `readOnly` (401, a program row's hover card): the same card with no
+ * buying, switching or selling and no hint line. */
+export function Card({ v, b, tags, fresh, readOnly = false }: { v: View; b: BuildingView; tags: boolean; fresh: Set<string>; readOnly?: boolean }) {
   const key = `building:${b.id}`;
   const art = buildingArt(b.id);
   const atLimit = b.at_limit;
@@ -268,9 +270,7 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
       data-short={b.short.join(' ')}
       data-testid={`buy-${b.id}`}
       aria-disabled={!b.affordable}
-      {...tip(b.affordable ? 'Click to build one (Shift-click: up to 10)' : undefined)}
-      onMouseEnter={() => seen(key)}
-      {...cardButton(buy, 10)}
+      {...(readOnly ? {} : { ...tip(b.affordable ? 'Click to build one (Shift-click: up to 10)' : undefined), onMouseEnter: () => seen(key), ...cardButton(buy, 10) })}
     >
       <div class="card-head">
         <h3>{b.name}</h3>
@@ -285,7 +285,7 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
           ({b.active - b.fracked}/{b.owned})
         </span>
         {/* A building with no upkeep always runs (269): no run-fewer/run-more buttons. */}
-        {b.pausable && (
+        {b.pausable && !readOnly && (
           <>
             <button type="button" class="tiny" {...buttonTip('Run one fewer')} disabled={b.active === 0} onClick={() => setActive(-1)}>
               −
@@ -340,8 +340,8 @@ export function Card({ v, b, tags, fresh }: { v: View; b: BuildingView; tags: bo
         ) : (
           <CostLine v={v} cost={b.cost} short={[...b.short, ...b.over_cap]} land={b.land} math={b.cost_math} />
         )}
-        <span class={hint ? 'buy-hint short' : 'buy-hint muted'}>{hint ?? (!b.unlocked ? (b.lock_reason ?? 'Locked') :b.over_cap.length > 0 ? needsStorage(v, b.over_cap) : '')}</span>
-        {b.owned > 0 && (
+        {!readOnly && <span class={hint ? 'buy-hint short' : 'buy-hint muted'}>{hint ?? (!b.unlocked ? (b.lock_reason ?? 'Locked') :b.over_cap.length > 0 ? needsStorage(v, b.over_cap) : '')}</span>}
+        {b.owned > 0 && !readOnly && (
           <span class="sell-pair">
             {/* At its floor (the last Solar Panel or Data Center) both are disabled, the
                 engine's reason the hover (`sell_blocked`); Sell All sells only those above it.

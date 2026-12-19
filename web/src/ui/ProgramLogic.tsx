@@ -469,6 +469,8 @@ export function ProgramLine(props: {
   short: ShortView | null;
   /** Why the line isn't unlocked this run (the view's `locked`), if so. */
   locked: string | null;
+  /** (401) The hover card's Locked line: the command's own wait, else `locked`. */
+  cardLocked: string | null;
   ranText: string;
   rowClass: string;
   drag: LiHTMLAttributes<HTMLLIElement>;
@@ -504,10 +506,11 @@ export function ProgramLine(props: {
   // 334 (P1): the reason in full, for the row's hover and the name's (its card is the
   // nearest). 344: both hovers are the command's card (`commandHelp`), its costs and gains as
   // the Commands panel draws them, each run and for the line's repeat count.
+  // 401: the view's reason ("requires X") is the card's last line, "Locked: requires X".
   const said = why
     ? `. ${shortText(v, why)}${over !== null ? `. ${capText(v, why.resource, over)}` : ''}`
-    : locked
-      ? `. ${lockedWhy ? `Locked: ${lockedWhy}` : 'Locked this run'}.`
+    : locked && !lockedWhy
+      ? '. Locked this run.'
       : '';
   return (
     <li
@@ -516,7 +519,7 @@ export function ProgramLine(props: {
       data-command={id}
       {...drag}
       // The name can be cut short at narrow widths: the card's title carries it whole.
-      {...commandHelp(id, e.count, `${capitalize(ranText)}${said}`)}
+      {...commandHelp(id, e.count, `${capitalize(ranText)}${said}`, props.cardLocked)}
     >
       {gutter}
       <span class="grip" aria-hidden>
@@ -540,7 +543,7 @@ export function ProgramLine(props: {
           text in the name, so no line's text moves as the pointer walks. */}
       {/* Cut short in a narrow right column ("Sell Cloud Compute (x…"): the card has it
           whole, with the command's flows (as the row's). */}
-      <span class="line-main" {...commandHelp(id, e.count, said ? said.slice(2) : null)}>
+      <span class="line-main" {...commandHelp(id, e.count, said ? said.slice(2) : null, props.cardLocked)}>
         <span class="line-name">
           {panelEntries(v.resources, command?.produces ?? {}).map(([res]) => (
             <ResChip key={res} v={v} id={res} />

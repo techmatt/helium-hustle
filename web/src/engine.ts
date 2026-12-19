@@ -406,6 +406,9 @@ export interface ProgramView {
   texts: (string | null)[];
   /** Per line, why it is not unlocked this run (it is kept, and skipped). */
   locked: (string | null)[];
+  /** (401) Per line, what the thing it names waits on while locked ("requires 4 shipments"):
+   * its hover card's Locked line. */
+  requires: (string | null)[];
   /** Per line, why an `unparsed` line doesn't parse. */
   errors: (string | null)[];
   /** Per repeated command line, its current or last pass (the run gutter's dots). */
@@ -455,7 +458,8 @@ export type TextLineStatus = 'ok' | 'amber' | 'red' | 'note' | 'blank' | 'header
  * a valid `set_program`) and one item per text line; `entry` indexes `entries`. */
 export interface ParsedText {
   entries: Entry[];
-  lines: { entry: number | null; status: TextLineStatus; reason: string | null }[];
+  /** `requires` (401): an amber line's thing's own wait, its name token's card's Locked line. */
+  lines: { entry: number | null; status: TextLineStatus; reason: string | null; requires: string | null }[];
   /** (328) The header lines' variables (`RESERVE = 3000`) and their initial values. */
   variables: [string, Fx][];
 }

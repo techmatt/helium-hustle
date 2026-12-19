@@ -62,7 +62,11 @@ locked `if` with its whole body and its `else`'s, a locked `while` or `until don
 logic (every line but a command), `if`'s flag (an `else` and a `while` too: no flag of their own), a researched reading's research, the fund
 verb's switch, Bootstrap (`focus`, `pick`, `send science`, the readings Run
 number and Timeline, any `%`), and the line's command, building (`build`, `run`; the Mass
-Driver for `set mass driver`), research item (shown) or project (open to funding).
+Driver for `set mass driver`), research item (shown) or project (open to funding). A locked
+thing reads "requires X" (401, `programs::thing_locked`, the view's per-line `requires`): a
+quest, research item, building or project by name, a flag by the row that grants it, an
+event's gate by its condition ("4 shipments"), a hidden research item by the first of its
+`visible_when` and group `reveal_when` that fails. Display only (the hover card, ui-cards).
 
 **Unlock.** Every line but a command needs the career flag `program_logic`: set (and logged)
 the first day `logic_unlock_processors` processors work, as programs start to run. `if` also

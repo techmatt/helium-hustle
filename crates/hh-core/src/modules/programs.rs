@@ -716,31 +716,42 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
 }
 
 /// (376) Why the thing a line names isn't unlocked this run, if it isn't: its command,
-/// building (a `run` or `set mass driver` line's too), research item or project. The rest of
+/// building (a `run` or `set mass driver` line's too), research item or project, as
+/// "requires X" (401: `view::requires`, the hover card's last line). The rest of
 /// [`locked`] is [`feature_locked`].
-fn thing_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
+pub fn thing_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
+    use crate::view::requires;
     let c = content();
+    let needs = |x: String| format!("requires {x}");
     let building = |id: &str| {
-        c.building(id)
-            .filter(|b| !super::economy::unlocked(g, b))
-            .map(|b| format!("{} isn't unlocked this run", b.name))
+        c.building(id).filter(|b| !super::economy::unlocked(g, b)).map(|b| needs(requires::building(r, g, b)))
     };
     match &e.op {
         Op::Command { command, target, .. } => c
             .line_command(command, target.as_deref())
             .filter(|x| !unlocked(g, x))
-            .map(|x| format!("{} isn't unlocked this run", x.name)),
+            .map(|x| needs(requires::requirement(r, &x.requires))),
         Op::Build { building: b, .. } | Op::Act { verb: Verb::Run, target: Some(b), .. } => building(b),
         Op::Act { verb: Verb::SetMassDriver, .. } => building(super::shipments::MASS_DRIVER),
-        Op::Act { verb: Verb::Fund, target, .. } => target
-            .as_deref()
-            .and_then(|t| c.project(t))
-            .filter(|p| !super::projects::unlocked(r, g, p))
-            .map(|p| format!("{} isn't open to funding", p.name)),
-        Op::Act { verb: Verb::Research, target: Some(item), .. } if item != CHEAPEST => c
-            .research_item(item)
-            .filter(|it| !super::research::visible(g, it))
-            .map(|it| format!("{} isn't shown yet", it.name)),
+        Op::Act { verb: Verb::Fund, target, .. } => {
+            target.as_deref().and_then(|t| c.project(t)).filter(|p| !super::projects::unlocked(r, g, p)).map(|p| {
+                if p.repeat.is_none() && super::projects::completions(g, p) > 0 {
+                    format!("{} is completed", p.name)
+                } else {
+                    needs(requires::condition(r, &p.unlock))
+                }
+            })
+        }
+        Op::Act { verb: Verb::Research, target: Some(item), .. } if item != CHEAPEST => {
+            c.research_item(item).filter(|it| !super::research::visible(g, it)).map(|it| {
+                // A career-flag item bought for good (Programming) is never shown again.
+                if super::research::flag_held(g, it) {
+                    format!("{} is owned for good", it.name)
+                } else {
+                    needs(requires::research(r, g, it))
+                }
+            })
+        }
         _ => None,
     }
 }

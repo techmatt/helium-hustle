@@ -28,7 +28,8 @@ reward has Basic and Advanced Blueprints bought from the start of every run of t
 and its `research_discount` (0.8, category Blueprints) makes every Blueprints item bought in
 an earlier run cost 20% less while it counts as completed ([research.md](research.md)).
 The other costs are Matt's placeholders (130, 146, 283, 295; content holds them): Foundation
-Grant gives 2 Solar Panels, 2 Regolith Excavators and 1 Smelter at each run's start; the
+Grant gives 3 Solar Panels, 2 Regolith Excavators, 1 Smelter and 1 Launch Pad at each run's
+start (Matt, Dec 18; 401: it gets the base started); the
 Universal Research Archive (Matt, Dec 16: 10,000 credits, 1,000 science and 1,000 circuits)
 keeps the timeline's research (`keep_research`) and takes 25% off research done before in
 the career, any timeline (`career_research_discount`, for the late-game boredom talents). **Energy** (300, Matt's,

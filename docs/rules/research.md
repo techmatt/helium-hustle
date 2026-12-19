@@ -20,6 +20,7 @@ empties it, [timeline.md](timeline.md)) and each `research_purchased` or `earth_
 | `always` | always |
 | `never` | never: a row kept in the engine, not placed in the game yet |
 | `event_completed` | that event fired this run ([events.md](events.md)) |
+| `event_seen` | the career has seen that event, this run or an earlier one (401) |
 | `boredom_above` | boredom is strictly above `threshold` (no content row uses it yet) |
 | `research_purchased` | that item was bought this run |
 | `building_count` | at least `count` of the building owned this run (bonus buildings included) |

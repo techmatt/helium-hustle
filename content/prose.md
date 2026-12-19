@@ -772,9 +772,9 @@ Propellant Production Feasibility
 
 You could make your own propellant.
 
-### `events:propellant_discovery.effect` f91a17ac
+### `events:propellant_discovery.effect` e0af3b61
 
-Propellant Synthesis joins the research market.
+Propellant Synthesis joins the research market in every run from now on.
 
 ### `events:propellant_discovery.body` 4920935e
 

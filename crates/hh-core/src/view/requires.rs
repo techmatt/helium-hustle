@@ -1,0 +1,193 @@
+//! (401) What a locked thing waits on, as a few plain words: the `X` of a program line's
+//! "Locked: requires X" (its hover card's last line). A quest, research, building or
+//! project by its name; a flag by the row that grants it; an event's gate by its
+//! condition ("4 shipments"), never its title. Display only.
+
+use super::names;
+use crate::content::{
+    content, Condition, Event, ProjectReward, Requirement, ResearchEffect, TechEffect, Trigger, Unlock, Visibility,
+};
+use crate::rules::Rules;
+use crate::state::GameState;
+use crate::visibility::shows;
+
+fn name(id: &str) -> String {
+    names().get(id).map_or_else(|| id.to_string(), |n| n.to_string())
+}
+
+/// "a Research Lab", "Solar Panel ×2" (content names are singular).
+fn buildings(id: &str, count: u32) -> String {
+    let n = name(id);
+    if count == 1 {
+        let an = n.chars().next().is_some_and(|c| "AEIOUaeiou".contains(c));
+        format!("{} {n}", if an { "an" } else { "a" })
+    } else {
+        format!("{n} ×{count}")
+    }
+}
+
+fn counted(count: u32, what: &str) -> String {
+    format!("{count} {what}{}", if count == 1 { "" } else { "s" })
+}
+
+fn quest(id: &str) -> String {
+    content().event(id).map_or_else(|| id.to_string(), |e| e.title.clone())
+}
+
+fn lower_first(s: &str) -> String {
+    let mut ch = s.chars();
+    ch.next().map_or_else(String::new, |f| f.to_lowercase().chain(ch).collect())
+}
+
+/// A flag by the content row that grants it (a project, Earth Tech row or part, research
+/// item or titled event), else its own words.
+fn flag(r: &Rules, f: &str) -> String {
+    let c = content();
+    let project = c.projects.iter().find(|p| {
+        p.rewards.iter().any(
+            |w| matches!(w, ProjectReward::Flag { flag, .. } | ProjectReward::CareerFlag { flag, .. } if flag == f),
+        )
+    });
+    if let Some(p) = project {
+        return p.name.clone();
+    }
+    let gives = |effects: &[TechEffect]| effects.iter().any(|e| matches!(e, TechEffect::Flag { flag } if flag == f));
+    for t in &c.earth_tech {
+        if gives(&t.effects) || t.addon.as_ref().is_some_and(|a| gives(&a.effects)) {
+            return t.name.clone();
+        }
+        if let Some(p) = t.parts.iter().flatten().find(|p| gives(&p.effects)) {
+            return p.name.clone();
+        }
+    }
+    let research =
+        c.research.iter().find(|x| matches!(&x.effect, Some(ResearchEffect::CareerFlag { flag, .. }) if flag == f));
+    if let Some(x) = research {
+        return x.name.clone();
+    }
+    let event = c.events.iter().find(|e| e.unlocks.iter().any(|u| matches!(u, Unlock::SetFlag { flag } if flag == f)));
+    if let Some(e) = event {
+        return event_gate(r, e);
+    }
+    f.replace('_', " ")
+}
+
+/// A content requirement's words.
+pub fn requirement(r: &Rules, req: &Requirement) -> String {
+    match req {
+        Requirement::None => "nothing".to_string(),
+        Requirement::Building { building, count } => buildings(building, *count),
+        Requirement::QuestReached { quest: q } => format!("reaching {}", quest(q)),
+        Requirement::QuestCompleted { quest: q } => quest(q),
+        Requirement::Research { research } => name(research),
+        Requirement::Flag { flag: f } => flag(r, f),
+        Requirement::Project { project } => name(project),
+    }
+}
+
+/// An event's gate: a quest's title; a one-off event's condition, or its trigger when the
+/// condition is immediate.
+pub fn event_gate(r: &Rules, e: &Event) -> String {
+    // A quest (main or side) by its name; a one-off event by what makes it fire.
+    if (e.is_chain() || e.is_side()) && !e.title.is_empty() {
+        return e.title.clone();
+    }
+    match &e.condition {
+        Condition::Immediate => match &e.trigger {
+            Trigger::GameStart { run_number: Some(n) } => format!("run {n}"),
+            Trigger::GameStart { run_number: None } => "a new run".to_string(),
+            Trigger::QuestComplete { quest: q } => quest(q),
+            Trigger::BoredomPhase { phase } => format!("boredom phase {phase}"),
+            Trigger::Flag { flag: f, .. } => flag(r, f),
+            Trigger::Fell { .. } => "a fall".to_string(),
+        },
+        c => condition(r, c),
+    }
+}
+
+/// A condition's words: the common ones short, the rest as a project card says them.
+pub fn condition(r: &Rules, c: &Condition) -> String {
+    match c {
+        Condition::BuildingOwned { building, count } => buildings(building, *count),
+        Condition::ShipmentCompleted { count } => counted(*count, "shipment"),
+        Condition::ResearchCompleted { research } => name(research),
+        Condition::QuestActive { quest: q } => format!("reaching {}", quest(q)),
+        Condition::FlagSet { flag: f } => flag(r, f),
+        Condition::Retirements { count } => counted(*count, "retirement"),
+        Condition::ProjectEnabled { project } => {
+            let by = content()
+                .events
+                .iter()
+                .find(|e| e.unlocks.iter().any(|u| matches!(u, Unlock::EnableProject { project: x } if x == project)));
+            by.map_or_else(|| "an event not in the game yet".to_string(), |e| event_gate(r, e))
+        }
+        Condition::IdeologyRank { axis, rank } => {
+            format!("rank {rank} on the {} axis", crate::modifiers::display_name_or_words(axis))
+        }
+        Condition::IdeologyRankAny { rank } => format!("rank {rank} on any axis"),
+        Condition::IdeologyRankEach { rank } => format!("rank {rank} on every axis"),
+        Condition::ProjectCompleted { project } => name(project),
+        Condition::ProjectCompletedAny { scope } => format!("any {} project completed", scope.name()),
+        Condition::EarthTech { tech } => content().earth_tech_name(tech).to_string(),
+        Condition::EarthTechPoints { amount } => {
+            format!("{} Earth Tech this timeline", super::projects::two_places(*amount))
+        }
+        Condition::CalendarYear { year } => format!("the year {year}"),
+        Condition::SuperTimeline => "a super timeline".to_string(),
+        Condition::TimelinesEnded { count } => counted(*count, "ended timeline"),
+        Condition::DaysSurvived { days } => format!("{days} days in a run"),
+        Condition::Immediate => "nothing".to_string(),
+        Condition::Never => "something not in the game yet".to_string(),
+        _ => lower_first(&super::projects::condition_text(r, c)),
+    }
+}
+
+/// What a locked building waits on: its `requires`, else the gate of the event that
+/// enables it.
+pub fn building(r: &Rules, g: &GameState, b: &crate::content::Building) -> String {
+    if !crate::modules::economy::requirement_met(g, &b.requires) {
+        return requirement(r, &b.requires);
+    }
+    let by = content()
+        .events
+        .iter()
+        .find(|e| e.unlocks.iter().any(|u| matches!(u, Unlock::EnableBuilding { building } if *building == b.id)));
+    by.map_or_else(|| requirement(r, &b.requires), |e| event_gate(r, e))
+}
+
+/// What a hidden research item waits on: its `visible_when` (an earlier run's purchase
+/// stands in for it), then its group's `reveal_when`.
+pub fn research(r: &Rules, g: &GameState, item: &crate::content::Research) -> String {
+    let opened = shows(g, &item.visible_when) || g.career.researched.contains(&item.id);
+    if opened && !shows(g, &item.reveal_when) {
+        visibility(r, g, &item.reveal_when)
+    } else {
+        visibility(r, g, &item.visible_when)
+    }
+}
+
+/// The first condition in `v` that doesn't hold in `g` (an `any_of`'s first when none does).
+pub fn visibility(r: &Rules, g: &GameState, v: &Visibility) -> String {
+    match v {
+        Visibility::Always => "nothing".to_string(),
+        Visibility::Never => "something not in the game yet".to_string(),
+        Visibility::EventCompleted { event } | Visibility::EventSeen { event } => {
+            content().event(event).map_or_else(|| event.clone(), |e| event_gate(r, e))
+        }
+        Visibility::BoredomAbove { threshold } => format!("boredom above {}", super::projects::two_places(*threshold)),
+        Visibility::ResearchPurchased { research } => name(research),
+        Visibility::BuildingCount { building, count } => buildings(building, *count),
+        Visibility::ShipmentsCompleted { count } => counted(*count, "shipment"),
+        Visibility::QuestCompleted { quest: q } => quest(q),
+        Visibility::QuestActive { quest: q } => format!("reaching {}", quest(q)),
+        Visibility::Flag { flag: f } => flag(r, f),
+        Visibility::PanelOpen { panel } => format!("the {} panel", panel.replace('_', " ")),
+        Visibility::EarthTech { tech } => {
+            content().earth_tech_any(tech).map_or_else(|| tech.clone(), |(t, p)| p.map_or(&t.name, |p| &p.name).clone())
+        }
+        Visibility::AllOf { all } => {
+            all.iter().find(|x| !shows(g, x)).map_or_else(|| "nothing".to_string(), |x| visibility(r, g, x))
+        }
+        Visibility::AnyOf { any } => any.first().map_or_else(|| "nothing".to_string(), |x| visibility(r, g, x)),
+    }
+}

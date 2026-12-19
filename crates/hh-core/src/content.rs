@@ -474,6 +474,10 @@ pub enum Visibility {
     EventCompleted {
         event: String,
     },
+    /// (401) The career has seen the event, in this run or any earlier one.
+    EventSeen {
+        event: String,
+    },
     BoredomAbove {
         threshold: Fx,
     },
@@ -530,7 +534,7 @@ impl Visibility {
             | Visibility::ShipmentsCompleted { .. }
             | Visibility::Flag { .. }
             | Visibility::PanelOpen { .. } => true,
-            Visibility::EventCompleted { event } => c.event(event).is_some(),
+            Visibility::EventCompleted { event } | Visibility::EventSeen { event } => c.event(event).is_some(),
             Visibility::EarthTech { tech } => c.earth_tech_any(tech).is_some(),
             Visibility::ResearchPurchased { research: x } => c.research_item(x).is_some(),
             Visibility::BuildingCount { building, .. } => c.building(building).is_some(),

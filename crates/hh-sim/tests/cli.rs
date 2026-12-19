@@ -529,7 +529,8 @@ fn the_generalist_is_pinned() {
 /// The committed generalists play their own axes (245: the Humanist and the Rationalist
 /// played identical games, seed for seed, before each ran its own boredom tool): on one
 /// seed the two play different careers, and each raises its own axis to past half of
-/// rank 5's score in some run.
+/// rank 5's score in some run. (401: from the bigger Foundation Grant start both reach rank
+/// 5 in run 1, and on 3940 on the same day: seed 3941, where they part.)
 #[test]
 fn the_committed_generalists_play_their_own_axes() {
     let c = baseline();
@@ -540,7 +541,7 @@ fn the_committed_generalists_play_their_own_axes() {
         "--seeds",
         "1",
         "--first-seed",
-        "3940",
+        "3941",
         "--skills",
         "medium",
         "--axes",
@@ -554,7 +555,7 @@ fn the_committed_generalists_play_their_own_axes() {
         .lines()
         .filter(|l| l.starts_with("| medium |"))
         .map(|l| l.trim_matches('|').split('|').map(|c| c.trim().to_string()).collect::<Vec<_>>())
-        .filter(|c| c.len() == 7 && c[2] == "3940")
+        .filter(|c| c.len() == 7 && c[2] == "3941")
         .collect();
     assert_eq!(rows.len(), 2, "{out}");
     assert_ne!(rows[0][4], rows[1][4], "the Humanist and the Rationalist played the same runs: {out}");

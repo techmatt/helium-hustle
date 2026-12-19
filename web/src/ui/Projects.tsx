@@ -124,7 +124,9 @@ function HoldButton({ disabled, step, children }: { disabled: boolean; step: (n:
 
 /** A project's card; `compact` (299, the Ships group): the class, its role, how many built
  * this timeline and the funding rows, with no picture or effect lines. */
-export function Project({ v, p, fresh, compact = false }: { v: View; p: ProjectView; fresh: Set<string>; compact?: boolean }) {
+/** `readOnly` (401, a program row's hover card): no funding buttons, and no Locked line (the
+ * hover card adds its own). */
+export function Project({ v, p, fresh, compact = false, readOnly = false }: { v: View; p: ProjectView; fresh: Set<string>; compact?: boolean; readOnly?: boolean }) {
   const key = `project:${p.id}`;
   // Moves the rate by `by` (clamped to 0..max); false once it sits at that bound.
   const step = (res: string, by: number): boolean => {
@@ -145,7 +147,7 @@ export function Project({ v, p, fresh, compact = false }: { v: View; p: ProjectV
   const state = p.completed && !p.unlocked ? ' done' : locked ? ' locked' : '';
   const art = compact ? null : projectArt(p.id);
   return (
-    <div class={`card project${compact ? ' compact' : ''}${state}${freshClass(fresh, key)}`} data-id={p.id} onMouseEnter={() => seen(key)}>
+    <div class={`card project${compact ? ' compact' : ''}${state}${freshClass(fresh, key)}`} data-id={p.id} onMouseEnter={readOnly ? undefined : () => seen(key)}>
       <div class="card-head">
         <h3>{p.name}</h3>
         {p.completed && !p.repeatable && <span class="ok">✓ Complete</span>}
@@ -167,7 +169,7 @@ export function Project({ v, p, fresh, compact = false }: { v: View; p: ProjectV
             </div>
           )}
           {!compact && <EffectGroups v={v} groups={p.effects} sentences bullets={p.completions === 0} />}
-          {locked && <p class="muted small">Locked: {p.unlock_text}</p>}
+          {locked && !readOnly && <p class="muted small">Locked: {p.unlock_text}</p>}
           {!locked && p.fund_text && <p class="muted small" data-testid="project-fund-rank">{p.fund_text}</p>}
           {compact ? (
             <p class={`small${p.completions > 0 ? ' ok' : ' muted'}`} data-testid="ship-built">
@@ -232,15 +234,19 @@ export function Project({ v, p, fresh, compact = false }: { v: View; p: ProjectV
               ) : (
                 <span class={`proj-rate${Number(rate) > 0 ? ' ok' : ''}`}>{num(rate)}/day</span>
               )}
-              <HoldButton disabled={Number(rate) <= 0} step={(n) => step(res, -n)}>
-                −
-              </HoldButton>
-              <HoldButton disabled={Number(rate) >= Number(max)} step={(n) => step(res, n)}>
-                +
-              </HoldButton>
-              <button type="button" class="tiny" {...tip(`Fund at the most (${num(max)}/day)`)} onClick={() => step(res, Number(max))}>
-                Max
-              </button>
+              {!readOnly && (
+                <>
+                  <HoldButton disabled={Number(rate) <= 0} step={(n) => step(res, -n)}>
+                    −
+                  </HoldButton>
+                  <HoldButton disabled={Number(rate) >= Number(max)} step={(n) => step(res, n)}>
+                    +
+                  </HoldButton>
+                  <button type="button" class="tiny" {...tip(`Fund at the most (${num(max)}/day)`)} onClick={() => step(res, Number(max))}>
+                    Max
+                  </button>
+                </>
+              )}
             </div>
           );
         })}

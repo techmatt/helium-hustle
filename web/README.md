@@ -98,7 +98,8 @@ keep its box.
 - **One tab at a time:** a page claims the save when it loads; a tab already playing it
   sees the change (`storage` event), stops and says to reload.
 - **The Menu's Settings tab** (372, Matt: only what he asked for or needs for play): the
-  theme, Hide popups for events you've seen, Skip intro, Wipe everything; then **Cheats** (on
+  theme, Hide popups for events you've seen, Skip intro, the saves set aside (when there are
+  any, 401), Wipe everything; then **Cheats** (on
   by default for now, 289; `hh.cheats` '0' switches them off): with it on, the Saves tab's
   **New game from…** starts (Act 2 start, Act 2 Timeline 4: docs/checkpoints.md; a new career
   is offered always), **Set current quest** (docs/rulings/sim-debug.md), All
@@ -107,7 +108,7 @@ keep its box.
 - **Developer section** (behind the developer switch: `?dev` in the URL, `src/dev.ts`; the
   browser scripts' `pageUrl` adds it): a scenario (`scenarios/`) or a new game from a seed;
   *Check replay* replays the record in wasm and compares fingerprints; the debug info line
-  (`#debug-info`); the play log's line; saves set aside; and with Cheats on the debug
+  (`#debug-info`); the play log's line; and with Cheats on the debug
   timeline (+40 warships, To the arrival), Insight grants, the autoplayer's saved checkpoints
   and the developer-only New game from… start (Telescope run). The **cheat building** (hh-core
   `cheat.rs`) has no card since 337: scripts take it through `window.hhDebug.cheat`. Cheats are engine actions:

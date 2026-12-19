@@ -77,6 +77,14 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   gains; each run, then a repeat count's totals). One shared component, not per-card copies
   ([ui/programs.md](../ui/programs.md), *Program rows*). A saved program's preview is a card
   titled with its name. Building, research and number hovers carry no cost lists and stay.
+- **Program rows hover to the panel's card (Matt, Dec 18; 401).** In Blocks and Text (there
+  the row's name token), a Build, Research, Command or Fund row hovers to the card the
+  Buildings / Research / Commands / Projects panel shows for that thing, read-only (no buy or
+  fund buttons). A locked row still shows the full card, plus one line "Locked: requires X":
+  a quest, research or building by name; a flag by the project or Earth Tech row that grants
+  it, else the flag's words; an event-gated row, the event's condition in plain words ("4
+  shipments"), not its title; the first condition that fails ("requires a Research Lab").
+  No hovers on other rows (Load, Assign, If/While, the All instructions list).
 - **Number hovers share the card (302).** The hovers that explain a number (base, a line per
   modifier with its source, the result; prices; rates) and other descriptive hovers open in
   the same card, their content unchanged, buttons' hovers included (disabled ones too); a

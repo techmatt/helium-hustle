@@ -12,14 +12,15 @@
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { engine, type Entry, type ParsedText, type ProgramView, type View } from '../engine';
+import { engine, type CodeToken, type Entry, type ParsedText, type ProgramView, type View } from '../engine';
 import { slotLetter } from '../format';
 import { act, onPlayerSpeed, parseProgramText, setNotice, store, type Store } from '../store';
 import { DOT_TITLE, ELSE_TITLE, GutterMark, entryStatus, flaggedStatus, noteStatus, type LineStatus } from './Gutter';
 import { InstructionPanel } from './Instructions';
 import { indentText, insertLine, matchOrigins } from './programEdit';
 import { ProgramTabs } from './ProgramTabs';
-import { commandHelp, tip } from './helpText';
+import { commandHelp, lineThing, lockedLine, thingHelp, tip } from './helpText';
+import { helpPointAt } from './HelpCard';
 import { lineCommand } from './common';
 import { codeSpans } from './codeColors';
 
@@ -491,7 +492,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
         <pre class="te-colors" ref={colors} aria-hidden="true" data-testid="text-editor-colors">
           {textLines.map((line, k) => (
             <div key={k} class="te-cline" data-red={result?.lines[k]?.status === 'red' ? '' : undefined}>
-              {result?.lines[k]?.status === 'red' ? line : codeSpans(line, tokens[k])}
+              {result?.lines[k]?.status === 'red' ? line : codeSpans(line, tokens[k], nameCard(v, parsed?.text === draft ? result : null, k, tokens[k]))}
               {line === '' ? ' ' : null}
             </div>
           ))}
@@ -511,6 +512,9 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
             noteCursor();
           }}
           onKeyUp={noteCursor}
+          // 401: the text area takes the pointer, so a name token's card (drawn under it in
+          // the colored layer) opens from where the pointer is.
+          onMouseMove={(ev) => helpPointAt(cardUnder(colors.current, ev.clientX, ev.clientY))}
           onMouseUp={noteCursor}
           onSelect={noteCursor}
           onFocus={noteCursor}
@@ -576,6 +580,43 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
       </div>
     </div>
   );
+}
+
+/** (401) Text line `k`'s name token and its card: a command line's command (its first `verb`
+ * token), a Build, Research or Fund line's building, item or project (its first `thing`), as
+ * the Blocks row's; an amber line's reason (the view's `locked`) adds "Locked: …". */
+function nameCard(v: View, r: ParsedText | null, k: number, tokens: CodeToken[] | undefined): { at: number; attrs: Record<string, string> } | null {
+  const l = r?.lines[k];
+  const e = l && l.entry !== null ? r?.entries[l.entry] : undefined;
+  if (!e || !tokens) return null;
+  const locked = l?.status === 'amber' ? lockedLine(l.reason || null, l.requires || null) : null;
+  const find = (kind: CodeToken['kind']) => tokens.findIndex((t) => t.kind === kind);
+  let at = -1;
+  let attrs: Record<string, string> = {};
+  if (e.op === 'command') {
+    const c = lineCommand(v, e);
+    if (!c) return null;
+    at = find('verb');
+    attrs = commandHelp(c.id, e.count, null, locked) as Record<string, string>;
+  } else {
+    const thing = lineThing(e);
+    if (!thing) return null;
+    // The thing after the line's verb (a `fund` line's project, not a later word).
+    const verb = find('verb');
+    at = tokens.findIndex((t, i) => i > verb && t.kind === 'thing');
+    attrs = thingHelp(thing.kind, thing.id, null, locked) as Record<string, string>;
+  }
+  return at < 0 ? null : { at, attrs: { ...attrs, 'data-name-token': '' } };
+}
+
+/** (401) The name token with a card under the point (x, y) in the colored layer, if any. */
+function cardUnder(layer: HTMLElement | null, x: number, y: number): HTMLElement | null {
+  if (!layer) return null;
+  for (const el of layer.querySelectorAll<HTMLElement>('[data-name-token]')) {
+    const b = el.getBoundingClientRect();
+    if (x >= b.left && x < b.right && y >= b.top && y < b.bottom) return el;
+  }
+  return null;
 }
 
 /** A header line's gutter title (328). */

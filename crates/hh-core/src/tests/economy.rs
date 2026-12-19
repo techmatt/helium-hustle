@@ -481,7 +481,7 @@ fn program_tabs_light_by_how_the_last_day_went() {
     r.advance(&mut g, 1);
     let s = status(&g).unwrap();
     assert_eq!((s.light, s.steps, s.full), (Light::Yellow, 2, 2), "{}", s.tip);
-    assert!(s.tip.ends_with("Load Pads: locked (Load Pads isn't unlocked this run)"), "{}", s.tip);
+    assert!(s.tip.ends_with("Load Pads: locked (requires a Launch Pad)"), "{}", s.tip);
     // Unlocked, with no pad ready (a new pad carries No cargo): a skip, yellow, named.
     own(&mut g, "launch_pad", 1);
     r.advance(&mut g, 1);
@@ -606,7 +606,9 @@ fn a_buy_line_runs_its_targets_row() {
     assert_eq!(g.amount("ice"), f("2"));
     assert_eq!(g.amount("credits"), f("100") - price - price);
     let science = Entry::targeted("buy", "science", 1);
-    assert!(crate::modules::programs::locked(&r, &g, &science).is_some_and(|w| w.contains("Buy Science")));
+    // 401: the reason names what it waits on (Buy Science: the first quest, by its title).
+    let first = &crate::content::content().event("qpower_boot_sequence").unwrap().title;
+    assert_eq!(crate::modules::programs::locked(&r, &g, &science), Some(format!("requires {first}")));
     assert_eq!(science.command_id(), Some("buy_science"));
 }
 

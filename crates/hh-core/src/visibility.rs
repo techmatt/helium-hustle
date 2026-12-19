@@ -14,6 +14,7 @@ pub fn shows(g: &GameState, v: &Visibility) -> bool {
         Visibility::Always => true,
         Visibility::Never => false,
         Visibility::EventCompleted { event } => g.run.events.contains_key(event),
+        Visibility::EventSeen { event } => g.career.seen_events.contains(event),
         Visibility::BoredomAbove { threshold } => g.amount(BOREDOM) > *threshold,
         Visibility::ResearchPurchased { research } => g.run.research.contains(research),
         Visibility::BuildingCount { building, count } => g.owned(building) >= *count,

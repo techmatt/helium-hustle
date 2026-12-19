@@ -95,7 +95,7 @@ export function noteStatus(title: string = DOT_TITLE.note): LineStatus {
 }
 
 /** A red (unparsed) or amber (locked) line, and why: the notes column says the engine's
- * reason as it is (a locked one already says so: "Buy Power isn't unlocked this run"), the
+ * reason as it is (a locked one says what it waits on: "requires a Microwave Receiver"), the
  * title adds it to the dot's; no reason, a bare title. */
 export function flaggedStatus(dot: 'red' | 'amber', reason: string | null): LineStatus {
   const note = reason;

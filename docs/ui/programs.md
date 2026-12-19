@@ -79,6 +79,13 @@ build's "have N" slot becomes "needs <icon> 154", a command's name is followed b
 the name is cut; 398), an unparsed line says "not valid here", a locked one "locked". The full
 message ("needed 154 Credits, had 100", the engine's lock reason) is in the row's hover.
 
+A Build, Research, Command or Fund row's hover (401; in Text the row's name token, found
+under the pointer in the colored layer, `TextEditor.tsx`) is the card the Buildings /
+Research / Commands / Projects panel draws for that thing (`HelpCard.tsx` `ThingCard`,
+`CommandCard`; the panel's own component, `readOnly`: no buy, switch, sell or fund buttons),
+the row's status above it and, when locked, "Locked: requires X" below (the view's
+`requires`, else `locked`). Other rows keep their plain hover.
+
 In Blocks (388) an `up to` line whose target is held now (`build ... up to N`, `buy land up
 to N`, `set pads ... up to N`; the view's `targets_met`, the test `until done` uses) has its
 editor box tinted light green, in an `until done` block or not; other lines never are (their

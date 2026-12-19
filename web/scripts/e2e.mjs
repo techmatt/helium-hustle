@@ -800,7 +800,7 @@ async function textEditor() {
   check(b1.length === entries(p1), `the block editor keeps every line: ${b1.length} of ${entries(p1)}`);
   const unparsed = b1.filter((l) => l.op === 'unparsed');
   check(unparsed.length === 1 && unparsed[0].why === 'not valid here' && /frobnicate/.test(unparsed[0].tip), `the junk line is an unparsed row with its reason: ${JSON.stringify(unparsed)}`);
-  check(b1.filter((l) => l.locked).length === 1 && b1.some((l) => l.locked && l.why === 'locked' && /: Fuel Cell Array isn't unlocked this run$/.test(l.tip)), `the locked line is dimmed, saying why: ${JSON.stringify(b1.filter((l) => l.locked))}`);
+  check(b1.filter((l) => l.locked).length === 1 && b1.some((l) => l.locked && l.why === 'locked' && /: requires \S.*$/.test(l.tip)), `the locked line is dimmed, saying why: ${JSON.stringify(b1.filter((l) => l.locked))}`);
   check(b1.filter((l) => l.op === 'note').length === 1, 'the # line is a note row');
   await openText();
   await sleep(200);
@@ -869,7 +869,7 @@ async function textEditor() {
   await click('[data-takeover-close="programs"]');
   await sleep(100);
   const b2 = await block();
-  await checkAct(b2.length === entries(p1) && b2.some((l) => l.op === 'unparsed') && b2.some((l) => l.locked && l.why === 'locked' && /: Fuel Cell Array isn't unlocked this run$/.test(l.tip)),
+  await checkAct(b2.length === entries(p1) && b2.some((l) => l.op === 'unparsed') && b2.some((l) => l.locked && l.why === 'locked' && /: requires \S.*$/.test(l.tip)),
     `the loadout loads every line in the new run, unparsed and locked ones kept: ${b2.length} lines, ${b2.filter((l) => l.locked).length} locked`);
   await click('[data-testid="open-editor"]');
   await click(`[data-testid="loadout-menu-${slot}"]`);

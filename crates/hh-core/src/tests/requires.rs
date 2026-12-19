@@ -1,0 +1,120 @@
+//! (401) Propellant discovery once a career, and a locked program line's "requires X" (its
+//! hover card's Locked line).
+
+use super::rules;
+use super::support::{act, own};
+use crate::content::{content, Condition};
+use crate::modules::{career, programs, research};
+use crate::state::{Entry, Op, Verb};
+
+const DISCOVERY: &str = "propellant_discovery";
+const SYNTHESIS: &str = "propellant_synthesis";
+
+fn shipments_needed() -> u32 {
+    match content().event(DISCOVERY).unwrap().condition {
+        Condition::ShipmentCompleted { count } => count,
+        ref c => panic!("the discovery's condition is a shipment count: {c:?}"),
+    }
+}
+
+/// Owns a Research Lab, so the item's group is revealed this run.
+fn with_lab(r: &crate::Rules, g: &mut crate::GameState) {
+    own(g, "research_lab", 1);
+    r.advance(g, 1);
+}
+
+#[test]
+fn propellant_discovery_fires_once_a_career_and_shows_the_research_every_run_after() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    let n = shipments_needed();
+    // Run 1 falls short: nothing fires, and the item isn't shown.
+    g.run.stats.shipments = n - 1;
+    with_lab(&r, &mut g);
+    assert!(!g.career.seen_events.contains(DISCOVERY));
+    let item = content().research_item(SYNTHESIS).unwrap();
+    assert!(!research::visible(&g, item));
+    // Run 2 gets there: it fires that run.
+    career::new_run(&r, &mut g);
+    g.run.stats.shipments = n;
+    r.advance(&mut g, 1);
+    assert!(g.run.events.contains_key(DISCOVERY), "fired in the first run to reach {n} shipments");
+    // Run 3: shown from the start (its group once revealed), no shipments yet; the card
+    // never shows again, however many shipments.
+    career::new_run(&r, &mut g);
+    with_lab(&r, &mut g);
+    assert!(research::visible(&g, item), "shown in every later run");
+    assert!(!g.run.research.contains(SYNTHESIS), "still bought each run");
+    g.run.stats.shipments = n;
+    r.advance(&mut g, 1);
+    assert!(!g.run.events.contains_key(DISCOVERY), "never fires again");
+}
+
+#[test]
+fn a_save_that_saw_the_discovery_counts_as_unlocked() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    g.career.seen_events.insert(DISCOVERY.into());
+    with_lab(&r, &mut g);
+    assert!(research::visible(&g, content().research_item(SYNTHESIS).unwrap()));
+}
+
+#[test]
+fn foundation_grant_starts_the_base() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    let base = |g: &crate::GameState, b: &str| g.owned(b);
+    let before: Vec<u32> = ["solar_panel", "excavator", "smelter", "launch_pad"].iter().map(|b| base(&g, b)).collect();
+    g.career.projects.completions.insert("foundation_grant".into(), 1);
+    career::new_run(&r, &mut g);
+    let after: Vec<u32> = ["solar_panel", "excavator", "smelter", "launch_pad"].iter().map(|b| base(&g, b)).collect();
+    let added: Vec<u32> = after.iter().zip(&before).map(|(a, b)| a - b).collect();
+    assert_eq!(added, [3, 2, 1, 1], "3 Solar Panels, 2 Excavators, a Smelter and a Launch Pad on top of the start");
+}
+
+#[test]
+fn a_locked_line_names_what_its_thing_requires() {
+    let r = rules();
+    let g = r.new_game(1);
+    let n = shipments_needed();
+    // An event-gated research item: the event's condition, not its title.
+    let line = act(Verb::Research, Some(SYNTHESIS), None, None);
+    assert_eq!(programs::thing_locked(&r, &g, &line), Some(format!("requires {n} shipments")));
+    // A building behind research: the item by name.
+    let build = Entry::new(Op::Build { building: "excavator".into(), up_to: None });
+    let need = content().building("excavator").unwrap();
+    let crate::content::Requirement::Research { research: x } = &need.requires else {
+        panic!("excavator needs research")
+    };
+    let name = &content().research_item(x).unwrap().name;
+    assert_eq!(programs::thing_locked(&r, &g, &build), Some(format!("requires {name}")));
+    // Seen once, the item waits on its group's gate: a building by name.
+    let mut g = g;
+    g.career.seen_events.insert(DISCOVERY.into());
+    assert_eq!(programs::thing_locked(&r, &g, &line), Some("requires a Research Lab".to_string()));
+}
+
+#[test]
+fn quest_and_rank_gates_read_as_names_and_ranks() {
+    let r = rules();
+    let g = r.new_game(1);
+    // A flag the Telescope's quest sets: by name, never the quest's goal.
+    let modular = act(Verb::Research, Some("modular_construction"), None, None);
+    let quest = &content().event("qdeep_space_telescope").unwrap().title;
+    assert_eq!(programs::thing_locked(&r, &g, &modular), Some(format!("requires {quest}")));
+    // A rank-opened project: the rank and axis as words.
+    let fund = act(Verb::Fund, Some("power_exchange"), None, None);
+    let why = programs::thing_locked(&r, &g, &fund).unwrap();
+    assert!(why.starts_with("requires rank ") && why.ends_with(" axis"), "{why}");
+    // A career-flag item bought for good says so.
+    let mut g = g;
+    let item = content()
+        .research
+        .iter()
+        .find(|x| matches!(x.effect, Some(crate::content::ResearchEffect::CareerFlag { .. })))
+        .unwrap();
+    let Some(crate::content::ResearchEffect::CareerFlag { flag, .. }) = &item.effect else { unreachable!() };
+    g.career.flags.insert(flag.clone());
+    let line = act(Verb::Research, Some(&item.id), None, None);
+    assert_eq!(programs::thing_locked(&r, &g, &line), Some(format!("{} is owned for good", item.name)));
+}

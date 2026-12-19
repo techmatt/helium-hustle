@@ -14,13 +14,50 @@ export function helpText(id: string): string | undefined {
 }
 
 /** Every attribute below is read by `HelpLayer` (HelpCard.tsx), which draws the card. */
-type HelpAttrs = { 'data-help'?: string; 'data-tip'?: string; 'data-help-count'?: string; 'data-help-note'?: string };
+type HelpAttrs = { 'data-help'?: string; 'data-tip'?: string; 'data-help-count'?: string; 'data-help-note'?: string; 'data-help-locked'?: string };
 
 /** A command's card (344, Matt: as the Commands panel's card): its name, `note` (a line's
- * status) above its costs and gains with their icons, each run's and, for a repeat count
- * over 1, the `count` runs' totals. Every hover naming a command uses it. */
-export function commandHelp(id: string, count = 1, note?: string | null): HelpAttrs {
-  return { 'data-help': `cmd:${id}`, 'data-help-count': String(count), ...(note ? { 'data-help-note': note } : {}) };
+ * status) above its description and costs and gains with their icons, each run's and, for a
+ * repeat count over 1, the `count` runs' totals; `locked` (401: a program line's "requires
+ * X", the view's `locked`) a last line "Locked: …". Every hover naming a command uses it. */
+export function commandHelp(id: string, count = 1, note?: string | null, locked?: string | null): HelpAttrs {
+  return {
+    'data-help': `cmd:${id}`,
+    'data-help-count': String(count),
+    ...(note ? { 'data-help-note': note } : {}),
+    ...(locked ? { 'data-help-locked': locked } : {}),
+  };
+}
+
+/** The kinds of program row with a panel card (401): a building, research item or project. */
+export type ThingKind = 'building' | 'research' | 'project';
+
+/** (401) A program row's card for the building, research item or project it names: `note`
+ * (the line's status, as a command line's card has it), that panel's own card, read-only,
+ * then "Locked: …" from `locked` (the view's line reason). */
+export function thingHelp(kind: ThingKind, id: string, note?: string | null, locked?: string | null): HelpAttrs {
+  return {
+    'data-help': `${kind}:${id}`,
+    ...(note ? { 'data-help-note': note } : {}),
+    ...(locked ? { 'data-help-locked': locked } : {}),
+  };
+}
+
+/** (401) A locked line's hover card line (after "Locked: "): what the thing it names waits on
+ * (the view's `requires`), then the line's own reason (`locked`) when its kind is locked too
+ * ("requires Basic Blueprints; program logic opens at …"); null when the line isn't locked. */
+export function lockedLine(locked: string | null, requires: string | null): string | null {
+  if (locked === null) return null;
+  return requires && requires !== locked ? `${requires}; ${locked}` : locked;
+}
+
+/** (401) The building, research item or project a program line names, if it is a Build,
+ * Research or Fund line (a `research cheapest` line names none). */
+export function lineThing(e: { op: string; building?: string; verb?: string; target?: string | null }): { kind: ThingKind; id: string } | null {
+  if (e.op === 'build' && e.building) return { kind: 'building', id: e.building };
+  if (e.op === 'act' && e.verb === 'research' && e.target && e.target !== 'cheapest') return { kind: 'research', id: e.target };
+  if (e.op === 'act' && e.verb === 'fund' && e.target) return { kind: 'project', id: e.target };
+  return null;
 }
 
 /** A saved program's preview card (344): the library slot's name, then its lines. */

@@ -47,6 +47,7 @@ mod programs;
 mod adversaries;
 mod projects;
 mod quests;
+pub(crate) mod requires;
 mod saga;
 mod shown;
 mod stats;

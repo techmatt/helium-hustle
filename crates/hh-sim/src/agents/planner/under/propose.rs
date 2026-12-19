@@ -190,7 +190,11 @@ impl Brain {
                 c.research.iter().any(|x| {
                     x.id == id
                         && !s.state.career.researched.contains(&x.id)
-                        && matches!(x.visible_when, hh_core::content::Visibility::EventCompleted { .. })
+                        && matches!(
+                            x.visible_when,
+                            hh_core::content::Visibility::EventCompleted { .. }
+                                | hh_core::content::Visibility::EventSeen { .. }
+                        )
                 })
             };
             offer.research = v

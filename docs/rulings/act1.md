@@ -85,7 +85,7 @@ beats, quest line, side quests and unlocks, and its pads.
   that adds it); the first retirement adds Blueprint Archive and Foundation Grant.
   The Recreation Dome is never ungated (Matt, 2026-11-25): it needs its own Blueprints research,
   Recreation Dome Blueprints, shown from the first retirement; Programming shows from
-  Friends in High Places' start on, every later run too (Matt, 2026-11-26, question 111_1); Propellant Synthesis shows with the propellant discovery alone. The main quest
+  Friends in High Places' start on, every later run too (Matt, 2026-11-26, question 111_1); Propellant Synthesis shows with the propellant discovery alone, which fires once a career, on the 4th shipment of whichever run first gets there, the item then shown at every run's start, still bought each run (Matt, Dec 18; 401). The main quest
   line marks only significant things: never "research this"; a beat may be an untelegraphed
   expectation. A Refinery's regolith upkeep is more than one excavator makes
   (`content/buildings.json`).
