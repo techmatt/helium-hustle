@@ -628,6 +628,10 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
     // kind is named before the thing it names.
     if matches!(e.op, Op::Command { .. }) {
         thing_locked(r, g, e).or_else(|| feature_locked(r, g, e))
+    } else if matches!(e.op, Op::Act { verb: Verb::Fund, .. }) {
+        // 405: a `fund` line whose project isn't open yet runs and waits (a skip, not done),
+        // so a program written ahead of the unlock waits for it; never a free locked line.
+        feature_locked(r, g, e)
     } else {
         feature_locked(r, g, e).or_else(|| thing_locked(r, g, e))
     }
@@ -736,7 +740,7 @@ pub fn thing_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         Op::Act { verb: Verb::SetMassDriver, .. } => building(super::shipments::MASS_DRIVER),
         Op::Act { verb: Verb::Fund, target, .. } => {
             target.as_deref().and_then(|t| c.project(t)).filter(|p| !super::projects::unlocked(r, g, p)).map(|p| {
-                if p.repeat.is_none() && super::projects::completions(g, p) > 0 {
+                if super::projects::finished(g, p) {
                     format!("{} is completed", p.name)
                 } else {
                     needs(requires::condition(r, &p.unlock))

@@ -1055,9 +1055,9 @@ Load each active pad from its cargo's stockpile. A pad returning from a launch t
 
 Launch Pads
 
-### `commands:launch_pads.description` 211f7065
+### `commands:launch_pads.description` 3899e936
 
-Launch every full pad. A launched pad is returning for a while: it neither loads nor launches until it is back.
+Launch every full pad while propellant and energy last. A launched pad is returning for a while: it neither loads nor launches until it is back.
 
 ### `commands:dream.name` c6d5ed75
 
@@ -3269,9 +3269,9 @@ Build, sell and switch off the buildings on your base.
 
 Write longer programs, and save them to use again.
 
-### `panels:programs.until_done_help.text` 7684322a
+### `panels:programs.until_done_help.text` c1f4c3c7
 
-Runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once N are owned, any other line once it runs. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix.
+Runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once N are owned, a fund line once its project is complete, any other line once it runs. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix.
 
 ### `panels:launch_pads.intro.text` e2a5a480
 

@@ -25,7 +25,9 @@ timeline, the funding rows). A Ships-group row is checked at load: one `ship` re
   needed, and Earth's shipyard output and keels are untouched ([scouts.md](scouts.md)).
 - **The timeline's**: progress, completion counts and the ships go with a fall, as every
   `timeline` project's ([timeline.md](timeline.md)).
-- A program's `fund <project> all` funds them as any project ([programs.md](programs.md)).
+- A program's `fund <project> max` funds them as any project; a ship repeats, so it never
+  counts as completed and its line is never done (405: `until done:` around one never ends;
+  [programs-verbs.md](programs-verbs.md)).
 - 2.d A Ship of Your Own completes on the first Ships-group completion of a timeline
   (`ship_built`); its `bonus_ship` sends a second ship of that class, once a career, or
   after an AEGIS the strongest open class by `battle::unit_strength`

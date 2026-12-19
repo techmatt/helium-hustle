@@ -62,7 +62,8 @@ locked `if` with its whole body and its `else`'s, a locked `while` or `until don
 logic (every line but a command), `if`'s flag (an `else` and a `while` too: no flag of their own), a researched reading's research, the fund
 verb's switch, Bootstrap (`focus`, `pick`, `send science`, the readings Run
 number and Timeline, any `%`), and the line's command, building (`build`, `run`; the Mass
-Driver for `set mass driver`), research item (shown) or project (open to funding). A locked
+Driver for `set mass driver`) or research item (shown); not a `fund` line's project (405: it
+runs, a wait until the project opens; [programs-verbs.md](programs-verbs.md)). A locked
 thing reads "requires X" (401, `programs::thing_locked`, the view's per-line `requires`): a
 quest, research item, building or project by name, a flag by the row that grants it, an
 event's gate by its condition ("4 shipments"), a hidden research item by the first of its

@@ -384,9 +384,12 @@ fn fund_sets_every_cost_rate_as_the_panel_does() {
     let r = rules();
     let mut g = game(&r);
     let fund = |a| act(Verb::Fund, Some("foundation_grant"), None, a);
-    // Locked: skipped free, no rate.
-    assert_eq!(run_line(&r, &mut g, fund(Some(Amount::N(3)))), None);
+    // 405: not open yet, a wait: it runs (never a free locked line), a skip, no rate; `fund P 0`
+    // there is done (nothing to stop).
+    assert_eq!(run_line(&r, &mut g, fund(Some(Amount::N(3)))), Some(O::Skipped));
     assert!(g.run.project_rates.is_empty());
+    assert_eq!(r.view(&g).programs[0].locked[0], None, "not a locked line");
+    assert_eq!(run_one(&r, &mut g, fund(Some(Amount::N(0)))), O::Done);
     g.run.enabled_projects.insert("foundation_grant".into());
     set(&mut g, "credits", "0");
     set(&mut g, "science", "0");
@@ -409,9 +412,12 @@ fn fund_sets_every_cost_rate_as_the_panel_does() {
     assert!(rates(&g).is_empty(), "0 stops it");
     assert_eq!(run_one(&r, &mut g, fund(None)), O::Ran);
     assert_eq!(rates(&g).get("science"), Some(&science_max), "no amount: the most, as all");
-    // Completed: no longer open, so it is locked (skipped free).
+    // 405: completed, the line is done and sets no rate.
+    g.run.project_rates.clear();
     g.career.projects.completions.insert("foundation_grant".into(), 1);
-    assert_eq!(run_line(&r, &mut g, fund(Some(Amount::All))), None);
+    assert_eq!(run_line(&r, &mut g, fund(Some(Amount::All))), Some(O::Done));
+    assert!(g.run.project_rates.is_empty(), "no rate on a completed project");
+    assert_eq!(r.view(&g).programs[0].targets_met[0], Some(true), "Blocks tints it held");
     assert!(put(&r, &mut g, vec![act(Verb::Fund, Some("no_such"), None, None)]).is_err());
     assert!(put(&r, &mut g, vec![act(Verb::Fund, None, None, None)]).is_err());
 }

@@ -267,6 +267,10 @@ pub struct PadView {
     pub can_launch: bool,
     /// The shared Propellant pool holds a launch's `fuel`.
     pub fueled: bool,
+    /// (405) Energy one launch draws (`shipments::launch_energy`).
+    pub energy: Fx,
+    /// (405) The energy on hand covers a launch's `energy` (`shipments::powered`).
+    pub powered: bool,
     /// Full and able to launch now.
     pub ready: bool,
     /// Cargo a switch to another good would return to the stockpile (the

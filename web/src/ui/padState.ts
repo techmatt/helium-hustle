@@ -6,7 +6,8 @@ import type { PadView, View } from '../engine';
 export type PadState = 'idle' | 'returning' | 'paused' | 'nocargo' | 'ready' | 'blocked' | 'loading';
 
 /** Inactive, returning after a launch (403: its `cooldown` days, when it neither loads nor
- * launches), paused, No cargo, ready, full but short of propellant (`blocked`), or loading. */
+ * launches), paused, No cargo, ready, full but short of propellant or (405) of a launch's
+ * energy (`blocked`), or loading. */
 export function padState(p: PadView): PadState {
   const full = Number(p.cargo) >= Number(p.capacity);
   if (!p.active) return 'idle';
@@ -14,19 +15,19 @@ export function padState(p: PadView): PadState {
   if (p.paused) return 'paused';
   if (p.good === null) return 'nocargo';
   if (p.ready) return 'ready';
-  if (full && !p.fueled) return 'blocked';
+  if (full && !(p.fueled && p.powered)) return 'blocked';
   return 'loading';
 }
 
-/** How many pads are full but can't launch for lack of propellant (Matt, 140: the Launch
- * Pad card and its nav tile turn yellow). */
+/** How many pads are full but can't launch for lack of propellant or (405) energy (Matt, 140:
+ * the Launch Pad card and its nav tile turn yellow). */
 export function padsShortOfFuel(pads: PadView[]): number {
   return pads.filter((p) => padState(p) === 'blocked').length;
 }
 
 /** The hover for that yellow state. */
 export function shortOfFuelText(n: number): string {
-  return `${n} pad${n === 1 ? '' : 's'} full, need propellant to launch`;
+  return `${n} pad${n === 1 ? '' : 's'} full, need propellant or energy to launch`;
 }
 
 /** What the nav tiles' dots say now (the engine's pad, Earth Tech and Cortex views). */

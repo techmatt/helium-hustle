@@ -37,6 +37,7 @@ pub static DEF: ModuleDef = ModuleDef {
             ),
             param("pad_cargo_capacity", K::Fx, Some(("1", "1000000")), "cargo a pad holds when full"),
             param("fuel_per_pad", K::Fx, Some(("0", "1000000")), "propellant burned per launch"),
+            param("energy_per_pad", K::Fx, Some(("0", "1000000")), "energy one pad launch draws (Matt, Dec 18)"),
             param(
                 "load_per_execution",
                 K::Fx,
@@ -73,6 +74,7 @@ pub struct Params {
     pub act2_pay_mult: Fx,
     pub pad_cargo_capacity: Fx,
     pub fuel_per_pad: Fx,
+    pub energy_per_pad: Fx,
     pub load_per_execution: Fx,
     pub launch_cooldown: u32,
     pub driver_cargo_per_segment: Fx,
@@ -94,6 +96,7 @@ impl Params {
             act2_pay_mult: mc.fx("act2_pay_mult"),
             pad_cargo_capacity: mc.fx("pad_cargo_capacity"),
             fuel_per_pad: mc.fx("fuel_per_pad"),
+            energy_per_pad: mc.fx("energy_per_pad"),
             load_per_execution: mc.fx("load_per_execution"),
             launch_cooldown: mc.int("launch_cooldown") as u32,
             driver_cargo_per_segment: mc.fx("driver_cargo_per_segment"),
@@ -211,11 +214,27 @@ pub fn launches(r: &Rules, g: &GameState, i: usize, only: Option<&str>) -> bool 
     on(g, i, only) && !g.run.pads[i].paused && ready(r, g, i)
 }
 
-/// A pad can launch now: active, not returning, cargo aboard and fuel in stock
-/// (only a pad with a good holds cargo).
+/// A pad can launch now: active, not returning, cargo aboard, fuel in stock and (405) the
+/// launch's energy on hand (only a pad with a good holds cargo).
 pub fn can_launch(r: &Rules, g: &GameState, i: usize) -> bool {
     let p = &g.run.pads[i];
-    pad_active(g, i) && p.good.is_some() && p.cooldown == 0 && p.cargo > Fx::ZERO && g.amount(PROPELLANT) >= fuel(r, g)
+    pad_active(g, i)
+        && p.good.is_some()
+        && p.cooldown == 0
+        && p.cargo > Fx::ZERO
+        && g.amount(PROPELLANT) >= fuel(r, g)
+        && powered(r, g)
+}
+
+/// (405) Energy one pad launch draws: `energy_per_pad`, the full amount however little cargo
+/// is aboard.
+pub fn launch_energy(r: &Rules) -> Fx {
+    r.p.shipments.energy_per_pad
+}
+
+/// (405) The energy on hand covers a pad launch's draw ([`energy_on_hand`]).
+pub fn powered(r: &Rules, g: &GameState) -> bool {
+    energy_on_hand(r, g) >= launch_energy(r)
 }
 
 /// Propellant one pad launch burns now: `fuel_per_pad` × `launch_fuel_mult` (271: Momentum
@@ -308,12 +327,13 @@ pub fn act_pay_mult(r: &Rules, g: &GameState) -> Fx {
     }
 }
 
-/// Launches pad `i` (checked by the caller): burns fuel, pays `base value ×
-/// demand × cargo × shipment_credit_mult`, saturates the good's demand and
-/// starts its return timer (403).
+/// Launches pad `i` (checked by the caller): burns fuel, draws its energy (405), pays `base
+/// value × demand × cargo × shipment_credit_mult`, saturates the good's demand and starts its
+/// return timer (403).
 pub fn launch(r: &Rules, g: &mut GameState, i: usize) {
     let fuel = fuel(r, g);
     g.consume("launch", PROPELLANT, fuel);
+    g.consume("launch", super::economy::ENERGY, launch_energy(r));
     let good = pad_good(g, i).expect("a pad with cargo has a good").to_string();
     let cargo = g.run.pads[i].cargo;
     let cap = pad_capacity(r, g);
@@ -375,10 +395,10 @@ pub fn driver_energy(r: &Rules, g: &GameState) -> Fx {
     r.p.shipments.driver_energy * modifier(r, g, "driver_energy_mult")
 }
 
-/// The energy the Mass Driver can draw: on hand, but no more than the energy cap holds (the
-/// day's production past the cap is cut at the clamp), so the pulse needs storage for it and
-/// the view's reading after the day agrees with the launch.
-pub fn driver_energy_on_hand(r: &Rules, g: &GameState) -> Fx {
+/// The energy a launch can draw (the Mass Driver's pulse; 405, a pad's): on hand, but no more
+/// than the energy cap holds (the day's production past the cap is cut at the clamp), so the
+/// pulse needs storage for it and the view's reading after the day agrees with the launch.
+pub fn energy_on_hand(r: &Rules, g: &GameState) -> Fx {
     let e = g.amount(super::economy::ENERGY);
     super::economy::cap(r, g, super::economy::ENERGY).map_or(e, |c| e.min(c))
 }
@@ -411,7 +431,7 @@ pub fn driver_day(r: &Rules, g: &mut GameState) {
         g.run.driver.cargo += take;
     }
     let pulse = driver_energy(r, g);
-    if driver_ready(r, g) && driver_energy_on_hand(r, g) >= pulse {
+    if driver_ready(r, g) && energy_on_hand(r, g) >= pulse {
         g.consume(MASS_DRIVER, super::economy::ENERGY, pulse);
         let cargo = std::mem::take(&mut g.run.driver.cargo);
         record_launch(r, g, MASS_DRIVER, &good, cargo, cap);
@@ -465,7 +485,10 @@ pub fn launch_action(r: &Rules, g: &mut GameState, pad: u32) -> Result<(), Strin
         return Err(format!("launch: no pad {}", pad + 1));
     }
     if !can_launch(r, g, i) {
-        return Err(format!("launch: pad {} can't launch (inactive, returning, empty or no fuel)", pad + 1));
+        return Err(format!(
+            "launch: pad {} can't launch (inactive, returning, empty, no fuel or short of energy)",
+            pad + 1
+        ));
     }
     launch(r, g, i);
     Ok(())

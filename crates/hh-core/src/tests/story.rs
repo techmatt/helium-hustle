@@ -48,6 +48,7 @@ fn the_opening_unlocks_one_mechanic_at_a_time() {
     r.apply(&mut g, &Action::SetPadGood { pad: 0, good: Some("titanium".into()) }).unwrap();
     assert!(!r.view(&g).commands.iter().any(|c| c.id == "launch_pads" && c.unlocked), "Launch Pads waits for 1.3");
     g.run.pads[0].cargo = f("20");
+    set(&mut g, "energy", "100");
     r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
     r.advance(&mut g, 1);
     assert_eq!(r.view(&g).quest.unwrap().id, "qfull_load");

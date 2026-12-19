@@ -321,9 +321,12 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     if v.verbs.iter().any(|x| x.verb == Verb::Fund) {
         let projects = targets(Verb::Fund)
             .into_iter()
-            .map(|(id, name)| (name, act(Verb::Fund, Some(&id), None, n), Some(format!("project:{id}")), true))
+            // 405: a new line funds at `max`, as Blocks' new Fund row.
+            .map(|(id, name)| {
+                (name, act(Verb::Fund, Some(&id), None, Some(Amount::All)), Some(format!("project:{id}")), true)
+            })
             .collect();
-        rp.push(shape("fund <project> [N | all]", projects));
+        rp.push(shape("fund <project> [N | max]", projects));
     }
     // 393: the Fund commands, one entry beside it.
     rp.push(family(FUND, "ideology"));

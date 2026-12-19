@@ -42,8 +42,13 @@ fn the_view_shows_pad_readiness_and_the_rate_a_cap_throws_away() {
     assert!(!p.fueled && !p.ready && !p.can_launch);
     // Fuel enough: ready; part loaded, it can launch but isn't ready.
     set(&mut g, "propellant", "20");
+    set(&mut g, "energy", "49");
     let p = &r.view(&g).pads[0];
-    assert!(p.fueled && p.ready);
+    assert!(p.fueled && !p.powered && !p.ready && !p.can_launch, "405: short of a launch's energy");
+    assert_eq!(p.energy, r.p.shipments.energy_per_pad);
+    set(&mut g, "energy", "50");
+    let p = &r.view(&g).pads[0];
+    assert!(p.fueled && p.powered && p.ready);
     g.run.pads[0].cargo = f("5");
     let p = &r.view(&g).pads[0];
     assert!(p.fueled && p.can_launch && !p.ready);

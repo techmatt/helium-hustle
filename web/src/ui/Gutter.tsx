@@ -103,10 +103,12 @@ export function flaggedStatus(dot: 'red' | 'amber', reason: string | null): Line
 }
 
 /** Why a line with outcome `skipped` skipped, for the gutter and the line's hover: a `pick`
- * whose row isn't reached does nothing and moves on (293: gray, not trouble); any other
- * line's output would pass its cap. */
+ * whose row isn't reached does nothing and moves on (293: gray, not trouble), as (405) a
+ * `fund` line whose project isn't open yet; any other line's output would pass its cap. */
 export function skipReason(e: Entry): string {
-  return e.op === 'act' && e.verb === 'pick' ? "its row isn't reached yet" : 'its output would pass its cap';
+  if (e.op === 'act' && e.verb === 'pick') return "its row isn't reached yet";
+  if (e.op === 'act' && e.verb === 'fund') return "its project isn't open yet";
+  return 'its output would pass its cap';
 }
 
 /** Program line `j`'s status in the gutter: locked or unparsed as the view says, else

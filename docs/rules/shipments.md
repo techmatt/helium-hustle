@@ -33,17 +33,21 @@ short stockpile fills that good's first pads and leaves its later ones short. A 
 load is fine: the pad takes what there is.
 
 **Can launch.** A pad can launch when it is active, not returning, it holds some cargo,
-and propellant on hand is at least its fuel: `fuel_per_pad × launch_fuel_mult` (Momentum
-Tether research, ×0.5; 271).
+propellant on hand is at least its fuel: `fuel_per_pad × launch_fuel_mult` (Momentum
+Tether research, ×0.5; 271), and (405, Matt) the energy on hand, counted at most to the
+energy cap (`energy_on_hand`), is at least `energy_per_pad` (no modifier). The view's pad
+`powered` says so; the panel shows "needs N energy" under the fuel line, and a full pad short of
+it reads "Full: needs N energy" (a blocked pad, as one short of propellant).
 
 **The Launch Pads command** launches, in pad order, every unpaused pad that can launch and holds a
 full `pad_cargo_capacity` (× `pad_capacity_mult` everywhere it is read: side quest 1.a Big Launch's ×1.2, live
-while it is completed (357), and the Cortex's). Each launch burns its fuel before the next pad is checked, so
-propellant can run out partway through.
+while it is completed (357), and the Cortex's). Each launch burns its fuel and draws its energy before the next pad
+is checked, so propellant or energy can run out partway through (a pad left keeps its cargo).
 
 **A launch:**
 
-1. Burns its fuel.
+1. Burns its fuel and draws `energy_per_pad` energy (405: the full amount, a partial manual
+   launch too).
 2. Pays `base_values[good] × demand × cargo × shipment_credit_mult` credits, × `act2_pay_mult`
    from Act 2 (310: launches Act 2's main income; Act 1 pays base values), at the good's
    demand for today (set earlier in the day) × completed projects' `demand_mult` for the
@@ -91,7 +95,7 @@ built in segments (the `mass_driver` building), carrying one good the player pic
 holds pads off; switching returns its cargo to the old good's stockpile). Each day after the
 buildings' day it loads `driver_cargo_per_segment` × working segments from the good's
 stockpile, up to `driver_capacity`; once full it launches when the energy on hand, counted at most to the energy cap (so
-Batteries hold the pulse; `driver_energy_on_hand`), covers `driver_energy ×
+Batteries hold the pulse; `energy_on_hand`), covers `driver_energy ×
 driver_energy_mult` (Aerospace R5's pick, ×0.5), drawing that energy. No
 pad, Load or propellant; the launch pays and counts as a pad's (steps 2-5, a full launch for
 the timeline). The view's `mass_driver` and the Launch Pads panel show it. Selling the last
@@ -104,8 +108,8 @@ unpaused, not returning) and the default loading priority.
 ## Actions
 
 - **`launch { pad }`**: launches that pad now. Works on a paused pad and on one that is not
-  full. Illegal if there is no such pad, or it can't launch (inactive, returning, empty, or
-  propellant below `fuel_per_pad`).
+  full. Illegal if there is no such pad, or it can't launch (inactive, returning, empty,
+  propellant below its fuel, or energy on hand below `energy_per_pad`).
 - **`set_pad_good { pad, good }`**: sets the good a pad carries; `good` null returns it to
   No cargo. Illegal if the good is not tradeable, the pad doesn't exist, or the active
   quest's `pad_goods` list doesn't name the good (1.3 First Shipment allows only Titanium;
@@ -137,6 +141,7 @@ carrying 20 titanium) and 1.4 Full Load (a full pad of He-3) teach.
 | `act2_pay_mult` | 3.5 | 0 to 1000 | Draft (310): launch pay's factor from Act 2 (Act 1, the tutorial, pays base values). |
 | `pad_cargo_capacity` | 100 | 1 to 1000000 | Cargo a pad holds when full. |
 | `fuel_per_pad` | 20 | 0 to 1000000 | Propellant burned per launch. |
+| `energy_per_pad` | 50 | 0 to 1000000 | Energy one pad launch draws (Matt, Dec 18). |
 | `load_per_execution` | 5 | 0 to 1000000 | Units Load Pads puts on each pad, before research. |
 | `launch_cooldown` | 25 | 0 to 100000 | Days a pad is returning after a launch: it neither loads nor launches. |
 | `driver_cargo_per_segment` | 2 | 0 to 1000000 | Cargo each Mass Driver segment loads a day from its good's stockpile. |

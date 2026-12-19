@@ -90,7 +90,7 @@ export function LaunchPads({ s }: { s: Store }) {
             // returning (403: after a launch it neither loads nor launches for its cooldown days).
             const state = padState(p);
             const ready = state === 'ready';
-            const label = { idle: p.unpaid ? 'idle: upkeep unpaid' : 'inactive', paused: 'Paused', nocargo: 'No cargo: pick one', ready: 'Ready', blocked: Number(propellant) > 0 ? 'Full: insufficient fuel' : 'Full: no fuel', returning: `Returning (${p.cooldown} day${p.cooldown === 1 ? '' : 's'})`, loading: 'loading' }[state];
+            const label = { idle: p.unpaid ? 'idle: upkeep unpaid' : 'inactive', paused: 'Paused', nocargo: 'No cargo: pick one', ready: 'Ready', blocked: !p.fueled ? (Number(propellant) > 0 ? 'Full: insufficient fuel' : 'Full: no fuel') : `Full: needs ${num(p.energy)} energy`, returning: `Returning (${p.cooldown} day${p.cooldown === 1 ? '' : 's'})`, loading: 'loading' }[state];
             return (
             <div
               class={`card pad pad-${state}${p.active ? '' : ' idle'}${ready ? ' ready' : ''}`}
@@ -140,11 +140,17 @@ export function LaunchPads({ s }: { s: Store }) {
                 {/* Short, the pool is rounded down: 19.96 must not read as 20 / 20. */}
                 <ResChip v={v} id="propellant" /> Fuel {num(p.fueled ? propellant : Math.floor(Number(propellant) * 10 + 1e-6) / 10)} / {num(p.fuel)} Propellant
               </div>
+              {/* 405: a launch also draws energy; short of it, said where the fuel is. */}
+              {!p.powered && (
+                <div class="pad-fuel neg" data-testid={`energy-${i}`}>
+                  <ResChip v={v} id="energy" /> needs {num(p.energy)} energy
+                </div>
+              )}
               <div class="muted small">
                 {p.good === null
                   ? 'No cargo: pick a good for Load Pads to load'
                   : `Each Load Pads run loads up to ${num(p.load)} ${name(v, p.good)}`}{' '}
-                · a launch burns the fuel from the shared pool
+                · a launch burns the fuel from the shared pool and draws {num(p.energy)} energy
                 {p.cooldown > 0 ? ` · returning: no loading or launch for ${p.cooldown} day${p.cooldown === 1 ? '' : 's'}` : ''}
               </div>
               <div>

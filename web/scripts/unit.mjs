@@ -219,8 +219,10 @@ edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b
 }
 // Pads full but short of propellant (140): counted for the yellow Launch Pad card and dot.
 {
-  const pad = (o = {}) => ({ active: true, paused: false, good: 'he3', ready: false, fueled: false, cargo: '100', capacity: '100', cooldown: 0, ...o });
+  const pad = (o = {}) => ({ active: true, paused: false, good: 'he3', ready: false, fueled: false, powered: true, cargo: '100', capacity: '100', cooldown: 0, ...o });
   assert.equal(padState(pad()), 'blocked');
+  assert.equal(padState(pad({ fueled: true, powered: false })), 'blocked', '405: short of a launch\'s energy');
+  assert.equal(padState(pad({ fueled: true, powered: false, cargo: '99' })), 'loading', 'not full');
   assert.equal(padState(pad({ fueled: true, ready: true })), 'ready');
   assert.equal(padState(pad({ cargo: '99' })), 'loading', 'not full');
   assert.equal(padState(pad({ paused: true })), 'paused');
@@ -228,8 +230,8 @@ edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b
   assert.equal(padState(pad({ cargo: '0', cooldown: 25 })), 'returning');
   assert.equal(padState(pad({ cargo: '0', cooldown: 3, paused: true })), 'returning');
   assert.equal(padsShortOfFuel([pad(), pad(), pad({ fueled: true, cooldown: 2 }), pad({ active: false })]), 2);
-  assert.equal(shortOfFuelText(2), '2 pads full, need propellant to launch');
-  assert.equal(shortOfFuelText(1), '1 pad full, need propellant to launch');
+  assert.equal(shortOfFuelText(2), '2 pads full, need propellant or energy to launch');
+  assert.equal(shortOfFuelText(1), '1 pad full, need propellant or energy to launch');
   // The nav tiles' dots (349: each with its own hover).
   const flags = tileFlags({ pads: [pad({ fueled: true, ready: true }), pad({ good: null })], earth_tech: { waiting: true }, cortex: null });
   assert.deepEqual(flags, { padReady: true, padNoCargo: true, padsNoFuel: 0, etWaiting: true, cortexPoint: false });

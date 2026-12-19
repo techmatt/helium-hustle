@@ -530,6 +530,10 @@ export interface PadView {
   can_launch: boolean;
   /** The shared Propellant pool holds a launch's `fuel`. */
   fueled: boolean;
+  /** (405) Energy one launch draws. */
+  energy: Fx;
+  /** (405) The energy on hand covers a launch's `energy`. */
+  powered: boolean;
   /** Full and able to launch now. */
   ready: boolean;
   /** Cargo a switch to another good would return (the rest is lost over its cap). */

@@ -88,7 +88,8 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   between its looks would pay nothing as land grew.
 - **Idles a glutted maker:** one eating a material into goods all at their cap, with
   no pad or Mass Driver room and no building eating them; it eats nothing in the
-  starve-nothing count.
+  starve-nothing count. (405) Before Launch Pads opens, while a pad holding its launch (full,
+  or the quest's ask) waits on a launch's energy, every maker with energy upkeep idles too.
 - **Programs** (plain lines rewritten at each look: it never writes an `if` line nor loads a
   loadout; those are the hands-off player's): loads for the goods on hand, a launch; buys of what the target is short
   (a waiting pad's fuel first; with `shipper` in Act 2 a launch's fuel whenever a pad
@@ -96,7 +97,8 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   `Introspect` row's share of the steps (a third). With **`energy_hold`**, in Act 2, while the target costs more energy than
   is on hand (within the cap), the lines that eat energy pause (loads, Promote, Introspect,
   Fund, buys but the fuel's and the target's own, an energy-eating credit command; the
-  boredom tool's seat runs on), so its energy gathers. For a rank, Fund takes `fund_share` percent of the processors, paused while it
+  boredom tool's seat runs on), so its energy gathers; (405) the same pause, any act, before
+  Launch Pads opens while a pad's launch waits on its energy. For a rank, Fund takes `fund_share` percent of the processors, paused while it
   saves for a processor. The boredom tool runs from `tool_at`% of boredom's
   cap on seats past main's and Fund's: Theorize for the Rationalist, Dream for the
   Humanist (`dream_tool`: seats for the day's growth, a buyable Meditation Garden instead of

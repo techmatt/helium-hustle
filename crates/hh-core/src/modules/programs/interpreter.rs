@@ -442,13 +442,17 @@ fn pads_on(g: &GameState, good: &str) -> u32 {
 /// (388) An `up to` line's target held now: `Some(true)` with `build <b> up to N` at N
 /// owned, `buy land up to N` at N land owned in all, or `set pads <good> up to N` with N
 /// pads on the good (the step's own tests, so `until done` and the Blocks tint agree);
-/// `None` for a line with no target.
+/// (405) `fund <project>` (not `fund P 0`) with the project completed
+/// (`projects::finished`); `None` for a line with no target.
 fn held(g: &GameState, op: &Op) -> Option<bool> {
     match op {
         Op::Build { building, up_to: Some(most) } => Some(g.owned(building) >= *most),
         Op::BuyLand { up_to: Some(most) } => Some(land_held(g, *most)),
         Op::Act { verb: Verb::SetPads, target: Some(good), amount: Some(Amount::N(n)), .. } => {
             Some(pads_on(g, good) >= *n)
+        }
+        Op::Act { verb: Verb::Fund, target: Some(p), amount, .. } if *amount != Some(Amount::N(0)) => {
+            content().project(p).map(|p| crate::modules::projects::finished(g, p))
         }
         _ => None,
     }
@@ -688,16 +692,25 @@ fn act(
             ok(atlas::set_rate(r, g, want))
         }
         Verb::Fund => {
+            use crate::modules::projects;
             let Some(p) = target.and_then(|id| content().project(id)) else {
                 return LineOutcome::Failed;
             };
-            if !r.p.programs.fund_verb || !crate::modules::projects::unlocked(r, g, p) {
+            if !r.p.programs.fund_verb {
                 return LineOutcome::Failed;
             }
+            // 405: completed, the line is done (no rate set); not open yet, a wait: not done,
+            // not a failure (`fund P 0` is done: nothing to stop).
+            if projects::finished(g, p) {
+                return LineOutcome::Done;
+            }
+            if !projects::unlocked(r, g, p) {
+                return if amount == Some(Amount::N(0)) { LineOutcome::Done } else { LineOutcome::Skipped };
+            }
             // The Projects panel's rate, on every cost: N a day (at most the
-            // resource's most a day), `all` or none the most.
+            // resource's most a day), `max` (405: `all` before) or none the most.
             let rate = |res: &str| {
-                let max = crate::modules::projects::max_rate(r, g, p, res);
+                let max = projects::max_rate(r, g, p, res);
                 match amount {
                     Some(Amount::N(k)) => Fx::from_int(i64::from(k)).min(max),
                     _ => max,
@@ -709,7 +722,7 @@ fn act(
                 return LineOutcome::Done;
             }
             for (res, rate) in want {
-                if crate::modules::projects::set_rate(r, g, &p.id, &res, rate).is_err() {
+                if projects::set_rate(r, g, &p.id, &res, rate).is_err() {
                     return LineOutcome::Failed;
                 }
             }
@@ -760,9 +773,13 @@ fn loops_around(p: &Program, line: usize) -> Vec<usize> {
 
 /// (374) Whether a step's line counts as done for an `until done` pass: run (an `up to N`
 /// line only with N now owned), done, or an `if`/`while` decided; not failed or skipped.
+/// (405) A `fund <project>` line only once its project is completed, run or not.
 fn pass_done(g: &GameState, op: &Op, outcome: LineOutcome) -> bool {
     match outcome {
         LineOutcome::Failed | LineOutcome::Skipped => false,
+        LineOutcome::Ran | LineOutcome::Done if matches!(op, Op::Act { verb: Verb::Fund, .. }) => {
+            held(g, op) != Some(false)
+        }
         LineOutcome::Ran => match op {
             Op::Build { up_to: Some(_), .. } | Op::BuyLand { up_to: Some(_) } => held(g, op) == Some(true),
             _ => true,
@@ -883,8 +900,9 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
         // (395) A `load` held back by its tab's unsaved edits likewise: its `Done` is no load.
         let blocked = load_blocked(g, &op).is_some();
         let verb = blocked || pads_line(&op) && !var.as_ref().is_some_and(|v| variables::count(g, v) == 0);
-        // 293: a `pick` on a row not reached yet is skipped, not trouble: in full.
-        let pick = matches!(op, Op::Act { verb: Verb::Pick, .. });
+        // 293: a `pick` on a row not reached yet is skipped, not trouble: in full. (405) So is
+        // a `fund` line whose project isn't open yet: a wait.
+        let pick = matches!(op, Op::Act { verb: Verb::Pick | Verb::Fund, .. });
         let mark = |g: &mut GameState, l: usize, o: LineOutcome| {
             let short_of = g.run.today.shorts.contains_key(&short);
             let t = g.run.today.steps.entry(i as u32).or_default();

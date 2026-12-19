@@ -151,7 +151,10 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
                 ),
                 (Some(LineOutcome::Failed), None) => "couldn't run".to_string(),
                 // 293: a `pick` whose row isn't reached yet is no trouble.
-                (Some(LineOutcome::Skipped), None) if matches!(e.op, Op::Act { verb: Verb::Pick, .. }) => continue,
+                // (405) Nor a `fund` line waiting for its project to open.
+                (Some(LineOutcome::Skipped), None) if matches!(e.op, Op::Act { verb: Verb::Pick | Verb::Fund, .. }) => {
+                    continue
+                }
                 (Some(LineOutcome::Skipped), None) => "output would pass its cap".to_string(),
                 // (395) A `load` held back: the tab it names has unsaved edits.
                 (Some(LineOutcome::Done), None) if held_back.is_some() => {

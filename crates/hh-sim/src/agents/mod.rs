@@ -639,6 +639,26 @@ pub fn pick_branches(p: &mut Player) {
     }
 }
 
+/// (405) Before Launch Pads opens (the hand launches of 1.3 and 1.4, [`hand_launch`]), a pad
+/// holds what it would launch (full, or the active `launch_cargo` quest's ask) and its fuel,
+/// but the energy on hand is short of a launch's draw: the player lets energy gather for it.
+/// Later, on every full pad, the same pause cost the skilled player Act 1's Telescope (405's
+/// tier test). Player strategy.
+pub fn launch_waits_on_energy(v: &View) -> bool {
+    if command_unlocked(v, roles::launch()) {
+        return false;
+    }
+    let ask = v.quest.as_ref().filter(|q| q.kind == "launch_cargo").and_then(|q| q.progress.as_ref()).map(|x| x.target);
+    v.pads.iter().any(|p| {
+        p.active
+            && p.good.is_some()
+            && p.cooldown == 0
+            && p.fueled
+            && !p.powered
+            && (p.cargo >= p.capacity || ask.is_some_and(|t| p.cargo >= t))
+    })
+}
+
 /// Before Launch Pads opens (1.4 Full Load's completion), a player launches pads by
 /// hand from their cards: a full one, or one carrying what the active
 /// `launch_cargo` quest asks for (1.3's 20 titanium). Player strategy.

@@ -129,6 +129,12 @@ pub fn live_rewards_counted(g: &GameState) -> impl Iterator<Item = (&'static Pro
     completed_in_order(g).into_iter().flat_map(|(p, n)| p.rewards.iter().map(move |r| (r, n)))
 }
 
+/// Done for good in its scope: completed, and not repeatable (a repeatable one never is).
+/// (405) A `fund <project>` line is done exactly then.
+pub fn finished(g: &GameState, p: &Project) -> bool {
+    p.repeat.is_none() && completions(g, p) > 0
+}
+
 /// Fundable now: its `unlock` holds and it is not done (a repeatable one is
 /// never done).
 pub fn unlocked(r: &Rules, g: &GameState, p: &Project) -> bool {

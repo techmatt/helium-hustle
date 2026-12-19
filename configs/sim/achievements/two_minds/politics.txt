@@ -26,7 +26,7 @@ else
   if humanist rank < GOAL_RANK
     BATCH x fund humanists
 # A rank-5 project opens once its axis has a best rank of 5 this timeline and takes funds
-# only while that axis's rank is 2 or more; until then its line fails (a step, no harm).
+# only while that axis's rank is 2 or more; until then its line waits (a step, no harm).
 fund power_exchange all
 fund ai_consciousness all
 fund research_archive all

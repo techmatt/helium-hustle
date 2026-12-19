@@ -32,6 +32,83 @@ fn at(g: &GameState) -> u32 {
     g.run.programs[0].entry
 }
 
+/// 405, the brief's example: `until done:` around three `fund <project> max` lines funds all
+/// three at their most every pass and leaves the block only once the last completes.
+#[test]
+fn fund_lines_hold_the_block_until_every_project_completes() {
+    use crate::state::{Amount, Verb};
+    let r = rules();
+    let mut g = logic_open(&r);
+    let projects = ["lunar_cartography", "foundation_grant", "blueprint_archive"];
+    for p in projects {
+        g.run.enabled_projects.insert(p.into());
+    }
+    let fund = |p: &str| {
+        Entry::new(Op::Act { verb: Verb::Fund, target: Some(p.into()), tab: None, amount: Some(Amount::All) }).indent()
+    };
+    put(&r, &mut g, vec![until(), fund(projects[0]), fund(projects[1]), fund(projects[2]), Entry::command("idle", 1)]);
+    let done = |g: &GameState, p: &str| crate::modules::projects::completed(g, p);
+    let mut left_on = None;
+    for day in 0..400 {
+        for (res, v) in [("credits", "100000"), ("science", "10000"), ("titanium", "10000"), ("regolith", "10000")] {
+            set(&mut g, res, v);
+        }
+        set(&mut g, "energy", "100");
+        r.advance(&mut g, 1);
+        let all = projects.iter().all(|p| done(&g, p));
+        if at(&g) == 4 {
+            assert!(all, "left the block on day {day} with {:?} not all complete", projects.map(|p| done(&g, p)));
+            left_on = Some(day);
+            break;
+        }
+        // Every line has run once by day 3: each open project is funded at its most.
+        if day >= 3 {
+            for p in projects.iter().filter(|p| !done(&g, p)) {
+                let fg = crate::content::content().project(p).unwrap();
+                let rates = g.run.project_rates.get(*p).cloned().unwrap_or_default();
+                for res in fg.costs.keys() {
+                    let most = crate::modules::projects::max_rate(&r, &g, fg, res);
+                    assert_eq!(rates.get(res), Some(&most), "{p} {res} on day {day}");
+                }
+            }
+        }
+    }
+    let left_on = left_on.expect("the block never ended");
+    // The last to complete did so at most a pass (3 steps, the closing pass) before the block ended.
+    assert!(left_on > 3, "funded for a while first: {left_on}");
+    assert!(projects.iter().all(|p| !g.run.project_rates.contains_key(*p)), "no rate on a completed project");
+}
+
+/// 405: a `fund` line whose project isn't open yet waits: it runs as a skip (not a free
+/// locked line), so `until done:` around it goes round, and it funds once the project opens.
+#[test]
+fn a_fund_line_ahead_of_its_unlock_waits_in_the_block() {
+    use crate::state::{Amount, Verb};
+    let r = rules();
+    let mut g = logic_open(&r);
+    let line = Entry::new(Op::Act {
+        verb: Verb::Fund,
+        target: Some("foundation_grant".into()),
+        tab: None,
+        amount: Some(Amount::All),
+    });
+    put(&r, &mut g, vec![until(), line.indent(), Entry::command("idle", 1)]);
+    for _ in 0..6 {
+        set(&mut g, "energy", "100");
+        r.advance(&mut g, 1);
+        assert_ne!(at(&g), 2, "the block ended before the project opened");
+    }
+    assert_eq!(outcomes(&g)[1], Some(O::Skipped));
+    // A wait, not trouble: the tab's light counts the skip in full and names nothing.
+    let light = r.view(&g).programs[0].status.clone().unwrap();
+    assert!(light.steps == light.full && !light.tip.contains("cap"), "{}", light.tip);
+    g.run.enabled_projects.insert("foundation_grant".into());
+    set(&mut g, "energy", "100");
+    r.advance(&mut g, 2);
+    assert!(g.run.project_rates.contains_key("foundation_grant"), "funded once open");
+    assert_ne!(at(&g), 2, "not complete: the block goes on");
+}
+
 #[test]
 fn two_up_to_lines_stop_once_both_targets_are_held() {
     // The brief's example: `until done:` / `build Solar Panel up to 2` / `build Data Center

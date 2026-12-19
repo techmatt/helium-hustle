@@ -53,7 +53,7 @@ Variables and the right column (Variables, Library, All instructions):
   `assign processors`, `set speed`, `retire`; 360: `load talents`); Control flow, in **two columns** (359).
   **Optional parts in brackets** on the one entry (359; labels are terse shorthand, the line
   inserted the full form, Matt, Dec 14: `set pads <good> [up to N]` inserts `up to 2`): `build <building> [up to N]`,
-  `fund <project> [N | all]`, `pay atlas [N%]` (Matt, Dec 14; 360: `if` and `while` without
+  `fund <project> [N | max]`, `pay atlas [N%]` (Matt, Dec 14; 360: `if` and `while` without
   "[and | or …]"; `load "<program>" into <tab>` and `assign processors <tab> <N | all>` (393: no "spare"), no word "program");
   `while ...`, `else` only where legal at the cursor, `#`, ...), so the list doesn't grow with content;
   commands stay concrete, but for Buy and Promote, one shape each (`buy <resource>`,

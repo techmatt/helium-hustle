@@ -21,7 +21,7 @@ group never split between them.
   `set pads <good> [up to N]` (shorthand: it inserts `up to 2`, N being required), `run <building> N`, `set mass driver <good>`,
   `focus <track>`, `pick <part>`, `send science N%`, `pay atlas [N%]`,
   `research <research>`, `research cheapest`,
-  `fund <project> [N | all]`, `load "<program>" into <tab>`,
+  `fund <project> [N | max]` (405: inserts `max`), `load "<program>" into <tab>`,
   `assign processors <tab> <N | all>`, `load talents "<setup>"` (360: once the Cortex
   is open), both listed with an empty library too (391: naming its one dropdown entry,
   `<no saved programs>` / `<no saved talents>`), `set speed <speed | pause>` (its

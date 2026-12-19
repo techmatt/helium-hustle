@@ -220,8 +220,12 @@ fn resource_rows(m: &Met, id: &'static str) -> Vec<Option<HelpRow>> {
     for p in m.projects().into_iter().filter(|p| has(&p.costs, id)) {
         used.push(item("project", &p.id, &p.name));
     }
-    // Launches burn propellant and ship every traded good.
-    if traded || (id == crate::modules::shipments::PROPELLANT && m.r.p.shipments.fuel_per_pad > Fx::ZERO) {
+    // Launches burn propellant, draw energy (405) and ship every traded good.
+    let launch = &m.r.p.shipments;
+    if traded
+        || (id == crate::modules::shipments::PROPELLANT && launch.fuel_per_pad > Fx::ZERO)
+        || (id == economy::ENERGY && launch.energy_per_pad > Fx::ZERO)
+    {
         used.extend(pads);
     }
     match id {

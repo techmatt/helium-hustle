@@ -133,6 +133,24 @@ fn a_locked_line_is_skipped_free_and_says_why() {
     assert_eq!(p.lines[0].status, "amber", "{:?}", p.lines[0]);
 }
 
+/// 405: a fund line's most a day is written `max`; `all`, its word before (old text and
+/// saves, JSON `"all"`), reads as it.
+#[test]
+fn fund_all_reads_and_writes_as_max() {
+    let max = parse_op("fund foundation grant max").unwrap();
+    assert_eq!(
+        max,
+        Op::Act { verb: Verb::Fund, target: Some("foundation_grant".into()), tab: None, amount: Some(Amount::All) }
+    );
+    assert_eq!(parse_op("fund foundation grant all"), Ok(max.clone()));
+    assert_eq!(crate::program_text::op_text(&max), "fund foundation grant max");
+    // A saved program's JSON keeps `"all"`: it loads as the same line.
+    let saved: Op =
+        serde_json::from_str(r#"{"op":"act","verb":"fund","target":"foundation_grant","tab":null,"amount":"all"}"#)
+            .unwrap();
+    assert_eq!(saved, max);
+}
+
 #[test]
 fn aliases_read_as_the_canonical_form() {
     for (a, b) in [
@@ -159,6 +177,8 @@ fn aliases_read_as_the_canonical_form() {
         ("3× buy ice", "3x buy ice"),
         ("set pads he3 2", "set pads helium-3 up to 2"),
         ("load builder into tab 2", "load builder into program 2"),
+        // 405: `all` is `max` on a fund line.
+        ("fund foundation grant all", "fund foundation grant max"),
     ] {
         assert_eq!(parse_op(a), parse_op(b), "{a} / {b}");
         assert!(parse_op(a).is_ok(), "{a}: {:?}", parse_op(a));

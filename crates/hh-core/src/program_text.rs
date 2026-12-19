@@ -243,7 +243,11 @@ pub fn op_text(op: &Op) -> String {
                 Verb::LoadProgram => format!("load \"{}\" into {}", target.as_deref().unwrap_or(""), p()),
                 Verb::AssignProcessors => format!("assign processors {}{}", p(), n()),
                 Verb::Retire => "retire".to_string(),
-                Verb::Fund => format!("fund {}{}", t(), n()),
+                // 405: the most a day is `max` (`all` before, still read).
+                Verb::Fund => match amount {
+                    Some(Amount::All) => format!("fund {} max", t()),
+                    _ => format!("fund {}{}", t(), n()),
+                },
                 Verb::PayAtlas => match amount {
                     Some(a) => format!("pay atlas {}%", amount_text(*a)),
                     None => "pay atlas".to_string(),
@@ -1113,7 +1117,11 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             act(Verb::SetGameSpeed, None, None, Some(Amount::N(n)))
         }
         ["fund", rest @ ..] => {
-            let (p, a) = tail_amount(rest);
+            // 405: `max` the most a day; `all`, its word before, reads as it.
+            let (p, a) = match rest.split_last() {
+                Some((&"max", head)) => (head.iter().map(|s| s.to_string()).collect(), Some(Amount::All)),
+                _ => tail_amount(rest),
+            };
             let p = lookup(content().projects.iter().map(|x| (&x.id, &x.name)), &p.join(" "));
             act(Verb::Fund, Some(p.ok_or_else(|| format!("no project {:?}", rest.join(" ")))?), None, a)
         }

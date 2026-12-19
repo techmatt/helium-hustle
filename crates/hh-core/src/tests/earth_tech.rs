@@ -509,6 +509,7 @@ fn a_pads_pays_is_what_its_launch_pays_with_fringe_dividends() {
     g.run.pads[0].good = Some("he3".into());
     g.run.pads[0].cargo = f("100");
     set(&mut g, "propellant", "25");
+    set(&mut g, "energy", "100");
     let (payout, pays) = (crate::modules::shipments::payout(&r, &g, 0), r.view(&g).pads[0].pays);
     assert!(pays > payout, "{pays} > {payout}");
     let before = g.amount("credits");

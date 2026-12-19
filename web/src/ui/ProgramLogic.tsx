@@ -161,6 +161,11 @@ function targetWords(v: View, id: string): string {
   return n === id ? id.replace(/_/g, ' ') : n;
 }
 
+/** The word for an `all` amount: (405) a Fund line's is `max`, its most a day. */
+function allWord(verb: Verb): string {
+  return verb === 'fund' ? 'max' : 'all';
+}
+
 /** An `act` line as text: `<verb> <target> [amount]`, display names. */
 function actText(v: View, e: Extract<Entry, { op: 'act' }>): string {
   const spec = v.verbs.find((x) => x.verb === e.verb);
@@ -172,7 +177,7 @@ function actText(v: View, e: Extract<Entry, { op: 'act' }>): string {
     e.amount == null
       ? ''
       : e.amount === 'all'
-        ? 'all'
+        ? allWord(e.verb)
         : e.verb === 'set_pads'
           ? `up to ${n}`
           : percentVerb(e.verb)
@@ -850,7 +855,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
   const options: { value: string; label: string; unavailable?: boolean }[] | null =
     targets && !known && e.target ? [{ value: e.target, label: targetWords(v, e.target) }, ...targets] : targets;
   const verbs = spec ? v.verbs : [{ verb: e.verb, label: verbLabel(v, e.verb), targets: null, target_all: false }, ...v.verbs];
-  const amountText = e.amount == null ? '' : e.amount === 'all' ? 'all' : String(e.amount.n);
+  const amountText = e.amount == null ? '' : e.amount === 'all' ? allWord(e.verb) : String(e.amount.n);
   return (
     <span class="line-logic" data-verb={e.verb}>
       <select aria-label="Verb" value={e.verb} onChange={(ev) => set({ ...newAct(v, ev.currentTarget.value as Verb), ...(e.depth ? { depth: e.depth } : {}) })}>
@@ -882,7 +887,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
         </select>
       )}
       {!spec && e.target && <span class="muted">{targetWords(v, e.target)}</span>}
-      {!spec && e.amount != null && <span class="muted">{e.amount === 'all' ? 'all' : percentVerb(e.verb) ? `${e.amount.n}%` : e.amount.n}</span>}
+      {!spec && e.amount != null && <span class="muted">{e.amount === 'all' ? allWord(e.verb) : percentVerb(e.verb) ? `${e.amount.n}%` : e.amount.n}</span>}
       {spec?.tab && (
         <label>
           {e.verb === 'load_program' ? 'into' : ''}
@@ -924,14 +929,16 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
                   ? 'A percent of science income, in the funnel slider\'s steps'
                   : e.verb === 'run'
                     ? 'How many run: exactly this many, or all owned when more (0 stops them), or all'
-                    : 'A whole number, or all'
+                    : e.verb === 'fund'
+                      ? 'A whole number a day on each cost (0 stops it), or max'
+                      : 'A whole number, or all'
             }
             value={amountText}
             commit={(raw) => {
               const text = raw.toLowerCase().replace(/%$/, '');
               const least = e.verb === 'assign_processors' || e.verb === 'fund' || e.verb === 'run' || percentVerb(e.verb) ? 0 : 1;
               if (text === '' && (spec.amount === 'optional' || e.verb === 'pay_atlas')) set({ ...e, amount: null });
-              else if (text === 'all' && spec.amount !== 'up_to' && spec.amount !== 'percent') set({ ...e, amount: 'all' });
+              else if ((text === 'all' || (text === 'max' && e.verb === 'fund')) && spec.amount !== 'up_to' && spec.amount !== 'percent') set({ ...e, amount: 'all' });
               else if (/^\d{1,9}$/.test(text) && Number(text) >= least) set({ ...e, amount: { n: Number(text) } });
             }}
           />

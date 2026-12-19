@@ -5,6 +5,37 @@ use super::{f, rules, set};
 use crate::modules::economy;
 use crate::{Action, Fx};
 
+/// 405: a pad launch draws `energy_per_pad` and needs it on hand. Launch Pads checks pad by
+/// pad, so energy runs out partway and the pad left keeps its cargo; a manual launch of a
+/// part-loaded pad draws the full amount.
+#[test]
+fn a_launch_draws_energy_and_launch_pads_stops_where_it_runs_out() {
+    let r = rules();
+    let per = r.p.shipments.energy_per_pad;
+    assert!(per > Fx::ZERO, "the test needs a launch energy");
+    let mut g = r.new_game(1);
+    own(&mut g, "launch_pad", 2);
+    for pad in g.run.pads.iter_mut().take(2) {
+        pad.good = Some("he3".into());
+        pad.cargo = r.p.shipments.pad_cargo_capacity;
+    }
+    set(&mut g, "propellant", "100");
+    // Enough for one launch and a bit: the first pad goes, the second waits with its cargo.
+    let energy = per + f("25");
+    set(&mut g, "energy", &energy.to_string());
+    crate::modules::shipments::launch_full(&r, &mut g, None);
+    assert_eq!(g.run.pads[0].cargo, Fx::ZERO, "the first launched");
+    assert_eq!(g.run.pads[1].cargo, r.p.shipments.pad_cargo_capacity, "the second keeps its cargo");
+    assert_eq!(g.amount("energy"), energy - per);
+    assert!(!crate::modules::shipments::can_launch(&r, &g, 1), "short of energy");
+    assert!(r.apply(&mut g, &Action::Launch { pad: 1 }).is_err());
+    // A manual partial launch draws the full amount.
+    g.run.pads[1].cargo = f("5");
+    set(&mut g, "energy", &per.to_string());
+    r.apply(&mut g, &Action::Launch { pad: 1 }).unwrap();
+    assert_eq!(g.amount("energy"), Fx::ZERO);
+}
+
 #[test]
 fn shipments_load_launch_pay_and_cool_down() {
     let r = rules();
@@ -21,12 +52,15 @@ fn shipments_load_launch_pay_and_cool_down() {
     // A full pad with fuel launches for base value × demand × cargo.
     g.run.pads[0].cargo = f("100");
     set(&mut g, "propellant", "25");
+    set(&mut g, "energy", "70");
     let pay = crate::modules::shipments::payout(&r, &g, 0);
     let demand = g.run.markets["he3"].demand;
     assert_eq!(pay, f("10") * demand * f("100"));
     r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
     assert_eq!(g.amount("credits"), pay);
     assert_eq!(g.amount("propellant"), f("5"));
+    // 405: a launch draws `energy_per_pad`.
+    assert_eq!(g.amount("energy"), f("70") - r.p.shipments.energy_per_pad);
     let back = r.p.shipments.launch_cooldown;
     assert_eq!((g.run.stats.shipments, g.run.pads[0].cooldown), (1, back));
     assert!(g.run.markets["he3"].saturation >= f("0.1"));
@@ -49,6 +83,7 @@ fn a_returning_pad_neither_loads_nor_counts_idle_until_back() {
     r.apply(&mut g, &Action::SetPadGood { pad: 0, good: Some("he3".into()) }).unwrap();
     g.run.pads[0].cargo = f("100");
     set(&mut g, "propellant", "25");
+    set(&mut g, "energy", "100");
     r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
     let back = r.p.shipments.launch_cooldown;
     assert!(back > 1, "the test needs a timer of a few days");

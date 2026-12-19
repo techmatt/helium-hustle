@@ -129,9 +129,9 @@ before it); the UI pops each up and lists it in Events (rulings/story-popups.md,
   rate. Refused for an unknown project, one not unlocked (locked or done), a
   resource not among its costs, or a rate below 0 or above that resource's most a day.
 
-A program's `fund <project> [N | all]` line sets the same rates, one N on every cost (each
-capped at its resource's most); a project not open (or completed) makes it fail
-([programs.md](programs.md)).
+A program's `fund <project> [N | max]` line sets the same rates, one N on every cost (each
+capped at its resource's most), and is done once the project is completed; one not open yet
+waits ([programs-verbs.md](programs-verbs.md)).
 
 ## Params
 

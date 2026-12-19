@@ -438,8 +438,9 @@ pub enum Verb {
     AssignProcessors,
     /// `retire`: a voluntary retirement at the day's end.
     Retire,
-    /// `fund <project> [N | all]`: sets the project's daily rate on each of
-    /// its costs, as the Projects panel does.
+    /// `fund <project> [N | max]` (`max` is `Amount::All`; 405: written `all` before): sets
+    /// the project's daily rate on each of its costs, as the Projects panel does; done once
+    /// the project is completed.
     Fund,
     /// (306) `pay atlas [N%]`: ATLAS's daily Insight rate at N% of today's ask (at most the
     /// most allowed); with no amount, matching the ask (the default).

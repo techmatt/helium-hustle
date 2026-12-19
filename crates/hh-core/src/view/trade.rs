@@ -43,6 +43,8 @@ pub(super) fn pads(r: &Rules, g: &GameState) -> Vec<PadView> {
                 pays: shipments::payout(r, g, i) * crate::modules::attention::credit_factor(r, g),
                 can_launch: shipments::can_launch(r, g, i),
                 fueled: g.amount(shipments::PROPELLANT) >= shipments::fuel(r, g),
+                energy: shipments::launch_energy(r),
+                powered: shipments::powered(r, g),
                 ready: shipments::ready(r, g, i),
                 switch_returns: shipments::switch_returns(g, i),
             }
@@ -69,7 +71,7 @@ pub(super) fn driver(r: &Rules, g: &GameState) -> Option<DriverView> {
         capacity,
         per_day: shipments::driver_per_day(r, g),
         energy,
-        powered: shipments::driver_energy_on_hand(r, g) >= energy,
+        powered: shipments::energy_on_hand(r, g) >= energy,
         ready: shipments::driver_ready(r, g),
         pays,
     })

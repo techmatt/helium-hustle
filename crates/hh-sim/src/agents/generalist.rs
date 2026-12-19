@@ -1388,8 +1388,9 @@ impl Generalist {
         // the main program's and Fund's energy-eating lines pause but the fuel's and the
         // target's own buys (loads here; buys, Introspect, the credit command and Fund below;
         // the boredom tool's seat runs on), so the energy gathers for it. Loads (2 energy each, up to `MAX_LOADS` a
-        // cycle) held it at 0 too.
-        let hold = self.energy_hold && Self::act2(v) && energy_short(v, target);
+        // cycle) held it at 0 too. (405) Any act, while a pad's launch waits on the energy it
+        // draws (`launch_waits_on_energy`): the same pause, so the launch's energy gathers.
+        let hold = (self.energy_hold && Self::act2(v) && energy_short(v, target)) || super::launch_waits_on_energy(v);
         if loads > 0 && !hold && command_unlocked(v, roles::load()) {
             lines.push(Entry::command(roles::load(), loads.min(MAX_LOADS) as u32));
         }
@@ -1636,14 +1637,21 @@ impl Generalist {
     /// Idles a [`glutted`] maker, and runs it again once it isn't. (249: in seed 0's Act 2
     /// runs refineries and the smelter ate the regolith a Storage Depot needed as fast as it
     /// came, into capped He-3 and titanium, until the run went stale.)
+    /// (405) While a pad's launch waits on the energy it draws (`launch_waits_on_energy`), a
+    /// maker with energy upkeep idles too, so the launch's energy gathers (Act 1's first launch
+    /// on two Solar Panels otherwise waited for a third: ~60 days on seed 1).
     fn idle_makers(p: &mut Player) {
         let v = p.view();
+        let waits = super::launch_waits_on_energy(v);
+        let eats_energy = |b: &hh_core::view::BuildingView| {
+            !b.produces.is_empty() && !b.produces.contains_key("energy") && b.upkeep.contains_key("energy")
+        };
         let sets: Vec<Action> = v
             .buildings
             .iter()
             .filter(|b| b.owned > 0)
             .filter_map(|b| {
-                let want = if glutted(v, b) { 0 } else { b.owned };
+                let want = if glutted(v, b) || (waits && eats_energy(b)) { 0 } else { b.owned };
                 (b.active != want).then(|| Action::SetActive { building: b.id.to_string(), active: want })
             })
             .collect();
