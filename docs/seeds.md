@@ -149,5 +149,10 @@ the ladder, each tier with and without `one_view`). 6213-6452 (394: the trial qu
 with `one_view` on, `hh-sim ab ... --from-timeline 3 --timelines 2`). 6453-6500 (394: `hh-sim
 ab content:buildings.solar_panel.produces.energy 6,5,7`, timeline 2's credits). 6501-6548
 (394: the strong Humanist and Rationalist with and without `one_view`, 8 timelines).
+5711-5758 and 5759-5806 again (406's tuning reads, revision 156: `handsfree --timelines 8`
+trial arms, `timelines --timelines 6 --player strong --ideology nationalist` knob arms).
+6549-6596 (406's fresh confirm: `handsfree --timelines 8`, main's set against the catch-up's).
+6597-6644 (406: `timelines --timelines 6 --player strong --ideology nationalist`, main against
+the generalist's catch-up).
 
-Next free: 6549
+Next free: 6645

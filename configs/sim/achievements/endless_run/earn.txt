@@ -6,8 +6,8 @@ RESERVE = 3000
 while credits < RESERVE
   sell cloud compute
 if timeline = 1
-  fund artificial_cognition all
+  fund artificial_cognition max
 while credits >= RESERVE
   introspect
   if credits > 10000
-    fund ship_cutter all
+    fund ship_cutter max

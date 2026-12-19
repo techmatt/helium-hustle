@@ -12,11 +12,11 @@ while credits < 3000
   sell cloud compute
 # Artificial Cognition's completion opens Feed the Yards, Earth's Armada and the Ships group.
 if timeline = 1
-  fund artificial_cognition all
+  fund artificial_cognition max
 # Past the floor (lower starves the economy: 317), or late in the run (a retirement throws
 # unspent credits away), set the rates; they last the run.
 if credits > SHIP_FLOOR or run day > LATE_DAY
   fund ship_picket PICKET_RATE
-  fund ship_tender all
-  fund ship_cutter all
+  fund ship_tender max
+  fund ship_cutter max
 10x introspect

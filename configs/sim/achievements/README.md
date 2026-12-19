@@ -6,6 +6,8 @@ They are examples to read: each file opens with what it does and why, and progra
 (`NAME = value` header lines) name the numbers a set shares between tabs or is tuned on.
 Most start from the shipped set as 328 left it (`configs/sim/handsfree/` before 331's
 retune), `iron_wall` and `lean_fleet` from 331's (332), and change what their entry needs.
+Since 406 their Excavators wait for the Smelter, as the shipped set's do (`broad_front`,
+`twin_capstones` and `quick_start` open with panels or their own order and keep theirs).
 
 ```
 S=target/release/hh-sim.exe

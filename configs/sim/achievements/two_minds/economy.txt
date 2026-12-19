@@ -25,7 +25,8 @@ if energy per day > 5
 if free processors > 0
   assign processors 4 all
 build refinery up to 1
-build excavator up to 4
+if smelter owned > 0
+  build excavator up to 4
 build recreation_dome up to 5
 build storage_depot up to 4
 if energy per day > 3 and run number < 8

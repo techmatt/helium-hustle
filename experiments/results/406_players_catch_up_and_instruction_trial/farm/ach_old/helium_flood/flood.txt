@@ -1,0 +1,25 @@
+# Flood (Program C, one processor), for Helium Flood: 300 He-3 launched in one day. The
+# economy builds three He-3 pads; this tab fills them side by side and launches them in one
+# step, never one at a time. No reading shows a pad's cargo, so FILL counts it: a load puts
+# 5 on every He-3 pad with room, as long as the stock covers all three (a short stock fills
+# the first pads first), so FILL is the cargo on each pad. (After Shipping Efficiency a
+# load is 7: FILL runs behind the cargo, and full pads wait a few steps for it.) A pad built
+# mid-fill starts behind and misses that launch, waits full through the next fill, then
+# joins the flood.
+FILL = 0
+PAD_FULL = 100
+FUEL = 60
+
+# 15 = 5 a pad x 3 pads: never load on a short stock, or the first pads run ahead.
+while he3 >= 15 and FILL < PAD_FULL
+  load pads he3
+  SET FILL = FILL + 5
+if FILL >= PAD_FULL
+  # FUEL = 20 a launch x 3: short of it, only the first pads would go. Fuel is bought
+  # only here, as the shipped shipper bought it only with a pad: Buy Propellant's energy
+  # starves the Data Center in a run's lean start. (The wait holds until a Storage Depot
+  # lifts propellant's cap, 30, past FUEL.)
+  while propellant < FUEL
+    buy propellant
+  launch pads he3
+  SET FILL = 0

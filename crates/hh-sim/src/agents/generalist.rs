@@ -162,6 +162,9 @@ pub const KNOBS: &[&str] = &[
     "rank_force",
     "one_view",
     "no_peek",
+    "launch_first",
+    "outlet_hold",
+    "return_room",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -352,7 +355,7 @@ pub struct Generalist {
     late: bool,
     /// `rush_day=D` (366; 1400 by default, 0 off): in Act 2, from run day D with a Ships-group
     /// class open, the ship takes its most a day of each cost on hand (every cost, as the
-    /// hands-free set's `fund ship_cutter all`), and idle credits stop buying science for Earth
+    /// hands-free set's `fund ship_cutter max`), and idle credits stop buying science for Earth
     /// Tech: they wait for the ship. Strategy, not a rule. An early day starves the run; the
     /// days read and the variants dropped: experiments/results/366_winning_generalist.
     rush_day: u64,
@@ -454,6 +457,14 @@ pub struct Generalist {
     /// `ship_pref=1` (385, off): `ship_only` holds only once its class is open; before, the
     /// usual pick.
     ship_pref: bool,
+    /// `launch_first` (406, on): a launch line before the loads too ([`Self::programs`]).
+    launch_first: bool,
+    /// `outlet_hold` (406, on): no outlet pad while a full pad on the good waits on a
+    /// launch's energy or fuel.
+    outlet_hold: bool,
+    /// `return_room` (406, on): a pad back within `max_gap` days counts as room for its
+    /// good ([`glutted`]'s horizon); off, only a pad loading now (403's).
+    return_room: bool,
     /// `rank_force=1` (385, off): its axis's rank-5 project is funded beside the objective
     /// once open ([`Self::fund_project`]'s way: no table project open), whatever its payback.
     /// It opens only on a run playing for rank 5 (`act2_rank=5`). `rank_force=-1`: never
@@ -570,6 +581,9 @@ impl Generalist {
                 .and_then(|i| content().projects.iter().filter(|p| p.group.as_deref() == Some("ships")).nth(i))
                 .map(|p| p.id.as_str()),
             ship_pref: k.get("ship_pref", 0) > 0,
+            launch_first: k.get("launch_first", 1) > 0,
+            outlet_hold: k.get("outlet_hold", 1) > 0,
+            return_room: k.get("return_room", 1) > 0,
             rank_force: k.get("rank_force", 0).clamp(-1, 1),
             one_view: k.get("one_view", 1) > 0,
             no_peek: k.get("no_peek", 0) > 0,
@@ -1069,9 +1083,24 @@ impl Generalist {
             }
         }
         // A good piling at its cap that the pads carry, with no pad on it short of full and
-        // loading (403: a returning pad takes nothing): another pad, its outlet.
+        // loading (403: a returning pad takes nothing): another pad, its outlet. (406) Not while
+        // a full pad on it is back but held by its launch's energy (405) or propellant: another
+        // pad would only fill and wait too (the energy maker or the fuel buy is the fix).
         if ships && v.building(pad).is_some_and(|b| b.unlocked && reachable(v, b)) {
-            let piling = v.pad_goods.first().into_iter().any(|g| at_cap(v, g) && !crate::agents::pad_takes(v, g));
+            let held = |g: &str| {
+                v.pads.iter().any(|x| {
+                    x.active
+                        && x.good.as_deref() == Some(g)
+                        && x.cooldown == 0
+                        && x.cargo >= x.capacity
+                        && (!x.powered || !x.fueled)
+                })
+            };
+            let piling = v
+                .pad_goods
+                .first()
+                .into_iter()
+                .any(|g| at_cap(v, g) && !crate::agents::pad_takes(v, g) && !(self.outlet_hold && held(g)));
             if piling {
                 return Some((pad.to_string(), "an outlet for a full store"));
             }
@@ -1391,10 +1420,19 @@ impl Generalist {
         // cycle) held it at 0 too. (405) Any act, while a pad's launch waits on the energy it
         // draws (`launch_waits_on_energy`): the same pause, so the launch's energy gathers.
         let hold = (self.energy_hold && Self::act2(v) && energy_short(v, target)) || super::launch_waits_on_energy(v);
-        if loads > 0 && !hold && command_unlocked(v, roles::load()) {
+        // (406) A launch before the loads too: a pad filled last cycle launches on the energy
+        // the day starts with, before the loads (2 energy each) spend it under the 50 a launch
+        // draws (405); the launch after them sends a pad this cycle's loads filled. With no pad
+        // ready a launch line is done for a step.
+        let launch = v.pads.iter().any(|x| x.active) && command_unlocked(v, roles::launch());
+        let load = loads > 0 && !hold && command_unlocked(v, roles::load());
+        if launch && load && self.launch_first {
+            lines.push(Entry::command(roles::launch(), 1));
+        }
+        if load {
             lines.push(Entry::command(roles::load(), loads.min(MAX_LOADS) as u32));
         }
-        if v.pads.iter().any(|x| x.active) && command_unlocked(v, roles::launch()) {
+        if launch {
             lines.push(Entry::command(roles::launch(), 1));
         }
         // Promote each good shipped once a cycle (310): it wins back what speculators take,
@@ -1640,7 +1678,11 @@ impl Generalist {
     /// (405) While a pad's launch waits on the energy it draws (`launch_waits_on_energy`), a
     /// maker with energy upkeep idles too, so the launch's energy gathers (Act 1's first launch
     /// on two Solar Panels otherwise waited for a third: ~60 days on seed 1).
-    fn idle_makers(p: &mut Player) {
+    /// (406) A pad returning within `max_gap` days counts as taking its good (`glutted`'s
+    /// horizon): idled for its 25-day return (403), the makers stayed off until the next look,
+    /// up to `max_gap` days, and the pad came back to a store too small to fill it.
+    fn idle_makers(&self, p: &mut Player) {
+        let horizon = if self.return_room { u32::try_from(self.max_gap).unwrap_or(u32::MAX) } else { 0 };
         let v = p.view();
         let waits = super::launch_waits_on_energy(v);
         let eats_energy = |b: &hh_core::view::BuildingView| {
@@ -1651,7 +1693,7 @@ impl Generalist {
             .iter()
             .filter(|b| b.owned > 0)
             .filter_map(|b| {
-                let want = if glutted(v, b) || (waits && eats_energy(b)) { 0 } else { b.owned };
+                let want = if glutted(v, b, horizon) || (waits && eats_energy(b)) { 0 } else { b.owned };
                 (b.active != want).then(|| Action::SetActive { building: b.id.to_string(), active: want })
             })
             .collect();
@@ -1927,7 +1969,7 @@ impl Agent for Generalist {
         }
         super::pick_cargo(p);
         self.steer_driver(p);
-        Self::idle_makers(p);
+        self.idle_makers(p);
         self.fund_project(p, &aim, target.as_deref());
         self.programs(p, &aim, target.as_deref());
         self.cortex(p);

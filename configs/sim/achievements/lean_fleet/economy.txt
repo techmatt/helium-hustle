@@ -28,7 +28,8 @@ if run day >= FUNNEL_DAY
   send science 100
 build battery up to 2
 build refinery up to 1
-build excavator up to 4
+if smelter owned > 0
+  build excavator up to 4
 build recreation_dome up to 5
 build storage_depot up to 4
 if energy per day > 3

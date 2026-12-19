@@ -16,7 +16,7 @@ if credits < 3000 and energy > ENERGY_FLOOR
   5x sell cloud compute
 # Artificial Cognition (timeline 1) only from spare credits, as freight_line's earner.
 if timeline = 1 and credits > 3000
-  fund artificial_cognition all
+  fund artificial_cognition max
 else
   fund artificial_cognition 0
 # Seven Dreams in a row hold one whole day of four processors' steps (32 energy at 8) wherever

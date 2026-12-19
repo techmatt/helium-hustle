@@ -8,7 +8,7 @@ if credits < 3000 and energy > ENERGY_FLOOR
 # Artificial Cognition (timeline 1) only from spare credits: funded at full rate from a
 # run's start it took every credit and the run never built a pad.
 if timeline = 1 and credits > 3000
-  fund artificial_cognition all
+  fund artificial_cognition max
 else
   fund artificial_cognition 0
 # Introspect every pass, rich or not: the Cortex's points (Head start, the boredom cap)

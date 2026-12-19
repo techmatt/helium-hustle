@@ -11,7 +11,7 @@ while credits < RESERVE
 # Artificial Cognition (timeline 1: a Cortex point at its completion) only from spare
 # credits: funded at full rate from a run's start it took every credit, and runs died young.
 if timeline = 1 and credits > RICH
-  fund artificial_cognition all
+  fund artificial_cognition max
 else
   fund artificial_cognition 0
 while credits >= RESERVE

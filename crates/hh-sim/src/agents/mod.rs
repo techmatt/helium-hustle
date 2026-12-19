@@ -659,6 +659,32 @@ pub fn launch_waits_on_energy(v: &View) -> bool {
     })
 }
 
+/// (406) The author's launch hold, in any act: a full, fueled pad back from its trip waits
+/// only on the energy a launch draws, and energy isn't gathering toward it by itself (its
+/// rate at most 0, or more than [`LAUNCH_ENERGY_DAYS`] days off). Gated so, it doesn't fire
+/// while energy comes anyway (405: an ungated hold on every full pad cost the generalist's
+/// Telescope). Player strategy.
+pub fn launch_energy_short(v: &View) -> bool {
+    let have = amount(v, "energy");
+    let r = rate(v, "energy");
+    v.pads.iter().any(|p| energy_waiting(p) && ticks_to(have, p.energy, r).is_none_or(|t| t > LAUNCH_ENERGY_DAYS))
+}
+
+/// (406) A full, fueled pad back from its trip waits only on a launch's energy, however fast
+/// that energy comes ([`launch_energy_short`] without its rate gate; the author's hold, once
+/// on, lasts while this holds).
+pub fn launch_energy_waits(v: &View) -> bool {
+    v.pads.iter().any(energy_waiting)
+}
+
+fn energy_waiting(p: &hh_core::view::PadView) -> bool {
+    p.active && p.good.is_some() && p.cooldown == 0 && p.fueled && !p.powered && p.cargo >= p.capacity
+}
+
+/// Days of energy gathering on its own that [`launch_energy_short`] waits out before holding
+/// (player strategy).
+const LAUNCH_ENERGY_DAYS: u64 = 10;
+
 /// Before Launch Pads opens (1.4 Full Load's completion), a player launches pads by
 /// hand from their cards: a full one, or one carrying what the active
 /// `launch_cargo` quest asks for (1.3's 20 titanium). Player strategy.

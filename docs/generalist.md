@@ -27,7 +27,8 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   commands' credits fade with a run's sales; with `shipper`, in Act 2 right after the
   bottleneck's maker, once the pad's materials are made); in Act 2 the table's `Build` counts
   up to `pg_run` Proving Grounds every run, a project too; pads and makers that keep goods
-  moving; the table's `Build` counts (none under a project); then *a bit of everything* (a
+  moving (another pad for a good at its cap with no pad loading it, not while a full pad on
+  it waits on a launch's energy or fuel, 406); the table's `Build` counts (none under a project); then *a bit of everything* (a
   Meditation Garden is useful while it dreams, its day its relief on each Dream a day at the
   boredom price), the useful building of fastest payback (under a rank, only within `payback`
   days; none under a project, nor the boredom-cap building). Each target is resolved to what
@@ -87,11 +88,14 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   run's land below his wake share) it leaves the rate matching the ask: a rate fixed at 0
   between its looks would pay nothing as land grew.
 - **Idles a glutted maker:** one eating a material into goods all at their cap, with
-  no pad or Mass Driver room and no building eating them; it eats nothing in the
+  no pad or Mass Driver room (406: a pad returning within `max_gap` days counts as room)
+  and no building eating them; it eats nothing in the
   starve-nothing count. (405) Before Launch Pads opens, while a pad holding its launch (full,
   or the quest's ask) waits on a launch's energy, every maker with energy upkeep idles too.
 - **Programs** (plain lines rewritten at each look: it never writes an `if` line nor loads a
-  loadout; those are the hands-off player's): loads for the goods on hand, a launch; buys of what the target is short
+  loadout; those are the hands-off player's): loads for the goods on hand with a launch on
+  each side (406, `launch_first`: the first on the day's energy, before the loads spend it;
+  with no loads, one launch); buys of what the target is short
   (a waiting pad's fuel first; with `shipper` in Act 2 a launch's fuel whenever a pad
   holds cargo; science last); the best credit command, then Introspect at the table's
   `Introspect` row's share of the steps (a third). With **`energy_hold`**, in Act 2, while the target costs more energy than

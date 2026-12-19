@@ -12,11 +12,16 @@
 # second Solar Panel), three panels, four Excavators, the Smelter (its own titanium after
 # that), a Launch Pad, a Refinery and one Storage Depot (more He-3 room, so a pad's load
 # builds up between loads). Then load and launch pads, and keep a launch's propellant
-# once there is a pad. Once a launch has paid (over 1,000 credits) it grows: a second
+# once there is a Refinery. Once a launch has paid (over 1,000 credits) it grows: a second
 # Refinery, panels to five (power for it: cutting them starves the run of energy), and an
 # Excavator a pass while free land lasts, which keeps the run buying until then (the hand's
 # stale-run retirement ends it after; `buy land` read no better). Cutting the titanium buy, or a second
 # Refinery before the fifth panel, collapses a run (317's write-up).
+#
+# 406: the launch's propellant waits for a Refinery, not a pad (Foundation Grant's free pad
+# otherwise bought it before any He-3). Read and not kept (406's write-up): a `returning pads`
+# guard on the loads (its `if` costs a day every pass, more than the loads it saves), propellant
+# before the launch line, a second Storage Depot.
 seat: 1=all
 [1]
 while credits < 200
@@ -37,7 +42,7 @@ build storage_depot up to 1
 set pads he3 up to 1
 10x load_pads
 launch pads
-if propellant < 20 and owned launch_pad > 0
+if propellant < 20 and owned refinery > 0
   10x buy_propellant
 if credits > 1000
   build refinery up to 2

@@ -378,8 +378,10 @@ pub(super) fn step_energy(v: &View) -> Fx {
 pub(super) fn flows(v: &View) -> BTreeMap<&str, (Fx, Fx)> {
     let mut f: BTreeMap<&str, (Fx, Fx)> = BTreeMap::new();
     // (A glutted maker, idle, eats nothing: 249, else its input reads as a bottleneck and
-    // the run buys makers of it for goods with nowhere to go.)
-    for b in v.buildings.iter().filter(|b| b.owned > 0 && !glutted(v, b)) {
+    // the run buys makers of it for goods with nowhere to go.) Horizon 0: a maker
+    // `idle_makers` keeps on for a pad back within `max_gap` (406's `return_room`) still counts
+    // as idle here, so its inputs read a little under their use while that pad returns.
+    for b in v.buildings.iter().filter(|b| b.owned > 0 && !glutted(v, b, 0)) {
         let n = i64::from(b.owned);
         for (r, x) in b.upkeep {
             f.entry(r.as_str()).or_default().1 += x.mul_int(n);
@@ -433,10 +435,15 @@ pub(super) fn flows(v: &View) -> BTreeMap<&str, (Fx, Fx)> {
 /// something other than energy, and every product is at its cap with nothing to take it:
 /// no pad with room for it, and nothing eating it ([`eaten`]). [`Generalist::idle_makers`]
 /// idles it.
-pub(super) fn glutted(v: &View, b: &BuildingView) -> bool {
+/// `horizon` (406): a pad on the good with room, back within that many days, counts as
+/// taking it (0: only a pad loading now).
+pub(super) fn glutted(v: &View, b: &BuildingView, horizon: u32) -> bool {
+    let back_soon = |r: &str| {
+        v.pads.iter().any(|p| p.active && p.good.as_deref() == Some(r) && p.cargo < p.capacity && p.cooldown <= horizon)
+    };
     !b.produces.is_empty()
         && b.upkeep.keys().any(|r| r != "energy")
-        && b.produces.keys().all(|r| at_cap(v, r) && !crate::agents::pad_takes(v, r) && !eaten(v, r))
+        && b.produces.keys().all(|r| at_cap(v, r) && !crate::agents::pad_takes(v, r) && !back_soon(r) && !eaten(v, r))
 }
 
 /// Whether something draws on `res` as it runs: an owned building's upkeep, a command a

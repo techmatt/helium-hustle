@@ -16,7 +16,7 @@ SPARE = 30
 while credits < RESERVE
   sell cloud compute
 if timeline = 1 and credits > RICH
-  fund artificial_cognition all
+  fund artificial_cognition max
 else
   fund artificial_cognition 0
 while credits >= RESERVE

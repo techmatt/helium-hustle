@@ -36,7 +36,7 @@ Lessons from 294's and 296's passes, all still true of the rules:
 - **Artificial Cognition's completion opens the fleet (317).** The new start grants the
   project's unlocks but does not complete it, and only its completion opens Feed the Yards,
   Earth's Armada, the Ships group and AEGIS: from 299 to 317 the set never reached them.
-  `fund artificial_cognition all` in timeline 1 opens them for the career.
+  `fund artificial_cognition max` in timeline 1 opens them for the career.
 - **Warships from spare credits (317):** Cutters (wave 2's counter) funded past a reserve
   of credits; with no reserve, or a low one, the economy starves (no propellant, no launches).
 - **Ship from the start (317):** since 310 a He-3 pad, loaded and launched by its own

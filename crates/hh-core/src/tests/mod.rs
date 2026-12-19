@@ -194,8 +194,8 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
 // scripts/wasm-smoke.mjs); never type them (README, *Rules changes*).
-const GOLDEN_REVISION: u32 = 156;
-const GOLDEN_FINGERPRINT: &str = "ebd894676d12915b";
+const GOLDEN_REVISION: u32 = 157;
+const GOLDEN_FINGERPRINT: &str = "a536088d83752844";
 const GOLDEN_CONTENT_HASH: &str = "2e2eb678f7974190";
 const GOLDEN_CONFIG_HASH: &str = "44de7e6799ec8352";
 
@@ -300,7 +300,7 @@ fn golden_game_runs_its_condition_program() {
     // --scenario golden_start --seed 18446744073709551615 --ticks 700` (then 1500, 2000).
     let why = "the golden script never ran its guard program: read it with hh-sim run --policy script --scenario golden_start";
     assert!(readings.contains(&Reading::FreeProcessors.describe()), "{readings:?}: {why}");
-    assert!(readings.contains(&Reading::IdlePads.describe()), "{readings:?}: {why}");
+    assert!(readings.contains(&Reading::ReturningPads.describe()), "{readings:?}: {why}");
     for (line, outcomes) in
         [(0, &[O::True, O::False][..]), (1, &[O::Ran]), (2, &[O::True, O::False]), (3, &[O::Ran, O::Done])]
     {

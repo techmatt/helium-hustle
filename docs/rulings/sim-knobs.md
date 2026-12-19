@@ -65,6 +65,12 @@ generalist's `KNOBS` list: a new knob gets its line here.
 - `fallback` (331; on since 332): past Industry's capstone, the ticks go to the table's next row (Aerospace).
 - `ships` (278, off): the first timeline whose ticks go to Industry and Aerospace (0: none).
 
+**Pads**
+
+- `launch_first` (406, on): a launch line before the loads as well as after, on the day's energy.
+- `outlet_hold` (406, on): no outlet pad while a full pad on its good waits on a launch's energy or fuel.
+- `return_room` (406, on): a pad back within `max_gap` days counts as room for its good, so its makers keep running.
+
 **Ships**
 
 - `ship_finish` (335, on): a ship class already paid into is funded to completion before another.

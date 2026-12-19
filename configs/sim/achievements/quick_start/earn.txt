@@ -6,6 +6,6 @@
 while run day < OPENING
   sell cloud compute
 if timeline = 1
-  fund artificial_cognition all
+  fund artificial_cognition max
 sell cloud compute
 introspect

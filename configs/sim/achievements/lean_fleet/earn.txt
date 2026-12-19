@@ -28,7 +28,7 @@ CLIMBED = 0
 while credits < 3000
   sell cloud compute
 if timeline = 1
-  fund artificial_cognition all
+  fund artificial_cognition max
 else
   while nationalist rank < RANK
     research geopolitical_intelligence

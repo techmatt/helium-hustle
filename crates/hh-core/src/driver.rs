@@ -276,13 +276,16 @@ pub fn script_step(s: &mut Session, allowed: &Allowed) {
 /// ```text
 /// if free processors > 0
 ///     assign processors program 1 all
-/// if idle pads > 0 and credits > 225
+/// if returning pads > 0 and credits > 225
 ///     build launch_pad up to 2
 /// ```
 ///
 /// 225 is this script's own threshold (the second Launch Pad's credits price
 /// at baseline), not a rule. The build guard leaves out the count on purpose:
-/// with two pads owned the `build` is done, and still takes its step.
+/// with two pads owned the `build` is done, and still takes its step. (406: the
+/// second pad while the first returns (403), when the goods pile with nowhere to
+/// go, and just after a launch has paid; `idle pads` held only between a return
+/// and the next load.)
 fn guard_lines(allowed: &Allowed) -> Vec<Entry> {
     let clause = |reading: Reading, cmp: Cmp, value: i64| Clause::new(reading, cmp, Fx::from_int(value));
     let mut lines = vec![
@@ -293,7 +296,7 @@ fn guard_lines(allowed: &Allowed) -> Vec<Entry> {
     if allowed.building("launch_pad") {
         let credits = Reading::Amount { resource: "credits".to_string() };
         let when = Condition {
-            first: clause(Reading::IdlePads, Cmp::Gt, 0),
+            first: clause(Reading::ReturningPads, Cmp::Gt, 0),
             rest: Some(Joined { join: Join::And, clause: clause(credits, Cmp::Gt, 225) }),
         };
         lines.push(Entry::new(Op::If { when }));
@@ -305,23 +308,38 @@ fn guard_lines(allowed: &Allowed) -> Vec<Entry> {
 fn choose_command(v: &View, goal: Option<&str>, allowed: &Allowed) -> &'static str {
     let ok = |c: &str| allowed.command(c) && v.commands.iter().any(|x| x.id == c && x.unlocked);
     let credits = v.amount("credits");
-    if let Some(pad) = v.pads.first() {
-        let full = pad.cargo >= pad.capacity;
-        if full && pad.can_launch && ok("launch_pads") {
-            return "launch_pads";
-        }
-        let fuel = v.command_cost("buy_propellant", "credits");
-        // The 20 Propellant and 5 cargo below stay literal: they are this
-        // script's own thresholds, not rules, and reading the view's
-        // `pad.fuel` or `pad.load` instead would move the golden game.
-        if full && v.amount("propellant") < Fx::from_int(20) && credits >= fuel && ok("buy_propellant") {
-            return "buy_propellant";
-        }
-        // (403: not while the pad is returning, when Load would take nothing.)
-        let back = pad.cooldown == 0;
-        if !full && back && pad.good.as_deref().is_some_and(|g| v.amount(g) >= Fx::from_int(5)) && ok("load_pads") {
-            return "load_pads";
-        }
+    // Every pad, not the first alone (406): while one returns (403) a second loads and launches.
+    let full = |p: &crate::view::PadView| p.cargo >= p.capacity;
+    let launch_open = v.commands.iter().any(|c| c.id == "launch_pads" && c.unlocked);
+    // A pad back with its launch aboard and its fuel, short only of the launch's energy
+    // (405): idle, so the energy gathers (any command but idle spends some).
+    let holds = |p: &crate::view::PadView| {
+        full(p) || (!launch_open && p.good.as_deref() == Some("titanium") && p.cargo >= Fx::from_int(20))
+    };
+    // Only while energy is gathering and the launch can happen: else the usual choices.
+    let can = !launch_open || ok("launch_pads");
+    if can
+        && energy_surplus(v) > Fx::ZERO
+        && v.pads.iter().any(|p| p.active && p.cooldown == 0 && holds(p) && p.fueled && !p.powered)
+    {
+        return "idle";
+    }
+    if v.pads.iter().any(|p| full(p) && p.can_launch) && ok("launch_pads") {
+        return "launch_pads";
+    }
+    let fuel = v.command_cost("buy_propellant", "credits");
+    // The 20 Propellant and 5 cargo below stay literal: they are this
+    // script's own thresholds, not rules, and reading the view's
+    // `pad.fuel` or `pad.load` instead would move the golden game.
+    if v.pads.iter().any(full) && v.amount("propellant") < Fx::from_int(20) && credits >= fuel && ok("buy_propellant") {
+        return "buy_propellant";
+    }
+    // (403: not onto a returning pad, which takes nothing.)
+    let loads = |p: &crate::view::PadView| {
+        !full(p) && p.cooldown == 0 && p.good.as_deref().is_some_and(|g| v.amount(g) >= Fx::from_int(5))
+    };
+    if v.pads.iter().any(loads) && ok("load_pads") {
+        return "load_pads";
     }
     // Science for the next Blueprints while one is on sale and short of it.
     let short =

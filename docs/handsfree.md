@@ -5,7 +5,8 @@ takes over at Act 2's first run and plays the career on its own. A startup progr
 "hypervisor") is reloaded every run and chains in the rest. The goal is to destroy the
 mothership. Players never get these programs: they measure what the language can say, and
 whatever a good program can't say is a finding. Code: `crates/hh-sim/src/handsfree.rs` (the set, the hand and the report in `handsfree/`).
-Programs: `configs/sim/handsfree/`. The current set's retune:
+Programs: `configs/sim/handsfree/`. Its catch-up to rules 401-405 and the trial of the newer
+instructions on it: `experiments/results/406_players_catch_up_and_instruction_trial/`. The current set's retune:
 `experiments/results/331_handsfree_retune_and_skilled_fallback/` (317's:
 `experiments/results/317_sim_player_update/`); the programs' earlier history and the ablation
 of what made them win: `experiments/results/296_hands_free_programs_2/` (294's first pass:

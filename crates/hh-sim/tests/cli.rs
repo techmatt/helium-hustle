@@ -149,12 +149,12 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("random", 2, "974e9a20428252f3"),
     ("greedy", 1, "e3f83a2e659ac9a9"),
     ("greedy", 2, "b991a70ff1b7045d"),
-    ("author", 1, "4e1e74d2425a5957"),
-    ("author", 2, "eb1ca0e36a3d4cf3"),
-    ("casual", 1, "981becd4135fd23b"),
-    ("casual", 2, "8fb0a17851ba366d"),
-    ("handsoff", 1, "5d0ac23ef7de3051"),
-    ("handsoff", 2, "8e276b854be0e2af"),
+    ("author", 1, "8b7c226c745ed940"),
+    ("author", 2, "e4aa59a68535aa7e"),
+    ("casual", 1, "cf0c5c0d1a7a3413"),
+    ("casual", 2, "0cb05676e67c9ba1"),
+    ("handsoff", 1, "bd210032497aa8e5"),
+    ("handsoff", 2, "23b5a39665de80a6"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -313,7 +313,7 @@ fn full_view_child() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "163e1c839ae0774d";
+const HANDSOFF_PIN: &str = "d4b2e5b5e69203f1";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]
@@ -507,7 +507,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// `python scripts/set_pins.py` copies the new one.
-const GENERALIST_PIN: &str = "e947ee99fe89697e";
+const GENERALIST_PIN: &str = "4a4e9e01bcd6b949";
 
 #[test]
 fn the_generalist_is_pinned() {

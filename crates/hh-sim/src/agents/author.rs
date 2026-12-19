@@ -189,6 +189,9 @@ pub struct Author {
     max_gap: u64,
     /// The ticks to its next look, chosen at this one.
     gap: u64,
+    /// (406) The launch hold was on at the last look: it stays on while the pad still waits
+    /// on its energy (the held rate alone would end it before the launch).
+    held: bool,
     income: super::Income,
     pause: bool,
     wait_demand: bool,
@@ -273,6 +276,7 @@ impl Author {
             min_gap,
             max_gap: (k.get("max_gap", 10).max(1) as u64).max(min_gap),
             gap: min_gap,
+            held: false,
             income: super::Income::default(),
             pause: k.get("pause", 1) != 0,
             wait_demand: k.get("wait_demand", 0) != 0,
@@ -433,7 +437,9 @@ impl Author {
     /// eating it, while another building is short of an input it eats: three
     /// Smelters at a full titanium store ate the regolith 1.3's Refinery needed
     /// for a whole look (154). Never a power maker.
-    fn pause_for(&self, p: &mut Player, target: Option<&str>, sparse: bool) {
+    /// (406) While `hold` (a launch waits on its energy, `launch_energy_short`), every maker
+    /// with energy upkeep pauses too, so the launch's energy gathers.
+    fn pause_for(&self, p: &mut Player, target: Option<&str>, sparse: bool, hold: bool) {
         let v = p.view();
         // The inputs a starved building is actually short of.
         let starved = starved_inputs(v);
@@ -487,7 +493,10 @@ impl Author {
             .filter_map(|b| {
                 // The planner's idle makers (189): every product unwanted now.
                 let idle = self.advice().pause.iter().any(|id| id == b.id);
+                let eats_energy =
+                    !b.produces.is_empty() && !b.produces.contains_key("energy") && b.upkeep.contains_key("energy");
                 let pause = (self.pause && b.upkeep.keys().any(|res| short.contains(res)))
+                    || (hold && eats_energy)
                     || wasted(b)
                     || feeds_capstone(b)
                     || idle;
@@ -844,7 +853,7 @@ impl Author {
 
     /// The programs' templates and processors; `gap` is the ticks to the next
     /// look.
-    fn programs(&self, p: &mut Player, target: Option<&str>, gap: u64) {
+    fn programs(&self, p: &mut Player, target: Option<&str>, gap: u64, hold: bool) {
         if self.cond && p.view().if_open {
             self.load_at_reset(p);
         }
@@ -1007,6 +1016,20 @@ impl Author {
                 if want[i].is_empty() && procs[i] == 0 {
                     want[i] = v.programs[i].entries.clone();
                 }
+            }
+        }
+        // (406) While a launch waits on its energy: no line that spends energy (loads,
+        // Promote, Fund, the filler, bridge buys), and the main program launches as soon
+        // as the energy is there.
+        if hold {
+            let eats = |l: &Entry| l.command_id().is_some_and(|c| command_cost(v, c, "energy") > Fx::ZERO);
+            for lines in want.iter_mut() {
+                lines.retain(|l| !eats(l));
+            }
+            if command_unlocked(v, roles::launch())
+                && !want[main].iter().any(|l| l.command_id() == Some(roles::launch()))
+            {
+                want[main].insert(0, e(roles::launch(), 1));
             }
         }
         let hand = !ship && gap <= self.hand_gap;
@@ -1205,18 +1228,25 @@ impl Agent for Author {
             self.built = v.run_stats.buildings_built;
             self.built_day = v.day;
         }
+        // (406) A full, fueled pad waiting only on a launch's energy (`launch_energy_short`):
+        // energy eaters idle and energy-cost lines drop until it launches, and the next look
+        // comes at once (energy sat at 0 for 57,000 days on seed 1 with the pad full, fueled
+        // and back, filler, Promote and Fund eating every unit). Once on, it holds while that
+        // pad still waits (`launch_energy_waits`): under the hold the rate is the held rate.
+        let hold = super::launch_energy_short(p.view()) || (self.held && super::launch_energy_waits(p.view()));
+        self.held = hold;
         // How long until it looks again decides how it writes programs.
-        let gap = self.plan_gap(p.view(), target.as_deref());
+        let gap = if hold { self.min_gap } else { self.plan_gap(p.view(), target.as_deref()) };
         // Pausing pays only while it looks often enough to undo it.
         let paused =
             if gap <= self.hand_gap && self.dir.pause.unwrap_or(self.pause) { target.as_deref() } else { None };
-        self.pause_for(p, paused, gap > self.hand_gap);
+        self.pause_for(p, paused, gap > self.hand_gap, hold);
         self.projects(p);
         super::pick_cargo(p);
         super::hand_launch(p);
         super::pick_branches(p);
         self.pads(p, target.as_deref());
-        self.programs(p, target.as_deref(), gap);
+        self.programs(p, target.as_deref(), gap, hold);
         self.gap = gap;
         // Last, so its project funding (the Dyson Sphere) outlives the
         // author's own stop of every project but its pick.

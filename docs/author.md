@@ -54,7 +54,12 @@ A program is rewritten only when its text changes (a rewrite restarts its pointe
 the library (`Player::put_program`). Extra pads carry a good other
 than He-3 at its cap. Looking often (gap ≤ `hand_gap`), it pauses buildings that eat a
 material its target is short of, and runs them again once it isn't (the builder's energy
-check counts them as running, so a pause doesn't change the target). Side-by-side projects
+check counts them as running, so a pause doesn't change the target). **Launch hold** (406, any
+act): while a full, fueled pad back from its trip waits only on a launch's energy and energy
+isn't gathering toward it within 10 days (`agents::launch_energy_short`), every maker with
+energy upkeep pauses, every program drops its energy-costing lines (the main program keeps a
+`launch_pads`), and it looks again the next day (seed 1 sat at 0 energy all of Act 1's run
+without it). Side-by-side projects
 each move on their own: credits spent to zero don't stop the others' rates for a look.
 
 **Science.** Research resets each run; a `timeline` project's progress doesn't. The research

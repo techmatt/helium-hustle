@@ -14,4 +14,4 @@ while energy <= ENERGY_KEEP
   idle
 # In timeline 1, Artificial Cognition (its completion opens the fleet, 317).
 if timeline = 1
-  fund artificial_cognition all
+  fund artificial_cognition max

@@ -23,7 +23,8 @@ if run day > 250
   research cheapest
 build battery up to 2
 build refinery up to 1
-build excavator up to 4
+if smelter owned > 0
+  build excavator up to 4
 build storage_depot up to 4
 # the driver: a locked line (passed over free) until Aerospace row 2 opens it. After the
 # base, as its 300 credits, 40 titanium and 30 circuits (a Depot's cap) bought at day ~250

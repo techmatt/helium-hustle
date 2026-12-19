@@ -4,7 +4,7 @@
 //!
 //! ```text
 //! # a comment (anywhere after `#`)
-//! seat: 1=all          # processors at a reset: tab=N or tab=all, in order
+//! seat: 1=all          # processors at a reset: tab=N or tab=all (`max` reads too), in order
 //! [1]                  # Program 1's lines follow
 //! if energy < 60% and credits > 20
 //!   build solar_panel  # indented: in the body of the `if` above
@@ -33,7 +33,8 @@ pub struct Loadout {
 }
 
 fn amount(s: &str) -> Result<Amount, String> {
-    if s == "all" {
+    // (406) `max` reads too, `fund`'s word since 405; `all` is `assign processors`' word.
+    if s == "max" || s == "all" {
         Ok(Amount::All)
     } else {
         s.parse::<u32>().map(Amount::N).map_err(|_| format!("bad amount {s:?}"))
