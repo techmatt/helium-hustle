@@ -696,6 +696,69 @@ pub struct Program {
     /// (the label reads "Program B (inline)"); a Library load, Save or Save-as clears it.
     #[serde(default, skip_serializing_if = "is_default")]
     pub inline: bool,
+    /// (413) Display only, never saved and never compared: each line's last result this
+    /// pass ([`LineResults`]).
+    #[serde(skip)]
+    pub results: LineResults,
+}
+
+/// (413) A line's result this pass, in the editor's grip tint.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ResultKind {
+    /// It did its job (an `up to` line at its target included; a `pick` or `fund` waiting).
+    Success,
+    /// (the view) A repeated command line whose pass did only some of its runs.
+    Partial,
+    /// Neither done nor failed, as the tab's light counts it: an output would pass its cap,
+    /// a pad line with no pad ready, a `load` held back by unsaved edits.
+    Skipped,
+    /// Failed: unaffordable, locked, refused.
+    Failed,
+}
+
+/// (413) One line's last result this pass: its kind, the outcome it came from, what it was
+/// short of (a failure that noted one) and why it is locked (a locked line passed over).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LineResult {
+    pub kind: ResultKind,
+    pub outcome: LineOutcome,
+    pub short: Option<Short>,
+    pub locked: Option<String>,
+}
+
+/// (413) Display only: per line, its last result since the pointer last wrapped to the top
+/// (`None`: not run this pass; block lines never have one). The wrap marks them `stale` and
+/// the next pass's first step clears them, so a finished pass shows whole while the pointer
+/// waits at the top; setting, loading or restarting the lines clears them at once. Never
+/// saved (`Program`'s `serde(skip)`) and equal to any other, so play, saves and
+/// fingerprints never see it.
+#[derive(Debug, Clone, Default)]
+pub struct LineResults {
+    pub lines: Vec<Option<LineResult>>,
+    pub stale: bool,
+}
+
+impl PartialEq for LineResults {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
+impl Eq for LineResults {}
+
+impl LineResults {
+    /// Line `line`'s result now.
+    pub fn get(&self, line: usize) -> Option<&LineResult> {
+        self.lines.get(line).and_then(Option::as_ref)
+    }
+
+    pub fn set(&mut self, line: usize, result: LineResult) {
+        if self.lines.len() <= line {
+            self.lines.resize(line + 1, None);
+        }
+        self.lines[line] = Some(result);
+    }
 }
 
 /// (395) A tab's lines against what was last loaded into it or saved from it.

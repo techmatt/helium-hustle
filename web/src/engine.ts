@@ -362,6 +362,22 @@ export interface VariableView {
 
 export type LineOutcome = 'ran' | 'skipped' | 'failed' | 'true' | 'false' | 'jumped' | 'done';
 
+/** (413) A line's last result this pass (hh-core `view::ResultView`): `partial` a repeated
+ * command with only some runs done; `skipped` neither done nor failed (a cap, no pad ready). */
+export interface ResultView {
+  kind: 'success' | 'partial' | 'skipped' | 'failed';
+  outcome: LineOutcome;
+  short: ShortView | null;
+  /** A locked line passed over: why. */
+  locked: string | null;
+  /** A repeated command line: its runs this pass that ran, of those done and of its count. */
+  ran: number | null;
+  done: number | null;
+  count: number | null;
+  /** The pass is still going. */
+  so_far?: boolean;
+}
+
 export interface ConditionView {
   holds: boolean;
   clauses: { value: Fx | null; holds: boolean }[];
@@ -415,6 +431,9 @@ export interface ProgramView {
   errors: (string | null)[];
   /** Per repeated command line, its current or last pass (the run gutter's dots). */
   repeats: (Repeat | null)[];
+  /** (413) Per line, its last result since the pointer last wrapped to the top (the grip's
+   * tint and hover); null not run this pass, and always for a block line. Display only. */
+  results: (ResultView | null)[];
   /** The tab's status light, judged on the last day played; null with no processors. */
   status: ProgramStatus | null;
   /** (398) The engine holds that this page has a Text draft of the tab not applied yet

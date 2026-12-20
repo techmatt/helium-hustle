@@ -6,13 +6,14 @@
 
 import type { ComponentChildren, LiHTMLAttributes } from 'preact';
 import { useState } from 'preact/hooks';
-import type { Amount, AtlasAction, Clause, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ReadingView, SetValue, ShortView, Verb, View } from '../engine';
+import type { Amount, AtlasAction, Clause, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ReadingView, ResultView, SetValue, ShortView, Verb, View } from '../engine';
 import { ATLAS_ACTIONS } from './adversaries';
 import { capitalize, held as heldAmount, num, slotLetter } from '../format';
 import { panelEntries } from './resourceOrder';
 import { Bar, ResChip, ShortNote, capText, commandName, lineCommand, name, shortText } from './common';
 import { clauseModulo, clauseValue, otherUnit, sameEntry } from './programEdit';
 import { commandHelp, tip, buttonTip } from './helpText';
+import { Grip } from './lineResult';
 import { groupBuildings, groupTargets, type Grouped } from './pickerGroups';
 import { parseProgramText } from '../store';
 
@@ -487,6 +488,8 @@ export function ProgramLine(props: {
   /** Runs done of the current line. */
   step: number;
   short: ShortView | null;
+  /** (413) Its last result this pass: the grip's tint and hover. */
+  result: ResultView | null;
   /** Why the line isn't unlocked this run (the view's `locked`), if so. */
   locked: string | null;
   /** (401) The hover card's Locked line: the command's own wait, else `locked`. */
@@ -542,9 +545,7 @@ export function ProgramLine(props: {
       {...commandHelp(id, e.count, `${capitalize(ranText)}${said}`, props.cardLocked)}
     >
       {gutter}
-      <span class="grip" aria-hidden>
-        ⠿
-      </span>
+      <Grip v={v} e={e} r={props.result} />
       {setCount && (
         <label class="repeat-count" {...tip('Runs of this line in a row (its repeat count)')}>
           <NumberField

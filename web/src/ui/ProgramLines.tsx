@@ -13,6 +13,7 @@ import { LogicBody, OUTCOME_TEXT, ProgramLine, VariableLine, lineText } from './
 import { canIndent, depthOf, moveLines, removeLine, setIndent } from './programEdit';
 import { editProgram } from './programStore';
 import { tip, buttonTip, lineThing, lockedLine, thingHelp } from './helpText';
+import { Grip } from './lineResult';
 
 /** The Blocks mode's extras over the right column's list: a selected row (the instruction
  * panel adds below it), the run gutter and a number field for repeat counts. */
@@ -170,9 +171,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                 {...card}
               >
                 {gutter}
-                <span class="grip" aria-hidden>
-                  ⠿
-                </span>
+                <Grip v={v} e={e} r={p.results?.[i]} />
                 {/* 334 (P1; 340: the right column too): a row never changes height for its
                     status: the reason is a compact slot on the row's line (a build's "have N"
                     slot), tinted, the full message in its hover. */}
@@ -218,6 +217,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
               current={current}
               step={p.step}
               short={p.shorts[i] ?? null}
+              result={p.results?.[i] ?? null}
               locked={locked}
               cardLocked={cardLocked}
               ranText={ranText}

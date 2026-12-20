@@ -85,7 +85,14 @@ whatever the outcome (ran, skipped, failed or done): a command line's run count 
 at its `count`, the pointer moves on; an `if` moves into its body, or past it (into an `else`'s body); a `while` likewise (no `else`); any other line moves on at once; then *Loops* applies ([programs-blocks.md](programs-blocks.md)). The pointer wraps from the last line to the first. A step that passes as
 many free lines as the program has (one loop) idles.
 An empty program does nothing. Each line's outcome today (`state::LineOutcome`; a false
-`if`'s or `while`'s body, and a passed `else`'s, `jumped` unless it ran earlier that day) is display only. A failed `build` or
+`if`'s or `while`'s body, and a passed `else`'s, `jumped` unless it ran earlier that day) is display only.
+So is each line's last result this pass (413; `state::LineResults`, the view's `results`):
+success, skipped (a step the tab's light counts neither full nor failed) or failed (a locked
+line passed over too), and partial in the view for a repeated command whose pass ran only
+some runs; none for an `if`, `while` or `until done`. A move to the top marks the pass over;
+the next step clears the results first (a step that wraps while passing free lines goes on
+into the new pass and clears them at once; an edit wrapping the pointer past the end marks
+the pass over too). Never saved, never in a fingerprint. A failed `build` or
 `buy land` notes what it was short of, as a command does (a price past its cap: that storage).
 
 **Commands.** What one execution of a command does (*Running a command*), overclocks and
@@ -107,12 +114,13 @@ when a command is visible: [commands.md](commands.md).
 
 `set_program` (the UI's Reset) and a load restart the pointer at the top. `restart_program`
 does so with the lines unchanged: the pointer to line 1 with no runs done, every repeat
-line's pass and `until done` mark cleared, so each line runs fresh from the next step
+line's pass, `until done` mark and this pass's results (413) cleared, so each line runs fresh from the next step
 (paused, the next tick); it is no program edit, so the hands-off marker stands
 ([achievements.md](achievements.md)). `edit_program`
 (`from[j]`: new line `j`'s old line, null if new) keeps it on its instruction; a deleted line's
-pointer goes to the line after the last kept one above (wrapping). Repeat records and
-today's outcomes move with their lines. A body line carries `"depth": N` (left out at 0; a line
+pointer goes to the line after the last kept one above (wrapping). Repeat records,
+today's outcomes and this pass's results move with their lines (a line edited into another
+has none). A body line carries `"depth": N` (left out at 0; a line
 saved before 311 with `"indented": true` reads as depth 1).
 
 ## Text form

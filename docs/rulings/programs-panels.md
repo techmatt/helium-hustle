@@ -49,6 +49,24 @@ gutter and instructions panel: [programs-editor.md](programs-editor.md).
   tinted: light green clean, yellow with unsaved edits. *Default (402):* the yellow is the load
   block's tab light (`--load-yellow`) at 40% over the row, the green the held `up to` line's;
   an emptied tab with a source reads unsaved.
+- **Line results this pass (Matt, Dec 20; 413).** Each executable line keeps its most recent
+  result this pass: **success** (it did its job; a build or buy already at its `up to` target
+  counts), **partial** (a Sell or Buy that did only part of its count), **failed**
+  (unaffordable, locked, refused: whatever the rules call a failure); not run yet this pass,
+  none. Blocks that never fail (`if`, `while`, `until done`) get none of their own; inside
+  Until done each pass overwrites the results of the lines it re-runs. All clear when the
+  pointer wraps to the top (and on a load or reset). Display only: never saved, never
+  changing the sim. Shown by tinting the row's existing ⠿ drag handle (green success, amber
+  partial, red failed, its usual grey with none), its hover the reason ("failed: needed 30
+  Regolith, had 12", "partial: sold 1 of 3"); no new elements, borders or columns, so no row
+  changes width; the orange current-line border and pink can't-run background stay.
+  *Matt, Dec 20 (413's design question, both as asked):* the wrap marks the pass over and the next
+  pass's first step clears it, so the finished pass shows whole while the pointer waits at
+  the top (cleared at the wrap itself, the last line's result would never show); Restart,
+  Reset, a load and a reloaded save clear at once. Partial is any repeated command line whose
+  pass ran some runs and not others; a step the tab light counts neither full nor failed (an
+  output past its cap, no pad ready, a `load` held back) is amber "skipped"; a `pick` or
+  `fund` waiting is success; a locked line passed over is red "failed: locked (...)".
 - **Program tabs at a glance (Matt, 2026-11-26; from programs-editor.md, 402).** Each of the right column's program tabs
   shows its processor count beside its number (`1 ⚙2`); a tab with none shows just its
   number, dimmed. A tab with processors has a status light left of the number, judged on

@@ -9,7 +9,9 @@ use super::{names, BuildingView, ResourceView};
 use crate::fx::Fx;
 use crate::modules::*;
 use crate::rules::Rules;
-use crate::state::{Clause, Condition as When, Entry, GameState, LineOutcome, Op, Reading, Repeat, Verb};
+use crate::state::{
+    Clause, Condition as When, Entry, GameState, LineOutcome, Op, Program, Reading, Repeat, ResultKind, Verb,
+};
 
 #[derive(Debug, Clone, Serialize)]
 pub struct ProgramView {
@@ -45,6 +47,9 @@ pub struct ProgramView {
     pub errors: Vec<Option<String>>,
     /// Per repeated command line, its current or last pass (the gutter's dots).
     pub repeats: Vec<Option<Repeat>>,
+    /// (413) Per line, its last result since the pointer last wrapped to the top (the grip's
+    /// tint and hover); `None` not run this pass, and always for a block line.
+    pub results: Vec<Option<ResultView>>,
     /// The tab's light, judged on the last day played; `None` with no
     /// processors assigned.
     pub status: Option<ProgramStatus>,
@@ -60,6 +65,69 @@ pub struct ProgramView {
     /// (410) The tab's lines came from an inline `load {...}` line (`Program::inline`), it
     /// has no source and holds lines: the label reads "Program B (inline)".
     pub inline: bool,
+}
+
+/// (413) A line's last result this pass (`state::LineResults`), display only.
+#[derive(Debug, Clone, Serialize)]
+pub struct ResultView {
+    pub kind: ResultKind,
+    /// The step's outcome (`skipped` and `done` name why a skip was one).
+    pub outcome: LineOutcome,
+    /// What a failure was short of, when it noted it.
+    pub short: Option<ShortView>,
+    /// A locked line passed over: why (`programs::locked` when it was passed).
+    pub locked: Option<String>,
+    /// A repeated command line (count over 1): its runs this pass that ran, of those done
+    /// so far and of its count; `so_far` while the pass is still going.
+    pub ran: Option<u32>,
+    pub done: Option<u32>,
+    pub count: Option<u32>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub so_far: bool,
+}
+
+/// (413) Program `i`'s line `l`'s result this pass. A repeated command line's comes from its
+/// pass (`Program.repeats`): every run so far ran, its last step's kind; none, failed (or
+/// skipped, with no failure); some, partial.
+fn result_view(r: &Rules, g: &GameState, i: usize, p: &Program, l: usize) -> Option<ResultView> {
+    let res = p.results.get(l)?;
+    let k = format!("program:{i}:{l}");
+    let mut v = ResultView {
+        kind: res.kind,
+        outcome: res.outcome,
+        short: res.short.as_ref().map(|s| short_view(r, g, &k, s)),
+        locked: res.locked.clone(),
+        ran: None,
+        done: None,
+        count: None,
+        so_far: false,
+    };
+    if let (Some(Entry { op: Op::Command { count, .. }, var, .. }), Some(rep), None) =
+        (p.entries.get(l), p.repeats.get(&(l as u32)), &res.locked)
+    {
+        // 328: a count from a variable runs its value now (0: done, no pass).
+        let count = &match var {
+            Some(v) => programs::variables::count(g, v),
+            None => *count,
+        };
+        if *count > 1 && rep.done > 0 {
+            let ran = rep.done.saturating_sub(rep.failed + rep.skipped);
+            v.kind = if ran == rep.done {
+                res.kind
+            } else if ran > 0 {
+                ResultKind::Partial
+            } else if rep.failed > 0 {
+                ResultKind::Failed
+            } else {
+                ResultKind::Skipped
+            };
+            v.ran = Some(ran);
+            v.done = Some(rep.done);
+            v.count = Some(*count);
+            v.so_far = p.entry as usize == l && p.step > 0 && p.step < *count;
+        }
+    }
+    Some(v)
 }
 
 /// A program tab's status light: how its steps went the last day played.
@@ -323,6 +391,7 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
                 })
                 .collect(),
             repeats: (0..p.entries.len() as u32).map(|l| p.repeats.get(&l).copied()).collect(),
+            results: (0..p.entries.len()).map(|l| result_view(r, g, i, p, l)).collect(),
             status: status(r, g, i, running[i]),
             draft: p.draft,
             source: p.source,

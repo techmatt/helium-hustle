@@ -6,6 +6,7 @@
 
 use super::*;
 use crate::content::FactorOn;
+use crate::state::{LineResult, ResultKind};
 
 /// The command's unlock holds now.
 pub fn unlocked(g: &GameState, c: &Command) -> bool {
@@ -937,6 +938,12 @@ fn is_else(g: &GameState, i: usize, line: usize, depth: u8) -> bool {
 /// lines idles the step.
 fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
     let n = g.run.programs[i].entries.len();
+    // (413) The pointer wrapped since the last step: this one starts a new pass.
+    let results = &mut g.run.programs[i].results;
+    if results.stale {
+        results.lines.clear();
+        results.stale = false;
+    }
     for _ in 0..n {
         let p = &g.run.programs[i];
         let line = p.entry as usize;
@@ -957,19 +964,35 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
         // 293: a `pick` on a row not reached yet is skipped, not trouble: in full. (405) So is
         // a `fund` line whose project isn't open yet: a wait.
         let pick = matches!(op, Op::Act { verb: Verb::Pick | Verb::Fund, .. });
+        // (413) Blocks never fail: no result of their own.
+        let block = matches!(op, Op::If { .. } | Op::While { .. } | Op::UntilDone {});
         let mark = |g: &mut GameState, l: usize, o: LineOutcome| {
             let short_of = g.run.today.shorts.contains_key(&short);
             let t = g.run.today.steps.entry(i as u32).or_default();
             t.taken += 1;
-            match o {
-                LineOutcome::Failed => t.failed += 1,
-                LineOutcome::Skipped if pick => t.full += 1,
-                LineOutcome::Skipped => {}
-                LineOutcome::Done if verb => {}
-                _ if !short_of => t.full += 1,
-                _ => {}
-            }
+            // (413) The line's result this pass, as the tally counts the step.
+            let kind = match o {
+                LineOutcome::Failed => {
+                    t.failed += 1;
+                    ResultKind::Failed
+                }
+                LineOutcome::Skipped if pick => {
+                    t.full += 1;
+                    ResultKind::Success
+                }
+                LineOutcome::Skipped => ResultKind::Skipped,
+                LineOutcome::Done if verb => ResultKind::Skipped,
+                _ if !short_of => {
+                    t.full += 1;
+                    ResultKind::Success
+                }
+                _ => ResultKind::Skipped,
+            };
             g.run.today.lines.entry(i as u32).or_default().insert(l as u32, o);
+            if !block {
+                let short = if short_of { g.run.today.shorts.get(&short).cloned() } else { None };
+                g.run.programs[i].results.set(l, LineResult { kind, outcome: o, short, locked: None });
+            }
         };
         let next = (line + 1) % n;
         // Free, never run, no outcome: notes, unparsed lines and lines this
@@ -978,7 +1001,18 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
         // An `else` reached here comes from its `if`'s body (a false `if`
         // jumps into its body): it passes over its own body.
         let is_else_line = matches!(op, Op::Else {});
-        if op.is_text() || is_else_line || locked(r, g, &g.run.programs[i].entries[line]).is_some() {
+        let lock = if op.is_text() || is_else_line { None } else { locked(r, g, &g.run.programs[i].entries[line]) };
+        if op.is_text() || is_else_line || lock.is_some() {
+            // (413) A locked line fails this pass (a block's body is jumped, no result).
+            if let (Some(why), false) = (lock, block) {
+                let result = LineResult {
+                    kind: ResultKind::Failed,
+                    outcome: LineOutcome::Failed,
+                    short: None,
+                    locked: Some(why),
+                };
+                g.run.programs[i].results.set(line, result);
+            }
             let to = match op {
                 Op::If { .. } => {
                     let past = jump_body(g, i, line);
@@ -995,6 +1029,10 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
             let p = &mut g.run.programs[i];
             p.step = 0;
             p.entry = to as u32;
+            // (413) Back at the top, and this step goes on into the new pass: it starts now.
+            if to == 0 {
+                p.results = Default::default();
+            }
             continue;
         }
         // 328: a variable standing for the line's number reads its value now.
@@ -1108,6 +1146,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
                         let p = &mut g.run.programs[i];
                         p.step = 0;
                         p.entry = to as u32;
+                        p.results.stale |= to == 0;
                     }
                     return;
                 }
@@ -1120,6 +1159,10 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
         let p = &mut g.run.programs[i];
         p.step = 0;
         p.entry = to as u32;
+        // (413) Back at the top (a loop going round lands below its block line, never at
+        // 0): the pass is over. A wait on an empty `while` at the top marks it again, a
+        // no-op with no other line run.
+        p.results.stale |= to == 0;
         return;
     }
 }

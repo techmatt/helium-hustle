@@ -36,6 +36,7 @@ mod grid;
 mod help;
 mod highlight;
 mod inline_load;
+mod line_results;
 mod logic;
 mod loops;
 mod milestones;

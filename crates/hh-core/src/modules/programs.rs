@@ -242,6 +242,8 @@ pub fn restart(g: &mut GameState, program: u32) -> Result<(), String> {
     p.step = 0;
     p.repeats.clear();
     p.unfinished.clear();
+    // (413) A fresh pass: no line has a result.
+    p.results = Default::default();
     if let Some(t) = g.run.today.steps.get_mut(&program) {
         t.looped = None;
     }
@@ -283,7 +285,7 @@ pub fn edit_program(
     let p = program_mut(g, program)?;
     let (entry, step) = (p.entry, p.step);
     let wrap = |j: u32| if j >= len { 0 } else { j };
-    let (entry, step) = match to.get(&entry) {
+    let (raw, step) = match to.get(&entry) {
         Some(&j) => {
             let (old, new) = (&p.entries[entry as usize].op, &entries[j as usize].op);
             match (old, new) {
@@ -291,7 +293,7 @@ pub fn edit_program(
                     if a == b && ta == tb =>
                 {
                     if step >= *count {
-                        (wrap(j + 1), 0)
+                        (j + 1, 0)
                     } else {
                         (j, step)
                     }
@@ -301,8 +303,9 @@ pub fn edit_program(
             }
         }
         // The line now in its place: after the last kept line that stood above it.
-        None => (wrap(to.range(..entry).map(|(_, &j)| j + 1).max().unwrap_or(0)), 0),
+        None => (to.range(..entry).map(|(_, &j)| j + 1).max().unwrap_or(0), 0),
     };
+    let entry = wrap(raw);
     let repeats = std::mem::take(&mut p.repeats);
     // A line the pointer left keeps no pass in progress; one it stays on keeps its own.
     p.repeats = repeats
@@ -317,6 +320,19 @@ pub fn edit_program(
         .filter_map(|k| to.get(&k).copied())
         .filter(|&j| matches!(entries[j as usize].op, Op::UntilDone {}))
         .collect();
+    // (413) This pass's results move with their lines; a line edited into another has none.
+    // A pointer wrapped past the last line ends the pass, as a step's wrap does.
+    let mut results = std::mem::take(&mut p.results);
+    let old = std::mem::take(&mut results.lines);
+    for (k, r) in old.into_iter().enumerate() {
+        if let (Some(r), Some(&j)) = (r, to.get(&(k as u32))) {
+            if p.entries[k] == entries[j as usize] {
+                results.set(j as usize, r);
+            }
+        }
+    }
+    results.stale |= raw >= len;
+    p.results = results;
     p.editing();
     p.entries = entries.to_vec();
     p.entry = entry;
@@ -922,6 +938,7 @@ fn put_entries(g: &mut GameState, program: u32, entries: &[Entry]) -> Result<(),
     p.step = 0;
     p.repeats.clear();
     p.unfinished.clear();
+    p.results = Default::default();
     // Today's line outcomes named the old lines.
     g.run.today.lines.remove(&program);
     if let Some(t) = g.run.today.steps.get_mut(&program) {

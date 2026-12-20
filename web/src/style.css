@@ -2798,6 +2798,18 @@ option.unavailable,
   cursor: grab;
   color: var(--muted);
 }
+/* 413: the grip tinted by the line's last result this pass (lineResult.tsx); color only, so
+   no row changes width or height. Amber is the Text mode's locked/skip dot's. */
+.line .grip.result-success {
+  color: var(--pos);
+}
+.line .grip.result-partial,
+.line .grip.result-skipped {
+  color: var(--accent);
+}
+.line .grip.result-failed {
+  color: var(--neg);
+}
 .line-name {
   overflow: hidden;
   text-overflow: ellipsis;
