@@ -145,16 +145,16 @@ fn set_opt(mut a: Vec<String>, k: &str, v: &str) -> Vec<String> {
 /// The `author` rows are the generalist at medium's looks, not the expert
 /// ([`LADDER_PLAYERS`]): a generalist edit moves them with casual's.
 const PINNED: &[(&str, u64, &str)] = &[
-    ("random", 1, "291aae625ca035bb"),
-    ("random", 2, "974e9a20428252f3"),
-    ("greedy", 1, "e3f83a2e659ac9a9"),
-    ("greedy", 2, "b991a70ff1b7045d"),
-    ("author", 1, "16b86817b18d5094"),
-    ("author", 2, "24a2385bc0078a58"),
-    ("casual", 1, "6ae8516010ad835d"),
-    ("casual", 2, "b19a5002be75529b"),
-    ("handsoff", 1, "44c89e02707be7a1"),
-    ("handsoff", 2, "40eac80fee867108"),
+    ("random", 1, "597cb1b2bbce90a2"),
+    ("random", 2, "27ba9289db75d961"),
+    ("greedy", 1, "e2e3f292934a0555"),
+    ("greedy", 2, "a88ffd26c8695a81"),
+    ("author", 1, "78e56dd6ab4284a0"),
+    ("author", 2, "8b61fb435822e657"),
+    ("casual", 1, "e6c1e97f752e3461"),
+    ("casual", 2, "4b9cba728dfe7211"),
+    ("handsoff", 1, "80bc4674636cdf8c"),
+    ("handsoff", 2, "af77a8c5a233acc9"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -313,7 +313,7 @@ fn full_view_child() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "420a9701bea1714d";
+const HANDSOFF_PIN: &str = "f206ba66e7bd563b";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]
@@ -507,7 +507,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// `python scripts/set_pins.py` copies the new one.
-const GENERALIST_PIN: &str = "4a4e9e01bcd6b949";
+const GENERALIST_PIN: &str = "7e08169f0d9be88b";
 
 #[test]
 fn the_generalist_is_pinned() {

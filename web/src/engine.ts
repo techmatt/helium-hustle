@@ -379,6 +379,8 @@ export interface ResultView {
   count: number | null;
   /** The pass is still going. */
   so_far?: boolean;
+  /** (417) A `buy` that found its resource full this pass (done, not skipped). */
+  at_cap?: boolean;
 }
 
 export interface ConditionView {

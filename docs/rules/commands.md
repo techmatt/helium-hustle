@@ -28,7 +28,11 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
 4. **Output-cap skip:** if any capped product would pass its cap (economy.md) with this
    execution's output, held + output > cap as the line runs (upkeep due later that day
    doesn't count), it is skipped: nothing paid, nothing made, no boredom. A run that lands
-   exactly on the cap goes ahead.
+   exactly on the cap goes ahead. **(417, Matt) A `buy <resource>` is done instead**: its
+   group's `full_is_done` (`content/command_groups.json`) checks the cap before step 3, so
+   a buy whose output would pass its cap ("full": no room for one more buy, held + output >
+   cap) is `done` (nothing paid, nothing made, no short noted) even
+   short of credits or energy; `until done` counts it done ([programs-blocks.md](programs-blocks.md)).
 5. It pays its costs and adds its products. (Loading still tops pads up partially: Load
    pays its full energy, then each pad takes what cargo there is, shipments.md.)
 6. It adds its flat `boredom`; a completed project with

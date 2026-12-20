@@ -295,7 +295,7 @@ fn caps_bind_at_the_end_of_the_day_and_overflow_is_counted() {
     let v = r.view(&g);
     let cap = |id: &str| v.resources.iter().find(|x| x.id == id).unwrap().cap;
     assert_eq!(cap("energy"), Some(f("150")));
-    assert_eq!(cap("titanium"), Some(f("45")));
+    assert_eq!(cap("titanium"), Some(f("50")));
     assert_eq!(cap("credits"), None);
 }
 
@@ -378,25 +378,25 @@ fn commands_convert_in_full_or_not_at_all_and_never_past_a_cap() {
     set(&mut g, "credits", "15");
     r.advance(&mut g, 1);
     assert_eq!((g.amount("titanium"), g.amount("credits")), (Fx::ONE, Fx::ZERO));
-    // A run that would pass the titanium cap (20) skips: nothing paid. At the cap less one
-    // it runs, up to the cap exactly.
+    // A run that would pass the titanium cap (20) is done (417: a `buy` at its cap): nothing
+    // paid. At the cap less one it runs, up to the cap exactly.
     let cap = crate::modules::economy::cap(&r, &g, "titanium").unwrap();
     assert_eq!(cap, f("20"));
     set(&mut g, "titanium", "19.5");
     set(&mut g, "credits", "100");
     r.advance(&mut g, 1);
-    assert_eq!(super::outcomes(&g)[0], Some(crate::state::LineOutcome::Skipped));
+    assert_eq!(super::outcomes(&g)[0], Some(crate::state::LineOutcome::Done));
     assert_eq!((g.amount("titanium"), g.amount("credits")), (f("19.5"), f("100")));
     set(&mut g, "titanium", "19");
     r.advance(&mut g, 1);
     assert_eq!((g.amount("titanium"), g.amount("credits")), (cap, f("85")));
-    // A repeat count is per execution: 3x from 18 runs twice, then skips.
+    // A repeat count is per execution: 3x from 18 runs twice, then is at the cap.
     set(&mut g, "titanium", "18");
     program(&r, &mut g, &[("buy_titanium", 3)]);
     r.advance(&mut g, 3);
     assert_eq!((g.amount("titanium"), g.amount("credits")), (cap, f("55")));
-    assert_eq!(super::outcomes(&g)[0], Some(crate::state::LineOutcome::Skipped));
-    // The pass records the skip (the gutter draws it gray): run 3 of 3.
+    assert_eq!(super::outcomes(&g)[0], Some(crate::state::LineOutcome::Done));
+    // The pass records the run at the cap as the cap's skip (the gutter draws it gray): run 3 of 3.
     let rep = r.view(&g).programs[0].repeats[0].unwrap();
     assert_eq!((rep.done, rep.skipped, rep.first_skips, rep.failed), (3, 1, 0b100, 0));
 }

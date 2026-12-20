@@ -297,6 +297,9 @@ pub struct CommandGroup {
     pub name: String,
     /// What a target is, for the instruction panel's shape (`buy <resource>`).
     pub slot: String,
+    /// (417, Matt) A run whose output would pass its cap is done, not skipped, and the cap is
+    /// checked before the costs (`buy titanium` with Titanium full: done, credits or not).
+    pub full_is_done: bool,
 }
 
 /// (351) A grouped row's line form, `(group, target)`: `buy_ice` is `buy` on `ice`. Saved

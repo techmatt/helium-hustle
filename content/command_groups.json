@@ -1,4 +1,4 @@
 [
-  {"id": "buy", "name": "Buy", "slot": "resource"},
-  {"id": "promote", "name": "Promote", "slot": "good"}
+  {"id": "buy", "name": "Buy", "slot": "resource", "full_is_done": true},
+  {"id": "promote", "name": "Promote", "slot": "good", "full_is_done": false}
 ]

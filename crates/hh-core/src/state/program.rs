@@ -826,6 +826,8 @@ impl Program {
 /// A repeated line's pass: runs done of it, how many failed, and which of the
 /// first eight (bit k: run k) failed; likewise the runs skipped at their cap
 /// (left out of a pass's state when none, so a pass without one reads as before).
+/// (417) `full`: of the runs at their cap, those of a `buy` (done, nothing bought: Titanium
+/// full); they count in `skipped` and `first_skips` too, which the gutter draws.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Repeat {
@@ -836,4 +838,6 @@ pub struct Repeat {
     pub skipped: u32,
     #[serde(default, skip_serializing_if = "is_default")]
     pub first_skips: u8,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub full: u32,
 }

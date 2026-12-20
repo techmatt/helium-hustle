@@ -850,16 +850,17 @@ mod tiers {
         play(&g).unwrap()
     }
 
-    /// How far a career got: projects done, then its best rank on the axis it funds, then
-    /// how soon Act 1's one run ended (288: the Telescope ends it; never, last).
-    fn reach(r: &GameResult) -> (usize, i64, std::cmp::Reverse<u64>) {
-        let act1 = r.runs.first().map_or(u64::MAX, |run| run.ticks);
-        (r.projects.len(), r.best_ranks.values().copied().max().unwrap_or(0), std::cmp::Reverse(act1))
+    /// How far a career got: projects done, then its best rank on the axis it funds. (417,
+    /// Matt: no Act 1 length tie-break; the order allows ties.)
+    fn reach(r: &GameResult) -> (usize, i64) {
+        (r.projects.len(), r.best_ranks.values().copied().max().unwrap_or(0))
     }
 
     /// The tiers keep their order (200; the generalist handicapped by looks since 221): over a
-    /// career casual gets less far (or ends Act 1 later) than medium, medium no farther than skilled
-    /// (200, Matt's call);
+    /// career casual gets no farther than medium, medium no farther than skilled (200, Matt's
+    /// call). 417 (Matt, Dec 20): ties allowed, since at the Blueprint Archive's 1,000 science
+    /// no tier finishes it in these careers; strict order again once the generalist learns to
+    /// save science for it;
     /// casual still buys research in run 1 (its bar since the plain author went, Matt's
     /// call: the old "past the Blueprints" went with casual's plan).
     #[test]
@@ -871,7 +872,7 @@ mod tiers {
             (c.join().unwrap(), m.join().unwrap(), s)
         });
         assert!(
-            reach(&c) < reach(&m) && reach(&m) <= reach(&s),
+            reach(&c) <= reach(&m) && reach(&m) <= reach(&s),
             "casual {:?}, medium {:?}, skilled {:?}",
             reach(&c),
             reach(&m),

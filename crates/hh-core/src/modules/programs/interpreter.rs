@@ -173,6 +173,12 @@ pub fn flat_boredom(r: &Rules, g: &GameState, c: &Command) -> Fx {
     b
 }
 
+/// (417) Whether `c`'s group counts a run at its output's cap as done (`buy`): its row's
+/// `full_is_done`.
+pub fn full_is_done(c: &Command) -> bool {
+    c.group.as_deref().and_then(|id| content().command_group(id)).is_some_and(|g| g.full_is_done)
+}
+
 /// Runs one execution of a command (docs/rules/commands.md, *Running a
 /// command*). `src` names the program for the breakdown; a run short of an
 /// input notes it under `short`.
@@ -183,6 +189,11 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
         return LineOutcome::Failed;
     }
     let (costs, produces) = flows(r, g, c);
+    // (417, Matt) A `buy <resource>` whose output would pass its cap is done: nothing to buy.
+    // The cap is checked first, so one also short of its costs is done too (the cap wins).
+    if full_is_done(c) && crate::modules::economy::would_overflow(r, g, &produces) {
+        return LineOutcome::Done;
+    }
     // Every command needs its full cost, or the execution doesn't happen: no
     // partial runs. Checked first, so a line it can't afford always says what's short.
     if crate::modules::economy::input_fraction(g, &costs) < Fx::ONE {
@@ -954,7 +965,8 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
         // The line's note is today's last run's.
         g.run.today.shorts.remove(&short);
         // A step's outcome, and the tab's tally of steps (display: its light):
-        // a failure; a skip (an output would pass its cap, `load`/`launch pads`
+        // a failure; a skip (an output would pass its cap, but 417 a `buy`'s is done and
+        // counts in full, `load`/`launch pads`
         // with no pad ready, or 395 a `load` into a tab with unsaved edits) or a step that noted a short, neither; anything else in full (a verb with its
         // goal already met is done, like `build ... up to N`).
         // (393) A pad line whose count is a variable at 0 is done as any command's is: in full.
@@ -1120,6 +1132,8 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
                 } else {
                     execute(r, g, c, src, &short, None)
                 };
+                // 417: a `buy` at its cap (done, nothing bought), drawn with the cap's skips.
+                let full = outcome == LineOutcome::Done && !c.pads();
                 let p = &mut g.run.programs[i];
                 if *count > 1 {
                     // A pass's first run starts its record afresh.
@@ -1133,7 +1147,10 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
                             rep.first_fails |= 1 << rep.done;
                         }
                     }
-                    if outcome == LineOutcome::Skipped {
+                    if full {
+                        rep.full += 1;
+                    }
+                    if outcome == LineOutcome::Skipped || full {
                         rep.skipped += 1;
                         if rep.done < u8::BITS {
                             rep.first_skips |= 1 << rep.done;

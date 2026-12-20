@@ -113,6 +113,9 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   slower than skilled; the handicap is sparser looks alone. Hands-off is the expert at
   medium's looks (Nationalist) until `if` opens, and starts with it open (203: [sim.md](sim.md),
   *Hands-off*). With no ideology every tier commits to the Nationalist, as skilled does.
+  *The tier test (Matt, Dec 20; 417):* casual ≤ medium ≤ skilled on projects and rank, ties
+  allowed, no Act 1 length tie-break, while no tier finishes the Blueprint Archive (1,000
+  science); strict order again once the generalist saves science for it.
 - **Players run plans (Matt, 2026-11-28; 147; the expert's since 221).** *What to do* is a
   plan (data: phases keyed to landmarks, never days); *how to play it* is the agent. The
   expert plays the one hand-written arc plan (since 288 one Act 1 run, [sim.md](sim.md)), the planner under the author choosing what to

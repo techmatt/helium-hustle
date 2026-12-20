@@ -8,9 +8,9 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1",
-    "player_code": "53f73bb1de5dad19",
+    "player_code": "73343a1b065fafa7",
     "quest": "qpower_boot_sequence",
-    "rules_revision": 160,
+    "rules_revision": 161,
     "run": 1,
     "seed": "193060",
     "tick": 0
@@ -24,9 +24,9 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1",
-    "player_code": "53f73bb1de5dad19",
+    "player_code": "73343a1b065fafa7",
     "quest": "qsmelting",
-    "rules_revision": 160,
+    "rules_revision": 161,
     "run": 1,
     "seed": "193060",
     "tick": 51
@@ -40,9 +40,9 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1",
-    "player_code": "53f73bb1de5dad19",
+    "player_code": "73343a1b065fafa7",
     "quest": "qfirst_shipment",
-    "rules_revision": 160,
+    "rules_revision": 161,
     "run": 1,
     "seed": "193060",
     "tick": 101
@@ -56,9 +56,9 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1",
-    "player_code": "53f73bb1de5dad19",
+    "player_code": "73343a1b065fafa7",
     "quest": "qfull_load",
-    "rules_revision": 160,
+    "rules_revision": 161,
     "run": 1,
     "seed": "193060",
     "tick": 203
@@ -72,44 +72,44 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1",
-    "player_code": "53f73bb1de5dad19",
+    "player_code": "73343a1b065fafa7",
     "quest": "qtrade",
-    "rules_revision": 160,
+    "rules_revision": 161,
     "run": 1,
     "seed": "193060",
     "tick": 460
   },
   {
     "config_hash": "44de7e6799ec8352",
-    "day": 658,
+    "day": 714,
     "format": "hh-checkpoint/1",
     "id": "qa_voice",
     "name": "1.6 — Friends in High Places",
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1",
-    "player_code": "53f73bb1de5dad19",
+    "player_code": "73343a1b065fafa7",
     "quest": "qa_voice",
-    "rules_revision": 160,
+    "rules_revision": 161,
     "run": 1,
     "seed": "193060",
-    "tick": 658
+    "tick": 714
   },
   {
     "config_hash": "44de7e6799ec8352",
-    "day": 1783,
+    "day": 1782,
     "format": "hh-checkpoint/1",
     "id": "qdeep_space_telescope",
     "name": "1.7 — Deep Space Telescope",
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1",
-    "player_code": "53f73bb1de5dad19",
+    "player_code": "73343a1b065fafa7",
     "quest": "qdeep_space_telescope",
-    "rules_revision": 160,
+    "rules_revision": 161,
     "run": 1,
     "seed": "193060",
-    "tick": 1783
+    "tick": 1782
   },
   {
     "config_hash": "44de7e6799ec8352",
@@ -120,12 +120,12 @@
     "named": false,
     "overrides": [],
     "player": "generalist:commit=1",
-    "player_code": "53f73bb1de5dad19",
+    "player_code": "73343a1b065fafa7",
     "quest": "qexperiments_service",
-    "rules_revision": 160,
+    "rules_revision": 161,
     "run": 2,
     "seed": "193060",
-    "tick": 4155
+    "tick": 4050
   },
   {
     "config_hash": "44de7e6799ec8352",
@@ -136,16 +136,16 @@
     "named": true,
     "overrides": [],
     "player": "generalist:commit=1",
-    "player_code": "53f73bb1de5dad19",
+    "player_code": "73343a1b065fafa7",
     "quest": "qexperiments_service",
-    "rules_revision": 160,
+    "rules_revision": 161,
     "run": 2,
     "seed": "193060",
-    "tick": 4155
+    "tick": 4050
   },
   {
     "config_hash": "44de7e6799ec8352",
-    "day": 1783,
+    "day": 1782,
     "dev": true,
     "format": "hh-checkpoint/1",
     "id": "telescope_run",
@@ -164,12 +164,12 @@
       }
     ],
     "player": "generalist:commit=1",
-    "player_code": "53f73bb1de5dad19",
+    "player_code": "73343a1b065fafa7",
     "quest": "qdeep_space_telescope",
-    "rules_revision": 160,
+    "rules_revision": 161,
     "run": 1,
     "seed": "193060",
-    "tick": 1783
+    "tick": 1782
   },
   {
     "config_hash": "44de7e6799ec8352",
@@ -180,11 +180,11 @@
     "named": true,
     "overrides": [],
     "player": "generalist:commit=1",
-    "player_code": "53f73bb1de5dad19",
+    "player_code": "73343a1b065fafa7",
     "quest": "qsilenced",
-    "rules_revision": 160,
+    "rules_revision": 161,
     "run": 1,
     "seed": "193060",
-    "tick": 58105
+    "tick": 55774
   }
 ]

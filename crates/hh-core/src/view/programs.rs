@@ -87,11 +87,16 @@ pub struct ResultView {
     pub count: Option<u32>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub so_far: bool,
+    /// (417) A `buy` that found its resource full this pass (done): "success: already full",
+    /// "partial: bought 1 of 3, at cap".
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub at_cap: bool,
 }
 
 /// (413) Program `i`'s line `l`'s result this pass. A repeated command line's comes from its
 /// pass (`Program.repeats`): every run so far ran, its last step's kind; none, failed (or
-/// skipped, with no failure); some, partial.
+/// skipped, with no failure; 417: success when every one was a `buy` at its cap); some,
+/// partial.
 fn result_view(r: &Rules, g: &GameState, i: usize, p: &Program, l: usize) -> Option<ResultView> {
     let res = p.results.get(l)?;
     let k = format!("program:{i}:{l}");
@@ -108,7 +113,21 @@ fn result_view(r: &Rules, g: &GameState, i: usize, p: &Program, l: usize) -> Opt
         done: None,
         count: None,
         so_far: false,
+        at_cap: false,
     };
+    // 417: a `buy` line's `done` with a count to run is its resource full (a count of 0 is
+    // the other `done`).
+    if let (Some(Entry { op: Op::Command { command, target, count }, var, .. }), LineOutcome::Done) =
+        (p.entries.get(l), res.outcome)
+    {
+        let buy =
+            crate::content::content().line_command(command, target.as_deref()).is_some_and(programs::full_is_done);
+        let n = match var {
+            Some(v) => programs::variables::count(g, v),
+            None => *count,
+        };
+        v.at_cap = buy && n > 0;
+    }
     if let (Some(Entry { op: Op::Command { count, .. }, var, .. }), Some(rep), None) =
         (p.entries.get(l), p.repeats.get(&(l as u32)), &res.locked)
     {
@@ -125,9 +144,13 @@ fn result_view(r: &Rules, g: &GameState, i: usize, p: &Program, l: usize) -> Opt
                 ResultKind::Partial
             } else if rep.failed > 0 {
                 ResultKind::Failed
+            } else if rep.full == rep.skipped {
+                // 417: a `buy` that bought none, already full: done.
+                ResultKind::Success
             } else {
                 ResultKind::Skipped
             };
+            v.at_cap = rep.full > 0;
             v.ran = Some(ran);
             v.done = Some(rep.done);
             v.count = Some(*count);

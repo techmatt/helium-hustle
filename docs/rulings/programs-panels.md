@@ -51,7 +51,9 @@ gutter and instructions panel: [programs-editor.md](programs-editor.md).
   an emptied tab with a source reads unsaved.
 - **Line results this pass (Matt, Dec 20; 413).** Each executable line keeps its most recent
   result this pass: **success** (it did its job; a build or buy already at its `up to` target
-  counts), **partial** (a Sell or Buy that did only part of its count), **failed**
+  counts; 417: a `buy` that bought none because already full), **partial** (a Sell or Buy
+  that did only part of its count; 417: "partial: bought 1 of 3, at cap",
+  [programs-blocks.md](programs-blocks.md)), **failed**
   (unaffordable, locked, refused: whatever the rules call a failure); not run yet this pass,
   none. Blocks that never fail (`if`, `while`, `until done`) get none of their own; inside
   Until done each pass overwrites the results of the lines it re-runs. All clear when the

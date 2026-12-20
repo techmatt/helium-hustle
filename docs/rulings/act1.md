@@ -61,7 +61,8 @@ beats, quest line, side quests and unlocks, and its pads.
   Everywhere (Act 2 since 288): career-best rank 5 on each axis, across runs; ideology
   decays slower in the retirement gap. 1.c Blueprints for Everyone is cut (Matt, 2026-11-27,
   129); its Blueprint Archive stays a global project (placeholder costs, Act 2 since 288):
-  while it counts as completed both Blueprints are bought at every run's start (lost at a
+  while it counts as completed both Blueprints (and Propellant Synthesis, Matt, Dec 20; 417)
+  are bought at every run's start (lost at a
   timeline's end, back when re-funded), and every blueprint research ever bought in the
   career is cheaper (its `research_discount`). *Defaults (095, 288):* 2.a counts every item
   bought this run, the Archive's Blueprints too; 1.a hangs beside 1.5, 2.a and 2.b beside

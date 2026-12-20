@@ -27,8 +27,8 @@ export interface LineStatus {
   repeat: RepeatState | null;
 }
 
-/** A line done on the last day: nothing left to do (its goal held, or no pad ready), so it
- * spent its step only. */
+/** A line done on the last day: nothing left to do (its goal held, no pad ready, or 417 a
+ * `buy` with its resource full), so it spent its step only. */
 export const DONE_TITLE = 'Done on the last day: nothing to do, so it spent its step only';
 
 /** A repeated line's pass as the gutter draws it. */

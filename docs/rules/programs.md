@@ -90,7 +90,9 @@ An empty program does nothing. Each line's outcome today (`state::LineOutcome`; 
 So is each line's last result this pass (413; `state::LineResults`, the view's `results`):
 success, skipped (a step the tab's light counts neither full nor failed) or failed (a locked
 line passed over too), and partial in the view for a repeated command whose pass ran only
-some runs; none for an `if`, `while` or `until done`. A move to the top marks the pass over;
+some runs; none for an `if`, `while` or `until done`. (417) A `buy` with no room for one more
+(its output would pass its cap) is success ("already full"; the view's `at_cap`), an `Nx` one that filled up partway partial
+("bought 1 of 3, at cap"; `Repeat.full` counts its runs at the cap). A move to the top marks the pass over;
 the next step clears the results first (a step that wraps while passing free lines goes on
 into the new pass and clears them at once; an edit wrapping the pointer past the end marks
 the pass over too). Never saved, never in a fingerprint. A failed `build` or

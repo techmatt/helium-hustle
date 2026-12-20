@@ -28,7 +28,9 @@ export function resultText(v: View, e: Entry, r: ResultView): string {
     if (s) return `failed: ${shortText(v, s, true)}`;
     return runs ? `failed: ${runs}` : "failed: couldn't run";
   }
-  if (r.kind === 'partial') return `partial: ${runs ?? 'part of its runs'}`;
+  // 417: a `buy` that filled its resource partway ("bought 1 of 3, at cap"), or found it full.
+  if (r.kind === 'partial') return `partial: ${runs ?? 'part of its runs'}${r.at_cap ? ', at cap' : ''}`;
+  if (r.kind === 'success' && r.at_cap && !r.ran) return `success: already full${r.so_far ? ' so far' : ''}`;
   if (r.kind === 'skipped') {
     if (runs) return `skipped: ${runs}`;
     if (r.short) return `skipped: ${shortText(v, r.short, true)}`;

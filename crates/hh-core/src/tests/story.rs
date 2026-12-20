@@ -502,13 +502,13 @@ fn playtest_batch_1_reads_as_ruled() {
         let v = r.view(g);
         v.projects.iter().filter(|p| p.unlocked).map(|p| (p.id, p.costs["credits"], p.costs["science"])).collect()
     };
-    assert_eq!(open(&g), [("lunar_cartography", f("1000"), f("500"))]);
+    assert_eq!(open(&g), [("lunar_cartography", f("2000"), f("500"))]);
     let mut programmed = g.clone();
     programmed.career.flags.insert("programming".into());
     r.advance(&mut programmed, 1);
     assert_eq!(
         open(&programmed),
-        [("lunar_cartography", f("1000"), f("500")), ("conditional_logic", f("1000"), f("500"))]
+        [("lunar_cartography", f("2000"), f("500")), ("conditional_logic", f("1000"), f("500"))]
     );
     let sides: Vec<_> = v.side_quests.iter().map(|s| (s.id, s.parent)).collect();
     assert!(sides.is_empty(), "no side quest hangs on a project (P1, 129): {sides:?}");

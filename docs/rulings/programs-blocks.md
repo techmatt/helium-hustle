@@ -31,3 +31,11 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   hand-holding: one that never finishes is the player's). *Defaults (374):* the block line
   costs a step, going round free; no `else`; Conditional Logic; skipped is not done,
   a jumped or locked line neither, a verb with nothing to do done; a failed `Nx` run moves on.
+- **`buy` at its cap is done (Matt, Dec 20; 417).** `buy <resource>` at that resource's cap
+  counts as done for `until done`; its line result is success if it bought none because
+  already full, partial ("partial: bought 1 of 3, at cap") if an `Nx` buy filled up partway.
+  `buy` short on credits is failed and not done; an `Nx` buy that bought some and then ran out
+  of credits stays partial and not done. Cap and credits both on one step: the cap wins (done).
+  Other commands past their cap (`sell cloud compute`) are unchanged: skipped, not done.
+  *Defaults (417, confirmed by Matt):* the tab's light counts it full (green); the cap beats an
+  energy shortage too; a `full_is_done` flag on the command group.

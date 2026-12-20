@@ -22,9 +22,9 @@ titanium, 1,000 science and 500 circuits (Matt, Dec 10; 324); no minimum ([rulin
 In a rebuild its progress carries across a timeline's runs. **Artificial Cognition** (258, Act 2's economic goal, offered while Earth Tech's Society R1
 is held, R1 since 289, R2 from 271: 25,000 credits, 1,000 titanium, 1,000 circuits, 2,000 science, about 2.5 Telescopes):
 its first completion completes 2.2, whose `introspect` flag opens the Cortex for good
-([cortex.md](cortex.md)); rebuilt each timeline for `insight_yield_mult` ×1.25. Blueprint Archive (draft: 2,000 credits and 300 science):
+([cortex.md](cortex.md)); rebuilt each timeline for `insight_yield_mult` ×1.25. Blueprint Archive (Matt, Dec 20; 417: 3,000 credits and 1,000 science):
 its `starting_research`
-reward has Basic and Advanced Blueprints bought from the start of every run of the timeline,
+reward has Basic and Advanced Blueprints and Propellant Synthesis (417) bought from the start of every run of the timeline,
 and its `research_discount` (0.8, category Blueprints) makes every Blueprints item bought in
 an earlier run cost 20% less while it counts as completed ([research.md](research.md)).
 The other costs are Matt's placeholders (130, 146, 283, 295; content holds them): Foundation
@@ -32,7 +32,9 @@ Grant gives 3 Solar Panels, 2 Regolith Excavators, 1 Smelter and 1 Launch Pad at
 start (Matt, Dec 18; 401: it gets the base started); the
 Universal Research Archive (Matt, Dec 16: 10,000 credits, 1,000 science and 1,000 circuits)
 keeps the timeline's research (`keep_research`) and takes 25% off research done before in
-the career, any timeline (`career_research_discount`, for the late-game boredom talents). **Energy** (300, Matt's,
+the career, any timeline (`career_research_discount`, for the late-game boredom talents).
+Lunar Cartography (Matt, Dec 20; 417): 2,000 credits, 2,000 regolith and 500 science. Market
+Cornering Analysis (Matt, Dec 20; 417): 5,000 credits and 200 circuits. **Energy** (300, Matt's,
 so making more power than you use is worth something): the Lunar Power Exchange 2,500 (with
 500 titanium), the Lunar Laser Uplink 5,000 and the Swarm Jammer 5,000 (no titanium or
 Helium-3), the Broadcast Tower 10,000 (no titanium), AEGIS 10,000. Funded at the caps, a
