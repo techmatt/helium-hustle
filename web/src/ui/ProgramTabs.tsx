@@ -1,5 +1,6 @@
-// The Programs view's tab bar, one tab a program (a dot while processors run it), and the
-// shown program's Restart button (377), shared by the Blocks and Text editors. A tab with a
+// The Programs view's tab bar, one tab a program (a dot while processors run it, and the
+// right column's ⚙N badge, 418), the shown program's Restart button (377) and its
+// processors control (418, the right column's), shared by the Blocks and Text editors. A tab with a
 // source Library program names it (402): "Program B (BasicStart)", "(BasicStart*)" with
 // unsaved edits (the engine's `unsaved`), a long name cut with "…" (CSS). A tab loaded by an
 // inline `load {...}` line reads "Program B (inline)" (410: the engine's `inline`).
@@ -8,6 +9,7 @@ import type { ProgramView } from '../engine';
 import { act, store } from '../store';
 import { slotLetter } from '../format';
 import { tip } from './helpText';
+import { ProcBadge, ProcControl } from './Processors';
 
 /** `at`: the program open; `testid`: each tab's test id prefix (its index appended; the
  * Restart button's is the prefix and `restart`); `title`: the other tabs' hover, if any;
@@ -51,6 +53,8 @@ export function ProgramTabs({ programs, at, testid, title, pick }: { programs: P
                 {q.unsaved ? '*)' : ')'}
               </>
             )}
+            {/* 418: the right column's badge, "● Program A (PhaseB) ⚙1"; none without processors. */}
+            <ProcBadge n={q.processors} />
           </button>
           );
         })}
@@ -67,6 +71,8 @@ export function ProgramTabs({ programs, at, testid, title, pick }: { programs: P
       >
         Restart
       </button>
+      {/* 418: the right column's control, changing the open tab's processors from here. */}
+      {store.view && <ProcControl v={store.view} program={at} testid="programs-proc" />}
     </>
   );
 }

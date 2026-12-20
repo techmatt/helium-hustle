@@ -2567,8 +2567,16 @@ div.effect-source {
   color: var(--muted);
   font-weight: 600;
 }
-.prog-tabs .prog-count {
+/* The ⚙N badge (Processors.tsx), the same on the Programs view's tabs (418). */
+.prog-tabs .prog-count,
+.te-tabs .prog-count {
   font-size: 13px;
+}
+/* 418: the open tab's processors control on the Programs view's tab row, on one line
+   beside Restart; the tabs take the squeeze (they wrap). */
+.te-bar > .prog-count-ctl {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 /* Yesterday's run, left of the number (Right.tsx). */
 .prog-light {

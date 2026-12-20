@@ -36,5 +36,10 @@ Split from [ui.md](ui.md) in 362 for room; the adversaries' rules are
   a while."; "Grid disruption: drains a share of your energy output every day."; "Drawn by
   Land owned past 60, once he has noticed you."; *Appeasement* reads "He can be placated by
   providing him <X> Insight a day.", its button "Match", and no "following the ask".
+- **Active adversaries first (Matt, Dec 20; 418).** The view lists the cards whose status
+  reads Active first (scouts here; ATLAS has noticed you this timeline; an Attention
+  adversary's count above 0), then the rest (Gathering, Away); each group keeps the standing
+  order: the swarm, ATLAS, then the others. The left column's tracker keeps its own order
+  (amendment #15873).
 - **No placeholder labels in Acts 1-2 (Matt, Dec 15; 374).** The swarm's card carries no
   PLACEHOLDER badge (nor do Earth Tech's node cards, [ui-views.md](ui-views.md)).

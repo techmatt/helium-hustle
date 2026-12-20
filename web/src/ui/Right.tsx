@@ -10,14 +10,12 @@ import { num, runDateText, slotLetter } from '../format';
 import { storageGet, storageSet } from '../save';
 import { ACTIVITY_HIDDEN_KEY as HIDDEN_KEY } from '../storageKeys';
 import {
-  act,
   eventItems,
   eventLines,
   markRead,
   replayEvent,
   replayProject,
   showSideQuest,
-  store,
   unreadIn,
   type EventSection,
   type Store,
@@ -29,6 +27,7 @@ import { Horizon } from './icons';
 import { openPrograms } from './views';
 import { editProgram } from './programStore';
 import { ProgramLines } from './ProgramLines';
+import { ProcBadge, ProcControl } from './Processors';
 import { typeName } from './spaceDraw';
 import { tip } from './helpText';
 
@@ -127,10 +126,6 @@ function Programs({
   const entries = p.entries;
   const perRedraw = daysPerWake(s.speed);
   const span = perRedraw > 1;
-  const procs = (by: number) => {
-    const now = store.view.programs[program]?.processors ?? 0;
-    act({ type: 'set_processors', program, processors: Math.max(0, now + by) });
-  };
   return (
     <div class="programs" data-testid="programs">
       <div class="prog-tabs" role="tablist">
@@ -155,38 +150,14 @@ function Programs({
               </span>
             )}
             {slotLetter(i)}
-            {q.processors > 0 && <span class="prog-count"> ⚙{q.processors}</span>}
+            <ProcBadge n={q.processors} />
           </button>
         ))}
       </div>
       <div class="prog-procs">
-        {/* 348 (Matt): −/+ sit with the count they change; Reset and Editor, the program's
-            own actions, stay on the right. */}
-        <span class="prog-count-ctl" data-testid="proc-count">
-          ⚙ {p.processors} assigned
-          {p.running < p.processors && <span class="neg" {...tip('Data Centers short of upkeep: the rest wait until it is paid')}>, {p.running} running</span>} (
-          {v.processors_free} free)
-          <button
-            type="button"
-            class="tiny"
-            data-testid="proc-minus"
-            {...tip('Take a processor off this program')}
-            disabled={p.processors === 0}
-            onClick={() => procs(-1)}
-          >
-            −
-          </button>
-          <button
-            type="button"
-            class="tiny"
-            data-testid="proc-plus"
-            {...tip('Put a free processor on this program')}
-            disabled={v.processors_free === 0}
-            onClick={() => procs(1)}
-          >
-            +
-          </button>
-        </span>
+        {/* 348 (Matt): −/+ sit with the count they change (Processors.tsx); Reset and Editor,
+            the program's own actions, stay on the right. */}
+        <ProcControl v={v} program={program} testid="proc" />
         <button type="button" class="tiny prog-reset" {...tip('Clear this program')} disabled={entries.length === 0} onClick={() => editProgram(program, () => [])}>
           Reset
         </button>

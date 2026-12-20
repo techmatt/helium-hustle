@@ -3,6 +3,7 @@
 // is building). The engine counts and draws (docs/rules/attention.md); this file only
 // words and lays out what the view sends.
 
+import { Fragment, type ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { AtlasAction, AtlasView, View } from '../engine';
 import { calendarDateText, mult, num, small } from '../format';
@@ -188,16 +189,19 @@ function SpeculatorPools({ v }: { v: View }) {
 }
 
 /** The Adversaries view: a card for each adversary seen in the career, kept (at 0) once
- * seen; nothing unseen is telegraphed (ui.md). */
+ * seen; nothing unseen is telegraphed (ui.md). 418: the cards whose status reads Active
+ * come first (scouts here, ATLAS has noticed you, an adversary's count above 0), then the
+ * rest; each group keeps the standing order (the swarm, ATLAS, then the engine's list). */
 export function Adversaries({ v }: { v: View }) {
-  const seen = v.adversaries.filter((a) => a.seen);
+  const cards: { key: string; active: boolean; card: ComponentChildren }[] = [];
+  if (v.swarm) cards.push({ key: 'swarm', active: v.swarm.scouts.length > 0, card: <SwarmCard v={v} /> });
+  if (v.atlas) cards.push({ key: 'atlas', active: v.atlas.noticed, card: <AtlasCard v={v} /> });
+  for (const a of v.adversaries) if (a.seen) cards.push({ key: a.id, active: a.count > 0, card: <Card v={v} a={a} /> });
   return (
     <div class="panel" data-panel="adversaries">
       <PanelHeader title="Adversaries" help="adversaries.intro" />
-      {v.swarm && <SwarmCard v={v} />}
-      {v.atlas && <AtlasCard v={v} />}
-      {seen.map((a) => (
-        <Card key={a.id} v={v} a={a} />
+      {[...cards.filter((c) => c.active), ...cards.filter((c) => !c.active)].map((c) => (
+        <Fragment key={c.key}>{c.card}</Fragment>
       ))}
     </div>
   );

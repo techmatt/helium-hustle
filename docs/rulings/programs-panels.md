@@ -105,3 +105,10 @@ gutter and instructions panel: [programs-editor.md](programs-editor.md).
   launch is that skip, the old command lines too.
   *Default (293):* `pick` on a row not reached yet is gray "skipped", counted in full and
   not named as trouble in the hover.
+- **Processors on the Programs view's tab row (Matt, Dec 20; 418).** Each Programs-view tab
+  ends with the right column's badge (the same ⚙N and styling, one component): "● Program A
+  (PhaseB) ⚙1"; a tab with no processors shows none, as on the right. The open tab's "N
+  assigned (M free) − +" control (the right column's, reused, its ", R running" note too) sits
+  on the tab row beside Restart and changes that tab's processors. Only the tab row changes:
+  program rows don't reflow; in a narrow bar the tabs wrap, Restart and the control stay on
+  one line (amendment #15873).
