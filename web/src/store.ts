@@ -73,7 +73,7 @@ import {
 } from './save';
 import { gameActions } from './gameActions';
 import { memoryDb, openIndexedDb, type SaveDb } from './savedb';
-import { CHEATS_KEY, CLAIM_KEY, FAST_CHEAT_KEY, HIDE_SEEN_POPUPS_KEY, LIBRARY_KEY, NOT_SETTINGS, STORAGE_PREFIX, TALENTS_KEY, refusedKey, skipKey } from './storageKeys';
+import { BREAK_ON_LOAD_KEY, CHEATS_KEY, CLAIM_KEY, FAST_CHEAT_KEY, HIDE_SEEN_POPUPS_KEY, LIBRARY_KEY, NOT_SETTINGS, STORAGE_PREFIX, TALENTS_KEY, refusedKey, skipKey } from './storageKeys';
 import {
   AUTOSAVE_MS,
   LIBRARIES_FORMAT,
@@ -145,6 +145,18 @@ export interface Fall {
   summary: EndSummary;
 }
 
+/** (416) A break on a program line (`Store.programBreak`): a failed `load` line (its `reason`)
+ * or a `break` line (`reason` null). */
+export interface ProgramBreak {
+  id: number;
+  program: number;
+  line: number;
+  reason: string | null;
+  entries: string;
+  /** App has opened Programs on it. */
+  opened: boolean;
+}
+
 export interface Store {
   view: View;
   speed: Speed;
@@ -172,6 +184,14 @@ export interface Store {
   storyPages: StoryPage[];
   /** "Hide popups for events you've already seen" (Settings' checkbox; per browser). */
   hideSeenPopups: boolean;
+  /** (416) Settings' "Break on load failure" (per browser; on by default). */
+  breakOnLoad: boolean;
+  /** (416) The line the game last broke on (a failed `load`, a `break`): Programs opens on
+   * its tab (`id` new: App opens it once, after a space battle if one holds the screen) and,
+   * while paused and the tab holds `entries` (its lines as the break found them, JSON),
+   * frames it as the current line, a load's `reason` beside it. Cleared when the game plays
+   * on once Programs has opened on it. */
+  programBreak: ProgramBreak | null;
   /** Settings' skip switches (`DEV_SKIPS`; per browser). */
   skips: Record<DevSkip, boolean>;
   cheatsEnabled: boolean;
@@ -255,6 +275,8 @@ export const store: Store = {
   fresh: new Set(),
   storyPages: [],
   hideSeenPopups: storageGet(HIDE_SEEN_POPUPS_KEY) !== '0',
+  breakOnLoad: storageGet(BREAK_ON_LOAD_KEY) !== '0',
+  programBreak: null,
   skips: Object.fromEntries(DEV_SKIPS.map((k) => [k.id, (storageGet(skipKey(k.id)) ?? (k.on ? '1' : '0')) === '1'])) as Record<DevSkip, boolean>,
   // On unless switched off (Matt, 289: on by default for now).
   cheatsEnabled: storageGet(CHEATS_KEY) !== '0',
@@ -530,6 +552,13 @@ export function setHideSeenPopups(on: boolean): void {
   emit();
 }
 
+/** (416) Settings' "Break on load failure" (remembered per browser). */
+export function setBreakOnLoad(on: boolean): void {
+  store.breakOnLoad = on;
+  storageSet(BREAK_ON_LOAD_KEY, on ? '1' : '0');
+  emit();
+}
+
 /** Settings' skip switches (remembered per browser). */
 export function setDevSkip(id: DevSkip, on: boolean): void {
   store.skips = { ...store.skips, [id]: on };
@@ -652,6 +681,11 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
   const lastRunBefore = store.view ? JSON.stringify(store.view.last_run ?? null) : undefined;
   const wavesBefore = store.view ? (store.view.swarm?.battle.fights.length ?? 0) : undefined;
   const flightsBefore = store.view ? (store.view.swarm?.waves ?? 0) : undefined;
+  // 416: a game loaded or begun breaks afresh.
+  if (reset) {
+    broken.clear();
+    store.programBreak = null;
+  }
   let v = engine.view(game.state);
   // Cheats on (Matt, 293 ruling 6): every programming unlock owned, free, from day 1 and in
   // a save already played. Applied as it is (a story modal may hold `act`); no accelerator.
@@ -994,6 +1028,10 @@ function runTicks(ticks: number, toQuest = true): void {
   let lines: LinesRun | null = null;
   // 359: the speed a `set speed` line asked for (0: pause), taken once the days stop.
   let asked: number | undefined;
+  // 416: a `break` line, and a failed `load` line (Settings' switch), break the game: the
+  // clock's wakes only, never a jump or the autopilot (the autoplayer's play still breaks).
+  const watching = toQuest && !stoodDown;
+  let broke: { at: [number, number]; reason: string | null } | null = null;
   while (ticks > 0) {
     // The autoplayer's look falls due before the next tick: it acts, then the days go on
     // (a retirement it chose stops them: the summary holds the clock).
@@ -1014,7 +1052,7 @@ function runTicks(ticks: number, toQuest = true): void {
     }
     const n = Math.min(ticks, MAX_CHUNK, autoplayLeft() ?? MAX_CHUNK);
     const pre = game.state;
-    const r = advance(pre, n);
+    const r = advance(pre, n, watching && !pilotRunning() ? breakWatch() : '');
     game.state = r.state;
     if (r.record) logRecord(r.record);
     // A forced retirement wakes the autoplayer at the new run's first look.
@@ -1025,6 +1063,19 @@ function runTicks(ticks: number, toQuest = true): void {
     // would have stopped there): its last day's state, again, for the summary's backdrop.
     // A fall restarts at run 1: run 1 retired into it changes no run number (234).
     if (r.stopped && (head().career.run_number !== run || fell())) endedState = r.ran > 1 ? engine.advanceRun(pre, r.ran - 1).state : pre;
+    // 416: a failed `load` line not broken on yet, or a `break` passed: the days stop on its
+    // day, paused (on a day that also stops them for a quest or a wave too). A load failure
+    // wins a day with both: it breaks once, a `break` every time.
+    const failed = r.load_failed;
+    if (failed) {
+      broke = { at: [failed.program, failed.line], reason: failed.why ?? "it couldn't run" };
+      noteBroken(r.state, broke.at);
+      break;
+    }
+    if (r.break_at) {
+      broke = { at: r.break_at, reason: null };
+      break;
+    }
     // A big beat's moment (any scene trigger's, 234) stops a jump too: its
     // slides show on its day, the jump's other days not played.
     if (r.stopped && (toQuest || head().career.run_number !== run || fell() || waved() || r.beat)) break;
@@ -1040,8 +1091,80 @@ function runTicks(ticks: number, toQuest = true): void {
   if (performance.now() - lastSave > SAVE_EVERY_MS) save();
   ranLines = lines;
   // Before the refresh: a story drop to 1x on the same day (355) still wins.
-  if (asked !== undefined) programSpeed(asked);
+  if (asked !== undefined && !broke) programSpeed(asked);
   refresh();
+  if (broke) breakAt(broke.at, broke.reason);
+}
+
+// ---- 416: breaks: a `break` line, a failed `load` line ----------------------------------
+
+/** The `load` lines broken on (`program:line`), each with the run and its tab's lines then:
+ * it breaks again only once its tab's lines or the run differ (or a game loads). */
+const broken = new Map<string, string>();
+let breaks = 0;
+
+/** A run and its tab `program`'s lines, as `broken` keeps them: the run number and falls,
+ * then the lines as JSON (the state's and the view's `entries` serialize alike). */
+function brokenKey(run: number, ended: number, entries: unknown): string {
+  return `${run}:${ended}|${JSON.stringify(entries ?? null)}`;
+}
+
+type ProgramsHead = StateHead & { run: { programs: { entries: unknown }[] } };
+
+function noteBroken(state: string, [program, line]: [number, number]): void {
+  const g = JSON.parse(state) as ProgramsHead;
+  broken.set(`${program}:${line}`, brokenKey(g.career.run_number, g.saga?.ended ?? 0, g.run.programs[program]?.entries));
+}
+
+/** `advance_run`'s watch: every `break` line, and with Settings' switch on the failed `load`
+ * lines but those broken on that still stand as they were (a changed tab or a new run
+ * forgets its line). */
+function breakWatch(): string {
+  return JSON.stringify({ loads: store.breakOnLoad ? loadsBroken() : null });
+}
+
+/** The lines broken on that still stand, read off the view (the wake's start: a tab a `load`
+ * changes mid-wake is caught at the next one), so no wake parses the whole state. */
+function loadsBroken(): [number, number][] {
+  if (broken.size === 0) return [];
+  const v = store.view;
+  const still: [number, number][] = [];
+  for (const [k, was] of [...broken]) {
+    const [program, line] = k.split(':').map(Number);
+    if (brokenKey(v.run, v.saga.ended, v.programs[program]?.entries) === was) still.push([program, line]);
+    else broken.delete(k);
+  }
+  return still;
+}
+
+/** Breaks on line `line` of tab `program`: a `break` passed (`reason` null), or a `load`
+ * line just failed (why). Pauses (as the space key does, but no player speed change: a Text
+ * draft is not applied, and the hands-off marker never hears of it) and asks App to open
+ * Programs on it, with the notice. A modal the day opened keeps the game paused when it
+ * closes. */
+function breakAt([program, line]: [number, number], reason: string | null): void {
+  // The wake in progress has run its days: none more are owed at the old speed.
+  clock.forgetTimeAway();
+  setSpeed(0);
+  if (held()) {
+    speedBeforeStory = 0;
+    speedBeforeHold = 0;
+  }
+  const p = store.view.programs[program];
+  store.programBreak = { id: ++breaks, program, line, reason, entries: JSON.stringify(p?.entries ?? []), opened: false };
+  playlog.log('program_break', { program, line, reason });
+  setNotice(reason === null ? 'Paused: break' : `Paused: load failed — ${reason.replace(/\.$/, '')}.`);
+  emit();
+}
+
+/** (416) The break's line in tab `program` as the view now holds it: the row Programs frames,
+ * or null (no break, another tab, playing on, or its lines changed since). */
+export function breakLine(s: Store, program: number): { line: number; reason: string | null } | null {
+  const b = s.programBreak;
+  if (!b || b.program !== program || s.speed !== 0) return null;
+  const p = s.view.programs[program];
+  if (!p || JSON.stringify(p.entries) !== b.entries) return null;
+  return { line: b.line, reason: b.reason };
 }
 
 /** (359) A program's `set speed` line: the clock takes its speed from the day it ran
@@ -1390,6 +1513,8 @@ export function setSpeed(want: Speed): void {
   if (s !== store.speed) playlog.log('speed', { from: store.speed, speed: s });
   store.speed = s;
   if (s !== 0) resumeSpeed = s;
+  // 416: playing on ends a break (one still waiting on a space battle opens after it).
+  if (s !== 0 && store.programBreak?.opened) store.programBreak = null;
   speedBeforeHold = s;
   save();
   emit();

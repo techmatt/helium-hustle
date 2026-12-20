@@ -1,5 +1,5 @@
 // The Menu's Settings tab (396; Options before it, 372, Matt: only what he asked for or needs
-// for play): the settings (theme, seen popups, Skip intro), Cheats (the switch; with it on,
+// for play): the settings (theme, seen popups, 416's break on load failure, Skip intro), Cheats (the switch; with it on,
 // Set current quest, All speeds, Play scene and the autoplayer's Player and Ideology), the
 // saves set aside when there are any (401: for every player) and Wipe everything, behind a
 // confirmation. A new career and the saved starts (Start from,
@@ -24,6 +24,7 @@ import {
   setCheatsEnabled,
   setFastCheat,
   setHideSeenPopups,
+  setBreakOnLoad,
   setDevSkip,
   DEV_SKIPS,
   act,
@@ -43,6 +44,8 @@ import { DEV } from '../dev';
 
 const CHEATS_TIP =
   'Cheats: a cheat marks the game as cheated permanently. While on, Earth Tech and Ideologies show what is hidden (that marks nothing).';
+const BREAK_TIP =
+  "When a program's load line fails, pause the game and open Programs on that line.";
 const FAST_TIP = '50x and 200x without Accelerated Scheduling (a display switch, nothing in the replay).';
 
 export function Settings({ s }: { s: Store }) {
@@ -60,6 +63,17 @@ export function Settings({ s }: { s: Store }) {
               onChange={(ev) => setHideSeenPopups((ev.target as HTMLInputElement).checked)}
             />{' '}
             Hide popups for events you've already seen
+          </label>
+        </p>
+        <p>
+          <label {...tip(BREAK_TIP)}>
+            <input
+              type="checkbox"
+              data-testid="break-on-load"
+              checked={s.breakOnLoad}
+              onChange={(ev) => setBreakOnLoad((ev.target as HTMLInputElement).checked)}
+            />{' '}
+            Break on load failure
           </label>
         </p>
         {DEV_SKIPS.map((k) => (

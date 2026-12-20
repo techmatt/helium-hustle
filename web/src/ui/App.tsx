@@ -158,6 +158,17 @@ export function App() {
   useEffect(() => {
     if (spaceBattle && takeoverId !== spaceTakeover.id) setTakeoverRaw(spaceTakeover.id);
   }, [spaceBattle, takeoverId]);
+  // 416: a break (a `break` line, a failed `load`) opens Programs on its tab, once; a space
+  // battle holding the screen opens it when the battle ends.
+  const breakOpened = useRef(0);
+  useEffect(() => {
+    const b = live.programBreak;
+    if (!b || b.id === breakOpened.current || spaceBattle) return;
+    breakOpened.current = b.id;
+    b.opened = true;
+    pickProgram(b.program);
+    setTakeoverId(programs.id);
+  }, [live.programBreak, spaceBattle]);
   // The notice: over the middle column, or over a takeover while one hides that column
   // (a failed save mustn't wait for it to close).
   const banners = (

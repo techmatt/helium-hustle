@@ -134,20 +134,50 @@ pub fn advance(state_json: &str, ticks: u32) -> Result<String, JsValue> {
 /// (forced), changed the active quest, ended the timeline or fought an arrival wave
 /// (232), so the client can show the retirement, the story modal or the battle before
 /// playing on; and after a tick on which a `set speed` line ran (359: `speed`, 0 for
-/// `pause`), so the client's clock takes the new speed from that day. Returns `{"state": <the new state's
+/// `pause`), so the client's clock takes the new speed from that day; and, with `watch` set
+/// (416: `""` watches nothing, else a [`Watch`] as JSON), after a tick on which a pointer
+/// passed a `break` line (`break_at`, the first) or, with `loads`, a `load` line failed
+/// (`load_failed`: the first not among the `[program, line]` pairs already broken on, with
+/// why), both also kept on a tick that stopped it for another reason.
+/// Returns `{"state": <the new state's
 /// JSON, as a string>, "lines": <the program lines run over the ticks,
 /// hh_core::view::LinesRun>, "stopped": <it stopped early>, "ran": <the ticks
 /// run>}`: a client
 /// drawing once per several days colors each line by the whole span, not by
 /// its last day. The ticks run are the state's `tick` minus the old one.
 #[wasm_bindgen]
-pub fn advance_run(state_json: &str, ticks: u32) -> Result<String, JsValue> {
-    advance_run_with(state_json, ticks, None)
+pub fn advance_run(state_json: &str, ticks: u32, watch: &str) -> Result<String, JsValue> {
+    advance_run_with(state_json, ticks, watch, None)
+}
+
+/// (416) What a page's [`advance_run`] stops for besides its usual stops: every `break` line
+/// passed, and with `loads` (Settings' break on load failure) a failed `load` line not among
+/// those pairs (`[program, line]`, the lines broken on already).
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Watch {
+    loads: Option<Vec<(u32, u32)>>,
+}
+
+/// (416) A watched `load` line that failed: where, and why (`programs::load_failed_why`).
+#[derive(Serialize)]
+struct LoadFailed {
+    program: u32,
+    line: u32,
+    why: Option<String>,
 }
 
 /// [`advance_run`], with a [`Recorder`] watching each tick: its new record lines come
 /// back as `record` (a JSON array of `hh_sim::playrecord::Line`).
-fn advance_run_with(state_json: &str, ticks: u32, mut rec: Option<&mut Recorder>) -> Result<String, JsValue> {
+fn advance_run_with(
+    state_json: &str,
+    ticks: u32,
+    watch: &str,
+    mut rec: Option<&mut Recorder>,
+) -> Result<String, JsValue> {
+    let watch: Option<Watch> =
+        if watch.is_empty() { None } else { Some(serde_json::from_str(watch).map_err(|e| err(e.to_string()))?) };
+    let loads = watch.as_ref().and_then(|w| w.loads.as_ref());
     let (r, mut g) = load(state_json)?;
     let run = g.career.run_number;
     let quest = active_quest_id(&g);
@@ -163,6 +193,8 @@ fn advance_run_with(state_json: &str, ticks: u32, mut rec: Option<&mut Recorder>
     let mut stopped = false;
     let mut beat = false;
     let mut speed = None;
+    let mut load_failed = None;
+    let mut break_at = None;
     let mut ran = 0u32;
     let mut record = Vec::new();
     for _ in 0..ticks {
@@ -175,6 +207,21 @@ fn advance_run_with(state_json: &str, ticks: u32, mut rec: Option<&mut Recorder>
         if let Some(rec) = rec.as_deref_mut() {
             record.extend(rec.rec.observe(&rec.ms, &r, &g, true));
         }
+        // 416: a `break` passed or a watched `load` failed this tick, kept even when the tick
+        // stops the chunk for another reason (a quest change, a wave).
+        if watch.is_some() {
+            break_at = g.run.today.breaks.0.first().copied();
+        }
+        if let Some(skip) = loads {
+            load_failed = hh_core::modules::programs::loads_failed_today(&g)
+                .into_iter()
+                .find(|l| !skip.contains(l))
+                .map(|(program, line)| LoadFailed {
+                    program,
+                    line,
+                    why: hh_core::modules::programs::load_failed_why(&r, &g, program, line),
+                });
+        }
         beat = beats_met(&r, &g) != beats;
         if beat
             || g.career.run_number != run
@@ -186,7 +233,7 @@ fn advance_run_with(state_json: &str, ticks: u32, mut rec: Option<&mut Recorder>
             break;
         }
         speed = hh_core::modules::programs::speed_asked(&g);
-        if speed.is_some() {
+        if speed.is_some() || load_failed.is_some() || break_at.is_some() {
             break;
         }
     }
@@ -204,10 +251,18 @@ fn advance_run_with(state_json: &str, ticks: u32, mut rec: Option<&mut Recorder>
         /// `pause`); the chunk stopped there.
         #[serde(skip_serializing_if = "Option::is_none")]
         speed: Option<u32>,
+        /// (416) A watched `load` line that failed on the last tick run, and why; the chunk
+        /// stopped there.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        load_failed: Option<LoadFailed>,
+        /// (416) With a watch, the first `break` line a pointer passed on the last tick run,
+        /// `[program, line]`; the chunk stopped there.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        break_at: Option<(u32, u32)>,
         #[serde(skip_serializing_if = "Vec::is_empty")]
         record: Vec<hh_sim::playrecord::Line>,
     }
-    Ok(to_json(&Advanced { state: hand_out(g), lines, stopped, beat, ran, speed, record }))
+    Ok(to_json(&Advanced { state: hand_out(g), lines, stopped, beat, ran, speed, load_failed, break_at, record }))
 }
 
 /// The play record a career's log keeps as it plays (`hh_sim::playrecord`; Matt,
@@ -255,8 +310,8 @@ impl Recorder {
     }
 
     /// [`advance_run`], recorded tick by tick.
-    pub fn advance_run(&mut self, state_json: &str, ticks: u32) -> Result<String, JsValue> {
-        advance_run_with(state_json, ticks, Some(self))
+    pub fn advance_run(&mut self, state_json: &str, ticks: u32, watch: &str) -> Result<String, JsValue> {
+        advance_run_with(state_json, ticks, watch, Some(self))
     }
 }
 
@@ -628,7 +683,7 @@ mod tests {
     #[test]
     fn cached_calls_match_uncached_ones() {
         let s = new_game(BASELINE, "1", "everything").unwrap();
-        let a = advance_run(&s, 20).unwrap();
+        let a = advance_run(&s, 20, "").unwrap();
         let a: serde_json::Value = serde_json::from_str(&a).unwrap();
         let next = a["state"].as_str().unwrap().to_string();
         let ran = a["ran"].as_u64().unwrap();

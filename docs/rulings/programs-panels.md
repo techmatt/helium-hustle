@@ -67,6 +67,26 @@ gutter and instructions panel: [programs-editor.md](programs-editor.md).
   pass ran some runs and not others; a step the tab light counts neither full nor failed (an
   output past its cap, no pad ready, a `load` held back) is amber "skipped"; a `pick` or
   `fund` waiting is success; a locked line passed over is red "failed: locked (...)".
+- **Breaks (Matt, Dec 20; 416).** *Break on load failure:* a global setting in Menu →
+  Settings, on by default, kept with the other settings. A `load "<program>" into <tab>`,
+  `load {lines} into <tab>` or `load talents` line whose result is failed (red, 413) triggers
+  it; amber skips (a load held back by unsaved edits) never do, nor does any other verb's
+  failure. Once per line: after a break the same line doesn't break again until that line or
+  its program changes, or the run restarts. *`break` (amendment #15805):* a Control Flow line,
+  text `break`; free like a note (no step, so it never shifts timing); fires every time it is
+  reached, whatever the setting. *Either break:* pauses the game (as Space would); opens
+  Programs on the tab holding the line, scrolled to it, the line highlighted as the current
+  line, a load's failure reason beside it; a notice at the top, "Paused: load failed —
+  <reason>." or "Paused: break", no link to Settings. Never in sims or headless runs; still
+  with Autoplay on. During a space battle (Space locks its view) it pauses at once and opens
+  Programs when the battle ends. Neither touches the hands-off marker. *Defaults (416):* the
+  page pauses at the end of the day the line failed or was passed (the engine plays whole
+  days); a jump or the autopilot never breaks; the once-per-line memory is the page's, so a
+  reload, a loaded save or a new career breaks afresh; the highlight lasts while paused on
+  it and the tab's lines are unchanged; a break opens Programs in the mode last used (Text
+  frames the line too); the pause is no player speed change, so a Text draft is not applied
+  (391). A `break` firing never counts against the fixed program challenge; adding or
+  removing one after day 0 is still a program edit that ends it, no exemption (Matt, Dec 20).
 - **Program tabs at a glance (Matt, 2026-11-26; from programs-editor.md, 402).** Each of the right column's program tabs
   shows its processor count beside its number (`1 ⚙2`); a tab with none shows just its
   number, dimmed. A tab with processors has a status light left of the number, judged on

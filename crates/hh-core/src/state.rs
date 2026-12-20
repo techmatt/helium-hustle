@@ -255,6 +255,14 @@ pub struct Today {
     /// What each program line did the last time a processor ran it today:
     /// program -> line -> outcome.
     pub lines: BTreeMap<u32, BTreeMap<u32, LineOutcome>>,
+    /// (416) The `break` lines a pointer passed today (`LinesPassed`): display only, never
+    /// saved, equal to any other, so play, saves and fingerprints never see it.
+    #[serde(skip)]
+    pub breaks: LinesPassed,
+    /// (416) The locked `load` lines a pointer passed today (a locked line has no outcome in
+    /// `lines`; its 413 result is failed), as `breaks`: display only, never saved.
+    #[serde(skip)]
+    pub locked_loads: LinesPassed,
     /// Display only (a program tab's light): per program, the steps its
     /// processors took today and how they went.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]

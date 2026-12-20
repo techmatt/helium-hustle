@@ -222,6 +222,7 @@ pub fn op_text(op: &Op) -> String {
         Op::BuyLand { up_to: None } => "buy land".to_string(),
         Op::BuyLand { up_to: Some(n) } => format!("buy land up to {n}"),
         Op::Else {} => "else".to_string(),
+        Op::Break {} => "break".to_string(),
         Op::If { when } => format!("if {}", condition_text(when)),
         Op::While { when } => format!("while {}", condition_text(when)),
         Op::UntilDone {} => "until done:".to_string(),
@@ -1070,6 +1071,13 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             1 => Ok(Op::Else {}),
             _ if w[1] == "if" => Err("no else if: indent the if under the else".to_string()),
             _ => Err("else stands alone: its lines go indented under it".to_string()),
+        };
+    }
+    // 416: `break` stands alone.
+    if w.first() == Some(&"break") {
+        return match w.len() {
+            1 => Ok(Op::Break {}),
+            _ => Err("break stands alone".to_string()),
         };
     }
     // 374: `until done:` (the colon optional).

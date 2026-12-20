@@ -208,6 +208,13 @@ function cardBody(v: View, card: string) {
         <p>{panelText('programs.until_done_help')}</p>
       </TextCard>
     );
+  } else if (kind === 'help' && id === 'break') {
+    // 416: `break`'s help, from content/panels.json.
+    return (
+      <TextCard title="Break">
+        <p>{panelText('programs.break_help')}</p>
+      </TextCard>
+    );
   } else if (kind === 'help' && id === 'load_inline') {
     // 410: inline code in `load`, from content/panels.json.
     return (

@@ -67,15 +67,15 @@ export function freeQuietly(o: { free(): void } | null | undefined): void {
 
 /** `advance_run`, through the recorder when there is one. A recorder that throws is
  * turned off (the record ends there) and the days play on without it. */
-export function advance(state: string, n: number): Advanced {
+export function advance(state: string, n: number, watch = ''): Advanced {
   if (recorder) {
     try {
-      return JSON.parse(recorder.advance_run(state, n)) as Advanced;
+      return JSON.parse(recorder.advance_run(state, n, watch)) as Advanced;
     } catch (e) {
       dropRecorder(e);
     }
   }
-  return engine.advanceRun(state, n);
+  return engine.advanceRun(state, n, watch);
 }
 
 /** Records the state in hand (after actions). */

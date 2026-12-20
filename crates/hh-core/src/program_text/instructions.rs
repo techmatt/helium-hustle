@@ -416,6 +416,8 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     if let Some(indent) = else_indent(r, g, text, cursor) {
         flow.push(plain(Op::Else {}, None).map(|i| Instruction { text: format!("{indent}else"), ..i }));
     }
+    // 416: `break`, a pause where the pointer passes.
+    flow.push(plain(Op::Break {}, Some("help:break".to_string())));
     flow.push(plain(Op::Note { text: String::new() }, None));
     group("Control flow", flow);
     groups

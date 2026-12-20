@@ -95,6 +95,16 @@ function BlockEditor({ s, program, setProgram, bar, panel }: { s: Store; program
   // the line. Only with focus on the page or the lines (a clicked row leaves it there): a
   // typing field, and a control elsewhere reached by keyboard, keep their Tab.
   const keys = useRef({ at: 0, selected: -1 });
+  // 416: a break's framed line scrolled into view, once per break.
+  const brkShown = useRef(0);
+  useEffect(() => {
+    const id = s.programBreak?.id ?? 0;
+    if (!id || brkShown.current === id) return;
+    const row = document.querySelector('.block-lines [data-load-break]');
+    if (!row) return;
+    brkShown.current = id;
+    row.scrollIntoView({ block: 'center' });
+  });
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
       if (ev.key !== 'Tab' || ev.ctrlKey || ev.altKey || ev.metaKey || ev.defaultPrevented) return;

@@ -1001,8 +1001,18 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
         // An `else` reached here comes from its `if`'s body (a false `if`
         // jumps into its body): it passes over its own body.
         let is_else_line = matches!(op, Op::Else {});
-        let lock = if op.is_text() || is_else_line { None } else { locked(r, g, &g.run.programs[i].entries[line]) };
-        if op.is_text() || is_else_line || lock.is_some() {
+        // 416: a `break` is free; its passing is noted for the page.
+        let is_break = matches!(op, Op::Break {});
+        if is_break {
+            g.run.today.breaks.0.push((i as u32, line as u32));
+        }
+        let free = op.is_text() || is_else_line || is_break;
+        let lock = if free { None } else { locked(r, g, &g.run.programs[i].entries[line]) };
+        // 416: a locked `load` line passed is a failed load for the page.
+        if lock.is_some() && super::is_load_line(&g.run.programs[i].entries[line]) {
+            g.run.today.locked_loads.0.push((i as u32, line as u32));
+        }
+        if free || lock.is_some() {
             // (413) A locked line fails this pass (a block's body is jumped, no result).
             if let (Some(why), false) = (lock, block) {
                 let result = LineResult {
@@ -1042,7 +1052,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
         };
         // (outcome, where the pointer goes)
         let (outcome, to) = match &op {
-            Op::Note { .. } | Op::Unparsed { .. } | Op::Else {} => unreachable!("passed over above"),
+            Op::Note { .. } | Op::Unparsed { .. } | Op::Else {} | Op::Break {} => unreachable!("passed over above"),
             Op::If { when } => {
                 if holds(r, g, when) {
                     (LineOutcome::True, next)

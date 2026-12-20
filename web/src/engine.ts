@@ -342,6 +342,7 @@ export type Op =
   | { op: 'until_done' }
   | { op: 'act'; verb: Verb; target?: string | null; tab?: number | null; amount?: Amount | null }
   /** A `#` comment line from the text editor (text without the `#`): free, never runs. */
+  | { op: 'break' }
   | { op: 'note'; text: string }
   /** A text-editor line that doesn't parse, kept as typed until fixed: free, never runs. */
   | { op: 'unparsed'; text: string }
@@ -370,6 +371,8 @@ export interface ResultView {
   short: ShortView | null;
   /** A locked line passed over: why. */
   locked: string | null;
+  /** (416) A failed `load` line (not locked): why it fails now. */
+  why?: string;
   /** A repeated command line: its runs this pass that ran, of those done and of its count. */
   ran: number | null;
   done: number | null;
@@ -1620,6 +1623,10 @@ export interface Advanced {
   ran: number;
   /** (359) A `set speed` line ran on the last tick (0: `pause`): the chunk stopped there. */
   speed?: number;
+  /** (416) A watched `load` line failed on the last tick, and why: the chunk stopped there. */
+  load_failed?: { program: number; line: number; why: string | null };
+  /** (416) A `break` line a pointer passed on the last tick (watched): the chunk stopped there. */
+  break_at?: [number, number];
   record?: RecordLine[];
 }
 
@@ -1649,8 +1656,10 @@ export const engine = {
   rebaseConfig: (state: string, config: string): string => wasm.rebase_config(state, config),
   /** Plays up to `ticks` days, stopping after a tick that retired the run, changed the
    * active quest, ended the timeline, fought a wave or brought a big beat (`beat`); also returns the program lines run over those ticks. `stopped`: it
-   * stopped early; `ran`: the ticks it ran. */
-  advanceRun: (state: string, ticks: number): Advanced => JSON.parse(wasm.advance_run(state, ticks)),
+   * stopped early; `ran`: the ticks it ran. `watch` (416): `''` watches nothing, else
+   * `{"loads": null | [[program, line], ...]}`: a `break` line passed stops it (`break_at`),
+   * and with `loads` a failed `load` line not among those pairs (`load_failed`). */
+  advanceRun: (state: string, ticks: number, watch = ''): Advanced => JSON.parse(wasm.advance_run(state, ticks, watch)),
   /** The play record a career's log keeps as it plays (`hh_sim::playrecord`): feed it
    * every state reached (its `advance_run` records each tick), log the lines it returns.
    * `resumed`: the career began before it. Free it when done. */

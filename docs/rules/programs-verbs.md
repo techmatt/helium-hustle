@@ -45,6 +45,15 @@ can't act fails.
 | `pick <option>` (`pick`; a "Pick one" part; Bootstrap) | Picks it, as EarthTechPick. Its row not reached: outcome `skipped`, nothing done (counted in full for the tab's status light, not named as trouble in its hover). Row already picked, either part: done. |
 | `send science <N>%` (`send_science`; amount N only; Bootstrap) | Sets the Earth Tech funnel to N%: a multiple of `funnel_step`, 0 to 100. Done when it already is N; fails with no timeline. |
 
+**Load failures** (416). A `load <saved program> into`, `load {...} into` or `load talents`
+line that fails (outcome `failed`, or locked and passed over: its result red, 413) is listed
+for the day it failed (`programs::loads_failed_today`; a locked one passed over is noted in
+`Today.locked_loads`, display only, never saved), with why (`load_failed_why`: its lock, or
+`programs::load_failure`: no saved program or talent setup of that name, lines the tab
+refuses, the Cortex not open; the view's result carries the latter as `why`). A load held back
+by unsaved edits is done, never failed. Display only: the page's break on load failure reads
+them (wasm `advance_run`'s `load_failed`; [docs/rulings/programs-panels.md](../rulings/programs-panels.md), *Breaks*).
+
 **Bootstrap's lines.** `focus`, `pick` and `send science` (and the readings Run
 number and Timeline, and any `%` on a reading: [programs-readings.md](programs-readings.md))
 need the career flag `bootstrap` (`programs::bootstrap_open`; the readings and `%` sit in an `if`, which needs program

@@ -61,6 +61,9 @@ const FALSE_TITLE = "False on the last day: it took its step; its block's lines 
 /** An `else` line's gutter title: it never runs, like a note. */
 export const ELSE_TITLE = 'Else: free; its if decides which body runs';
 
+/** (416) A `break` line's gutter title: free, like a note. */
+export const BREAK_TITLE = 'Break: free; the game pauses when a program reaches it';
+
 export const DOT_TITLE: Record<Dot, string> = {
   green: 'Ran on the last day',
   gray: "Skipped on the last day: its block's condition didn't let it run",
@@ -124,6 +127,7 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   if (locked !== null) return flaggedStatus('amber', locked);
   // An `else` line never runs (its `if` decides): free, like a note.
   if (e.op === 'else') return noteStatus(ELSE_TITLE);
+  if (e.op === 'break') return noteStatus(BREAK_TITLE);
   const span = daysPerWake(s.speed) > 1;
   const outcomes = span ? (s.lines?.lines[program] ?? []) : p.outcomes;
   const outcome = outcomes[j] ?? null;

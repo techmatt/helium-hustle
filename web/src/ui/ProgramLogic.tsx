@@ -237,6 +237,8 @@ export function lineText(v: View, e: Entry): string {
       return 'Until done';
     case 'else':
       return 'Else';
+    case 'break':
+      return 'Break';
     case 'act':
       return actText(v, e);
     case 'note':
@@ -691,6 +693,13 @@ export function LogicBody({ v, e, now, set, owned: showOwned = true }: { v: View
       return (
         <span class="line-logic">
           <b>Else</b>
+        </span>
+      );
+    case 'break':
+      // 416: free; the page pauses where a pointer passes it.
+      return (
+        <span class="line-logic" data-break>
+          <b>Break</b>
         </span>
       );
     case 'until_done':

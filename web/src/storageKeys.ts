@@ -42,6 +42,8 @@ export const CHEATS_KEY = 'hh.cheats';
 export const FAST_CHEAT_KEY = 'hh.cheats.fast';
 /** Settings' "Hide popups for events you've already seen" ('0': off; on by default). */
 export const HIDE_SEEN_POPUPS_KEY = 'hh-hide-seen-popups';
+/** (416) Settings' "Break on load failure" ('0': off; on by default). */
+export const BREAK_ON_LOAD_KEY = 'hh-break-on-load';
 /** A Settings skip switch (store.ts `DEV_SKIPS`): `hh-skip-<id>`. */
 export const skipKey = (id: string) => `hh-skip-${id}`;
 /** The debug autoplayer's choices (autoplay.ts). */

@@ -222,6 +222,7 @@ impl Entry {
             Op::BuyLand { up_to: Some(n) } => format!("buy land up to {n}"),
             Op::If { when } => format!("if {}", when.describe()),
             Op::Else {} => "else".to_string(),
+            Op::Break {} => "break".to_string(),
             Op::While { when } => format!("while {}", when.describe()),
             Op::UntilDone {} => "until done".to_string(),
             Op::Act { verb, target, tab, amount } => {
@@ -381,6 +382,10 @@ pub enum Op {
         var: String,
         value: SetValue,
     },
+    /// (416) `break`: free, as a note is (no step, no outcome); the pointer passing it is
+    /// noted (`Today.breaks`) and the page pauses there. Nothing else: play is as without
+    /// it. A struct variant, so a stray key is refused.
+    Break {},
     /// Free, never runs: a `#` comment kept with the program (the text
     /// editor's, `program_text`), without its `#`.
     Note { text: String },
@@ -760,6 +765,21 @@ impl LineResults {
         self.lines[line] = Some(result);
     }
 }
+
+/// (416) Program lines a pointer passed today, (program, line), in the order passed (a line
+/// passed again, again): `Today.breaks` and `Today.locked_loads`, which the page breaks on
+/// (wasm `advance_run`). Display only, as [`LineResults`]: never saved (`Today`'s
+/// `serde(skip)`) and equal to any other.
+#[derive(Debug, Clone, Default)]
+pub struct LinesPassed(pub Vec<(u32, u32)>);
+
+impl PartialEq for LinesPassed {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
+impl Eq for LinesPassed {}
 
 /// (395) A tab's lines against what was last loaded into it or saved from it.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

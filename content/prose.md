@@ -3277,6 +3277,10 @@ Write, save and reuse longer programs.
 
 Runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once N are owned, a fund line once its project is complete, any other line once it runs. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix.
 
+### `panels:programs.break_help.text` f24cce2e
+
+Pauses the game when a program reaches this line and opens Programs on it. It costs no step, so the program runs as it would without it; resume and it carries on past. It pauses every time it is reached.
+
 ### `panels:programs.load_inline_help.text` 20f0fbdd
 
 Loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands and verbs only, no if, while or until done. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is.

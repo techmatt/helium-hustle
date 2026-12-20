@@ -35,6 +35,7 @@ to do or not:
 | `while <condition>` | `while` (`when`) | Its step when the pointer reaches it; it never fails (311). False: the pointer jumps past its whole body. True: into its body, which loops ([programs-blocks.md](programs-blocks.md), *Loops*). An empty body is a wait: while true the pointer stays on the `while`, a step each. |
 | `until done:` | `until_done` | (374) Its step when the pointer reaches it, a fresh pass; it never fails. Into its body, which runs in passes ([programs-blocks.md](programs-blocks.md), *Until done*). An empty body is done at once: past it. |
 | `SET <VAR> = ...` | `set` (`variable`, `value`) | (328) Gives a program variable a number, a reading's value or itself ± N: [programs-variables.md](programs-variables.md). |
+| `break` | `break` | (416) **Free**, no outcome, open from the start: the page pauses where a pointer passes it ([programs-blocks.md](programs-blocks.md), *Break*). |
 | `# <text>` | `note` (`text`) | **Free**, never runs, no outcome: a comment kept with the program. |
 | a line that doesn't read | `unparsed` (`text`) | **Free**, never runs, no outcome: a Text-mode line kept as written until fixed (*Text form*). |
 
@@ -79,7 +80,7 @@ not open is locked (*Locked lines*). The view's `if_open` says whether it is ope
 **Running** (each day): programs in order; each running processor of a program takes one
 step from the shared pointer, one after another: a program's processors share one pointer
 (`Program.entry` and `step`), so several on a program play it as one processor taking that many
-steps, through a `while` too (311). A step passes over free lines (notes, unparsed and locked lines; a locked `if` with its
+steps, through a `while` too (311). A step passes over free lines (notes, `break` lines, unparsed and locked lines; a locked `if` with its
 body and its `else`'s; a locked `while` with its body; an `else` with its body) until it reaches a line that costs it: that line runs once and the pointer advances
 whatever the outcome (ran, skipped, failed or done): a command line's run count rises and,
 at its `count`, the pointer moves on; an `if` moves into its body, or past it (into an `else`'s body); a `while` likewise (no `else`); any other line moves on at once; then *Loops* applies ([programs-blocks.md](programs-blocks.md)). The pointer wraps from the last line to the first. A step that passes as

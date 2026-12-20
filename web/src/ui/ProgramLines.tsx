@@ -6,7 +6,7 @@ import { useState } from 'preact/hooks';
 import type { Entry } from '../engine';
 import { daysPerWake } from '../clock';
 import { capitalize, num } from '../format';
-import type { Store } from '../store';
+import { breakLine, type Store } from '../store';
 import { ShortNote, capText, shortText } from './common';
 import { RunGutter, skipReason } from './Gutter';
 import { LogicBody, OUTCOME_TEXT, ProgramLine, VariableLine, lineText } from './ProgramLogic';
@@ -35,6 +35,9 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
   // it did over those days, with no pointer.
   const span = daysPerWake(s.speed) > 1;
   const spanOutcomes = s.lines?.lines[program];
+  // 416: paused on a break of this tab (a `break` line, a failed `load`): it is framed as the
+  // current line.
+  const brk = breakLine(s, program);
   const move = (from: number, to: number) => {
     if (from === to) return;
     editProgram(program, (now) => moveLines(now, from, to));
@@ -62,7 +65,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
         {entries.map((e, i) => {
           const outcome = span ? (spanOutcomes?.[i] ?? null) : p.outcomes[i];
           // No processor running the program: no line runs next, so none is framed.
-          const current = !span && p.running > 0 && i === p.entry;
+          const current = brk ? i === brk.line : !span && p.running > 0 && i === p.entry;
           // Valid but not unlocked this run: kept, dimmed, skipped by the engine.
           const locked = p.locked?.[i] ?? null;
           const cardLocked = lockedLine(locked, p.requires?.[i] ?? null);
@@ -166,6 +169,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                 data-target-met={p.targets_met?.[i] ? '' : undefined}
                 data-line={i}
                 data-op={e.op}
+                data-load-break={brk?.line === i ? '' : undefined}
                 {...dragProps}
                 {...tip(`${varText ?? lineText(v, e)}${tail}`)}
                 {...card}
@@ -178,10 +182,14 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                 <span class="line-main">
                   {varText !== null ? <VariableLine text={varText} /> : <LogicBody v={v} e={e} now={p.conditions[i] ?? null} set={(x) => setLine(i, x)} owned={false} />}
                   <span
-                    class={`line-status${error !== null ? ' why' : locked !== null ? ' locked' : over !== null ? ' over-cap' : why ? ' why' : ''}`}
-                    data-line-why={error !== null || locked !== null || why ? '' : undefined}
+                    class={`line-status${brk?.line === i && brk.reason || error !== null ? ' why' : locked !== null ? ' locked' : over !== null ? ' over-cap' : why ? ' why' : ''}`}
+                    data-line-why={(brk?.line === i && brk.reason) || error !== null || locked !== null || why ? '' : undefined}
                   >
-                    {error !== null ? (
+                    {brk?.line === i && brk.reason ? (
+                      <span class="load-break-why" data-testid="load-break-why" {...tip(`Load failed: ${brk.reason}`)}>
+                        {brk.reason}
+                      </span>
+                    ) : error !== null ? (
                       'not valid here'
                     ) : locked !== null ? (
                       'locked'

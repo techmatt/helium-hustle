@@ -20,6 +20,15 @@ ends is the player's to fix: the tab's status light shows a ↻ and its hover `l
 <condition> (line N)` on any day a body went round or an empty body waited
 (`StepTally.looped`, the view's `looping`).
 
+**Break** (416, Matt). `break` stands alone (any depth, like a note) and is free: it costs no
+step, so a program plays exactly as with a note in its place, and it is open from the start
+(no unlock: it changes no play). Each time a step passes it, the day's `Today.breaks` notes
+(program, line), in the order passed: display only, never saved, never in a fingerprint
+(as 413's line results). The page (never a sim or headless
+run) stops the day there and pauses on the first one, every time it is reached
+([docs/rulings/programs-panels.md](../rulings/programs-panels.md), *Breaks*); play goes on
+past it on resume. It fires inside a false `if`'s body never (the body is jumped, not passed).
+
 **Until done** (374, Matt). `until done:` runs its body in passes and ends after a pass in
 which every line was done. A step's line is *not done* when it fails or is skipped (a
 command short of its energy or past its cap, an unaffordable build, a `pick` on a row not

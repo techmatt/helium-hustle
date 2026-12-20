@@ -947,6 +947,19 @@ ul.plain {
 .te-note-failed {
   color: var(--neg);
 }
+/* (416) The failed `load` line a break paused on, framed as the current line is in Blocks. */
+.te-row.te-break,
+.te-cline.te-break {
+  box-shadow: inset 4px 0 0 var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.te-cline.te-break {
+  min-width: 100%;
+  box-sizing: border-box;
+}
+.load-break-why {
+  color: var(--neg);
+}
 /* (363) A warning the run summary shows because the retirement came the day it fired. */
 .summary-warning {
   color: var(--accent-text);

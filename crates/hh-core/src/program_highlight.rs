@@ -4,7 +4,7 @@
 //! leaves a line the parser can't read in the plain color. The same cut colors the "All
 //! instructions" list's shapes (`build <building> [up to N]`), so the list is the legend.
 //!
-//! Kinds: `control` (`if`, `else`, `while`, `until done:`, a condition's `and` / `or`),
+//! Kinds: `control` (`if`, `else`, `while`, `until done:`, 416's `break`, a condition's `and` / `or`),
 //! `verb` (a line's leading verb or command: `build`, `fund`, `sell cloud compute`),
 //! `thing` (a building, research, project, resource, Earth Tech track or part by name or id,
 //! a shape's `<slot>`; a resource's carries its id for its own color), `number` (`3000`,
@@ -55,8 +55,8 @@ const VERBS: [&str; 22] = [
     "set",
 ];
 
-/// The block lines' words (`until done:` with or without its colon).
-const CONTROL: [&str; 6] = ["if", "else", "while", "until done", "until done:", "until done :"];
+/// The block lines' words (`until done:` with or without its colon) and (416) `break`.
+const CONTROL: [&str; 7] = ["if", "else", "while", "until done", "until done:", "until done :", "break"];
 
 /// A named phrase (lowercase, one space apart): its kind and, for a resource, its id.
 struct Name {

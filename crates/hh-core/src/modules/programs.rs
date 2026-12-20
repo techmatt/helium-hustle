@@ -70,6 +70,87 @@ pub fn speed_asked(g: &GameState) -> Option<u32> {
     asked
 }
 
+/// (416) A `load "<program>" into <tab>`, `load {lines} into <tab>` or `load talents` line:
+/// the lines whose failure breaks the page's game (the Settings' break on load failure).
+pub fn is_load_line(e: &Entry) -> bool {
+    matches!(e.op, Op::Act { verb: Verb::LoadProgram | Verb::LoadInline | Verb::LoadTalents, .. })
+}
+
+/// (416) The `load` lines that failed on the day just played (`today`), as (program, line), in
+/// program and line order: run and failed, or locked and passed over (`Today.locked_loads`,
+/// its 413 result failed too). A load held back by unsaved edits is done, not failed (395):
+/// none.
+pub fn loads_failed_today(g: &GameState) -> Vec<(u32, u32)> {
+    let mut out = g.run.today.locked_loads.0.clone();
+    for (p, lines) in &g.run.today.lines {
+        let Some(program) = g.run.programs.get(*p as usize) else { continue };
+        for (line, outcome) in lines {
+            if *outcome == LineOutcome::Failed && program.entries.get(*line as usize).is_some_and(is_load_line) {
+                out.push((*p, *line));
+            }
+        }
+    }
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
+/// (416) Why `load` line `line` of tab `program` failed, as the page's notice words it: its
+/// lock (`locked (...)`), else [`load_failure`]; `None` when neither says.
+pub fn load_failed_why(r: &Rules, g: &GameState, program: u32, line: u32) -> Option<String> {
+    let e = g.run.programs.get(program as usize)?.entries.get(line as usize)?;
+    match locked(r, g, e) {
+        Some(why) => Some(format!("locked ({why})")),
+        None => load_failure(r, g, e),
+    }
+}
+
+/// (416) Why a `load` line fails now, as the player reads it: no saved program or talent
+/// setup of its name, inline lines that don't read, lines its tab refuses, the Cortex not
+/// open. `None` when it wouldn't fail (or isn't a `load` line). Display only: it changes
+/// nothing.
+pub fn load_failure(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
+    let Op::Act { verb, target, tab, .. } = &e.op else {
+        return None;
+    };
+    let target = target.as_deref();
+    match verb {
+        Verb::LoadTalents => {
+            let named = crate::modules::cortex::setup_named(g, target);
+            if empty_library_line(target, NO_SAVED_TALENTS, named) {
+                return None;
+            }
+            match named {
+                None => Some(format!("no saved talent setup named \"{}\"", target.unwrap_or("").trim())),
+                Some(at) => crate::modules::cortex::load_blocker(g, at),
+            }
+        }
+        Verb::LoadProgram | Verb::LoadInline => {
+            let lines = match verb {
+                Verb::LoadProgram => {
+                    let named = loadout_named(g, target);
+                    if empty_library_line(target, NO_SAVED_PROGRAMS, named) {
+                        return None;
+                    }
+                    let Some(at) = named else {
+                        return Some(format!("no saved program named \"{}\"", target.unwrap_or("").trim()));
+                    };
+                    g.career.library[at as usize].entries.clone()
+                }
+                _ => match crate::program_text::inline_lines(target.unwrap_or("")) {
+                    Ok(lines) => lines,
+                    Err(why) => return Some(format!("its lines don't read ({why})")),
+                },
+            };
+            let Some(t) = *tab else {
+                return Some("it names no program tab".into());
+            };
+            check_entries(r, g, t, &lines).err()
+        }
+        _ => None,
+    }
+}
+
 pub use interpreter::*;
 pub use loadouts::*;
 
@@ -602,7 +683,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                 return Err("buy land up to 0".to_string());
             }
         }
-        Op::UntilDone {} => {}
+        Op::UntilDone {} | Op::Break {} => {}
         Op::If { when } | Op::While { when } => {
             one(&when.first.reading)?;
             modulo(&when.first)?;
@@ -660,7 +741,8 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
 pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
     let c = content();
     match &e.op {
-        Op::Note { .. } | Op::Unparsed { .. } => return None,
+        // 416: a `break` is open as a note is: it changes no play.
+        Op::Note { .. } | Op::Unparsed { .. } | Op::Break {} => return None,
         // A saved line may name a command since removed (266: Contest Claims): it stays
         // locked, passed over, never run.
         // 351: a grouped command's row is its target's.

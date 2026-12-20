@@ -77,6 +77,9 @@ pub struct ResultView {
     pub short: Option<ShortView>,
     /// A locked line passed over: why (`programs::locked` when it was passed).
     pub locked: Option<String>,
+    /// (416) A failed `load` line (not locked): why it fails now (`programs::load_failure`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub why: Option<String>,
     /// A repeated command line (count over 1): its runs this pass that ran, of those done
     /// so far and of its count; `so_far` while the pass is still going.
     pub ran: Option<u32>,
@@ -97,6 +100,10 @@ fn result_view(r: &Rules, g: &GameState, i: usize, p: &Program, l: usize) -> Opt
         outcome: res.outcome,
         short: res.short.as_ref().map(|s| short_view(r, g, &k, s)),
         locked: res.locked.clone(),
+        why: match (res.kind, &res.locked, p.entries.get(l)) {
+            (ResultKind::Failed, None, Some(e)) => programs::load_failure(r, g, e),
+            _ => None,
+        },
         ran: None,
         done: None,
         count: None,

@@ -14,8 +14,8 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { engine, type CodeToken, type Entry, type ParsedText, type ProgramView, type View } from '../engine';
 import { slotLetter } from '../format';
-import { act, onPlayerSpeed, parseProgramText, setNotice, store, type Store } from '../store';
-import { DOT_TITLE, ELSE_TITLE, GutterMark, entryStatus, flaggedStatus, noteStatus, type LineStatus } from './Gutter';
+import { act, breakLine, onPlayerSpeed, parseProgramText, setNotice, store, type Store } from '../store';
+import { BREAK_TITLE, DOT_TITLE, ELSE_TITLE, GutterMark, entryStatus, flaggedStatus, noteStatus, type LineStatus } from './Gutter';
 import { InstructionPanel } from './Instructions';
 import { indentText, insertLine, matchOrigins } from './programEdit';
 import { ProgramTabs } from './ProgramTabs';
@@ -385,6 +385,18 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     a.focus();
   }, [draft]);
 
+  // 416: a break's line scrolled to the middle of the text area, once per break.
+  const brkShown = useRef(0);
+  useEffect(() => {
+    const a = area.current;
+    const id = s.programBreak?.id ?? 0;
+    if (!a || brkText < 0 || brkShown.current === id) return;
+    brkShown.current = id;
+    const lh = parseFloat(getComputedStyle(a).lineHeight) || 20;
+    a.scrollTop = Math.max(0, (brkText + 0.5) * lh - a.clientHeight / 2);
+    sync();
+  });
+
   // The gutter and notes scroll with the text area.
   const sync = () => {
     const a = area.current;
@@ -402,6 +414,11 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   const textLines = draft.split('\n');
   const result = parsed?.result ?? null;
   const statuses = result ? lineStatuses(v, s, program, p, result, textLines.length) : [];
+  // 416: paused on a break of this tab (a `break` line, a failed `load`), the draft
+  // untouched: its text line is framed as the current line, a load's reason in the notes
+  // column.
+  const brk = breakLine(s, program);
+  const brkText = brk && result && !dirty ? result.lines.findIndex((l) => l?.entry === brk.line) : -1;
   const red = result?.lines.filter((l) => l.status === 'red').length ?? 0;
   const amber = result?.lines.filter((l) => l.status === 'amber').length ?? 0;
   const outside = currentJson !== base.entries && dirty;
@@ -480,7 +497,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
             {textLines.map((_, k) => {
               const st = statuses[k];
               return (
-                <div key={k} class="te-row">
+                <div key={k} class={`te-row${k === brkText ? ' te-break' : ''}`}>
                   <GutterMark st={st ?? null} line={k} />
                 </div>
               );
@@ -491,7 +508,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
         {/* 387: the colored copy of the text under the text area, whose own text is clear. */}
         <pre class="te-colors" ref={colors} aria-hidden="true" data-testid="text-editor-colors">
           {textLines.map((line, k) => (
-            <div key={k} class="te-cline" data-red={result?.lines[k]?.status === 'red' ? '' : undefined}>
+            <div key={k} class={`te-cline${k === brkText ? ' te-break' : ''}`} data-red={result?.lines[k]?.status === 'red' ? '' : undefined} data-load-break={k === brkText ? '' : undefined}>
               {result?.lines[k]?.status === 'red' ? line : codeSpans(line, tokens[k], nameCard(v, parsed?.text === draft ? result : null, k, tokens[k]))}
               {line === '' ? ' ' : null}
             </div>
@@ -557,6 +574,13 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
               const e = at != null ? result?.entries[at] : undefined;
               const c = e?.op === 'command' ? lineCommand(v, e) : undefined;
               const hover = e?.op === 'command' && c ? commandHelp(c.id, e.count, st?.note) : tip(st?.note);
+              if (k === brkText && brk?.reason) {
+                return (
+                  <div key={k} class="te-row te-note te-note-failed te-break" data-testid="load-break-why" {...tip(`Load failed: ${brk.reason}`)}>
+                    {brk.reason}
+                  </div>
+                );
+              }
               return (
                 <div key={k} class={`te-row te-note te-note-${st?.dot ?? 'blank'}`} {...hover}>
                   {st?.note}
@@ -636,6 +660,11 @@ function lineStatuses(v: View, s: Store, program: number, p: ProgramView, r: Par
     // An `else` line never runs (its `if` decides): free, like a note.
     if (l.status === 'note' || (l.status === 'ok' && l.entry !== null && r.entries[l.entry]?.op === 'else')) {
       out.push(noteStatus(l.status === 'note' ? DOT_TITLE.note : ELSE_TITLE));
+      continue;
+    }
+    // 416: a `break` line is free too.
+    if (l.status === 'ok' && l.entry !== null && r.entries[l.entry]?.op === 'break') {
+      out.push(noteStatus(BREAK_TITLE));
       continue;
     }
     // 328: a variable's header line sets its initial value; it never runs.
