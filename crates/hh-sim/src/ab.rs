@@ -48,7 +48,12 @@ pub const USAGE: &str = "\
       conductor's farm-seeds --at HEAD instead (run from Git Bash; a content arm --native-only; a fork's
       states must be committed under an experiments/results/<item>/farm/ folder: --states).
       --dir D: the run's records (default out/ab/<target>-<hash of the options>); a batch found there is not played
-              again when its .key file (the fork, the arm's read, a farm's commit) matches, and is refused when not.
+              again when its .key file (the fork, the arm's read, a farm's commit) matches, and is refused when not,
+              naming the inputs that moved (a fork's states likewise, by their key.json).
+  hh-sim ab --read BASE.jsonl ARM.jsonl [ARM.jsonl...] [--timelines N] [--metric M|score] [--z Z] [--resolve D]
+      the same table over farm files already played (411): timelines --json or handsfree --json farm reads,
+      paired on the seeds every file holds; plays nothing. --timelines N: the won share's denominator (default
+      a handsfree record's cap - 1, else each career's own timelines). A handsfree read adds score (lower is better).
 ";
 
 /// What an arm changes.
@@ -116,7 +121,51 @@ struct Opts {
     dir: String,
     states: String,
     /// What a fork's saved state depends on (never an arm's own change).
-    key: String,
+    key: Key,
+}
+
+/// What a cached file depends on, input by input: a fork's states (`key.json` in their
+/// folder) and an arm's batch (`<file>.key`: the fork's inputs, the arm's read and the commit
+/// a farm played). A JSON object, so a refusal names each input that moved.
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+struct Key(BTreeMap<String, String>);
+
+impl Key {
+    fn new(pairs: &[(&str, &str)]) -> Key {
+        Key(pairs.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect())
+    }
+
+    /// This key with more inputs.
+    fn with(&self, pairs: &[(&str, &str)]) -> Key {
+        let mut k = self.clone();
+        k.0.extend(Key::new(pairs).0);
+        k
+    }
+
+    /// Whether `path` holds this key: `Ok(false)` with no file; when it holds another, the
+    /// inputs that moved ("player code 53f7… → 9a1b…").
+    fn found(&self, path: &str) -> Result<bool, String> {
+        let Ok(text) = std::fs::read_to_string(path) else { return Ok(false) };
+        let had: Key = serde_json::from_str(&text).map_err(|_| format!("{path} is not a key this build reads"))?;
+        if had == *self {
+            return Ok(true);
+        }
+        let names: std::collections::BTreeSet<&String> = had.0.keys().chain(self.0.keys()).collect();
+        let moved: Vec<String> = names
+            .into_iter()
+            .filter(|n| had.0.get(*n) != self.0.get(*n))
+            .map(|n| {
+                let v = |k: &Key| k.0.get(n).cloned().unwrap_or_else(|| "-".into());
+                format!("{n} {} → {}", v(&had), v(self))
+            })
+            .collect();
+        Err(format!("{path}: {}", moved.join("; ")))
+    }
+
+    fn write(&self, path: &str) -> Result<(), Fail> {
+        let text = serde_json::to_string_pretty(self).expect("a key serializes");
+        std::fs::write(path, text + "\n").map_err(|e| Fail::Check(format!("{path}: {e}")))
+    }
 }
 
 /// The measures, in the table's order: name and what a higher value means.
@@ -197,7 +246,7 @@ fn parse(args: &[String]) -> Result<Option<Opts>, Fail> {
         shard_seeds: take("--shard-seeds"),
         dir: String::new(),
         states: String::new(),
-        key: String::new(),
+        key: Key::default(),
     };
     let (dir, states) = (take("--dir"), take("--states"));
     if let Some(k) = given.keys().next() {
@@ -205,19 +254,29 @@ fn parse(args: &[String]) -> Result<Option<Opts>, Fail> {
     }
     // The fork's key: what a saved state depends on (never the arm's own change).
     let config = crate::load_config(o.config.as_deref().unwrap_or(crate::BASELINE))?;
-    let key = format!(
-        "rules {} content {} config {} code {} player {} ideology {} knobs {} timeline {}",
-        hh_core::RULES_REVISION,
-        hh_core::content::content_hash(),
-        config.hash(),
-        crate::checkpoints::player_code(),
-        o.player,
-        o.ideology,
-        o.knobs.as_deref().unwrap_or("-"),
-        o.from_timeline
+    let (rules, content, config, code) = (
+        hh_core::RULES_REVISION.to_string(),
+        hh_core::content::content_hash().to_string(),
+        config.hash().to_string(),
+        crate::checkpoints::player_code().to_string(),
     );
+    let (knobs, timeline) = (o.knobs.clone().unwrap_or_else(|| "-".into()), o.from_timeline.to_string());
+    // The states' and the run's folder names hash this line (its form since 394).
+    let key = format!(
+        "rules {rules} content {content} config {config} code {code} player {} ideology {} knobs {knobs} timeline {timeline}",
+        o.player, o.ideology
+    );
+    o.key = Key::new(&[
+        ("rules revision", &rules),
+        ("content", &content),
+        ("config", &config),
+        ("player code", &code),
+        ("player", &o.player),
+        ("ideology", &o.ideology),
+        ("knobs", &knobs),
+        ("fork timeline", &timeline),
+    ]);
     o.states = states.unwrap_or_else(|| format!("out/ab/states/{}", crate::files::fnv(&key)));
-    o.key = key.clone();
     let whole = format!(
         "{key} {} {:?} n {} from {} states {} ticks {:?} farm {}",
         o.target.name(),
@@ -244,7 +303,7 @@ fn parse(args: &[String]) -> Result<Option<Opts>, Fail> {
 
 impl Opts {
     fn key_file(&self) -> String {
-        format!("{}/key.txt", self.states)
+        format!("{}/key.json", self.states)
     }
 
     fn state(&self, seed: &str) -> String {
@@ -286,6 +345,12 @@ impl Opts {
         a
     }
 
+    /// What an arm's batch depends on: the fork, the arm's read and the commit a farm played
+    /// (a local read plays this binary: the player's code is in the fork's key).
+    fn arm_key(&self, value: &str, at: Option<&str>) -> Key {
+        self.key.with(&[("read", &self.arm(value).join(" ")), ("commit", at.unwrap_or("local"))])
+    }
+
     /// Whether the arm must stay off the browser workers: a content other than the shipped.
     fn native_only(&self, value: &str) -> Result<bool, Fail> {
         match &self.target {
@@ -305,20 +370,23 @@ fn make_states(o: &Opts, seeds: &[u64]) -> Result<usize, Fail> {
     }
     let missing: Vec<u64> =
         seeds.iter().copied().filter(|s| !std::path::Path::new(&o.state(&s.to_string())).exists()).collect();
-    let key = std::fs::read_to_string(o.key_file()).ok();
-    let want = format!("{}\n", o.key);
-    if key.as_ref().is_some_and(|k| *k != want) {
-        return Err(Fail::Check(format!(
-            "ab: the states in {} were made for another fork ({}): give another --states or delete them",
-            o.states,
-            key.unwrap_or_default().trim()
-        )));
+    let other = |why: String| {
+        Fail::Check(format!(
+            "ab: the states in {} were made for another fork ({why}): give another --states or delete them",
+            o.states
+        ))
+    };
+    // Before 411 the key was free text in `key.txt`: such states are never read as this fork's.
+    let legacy = format!("{}/key.txt", o.states);
+    if std::path::Path::new(&legacy).exists() {
+        return Err(other(format!("{legacy} is an older build's key")));
     }
+    o.key.found(&o.key_file()).map_err(other)?;
     if missing.is_empty() {
         return Ok(0);
     }
     std::fs::create_dir_all(&o.states).map_err(|e| Fail::Check(format!("{}: {e}", o.states)))?;
-    std::fs::write(o.key_file(), want).map_err(|e| Fail::Check(format!("{}: {e}", o.key_file())))?;
+    o.key.write(&o.key_file())?;
     let mut args = vec!["--timelines".to_string(), (o.from_timeline - 1).to_string()];
     args.extend(o.shared(None));
     args.extend(["--save".to_string(), o.state("{seed}")]);
@@ -360,15 +428,16 @@ fn run(mut cmd: Command, what: &str) -> Result<(), Fail> {
 fn play_arm(o: &Opts, value: &str, first: u64, count: u64, out: &str, at: Option<&str>) -> Result<(), Fail> {
     let whole = |t: String| t.lines().filter(|l| !l.trim().is_empty()).count() as u64 == count;
     let read = o.arm(value);
-    // What the batch's records depend on, kept beside them: the fork, the arm's read and the
-    // commit a farm played (a local read plays this binary: the player's code is in the fork key).
-    let (key_file, key) = (format!("{out}.key"), format!("{}\n{}\n{}\n", o.key, read.join(" "), at.unwrap_or("local")));
+    // What the batch's records depend on, kept beside them (`Opts::arm_key`).
+    let (key_file, key) = (format!("{out}.key"), o.arm_key(value, at));
     if std::fs::read_to_string(out).is_ok_and(whole) {
-        if std::fs::read_to_string(&key_file).is_ok_and(|k| k == key) {
-            return Ok(());
-        }
+        let why = match key.found(&key_file) {
+            Ok(true) => return Ok(()),
+            Ok(false) => format!("{key_file} is missing"),
+            Err(why) => why,
+        };
         return Err(Fail::Check(format!(
-            "ab: {out} holds another question's records, or another commit's ({key_file} does not match): give another --dir or delete them"
+            "ab: {out} holds another question's records, or another commit's ({why}): give another --dir or delete them"
         )));
     }
     let cmd = match at {
@@ -394,7 +463,7 @@ fn play_arm(o: &Opts, value: &str, first: u64, count: u64, out: &str, at: Option
         }
     };
     run(cmd, &format!("arm {value}, seeds {first}-{}", first + count - 1))?;
-    std::fs::write(&key_file, key).map_err(|e| Fail::Check(format!("{key_file}: {e}")))
+    key.write(&key_file)
 }
 
 /// A decimal string field as a number (state quantities serialize as decimal strings).
@@ -428,28 +497,43 @@ fn measures(career: &Value, want: u32, building: Option<&str>) -> (Vec<f64>, f64
 struct Row {
     measures: Vec<f64>,
     copies: f64,
+    /// A handsfree record's score (fewer timelines to the win is better; `cap` with none).
+    score: Option<f64>,
     /// The career's record text less the player's spec, to tell whether two arms played the
     /// same game.
     career: String,
 }
 
-fn read_arm(o: &Opts, path: &str) -> Result<Vec<(u64, Row)>, Fail> {
+/// The records of a farm file, a row a seed in file order: `timelines --json` records (the
+/// career under `career`) or `handsfree --json` ones (its `falls` beside `score` and `cap`).
+/// `want` is the timelines asked for (the `won` share's denominator): given, else a
+/// handsfree record's `cap - 1`, else the career's own falls.
+fn read_arm(path: &str, want: Option<u32>, building: Option<&str>) -> Result<Vec<(u64, Row)>, Fail> {
     let text = std::fs::read_to_string(path).map_err(|e| Fail::Check(format!("{path}: {e}")))?;
     let mut rows = Vec::new();
     for l in text.lines().filter(|l| !l.trim().is_empty()) {
         let v: Value = serde_json::from_str(l).map_err(|e| Fail::Check(format!("{path}: {e}")))?;
         let seed = v["seed"].as_u64().ok_or_else(|| Fail::Check(format!("{path}: a record with no seed")))?;
-        let career = &v["career"];
-        if !career.is_object() {
-            return Err(Fail::Check(format!("{path}: seed {seed} has no career (a timelines --json record)")));
-        }
-        let (measures, copies) = measures(career, o.timelines, o.target.building());
         // Without the player's spec: a knob arm's names its knobs, whatever was played.
-        let mut played = career.clone();
-        if let Some(m) = played.as_object_mut() {
-            m.remove("agent");
-        }
-        rows.push((seed, Row { measures, copies, career: played.to_string() }));
+        let played = if v["career"].is_object() {
+            let mut c = v["career"].clone();
+            if let Some(m) = c.as_object_mut() {
+                m.remove("agent");
+            }
+            c
+        } else if v["falls"].is_array() {
+            serde_json::json!({ "falls": v["falls"] })
+        } else {
+            return Err(Fail::Check(format!(
+                "{path}: seed {seed} is neither a timelines --json record (career) nor a handsfree --json one (falls)"
+            )));
+        };
+        let cap = v["cap"].as_u64().map(|c| c as u32);
+        let falls = played["falls"].as_array().map_or(0, Vec::len) as u32;
+        let want = want.or(cap.map(|c| c.saturating_sub(1))).unwrap_or(falls);
+        let (measures, copies) = measures(&played, want, building);
+        let score = v["score"].as_f64();
+        rows.push((seed, Row { measures, copies, score, career: played.to_string() }));
     }
     Ok(rows)
 }
@@ -506,11 +590,38 @@ fn fmt(x: f64) -> String {
     }
 }
 
-/// The table after `n` seeds and each arm's verdict on the primary measure.
-fn table(o: &Opts, arms: &[Vec<Row>]) -> (String, Vec<Verdict>) {
+/// What a table reads: the arms' names (the first the base), the primary measure and its
+/// stopping rule, and the building whose copies show the number in play.
+struct Look {
+    values: Vec<String>,
+    metric: String,
+    z: f64,
+    resolve: Option<f64>,
+    building: Option<String>,
+}
+
+impl Opts {
+    fn look(&self) -> Look {
+        Look {
+            values: self.values.clone(),
+            metric: self.metric.clone(),
+            z: self.z,
+            resolve: self.resolve,
+            building: self.target.building().map(String::from),
+        }
+    }
+}
+
+/// The table after `n` seeds and each arm's verdict on the primary measure. The arms' rows
+/// are paired by index (the same seeds in the same order). A handsfree read adds `score`.
+fn table(o: &Look, arms: &[Vec<Row>]) -> (String, Vec<Verdict>) {
     let mut t = String::new();
     let mut verdicts = Vec::new();
-    let col = |a: usize, k: usize| -> Vec<f64> { arms[a].iter().map(|r| r.measures[k]).collect() };
+    let scored = arms.iter().flatten().all(|r| r.score.is_some());
+    let col = |a: usize, k: usize| -> Vec<f64> {
+        arms[a].iter().map(|r| if k < METRICS.len() { r.measures[k] } else { r.score.unwrap_or_default() }).collect()
+    };
+    let names: Vec<&str> = METRICS.iter().map(|m| m.0).chain(scored.then_some("score")).collect();
     let n = arms[0].len();
     for a in 1..arms.len() {
         let differed = (0..n).filter(|&i| arms[a][i].career != arms[0][i].career).count();
@@ -521,7 +632,7 @@ fn table(o: &Opts, arms: &[Vec<Row>]) -> (String, Vec<Verdict>) {
             "  {:<13}{:>11}{:>11}{:>11}{:>10}{:>7}",
             "measure", o.values[0], o.values[a], "difference", "SE", "t"
         );
-        for (k, (name, _)) in METRICS.iter().enumerate() {
+        for (k, name) in names.iter().enumerate() {
             let (b, x) = (col(0, k), col(a, k));
             let (mean, se, tt) = paired(&b, &x);
             let avg = |v: &[f64]| v.iter().sum::<f64>() / v.len().max(1) as f64;
@@ -540,7 +651,11 @@ fn table(o: &Opts, arms: &[Vec<Row>]) -> (String, Vec<Verdict>) {
                 verdicts.push(verdict(mean, se, differed, o.z, o.resolve));
             }
         }
-        if let Some(b) = o.target.building() {
+        if verdicts.len() < a {
+            // A metric no column has (score on a read without it): nothing to stop on.
+            verdicts.push(Verdict::Open);
+        }
+        if let Some(b) = &o.building {
             let sum = |x: usize| arms[x].iter().map(|r| r.copies).sum::<f64>();
             let with = |x: usize| arms[x].iter().filter(|r| r.copies > 0.0).count();
             let _ = writeln!(
@@ -574,6 +689,9 @@ fn table(o: &Opts, arms: &[Vec<Row>]) -> (String, Vec<Verdict>) {
 
 /// `hh-sim ab ...`.
 pub fn cli(args: &[String]) -> Result<String, Fail> {
+    if args.first().is_some_and(|a| a == "--read") {
+        return read_files(&args[1..]);
+    }
     let Some(o) = parse(args)? else { return Ok(USAGE.into()) };
     let start = Instant::now();
     std::fs::create_dir_all(&o.dir).map_err(|e| Fail::Check(format!("{}: {e}", o.dir)))?;
@@ -598,6 +716,8 @@ pub fn cli(args: &[String]) -> Result<String, Fail> {
         }
     }
     let mut arms: Vec<Vec<Row>> = o.values.iter().map(|_| Vec::new()).collect();
+    // Each arm's wall time: with --farm the arms are farm jobs one after another.
+    let mut arm_s = vec![0.0; o.values.len()];
     let (mut states_s, mut made_all, mut arms_s) = (0.0, 0, 0.0);
     let mut text = String::new();
     let mut done = 0u64;
@@ -611,8 +731,10 @@ pub fn cli(args: &[String]) -> Result<String, Fail> {
         let t0 = Instant::now();
         for (a, value) in o.values.iter().enumerate() {
             let out = format!("{}/arm{a}_{first}.jsonl", o.dir);
+            let t1 = Instant::now();
             play_arm(&o, value, first, count, &out, at.as_deref())?;
-            let rows = read_arm(&o, &out)?;
+            arm_s[a] += t1.elapsed().as_secs_f64();
+            let rows = read_arm(&out, Some(o.timelines), o.target.building())?;
             if rows.iter().map(|r| r.0).ne(seeds.iter().copied()) {
                 return Err(Fail::Check(format!("{out}: not seeds {first}-{} in order", first + count - 1)));
             }
@@ -620,7 +742,7 @@ pub fn cli(args: &[String]) -> Result<String, Fail> {
         }
         arms_s += t0.elapsed().as_secs_f64();
         done += count;
-        let (t, verdicts) = table(&o, &arms);
+        let (t, verdicts) = table(&o.look(), &arms);
         text = t;
         eprintln!("ab: {done} seeds, {:.0} s\n{text}", start.elapsed().as_secs_f64());
         // No stop on a first small batch: a t near the bar on a dozen seeds is often noise.
@@ -651,17 +773,86 @@ pub fn cli(args: &[String]) -> Result<String, Fail> {
         o.max_seeds,
         hh_core::RULES_REVISION
     );
+    let each: Vec<String> = o.values.iter().zip(&arm_s).map(|(v, s)| format!("{v} {s:.0} s")).collect();
     let _ = writeln!(
         text,
-        "stopped: {stopped}. wall {:.0} s (fork states {states_s:.0} s for {made_all} played, the rest found; arms {arms_s:.0} s{}); records in {}",
+        "stopped: {stopped}. wall {:.0} s (fork states {states_s:.0} s for {made_all} played, the rest found; arms {arms_s:.0} s{}: {}); records in {}",
         start.elapsed().as_secs_f64(),
-        if o.farm { ", farmed" } else { "" },
+        if o.farm { ", farmed one after another" } else { "" },
+        each.join(", "),
         o.dir
     );
     let report = head + &text;
     let path = format!("{}/report.txt", o.dir);
     std::fs::write(&path, &report).map_err(|e| Fail::Check(format!("{path}: {e}")))?;
     Ok(report)
+}
+
+/// `hh-sim ab --read BASE ARM...` (411): the table over farm files already played (each a
+/// `timelines --json` or `handsfree --json` farm read), paired on the seeds every file holds.
+/// Plays nothing.
+fn read_files(args: &[String]) -> Result<String, Fail> {
+    let (mut files, mut given) = (Vec::new(), BTreeMap::new());
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "help" | "--help" => return Ok(USAGE.into()),
+            s if s.starts_with("--") => {
+                let v = it.next().cloned().ok_or_else(|| Fail::Usage(format!("ab --read: {s} needs a value")))?;
+                given.insert(s.to_string(), v);
+            }
+            _ => files.push(a.clone()),
+        }
+    }
+    if files.len() < 2 {
+        return usage(format!("ab --read: two or more farm files, the first the base\n{USAGE}"));
+    }
+    let mut take = |k: &str| given.remove(k);
+    let want = match take("--timelines") {
+        Some(v) => {
+            Some(v.parse::<u32>().map_err(|_| Fail::Usage(format!("ab --read: --timelines: not a number: {v}")))?)
+        }
+        None => None,
+    };
+    let real = |k: &str, v: Option<String>| -> Result<Option<f64>, Fail> {
+        v.map(|v| {
+            v.parse::<f64>()
+                .ok()
+                .filter(|x| x.is_finite() && *x > 0.0)
+                .ok_or_else(|| Fail::Usage(format!("ab --read: {k}: a number above 0, not {v}")))
+        })
+        .transpose()
+    };
+    let metric = take("--metric").unwrap_or_else(|| "won".into());
+    let z = real("--z", take("--z"))?.unwrap_or(2.5);
+    let resolve = real("--resolve", take("--resolve"))?;
+    if let Some(k) = given.keys().next() {
+        return usage(format!("ab --read: unknown option {k}"));
+    }
+    if !METRICS.iter().any(|m| m.0 == metric) && metric != "score" {
+        let names: Vec<&str> = METRICS.iter().map(|m| m.0).collect();
+        return usage(format!("ab --read: --metric is one of {}, score (handsfree), not {metric}", names.join(", ")));
+    }
+    let read: Vec<BTreeMap<u64, Row>> =
+        files.iter().map(|f| read_arm(f, want, None).map(|r| r.into_iter().collect())).collect::<Result<_, _>>()?;
+    let seeds: Vec<u64> = read[0].keys().copied().filter(|s| read.iter().all(|r| r.contains_key(s))).collect();
+    if seeds.is_empty() {
+        return Err(Fail::Check("ab --read: no seed is in every file".into()));
+    }
+    let mut arms: Vec<Vec<Row>> = Vec::new();
+    for mut r in read {
+        arms.push(seeds.iter().map(|s| r.remove(s).expect("in every file")).collect());
+    }
+    // Each arm by its file's stem (its path when two share one).
+    let stem = |f: &String| std::path::Path::new(f).file_stem().map_or(f.clone(), |s| s.to_string_lossy().into_owned());
+    let mut values: Vec<String> = files.iter().map(stem).collect();
+    if (1..values.len()).any(|i| values[..i].contains(&values[i])) {
+        values = files.iter().map(|f| f.replace('\\', "/")).collect();
+    }
+    let look = Look { values, metric, z, resolve, building: None };
+    let (text, _) = table(&look, &arms);
+    let (lo, hi) = (seeds[0], seeds[seeds.len() - 1]);
+    Ok(format!("ab --read: {} seeds in every file ({lo}-{hi}), each file against {}\n{text}", seeds.len(), files[0]))
 }
 
 #[cfg(test)]
@@ -736,13 +927,61 @@ mod tests {
             p
         };
         let (a, b) = (file("a.jsonl", "g:min_gap=1"), file("b.jsonl", "g:min_gap=3"));
-        assert_eq!(read_arm(&o, &a).unwrap()[0].1.career, read_arm(&o, &b).unwrap()[0].1.career);
+        let read = |p: &str| read_arm(p, Some(o.timelines), None).unwrap().remove(0).1.career;
+        assert_eq!(read(&a), read(&b));
         // With no key file, or another arm's, the batch is refused, not read as this arm's.
         let _ = std::fs::remove_file(format!("{a}.key"));
         assert!(matches!(play_arm(&o, "1", 1, 1, &a, None), Err(Fail::Check(_))));
-        std::fs::write(format!("{a}.key"), format!("{}\n{}\nlocal\n", o.key, o.arm("1").join(" "))).unwrap();
+        o.arm_key("1", None).write(&format!("{a}.key")).unwrap();
         assert!(play_arm(&o, "1", 1, 1, &a, None).is_ok());
-        assert!(matches!(play_arm(&o, "3", 1, 1, &a, None), Err(Fail::Check(_))));
+        // The refusal names the input that moved, and only it.
+        match play_arm(&o, "3", 1, 1, &a, None) {
+            Err(Fail::Check(m)) => assert!(m.contains("read timelines") && !m.contains("player code"), "{m}"),
+            r => panic!("{:?}", r.map(|_| ())),
+        }
+        let mut other = o.arm_key("1", None);
+        other.0.insert("player code".into(), "elsewhere".into());
+        let why = other.found(&format!("{a}.key")).unwrap_err();
+        assert!(why.contains("player code ") && why.contains(" → elsewhere") && !why.contains("read"), "{why}");
+    }
+
+    /// `--read` pairs existing farm files on their common seeds, timelines and handsfree
+    /// records alike; a handsfree read adds its score.
+    #[test]
+    fn read_tables_existing_farm_files() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../out/hh-sim-tests/ab-read");
+        std::fs::create_dir_all(&root).unwrap();
+        let write = |name: &str, lines: &[String]| {
+            let p = root.join(name).to_string_lossy().into_owned();
+            std::fs::write(&p, lines.join("\n") + "\n").unwrap();
+            p
+        };
+        let fall = |o: &str| format!(r#"{{"end": {{"outcome": "{o}"}}, "battles": []}}"#);
+        let tl = |seed: u64, o: &str| {
+            format!(r#"{{"seed": {seed}, "cmd": "timelines", "career": {{"agent": "g", "falls": [{}]}}}}"#, fall(o))
+        };
+        let hf = |seed: u64, score: u32, o: &str| {
+            format!(
+                r#"{{"seed": {seed}, "cmd": "handsfree", "text": "", "score": {score}, "cap": 3, "length": "1", "falls": [{}]}}"#,
+                fall(o)
+            )
+        };
+        let a = write("base.jsonl", &[tl(1, "fell"), tl(2, "fell"), tl(3, "won")]);
+        let b = write("arm.jsonl", &[tl(2, "won"), tl(3, "won"), tl(4, "won")]);
+        let out = read_files(&[a.clone(), b]).unwrap();
+        assert!(
+            out.contains("2 seeds in every file (2-3)")
+                && out.contains("arm against base on 2 paired seeds (play differed on 1)"),
+            "{out}"
+        );
+        assert!(!out.contains("score"), "{out}");
+        let (h0, h1) = (
+            write("h0.jsonl", &[hf(1, 3, "fell"), hf(2, 1, "won")]),
+            write("h1.jsonl", &[hf(1, 1, "won"), hf(2, 1, "won")]),
+        );
+        let out = read_files(&[h0, h1, "--metric".into(), "score".into()]).unwrap();
+        assert!(out.lines().any(|l| l.trim_start().starts_with("score") && l.ends_with("<")), "{out}");
+        assert!(matches!(read_files(std::slice::from_ref(&a)), Err(Fail::Usage(_))));
     }
 
     #[test]

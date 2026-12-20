@@ -197,6 +197,10 @@ enum Target {
     Production,
     /// A command's upgrade ("Dream upgrade").
     Command(&'static str),
+    /// A command's upgrade on one of its numbers: the command and the resource (the item's
+    /// icon; boredom for a boredom factor) are the `factors` row naming the key in
+    /// `content/commands.json`, their one home ([`factor_of`]).
+    Factor,
     /// A building's upgrade.
     Building(&'static str),
     /// A plain target.
@@ -223,6 +227,20 @@ const fn k(
     higher_good: bool,
 ) -> KeyLine {
     KeyLine { key, target, icon, label, higher_good, form: Form::Add }
+}
+
+/// A command factor's line: its target and icon from the factor row ([`Target::Factor`]).
+const fn f(key: &'static str, label: &'static str, higher_good: bool) -> KeyLine {
+    k(key, Factor, None, label, higher_good)
+}
+
+/// The command and resource of the `factors` row naming `key` (a boredom factor's resource
+/// is boredom).
+fn factor_of(key: &str) -> Option<(&'static str, &'static str)> {
+    content().commands.iter().find_map(|c| {
+        let f = c.factors.iter().find(|f| f.key == key)?;
+        Some((c.id.as_str(), f.resource.as_deref().unwrap_or("boredom")))
+    })
 }
 
 impl KeyLine {
@@ -260,16 +278,16 @@ const KEYS: &[KeyLine] = &[
     k("warship_strength_mult", Plain("Warships"), None, "Hull and fire", true),
     k("humanist_growth_mult", Command("fund_humanist"), None, "Humanist gain", true),
     k("rationalist_growth_mult", Command("fund_rationalist"), None, "Rationalist gain", true),
-    k("dream_energy_mult", Command("dream"), Some("energy"), "Energy cost", false),
+    f("dream_energy_mult", "Energy cost", false),
     k("dream_relief_mult", Command("dream"), Some("boredom"), "Boredom relief", true),
-    k("introspect_energy_mult", Command("introspect"), Some("energy"), "Energy cost", false),
+    f("introspect_energy_mult", "Energy cost", false),
     k("command_boredom_mult", Plain("Every command"), Some("boredom"), "Boredom made", false),
     k("theorize_relief_mult", Command("theorize"), Some("boredom"), "Boredom relief", true),
     k("escalation_excess_mult", Plain("Boredom"), Some("boredom"), "Yearly escalation above ×1", false),
     k("fund_cost_mult", Plain("Fund commands"), Some("credits"), "Cost", false),
-    k("buy_power_energy_mult", Command("buy_power"), Some("energy"), "Energy bought", true),
-    k("cloud_compute_credit_mult", Command("cloud_compute"), Some("credits"), "Credits", true),
-    k("cloud_compute_boredom_mult", Command("cloud_compute"), Some("boredom"), "Boredom made", false),
+    f("buy_power_energy_mult", "Energy bought", true),
+    f("cloud_compute_credit_mult", "Credits", true),
+    f("cloud_compute_boredom_mult", "Boredom made", false),
     k("attention_decay_mult", Plain("Adversaries"), None, "Attention decay", true),
     k("attention_growth_mult", Plain("Adversaries"), None, "Attention growth", false),
     k("society_gain_mult", Plain("Society track"), Some("earth_tech_points"), "Earth Tech gain", true),
@@ -296,9 +314,9 @@ const KEYS: &[KeyLine] = &[
     k("data_center_cost_mult", Building("data_center"), None, "Price", false),
     k("building_cost_growth_mult", Plain("Every building"), None, "Price growth", false),
     k("land_cost_growth_mult", Plain("Land"), Some("land"), "Price growth", false),
-    k("buy_power_cost_mult", Command("buy_power"), Some("credits"), "Cost", false),
-    k("run_simulations_credit_mult", Command("run_simulations"), Some("credits"), "Credits", true),
-    k("dream_he3_mult", Command("dream"), Some("he3"), "Helium-3 cost", false),
+    f("buy_power_cost_mult", "Cost", false),
+    f("run_simulations_credit_mult", "Credits", true),
+    f("dream_he3_mult", "Helium-3 cost", false),
     k("launch_fuel_mult", Plain("Pad launches"), Some("propellant"), "Propellant a launch", false),
     k("driver_energy_mult", Building("mass_driver"), Some("energy"), "Energy a launch", false),
     k("ice_extractor_output_mult", Output, None, "", true),
@@ -312,9 +330,9 @@ const KEYS: &[KeyLine] = &[
 /// helps, and how it reads (an amount unless marked: a share or a yes/no).
 const TALENT_KEYS: &[KeyLine] = &[
     k("boredom_cap_add", Plain("Boredom"), Some("boredom"), "Cap", true),
-    k("dream_insight_add", Command("dream"), Some("insight"), "Insight", true),
-    k("introspect_science_add", Command("introspect"), Some("science"), "Science", true),
-    k("run_simulations_insight_add", Command("run_simulations"), Some("insight"), "Insight", true),
+    f("dream_insight_add", "Insight", true),
+    f("introspect_science_add", "Science", true),
+    f("run_simulations_insight_add", "Insight", true),
     k("retirement_years_cut", Plain("Retirement"), None, "Years shorter", true),
     // A yes/no (`career`: held when above 0).
     k("attention_clear_at_retirement", Plain("Retirement"), None, "Clears Attention", true).reads(Form::Name),
@@ -486,6 +504,10 @@ pub fn modifier(key: &str, f: Fx) -> Option<EffectGroup> {
         Command(id) => {
             group(upgrade(command_name(id)), vec![EffectItem::new(kl.icon, Form::Pct, change, kl.label, good)])
         }
+        Factor => {
+            let (id, res) = factor_of(key)?;
+            group(upgrade(command_name(id)), vec![EffectItem::new(Some(res), Form::Pct, change, kl.label, good)])
+        }
         Building(id) => {
             group(upgrade(building_name(id)), vec![EffectItem::new(kl.icon, Form::Pct, change, kl.label, good)])
         }
@@ -497,13 +519,17 @@ pub fn modifier(key: &str, f: Fx) -> Option<EffectGroup> {
 fn talent_sum(key: &str, x: Fx) -> Option<EffectGroup> {
     let kl = TALENT_KEYS.iter().find(|t| t.key == key)?;
     let good = (x > Fx::ZERO) == kl.higher_good;
-    let item = EffectItem::new(kl.icon, kl.form, x, kl.label, good);
-    Some(match kl.target {
-        Command(id) => group(upgrade(command_name(id)), vec![item]),
-        Building(id) => group(upgrade(building_name(id)), vec![item]),
-        Plain(t) => group(t, vec![item]),
+    let (target, icon) = match kl.target {
+        Command(id) => (upgrade(command_name(id)), kl.icon),
+        Factor => {
+            let (id, res) = factor_of(key)?;
+            (upgrade(command_name(id)), Some(res))
+        }
+        Building(id) => (upgrade(building_name(id)), kl.icon),
+        Plain(t) => (t.to_string(), kl.icon),
         Output | Production => return None,
-    })
+    };
+    Some(group(target, vec![EffectItem::new(icon, kl.form, x, kl.label, good)]))
 }
 
 /// Groups with the same target and condition merged, in first-seen order.
@@ -1164,16 +1190,20 @@ pub fn unknown() -> Vec<String> {
             out.push(format!("modifier key {:?}: no building or resource lists it", kl.key));
         }
     }
-    // 398: a command's `factors` row and its key's line here name the same command and
-    // resource (a boredom factor's is boredom), so the card says what the factor touches.
+    // A command factor's line takes its command and resource from the `factors` row
+    // (`Target::Factor`): every factor key's line is one, and each such key has one row.
     for cmd in &c.commands {
         for f in &cmd.factors {
             let line = KEYS.iter().chain(TALENT_KEYS).find(|x| x.key == f.key);
-            let res = f.resource.as_deref().unwrap_or("boredom");
-            let agrees = line.is_some_and(|l| matches!(l.target, Command(id) if id == cmd.id) && l.icon == Some(res));
-            if !agrees {
-                out.push(format!("command {:?}: factor {:?} on {res:?} disagrees with its line", cmd.id, f.key));
+            if !line.is_some_and(|l| matches!(l.target, Factor)) {
+                out.push(format!("command {:?}: factor {:?}'s line is not a factor line", cmd.id, f.key));
             }
+        }
+    }
+    for kl in KEYS.iter().chain(TALENT_KEYS).filter(|kl| matches!(kl.target, Factor)) {
+        let rows = c.commands.iter().flat_map(|cmd| &cmd.factors).filter(|f| f.key == kl.key).count();
+        if rows != 1 {
+            out.push(format!("factor line {:?}: {rows} command factors name it, not one", kl.key));
         }
     }
     out

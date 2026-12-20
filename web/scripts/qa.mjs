@@ -1349,13 +1349,7 @@ async function pass(seed, width, theme, others = []) {
     // (322: the day before, "2199, day 365"), and the timeline summary's wave line counts in words.
     await step('fall', 240_000, async () => {
       await toAct2();
-      if (!(await evaluate(`window.hhDebug.cheat({ kind: 'to_arrival' })`))) note('input', 'HH_NEW fall: the to-arrival cheat refused');
-      const open = () => exists('[data-testid="arrival-battle"]');
-      for (let i = 0; i < 8 && !(await open()); i++) {
-        await clear({ until: open });
-        if (!(await open())) await jump(1);
-      }
-      if (!(await open())) return note('input', 'HH_NEW fall: the arrival battle never showed');
+      if (!(await page.toArrival({ on: onModal, jump }))) return note('input', 'HH_NEW fall: the arrival battle never showed');
       const head = flat(await text('[data-testid="arrival-battle"]'));
       const year = /(\d{4}): the swarm arrives/.exec(head)?.[1];
       const date = flat(await text('#day'));
@@ -1374,20 +1368,9 @@ async function pass(seed, width, theme, others = []) {
 
     await step('battle', 360_000, async () => {
       await toAct2();
-      if (!(await evaluate(`window.hhDebug.cheat({ kind: 'warships', count: 30 })`))) note('input', 'HH_NEW battle: the warships cheat refused');
-      if (!(await evaluate(`window.hhDebug.cheat({ kind: 'to_arrival' })`))) note('input', 'HH_NEW battle: the to-arrival cheat refused');
-      const open = () => exists('[data-testid="arrival-battle"]');
-      for (let i = 0; i < 8 && !(await open()); i++) {
-        await clear({ until: open });
-        if (await open()) break;
-        await jump(1);
-        if (i >= 3 && !(await open())) {
-          await speed(1);
-          for (let k = 0; k < 25 && !(await open()); k++) await sleep(100);
-        }
-      }
+      const opened = await page.toArrival({ warships: 30, on: onModal, jump });
       const t0 = Date.now();
-      if (!(await open())) return note('input', 'HH_NEW battle: the arrival battle never showed (warships, to_arrival, 8 held days)');
+      if (!opened) return note('input', 'HH_NEW battle: the arrival battle never showed (warships, to_arrival, 8 held days)');
       // Its first 500 ms (one ~300 ms frame at the open, 322): read apart, tagged known.
       await sleep(Math.max(0, t0 + 500 - Date.now()));
       const opening = await evaluate(`(() => { const g = window.__qaFrames; const w = g ? g.worst : 0; if (g) g.worst = 0; return w; })()`);
@@ -2140,16 +2123,7 @@ async function pass(seed, width, theme, others = []) {
         await evaluate('window.hhDebug.stop()');
         await waitFor(`!window.hhDebug.pilot.running`, 'the autopilot stopped', 30000);
         await sleep(500);
-        while (await exists('[data-testid="arrival-continue"], [data-testid="timeline-summary"], [data-testid="scene"], [data-testid="story-modal"], [data-testid="summary"]')) {
-          if (await exists('[data-testid="arrival-continue"]')) {
-            await evaluate(`document.querySelector('[data-testid="battle-skip"]')?.click()`);
-            await waitFor(`!!document.querySelector('[data-testid="battle-ending"]') || !document.querySelector('[data-testid="battle-canvas"]')`, 'the battle ends', 120000);
-            await click('[data-testid="arrival-continue"]', 'the arrival Continue');
-          } else if (await exists('[data-testid="timeline-summary"]')) await click('[data-testid="continue-timeline"]', 'the timeline summary Continue');
-          else if (await exists('[data-testid="summary"]')) await click('[data-testid="continue"]', 'the run summary Continue');
-          else await page.readStory();
-          await sleep(300);
-        }
+        await page.clearModals({ pause: 300, arrivalMs: 120000 });
       }
       if (Date.now() - t0 > 60000) note('frame', `the autopilot's Everything took ${Math.round((Date.now() - t0) / 1000)} s`);
       // The outcome shows in the Dyson panel once won (no Ending modal since 170: Matt, 165).

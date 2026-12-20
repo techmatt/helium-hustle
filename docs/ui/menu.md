@@ -38,6 +38,19 @@ A browser that gives no IndexedDB still plays: the saves and restart points then
 memory until the page reloads, which a load or a restart does itself (the loaded game
 arrives, the list and the points are gone), and the Saves tab says so.
 
+The ways IndexedDB fails that the page must survive, each found in a review and handled in
+`savedb.ts` `openIndexedDb` and `save.ts` (a change there keeps every one):
+
+- **No IndexedDB at all**: plays from memory, as above.
+- **The open fails or never answers** (an error, or one queued behind a pending delete, 399):
+  after `2 × BLOCKED_MS` the page goes on without the store.
+- **The open blocked** by an older tab's connection that never closes (398): after
+  `BLOCKED_MS` the same; a connection that opens later is closed at once, and this page's own
+  connection closes on another tab's upgrade or wipe (`onversionchange`).
+- **A paged save whose IndexedDB did not open on this visit** (398): `save.ts` returns
+  `unavailable` and leaves the save as it is (reload to play it), never treats it as broken;
+  a save missing its action chunks is set aside, its chunks kept (docs/rulings/engine.md).
+
 ## Saves
 
 - **Named saves** are rows in the Programs Library's layout and wording: a "Save game as

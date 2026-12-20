@@ -727,6 +727,46 @@ fn timelines_takes_the_players_knobs() {
     assert!(matches!(t("bogus=1"), Err(Fail::Usage(_))));
 }
 
+/// 394's review fix: a career that stops short of `ab`'s fork (`--max-ticks`) saved a state
+/// all the same; `ab` removes it and fails naming the seed, so no later question finds it as
+/// a fork state.
+#[test]
+fn ab_removes_the_fork_state_of_a_career_short_of_the_fork() {
+    let (cfg, dir) = (baseline(), root("out/hh-sim-tests/ab-short"));
+    let _ = std::fs::remove_dir_all(&dir);
+    let (states, records) = (format!("{dir}/states"), format!("{dir}/run"));
+    let r = run(&args(&[
+        "ab",
+        "knob:min_gap",
+        "1,3",
+        "--config",
+        &cfg,
+        "--from-timeline",
+        "2",
+        "--max-ticks",
+        "20",
+        "--batch",
+        "2",
+        "--min-seeds",
+        "2",
+        "--max-seeds",
+        "2",
+        "--threads",
+        "1",
+        "--states",
+        &states,
+        "--dir",
+        &records,
+    ]));
+    match r {
+        Err(Fail::Check(m)) => assert!(m.contains("before the fork"), "{m}"),
+        r => panic!("{r:?}"),
+    }
+    for seed in [1, 2] {
+        assert!(!std::path::Path::new(&format!("{states}/g{seed}.json")).exists(), "seed {seed}'s state kept");
+    }
+}
+
 /// Every standing spec (`experiments/*.json`: ladder, balance) loads and builds its
 /// players.
 #[test]

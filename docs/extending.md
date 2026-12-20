@@ -56,7 +56,8 @@ an Earth Tech row in a test: `t.earth_tech.reached.insert(id, t.day)` on a revea
 **A new source of an existing modifier key** is a `Source` variant (`modifiers.rs`) plus a
 branch in `modifiers::each_source`; **a new factor on a command's flows** (a talent's or Earth
 Tech's) is a row in its `factors` in `content/commands.json` (398; checked in
-`content/check.rs`); a source of a command factor's key
+`content/check.rs`), and its key's line in `view/effects.rs` is an `f(key, label, good)` row:
+the card takes the command and icon from the factor row (411); a source of a command factor's key
 (`programs::guarded_factor_keys`) that can be live in Act 1 also widens
 `command_factors_may_be_live` (its test says so). A key whose words don't read from the key
 gets a row in `modifiers::DISPLAY_NAMES`. **A new `Visibility` kind** is evaluated in

@@ -7,8 +7,9 @@
 //   driver(b, opts)  page helpers on it (no `evaluate` or `send`: those are `launch()`'s; `load`
 //                    opens `opts.url` as given, so pass `pageUrl()`'s for `?dev`): waitFor, load, click, panel (a panel or a takeover:
 //                    TAKEOVER_TILES), debugMenu, cheats, setCheats, grant...,
-//                    and the Act 2 routes: clearModals, checkpoint (a quest's),
-//                    namedCheckpoint (New game from…'s), toAct2, toFirstContact
+//                    and the Act 2 routes: clearModals, checkpoint (a quest id:
+//                    `qpower_boot_sequence`), namedCheckpoint (the id of an index.json row with `named: true`:
+//                    `act2_start`, `act2_timeline4`), toAct2, toFirstContact, toArrival
 //   shortCommand     the buy for a building's short resource (both first-shipment loops)
 //   HH_BROWSER       a browser off the usual paths
 import { spawn, spawnSync } from 'node:child_process';
@@ -384,12 +385,36 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
       await sleep(pause);
     }
   };
+  /** The arrival's battle on screen (`[data-testid="arrival-battle"]`). */
+  const atArrival = () => exists('[data-testid="arrival-battle"]');
+  /** From Act 2 with cheats on (after toAct2 or a named checkpoint), to the arrival battle
+   * open, unclicked: `warships` ships granted first (0: none, the fall plays at once), the
+   * to-arrival cheat, then up to `days` jumps (`jump`, default `heldJump`) with what stands
+   * over the game cleared between (`on` as for `clearModals`), and from the fourth a second
+   * at 1x (the jump alone can miss its day). Throws when a cheat refuses; returns whether the
+   * battle opened. Its Continue and Skip are the caller's, or `clearModals`'. */
+  const toArrival = async ({ warships = 0, on, jump: jumpBy = heldJump, days = 8 } = {}) => {
+    if (warships && !(await cheat({ kind: 'warships', count: warships }))) throw new Error('the warships cheat refused');
+    if (!(await cheat({ kind: 'to_arrival' }))) throw new Error('the to-arrival cheat refused');
+    for (let i = 0; i < days && !(await atArrival()); i++) {
+      await clearModals({ until: atArrival, on });
+      if (await atArrival()) break;
+      await jumpBy(1);
+      if (i >= 3 && !(await atArrival())) {
+        await speed(1);
+        for (let k = 0; k < 25 && !(await atArrival()); k++) await sleep(100);
+      }
+    }
+    return atArrival();
+  };
   /** What `#notice` says when a saved checkpoint can't load (src/store.ts
    * `loadSavedCheckpoint`: a stale one the engine can't read, "Regenerate: hh-sim
    * checkpoints make"). */
   const CHECKPOINT_FAILED = /does not load|can't load|could not be read|cannot read|Loading .* failed/;
   /** Loads `quest`'s saved debug checkpoint through Set current quest (cheats on; the page
-   * reloads to it) and waits for the page there. Throws when the quest has none (its pick
+   * reloads to it) and waits for the page there. `quest` is a quest id
+   * (`qpower_boot_sequence`, `qexperiments_service`), never a named checkpoint's id such as
+   * `act2_timeline4` (those are `namedCheckpoint`'s). Throws when the quest has none (its pick
    * would start a skilled player's scout instead) and on a failed load's `#notice`. */
   const checkpoint = async (quest, { ms = 30000 } = {}) => {
     await cheats();
@@ -510,6 +535,8 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     pilotText,
     heldJump,
     clearModals,
+    atArrival,
+    toArrival,
     checkpoint,
     namedCheckpoint,
     toAct2,

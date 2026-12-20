@@ -10,6 +10,10 @@ A fresh target dir's first build goes mostly to hh-core and hh-sim at the test p
 
 samply and the Windows Performance Toolkit need an elevated shell (headless, samply hangs on the UAC prompt). Profile with 305's in-process sampler (`sampler_*.txt` in `experiments/results/305_sim_speed/`: suspend, unwind, 1 ms samples, callers of a hot symbol or lines of a function), or 262's temporary timers (`instr.py`, `experiments/results/262_profiling_performance/README.md`).
 
+A profile's file starts with the exact command it profiled, knobs and all (400: `prof3.txt`
+said nothing of its `one_view=1,no_peek=1`, a compaction lost the fact, and a write-up
+described it as another player's).
+
 ## Disk
 
 The main checkout's `target/` is only the wasm build cache (`npm run game` serves `web/src/wasm/`, not `target/`), and cargo keeps each superseded dependency hash beside the new one, so it doubles within days; deleting it costs one cold wasm build. Cleanup recipe and link-safe scripts: `experiments/results/169_disk_cleanup/`.

@@ -33,6 +33,13 @@ $S handsfree --seeds 1,2 --save out/me/cp      # each career's last state, for `
 A batch of seeds farms to the remote workers (308): `farm-seeds --at HEAD 1 6 out/<item>/r.jsonl
 handsfree --timelines 8`, then `$S farm --table out/<item>/r.jsonl` prints this output less the
 wall times; a candidate set farms from `experiments/results/<item>/farm/` ([farming.md](farming.md)).
+A farmed record is a JSON line: `seed`, `cmd`, `text` (this output), `score`, `cap` (the
+no-win score: `score == cap` means no win) and `length`, with `--json` also `falls`,
+`achievements` and `bests`: read the fields, never parse `text` (farming.md, *The command*).
+
+`--reference` plays the generalist as `timelines --player strong` does (394 found their
+first-win timelines equal to three digits): beside a `timelines` read of a generalist change
+it is the same careers again, not an independent check.
 
 `--stop-losing MEAN` (305, off by default) saves a batch's time on a set that is clearly
 losing: each seed's best possible score so far (1 before its career begins, the timeline

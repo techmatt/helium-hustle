@@ -105,12 +105,19 @@ value for the process, and `timelines` takes `--set` as `compare` does.
   with `--farm` through `farm-seeds --at HEAD` (from Git Bash; a content arm other than the
   shipped value `--native-only`, since a browser worker has loaded the shipped content; a
   fork's states committed under an `experiments/results/<item>/farm/` folder, `--states`: it
-  saves them and asks for the commit).
+  saves them and asks for the commit). Farmed, the arms run one `farm-seeds` job after another
+  (one commit, built once, but N arms cost N jobs in sequence); the report's last line gives
+  each arm's wall time.
 - A batch already in `--dir` (default `out/ab/<target>-<hash of the options>/`) is not played
   again when its `.key` file (the fork, the arm's read and a farm's commit) matches, and is
-  refused when it does not; the report is also written there (`report.txt`). Seeds for a read that must not
+  refused when it does not, naming each input that moved (a fork's states likewise, by their
+  `key.json`); the report is also written there (`report.txt`). Seeds for a read that must not
   be tuned on come from the ledger ([seeds.md](seeds.md)). What it costs:
   [experiments-costs.md](experiments-costs.md).
+- **Farm files already played** (411): `$S ab --read BASE.jsonl ARM.jsonl [...]` prints the
+  same table over existing `timelines --json` or `handsfree --json` farm reads, paired on the
+  seeds every file holds (a handsfree read adds `score`); it plays nothing. Use it, not a
+  per-item pairing script, for any two farm files.
 
 ## Measuring play
 
