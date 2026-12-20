@@ -773,6 +773,24 @@ fn check_act(
 ) -> Result<(), String> {
     let c = content();
     let traded = |good: &str| r.p.shipments.base_values.contains_key(good);
+    // 410: inline lines read, and each is checked as a line of its own would be (the first
+    // error said on the `load` line).
+    if verb == Verb::LoadInline {
+        let lines = crate::program_text::inline_lines(target.unwrap_or(""))?;
+        // The tab takes them only as a program's lines: at most `max_entries`.
+        if lines.len() > r.p.programs.max_entries {
+            return Err(format!("in the braces: at most {} lines", r.p.programs.max_entries));
+        }
+        for (k, e) in lines.iter().enumerate() {
+            check_line(r, g, e, &Block::default()).map_err(|why| {
+                if lines.len() == 1 {
+                    format!("in the braces: {why}")
+                } else {
+                    format!("in the braces, line {}: {why}", k + 1)
+                }
+            })?;
+        }
+    }
     #[derive(PartialEq)]
     enum Takes {
         No,
@@ -790,6 +808,7 @@ fn check_act(
         Verb::LoadTalents => (target.is_some_and(|s| !s.trim().is_empty()), false, Takes::No),
         Verb::Research => (target.is_some_and(|i| i == CHEAPEST || c.research_item(i).is_some()), false, Takes::No),
         Verb::LoadProgram => (target.is_some_and(|s| !s.trim().is_empty()), true, Takes::No),
+        Verb::LoadInline => (target.is_some(), true, Takes::No),
         Verb::AssignProcessors => (target.is_none(), true, Takes::Required),
         Verb::Retire => (target.is_none(), false, Takes::No),
         Verb::Fund => (target.is_some_and(|p| c.project(p).is_some()), false, Takes::Optional),
@@ -873,7 +892,7 @@ pub fn verb_words(verb: Verb) -> String {
     match verb {
         Verb::SetMassDriver => "set mass driver".to_string(),
         Verb::SetGameSpeed => "set speed".to_string(),
-        Verb::LoadProgram => "load".to_string(),
+        Verb::LoadProgram | Verb::LoadInline => "load".to_string(),
         Verb::LoadTalents => "load talents".to_string(),
         _ => serde_json::to_value(verb).ok().and_then(|v| v.as_str().map(|s| s.replace('_', " "))).unwrap_or_default(),
     }

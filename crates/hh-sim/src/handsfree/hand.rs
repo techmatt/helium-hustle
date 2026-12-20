@@ -175,6 +175,10 @@ pub(super) fn hand_action(r: &Rules, g: &hh_core::GameState, tab: u32, op: &Op) 
             let program = to.unwrap_or(tab);
             (!prog::holds_loadout(g, at, program)).then_some(Action::LoadLoadout { loadout: at, program })
         }
+        // 410: no hand action for inline lines. A hand can only type them in (`set_program`),
+        // which leaves the tab unsaved where the line's load marks it saved, so a later `load`
+        // into that tab would be held back for good; the line runs once the game opens it.
+        Verb::LoadInline => None,
         Verb::AssignProcessors => {
             let program = to.unwrap_or(tab);
             let have = g.run.programs.get(program as usize)?.processors;

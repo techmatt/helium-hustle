@@ -51,6 +51,18 @@ fn every_kind_has_its_color() {
     assert_eq!(kinds("else"), pairs(&[("else", "control")]));
     // A quoted saved program's name is never matched.
     assert_eq!(kinds("load \"solar panel\" into B"), pairs(&[("load", "verb")]));
+    // 410: inline code, each line in the braces colored as its own.
+    assert_eq!(
+        kinds("load {2x introspect; build solar panel up to 6} into B"),
+        pairs(&[
+            ("load", "verb"),
+            ("2x", "number"),
+            ("introspect", "verb"),
+            ("build", "verb"),
+            ("solar panel", "thing"),
+            ("6", "number")
+        ])
+    );
 }
 
 #[test]

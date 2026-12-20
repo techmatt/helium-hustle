@@ -434,6 +434,9 @@ pub enum Verb {
     Research,
     /// `load "<program>" into <tab>`.
     LoadProgram,
+    /// (410) `load {<line>; <line>} into <tab>`: inline lines, plain ones only (no block
+    /// lines); `target` their text, `; ` between (`program_text::inline_lines` reads it).
+    LoadInline,
     /// `assign processors <tab> N` (360: up to N, with spare processors only).
     AssignProcessors,
     /// `retire`: a voluntary retirement at the day's end.
@@ -689,6 +692,10 @@ pub struct Program {
     /// The view labels the tab with it and Ctrl+S saves over it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<u32>,
+    /// (410) The tab's lines came from an inline `load {...} into` line: no Library source
+    /// (the label reads "Program B (inline)"); a Library load, Save or Save-as clears it.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub inline: bool,
 }
 
 /// (395) A tab's lines against what was last loaded into it or saved from it.

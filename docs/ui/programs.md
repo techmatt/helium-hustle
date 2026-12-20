@@ -22,6 +22,7 @@ group never split between them.
   `focus <track>`, `pick <part>`, `send science N%`, `pay atlas [N%]`,
   `research <research>`, `research cheapest`,
   `fund <project> [N | max]` (405: inserts `max`), `load "<program>" into <tab>`,
+  `load {<lines>} into <tab>` (410: inserts the first plain command inline, `load {idle} into A`),
   `assign processors <tab> <N | all>`, `load talents "<setup>"` (360: once the Cortex
   is open), both listed with an empty library too (391: naming its one dropdown entry,
   `<no saved programs>` / `<no saved talents>`), `set speed <speed | pause>` (its
@@ -140,7 +141,11 @@ saved program's name, titled with that name ("Program A, run 1"), then its lines
 (399). **The tab's source** (402): each tab remembers the Library program it was loaded from
 or last saved to (the engine's `source`); its tab reads "Program B (BasicStart)", with "*"
 inside the brackets while it has unsaved edits (the engine's `unsaved`), the name cut with
-"…" past 12em. Only that row is tinted (light green clean, yellow unsaved), and its Save
+"…" past 12em. A tab an inline `load {...}` line filled reads "Program B (inline)" (410: the
+engine's `inline`; no source, so Ctrl+S goes to Save-as). In Blocks the Load row's program
+picker ends with **code…**: it shows a text box for the inline lines (`;` between), read on
+Enter or leaving the box as the engine reads `load {...} into <tab>`; code that reads becomes
+the row, code that doesn't stays in the box, "doesn't read" beside it and the engine's reason its hover. Only that row is tinted (light green clean, yellow unsaved), and its Save
 saves at once; another row's Save reads "Overwrite?" on a first press and saves on a second
 (~3 s or a press elsewhere disarms). **Ctrl+S** (Cmd+S) saves the open tab over its source,
 holding off the browser's dialog; with none, it focuses (unfolding) the Save-as name box.

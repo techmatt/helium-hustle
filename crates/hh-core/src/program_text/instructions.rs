@@ -345,6 +345,15 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         .into_iter()
         .map(|(id, _)| (id.clone(), act(Verb::LoadProgram, Some(&id), Some(0), None), None, true))
         .collect();
+    // 410: inline code, filled with the first command the Commands group lists.
+    let inline_code = shown
+        .iter()
+        .find(|c| c.group.is_none() && fam(c).is_none() && !is_pads(c.id))
+        .map(|c| command_name(c.id, None));
+    let inline = inline_code.and_then(|code| {
+        plain(act(Verb::LoadInline, Some(&code), Some(0), None), Some("help:load_inline".to_string()))
+            .map(|i| Instruction { label: "load {<lines>} into <tab>".into(), ..i })
+    });
     // 359: the game speed, each one the player has; `pause` a breakpoint.
     let speeds = programs::GAME_SPEEDS
         .iter()
@@ -358,6 +367,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         "Metaprogramming",
         vec![
             shape("load \"<program>\" into <tab>", library),
+            inline,
             plain(act(Verb::AssignProcessors, None, Some(0), n), None)
                 .map(|i| Instruction { label: "assign processors <tab> <N | all>".into(), ..i }),
             shape("load talents \"<setup>\"", setups),

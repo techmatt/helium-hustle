@@ -3273,6 +3273,10 @@ Write longer programs, and save them to use again.
 
 Runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once N are owned, a fund line once its project is complete, any other line once it runs. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix.
 
+### `panels:programs.load_inline_help.text` 20f0fbdd
+
+Loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands and verbs only, no if, while or until done. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is.
+
 ### `panels:launch_pads.intro.text` e2a5a480
 
 Choose what each pad carries, check what Earth's buyers are paying, and launch.

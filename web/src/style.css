@@ -2687,6 +2687,18 @@ option.unavailable,
 .line-logic input {
   width: 58px;
 }
+/* 410: the Load row's inline code box, sized to its code; code that doesn't read gets a short
+   red note on the row's line (334: rows keep their height), the reason in its hover. */
+.line-logic input.inline-code {
+  width: auto;
+  max-width: 190px;
+  font-family: var(--font-mono);
+}
+.line-logic .inline-code-why {
+  color: var(--neg);
+  font-size: 11px;
+  white-space: nowrap;
+}
 .line-logic .clause,
 .line-logic .up-to {
   display: inline-flex;

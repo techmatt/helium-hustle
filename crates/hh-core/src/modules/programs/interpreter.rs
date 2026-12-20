@@ -498,12 +498,68 @@ pub fn holds_loadout(g: &GameState, at: u32, tab: u32) -> bool {
 /// program is there, the tab doesn't hold it already, and the tab's lines are unsaved
 /// ([`Program::unsaved`]). The line doesn't load: done, the step only (display: its own
 /// tab's light, as a pad line with no pad ready). The tab it names, if so.
+/// (410) An inline `load {...}` line likewise, its lines read.
 pub fn load_blocked(g: &GameState, op: &Op) -> Option<u32> {
-    let Op::Act { verb: Verb::LoadProgram, target, tab: Some(t), .. } = op else {
+    let Op::Act { verb, target, tab: Some(t), .. } = op else {
         return None;
     };
-    let at = loadout_named(g, target.as_deref())?;
-    (!holds_loadout(g, at, *t) && g.run.programs.get(*t as usize).is_some_and(Program::unsaved)).then_some(*t)
+    let what = loading(g, *verb, target.as_deref())?;
+    (!holds_lines(g, &what, *t) && g.run.programs.get(*t as usize).is_some_and(Program::unsaved)).then_some(*t)
+}
+
+/// What a `load` line would put in a tab: a saved program (its slot) or (410) inline lines.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Loading {
+    Library(u32),
+    Inline(Vec<Entry>),
+}
+
+/// A `load` line's lines, if it names some: the first saved program of its name, or its
+/// inline lines as read (410); `None` for another verb, a missing program or inline code
+/// that doesn't read.
+pub fn loading(g: &GameState, verb: Verb, target: Option<&str>) -> Option<Loading> {
+    match verb {
+        Verb::LoadProgram => loadout_named(g, target).map(Loading::Library),
+        Verb::LoadInline => crate::program_text::inline_lines(target?).ok().map(Loading::Inline),
+        _ => None,
+    }
+}
+
+/// Tab `tab` already holds exactly those lines (293: `load` is then done, the pointer left
+/// alone).
+pub fn holds_lines(g: &GameState, what: &Loading, tab: u32) -> bool {
+    match what {
+        Loading::Library(at) => holds_loadout(g, *at, tab),
+        Loading::Inline(lines) => g.run.programs.get(tab as usize).is_some_and(|p| p.entries == *lines),
+    }
+}
+
+/// Loads those lines into tab `tab`, from the top, as saved lines: a Library program as
+/// `load_loadout` (its source), inline lines with no source (410: `Program.inline`).
+fn load_lines(r: &Rules, g: &mut GameState, what: &Loading, tab: u32) -> Result<(), String> {
+    match what {
+        Loading::Library(at) => load_loadout(r, g, *at, tab),
+        Loading::Inline(lines) => load_inline(r, g, lines, tab),
+    }
+}
+
+/// (402) A `load` line found its tab already holding its lines: a Library program becomes
+/// the tab's source unless the source holds those lines too (a copy saved under another
+/// name); (410) inline lines likewise mark it inline, with no source.
+fn held_source(g: &mut GameState, what: &Loading, t: u32) {
+    let kept = g.run.programs[t as usize].source.is_some_and(|s| holds_loadout(g, s, t));
+    let p = &mut g.run.programs[t as usize];
+    match what {
+        _ if kept => {}
+        Loading::Library(at) => {
+            p.source = Some(*at);
+            p.inline = false;
+        }
+        Loading::Inline(_) => {
+            p.source = None;
+            p.inline = true;
+        }
+    }
 }
 
 /// (393) One run of a pad command's program line (`load pads [good]`, `launch pads [good]`;
@@ -633,20 +689,18 @@ fn act(
             }
             ok(crate::modules::research::buy(r, g, item))
         }
-        Verb::LoadProgram => match (loadout_named(g, target), tab) {
+        Verb::LoadProgram | Verb::LoadInline => match (loading(g, verb, target), tab) {
             // 391: left on the empty library's placeholder: nothing to do, done.
-            (None, _) if empty_library_line(target, NO_SAVED_PROGRAMS, None) => LineOutcome::Done,
-            (Some(at), Some(t)) if holds_loadout(g, at, t) => {
-                // (402) The tab holds that program: it is the tab's source, as a load makes it,
-                // unless its source holds those lines too (a copy saved under another name).
-                if !g.run.programs[t as usize].source.is_some_and(|s| holds_loadout(g, s, t)) {
-                    g.run.programs[t as usize].source = Some(at);
-                }
+            (None, _) if verb == Verb::LoadProgram && empty_library_line(target, NO_SAVED_PROGRAMS, None) => {
+                LineOutcome::Done
+            }
+            (Some(what), Some(t)) if holds_lines(g, &what, t) => {
+                held_source(g, &what, t);
                 LineOutcome::Done
             }
             // 395: never over unsaved edits; done, the step only ([`load_blocked`]).
             (Some(_), Some(t)) if g.run.programs.get(t as usize).is_some_and(Program::unsaved) => LineOutcome::Done,
-            (Some(at), Some(t)) => ok(load_loadout(r, g, at, t)),
+            (Some(what), Some(t)) => ok(load_lines(r, g, &what, t)),
             _ => LineOutcome::Failed,
         },
         Verb::AssignProcessors => {
@@ -981,20 +1035,21 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
             Op::Build { .. } | Op::BuyLand { .. } if held(g, &op) == Some(true) => (LineOutcome::Done, next),
             Op::Build { building, .. } => (build(r, g, building, &short), next),
             Op::BuyLand { .. } => (buy_land(r, g, &short), next),
-            Op::Act { verb: Verb::LoadProgram, target, tab: Some(t), .. }
+            Op::Act { verb: verb @ (Verb::LoadProgram | Verb::LoadInline), target, tab: Some(t), .. }
                 if *t as usize == i
                     && !blocked
-                    && !loadout_named(g, target.as_deref()).is_some_and(|at| holds_loadout(g, at, *t))
-                    && !empty_library_line(
-                        target.as_deref(),
-                        NO_SAVED_PROGRAMS,
-                        loadout_named(g, target.as_deref()),
-                    ) =>
+                    && !loading(g, *verb, target.as_deref()).is_some_and(|what| holds_lines(g, &what, *t))
+                    && !(*verb == Verb::LoadProgram
+                        && empty_library_line(
+                            target.as_deref(),
+                            NO_SAVED_PROGRAMS,
+                            loadout_named(g, target.as_deref()),
+                        )) =>
             {
                 // Loading into its own tab: the new lines start at the top
                 // (their first runs at the next step). Already holding them: done, below.
-                if let Some(at) = loadout_named(g, target.as_deref()) {
-                    if load_loadout(r, g, at, *t).is_ok() {
+                if let Some(what) = loading(g, *verb, target.as_deref()) {
+                    if load_lines(r, g, &what, *t).is_ok() {
                         let tally = g.run.today.steps.entry(i as u32).or_default();
                         tally.taken += 1;
                         tally.full += 1;

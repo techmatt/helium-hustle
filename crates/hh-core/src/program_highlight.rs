@@ -250,6 +250,9 @@ fn line_tokens(v: &Vocab, line: &str) -> Vec<Token> {
         let len: usize = line.trim_end().chars().map(char::len_utf16).sum();
         return vec![tok(lead, len, "comment", None)];
     }
+    if let Some(t) = inline_tokens(v, line) {
+        return t;
+    }
     let ws = lex(line);
     let mut out = Vec::new();
     // A repeat count before a command (`4x`, `4 x`, `BATCH x`, `BATCHx`): the verb after it.
@@ -317,6 +320,43 @@ fn line_tokens(v: &Vocab, line: &str) -> Vec<Token> {
         i += 1;
     }
     out
+}
+
+/// (410) `load {<line>; <line>} into B`: `load` a verb and each line in the braces colored
+/// as a line of its own (split at `;` outside quotes); `None` for a line of another look.
+fn inline_tokens(v: &Vocab, line: &str) -> Option<Vec<Token>> {
+    let lead = line.len() - line.trim_start().len();
+    let body = &line[lead..];
+    body.get(..4).filter(|w| w.eq_ignore_ascii_case("load"))?;
+    let open = lead + 4 + (body[4..].len() - body[4..].trim_start().len());
+    if !line[open..].starts_with('{') {
+        return None;
+    }
+    let close = line.rfind('}').filter(|&c| c > open).unwrap_or(line.len());
+    let at = |b: usize| -> usize { line[..b].chars().map(char::len_utf16).sum() };
+    let mut out = vec![Token { from: at(lead), to: at(lead + 4), kind: "verb", resource: None }];
+    let piece = |from: usize, to: usize, out: &mut Vec<Token>| {
+        let shift = at(from);
+        out.extend(line_tokens(v, &line[from..to]).into_iter().map(|t| Token {
+            from: t.from + shift,
+            to: t.to + shift,
+            ..t
+        }));
+    };
+    let mut start = open + 1;
+    let mut quoted = false;
+    for (i, ch) in line[open + 1..close].char_indices() {
+        match ch {
+            '"' | '\u{201c}' | '\u{201d}' => quoted = !quoted,
+            ';' if !quoted => {
+                piece(start, open + 1 + i, &mut out);
+                start = open + 2 + i;
+            }
+            _ => {}
+        }
+    }
+    piece(start, close, &mut out);
+    Some(out)
 }
 
 /// Each line of `text` (split at `\n`) as its colored spans, in order.

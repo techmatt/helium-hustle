@@ -54,7 +54,9 @@ statement is red (a comment goes on its own line). **Aliases:** an id for a name
 <N | all>`, `load "<saved program>" into B` (360: the tab by its letter; `program B` still
 reads. 359: the name quoted, keeping its case,
 so a name with a comma reads; the unquoted form of before still reads, its words as they
-stand, and curly quotes read as straight).
+stand, and curly quotes read as straight); (410) `load {introspect; fund nationalists} into B`,
+inline lines in braces, `;` between (outside quotes), written back as each line's own text
+joined by `; `; a block line, note or nested brace inside is red on the `load` line.
 
 **Verbs** ([programs-verbs.md](programs-verbs.md)), written: `run <building> <N | all>` (the
 count required), `set mass driver <good>`, `focus <track>`, `pick <option>` (a part's name

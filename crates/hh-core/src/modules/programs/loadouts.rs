@@ -1,7 +1,7 @@
 //! The loadout library (the career's saved programs): save, load, rename, delete.
 
 use crate::rules::Rules;
-use crate::state::{slot_letter, GameState, Loadout};
+use crate::state::{slot_letter, Entry, GameState, Loadout};
 
 /// A loadout name as kept: trimmed, not empty, at most `loadout_name_max`
 /// characters.
@@ -56,6 +56,7 @@ pub fn save_loadout(r: &Rules, g: &mut GameState, program: u32, slot: Option<u32
     let p = &mut g.run.programs[program as usize];
     p.mark_saved();
     p.source = Some(wrote);
+    p.inline = false;
     Ok(())
 }
 
@@ -72,6 +73,19 @@ pub fn load_loadout(r: &Rules, g: &mut GameState, loadout: u32, program: u32) ->
     let p = &mut g.run.programs[program as usize];
     p.mark_saved();
     p.source = Some(loadout);
+    p.inline = false;
+    Ok(())
+}
+
+/// (410) Replaces a program's lines with inline lines (an inline `load {...} into` line),
+/// checked as a Library load's are: saved lines (395), with no source, marked inline.
+pub fn load_inline(r: &Rules, g: &mut GameState, lines: &[Entry], program: u32) -> Result<(), String> {
+    super::check_entries(r, g, program, lines)?;
+    super::put_entries(g, program, lines)?;
+    let p = &mut g.run.programs[program as usize];
+    p.mark_saved();
+    p.source = None;
+    p.inline = true;
     Ok(())
 }
 

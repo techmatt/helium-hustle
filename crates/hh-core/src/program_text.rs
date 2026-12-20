@@ -241,6 +241,8 @@ pub fn op_text(op: &Op) -> String {
                 // 359: a saved program's name quoted, as it is (names keep their case).
                 // 360: the tab by its letter alone (`into program A` still reads).
                 Verb::LoadProgram => format!("load \"{}\" into {}", target.as_deref().unwrap_or(""), p()),
+                // 410: the inline lines as stored, `; ` between.
+                Verb::LoadInline => format!("load {{{}}} into {}", target.as_deref().unwrap_or(""), p()),
                 Verb::AssignProcessors => format!("assign processors {}{}", p(), n()),
                 Verb::Retire => "retire".to_string(),
                 // 405: the most a day is `max` (`all` before, still read).
@@ -657,6 +659,103 @@ fn unquote(name: &str) -> &str {
     name
 }
 
+/// (410) Inline code's pieces: split at each `;` outside quotes (a quoted program name may
+/// hold one), each trimmed, empty ones (a trailing `;`) dropped.
+fn inline_pieces(code: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let mut start = 0;
+    let mut quoted = false;
+    for (i, ch) in code.char_indices() {
+        match ch {
+            '"' | '\u{201c}' | '\u{201d}' => quoted = !quoted,
+            ';' if !quoted => {
+                out.push(code[start..i].trim());
+                start = i + 1;
+            }
+            _ => {}
+        }
+    }
+    out.push(code[start..].trim());
+    out.retain(|s| !s.is_empty());
+    out
+}
+
+/// (410) Inline code's lines (`introspect; fund nationalists`), each read as a program line
+/// at depth 0 ([`parse_line`]): plain lines only, never a block line (`if`, `while`, `else`,
+/// `until done`), a note, a line naming a variable (`SET` too) or another inline load.
+/// `Err` says why not, naming the line when there are several.
+pub fn inline_lines(code: &str) -> Result<Vec<Entry>, String> {
+    let pieces = inline_pieces(code);
+    if pieces.is_empty() {
+        return Err("no lines in the braces".to_string());
+    }
+    let at = |k: usize, e: &str| {
+        if pieces.len() == 1 {
+            format!("in the braces: {e}")
+        } else {
+            format!("in the braces, line {}: {e}", k + 1)
+        }
+    };
+    pieces
+        .iter()
+        .enumerate()
+        .map(|(k, line)| {
+            if line.contains(['{', '}']) {
+                return Err(at(k, "braces don't nest"));
+            }
+            if line.starts_with('#') {
+                return Err(at(k, "no notes in braces"));
+            }
+            let (op, var) = parse_line(line).map_err(|e| at(k, &e))?;
+            if matches!(op, Op::If { .. } | Op::While { .. } | Op::Else {} | Op::UntilDone {}) {
+                return Err(at(k, "plain lines only: no if, while, else or until done"));
+            }
+            let e = Entry { op, depth: 0, var };
+            // The variables' bookkeeping (a save's table, a removal, Text's header lines)
+            // reads a line's own variables, never the ones inside braces: none there.
+            if !e.variables().is_empty() {
+                return Err(at(k, "no variables in braces: save the lines as a Library program"));
+            }
+            Ok(e)
+        })
+        .collect()
+}
+
+/// (410) Inline lines as a `load {...}` line stores and writes them: each line's text, `; `
+/// between.
+pub fn inline_text(entries: &[Entry]) -> String {
+    entries.iter().map(entry_text).collect::<Vec<_>>().join("; ")
+}
+
+/// (410) `load {<line>; <line>} into <tab>`, its lines read and written back as
+/// [`inline_text`]; `None` for a line of another form (no `{` after `load`).
+fn load_inline(line: &str) -> Result<Option<Op>, String> {
+    let body = line.trim();
+    let Some(rest) = body.get(..4).filter(|w| w.eq_ignore_ascii_case("load")).map(|_| body[4..].trim_start()) else {
+        return Ok(None);
+    };
+    let Some(inner) = rest.strip_prefix('{') else {
+        return Ok(None);
+    };
+    let Some(close) = inner.rfind('}') else {
+        return Err("load {...}: no closing brace".to_string());
+    };
+    let lines = inline_lines(&inner[..close])?;
+    let tail = words_of(&inner[close + 1..]);
+    let tail: Vec<&str> = tail.iter().map(String::as_str).collect();
+    let t = match tail.split_first() {
+        Some((&"into", tab)) if !tab.is_empty() => {
+            let (t, used) = tab_words(tab)?;
+            if used != tab.len() {
+                return Err("words after the program number".to_string());
+            }
+            t
+        }
+        _ => return Err("load {...} into <tab>: which tab?".to_string()),
+    };
+    Ok(Some(Op::Act { verb: Verb::LoadInline, target: Some(inline_text(&lines)), tab: Some(t), amount: None }))
+}
+
 fn load_program(line: &str) -> Result<Option<Op>, String> {
     let body = line.trim();
     let Some((first, rest)) = body.split_once(char::is_whitespace) else {
@@ -715,6 +814,10 @@ pub fn parse_op(line: &str) -> Result<Op, String> {
 /// as a variable where a number goes, or as a condition's reading; `SET <NAME> = ...`
 /// sets one. Whether the table holds the name is `programs::check_line`'s to say.
 pub fn parse_line(line: &str) -> Result<(Op, Option<String>), String> {
+    // 410: inline code first, its own lines read (and their variables marked) one by one.
+    if let Some(op) = load_inline(line)? {
+        return Ok((op, None));
+    }
     if let Some(set) = set_line(line)? {
         return Ok(set);
     }

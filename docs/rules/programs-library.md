@@ -19,7 +19,7 @@ Library's Load, the startup program) make its lines the saved ones; `set_program
 `edit_program` are edits. (398) A tab also has unsaved edits, empty or not, while
 `Program.draft` is set: the page's Text editor holds a draft of it not applied yet
 (`set_program_draft`, sent when that changes; no program edit). The `load` verb never replaces unsaved edits
-([programs-verbs.md](programs-verbs.md)); `load_loadout` always replaces. A new run's tabs
+([programs-verbs.md](programs-verbs.md)), its inline form (410) included; `load_loadout` always replaces. A new run's tabs
 start empty, `never`.
 
 **The editor's lists** (376, display only): every command, building, research item, project,

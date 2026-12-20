@@ -131,6 +131,20 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   going on from its next step; amendment #13469). The story's drops to 1x (355) still win;
   the line speeds up again when it next runs. Sim players ignore it (no play effect). Program
   names are **quoted** in text (a name with a comma reads); the old unquoted form still reads.
+- **Inline code in `load` (Matt, Dec 19; 410).** `load {introspect; fund nationalists} into
+  B` beside the quoted Library form: braces hold plain lines (commands and verbs), `;`
+  between; no `if`, `while`, `until done:` or other block line (an error on the `load`
+  line); each inner line checked as a normal line when written, its error on the `load` line.
+  Otherwise a Library load: the unsaved-work guard (395/398), done when the tab already holds
+  those lines; no Library source, labeled "Program B (inline)", Ctrl+S to Save-as (402).
+  Blocks: the Load row's program picker gains "code…", a text box. *Defaults (410):* no
+  notes, nested braces or variables (a `SET` too) inside, nor more lines than a program
+  holds; empty braces an error; stored as each line's text joined by `; ` (verb `load_inline`); the mark
+  kept through edits ("(inline*)"), cleared by a Library load, Save or Save-as; a line done
+  because the tab holds its lines marks the tab inline unless its source holds them; the
+  instruction list's entry inserts the first plain command (`load {idle} into A`); Blocks'
+  box applies on Enter or leaving it, code that doesn't read kept there ("doesn't read",
+  the reason in its hover, the row one line high).
 - **`fund <project>` (2026-11-20).** A `fund <project> [amount]` verb funding a project the
   way the Projects panel does; it may be switched off later, one config change
   (`fund_verb`). *Defaults (039):* `fund P N` sets N a day on every cost of P (rules in

@@ -208,6 +208,13 @@ function cardBody(v: View, card: string) {
         <p>{panelText('programs.until_done_help')}</p>
       </TextCard>
     );
+  } else if (kind === 'help' && id === 'load_inline') {
+    // 410: inline code in `load`, from content/panels.json.
+    return (
+      <TextCard title="Load inline lines">
+        <p>{panelText('programs.load_inline_help')}</p>
+      </TextCard>
+    );
   } else if (kind === 'cortex_setup') {
     const t = v.cortex?.talents.find((x) => x.name === id);
     if (t)

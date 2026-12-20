@@ -14,6 +14,7 @@ import { Bar, ResChip, ShortNote, capText, commandName, lineCommand, name, short
 import { clauseModulo, clauseValue, otherUnit, sameEntry } from './programEdit';
 import { commandHelp, tip, buttonTip } from './helpText';
 import { groupBuildings, groupTargets, type Grouped } from './pickerGroups';
+import { parseProgramText } from '../store';
 
 const CMPS: [Cmp, string][] = [
   ['gt', '>'],
@@ -34,12 +35,21 @@ const VERB_LABELS: Record<Verb, string> = {
   load_talents: 'Load talents',
   research: 'Research',
   load_program: 'Load',
+  load_inline: 'Load',
   assign_processors: 'Assign processors',
   retire: 'Retire',
   fund: 'Fund',
   pay_atlas: 'Pay ATLAS',
   set_game_speed: 'Set speed',
 };
+
+/** (410) A `load` line: a Library program's (`load_program`) or inline code's (`load_inline`). */
+function loadVerb(verb: Verb): boolean {
+  return verb === 'load_program' || verb === 'load_inline';
+}
+
+/** (410) The Load row's program picker's last option: inline code, typed in a text box. */
+const CODE = ' code';
 
 /** A verb whose amount is a percent (`send science 40%`, `pay atlas 100%`). */
 function percentVerb(verb: Verb): boolean {
@@ -170,7 +180,9 @@ function allWord(verb: Verb): string {
 function actText(v: View, e: Extract<Entry, { op: 'act' }>): string {
   const spec = v.verbs.find((x) => x.verb === e.verb);
   const target = e.target ? spec?.targets?.find((t) => t.value === e.target)?.label ?? targetWords(v, e.target) : spec?.target_all ? 'all' : '';
-  const tab = e.tab != null ? (e.verb === 'load_program' ? `into ${slotLetter(e.tab)}` : slotLetter(e.tab)) : '';
+  const tab = e.tab != null ? (loadVerb(e.verb) ? `into ${slotLetter(e.tab)}` : slotLetter(e.tab)) : '';
+  // 410: inline code in braces, as written.
+  if (e.verb === 'load_inline') return [verbLabel(v, e.verb), `{${e.target ?? ''}}`, tab].join(' ');
   // 328: a variable standing for the amount by its name.
   const n = e.amount != null && e.amount !== 'all' ? (e.var ?? String(e.amount.n)) : '';
   const amount =
@@ -845,12 +857,68 @@ function GroupedOptions<T>({ list, option }: { list: Grouped<T>; option: (item: 
   );
 }
 
+/** (410) Inline code's text box (`introspect; fund nationalists`): Enter or leaving it reads
+ * the code as the engine reads `load {<code>} into <tab>`. Code that reads becomes the row;
+ * code that doesn't stays in the box, "doesn't read" beside it, the engine's reason its hover. */
+function CodeField({ e, set }: { e: Extract<Entry, { op: 'act' }>; set: (e: Entry) => void }) {
+  const now = e.verb === 'load_inline' ? (e.target ?? '') : '';
+  const [draft, setDraft] = useState<string | null>(null);
+  const [why, setWhy] = useState<string | null>(null);
+  const commit = (raw: string) => {
+    const text = raw.trim();
+    if (text === now) {
+      setDraft(null);
+      setWhy(null);
+      return;
+    }
+    const parsed = parseProgramText(`load {${text}} into ${slotLetter(e.tab ?? 0)}`);
+    const line = parsed.lines[0];
+    const entry = line?.entry != null ? parsed.entries[line.entry] : undefined;
+    if (!entry || line.status === 'red' || entry.op !== 'act') {
+      setWhy(line?.reason ?? "doesn't read");
+      return;
+    }
+    setDraft(null);
+    setWhy(null);
+    set({ ...entry, ...(e.depth ? { depth: e.depth } : {}) });
+  };
+  const text = draft ?? now;
+  return (
+    <>
+      <input
+        type="text"
+        class="inline-code"
+        data-inline-code
+        aria-label="Code"
+        placeholder="line; line"
+        autoComplete="off"
+        spellcheck={false}
+        size={Math.max(14, text.length + 1)}
+        value={text}
+        {...tip('Plain lines, a semicolon between them; Enter to apply')}
+        onInput={(ev) => setDraft(ev.currentTarget.value)}
+        onChange={(ev) => commit(ev.currentTarget.value)}
+      />
+      {/* 334: rows keep their height: a compact note on the row's line, the reason in its hover. */}
+      {why !== null && (
+        <span class="inline-code-why" data-inline-why={why} {...tip(why)}>
+          doesn't read
+        </span>
+      )}
+    </>
+  );
+}
+
 /** The one editor of every verb: `<verb> <target> [tab] [amount]`, each slot a dropdown or a
  * number as the view's verb list says. */
 function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set: (e: Entry) => void }) {
-  const spec = v.verbs.find((x) => x.verb === e.verb);
+  // 410: an inline load edits as the Load row, its picker on "code…" with a text box.
+  const inline = e.verb === 'load_inline';
+  const [coding, setCoding] = useState(false);
+  const code = inline || (coding && e.verb === 'load_program');
+  const spec = v.verbs.find((x) => x.verb === (inline ? 'load_program' : e.verb));
   const targets = spec?.targets ?? null;
-  const known = !e.target || targets?.some((t) => t.value === e.target);
+  const known = inline || !e.target || targets?.some((t) => t.value === e.target);
   // A line whose verb isn't on offer now (locked, kept amber) shows its target as words.
   const options: { value: string; label: string; unavailable?: boolean }[] | null =
     targets && !known && e.target ? [{ value: e.target, label: targetWords(v, e.target) }, ...targets] : targets;
@@ -858,7 +926,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
   const amountText = e.amount == null ? '' : e.amount === 'all' ? allWord(e.verb) : String(e.amount.n);
   return (
     <span class="line-logic" data-verb={e.verb}>
-      <select aria-label="Verb" value={e.verb} onChange={(ev) => set({ ...newAct(v, ev.currentTarget.value as Verb), ...(e.depth ? { depth: e.depth } : {}) })}>
+      <select aria-label="Verb" value={inline ? 'load_program' : e.verb} onChange={(ev) => set({ ...newAct(v, ev.currentTarget.value as Verb), ...(e.depth ? { depth: e.depth } : {}) })}>
         {/* A verb with nothing to name yet (Fund with no open project) would make a line the
             engine refuses: offered, not pickable. (391: Load with an empty library names its
             placeholder, so it is pickable.) */}
@@ -873,7 +941,17 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
         })}
       </select>
       {options && (
-        <select aria-label="Target" value={e.target ?? ''} onChange={(ev) => set({ ...e, target: ev.currentTarget.value === '' ? null : ev.currentTarget.value })}>
+        <select
+          aria-label="Target"
+          value={code ? CODE : e.target ?? ''}
+          onChange={(ev) => {
+            const value = ev.currentTarget.value;
+            // 410: "code…" shows the text box; the line changes once its code reads.
+            if (value === CODE) return setCoding(true);
+            setCoding(false);
+            set({ ...e, verb: inline ? 'load_program' : e.verb, target: value === '' ? null : value });
+          }}
+        >
           {spec?.target_all && <option value="">all</option>}
           {/* 402: Research's and Fund's choices under their panel's headings. */}
           <GroupedOptions
@@ -884,13 +962,15 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
               </option>
             )}
           />
+          {loadVerb(e.verb) && <option value={CODE}>code…</option>}
         </select>
       )}
+      {code && <CodeField e={e} set={set} />}
       {!spec && e.target && <span class="muted">{targetWords(v, e.target)}</span>}
       {!spec && e.amount != null && <span class="muted">{e.amount === 'all' ? allWord(e.verb) : percentVerb(e.verb) ? `${e.amount.n}%` : e.amount.n}</span>}
       {spec?.tab && (
         <label>
-          {e.verb === 'load_program' ? 'into' : ''}
+          {loadVerb(e.verb) ? 'into' : ''}
           <select aria-label="Program" value={String(e.tab ?? 0)} onChange={(ev) => set({ ...e, tab: Number(ev.currentTarget.value) })}>
             {v.programs.map((_, i) => (
               <option key={i} value={String(i)}>

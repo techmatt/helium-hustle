@@ -1,7 +1,8 @@
 // The Programs view's tab bar, one tab a program (a dot while processors run it), and the
 // shown program's Restart button (377), shared by the Blocks and Text editors. A tab with a
 // source Library program names it (402): "Program B (BasicStart)", "(BasicStart*)" with
-// unsaved edits (the engine's `unsaved`), a long name cut with "…" (CSS).
+// unsaved edits (the engine's `unsaved`), a long name cut with "…" (CSS). A tab loaded by an
+// inline `load {...}` line reads "Program B (inline)" (410: the engine's `inline`).
 
 import type { ProgramView } from '../engine';
 import { act, store } from '../store';
@@ -18,7 +19,8 @@ export function ProgramTabs({ programs, at, testid, title, pick }: { programs: P
     <>
       <div class="te-tabs" role="tablist">
         {programs.map((q, i) => {
-          const source = q.source != null ? library[q.source]?.name : undefined;
+          const named = q.source != null ? library[q.source]?.name : undefined;
+          const source = named ?? (q.inline ? 'inline' : undefined);
           return (
           <button
             type="button"
@@ -27,9 +29,18 @@ export function ProgramTabs({ programs, at, testid, title, pick }: { programs: P
             data-testid={`${testid}${i}`}
             aria-selected={i === at}
             class={i === at ? 'active' : ''}
-            data-source={source}
+            data-source={named}
+            data-inline={named === undefined && q.inline ? '' : undefined}
             data-unsaved={source !== undefined && q.unsaved ? '' : undefined}
-            {...tip(i === at ? (source !== undefined ? `From the Library's ${source}${q.unsaved ? ', with unsaved edits' : ''}` : undefined) : title)}
+            {...tip(
+              i === at
+                ? named !== undefined
+                  ? `From the Library's ${named}${q.unsaved ? ', with unsaved edits' : ''}`
+                  : source !== undefined
+                    ? `Loaded by an inline load line${q.unsaved ? ', with unsaved edits' : ''}`
+                    : undefined
+                : title,
+            )}
             onClick={() => i !== at && pick(i)}
           >
             {q.processors > 0 ? '● ' : ''}Program {slotLetter(i)}

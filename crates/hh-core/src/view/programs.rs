@@ -57,6 +57,9 @@ pub struct ProgramView {
     /// tab with a source too, as no saved program is empty): its label's "*" and its source
     /// row's yellow.
     pub unsaved: bool,
+    /// (410) The tab's lines came from an inline `load {...}` line (`Program::inline`), it
+    /// has no source and holds lines: the label reads "Program B (inline)".
+    pub inline: bool,
 }
 
 /// A program tab's status light: how its steps went the last day played.
@@ -324,6 +327,7 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
             draft: p.draft,
             source: p.source,
             unsaved: p.unsaved() || p.source.is_some() && p.entries.is_empty(),
+            inline: p.inline && p.source.is_none() && !p.entries.is_empty(),
         })
         .collect()
 }

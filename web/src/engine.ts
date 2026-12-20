@@ -292,6 +292,7 @@ export type Verb =
   | 'load_talents'
   | 'research'
   | 'load_program'
+  | 'load_inline'
   | 'assign_processors'
   | 'retire'
   | 'fund'
@@ -424,6 +425,9 @@ export interface ProgramView {
   source?: number | null;
   /** (402) The tab holds unsaved edits (a draft included): the label's "*", the row's yellow. */
   unsaved: boolean;
+  /** (410) The tab's lines came from an inline `load {...}` line, with no source: the label's
+   * "(inline)". */
+  inline: boolean;
 }
 
 /** A program tab's light: green every step ran in full, yellow some were short or
