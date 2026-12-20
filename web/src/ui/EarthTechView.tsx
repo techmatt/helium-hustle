@@ -38,7 +38,22 @@ export const earthTechTakeover: Takeover = {
   label: 'Earth Tech',
   title: <>Earth Tech</>,
   intro: 'earth_tech.intro',
-  noStrip: true,
+  // 415: the day's total Earth Tech (the head's `et-total` before), its split on hover.
+  chip: (s) => {
+    const et = s.view.earth_tech;
+    if (!et) return null;
+    return (
+      <span data-testid="et-total">
+        Earth Tech <b>{rate(dayTotals(shownTracks(et, s.cheatsEnabled)).total)}</b>
+      </span>
+    );
+  },
+  chipTip: (s) => {
+    const et = s.view.earth_tech;
+    if (!et) return undefined;
+    const tot = dayTotals(shownTracks(et, s.cheatsEnabled));
+    return `${rate(tot.own)} Earth's own + ${rate(tot.directed)} directed by you`;
+  },
   shown: (s) => navShown(s.view, 'earth_lab'),
   render: (s) => <EarthTechView s={s} />,
 };
@@ -199,8 +214,8 @@ function noFocus(et: ETView): string {
   return et.tracks.some((t) => t.ticked) ? 'None of the tracks you tick takes Focus.' : 'You tick no track, so it goes nowhere.';
 }
 
-/** The top (368): the day's total, Earth's own research, and the group you direct (Focus, the
- * funnel, Other income, where it goes). */
+/** The top (368): Earth's own research and the group you direct (Focus, the funnel, Other
+ * income, where it goes); the day's total is the header's chip (415). */
 function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrackView[] }) {
   const setFunnel = (percent: number) => act({ type: 'set_earth_tech_funnel', percent });
   const pg = v.buildings.find((b) => b.id === 'proving_grounds');
@@ -213,13 +228,6 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
   const targets = targetNames(et);
   return (
     <div class="et-head" data-testid="et-head">
-      <div class="et-total" data-testid="et-total">
-        <span class="xv-kicker">Earth Tech</span>
-        <span class="et-total-num">{rate(tot.total)}</span>
-        <span class="muted">
-          {rate(tot.own)} Earth's own + {rate(tot.directed)} directed by you
-        </span>
-      </div>
       <div class="et-group" data-group="own">
         <h3 class="xv-kicker">
           Earth's own research

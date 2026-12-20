@@ -8,7 +8,7 @@
 import { useState } from 'preact/hooks';
 import { engine } from '../engine';
 import type { Store } from '../store';
-import { PanelLine } from './common';
+import { PanelHeader, PanelLine } from './common';
 import { Saves } from './Saves';
 import { Settings } from './Settings';
 
@@ -29,7 +29,7 @@ export function Menu({ s }: { s: Store }) {
   };
   return (
     <div class="panel menu" data-panel="menu" data-menu-tab={tab}>
-      <h2>Menu</h2>
+      <PanelHeader title="Menu" />
       <div class="mode-toggle menu-tabs" role="tablist" aria-label="Menu">
         {TABS.map((t) => (
           <button type="button" key={t.id} role="tab" data-testid={`menu-tab-${t.id}`} aria-selected={tab === t.id} class={tab === t.id ? 'active' : ''} onClick={() => pick(t.id)}>

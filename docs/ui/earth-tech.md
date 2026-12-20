@@ -24,8 +24,9 @@ open, says "Grows only from the Earth Tech you direct." under its points (248, 3
 
 ## The view
 
-- **The top** (368): Earth Tech a day, split into Earth's own and what you direct (the
-  tracks' engine parts summed, `dayTotals`). Then two groups. **Earth's own research**
+- **The top** (368): Earth Tech a day is the header's chip (415), its split into Earth's
+  own and what you direct on hover (the tracks' engine parts summed, `dayTotals`). The body
+  opens with two groups. **Earth's own research**
   (Passive): "Earth's scientists make 2.8/day, distributing their research between
   Industry, Aerospace and Society." (the open tracks that grow on their own, from content).
   **Directed by you:** **Focus** (its share, "of Earth's own research goes to the tracks you

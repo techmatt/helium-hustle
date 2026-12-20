@@ -27,6 +27,46 @@ export function PanelLine({ id, vars }: { id: string; vars?: Record<string, Comp
   return <>{fillParts<ComponentChildren>(rowById(panelRows, id).text, vars)}</>;
 }
 
+/** Every panel's and takeover's header (Matt, Dec 20; 415): one row, **Title** · its help
+ * line (a `content/panels.json` row, `help` its id; none on the Menu), then an optional stat
+ * chip (Research, Earth Tech, Cortex, Achievements only), then optional right-side controls
+ * (`children`). Nothing here repeats the left resource panel or the bottom bar. */
+export function PanelHeader({
+  title,
+  help,
+  vars,
+  chip,
+  chipTip,
+  children,
+}: {
+  title: ComponentChildren;
+  help?: string;
+  vars?: Record<string, ComponentChildren>;
+  chip?: ComponentChildren;
+  chipTip?: string;
+  children?: ComponentChildren;
+}) {
+  return (
+    <div class="panel-head" data-testid="panel-head">
+      <h2>{title}</h2>
+      {help && (
+        <span class="panel-help muted" data-testid="panel-help">
+          <span class="panel-help-sep" aria-hidden="true">
+            ·{' '}
+          </span>
+          <PanelLine id={help} vars={vars} />
+        </span>
+      )}
+      {chip != null && chip !== false && (
+        <span class="panel-chip" data-testid="panel-chip" {...tip(chipTip)}>
+          {chip}
+        </span>
+      )}
+      {children != null && children !== false && <span class="panel-controls">{children}</span>}
+    </div>
+  );
+}
+
 /** A resource's chip, its name as the tooltip. */
 export function ResChip({ v, id, size }: { v: View; id: string; size?: number }) {
   return <Chip id={id} title={name(v, id)} size={size} />;

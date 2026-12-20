@@ -16,7 +16,7 @@ import { justMoved, playedBeats, replayScene, replayStory, sceneForAct, type Sto
 import { paragraphsOf } from '../story';
 import { QuestPicture, actBand, scenePanel } from './art';
 import { ScopeIcon } from './icons';
-import { Mechanics, PanelLine, ProgressBar, QuestProgress, QuestTitle, numBelow } from './common';
+import { Mechanics, PanelHeader, PanelLine, ProgressBar, QuestProgress, QuestTitle, numBelow } from './common';
 import { EffectGroups } from './effectLines';
 import { tip } from './helpText';
 
@@ -207,7 +207,7 @@ export function Story({ s }: { s: Store }) {
   }, []);
   return (
     <div class="panel story-panel" data-panel="story">
-      <h2>Story</h2>
+      <PanelHeader title="Story" help="story.intro" />
       <div class="story-timeline" data-testid="story-timeline">
         {bands(v).map((a) => (
           <section key={a.act} class="story-act" data-act={a.act} data-reached="1">
@@ -368,20 +368,32 @@ export function Achievements({ s }: { s: Store }) {
   const missing = g.missing_allowed === 1 ? 'one entry' : `${g.missing_allowed} entries`;
   return (
     <div class="panel" data-panel="achievements">
-      <h2>
-        Achievements{' '}
-        <span class="muted">
-          {all.filter((a) => a.earned).length}/{all.length}
-        </span>
-      </h2>
+      <PanelHeader
+        title="Achievements"
+        help="achievements.intro"
+        chip={
+          <span data-testid="achievements-count">
+            {all.filter((a) => a.earned).length}/{all.length}
+          </span>
+        }
+        chipTip="Achievements earned, of all"
+      />
+      {/* The rules (415: a body paragraph, panels.json rows). */}
       <p class="muted intro" data-testid="achievements-rule">
-        <PanelLine id="achievements.intro" /> A row pays its reward with at most {missing} missing; one achievement alone gives nothing. Each is earned
-        once, from Act 2 on, in any run, and kept permanently.{' '}
-        {g.hands_off_days != null
-          ? 'This run still counts for the fixed program challenges (★ Fixed programs).'
-          : g.program_fixed
-            ? ''
-            : 'This run no longer counts for the fixed program challenges: a program changed after day 1, or something was bought by hand.'}
+        <PanelLine id="achievements.rule" vars={{ missing }} />
+        {g.hands_off_days != null ? (
+          <>
+            {' '}
+            <PanelLine id="achievements.rule_fixed_counts" />
+          </>
+        ) : (
+          !g.program_fixed && (
+            <>
+              {' '}
+              <PanelLine id="achievements.rule_fixed_lost" />
+            </>
+          )
+        )}
       </p>
       <HandsOffMarker s={s} />
       {shown.map((row) => (

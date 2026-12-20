@@ -9,7 +9,7 @@ import { capitalize, num, signed } from '../format';
 import { storageGet, storageSet } from '../save';
 import { IDEOLOGY_DETAILS_KEY as DETAILS_KEY } from '../storageKeys';
 import type { Store } from '../store';
-import { Bar, PanelLine, modText, panelText } from './common';
+import { Bar, PanelHeader, PanelLine, modText, panelText } from './common';
 import { emblemArt } from './cardArt';
 import { Chip } from './icons';
 import { tip } from './helpText';
@@ -166,22 +166,18 @@ export function Ideologies({ s }: { s: Store }) {
   const effects = v.ideology_effects;
   return (
     <div class="panel" data-panel="ideologies">
-      <div class="panel-head">
-        <h2>Ideologies</h2>
+      <PanelHeader title="Ideologies" help="ideologies.intro">
         <label class="hide-completed" data-testid="ideology-details-toggle">
           <input type="checkbox" checked={details} onChange={(e) => toggle((e.target as HTMLInputElement).checked)} /> <PanelLine id="ideologies.details" />
         </label>
-      </div>
-      <p class="muted">
-        <PanelLine id="ideologies.intro" />
-        {/* 297: Unity (Society's capstone) cuts that cost; the factor is the engine's. */}
-        {v.saga.timeline?.earth_tech.reached.unity !== undefined && (
-          <>
-            {' '}
-            <PanelLine id="ideologies.intro_unity" vars={{ pct: `${num(Number(v.modifiers.ideology_cross_mult) * 100)}%` }} />
-          </>
-        )}
-      </p>
+      </PanelHeader>
+      {/* 297: Unity (Society's capstone) cuts that cost; the factor is the engine's. A body
+          line since 415 (the header's help line is one sentence). */}
+      {v.saga.timeline?.earth_tech.reached.unity !== undefined && (
+        <p class="muted" data-testid="ideologies-unity">
+          <PanelLine id="ideologies.intro_unity" vars={{ pct: `${num(Number(v.modifiers.ideology_cross_mult) * 100)}%` }} />
+        </p>
+      )}
       {details && (
         <ul class="plain ideology-details" data-testid="ideology-details">
           {effects.map((e, i) => (

@@ -4,7 +4,7 @@
 import type { View } from '../engine';
 import { num, small } from '../format';
 import { act, store, type Store } from '../store';
-import { Bar, PanelLine, ResChip, Section, name, numBelow } from './common';
+import { Bar, PanelHeader, PanelLine, ResChip, Section, name, numBelow } from './common';
 import { padState } from './padState';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
@@ -27,10 +27,7 @@ export function LaunchPads({ s }: { s: Store }) {
   };
   return (
     <div class="panel" data-panel="launch_pads">
-      <h2>Launch Pads</h2>
-      <p class="muted">
-        <PanelLine id="launch_pads.intro" />
-      </p>
+      <PanelHeader title="Launch Pads" help="launch_pads.intro" />
       <Section title="Markets">
         <table class="grid-table">
           <thead>

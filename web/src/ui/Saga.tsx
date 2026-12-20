@@ -8,7 +8,7 @@ import type { EndSummary, View } from '../engine';
 import { capitalize, num } from '../format';
 import { panelEntries } from './resourceOrder';
 import { act, type Store } from '../store';
-import { Bar, PanelLine, ResChip, Section, modText, name } from './common';
+import { Bar, PanelHeader, PanelLine, ResChip, Section, modText, name } from './common';
 import { Project } from './Projects';
 import { Chip } from './icons';
 import { Term } from './HelpCard';
@@ -22,14 +22,6 @@ function Draft() {
     <span class="draft-tag" {...tip('A draft: rough mechanics and placeholder numbers')}>
       DRAFT
     </span>
-  );
-}
-
-function Head({ title }: { title: string }) {
-  return (
-    <h2>
-      {title} <Draft />
-    </h2>
   );
 }
 
@@ -200,10 +192,14 @@ export function Vault({ s }: { s: Store }) {
   const stored = g.vault[TACHYON] ?? '0';
   return (
     <div class="panel" data-panel="vault">
-      <Head title="Vault" />
-      <p class="muted">
-        <PanelLine id="vault.intro" />
-      </p>
+      <PanelHeader
+        title={
+          <>
+            Vault <Draft />
+          </>
+        }
+        help="vault.intro"
+      />
       {!g.vault_open && (
         <p class="muted">
           <PanelLine id="vault.locked" />
@@ -274,10 +270,14 @@ export function Dyson({ s }: { s: Store }) {
   const p = v.projects.find((x) => x.id === DYSON);
   return (
     <div class="panel" data-panel="dyson">
-      <Head title="Dyson Sphere" />
-      <p class="muted">
-        <PanelLine id="dyson.intro" />
-      </p>
+      <PanelHeader
+        title={
+          <>
+            Dyson Sphere <Draft />
+          </>
+        }
+        help="dyson.intro"
+      />
       {p ? (
         <Project v={v} p={p} fresh={s.fresh} />
       ) : (

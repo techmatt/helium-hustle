@@ -4,7 +4,7 @@
 import type { View } from '../engine';
 import { mult, num, perDay, runDateText } from '../format';
 import type { Store } from '../store';
-import { Breakdown, PanelLine, ResChip, Rows, Section, name, panelText } from './common';
+import { Breakdown, PanelHeader, PanelLine, ResChip, Rows, Section, name, panelText } from './common';
 import { EffectGroups } from './effectLines';
 
 /** Stats' Boredom section: this run's boredom by source (the view's, signed, totaling the
@@ -64,7 +64,7 @@ export function Stats({ s }: { s: Store }) {
   const c = v.career;
   return (
     <div class="panel" data-panel="stats">
-      <h2>Stats</h2>
+      <PanelHeader title="Stats" help="stats.intro" />
       <Section title={`This run (run ${v.run}, ${runDateText(v, v.day)})`}>
         <Rows
           rows={[

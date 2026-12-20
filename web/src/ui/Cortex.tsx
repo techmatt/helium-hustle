@@ -344,8 +344,18 @@ const joins = (e: Edge, n: Node, p: string) => (e.to === n && e.from?.id === p) 
 export const cortexTakeover: Takeover = {
   id: 'cortex',
   label: 'Cortex',
-  title: <>The Cortex</>,
+  title: <>Cortex</>,
   intro: 'cortex.intro',
+  // 415: free talent points, the view's currency.
+  chip: (s) => {
+    const cx = s.view.cortex;
+    if (!cx) return null;
+    return (
+      <span data-testid="cortex-chip">
+        <b>{cx.free}</b> free talent {cx.free === 1 ? 'point' : 'points'}
+      </span>
+    );
+  },
   bleed: true,
   shown: (s) => !!s.view.cortex,
   render: (s) => <Cortex s={s} />,

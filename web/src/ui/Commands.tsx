@@ -6,7 +6,7 @@ import { useState } from 'preact/hooks';
 import type { Amounts, CommandView, View } from '../engine';
 import { boredomText, slotLetter } from '../format';
 import { justMoved, seen, type Store } from '../store';
-import { AxisMark, FlowLines, PanelLine, ResChip, freshClass, mathText, navShown } from './common';
+import { AxisMark, FlowLines, PanelHeader, PanelLine, ResChip, freshClass, mathText, navShown } from './common';
 import { editProgram } from './programStore';
 import { grayed } from './ProgramLogic';
 import { commandHelp, tip } from './helpText';
@@ -25,10 +25,7 @@ export function Commands({ s, program }: { s: Store; program: number }) {
   const cards = shown.filter((c, i) => !c.verb || shown.findIndex((x) => x.verb === c.verb) === i);
   return (
     <div class="panel" data-panel="commands">
-      <h2>Commands</h2>
-      <p class="muted">
-        <PanelLine id="commands.intro" vars={{ program: slotLetter(program) }} />
-      </p>
+      <PanelHeader title="Commands" help="commands.intro" vars={{ program: slotLetter(program) }} />
       {/* 348 (Matt): Commands is the beginner page; Programs adds the rest. Shown only once
           both the instructions and the Programs view are open (nothing upcoming telegraphed,
           never pointing at a closed view). */}

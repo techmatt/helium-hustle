@@ -35,7 +35,6 @@ export const spaceTakeover: Takeover = {
   label: 'Space',
   title: 'Space',
   intro: 'space.intro',
-  noStrip: true,
   shown: (s) => navShown(s.view, 'space'),
   render: (s) => <SpaceView s={s} />,
 };

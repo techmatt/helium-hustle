@@ -7,7 +7,7 @@ import { useState } from 'preact/hooks';
 import type { AtlasAction, AtlasView, View } from '../engine';
 import { calendarDateText, mult, num, small } from '../format';
 import { act } from '../store';
-import { Bar, PanelLine, ResChip, Section, name } from './common';
+import { Bar, PanelHeader, PanelLine, ResChip, Section, name } from './common';
 import { stems } from './assets';
 import { NavIcon } from './icons';
 import { Term } from './HelpCard';
@@ -193,10 +193,7 @@ export function Adversaries({ v }: { v: View }) {
   const seen = v.adversaries.filter((a) => a.seen);
   return (
     <div class="panel" data-panel="adversaries">
-      <h2>Adversaries</h2>
-      <p class="muted">
-        <PanelLine id="adversaries.intro" />
-      </p>
+      <PanelHeader title="Adversaries" help="adversaries.intro" />
       {v.swarm && <SwarmCard v={v} />}
       {v.atlas && <AtlasCard v={v} />}
       {seen.map((a) => (

@@ -7,7 +7,7 @@ import type { ProjectView, View } from '../engine';
 import { num } from '../format';
 import { act, justMoved, seen, store, type Store } from '../store';
 import { HIDE_COMPLETED_PROJECTS_KEY } from '../storageKeys';
-import { Bar, PanelLine, ResChip, Section, freshClass, name, numBelow, panelText, useHideCompleted } from './common';
+import { Bar, PanelHeader, PanelLine, ResChip, Section, freshClass, name, numBelow, panelText, useHideCompleted } from './common';
 import { EffectGroups } from './effectLines';
 import { panelEntries } from './resourceOrder';
 import { projectArt } from './cardArt';
@@ -27,22 +27,19 @@ export function Projects({ s }: { s: Store }) {
   const hide = useHideCompleted(HIDE_COMPLETED_PROJECTS_KEY, true);
   return (
     <div class="panel" data-panel="projects">
-      <div class="panel-head">
-        <h2>Projects</h2>
+      <PanelHeader title="Projects" help="projects.intro">
+        {/* 299: one global switch, on by default, kept through retirements and falls; in the
+            header beside Hide completed since 415. */}
+        <label class="hide-completed" {...tip(panelText('projects.excess_hint'))} data-testid="projects-excess">
+          <input
+            type="checkbox"
+            checked={v.excess_to_projects}
+            onChange={() => act({ type: 'set_excess_funding', on: !v.excess_to_projects })}
+          />{' '}
+          <PanelLine id="projects.excess" />
+        </label>
         {hide.box}
-      </div>
-      <p class="muted">
-        <PanelLine id="projects.intro" />
-      </p>
-      {/* 299: one global switch, on by default, kept through retirements and falls. */}
-      <label class="small" {...tip(panelText('projects.excess_hint'))} data-testid="projects-excess">
-        <input
-          type="checkbox"
-          checked={v.excess_to_projects}
-          onChange={() => act({ type: 'set_excess_funding', on: !v.excess_to_projects })}
-        />{' '}
-        <PanelLine id="projects.excess" />
-      </label>
+      </PanelHeader>
       {!v.projects.some((p) => p.unlocked) && (
         <p class="muted hint">
           <PanelLine id="projects.empty" />

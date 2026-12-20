@@ -5,7 +5,7 @@ import type { ResearchView, View } from '../engine';
 import { held, num, perDay } from '../format';
 import { act, seen, store, type Store } from '../store';
 import { HIDE_COMPLETED_RESEARCH_KEY } from '../storageKeys';
-import { PanelLine, ResChip, Section, cardButton, freshClass, needsStorage, useHideCompleted, useHint } from './common';
+import { PanelHeader, PanelLine, ResChip, Section, cardButton, freshClass, needsStorage, useHideCompleted, useHint } from './common';
 import { EffectGroups } from './effectLines';
 import { KeptChip, ResearchChip } from './icons';
 import { tip } from './helpText';
@@ -19,16 +19,20 @@ export function Research({ s }: { s: Store }) {
   const sci = v.resources.find((r) => r.id === 'science');
   return (
     <div class="panel" data-panel="research">
-      <div class="panel-head">
-        <h2>Research</h2>
+      {/* The help line keeps "research resets each run": from the reveal a timeline's end
+          takes all research but the eternal kept items (219); a kept item's ∞ chip explains
+          itself on hover (Matt, 336's parked edit). The chip: Science held and its rate. */}
+      <PanelHeader
+        title="Research"
+        help="research.intro"
+        chip={
+          <span data-testid="research-science">
+            <ResChip v={v} id="science" /> {held(sci?.amount ?? '0')} <span class="muted">{perDay(sci?.per_day ?? '0')}</span>
+          </span>
+        }
+      >
         {hide.box}
-      </div>
-      <p class="muted">
-        <ResChip v={v} id="science" /> {held(sci?.amount ?? '0')} Science ({perDay(sci?.per_day ?? '0')}).{' '}
-        {/* From the reveal a timeline's end takes all research but the eternal kept items (219);
-            a kept item's ∞ chip explains itself on hover (Matt, 336's parked edit). */}
-        <PanelLine id="research.intro" />
-      </p>
+      </PanelHeader>
       {shown.length === 0 && (
         <p class="muted">
           <PanelLine id="research.empty" />

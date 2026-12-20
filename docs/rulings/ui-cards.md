@@ -41,9 +41,9 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
 ## Help cards
 
 - **No nav tile hovers (Matt, Dec 13; 349).** Hovering a top-left nav tile shows nothing:
-  each view's intro line (`<view>.intro` in `panels.json`, or a takeover's line under its
-  head) says what the view does, carrying what the tile's card said; the Menu (Options then), Stats and Story
-  have none (Matt, Dec 13, answering 349's question 1: those views explain themselves). *Default (349):* each
+  each view's help line (`<view>.intro` in `panels.json`, on its header row since 415) says
+  what the view does, carrying what the tile's card said; the Menu has none (Stats and Story
+  gained one in 415, Matt's Dec 20 headers; [ui.md](ui.md), *Panel text*). *Default (349):* each
   dot's words show on hovering the dot itself (the "Now" row is gone with the card); the
   gray news dot keeps its browser tooltip. (398, 381's deferred row) A tile's name cut by
   its width takes a plain title with the whole name, only while it is cut.

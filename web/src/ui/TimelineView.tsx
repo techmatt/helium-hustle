@@ -37,7 +37,13 @@ export const timelineTakeover: Takeover = {
   id: 'timeline',
   label: 'Timeline',
   title: <>Timeline</>,
-  noStrip: true,
+  // 258: the rule the Countdown modal used to state, in the view it concerns; the header's
+  // help line since 415.
+  intro: 'timeline.intro',
+  introVars: (s) => {
+    const g = s.view.saga;
+    return { years: `${num(g.retire_years)} years`, year: g.arrival_year === null ? '?' : `${g.arrival_year}` };
+  },
   shown: (s) => navShown(s.view, 'timeline'),
   render: (s) => <TimelineView s={s} />,
 };
@@ -84,10 +90,6 @@ export function TimelineView({ s }: { s: Store }) {
   return (
     <div class="xv tl-view" data-view="timeline">
       <Header d={d} preview={preview} canRetire={s.view.can_retire} run={s.view.run} />
-      {/* 258: the rule the Countdown modal used to state, in the view it concerns. */}
-      <p class="muted tl-intro" data-testid="tl-intro">
-        <PanelLine id="timeline.intro" vars={{ years: `${num(s.view.saga.retire_years)} years` }} />
-      </p>
       <div class="card tl-chart" data-testid="tl-chart">
         <div class="tl-controls">
           <div class="xv-seg" role="group" aria-label="Chart">

@@ -2961,17 +2961,17 @@ Your last {building} can't be sold.
 
 ## Panels: intros and help lines (where each shows: its row's `place` in content/panels.json)
 
-### `panels:research.intro.text` fec80980
+### `panels:research.intro.text` eccfff89
 
-Spend science on blueprints and better methods. Research resets each run.
+Spend science on blueprints and methods; research resets each run.
 
 ### `panels:research.empty.text` 9b66edc3
 
 Nothing to research yet.
 
-### `panels:commands.intro.text` b64e2948
+### `panels:commands.intro.text` 2743cd45
 
-Commands run only from programs (right): each assigned processor runs one step a day. Adding goes to Program {program}.
+Add steps to Program {program}; each processor runs one step a day.
 
 ### `panels:commands.logic_hint.text` bcb0ff52
 
@@ -3005,9 +3005,9 @@ Exact demand shows once Market Awareness is researched.
 
 No Launch Pads owned this run.
 
-### `panels:projects.intro.text` 86d83400
+### `panels:projects.intro.text` 891deec6
 
-Fund large projects a little each day. Progress carries across retirements.
+Fund big projects a little each day; progress carries across retirements.
 
 ### `panels:projects.empty.text` ae257618
 
@@ -3029,9 +3029,9 @@ Send excess production to projects
 
 What a day would lose to a full store goes to open projects that need it: funded ones first, then the rest from the top. A project still takes no more a day than its limit, and no stock drops below its cap. Credits and science have no cap, so they come only from the rates you set.
 
-### `panels:ideologies.intro.text` e8952d33
+### `panels:ideologies.intro.text` 22c145f2
 
-Three of Earth's factions watch what you do. Funding one raises its rank, which makes its buildings cheaper and strengthens its own perks, but costs you standing with the other two.
+Funding a faction raises its rank but costs standing with the other two.
 
 ### `panels:ideologies.intro_unity.text` 7be72f31
 
@@ -3077,9 +3077,13 @@ Your {building} raise your boredom cap {m}.
 
 {command} eases {m} as much boredom.
 
-### `panels:retirement.intro.text` bfa9ebbc
+### `panels:retirement.intro.text` 4423d81f
 
-Retiring ends this run: buildings, resources, research (but for items marked as kept) and every project's funding rates reset. Boredom at its cap retires you anyway.
+Retire to start a new run, which resets most of your research and buildings.
+
+### `panels:stats.intro.text` b934a3ba
+
+See each resource's income and spending, and how this run compares with your career.
 
 ### `panels:retirement.sandbox.text` 42822c4c
 
@@ -3089,9 +3093,9 @@ Boredom and the date stand still and the run can't retire; nothing counts toward
 
 Quests; Achievements; Global projects; Career bests; Saved programs (Load, in the Programs view's Library); {programming}; Ideology, faded by the years away; Adversaries; Everything you have seen
 
-### `panels:timeline.intro.text` 69fd41bd
+### `panels:timeline.intro.text` 0618ebb8
 
-Every retirement costs you years on the calendar: you come back online {years} later. The swarm keeps its date whatever you do.
+Each retirement puts you back online {years} later, but the swarm still arrives in {year}.
 
 ### `panels:timeline.summary_same.text` 215c48fc
 
@@ -3101,9 +3105,9 @@ No record improved this timeline: what passes down is as it was.
 
 What passes back: achievements, saved programs and loadouts, the story so far and the timeline records. So does kept research. Everything else, the calendar, the rest of research and Earth Tech, ideology, adversaries and global projects included, starts again.
 
-### `panels:vault.intro.text` 599f4255
+### `panels:vault.intro.text` f0c13f72
 
-A repository outside time: what is deposited here survives every timeline.
+What you deposit here survives every timeline.
 
 ### `panels:vault.locked.text` 2a1e5580
 
@@ -3117,9 +3121,9 @@ Empty.
 
 Spend {amount} {resource} on a super timeline: a far-off swarm, and resources and projects that survive every retirement inside it.
 
-### `panels:dyson.intro.text` ae631f4e
+### `panels:dyson.intro.text` da4000f8
 
-Enclose the Sun, and be at the finished sphere when the swarm arrives.
+Enclose the Sun before the swarm arrives.
 
 ### `panels:dyson.locked.text` 6531e5f2
 
@@ -3261,13 +3265,13 @@ You send Earth Tech to Earth's scientists, and it moves their technology forward
 
 You gain Insight by studying your own mind. As it builds up, you earn talent points for your Cortex.
 
-### `panels:buildings.intro.text` d9d7d94d
+### `panels:buildings.intro.text` 40505a16
 
-Build, sell and switch off the buildings on your base.
+Build, sell and switch off your buildings.
 
-### `panels:programs.intro.text` a98b8964
+### `panels:programs.intro.text` 53c15708
 
-Write longer programs, and save them to use again.
+Write, save and reuse longer programs.
 
 ### `panels:programs.until_done_help.text` c1f4c3c7
 
@@ -3277,29 +3281,45 @@ Runs the lines under it again and again, and stops after a pass where every line
 
 Loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands and verbs only, no if, while or until done. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is.
 
-### `panels:launch_pads.intro.text` e2a5a480
+### `panels:launch_pads.intro.text` 24b5adcf
 
-Choose what each pad carries, check what Earth's buyers are paying, and launch.
+Load each pad, check Earth's prices, and launch.
 
-### `panels:adversaries.intro.text` d1c15ed4
+### `panels:adversaries.intro.text` 796aca8a
 
-See who has noticed you, what drew them, and what you can do about it.
+See who has noticed you and what you can do about it.
 
-### `panels:earth_tech.intro.text` 6eed5fb6
+### `panels:earth_tech.intro.text` a2479813
 
-Earth's scientists choose what to build next. Your science and your choices steer them.
+Your science and choices steer what Earth's scientists build next.
 
-### `panels:space.intro.text` 576f95ad
+### `panels:space.intro.text` a81821e0
 
-Watch Earth's fleet and the swarm's ships, and see how the two compare.
+Watch Earth's fleet and the swarm's ships side by side.
 
 ### `panels:cortex.intro.text` e11bdb7f
 
 Spend talent points to change how your mind works.
 
-### `panels:achievements.intro.text` 45d5409a
+### `panels:achievements.intro.text` 348c3b4a
 
-Take on challenges.
+Take on challenges for permanent rewards.
+
+### `panels:achievements.rule.text` 800ccead
+
+A row pays its reward with at most {missing} missing; one achievement alone gives nothing. Each is earned once, from Act 2 on, in any run, and kept permanently.
+
+### `panels:achievements.rule_fixed_counts.text` 1dad8970
+
+This run still counts for the fixed program challenges (★ Fixed programs).
+
+### `panels:achievements.rule_fixed_lost.text` e0418ad7
+
+This run no longer counts for the fixed program challenges: a program changed after day 1, or something was bought by hand.
+
+### `panels:story.intro.text` 1f2b7a1e
+
+Look back over your story so far.
 
 ### `panels:term_help.demand.text` f2965bfc
 

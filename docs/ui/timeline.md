@@ -7,9 +7,10 @@ view only: the calendar, the timeline records and each timeline's **chronicle**
 ([rules/timeline.md](../rules/timeline.md), *The chronicle*); no rule lives in the client.
 
 Calendar time is Act 2's scarce resource, because every retirement costs years. At a glance the
-view answers how much time is left and what retiring now costs. Years only on screen. Under
-the header, the `timeline.intro` panel line says every retirement costs years (moved there
-from the old 2.1 quest, 258); the bottom bar no longer shows years until arrival.
+view answers how much time is left and what retiring now costs. Years only on screen. The
+view's help line on its title row, `timeline.intro`, says what a retirement costs and that
+the swarm's year holds (moved there from the old 2.1 quest, 258; to the title row in 415);
+the bottom bar no longer shows years until arrival.
 
 ## Layout, top to bottom
 

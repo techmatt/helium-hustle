@@ -6,7 +6,7 @@ import { useState } from 'preact/hooks';
 import type { Fx, View } from '../engine';
 import { capitalize, mult, num, perDay, resistanceText, runDateText, signed } from '../format';
 import { act, type Store } from '../store';
-import { PanelLine, Rows, Section, navShown, panelText } from './common';
+import { PanelHeader, PanelLine, Rows, Section, navShown, panelText } from './common';
 import { Chip } from './icons';
 import { retireHoverProps, setRetireHover, useRetireHoverCleared } from './retireHover';
 
@@ -71,10 +71,7 @@ export function Retirement({ s }: { s: Store }) {
   };
   return (
     <div class="panel" data-panel="retirement">
-      <h2>Retirement</h2>
-      <p class="muted">
-        <PanelLine id="retirement.intro" />
-      </p>
+      <PanelHeader title="Retirement" help="retirement.intro" />
       <Section title={`This run (${runDateText(v, v.day)})`}>
         <Rows
           rows={[

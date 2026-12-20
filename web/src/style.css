@@ -279,12 +279,47 @@ h2 {
 h3 {
   font-size: 16px;
 }
-/* A panel's title with a control at its right (Research's and Projects' Hide completed). */
+/* Every panel's header (415, common.tsx PanelHeader): one row, the title, " · " and its
+   help line, an optional stat chip, then the right-side controls pushed to the end. A long
+   help line wraps inside its own span down to 200 px (its basis; it grows no wider than its
+   text, so the chip stays beside it); only a column too narrow for that moves the chip and
+   controls to a second line rather than squeeze the help line under them. */
 .panel-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+.panel-head h2 {
+  margin: 0;
+  white-space: nowrap;
+}
+.panel-help {
+  flex: 1 1 200px;
+  max-width: max-content;
+  min-width: 0;
+  font-size: 13px;
+}
+.panel-help-sep {
+  margin-right: 2px;
+}
+.panel-chip {
+  flex: none;
+  white-space: nowrap;
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.panel-controls {
+  flex: none;
+  margin-left: auto;
+  display: flex;
+  align-items: baseline;
   gap: 12px;
+  white-space: nowrap;
 }
 .hide-completed {
   font-size: 13px;
@@ -569,54 +604,16 @@ ul.plain {
   background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
+/* The arrival battle's own head (ArrivalBattle.tsx) titles itself. */
 .takeover-head h2 {
   margin: 0;
   white-space: nowrap;
 }
-/* A takeover's intro line (349: what its nav tile's card said). */
-.takeover-intro {
-  margin: 0;
-  padding: 4px 12px;
-  font-size: 13px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--line);
-}
-/* 10 px gaps: at 1280 a late career's strip (four resources, the boredom bar at its
-   minimum) about fits; wider figures wrap onto a second line rather than push Pause
-   over Close or clip anything. */
-.takeover-strip {
+/* The shared header row (PanelHeader) fills the head's bar. */
+.takeover-head .panel-head {
   flex: 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
   min-width: 0;
-  font-size: 13px;
-}
-.takeover-day {
-  font-weight: 600;
-  white-space: nowrap;
-}
-/* At least wide enough for its bar to hold "1,234 / 1,200" (082: shrunk to 120 px by a
-   late career's strip, the bar showed "285 /"). */
-.takeover-bored {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex: 0 1 220px;
-  min-width: 160px;
-}
-.takeover-bored .bar {
-  flex: 1;
-  height: 16px;
-}
-.takeover-res {
-  white-space: nowrap;
-  font-family: var(--font-mono);
-}
-.takeover-pause {
-  margin-left: auto;
-  white-space: nowrap;
+  margin: 0;
 }
 .takeover-body {
   flex: 1;
@@ -4489,18 +4486,6 @@ button.go:hover:not(:disabled) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
   gap: 10px;
-}
-.et-total {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.et-total-num {
-  font-family: var(--font-head);
-  font-size: 26px;
-  font-weight: 700;
 }
 .et-group {
   display: flex;

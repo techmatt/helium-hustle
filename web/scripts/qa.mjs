@@ -591,7 +591,7 @@ async function pass(seed, width, theme, others = []) {
     await capture(`${when}-text-editor`);
     if (await evaluate(`!document.querySelector('[data-testid="text-editor-apply"]')?.disabled`)) await click('[data-testid="text-editor-apply"]', 'apply');
     await sleep(200);
-    await click('[data-takeover-close="programs"]', 'close the Programs view');
+    await click('.nav-tile[data-nav="programs"]', 'close the Programs view');
     await sleep(200);
     const rows = await evaluate(`document.querySelectorAll('.lines li').length`);
     const written = GRAMMAR.split('\n').filter((l) => l.trim() !== '').length;
@@ -603,7 +603,7 @@ async function pass(seed, width, theme, others = []) {
     const want = GRAMMAR.trimEnd().split('\n');
     const differ = want.map((l, i) => [l, back[i] ?? '(none)']).filter(([a, b2]) => a !== b2);
     if (differ.length) note('text', `${when}: text doesn't read back as written: ${differ.slice(0, 3).map(([a, b2]) => `"${a}" -> "${b2}"`).join('; ')}`);
-    await click('[data-takeover-close="programs"]', 'close the Programs view');
+    await click('.nav-tile[data-nav="programs"]', 'close the Programs view');
   };
   /** The Cortex (scenario cortex, its unlock done): opened by its left-column button and
    * closed with Esc (223), audited and captured. */
@@ -881,7 +881,8 @@ async function pass(seed, width, theme, others = []) {
     if (await exists('[data-takeover="programs"]')) {
       await rawKey('Escape', 'Escape', 27);
       if (!(await exists('[data-takeover="programs"]'))) note('input', 'story modal: Esc closed the Programs view behind it');
-      await evaluate(`document.querySelector('[data-takeover-close="programs"]')?.click()`);
+      // The tile toggles: click it only to close a view still open.
+      if (await exists('[data-takeover="programs"]')) await evaluate(`document.querySelector('.nav-tile[data-nav="programs"]')?.click()`);
     }
     // Past the moment in which the modal ignores pointer clicks after it came up.
     await sleep(600);
@@ -974,14 +975,14 @@ async function pass(seed, width, theme, others = []) {
       } else if (kind === 'summary') await capture('act2-run-summary');
     };
     /** The battle summary (273, 278) on an ended wave: shown, its odds in their form, a cause
-     * and what to build exactly when lost, no broken figure; no Pause/Resume beside a fight,
-     * a fall's last wave too (280). */
+     * and what to build exactly when lost, no broken figure (415: no takeover Pause/Resume
+     * left to check beside a fight). */
     const battleSummaryProbe = async () => {
       const r = await evaluate(`(() => {
         const t = (sel) => document.querySelector(sel)?.textContent ?? null;
         return { all: t('[data-testid="battle-summary"]'), odds: (t('[data-testid="battle-summary-odds"]') ?? '').trim(),
           cause: t('[data-testid="battle-summary-cause"]'), build: t('[data-testid="battle-summary-build"]'),
-          head: t('.space-result-head') ?? t('.battle-ending-head'), pause: !!document.querySelector('#takeover-pause') };
+          head: t('.space-result-head') ?? t('.battle-ending-head') };
       })()`);
       if (!r.all) return note('text', 'the battle summary: none on an ended wave');
       if (!/^(ahead|behind|even) \d+\.\d\d× — (about \d+%|under 5%|over 95%)$/.test(r.odds)) note('text', `the battle summary's odds read "${r.odds}"`);
@@ -989,7 +990,6 @@ async function pass(seed, width, theme, others = []) {
       const lost = /falls/i.test(r.head ?? '');
       if (lost && (!r.cause || !r.build)) note('text', `the battle summary: a lost wave without ${r.cause ? 'what to build' : 'a cause'}`);
       if (!lost && r.cause) note('text', `the battle summary: a won wave names a cause: ${r.cause.slice(0, 120)}`);
-      if (r.pause) note('input', 'a Pause/Resume beside the arrival\'s fight: the clock is held, it does nothing');
     };
     const clear = (until) => page.clearModals({ until, on: onModal });
     const jump = async (days) => {

@@ -23,6 +23,15 @@ function resourceGroups<R extends { id: string }>(shown: R[]): R[][] {
   return [first, rest].filter((g) => g.length > 0);
 }
 
+/** A Game Speed button's tip (415): pause names Space; a speed names its key, the inverse of
+ * App.tsx's `keySpeed` (keys 1-9 pick `game_speeds[1..9]`), when it has one. */
+function speedTip(speeds: readonly number[], sp: number): string {
+  if (sp === 0) return 'Pause (space)';
+  const key = speeds.indexOf(sp);
+  const text = `${sp} ${sp === 1 ? 'day' : 'days'} per second`;
+  return key >= 1 && key <= 9 ? `${text} (key ${key})` : text;
+}
+
 /** Below this window height Ideology starts folded, so a late career's column fits
  * without scrolling (at 768 px it was about one row over); a click opens it. */
 const IDEOLOGY_OPEN_MIN_HEIGHT = 800;
@@ -119,7 +128,7 @@ export function Left({
               key={sp}
               data-speed={sp}
               aria-pressed={s.speed === sp}
-              {...buttonTip(sp === 0 ? 'Pause (space)' : `${sp} days per second`)}
+              {...buttonTip(speedTip(v.game_speeds, sp))}
               onClick={() => playerSetSpeed(sp)}
             >
               {sp === 0 ? '❚❚' : `${sp}x`}

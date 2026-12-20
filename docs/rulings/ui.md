@@ -30,19 +30,25 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   `ideology_art_r2`) (`web/src/assets/ideology/`); an axis with no file shows its chip at 112 px.
   Each card shows its axis's modifier ×m (Matt, 2026-11-27; 129;
   [boredom.md](boredom.md)), and an output scaled by an axis shows that axis's icon beside it.
-  *Cards and Details (Matt, 2026-12-04; 242):* his intro ("Three of Earth's factions watch what
-  you do..."); each card has rank, progress to the next rank and one plain line on what it
+  *Cards and Details (Matt, 2026-12-04; 242):* its help line (Matt's one sentence since 415,
+  *Panel text*); each card has rank, progress to the next rank and one plain line on what it
   gives now (its tagged buildings' price, its boredom tool, a milestone passive; a negative rank
   says what costs more); a "Show every effect" checkbox, off by default, lists every effect in
   force from the ideologies and how fast scores fade, each with its formula on hover. The
   effect lines are Matt's sentences in `panels.json` (2026-12-09; 309). The emblem is
   decorative (no alt beside the heading). *Default (242):* the engine's
   `view.ideology_effects` rows; only what the player has seen is named. Milestones: [boredom.md](boredom.md) (349's track).
-- **Panel text (Matt, 2026-12-04; 242).** Every panel intro and help line lives in
-  `content/panels.json` (one row each, `place` says where). An intro is one or two sentences
-  for the player: what the panel is for and the decision it asks; nothing the player can see
-  for themselves; no numbers, formulas or rule jargon (×m, axis, boredom tool): numbers go in
-  hovers.
+- **Panel text (Matt, 2026-12-04; 242; headers rewritten Dec 20, 415).** Every panel intro
+  and help line lives in `content/panels.json` (one row each, `place` says where). Every
+  panel's and takeover's header is one row (`PanelHeader`, common.tsx): **Title** · its help
+  line, then an optional stat chip, then optional right-side controls. The help line is one
+  short full sentence at most (the Menu has none): what the panel is for; nothing the player
+  can see for themselves; no formulas or rule jargon (×m, axis, boredom tool). No header
+  repeats what the left resource panel or bottom bar shows: the takeovers have no status
+  strip, Pause or Close (Esc and the nav tile close them). Stat chips only on Research
+  (Science held and rate), Earth Tech (the day's total), the Cortex (free talent points) and
+  Achievements (earned/total). Longer rule text is a body line under the header (Ideologies'
+  Unity, Commands' Programs hint, Achievements' rules).
 - **Dates are years and days (Matt, 2026-11-27; 129).** Every player-facing date shows as
   years + days, 365-day years ("Year 4, day 112"); state stores days. *Default (129):* both
   are 1-based: day count `d` is Year ⌊d/365⌋ + 1, day d mod 365 + 1. **In Act 2 the status

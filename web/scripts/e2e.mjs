@@ -678,7 +678,7 @@ async function programLogic(grant) {
   await setValue('[data-testid="loadout-name"]', 'Builder');
   await click('[data-testid="loadout-save-new"]');
   await sleep(100);
-  await click('[data-takeover-close="programs"]');
+  await click('.nav-tile[data-nav="programs"]');
   const runBefore = await run();
   // The scenario is in Act 1: the Telescope's completion ends the run (endRun).
   await endRun();
@@ -690,7 +690,7 @@ async function programLogic(grant) {
   check(listed === 'Builder', `the library kept the saved program across retirement: ${listed}`);
   await click('[data-testid="loadout-load-0"]');
   await sleep(100);
-  await click('[data-takeover-close="programs"]');
+  await click('.nav-tile[data-nav="programs"]');
   await sleep(100);
   const loaded = await shapeOf();
   check(loaded === saved, `the loaded program: ${loaded}`);
@@ -706,7 +706,7 @@ async function programLogic(grant) {
   await click('[data-testid="loadout-delete-0"]');
   await sleep(100);
   check((await evaluate(`document.querySelectorAll('[data-loadout]').length`)) === 0, 'a loadout deletes');
-  await click('[data-takeover-close="programs"]');
+  await click('.nav-tile[data-nav="programs"]');
 }
 
 /** Section 7, from scenario everything (cheats on): the program text editor. L4's Program A
@@ -790,7 +790,7 @@ async function textEditor() {
   await sleep(200);
   check(/Saved/.test(await evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`)) && (await programLines()) > 0, 'pausing applies the restored text');
   await shot('text-editor');
-  await click('[data-takeover-close="programs"]');
+  await click('.nav-tile[data-nav="programs"]');
   await sleep(100);
   const block = () =>
     // 340: the right column's rows keep their height too: a compact reason on the row's
@@ -837,7 +837,7 @@ async function textEditor() {
   await sleep(200);
   const refused = await evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`);
   check(/^Not applied/.test(refused), `Apply refuses them: ${refused}`);
-  await click('[data-takeover-close="programs"]');
+  await click('.nav-tile[data-nav="programs"]');
   await sleep(200);
   check((await block()).length === entries(p2) && /not saved/.test(await noticeText()), `closing can't save them either, and says so: ${await noticeText()}`);
   await openText();
@@ -847,7 +847,7 @@ async function textEditor() {
   await click('[data-testid="text-editor-apply"]');
   await sleep(200);
   check(!(await enabled('[data-testid="text-editor-apply"]')) && (await area()).trimEnd() === p2, 'a valid program applies again');
-  await click('[data-takeover-close="programs"]');
+  await click('.nav-tile[data-nav="programs"]');
   await sleep(100);
 
   // A loadout of those lines, loaded at a fresh run: every line kept, the locked one dimmed.
@@ -856,7 +856,7 @@ async function textEditor() {
   await setValue('[data-testid="loadout-name"]', 'Text L4');
   await click('[data-testid="loadout-save-new"]');
   await sleep(100);
-  await click('[data-takeover-close="programs"]');
+  await click('.nav-tile[data-nav="programs"]');
   const runBefore = await run();
   // The run ends (the scenario is in Act 1: the Telescope's completion ends it, endRun).
   await endRun();
@@ -866,7 +866,7 @@ async function textEditor() {
   const slot = await evaluate(`[...document.querySelectorAll('[data-loadout]')].find((l) => l.querySelector('.loadout-name')?.textContent === 'Text L4')?.dataset.loadout ?? null`);
   await click(`[data-testid="loadout-load-${slot}"]`);
   await sleep(100);
-  await click('[data-takeover-close="programs"]');
+  await click('.nav-tile[data-nav="programs"]');
   await sleep(100);
   const b2 = await block();
   await checkAct(b2.length === entries(p1) && b2.some((l) => l.op === 'unparsed') && b2.some((l) => l.locked && l.why === 'locked' && /: requires \S.*$/.test(l.tip)),
@@ -875,7 +875,7 @@ async function textEditor() {
   await click(`[data-testid="loadout-menu-${slot}"]`);
   await click(`[data-testid="loadout-delete-${slot}"]`);
   await sleep(100);
-  await click('[data-takeover-close="programs"]');
+  await click('.nav-tile[data-nav="programs"]');
 }
 
 /** Section 8, from scenario everything: an if/else typed in the text editor shows the
@@ -898,7 +898,7 @@ async function programElse() {
   await click('[data-testid="text-editor-apply"]');
   await sleep(200);
   const applied = await area();
-  await click('[data-takeover-close="programs"]');
+  await click('.nav-tile[data-nav="programs"]');
   await sleep(100);
   const rows = () =>
     evaluate(`[...document.querySelectorAll('.lines li')].map((l) => ({ op: l.dataset.op ?? 'command', indented: l.classList.contains('indented'), out: [...l.classList].find((c) => c.startsWith('out-')) ?? null }))`);
@@ -911,7 +911,7 @@ async function programElse() {
   // The engine writes the canonical form: `ELSE` as `else`.
   const back = (await area()).trimEnd();
   check(back === typed.replace('ELSE', 'else') && applied.trimEnd() === typed, `and back: the text reads the same (${JSON.stringify(back)})`);
-  await click('[data-takeover-close="programs"]');
+  await click('.nav-tile[data-nav="programs"]');
   await sleep(100);
   // At 1x: each day's outcomes, once a whole pass ran (the processors cover it from day 1).
   const wantOut = 'out-true out-ran - out-jumped out-false out-jumped - out-ran';
@@ -1005,7 +1005,7 @@ async function instructionPanel() {
     `on a fresh career only usable entries: ${freshGroups.join(', ')}; control flow ${flowFresh.join(' ')}`,
   );
   await shot('instructions-fresh');
-  await click('[data-takeover-close="programs"]');
+  await click('.nav-tile[data-nav="programs"]');
   await sleep(100);
   await setCheats(true);
 
@@ -1020,7 +1020,7 @@ async function instructionPanel() {
   const status = await evaluate(`[...document.querySelectorAll('.te-gutter [data-line-status]')].map((d) => d.dataset.lineStatus)`);
   const saved = await evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`);
   check(/Saved/.test(saved) && !status.includes('red') && !status.includes('amber'), `it applies cleanly: ${saved} (${status.join(' ')})`);
-  await click('[data-takeover-close="programs"]');
+  await click('.nav-tile[data-nav="programs"]');
   await sleep(100);
   const rows = () => evaluate(`[...document.querySelectorAll('.lines li')].map((l) => ({ op: l.dataset.op ?? 'command', indented: l.classList.contains('indented'), out: [...l.classList].find((c) => c.startsWith('out-')) ?? null }))`);
   const shape = (await rows()).map((r) => `${r.indented ? '>' : ''}${r.op}`).join(' ');
@@ -1331,7 +1331,7 @@ async function programsBlocks() {
   await waitFor(`!!document.querySelector('[data-testid="block-editor"]')`, 'the Blocks mode', 3000);
   check((await evaluate(`localStorage.getItem('hh-programs-mode')`)) === 'blocks', 'the view remembers the mode');
   // At 1x with one processor on it, the 4x line's dots fill a run a day (more would run it whole in a day).
-  await click('[data-takeover-close="programs"]');
+  await click('.nav-tile[data-nav="programs"]');
   while (await enabled('[data-testid="proc-minus"]')) await click('[data-testid="proc-minus"]');
   await click('[data-testid="proc-plus"]');
   await click('.nav-tile[data-nav="programs"]');
@@ -1361,7 +1361,7 @@ async function programsBlocks() {
   await speed(0);
   const barTitle = await evaluate(`${bar}.dataset.tip`);
   check(/^\d+\/12(, \d+ failed)?$/.test(barTitle) && !(await exists('[data-testid="block-lines"] > li:last-child .rep-dot')), `a 12x line shows a bar, not dots: "${barTitle}"`);
-  await click('[data-takeover-close="programs"]');
+  await click('.nav-tile[data-nav="programs"]');
 }
 
 /** Section 5, from scenario at_cap (paused, cheats on; `grant` from section 2). Shots
