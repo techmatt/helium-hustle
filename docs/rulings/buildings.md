@@ -30,8 +30,9 @@ boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildi
   its main cost (Matt, Dec 8; 299: 8 land, was 4 since 277, and 600 credits; land should
   limit how many you build).
 - **The building growth cut (Matt, Dec 5; 269; research since Dec 13, 350).** Modular
-  Construction, research of 1000 science (*Blueprints*, per run as all research; never shown in
-  Act 1, visible from Act 2 with no other gate; meant to be a poor buy until very late game),
+  Construction, research of 1000 science (*Blueprints*, per run as all research; an Act 3 row
+  (Matt, Dec 19; 409: Act 2 has too many new mechanics), hidden until an Act 3 gate is designed,
+  none yet; meant to be a poor buy until very late game),
   takes 0.05 off every building's price growth (×1.5 → ×1.45), for each building whose growth is
   above ×1.1, but not Proving Grounds or once-only buildings. It was Earth Tech's Industry row
   2 until 350 (now Overclocking, [earth-tech-grid.md](earth-tech-grid.md)). **Floor:** price growth never goes below ×1.1. Hitting the floor is a

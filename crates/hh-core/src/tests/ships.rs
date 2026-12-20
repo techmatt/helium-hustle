@@ -221,3 +221,49 @@ fn know_thyself_gives_one_more_talent_point_for_good() {
     super::reach_arrival(&r, &mut g);
     assert_eq!(crate::modules::cortex::bonus_points(&r, &g), points + 1, "kept through a fall");
 }
+
+#[test]
+fn a_full_cost_line_draws_nothing_keeps_its_rate_and_the_next_ship_fills_at_it() {
+    let r = rules();
+    let mut g = armada(&r);
+    projects::mark_completed(&mut g, "deep_space_telescope");
+    let picket = content().project("ship_picket").unwrap();
+    let paid =
+        |g: &GameState, res: &str| projects::progress(g, picket).and_then(|m| m.get(res)).copied().unwrap_or(Fx::ZERO);
+    let cost = |g: &GameState, res: &str| projects::cost(&r, g, picket, res);
+    // Titanium paid in full, credits 100 short.
+    let (ti, cr) = (cost(&g, "titanium"), cost(&g, "credits"));
+    let book = g.career.projects.progress.entry(picket.id.clone()).or_default();
+    book.insert("titanium".into(), ti);
+    book.insert("credits".into(), cr - f("100"));
+    // A rate on the full line is stored all the same (Max, or a program's `fund`).
+    for res in ["credits", "titanium"] {
+        let rate = projects::max_rate(&r, &g, picket, res);
+        r.apply(&mut g, &Action::SetProjectRate { project: picket.id.clone(), resource: res.into(), rate }).unwrap();
+    }
+    let set = g.run.project_rates[&picket.id].clone();
+    let pv = |g: &GameState| r.view(g).projects.into_iter().find(|p| p.id == "ship_picket").unwrap();
+    assert_eq!(*pv(&g).funded, vec!["titanium"], "only the full line shows Funded");
+    assert_eq!(*pv(&g).days_to_done, Some(4), "100 credits at 30 a day; the full line counts no rate");
+    g.run.resources.insert("credits".into(), f("100000"));
+    // Excess titanium skips the full line: it goes on to the Cutter.
+    let cap = economy::cap(&r, &g, "titanium").unwrap();
+    g.run.resources.insert("titanium".into(), cap + f("5"));
+    g.run.today.produced.insert("titanium".into(), f("5"));
+    economy::clamp(&r, &mut g);
+    assert_eq!(projects::excess_rate(&g, picket, "titanium"), Fx::ZERO, "nothing to a full line");
+    assert_eq!(paid(&g, "titanium"), ti);
+    let cutter = content().project("ship_cutter").unwrap();
+    assert_eq!(projects::excess_rate(&g, cutter, "titanium"), f("5"));
+    r.advance(&mut g, 1);
+    assert_eq!(paid(&g, "titanium"), ti, "a full line draws nothing");
+    assert_eq!(paid(&g, "credits"), cr - f("70"));
+    assert_eq!(g.run.project_rates[&picket.id], set, "its rate is kept");
+    r.advance(&mut g, 3);
+    assert_eq!(projects::completions(&g, picket), 1);
+    assert!(pv(&g).funded.is_empty(), "the next ship's lines start empty");
+    // The next ship fills at the kept rates, nobody re-funding it.
+    r.advance(&mut g, 1);
+    assert_eq!(paid(&g, "titanium"), set["titanium"]);
+    assert_eq!(paid(&g, "credits"), set["credits"]);
+}

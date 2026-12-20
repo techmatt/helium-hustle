@@ -99,9 +99,9 @@ fn quest_and_rank_gates_read_as_names_and_ranks() {
     let r = rules();
     let g = r.new_game(1);
     // A flag the Telescope's quest sets: by name, never the quest's goal.
-    let modular = act(Verb::Research, Some("modular_construction"), None, None);
+    let lithography = act(Verb::Research, Some("precision_lithography"), None, None);
     let quest = &content().event("qdeep_space_telescope").unwrap().title;
-    assert_eq!(programs::thing_locked(&r, &g, &modular), Some(format!("requires {quest}")));
+    assert_eq!(programs::thing_locked(&r, &g, &lithography), Some(format!("requires {quest}")));
     // A rank-opened project: the rank and axis as words.
     let fund = act(Verb::Fund, Some("power_exchange"), None, None);
     let why = programs::thing_locked(&r, &g, &fund).unwrap();

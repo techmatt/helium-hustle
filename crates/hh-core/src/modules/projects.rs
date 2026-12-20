@@ -268,6 +268,13 @@ pub fn starved<'a>(r: &Rules, g: &GameState, p: &'a Project) -> Option<&'a str> 
     })
 }
 
+/// (409) The cost lines already paid in full toward the next completion, in cost order: each
+/// draws nothing (its rate is kept for the next completion) and excess production skips it;
+/// the card shows "✓ Funded" on it in place of its rate.
+pub fn funded_lines<'a>(r: &Rules, g: &GameState, p: &'a Project) -> Vec<&'a str> {
+    p.costs.keys().map(String::as_str).filter(|res| paid(g, p, res) >= cost(r, g, p, res)).collect()
+}
+
 /// Sets how much of `resource` a project takes per day (0 stops it).
 pub fn set_rate(r: &Rules, g: &mut GameState, id: &str, resource: &str, rate: Fx) -> Result<(), String> {
     let p = content().project(id).ok_or_else(|| format!("project: unknown project {id:?}"))?;

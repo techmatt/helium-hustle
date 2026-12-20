@@ -230,6 +230,7 @@ fn skip_shown(v: &mut crate::view::View) {
         p.excess_rates = Shown::Skipped("excess_rates");
         p.days_to_done = Shown::Skipped("days_to_done");
         p.starved = Shown::Skipped("starved");
+        p.funded = Shown::Skipped("funded");
     }
     for x in &mut v.research {
         x.effects = Shown::Skipped("effects");

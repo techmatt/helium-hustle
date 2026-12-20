@@ -29,6 +29,11 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   params, `projects` in `configs/baseline.json`, raisable by later unlocks), so a run's
   stockpile can't be dumped in on the last day; a row may still carry a deliberate minimum
   (`min_days`; none does since 177, when the Telescope's was dropped).
+- **A funded cost line (Matt, Dec 19; 409).** A cost line paid in full shows a plain green
+  "✓ Funded" in place of its rate and −/+/Max buttons, draws nothing, and excess skips it; its
+  set rate is kept, so a repeatable project's next completion fills at it without re-funding.
+  A `fund` line or Max on a full line still stores the rate. "Not every cost is funded" counts
+  only lines still filling.
 - **Resources per project (Matt, 2026-11-30; 177).** At most three resources per project,
   except act-ending capstones such as the Deep Space Telescope, which may take four or five.
   *Matt, 2026-12-08 (300):* energy doesn't count toward the three.

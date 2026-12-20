@@ -208,6 +208,9 @@ export function Project({ v, p, fresh, compact = false, readOnly = false }: { v:
           const actual = p.actual_rates[res] ?? rate;
           const short = Number(rate) > 0 && Number(actual) < Number(rate);
           const excess = p.excess_rates[res];
+          // 409: a line paid in full draws nothing until the next completion empties it (its
+          // rate is kept for then): a plain mark in place of its rate and buttons.
+          const full = p.funded.includes(res);
           return (
             <div class="proj-row" key={res}>
               <span class="proj-res">
@@ -217,20 +220,35 @@ export function Project({ v, p, fresh, compact = false, readOnly = false }: { v:
                   grid keeps its columns). */}
               <div class="proj-bar">
                 <Bar frac={Number(got) / Number(cost)} label={`${numBelow(got, cost)} / ${num(cost)}`} />
-                {excess && Number(excess) > 0 && (
+                {!full && excess && Number(excess) > 0 && (
                   <span class="proj-excess ok small" data-testid="project-excess" {...tip('Excess production that would have been lost at the cap, added on the last day')}>
                     +{num(excess)}/day from excess
                   </span>
                 )}
               </div>
-              {short ? (
+              {full ? (
+                <span class="proj-rate proj-funded ok" data-testid="project-funded">
+                  ✓ Funded
+                </span>
+              ) : short ? (
                 <span class="proj-rate" data-short {...tip(`The stock covered only ${num(actual)} of the ${num(rate)} a day set`)}>
                   <span class="neg">{num(actual)}</span> / {num(rate)} per day
                 </span>
               ) : (
                 <span class={`proj-rate${Number(rate) > 0 ? ' ok' : ''}`}>{num(rate)}/day</span>
               )}
-              {!readOnly && (
+              {!readOnly && full && (
+                // Unseen stand-ins hold the buttons' columns, so this row's bar keeps the
+                // width of the card's other rows (each row is its own grid).
+                <>
+                  {['−', '+', 'Max'].map((t) => (
+                    <button key={t} type="button" class="tiny proj-gap" disabled tabIndex={-1} aria-hidden="true">
+                      {t}
+                    </button>
+                  ))}
+                </>
+              )}
+              {!readOnly && !full && (
                 <>
                   <HoldButton disabled={Number(rate) <= 0} step={(n) => step(res, -n)}>
                     −

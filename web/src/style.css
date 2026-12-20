@@ -1756,6 +1756,10 @@ div.effect-source {
   font-size: 0.8em;
 }
 /* 299: the Ships group's compact cards (no picture or effect lines; a narrower name column). */
+/* 409: a funded line's unseen button stand-ins, holding the row's columns. */
+.proj-row .proj-gap {
+  visibility: hidden;
+}
 .card.project.compact .proj-row {
   grid-template-columns: 78px 1fr minmax(48px, auto) auto auto auto;
   gap: 4px;

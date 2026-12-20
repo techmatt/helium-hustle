@@ -21,7 +21,8 @@ timeline, the funding rows). A Ships-group row is checked at load: one `ship` re
   at home.
 - **Repeatable at a flat price** (`repeat: {cost_growth: 1}`): every completion adds one
   ship of the class to the timeline's fleet at Earth, at full hull (`projects::grant_ships`),
-  and the rates stay on. AEGIS completes once a timeline. Built on the Moon: no building
+  and the rates stay on: a line paid in full shows "✓ Funded" and waits, its rate kept, and
+  the next ship's lines fill at those rates (409, [projects.md](projects.md), *Drain*). AEGIS completes once a timeline. Built on the Moon: no building
   needed, and Earth's shipyard output and keels are untouched ([scouts.md](scouts.md)).
 - **The timeline's**: progress, completion counts and the ships go with a fall, as every
   `timeline` project's ([timeline.md](timeline.md)).
@@ -74,7 +75,7 @@ the day's clamp ([README.md](day.md), step 11), before anything is cut:
 2. That goes to open projects (`unlocked`) still owing the resource
    (`projects::fund_excess`): those with any rate set first, then the rest, each part in
    the screen's order (Global, Ships, Forever; content order within each). Each takes at
-   most what it still owes, and at most its most a day (`credits_per_day`, `energy_per_day`,
+   most what it still owes (a funded line nothing), and at most its most a day (`credits_per_day`, `energy_per_day`,
    `other_per_day`)
    less what its set rate took today (its actual rate): the limit covers both. Never more
    than `over`, so no stock falls below `keep`, and none below its cap.

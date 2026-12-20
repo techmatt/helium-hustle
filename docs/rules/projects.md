@@ -52,8 +52,10 @@ unlocked, for each resource it has a rate on (in id order):
 
 where `stock` is the resource on hand at that moment (a hair below zero counts as zero).
 The take is removed from stock (counted as the day's use, which [achievements.md](achievements.md)
-reads) and added to progress. A short resource is taken partially; a met cost takes
-nothing. A project that is locked keeps its rates but takes nothing. A take short of its
+reads) and added to progress. A short resource is taken partially. A met cost (a *funded
+line*, 409) takes nothing, and excess production skips it; its rate stays set (a `fund`
+line or Max on it still stores one), so when a repeatable project completes and its lines
+start over, they fill at the kept rates. A project that is locked keeps its rates but takes nothing. A take short of its
 want is kept until the next drain (`project_short`): the **actual rate** the Projects panel
 shows beside the set one, and the rate `days_to_done` ("Done in N days") counts.
 
@@ -117,7 +119,9 @@ panel shows only projects that can be funded now (no locked or finished one-off 
 docs/rulings/ui.md), and names no timeline before the swarm's reveal (its global section
 reads "Global" until then). A funded one shows its days to
 done: the most, over its costs still owed, of owed / rate rounded up (stock aside), none
-while an owed cost has no rate. The Stats panel lists every live project reward. The view's
+while an owed cost has no rate ("Not every cost is funded": a funded line never counts).
+A funded line (the view's `funded`) shows a plain "✓ Funded" in place of its rate and
+buttons (409). The Stats panel lists every live project reward. The view's
 `project_done` lists this run's completions from the career log (day, which completion in
 its scope, its rewards, and what that completion cost: the cost after the completions
 before it); the UI pops each up and lists it in Events (rulings/story-popups.md, *Popups*).

@@ -156,7 +156,8 @@ fn unlocks_are_staggered() {
     assert!(shown(&r, &g).contains(&"geopolitical_intelligence") && shown(&r, &g).contains(&"programming"));
     g.career.completed_quests.insert("qa_voice".into());
     assert!(shown(&r, &g).contains(&"programming"));
-    // 350: Overclock Boost waits for Earth Tech's Overclocking; Modular Construction for Act 2.
+    // 350: Overclock Boost waits for Earth Tech's Overclocking; Modular Construction for Act 3
+    // (409).
     assert!(!shown(&r, &g).contains(&"overclock_boost") && !shown(&r, &g).contains(&"modular_construction"));
     // Process Telemetry waits for Artificial Cognition (289; Programming before);
     // Accelerated Scheduling for Act 2.
@@ -175,7 +176,8 @@ fn unlocks_are_staggered() {
 }
 
 /// 350 (Matt): Earth Tech's Overclocking (Industry row 2) opens the overclock commands and
-/// Overclock Boost; Modular Construction shows from Act 2 at 1000 science; an earlier run's
+/// Overclock Boost; Modular Construction (1000 science) is hidden until an Act 3 gate (409: none
+/// yet); an earlier run's
 /// purchase never stands in for a `research_purchased` gate this run (Efficient Dreaming).
 #[test]
 fn overclocking_node_and_modular_construction() {
@@ -198,7 +200,9 @@ fn overclocking_node_and_modular_construction() {
     let mut g = super::with_tech(&r, &[]);
     g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
     g.career.researched.insert("overclock_boost".into());
-    assert!(shown(&g).contains(&"modular_construction"));
+    assert!(!shown(&g).contains(&"modular_construction"), "409: not in Act 2");
+    g.career.researched.insert("modular_construction".into());
+    assert!(!shown(&g).contains(&"modular_construction"), "409: nor through an earlier run's purchase");
     assert!(!shown(&g).contains(&"overclock_boost"));
     let cmd = |id: &str| content.command(id).unwrap();
     let open = |g: &GameState, id: &str| crate::modules::programs::unlocked(g, cmd(id));

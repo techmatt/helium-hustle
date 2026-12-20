@@ -50,6 +50,9 @@ pub struct ProjectView {
     /// A cost still owed whose set rate gets nothing from the stock (the card's "Stalled"
     /// names it, 297).
     pub starved: Shown<Option<&'static str>>,
+    /// (409) Cost lines paid in full toward the next completion (`projects::funded_lines`):
+    /// the card shows "✓ Funded" on each in place of its rate and buttons.
+    pub funded: Shown<Vec<&'static str>>,
     /// What opens it.
     pub unlock_text: Shown<String>,
     /// A rank-opened project's fund floor, for its open card (246): "Fund at rank 2 or more
@@ -92,6 +95,7 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
             }),
             days_to_done: Shown::new(skip, "days_to_done", || projects::days_to_done(r, g, p)),
             starved: Shown::new(skip, "starved", || projects::starved(r, g, p)),
+            funded: Shown::new(skip, "funded", || projects::funded_lines(r, g, p)),
             unlock_text: Shown::new(skip, "unlock_text", || condition_text(r, &p.unlock)),
             fund_text: Shown::new(skip, "fund_text", || match &p.unlock {
                 Condition::IdeologyRank { axis, rank } => Some(format!(

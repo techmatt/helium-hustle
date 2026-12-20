@@ -33,7 +33,8 @@ Research Lab is built) the Recreation Dome, through those buildings' `requires`
 | Market Awareness bought | Speculator Analysis and Trade Promotion; Shipping Efficiency at 10 shipments |
 | Quest 1.6 Friends in High Places starts | Geopolitical Intelligence, Programming |
 | Earth Tech's Overclocking held (Industry row 2, 350; it opens the overclock commands) | Overclock Boost |
-| Flag `swarm_revealed` (Act 2) | Modular Construction, Accelerated Scheduling, Precision Lithography (once its group is revealed; all three: [research.md](research.md)); Proving Grounds Charter (250, *Blueprints*, no effect: the Proving Grounds' `requires`, [earth_tech.md](earth_tech.md)) |
+| Flag `swarm_revealed` (Act 2) | Accelerated Scheduling, Precision Lithography (once its group is revealed; both: [research.md](research.md)); Proving Grounds Charter (250, *Blueprints*, no effect: the Proving Grounds' `requires`, [earth_tech.md](earth_tech.md)) |
+| Never (`never`, 409: an Act 3 row, its gate not designed yet) | Modular Construction |
 
 Propellant Synthesis shows once the career has seen the propellant discovery event (`event_seen`, 401), once its group is. The event fires once a career (`once`), on its shipment count (`content/events.json`) in whichever run first reaches it (in practice Act 1); from then on the item shows from the start of every run (its group once revealed), still bought each run, and the event's card never shows again. A save that already saw it counts. Act 2's side quest 2.a
 Full Cluster's `research_count` counts the items bought this run (Archive-granted Blueprints

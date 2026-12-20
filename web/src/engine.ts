@@ -655,6 +655,8 @@ export interface ProjectView {
   days_to_done: number | null;
   /** A cost still owed whose set rate gets nothing from the stock (297). */
   starved: string | null;
+  /** Cost lines paid in full toward the next completion (409): each shows "✓ Funded" in place of its rate and buttons. */
+  funded: string[];
   /** What opens it (the engine's text). */
   unlock_text: string;
   /** A rank-opened project's fund floor for its open card (246), or null. */

@@ -47,12 +47,15 @@ fn opened(g: &GameState, item: &Research) -> bool {
         || (g.career.researched.contains(&item.id) && research_gates_hold(g, &item.visible_when))
 }
 
-/// `v` with only its `research_purchased` and `earth_tech` gates read and every other condition
-/// taken as met: what an earlier run's purchase of the item can't stand in for (350: Overclock
+/// `v` with only its `research_purchased` and `earth_tech` gates read, `never` never met, and
+/// every other condition taken as met: what an earlier run's purchase of the item can't stand in for (350: Overclock
 /// Boost waits for the Overclocking node that opens the commands it boosts).
 fn research_gates_hold(g: &GameState, v: &Visibility) -> bool {
     match v {
         Visibility::ResearchPurchased { .. } | Visibility::EarthTech { .. } => shows(g, v),
+        // 409: a row not placed in the game (Modular Construction until an Act 3 gate) stays
+        // hidden whatever an earlier run bought.
+        Visibility::Never => false,
         Visibility::AllOf { all } => all.iter().all(|x| research_gates_hold(g, x)),
         Visibility::AnyOf { any } => any.iter().any(|x| research_gates_hold(g, x)),
         _ => true,
