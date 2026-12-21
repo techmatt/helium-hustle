@@ -24,7 +24,20 @@ pub(super) fn aim(v: &View) -> Aim {
 /// Research the generalist would buy now: shown (the view hides a row until its
 /// prerequisite is done this run, 281), not done, and not a flag-only row.
 pub(super) fn researchable(r: &hh_core::view::ResearchView) -> bool {
-    r.visible && !r.done && crate::agents::buys_research(r.id) && !roles::only_a_flag(r.id)
+    r.visible && !r.done && crate::agents::buys_research(r.id) && !roles::only_a_flag(r.id) && !unknown(r.id)
+}
+
+/// Whether the player does not know this research (433, `promote=0`): Promote's own (Trade
+/// Promotion) and the one that softens the speculators' hold on it (Speculator Analysis).
+/// Market Awareness, which also opens the Arbitrage Engine, reveals demand and is bought by
+/// every tier.
+fn unknown(id: &str) -> bool {
+    NO_PROMOTE.with(std::cell::Cell::get)
+        && (roles::promote_softener() == Some(id)
+            || content().commands.iter().any(|c| {
+                matches!(c.effect, Some(hh_core::content::CommandEffect::Promote { .. }))
+                    && roles::research_of(&c.id) == Some(id)
+            }))
 }
 
 /// The research to buy next, with its science: the one the objective needs (`focus`)
@@ -415,7 +428,8 @@ pub(super) fn flows(v: &View) -> BTreeMap<&str, (Fx, Fx)> {
     // The tool program's command (245): its inputs a step a seat a day, as the view prices
     // them now (Dream's He-3 halved by the Humanist rank-10 passive); its energy in place of
     // the credit command's step counted above for that seat.
-    if let Some(x) = v.programs.get(TOOL as usize).filter(|x| x.processors > 0) {
+    // (433: the Overclock tab's likewise.)
+    for x in [TOOL, CLOCK].iter().filter_map(|i| v.programs.get(*i as usize)).filter(|x| x.processors > 0) {
         let n = i64::from(x.processors);
         for id in x.entries.iter().filter_map(|e| e.command_id()) {
             let energy =
@@ -898,17 +912,24 @@ pub(super) fn reward_gain(v: &View, reward: &ProjectReward) -> Fx {
     }
 }
 
-/// The credits one step of command `c` makes: the content's (not the engine's figure now:
-/// 310's Act 2 fade scales every command's credits alike but not their boredom, which
-/// [`boredom_price`] prices on unfaded credits; 317's read of pricing by the fade lost).
-pub(super) fn step_credits(c: &hh_core::content::Command) -> Fx {
+/// The credits one step of command `c` makes: the engine's figure now, read off the view's
+/// command (`faded`, 433, on: 310's Act 2 fade cuts a command's credits as the run sells, but
+/// not its boredom, so late in a run a sale is worth less than its boredom and the pick moves
+/// off it). With `faded=0`, content's unfaded credits, as before 433 (317's read of pricing by
+/// the fade lost at the plain boredom price; 378 tripled that price since).
+pub(super) fn step_credits(v: &View, c: &hh_core::content::Command) -> Fx {
+    if FADED.with(std::cell::Cell::get) {
+        if let Some(x) = v.commands.iter().find(|x| x.id == c.id).and_then(|x| x.produces.get("credits")) {
+            return *x;
+        }
+    }
     c.produces.get("credits").copied().unwrap_or(Fx::ZERO)
 }
 
 /// A credit command's step in credits: its credits, less its costs but energy at their buy
 /// prices, less the boredom it adds at `price` a point ([`boredom_price`], 277).
 pub(super) fn step_worth(v: &View, c: &hh_core::content::Command, price: Fx) -> Fx {
-    step_credits(c)
+    step_credits(v, c)
         - c.costs.iter().filter(|(r, _)| *r != "energy").map(|(r, n)| *n * unit_price(r)).fold(Fx::ZERO, |a, x| a + x)
         - command_boredom(v, &c.id).max(Fx::ZERO) * price
 }
@@ -989,9 +1010,23 @@ thread_local! {
     /// The `boredom_value` knob (378, percent): [`boredom_price`] × it / 100. Set by the player
     /// at each look, as `cases::set_barred`; a career plays on one thread.
     static BOREDOM_VALUE: std::cell::Cell<i64> = const { std::cell::Cell::new(100) };
+    /// The `faded` knob (433): [`step_credits`] reads the engine's figure. Set at each look.
+    static FADED: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
+    /// `promote=0` (433): Promote's research is not [`researchable`]. Set at each look.
+    static NO_PROMOTE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// The boredom module's phases from the config (430: each phase's first run day and base
     /// rate), for [`end_growth`]. Set by the player at each look.
     static BOREDOM_PHASES: std::cell::RefCell<Vec<(u64, Fx)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Sets whether the player leaves Promote's research alone ([`researchable`]).
+pub(super) fn set_no_promote(on: bool) {
+    NO_PROMOTE.with(|x| x.set(on));
+}
+
+/// Sets the `faded` knob for [`step_credits`].
+pub(super) fn set_faded(on: bool) {
+    FADED.with(|x| x.set(on));
 }
 
 /// Sets the `boredom_value` knob's percent for [`boredom_price`].

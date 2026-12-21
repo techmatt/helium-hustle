@@ -75,6 +75,10 @@ against 89 s and 211 s locally on 3 threads. A career on the laptop's wasm ~15 s
 ~14 s and ~10 s (12 seeds ~18 s farmed, 37 s locally three at a time). The first farm of
 each commit (a doc-only one too) waits for the bundle's build, ~100 s cold, ~36 s warm, up to
 90 s: farm a batch of reads after one commit; a read under a minute locally loses then.
+**A tier's fleet** (433): `timelines --timelines 4 --player TIER --ideology AXIS --json --lean`,
+the fleet that met each arrival in `falls[].end.fleet_strength` (its timeline `end.number`),
+paired by `experiments/results/433_sim_player_overhaul/tiers.py`: 24 seeds farmed ~45-60 s,
+48 seeds ~90 s.
 
 **An adversary's cost to the player's fleet** (307): `hh-sim timelines --json` gives each
 timeline's `fleet` (`player_made`: the fleet less Earth's own yards, [simulator-measuring.md](simulator-measuring.md)),

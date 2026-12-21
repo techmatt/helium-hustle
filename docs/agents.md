@@ -12,10 +12,10 @@ Each player has one job (131): balance work reads the tiers, the fixtures guard 
 |---|---|---|
 | `random` | **Fixture**: uniform actions; replay, refusal and robustness floor | ladder, `PINNED` |
 | `greedy` | **Fixture**: the builder alone (no programs, projects or retirement) | ladder, `PINNED` |
-| `casual` (`agents::casual(k)`: skilled's spec plus `min_gap=110`) | **Casual tier** (200, 221): the generalist at sparse looks (`agents::CASUAL_GAP`) | ladder, the judge (`balance.json`), the live autoplayer, `hh-sim generalist` |
-| `medium` (`agents::medium(k)`: skilled's spec plus `min_gap=15`) | **Medium tier** (200, 221): the generalist at sparser looks than skilled (`agents::MEDIUM_GAP`) | ladder, the judge, `axes` medium, the live autoplayer, `hh-sim generalist` |
+| `casual` (`agents::casual(k)`: skilled's spec plus `min_gap=45` and `CASUAL_KNOBS`) | **Casual tier** (200, 221; by knowledge since 433): the generalist with plain programs, no speculator counters, ATLAS's rate left alone and the simple ship rule, a look every 45 days | ladder, the judge (`balance.json`), the live autoplayer, `hh-sim generalist` |
+| `medium` (`agents::medium(k)`: skilled's spec plus `MEDIUM_KNOBS`) | **Medium tier** (200, 221; by knowledge since 433): the generalist with the simple ship rule, at skilled's looks | ladder, the judge, `axes` medium, the live autoplayer, `hh-sim generalist` |
 | `handsoff` | **Measure**: Act 1's exit, automation alone ([rulings/sim.md](rulings/sim.md)); the expert at medium's looks (Nationalist) until `if` opens; its own read starts with `if` open (`experiments/handsoff.json`, 203) | `handsoff.json`'s *Hands-off* (the ladder's reads it against the generalist medium), `HANDSOFF_PIN` |
-| skilled (`agents::skilled(k)`: `generalist:commit=k`) | **Skilled tier** (Matt, 2026-12-03; 221), the generalist at full strength (below): the default player everywhere | `axes` skilled, `vs-human --skilled`, the live autoplayer's skilled, Set current quest and the checkpoints (Nationalist when no axis is named), `hh-sim generalist` |
+| skilled (`agents::skilled(k)`: `generalist:commit=k`) | **Skilled tier** (Matt, 2026-12-03; 221), the generalist at full strength (below), a look every 15 days (433): the default player everywhere | `axes` skilled, `vs-human --skilled`, the live autoplayer's skilled, Set current quest and the checkpoints (Nationalist when no axis is named), `hh-sim generalist` |
 | expert (`agents::expert(k)`: `author:econ=1,cond=0,commit=k,fund_procs=3,plan=econ_arc,strat=<start>`) | **The expert** (Matt, 191; on request since 221): the planner under the author ([planner.md](planner.md)) on its stored strategies ([strategies.md](strategies.md)); `tool=0,promote=0` plays it with no boredom tool and no Promote | the live autoplayer's last choice, `ECON_PIN`, `strategy`, `--agent` |
 | reference opening (`axes::REFERENCE_SPEC`) | **Yardstick** (189): the author on a fixed script ([planner.md](planner.md)) | `axes --reference` |
 | human models (`configs/sim/humans.json`) | **Human model**: real minutes from looks; not a player | ladder `--humans`, `vs-human` |
@@ -32,7 +32,7 @@ the paired mean first mothership fall behind skilled's, never counted as timelin
 | Player | Gap it should keep | Revision 121 |
 |---|---|---|
 | medium | within a timeline of skilled | +1.25 (SE 0.64); 19 of 24 fall |
-| casual | some careers fall it by timeline 8 | never (0 of 24), structural: one purchase-chain step a 110-day look, ~35k credits a timeline |
+| casual | some careers fall it by timeline 8 | never (0 of 24) at its 110-day looks then, ~35k credits a timeline; since 433 it looks every 45 days and knows less (its fleet beside the others': [433's write-up](../experiments/results/433_sim_player_overhaul/README.md)) |
 | hands-free | within a timeline of skilled | +1.62 (SE 0.60); 17 of 24 fall |
 | expert | an Act 1 player; its Act 2 is its own (Matt, #11467) | never (0 of 24): its Act 1 plan reused in Act 2 |
 | hands-off | its loadout plays whole runs (falls are not its measure: no ship line) | fixed runs ~1,310 days (were ~15) |
@@ -102,8 +102,9 @@ sets `set pads he3 up to 1`.
 
 ## The generalist (`generalist.rs`)
 
-The default player (Matt, 2026-12-03; 221): casual, medium and skilled are it at other looks,
-strong is skilled, and the live autoplayer plays it (strong by default). Each knob in one
+The default player (Matt, 2026-12-03; 221): casual and medium are it knowing less (433, the
+tiers: [rulings/sim-players.md](rulings/sim-players.md)), strong is skilled, and the live
+autoplayer plays it (strong by default). Each knob in one
 line: [rulings/sim-knobs.md](rulings/sim-knobs.md). What it does at each look, its special-case table and its
 readouts: [generalist.md](generalist.md).
 
@@ -120,7 +121,7 @@ reads, from the view alone, the ticks until: its target is affordable (credits a
 income a day between its last two looks; other costs at the view's `per_day`); the next
 research it wants is affordable; boredom reaches `dream_at`; a returning pad is back; a stale
 run would retire. The soonest not already true is its gap, clamped to
-`min_gap`..`max_gap`; `max_gap` covers what it can't foresee (events, demand, stalls). Greedy
+`min_gap`..`max_gap`; `max_gap` covers what it can't foresee (events, demand, stalls). The generalist looks every `min_gap` days (15; casual 45). Greedy
 waits for its target or `max_gap`; random looks every `every` ticks; a forced retirement (Act 2 on) or
 Act 1's end wakes any player. Looks are sparse past `hand_gap`, where the author writes the standing cycle.
 

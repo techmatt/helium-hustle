@@ -5,7 +5,7 @@
 //! - **skilled**: the generalist committed to the axis (`agents::skilled`:
 //!   `generalist:commit=k`; 221), from a new game; `--knobs` are the generalist's.
 //! - **medium**: the medium player committed to the axis (`agents::medium`: the skilled
-//!   spec at sparser looks), from a new game with Blueprint Archive, Lunar
+//!   spec less `agents::MEDIUM_KNOBS`), from a new game with Blueprint Archive, Lunar
 //!   Cartography and Foundation Grant already completed (`--fresh`: from a new game).
 //!
 //! Each case prints the run and day rank 5 was first reached, the projects
@@ -595,7 +595,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     if read.fresh {
         let _ = writeln!(out, "medium from a new game");
     }
-    let _ = writeln!(out, "players: skilled: the generalist (agents::skilled); medium: the same at medium's sparser looks (agents::MEDIUM_GAP)");
+    let _ = writeln!(out, "players: skilled: the generalist (agents::skilled); medium: the same less what medium does not know to do (agents::MEDIUM_KNOBS)");
     let _ = writeln!(out, "| Skill | Axis | Seed | Reached | Runs | Projects done by then | Wall s |");
     let _ = writeln!(out, "|---|---|---|---|---|---|---|");
     let cases: Vec<Case> = results.into_iter().collect::<Result<_, _>>().map_err(Fail::Check)?;

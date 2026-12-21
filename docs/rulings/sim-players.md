@@ -5,8 +5,8 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
 `cap_at`, ...): [sim-knobs.md](sim-knobs.md).
 
 - **Two players (Matt, 2026-12-03; 221).** The **generalist** is the default everywhere a
-  player is used: the skilled tier (casual and medium stay the same player at sparser
-  looks: `MEDIUM_GAP` 15 days, `CASUAL_GAP` 110), the live autoplay (`strong` by default since
+  player is used: the skilled tier (casual and medium are the same player knowing less:
+  *Tiers*, below), the live autoplay (`strong` by default since
   354, below), `gameAtQuest`, the
   checkpoints, and sizing or pacing reads. The **expert** is the search-then-play player
   (below), kept intact and run only when Matt asks. Its stored strategies leave routine
@@ -109,8 +109,31 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   these run-3 bars are not restated). If a measure conflicts with the goal, the goal wins and
   both are reported. *Default (189):* the script is two Solar Panels, Excavators, a Smelter,
   a Launch Pad and two Refineries, fuel bought (`configs/sim/reference_opening.json`).
-- **Tiers keep their intent (Matt, 2026-12-01; 200).** Casual slower than medium, medium
-  slower than skilled; the handicap is sparser looks alone. Hands-off is the expert at
+- **Tiers differ by what the player knows to do, not by how often it looks (Matt,
+  2026-12-21; 433;** it replaces 200's "the handicap is sparser looks alone"**).** All three
+  are the generalist, each looking at a pace a person could keep. **Casual:** plain-line
+  programs only, no speculator counters (no Arbitrage Engines, no Promote, none of their
+  research but Market Awareness, which reveals demand), ATLAS's rate left at the engine's default, the simple ship rule (the best open
+  class; no band, roster or rush rules). **Medium:** casual plus Promote, Arbitrage Engines
+  and ATLAS appeasement. **Skilled:** everything (strong stays skilled). The tiers' measure:
+  fleet battle strength held at the arrival, timelines 2-4, paired seeds, casual < medium <
+  skilled, each step clear of one SE. *Defaults (433):* the knobs are
+  `agents::CASUAL_KNOBS` and `MEDIUM_KNOBS` ([sim-knobs.md](sim-knobs.md), *Tiers*); the
+  simple ship rule also drops the late-run saving and the reach test (`ship_day`,
+  `ship_reach`); skilled and medium look every 15 days (`LOOK_GAP`; skilled's 1 to 10 read no
+  stronger), casual every 45 (`CASUAL_GAP`). *Open (433, put to Matt):* at medium's looks
+  casual's missing knowledge alone read within one SE of medium, so casual's place under
+  medium also rests on its looks.
+- **Programs in the current language (Matt, 2026-12-21; 433).** The players write programs
+  with what the language now has where a line earns its place (processors repeat, `until
+  done:`, `fund <x> up to rank K`, `buy land up to N`; `if` and `while` for medium and skilled
+  once Conditional Logic is had), under the simplicity prior; casual stays plain. *Defaults
+  (433; each read is in its write-up):* a Fund line for a rank the run plays to carries `up
+  to rank K`. Read no better and off: the target's `buy land up to N` and `build ... up to N`
+  lines (`build_line`), and an `if` on the pad fuel's buy with Programming and Conditional
+  Logic bought in Act 2 (`ifs`). No use found for `until done:` or `while`.
+- **Tiers keep their order (Matt, 2026-12-01; 200).** Casual slower than medium, medium
+  slower than skilled. Hands-off is the expert at
   medium's looks (Nationalist) until `if` opens, and starts with it open (203: [sim.md](sim.md),
   *Hands-off*). With no ideology every tier commits to the Nationalist, as skilled does.
   *The tier test (Matt, Dec 20; 417):* casual ≤ medium ≤ skilled on projects and rank, ties

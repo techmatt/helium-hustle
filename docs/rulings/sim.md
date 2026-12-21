@@ -60,7 +60,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 - **Ideology parity (Matt, 2026-11-27; 130, targets placeholders).** One committed player per
   axis at each skill (funds its axis, uses its boredom tool, buys its tagged buildings, a
   sensible retirement), read by `hh-sim axes`. *Since 221* each is the generalist committed
-  to the axis (medium at its sparser looks; *since 245* it runs its axis's tool command,
+  to the axis (medium less what it does not know, 433; *since 245* it runs its axis's tool command,
   Dream or Theorize, as the Nationalist buys Domes; *since 367*, executor default, every
   axis buys the Abstract Theorems to Class A first in Act 2, and the Humanist buys a
   Meditation Garden instead of a Dome while one is buyable); `axes` reports each axis's

@@ -11,7 +11,7 @@ careers in game time, against the targets in [principles.md](principles.md).
 
 `$SK` below stands for a player's spec. A bare tier name is one (`skilled`, `strong`, `medium`,
 `casual`, `expert`: `agents::TIERS`, on the Nationalist): skilled is `generalist:commit=1`,
-strong the same (369), medium and casual plus `min_gap=`, the expert the author's spec (agents.md,
+strong the same (369), medium plus `simple_ships=1`, casual plus `min_gap=45` and its knobs, the expert the author's spec (agents.md,
 *Roster*). Generalist beside expert on seed S: `trace --agents skilled --first-seed S
 --retirements 3`, the same with `expert`; then `--economy --every 50` or `--at T` where they part.
 
@@ -90,7 +90,7 @@ goals before go unjudged. Plain `vs-human` refuses such a log (`--include-autopl
 **`axes`** (130) plays one committed player per axis at each skill:
 *skilled*, the generalist committed to the axis (`agents::skilled`, 221; `--knobs k=v,...`
 adds its knobs, `generalist::KNOBS`) from a new game; *medium*, the same
-player at medium's sparser looks (`agents::medium`, 200) from a new game with
+player less what medium does not know to do (`agents::medium`, 433) from a new game with
 Blueprint Archive, Lunar Cartography and Foundation Grant completed (`--fresh`: a new
 game). Each career
 stops when this run's rank on its axis first reaches 5 (Friends in High Places) or after

@@ -1,7 +1,7 @@
 //! `generalist`: the default sim player (Matt, 2026-12-03; 221). A skilled idle-game
 //! player who doesn't know this game: it does okay, not great, and keeps doing okay when
 //! the rules move, with no search and nothing to regenerate. The rules it plays by, at
-//! each look, in order (docs/generalist.md):
+//! each look (one every 15 days since 433, `agents::LOOK_GAP`), in order (docs/generalist.md):
 //!
 //! 0. **Objective:** the main quest's ask ([`aim`]); in Act 2, with a free one, rank
 //!    `ACT2_RANK` on the committed axis (272: a Nationalist rank adds Earth concern a day).
@@ -64,7 +64,8 @@
 //!    count is days (430): unit counts and the earner's 10 runs are divided by main's
 //!    processors, rounded up (science down, so it never dips into the target's credits);
 //!    while looks come sooner than a pass ends, each look edits the
-//!    lines in place. A second runs Fund while a rank is the objective; a third
+//!    lines in place. A second runs Fund while a rank is the objective (433: for Act 2's
+//!    own rank its line is `fund <axis> up to rank K`, `rank_line`); a third
 //!    runs the boredom tool when it is a command (Theorize for the Rationalist, 245; Dream
 //!    for the Humanist, and with `dream_tool`, on for the Humanist since 367, on enough seats
 //!    to meet the day's growth, a buyable Meditation Garden instead of the Dome), from `tool_at`% of boredom's cap, on
@@ -91,7 +92,7 @@ use std::collections::BTreeMap;
 
 use hh_core::content::{content, BuildingEffect, Condition, ProjectReward};
 use hh_core::modules::shipments::MASS_DRIVER;
-use hh_core::state::Entry;
+use hh_core::state::{Entry, Op};
 use hh_core::view::BuildingView;
 use hh_core::{Action, Fx, Rules, View};
 
@@ -169,6 +170,18 @@ pub const KNOBS: &[&str] = &[
     "launch_first",
     "outlet_hold",
     "return_room",
+    "plain",
+    "simple_ships",
+    "arrive_rush",
+    "cells",
+    "faded",
+    "overclock",
+    "rank_line",
+    "build_line",
+    "ifs",
+    "near_pads",
+    "tight",
+    "share_day",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -178,6 +191,8 @@ const SHIP_TRACKS: [&str; 2] = ["industry", "space"];
 const MAIN: u32 = 0;
 const FUND: u32 = 1;
 const TOOL: u32 = 2;
+/// The Overclock program's slot (`overclock`, 433).
+const CLOCK: u32 = 3;
 /// Repeats of the credit command's line, so a cycle mostly earns.
 const EARN_COUNT: u32 = 10;
 /// Credits a unit of energy is worth to the payback order (strategy).
@@ -414,7 +429,65 @@ pub struct Generalist {
     energy_hold: bool,
     /// ATLAS's Insight rate (307; `appease=N`, percent of his ask, 120 by default: over
     /// `atlas_calm_max / atlas_calm_per_ask` of the ask, so the most calm at the shipped numbers).
-    appease: u32,
+    /// `appease=-1` (433, casual's): `None`, his rate is never set, so it stays as the engine
+    /// starts it.
+    appease: Option<u32>,
+    /// `plain=1` (433, casual's; off): plain-line programs only, so no `up to rank K` on the
+    /// Fund line and no `if` or `up to` line whatever `ifs` and `build_line` say. Strategy,
+    /// not a rule: what a tier knows to do (Matt, 2026-12-21).
+    plain: bool,
+    /// `simple_ships=1` (433, casual's and medium's; off): the simple ship rule. The open
+    /// class of most strength per price is funded (one already paid into is still finished
+    /// first, `ship_finish`), with no band or roster pick (`ship_band`, `roster_band`), no
+    /// late-run rules (`ship_day`, `rush_day`, `arrive_rush`) and no reach test
+    /// (`ship_reach`). Strategy, not a rule.
+    simple_ships: bool,
+    /// `arrive_rush=N` (433; days, 0 off): with a Ships-group class open and the arrival
+    /// within N calendar days, the run plays as past `ship_day` and `rush_day` whatever its
+    /// own day: a timeline's last run rarely reaches run day 1200 before the swarm does.
+    arrive_rush: u64,
+    /// `cells=1` (433, off): Earth Tech's Electrochemistry pick takes the Fuel Cell Array
+    /// ([`cases::cells_pick`]) in place of the table's credits; the array is still bought only
+    /// as energy's cheapest maker (its `Skip` row).
+    cells: bool,
+    /// `faded` (433, on; `faded=0` off): a credit command's step is priced at the engine's
+    /// figure now (310's fade over a run's command sales), not content's
+    /// ([`view::step_credits`]), with the boredom price as 378 set it (`boredom_value` 300).
+    /// 317 read the faded figure worse at the plain boredom price and left the retune open.
+    /// Its read (dev seeds 6597-6620, fleet strength at the arrival over timelines 2-4,
+    /// against content's credits): Humanist +22.6 (SE 4.7), Nationalist +1.7 (SE 5.6);
+    /// experiments/results/433_sim_player_overhaul.
+    faded: bool,
+    /// `overclock=N` (433; 0 off): in Act 2, once the Overclock commands are open, up to N
+    /// seats run them on their own tab (processing's; from 4 seats extraction's too).
+    overclock: u32,
+    /// `rank_line` (433, on): a Fund line written for a rank the run plays to carries `up to
+    /// rank K`, so Fund stops at the rank between looks.
+    rank_line: bool,
+    /// `build_line` (433; off): once program logic is open, the main program ends its buys
+    /// with the target's own purchase (`buy land up to N` when land is short, then `build
+    /// <target> up to n+1`), so a sparse-look player's target is bought between looks.
+    build_line: bool,
+    /// `ifs=1` (433; off): in Act 2 it buys Programming and funds Conditional Logic once,
+    /// then guards the pad fuel's buy line with an `if` (never with `plain`).
+    ifs: bool,
+    /// `near_pads=1` (433; off): the main program's load and launch lines count only pads
+    /// back by the next look (a pad away longer takes no load and no launch: under one costed
+    /// line a day, 430, a line with nothing to do still costs main's day; 430's write-up
+    /// counted 140 load days and 288 launch days so lost in one Act 1 run).
+    near_pads: bool,
+    /// `tight=1` (433; off): the main program's pad lines only when a pad can use them. A
+    /// launch line before the loads only for a pad full now; the one after them only when the
+    /// loads fill a pad; a load line only when it fills a pad, gives every main processor a
+    /// load to do, or a pad's good is at half its cap or more. Under one costed line a day
+    /// (430) each of those lines otherwise cost all of main's processors a day a pass.
+    tight: bool,
+    /// `share_day=D` (433; 0 off): a ship class's least share of a day's credits
+    /// (`ship_share`) holds only from run day D; before it the class gets the excess past the
+    /// target's price alone, so a run's first days grow the economy the ships are paid from.
+    share_day: u64,
+    /// The rank this look's Fund line plays to, when it is the run's own goal (`rank_line`).
+    rank_goal: Option<i32>,
     /// `ship_reach=N` (378; percent, 0 off): a Ships-group class is funded, and a part-paid
     /// one finished first (`ship_finish`), only while what it still owes in credits is within
     /// N% of what the timeline's earning pace (credits earned so far over its days, gaps
@@ -524,7 +597,12 @@ pub(super) struct Driver {
 
 impl Generalist {
     pub fn new(k: &Knobs) -> Generalist {
-        let min_gap = k.get("min_gap", 1).max(1) as u64;
+        // (433: a look every `LOOK_GAP` days by default, was every 1 to 10.)
+        let min_gap = k.get("min_gap", i64::from(super::LOOK_GAP)).max(1) as u64;
+        // `simple_ships` (433): the band, roster, late-run and reach rules off, whatever
+        // their own knobs say.
+        let simple = k.get("simple_ships", 0) > 0;
+        let ship_knob = |name: &str, default: i64, off: i64| if simple { off } else { k.get(name, default) };
         Generalist {
             axis: axis_knob(k.get("commit", 1)).unwrap_or(hh_core::content::AXES[0]),
             min_gap,
@@ -555,9 +633,9 @@ impl Generalist {
             charter_wait: k.get("charter_wait", 1) > 0,
             shipper: k.get("shipper", 1) > 0,
             ship_finish: k.get("ship_finish", 1) > 0,
-            ship_day: k.get("ship_day", 1200).clamp(0, 1_000_000) as u64,
+            ship_day: ship_knob("ship_day", 1200, 0).clamp(0, 1_000_000) as u64,
             late: false,
-            rush_day: k.get("rush_day", 1400).clamp(0, 1_000_000) as u64,
+            rush_day: ship_knob("rush_day", 1400, 0).clamp(0, 1_000_000) as u64,
             rush: false,
             dream: k.get("dream_tool", i64::from(axis_knob(k.get("commit", 1)) == Some("humanist"))) > 0,
             theorems: k.get("theorems", 1) > 0,
@@ -568,10 +646,23 @@ impl Generalist {
             proj_payback: k.get("proj_payback", 0).clamp(0, 100_000) as u64,
             scope_first: k.get("scope_first", 0) > 0,
             energy_hold: k.get("energy_hold", 1) > 0,
-            appease: k.get("appease", 120).clamp(0, 400) as u32,
-            ship_reach: k.get("ship_reach", 50).clamp(0, 10_000),
+            appease: u32::try_from(k.get("appease", 120)).ok().map(|n| n.min(400)),
+            plain: k.get("plain", 0) > 0,
+            simple_ships: simple,
+            arrive_rush: ship_knob("arrive_rush", 0, 0).clamp(0, 1_000_000) as u64,
+            cells: k.get("cells", 0) > 0,
+            faded: k.get("faded", 1) > 0,
+            overclock: k.get("overclock", 0).clamp(0, 64) as u32,
+            rank_line: k.get("rank_line", 1) > 0,
+            build_line: k.get("build_line", 0) > 0,
+            ifs: k.get("ifs", 0) > 0,
+            near_pads: k.get("near_pads", 0) > 0,
+            tight: k.get("tight", 0) > 0,
+            share_day: ship_knob("share_day", 0, 0).clamp(0, 1_000_000) as u64,
+            rank_goal: None,
+            ship_reach: ship_knob("ship_reach", 50, 0).clamp(0, 10_000),
             ship_share: k.get("ship_share", k.get("fund_share", 50)).clamp(0, 100),
-            ship_band: k.get("ship_band", 80).clamp(0, 100),
+            ship_band: ship_knob("ship_band", 80, 100).clamp(0, 100),
             theorem_max: k.get("theorem_max", THEOREM_MAX).clamp(0, 1_000_000_000),
             rank_procs: k.get("rank_procs", i64::from(RANK_PROCESSORS)).clamp(0, 64) as u32,
             idle_reserve: k.get("idle_reserve", IDLE_RESERVE).clamp(0, 1_000_000_000),
@@ -817,7 +908,7 @@ impl Generalist {
         if grants(b.id) {
             // A step a processor it grants (272: the Superconductive Data Center's 3 were
             // valued as one).
-            let step = earner_cmd(v).map_or(Fx::ZERO, step_credits);
+            let step = earner_cmd(v).map_or(Fx::ZERO, |c| step_credits(v, c));
             g += step * granted(b.id);
         }
         g
@@ -1292,7 +1383,7 @@ impl Generalist {
         };
         // 326: each class once first, only once the career has felled the mothership and
         // until it holds the entry for building every class (Full Roster).
-        let roster = !roster_earned(&p.session().state) && p.session().state.saga.repelled != 0;
+        let roster = !self.simple_ships && !roster_earned(&p.session().state) && p.session().state.saga.repelled != 0;
         // `ship_reach` (378): the timeline's calendar day and the days to its arrival.
         let (tday, tleft, earned) = p
             .session()
@@ -1319,7 +1410,14 @@ impl Generalist {
             target.and_then(|t| v.building(t)).map(|b| b.cost.clone()).unwrap_or_default();
         // The table's project, while open, comes first: the objective's waits for it.
         // (`scope_first`, 358: then the Telescope's rebuild row, when open.)
-        let first = table_project(v).or_else(|| worth.filter(|_| self.scope_first).map(|w| w.0));
+        // (`ifs`, 433: Conditional Logic too, once, while it is open.)
+        let logic = cases::logic_project().filter(|id| {
+            self.ifs
+                && !self.plain
+                && Self::act2(v)
+                && v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed)
+        });
+        let first = table_project(v).or(logic).or_else(|| worth.filter(|_| self.scope_first).map(|w| w.0));
         // 299: once the Ships group is open, a class (319: by strength per price,
         // `ship_project`) is funded beside the rest, from what the objective's project
         // doesn't still need (none while the table's runs).
@@ -1390,7 +1488,10 @@ impl Generalist {
                 if (side || shipping) && ours && res == "credits" && paid < *need && amount(v, res) > Fx::ZERO {
                     let pct = if shipping { self.ship_share } else { self.fund_share };
                     let share = (self.income.rate * Fx::from_int(pct) / Fx::from_int(100)).max(Fx::ZERO);
-                    rate = rate.max(share).min(most);
+                    // (`share_day`, 433: a ship's floor only from that run day.)
+                    if !(shipping && v.day < self.share_day) {
+                        rate = rate.max(share).min(most);
+                    }
                 }
                 // `rush_day` (366): late in a run the ship takes its most a day of what is on hand.
                 if shipping && ours && self.rush && paid < *need && amount(v, res) > Fx::ZERO {
@@ -1428,8 +1529,69 @@ impl Generalist {
             || (cost - amount(v, "science")).mul_int(4) * unit_price("science") <= amount(v, "credits")
     }
 
+    /// A Fund line of `count` days; with `rank_line` (433), for a rank the run itself plays to
+    /// ([`Self::rank_goal`]: Act 2's `act2_rank`), `fund <axis> up to rank K`: Fund stops at
+    /// the rank between looks, where the plain line funded on until the next look.
+    fn fund_line(&self, fund: &str, count: u32) -> Entry {
+        Entry::new(Op::Command { command: fund.to_string(), target: None, count, up_to_rank: self.rank_goal })
+    }
+
+    /// `overclock` (433): the Overclock tab's lines, one per Overclock command open whose
+    /// category has a working building, a category making a good the pads carry first; one
+    /// line below 4 seats, each line a day. None with the knob off, outside Act 2, under
+    /// `hold` (6 energy a step) or with under a day's science on hand for the seats.
+    fn clock_lines(&self, v: &View, hold: bool) -> Vec<Entry> {
+        if self.overclock == 0 || !Self::act2(v) || hold {
+            return Vec::new();
+        }
+        let makes_good = |cat: &str| {
+            v.buildings.iter().any(|b| {
+                b.active > 0
+                    && content().building(b.id).is_some_and(|c| c.category == cat)
+                    && b.produces.keys().any(|r| v.pad_goods.iter().any(|g| g == r))
+            })
+        };
+        let works = |cat: &str| {
+            v.buildings.iter().any(|b| b.active > 0 && content().building(b.id).is_some_and(|c| c.category == cat))
+        };
+        let mut cmds: Vec<(&str, &str)> =
+            roles::overclocks().filter(|(c, cat)| command_unlocked(v, c) && works(cat)).collect();
+        cmds.sort_by_key(|(_, cat)| !makes_good(cat));
+        cmds.truncate(if self.overclock >= 4 { 2 } else { 1 });
+        let affordable = cmds
+            .iter()
+            .all(|(c, _)| tool_inputs(v, c).all(|(r, q)| amount(v, r) >= q.mul_int(i64::from(self.overclock))));
+        if !affordable {
+            return Vec::new();
+        }
+        cmds.into_iter().map(|(c, _)| Entry::command(c, 1)).collect()
+    }
+
+    /// `ifs` (433): in Act 2, Programming once it shows (the research Conditional Logic
+    /// waits for, [`super::builder::IF_RESEARCH`]); the project itself is funded as the
+    /// table's are ([`Self::fund_project`]).
+    fn learn_if(&self, p: &mut Player) {
+        let v = p.view();
+        let id = super::builder::IF_RESEARCH;
+        if !self.ifs || self.plain || !Self::act2(v) || v.if_open {
+            return;
+        }
+        if v.research.iter().any(|r| r.id == id && r.visible && !r.done && amount(v, "science") >= r.cost)
+            && p.apply(&Action::Research { research: id.to_string() }).is_ok()
+        {
+            p.refresh();
+        }
+    }
+
     /// Writes the main program and, for a rank, the Fund program; seats processors.
     fn programs(&self, p: &mut Player, aim: &Aim, target: Option<&str>) {
+        // (433) What the language offers this run: program logic (`build`, `buy land`), and
+        // the land owned in all, which `buy land up to N` counts.
+        let (logic_open, land_owned) = {
+            let (_, r, g) = p.view_rules_state();
+            let open = hh_core::modules::programs::feature_locked(r, g, &Entry::new(Op::BuyLand { up_to: None }));
+            (open.is_none(), hh_core::modules::economy::land_owned(g))
+        };
         let v = p.view();
         let mut lines: Vec<Entry> = Vec::new();
         let hold = (self.energy_hold && Self::act2(v) && energy_short(v, target)) || super::launch_waits_on_energy(v);
@@ -1457,8 +1619,12 @@ impl Generalist {
         };
         // The axis's tool command (245), on seats past one for main and Fund's.
         let on_tool = self.tool_seats(v, aim, total.saturating_sub(on_fund + 1));
+        // `overclock` (433): its tab's lines and seats, at most half of what main would keep.
+        let clock_lines = self.clock_lines(v, hold);
+        let on_clock =
+            if clock_lines.is_empty() { 0 } else { self.overclock.min(total.saturating_sub(on_fund + on_tool) / 2) };
         // Main's processors (at least one: a line's days are counted as if it had one).
-        let per_day = i64::from(total.saturating_sub(on_fund + on_tool).max(1));
+        let per_day = i64::from(total.saturating_sub(on_fund + on_tool + on_clock).max(1));
         // A count in units (loads, a buy's units) as days on `per_day` processors, rounded up
         // (so a buy line can run up to one day's runs past its units; science is cut to whole
         // days first, below).
@@ -1468,10 +1634,11 @@ impl Generalist {
         // look, up to `max_gap` days, and a Load with no pad to take cargo is done for a step.)
         // (430: the most any pad takes, not their sum: a load run loads every pad, and a run
         // that finds none to load ends the day's runs, the day of all main's processors.)
+        let near = |x: &hh_core::view::PadView| !self.near_pads || u64::from(x.cooldown) <= self.gap;
         let loads: i64 = v
             .pads
             .iter()
-            .filter(|x| x.active && x.load > Fx::ZERO)
+            .filter(|x| x.active && x.load > Fx::ZERO && near(x))
             .filter_map(|x| x.good.as_deref().map(|g| (x, g)))
             .map(|(x, g)| ((x.capacity - x.cargo).min(amount(v, g)) / x.load).ceil_int())
             .max()
@@ -1486,15 +1653,31 @@ impl Generalist {
         // the day starts with, before the loads (2 energy each) spend it under the 50 a launch
         // draws (405); the launch after them sends a pad this cycle's loads filled. With no pad
         // ready a launch line is done for a step.
-        let launch = v.pads.iter().any(|x| x.active) && command_unlocked(v, roles::launch());
+        let launch = v.pads.iter().any(|x| x.active && near(x)) && command_unlocked(v, roles::launch());
         let load = loads > 0 && !hold && command_unlocked(v, roles::load());
-        if launch && load && self.launch_first {
+        // `tight` (433): which of those lines a pad can use.
+        let loading = || {
+            v.pads
+                .iter()
+                .filter(|x| x.active && x.load > Fx::ZERO && near(x))
+                .filter_map(|x| x.good.as_deref().map(|g| (x, g)))
+        };
+        let full_now = v.pads.iter().any(|x| x.active && x.cooldown == 0 && x.cargo >= x.capacity);
+        let fills = loading().any(|(x, g)| x.cargo < x.capacity && amount(v, g) >= x.capacity - x.cargo);
+        let piling = loading().any(|(_, g)| cap(v, g).is_some_and(|c| amount(v, g).mul_int(2) >= c));
+        let (first, load, last) = if self.tight {
+            let load = load && (fills || piling || loads >= per_day);
+            (launch && full_now, load, launch && ((load && fills) || (full_now && !self.launch_first)))
+        } else {
+            (launch && load && self.launch_first, load, launch)
+        };
+        if first {
             lines.push(Entry::command(roles::launch(), 1));
         }
         if load {
             lines.push(Entry::command(roles::load(), days(loads.min(MAX_LOADS))));
         }
-        if launch {
+        if last {
             lines.push(Entry::command(roles::launch(), 1));
         }
         // Promote each good shipped once a cycle (310): it wins back what speculators take,
@@ -1611,6 +1794,18 @@ impl Generalist {
         if hold {
             short.retain(|(r, _)| *r == fuel || first(r));
         }
+        // `ifs` (433): the pads' fuel behind an `if`, a standing line: bought when a launch
+        // has burned it, at this look or between looks (the plain line is written only when
+        // the look finds it short).
+        let guard = self.ifs && !self.plain && v.if_open && self.fuel_line && Self::act2(v);
+        if let Some(x) = waiting.filter(|x| guard && x.fuel > Fx::ZERO && command_unlocked(v, roles::buy(fuel))) {
+            let n = x.fuel.ceil_int();
+            if let Ok(op) = hh_core::program_text::parse_op(&format!("if {fuel} < {n}")) {
+                lines.push(Entry::new(op));
+                lines.push(Entry::command(roles::buy(fuel), days(n)).indent());
+                short.retain(|(r, _)| *r != fuel);
+            }
+        }
         for (res, gap) in short {
             let cmd = roles::buy(res);
             if cmd.is_empty() || !command_unlocked(v, cmd) {
@@ -1631,6 +1826,16 @@ impl Generalist {
                 lines.push(Entry::command(cmd, days(n)));
             }
         }
+        // `build_line` (433): the target's own purchase, once program logic is open: land
+        // first when it is short (`up to` what is owned and one purchase more, so a second
+        // pass buys none), then one more copy. Between looks the program buys it.
+        if let Some(b) = target.and_then(|t| v.building(t)).filter(|_| self.build_line && !self.plain && logic_open) {
+            if amount(v, "land") < Fx::from_int(i64::from(b.land)) {
+                let upto = u32::try_from(land_owned.floor_int() + 1).unwrap_or(u32::MAX);
+                lines.push(Entry::new(Op::BuyLand { up_to: Some(upto) }));
+            }
+            lines.push(Entry::new(Op::Build { building: b.id.to_string(), up_to: Some(b.owned + 1) }));
+        }
         // The credit command's days (430): `EARN_COUNT` runs' worth on main's processors, so a
         // pass lasts about as many days whatever the processors.
         let earn = days(i64::from(EARN_COUNT));
@@ -1648,7 +1853,7 @@ impl Generalist {
         // One processor: Fund shares the main program, at `fund_share` of its earning steps.
         if funding && total < 2 {
             let n = (i64::from(EARN_COUNT) * self.fund_share / (100 - self.fund_share).max(1)).max(1) as u32;
-            lines.push(Entry::command(fund, n));
+            lines.push(self.fund_line(fund, n));
         }
         // (430) Edited in place while looks come sooner than a pass ends (the last gap between
         // looks shorter than the new lines' counts, a line's count being its days): the pointer
@@ -1675,14 +1880,17 @@ impl Generalist {
                     p.put_program(MAIN, lines, None);
                 }
             } else {
-                let cmds = |e: &[Entry]| e.iter().map(|x| x.command_id().map(str::to_string)).collect::<Vec<_>>();
+                // (433: a line that is no command, a `build` or an `if`, by its words.)
+                let cmds = |e: &[Entry]| {
+                    e.iter().map(|x| x.command_id().map_or_else(|| x.describe(), str::to_string)).collect::<Vec<_>>()
+                };
                 if cmds(&x.entries) != cmds(&lines) || x.entry as usize + 1 >= x.entries.len() {
                     p.put_program(MAIN, lines, None);
                 }
             }
         }
         let v = p.view();
-        let fund_lines = if on_fund > 0 { vec![Entry::command(fund, 1)] } else { Vec::new() };
+        let fund_lines = if on_fund > 0 { vec![self.fund_line(fund, 1)] } else { Vec::new() };
         if v.programs.get(FUND as usize).is_some_and(|x| x.entries != fund_lines) {
             p.put_program(FUND, fund_lines, None);
         }
@@ -1698,6 +1906,10 @@ impl Generalist {
         };
         if v.programs.get(TOOL as usize).is_some_and(|x| x.entries != tool_lines) {
             p.put_program(TOOL, tool_lines, None);
+        }
+        let clock_lines = if on_clock > 0 { clock_lines } else { Vec::new() };
+        if p.view().programs.get(CLOCK as usize).is_some_and(|x| x.entries != clock_lines) {
+            p.put_program(CLOCK, clock_lines, None);
         }
         // Seats: Fund's and the tool's first down, then main takes the rest, then theirs up.
         // (Seats are read from the state, as the view shows them: under `one_view` the view
@@ -1715,9 +1927,13 @@ impl Generalist {
         if tool_now > on_tool {
             seats(p, TOOL, on_tool);
         }
-        seats(p, MAIN, total - on_fund - on_tool);
+        if now(p, CLOCK).unwrap_or(0) > on_clock {
+            seats(p, CLOCK, on_clock);
+        }
+        seats(p, MAIN, total - on_fund - on_tool - on_clock);
         seats(p, FUND, on_fund);
         seats(p, TOOL, on_tool);
+        seats(p, CLOCK, on_clock);
         // Any other program's seats come back to main.
         let others: Vec<u32> = p
             .state()
@@ -1725,7 +1941,7 @@ impl Generalist {
             .programs
             .iter()
             .enumerate()
-            .filter(|(i, x)| ![MAIN, FUND, TOOL].contains(&(*i as u32)) && x.processors > 0)
+            .filter(|(i, x)| ![MAIN, FUND, TOOL, CLOCK].contains(&(*i as u32)) && x.processors > 0)
             .map(|(i, _)| i as u32)
             .collect();
         for i in others {
@@ -1783,6 +1999,7 @@ impl Generalist {
             .filter_map(|t| {
                 let parts: Vec<&str> = t.parts.iter().flatten().map(|x| x.id.as_str()).collect();
                 let part = lean_part(self.lean, t)
+                    .or(cases::cells_pick(&t.id).filter(|x| self.cells && parts.contains(x)))
                     .or(cases::pick(&t.id).filter(|x| parts.contains(x)))
                     .or(parts.first().copied())?;
                 Some(Action::EarthTechPick { upgrade: t.id.clone(), part: part.to_string() })
@@ -1896,7 +2113,9 @@ impl Generalist {
     /// share) the rate follows the ask instead: a rate fixed at 0 would pay nothing once land
     /// grew between looks, and an account paying 0 of an ask drops the calm to 0.
     fn appease(&mut self, p: &mut Player) {
-        super::appease_atlas(p, self.appease);
+        if let Some(percent) = self.appease {
+            super::appease_atlas(p, percent);
+        }
     }
 
     /// Free talent points go along the table's path ([`cases::cortex_path`]).
@@ -1986,6 +2205,8 @@ impl Agent for Generalist {
         p.set_seat(self.one_view, self.no_peek);
         cases::set_barred(self.bar);
         set_boredom_value(self.boredom_value);
+        set_faded(self.faded);
+        set_no_promote(!self.promote);
         if self.prices.is_empty() {
             // The pad goods, from the config's base values (each priced below).
             self.prices =
@@ -2016,24 +2237,37 @@ impl Agent for Generalist {
             self.run = v.run;
             self.moved = (v.day, Vec::new());
         }
-        self.rush = self.rush_day > 0 && Self::act2(v) && ships_open(v) && v.day >= self.rush_day;
+        // `arrive_rush` (433): the arrival within that many calendar days.
+        let near = self.arrive_rush > 0
+            && p.session()
+                .state
+                .saga
+                .timeline
+                .as_ref()
+                .is_some_and(|t| t.arrival.saturating_sub(t.day) <= self.arrive_rush);
+        let v = p.view();
+        self.rush = Self::act2(v) && ships_open(v) && ((self.rush_day > 0 && v.day >= self.rush_day) || near);
         super::pick_cargo(p);
         super::hand_launch(p);
         self.aim = aim(p.view());
+        self.rank_goal = None;
         {
             let v = p.view();
             let rank = v.ideology.iter().find(|a| a.axis == self.axis).map_or(0, |a| a.rank);
             if self.aim == Aim::Free && v.earth_tech.is_some() && rank < self.act2_rank {
                 self.aim = Aim::Rank;
+                // `rank_line` (433): the run's own goal, so its Fund line may stop there.
+                self.rank_goal = i32::try_from(self.act2_rank).ok().filter(|_| self.rank_line && !self.plain);
             }
         }
         let aim = self.aim.clone();
         self.earth_tech(p, &aim);
+        self.learn_if(p);
         let focus = self.focus(p.view());
         Self::research(p, focus, self.charter);
         self.late = {
             let v = p.view();
-            self.ship_day > 0 && Self::act2(v) && v.day >= self.ship_day && ships_open(v)
+            Self::act2(v) && ships_open(v) && ((self.ship_day > 0 && v.day >= self.ship_day) || near)
         };
         let target = self.build(p, &aim);
         if target.is_none() && !matches!(aim, Aim::Build(_)) {

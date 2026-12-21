@@ -154,6 +154,9 @@ trial arms, `timelines --timelines 6 --player strong --ideology nationalist` kno
 6549-6596 (406's fresh confirm: `handsfree --timelines 8`, main's set against the catch-up's).
 6597-6644 (406: `timelines --timelines 6 --player strong --ideology nationalist`, main against
 the generalist's catch-up). 6645-6656 (429: `hh-sim ab knob:min_gap 1,3 --timelines 2`, farmed
-under the lean watch and under `--full-watch`: the same table).
+under the lean watch and under `--full-watch`: the same table). 6597-6620 again (433's tuning
+reads: `timelines --timelines 4 --player <tier> --ideology nationalist|humanist --json --lean`,
+knob arms). 6657-6704 (433's fresh read: the same command, skilled, medium and casual at main
+9056125117 and on the new tiers).
 
-Next free: 6657
+Next free: 6705

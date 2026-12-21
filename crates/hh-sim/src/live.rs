@@ -46,12 +46,13 @@ impl Seat {
 
 /// The players the toolbar offers, weakest first, the expert last and never the default
 /// (221): name, what it is (with an ideology, see [`ideology_says`]). The first four are
-/// the generalist (Matt, 2026-12-03), handicapped below skilled; strong (354, the page's
-/// default) is skilled itself since 369 (`agents::strong`).
+/// the generalist (Matt, 2026-12-03); casual and medium know less than skilled (433:
+/// `agents::CASUAL_KNOBS`, `MEDIUM_KNOBS`); strong (354, the page's default) is skilled itself
+/// since 369 (`agents::strong`).
 pub const PLAYERS: &[(&str, &str)] = &[
-    ("casual", "the generalist looking at most once every 110 days (with an ideology: committed to it; with none: to the Nationalist)"),
-    ("medium", "the generalist looking at most once every 15 days (with an ideology: committed to it; with none: to the Nationalist)"),
-    ("skilled", "the generalist: a plain heuristic player, no search (with an ideology: committed to it; with none: to the Nationalist)"),
+    ("casual", "the generalist as a casual player: a look every 45 days, plain programs, no speculator counters, ATLAS's rate left alone, the simple ship rule (with an ideology: committed to it; with none: to the Nationalist)"),
+    ("medium", "the generalist as a medium player: a look every 15 days, with Promote, Arbitrage Engines and ATLAS paid, the simple ship rule (with an ideology: committed to it; with none: to the Nationalist)"),
+    ("skilled", "the generalist: a plain heuristic player, no search, a look every 15 days (with an ideology: committed to it; with none: to the Nationalist)"),
     ("strong", "the generalist as skilled: the default (with an ideology: committed to it; with none: to the Nationalist)"),
     ("expert", "the expert: the author with the economy planner under it, on its searched strategies, run on request (with an ideology: committed to it; with none: to the Nationalist)"),
 ];
@@ -186,8 +187,11 @@ mod tests {
     #[test]
     fn specs_name_the_plans() {
         assert_eq!(spec("skilled", "none").unwrap(), "generalist:commit=1,acts=9");
-        assert_eq!(spec("casual", "none").unwrap(), "generalist:commit=1,min_gap=110,acts=9");
-        assert_eq!(spec("medium", "humanist").unwrap(), "generalist:commit=2,min_gap=15,acts=9");
+        assert_eq!(
+            spec("casual", "none").unwrap(),
+            "generalist:commit=1,min_gap=45,simple_ships=1,plain=1,engines=0,promote=0,appease=-1,acts=9"
+        );
+        assert_eq!(spec("medium", "humanist").unwrap(), "generalist:commit=2,simple_ships=1,acts=9");
         assert_eq!(spec("strong", "none").unwrap(), "generalist:commit=1,acts=9");
         assert_eq!(
             spec("expert", "rationalist").unwrap(),
@@ -339,6 +343,26 @@ mod tests {
             let acted = play(&r, &mut live, &mut g, 200);
             let built = g.career.lifetime.buildings_built + g.run.stats.buildings_built;
             assert!(acted > 3 && built > 0, "{player}: {acted} actions, {built} built");
+        }
+    }
+
+    /// The three tiers the page offers each play a whole run the page's way: run 1 from a new
+    /// game to its retirement, with buildings bought and a program running.
+    #[test]
+    #[ignore = "slow lane: three live runs from a new game to their retirement"]
+    fn the_three_tiers_each_play_a_run_live() {
+        for player in ["casual", "medium", "skilled"] {
+            assert!(PLAYERS.iter().any(|p| p.0 == player), "{player}: offered by the page");
+            let (r, mut g) = fresh(5);
+            let mut live = Live::new(g.clone(), player, "none").unwrap();
+            let (mut acted, mut played) = (0, 0);
+            while g.career.run_number < 2 && played < 12_000 {
+                acted += play(&r, &mut live, &mut g, 500);
+                played += 500;
+            }
+            let built = g.career.lifetime.buildings_built + g.run.stats.buildings_built;
+            assert!(g.career.run_number >= 2, "{player}: run 1 retired within {played} days");
+            assert!(acted > 10 && built > 3, "{player}: {acted} actions, {built} built");
         }
     }
 

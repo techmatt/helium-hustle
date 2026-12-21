@@ -87,6 +87,18 @@ pub const CASES: &[Case] = &[
     Case::Build { building: "proving_grounds", upto: 12, why: "Earth Tech's own maker in Act 2 (2 a day each): 296's winning set made 10-15x the generalist's Earth Tech from them, where the bit of everything, judging by credits, never buys one" },
 ];
 
+/// The `cells` knob's pick (433): at Electrochemistry the Fuel Cell Array, in place of the
+/// table's credits (its `Pick` row). 386's finding: with that row no player ever owns one.
+pub fn cells_pick(upgrade: &str) -> Option<&'static str> {
+    (upgrade == "electrochemistry").then_some("fuel_cell_array_tech")
+}
+
+/// The `ifs` knob's project (433): Conditional Logic, which opens `if` and `while` lines for
+/// the career.
+pub fn logic_project() -> Option<&'static str> {
+    Some("conditional_logic")
+}
+
 /// The stocks the table keeps: (resource, at least).
 pub fn stocks() -> impl Iterator<Item = (&'static str, i64)> {
     CASES.iter().filter_map(|c| match c {

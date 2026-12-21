@@ -1,8 +1,9 @@
 # The generalist (`agents/generalist.rs`)
 
 The default sim player ([rulings/sim-players.md](rulings/sim-players.md)); the other players:
-[agents.md](agents.md). Casual, medium and skilled are it at other looks, strong is skilled,
-and the live autoplayer plays it (strong by default) in wasm (`live::spec`). **Every knob named
+[agents.md](agents.md). Casual and medium are it knowing less (433: the tiers,
+[rulings/sim-players.md](rulings/sim-players.md)), strong is skilled, and the live autoplayer
+plays it (strong by default) in wasm (`live::spec`). It looks every 15 days (casual: 45). **Every knob named
 here is defined in one line in [rulings/sim-knobs.md](rulings/sim-knobs.md)**; this page is
 how the player behaves. Its ships and pad fuel: [generalist-ships.md](generalist-ships.md).
 Heuristic: nothing searched or stored. Its **objective** is the main quest's next step read
@@ -44,8 +45,8 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   draw and its pulse spread over a load count as use (starve nothing buys the good's makers
   and energy).
 - **Prices:** a pad good's price is what the engine pays for a unit launched now
-  (`shipments::pay`), read at every look. A credit command's step stays at its content
-  credits (the engine's faded figure read worse: 317's write-up).
+  (`shipments::pay`), read at every look. A credit command's step is the engine's figure
+  now, faded by the run's sales (`faded`, 433: content's credits read worse on the Humanist).
 - **Buy or make:** an input whose cheapest maker's next copy is worth more than
   `BUY_DAYS` of buying what it makes (the buy's credits plus a step of the credit command) is
   bought, not made: the main program buys its shortfall over the next days (the Ice
@@ -69,19 +70,16 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   is the objective's; and it fits the science cap; from timeline 2 not past run day
   `funnel_day`) and no project objective owes science, and from timeline 2 none while the
   run's Proving Grounds Charter shows undone (`charter_wait`); then credits past twice the
-  target's and a reserve buy science, which goes to Earth too. With `telescope=6` (off by
-  default, its credits worth more as ships), Act 2 weighs the Telescope's rebuild as a ship
-  (`view::rebuild_strength`: the warships its Alert adds by the arrival, plus its science as
-  credits) and funds it in the ship's place while that worth a credit is at least the best
-  class's.
+  target's and a reserve buy science, which goes to Earth too. (`telescope=6`, off: the
+  Telescope's rebuild weighed as a ship.)
 - **Plays the speculators' counters** (Act 2, Promote lines in Act 1 too once Trade
-  Promotion is had; `engines`, `promote`): once a market's pool has shown and a good ships,
+  Promotion is had; `engines`, `promote`; not casual): once a market's pool has shown and a good ships,
   their research first (the `focus`: Market Awareness, Trade Promotion, Speculator Analysis,
   bought again each run); an Arbitrage Engine, under any aim, while it pays back within
   `payback` days: the run's launch credits a day per good shipped × the demand `engine_days`
   of its drain would give back on that good's pool, over the good's demand, less its upkeep's
   energy; a Promote line per good shipped in the main program, after the launch.
-- **Appeases ATLAS:** once his rate can be set, it pays `appease`% of his ask (0 to 400; by
+- **Appeases ATLAS** (not casual, `appease=-1`): once his rate can be set, it pays `appease`% of his ask (0 to 400; by
   default enough for the most calm, `atlas_calm_max / atlas_calm_per_ask` of the ask at the
   shipped numbers): at each look it sets his rate to that share of his ask then (100: the
   engine's match-the-ask setting), and between looks the rate stays put. With no ask (a
@@ -92,8 +90,9 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   and no building eating them; it eats nothing in the
   starve-nothing count. (405) Before Launch Pads opens, while a pad holding its launch (full,
   or the quest's ask) waits on a launch's energy, every maker with energy upkeep idles too.
-- **Programs** (plain lines: it never writes an `if` line nor loads a loadout; those are the
-  hands-off player's): loads for the goods on hand (the most any pad takes) with a launch on
+- **Programs** (plain lines, no loadout; 433 read an `if` on the fuel buy (`ifs`), the
+  target's `build` lines (`build_line`) and tighter pad lines (`tight`, `near_pads`) no
+  better, so none is written): loads for the goods on hand (the most any pad takes) with a launch on
   each side (406, `launch_first`: the first on the day's energy, before the loads spend it;
   with no loads, one launch); buys of what the target is short
   (a waiting pad's fuel first; with `shipper` in Act 2 a launch's fuel whenever a pad
@@ -107,7 +106,8 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   Fund, buys but the fuel's and the target's own, an energy-eating credit command; the
   boredom tool's seat runs on), so its energy gathers; (405) the same pause, any act, before
   Launch Pads opens while a pad's launch waits on its energy. For a rank, Fund takes `fund_share` percent of the processors, paused while it
-  saves for a processor. The boredom tool runs from `tool_at`% of boredom's
+  saves for a processor; for Act 2's own rank its line is `fund <axis> up to rank K`
+  (`rank_line`). The boredom tool runs from `tool_at`% of boredom's
   cap on seats past main's and Fund's: Theorize for the Rationalist, Dream for the
   Humanist (`dream_tool`: seats for the day's growth, a buyable Meditation Garden instead of
   a Dome). With `theorems` the Abstract Theorems to Class A are Act 2's first focus research.
@@ -122,8 +122,7 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   many (ahead of the boredom cap's building), so the tool's seats come on top of main's and
   Fund's. Act 1 is a tutorial and not a balance target: no price there.
 - **Act 2's rank:** with a free objective in Act 2, a run plays as for a rank until its
-  committed axis reaches `ACT2_RANK` (`act2_rank` overrides it; the reads: 327's and 330's
-  write-ups). A Nationalist rank adds to the alert level a day
+  committed axis reaches `ACT2_RANK` (`act2_rank` overrides it). A Nationalist rank adds to the alert level a day
   ([rules/scouts.md](rules/scouts.md)); any axis's rank adds Earth Tech control. At the
   default rank (3) its axis's rank-5 project never opens; with `act2_rank=5` its payback rule
   funds it every timeline (385); `rank_force=1` (whatever the payback) needs `act2_rank=5` too.
@@ -141,8 +140,7 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   the same way; late in a run the building pick gives way to the ship (`ship_day`), later
   still it takes its most a day (`rush_day`), and a pad's fuel is always bought
   (`fuel_line`): [generalist-ships.md](generalist-ships.md). Excess funding stays on (the
-  default): what its caps would cut funds open projects. `proj_payback` and `scope_first`
-  are off by default.
+  default): what its caps would cut funds open projects.
 - **Cortex:** points along the table's path; a Theorem when Axioms allow.
 - **Retires** when nothing has moved (buildings, research, projects, scores, science, Earth
   Tech sent) for `stale_days`; labs and Fund move those most looks, so boredom ends most runs.

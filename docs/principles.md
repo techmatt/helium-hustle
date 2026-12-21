@@ -84,11 +84,11 @@ paused (*The judge*), so nothing reads them until the judge is rebased.
 **Sim players play in game time** (Matt's ruling): a player acts whenever a decision is useful
 and skips stretches that need none ([agents.md](agents.md#when-it-looks)), so results are ticks
 and **decisions** (looks that applied an action), never speed-dependent. The ladder's players:
-`random`, `greedy`, `author` and `casual` (labels for the generalist at medium's and
-casual's looks: `agents::medium`, `agents::casual`; 221),
+`random`, `greedy`, `author` and `casual` (labels for the generalist as medium and as
+casual: `agents::medium`, `agents::casual`; 221, 433),
 `handsoff` (the expert's first runs, then the best known loadout at each reset: how far
 automation alone carries a run, [experiments.md](experiments.md#measures)). The skilled
-player (the generalist at full looks, [agents.md](agents.md)) is read apart from the ladder,
+player (the generalist knowing everything, [agents.md](agents.md)) is read apart from the ladder,
 not by the judge.
 
 **Human models** (`configs/sim/humans.json`) are a separate, occasional projection of a career

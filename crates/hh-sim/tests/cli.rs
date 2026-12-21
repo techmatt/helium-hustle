@@ -91,7 +91,7 @@ fn root(p: &str) -> String {
 
 /// Medium's spec under the `author` label: the tables' player that ends Act 1's run (288:
 /// the bare `author`, committed to no axis, never funds 1.5's rank and plays on to the cap).
-const MEDIUM: &str = "author=generalist:commit=1,min_gap=15";
+const MEDIUM: &str = "author=generalist:commit=1,simple_ships=1";
 
 /// A small grid: the given players, the mixed human model, 2 seeds, careers
 /// of 2 retirements, at most 12,000 ticks (288: a player that never finishes the Telescope
@@ -149,10 +149,10 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("random", 2, "d3f678b5b54c9c21"),
     ("greedy", 1, "083afb662f7a2daa"),
     ("greedy", 2, "bf30bf1d2157597d"),
-    ("author", 1, "8e46c4690a841983"),
-    ("author", 2, "a172eea07418dfaa"),
-    ("casual", 1, "b8baf943905479d6"),
-    ("casual", 2, "b6105aecaf87763d"),
+    ("author", 1, "0020761682505291"),
+    ("author", 2, "e4ea4026699a55cc"),
+    ("casual", 1, "4e096109be2affa2"),
+    ("casual", 2, "7b22a0740c901dba"),
     ("handsoff", 1, "42336c0ea33755b6"),
     ("handsoff", 2, "bf88cc37c90efd75"),
 ];
@@ -163,8 +163,7 @@ const PINNED: &[(&str, u64, &str)] = &[
 /// pinned tests held one, so the two ladder grids played one after the other).
 const FULL_VIEW_CHILD: &str = "HH_FULL_VIEW_CHILD";
 
-const LADDER_PLAYERS: &str =
-    "random,greedy,author=generalist:commit=1,min_gap=15,casual=generalist:commit=1,min_gap=110,handsoff";
+const LADDER_PLAYERS: &str = "random,greedy,author=generalist:commit=1,simple_ships=1,casual=generalist:commit=1,min_gap=45,simple_ships=1,plain=1,engines=0,promote=0,appease=-1,handsoff";
 
 /// The experiment specs and [`LADDER_PLAYERS`] spell the tiers out by hand: each `author=`
 /// is medium's spec and each `casual=` casual's (`agents::medium`, `casual`), or a read
@@ -255,7 +254,7 @@ fn the_ladder_writes_results_and_plays_the_pinned_games() {
         let per_run: u64 = runs.iter().map(|r| r["decisions"].as_u64().unwrap()).sum();
         assert!(per_run <= decisions, "{per_run} {decisions}");
         if v["cell"]["agent"] == "casual" {
-            assert!(ticks / looks >= 60, "the casual author looks at most every 110 ticks: {ticks} {looks}");
+            assert!(ticks / looks >= 30, "casual looks at most every 45 ticks: {ticks} {looks}");
         }
     }
     // `summarize` reads it back: each game's runs, milestones and career.
@@ -509,7 +508,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// `python scripts/set_pins.py` copies the new one.
-const GENERALIST_PIN: &str = "67450b1d9d919809";
+const GENERALIST_PIN: &str = "e8de2f0b18902fa4";
 
 #[test]
 fn the_generalist_is_pinned() {

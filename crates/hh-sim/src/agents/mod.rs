@@ -319,15 +319,31 @@ fn expert_on(commit: Option<usize>, start: &str) -> String {
     format!("author:econ=1,cond=0,{commit}plan={},strat={start}", plan::ECON_ARC)
 }
 
-/// Medium's looks (200): at least this many ticks apart (player strategy, the handicap).
+/// The generalist's looks (433): one every this many ticks, a pace a person could keep
+/// (player strategy): skilled's and medium's. Since 433 (Matt, 2026-12-21) the tiers differ by
+/// what the player knows to do ([`MEDIUM_KNOBS`], [`CASUAL_KNOBS`]), not by how often it
+/// looks. Before, skilled looked every 1 to 10 ticks and read no stronger for it.
+pub const LOOK_GAP: u32 = 15;
+/// The looks of the expert before `if` in the hands-off read ([`expert_medium`]; 200).
 pub const MEDIUM_GAP: u32 = 15;
-/// Casual's looks (149, 170): at least this many ticks apart.
-pub const CASUAL_GAP: u32 = 110;
+/// Casual's looks (433; 110 before, when the looks were its handicap): at least this many
+/// ticks apart. With casual's knobs alone it read within one SE of medium at the same looks,
+/// so its place under medium also rests on these (experiments/results/433_sim_player_overhaul).
+pub const CASUAL_GAP: u32 = 45;
+/// What medium does not know to do (433): the ship rules past the simple one (the best open
+/// class; no band, roster, late-run or reach rules: the generalist's `simple_ships`).
+pub const MEDIUM_KNOBS: &str = "simple_ships=1";
+/// What casual does not know to do (433): medium's, and plain-line programs only (`plain`),
+/// no speculator counters (no Arbitrage Engines, no Promote, neither Trade Promotion nor
+/// Speculator Analysis: `engines=0,promote=0`; Market Awareness, which reveals demand and
+/// also opens the Engine, every tier buys) and ATLAS's rate left as the engine starts it
+/// (`appease=-1`).
+pub const CASUAL_KNOBS: &str = "simple_ships=1,plain=1,engines=0,promote=0,appease=-1";
 
-/// The medium tier (200, 221): [`skilled`] handicapped by sparser looks alone, at most
-/// every [`MEDIUM_GAP`] ticks.
+/// The medium tier (200, 221; by knowledge since 433): [`skilled`] less [`MEDIUM_KNOBS`], at
+/// skilled's looks.
 pub fn medium(commit: Option<usize>) -> String {
-    format!("{},min_gap={MEDIUM_GAP}", skilled(commit))
+    format!("{},{MEDIUM_KNOBS}", skilled(commit))
 }
 
 /// [`expert`] at medium's looks ([`MEDIUM_GAP`]): the hands-off read's player before
@@ -336,9 +352,10 @@ pub fn expert_medium(commit: Option<usize>) -> String {
     format!("{},min_gap={MEDIUM_GAP}", expert(commit))
 }
 
-/// The casual tier (200, 221): [`skilled`] at casual's sparse looks ([`CASUAL_GAP`]).
+/// The casual tier (200, 221; by knowledge since 433): [`skilled`] less [`CASUAL_KNOBS`],
+/// looking at most every [`CASUAL_GAP`] ticks.
 pub fn casual(commit: Option<usize>) -> String {
-    format!("{},min_gap={CASUAL_GAP}", skilled(commit))
+    format!("{},min_gap={CASUAL_GAP},{CASUAL_KNOBS}", skilled(commit))
 }
 
 /// The strong tier (354): the live autoplayer's default, [`skilled`] itself since 369 (its one
@@ -860,7 +877,7 @@ mod tiers {
         (r.projects.len(), r.best_ranks.values().copied().max().unwrap_or(0))
     }
 
-    /// The tiers keep their order (200; the generalist handicapped by looks since 221): over a
+    /// The tiers keep their order (200; the generalist handicapped by what it knows since 433): over a
     /// career casual gets no farther than medium, medium no farther than skilled (200, Matt's
     /// call). 417 (Matt, Dec 20): ties allowed, since at the Blueprint Archive's 1,000 science
     /// no tier finished it in these careers then; strict order again once the generalist

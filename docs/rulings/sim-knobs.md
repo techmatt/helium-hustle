@@ -15,12 +15,28 @@ generalist's `KNOBS` list: a new knob gets its line here.
 **Who and how often it looks**
 
 - `commit`: the axis it commits to, 1-based in content's `AXES` (1 Nationalist, 2 Humanist, 3 Rationalist).
-- `min_gap`, `max_gap`: the fewest and most days between looks (casual and medium are the generalist at a larger `min_gap`).
+- `min_gap`, `max_gap`: the fewest and most days between looks; `min_gap` is 15 by default (433, `agents::LOOK_GAP`; 1 before), which is skilled's and medium's, and casual's is 45 (`CASUAL_GAP`), so each looks at a fixed pace.
 - `one_view` (394, on; `one_view=0` off; Matt's Dec 17 ruling: a speed-up that changes the generalist's play is kept when it is no weaker on timelines won over 48+ fresh seeds): a speed knob. A look keeps the view built before its actions (later choices read the game as it was before them), building it again only after a purchase (building, land, research), a hand launch, a pad's cargo pick, an Earth Tech pick, a Cortex point or a retirement; program seats are read from the state.
 - `no_peek` (394, off): a speed knob that changes play. Its views play no day on a copy (`Rules::agent_view_no_peek`): the resources' rates and Earth Tech's are the last played day's, a day behind and blind to the look's own actions.
 - `acts`: accepted and ignored (the live autoplayer's spec appends `acts=9`; the generalist plays every act alike).
 - `bar`: a building it never buys (content's Nth, 1-based): a measuring switch for an A/B read (277), not strategy.
 - `lean`, `lean_n` (385, off): a specialist leaning on content's Nth building (1-based) owns up to `lean_n` (8) of it ahead of the bit of everything, the table's counts and cheap research (not under a project), past the table's skip; its research, once buyable, is the focus research (after a quest building's), and each Earth Tech "Pick one" takes the part opening it.
+
+**Tiers** (433; `agents::CASUAL_KNOBS`, `MEDIUM_KNOBS`: what a tier does not know to do)
+
+- `plain` (433; casual's): plain-line programs only: no `up to rank K`, `if` or `up to` line, whatever `rank_line`, `ifs` and `build_line` say.
+- `simple_ships` (433; casual's and medium's): the simple ship rule. The open class of most strength per price is funded, one already paid into finished first (`ship_finish`); `ship_band`, `roster_band`, `ship_day`, `rush_day`, `arrive_rush`, `share_day` and `ship_reach` are off whatever their own knobs say.
+- Casual also plays `engines=0`, `promote=0` and `appease=-1` (below).
+
+**Programs** (433; the main program's other lines: [../generalist.md](../generalist.md), *Programs*)
+
+- `rank_line` (433, on): a Fund line for a rank the run itself plays to (`act2_rank`) is `fund <axis> up to rank K`.
+- `build_line` (433, off): once program logic is open, the target's own purchase closes the buys: `buy land up to N` when land is short, then `build <target> up to n+1`.
+- `ifs` (433, off; never with `plain`): in Act 2 it buys Programming and funds Conditional Logic once, then writes the pad fuel's buy under `if propellant < N`.
+- `near_pads` (433, off): load and launch lines count only pads back by the next look.
+- `tight` (433, off): a launch line only for a pad full now or one the loads fill, a load line only when it fills a pad, gives every main processor a load, or the good is at half its cap.
+- `overclock` (433, off): in Act 2 up to this many seats run the Overclock commands on their own tab (processing's; from 4 seats extraction's too).
+- `faded` (433, on): a credit command's step is priced at the engine's faded figure now, not content's.
 
 **Building and growth**
 
@@ -63,6 +79,7 @@ generalist's `KNOBS` list: a new knob gets its line here.
 - `funnel_day` (331): from timeline 2, the run day past which waiting research no longer shuts the funnel.
 - `industry` (330): the first timeline whose ticks go to Industry alone (0: none).
 - `fallback` (331; on since 332): past Industry's capstone, the ticks go to the table's next row (Aerospace).
+- `cells` (433, off): Electrochemistry's pick takes the Fuel Cell Array, not the table's credits.
 - `ships` (278, off): the first timeline whose ticks go to Industry and Aerospace (0: none).
 
 **Pads**
@@ -76,6 +93,8 @@ generalist's `KNOBS` list: a new knob gets its line here.
 - `ship_finish` (335, on): a ship class already paid into is funded to completion before another.
 - `ship_day` (340, on): from this run day in Act 2, with a ship class open, the building pick gives way so credits gather for the ship.
 - `rush_day` (366, on): from this run day in Act 2, with a class open, the ship takes its most a day of each cost and idle credits wait for it.
+- `arrive_rush` (433, off): with the arrival within this many calendar days, the run plays as past `ship_day` and `rush_day` whatever its own day.
+- `share_day` (433, off): `ship_share`'s floor holds only from this run day.
 - `idle_ships` (330; on since 332): idle credits wait for a ship rather than buying science for Earth Tech while a class is open.
 - `fuel_line` (340, on): in Act 2 the first active pad's fuel is always wanted and its buy line always written.
 - `ship_reach` (378, 50): a ship class is funded (and a part-paid one finished first) only while the credits it still owes are within this percent of what the timeline's earning pace (credits earned over its days so far) brings by the arrival, plus the credits on hand; 0 off.
@@ -90,10 +109,10 @@ generalist's `KNOBS` list: a new knob gets its line here.
 
 **Adversaries**
 
-- `appease` (307): ATLAS's rate as a percent of his ask, set at each look.
+- `appease` (307): ATLAS's rate as a percent of his ask, set at each look; `appease=-1` (433, casual's) never sets it.
 - `engines` (310, on): buys Arbitrage Engines when they pay back.
 - `engine_days` (310): days of an engine's drain an engine is valued over.
-- `promote` (310, on): a Promote line for each good shipped.
+- `promote` (310, on): a Promote line for each good shipped; off, it also never buys Trade Promotion or Speculator Analysis (433).
 
 ## The expert (author and planner)
 
