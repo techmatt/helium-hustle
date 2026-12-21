@@ -74,7 +74,7 @@ impl Lever {
     }
 }
 
-/// The least headroom a lever needs to be named what to build: 5% (`LEVER_MIN`).
+/// The least headroom a lever needs to be named what to build: 5%.
 fn lever_min() -> Fx {
     Fx::ONE.mul_ratio(105, 100)
 }

@@ -211,7 +211,7 @@ fn resource_rows(m: &Met, id: &'static str) -> Vec<Option<HelpRow>> {
     if id == economy::CREDITS {
         used.push(item("action", "buy_land", "Buy Land"));
     }
-    // Research is priced in science (`research::cost`).
+    // Research is priced in science (`research::price`).
     if id == economy::SCIENCE {
         for x in m.research() {
             used.push(item("research", &x.id, &x.name));

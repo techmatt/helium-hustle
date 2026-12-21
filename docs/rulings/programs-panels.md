@@ -2,8 +2,9 @@
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Split from [programs-editor.md](programs-editor.md) (391; 402: the tab lights): program variables and the
-Variables panel, and the right column (Variables, Library, All instructions). The editors,
-gutter and instructions panel: [programs-editor.md](programs-editor.md).
+Variables panel, and the right column (Variables, Library, All instructions). The editors
+and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
+[programs-instructions.md](programs-instructions.md).
 
 - **Variables (Matt, Dec 10; 328).** Named numbers make programs readable and let one program
   steer the others (a director tab sets high-level parameters; the other tabs react). Kept
@@ -43,7 +44,7 @@ gutter and instructions panel: [programs-editor.md](programs-editor.md).
   *Defaults (352):* the "…" menu opens as a strip under its row (no popover the list would
   clip); whether each panel is folded is a browser preference, open by default.
 - **Library Save and tints (Matt, Dec 18; 402).** On the open tab's source row
-  ([programs-editor.md](programs-editor.md), *A tab's source program*) Save saves at once;
+  ([programs-tabs.md](programs-tabs.md), *A tab's source program*) Save saves at once;
   on any other row the first press turns it to "Overwrite?", a second saves (that row
   becomes the source), and a press elsewhere or ~3 s disarms it. Only the source row is
   tinted: light green clean, yellow with unsaved edits. *Default (402):* the yellow is the load

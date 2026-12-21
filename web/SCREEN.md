@@ -40,8 +40,8 @@ Three columns, a status bar:
   "cap tomorrow" the day before a forced retirement); with Cheats on, the autoplayer's
   On/Off and Click through (`ui/Autoplay.tsx`, [README.md](README.md), *The autoplayer*).
 - **Takeover views** (`Takeover.tsx`, listed in `ui/App.tsx`): a large view over the middle
-  and right columns, under a slim strip with the day, key resources and
-  pause; the game runs on behind it. Esc or a nav tile closes one; a component outside App
+  and right columns, under its one-row header (`PanelHeader`: title · help line, a stat
+  chip; 415); the game runs on behind it. Esc or a nav tile closes one; a component outside App
   opens one through `ui/views.ts` (`openPrograms`, `openSpace`: the swarm card's Space link). Users: the Cortex
   (`Cortex.tsx`; layout, decoration, CSS: `cortex*.ts`; its Talents library of saved setups,
   `TalentsLibrary.tsx`, 360; its nav tile, with the green point

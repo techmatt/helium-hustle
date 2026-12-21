@@ -234,7 +234,7 @@ export function ProgressBar({ p }: { p: ProgressView }) {
   return <Bar frac={Number(p.now) / Number(p.target)} label={`${numBelow(p.now, p.target)} / ${num(p.target)}`} />;
 }
 
-/** Boredom against its cap (the status bar and the takeover strip). `full`: shown at the cap
+/** Boredom against its cap (the status bar). `full`: shown at the cap
  * (a forced retirement's summary over its last day, which stood just under it). */
 export function BoredomBar({ v, full = false }: { v: View; full?: boolean }) {
   // Act 1 has no cap (288): a plain number, nothing that reads as a threat.

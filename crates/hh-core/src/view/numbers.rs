@@ -5,6 +5,12 @@
 
 use crate::fx::Fx;
 
+/// An id as a label, its first letter capital ("nationalist" → "Nationalist").
+pub(crate) fn capitalize(s: &str) -> String {
+    let mut c = s.chars();
+    c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect())
+}
+
 /// `x` with its trailing zeros trimmed ("1.5", "2", "0.002": every digit kept).
 pub(crate) fn trimmed(x: Fx) -> String {
     let s = x.to_string();

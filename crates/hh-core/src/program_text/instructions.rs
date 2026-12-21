@@ -1,6 +1,6 @@
 //! The instruction panel's list (334): every line shape the Text view's panel offers, with
 //! its choices, for one game and cursor. Split from `program_text.rs` (397); it reads that
-//! file's grammar (`parse_op`, `op_text` and their helpers) and adds none.
+//! file's grammar (`op_text` and its helpers) and adds none.
 
 use serde::Serialize;
 

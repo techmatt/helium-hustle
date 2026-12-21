@@ -5,7 +5,7 @@
 use serde::Serialize;
 use std::collections::BTreeMap;
 
-use super::{names, Shown, Text};
+use super::{name, Shown, Text};
 use crate::content::{content, Amounts, Condition, Project, ProjectReward, Requirement};
 use crate::fx::Fx;
 use crate::modules::*;
@@ -190,10 +190,6 @@ pub(super) fn two_places(x: Fx) -> String {
         }
         None => full,
     }
-}
-
-fn name(id: &str) -> String {
-    names().get(id).map_or_else(|| id.to_string(), |n| n.to_string())
 }
 
 /// A modifier key as words: `land_cost_mult` is "Land cost".

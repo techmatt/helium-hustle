@@ -1,4 +1,4 @@
-// The Ideologies panel. On top, three columns, one a faction (423): its rank, ×m and score,
+// The Ideologies panel. On top, three columns, one a faction (423): its ×m and score,
 // this run's score change by source with what one Fund does now and why, then every effect
 // it has in force; the lines of no faction (Focus, the fade) under them. A Show every effect
 // checkbox adds each line's formula (on hover without it). Under those, one card a faction:
@@ -102,7 +102,8 @@ function listText(names: string[]): string {
   return names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
-/** A faction's column (423): rank, ×m and score; this run's change by source, each with
+/** A faction's column (423): ×m and score (426: no rank, the card's large numeral is its
+ * one place; the line keeps its `-rank-` test id); this run's change by source, each with
  * what one Fund does now and the factors on it by name; then its effects in force. */
 function Column({ a, f, effects, details, daysPerYear }: { a: AxisView; f: AxisFunding | undefined; effects: IdeologyEffect[]; details: boolean; daysPerYear: number }) {
   const who = capitalize(a.axis);
@@ -119,7 +120,7 @@ function Column({ a, f, effects, details, daysPerYear }: { a: AxisView; f: AxisF
         <Chip id={a.axis} title="" /> {who}
       </h3>
       <div class="ideo-col-rank" data-testid={`ideology-col-rank-${a.axis}`}>
-        Rank {signed(a.rank)} · {modText(a.modifier)} · score {signed(a.score)}
+        {modText(a.modifier)} · score {signed(a.score)}
       </div>
       {f && (
         <>

@@ -116,7 +116,7 @@ keep its box.
   speeds, Play scene and the autoplayer's Player and Ideology, plus the Earth Tech and
   Ideologies views' reveal of what's hidden (display only).
 - **Developer section** (behind the developer switch: `?dev` in the URL, `src/dev.ts`; the
-  browser scripts' `pageUrl` adds it): a scenario (`scenarios/`) or a new game from a seed;
+  browser scripts' `pageUrl` adds it): a scenario (`scenarios/`) or a new game from a seed (a first visit's own: `?seed=N`);
   *Check replay* replays the record in wasm and compares fingerprints; the debug info line
   (`#debug-info`); the play log's line; and with Cheats on the debug
   timeline (+40 warships, To the arrival), Insight grants, the autoplayer's saved checkpoints

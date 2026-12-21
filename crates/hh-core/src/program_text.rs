@@ -281,7 +281,7 @@ pub fn op_text(op: &Op) -> String {
 }
 
 /// Lowercase, one space between words.
-fn norm(s: &str) -> String {
+pub(crate) fn norm(s: &str) -> String {
     // A typed `-` matches a name's minus sign ("Fund −10%", 293's `pick`).
     s.replace('\u{2212}', "-").split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
 }

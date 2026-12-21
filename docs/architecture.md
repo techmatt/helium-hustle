@@ -22,10 +22,11 @@ How the engine is put together. The rules are in [rules/](rules/README.md); the 
 ## Core invariants
 
 - **No I/O**: no files, network, env vars, stdout or logging. Content (`content/`) and
-  scenarios (`scenarios/`) are embedded with `include_str!`; configs are handed in. One
-  exception, for sim reads only: `content::set_variant` (set by `hh-sim strategy
+  scenarios (`scenarios/`) are embedded with `include_str!`; configs are handed in. Two
+  exceptions, for sim reads only: `content::set_variant` (set by `hh-sim strategy
   --content DIR` or any command's `--content-set`, 394, before content first loads) swaps in
-  other content files for that process.
+  other content files for that process, and `battle::set_override` (any command's
+  `--battle-config F`, 337) another battle config.
 - **No clock**: time is a tick count passed in (`Rules::advance`). `std::time::Instant`
   and `SystemTime` are banned.
 - **No global RNG**: randomness comes only from per-purpose streams in `GameState::rng`,

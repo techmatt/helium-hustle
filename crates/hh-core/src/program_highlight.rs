@@ -15,6 +15,7 @@ use serde::Serialize;
 
 use crate::content::content;
 use crate::modules::programs::variables::{not_a_game_word, well_formed};
+use crate::program_text::norm;
 
 /// One colored span of a line, in UTF-16 code units (a JS string's indexes) from the
 /// line's start.
@@ -71,10 +72,6 @@ struct Vocab {
     things: Vec<Name>,
     /// The most words a phrase holds.
     longest: usize,
-}
-
-fn norm(s: &str) -> String {
-    s.replace('\u{2212}', "-").split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
 }
 
 fn vocab() -> Vocab {

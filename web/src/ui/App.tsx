@@ -257,6 +257,11 @@ export function App() {
   );
 }
 
+/** The middle column's panel for a nav id (content/nav.json). Each is in the file of its name
+ * but Achievements (`Story.tsx`), Vault and Dyson (`Saga.tsx`) and Adversaries
+ * (`adversaries.tsx`). The takeovers' tiles (Programs, Earth Tech, Space, Timeline, Cortex)
+ * open a view defined in its own file (`Programs.tsx`, `EarthTechView.tsx`, `SpaceView.tsx`,
+ * `TimelineView.tsx`, `Cortex.tsx`), listed in `App`'s `takeover` above. */
 function Panel({ id, s, program }: { id: string; s: Store; program: number }) {
   switch (id) {
     case 'commands':

@@ -2,7 +2,7 @@
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 The rules as implemented: [rules/programs.md](../rules/programs.md). The Programs view, its
-editors, gutter, instructions panel and program tabs: [programs-editor.md](programs-editor.md).
+editors and gutter: [programs-editor.md](programs-editor.md) (its pages link on).
 Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345).
 
 - **One flat program template (2026-11-20).** Every line is `<verb> <target> [amount]`: the
@@ -55,7 +55,7 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   already holds is *done* (its step, nothing else), as `research X` is. `load <saved
   program> into <tab>` is done when the tab already holds exactly that saved program's lines,
   the pointer left alone; a tab holding other saved lines is loaded from the top, one with
-  unsaved edits left alone (395: [programs-editor.md](programs-editor.md)). **`run <building> <N | all>` replaces `pause` and `resume`**, which go
+  unsaved edits left alone (395: [programs-tabs.md](programs-tabs.md)). **`run <building> <N | all>` replaces `pause` and `resume`**, which go
   everywhere (language, editors, docs, sim loadouts): it sets how many run, exactly N, or all
   owned when N is more; `run X 0` stops them; the same buildings `pause` took. Text still
   reads the command `Run Simulations`.

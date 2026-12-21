@@ -3,17 +3,13 @@
 //! project by its name; a flag by the row that grants it; an event's gate by its
 //! condition ("4 shipments"), never its title. Display only.
 
-use super::names;
+use super::name;
 use crate::content::{
     content, Condition, Event, ProjectReward, Requirement, ResearchEffect, TechEffect, Trigger, Unlock, Visibility,
 };
 use crate::rules::Rules;
 use crate::state::GameState;
 use crate::visibility::shows;
-
-fn name(id: &str) -> String {
-    names().get(id).map_or_else(|| id.to_string(), |n| n.to_string())
-}
 
 /// "a Research Lab", "Solar Panel ×2" (content names are singular).
 fn buildings(id: &str, count: u32) -> String {

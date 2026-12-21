@@ -127,7 +127,7 @@ function edited(draft: string, base: Base, parsed: Parse | null): boolean {
 
 /** (398) Tells the engine whether the tab has a Text draft not applied yet, only when that
  * changes (`set_program_draft`): while it does, a program's `load` into the tab is held back
- * as for unsaved edits (docs/rulings/programs-editor.md). */
+ * as for unsaved edits (docs/rulings/programs-tabs.md). */
 function syncDraft(program: number, draft: boolean): void {
   const p = store.view?.programs[program];
   if (p && p.draft !== draft && !store.summary) act({ type: 'set_program_draft', program, draft });

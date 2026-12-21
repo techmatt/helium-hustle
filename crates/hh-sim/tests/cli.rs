@@ -634,6 +634,18 @@ fn the_agent_list_keeps_knobs_with_their_player() {
     assert_eq!(l("a=author:fill=4,b=author:fill=8"), ["a=author:fill=4", "b=author:fill=8"]);
 }
 
+/// `effect-lines` prints each card's description and its printed lines (a project's as
+/// the card's sentence).
+#[test]
+fn effect_lines_lists_each_cards_lines() {
+    let out = run(&["effect-lines".to_string()]).unwrap();
+    for head in ["# projects", "# research", "# earth tech", "# cortex talents", "# wave achievements"] {
+        assert!(out.lines().any(|l| l.starts_with(head)), "{head}: {out}");
+    }
+    let grid: Vec<&str> = out.lines().skip_while(|l| *l != "projects:earth_grid_expansion").take(4).collect();
+    assert!(grid.contains(&"  line: Buy Power costs 50% less."), "{grid:?}");
+}
+
 /// `gates` lists each quest with what it opens.
 #[test]
 fn gates_lists_what_each_quest_opens() {

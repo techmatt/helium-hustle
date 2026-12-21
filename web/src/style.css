@@ -566,7 +566,7 @@ ul.plain {
 .status:has(> .status-sandbox) > .status-when.revealed {
   width: 300px;
 }
-/* Act 1's plain boredom number (no cap, 288), in the bar and the takeover strip: a fixed slot,
+/* Act 1's plain boredom number (no cap, 288), in the bar: a fixed slot,
    digits of one width, room for num()'s longest ("-9,999", "999.9K"), so the bar beside it
    keeps its width as boredom grows. */
 .status-boredom-plain {

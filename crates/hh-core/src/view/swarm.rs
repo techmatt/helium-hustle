@@ -6,6 +6,7 @@
 use serde::Serialize;
 use std::collections::BTreeMap;
 
+use super::numbers::capitalize;
 use crate::battle;
 use crate::fx::Fx;
 use crate::modules::{arrival, earth_tech, scouts};
@@ -225,7 +226,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         })
         .collect();
     let concern_label = |t: scouts::ConcernTerm| match t {
-        scouts::ConcernTerm::Rank { axis, rank } => format!("{} rank {rank}", capital(&axis)),
+        scouts::ConcernTerm::Rank { axis, rank } => format!("{} rank {rank}", capitalize(&axis)),
         scouts::ConcernTerm::Scouts(n) => format!("{n} {} here", if n == 1 { "scout" } else { "scouts" }),
         scouts::ConcernTerm::Telescope => "Deep Space Telescope".to_string(),
     };
@@ -256,7 +257,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         scouts::TALENTS_KEY => "Talents".to_string(),
         "telescope" => "Deep Space Telescope".to_string(),
         "scouts" => "Scouts".to_string(),
-        k => k.strip_prefix("rank:").map_or_else(|| k.to_string(), |a| format!("{} ranks", capital(a))),
+        k => k.strip_prefix("rank:").map_or_else(|| k.to_string(), |a| format!("{} ranks", capitalize(a))),
     };
     let mut concern_built: Vec<PartView> = sw
         .concern_from
@@ -390,10 +391,4 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
             summaries: t.battle.fights.iter().map(|f| super::battle_summary(r, f)).collect(),
         },
     })
-}
-
-/// An axis id as a label ("nationalist" → "Nationalist").
-fn capital(s: &str) -> String {
-    let mut c = s.chars();
-    c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect())
 }

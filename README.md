@@ -24,7 +24,7 @@ implemented: [docs/rules/](docs/rules/README.md).
 | `crates/xtask` | The test runner behind `cargo test-fast`, `test-all` and `test-slow` (*Build and test*). |
 | `web/` | The browser UI ([web/README.md](web/README.md)). `web/src/engine.ts` mirrors hh-core's `View` by hand, and hh-sim reads view fields the page doesn't: grep both before dropping or renaming one. |
 | `configs/` | Game configs: modules, variants and every tunable number. `configs/sim/`: the simulator's data. |
-| `content/` | Game data, embedded in `hh-core` (`include_str!`: rebuild `hh-sim` after an edit, before a read); `prose.md` is `scripts/prose.py`'s export of every player-facing string. |
+| `content/` | Game data, embedded in `hh-core` (`include_str!`: rebuild `hh-sim` after an edit, before a read); `prose.md` is `scripts/prose.py`'s export of every player-facing string: a text pass reads it (`export --nonempty FILE`: no empty entries), tries its fixes with `import --dry-run`, and checks them against what each card already prints with `hh-sim effect-lines`. The Voice rules it follows are the Design doc's (CLAUDE.md); that doc's `read` result overflows a tool result as two JSON values end to end (`json.JSONDecoder().raw_decode`, not `json.loads`). |
 | `scenarios/` | Named starting states for the sim and the web Developer section (`?dev`), embedded in `hh-core` ([docs/scenarios.md](docs/scenarios.md)). |
 | `experiments/` | Experiment specs; `results/<item>/` holds an item's write-up and working papers ([docs/experiments.md](docs/experiments.md)). |
 | `scripts/` | Python and node helpers; each one's usage is its `--help` or docstring. Named where they are used: below, CLAUDE.md and `docs/`. |

@@ -1,0 +1,38 @@
+# Rulings: a program tab's unsaved edits and source
+
+Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
+Split from [programs-editor.md](programs-editor.md) (426): what a tab holds besides its
+lines, its unsaved edits (which a program's `load` never replaces) and its source Library
+program. The Library's rows and the tabs' lights: [programs-panels.md](programs-panels.md).
+The `load` line itself: [programs.md](programs.md).
+
+- **A program's `load` never replaces unsaved work (Matt, Dec 17; 395).** If the tab a
+  `load "<program>" into <tab>` line names has unsaved edits (its text differs from what was
+  last loaded into or saved from that tab; an empty tab never counts; text written from
+  scratch and never saved does), the line does not load: it is done, the step only, and its
+  own tab's light goes yellow with "<tab> has unsaved edits" (the "no pad ready" pattern).
+  Saving the tab to the Library, or a manual Load into it, clears the state, and the next
+  pass loads normally. A manual Load from the Library still overwrites without a block. The
+  state is saved with the game and goes wherever the tab's text goes. *Defaults (395):* a
+  line loading into its own tab is held back the same way; a tab already holding the named
+  program's lines is done as before (no yellow); an edit undone is not unsaved.
+- **An unapplied Text draft counts as unsaved (Matt, Dec 18; 398).** A tab with a Text draft
+  typed and not applied yet has unsaved edits for the load block, exactly as applied unsaved
+  edits do, until the draft is applied and saved or discarded; the page tells the engine
+  (`set_program_draft`). *Defaults (398):* told only when the clock can pass it unapplied
+  (typed while running, a failed or held-back auto-apply; paused typing applies in ~300 ms);
+  an empty tab's draft counts; a reload drops drafts (they live in the page), so the flag
+  clears on load. *Defaults (399):* the Library's manual Load replaces an open draft too
+  (the editor shows the loaded lines); its Save and Overwrite apply the draft first.
+- **A tab's source program (Matt, Dec 18; 402).** Each tab remembers its source Library
+  program: a Load (manual, startup or a program's `load` line), Save and Save-as set it;
+  deleting that program clears it; it is saved with the game (`Program.source`). The tab
+  reads "Program B (BasicStart)" clean, "Program B (BasicStart*)" with unsaved edits (395's
+  state, a draft included), a long name cut with "…"; with no source, plain "Program B".
+  **Ctrl+S** (Blocks and Text; Text applies its draft first, as Save does) saves the open tab
+  over its source, holding off the browser's save-page dialog; with no source it focuses
+  the "Save Program X as" name. The Library's rows: [programs-panels.md](programs-panels.md).
+  395's rule stands: another tab saving over the source leaves a clean tab clean. *Defaults
+  (402):* a `load` line done because the tab already holds the program sets the source too
+  (unless its source holds the same lines);
+  a library imported from browser storage keeps a source by name; Cmd+S works as Ctrl+S.

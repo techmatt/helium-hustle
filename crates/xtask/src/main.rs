@@ -83,7 +83,7 @@ fn main() {
         build.arg("--workspace");
     }
     // `--tests` (320): the targets with tests (the libs, tests/ and any bin with `test` on),
-    // not the examples `cargo test` also builds: hh-sim's benches and probes, test-free, on
+    // not the examples `cargo test` also builds: hh-sim's two benches, test-free, on
     // the cold build's tail. Clippy's `--all-targets` still checks them.
     const TARGETS: &[&str] = &[
         "--lib",

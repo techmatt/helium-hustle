@@ -914,6 +914,11 @@ fn overclock_view(o: &Overclock) -> OverclockView {
     }
 }
 
+/// A thing's display name, its id when it has none.
+fn name(id: &str) -> String {
+    names().get(id).map_or_else(|| id.to_string(), |n| n.to_string())
+}
+
 /// The view's `names`: later content kinds win an id shared with an earlier one.
 fn names() -> &'static BTreeMap<Text, Text> {
     static NAMES: OnceLock<BTreeMap<Text, Text>> = OnceLock::new();

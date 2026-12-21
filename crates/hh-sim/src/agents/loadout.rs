@@ -14,7 +14,7 @@
 //! The file's own parts are the `seat:` line, the `[N]` tab headers, `#` comments and
 //! (328) variable lines, `RESERVE = 3000`: a program variable and its initial value, set
 //! before the tabs load (anywhere in the file; a program line never has that form).
-//! Each program line is read by the game's text form, `hh_core::program_text::parse_op`
+//! Each program line is read by the game's text form, `hh_core::program_text::parse_line`
 //! (the text editor's), its nesting by indent through `program_text::Levels`: the
 //! verbs, conditions and readings it takes are docs/rules/programs-text.md's and
 //! docs/rules/programs-readings.md's, not listed here. A line it can't read is an

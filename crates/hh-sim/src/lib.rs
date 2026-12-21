@@ -16,6 +16,7 @@ pub mod career;
 pub mod checkpoints;
 pub mod content_set;
 pub mod cortex_read;
+pub mod effect_lines;
 pub mod experiment;
 pub mod farm;
 pub mod files;
@@ -65,6 +66,7 @@ pub const USAGE: &str = "usage:
   hh-sim show [--config F]
   hh-sim scenarios                                 the embedded scenarios (docs/scenarios.md): name and description
   hh-sim gates                                     what each quest opens (unlocks, requires, research shown, projects)
+  hh-sim effect-lines                              each card's description and the effect lines the engine prints on it
   hh-sim golden
   hh-sim battle fleet|arrival ...                   the space battle (209, hh-core's `battle`): `hh-sim battle help` for its options
   hh-sim timelines [--seed S] [--timelines N] [--player P] [options]   a career through N timelines (216): `hh-sim timelines help`
@@ -365,6 +367,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             ))
         }
         "gates" => Ok(gates::run()),
+        "effect-lines" => Ok(effect_lines::run()),
         "scenarios" => Ok(scenarios().iter().map(|s| format!("{}: {}\n", s.name, s.description)).collect()),
         "objectives" => {
             let [path] = o.rest.as_slice() else {

@@ -11,6 +11,8 @@ commands and this machine's traps: the [README](README.md).
   and `docs/rules/` disagree, `docs/rules/` wins.
 - **Read `docs/rules/README.md`**, then only the `docs/rules/` files your task touches.
 - **Never describe code as doing more than it does**, in docs or reports.
+- **All player-facing text follows the Voice rules** in the Design doc
+  (https://claude.ai/artifact/Kujg6rarYRw9TgWpnLbKda: Storyline tab, Voice list).
 - **Matt's standing rulings**, executor defaults included, are indexed by area in
   [docs/rulings.md](docs/rulings.md) and [docs/rulings-tools.md](docs/rulings-tools.md). A new
   or changed ruling updates its line there in the same commit.

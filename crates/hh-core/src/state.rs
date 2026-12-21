@@ -808,7 +808,7 @@ pub struct Loadout {
     pub name: String,
     pub entries: Vec<Entry>,
     /// A Cortex setup saved with the program before 360 (talent setups have their own
-    /// library since, `CareerState::talents`): read from an old save or library and moved
+    /// library since, `Career::talents`): read from an old save or library and moved
     /// there at once (`cortex::adopt_legacy`), never written.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cortex: Option<CortexSetup>,

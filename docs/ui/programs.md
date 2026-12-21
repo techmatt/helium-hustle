@@ -1,8 +1,8 @@
 # The Programs view: instruction list and rows
 
 The Programs view's All instructions list and its Blocks rows (334). Rulings:
-[rulings/programs-editor.md](../rulings/programs-editor.md), *All instructions panel* and
-*Program rows*. The right column of both modes (352), top to bottom: the Variables panel
+[rulings/programs-instructions.md](../rulings/programs-instructions.md), *All instructions panel* and
+[rulings/programs-editor.md](../rulings/programs-editor.md), *Program rows*. The right column of both modes (352), top to bottom: the Variables panel
 ([programs-variables.md](programs-variables.md)), the Library (below) and All instructions,
 which fills the rest; the main area holds only the program.
 

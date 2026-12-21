@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use super::breakdown::short_view;
-use super::numbers::trimmed;
+use super::numbers::{capitalize, trimmed};
 use super::{BuildingView, EffectLine, Factor, LineMath, ResourceView, Shown, Text};
 use crate::action::Action;
 use crate::content::{content, Building, BuildingEffect};
@@ -85,11 +85,6 @@ pub(super) fn resources_played(r: &Rules, g: &GameState) -> Vec<ResourceView> {
             }
         })
         .collect()
-}
-
-fn capitalize(s: &str) -> String {
-    let mut c = s.chars();
-    c.next().map_or(String::new(), |f| f.to_uppercase().chain(c).collect())
 }
 
 /// The factors research `building_scale`s give `b`'s base rates (386: Rich Fuel Mix).

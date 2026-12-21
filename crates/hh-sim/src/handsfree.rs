@@ -769,8 +769,6 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
 /// A `handsfree` read: its options, parsed, and what they load.
 pub struct Read {
     pub seeds: Vec<u64>,
-    /// `--seed` or `--seeds` given (the farm names its own).
-    pub seeds_given: bool,
     pub threads: usize,
     pub threads_given: bool,
     pub quiet: bool,
@@ -845,7 +843,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
 pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     let (mut seeds, mut want, mut threads, mut quiet, mut trace) = (vec![1u64], 20u32, 1usize, false, false);
     let (mut json, mut table) = (false, false);
-    let (mut seeds_given, mut threads_given) = (false, false);
+    let mut threads_given = false;
     let (mut reference, mut old_start, mut granted) = (false, false, false);
     let mut config_path = BASELINE.to_string();
     let mut without: Vec<String> = Vec::new();
@@ -859,8 +857,8 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
         let mut val = || it.next().cloned().ok_or_else(|| Fail::Usage(format!("{a} needs a value")));
         let num = |v: &str| v.trim().parse::<u64>().map_err(|_| Fail::Usage(format!("{a}: not a number: {v}")));
         match a.as_str() {
-            "--seed" => (seeds, seeds_given) = (vec![num(&val()?)?], true),
-            "--seeds" => (seeds, seeds_given) = (val()?.split(',').map(num).collect::<Result<_, _>>()?, true),
+            "--seed" => seeds = vec![num(&val()?)?],
+            "--seeds" => seeds = val()?.split(',').map(num).collect::<Result<_, _>>()?,
             // 0 played nothing and scored every seed 1, a timeline-1 win (322).
             "--timelines" => {
                 want = u32::try_from(num(&val()?)?)
@@ -934,7 +932,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     let rules = Rules::new(&config).map_err(Fail::Check)?;
     let stop_losing = stop_bar.map(|bar| Arc::new(StopLosing::new(bar, &seeds)));
     let opts = Opts { want, max_ticks: 4_000_000, trace, table, reference, start, without, stop_losing, knobs, save };
-    Ok(Some(Read { seeds, seeds_given, threads, threads_given, quiet, json, set, config, rules, opts }))
+    Ok(Some(Read { seeds, threads, threads_given, quiet, json, set, config, rules, opts }))
 }
 
 /// A standing for the `bests:` line: whole numbers bare, others to two places.

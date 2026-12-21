@@ -32,7 +32,8 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   [boredom.md](boredom.md)), and an output scaled by an axis shows that axis's icon beside it.
   *Columns (Matt, Dec 20; 423):* under its help line (Matt's one sentence since 415, *Panel
   text*) the top section is three columns, one a faction, saying why its score and rank are
-  where they are: rank, ×m and score; this run's score change split by source (your funding
+  where they are: ×m and score (426, Matt, Dec 20: no rank, the card's large numeral is its
+  one place); this run's score change split by source (your funding
   of it, +; the loss from funding each other faction, −) with the per-fund rates, the gain per
   fund and each loss per fund with its factors named ("−0.38 per Humanist fund (record
   ×0.76)", Unity when held); then that faction's effects in force. "Show every effect", off
