@@ -3194,9 +3194,13 @@ Each scout here adds {amount} a day to the swarm's intel.
 
 You can't retire now. Between waves every ship mends its whole hull in {repair}; the waves come {gap} apart. Earth falls if Earth's fleet is wiped out, or if a wave is still undecided at the battle's time limit; the Resonator comes in wave {waves}.
 
-### `panels:cortex.help.text` a319da03
+### `panels:cortex.help.text` f507e1b7
 
-Left-click adds a point; right-click takes one back. A removed talent works until your next retirement, when its point returns.
+Left-click adds a point; right-click takes one back. A removed talent works until your next retirement, when its point returns. A saved setup larger than your talent points loads in its saved order and stops when the points run out. Each point you earn later takes the next talent.
+
+### `panels:cortex.help_planner.text` 89319f1d
+
+Planner mode shows a scratch plan with no point limit. Left-click adds a talent to the plan; right-click removes one. Each number is the order in which the talent was placed. Save keeps the plan as a setup, and your real talents do not change. A setup larger than your talent points loads in its saved order and stops when the points run out. Each point you earn later takes the next talent.
 
 ### `panels:stats.boredom_escalation.text` 6d5c3c27
 

@@ -57,7 +57,9 @@ mod trade;
 
 pub use self::battle_summary::{summarize as battle_summary, BattleSummary, EarthSide, Gap, SwarmSide};
 pub use self::breakdown::{BreakdownView, FlowRow, ShortView};
-pub use self::cortex::{CortexView, NodeView, Pending, SetupSlot, TheoremView};
+pub use self::cortex::{
+    planned as cortex_planned, CortexView, NodeView, Pending, PlanView, Planned, SetupSlot, TheoremView,
+};
 pub use self::earth_tech::{EarthTechView, TechPartView, TrackView, UpgradeView};
 pub use self::help::{HelpItem, HelpRow, ResourceHelp};
 pub use self::ideology_effects::{AxisFunding, IdeologyEffect};

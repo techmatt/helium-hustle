@@ -377,6 +377,19 @@ pub fn program_instructions(state_json: &str, text: &str, cursor: u32) -> Result
     Ok(to_json(&hh_core::program_text::instructions(&r, &g, text, cursor as usize)))
 }
 
+/// (432) One step of the Cortex's planner mode: `plan_json` (a Cortex setup the page holds,
+/// no part of any state) after `edit_json` (`hh_core::modules::cortex::PlanEdit`; `""`: no
+/// edit), as `{"setup", "view"}` (`hh_core::view::Planned`). A refused edit throws why.
+#[wasm_bindgen]
+pub fn cortex_plan(plan_json: &str, edit_json: &str) -> Result<String, JsValue> {
+    let plan = serde_json::from_str(plan_json).map_err(|e| err(format!("bad plan JSON: {e}")))?;
+    let edit: Option<hh_core::modules::cortex::PlanEdit> = match edit_json {
+        "" => None,
+        j => Some(serde_json::from_str(j).map_err(|e| err(format!("bad plan edit JSON: {e}")))?),
+    };
+    Ok(to_json(&hh_core::view::cortex_planned(&plan, edit.as_ref()).map_err(err)?))
+}
+
 /// Display data (`hh_core::View`, docs/architecture-view.md): everything a
 /// client shows and can do.
 #[wasm_bindgen]

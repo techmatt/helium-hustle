@@ -1363,6 +1363,37 @@ export interface CortexTheoremView {
   effect: CortexEffectView | null;
 }
 
+/** A Cortex setup as the engine holds one (hh-core `state::CortexSetup`): opaque to the
+ * page but for `order`, which it never reads for a rule. */
+export interface CortexSetup {
+  ranks?: Record<string, number>;
+  picks?: Record<string, number>;
+  theorems?: string[];
+  order?: string[];
+}
+
+/** (432) One edit of the planner's plan (hh-core `cortex::PlanEdit`). */
+export type CortexPlanEdit =
+  | { type: 'add'; node: string; part: number | null }
+  | { type: 'remove'; node: string }
+  | { type: 'learn'; theorem: string }
+  | { type: 'unlearn'; theorem: string }
+  | { type: 'load'; setup: unknown }
+  | { type: 'clear' };
+
+/** (432) A plan as the Cortex draws it over the real tree (hh-core `view::cortex::PlanView`):
+ * the tree's rules with the point limit lifted, the plan's own Axioms only. */
+export interface CortexPlanView {
+  /** Points the plan uses (one a rank) and its entries (ranks and Theorems). */
+  points: number;
+  talents: number;
+  axioms_free: number;
+  sectors: { id: string; axioms: number; axioms_free: number }[];
+  /** `numbers`: each rank's place in the plan's order, from 1. */
+  nodes: { id: string; rank: number; pick: number | null; state: CortexNodeState; remove_blocked: string | null; numbers: number[] }[];
+  theorems: { id: string; learned: boolean; can_learn: boolean; number: number | null }[];
+}
+
 /** The Cortex (hh-core `view::cortex`, docs/rules/cortex.md): null until its unlock. */
 export interface CortexView {
   insight: Fx;
@@ -1729,6 +1760,10 @@ export const engine = {
   restoreRecorder: (json: string): wasm.Recorder => wasm.Recorder.restore(json),
   apply: (state: string, action: Action): string => wasm.apply(state, JSON.stringify(action)),
   view: (state: string): View => JSON.parse(wasm.view(state)),
+  /** (432) One step of the Cortex's planner mode: `plan` after `edit` (null: as it stands)
+   * and its view. The plan is the page's, no part of any state. Throws a refusal's reason. */
+  cortexPlan: (plan: CortexSetup, edit: CortexPlanEdit | null): { setup: CortexSetup; view: CortexPlanView } =>
+    JSON.parse(wasm.cortex_plan(JSON.stringify(plan), edit ? JSON.stringify(edit) : '')),
   fingerprint: (state: string): string => wasm.fingerprint(state),
   replay: (record: unknown): Replayed => JSON.parse(wasm.replay(JSON.stringify(record))),
   /** A program's lines as the text editor's text (display names, 2-space indent, `# ` notes). */

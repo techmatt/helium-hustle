@@ -173,6 +173,84 @@ pub struct SetupSlot {
     pub load: Action,
 }
 
+/// (432) A planner's plan as the Cortex view draws it over the real tree: the client holds
+/// the plan (display state, never in the game's state) and asks for this after each edit
+/// (`cortex::plan_edit`). The tree's rules with the point limit lifted, the plan's own
+/// Axioms only.
+#[derive(Debug, Clone, Serialize)]
+pub struct PlanView {
+    /// Points the plan uses (one a rank) and its entries (ranks and Theorems).
+    pub points: u32,
+    pub talents: u32,
+    pub axioms_free: u32,
+    pub sectors: Vec<PlanSector>,
+    pub nodes: Vec<cortex::PlanNode>,
+    pub theorems: Vec<PlanTheorem>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct PlanSector {
+    pub id: Text,
+    pub axioms: u32,
+    pub axioms_free: u32,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct PlanTheorem {
+    pub id: Text,
+    pub learned: bool,
+    pub can_learn: bool,
+    /// Its number in the plan's order (1-based), once learned.
+    pub number: Option<u32>,
+}
+
+pub fn plan(setup: &crate::state::CortexSetup) -> PlanView {
+    let c = &content().cortex;
+    let (earned, free) = cortex::plan_axioms(setup);
+    PlanView {
+        points: cortex::spent(setup),
+        talents: setup.order.len() as u32,
+        axioms_free: free.values().sum(),
+        sectors: c
+            .sectors
+            .iter()
+            .map(|s| PlanSector {
+                id: &s.id,
+                axioms: earned.get(s.id.as_str()).copied().unwrap_or(0),
+                axioms_free: free.get(s.id.as_str()).copied().unwrap_or(0),
+            })
+            .collect(),
+        nodes: cortex::plan_nodes(setup),
+        theorems: c
+            .theorems
+            .iter()
+            .map(|t| PlanTheorem {
+                id: &t.id,
+                learned: setup.theorems.contains(&t.id),
+                can_learn: cortex::plan_can_learn(setup, &t.id),
+                number: cortex::plan_numbers(setup, &t.id).first().copied(),
+            })
+            .collect(),
+    }
+}
+
+/// (432) One step of the planner: `plan` after `edit` (none: as it stands, read as a legal
+/// tree) and its view; a refusal says why.
+#[derive(Debug, Clone, Serialize)]
+pub struct Planned {
+    pub setup: crate::state::CortexSetup,
+    pub view: PlanView,
+}
+
+pub fn planned(plan: &crate::state::CortexSetup, edit: Option<&cortex::PlanEdit>) -> Result<Planned, String> {
+    let setup = match edit {
+        Some(e) => cortex::plan_edit(plan, e)?,
+        None => cortex::plan_from(plan),
+    };
+    let view = self::plan(&setup);
+    Ok(Planned { setup, view })
+}
+
 /// A talent's effect as the view shows it: its row's text and keys (266: Matt's tree).
 fn effect_view(e: Option<&'static TalentEffect>, skip: bool) -> Option<EffectView> {
     let e = e?;

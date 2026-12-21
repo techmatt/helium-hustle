@@ -12,18 +12,17 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
 - **Insight is the raw resource (Matt).** Talent point n costs a·rⁿ Insight (placeholders,
   r = 1.15). Talent points are a function of total Insight: spending them never consumes
   Insight, so respec is free. Each node costs 1 point per rank.
-- **The point pace (Matt, Dec 8; 295, replacing 290's a = 2,000).** About 10 talent points a
+- **The point pace (Matt, Dec 8; 295).** About 10 talent points a
   timeline under conservative assumptions: one processor running only Introspect through
   every played day of a full timeline, no yield bonuses (the unlock's point on top). `a` is
   set so that much Insight buys 10 points, measured on the sim player's timelines 2 and 3 and
-  rounded to a clean number (the relation:
-  [scaffold-cortex.md](../scaffold-cortex.md)). If it proves too strong, Matt nerfs it later.
+  rounded to a clean number ([scaffold-cortex.md](../scaffold-cortex.md)). If it proves
+  too strong, Matt nerfs it later.
 - **The unlock's point (Matt, Dec 7; 290).** Artificial Cognition's first completion gives
   one free talent point (`unlock_points`), kept for good, so the Cortex opens with a point to
   spend. The Cortex tile shows a green dot while an unspent point could go to an open talent.
 - **Humanist rank multiplies Insight yield (Matt;** placeholder +2.5% per positive rank).
-- **The Talents library (Matt, Dec 14; 360, reversing 223's setups in program loadout
-  slots).** Talent setups have their own library, apart from programs, labeled "Talents" in
+- **The Talents library (Matt, Dec 14; 360).** Talent setups have their own library, apart from programs, labeled "Talents" in
   the Cortex: a "Save talents as [name] Save" box on top, then a row per saved setup with its
   talent count, Load, Overwrite (395: beside Load) and a "…" menu (Rename, Delete), the Programs view's Library
   pattern. Loading is a free respec into the setup; loading a program never touches talents.
@@ -35,12 +34,41 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   name follows a saved program's rules. Saving under a name already held replaces that
   setup in place, and a save shows no notice, its row flashing instead (Matt, Dec 17; 389,
   392: [programs-library.md](programs-library.md), *Saving under a held name overwrites*, *Saves are quiet*).
-- **Ordered setups and loading (Matt, Dec 7; 290; replaces 223's "refused whole").** A setup
+- **Ordered setups and loading (Matt, Dec 7; 290).** A setup
   keeps the order its talents were taken in. A setup bigger than the points held loads: it
   takes what it can in its saved order, and as points are earned takes the next talent by
   itself. *(defaults, 290)* A hand take after a load appends to the list, a hand removal drops
   its entry, and a respec empties the list and ends auto-spending; saving while a list is
   loaded saves the whole list; the list ends with the timeline.
+- **Order, and a setup that costs more than the player has (Matt, Dec 20; 432).** A setup
+  has an order: the order its talents were placed. Loading one that costs more than the
+  player has (the Load button outside planner mode, the `load talents` line) fills in order
+  and stops when the points run out; it is not refused. So one saved plan serves at any
+  point total. *(found, 432)* Setups stored an order and loaded this way since 290; one
+  without an order takes tree order, no conversion. *(default, 432)* The Dec 7 ruling stands
+  beside it: the load stops for now, and each point earned later takes the next talent; a
+  Theorem, costing no point, is still learned as soon as its Axioms are free.
+- **Planner mode (Matt, Dec 20; 432).** Goal: plan a talent build and save it for later,
+  before the points exist. A "Planner mode" checkbox up by Respec. On, the tree shows a
+  scratch plan, starting empty, and the center shows "∞" with the points the plan uses
+  under it. The real talents are untouched and nothing in the game changes: leaving the
+  mode shows the real tree exactly as it was; the plan is display state only until a setup
+  is loaded for real. Same rules, no budget: prerequisites, pick-one sockets and bridges
+  apply as on the real tree, so a plan is always a legal tree; only the point limit is
+  lifted. Left-click adds, right-click removes. The Grand Theorems panel previews the
+  plan's Theorems. Save in planner mode saves the plan as a setup of any size; Load there
+  pulls a saved setup into the plan to edit and does not change the real talents. Every
+  talent is plannable: nothing is hidden for not being reached yet (the Cortex has no
+  hiding rule; if the tree ever hides or gates a talent, planner mode shows it and says so). Each placed talent
+  shows its number; removing one renumbers the rest; reordering is remove and re-place.
+  Plain numbers only, nothing marking which the player can afford now (Matt chose the
+  simpler UI). The setups list shows a setup's size as before; the hint box and
+  [ui/cortex.md](../ui/cortex.md) say what the mode does and how a too-large setup loads.
+  *(defaults, 432)* A Theorem goes in a plan with a number, paid by the plan's own
+  capstone Axioms (never Earth Tech's, so a plan is legal in any timeline); in planner
+  mode a right-click takes it out. The plan and the checkbox last until the page reloads;
+  Respec there reads "Clear plan" and empties the plan. An empty plan saves. A node of
+  several ranks would show one number a rank.
 - **What carries (Matt).** All Insight is kept across retirements; a retirement never touches
   the Cortex. A fall resets the Cortex and Insight. A third timeline record (beside credits and
   ideology, same strip) carries f × the best timeline's Insight into each new timeline (in
@@ -48,7 +76,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   at least a few of the pace's points carry into the next timeline (about 3).
   - *(default, 223)* "The best timeline's Insight" is the Insight held when it ended, the
     carried share included.
-- **The unlock (Matt, Dec 5; 258, replacing 224's Society row).** The first completion of the
+- **The unlock (Matt, Dec 5; 258).** The first completion of the
   Artificial Cognition global project (Act 2's quest 2.2) opens Introspect and the Cortex for
   good, kept through falls. The project is back every later timeline; rebuilt, it boosts the
   Cortex for that timeline (placeholder: Insight +25%). ([act2.md](act2.md), *Act 2's main
@@ -93,8 +121,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   sector's color (no sector or layout line); an end node's cost line says it grants an Axiom.
   **Axioms shown by branch (Matt, Dec 18; 404; Dec 19; 408):** an **Available Axioms** box
   above the Grand Theorems, shown only while an Axiom is free, lists only the branches with
-  one free ("◆ Rhetoric ×1  ◆ Logic ×2", branch colors) and the "(N held from Earth Tech)" aside
-  (it replaced 404's header diamonds). A Theorem card has no "N Axioms" text line: its top
+  one free ("◆ Rhetoric ×1  ◆ Logic ×2", branch colors) and the "(N held from Earth Tech)" aside. A Theorem card has no "N Axioms" text line: its top
   diamonds light for each branch with an Axiom free and stay dim otherwise *(default, 408:
   lit on a learned card)*. An Axiom's hover (a box entry, each diamond on a Theorem's cost
   line) is "◆ Rhetoric Axiom" (symbol and name in the branch color, never "The … Axiom") and
@@ -106,11 +133,9 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   additions, starting at Resume (381), count in neither)*; an open draft
   reads "Draft: 3 changes, applied when you resume". Save writes the plan as shown, a draft
   included, and commits nothing (408).
-  An ordinary nav tile with its icon opens it once the unlock is done (Matt, Dec 7; 290,
-  replacing 223's left-column button; order: [ui.md](ui.md), *Nav*). The Cortex shows no
+  An ordinary nav tile with its icon opens it once the unlock is done (Matt, Dec 7; 290; order: [ui.md](ui.md), *Nav*). The Cortex shows no
   Insight cheat buttons (Matt, Dec 14; 360): the +100 / +1,000 / +10,000 grants live with the
-  other cheats (the Menu's Settings, Cheats); Respec stays. The old debug toggles (the mock's button,
-  story beats) are gone.
+  other cheats (the Menu's Settings, Cheats); Respec stays.
 - **Switching (Matt, 2026-12-03; 224).** A newly spent point works at once; removing a
   talent marks it pending: it stays active until the next retirement and its point returns
   only then. The player can queue a whole new build any time in a run (removals plus

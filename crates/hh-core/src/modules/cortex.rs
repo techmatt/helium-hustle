@@ -497,13 +497,13 @@ fn each_unmet(list: &[String], setup: &CortexSetup, mut f: impl FnMut(&str) -> b
 /// The entry of `list` the next point goes to, as `fill` picks it: the first `setup`
 /// doesn't hold and could take with a point (292: the plan chip named a stuck entry).
 pub fn next_take(g: &GameState, list: &[String], setup: &CortexSetup) -> Option<String> {
-    first_unmet(list, setup, |e| can_take(g, setup, e, 1))
+    first_unmet(list, setup, |e| can_take(Some(g), setup, e, 1))
 }
 
 /// Whether `setup` can take entry `e` as its node's next rank (or learn its Theorem) with
 /// `free` points: below full rank, open, a valid part matching any rank held (a split), the
-/// Axioms free (a Theorem).
-fn can_take(g: &GameState, setup: &CortexSetup, e: &str, free: u32) -> bool {
+/// Axioms free (a Theorem). `g` none: a plan's own Axioms only ([`earned_with`]).
+fn can_take(g: Option<&GameState>, setup: &CortexSetup, e: &str, free: u32) -> bool {
     let c = &content().cortex;
     if let Some(t) = c.theorem(e) {
         return !setup.theorems.contains(e) && missing_axioms(g, setup, t).is_empty();
@@ -550,7 +550,7 @@ pub fn fill(r: &Rules, g: &mut GameState) {
             break;
         }
         let free = points(r, g).earned.saturating_sub(spent(t));
-        let Some(e) = first_unmet(list, t, |e| can_take(g, t, e, free)) else { break };
+        let Some(e) = first_unmet(list, t, |e| can_take(Some(g), t, e, free)) else { break };
         take(target_mut(g), &e);
     }
 }
@@ -578,11 +578,13 @@ pub type Axioms = BTreeMap<&'static str, u32>;
 
 /// Axioms earned and not spent on Theorems, by sector.
 pub fn free_axioms(g: &GameState, setup: &CortexSetup) -> Axioms {
+    free_with(Some(g), setup)
+}
+
+/// [`free_axioms`] of what [`earned_with`] counts.
+fn free_with(g: Option<&GameState>, setup: &CortexSetup) -> Axioms {
     let spent = axioms_spent_by(setup);
-    axioms_earned_by(g, setup)
-        .into_iter()
-        .map(|(s, n)| (s, n.saturating_sub(spent.get(s).copied().unwrap_or(0))))
-        .collect()
+    earned_with(g, setup).into_iter().map(|(s, n)| (s, n.saturating_sub(spent.get(s).copied().unwrap_or(0)))).collect()
 }
 
 /// A sector's display name ("Logic"; content's check holds every sector named real).
@@ -592,14 +594,14 @@ pub fn sector_name(id: &str) -> &'static str {
 
 /// The sectors of Theorem `t` whose Axiom isn't free in `setup` (270: it costs one of each),
 /// by name; empty when it can be learned.
-fn missing_axioms(g: &GameState, setup: &CortexSetup, t: &crate::content::Theorem) -> Vec<&'static str> {
-    let free = free_axioms(g, setup);
+fn missing_axioms(g: Option<&GameState>, setup: &CortexSetup, t: &crate::content::Theorem) -> Vec<&'static str> {
+    let free = free_with(g, setup);
     t.sectors.iter().filter(|s| free.get(s.as_str()).copied().unwrap_or(0) == 0).map(|s| sector_name(s)).collect()
 }
 
 /// The first sector whose Axioms spent pass those earned, with both counts, if any.
-fn overspent(g: &GameState, setup: &CortexSetup) -> Option<(&'static str, u32, u32)> {
-    let earned = axioms_earned_by(g, setup);
+fn overspent(g: Option<&GameState>, setup: &CortexSetup) -> Option<(&'static str, u32, u32)> {
+    let earned = earned_with(g, setup);
     axioms_spent_by(setup)
         .into_iter()
         .map(|(s, n)| (s, n, earned.get(s).copied().unwrap_or(0)))
@@ -636,12 +638,20 @@ pub fn axioms_earned(g: &GameState, setup: &CortexSetup) -> u32 {
 /// own sector, and Earth Tech's held Axiom nodes', each
 /// one of the sector it names (`earth_tech::axioms`).
 pub fn axioms_earned_by(g: &GameState, setup: &CortexSetup) -> Axioms {
+    earned_with(Some(g), setup)
+}
+
+/// [`axioms_earned_by`]; with no game (432: a planner's plan), the tree's alone, so a plan
+/// is legal whatever Earth Tech a timeline holds.
+fn earned_with(g: Option<&GameState>, setup: &CortexSetup) -> Axioms {
     let mut m = Axioms::new();
     for n in content().cortex.nodes.iter().filter(|n| n.kind == NodeKind::End && full_in(setup, n)) {
         *m.entry(n.sector.as_str()).or_default() += 1;
     }
-    for (s, k) in super::earth_tech::axioms(g) {
-        *m.entry(s).or_default() += k;
+    if let Some(g) = g {
+        for (s, k) in super::earth_tech::axioms(g) {
+            *m.entry(s).or_default() += k;
+        }
     }
     m
 }
@@ -709,6 +719,11 @@ fn add_blocker(r: &Rules, g: &GameState, id: &str, part: Option<u32>) -> Option<
         Ok(n) => n,
         Err(e) => return Some(e),
     };
+    add_blocker_in(target(g), n, part, free_points(r, g))
+}
+
+/// [`add_blocker`] for node `n` in `setup` with `free` points to spend.
+fn add_blocker_in(setup: &CortexSetup, n: &CortexNode, part: Option<u32>, free: u32) -> Option<String> {
     if n.kind == NodeKind::Split {
         match part {
             Some(p) if (p as usize) < n.parts.len() => {}
@@ -717,15 +732,39 @@ fn add_blocker(r: &Rules, g: &GameState, id: &str, part: Option<u32>) -> Option<
     } else if part.is_some() {
         return Some(format!("{}: no parts to pick", n.label));
     }
-    let setup = target(g);
-    match state_of(setup, n, free_points(r, g)) {
+    match state_of(setup, n, free) {
         NodeState::Owned if n.kind == NodeKind::Split => None,
         NodeState::Owned => Some(format!("{}: at full rank", n.label)),
         NodeState::Locked => Some(format!("{}: a prerequisite isn't at full rank", n.label)),
         NodeState::Open => Some("no free talent point".into()),
-        NodeState::Partial if free_points(r, g) == 0 => Some("no free talent point".into()),
+        NodeState::Partial if free == 0 => Some("no free talent point".into()),
         NodeState::Partial | NodeState::Buyable => None,
     }
+}
+
+/// Adds a rank of `n` to `setup`, or picks or switches its part (unchecked:
+/// [`add_blocker_in`]). A switch of part changes its entries in place (290); it returns the
+/// entry changed and what it became, for a loaded list to follow.
+fn add_in(t: &mut CortexSetup, n: &CortexNode, part: Option<u32>) -> Option<(String, String)> {
+    ensure_order(t);
+    let owned = full_in(t, n);
+    let old = part.and_then(|p| t.picks.insert(n.id.clone(), p).filter(|&o| o != p));
+    let swap = match (old, part) {
+        (Some(old), Some(p)) => Some((entry(n, Some(old)), entry(n, Some(p)))),
+        _ => None,
+    };
+    if let Some((from, to)) = &swap {
+        swap_entries(&mut t.order, from, to);
+    }
+    if !owned {
+        *t.ranks.entry(n.id.clone()).or_insert(0) += 1;
+        t.order.push(entry(n, part));
+    }
+    swap
+}
+
+fn swap_entries(list: &mut [String], from: &str, to: &str) {
+    list.iter_mut().filter(|e| *e == from).for_each(|e| *e = to.to_string());
 }
 
 /// Adds a rank to a node in the build, or picks or switches a split socket's part (free
@@ -738,23 +777,9 @@ pub fn add(r: &Rules, g: &mut GameState, id: &str, part: Option<u32>) -> Result<
         return Err(e);
     }
     let n = node(id)?;
-    let t = target_mut(g);
-    ensure_order(t);
-    let owned = full_in(t, n);
-    let old = part.and_then(|p| t.picks.insert(n.id.clone(), p).filter(|&o| o != p));
-    if let (Some(old), Some(p)) = (old, part) {
-        // A switch of part changes its entries in place (290), in the build and the list.
-        let (from, to) = (entry(n, Some(old)), entry(n, Some(p)));
-        let swap = |list: &mut Vec<String>| list.iter_mut().filter(|e| **e == from).for_each(|e| *e = to.clone());
-        swap(&mut target_mut(g).order);
-        if let Some(l) = g.career.cortex_auto.as_mut() {
-            swap(l);
-        }
-    }
-    let t = target_mut(g);
-    if !owned {
-        *t.ranks.entry(n.id.clone()).or_insert(0) += 1;
-        t.order.push(entry(n, part));
+    // A switch of part changes its entries in place (290), in the build and the list.
+    if let (Some((from, to)), Some(l)) = (add_in(target_mut(g), n, part), g.career.cortex_auto.as_mut()) {
+        swap_entries(l, &from, &to);
     }
     relist(g);
     promote(r, g);
@@ -787,7 +812,7 @@ pub fn promote(r: &Rules, g: &mut GameState) {
             break;
         }
         let free = free_now(r, g);
-        let Some(e) = first_unmet(&want, active, |e| can_take(g, active, e, free)) else { break };
+        let Some(e) = first_unmet(&want, active, |e| can_take(Some(g), active, e, free)) else { break };
         take(&mut g.career.cortex, &e);
         let (id, _) = parse_entry(&e);
         if let Some(n) = content().cortex.node(id) {
@@ -817,7 +842,12 @@ pub fn remove_blocker(g: &GameState, id: &str) -> Option<String> {
         Ok(n) => n,
         Err(e) => return Some(e),
     };
-    let mut setup = target(g).clone();
+    remove_blocker_in(Some(g), target(g), n)
+}
+
+/// [`remove_blocker`] for node `n` in `setup` (`g` none: a plan's own Axioms, [`earned_with`]).
+fn remove_blocker_in(g: Option<&GameState>, setup: &CortexSetup, n: &CortexNode) -> Option<String> {
+    let mut setup = setup.clone();
     if !take_rank(&mut setup, &n.id) {
         return Some(format!("{}: no rank to take back", n.label));
     }
@@ -840,7 +870,11 @@ pub fn remove_blocker(g: &GameState, id: &str) -> Option<String> {
         ));
     }
     if overspent(g, &setup).is_some() {
-        return Some("Can't remove: its Axiom pays for a learned Theorem. Respec frees it.".into());
+        return Some(match g {
+            Some(_) => "Can't remove: its Axiom pays for a learned Theorem. Respec frees it.".into(),
+            // 432: a plan's Theorem comes out by itself (`PlanEdit::Unlearn`).
+            None => "Can't remove: its Axiom pays for a planned Theorem. Remove the Theorem first.".into(),
+        });
     }
     None
 }
@@ -871,8 +905,12 @@ pub fn learn_blocker(g: &GameState, id: &str) -> Option<String> {
         return Some(e);
     }
     let Some(t) = content().cortex.theorem(id) else { return Some(format!("cortex: no theorem {id:?}")) };
-    let setup = target(g);
-    if setup.theorems.contains(id) {
+    learn_blocker_in(Some(g), target(g), t)
+}
+
+/// [`learn_blocker`] for Theorem `t` in `setup` (`g` none: a plan's own Axioms).
+fn learn_blocker_in(g: Option<&GameState>, setup: &CortexSetup, t: &crate::content::Theorem) -> Option<String> {
+    if setup.theorems.contains(&t.id) {
         return Some(format!("{}: learned already", t.label));
     }
     let missing = missing_axioms(g, setup, t);
@@ -891,7 +929,7 @@ pub fn learn_blocker(g: &GameState, id: &str) -> Option<String> {
 pub fn can_learn(g: &GameState, id: &str) -> bool {
     let Some(t) = content().cortex.theorem(id) else { return false };
     let setup = target(g);
-    unlocked(g) && !setup.theorems.contains(id) && missing_axioms(g, setup, t).is_empty()
+    unlocked(g) && !setup.theorems.contains(id) && missing_axioms(Some(g), setup, t).is_empty()
 }
 
 /// Learns a Theorem in the build: at once when the active setup has the Axioms free,
@@ -949,10 +987,21 @@ fn saved_mut(g: &mut GameState, at: u32) -> Result<&mut TalentSetup, String> {
 
 /// Saves the build into the Talents library (360): a new setup (`slot` `None`; the library
 /// has no cap) or over setup `slot`, named `name`: [`saved_setup`].
-pub fn save_setup(r: &Rules, g: &mut GameState, slot: Option<u32>, name: &str) -> Result<(), String> {
+/// (432) With `plan`, the planner's plan is saved instead, the build untouched: it must be
+/// a legal tree in its own order ([`plan_checked`]), of any size.
+pub fn save_setup(
+    r: &Rules,
+    g: &mut GameState,
+    slot: Option<u32>,
+    name: &str,
+    plan: Option<&CortexSetup>,
+) -> Result<(), String> {
     open_check(g)?;
     let name = setup_name(r, name)?;
-    let setup = saved_setup(g);
+    let setup = match plan {
+        Some(p) => plan_checked(p)?,
+        None => saved_setup(g),
+    };
     // 389: a new save under a name the library holds replaces the first setup of that name.
     let slot = slot.or_else(|| setup_named(g, Some(&name)));
     match slot {
@@ -1047,6 +1096,147 @@ pub fn load_setup(r: &Rules, g: &mut GameState, at: u32) -> Result<(), String> {
     promote(r, g);
     settle(g);
     Ok(())
+}
+
+// ---- The planner (432, Matt, Dec 20; docs/rules/cortex.md, *Planner*) ----
+//
+// A plan is a setup the client holds as display state: nothing of it is in the game's
+// state. These functions take no game: the tree's rules (prerequisites, pick-one sockets,
+// bridges, what a removal strands, a Theorem's Axioms) with the point limit lifted, and
+// only the plan's own Axioms (Earth Tech's go with a timeline; a plan is for any).
+
+/// One edit of a plan.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
+pub enum PlanEdit {
+    /// A rank in a node, or a split socket's part (picked, or switched once planned).
+    Add { node: String, part: Option<u32> },
+    /// Takes a rank back.
+    Remove { node: String },
+    /// Learns a Grand Theorem with the plan's Axioms.
+    Learn { theorem: String },
+    /// Drops a learned Theorem (the real tree has no such action: there a respec frees it).
+    Unlearn { theorem: String },
+    /// Replaces the plan with a saved setup, to edit ([`plan_from`]).
+    Load { setup: CortexSetup },
+    /// Empties the plan.
+    Clear,
+}
+
+/// A setup as a plan: its entries in its order ([`order_of`]), each taken when the talents
+/// before it allow, with no point limit; one that can't be yet is tried again after each
+/// take, and one that never can (not this tree's, a prerequisite missing) is left out. So
+/// every entry of the result can be taken once those before it are: loaded with fewer
+/// points than it lists, its nodes are taken in its order ([`fill`]; a Theorem costs no
+/// point, so `fill` learns one as soon as its Axioms are free, ahead of nodes still waiting
+/// for points).
+pub fn plan_from(setup: &CortexSetup) -> CortexSetup {
+    let list = order_of(setup);
+    let mut plan = CortexSetup::default();
+    while let Some(e) = first_unmet(&list, &plan, |e| can_take(None, &plan, e, 1)) {
+        take(&mut plan, &e);
+    }
+    plan
+}
+
+/// A plan as sent with a save: itself when it is a legal tree in its own order (what
+/// [`plan_from`] makes of it), else refused.
+fn plan_checked(plan: &CortexSetup) -> Result<CortexSetup, String> {
+    let legal = plan_from(plan);
+    if legal != *plan {
+        return Err("That plan is not a tree the Cortex allows. Place its talents again.".into());
+    }
+    Ok(legal)
+}
+
+/// Applies `edit` to `plan`, by the tree's rules with no point limit. The plan given is
+/// read as [`plan_from`] reads it, so the result is always a legal tree in its own order;
+/// after a removal the order is settled again (a talent that opened from the removed one
+/// moves behind the one that holds it up now).
+pub fn plan_edit(plan: &CortexSetup, edit: &PlanEdit) -> Result<CortexSetup, String> {
+    let mut p = plan_from(plan);
+    let c = &content().cortex;
+    match edit {
+        PlanEdit::Add { node: id, part } => {
+            let n = node(id)?;
+            // One point free: the limit lifted.
+            if let Some(e) = add_blocker_in(&p, n, *part, 1) {
+                return Err(e);
+            }
+            add_in(&mut p, n, *part);
+        }
+        PlanEdit::Remove { node: id } => {
+            let n = node(id)?;
+            if let Some(e) = remove_blocker_in(None, &p, n) {
+                return Err(e);
+            }
+            take_rank(&mut p, &n.id);
+            p = plan_from(&p);
+        }
+        PlanEdit::Learn { theorem } => {
+            let t = c.theorem(theorem).ok_or_else(|| format!("cortex: no theorem {theorem:?}"))?;
+            if let Some(e) = learn_blocker_in(None, &p, t) {
+                return Err(e);
+            }
+            take(&mut p, &t.id);
+        }
+        PlanEdit::Unlearn { theorem } => {
+            if !p.theorems.remove(theorem) {
+                return Err("That Theorem is not in the plan.".into());
+            }
+            p.order.retain(|e| e != theorem);
+        }
+        PlanEdit::Load { setup } => p = plan_from(setup),
+        PlanEdit::Clear => p = CortexSetup::default(),
+    }
+    Ok(p)
+}
+
+/// What a plan shows of a node: its rank and part, its state with the point limit lifted,
+/// why a rank can't be taken back, and each rank's number in the plan's order (1-based).
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct PlanNode {
+    pub id: &'static str,
+    pub rank: u32,
+    pub pick: Option<u32>,
+    pub state: NodeState,
+    pub remove_blocked: Option<String>,
+    pub numbers: Vec<u32>,
+}
+
+/// The plan's nodes, in content order ([`PlanNode`]).
+pub fn plan_nodes(plan: &CortexSetup) -> Vec<PlanNode> {
+    content()
+        .cortex
+        .nodes
+        .iter()
+        .map(|n| {
+            let rank = plan.rank(&n.id);
+            PlanNode {
+                id: &n.id,
+                rank,
+                pick: if rank > 0 { plan.picks.get(&n.id).copied() } else { None },
+                state: state_of(plan, n, 1),
+                remove_blocked: if rank > 0 { remove_blocker_in(None, plan, n) } else { None },
+                numbers: plan_numbers(plan, &n.id),
+            }
+        })
+        .collect()
+}
+
+/// The 1-based places in the plan's order of node (or Theorem) `id`'s entries.
+pub fn plan_numbers(plan: &CortexSetup, id: &str) -> Vec<u32> {
+    plan.order.iter().enumerate().filter(|(_, e)| entry_node(e) == id).map(|(i, _)| i as u32 + 1).collect()
+}
+
+/// Whether the plan's own Axioms can learn Theorem `id` now.
+pub fn plan_can_learn(plan: &CortexSetup, id: &str) -> bool {
+    content().cortex.theorem(id).is_some_and(|t| learn_blocker_in(None, plan, t).is_none())
+}
+
+/// The plan's own Axioms by sector, earned and free (no Earth Tech's: [`earned_with`]).
+pub fn plan_axioms(plan: &CortexSetup) -> (Axioms, Axioms) {
+    (earned_with(None, plan), free_with(None, plan))
 }
 
 /// Where a talent's effect comes from: a node (its part `k` for a split) or a Theorem.

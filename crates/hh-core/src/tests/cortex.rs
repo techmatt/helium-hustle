@@ -143,7 +143,8 @@ fn the_talents_library_saves_renames_deletes_and_loads_with_free_respec() {
     add(&r, &mut g, "serenity-cap", None).unwrap();
     add(&r, &mut g, "serenity-humanist", None).unwrap();
     let held = g.career.cortex.clone();
-    let save = |g: &mut GameState, slot, name: &str| r.apply(g, &Action::SaveTalents { slot, name: name.into() });
+    let save =
+        |g: &mut GameState, slot, name: &str| r.apply(g, &Action::SaveTalents { slot, name: name.into(), plan: None });
     save(&mut g, None, " a ").unwrap();
     assert_eq!(g.career.talents[0].name, "a", "trimmed");
     assert_eq!(g.career.talents[0].setup.ranks, held.ranks);
@@ -195,7 +196,8 @@ fn saving_talents_under_a_held_name_replaces_it_in_place() {
     let r = rules();
     let mut g = open(&r);
     set(&mut g, cortex::INSIGHT, "100");
-    let save = |g: &mut GameState, name: &str| r.apply(g, &Action::SaveTalents { slot: None, name: name.into() });
+    let save =
+        |g: &mut GameState, name: &str| r.apply(g, &Action::SaveTalents { slot: None, name: name.into(), plan: None });
     save(&mut g, "Before").unwrap();
     save(&mut g, "Dreaming").unwrap();
     save(&mut g, "After").unwrap();
@@ -448,7 +450,7 @@ fn a_loaded_list_fills_in_order_as_points_come() {
     r.advance(&mut g, 1);
     assert!(r.view(&g).cortex.unwrap().spendable);
     // Saving writes the whole list; a respec ends the auto-spending.
-    r.apply(&mut g, &Action::SaveTalents { slot: Some(0), name: "build".into() }).unwrap();
+    r.apply(&mut g, &Action::SaveTalents { slot: Some(0), name: "build".into(), plan: None }).unwrap();
     assert_eq!(g.career.talents[0].setup.order.len(), 4);
     r.apply(&mut g, &Action::CortexRespec).unwrap();
     assert_eq!(g.career.cortex_auto, None);
@@ -574,7 +576,8 @@ fn saving_writes_the_drafted_plan_and_loading_it_gives_that_tree() {
     // The header's retirement line: the drafted additions start at Resume, not counted.
     let v = r.view(&g).cortex.unwrap();
     assert_eq!((v.active_talents, v.talents_added, v.talents_removed, v.points_back), (2, 0, 1, 1));
-    let save = |g: &mut GameState, name: &str| r.apply(g, &Action::SaveTalents { slot: None, name: name.into() });
+    let save =
+        |g: &mut GameState, name: &str| r.apply(g, &Action::SaveTalents { slot: None, name: name.into(), plan: None });
     save(&mut g, "plan").unwrap();
     assert!(g.career.cortex_draft.is_some(), "saving commits nothing");
     assert_eq!(g.career.cortex.order, ["logic-root", "logistics-head"], "nothing drafted works yet");
@@ -637,4 +640,189 @@ fn a_draft_removal_of_a_committed_talent_waits_for_the_retirement() {
     assert_eq!(g.career.cortex.rank("logistics-steady"), 1, "still active after Resume");
     retire(&r, &mut g);
     assert!(g.career.cortex.is_empty());
+}
+
+/// A planner edit, as the page sends it (432).
+fn plan_step(plan: &CortexSetup, edit: cortex::PlanEdit) -> Result<CortexSetup, String> {
+    cortex::plan_edit(plan, &edit)
+}
+
+fn plan_add(plan: &CortexSetup, node: &str, part: Option<u32>) -> Result<CortexSetup, String> {
+    plan_step(plan, cortex::PlanEdit::Add { node: node.into(), part })
+}
+
+/// The done-when's twelve: Logic whole, then three of Logistics.
+const TWELVE: [(&str, Option<u32>); 12] = [
+    ("logic-root", None),
+    ("logic-rational", None),
+    ("logic-research", None),
+    ("logic-introspect", Some(1)),
+    ("logic-science", None),
+    ("logic-contrib", None),
+    ("logic-memory", None),
+    ("logic-simulate", None),
+    ("logic-x", None),
+    ("logistics-head", None),
+    ("logistics-gather", None),
+    ("logistics-pads", None),
+];
+
+fn twelve() -> CortexSetup {
+    TWELVE.iter().fold(CortexSetup::default(), |p, (n, part)| plan_add(&p, n, *part).unwrap())
+}
+
+/// 432's done-when: with no free point a plan of twelve numbered talents is laid out and
+/// saved, the real tree and build untouched; loaded on a fresh respec with eight points it
+/// takes talents 1 to 8, and the rest as points come.
+#[test]
+fn a_plan_of_any_size_saves_and_loads_in_its_order() {
+    let r = rules();
+    let mut g = open(&r);
+    assert_eq!(r.view(&g).cortex.unwrap().free, 0, "no point to spend");
+    let plan = twelve();
+    let v = crate::view::cortex_planned(&plan, None).unwrap();
+    assert_eq!((v.view.points, v.view.talents), (12, 12));
+    for (i, (id, part)) in TWELVE.iter().enumerate() {
+        let n = v.view.nodes.iter().find(|n| n.id == *id).unwrap();
+        assert_eq!(n.numbers, [i as u32 + 1], "{id}: numbered as placed");
+        assert_eq!((n.rank, n.pick), (1, *part));
+    }
+    let before = g.career.clone();
+    r.apply(&mut g, &Action::SaveTalents { slot: None, name: "big".into(), plan: Some(plan.clone()) }).unwrap();
+    let mut after = g.career.clone();
+    assert_eq!(after.talents.len(), 1);
+    assert_eq!(r.view(&g).cortex.unwrap().talents[0].points, 12, "its size, as any setup's");
+    after.talents.clear();
+    assert_eq!(after, before, "saving a plan changes nothing but the library");
+    // Eight points, a fresh respec: the load takes 1 to 8 and stops there for now.
+    set(&mut g, cortex::INSIGHT, "138");
+    r.apply(&mut g, &Action::CortexRespec).unwrap();
+    assert_eq!(r.view(&g).cortex.unwrap().points, 8);
+    r.apply(&mut g, &Action::LoadTalents { setup: 0 }).unwrap();
+    assert_eq!(g.career.cortex.order, plan.order[..8], "talents 1 to 8, in order");
+    assert_eq!(r.view(&g).cortex.unwrap().auto.unwrap().waiting, 4);
+    // A ninth point takes talent 9 by itself.
+    set(&mut g, cortex::INSIGHT, "170");
+    r.advance(&mut g, 1);
+    assert_eq!(g.career.cortex.order, plan.order[..9]);
+}
+
+/// A plan follows the tree's rules with only the point limit lifted: prerequisites, a
+/// socket's one part, a bridge's two feeds, what a removal would strand, a Theorem's Axioms
+/// (the plan's own).
+#[test]
+fn a_plan_is_always_a_legal_tree() {
+    let empty = CortexSetup::default();
+    assert!(plan_add(&empty, "logic-rational", None).is_err(), "its prerequisite isn't planned");
+    assert!(plan_add(&empty, "logic-introspect", Some(0)).is_err());
+    let p = twelve();
+    assert!(plan_add(&p, "logic-root", None).is_err(), "at full rank");
+    assert!(plan_add(&p, "logic-introspect", None).is_err(), "a socket needs a part");
+    // A planned socket switches part in place: same number, one part.
+    let q = plan_add(&p, "logic-introspect", Some(0)).unwrap();
+    assert_eq!(q.order[3], "logic-introspect#0");
+    assert_eq!((q.order.len(), q.picks.get("logic-introspect")), (12, Some(&0)));
+    // A bridge needs both its feeds.
+    assert!(plan_add(&p, "bridge-logistics-logic", None).is_err(), "logistics-titanium isn't planned");
+    let b = ["logistics-power", "logistics-titanium"]
+        .iter()
+        .fold(p.clone(), |p, n| plan_add(&p, n, (*n == "logistics-power").then_some(0)).unwrap());
+    let b = plan_add(&b, "bridge-logistics-logic", None).unwrap();
+    assert_eq!(b.order.len(), 15);
+    // A removal that would strand a talent is refused, as on the real tree.
+    assert!(plan_step(&p, cortex::PlanEdit::Remove { node: "logic-root".into() }).is_err());
+    assert!(plan_step(&p, cortex::PlanEdit::Remove { node: "logic-memory".into() }).is_ok());
+    // A Theorem takes one Axiom of each of its branches, from the plan's own capstones.
+    let learn = |p: &CortexSetup, t: &str| plan_step(p, cortex::PlanEdit::Learn { theorem: t.into() });
+    assert!(learn(&p, "theorem-serenity-logic").is_err(), "no Serenity Axiom in the plan");
+    let s = ["serenity-cap", "serenity-humanist", "serenity-sleep", "serenity-attention", "serenity-retire"]
+        .iter()
+        .fold(p.clone(), |p, n| plan_add(&p, n, (*n == "serenity-sleep").then_some(0)).unwrap());
+    let s = ["serenity-introspect", "serenity-x"].iter().fold(s, |p, n| plan_add(&p, n, None).unwrap());
+    let t = learn(&s, "theorem-serenity-logic").unwrap();
+    let v = crate::view::cortex_planned(&t, None).unwrap().view;
+    let th = v.theorems.iter().find(|x| x.id == "theorem-serenity-logic").unwrap();
+    assert_eq!((th.learned, th.number, v.talents, v.points, v.axioms_free), (true, Some(20), 20, 19, 0));
+    assert!(plan_step(&t, cortex::PlanEdit::Remove { node: "logic-x".into() }).is_err(), "its Axiom pays for it");
+    let u = plan_step(&t, cortex::PlanEdit::Unlearn { theorem: "theorem-serenity-logic".into() }).unwrap();
+    assert_eq!(u, s, "unlearned, the plan is as before");
+    assert_eq!(plan_step(&t, cortex::PlanEdit::Clear).unwrap(), CortexSetup::default());
+}
+
+/// What a load does with a Theorem past the points (docs/rules/cortex.md, *Planner*): the
+/// nodes fill in order and stop when the points run out, but a Theorem costs no point, so
+/// it is learned once its Axioms are free, ahead of the nodes still waiting.
+#[test]
+fn a_loaded_plans_theorem_does_not_wait_for_points() {
+    let r = rules();
+    let mut g = open(&r);
+    let nodes: Vec<(&str, Option<u32>)> = TWELVE[..9]
+        .iter()
+        .copied()
+        .chain([
+            ("serenity-cap", None),
+            ("serenity-humanist", None),
+            ("serenity-sleep", Some(0)),
+            ("serenity-attention", None),
+            ("serenity-retire", None),
+            ("serenity-introspect", None),
+            ("serenity-x", None),
+        ])
+        .chain(TWELVE[9..].iter().copied())
+        .collect();
+    let plan = nodes.iter().fold(CortexSetup::default(), |p, (n, part)| plan_add(&p, n, *part).unwrap());
+    let plan = plan_step(&plan, cortex::PlanEdit::Learn { theorem: "theorem-serenity-logic".into() }).unwrap();
+    assert_eq!(plan.order.len(), 20);
+    r.apply(&mut g, &Action::SaveTalents { slot: None, name: "t".into(), plan: Some(plan.clone()) }).unwrap();
+    set(&mut g, cortex::INSIGHT, "560");
+    assert_eq!(r.view(&g).cortex.unwrap().points, 16);
+    r.apply(&mut g, &Action::LoadTalents { setup: 0 }).unwrap();
+    let mut want = plan.order[..16].to_vec();
+    want.push("theorem-serenity-logic".into());
+    assert_eq!(g.career.cortex.order, want, "nodes 1 to 16, then Theorem 20; 17 to 19 wait for points");
+}
+
+/// Removing a talent renumbers the rest, and the order stays one a load can fill as
+/// written: a talent that opened from the removed one moves behind what holds it up now.
+#[test]
+fn removing_from_a_plan_renumbers_it() {
+    let p = twelve();
+    let q = plan_step(&p, cortex::PlanEdit::Remove { node: "logic-memory".into() }).unwrap();
+    let want: Vec<&str> = p.order.iter().map(String::as_str).filter(|e| *e != "logic-memory").collect();
+    assert_eq!(q.order, want, "the rest close up");
+    let y = ["logistics-head", "logistics-gather", "logistics-steady"]
+        .iter()
+        .fold(CortexSetup::default(), |p, n| plan_add(&p, n, None).unwrap());
+    let y = plan_step(&y, cortex::PlanEdit::Remove { node: "logistics-head".into() }).unwrap();
+    assert_eq!(y.order, ["logistics-steady", "logistics-gather"], "gather opens from steady now");
+}
+
+/// Load in planner mode reads a saved setup as a plan (one saved without an order in tree
+/// order, what this tree can't take left out); a save's plan must be such a tree.
+#[test]
+fn a_saved_setup_loads_into_a_plan_and_only_a_legal_plan_saves() {
+    let r = rules();
+    let mut g = open(&r);
+    let old = CortexSetup {
+        ranks: [("logic-rational", 1), ("logic-root", 1), ("no-such-node", 1), ("logic-x", 1)]
+            .map(|(k, v)| (k.to_string(), v))
+            .into(),
+        ..Default::default()
+    };
+    let p = plan_step(&CortexSetup::default(), cortex::PlanEdit::Load { setup: old.clone() }).unwrap();
+    assert_eq!(p.order, ["logic-root", "logic-rational"]);
+    assert_eq!(cortex::plan_from(&p), p, "a plan reads as itself");
+    let save = |g: &mut GameState, plan: &CortexSetup| {
+        r.apply(g, &Action::SaveTalents { slot: None, name: "p".into(), plan: Some(plan.clone()) })
+    };
+    assert!(save(&mut g, &old).is_err(), "not a legal tree");
+    let backward = CortexSetup { order: ["logic-rational", "logic-root"].map(String::from).to_vec(), ..p.clone() };
+    assert!(save(&mut g, &backward).is_err(), "not in an order a load can fill as written");
+    save(&mut g, &p).unwrap();
+    save(&mut g, &CortexSetup::default()).unwrap();
+    assert_eq!(g.career.talents.len(), 1, "389: the same name replaces in place");
+    assert!(g.career.talents[0].setup.is_empty(), "an empty plan saves, as an empty build does");
+    // The action's JSON without a plan is as before (a record's lines unchanged).
+    let a = Action::SaveTalents { slot: None, name: "p".into(), plan: None };
+    assert_eq!(serde_json::to_string(&a).unwrap(), r#"{"type":"save_talents","slot":null,"name":"p"}"#);
 }

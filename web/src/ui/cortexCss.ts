@@ -71,6 +71,8 @@ export const CSS = `
 .cx-btn { background: var(--cx-btn-bg); color: var(--cx-text); border: 1px solid var(--cx-btn-line); border-radius: 3px; padding: 1px 8px; font-size: 12px; cursor: pointer; }
 .cx-btn:hover { border-color: var(--cx-accent); }
 .cx-danger { color: var(--cx-danger); }
+.cx-planner { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.cx-planner input { margin: 0; accent-color: var(--cx-accent); }
 .cx-track { display: inline-block; width: 60px; height: 6px; background: var(--cx-track); border-radius: 3px; vertical-align: middle; overflow: hidden; }
 .cx-fill { display: block; height: 100%; background: var(--cx-accent); }
 /* The Theorem case on the left, the wheel on the right. The vignette darkens toward the edges,
@@ -194,6 +196,11 @@ export const CSS = `
 .cx-part.cx-working .cx-glyph { fill: var(--cx-owned-glyph); opacity: 1; }
 .cx-pip-adding { fill-opacity: 0.35; stroke-dasharray: 2 1.5; }
 .cx-pip.cx-pip-removing { stroke: var(--cx-danger); stroke-dasharray: 2 1.5; }
+.cx-plan-num { pointer-events: none; }
+.cx-plan-num rect { fill: var(--cx-sock); stroke: var(--cx-accent); stroke-width: 1.6; }
+.cx-plan-num text { font-size: 15px; font-weight: 600; text-anchor: middle; fill: var(--cx-strong); font-family: var(--font-mono); }
+.cx-core-num.cx-core-inf { font-size: 44px; font-family: var(--font-body); }
+.cx-core-sub.cx-core-sub-plan { font-size: 7.5px; letter-spacing: 0.8px; }
 .cx-pend-badge { pointer-events: none; }
 .cx-pend-badge circle { fill: var(--cx-sock); stroke-width: 1.8; }
 .cx-pend-badge text { font-size: 12px; font-weight: 600; text-anchor: middle; }

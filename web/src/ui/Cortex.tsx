@@ -21,6 +21,7 @@ import { CSS } from './cortexCss';
 import { BEZEL_IN, BEZEL_OUT, CORONA, CORONA_IN, FIELD, SPAN, TICKS, at, f1, pt, rad } from './cortexDecor';
 import { axiomHelp, tip } from './helpText';
 import { TalentsLibrary } from './TalentsLibrary';
+import { overlay, planEdit, planNumbers, planView, planner } from './cortexPlanner';
 import { Diamond } from './icons';
 
 // ---- the drawing, in SVG units around the core at (0, 0) ----
@@ -193,6 +194,8 @@ const live = {
   activeTheorems: new Set<string>(),
   /** Theorems the engine says can be learned now. */
   canLearn: new Set<string>(),
+  /** (432) Planner mode is on: the tree drawn is the plan (`cortexPlanner.ts`). */
+  planning: false,
   flash: null as string | null,
   /** The run (timeline:run) `flash` was said in: it speaks of that run's retirement, so a
    * later run drops it. */
@@ -259,6 +262,12 @@ function why(n: Node, st: State, tpFree: number, part: number | null): string {
     return `${p.name}${p.ranks > 1 && r > 0 ? ` (${r}/${p.ranks})` : ''}`;
   };
   const pick = live.picks[n.id];
+  // 432: a plan's own lines: nothing in it is owned or bought.
+  if (live.planning && st === 'owned') {
+    if (n.parts && part !== null && part !== pick) return `Click to switch the plan from ${n.parts[pick].name} to this part. Right-click takes the socket out of the plan.`;
+    return n.kind === 'end' ? 'In the plan: it grants an Axiom there. Right-click to remove it.' : 'In the plan. Right-click to remove it.';
+  }
+  if (live.planning && (st === 'buyable' || st === 'partial')) return n.parts ? 'Click a part to add it to the plan.' : 'Click to add it to the plan.';
   switch (st) {
     case 'owned':
       if (n.parts && part !== null && part !== pick) return `Click to switch from ${n.parts[pick].name} to this part, free. Right-click frees the socket.`;
@@ -366,9 +375,14 @@ type Hover = { id: string; part: number | null };
 type Need = 'have' | 'miss';
 
 function Cortex({ s }: { s: Store }) {
-  const cx = s.view.cortex!;
-  layout(cx);
+  // 432: in planner mode the tree drawn is the plan, laid over the real view; `real` stays
+  // the game's (Insight, the points earned, the Talents library).
+  const real = s.view.cortex!;
+  const plan = planner.on ? planView() : null;
+  const cx = plan ? overlay(real, plan) : real;
+  layout(real);
   refresh(cx);
+  live.planning = !!plan;
   // Sectors a hovered Theorem lights, and the node under the pointer: the view's own state,
   // so closing it mid-hover leaves nothing lit.
   const [lit, setLit] = useState<string[]>([]);
@@ -392,7 +406,8 @@ function Cortex({ s }: { s: Store }) {
     live.flash = null;
   }
   const redraw = () => setTick((x) => x + 1);
-  const tpFree = cx.free;
+  // A plan has no point limit: every open talent takes a click.
+  const tpFree = plan ? Infinity : cx.free;
   const nextCost = num(cx.next_cost);
   const axFree = cx.axioms_free;
   const say = (text: string) => {
@@ -403,8 +418,27 @@ function Cortex({ s }: { s: Store }) {
 
   // What the next retirement does to a node now, read from the view the action left (224).
   const pendingAfter = (id: string) => store.view.cortex?.nodes.find((x) => x.id === id)?.pending ?? null;
+  // 432: an edit of the plan: the engine's answer is drawn, or its refusal said. No action
+  // is sent, so nothing in the game changes.
+  const planDo = (edit: Parameters<typeof planEdit>[0], done: () => string) => {
+    const no = planEdit(edit);
+    setRefusal(null);
+    say(no ?? done());
+  };
+  const numberOf = (id: string) => planNumbers(id).at(-1) ?? 0;
   const add = (n: Node, part: number | null) => {
     setRefusal(null);
+    if (plan) {
+      if (n.parts && part === null) return;
+      if (n.parts && owned(n)) {
+        if (live.picks[n.id] === part) return;
+        return planDo({ type: 'add', node: n.id, part }, () => `Switched the plan to ${n.parts![part!].name}`);
+      }
+      const st = stateOf(n);
+      if (st !== 'buyable' && st !== 'partial') return;
+      const nm = n.parts ? n.parts[part!].name : n.name;
+      return planDo({ type: 'add', node: n.id, part: n.parts ? part : null }, () => `Planned ${nm} as talent ${numberOf(n.id)}`);
+    }
     // An owned split socket (or Rhetoric's fan) switches to a dim part in one click, free: it
     // stays owned whichever part is lit, so nothing beyond it is stranded.
     if (n.parts && part !== null && owned(n)) {
@@ -457,19 +491,35 @@ function Cortex({ s }: { s: Store }) {
     }
     setRefusal(null);
     const nm = n.parts ? n.parts[live.picks[n.id]].name : n.name;
+    if (plan) return planDo({ type: 'remove', node: n.id }, () => `Removed ${nm} from the plan: the rest are renumbered`);
     if (!act({ type: 'cortex_remove', node: n.id })) return;
     if (drafting() && pendingAfter(n.id) !== 'removing') return say(`Took back ${nm}: its point is free again`);
     say(pendingAfter(n.id) === 'removing' ? `Removing ${nm} at your next retirement: it works until then` : `Took back the queued ${nm}`);
   };
   const learn = (t: Theorem) => {
     if (!live.canLearn.has(t.id)) return;
+    if (plan) return planDo({ type: 'learn', theorem: t.id }, () => `Planned ${t.name} as talent ${numberOf(t.id)}`);
     if (!act({ type: 'cortex_learn', theorem: t.id })) return;
     const now = store.view.cortex?.theorems.find((x) => x.id === t.id)?.active;
     if (drafting()) return say(`Drafted ${t.name}: committed when you resume`);
     say(now ? `Learned ${t.name}` : `Learning ${t.name} at your next retirement`);
   };
+  // 432: a planned Theorem is taken out by a right-click (planner mode only: the real tree
+  // frees a Theorem by a respec), so it can be placed again later in the order.
+  const unlearn = (t: Theorem) => {
+    if (plan && live.theorems.has(t.id)) planDo({ type: 'unlearn', theorem: t.id }, () => `Removed ${t.name} from the plan`);
+  };
   const respec = () => {
+    if (plan) return planDo({ type: 'clear' }, () => 'Plan cleared: your real talents are unchanged');
     if (act({ type: 'cortex_respec' })) say('Respec queued: every talent point and Axiom comes back at your next retirement, free');
+  };
+  const setPlanning = (on: boolean) => {
+    planner.on = on;
+    setRefusal(null);
+    setHover(null);
+    // Each mode starts on its own hint.
+    live.flash = null;
+    redraw();
   };
   const enter = (id: string, part: number | null) => {
     if (refusal && refusal.id !== id) setRefusal(null);
@@ -550,14 +600,14 @@ function Cortex({ s }: { s: Store }) {
   const freeSectors = cx.sectors.filter((x) => x.axioms_free > 0);
   const freeAxioms = new Map(cx.sectors.map((x) => [x.id, x.axioms_free]));
   return (
-    <div class="cx-root" data-testid="cortex">
+    <div class="cx-root" data-testid="cortex" data-planner={plan ? '1' : '0'}>
       <style>{CSS}</style>
       <div class="cx-bar">
         <span {...tip("Insight is kept across retirements and resets when a timeline ends; the next timeline starts with a share of the Insight record (boosted by its timeline's waves won)")}>
           Insight <b id="cortex-insight">{held(cx.insight)}</b> <span class="cx-dim">×{num(cx.yield_mult).toFixed(3).replace(/\.?0+$/, '')} yield</span>
         </span>
         <span {...tip(cx.bonus_points > 0 ? `Of these, ${cx.bonus_points} from Artificial Cognition, permanent` : undefined)}>
-          Talent points <b id="cortex-tp">{tpFree}</b> <span class="cx-dim">free of {cx.points}</span>
+          Talent points <b id="cortex-tp">{real.free}</b> <span class="cx-dim">free of {cx.points}</span>
         </span>
         {/* Nothing left to take: no "Plan: 0 to take" chip (292). */}
         {cx.auto && cx.auto.waiting > 0 && (
@@ -602,8 +652,21 @@ function Cortex({ s }: { s: Store }) {
           </span>
         </span>
         <span class="cx-actions">
-          <button type="button" id="cortex-respec" class="cx-btn cx-danger" onClick={respec}>
-            Respec
+          {/* 432 (Matt, Dec 20): planner mode, up by Respec. */}
+          <label
+            class="cx-planner"
+            {...tip('Lay out a talent build of any size and save it for later. The tree shows a scratch plan with no point limit; your real talents do not change.')}
+          >
+            <input type="checkbox" id="cortex-planner" data-testid="cortex-planner" checked={!!plan} onChange={(e) => setPlanning((e.target as HTMLInputElement).checked)} /> Planner mode
+          </label>
+          <button
+            type="button"
+            id="cortex-respec"
+            class="cx-btn cx-danger"
+            {...tip(plan ? 'Empty the plan. Your real talents do not change.' : undefined)}
+            onClick={respec}
+          >
+            {plan ? 'Clear plan' : 'Respec'}
           </button>
         </span>
       </div>
@@ -745,11 +808,12 @@ function Cortex({ s }: { s: Store }) {
               <circle class="cx-core-halo" r={CORE_R + 34} />
               <circle class="cx-core-ring" r={CORE_R + 4} />
               <circle class="cx-core-orb" r={CORE_R - 6} />
-              <text class="cx-core-num" y="10" id="cortex-core-tp">
-                {tpFree}
+              {/* 432: a plan has no point limit: "∞", and under it the points the plan uses. */}
+              <text class={`cx-core-num${plan ? ' cx-core-inf' : ''}`} y={plan ? 12 : 10} id="cortex-core-tp">
+                {plan ? '∞' : tpFree}
               </text>
-              <text class="cx-core-sub" y="30">
-                {tpFree === 1 ? 'FREE POINT' : 'FREE POINTS'}
+              <text class={`cx-core-sub${plan ? ' cx-core-sub-plan' : ''}`} y="30" id="cortex-core-sub">
+                {plan ? `${plan.points} ${plan.points === 1 ? 'POINT' : 'POINTS'} USED` : tpFree === 1 ? 'FREE POINT' : 'FREE POINTS'}
               </text>
               {/* "◆ N" laid out as the mono text was (each character 0.6em, 7.2 px), the
                   diamond drawn: Plex lacks ◆, and the browser's font search for it is slow. */}
@@ -782,11 +846,28 @@ function Cortex({ s }: { s: Store }) {
             {hn && <Tip n={hn} part={hover!.part} st={stateOf(hn)} tpFree={tpFree} refusal={refusal?.id === hn.id ? refusal.text : null} />}
           </div>
           <p class="cx-flash" id="cortex-flash">
-            {live.flash ?? panelText('cortex.help')}
+            {live.flash ?? panelText(plan ? 'cortex.help_planner' : 'cortex.help')}
           </p>
         </div>
         <aside class="cx-side">
-          <TalentsLibrary cx={cx} nameMax={s.view.loadout_name_max} say={say} />
+          <TalentsLibrary
+            cx={real}
+            nameMax={s.view.loadout_name_max}
+            say={say}
+            plan={
+              plan && {
+                setup: planner.setup,
+                // Load in planner mode: the saved setup into the plan, to edit; no action.
+                // `size`: the setup's entries as the engine counts them; fewer in the plan
+                // means the plan's tree could not take some (432: Earth Tech's Axioms).
+                load: (name, setup, size) =>
+                  planDo({ type: 'load', setup }, () => {
+                    const left = size - (planner.view?.talents ?? size);
+                    return `Loaded ${name} into the plan${left > 0 ? `, without ${left} of its talents that a plan cannot take` : ''}: your real talents are unchanged`;
+                  }),
+              }
+            }
+          />
           {/* Available Axioms (Matt, Dec 19; 408): only while one is free, each branch with a
               free Axiom as "◆ Logic ×2" in its color, with its 404 hover. */}
           {freeSectors.length > 0 && (
@@ -834,7 +915,17 @@ function Cortex({ s }: { s: Store }) {
                     data-learned={have ? '1' : '0'}
                     data-active={works ? '1' : '0'}
                     data-draft={live.draft.has(t.id) ? '1' : '0'}
+                    data-plan-number={plan ? (planNumbers(t.id)[0] ?? '') : undefined}
                     aria-disabled={!can}
+                    // Planner mode only: elsewhere a plaque keeps the browser's own menu.
+                    onContextMenu={
+                      plan
+                        ? (e) => {
+                            e.preventDefault();
+                            unlearn(t);
+                          }
+                        : undefined
+                    }
                     onMouseEnter={light(t.branches)}
                     onMouseLeave={light([])}
                     onFocus={light(t.branches)}
@@ -856,7 +947,12 @@ function Cortex({ s }: { s: Store }) {
                     <span class="cx-plaque-name">{(t.name)}</span>
                     <span class="cx-plaque-text">{t.text}</span>
                     <span class="cx-plaque-cost">
-                      {have && !works ? (
+                      {plan && have ? (
+                        // 432: its number in the plan's order; a right-click takes it out.
+                        <>
+                          Talent <b class="cx-plan-n">{planNumbers(t.id)[0]}</b> in the plan
+                        </>
+                      ) : have && !works ? (
                         'Learned: works at your next retirement'
                       ) : have ? (
                         'Learned'
@@ -871,7 +967,7 @@ function Cortex({ s }: { s: Store }) {
                             </span>
                           ))}
                           {/* 408: no "N Axioms, one of each branch" line: the studs above show which are free. */}
-                          {can && <span class="cx-dim"> learn</span>}
+                          {can && <span class="cx-dim"> {plan ? 'plan' : 'learn'}</span>}
                         </>
                       )}
                     </span>
@@ -924,6 +1020,8 @@ function Socket({
   const activePick = live.activePicks[n.id];
   const activeRank = live.activeRanks[n.id] ?? 0;
   const dr = drawRank(n.id);
+  const planNums = live.planning ? planNumbers(n.id) : [];
+  const planW = Math.max(22, 9.5 * planNums.join(',').length + 9);
   const drawSt: State = pend === 'removing' && st !== 'owned' ? (dr >= n.ranks ? 'owned' : 'partial') : st;
   const ctx = (e: MouseEvent) => {
     e.preventDefault();
@@ -1060,6 +1158,13 @@ function Socket({
       {n.kind === 'end' && drawSt === 'owned' && (
         <g class="cx-axiom-badge" transform={`translate(${f1(r * 0.75)} ${f1(-r * 0.75)})`}>
           <path d="M 0 -6 L 6 0 L 0 6 L -6 0 Z" />
+        </g>
+      )}
+      {/* 432: its number in the plan's order (one a rank), a plain number. */}
+      {planNums.length > 0 && (
+        <g class="cx-plan-num" data-plan-number={planNums.join(',')} transform={`translate(${f1(r * 0.85)} ${f1(r * 0.85)})`}>
+          <rect x={-planW / 2} y="-11" width={planW} height="22" rx="11" />
+          <text y="5.5">{planNums.join(',')}</text>
         </g>
       )}
       {/* What the next retirement does here: − removing, + adding, ⇄ switching (224). */}

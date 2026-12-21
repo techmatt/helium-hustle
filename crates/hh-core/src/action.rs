@@ -185,10 +185,13 @@ pub enum Action {
     CortexDraft,
     /// (360) Saves the Cortex setup into the Talents library: a new setup (`slot` null) or
     /// over setup `slot`, named `name` (389: `slot` null over the first setup already of
-    /// that name, if any).
+    /// that name, if any). (432) With `plan`, the planner's plan is what is saved (a legal
+    /// tree of any size, checked: `cortex::save_setup`); the build is neither read nor changed.
     SaveTalents {
         slot: Option<u32>,
         name: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        plan: Option<crate::state::CortexSetup>,
     },
     /// Switches to a saved talent setup (a free respec into it).
     LoadTalents {

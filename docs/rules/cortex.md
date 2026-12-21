@@ -116,6 +116,18 @@ its first entry the build can take is taken, entries skipped earlier tried again
 the list, a hand removal drops its entry, a respec empties it and ends auto-spending; the list
 ends with the timeline.
 
+**Planner** (432; the view: [../ui/cortex.md](../ui/cortex.md)). A plan is a setup the client
+holds, in no game state. `cortex::plan_edit` (wasm `cortex_plan`) applies one edit (add,
+remove, learn, unlearn, load a saved setup, clear) by the rules above with the point limit
+lifted and only the plan's own Axioms (no Earth Tech's), and `view::cortex::plan` gives its
+view: each node's state and its ranks' numbers in the order. A plan is always a legal tree
+whose every entry can be taken once those before it are (`cortex::plan_from`; a removal
+settles the order again), so a load with fewer points takes its nodes in its order. A Theorem
+costs no point: `fill` learns one as soon as its Axioms are free (Earth Tech's count in a
+game), even ahead of earlier nodes the points don't reach yet.
+`save_talents` with a `plan` saves it, the build neither read nor changed; one that is not
+such a tree is refused.
+
 **What carries.** A retirement keeps all Insight (`career::new_run` carries the stock) and
 applies the queued build (above). A fall wipes Insight, the setup and the build with the career; the history
 entry records the timeline's Insight (`TimelineEnd.insight`), and the next timeline's first
@@ -131,7 +143,7 @@ Insight record, [timeline-records.md](timeline-records.md)).
 | `cortex_learn {theorem}` | learned; too few free Axioms |
 | `cortex_respec` | not unlocked |
 | `cortex_draft` (opens a draft; nothing if one is open: *Draft*) | not unlocked |
-| `save_talents {slot, name}` (`slot` null: a new setup) | not unlocked; no such setup; a blank or overlong name |
+| `save_talents {slot, name, plan?}` (`slot` null: a new setup; `plan`: the planner's, saved in place of the build) | not unlocked; no such setup; a blank or overlong name; a `plan` that is not a legal tree in its order |
 | `load_talents {setup}` | not unlocked; no such setup |
 | `rename_talents {setup, name}` / `delete_talents {setup}` | no such setup; a blank or overlong name (deleting moves later setups up) |
 | `import_talents {talents}` (all replaced: the web copy) | a blank or overlong name |

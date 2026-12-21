@@ -199,7 +199,7 @@ impl Rules {
             Action::CortexLearn { theorem } => cortex::learn(self, &mut h, theorem),
             Action::CortexRespec => cortex::respec(&mut h),
             Action::CortexDraft => cortex::open_draft(&mut h),
-            Action::SaveTalents { slot, name } => cortex::save_setup(self, &mut h, *slot, name),
+            Action::SaveTalents { slot, name, plan } => cortex::save_setup(self, &mut h, *slot, name, plan.as_ref()),
             Action::LoadTalents { setup } => cortex::load_setup(self, &mut h, *setup),
             Action::RenameTalents { setup, name } => cortex::rename_setup(self, &mut h, *setup, name),
             Action::DeleteTalents { setup } => cortex::delete_setup(&mut h, *setup),
