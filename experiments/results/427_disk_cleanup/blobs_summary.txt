@@ -1,0 +1,34 @@
+{'head': '182.7 MB', 'history-only': '8.7 MB'} 15405 blobs
+by top folder (packed, MB):
+  head          experiments/results                             165.1
+  head          web/src                                          11.7
+  head          docs/art                                          4.4
+  history-only  web/src                                           3.5
+  history-only  web/public                                        1.4
+  history-only  crates/hh-core                                    0.7
+  history-only  crates/hh-sim                                     0.7
+  history-only  reference/screenshots                             0.6
+  head          crates/hh-core                                    0.5
+  history-only  docs/rules                                        0.3
+largest history-only blobs (packed MB, path, adding commit):
+   0.35  reference/screenshots/HHustle.png  <- a0fac371 2026-11-14 helium-hustle/001_contract: Contract, README and r
+   0.34  web/src/assets/scenes/s2_2.webp  <- a189077d 2026-12-02 helium-hustle/215_quinn_scenes_wiring: 215: Dr. Qu
+   0.25  web/src/assets/scenes/a1_end1.webp  <- d442ea29 2026-11-29 helium-hustle/172_act_scenes_prototype: 172: act s
+   0.24  reference/screenshots/MagicalResearchB.png  <- a0fac371 2026-11-14 helium-hustle/001_contract: Contract, README and r
+   0.23  web/src/assets/scenes/a2_end2.webp  <- 5b96ba81 2026-12-06 helium-hustle/275_wire_new_buildings_art: 275: wir
+   0.23  web/src/assets/scenes/a1_end3.webp  <- d442ea29 2026-11-29 helium-hustle/172_act_scenes_prototype: 172: act s
+   0.22  web/src/assets/scenes/a1_2.webp  <- d442ea29 2026-11-29 helium-hustle/172_act_scenes_prototype: 172: act s
+   0.20  web/src/assets/scenes/s2_3.webp  <- a189077d 2026-12-02 helium-hustle/215_quinn_scenes_wiring: 215: Dr. Qu
+   0.19  web/src/assets/scenes/a2_card.webp  <- d442ea29 2026-11-29 helium-hustle/172_act_scenes_prototype: 172: act s
+   0.18  web/src/assets/scenes/a1_end2.webp  <- d442ea29 2026-11-29 helium-hustle/172_act_scenes_prototype: 172: act s
+   0.17  web/src/assets/scenes/a1_end4.webp  <- d442ea29 2026-11-29 helium-hustle/172_act_scenes_prototype: 172: act s
+   0.17  web/src/assets/scenes/a1_end1.webp  <- d442ea29 2026-11-29 helium-hustle/172_act_scenes_prototype: 172: act s
+largest blobs at HEAD (packed MB, path, adding commit):
+   6.24  experiments/results/029_energy_priority_breakdown/qa/contact-11-1280-light.png  <- 7b09d784 2026-11-16 helium-hustle/029_energy_priority_breakdown: 029: 
+   2.52  docs/art/deep_space_telescope.png  <- 5756d7fb 2026-11-30 helium-hustle/177_telescope_capstone_costs: 177: T
+   2.07  experiments/results/215_quinn_scenes_wiring/shots/replay_quinn_forum_short_1.png  <- a189077d 2026-12-02 helium-hustle/215_quinn_scenes_wiring: 215: Dr. Qu
+   1.89  docs/art/maeve_quinn_young.png  <- da9de924 2026-12-02 helium-hustle/213_cheats_cleanup_battle_frame: 213
+   1.86  experiments/results/215_quinn_scenes_wiring/shots/replay_quinn_forum_1.png  <- a189077d 2026-12-02 helium-hustle/215_quinn_scenes_wiring: 215: Dr. Qu
+   1.77  experiments/results/215_quinn_scenes_wiring/shots/replay_quinn_first_fall_3.png  <- a189077d 2026-12-02 helium-hustle/215_quinn_scenes_wiring: 215: Dr. Qu
+   1.52  experiments/results/173_act_banners_set_quest_scene_fixes/shots/173_newgame_a1_3.png  <- b88074df 2026-11-29 helium-hustle/173_act_banners_set_quest_scene_fixe
+   1.44  experiments/results/173_act_banners_set_quest_scene_fixes/shots/173_act2band_a1_end1.png  <- b88074df 2026-11-29 helium-hustle/173_act_banners_set_quest_scene_fixe

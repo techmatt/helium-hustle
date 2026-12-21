@@ -1,0 +1,29 @@
+610 images, 162.5 MB
+named by file name in a tracked text file: 246, 81.5 MB
+named nowhere: 364, 81.0 MB
+named nowhere, by item (MB):
+     5.4  224_earth_tech_real
+     4.3  220_earth_tech_mock_r2
+     3.7  223_cortex_real
+     3.6  179_timeline_and_earth_tech_views
+     2.9  172_act_scenes_prototype
+     2.7  080_ship_act1_quest_pictures
+     2.6  239_fewer_stronger_ships
+     2.6  232_battle_waves
+     2.4  124_parked_batch_cards_nav_project_popups
+     2.3  027_art_in_game
+     2.2  029_energy_priority_breakdown
+     2.1  078_ship_story_headers_title_and_picture_slots
+     2.1  112_right_panel_events_and_popups
+     2.1  181_timeline_view_pass_2
+     2.0  208_space_battle_mock
+     2.0  215_quinn_scenes_wiring
+     2.0  077_story_title_art_r2
+     1.6  209_space_battle_fleet_and_core
+     1.6  075_story_view_and_achievements_tile
+     1.5  174_five_acts_and_act1_prose_export
+     1.5  225_scouts_and_intel
+     1.4  173_act_banners_set_quest_scene_fixes
+     1.4  227_bug_hunt
+     1.4  176_act2_card_round_and_story_bands
+     1.3  108_mechanics_style_and_story_cards
