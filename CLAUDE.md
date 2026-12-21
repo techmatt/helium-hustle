@@ -146,3 +146,4 @@ Warnings are surfaced and never gate: a balance warning is reported, not chased.
 report, every item runs `python scripts/warning_checks.py` and lists each line it prints in
 the header's `warnings:` line, led by its kind (the kinds, flags and what is not checked yet:
 the script's docstring). One **docs** check is by hand: a rules change that bumped nothing.
+An `effects:` line is fixed or excepted in the item that adds it: [docs/effect-audit.md](docs/effect-audit.md).

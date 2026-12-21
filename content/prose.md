@@ -2021,9 +2021,9 @@ Industry
 
 Shipyard output +2%
 
-### `earth_tech_tracks:industry.description` d26446e8
+### `earth_tech_tracks:industry.description` 97dfd2ae
 
-Earth's scientists work on factories and mines. This track's upgrades cover output, storage, energy and the warship yards.
+Earth's scientists work on factories and mines. This track's upgrades cover output, energy and the warship yards.
 
 ### `earth_tech_tracks:space.name` d527f8c5
 
@@ -2689,9 +2689,9 @@ Credits +2 a day
 
 +20% sale prices
 
-### `cortex_effects:rhetoric-ranks#0.text` 20a784b6
+### `cortex_effects:rhetoric-ranks#0.text` ffa2bff2
 
-2 Credits a day per ideology rank
+2 Credits a day per positive ideology rank
 
 ### `cortex_effects:rhetoric-ranks#1.text` 0f2ed50a
 
@@ -3045,9 +3045,9 @@ This faction gives you nothing yet.
 
 Show every effect
 
-### `panels:ideologies.effect_insight.text` 9515d5cb
+### `panels:ideologies.effect_insight.text` 90ffca31
 
-You gain {m} Insight.
+Introspect makes {m} Insight.
 
 ### `panels:ideologies.effect_active.text` 4b8cfa1a
 
@@ -3105,9 +3105,9 @@ Each retirement puts you back online {years} later, but the swarm still arrives 
 
 No record improved this timeline: what passes down is as it was.
 
-### `panels:timeline.fall_passes_back.text` 6f342c3c
+### `panels:timeline.fall_passes_back.text` 548826b7
 
-Achievements, saved programs and loadouts, the story so far and the timeline records pass back with you. So does kept research. Everything else, the calendar, the rest of research and Earth Tech, ideology, adversaries and global projects included, starts again.
+Achievements, saved programs and loadouts, saved talent setups, forever projects, the story so far and the timeline records pass back with you. So does kept research. Everything else, the calendar, the rest of research and Earth Tech, ideology, adversaries and global projects included, starts again.
 
 ### `panels:vault.intro.text` f0c13f72
 

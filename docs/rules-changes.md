@@ -37,6 +37,10 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   scripts/set_pins.py` copies them in (it prints each games file's time and warns on one older
   than the rest: the ladder's and hands-off files are written only by the slow lane). A red hands-off loadout test needs a new loadout, not a
   patch (a search: `experiments/results/113_handsoff_loadout_research/`): `hh-sim trace --agents handsoff --at T` shows the wall; report it.
+  The tier-order test (`agents::tiers::casual_trails_medium_trails_skilled`: one seed, three
+  retirements) is a check, not a pin: `set_pins.py` does not move it, and a small economy
+  change can flip it (428's Depot stores did). `hh-sim trace --player medium --seed 1
+  --retirements 3 --max-ticks 8000` shows each run's projects; report it.
 - **The sim players need nothing regenerated** (Matt, 2026-12-03; 221): casual, medium and
   skilled are the generalist, plain heuristics with no stored strategy. The full lane
   rebuilds stale debug checkpoints into the tree (another revision, config, spec or player

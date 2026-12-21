@@ -127,14 +127,14 @@ pub fn building_relief_of(r: &Rules, g: &GameState, b: &Building) -> Fx {
     per.mul_int(n) * axis_mod(r, g, b)
 }
 
-/// The stacked growth-rate multiplier: completed projects (AI Consciousness Act), the
+/// The stacked growth-rate multiplier: completed projects' `base_rate_mult` (none since 283), the
 /// `boredom_growth_mult` modifier (the Cortex's talents, the Serenity + Logic theorem) and the
 /// career's boredom resistance; the debug boost's `boredom` factor when set.
 pub fn multiplier(r: &Rules, g: &GameState) -> Fx {
     let mut m = Fx::ONE;
     for (reward, n) in super::projects::live_rewards_counted(g) {
-        if let ProjectReward::BoredomModifiers { base_rate_mult, .. } = reward {
-            m = m * super::projects::stacked(*base_rate_mult, n);
+        if let ProjectReward::BoredomModifiers { base_rate_mult: Some(growth), .. } = reward {
+            m = m * super::projects::stacked(*growth, n);
         }
     }
     m = m * crate::modifiers::modifier(r, g, "boredom_growth_mult");

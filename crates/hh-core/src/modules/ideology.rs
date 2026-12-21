@@ -23,7 +23,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("max_rank", K::Int, Some(("1", "1000")), "highest rank either way"),
             param("fund_push", K::Fx, Some(("0", "1000")), "score a Fund command adds to its axis"),
             param("fund_cross_penalty", K::Fx, Some(("0", "10")), "fraction of the push taken from each other axis"),
-            param("rank_multiplier", K::Fx, Some(("1", "10")), "an axis's modifier m is this to the power of its rank: tagged buildings cost ÷m, its boredom tool works ×m"),
+            param("rank_multiplier", K::Fx, Some(("1", "10")), "an axis's modifier m is this to the power of its rank: tagged buildings and research cost ÷m, its boredom tool works ×m"),
             param("milestone_ranks", K::IntList, Some(("1", "1000")), "each axis's milestone ranks, ascending: the Ideologies card's slots (a project opens at the first, a passive holds at `passive_rank`)"),
             param("passive_rank", K::Int, Some(("1", "1000")), "the milestone rank whose passive is on while the axis's current rank is at least it"),
             param("passive_nationalist", K::FxMap, Some(("0", "100")), "Nationalist's milestone passive: modifier keys and their factors"),
@@ -214,7 +214,7 @@ pub fn rank(r: &Rules, g: &GameState, axis: &str) -> i64 {
 
 /// The axis's one modifier, `m = rank_multiplier ^ rank` (below 1 for a
 /// negative rank, never zero). It does two things only: the axis's tagged
-/// buildings cost ÷m, and its boredom tool works ×m (docs/rules/ideology.md).
+/// buildings and research cost ÷m, and its boredom tool works ×m (docs/rules/ideology.md).
 pub fn modifier(r: &Rules, g: &GameState, axis: &str) -> Fx {
     modifier_at(r, rank(r, g, axis))
 }

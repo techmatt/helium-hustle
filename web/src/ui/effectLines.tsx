@@ -78,7 +78,7 @@ export function EffectGroups({
         // 334: a project's card reads each group as the engine's sentence, led by its first icon.
         sentences && g.sentence ? (
           // A merged group's sentences mixing a gain and a cost (AI Consciousness Act's
-          // Introspect: less boredom, more Circuit Boards) take neither tone (341).
+          // Introspect: boredom relieved, more Circuit Boards) take neither tone (341).
           <div class={`effect-group effect-sentence ${sentenceTone(g)}`} key={`${g.target}|${g.when ?? ''}`} data-effect-target={g.target} data-effect-sentence={g.sentence}>
             {g.items.find((i) => i.icon)?.icon && <ResChip v={v} id={g.items.find((i) => i.icon)!.icon!} />} {g.sentence}
           </div>

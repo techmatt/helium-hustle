@@ -145,9 +145,9 @@ bar, Recent Activity, Stats, Retirement, the run summary) is the calendar's inst
 `content/resources.json`: each resource's `cap` (null for none). `content/buildings.json`:
 `category`, `ideology`, `requires`, `land`, `cost`, `cost_scaling`, `max_count`, `min_count` (the sell floor), `produces`,
 `upkeep`, `effects` (`grant`, `store`, `store_as` resolved at load, buildings.md; `speculator_decay` for demand.md) and
-`output_modifiers`, and a `description` no rule reads: empty (the card shows no line) unless
-the building has a mechanic its stat lines don't show (now the Arbitrage Engine and the
-Microwave Receiver). A run opens with only the Solar Panel and Data Center buildable: the
+`output_modifiers`, and a `description` no rule reads: empty (the card shows no line) except
+for flavor no stat or effect line carries (now only the Mass Driver's;
+docs/rulings/ui-cards.md, *Building lines*). A run opens with only the Solar Panel and Data Center buildable: the
 Regolith Excavator, Smelter, Launch Pad and Storage Depot require research Basic Blueprints,
 and the Battery, Refinery, Fabricator and Research Lab Advanced Blueprints ([research.md](research.md);
 quest 1.3 First Shipment needs the first, and its completion shows the second). The Recreation

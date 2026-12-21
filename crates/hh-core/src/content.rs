@@ -993,9 +993,12 @@ pub enum ProjectReward {
     StartingResearch {
         research: Vec<String>,
     },
-    /// Multiplies the boredom growth rate; replaces commands' flat boredom.
+    /// Replaces commands' flat boredom (283: the AI Consciousness Act's Introspect, a
+    /// relief); with `base_rate_mult`, also multiplies the boredom growth rate (absent: no
+    /// change; no shipped project has one since 283).
     BoredomModifiers {
-        base_rate_mult: Fx,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        base_rate_mult: Option<Fx>,
         command_boredom: Amounts,
     },
     /// Research bought in an earlier run costs this much of its price: only

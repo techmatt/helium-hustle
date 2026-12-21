@@ -359,6 +359,8 @@ const DISPLAY_NAMES: &[(&str, &str)] = &[
     ("dream_he3_mult", "Dream's Helium-3 cost"),
     ("earth_tech_gain_mult", "Every Earth Tech gain"),
     ("earth_production_mult", "Shipyard output"),
+    // Research Labs' alone (the one building listing it), not every source of Science.
+    ("science_output_mult", "Research Lab Science"),
 ];
 
 /// A modifier key's display name from [`DISPLAY_NAMES`], if it has one.

@@ -35,7 +35,8 @@ Cloud Compute's and Run Simulations' pay ×2), Broadcast Tower (every market's d
 up a day), The Fusion Accord (Helium-3 demand ×1.5 at launch), Lunar Land Grant (land ×1.25),
 Philanthropy Foundation (Fund ×0.5), the career projects Bootstrap and "100 starting science", the Fringe
 Institute, AEGIS and the Swarm Jammer. Research ([research.md](research.md)): Grid
-Recalibration (800 science: power plants ×1.15, each new one 2,000 credits more, flat), Ice Extractors
+Recalibration (800 science: power plants ×1.15, each new one 2,000 credits more, flat), Rich Fuel
+Mix (1,500 science, opened with Electrochemistry's Fuel Cell Array part: Fuel Cell Arrays ×1.5, 386), Ice Extractors
 +25% (`ice_extractor_output_mult` ×1.25), Momentum Tether (`launch_fuel_mult` ×0.5: pad
 launches burn half the propellant), Rapid Cycling (`shipment_credit_mult` ×1.2), Dream +50%
 (`dream_relief_mult` ×1.5 and `dream_he3_mult` ×2).

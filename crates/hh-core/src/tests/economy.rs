@@ -295,7 +295,7 @@ fn caps_bind_at_the_end_of_the_day_and_overflow_is_counted() {
     let v = r.view(&g);
     let cap = |id: &str| v.resources.iter().find(|x| x.id == id).unwrap().cap;
     assert_eq!(cap("energy"), Some(f("150")));
-    assert_eq!(cap("titanium"), Some(f("50")));
+    assert_eq!(cap("titanium"), Some(f("60")));
     assert_eq!(cap("credits"), None);
 }
 

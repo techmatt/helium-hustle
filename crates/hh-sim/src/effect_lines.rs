@@ -12,18 +12,22 @@ use std::fmt::Write as _;
 use hh_core::content::content;
 use hh_core::view::effects::{self, EffectGroup, Form};
 
-fn line(g: &EffectGroup) -> String {
+/// A number with its trailing zeros dropped ("1.25", "3").
+pub(crate) fn num(x: hh_core::fx::Fx) -> String {
+    let s = x.to_string();
+    if s.contains('.') {
+        s.trim_end_matches('0').trim_end_matches('.').to_string()
+    } else {
+        s
+    }
+}
+
+/// A group as its card prints it: the engine's sentence, else "Target: items".
+pub(crate) fn line(g: &EffectGroup) -> String {
     if let Some(s) = &g.sentence {
         return s.clone();
     }
-    let t = |x: hh_core::fx::Fx| {
-        let s = x.to_string();
-        if s.contains('.') {
-            s.trim_end_matches('0').trim_end_matches('.').to_string()
-        } else {
-            s
-        }
-    };
+    let t = num;
     let items: Vec<String> = g
         .items
         .iter()

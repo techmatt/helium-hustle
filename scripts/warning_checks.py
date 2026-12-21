@@ -1,18 +1,18 @@
 """Warning checks (CLAUDE.md, *Warning checks*). Prints one `<kind>: <text>` line per
 tripped check and `no warnings` when clean; always exits 0 (warnings never gate).
 
-    python scripts/warning_checks.py            the static checks, and parity and balance when
-                                                the branch touched what they measure
+    python scripts/warning_checks.py            the static checks, and parity, effects and balance
+                                                when the branch touched what they measure
     python scripts/warning_checks.py --all      every check, whatever was touched
-    python scripts/warning_checks.py --no-parity --no-balance  static checks only (no builds)
+    python scripts/warning_checks.py --no-parity --no-balance --no-effects  static checks only (no builds)
     python scripts/warning_checks.py --help     this text; an unknown argument prints it too
 
 Its output can run past a terminal tail (a balance line per missed target): write it to
 a file (`> out/<item>/warnings.txt`) and read that. After a Rust change it rebuilds the
 test lanes' hh-sim (no release build since 320; seconds after `cargo test-fast`) and the
 wasm before parity and balance: a cold wasm build takes minutes. Once built, the balance
-check takes ~20 s on the lanes' build (320, idle box); `--no-parity --no-balance` builds and
-plays nothing.
+check takes ~20 s on the lanes' build (320, idle box); `--no-parity --no-balance --no-effects`
+builds and plays nothing.
 
 Checks:
 - parity: the golden game's fingerprint natively (`hh-sim golden`) and in wasm
@@ -40,6 +40,10 @@ Checks:
 - balance: each target the judge misses (`hh-sim balance` on experiments/balance.json,
   the judge's one home; its bands and thresholds are configs/sim/milestones.json's,
   described in docs/principles.md).
+- effects: each unexcepted flag of the effect audit (`scripts/effect_audit.py`, on `hh-sim
+  effect-rows`; docs/effect-audit.md): an effect that changes nothing, a multiplier on zero,
+  shown text against its effect, a key or effect kind nothing reads or writes. An item that
+  adds a flagged effect fixes it or lists it in scripts/effect_audit.json, with why.
 - qa: the last `npm run qa` in this tree (`out/qa/report.json`, if any) had a pass that
   never reached the ending (its `ended` false): qa stalled unnoticed from 071 to 082.
 - human (off unless `--human`): the human floor (Matt, 147): the skilled player behind a
@@ -508,6 +512,8 @@ def check_qa():
 # none of them would read main's numbers, at the cost of an hh-sim and a wasm build.
 PARITY_PATHS = ("crates/hh-core/", "crates/hh-wasm/", "content/", "scenarios/", "configs/baseline.json", "configs/battle.json",
                 "scripts/wasm-smoke.mjs", "web/scripts/build-wasm.mjs", "Cargo.")
+EFFECT_PATHS = ("crates/hh-core/", "crates/hh-sim/src/effect_", "crates/hh-sim/src/gates.rs", "content/",
+                "configs/baseline.json", "configs/battle.json", "scripts/effect_audit")
 BALANCE_PATHS = ("crates/hh-core/", "crates/hh-sim/", "content/", "scenarios/", "configs/",
                  "experiments/balance.json", "Cargo.")
 
@@ -534,7 +540,22 @@ def wanted(flag, paths, changed):
     return any(p.startswith(paths) for p in changed)
 
 
-FLAGS = ("--all", "--no-parity", "--no-balance", "--human")
+FLAGS = ("--all", "--no-parity", "--no-balance", "--no-effects", "--human")
+
+
+def check_effects():
+    """The effect audit's unexcepted flags (docs/effect-audit.md), on the test lanes' hh-sim."""
+    import effect_audit
+    exe = sim_exe("effects")
+    if exe is None:
+        return
+    try:
+        shown, _ = effect_audit.flags(effect_audit.read_rows(exe=exe))
+    except Exception as e:  # the checks after this one still run
+        warn("effects", f"the effect audit failed: {type(e).__name__}: {e}")
+        return
+    for kind, source, text in shown:
+        warn("effects", f"{kind}: {source}: {text}")
 
 
 def check_fmt():
@@ -584,6 +605,8 @@ def main():
         changed = touched()
         if wanted("--no-parity", PARITY_PATHS, changed):
             check_parity()
+        if wanted("--no-effects", EFFECT_PATHS, changed):
+            check_effects()
         if wanted("--no-balance", BALANCE_PATHS, changed):
             check_balance()
         if "--human" in args:

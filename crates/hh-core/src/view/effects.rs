@@ -114,7 +114,7 @@ fn pct(f: Fx) -> String {
 }
 
 /// Names in a sentence: "A", "A and B", "A, B and C".
-fn listed(names: &[String]) -> String {
+pub(super) fn listed(names: &[String]) -> String {
     match names {
         [] => String::new(),
         [one] => one.clone(),
@@ -134,10 +134,14 @@ fn modifier_sentence(key: &str, f: Fx) -> Option<String> {
         "cloud_compute_credit_mult" => format!("{} pays {p} {more} credits.", cmd("cloud_compute")),
         "run_simulations_credit_mult" => format!("{} pays {p} {more} credits.", cmd("run_simulations")),
         "fund_cost_mult" => format!("Fund commands cost {p} {more}."),
-        "insight_yield_mult" => format!("You make {p} {more} Insight."),
+        // 428: Introspect's alone (`cortex::YIELD_KEY` scales a command's own Insight; a talent's
+        // extra Insight is added after it).
+        "insight_yield_mult" => format!("{} makes {p} {more} Insight.", cmd("introspect")),
         "land_cost_mult" => format!("Land costs {p} {more}."),
-        "land_gain_mult" => format!("Buying land gives {p} {more} land."),
-        "promote_effectiveness_mult" => format!("Promote commands lift demand {p} {more}."),
+        // Every land gain (`economy::land_gain`): a purchase's and a run's starting land.
+        "land_gain_mult" => format!("You gain {p} {more} land from each purchase and at each run's start."),
+        // What each Promote adds (`demand::promote`); how far it may lift is `promote_lift_mult`.
+        "promote_effectiveness_mult" => format!("Each Promote adds {p} {more} demand."),
         "speculator_burst_interval_mult" => {
             format!("Speculators wait {p} {} between bursts.", if up { "longer" } else { "less" })
         }
@@ -258,7 +262,7 @@ const KEYS: &[KeyLine] = &[
     k("fabricator_output_mult", Output, None, "", true),
     k("power_plant_output_mult", Output, None, "", true),
     k("building_upkeep_mult", Plain("Every building"), None, "Upkeep", false),
-    k("promote_effectiveness_mult", Plain("Promote commands"), None, "Demand lift", true),
+    k("promote_effectiveness_mult", Plain("Promote commands"), None, "Demand a Promote adds", true),
     k("speculator_burst_interval_mult", Plain("Speculators"), None, "Days between bursts", true),
     k("promote_weakening_mult", Plain("Promote commands"), None, "Weakening by speculators", false),
     k("land_cost_mult", Plain("Land"), Some("land"), "Land price", false),
@@ -272,7 +276,7 @@ const KEYS: &[KeyLine] = &[
     k("science_output_mult", Output, None, "", true),
     k("nationalist_growth_mult", Command("fund_nationalist"), None, "Nationalist gain", true),
     k("ideology_half_life_mult", Plain("Retirement"), None, "Ideology half-life", true),
-    k("insight_yield_mult", Plain("Insight"), Some("insight"), "Insight made", true),
+    k("insight_yield_mult", Command("introspect"), Some("insight"), "Insight made", true),
     k("credit_income_mult", Plain("Income"), Some("credits"), "Every credit earned", true),
     k("earth_production_mult", Plain("Shipyards"), None, "Shipyard output", true),
     k("warship_strength_mult", Plain("Warships"), None, "Hull and fire", true),
@@ -304,9 +308,15 @@ const KEYS: &[KeyLine] = &[
     k("project_titanium_mult", Plain("Projects"), Some("titanium"), "Titanium contributions", true),
     k("project_science_mult", Plain("Projects"), Some("science"), "Science contributions", true),
     k("research_cost_mult", Plain("Research"), Some("science"), "Cost", false),
-    k("research_repeat_cost_mult", Plain("Research"), Some("science"), "Cost of research bought before", false),
+    k(
+        "research_repeat_cost_mult",
+        Plain("Research"),
+        Some("science"),
+        "Cost of research bought in an earlier timeline",
+        false,
+    ),
     k("ideology_gap_decay_mult", Plain("Retirement"), None, "Ideology fade", false),
-    k("promote_lift_mult", Plain("Promote commands"), None, "Lift", true),
+    k("promote_lift_mult", Plain("Promote commands"), None, "Lift limit", true),
     k("earth_concern_growth_mult", Plain("Alert level"), None, "Growth", true),
     k("gap_concern_growth_mult", Plain("Retirement"), None, "Alert level growth", true),
     k("intel_growth_mult", Plain("Swarm"), None, "Intel growth", false),
@@ -339,7 +349,7 @@ const TALENT_KEYS: &[KeyLine] = &[
     k("processors_add", Plain("Processors"), Some("processors"), "Processors", true),
     k("science_per_day", Plain("Income"), Some("science"), "Science a day", true),
     k("credits_per_day", Plain("Income"), Some("credits"), "Credits a day", true),
-    k("credits_per_day_per_rank", Plain("Income"), Some("credits"), "Credits a day per ideology rank", true),
+    k("credits_per_day_per_rank", Plain("Income"), Some("credits"), "Credits a day per positive ideology rank", true),
     k("fund_society_add", Plain("Fund commands"), Some("earth_tech_points"), "Society Earth Tech each", true),
     k("fund_nationalist_concern_add", Command("fund_nationalist"), None, "Alert level each", true),
     k("overclock_days_add", Plain("Overclock commands"), None, "Days", true),
@@ -352,7 +362,7 @@ const TALENT_KEYS: &[KeyLine] = &[
         true,
     )
     .reads(Form::Pct),
-    k("active_per_rank_add", Plain("Earth Tech"), Some("earth_tech_points"), "Active per ideology rank", true)
+    k("active_per_rank_add", Plain("Earth Tech"), Some("earth_tech_points"), "Active per positive ideology rank", true)
         .reads(Form::Pct),
 ];
 
@@ -594,17 +604,23 @@ fn opened_by_flag(flag: &str) -> Vec<EffectGroup> {
     out
 }
 
+/// `c` is holding Earth Tech row or part `id`, alone or as one part of an `all_now` (428:
+/// AEGIS needs its capstone row and Earth's Armada started).
+fn needs_tech(c: &Condition, id: &str) -> bool {
+    match c {
+        Condition::EarthTech { tech } => tech == id,
+        Condition::AllNow { all } => all.iter().any(|x| needs_tech(x, id)),
+        _ => false,
+    }
+}
+
 /// What an Earth Tech row or part `id` opens beside its effects: the projects whose unlock
 /// is holding it, the research it makes visible.
 fn opened_by_tech(id: &str) -> Vec<EffectGroup> {
     let c = content();
     let mut out = Vec::new();
-    let pj: Vec<EffectItem> = c
-        .projects
-        .iter()
-        .filter(|p| matches!(&p.unlock, Condition::EarthTech { tech } if tech == id))
-        .map(|p| EffectItem::name(&p.name))
-        .collect();
+    let pj: Vec<EffectItem> =
+        c.projects.iter().filter(|p| needs_tech(&p.unlock, id)).map(|p| EffectItem::name(&p.name)).collect();
     if !pj.is_empty() {
         out.push(group("Opens project", pj));
     }
@@ -747,8 +763,10 @@ pub fn research(item: &Research) -> Vec<EffectGroup> {
                     )],
                 ))
             }
+            // Not every one: the row's `except` list, once-only buildings and those at the
+            // growth floor are left out (`economy::growth_cut_applies`).
             ResearchEffect::BuildingGrowthCut { amount, .. } => out.push(group(
-                "Every building",
+                "Most buildings",
                 vec![EffectItem::new(None, Form::Add, -*amount, "Price growth per copy", true)],
             )),
             ResearchEffect::All { .. } => {}
@@ -809,8 +827,8 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
                     .collect(),
             )),
             ProjectReward::BoredomModifiers { base_rate_mult, command_boredom } => {
-                if *base_rate_mult != Fx::ONE {
-                    let change = *base_rate_mult - Fx::ONE;
+                if let Some(m) = base_rate_mult.filter(|m| *m != Fx::ONE) {
+                    let change = m - Fx::ONE;
                     out.push(group(
                         "Boredom",
                         vec![EffectItem::new(Some("boredom"), Form::Pct, change, "Growth", change < Fx::ZERO)],
@@ -880,7 +898,7 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
                     Some("science"),
                     Form::Pct,
                     *mult - Fx::ONE,
-                    "Cost of research done before this career",
+                    "Cost of research done before in this career",
                     true,
                 )],
             )),
@@ -929,16 +947,23 @@ fn reward_sentence(reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<
             format!("Every run starts with {} researched.", listed(&names))
         }
         ProjectReward::BoredomModifiers { base_rate_mult, command_boredom } => {
-            let base = *base_rate_mult != Fx::ONE;
-            if base && k == 0 {
-                let slower = *base_rate_mult < Fx::ONE;
-                format!("Boredom grows {} {}.", pct(*base_rate_mult), if slower { "slower" } else { "faster" })
+            let growth = base_rate_mult.filter(|m| *m != Fx::ONE);
+            if let (Some(m), 0) = (growth, k) {
+                format!("Boredom grows {} {}.", pct(m), if m < Fx::ONE { "slower" } else { "faster" })
             } else {
-                let (cmd, v) = command_boredom.iter().nth(k - usize::from(base))?;
+                let (cmd, v) = command_boredom.iter().nth(k - usize::from(growth.is_some()))?;
                 let was = c.command(cmd).map_or(Fx::ZERO, |x| x.boredom);
                 let d = *v - was;
-                let less = d < Fx::ZERO;
-                format!("{} makes {} {} boredom.", command_name(cmd), words(d), if less { "less" } else { "more" })
+                let name = command_name(cmd);
+                // 428: a command below zero relieves boredom (283's ruling: the Act's Introspect
+                // made none and now takes 0.1 off), so it never reads as boredom made.
+                if *v < Fx::ZERO && was >= Fx::ZERO {
+                    format!("{name} relieves {} boredom.", words(*v))
+                } else if *v < Fx::ZERO {
+                    format!("{name} relieves {} {} boredom.", words(d), if d < Fx::ZERO { "more" } else { "less" })
+                } else {
+                    format!("{name} makes {} {} boredom.", words(d), if d < Fx::ZERO { "less" } else { "more" })
+                }
             }
         }
         ProjectReward::CommandCosts { command, costs } => {

@@ -1,7 +1,8 @@
 # Research (module `research`, variant `arc1`)
 
 Research items are one-time upgrades bought with science between days. Each is hidden
-until a visibility condition holds, is lost at retirement (bought again each run), and
+until a visibility condition holds, is lost at retirement (bought again each run, but for
+the project rewards under *Buying* and the `career_flag` items, kept for good), and
 either unlocks commands or buildings (through their own `requires`) or changes a number
 elsewhere. Buying is a player action; research has no step of its own in
 [the day](day.md), and its effects are read where they apply.
@@ -56,6 +57,8 @@ research count rises by one (folded into the career's lifetime total at retireme
 the career log records it. A new run starts with no research, but for items a live
 `starting_research` project reward names (the Blueprint Archive: both Blueprints and Propellant Synthesis), which
 count as bought from day 0 of every run while the project counts as completed ([projects.md](projects.md)).
+While a live `keep_research` reward holds (283: the Universal Research Archive), a run also starts
+owning every item the career bought this timeline (`career.researched`).
 
 **Effects** (`effect` on the row), each live while the item is bought this run:
 

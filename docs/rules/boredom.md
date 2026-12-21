@@ -50,8 +50,8 @@ the day it is bought, not only the escalation (which most runs reach late or nev
 **Rate multiplier.** The product of, in this order (each `Fx` product rounded by the one rule
 in [README.md](README.md)):
 
-1. every completed project with a `boredom_modifiers` reward, its `base_rate_mult` (none
-   below 1 since 283: the AI Consciousness Act's is 1);
+1. every completed project with a `boredom_modifiers` reward, its `base_rate_mult` when it
+   has one (none does: 428 dropped the AI Consciousness Act's ×1);
 2. the `boredom_growth_mult` modifier (the Abstract Theorems' tiers bought this run, the
    Cortex's talents and the Serenity + Logic theorem: [cortex.md](cortex.md));
 3. the career's boredom resistance (371), `1 − cut`, the cut linear in the career's longest

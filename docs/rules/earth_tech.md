@@ -90,7 +90,7 @@ the rows are evenly spaced, row k at `track_total × k / 12`. A content row name
 a threshold; a track may leave a row empty (each does), and a row past `rows` is a
 load error.
 
-**Upgrades** (`content/earth_tech.json`, one table, every row `"placeholder": true`): each row
+**Upgrades** (`content/earth_tech.json`, one table): each row
 names a track, a `row` (rising within a track) and its effects: modifiers on existing keys ([README](README.md#modifiers)), a career
 flag held while the row is (`career::flag_set`), a warship type Earth's yards may build
 (`ship`, 232: [production.md](production.md)), an `axiom` (a Cortex branch's Axiom: [earth_tech_rows.md](earth_tech_rows.md)), and (271) a
@@ -157,8 +157,8 @@ build (Artificial Cognition, [projects-rows.md](projects-rows.md); the rule: [ru
 
 ## Content
 
-`content/earth_tech_tracks.json` (4 tracks), `content/earth_tech.json` (40 upgrades on 12
-rows, 10 a track, Matt's grid of 271: [earth_tech_rows.md](earth_tech_rows.md); three "Pick one"
+`content/earth_tech_tracks.json` (4 tracks), `content/earth_tech.json` (41 upgrades on 12
+rows, 11 in Industry and 10 in each other track, Matt's grid of 271: [earth_tech_rows.md](earth_tech_rows.md); five "Pick one"
 rows, five Axiom nodes; the six `*_yards` rows, named "<Ship>-class" (270), unlock warship
 types, the second of each track in row 9); the global projects the rows open; the
 resource `earth_tech_points` (Earth Tech's stock, emptied each day), the Proving Grounds

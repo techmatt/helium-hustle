@@ -145,16 +145,16 @@ fn set_opt(mut a: Vec<String>, k: &str, v: &str) -> Vec<String> {
 /// The `author` rows are the generalist at medium's looks, not the expert
 /// ([`LADDER_PLAYERS`]): a generalist edit moves them with casual's.
 const PINNED: &[(&str, u64, &str)] = &[
-    ("random", 1, "597cb1b2bbce90a2"),
-    ("random", 2, "27ba9289db75d961"),
-    ("greedy", 1, "e2e3f292934a0555"),
-    ("greedy", 2, "a88ffd26c8695a81"),
-    ("author", 1, "78e56dd6ab4284a0"),
-    ("author", 2, "8b61fb435822e657"),
-    ("casual", 1, "e6c1e97f752e3461"),
-    ("casual", 2, "4b9cba728dfe7211"),
-    ("handsoff", 1, "80bc4674636cdf8c"),
-    ("handsoff", 2, "af77a8c5a233acc9"),
+    ("random", 1, "5de7951018fb92b9"),
+    ("random", 2, "251c7edbbc75a20c"),
+    ("greedy", 1, "86c69e57a80bbc40"),
+    ("greedy", 2, "1625238865b1c039"),
+    ("author", 1, "4d1a4b91c7de2845"),
+    ("author", 2, "1b6357b1e24e1ec0"),
+    ("casual", 1, "2d1d2daac6473052"),
+    ("casual", 2, "ac09c21adaa115ef"),
+    ("handsoff", 1, "85350c23d2304d89"),
+    ("handsoff", 2, "de783aef9c62d22b"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -313,7 +313,7 @@ fn full_view_child() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "f206ba66e7bd563b";
+const HANDSOFF_PIN: &str = "2bbac0990b2a2160";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]
@@ -507,7 +507,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// `python scripts/set_pins.py` copies the new one.
-const GENERALIST_PIN: &str = "7e08169f0d9be88b";
+const GENERALIST_PIN: &str = "5b4673d278ad5d52";
 
 #[test]
 fn the_generalist_is_pinned() {
@@ -644,6 +644,43 @@ fn effect_lines_lists_each_cards_lines() {
     }
     let grid: Vec<&str> = out.lines().skip_while(|l| *l != "projects:earth_grid_expansion").take(4).collect();
     assert!(grid.contains(&"  line: Buy Power costs 50% less."), "{grid:?}");
+}
+
+/// `effect-rows` gives every kind of source as cards of rows (scripts/effect_audit.py's
+/// input), an effect's base beside what the engine prints for it.
+#[test]
+fn effect_rows_covers_every_kind_of_source() {
+    let out = run(&args(&["effect-rows", "--config", &root("configs/baseline.json")])).unwrap();
+    let dump: serde_json::Value = serde_json::from_str(&out).unwrap();
+    let cards = dump["cards"].as_array().unwrap();
+    let id = |c: &serde_json::Value| c["id"].as_str().unwrap().to_string();
+    for kind in [
+        "projects",
+        "research",
+        "earth_tech",
+        "earth_tech_tracks",
+        "cortex_effects",
+        "buildings",
+        "commands",
+        "events",
+        "achievements",
+        "achievement_rows",
+        "wave_achievements",
+        "ideology",
+    ] {
+        assert!(cards.iter().any(|c| id(c).starts_with(&format!("{kind}:"))), "no {kind} card");
+    }
+    // A command factor's base is the command's own number: Sell Cloud Compute's 5 credits.
+    let cloud = cards.iter().find(|c| id(c) == "cortex_effects:rhetoric-cloud").unwrap();
+    let credits = &cloud["rows"][0];
+    assert_eq!(credits["key"], "cloud_compute_credit_mult", "{credits}");
+    assert_eq!((credits["before"].as_str(), credits["after"].as_str()), (Some("5"), Some("7.5")), "{credits}");
+    assert!(credits["shown"][0].as_str().unwrap().contains("Credits"), "{credits}");
+    // Every modifier and talent key is listed, with the content rows that read it.
+    let keys = dump["keys"].as_array().unwrap();
+    assert_eq!(keys.len(), hh_core::content::MODIFIER_KEYS.len() + hh_core::modules::cortex::TALENT_KEYS.len());
+    let read = keys.iter().find(|k| k["key"] == "power_plant_output_mult").unwrap();
+    assert!(read["readers"].as_array().unwrap().iter().any(|r| r == "buildings:solar_panel.output_modifiers"));
 }
 
 /// `gates` lists each quest with what it opens.

@@ -121,6 +121,14 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   wins. A sim player's failure to win on an axis is a finding about that player's play, never
   worded as the axis being weak.
 - **Warning checks.** Surfaced, never gating; which are on: `scripts/warning_checks.py`'s docstring.
+- **The effect audit (Matt, 2026-12-20; 428).** `python scripts/effect_audit.py`
+  ([effect-audit.md](../effect-audit.md)) covers everything reasonable to audit: projects, Cortex
+  talents, research, Earth Tech, buildings, commands, events, achievements, ideology passives,
+  and whatever else grants or shows an effect. A reward reachable before the thing it modifies
+  exists (the AI Consciousness Act before Introspect, in Act 1) is fine and is not a finding:
+  Act 1 is tutorial. Executor defaults: a flag waiting on Matt is silenced by an exception whose
+  why reads "Matt's call, NNN report"; text with no effect data beside it (panels, story) is
+  read by hand, not rowed; the `effects` warning runs only when its inputs were touched.
 - **Judge paused (Matt, 2026-11-27).** The judge's M2-M14 lines and run 1's length bands
   (ticks and real minutes) for author and casual are off (`judge.paused` in
   `configs/sim/milestones.json`; no `balance:` lines from them) until the balance work

@@ -82,6 +82,11 @@ fn flag(c: &Content, f: &str) -> Vec<String> {
     out
 }
 
+/// What quest `q` opens, a line each (its unlocks left out: `effect-rows` types those).
+pub(crate) fn opened(c: &Content, q: &str) -> Vec<String> {
+    quest(c, q).into_iter().filter(|l| !l.trim_start().starts_with("on ")).map(|l| l.trim().to_string()).collect()
+}
+
 /// One quest's lines.
 fn quest(c: &Content, q: &str) -> Vec<String> {
     let mut out = Vec::new();

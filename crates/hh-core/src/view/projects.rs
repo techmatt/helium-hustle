@@ -200,7 +200,7 @@ fn modifier_name(key: &str) -> String {
 
 /// What a project gives: its rewards, then each building that requires it (the completion
 /// popup's and Stats' text; the card draws `effects`).
-pub(crate) fn reward_text(p: &Project) -> Vec<String> {
+pub fn reward_text(p: &Project) -> Vec<String> {
     let mut out: Vec<String> = p
         .rewards
         .iter()
@@ -226,11 +226,12 @@ pub(crate) fn reward_text(p: &Project) -> Vec<String> {
             ),
             ProjectReward::StartingResearch { research } => {
                 let list: Vec<String> = research.iter().map(|x| name(x)).collect();
-                format!("Every run starts with {} researched", list.join(" and "))
+                format!("Every run starts with {} researched", super::effects::listed(&list))
             }
             ProjectReward::BoredomModifiers { base_rate_mult, command_boredom } => {
-                // The change, from the command's own boredom (Matt, 2026-11-27: "Sell Cloud
-                // Compute boredom 0.1 → 0.15", 0.5 → 0.75 since 191), never read as relief.
+                // Each command's own boredom, then its new value, in the form Matt gave
+                // (2026-11-27: "Sell Cloud Compute boredom 0.1 → 0.15"; 283 replaced that entry):
+                // today "Introspect boredom 0 → -0.1", a relief.
                 let cmds: Vec<String> = command_boredom
                     .iter()
                     .map(|(c, v)| {
@@ -238,10 +239,9 @@ pub(crate) fn reward_text(p: &Project) -> Vec<String> {
                         format!("{} boredom {} → {}", name(c), two_places(was), two_places(*v))
                     })
                     .collect();
-                if *base_rate_mult == Fx::ONE {
-                    cmds.join(", ")
-                } else {
-                    format!("Boredom growth ×{}; {}", two_places(*base_rate_mult), cmds.join(", "))
+                match base_rate_mult.filter(|m| *m != Fx::ONE) {
+                    None => cmds.join(", "),
+                    Some(m) => format!("Boredom growth ×{}; {}", two_places(m), cmds.join(", ")),
                 }
             }
             ProjectReward::CommandCosts { command, costs } => {
@@ -261,14 +261,15 @@ pub(crate) fn reward_text(p: &Project) -> Vec<String> {
                 format!("{} demand ×{} at every launch", name(good), two_places(*value))
             }
             ProjectReward::DemandNudge { amount } => {
-                // Every digit: the nudge is small (0.002), two places would read "0".
-                let s = super::numbers::trimmed(*amount);
-                format!("Every market's demand nudged up {s} a day (Promote adds more each)")
+                // 344 (Matt), as the card's sentence: in the demand panel's percentage points
+                // (0.002 reads 0.2), and its effect stops at Promote's limit.
+                let s = super::numbers::trimmed(amount.mul_int(100));
+                format!("Every market's demand rises {s} points a day, up to Promote's limit")
             }
             ProjectReward::StartingResources { resources } => {
                 let list: Vec<String> =
                     resources.iter().map(|(res, v)| format!("{} {}", two_places(*v), name(res))).collect();
-                format!("Every run starts with {} more", list.join(" and "))
+                format!("Every run starts with {} more", super::effects::listed(&list))
             }
             ProjectReward::ResearchDiscount { mult, category } => match category {
                 Some(cat) => format!("{cat} research bought in an earlier run costs ×{}", two_places(*mult)),
@@ -319,7 +320,9 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
             });
             match by {
                 Some(e) if !e.title.is_empty() => format!("Opened by {}", e.title),
-                _ => "Opened by an event not in the game yet".to_string(),
+                // A silent event has no title: what makes it fire (428: "1 retirement").
+                Some(e) => format!("Requires {}", super::requires::event_gate(r, e)),
+                None => "Opened by an event not in the game yet".to_string(),
             }
         }
         Condition::QuestActive { quest } => format!("Reach the quest {}", name(quest)),

@@ -1,0 +1,77 @@
+{
+  "_doc": "Exceptions for scripts/effect_audit.py (docs/effect-audit.md): each intentional flag by kind and source (and `match`, a piece of the flag's text, when one source has several of a kind), with why, citing the ruling or item. A flag listed here is silent; an exception that matches no flag is itself reported. A why that starts \"Matt's call\" is not a ruling: the flag waits for his answer (the item's report lists it) and the exception goes when he gives it.",
+  "exceptions": [
+    {
+      "kind": "direction",
+      "source": "research:speculator_analysis",
+      "why": "the text names the inverse quantity: speculators weaken Promote half as much (`promote_weakening_mult` x0.5, 310), so promotions win back more"
+    },
+    {
+      "kind": "number",
+      "source": "research:accelerated_scheduling",
+      "match": "says 50,",
+      "why": "the 50x speed is the page's (web/src/speeds.ts), opened by this item's `fast_speeds` flag: no content number holds it"
+    },
+    {
+      "kind": "number",
+      "source": "research:accelerated_scheduling",
+      "match": "says 200,",
+      "why": "the 200x speed is the page's (web/src/speeds.ts), opened by this item's `fast_speeds` flag: no content number holds it"
+    },
+    {
+      "kind": "duplicate",
+      "source": "research:ice_extractor_tuning",
+      "why": "one sentence for every research item an Earth Tech row opens (271's grid): the card's effect lines say what each does (docs/rulings/ui-cards.md, *Effect lines*)"
+    },
+    {
+      "kind": "duplicate",
+      "source": "earth_tech:electrochemistry",
+      "why": "a \"Pick one\" row the design leaves unnamed reads \"Pick one.\" (docs/rulings/earth-tech-grid.md)"
+    },
+    {
+      "kind": "duplicate",
+      "source": "earth_tech:industry_axiom",
+      "why": "an Axiom node keeps \"The Axiom lasts until the timeline ends.\" (docs/rulings/ui-cards.md)"
+    },
+    {
+      "kind": "duplicate",
+      "source": "research:abstract_theorems_d",
+      "why": "the Abstract Theorems are five tiers of one effect, each at its own price (361; docs/rules/boredom.md)"
+    },
+    {
+      "kind": "duplicate",
+      "source": "earth_tech:society_axiom.addon",
+      "why": "Credits +10% twice on Matt's grid of 271: Society's Axiom add-on and Fringe's first-row Dividends part (docs/rules/earth_tech_rows.md)"
+    },
+    {
+      "kind": "no-data",
+      "source": "events:qrules_for_building",
+      "why": "a draft Act 3 quest: its reward line says there is none until Act 3 is designed (docs/arc.md, 293)"
+    },
+    {
+      "kind": "no-data",
+      "source": "events:qoverload",
+      "why": "the ending: \"Victory.\" is the last quest's reward line and grants nothing (docs/arc.md)"
+    },
+    {
+      "kind": "key-unwritten",
+      "source": "buy_power_mult",
+      "why": "written by a rule, not an effect: Buy Power's career scaling from peak production (`modifiers::Source::Career`, `career::buy_power_mult`)"
+    },
+    {
+      "kind": "key-unwritten",
+      "source": "demand_ceiling",
+      "why": "Matt's call, 428 report: no source since 282 (Market Timer went; docs/rules/modifiers.md), the rule still reads it"
+    },
+    {
+      "kind": "kind-unused",
+      "source": "ProjectReward::BoredomModifiers.base_rate_mult",
+      "why": "Matt's call, 428 report: the growth multiplier has had no row since 428 dropped the AI Consciousness Act's x1 (below 1 last in 283); the rule still reads it"
+    },
+    {
+      "kind": "kind-unused",
+      "source": "TechWhen::All",
+      "why": "Matt's call, 428 report: no shipped row uses `all` since 295 (crates/hh-core/src/content/earth_tech.rs says so); the condition is still read"
+    }
+  ]
+}

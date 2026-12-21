@@ -64,9 +64,7 @@ pub use self::ideology_effects::{AxisFunding, IdeologyEffect};
 pub use self::programs::{
     Choice, ClauseView, ConditionView, Light, LinesRun, ProgramStatus, ProgramView, ReadingView, VariableView, VerbView,
 };
-#[cfg(test)]
-pub(crate) use self::projects::reward_text;
-pub use self::projects::{ProjectDoneView, ProjectView};
+pub use self::projects::{reward_text, ProjectDoneView, ProjectView};
 pub use self::saga::SagaView;
 pub use self::shown::Shown;
 pub use self::swarm::{AreaView, ScoutView, SwarmView, WarshipView};

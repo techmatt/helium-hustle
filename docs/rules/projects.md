@@ -91,8 +91,8 @@ at 0), and `n` times each starting building; the others live once (no row repeat
   open, gap days too, not counted as made ([earth_tech.md](earth_tech.md); 248).
 - `ship`: one warship of type `ship` joins the timeline's fleet at Earth at each
   completion (a repeatable row's every one, 299), not rebuilt if lost ([scouts.md](scouts.md); 248, AEGIS).
-- `boredom_modifiers`: `base_rate_mult` multiplies boredom growth (stacking as a
-  multiplier, [boredom.md](boredom.md)); `command_boredom` replaces the named commands' flat
+- `boredom_modifiers`: an optional `base_rate_mult` multiplies boredom growth (stacking as a
+  multiplier, [boredom.md](boredom.md); no row has one); `command_boredom` replaces the named commands' flat
   boredom per execution ([commands.md](commands.md)).
 - (283) `command_costs`: each execution of `command` also costs `costs` while completed,
   added before the command's factors ([commands.md](commands.md)); `sell_excess`: at the
@@ -100,7 +100,7 @@ at 0), and `n` times each starting building; the others live once (no row repeat
   factors and Attention as any credit, [economy.md](economy.md)); `keep_research`: each run
   starts owning every research the career bought this timeline (`career.researched`,
   [research.md](research.md)).
-- `research_discount`: research bought in an earlier run (career-wide) costs `mult` of its
+- `research_discount`: research bought in an earlier run of this timeline (`career.researched`) costs `mult` of its
   price, only research of `category` (a research row's) when it names one, any when null
   ([research.md](research.md)).
 - (386) `career_research_discount`: research bought in any run of the career, any timeline

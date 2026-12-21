@@ -1,0 +1,15 @@
+(excepted) direction: research:speculator_analysis: Promote commands: Weakening by speculators x0.5 goes down, worded "more": "Learn how speculators trade, so your promotions win back more of what speculators take."
+(excepted) number: research:accelerated_scheduling: "You can run the game at 50x and 200x speed." says 50, which its data doesn't hold
+(excepted) number: research:accelerated_scheduling: "You can run the game at 50x and 200x speed." says 200, which its data doesn't hold
+(excepted) duplicate: research:ice_extractor_tuning: the same text as research:momentum_tether, research:rapid_cycling, research:dream_amplifier: "Earth's scientists share this research once they reach its Earth Tech upgrade."
+(excepted) duplicate: earth_tech:electrochemistry: the same text as earth_tech:industry_cooling, earth_tech:space_launch, earth_tech:meditation_garden_tech, earth_tech:fringe_first: "Pick one."
+(excepted) duplicate: earth_tech:industry_axiom: the same text as earth_tech:space_axiom, earth_tech:society_axiom, earth_tech:fringe_axiom_1, earth_tech:fringe_axiom_2: "The Axiom lasts until the timeline ends."
+(excepted) duplicate: research:abstract_theorems_d: the same effects as research:abstract_theorems_c, research:abstract_theorems_b, research:abstract_theorems_a, research:abstract_theorems_s: boredom_growth_mult 0.85; escalation_excess_mult 0.8
+(excepted) duplicate: earth_tech:society_axiom.addon: the same effects as earth_tech:fringe_first.parts.fringe_dividends: credit_income_mult 1.1
+(excepted) no-data: events:qrules_for_building: "None until Act 3 is designed." has no unlock, grant or requirement behind it
+(excepted) no-data: events:qoverload: "Victory." has no unlock, grant or requirement behind it
+(excepted) key-unwritten: demand_ceiling: a modifier key no effect writes
+(excepted) key-unwritten: buy_power_mult: a modifier key no effect writes
+(excepted) kind-unused: ProjectReward::BoredomModifiers.base_rate_mult: no `boredom_modifiers` row of content/projects.json sets `base_rate_mult`
+(excepted) kind-unused: TechWhen::All: no row of content/earth_tech.json uses `all`
+no flags (14 excepted)

@@ -25,7 +25,7 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   unprinted, that part stays (an Axiom node keeps "The Axiom lasts until the timeline ends.").
 - **Building lines (2026-11-25; 289).** No building description by default: the stat and
   effect lines say it. *Since 289* prose stays only for flavor no line carries (the Mass
-  Driver's "no pads", the Meditation Garden's); the Arbitrage Engine's and Microwave
+  Driver's "no pads"; 291 cut the Meditation Garden's, Matt's ask); the Arbitrage Engine's and Microwave
   Receiver's mechanics are effect lines. An empty `description` shows no line.
 - **Project cards (Matt, Dec 11; 334).** A project card uses the building card's layout (the
   Data Center card is right): picture and effect lines on top, the description full width

@@ -43,6 +43,9 @@ boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildi
   unchanged. *Defaults (269):* the flat
   cut comes before the Cortex's percentage cut (`1 + (s − 0.05 − 1) × m`); the floor is a config
   param and binds only buildings the cut reaches.
+- **The Storage Depot's stores (Matt, Dec 20; 428).** A depot stores titanium 40 (was 30) and
+  regolith 80 (was 75); its other four stores stay. Why: solar panels were too restrictive to
+  build otherwise. The Vault's share moves with it.
 - **The Lava-Tube Vault (Matt, Dec 5; 269).** A sealed stretch of lava tube, opened by an
   Earth Tech node at Space (Aerospace since 270) row 2 (Mass Driver to row 1, replacing its Placeholder; Hornet Yards
   stays at row 3). Each adds to every cap the Storage Depot raises 10 × the Depot's own gain

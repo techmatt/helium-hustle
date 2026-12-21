@@ -485,7 +485,7 @@ function Matchup({ sw }: { sw: SwarmView }) {
           {sw.ship_tech_parts.length > 0 ? (
             <Parts parts={sw.ship_tech_parts} fmt={mult} total={['Ship tech, on hull and fire', mult(sw.ship_tech)]} />
           ) : (
-            <div class="muted">No ship tech yet: the Aerospace track's ship tech rows and the nodes it reaches raise it.</div>
+            <div class="muted">No ship tech yet: each row the Aerospace track reaches raises it.</div>
           )}
           <div class="space-swarm-text">Swarm: intel</div>
           <Parts

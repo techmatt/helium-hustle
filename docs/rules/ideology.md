@@ -132,7 +132,7 @@ Geopolitical Intelligence research.
 | `max_rank` | 1000 | 1 to 1000 | Highest rank either way. |
 | `fund_push` | 1 | 0 to 1000 | Score a Fund command adds to its axis. |
 | `fund_cross_penalty` | 0.5 | 0 to 10 | Fraction of the push taken from each other axis. |
-| `rank_multiplier` | 1.1 | 1 to 10 | An axis's modifier m is this to the power of its rank: tagged buildings cost ÷m, its boredom tool works ×m. |
+| `rank_multiplier` | 1.1 | 1 to 10 | An axis's modifier m is this to the power of its rank: tagged buildings and research cost ÷m, its boredom tool works ×m. |
 | `milestone_ranks` | 5, 10, 15, 20 | 1 to 1000 | Each axis's milestone ranks, ascending: the Ideologies card's slots (a project opens at the first, a passive holds at `passive_rank`). |
 | `passive_rank` | 10 | 1 to 1000 | The milestone rank whose passive is on while the axis's current rank is at least it. |
 | `passive_nationalist` | earth_production_mult 1.2 | 0 to 100 | Nationalist's milestone passive: modifier keys and their factors. |

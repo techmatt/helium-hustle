@@ -17,6 +17,7 @@ pub mod checkpoints;
 pub mod content_set;
 pub mod cortex_read;
 pub mod effect_lines;
+pub mod effect_rows;
 pub mod experiment;
 pub mod farm;
 pub mod files;
@@ -67,6 +68,7 @@ pub const USAGE: &str = "usage:
   hh-sim scenarios                                 the embedded scenarios (docs/scenarios.md): name and description
   hh-sim gates                                     what each quest opens (unlocks, requires, research shown, projects)
   hh-sim effect-lines                              each card's description and the effect lines the engine prints on it
+  hh-sim effect-rows [--config F]                  every effect as a row of JSON (source, shown text, what it changes, before and after): `python scripts/effect_audit.py` reads it (docs/effect-audit.md)
   hh-sim golden
   hh-sim battle fleet|arrival ...                   the space battle (209, hh-core's `battle`): `hh-sim battle help` for its options
   hh-sim timelines [--seed S] [--timelines N] [--player P] [options]   a career through N timelines (216): `hh-sim timelines help`
@@ -251,7 +253,7 @@ fn reads(cmd: &str) -> &'static [&'static str] {
     match cmd {
         "run" => &["--config", "--seed", "--ticks", "--policy", "--scenario", "--scenario-file", "--save", "--json"],
         "replay" => &["--summary"],
-        "show" => &["--config"],
+        "show" | "effect-rows" => &["--config"],
         "objectives" => &["--config", "--seed", "--ticks"],
         _ => &[],
     }
@@ -368,6 +370,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
         }
         "gates" => Ok(gates::run()),
         "effect-lines" => Ok(effect_lines::run()),
+        "effect-rows" => effect_rows::run(&load_config(&o.config)?).map_err(Fail::Usage),
         "scenarios" => Ok(scenarios().iter().map(|s| format!("{}: {}\n", s.name, s.description)).collect()),
         "objectives" => {
             let [path] = o.rest.as_slice() else {

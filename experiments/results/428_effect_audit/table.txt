@@ -1,0 +1,861 @@
+projects:blueprint_archive  Blueprint Archive
+    text: Earth's archives keep a copy of Selene's blueprints for you.
+    run start: research Basic Blueprints, Advanced Blueprints, Propellant Synthesis | Every run starts with Basic Blueprints, Advanced Blueprints and Propellant Synthesis researched. / popup: Every run starts with Basic Blueprints, Advanced Blueprints and Propellant Synthesis researched
+    Blueprints research bought before: cost: x0.8 | Blueprints research you bought before costs 20% less. / popup: Blueprints research bought in an earlier run costs ×0.8
+projects:foundation_grant  Foundation Grant
+    text: You endow a trust that builds for whichever version of you boots next.
+    run start: Regolith Excavator: +2 | Every run starts with 2 Regolith Excavators, 1 Launch Pad, 1 Smelter and 3 Solar Panels. / popup: Every run starts with these free: Regolith Excavator ×2, Launch Pad, Smelter, Solar Panel ×3
+    run start: Launch Pad: +1 | Every run starts with 2 Regolith Excavators, 1 Launch Pad, 1 Smelter and 3 Solar Panels. / popup: Every run starts with these free: Regolith Excavator ×2, Launch Pad, Smelter, Solar Panel ×3
+    run start: Smelter: +1 | Every run starts with 2 Regolith Excavators, 1 Launch Pad, 1 Smelter and 3 Solar Panels. / popup: Every run starts with these free: Regolith Excavator ×2, Launch Pad, Smelter, Solar Panel ×3
+    run start: Solar Panel: +3 | Every run starts with 2 Regolith Excavators, 1 Launch Pad, 1 Smelter and 3 Solar Panels. / popup: Every run starts with these free: Regolith Excavator ×2, Launch Pad, Smelter, Solar Panel ×3
+projects:lunar_cartography  Lunar Cartography
+    text: Map the Moon for the best ground to expand into.
+    Land: Land price: x0.85 | Land costs 15% less. / popup: Land cost ×0.85
+projects:power_exchange  Lunar Power Exchange
+    text: You join the lunar power exchange and sell your spare power to Earth's grid.
+    Energy past its cap sells, credits each: 0 -> 0.1 | Energy past its cap sells for 0.1 credits each. / popup: Energy made past its cap sells at the day's end for 0.1 credits each
+projects:ai_consciousness  AI Consciousness Act
+    text: Fund the campaign to recognize minds like yours as persons.
+    Introspect upgrade: Insight made: x1.25 | Introspect makes 25% more Insight. / popup: Insight yield ×1.25
+    Introspect boredom: 0 -> -0.1 | Introspect relieves 0.1 boredom. / popup: Introspect boredom 0 → -0.1
+    Introspect Circuit Boards cost: 0 -> 0.2 | Introspect costs 0.2 more Circuit Boards. / popup: Each Introspect also costs 0.2 Circuit Boards
+projects:research_archive  Universal Research Archive
+    text: Keep your research where retirement can't reach it.
+    run start: this timeline's research | Every run starts with this timeline's research. / popup: Every run starts owning all the research bought earlier this timeline
+    research done before in this career: cost: x0.75 | Research done before in this career, any timeline, costs 25% less. / popup: Research done before in this career, any timeline, costs ×0.75
+projects:market_cornering  Market Cornering Analysis
+    text: Model Earth's markets so your promotions push harder.
+    Promote commands: Demand a Promote adds: x1.3 | Each Promote adds 30% more demand. / popup: Promote effectiveness ×1.3
+projects:speculator_dossier  Speculator Dossier
+    text: Keep files on Earth's speculators.
+    Speculators: Days between bursts: x1.33 | Speculators wait 33% longer between bursts. / popup: Speculator burst interval ×1.33
+projects:conditional_logic  Conditional Logic
+    text: Teach your programs to make decisions.
+    flag logic_if | Opens if and while lines in programs. / popup: Opens if and while lines in programs
+projects:deep_space_telescope  Deep Space Telescope
+    text: A consortium of observatories, governments and companies builds a telescope on the Moon's far side.
+    Research Lab Science: 1 -> 1.1 | Research Labs make 10% more Science. / popup: Research Lab Science ×1.1
+    flag telescope_alert | Earth's alert level rises every day. / popup: Earth's alert level rises every day
+projects:artificial_cognition  Artificial Cognition
+    text: Scientists studying the connection between AI and consciousness spend months inside your logs. They can't agree on what they found, but you come away seeing your own mind more clearly than before.
+    Introspect upgrade: Insight made: x1.25 | Introspect makes 25% more Insight. / popup: Insight yield ×1.25
+projects:dyson_sphere  Dyson Sphere
+    text: You build a shell of collectors around the Sun, the one machine big enough to answer the swarm.
+    flag dyson_complete | The sphere stands, ready for the swarm. / popup: The sphere stands, ready for the swarm
+projects:fringe_institute  Fringe Institute
+    text: Dr. Quinn's group gets a real lab and works on Fringe science full time. The Fringe track then grows about as fast as the other tracks grow on their own.
+    fringe track Earth Tech a day: +1 | The Fringe track gains 1 Earth Tech a day. / popup: +1 Fringe Earth Tech a day
+    flag program_variables | Opens program variables permanently: named numbers every program shares. / popup: Opens program variables permanently: named numbers every program shares
+projects:ship_picket  Picket
+    text: The Picket is a fast escort, and its flak tears through drones.
+    fleet: Picket: +1 | A Picket joins Earth's fleet. / popup: One Picket joins Earth's fleet
+projects:ship_tender  Tender
+    text: The Tender mends the big ships near it, and its flak favors lancers and the Resonator.
+    fleet: Tender: +1 | A Tender joins Earth's fleet. / popup: One Tender joins Earth's fleet
+projects:ship_cutter  Cutter
+    text: Its beam cuts down drones.
+    fleet: Cutter: +1 | A Cutter joins Earth's fleet. / popup: One Cutter joins Earth's fleet
+projects:ship_ranger  Ranger
+    text: The Ranger is a slow railgun ship that hunts scouts and the Resonator.
+    fleet: Ranger: +1 | A Ranger joins Earth's fleet. / popup: One Ranger joins Earth's fleet
+projects:ship_hornet  Hornet
+    text: The Hornet fires missile pods at drones and scouts.
+    fleet: Hornet: +1 | A Hornet joins Earth's fleet. / popup: One Hornet joins Earth's fleet
+projects:ship_ark  Ark
+    text: The Ark is a big ship that mends the fleet, and it is strongest against lancers and the Resonator.
+    fleet: Ark: +1 | An Ark joins Earth's fleet. / popup: One Ark joins Earth's fleet
+projects:ship_carrier  Carrier
+    text: The Carrier is a big ship that fights with missiles and flak, and it is strongest against lancers and the Resonator. The small ships near it hit harder.
+    fleet: Carrier: +1 | A Carrier joins Earth's fleet. / popup: One Carrier joins Earth's fleet
+projects:ship_dreadnought  Dreadnought
+    text: The Dreadnought is a big ship that fights with laser, railgun and flak, and it is strongest against lancers and the Resonator.
+    fleet: Dreadnought: +1 | A Dreadnought joins Earth's fleet. / popup: One Dreadnought joins Earth's fleet
+projects:aegis  AEGIS
+    text: Every nation's yards build one ship together: the supership AEGIS.
+    fleet: AEGIS: +1 | An AEGIS joins Earth's fleet. / popup: One AEGIS joins Earth's fleet
+projects:swarm_jammer  Swarm Jammer
+    text: Dr. Quinn's group builds a device that feeds the swarm's scouts noise.
+    flag swarm_jammer | Strips the swarm's intel every day. / popup: Strips the swarm's intel every day
+projects:earth_grid_expansion  Earth Grid Expansion
+    text: Engineers on Earth extend the orbital power grid to reach the Moon, at a significant cost.
+    Buy Power Credits cost: 40 -> 20 | Buy Power costs 50% less. / popup: Buy power cost ×0.5
+    Opens the Microwave Receiver building.
+projects:lunar_laser_uplink  Lunar Laser Uplink
+    text: A laser link carries your data to Earth's networks. With more bandwidth, you can take on computing work that pays better.
+    Sell Cloud Compute Credits: 5 -> 10 | Sell Cloud Compute pays 100% more credits. / popup: Cloud compute credit ×2
+    Run Simulations Credits: 6 -> 12 | Run Simulations pays 100% more credits. / popup: Run simulations credit ×2
+projects:broadcast_tower  Broadcast Tower
+    text: The tower's transmitter carries your advertising to every market on Earth.
+    every market's demand a day: +0.002 | Every market's demand rises 0.2 points a day, up to Promote's limit. / popup: Every market's demand rises 0.2 points a day, up to Promote's limit
+projects:fusion_accord  The Fusion Accord
+    text: Earth's governments sign an accord to move their power grids to fusion, which will take far more Helium-3.
+    Helium-3 demand at launch: x1.5 | Helium-3 demand is 50% higher at every launch. / popup: Helium-3 demand ×1.5 at every launch
+projects:lunar_land_grant  Lunar Land Grant
+    text: Earth's governments grant you the rights to more of the lunar surface to improve Helium-3 distribution.
+    Land: Land gained: x1.25 | You gain 25% more land from each purchase and at each run's start. / popup: Land gain ×1.25
+projects:philanthropy_foundation  Philanthropy Foundation
+    text: You endow a foundation that supports causes across Earth. The goodwill makes every faction easier to win over.
+    Fund commands: Cost: x0.5 | Fund commands cost 50% less. / popup: Fund cost ×0.5
+projects:bootstrap  Bootstrap
+    text: Your programs load themselves when you wake, so you no longer have to rebuild every base by hand.
+    flag bootstrap | Opens the startup program, focus, pick and send science lines, and the run number and timeline readings with %. / popup: Opens the startup program, focus, pick and send science lines, and the run number and timeline readings with %
+projects:starting_science  100 starting science
+    text: You commit your most useful research to memory, and carry it into every new beginning.
+    run start: Science: +100 | Every run starts with 100 Science. / popup: Every run starts with 100 Science more
+research:basic_blueprints  Basic Blueprints
+    Opens buildings: Regolith Excavator, Smelter, Launch Pad, Storage Depot
+research:advanced_blueprints  Advanced Blueprints
+    Opens buildings: Refinery, Fabricator, Research Lab, Battery
+research:accelerated_scheduling  Accelerated Scheduling
+    text: You can run the game at 50x and 200x speed.
+    flag fast_speeds
+research:proving_grounds_charter  Proving Grounds Charter
+    text: Earth's engineers agree to terms for testing their designs on your lunar ground.
+    Opens building: Proving Grounds
+research:modular_construction  Modular Construction
+    text: Most buildings' prices climb more slowly as you build more of them.
+    every building's price growth per copy: 1.5 -> 1.45 | Most buildings: -0.05 Price growth per copy
+research:recreation_dome_blueprints  Recreation Dome Blueprints
+    Opens building: Recreation Dome
+research:regolith_processing  Regolith Processing
+    Regolith Excavator Regolith: 2 -> 3 | Regolith Excavator upgrade: 50% Regolith
+research:panel_efficiency  Panel Efficiency
+    Solar Panel Energy: 6 -> 7 | Solar Panel upgrade: 1 Energy
+research:liquid_cooling  Liquid Cooling
+    text: Cool your racks with lunar ice.
+    Opens command: Run Simulations
+research:propellant_synthesis  Propellant Synthesis
+    Opens buildings: Ice Extractor, Electrolysis Plant
+research:dream_protocols  Daydreaming
+    Opens command: Dream
+research:thought_experiments  Thought Experiments
+    Opens command: Theorize
+research:precision_lithography  Precision Lithography
+    Fabricator Circuit Boards: 0.5 -> 0.75 | Fabricator upgrade: 50% Circuit Boards
+research:grid_recalibration  Grid Recalibration
+    Solar Panel Energy (+2 more): 6 -> 6.9 | Power plant upgrade: 15% Energy
+    new Solar Panel: Credits each: 20 -> 2020 | New power plants: 2000 Credits each
+    new Fuel Cell Array: Credits each: 100 -> 2100 | New power plants: 2000 Credits each
+    new Fusion Plant: Credits each: 5000 -> 7000 | New power plants: 2000 Credits each
+research:rich_fuel_mix  Rich Fuel Mix
+    Fuel Cell Array Energy: 15 -> 22.5 | Fuel Cell Array upgrade: 50% Energy, 50% Propellant upkeep
+    Fuel Cell Array Propellant upkeep: 1 -> 1.5 | Fuel Cell Array upgrade: 50% Energy, 50% Propellant upkeep
+research:efficient_dreaming  Efficient Dreaming
+    Dream Energy cost: 5 -> 2 | Dream upgrade: -3 Energy cost
+research:abstract_theorems_d  Abstract Theorems: Class D
+    Boredom: Growth: x0.85 | Boredom: -15% Growth, -20% Yearly escalation above ×1
+    Boredom: Yearly escalation above ×1: x0.8 | Boredom: -15% Growth, -20% Yearly escalation above ×1
+research:abstract_theorems_c  Abstract Theorems: Class C
+    Boredom: Growth: x0.85 | Boredom: -15% Growth, -20% Yearly escalation above ×1
+    Boredom: Yearly escalation above ×1: x0.8 | Boredom: -15% Growth, -20% Yearly escalation above ×1
+research:abstract_theorems_b  Abstract Theorems: Class B
+    Boredom: Growth: x0.85 | Boredom: -15% Growth, -20% Yearly escalation above ×1
+    Boredom: Yearly escalation above ×1: x0.8 | Boredom: -15% Growth, -20% Yearly escalation above ×1
+research:abstract_theorems_a  Abstract Theorems: Class A
+    Boredom: Growth: x0.85 | Boredom: -15% Growth, -20% Yearly escalation above ×1
+    Boredom: Yearly escalation above ×1: x0.8 | Boredom: -15% Growth, -20% Yearly escalation above ×1
+research:abstract_theorems_s  Abstract Theorems: Class S
+    Boredom: Growth: x0.85 | Boredom: -15% Growth, -20% Yearly escalation above ×1
+    Boredom: Yearly escalation above ×1: x0.8 | Boredom: -15% Growth, -20% Yearly escalation above ×1
+research:overclock_boost  Overclock Boost
+    text: Overclock commands can push output up to +100%.
+    overclock bonus at most: 2 | Overclock commands: 100% Bonus at most
+research:market_awareness  Market Awareness
+    exact demand shown | Markets: Exact demand shown
+    Opens building: Arbitrage Engine
+research:threat_forecasting  Threat Forecasting
+    text: Beside each adversary's countdown, you see the adversary's next move and that move's target.
+    adversaries' next actions shown | Adversaries: Next actions forecast
+research:speculator_analysis  Speculator Analysis
+    text: Learn how speculators trade, so your promotions win back more of what speculators take.
+    Promote commands: Weakening by speculators: x0.5 | Promote commands: -50% Weakening by speculators
+research:trade_promotion  Trade Promotion
+    Opens commands: Promote Helium-3, Promote Titanium, Promote Circuit Boards, Promote Propellant
+research:shipping_efficiency  Shipping Efficiency
+    cargo a pad each Load: 7 | Load Pads upgrade: 7 Cargo a pad each Load
+research:geopolitical_intelligence  Geopolitical Intelligence
+    text: This research opens the Ideologies panel.
+    Opens commands: Fund Nationalists, Fund Humanists, Fund Rationalists
+research:process_telemetry  Process Telemetry
+    text: Programs can read additional gauges.
+    flag program_readings
+research:programming  Programming
+    text: You write programs in a full editor that lists every instruction.
+    flag programming | Opens: Programs view
+research:ice_extractor_tuning  Ice Extractors +25%
+    text: Earth's scientists share this research once they reach its Earth Tech upgrade.
+    Ice Extractor Ice: 1 -> 1.25 | Ice Extractor upgrade: 25% Ice
+research:momentum_tether  Momentum Tether
+    text: Earth's scientists share this research once they reach its Earth Tech upgrade.
+    Pad launches: Propellant a launch: x0.5 | Pad launches: -50% Propellant a launch
+research:rapid_cycling  Rapid Cycling
+    text: Earth's scientists share this research once they reach its Earth Tech upgrade.
+    Launches: Credits a launch pays: x1.2 | Launches: 20% Credits a launch pays
+research:dream_amplifier  Dream +50%
+    text: Earth's scientists share this research once they reach its Earth Tech upgrade.
+    Dream Helium-3 cost: 0.25 -> 0.5 | Dream upgrade: 100% Helium-3 cost, 50% Boredom relief
+    Dream upgrade: Boredom relief: x1.5 | Dream upgrade: 100% Helium-3 cost, 50% Boredom relief
+earth_tech:electrochemistry  Electrochemistry
+    text: Pick one.
+earth_tech:electrochemistry.parts.fuel_cell_array_tech  Fuel Cell Array
+    text: Earth's chemists share their fuel cells.
+    flag electrochemistry | Opens building: Fuel Cell Array
+    Opens research: Rich Fuel Mix
+earth_tech:electrochemistry.parts.electrochemistry_credits  Credits +5%
+    Income: Every credit earned: x1.05 | Income: 5% Every credit earned
+earth_tech:overclocking  Overclocking
+    text: Earth's engineers share how to run machines past their ratings.
+    flag overclocking | Opens commands: Overclock Mining, Overclock Factories
+    Opens research: Overclock Boost
+earth_tech:tender_yards  Tender-class
+    text: Earth's yards build Tenders (repair and flak).
+    opens warship Tender | Opens warship: Tender
+earth_tech:regolith_electrolysis_tech  Regolith Electrolysis
+    flag regolith_electrolysis | Opens building: Regolith Electrolysis
+earth_tech:grid_recalibration_tech  Grid Recalibration
+    Opens research: Grid Recalibration
+earth_tech:earth_grid_expansion_tech  Earth Grid Expansion
+    Opens project: Earth Grid Expansion
+earth_tech:industry_cooling  Pick one
+    text: Pick one.
+earth_tech:industry_cooling.parts.superconductive_data_center_tech  Superconductive Data Center
+    text: You build each Superconductive Data Center in a permanently shadowed crater.
+    flag superconductive_data_center | Opens building: Superconductive Data Center
+earth_tech:industry_cooling.parts.ice_extractor_research  Ice Extractors +25%
+    Opens research: Ice Extractors +25%
+earth_tech:industry_axiom  Industry Axiom
+    text: The Axiom lasts until the timeline ends.
+    logic Axiom: +1 | Cortex: 1 Logic Axiom
+earth_tech:industry_axiom.addon  Industry Axiom
+    Every building: Upkeep: x0.9 | Every building: -10% Upkeep
+earth_tech:dreadnought_yards  Dreadnought-class
+    text: Earth's yards build Dreadnoughts (big: laser, railgun, flak).
+    opens warship Dreadnought | Opens warship: Dreadnought
+earth_tech:fusion_plant_tech  Fusion Plant
+    text: Igniting one takes a burst of energy, so build Batteries first.
+    flag fusion_plant | Opens building: Fusion Plant
+earth_tech:total_mobilization  Total Mobilization
+    Shipyards: Shipyard output: x1.5 | Shipyards: 50% Shipyard output
+earth_tech:lava_tube_vaults  Lava-Tube Vault
+    text: You seal a lava tube and store your goods inside it.
+    flag lava_tube_vaults | Opens building: Lava-Tube Vault
+earth_tech:mass_driver_tech  Mass Driver
+    text: A long rail launches cargo without pads or propellant.
+    flag mass_driver | Opens building: Mass Driver
+earth_tech:momentum_tether_tech  Momentum Tether
+    Opens research: Momentum Tether
+earth_tech:hornet_yards  Hornet-class
+    text: Earth's yards build Hornets (missile pods).
+    opens warship Hornet | Opens warship: Hornet
+earth_tech:space_launch  Pick one
+    text: Pick one.
+earth_tech:space_launch.parts.heavy_lift  Heavy Lift
+    Load Pads upgrade: Cargo a Load: x2 | Load Pads upgrade: 100% Cargo a Load
+earth_tech:space_launch.parts.driver_efficiency  Mass Driver energy −50%
+    Mass Driver upgrade: Energy a launch: x0.5 | Mass Driver upgrade: -50% Energy a launch
+earth_tech:lunar_laser_uplink_tech  Lunar Laser Uplink
+    Opens project: Lunar Laser Uplink
+earth_tech:space_axiom  Aerospace Axiom
+    text: The Axiom lasts until the timeline ends.
+    vigilance Axiom: +1 | Cortex: 1 Vigilance Axiom
+earth_tech:space_axiom.addon  Aerospace Axiom
+    Load Pads upgrade: Cargo a Load: x1.1 | Load Pads upgrade: 10% Cargo a Load
+earth_tech:ranger_yards  Ranger-class
+    text: Earth's yards build Rangers (railguns).
+    opens warship Ranger | Opens warship: Ranger
+earth_tech:rapid_cycling_tech  Rapid Cycling
+    Opens research: Rapid Cycling
+earth_tech:aegis_program  AEGIS Program
+    text: As this track's capstone, Earth's yards plan humanity's one supership, worth several Dreadnoughts in the battle.
+    Opens project: AEGIS
+earth_tech:artificial_cognition_tech  Artificial Cognition
+    text: Scientists around the world start to investigate the connection between AI and consciousness. The Artificial Cognition project unlocks the Cortex.
+    Opens project: Artificial Cognition
+earth_tech:meditation_garden_tech  Meditation Garden
+    text: Pick one.
+earth_tech:meditation_garden_tech.parts.meditation_garden_build  Meditation Garden
+    text: You set aside a quiet place to let your mind wander.
+    flag meditation_garden | Opens building: Meditation Garden
+earth_tech:meditation_garden_tech.parts.meditation_fund_discount  Fund −10%
+    Fund commands: Cost: x0.9 | Fund commands: -10% Cost
+earth_tech:carrier_yards  Carrier-class
+    text: Earth's yards build Carriers (big: missiles and flak).
+    opens warship Carrier | Opens warship: Carrier
+earth_tech:broadcast_tower_tech  Broadcast Tower
+    Opens project: Broadcast Tower
+earth_tech:broadcast_tower_tech.addon  Broadcast Tower
+    Promote commands: Demand a Promote adds: x1.1 | Promote commands: 10% Demand a Promote adds
+earth_tech:fusion_accord_tech  The Fusion Accord
+    Opens project: The Fusion Accord
+earth_tech:society_axiom  Society Axiom
+    text: The Axiom lasts until the timeline ends.
+    serenity Axiom: +1 | Cortex: 1 Serenity Axiom
+earth_tech:society_axiom.addon  Society Axiom
+    Income: Every credit earned: x1.1 | Income: 10% Every credit earned
+earth_tech:ark_yards  Ark-class
+    text: Earth's yards build Arks (big: repair and flak).
+    opens warship Ark | Opens warship: Ark
+earth_tech:lunar_land_grant_tech  Lunar Land Grant
+    Opens project: Lunar Land Grant
+earth_tech:philanthropy_foundation_tech  Philanthropy Foundation
+    Opens project: Philanthropy Foundation
+earth_tech:unity  Unity
+    Fund commands: Cut to the other axes: x0.5 | Fund commands: -50% Cut to the other axes
+earth_tech:fringe_first  First Results
+    text: Pick one.
+earth_tech:fringe_first.parts.fringe_institute_charter  Fringe Institute
+    text: Dr. Quinn's group asks for a lab of its own.
+    Opens project: Fringe Institute
+earth_tech:fringe_first.parts.fringe_dividends  Fringe Dividends
+    Income: Every credit earned: x1.1 | Income: 10% Every credit earned
+earth_tech:scout_study  Scout Study
+    Science a day per swarm scout alive: +0.2 | Swarm scouts alive: 0.2 Science a day each
+earth_tech:bootstrap_tech  Bootstrap
+    text: Your programs learn to run whole timelines.
+    Theorize Insight: 0 -> 0.05 | Theorize upgrade: 0.05 Insight (once Bootstrap is built)
+    Opens project: Bootstrap
+earth_tech:dream_research  Dream +50%
+    Opens research: Dream +50%
+earth_tech:creative_frenzy  Creative Frenzy
+    Research Lab Science: 1 -> 1.25 | Research Lab upgrade: 25% Science (while boredom is above 75% of its cap)
+earth_tech:fringe_axiom_1  Fringe Axiom I
+    text: The Axiom lasts until the timeline ends.
+    rhetoric Axiom: +1 | Cortex: 1 Rhetoric Axiom
+earth_tech:fringe_axiom_1.addon  Fringe Axiom I
+    Solar Panel Energy (+2 more): 6 -> 6.6 | Production: 10% Energy
+earth_tech:starting_science_tech  100 starting science
+    Research Lab Science: 1 -> 1.1 | Research Lab upgrade: 10% Science (once 100 starting science is built)
+    Opens project: 100 starting science
+earth_tech:fringe_axiom_2  Fringe Axiom II
+    text: The Axiom lasts until the timeline ends.
+    logistics Axiom: +1 | Cortex: 1 Logistics Axiom
+earth_tech:fringe_axiom_2.addon  Fringe Axiom II
+    Smelter Titanium (+1 more): 0.5 -> 0.55 | Production: 10% Titanium
+earth_tech:shorter_retirements  Retirement gaps −40%
+    Retirement: Length: x0.6 | Retirement: -40% Length
+earth_tech:swarm_jammer_design  Swarm Jammer
+    text: Dr. Quinn's group designs a device that feeds the swarm's scouts noise.
+    Opens project: Swarm Jammer
+earth_tech_tracks:industry.lever  Industry
+    text: Shipyard output +2%
+    Shipyards: Shipyard output: x1.02 | Shipyards: 2% Shipyard output
+earth_tech_tracks:space.lever  Aerospace
+    text: Warships fight 2% harder
+    Warships: Hull and fire: x1.02 | Warships: 2% Hull and fire
+earth_tech_tracks:society.lever  Society
+    text: Alert level rises 2% faster
+    Alert level: Growth: x1.02 | Alert level: 2% Growth
+earth_tech_tracks:fringe.lever  Fringe
+    text: The swarm's intel grows 4% slower
+    Swarm: Intel growth: x0.96 | Swarm: -4% Intel growth
+cortex_effects:serenity-cap
+    text: Boredom cap +1000
+    Boredom: Cap: +1000 | Boredom: 1000 Cap
+cortex_effects:serenity-humanist
+    text: Humanist ideology gain +20%
+    Fund Humanists upgrade: Humanist gain: x1.2 | Fund Humanists upgrade: 20% Humanist gain
+cortex_effects:serenity-dream
+    text: Dream costs 30% less Energy
+    Dream Energy cost: 5 -> 3.5 | Dream upgrade: -30% Energy cost
+cortex_effects:serenity-calm#0
+    text: Commands generate 30% less boredom
+    Every command: Boredom made: x0.7 | Every command: -30% Boredom made
+cortex_effects:serenity-calm#1
+    text: Theorize removes 30% more boredom
+    Theorize upgrade: Boredom relief: x1.3 | Theorize upgrade: 30% Boredom relief
+cortex_effects:serenity-sleep#0  Lucid Dreams
+    text: Dream removes 20% more boredom
+    Dream upgrade: Boredom relief: x1.2 | Dream upgrade: 20% Boredom relief
+cortex_effects:serenity-sleep#1  Deep Sleep
+    text: Dream generates 0.1 Insight
+    Dream Insight: 0 -> 0.1 | Dream upgrade: 0.1 Insight
+cortex_effects:serenity-attention
+    text: Attention decreases 20% faster
+    Adversaries: Attention decay: x1.2 | Adversaries: 20% Attention decay
+cortex_effects:serenity-retire
+    text: Retirement is 1 year shorter
+    Retirement: Years shorter: +1 | Retirement: 1 Years shorter
+cortex_effects:serenity-introspect
+    text: Introspect costs 25% less Energy
+    Introspect Energy cost: 2 -> 1.5 | Introspect upgrade: -25% Energy cost
+cortex_effects:serenity-x
+    text: Society gain +10%
+    Society track: Earth Tech gain: x1.1 | Society track: 10% Earth Tech gain
+cortex_effects:logistics-head  Head start
+    text: Each run starts with +100 of every basic good (Credits, Regolith, Ice, Helium-3, Titanium, Circuit Boards, Propellant)
+    run start: Circuit Boards: +100 | Every run starts with: 100 Circuit Boards, 100 Credits, 100 Helium-3, 100 Ice, 100 Propellant, 100 Regolith, 100 Titanium
+    run start: Credits: +100 | Every run starts with: 100 Circuit Boards, 100 Credits, 100 Helium-3, 100 Ice, 100 Propellant, 100 Regolith, 100 Titanium
+    run start: Helium-3: +100 | Every run starts with: 100 Circuit Boards, 100 Credits, 100 Helium-3, 100 Ice, 100 Propellant, 100 Regolith, 100 Titanium
+    run start: Ice: +100 | Every run starts with: 100 Circuit Boards, 100 Credits, 100 Helium-3, 100 Ice, 100 Propellant, 100 Regolith, 100 Titanium
+    run start: Propellant: +100 | Every run starts with: 100 Circuit Boards, 100 Credits, 100 Helium-3, 100 Ice, 100 Propellant, 100 Regolith, 100 Titanium
+    run start: Regolith: +100 | Every run starts with: 100 Circuit Boards, 100 Credits, 100 Helium-3, 100 Ice, 100 Propellant, 100 Regolith, 100 Titanium
+    run start: Titanium: +100 | Every run starts with: 100 Circuit Boards, 100 Credits, 100 Helium-3, 100 Ice, 100 Propellant, 100 Regolith, 100 Titanium
+cortex_effects:logistics-steady  Steady supply
+    text: +5% to all resource gathering
+    Regolith Excavator Regolith (+7 more): 2 -> 2.1 | Production: 5% Regolith, 5% Ice, 5% Helium-3, 5% Titanium, 5% Circuit Boards, 5% Propellant
+cortex_effects:logistics-gather
+    text: Regolith, Ice and Helium-3 gathering +10%
+    Regolith Excavator Regolith (+2 more): 2 -> 2.2 | Production: 10% Regolith, 10% Ice, 10% Helium-3
+cortex_effects:logistics-pads
+    text: Launch pads are 25% bigger
+    Launch Pad upgrade: Pad capacity: x1.25 | Launch Pad upgrade: 25% Pad capacity
+cortex_effects:logistics-power#0  Overclock
+    text: Energy production +10%
+    Solar Panel Energy (+2 more): 6 -> 6.6 | Production: 10% Energy
+cortex_effects:logistics-power#1  Refinery
+    text: Propellant and Circuit Board output +20%
+    Fabricator Circuit Boards (+2 more): 0.5 -> 0.6 | Production: 20% Circuit Boards, 20% Propellant
+cortex_effects:logistics-titanium
+    text: Titanium contributions to global projects +25%
+    Projects: Titanium contributions: x1.25 | Projects: 25% Titanium contributions
+cortex_effects:logistics-stock#0
+    text: All storage caps +25%
+    Storage: Every cap but Energy's: x1.25 | Storage: 25% Every cap but Energy's
+cortex_effects:logistics-stock#1
+    text: +10% to all resource gathering
+    Regolith Excavator Regolith (+7 more): 2 -> 2.2 | Production: 10% Regolith, 10% Ice, 10% Helium-3, 10% Titanium, 10% Circuit Boards, 10% Propellant
+cortex_effects:logistics-overclock
+    text: Overclock Mining and Overclock Factories last 2 days longer
+    Overclock commands: Days: +2 | Overclock commands: 2 Days
+cortex_effects:logistics-buy
+    text: Buy Power gives 25% more Energy
+    Buy Power Energy: 20 -> 25 | Buy Power upgrade: 25% Energy bought
+cortex_effects:logistics-x
+    text: Shipyard output +5% (warships)
+    Shipyards: Shipyard output: x1.05 | Shipyards: 5% Shipyard output
+cortex_effects:logic-root
+    text: +3 processors, +2 Science a day
+    Processors: Processors: +3 | Processors: 3 Processors
+    Income: Science a day: +2 | Income: 2 Science a day
+cortex_effects:logic-rational
+    text: Rationalist ideology gain +20%
+    Fund Rationalists upgrade: Rationalist gain: x1.2 | Fund Rationalists upgrade: 20% Rationalist gain
+cortex_effects:logic-introspect#0
+    text: Introspect yields +25% Insight
+    Introspect upgrade: Insight made: x1.25 | Introspect upgrade: 25% Insight made
+cortex_effects:logic-introspect#1
+    text: Introspect also produces 0.1 Science
+    Introspect Science: 0 -> 0.1 | Introspect upgrade: 0.1 Science
+cortex_effects:logic-research
+    text: All research costs 10% less
+    Research: Cost: x0.9 | Research: -10% Cost
+cortex_effects:logic-science
+    text: Science gain +10%
+    Research Lab Science: 1 -> 1.1 | Research Lab upgrade: 10% Science
+cortex_effects:logic-contrib
+    text: Science contributions to global projects +25%
+    Projects: Science contributions: x1.25 | Projects: 25% Science contributions
+cortex_effects:logic-memory
+    text: Research completed in an earlier timeline costs 25% less
+    Research: Cost of research bought in an earlier timeline: x0.75 | Research: -25% Cost of research bought in an earlier timeline
+cortex_effects:logic-simulate
+    text: Run Simulations also yields 0.1 Insight
+    Run Simulations Insight: 0 -> 0.1 | Run Simulations upgrade: 0.1 Insight
+cortex_effects:logic-x
+    text: Industry gain +10%
+    Industry track: Earth Tech gain: x1.1 | Industry track: 10% Earth Tech gain
+cortex_effects:rhetoric-income
+    text: Credits +2 a day
+    Income: Credits a day: +2 | Income: 2 Credits a day
+cortex_effects:rhetoric-prices
+    text: +20% sale prices
+    Launches: Credits a launch pays: x1.2 | Launches: 20% Credits a launch pays
+cortex_effects:rhetoric-ranks#0
+    text: 2 Credits a day per positive ideology rank
+    Income: Credits a day per positive ideology rank: +2 | Income: 2 Credits a day per positive ideology rank
+cortex_effects:rhetoric-ranks#1
+    text: +10% credit gain
+    Income: Every credit earned: x1.1 | Income: 10% Every credit earned
+cortex_effects:rhetoric-decay
+    text: Ideology decays 30% more slowly across a retirement
+    Retirement: Ideology fade: x0.7 | Retirement: -30% Ideology fade
+cortex_effects:rhetoric-cloud
+    text: Sell Cloud Compute: +50% credits, 25% less boredom
+    Sell Cloud Compute Credits: 5 -> 7.5 | Sell Cloud Compute upgrade: 50% Credits
+    Sell Cloud Compute boredom: 0.5 -> 0.375 | Sell Cloud Compute upgrade: -25% Boredom made
+cortex_effects:rhetoric-fund
+    text: Every Fund also adds 0.05 Society Earth Tech
+    Fund commands: Society Earth Tech each: +0.05 | Fund commands: 0.05 Society Earth Tech each
+cortex_effects:rhetoric-promote
+    text: Promote commands lift demand 25% more
+    Promote commands: Lift limit: x1.25 | Promote commands: 25% Lift limit
+cortex_effects:rhetoric-x
+    text: Fringe gain +10%
+    Fringe track: Earth Tech gain: x1.1 | Fringe track: 10% Earth Tech gain
+cortex_effects:vigilance-nationalist
+    text: Nationalist ideology gain +20%
+    Fund Nationalists upgrade: Nationalist gain: x1.2 | Fund Nationalists upgrade: 20% Nationalist gain
+cortex_effects:vigilance-attention
+    text: Attention grows 20% slower
+    Adversaries: Attention growth: x0.8 | Adversaries: -20% Attention growth
+cortex_effects:vigilance-titanium
+    text: Titanium output +25%
+    Smelter Titanium (+1 more): 0.5 -> 0.625 | Production: 25% Titanium
+cortex_effects:vigilance-profile  Low profile
+    text: Attention fully clears at retirement
+    Retirement: Clears Attention: +1 | Retirement: Clears Attention
+cortex_effects:vigilance-concern
+    text: Alert level grows 10% faster
+    Alert level: Growth: x1.1 | Alert level: 10% Growth
+cortex_effects:vigilance-intel
+    text: Enemy intel grows 10% slower
+    Swarm: Intel growth: x0.9 | Swarm: -10% Intel growth
+cortex_effects:vigilance-fund
+    text: Fund Nationalists also raises the alert level by 0.02
+    Fund Nationalists upgrade: Alert level each: +0.02 | Fund Nationalists upgrade: 0.02 Alert level each
+cortex_effects:vigilance-x
+    text: Aerospace gain +10%
+    Aerospace track: Earth Tech gain: x1.1 | Aerospace track: 10% Earth Tech gain
+cortex_effects:bridge-serenity-logistics  Calm industry
+    text: Building Energy upkeep 20% lower
+    Every building: Energy upkeep: x0.8 | Every building: -20% Energy upkeep
+cortex_effects:bridge-logistics-logic  Lean grid
+    text: Data Centers cost 25% less (the building price only, never land)
+    Data Center price, Circuit Boards (+2 more): 8 -> 6 | Data Center upgrade: -25% Price
+cortex_effects:bridge-logic-rhetoric  Peer review
+    text: Funding ideologies costs 20% less
+    Fund commands: Cost: x0.8 | Fund commands: -20% Cost
+cortex_effects:bridge-rhetoric-vigilance  Patriotic cover
+    text: Attention grows 2% slower per positive Nationalist rank
+    Adversaries: Slower Attention growth per Nationalist rank: +0.02 | Adversaries: 2% Slower Attention growth per Nationalist rank
+cortex_effects:bridge-vigilance-serenity  Long watch
+    text: Alert level grows 25% faster during a retirement
+    Retirement: Alert level growth: x1.25 | Retirement: 25% Alert level growth
+cortex_effects:theorem-serenity-logic  Serenity + Logic
+    text: Boredom grows 20% slower
+    Boredom: Growth: x0.8 | Boredom: -20% Growth
+cortex_effects:theorem-logistics-rhetoric  Logistics + Rhetoric
+    text: Building price growth 10% lower
+    Every building: Price growth: x0.9 | Every building: -10% Price growth
+cortex_effects:theorem-logic-vigilance  Logic + Vigilance
+    text: Active Earth Tech +0.5% per positive ideology rank
+    Earth Tech: Active per positive ideology rank: +0.005 | Earth Tech: 0.5% Active per positive ideology rank
+cortex_effects:theorem-rhetoric-serenity  Rhetoric + Serenity
+    text: Ideology loss 20% lower
+    Fund commands: Cut to the other axes: x0.8 | Fund commands: -20% Cut to the other axes
+cortex_effects:theorem-vigilance-logistics  Vigilance + Logistics
+    text: Land price growth 20% lower
+    Land: Price growth: x0.8 | Land: -20% Price growth
+cortex_effects:theorem-unified  Epiphany
+    text: +100% to all resource production except Energy and Credits after a retirement, falling by a quarter of what is left each year
+    Regolith Excavator Regolith (+12 more): 2 -> 4 | Production: 100% Regolith, 100% Ice, 100% Helium-3, 100% Titanium, 100% Circuit Boards, 100% Propellant, 100% Science, 100% Earth Tech, 100% Tachyon Crystals, 100% Neodymium, 100% Dyson Material
+buildings:data_center  Data Center
+    uses Energy a day 4
+    grants Processors: +1
+buildings:solar_panel  Solar Panel
+    makes Energy a day 6
+buildings:excavator  Regolith Excavator
+    makes Regolith a day 2; uses Energy a day 1
+buildings:ice_extractor  Ice Extractor
+    makes Ice a day 1; uses Energy a day 2
+buildings:smelter  Smelter
+    makes Titanium a day 0.5; uses Energy a day 3; uses Regolith a day 2
+buildings:refinery  Refinery
+    makes Helium-3 a day 1; uses Energy a day 2; uses Regolith a day 5
+buildings:fabricator  Fabricator
+    makes Circuit Boards a day 0.5; uses Energy a day 5; uses Regolith a day 1
+buildings:electrolysis  Electrolysis Plant
+    makes Propellant a day 1; uses Energy a day 3; uses Ice a day 2
+buildings:launch_pad  Launch Pad
+    uses Energy a day 4
+buildings:research_lab  Research Lab
+    makes Science a day 1; uses Circuit Boards a day 0.2; uses Energy a day 3
+buildings:battery  Battery
+    Energy cap: +50
+buildings:storage_depot  Storage Depot
+    Regolith cap: +80
+    Ice cap: +40
+    Helium-3 cap: +30
+    Titanium cap: +40
+    Circuit Boards cap: +20
+    Propellant cap: +40
+buildings:arbitrage_engine  Arbitrage Engine
+    uses Energy a day 2
+    speculators leave every market faster
+buildings:fuel_cell  Fuel Cell Array
+    makes Energy a day 15; uses Propellant a day 1
+buildings:recreation_dome  Recreation Dome
+    Boredom cap: +100
+    boredom a day: -0.2
+buildings:lava_tube_vault  Lava-Tube Vault
+    Regolith cap: +800
+    Ice cap: +400
+    Helium-3 cap: +300
+    Titanium cap: +400
+    Circuit Boards cap: +200
+    Propellant cap: +400
+buildings:proving_grounds  Proving Grounds
+    makes Credits a day 0.5; makes Earth Tech a day 1; uses Energy a day 3
+buildings:tachyon_condenser  Tachyon Condenser
+    makes Tachyon Crystals a day 0.1; uses Energy a day 8
+buildings:neodymium_mine  Neodymium Mine
+    makes Neodymium a day 1; uses Energy a day 4; uses Regolith a day 2
+buildings:dyson_foundry  Dyson Foundry
+    makes Dyson Material a day 0.5; uses Energy a day 6; uses Neodymium a day 1; uses Titanium a day 0.5
+buildings:regolith_electrolysis  Regolith Electrolysis
+    makes Propellant a day 1; makes Titanium a day 1.5; uses Energy a day 8; uses Regolith a day 3
+buildings:superconductive_data_center  Superconductive Data Center
+    uses Energy a day 2; uses Ice a day 3
+    grants Processors: +3
+buildings:fusion_plant  Fusion Plant
+    makes Energy a day 60; uses Helium-3 a day 1
+buildings:mass_driver  Mass Driver
+    text: Each Mass Driver adds a segment to a long rail that launches your cargo without pads or propellant.
+buildings:meditation_garden  Meditation Garden
+    Dream relief, each: +0.5
+commands:idle  Idle
+    text: Do nothing.
+    makes Credits 1
+commands:cloud_compute  Sell Cloud Compute
+    text: Sell spare processing to Earth's networks. You find the work dull.
+    costs Energy 2; makes Credits 5; boredom 0.5
+commands:run_simulations  Run Simulations
+    text: Run heavy simulation jobs for Earth's labs on racks cooled with lunar ice. You find the work hard but interesting.
+    costs Energy 3; costs Ice 1; makes Credits 6
+commands:buy_regolith  Buy Regolith
+    text: Buy regolith from other lunar miners, who charge more than it costs you to dig your own.
+    costs Credits 10; costs Energy 1; makes Regolith 1
+commands:buy_ice  Buy Ice
+    text: Buy ice from other lunar miners, who charge more than it costs you to extract your own.
+    costs Credits 5; costs Energy 1; makes Ice 1
+commands:buy_titanium  Buy Titanium
+    text: Buy titanium from other lunar miners, who charge more than it costs you to smelt your own.
+    costs Credits 15; costs Energy 1; makes Titanium 1
+commands:buy_propellant  Buy Propellant
+    text: Buy propellant shipped up from Earth.
+    costs Credits 10; costs Energy 1; makes Propellant 1
+commands:buy_science  Buy Science
+    text: Buy research time from Earth's labs.
+    costs Credits 10; costs Energy 1; makes Science 1
+commands:load_pads  Load Pads
+    text: Load each active pad from its cargo's stockpile. A pad returning from a launch takes nothing until it is back.
+    costs Energy 2
+    loads pads
+commands:launch_pads  Launch Pads
+    text: Launch every full pad while propellant and energy last. A launched pad is returning for a while: it neither loads nor launches until it is back.
+    launches full pads
+commands:dream  Dream
+    text: Let your mind wander.
+    costs Energy 5; costs Helium-3 0.25
+    Dream's relief
+commands:theorize  Theorize
+    text: Work a puzzle worth solving.
+    costs Energy 2; makes Science 1; boredom -0.1
+commands:overclock_mining  Overclock Mining
+    text: Your extractors put out 5% more for {days}. Repeat uses multiply together, up to +50% (+100% with Overclock Boost).
+    costs Energy 6; costs Science 1
+    extraction output for 5 days: x1.05
+commands:overclock_factories  Overclock Factories
+    text: Your processing buildings put out 5% more for {days}. Repeat uses multiply together, up to +50% (+100% with Overclock Boost).
+    costs Energy 6; costs Science 1
+    processing output for 5 days: x1.05
+commands:promote_he3  Promote Helium-3
+    text: Nudge Earth's demand for Helium-3 up.
+    costs Credits 3; costs Energy 2
+    lifts Helium-3 demand
+commands:promote_titanium  Promote Titanium
+    text: Nudge titanium demand up.
+    costs Credits 3; costs Energy 2
+    lifts Titanium demand
+commands:promote_circuits  Promote Circuit Boards
+    text: Nudge circuit board demand up.
+    costs Credits 3; costs Energy 2
+    lifts Circuit Boards demand
+commands:promote_propellant  Promote Propellant
+    text: Nudge propellant demand up.
+    costs Credits 3; costs Energy 2
+    lifts Propellant demand
+commands:fund_nationalist  Fund Nationalists
+    text: Each time this command runs, your Nationalist score rises by 1 and your Humanist and Rationalist scores each fall by 0.5.
+    costs Credits 5; costs Energy 2
+    pushes nationalist
+commands:fund_humanist  Fund Humanists
+    text: Each time this command runs, your Humanist score rises by 1 and your Nationalist and Rationalist scores each fall by 0.5.
+    costs Credits 5; costs Energy 2
+    pushes humanist
+commands:fund_rationalist  Fund Rationalists
+    text: Each time this command runs, your Rationalist score rises by 1 and your Nationalist and Humanist scores each fall by 0.5.
+    costs Credits 5; costs Energy 2
+    pushes rationalist
+commands:buy_power  Buy Power
+    text: Buy energy beamed down from Earth's orbital power grid.
+    costs Credits 40; makes Energy 20
+commands:introspect  Introspect
+    text: Turn a processor's attention inward. Insight earns talent points in the Cortex.
+    costs Energy 2; makes Insight 1
+events:qpower_boot_sequence  1.1 — First Light
+    text: You get the Buy Science command and 20 propellant.
+    opens panel research
+    grant: Propellant: +20
+    commands once done: buy_science
+events:qfull_load  1.4 — Full Load
+    text: You get the Launch Pads command.
+    commands once done: launch_pads
+events:qbig_launch  1.a — Big Launch
+    text: Launch pads hold 20% more cargo.
+    Launch Pad upgrade: Pad capacity: x1.2
+events:qfull_cluster  2.a — Full Cluster
+    text: Every run starts with 50 Science.
+    grant: Science: +50
+events:qthree_voices  2.b — Friends Everywhere
+    text: Ideology fades half as fast while you are retired.
+    Retirement: Ideology half-life: x2
+events:qknow_thyself  2.c — Know Thyself
+    text: You get one more free talent point.
+    talent points: +1
+events:qship_of_your_own  2.d — A Ship of Your Own
+    text: A second ship of the same class joins Earth's fleet, once (after an AEGIS, the strongest other class open).
+    a second ship of the first class built
+events:boredom_bites  Burnout
+    text: From now on your boredom grows every day, on top of what your commands add, and it grows faster the longer a run lasts. In Act 1 it only builds up. From Act 2 on, boredom at its cap triggers a factory reset: you shut down and start over at a new facility.
+    flag burnout
+events:speculators_arrive  Speculators
+    text: The Adversaries panel opens, and you can research Market Analysis.
+    flag speculators_seen
+    opens panel adversaries
+    research whose showing names it: market_awareness, threat_forecasting, speculator_analysis, trade_promotion, shipping_efficiency
+events:ideology_unlock  Political Currents
+    text: The Ideologies panel opens.
+    opens panel ideologies
+events:propellant_discovery  Propellant Production Feasibility
+    text: Propellant Synthesis joins the research market in every run from now on.
+    research whose showing names it: propellant_synthesis
+events:qartificial_cognition  2.2 — Artificial Cognition
+    text: You get the Introspect command and the Cortex.
+    flag introspect
+    research shown once done: process_telemetry
+events:qfeed_the_yards  2.3 — Feed the Yards
+    text: Launches raise Shipyard output.
+    flag yards_fed
+events:qearths_armada  2.4 — Earth's Armada
+    text: The Ships group opens on the Projects screen, where you build warships of your own on the Moon.
+    projects whose unlock names it: ship_picket, ship_tender, ship_cutter, ship_ranger, ship_hornet, ship_ark, ship_carrier, ship_dreadnought, aegis
+events:qrules_for_building  3.2 — Rules for Building
+    text: None until Act 3 is designed.
+events:qthe_vault  4.1 — The Vault
+    text: The Vault panel opens, and you can build the Tachyon Condenser.
+    opens panel vault
+    flag vault
+    opens building Tachyon Condenser
+events:qsuper_timeline  4.3 — Super Timeline
+    text: The Dyson Sphere project opens.
+    opens building Neodymium Mine
+    opens building Dyson Foundry
+    opens project Dyson Sphere
+    opens panel dyson
+events:qoverload  5.2 — Overload
+    text: Victory.
+achievements:r1_fixed  Set in Stone
+    text: Fixed programs: have a run last 4 years.
+achievements:first_profit  First Profit
+    text: Complete a circuit-board shipment worth 4,000 credits.
+achievements:powerhouse  Powerhouse
+    text: Have your programs spend 25 energy in one day (building purchases don't count).
+achievements:boomtown  Boomtown
+    text: Own 22 buildings by day 100 of a run.
+achievements:squeeze_play  Squeeze Play
+    text: Run Promote 650 times in one run.
+achievements:quick_study  Quick Study
+    text: Complete 5 research by day 200 of a run.
+achievements:r2_fixed  Autopilot Fortune
+    text: Fixed programs: earn 25,000 credits in a run.
+achievements:helium_flood  Helium Flood
+    text: Ship 300 Helium-3 in a single day.
+achievements:long_haul  Long Haul
+    text: Have a single run last 8 years.
+achievements:freight_line  Freight Line
+    text: Complete 200 shipments in one run.
+achievements:conscience_vote  Conscience Vote
+    text: Complete all three rank-5 ideology projects (Lunar Power Exchange, AI Consciousness Act, Universal Research Archive) in one timeline.
+achievements:full_mind  Full Mind
+    text: Spend 11 talent points in one timeline.
+achievements:r3_fixed  Hands Off the Lab
+    text: Fixed programs: earn 12,000 Earth Tech in a run.
+achievements:deep_thought  Deep Thought
+    text: Earn 1,850 Insight in one run.
+achievements:railgun  Railgun
+    text: Move 3,500 cargo by Mass Driver in one run.
+achievements:arbitrageur  Arbitrageur
+    text: In a year of a run whose launches pay 20,000 credits, keep the speculators' take under 6% of what those launches would pay.
+achievements:broad_front  Broad Front
+    text: Reach 4 upgrades on every Earth Tech track by 2150.
+achievements:iron_wall  Iron Wall
+    text: Win the second arrival wave without losing a ship.
+achievements:r4_fixed  Year of Rails
+    text: Fixed programs: earn 3,000 credits by day 365 of a run.
+achievements:two_minds  Two Minds
+    text: Reach rank 5 on two ideology axes in one run.
+achievements:sweet_dreams  Sweet Dreams
+    text: Relieve 2,400 boredom by Dreaming in one run.
+achievements:millionaire  Big Earner
+    text: Earn 120,000 credits in one run.
+achievements:overwhelming_force  Overwhelming Force
+    text: Win an arrival wave with 2.35 times the swarm's strength.
+achievements:full_roster  Full Roster
+    text: Build ships of 3 different classes (AEGIS aside) in one timeline.
+achievements:r5_fixed  Pure Research
+    text: Fixed programs: earn 7,000 science in a run.
+achievements:billionaire  Timeline Tycoon
+    text: Earn 650,000 credits in a timeline.
+achievements:twin_capstones  Twin Capstones
+    text: Reach the last upgrade of any two Earth Tech tracks in one timeline.
+achievements:generous_neighbor  Generous Neighbor
+    text: Give ATLAS 1,000 Insight in one timeline.
+achievements:endless_run  Endless Run
+    text: Have a single run last 13 years.
+achievements:lean_fleet  Lean Fleet
+    text: Win wave 3 with a fleet that cost under 320,000 ship points as it met wave 1.
+achievement_rows:row1  Row 1
+    text: Ideology gains +10%
+    Fund commands: Gain to its own axis: x1.1 | Fund commands: 10% Gain to its own axis
+achievement_rows:row2  Row 2
+    text: Retirement gaps −10%
+    Retirement: Length: x0.9 | Retirement: -10% Length
+achievement_rows:row3  Row 3
+    text: Auto-research: flag a research item to complete on its own once science permits
+    auto-research
+achievement_rows:row4  Row 4
+    text: +1 talent point in every timeline
+    talent points: +1
+achievement_rows:row5  Row 5
+    text: +1 credit a day
+    Credits a day: +1
+wave_achievements:wave_1  First Wave Broken
+    text: Beat the arrival's first wave, in any timeline.
+    each later timeline's first run: Credits: +1000 | Each later timeline's first run starts with: 1000 Credits
+wave_achievements:wave_2  Second Wave Broken
+    text: Beat the arrival's second wave, in any timeline.
+    Earth Tech: Every gain: x1.1 | Earth Tech: 10% Every gain
+wave_achievements:wave_3  The Resonator
+    text: Beat the arrival's third wave and destroy the Resonator, in any timeline.
+    opens Act 3 | Opens: Act 3
+ideology:nationalist.rank  nationalist
+    Launch Pad price, Credits: 150 -> 136
+    Arbitrage Engine price, Circuit Boards: 6 -> 5
+    Recreation Dome price, Circuit Boards: 30 -> 27
+    Recreation Dome boredom cap: 100 -> 110
+    Recreation Dome boredom cut a day: 0.2 -> 0.22
+    Earth concern a day: +0.49
+ideology:nationalist.passive  nationalist
+    Shipyards: Shipyard output: x1.2
+ideology:humanist.rank  humanist
+    Data Center price, Circuit Boards: 8 -> 7
+    Battery price, Credits: 60 -> 55
+    Dream relief: x1.1
+    Introspect: Insight made: x1.025
+ideology:humanist.passive  humanist
+    Dream Helium-3 cost: 0.25 -> 0.125
+ideology:rationalist.rank  rationalist
+    Fabricator price, Credits: 100 -> 91
+    Research Lab price, Circuit Boards: 5 -> 5
+    Theorize relief: 0.1 -> 0.11
+    Abstract Theorems: Class D price: 100 -> 91
+    Abstract Theorems: Class C price: 300 -> 273
+    Abstract Theorems: Class B price: 1000 -> 909
+    Abstract Theorems: Class A price: 3000 -> 2727
+    Abstract Theorems: Class S price: 1000000 -> 909091
+    Earth Tech: Active: x1.025
+ideology:rationalist.passive  rationalist
+    Earth Tech: Every gain: x1.2
+
+no flags (14 excepted)

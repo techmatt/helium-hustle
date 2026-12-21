@@ -259,8 +259,8 @@ pub fn logic_unlocked(g: &GameState) -> bool {
     g.career.flags.contains(LOGIC_FLAG)
 }
 
-/// The flag that opens `if`: Conditional Logic's reward, held while that
-/// timeline project counts as completed (lost at a timeline's end).
+/// The flag that opens `if`: Conditional Logic's reward, held while that `forever`
+/// project counts as completed (for good once done, 278).
 pub const IF_FLAG: &str = "logic_if";
 
 /// `if` lines are open: program logic and the `if` flag.

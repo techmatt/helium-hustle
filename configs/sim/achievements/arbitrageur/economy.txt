@@ -63,8 +63,8 @@ if energy per day > 2 or energy > 60%
   # Each Arbitrage Engine drains every good's speculator pool 5 a day (2 energy; Market
   # Awareness opens it). A burst adds 20-50 x 1.1^bursts x the speculators here.
   build arbitrage_engine up to ENGINES
-  # A price must fit under its resource's cap: the 10th panel's titanium passes 6 Depots'.
-  # Eight hold a Lava-Tube Vault's 200 titanium (Aerospace row 1; a locked line is free
+  # A price must fit under its resource's cap: the 10th panel's titanium (231) passes 5
+  # Depots' (220), and five hold a Lava-Tube Vault's 200 titanium (Aerospace row 1; a locked line is free
   # until then), which stores as ten Depots.
   build storage_depot up to 8
   build lava_tube_vault up to 1

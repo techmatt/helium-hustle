@@ -138,7 +138,7 @@ Triggers, conditions and unlocks are content (`content/events.json`).
 
 ## Content
 
-`content/events.json`, 40 rows; the file holds each row's trigger, condition and unlocks.
+`content/events.json`, 38 rows; the file holds each row's trigger, condition and unlocks.
 
 - **Twenty-two `story`:** Act 1's beats 1.1 First Light, 1.2 Smelting, ... 1.7 Deep Space
   Telescope (the swarm's reveal, which ends Act 1's one run: [career.md](career.md);
@@ -151,7 +151,7 @@ Triggers, conditions and unlocks are content (`content/events.json`).
   1.a hangs beside 1.5 Supply Line on `speculators_seen`; 2.a and 2.b hang beside 2.1 on
   `act2` (Act 2's side quests, 288); 2.c opens with 2.2's completion, 2.d beside 2.4 Earth's
   Armada on `act2` (299).
-- **Ten `ongoing`:** four silent ones that set flags and open panels and projects
+- **Eleven `ongoing`:** five silent ones that set flags and open panels and projects
   (`research_lab_built`; `act2_opened`, setting `act2` once a calendar runs, so never on Act
   1's last day, as the calendar starts after the events' check; `first_retirement`, which
   Act 1's end fires at once, as it fires every one-off event then holding, 297;

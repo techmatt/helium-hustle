@@ -104,8 +104,9 @@ any timeline (`achievements::on_wave_won`, at the fight, [arrival.md](arrival.md
   of each later timeline's first run (`career::new_run`, after the starting credits; granted,
   not earned), so from the next timeline on.
 - `modifier` (wave 2, Second Wave Broken): `earth_tech_gain_mult` ×1.1, live at once.
-- `opens_act3` (wave 3, The Resonator): opens Act 3. No Act 3 exists yet, so it is a record
-  and changes no play.
+- `opens_act3` (wave 3, The Resonator): shows "Opens: Act 3" and is a record that changes no
+  play itself: Act 3 (a draft) opens through the quest chain on the same win, as `battle_won`
+  completes 2.6 Silence the Resonator.
 
 The Achievements view shows them in their own section; each is "??" until the arrival has been
 seen this career (the `swarm_arrived` flag) or while cheats are on.
