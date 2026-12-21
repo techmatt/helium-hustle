@@ -1959,23 +1959,68 @@ div.effect-source {
   text-align: center;
   font-size: 13px;
 }
-/* What the faction gives now, one plain line (242); a negative rank's costs more. */
-.axis-effect {
-  text-align: center;
-  font-size: 14px;
-  margin: 6px 0 2px;
-}
+/* A negative rank's effects cost more (242). */
 .axis-effect-down {
   color: var(--neg);
 }
-/* The Show every effect list (242): every ideology effect in force, its formula on hover. */
-.ideology-details {
-  margin: 0 0 12px;
+/* The top section (423): three columns, one a faction, each its rank line, this run's score
+   change by source with the per-fund rates, then its effects; the shared lines under them. */
+.ideo-cols {
+  --tone: var(--line);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 10px;
+}
+.ideo-col {
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--tone) 55%, var(--line));
+  border-top: 3px solid var(--tone);
+  border-radius: 6px;
+  padding: 8px 10px 10px;
+  font-size: 13px;
+  min-width: 0;
+}
+.ideo-col-name {
+  margin: 0 0 2px;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.ideo-col-rank {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ideo-col-head {
+  margin: 8px 0 2px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ideo-moves li,
+.ideo-effects li,
+.ideo-shared li {
+  padding: 2px 0;
+}
+.ideo-amt {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ideo-col-head .ideo-amt {
   font-size: 13px;
 }
-.ideology-details li {
-  padding: 2px 0;
-  cursor: help;
+.ideo-rate,
+.ideo-formula {
+  font-size: 12px;
+  padding-left: 10px;
+}
+.ideo-formula {
+  color: var(--muted);
+}
+.ideo-shared {
+  margin: 0 0 14px;
+  font-size: 13px;
 }
 .axis-nationalist {
   color: var(--axis-nationalist);

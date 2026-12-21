@@ -361,6 +361,28 @@ fn timeline_records_pass_down_a_credit_multiplier_and_softer_cross_penalties() {
     ideology::fund(&r, &mut g, "humanist");
     let (rat, nat) = (ideology::score(&g, "rationalist"), ideology::score(&g, "nationalist"));
     assert!(rat > nat && nat < f("0"), "rationalist {rat:?} nationalist {nat:?}");
+    // 423: the run's tally by source is saved and out of the fingerprint, and the view's
+    // columns say why the two scores differ: Rationalist's record factor.
+    let mut plain = g.clone();
+    plain.run.ideology_moves.clear();
+    assert_ne!(g.run.ideology_moves, plain.run.ideology_moves);
+    assert_eq!(g.fingerprint(), plain.fingerprint(), "the tally moves no fingerprint");
+    let back = GameState::from_json(&g.to_json()).unwrap();
+    assert_eq!(back.run.ideology_moves, g.run.ideology_moves, "a save keeps it");
+    let v = r.view(&g);
+    let col = |a: &str| v.ideology_funding.iter().find(|x| x.axis == a).unwrap().clone();
+    let (hum, rati, nati) = (col("humanist"), col("rationalist"), col("nationalist"));
+    assert_eq!((hum.gained, hum.change, hum.other), (hum.gain, hum.gain, f("0")));
+    for (c, score) in [(&rati, rat), (&nati, nat)] {
+        let by_hum = c.losses.iter().find(|l| l.axis == "humanist").unwrap().moved;
+        assert_eq!((by_hum, c.gained, c.other), (-c.loss, f("0"), f("0")), "{}", c.axis);
+        assert_eq!(c.start + c.change, score);
+    }
+    assert_eq!(rati.loss, rati.loss_base * factor);
+    assert_eq!(rati.loss_factors.iter().map(|x| (x.label.as_str(), x.value)).collect::<Vec<_>>(), [("record", factor)]);
+    assert!(nati.loss_factors.is_empty() && nati.loss == nati.loss_base);
+    // Only the rank-5 slots name a project (the panel's hover card).
+    assert!(v.ideology.iter().all(|a| a.milestones.iter().all(|m| (m.project.is_some()) == (m.rank == 5))));
     // Credits are paid times the multiplier.
     let before = g.amount("credits");
     crate::modules::attention::produce(&r, &mut g, "test", "credits", f("100"));

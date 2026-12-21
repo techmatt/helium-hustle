@@ -60,7 +60,7 @@ pub use self::breakdown::{BreakdownView, FlowRow, ShortView};
 pub use self::cortex::{CortexView, NodeView, Pending, SetupSlot, TheoremView};
 pub use self::earth_tech::{EarthTechView, TechPartView, TrackView, UpgradeView};
 pub use self::help::{HelpItem, HelpRow, ResourceHelp};
-pub use self::ideology_effects::IdeologyEffect;
+pub use self::ideology_effects::{AxisFunding, IdeologyEffect};
 pub use self::programs::{
     Choice, ClauseView, ConditionView, Light, LinesRun, ProgramStatus, ProgramView, ReadingView, VariableView, VerbView,
 };
@@ -839,8 +839,11 @@ pub struct View {
     /// showed the keys).
     pub active_modifiers: Shown<Vec<effects::EffectGroup>>,
     /// Every effect in force that comes from an ideology rank, and how fast scores
-    /// fade (the Ideologies panel's cards and Details, 242).
+    /// fade (the Ideologies panel's columns and shared lines; 242, 423).
     pub ideology_effects: Shown<Vec<IdeologyEffect>>,
+    /// (423) Each axis's score change this run by source and what one Fund does now (the
+    /// Ideologies panel's columns).
+    pub ideology_funding: Shown<Vec<AxisFunding>>,
     /// Every live project reward as text, `Project: what it gives`.
     pub live_rewards: Shown<Vec<String>>,
     /// (299) "Send excess production to projects" is on (the Projects screen's checkbox).
@@ -1093,6 +1096,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         modifiers: Shown::new(skip, "modifiers", || MODIFIER_KEYS.iter().map(|&k| (k, modifier(r, g, k))).collect()),
         active_modifiers: Shown::new(skip, "active_modifiers", || effects::active_modifiers(r, g)),
         ideology_effects: Shown::new(skip, "ideology_effects", || ideology_effects::effects(r, g)),
+        ideology_funding: Shown::new(skip, "ideology_funding", || ideology_effects::funding(r, g)),
         career: stats::career(r, g),
         next_run,
         last_run: g.career.last_run.clone(),

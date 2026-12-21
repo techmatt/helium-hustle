@@ -1,0 +1,241 @@
+{
+  "records": [
+    {
+      "axis": "nationalist",
+      "rank": 6,
+      "cross_factor": "0.581395"
+    },
+    {
+      "axis": "humanist",
+      "rank": 0,
+      "cross_factor": "1.000000"
+    },
+    {
+      "axis": "rationalist",
+      "rank": 0,
+      "cross_factor": "1.000000"
+    }
+  ],
+  "scores": [
+    {
+      "axis": "nationalist",
+      "score": "-5.813940",
+      "rank": 0
+    },
+    {
+      "axis": "humanist",
+      "score": "20.000000",
+      "rank": 0
+    },
+    {
+      "axis": "rationalist",
+      "score": "-10.000000",
+      "rank": 0
+    }
+  ],
+  "funding": [
+    {
+      "axis": "nationalist",
+      "start": "0.000000",
+      "change": "-5.813940",
+      "gained": "0.000000",
+      "losses": [
+        {
+          "axis": "humanist",
+          "moved": "-5.813940"
+        },
+        {
+          "axis": "rationalist",
+          "moved": "0.000000"
+        }
+      ],
+      "other": "0.000000",
+      "gain": "1.000000",
+      "gain_base": "1.000000",
+      "gain_factors": [],
+      "loss": "0.290697",
+      "loss_base": "0.500000",
+      "loss_factors": [
+        {
+          "label": "record",
+          "value": "0.581395"
+        }
+      ]
+    },
+    {
+      "axis": "humanist",
+      "start": "0.000000",
+      "change": "20.000000",
+      "gained": "20.000000",
+      "losses": [
+        {
+          "axis": "nationalist",
+          "moved": "0.000000"
+        },
+        {
+          "axis": "rationalist",
+          "moved": "0.000000"
+        }
+      ],
+      "other": "0.000000",
+      "gain": "1.000000",
+      "gain_base": "1.000000",
+      "gain_factors": [],
+      "loss": "0.500000",
+      "loss_base": "0.500000",
+      "loss_factors": []
+    },
+    {
+      "axis": "rationalist",
+      "start": "0.000000",
+      "change": "-10.000000",
+      "gained": "0.000000",
+      "losses": [
+        {
+          "axis": "nationalist",
+          "moved": "0.000000"
+        },
+        {
+          "axis": "humanist",
+          "moved": "-10.000000"
+        }
+      ],
+      "other": "0.000000",
+      "gain": "1.000000",
+      "gain_base": "1.000000",
+      "gain_factors": [],
+      "loss": "0.500000",
+      "loss_base": "0.500000",
+      "loss_factors": []
+    }
+  ],
+  "columns": {
+    "nationalist": {
+      "rank": "Rank 0 · ×1.00 · score −5.8",
+      "change": "This run: −5.8",
+      "rows": [
+        {
+          "text": "0 from funding Nationalists+1 per Nationalist fund",
+          "moved": "0.000000",
+          "perFund": "1.000000"
+        },
+        {
+          "text": "−5.8 from funding Humanists−0.29 per Humanist fund (record ×0.58)",
+          "moved": "-5.813940",
+          "perFund": "0.290697"
+        },
+        {
+          "text": "0 from funding Rationalists−0.29 per Rationalist fund (record ×0.58)",
+          "moved": "0.000000",
+          "perFund": "0.290697"
+        }
+      ],
+      "effects": [],
+      "text": "NationalistRank 0 · ×1.00 · score −5.8This run: −5.80 from funding Nationalists+1 per Nationalist fund−5.8 from funding Humanists−0.29 per Humanist fund (record ×0.58)0 from funding Rationalists−0.29 per Rationalist fund (record ×0.58)Effects nowThis faction gives you nothing yet."
+    },
+    "humanist": {
+      "rank": "Rank 0 · ×1.00 · score 20",
+      "change": "This run: +20",
+      "rows": [
+        {
+          "text": "+20 from funding Humanists+1 per Humanist fund",
+          "moved": "20.000000",
+          "perFund": "1.000000"
+        },
+        {
+          "text": "0 from funding Nationalists−0.5 per Nationalist fund",
+          "moved": "0.000000",
+          "perFund": "0.500000"
+        },
+        {
+          "text": "0 from funding Rationalists−0.5 per Rationalist fund",
+          "moved": "0.000000",
+          "perFund": "0.500000"
+        }
+      ],
+      "effects": [],
+      "text": "HumanistRank 0 · ×1.00 · score 20This run: +20+20 from funding Humanists+1 per Humanist fund0 from funding Nationalists−0.5 per Nationalist fund0 from funding Rationalists−0.5 per Rationalist fundEffects nowThis faction gives you nothing yet."
+    },
+    "rationalist": {
+      "rank": "Rank 0 · ×1.00 · score −10",
+      "change": "This run: −10",
+      "rows": [
+        {
+          "text": "0 from funding Rationalists+1 per Rationalist fund",
+          "moved": "0.000000",
+          "perFund": "1.000000"
+        },
+        {
+          "text": "0 from funding Nationalists−0.5 per Nationalist fund",
+          "moved": "0.000000",
+          "perFund": "0.500000"
+        },
+        {
+          "text": "−10 from funding Humanists−0.5 per Humanist fund",
+          "moved": "-10.000000",
+          "perFund": "0.500000"
+        }
+      ],
+      "effects": [],
+      "text": "RationalistRank 0 · ×1.00 · score −10This run: −100 from funding Rationalists+1 per Rationalist fund0 from funding Nationalists−0.5 per Nationalist fund−10 from funding Humanists−0.5 per Humanist fundEffects nowThis faction gives you nothing yet."
+    }
+  },
+  "shared": [
+    "While you are retired, every faction's score fades, halving every 1.6 years."
+  ],
+  "fade": {
+    "days": "584.000000",
+    "dpy": 365,
+    "years": "1.6"
+  },
+  "formulas": [
+    "0.5 × 0.581 (record) = 0.291",
+    "0.5 × 0.581 (record) = 0.291",
+    "Half-life 584 days × 1 = 584 days: each day away, every score × 0.5^(1 ÷ 584)"
+  ],
+  "milestoneCard": {
+    "project": "power_exchange",
+    "name": "Lunar Power Exchange",
+    "note": "Rank 5: Opens the Lunar Power Exchange project",
+    "cost": "Costs: 2,500 2,000 500 300",
+    "effects": [],
+    "desc": "You join the lunar power exchange and sell your spare power to Earth's grid.",
+    "text": "Rank 5: Opens the Lunar Power Exchange projectLunar Power ExchangeWhen completed: Energy past its cap sells for 0.1 credits each.You join the lunar power exchange and sell your spare power to Earth's grid.Costs: 2,500 2,000 500 300"
+  },
+  "rankTen": {
+    "project": null,
+    "name": null,
+    "note": null,
+    "cost": null,
+    "effects": [],
+    "desc": null,
+    "text": "Rank 10: Shipyard output ×1.2 while rank 10 or more"
+  },
+  "cards": [
+    {
+      "axis": "nationalist",
+      "emblem": true,
+      "rank": "0",
+      "bar": true,
+      "track": true,
+      "effect": false
+    },
+    {
+      "axis": "humanist",
+      "emblem": true,
+      "rank": "0",
+      "bar": true,
+      "track": true,
+      "effect": false
+    },
+    {
+      "axis": "rationalist",
+      "emblem": true,
+      "rank": "0",
+      "bar": true,
+      "track": true,
+      "effect": false
+    }
+  ],
+  "fails": []
+}

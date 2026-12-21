@@ -23,6 +23,14 @@ the record's measure (`Timeline.invested`).
 Scores are unbounded either way and may go negative. A Fund command is an effect command: it
 runs only if its full cost can be paid ([commands.md](commands.md)).
 
+**The run's tally** (423; display only). Each Fund also adds what it moved to
+`Run::ideology_moves` (axis → the axis funded → score added or taken this run), which no rule
+reads: it is saved, cleared with the run and left out of the state's fingerprint, so it moves
+no replay or golden constant. The Ideologies panel's columns show it beside what one Fund
+does now, `fund_push`'s and the cut's factors by name (`view.ideology_funding`: the
+timeline-record factor as "record", then each live source of `ideology_cross_mult`); a
+change the tally doesn't hold (a save from before it) is shown apart.
+
 **Ranks.** Rank *n* costs `rank_base_score × rank_growth^(n−1)` score, so the score that
 reaches rank *n* is
 
@@ -38,8 +46,9 @@ too costly to represent is never reached.
 
 **The modifier.** Each axis has one modifier, `m = rank_multiplier ^ r` with `r` its current
 rank (exact, `Fx::pow_int`, floored to 10^-6 and at least 10^-6): ×1.1 per rank at baseline,
-so a negative rank gives `m` below 1, never zero. The Ideologies card shows each axis's ×m and, in words, what it gives now; Show every effect lists
-every effect below in force, with its formula (`view.ideology_effects`, 242).
+so a negative rank gives `m` below 1, never zero. The Ideologies panel's column for an axis
+shows its ×m and every effect below in force (`view.ideology_effects`, 242); Show every effect
+adds the formulas.
 It divides tagged prices and multiplies the axis's boredom tool, and nothing else scales by it
 (not energy, general output or upkeep; a positive Humanist rank also raises Insight's yield,
 by its own param, not by `m`: [cortex.md](cortex.md)):
@@ -84,7 +93,7 @@ and 20: "Requires Act 3", above, dimmed). At the end of each tick each axis's ra
 the record stays revealed in every later timeline. A project's circle shows filled once
 reached this timeline (the current rank or the career's best rank, which a timeline's end
 clears, at least its rank); the passive's only while the current rank holds it (display only:
-`MilestoneView::lit`).
+`MilestoneView::lit`). A shown project slot's hover is that project's Projects card (423).
 
 **Career bests.** At the end of each tick, and as a run closes (134: a score moved between days, then
 Retire), each axis's best rank and best score in the career are raised to the current ones (they start at 0, so a negative axis leaves them at 0).

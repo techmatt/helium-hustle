@@ -2,7 +2,7 @@
 //   node scripts/unit.mjs   (npm run unit)
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { boredomText, calendarDateText, compact, dateText, decimalOf, delta, fillRate, held, num, perDay, signed, slotLetter, small, span } from '../src/format.ts';
+import { boredomText, calendarDateText, compact, dateText, decimalOf, delta, fadeYears, fillRate, held, num, perDay, signed, slotLetter, small, span } from '../src/format.ts';
 import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
 import { fillParts, fillText, rowById } from '../src/panelText.ts';
@@ -141,6 +141,8 @@ for (const [typed, want] of [['.5', '0.5'], ['5.', '5'], ['+5', '5'], ['1e3', '1
 }
 assert.equal(boredomText('0'), '');
 assert.equal(boredomText('-10'), '−10');
+// 423: the Ideologies fade's half-life in years, one decimal, by the game's days per year.
+assert.deepEqual([fadeYears('584.000000', 365), fadeYears(1168, 365), fadeYears(365, 365)], ['1.6', '3.2', '1.0']);
 // Ideology scores and ranks: a minus sign, none on a figure that shows as 0 (134).
 assert.deepEqual(['-12.5', '-0.01', '3', -2, 0].map((x) => signed(x)), ['−12.5', '0', '3', '−2', '0']);
 // A speculator pool or an arrival odds too small to show is "<0.1", never "0" (165).

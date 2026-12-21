@@ -117,8 +117,8 @@ function HoldButton({ disabled, step, children }: { disabled: boolean; step: (n:
 
 /** A project's card; `compact` (299, the Ships group): the class, its role, how many built
  * this timeline and the funding rows, with no picture or effect lines. */
-/** `readOnly` (401, a program row's hover card): no funding buttons, and no Locked line (the
- * hover card adds its own). */
+/** `readOnly` (401, a program row's hover card; 423, an Ideologies milestone's): no funding
+ * buttons, and no Locked line (the hover card adds its own); one not open yet lists its costs. */
 export function Project({ v, p, fresh, compact = false, readOnly = false }: { v: View; p: ProjectView; fresh: Set<string>; compact?: boolean; readOnly?: boolean }) {
   const key = `project:${p.id}`;
   // Moves the rate by `by` (clamped to 0..max); false once it sits at that bound.
@@ -197,6 +197,20 @@ export function Project({ v, p, fresh, compact = false, readOnly = false }: { v:
         </div>
       </div>
       {!compact && p.description && <p class="desc project-desc">{p.description}</p>}
+      {/* 423: a read-only card of a project not open yet (a milestone's or a program row's
+          hover) has no funding rows: its costs on one line. */}
+      {readOnly && locked && (
+        <p class="small proj-cost" data-testid="project-cost">
+          Costs:{' '}
+          <span class="cost-line">
+            {panelEntries(v.resources, p.costs).map(([res, cost]) => (
+              <span class="cost-item" key={res}>
+                <ResChip v={v} id={res} /> {num(cost)}
+              </span>
+            ))}
+          </span>
+        </p>
+      )}
       {p.unlocked &&
         panelEntries(v.resources, p.costs).map(([res, cost]) => {
           const got = p.progress[res] ?? '0';

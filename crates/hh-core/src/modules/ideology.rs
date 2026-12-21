@@ -224,8 +224,32 @@ pub fn modifier_at(r: &Rules, rank: i64) -> Fx {
     r.p.ideology.rank_multiplier.pow_int(rank).unwrap_or(Fx::MAX).max(Fx::EPSILON)
 }
 
+/// The modifier on every Fund's push (achievements row 1).
+pub const GAIN_KEY: &str = "ideology_gain_mult";
+
+/// The modifier on what a Fund takes from the other axes (271: Unity, Society's capstone; a
+/// Cortex Theorem).
+pub const CROSS_KEY: &str = "ideology_cross_mult";
+
+/// What one Fund of `axis` adds to it: `fund_push` × its growth modifier × `ideology_gain_mult`.
+pub fn fund_push(r: &Rules, g: &GameState, axis: &str) -> Fx {
+    let p = &r.p.ideology;
+    growth_key(axis).map_or(p.fund_push, |k| p.fund_push * crate::modifiers::modifier(r, g, k))
+        * crate::modifiers::modifier(r, g, GAIN_KEY)
+}
+
+/// What one Fund of another axis takes from `axis`: `fund_push × fund_cross_penalty ×
+/// ideology_cross_mult`, times `axis`'s own timeline-record factor.
+pub fn fund_taken(r: &Rules, g: &GameState, axis: &str) -> Fx {
+    let p = &r.p.ideology;
+    p.fund_push
+        * p.fund_cross_penalty
+        * crate::modifiers::modifier(r, g, CROSS_KEY)
+        * super::timeline::cross_factor(r, g, axis)
+}
+
 /// The modifier key multiplying an axis's own growth (its Fund push).
-fn growth_key(axis: &str) -> Option<&'static str> {
+pub fn growth_key(axis: &str) -> Option<&'static str> {
     match axis {
         crate::content::NATIONALIST => Some("nationalist_growth_mult"),
         crate::content::HUMANIST => Some("humanist_growth_mult"),
@@ -240,20 +264,15 @@ fn growth_key(axis: &str) -> Option<&'static str> {
 /// Earth Tech on every Fund (`fund_society_add`) and Earth concern on Fund Nationalists
 /// (`fund_nationalist_concern_add`).
 pub fn fund(r: &Rules, g: &mut GameState, axis: &str) {
-    let p = &r.p.ideology;
-    // Society's capstone, Unity, scales this (271: content's `ideology_cross_mult`), as a
-    // Cortex talent does.
-    let cross = p.fund_push * p.fund_cross_penalty * crate::modifiers::modifier(r, g, "ideology_cross_mult");
-    let push = growth_key(axis).map_or(p.fund_push, |k| p.fund_push * crate::modifiers::modifier(r, g, k))
-        * crate::modifiers::modifier(r, g, "ideology_gain_mult");
-    for &a in AXES {
-        let taken = if a == axis { Fx::ZERO } else { cross * super::timeline::cross_factor(r, g, a) };
-        let v = crate::state::slot(&mut g.run.ideology, a);
-        if a == axis {
-            *v += push;
-        } else {
-            *v -= taken;
-        }
+    let push = fund_push(r, g, axis);
+    // Every move is read before any score changes.
+    let moves: Vec<(&str, Fx)> =
+        AXES.iter().map(|&a| (a, if a == axis { push } else { -fund_taken(r, g, a) })).collect();
+    for (a, moved) in moves {
+        *crate::state::slot(&mut g.run.ideology, a) += moved;
+        // 423: the run's tally by source (display only; saturating, as no rule reads it).
+        let tally = crate::state::slot(g.run.ideology_moves.entry(a.to_string()).or_default(), axis);
+        *tally = tally.saturating_add(moved);
     }
     super::timeline::invest(g, axis, push);
     let society = super::cortex::bonus(g, "fund_society_add");

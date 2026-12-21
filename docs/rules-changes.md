@@ -24,7 +24,9 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   edit that plays the same (a description) runs `set_golden.py` alone: no bump, no row. But
   a change to what the state holds (display-only fields included: `today.flows`, 392) moves
   the fingerprint of games that reach it, golden or not, so it bumps, with a row: a log's
-  exact replay and the checkpoints' staleness go by revision (docs/checkpoints.md).
+  exact replay and the checkpoints' staleness go by revision (docs/checkpoints.md). The one
+  exception is `Run::ideology_moves` (423, Matt): a display tally `GameState::fingerprint`
+  strips, so it moved no fingerprint and bumped nothing.
 - **Removing or renaming a content id** (a quest, say): `git grep` `scenarios/` too; a
   scenario naming a missing id panics at first use and fails every test (258); its art moves
   with it. Every building, project, research, nav and resource row needs its file under

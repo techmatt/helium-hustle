@@ -204,6 +204,7 @@ fn skip_shown(v: &mut crate::view::View) {
     v.modifiers = Shown::Skipped("modifiers");
     v.active_modifiers = Shown::Skipped("active_modifiers");
     v.ideology_effects = Shown::Skipped("ideology_effects");
+    v.ideology_funding = Shown::Skipped("ideology_funding");
     v.nav = Shown::Skipped("nav");
     v.help = Shown::Skipped("help");
     v.activity = Shown::Skipped("activity");

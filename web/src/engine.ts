@@ -642,6 +642,39 @@ export interface MilestoneView {
   /** The circle shows filled (349): a project's once reached this timeline, the passive's
    * only while it holds; never a slot with nothing in it. */
   lit: boolean;
+  /** (423) The project the slot opens, by id (its hover is that project's card); null for
+   * a passive or a slot with nothing in it. */
+  project: string | null;
+}
+
+/** A named factor on a per-fund figure (423): "record", or a modifier source's label. */
+export interface FundFactor {
+  label: string;
+  value: Fx;
+}
+
+/** Why an axis's score is where it is (423; hh-core `view::AxisFunding`): this run's change
+ * by source and what one Fund does now. */
+export interface AxisFunding {
+  axis: string;
+  /** The score the run started with, and the change since. */
+  start: Fx;
+  change: Fx;
+  /** This run's own Fund commands' pushes. */
+  gained: Fx;
+  /** What funding each other faction took this run (zero or negative), in axis order. */
+  losses: { axis: string; moved: Fx }[];
+  /** The change the run's tally doesn't hold (a save from before it; 0 otherwise). */
+  other: Fx;
+  /** One Fund of this axis adds `gain` = `gain_base` × `gain_factors`. */
+  gain: Fx;
+  gain_base: Fx;
+  gain_factors: FundFactor[];
+  /** One Fund of another axis takes `loss` = `loss_base` × `loss_factors` (this axis's
+   * timeline-record factor first, when not 1). */
+  loss: Fx;
+  loss_base: Fx;
+  loss_factors: FundFactor[];
 }
 
 /** An effect in force from an ideology rank (hh-core `view::IdeologyEffect`; its doc says
@@ -1569,6 +1602,7 @@ export interface View {
   active_modifiers: EffectGroup[];
   /** Every effect in force from an ideology rank, and how fast scores fade (242). */
   ideology_effects: IdeologyEffect[];
+  ideology_funding: AxisFunding[];
   /** Every live project reward, as `Project: what it gives`. */
   live_rewards: string[];
   /** "Send excess production to projects" is on (299). */

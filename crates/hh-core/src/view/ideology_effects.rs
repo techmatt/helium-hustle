@@ -206,6 +206,9 @@ pub struct MilestoneView {
     /// is at least `rank`), the passive's only while it holds (`on`). Never for a slot with
     /// nothing in it.
     pub lit: bool,
+    /// (423) The project the slot opens, by id (the panel's hover draws its Projects card
+    /// once the slot's text shows); none for a passive or a slot with nothing in it.
+    pub project: Option<Text>,
 }
 
 /// An axis's milestones, in rank order: the project its rank opens (a project's
@@ -246,7 +249,99 @@ pub(super) fn milestones(r: &Rules, g: &GameState, axis: &str) -> Vec<MilestoneV
             let on = designed && rank >= m;
             let lit = if project.is_some() { rank.max(best) >= m } else { on };
             // A slot with nothing in it is never shown as on: it gives nothing.
-            MilestoneView { rank: m, revealed, on, text, cheat_text, label, lit }
+            let project = project.map(|x| x.id.as_str());
+            MilestoneView { rank: m, revealed, on, text, cheat_text, label, lit, project }
+        })
+        .collect()
+}
+
+/// A named factor on a per-fund figure (423): "record", or a modifier source's label ("Unity").
+#[derive(Debug, Clone, Serialize)]
+pub struct FundFactor {
+    pub label: String,
+    pub value: Fx,
+}
+
+/// What funding one other faction has cost an axis this run (423).
+#[derive(Debug, Clone, Serialize)]
+pub struct FundLoss {
+    /// The faction funded.
+    pub axis: Text,
+    /// The score its Fund commands took this run (zero or negative; `Run::ideology_moves`).
+    pub moved: Fx,
+}
+
+/// Why an axis's score is where it is (423, the Ideologies panel's column): this run's
+/// change by source, and what one Fund does now. The rule is `ideology::fund`; this reads
+/// its two figures (`fund_push`, `fund_taken`) and the run's tally.
+#[derive(Debug, Clone, Serialize)]
+pub struct AxisFunding {
+    pub axis: Text,
+    /// The score the run started with (the career's carried score), and the change since.
+    pub start: Fx,
+    pub change: Fx,
+    /// This run's own Fund commands' pushes.
+    pub gained: Fx,
+    /// Each other faction's funding, in axis order.
+    pub losses: Vec<FundLoss>,
+    /// The change the tally doesn't hold (a save from before the tally; 0 otherwise).
+    pub other: Fx,
+    /// One Fund of this axis adds `gain` = `gain_base` (`fund_push`) × `gain_factors`.
+    pub gain: Fx,
+    pub gain_base: Fx,
+    pub gain_factors: Vec<FundFactor>,
+    /// One Fund of another axis takes `loss` = `loss_base` (`fund_push × fund_cross_penalty`)
+    /// × `loss_factors`: this axis's timeline-record factor ("record", when not 1), then
+    /// `ideology_cross_mult`'s live sources (Unity, a Cortex Theorem).
+    pub loss: Fx,
+    pub loss_base: Fx,
+    pub loss_factors: Vec<FundFactor>,
+}
+
+fn factors(r: &Rules, g: &GameState, key: &str, v: &mut Vec<FundFactor>) {
+    for (s, x) in crate::modifiers::modifier_sources(r, g, key) {
+        v.push(FundFactor { label: s.label(), value: x });
+    }
+}
+
+/// Each axis's [`AxisFunding`], in axis order.
+pub(super) fn funding(r: &Rules, g: &GameState) -> Vec<AxisFunding> {
+    let p = &r.p.ideology;
+    AXES.iter()
+        .map(|&a| {
+            let start = g.career.ideology.get(a).copied().unwrap_or(Fx::ZERO);
+            let change = ideology::score(g, a) - start;
+            let moves = g.run.ideology_moves.get(a);
+            let moved = |by: &str| moves.and_then(|m| m.get(by)).copied().unwrap_or(Fx::ZERO);
+            let gained = moved(a);
+            let losses: Vec<FundLoss> =
+                AXES.iter().filter(|&&b| b != a).map(|&b| FundLoss { axis: b, moved: moved(b) }).collect();
+            let tallied = losses.iter().fold(gained, |t, l| t.saturating_add(l.moved));
+            let mut gain_factors = Vec::new();
+            if let Some(k) = ideology::growth_key(a) {
+                factors(r, g, k, &mut gain_factors);
+            }
+            factors(r, g, ideology::GAIN_KEY, &mut gain_factors);
+            let mut loss_factors = Vec::new();
+            let record = crate::modules::timeline::cross_factor(r, g, a);
+            if record != Fx::ONE {
+                loss_factors.push(FundFactor { label: "record".to_string(), value: record });
+            }
+            factors(r, g, ideology::CROSS_KEY, &mut loss_factors);
+            AxisFunding {
+                axis: a,
+                start,
+                change,
+                gained,
+                losses,
+                other: change - tallied,
+                gain: ideology::fund_push(r, g, a),
+                gain_base: p.fund_push,
+                gain_factors,
+                loss: ideology::fund_taken(r, g, a),
+                loss_base: p.fund_push * p.fund_cross_penalty,
+                loss_factors,
+            }
         })
         .collect()
 }

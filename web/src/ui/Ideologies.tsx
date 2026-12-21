@@ -1,23 +1,21 @@
-// The Ideologies panel: one card a faction, its rank, progress to the next rank and one
-// plain line on what it gives now; a Show every effect checkbox lists every effect in force from the
-// ideologies, each with its formula on hover (242). Shows what the view has: the numbers
-// are the engine's (`view.ideology_effects`), this only words them.
+// The Ideologies panel. On top, three columns, one a faction (423): its rank, ×m and score,
+// this run's score change by source with what one Fund does now and why, then every effect
+// it has in force; the lines of no faction (Focus, the fade) under them. A Show every effect
+// checkbox adds each line's formula (on hover without it). Under those, one card a faction:
+// its emblem, rank, progress to the next rank and milestone track. Shows what the view has:
+// the numbers are the engine's (`view.ideology_effects`, `view.ideology_funding`), this only
+// words them.
 
 import { useState } from 'preact/hooks';
-import type { IdeologyEffect, MilestoneView } from '../engine';
-import { capitalize, num, signed } from '../format';
+import type { AxisFunding, AxisView, FundFactor, IdeologyEffect, MilestoneView } from '../engine';
+import { capitalize, fadeYears, num, signed } from '../format';
 import { storageGet, storageSet } from '../save';
 import { IDEOLOGY_DETAILS_KEY as DETAILS_KEY } from '../storageKeys';
 import type { Store } from '../store';
 import { Bar, PanelHeader, PanelLine, modText, panelText } from './common';
 import { emblemArt } from './cardArt';
 import { Chip } from './icons';
-import { tip } from './helpText';
-
-/** "A", "A and B", "A, B and C". */
-function listText(names: string[]): string {
-  return names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-}
+import { thingHelp, tip } from './helpText';
 
 /** A price factor (1 ÷ m) as "25% cheaper" or "21% more expensive", whole percents. */
 function priceText(factor: number): string {
@@ -30,33 +28,19 @@ function exact(x: string | number): string {
   return String(Number(Number(x).toFixed(3)));
 }
 
-/** A building's name in the plural, for "Data Centers and Batteries 38% cheaper" (every
- * tagged building's name takes -s, or -y to -ies). */
+/** A building's name in the plural, for "Data Centers 38% cheaper" (every tagged building's
+ * name takes -s, or -y to -ies). */
 function plural(name: string): string {
   return /[^aeiou]y$/.test(name) ? `${name.slice(0, -1)}ies` : `${name}s`;
 }
 
-/** A faction's card line: its tagged buildings' price, then each other effect (the
- * sentences of `content/panels.json`, 309). One part stands as it is; several each end
- * with a period (a price or milestone passive is a phrase without one). */
-export function cardLine(effects: IdeologyEffect[]): string {
-  const prices = effects.filter((e) => e.kind === 'price');
-  const parts: string[] = [];
-  if (prices.length > 0) parts.push(`${listText(prices.map((e) => plural(e.subject ?? '')))} ${priceText(Number(prices[0].value))}`);
-  for (const e of effects) {
-    if (e.kind !== 'price') parts.push(effectText(e));
-  }
-  if (parts.length < 2) return parts[0] ?? '';
-  return parts.map((p) => (p.endsWith('.') ? p : `${p}.`)).join(' ');
-}
-
 /** One effect in words (no formula): a price or milestone passive by its name, the rest
  * by their `ideologies.effect_*` line (content/panels.json). */
-function effectText(e: IdeologyEffect): string {
+function effectText(e: IdeologyEffect, daysPerYear: number): string {
   const m = modText(e.value);
   switch (e.kind) {
     case 'price':
-      return `${e.subject} ${priceText(Number(e.value))}`;
+      return `${plural(e.subject ?? '')} are ${priceText(Number(e.value))}.`;
     case 'passive':
       return `${e.subject} ${m}`;
     case 'cap':
@@ -74,8 +58,121 @@ function effectText(e: IdeologyEffect): string {
     case 'concern':
       return panelText('ideologies.effect_concern', { n: num(e.value) });
     case 'fade':
-      return panelText('ideologies.effect_fade', { days: num(e.value) });
+      return panelText('ideologies.effect_fade', { years: fadeYears(e.value, daysPerYear) });
   }
+}
+
+/** A per-fund figure, up to two places, trailing zeros trimmed: 1, 0.5, 0.38; one too small
+ * for two places keeps two figures (0.0031), never "0". */
+function perFund(x: string | number): string {
+  const n = Number(x);
+  return String(Number(n !== 0 && Math.abs(n) < 0.005 ? n.toPrecision(2) : n.toFixed(2)));
+}
+
+/** A score change with its sign: "+12", "−4.6", "0". */
+function change(x: string | number): string {
+  const t = signed(x);
+  return Number(x) > 0 && t !== '0' ? `+${t}` : t;
+}
+
+/** A per-fund figure's named factors: " (record ×0.76, Unity ×0.50)", nothing with none. */
+function factorsText(fs: FundFactor[]): string {
+  return fs.length === 0 ? '' : ` (${fs.map((f) => `${f.label} ${modText(f.value)}`).join(', ')})`;
+}
+
+/** A per-fund figure's formula: "0.5 × 0.76 (record) = 0.38"; none with no factor on it. */
+function fundFormula(base: string, fs: FundFactor[], result: string): string | null {
+  if (fs.length === 0) return null;
+  return `${[exact(base), ...fs.map((f) => `${exact(f.value)} (${f.label})`)].join(' × ')} = ${exact(result)}`;
+}
+
+/** One line of a column or of the shared list, its formula under it with Show every effect
+ * on and on hover without. */
+function Line({ text, formula, details, kind }: { text: string; formula: string; details: boolean; kind: string }) {
+  return (
+    <li data-kind={kind} {...(details ? {} : tip(formula))}>
+      {text}
+      {details && <div class="ideo-formula muted">{formula}</div>}
+    </li>
+  );
+}
+
+/** "A", "A and B", "A, B and C". */
+function listText(names: string[]): string {
+  return names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+/** A faction's column (423): rank, ×m and score; this run's change by source, each with
+ * what one Fund does now and the factors on it by name; then its effects in force. */
+function Column({ a, f, effects, details, daysPerYear }: { a: AxisView; f: AxisFunding | undefined; effects: IdeologyEffect[]; details: boolean; daysPerYear: number }) {
+  const who = capitalize(a.axis);
+  // Its tagged prices share one factor and one line ("Data Centers and Batteries are 38% cheaper.").
+  const prices = effects.filter((e) => e.kind === 'price');
+  const rest = effects.filter((e) => e.kind !== 'price');
+  // A loss's hover: its formula, then what "record" is when it is one of the factors.
+  const lossFormula = f ? fundFormula(f.loss_base, f.loss_factors, f.loss) : null;
+  const lossTip = lossFormula && f?.loss_factors.some((x) => x.label === 'record') ? `${lossFormula}\n${panelText('ideologies.record_hint')}` : lossFormula;
+  const tone = (x: string | number) => (change(x).startsWith('+') ? ' pos' : change(x).startsWith('−') ? ' neg' : '');
+  return (
+    <div class={`ideo-col axis-tone-${a.axis}`} data-testid={`ideology-col-${a.axis}`} data-axis={a.axis}>
+      <h3 class={`ideo-col-name axis-${a.axis}`}>
+        <Chip id={a.axis} title="" /> {who}
+      </h3>
+      <div class="ideo-col-rank" data-testid={`ideology-col-rank-${a.axis}`}>
+        Rank {signed(a.rank)} · {modText(a.modifier)} · score {signed(a.score)}
+      </div>
+      {f && (
+        <>
+          <div class="ideo-col-head" data-testid={`ideology-change-${a.axis}`} {...tip(`This run started at ${signed(f.start)} and stands at ${signed(a.score)}`)}>
+            This run: <span class={`ideo-amt${tone(f.change)}`}>{change(f.change)}</span>
+          </div>
+          <ul class="plain ideo-moves">
+            <li data-testid={`ideology-gain-${a.axis}`} data-moved={f.gained} data-per-fund={f.gain}>
+              <span class={`ideo-amt${tone(f.gained)}`}>{change(f.gained)}</span> from funding {who}s
+              <div class="ideo-rate muted" {...tip(fundFormula(f.gain_base, f.gain_factors, f.gain))}>
+                +{perFund(f.gain)} per {who} fund{factorsText(f.gain_factors)}
+                {details && f.gain_factors.length > 0 && <div class="ideo-formula">{fundFormula(f.gain_base, f.gain_factors, f.gain)}</div>}
+              </div>
+            </li>
+            {f.losses.map((l) => (
+              <li key={l.axis} data-testid={`ideology-loss-${a.axis}-${l.axis}`} data-moved={l.moved} data-per-fund={f.loss}>
+                <span class={`ideo-amt${tone(l.moved)}`}>{change(l.moved)}</span> from funding {capitalize(l.axis)}s
+                <div class="ideo-rate muted" {...tip(lossTip)}>
+                  −{perFund(f.loss)} per {capitalize(l.axis)} fund{factorsText(f.loss_factors)}
+                  {details && f.loss_factors.length > 0 && <div class="ideo-formula">{fundFormula(f.loss_base, f.loss_factors, f.loss)}</div>}
+                </div>
+              </li>
+            ))}
+            {Number(f.other) !== 0 && (
+              <li data-testid={`ideology-other-${a.axis}`}>
+                <span class={`ideo-amt${tone(f.other)}`}>{change(f.other)}</span> from a source this save didn't record
+              </li>
+            )}
+          </ul>
+        </>
+      )}
+      <div class="ideo-col-head">Effects now</div>
+      {effects.length === 0 ? (
+        <div class="ideo-none muted" data-testid={`axis-effect-${a.axis}`}>
+          {panelText('ideologies.no_effect')}
+        </div>
+      ) : (
+        <ul class={`plain ideo-effects${a.rank < 0 ? ' axis-effect-down' : ''}`} data-testid={`axis-effect-${a.axis}`}>
+          {prices.length > 0 && (
+            <Line
+              text={`${listText(prices.map((e) => plural(e.subject ?? '')))} are ${priceText(Number(prices[0].value))}.`}
+              formula={formula(prices[0])}
+              details={details}
+              kind="price"
+            />
+          )}
+          {rest.map((e, i) => (
+            <Line key={i} text={effectText(e, daysPerYear)} formula={formula(e)} details={details} kind={e.kind} />
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 /** The effect's formula, the engine's numbers (the hover). */
@@ -105,7 +202,8 @@ function formula(e: IdeologyEffect): string {
 
 /** A faction's milestones (283) as a track (349, Earth Tech's row look): a line from rank 0
  * filling to the current rank (never left of 0: a negative rank shows it empty), a circle
- * at each slot's rank with a short label under it and the slot's whole text on hover. A
+ * at each slot's rank with a short label under it and the slot's whole text on hover (423:
+ * a shown project slot's hover is that project's Projects card, the text its note). A
  * circle fills as the engine's `lit` says (a project once reached, the passive while it
  * holds); a slot with nothing in it ("Requires Act 3") shows dimmed. */
 function MilestoneTrack({ s, rank, axis, milestones }: { s: Store; rank: number; axis: string; milestones: MilestoneView[] }) {
@@ -139,7 +237,7 @@ function MilestoneTrack({ s, rank, axis, milestones }: { s: Store; rank: number;
               data-revealed={m.revealed ? '1' : '0'}
               data-lit={m.lit ? '1' : '0'}
               tabIndex={0}
-              {...tip(`Rank ${m.rank}: ${full}`)}
+              {...(shown && m.project ? thingHelp('project', m.project, `Rank ${m.rank}: ${full}`) : tip(`Rank ${m.rank}: ${full}`))}
             >
               <span class="axis-milestone-dot">{m.rank}</span>
               <span class="axis-milestone-label">
@@ -164,6 +262,8 @@ export function Ideologies({ s }: { s: Store }) {
     storageSet(DETAILS_KEY, on ? '1' : '0');
   };
   const effects = v.ideology_effects;
+  // The lines of no faction: Focus's share, the fade while retired.
+  const shared = effects.filter((e) => e.axis === null);
   return (
     <div class="panel" data-panel="ideologies">
       <PanelHeader title="Ideologies" help="ideologies.intro">
@@ -178,12 +278,22 @@ export function Ideologies({ s }: { s: Store }) {
           <PanelLine id="ideologies.intro_unity" vars={{ pct: `${num(Number(v.modifiers.ideology_cross_mult) * 100)}%` }} />
         </p>
       )}
-      {details && (
-        <ul class="plain ideology-details" data-testid="ideology-details">
-          {effects.map((e, i) => (
-            <li key={i} {...tip(formula(e))} data-kind={e.kind} data-axis={e.axis ?? ''}>
-              {e.axis && <Chip id={e.axis} title={capitalize(e.axis)} />} {effectText(e)}
-            </li>
+      <div class="ideo-cols" data-testid="ideology-columns">
+        {v.ideology.map((a) => (
+          <Column
+            key={a.axis}
+            a={a}
+            f={v.ideology_funding.find((x) => x.axis === a.axis)}
+            effects={effects.filter((e) => e.axis === a.axis)}
+            details={details}
+            daysPerYear={v.days_per_year}
+          />
+        ))}
+      </div>
+      {shared.length > 0 && (
+        <ul class="plain ideo-shared" data-testid="ideology-shared">
+          {shared.map((e, i) => (
+            <Line key={i} text={effectText(e, v.days_per_year)} formula={formula(e)} details={details} kind={e.kind} />
           ))}
         </ul>
       )}
@@ -194,8 +304,6 @@ export function Ideologies({ s }: { s: Store }) {
         // Below rank 1 either way the rank is 0: the score's sign says which way it heads, as
         // shown (a score showing 0 doesn't read "0/−39").
         const down = signed(a.score).startsWith('−');
-        const mine = effects.filter((e) => e.axis === a.axis);
-        const line = a.rank === 0 || mine.length === 0 ? panelText('ideologies.no_effect') : cardLine(mine);
         // Each axis a bold card (117): its emblem fills the left edge (a 160 px slot: the
         // axis's painted emblem, 119, or its chip with none), its name centered in its color,
         // a large rank numeral, and a full-width rank bar. The emblem is decorative (242: its
@@ -221,9 +329,6 @@ export function Ideologies({ s }: { s: Store }) {
                 tone={down ? 'red' : 'green'}
                 label={`score ${signed(a.score)} · next rank at ${down ? '−' : ''}${num(a.next_rank_score)}`}
               />
-              <div class={`axis-effect${a.rank < 0 ? ' axis-effect-down' : ''}`} data-testid={`axis-effect-${a.axis}`}>
-                {line}
-              </div>
               <MilestoneTrack s={s} rank={a.rank} axis={a.axis} milestones={a.milestones} />
               <div class="axis-best muted">Career best rank: {v.career.max_ideology_ranks[a.axis] ?? 0}</div>
             </div>

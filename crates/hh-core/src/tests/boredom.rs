@@ -127,7 +127,7 @@ fn using_a_boredom_tool_leaves_every_ideology_score_unchanged() {
 
 #[test]
 fn the_view_lists_each_ideology_effect_in_force_and_only_what_was_seen() {
-    // The Ideologies panel's cards and Details (242): the engine's numbers, one row each.
+    // The Ideologies panel's effect lines (242; its columns since 423): the engine's numbers, one row each.
     let r = rules();
     let mut g = burnt(&r);
     for id in ["recreation_dome_blueprints", "dream_protocols"] {
@@ -163,7 +163,7 @@ fn the_view_lists_each_ideology_effect_in_force_and_only_what_was_seen() {
     assert_eq!((last.kind, last.value), ("fade", r.p.ideology.half_life_days));
 }
 
-/// The Ideologies panel's Details list (`view/ideology_effects.rs`) is written by hand, so
+/// The Ideologies panel's effect list (`view/ideology_effects.rs`) is written by hand, so
 /// a new rule reading a rank would be missing from it (242: the scouts' concern was, until
 /// the review). Every rules file reading a rank or a modifier is listed here with where its
 /// effect shows; a new reader fails this until it gets a Details row (or a reason here).

@@ -398,6 +398,12 @@ pub struct Run {
     pub research: BTreeSet<String>,
     /// Ideology scores by axis.
     pub ideology: BTreeMap<String, Fx>,
+    /// (423) What this run's Fund commands did to each score, by source: axis -> the axis
+    /// funded -> the score added (its own funding) or taken (another's, negative). Display
+    /// only (the Ideologies panel's columns): no rule reads it. Saved, so a reload keeps the
+    /// run's split, and left out of [`GameState::fingerprint`]. Absent while empty.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub ideology_moves: BTreeMap<String, BTreeMap<String, Fx>>,
     /// Project funding rates per day: project -> resource -> rate.
     pub project_rates: BTreeMap<String, BTreeMap<String, Fx>>,
     /// The last drain's take of each funded resource the stock couldn't fully
@@ -897,10 +903,15 @@ impl GameState {
     /// FNV-1a of the JSON form less the config, as 16 hex digits: equal
     /// fingerprints, equal play (the replay and native = wasm checks). The
     /// config is pinned apart (`Config::hash`, the golden's config hash), so
-    /// a config key that changes no play moves no fingerprint.
+    /// a config key that changes no play moves no fingerprint. The run's
+    /// `ideology_moves` (423: a display tally no rule reads, what its Fund commands
+    /// already did to the scores) is left out too.
     pub fn fingerprint(&self) -> String {
         let mut v = serde_json::to_value(self).expect("state serializes");
         v.as_object_mut().expect("state is an object").remove("config");
+        if let Some(run) = v.get_mut("run").and_then(|x| x.as_object_mut()) {
+            run.remove("ideology_moves");
+        }
         hex(fnv1a64(v.to_string().as_bytes()))
     }
 

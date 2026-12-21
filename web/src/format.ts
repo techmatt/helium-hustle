@@ -226,6 +226,12 @@ export function slotLetter(i: number): string {
   return i >= 0 && i < 26 ? String.fromCharCode(65 + i) : String(i + 1);
 }
 
+/** A span of days as years at one decimal, by the game's days per year (423, the Ideologies
+ * fade's half-life): 584 days of 365 is "1.6". */
+export function fadeYears(days: Fx | number, daysPerYear: number): string {
+  return (Number(days) / daysPerYear).toFixed(1);
+}
+
 export function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }

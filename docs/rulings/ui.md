@@ -30,14 +30,22 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   `ideology_art_r2`) (`web/src/assets/ideology/`); an axis with no file shows its chip at 112 px.
   Each card shows its axis's modifier ×m (Matt, 2026-11-27; 129;
   [boredom.md](boredom.md)), and an output scaled by an axis shows that axis's icon beside it.
-  *Cards and Details (Matt, 2026-12-04; 242):* its help line (Matt's one sentence since 415,
-  *Panel text*); each card has rank, progress to the next rank and one plain line on what it
-  gives now (its tagged buildings' price, its boredom tool, a milestone passive; a negative rank
-  says what costs more); a "Show every effect" checkbox, off by default, lists every effect in
-  force from the ideologies and how fast scores fade, each with its formula on hover. The
-  effect lines are Matt's sentences in `panels.json` (2026-12-09; 309). The emblem is
-  decorative (no alt beside the heading). *Default (242):* the engine's
-  `view.ideology_effects` rows; only what the player has seen is named. Milestones: [boredom.md](boredom.md) (349's track).
+  *Columns (Matt, Dec 20; 423):* under its help line (Matt's one sentence since 415, *Panel
+  text*) the top section is three columns, one a faction, saying why its score and rank are
+  where they are: rank, ×m and score; this run's score change split by source (your funding
+  of it, +; the loss from funding each other faction, −) with the per-fund rates, the gain per
+  fund and each loss per fund with its factors named ("−0.38 per Humanist fund (record
+  ×0.76)", Unity when held); then that faction's effects in force. "Show every effect", off
+  by default, adds each line's formula (on hover without it). The shared lines sit under the
+  columns: Focus's share and the fade, in years ("halving every 1.6 years": the half-life in
+  days over the game's days per year, one decimal). The effect lines are Matt's sentences in
+  `panels.json` (2026-12-09; 309). *Default (423, confirmed #15964):* the cards stay under
+  the columns with emblem, name, rank, bar, milestone track and career best, their one-line
+  effect text moved into the columns; the engine's `view.ideology_effects` and
+  `view.ideology_funding` rows (a per-run tally, display only, saved and out of the
+  fingerprint); only what the player has seen is named; a change the tally doesn't hold (a
+  save from before it) shows as its own row. The emblem is decorative (no alt beside the
+  heading). Milestones: [boredom.md](boredom.md) (349's track; 423's hover).
 - **Panel text (Matt, 2026-12-04; 242; headers rewritten Dec 20, 415).** Every panel intro
   and help line lives in `content/panels.json` (one row each, `place` says where). Every
   panel's and takeover's header is one row (`PanelHeader`, common.tsx): **Title** · its help

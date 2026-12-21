@@ -3061,9 +3061,13 @@ The Earth Tech you send yourself counts {m}.
 
 The alert level rises {n} a day faster.
 
-### `panels:ideologies.effect_fade.text` 24624680
+### `panels:ideologies.effect_fade.text` 010dd54a
 
-While you are retired, every faction's score fades, halving every {days} days.
+While you are retired, every faction's score fades, halving every {years} years.
+
+### `panels:ideologies.record_hint.text` 8c11add1
+
+This faction's timeline record softens what funding the others takes from it.
 
 ### `panels:ideologies.effect_fade_talent.text` c9194ba8
 
