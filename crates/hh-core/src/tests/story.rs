@@ -105,7 +105,7 @@ fn act_1_reads_1_1_to_1_7() {
     // A reward line lists only real grants: none for a quest that grants nothing, and
     // panels aren't rewards (1.6 opens the Timeline and Earth Tech unlisted; 136).
     let reward = |id: &str| c.event(id).unwrap().reward.as_str();
-    assert_eq!(reward("qfull_load"), "The Launch Pads command.");
+    assert_eq!(reward("qfull_load"), "You get the Launch Pads command.");
     for id in ["qsmelting", "qfirst_shipment", "qtrade", "qa_voice", "qdeep_space_telescope"] {
         assert_eq!(reward(id), "", "{id} grants nothing");
     }

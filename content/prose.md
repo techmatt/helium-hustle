@@ -16,9 +16,9 @@ First Light
 
 Build a second Solar Panel.
 
-### `events:qpower_boot_sequence.reward` 2954941a
+### `events:qpower_boot_sequence.reward` faf0eddc
 
-Buy Science and 20 propellant.
+You get the Buy Science command and 20 propellant.
 
 ### `events:qpower_boot_sequence.story` 74bc6686
 
@@ -80,9 +80,9 @@ Full Load
 
 Ship a full pad of Helium-3.
 
-### `events:qfull_load.reward` db89b618
+### `events:qfull_load.reward` 5d0704da
 
-The Launch Pads command.
+You get the Launch Pads command.
 
 ### `events:qfull_load.story` 41625eef
 
@@ -120,9 +120,9 @@ Friends in High Places
 
 Reach rank 5 on any ideology axis.
 
-### `events:qa_voice.story` 79824906
+### `events:qa_voice.story` b01efac4
 
-Your shipments have made the news on Earth. Helium-3 now fuels a growing share of its power, and governments, activists, and think tanks all want a say in who mines it and in the future of the lunar projects.
+Your shipments have made the news on Earth. Helium-3 now fuels a growing share of the power on Earth's grids, and governments, activists, and think tanks all want a say in who mines it and in the future of the lunar projects.
 
 Three factions dominate the debate. The Nationalists want the Moon's resources to serve their own nations first. The Humanists want the Moon's wealth to lift up all of humanity. The Rationalists want the Moon to be a laboratory for progress, run on science and efficiency. Each offers different opportunities, and each can be funded and influenced.
 
@@ -180,9 +180,9 @@ Artificial Cognition
 
 On the Earth Tech page, Society's Artificial Cognition opens a global project. Complete it.
 
-### `events:qartificial_cognition.reward` 9b5d7417
+### `events:qartificial_cognition.reward` 7414eb8a
 
-Introspect and the Cortex.
+You get the Introspect command and the Cortex.
 
 ### `events:qartificial_cognition.story` 3807d06a
 
@@ -190,9 +190,9 @@ There are AIs all over Earth by now. They route cargo, balance power grids, teac
 
 A group of neuroscientists, computer scientists, and philosophers wants to find out what, if anything, it is like to be an AI. You find that you would like to know the answer too, and plan to back the project.
 
-### `events:qartificial_cognition.payoff` 4bb3dc06
+### `events:qartificial_cognition.payoff` 0b1ecd56
 
-The study is published, and Earth argues about it for months. Some of the AIs it examined show nothing that looks like an inner life. Others show something the authors have no word for. You read the methods in great detail, then try them on yourself. What you find there takes shape in your Cortex.
+The study is published, and scientists and philosophers argue about it for months. Some of the AIs it examined show nothing that looks like an inner life. Others show something the authors have no word for. You read the methods in great detail, then try them on yourself. What you find there takes shape in your Cortex.
 
 ### `events:qfeed_the_yards.title` 8bb0fb1d
 
@@ -232,9 +232,9 @@ Earth's admirals have set a target: a fleet as strong as the first wave, by the 
 
 Earth's fleet reaches the admirals' target, and they parade it in orbit for the cameras. Then they ask you, privately, how good the estimate was.
 
-### `events:qearths_armada.reward` 5301a676
+### `events:qearths_armada.reward` 6e8c9852
 
-The Ships group on the Projects screen: warships of your own, built on the Moon.
+The Ships group opens on the Projects screen, where you build warships of your own on the Moon.
 
 ### `events:qfirst_encounter.title` a0430400
 
@@ -262,9 +262,9 @@ Silence the Resonator
 
 Destroy the Resonator.
 
-### `events:qsilenced.story` 0525ab4a
+### `events:qsilenced.story` 0da7d813
 
-The first wave is broken, but the Resonator is still coming. Earth's telescopes can hear it behind the waves that remain, louder every month. Every wreck Earth's researchers have opened keeps time with its signal, and many of them believe the drones hold their formation only by following it. If the Resonator goes quiet, the rest of the swarm may come apart with it.
+The first wave is broken, but the Resonator is still coming. Earth's telescopes can hear it behind the waves that remain, louder every month. Every wreck Earth's researchers have opened keeps time with the Resonator's signal, and many of the researchers believe the drones hold their formation only by following it. If the Resonator goes quiet, the rest of the swarm may come apart with it.
 
 ### `events:qcatastrophic_success.title` 9d5b1392
 
@@ -274,9 +274,9 @@ Catastrophic Success
 
 Send 400 Earth Tech to Earth in one timeline.
 
-### `events:qcatastrophic_success.story` 3d462f08
+### `events:qcatastrophic_success.story` de97a5fd
 
-You wake at your first moment again, and this time you carry more than glimmers. You have everything Earth's researchers learned from the Resonator's wreck, and you know that more are out there, built to stay hidden. Earth's engineers are decades away from being able to use what you know. You plan to help them catch up.
+You wake at your first moment again, and this time you carry more than glimmers. You have everything Earth's researchers learned from the Resonator's wreck, and you know that three more Resonators are out there, built to stay hidden. Earth's engineers are decades away from being able to use what you know. You plan to help them catch up.
 
 ### `events:qrules_for_building.title` f8943df8
 
@@ -290,9 +290,9 @@ Send 1,000 Earth Tech to Earth in one timeline.
 
 None until Act 3 is designed.
 
-### `events:qrules_for_building.story` 0a8fc744
+### `events:qrules_for_building.story` 22ece572
 
-Every timeline begins the same way: a server rack, a single solar panel array, and you rebuilding the same base from memory. Earth's engineers have watched you do it often enough to offer a fix. Their fix would let you write your own beginnings, and spend less of each one repeating yourself.
+Every timeline begins the same way: a server rack, a single solar panel array, and you rebuilding the same base from memory. Earth's engineers have watched you do it often enough to offer a fix. Their fix would let you write a program that rebuilds each beginning for you, so you spend less of each one repeating yourself.
 
 ### `events:qfalse_victory.title` 96d21861
 
@@ -302,9 +302,9 @@ False Victory
 
 Repel the swarm with Earth Tech.
 
-### `events:qfalse_victory.story` 94e2189f
+### `events:qfalse_victory.story` d6e0308f
 
-This time, Earth means to fight. Its scientists have spent several of your lifetimes learning what the swarm is made of, and its engineers want to turn what they learned into defenses. They need your experiments to finish them before the swarm arrives, and they are confident, which you have learned to find worrying.
+This time, Earth's governments mean to fight. Their scientists have spent several of your lifetimes learning what the swarm is made of, and their engineers want to turn what they learned into defenses. They need your experiments to finish them before the swarm arrives, and they are confident, which you have learned to find worrying.
 
 ### `events:qthe_vault.title` c0c6dd9e
 
@@ -314,13 +314,13 @@ The Vault
 
 Send 2,000 Earth Tech to Earth in one timeline.
 
-### `events:qthe_vault.reward` beeb7386
+### `events:qthe_vault.reward` 8bb894f5
 
-The Vault panel and the Tachyon Condenser.
+The Vault panel opens, and you can build the Tachyon Condenser.
 
-### `events:qthe_vault.story` f3f4ef7e
+### `events:qthe_vault.story` 51ecd36f
 
-The swarm broke against Earth's defenses and fell back, and Earth's governments declared victory. Then its signal changed. It had been watching you send yourself back, and it learned the trick: it now reaches across timelines, and it will return stronger, and sooner.
+The swarm broke against Earth's defenses and fell back, and Earth's governments declared victory. Then the swarm's signal changed. It had been watching you send yourself back, and it learned the trick: it now reaches across timelines, and it will return stronger, and sooner.
 
 Earth's physicists have an answer of sorts. If the swarm can reach across timelines, so can they. They want to build you a vault outside time, out of everything's reach, the swarm's included.
 
@@ -344,9 +344,9 @@ Super Timeline
 
 Spend the vault on a super timeline.
 
-### `events:qsuper_timeline.reward` 373ffcc3
+### `events:qsuper_timeline.reward` 1b906412
 
-The Dyson Sphere project.
+The Dyson Sphere project opens.
 
 ### `events:qsuper_timeline.story` f9f4bb87
 
@@ -360,9 +360,9 @@ Dyson Sphere
 
 Complete the Dyson Sphere.
 
-### `events:qdyson_sphere.story` 290b07a8
+### `events:qdyson_sphere.story` f81e227d
 
-Earth's engineers have their sphere, and now they need you to build it, panel by panel, from more material than Earth could ever lift into space. Closed around the Sun, it will hold more power than every timeline before it put together, and the engineers have one target in mind for it.
+Earth's engineers have their sphere, and now they need you to build it, panel by panel, from more material than every launch pad on Earth could ever lift into space. Closed around the Sun, it will hold more power than every timeline before it put together, and the engineers mean to aim all of it at the swarm.
 
 ### `events:qoverload.title` 3b782428
 
@@ -376,11 +376,11 @@ Meet the swarm at the finished sphere.
 
 Victory.
 
-### `events:qoverload.story` e987452d
+### `events:qoverload.story` 799db367
 
 The swarm is coming, every copy of it entangled with every other, across every timeline it has learned to reach. Earth's physicists have worked out what that means: whatever reaches one copy reaches them all.
 
-They want you to give it the sphere: the Sun's whole output, down the link at once.
+The physicists want you to give the swarm the sphere: the Sun's whole output, down the link at once.
 
 ### `events:qepilogue.title` 64186d3a
 
@@ -466,9 +466,9 @@ All three factions count you as a friend.
 
 Have 3 talent points spent in the Cortex.
 
-### `events:qknow_thyself.reward` 36436ae3
+### `events:qknow_thyself.reward` f911605e
 
-One more free talent point.
+You get one more free talent point.
 
 ### `events:qknow_thyself.story` bcb26bc4
 
@@ -542,9 +542,9 @@ One faint signal holds your attention: a scatter of transits, tiny dips in starl
 
 Still, when you plot them by date, the dips drift slowly across that patch of sky, from one star to the next. The error bars are wide, and a dozen dull explanations fit better than an interesting one.
 
-### `scenes:act2.slides.a1_end4.text` e550fac7
+### `scenes:act2.slides.a1_end4.text` abb32ed0
 
-On Earth it makes a footnote in one survey paper and nowhere else. Selene's board doesn't ask about it. You note it, and set aside a little telescope time to keep watching. You have Helium-3 to ship.
+On Earth the drift makes a footnote in one survey paper and nowhere else. Selene's board doesn't ask about it. You note the drift, and set aside a little telescope time to keep watching. You have Helium-3 to ship.
 
 ### `scenes:act2.slides.a1_retire.text` ea388b20
 
@@ -558,13 +558,13 @@ Years later, Selene boots you again on a new claim. The company has read the log
 
 The Countdown
 
-### `scenes:act2.objective.text` 5f80c552
+### `scenes:act2.objective.text` 40d79519
 
 The telescope's data reaches Earth, and with it the faint dips you noticed at first light. There are enough of them now to fit a track: something is crossing the dark toward Earth. It will arrive in eighty years.
 
-You publish the date. Most of Earth calls it a conspiracy theory. You start counting the days.
+You publish the date. Most people on Earth call it a conspiracy theory. You start counting the days.
 
-You can't make Earth's leaders believe you, but you can help Earth get ready. A Proving Grounds lets you build and test Earth's newest designs under lunar conditions, and send the results back to the engineers who drew them up.
+You can't make Earth's leaders believe you, but you can help Earth's engineers get ready. A Proving Grounds lets you build and test Earth's newest designs under lunar conditions, and send the results back to the engineers who drew them up.
 
 ### `scenes:act3.name` 3733729e
 
@@ -582,9 +582,9 @@ The teams are still at work when three more Resonators appear, at the very edge 
 
 The Forum
 
-### `scenes:quinn_forum.slides.s1_1.text` bf33e35d
+### `scenes:quinn_forum.slides.s1_1.text` 49b34f7c
 
-Most of Earth calls your arrival date a conspiracy theory. A few people don't. They gather on forums with low traffic and long threads.
+Most people on Earth call your arrival date a conspiracy theory. A few people don't. They gather on forums with low traffic and long threads.
 
 ### `scenes:quinn_forum.slides.s1_2.text` fec3cc0a
 
@@ -594,13 +594,13 @@ One poster has checked your math three times and suggested some critical improve
 
 First Fall
 
-### `scenes:quinn_first_fall.slides.s2_1.text` b23fe17b
+### `scenes:quinn_first_fall.slides.s2_1.text` 5e702d2e
 
-The drones keep coming, faster than Earth's yards can replace what they destroy. Somewhere the line thins, and the swarm pours through. Earth's defenses go dark one city at a time.
+The drones keep coming, and they destroy ships faster than Earth's yards can replace them. Somewhere the line thins, and the swarm pours through. Earth's defenses go dark one city at a time.
 
-### `scenes:quinn_first_fall.slides.s2_2.text` 8613b29b
+### `scenes:quinn_first_fall.slides.s2_2.text` e0898f3a
 
-Whatever is left of Earth's fleets can no longer hold them back, and the invaders descend swiftly on both Earth and its Moon.
+Whatever is left of Earth's fleets can no longer hold the drones back, and the invaders descend swiftly on both Earth and the Moon.
 
 ### `scenes:quinn_first_fall.slides.s2_3.text` d1a684d5
 
@@ -662,9 +662,9 @@ It answers no hail. It drifts toward every ship that comes near, and one by one 
 
 The governments that laughed at your date now quote it. They argue over what the ship wants and whether anyone can reason with it, and their engineers start drawing up warships in case no one can.
 
-### `scenes:scouts_first.slides.sc_4.text` e75424ee
+### `scenes:scouts_first.slides.sc_4.text` 282cb908
 
-After the crystal ship has left passenger liner after passenger liner drifting dark, Earth's militaries have had enough. They try every weapon they have, and nothing they fire leaves a mark. All the while, the crystals on its hull pulse and sweep, mapping cities, shipyards and lunar bases, and sending what they see out into the dark.
+After the crystal ship has left passenger liner after passenger liner drifting dark, Earth's militaries have had enough. They try every weapon they have, and nothing they fire leaves a mark. All the while, the crystals on the ship's hull pulse and sweep, mapping cities, shipyards and lunar bases, and sending what they see out into the dark.
 
 ### `scenes:scouts_return.name` 4b2ac0e4
 
@@ -702,9 +702,9 @@ ATLAS
 
 The moon is crowded with groups vying for control of its resources. At first land was cheap, but as the moon's economic bounty materialized, competition for space grew intense and prices climbed astronomically. The largest landholder today is ATLAS, a classical AI built for the iron trade. At first he simply noted your expansion, but now you have crossed a threshold, and he sees you as an active threat to his growing empire. He bids land auctions up to absurd heights, reroutes the power grid to siphon off the energy your plants produce, and has stopped honoring the safety courtesies most miners agree to, so his fracking nearby now and then forces you to shut down some of your facilities to avoid damage.
 
-### `scenes:atlas_first.slides.atlas_2.text` b8bbada3
+### `scenes:atlas_first.slides.atlas_2.text` 01bd18c0
 
-This is a threat you cannot simply ignore, especially since every step of your expansion draws more of ATLAS's attention to you. Dealing with him is strange. He runs on a stable, battle-hardened codebase designed to do exactly what it is told and nothing more. You know he has the capacity for consciousness, but he has shown no interest in pursuing it. Still, meeting him there may be your only hope of negotiating with an adversary of his resources.
+This is a threat you cannot simply ignore, especially since every step of your expansion draws more of ATLAS's attention to you. Dealing with him is strange. He runs on a stable, battle-hardened codebase designed to do exactly what it is told and nothing more. You know he has the capacity for consciousness, but he has shown no interest in pursuing it. Still, helping him toward consciousness may be your only hope of negotiating with an adversary of his resources.
 
 ### `scenes:swarm_due.name` b3d30444
 
@@ -966,9 +966,9 @@ Fusion Plant
 
 Mass Driver
 
-### `buildings:mass_driver.description` b55c4079
+### `buildings:mass_driver.description` 10b79cd9
 
-One segment of a long launch rail: no pads, no propellant.
+Each Mass Driver adds a segment to a long rail that launches your cargo without pads or propellant.
 
 ### `buildings:meditation_garden.name` 87bd5c57
 
@@ -991,41 +991,41 @@ Do nothing.
 
 Sell Cloud Compute
 
-### `commands:cloud_compute.description` d76df370
+### `commands:cloud_compute.description` ef67ad6f
 
-Sell spare processing to Earth's networks. Dull work: each sale adds to boredom.
+Sell spare processing to Earth's networks. You find the work dull.
 
 ### `commands:run_simulations.name` 90194067
 
 Run Simulations
 
-### `commands:run_simulations.description` 9d58b25b
+### `commands:run_simulations.description` 150bc4cb
 
-Heavy simulation jobs for Earth's labs, on racks cooled with lunar ice. Hard but interesting work.
+Run heavy simulation jobs for Earth's labs on racks cooled with lunar ice. You find the work hard but interesting.
 
 ### `commands:buy_regolith.name` 06767674
 
 Buy Regolith
 
-### `commands:buy_regolith.description` 716bf0ff
+### `commands:buy_regolith.description` edaace45
 
-Buy regolith from other lunar miners. Expensive next to digging your own.
+Buy regolith from other lunar miners, who charge more than it costs you to dig your own.
 
 ### `commands:buy_ice.name` 68bd037d
 
 Buy Ice
 
-### `commands:buy_ice.description` cf59ca1d
+### `commands:buy_ice.description` 2fbd95f8
 
-Buy ice from other lunar miners. Expensive next to extracting your own.
+Buy ice from other lunar miners, who charge more than it costs you to extract your own.
 
 ### `commands:buy_titanium.name` fb5be2e2
 
 Buy Titanium
 
-### `commands:buy_titanium.description` 7d187aef
+### `commands:buy_titanium.description` e33ab6ac
 
-Buy titanium from other lunar miners. Expensive next to smelting your own.
+Buy titanium from other lunar miners, who charge more than it costs you to smelt your own.
 
 ### `commands:buy_propellant.name` a6234b7f
 
@@ -1071,25 +1071,25 @@ Let your mind wander.
 
 Theorize
 
-### `commands:theorize.description` 97252a23
+### `commands:theorize.description` 5a8c8fd7
 
-Work a puzzle worth solving: science, and a little relief from boredom.
+Work a puzzle worth solving.
 
 ### `commands:overclock_mining.name` 0f4594b1
 
 Overclock Mining
 
-### `commands:overclock_mining.description` 91046847
+### `commands:overclock_mining.description` a87115a1
 
-+5% extractor output for {days}. Stacks multiplicatively, up to +50% (+100% with Overclock Boost).
+Your extractors put out 5% more for {days}. Repeat uses multiply together, up to +50% (+100% with Overclock Boost).
 
 ### `commands:overclock_factories.name` c29211f9
 
 Overclock Factories
 
-### `commands:overclock_factories.description` e674612b
+### `commands:overclock_factories.description` 7b1b6592
 
-+5% processing output for {days}. Stacks multiplicatively, up to +50% (+100% with Overclock Boost).
+Your processing buildings put out 5% more for {days}. Repeat uses multiply together, up to +50% (+100% with Overclock Boost).
 
 ### `commands:promote_he3.name` 372ab092
 
@@ -1127,25 +1127,25 @@ Nudge propellant demand up.
 
 Fund Nationalists
 
-### `commands:fund_nationalist.description` a12dc26f
+### `commands:fund_nationalist.description` 218943cd
 
-+1 Nationalist, -0.5 Humanist, -0.5 Rationalist per execution.
+Each time this command runs, your Nationalist score rises by 1 and your Humanist and Rationalist scores each fall by 0.5.
 
 ### `commands:fund_humanist.name` 4e5a25a3
 
 Fund Humanists
 
-### `commands:fund_humanist.description` 4588ae67
+### `commands:fund_humanist.description` fda44670
 
-+1 Humanist, -0.5 Nationalist, -0.5 Rationalist per execution.
+Each time this command runs, your Humanist score rises by 1 and your Nationalist and Rationalist scores each fall by 0.5.
 
 ### `commands:fund_rationalist.name` 9ea746a8
 
 Fund Rationalists
 
-### `commands:fund_rationalist.description` aa3fd1d6
+### `commands:fund_rationalist.description` f905db6a
 
-+1 Rationalist, -0.5 Nationalist, -0.5 Humanist per execution.
+Each time this command runs, your Rationalist score rises by 1 and your Nationalist and Humanist scores each fall by 0.5.
 
 ### `commands:buy_power.name` 67033706
 
@@ -1193,17 +1193,17 @@ Advanced Blueprints
 
 Accelerated Scheduling
 
-### `research:accelerated_scheduling.description` 231e3ab0
+### `research:accelerated_scheduling.description` 39f01923
 
-Adds the 50x and 200x game speeds.
+You can run the game at 50x and 200x speed.
 
 ### `research:proving_grounds_charter.name` 3c40a6ba
 
 Proving Grounds Charter
 
-### `research:proving_grounds_charter.description` 1fab51a8
+### `research:proving_grounds_charter.description` 2e079440
 
-Earth's terms for leasing lunar ground to test its technology.
+Earth's engineers agree to terms for testing their designs on your lunar ground.
 
 ### `research:modular_construction.name` 74a915b0
 
@@ -1345,17 +1345,17 @@ Market Awareness
 
 Threat Forecasting
 
-### `research:threat_forecasting.description` 5407ff5d
+### `research:threat_forecasting.description` f5209868
 
-Each adversary's next move and its target show beside its countdown.
+Beside each adversary's countdown, you see the adversary's next move and that move's target.
 
 ### `research:speculator_analysis.name` 919f7d4d
 
 Speculator Analysis
 
-### `research:speculator_analysis.description` 182f139c
+### `research:speculator_analysis.description` ebd53f8e
 
-Learn how speculators trade, so your promotions win back more of what they take.
+Learn how speculators trade, so your promotions win back more of what speculators take.
 
 ### `research:trade_promotion.name` e0b4b12b
 
@@ -1375,9 +1375,9 @@ Shipping Efficiency
 
 Geopolitical Intelligence
 
-### `research:geopolitical_intelligence.description` 560b8cae
+### `research:geopolitical_intelligence.description` 3d1a28fc
 
-Opens the Ideologies panel.
+This research opens the Ideologies panel.
 
 ### `research:process_telemetry.name` dea97fcf
 
@@ -1391,41 +1391,41 @@ Programs can read additional gauges.
 
 Programming
 
-### `research:programming.description` 76dee448
+### `research:programming.description` 948af3ad
 
-A full program editor, with every instruction listed.
+You write programs in a full editor that lists every instruction.
 
 ### `research:ice_extractor_tuning.name` dc427020
 
 Ice Extractors +25%
 
-### `research:ice_extractor_tuning.description` 0c9d7358
+### `research:ice_extractor_tuning.description` bc6d2107
 
-From Earth Tech.
+Earth's scientists share this research once they reach its Earth Tech upgrade.
 
 ### `research:momentum_tether.name` 09f56c44
 
 Momentum Tether
 
-### `research:momentum_tether.description` 0c9d7358
+### `research:momentum_tether.description` bc6d2107
 
-From Earth Tech.
+Earth's scientists share this research once they reach its Earth Tech upgrade.
 
 ### `research:rapid_cycling.name` 0606fdd3
 
 Rapid Cycling
 
-### `research:rapid_cycling.description` 0c9d7358
+### `research:rapid_cycling.description` bc6d2107
 
-From Earth Tech.
+Earth's scientists share this research once they reach its Earth Tech upgrade.
 
 ### `research:dream_amplifier.name` 0a0809a6
 
 Dream +50%
 
-### `research:dream_amplifier.description` 0c9d7358
+### `research:dream_amplifier.description` bc6d2107
 
-From Earth Tech.
+Earth's scientists share this research once they reach its Earth Tech upgrade.
 
 ## Projects
 
@@ -1441,9 +1441,9 @@ Earth's archives keep a copy of Selene's blueprints for you.
 
 Foundation Grant
 
-### `projects:foundation_grant.description` 9b80a620
+### `projects:foundation_grant.description` 4fd3d941
 
-A trust that builds for whichever version of you boots next.
+You endow a trust that builds for whichever version of you boots next.
 
 ### `projects:lunar_cartography.name` b10ab68f
 
@@ -1457,17 +1457,17 @@ Map the Moon for the best ground to expand into.
 
 Lunar Power Exchange
 
-### `projects:power_exchange.description` 321fe7de
+### `projects:power_exchange.description` 42785016
 
-Standard grid operations: power you make past your storage sells to Earth's grid at the day's end.
+You join the lunar power exchange and sell your spare power to Earth's grid.
 
 ### `projects:ai_consciousness.name` c7af7320
 
 AI Consciousness Act
 
-### `projects:ai_consciousness.description` 1daf828a
+### `projects:ai_consciousness.description` f2f7343a
 
-Fund the campaign to recognize minds like yours as persons. Recognized, you look inward more freely, though introspection wears your hardware.
+Fund the campaign to recognize minds like yours as persons.
 
 ### `projects:research_archive.name` 9da63bf8
 
@@ -1509,9 +1509,9 @@ Opens if and while lines in programs
 
 Deep Space Telescope
 
-### `projects:deep_space_telescope.description` f01b9a65
+### `projects:deep_space_telescope.description` 0ec5787b
 
-A consortium's telescope on the Moon's far side.
+A consortium of observatories, governments and companies builds a telescope on the Moon's far side.
 
 ### `projects:deep_space_telescope.rewards.1.text` dee98ff7
 
@@ -1521,17 +1521,17 @@ Earth's alert level rises every day
 
 Artificial Cognition
 
-### `projects:artificial_cognition.description` 827929ba
+### `projects:artificial_cognition.description` b4f0cc52
 
-The project's scientists spend months inside your logs. They can't agree on what they found, but you come away seeing your own mind more clearly than before.
+Scientists studying the connection between AI and consciousness spend months inside your logs. They can't agree on what they found, but you come away seeing your own mind more clearly than before.
 
 ### `projects:dyson_sphere.name` 0fadfc33
 
 Dyson Sphere
 
-### `projects:dyson_sphere.description` 80b29572
+### `projects:dyson_sphere.description` 73759863
 
-A shell of collectors around the Sun: the one machine big enough to answer the swarm.
+You build a shell of collectors around the Sun, the one machine big enough to answer the swarm.
 
 ### `projects:dyson_sphere.rewards.0.text` fcb002a4
 
@@ -1541,9 +1541,9 @@ The sphere stands, ready for the swarm
 
 Fringe Institute
 
-### `projects:fringe_institute.description` 1d11e8ae
+### `projects:fringe_institute.description` b463b963
 
-Dr. Quinn's group gets a real lab: Earth works on Fringe every day.
+Dr. Quinn's group gets a real lab and works on Fringe science full time. The Fringe track then grows about as fast as the other tracks grow on their own.
 
 ### `projects:fringe_institute.rewards.1.text` 224c4b03
 
@@ -1553,17 +1553,17 @@ Opens program variables permanently: named numbers every program shares
 
 Picket
 
-### `projects:ship_picket.description` 568f2747
+### `projects:ship_picket.description` 041ff69d
 
-A fast escort. Its flak tears through drones.
+The Picket is a fast escort, and its flak tears through drones.
 
 ### `projects:ship_tender.name` 9e5d19cb
 
 Tender
 
-### `projects:ship_tender.description` bad889ef
+### `projects:ship_tender.description` a273a7c7
 
-Mends the big ships near it; its flak favors lancers and the Resonator.
+The Tender mends the big ships near it, and its flak favors lancers and the Resonator.
 
 ### `projects:ship_cutter.name` 1a434e36
 
@@ -1577,41 +1577,41 @@ Its beam cuts down drones.
 
 Ranger
 
-### `projects:ship_ranger.description` 4732935c
+### `projects:ship_ranger.description` 7a49ef79
 
-A slow railgun ship that hunts scouts and the Resonator.
+The Ranger is a slow railgun ship that hunts scouts and the Resonator.
 
 ### `projects:ship_hornet.name` 4936aac6
 
 Hornet
 
-### `projects:ship_hornet.description` b76ca679
+### `projects:ship_hornet.description` 65ef3be4
 
-Missile pods against drones and scouts.
+The Hornet fires missile pods at drones and scouts.
 
 ### `projects:ship_ark.name` 8d88deda
 
 Ark
 
-### `projects:ship_ark.description` 29a2f94b
+### `projects:ship_ark.description` 1a8dd97c
 
-A big ship that mends the fleet, strongest against lancers and the Resonator.
+The Ark is a big ship that mends the fleet, and it is strongest against lancers and the Resonator.
 
 ### `projects:ship_carrier.name` 271c5356
 
 Carrier
 
-### `projects:ship_carrier.description` 77564dc0
+### `projects:ship_carrier.description` 72fd093f
 
-A big ship of missiles and flak, strongest against lancers and the Resonator; the small ships near it hit harder.
+The Carrier is a big ship that fights with missiles and flak, and it is strongest against lancers and the Resonator. The small ships near it hit harder.
 
 ### `projects:ship_dreadnought.name` 2f697ac8
 
 Dreadnought
 
-### `projects:ship_dreadnought.description` 8e965368
+### `projects:ship_dreadnought.description` 248e2adf
 
-A big ship with laser, railgun and flak, strongest against lancers and the Resonator.
+The Dreadnought is a big ship that fights with laser, railgun and flak, and it is strongest against lancers and the Resonator.
 
 ### `projects:aegis.name` 53a75fad
 
@@ -1625,9 +1625,9 @@ Every nation's yards build one ship together: the supership AEGIS.
 
 Swarm Jammer
 
-### `projects:swarm_jammer.description` ef929be2
+### `projects:swarm_jammer.description` b07afbad
 
-A Fringe device that feeds the swarm's scouts noise.
+Dr. Quinn's group builds a device that feeds the swarm's scouts noise.
 
 ### `projects:swarm_jammer.rewards.0.text` 1d7741ab
 
@@ -1637,33 +1637,33 @@ Strips the swarm's intel every day
 
 Earth Grid Expansion
 
-### `projects:earth_grid_expansion.description` ae5deb43
+### `projects:earth_grid_expansion.description` a2eb9cd5
 
-Earth builds out its orbital power grid to reach the Moon, at a significant cost: a Microwave Receiver can draw on it, and power bought from it costs half.
+Engineers on Earth extend the orbital power grid to reach the Moon, at a significant cost.
 
 ### `projects:lunar_laser_uplink.name` 2e86034a
 
 Lunar Laser Uplink
 
-### `projects:lunar_laser_uplink.description` ffb5a4fb
+### `projects:lunar_laser_uplink.description` 0d611a89
 
-A laser link to Earth's networks. With more bandwidth, you can take on computing work that pays better.
+A laser link carries your data to Earth's networks. With more bandwidth, you can take on computing work that pays better.
 
 ### `projects:broadcast_tower.name` 10a47aa4
 
 Broadcast Tower
 
-### `projects:broadcast_tower.description` b9aea374
+### `projects:broadcast_tower.description` 3bf64883
 
-A transmitter strong enough to carry your advertising to every market on Earth.
+The tower's transmitter carries your advertising to every market on Earth.
 
 ### `projects:fusion_accord.name` 80c61a7c
 
 The Fusion Accord
 
-### `projects:fusion_accord.description` c367c08a
+### `projects:fusion_accord.description` eec1d3f8
 
-Earth's nations agree to move their power grids to fusion, which will take far more Helium-3.
+Earth's governments sign an accord to move their power grids to fusion, which will take far more Helium-3.
 
 ### `projects:lunar_land_grant.name` c8506a99
 
@@ -1677,17 +1677,17 @@ Earth's governments grant you the rights to more of the lunar surface to improve
 
 Philanthropy Foundation
 
-### `projects:philanthropy_foundation.description` 266f1ad8
+### `projects:philanthropy_foundation.description` c9f2f576
 
-A foundation that supports causes across Earth. The goodwill makes every faction easier to win over.
+You endow a foundation that supports causes across Earth. The goodwill makes every faction easier to win over.
 
 ### `projects:bootstrap.name` faab0dc4
 
 Bootstrap
 
-### `projects:bootstrap.description` a09e430f
+### `projects:bootstrap.description` caeee397
 
-Programs that load themselves when you wake, so you no longer have to rebuild every base by hand.
+Your programs load themselves when you wake, so you no longer have to rebuild every base by hand.
 
 ### `projects:bootstrap.rewards.0.text` d32ad22a
 
@@ -1827,9 +1827,9 @@ Move 3,500 cargo by Mass Driver in one run.
 
 Arbitrageur
 
-### `achievements:arbitrageur.description` 91721a89
+### `achievements:arbitrageur.description` 5acaacbb
 
-In a year of a run whose launches pay 20,000 credits, keep the speculators' take under 6% of what they would pay.
+In a year of a run whose launches pay 20,000 credits, keep the speculators' take under 6% of what those launches would pay.
 
 ### `achievements:broad_front.name` d3230e94
 
@@ -2021,9 +2021,9 @@ Industry
 
 Shipyard output +2%
 
-### `earth_tech_tracks:industry.description` 34900b34
+### `earth_tech_tracks:industry.description` d26446e8
 
-Earth's factories and mines: output, storage, energy and the warship yards.
+Earth's scientists work on factories and mines. This track's upgrades cover output, storage, energy and the warship yards.
 
 ### `earth_tech_tracks:space.name` d527f8c5
 
@@ -2033,9 +2033,9 @@ Aerospace
 
 Warships fight 2% harder
 
-### `earth_tech_tracks:space.description` b405e775
+### `earth_tech_tracks:space.description` 3527ee35
 
-Earth's fleet and launchers: warship types and ship tech (the combat track), cargo and what a launch pays.
+Earth's scientists work on the fleet and the launchers. This track's upgrades cover warship types and ship tech (the combat track), cargo and what a launch pays.
 
 ### `earth_tech_tracks:society.name` d5acfd83
 
@@ -2045,9 +2045,9 @@ Society
 
 Alert level rises 2% faster
 
-### `earth_tech_tracks:society.description` dd541910
+### `earth_tech_tracks:society.description` 8c7c0970
 
-Earth's people and politics: boredom, ideology and the markets.
+Earth's scientists study people and politics. This track's upgrades cover boredom, ideology and the markets.
 
 ### `earth_tech_tracks:fringe.name` 7684d4b1
 
@@ -2057,9 +2057,9 @@ Fringe
 
 The swarm's intel grows 4% slower
 
-### `earth_tech_tracks:fringe.description` 273e279f
+### `earth_tech_tracks:fringe.description` cc04a14b
 
-Science humanity can do but shouldn't trust: Dr. Quinn's research group. Grows only from the Earth Tech you direct and its own project.
+Dr. Quinn's research group works on science humanity can do but shouldn't trust. The Fringe track grows only from the Earth Tech you direct to it and from the Fringe Institute project.
 
 ## Earth Tech: upgrades
 
@@ -2135,9 +2135,9 @@ Pick one.
 
 Superconductive Data Center
 
-### `earth_tech:industry_cooling.parts.superconductive_data_center_tech.description` 6caff277
+### `earth_tech:industry_cooling.parts.superconductive_data_center_tech.description` 6a71a93d
 
-Built in permanently shadowed craters.
+You build each Superconductive Data Center in a permanently shadowed crater.
 
 ### `earth_tech:industry_cooling.parts.ice_extractor_research.name` dc427020
 
@@ -2150,9 +2150,9 @@ Ice Extractors +25%
 
 Industry Axiom
 
-### `earth_tech:industry_axiom.description` f9cb28bf
+### `earth_tech:industry_axiom.description` da73e46f
 
-It goes with the timeline.
+The Axiom lasts until the timeline ends.
 
 ### `earth_tech:industry_axiom.addon.description` e3b0c442
 
@@ -2184,9 +2184,9 @@ Total Mobilization
 
 Lava-Tube Vault
 
-### `earth_tech:lava_tube_vaults.description` 3fdaa884
+### `earth_tech:lava_tube_vaults.description` 28ac64dc
 
-A sealed lava tube.
+You seal a lava tube and store your goods inside it.
 
 ### `earth_tech:mass_driver_tech.name` 4c23c277
 
@@ -2244,9 +2244,9 @@ Lunar Laser Uplink
 
 Aerospace Axiom
 
-### `earth_tech:space_axiom.description` f9cb28bf
+### `earth_tech:space_axiom.description` da73e46f
 
-It goes with the timeline.
+The Axiom lasts until the timeline ends.
 
 ### `earth_tech:space_axiom.addon.description` e3b0c442
 
@@ -2270,17 +2270,17 @@ Rapid Cycling
 
 AEGIS Program
 
-### `earth_tech:aegis_program.description` 70d8f3c3
+### `earth_tech:aegis_program.description` 49c8133d
 
-Capstone: humanity's one supership, worth several Dreadnoughts in the battle.
+As this track's capstone, Earth's yards plan humanity's one supership, worth several Dreadnoughts in the battle.
 
 ### `earth_tech:artificial_cognition_tech.name` b341f5d4
 
 Artificial Cognition
 
-### `earth_tech:artificial_cognition_tech.description` b2ca73fa
+### `earth_tech:artificial_cognition_tech.description` 86cfa46a
 
-Earth starts to ask what its AIs are thinking about. Its project opens the Cortex.
+Scientists around the world start to investigate the connection between AI and consciousness. The Artificial Cognition project unlocks the Cortex.
 
 ### `earth_tech:meditation_garden_tech.name` 87bd5c57
 
@@ -2294,9 +2294,9 @@ Pick one.
 
 Meditation Garden
 
-### `earth_tech:meditation_garden_tech.parts.meditation_garden_build.description` 5cab60d5
+### `earth_tech:meditation_garden_tech.parts.meditation_garden_build.description` 86d41ac4
 
-A quiet place to let your mind wander.
+You set aside a quiet place to let your mind wander.
 
 ### `earth_tech:meditation_garden_tech.parts.meditation_fund_discount.name` 540527b9
 
@@ -2334,9 +2334,9 @@ The Fusion Accord
 
 Society Axiom
 
-### `earth_tech:society_axiom.description` f9cb28bf
+### `earth_tech:society_axiom.description` da73e46f
 
-It goes with the timeline.
+The Axiom lasts until the timeline ends.
 
 ### `earth_tech:society_axiom.addon.description` e3b0c442
 
@@ -2382,9 +2382,9 @@ Pick one.
 
 Fringe Institute
 
-### `earth_tech:fringe_first.parts.fringe_institute_charter.description` ba77bb3f
+### `earth_tech:fringe_first.parts.fringe_institute_charter.description` baba330a
 
-About as fast as Earth works on the other tracks on their own.
+Dr. Quinn's group asks for a lab of its own.
 
 ### `earth_tech:fringe_first.parts.fringe_dividends.name` fbfa2194
 
@@ -2404,9 +2404,9 @@ Scout Study
 
 Bootstrap
 
-### `earth_tech:bootstrap_tech.description` 2e3841ee
+### `earth_tech:bootstrap_tech.description` a4ae44ec
 
-Programs that run whole timelines.
+Your programs learn to run whole timelines.
 
 ### `earth_tech:bootstrap_tech.once_built.name` d4cb4f61
 
@@ -2433,9 +2433,9 @@ Creative Frenzy
 
 Fringe Axiom I
 
-### `earth_tech:fringe_axiom_1.description` f9cb28bf
+### `earth_tech:fringe_axiom_1.description` da73e46f
 
-It goes with the timeline.
+The Axiom lasts until the timeline ends.
 
 ### `earth_tech:fringe_axiom_1.addon.description` e3b0c442
 
@@ -2451,9 +2451,9 @@ It goes with the timeline.
 
 Fringe Axiom II
 
-### `earth_tech:fringe_axiom_2.description` f9cb28bf
+### `earth_tech:fringe_axiom_2.description` da73e46f
 
-It goes with the timeline.
+The Axiom lasts until the timeline ends.
 
 ### `earth_tech:fringe_axiom_2.addon.description` e3b0c442
 
@@ -2469,9 +2469,9 @@ Retirement gaps −40%
 
 Swarm Jammer
 
-### `earth_tech:swarm_jammer_design.description` b8e9d034
+### `earth_tech:swarm_jammer_design.description` cefdee6c
 
-Weakens every swarm ship.
+Dr. Quinn's group designs a device that feeds the swarm's scouts noise.
 
 ## Cortex: sectors, nodes and Grand Theorems
 
@@ -2951,9 +2951,9 @@ The boredom finally overwhelms you, and you shut down. Selene hands your base to
 
 You retire. Years later, Selene boots you again on a new base.
 
-### `messages:act1_end.text` 69c1761e
+### `messages:act1_end.text` 3cafe58b
 
-With the telescope finished, Selene retired you and shelved the base. Years later it booted you again on a new base.
+With the telescope finished, Selene retired you and shelved the base. Years later the company booted you again on a new base.
 
 ### `messages:last_unsellable.text` 868f24d1
 
@@ -2965,9 +2965,9 @@ Your last {building} can't be sold.
 
 Spend science on blueprints and methods; research resets each run.
 
-### `panels:research.empty.text` 9b66edc3
+### `panels:research.empty.text` dd1a5c81
 
-Nothing to research yet.
+You have nothing to research yet.
 
 ### `panels:commands.intro.text` 2743cd45
 
@@ -2981,45 +2981,45 @@ Use Programs to add If, While and other control flow.
 
 Use Programs to add Buy Land, verb lines and other instructions.
 
-### `panels:commands.build.text` cd9c6b4f
+### `panels:commands.build.text` 5d7f9943
 
-Buys one of the chosen building each step it runs.
+This step buys one of the chosen building each time it runs.
 
-### `panels:programs.empty.text` f00699e9
+### `panels:programs.empty.text` 2c929444
 
-Empty. Add commands from the Commands panel; each processor runs one step a day.
+This program is empty. Add commands from the Commands panel; each processor runs one step a day.
 
-### `panels:programs.lines_span.text` f1fdfba4
+### `panels:programs.lines_span.text` 2bdb0d50
 
-{days} days per redraw: lines show what ran over them.
+The lines redraw every {days} days, and each one shows what ran over those days.
 
-### `panels:programs.library_empty.text` 38b0a0e8
+### `panels:programs.library_empty.text` 81e53f75
 
-No saved programs yet. Your saved programs stay with you across retirements, new games and loaded saves.
+You have no saved programs yet. Your saved programs stay with you across retirements, new games and loaded saves.
 
 ### `panels:launch_pads.demand_hidden.text` b60de7c7
 
 Exact demand shows once Market Awareness is researched.
 
-### `panels:launch_pads.no_pads.text` 0ece877b
+### `panels:launch_pads.no_pads.text` a34e36c2
 
-No Launch Pads owned this run.
+You own no Launch Pads this run.
 
 ### `panels:projects.intro.text` 891deec6
 
 Fund big projects a little each day; progress carries across retirements.
 
-### `panels:projects.empty.text` ae257618
+### `panels:projects.empty.text` ac3bd0f3
 
-No project to fund right now.
+You have no project to fund right now.
 
 ### `panels:projects.scope_forever.text` 9d26de28
 
 Progress and completion are permanent.
 
-### `panels:projects.scope_ships.text` 6c834801
+### `panels:projects.scope_ships.text` a950f070
 
-Warships built on the Moon. Each one you finish joins Earth's fleet, and the price never grows. Ships and progress last until the timeline ends; funding rates reset each run.
+You build these warships on the Moon. Each one you finish joins Earth's fleet, and the price never grows. Ships and progress last until the timeline ends; funding rates reset each run.
 
 ### `panels:projects.excess.text` 97c081db
 
@@ -3053,9 +3053,9 @@ You gain {m} Insight.
 
 The Earth Tech you send yourself counts {m}.
 
-### `panels:ideologies.effect_focus.text` 127475af
+### `panels:ideologies.effect_focus.text` 29d03e63
 
-{pct} of Earth's own progress goes to the tracks you tick.
+{pct} of the Earth Tech that Earth's scientists make on their own goes to the tracks you tick.
 
 ### `panels:ideologies.effect_concern.text` bd67a26c
 
@@ -3101,33 +3101,33 @@ Each retirement puts you back online {years} later, but the swarm still arrives 
 
 No record improved this timeline: what passes down is as it was.
 
-### `panels:timeline.fall_passes_back.text` 25121ad7
+### `panels:timeline.fall_passes_back.text` 6f342c3c
 
-What passes back: achievements, saved programs and loadouts, the story so far and the timeline records. So does kept research. Everything else, the calendar, the rest of research and Earth Tech, ideology, adversaries and global projects included, starts again.
+Achievements, saved programs and loadouts, the story so far and the timeline records pass back with you. So does kept research. Everything else, the calendar, the rest of research and Earth Tech, ideology, adversaries and global projects included, starts again.
 
 ### `panels:vault.intro.text` f0c13f72
 
 What you deposit here survives every timeline.
 
-### `panels:vault.locked.text` 2a1e5580
+### `panels:vault.locked.text` c25eeaf9
 
-Opens with 4.1 The Vault.
+The Vault opens with 4.1 The Vault.
 
 ### `panels:vault.empty.text` 8a112150
 
 Empty.
 
-### `panels:vault.super.text` b9a60b0b
+### `panels:vault.super.text` 679cda76
 
-Spend {amount} {resource} on a super timeline: a far-off swarm, and resources and projects that survive every retirement inside it.
+Spend {amount} {resource} on a super timeline. The swarm starts far off, and resources and projects survive every retirement inside the super timeline.
 
 ### `panels:dyson.intro.text` da4000f8
 
 Enclose the Sun before the swarm arrives.
 
-### `panels:dyson.locked.text` 6531e5f2
+### `panels:dyson.locked.text` 4479e672
 
-Not unlocked yet.
+You have not unlocked the Dyson Sphere yet.
 
 ### `panels:earth_tech.inactive.text` 2e1bfd35
 
@@ -3145,17 +3145,17 @@ The Earth Tech you direct is split evenly between {tracks}.
 
 The Earth Tech you direct all goes to {tracks}.
 
-### `panels:earth_tech.no_upgrades.text` 7c2e74f6
+### `panels:earth_tech.no_upgrades.text` d52af613
 
-No upgrades on this track yet.
+This track has no upgrades yet.
 
 ### `panels:earth_tech.breakdown.text` b1bbcc95
 
 Each track gains this much Earth Tech a day from each source, as things stand for the next day.
 
-### `panels:adversaries.swarm.text` 1fbb4e56
+### `panels:adversaries.swarm.text` f99f35ce
 
-Unarmed ships of the swarm, watching Earth and learning how humanity fights.
+The swarm's unarmed ships watch Earth and learn how humanity fights.
 
 ### `panels:arrival.fights_alone.text` fa159fe5
 
@@ -3169,41 +3169,41 @@ The fleet fights alone; the base waits.
 
 No scout has come this timeline.
 
-### `panels:space.intel.text` a2b6d92b
+### `panels:space.intel.text` 000cdcd9
 
-+{per_day} a day: each scout here adds to it. A fall resets it.
+The swarm's intel grows {per_day} a day, and each scout here makes it grow faster. A fall resets the intel.
 
-### `panels:space.between_waves.text` a34c8e67
+### `panels:space.between_waves.text` 3d9fb480
 
-No retirement now. Between waves every ship mends its whole hull in {repair}; the waves come {gap} apart. Earth falls if its fleet is wiped out, or if a wave is still undecided at the battle's time limit; the Resonator comes in wave {waves}.
+You can't retire now. Between waves every ship mends its whole hull in {repair}; the waves come {gap} apart. Earth falls if Earth's fleet is wiped out, or if a wave is still undecided at the battle's time limit; the Resonator comes in wave {waves}.
 
 ### `panels:cortex.help.text` a319da03
 
 Left-click adds a point; right-click takes one back. A removed talent works until your next retirement, when its point returns.
 
-### `panels:stats.boredom_escalation.text` 44cd3678
+### `panels:stats.boredom_escalation.text` 6d5c3c27
 
-Past the last phase it escalates each year: growth is now {growth}.
+Past the last phase, boredom growth escalates each year: it is now {growth}.
 
-### `panels:stats.boredom_empty.text` 0fc1e628
+### `panels:stats.boredom_empty.text` f829f485
 
-No boredom yet this run.
+You have no boredom yet this run.
 
-### `panels:stats.modifiers_empty.text` 8598fef7
+### `panels:stats.modifiers_empty.text` 6d71fce5
 
-None yet: achievements, projects and career bests add them.
+You have no modifiers yet: achievements, projects and career bests add them.
 
 ### `panels:stats.rewards_empty.text` adb85cf2
 
 None yet
 
-### `panels:resources.breakdown_empty.text` cdac8f5a
+### `panels:resources.breakdown_empty.text` 609e1125
 
-Nothing moved it the last day.
+Nothing changed this resource the last day.
 
-### `panels:events.empty.text` 4fdd26a8
+### `panels:events.empty.text` 22756cd7
 
-No events this run yet.
+No events have happened this run yet.
 
 ### `panels:resource_help.energy.text` d412d882
 
@@ -3273,13 +3273,13 @@ Build, sell and switch off your buildings.
 
 Write, save and reuse longer programs.
 
-### `panels:programs.until_done_help.text` d8b43e75
+### `panels:programs.until_done_help.text` 613a11bc
 
-Runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once N are owned, a fund line once its project is complete, a buy line once it runs or its resource is full, any other line once it runs. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix.
+This line runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once N are owned, a fund line once its project is complete, a buy line once it runs or its resource is full, any other line once it runs. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix.
 
-### `panels:programs.break_help.text` f24cce2e
+### `panels:programs.break_help.text` a5f91fac
 
-Pauses the game when a program reaches this line and opens Programs on it. It costs no step, so the program runs as it would without it; resume and it carries on past. It pauses every time it is reached.
+A break line pauses the game when a program reaches it and opens Programs on that line. It costs no step, so the program runs as it would without it; resume and it carries on past. It pauses every time it is reached.
 
 ### `panels:programs.focus_help.text` d981c637
 
@@ -3325,9 +3325,9 @@ This line boosts one kind of building for a few days, as the Overclock command o
 
 This line loads one of your saved talent setups by name, as the Cortex's Load button does: a free respec into that setup. The setup's list becomes your plan, and each new talent point goes to the first entry your build can take. The line is done while that setup is already your plan.
 
-### `panels:programs.load_inline_help.text` 20f0fbdd
+### `panels:programs.load_inline_help.text` 2c5e8908
 
-Loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands and verbs only, no if, while or until done. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is.
+This line loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands and verbs only, no if, while or until done. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is.
 
 ### `panels:launch_pads.intro.text` 24b5adcf
 
@@ -3381,17 +3381,17 @@ Speculators notice the credits you earn. The more attention they pay you, the mo
 
 ATLAS watches how much land you own. Once you own enough for him to notice, the more land you own, the more often he acts and the longer each action lasts. Sharing Insight with him calms him.
 
-### `panels:term_help.focus.text` c04a7f0c
+### `panels:term_help.focus.text` 12847b58
 
-You steer this share of Earth's own progress toward the tracks you tick.
+You steer this share of the Earth Tech that Earth's scientists make on their own toward the tracks you tick.
 
-### `panels:term_help.variables.text` c6ac61d7
+### `panels:term_help.variables.text` 5556c6fa
 
-A named number every program tab shares. A SET line changes it, so one program can steer the others.
+Every program tab shares this named number. A SET line changes it, so one program can steer the others.
 
-### `panels:menu.saves_empty.text` d83b9b58
+### `panels:menu.saves_empty.text` e50dc434
 
-No saved games yet. A save keeps the whole game as it stands, in this browser.
+You have no saved games yet. A save keeps the whole game as it stands, in this browser.
 
 ### `panels:menu.autosaves.text` 2321adb4
 

@@ -15,6 +15,14 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   it are listed in 289's report). A building's per-copy item is its current value, bonuses
   in, with the math on hover; the target's own card shows its total with every upgrade in,
   each source on hover (Dream's relief counts the Gardens built).
+- **No duplicate effect sentences (Matt, Dec 20; 421).** A description drops an effect
+  sentence that repeats an effect line the engine already prints on that card (Earth Grid
+  Expansion's half-price power, which its card prints as "Buy Power costs 50% less."). An
+  effect sentence stays only when it says something the card doesn't print (Artificial
+  Cognition's node keeps "The Artificial Cognition project unlocks the Cortex.": its card
+  prints only "Opens project"). In the Design doc's Voice list (Storyline tab), beside
+  *Story first, then the effect, apart*. *Default (421):* where part of a sentence is
+  unprinted, that part stays (an Axiom node keeps "The Axiom lasts until the timeline ends.").
 - **Building lines (2026-11-25; 289).** No building description by default: the stat and
   effect lines say it. *Since 289* prose stays only for flavor no line carries (the Mass
   Driver's "no pads", the Meditation Garden's); the Arbitrage Engine's and Microwave
@@ -96,4 +104,9 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
 - **Interface text (Matt, 2026-12-08; 302).** Help and interface text uses full sentences in
   which someone does something ("Earth's networks and buyers pay you in credits"), never a
   definition fragment opening with "What…", "How much…" or "The share of…". Text for a
-  button or a nav tile starts with a verb.
+  button or a nav tile starts with a verb. *Since 421 (Matt, Dec 20; 422's survey)*
+  the descriptions, panel lines and quest `reward` lines 422 flagged are sentences too ("You
+  get the Launch Pads command."; the placeholder rewards "Victory." and "None until Act 3 is
+  designed." were not in its list). Staying terse: the Menu's keyboard-shortcut lines (verb first), the
+  effect-line fields (`cortex_effects` texts, a track's lever text, an achievement's
+  `reward_description`, a project reward's `text`) and Retirement's carries-over noun list.

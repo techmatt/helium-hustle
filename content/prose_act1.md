@@ -19,9 +19,9 @@ First Light
 
 Build a second Solar Panel.
 
-### `events:qpower_boot_sequence.reward` 2954941a
+### `events:qpower_boot_sequence.reward` faf0eddc
 
-Buy Science and 20 propellant.
+You get the Buy Science command and 20 propellant.
 
 ### `events:qpower_boot_sequence.story` 74bc6686
 
@@ -83,9 +83,9 @@ Full Load
 
 Ship a full pad of Helium-3.
 
-### `events:qfull_load.reward` db89b618
+### `events:qfull_load.reward` 5d0704da
 
-The Launch Pads command.
+You get the Launch Pads command.
 
 ### `events:qfull_load.story` 41625eef
 
@@ -123,9 +123,9 @@ Friends in High Places
 
 Reach rank 5 on any ideology axis.
 
-### `events:qa_voice.story` 79824906
+### `events:qa_voice.story` b01efac4
 
-Your shipments have made the news on Earth. Helium-3 now fuels a growing share of its power, and governments, activists, and think tanks all want a say in who mines it and in the future of the lunar projects.
+Your shipments have made the news on Earth. Helium-3 now fuels a growing share of the power on Earth's grids, and governments, activists, and think tanks all want a say in who mines it and in the future of the lunar projects.
 
 Three factions dominate the debate. The Nationalists want the Moon's resources to serve their own nations first. The Humanists want the Moon's wealth to lift up all of humanity. The Rationalists want the Moon to be a laboratory for progress, run on science and efficiency. Each offers different opportunities, and each can be funded and influenced.
 
@@ -225,9 +225,9 @@ One faint signal holds your attention: a scatter of transits, tiny dips in starl
 
 Still, when you plot them by date, the dips drift slowly across that patch of sky, from one star to the next. The error bars are wide, and a dozen dull explanations fit better than an interesting one.
 
-### `scenes:act2.slides.a1_end4.text` e550fac7
+### `scenes:act2.slides.a1_end4.text` abb32ed0
 
-On Earth it makes a footnote in one survey paper and nowhere else. Selene's board doesn't ask about it. You note it, and set aside a little telescope time to keep watching. You have Helium-3 to ship.
+On Earth the drift makes a footnote in one survey paper and nowhere else. Selene's board doesn't ask about it. You note the drift, and set aside a little telescope time to keep watching. You have Helium-3 to ship.
 
 ### `scenes:act2.slides.a1_retire.text` ea388b20
 
@@ -241,13 +241,13 @@ Years later, Selene boots you again on a new claim. The company has read the log
 
 The Countdown
 
-### `scenes:act2.objective.text` 5f80c552
+### `scenes:act2.objective.text` 40d79519
 
 The telescope's data reaches Earth, and with it the faint dips you noticed at first light. There are enough of them now to fit a track: something is crossing the dark toward Earth. It will arrive in eighty years.
 
-You publish the date. Most of Earth calls it a conspiracy theory. You start counting the days.
+You publish the date. Most people on Earth call it a conspiracy theory. You start counting the days.
 
-You can't make Earth's leaders believe you, but you can help Earth get ready. A Proving Grounds lets you build and test Earth's newest designs under lunar conditions, and send the results back to the engineers who drew them up.
+You can't make Earth's leaders believe you, but you can help Earth's engineers get ready. A Proving Grounds lets you build and test Earth's newest designs under lunar conditions, and send the results back to the engineers who drew them up.
 
 ## Events (the activity feed and event modals)
 

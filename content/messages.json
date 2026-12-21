@@ -1,6 +1,6 @@
 [
   {"id": "forced_retirement", "text": "The boredom finally overwhelms you, and you shut down. Selene hands your base to another AI and moves you to a new facility to start over."},
   {"id": "retired", "text": "You retire. Years later, Selene boots you again on a new base."},
-  {"id": "act1_end", "text": "With the telescope finished, Selene retired you and shelved the base. Years later it booted you again on a new base."},
+  {"id": "act1_end", "text": "With the telescope finished, Selene retired you and shelved the base. Years later the company booted you again on a new base."},
   {"id": "last_unsellable", "text": "Your last {building} can't be sold."}
 ]
