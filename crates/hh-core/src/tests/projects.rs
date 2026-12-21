@@ -154,6 +154,29 @@ fn projects_drain_at_their_rates_and_complete() {
     assert!(r.view(&g).project_done.is_empty());
 }
 
+/// (425) Every cost paid with no rate set (a new run forgets the rates; a talent's
+/// contribution factor can drop a cost under what is paid): the card shows only "✓ Funded"
+/// lines, with nothing to press, so the day's drain completes it; one still short waits.
+#[test]
+fn a_project_paid_in_full_with_no_rate_set_completes() {
+    let r = rules();
+    let mut g = r.new_game(1);
+    g.run.research.insert("speculator_analysis".into());
+    let id = "speculator_dossier";
+    let paid = |g: &mut GameState, science: &str| {
+        let costs = [("credits".to_string(), f("100")), ("science".to_string(), f(science))];
+        g.career.projects.progress.insert(id.into(), costs.into_iter().collect());
+    };
+    paid(&mut g, "149");
+    r.advance(&mut g, 1);
+    assert!(!crate::modules::projects::completed(&g, id), "science: 149 of 150");
+    paid(&mut g, "150");
+    assert!(g.run.project_rates.is_empty(), "no rate set");
+    r.advance(&mut g, 1);
+    assert_eq!(g.career.projects.completions.get(id), Some(&1));
+    assert!(crate::modules::projects::progress(&g, crate::content::content().project(id).unwrap()).is_none());
+}
+
 #[test]
 fn a_repeatable_project_grows_its_costs_and_keeps_its_rates() {
     use crate::content::{Project, Repeat, Scope};

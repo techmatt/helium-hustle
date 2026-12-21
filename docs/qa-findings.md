@@ -7,7 +7,7 @@ The checker that finds most of these is `web/scripts/qa.mjs` ([web/QA.md](../web
 
 ## Fixed
 
-Rows 1-320 (bug hunts 007 to 381, fixed by 398) are fixed, summarized here by kind so a hunt doesn't
+Rows 1-337 (bug hunts 007 to 399) are fixed, summarized here by kind so a hunt doesn't
 re-report them; the full rows are in git history (`git log -p -- docs/qa-findings.md`: each
 prune's commit holds the rows it folded). A new fixed row continues the table below, and a
 later prune folds it here.
@@ -106,6 +106,12 @@ later prune folds it here.
 - **Rows 314-320 (381, fixed in 398):** the arrival's Continue from the start; a cut nav
   name's title; Earth Tech names broken only at spaces; the left column's compact boredom
   cap; Act 1's first command row; "Career bests (Act 2 runs)"; the action list in IndexedDB.
+- **Rows 321-337 (399):** the Library's Load, Save and Overwrite against a Text draft
+  (the draft dropped or applied first; its flag, its notice, no action a keystroke); no
+  autosave of a loaded, unplayed game; a second Load queued behind the first; two tabs (a
+  page claims the game, `hh.claim`, before reading it; a stood-down or held page writes
+  nothing); a save that can't be set aside downloads; an imported time never ahead; cut save
+  names, "have N" and `load talents "<setup>"` at 1280; Text's italic face; qa's and e2e's own.
 
 Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_replays_…`,
 `a_partial_pass_building_that_ran_in_full_is_not_starved`, `unpaid_upkeep_withholds_…`,
@@ -115,29 +121,27 @@ Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_rep
 `an_unreadable_prior_action_is_listed_not_fatal`, `an_ideology_from_a_fresh_game_still_builds`,
 `every_project_effect_reads_as_a_sentence`, `a_paused_draft_grants_nothing_…`,
 `a_retirement_notes_what_the_run_unlocked_since_its_last_day`, qa's `HH_NEW` *battle* and
-*rows*, e2e section 8 (Text's Apply), 381's hunt.mjs, 398's `storage_check.mjs`.
+*rows*, e2e section 8 (Text's Apply), 381's hunt.mjs, 398's `storage_check.mjs`, 399's
+hunt.mjs A-G (qa's *second tab* check, `npm run unit`).
 
-New fixed rows go in a table here (the next is 338): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 352): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
-| 321 | In Text mode the Library's Load into a tab with an unapplied draft kept the draft on screen; the next speed change or leaving applied it over the loaded lines (398's surface) | The editor drops the draft for the loaded lines and clears the draft flag (`followProgram`, 399) | hunt.mjs D |
-| 322 | The Library's Save and Overwrite in Text mode saved the engine's old lines, not the unapplied text on screen (the row flashed as saved); an empty tab with typed text had Save off | The draft is applied first (`flushDraft`), refused with a notice if it won't apply (399) | hunt.mjs D |
-| 323 | Leaving Text with an edit that would not apply (paused, under 300 ms) wiped its own "not saved" notice at once (the draft flag's action cleared it) | The flag is told before the notice (399) | none (by hand) |
-| 324 | A space typed while running (lines unchanged) set and cleared the draft flag: two recorded actions and two saves a keystroke | The flag reads a parse of the text as it is (399) | hunt.mjs D |
-| 325 | Loading saves one after another wrote an autosave of each unplayed copy: five loads rolled the game played before off the autosaves | No autosave of a game loaded from a listed save and unplayed since (`Save.origin`, 399) | `npm run unit` |
-| 326 | A double-clicked Load (or Load then Restart) queued a second load behind the first: it failed as "another tab" and put the old game's restart points back | A load, restore or wipe under way ignores another (`leaving`, 399) | `npm run unit` |
-| 327 | Opening a second tab: the first tab went on saving while the second read its actions from IndexedDB (async since 398), and the second's claim wrote over that play | A page claims the game (`hh.claim`) once its store opens, before reading the save; the tab playing stands down at once, the newer of two claims wins, and a page back from the bfcache reads it (399) | qa's *second tab* check, hunt.mjs C, G |
-| 328 | With the saved game held (IndexedDB not opened), Export everything exported the stand-in game, the Menu blamed "another tab", and Wipe everything left the IndexedDB saves | A stand-in page refuses Save as, Overwrite, Export and Import everything, naming why; Wipe deletes the database it did not open, and an open queued behind that gives up on its own clock (399) | none (by hand) |
-| 329 | A save that could not be read nor set aside (storage full) was written over by the new game, the notice saying it was set aside | It downloads as a file, and the notice says so (399) | none (by hand) |
-| 330 | A stood-down tab finishing Import everything (a backup its build can't read) wrote its old game over the other tab's | A stood-down tab reloads without writing (399) | none (by hand) |
-| 331 | An imported save from a clock ahead kept its time, and every later save sorted and was named after it | An imported time is never ahead of now (399) | `npm run unit` |
-| 332 | A long save name was cut in its row with nothing to read it by | The name carries a tip (399) | hunt.mjs A (qa's *overflow*) |
-| 333 | Text mode's comments drew a faked italic (IBM Plex Mono italic not bundled; 387) | The italic face bundled (399) | qa's *assets* check, hunt.mjs D |
-| 334 | At 1280 the right column cut a Build or Buy Land up-to row's "have 200" to "have …" (388), and the row's hover didn't carry the count | The hover ends "Have N" (399) | qa's *overflow* check |
-| 335 | All instructions broke `load talents "<setup>"` after its opening quote at 1280 (387's colored spans) | Each word of a shape kept whole (`codeWords`, 399) | hunt.mjs F (qa's *overflow*) |
-| 336 | qa's audit flagged by design: Text mode's colored copy past its clip, a nav name titled as the pointer enters (398), cut text whose hover (`data-tip`, a card's note) carries it | audit.mjs reads those as carried (399) | qa |
-| 337 | e2e section 7 compared Program B with 063's old pad forms, which 393 writes back short | e2e maps them first (399) | e2e |
+| 338 | A project whose every cost was paid with no rate set never completed: its card all "✓ Funded" lines (409) with nothing to press, "Not funded". A new run forgets the rates; the Logic talent's Science contributions can drop a cost under what is paid | The day's drain completes it (rules revision 163, 425) | `a_project_paid_in_full_with_no_rate_set_completes` |
+| 339 | Ctrl+S (402) while typing in a Blocks number or note box saved the program without that edit, and the tab read unsaved again on blur | The box sends its value first (425) | 425's hunt.mjs C |
+| 340 | Ctrl+S in the Library's Save-as box overwrote the tab's source, the typed name ignored; under a story page, run summary or fall it saved the program behind | There it saves under the typed name, as Enter; under those it does nothing (425) | hunt.mjs C |
+| 341 | A break's "Paused: …" notice (416) stayed up over a playing game; a break held back by a space battle opened Programs days later, in mid-play | Playing on ends the break and takes its notice down (425) | hunt.mjs B, F |
+| 342 | A failed `load` line's red grip hovered "failed: couldn't run" (the view's `why` unread, 413/416) | It gives the reason (425) | hunt.mjs B |
+| 343 | A locked line at the bottom of a program never showed red, and a program locked throughout no tint: the wrap inside its step cleared it (413) | That wrap keeps what its own step marked (425) | `a_locked_last_line_stays_red_through_the_wrap` |
+| 344 | A tab of only `break` lines read "no steps ran" (a tab of notes: "no lines to run") | A `break` is no line to run (425) | the same test |
+| 345 | A typed `focus fringe` before its scene, or a `pick` of a part in a "??" row, hovered a card naming it; a locked `focus` line read raw ids in Blocks ("Focus industry, space") | No card for a hidden track or unknown row; the tracks' names (425) | none (code read) |
+| 346 | Another tab's Library name is cut at 12em on the Programs tab row (402, 418) with no hover to read it | Its hover names the source (425) | hunt.mjs C (qa's *overflow*) |
+| 347 | qa's audit flagged by design: All instructions' hover card over the status bar; a Library row's cut name, which its preview card titles | audit.mjs reads the card as an overlay, the name as carried (425) | qa |
+| 348 | A speed pressed while the page owed days (a busy frame, 200x) that passed a `break` or failed a load: the game played on at that speed under "Paused: break" (416) | The pause those days raised stands over the speed pressed (425) | hunt.mjs F |
+| 349 | An All instructions hover card open through a window resize kept its old place, past the new edge | A resize takes it down (425) | hunt.mjs F |
+| 350 | A partly done or skipped line's grip mark (413) was amber on its amber tint in the light theme, 3.4:1 | It takes the accent's text color (425) | contrast.mjs, qa's *contrast* |
+| 351 | e2e failed three checks left stale by 401, 416 and 417 (a locked line's reason, `break` among a new game's entries, Market Cornering's days at its new price) | The checks read today's game (425) | e2e |
 
 ## Deferred (Matt's decisions)
 

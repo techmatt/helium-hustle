@@ -65,6 +65,34 @@ fn a_wrap_through_a_trailing_note_keeps_the_new_passs_first_result() {
     assert_eq!(kinds(&r, &g), [Some(K::Failed), Some(K::Success), None], "the Build's result stays through its pass");
 }
 
+/// (425) A locked line at the bottom: the step that passes it wraps and runs the top line.
+/// Its red stays (the wrap inside that step keeps what the step itself marked), and so does
+/// every line's of a program that is locked throughout; a tab of `break` lines and notes
+/// has no line to run.
+#[test]
+fn a_locked_last_line_stays_red_through_the_wrap() {
+    let r = rules();
+    let mut g = logic_open(&r);
+    one_processor(&r, &mut g);
+    // Dream is not researched in a new game: its line is locked, passed over free.
+    put(&r, &mut g, vec![Entry::command("idle", 1), Entry::command("dream", 1)]).unwrap();
+    assert!(crate::view::build(&r, &g).programs[0].locked[1].is_some(), "Dream is locked");
+    r.advance(&mut g, 1);
+    assert_eq!(kinds(&r, &g), [Some(K::Success), None]);
+    for _ in 0..3 {
+        r.advance(&mut g, 1);
+        assert_eq!(kinds(&r, &g), [Some(K::Success), Some(K::Failed)], "the locked line reads failed");
+    }
+    put(&r, &mut g, vec![Entry::command("dream", 1), Entry::command("dream", 1)]).unwrap();
+    r.advance(&mut g, 1);
+    assert_eq!(kinds(&r, &g), [Some(K::Failed), Some(K::Failed)], "every line locked: all red");
+    let note = Entry::new(Op::Note { text: "x".into() });
+    put(&r, &mut g, vec![Entry::new(Op::Break {}), note]).unwrap();
+    r.advance(&mut g, 1);
+    let status = crate::view::build(&r, &g).programs[0].status.clone().expect("a tab with a processor has a light");
+    assert!(status.tip.contains("no lines to run"), "{}", status.tip);
+}
+
 /// An edit: a line edited into another loses its result; one kept keeps it.
 #[test]
 fn an_edited_line_loses_its_result() {

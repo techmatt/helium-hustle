@@ -303,11 +303,16 @@ pub fn set_rate(r: &Rules, g: &mut GameState, id: &str, resource: &str, rate: Fx
 
 /// Each day (after programs): every funded, unlocked project takes up to its
 /// rate of each resource it still needs (as much as is in stock); one whose
-/// every cost is met completes.
+/// every cost is met completes. (425) So does an unlocked one with progress and no rate
+/// set: a new run (rates are the run's) or a cost that fell under what is paid (a talent's
+/// contribution factor) can leave every line paid with nothing to drain.
 pub fn drain(r: &Rules, g: &mut GameState) {
     g.run.project_short.clear();
     for p in &content().projects {
         let Some(rates) = g.run.project_rates.get(&p.id).cloned() else {
+            if progress(g, p).is_some_and(|m| !m.is_empty()) && unlocked(r, g, p) {
+                finish_if_paid(r, g, p);
+            }
             continue;
         };
         if !unlocked(r, g, p) {

@@ -94,7 +94,7 @@ some runs; none for an `if`, `while` or `until done`. (417) A `buy` with no room
 (its output would pass its cap) is success ("already full"; the view's `at_cap`), an `Nx` one that filled up partway partial
 ("bought 1 of 3, at cap"; `Repeat.full` counts its runs at the cap). A move to the top marks the pass over;
 the next step clears the results first (a step that wraps while passing free lines goes on
-into the new pass and clears them at once; an edit wrapping the pointer past the end marks
+into the new pass and clears them at once, keeping the locked lines it passed itself; an edit wrapping the pointer past the end marks
 the pass over too). Never saved, never in a fingerprint. A failed `build` or
 `buy land` notes what it was short of, as a command does (a price past its cap: that storage).
 

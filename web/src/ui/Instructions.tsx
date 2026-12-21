@@ -11,7 +11,7 @@
 // choice's card); a filled-in line (a plain command, a filter match) the card its Commands,
 // Buildings, Research or Projects panel shows, drawn live from the view.
 
-import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { engine, type CodeToken, type InstructionGroup, type View } from '../engine';
 import { codeWords } from './codeColors';
 import { programInstructions, type Store } from '../store';
@@ -60,6 +60,13 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
   // shape's default follows what is affordable now), and it goes when the filter drops it.
   const [hover, setHover] = useState<{ key: string; top: number; bottom: number } | null>(null);
   const hovered = hover ? shown.flatMap((g) => g.rows).find((r) => r.key === hover.key) : undefined;
+  // 425: the card is placed for the window as it was: a resize takes it down (the next
+  // hover places it afresh), or it could sit past the new edge.
+  useEffect(() => {
+    const close = () => setHover(null);
+    window.addEventListener('resize', close);
+    return () => window.removeEventListener('resize', close);
+  }, []);
   return (
     <div class="te-instructions" data-testid="instructions" ref={panel} onMouseLeave={() => setHover(null)}>
       <h3>All instructions</h3>

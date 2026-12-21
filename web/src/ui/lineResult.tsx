@@ -26,6 +26,8 @@ export function resultText(v: View, e: Entry, r: ResultView): string {
     if (r.locked) return `failed: locked (${r.locked})`;
     if (s?.cap != null) return `failed: needs more ${name(v, s.resource)} storage (it holds at most ${num(s.cap)})`;
     if (s) return `failed: ${shortText(v, s, true)}`;
+    // 416: a failed `load` line's reason ("no saved program named …").
+    if (r.why) return `failed: ${r.why.replace(/\.$/, '')}`;
     return runs ? `failed: ${runs}` : "failed: couldn't run";
   }
   // 417: a `buy` that filled its resource partway ("bought 1 of 3, at cap"), or found it full.

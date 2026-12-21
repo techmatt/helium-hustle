@@ -101,7 +101,15 @@ Per pass:
   Library's Load and Save against a Text draft, the three files' imports twice over (A-E);
   Text mode's colors and gutter against the text scrolled four ways, Tab, Shift+Tab and Ctrl+Z
   over selected lines, a keystroke's draw time, every pad form, Blocks and back (F); two tabs
-  opened at once on a playing game (G).
+  opened at once on a playing game (G). 425's
+  `experiments/results/425_bug_hunt/hunt.mjs` (same settings, `HH_ONLY` A-F, ~4 min) drives
+  401-424 from Act 2's timeline-4 checkpoint: line results (each kind's grip and hover
+  against the view, an edit, no processors, Restart, a reload), breaks (at 10x, under the
+  Menu, alone, in a `while`, two tabs, a jump, a Text draft, a failed load once per line,
+  the notice gone on resume), the tab row with long names, Ctrl+S in the Save-as box and a
+  count box, every All instructions hover card inside the window, Ideologies' tally against
+  the scores, every panel's header row, and odd input (− / + and Space mashed, a resize
+  under a card, a break beside a retirement).
 - **At run 1's end and in every debug scenario** (each played, its panels audited): every
   breakdown opened; scenario-specific probes (`late_unlocks`: a pad's good switched, Recent
   Activity's unread count, an Events popup; `everything`: the takeovers, a program in every

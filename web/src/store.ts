@@ -153,6 +153,8 @@ export interface ProgramBreak {
   line: number;
   reason: string | null;
   entries: string;
+  /** Its "Paused: …" notice, taken down when play resumes. */
+  notice: string;
   /** App has opened Programs on it. */
   opened: boolean;
 }
@@ -1151,9 +1153,10 @@ function breakAt([program, line]: [number, number], reason: string | null): void
     speedBeforeHold = 0;
   }
   const p = store.view.programs[program];
-  store.programBreak = { id: ++breaks, program, line, reason, entries: JSON.stringify(p?.entries ?? []), opened: false };
+  const notice = reason === null ? 'Paused: break' : `Paused: load failed — ${reason.replace(/\.$/, '')}.`;
+  store.programBreak = { id: ++breaks, program, line, reason, entries: JSON.stringify(p?.entries ?? []), notice, opened: false };
   playlog.log('program_break', { program, line, reason });
-  setNotice(reason === null ? 'Paused: break' : `Paused: load failed — ${reason.replace(/\.$/, '')}.`);
+  setNotice(notice);
   emit();
 }
 
@@ -1505,16 +1508,24 @@ export function setSpeed(want: Speed): void {
   if (s !== 0 && pilotBusy()) return;
   // Settle the ticks owed at the old speed first: they may end the run, and then the
   // summary holds the clock stopped.
+  const breakBefore = store.programBreak;
   clock.wake();
   // The summary, the story modal and a fall hold the clock stopped until closed.
   if (held()) return;
+  // 425: those ticks passed a `break` or failed a load: it paused the game just now
+  // (`breakAt`), and that pause stands over the speed asked for.
+  if (store.programBreak && store.programBreak !== breakBefore) return;
   clock.setSpeed(s);
   // `speed` on a line is the speed from then on.
   if (s !== store.speed) playlog.log('speed', { from: store.speed, speed: s });
   store.speed = s;
   if (s !== 0) resumeSpeed = s;
-  // 416: playing on ends a break (one still waiting on a space battle opens after it).
-  if (s !== 0 && store.programBreak?.opened) store.programBreak = null;
+  // 416: playing on ends a break. 425: its "Paused: …" notice goes with it, and one still
+  // waiting on a space battle is dropped (Programs never opens on it mid-play, days on).
+  if (s !== 0 && store.programBreak) {
+    if (store.notice === store.programBreak.notice) store.notice = null;
+    store.programBreak = null;
+  }
   speedBeforeHold = s;
   save();
   emit();

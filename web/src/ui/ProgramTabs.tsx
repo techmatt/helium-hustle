@@ -41,7 +41,10 @@ export function ProgramTabs({ programs, at, testid, title, pick }: { programs: P
                   : source !== undefined
                     ? `Loaded by an inline load line${q.unsaved ? ', with unsaved edits' : ''}`
                     : undefined
-                : title,
+                : // 425: another tab's source name is cut at 12em: its hover carries it whole.
+                  named !== undefined
+                  ? `${title ? `${title}. ` : ''}From the Library's ${named}`
+                  : title,
             )}
             onClick={() => i !== at && pick(i)}
           >

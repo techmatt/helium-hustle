@@ -186,7 +186,9 @@ function multiVerb(spec: VerbView | undefined, verb: Verb): boolean {
 
 /** An `act` line's target in words: its choice's label, each one's for a multi target. */
 function targetLabel(v: View, spec: VerbView | undefined, verb: Verb, target: string): string {
-  const one = (id: string) => spec?.targets?.find((t) => t.value === id)?.label ?? targetWords(v, id);
+  // 425: a `focus` line whose verb isn't on offer still names its tracks (the view's `names` has none).
+  const track = (id: string) => (verb === 'focus' ? v.earth_tech?.tracks.find((t) => t.id === id && !t.hidden)?.name : undefined);
+  const one = (id: string) => spec?.targets?.find((t) => t.value === id)?.label ?? track(id) ?? targetWords(v, id);
   return multiVerb(spec, verb) ? multiValues(target).map(one).join(', ') : one(target);
 }
 

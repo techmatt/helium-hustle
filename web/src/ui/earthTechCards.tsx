@@ -24,7 +24,8 @@ export function TextCard({ title, children }: { title: string; children: Compone
  * says what the line does with it; several end in one sentence naming them all (424). Null
  * when the view shows none of them (no timeline yet). */
 export function TrackCards({ v, target }: { v: View; target: string }) {
-  const tracks = multiValues(target).flatMap((id) => v.earth_tech?.tracks.find((x) => x.id === id) ?? []);
+  // 425: a track the view still hides (Fringe before its scene, typed by name) has no card.
+  const tracks = multiValues(target).flatMap((id) => v.earth_tech?.tracks.find((x) => x.id === id && !x.hidden) ?? []);
   if (tracks.length === 0) return null;
   if (tracks.length === 1) {
     const t = tracks[0];
@@ -55,6 +56,8 @@ export function PartCard({ v, id }: { v: View; id: string }) {
   for (const t of v.earth_tech?.tracks ?? [])
     for (const u of t.upgrades) {
       const part = u.parts.find((p) => p.id === id);
+      // 425: a row the Earth Tech view still shows as "??" has no card either.
+      if (part && (t.hidden || !u.known)) return null;
       if (part)
         return (
           <TextCard title={`Pick: ${part.name}`}>

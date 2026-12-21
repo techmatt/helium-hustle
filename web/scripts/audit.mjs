@@ -39,11 +39,13 @@ export const AUDIT = `(() => {
     // An ellipsis is fine where a tooltip (on it or a parent) carries the whole text.
     // 399: a name titled as the pointer enters, only while cut (the nav tiles, 398), counts.
     const tooltip = (el.closest('[title],[data-tip]')?.dataset.tip ?? el.closest('[title]')?.getAttribute('title') ?? el.closest('[data-hover-title]')?.dataset.hoverTitle ?? el.closest('[data-help-note]')?.dataset.helpNote) ?? '';
+    // 425: a Library row's name hovers its preview card, titled with the whole name.
+    const carded = !!el.closest('[data-help^="loadout:"]');
     // Its text as shown: an icon's <title> (a chip's "Credits") is no clipped text.
     const whole = [...el.querySelectorAll('svg')].reduce((t, s) => t.replace(s.textContent, ''), el.textContent || '').trim();
     // An ellipsis drawn shows a cut even one pixel over (134: "Year 1, day 2…" at 101 > 100).
     const slack = cs.textOverflow === 'ellipsis' ? 0 : 1;
-    if (hasText && (cs.overflowX !== 'visible' || cs.textOverflow === 'ellipsis') && el.scrollWidth > el.clientWidth + slack &&cs.overflowX !== 'auto' && cs.overflowX !== 'scroll' && !(whole && tooltip.includes(whole)))
+    if (hasText && (cs.overflowX !== 'visible' || cs.textOverflow === 'ellipsis') && el.scrollWidth > el.clientWidth + slack &&cs.overflowX !== 'auto' && cs.overflowX !== 'scroll' && !(whole && tooltip.includes(whole)) && !carded)
       out.push({ kind: 'overflow', what: 'text clipped: ' + label(el) + ' (' + el.scrollWidth + ' > ' + el.clientWidth + ')' });
     // Text spilling past a fixed-size box (buttons, bars, cells, tiles).
     if (hasText && /^(BUTTON|TD|TH|SPAN|DIV|LABEL|STRONG|P|LI|H\\d)$/.test(el.tagName)) {
@@ -299,7 +301,7 @@ export const AUDIT = `(() => {
   // element's; overlays meant to sit over the page (a modal, a scene, a key-beat banner, a
   // hover card, a tooltip) count only against text in the same overlay. A pair counts only
   // where one of the two is on top there (nothing opaque between them and the eye).
-  const OVERLAY = '.modal-back, .modal, [role="dialog"], [data-testid="scene"], .kbeats, .et-card, .et-popup, .tl-card, .cx-tip, [role="tooltip"], .tooltip';
+  const OVERLAY = '.modal-back, .modal, [role="dialog"], [data-testid="scene"], .kbeats, .et-card, .et-popup, .tl-card, .cx-tip, .ins-card, [role="tooltip"], .tooltip';
   const boxes = [];
   // What of an element shows: the window cut by every clipping (scrolling) ancestor.
   const clipCache = new Map();

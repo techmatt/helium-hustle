@@ -59,7 +59,9 @@ start over, they fill at the kept rates. A project that is locked keeps its rate
 want is kept until the next drain (`project_short`): the **actual rate** the Projects panel
 shows beside the set one, and the rate `days_to_done` ("Done in N days") counts.
 
-**Completion.** After its drain, a project whose progress meets every cost completes: its
+**Completion.** After its drain, a project whose progress meets every cost completes (an
+unlocked one with progress and no rate set is checked too: a new run forgets the rates, and a
+talent can drop a cost under what is paid): its
 completion count in its scope rises by one, its progress starts over at zero, its
 `starting_research` items count as bought at once, and the career log records it. A project done for good (no `repeat`)
 drops its rates and is no longer unlocked; a repeatable one keeps its rates and goes on at

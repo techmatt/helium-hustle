@@ -106,7 +106,22 @@ export function Library({ v, program }: { v: View; program: number }) {
       if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || (e.code !== 'KeyS' && e.key.toLowerCase() !== 's')) return;
       e.preventDefault();
       if (e.repeat) return;
+      // 425: a story page, run summary or fall over the view takes the key (the browser's
+      // dialog still held off): nothing behind it is saved unseen.
+      if (store.summary || store.fall || store.storyPages.length > 0) return;
       const l = latest.current;
+      const at = document.activeElement;
+      // 425: typed in the Save-as box, it saves under that name, as Enter there does.
+      if (at === nameBox.current && nameBox.current && nameBox.current.value.trim().length > 0) {
+        if (!l.empty) l.save(null);
+        return;
+      }
+      // 425: a Blocks number or note box being typed in sends its value only on Enter or
+      // blur (its `change`): it is sent first, so the save holds what is on screen. No blur:
+      // the box keeps its focus and caret.
+      if (at instanceof HTMLInputElement && !at.closest('[data-testid="library"]')) {
+        at.dispatchEvent(new Event('change', { bubbles: true }));
+      }
       if (l.source !== null && store.view.library[l.source]) {
         if (!l.empty) l.save(l.source);
         else setNotice(`Program ${slotLetter(program)} has no lines to save`);

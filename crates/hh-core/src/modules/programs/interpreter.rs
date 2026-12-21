@@ -955,6 +955,8 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
         results.lines.clear();
         results.stale = false;
     }
+    // (413) The locked lines this step passed: a wrap inside the step keeps their results.
+    let mut passed_locked: Vec<usize> = Vec::new();
     for _ in 0..n {
         let p = &g.run.programs[i];
         let line = p.entry as usize;
@@ -1034,6 +1036,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
                     locked: Some(why),
                 };
                 g.run.programs[i].results.set(line, result);
+                passed_locked.push(line);
             }
             let to = match op {
                 Op::If { .. } => {
@@ -1052,8 +1055,15 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
             p.step = 0;
             p.entry = to as u32;
             // (413) Back at the top, and this step goes on into the new pass: it starts now.
+            // What this step itself marked on the way (a locked line at the bottom, which
+            // would otherwise never show red) stays.
             if to == 0 {
+                let kept: Vec<_> =
+                    passed_locked.iter().filter_map(|&l| p.results.get(l).cloned().map(|x| (l, x))).collect();
                 p.results = Default::default();
+                for (l, x) in kept {
+                    p.results.set(l, x);
+                }
             }
             continue;
         }

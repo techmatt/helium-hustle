@@ -753,7 +753,7 @@ async function textEditor() {
   const junk = lineOf(g0, 'frobnicate 3');
   const locked = lineOf(g0, 'build fuel cell array');
   check(junk?.status === 'red' && /frobnicate/.test(junk.note), `a junk line is red with its reason: ${JSON.stringify(junk)}`);
-  check(locked?.status === 'amber' && /locked/.test(locked.note), `a locked building is amber with its reason: ${JSON.stringify(locked)}`);
+  check(locked?.status === 'amber' && /requires Fuel Cell Array/.test(locked.note), `a locked building is amber with its reason: ${JSON.stringify(locked)}`);
   check(g0.filter((l) => l.status === 'red' || l.status === 'amber').length === 2 && lineOf(g0, "# 060's L4, Program 1: build, and seat processors as Data Centers add them")?.status === 'note',
     `only those two flagged, the # line a note: ${g0.map((l) => l.status).join(' ')}`);
   check(/1 line unparsed, 1 locked/.test(await evaluate(`document.querySelector('[data-testid="text-editor-status"]').textContent`)), 'the status line counts them');
@@ -1003,12 +1003,13 @@ async function instructionPanel() {
   await click('.prog-tabs button[data-program="0"]');
   await openText();
   await sleep(300);
-  // Only what the player can use now: the commands and a note, nothing locked (no amber).
+  // Only what the player can use now: the commands, `break` (416) and a note, nothing locked
+  // (no amber).
   const freshGroups = await evaluate(`[...document.querySelectorAll('.ins-group')].map((g) => g.dataset.group)`);
   const flowFresh = (await entries('[data-group="Control flow"] .ins-item')).map((x) => x.text);
   const panelText = await evaluate(`document.querySelector('[data-testid="instructions"]').textContent`);
   check(
-    freshGroups.join(',') === 'Commands,Control flow' && flowFresh.join(',') === '#' && !/opens at|isn't|Locked/.test(panelText),
+    freshGroups.join(',') === 'Commands,Control flow' && flowFresh.join(',') === 'break,#' && !/opens at|isn't|Locked/.test(panelText),
     `on a fresh career only usable entries: ${freshGroups.join(', ')}; control flow ${flowFresh.join(' ')}`,
   );
   await shot('instructions-fresh');
@@ -1769,7 +1770,7 @@ async function everyPanel() {
   await evaluate(`[...document.querySelectorAll('.card.project[data-id="market_cornering"] button[data-tip^="Fund at the most"]')].forEach((b) => b.click())`);
   await waitFor(`/Done in \\d+ days/.test(document.querySelector('.card.project[data-id="market_cornering"]')?.textContent ?? '')`, 'days to done', 5000);
   const fundedText = await evaluate(`document.querySelector('.card.project[data-id="market_cornering"]').textContent`);
-  check(/Done in 17 days/.test(fundedText), `a funded project shows its days to done: ${(fundedText.match(/Done in \d+ days?/) ?? ['none'])[0]}`);
+  check(/Done in 167 days/.test(fundedText), `a funded project shows its days to done: ${(fundedText.match(/Done in \d+ days?/) ?? ['none'])[0]}`);
   await shot('projects-funded');
   const tiles = await evaluate(`[...document.querySelectorAll('.nav-tile')].map((t) => t.dataset.nav)`);
   // The tiles that open a takeover (cdp.mjs's TAKEOVER_TILES: Programs, section 10, and
