@@ -3289,9 +3289,9 @@ A break line pauses the game when a program reaches it and opens Programs on tha
 
 Choose which Earth Tech tracks the Earth Tech you direct goes to; every other track is unticked. Name several with commas: focus industry, society.
 
-### `panels:programs.pick_help.text` 6643c5bd
+### `panels:programs.pick_help.text` 7cae6fcc
 
-This line picks one part of a "Pick one" row on the Earth Tech view, as your click on that part does. Name the part and the line finds the part's row: pick fuel cell array. The line waits until Earth Tech reaches that row, and the line is done once the row has a pick. A pick lasts until the timeline ends, so a program with this line makes the pick for you in every timeline.
+This line picks one part of a "Pick one" row on the Earth Tech view, as clicking that part does: pick fuel cell array. The line waits until Earth Tech reaches that row, and the pick lasts until the timeline ends.
 
 ### `panels:programs.build_help.text` 4c1c5bc6
 
@@ -3332,6 +3332,38 @@ This line loads one of your saved talent setups by name, as the Cortex's Load bu
 ### `panels:programs.load_inline_help.text` 2c5e8908
 
 This line loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands and verbs only, no if, while or until done. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is.
+
+### `panels:programs.buy_land_help.text` 282efb64
+
+This line buys land with your credits, as the Buy Land button on the Buildings panel does. Add up to N and the line buys only while you own less than N land in all, then is done: buy land up to 40.
+
+### `panels:programs.set_pads_help.text` 920f9c47
+
+This line switches your idle launch pads to one good, as the Cargo choice on a pad does: set pads helium-3 up to 2. The line switches a pad only while fewer than N pads carry that good, then is done.
+
+### `panels:programs.pay_atlas_help.text` a1cae5f0
+
+This line sets how much Insight you share with ATLAS each day, as the slider on ATLAS's card does: pay atlas 50% pays half of what he asks today. With no percent the line matches what he asks every day.
+
+### `panels:programs.load_program_help.text` 6daef1ea
+
+This line loads one of your saved programs into a program tab, as the Library's Load button does: load "Mining" into B. The line never replaces a tab's unsaved edits, and it is done while the tab already holds that program.
+
+### `panels:programs.assign_processors_help.text` b5048fc8
+
+This line sets how many processors a program tab has, as the − and + buttons on that tab do: assign processors B 2. Write all to give the tab every processor no other program uses. The line never takes a processor from another program.
+
+### `panels:programs.set_speed_help.text` f34d11b2
+
+This line changes the game's speed, as the speed buttons do: set speed 3x. A set speed pause line pauses the game until you resume it, and the program carries on from its next line.
+
+### `panels:programs.if_help.text` c8c0da18
+
+This line runs the lines indented under it only when its comparison is true: if credits > 1000. Put an else line after the block for the lines that run otherwise.
+
+### `panels:programs.while_help.text` d36fbc84
+
+This line runs the lines indented under it again and again while its comparison is true: while credits < 1000. The program moves on to the lines after the block once the comparison is false.
 
 ### `panels:launch_pads.intro.text` 24b5adcf
 

@@ -121,7 +121,14 @@ gutter and instructions panel: [programs-editor.md](programs-editor.md).
   something named doing it ("This line buys…"). The specific card
   (Focus: Industry) still shows on a line that names one: a filter match in the list.
   *Default (420):* `load pads [good]`, `launch pads [good]` and `set mass driver <good>` keep
-  their card (the command's, the Mass Driver's), which is the same for every good; an entry
-  with no hover before (`buy land`, `set pads`, `pay atlas`, `load "<program>"`, `assign
-  processors`, `set speed`, `if`, `while`) gets none; a `focus` or `pick` line written in the
-  editor gets no card of its own (401's hovers cover Build, Research, Command and Fund rows).
+  their card (the command's, the Mass Driver's), which is the same for every good.
+  *Matt, Dec 20 (424):* `pick <part>`'s text is his, word for word; the eight entries with no
+  hover before (`buy land`, `set pads`, `pay atlas`, `load "<program>"`, `assign processors`,
+  `set speed`, `if`, `while`) get a general card in the same form ("This line …", what it
+  matches in the UI, one example, when it is done if that matters; two or three sentences);
+  a `focus` or `pick` line written in the editor shows a card as Build, Research and Fund
+  lines do: every named track's card, the part's card. *Defaults (424, staging questions
+  unanswered):* those are the list's text cards ("Focus: Industry", "Pick: Fuel Cell
+  Array"), not the Earth Tech view's node card; several tracks' cards drop the one-track
+  line and end in one sentence naming them all; a filter match of one of the eight (`set
+  speed pause`) shows its entry's general card.

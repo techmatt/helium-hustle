@@ -104,7 +104,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     // else the first.
     // 420: `help` names the shape's own card (`help:<id>`: what the verb does, whatever it
     // names); with none the entry shows its line's card (one that is the same for every
-    // choice). Each choice keeps its own card either way.
+    // choice). Each choice keeps its own card either way; 424: one with none shows `help`'s.
     let shape = |label: &str, help: Option<&str>, things: Vec<(String, Op, Option<String>, bool)>| {
         let kept: Vec<_> = things.into_iter().filter(|(_, op, _, _)| kept_op(op)).collect();
         let first = kept
@@ -118,7 +118,8 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             .map(|(name, op, card, _)| InstructionChoice {
                 name: name.clone(),
                 text: op_text(op),
-                card: card.clone(),
+                // 424: a choice with no card of its own (`set speed pause`) shows the shape's.
+                card: card.clone().or_else(|| help.map(|h| format!("help:{h}"))),
                 unavailable: !now(op),
             })
             .collect();
@@ -131,6 +132,8 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         amount,
     };
     let n = Some(Amount::N(DEFAULT_N));
+    // 424: a plain entry's own card (`buy land`, `pay atlas`, `assign processors`).
+    let help = |id: &str| Some(format!("help:{id}"));
     let targets = |verb: Verb| -> Vec<(String, String)> {
         v.verbs
             .iter()
@@ -223,7 +226,8 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             // 359: an optional part in brackets, one entry with it.
             shape("build <building> [up to N]", Some("build"), build_things(None)),
             // 388: `up to N` optional too; the entry inserts plain `buy land`.
-            plain(Op::BuyLand { up_to: None }, None).map(|i| Instruction { label: "buy land [up to N]".into(), ..i }),
+            plain(Op::BuyLand { up_to: None }, help("buy_land"))
+                .map(|i| Instruction { label: "buy land [up to N]".into(), ..i }),
         ],
     );
 
@@ -250,7 +254,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         let things =
             goods.iter().map(|(id, name)| (name.clone(), act(Verb::SetPads, Some(id), None, n), None, true)).collect();
         // Shorthand (Matt, #13476): the label needn't match the line; it inserts `up to 2`.
-        pads.push(shape("set pads <good> [up to N]", None, things));
+        pads.push(shape("set pads <good> [up to N]", Some("set_pads"), things));
     }
     group("Pads", pads);
 
@@ -306,7 +310,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     }
     if v.verbs.iter().any(|x| x.verb == Verb::PayAtlas) {
         tl.push(
-            plain(act(Verb::PayAtlas, None, None, Some(Amount::N(ASK_PERCENT))), None)
+            plain(act(Verb::PayAtlas, None, None, Some(Amount::N(ASK_PERCENT))), help("pay_atlas"))
                 .map(|i| Instruction { label: "pay atlas [N%]".into(), ..i }),
         );
     }
@@ -343,7 +347,8 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     let setups = targets(Verb::LoadTalents)
         .into_iter()
         .map(|(id, _)| {
-            // 391: the empty library's placeholder has no setup card.
+            // 391: the empty library's placeholder has no setup card (424: so it shows the
+            // shape's, `help:load_talents`).
             let card = (id != programs::NO_SAVED_TALENTS).then(|| format!("cortex_setup:{id}"));
             (id.clone(), act(Verb::LoadTalents, Some(&id), None, None), card, true)
         })
@@ -373,12 +378,12 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     group(
         "Metaprogramming",
         vec![
-            shape("load \"<program>\" into <tab>", None, library),
+            shape("load \"<program>\" into <tab>", Some("load_program"), library),
             inline,
-            plain(act(Verb::AssignProcessors, None, Some(0), n), None)
+            plain(act(Verb::AssignProcessors, None, Some(0), n), help("assign_processors"))
                 .map(|i| Instruction { label: "assign processors <tab> <N | all>".into(), ..i }),
             shape("load talents \"<setup>\"", Some("load_talents"), setups),
-            shape("set speed <speed | pause>", None, speeds),
+            shape("set speed <speed | pause>", Some("set_speed"), speeds),
             plain(act(Verb::Retire, None, None, None), None),
         ],
     );
@@ -413,8 +418,8 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         })
         .collect();
     let mut flow = vec![
-        shape("if <reading> <comparison> N", None, ifs),
-        shape("while <reading> <comparison> N", None, whiles),
+        shape("if <reading> <comparison> N", Some("if"), ifs),
+        shape("while <reading> <comparison> N", Some("while"), whiles),
         // 374: `until done:`, its lines indented under it.
         plain(Op::UntilDone {}, Some("help:until_done".to_string())),
     ];

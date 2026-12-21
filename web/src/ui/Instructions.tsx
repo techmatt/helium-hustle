@@ -11,7 +11,6 @@
 // choice's card); a filled-in line (a plain command, a filter match) the card its Commands,
 // Buildings, Research or Projects panel shows, drawn live from the view.
 
-import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { engine, type CodeToken, type InstructionGroup, type View } from '../engine';
 import { codeWords } from './codeColors';
@@ -23,6 +22,7 @@ import { Project } from './Projects';
 import { besideList } from './helpPlace';
 import { panelText } from './common';
 import { rowsFor, type Row } from './instructionRows';
+import { PartCard, TextCard, TrackCards } from './earthTechCards';
 
 /** Re-ask the engine at most this often as the game plays (what is revealed changes). */
 const REFRESH_MS = 1000;
@@ -111,8 +111,8 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
 }
 
 /** The `help:<id>` cards: each one's title and its text's panels row (374 `until done:`, 410 inline code, 416 `break`; 420: a
- * shape's own card, what its verb does whatever it names). The text is the panels row
- * `programs.<id>_help`. */
+ * shape's own card, what its verb does whatever it names; 424: the entries that name no
+ * card-bearing thing too). The text is the panels row `programs.<id>_help`. */
 const HELP_CARDS: Record<string, { title: string; text: string }> = {
   until_done: { title: 'Until done', text: 'programs.until_done_help' },
   break: { title: 'Break', text: 'programs.break_help' },
@@ -128,19 +128,15 @@ const HELP_CARDS: Record<string, { title: string; text: string }> = {
   promote: { title: 'Promote', text: 'programs.promote_help' },
   overclock: { title: 'Overclock', text: 'programs.overclock_help' },
   load_talents: { title: 'Load talents', text: 'programs.load_talents_help' },
+  buy_land: { title: 'Buy land', text: 'programs.buy_land_help' },
+  set_pads: { title: 'Set pads', text: 'programs.set_pads_help' },
+  pay_atlas: { title: 'Pay ATLAS', text: 'programs.pay_atlas_help' },
+  load_program: { title: 'Load a program', text: 'programs.load_program_help' },
+  assign_processors: { title: 'Assign processors', text: 'programs.assign_processors_help' },
+  set_speed: { title: 'Set speed', text: 'programs.set_speed_help' },
+  if: { title: 'If', text: 'programs.if_help' },
+  while: { title: 'While', text: 'programs.while_help' },
 };
-
-/** A plain card: a title and its text (the Earth Tech and Cortex lines, 293). */
-function TextCard({ title, children }: { title: string; children: ComponentChildren }) {
-  return (
-    <div class="card">
-      <div class="card-head">
-        <h3>{title}</h3>
-      </div>
-      {children}
-    </div>
-  );
-}
 
 /** The hovered entry's note and card, beside the list (never over it or the hovered line),
  * kept inside the window: measured after each draw and placed by `besideList`. */
@@ -193,29 +189,10 @@ function cardBody(v: View, card: string) {
     if (p) return <Project v={v} p={p} fresh={NO_FRESH} />;
   } else if (kind === 'track') {
     // 293: `focus <track>`.
-    const t = v.earth_tech?.tracks.find((x) => x.id === id);
-    if (t)
-      return (
-        <TextCard title={`Focus: ${t.name}`}>
-          <p>{t.description}</p>
-          <p class="muted">Ticks {t.name} and unticks every other track: all the Earth Tech you direct goes to it.</p>
-        </TextCard>
-      );
+    return <TrackCards v={v} target={id} />;
   } else if (kind === 'part') {
     // 293: `pick <part>`, with its "Pick one" row.
-    for (const t of v.earth_tech?.tracks ?? [])
-      for (const u of t.upgrades) {
-        const part = u.parts.find((p) => p.id === id);
-        if (part)
-          return (
-            <TextCard title={`Pick: ${part.name}`}>
-              <p>
-                {t.name} row {u.row}, {u.name}: {part.description || 'one part of a "Pick one" row.'}
-              </p>
-              <p class="muted">{u.reached ? (u.held ? 'Picked already this timeline: the line is done.' : 'Reached: waits for a pick.') : 'Not reached yet: the line does nothing until it is.'}</p>
-            </TextCard>
-          );
-      }
+    return <PartCard v={v} id={id} />;
   } else if (kind === 'funnel' && v.earth_tech) {
     return (
       <TextCard title="Send science">

@@ -28,7 +28,7 @@ import { sentenceTone } from '../src/ui/effectTone.ts';
 import { padState, padsShortOfFuel, shortOfFuelText, tileFlags } from '../src/ui/padState.ts';
 import { besideList, placeCard } from '../src/ui/helpPlace.ts';
 import { rowsFor } from '../src/ui/instructionRows.ts';
-import { multiValues, toggleMulti } from '../src/ui/multiTarget.ts';
+import { listed, multiValues, toggleMulti } from '../src/ui/multiTarget.ts';
 import { isSpeed, offeredSpeed, speedsOffered } from '../src/speeds.ts';
 import { anyScenePages, beatPages, calendarYear, clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, scenePages, sideQuestPages, tellPages } from '../src/story.ts';
 import { act1Quests, content } from './content.mjs';
@@ -273,6 +273,10 @@ edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b
   assert.equal(toggleMulti(order, 'society', 'society'), null);
   assert.equal(toggleMulti(order, 'gone', 'space'), 'space,gone');
   assert.equal(toggleMulti(order, null, 'fringe'), 'fringe');
+  // 424: the Focus line's card names its tracks as a sentence does.
+  assert.equal(listed(['Industry']), 'Industry');
+  assert.equal(listed(['Industry', 'Society']), 'Industry and Society');
+  assert.equal(listed(['Industry', 'Aerospace', 'Society']), 'Industry, Aerospace and Society');
 }
 // 334: the instruction panel's card goes beside the list, never over it, inside the window,
 // a tall one near the bottom shifted up.

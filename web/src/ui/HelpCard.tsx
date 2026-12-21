@@ -3,7 +3,8 @@
 // names a resource (`res:<id>`), a term (`term:<id>`), a command
 // (`cmd:<id>`, 344: drawn as its Commands card), a building, research item or project
 // (`building:<id>`, `research:<id>`, `project:<id>`, 401: a program row's, drawn as its panel's
-// card, read-only; `data-help-locked` adds "Locked: …"), a saved program (`loadout:<slot>`) or a
+// card, read-only; `data-help-locked` adds "Locked: …"), a Focus line's tracks or a Pick line's
+// part (`track:<id>[,<id>...]`, `part:<id>`, 424), a saved program (`loadout:<slot>`) or a
 // Cortex branch's Axiom (`axiom:<branch>`, 404); `data-tip`
 // carries a number hover's text (base, modifiers, result) as its `title` did. One layer at
 // the app's root watches the pointer and keyboard focus and draws the innermost target's
@@ -20,6 +21,7 @@ import { CommandFlows } from './Commands';
 import { navShown } from './common';
 import { Project } from './Projects';
 import { ResearchCard } from './Research';
+import { PartCard, TrackCards } from './earthTechCards';
 import { lineText } from './ProgramLogic';
 import { helpText, termHelp } from './helpText';
 import { placeCard } from './helpPlace';
@@ -153,7 +155,9 @@ function LockedLine({ locked }: { locked: string | undefined }) {
 }
 
 /** (401, `thingHelp`) The Buildings, Research or Projects panel's own card for what a program
- * row names, read-only (no buying or funding), then the row's Locked line. */
+ * row names, read-only (no buying or funding), then the row's Locked line. 424: a Focus
+ * line's tracks' cards (every track it names) and a Pick line's part's card, the text cards
+ * the All instructions list shows for them. */
 function ThingCard({ v, kind, id, note, locked }: { v: View; kind: string; id: string; note: string | undefined; locked: string | undefined }) {
   const none = new Set<string>();
   let card: ComponentChildren = null;
@@ -163,10 +167,15 @@ function ThingCard({ v, kind, id, note, locked }: { v: View; kind: string; id: s
   } else if (kind === 'research') {
     const r = v.research.find((x) => x.id === id);
     if (r) card = <ResearchCard v={v} r={r} fresh={none} readOnly />;
-  } else {
+  } else if (kind === 'project') {
     const p = v.projects.find((x) => x.id === id);
     // The Ships group's cards are compact, as the Projects panel draws them.
     if (p) card = <Project v={v} p={p} fresh={none} compact={p.group === 'ships'} readOnly />;
+  } else if (kind === 'track') {
+    // Called, not mounted: null (the view shows none of them) falls to the tip below.
+    card = TrackCards({ v, target: id });
+  } else if (kind === 'part') {
+    card = PartCard({ v, id });
   }
   if (card === null) return <TipCard text={locked ? `Locked: ${locked}` : id} />;
   return (
@@ -246,7 +255,7 @@ function Body({ v, t }: { v: View; t: HTMLElement }) {
     if (kind === 'res') return <ResourceCard v={v} id={id} foot={t.matches('tr.res-row:not(.no-breakdown)')} />;
     if (kind === 'term') return <TermCard id={id} />;
     if (kind === 'cmd') return <CommandCard v={v} id={id} count={Number(t.dataset.helpCount ?? 1)} note={t.dataset.helpNote} locked={t.dataset.helpLocked} />;
-    if (kind === 'building' || kind === 'research' || kind === 'project') return <ThingCard v={v} kind={kind} id={id} note={t.dataset.helpNote} locked={t.dataset.helpLocked} />;
+    if (kind === 'building' || kind === 'research' || kind === 'project' || kind === 'track' || kind === 'part') return <ThingCard v={v} kind={kind} id={id} note={t.dataset.helpNote} locked={t.dataset.helpLocked} />;
     if (kind === 'loadout') return <LoadoutCard v={v} slot={Number(id)} />;
     if (kind === 'axiom') return <AxiomCard v={v} id={id} />;
   }

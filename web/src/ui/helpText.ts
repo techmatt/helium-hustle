@@ -29,12 +29,15 @@ export function commandHelp(id: string, count = 1, note?: string | null, locked?
   };
 }
 
-/** The kinds of program row with a panel card (401): a building, research item or project. */
-export type ThingKind = 'building' | 'research' | 'project';
+/** The kinds of program row with a card: a building, research item or project (401: its
+ * panel's card); a Focus line's tracks (`id` their ids, a comma between) and a Pick line's part
+ * (424: the text cards of earthTechCards.tsx). */
+export type ThingKind = 'building' | 'research' | 'project' | 'track' | 'part';
 
 /** (401) A program row's card for the building, research item or project it names: `note`
  * (the line's status, as a command line's card has it), that panel's own card, read-only,
- * then "Locked: …" from `locked` (the view's line reason). */
+ * then "Locked: …" from `locked` (the view's line reason). 424: a Focus line's tracks' cards
+ * (all it names) and a Pick line's part's card, framed the same way. */
 export function thingHelp(kind: ThingKind, id: string, note?: string | null, locked?: string | null): HelpAttrs {
   return {
     'data-help': `${kind}:${id}`,
@@ -52,11 +55,15 @@ export function lockedLine(locked: string | null, requires: string | null): stri
 }
 
 /** (401) The building, research item or project a program line names, if it is a Build,
- * Research or Fund line (a `research cheapest` line names none). */
-export function lineThing(e: { op: string; building?: string; verb?: string; target?: string | null }): { kind: ThingKind; id: string } | null {
+ * Research or Fund line (a `research cheapest` line names none); 424: a Focus line's tracks
+ * (its whole target) and a Pick line's part, only while the view has Earth Tech to draw them
+ * from (`earthTech`; with none the line names nothing, so it keeps its plain hover). */
+export function lineThing(e: { op: string; building?: string; verb?: string; target?: string | null }, earthTech: boolean): { kind: ThingKind; id: string } | null {
   if (e.op === 'build' && e.building) return { kind: 'building', id: e.building };
   if (e.op === 'act' && e.verb === 'research' && e.target && e.target !== 'cheapest') return { kind: 'research', id: e.target };
   if (e.op === 'act' && e.verb === 'fund' && e.target) return { kind: 'project', id: e.target };
+  if (earthTech && e.op === 'act' && e.verb === 'focus' && e.target) return { kind: 'track', id: e.target };
+  if (earthTech && e.op === 'act' && e.verb === 'pick' && e.target) return { kind: 'part', id: e.target };
   return null;
 }
 

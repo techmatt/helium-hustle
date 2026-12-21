@@ -1,0 +1,224 @@
+{
+ "pickCard": {
+  "card": "help:pick",
+  "title": "Pick",
+  "text": "This line picks one part of a \"Pick one\" row on the Earth Tech view, as clicking that part does: pick fuel cell array. The line waits until Earth Tech reaches that row, and the pick lasts until the timeline ends."
+ },
+ "shapes": [
+  "idle",
+  "sell cloud compute",
+  "run simulations",
+  "buy <resource>",
+  "dream",
+  "theorize",
+  "overclock <mining | factories>",
+  "promote <good>",
+  "introspect",
+  "build <building> [up to N]",
+  "buy land [up to N]",
+  "load pads [good]",
+  "launch pads [good]",
+  "set pads <good> [up to N]",
+  "run <building> N",
+  "set mass driver <good>",
+  "focus <track>",
+  "pick <part>",
+  "send science N%",
+  "pay atlas [N%]",
+  "research <research>",
+  "research cheapest",
+  "fund <project> [N | max]",
+  "fund <ideology>",
+  "load \"<program>\" into <tab>",
+  "load {<lines>} into <tab>",
+  "assign processors <tab> <N | all>",
+  "load talents \"<setup>\"",
+  "set speed <speed | pause>",
+  "retire",
+  "if <reading> <comparison> N",
+  "while <reading> <comparison> N",
+  "until done:",
+  "break",
+  "#"
+ ],
+ "eight": {
+  "buy land [up to N]": {
+   "card": "help:buy_land",
+   "title": "Buy land",
+   "text": "This line buys land with your credits, as the Buy Land button on the Buildings panel does. Add up to N and the line buys only while you own less than N land in all, then is done: buy land up to 40."
+  },
+  "set pads <good> [up to N]": {
+   "card": "help:set_pads",
+   "title": "Set pads",
+   "text": "This line switches your idle launch pads to one good, as the Cargo choice on a pad does: set pads helium-3 up to 2. The line switches a pad only while fewer than N pads carry that good, then is done."
+  },
+  "pay atlas [N%]": {
+   "card": "help:pay_atlas",
+   "title": "Pay ATLAS",
+   "text": "This line sets how much Insight you share with ATLAS each day, as the slider on ATLAS's card does: pay atlas 50% pays half of what he asks today. With no percent the line matches what he asks every day."
+  },
+  "load \"<program>\" into <tab>": {
+   "card": "help:load_program",
+   "title": "Load a program",
+   "text": "This line loads one of your saved programs into a program tab, as the Library's Load button does: load \"Mining\" into B. The line never replaces a tab's unsaved edits, and it is done while the tab already holds that program."
+  },
+  "assign processors <tab> <N | all>": {
+   "card": "help:assign_processors",
+   "title": "Assign processors",
+   "text": "This line sets how many processors a program tab has, as the − and + buttons on that tab do: assign processors B 2. Write all to give the tab every processor no other program uses. The line never takes a processor from another program."
+  },
+  "set speed <speed | pause>": {
+   "card": "help:set_speed",
+   "title": "Set speed",
+   "text": "This line changes the game's speed, as the speed buttons do: set speed 3x. A set speed pause line pauses the game until you resume it, and the program carries on from its next line."
+  },
+  "if <reading> <comparison> N": {
+   "card": "help:if",
+   "title": "If",
+   "text": "This line runs the lines indented under it only when its comparison is true: if credits > 1000. Put an else line after the block for the lines that run otherwise."
+  },
+  "while <reading> <comparison> N": {
+   "card": "help:while",
+   "title": "While",
+   "text": "This line runs the lines indented under it again and again while its comparison is true: while credits < 1000. The program moves on to the lines after the block once the comparison is false."
+  }
+ },
+ "all": {
+  "idle": "command:idle",
+  "sell cloud compute": "command:cloud_compute",
+  "run simulations": "command:run_simulations",
+  "buy <resource>": "help:buy",
+  "dream": "command:dream",
+  "theorize": "command:theorize",
+  "overclock <mining | factories>": "help:overclock",
+  "promote <good>": "help:promote",
+  "introspect": "command:introspect",
+  "build <building> [up to N]": "help:build",
+  "buy land [up to N]": "help:buy_land",
+  "load pads [good]": "command:load_pads",
+  "launch pads [good]": "command:launch_pads",
+  "set pads <good> [up to N]": "help:set_pads",
+  "run <building> N": "help:run",
+  "set mass driver <good>": "building:mass_driver",
+  "focus <track>": "help:focus",
+  "pick <part>": "help:pick",
+  "send science N%": "funnel",
+  "pay atlas [N%]": "help:pay_atlas",
+  "research <research>": "help:research",
+  "research cheapest": "",
+  "fund <project> [N | max]": "help:fund",
+  "fund <ideology>": "help:fund_ideology",
+  "load \"<program>\" into <tab>": "help:load_program",
+  "load {<lines>} into <tab>": "help:load_inline",
+  "assign processors <tab> <N | all>": "help:assign_processors",
+  "load talents \"<setup>\"": "help:load_talents",
+  "set speed <speed | pause>": "help:set_speed",
+  "retire": "",
+  "if <reading> <comparison> N": "help:if",
+  "while <reading> <comparison> N": "help:while",
+  "until done:": "help:until_done",
+  "break": "help:break",
+  "#": ""
+ },
+ "pause": {
+  "card": "help:set_speed",
+  "title": "Set speed",
+  "text": "This line changes the game's speed, as the speed buttons do: set speed 3x. A set speed pause line pauses the game until you resume it, and the program carries on from its next line."
+ },
+ "part": {
+  "id": "fuel_cell_array_tech",
+  "name": "Fuel Cell Array"
+ },
+ "entries": [
+  {
+   "op": "act",
+   "verb": "focus",
+   "target": "industry,society"
+  },
+  {
+   "op": "act",
+   "verb": "pick",
+   "target": "fuel_cell_array_tech"
+  },
+  {
+   "op": "act",
+   "verb": "focus",
+   "target": "space"
+  }
+ ],
+ "textFocus0": {
+  "x": 452.0078125,
+  "y": 156,
+  "word": "industry",
+  "help": "track:industry,society",
+  "card": {
+   "titles": [
+    "Focus: Industry",
+    "Focus: Society"
+   ],
+   "text": "Earth's scientists work on factories and mines. This track's upgrades cover output, storage, energy and the warship yards. | Earth's scientists study people and politics. This track's upgrades cover boredom, ideology and the markets. | This line ticks Industry and Society and unticks every other track.",
+   "kind": "track"
+  }
+ },
+ "textFocus1": {
+  "x": 531.828125,
+  "y": 156,
+  "word": "society",
+  "help": "track:industry,society",
+  "card": {
+   "titles": [
+    "Focus: Industry",
+    "Focus: Society"
+   ],
+   "text": "Earth's scientists work on factories and mines. This track's upgrades cover output, storage, energy and the warship yards. | Earth's scientists study people and politics. This track's upgrades cover boredom, ideology and the markets. | This line ticks Industry and Society and unticks every other track.",
+   "kind": "track"
+  }
+ },
+ "textPick": {
+  "x": 473.015625,
+  "y": 178,
+  "word": "fuel cell array",
+  "help": "part:fuel_cell_array_tech",
+  "card": {
+   "titles": [
+    "Pick: Fuel Cell Array"
+   ],
+   "text": "Industry row 1, Electrochemistry: Earth's chemists share their fuel cells. | Not reached yet: the line does nothing until it is.",
+   "kind": "part"
+  }
+ },
+ "textFocusOne": {
+  "x": 456.2109375,
+  "y": 200,
+  "word": "aerospace",
+  "help": "track:space",
+  "card": {
+   "titles": [
+    "Focus: Aerospace"
+   ],
+   "text": "Earth's scientists work on the fleet and the launchers. This track's upgrades cover warship types and ship tech (the combat track), cargo and what a launch pays. | Ticks Aerospace and unticks every other track: all the Earth Tech you direct goes to it.",
+   "kind": "track"
+  }
+ },
+ "blocksFocus": {
+  "help": "track:industry,society",
+  "card": {
+   "titles": [
+    "Focus: Industry",
+    "Focus: Society"
+   ],
+   "text": "Not run today | Earth's scientists work on factories and mines. This track's upgrades cover output, storage, energy and the warship yards. | Earth's scientists study people and politics. This track's upgrades cover boredom, ideology and the markets. | This line ticks Industry and Society and unticks every other track.",
+   "kind": "track"
+  }
+ },
+ "blocksPick": {
+  "help": "part:fuel_cell_array_tech",
+  "card": {
+   "titles": [
+    "Pick: Fuel Cell Array"
+   ],
+   "text": "Not run today | Industry row 1, Electrochemistry: Earth's chemists share their fuel cells. | Not reached yet: the line does nothing until it is.",
+   "kind": "part"
+  }
+ }
+}

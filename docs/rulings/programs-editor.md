@@ -62,7 +62,7 @@ Variables and the right column (Variables, Library, All instructions):
   matches things by name and inserts them filled in ("solar": `build solar panel`). Only what the player can use right now: nothing locked
   (no amber entries; 2026-11-23, replacing 070's amber default); a locked choice picked in
   a row is amber. Hover: beside the list, never over the hovered line, the note "Insert
-  below the cursor" and the entry's card, kept on screen (420: a shape's is its verb's text
+  below the cursor" and the entry's card, kept on screen (420, 424: a shape's is its verb's text
   card, a filled-in line's the live panel card: [programs-panels.md](programs-panels.md)). Click: a new row below the cursor's line with its indent, cursor
   moved there; an `if` adds an empty indented line with the cursor on it. Spec:
   [docs/ui/programs.md](../ui/programs.md). *Defaults (334):* a shape names its first thing,

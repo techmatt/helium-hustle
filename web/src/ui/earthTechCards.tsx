@@ -1,0 +1,70 @@
+// The small text cards of the Earth Tech things a program line names (293): a `focus` line's
+// tracks and a `pick` line's part. The All instructions list draws them beside a filled-in
+// line (Instructions.tsx) and the help card over a written Focus or Pick line (424,
+// HelpCard.tsx). Display only: every word is the view's.
+
+import type { ComponentChildren } from 'preact';
+import type { View } from '../engine';
+import { listed, multiValues } from './multiTarget';
+
+/** A plain card: a title and its text. */
+export function TextCard({ title, children }: { title: string; children: ComponentChildren }) {
+  return (
+    <div class="card">
+      <div class="card-head">
+        <h3>{title}</h3>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** A `focus` line's cards: one per track it names (`target`: their ids, a comma between, as
+ * the line holds them), each track's description under "Focus: <name>". One track's card
+ * says what the line does with it; several end in one sentence naming them all (424). Null
+ * when the view shows none of them (no timeline yet). */
+export function TrackCards({ v, target }: { v: View; target: string }) {
+  const tracks = multiValues(target).flatMap((id) => v.earth_tech?.tracks.find((x) => x.id === id) ?? []);
+  if (tracks.length === 0) return null;
+  if (tracks.length === 1) {
+    const t = tracks[0];
+    return (
+      <TextCard title={`Focus: ${t.name}`}>
+        <p>{t.description}</p>
+        <p class="muted">Ticks {t.name} and unticks every other track: all the Earth Tech you direct goes to it.</p>
+      </TextCard>
+    );
+  }
+  return (
+    <>
+      {tracks.map((t) => (
+        <TextCard key={t.id} title={`Focus: ${t.name}`}>
+          <p>{t.description}</p>
+        </TextCard>
+      ))}
+      <div class="card focus-all" data-focus-all>
+        <p class="muted">This line ticks {listed(tracks.map((t) => t.name))} and unticks every other track.</p>
+      </div>
+    </>
+  );
+}
+
+/** A `pick` line's card: the part, its "Pick one" row and where that row stands. Null when
+ * the view shows no such part. */
+export function PartCard({ v, id }: { v: View; id: string }) {
+  for (const t of v.earth_tech?.tracks ?? [])
+    for (const u of t.upgrades) {
+      const part = u.parts.find((p) => p.id === id);
+      if (part)
+        return (
+          <TextCard title={`Pick: ${part.name}`}>
+            <p>
+              {t.name} row {u.row}, {u.name}
+              {part.description ? `: ${part.description}` : '.'}
+            </p>
+            <p class="muted">{u.reached ? (u.held ? 'Picked already this timeline: the line is done.' : 'Reached: waits for a pick.') : 'Not reached yet: the line does nothing until it is.'}</p>
+          </TextCard>
+        );
+    }
+  return null;
+}

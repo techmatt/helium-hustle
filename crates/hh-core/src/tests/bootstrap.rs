@@ -429,6 +429,26 @@ fn a_shape_shows_its_verbs_card_and_each_choice_its_own() {
         assert_eq!(shape, help, "{label}");
         assert!(choices.iter().all(|c| c.starts_with(own)) && !choices.is_empty(), "{label}: {choices:?}");
     }
+    // 424: the entries that name no card-bearing thing have their verb's card too, and a
+    // choice with no card of its own (`set speed pause`, `if credits > 0`) shows it.
+    for (label, help) in [
+        ("buy land [up to N]", "help:buy_land"),
+        ("set pads <good> [up to N]", "help:set_pads"),
+        ("pay atlas [N%]", "help:pay_atlas"),
+        ("load \"<program>\" into <tab>", "help:load_program"),
+        ("assign processors <tab> <N | all>", "help:assign_processors"),
+        ("set speed <speed | pause>", "help:set_speed"),
+        ("if <reading> <comparison> N", "help:if"),
+        ("while <reading> <comparison> N", "help:while"),
+    ] {
+        // An entry the game hasn't opened here is not listed.
+        let Some(i) = items.iter().find(|i| i.label == label) else {
+            assert!(matches!(label, "pay atlas [N%]" | "set pads <good> [up to N]"), "no entry {label}");
+            continue;
+        };
+        assert_eq!(i.card.as_deref(), Some(help), "{label}");
+        assert!(i.choices.iter().all(|c| c.card.as_deref() == Some(help)), "{label}: {:?}", i.choices);
+    }
     // Every `help:` card has its text.
     let texts = crate::content::panel_texts();
     for i in &items {

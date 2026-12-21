@@ -158,9 +158,10 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                   ? ''
                   : `: ${ranText}${why ? `. ${shortText(v, why)}${over !== null ? `. ${capText(v, why.resource, over)}` : ''}` : have}`;
             // 401: a Build, Research or Fund row's hover is the card of what it names (its
-            // panel's, read-only), the status above it and "Locked: requires X" below; the
+            // panel's, read-only; 424: a Focus row's tracks' cards, a Pick row's part's, while
+            // the view has Earth Tech), the status above it and "Locked: requires X" below; the
             // line's text and status stay in `data-tip` for the scripts (the card wins).
-            const thing = varText === null && error === null ? lineThing(e) : null;
+            const thing = varText === null && error === null ? lineThing(e, !!v.earth_tech) : null;
             const card = thing && thingHelp(thing.kind, thing.id, locked ? null : capitalize(tail.slice(2)), cardLocked);
             return (
               <li

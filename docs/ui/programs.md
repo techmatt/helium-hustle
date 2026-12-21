@@ -57,9 +57,11 @@ group never split between them.
   line: a note, "Insert below the cursor: <the line>", and under it the entry's card. A
   shape with a thing slot shows its verb's own card (420; the engine's `help:<id>`, a title
   and the panels row `programs.<id>_help`): what the verb does, whatever it names, never one
-  choice's card. A filled-in line (a plain command, a filter match such as `focus industry`)
+  choice's card; an entry naming no thing with a card (424: `buy land`, `set pads`, `pay
+  atlas`, `load "<program>"`, `assign processors`, `set speed`, `if`, `while`) has one too,
+  its filter matches with it. A filled-in line (a plain command, a filter match such as `focus industry`)
   shows the card of what it names (the Commands, Buildings, Research or Projects panel's,
-  live; a track's, a part's). `load pads`, `launch pads` and `set mass driver` keep their one
+  live; a track's, a part's: `earthTechCards.tsx`). `load pads`, `launch pads` and `set mass driver` keep their one
   card (the command's, the Mass Driver's: the same whatever good is named). Measured after each
   draw and kept inside the window, a tall card near the bottom shifted up
   (`helpPlace.ts`, `besideList`). A project's card is the Projects panel's width, every
@@ -90,7 +92,10 @@ under the pointer in the colored layer, `TextEditor.tsx`) is the card the Buildi
 Research / Commands / Projects panel draws for that thing (`HelpCard.tsx` `ThingCard`,
 `CommandCard`; the panel's own component, `readOnly`: no buy, switch, sell or fund buttons),
 the row's status above it and, when locked, "Locked: requires X" below (the view's
-`requires`, else `locked`). Other rows keep their plain hover.
+`requires`, else `locked`). A Focus or Pick row (424) shows the same way the text cards of
+what it names (`earthTechCards.tsx`): one card per named track, several ending in a sentence
+naming them all (in Text every track token opens it), and the part's card; while the view
+has no Earth Tech (`lineThing`), the plain hover. Other rows keep their plain hover.
 
 A Focus row's target in Blocks (420; the view's `multi`) is one toggle per track on the row's
 line, the ticked ones filled (`ProgramLogic.tsx` `MultiTarget`, `multiTarget.ts`); the last

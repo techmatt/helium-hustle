@@ -608,29 +608,33 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
 
 /** (401) Text line `k`'s name token and its card: a command line's command (its first `verb`
  * token), a Build, Research or Fund line's building, item or project (its first `thing`), as
- * the Blocks row's; an amber line's reason (the view's `locked`) adds "Locked: …". */
-function nameCard(v: View, r: ParsedText | null, k: number, tokens: CodeToken[] | undefined): { at: number; attrs: Record<string, string> } | null {
+ * the Blocks row's; an amber line's reason (the view's `locked`) adds "Locked: …". 424: a
+ * Pick line's part, and a Focus line's tracks: each track token opens the one card of all
+ * the tracks the line names (neither while the view has no Earth Tech). */
+function nameCard(v: View, r: ParsedText | null, k: number, tokens: CodeToken[] | undefined): { at: number[]; attrs: Record<string, string> } | null {
   const l = r?.lines[k];
   const e = l && l.entry !== null ? r?.entries[l.entry] : undefined;
   if (!e || !tokens) return null;
   const locked = l?.status === 'amber' ? lockedLine(l.reason || null, l.requires || null) : null;
   const find = (kind: CodeToken['kind']) => tokens.findIndex((t) => t.kind === kind);
-  let at = -1;
+  let at: number[] = [];
   let attrs: Record<string, string> = {};
   if (e.op === 'command') {
     const c = lineCommand(v, e);
     if (!c) return null;
-    at = find('verb');
+    at = [find('verb')];
     attrs = commandHelp(c.id, e.count, null, locked) as Record<string, string>;
   } else {
-    const thing = lineThing(e);
+    const thing = lineThing(e, !!v.earth_tech);
     if (!thing) return null;
     // The thing after the line's verb (a `fund` line's project, not a later word).
     const verb = find('verb');
-    at = tokens.findIndex((t, i) => i > verb && t.kind === 'thing');
+    const things = tokens.flatMap((t, i) => (i > verb && t.kind === 'thing' ? [i] : []));
+    at = thing.kind === 'track' ? things : things.slice(0, 1);
     attrs = thingHelp(thing.kind, thing.id, null, locked) as Record<string, string>;
   }
-  return at < 0 ? null : { at, attrs: { ...attrs, 'data-name-token': '' } };
+  at = at.filter((i) => i >= 0);
+  return at.length === 0 ? null : { at, attrs: { ...attrs, 'data-name-token': '' } };
 }
 
 /** (401) The name token with a card under the point (x, y) in the colored layer, if any. */
