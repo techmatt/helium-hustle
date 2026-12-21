@@ -33,8 +33,9 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   boredom price), the useful building of fastest payback (under a rank, only within `payback`
   days; none under a project, nor the boredom-cap building). Each target is resolved to what
   it needs first (energy; storage that can itself be bought, so a Storage Depot priced past
-  the regolith cap gives way to the Lava-Tube Vault; a maker over buying an input not made
-  past what is eaten).
+  the regolith cap gives way to the Lava-Tube Vault, and a building priced past a cap no
+  buyable store lifts is no target; a maker over buying an input not made past what is
+  eaten; for a material whose owned makers starve, the missing input's maker).
 - **Processors:** the granting building cheapest per processor granted, valued at the credit
   command's credits a step a processor.
 - **The Mass Driver:** a segment's day is its cargo a day of the good it would carry at
@@ -52,8 +53,7 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
 - **Research:** cheap research first, then the objective's (a rank's Fund research, then
   its axis's tool's; the quest building's), then the table's, then the cheapest; in Act 2 the
   Proving Grounds Charter first once a lab is owned (`charter`). Only research whose
-  prerequisite is done this run counts (a row an earlier run revealed would wait for good and
-  hold the funnel shut). Never Programming or Grid Recalibration (`NEVER_BUY`: it buys power
+  prerequisite is done this run counts. Never Programming or Grid Recalibration (`NEVER_BUY`: it buys power
   plants by price and would pay the surcharge on each). While a rank is funded, no science is
   bought for research (idle credits still buy science for Earth Tech while the funnel is
   open; with `idle_ships`, not while a ship class is open).
@@ -92,13 +92,17 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   and no building eating them; it eats nothing in the
   starve-nothing count. (405) Before Launch Pads opens, while a pad holding its launch (full,
   or the quest's ask) waits on a launch's energy, every maker with energy upkeep idles too.
-- **Programs** (plain lines rewritten at each look: it never writes an `if` line nor loads a
-  loadout; those are the hands-off player's): loads for the goods on hand with a launch on
+- **Programs** (plain lines: it never writes an `if` line nor loads a loadout; those are the
+  hands-off player's): loads for the goods on hand (the most any pad takes) with a launch on
   each side (406, `launch_first`: the first on the day's energy, before the loads spend it;
   with no loads, one launch); buys of what the target is short
   (a waiting pad's fuel first; with `shipper` in Act 2 a launch's fuel whenever a pad
   holds cargo; science last); the best credit command, then Introspect at the table's
-  `Introspect` row's share of the steps (a third). With **`energy_hold`**, in Act 2, while the target costs more energy than
+  `Introspect` row's share of the steps (a third). A line runs once per processor on its tab
+  a day and its count is days (430), so a count in units (loads, a buy's units) and the
+  earner's 10 runs are divided by main's processors, rounded up (science down). While looks come sooner
+  than a pass ends, each look edits the lines in place (the pointer stays on its line);
+  else it rewrites them when their commands change or the pointer is on the last line. With **`energy_hold`**, in Act 2, while the target costs more energy than
   is on hand (within the cap), the lines that eat energy pause (loads, Promote, Introspect,
   Fund, buys but the fuel's and the target's own, an energy-eating credit command; the
   boredom tool's seat runs on), so its energy gathers; (405) the same pause, any act, before
@@ -108,11 +112,11 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   Humanist (`dream_tool`: seats for the day's growth, a buyable Meditation Garden instead of
   a Dome). With `theorems` the Abstract Theorems to Class A are Act 2's first focus research.
 - **Boredom has a price in Act 2:** a point is worth the run's credits a day so far
-  over the day's boredom (growth plus what commands added a day this run), since it brings
-  the forced retirement and its years-long gap nearer. The credit command is the one whose
-  step is worth most after its boredom at that price, and none whose step is worth nothing
-  (Sell Cloud Compute gives way to Run Simulations, or to no sale); `boredom_value` scales
-  that price. With `dream_tool=0` a
+  over the day's boredom at the run's end (growth in the phase boredom reaches its cap in, at
+  today's modifiers, from the config's phases, 430; plus what commands added a day this run),
+  since it brings the forced retirement and its years-long gap nearer. The credit command is
+  the one whose step is worth most after its boredom at that price (Idle's 1 credit, no
+  boredom, when no sale beats it); `boredom_value` scales that price. With `dream_tool=0` a
   Nationalist runs Dream while a Dream's relief at that price, less its costs, beats an
   earner's step. With `dream_procs`, while the tool runs, it buys processors up to that
   many (ahead of the boredom cap's building), so the tool's seats come on top of main's and
@@ -126,7 +130,9 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
 - **Projects:** the table's project while open (Fund waits) takes the excess, its credits
   ahead of every building's (past the target's price, as any project, with `table_hold`;
   with `table_hold=0` Act 2's first run, one processor, builds next to nothing while it
-  funds); else the objective's, past what its target needs. A look holds
+  funds); else the objective's, past what its target needs. In Act 1, while the credits on
+  hand cover what it owes, a maker of its material slowest to finish at what is spared of it (past
+  100 days: the Telescope's circuits from one Fabricator). A look holds
   the target building's price and sets project rates from what is past it; in the day the
   programs' buys and commands spend first and the projects drain from what they leave
   ([rules/day.md](rules/day.md)). A later timeline's first run is a fresh
@@ -149,12 +155,8 @@ agents` prints the table, each row with its why; a `Never` row is not bought eve
 are behaviors, never its counts or days, and frozen: nothing regenerated per rules revision
 (the players as a pair, [rulings/sim-players.md](rulings/sim-players.md)).
 
-**What it buys of Earth Tech's buildings:** Meditation Gardens while it dreams (the Garden
-is Society's second row and the `TrackFirst` rows take Society only to its first, Artificial
-Cognition, so a Garden waits for the other ticks to reach it: 378 found an Industry-first
-Nationalist seldom had one; and at the plain boredom price, `boredom_value=100`, its Dream
-almost never paid, hence the knob's default), Mass Driver
-segments, Regolith Electrolysis, Vaults; the Fusion Plant and Superconductive Data Center
+**What it buys of Earth Tech's buildings:** Meditation Gardens while it dreams (Society's
+second row: the `TrackFirst` rows take Society only to its first), Mass Driver segments, Regolith Electrolysis, Vaults; the Fusion Plant and Superconductive Data Center
 when granted at a timeline's start (`hh-sim late-row`); Proving Grounds (above). AEGIS is
 funded once open (a `Project` row); Earth Tech's other projects are not; Artificial
 Cognition is, as quest 2.2's objective. The table's rows each won a read

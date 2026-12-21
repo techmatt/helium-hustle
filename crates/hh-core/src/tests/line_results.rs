@@ -1,6 +1,6 @@
-//! (413) Each program line's last result this pass (docs/rules/programs.md, *Running*): the
-//! editor's grip tint. Display only: never saved, never in a fingerprint. One processor takes
-//! one step a day, so each `advance` below is one step.
+//! (413) Each program line's last result this pass (docs/rules/programs-results.md, *This pass*): the
+//! editor's grip tint. Display only: never saved, never in a fingerprint. A program moves
+//! one line a day (430), so each `advance` below is one line.
 
 use super::support::put;
 use super::{logic_open, rules, set};

@@ -6,8 +6,8 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
 
 - **The Cortex is real (Matt, 2026-12-03; 223; the design doc's Cortex and Long arc tabs).**
   Phase 2's F; its talents are Matt's tree since 266.
-- **Introspect (Matt).** A program instruction: one processor step, a small Insight yield, an
-  energy cost. Its rate comes from how many processors point at it, so it competes with
+- **Introspect (Matt).** A program instruction: a small Insight yield and an energy cost each
+  run (one per processor running it, 430). Its rate comes from how many processors point at it, so it competes with
   programs.
 - **Insight is the raw resource (Matt).** Talent point n costs a·rⁿ Insight (placeholders,
   r = 1.15). Talent points are a function of total Insight: spending them never consumes
@@ -28,7 +28,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   talent count, Load, Overwrite (395: beside Load) and a "…" menu (Rename, Delete), the Programs view's Library
   pattern. Loading is a free respec into the setup; loading a program never touches talents.
   No cap (the list scrolls). A program's `load talents "<name>"` line does what Load does
-  ([programs.md](programs.md), *Metaprogramming lines*). Setups saved in program slots before
+  ([programs-meta.md](programs-meta.md), *Metaprogramming lines*). Setups saved in program slots before
   carry over as setups named after the slot (trivial support). *(defaults, 360)* The panel
   sits in the Cortex's left column above the Grand Theorems; the library is kept through
   falls and, like the program library, it is the player's, not a save's (396: [ui-options.md](ui-options.md)); a setup's

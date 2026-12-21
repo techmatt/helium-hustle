@@ -21,12 +21,21 @@ How it writes the main program depends on the gap to its next look ([agents.md](
 
 | Program | Template | Processors |
 |---|---|---|
-| 1, gap ≤ `hand_gap` | a plan to the next look: `launch_pads` if a pad is full and fueled (with `wait_demand=1`, only into HIGH demand or better, MEDIUM once the good piles at its cap); `buy_propellant` × the fuel short when a pad is within 25 of full; `load_pads` × the loads that would move cargo, at most `loads`; `buy_*` × the target's missing titanium, regolith or ice as far as spare credits go; then the filler (`Author::filler`) × 2 × `max_gap` × processors | the rest |
-| 1, longer gaps | a standing cycle that earns before it spends: `load_pads × loads`, `launch_pads`, the filler × `loads`, `buy_propellant × fuel`, `buy_*` × the target's missing inputs past what their makers make before the next look, at most `loads` | the rest |
+| 1, gap ≤ `hand_gap` | a plan to the next look: `launch_pads` if a pad is full and fueled (with `wait_demand=1`, only into HIGH demand or better, MEDIUM once the good piles at its cap); `buy_propellant` × the fuel short when a pad is within 25 of full; `load_pads` × the loads that would move cargo, at most `loads` before rounding to days (while every pad with room is returning: after the bridges, the filler until the soonest is back, less the days of the lines ahead, then the loads); `buy_*` × the target's missing titanium, regolith or ice as far as spare credits go before rounding to days; then the filler (`Author::filler`) for 2 × `max_gap` days | the rest |
+| 1, longer gaps | a standing cycle that earns before it spends: `load_pads × loads`, `launch_pads`, the filler for `loads` days, `buy_propellant × fuel`, `buy_*` × the target's missing inputs past what their makers make before the next look, at most `loads` before rounding to days | the rest |
 | 2 | `dream` | 1 while boredom is past `dream_at`% of its cap and the run still builds |
 | 3 | `fund_<axis>`, none while a capstone is open. Committed (`commit`, `fund_procs` > 0): its own axis from the strategy's `pay_from` day, seats at most `fund_procs`, the processors left less one, what the credits past the planner's held price pay for to the next look, and `Brain::fund_seats`. Else (`fund` on): the first of humanist, rationalist, nationalist whose persistent project isn't done | committed: that count; else 1 when 3 or more are left |
 | 4 | `promote_<good>` per pad good | 1 when 3 or more are left |
 | 5 (`construct`) | construction: `if Free land < its land and Credits > the land price` / `buy land` (while short of land); `if Credits > the target's price and <its scarcest other input> > its price` (a capped input as a percent of its cap now) / `build <target> up to owned + 1`; then the filler × 1 | 1 when 2 or more are left, once the game unlocks `if` and `build` (not under a plan's `main_last`: the main program takes the slot) |
+
+**Counts are days** (430: a line runs once per processor on its tab each day, for as many
+days as its count). A count of units in the main program's templates (propellant, loads, a
+bridge's input, Buy Science) is written as that over the main program's processors, rounded
+up (`author::days`), so on several processors a line can run up to one day's runs past
+its cap or its credits; the filler's count and the rewrite test (`idle_same`: filler days left
+against the gap) are days. `launch_pads` holds the whole tab for its day: the hand plan writes it
+only when a pad is full, the standing cycle every cycle. Every other slot is one processor, or one line on several (Fund,
+the boredom tool), which plays as it did when processors took steps.
 
 Each look decides every one of these slots afresh (`Author::programs`): its processors are
 set to the table's count, and a slot whose template changed is rewritten; one given nothing
@@ -35,20 +44,20 @@ these slots lasts only to the author's next look.
 
 **Condition programs** (`cond` 1 once `if` is open; the expert runs the table's, `cond` 0)
 read the game, not this look's counts, so each is saved once by name; side programs load at
-each reset and keep their lines while unassigned (`author/templates.rs`). Every `if` costs a
-step (rev 19) and a bare line that can't act costs the same one step, so they guard only what
+each reset and keep their lines while unassigned (`author/templates.rs`). Every `if` costs its
+tab a day (rev 19; 430) and a bare line that can't act costs the same day, so they guard only what
 a bare line would waste: `ship` (1, its numbers percents of the caps when written; with
 no pad, the filler alone; once one stands, fuel while Propellant is under a launch's worth
-and a pad holds cargo, `launch pads` bare, `load pads` `ship_loads` times once
-Helium-3 holds that many loads; with two pads or more, `set pads he3 up to 1` bare and the same
+and a pad holds cargo, `launch pads` bare, `ship_loads` loads in `load pads` lines of one
+load a processor once Helium-3 holds that many loads; with two pads or more, `set pads he3 up to 1` bare and the same
 `up to 1` for a good `> 99%` while two are idle; then the filler × `fill`; a hand plan
 replaces it while the target waits on a bought input), `dream watch` (2: dream past
 `dream_at`, else the filler × `dream_fill`), `fund`, `market`, and `build order` (5: the last run's
 purchases as bare `build X up to N`, one line a building in the order first bought (no count
-reading, so a step can't wait on the one before; short of credits it fails in a
-step), a short input bought first under `if` it is short `and` credits cover it, bare
+reading, so a line can't wait on the one before; short of credits it fails in a
+day), a short input bought first under `if` it is short `and` credits cover it, bare
 `research` lines; rewritten when a run bought past it). Done lines (a researched item, a
-finished `build`) cost a step each loop.
+finished `build`) cost a day each loop.
 
 A program is rewritten only when its text changes (a rewrite restarts its pointer), through
 the library (`Player::put_program`). Extra pads carry a good other
@@ -76,7 +85,12 @@ income goes to it before the next look's purchases; no Fund line meanwhile), but
 spare science and circuits while a plan phase's labs or build order are short and still
 reaching new counts (`BUILD_OUT_TAKES`, `BUILD_STALL_DAYS`; 178: the build-out first); a
 building eating a cost it is taking pauses once the capstone needs none of what it makes
-(labs, once its science is paid, leave it their circuits, research or not); and while
+(labs, once its science is paid, leave it their circuits, research or not); once it owes no
+credits (outside a build-out), a building eating an input its unpaid costs' makers need,
+where the owned buildings would eat more of it than they make, pauses when it makes none of
+those costs, nothing those makers eat and nothing an owned power maker eats (430: Refineries
+leave the regolith to Smelters and the Fabricator);
+it takes no science while the planner's research is a `must` step; and while
 it is the one funded the run never retires as stale. Once a phase's build order is done,
 nothing else is bought while the capstone owes credits (180). A plan phase's `sustain` sets
 Dream as a committed player's tool too, and then it buys a Refinery when nothing makes He-3
@@ -88,9 +102,9 @@ the research wanted are the planner's (`Author::consult`, at each look and after
 purchase; one purchase, then it is asked again), so a plan's `build`, `labs` and `research`
 play no part, and nothing is bought from spare credits. A look ends at a retirement. What
 else yields to it: planner.md, *What yields under the planner*. Since 191: Fund seats no more
-processors than the model's credits a day pay for; the spare steps run the credit command the
+processors than the model's credits a day pay for; the filler is the credit command the
 planner's model picks (`Brain::filler`); the boredom tool takes processors by its relief a
-step as the view gives it (Theorize's small relief takes many), and one whose step relieves
+run as the view gives it (Theorize's small relief takes many), and one whose run relieves
 less than a day's growth takes only spare processors, never Fund's seat; the `tool` and
 `promote` knobs at 0 switch the tool and Promote off. A plan's `only` (the reference opening)
 makes the author a fixed script, the planner not asked: the build order's next entry and the

@@ -5,12 +5,14 @@
 # (Industry: 317 found Industry alone wins sooner than Aerospace from run 5) and chains the
 # earner (B), the flood tab (C) and the economy (A). A run start puts every processor on A,
 # so A and C go down to 1 before B takes the rest. As shipped but for C's program.
+# (430) A program moves one line a day, so the order is by what waits longest: the seats,
+# then the tab that takes every spare processor, then the other tabs and the one-off lines.
 @cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, rhetoric-income, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
 load talents "hypervisor"
-focus industry
-load earn into 2
-load flood into 3
 assign processors 1 1
 assign processors 3 1
+load earn into 2
 assign processors 2 all
+load flood into 3
+focus industry
 load economy into 1

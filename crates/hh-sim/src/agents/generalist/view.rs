@@ -326,13 +326,20 @@ pub(super) fn net_made(v: &View, res: &str) -> bool {
 }
 
 /// Whether every cost of `b` can be met: on hand, made by a building it owns, or bought
-/// by an open command.
+/// by an open command; and fits under its resource's cap, or a store that itself fits
+/// could lift that cap (430: a Solar Panel priced at 346 titanium past the 340 cap, with the
+/// Storage Depot priced past the regolith cap and no Vault open in Act 1, stayed the target
+/// at every look for ~1,500 days and nothing else was bought).
 pub(super) fn reachable(v: &View, b: &BuildingView) -> bool {
     b.cost.iter().all(|(r, n)| {
-        r == "credits"
+        (r == "credits"
             || amount(v, r) >= *n
             || owns_maker(v, r)
-            || (!roles::buy(r).is_empty() && command_unlocked(v, roles::buy(r)))
+            || (!roles::buy(r).is_empty() && command_unlocked(v, roles::buy(r))))
+            && (cap(v, r).is_none_or(|c| *n <= c)
+                || v.buildings
+                    .iter()
+                    .any(|x| x.unlocked && !x.at_limit && !cases::never(x.id) && stores(x.id, r) && within_caps(v, x)))
     })
 }
 
@@ -520,6 +527,20 @@ pub(super) fn resolve<'a>(v: &'a View, id: &'a str) -> &'a str {
             }
         }
     }
+    // A material short whose owned makers all starve for an input nothing owned makes and
+    // none is on hand (430: a Fabricator with no Smelter left a Research Lab's circuits
+    // short for a whole Act 2 run, the lab the quest's target at every look): that input's
+    // maker first.
+    for (res, price) in &b.cost {
+        if res == "credits" || *price <= amount(v, res) || !owns_maker(v, res) {
+            continue;
+        }
+        if let Some(m) = unmade_input(v, res, 3).filter(|u| *u != res.as_str()).and_then(|u| chain_maker(v, u)) {
+            if m != id {
+                return v.building(&m).map_or(id, |x| x.id);
+            }
+        }
+    }
     // Make, don't buy, when making is cheaper: a material short by more than its cheapest
     // maker is worth, and not made past what owned buildings eat, gets that maker first.
     for (res, price) in &b.cost {
@@ -561,6 +582,65 @@ pub(super) fn resolve<'a>(v: &'a View, id: &'a str) -> &'a str {
         }
     }
     id
+}
+
+/// What project `x` still needs of `r` (its cost less its progress).
+pub(super) fn owed(x: &hh_core::view::ProjectView, r: &str) -> Fx {
+    x.costs.get(r).copied().unwrap_or(Fx::ZERO) - x.progress.get(r).copied().unwrap_or(Fx::ZERO)
+}
+
+/// Of the materials project `x` still needs past what is on hand, the one an owned maker
+/// makes that would take longest at what the owned makers spare of it (the working-or-idle,
+/// not glutted, copies' output less what [`flows`] has eaten; a copy short of an input
+/// still counts at its full output), with its days (`Fx::MAX` when
+/// nothing is spared) (430).
+pub(super) fn slowest_cost<'v>(v: &'v View, x: &'v hh_core::view::ProjectView) -> Option<(&'v str, Fx)> {
+    let flows = flows(v);
+    let days = |r: &str| {
+        let made = v
+            .buildings
+            .iter()
+            .filter(|b| b.owned > 0 && !glutted(v, b, 0))
+            .filter_map(|b| b.produces.get(r).map(|q| q.mul_int(i64::from(b.owned))))
+            .fold(Fx::ZERO, |a, q| a + q);
+        let spare = made - flows.get(r).map_or(Fx::ZERO, |f| f.1);
+        let left = (owed(x, r) - amount(v, r)).max(Fx::ZERO);
+        if left <= Fx::ZERO {
+            Fx::ZERO
+        } else if spare <= Fx::ZERO {
+            Fx::MAX
+        } else {
+            left / spare
+        }
+    };
+    x.costs
+        .keys()
+        .filter(|r| *r != "credits" && owns_maker(v, r))
+        .map(|r| (r.as_str(), days(r)))
+        .max_by_key(|(_, d)| *d)
+}
+
+/// The first resource down `res`'s supply chain (up to `depth` steps) that no owned working
+/// maker makes and none is on hand: `res` itself when no owned maker makes it, an input when
+/// every owned maker of `res` starves for one (430). `None` when `res` is made.
+fn unmade_input<'a>(v: &'a View, res: &'a str, depth: u32) -> Option<&'a str> {
+    let makers: Vec<&BuildingView> =
+        v.buildings.iter().filter(|x| x.owned > 0 && x.produces.get(res).is_some_and(|e| *e > Fx::ZERO)).collect();
+    if makers.is_empty() {
+        return Some(res);
+    }
+    if depth == 0 {
+        return None;
+    }
+    let lacks = |x: &BuildingView| {
+        x.upkeep
+            .iter()
+            .filter(|(u, q)| u.as_str() != "energy" && amount(v, u) < **q)
+            .find_map(|(u, _)| unmade_input(v, u.as_str(), depth - 1))
+    };
+    // Made when any owned maker lacks nothing; else the first maker's missing input.
+    let missing: Option<Vec<&str>> = makers.into_iter().map(lacks).collect();
+    missing.and_then(|m| m.first().copied())
 }
 
 /// The research building `id` waits on, while it is locked behind one not done (272).
@@ -841,9 +921,13 @@ pub(super) fn command_boredom(v: &View, id: &str) -> Fx {
 
 /// Credits a point of boredom is worth in Act 2 (277; none in Act 1, which is a tutorial and
 /// not a balance target): boredom is the run's clock, so a point brings the forced
-/// retirement, and its years-long gap, nearer by a day over the day's boredom, and a day
-/// of this run earns its average so far. The day's boredom is growth plus what commands
-/// added a day on average this run (their relief not counted).
+/// retirement, and its years-long gap, nearer by a day over the day's boredom at the run's
+/// end, and a day of this run earns its average so far. The day's boredom is growth plus what
+/// commands added a day on average this run (their relief not counted); at the run's end
+/// (430, [`end_growth`]) the growth is the phase boredom reaches its cap in, read from the
+/// config's phases at today's modifiers, never less than today's. (Priced at today's growth,
+/// a run's first 200 days at 0.1 a day valued a point ten times what it costs at the end:
+/// Act 2 runs idled at 1 credit a day for 500-600 days rather than sell cloud compute.)
 pub(super) fn boredom_price(v: &View) -> Fx {
     if v.earth_tech.is_none() || v.day == 0 {
         return Fx::ZERO;
@@ -857,22 +941,67 @@ pub(super) fn boredom_price(v: &View) -> Fx {
         .filter(|(s, _, x)| s.starts_with("command:") && *x > Fx::ZERO)
         .fold(Fx::ZERO, |a, (_, _, x)| a + *x);
     // Saturating (345): escalation saturates the rate at `Fx::MAX` deep into a long run.
-    let net = v.boredom.rate.saturating_add(added / days);
+    let net = end_growth(v).saturating_add(added / days);
     if net <= Fx::ZERO {
         return Fx::ZERO;
     }
     ((v.run_stats.credits_earned / days) / net).mul_int(mult) / Fx::from_int(100)
 }
 
+/// The growth a day when boredom would reach its cap (430): the config's phases from today
+/// on, each at today's multiplier on its base rate (the phase rate today over its base),
+/// commands' boredom a day so far added, walked until the cap; today's growth if that is more
+/// (escalation past the last phase is not forecast), or with no cap or no phases.
+pub(super) fn end_growth(v: &View) -> Fx {
+    let now = v.boredom.rate;
+    let Some(cap) = v.boredom.cap else { return now };
+    BOREDOM_PHASES.with(|p| {
+        let p = p.borrow();
+        let i = (v.boredom.phase as usize).saturating_sub(1);
+        let Some(&(_, base)) = p.get(i).filter(|(_, b)| *b > Fx::ZERO) else { return now };
+        let days = Fx::from_int(i64::try_from(v.day.max(1)).unwrap_or(i64::MAX));
+        let added = v
+            .boredom
+            .sources
+            .iter()
+            .filter(|(s, _, x)| s.starts_with("command:") && *x > Fx::ZERO)
+            .fold(Fx::ZERO, |a, (_, _, x)| a + *x)
+            / days;
+        let (mut day, mut amount) = (v.day, v.boredom.amount);
+        for (k, &(_, rate)) in p.iter().enumerate().skip(i) {
+            // Today's phase at today's rate; a later one at its base rate times today's
+            // multiplier. Checked (345): escalation can saturate today's rate at `Fx::MAX`.
+            let growth = if k == i { now } else { rate.checked_mul(now).map_or(Fx::MAX, |x| x / base) };
+            let Some(&(next, _)) = p.get(k + 1) else { return growth.max(now) };
+            let span = i64::try_from(next.saturating_sub(day)).unwrap_or(i64::MAX).min(1_000_000);
+            let grown = growth.saturating_add(added).checked_mul(Fx::from_int(span)).unwrap_or(Fx::MAX);
+            amount = amount.saturating_add(grown);
+            if amount >= cap {
+                return growth.max(now);
+            }
+            day = next;
+        }
+        now
+    })
+}
+
 thread_local! {
     /// The `boredom_value` knob (378, percent): [`boredom_price`] × it / 100. Set by the player
     /// at each look, as `cases::set_barred`; a career plays on one thread.
     static BOREDOM_VALUE: std::cell::Cell<i64> = const { std::cell::Cell::new(100) };
+    /// The boredom module's phases from the config (430: each phase's first run day and base
+    /// rate), for [`end_growth`]. Set by the player at each look.
+    static BOREDOM_PHASES: std::cell::RefCell<Vec<(u64, Fx)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
 /// Sets the `boredom_value` knob's percent for [`boredom_price`].
 pub(super) fn set_boredom_value(percent: i64) {
     BOREDOM_VALUE.with(|x| x.set(percent));
+}
+
+/// Sets the boredom phases [`end_growth`] reads (each phase's first day and base rate).
+pub(super) fn set_boredom_phases(phases: Vec<(u64, Fx)>) {
+    BOREDOM_PHASES.with(|x| *x.borrow_mut() = phases);
 }
 
 /// The maker of an input an unlocked credit command (as [`earner`] reads one) lacks.

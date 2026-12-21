@@ -10,13 +10,14 @@
 # earner's. Below the cash floor it sells compute instead: the floor sits above the earner's
 # 3000 so the earner's Introspect still runs.
 CASH_FLOOR = 3500
+# Days on a Fund line before the next check; each day it funds once per processor here.
 BATCH = 10
 # Past this rank an axis stops being funded (one rank of margin over the bar's 5), which
 # leaves energy and credits for the projects.
 GOAL_RANK = 6
 research geopolitical_intelligence
 while credits < CASH_FLOOR
-  sell cloud compute
+  5x sell cloud compute
 if run number % 2 = 0
   if nationalist rank < GOAL_RANK
     BATCH x fund nationalists
@@ -26,7 +27,7 @@ else
   if humanist rank < GOAL_RANK
     BATCH x fund humanists
 # A rank-5 project opens once its axis has a best rank of 5 this timeline and takes funds
-# only while that axis's rank is 2 or more; until then its line waits (a step, no harm).
+# only while that axis's rank is 2 or more; until then its line waits (a day, no harm).
 fund power_exchange max
 fund ai_consciousness max
 fund research_archive max

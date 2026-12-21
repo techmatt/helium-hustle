@@ -6,7 +6,7 @@ modifier. What scales them: a building's price grows by its step a copy owned an
 by its growth cuts and bonuses ([buildings.md](buildings.md), *Price growth*); a command's
 yield and boredom by their modifiers ([commands.md](commands.md)); research's science by
 the Cortex and repeats ([research.md](research.md), *Price*). Rates are a day for buildings
-and a step for commands.
+and a run for commands (a line runs once per processor each day it is lit: [programs.md](programs.md), *Running*).
 
 ## Buildings
 
@@ -44,7 +44,7 @@ and a step for commands.
 ## Commands
 
 <!-- params:costs-commands -->
-| Command | Costs a step | Makes a step | Boredom a step |
+| Command | Costs a run | Makes a run | Boredom a run |
 |---|---|---|---|
 | `idle` | - | credits 1 | 0 |
 | `cloud_compute` | energy 2 | credits 5 | 0.5 |

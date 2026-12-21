@@ -300,6 +300,10 @@ impl Econ {
             energy = (energy - self.market_cost.1).max(Fx::ZERO);
             market_spend = self.market_cost.0;
         }
+        // (430) The main program runs a line once per processor a day, for its count in days:
+        // a load or a propellant bought is still one run, but `launch_pads` holds the whole
+        // tab for its day, every one of these processors' runs.
+        let main_runs = steps;
         // A pad's most cargo a day: a full pad per return timer and a day (403: it loads only once
         // back, so this is an upper bound that assumes it fills in a day).
         let through = self.pad_cap.mul_ratio(1, self.cooldown + 1);
@@ -335,7 +339,8 @@ impl Econ {
             };
             // No fuel to buy: only what the free fuel launches.
             let part = if fuel_buy.is_none() && fuel > Fx::ZERO { free / fuel } else { Fx::ONE };
-            let all_steps = loads * part + bought;
+            let launches = if self.pad_cap > Fx::ZERO { q * part / self.pad_cap } else { Fx::ZERO };
+            let all_steps = loads * part + bought + launches * main_runs;
             let all_energy = loads * part * self.load_energy + bought * buy_energy;
             // The author's program ships whatever the pads hold, worth its steps or not.
             if all_steps <= Fx::ZERO {

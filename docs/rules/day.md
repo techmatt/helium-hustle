@@ -20,7 +20,8 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
    **demand** decays its forces and is set for the day (demand).
 5. **Upkeep-free buildings** (Solar Panels) produce (economy); then ATLAS's **Grid
    disruption** drains its share of that energy, up to what is there (atlas).
-6. **Programs** run, paid first: each processor one step (programs, with shipments,
+6. **Programs** run, paid first: each program with a processor running takes one line, run
+   once per processor running (an `if`, `while` or `until done` checked once) (programs, with shipments,
    demand, ideology and dream for their commands' effects, economy for `build`).
 7. **Buildings that take upkeep** resolve on what is left: full passes, then partial
    production (economy), Grid disruption draining its share of the energy they made

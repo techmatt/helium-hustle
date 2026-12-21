@@ -102,10 +102,10 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
           const outText = outcome === 'skipped' ? `skipped (${skipReason(e)})` : outcome ? OUTCOME_TEXT[outcome] : '';
           const ranText = span
             ? outcome
-              ? `last run since the last redraw: ${outText}`
+              ? `since the last redraw: ${outText}`
               : 'not run since the last redraw'
             : outcome
-              ? `last run today: ${outText}`
+              ? `today: ${outText}`
               : 'not run today';
           // In or out of the block above (a drag onto a body line does the same; 311: blocks
           // nest, so a line may go one deeper or one out). An `else` stays at its `if`'s depth.

@@ -7,12 +7,14 @@
 # logic-rational) moved up to fifth. Not earlier: without serenity-cap's boredom cap the
 # early runs end near day 780, before the earner reaches its 3000 credits, so they make no
 # Insight and never earn the next point.
+# (430) A program moves one line a day, so the order is by what waits longest: the seats,
+# then the tab that takes every spare processor, then the other tabs and the one-off lines.
 @cortex logic-root, serenity-cap, logistics-head, logic-rational, logic-introspect#0, logistics-steady, rhetoric-income, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-science, vigilance-nationalist, vigilance-titanium, serenity-humanist
 load talents "hypervisor"
-focus industry
-load earn into 2
-load ship into 3
 assign processors 1 1
 assign processors 3 1
+load earn into 2
 assign processors 2 all
+load ship into 3
+focus industry
 load economy into 1

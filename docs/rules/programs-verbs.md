@@ -1,6 +1,6 @@
 # Programs: verbs and the startup program
 
-Split from [programs.md](programs.md) (lines, steps, `if`, locks, actions); conditions and
+Split from [programs.md](programs.md) (lines, running, `if`, locks, actions); conditions and
 readings are in [programs-readings.md](programs-readings.md), the text forms in
 [programs-text.md](programs-text.md).
 
@@ -12,7 +12,7 @@ Pads as program lines (`{"op": "command", "command": "load_pads", "target": "he3
 else refused); with none, every pad. A repeat count goes first as on any command (`2x load
 pads`, `BATCH x load pads`). Each run is the command's row, its costs and boredom
 ([commands.md](commands.md)); with no pad that would take cargo, or none that would launch,
-the line is **done**: its step, no costs, no boredom (for the tab's light a skip, "no pad
+the line is **done**: its day, no costs, no boredom (for the tab's light a skip, "no pad
 ready"). The plain line is open as its command is, before program logic; a line naming a
 good needs program logic. The forms before 393 read as these: the verb lines `load pads
 <good | all>` and `launch pads <good | all>` (a saved `act` line with verb `load_pads` or
@@ -24,7 +24,7 @@ launch pads` and `launch full pads` (the rows' `aliases`).
 
 `act` lines (`state::Verb`). The target slot is typed by the verb; `tab` is a program
 (0-based); the amount is `{"n": N}` or `"all"`; JSON `verb` is the snake_case name. A program
-loops, so a verb whose goal already holds is **done** (its step, nothing else); one that
+loops, so a verb whose goal already holds is **done** (its day, nothing else); one that
 can't act fails.
 
 | Verb | What it does |
@@ -33,12 +33,12 @@ can't act fails.
 | `run <building> <N \| all>` (`run`; amount required, 0 allowed) | Sets exactly N running, or all owned when N is more (`all`: all owned), as Set Active; `run X 0` stops them. Done when already so. Only a building with upkeep (269, [buildings.md](buildings.md)), the line refused otherwise. |
 | `set mass driver <good>` (`set_mass_driver`; a traded good) | The good the Mass Driver carries, as Set Mass Driver Good ([shipments.md](shipments.md)); done when it already carries it; fails where that action is refused (no Mass Driver owned). Locked until the Mass Driver is unlocked. |
 | `research <item>` | Buys it, as Research does; done once researched. `research cheapest`: the cheapest on sale ([programs-readings.md](programs-readings.md)). |
-| `load <saved program> into <tab>` (`load_program`; `target` a name) | Done when the tab already holds exactly the lines of the first loadout of that name (`holds_loadout`), its pointer left alone; else loads it, as `load_loadout`, from the top (into its own tab too). (395) Never over unsaved edits ([programs-library.md](programs-library.md), *Unsaved edits*): the named tab holding them, its own included, the line doesn't load and is done, the step only, counted by its tab's light as a pad line with no pad ready ("Program B has unsaved edits"). (391) Naming `<no saved programs>`, the empty library's one dropdown entry, with no program of that name: does nothing, done. |
+| `load <saved program> into <tab>` (`load_program`; `target` a name) | Done when the tab already holds exactly the lines of the first loadout of that name (`holds_loadout`), its pointer left alone; else loads it, as `load_loadout`, from the top (into its own tab too, ending the day's runs: the new lines start the next day). (395) Never over unsaved edits ([programs-library.md](programs-library.md), *Unsaved edits*): the named tab holding them, its own included, the line doesn't load and is done, the day only, counted by its tab's light as a pad line with no pad ready ("Program B has unsaved edits"). (391) Naming `<no saved programs>`, the empty library's one dropdown entry, with no program of that name: does nothing, done. |
 | `load {<line>; <line>} into <tab>` (`load_inline`; 410; `target` the lines' text, `; ` between) | Inline code: plain lines only (commands, verbs and `break`: Matt, Dec 20, 429), never `if`, `while`, `else`, `until done`, a note or a variable (a `SET` line too: the variables' bookkeeping reads only a line's own), at most `max_entries`; each is checked as a line of its own when written, the first error shown on the `load` line ("in the braces, line 2: …"). Otherwise as `load_program`: done when the tab already holds exactly those lines; never over unsaved edits; else loads them from the top (`load_inline`), as saved lines with no Library source, the tab marked `Program.inline` ("Program B (inline)"; Ctrl+S goes to Save-as); a Library load, Save or Save-as clears the mark. |
 | `assign processors <tab> N` (N may be 0) | Sets the tab's processors to N, or as many as are spare if fewer (360: never taking one from another program; `all`: every one not on another program), as `set_processors`. Done when it already holds that many. A program cut stops at its new count that day; one raised gains them the next. |
 | `load talents "<setup>"` (`load_talents`; 360) | Loads the first saved talent setup of that name, as the Cortex's Load button does: a free respec into it, with its auto-spending (`cortex::load_setup`, [cortex.md](cortex.md), *Talents library*); done when `career.cortex_auto` already is that setup (`cortex::following`). Fails with no setup of that name or the Cortex not open; (391) naming `<no saved talents>` with no setup of that name, does nothing, done. |
 | `retire` | Fails unless retiring is allowed (career.md); else the run retires at the day's end, as the Retire action. |
-| `set speed <speed \| pause>` (`set_game_speed`; amount 1, 3, 10, 50 or 200, 0 for `pause`; 359; 393: `set game speed` before, still read) | Runs (a step), changing no game state: the clock is the client's. The client stops the days played on the day it ran (`programs::speed_asked`, wasm `advance_run`'s `speed`) and plays on at that speed; `pause` pauses, a breakpoint the player resumes by hand, the program going on from its next step. The story's drops to 1x (355) still win on their day; the line speeds up again when it next runs. 50x and 200x are locked until Accelerated Scheduling, as the speed buttons. Sim players ignore it. |
+| `set speed <speed \| pause>` (`set_game_speed`; amount 1, 3, 10, 50 or 200, 0 for `pause`; 359; 393: `set game speed` before, still read) | Runs (it costs the day), changing no game state: the clock is the client's. The client stops the days played on the day it ran (`programs::speed_asked`, wasm `advance_run`'s `speed`) and plays on at that speed; `pause` pauses, a breakpoint the player resumes by hand, the program going on from its next line. The story's drops to 1x (355) still win on their day; the line speeds up again when it next runs. 50x and 200x are locked until Accelerated Scheduling, as the speed buttons. Sim players ignore it. |
 | `fund <project> [N \| max]` (405: `max` was `all`, still read; JSON `"all"`) | Sets its daily rate on each cost to N, as the Projects panel does, each at most its most a day (`max` or none: the most), every pass. **Done exactly when the project is completed** (`projects::finished`; a repeatable one never is): until then not done, as an unmet `build ... up to N` ([programs-blocks.md](programs-blocks.md), *Until done*). Completed: done, no rate set. Not open yet: a skip, not done and no trouble (as a `pick` on a row not reached), so a program written ahead of the unlock waits; never a locked line. `fund <project> 0` stops it, done once it runs. |
 | `pay atlas [N%]` (`pay_atlas`; amount N only, 0 allowed; 306) | Sets ATLAS's daily Insight rate to N% of today's ask, at most the most allowed; with no amount, matching the ask each day, as `set_atlas_rate` ([attention.md](attention.md), *ATLAS*). Done when the rate already is that; a locked line, its reason the rate's blocker, until he is met and the Cortex is unlocked. |
 | `focus <track>[, <track>...]` (`focus`; Bootstrap; 420: several, `target` their ids with `,` between, each once, e.g. `"industry,society"`; one track is its id; a line read from JSON has them put in the tracks' own order, `Op::unlegacy`) | Ticks exactly the named Earth Tech tracks and unticks every other ([earth_tech.md](earth_tech.md)); done when the ticked set is exactly the named one; fails, nothing changed, with no timeline or any named track locked. |
@@ -74,7 +74,7 @@ earlier slot moves it up with its slot.
 At the start of every run (`timeline::run_start`, a new run's step 13 in
 [career.md](career.md): after a retirement, a fall or a won timeline alike) while Bootstrap holds, the startup program loads
 into the first tab (Program A), as `load_loadout` does (a load the tab can't take leaves it
-empty). Processors are as in any new run (all on the first program); it costs its steps like
-any program. The view's `startup` and `startup_open`; the Library's Load/Save list shows a
+empty). Processors are as in any new run (all on the first program); its lines take
+their days like any program's. The view's `startup` and `startup_open`; the Library's Load/Save list shows a
 Startup button per saved program once Bootstrap is built and a "startup" tag on the marked
 one.

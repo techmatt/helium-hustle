@@ -349,6 +349,64 @@ fn timeline_1_falls_even_with_a_very_strong_fleet() {
     assert_eq!(f.outcome, "won");
 }
 
+/// 430 (Matt: one fleet strength estimate, the √hull one, for every reader): for one fleet,
+/// hurt ships included, the Space screen's strength and the battle summary's Earth strength
+/// are the same figure (`scouts::strength_at_hull`'s weighting, through `fleet_strength` and
+/// `start_strength`), and the summary's hull share is that figure over the fleet's at full hull.
+#[test]
+fn the_space_screens_strength_and_the_battle_summarys_are_one_figure() {
+    use crate::modules::scouts;
+    let r = rules();
+    let mut g = later(&r, 3);
+    cheat(&r, &mut g, Cheat::Warships { count: STRONG });
+    cheat(&r, &mut g, Cheat::ToArrival);
+    // Two ships go in hurt: a quarter and a half of their hull.
+    let fleet = &mut g.saga.timeline.as_mut().unwrap().swarm.ships;
+    for (w, part) in fleet.iter_mut().zip([4, 2]) {
+        w.hull = crate::modules::arrival::full_hull(&w.kind) / Fx::from_int(part);
+    }
+    r.advance(&mut g, 1);
+    let fight = g.saga.timeline.as_ref().unwrap().battle.fights[0].clone();
+    let summary = crate::view::battle_summary(&r, &fight);
+    assert_eq!(summary.earth.strength, scouts::start_strength(&fight.start), "the summary reads the one estimate");
+    assert!(summary.earth.hull_share < Fx::ONE, "it went in hurt: {:?}", summary.earth.hull_share);
+    // The same fleet as the Space screen shows it: the ships as the wave began, each at the
+    // hull it began with (the state keeps a hull before ship tech, the battle after it).
+    let tech = scouts::ship_tech(&r, &g);
+    let mut before = g.clone();
+    before.career.flags.insert(scouts::SEEN_FLAG.into());
+    let t = before.saga.timeline.as_mut().unwrap();
+    let model = t.swarm.ships.first().cloned().or_else(|| later_ship(&r)).expect("a warship to copy");
+    t.swarm.ships = fight
+        .start
+        .ships
+        .iter()
+        .zip(&fight.start.hull)
+        .map(|(kind, hull)| crate::state::Warship { kind: kind.clone(), hull: *hull / tech, ..model.clone() })
+        .collect();
+    assert_eq!(scouts::combat_strength(&r, &before), fight.start.combat_strength);
+    let space = r.view(&before).swarm.into_inner().expect("the swarm view").fleet_strength;
+    assert_eq!(space, scouts::fleet_strength(&r, &before));
+    let off = space - summary.earth.strength;
+    assert!(
+        off.max(-off) <= Fx::parse("0.00001").unwrap(),
+        "Space {space:?}, the summary {:?}",
+        summary.earth.strength
+    );
+    // And the hull share is the √ weighting: under the plain share of hull carried in.
+    let full: Fx = fight.start.ships.iter().map(|k| crate::battle::unit_strength(crate::battle::shipped(), k)).sum();
+    let share = summary.earth.strength / fight.start.combat_strength / full;
+    let off = share - summary.earth.hull_share;
+    assert!(off.max(-off) <= Fx::parse("0.00001").unwrap(), "{share:?} against {:?}", summary.earth.hull_share);
+}
+
+/// A warship to copy when the fleet is gone (the test above rebuilds the wave's start).
+fn later_ship(r: &Rules) -> Option<crate::state::Warship> {
+    let mut g = later(r, 3);
+    cheat(r, &mut g, Cheat::Warships { count: 1 });
+    g.saga.timeline.as_ref().and_then(|t| t.swarm.ships.first().cloned())
+}
+
 /// 299: beating wave 1 in timeline 2 with Earth's Armada unfinished skips it (and Feed the
 /// Yards): both complete silently, with their rewards and no note, First Encounter completes
 /// as usual and Silence the Resonator is the quest.

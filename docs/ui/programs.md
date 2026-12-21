@@ -109,10 +109,10 @@ done is per pass). Buy Land's row has Build's "up to" field (empty: buy every pa
 box, dark green true, dark red false (its value in the hover).
 
 **A command row's hover is the command's card** (Matt, Dec 12; 344): the help card titled
-with the command's name (× its repeat count), the row's status ("Last run today: failed.
+with the command's name (× its repeat count), the row's status ("Today: failed.
 Needed …") under the title, then its costs and gains as the Commands panel's card draws them
 (`Commands.tsx`, `CommandFlows`: each resource's icon, costs red, gains green, boredom with
-its axis), "Each run" then the count's totals for a count over 1. The one component for
+its axis), "Each run" then, for a count over 1, the totals of that many days on one processor. The one component for
 every hover naming a command (`helpText.ts`, `commandHelp`): Blocks and right-column rows,
 the row's name, the Text mode's note column, the Commands panel's Add button.
 In the narrow right column the slot keeps 3.5em on every row that can fail, and a longer

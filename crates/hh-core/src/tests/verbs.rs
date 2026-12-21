@@ -591,7 +591,7 @@ fn pad_lines_are_one_form_and_repeat() {
     let mut h = g.clone();
     assert_eq!(run_one(&r, &mut h, Entry::new(two.clone())), O::Done);
     assert_eq!(h.run.resources, bare.run.resources, "no costs, no boredom");
-    // Titanium on one pad, stock for it: a repeated `load pads titanium` loads a step each.
+    // Titanium on one pad, stock for it: a repeated `load pads titanium` loads once per run.
     assert_eq!(run_one(&r, &mut g, act(Verb::SetPads, Some("titanium"), None, Some(Amount::N(1)))), O::Ran);
     set(&mut g, "titanium", "40");
     let per = crate::modules::shipments::load_amount(&r, &g);
@@ -600,7 +600,7 @@ fn pad_lines_are_one_form_and_repeat() {
     let twice = Entry::new(line("load_pads", Some("titanium"), 2 * steps));
     put(&r, &mut g, vec![twice, Entry::command("idle", 1)]).unwrap();
     r.advance(&mut g, 1);
-    assert_eq!(cargo(&g), per.mul_int(i64::from(steps)), "a load each step");
+    assert_eq!(cargo(&g), per.mul_int(i64::from(steps)), "a load each run");
     assert_eq!(g.run.programs[0].entry, 0, "the repeat goes on");
     r.advance(&mut g, 1);
     assert_eq!(cargo(&g), per.mul_int(i64::from(2 * steps)));

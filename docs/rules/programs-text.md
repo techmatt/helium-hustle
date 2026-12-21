@@ -1,6 +1,6 @@
 # Programs: the text form
 
-Split from [programs.md](programs.md) (lines, steps, `if`, readings, actions).
+Split from [programs.md](programs.md) (lines, running, `if`, readings, actions).
 
 `program_text` (`to_text`, `parse`; wasm `program_text`, `parse_program_text`): the
 Programs view's Text mode and copy/paste import and export, read by the sim's loadout files

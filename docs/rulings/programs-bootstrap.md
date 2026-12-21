@@ -8,7 +8,7 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   4 since 295 ([earth-tech-grid.md](earth-tech-grid.md)) unlocks for the career: **the startup
   program**, one saved program the player marks, loaded into the first tab at the start of
   every run (after a retirement, a fall or a won timeline alike), costing its processor like
-  any program, no free steps; the **readings** run day, run number (in the timeline) and
+  any program, no free runs; the **readings** run day, run number (in the timeline) and
   timeline number, and on these three only `%` (`if timeline % 4 = 1`; after `%` a number
   or, 328, a variable); `focus <track>[, <track>...]` (Matt, Dec 20; 420: ticks exactly the named Earth Tech
   tracks and unticks the rest; done when the ticked set matches; fails with no timeline or
@@ -20,7 +20,7 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   program moves on; a row already picked, either part, is done; a pick still holds for the
   timeline); `send science <N>%` (the funnel in the slider's steps; the slider stays); `load
   cortex <saved program>` became 360's `load talents "<setup>"`, a Metaprogramming line from
-  the Talents library, no Bootstrap ([programs.md](programs.md), *Metaprogramming lines*). Before Bootstrap these
+  the Talents library, no Bootstrap ([programs-meta.md](programs-meta.md), *Metaprogramming lines*). Before Bootstrap these
   are locked lines as today: kept, amber, skipped free. The startup program replaces the
   Meta panel and its reset plan, deleted. *Defaults (293):* run day is not Bootstrap's
   (Conditional Logic's since 295), Bootstrap adds run number, timeline and `%` on all three; `pick` names the

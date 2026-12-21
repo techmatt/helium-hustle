@@ -180,7 +180,7 @@ pub struct Author {
     loads: u32,
     /// The ship cycle's loads a batch ([`ship_cycle`]), and the filler's count
     /// a loop in the ship cycle (`fill`) and the Dream watch (`dream_fill`):
-    /// each `if` costs a step (rev 19), so a longer filler spends fewer on
+    /// each `if` costs its tab a day (rev 19; 430), so a longer filler spends fewer on
     /// guards (and dreams less often in the watch).
     ship_loads: i64,
     fill: u32,
@@ -486,6 +486,47 @@ impl Author {
                     .any(|r| unpaid.contains(&r.as_str()) && (!building_out || BUILD_OUT_TAKES.contains(&r.as_str())))
                 && b.produces.keys().all(|r| !unpaid.contains(&r.as_str()))
         };
+        // Once the capstone owes no credits (outside a build-out), a building eating an input
+        // that a maker of one of its unpaid costs needs, where every owned copy running would
+        // eat more of it than the owned buildings make, pauses, when none of what it makes is
+        // an unpaid cost, any input of those makers, or a power maker's input: credits have no use left, so the input goes to the
+        // capstone's makers. (430: seed 4's four Refineries ate the regolith its Smelters and
+        // Fabricator starved for, its Labs then starved of circuits, and the Telescope sat at
+        // no science or circuits for 38,000 days with 80,000 credits on hand.) By owned
+        // counts, not this tick's starving, so it holds while they are paused.
+        let full = |res: &str, of: fn(&hh_core::view::BuildingView) -> &hh_core::content::Amounts| -> Fx {
+            v.buildings.iter().map(|b| of(b).get(res).copied().unwrap_or(Fx::ZERO).mul_int(i64::from(b.owned))).sum()
+        };
+        let contested = |res: &str| full(res, |b| b.upkeep) > full(res, |b| b.produces);
+        let owes_credits = self.capstone_owes_credits(v);
+        // Every input of an owned maker of an unpaid cost, contested or not, and every input of
+        // an owned power maker: a building making one of these never pauses here (a Smelter
+        // making a Foundry's titanium, a Refinery fueling a Fusion Plant), or the pause, held by
+        // owned counts, would starve what it means to feed.
+        let feeder_needs: Vec<&str> = if owes_credits || building_out || unpaid.is_empty() {
+            Vec::new()
+        } else {
+            v.buildings
+                .iter()
+                .filter(|b| b.owned > 0 && b.produces.keys().any(|r| unpaid.contains(&r.as_str())))
+                .flat_map(|b| b.upkeep.keys().map(String::as_str))
+                .filter(|r| *r != "energy")
+                .collect()
+        };
+        let feeder_inputs: Vec<&str> = feeder_needs.iter().copied().filter(|r| contested(r)).collect();
+        let feeds_power = |r: &str| {
+            v.buildings.iter().any(|o| o.owned > 0 && o.produces.contains_key("energy") && o.upkeep.contains_key(r))
+        };
+        let crowds_capstone = |b: &hh_core::view::BuildingView| {
+            !feeder_inputs.is_empty()
+                && !b.produces.is_empty()
+                && !b.produces.contains_key("energy")
+                && b.produces.keys().all(|r| {
+                    let r = r.as_str();
+                    !unpaid.contains(&r) && !feeder_needs.contains(&r) && !feeds_power(r)
+                })
+                && b.upkeep.keys().any(|r| feeder_inputs.contains(&r.as_str()))
+        };
         let sets: Vec<Action> = v
             .buildings
             .iter()
@@ -499,6 +540,7 @@ impl Author {
                     || (hold && eats_energy)
                     || wasted(b)
                     || feeds_capstone(b)
+                    || crowds_capstone(b)
                     || idle;
                 let want = if pause { 0 } else { b.owned };
                 (b.active != want).then(|| Action::SetActive { building: b.id.to_string(), active: want })
@@ -731,6 +773,8 @@ impl Author {
                     let share = (!self.dir.capstone_share.is_empty())
                         .then(|| i64::from(self.dir.capstone_share.get(res).copied().unwrap_or(0)));
                     match res.as_str() {
+                        // (430) A research the goal can't move without keeps the science.
+                        "science" if advice.research_must && plan_research_waits => Fx::ZERO,
                         // A `share` phase's wanted research waiting, Fund's
                         // and the tool's included, keeps the science (186: at a full science
                         // share run 3 never bought Propellant Synthesis, so never an Ice
@@ -878,27 +922,8 @@ impl Author {
         // The ship cycle falls short while the target waits on an input only
         // a purchase brings: then the main program is a hand plan that buys it.
         let ship = cond && !bridge_due(v, target);
-        want[main] = if ship {
-            ship_cycle(v, &order, filler, self.ship_loads, self.fill)
-        } else if gap <= self.hand_gap {
-            // Twice what reaches the latest next look; a constant, so the text
-            // changes only when what is due does.
-            let fill = (2 * self.max_gap.max(gap) * u64::from(left.max(1))).min(1000) as u32;
-            hand_plan(v, &pads, target, filler, fill, self.wait_demand, self.loads)
-        } else {
-            standing_cycle(v, &pads, target, filler, self.loads, gap)
-        };
-        // The planner's research advice says what science is bought (`buy_science`): for
-        // the next wanted research, from every credit.
-        let short = if self.dir.buy_science { self.science_for_research(v) } else { None };
-        if let Some(short) = short {
-            let each = command_cost(v, roles::buy("science"), "credits");
-            let spare = amount(v, "credits");
-            let n = if each > Fx::ZERO { (spare / each).floor_int().min(i64::from(short)) } else { 0 };
-            if n > 0 {
-                want[main].insert(0, e(roles::buy("science"), n as u32));
-            }
-        }
+        // The main program is written last (below), once the side programs have taken
+        // their processors: its counts are days, each running once per processor (430).
         // Dream, while the run still builds.
         // Act 1 has no cap (288): never bored enough to Dream.
         let bored = v.boredom.cap.is_some_and(|c| v.boredom.amount.mul_int(100) >= c.mul_int(self.dream_at));
@@ -993,8 +1018,8 @@ impl Author {
             }
         }
         // Construction: buy the target the day it comes within reach, between
-        // looks. Its `if`s cost a step each (one when false), so the filler
-        // computes less than it did while they were free (rev 19).
+        // looks. Its `if`s cost a day each (one when false), so the filler
+        // computes less than it did while they were free (rev 19). One processor.
         // With conditions, the build order from the last runs, once there is one.
         if self.construct && cond && !self.plan.is_empty() && left > 1 && BUILD < want.len() && BUILD != main {
             want[BUILD] = self.plan.clone();
@@ -1008,6 +1033,31 @@ impl Author {
             }
         }
         procs[main] = left;
+        // (430) A line runs once per processor on its tab each day, for as many days as its
+        // count: a count sized in units is that over the main program's processors, rounded
+        // up, and the filler's count is days.
+        let main_procs = left.max(1);
+        want[main] = if ship {
+            ship_cycle(v, &order, filler, self.ship_loads, self.fill, main_procs)
+        } else if gap <= self.hand_gap {
+            // Twice the days to the latest next look; a constant, so the text changes only
+            // when what is due does.
+            let fill = (2 * self.max_gap.max(gap)).min(1000) as u32;
+            hand_plan(v, &pads, target, filler, fill, self.wait_demand, self.loads, main_procs)
+        } else {
+            standing_cycle(v, &pads, target, filler, self.loads, gap, main_procs)
+        };
+        // The planner's research advice says what science is bought (`buy_science`): for
+        // the next wanted research, from every credit.
+        let short = if self.dir.buy_science { self.science_for_research(v) } else { None };
+        if let Some(short) = short {
+            let each = command_cost(v, roles::buy("science"), "credits");
+            let spare = amount(v, "credits");
+            let n = if each > Fx::ZERO { (spare / each).floor_int().min(i64::from(short)) } else { 0 };
+            if n > 0 {
+                want[main].insert(0, e(roles::buy("science"), days(n, main_procs)));
+            }
+        }
         // A side program that loses its processor keeps its lines (idle with
         // none), so it needn't be written or loaded again when one comes back.
         if cond {
@@ -1050,12 +1100,9 @@ impl Author {
         };
         let idle_same = |i: usize| {
             let p = &v.programs[i];
-            let left_steps = p.entries.last().map_or(0, |l| u64::from(l.count().saturating_sub(p.step)));
-            hand && i == main
-                && due == 0
-                && in_filler(i)
-                && p.entries.last() == want[i].last()
-                && left_steps >= gap * u64::from(procs[main].max(1))
+            // (430) Days: the filler's count is days whatever the processors.
+            let left_days = p.entries.last().map_or(0, |l| u64::from(l.count().saturating_sub(p.step)));
+            hand && i == main && due == 0 && in_filler(i) && p.entries.last() == want[i].last() && left_days >= gap
         };
         let rearm = |i: usize| hand && i == main && due > 0 && in_filler(i);
         let writes: Vec<(usize, Vec<Entry>)> = (0..want.len())
@@ -1147,6 +1194,13 @@ fn sooner(soon: &mut u64, t: u64) {
     if t > 0 {
         *soon = (*soon).min(t);
     }
+}
+
+/// (430) Days of a line on a tab of `procs` processors that run it `units` times or more:
+/// each day runs it once per processor. At least 1.
+pub(crate) fn days(units: i64, procs: u32) -> u32 {
+    let p = i64::from(procs.max(1));
+    ((units.max(1) + p - 1) / p).clamp(1, i64::from(u32::MAX)) as u32
 }
 
 fn price(v: &View, id: &str, res: &str) -> Fx {

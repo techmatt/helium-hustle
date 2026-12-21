@@ -3749,6 +3749,11 @@ button.go:hover:not(:disabled) {
 .rep-skipped {
   background: var(--muted);
 }
+/* 430: a day only some of whose runs went through (several processors): amber, as a
+   partial result's grip. */
+.rep-partial {
+  background: var(--accent-text);
+}
 .rep-pending {
   border: 1px solid var(--muted);
 }
@@ -3765,6 +3770,9 @@ button.go:hover:not(:disabled) {
 }
 .rep-bar-failed {
   background: var(--neg);
+}
+.rep-bar-partial {
+  background: var(--accent-text);
 }
 .rep-bar-skipped {
   background: var(--muted);

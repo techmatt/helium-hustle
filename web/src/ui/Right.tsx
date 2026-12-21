@@ -140,7 +140,7 @@ function Programs({
             {...tip(q.status?.tip ?? `Program ${slotLetter(i)}: no processors`)}
             onClick={() => setProgram(i)}
           >
-            {/* The light: how yesterday's steps went (the engine's judgment and hover). A
+            {/* The light: how yesterday's runs went (the engine's judgment and hover). A
                 slot with no processors shows its letter alone, so the active ones stand out. */}
             {q.status && <span class={`prog-light ${q.status.light}`} data-light={q.status.light} />}
             {/* 311: a while went round yesterday (the hover names it). */}

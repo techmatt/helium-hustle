@@ -1,0 +1,32 @@
+# Rulings: metaprogramming lines
+
+Part of Matt's standing rulings ([index](../rulings-tools.md): what **locked** and **default**
+mean). Split from [programs.md](programs.md) in 430, since that part was at the size margin.
+The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
+
+- **Metaprogramming lines (Matt, Dec 14; 359).** `load "<program>" into <tab>` (360: the
+  word "program" dropped, the old form still reads), **`load talents "<setup>"`** (360: as the
+  Cortex's Load button; refused before the Cortex opens or with no such setup; sim players
+  that set talents may use it, their play otherwise unchanged), **`assign processors <tab> N`**
+  (360, parked P1: up to N using spare processors, never taking from other programs; was
+  refused when fewer were free),
+  `assign processors`, `retire` and **`set speed <speed | pause>`** (393: was `set game speed`): only the speeds the
+  player has (50x and 200x with Accelerated Scheduling, as the buttons); `pause` is a
+  breakpoint (the game pauses on the line's day, the player resumes by hand, the program
+  going on from its next step; amendment #13469). The story's drops to 1x (355) still win;
+  the line speeds up again when it next runs. Sim players ignore it (no play effect). Program
+  names are **quoted** in text (a name with a comma reads); the old unquoted form still reads.
+- **Inline code in `load` (Matt, Dec 19; 410).** `load {introspect; fund nationalists} into
+  B` beside the quoted Library form: braces hold plain lines (commands, verbs and, Matt, Dec 20, 429, `break`), `;`
+  between; no `if`, `while`, `until done:` or other block line (an error on the `load`
+  line); each inner line checked as a normal line when written, its error on the `load` line.
+  Otherwise a Library load: the unsaved-work guard (395/398), done when the tab already holds
+  those lines; no Library source, labeled "Program B (inline)", Ctrl+S to Save-as (402).
+  Blocks: the Load row's program picker gains "code…", a text box. *Defaults (410):* no
+  notes, nested braces or variables (a `SET` too) inside, nor more lines than a program
+  holds; empty braces an error; stored as each line's text joined by `; ` (verb `load_inline`); the mark
+  kept through edits ("(inline*)"), cleared by a Library load, Save or Save-as; a line done
+  because the tab holds its lines marks the tab inline unless its source holds them; the
+  instruction list's entry inserts the first plain command (`load {idle} into A`); Blocks'
+  box applies on Enter or leaving it, code that doesn't read kept there ("doesn't read",
+  the reason in its hover, the row one line high).

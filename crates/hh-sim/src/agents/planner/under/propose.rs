@@ -363,7 +363,8 @@ impl Brain {
         let main = main.or_else(|| growth.first().filter(|g| !pressed && !head_build(g)).cloned());
         // The build slot until something fills it: buy nothing for now.
         let wait = Proposal { chain: Vec::new(), recoup: Fx::ZERO, why: "wait" };
-        let mut offer = Offer { build: wait, research: waiting, main_head: false, rest: Vec::new(), note };
+        let mut offer =
+            Offer { build: wait, research: waiting, main_head: false, must_research: false, rest: Vec::new(), note };
         let shown = |id: &str| v.research.iter().any(|r| r.id == id && r.visible && !r.done);
         match main {
             Some(p) if head_build(&p) => {
@@ -392,6 +393,7 @@ impl Brain {
                 );
                 offer.research = p.chain.first().map(|x| x.id().to_string());
                 offer.main_head = true;
+                offer.must_research = p.why == "must";
                 let mut rest = p.chain;
                 let ahead = rest.iter().position(
                     |x| matches!(x, Item::Build(id) if v.building(id).is_some_and(|b| b.unlocked && !b.at_limit)),
@@ -451,6 +453,7 @@ impl Brain {
             ..Advice::default()
         };
         a.research = offer.research.clone();
+        a.research_must = offer.must_research;
         // Science is bought with credits for a research cheap enough, or one the chain
         // under way opens with while nothing makes science; else it waits on the labs.
         if let Some(r) = a.research.as_deref().and_then(|id| v.research.iter().find(|r| r.id == id)) {

@@ -30,9 +30,12 @@ Lessons from 294's and 296's passes, all still true of the rules:
   (its extra processors): a set without it collapses to one processor and ~0-900 credits a run.
   A run start puts every processor on Program A, so the hypervisor sets A to 1 before
   giving the earner the rest.
-- **Steps are the economy.** Every line costs a step, done or not. Earn first while nothing
-  is affordable (311: `while credits < 3000`, where 296 used `if` with a big repeat) in a tab
-  of its own.
+- **Days are the economy.** Every line costs its tab a day, done or not, whatever the tab's
+  processors: they repeat the day's line, they never read faster (430). Put processors on
+  tabs of lines worth repeating (the earner), keep a tab of one-off lines (builds at a
+  target, a launch) on one, and put the lines that wait longest first. Earn first while
+  nothing is affordable (311: `while credits < 3000`, where 296 used `if` with a big repeat)
+  in a tab of its own.
 - **Artificial Cognition's completion opens the fleet (317).** The new start grants the
   project's unlocks but does not complete it, and only its completion opens Feed the Yards,
   Earth's Armada, the Ships group and AEGIS: from 299 to 317 the set never reached them.

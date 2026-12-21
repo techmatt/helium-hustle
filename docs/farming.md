@@ -34,7 +34,9 @@ the repo's side of it (308).
    Use plain `farm-seeds` only to farm an uncommitted change on purpose. (Making
    the last commit conductor's default is conductor's change, not the repo's.)
    Its last stderr line says where the shards ran. `farm-seeds --at <commit> …` farms another
-   commit (a paired read's old side); `--native-only` keeps a job off the browsers;
+   commit (a paired read's old side): queue every call of one commit together, then the
+   other's, since a call at a different commit switches the farm tree and its build (430: 33
+   one-seed calls alternating two commits took ~45 min, 17 at one commit ~7); `--native-only` keeps a job off the browsers;
    `--shard-seeds N` puts N seeds in a shard, so a batch on the main box alone takes fewer
    threads (311: 12 handsfree seeds × 8 timelines in 3 shards, ~130 s with no wins). With
    another item running beside you, pass it (330: 24 seeds at `--shard-seeds 8`, 3 threads;

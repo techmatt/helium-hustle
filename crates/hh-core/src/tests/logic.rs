@@ -83,7 +83,7 @@ fn a_false_if_jumps_its_body_in_its_one_step_and_a_true_one_runs_it_whole() {
         Entry::command("cloud_compute", 1),
     ];
     put(&r, &mut g, entries).unwrap();
-    // False: the `if` is the one processor's step; the whole body is jumped with it.
+    // False: the `if` is the day's line; the whole body is jumped with it.
     r.advance(&mut g, 1);
     assert_eq!(outcomes(&g)[..3], [Some(O::False), Some(O::Jumped), Some(O::Jumped)]);
     assert_eq!(g.run.programs[0].entry, 3);
@@ -214,19 +214,25 @@ fn an_else_stands_only_after_an_if_or_its_body_once() {
 }
 
 #[test]
-fn a_body_line_that_ran_today_keeps_its_outcome_when_its_if_turns_false() {
+fn an_if_is_checked_once_and_its_body_line_runs_once_per_processor() {
     let r = rules();
     let mut g = logic_open(&r);
     own(&mut g, "data_center", 3);
     r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 3 }).unwrap();
     set(&mut g, "credits", "1000");
     set(&mut g, "titanium", "500");
-    // The `if` holds, the next step builds a Solar Panel with credits, the third finds the `if` false.
+    // 430: the `if` is checked once and costs the day, whatever the processors; the next
+    // day its body line builds three Solar Panels, though the first leaves the `if` false.
     let rich = one(amount("credits", Cmp::Gt, "999"));
     put(&r, &mut g, vec![when(rich), build("solar_panel", None).indent()]).unwrap();
     r.advance(&mut g, 1);
-    assert_eq!(g.owned("solar_panel"), 2);
-    assert_eq!(outcomes(&g), [Some(O::False), Some(O::Ran)]);
+    assert_eq!(g.owned("solar_panel"), 1);
+    assert_eq!(outcomes(&g), [Some(O::True), None]);
+    assert_eq!(g.run.today.steps[&0].taken, 1, "one check, not one per processor");
+    r.advance(&mut g, 1);
+    assert_eq!(g.owned("solar_panel"), 4);
+    assert_eq!(outcomes(&g), [None, Some(O::Ran)]);
+    assert_eq!(g.run.today.steps[&0].taken, 3);
 }
 
 #[test]
@@ -328,7 +334,7 @@ fn a_program_of_only_false_ifs_idles_after_one_loop() {
 fn a_done_line_costs_its_step_and_a_guarded_one_is_jumped() {
     let r = rules();
     let mut g = logic_open(&r);
-    assert_eq!(g.run.programs[0].processors, 1, "one step a day");
+    assert_eq!(g.run.programs[0].processors, 1, "one run a day");
     assert_eq!(g.owned("solar_panel"), 1);
     // `build up to 1` with one owned: done, the day's step, Idle not reached.
     put(&r, &mut g, vec![build("solar_panel", Some(1)), Entry::command("idle", 1)]).unwrap();

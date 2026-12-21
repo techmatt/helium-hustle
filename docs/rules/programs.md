@@ -6,8 +6,8 @@ run, and overclocks, are in [commands.md](commands.md); when programs run: [the 
 ## Rules
 
 **Programs.** There are `program_count` programs (0-based in actions). Each holds a queue of
-lines (one instruction each, below), a shared pointer (line, and runs done of a command line)
-and a number of assigned processors. A new run gives every program
+lines (one instruction each, below), a pointer (line, and days done on a repeated command
+line) and a number of assigned processors. A new run gives every program
 an empty queue and puts all processors on the first program.
 
 **Processors.** All programs together may hold at most the processors the *active* Data
@@ -15,25 +15,26 @@ Centers grant (1 each, paid or not) plus the Cortex's `processors_add`. When tha
 assignments are cut from the last program first. A processor gained mid-run (a new Data
 Center) starts unassigned. Each day at most the processors resource (economy.md: 1 per
 *working*, upkeep-paid Data Center) runs: when fewer work than are assigned, the shortfall
-comes off the last programs first for that day, and their assignments stay. So a program
-takes one step a day per running processor, and a false `if` or `while` costs a step as a bare line does.
+comes off the last programs first for that day, and their assignments stay. Processors
+repeat, they never speed a program up (430): its pointer moves at most one costed line a day,
+and that line runs once per processor running on it (*Running*).
 
 **Instructions** (`state::Op`; flat, `<verb> <target> [amount]`: docs/rulings/programs.md). Every line
-but the two text lines, `else` and locked ones (*Locked lines*) costs a processor step, with something
+but the two text lines, `else`, `break` and locked ones (*Locked lines*) costs the program's day, with something
 to do or not:
 
 | Line | JSON `op` | What it does |
 |---|---|---|
-| a command | `command` (`command`, `count`) | Runs it (below) `count` times, a step each. |
-| `build <building>` | `build` (`building`, `up_to` null) | Buys one, as the Buy action would (buildings.md); refused there, it fails. |
-| `build <building> up to N` | `build` (`up_to` N) | The same while fewer than N are owned; with N owned it is **done**: the step, nothing else. |
-| `buy land` | `buy_land` | Buys land, as the Buy Land action would; unaffordable, it fails. |
-| `buy land up to N` | `buy_land` (`up_to` N) | The same while less than N land is owned in all (free plus built on, `economy::land_owned`); at N or more it is **done**: the step, nothing else (388). One purchase adds `land_per_purchase`, so it may pass N. |
+| a command | `command` (`command`, `count`) | Runs it (below) once per running processor, on each of `count` days. |
+| `build <building>` | `build` (`building`, `up_to` null) | Each run buys one, as the Buy action would (buildings.md); refused there, it fails. |
+| `build <building> up to N` | `build` (`up_to` N) | The same while fewer than N are owned; with N owned it is **done**: the day, nothing else (mid-day too: the runs stop at N). |
+| `buy land` | `buy_land` | Each run buys land, as the Buy Land action would; unaffordable, it fails. |
+| `buy land up to N` | `buy_land` (`up_to` N) | The same while less than N land is owned in all (free plus built on, `economy::land_owned`); at N or more it is **done**: the day, nothing else (388). One purchase adds `land_per_purchase`, so it may pass N. |
 | a verb | `act` (`verb`, `target`, `tab`, `amount`) | [programs-verbs.md](programs-verbs.md). |
-| `if <condition>` | `if` (`when`) | Its step, nothing else; it never fails. Checked once, when the pointer reaches it. True: the pointer moves into its body, which then runs whole, whatever the condition does meanwhile. False: the pointer jumps past the whole body at once, however long, into its `else`'s body when one follows. |
+| `if <condition>` | `if` (`when`) | Its day, nothing else; it never fails. Checked once, when the pointer reaches it, whatever the processors. True: the pointer moves into its body, which then runs whole, whatever the condition does meanwhile. False: the pointer jumps past the whole body at once, however long, into its `else`'s body when one follows. |
 | `else` | `else` | **Free**, no outcome: its `if` decides. Reached from the `if`'s body (it was true), the pointer passes it and jumps its body. |
-| `while <condition>` | `while` (`when`) | Its step when the pointer reaches it; it never fails (311). False: the pointer jumps past its whole body. True: into its body, which loops ([programs-blocks.md](programs-blocks.md), *Loops*). An empty body is a wait: while true the pointer stays on the `while`, a step each. |
-| `until done:` | `until_done` | (374) Its step when the pointer reaches it, a fresh pass; it never fails. Into its body, which runs in passes ([programs-blocks.md](programs-blocks.md), *Until done*). An empty body is done at once: past it. |
+| `while <condition>` | `while` (`when`) | Its day when the pointer reaches it, checked once; it never fails (311). False: the pointer jumps past its whole body. True: into its body, which loops ([programs-blocks.md](programs-blocks.md), *Loops*). An empty body is a wait: while true the pointer stays on the `while`, a day each. |
+| `until done:` | `until_done` | (374) Its day when the pointer reaches it, a fresh pass; it never fails. Into its body, which runs in passes ([programs-blocks.md](programs-blocks.md), *Until done*). An empty body is done at once: past it. |
 | `SET <VAR> = ...` | `set` (`variable`, `value`) | (328) Gives a program variable a number, a reading's value or itself ± N: [programs-variables.md](programs-variables.md). |
 | `break` | `break` | (416) **Free**, no outcome, open from the start: the page pauses where a pointer passes it ([programs-blocks.md](programs-blocks.md), *Break*). |
 | `# <text>` | `note` (`text`) | **Free**, never runs, no outcome: a comment kept with the program. |
@@ -77,26 +78,26 @@ while it counts as completed ([projects.md](projects.md)): a `forever` project s
 for good once done, open only once Programming is owned (348). `while` (311) and `until done` (374) open with it. A loaded `if` or `while`
 not open is locked (*Locked lines*). The view's `if_open` says whether it is open.
 
-**Running** (each day): programs in order; each running processor of a program takes one
-step from the shared pointer, one after another: a program's processors share one pointer
-(`Program.entry` and `step`), so several on a program play it as one processor taking that many
-steps, through a `while` too (311). A step passes over free lines (notes, `break` lines, unparsed and locked lines; a locked `if` with its
-body and its `else`'s; a locked `while` with its body; an `else` with its body) until it reaches a line that costs it: that line runs once and the pointer advances
-whatever the outcome (ran, skipped, failed or done): a command line's run count rises and,
-at its `count`, the pointer moves on; an `if` moves into its body, or past it (into an `else`'s body); a `while` likewise (no `else`); any other line moves on at once; then *Loops* applies ([programs-blocks.md](programs-blocks.md)). The pointer wraps from the last line to the first. A step that passes as
-many free lines as the program has (one loop) idles.
-An empty program does nothing. Each line's outcome today (`state::LineOutcome`; a false
-`if`'s or `while`'s body, and a passed `else`'s, `jumped` unless it ran earlier that day) is display only.
-So is each line's last result this pass (413; `state::LineResults`, the view's `results`):
-success, skipped (a step the tab's light counts neither full nor failed) or failed (a locked
-line passed over too), and partial in the view for a repeated command whose pass ran only
-some runs; none for an `if`, `while` or `until done`. (417) A `buy` with no room for one more
-(its output would pass its cap) is success ("already full"; the view's `at_cap`), an `Nx` one that filled up partway partial
-("bought 1 of 3, at cap"; `Repeat.full` counts its runs at the cap). A move to the top marks the pass over;
-the next step clears the results first (a step that wraps while passing free lines goes on
-into the new pass and clears them at once, keeping the locked lines it passed itself; an edit wrapping the pointer past the end marks
-the pass over too). Never saved, never in a fingerprint. A failed `build` or
-`buy land` notes what it was short of, as a command does (a price past its cap: that storage).
+**Running** (each day; 430, Matt: processors repeat, they never make a program read
+faster, so one line is lit a day and a pass can only end at a day's end). Programs in order;
+each with a processor running takes one step: its pointer (`Program.entry`; `step`, the days
+done on a repeated command line) passes over free lines (notes, `break` lines, unparsed and
+locked lines; a locked `if` with its body and its `else`'s; a locked `while` with its body; an
+`else` with its body) to the first line that costs the day. An `if`, `while` or `until done:`
+is checked once, whatever the processors. Any other line runs once per processor running on
+the program, one run after another, each paying its own costs: `SET X = X + 1` on three adds
+3, a `build` buys three, each at its own price. The runs end early at one that finds nothing
+left to do (**done**: an `up to N` at its target, a verb's goal held, no pad left; a `buy`
+found full goes on, each run counted), when a run cuts the program's own processors below
+the runs done (`assign processors`), or at a `load` into its own tab, whose new lines start
+the next day. With no processor running there is no step. The pointer then advances whatever
+the outcome: a command line after `count` days on it (`3x` on two processors runs twice a
+day for three days); an `if` into its body, or past it (into an `else`'s body); a `while`
+likewise (no `else`); any other line at once; then *Loops* applies
+([programs-blocks.md](programs-blocks.md)). The pointer wraps from the last line to the
+first. A step that passes as many free lines as the program has (one loop) idles. An empty
+program does nothing. Each line's outcome today, the tab's tally of the day's runs and each
+line's last result this pass (413) are display only: [programs-results.md](programs-results.md).
 
 **Commands.** What one execution of a command does (*Running a command*), overclocks and
 when a command is visible: [commands.md](commands.md).
@@ -116,7 +117,7 @@ when a command is visible: [commands.md](commands.md).
 | `import_library {library}` (344: the whole library replaced, the web client's copy kept outside the save; the startup mark kept while its slot is held) | a blank or overlong name (a Cortex setup a library from before 360 holds moves to the Talents library, [cortex.md](cortex.md)) |
 
 `set_program` (the UI's Reset) and a load restart the pointer at the top. `restart_program`
-does so with the lines unchanged: the pointer to line 1 with no runs done, every repeat
+does so with the lines unchanged: the pointer to line 1 with no days done, every repeat
 line's pass, `until done` mark and this pass's results (413) cleared, so each line runs fresh from the next step
 (paused, the next tick); it is no program edit, so the hands-off marker stands
 ([achievements.md](achievements.md)). `edit_program`

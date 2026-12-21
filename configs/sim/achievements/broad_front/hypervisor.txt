@@ -11,16 +11,18 @@
 # them), then Serenity's path to "Retirement is 1 year shorter" (Humanist, Dream relief,
 # Attention, Retire: the seventh point, so from timeline 2's second or third run), then
 # income.
+# (430) A program moves one line a day, so the order is by what waits longest: the seats,
+# then the tab that takes every spare processor, then the other tabs and the one-off lines.
 @cortex logic-root, serenity-cap, logistics-head, serenity-humanist, serenity-sleep#0, serenity-attention, serenity-retire, logistics-steady, rhetoric-income, serenity-dream, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-rational, logic-science
 load talents "hypervisor"
-# The funnel setting outlasts a run: start each at 0, so its science buys research first.
-send science 0
-load earn into 2
-load ship into 3
-load calm into 4
 # a run start puts every processor on A: A and C keep one, B takes the rest; D gets the
 # Data Centers the economy builds later
 assign processors 1 1
 assign processors 3 1
+load earn into 2
 assign processors 2 all
+load ship into 3
+load calm into 4
+# The funnel setting outlasts a run: start each at 0, so its science buys research first.
+send science 0
 load economy into 1

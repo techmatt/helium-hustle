@@ -13,7 +13,7 @@ updates.
   3 amazing (strong boredom powers); eventually 1, which is hard and an Act 3+ matter.
 - Boredom bites hard early; the main grace is powers that expand it to give longer lifetimes
   (a stretch).
-- Dream is a big effect on few processor steps; Domes are
+- Dream is a big effect on few runs of its line; Domes are
   a building everyone gets a few of, and scale badly without Nationalist help.
 - (Matt, 361; wins over any measure) Boredom is never solved. Each tool has its own main
   cost: Domes credits and land, Dream energy and Helium-3, the Rationalist's science

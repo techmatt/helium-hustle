@@ -8,8 +8,12 @@
 use super::*;
 
 /// The main program while looks come often (`gap <= hand_gap`): a plan for the
-/// next gap, what is due now, then `fill` of the filler to the next look.
+/// next gap, what is due now, then `fill` days of the filler to the next look.
 /// `load_pads` and each bridge buy are capped at `loads` (the knob).
+/// (430) The tab runs each line once per processor (`procs`) a day: a count of units
+/// (propellant, loads, a bridge's input) is days, that over `procs` rounded up; `launch_pads`
+/// takes a whole day of the tab, so it is written only when a pad is full.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn hand_plan(
     v: &View,
     pads: &[&PadView],
@@ -18,9 +22,12 @@ pub(super) fn hand_plan(
     fill: u32,
     wait_demand: bool,
     loads: u32,
+    procs: u32,
 ) -> Vec<Entry> {
+    let days = |n: i64| super::days(n, procs);
     let e = Entry::command;
     let mut lines = Vec::new();
+    let mut later = None;
     let credits = amount(v, "credits");
     let keep = target.map_or(Fx::ZERO, |t| price(v, t, "credits"));
     if let Some(pad) = pads.first() {
@@ -46,7 +53,7 @@ pub(super) fn hand_plan(
         if near && short > 0 && fuel_cost > Fx::ZERO {
             let n = short.min((credits / fuel_cost).floor_int());
             if n > 0 {
-                lines.push(e(roles::buy(FUEL_RES), n as u32));
+                lines.push(e(roles::buy(FUEL_RES), days(n)));
             }
         }
         // Loads worth running (a partial load still counts, and so does a
@@ -54,8 +61,18 @@ pub(super) fn hand_plan(
         let per = pad.load.floor_int().max(1);
         let stock = (amount(v, good).ceil_int() + per - 1) / per;
         let room = ((pad.capacity - pad.cargo).ceil_int() + per - 1) / per;
+        // (430) Not while every pad is returning: each of the line's days would find no pad
+        // to load and still take the whole tab. Then the loads follow the bridges, after the
+        // filler for the soonest pad's return less the days the lines ahead take (when it is
+        // back before the filler would end).
+        let back = pads.iter().filter(|p| p.cargo < p.capacity).map(|p| p.cooldown).min();
         if !full && stock > 0 && room > 0 {
-            lines.push(e(roles::load(), stock.min(room).min(i64::from(loads)) as u32));
+            let load = e(roles::load(), days(stock.min(room).min(i64::from(loads))));
+            match back {
+                Some(0) => lines.push(load),
+                Some(c) if c < fill => later = Some((c, load)),
+                _ => {}
+            }
         }
     }
     if let Some(b) = target.and_then(|t| v.building(t)) {
@@ -66,11 +83,19 @@ pub(super) fn hand_plan(
             if need > Fx::ZERO && each > Fx::ZERO && command_unlocked(v, cmd) {
                 let n = need.floor_int().saturating_add(1).min((spare / each).floor_int());
                 if n > 0 {
-                    lines.push(e(cmd, n as u32));
+                    lines.push(e(cmd, days(n)));
                     spare -= each.mul_int(n);
                 }
             }
         }
+    }
+    if let Some((c, load)) = later {
+        let ahead = lines.iter().map(Entry::count).fold(0u32, u32::saturating_add);
+        let wait = c.saturating_sub(ahead);
+        if wait > 0 {
+            lines.push(e(filler, wait));
+        }
+        lines.push(load);
     }
     lines.push(e(filler, fill));
     lines
@@ -78,7 +103,8 @@ pub(super) fn hand_plan(
 
 /// The main program for longer gaps: a standing cycle that ships and earns
 /// unattended. It earns before it spends, so a cycle started broke still pays
-/// its way.
+/// its way. (430) Its unit counts are days on `procs` processors, as the hand plan's;
+/// the filler's `loads` is days.
 pub(super) fn standing_cycle(
     v: &View,
     pads: &[&PadView],
@@ -86,17 +112,19 @@ pub(super) fn standing_cycle(
     filler: &str,
     loads: u32,
     gap: u64,
+    procs: u32,
 ) -> Vec<Entry> {
     let e = Entry::command;
+    let days = |n: i64| super::days(n, procs);
     let mut lines = Vec::new();
     let shipping = pads.first().filter(|_| command_unlocked(v, roles::load()));
     if shipping.is_some() {
-        lines.push(e(roles::load(), loads));
+        lines.push(e(roles::load(), days(i64::from(loads))));
         lines.push(e(roles::launch(), 1));
     }
     lines.push(e(filler, loads));
     if let Some(pad) = shipping {
-        lines.push(e(roles::buy(FUEL_RES), pad.fuel.floor_int().max(1) as u32));
+        lines.push(e(roles::buy(FUEL_RES), days(pad.fuel.floor_int())));
     }
     // Bridges for what the target lacks past what its makers make before the
     // next look (154: a look leaves no input for the next one), `loads` capping
@@ -109,7 +137,7 @@ pub(super) fn standing_cycle(
             let rate = if made(v, res) { rate(v, res).max(Fx::ZERO) } else { Fx::ZERO };
             let need = b.cost.get(res).copied().unwrap_or(Fx::ZERO) - amount(v, res) - rate.mul_int(gap as i64);
             if need > Fx::ZERO && command_unlocked(v, cmd) {
-                lines.push(e(cmd, need.floor_int().saturating_add(1).min(i64::from(loads)) as u32));
+                lines.push(e(cmd, days(need.floor_int().saturating_add(1).min(i64::from(loads)))));
             }
         }
     }
@@ -262,18 +290,27 @@ pub(super) const LOAD: i64 = 5;
 /// The main program with conditions, written from the view: its numbers are
 /// percents of the caps now and its pad lines read the pads now, so the text
 /// changes (and is rewritten) when a cap or the pad count does. Every `if`
-/// costs a step (rev 19), so it guards only what a bare line would waste:
+/// costs its tab a day (rev 19), so it guards only what a bare line would waste:
 /// with no pad it is the filler alone. Once a pad stands, fuel while
 /// propellant is under a launch's worth and a pad holds cargo or is returning
 /// (fewer than all idle; 403: a returning pad is not idle, so the fuel comes
-/// during its return, ready for its next launch); `launch pads` bare (done when none is full: the step a guard
-/// would take); `load pads` `ship_loads` times once He-3 holds that many
-/// loads (at most its cap now): one `if` a batch, not one a load. With two pads or
+/// during its return, ready for its next launch); `launch pads` bare (done when none is full: the day a guard
+/// would take); `ship_loads` loads once He-3 holds that many
+/// (at most its cap now): one `if` a batch, not one a load. With two pads or
 /// more, `set pads he3 up to 1` bare (done while one carries it) and an idle
 /// pad pointed at a good (dearest first, He-3 aside) at its cap while two are
 /// idle (it may take the He-3 pad, which the He-3 line then takes back). Then
-/// the filler × `fill`.
-pub(super) fn ship_cycle(v: &View, dearest: &[String], filler: &str, ship_loads: i64, fill: u32) -> Vec<Entry> {
+/// the filler × `fill` (days). (430) Each line runs once per processor (`procs`) a day and
+/// every `if` costs the tab a day: the batch is that many loads in `load pads` lines of
+/// `procs` loads each, rounded up.
+pub(super) fn ship_cycle(
+    v: &View,
+    dearest: &[String],
+    filler: &str,
+    ship_loads: i64,
+    fill: u32,
+    procs: u32,
+) -> Vec<Entry> {
     let e = Entry::command;
     let pct = |res: &str, cmp, v| clause(Reading::Percent { resource: res.to_string() }, cmp, v);
     let idle = |cmp, n: i64| clause(Reading::IdlePads, cmp, n);
@@ -289,8 +326,8 @@ pub(super) fn ship_cycle(v: &View, dearest: &[String], filler: &str, ship_loads:
             when(stock_at_least(v, "he3", Fx::from_int(LOAD * loads)), None),
         ]);
         // With no pad to take cargo (full, or returning from a launch) the line is done, a
-        // step and no energy.
-        lines.extend((0..loads).map(|_| pad_line(false).indent()));
+        // day and no energy.
+        lines.extend((0..super::days(loads, procs)).map(|_| pad_line(false).indent()));
     }
     if pads > 1 {
         // He-3 keeps a pad: an idle pad points back (done when one carries it).
@@ -318,8 +355,9 @@ pub(super) fn dream_watch(dream_at: i64, filler: &str, fill: u32) -> Vec<Entry> 
 /// The build order program from a run's purchases (`order`, in the order
 /// seen): land while free land is under the most a listed building needs,
 /// then each building in the order first bought as `build X up to N` (every
-/// purchase of it merged), bare: short of credits it fails in one step, the
-/// step a credits guard would take (rev 19), so a guard would only add one.
+/// purchase of it merged), bare: short of credits it fails in one day, the
+/// day a credits guard would take (rev 19), so a guard would only add one.
+/// (One processor: on more, each line would repeat.)
 /// With no count reading, the steps are not gated on the one before: each
 /// tries every loop it can pay for (done once N are owned), so the cheaper
 /// steps fill first. A step whose price had an input

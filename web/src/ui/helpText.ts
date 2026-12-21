@@ -18,7 +18,7 @@ type HelpAttrs = { 'data-help'?: string; 'data-tip'?: string; 'data-help-count'?
 
 /** A command's card (344, Matt: as the Commands panel's card): its name, `note` (a line's
  * status) above its description and costs and gains with their icons, each run's and, for a
- * repeat count over 1, the `count` runs' totals; `locked` (401: a program line's "requires
+ * repeat count over 1, the totals of `count` days on one processor; `locked` (401: a program line's "requires
  * X", the view's `locked`) a last line "Locked: …". Every hover naming a command uses it. */
 export function commandHelp(id: string, count = 1, note?: string | null, locked?: string | null): HelpAttrs {
   return {

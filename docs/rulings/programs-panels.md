@@ -64,10 +64,11 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   Regolith, had 12", "partial: sold 1 of 3"); no new elements, borders or columns, so no row
   changes width; the orange current-line border and pink can't-run background stay.
   *Matt, Dec 20 (413's design question, both as asked):* the wrap marks the pass over and the next
-  pass's first step clears it, so the finished pass shows whole while the pointer waits at
+  day's step clears it, so the finished pass shows whole while the pointer waits at
   the top (cleared at the wrap itself, the last line's result would never show); Restart,
   Reset, a load and a reloaded save clear at once. Partial is any repeated command line whose
-  pass ran some runs and not others; a step the tab light counts neither full nor failed (an
+  pass ran some runs and not others (430: also one day's runs, some doing something, some failed or
+  skipped); a run the tab light counts neither full nor failed (an
   output past its cap, no pad ready, a `load` held back) is amber "skipped"; a `pick` or
   `fund` waiting is success; a locked line passed over is red "failed: locked (...)".
 - **Breaks (Matt, Dec 20; 416).** *Break on load failure:* a global setting in Menu →
@@ -76,7 +77,7 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   it; amber skips (a load held back by unsaved edits) never do, nor does any other verb's
   failure. Once per line: after a break the same line doesn't break again until that line or
   its program changes, or the run restarts. *`break` (amendment #15805):* a Control Flow line,
-  text `break`; free like a note (no step, so it never shifts timing); fires at the end of any
+  text `break`; free like a note (never the day's line, so it never shifts timing); fires at the end of any
   day a program passes it, whatever the setting (its card: "pauses the game at the end of any
   day a program passes it", Matt, Dec 20; 429); allowed inside `load {…}` braces, named on
   the inline load's card (Matt, Dec 20; 429). *Either break:* pauses the game (as Space would); opens
@@ -95,15 +96,15 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
 - **Program tabs at a glance (Matt, 2026-11-26; from programs-editor.md, 402).** Each of the right column's program tabs
   shows its processor count beside its number (`1 ⚙2`); a tab with none shows just its
   number, dimmed. A tab with processors has a status light left of the number, judged on
-  the last day played: green, every step ran in full; yellow, some steps were short, failed
-  or skipped; red, nothing useful ran (empty, no step taken, every step failed, or a line
-  that doesn't read). Its hover says why ("2 processors · 6 of 8 steps ran in full · Load
+  the last day played, by its runs (430): green, every run in full; yellow, some runs were short, failed
+  or skipped; red, nothing useful ran (empty, no runs today, every run failed, or a line
+  that doesn't read). Its hover says why ("2 processors · 6 of 8 runs in full · Load
   Pads: short on energy"). The engine judges it (the view's `status`, from a per-day
-  step tally); the open tab's "N assigned (M free)" line stays. *Defaults (114):* skipped
+  tally of runs); the open tab's "N assigned (M free)" line stays. *Defaults (114):* skipped
   is an output that would pass its cap or `load`/`launch pads` with no pad ready (another verb with its goal
   met is done, in full); a
-  failed step is short (no command runs part way); a locked line or a processor not running (Data Centers unpaid)
-  makes it yellow too; no step taken (also before the first day with processors) is red; an
+  failed run is short (no command runs part way); a locked line or a processor not running (Data Centers unpaid)
+  makes it yellow too; no runs (also before the first day with processors) is red; an
   edit keeps the day's tally; the hover names the first line in trouble, in line order. *Default (393, replacing 114's "counts as run"):* every pad line with nothing to load or
   launch is that skip, the old command lines too.
   *Default (293):* `pick` on a row not reached yet is gray "skipped", counted in full and

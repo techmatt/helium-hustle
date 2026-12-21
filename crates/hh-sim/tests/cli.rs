@@ -149,12 +149,12 @@ const PINNED: &[(&str, u64, &str)] = &[
     ("random", 2, "251c7edbbc75a20c"),
     ("greedy", 1, "86c69e57a80bbc40"),
     ("greedy", 2, "1625238865b1c039"),
-    ("author", 1, "4d1a4b91c7de2845"),
-    ("author", 2, "1b6357b1e24e1ec0"),
-    ("casual", 1, "2d1d2daac6473052"),
-    ("casual", 2, "ac09c21adaa115ef"),
-    ("handsoff", 1, "85350c23d2304d89"),
-    ("handsoff", 2, "de783aef9c62d22b"),
+    ("author", 1, "8e46c4690a841983"),
+    ("author", 2, "a172eea07418dfaa"),
+    ("casual", 1, "b8baf943905479d6"),
+    ("casual", 2, "b6105aecaf87763d"),
+    ("handsoff", 1, "42336c0ea33755b6"),
+    ("handsoff", 2, "bf88cc37c90efd75"),
 ];
 
 /// The view sim players read (`hh_sim::agents::set_full_view`) is process-wide, and tests run
@@ -313,7 +313,7 @@ fn full_view_child() {
 /// already open (Matt, 203: the golden start), 5 runs on seed 1, and checks the
 /// run after the one `if` was open in, where the loadout file plays, ships and
 /// buys. A new loadout file moves the pin: `python scripts/set_pins.py` copies it.
-const HANDSOFF_PIN: &str = "2bbac0990b2a2160";
+const HANDSOFF_PIN: &str = "daa54012198f2879";
 
 #[test]
 #[ignore = "slow lane: a 5-run career (~1-4 s)"]
@@ -396,11 +396,13 @@ fn a_game_is_the_same_whatever_the_thread_count() {
 #[test]
 #[ignore = "slow lane: medium's grid on two configs (~3 s)"]
 fn compare_pairs_two_configs_on_the_same_seeds() {
-    let out = run(&grid("compare", MEDIUM, &["--set", "ideology.rank_base_score=10"])).unwrap();
+    let out = run(&grid("compare", MEDIUM, &["--set", "ideology.rank_base_score=100"])).unwrap();
     assert!(out.contains("## Paired") && out.contains("run 1 ticks") && out.contains("# Side B"), "{out}");
-    // Cheaper ranks reach 1.5's rank 5 sooner, so the Telescope ends Act 1's run sooner (288).
+    // Dearer ranks reach rank 5 later, so the Telescope ends Act 1's run later (288). Not
+    // cheaper ranks (430): at the shipped price the Telescope's materials, not rank 5, are
+    // what the generalist's run waits on, so a cheaper rank moves the run by noise alone.
     let line = out.lines().find(|l| l.contains("| run 1 ticks |")).unwrap();
-    assert!(line.contains("| -"), "{line}");
+    assert!(line.contains("| +"), "{line}");
 }
 
 #[test]
@@ -485,7 +487,7 @@ fn the_planner_under_the_author_and_the_reference_opening_play() {
 /// `planner/under.rs` or of the author's hooks keeps it; a change to how it plays, or a
 /// new search of the `career` strategies, moves it: `python scripts/set_pins.py` copies the
 /// new one in.
-const ECON_PIN: &str = "9427ad9e6c300b52";
+const ECON_PIN: &str = "5f9b90ea5a174b1a";
 
 #[test]
 fn the_planner_under_the_author_is_pinned() {
@@ -507,7 +509,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// `python scripts/set_pins.py` copies the new one.
-const GENERALIST_PIN: &str = "5b4673d278ad5d52";
+const GENERALIST_PIN: &str = "7d82ffe6b35d540f";
 
 #[test]
 fn the_generalist_is_pinned() {

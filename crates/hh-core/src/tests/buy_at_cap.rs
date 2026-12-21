@@ -1,7 +1,7 @@
 //! (417, Matt) `buy <resource>` at that resource's cap is done (docs/rules/programs-blocks.md,
 //! *Until done*): it ends an `until done` pass's need for it, while a `buy` short of credits
-//! fails and keeps the block going. One processor takes one step a day, so each `advance`
-//! below is one step.
+//! fails and keeps the block going. A program moves one line a day (430), so each `advance`
+//! below is one line.
 
 use super::{logic_open, outcomes, rules, set};
 use crate::state::{Entry, GameState, LineOutcome as O, Op, ResultKind as K};

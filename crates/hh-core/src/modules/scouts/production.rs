@@ -129,14 +129,20 @@ pub fn fleet_strength(r: &Rules, g: &GameState) -> Fx {
 }
 
 /// A fought wave's fleet going in, as [`fleet_strength`] counts it: each ship at the hull it
-/// began with (none recorded: full), times the start's combat strength.
+/// began with ([`start_units`]), times the start's combat strength. The battle summary's
+/// Earth strength is this figure (430: one function for both).
 pub fn start_strength(s: &battle::BattleStart) -> Fx {
+    start_units(s) * s.combat_strength
+}
+
+/// A fought wave's ships going in, before the combat strength: each one's
+/// [`strength_at_hull`] at the hull it began with (none recorded: full), summed.
+pub fn start_units(s: &battle::BattleStart) -> Fx {
     let rules = battle::shipped();
-    let sum = s.ships.iter().enumerate().fold(Fx::ZERO, |sum, (i, kind)| {
+    s.ships.iter().enumerate().fold(Fx::ZERO, |sum, (i, kind)| {
         let full = battle::full_hull(rules, kind, s.combat_strength);
         sum + strength_at_hull(rules, kind, s.hull.get(i).copied().unwrap_or(full), full)
-    });
-    sum * s.combat_strength
+    })
 }
 
 /// A ship's [`battle::unit_strength`] at `hull` of its `full` hull: times √ of its hull

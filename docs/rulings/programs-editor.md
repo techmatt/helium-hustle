@@ -39,8 +39,10 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   instructions alike, as the legend.
 - **One gutter (2026-11-23).** Both modes show run state the same way: green ran, gray
   skipped, red unparsed, amber locked, fired k/10 on `if`s, the reasons. A repeated line
-  shows one small dot per run up to 8 (green done, red failed, gray skipped at its cap as a
-  single line's dot is (124), hollow pending, filling left to right); above 8, a short bar with "done/total, N failed" on hover; a single-run line
+  shows one small dot per day of its pass up to 8 (430: a day is a run per processor; green
+  done, red failed, gray skipped at its cap as a single line's dot is (124), amber a day
+  only some of whose runs went through, hollow pending, filling left to right); above 8, a
+  short bar of the same colors with "done/total days, N failed" on hover; a single-run line
   keeps its one dot. *Default (071):* a repeated line shows its current pass, else its last
   (engine display state `Program.repeats`, cleared when the lines change).
 - **Repeat counts lead (2026-11-23).** `4x sell cloud compute`; a trailing number is always

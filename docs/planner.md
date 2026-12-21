@@ -75,7 +75,10 @@ A chain whose head is a research is still the chain followed: its research is sa
 and its next building that is open already is bought ahead.
 
 **The model** (`Econ::flow`, `agents/planner/econ.rs`) is 188's steady-state solve plus the steps as the author's main
-program spends them: loads for what the pads sell (at `demand`, no faster than launch
+program spends them. A step is one run of a line: a tab of P processors runs its lit line P
+times a day (430), and the author sizes its counts in days to match, so the main program's
+runs a day are its processors and each load, fuel unit or earner run is one of them; a
+launch holds the whole tab for its day, all P runs. Spent so: loads for what the pads sell (at `demand`, no faster than launch
 saturation fades), fuel bought when none is made, then **the credit commands the strategy
 allows** (`earn`), most credits a step first, each as far as the energy and what the
 buildings make of its inputs go (a bought input costs a step and most of the pay, so

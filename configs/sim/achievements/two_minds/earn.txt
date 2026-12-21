@@ -4,11 +4,15 @@
 # Earth's Armada, the Ships group and AEGIS: 317); then Introspect for the Cortex's points
 # while credits last, and, past 10,000 credits, fund Cutters (they counter wave 2's lancers;
 # a lower mark starves the economy, 317). 311: `while` in place of tuned repeat counts.
+# (430) Each `while` and `if` takes a whole day of every processor here, so the commands
+# run five days at a stretch (once per processor each day) between checks. That also keeps
+# this tab's energy draw steady: with one-day commands it drew nothing on check days, and the
+# economy, reading Energy per day on such a day, could build more than the power carried.
 while credits < 3000
-  sell cloud compute
+  5x sell cloud compute
 if timeline = 1
   fund artificial_cognition max
 while credits >= 3000
-  introspect
+  5x introspect
   if credits > 10000
     fund ship_cutter max

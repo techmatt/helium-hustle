@@ -1,7 +1,7 @@
 # Dream (module `dream`, variant `flat`)
 
-What the Dream command does to boredom. Dream is a command, so it runs when a processor
-reaches it in a program, in the programs step of [the day](day.md) (programs.md).
+What the Dream command does to boredom. Dream is a command, so it runs when a program's
+pointer reaches it, once per processor running there, in the programs step of [the day](day.md) (programs.md).
 It is a module of its own so another Dream (such as Dream Echo, not built) can be added as a
 variant.
 
@@ -9,7 +9,7 @@ Dream is Humanist's boredom tool, the strongest flat relief of the three (361): 
 Domes (Nationalist) add cap and a small daily cut ([boredom.md](boredom.md)), Theorize
 (Rationalist) is mostly a science command with a small cut, and the Rationalist's real lever
 is the Abstract Theorems, which slow boredom's growth and tame the yearly escalation
-(boredom.md). Dream's price is its energy, a little Helium-3 and the processor step (cut in
+(boredom.md). Dream's price is its energy, a little Helium-3 and a processor's day (cut in
 367 so that leaning on it pays: 366 found it a trap at a late economy).
 
 ## Rules

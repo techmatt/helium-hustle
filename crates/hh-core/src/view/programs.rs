@@ -20,7 +20,8 @@ pub struct ProgramView {
     pub processors: u32,
     /// Of those, the ones running: fewer while Data Centers go unpaid.
     pub running: u32,
-    /// The line the next processor runs, and runs done of it.
+    /// The pointer's line (the program's next day starts there), and days done of it (a
+    /// repeated command line).
     pub entry: u32,
     pub step: u32,
     /// What each line did the last time it ran today (`None`: not run today).
@@ -71,7 +72,7 @@ pub struct ProgramView {
 #[derive(Debug, Clone, Serialize)]
 pub struct ResultView {
     pub kind: ResultKind,
-    /// The step's outcome (`skipped` and `done` name why a skip was one).
+    /// The line's outcome (`skipped` and `done` name why a skip was one).
     pub outcome: LineOutcome,
     /// What a failure was short of, when it noted it.
     pub short: Option<ShortView>,
@@ -80,8 +81,9 @@ pub struct ResultView {
     /// (416) A failed `load` line (not locked): why it fails now (`programs::load_failure`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub why: Option<String>,
-    /// A repeated command line (count over 1): its runs this pass that ran, of those done
-    /// so far and of its count; `so_far` while the pass is still going.
+    /// A line with several runs this pass (430: a repeated command line's days, or one day's
+    /// runs on several processors): its runs that did something, of those had so far and of
+    /// those due (`count`: the same once its days are done); `so_far` while the pass is still going.
     pub ran: Option<u32>,
     pub done: Option<u32>,
     pub count: Option<u32>,
@@ -93,10 +95,10 @@ pub struct ResultView {
     pub at_cap: bool,
 }
 
-/// (413) Program `i`'s line `l`'s result this pass. A repeated command line's comes from its
-/// pass (`Program.repeats`): every run so far ran, its last step's kind; none, failed (or
-/// skipped, with no failure; 417: success when every one was a `buy` at its cap); some,
-/// partial.
+/// (413) Program `i`'s line `l`'s result this pass, from its runs (`state::Runs`, 430: a
+/// line runs once per processor, a repeated command line on each of its days): every run in
+/// full, success; none that did something, failed (or skipped, with no failure; 417: success
+/// when every one was a `buy` at its cap); some, partial.
 fn result_view(r: &Rules, g: &GameState, i: usize, p: &Program, l: usize) -> Option<ResultView> {
     let res = p.results.get(l)?;
     let k = format!("program:{i}:{l}");
@@ -128,48 +130,44 @@ fn result_view(r: &Rules, g: &GameState, i: usize, p: &Program, l: usize) -> Opt
         };
         v.at_cap = buy && n > 0;
     }
-    if let (Some(Entry { op: Op::Command { count, .. }, var, .. }), Some(rep), None) =
-        (p.entries.get(l), p.repeats.get(&(l as u32)), &res.locked)
-    {
-        // 328: a count from a variable runs its value now (0: done, no pass).
-        let count = &match var {
-            Some(v) => programs::variables::count(g, v),
-            None => *count,
+    // (430) A line with several runs this pass (a repeated command line's days, or one
+    // day's runs on several processors): how many did something, of those it had; while a
+    // repeated line's pass goes on, of those it is due at its last day's processors.
+    let runs = res.runs;
+    if runs.runs > 0 && res.locked.is_none() {
+        let left = match p.entries.get(l) {
+            Some(Entry { op: Op::Command { count, .. }, var, .. }) if p.entry as usize == l && p.step > 0 => {
+                // 328: a count from a variable runs its value now.
+                let count = match var {
+                    Some(v) => programs::variables::count(g, v),
+                    None => *count,
+                };
+                count.saturating_sub(p.step)
+            }
+            _ => 0,
         };
-        if *count > 1 && rep.done > 0 {
-            let ran = rep.done.saturating_sub(rep.failed + rep.skipped);
-            v.kind = if ran == rep.done {
-                res.kind
-            } else if ran > 0 {
-                ResultKind::Partial
-            } else if rep.failed > 0 {
-                ResultKind::Failed
-            } else if rep.full == rep.skipped {
-                // 417: a `buy` that bought none, already full: done.
-                ResultKind::Success
-            } else {
-                ResultKind::Skipped
-            };
-            v.at_cap = rep.full > 0;
-            v.ran = Some(ran);
-            v.done = Some(rep.done);
-            v.count = Some(*count);
-            v.so_far = p.entry as usize == l && p.step > 0 && p.step < *count;
+        if runs.runs > 1 || left > 0 {
+            v.at_cap = runs.full > 0;
+            v.ran = Some(runs.did());
+            v.done = Some(runs.runs);
+            v.count = Some(runs.runs.saturating_add(left.saturating_mul(runs.per_day)));
+            v.so_far = left > 0;
         }
     }
     Some(v)
 }
 
-/// A program tab's status light: how its steps went the last day played.
+/// A program tab's status light: how its runs went the last day played (430: its one line
+/// a day runs once per running processor; a block line's check counts once).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Light {
-    /// Every step ran in full.
+    /// Every run in full.
     Green,
-    /// Some steps were short, skipped (an output would pass its cap, nothing to act on) or
+    /// Some runs were short, skipped (an output would pass its cap, nothing to act on) or
     /// failed, a line is locked, or a processor didn't run (Data Centers unpaid).
     Yellow,
-    /// Nothing useful ran: no lines, no step taken, every step failed, or a
+    /// Nothing useful ran: no lines, no run today, every run failed, or a
     /// line that doesn't read.
     Red,
 }
@@ -177,10 +175,10 @@ pub enum Light {
 #[derive(Debug, Clone, Serialize)]
 pub struct ProgramStatus {
     pub light: Light,
-    /// Steps taken, and of those run in full.
+    /// Runs made today (`StepTally::taken`), and of those run in full.
     pub steps: u32,
     pub full: u32,
-    /// The hover: processors, steps, and the first line in trouble.
+    /// The hover: processors, runs, and the first line in trouble.
     pub tip: String,
     /// (311) The last `while` line whose body went round again that day (the light's
     /// looping mark), if one did.
@@ -296,9 +294,9 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
     } else if !runnable {
         parts.push("no lines to run".to_string());
     } else if tally.taken == 0 {
-        parts.push("no steps ran".to_string());
+        parts.push("no runs today".to_string());
     } else {
-        parts.push(format!("{} of {} steps ran in full", tally.full, tally.taken));
+        parts.push(format!("{} of {} runs in full", tally.full, tally.taken));
     }
     if let Some(why) = problem {
         parts.push(why);

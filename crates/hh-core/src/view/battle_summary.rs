@@ -144,21 +144,21 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
     let rules = battle::shipped();
     let s = &f.start;
     let cs = s.combat_strength;
-    // Earth: each ship's strength at full hull, and at the hull it began with.
+    // Earth: each ship's strength at full hull, and at the hull it began with: the one
+    // fleet estimate (`scouts::start_strength`, the Space screen's `fleet_strength` at the
+    // wave's start; a ship with no recorded hull counts at full).
     let mut by_type: BTreeMap<String, u32> = BTreeMap::new();
-    let (mut base, mut began) = (Fx::ZERO, Fx::ZERO);
-    for (i, kind) in s.ships.iter().enumerate() {
+    let mut base = Fx::ZERO;
+    for kind in &s.ships {
         *by_type.entry(kind.clone()).or_insert(0) += 1;
-        let full = battle::full_hull(rules, kind, cs);
         base += battle::unit_strength(rules, kind);
-        // (A ship with no recorded hull counts at full.)
-        began += crate::modules::scouts::strength_at_hull(rules, kind, s.hull.get(i).copied().unwrap_or(full), full);
     }
+    let began = crate::modules::scouts::start_units(s);
     let config_strength = rules.cfg.warships.combat_strength;
     let earth = EarthSide {
         // Unrounded (281: at the rescaled estimate's small numbers a whole would move the
         // ratio); the UI rounds what it shows.
-        strength: began * cs,
+        strength: crate::modules::scouts::start_strength(s),
         ships: s.ships.len() as u32,
         by_type,
         base,

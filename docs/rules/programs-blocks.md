@@ -9,11 +9,11 @@ to any depth (the line count bounds them). An `else` stands at its `if`'s depth,
 that `if` or its body (an empty body is fine), one per `if`; no `else if` (an `if` indented
 under the `else` says it), and a `while` or `until done` takes none. Any line (a note too) may sit in a body.
 
-**Loops** (311). Inside a `while`'s body, after every step taken there (an `Nx` line's each run;
-a line that fails or is done still takes its step) each `while` around the line is checked
+**Loops** (311). Inside a `while`'s body, after each day's line there, once its runs are over (a
+line that fails or is done still takes its day), each `while` around the line is checked
 again, outermost first: the first false one sends the pointer to the line after its body (the
 `while`s inside it are left with it, an `Nx` pass cut short). Still true at the body's end, the
-pointer goes back to the body's first line, not to the `while` line (free: no step). Free lines
+pointer goes back to the body's first line, not to the `while` line (free: no day). Free lines
 check nothing until one would go round, which checks the `while`s too, so a body of free lines
 (locked or notes) idles while its `while` holds and ends when it turns false. A loop that never
 ends is the player's to fix: the tab's status light shows a ↻ and its hover `looping: while
@@ -21,8 +21,8 @@ ends is the player's to fix: the tab's status light shows a ↻ and its hover `l
 (`StepTally.looped`, the view's `looping`).
 
 **Break** (416, Matt). `break` stands alone (any depth, like a note) and is free: it costs no
-step, so a program plays exactly as with a note in its place, and it is open from the start
-(no unlock: it changes no play). Each time a step passes it, the day's `Today.breaks` notes
+day, so a program plays exactly as with a note in its place, and it is open from the start
+(no unlock: it changes no play). Each time the pointer passes it, the day's `Today.breaks` notes
 (program, line), in the order passed: display only, never saved, never in a fingerprint
 (as 413's line results). The page (never a sim or headless
 run) plays that whole day, then stops and pauses on the day's first one: once at the end of
@@ -33,7 +33,7 @@ body is jumped, not passed). Inside `load {…}` braces it is allowed (429) and 
 line of the tab like any other.
 
 **Until done** (374, Matt). `until done:` runs its body in passes and ends after a pass in
-which every line was done. A step's line is *not done* when it fails or is skipped (a
+which every line was done. The day's line is *not done* when any of its runs fails or is skipped (a
 command short of its energy or past its cap, a `buy` short of credits, an unaffordable build, a
 `pick` on a row not reached), or when it is a `build ... up to N` or `buy land up to N` that ran but still
 leaves less than N owned (388: land owned in all, free plus built on), or a `fund <project>`
@@ -48,10 +48,10 @@ done (its result partial, "bought 1 of 3, at cap"); one that buys some and then 
 of credits is not (partial, a failure). Any other command past its cap is still skipped, not
 done (none outside `buy` makes a capped output now: credits and science have no cap). The view's `targets_met` marks an `up to` line (`build`, `buy land`,
 `set pads`) whose target is held, or a `fund` line whose project is completed, now by the
-same test (`programs::target_met`); Blocks tints it. A not-done step marks
+same test (`programs::target_met`); Blocks tints it. A not-done line marks
 every `until done` around it (`Program.unfinished`). Lines a false `if` jumps count neither
 way; free lines (a locked one too) check nothing; a verb with nothing to do (no pad ready)
-is done. Inside the body a failure moves on to the next line, an `Nx` line's too, so cheaper
+is done. Inside the body a failure moves on to the next line at the day's end, an `Nx` line's too, so cheaper
 lines still go ahead. At the body's end (the move leaving it, *Loops*'
 go-round point): a marked pass goes back to the body's first line (free; the light's ↻,
 `looping: until done (line N)`), a fresh pass; an unmarked one ends the block (its line's

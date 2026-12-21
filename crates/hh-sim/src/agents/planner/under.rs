@@ -113,6 +113,11 @@ pub struct Advice {
     /// The goal asks for science (a research on its critical path, a basket's science): a
     /// boredom tool that spends science (none at present) waits.
     pub science_spoken: bool,
+    /// The research to buy is a step the goal can't move without (`must`): an act's
+    /// capstone leaves the science to it (430: seed 4's Telescope took a tenth of every
+    /// day's science while Panel Efficiency, its must, waited on that science for
+    /// thousands of days).
+    pub research_must: bool,
     pub note: String,
 }
 
@@ -142,6 +147,8 @@ pub struct Offer {
     pub research: Option<String>,
     /// The research is the head of the chain under way (its rest follows once bought).
     main_head: bool,
+    /// That research is a step the goal can't move without (`must`).
+    must_research: bool,
     rest: Vec<Item>,
     pub note: String,
 }

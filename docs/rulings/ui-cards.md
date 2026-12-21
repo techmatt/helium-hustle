@@ -83,7 +83,7 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   (program rows in Blocks, the right column and the Text mode's notes; the Commands panel's
   Add button) is the command's card: its name in the card's title, the line's status, then
   its costs and gains drawn by the Commands card's own component (icons, red costs, green
-  gains; each run, then a repeat count's totals). One shared component, not per-card copies
+  gains; each run, then a repeat count's days on one processor, 430). One shared component, not per-card copies
   ([ui/programs.md](../ui/programs.md), *Program rows*). A saved program's preview is a card
   titled with its name. Building, research and number hovers carry no cost lists and stay.
 - **Program rows hover to the panel's card (Matt, Dec 18; 401).** In Blocks and Text (there

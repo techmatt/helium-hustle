@@ -321,8 +321,8 @@ impl Condition {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Op {
-    /// Run `command` `count` times before moving on (a processor step each). (351) For a
-    /// parameterized command (Buy, Promote) `command` is its group and `target` the resource,
+    /// Run `command` on `count` days before moving on (430: once per running processor each
+    /// day). (351) For a parameterized command (Buy, Promote) `command` is its group and `target` the resource,
     /// which picks the row that runs (`content::line_command`); (393) for a pad command
     /// (Load Pads, Launch Pads) `target` is the one good whose pads it works on, absent for
     /// every pad; absent for the rest.
@@ -332,17 +332,17 @@ pub enum Op {
         target: Option<String>,
         count: u32,
     },
-    /// Buy one `building` (a processor step). With `up_to`, done (the step
-    /// only) once that many are owned.
+    /// Buy one `building` (the day; one per run, once per running processor). With `up_to`,
+    /// done (the day only; mid-day the runs stop) once that many are owned.
     Build { building: String, up_to: Option<u32> },
-    /// Buy land (a processor step). (388) With `up_to`, done (the step only) once that much
+    /// Buy land (the day, once per running processor). (388) With `up_to`, done (the day only) once that much
     /// land is owned in all (`economy::land_owned`: free plus built on). A struct variant,
     /// so a stray key is refused.
     BuyLand {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         up_to: Option<u32>,
     },
-    /// A processor step. True: the indented lines below run (and an `else`'s
+    /// The day, checked once whatever the processors. True: the indented lines below run (and an `else`'s
     /// body after them is jumped). False: the pointer jumps past them, into
     /// the `else`'s body when one follows.
     If { when: Condition },
@@ -350,18 +350,18 @@ pub enum Op {
     /// lines below run when that `if` was false. Reached from the `if`'s body,
     /// the pointer jumps past its own body. A struct variant, so a stray key is refused.
     Else {},
-    /// (311) A processor step when the pointer reaches it. False: the pointer jumps past
-    /// its body. True: into its body, which loops: after each step taken in it the
-    /// condition is checked again (false: past the body), and from the body's end the
+    /// (311) The day when the pointer reaches it, checked once. False: the pointer jumps past
+    /// its body. True: into its body, which loops: after each day's line in it the
+    /// condition is checked again once (false: past the body), and from the body's end the
     /// pointer goes back to its first line. An empty body waits on the `while` line.
     While { when: Condition },
-    /// (374) `until done:` A processor step when the pointer reaches it; its body runs in
+    /// (374) `until done:` The day when the pointer reaches it; its body runs in
     /// passes and ends after a pass in which every line was done (an `up to N` line with N
-    /// owned, any other line run, not failed or skipped). A pass with a line not done goes
+    /// owned, any other line run, none of its runs failed or skipped). A pass with a line not done goes
     /// back to the body's first line. An empty body is done at once. A struct variant, so
     /// a stray key is refused.
     UntilDone {},
-    /// `<verb> <target> [amount]` (a processor step;
+    /// `<verb> <target> [amount]` (the day, once per running processor;
     /// docs/rules/programs-verbs.md). The target slot is typed by the verb: `target` a building,
     /// good, research item or saved program's name, `tab` a program (0-based).
     Act {
@@ -373,7 +373,7 @@ pub enum Op {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         amount: Option<Amount>,
     },
-    /// (328) `SET <VAR> = ...` (a processor step): gives a program variable a number, a
+    /// (328) `SET <VAR> = ...` (the day, once per running processor): gives a program variable a number, a
     /// reading's value, or itself plus or minus a number
     /// (docs/rules/programs-variables.md). JSON `variable`: a line's own `var` (its
     /// number's variable) shares the object.
@@ -675,7 +675,8 @@ impl Reading {
 }
 
 /// A program tab: a command queue, the processors assigned to it and its
-/// shared instruction pointer (`entry`, and `step` runs done of that entry).
+/// instruction pointer (`entry`, and `step` days done on that entry, a repeated command
+/// line's): it moves at most one costed line a day, which runs once per processor (430).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Program {
@@ -684,7 +685,7 @@ pub struct Program {
     pub entry: u32,
     pub step: u32,
     /// Display only: per repeated command line (count over 1), its current or
-    /// last pass, so the gutter shows each run. Cleared when the lines are set or
+    /// last pass, so the gutter shows each day of it. Cleared when the lines are set or
     /// loaded; an edit keeps the pass of a line the pointer stays on.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub repeats: BTreeMap<u32, Repeat>,
@@ -722,7 +723,8 @@ pub struct Program {
 pub enum ResultKind {
     /// It did its job (an `up to` line at its target included; a `pick` or `fund` waiting).
     Success,
-    /// (the view) A repeated command line whose pass did only some of its runs.
+    /// Some of its runs this pass did something and some failed or were skipped (a repeated
+    /// command line's days, or 430 one day's runs on several processors).
     Partial,
     /// Neither done nor failed, as the tab's light counts it: an output would pass its cap,
     /// a pad line with no pad ready, a `load` held back by unsaved edits.
@@ -739,11 +741,58 @@ pub struct LineResult {
     pub outcome: LineOutcome,
     pub short: Option<Short>,
     pub locked: Option<String>,
+    /// (430) Its runs this pass ([`Runs`]): a line runs once per processor each day it is lit.
+    pub runs: Runs,
+}
+
+/// (430) A line's runs this pass, over every day the pointer stood on it (a line runs once
+/// per processor running on its program that day): how many it had and how each went.
+/// Display only, as [`LineResults`].
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Runs {
+    /// Runs it had (a line done at its target stops the day's runs there).
+    pub runs: u32,
+    /// Of those, the ones in full: ran, or done (`full` included).
+    pub ok: u32,
+    pub failed: u32,
+    /// Neither: an output past its cap, no pad ready, a `load` held back.
+    pub skipped: u32,
+    /// (417) Of `ok`, a `buy`'s with its resource already full: done, nothing bought.
+    pub full: u32,
+    /// The runs of its last day (the processors that ran it).
+    pub per_day: u32,
+}
+
+impl Runs {
+    /// Runs that did something: in full, and not a `buy` found full.
+    pub fn did(&self) -> u32 {
+        self.ok - self.full
+    }
+
+    /// The line's result from its runs: all in full, success (417: a `buy` that bought some
+    /// and then found its resource full is partial, one that bought none a success); some
+    /// that did something and some that failed or were skipped, partial; none that did,
+    /// failed with any failure, else skipped.
+    pub fn kind(&self) -> ResultKind {
+        if self.failed == 0 && self.skipped == 0 {
+            if self.full > 0 && self.did() > 0 {
+                ResultKind::Partial
+            } else {
+                ResultKind::Success
+            }
+        } else if self.did() > 0 {
+            ResultKind::Partial
+        } else if self.failed > 0 {
+            ResultKind::Failed
+        } else {
+            ResultKind::Skipped
+        }
+    }
 }
 
 /// (413) Display only: per line, its last result since the pointer last wrapped to the top
 /// (`None`: not run this pass; block lines never have one). The wrap marks them `stale` and
-/// the next pass's first step clears them, so a finished pass shows whole while the pointer
+/// the next pass's first day clears them, so a finished pass shows whole while the pointer
 /// waits at the top; setting, loading or restarting the lines clears them at once. Never
 /// saved (`Program`'s `serde(skip)`) and equal to any other, so play, saves and
 /// fingerprints never see it.
@@ -832,11 +881,12 @@ impl Program {
     }
 }
 
-/// A repeated line's pass: runs done of it, how many failed, and which of the
-/// first eight (bit k: run k) failed; likewise the runs skipped at their cap
+/// A repeated line's pass, by day (430: its count is days on the line, each day one run
+/// per processor): days done of it, how many failed (no run did anything and one failed), and which of
+/// the first eight (bit k: day k) failed; likewise the days skipped at their cap
 /// (left out of a pass's state when none, so a pass without one reads as before).
-/// (417) `full`: of the runs at their cap, those of a `buy` (done, nothing bought: Titanium
-/// full); they count in `skipped` and `first_skips` too, which the gutter draws.
+/// (417) `full`: of the days skipped at their cap, those whose every run was a `buy` found
+/// full (done, nothing bought: Titanium full); they count in `skipped` and `first_skips` too, which the gutter draws.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Repeat {
@@ -849,4 +899,10 @@ pub struct Repeat {
     pub first_skips: u8,
     #[serde(default, skip_serializing_if = "is_default")]
     pub full: u32,
+    /// (430) Days on which some of the line's runs did something and some failed or were
+    /// skipped (several processors), and bit k: day k (of the first 8) was one.
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub partial: u32,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub first_partials: u8,
 }

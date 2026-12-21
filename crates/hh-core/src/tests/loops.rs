@@ -1,6 +1,6 @@
 //! `while` blocks and nesting (311; docs/rules/programs-blocks.md, and programs.md, *Running*).
-//! One processor takes one step a day, so each `advance` below is one step unless the
-//! test seats more.
+//! A program moves one line a day whatever its processors (430), so each `advance` below is one
+//! line.
 
 use super::{f, logic_open, outcomes, rules, set};
 use crate::state::{Clause, Cmp, Condition, Entry, GameState, LineOutcome as O, Op, Reading};
@@ -241,26 +241,32 @@ fn the_inner_while_ending_sends_the_outer_round() {
 }
 
 #[test]
-fn several_processors_share_one_pointer_through_a_while() {
+fn several_processors_move_through_a_while_a_line_a_day() {
     let r = rules();
     let mut g = logic_open(&r);
     super::support::own(&mut g, "data_center", 3);
     r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 3 }).unwrap();
     put(&r, &mut g, vec![wh(rich()), idle(1).indent(), idle(1).indent(), idle(1)]);
-    // Three steps a day from the one pointer: the while, both body lines; round to line 1.
+    // 430: the while is checked once and costs the day, whatever the processors.
     set(&mut g, "credits", "1000000");
     r.advance(&mut g, 1);
-    assert_eq!(g.run.today.steps[&0].taken, 3);
+    assert_eq!(g.run.today.steps[&0].taken, 1);
     assert_eq!(at(&g), (1, 0));
-    // As one processor would: line 1, line 2, round to line 1, line 1 again.
+    // Each body line runs three times on its day; the body's end goes round to line 1.
     r.advance(&mut g, 1);
+    assert_eq!(g.run.today.steps[&0].taken, 3);
     assert_eq!(at(&g), (2, 0));
-    // False: line 2 runs, the check sends the pointer past the body; line 3, then the while.
+    r.advance(&mut g, 1);
+    assert_eq!(at(&g), (1, 0));
+    // False: line 1 runs, the check after the day sends the pointer past the body.
     set(&mut g, "credits", "0");
     r.advance(&mut g, 1);
-    assert_eq!(outcomes(&g)[3], Some(O::Ran));
+    assert_eq!(outcomes(&g)[1], Some(O::Ran));
     assert_eq!(outcomes(&g)[0], Some(O::False));
     assert_eq!(at(&g), (3, 0));
+    r.advance(&mut g, 1);
+    assert_eq!(outcomes(&g)[3], Some(O::Ran));
+    assert_eq!(at(&g), (0, 0));
 }
 
 #[test]

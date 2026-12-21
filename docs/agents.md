@@ -133,8 +133,9 @@ Each reset it loads the tabs through the library and seats processors by its `se
 Until `if` opens it funds Conditional Logic (the project that opens it) from the credits and
 science on hand over 10 days (unfunded, the player would never reach its loadout); it loads the loadout at the next run's day 0.
 317's loadout (one tab, for 310's Act 2 economy) ships He-3 from early in a run and sells
-compute only in a `while credits < 200` bootstrap loop: a run has one processor, a step a
-day, so every line costs a day and the shorter program wins.
+compute only in a `while credits < 200` bootstrap loop: a program lights one costed line a
+day whatever its processors (430: more processors repeat that line), so every line costs a
+day and the shorter program wins.
 Its loadout's runs are Act 2's (since 288), so Act 2's rules (ATLAS once its land passes his mark, 306-307) bite them: after
 such a change, `hh-sim trace experiments/handsoff.json --agents handsoff --seeds 1
 --retirements 5 --economy --run 2` shows run 2's wall before the full lane does.

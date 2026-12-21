@@ -118,7 +118,7 @@ pub fn cost_tables() -> Vec<(&'static str, String)> {
             amounts(&x.upkeep)
         ));
     }
-    let mut m = String::from("| Command | Costs a step | Makes a step | Boredom a step |\n|---|---|---|---|\n");
+    let mut m = String::from("| Command | Costs a run | Makes a run | Boredom a run |\n|---|---|---|---|\n");
     for x in &c.commands {
         m.push_str(&format!(
             "| `{}` | {} | {} | {} |\n",

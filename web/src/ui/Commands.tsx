@@ -150,7 +150,7 @@ export function CommandBody({ v, c }: { v: View; c: CommandView }) {
   );
 }
 
-/** Amounts times `n`, for a repeat count's totals: display only (the view's figures). */
+/** Amounts times `n`, for a repeat count's days on one processor: display only (the view's figures). */
 function times(a: Amounts, n: number): Amounts {
   return n === 1 ? a : Object.fromEntries(Object.entries(a).map(([k, x]) => [k, String(Number(x) * n)]));
 }
@@ -187,7 +187,8 @@ function FlowBlock({ v, c, n }: { v: View; c: CommandView; n: number }) {
 }
 
 /** A command's flows (344: the one component for its card and every hover naming it): each
- * run's, and for a repeat `count` over 1 headed "Each run" then the `count` runs' totals. */
+ * run's, and for a repeat `count` over 1 headed "Each run" then the totals of `count` days on
+ * one processor (430: the count is days on the line, each day a run per processor). */
 export function CommandFlows({ v, c, count = 1 }: { v: View; c: CommandView; count?: number }) {
   if (count <= 1)
     return (
@@ -199,7 +200,7 @@ export function CommandFlows({ v, c, count = 1 }: { v: View; c: CommandView; cou
     <div class="effects">
       <div class="effects-head">Each run</div>
       <FlowBlock v={v} c={c} n={1} />
-      <div class="effects-head">{count} runs</div>
+      <div class="effects-head">{count} days on one processor</div>
       <FlowBlock v={v} c={c} n={count} />
     </div>
   );

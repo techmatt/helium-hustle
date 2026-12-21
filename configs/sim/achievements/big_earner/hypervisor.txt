@@ -9,15 +9,17 @@
 # processors, the run-start goods and the boredom cap.
 # Hypervisor: reloaded into Program A at every run's start; chains the earner (B), shipper
 # (C), calmer (D) and economy (A).
+# (430) A program moves one line a day, so the order is by what waits longest: the seats,
+# then the tab that takes every spare processor, then the other tabs and the one-off lines.
 @cortex logic-root, logistics-head, serenity-cap, rhetoric-income, rhetoric-prices, rhetoric-ranks#0, serenity-humanist, serenity-sleep#0, logistics-steady, serenity-dream, logistics-gather, logistics-power#0, logic-research, logic-science
 load talents "hypervisor"
-focus industry
-load earn into 2
-load ship into 3
-load calm into 4
 # a run start puts every processor on A: A and C keep one, B takes the rest; D gets the
 # Data Centers the economy builds later
 assign processors 1 1
 assign processors 3 1
+load earn into 2
 assign processors 2 all
+load ship into 3
+load calm into 4
+focus industry
 load economy into 1

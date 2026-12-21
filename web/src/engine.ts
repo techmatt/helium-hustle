@@ -365,8 +365,9 @@ export interface VariableView {
 
 export type LineOutcome = 'ran' | 'skipped' | 'failed' | 'true' | 'false' | 'jumped' | 'done';
 
-/** (413) A line's last result this pass (hh-core `view::ResultView`): `partial` a repeated
- * command with only some runs done; `skipped` neither done nor failed (a cap, no pad ready). */
+/** (413) A line's last result this pass (hh-core `view::ResultView`): `partial` only some
+ * of its runs went through (430: a line runs once per processor each day it is lit);
+ * `skipped` neither done nor failed (a cap, no pad ready). */
 export interface ResultView {
   kind: 'success' | 'partial' | 'skipped' | 'failed';
   outcome: LineOutcome;
@@ -375,7 +376,8 @@ export interface ResultView {
   locked: string | null;
   /** (416) A failed `load` line (not locked): why it fails now. */
   why?: string;
-  /** A repeated command line: its runs this pass that ran, of those done and of its count. */
+  /** A line with several runs this pass (430: a repeated command line's days, or one day's
+   * runs on several processors): the runs that did something, those had so far, those due. */
   ran: number | null;
   done: number | null;
   count: number | null;
@@ -456,8 +458,9 @@ export interface ProgramView {
   inline: boolean;
 }
 
-/** A program tab's light: green every step ran in full, yellow some were short or
- * skipped, red nothing useful ran. `tip` is the hover, written by the engine. */
+/** A program tab's light: green every run was in full, yellow some were short or
+ * skipped, red nothing useful ran (`steps`: the day's runs, one per processor on its line).
+ * `tip` is the hover, written by the engine. */
 export interface ProgramStatus {
   light: 'green' | 'yellow' | 'red';
   steps: number;
@@ -467,14 +470,18 @@ export interface ProgramStatus {
   looping: number | null;
 }
 
-/** A repeated line's pass: runs done, failed, and bit k set when run k (of the first 8) failed. */
+/** A repeated line's pass by day: days done, failed, and bit k set when day k (of the first 8) failed. */
 export interface Repeat {
   done: number;
   failed: number;
   first_fails: number;
-  /** Runs skipped at their cap, and which of the first eight (bit k: run k); absent: none. */
+  /** Days skipped at their cap, and which of the first eight (bit k: day k); absent: none. */
   skipped?: number;
   first_skips?: number;
+  /** (430) Days only some of whose runs went through (several processors), and which of the
+   * first eight; absent: none. */
+  partial?: number;
+  first_partials?: number;
 }
 
 /** The program lines run over a span of days: per program, per line in queue order,

@@ -263,8 +263,8 @@ pub struct Today {
     /// `lines`; its 413 result is failed), as `breaks`: display only, never saved.
     #[serde(skip)]
     pub locked_loads: LinesPassed,
-    /// Display only (a program tab's light): per program, the steps its
-    /// processors took today and how they went.
+    /// Display only (a program tab's light): per program, the runs its
+    /// processors made today (one line a day, a run per processor) and how they went.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub steps: BTreeMap<u32, StepTally>,
     /// Every flow by resource, then by source (display: the resource
@@ -280,7 +280,8 @@ pub struct Today {
     pub shorts: BTreeMap<String, Short>,
 }
 
-/// A program's steps one day: taken, run in full (ran, done, or an `if`
+/// A program's runs one day (430: its line runs once per running processor; an `if`, `while`
+/// or `until done:` check counts once): taken, run in full (ran, done, or an `if`
 /// read, not short of anything; a verb with nothing to act on is not), and
 /// failed outright.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -330,7 +331,8 @@ pub enum LineOutcome {
     /// A body line jumped with its false `if` (and not run earlier today).
     Jumped,
     /// Nothing to do (a `build ... up to N` with N owned, a verb with nothing
-    /// to act on): the step taken, nothing else.
+    /// to act on): the day taken, nothing else (later runs that day stop; 417: a `buy`
+    /// found full is done too, and its runs go on).
     Done,
 }
 

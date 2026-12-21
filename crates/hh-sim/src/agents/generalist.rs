@@ -59,8 +59,12 @@
 //!    default since 332, none while a ship class is open, 330; with `energy_hold`, 335, in
 //!    Act 2 no energy-eating line while the target's energy gathers), then
 //!    runs the best credit command (the table's earner first under a project), then the
-//!    table's Introspect once it is open (its share against the earner's steps, rounded
-//!    down: 3 beside 10 at 25%); a second runs Fund while a rank is the objective; a third
+//!    table's Introspect once it is open (its share against the earner's days, rounded
+//!    down: 4 beside 10 at 33%). A line runs once per processor on its tab a day and its
+//!    count is days (430): unit counts and the earner's 10 runs are divided by main's
+//!    processors, rounded up (science down, so it never dips into the target's credits);
+//!    while looks come sooner than a pass ends, each look edits the
+//!    lines in place. A second runs Fund while a rank is the objective; a third
 //!    runs the boredom tool when it is a command (Theorize for the Rationalist, 245; Dream
 //!    for the Humanist, and with `dream_tool`, on for the Humanist since 367, on enough seats
 //!    to meet the day's growth, a buyable Meditation Garden instead of the Dome), from `tool_at`% of boredom's cap, on
@@ -228,6 +232,9 @@ const RUN_DAYS_FLOOR: i64 = 600;
 /// twelfth of that; a timeline project lasts the timeline's runs (10-11 runs, 12,000-18,000
 /// days), so the same share is about 15 times the days.
 const LASTING_PAYBACK: i64 = 15;
+/// Days an Act 1 project's slowest material may take, at what its makers spare, before its
+/// credits paid buy another maker of it (strategy, 430).
+const SLOW_COST_DAYS: i64 = 100;
 /// Days of a maker's upkeep counted in its price when makers of one resource are compared
 /// (strategy, 277).
 const UPKEEP_DAYS: i64 = 100;
@@ -1072,6 +1079,9 @@ impl Generalist {
                     return Some((m, "the project's costs"));
                 }
             }
+            if let Some(m) = self.slowest_cost_maker(v, id) {
+                return Some((m, "the project's slowest cost"));
+            }
         }
         if ships && owned(pad) > 0 {
             for res in cases::make_once_shipping() {
@@ -1162,6 +1172,25 @@ impl Generalist {
             return Some((best.id.to_string(), "a bit of everything"));
         }
         None
+    }
+
+    /// In Act 1 (430), while the credits on hand cover what the project still owes of them, a
+    /// maker of the material that would take longest to finish at what owned makers spare of
+    /// it, while that is past [`SLOW_COST_DAYS`]. (With one Fabricator, the Telescope's last
+    /// circuits came at a tenth a day for ~1,500 days while credits piled up past 30,000; a
+    /// second was bought, or not, by chance before the project opened.) The maker's price may
+    /// still dip into the credits the project owes. Not in Act 2: 272's maker of a project's
+    /// slowest material brought Artificial Cognition later.
+    fn slowest_cost_maker(&self, v: &View, id: &str) -> Option<String> {
+        if Self::act2(v) {
+            return None;
+        }
+        let x = v.projects.iter().find(|x| x.id == id)?;
+        if owed(x, "credits") > amount(v, "credits") {
+            return None;
+        }
+        let (r, d) = slowest_cost(v, x)?;
+        (d > Fx::from_int(SLOW_COST_DAYS)).then(|| cheapest_maker(v, r)).flatten()
     }
 
     /// Buys toward its target while it can; returns the target it is left saving for.
@@ -1403,23 +1432,56 @@ impl Generalist {
     fn programs(&self, p: &mut Player, aim: &Aim, target: Option<&str>) {
         let v = p.view();
         let mut lines: Vec<Entry> = Vec::new();
+        let hold = (self.energy_hold && Self::act2(v) && energy_short(v, target)) || super::launch_waits_on_energy(v);
+        let held = held_credits(v, target);
+        // Seats first (430): a line runs once per processor on its tab each day and its count
+        // is days, so the main program's counts are sized to the processors it will have.
+        let fund = roles::fund(self.axis);
+        // Fund takes its share of the processors; with one processor only the excess past
+        // the target's own credits (so the one processor still earns toward a second).
+        // (Saving for a processor pauses it: the rank's engine first.)
+        let saving = target.is_some_and(grants) && amount(v, "credits") <= held;
+        // (Nor while the table's project is open: it comes first.)
+        // (Nor under `energy_hold`: Fund eats 2 energy a step.)
+        let funding = *aim == Aim::Rank
+            && command_unlocked(v, fund)
+            && !saving
+            && !hold
+            && table_project(v).is_none()
+            && (v.processors >= 2 || amount(v, "credits") > held);
+        let total = v.processors;
+        let on_fund = if funding && total >= 2 {
+            (i64::from(total) * self.fund_share / 100).clamp(1, i64::from(total) - 1) as u32
+        } else {
+            0
+        };
+        // The axis's tool command (245), on seats past one for main and Fund's.
+        let on_tool = self.tool_seats(v, aim, total.saturating_sub(on_fund + 1));
+        // Main's processors (at least one: a line's days are counted as if it had one).
+        let per_day = i64::from(total.saturating_sub(on_fund + on_tool).max(1));
+        // A count in units (loads, a buy's units) as days on `per_day` processors, rounded up
+        // (so a buy line can run up to one day's runs past its units; science is cut to whole
+        // days first, below).
+        let days = |units: i64| -> u32 { u32::try_from((units + per_day - 1) / per_day).unwrap_or(u32::MAX).max(1) };
         // Use what it makes: as many loads as the goods on hand fill the pads' room, then a
         // launch. (403: a returning pad's room counts too: the program stands until the next
         // look, up to `max_gap` days, and a Load with no pad to take cargo is done for a step.)
+        // (430: the most any pad takes, not their sum: a load run loads every pad, and a run
+        // that finds none to load ends the day's runs, the day of all main's processors.)
         let loads: i64 = v
             .pads
             .iter()
             .filter(|x| x.active && x.load > Fx::ZERO)
             .filter_map(|x| x.good.as_deref().map(|g| (x, g)))
             .map(|(x, g)| ((x.capacity - x.cargo).min(amount(v, g)) / x.load).ceil_int())
-            .sum();
+            .max()
+            .unwrap_or(0);
         // `energy_hold` (335): in Act 2, while the target costs more energy than is on hand,
         // the main program's and Fund's energy-eating lines pause but the fuel's and the
         // target's own buys (loads here; buys, Introspect, the credit command and Fund below;
         // the boredom tool's seat runs on), so the energy gathers for it. Loads (2 energy each, up to `MAX_LOADS` a
         // cycle) held it at 0 too. (405) Any act, while a pad's launch waits on the energy it
         // draws (`launch_waits_on_energy`): the same pause, so the launch's energy gathers.
-        let hold = (self.energy_hold && Self::act2(v) && energy_short(v, target)) || super::launch_waits_on_energy(v);
         // (406) A launch before the loads too: a pad filled last cycle launches on the energy
         // the day starts with, before the loads (2 energy each) spend it under the 50 a launch
         // draws (405); the launch after them sends a pad this cycle's loads filled. With no pad
@@ -1430,7 +1492,7 @@ impl Generalist {
             lines.push(Entry::command(roles::launch(), 1));
         }
         if load {
-            lines.push(Entry::command(roles::load(), loads.min(MAX_LOADS) as u32));
+            lines.push(Entry::command(roles::load(), days(loads.min(MAX_LOADS))));
         }
         if launch {
             lines.push(Entry::command(roles::launch(), 1));
@@ -1514,7 +1576,6 @@ impl Generalist {
         }
         // Bought while credits cover the shortfall, within the store's cap.
         // (From what is past the target's own credits.)
-        let held = held_credits(v, target);
         // Idle credits to Earth (272): with the whole funnel to Earth Tech, science bought
         // from credits past twice the target's and a reserve goes to the ticked tracks
         // (Fringe's rows cut the swarm's intel), half the idle a look, at most `MAX_SEND`.
@@ -1562,57 +1623,63 @@ impl Generalist {
             // buys as credits come in, ahead of the day's project drain.)
             let budget = if self.fuel_line && Self::act2(v) && res == fuel { room * unit_price(res) } else { budget };
             let n = room.ceil_int().min(budget.floor_int() / unit_price(res).floor_int().max(1));
+            // (430) Science in whole days only, rounded down: a day's runs are one per
+            // processor, and a day rounded up would buy the rest from the target's credits.
+            let n = if res == "science" { n / per_day * per_day } else { n };
             if n > 0 {
                 credits -= unit_price(res).mul_int(n);
-                lines.push(Entry::command(cmd, n as u32));
+                lines.push(Entry::command(cmd, days(n)));
             }
         }
+        // The credit command's days (430): `EARN_COUNT` runs' worth on main's processors, so a
+        // pass lasts about as many days whatever the processors.
+        let earn = days(i64::from(EARN_COUNT));
         let pick = if hold { earner_at(v, true) } else { earner(v) };
         if let Some(e) = pick {
-            lines.push(Entry::command(e, EARN_COUNT));
+            lines.push(Entry::command(e, earn));
         }
-        // The table's Introspect share against the earner's steps (rounded down).
+        // The table's Introspect share against the earner's days (rounded down, at least one).
         let introspect = cases::introspect().map(|(c, s)| (c, if self.introspect > 0 { self.introspect } else { s }));
         // (Not under `energy_hold`: 2 energy a step.)
         if let Some((cmd, share)) = introspect.filter(|(c, _)| !hold && command_unlocked(v, c)) {
-            let n = (i64::from(EARN_COUNT) * share / (100 - share).max(1)).max(1) as u32;
+            let n = (i64::from(earn) * share / (100 - share).max(1)).max(1) as u32;
             lines.push(Entry::command(cmd, n));
         }
-        let fund = roles::fund(self.axis);
-        // Fund takes its share of the processors; with one processor only the excess past
-        // the target's own credits (so the one processor still earns toward a second).
-        // (Saving for a processor pauses it: the rank's engine first.)
-        let saving = target.is_some_and(grants) && amount(v, "credits") <= held;
-        // (Nor while the table's project is open: it comes first.)
-        // (Nor under `energy_hold`: Fund eats 2 energy a step.)
-        let funding = *aim == Aim::Rank
-            && command_unlocked(v, fund)
-            && !saving
-            && !hold
-            && table_project(v).is_none()
-            && (v.processors >= 2 || amount(v, "credits") > held);
-        let total = v.processors;
-        let on_fund = if funding && total >= 2 {
-            (i64::from(total) * self.fund_share / 100).clamp(1, i64::from(total) - 1) as u32
-        } else {
-            0
-        };
         // One processor: Fund shares the main program, at `fund_share` of its earning steps.
         if funding && total < 2 {
             let n = (i64::from(EARN_COUNT) * self.fund_share / (100 - self.fund_share).max(1)).max(1) as u32;
             lines.push(Entry::command(fund, n));
         }
-        // The axis's tool command (245), on seats past one for main and Fund's.
-        let on_tool = self.tool_seats(v, aim, total.saturating_sub(on_fund + 1));
-        // Rewritten when its commands change, or for new counts once the pointer is on its
-        // last line: a rewrite sends the pointer back to the top, so rewriting at every look
-        // would run only the first lines.
-        let cmds = |e: &[Entry]| e.iter().map(|x| x.command_id().map(str::to_string)).collect::<Vec<_>>();
-        let rewrite = |x: &hh_core::view::ProgramView| {
-            cmds(&x.entries) != cmds(&lines) || (x.entries != lines && x.entry as usize + 1 >= x.entries.len())
-        };
-        if v.programs.first().is_some_and(rewrite) {
-            p.put_program(MAIN, lines, None);
+        // (430) Edited in place while looks come sooner than a pass ends (the last gap between
+        // looks shorter than the new lines' counts, a line's count being its days): the pointer
+        // stays on its line (and its days done), so the lines below it still run and every
+        // look's counts take. Otherwise rewritten, the pointer back at the top, when its
+        // commands change, or for new counts once the pointer is on its last line (a rewrite
+        // at every look would run only the first lines).
+        let pass: u64 = lines.iter().map(|l| u64::from(l.count())).sum();
+        if let Some(x) = v.programs.first().filter(|x| x.entries != lines) {
+            if self.gap < pass && !x.entries.is_empty() {
+                // Each new line from the first unused old line running the same command.
+                let mut used = vec![false; x.entries.len()];
+                let from: Vec<Option<u32>> = lines
+                    .iter()
+                    .map(|l| {
+                        let k = (0..x.entries.len()).find(|&k| {
+                            !used[k] && l.command_id().is_some() && x.entries[k].command_id() == l.command_id()
+                        })?;
+                        used[k] = true;
+                        u32::try_from(k).ok()
+                    })
+                    .collect();
+                if p.apply(&Action::EditProgram { program: MAIN, entries: lines.clone(), from }).is_err() {
+                    p.put_program(MAIN, lines, None);
+                }
+            } else {
+                let cmds = |e: &[Entry]| e.iter().map(|x| x.command_id().map(str::to_string)).collect::<Vec<_>>();
+                if cmds(&x.entries) != cmds(&lines) || x.entry as usize + 1 >= x.entries.len() {
+                    p.put_program(MAIN, lines, None);
+                }
+            }
         }
         let v = p.view();
         let fund_lines = if on_fund > 0 { vec![Entry::command(fund, 1)] } else { Vec::new() };
@@ -1929,6 +1996,11 @@ impl Agent for Generalist {
             if let Some(m) = p.session().rules.config.module("demand") {
                 self.engine_drain = m.fx("arbitrage_decay_per_engine");
             }
+        }
+        // The boredom phases (430: the boredom price forecasts the growth at the run's end).
+        if let Some(m) = p.session().rules.config.module("boredom") {
+            let days = m.int_list("phase_days").into_iter().map(|d| u64::try_from(d).unwrap_or(0));
+            set_boredom_phases(days.zip(m.fx_list("phase_rates")).collect());
         }
         {
             // What a unit of each pad good fetches launched now (317: the engine's figure,

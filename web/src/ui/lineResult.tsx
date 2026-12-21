@@ -8,17 +8,18 @@ import { commandName, name, shortText } from './common';
 import { skipReason } from './Gutter';
 import { tip } from './helpText';
 
-/** A repeated command's runs in words: "sold 1 of 3", "bought 2 of 5", "ran 1 of 3". */
+/** A line's runs in words (430: one per processor each day it is lit): "sold 1 of 3",
+ * "bought 2 of 5", "built 2 of 3", "ran 1 of 3". */
 function runsText(v: View, e: Entry, r: ResultView): string | null {
   if (r.ran == null || r.count == null) return null;
   // The command's own name says what a run does: "Buy Ice", "Sell Cloud Compute".
   const word = e.op === 'command' ? commandName(v, e).split(' ')[0] : '';
-  const did = word === 'Sell' ? 'sold' : word === 'Buy' ? 'bought' : 'ran';
+  const did = e.op === 'build' ? 'built' : e.op === 'buy_land' || word === 'Buy' ? 'bought' : word === 'Sell' ? 'sold' : 'ran';
   return `${did} ${r.ran} of ${r.count}${r.so_far ? ' so far' : ''}`;
 }
 
 /** The grip's hover: the result's kind, then why ("failed: needed 30 Regolith, had 12",
- * "partial: sold 1 of 3"). */
+ * "partial: sold 1 of 3", "partial: built 2 of 3, needed 30 Regolith, had 12"). */
 export function resultText(v: View, e: Entry, r: ResultView): string {
   const runs = runsText(v, e, r);
   if (r.kind === 'failed') {
@@ -31,7 +32,11 @@ export function resultText(v: View, e: Entry, r: ResultView): string {
     return runs ? `failed: ${runs}` : "failed: couldn't run";
   }
   // 417: a `buy` that filled its resource partway ("bought 1 of 3, at cap"), or found it full.
-  if (r.kind === 'partial') return `partial: ${runs ?? 'part of its runs'}${r.at_cap ? ', at cap' : ''}`;
+  // 430: a partial that ran short says of what ("built 2 of 3, needed 30 Regolith, had 12").
+  if (r.kind === 'partial') {
+    const short = !r.short ? '' : r.short.cap != null ? `, needs more ${name(v, r.short.resource)} storage` : `, ${shortText(v, r.short, true)}`;
+    return `partial: ${runs ?? 'part of its runs'}${r.at_cap ? ', at cap' : short}`;
+  }
   if (r.kind === 'success' && r.at_cap && !r.ran) return `success: already full${r.so_far ? ' so far' : ''}`;
   if (r.kind === 'skipped') {
     if (runs) return `skipped: ${runs}`;

@@ -71,7 +71,7 @@ export const OUTCOME_TEXT: Record<LineOutcome, string> = {
   true: 'true',
   false: 'false, its lines skipped',
   jumped: 'skipped with its block',
-  done: 'nothing to do (a step)',
+  done: 'nothing to do (it took the day)',
 };
 
 /** A reading's label: the view's while it is on offer, else built from names (a line can
@@ -564,7 +564,7 @@ export function ProgramLine(props: {
       {gutter}
       <Grip v={v} e={e} r={props.result} />
       {setCount && (
-        <label class="repeat-count" {...tip('Runs of this line in a row (its repeat count)')}>
+        <label class="repeat-count" {...tip('Days this line runs in a row (its repeat count); each day it runs once per processor')}>
           <NumberField
             inputMode="numeric"
             aria-label="Repeat count"

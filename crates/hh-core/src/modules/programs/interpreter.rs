@@ -6,7 +6,7 @@
 
 use super::*;
 use crate::content::FactorOn;
-use crate::state::{LineResult, ResultKind};
+use crate::state::{LineResult, ResultKind, Runs};
 
 /// The command's unlock holds now.
 pub fn unlocked(g: &GameState, c: &Command) -> bool {
@@ -939,15 +939,78 @@ fn is_else(g: &GameState, i: usize, line: usize, depth: u8) -> bool {
     g.run.programs[i].entries.get(line).is_some_and(|e| matches!(e.op, Op::Else {}) && e.depth == depth)
 }
 
-/// One processor's step of program `i`: free lines (notes, unparsed and
+/// One run of a line that repeats (any costed line but a block line): its outcome, or
+/// `None` when a `load` into its own tab replaced the program's lines (the day's runs end
+/// there; the new lines start at the top on the next day).
+fn run_line(
+    r: &Rules,
+    g: &mut GameState,
+    i: usize,
+    src: &str,
+    short: &str,
+    op: &Op,
+    blocked: bool,
+) -> Option<LineOutcome> {
+    Some(match op {
+        Op::Note { .. } | Op::Unparsed { .. } | Op::Else {} | Op::Break {} => unreachable!("passed over, free"),
+        Op::If { .. } | Op::While { .. } | Op::UntilDone {} => unreachable!("a block line is checked once"),
+        // Done: nothing to buy, the day only.
+        // 388 for land: done once that much land is owned in all.
+        Op::Build { .. } | Op::BuyLand { .. } if held(g, op) == Some(true) => LineOutcome::Done,
+        Op::Build { building, .. } => build(r, g, building, short),
+        Op::BuyLand { .. } => buy_land(r, g, short),
+        Op::Act { verb: verb @ (Verb::LoadProgram | Verb::LoadInline), target, tab: Some(t), .. }
+            if *t as usize == i
+                && !blocked
+                && !loading(g, *verb, target.as_deref()).is_some_and(|what| holds_lines(g, &what, *t))
+                && !(*verb == Verb::LoadProgram
+                    && empty_library_line(
+                        target.as_deref(),
+                        NO_SAVED_PROGRAMS,
+                        loadout_named(g, target.as_deref()),
+                    )) =>
+        {
+            // Loading into its own tab: the new lines start at the top (their first runs
+            // the next day). Already holding them: done, below.
+            if let Some(what) = loading(g, *verb, target.as_deref()) {
+                if load_lines(r, g, &what, *t).is_ok() {
+                    return None;
+                }
+            }
+            LineOutcome::Failed
+        }
+        Op::Act { verb, target, tab, amount } => act(r, g, *verb, target.as_deref(), *tab, *amount, short),
+        Op::Set { var, value } => set_line(r, g, var, value),
+        // 328: a count from a variable at 0 or less: done, the day only.
+        Op::Command { count: 0, .. } => LineOutcome::Done,
+        Op::Command { command, target, .. } => {
+            // 351: a grouped command runs its target's row.
+            let c = content()
+                .line_command(command, target.as_deref())
+                .expect("set_program checked; `locked` passes over a removed one");
+            if c.pads() {
+                pad_line(r, g, c, target.as_deref(), src, short)
+            } else {
+                execute(r, g, c, src, short, None)
+            }
+        }
+    })
+}
+
+/// Program `i`'s step of the day, with `k` processors running on it (430, Matt: processors
+/// repeat, they never make a program read faster). Free lines (notes, unparsed and
 /// locked lines; a locked `if` with its body and its `else`'s, a locked `while`
 /// with its body; an `else` reached from its `if`'s body, with its own body) are
-/// passed over until a line that costs the step runs, done or not. Every `if`
-/// and `while` costs the step and can't fail; a false one jumps its whole body
-/// (an `if`'s into an `else`'s body when one follows). After the step every
-/// `while` around the line is checked again ([`land`]). A whole loop of free
-/// lines idles the step.
-fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
+/// passed over until a line that costs the day. An `if`, `while` or `until done:` is
+/// checked once and can't fail; a false one jumps its whole body (an `if`'s into an
+/// `else`'s body when one follows). Any other line runs once per processor, one run after
+/// another, each paying its own costs: the runs end early at a run that finds nothing
+/// left to do (done: an `up to N` at its target, a goal already held, no pad left; but a
+/// `buy` found full goes on, 417's "bought 1 of 3, at cap") or when a run cuts the
+/// program's processors below the runs done. Then the pointer moves once (a repeated
+/// command line after `count` days) and every `while` around the line is checked again,
+/// once ([`land`]). A whole loop of free lines idles the day.
+fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
     let n = g.run.programs[i].entries.len();
     // (413) The pointer wrapped since the last step: this one starts a new pass.
     let results = &mut g.run.programs[i].results;
@@ -966,10 +1029,10 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
         let short = format!("{src}:{line}");
         // The line's note is today's last run's.
         g.run.today.shorts.remove(&short);
-        // A step's outcome, and the tab's tally of steps (display: its light):
+        // A run's outcome, and the tab's tally of runs (display: its light):
         // a failure; a skip (an output would pass its cap, but 417 a `buy`'s is done and
         // counts in full, `load`/`launch pads`
-        // with no pad ready, or 395 a `load` into a tab with unsaved edits) or a step that noted a short, neither; anything else in full (a verb with its
+        // with no pad ready, or 395 a `load` into a tab with unsaved edits) or a run that noted a short, neither; anything else in full (a verb with its
         // goal already met is done, like `build ... up to N`).
         // (393) A pad line whose count is a variable at 0 is done as any command's is: in full.
         // (395) A `load` held back by its tab's unsaved edits likewise: its `Done` is no load.
@@ -980,12 +1043,13 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
         let pick = matches!(op, Op::Act { verb: Verb::Pick | Verb::Fund, .. });
         // (413) Blocks never fail: no result of their own.
         let block = matches!(op, Op::If { .. } | Op::While { .. } | Op::UntilDone {});
-        let mark = |g: &mut GameState, l: usize, o: LineOutcome| {
+        // Counts one run in the tab's tally and says how it went (413: as the line's result
+        // counts it).
+        let mark = |g: &mut GameState, o: LineOutcome| {
             let short_of = g.run.today.shorts.contains_key(&short);
             let t = g.run.today.steps.entry(i as u32).or_default();
             t.taken += 1;
-            // (413) The line's result this pass, as the tally counts the step.
-            let kind = match o {
+            match o {
                 LineOutcome::Failed => {
                     t.failed += 1;
                     ResultKind::Failed
@@ -1001,11 +1065,6 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
                     ResultKind::Success
                 }
                 _ => ResultKind::Skipped,
-            };
-            g.run.today.lines.entry(i as u32).or_default().insert(l as u32, o);
-            if !block {
-                let short = if short_of { g.run.today.shorts.get(&short).cloned() } else { None };
-                g.run.programs[i].results.set(l, LineResult { kind, outcome: o, short, locked: None });
             }
         };
         let next = (line + 1) % n;
@@ -1034,6 +1093,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
                     outcome: LineOutcome::Failed,
                     short: None,
                     locked: Some(why),
+                    runs: Runs::default(),
                 };
                 g.run.programs[i].results.set(line, result);
                 passed_locked.push(line);
@@ -1067,139 +1127,165 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str) {
             }
             continue;
         }
-        // 328: a variable standing for the line's number reads its value now.
+        // 328: a variable standing for the line's number reads its value now, once for the day.
         let op = match &var {
             Some(v) => with_var(r, g, op, v),
             None => op,
         };
-        // (outcome, where the pointer goes)
-        let (outcome, to) = match &op {
-            Op::Note { .. } | Op::Unparsed { .. } | Op::Else {} | Op::Break {} => unreachable!("passed over above"),
-            Op::If { when } => {
-                if holds(r, g, when) {
-                    (LineOutcome::True, next)
-                } else {
-                    let past = jump_body(g, i, line);
-                    (LineOutcome::False, if is_else(g, i, past, depth) { (past + 1) % n } else { past })
-                }
-            }
+        // A block line is checked once, whatever the processors: (outcome, where the pointer goes).
+        let decided = match &op {
+            Op::If { when } => Some(if holds(r, g, when) {
+                (LineOutcome::True, next)
+            } else {
+                let past = jump_body(g, i, line);
+                (LineOutcome::False, if is_else(g, i, past, depth) { (past + 1) % n } else { past })
+            }),
             // 311: true, into the body (an empty one: the pointer stays, a wait); false, past it.
-            Op::While { when } => {
-                if !holds(r, g, when) {
-                    (LineOutcome::False, jump_body(g, i, line))
-                } else if body_end(&g.run.programs[i], line) == line + 1 {
-                    // A wait is a loop too: the light's ↻.
-                    g.run.today.steps.entry(i as u32).or_default().looped = Some(line as u32);
-                    (LineOutcome::True, line)
-                } else {
-                    (LineOutcome::True, next)
-                }
-            }
+            Op::While { when } => Some(if !holds(r, g, when) {
+                (LineOutcome::False, jump_body(g, i, line))
+            } else if body_end(&g.run.programs[i], line) == line + 1 {
+                // A wait is a loop too: the light's ↻.
+                g.run.today.steps.entry(i as u32).or_default().looped = Some(line as u32);
+                (LineOutcome::True, line)
+            } else {
+                (LineOutcome::True, next)
+            }),
             // 374: into its body, a fresh pass (an empty body: done at once, past it).
             Op::UntilDone {} => {
                 g.run.programs[i].unfinished.remove(&(line as u32));
-                (LineOutcome::Ran, next)
+                Some((LineOutcome::Ran, next))
             }
-            // Done: nothing to buy, the step only.
-            // 388 for land: done once that much land is owned in all, the step only.
-            Op::Build { .. } | Op::BuyLand { .. } if held(g, &op) == Some(true) => (LineOutcome::Done, next),
-            Op::Build { building, .. } => (build(r, g, building, &short), next),
-            Op::BuyLand { .. } => (buy_land(r, g, &short), next),
-            Op::Act { verb: verb @ (Verb::LoadProgram | Verb::LoadInline), target, tab: Some(t), .. }
-                if *t as usize == i
-                    && !blocked
-                    && !loading(g, *verb, target.as_deref()).is_some_and(|what| holds_lines(g, &what, *t))
-                    && !(*verb == Verb::LoadProgram
-                        && empty_library_line(
-                            target.as_deref(),
-                            NO_SAVED_PROGRAMS,
-                            loadout_named(g, target.as_deref()),
-                        )) =>
-            {
-                // Loading into its own tab: the new lines start at the top
-                // (their first runs at the next step). Already holding them: done, below.
-                if let Some(what) = loading(g, *verb, target.as_deref()) {
-                    if load_lines(r, g, &what, *t).is_ok() {
-                        let tally = g.run.today.steps.entry(i as u32).or_default();
-                        tally.taken += 1;
-                        tally.full += 1;
-                        return;
-                    }
-                }
-                (LineOutcome::Failed, next)
-            }
-            Op::Act { verb, target, tab, amount } => (act(r, g, *verb, target.as_deref(), *tab, *amount, &short), next),
-            Op::Set { var, value } => (set_line(r, g, var, value), next),
-            // 328: a count from a variable at 0 or less: done, the step only.
-            Op::Command { count: 0, .. } => (LineOutcome::Done, next),
-            Op::Command { command, target, count } => {
-                // 351: a grouped command runs its target's row.
-                let c = content()
-                    .line_command(command, target.as_deref())
-                    .expect("set_program checked; `locked` passes over a removed one");
-                let outcome = if c.pads() {
-                    pad_line(r, g, c, target.as_deref(), src, &short)
-                } else {
-                    execute(r, g, c, src, &short, None)
-                };
-                // 417: a `buy` at its cap (done, nothing bought), drawn with the cap's skips.
-                let full = outcome == LineOutcome::Done && !c.pads();
-                let p = &mut g.run.programs[i];
-                if *count > 1 {
-                    // A pass's first run starts its record afresh.
-                    let rep = p.repeats.entry(line as u32).or_default();
-                    if p.step == 0 {
-                        *rep = Repeat::default();
-                    }
-                    if outcome == LineOutcome::Failed {
-                        rep.failed += 1;
-                        if rep.done < u8::BITS {
-                            rep.first_fails |= 1 << rep.done;
-                        }
-                    }
-                    if full {
-                        rep.full += 1;
-                    }
-                    if outcome == LineOutcome::Skipped || full {
-                        rep.skipped += 1;
-                        if rep.done < u8::BITS {
-                            rep.first_skips |= 1 << rep.done;
-                        }
-                    }
-                    rep.done += 1;
-                }
-                p.step += 1;
-                // 374: in an `until done` body a failed run moves on to the next line (the
-                // pass is already not done), so cheaper lines still go ahead.
-                let moves_on = outcome == LineOutcome::Failed
-                    && loops_around(p, line).iter().any(|&u| matches!(p.entries[u].op, Op::UntilDone {}));
-                if p.step < *count && !moves_on {
-                    // 311: a `while` around it is checked after each run; false, the
-                    // pass ends there and the pointer leaves the body.
-                    mark(g, line, outcome);
-                    note_pass(g, i, line, &op, outcome);
-                    let to = land(r, g, i, line, line, true);
-                    if to != line {
-                        let p = &mut g.run.programs[i];
-                        p.step = 0;
-                        p.entry = to as u32;
-                        p.results.stale |= to == 0;
-                    }
-                    return;
-                }
-                (outcome, next)
-            }
+            _ => None,
         };
-        mark(g, line, outcome);
-        note_pass(g, i, line, &op, outcome);
-        let to = land(r, g, i, line, to, true);
+        if let Some((outcome, to)) = decided {
+            mark(g, outcome);
+            g.run.today.lines.entry(i as u32).or_default().insert(line as u32, outcome);
+            note_pass(g, i, line, &op, outcome);
+            let to = land(r, g, i, line, to, true);
+            let p = &mut g.run.programs[i];
+            p.step = 0;
+            p.entry = to as u32;
+            p.results.stale |= to == 0;
+            return;
+        }
+        // (430) Any other line runs once per processor running on the program today.
+        let buy = matches!(&op, Op::Command { count, .. } if *count > 0) && !pads_line(&op);
+        let mut day = Runs::default();
+        let (mut any_ran, mut any_failed, mut any_skipped) = (false, false, false);
+        let mut last = LineOutcome::Done;
+        // A run (`assign processors`) may cut this program's processors: the runs stop at
+        // the new count.
+        while day.runs < k.min(g.run.programs[i].processors) {
+            let Some(outcome) = run_line(r, g, i, src, &short, &op, blocked) else {
+                // A load into its own tab: the lines are new, the day's runs end here.
+                let tally = g.run.today.steps.entry(i as u32).or_default();
+                tally.taken += 1;
+                tally.full += 1;
+                return;
+            };
+            // Nothing left to do: the day's runs end here, a later one unmarked (the line
+            // did what there was). 417: a `buy` found full is counted, each run.
+            // `set pads`: one run points every idle pad there is, so a later run that finds
+            // none left has nothing to do either, short of its count or not.
+            let spent = any_ran && outcome == LineOutcome::Failed && matches!(&op, Op::Act { verb: Verb::SetPads, .. });
+            let ends = (outcome == LineOutcome::Done && !buy) || spent;
+            if ends && day.runs > 0 {
+                break;
+            }
+            let kind = mark(g, outcome);
+            day.runs += 1;
+            match kind {
+                ResultKind::Failed => day.failed += 1,
+                ResultKind::Skipped => day.skipped += 1,
+                ResultKind::Success | ResultKind::Partial => {
+                    day.ok += 1;
+                    // 417: a `buy` at its cap (done, nothing bought).
+                    if buy && outcome == LineOutcome::Done {
+                        day.full += 1;
+                    }
+                }
+            }
+            any_ran |= outcome == LineOutcome::Ran;
+            any_failed |= outcome == LineOutcome::Failed;
+            any_skipped |= outcome == LineOutcome::Skipped;
+            last = outcome;
+            if ends {
+                break;
+            }
+        }
+        day.per_day = day.runs;
+        // The day's outcome for the gutter: it ran if any run did, else as its last run went.
+        let shown = if any_ran { LineOutcome::Ran } else { last };
+        g.run.today.lines.entry(i as u32).or_default().insert(line as u32, shown);
+        // 374: for an `until done` pass the line is not done with any run failed or skipped;
+        // an `up to N` line by what is owned after the day's runs.
+        let passed = if any_failed {
+            LineOutcome::Failed
+        } else if any_skipped {
+            LineOutcome::Skipped
+        } else if any_ran {
+            LineOutcome::Ran
+        } else {
+            last
+        };
+        note_pass(g, i, line, &op, passed);
+        let count = match &op {
+            Op::Command { count, .. } => *count,
+            _ => 1,
+        };
         let p = &mut g.run.programs[i];
-        p.step = 0;
-        p.entry = to as u32;
-        // (413) Back at the top (a loop going round lands below its block line, never at
-        // 0): the pass is over. A wait on an empty `while` at the top marks it again, a
-        // no-op with no other line run.
-        p.results.stale |= to == 0;
+        // (413) The line's result this pass: a repeated command line's over all its days.
+        let mut runs = match p.results.get(line) {
+            Some(was) if count > 1 && p.step > 0 && was.locked.is_none() => was.runs,
+            _ => Runs::default(),
+        };
+        runs.runs += day.runs;
+        runs.ok += day.ok;
+        runs.failed += day.failed;
+        runs.skipped += day.skipped;
+        runs.full += day.full;
+        runs.per_day = day.per_day;
+        let short_of = g.run.today.shorts.get(&short).cloned();
+        p.results.set(line, LineResult { kind: runs.kind(), outcome: shown, short: short_of, locked: None, runs });
+        if count > 1 {
+            // A pass's first day starts its record afresh.
+            let rep = p.repeats.entry(line as u32).or_default();
+            if p.step == 0 {
+                *rep = Repeat::default();
+            }
+            let bit = if rep.done < u8::BITS { 1 << rep.done } else { 0 };
+            if day.did() == 0 && day.failed > 0 {
+                rep.failed += 1;
+                rep.first_fails |= bit;
+            } else if day.did() == 0 {
+                // Every run skipped at its cap (417: a `buy`'s done, drawn with the cap's skips).
+                if day.full == day.runs {
+                    rep.full += 1;
+                }
+                rep.skipped += 1;
+                rep.first_skips |= bit;
+            } else if day.did() < day.runs {
+                rep.partial += 1;
+                rep.first_partials |= bit;
+            }
+            rep.done += 1;
+        }
+        p.step += 1;
+        // 374: in an `until done` body a failed run moves on to the next line (the
+        // pass is already not done), so cheaper lines still go ahead.
+        let moves_on = any_failed && loops_around(p, line).iter().any(|&u| matches!(p.entries[u].op, Op::UntilDone {}));
+        // A repeated command line stays lit for `count` days. 311: a `while` around it is
+        // checked after each day; false, the pass ends there and the pointer leaves the body.
+        let through = p.step >= count || moves_on;
+        let to = land(r, g, i, line, if through { next } else { line }, true);
+        if through || to != line {
+            let p = &mut g.run.programs[i];
+            p.step = 0;
+            p.entry = to as u32;
+            // (413) Back at the top (a loop going round lands below its block line, never at
+            // 0): the pass is over.
+            p.results.stale |= to == 0;
+        }
         return;
     }
 }
@@ -1246,9 +1332,9 @@ fn set_line(r: &Rules, g: &mut GameState, var: &str, value: &SetValue) -> LineOu
     LineOutcome::Ran
 }
 
-/// Each program in order; each of its processors takes one step of it from
-/// the shared pointer ([`step`]). The first day `logic_unlock_processors`
-/// processors work latches the career's [`LOGIC_FLAG`].
+/// Each program in order takes one step of its day ([`step`]): its pointer moves at most
+/// one costed line, which runs once per processor running on the program (430). The first
+/// day `logic_unlock_processors` processors work latches the career's [`LOGIC_FLAG`].
 pub fn run(r: &Rules, g: &mut GameState) {
     if !logic_unlocked(g) && processors(g) >= r.p.programs.logic_unlock_processors {
         g.career.flags.insert(LOGIC_FLAG.to_string());
@@ -1257,12 +1343,11 @@ pub fn run(r: &Rules, g: &mut GameState) {
     let running = running(g);
     for i in 0..g.run.programs.len() {
         let src = format!("program:{i}");
-        // A line (`assign processors`, a paused Data Center) may cut this
-        // program's processors mid-pass: it stops at the new count.
-        let mut done = 0;
-        while done < running[i].min(g.run.programs[i].processors) && !g.run.programs[i].entries.is_empty() {
-            step(r, g, i, &src);
-            done += 1;
+        // An earlier program's line (`run data_center 0`) may have cut this one's
+        // processors today: it runs at the new count.
+        let k = running[i].min(g.run.programs[i].processors);
+        if k > 0 && !g.run.programs[i].entries.is_empty() {
+            step(r, g, i, &src, k);
         }
     }
 }

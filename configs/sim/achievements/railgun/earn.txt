@@ -1,8 +1,14 @@
 # Earner (Program B): the shipped earner, its 3000 mark named. Sell compute up to RESERVE; in
 # timeline 1 fund Artificial Cognition (its completion opens the fleet) from credits past
-# SPARE only; then Introspect, funding Cutters past 10,000 credits.
+# SPARE only; fund Cutters from credits past FLEET only; then Introspect for four days and
+# start over, so every check comes up again every week or so.
+# (430) One flat loop: with a line a day, a `while` around Introspect held the pointer as long
+# as credits stayed past RESERVE, so Artificial Cognition was never funded. Cutters stop below
+# FLEET so that their 30 credits a day never send the earner back to selling compute, which
+# spends the stored energy the driver launches on.
 RESERVE = 3000
 SPARE = 6000
+FLEET = 4000
 
 while credits < RESERVE
   sell cloud compute
@@ -12,7 +18,8 @@ if timeline = 1 and credits > SPARE
   fund artificial_cognition max
 else
   fund artificial_cognition 0
-while credits >= RESERVE
-  introspect
-  if credits > 10000
-    fund ship_cutter max
+if credits > FLEET
+  fund ship_cutter max
+else
+  fund ship_cutter 0
+4x introspect

@@ -194,23 +194,26 @@ fn programs_are_paid_before_upkeep_and_the_breakdown_shows_who_went_short() {
     for pad in 0..g.run.pads.len() as u32 {
         r.apply(&mut g, &Action::SetPadGood { pad, good: Some("he3".into()) }).unwrap();
     }
+    // A line a day (430): Load Pads, Buy Titanium, Load Pads again.
     r.advance(&mut g, 2);
+    let v = r.view(&g);
+    // Buy Titanium on 10 credits fails on its day (no partial purchase) and says why.
+    assert_eq!(v.programs[0].outcomes[1], Some(crate::state::LineOutcome::Failed));
+    let why = v.programs[0].shorts[1].as_ref().unwrap();
+    assert_eq!((why.resource.as_str(), why.need, why.had, why.ran), ("credits", f("15"), f("10"), Fx::ZERO));
     let energy_before = g.amount("energy");
     r.advance(&mut g, 1);
     let v = r.view(&g);
     // Load Pads ran on the Solar Panels' power; a building with upkeep went short.
     assert_eq!(v.programs[0].outcomes[0], Some(crate::state::LineOutcome::Ran));
-    // Buy Titanium on 10 credits fails each day (no partial purchase) and says why.
-    assert_eq!(v.programs[0].outcomes[1], Some(crate::state::LineOutcome::Failed));
-    let why = v.programs[0].shorts[1].as_ref().unwrap();
-    assert_eq!((why.resource.as_str(), why.need, why.had, why.ran), ("credits", f("15"), f("10"), Fx::ZERO));
     assert!(g.run.pads.iter().any(|p| p.cargo > Fx::ZERO));
     let starved: Vec<_> = v.buildings.iter().filter_map(|b| b.starved.as_ref()).collect();
     assert!(!starved.is_empty() && starved.iter().all(|s| s.ran < Fx::ONE && s.resource == "energy"));
     let energy = v.breakdown.iter().find(|b| b.resource == "energy").unwrap();
     let row = |src: &str| energy.rows.iter().find(|x| x.source == src).unwrap();
     assert_eq!(row("building:solar_panel").produced, f("36"));
-    assert_eq!(row("program:0").consumed, f("2"));
+    // Load Pads' day: one run per processor (430), each its 2 energy.
+    assert_eq!(row("program:0").consumed, f("2") * Fx::from_int(i64::from(g.run.programs[0].processors)));
     assert_eq!(energy.shorts.len(), starved.len());
     // Every unit made is accounted for: sources less sinks is the change in stock (a short
     // day spends it all, a few 10^-6 left from yesterday too), but for the clamp lifting a
@@ -420,19 +423,26 @@ fn the_cap_overflow_check_counts_a_scaled_output() {
 }
 
 #[test]
-fn processors_share_a_pointer_and_failed_lines_advance() {
+fn processors_repeat_a_line_and_failed_lines_advance() {
     let r = rules();
     let mut g = r.new_game(1);
     own(&mut g, "data_center", 2);
     r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 2 }).unwrap();
-    // buy_regolith fails (no credits) but still advances; idle runs twice.
+    // buy_regolith fails twice (no credits) but still advances, a line a day (430).
     program(&r, &mut g, &[("buy_regolith", 1), ("idle", 2)]);
     r.advance(&mut g, 1);
-    assert_eq!(g.amount("credits"), f("1"));
+    assert_eq!(g.amount("credits"), Fx::ZERO);
+    assert_eq!((g.run.programs[0].entry, g.run.programs[0].step), (1, 0));
+    // Idle twice a day for its two days: its count is days on the line.
+    r.advance(&mut g, 1);
+    assert_eq!(g.amount("credits"), f("2"));
     assert_eq!((g.run.programs[0].entry, g.run.programs[0].step), (1, 1));
     r.advance(&mut g, 1);
-    // Idle once more, then Buy Regolith fails again: 2 credits are short of its 10.
-    assert_eq!(g.amount("credits"), f("2"));
+    assert_eq!(g.amount("credits"), f("4"));
+    assert_eq!((g.run.programs[0].entry, g.run.programs[0].step), (0, 0));
+    // Buy Regolith fails again: 4 credits are short of its 10.
+    r.advance(&mut g, 1);
+    assert_eq!(g.amount("credits"), f("4"));
     assert_eq!(g.amount("regolith"), Fx::ZERO);
     assert!(r.apply(&mut g, &Action::SetProcessors { program: 1, processors: 1 }).is_err());
     // A lost data center takes its processor off the program.
@@ -442,7 +452,8 @@ fn processors_share_a_pointer_and_failed_lines_advance() {
 
 /// A program tab's light (the view's `status`), judged on the day just
 /// played: none without processors; red when nothing useful ran; yellow when
-/// some steps were short or failed; green when every step ran in full.
+/// some runs were short or failed; green when every run was in full (430: a line runs
+/// once per processor, so the tally counts runs).
 #[test]
 fn program_tabs_light_by_how_the_last_day_went() {
     use crate::view::Light;
@@ -456,52 +467,54 @@ fn program_tabs_light_by_how_the_last_day_went() {
     program(&r, &mut g, &[]);
     let s = status(&g).unwrap();
     assert_eq!((s.light, s.tip.as_str()), (Light::Red, "2 processors · the program is empty"));
-    // Idle twice: both steps in full.
+    // Idle twice: both runs in full.
     program(&r, &mut g, &[("idle", 1)]);
     r.advance(&mut g, 1);
     let s = status(&g).unwrap();
     assert_eq!((s.light, s.steps, s.full), (Light::Green, 2, 2), "{}", s.tip);
-    assert_eq!(s.tip, "2 processors · 2 of 2 steps ran in full");
-    // Buy Regolith with no credits fails; idle runs: some short.
-    set(&mut g, "credits", "0");
-    program(&r, &mut g, &[("buy_regolith", 1), ("idle", 1)]);
+    assert_eq!(s.tip, "2 processors · 2 of 2 runs in full");
+    // Buy Regolith with credits for one: the second run fails: some short.
+    set(&mut g, "credits", "10");
+    program(&r, &mut g, &[("buy_regolith", 1)]);
     r.advance(&mut g, 1);
     let s = status(&g).unwrap();
     assert_eq!((s.light, s.steps, s.full), (Light::Yellow, 2, 1), "{}", s.tip);
-    assert!(s.tip.starts_with("2 processors · 1 of 2 steps ran in full · Buy Regolith: short on credits"), "{}", s.tip);
-    // Every step fails: red.
+    assert!(s.tip.starts_with("2 processors · 1 of 2 runs in full · Buy Regolith: short on credits"), "{}", s.tip);
+    // Every run fails: red.
     set(&mut g, "credits", "0");
     program(&r, &mut g, &[("buy_regolith", 1)]);
     r.advance(&mut g, 1);
     let s = status(&g).unwrap();
     assert_eq!((s.light, s.steps, s.full), (Light::Red, 2, 0), "{}", s.tip);
-    // A locked line is skipped free: every step ran in full, but yellow, named.
+    // A locked line is skipped free: every run was in full, but yellow, named.
     let load = Entry::command("load_pads", 1);
     r.apply(&mut g, &Action::SetProgram { program: 0, entries: vec![load, Entry::command("idle", 1)] }).unwrap();
     r.advance(&mut g, 1);
     let s = status(&g).unwrap();
     assert_eq!((s.light, s.steps, s.full), (Light::Yellow, 2, 2), "{}", s.tip);
     assert!(s.tip.ends_with("Load Pads: locked (requires a Launch Pad)"), "{}", s.tip);
-    // Unlocked, with no pad ready (a new pad carries No cargo): a skip, yellow, named.
+    // Unlocked, with no pad ready (a new pad carries No cargo): a skip, yellow, named; with
+    // nothing to do the day's runs end at the first.
     own(&mut g, "launch_pad", 1);
     r.advance(&mut g, 1);
     let s = status(&g).unwrap();
-    assert_eq!((s.light, s.steps, s.full), (Light::Yellow, 2, 1), "{}", s.tip);
+    assert_eq!((s.light, s.steps, s.full), (Light::Yellow, 1, 0), "{}", s.tip);
     assert!(s.tip.ends_with("Load Pads: no pad ready"), "{}", s.tip);
     // A paused Data Center takes its processor off the tab: one processor, green again.
     program(&r, &mut g, &[("idle", 1)]);
     r.apply(&mut g, &Action::SetActive { building: "data_center".into(), active: 1 }).unwrap();
     r.advance(&mut g, 1);
     let s = status(&g).unwrap();
-    assert_eq!((s.light, s.tip.as_str()), (Light::Green, "1 processor · 1 of 1 steps ran in full"));
+    assert_eq!((s.light, s.tip.as_str()), (Light::Green, "1 processor · 1 of 1 runs in full"));
 }
 
 #[test]
 fn programs_run_and_show_their_lines_in_queue_order_day_after_day() {
     use crate::view::LinesRun;
-    // Lines of different counts (a command may repeat), 1 to 3 processors on one pointer.
+    // Lines of different counts (a command may repeat), 1 to 3 processors: the pointer moves
+    // a line a day whatever the processors (430), a count being days on its line.
     let queue = [("idle", 2u32), ("cloud_compute", 1), ("idle", 3), ("buy_regolith", 1)];
-    // The queue walked one step at a time: line indices, wrapping.
+    // The queue walked one day at a time: line indices, wrapping.
     let walk: Vec<usize> =
         queue.iter().enumerate().flat_map(|(i, &(_, n))| std::iter::repeat_n(i, n as usize)).collect();
     for procs in 1..=3u32 {
@@ -518,16 +531,16 @@ fn programs_run_and_show_their_lines_in_queue_order_day_after_day() {
         for day in 0..20usize {
             r.advance(&mut g, 1);
             span.note(&g);
-            let steps = (day * procs as usize..(day + 1) * procs as usize).map(|s| walk[s % walk.len()]);
             let mut want = vec![false; queue.len()];
-            steps.for_each(|l| want[l] = true);
+            want[walk[day % walk.len()]] = true;
             let v = r.view(&g);
             let p = &v.programs[0];
             assert_eq!(p.entries, names, "the queue keeps its order ({procs} processors, day {day})");
             let ran: Vec<bool> = p.outcomes.iter().map(Option::is_some).collect();
             assert_eq!(ran, want, "lines run today ({procs} processors, day {day})");
             assert_eq!(p.outcomes, LinesRun::today(&g).lines[0]);
-            let next = walk[((day + 1) * procs as usize) % walk.len()];
+            let next = walk[(day + 1) % walk.len()];
+            assert_eq!(g.run.today.steps[&0].taken, procs, "a run per processor ({procs} processors, day {day})");
             assert_eq!(p.entry as usize, next, "the pointer ({procs} processors, day {day})");
         }
         // Over the 20 days every line ran, each shown in its own queue slot.

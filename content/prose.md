@@ -2969,9 +2969,9 @@ Spend science on blueprints and methods; research resets each run.
 
 You have nothing to research yet.
 
-### `panels:commands.intro.text` 2743cd45
+### `panels:commands.intro.text` bd7817d2
 
-Add steps to Program {program}; each processor runs one step a day.
+Add steps to Program {program}. A program runs one step a day, once for each processor on it.
 
 ### `panels:commands.logic_hint.text` bcb0ff52
 
@@ -2985,9 +2985,9 @@ Use Programs to add Buy Land, verb lines and other instructions.
 
 This step buys one of the chosen building each time it runs.
 
-### `panels:programs.empty.text` 2c929444
+### `panels:programs.empty.text` 7ebc3dd4
 
-This program is empty. Add commands from the Commands panel; each processor runs one step a day.
+This program is empty. Add commands from the Commands panel. A program runs one step a day, once for each processor on it.
 
 ### `panels:programs.lines_span.text` 2bdb0d50
 
@@ -3221,9 +3221,9 @@ No events have happened this run yet.
 
 Your buildings and most of your commands run on energy. Batteries let you store more of it.
 
-### `panels:resource_help.processors.text` 4bfbfbbc
+### `panels:resource_help.processors.text` b77316df
 
-Each processor runs one step of a program every day.
+A program runs one line a day, and runs it once for each processor on the program. More processors repeat a line; they never make a program read faster.
 
 ### `panels:resource_help.credits.text` 6e0a23e9
 
@@ -3289,9 +3289,9 @@ Write, save and reuse longer programs.
 
 This line runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once N are owned, a fund line once its project is complete (never, for a ship you can build again), a buy line once it runs or its resource is full, any other line once it runs. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix.
 
-### `panels:programs.break_help.text` 76cfb4b6
+### `panels:programs.break_help.text` 69432cb0
 
-A break pauses the game at the end of any day a program passes this line, and opens Programs on it. It costs no step, so the program runs as it would without it; resume and it carries on past. A break can also go in the braces of a load line.
+A break pauses the game at the end of any day a program passes this line, and opens Programs on it. It takes no day, so the program runs as it would without it; resume and it carries on past. A break can also go in the braces of a load line.
 
 ### `panels:programs.focus_help.text` ceeb9f82
 
@@ -3357,9 +3357,9 @@ This line sets how much Insight you share with ATLAS each day, as the slider on 
 
 This line loads one of your saved programs into a program tab, as the Library's Load button does: load "Mining" into B. The line never replaces a tab's unsaved edits, and it is done while the tab already holds that program.
 
-### `panels:programs.assign_processors_help.text` b5048fc8
+### `panels:programs.assign_processors_help.text` ec3c8459
 
-This line sets how many processors a program tab has, as the − and + buttons on that tab do: assign processors B 2. Write all to give the tab every processor no other program uses. The line never takes a processor from another program.
+This line sets how many processors a program tab has, as the − and + buttons on that tab do: assign processors B 2. Write all to give the tab every processor no other program uses. The line never takes a processor from another program. A tab runs its line of the day once for each processor it has.
 
 ### `panels:programs.set_speed_help.text` f34d11b2
 

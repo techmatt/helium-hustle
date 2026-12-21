@@ -16,6 +16,9 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   economy change (launch pay, command credits, speculators) runs `cargo test-all -p hh-sim`
   with its first candidate, before tuning on it: the tier, autopilot, live and hands-off tests
   play Act 1's one long run and show tutorial fallout first (310 gated two levers to Act 2).
+  A change to how programs run reworks the generalist before any hands-free read: it plays
+  every career up to the hand-over, so a set read behind a stalled generalist says nothing
+  about the set (430).
 - **What moves which constant:** the content hash moves with any byte of a `content/*.json`
   file or `configs/battle.json` (the game plays their rows; `prose*.md` and `panels.json`, the
   panels' intros and help lines, are not hashed: a text edit there moves no constant), the
@@ -39,8 +42,8 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   patch (a search: `experiments/results/113_handsoff_loadout_research/`): `hh-sim trace --agents handsoff --at T` shows the wall; report it.
   The tier-order test (`agents::tiers::casual_trails_medium_trails_skilled`: one seed, three
   retirements) is a check, not a pin: `set_pins.py` does not move it, and a small economy
-  change can flip it (428's Depot stores did, so its order assert is off, `TIER_ORDER_CHECKED`,
-  until 430 turns it back on). `hh-sim trace --player medium --seed 1
+  change can flip it (428's Depot stores did; `TIER_ORDER_CHECKED`, true now, set false turns
+  its order assert off while the players' fix waits). `hh-sim trace --player medium --seed 1
   --retirements 3 --max-ticks 8000` shows each run's projects; report it.
 - **The sim players need nothing regenerated** (Matt, 2026-12-03; 221): casual, medium and
   skilled are the generalist, plain heuristics with no stored strategy. The full lane

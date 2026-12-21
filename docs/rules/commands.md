@@ -1,8 +1,8 @@
 # Commands and overclocks (module `programs`, variant `arc1`)
 
 What one execution of a command does, and overclocks. Commands run only as program lines
-([programs.md](programs.md): a step each, in the programs step of [the
-day](day.md)); expired overclocks drop
+([programs.md](programs.md), *Running*: once per processor running on the line that day, in
+the programs step of [the day](day.md)); expired overclocks drop
 earlier that day, before the building pass.
 The module's params, `overclock_base_cap` among them, are in [programs.md](programs.md#params).
 
@@ -23,8 +23,8 @@ The module's params, `overclock_base_cap` among them, are in [programs.md](progr
    lives on commands; `career::act1`).
 3. **Full cost or nothing** (no partial purchases): unless every cost is held in full, it
    fails: nothing paid, nothing made, no boredom; the line notes the scarcest input
-   (programs.md). A repeat count is per execution, so `3x buy titanium` on 45 credits buys
-   two and fails the third.
+   (programs-results.md). Each processor's run is its own execution, so `buy titanium` on three
+   processors with 30 credits buys two and fails the third (partial).
 4. **Output-cap skip:** if any capped product would pass its cap (economy.md) with this
    execution's output, held + output > cap as the line runs (upkeep due later that day
    doesn't count), it is skipped: nothing paid, nothing made, no boredom. A run that lands
@@ -84,7 +84,7 @@ command's id.
 
 **Pad commands (393): Load Pads and Launch Pads.** A program line may name one traded good
 after the command (`load pads helium-3`; JSON `{"command": "load_pads", "target": "he3"}`):
-it works on that good's pads alone, and runs the same row. Their lines are done, the step
+it works on that good's pads alone, and runs the same row. Their lines are done, the day
 only, with no pad to work on ([programs-verbs.md](programs-verbs.md), *Pad lines*). A row's
 `aliases` are earlier names a line still reads it by ("Load Launch Pads", "Launch Full
 Pads"), never written or listed.

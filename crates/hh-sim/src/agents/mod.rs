@@ -850,9 +850,9 @@ mod tiers {
         play(&g).unwrap()
     }
 
-    /// Whether `casual_trails_medium_trails_skilled` asserts the tiers' order: off since 429,
-    /// for 430 to turn back on (the test's doc says why).
-    const TIER_ORDER_CHECKED: bool = false;
+    /// Whether `casual_trails_medium_trails_skilled` asserts the tiers' order: off in 429, on
+    /// again since 430 (the test's doc says why).
+    const TIER_ORDER_CHECKED: bool = true;
 
     /// How far a career got: projects done, then its best rank on the axis it funds. (417,
     /// Matt: no Act 1 length tie-break; the order allows ties.)
@@ -863,14 +863,19 @@ mod tiers {
     /// The tiers keep their order (200; the generalist handicapped by looks since 221): over a
     /// career casual gets no farther than medium, medium no farther than skilled (200, Matt's
     /// call). 417 (Matt, Dec 20): ties allowed, since at the Blueprint Archive's 1,000 science
-    /// no tier finishes it in these careers; strict order again once the generalist learns to
-    /// save science for it;
+    /// no tier finished it in these careers then; strict order again once the generalist
+    /// learns to save science for it (430: two tiers finish it now and tie, below; whether
+    /// the order turns strict is put to Matt, conductor question 430_processors_repeat__1);
     /// casual still buys research in run 1 (its bar since the plain author went, Matt's
     /// call: the old "past the Blueprints" went with casual's plan).
     ///
-    /// 429 (Matt, Dec 20): the order check is off ([`TIER_ORDER_CHECKED`]). It has been red since
-    /// 428's Storage Depot stores: on this seed medium finishes two projects and skilled one.
-    /// The fix is the sim players', which 429 does not touch; 430 turns the check back on.
+    /// 429 (Matt, Dec 20) switched the order check off ([`TIER_ORDER_CHECKED`]): since 428's
+    /// Storage Depot stores, on this seed medium finished two projects and skilled one. 430
+    /// turned it back on with the generalist's play fixed, no content number moved: skilled's
+    /// Act 2 runs idled at 1 credit a day for ~600 days (the boredom price read a run's first
+    /// days' 0.1 growth as the rate a point would cost at its end), and medium's run 3 stalled
+    /// on a Research Lab whose Fabricator had no titanium; both now finish the Blueprint
+    /// Archive in run 3, a tie this check still passes.
     #[test]
     fn casual_trails_medium_trails_skilled() {
         // Side by side (286): three independent careers, the test's time is its longest.

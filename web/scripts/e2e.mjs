@@ -623,7 +623,7 @@ async function programLogic(grant) {
   check(verbShape === 'if act> if act>', `verb lines as written: ${verbShape}`);
   const verbText = await evaluate(`[...document.querySelectorAll('.lines li')].map((l) => l.dataset.tip.split(':')[0]).join(' | ')`);
   check(/If Credits > -1/.test(verbText) && /Run Smelter 0/.test(verbText) && /If Free processors > -1/.test(verbText) && /Run Smelter all/.test(verbText), `verb lines read as text: ${verbText}`);
-  // One processor: a day runs `run Smelter 0`, a day `run Smelter all` (each a step).
+  // One processor: a day runs `run Smelter 0`, a day `run Smelter all` (one line a day).
   const ran = (i) => `/out-(ran|done)/.test(document.querySelector(${q(line(i))})?.className ?? '')`;
   await speed(3);
   await waitFor(ran(1), 'the run 0 line to run', 8000);
@@ -765,7 +765,10 @@ async function textEditor() {
   const applied = await area();
   // Days run: the gutter lights by each line's outcome, and an if counts its days true.
   await speed(10);
-  await waitFor(`(() => { const s = [...document.querySelectorAll('.te-gutter [data-line-status]')].map((d) => d.dataset.lineStatus); return s.includes('green') && s.includes('gray'); })()`, 'green and gray lines', 10000);
+  // (430) One costed line a day: a day lights the line that ran, or a false `if` and its
+  // body, seldom both, so green and gray are collected over the days' redraws.
+  await evaluate('window.__lit = new Set()');
+  await waitFor(`(() => { for (const d of document.querySelectorAll('.te-gutter [data-line-status]')) window.__lit.add(d.dataset.lineStatus); return window.__lit.has('green') && window.__lit.has('gray'); })()`, 'green and gray lines over the days', 10000);
   await sleep(1500);
   await speed(0);
   const g1 = await gutter();
@@ -913,18 +916,22 @@ async function programElse() {
   check(back === typed.replace('ELSE', 'else') && applied.trimEnd() === typed, `and back: the text reads the same (${JSON.stringify(back)})`);
   await click('.nav-tile[data-nav="programs"]');
   await sleep(100);
-  // At 1x: each day's outcomes, once a whole pass ran (the processors cover it from day 1).
+  // At 1x: each day's outcomes. (430) One costed line a day, so a pass is four days (each
+  // `if`'s check, then its branch's line): a day lights one costed line at most, and the
+  // days of a pass together show the branch each `if` picks.
   const wantOut = 'out-true out-ran - out-jumped out-false out-jumped - out-ran';
   await speed(1);
   const seen = [];
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; k < 8; k++) {
     const d = await day();
     for (let t = 0; t < 50 && (await day()) === d; t++) await sleep(100);
     seen.push((await rows()).map((r) => r.out ?? '-').join(' '));
   }
   await speed(0);
   await shot('program-else');
-  check(seen.slice(1).every((s) => s === wantOut), `at 1x each pass runs the branch its if picks: ${seen.join(' | ')}`);
+  const costed = (s) => s.split(' ').filter((x) => x === 'out-true' || x === 'out-false' || x === 'out-ran').length;
+  const merged = wantOut.split(' ').map((_, i) => [...new Set(seen.map((s) => s.split(' ')[i]).filter((x) => x !== '-'))].join('/') || '-');
+  check(merged.join(' ') === wantOut && seen.every((s) => costed(s) <= 1), `at 1x each pass runs the branch its if picks, a costed line a day: ${seen.join(' | ')}`);
 }
 
 /** Section 9 (before 5): the text editor's All instructions panel. On a new game (a fresh
@@ -1033,11 +1040,15 @@ async function instructionPanel() {
   const rows = () => evaluate(`[...document.querySelectorAll('.lines li')].map((l) => ({ op: l.dataset.op ?? 'command', indented: l.classList.contains('indented'), out: [...l.classList].find((c) => c.startsWith('out-')) ?? null }))`);
   const shape = (await rows()).map((r) => `${r.indented ? '>' : ''}${r.op}`).join(' ');
   check(shape === 'if >command >command', `the block view shows the same lines: ${shape}`);
+  // (430) The `if` is lit only on the day it is checked: watch a few days for it.
   await speed(1);
-  const d = await day();
-  for (let t = 0; t < 50 && (await day()) <= d + 1; t++) await sleep(100);
+  let ran = [];
+  for (let t = 0; t < 80; t++) {
+    ran = (await rows()).map((r) => r.out ?? '-');
+    if (ran[0] === 'out-true' || ran[0] === 'out-false') break;
+    await sleep(100);
+  }
   await speed(0);
-  const ran = (await rows()).map((r) => r.out ?? '-');
   check(ran[0] === 'out-true' || ran[0] === 'out-false', `at 1x the if runs: ${ran.join(' ')}`);
 }
 
@@ -1338,7 +1349,7 @@ async function programsBlocks() {
   await click('[data-testid="mode-blocks"]');
   await waitFor(`!!document.querySelector('[data-testid="block-editor"]')`, 'the Blocks mode', 3000);
   check((await evaluate(`localStorage.getItem('hh-programs-mode')`)) === 'blocks', 'the view remembers the mode');
-  // At 1x with one processor on it, the 4x line's dots fill a run a day (more would run it whole in a day).
+  // At 1x with one processor on it, the 4x line's dots fill a day at a time (430: a dot is a day, whatever the processors).
   await click('.nav-tile[data-nav="programs"]');
   while (await enabled('[data-testid="proc-minus"]')) await click('[data-testid="proc-minus"]');
   await click('[data-testid="proc-plus"]');
@@ -1356,7 +1367,7 @@ async function programsBlocks() {
   const dots = await evaluate(`document.querySelectorAll('[data-testid="block-lines"] > li:last-child .rep-dot').length`);
   check(dots === 4 && ['1/4', '2/4', '3/4', '4/4'].every((x) => seen.includes(x)), `at 1x the 4x line's 4 dots fill: ${seen.join(' → ')}`);
   await shot('programs-dots');
-  // Above 8 runs: a short bar, "done/total, N failed" on hover.
+  // Above 8 days: a short bar, "done/total days, N failed" on hover.
   await evaluate(`(() => {
     const el = document.querySelector('[data-testid="block-lines"] > li:last-child [data-testid="repeat-count"]');
     el.value = '12';
@@ -1368,7 +1379,7 @@ async function programsBlocks() {
   await waitFor(`/^[1-9]\\d*\\/12$/.test(${bar}?.dataset.repeat ?? '')`, 'a run of the 12x line', 8000);
   await speed(0);
   const barTitle = await evaluate(`${bar}.dataset.tip`);
-  check(/^\d+\/12(, \d+ failed)?$/.test(barTitle) && !(await exists('[data-testid="block-lines"] > li:last-child .rep-dot')), `a 12x line shows a bar, not dots: "${barTitle}"`);
+  check(/^\d+\/12 days(, \d+ failed)?$/.test(barTitle) && !(await exists('[data-testid="block-lines"] > li:last-child .rep-dot')), `a 12x line shows a bar, not dots: "${barTitle}"`);
   await click('.nav-tile[data-nav="programs"]');
 }
 

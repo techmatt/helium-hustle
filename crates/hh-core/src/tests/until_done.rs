@@ -1,5 +1,5 @@
-//! `until done:` blocks (374; docs/rules/programs-blocks.md, *Until done*). One processor takes one
-//! step a day, so each `advance` below is one step.
+//! `until done:` blocks (374; docs/rules/programs-blocks.md, *Until done*). A program moves one
+//! line a day (430), so each `advance` below is one line.
 
 use super::support::own;
 use super::{f, logic_open, outcomes, rules, set};

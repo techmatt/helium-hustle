@@ -1,8 +1,9 @@
 // The run gutter both Programs modes share: one status dot per line (ran, skipped by its
 // `if`, failed, not run, locked, unparsed), and on a repeated command line one small dot
-// per run of its pass (green done, red failed, gray skipped at its cap, hollow pending,
-// filling left to right) up
-// to 8 runs, a short bar with "done/total, N failed" past that. The Text mode draws it
+// per day of its pass (430: its count is days on the line, each day a run per processor;
+// green done, red failed, gray skipped at its cap, amber a day only some of whose runs went
+// through, hollow pending, filling left to right) up
+// to 8 days, a short bar with "done/total, N failed" past that. The Text mode draws it
 // beside its text lines (TextEditor.tsx), the Blocks mode first in each row
 // (ProgramLines.tsx). Everything here is the view's.
 
@@ -23,13 +24,13 @@ export interface LineStatus {
   title: string;
   /** An `if` line's days true of the last few. */
   fired: { fired: number; of: number } | null;
-  /** A repeated command line's pass: its runs as dots or a bar. */
+  /** A repeated command line's pass: its days as dots or a bar. */
   repeat: RepeatState | null;
 }
 
 /** A line done on the last day: nothing left to do (its goal held, no pad ready, or 417 a
- * `buy` with its resource full), so it spent its step only. */
-export const DONE_TITLE = 'Done on the last day: nothing to do, so it spent its step only';
+ * `buy` with its resource full), so it took the day and did nothing else. */
+export const DONE_TITLE = 'Done on the last day: nothing to do, so it only took the day';
 
 /** A repeated line's pass as the gutter draws it. */
 interface RepeatState {
@@ -37,11 +38,14 @@ interface RepeatState {
   of: number;
   done: number;
   failed: number;
-  /** Bit k: run k (of the first 8) failed. */
+  /** Bit k: day k (of the first 8) failed. */
   bits: number;
-  /** Runs skipped at their cap, and bit k: run k (of the first 8) skipped (gray). */
+  /** Days skipped at their cap, and bit k: day k (of the first 8) skipped (gray). */
   skipped: number;
   skips: number;
+  /** (430) Days only some of whose runs went through, and bit k: day k was one (amber). */
+  partial: number;
+  partials: number;
 }
 
 const DOT_OF: Record<LineOutcome, Dot> = {
@@ -56,7 +60,7 @@ const DOT_OF: Record<LineOutcome, Dot> = {
 };
 
 /** A false `if` or `while` line's gutter title. */
-const FALSE_TITLE = "False on the last day: it took its step; its block's lines were skipped";
+const FALSE_TITLE = "False on the last day: its check took the day; its block's lines were skipped";
 
 /** An `else` line's gutter title: it never runs, like a note. */
 export const ELSE_TITLE = 'Else: free; its if decides which body runs';
@@ -82,8 +86,8 @@ export const DOT_TITLE: Record<Dot, string> = {
 function repeatOf(p: ProgramView, j: number, of: number): RepeatState {
   const rep: Repeat | null = p.repeats?.[j] ?? null;
   const atStart = p.running > 0 && p.entry === j && p.step === 0;
-  if (!rep || (atStart && rep.done < of)) return { of, done: 0, failed: 0, bits: 0, skipped: 0, skips: 0 };
-  return { of, done: Math.min(rep.done, of), failed: rep.failed, bits: rep.first_fails, skipped: rep.skipped ?? 0, skips: rep.first_skips ?? 0 };
+  if (!rep || (atStart && rep.done < of)) return { of, done: 0, failed: 0, bits: 0, skipped: 0, skips: 0, partial: 0, partials: 0 };
+  return { of, done: Math.min(rep.done, of), failed: rep.failed, bits: rep.first_fails, skipped: rep.skipped ?? 0, skips: rep.first_skips ?? 0, partial: rep.partial ?? 0, partials: rep.first_partials ?? 0 };
 }
 
 /** Program variable `name`'s current value as a count: whole, at least 0 (unknown: 0). */
@@ -141,15 +145,15 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   const of = e.op !== 'command' ? 0 : e.var ? varCount(v, e.var) : e.count;
   const repeat = e.op === 'command' && of > 1 ? repeatOf(p, j, of) : null;
   // Done (293: a verb whose goal already holds) reads apart from ran in its title; a false
-  // if or while took its step (gray, as the lines it skipped, but not skipped itself).
+  // if or while took the day (gray, as the lines it skipped, but not skipped itself).
   const title = note ?? (outcome === 'done' ? DONE_TITLE : outcome === 'false' ? FALSE_TITLE : DOT_TITLE[dot]);
   return { dot, note, title, fired, repeat };
 }
 
-/** Most runs drawn as dots; past it, a bar. */
+/** Most days drawn as dots; past it, a bar. */
 const MAX_DOTS = 8;
 
-/** One line's gutter: its status dot, or its runs on a repeated line. */
+/** One line's gutter: its status dot, or its days on a repeated line. */
 export function GutterMark({ st, line }: { st: LineStatus | null; line: number }) {
   const r = st?.repeat;
   // A red or amber line shows its status, never its runs.
@@ -157,22 +161,24 @@ export function GutterMark({ st, line }: { st: LineStatus | null; line: number }
     // Not run on the last day (jumped with its `if`, or not reached): the last pass, muted.
     // A gray with a note (skipped at its cap) was reached today: its pass is current.
     const stale = (st.dot === 'gray' && st.note === null) || st.dot === 'none' ? ' rep-stale' : '';
-    const title = `${r.done}/${r.of}${r.failed > 0 ? `, ${r.failed} failed` : ''}${r.skipped > 0 ? `, ${r.skipped} skipped at the cap` : ''}${stale ? ' (an earlier pass)' : ''}`;
+    const title = `${r.done}/${r.of} days${r.failed > 0 ? `, ${r.failed} failed` : ''}${r.partial > 0 ? `, ${r.partial} in part` : ''}${r.skipped > 0 ? `, ${r.skipped} skipped at the cap` : ''}${stale ? ' (an earlier pass)' : ''}`;
     if (r.of <= MAX_DOTS) {
       return (
         <span class={`rep-dots${stale}`} data-line={line} data-line-status={st.dot} data-repeat={`${r.done}/${r.of}`} data-repeat-failed={r.failed} data-repeat-skipped={r.skipped} {...tip(title)}>
           {Array.from({ length: r.of }, (_, k) => (
-            <span key={k} class={`rep-dot ${k >= r.done ? 'rep-pending' : r.bits & (1 << k) ? 'rep-failed' : r.skips & (1 << k) ? 'rep-skipped' : 'rep-done'}`} />
+            <span key={k} class={`rep-dot ${k >= r.done ? 'rep-pending' : r.bits & (1 << k) ? 'rep-failed' : r.skips & (1 << k) ? 'rep-skipped' : r.partials & (1 << k) ? 'rep-partial' : 'rep-done'}`} />
           ))}
         </span>
       );
     }
     const failed = Math.min(r.failed, r.done);
     const skipped = Math.min(r.skipped, r.done - failed);
-    const ok = r.done - failed - skipped;
+    const partial = Math.min(r.partial, r.done - failed - skipped);
+    const ok = r.done - failed - skipped - partial;
     return (
       <span class={`rep-bar${stale}`} data-line={line} data-line-status={st.dot} data-repeat={`${r.done}/${r.of}`} data-repeat-failed={r.failed} data-repeat-skipped={r.skipped} {...tip(title)}>
         <span class="rep-bar-ok" style={{ width: `${(100 * ok) / r.of}%` }} />
+        <span class="rep-bar-partial" style={{ width: `${(100 * partial) / r.of}%` }} />
         <span class="rep-bar-skipped" style={{ width: `${(100 * skipped) / r.of}%` }} />
         <span class="rep-bar-failed" style={{ width: `${(100 * failed) / r.of}%` }} />
       </span>

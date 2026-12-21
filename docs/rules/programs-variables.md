@@ -1,6 +1,6 @@
 # Programs: variables
 
-Split from [programs.md](programs.md) (lines, steps, blocks, actions); 328, Matt's Dec 10
+Split from [programs.md](programs.md) (lines, running, blocks, actions); 328, Matt's Dec 10
 design. The text forms are in [programs-text.md](programs-text.md); the panel is
 [../ui/programs-variables.md](../ui/programs-variables.md); the ruling is
 [../rulings/programs-panels.md](../rulings/programs-panels.md), *Variables*.
@@ -32,16 +32,18 @@ building's, resource's, research's, project's or Earth Tech track's id or name i
   right the clause's `var`, read when the condition is checked; and after its `%`
   (`run day % CYCLE = 0`, the clause's `modulo_var`), whole, rounded down, a value below 1
   reading nothing (the clause is false), as `% 0` does;
-- for a line's own number (`Entry.var`): a command's repeat count, `build`'s and `buy land`'s `up to`, a
+- for a line's own number (`Entry.var`): a command's repeat count (its days), `build`'s and `buy land`'s `up to`, a
   verb's amount (`assign processors`, `run`, `set pads ... up to`, `fund`, `send science`,
   `pay atlas`), but not `all`, or a `SET`'s step (`SET X = X + STEP`).
 
-A line's own number is read when the line runs: whole, rounded down, at least 0 (a `SET`'s
-step as it is). A count or `up to` of 0 is **done** (the step, nothing else). `send
+A line's own number is read once a day, when the line takes the day, for all its runs: whole,
+rounded down, at least 0 (a `SET`'s step as it is). A count or `up to` of 0 is **done** (the
+day, nothing else). `send
 science`'s amount is also rounded down to the funnel's step, at most 100.
 
-**`SET`** (`Op::Set`, JSON `{"op": "set", "variable": ..., "value": ...}`): a processor
-step, as any line. It gives its variable one of these:
+**`SET`** (`Op::Set`, JSON `{"op": "set", "variable": ..., "value": ...}`): costs the day
+and runs once per processor running, as any line (`SET X = X + 1` on three adds 3). It gives its
+variable one of these:
 
 | Form | `value` | The variable becomes |
 |---|---|---|

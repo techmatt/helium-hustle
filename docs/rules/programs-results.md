@@ -1,0 +1,26 @@
+# Program line results
+
+Part of the `programs` module ([programs.md](programs.md): lines, processors, *Running*);
+split from it in 430. All of it is display only: no rule reads it. The results of *This
+pass* are never saved and never in a fingerprint; today's outcomes, the tab's tally and the
+gutter's record (`Program.repeats`) are saved with the state, so a fingerprint holds them.
+
+**Today.** Each line's outcome today (`state::LineOutcome`): it ran if any run
+did, else as its last run went; a false `if`'s or `while`'s body, and a passed `else`'s, are
+`jumped`. The tab's tally of the day (`StepTally`) counts runs: taken, in full, failed (the
+tab's light: `view::programs::status`).
+
+**This pass.** Each line's last result this pass (413; `state::LineResults`, the view's `results`),
+from its runs this pass (`state::Runs`: a repeated line's over all its days): success with
+every run in full, failed with none that did anything and a failure (a locked line passed
+over too), skipped with none and no failure (runs the tab's light counts neither full nor
+failed), partial with some ("partial: built 2 of 3, needed 30 Regolith"; the view's `ran` of
+`count`); none for an `if`, `while` or `until done`. (417) A `buy` with no room for one more
+(its output would pass its cap) is success ("already full"; the view's `at_cap`), one that
+filled up partway partial ("bought 1 of 3, at cap"). A move to the top marks the pass over;
+the next day's step clears the results first (one that wraps while passing free lines goes on
+into the new pass and clears them at once, keeping the locked lines it passed itself; an edit
+wrapping the pointer past the end marks the pass over too). A failed `build` or `buy land` notes what it was short of, as a command does (a
+price past its cap: that storage). A repeated line's gutter record (`Program.repeats`) is by
+day: a day failed when no run did anything and one failed, skipped when every run was
+skipped at its cap, partial when only some runs did.
