@@ -36,18 +36,19 @@ line of the tab like any other.
 which every line was done. The day's line is *not done* when any of its runs fails or is skipped (a
 command short of its energy or past its cap, a `buy` short of credits, an unaffordable build, a
 `pick` on a row not reached), or when it is a `build ... up to N` or `buy land up to N` that ran but still
-leaves less than N owned (388: land owned in all, free plus built on), or a `fund <project>`
+leaves less than N owned (388: land owned in all, free plus built on), a `fund <ideology> up to
+rank K` that ran with the rank still below K (431), or a `fund <project>`
 (not `fund P 0`) whose project is not completed yet, run or not (405; one not open yet is a
 skip);
 anything else is done: a line with no target (a plain `build`, a command, a verb) once it
-runs, an `up to N` once N are owned, a `fund` once its project is completed, an `if` or
+runs, an `up to N` once N are owned, an `up to rank K` once the rank is K, a `fund` once its project is completed, an `if` or
 `while` once decided, and (417, Matt) a `buy <resource>` run with that resource at its cap
 (no room for one more buy: held + output > cap; its outcome `done`, nothing bought: the cap is checked before the costs, so one short of
 credits or energy too; commands.md, *Running a command*). An `Nx` buy that fills up partway is
 done (its result partial, "bought 1 of 3, at cap"); one that buys some and then runs short
 of credits is not (partial, a failure). Any other command past its cap is still skipped, not
 done (none outside `buy` makes a capped output now: credits and science have no cap). The view's `targets_met` marks an `up to` line (`build`, `buy land`,
-`set pads`) whose target is held, or a `fund` line whose project is completed, now by the
+`set pads`, a Fund line's `up to rank`) whose target is held, or a `fund` line whose project is completed, now by the
 same test (`programs::target_met`); Blocks tints it. A not-done line marks
 every `until done` around it (`Program.unfinished`). Lines a false `if` jumps count neither
 way; free lines (a locked one too) check nothing; a verb with nothing to do (no pad ready)

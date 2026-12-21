@@ -25,7 +25,7 @@ is the Abstract Theorems, which slow boredom's growth and tame the yearly escala
   and does nothing (commands.md, *Running a command*). It is never skipped for caps (it
   produces nothing). It adds no boredom of its own.
 - Its cost and unlock are content: energy and Helium-3 per execution (low, 367, so a player dreaming hard still launches;
-  Helium-3 × `dream_he3_mult`, the Dream +50% research's ×2, 271; energy × the talents'
+  Helium-3 × `dream_he3_mult`, the Dream relief +50% research's ×2, 271; energy × the talents'
   `dream_energy_mult`), unlocked by the Daydreaming research (id `dream_protocols`).
 - Efficient Dreaming (research, shown once Daydreaming is bought) lowers Dream's energy cost
   (`command_cost_override`). Priced in science to pay back with a processor or two

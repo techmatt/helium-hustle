@@ -40,13 +40,14 @@ open, says "Grows only from the Earth Tech you direct." under its points (248, 3
   come; and "Sent this timeline", what the goals count); and one line for where it goes ("The
   Earth Tech you direct is split evenly between Industry and Fringe": the ticked tracks, or
   every open one with none ticked).
-- **The row scale** (268): above the tracks, "Points to reach", each row's threshold once
-  (the engine's `thresholds`), over its column; no node shows its own threshold.
+- **The row scale** (268): above the tracks, "Tech level", the positions 1 to 12 (431), over
+  "Points to reach", each row's threshold once (the engine's `thresholds`), each over its
+  column; no node shows its own threshold.
 - **One row per track:** its emblem (the tick, a Cortex socket: lit when ticked, dim when
   not, a lock when locked; a click sends `set_earth_tech_track`), name, rate and points;
   then its 12 slots, one per shared row, lined up with every other track's (268): each
   upgrade in its row's slot, a row the track leaves empty an **empty slot** (a dim dashed
-  socket, "Row k: empty"). The line runs to the last row's node, lit in the track's color up
+  socket, "Tech level k: empty"). The line runs to the last row's node, lit in the track's color up
   to the last reached node and on toward the next by the points' share. A ticked row
   (Matt, Dec 14) has its whole border in the track's color and a darker tone over the row.
   A node's labels keep to its slot (at 1280 about 64 px): a long name wraps to two lines
@@ -62,9 +63,10 @@ open, says "Grows only from the Earth Tech you direct." under its points (248, 3
   node is reached; 368).
 - **Time-to-go:** a line under each open track's next node ("279 days to go", from the
   track's rate; "not growing now" at a rate of 0). An unpicked branch holds nothing up (293).
-- **Hover card** (the Cortex's tooltip): its top line the track and, for a node still to
-  come, the time to it at the track's rate and the points left ("Industry · 24.5 years ·
-  75K points to go", Matt, Dec 15; 373: less text, no kind, row or threshold); name (or
+- **Hover card** (the Cortex's tooltip): its top line the track, the node's Tech level (431)
+  and, for a node still to come, the time to it at the track's rate and the points left
+  ("Industry · Tech level 6 · 24.5 years · 75K points to go", Matt, Dec 15; 373: less text,
+  no kind or threshold); name (or
   "??"); its effect; its add-on, if any ("+ add-on: ...", 268);
   the global project it (or the part hovered or picked) opens, if any ("Opens the global
   project ...", 248); for a reached node the calendar day it was reached; a state line (a

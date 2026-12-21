@@ -6,7 +6,7 @@
 // Pure (type imports only), so scripts/unit.mjs runs them under Node; the store call that
 // sends an edit is in programStore.ts.
 
-import type { Clause, Entry, Reading } from '../engine';
+import type { Clause, Entry, Reading, ReadingView, View } from '../engine';
 
 /** A typed name of one of `names` (the program variables), any case: that name; else null. */
 export function variableNamed(text: string, names: string[]): string | null {
@@ -241,6 +241,60 @@ export function otherUnit(r: Reading): Reading {
   if (r.kind === 'percent') return { kind: 'amount', resource: r.resource };
   if (r.kind === 'amount') return { kind: 'percent', resource: r.resource };
   return r;
+}
+
+/** One entry of the Reading list: a reading, or a per-thing gauge's things (its `group`),
+ * under its title (`section`; null: a line's reading that nothing on offer is). */
+export interface ReadingEntry {
+  label: string;
+  group: string | null;
+  section: string | null;
+  readings: ReadingView[];
+}
+
+/** The title the program variables are listed under (the engine's `VARIABLES_SECTION`). */
+const VARIABLES_SECTION = 'Variables';
+
+/** The Reading list's entries: each reading on offer its own, but a per-thing gauge's
+ * things one entry (295: its group, as the view names it), with the clause's reading first
+ * when nothing on offer is it (a line can hold a reading not shown yet). 431: each carries
+ * the title the engine lists it under. */
+export function readingEntries(v: Pick<View, 'readings' | 'variables'>, r: Reading, labelOf: (r: Reading) => string): ReadingEntry[] {
+  const out: ReadingEntry[] = [];
+  for (const o of v.readings) {
+    const g = o.group ? out.find((en) => en.group === o.group) : undefined;
+    if (g) g.readings.push(o);
+    else out.push({ label: o.group ?? o.label, group: o.group, section: o.section, readings: [o] });
+  }
+  // The program variables after the built-in readings (`if MODE = 2`), each its own entry.
+  for (const x of v.variables ?? []) {
+    const reading: Reading = { kind: 'variable', name: x.name };
+    out.push({
+      label: x.name,
+      group: null,
+      section: VARIABLES_SECTION,
+      readings: [{ reading, label: x.name, value: x.current, group: null, item: null, section: VARIABLES_SECTION }],
+    });
+  }
+  if (!out.some((en) => en.readings.some((o) => sameEntry(o.reading, r)))) {
+    out.unshift({ label: labelOf(r), group: null, section: null, readings: [{ reading: r, label: labelOf(r), value: null, group: null, item: null, section: '' }] });
+  }
+  return out;
+}
+
+/** (431) The Reading list under its titles, in the entries' order: a run of entries sharing
+ * a title is one titled group. An entry that is its title's only one and bears its name (a
+ * per-thing gauge: "Daily rate", "Tech level") stands alone, untitled, as does an entry with
+ * no title: the list never says a name twice. Each entry keeps its index in `entries`. */
+export function readingGroups(entries: ReadingEntry[]): { title: string | null; items: { entry: ReadingEntry; at: number }[] }[] {
+  const out: { title: string | null; items: { entry: ReadingEntry; at: number }[] }[] = [];
+  entries.forEach((entry, at) => {
+    const last = out[out.length - 1];
+    if (entry.section && last && last.title === entry.section) last.items.push({ entry, at });
+    else out.push({ title: entry.section, items: [{ entry, at }] });
+  });
+  for (const g of out) if (g.items.length === 1 && g.items[0].entry.label === g.title) g.title = null;
+  return out;
 }
 
 // ---- where each line came from (`edit_program`, 140) ----------------------------------

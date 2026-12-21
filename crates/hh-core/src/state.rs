@@ -447,10 +447,10 @@ pub struct Run {
     pub activity: Vec<Activity>,
     /// A program's `retire` ran today: the run retires at the day's end.
     pub retire_asked: bool,
-    /// The run's day of its last purchase of a building, land or research, by
-    /// hand or by a program line (the `days_since_purchase` reading). Absent
-    /// until the first.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// The key of the run's last purchase day, which the removed Days since a purchase
+    /// reading read (431): read from an older save so it still loads, dropped on load
+    /// (`GameState::from_json`), never set or written.
+    #[serde(default, skip_serializing)]
     pub last_purchase: Option<u64>,
     /// The run's day of the player's last order (any action but a cheat; the
     /// `quiet_days` condition, draft). Absent until the first.
@@ -808,6 +808,7 @@ impl FlagResearch {
 #[serde(deny_unknown_fields)]
 pub struct Loadout {
     pub name: String,
+    #[serde(deserialize_with = "program::settled")]
     pub entries: Vec<Entry>,
     /// A Cortex setup saved with the program before 360 (talent setups have their own
     /// library since, `Career::talents`): read from an old save or library and moved
@@ -899,6 +900,8 @@ impl GameState {
         crate::modules::research::grant_past_flags(&mut g);
         crate::modules::events::fill_chain(&mut g);
         crate::modules::cortex::adopt_legacy(&mut g);
+        // 431: an older save's last purchase day has no reader.
+        g.run.last_purchase = None;
         Ok(g)
     }
 

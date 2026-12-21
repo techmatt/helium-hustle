@@ -9,7 +9,7 @@ written), an indent for a body line (written two spaces a level; read: a line in
 than the one above is a level deeper, one back at a width seen above is at that level, a tab
 counts two spaces), `#` for a note, `else` alone on its line, `while <condition>` as `if`'s,
 `until done:` alone on its line (374; read without the colon too),
-a command as `[Nx] <name>`, its repeat count first (351: Buy and Promote as the group and
+a command as `[Nx] <name>`, its repeat count first, a Fund command's with an optional `up to rank K` last (431: `5x fund humanists up to rank 3`; red on any other command) (351: Buy and Promote as the group and
 the target, written as the target's row's name, `buy ice`, `promote helium-3`; read also by
 the target resource's name or id, `buy energy`, `promote he3`; bare `buy` is red, and so is a
 target not its own; 393: a pad command as `load pads [good]`, `launch pads [good]`, none or `all` every pad, written without it); `buy land [up to N]` as `build`'s `up to` (388); a trailing number is always an
@@ -49,8 +49,8 @@ stays in its text, two spaces a level); one that reads but is locked is **amber*
 statement is red (a comment goes on its own line). **Aliases:** an id for a name
 (`solar_panel`); `≥`, `≤` for `>=`, `<=`, `==` for `=` (comparisons are symbols only); a count as `NX`, `N×`, `N*` or `N x`; `launch` for `launch pads`; (393) the forms of before: `load launch pads`, `launch full pads`, `load pads all`, `set game speed ...`, `assign spare processors ...`;
 `set pads <good> N` for `up to N`; a program tab (lettered A to E) as `program b`, `tab b`,
-`b`, or by number `program 2`, `p2`, `2`;
-`days since purchase` for `days since a purchase`. Written: `assign processors B
+`b`, or by number `program 2`, `p2`, `2`; (431) `fund humanist` for `fund humanists`, each
+Fund command by its singular. Written: `assign processors B
 <N | all>`, `load "<saved program>" into B` (360: the tab by its letter; `program B` still
 reads. 359: the name quoted, keeping its case,
 so a name with a comma reads; the unquoted form of before still reads, its words as they
@@ -74,9 +74,9 @@ still refused.
 
 **Readings** ([programs-readings.md](programs-readings.md)), written: a resource's name (`20%`
 a percent, `20` an amount), `free processors`, `free land`, `idle pads`, `returning pads`, `<resource> per day`,
-`days since a purchase`, `<building> owned` (or `owned <building>`), `run day` (or `day`),
+`<building> owned` (or `owned <building>`), `run day` (or `day`),
 `year`, `years to the arrival` (or `years to arrival`), `alert level` (a percent, its `%`
-optional), `<axis> rank` (`humanist rank`), `<good> demand` (a percent, its `%` optional), `speculators`,
+optional), `<axis> rank` (`humanist rank`), `<track> tech level` (431: `industry tech level`, the track by name or id), `<good> demand` (a percent, its `%` optional), `speculators`,
 `speculators countdown`, `atlas countdown`, `atlas ask`, `atlas next <action>` (`atlas next
 land rush`, `grid disruption`, `lunar fracking`), `burst target <good>`,
 `run number` (or `run`), `timeline` (or `timeline number`). A count with `%` is

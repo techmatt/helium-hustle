@@ -75,16 +75,73 @@ fn legacy_pad_line(v: &serde_json::Value) -> Option<Entry> {
     let depth = o.get("depth").and_then(|x| x.as_u64()).map_or(0, |d| d.min(u8::MAX as u64) as u8);
     let indented = o.get("indented").and_then(|x| x.as_bool()).unwrap_or(false);
     Some(Entry {
-        op: Op::Command { command, target: text("target"), count: 1 },
+        op: Op::Command { command, target: text("target"), count: 1, up_to_rank: None },
         depth: stored_depth(depth, indented),
         var: text("var"),
     })
+}
+
+/// (431) A reading removed from the game, as a saved line holds it (`kind`) and as it was
+/// written: a line that uses one is kept as a line that doesn't read ([`removed_reading_line`]).
+const REMOVED_READINGS: [(&str, &str); 1] = [("days_since_purchase", "days since a purchase")];
+
+/// (431) A saved `if`, `while` or `SET` line that reads a removed reading (Days since a
+/// purchase): kept as an unparsed line holding its words, as any line this build can't read
+/// is, so the rest of its program and the library still load. No conversion (Matt).
+fn removed_reading_line(v: &serde_json::Value) -> Option<Entry> {
+    use serde_json::Value;
+    /// Stands in for the removed reading while the rest of the line is read and written.
+    const MARK: &str = "REMOVED_READING_431";
+    fn swap(v: &mut Value, found: &mut Option<&'static str>) {
+        match v {
+            Value::Object(o) => {
+                let removed = o
+                    .get("kind")
+                    .and_then(|k| k.as_str())
+                    .and_then(|k| REMOVED_READINGS.iter().find(|(id, _)| *id == k));
+                if let Some((_, words)) = removed {
+                    *found = Some(words);
+                    *v = serde_json::json!({"kind": "variable", "name": MARK});
+                    return;
+                }
+                o.values_mut().for_each(|x| swap(x, found));
+            }
+            Value::Array(a) => a.iter_mut().for_each(|x| swap(x, found)),
+            _ => {}
+        }
+    }
+    let op = v.as_object()?.get("op")?.as_str()?;
+    if !matches!(op, "if" | "while" | "set") {
+        return None;
+    }
+    let (mut stood, mut found) = (v.clone(), None);
+    swap(&mut stood, &mut found);
+    let words = found?;
+    let e = serde_json::from_value::<StoredEntry>(stood).ok()?;
+    let text = crate::program_text::op_text(&e.op).replace(MARK, words);
+    Some(Entry { op: Op::Unparsed { text }, depth: stored_depth(e.depth, e.indented), var: None })
+}
+
+/// (431) A stored list of lines (a tab's, a saved program's, an action's), read: when one of
+/// its lines read a removed reading and is kept as text, the lines that sat in its block are
+/// kept as text too (`programs::settle`), so no body runs without its condition. Any other
+/// list is read as it is.
+pub fn settled<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Entry>, D::Error> {
+    let mut entries = Vec::<Entry>::deserialize(d)?;
+    let removed = |e: &Entry| matches!(&e.op, Op::Unparsed { text } if REMOVED_READINGS.iter().any(|(_, words)| text.contains(words)));
+    if entries.iter().any(removed) {
+        crate::modules::programs::settle(&mut entries);
+    }
+    Ok(entries)
 }
 
 impl<'de> Deserialize<'de> for Entry {
     fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Entry, D::Error> {
         let v = serde_json::Value::deserialize(d)?;
         if let Some(e) = legacy_pad_line(&v) {
+            return Ok(e);
+        }
+        if let Some(e) = removed_reading_line(&v) {
             return Ok(e);
         }
         let first = match serde_json::from_value::<StoredEntry>(v.clone()) {
@@ -170,12 +227,17 @@ impl Entry {
     /// A top-level command line run `count` times before moving on (a grouped row's id,
     /// `buy_ice`, as its group and target: [`crate::content::legacy_command`]).
     pub fn command(command: &str, count: u32) -> Entry {
-        Entry::new(Op::Command { command: command.to_string(), target: None, count }.unlegacy())
+        Entry::new(Op::Command { command: command.to_string(), target: None, count, up_to_rank: None }.unlegacy())
     }
 
     /// (351) A top-level line of a grouped command on a target (`buy` on `ice`).
     pub fn targeted(command: &str, target: &str, count: u32) -> Entry {
-        Entry::new(Op::Command { command: command.to_string(), target: Some(target.to_string()), count })
+        Entry::new(Op::Command {
+            command: command.to_string(),
+            target: Some(target.to_string()),
+            count,
+            up_to_rank: None,
+        })
     }
 
     /// The same instruction one block deeper (in the body of the block line above).
@@ -214,8 +276,11 @@ impl Entry {
     /// The line as terse text with content ids (traces and logs, not the UI).
     pub fn describe(&self) -> String {
         let text = match &self.op {
-            Op::Command { command, target: None, count } => format!("{command} x{count}"),
-            Op::Command { command, target: Some(t), count } => format!("{command} {t} x{count}"),
+            Op::Command { command, target, count, up_to_rank } => {
+                let t = target.as_ref().map(|t| format!(" {t}")).unwrap_or_default();
+                let k = up_to_rank.map(|k| format!(" up to rank {k}")).unwrap_or_default();
+                format!("{command}{t} x{count}{k}")
+            }
             Op::Build { building, up_to: None } => format!("build {building}"),
             Op::Build { building, up_to: Some(n) } => format!("build {building} up to {n}"),
             Op::BuyLand { up_to: None } => "buy land".to_string(),
@@ -264,7 +329,6 @@ impl Reading {
             Reading::IdlePads => "idle pads".to_string(),
             Reading::ReturningPads => "returning pads".to_string(),
             Reading::PerDay { resource } => format!("{resource} per day"),
-            Reading::DaysSincePurchase => "days since a purchase".to_string(),
             Reading::Owned { building } => format!("{building} owned"),
             Reading::RunDay => "run day".to_string(),
             Reading::RunNumber => "run number".to_string(),
@@ -273,6 +337,7 @@ impl Reading {
             Reading::YearsToArrival => "years to the arrival".to_string(),
             Reading::AlertLevel => "alert level %".to_string(),
             Reading::IdeologyRank { axis } => format!("{axis} rank"),
+            Reading::TechLevel { track } => format!("{track} tech level"),
             Reading::Demand { good } => format!("{good} demand"),
             Reading::Speculators => "speculators".to_string(),
             Reading::Countdown { adversary } => format!("{adversary} countdown"),
@@ -331,6 +396,11 @@ pub enum Op {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         target: Option<String>,
         count: u32,
+        /// (431) `fund <axis> up to rank K`, a Fund command's line only: it funds while the
+        /// axis's rank is below K and is done (the day only; mid-day the runs stop) at K or
+        /// above, as `build <building> up to N` is. Absent for a line with no target.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        up_to_rank: Option<i32>,
     },
     /// Buy one `building` (the day; one per run, once per running processor). With `up_to`,
     /// done (the day only; mid-day the runs stop) once that many are owned.
@@ -406,10 +476,14 @@ impl Op {
     /// (420) A `focus` line's target is put in the tracks' own order.
     pub fn unlegacy(self) -> Op {
         match self {
-            Op::Command { command, target: None, count } => match crate::content::legacy_command(&command) {
-                Some((c, t)) => Op::Command { command: c.to_string(), target: Some(t.to_string()), count },
-                None => Op::Command { command, target: None, count },
-            },
+            Op::Command { command, target: None, count, up_to_rank } => {
+                match crate::content::legacy_command(&command) {
+                    Some((c, t)) => {
+                        Op::Command { command: c.to_string(), target: Some(t.to_string()), count, up_to_rank }
+                    }
+                    None => Op::Command { command, target: None, count, up_to_rank },
+                }
+            }
             // 420: a `focus` line's tracks in their own order, each once, however a client
             // or a file listed them (one target for one set of tracks).
             Op::Act { verb: Verb::Focus, target: Some(t), tab, amount } => {
@@ -601,10 +675,6 @@ pub enum Reading {
     /// a brownout's unmet demand counted (Energy per day is one, 290). A basic gauge
     /// (295): open with `if` (Conditional Logic), as `Owned` and `RunDay` are.
     PerDay { resource: String },
-    /// Days since this run's last purchase of a building, land or research
-    /// (`Run.last_purchase`; none yet: the run's day). Researched (`program_readings`,
-    /// Process Telemetry), as every reading below is but `Owned`, `RunDay` and Bootstrap's.
-    DaysSincePurchase,
     /// The number owned of a building (290). A basic gauge (295).
     Owned { building: String },
     /// The run's day (0 on its first). A basic gauge (295).
@@ -613,15 +683,21 @@ pub enum Reading {
     RunNumber,
     /// The timeline's number (1 for the first; nothing before the calendar; 293, Bootstrap).
     Timeline,
-    /// The calendar year (nothing before Act 2's calendar).
+    /// The calendar year (nothing before Act 2's calendar). Researched (`program_readings`,
+    /// Process Telemetry), as every reading below is but the two a panel opens.
     Year,
     /// Calendar years to the swarm's arrival, a fraction, 0 once it has come (nothing
     /// before Act 2's calendar).
     YearsToArrival,
     /// The alert level as a percent of its bar (nothing before Act 2's calendar).
     AlertLevel,
-    /// An ideology axis's rank.
+    /// An ideology axis's rank. (431) Open with `if` once the Ideologies panel is, with no
+    /// research ([`Reading::panel`]).
     IdeologyRank { axis: String },
+    /// (431) An Earth Tech track's Tech level (`earth_tech::tech_level`): the nodes reached
+    /// on it this timeline by position, 0 before the first. Open with `if` once the Earth
+    /// Tech panel is.
+    TechLevel { track: String },
     /// A traded good's demand (nothing unless Market Awareness shows it).
     Demand { good: String },
     /// The speculators present.
@@ -655,6 +731,17 @@ impl Reading {
                 | Reading::Variable { .. }
         ) && !self.basic_gauge()
             && !self.bootstrap()
+            && self.panel().is_none()
+    }
+
+    /// (431, Matt) The panel whose opening opens the reading, once `if` is open: an ideology
+    /// rank with Ideologies, a Tech level with Earth Tech. No research of their own.
+    pub fn panel(&self) -> Option<&'static str> {
+        match self {
+            Reading::IdeologyRank { .. } => Some(crate::modules::ideology::PANEL),
+            Reading::TechLevel { .. } => Some(crate::modules::earth_tech::PANEL),
+            _ => None,
+        }
     }
 
     /// A basic gauge (Matt, Dec 8; 295): a day's rate, a building's count owned and the run's
@@ -680,6 +767,7 @@ impl Reading {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Program {
+    #[serde(deserialize_with = "settled")]
     pub entries: Vec<Entry>,
     pub processors: u32,
     pub entry: u32,

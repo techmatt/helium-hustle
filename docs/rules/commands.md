@@ -86,8 +86,8 @@ command's id.
 after the command (`load pads helium-3`; JSON `{"command": "load_pads", "target": "he3"}`):
 it works on that good's pads alone, and runs the same row. Their lines are done, the day
 only, with no pad to work on ([programs-verbs.md](programs-verbs.md), *Pad lines*). A row's
-`aliases` are earlier names a line still reads it by ("Load Launch Pads", "Launch Full
-Pads"), never written or listed.
+`aliases` are other names a line still reads it by (an earlier name: "Load Launch Pads",
+"Launch Full Pads"; 431: a Fund command's singular, "Fund Humanist"), never written or listed.
 
 **Act 1 gates** (`requires`, kinds in [buildings.md](buildings.md)): Buy Science (10 credits and
 1 energy for 1 science, the only science before a Research Lab) opens with quest 1.1

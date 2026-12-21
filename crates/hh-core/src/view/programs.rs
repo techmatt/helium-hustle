@@ -119,7 +119,7 @@ fn result_view(r: &Rules, g: &GameState, i: usize, p: &Program, l: usize) -> Opt
     };
     // 417: a `buy` line's `done` with a count to run is its resource full (a count of 0 is
     // the other `done`).
-    if let (Some(Entry { op: Op::Command { command, target, count }, var, .. }), LineOutcome::Done) =
+    if let (Some(Entry { op: Op::Command { command, target, count, .. }, var, .. }), LineOutcome::Done) =
         (p.entries.get(l), res.outcome)
     {
         let buy =
@@ -347,6 +347,10 @@ pub struct ReadingView {
     /// the thing's name in its dropdown. `None` for a reading that is its own entry.
     pub group: Option<&'static str>,
     pub item: super::Shown<Option<String>>,
+    /// (431) The title it is listed under wherever readings are listed
+    /// ([`reading_section`]); the list holds each title's readings together, titles in
+    /// [`READING_SECTIONS`]' order.
+    pub section: &'static str,
     /// (376) Its resource was shown earlier this career but isn't now: the editor grays it,
     /// still choosable. Absent when false.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
@@ -360,8 +364,47 @@ pub fn reading_group(reading: &Reading) -> Option<&'static str> {
         Reading::PerDay { .. } => Some("Daily rate"),
         Reading::Owned { .. } => Some("Buildings owned"),
         Reading::IdeologyRank { .. } => Some("Ideology rank"),
+        Reading::TechLevel { .. } => Some("Tech level"),
         Reading::Demand { .. } => Some("Demand"),
         _ => None,
+    }
+}
+
+/// (431, Matt: a placeholder set) The reading list's titles, in the order they show.
+pub const READING_SECTIONS: &[&str] = &[
+    "Resources",
+    "Capacity",
+    "Pads",
+    "Run",
+    "Daily rate",
+    "Buildings owned",
+    "Ideology rank",
+    "Tech level",
+    "Markets",
+    "Adversaries",
+    "Calendar",
+    VARIABLES_SECTION,
+];
+
+/// (431) The title a program variable is listed under (the editors list variables after the
+/// view's readings).
+pub const VARIABLES_SECTION: &str = "Variables";
+
+/// (431) The title a reading is listed under: one of [`READING_SECTIONS`].
+pub fn reading_section(reading: &Reading) -> &'static str {
+    match reading {
+        Reading::Amount { .. } | Reading::Percent { .. } => "Resources",
+        Reading::FreeProcessors | Reading::FreeLand => "Capacity",
+        Reading::IdlePads | Reading::ReturningPads => "Pads",
+        Reading::RunDay | Reading::RunNumber => "Run",
+        Reading::PerDay { .. } => "Daily rate",
+        Reading::Owned { .. } => "Buildings owned",
+        Reading::IdeologyRank { .. } => "Ideology rank",
+        Reading::TechLevel { .. } => "Tech level",
+        Reading::Demand { .. } | Reading::Speculators | Reading::BurstTarget { .. } => "Markets",
+        Reading::Countdown { .. } | Reading::AtlasAsk | Reading::AtlasNext { .. } => "Adversaries",
+        Reading::Year | Reading::YearsToArrival | Reading::AlertLevel | Reading::Timeline => "Calendar",
+        Reading::Variable { .. } => VARIABLES_SECTION,
     }
 }
 
@@ -461,7 +504,8 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
             Reading::Demand { good } | Reading::BurstTarget { good } => hidden.contains(good.as_str()),
             _ => false,
         };
-        out.push(ReadingView { reading, label, value, group, item, unavailable });
+        let section = reading_section(&reading);
+        out.push(ReadingView { reading, label, value, group, item, section, unavailable });
     };
     // Land, boredom and processors read on their own lines below.
     let own = |id: &str| id == economy::LAND || id == economy::BOREDOM || id == economy::PROCESSORS;
@@ -494,20 +538,27 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
         for b in crate::content::content().buildings.iter().filter(met) {
             add_as(Reading::Owned { building: b.id.clone() }, format!("{} owned", b.name), Some(&b.name));
         }
-    }
-    // Process Telemetry's readings (278, 290), each only for what the player has unlocked.
-    if research::opens_program_readings(g) {
-        add_as(Reading::DaysSincePurchase, "Days since a purchase".to_string(), None);
-        if g.saga.timeline.is_some() {
-            add_as(Reading::Year, "Year".to_string(), None);
-            add_as(Reading::YearsToArrival, "Years to the arrival".to_string(), None);
-            add_as(Reading::AlertLevel, "Alert level".to_string(), None);
-        }
-        if g.run.enabled_panels.contains("ideologies") {
+        // 431 (Matt): an ideology rank and a Tech level open with their panels, no research.
+        if g.run.enabled_panels.contains(crate::modules::ideology::PANEL) {
             for a in crate::content::AXES {
                 let name = capitalized(a);
                 add_as(Reading::IdeologyRank { axis: a.to_string() }, format!("{name} rank"), Some(&name));
             }
+        }
+        if g.run.enabled_panels.contains(crate::modules::earth_tech::PANEL) {
+            // Only the tracks the Earth Tech screen shows.
+            let tracks = &crate::content::content().earth_tech_tracks;
+            for t in tracks.iter().filter(|t| crate::modules::earth_tech::track_shown(r, g, t)) {
+                add_as(Reading::TechLevel { track: t.id.clone() }, format!("{} Tech level", t.name), Some(&t.name));
+            }
+        }
+    }
+    // Process Telemetry's readings (278, 290), each only for what the player has unlocked.
+    if research::opens_program_readings(g) {
+        if g.saga.timeline.is_some() {
+            add_as(Reading::Year, "Year".to_string(), None);
+            add_as(Reading::YearsToArrival, "Years to the arrival".to_string(), None);
+            add_as(Reading::AlertLevel, "Alert level".to_string(), None);
         }
         if research::reveals_demand(g) {
             for res in shown().filter(|x| r.p.shipments.base_values.contains_key(x.id)) {
@@ -548,6 +599,10 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
             add_as(Reading::Timeline, "Timeline".to_string(), None);
         }
     }
+    // 431: each title's readings together, the titles in their order (a stable sort: within
+    // a title the order above stands).
+    let at = |x: &ReadingView| READING_SECTIONS.iter().position(|s| *s == x.section);
+    out.sort_by_key(at);
     out
 }
 

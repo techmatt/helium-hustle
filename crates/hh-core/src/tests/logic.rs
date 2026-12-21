@@ -801,14 +801,16 @@ fn the_researched_readings_open_with_process_telemetry() {
     // Energy per day is a basic gauge since 295: open with `if`, research or not.
     let energy = || Reading::PerDay { resource: "energy".into() };
     let rate = one(clause(energy(), Cmp::Lt, "0"));
-    let stale = one(clause(Reading::DaysSincePurchase, Cmp::Gt, "5"));
+    // 431: Days since a purchase is gone; Speculators stands for the researched readings.
+    g.run.enabled_panels.insert("adversaries".into());
+    let crowd = one(clause(Reading::Speculators, Cmp::Gt, "5"));
     // Before the research: not offered, a clause taken but locked, reading nothing.
-    assert!(!offered(&g).iter().any(|l| l == "Days since a purchase"));
+    assert!(!offered(&g).iter().any(|l| l == "Speculators"));
     assert!(offered(&g).iter().any(|l| l == "Energy per day"));
-    put(&r, &mut g, vec![when(stale.clone())]).unwrap();
+    put(&r, &mut g, vec![when(crowd.clone())]).unwrap();
     assert!(r.view(&g).programs[0].locked[0].as_deref().is_some_and(|w| w.contains("research")));
     assert!(read(&g, energy()).is_some());
-    assert_eq!(read(&g, Reading::DaysSincePurchase), None);
+    assert_eq!(read(&g, Reading::Speculators), None);
     // Research it (the panel open, bought in an earlier run: out of Act 1, it shows
     // nowhere new, 111; science enough): offered last, and readable.
     g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
@@ -817,23 +819,13 @@ fn the_researched_readings_open_with_process_telemetry() {
     set(&mut g, "science", "300");
     r.advance(&mut g, 3);
     r.apply(&mut g, &Action::Research { research: "process_telemetry".into() }).unwrap();
-    assert_eq!(g.run.last_purchase, Some(g.run.day), "research is a purchase");
     let labels = offered(&g);
-    assert!(labels.iter().any(|l| l == "Energy per day") && labels.iter().any(|l| l == "Days since a purchase"));
-    put(&r, &mut g, vec![when(rate), when(stale)]).unwrap();
-    let bought = g.run.day;
+    assert!(labels.iter().any(|l| l == "Energy per day") && labels.iter().any(|l| l == "Speculators"));
+    put(&r, &mut g, vec![when(rate), when(crowd)]).unwrap();
+    assert_eq!(r.view(&g).programs[0].locked, [None, None]);
     r.advance(&mut g, 7);
-    assert_eq!(read(&g, Reading::DaysSincePurchase), Some(Fx::from_int((g.run.day - bought) as i64)));
+    assert_eq!(read(&g, Reading::Speculators), Some(Fx::ZERO));
     assert_eq!(read(&g, energy()), Some(g.run.day_net.get("energy").copied().unwrap_or(Fx::ZERO)));
-    // A building bought by hand resets it; so does land.
-    set(&mut g, "credits", "100000");
-    set(&mut g, "land", "10");
-    set(&mut g, "titanium", "50");
-    r.apply(&mut g, &Action::Buy { building: "solar_panel".into() }).unwrap();
-    assert_eq!(read(&g, Reading::DaysSincePurchase), Some(Fx::ZERO));
-    r.advance(&mut g, 2);
-    r.apply(&mut g, &Action::BuyLand).unwrap();
-    assert_eq!(read(&g, Reading::DaysSincePurchase), Some(Fx::ZERO));
 }
 
 #[test]
@@ -936,6 +928,8 @@ fn telemetry_reads_the_new_gauges() {
     assert_eq!(read(&g, Reading::Year), None, "no calendar before Act 2");
     assert_eq!(read(&g, Reading::YearsToArrival), None);
     assert_eq!(read(&g, Reading::Demand { good: "he3".into() }), None, "only while Market Awareness shows it");
+    assert_eq!(read(&g, Reading::IdeologyRank { axis: "humanist".into() }), None, "431: with its panel");
+    g.run.enabled_panels.insert(crate::modules::ideology::PANEL.into());
     assert_eq!(read(&g, Reading::IdeologyRank { axis: "humanist".into() }), Some(Fx::ZERO));
     for line in [
         "if energy per day < 0",

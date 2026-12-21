@@ -223,6 +223,8 @@ export interface CommandView {
   /** 393: a pad command (Load Pads, Launch Pads): its program line may name one traded good
    * (`{ command: 'load_pads', target: 'he3' }`), none for every pad. */
   pads: boolean;
+  /** 431: a Fund command: its program line may carry `up to rank K`. */
+  rank_target: boolean;
 }
 
 /** The five comparisons, written `<`, `>`, `<=`, `>=`, `=`. */
@@ -231,12 +233,15 @@ export type Cmp = 'lt' | 'gt' | 'le' | 'ge' | 'eq';
 /** What a condition reads (hh-core `state::Reading`): one reading per thing. `amount`
  * for the uncapped resources (credits, science), `percent` for a capped resource's fill
  * or boredom's, or its `amount` (the editor's unit toggle). `per_day`, `owned` and
- * `run_day` open with `if` (295); every other reading past `idle_pads` with research
- * (`program_readings`, Process Telemetry; 290), but Bootstrap's. */
+ * `run_day` open with `if` (295), as `ideology_rank` and `tech_level` do once their panel is
+ * open (431); every other reading past `idle_pads` with research (`program_readings`,
+ * Process Telemetry; 290), but Bootstrap's. */
 export type Reading =
   | { kind: 'amount' | 'percent' | 'per_day'; resource: string }
   | { kind: 'owned'; building: string }
   | { kind: 'ideology_rank'; axis: string }
+  /** (431) An Earth Tech track's Tech level: the nodes reached on it this timeline, by position. */
+  | { kind: 'tech_level'; track: string }
   | { kind: 'demand'; good: string }
   | {
       kind:
@@ -244,7 +249,6 @@ export type Reading =
         | 'free_land'
         | 'idle_pads'
         | 'returning_pads'
-        | 'days_since_purchase'
         | 'run_day'
         | 'run_number'
         | 'timeline'
@@ -330,7 +334,9 @@ export interface Condition {
 export type Op =
   /** `target` (351): for a parameterized command (Buy, Promote) `command` is its group and
    * `target` the resource, which picks the row that runs. */
-  | { op: 'command'; command: string; target?: string; count: number }
+  /** (431) `up_to_rank`: a Fund command's line funds while its axis's rank is below it, and is
+   * done at it or above (absent: it funds every time). */
+  | { op: 'command'; command: string; target?: string; count: number; up_to_rank?: number | null }
   | { op: 'build'; building: string; up_to: number | null }
   /** (388) `up_to`: done once that much land is owned in all (absent: buy one every pass). */
   | { op: 'buy_land'; up_to?: number | null }
@@ -398,9 +404,12 @@ export interface ReadingView {
   label: string;
   value: Fx | null;
   /** A per-thing gauge's one entry (295: "Daily rate", "Buildings owned", "Ideology rank",
-   * "Demand") and the thing's name in its dropdown; null for a reading that is its own entry. */
+   * "Tech level", "Demand") and the thing's name in its dropdown; null for a reading that is its own entry. */
   group: string | null;
   item: string | null;
+  /** (431) The title it is listed under ("Resources", "Capacity", "Markets"): the list holds
+   * each title's readings together, in the engine's order. */
+  section: string;
   /** (376) Its resource was shown earlier this career but isn't now: grayed, still choosable. */
   unavailable?: boolean;
 }
@@ -612,6 +621,8 @@ export interface ResearchView {
   keep: Keep;
   /** Flagged to complete on its own once science permits (282: auto-research). */
   auto: boolean;
+  /** (431) It opens the 50x and 200x game speeds: Cheats can show them unbought, and its card says so. */
+  opens_fast_speeds: boolean;
   /** What it does, as effect lines (289). */
   effects: EffectGroup[];
 }
@@ -1245,6 +1256,8 @@ export interface EarthTechTrackView {
   /** Its lever (270, the track passive): its text, its rows reached and the factor now. */
   lever_text: string;
   lever_rows: number;
+  /** (431) Its Tech level: the nodes reached this timeline by position, an empty slot counted. */
+  level: number;
   lever: Fx;
   upgrades: EarthTechUpgradeView[];
 }
@@ -1827,6 +1840,8 @@ export interface SwarmView {
   rank_at: Fx;
   next_rank_at: Fx;
   intel_per_day: Fx;
+  /** Intel one scout adds a day (`intel_per_day` is it times the scouts here). */
+  intel_per_scout: Fx;
   escape_years: number;
   /** (377) The calendar day the timeline's first flight of scouts comes. */
   first_flight_day: number;

@@ -26,6 +26,7 @@ to do or not:
 | Line | JSON `op` | What it does |
 |---|---|---|
 | a command | `command` (`command`, `count`) | Runs it (below) once per running processor, on each of `count` days. |
+| `fund <ideology> up to rank K` | `command` (`up_to_rank` K) | A Fund command (431): the same while that ideology's rank is below K; at K or above it is **done**: the day, nothing else (mid-day too: the runs stop at K). Any other command refuses `up to rank`. |
 | `build <building>` | `build` (`building`, `up_to` null) | Each run buys one, as the Buy action would (buildings.md); refused there, it fails. |
 | `build <building> up to N` | `build` (`up_to` N) | The same while fewer than N are owned; with N owned it is **done**: the day, nothing else (mid-day too: the runs stop at N). |
 | `buy land` | `buy_land` | Each run buys land, as the Buy Land action would; unaffordable, it fails. |
@@ -46,7 +47,7 @@ to do or not:
 [programs-verbs.md](programs-verbs.md).
 
 **Conditions** (`<reading> <cmp> <number>`, one optional `and` / `or`), every reading, the
-researched ones Process Telemetry opens, Bootstrap's and `research cheapest`:
+panel readings (Ideology rank, Tech level), the researched ones Process Telemetry opens, Bootstrap's and `research cheapest`:
 [programs-readings.md](programs-readings.md).
 
 **Variables** (328): named numbers every tab shares, standing anywhere a number goes, set by
@@ -61,7 +62,7 @@ every run: [programs-verbs.md](programs-verbs.md#startup-program).
 **Locked lines.** A line whose need this run hasn't met is kept, never refused, by
 `set_program`, a loadout or the `load` verb; when run it is passed over free, like a note (a
 locked `if` with its whole body and its `else`'s, a locked `while` or `until done` with its body), and runs once unlocked (`programs::locked`; the view's per-line `locked` says why). Needs: program
-logic (every line but a command), `if`'s flag (an `else` and a `while` too: no flag of their own), a researched reading's research, the fund
+logic (every line but a command), `if`'s flag (an `else` and a `while` too: no flag of their own), a researched reading's research, a panel reading's panel (431), the fund
 verb's switch, Bootstrap (`focus`, `pick`, `send science`, the readings Run
 number and Timeline, any `%`), and the line's command, building (`build`, `run`; the Mass
 Driver for `set mass driver`) or research item (shown); not a `fund` line's project (405: it

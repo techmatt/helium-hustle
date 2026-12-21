@@ -1,7 +1,8 @@
-# 060's L5, Program 3 (the hands-off player's since 062): research, a stale-run retire, Dream
+# 060's L5, Program 3 (the hands-off player's since 062): research, a late-run retire, Dream
+# (431 removed the Days since a purchase reading its retire waited on: it reads the run's day)
 if science > 49
   research process telemetry
-if days since a purchase > 299
+if run day > 299
   retire
 if science > 300
   research daydreaming

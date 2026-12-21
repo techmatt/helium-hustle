@@ -43,7 +43,8 @@ as built: [rules/cheats.md](../rules/cheats.md); the Menu as built: [ui/menu.md]
   asked for or needs for play: the settings (Theme, Hide popups for events you've seen, Break
   on load failure (Dec 20; 416: [programs-panels.md](programs-panels.md), *Breaks*), Skip
   intro) and Cheats (the switch; Set current
-  quest; All speeds; Play scene; the autoplayer's Player and Ideology), and the saves set
+  quest; All speeds (*default, 431:* while it shows 50x and 200x, the unbought Accelerated
+  Scheduling card says the speeds come from Cheats); Play scene; the autoplayer's Player and Ideology), and the saves set
   aside whenever there is one (Matt, Dec 18; 401: where the set-aside notice sends every
   player). Executors' tools (scenarios, seed and replay check, the engine line, the play-log line,
   the debug timeline, Insight grants, saved autoplayer checkpoints, Telescope run) sit behind

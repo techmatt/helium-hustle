@@ -115,9 +115,10 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
 - **Kept research (Matt, 2026-11-28; 140).** Kept (legacy) research stands out: a gold left
   edge, a faint gold tint, and a small gold **∞** chip where ✓ Done sits, reading "✓ ∞ Kept"
   once bought; hovering it: "Kept forever: bought once for the whole career." The Research
-  header reads "Research resets each run." until a completed project keeps research across
-  runs, then "<project> will preserve research between runs this timeline.", both named when
-  two do (Matt, Dec 20; 429). (Matt, Dec 4; message 8082: research lasts a run
+  header is never replaced whole: it keeps "Spend science on blueprints and methods;" and only
+  its second half changes, from "research resets each run." to "<project> will preserve
+  research between runs this timeline." once a completed project keeps research, both named
+  when two do (Matt, Dec 20; 429, 431). (Matt, Dec 4; message 8082: research lasts a run
   or forever; Dec 11, 336: the "∞ Kept research lasts forever" half cut, the chip's own hover
   explains it). It replaces the ◆
   scope icon on research cards (projects and Story keep theirs: default, 140). No kept

@@ -30,19 +30,31 @@ Bootstrap) is false. One reading per thing
 | `owned` (`building`) | That building's count owned. | an unknown building |
 | `run_day` | The run's day (0 on its first). | |
 
-**Researched readings** (Process Telemetry's; every row below): they read nothing until
-Process Telemetry ([research.md](research.md)) sets its career flag `program_readings` (278;
-it shows once quest 2.2 Artificial Cognition is completed, 289), then for good; an `if` using
-one before then is locked ([programs.md](programs.md), *Locked lines*). The set past Days
-since a purchase is a draft (290, [../rulings/programs-readings.md](../rulings/programs-readings.md)).
+**Panel readings** (431; `Reading::panel`): open once `if` is and their panel is open this run
+(`programs::panel_open`; the nav ids `ideologies` and `earth_lab`, fixed in code as
+`ideology::PANEL` and `earth_tech::PANEL`), with no research. Before the panel they read nothing, and a line
+using one is locked ("its reading opens with Earth Tech").
 
 | Reading | Reads | Refused for |
 |---|---|---|
-| `days_since_purchase` | Days since this run last bought a building, land or research, by hand or by a program line (`Run.last_purchase`; none yet: the run's day). | |
+| `ideology_rank` (`axis`) | The axis's rank (`ideology::rank`), negative below 0. Panel: Ideologies. | an unknown axis |
+| `tech_level` (`track`) | The track's Tech level, 0 to 12 ([earth_tech.md](earth_tech.md), *Tech level*). Panel: Earth Tech. | an unknown track |
+
+**Researched readings** (Process Telemetry's; every row below): they read nothing until
+Process Telemetry ([research.md](research.md)) sets its career flag `program_readings` (278;
+it shows once quest 2.2 Artificial Cognition is completed, 289), then for good; an `if` using
+one before then is locked ([programs.md](programs.md), *Locked lines*). The set is a draft
+(290, [../rulings/programs-readings.md](../rulings/programs-readings.md)). Days since a
+purchase was one until 431 removed it: a saved line using it is kept as a line that does not
+read (`state::removed_reading_line`: its text, with "days since a purchase" where the reading
+stood; the lines in its block and an `else` left without its `if` are kept as text too, their
+indent in their words, so no body runs without its condition: `programs::settle`), and a save's `run.last_purchase` key is read and dropped.
+
+| Reading | Reads | Refused for |
+|---|---|---|
 | `year` | The calendar year (`timeline::year`); nothing before Act 2's calendar. | |
 | `years_to_arrival` | Calendar years to the swarm's arrival, a fraction (days ÷ `days_per_year`), 0 once it has come; nothing before the calendar. | |
 | `alert_level` | The alert level as a percent of its bar (`scouts::fill` × 100); nothing before the calendar. | |
-| `ideology_rank` (`axis`) | The axis's rank (`ideology::rank`), negative below 0. | an unknown axis |
 | `demand` (`good`) | The good's demand as a percent, as Launch Pads shows it (demand × 100); nothing unless Market Awareness shows demand (`research::reveals_demand`). | a good not traded |
 | `speculators` | Speculators present (`attention::count`). | |
 | `countdown` (`adversary`) | Days until the adversary's next action at today's countdown speed ([attention.md](attention.md)): `speculators` the next burst (`demand::burst_countdown`); `atlas` his next action, nothing before he is met. | an unknown adversary |
@@ -74,16 +86,23 @@ number box reads `%` (`percent`) or an amount (`amount`), "Propellant < 20%" or 
 **On offer.** The view's `readings` (`view/programs.rs`) offer the open ones: visible
 resources only, idle and returning pads once there is a pad; with `if` (295), Run day, a day's rate for
 each visible resource but land and processors, and the count of each building owned now or
-earlier this career (`Career.owned_buildings`); with Process Telemetry, Days since a purchase;
-Year, Years to the arrival and Alert level once there is a timeline; the ideology ranks once
-the Ideologies panel is open; demand once it is shown; Speculators and the speculators' countdown once the Adversaries panel
+earlier this career (`Career.owned_buildings`), the ideology ranks once the Ideologies panel
+is open and a Tech level for each track the Earth Tech screen shows once that panel is open;
+with Process Telemetry, Year, Years to the arrival and Alert level once there is a timeline; demand once it is shown; Speculators and the speculators' countdown once the Adversaries panel
 is open, with Threat Forecasting a burst target per traded good; ATLAS's countdown and ask once
 he is met, with Threat Forecasting his next action per action; once Bootstrap is built, Run number, and Timeline with a timeline. **A per-thing
 gauge is one entry** (295): each reading carries its group (`view::reading_group`: Daily
-rate, Buildings owned, Ideology rank, Demand) and the thing's name; Blocks' reading list
-shows the group once, with a dropdown of its things. The instructions panel (334) lists one
+rate, Buildings owned, Ideology rank, Tech level, Demand) and the thing's name; Blocks' reading list
+shows the group once, with a dropdown of its things. **Each reading carries a section** (431;
+`view::reading_section`, in `READING_SECTIONS`' order, the list sorted by it): Resources;
+Capacity (free processors, free land); Pads; Run (run day, run number); Daily rate; Buildings
+owned; Ideology rank; Tech level; Markets (demand, speculators, burst target); Adversaries
+(countdowns, ATLAS's readings); Calendar (year, years to the arrival, alert level, timeline);
+Variables. Blocks' `if` and `while` lists show the sections as titles (a section whose one
+entry bears its name, as Daily rate, stands untitled), and the instructions panel's choices
+lead with them. The instructions panel (334) lists one
 `if` and one `while`, every reading among their filter's choices (`program_text::instructions`,
-an entry's `choices`, a grouped thing named "Daily rate: Energy").
+an entry's `choices`: "Daily rate: Energy", "Capacity: Free land", "Markets: Demand: Helium-3").
 
 **The day's rate** (`Run.day_net`, also the Resources panel's per-day number): production less
 demand, a brownout's unmet demand counted, before the cap's cut (`interpreter::note_day_net`).

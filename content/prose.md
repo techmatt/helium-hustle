@@ -1415,13 +1415,13 @@ Rapid Cycling
 
 Earth's scientists share this research once they reach its Earth Tech upgrade.
 
-### `research:dream_amplifier.name` 0a0809a6
+### `research:dream_amplifier.name` 91f99c6e
 
-Dream +50%
+Dream relief +50%
 
-### `research:dream_amplifier.description` bc6d2107
+### `research:dream_amplifier.description` 3328ba92
 
-Earth's scientists share this research once they reach its Earth Tech upgrade.
+Dream relieves 50% more boredom and costs twice the Helium-3.
 
 ## Projects
 
@@ -2411,12 +2411,13 @@ Theorize gives Insight
 ### `earth_tech:bootstrap_tech.once_built.description` e3b0c442
 
 
-### `earth_tech:dream_research.name` 13ca3344
+### `earth_tech:dream_research.name` 91f99c6e
 
-Dream +50%, at twice the Helium-3
+Dream relief +50%
 
-### `earth_tech:dream_research.description` e3b0c442
+### `earth_tech:dream_research.description` 3328ba92
 
+Dream relieves 50% more boredom and costs twice the Helium-3.
 
 ### `earth_tech:creative_frenzy.name` e1319b8b
 
@@ -2961,13 +2962,17 @@ Your last {building} can't be sold.
 
 Spend science on blueprints and methods; research resets each run.
 
-### `panels:research.intro_kept.text` df212249
+### `panels:research.intro_kept.text` 142eae29
 
-{projects} will preserve research between runs this timeline.
+Spend science on blueprints and methods; {projects} will preserve research between runs this timeline.
 
 ### `panels:research.empty.text` dd1a5c81
 
 You have nothing to research yet.
+
+### `panels:research.fast_cheat.text` e92fbf42
+
+Cheats are showing 50x and 200x for now. You have not researched this yet.
 
 ### `panels:commands.intro.text` bd7817d2
 
@@ -3181,9 +3186,9 @@ The fleet fights alone; the base waits.
 
 No scout has come this timeline.
 
-### `panels:space.intel.text` b7418f19
+### `panels:space.intel.text` 78597a94
 
-Scouts here add {per_day} a day to the swarm's intel, more with each scout that arrives. The intel resets when a timeline ends.
+Each scout here adds {amount} a day to the swarm's intel.
 
 ### `panels:space.between_waves.text` 3d9fb480
 
@@ -3317,9 +3322,9 @@ This line buys a research item, as your click on the item's card on the Research
 
 This line sets how much of each cost a project takes a day, as the rate buttons on the project's card do: N a day, or max for the most the project can take. With no number the line funds at max, and the line is done once the project is complete; the line for a ship you can build again never is. A rate of 0 stops the funding, and that line is done as soon as it runs.
 
-### `panels:programs.fund_ideology_help.text` 68c1b67f
+### `panels:programs.fund_ideology_help.text` 59792d1c
 
-This line funds one ideology, as the Fund command for that ideology does: the ideology you name gains, and the other two lose a little. Put a count first to fund several times: 5x fund humanists.
+This line funds one ideology, as the Fund command for that ideology does: the ideology you name gains, and the other two lose a little. Put a count first to fund several times: 5x fund humanists. Add a rank to stop there: fund humanists up to rank 2.
 
 ### `panels:programs.buy_help.text` 60cccdc9
 

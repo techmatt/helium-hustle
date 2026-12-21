@@ -62,7 +62,8 @@ pub use self::earth_tech::{EarthTechView, TechPartView, TrackView, UpgradeView};
 pub use self::help::{HelpItem, HelpRow, ResourceHelp};
 pub use self::ideology_effects::{AxisFunding, IdeologyEffect};
 pub use self::programs::{
-    Choice, ClauseView, ConditionView, Light, LinesRun, ProgramStatus, ProgramView, ReadingView, VariableView, VerbView,
+    reading_section, Choice, ClauseView, ConditionView, Light, LinesRun, ProgramStatus, ProgramView, ReadingView,
+    VariableView, VerbView, READING_SECTIONS, VARIABLES_SECTION,
 };
 pub use self::projects::{reward_text, ProjectDoneView, ProjectView};
 pub use self::saga::SagaView;
@@ -241,6 +242,9 @@ pub struct CommandView {
     /// (393) A pad command (Load Pads, Launch Pads): its program line may name one traded
     /// good (`{"command": "load_pads", "target": "he3"}`), none for every pad.
     pub pads: bool,
+    /// (431) A Fund command: its program line may carry `up to rank K`
+    /// (`{"command": "fund_humanist", "count": 1, "up_to_rank": 2}`).
+    pub rank_target: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -343,6 +347,10 @@ pub struct ResearchView {
     pub keep: Option<Text>,
     /// Flagged to complete on its own once science permits (282, `SetAutoResearch`).
     pub auto: bool,
+    /// (431) It is the research that opens the 50x and 200x game speeds (its effect sets
+    /// [`FAST_SPEEDS_FLAG`]): the page's Cheats can show those speeds unbought, and its card
+    /// says so.
+    pub opens_fast_speeds: bool,
     /// What it does, as effect lines (289, `effects::research`).
     pub effects: Shown<Vec<effects::EffectGroup>>,
 }

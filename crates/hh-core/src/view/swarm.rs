@@ -36,6 +36,9 @@ pub struct SwarmView {
     pub rank_at: Fx,
     pub next_rank_at: Fx,
     pub intel_per_day: Fx,
+    /// Intel one scout adds a day (`scouts::intel_per_scout`; `intel_per_day` is it × the
+    /// scouts here).
+    pub intel_per_scout: Fx,
     /// Years a scout has before it teleports away.
     pub escape_years: i64,
     /// (377) The calendar day the timeline's first flight of scouts comes (`first_year`'s
@@ -320,6 +323,7 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         rank_at: p.intel_per_rank.mul_int(i64::from(rank)),
         next_rank_at: p.intel_per_rank.mul_int(i64::from(rank) + 1),
         intel_per_day: crate::modules::scouts::intel_per_scout(r, g).mul_int(sw.scouts.len() as i64),
+        intel_per_scout: crate::modules::scouts::intel_per_scout(r, g),
         escape_years: p.escape_years,
         first_flight_day: crate::modules::timeline::day_of_year(r, p.first_year),
         concern: sw.concern,

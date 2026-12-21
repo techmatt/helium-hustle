@@ -71,4 +71,5 @@ Rates are per day; dates read "Year 4, day 112" (`format.ts`; durations stay in 
 panel's order (`ui/resourceOrder.ts`); numbers past 10,000 use K/M/B/T. **"New" markers** are the UI's own, not
 state: what is visible when a run starts (or the page loads) is the baseline; anything
 revealed later in the run gets an accent edge (cards, rows) or dot (nav tiles) until
-hovered or opened.
+hovered or opened (`freshKeys.ts`). A research once bought or a project once completed carries
+no marker (431): behind "Hide completed" nothing could clear it, and its tab's dot stayed on.

@@ -30,7 +30,7 @@ group never split between them.
   `while <reading> <comparison> N` (360: no "[and | or …]"), `else` (only where it fits at the caret),
   `#`. Commands stay concrete, one entry each (a short fixed list), but (393) the pad
   commands, which are the Pads group's two entries, and a family's: `overclock <mining |
-  factories>` in Commands and `fund <ideology>` beside `fund <project>`, each inserting its
+  factories>` in Commands and `fund <ideology> [up to rank K]` beside `fund <project>`, each inserting its
   first command's line (`fund nationalists`). In Blocks a pad row has a good dropdown
   (all, or one good, once program logic is open) and a Fund or Overclock row a dropdown
   of its family's commands. No old form is listed (they still read:
@@ -102,7 +102,7 @@ line, the ticked ones filled (`ProgramLogic.tsx` `MultiTarget`, `multiTarget.ts`
 ticked one stays, since the line names at least one.
 
 In Blocks (388) an `up to` line whose target is held now (`build ... up to N`, `buy land up
-to N`, `set pads ... up to N`; the view's `targets_met`, the test `until done` uses) has its
+to N`, `set pads ... up to N`, a Fund row's "up to rank" box, 431; the view's `targets_met`, the test `until done` uses) has its
 editor box tinted light green, in an `until done` block or not; other lines never are (their
 done is per pass). Buy Land's row has Build's "up to" field (empty: buy every pass) and a
 "have N" slot, the land owned in all. An `if` or `while` clause's state now is a small filled
@@ -136,7 +136,7 @@ gains or loses two spaces (`indentText`; Shift+Tab also un-indents the caret's l
 no lines selected Tab types two spaces.
 
 An `if` or `while` row is edited in Blocks even when it names a variable: its reading
-dropdown lists the program variables (the view's `variables`, e.g. PHASE) after the built-in
+dropdown (431: under group titles, the view's `section`) lists the program variables (the view's `variables`, e.g. PHASE) after the built-in
 readings, and its value box and `%` box take a variable's name as well as a number
 (`credits < RESERVE`, `run day % CYCLE`; any case, sent as the clause's `var` or
 `modulo_var`), as the Text mode reads them. A name the table lacks is refused and reverts.

@@ -106,6 +106,15 @@ timeline. A reached row (a picked part) gives its effects; the
 modifier source is the upgrade (`Source::EarthTech`). The calendar day each was reached is kept
 for the view, and the timeline it was first reached in (`seen`).
 
+**Tech level** (Matt, Dec 20; 431; `earth_tech::tech_level`, the view's `level` per track): the
+grid positions a track has reached this timeline, 0 before the first and 12 at its capstone. A
+level is a position, so an empty slot counts as any other: an open track's level is the last position its points have come to with every node before
+it reached (a node is reached at the day's end, so the level never runs ahead of the nodes;
+never below its furthest row reached); a track not open
+reads its furthest row reached, and there is no level before a timeline. The screen's "Tech
+level" row numbers the grid 1 to 12 above "Points to reach", and programs read it
+([programs-readings.md](programs-readings.md), *Panel readings*).
+
 **Track levers** (Matt's "track passives", Dec 5; 270; the track row's `lever`): every row a
 track has reached this timeline adds `per_node` to a factor on its lever's key, `1 + per_node ×
 rows reached`, never below 0 (`earth_tech::lever_factor`, a modifier source,

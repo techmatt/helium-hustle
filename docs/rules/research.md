@@ -116,13 +116,11 @@ owning every item the career bought this timeline (`career.researched`).
   (display only; no rule reads it; the web Cheats menu's toggle, on by default, offers them too).
   Process Telemetry (visible once quest 2.2 Artificial Cognition is completed,
   289; category *Program Analysis*; "Programs can read additional gauges.", none listed, as
-  gauges get added over time) sets `program_readings`: programs' researched readings and `research cheapest` open for
+  gauges get added over time) sets `program_readings`: programs' researched readings (not Ideology rank or Tech level, which open with their panels: 431) and `research cheapest` open for
   good ([programs-readings.md](programs-readings.md); 278, Matt: program unlocks last a
   lifetime). Electrochemistry is
   an Industry Earth Tech row since 248 ([earth_tech.md](earth_tech.md)). The UI marks every
   career-flag item with the gold ∞ Kept chip.
-
-A purchase of research (as of a building or land) sets the run's `last_purchase`.
 
 Items with no effect unlock things: a command or building whose `requires` is
 `{"type": "research", ...}` is available only while that item is bought this run, and a

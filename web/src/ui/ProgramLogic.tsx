@@ -6,12 +6,12 @@
 
 import type { ComponentChildren, LiHTMLAttributes } from 'preact';
 import { useState } from 'preact/hooks';
-import type { Amount, AtlasAction, Clause, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ReadingView, ResultView, SetValue, ShortView, Verb, VerbView, View } from '../engine';
+import type { Amount, AtlasAction, Clause, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ResultView, SetValue, ShortView, Verb, VerbView, View } from '../engine';
 import { ATLAS_ACTIONS } from './adversaries';
 import { capitalize, held as heldAmount, num, slotLetter } from '../format';
 import { panelEntries } from './resourceOrder';
 import { Bar, ResChip, ShortNote, capText, commandName, lineCommand, name, shortText } from './common';
-import { clauseModulo, clauseValue, otherUnit, sameEntry } from './programEdit';
+import { clauseModulo, clauseValue, otherUnit, readingEntries, readingGroups, sameEntry } from './programEdit';
 import { commandHelp, tip, buttonTip } from './helpText';
 import { Grip } from './lineResult';
 import { groupBuildings, groupTargets, type Grouped } from './pickerGroups';
@@ -93,8 +93,6 @@ function readingLabel(v: View, r: Reading): string {
       return 'Returning pads';
     case 'per_day':
       return `${name(v, r.resource)} per day`;
-    case 'days_since_purchase':
-      return 'Days since a purchase';
     case 'owned':
       return `${name(v, r.building)} owned`;
     case 'run_day':
@@ -111,6 +109,8 @@ function readingLabel(v: View, r: Reading): string {
       return 'Alert level';
     case 'ideology_rank':
       return `${r.axis.charAt(0).toUpperCase()}${r.axis.slice(1)} rank`;
+    case 'tech_level':
+      return `${v.earth_tech?.tracks.find((t) => t.id === r.track && !t.hidden)?.name ?? targetWords(v, r.track)} Tech level`;
     case 'demand':
       return `${name(v, r.good)} demand`;
     case 'speculators':
@@ -126,27 +126,6 @@ function readingLabel(v: View, r: Reading): string {
     case 'variable':
       return r.name;
   }
-}
-
-/** The Reading list's entries: each reading on offer its own, but a per-thing gauge's
- * things one entry (295: its group, as the view names it), with the clause's reading first
- * when nothing on offer is it (a line can hold a reading not shown yet). */
-function readingEntries(v: View, r: Reading): { label: string; group: string | null; readings: ReadingView[] }[] {
-  const out: { label: string; group: string | null; readings: ReadingView[] }[] = [];
-  for (const o of v.readings) {
-    const g = o.group ? out.find((en) => en.group === o.group) : undefined;
-    if (g) g.readings.push(o);
-    else out.push({ label: o.group ?? o.label, group: o.group, readings: [o] });
-  }
-  // The program variables after the built-in readings (`if MODE = 2`), each its own entry.
-  for (const x of v.variables ?? []) {
-    const reading: Reading = { kind: 'variable', name: x.name };
-    out.push({ label: x.name, group: null, readings: [{ reading, label: x.name, value: x.current, group: null, item: null }] });
-  }
-  if (!out.some((en) => en.readings.some((o) => sameEntry(o.reading, r)))) {
-    out.unshift({ label: readingLabel(v, r), group: null, readings: [{ reading: r, label: readingLabel(v, r), value: null, group: null, item: null }] });
-  }
-  return out;
 }
 
 /** Whether a clause's reading takes the unit toggle: a capped resource (its list entry
@@ -236,7 +215,8 @@ function conditionText(v: View, when: Condition): string {
 export function lineText(v: View, e: Entry): string {
   switch (e.op) {
     case 'command': {
-      const what = commandName(v, e);
+      // 431: a Fund line's `up to rank K`.
+      const what = `${commandName(v, e)}${e.up_to_rank != null ? ` up to rank ${e.up_to_rank}` : ''}`;
       if (e.var) return `${e.var} x ${what}`;
       return e.count > 1 ? `${e.count}x ${what}` : what;
     }
@@ -359,7 +339,7 @@ function NumberField({ value, commit, ...rest }: { value: string; commit: (text:
 /** One clause: `<reading> [% N] <op> <number>[%]`, `op` one of `>`, `<`, `>=`, `<=`, `=`;
  * the `% N` field on run day, run number and timeline once Bootstrap is built (293). */
 function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: string | null; holds: boolean }; set: (c: Clause) => void }) {
-  const entries = readingEntries(v, c.reading);
+  const entries = readingEntries(v, c.reading, (r) => readingLabel(v, r));
   const at = entries.findIndex((en) => en.readings.some((o) => sameEntry(o.reading, c.reading)));
   const entry = entries[at];
   const thing = entry?.group ? entry.readings.findIndex((o) => sameEntry(o.reading, c.reading)) : -1;
@@ -373,16 +353,26 @@ function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: str
     <span class="clause">
       <select
         aria-label="Reading"
-        // A long reading ("Days since a purchase") is cut at narrow widths.
+        // A long reading ("Years to the arrival") is cut at narrow widths.
         {...tip(entry?.label)}
         value={String(at)}
         onChange={(ev) => pick(entries[Number(ev.currentTarget.value)].readings[0].reading)}
       >
-        {entries.map((en, i) => (
-          <option key={i} value={String(i)} {...grayed(en.readings.every((o) => o.unavailable))}>
-            {en.label}
-          </option>
-        ))}
+        {/* 431: under the list's titles (Resources, Capacity, Markets), the engine's. */}
+        {readingGroups(entries).map((g) => {
+          const options = g.items.map(({ entry: en, at: i }) => (
+            <option key={i} value={String(i)} {...grayed(en.readings.every((o) => o.unavailable))}>
+              {en.label}
+            </option>
+          ));
+          return g.title ? (
+            <optgroup key={g.title} label={g.title} data-reading-title={g.title}>
+              {options}
+            </optgroup>
+          ) : (
+            options
+          );
+        })}
       </select>
       {entry?.group && (
         // 295: a per-thing gauge's thing (a resource's daily rate, a building's count owned).
@@ -523,10 +513,15 @@ export function ProgramLine(props: {
   setTarget?: (target: string) => void;
   /** Blocks mode, a command of a family (393: Fund, Overclock): the command is a dropdown. */
   setCommand?: (command: string) => void;
+  /** Blocks mode, a Fund command (431): its `up to rank K` is a number field (null: none). */
+  setRank?: (rank: number | null) => void;
+  /** (431) A Fund line's `up to rank K` is held now: the row's `target-met` tint, as an
+   * `up to N` line's. */
+  targetMet?: boolean;
   bump: (by: number) => void;
   remove: () => void;
 }) {
-  const { v, e, i, outcome, current, step, short, ranText, rowClass, drag, indent, gutter, setCount, setTarget, setCommand, bump, remove } = props;
+  const { v, e, i, outcome, current, step, short, ranText, rowClass, drag, indent, gutter, setCount, setTarget, setCommand, setRank, bump, remove } = props;
   const frac = current && step > 0 ? step / e.count : outcome ? 1 : 0;
   // A failed line says why (today's last run of it); the tooltip has it in full. No
   // command runs part way (rules 43), so a line that ran has nothing to say.
@@ -554,7 +549,8 @@ export function ProgramLine(props: {
       : '';
   return (
     <li
-      class={`${rowClass}${locked && !lockedWhy ? ' is-locked' : ''}${over !== null ? ' over-cap' : ''}`}
+      class={`${rowClass}${locked && !lockedWhy ? ' is-locked' : ''}${over !== null ? ' over-cap' : ''}${props.targetMet ? ' target-met' : ''}`}
+      data-target-met={props.targetMet ? '' : undefined}
       data-line={i}
       data-command={id}
       {...drag}
@@ -647,7 +643,26 @@ export function ProgramLine(props: {
           ) : setCount ? (
             commandName(v, e)
           ) : (
-            `${commandName(v, e)} (x${e.count})`
+            `${commandName(v, e)}${e.up_to_rank != null ? ` up to rank ${e.up_to_rank}` : ''} (x${e.count})`
+          )}
+          {setRank && command?.rank_target && (
+            // 431: `fund <axis> up to rank K`: empty funds every time.
+            <label class="up-to" {...tip('Funds while this rank is below the number, and is done at it or above (empty: it funds every time)')}>
+              up to rank
+              <NumberField
+                inputMode="text"
+                size={3}
+                placeholder="–"
+                aria-label="Up to rank"
+                data-testid="up-to-rank"
+                value={e.up_to_rank == null ? '' : String(e.up_to_rank)}
+                commit={(text) => {
+                  const t = text.replace('\u2212', '-');
+                  if (t === '') setRank(null);
+                  else if (/^-?\d{1,6}$/.test(t)) setRank(Number(t));
+                }}
+              />
+            </label>
           )}
         </span>
         {/* 334 (P1; 340: the right column too): a reason stays on the row's line, compact,

@@ -249,9 +249,50 @@ pub fn targets(r: &Rules, g: &GameState) -> Vec<&'static str> {
     }
 }
 
+/// (431) The Earth Tech panel (`nav.json`'s `earth_lab`): open, it opens programs' Tech
+/// level reading.
+pub const PANEL: &str = "earth_lab";
+
 /// A track's points this timeline.
 pub fn points(g: &GameState, track: &str) -> Fx {
     g.saga.timeline.as_ref().and_then(|t| t.earth_tech.tracks.get(track).copied()).unwrap_or(Fx::ZERO)
+}
+
+/// (431, Matt) A track's **Tech level**: the nodes reached on it this timeline, counted by
+/// position, 0 before the first. Level equals position (1 to the last row, the capstone's):
+/// a row the track leaves empty counts as a level like any other, reached when the track's
+/// points come to its threshold with every node before it reached. A node counts once it is
+/// reached (`reached`, the day's end: `advance`), so the level never runs ahead of the nodes
+/// when points arrive mid-day. Never below the track's furthest reached row (the row cheat
+/// reaches a row with no points added); a track not open reads that row. 0 with no timeline
+/// or for an unknown track.
+pub fn tech_level(r: &Rules, g: &GameState, track: &str) -> u32 {
+    let Some(t) = content().earth_tech_track(track) else { return 0 };
+    if g.saga.timeline.is_none() {
+        return 0;
+    }
+    let rows = track_rows(track);
+    let furthest = rows.iter().filter(|u| reached(g, &u.id)).map(|u| u.row).max().unwrap_or(0);
+    if !track_open(r, g, t) {
+        return furthest;
+    }
+    let pts = points(g, track);
+    let mut level = 0;
+    for (th, row) in thresholds(r).iter().zip(1u32..) {
+        // A node is a level once reached; an empty slot once the points come to it.
+        let node = rows.iter().find(|u| u.row == row);
+        if pts < *th || node.is_some_and(|u| !reached(g, &u.id)) {
+            break;
+        }
+        level = row;
+    }
+    level.max(furthest)
+}
+
+/// (431) The Earth Tech screen shows the track: open, or waiting on a quest it names. One
+/// a scene opens later is hidden whole until then (289: the view's `hidden`).
+pub fn track_shown(r: &Rules, g: &GameState, t: &EarthTechTrack) -> bool {
+    track_open(r, g, t) || t.requires.as_deref().is_some_and(|q| !g.career.completed_quests.contains(q))
 }
 
 /// The funnel's share of science income (0 to 1).

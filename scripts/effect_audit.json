@@ -65,6 +65,11 @@
       "why": "written by a rule, not an effect: Buy Power's career scaling from peak production (`modifiers::Source::Career`, `career::buy_power_mult`)"
     },
     {
+      "kind": "number",
+      "source": "earth_tech:dream_research",
+      "why": "Matt's wording (Dec 20; 431's parked edit P1b): the row opens the research Dream relief +50%, whose modifiers hold the 50% (`dream_relief_mult` 1.5) and the doubled Helium-3 (`dream_he3_mult` 2); the row itself has no effects"
+    },
+    {
       "kind": "kind-unused",
       "source": "TechWhen::All",
       "why": "kept (Matt, Dec 20; 429): no shipped row uses `all` since 295 (crates/hh-core/src/content/earth_tech.rs says so), and a draft row may want it"

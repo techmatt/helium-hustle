@@ -197,6 +197,18 @@ pub fn gap_decay_factor(r: &Rules, g: &GameState) -> Fx {
 /// The modifier on the gap's half-life (Friends Everywhere's reward).
 pub const HALF_LIFE_KEY: &str = "ideology_half_life_mult";
 
+/// (431) The Ideologies panel (`nav.json`): open, it opens programs' ideology rank reading.
+pub const PANEL: &str = "ideologies";
+
+/// (431) The axis a Fund command funds (`fund <axis> up to rank K` reads its rank); `None`
+/// for any other command.
+pub fn fund_axis(c: &crate::content::Command) -> Option<&str> {
+    match &c.effect {
+        Some(crate::content::CommandEffect::Fund { axis }) => Some(axis.as_str()),
+        _ => None,
+    }
+}
+
 /// Days of the retirement gap that halve every score: `half_life_days × ideology_half_life_mult`.
 pub fn half_life(r: &Rules, g: &GameState) -> Fx {
     r.p.ideology.half_life_days * crate::modifiers::modifier(r, g, HALF_LIFE_KEY)

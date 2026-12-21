@@ -57,6 +57,15 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
         return target ? { ...rest, target } : rest;
       }),
     );
+  // 431: a Fund line's `up to rank K` (none: the key dropped).
+  const setRank = (i: number, rank: number | null) =>
+    editProgram(program, (now) =>
+      now.map((x, j) => {
+        if (j !== i || x.op !== 'command') return x;
+        const { up_to_rank: _old, ...rest } = x;
+        return rank === null ? rest : { ...rest, up_to_rank: rank };
+      }),
+    );
   // 393: another command of the line's family (Fund, Overclock), its count kept.
   const setCommand = (i: number, command: string) =>
     editProgram(program, (now) => now.map((x, j) => (j === i && x.op === 'command' ? { ...x, command } : x)));
@@ -237,6 +246,8 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
               setCount={blocks ? (n) => setCount(i, n) : undefined}
               setTarget={blocks ? (t) => setTarget(i, t) : undefined}
               setCommand={blocks ? (c) => setCommand(i, c) : undefined}
+              setRank={blocks ? (k) => setRank(i, k) : undefined}
+              targetMet={!!p.targets_met?.[i]}
               bump={(by) => bump(i, by)}
               remove={() => remove(i)}
             />

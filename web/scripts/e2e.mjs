@@ -520,7 +520,7 @@ async function programLogic(grant) {
   await sleep(100);
   const readingOptions = () => evaluate(`[...document.querySelectorAll(${q(`${clause(1, 1)} select[aria-label="Reading"] option`)})].map((o) => o.textContent.trim())`);
   const offered = await readingOptions();
-  check(offered.includes('Daily rate') && offered.includes('Buildings owned') && offered.includes('Days since a purchase'), `Cheats on: Process Telemetry's readings offered (${offered.length} entries)`);
+  check(offered.includes('Daily rate') && offered.includes('Buildings owned') && !offered.includes('Days since a purchase'), `Cheats on: the gauges are offered, and no Days since a purchase (431) (${offered.length} entries)`);
   // 295: a per-thing gauge is one entry with a dropdown of the thing.
   await pick(`${clause(1, 1)} select[aria-label="Reading"]`, 'Daily rate');
   await sleep(60);

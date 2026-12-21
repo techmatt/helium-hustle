@@ -42,7 +42,7 @@ if propellant < 67% and energy > 30%
   5x buy propellant
 if science > 49
   research process_telemetry
-if days since a purchase > 299
+if run day > 299
   retire
 if boredom > 50%
   5x dream
@@ -61,7 +61,10 @@ fn text_reads_every_form_and_round_trips() {
         p.entries[3].op,
         Op::Act { verb: Verb::AssignProcessors, target: None, tab: Some(2), amount: Some(Amount::N(1)) }
     );
-    assert_eq!(p.entries[8].op, Op::Command { command: "cloud_compute".into(), target: None, count: 10 });
+    assert_eq!(
+        p.entries[8].op,
+        Op::Command { command: "cloud_compute".into(), target: None, count: 10, up_to_rank: None }
+    );
     assert!(p.entries[8].indented() && !p.entries[9].indented());
     // Written and read again: the same lines, and the text is a fixed point.
     let text = to_text(&p.entries);
@@ -81,8 +84,8 @@ fn every_verb_round_trips() {
         |verb, target: Option<&str>, tab, amount| Op::Act { verb, target: target.map(str::to_string), tab, amount };
     let ops = [
         // 393: a pad line is its command's, a good after it or none.
-        Op::Command { command: "launch_pads".into(), target: Some("he3".into()), count: 1 },
-        Op::Command { command: "load_pads".into(), target: None, count: 3 },
+        Op::Command { command: "launch_pads".into(), target: Some("he3".into()), count: 1, up_to_rank: None },
+        Op::Command { command: "load_pads".into(), target: None, count: 3, up_to_rank: None },
         act(Verb::SetPads, Some("titanium"), None, Some(Amount::N(2))),
         act(Verb::Run, Some("smelter"), None, Some(Amount::All)),
         act(Verb::Run, Some("data_center"), None, Some(Amount::N(0))),
@@ -102,7 +105,7 @@ fn every_verb_round_trips() {
         act(Verb::SetGameSpeed, None, None, Some(Amount::N(0))),
         Op::BuyLand { up_to: None },
         Op::Build { building: "excavator".into(), up_to: Some(4) },
-        Op::Command { command: "idle".into(), target: None, count: 1 },
+        Op::Command { command: "idle".into(), target: None, count: 1, up_to_rank: None },
     ];
     // A saved program's name is free text: signs, `#`, a verb's word, odd spacing.
     let names = ["x>y", "a <= b", "Plan #2", "Pads Morning", "Big  Plan", "go into orbit"];
@@ -189,13 +192,13 @@ fn aliases_read_as_the_canonical_form() {
 /// `promote` and a good it doesn't take are red with the form.
 #[test]
 fn promote_names_its_good_after_it() {
-    let want = Op::Command { command: "promote".into(), target: Some("titanium".into()), count: 3 };
+    let want = Op::Command { command: "promote".into(), target: Some("titanium".into()), count: 3, up_to_rank: None };
     for line in ["3x promote titanium", "3x Promote Titanium", "3x promote_titanium"] {
         assert_eq!(parse_op(line), Ok(want.clone()), "{line}");
     }
     assert_eq!(crate::program_text::op_text(&want), "3x promote titanium");
     let he3 = parse_op("promote helium-3").unwrap();
-    assert_eq!(he3, Op::Command { command: "promote".into(), target: Some("he3".into()), count: 1 });
+    assert_eq!(he3, Op::Command { command: "promote".into(), target: Some("he3".into()), count: 1, up_to_rank: None });
     assert_eq!(crate::program_text::op_text(&he3), "promote helium-3");
     assert!(parse_op("promote").unwrap_err().contains("promote <"));
     assert!(parse_op("promote ice").unwrap_err().contains("can't target"));
@@ -209,12 +212,12 @@ fn promote_names_its_good_after_it() {
 /// stays its own line.
 #[test]
 fn buy_names_its_resource_after_it() {
-    let ice = Op::Command { command: "buy".into(), target: Some("ice".into()), count: 10 };
+    let ice = Op::Command { command: "buy".into(), target: Some("ice".into()), count: 10, up_to_rank: None };
     for line in ["10x buy ice", "10x Buy Ice", "10x buy_ice"] {
         assert_eq!(parse_op(line), Ok(ice.clone()), "{line}");
     }
     assert_eq!(crate::program_text::op_text(&ice), "10x buy ice");
-    let power = Op::Command { command: "buy".into(), target: Some("energy".into()), count: 1 };
+    let power = Op::Command { command: "buy".into(), target: Some("energy".into()), count: 1, up_to_rank: None };
     assert_eq!(parse_op("buy power"), Ok(power.clone()));
     assert_eq!(parse_op("buy energy"), Ok(power.clone()));
     assert_eq!(crate::program_text::op_text(&power), "buy power");
@@ -226,7 +229,7 @@ fn buy_names_its_resource_after_it() {
 #[test]
 fn a_repeat_count_leads_and_a_trailing_number_is_an_argument() {
     let op = parse_op("4x sell cloud compute").unwrap();
-    assert_eq!(op, Op::Command { command: "cloud_compute".into(), target: None, count: 4 });
+    assert_eq!(op, Op::Command { command: "cloud_compute".into(), target: None, count: 4, up_to_rank: None });
     assert_eq!(crate::program_text::op_text(&op), "4x sell cloud compute");
     // The old trailing form is no longer read; the reason shows the new one.
     for old in ["sell cloud compute 4", "sell cloud compute x4", "cloud_compute (x4)", "sell cloud compute x 4"] {
@@ -521,8 +524,9 @@ fn the_instruction_panel_lists_only_the_short_forms() {
     let texts: Vec<&str> = over.choices.iter().map(|c| c.text.as_str()).collect();
     assert_eq!(texts, ["overclock mining", "overclock factories"]);
     let rp = labels("Research and projects");
-    assert!(rp.contains(&"fund <ideology>"), "{rp:?}");
-    let fund = group("Research and projects").items.iter().find(|i| i.label == "fund <ideology>").unwrap();
+    // 431: a Fund line's optional `up to rank K`.
+    assert!(rp.contains(&"fund <ideology> [up to rank K]"), "{rp:?}");
+    let fund = group("Research and projects").items.iter().find(|i| i.label.starts_with("fund <ideology>")).unwrap();
     let texts: Vec<&str> = fund.choices.iter().map(|c| c.text.as_str()).collect();
     assert_eq!(texts, ["fund nationalists", "fund humanists", "fund rationalists"]);
     let meta = labels("Metaprogramming");

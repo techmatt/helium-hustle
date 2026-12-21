@@ -82,6 +82,9 @@ pub struct TrackView {
     /// It grows on its own and takes Focus (248: Fringe doesn't).
     pub passive: bool,
     pub points: Fx,
+    /// (431) Its Tech level (`earth_tech::tech_level`): the nodes reached this timeline by
+    /// position, an empty slot counted, 0 before the first.
+    pub level: u32,
     pub ticked: bool,
     /// Its gain a day at the next day's rates (as `EarthTechView`'s): passive (less Focus's
     /// share when Focus runs), its share of Focus when checked, and its share of the funnel's
@@ -301,9 +304,10 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                     // A scene opens it (248): nothing upcoming is telegraphed.
                     Some("Not open yet".to_string())
                 },
-                hidden: !is_open && tr.requires.as_deref().is_none_or(|q| g.career.completed_quests.contains(q)),
+                hidden: !et::track_shown(r, g, tr),
                 passive: tr.passive,
                 points: et::points(g, &tr.id),
+                level: et::tech_level(r, g, &tr.id),
                 ticked: s.ticked.contains(&tr.id),
                 rate: from_passive + from_focus + from_funnel + from_proving_grounds + from_project,
                 from_passive,

@@ -151,7 +151,7 @@ const GRAMMAR = [
   '  buy regolith',
   'if helium-3 < 50% and free processors > 0',
   '  load pads',
-  'if energy per day < -5 or days since a purchase > 30',
+  'if energy per day < -5 or run day > 30',
   '  launch pads helium-3',
   'if free land > 1 or idle pads > 0',
   '  run smelter 0',

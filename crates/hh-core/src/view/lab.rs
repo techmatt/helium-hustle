@@ -39,6 +39,10 @@ pub(super) fn research(r: &Rules, g: &GameState, skip: bool) -> Vec<ResearchView
                 over_cap,
                 keep: keep::research(g, item),
                 auto: g.career.auto_research.contains(&item.id),
+                opens_fast_speeds: matches!(
+                    &item.effect,
+                    Some(crate::content::ResearchEffect::CareerFlag { flag, .. }) if flag == super::FAST_SPEEDS_FLAG
+                ),
                 effects: super::Shown::new(skip, "effects", || super::effects::research(item)),
             }
         })

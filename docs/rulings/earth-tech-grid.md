@@ -85,3 +85,9 @@ Earth Tech's rows and where. The rest of Earth Tech (tracks, pacing, control, th
   [earth-tech.md](earth-tech.md)). Price: a placeholder set relative to R9's project,
   affordable within a run or two by a player who has reached the row. What it unlocks (the
   startup program and timeline-running program lines): [programs-bootstrap.md](programs-bootstrap.md). *Default (293):* half R9's price on each cost.
+- **Tech level (Matt, Dec 20; 431).** Each Earth Tech track has a Tech level: the nodes
+  reached on it this timeline, 0 before the first. Level equals position, 1 to 12: an empty
+  slot counts as a level like any other, and the capstone is level 12. "Tech level" is the
+  name everywhere: the screen has a "Tech level" row of 1 to 12 above "Points to reach", its
+  hovers and cards number a node by it, and programs read it
+  ([programs-readings.md](programs-readings.md)).

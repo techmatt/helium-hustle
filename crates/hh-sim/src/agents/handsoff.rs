@@ -12,13 +12,13 @@
 //! library, as a player keeping them would (written and saved as
 //! `hands-off N` the first time, loaded after), and seats processors by the
 //! loadout's `seat` line. A tab whose `if`s read a researched reading
-//! (`energy per day`, `days since a purchase`) can't be written before that
+//! (`energy per day`, `speculators`) can't be written before that
 //! research: the first time, it writes the tab without those blocks and
 //! rewrites it whole once the research is done, as a player would (once a
 //! career: the library holds it after). Its only other hand move is a
 //! stale-run retirement: once the run has bought nothing (building, research
-//! or land) for `stale_days` days, it retires (a backstop: the loadout's own
-//! `retire` line, on `days since a purchase`, comes first once researched).
+//! or land) for `stale_days` days, it retires (no reading says a run
+//! is stale since 431 removed Days since a purchase, so no loadout line does).
 //! docs/agents.md says the same; docs/experiments.md has the measure.
 
 use hh_core::state::{Amount, Entry, Op};

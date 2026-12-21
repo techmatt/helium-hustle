@@ -18,7 +18,7 @@ only then: `visible_when: earth_tech`). A row the design leaves unnamed shows an
 | 3 | Tender-class | Momentum Tether: opens its research | Carrier-class | — |
 | 4 | Regolith Electrolysis: opens it | Hornet-class | — | Bootstrap: opens its career project; once built, Theorize gives Insight: +0.05 a Theorize |
 | 5 | Grid Recalibration: opens its research | Pick one: Heavy Lift (`cargo_capacity_mult` ×2) or Mass Driver energy −50% (`driver_energy_mult` ×0.5) | Broadcast Tower: opens its project; add-on Promote ×1.1 | — |
-| 6 | Earth Grid Expansion: opens its project | — | The Fusion Accord: opens its project | Dream +50%, at twice the Helium-3: opens its research |
+| 6 | Earth Grid Expansion: opens its project | — | The Fusion Accord: opens its project | Dream relief +50%, at twice the Helium-3: opens its research |
 | 7 | Pick one: Superconductive Data Center (opens it) or Ice Extractors +25% (opens its research) | Lunar Laser Uplink: opens its project | — | Creative Frenzy: Research Labs ×1.25 while boredom is above 75% of its cap |
 | 8 | Industry Axiom (Logic); add-on upkeep ×0.9 | Aerospace Axiom (Vigilance); add-on Load ×1.1 | Society Axiom (Serenity); add-on credits ×1.1 | Fringe Axiom I (Rhetoric); add-on energy ×1.1 |
 | 9 | Dreadnought-class | Ranger-class | Ark-class | 100 starting science: opens its career project; once built, Research Labs ×1.1 |
@@ -38,7 +38,7 @@ Institute, AEGIS and the Swarm Jammer. Research ([research.md](research.md)): Gr
 Recalibration (800 science: power plants ×1.15, each new one 2,000 credits more, flat), Rich Fuel
 Mix (1,500 science, opened with Electrochemistry's Fuel Cell Array part: Fuel Cell Arrays ×1.5, 386), Ice Extractors
 +25% (`ice_extractor_output_mult` ×1.25), Momentum Tether (`launch_fuel_mult` ×0.5: pad
-launches burn half the propellant), Rapid Cycling (`shipment_credit_mult` ×1.2), Dream +50%
+launches burn half the propellant), Rapid Cycling (`shipment_credit_mult` ×1.2), Dream relief +50%
 (`dream_relief_mult` ×1.5 and `dream_he3_mult` ×2).
 
 **Effect kinds a row may hold** beyond modifiers, flags, ships and Axioms

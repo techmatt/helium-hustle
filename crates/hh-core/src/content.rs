@@ -331,8 +331,9 @@ pub struct Command {
     pub group: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target: Option<String>,
-    /// (393) Earlier names a program line still reads it by ("Load Launch Pads"): never
-    /// written or listed. Absent: none.
+    /// Other names a program line still reads it by: (393) an earlier name ("Load Launch
+    /// Pads"), (431) a Fund command's singular ("Fund Humanist"). Never written or listed.
+    /// Absent: none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub aliases: Vec<String>,
     pub effect: Option<CommandEffect>,

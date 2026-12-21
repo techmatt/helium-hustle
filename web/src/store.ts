@@ -14,6 +14,7 @@
 
 import { useEffect, useState } from 'preact/hooks';
 import baselineConfig from '../../configs/baseline.json?raw';
+import { trackKeys } from './freshKeys';
 import { Clock, isSpeed, offeredSpeed, type Speed } from './clock';
 import {
   engine,
@@ -233,7 +234,7 @@ let clickTimer: number | null = null;
 let clickKey = '';
 /** The last speed other than pause. */
 let resumeSpeed: Speed = 1;
-let baselineRun = -1;
+let baselineRun = '';
 /** The ended run's last state, when the ticks or action just played retired it, for the
  * next refresh (the summary's backdrop). */
 let endedState: string | null = null;
@@ -351,43 +352,10 @@ function clickThrough(): void {
 
 // ---- "new" markers -------------------------------------------------------------
 
-/** Every revealed thing a marker can sit on, as `kind:id`. */
-function revealed(v: View): string[] {
-  return [
-    ...v.nav.filter((t) => t.visible).map((t) => `nav:${t.id}`),
-    ...v.buildings.filter((b) => b.visible).map((b) => `building:${b.id}`),
-    ...v.commands.filter((c) => c.visible).map((c) => `command:${c.id}`),
-    ...v.research.filter((r) => r.visible).map((r) => `research:${r.id}`),
-    ...v.projects.filter((p) => p.unlocked || p.completed).map((p) => `project:${p.id}`),
-    ...v.resources.filter((r) => r.visible).map((r) => `resource:${r.id}`),
-  ];
-}
-
 /** What was visible at run start (or page load) is the baseline; anything revealed
- * later this run is fresh until looked at. */
+ * later this run is fresh until looked at (`freshKeys.ts`). */
 function track(v: View, reset: boolean): void {
-  if (reset || v.run !== baselineRun) {
-    baseline.clear();
-    store.fresh.clear();
-    baselineRun = v.run;
-    for (const k of revealed(v)) baseline.add(k);
-    return;
-  }
-  const now = new Set(revealed(v));
-  for (const k of now) {
-    if (!baseline.has(k)) {
-      baseline.add(k);
-      store.fresh.add(k);
-    }
-  }
-  // Hidden again before it was looked at (a research card whose condition lapsed): its
-  // marker goes, and a later reveal counts as new again.
-  for (const k of store.fresh) {
-    if (!now.has(k)) {
-      store.fresh.delete(k);
-      baseline.delete(k);
-    }
-  }
+  baselineRun = trackKeys(v, reset, baselineRun, baseline, store.fresh);
 }
 
 export function seen(key: string): void {

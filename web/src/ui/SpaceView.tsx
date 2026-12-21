@@ -496,7 +496,7 @@ function Matchup({ sw }: { sw: SwarmView }) {
             fmt={(x) => `${Number(x) >= 0 ? '+' : ''}${small(x, 1)} a day`}
           />
           <div class="muted">
-            <PanelLine id="space.intel" vars={{ per_day: small(sw.intel_per_day) }} /> Each intel rank multiplies the swarm's hull and fire
+            <PanelLine id="space.intel" vars={{ amount: small(sw.intel_per_scout, 2) }} /> Each intel rank multiplies the swarm's hull and fire
             against our ships; ship tech multiplies ours.
           </div>
         </>

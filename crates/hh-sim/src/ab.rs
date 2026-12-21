@@ -960,7 +960,9 @@ mod tests {
         let mut other = o.arm_key("1", None);
         other.0.insert("player code".into(), "elsewhere".into());
         let why = other.found(&format!("{a}.key")).unwrap_err();
-        assert!(why.contains("player code ") && why.contains(" → elsewhere") && !why.contains("read"), "{why}");
+        // Past the key file's path: a checkout's folder name may hold any word ("readings").
+        let said = why.rsplit_once(".key: ").map_or(why.as_str(), |x| x.1);
+        assert!(said.contains("player code ") && said.contains(" → elsewhere") && !said.contains("read"), "{why}");
     }
 
     /// `--read` pairs existing farm files on their common seeds, timelines and handsfree

@@ -31,6 +31,7 @@ pub(super) fn commands(r: &Rules, g: &GameState, skip: bool) -> Vec<CommandView>
                 group: cmd.group.as_deref(),
                 target_id: cmd.target.as_deref(),
                 pads: cmd.pads(),
+                rank_target: crate::modules::ideology::fund_axis(cmd).is_some(),
                 id: &cmd.id,
                 name: &cmd.name,
                 description: command_description(r, g, cmd),

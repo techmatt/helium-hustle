@@ -370,7 +370,7 @@ pub fn edit_program(
         Some(&j) => {
             let (old, new) = (&p.entries[entry as usize].op, &entries[j as usize].op);
             match (old, new) {
-                (Op::Command { command: a, target: ta, .. }, Op::Command { command: b, target: tb, count })
+                (Op::Command { command: a, target: ta, .. }, Op::Command { command: b, target: tb, count, .. })
                     if a == b && ta == tb =>
                 {
                     if step >= *count {
@@ -514,6 +514,28 @@ impl Block {
     }
 }
 
+/// (431) Lines that lost their block when a line above them stopped reading (a saved `if`
+/// or `while` on a removed reading, kept as text: `state::removed_reading_line`): each line
+/// indented deeper than its place now allows, and an `else` with no `if` left, becomes an
+/// unparsed line holding its words, the lost indent kept in them, as Text mode writes a line
+/// under an `if` it can't read. So a removed condition's body never runs unconditionally, and
+/// the program still passes [`check_entries`]. A program whose lines all sit in their blocks
+/// is left as it is.
+pub fn settle(entries: &mut [Entry]) {
+    let mut block = Block::default();
+    for e in entries.iter_mut() {
+        let deepest = block.deepest();
+        let depth = e.depth as usize;
+        let lost_if = matches!(e.op, Op::Else {}) && depth <= deepest && block.else_error(depth).is_some();
+        if depth > deepest || lost_if {
+            let lead = "  ".repeat(depth.saturating_sub(deepest));
+            let text = format!("{lead}{}", crate::program_text::entry_text(e));
+            *e = Entry { op: Op::Unparsed { text }, depth: depth.min(deepest) as u8, var: None };
+        }
+        block = block.after(e);
+    }
+}
+
 /// The block open above each line of `entries`.
 pub fn blocks(entries: &[Entry]) -> Vec<Block> {
     let mut block = Block::default();
@@ -553,6 +575,12 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                     .then_some(())
                     .ok_or_else(|| format!("unknown ideology axis {axis:?}"));
             }
+            Reading::TechLevel { track } => {
+                return c
+                    .earth_tech_track(track)
+                    .map(|_| ())
+                    .ok_or_else(|| format!("unknown Earth Tech track {track:?}"));
+            }
             Reading::Demand { good } => {
                 return r
                     .p
@@ -588,7 +616,6 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             | Reading::FreeLand
             | Reading::IdlePads
             | Reading::ReturningPads
-            | Reading::DaysSincePurchase
             | Reading::RunDay
             | Reading::RunNumber
             | Reading::Timeline
@@ -643,7 +670,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
         }
     };
     match &e.op {
-        Op::Command { command, target, count } => {
+        Op::Command { command, target, count, up_to_rank } => {
             // 351: a parameterized command (Buy, Promote) runs on one of its targets; the
             // rest take none.
             let x = match (c.command_group(command), target) {
@@ -665,6 +692,10 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             };
             if *count == 0 {
                 return Err(format!("{} runs 0 times", x.name));
+            }
+            // 431: `up to rank K` goes on a Fund command's line only.
+            if up_to_rank.is_some() && super::ideology::fund_axis(x).is_none() {
+                return Err(format!("{} takes no up to rank: only a Fund line does", x.name));
             }
         }
         Op::Build { building, up_to } => {
@@ -782,6 +813,9 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
             if clauses().any(|cl| cl.reading.researched()) && !super::research::opens_program_readings(g) {
                 return Some("its reading needs research first".to_string());
             }
+            if let Some(why) = clauses().find_map(|cl| panel_locked(g, &cl.reading)) {
+                return Some(why);
+            }
             if clauses().any(|cl| cl.reading.bootstrap() || cl.modulo.is_some() || cl.modulo_var.is_some())
                 && !bootstrap_open(g)
             {
@@ -795,6 +829,8 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         Op::Set { value: SetValue::Reading(w), .. } => {
             if w.researched() && !super::research::opens_program_readings(g) {
                 Some("its reading needs research first".to_string())
+            } else if let Some(why) = panel_locked(g, w) {
+                Some(why)
             } else if w.bootstrap() && !bootstrap_open(g) {
                 Some(BOOTSTRAP_LOCKED.to_string())
             } else {
@@ -816,6 +852,19 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         }
         _ => None,
     }
+}
+
+/// (431) A reading its panel opens (an ideology rank, a Tech level) is open once that panel
+/// is, this run.
+pub fn panel_open(g: &GameState, reading: &Reading) -> bool {
+    reading.panel().is_none_or(|p| g.run.enabled_panels.contains(p))
+}
+
+/// (431) Why a line reading `reading` is locked while its panel isn't open, if it is.
+fn panel_locked(g: &GameState, reading: &Reading) -> Option<String> {
+    let panel = reading.panel().filter(|_| !panel_open(g, reading))?;
+    let name = content().nav.iter().find(|t| t.id == panel).map_or(panel, |t| t.name.as_str());
+    Some(format!("its reading opens with {name}"))
 }
 
 /// (376) Why the thing a line names isn't unlocked this run, if it isn't: its command,

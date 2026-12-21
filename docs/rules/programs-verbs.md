@@ -45,6 +45,13 @@ can't act fails.
 | `pick <option>` (`pick`; a "Pick one" part; Bootstrap) | Picks it, as EarthTechPick. Its row not reached: outcome `skipped`, nothing done (counted in full for the tab's status light, not named as trouble in its hover). Row already picked, either part: done. |
 | `send science <N>%` (`send_science`; amount N only; Bootstrap) | Sets the Earth Tech funnel to N%: a multiple of `funnel_step`, 0 to 100. Done when it already is N; fails with no timeline. |
 
+**`fund <ideology> up to rank K`** (431; a command line, not a verb: `Op::Command`'s
+`up_to_rank`). A Fund line may carry a rank: it funds as a plain Fund line while that ideology's
+rank is below K and is done at K or above (the day, nothing else), as `build <building> up to
+N`; a day's repeats stop at K, and a count's days end there. Text `fund humanists up to rank 2`
+(`fund humanist` reads too); Blocks gives a Fund row an "up to rank" box; the instructions
+panel lists `fund <ideology> [up to rank K]`. K is a whole number; any other command refuses it.
+
 **Load failures** (416). A `load <saved program> into`, `load {...} into` or `load talents`
 line that fails (outcome `failed`, or locked and passed over: its result red, 413) is listed
 for the day it failed (`programs::loads_failed_today`; a locked one passed over is noted in

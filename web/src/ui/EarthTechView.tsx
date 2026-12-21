@@ -401,16 +401,26 @@ function TrackRow({ t, slots, cal, reveal }: { t: EarthTechTrackView; slots: num
   );
 }
 
-/** The rows' thresholds, shown once above the tracks (268): the scale every track's slots
- * share, each row's number over its column. */
+/** The rows' scale, shown once above the tracks (268): the one every track's slots share.
+ * 431 (Matt): each position's Tech level, 1 to the capstone's, and under it the points a
+ * track needs to reach that level. */
 function Scale({ et }: { et: ETView }) {
   const slots = Math.max(1, et.thresholds.length);
+  const left = (i: number) => `${((i + 0.5) * 100) / slots}%`;
   return (
-    <div class="et-scale" data-testid="et-scale" aria-label="The points each row is reached at, the same on every track">
+    <div class="et-scale" data-testid="et-scale" aria-label="Each Tech level and the points a track reaches it at, the same on every track">
+      <span class="et-scale-label muted small">Tech level</span>
+      <div class="et-scale-marks et-scale-levels" data-testid="et-levels" style={{ '--slots': slots }}>
+        {et.thresholds.map((th, i) => (
+          <span key={i} class="et-scale-mark" style={{ left: left(i) }} data-level={i + 1} {...tip(`Tech level ${i + 1}: ${num(th)} points`)}>
+            {i + 1}
+          </span>
+        ))}
+      </div>
       <span class="et-scale-label muted small">Points to reach</span>
       <div class="et-scale-marks" style={{ '--slots': slots }}>
         {et.thresholds.map((th, i) => (
-          <span key={i} class="et-scale-mark" style={{ left: `${((i + 0.5) * 100) / slots}%` }} data-row={i + 1} {...tip(`Row ${i + 1}: ${num(th)} points`)}>
+          <span key={i} class="et-scale-mark" style={{ left: left(i) }} data-row={i + 1} {...tip(`Tech level ${i + 1}: ${num(th)} points`)}>
             {num(th)}
           </span>
         ))}
@@ -422,7 +432,7 @@ function Scale({ et }: { et: ETView }) {
 /** A row the track leaves empty (268): a dim, dashed socket holding its place in the grid. */
 function EmptySlot({ row, left }: { row: number; left: string }) {
   return (
-    <div class="et-slot-empty" style={{ left }} data-slot={row} data-testid="et-slot-empty" role="img" aria-label={`Row ${row}: empty`} {...tip(`Row ${row}: empty`)}>
+    <div class="et-slot-empty" style={{ left }} data-slot={row} data-testid="et-slot-empty" role="img" aria-label={`Tech level ${row}: empty`} {...tip(`Tech level ${row}: empty`)}>
       <svg viewBox="-30 -30 60 60" width="52" height="52" aria-hidden="true">
         <circle r="19.5" />
       </svg>
@@ -656,7 +666,9 @@ function Card({
   const when = (day: number) => calendarDateText(day, cal.start, cal.perYear);
   let line: string | null = null;
   let tone = 'muted';
-  let head = t.name;
+  // 431: the node's position is its Tech level.
+  const level = `Tech level ${u.row}`;
+  let head = `${t.name} · ${level}`;
   switch (st) {
     case 'locked':
       line = `${t.locked}: its points start when it opens.`;
@@ -681,7 +693,7 @@ function Card({
       // positive remainder never reads "0 points to go" (small: "<0.1").
       const days = etaDays(t, u, n(t.rate));
       const time = days === null ? 'not growing now' : etaText(days, cal.perYear);
-      head = `${t.name} · ${time} · ${small(Math.max(0, n(u.threshold) - n(t.points)))} points to go`;
+      head = `${t.name} · ${level} · ${time} · ${small(Math.max(0, n(u.threshold) - n(t.points)))} points to go`;
     }
   }
   const pickedPart = picked >= 0 ? u.parts[picked] : null;

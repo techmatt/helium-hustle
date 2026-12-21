@@ -60,7 +60,7 @@ import {
   sorted,
   wipeEverything,
 } from '../src/saves.ts';
-import { blockLen, canAddElse, canIndent, clauseModulo, clauseValue, elseDepth, variableNamed, indentRow, indentText, insertLine, matchOrigins, moveLines, originsOf, otherUnit, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
+import { blockLen, canAddElse, canIndent, clauseModulo, clauseValue, elseDepth, variableNamed, indentRow, indentText, insertLine, matchOrigins, moveLines, originsOf, otherUnit, readingEntries, readingGroups, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
 
 const cases = [
   [0, '0'],
@@ -347,8 +347,56 @@ assert.deepEqual(otherUnit({ kind: 'free_land' }), { kind: 'free_land' });
 assert.ok(sameEntry(pct, amt));
 assert.ok(!sameEntry(pct, { kind: 'percent', resource: 'ice' }));
 assert.ok(sameEntry({ kind: 'energy_per_day' }, { kind: 'energy_per_day' }));
-assert.ok(!sameEntry({ kind: 'energy_per_day' }, { kind: 'days_since_purchase' }));
-edits += 7;
+assert.ok(!sameEntry({ kind: 'energy_per_day' }, { kind: 'run_day' }));
+assert.ok(sameEntry({ kind: 'tech_level', track: 'industry' }, { kind: 'tech_level', track: 'industry' }));
+assert.ok(!sameEntry({ kind: 'tech_level', track: 'industry' }, { kind: 'tech_level', track: 'space' }));
+edits += 9;
+
+// 431: the Reading list under its titles. A per-thing gauge's things are one entry; a run of
+// entries under one title is one titled group; an entry that is its title's only one and
+// bears its name stands alone, untitled (the list never says "Tech level" twice).
+{
+  const rv = (reading, label, section, group = null, item = null) => ({ reading, label, value: null, group, item, section });
+  const view = {
+    readings: [
+      rv({ kind: 'percent', resource: 'energy' }, 'Energy', 'Resources'),
+      rv({ kind: 'amount', resource: 'credits' }, 'Credits', 'Resources'),
+      rv({ kind: 'free_processors' }, 'Free processors', 'Capacity'),
+      rv({ kind: 'free_land' }, 'Free land', 'Capacity'),
+      rv({ kind: 'run_day' }, 'Run day', 'Run'),
+      rv({ kind: 'per_day', resource: 'energy' }, 'Energy per day', 'Daily rate', 'Daily rate', 'Energy'),
+      rv({ kind: 'per_day', resource: 'credits' }, 'Credits per day', 'Daily rate', 'Daily rate', 'Credits'),
+      rv({ kind: 'ideology_rank', axis: 'humanist' }, 'Humanist rank', 'Ideology rank', 'Ideology rank', 'Humanist'),
+      rv({ kind: 'tech_level', track: 'industry' }, 'Industry Tech level', 'Tech level', 'Tech level', 'Industry'),
+      rv({ kind: 'tech_level', track: 'space' }, 'Aerospace Tech level', 'Tech level', 'Tech level', 'Aerospace'),
+      rv({ kind: 'demand', good: 'he3' }, 'Helium-3 demand', 'Markets', 'Demand', 'Helium-3'),
+      rv({ kind: 'speculators' }, 'Speculators', 'Markets'),
+    ],
+    variables: [{ name: 'RESERVE', initial: '0', current: '0' }],
+  };
+  const label = () => 'A reading not on offer';
+  const entries = readingEntries(view, { kind: 'free_land' }, label);
+  assert.deepEqual(entries.map((e) => e.label), ['Energy', 'Credits', 'Free processors', 'Free land', 'Run day', 'Daily rate', 'Ideology rank', 'Tech level', 'Demand', 'Speculators', 'RESERVE']);
+  assert.deepEqual(entries.find((e) => e.label === 'Tech level').readings.map((o) => o.item), ['Industry', 'Aerospace']);
+  const groups = readingGroups(entries);
+  assert.deepEqual(groups.map((g) => [g.title, g.items.map((x) => x.entry.label)]), [
+    ['Resources', ['Energy', 'Credits']],
+    ['Capacity', ['Free processors', 'Free land']],
+    ['Run', ['Run day']],
+    [null, ['Daily rate']],
+    [null, ['Ideology rank']],
+    [null, ['Tech level']],
+    ['Markets', ['Demand', 'Speculators']],
+    ['Variables', ['RESERVE']],
+  ]);
+  // Each entry keeps its index in the list (the select's value).
+  assert.deepEqual(groups.flatMap((g) => g.items.map((x) => x.at)), entries.map((_, i) => i));
+  // A line's reading that nothing on offer is goes first, untitled.
+  const held = readingEntries(view, { kind: 'year' }, label);
+  assert.equal(held[0].label, 'A reading not on offer');
+  assert.deepEqual(readingGroups(held)[0], { title: null, items: [{ entry: held[0], at: 0 }] });
+  edits += 6;
+}
 
 // 340: a clause's number and `%` boxes take a variable's name (`credits < RESERVE`, `% CYCLE`).
 {
@@ -1278,6 +1326,47 @@ edits += 4;
   assert.deepEqual(heldOrder(['new', ...sorted], ['swarm', 'atlas']), ['swarm', 'atlas', 'new', 'speculators'], 'a new card joins after the held ones');
   assert.deepEqual(heldOrder(['swarm'], ['atlas', 'swarm']), ['swarm'], 'a card gone from the list is dropped');
   edits += 4;
+}
+
+// 431: a tab's dot is on only for what its panel can show. A research bought (or a project
+// completed) before it was looked at is no news, so its marker goes: behind "Hide completed"
+// no hover could clear it. A new timeline's run 1 is another run than the last one's run 1.
+{
+  const { revealedKeys, runKey, trackKeys } = await import('../src/freshKeys.ts');
+  const view = (research, projects = [], run = 1, timeline = 4) => ({
+    run,
+    saga: { timeline: timeline === null ? null : { number: timeline } },
+    nav: [{ id: 'research', visible: true }],
+    buildings: [],
+    commands: [],
+    resources: [],
+    research,
+    projects,
+  });
+  const card = (id, visible, done) => ({ id, visible, done });
+  const baseline = new Set();
+  const fresh = new Set();
+  let run = trackKeys(view([card('a', true, false)]), true, '', baseline, fresh);
+  assert.equal(run, '4:1');
+  assert.deepEqual([...fresh], [], 'what a run starts with is not new');
+  run = trackKeys(view([card('a', true, false), card('b', true, false)]), false, run, baseline, fresh);
+  assert.deepEqual([...fresh], ['research:b'], 'a card revealed mid-run is new');
+  run = trackKeys(view([card('a', true, false), card('b', true, true)]), false, run, baseline, fresh);
+  assert.deepEqual([...fresh], [], 'bought by a program before it was looked at: no marker left');
+  run = trackKeys(view([card('a', true, false), card('b', true, true), card('c', true, true)]), false, run, baseline, fresh);
+  assert.deepEqual([...fresh], [], 'revealed already bought: never new');
+  run = trackKeys(view([card('a', true, false)], [{ id: 'p', unlocked: true, completed: false }]), false, run, baseline, fresh);
+  assert.deepEqual([...fresh], ['project:p']);
+  run = trackKeys(view([card('a', true, false)], [{ id: 'p', unlocked: true, completed: true }]), false, run, baseline, fresh);
+  assert.deepEqual([...fresh], [], 'a project completed unseen: no marker left');
+  // Another timeline's run 1: a new baseline, nothing fresh carried.
+  fresh.add('research:a');
+  run = trackKeys(view([card('a', true, false)], [], 1, 5), false, run, baseline, fresh);
+  assert.equal(run, '5:1');
+  assert.deepEqual([...fresh], []);
+  assert.equal(runKey(view([], [], 3, null)), '0:3', 'Act 1 has no timeline');
+  assert.deepEqual(revealedKeys(view([card('a', false, true)])), ['nav:research'], 'a hidden card is not revealed');
+  edits += 11;
 }
 
 console.log(`unit ok (${cases.length + 4 + edits + act1.length} checks)`);

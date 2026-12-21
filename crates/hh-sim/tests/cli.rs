@@ -145,10 +145,10 @@ fn set_opt(mut a: Vec<String>, k: &str, v: &str) -> Vec<String> {
 /// The `author` rows are the generalist at medium's looks, not the expert
 /// ([`LADDER_PLAYERS`]): a generalist edit moves them with casual's.
 const PINNED: &[(&str, u64, &str)] = &[
-    ("random", 1, "5de7951018fb92b9"),
-    ("random", 2, "251c7edbbc75a20c"),
-    ("greedy", 1, "86c69e57a80bbc40"),
-    ("greedy", 2, "1625238865b1c039"),
+    ("random", 1, "61ada3e0c84a901a"),
+    ("random", 2, "d3f678b5b54c9c21"),
+    ("greedy", 1, "083afb662f7a2daa"),
+    ("greedy", 2, "bf30bf1d2157597d"),
     ("author", 1, "8e46c4690a841983"),
     ("author", 2, "a172eea07418dfaa"),
     ("casual", 1, "b8baf943905479d6"),
@@ -487,7 +487,7 @@ fn the_planner_under_the_author_and_the_reference_opening_play() {
 /// `planner/under.rs` or of the author's hooks keeps it; a change to how it plays, or a
 /// new search of the `career` strategies, moves it: `python scripts/set_pins.py` copies the
 /// new one in.
-const ECON_PIN: &str = "5f9b90ea5a174b1a";
+const ECON_PIN: &str = "3339b787d087164c";
 
 #[test]
 fn the_planner_under_the_author_is_pinned() {
@@ -509,7 +509,7 @@ fn the_planner_under_the_author_is_pinned() {
 /// The generalist's own play, pinned (221): 1,000 days of run 1 on seed 1. A refactor of
 /// `agents/generalist.rs` or its cases table keeps it; a change to how it plays moves it:
 /// `python scripts/set_pins.py` copies the new one.
-const GENERALIST_PIN: &str = "7d82ffe6b35d540f";
+const GENERALIST_PIN: &str = "67450b1d9d919809";
 
 #[test]
 fn the_generalist_is_pinned() {

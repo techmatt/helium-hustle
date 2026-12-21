@@ -113,6 +113,12 @@ export function ResearchCard({ v, r, fresh, readOnly = false }: { v: View; r: Re
       </div>
       {r.description && <p class="desc">{r.description}</p>}
       <EffectGroups v={v} groups={r.effects} />
+      {/* 431: Cheats' "All speeds" shows the 50x and 200x buttons with this still unbought. */}
+      {r.opens_fast_speeds && !r.done && store.cheatsEnabled && store.fastCheat && (
+        <p class="muted" data-testid="fast-cheat-note">
+          <PanelLine id="research.fast_cheat" />
+        </p>
+      )}
       {!r.done && (
         <div class="card-actions">
           <span>

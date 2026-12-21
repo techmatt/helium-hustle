@@ -112,8 +112,8 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   caps; a research costing under about 100 energy is wrong.
 - **Research lasts a run or forever (Matt, Dec 4; message 8082).** No timeline-scoped research:
   kept research is eternal (the content check refuses a kept item that isn't). The Research
-  header reads "Research resets each run." until a completed project keeps research, then
-  names that project (Matt, Dec 20; 429: [ui.md](ui.md)).
+  header's second half reads "research resets each run." until a completed project keeps
+  research, then names that project (Matt, Dec 20; 429: [ui.md](ui.md)).
 - **Sandbox run (Matt, Dec 5; 256).** A cheats-only test mode for the base's economy on its
   own, apart from the timeline's length; kept minimal. While on: boredom is frozen (no
   burnout, no forced retirement); the calendar is frozen (the run's day counter goes on, the

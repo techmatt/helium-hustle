@@ -165,7 +165,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         let things = rows
             .iter()
             .map(|x| {
-                let op = Op::Command { command: x.id.to_string(), target: None, count: 1 };
+                let op = Op::Command { command: x.id.to_string(), target: None, count: 1, up_to_rank: None };
                 (x.target.unwrap_or(x.name).to_string(), op, card(x.id), true)
             })
             .collect();
@@ -176,7 +176,9 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         };
         // The Fund commands' card is apart from `fund <project>`'s.
         let help = if verb == FUND { "fund_ideology".to_string() } else { norm(verb).replace(' ', "_") };
-        shape(&format!("{} <{slot}>", norm(verb)), Some(&help), things)
+        // 431: a Fund line's optional `up to rank K`.
+        let tail = if verb == FUND { " [up to rank K]" } else { "" };
+        shape(&format!("{} <{slot}>{tail}", norm(verb)), Some(&help), things)
     };
     let is_pads = |id: &str| content().command(id).is_some_and(|c| c.pads());
     group(
@@ -192,7 +194,10 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
                     return family(f, "");
                 }
                 let (Some(group), Some(g)) = (c.group, c.group.and_then(|g| content().command_group(g))) else {
-                    return plain(Op::Command { command: c.id.to_string(), target: None, count: 1 }, card(c.id));
+                    return plain(
+                        Op::Command { command: c.id.to_string(), target: None, count: 1, up_to_rank: None },
+                        card(c.id),
+                    );
                 };
                 let things = shown
                     .iter()
@@ -202,6 +207,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
                             command: group.to_string(),
                             target: x.target_id.map(str::to_string),
                             count: 1,
+                            up_to_rank: None,
                         };
                         (x.target.unwrap_or(x.name).to_string(), op, card(x.id), true)
                     })
@@ -244,7 +250,12 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         else {
             continue;
         };
-        let line = |good: Option<&String>| Op::Command { command: c.id.clone(), target: good.cloned(), count: 1 };
+        let line = |good: Option<&String>| Op::Command {
+            command: c.id.clone(),
+            target: good.cloned(),
+            count: 1,
+            up_to_rank: None,
+        };
         let things = std::iter::once(("all".to_string(), line(None), card(&c.id), true))
             .chain(goods.iter().map(|(id, name)| (name.clone(), line(Some(id)), card(&c.id), false)))
             .collect();
@@ -392,9 +403,12 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     // (a per-thing gauge's things among the readings, 295).
     let condition =
         |reading: &Reading, cmp: Cmp, at: Fx| Condition { first: Clause::new(reading.clone(), cmp, at), rest: None };
+    // 431: each reading under its list title (the filter finds "markets", "capacity"): a
+    // per-thing gauge whose entry is its title once ("Daily rate: Energy").
     let reading_name = |o: &crate::view::ReadingView| match (o.group, (*o.item).clone()) {
-        (Some(group), Some(item)) => format!("{group}: {item}"),
-        _ => (*o.label).clone(),
+        (Some(group), Some(item)) if group == o.section => format!("{group}: {item}"),
+        (Some(group), Some(item)) => format!("{}: {group}: {item}", o.section),
+        _ => format!("{}: {}", o.section, *o.label),
     };
     let ifs = v
         .readings

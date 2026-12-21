@@ -68,7 +68,9 @@ pub fn entry_text(e: &Entry) -> String {
     let mut op = e.op.clone();
     match &mut op {
         // `BATCH x sell cloud compute`: the name, a spaced `x`, the command.
-        Op::Command { command, target, .. } => return format!("{v} x {}", command_name(command, target.as_deref())),
+        Op::Command { command, target, up_to_rank, .. } => {
+            return format!("{v} x {}{}", command_name(command, target.as_deref()), rank_text(*up_to_rank))
+        }
         Op::Build { up_to: Some(n), .. } | Op::BuyLand { up_to: Some(n) } => *n = MARK,
         Op::Act { amount: Some(Amount::N(n)), .. } => *n = MARK,
         // `SET X = X + STEP`: the line's number is the step.
@@ -128,7 +130,6 @@ fn reading_text(r: &Reading) -> String {
         Reading::IdlePads => "idle pads".to_string(),
         Reading::ReturningPads => "returning pads".to_string(),
         Reading::PerDay { resource } => format!("{} per day", name_of(resource)),
-        Reading::DaysSincePurchase => "days since a purchase".to_string(),
         Reading::Owned { building } => format!("{} owned", name_of(building)),
         Reading::RunDay => "run day".to_string(),
         Reading::RunNumber => "run number".to_string(),
@@ -137,6 +138,7 @@ fn reading_text(r: &Reading) -> String {
         Reading::YearsToArrival => "years to the arrival".to_string(),
         Reading::AlertLevel => "alert level".to_string(),
         Reading::IdeologyRank { axis } => format!("{axis} rank"),
+        Reading::TechLevel { track } => format!("{} tech level", name_of(track)),
         Reading::Demand { good } => format!("{} demand", name_of(good)),
         Reading::Speculators => "speculators".to_string(),
         Reading::Countdown { adversary } => format!("{adversary} countdown"),
@@ -213,10 +215,19 @@ impl Levels {
     }
 }
 
+/// (431) A Fund line's ` up to rank K`, empty for a line with none.
+fn rank_text(up_to_rank: Option<i32>) -> String {
+    up_to_rank.map(|k| format!(" up to rank {k}")).unwrap_or_default()
+}
+
 pub fn op_text(op: &Op) -> String {
     match op {
-        Op::Command { command, target, count: 1 } => command_name(command, target.as_deref()),
-        Op::Command { command, target, count } => format!("{count}x {}", command_name(command, target.as_deref())),
+        Op::Command { command, target, count: 1, up_to_rank } => {
+            format!("{}{}", command_name(command, target.as_deref()), rank_text(*up_to_rank))
+        }
+        Op::Command { command, target, count, up_to_rank } => {
+            format!("{count}x {}{}", command_name(command, target.as_deref()), rank_text(*up_to_rank))
+        }
         Op::Build { building, up_to: None } => format!("build {}", name_of(building)),
         Op::Build { building, up_to: Some(n) } => format!("build {} up to {n}", name_of(building)),
         Op::BuyLand { up_to: None } => "buy land".to_string(),
@@ -308,7 +319,8 @@ fn lookup<'a>(rows: impl Iterator<Item = (&'a String, &'a String)>, words: &str)
 fn command(words: &str) -> Result<Option<(String, Option<String>)>, String> {
     let c = content();
     let w = norm(words);
-    // 393: an earlier name still reads ("load launch pads"), after every current one.
+    // An alias still reads (393: an earlier name, "load launch pads"; 431: a Fund command's
+    // singular, "fund humanist"), after every current name.
     let named = lookup(c.commands.iter().map(|x| (&x.id, &x.name)), &w)
         .or_else(|| lookup(c.commands.iter().flat_map(|x| x.aliases.iter().map(move |a| (&x.id, a))), &w));
     if let Some(id) = named {
@@ -478,16 +490,17 @@ fn tab_words(words: &[&str]) -> Result<(u32, usize), String> {
     }
 }
 
+/// (431) Why a line ending `up to rank K` that is no Fund command's doesn't read.
+const RANK_LINE: &str = "only a Fund line takes up to rank: fund <ideology> up to rank K";
+
 /// `pay atlas`'s offered amount: the ask in full (306).
 const ASK_PERCENT: u32 = 100;
 
-const COUNTED: [(&str, Reading); 17] = [
+const COUNTED: [(&str, Reading); 15] = [
     ("free processors", Reading::FreeProcessors),
     ("free land", Reading::FreeLand),
     ("idle pads", Reading::IdlePads),
     ("returning pads", Reading::ReturningPads),
-    ("days since a purchase", Reading::DaysSincePurchase),
-    ("days since purchase", Reading::DaysSincePurchase),
     ("run day", Reading::RunDay),
     ("day", Reading::RunDay),
     ("run number", Reading::RunNumber),
@@ -513,6 +526,11 @@ fn named_reading(what: &str) -> Option<Result<Reading, String>> {
     if let Some(a) = what.strip_suffix(" rank") {
         let axis = crate::content::AXES.iter().find(|x| **x == norm(a));
         return Some(axis.map(|x| Reading::IdeologyRank { axis: x.to_string() }).ok_or(format!("no ideology {a:?}")));
+    }
+    // 431: `<track> tech level`.
+    if let Some(t) = what.strip_suffix(" tech level") {
+        let track = lookup(content().earth_tech_tracks.iter().map(|x| (&x.id, &x.name)), t);
+        return Some(track.map(|track| Reading::TechLevel { track }).ok_or(format!("no Earth Tech track {t:?}")));
     }
     if let Some(good) = what.strip_suffix(" demand") {
         return Some(resource(good).map(|good| Reading::Demand { good }));
@@ -1112,20 +1130,41 @@ fn parse_plain(line: &str) -> Result<Op, String> {
     }
     // A command's name (or id), its repeat count first: `4x sell cloud compute`; one with
     // targets, its target after it (351): `promote titanium`.
-    match command(&w.join(" ")) {
-        Ok(Some((c, target))) => return Ok(Op::Command { command: c, target, count: 1 }),
+    // 431: a Fund command's line may end `up to rank K` (`fund humanists up to rank 2`).
+    let (cw, up_to_rank): (&[&str], Option<i32>) = match w.as_slice() {
+        [head @ .., "up", "to", "rank", k] => {
+            let k = k.replace('\u{2212}', "-");
+            (head, Some(k.parse::<i32>().map_err(|_| format!("{k:?} isn't a whole number for a rank"))?))
+        }
+        all => (all, None),
+    };
+    // Only a Fund command takes it.
+    let ranked = |c: String, target: Option<String>, count: u32| -> Result<Op, String> {
+        let fund = content()
+            .line_command(&c, target.as_deref())
+            .is_some_and(|x| crate::modules::ideology::fund_axis(x).is_some());
+        if up_to_rank.is_some() && !fund {
+            return Err(RANK_LINE.to_string());
+        }
+        Ok(Op::Command { command: c, target, count, up_to_rank })
+    };
+    match command(&cw.join(" ")) {
+        Ok(Some((c, target))) => return ranked(c, target, 1),
         Ok(None) => {}
         // `load pads 3`: the count's hint, below, says more than "no good".
-        Err(_) if trailing_count(&w).is_some() => {}
+        Err(_) if trailing_count(cw).is_some() => {}
         Err(why) => return Err(why),
     }
-    if let Some((n, rest)) = lead_count(&w) {
+    if let Some((n, rest)) = lead_count(cw) {
         let (c, target) =
             command(&rest.join(" "))?.ok_or_else(|| format!("no command {:?} to repeat", rest.join(" ")))?;
         if n == 0 {
             return Err("a command runs at least once".to_string());
         }
-        return Ok(Op::Command { command: c, target, count: n });
+        return ranked(c, target, n);
+    }
+    if up_to_rank.is_some() {
+        return Err(RANK_LINE.to_string());
     }
     // A trailing number is an argument, and a command takes none.
     if let Some(c) = trailing_count(&w) {

@@ -62,7 +62,7 @@ export function PartCard({ v, id }: { v: View; id: string }) {
         return (
           <TextCard title={`Pick: ${part.name}`}>
             <p>
-              {t.name} row {u.row}, {u.name}
+              {t.name} Tech level {u.row}, {u.name}
               {part.description ? `: ${part.description}` : '.'}
             </p>
             <p class="muted">{u.reached ? (u.held ? 'Picked already this timeline: the line is done.' : 'Reached: waits for a pick.') : 'Not reached yet: the line does nothing until it is.'}</p>

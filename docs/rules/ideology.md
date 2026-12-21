@@ -119,7 +119,9 @@ Run 1, and the first run after a timeline's end (the career resets), start every
 
 None directly. Funding is a command run by programs: Fund Nationalists, Fund Humanists and
 Fund Rationalists (`content/commands.json`, 2 energy and 5 credits each), which need the
-Geopolitical Intelligence research.
+Geopolitical Intelligence research. A program's Fund line may stop at a rank (431: `fund
+humanists up to rank 2`, [programs.md](programs.md)), and a program reads each rank once the
+Ideologies panel is open ([programs-readings.md](programs-readings.md)).
 
 ## Params
 
