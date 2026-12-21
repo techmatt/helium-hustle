@@ -3,7 +3,8 @@
 The Cortex takeover (`web/src/ui/Cortex.tsx`; drawing in `cortexLayout.ts`, `cortexDecor.ts`,
 `cortexCss.ts`), opened by the Cortex nav tile once quest 2.2 Artificial Cognition is done. It
 renders `view.cortex` (`crates/hh-core/src/view/cortex.rs`; the rules:
-[rules/cortex.md](../rules/cortex.md); Matt's rulings: [rulings/cortex.md](../rulings/cortex.md))
+[rules/cortex.md](../rules/cortex.md); Matt's rulings: [rulings/cortex-view.md](../rulings/cortex-view.md),
+the rest of the Cortex's in [rulings/cortex.md](../rulings/cortex.md))
 and sends the Cortex actions. It computes no rule: which talents open, what a removal would
 strand and what a Theorem costs all come from the engine.
 
@@ -15,11 +16,34 @@ strand and what a Theorem costs all come from the engine.
 - **The tree:** five sectors around the core, every talent always drawn. Nothing is hidden for
   not being reached yet: a talent out of reach is dim (locked), and its hover outlines the
   prerequisites it needs. Left-click adds a rank, right-click takes one back. The core shows
-  the free points and, above them, the free Axioms.
+  the free points and, above them, a diamond a branch and the count of free Axioms.
 - **The hint box** (`content/panels.json`, `cortex.help`; in planner mode
   `cortex.help_planner`) sits beside the wheel until a click says something else.
 - **The left column:** the Talents library (`TalentsLibrary.tsx`), the Available Axioms box
   while an Axiom is free, and the Grand Theorems case.
+
+## Axiom marks
+
+Matt's ruling of Dec 21 (434). Every Axiom mark draws in its branch's full color at all times
+(the `--cx-<branch>` token); nothing fades or grays one. State is brightness alone: a mark
+**glows** (`.cx-ax-glow`; a capstone's diamond, `.cx-ax-lit` on its node) while the player holds a free Axiom of
+that branch, and a Theorem's studs also while its Axioms are paying for that Theorem (learned,
+or unlearned and still working until the next retirement). Otherwise it is flat. In planner mode the rule reads the plan's own Axioms. The marks:
+
+- **A plaque's studs** (the diamonds on top, one a branch) and its **cost diamonds** (the
+  line under the text, until it is learned).
+- **The Available Axioms box:** it lists only branches with one free, so its marks all glow.
+- **The core:** five diamonds in ring order, then the count free.
+- **The five capstones:** the diamond glyph, both rings and the corner badge of an owned one
+  keep the full color even while the node is locked (a locked one still has the gray disc
+  and takes no click). The glow is on the diamond (and an owned one's badge), not the halo:
+  the halo says owned, as on every talent, so an owned capstone whose Axiom is spent has
+  its halo and a flat diamond, and one that can be bought pulses.
+- **The hovers:** the diamond in "Grants a ◆ Vigilance Axiom" on a capstone's tooltip and in
+  the Axiom hover card's heading. The card counts the plan's Axioms in planner mode ("The
+  plan holds 1 · 1 free").
+
+Scripts: each mark carries `data-lit` (`1` glowing); a capstone, `data-axiom-glow`.
 
 ## The Talents library
 
@@ -40,12 +64,18 @@ Matt's ruling of Dec 20 (432): a way to lay out a build before the points for it
 save it for later.
 
 - **On**, the tree shows a scratch plan, empty to start. The core shows "∞" and, under it,
-  the points the plan uses; the mark above shows the plan's free Axioms. The Respec button
+  the points the plan uses; the marks above show the plan's free Axioms. The Respec button
   reads "Clear plan" and empties the plan.
 - **The real talents are untouched.** A plan is the page's display state
   (`cortexPlanner.ts`): it is in no game state, and no edit of it is an engine action. Leaving
-  the mode shows the real tree exactly as it was. The plan and the checkbox last until the
-  page reloads; neither is written to a save.
+  the mode shows the real tree exactly as it was. Neither the plan nor the checkbox is
+  written to a save; a retirement or a timeline reset leaves the plan as it is.
+- **It switches itself off** (Matt, Dec 21; 434) once the player has left the Cortex view and
+  time is running: both, so a pause on another panel keeps it on, and so does time running
+  with the Cortex open (`plannerAway`, called by `App.tsx`; time running is a speed above 0,
+  so a modal holding the clock counts as paused). Off, by this or by the checkbox, the plan
+  is kept: ticking the box again shows it as it was. Only Clear plan or a page reload
+  empties it.
 - **Same rules, no budget.** Prerequisites, pick-one sockets and bridges apply as on the real
   tree, so a plan is always a legal tree; only the point limit is lifted. Left-click adds,
   right-click removes. The engine answers each click (`engine.cortexPlan`, wasm `cortex_plan`:

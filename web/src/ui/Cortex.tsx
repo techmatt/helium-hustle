@@ -196,6 +196,8 @@ const live = {
   canLearn: new Set<string>(),
   /** (432) Planner mode is on: the tree drawn is the plan (`cortexPlanner.ts`). */
   planning: false,
+  /** (434) Each branch's free Axioms (in planner mode the plan's): its marks glow while any. */
+  axFree: {} as Record<string, number>,
   flash: null as string | null,
   /** The run (timeline:run) `flash` was said in: it speaks of that run's retirement, so a
    * later run drops it. */
@@ -222,7 +224,12 @@ function refresh(cx: CortexView): void {
   live.theorems = new Set(cx.theorems.filter((t) => t.learned).map((t) => t.id));
   live.activeTheorems = new Set(cx.theorems.filter((t) => t.active).map((t) => t.id));
   live.canLearn = new Set(cx.theorems.filter((t) => t.can_learn).map((t) => t.id));
+  live.axFree = Object.fromEntries(cx.sectors.map((x) => [x.id, x.axioms_free]));
 }
+/** (434, Matt, Dec 21) An Axiom mark is always in its branch's full color; it glows while
+ * the player holds a free Axiom of that branch (a Theorem's studs also while learned). */
+const axGlow = (branch: string) => (live.axFree[branch] ?? 0) > 0;
+const GLOW = ' cx-ax-glow';
 const rank = (id: string) => live.ranks[id] ?? 0;
 /** (376) The action just made was a draft one (the game paused): read from the view it left. */
 const drafting = () => !!store.view.cortex?.draft;
@@ -598,7 +605,9 @@ function Cortex({ s }: { s: Store }) {
   const need: Record<string, Need> = {};
   for (const p of needLock?.req ?? []) need[p] = fullIn(p) ? 'have' : 'miss';
   const freeSectors = cx.sectors.filter((x) => x.axioms_free > 0);
-  const freeAxioms = new Map(cx.sectors.map((x) => [x.id, x.axioms_free]));
+  // The core's Axiom marks: a diamond a branch, then the count free, centered together.
+  const AX_STEP = 11;
+  const axW = AX_STEP * (SECTORS.length - 1) + 8 + 5 + 7.2 * String(axFree).length;
   return (
     <div class="cx-root" data-testid="cortex" data-planner={plan ? '1' : '0'}>
       <style>{CSS}</style>
@@ -815,14 +824,21 @@ function Cortex({ s }: { s: Store }) {
               <text class={`cx-core-sub${plan ? ' cx-core-sub-plan' : ''}`} y="30" id="cortex-core-sub">
                 {plan ? `${plan.points} ${plan.points === 1 ? 'POINT' : 'POINTS'} USED` : tpFree === 1 ? 'FREE POINT' : 'FREE POINTS'}
               </text>
-              {/* "◆ N" laid out as the mono text was (each character 0.6em, 7.2 px), the
-                  diamond drawn: Plex lacks ◆, and the browser's font search for it is slow. */}
-              <path
-                class="cx-core-ax-mark"
-                d={`M${f1(-3.6 * (1 + String(axFree).length))} -37.7l3.5 3.5-3.5 3.5-3.5-3.5z`}
-                aria-hidden="true"
-              />
-              <text class="cx-core-ax" x="7.2" y="-30">
+              {/* 434: "◆◆◆◆◆ N": a diamond a branch in its color, glowing while that branch
+                  has an Axiom free, then the count free (mono, each character 7.2 px). Drawn:
+                  Plex lacks ◆, and the browser's font search for it is slow. */}
+              {SECTORS.map((sd, k) => (
+                <path
+                  key={sd.id}
+                  class={`cx-core-ax-mark${axGlow(sd.id) ? GLOW : ''}`}
+                  data-axiom-branch={sd.id}
+                  data-lit={axGlow(sd.id) ? '1' : '0'}
+                  style={{ color: color(sd.id) }}
+                  d={`M${f1(-axW / 2 + 4 + AX_STEP * k)} -38.2l4 4-4 4-4-4z`}
+                  aria-hidden="true"
+                />
+              ))}
+              <text class="cx-core-ax" x={f1(axW / 2 - 3.6 * String(axFree).length)} y="-30">
                 {axFree}
               </text>
             </g>
@@ -876,7 +892,11 @@ function Cortex({ s }: { s: Store }) {
               <div class="cx-axioms-list">
                 {freeSectors.map((x) => (
                   <span key={x.id} class="cx-ax" data-axiom-branch={x.id} style={{ color: color(x.id) }} {...axiomHelp(x.id)}>
-                    <Diamond /> {x.name} <b>×{x.axioms_free}</b>
+                    {/* 434: listed means free, so its mark glows. */}
+                    <span class={`cx-ax-mark${GLOW}`} data-lit="1">
+                      <Diamond />
+                    </span>{' '}
+                    {x.name} <b>×{x.axioms_free}</b>
                   </span>
                 ))}
                 {cx.axioms_earth_tech > 0 && (
@@ -934,13 +954,14 @@ function Cortex({ s }: { s: Store }) {
                   >
                     <span class="cx-rivet cx-rivet-l" />
                     <span class="cx-rivet cx-rivet-r" />
-                    {/* 408 (Matt, Dec 19): each branch's stud lights while one of its Axioms is
-                        free (or the Theorem is learned, its Axioms spent on it), dim otherwise. */}
+                    {/* 434 (Matt, Dec 21): each branch's stud in its full color always; it glows
+                        while one of that branch's Axioms is free, or while one is paying for
+                        this Theorem (learned, or working until the next retirement). */}
                     <span class="cx-plaque-studs">
                       {t.branches.map((b) => {
-                        const lit = have || (freeAxioms.get(b) ?? 0) > 0;
+                        const lit = have || works || axGlow(b);
                         return (
-                          <span key={b} class={`cx-stud${lit ? '' : ' cx-stud-dim'}`} data-lit={lit ? '1' : '0'} style={{ background: color(b) }} title={sectorOf(b).name} />
+                          <span key={b} class={`cx-stud${lit ? GLOW : ''}`} data-axiom-branch={b} data-lit={lit ? '1' : '0'} style={{ background: color(b), color: color(b) }} title={sectorOf(b).name} />
                         );
                       })}
                     </span>
@@ -960,13 +981,25 @@ function Cortex({ s }: { s: Store }) {
                         'Unlearned at your next retirement: works until then'
                       ) : (
                         <>
-                          {/* One Axiom of each branch: each diamond's hover is its branch's (404). */}
-                          {Array.from({ length: t.cost }, (_, k) => (
-                            <span key={k} class="cx-cost-ax" data-axiom-branch={t.branches[k]} {...(t.branches[k] ? axiomHelp(t.branches[k]) : {})}>
-                              <Diamond />
-                            </span>
-                          ))}
-                          {/* 408: no "N Axioms, one of each branch" line: the studs above show which are free. */}
+                          {/* One Axiom of each branch: each diamond's hover is its branch's (404),
+                              and its color too, glowing while that branch has one free (434). */}
+                          {Array.from({ length: t.cost }, (_, k) => {
+                            const b: string | undefined = t.branches[k];
+                            const lit = !!b && axGlow(b);
+                            return (
+                              <span
+                                key={k}
+                                class={`cx-cost-ax${lit ? GLOW : ''}`}
+                                data-axiom-branch={b}
+                                data-lit={lit ? '1' : '0'}
+                                style={b ? { color: color(b) } : undefined}
+                                {...(b ? axiomHelp(b) : {})}
+                              >
+                                <Diamond />
+                              </span>
+                            );
+                          })}
+                          {/* 408: no "N Axioms, one of each branch" line. */}
                           {can && <span class="cx-dim"> {plan ? 'plan' : 'learn'}</span>}
                         </>
                       )}
@@ -1023,6 +1056,10 @@ function Socket({
   const planNums = live.planning ? planNumbers(n.id) : [];
   const planW = Math.max(22, 9.5 * planNums.join(',').length + 9);
   const drawSt: State = pend === 'removing' && st !== 'owned' ? (dr >= n.ranks ? 'owned' : 'partial') : st;
+  // 434: a capstone's diamond is its branch's Axiom mark: full color in every state, glowing
+  // while an Axiom of the branch is free. Its halo says owned, as on every talent.
+  const end = n.kind === 'end';
+  const axLit = end && axGlow(n.sector);
   const ctx = (e: MouseEvent) => {
     e.preventDefault();
     onRemove();
@@ -1106,7 +1143,8 @@ function Socket({
       : null;
   return (
     <g
-      class={`cx-node cx-${n.kind} cx-${drawSt}${pend ? ` cx-pend-${pend}` : ''}${live.draft.has(n.id) ? ' cx-draft' : ''}${hover !== undefined ? ' cx-hover' : ''}${refused ? ' cx-refused' : ''}`}
+      class={`cx-node cx-${n.kind} cx-${drawSt}${pend ? ` cx-pend-${pend}` : ''}${live.draft.has(n.id) ? ' cx-draft' : ''}${hover !== undefined ? ' cx-hover' : ''}${refused ? ' cx-refused' : ''}${axLit ? ' cx-ax-lit' : ''}`}
+      data-axiom-glow={end ? (axLit ? '1' : '0') : undefined}
       transform={`translate(${f1(n.x)} ${f1(n.y)})`}
       style={{ color: c }}
       data-node={n.id}
@@ -1190,7 +1228,11 @@ function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; s
       <>
         {price} · Grants a{' '}
         <span class="cx-tip-axiom" style={{ color: `color-mix(in srgb, ${color(s.id)} var(--cx-ink-mix), var(--cx-strong))` }}>
-          ◆ {s.name} Axiom
+          {/* 434: the mark in the branch's full color, glowing while one is free. */}
+          <span class={`cx-ax-mark${axGlow(s.id) ? GLOW : ''}`} data-lit={axGlow(s.id) ? '1' : '0'} style={{ color: color(s.id) }}>
+            <Diamond />
+          </span>{' '}
+          {s.name} Axiom
         </span>
       </>
     ) : (

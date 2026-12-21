@@ -25,7 +25,8 @@ import { PartCard, TrackCards } from './earthTechCards';
 import { lineText } from './ProgramLogic';
 import { helpText, termHelp } from './helpText';
 import { placeCard } from './helpPlace';
-import { Chip, chipColor, NavIcon } from './icons';
+import { Chip, chipColor, Diamond, NavIcon } from './icons';
+import { planner } from './cortexPlanner';
 
 /** Hover this long before a card opens; moving from one target to the next is instant. */
 const OPEN_MS = 120;
@@ -236,13 +237,20 @@ function TipCard({ text }: { text: string }) {
 function AxiomCard({ v, id }: { v: View; id: string }) {
   const s = v.cortex?.sectors.find((x) => x.id === id);
   if (!s) return <TipCard text={id} />;
+  // 434: in planner mode the card reads the plan's own Axioms, as the marks do.
+  const n = (planner.on && planner.view?.sectors.find((x) => x.id === id)) || s;
+  const lit = n.axioms_free > 0;
   return (
     <div class="hc-body hc-tip" data-axiom-card={id}>
       <div class="hc-tip-head" style={{ color: `var(--cx-${id})` }}>
-        ◆ {s.name} Axiom
+        {/* 434: the mark glows while an Axiom of the branch is free (cortexCss.ts). */}
+        <span class={`cx-ax-mark${lit ? ' cx-ax-glow' : ''}`} data-lit={lit ? '1' : '0'}>
+          <Diamond />
+        </span>{' '}
+        {s.name} Axiom
       </div>
       <div class="hc-line">
-        You hold {s.axioms} · {s.axioms_free} free
+        {planner.on ? 'The plan holds' : 'You hold'} {n.axioms} · {n.axioms_free} free
       </div>
     </div>
   );

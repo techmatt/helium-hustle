@@ -46,6 +46,7 @@ import { CalendarHead, CalendarRetire, calendarShown, Dyson, EndSummaryBody, Vau
 import { TakeoverView } from './Takeover';
 import { Scene } from './Scene';
 import { cortexTakeover } from './Cortex';
+import { plannerAway } from './cortexPlanner';
 import { programsTakeover } from './Programs';
 import { timelineTakeover } from './TimelineView';
 import { earthTechTakeover } from './EarthTechView';
@@ -149,6 +150,9 @@ export function App() {
   useEffect(() => {
     if (takeoverId !== null && takeover === null) setTakeoverId(null);
   }, [takeoverId, takeover]);
+  // 434 (Matt, Dec 21): planner mode ends once the Cortex is left and time runs (a held
+  // clock, a modal's included, is speed 0); the plan is kept.
+  plannerAway(takeover?.id === cortexTakeover.id, live.speed > 0);
   const closeTakeover = useCallback(() => setTakeoverId(null), []);
   // 250: an arrival wave is fought on the Space screen: on its day the game switches there
   // (and back there if it's closed mid-fight). Without the Space tile (a cheat's arrival

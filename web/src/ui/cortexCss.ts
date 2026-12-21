@@ -144,7 +144,13 @@ export const CSS = `
 .cx-core-num { font-size: 36px; font-weight: 600; text-anchor: middle; fill: #2a1800; font-family: var(--font-mono); }
 .cx-core-sub { font-size: 8.5px; letter-spacing: 1.5px; font-weight: 600; text-anchor: middle; fill: #4a2c00; }
 .cx-core-ax { font-size: 12px; font-weight: 600; text-anchor: middle; fill: #4a2c00; font-family: var(--font-mono); }
-.cx-core-ax-mark { fill: #4a2c00; }
+.cx-core-ax-mark { fill: currentColor; stroke: #2a1800; stroke-width: 0.9; }
+/* 434 (Matt, Dec 21): an Axiom mark is in its branch's full color always (its \`color\`); this
+   glow, and nothing else, says an Axiom of the branch is free (or paying for the Theorem the
+   mark sits on). Outside .cx-root too: the app's hover card draws one. */
+.cx-ax-glow { filter: brightness(1.2) drop-shadow(0 0 1px currentColor) drop-shadow(0 0 3.5px currentColor); }
+.cx-core-ax-mark.cx-ax-glow { stroke: #fff3d6; filter: brightness(1.18) drop-shadow(0 0 2px #fff3d6) drop-shadow(0 0 5px #fff3d6); }
+.cx-ax-mark { display: inline-flex; }
 @keyframes cx-breathe { from { opacity: 0.55; } to { opacity: 1; } }
 
 .cx-node { cursor: pointer; outline: none; }
@@ -172,7 +178,17 @@ export const CSS = `
 .cx-bridge-fill { pointer-events: none; }
 .cx-pip { fill: var(--cx-sock); stroke: currentColor; stroke-width: 1.4; stroke-opacity: 0.8; pointer-events: none; }
 .cx-pip-on { fill: currentColor; stroke: var(--cx-hover); stroke-opacity: 0.8; }
-.cx-axiom-badge path { fill: #ffd27a; stroke: #3a2200; stroke-width: 1.2; }
+/* 434: a capstone's diamond is its branch's Axiom mark: it, the rings and the badge keep the
+   full color when locked, and the diamond (and an owned one's badge) glows while an Axiom of
+   the branch is free. The halo says owned, as on every talent (Matt, Dec 21). An owned
+   one's diamond is the owned-glyph ink on the branch's fill, so its glow is the pulse white. */
+.cx-end.cx-locked .cx-glyph, .cx-end.cx-open .cx-glyph { opacity: 1; }
+.cx-end.cx-locked .cx-disc { stroke-opacity: 1; stroke-width: 2.2; }
+.cx-end .cx-end-ring { stroke-opacity: 1; }
+.cx-axiom-badge path { fill: currentColor; stroke: var(--cx-sock); stroke-width: 1.4; }
+.cx-end.cx-ax-lit .cx-axiom-badge { filter: brightness(1.2) drop-shadow(0 0 2px currentColor) drop-shadow(0 0 5px currentColor); }
+.cx-end.cx-ax-lit .cx-glyph { filter: brightness(1.2) drop-shadow(0 0 2px currentColor) drop-shadow(0 0 5px currentColor); }
+.cx-end.cx-ax-lit.cx-owned:not(.cx-pend-adding) .cx-glyph { filter: drop-shadow(0 0 1.5px var(--cx-pulse)) drop-shadow(0 0 4px var(--cx-pulse)); }
 .cx-slice { fill: var(--cx-sock); stroke: currentColor; stroke-width: 1.8; }
 .cx-part .cx-glyph { opacity: 0.85; }
 .cx-locked .cx-slice { fill: var(--cx-locked-fill); stroke-opacity: var(--cx-locked-a); }
@@ -297,7 +313,6 @@ export const CSS = `
 .cx-rivet-r { right: 6px; }
 .cx-plaque-studs { display: flex; gap: 5px; }
 .cx-stud { width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid var(--cx-stud-line); }
-.cx-stud-dim { opacity: 0.25; filter: grayscale(0.6); }
 .cx-plaque-name { font-size: 12.5px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--cx-brass-name); }
 .cx-plaque-text { font-size: 11px; line-height: 1.3; color: var(--cx-brass-sub); }
 .cx-plaque.cx-have .cx-plaque-text { color: inherit; }

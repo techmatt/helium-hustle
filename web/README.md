@@ -128,7 +128,8 @@ keep its box.
   `window.hhDebug` (`src/debugHook.ts`, wrapped by `cdp.mjs`'s `driver`). A script buying a
   Cortex talent clicks the node's inner `<g>` (`[data-node="id"] g`); removing is a
   `contextmenu` event on the `[data-node]` group. Planner mode (432) is `#cortex-planner`; a
-  planned node's number is its `.cx-plan-num` badge's `data-plan-number`.
+  planned node's number is its `.cx-plan-num` badge's `data-plan-number`. An Axiom mark that
+  glows (434) has `data-lit="1"`, a capstone `data-axiom-glow="1"`.
 - **The autoplayer** (docs/rulings/sim-debug.md; `hh_sim::live`, wasm `Autoplayer`): Settings'
   Cheats has a select per `autoplayer_info` parameter. `runTicks` stops at its
   looks, applying its actions by `applyNow` (`act`'s path); a modal holding the clock holds

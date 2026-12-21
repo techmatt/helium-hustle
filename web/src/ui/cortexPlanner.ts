@@ -4,7 +4,9 @@
 // real talents never change. Every rule is the engine's (`engine.cortexPlan`: the tree's
 // prerequisites, pick-one sockets, bridges and Axioms, with the point limit lifted); this
 // file holds the plan between clicks and lays its view over the real tree's for drawing.
-// The plan lasts until the page reloads.
+// The plan lasts until the page reloads or Clear plan. The mode turns itself off once the
+// player has left the Cortex with time running (434, `plannerAway`); off, by that or by the
+// checkbox, the plan is kept, so ticking the box again shows it as it was.
 
 import { engine, type CortexPlanEdit, type CortexPlanView, type CortexSetup, type CortexView } from '../engine';
 
@@ -15,6 +17,13 @@ export const planner = {
   setup: {} as CortexSetup,
   view: null as CortexPlanView | null,
 };
+
+/** (434, Matt, Dec 21) Planner mode turns off once the player has left the Cortex view and
+ * time is running: both, so a pause on another panel keeps it on, and so does time running
+ * with the Cortex open. The plan itself stays. Called by the app with what the page shows. */
+export function plannerAway(cortexOpen: boolean, running: boolean): void {
+  if (planner.on && !cortexOpen && running) planner.on = false;
+}
 
 /** The plan's view (asked of the engine once, then after each edit). */
 export function planView(): CortexPlanView {
