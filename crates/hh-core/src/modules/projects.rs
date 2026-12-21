@@ -601,6 +601,20 @@ pub fn keeps_research(g: &GameState) -> bool {
     live_rewards(g).any(|r| matches!(r, ProjectReward::KeepResearch))
 }
 
+/// The completed projects whose reward keeps research across runs, in content order, each
+/// once (429: the Research header names them): `keep_research` (all of the timeline's) or
+/// `starting_research` (the items it lists).
+pub fn research_keepers(g: &GameState) -> Vec<&'static Project> {
+    let mut out: Vec<&'static Project> = Vec::new();
+    for (p, r) in live_rewards_of(g) {
+        let keeps = matches!(r, ProjectReward::KeepResearch | ProjectReward::StartingResearch { .. });
+        if keeps && !out.iter().any(|x| x.id == p.id) {
+            out.push(p);
+        }
+    }
+    out
+}
+
 /// Resources added at the start of every run from completed projects' `starting_resources`
 /// (271), once each (a project done for good has one completion).
 pub fn starting_resources(g: &GameState) -> Vec<(String, Fx)> {

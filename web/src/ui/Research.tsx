@@ -21,10 +21,13 @@ export function Research({ s }: { s: Store }) {
     <div class="panel" data-panel="research">
       {/* The help line keeps "research resets each run": from the reveal a timeline's end
           takes all research but the eternal kept items (219); a kept item's ∞ chip explains
-          itself on hover (Matt, 336's parked edit). The chip: Science held and its rate. */}
+          itself on hover (Matt, 336's parked edit). 429 (Matt): once a completed project
+          keeps research across runs the line names it instead (the engine's
+          `research_kept_by`). The chip: Science held and its rate. */}
       <PanelHeader
         title="Research"
-        help="research.intro"
+        help={v.research_kept_by ? 'research.intro_kept' : 'research.intro'}
+        vars={v.research_kept_by ? { projects: v.research_kept_by } : undefined}
         chip={
           <span data-testid="research-science">
             <ResChip v={v} id="science" /> {held(sci?.amount ?? '0')} <span class="muted">{perDay(sci?.per_day ?? '0')}</span>

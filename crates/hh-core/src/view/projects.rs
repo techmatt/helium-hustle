@@ -228,7 +228,7 @@ pub fn reward_text(p: &Project) -> Vec<String> {
                 let list: Vec<String> = research.iter().map(|x| name(x)).collect();
                 format!("Every run starts with {} researched", super::effects::listed(&list))
             }
-            ProjectReward::BoredomModifiers { base_rate_mult, command_boredom } => {
+            ProjectReward::BoredomModifiers { command_boredom } => {
                 // Each command's own boredom, then its new value, in the form Matt gave
                 // (2026-11-27: "Sell Cloud Compute boredom 0.1 → 0.15"; 283 replaced that entry):
                 // today "Introspect boredom 0 → -0.1", a relief.
@@ -239,10 +239,7 @@ pub fn reward_text(p: &Project) -> Vec<String> {
                         format!("{} boredom {} → {}", name(c), two_places(was), two_places(*v))
                     })
                     .collect();
-                match base_rate_mult.filter(|m| *m != Fx::ONE) {
-                    None => cmds.join(", "),
-                    Some(m) => format!("Boredom growth ×{}; {}", two_places(m), cmds.join(", ")),
-                }
+                cmds.join(", ")
             }
             ProjectReward::CommandCosts { command, costs } => {
                 let list: Vec<String> =

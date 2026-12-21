@@ -14,7 +14,7 @@
   {"id": "r3_fixed", "name": "Hands Off the Lab", "row": "row3", "description": "Fixed programs: earn 12,000 Earth Tech in a run.", "fixed_program": true, "condition": {"type": "produced_in_run", "resource": "earth_tech_points", "at_least": "12000"}},
   {"id": "deep_thought", "name": "Deep Thought", "row": "row3", "description": "Earn 1,850 Insight in one run.", "condition": {"type": "produced_in_run", "resource": "insight", "at_least": "1850"}},
   {"id": "railgun", "name": "Railgun", "row": "row3", "description": "Move 3,500 cargo by Mass Driver in one run.", "condition": {"type": "driver_cargo_in_run", "at_least": "3500"}},
-  {"id": "arbitrageur", "name": "Arbitrageur", "row": "row3", "description": "In a year of a run whose launches pay 20,000 credits, keep the speculators' take under 6% of what those launches would pay.", "condition": {"type": "speculator_share_in_year", "share_under": "0.06", "pay_at_least": "20000"}},
+  {"id": "arbitrageur", "name": "Arbitrageur", "row": "row3", "description": "In one year of a run, have launches pay 20,000 credits while the speculators take under 6% of what those launches would pay.", "condition": {"type": "speculator_share_in_year", "share_under": "0.06", "pay_at_least": "20000"}},
   {"id": "broad_front", "name": "Broad Front", "row": "row3", "description": "Reach 4 upgrades on every Earth Tech track by 2150.", "condition": {"type": "earth_tech_rows_by_year", "rows": 4, "by_year": 2150}},
   {"id": "iron_wall", "name": "Iron Wall", "row": "row3", "description": "Win the second arrival wave without losing a ship.", "condition": {"type": "wave_won_keeping_ships", "share_at_least": "1", "wave": 2}},
   {"id": "r4_fixed", "name": "Year of Rails", "row": "row4", "description": "Fixed programs: earn 3,000 credits by day 365 of a run.", "fixed_program": true, "condition": {"type": "produced_in_run", "resource": "credits", "at_least": "3000", "by_day": 365}},
@@ -28,5 +28,5 @@
   {"id": "twin_capstones", "name": "Twin Capstones", "row": "row5", "description": "Reach the last upgrade of any two Earth Tech tracks in one timeline.", "condition": {"type": "earth_tech_final", "tracks": 2}},
   {"id": "generous_neighbor", "name": "Generous Neighbor", "row": "row5", "description": "Give ATLAS 1,000 Insight in one timeline.", "condition": {"type": "atlas_paid_in_timeline", "at_least": "1000"}},
   {"id": "endless_run", "name": "Endless Run", "row": "row5", "description": "Have a single run last 13 years.", "condition": {"type": "run_days", "days": 4745}},
-  {"id": "lean_fleet", "name": "Lean Fleet", "row": "row5", "description": "Win wave 3 with a fleet that cost under 320,000 ship points as it met wave 1.", "condition": {"type": "wave_won_under_cost", "wave": 3, "cost_at_most": "320000"}}
+  {"id": "lean_fleet", "name": "Lean Fleet", "row": "row5", "description": "Win wave 3 with a fleet that cost at most 320,000 ship points as it met wave 1.", "condition": {"type": "wave_won_under_cost", "wave": 3, "cost_at_most": "320000"}}
 ]

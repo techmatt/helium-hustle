@@ -113,13 +113,15 @@ written for:
 - a milestone whose median run falls outside its window, or that half or fewer of the seeds
   reached (`judge.late_percent`), or that no seed reached in a career long enough to reach it;
 - a run-1 milestone (M1, M2) whose median day falls outside its day window;
-- run 1's median length outside its player's band (`author` 800–1,100 ticks, `casual`
-  1,300–1,700; set when boredom ended run 1: since 288 it ends at the Telescope);
-- the author's run 1 outside 25–35 real minutes under `mixed`, or not judged because the spec
-  names no human model.
+- run 1's median length outside its player's band (`run1.ticks` in the milestones file, one
+  band for `author` and one for `casual`). The bands were set when boredom ended run 1; since
+  288 run 1 ends at the Telescope, so they no longer describe it, and the check stays paused
+  (above) until the balance work sets new ones;
+- the author's run 1 outside the file's real-minutes band (`run1.minutes`) under `mixed`, or
+  not judged because the spec names no human model: paused with the length bands.
 
 The run-1 bands are keyed by player: "played well" is the author, "played casually" the casual
-author. The 30-minute band is read for the author only: the `mixed` model bursts through every
+author. The real-minutes band is read for the author only: the `mixed` model bursts through every
 quiet stretch, so the casual player's long gaps take only a few real minutes a run there,
 which says how the model treats a player who leaves the game alone, not how long casual play
 takes.

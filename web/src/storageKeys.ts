@@ -64,6 +64,13 @@ export const foldKey = (panel: string) => `hh-fold-${panel}`;
 export const HIDE_COMPLETED_PROJECTS_KEY = 'hh.hideCompleted.projects';
 export const HIDE_COMPLETED_RESEARCH_KEY = 'hh.hideCompleted.research';
 
+// ---- sessionStorage (this tab only; not swept by Wipe everything, never in a backup) --------
+
+/** (429) A notice said after a reload the page asked for itself (store.ts `savesHost.reload`:
+ * a backup's game storage would not take), read and removed as the page starts. In
+ * sessionStorage, which has room of its own when localStorage is full. */
+export const RELOAD_NOTICE_KEY = 'hh.reloadNotice';
+
 /** Storage keys that are no setting: the game, its debug copies, the libraries. */
 export const NOT_SETTINGS: ReadonlySet<string> = new Set([
   SAVE_KEY,

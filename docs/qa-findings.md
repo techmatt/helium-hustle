@@ -112,6 +112,12 @@ later prune folds it here.
   page claims the game, `hh.claim`, before reading it; a stood-down or held page writes
   nothing); a save that can't be set aside downloads; an imported time never ahead; cut save
   names, "have N" and `load talents "<setup>"` at 1280; Text's italic face; qa's and e2e's own.
+- **Rows 338-351 (425):** a project paid in full with no rate set completes (revision 163);
+  Ctrl+S from a Blocks box or the Library's Save-as box, and none under a story page; a
+  break's notice and a held-back break end when play goes on; a failed `load` line's reason;
+  a locked last line's red through the wrap; a tab of only `break` lines; no card for a
+  hidden track; another tab's cut Library name; a speed pressed over a pause owed; a hover
+  card through a resize; the grip mark's contrast; e2e's and qa's own.
 
 Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_replays_…`,
 `a_partial_pass_building_that_ran_in_full_is_not_starved`, `unpaid_upkeep_withholds_…`,
@@ -122,26 +128,22 @@ Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_rep
 `every_project_effect_reads_as_a_sentence`, `a_paused_draft_grants_nothing_…`,
 `a_retirement_notes_what_the_run_unlocked_since_its_last_day`, qa's `HH_NEW` *battle* and
 *rows*, e2e section 8 (Text's Apply), 381's hunt.mjs, 398's `storage_check.mjs`, 399's
-hunt.mjs A-G (qa's *second tab* check, `npm run unit`).
+hunt.mjs A-G (qa's *second tab* check, `npm run unit`), 425's hunt.mjs B, C, F,
+`a_project_paid_in_full_with_no_rate_set_completes`, `a_locked_last_line_stays_red_through_the_wrap`.
 
-New fixed rows go in a table here (the next is 352): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 361): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
-| 338 | A project whose every cost was paid with no rate set never completed: its card all "✓ Funded" lines (409) with nothing to press, "Not funded". A new run forgets the rates; the Logic talent's Science contributions can drop a cost under what is paid | The day's drain completes it (rules revision 163, 425) | `a_project_paid_in_full_with_no_rate_set_completes` |
-| 339 | Ctrl+S (402) while typing in a Blocks number or note box saved the program without that edit, and the tab read unsaved again on blur | The box sends its value first (425) | 425's hunt.mjs C |
-| 340 | Ctrl+S in the Library's Save-as box overwrote the tab's source, the typed name ignored; under a story page, run summary or fall it saved the program behind | There it saves under the typed name, as Enter; under those it does nothing (425) | hunt.mjs C |
-| 341 | A break's "Paused: …" notice (416) stayed up over a playing game; a break held back by a space battle opened Programs days later, in mid-play | Playing on ends the break and takes its notice down (425) | hunt.mjs B, F |
-| 342 | A failed `load` line's red grip hovered "failed: couldn't run" (the view's `why` unread, 413/416) | It gives the reason (425) | hunt.mjs B |
-| 343 | A locked line at the bottom of a program never showed red, and a program locked throughout no tint: the wrap inside its step cleared it (413) | That wrap keeps what its own step marked (425) | `a_locked_last_line_stays_red_through_the_wrap` |
-| 344 | A tab of only `break` lines read "no steps ran" (a tab of notes: "no lines to run") | A `break` is no line to run (425) | the same test |
-| 345 | A typed `focus fringe` before its scene, or a `pick` of a part in a "??" row, hovered a card naming it; a locked `focus` line read raw ids in Blocks ("Focus industry, space") | No card for a hidden track or unknown row; the tracks' names (425) | none (code read) |
-| 346 | Another tab's Library name is cut at 12em on the Programs tab row (402, 418) with no hover to read it | Its hover names the source (425) | hunt.mjs C (qa's *overflow*) |
-| 347 | qa's audit flagged by design: All instructions' hover card over the status bar; a Library row's cut name, which its preview card titles | audit.mjs reads the card as an overlay, the name as carried (425) | qa |
-| 348 | A speed pressed while the page owed days (a busy frame, 200x) that passed a `break` or failed a load: the game played on at that speed under "Paused: break" (416) | The pause those days raised stands over the speed pressed (425) | hunt.mjs F |
-| 349 | An All instructions hover card open through a window resize kept its old place, past the new edge | A resize takes it down (425) | hunt.mjs F |
-| 350 | A partly done or skipped line's grip mark (413) was amber on its amber tint in the light theme, 3.4:1 | It takes the accent's text color (425) | contrast.mjs, qa's *contrast* |
-| 351 | e2e failed three checks left stale by 401, 416 and 417 (a locked line's reason, `break` among a new game's entries, Market Cornering's days at its new price) | The checks read today's game (425) | e2e |
+| 352 | A paged save set aside exported as stored, without its actions (399) | Export pulls the list from IndexedDB; missing ranges are named in `actionsMissing`, a note, and a `-partial` file name (429) | `npm run unit` (`asideFile`) |
+| 353 | Import everything whose final write failed resumed the old game, which then wrote its libraries over the backup's (399) | The page reloads to the old game, with a notice (429) | 429's browser_checks.mjs |
+| 354 | `break` inside `load {…}` braces ran, against its card (425) | Allowed by ruling; the card and programs-verbs.md say so (429) | none (text) |
+| 355 | The `break` card said it pauses "every time it is reached" (425) | "at the end of any day a program passes it" (429) | none (text) |
+| 356 | Space's intel line gave the scouts' gross gain as the intel's growth; a ship's fund line "done once complete"; `focus` left out Earth's Focus share; Ice Extractor Tuning's "once they reach" (425) | Reworded (429) | none (text) |
+| 357 | Adversaries' Active-first order moved cards under the pointer (425) | The order holds while the pointer is over the panel (429) | `npm run unit` (`heldOrder`) |
+| 358 | Ctrl+S matched the key code, so Dvorak's Ctrl+O saved; the hands-off marker wrapped at 1280 and pushed Program E down (425) | The letter decides, the code only for a non-Latin key; the tab row's marker is the short "Hands off: N days" and its buttons sit closer under 1600 (429) | 429's browser_checks.mjs |
+| 359 | Text against play (322): Projects' intro, Bootstrap's "%", "the moon", Lean Fleet and Arbitrageur, Earth's Armada's reward, A Ship of Your Own, AEGIS, Tender | Each row's recommended line (429) | none (text) |
+| 360 | The Library, Talents and Saves lists each had their own row, with differing menus and keys (397) | One `ListRow`, the Library's behavior; Saves keeps its Delete confirm (429) | 429's browser_checks.mjs |
 
 ## Deferred (Matt's decisions)
 

@@ -11,7 +11,7 @@ import type { LastRun, Scenario, Stamped } from './engine';
 import type { Speed } from './clock';
 import type { StoryPage } from './story';
 import type { SummaryBase } from './store';
-import { isPaged, type GameActions, type PackedActions, type PagedActions } from './gameActions';
+import { gather, isPaged, type GameActions, type PackedActions, type PagedActions } from './gameActions';
 import { ASIDE_KEY, CHECKPOINTS_KEY, SAVE_KEY, STORAGE_PREFIX } from './storageKeys';
 
 export { SAVE_KEY };
@@ -217,6 +217,37 @@ export function asideKeys(): string[] {
       return [];
     }
   });
+}
+
+/** (429) A set-aside save's Export: the file's text and name, and what the row says beside it
+ * (null when the file is whole). A paged save (398) gets its stored actions read back from
+ * IndexedDB and written inline, as `inline` does; where chunks are missing the file holds the
+ * rest, lists the gaps in `actionsMissing` (positions `[from, to)` of the stored list) and is
+ * named "-partial". With no IndexedDB to read (a private window) it exports as stored. Any
+ * other entry exports as stored. Reads only: the chunks stay for a later Export. */
+export async function asideFile(a: Aside): Promise<{ text: string; name: string; note: string | null }> {
+  const name = (partial: boolean) => `helium-hustle-save-${a.at}${partial ? '-partial' : ''}.json`;
+  let stored: unknown = null;
+  try {
+    stored = JSON.parse(a.raw);
+  } catch {}
+  if (!isPaged(stored)) return { text: a.raw, name: name(false), note: null };
+  let chunks: [number, string][];
+  try {
+    if (!paged || !paged.durable) throw new Error('the browser did not give the page IndexedDB on this visit');
+    chunks = await paged.chunks(stored.actionsKey);
+  } catch (e) {
+    return { text: a.raw, name: name(true), note: `Exported as stored: its ${stored.actionsStored} stored actions could not be read (${e instanceof Error ? e.message : e}).` };
+  }
+  const { actions, missing } = gather(chunks, stored.actionsStored, stored.actionsTail);
+  const save = inline(stored as unknown as Record<string, unknown>, actions);
+  if (missing.length === 0) return { text: JSON.stringify(save), name: name(false), note: null };
+  const ranges = missing.map(([from, to]) => (to - from === 1 ? `${from}` : `${from}–${to - 1}`)).join(', ');
+  return {
+    text: JSON.stringify({ ...save, actionsMissing: missing }),
+    name: name(true),
+    note: `Exported without stored actions ${ranges} (of ${stored.actionsStored}, counted from 0): they are missing from IndexedDB.`,
+  };
 }
 
 export function listAside(): Aside[] {

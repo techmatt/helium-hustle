@@ -6,7 +6,8 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
 - **Effect lines (Matt, 2026-12-07; 289).** Any card whose effect changes a command, a building
   or a system (a building, research, a project, an Earth Tech row or pick, a Cortex talent)
   shows it as lines: a target ("Dream upgrade (per garden)", "Fabricator upgrade", "New power
-  plants", "Opens command") and then items of an icon and a number ("−0.4 Boredom", "+50%
+  plants", "Opens command"; a research card also lists the projects and research it opens,
+  429) and then items of an icon and a number ("−0.4 Boredom", "+50%
   Circuit Boards", "+2,000 Credits each", "Buy Power"). The lines are generated from the
   content's effect data by one shared renderer (the engine's `view/effects.rs` builds them,
   `web/src/ui/effectLines.tsx` draws them), never typed into a description; an effect kind
@@ -30,8 +31,8 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
 - **Project cards (Matt, Dec 11; 334).** A project card uses the building card's layout (the
   Data Center card is right): picture and effect lines on top, the description full width
   below, then the funding rows full width, every button inside the card. Its effect lines
-  read as full sentences ("Blueprints research you bought before costs 20% less.", not
-  "−20% Cost of Blueprints research bought before"), still generated from content's effect
+  read as full sentences ("Blueprints research you bought earlier this timeline costs 20% less.", not
+  "−20% Cost of Blueprints research bought earlier this timeline"), still generated from content's effect
   data (`EffectGroup.sentence`; the test `every_project_effect_reads_as_a_sentence`). Hover
   cards stay within the viewport (flip or shift). *Default (334, staging question
   unanswered):* sentences on every project card (panel, Saga, hover: one component); other
@@ -110,4 +111,5 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   get the Launch Pads command."; the placeholder rewards "Victory." and "None until Act 3 is
   designed." were not in its list). Staying terse: the Menu's keyboard-shortcut lines (verb first), the
   effect-line fields (`cortex_effects` texts, a track's lever text, an achievement's
-  `reward_description`, a project reward's `text`) and Retirement's carries-over noun list.
+  `reward_description`, a project reward's `text`) and Retirement's carries-over noun list (it names the Cortex's points and talents
+  and Earth Tech's progress, each once its page is open: Matt, Dec 20; 429).

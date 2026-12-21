@@ -23,7 +23,7 @@ pub static DEF: ModuleDef = ModuleDef {
         name: "arc1",
         params: &[
             param("min_demand", K::Fx, Some(("0", "10")), "demand floor"),
-            param("max_demand", K::Fx, Some(("0", "10")), "demand ceiling before demand_ceiling modifiers"),
+            param("max_demand", K::Fx, Some(("0", "10")), "the demand ceiling"),
             param("base_demand", K::Fx, Some(("0", "10")), "demand with every force at zero"),
             param("noise_amplitude", K::Fx, Some(("0", "10")), "the noise term's largest swing either way"),
             param("noise_freq_min", K::Fx, Some(("0", "100")), "lowest per-good noise frequency (cycles per day)"),
@@ -196,11 +196,6 @@ pub fn suppression(r: &Rules, n: Fx) -> Fx {
     p.speculator_max_suppression * (n / (n + p.speculator_half_point))
 }
 
-/// The demand ceiling: `max_demand` times every `demand_ceiling` modifier.
-pub fn ceiling(r: &Rules, g: &GameState) -> Fx {
-    r.p.demand.max_demand * modifier(r, g, "demand_ceiling")
-}
-
 /// (310) The share of its term Promote keeps with the speculators here: `1 / (1 +
 /// promote_speculator_weakening × count × promote_weakening_mult)` (Speculator Analysis
 /// softens it), 1 with none here.
@@ -216,7 +211,7 @@ pub fn promote_strength(r: &Rules, g: &GameState) -> Fx {
 /// Sets every good's demand for the day from its forces.
 fn compute(r: &Rules, g: &mut GameState) {
     let p = &r.p.demand;
-    let ceil = ceiling(r, g);
+    let ceil = p.max_demand;
     let day = g.run.day;
     // The talents' `promote_lift_mult` raises how far Promote lifts.
     let promote_lift_mult = modifier(r, g, "promote_lift_mult");

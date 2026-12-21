@@ -644,7 +644,8 @@ ul.plain {
 .te-bar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  /* 429: 8px (was 12) keeps Program E on the first row at 1280 beside the hands-off marker. */
+  gap: 8px;
 }
 /* 352: the Programs view's right column, top to bottom: Variables and the Library (each
    folding, SidePanel.tsx), then All instructions, which fills the rest and scrolls alone. */
@@ -2490,10 +2491,30 @@ div.effect-source {
    only (main.tsx): 700 was faked bold. */
 .hands-off {
   display: inline-block;
+  /* 429: one line always. On the Programs tab row it wrapped to two at 1280 and, taller,
+     pushed Program E to a second row. */
+  white-space: nowrap;
+  flex-shrink: 0;
   margin: 0 8px;
   font-size: 12px;
   font-weight: 600;
   color: var(--accent-text);
+}
+/* 429: on the Programs tab row the bar's gap spaces it (Program E kept on the first row at
+   1280, with the short text: HandsOffMarker). */
+.te-bar > .hands-off {
+  margin: 0;
+}
+/* 429: under the wide layout the tab row's buttons sit closer, so Text's row (one button more,
+   Apply) also keeps Program E beside the marker at 1280, a four-digit day count included. */
+@media (max-width: 1599px) {
+  .te-bar button {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+  .te-tabs {
+    gap: 2px;
+  }
 }
 .badge-progress {
   width: 100%;

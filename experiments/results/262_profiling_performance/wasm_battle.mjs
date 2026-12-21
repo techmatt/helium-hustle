@@ -1,3 +1,5 @@
+// 429 removed `battle_play` from hh-wasm (nothing in the product called it): this script runs on a
+// build from before 429 (`python scripts/baseline.py`).
 // 262: native = wasm for battles big enough for the grid. Plays fleets in the page's wasm
 // build (web/src/wasm, after `node web/scripts/build-wasm.mjs`) and prints one line each:
 // the fleet, its seed and the result's fingerprint, to compare with

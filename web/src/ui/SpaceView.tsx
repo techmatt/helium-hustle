@@ -218,7 +218,7 @@ function ConcernMore({ sw }: { sw: SwarmView }) {
         </>
       )}
       <div class="muted">
-        {num(sw.concern, 0)} of {num(sw.concern_max, 0)}. It never falls; a fall starts it over.
+        {num(sw.concern, 0)} of {num(sw.concern_max, 0)}. It never falls, and it starts over when a timeline ends.
       </div>
     </>
   );

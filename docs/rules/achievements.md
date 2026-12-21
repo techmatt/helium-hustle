@@ -66,7 +66,8 @@ selling and switching buildings, auto-research and a program's Restart (`Restart
 
 **The hands-off marker** (321): while a run still counts for the challenge, from Act 2 on,
 the Achievements and Programs pages (only those) show "Hands off since day 1 (N days)", N the
-run's days to the day being run (`achievements::hands_off_days`). There is no locked mode.
+run's days to the day being run (`achievements::hands_off_days`); the Programs tab row shows
+the short "Hands off: N days", the full line in its hover. There is no locked mode.
 The game's speed and pauses are the page's clock, never an action, so no speed change, pause
 or break (416) touches it; a player speed change applies a pending Text draft (391), which is
 that edit's, not the speed's.

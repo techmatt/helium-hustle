@@ -210,7 +210,8 @@ pub struct BuildingView {
 pub struct CommandView {
     pub id: Text,
     pub name: Text,
-    /// Owned only when an overclock's `{days}` was filled in.
+    /// Owned only when a placeholder was filled in: an overclock's `{days}`, a Fund command's
+    /// `{gain}` and `{loss}`.
     pub description: Cow<'static, str>,
     pub unlocked: bool,
     pub visible: bool,
@@ -806,6 +807,10 @@ pub struct View {
     pub pad_goods: Vec<String>,
     pub markets: Vec<MarketView>,
     pub research: Vec<ResearchView>,
+    /// (429) The completed projects that keep research across runs, named in one phrase
+    /// ("Blueprint Archive and Universal Research Archive") for the Research header; `None`
+    /// with none (`projects::research_keepers`).
+    pub research_kept_by: Option<String>,
     pub ideology: Vec<AxisView>,
     pub projects: Vec<ProjectView>,
     pub quest: Option<QuestView>,
@@ -1079,6 +1084,11 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         pad_goods: trade::pad_goods(g),
         markets,
         research: lab::research(r, g, skip),
+        research_kept_by: {
+            let names: Vec<String> =
+                crate::modules::projects::research_keepers(g).iter().map(|p| p.name.clone()).collect();
+            (!names.is_empty()).then(|| effects::listed(&names))
+        },
         ideology: axes(r, g),
         projects: self::projects::projects(r, g, skip),
         live_rewards: Shown::new(skip, "live_rewards", || self::projects::live_rewards(g)),

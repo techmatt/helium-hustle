@@ -91,9 +91,8 @@ at 0), and `n` times each starting building; the others live once (no row repeat
   open, gap days too, not counted as made ([earth_tech.md](earth_tech.md); 248).
 - `ship`: one warship of type `ship` joins the timeline's fleet at Earth at each
   completion (a repeatable row's every one, 299), not rebuilt if lost ([scouts.md](scouts.md); 248, AEGIS).
-- `boredom_modifiers`: an optional `base_rate_mult` multiplies boredom growth (stacking as a
-  multiplier, [boredom.md](boredom.md); no row has one); `command_boredom` replaces the named commands' flat
-  boredom per execution ([commands.md](commands.md)).
+- `boredom_modifiers`: `command_boredom` replaces the named commands' flat boredom per
+  execution ([commands.md](commands.md)).
 - (283) `command_costs`: each execution of `command` also costs `costs` while completed,
   added before the command's factors ([commands.md](commands.md)); `sell_excess`: at the
   day's clamp, `resource` past its cap sells for `credits` each, paid as income (the credit

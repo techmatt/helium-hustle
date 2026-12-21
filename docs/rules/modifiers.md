@@ -23,7 +23,6 @@ Rationalist `earth_tech_gain_mult` ×1.2.
 | `shipment_credit_mult` | Cortex, Rapid Cycling (research, from Earth Tech) | shipment payouts |
 | `cargo_capacity_mult` | Earth Tech (Heavy Lift, the Aerospace Axiom's add-on) | cargo loaded per Load |
 | `pad_capacity_mult` | 1.a Big Launch (side quest, 357), Cortex | a pad's cargo when full |
-| `demand_ceiling` | none since 282 (Market Timer went) | the demand ceiling |
 | `ideology_gain_mult` | Achievements row 1 (282) | every Fund's push to its own axis ([ideology.md](ideology.md)) |
 | `buy_power_mult` | career peak power ([career.md](career.md)) | Buy Power's cost and output |
 | `boredom_growth_mult` | the Abstract Theorems research (each tier, for its run, 367), Cortex | boredom growth |

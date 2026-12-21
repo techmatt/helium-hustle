@@ -67,7 +67,6 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "storage_cap_mult",
     "shipment_credit_mult",
     "cargo_capacity_mult",
-    "demand_ceiling",
     "buy_power_mult",
     "boredom_growth_mult",
     "ideology_cross_mult",
@@ -994,11 +993,8 @@ pub enum ProjectReward {
         research: Vec<String>,
     },
     /// Replaces commands' flat boredom (283: the AI Consciousness Act's Introspect, a
-    /// relief); with `base_rate_mult`, also multiplies the boredom growth rate (absent: no
-    /// change; no shipped project has one since 283).
+    /// relief).
     BoredomModifiers {
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        base_rate_mult: Option<Fx>,
         command_boredom: Amounts,
     },
     /// Research bought in an earlier run costs this much of its price: only

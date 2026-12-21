@@ -7,9 +7,13 @@ open stays open while the page lives.
 - **Saves** (`ui/Saves.tsx`): named saves, autosaves, the two restart points, "New game
   from…" and the files, below.
 - **Settings** (`ui/Settings.tsx`): what Options held (the theme, Hide popups for events
-  you've seen, Skip intro, Cheats, the Developer section behind `?dev`) and **Wipe
-  everything**, behind a confirmation: every save, both libraries, the settings and the game
-  in play go, and the page reloads as a first visit.
+  you've seen, Skip intro, Cheats, the Developer section behind `?dev`), the saves set aside
+  when there are any, and **Wipe everything**, behind a confirmation: every save, both
+  libraries, the settings and the game in play go, and the page reloads as a first visit. A
+  set-aside save's **Export** (429: `save.ts` `asideFile`) writes its stored actions inline,
+  read back from IndexedDB; chunks missing leave a file named "-partial" listing the gaps in
+  `actionsMissing` (positions `[from, to)`), named again beside the row. With no IndexedDB on
+  the visit it exports as stored, and the row says its stored actions could not be read.
 - **About**: the engine's version, the rules revision, the build stamp (407: when the page
   was built, local date and time, and the short commit), and the keyboard shortcuts the page
   has (Space, 1 to 5, Esc, Enter, Tab and Shift+Tab in the Programs view, the keys on a
@@ -57,7 +61,9 @@ The ways IndexedDB fails that the page must survive, each found in a review and 
   [name] Save" box, then per row **Load** and **Overwrite**, and under "…" **Rename**,
   **Export** and **Delete**. Saving under a name already held replaces that save, and a
   rename to a name another save holds is refused. Overwrite and Save show no notice (the
-  row flashes); Delete asks first.
+  row flashes); Delete asks first. The row is the Library's own (429: `ui/ListRow.tsx`, the
+  Talents library's too): "…" closes on a press outside the row, on Esc, or when focus
+  leaves the row; Rename's box renames on Enter and cancels on Esc or leaving it.
 - **Autosaves** are their own list, the newest few (`saves.ts` `MAX_AUTOSAVES`): one every
   few minutes of play (`AUTOSAVE_MS`), and one of the game in play just before anything
   replaces it (a load, a restart, a new game, a backup). None is written while the newest
@@ -115,7 +121,10 @@ change made in play is copied back at once.
   after a confirmation it replaces what the browser holds, in one IndexedDB transaction (all
   of it lands or none), and reloads to the backup's game, paused; the game it replaces joins
   the autosaves. A backup whose own game this build cannot read restores the rest and keeps
-  the game in play (the confirmation says which).
+  the game in play (the confirmation says which); so does one whose game storage will not
+  take (429): the page reloads to the game in play, paused, and says so after the reload
+  (`hh.reloadNotice`, sessionStorage), never playing on, since that game's old libraries
+  would be copied back over the backup's.
 - **Export** on a save's row writes that save (`hh-save/1`); **Import save…** adds a save
   file to the named saves, under "name (2)" if the name is taken.
 

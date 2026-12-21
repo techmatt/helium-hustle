@@ -25,9 +25,12 @@ step, so a program plays exactly as with a note in its place, and it is open fro
 (no unlock: it changes no play). Each time a step passes it, the day's `Today.breaks` notes
 (program, line), in the order passed: display only, never saved, never in a fingerprint
 (as 413's line results). The page (never a sim or headless
-run) stops the day there and pauses on the first one, every time it is reached
-([docs/rulings/programs-panels.md](../rulings/programs-panels.md), *Breaks*); play goes on
-past it on resume. It fires inside a false `if`'s body never (the body is jumped, not passed).
+run) plays that whole day, then stops and pauses on the day's first one: once at the end of
+any day a program passes a `break`, however many times it passed
+(`advance_run`'s `break_at`; [docs/rulings/programs-panels.md](../rulings/programs-panels.md),
+*Breaks*); play goes on past it on resume. It fires inside a false `if`'s body never (the
+body is jumped, not passed). Inside `load {…}` braces it is allowed (429) and loads as a
+line of the tab like any other.
 
 **Until done** (374, Matt). `until done:` runs its body in passes and ends after a pass in
 which every line was done. A step's line is *not done* when it fails or is skipped (a

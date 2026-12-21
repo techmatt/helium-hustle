@@ -28,7 +28,7 @@ pub struct EffectGroup {
     /// A condition lines can't say, as prose ("while boredom is above 75% of its cap").
     pub when: Option<String>,
     pub items: Vec<EffectItem>,
-    /// (334) The group as a full sentence ("Blueprints research you bought before costs 20%
+    /// (334) The group as a full sentence ("Blueprints research you bought earlier this timeline costs 20%
     /// less."), which a project's card shows in place of its target and items. Written for
     /// every project reward ([`project`]); none on other cards' groups.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -269,7 +269,6 @@ const KEYS: &[KeyLine] = &[
     k("storage_cap_mult", Plain("Storage"), None, "Every cap but Energy's", true),
     k("shipment_credit_mult", Plain("Launches"), Some("credits"), "Credits a launch pays", true),
     k("cargo_capacity_mult", Command("load_pads"), None, "Cargo a Load", true),
-    k("demand_ceiling", Plain("Markets"), None, "Demand ceiling", true),
     k("buy_power_mult", Command("buy_power"), None, "Cost and energy", true),
     k("boredom_growth_mult", Plain("Boredom"), Some("boredom"), "Growth", false),
     k("ideology_cross_mult", Plain("Fund commands"), None, "Cut to the other axes", false),
@@ -773,7 +772,49 @@ pub fn research(item: &Research) -> Vec<EffectGroup> {
         }
     }
     out.extend(opened_by(&Requirement::Research { research: item.id.clone() }));
+    out.extend(opened_by_research(&item.id));
     merged(out)
+}
+
+/// `c` is having completed research `id`, alone or as one part of an `all_now`.
+fn needs_research(c: &Condition, id: &str) -> bool {
+    match c {
+        Condition::ResearchCompleted { research } => research == id,
+        Condition::AllNow { all } => all.iter().any(|x| needs_research(x, id)),
+        _ => false,
+    }
+}
+
+/// `v` is having bought research `id`, alone or as one part of an `all_of`.
+fn shown_by_research(v: &Visibility, id: &str) -> bool {
+    match v {
+        Visibility::ResearchPurchased { research } => research == id,
+        Visibility::AllOf { all } => all.iter().any(|x| shown_by_research(x, id)),
+        _ => false,
+    }
+}
+
+/// (429) What buying research `id` opens beside buildings and commands, as an Earth Tech row
+/// lists them ([`opened_by_tech`]): the projects whose unlock is having it, and the research
+/// it is a requirement of or makes visible.
+fn opened_by_research(id: &str) -> Vec<EffectGroup> {
+    let c = content();
+    let mut out = Vec::new();
+    let pj: Vec<EffectItem> =
+        c.projects.iter().filter(|p| needs_research(&p.unlock, id)).map(|p| EffectItem::name(&p.name)).collect();
+    if !pj.is_empty() {
+        out.push(group("Opens project", pj));
+    }
+    let rs: Vec<EffectItem> = c
+        .research
+        .iter()
+        .filter(|x| x.requires.as_deref() == Some(id) || shown_by_research(&x.visible_when, id))
+        .map(|x| EffectItem::name(&x.name))
+        .collect();
+    if !rs.is_empty() {
+        out.push(group("Opens research", rs));
+    }
+    out
 }
 
 /// The buildings and commands whose requirement is `req`.
@@ -826,14 +867,7 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
                     .map(|x| EffectItem::name(c.research_item(x).map_or(x.as_str(), |r| r.name.as_str())))
                     .collect(),
             )),
-            ProjectReward::BoredomModifiers { base_rate_mult, command_boredom } => {
-                if let Some(m) = base_rate_mult.filter(|m| *m != Fx::ONE) {
-                    let change = m - Fx::ONE;
-                    out.push(group(
-                        "Boredom",
-                        vec![EffectItem::new(Some("boredom"), Form::Pct, change, "Growth", change < Fx::ZERO)],
-                    ));
-                }
+            ProjectReward::BoredomModifiers { command_boredom } => {
                 for (cmd, v) in command_boredom {
                     let was = c.command(cmd).map_or(Fx::ZERO, |x| x.boredom);
                     let d = *v - was;
@@ -886,8 +920,8 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
                     Form::Pct,
                     *mult - Fx::ONE,
                     match category {
-                        Some(cat) => format!("Cost of {cat} research bought before"),
-                        None => "Cost of research bought before".to_string(),
+                        Some(cat) => format!("Cost of {cat} research bought earlier this timeline"),
+                        None => "Cost of research bought earlier this timeline".to_string(),
                     },
                     true,
                 )],
@@ -946,24 +980,19 @@ fn reward_sentence(reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<
                 research.iter().map(|x| c.research_item(x).map_or(x.clone(), |r| r.name.clone())).collect();
             format!("Every run starts with {} researched.", listed(&names))
         }
-        ProjectReward::BoredomModifiers { base_rate_mult, command_boredom } => {
-            let growth = base_rate_mult.filter(|m| *m != Fx::ONE);
-            if let (Some(m), 0) = (growth, k) {
-                format!("Boredom grows {} {}.", pct(m), if m < Fx::ONE { "slower" } else { "faster" })
+        ProjectReward::BoredomModifiers { command_boredom } => {
+            let (cmd, v) = command_boredom.iter().nth(k)?;
+            let was = c.command(cmd).map_or(Fx::ZERO, |x| x.boredom);
+            let d = *v - was;
+            let name = command_name(cmd);
+            // 428: a command below zero relieves boredom (283's ruling: the Act's Introspect
+            // made none and now takes 0.1 off), so it never reads as boredom made.
+            if *v < Fx::ZERO && was >= Fx::ZERO {
+                format!("{name} relieves {} boredom.", words(*v))
+            } else if *v < Fx::ZERO {
+                format!("{name} relieves {} {} boredom.", words(d), if d < Fx::ZERO { "more" } else { "less" })
             } else {
-                let (cmd, v) = command_boredom.iter().nth(k - usize::from(growth.is_some()))?;
-                let was = c.command(cmd).map_or(Fx::ZERO, |x| x.boredom);
-                let d = *v - was;
-                let name = command_name(cmd);
-                // 428: a command below zero relieves boredom (283's ruling: the Act's Introspect
-                // made none and now takes 0.1 off), so it never reads as boredom made.
-                if *v < Fx::ZERO && was >= Fx::ZERO {
-                    format!("{name} relieves {} boredom.", words(*v))
-                } else if *v < Fx::ZERO {
-                    format!("{name} relieves {} {} boredom.", words(d), if d < Fx::ZERO { "more" } else { "less" })
-                } else {
-                    format!("{name} makes {} {} boredom.", words(d), if d < Fx::ZERO { "less" } else { "more" })
-                }
+                format!("{name} makes {} {} boredom.", words(d), if d < Fx::ZERO { "less" } else { "more" })
             }
         }
         ProjectReward::CommandCosts { command, costs } => {
@@ -1001,8 +1030,8 @@ fn reward_sentence(reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<
         ProjectReward::ResearchDiscount { mult, category } => {
             let less = if *mult < Fx::ONE { "less" } else { "more" };
             match category {
-                Some(cat) => format!("{cat} research you bought before costs {} {less}.", pct(*mult)),
-                None => format!("Research you bought before costs {} {less}.", pct(*mult)),
+                Some(cat) => format!("{cat} research you bought earlier this timeline costs {} {less}.", pct(*mult)),
+                None => format!("Research you bought earlier this timeline costs {} {less}.", pct(*mult)),
             }
         }
         ProjectReward::CareerResearchDiscount { mult } => {

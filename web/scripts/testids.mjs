@@ -3,8 +3,9 @@
 // of silently in a heavy read (250: qa's `space-concern` went stale unnoticed).
 // The page's ids are read from web/src as text: `data-testid="x"`, a plain template
 // (`data-testid={`buy-${b.id}`}`: any text for each `${...}`), quoted strings inside a
-// `data-testid={...}` expression, and the `testid="x"` props that components pass on (as a
-// prefix too: ProgramTabs appends an index). A script's `[data-testid="x"]` must match one;
+// `data-testid={...}` expression, the same three forms of a `<name>Testid` prop a component
+// writes to a `data-testid` whole (ListRow's `menuTestid`), and the `testid="x"` props that
+// components pass on (as a prefix too: ProgramTabs appends an index). A script's `[data-testid="x"]` must match one;
 // `[data-testid^="x"]` and a script template (`add-${cmd}`) need only their fixed start to.
 // Prints each stale id and exits 1 on any.
 //   node scripts/testids.mjs   (npm run unit runs it)
@@ -32,10 +33,12 @@ const templates = [];
 const templateRe = (t) => new RegExp(`^${t.split(/\$\{[^}]*\}/).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+')}$`);
 for (const f of files(resolve(here, '../src'))) {
   const src = readFileSync(f, 'utf8');
-  for (const m of src.matchAll(/data-testid="([^"]+)"/g)) exact.add(m[1]);
+  // `data-testid`, and a prop a component writes to one whole (429: ListRow's `menuTestid`).
+  const ID = String.raw`(?:data-testid|(?<![-\w])[a-z]+Testid)`;
+  for (const m of src.matchAll(new RegExp(`${ID}="([^"]+)"`, 'g'))) exact.add(m[1]);
   // A template with no fixed text (`${testid}${i}`) says nothing: its props are read below.
-  for (const m of src.matchAll(/data-testid=\{`([^`]+)`\}/g)) if (m[1].replace(/\$\{[^}]*\}/g, '')) templates.push(templateRe(m[1]));
-  for (const m of src.matchAll(/data-testid=\{([^`}][^}]*)\}/g)) for (const s of m[1].matchAll(/'([^']+)'|"([^"]+)"/g)) exact.add(s[1] ?? s[2]);
+  for (const m of src.matchAll(new RegExp(`${ID}=\\{\`([^\`]+)\`\\}`, 'g'))) if (m[1].replace(/\$\{[^}]*\}/g, '')) templates.push(templateRe(m[1]));
+  for (const m of src.matchAll(new RegExp(`${ID}=\\{([^\`}][^}]*)\\}`, 'g'))) for (const s of m[1].matchAll(/'([^']+)'|"([^"]+)"/g)) exact.add(s[1] ?? s[2]);
   for (const m of src.matchAll(/(?<![-\w])testid="([^"]+)"/g)) {
     exact.add(m[1]);
     templates.push(templateRe(`${m[1]}\${i}`));

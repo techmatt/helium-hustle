@@ -37,7 +37,7 @@ import {
 import { PanelLine, Section } from './common';
 import { wipeEverything } from '../saves';
 import { AutoplaySettings, Checkpoints } from './Autoplay';
-import { downloadText, listAside, MAX_ASIDE } from '../save';
+import { asideFile, downloadText, listAside, MAX_ASIDE } from '../save';
 import { savedCheckpoints, type SavedCheckpoint } from '../checkpoints';
 import { tip } from './helpText';
 import { DEV } from '../dev';
@@ -259,10 +259,21 @@ function Developer({ s }: { s: Store }) {
 }
 
 /** Saves set aside (290): autosaves this build couldn't load, kept to study (Matt's programs
- * above all); each exports as its JSON file. */
+ * above all); each exports as its JSON file, a paged one's stored actions read back inline
+ * (429: save.ts `asideFile`), any it lacks named beside the row. */
 function AsideSaves() {
   const list = listAside();
+  // What each row's last Export left out, by its `at`.
+  const [notes, setNotes] = useState<Record<number, string>>({});
   if (list.length === 0) return null;
+  const exportAside = (a: (typeof list)[number]) =>
+    void asideFile(a).then((f) => {
+      downloadText(f.text, f.name);
+      setNotes((n) => {
+        const { [a.at]: _was, ...rest } = n;
+        return f.note ? { ...rest, [a.at]: f.note } : rest;
+      });
+    });
   return (
     <div class="muted small" data-testid="aside-saves">
       Saves set aside (the newest {MAX_ASIDE}):
@@ -270,9 +281,15 @@ function AsideSaves() {
         {list.map((a) => (
           <li key={a.at}>
             {new Date(a.at).toLocaleString()}: {a.why}{' '}
-            <button type="button" class="tiny" onClick={() => downloadText(a.raw, `helium-hustle-save-${a.at}.json`)}>
+            <button type="button" class="tiny" data-testid="aside-export" onClick={() => exportAside(a)}>
               Export
             </button>
+            {notes[a.at] && (
+              <span class="warn" data-testid="aside-export-note">
+                {' '}
+                {notes[a.at]}
+              </span>
+            )}
           </li>
         ))}
       </ul>

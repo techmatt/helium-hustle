@@ -27,7 +27,8 @@ For `new`, each run is searched from the states the runs before it leave on each
 A checkpoint carries one seed. The search and the reads give it many futures by restarting
 every RNG stream of the saved game from the read's seed (`strategize::reseed`): the same
 start, another future. Until something random is touched (a launch's demand, an event) two
-seeds play alike.
+seeds play alike, so a start whose run draws nothing is one sample however many seeds read it
+(204: a run with no pads): diff two seeds' games before a many-seed search from a new start.
 
 **The objective** (Matt, 197, 199 and 200): a run is judged by what the runs after it do
 with what it leaves. The career stage plays the candidate's run, then the later runs of

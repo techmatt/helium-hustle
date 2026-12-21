@@ -9,7 +9,8 @@ This machine, upper bounds: the ladder (5 players × 3 seeds, 20 retirements) ab
 (`target/debug/hh-sim.exe`, the warning check's since 320: 320 timed both at 21-22 s, an
 upper bound on a shared box with nothing beside it, the same output). The
 engine natively (`hh-sim speed`, 305): ~60,000 ticks a second plain on the golden game,
-~1,480 with a view a tick. One thread (305): `timelines --seed 4031 --timelines 3` ~14.5 s, an
+~1,480 with a view a tick. One thread (305): `timelines --seed 4031 --timelines 3` ~14.5 s
+(429, a browser check beside it: 11.6 s, and 10.3 s with `--lean`, the watch `ab` gives its arms), an
 arrival of 1,000 ships ~0.19 s. A program career's time is ~90% plain ticks; a generalist's
 shares: *An A/B question* below. Where the
 time went before 394 and what is left to gain: [305](../experiments/results/305_sim_speed/README.md)

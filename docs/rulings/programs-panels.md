@@ -76,8 +76,10 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   it; amber skips (a load held back by unsaved edits) never do, nor does any other verb's
   failure. Once per line: after a break the same line doesn't break again until that line or
   its program changes, or the run restarts. *`break` (amendment #15805):* a Control Flow line,
-  text `break`; free like a note (no step, so it never shifts timing); fires every time it is
-  reached, whatever the setting. *Either break:* pauses the game (as Space would); opens
+  text `break`; free like a note (no step, so it never shifts timing); fires at the end of any
+  day a program passes it, whatever the setting (its card: "pauses the game at the end of any
+  day a program passes it", Matt, Dec 20; 429); allowed inside `load {…}` braces, named on
+  the inline load's card (Matt, Dec 20; 429). *Either break:* pauses the game (as Space would); opens
   Programs on the tab holding the line, scrolled to it, the line highlighted as the current
   line, a load's failure reason beside it; a notice at the top, "Paused: load failed —
   <reason>." or "Paused: break", no link to Settings. Never in sims or headless runs; still

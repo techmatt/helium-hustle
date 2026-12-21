@@ -35,6 +35,6 @@ built: [rules/achievements.md](../rules/achievements.md).
   Iron Wall (wave 2 won, no ship lost; 327: 95% of its ships kept, 330: 94%, 331: 92%; 339, Matt
   Dec 12: no ship lost again, the fleet a third as many ships; the battle entries low priority
   while the battle is redone: err toward too easy, re-set with a quick check only) and
-  Overwhelming Force (a wave won at a shown strength ratio; no odds entry: no luck); the marker reads "Hands off since day 1 (N days)"; no pause or game-speed change, the player's or a break's, touches it (Matt, Dec 20; 416); kept ids keep a
+  Overwhelming Force (a wave won at a shown strength ratio; no odds entry: no luck); the marker reads "Hands off since day 1 (N days)" (*default, 429:* on the Programs tab row the short "Hands off: N days", so Program E fits beside it at 1280); no pause or game-speed change, the player's or a break's, touches it (Matt, Dec 20; 416); kept ids keep a
   save's earned status. Rules: [rules/achievements.md](../rules/achievements.md). Earned in a
   mode, judged by their bonus alone (Dec 14; 366): [sim.md](sim.md).

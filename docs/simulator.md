@@ -110,6 +110,10 @@ value for the process, and `timelines` takes `--set` as `compare` does.
   saves them and asks for the commit). Farmed, the arms run one `farm-seeds` job after another
   (one commit, built once, but N arms cost N jobs in sequence); the report's last line gives
   each arm's wall time.
+- **The watch**: an arm's read is `timelines --json --lean`, which plays the same career and
+  leaves the ship-funding, achievement, Earth Tech and market reads of its record empty (no
+  measure here uses them; the record says `"lean": true`, and `--lean` without `--json` is
+  refused); a lean record against a full one reads as play that differed. `--full-watch` reads the arms under the whole watch, in a `--dir` of its own.
 - A batch already in `--dir` (default `out/ab/<target>-<hash of the options>/`) is not played
   again when its `.key` file (the fork, the arm's read and a farm's commit) matches, and is
   refused when it does not, naming each input that moved (a fork's states likewise, by their

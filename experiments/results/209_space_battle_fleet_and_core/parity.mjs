@@ -1,3 +1,5 @@
+// 429 removed `battle_play` from hh-wasm (nothing in the product called it): this script runs on a
+// build from before 429 (`python scripts/baseline.py`).
 // 209's parity read: the page's wasm (web/src/wasm, the build the view runs) and native
 // `hh-sim battle play --json` give the same result for the same inputs. For each of the view's
 // presets and seeds: the fleet from the two factors (wasm `battle_fleet`), the battle stepped

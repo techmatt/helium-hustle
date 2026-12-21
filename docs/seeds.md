@@ -153,6 +153,7 @@ ab content:buildings.solar_panel.produces.energy 6,5,7`, timeline 2's credits). 
 trial arms, `timelines --timelines 6 --player strong --ideology nationalist` knob arms).
 6549-6596 (406's fresh confirm: `handsfree --timelines 8`, main's set against the catch-up's).
 6597-6644 (406: `timelines --timelines 6 --player strong --ideology nationalist`, main against
-the generalist's catch-up).
+the generalist's catch-up). 6645-6656 (429: `hh-sim ab knob:min_gap 1,3 --timelines 2`, farmed
+under the lean watch and under `--full-watch`: the same table).
 
-Next free: 6645
+Next free: 6657

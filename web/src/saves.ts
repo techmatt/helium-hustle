@@ -259,8 +259,9 @@ export interface Host {
   /** Writes `save` as the game in play and reloads the page to it; false if it couldn't
    * (398: it may wait, its actions are written to IndexedDB first). */
   leave(save: Save, why: string): boolean | Promise<boolean>;
-  /** Reloads the page to the game in play, paused (a restore that kept it). */
-  reload(why: string): void;
+  /** Reloads the page to the game in play, paused (a restore that kept it); `notice`, said
+   * after the reload, after the notice standing now (a failed `leave`'s reason). */
+  reload(why: string, notice?: string): void;
   /** The libraries and settings in browser storage, and writing them (a backup's). */
   libraries(): { programs: unknown[]; talents: unknown[] };
   settings(): Record<string, string>;
@@ -607,7 +608,8 @@ export function backupGameReads(f: BackupFile): boolean {
 /** Import everything: the file's saves, libraries and settings replace the browser's, in one
  * step (all of it lands or none), and the page reloads to the file's game, paused; the game
  * in play joins the autosaves first. A backup whose game this build can't read restores the
- * rest, and the game in play stays (reloaded paused). The caller has confirmed. */
+ * rest, and the game in play stays (reloaded paused); so does one whose game storage would
+ * not take (429), and the page says so after the reload. The caller has confirmed. */
 export function importEverything(f: BackupFile): Promise<void> {
   if (leaving) return Promise.resolve();
   const why = host.blocked();
@@ -642,11 +644,21 @@ export function importEverything(f: BackupFile): Promise<void> {
     if (!reads) return host.reload('a backup restored');
     const loaded: Save = { ...f.game.save, careerId: undefined, record: null, speed: 0, page: undefined };
     if (!(await host.leave(loaded, 'a backup file'))) {
-      // The game in play goes on (the saves, libraries and settings are the backup's now).
-      leaving = false;
+      // The backup's game was not written (storage full; `leave` said why): the game in play
+      // stays, with the backup's saves, libraries and settings, and its own restart points.
       await db.set(POINTS_KEY, JSON.stringify(host.points())).catch(() => {});
-      host.resume();
-      await relist().catch(() => {});
+      if (host.blocked()) {
+        // Another tab took the game over meanwhile: this page writes nothing more.
+        leaving = false;
+        host.resume();
+        await relist().catch(() => {});
+        return;
+      }
+      // 429: reloaded to it, as when the backup's game is unreadable, never played on here:
+      // this page's game still holds the old libraries, and its next change would copy them
+      // over the backup's. Written again first, in case anything did while `leave` waited.
+      host.restore(f.settings, f.libraries);
+      host.reload('a backup restored, its game not loaded', "The backup's saves, libraries and settings were restored; the game in play goes on, paused.");
     }
   });
 }

@@ -34,7 +34,7 @@ speculators, `clamp(background + min(promote + coupling, promote_lift × backgro
 (nothing taken, Promote unweakened). A launch adds what they took off it, its credits paid ×
 (clean ÷ demand − 1), to the run's `speculator_take`; `promotes` counts Promotes run.
 
-`ceiling = max_demand × demand_ceiling` modifiers (none since 282).
+`ceiling = max_demand`.
 
 **Noise.** At each run start, each good draws (stream `demand_noise`, in content order) a
 frequency uniform in `noise_freq_min`..`noise_freq_max` and a lattice key. With `x = frequency
@@ -112,7 +112,7 @@ None of its own. Promote (`promote_*`, after Trade Promotion) is a command run b
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
 | `min_demand` | 0.01 | 0 to 10 | Demand floor. |
-| `max_demand` | 1 | 0 to 10 | Demand ceiling before `demand_ceiling` modifiers. |
+| `max_demand` | 1 | 0 to 10 | The demand ceiling. |
 | `base_demand` | 0.5 | 0 to 10 | Demand with every force at zero. |
 | `noise_amplitude` | 0.45 | 0 to 10 | The noise term's largest swing either way. |
 | `noise_freq_min` | 0.018 | 0 to 100 | Lowest per-good noise frequency (cycles per day). |
@@ -145,7 +145,7 @@ None of its own. Promote (`promote_*`, after Trade Promotion) is a command run b
 <!-- /params -->
 
 Load checks: one gain per octave with a positive sum, each `*_min` at most its `*_max`, rising
-`tier_bounds`. Modifiers read ([README.md](README.md)): `demand_ceiling`,
+`tier_bounds`. Modifiers read ([README.md](README.md)):
 `promote_effectiveness_mult`, `promote_weakening_mult`, `speculator_burst_interval_mult`.
 
 ## Content

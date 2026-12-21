@@ -95,7 +95,7 @@ pub fn event_gate(r: &Rules, e: &Event) -> String {
             Trigger::QuestComplete { quest: q } => quest(q),
             Trigger::BoredomPhase { phase } => format!("boredom phase {phase}"),
             Trigger::Flag { flag: f, .. } => flag(r, f),
-            Trigger::Fell { .. } => "a fall".to_string(),
+            Trigger::Fell { .. } => "a timeline's end".to_string(),
         },
         c => condition(r, c),
     }

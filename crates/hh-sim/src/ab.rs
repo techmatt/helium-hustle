@@ -26,7 +26,7 @@ pub const USAGE: &str = "\
   hh-sim ab TARGET VALUE,VALUE[,VALUE...] [--first-seed S] [--batch B] [--min-seeds M] [--max-seeds M] [--from-timeline K] [--timelines N]
             [--metric won|waves|first_win|ratio|fleet|player_fleet|credits] [--z Z] [--resolve D]
             [--player P] [--ideology AXIS] [--knobs k=v,...] [--config F] [--max-ticks T]
-            [--threads T | --farm [--shard-seeds N]] [--dir D] [--states D]
+            [--threads T | --farm [--shard-seeds N]] [--dir D] [--states D] [--full-watch]
       an A/B read on paired seeds (394): each VALUE of TARGET is an arm, compared with the first.
       TARGET: content:FILE.ID.PATH (a content number: content:buildings.fusion_plant.produces.energy),
               set:MODULE.KEY (a config param, as --set), knob:NAME (a player knob, as --knobs), or
@@ -50,6 +50,9 @@ pub const USAGE: &str = "\
       --dir D: the run's records (default out/ab/<target>-<hash of the options>); a batch found there is not played
               again when its .key file (the fork, the arm's read, a farm's commit) matches, and is refused when not,
               naming the inputs that moved (a fork's states likewise, by their key.json).
+      --full-watch: each arm plays under `timelines`' whole watch. Without it an arm's read is
+              `timelines --lean` (429): the same careers and the same table, less time; its records leave the
+              ship-funding, achievement, Earth Tech and market reads empty, which no measure here uses.
   hh-sim ab --read BASE.jsonl ARM.jsonl [ARM.jsonl...] [--timelines N] [--metric M|score] [--z Z] [--resolve D]
       the same table over farm files already played (411): timelines --json or handsfree --json farm reads,
       paired on the seeds every file holds; plays nothing. --timelines N: the won share's denominator (default
@@ -117,6 +120,8 @@ struct Opts {
     resolve: Option<f64>,
     threads: usize,
     farm: bool,
+    /// `--full-watch`: an arm's read without `--lean`.
+    full_watch: bool,
     shard_seeds: Option<String>,
     dir: String,
     states: String,
@@ -185,7 +190,7 @@ fn parse(args: &[String]) -> Result<Option<Opts>, Fail> {
     while let Some(a) = it.next() {
         match a.as_str() {
             "help" | "--help" => return Ok(None),
-            "--farm" => {
+            "--farm" | "--full-watch" => {
                 given.insert(a.clone(), String::new());
             }
             s if s.starts_with("--") => {
@@ -243,6 +248,7 @@ fn parse(args: &[String]) -> Result<Option<Opts>, Fail> {
         resolve: real("--resolve", take("--resolve"))?,
         threads: num("--threads", take("--threads"), crate::THREADS as u64)?.max(1) as usize,
         farm: take("--farm").is_some(),
+        full_watch: take("--full-watch").is_some(),
         shard_seeds: take("--shard-seeds"),
         dir: String::new(),
         states: String::new(),
@@ -277,15 +283,17 @@ fn parse(args: &[String]) -> Result<Option<Opts>, Fail> {
         ("fork timeline", &timeline),
     ]);
     o.states = states.unwrap_or_else(|| format!("out/ab/states/{}", crate::files::fnv(&key)));
+    // A full-watch run keeps its own folder: its arms' reads differ from the lean run's.
     let whole = format!(
-        "{key} {} {:?} n {} from {} states {} ticks {:?} farm {}",
+        "{key} {} {:?} n {} from {} states {} ticks {:?} farm {}{}",
         o.target.name(),
         o.values,
         o.timelines,
         o.first_seed,
         o.states,
         o.max_ticks,
-        o.farm
+        o.farm,
+        if o.full_watch { " full-watch" } else { "" }
     );
     let slug: String = o.target.name().chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
     o.dir = dir.unwrap_or_else(|| format!("out/ab/{slug}-{}", crate::files::fnv(&whole)));
@@ -325,9 +333,14 @@ impl Opts {
         a
     }
 
-    /// The farm read of one arm: `timelines ... --json` with the arm's change.
+    /// The farm read of one arm: `timelines ... --json` with the arm's change, under the lean
+    /// watch (429: [`measures`] reads each fall's end, battles, fleet and spending, none of what
+    /// `--lean` skips) unless `--full-watch`.
     fn arm(&self, value: &str) -> Vec<String> {
         let mut a = vec!["timelines".to_string(), "--timelines".into(), self.timelines.to_string(), "--json".into()];
+        if !self.full_watch {
+            a.push("--lean".into());
+        }
         let knob = match &self.target {
             Target::Knob(k) => Some(format!("{k}={value}")),
             Target::Knobs if value != "-" => Some(value.replace('+', ",")),
@@ -893,8 +906,13 @@ mod tests {
         let a = o.arm("40").join(" ");
         assert_eq!(
             a,
-            "timelines --timelines 2 --json --player strong --ideology nationalist --content-set buildings.fusion_plant.produces.energy=40 --from out/s/g{seed}.json"
+            "timelines --timelines 2 --json --lean --player strong --ideology nationalist --content-set buildings.fusion_plant.produces.energy=40 --from out/s/g{seed}.json"
         );
+        // 429: --full-watch reads the arm under the whole watch, in a folder of its own.
+        let full = parse(&args("knob:min_gap 1,3 --full-watch")).unwrap().unwrap();
+        let lean = parse(&args("knob:min_gap 1,3")).unwrap().unwrap();
+        assert!(!full.arm("3").contains(&"--lean".to_string()) && lean.arm("3").contains(&"--lean".to_string()));
+        assert_ne!(full.dir, lean.dir);
         let o = parse(&args("knob:min_gap 1,3 --knobs appease=0")).unwrap().unwrap();
         assert_eq!(o.timelines, 8);
         assert!(o.arm("3").join(" ").ends_with("--knobs appease=0,min_gap=3"));

@@ -73,7 +73,7 @@ import {
 } from './save';
 import { gameActions } from './gameActions';
 import { memoryDb, openIndexedDb, type SaveDb } from './savedb';
-import { BREAK_ON_LOAD_KEY, CHEATS_KEY, CLAIM_KEY, FAST_CHEAT_KEY, HIDE_SEEN_POPUPS_KEY, LIBRARY_KEY, NOT_SETTINGS, STORAGE_PREFIX, TALENTS_KEY, refusedKey, skipKey } from './storageKeys';
+import { BREAK_ON_LOAD_KEY, CHEATS_KEY, CLAIM_KEY, FAST_CHEAT_KEY, HIDE_SEEN_POPUPS_KEY, LIBRARY_KEY, NOT_SETTINGS, RELOAD_NOTICE_KEY, STORAGE_PREFIX, TALENTS_KEY, refusedKey, skipKey } from './storageKeys';
 import {
   AUTOSAVE_MS,
   LIBRARIES_FORMAT,
@@ -1904,7 +1904,13 @@ const savesHost = {
     clock.start();
   },
   leave: reloadTo,
-  reload: (why: string): void => {
+  reload: (why: string, notice?: string): void => {
+    // 429: said after the reload, after the notice standing (a failed load's reason).
+    if (notice) {
+      try {
+        sessionStorage.setItem(RELOAD_NOTICE_KEY, store.notice ? `${store.notice} ${notice}` : notice);
+      } catch {}
+    }
     // The same career goes on after the reload: its log is not closed.
     // 399: nor a tab another one took the game from (it would write its older game over).
     if (!saveHeld && !stoodDown) writeSave({ ...currentSave(), speed: 0 });
@@ -2225,6 +2231,14 @@ export async function start(): Promise<void> {
     if (loaded) how = 'save discarded';
   }
   playlog.log('session_start', sessionFields(how));
+  // 429: a notice the page left for itself as it reloaded (`savesHost.reload`).
+  try {
+    const carried = sessionStorage.getItem(RELOAD_NOTICE_KEY);
+    if (carried !== null) {
+      sessionStorage.removeItem(RELOAD_NOTICE_KEY);
+      setNotice(store.notice ? `${carried} ${store.notice}` : carried);
+    }
+  } catch {}
   checkpoint();
   sessionOpen = true;
   // 396: the Menu's saves and the restart points. The stored points are the game's if they

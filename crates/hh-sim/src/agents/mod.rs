@@ -850,6 +850,10 @@ mod tiers {
         play(&g).unwrap()
     }
 
+    /// Whether `casual_trails_medium_trails_skilled` asserts the tiers' order: off since 429,
+    /// for 430 to turn back on (the test's doc says why).
+    const TIER_ORDER_CHECKED: bool = false;
+
     /// How far a career got: projects done, then its best rank on the axis it funds. (417,
     /// Matt: no Act 1 length tie-break; the order allows ties.)
     fn reach(r: &GameResult) -> (usize, i64) {
@@ -863,6 +867,10 @@ mod tiers {
     /// save science for it;
     /// casual still buys research in run 1 (its bar since the plain author went, Matt's
     /// call: the old "past the Blueprints" went with casual's plan).
+    ///
+    /// 429 (Matt, Dec 20): the order check is off ([`TIER_ORDER_CHECKED`]). It has been red since
+    /// 428's Storage Depot stores: on this seed medium finishes two projects and skilled one.
+    /// The fix is the sim players', which 429 does not touch; 430 turns the check back on.
     #[test]
     fn casual_trails_medium_trails_skilled() {
         // Side by side (286): three independent careers, the test's time is its longest.
@@ -872,7 +880,7 @@ mod tiers {
             (c.join().unwrap(), m.join().unwrap(), s)
         });
         assert!(
-            reach(&c) <= reach(&m) && reach(&m) <= reach(&s),
+            !TIER_ORDER_CHECKED || (reach(&c) <= reach(&m) && reach(&m) <= reach(&s)),
             "casual {:?}, medium {:?}, skilled {:?}",
             reach(&c),
             reach(&m),

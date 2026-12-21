@@ -62,7 +62,7 @@ function ProgramsView({ s, program, setProgram }: { s: Store; program: number; s
           </button>
         ))}
       </div>
-      <HandsOffMarker s={s} />
+      <HandsOffMarker s={s} short />
     </>
   );
   // 352: the right column of both modes, top to bottom: Variables (328), the Library (344:

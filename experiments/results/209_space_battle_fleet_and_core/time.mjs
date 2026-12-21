@@ -1,3 +1,5 @@
+// 429 removed `battle_play` from hh-wasm (nothing in the product called it): this script runs on a
+// build from before 429 (`python scripts/baseline.py`).
 // 209: the engine's time per battle in wasm (Node, one thread, the page's build in
 // web/src/wasm): `battle_play` on the first N ships of a stage's build order, seeds 1..S after
 // a warm-up. Native times: `hh-sim battle sweep --count N --stage S --threads 1` (ms_per_battle).

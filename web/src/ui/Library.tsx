@@ -7,7 +7,8 @@
 // Delete. 402: the tab's source program (the engine's `source`: the one it was loaded from or
 // saved to) is tinted, green clean, yellow with unsaved edits; its Save saves at once, any
 // other row's Save asks "Overwrite?" first (a second press saves; ~3 s or a press elsewhere
-// disarms). Ctrl+S saves over the source, or with none focuses the Save-as name. The library is career state in the engine
+// disarms). Ctrl+S saves over the source, or with none focuses the Save-as name (429: the
+// letter S, wherever the layout puts it: `saveKey.ts`). The library is career state in the engine
 // (it outlives retirement, and loading is how a program comes back in a later run); the web
 // client also keeps it in browser storage, so it carries across new games and loaded saves
 // (store.ts, `LIBRARY_KEY`). Once Bootstrap is built (293), one saved program may be marked
@@ -15,7 +16,8 @@
 // Every change is an engine action; the engine checks names and slots. Saving under a name
 // the library holds replaces that program in place (389). A save shows no notice: the row
 // it wrote flashes (392, `savedFlash.ts`); a refused one says why. A saved program's
-// preview card shows on its name only (`loadoutHelp`), titled with that name.
+// preview card shows on its name only (`loadoutHelp`), titled with that name. The rows'
+// menu and rename: ListRow.tsx, shared with the Talents library and the Menu's saves.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { View } from '../engine';
@@ -23,6 +25,8 @@ import { slotLetter } from '../format';
 import { act, setNotice, store } from '../store';
 import { PanelLine } from './common';
 import { loadoutHelp, tip } from './helpText';
+import { ListRow, useRowMenus } from './ListRow';
+import { isSaveKey } from './saveKey';
 import { savedIndex, useSavedFlash } from './savedFlash';
 import { FoldHead, useFold } from './SidePanel';
 import { draftLines, flushDraft, followProgram } from './TextEditor';
@@ -33,30 +37,13 @@ const ARM_MS = 3000;
 export function Library({ v, program }: { v: View; program: number }) {
   const [open, toggle] = useFold('library');
   const [name, setName] = useState(`Program ${slotLetter(program)}, run ${v.run}`);
-  const [renaming, setRenaming] = useState<number | null>(null);
-  const [newName, setNewName] = useState('');
-  const [menu, setMenu] = useState<number | null>(null);
+  const rows = useRowMenus<number>('data-loadout');
   // 402: the row whose Save asks "Overwrite?" now.
   const [armed, setArmed] = useState<number | null>(null);
   const nameBox = useRef<HTMLInputElement>(null);
   const focusName = useRef(false);
   const list = useRef<HTMLUListElement>(null);
-  const renameBox = useRef<HTMLInputElement>(null);
   const [flashClass, flash] = useSavedFlash(list, 'data-loadout');
-  // Preact ignores autoFocus: the rename box takes focus itself (the menu that opened it is gone).
-  useEffect(() => {
-    if (renaming !== null) renameBox.current?.focus();
-  }, [renaming]);
-  // A press outside the open menu's row closes it (some browsers never focus a clicked button).
-  useEffect(() => {
-    if (menu === null) return;
-    const close = (e: PointerEvent) => {
-      const row = list.current?.querySelector(`[data-loadout="${menu}"]`);
-      if (!row?.contains(e.target as Node)) setMenu(null);
-    };
-    document.addEventListener('pointerdown', close);
-    return () => document.removeEventListener('pointerdown', close);
-  }, [menu]);
   // 402: an armed Save disarms after ~3 s or a press anywhere but on it.
   useEffect(() => {
     if (armed === null) return;
@@ -103,7 +90,7 @@ export function Library({ v, program }: { v: View; program: number }) {
   latest.current = { source, empty, save, open, toggle };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || (e.code !== 'KeyS' && e.key.toLowerCase() !== 's')) return;
+      if (!isSaveKey(e)) return;
       e.preventDefault();
       if (e.repeat) return;
       // 425: a story page, run summary or fall over the view takes the key (the browser's
@@ -143,17 +130,12 @@ export function Library({ v, program }: { v: View; program: number }) {
       save(i);
     } else setArmed(i);
   };
-  // A menu item acts, then the menu closes.
-  const pick = (f: () => void) => () => {
-    setMenu(null);
-    f();
-  };
   return (
     <section class="pv-panel library" data-testid="library" data-open={open}>
       <FoldHead
         open={open}
         toggle={() => {
-          setMenu(null);
+          rows.setMenu(null);
           toggle();
         }}
         title="Library" count={`${lib.length}`} testid="library-fold" />
@@ -189,90 +171,23 @@ export function Library({ v, program }: { v: View; program: number }) {
           ) : (
             <ul class="library-list" ref={list}>
               {lib.map((l, i) => (
-                <li
+                <ListRow
                   key={i}
-                  data-loadout={i}
+                  id={i}
+                  rows={rows}
                   class={[v.startup === i && 'startup', source === i && (unsaved ? 'source-unsaved' : 'source-clean'), flashClass(i)].filter(Boolean).join(' ') || undefined}
-                  onFocusOut={(e) => {
-                    // Focus leaving the row closes its menu.
-                    if (menu === i && !e.currentTarget.contains(e.relatedTarget as Node | null)) setMenu(null);
-                  }}
-                  onKeyDown={(e) => e.key === 'Escape' && menu === i && (e.stopPropagation(), setMenu(null))}
-                >
-                  <div class="loadout-row">
-                    {renaming === i ? (
-                      <input
-                        type="text"
-                        class="loadout-rename"
-                        value={newName}
-                        aria-label="New name"
-                        maxLength={v.loadout_name_max}
-                        onInput={(e) => setNewName((e.target as HTMLInputElement).value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' && newName.trim()) {
-                            act({ type: 'rename_loadout', loadout: i, name: newName });
-                            setRenaming(null);
-                          } else if (e.key === 'Escape') {
-                            // Cancels the rename only, not the whole view (Takeover's Esc).
-                            e.stopPropagation();
-                            setRenaming(null);
-                          }
-                        }}
-                        onBlur={() => setRenaming(null)}
-                        ref={renameBox}
-                      />
-                    ) : (
-                      <span class="loadout-name" tabIndex={0} {...loadoutHelp(i)}>
-                        {l.name}
-                      </span>
-                    )}
-                    {v.startup === i && (
-                      <span class="startup-tag" data-testid={`loadout-startup-tag-${i}`} {...tip('The startup program: it loads into Program A at the start of every run')}>
-                        startup
-                      </span>
-                    )}
-                    <span class="loadout-lines muted small">
-                      {l.entries.length} line{l.entries.length === 1 ? '' : 's'}
+                  btn="tiny"
+                  name={l.name}
+                  nameMax={v.loadout_name_max}
+                  onRename={(name) => act({ type: 'rename_loadout', loadout: i, name })}
+                  label={
+                    <span class="loadout-name" tabIndex={0} {...loadoutHelp(i)}>
+                      {l.name}
                     </span>
-                    <button
-                      type="button"
-                      class="tiny"
-                      data-testid={`loadout-load-${i}`}
-                      {...tip(`Replace Program ${letter}'s lines with these`)}
-                      onClick={() => act({ type: 'load_loadout', loadout: i, program }) && followProgram(program)}
-                    >
-                      Load
-                    </button>
-                    <button
-                      type="button"
-                      data-testid={`loadout-overwrite-${i}`}
-                      disabled={empty}
-                      class={armed === i ? 'tiny armed' : 'tiny'}
-                      {...tip(
-                        i === source
-                          ? `Save Program ${letter}'s lines over this one, its source (Ctrl+S)`
-                          : armed === i
-                            ? `Press again to save Program ${letter}'s lines over this one`
-                            : `Save Program ${letter}'s lines over this one, keeping its name (asks first)`
-                      )}
-                      onClick={() => rowSave(i)}
-                    >
-                      {armed === i ? 'Overwrite?' : 'Save'}
-                    </button>
-                    <button
-                      type="button"
-                      class="tiny loadout-more"
-                      data-testid={`loadout-menu-${i}`}
-                      aria-haspopup="menu"
-                      aria-expanded={menu === i}
-                      aria-label={`More for ${l.name}`}
-                      onClick={() => setMenu(menu === i ? null : i)}
-                    >
-                      …
-                    </button>
-                  </div>
-                  {menu === i && (
-                    <div class="loadout-menu" role="menu">
+                  }
+                  menuTestid={`loadout-menu-${i}`}
+                  items={
+                    <>
                       {(v.startup_open || v.startup === i) && (
                         <button
                           type="button"
@@ -285,29 +200,54 @@ export function Library({ v, program }: { v: View; program: number }) {
                               ? 'The startup program: click to unmark it'
                               : 'Make it the startup program: it loads into Program A at the start of every run'
                           )}
-                          onClick={pick(() => act({ type: 'set_startup', loadout: v.startup === i ? null : i }))}
+                          onClick={() => act({ type: 'set_startup', loadout: v.startup === i ? null : i })}
                         >
                           {v.startup === i ? 'Unmark startup' : 'Startup'}
                         </button>
                       )}
-                      <button
-                        type="button"
-                        role="menuitem"
-                        class="tiny"
-                        data-testid={`loadout-rename-${i}`}
-                        onClick={pick(() => {
-                          setNewName(l.name);
-                          setRenaming(i);
-                        })}
-                      >
+                      <button type="button" role="menuitem" class="tiny" data-testid={`loadout-rename-${i}`} onClick={() => rows.setRenaming(i)}>
                         Rename
                       </button>
-                      <button type="button" role="menuitem" class="tiny" data-testid={`loadout-delete-${i}`} onClick={pick(() => act({ type: 'delete_loadout', loadout: i }))}>
+                      <button type="button" role="menuitem" class="tiny" data-testid={`loadout-delete-${i}`} onClick={() => act({ type: 'delete_loadout', loadout: i })}>
                         Delete
                       </button>
-                    </div>
+                    </>
+                  }
+                >
+                  {v.startup === i && (
+                    <span class="startup-tag" data-testid={`loadout-startup-tag-${i}`} {...tip('The startup program: it loads into Program A at the start of every run')}>
+                      startup
+                    </span>
                   )}
-                </li>
+                  <span class="loadout-lines muted small">
+                    {l.entries.length} line{l.entries.length === 1 ? '' : 's'}
+                  </span>
+                  <button
+                    type="button"
+                    class="tiny"
+                    data-testid={`loadout-load-${i}`}
+                    {...tip(`Replace Program ${letter}'s lines with these`)}
+                    onClick={() => act({ type: 'load_loadout', loadout: i, program }) && followProgram(program)}
+                  >
+                    Load
+                  </button>
+                  <button
+                    type="button"
+                    data-testid={`loadout-overwrite-${i}`}
+                    disabled={empty}
+                    class={armed === i ? 'tiny armed' : 'tiny'}
+                    {...tip(
+                      i === source
+                        ? `Save Program ${letter}'s lines over this one, its source (Ctrl+S)`
+                        : armed === i
+                          ? `Press again to save Program ${letter}'s lines over this one`
+                          : `Save Program ${letter}'s lines over this one, keeping its name (asks first)`
+                    )}
+                    onClick={() => rowSave(i)}
+                  >
+                    {armed === i ? 'Overwrite?' : 'Save'}
+                  </button>
+                </ListRow>
               ))}
             </ul>
           )}

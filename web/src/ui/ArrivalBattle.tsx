@@ -179,7 +179,7 @@ export function ArrivalBattle({
             {year} · wave {fight.wave}: {failed}
           </span>
           <button type="button" class="primary" data-testid="arrival-continue" onClick={onDone}>
-            {fight.outcome === 'won' ? 'Continue' : 'Continue: the fall'}
+            Continue
           </button>
         </div>
       </div>
@@ -329,7 +329,7 @@ export function ArrivalBattle({
               )}
               {summary && <BattleSummaryPanel s={summary} behind={behind} />}
               <button type="button" class="primary" data-testid="arrival-continue" onClick={onDone}>
-                {lost ? 'Continue: the fall' : 'Continue'}
+                Continue
               </button>
             </div>
           )}

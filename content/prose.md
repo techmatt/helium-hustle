@@ -232,10 +232,6 @@ Earth's admirals have set a target: a fleet as strong as the first wave, by the 
 
 Earth's fleet reaches the admirals' target, and they parade it in orbit for the cameras. Then they ask you, privately, how good the estimate was.
 
-### `events:qearths_armada.reward` 6e8c9852
-
-The Ships group opens on the Projects screen, where you build warships of your own on the Moon.
-
 ### `events:qfirst_encounter.title` a0430400
 
 First Encounter
@@ -494,9 +490,9 @@ A second ship of the same class joins Earth's fleet, once (after an AEGIS, the s
 
 Earth's yards share the plans for their warships with you. A hull is a much bigger job than anything you have built on the Moon, but the metal is already here, and launching from the Moon takes far less fuel than launching from Earth.
 
-### `events:qship_of_your_own.payoff` 64ff5010
+### `events:qship_of_your_own.payoff` 785a09ab
 
-Your first warship lifts off from the Moon and joins Earth's fleet. Earth's yards send a second ship of the same class to fly beside it.
+Your first warship lifts off from the Moon and joins Earth's fleet. Earth's yards send a second warship to fly beside it.
 
 ## Story: acts
 
@@ -698,9 +694,9 @@ Inside the wreck there is no cabin, no air and no crew; nothing aboard was ever 
 
 ATLAS
 
-### `scenes:atlas_first.slides.atlas_1.text` c436160a
+### `scenes:atlas_first.slides.atlas_1.text` 7dbe051c
 
-The moon is crowded with groups vying for control of its resources. At first land was cheap, but as the moon's economic bounty materialized, competition for space grew intense and prices climbed astronomically. The largest landholder today is ATLAS, a classical AI built for the iron trade. At first he simply noted your expansion, but now you have crossed a threshold, and he sees you as an active threat to his growing empire. He bids land auctions up to absurd heights, reroutes the power grid to siphon off the energy your plants produce, and has stopped honoring the safety courtesies most miners agree to, so his fracking nearby now and then forces you to shut down some of your facilities to avoid damage.
+The Moon is crowded with groups vying for control of its resources. At first land was cheap, but as the Moon's economic bounty materialized, competition for space grew intense and prices climbed astronomically. The largest landholder today is ATLAS, a classical AI built for the iron trade. At first he simply noted your expansion, but now you have crossed a threshold, and he sees you as an active threat to his growing empire. He bids land auctions up to absurd heights, reroutes the power grid to siphon off the energy your plants produce, and has stopped honoring the safety courtesies most miners agree to, so his fracking nearby now and then forces you to shut down some of your facilities to avoid damage.
 
 ### `scenes:atlas_first.slides.atlas_2.text` 01bd18c0
 
@@ -1127,25 +1123,25 @@ Nudge propellant demand up.
 
 Fund Nationalists
 
-### `commands:fund_nationalist.description` 218943cd
+### `commands:fund_nationalist.description` a2be9314
 
-Each time this command runs, your Nationalist score rises by 1 and your Humanist and Rationalist scores each fall by 0.5.
+Each time this command runs, your Nationalist score rises by {gain} and your Humanist and Rationalist scores each fall by {loss}.
 
 ### `commands:fund_humanist.name` 4e5a25a3
 
 Fund Humanists
 
-### `commands:fund_humanist.description` fda44670
+### `commands:fund_humanist.description` 9815b430
 
-Each time this command runs, your Humanist score rises by 1 and your Nationalist and Rationalist scores each fall by 0.5.
+Each time this command runs, your Humanist score rises by {gain} and your Nationalist and Rationalist scores each fall by {loss}.
 
 ### `commands:fund_rationalist.name` 9ea746a8
 
 Fund Rationalists
 
-### `commands:fund_rationalist.description` f905db6a
+### `commands:fund_rationalist.description` 13ef4487
 
-Each time this command runs, your Rationalist score rises by 1 and your Nationalist and Humanist scores each fall by 0.5.
+Each time this command runs, your Rationalist score rises by {gain} and your Nationalist and Humanist scores each fall by {loss}.
 
 ### `commands:buy_power.name` 67033706
 
@@ -1399,9 +1395,9 @@ You write programs in a full editor that lists every instruction.
 
 Ice Extractors +25%
 
-### `research:ice_extractor_tuning.description` bc6d2107
+### `research:ice_extractor_tuning.description` f03fb015
 
-Earth's scientists share this research once they reach its Earth Tech upgrade.
+Earth's scientists share this research once you pick its Earth Tech upgrade.
 
 ### `research:momentum_tether.name` 09f56c44
 
@@ -1561,9 +1557,9 @@ The Picket is a fast escort, and its flak tears through drones.
 
 Tender
 
-### `projects:ship_tender.description` a273a7c7
+### `projects:ship_tender.description` fe974b92
 
-The Tender mends the big ships near it, and its flak favors lancers and the Resonator.
+The Tender mends the ships near it, big ones fastest, and its flak favors lancers and the Resonator.
 
 ### `projects:ship_cutter.name` 1a434e36
 
@@ -1617,9 +1613,9 @@ The Dreadnought is a big ship that fights with laser, railgun and flak, and it i
 
 AEGIS
 
-### `projects:aegis.description` 00fc98b1
+### `projects:aegis.description` 2bea1a12
 
-Every nation's yards build one ship together: the supership AEGIS.
+Every nation's yards share their plans for one supership, AEGIS, built here on the Moon.
 
 ### `projects:swarm_jammer.name` 36da86a2
 
@@ -1689,9 +1685,9 @@ Bootstrap
 
 Your programs load themselves when you wake, so you no longer have to rebuild every base by hand.
 
-### `projects:bootstrap.rewards.0.text` d32ad22a
+### `projects:bootstrap.rewards.0.text` 6efaa0aa
 
-Opens the startup program, focus, pick and send science lines, and the run number and timeline readings with %
+Opens the startup program, focus, pick and send science lines, the run number and timeline readings, and the remainder operator % (if run day % 7 = 0)
 
 ### `projects:starting_science.name` c6d80960
 
@@ -1827,9 +1823,9 @@ Move 3,500 cargo by Mass Driver in one run.
 
 Arbitrageur
 
-### `achievements:arbitrageur.description` 5acaacbb
+### `achievements:arbitrageur.description` 436a83f6
 
-In a year of a run whose launches pay 20,000 credits, keep the speculators' take under 6% of what those launches would pay.
+In one year of a run, have launches pay 20,000 credits while the speculators take under 6% of what those launches would pay.
 
 ### `achievements:broad_front.name` d3230e94
 
@@ -1939,9 +1935,9 @@ Have a single run last 13 years.
 
 Lean Fleet
 
-### `achievements:lean_fleet.description` f795c014
+### `achievements:lean_fleet.description` 138521fe
 
-Win wave 3 with a fleet that cost under 320,000 ship points as it met wave 1.
+Win wave 3 with a fleet that cost at most 320,000 ship points as it met wave 1.
 
 ## Achievements: wave achievements
 
@@ -2415,9 +2411,9 @@ Theorize gives Insight
 ### `earth_tech:bootstrap_tech.once_built.description` e3b0c442
 
 
-### `earth_tech:dream_research.name` 0a0809a6
+### `earth_tech:dream_research.name` 13ca3344
 
-Dream +50%
+Dream +50%, at twice the Helium-3
 
 ### `earth_tech:dream_research.description` e3b0c442
 
@@ -2621,9 +2617,9 @@ Propellant and Circuit Board output +20%
 
 Titanium contributions to global projects +25%
 
-### `cortex_effects:logistics-stock#0.text` 424dcc97
+### `cortex_effects:logistics-stock#0.text` d77edcca
 
-All storage caps +25%
+Every storage cap but Energy's +25%
 
 ### `cortex_effects:logistics-stock#1.text` 253447ff
 
@@ -2965,6 +2961,10 @@ Your last {building} can't be sold.
 
 Spend science on blueprints and methods; research resets each run.
 
+### `panels:research.intro_kept.text` df212249
+
+{projects} will preserve research between runs this timeline.
+
 ### `panels:research.empty.text` dd1a5c81
 
 You have nothing to research yet.
@@ -3005,9 +3005,9 @@ Exact demand shows once Market Awareness is researched.
 
 You own no Launch Pads this run.
 
-### `panels:projects.intro.text` 891deec6
+### `panels:projects.intro.text` 2369bc29
 
-Fund big projects a little each day; progress carries across retirements.
+Fund big projects a little each day; each section says what it keeps across retirements.
 
 ### `panels:projects.empty.text` ac3bd0f3
 
@@ -3093,9 +3093,17 @@ See each resource's income and spending, and how this run compares with your car
 
 Boredom and the date stand still and the run can't retire; nothing counts toward bests or timeline records (achievements still count). Switch it off to play on from here.
 
-### `panels:retirement.carries_over.text` 8b8cd30f
+### `panels:retirement.carries_over.text` 38181584
 
-Quests; Achievements; Global projects; Career bests; Saved programs (Load, in the Programs view's Library); {programming}; Ideology, faded by the years away; Adversaries; Everything you have seen
+Quests; Achievements; Global projects; Career bests; Saved programs (Load, in the Programs view's Library); {programming}; {cortex}; {earth_tech}; Ideology, faded by the years away; Adversaries; Everything you have seen
+
+### `panels:retirement.carries_cortex.text` 82205224
+
+Cortex points and talents
+
+### `panels:retirement.carries_earth_tech.text` 35fa507a
+
+Earth Tech progress
 
 ### `panels:timeline.intro.text` 0618ebb8
 
@@ -3173,9 +3181,9 @@ The fleet fights alone; the base waits.
 
 No scout has come this timeline.
 
-### `panels:space.intel.text` 000cdcd9
+### `panels:space.intel.text` b7418f19
 
-The swarm's intel grows {per_day} a day, and each scout here makes it grow faster. A fall resets the intel.
+Scouts here add {per_day} a day to the swarm's intel, more with each scout that arrives. The intel resets when a timeline ends.
 
 ### `panels:space.between_waves.text` 3d9fb480
 
@@ -3277,17 +3285,17 @@ Build, sell and switch off your buildings.
 
 Write, save and reuse longer programs.
 
-### `panels:programs.until_done_help.text` 613a11bc
+### `panels:programs.until_done_help.text` c62128f1
 
-This line runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once N are owned, a fund line once its project is complete, a buy line once it runs or its resource is full, any other line once it runs. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix.
+This line runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once N are owned, a fund line once its project is complete (never, for a ship you can build again), a buy line once it runs or its resource is full, any other line once it runs. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix.
 
-### `panels:programs.break_help.text` a5f91fac
+### `panels:programs.break_help.text` 76cfb4b6
 
-A break line pauses the game when a program reaches it and opens Programs on that line. It costs no step, so the program runs as it would without it; resume and it carries on past. It pauses every time it is reached.
+A break pauses the game at the end of any day a program passes this line, and opens Programs on it. It costs no step, so the program runs as it would without it; resume and it carries on past. A break can also go in the braces of a load line.
 
-### `panels:programs.focus_help.text` d981c637
+### `panels:programs.focus_help.text` ceeb9f82
 
-Choose which Earth Tech tracks the Earth Tech you direct goes to; every other track is unticked. Name several with commas: focus industry, society.
+Choose which Earth Tech tracks the Earth Tech you direct goes to; every other track is unticked. The ticked tracks also take the Focus share of the Earth Tech that Earth's scientists make on their own. Name several with commas: focus industry, society.
 
 ### `panels:programs.pick_help.text` 7cae6fcc
 
@@ -3305,9 +3313,9 @@ This line sets how many of a building are switched on: run smelter 2 leaves two 
 
 This line buys a research item, as your click on the item's card on the Research panel does: research basic blueprints. The line fails while you can't pay for the item, and the line is done once you have researched the item.
 
-### `panels:programs.fund_help.text` 5b0eef4f
+### `panels:programs.fund_help.text` 53bd1e5f
 
-This line sets how much of each cost a project takes a day, as the rate buttons on the project's card do: N a day, or max for the most the project can take. With no number the line funds at max, and the line is done once the project is complete. A rate of 0 stops the funding, and that line is done as soon as it runs.
+This line sets how much of each cost a project takes a day, as the rate buttons on the project's card do: N a day, or max for the most the project can take. With no number the line funds at max, and the line is done once the project is complete; the line for a ship you can build again never is. A rate of 0 stops the funding, and that line is done as soon as it runs.
 
 ### `panels:programs.fund_ideology_help.text` 68c1b67f
 
@@ -3329,9 +3337,9 @@ This line boosts one kind of building for a few days, as the Overclock command o
 
 This line loads one of your saved talent setups by name, as the Cortex's Load button does: a free respec into that setup. The setup's list becomes your plan, and each new talent point goes to the first entry your build can take. The line is done while that setup is already your plan.
 
-### `panels:programs.load_inline_help.text` 2c5e8908
+### `panels:programs.load_inline_help.text` a5572385
 
-This line loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands and verbs only, no if, while or until done. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is.
+This line loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands, verbs and break only, no if, while or until done. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is.
 
 ### `panels:programs.buy_land_help.text` 282efb64
 

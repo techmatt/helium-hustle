@@ -42,9 +42,14 @@ export function NextRunRows({ v }: { v: View }) {
 }
 
 /** What a retirement keeps (357, Matt): `retirement.carries_over`'s items, one bullet each
- * (split at "; "), Programming once Programs is open. */
+ * (split at "; "), Programming once Programs is open; 429 (Matt): the Cortex's and Earth
+ * Tech's bullets, each once its view is open. */
 function CarriesOver({ v }: { v: View }) {
-  const items = panelText('retirement.carries_over', { programming: navShown(v, 'programs') ? 'Programming' : '' })
+  const items = panelText('retirement.carries_over', {
+    programming: navShown(v, 'programs') ? 'Programming' : '',
+    cortex: navShown(v, 'cortex') ? panelText('retirement.carries_cortex') : '',
+    earth_tech: navShown(v, 'earth_lab') ? panelText('retirement.carries_earth_tech') : '',
+  })
     .split('; ')
     .map((x) => x.trim())
     .filter((x) => x.length > 0);

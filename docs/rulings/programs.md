@@ -132,7 +132,7 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   the line speeds up again when it next runs. Sim players ignore it (no play effect). Program
   names are **quoted** in text (a name with a comma reads); the old unquoted form still reads.
 - **Inline code in `load` (Matt, Dec 19; 410).** `load {introspect; fund nationalists} into
-  B` beside the quoted Library form: braces hold plain lines (commands and verbs), `;`
+  B` beside the quoted Library form: braces hold plain lines (commands, verbs and, Matt, Dec 20, 429, `break`), `;`
   between; no `if`, `while`, `until done:` or other block line (an error on the `load`
   line); each inner line checked as a normal line when written, its error on the `load` line.
   Otherwise a Library load: the unsaved-work guard (395/398), done when the tab already holds

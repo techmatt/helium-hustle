@@ -13,12 +13,12 @@ import { tip } from './helpText';
 
 const CLICK_TIP =
   'Click through: while the autoplayer is on, press on through every screen that stops the clock ' +
-  '(a run summary, a popup or scene, a fall\'s battle and timeline summary) and play on at the speed set before it, ' +
+  '(a run summary, a popup or scene, a timeline\'s last battle and its summary) and play on at the speed set before it, ' +
   'so timelines loop unattended.';
 
 const TIP =
   'Autoplayer: a sim player plays this game live, at the speed set, until switched off; ' +
-  'it waits while a popup, the run summary or a fall is open, unless Click through is on. It writes its own programs into the ' +
+  'it waits while a popup, the run summary or the screens at a timeline\'s end are open, unless Click through is on. It writes its own programs into the ' +
   'loadouts, so yours there get overwritten, and sets how many of each building run. Its Player and Ideology are in the Menu, under Settings, Cheats.';
 
 let info: ReturnType<typeof engine.autoplayerInfo> | null = null;

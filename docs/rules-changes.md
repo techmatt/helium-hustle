@@ -39,7 +39,8 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   patch (a search: `experiments/results/113_handsoff_loadout_research/`): `hh-sim trace --agents handsoff --at T` shows the wall; report it.
   The tier-order test (`agents::tiers::casual_trails_medium_trails_skilled`: one seed, three
   retirements) is a check, not a pin: `set_pins.py` does not move it, and a small economy
-  change can flip it (428's Depot stores did). `hh-sim trace --player medium --seed 1
+  change can flip it (428's Depot stores did, so its order assert is off, `TIER_ORDER_CHECKED`,
+  until 430 turns it back on). `hh-sim trace --player medium --seed 1
   --retirements 3 --max-ticks 8000` shows each run's projects; report it.
 - **The sim players need nothing regenerated** (Matt, 2026-12-03; 221): casual, medium and
   skilled are the generalist, plain heuristics with no stored strategy. The full lane

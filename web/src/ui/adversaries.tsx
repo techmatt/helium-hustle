@@ -4,7 +4,7 @@
 // words and lays out what the view sends.
 
 import { Fragment, type ComponentChildren } from 'preact';
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { AtlasAction, AtlasView, View } from '../engine';
 import { calendarDateText, mult, num, small } from '../format';
 import { act } from '../store';
@@ -14,6 +14,7 @@ import { NavIcon } from './icons';
 import { Term } from './HelpCard';
 import { tip } from './helpText';
 import { openSpace } from './views';
+import { heldOrder } from './heldOrder';
 
 type Adversary = View['adversaries'][number];
 
@@ -191,17 +192,36 @@ function SpeculatorPools({ v }: { v: View }) {
 /** The Adversaries view: a card for each adversary seen in the career, kept (at 0) once
  * seen; nothing unseen is telegraphed (ui.md). 418: the cards whose status reads Active
  * come first (scouts here, ATLAS has noticed you, an adversary's count above 0), then the
- * rest; each group keeps the standing order (the swarm, ATLAS, then the engine's list). */
+ * rest; each group keeps the standing order (the swarm, ATLAS, then the engine's list).
+ * 429: while the pointer is over the panel the cards keep their places (a card turning Active
+ * or Away would move another under the pointer: ATLAS's buttons at 10x); the order catches up
+ * when the pointer leaves. */
 export function Adversaries({ v }: { v: View }) {
+  // The order shown while the pointer is over the panel; null when it is not.
+  const held = useRef<string[] | null>(null);
+  const [, redraw] = useState(0);
   const cards: { key: string; active: boolean; card: ComponentChildren }[] = [];
   if (v.swarm) cards.push({ key: 'swarm', active: v.swarm.scouts.length > 0, card: <SwarmCard v={v} /> });
   if (v.atlas) cards.push({ key: 'atlas', active: v.atlas.noticed, card: <AtlasCard v={v} /> });
   for (const a of v.adversaries) if (a.seen) cards.push({ key: a.id, active: a.count > 0, card: <Card v={v} a={a} /> });
+  const sorted = [...cards.filter((c) => c.active), ...cards.filter((c) => !c.active)].map((c) => c.key);
+  const order = heldOrder(sorted, held.current);
+  if (held.current) held.current = order;
+  const byKey = new Map(cards.map((c) => [c.key, c.card]));
   return (
-    <div class="panel" data-panel="adversaries">
+    <div
+      class="panel"
+      data-panel="adversaries"
+      onPointerEnter={() => (held.current = order)}
+      // Redrawn on the leave: a paused game would not redraw it.
+      onPointerLeave={() => {
+        held.current = null;
+        redraw((n) => n + 1);
+      }}
+    >
       <PanelHeader title="Adversaries" help="adversaries.intro" />
-      {[...cards.filter((c) => c.active), ...cards.filter((c) => !c.active)].map((c) => (
-        <Fragment key={c.key}>{c.card}</Fragment>
+      {order.map((k) => (
+        <Fragment key={k}>{byKey.get(k)}</Fragment>
       ))}
     </div>
   );

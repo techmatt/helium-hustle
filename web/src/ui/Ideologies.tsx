@@ -124,7 +124,7 @@ function Column({ a, f, effects, details, daysPerYear }: { a: AxisView; f: AxisF
       </div>
       {f && (
         <>
-          <div class="ideo-col-head" data-testid={`ideology-change-${a.axis}`} {...tip(`This run started at ${signed(f.start)} and stands at ${signed(a.score)}`)}>
+          <div class="ideo-col-head" data-testid={`ideology-change-${a.axis}`} {...tip(`This faction's score started this run at ${signed(f.start)} and stands at ${signed(a.score)}`)}>
             This run: <span class={`ideo-amt${tone(f.change)}`}>{change(f.change)}</span>
           </div>
           <ul class="plain ideo-moves">
@@ -321,7 +321,7 @@ export function Ideologies({ s }: { s: Store }) {
                 <span class="axis-rank-label">Rank</span>
                 <span class={`axis-rank-num axis-${a.axis}`}>{signed(a.rank)}</span>
                 {/* Each card shows its ×m (Matt, 129; ui.md). */}
-                <span class="axis-mod" data-testid={`axis-mod-${a.axis}`} {...tip("This faction's modifier now: its tagged buildings cost \u00f7 this, its boredom tool works \u00d7 this")}>
+                <span class="axis-mod" data-testid={`axis-mod-${a.axis}`} {...tip("This is the faction's modifier now: its tagged buildings cost \u00f7 this, and its boredom tool works \u00d7 this.")}>
                   {modText(a.modifier)}
                 </span>
               </div>

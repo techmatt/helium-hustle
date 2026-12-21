@@ -1023,6 +1023,9 @@ edits += 4;
   let origin;
   const notices = [];
   const left = [];
+  // 429: `leave` fails (storage full) while false; `restores` counts the libraries written.
+  let leaveOk = true;
+  let restores = 0;
   const host = {
     snapshot: () => ({ ...save, state: `{"tick":${tick}}`, ...(origin ? { origin } : {}) }),
     fingerprint: (st) => `f${JSON.parse(st).tick ?? 'p'}`,
@@ -1032,11 +1035,11 @@ edits += 4;
     unreadable: (sv) => (sv.revision === 99 ? 'too old' : null),
     settle: () => {},
     resume: () => {},
-    leave: (sv, why) => (left.push({ sv, why }), true),
-    reload: (why) => left.push({ reload: why }),
+    leave: (sv, why) => (left.push({ sv, why }), leaveOk),
+    reload: (why, notice) => left.push(notice ? { reload: why, notice } : { reload: why }),
     libraries: () => ({ programs: [], talents: [] }),
     settings: () => ({}),
-    restore: () => {},
+    restore: () => restores++,
     wipe: () => left.push('wiped'),
     revision: () => 1,
     notice: (t) => notices.push(t),
@@ -1111,6 +1114,18 @@ edits += 4;
   await importEverything(oldBackup);
   assert.deepEqual([left.at(-1), (await db.list()).map((m) => m.name), JSON.parse(await db.get('points')).run.tick], [{ reload: 'a backup restored' }, ['kept'], 800]);
   await initSaves(host, async () => db);
+  // 429: a backup whose game storage won't take: the page reloads to the game in play (never
+  // plays on, so its old libraries are never copied back over the backup's, written again
+  // first), with that game's own points and a notice for after the reload.
+  leaveOk = false;
+  const restores0 = restores;
+  await importEverything(backup);
+  assert.deepEqual(
+    [left.at(-1), restores - restores0, JSON.parse(await db.get('points')).run.tick, (await db.list()).map((m) => m.name).sort()],
+    [{ reload: 'a backup restored, its game not loaded', notice: "The backup's saves, libraries and settings were restored; the game in play goes on, paused." }, 2, 800, ['Autosave', 'kept']],
+  );
+  leaveOk = true;
+  await initSaves(host, async () => db);
   // 399: a game loaded from a listed save and not played since is that save: leaving it
   // writes no autosave (looking through saves never rolls the played game off); played, it does.
   tick = 40;
@@ -1135,13 +1150,13 @@ edits += 4;
   assert.equal(savesView.list.some((m) => m.id === 'bk'), false);
   await wipeEverything();
   assert.deepEqual([left.at(-1), (await db.list()).length, await db.get('points')], ['wiped', 0, null]);
-  edits += 31;
+  edits += 32;
 }
 
 // 398: the game in play's action list in IndexedDB (src/gameActions.ts), over a durable
 // memoryDb; `hh.save` as a JSON round trip of `pack`'s output.
 {
-  const { CHUNK, assemble, chunksOf, gameActions, isPaged } = await import('../src/gameActions.ts');
+  const { CHUNK, assemble, chunksOf, gameActions, gather, isPaged } = await import('../src/gameActions.ts');
   const stamped = (n, from = 0) => Array.from({ length: n }, (_, i) => ({ tick: from + i, action: { type: 'cheat', cheat: { kind: 'grant', resource: 'insight', amount: `${from + i}` } } }));
   const asStored = (packed) => JSON.parse(JSON.stringify({ state: '{}', ...packed }));
   const db = memoryDb(true);
@@ -1224,7 +1239,45 @@ edits += 4;
   ga3.wrote(true);
   await ga3.idle();
   assert.deepEqual((await db.chunkGames()).sort(), ['aside', kept3.actionsKey].sort(), 'a set-aside save keeps its chunks');
-  edits += 31;
+  // 429: a set-aside save's Export (`gather`): what the chunks hold, each gap named [from, to).
+  const all = stamped(CHUNK * 2 + 300);
+  const whole = chunksOf(all, 0, all.length);
+  const tail3 = stamped(3, all.length);
+  const plain = (x) => JSON.parse(JSON.stringify(x));
+  assert.deepEqual(plain(gather(whole, all.length, tail3)), plain({ actions: [...all, ...tail3], missing: [] }), 'the whole list, then the tail');
+  assert.deepEqual(plain(gather([whole[2], whole[0]], all.length, tail3)), plain({ actions: [...all.slice(0, CHUNK), ...all.slice(CHUNK * 2), ...tail3], missing: [[CHUNK, CHUNK * 2]] }), 'a missing middle chunk, in any order');
+  assert.deepEqual(plain(gather(whole, CHUNK * 2 + 100, [])), plain({ actions: all.slice(0, CHUNK * 2 + 100), missing: [] }), 'a chunk past the stored count is cut to it');
+  assert.deepEqual(plain(gather(whole.slice(0, 2).concat([[CHUNK * 2, JSON.stringify(all.slice(CHUNK * 2, CHUNK * 2 + 50))]]), all.length, tail3)).missing, [[CHUNK * 2 + 50, all.length]], 'a short last chunk');
+  assert.deepEqual(plain(gather([], all.length, tail3)), plain({ actions: tail3, missing: [[0, all.length]] }), 'no chunks at all: the tail alone');
+  assert.deepEqual(gather([[0, 'nope'], whole[1]], CHUNK * 2, []).missing, [[0, CHUNK]], 'a chunk that does not read is a gap');
+  edits += 37;
+}
+
+// 429: Ctrl+S is the letter S, not the key where QWERTY has it (Dvorak's Ctrl+O sits there);
+// the key's place counts only for a letter that is not Latin (a Cyrillic layout's S key).
+{
+  const { isSaveKey } = await import('../src/ui/saveKey.ts');
+  const k = (key, code, mods = {}) => isSaveKey({ key, code, ctrlKey: true, metaKey: false, altKey: false, shiftKey: false, ...mods });
+  assert.equal(k('s', 'KeyS'), true, 'QWERTY');
+  assert.equal(k('s', 'KeyO'), true, "Dvorak's S (QWERTY's O key)");
+  assert.equal(k('o', 'KeyS'), false, "Dvorak's Ctrl+O must not save");
+  assert.equal(k('ы', 'KeyS'), true, "a Cyrillic layout's S key");
+  assert.equal(k('S', 'KeyS', { shiftKey: true }), false, 'Ctrl+Shift+S is not ours');
+  assert.equal(k('s', 'KeyS', { ctrlKey: false, metaKey: true }), true, 'Cmd+S');
+  assert.equal(k('s', 'KeyS', { ctrlKey: false }), false, 'a plain S');
+  assert.equal(k('s', 'KeyS', { altKey: true }), false);
+  edits += 8;
+}
+
+// 429: the Adversaries cards keep their places while the pointer is over the panel.
+{
+  const { heldOrder } = await import('../src/ui/heldOrder.ts');
+  const sorted = ['atlas', 'swarm', 'speculators'];
+  assert.deepEqual(heldOrder(sorted, null), sorted, 'nothing held: the list is in its own order');
+  assert.deepEqual(heldOrder(sorted, ['swarm', 'atlas', 'speculators']), ['swarm', 'atlas', 'speculators'], 'held: a card turning Active moves none');
+  assert.deepEqual(heldOrder(['new', ...sorted], ['swarm', 'atlas']), ['swarm', 'atlas', 'new', 'speculators'], 'a new card joins after the held ones');
+  assert.deepEqual(heldOrder(['swarm'], ['atlas', 'swarm']), ['swarm'], 'a card gone from the list is dropped');
+  edits += 4;
 }
 
 console.log(`unit ok (${cases.length + 4 + edits + act1.length} checks)`);

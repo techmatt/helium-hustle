@@ -230,8 +230,8 @@ mod tests {
     #[test]
     fn meaning_capitalizes_and_marks_code_names() {
         assert_eq!(
-            meaning("demand ceiling before demand_ceiling modifiers"),
-            "Demand ceiling before `demand_ceiling` modifiers."
+            meaning("the cap before storage_cap_mult modifiers"),
+            "The cap before `storage_cap_mult` modifiers."
         );
         assert_eq!(meaning("x (a, promote_effectiveness_mult)"), "X (a, `promote_effectiveness_mult`).");
     }

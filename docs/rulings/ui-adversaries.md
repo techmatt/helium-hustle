@@ -40,6 +40,8 @@ Split from [ui.md](ui.md) in 362 for room; the adversaries' rules are
   reads Active first (scouts here; ATLAS has noticed you this timeline; an Attention
   adversary's count above 0), then the rest (Gathering, Away); each group keeps the standing
   order: the swarm, ATLAS, then the others. The left column's tracker keeps its own order
-  (amendment #15873).
+  (amendment #15873). While the pointer is over the view the cards keep their places (Matt,
+  Dec 20; 429): a card turning Active or Away moves none under the pointer, and the order
+  catches up when the pointer leaves.
 - **No placeholder labels in Acts 1-2 (Matt, Dec 15; 374).** The swarm's card carries no
   PLACEHOLDER badge (nor do Earth Tech's node cards, [ui-views.md](ui-views.md)).

@@ -73,7 +73,7 @@ group never split between them.
 list's hover: the building card's layout. The picture under the title beside the effect
 lines and the status; the description full width below them; then the funding rows, full
 width. Each effect reads as a full sentence the engine writes (`EffectGroup.sentence`,
-`view::effects::project`): "Blueprints research you bought before costs 20% less." The
+`view::effects::project`): "Blueprints research you bought earlier this timeline costs 20% less." The
 Ships group's compact cards keep their short form (no picture or effect lines).
 
 ## Program rows keep their height
@@ -161,7 +161,7 @@ picker ends with **code…**: it shows a text box for the inline lines (`;` betw
 Enter or leaving the box as the engine reads `load {...} into <tab>`; code that reads becomes
 the row, code that doesn't stays in the box, "doesn't read" beside it and the engine's reason its hover. Only that row is tinted (light green clean, yellow unsaved), and its Save
 saves at once; another row's Save reads "Overwrite?" on a first press and saves on a second
-(~3 s or a press elsewhere disarms). **Ctrl+S** (Cmd+S) saves the open tab over its source,
+(~3 s or a press elsewhere disarms). **Ctrl+S** (Cmd+S; the letter S on any layout, 429) saves the open tab over its source,
 holding off the browser's dialog; with none, it focuses (unfolding) the Save-as name box.
 Blocks' Build, Research and Fund dropdowns list their choices under `<optgroup>` headings,
 the Buildings, Research and Projects panels' sections in their order (`pickerGroups.ts`). The game screen's right column keeps the running program, its

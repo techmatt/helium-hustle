@@ -20,8 +20,14 @@
     },
     {
       "kind": "duplicate",
-      "source": "research:ice_extractor_tuning",
-      "why": "one sentence for every research item an Earth Tech row opens (271's grid): the card's effect lines say what each does (docs/rulings/ui-cards.md, *Effect lines*)"
+      "source": "research:momentum_tether",
+      "why": "one sentence for every research item a plain Earth Tech row opens (271's grid): the card's effect lines say what each does (docs/rulings/ui-cards.md, *Effect lines*)"
+    },
+    {
+      "kind": "number",
+      "source": "projects:bootstrap",
+      "match": "says 7,",
+      "why": "the 7 is an example line of program text (`if run day % 7 = 0`), not a number of the game (Matt's placeholder, 429)"
     },
     {
       "kind": "duplicate",
@@ -59,19 +65,9 @@
       "why": "written by a rule, not an effect: Buy Power's career scaling from peak production (`modifiers::Source::Career`, `career::buy_power_mult`)"
     },
     {
-      "kind": "key-unwritten",
-      "source": "demand_ceiling",
-      "why": "Matt's call, 428 report: no source since 282 (Market Timer went; docs/rules/modifiers.md), the rule still reads it"
-    },
-    {
-      "kind": "kind-unused",
-      "source": "ProjectReward::BoredomModifiers.base_rate_mult",
-      "why": "Matt's call, 428 report: the growth multiplier has had no row since 428 dropped the AI Consciousness Act's x1 (below 1 last in 283); the rule still reads it"
-    },
-    {
       "kind": "kind-unused",
       "source": "TechWhen::All",
-      "why": "Matt's call, 428 report: no shipped row uses `all` since 295 (crates/hh-core/src/content/earth_tech.rs says so); the condition is still read"
+      "why": "kept (Matt, Dec 20; 429): no shipped row uses `all` since 295 (crates/hh-core/src/content/earth_tech.rs says so), and a draft row may want it"
     }
   ]
 }

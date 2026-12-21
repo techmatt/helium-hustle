@@ -76,33 +76,12 @@ without a flag: the Cortex part names "Refinery" (Propellant and Circuit Boards,
 Refinery's Helium-3) and "Overclock" (Energy production), Matt's names (rulings/cortex.md,
 266 and 373); the Vault's draft text; Idle's "Do nothing." (142).
 
-## Matt's call (nothing changed; three are silenced by a "Matt's call, 428 report" exception)
+## Matt's call (nothing changed)
 
-1. `demand_ceiling`: a modifier key the rules read that no effect has written since 282.
-   Default: remove the key and its read.
-2. `boredom_modifiers.base_rate_mult`: a growth multiplier no row sets since 428 dropped the Act's ×1. Default:
-   remove the field and its rule.
-3. `TechWhen::All`: an Earth Tech condition no row uses since 295. Default: keep (cheap,
-   and a draft row may want it).
-4. Logistics talent "All storage caps +25%": it skips Energy's cap. Default: reword to
-   "Every storage cap but Energy's +25%" (the other fix, covering Energy, changes play).
-5. Research cards print "Opens building/command" but not the projects or research an item
-   opens. Default: add "Opens project" and "Opens research" lines, as Earth Tech cards have.
-6. "Dream +50%" (Earth Tech part): the name leaves out that Dream then costs twice the
-   Helium-3. Default: keep; the card's effect lines say it.
-7. The Retire panel's `retirement.carries_over` list is incomplete (Cortex points and
-   talents, Earth Tech progress). Default: add the two bullets, shown once each is open.
-8. The Fund commands' descriptions hold a fixed 1 and 0.5 where the config holds the
-   numbers. Default: fill them from the config (`{gain}`, `{loss}`).
-9. `qearths_armada`'s reward line names the Ships group, which is already open by then
-   (also docs/qa-deferred.md). Default: drop the reward line.
-10. `qthe_vault`'s reward line names a panel, not what the player gets. Default: "You get
-    the Vault, and you can build the Tachyon Condenser."
-11. The `dyson_complete` flag is set and read by nothing. Default: leave while Act 3 is
-    draft.
-12. Blueprint Archive: "research you bought before" does not say the scope. Default:
-    "earlier this timeline" (docs/rulings/ui-cards.md and docs/ui/programs.md quote the
-    sentence).
-13. The Research header, "research resets each run.", is Matt's wording (rulings/ui.md,
-    Dec 4 and Dec 11), and two project rewards now keep some research across runs. Default:
-    keep it; the kept items' own chips say so.
+Matt ruled on eleven of the thirteen calls listed here (Dec 20) and 429 closed them, with
+their three "Matt's call" exceptions: its write-up, `../429_paged_batch/README.md`. Still open:
+
+1. `qthe_vault`'s reward line names a panel, not what the player gets. Default: "You get
+   the Vault, and you can build the Tachyon Condenser."
+2. The `dyson_complete` flag is set and read by nothing. Default: leave while Act 3 is
+   draft.

@@ -277,8 +277,8 @@ fn project_reward(r: &ProjectReward) -> Vec<Row> {
                 research.iter().map(|x| c.research_item(x).map_or(x.as_str(), |i| i.name.as_str())).collect();
             vec![row(format!("run start: research {}", names.join(", ")), "flag")]
         }
-        ProjectReward::BoredomModifiers { base_rate_mult, command_boredom } => {
-            let mut v: Vec<Row> = base_rate_mult.iter().map(|m| row("Boredom growth", "mult").value(*m)).collect();
+        ProjectReward::BoredomModifiers { command_boredom } => {
+            let mut v: Vec<Row> = Vec::new();
             for (x, to) in command_boredom {
                 let was = c.command(x).map_or(Fx::ZERO, |x| x.boredom);
                 v.push(row(format!("{} boredom", cmd(x)), "set").value(*to).span(was, *to).unit("boredom"));

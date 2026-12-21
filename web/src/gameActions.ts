@@ -76,6 +76,34 @@ export function assemble(chunks: [number, string][], count: number, tail: Stampe
   return out;
 }
 
+/** (429) What the chunks hold of the first `count` actions, gaps skipped, then `tail`; and
+ * each gap, as positions `[from, to)` of the stored list. A chunk that does not read as a
+ * list counts as a gap. For a set-aside save's Export (save.ts `asideFile`), which writes
+ * what is left rather than nothing; a game is never loaded from it (`assemble` is that). */
+export function gather(chunks: [number, string][], count: number, tail: Stamped[]): { actions: Stamped[]; missing: [number, number][] } {
+  const actions: Stamped[] = [];
+  const missing: [number, number][] = [];
+  let at = 0;
+  for (const [start, text] of [...chunks].sort((a, b) => a[0] - b[0])) {
+    if (start >= count) break;
+    let part: unknown;
+    try {
+      part = JSON.parse(text);
+    } catch {
+      continue;
+    }
+    if (!Array.isArray(part)) continue;
+    const end = Math.min(start + part.length, count);
+    if (end <= at) continue;
+    if (start > at) missing.push([at, start]);
+    for (let i = Math.max(at, start); i < end; i++) actions.push(part[i - start] as Stamped);
+    at = end;
+  }
+  if (at < count) missing.push([at, count]);
+  for (const a of tail) actions.push(a);
+  return { actions, missing };
+}
+
 /** The game in play's actions in the store (one per page: store.ts's, through save.ts). */
 export interface GameActions {
   /** False: no IndexedDB, the whole list stays in `hh.save`. */
@@ -93,6 +121,9 @@ export interface GameActions {
   persist(actions: Stamped[]): Promise<PackedActions>;
   /** A key `persist` gave that no save took: dropped. */
   discard(packed: PackedActions): void;
+  /** (429) The chunks stored under `key`, as they are (a set-aside save's Export). Throws
+   * with no IndexedDB. */
+  chunks(key: string): Promise<[number, string][]>;
   /** This page writes nothing more (it reloads to another game, or another tab plays). */
   stop(): void;
   /** Resolves once the writes asked so far are done (the unit checks). */
@@ -191,6 +222,10 @@ export function gameActions(db: SaveDb, spare: () => string[] = () => []): GameA
       if (!isPaged(packed)) return;
       kept.delete(packed.actionsKey);
       void queue(() => db.dropChunks([packed.actionsKey]));
+    },
+    async chunks(key) {
+      if (!db.durable) throw new Error('this browser does not give the page IndexedDB now');
+      return db.chunks(key);
     },
     stop() {
       stopped = true;

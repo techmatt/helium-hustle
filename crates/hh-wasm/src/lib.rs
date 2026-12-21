@@ -596,15 +596,6 @@ fn parse<T: serde::de::DeserializeOwned>(json: &str, what: &str) -> Result<T, Js
     serde_json::from_str(json).map_err(|e| err(format!("bad {what} JSON: {e}")))
 }
 
-/// A whole battle (`hh_core::battle::play`): `start_json` is a `BattleStart` (its seed a
-/// number); returns the `BattleResult`.
-#[wasm_bindgen]
-pub fn battle_play(config_json: &str, start_json: &str) -> Result<String, JsValue> {
-    let r = battle_rules(config_json)?;
-    let start = parse(start_json, "battle start")?;
-    hh_core::battle::play(&r, &start).map(|res| to_json(&res)).map_err(err)
-}
-
 /// A battle the page steps a tick at a time, reading a `Frame` after each.
 #[wasm_bindgen]
 pub struct BattleSession {

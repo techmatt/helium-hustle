@@ -33,7 +33,7 @@ pub(super) fn commands(r: &Rules, g: &GameState, skip: bool) -> Vec<CommandView>
                 pads: cmd.pads(),
                 id: &cmd.id,
                 name: &cmd.name,
-                description: command_description(g, cmd),
+                description: command_description(r, g, cmd),
                 unlocked: program_rules::unlocked(g, cmd),
                 visible: program_rules::visible(g, cmd),
                 known: program_rules::visible(g, cmd) || g.career.unlocked.commands.contains(&cmd.id),
@@ -77,10 +77,21 @@ fn dream_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Option
     Some(super::LineMath { base: -r.p.dream.relief, factors, value: -dream::relief(r, g) })
 }
 
-/// A command's description with an overclock's `{days}` filled in: its fixed
-/// duration ("4 days", "1 day").
-fn command_description(g: &GameState, cmd: &'static crate::content::Command) -> Cow<'static, str> {
+/// A command's description with its numbers filled in: an overclock's `{days}`, its fixed
+/// duration ("4 days", "1 day"); a Fund's `{gain}` and `{loss}` (429, Matt), the config's
+/// `fund_push` and `fund_push × fund_cross_penalty`: what one Fund adds and takes before any
+/// modifier (the Ideologies panel shows each fund's figures as they stand).
+fn command_description(r: &Rules, g: &GameState, cmd: &'static crate::content::Command) -> Cow<'static, str> {
     match &cmd.effect {
+        Some(CommandEffect::Fund { .. }) => {
+            let p = &r.p.ideology;
+            let (gain, loss) = (p.fund_push, p.fund_push * p.fund_cross_penalty);
+            Cow::Owned(
+                cmd.description
+                    .replace("{gain}", &super::numbers::trimmed(gain))
+                    .replace("{loss}", &super::numbers::trimmed(loss)),
+            )
+        }
         Some(CommandEffect::Overclock { duration, .. }) => {
             let n = program_rules::overclock_days(g, *duration);
             let days = if n == 1 { "1 day".to_string() } else { format!("{n} days") };

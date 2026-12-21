@@ -17,7 +17,7 @@
   {"talent": "logistics-power#0", "text": "Energy production +10%", "effects": [{"key": "energy_output_mult", "per_rank": "0.1"}]},
   {"talent": "logistics-power#1", "text": "Propellant and Circuit Board output +20%", "effects": [{"key": "refined_output_mult", "per_rank": "0.2"}]},
   {"talent": "logistics-titanium", "text": "Titanium contributions to global projects +25%", "effects": [{"key": "project_titanium_mult", "per_rank": "0.25"}]},
-  {"talent": "logistics-stock#0", "text": "All storage caps +25%", "effects": [{"key": "storage_cap_mult", "per_rank": "0.25"}]},
+  {"talent": "logistics-stock#0", "text": "Every storage cap but Energy's +25%", "effects": [{"key": "storage_cap_mult", "per_rank": "0.25"}]},
   {"talent": "logistics-stock#1", "text": "+10% to all resource gathering", "effects": [{"key": "gathering_mult", "per_rank": "0.1"}]},
   {"talent": "logistics-overclock", "text": "Overclock Mining and Overclock Factories last 2 days longer", "effects": [{"key": "overclock_days_add", "per_rank": "2"}]},
   {"talent": "logistics-buy", "text": "Buy Power gives 25% more Energy", "effects": [{"key": "buy_power_energy_mult", "per_rank": "0.25"}]},

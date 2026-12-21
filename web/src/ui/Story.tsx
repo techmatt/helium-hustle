@@ -349,13 +349,17 @@ function AchievementProgress({ a }: { a: AchievementView }) {
 
 /** 321's hands-off marker: the days this run has kept the fixed program challenge, while it
  * still counts (the engine's `hands_off_days`). Shown on the Achievements and Programs pages
- * only. */
-export function HandsOffMarker({ s }: { s: Store }) {
+ * only. 429: `short` (the Programs tab row, where the full line pushed Program E to a second
+ * row at 1280) reads "Hands off: N days", the full line leading its hover. */
+export function HandsOffMarker({ s, short = false }: { s: Store; short?: boolean }) {
   const days = s.view.achievements.hands_off_days;
   if (days == null) return null;
+  const count = `${num(days)} ${days === 1 ? 'day' : 'days'}`;
+  const full = `Hands off since day 1 (${count})`;
+  const why = 'No program change after day 1 and nothing bought by hand this run: the ★ Fixed programs achievements still count.';
   return (
-    <span class="hands-off" data-testid="hands-off" {...tip('No program change after day 1 and nothing bought by hand this run: the ★ Fixed programs achievements still count.')}>
-      Hands off since day 1 ({num(days)} {days === 1 ? 'day' : 'days'})
+    <span class="hands-off" data-testid="hands-off" {...tip(short ? `${full}. ${why}` : why)}>
+      {short ? `Hands off: ${count}` : full}
     </span>
   );
 }

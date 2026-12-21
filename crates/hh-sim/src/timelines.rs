@@ -35,7 +35,7 @@ const TRACKED_PROJECTS: [&str; 6] =
 pub const USAGE: &str = "\
   hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|strong|expert] [--ideology AXIS|none] [--spec SPEC]
                    [--max-ticks T] [--config F] [--set module.key=value]... [--json] [--earth-tech PERCENT,PG[,TRACK+TRACK]] [--knobs k=v,...]
-                   [--from STATE] [--save STATE]
+                   [--from STATE] [--save STATE] [--lean]
                                                    a career from a new game through N timelines (default 3): each fall's
                                                    calendar, runs, credits, investment, arrival battle and the records after;
                                                    --knobs: more of the player's knobs (the generalist's, `generalist::KNOBS`),
@@ -48,7 +48,10 @@ pub const USAGE: &str = "\
                                                    --save STATE: the state as the career stops, written to STATE (366);
                                                    --from STATE: play on from that saved state, N more timelines, under its own
                                                    config or, with --config, that one (375); `{seed}` in STATE or --save's
-                                                   path is the seed, so a farm plays one state a seed (states under a farm/)
+                                                   path is the seed, so a farm plays one state a seed (states under a farm/);
+                                                   --lean (with --json only): the watch skips its ship-funding, achievement,
+                                                   Earth Tech and market reads (429: `ab` passes it for its arms): the same
+                                                   career, its record marked `lean` with those parts left empty
 ";
 
 /// One fall, as the command prints it.
@@ -207,6 +210,10 @@ pub struct Career {
     pub achievements: Vec<Earned>,
     /// 282: each entry's best standing in each timeline (0: Act 1), for calibration.
     pub bests: Vec<(String, u32, Fx)>,
+    /// `--lean` (429): the ship-funding, achievement, Earth Tech and market parts of this
+    /// record were not read and hold their empty values. Written only when true.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub lean: bool,
 }
 
 struct Falls {
@@ -258,6 +265,10 @@ struct Falls {
     programs: (u64, u64),
     /// 340's read ([`ShipFunding`]).
     ship_funding: ShipFunding,
+    /// `--lean` (429): the ship-funding, achievement, Earth Tech and market reads are not
+    /// taken (their parts of each [`Fall`] and of the [`Career`] stay empty). Play is the
+    /// same: no read acts, and `--earth-tech`'s sending still does.
+    lean: bool,
 }
 
 /// The program entries in a run's tabs, notes not counted (317's length).
@@ -385,7 +396,9 @@ impl Watch for Falls {
     }
 
     fn acted(&mut self, p: &mut agents::Player, agent: &dyn agents::Agent) {
-        self.ship_funding.looked(&p.session().rules, &p.session().state, &agent.note());
+        if !self.lean {
+            self.ship_funding.looked(&p.session().rules, &p.session().state, &agent.note());
+        }
         // A view's `owned` is the state's: with no copy bought, no view to build (305).
         let g = p.state();
         if !self.priced.iter().any(|(id, &(had, _, _))| g.owned(id) > had) {
@@ -418,28 +431,36 @@ impl Watch for Falls {
         // Read up to the arrival's day (the waves after it fight on for a while).
         if s.state.saga.timeline.as_ref().is_some_and(|t| t.day <= t.arrival) {
             self.reads.before_arrival(&s.rules, &s.state);
-            earth_tech_read_into(&s.rules, &s.state, &mut self.earth_tech.tracks);
-            self.earth_tech.intervened |= intervening(&s.state);
-            self.earth_tech.made = s.state.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.earth_tech_made);
-            self.earth_tech.control = hh_core::modules::earth_tech::focus_share(&s.rules, &s.state);
-            self.earth_tech.control_peak = self.earth_tech.control_peak.max(self.earth_tech.control);
-            let pg = s.state.run.buildings.get("proving_grounds").map_or(0, |h| h.owned);
-            self.earth_tech.proving_grounds_peak = self.earth_tech.proving_grounds_peak.max(pg);
+            if !self.lean {
+                earth_tech_read_into(&s.rules, &s.state, &mut self.earth_tech.tracks);
+                self.earth_tech.intervened |= intervening(&s.state);
+                self.earth_tech.made = s.state.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.earth_tech_made);
+                self.earth_tech.control = hh_core::modules::earth_tech::focus_share(&s.rules, &s.state);
+                self.earth_tech.control_peak = self.earth_tech.control_peak.max(self.earth_tech.control);
+                let pg = s.state.run.buildings.get("proving_grounds").map_or(0, |h| h.owned);
+                self.earth_tech.proving_grounds_peak = self.earth_tech.proving_grounds_peak.max(pg);
+            }
             if let Some(send) = &self.send {
                 send_earth_tech(s, send);
             }
         }
-        let ships_before = ShipFunding::before(&s.rules, &s.state);
-        let (credits0, rate0) = (s.state.amount("credits"), ShipFunding::rate_set(&s.state));
-        s.advance(1);
-        self.ship_funding.after(ships_before, credits0, rate0, &s.rules, &s.state);
+        if self.lean {
+            s.advance(1);
+        } else {
+            let ships_before = ShipFunding::before(&s.rules, &s.state);
+            let (credits0, rate0) = (s.state.amount("credits"), ShipFunding::rate_set(&s.state));
+            s.advance(1);
+            self.ship_funding.after(ships_before, credits0, rate0, &s.rules, &s.state);
+        }
         self.retired(&before, &s.state);
         snapshot_into(&mut before, &s.state);
         self.last = before;
         let r = &s.rules;
         let g = &s.state;
         // A timeline's day (timeline 1 from the reveal), not Sandbox's.
-        self.market.day(g, g.saga.timeline.is_some() && !g.run.sandbox);
+        if !self.lean {
+            self.market.day(g, g.saga.timeline.is_some() && !g.run.sandbox);
+        }
         if g.saga.timeline.is_some() && !g.run.sandbox {
             self.programs.0 += program_entries(g);
             self.programs.1 += 1;
@@ -668,6 +689,7 @@ fn falls(s: &Session, want: u32, send: Option<Send>) -> Falls {
         market: Default::default(),
         programs: (0, 0),
         ship_funding: ShipFunding::default(),
+        lean: false,
     }
 }
 
@@ -688,6 +710,9 @@ pub struct Frozen {
     /// `--config` given beside `--from` (375): the state plays on under the read's config in
     /// place of the one it was saved with. Without it, the state's own config.
     pub config_given: bool,
+    /// `--lean` (429): the watch without its ship-funding, achievement, Earth Tech and market
+    /// reads: the same career, those parts of its record left empty.
+    pub lean: bool,
 }
 
 /// `path` with `{seed}` as `seed`.
@@ -711,7 +736,7 @@ fn start(config: &hh_core::Config, seed: u64, want: u32, frozen: &Frozen) -> Res
 }
 
 /// [`career`], the player also sending Earth Tech (`send`, `--earth-tech`), from a frozen
-/// state and saving one ([`Frozen`]).
+/// state and saving one ([`Frozen`]), under the lean watch when it says so.
 pub fn career_from(
     config: &hh_core::Config,
     seed: u64,
@@ -726,6 +751,9 @@ pub fn career_from(
     let (mut s, want) = start(config, seed, want, frozen)?;
     let mut agent = agents::build(spec, seed)?;
     let mut w = falls(&s, want, send);
+    if frozen.lean {
+        (w.lean, w.achievements) = (true, None);
+    }
     if frozen.from.is_some() {
         w = resumed(&s, w);
     }
@@ -741,7 +769,8 @@ pub fn career_from(
     let wall_s = start_time.elapsed().as_secs_f64();
     #[cfg(target_arch = "wasm32")]
     let wall_s = 0.0;
-    let (achievements, bests) = w.achievements.expect("`timelines` reads achievements").into_parts();
+    // None under `--lean`: no achievement read was taken.
+    let (achievements, bests) = w.achievements.map(AchievementRead::into_parts).unwrap_or_default();
     Ok(Career {
         seed,
         agent: spec.into(),
@@ -751,6 +780,7 @@ pub fn career_from(
         wall_s,
         achievements,
         bests,
+        lean: frozen.lean,
     })
 }
 
@@ -765,7 +795,7 @@ pub struct Read {
     pub spec: String,
     pub json: bool,
     pub send: Option<Send>,
-    /// `--from` / `--save` (366).
+    /// `--from` / `--save` (366) and `--lean` (429).
     pub frozen: Frozen,
 }
 
@@ -814,6 +844,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
                 frozen.config_given = true;
             }
             "--json" => json = true,
+            "--lean" => frozen.lean = true,
             "--knobs" => knobs = Some(val()?),
             "--set" => sets.push(val()?),
             "--from" => frozen.from = Some(val()?),
@@ -859,6 +890,10 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     }
     if let Some(k) = knobs {
         crate::agents::add_knobs(&mut spec, &k);
+    }
+    // The text report prints every read: under `--lean` it would show the skipped ones as zeros.
+    if frozen.lean && !json {
+        return Err(Fail::Usage("--lean needs --json: the text report would print the reads it skips as zeros".into()));
     }
     Ok(Some(Read { seed, want, max_ticks, player, config, spec, json, send, frozen }))
 }
@@ -1064,6 +1099,36 @@ mod tests {
 
     use super::*;
     use crate::files::{self, Tree};
+
+    /// (429) `--lean` drops reads, never play: the same days under either watch, and the lean
+    /// one's skipped reads left empty.
+    #[test]
+    fn the_lean_watch_plays_the_same_game() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let base =
+            hh_core::Config::from_json(&std::fs::read_to_string(root.join("configs/baseline.json")).unwrap()).unwrap();
+        let spec = live::spec("skilled", "none").unwrap();
+        let play = |lean: bool| {
+            let mut s = Session::new(&base, 7, None).unwrap();
+            let mut agent = agents::build(&spec, 7).unwrap();
+            let mut w = falls(&s, 1, None);
+            if lean {
+                (w.lean, w.achievements) = (true, None);
+            }
+            drive(&mut s, agent.as_mut(), 250, &mut w).unwrap();
+            (s.state.fingerprint(), s.state.tick, w.spent.len(), w.ship_funding.line())
+        };
+        let (full, lean) = (play(false), play(true));
+        assert_eq!((&full.0, full.1, full.2), (&lean.0, lean.1, lean.2), "play and the spending read are the same");
+        assert_eq!(lean.3, ShipFunding::default().line(), "the lean watch takes no ship-funding read");
+        let cfg = ["--config".to_string(), root.join("configs/baseline.json").to_string_lossy().into_owned()];
+        let flag = |more: &[&str]| {
+            let args: Vec<String> = cfg.iter().cloned().chain(more.iter().map(|a| a.to_string())).collect();
+            parse(&args).map(|r| r.unwrap().frozen.lean).map_err(|_| ())
+        };
+        assert_eq!((flag(&["--json", "--lean"]), flag(&[])), (Ok(true), Ok(false)));
+        assert!(flag(&["--lean"]).is_err(), "the text report prints every read: --lean is for --json");
+    }
 
     /// (375) `--from` reads its state through the farm's tree, `{seed}` naming one state a
     /// seed, and plays on under the state's config, or the read's when `--config` is given.

@@ -170,8 +170,7 @@ bought each run: it pays when `P × v < ΔE × n × L`, `n` the processors dream
 `v` science's worth in energy (at least a lab's upkeep a science). The price sets `n*`, the
 dreamers it takes to pay.
 
-**A rate multiplier `μ`** is the product of: completed projects' `base_rate_mult`
-(`content/projects.json`, per timeline; none has one); the `boredom_growth_mult` modifier (the Abstract
+**A rate multiplier `μ`** is the product of: the `boredom_growth_mult` modifier (the Abstract
 Theorems' tiers this run; the Cortex's active talents, kept across retirements, a removal
 holding until the next one, and wiped by a fall, cortex.md); and resistance (371),
 `1 − C.boredom_resistance_max × clamp((best − L_idle) / (A_full − L_idle), 0, 1)`, `L_idle` the

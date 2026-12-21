@@ -53,7 +53,9 @@ fn every_project_effect_reads_as_a_sentence() {
         crate::view::effects::project(content().project(id).unwrap()).into_iter().filter_map(|g| g.sentence).collect()
     };
     assert!(
-        said("blueprint_archive").iter().any(|s| s == "Blueprints research you bought before costs 20% less."),
+        said("blueprint_archive")
+            .iter()
+            .any(|s| s == "Blueprints research you bought earlier this timeline costs 20% less."),
         "{:?}",
         said("blueprint_archive")
     );

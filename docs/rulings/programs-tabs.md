@@ -35,4 +35,6 @@ The `load` line itself: [programs.md](programs.md).
   395's rule stands: another tab saving over the source leaves a clean tab clean. *Defaults
   (402):* a `load` line done because the tab already holds the program sets the source too
   (unless its source holds the same lines);
-  a library imported from browser storage keeps a source by name; Cmd+S works as Ctrl+S.
+  a library imported from browser storage keeps a source by name; Cmd+S works as Ctrl+S;
+  (429, 425's recommendation, approved) the key is the letter S on any layout, its place
+  counting only for a non-Latin letter (Dvorak's Ctrl+O never saves).

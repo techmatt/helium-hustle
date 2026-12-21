@@ -6,37 +6,22 @@
 // come, a swap waiting for the next retirement); loading a program never touches talents.
 // No cap: the list scrolls. Every change is an engine action; the engine checks names.
 // Saving under a name the list holds replaces that setup in place (389). A save shows no
-// notice: the row it wrote flashes (392, `savedFlash.ts`); a refused one says why.
+// notice: the row it wrote flashes (392, `savedFlash.ts`); a refused one says why. The rows'
+// menu and rename: ListRow.tsx, shared with the Programs Library and the Menu's saves.
 
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { CortexView } from '../engine';
 import { act, store } from '../store';
 import { tip } from './helpText';
+import { ListRow, useRowMenus } from './ListRow';
 import { savedIndex, useSavedFlash } from './savedFlash';
 
 export function TalentsLibrary({ cx, nameMax, say }: { cx: CortexView; nameMax: number; say: (text: string) => void }) {
   const lib = cx.talents;
   const [name, setName] = useState(`Talents ${lib.length + 1}`);
-  const [renaming, setRenaming] = useState<number | null>(null);
-  const [newName, setNewName] = useState('');
-  const [menu, setMenu] = useState<number | null>(null);
+  const rows = useRowMenus<number>('data-setup');
   const list = useRef<HTMLUListElement>(null);
-  const renameBox = useRef<HTMLInputElement>(null);
   const [flashClass, flash] = useSavedFlash(list, 'data-setup');
-  // Preact ignores autoFocus: the rename box takes focus itself (the menu that opened it is gone).
-  useEffect(() => {
-    if (renaming !== null) renameBox.current?.focus();
-  }, [renaming]);
-  // A press outside the open menu's row closes it.
-  useEffect(() => {
-    if (menu === null) return;
-    const close = (e: PointerEvent) => {
-      const row = list.current?.querySelector(`[data-setup="${menu}"]`);
-      if (!row?.contains(e.target as Node)) setMenu(null);
-    };
-    document.addEventListener('pointerdown', close);
-    return () => document.removeEventListener('pointerdown', close);
-  }, [menu]);
   const okName = name.trim().length > 0;
   const save = (slot: number | null) => {
     const as = slot === null ? name.trim() : (lib[slot]?.name ?? name);
@@ -60,11 +45,6 @@ export function TalentsLibrary({ cx, nameMax, say }: { cx: CortexView; nameMax: 
           ? `Drafted ${t.name}: committed when you resume, then its talents are taken in order as points come (a swap waits for your next retirement)`
           : `Loaded ${t.name}: its talents are taken in order as points come (a swap waits for your next retirement)`,
       );
-  };
-  // A menu item acts, then the menu closes.
-  const pick = (f: () => void) => () => {
-    setMenu(null);
-    f();
   };
   return (
     <section class="cx-talents" data-testid="cortex-talents">
@@ -93,89 +73,49 @@ export function TalentsLibrary({ cx, nameMax, say }: { cx: CortexView; nameMax: 
       ) : (
         <ul class="library-list cx-talents-list" ref={list}>
           {lib.map((t, i) => (
-            <li
+            <ListRow
               key={i}
-              data-setup={i}
+              id={i}
+              rows={rows}
               class={flashClass(i)}
-              onFocusOut={(e) => {
-                if (menu === i && !e.currentTarget.contains(e.relatedTarget as Node | null)) setMenu(null);
-              }}
-              onKeyDown={(e) => e.key === 'Escape' && menu === i && (e.stopPropagation(), setMenu(null))}
-            >
-              <div class="loadout-row">
-                {renaming === i ? (
-                  <input
-                    type="text"
-                    class="loadout-rename"
-                    value={newName}
-                    aria-label="New name"
-                    maxLength={nameMax}
-                    onInput={(e) => setNewName((e.target as HTMLInputElement).value)}
-                    onKeyDown={(e) => {
-                      e.stopPropagation();
-                      if (e.key === 'Enter' && newName.trim()) {
-                        act({ type: 'rename_talents', setup: i, name: newName });
-                        setRenaming(null);
-                      } else if (e.key === 'Escape') {
-                        setRenaming(null);
-                      }
-                    }}
-                    onBlur={() => setRenaming(null)}
-                    ref={renameBox}
-                  />
-                ) : (
-                  <span class="loadout-name" data-testid={`talents-name-${i}`}>
-                    {t.name}
-                  </span>
-                )}
-                <span class="loadout-lines cx-dim">
-                  {t.points} talent{t.points === 1 ? '' : 's'}
+              btn="cx-btn"
+              name={t.name}
+              nameMax={nameMax}
+              onRename={(name) => act({ type: 'rename_talents', setup: i, name })}
+              label={
+                <span class="loadout-name" data-testid={`talents-name-${i}`}>
+                  {t.name}
                 </span>
-                <button
-                  type="button"
-                  class="cx-btn"
-                  data-testid={`talents-load-${i}`}
-                  aria-disabled={!!t.blocked}
-                  {...tip(t.blocked ?? 'A free respec into this setup: its talents are taken in their saved order with the points you have, then each new point goes to the next it can take; a removal waits for your next retirement')}
-                  onClick={() => load(i)}
-                >
-                  Load
-                </button>
-                <button type="button" class="cx-btn" data-testid={`talents-overwrite-${i}`} {...tip('Save this talent setup over this one, keeping its name')} onClick={() => save(i)}>
-                  Overwrite
-                </button>
-                <button
-                  type="button"
-                  class="cx-btn loadout-more"
-                  data-testid={`talents-menu-${i}`}
-                  aria-haspopup="menu"
-                  aria-expanded={menu === i}
-                  aria-label={`More for ${t.name}`}
-                  onClick={() => setMenu(menu === i ? null : i)}
-                >
-                  …
-                </button>
-              </div>
-              {menu === i && (
-                <div class="loadout-menu" role="menu">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    class="cx-btn"
-                    data-testid={`talents-rename-${i}`}
-                    onClick={pick(() => {
-                      setNewName(t.name);
-                      setRenaming(i);
-                    })}
-                  >
+              }
+              menuTestid={`talents-menu-${i}`}
+              items={
+                <>
+                  <button type="button" role="menuitem" class="cx-btn" data-testid={`talents-rename-${i}`} onClick={() => rows.setRenaming(i)}>
                     Rename
                   </button>
-                  <button type="button" role="menuitem" class="cx-btn" data-testid={`talents-delete-${i}`} onClick={pick(() => act({ type: 'delete_talents', setup: i }) && say(`Deleted ${t.name}`))}>
+                  <button type="button" role="menuitem" class="cx-btn" data-testid={`talents-delete-${i}`} onClick={() => act({ type: 'delete_talents', setup: i }) && say(`Deleted ${t.name}`)}>
                     Delete
                   </button>
-                </div>
-              )}
-            </li>
+                </>
+              }
+            >
+              <span class="loadout-lines cx-dim">
+                {t.points} talent{t.points === 1 ? '' : 's'}
+              </span>
+              <button
+                type="button"
+                class="cx-btn"
+                data-testid={`talents-load-${i}`}
+                aria-disabled={!!t.blocked}
+                {...tip(t.blocked ?? 'A free respec into this setup: its talents are taken in their saved order with the points you have, then each new point goes to the next it can take; a removal waits for your next retirement')}
+                onClick={() => load(i)}
+              >
+                Load
+              </button>
+              <button type="button" class="cx-btn" data-testid={`talents-overwrite-${i}`} {...tip('Save this talent setup over this one, keeping its name')} onClick={() => save(i)}>
+                Overwrite
+              </button>
+            </ListRow>
           ))}
         </ul>
       )}
