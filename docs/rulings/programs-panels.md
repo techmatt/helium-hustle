@@ -112,3 +112,16 @@ gutter and instructions panel: [programs-editor.md](programs-editor.md).
   on the tab row beside Restart and changes that tab's processors. Only the tab row changes:
   program rows don't reflow; in a narrow bar the tabs wrap, Restart and the control stay on
   one line (amendment #15873).
+- **General hovers in All instructions (Matt, Dec 20; 420).** A parameterized entry's hover
+  describes the verb, not a default choice: `focus <track>`, `pick <part>`, `buy <resource>`,
+  `promote <good>`, `overclock <mining | factories>`, `fund <ideology>`, `build <building>`,
+  `run <building> N`, `research <research>`, `fund <project>` and `load talents "<setup>"`
+  each show a short text card (content/panels.json, `programs.<id>_help`), written under the
+  Design doc's Voice list (its Storyline tab; amendment #15921): full sentences, someone or
+  something named doing it ("This line buys…"). The specific card
+  (Focus: Industry) still shows on a line that names one: a filter match in the list.
+  *Default (420):* `load pads [good]`, `launch pads [good]` and `set mass driver <good>` keep
+  their card (the command's, the Mass Driver's), which is the same for every good; an entry
+  with no hover before (`buy land`, `set pads`, `pay atlas`, `load "<program>"`, `assign
+  processors`, `set speed`, `if`, `while`) gets none; a `focus` or `pick` line written in the
+  editor gets no card of its own (401's hovers cover Build, Research, Command and Fund rows).

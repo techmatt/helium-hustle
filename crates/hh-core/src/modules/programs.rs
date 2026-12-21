@@ -900,7 +900,16 @@ fn check_act(
         Verb::SetPads => (target.is_some_and(traded), false, Takes::Required),
         Verb::Run => (target.is_some_and(|b| c.building(b).is_some()), false, Takes::Required),
         Verb::SetMassDriver => (target.is_some_and(traded), false, Takes::No),
-        Verb::Focus => (target.is_some_and(|t| c.earth_tech_track(t).is_some()), false, Takes::No),
+        // 420: one track or several, each a track and named once.
+        Verb::Focus => (
+            target.is_some_and(|t| {
+                let named: Vec<&str> = super::earth_tech::focus_tracks(t).collect();
+                named.iter().all(|x| c.earth_tech_track(x).is_some())
+                    && named.iter().enumerate().all(|(i, x)| !named[..i].contains(x))
+            }),
+            false,
+            Takes::No,
+        ),
         Verb::Pick => (target.is_some_and(|p| matches!(c.earth_tech_any(p), Some((_, Some(_))))), false, Takes::No),
         Verb::SendScience => (target.is_none(), false, Takes::Required),
         Verb::LoadTalents => (target.is_some_and(|s| !s.trim().is_empty()), false, Takes::No),

@@ -10,7 +10,12 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   every run (after a retirement, a fall or a won timeline alike), costing its processor like
   any program, no free steps; the **readings** run day, run number (in the timeline) and
   timeline number, and on these three only `%` (`if timeline % 4 = 1`; after `%` a number
-  or, 328, a variable); `focus <track>` (ticks that Earth Tech track, unticks the rest); `pick
+  or, 328, a variable); `focus <track>[, <track>...]` (Matt, Dec 20; 420: ticks exactly the named Earth Tech
+  tracks and unticks the rest; done when the ticked set matches; fails with no timeline or
+  if any named track is locked; commas are the written form, `+` reads as an alias and is
+  written back with commas; one track behaves as before; Blocks' Focus line has a
+  multi-select to match. *Default (420):* the tracks are written back in their own order, a
+  track named twice once; the multi-select is a row of toggles, never the last one off); `pick
   <option>` (takes that part of a "Pick one" row; a row not reached does nothing and the
   program moves on; a row already picked, either part, is done; a pick still holds for the
   timeline); `send science <N>%` (the funnel in the slider's steps; the slider stays); `load

@@ -234,7 +234,13 @@ pub fn op_text(op: &Op) -> String {
                 Verb::SetPads => format!("set pads {} up to{}", t(), n()),
                 Verb::Run => format!("run {}{}", t(), n()),
                 Verb::SetMassDriver => format!("set mass driver {}", t()),
-                Verb::Focus => format!("focus {}", t()),
+                // 420: each track's name, a comma between.
+                Verb::Focus => format!(
+                    "focus {}",
+                    target.as_deref().map_or(String::new(), |t| {
+                        crate::modules::earth_tech::focus_tracks(t).map(name_of).collect::<Vec<_>>().join(", ")
+                    })
+                ),
                 Verb::Pick => format!("pick {}", t()),
                 Verb::SendScience => format!("send science {}%", amount.map_or(String::new(), amount_text)),
                 Verb::LoadTalents => format!("load talents \"{}\"", target.as_deref().unwrap_or("")),
@@ -1173,8 +1179,20 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             act(Verb::SetMassDriver, Some(good(&rest.join(" "))?.ok_or("set mass driver <good>")?), None, None)
         }
         ["focus", rest @ ..] => {
-            let t = lookup(content().earth_tech_tracks.iter().map(|x| (&x.id, &x.name)), &rest.join(" "));
-            act(Verb::Focus, Some(t.ok_or_else(|| format!("no Earth Tech track {:?}", rest.join(" ")))?), None, None)
+            // 420: several tracks, a comma between (`+` reads as one); written back in the
+            // tracks' own order, each once.
+            let list = rest.join(" ").replace('+', ",");
+            let mut ids = Vec::new();
+            for piece in list.split(',') {
+                let piece = piece.trim();
+                if piece.is_empty() {
+                    return Err("focus <track>[, <track>...]".to_string());
+                }
+                let t = lookup(content().earth_tech_tracks.iter().map(|x| (&x.id, &x.name)), piece);
+                ids.push(t.ok_or_else(|| format!("no Earth Tech track {piece:?}"))?);
+            }
+            let target = crate::modules::earth_tech::focus_target(ids.iter().map(String::as_str));
+            act(Verb::Focus, Some(target.ok_or("focus <track>[, <track>...]")?), None, None)
         }
         ["pick", rest @ ..] => {
             let p = lookup(parts(), &rest.join(" "));

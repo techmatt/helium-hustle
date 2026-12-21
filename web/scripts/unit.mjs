@@ -28,6 +28,7 @@ import { sentenceTone } from '../src/ui/effectTone.ts';
 import { padState, padsShortOfFuel, shortOfFuelText, tileFlags } from '../src/ui/padState.ts';
 import { besideList, placeCard } from '../src/ui/helpPlace.ts';
 import { rowsFor } from '../src/ui/instructionRows.ts';
+import { multiValues, toggleMulti } from '../src/ui/multiTarget.ts';
 import { isSpeed, offeredSpeed, speedsOffered } from '../src/speeds.ts';
 import { anyScenePages, beatPages, calendarYear, clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, scenePages, sideQuestPages, tellPages } from '../src/story.ts';
 import { act1Quests, content } from './content.mjs';
@@ -258,6 +259,18 @@ edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b
   // A gauge's kind is in its thing's name, not its line: "daily rate" finds the rates.
   const flow = [{ name: 'Control flow', items: [{ label: 'if <reading> <comparison> N', text: 'if credits > 0', card: null, choices: [{ name: 'Daily rate: Energy', text: 'if energy per day > 0', card: null }, { name: 'Credits', text: 'if credits > 0', card: null }] }] }];
   assert.deepEqual(rowsFor(flow, 'daily rate').flatMap((g) => g.rows.map((r) => r.shown)), ['if energy per day > 0']);
+}
+// 420: a multi target (`focus industry, society`): toggles keep the choices' order, the last
+// one named stays, a value the list lacks is kept.
+{
+  const order = ['industry', 'space', 'society', 'fringe'];
+  assert.deepEqual(multiValues('industry,society'), ['industry', 'society']);
+  assert.deepEqual(multiValues(null), []);
+  assert.equal(toggleMulti(order, 'society', 'industry'), 'industry,society');
+  assert.equal(toggleMulti(order, 'industry,society', 'industry'), 'society');
+  assert.equal(toggleMulti(order, 'society', 'society'), null);
+  assert.equal(toggleMulti(order, 'gone', 'space'), 'space,gone');
+  assert.equal(toggleMulti(order, null, 'fringe'), 'fringe');
 }
 // 334: the instruction panel's card goes beside the list, never over it, inside the window,
 // a tall one near the bottom shifted up.

@@ -62,8 +62,8 @@ Variables and the right column (Variables, Library, All instructions):
   matches things by name and inserts them filled in ("solar": `build solar panel`). Only what the player can use right now: nothing locked
   (no amber entries; 2026-11-23, replacing 070's amber default); a locked choice picked in
   a row is amber. Hover: beside the list, never over the hovered line, the note "Insert
-  below the cursor" and the live card of the Commands / Buildings / Research / Projects
-  panel, kept on screen. Click: a new row below the cursor's line with its indent, cursor
+  below the cursor" and the entry's card, kept on screen (420: a shape's is its verb's text
+  card, a filled-in line's the live panel card: [programs-panels.md](programs-panels.md)). Click: a new row below the cursor's line with its indent, cursor
   moved there; an `if` adds an empty indented line with the cursor on it. Spec:
   [docs/ui/programs.md](../ui/programs.md). *Defaults (334):* a shape names its first thing,
   preferring one usable now (a building or research affordable, a part reached and
@@ -76,9 +76,9 @@ Variables and the right column (Variables, Library, All instructions):
   every one unlocked this career, an owned one first);
   the **Timeline** group holds `set mass driver <good>` once a Mass Driver is unlocked (376:
   at any point this career) and,
-  once Bootstrap is built and a timeline runs, `focus`, `pick` and `send science`; their
-  hovers are the Mass Driver's card and small text cards (the track, the row and whether reached or picked,
-  the funnel). *(360)* `load talents` is a Metaprogramming line, no Bootstrap needed.
+  once Bootstrap is built and a timeline runs, `focus`, `pick` and `send science`; the
+  hovers of their filled-in lines are the Mass Driver's card and small text cards (the
+  track, the row and whether reached or picked, the funnel). *(360)* `load talents` is a Metaprogramming line, no Bootstrap needed.
   **Load with an empty library (Matt, Dec 17; 391):** `load <program> into <tab>` and
   `load talents` are listed (here and in Blocks' pickers) whenever their feature is open
   (unlock gates unchanged), even with nothing saved; then the name dropdown holds one entry,

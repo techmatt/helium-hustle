@@ -96,3 +96,12 @@ fn shapes_color_as_their_lines() {
         pairs(&[("if", "control"), ("<reading>", "thing"), ("N", "number")])
     );
 }
+
+/// (420) `focus` names several tracks, a comma or `+` between: each colors as a thing.
+#[test]
+fn a_focus_lines_tracks_each_color() {
+    let want = pairs(&[("focus", "verb"), ("industry", "thing"), ("society", "thing")]);
+    assert_eq!(kinds("focus industry, society"), want);
+    assert_eq!(kinds("focus industry,society"), want);
+    assert_eq!(kinds("focus industry + society"), want);
+}

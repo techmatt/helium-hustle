@@ -10,7 +10,9 @@ use super::*;
 /// `label` is the shape in words, an optional part in brackets (359: `build <building> [up to N]`); `text` the line it inserts,
 /// filled with defaults; `card` the card a hover shows (`command:<id>`, `building:<id>`,
 /// `research:<id>`, `project:<id>`; 293: `track:<id>`, `part:<id>`, `funnel`,
-/// `cortex_setup:<name>`). A shape with a thing slot lists its `choices`, every thing it can
+/// `cortex_setup:<name>`; 420: `help:<id>`, the verb's own card, its text the panels row
+/// `programs.<id>_help`: a shape whose choices' cards differ shows this one, never one
+/// choice's). A shape with a thing slot lists its `choices`, every thing it can
 /// name (376: unlocked at any point this career), each filled in: the panel's filter shows
 /// them (typing "solar" finds `build solar panel`); the list itself shows only the shape.
 /// (376) `unavailable`: a line naming a thing unlocked earlier this career but locked this
@@ -100,14 +102,17 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     // A shape with a thing slot: each thing's line (name, op, card, preferred), the kept ones
     // listed; the entry's line is the first preferred usable one's, else the first usable,
     // else the first.
-    let shape = |label: &str, things: Vec<(String, Op, Option<String>, bool)>| {
+    // 420: `help` names the shape's own card (`help:<id>`: what the verb does, whatever it
+    // names); with none the entry shows its line's card (one that is the same for every
+    // choice). Each choice keeps its own card either way.
+    let shape = |label: &str, help: Option<&str>, things: Vec<(String, Op, Option<String>, bool)>| {
         let kept: Vec<_> = things.into_iter().filter(|(_, op, _, _)| kept_op(op)).collect();
         let first = kept
             .iter()
             .find(|t| t.3 && now(&t.1))
             .or_else(|| kept.iter().find(|t| now(&t.1)))
             .or_else(|| kept.first())?;
-        let (text, card) = (op_text(&first.1), first.2.clone());
+        let (text, card) = (op_text(&first.1), help.map(|h| format!("help:{h}")).or_else(|| first.2.clone()));
         let choices = kept
             .iter()
             .map(|(name, op, card, _)| InstructionChoice {
@@ -166,7 +171,9 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         } else {
             slot.to_string()
         };
-        shape(&format!("{} <{slot}>", norm(verb)), things)
+        // The Fund commands' card is apart from `fund <project>`'s.
+        let help = if verb == FUND { "fund_ideology".to_string() } else { norm(verb).replace(' ', "_") };
+        shape(&format!("{} <{slot}>", norm(verb)), Some(&help), things)
     };
     let is_pads = |id: &str| content().command(id).is_some_and(|c| c.pads());
     group(
@@ -196,7 +203,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
                         (x.target.unwrap_or(x.name).to_string(), op, card(x.id), true)
                     })
                     .collect();
-                shape(&format!("{} <{}>", norm(&g.name), g.slot), things)
+                shape(&format!("{} <{}>", norm(&g.name), g.slot), Some(&g.id), things)
             })
             .collect(),
     );
@@ -214,7 +221,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         "Build",
         vec![
             // 359: an optional part in brackets, one entry with it.
-            shape("build <building> [up to N]", build_things(None)),
+            shape("build <building> [up to N]", Some("build"), build_things(None)),
             // 388: `up to N` optional too; the entry inserts plain `buy land`.
             plain(Op::BuyLand { up_to: None }, None).map(|i| Instruction { label: "buy land [up to N]".into(), ..i }),
         ],
@@ -237,13 +244,13 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         let things = std::iter::once(("all".to_string(), line(None), card(&c.id), true))
             .chain(goods.iter().map(|(id, name)| (name.clone(), line(Some(id)), card(&c.id), false)))
             .collect();
-        pads.push(shape(&format!("{} [good]", norm(&c.name)), things));
+        pads.push(shape(&format!("{} [good]", norm(&c.name)), None, things));
     }
     if !pads.is_empty() {
         let things =
             goods.iter().map(|(id, name)| (name.clone(), act(Verb::SetPads, Some(id), None, n), None, true)).collect();
         // Shorthand (Matt, #13476): the label needn't match the line; it inserts `up to 2`.
-        pads.push(shape("set pads <good> [up to N]", things));
+        pads.push(shape("set pads <good> [up to N]", None, things));
     }
     group("Pads", pads);
 
@@ -256,7 +263,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             (b.name.to_string(), op, Some(format!("building:{}", b.id)), b.owned > 0)
         })
         .collect();
-    group("Buildings on/off", vec![shape("run <building> N", run_things)]);
+    group("Buildings on/off", vec![shape("run <building> N", Some("run"), run_things)]);
 
     // 293: the Mass Driver's good; Bootstrap's Earth Tech and Cortex lines.
     let mut tl = Vec::new();
@@ -267,12 +274,12 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             .iter()
             .map(|(id, name)| (name.clone(), act(Verb::SetMassDriver, Some(id), None, None), card.clone(), true))
             .collect();
-        tl.push(shape("set mass driver <good>", things));
+        tl.push(shape("set mass driver <good>", None, things));
     }
     let tracks = targets(Verb::Focus)
         .into_iter()
         .map(|(id, name)| (name, act(Verb::Focus, Some(&id), None, None), Some(format!("track:{id}")), true));
-    tl.push(shape("focus <track>", tracks.collect()));
+    tl.push(shape("focus <track>", Some("focus"), tracks.collect()));
     // A part waiting for its pick is preferred (reached, its row unpicked).
     let waiting = |part: &str| {
         v.earth_tech.as_ref().is_some_and(|et| {
@@ -289,7 +296,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             (name, act(Verb::Pick, Some(&id), None, None), Some(format!("part:{id}")), w)
         })
         .collect();
-    tl.push(shape("pick <part>", parts));
+    tl.push(shape("pick <part>", Some("pick"), parts));
     if v.verbs.iter().any(|x| x.verb == Verb::SendScience) {
         let funnel = Some(Amount::N(g.saga.earth_tech.funnel));
         tl.push(
@@ -314,7 +321,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             (name, act(Verb::Research, Some(&id), None, None), Some(format!("research:{id}")), now)
         })
         .collect();
-    let mut rp = vec![shape("research <research>", research)];
+    let mut rp = vec![shape("research <research>", Some("research"), research)];
     if targets(Verb::Research).iter().any(|(id, _)| id == cheapest) {
         rp.push(plain(act(Verb::Research, Some(cheapest), None, None), None));
     }
@@ -326,7 +333,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
                 (name, act(Verb::Fund, Some(&id), None, Some(Amount::All)), Some(format!("project:{id}")), true)
             })
             .collect();
-        rp.push(shape("fund <project> [N | max]", projects));
+        rp.push(shape("fund <project> [N | max]", Some("fund"), projects));
     }
     // 393: the Fund commands, one entry beside it.
     rp.push(family(FUND, "ideology"));
@@ -366,12 +373,12 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     group(
         "Metaprogramming",
         vec![
-            shape("load \"<program>\" into <tab>", library),
+            shape("load \"<program>\" into <tab>", None, library),
             inline,
             plain(act(Verb::AssignProcessors, None, Some(0), n), None)
                 .map(|i| Instruction { label: "assign processors <tab> <N | all>".into(), ..i }),
-            shape("load talents \"<setup>\"", setups),
-            shape("set speed <speed | pause>", speeds),
+            shape("load talents \"<setup>\"", Some("load_talents"), setups),
+            shape("set speed <speed | pause>", None, speeds),
             plain(act(Verb::Retire, None, None, None), None),
         ],
     );
@@ -406,8 +413,8 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         })
         .collect();
     let mut flow = vec![
-        shape("if <reading> <comparison> N", ifs),
-        shape("while <reading> <comparison> N", whiles),
+        shape("if <reading> <comparison> N", None, ifs),
+        shape("while <reading> <comparison> N", None, whiles),
         // 374: `until done:`, its lines indented under it.
         plain(Op::UntilDone {}, Some("help:until_done".to_string())),
     ];
@@ -439,7 +446,7 @@ fn known_thing(v: &crate::view::View, g: &GameState, op: &Op) -> bool {
             Verb::SetMassDriver => building(crate::modules::shipments::MASS_DRIVER),
             Verb::Research => u.research.contains(t),
             Verb::Fund => u.projects.contains(t),
-            Verb::Focus => u.tracks.contains(t),
+            Verb::Focus => crate::modules::earth_tech::focus_tracks(t).all(|x| u.tracks.contains(x)),
             _ => false,
         },
         _ => false,

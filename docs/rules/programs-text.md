@@ -59,8 +59,10 @@ inline lines in braces, `;` between (outside quotes), written back as each line'
 joined by `; `; a block line, note or nested brace inside is red on the `load` line.
 
 **Verbs** ([programs-verbs.md](programs-verbs.md)), written: `run <building> <N | all>` (the
-count required), `set mass driver <good>`, `focus <track>`, `pick <option>` (a part's name
-or id; the row is inferred), `send science <N>%` (the `%` optional), `pay atlas` or `pay
+count required), `set mass driver <good>`, `focus <track>[, <track>...]` (420: a comma between tracks,
+`focus industry, society`; `+` reads as a comma, `industry + society`; written back with
+commas in the tracks' own order, a track named twice once; an empty piece is red), `pick
+<option>` (a part's name or id; the row is inferred), `send science <N>%` (the `%` optional), `pay atlas` or `pay
 atlas <N>%` (the `%` optional), `load talents "<setup>"` (quoted as `load`'s; 360: 293's
 `load cortex <setup>` still reads),
 `set speed <N>x` or `set speed pause` (359; `10` reads as `10x`). A command's name is tried before the `run` verb, so

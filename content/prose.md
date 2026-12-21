@@ -3281,6 +3281,50 @@ Runs the lines under it again and again, and stops after a pass where every line
 
 Pauses the game when a program reaches this line and opens Programs on it. It costs no step, so the program runs as it would without it; resume and it carries on past. It pauses every time it is reached.
 
+### `panels:programs.focus_help.text` d981c637
+
+Choose which Earth Tech tracks the Earth Tech you direct goes to; every other track is unticked. Name several with commas: focus industry, society.
+
+### `panels:programs.pick_help.text` 6643c5bd
+
+This line picks one part of a "Pick one" row on the Earth Tech view, as your click on that part does. Name the part and the line finds the part's row: pick fuel cell array. The line waits until Earth Tech reaches that row, and the line is done once the row has a pick. A pick lasts until the timeline ends, so a program with this line makes the pick for you in every timeline.
+
+### `panels:programs.build_help.text` 4c1c5bc6
+
+This line buys one more of a building each time a program runs it. Add up to N and the line buys only while you own fewer than N, then is done: build solar panel up to 6.
+
+### `panels:programs.run_help.text` ec872534
+
+This line sets how many of a building are switched on: run smelter 2 leaves two running, run smelter 0 stops them all, run smelter all runs every one you own. You can switch off only a building with upkeep.
+
+### `panels:programs.research_help.text` ab0fff09
+
+This line buys a research item, as your click on the item's card on the Research panel does: research basic blueprints. The line fails while you can't pay for the item, and the line is done once you have researched the item.
+
+### `panels:programs.fund_help.text` 5b0eef4f
+
+This line sets how much of each cost a project takes a day, as the rate buttons on the project's card do: N a day, or max for the most the project can take. With no number the line funds at max, and the line is done once the project is complete. A rate of 0 stops the funding, and that line is done as soon as it runs.
+
+### `panels:programs.fund_ideology_help.text` 68c1b67f
+
+This line funds one ideology, as the Fund command for that ideology does: the ideology you name gains, and the other two lose a little. Put a count first to fund several times: 5x fund humanists.
+
+### `panels:programs.buy_help.text` 60cccdc9
+
+This line buys a resource with your credits, as the Buy command for that resource does. Put a count first to buy several times: 10x buy ice. When your storage has no room for one more purchase, the line buys nothing and counts as done.
+
+### `panels:programs.promote_help.text` 86adf503
+
+This line raises buyers' demand for one of the goods you launch, as the Promote command for that good does: promote helium-3. Put a count first to promote several times.
+
+### `panels:programs.overclock_help.text` 5e664633
+
+This line boosts one kind of building for a few days, as the Overclock command of that name does: overclock mining raises your extractors' output, overclock factories raises your processing buildings' output. Each time a program runs the line the boost grows, up to the command's limit.
+
+### `panels:programs.load_talents_help.text` 3c883289
+
+This line loads one of your saved talent setups by name, as the Cortex's Load button does: a free respec into that setup. The setup's list becomes your plan, and each new talent point goes to the first entry your build can take. The line is done while that setup is already your plan.
+
 ### `panels:programs.load_inline_help.text` 20f0fbdd
 
 Loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands and verbs only, no if, while or until done. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is.

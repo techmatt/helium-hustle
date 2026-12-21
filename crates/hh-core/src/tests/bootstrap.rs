@@ -323,3 +323,118 @@ fn load_talents_loads_the_named_setup_and_is_refused_without_one() {
     assert!(crate::modules::cortex::following(&h, 0), "the setup is the plan");
     assert_eq!(h.career.cortex.rank("serenity-cap"), 1, "taken with the free point");
 }
+
+/// (420) `focus <track>[, <track>...]`: ticks exactly the named tracks and unticks the rest;
+/// done when the ticked set matches; refused, nothing changed, with a named track locked or
+/// no timeline. Commas are written, `+` reads as one, the tracks in their own order.
+#[test]
+fn focus_ticks_exactly_the_tracks_it_names() {
+    use crate::program_text::{op_text, parse_op};
+    let r = rules();
+    let mut g = booted(&r);
+    let c = crate::content::content();
+    let open: Vec<&str> =
+        c.earth_tech_tracks.iter().filter(|t| earth_tech::track_open(&r, &g, t)).map(|t| t.id.as_str()).collect();
+    assert!(["industry", "space", "society"].iter().all(|t| open.contains(t)), "{open:?}");
+    let set = |ids: &[&str]| ids.iter().map(|x| x.to_string()).collect::<std::collections::BTreeSet<_>>();
+    // The text: commas written, `+` and any order read, each track once, one track as before.
+    let two = act(Verb::Focus, Some("industry,society"), None, None).op;
+    assert_eq!(op_text(&two), "focus industry, society");
+    for text in [
+        "focus industry, society",
+        "focus society + industry",
+        "focus Society,industry , society",
+        "FOCUS industry+society",
+    ] {
+        assert_eq!(parse_op(text), Ok(two.clone()), "{text}");
+    }
+    assert_eq!(parse_op("focus aerospace"), Ok(act(Verb::Focus, Some("space"), None, None).op));
+    assert_eq!(
+        op_text(&act(Verb::Focus, Some("industry,space,society"), None, None).op),
+        "focus industry, aerospace, society"
+    );
+    for text in ["focus", "focus industry,", "focus , society", "focus industry society", "focus industry, nowhere"] {
+        assert!(parse_op(text).is_err(), "{text}");
+    }
+    // The rule.
+    g.saga.earth_tech.ticked = set(&["space"]);
+    assert_eq!(earth_tech::focus(&r, &mut g, "industry,society"), Ok(true));
+    assert_eq!(g.saga.earth_tech.ticked, set(&["industry", "society"]), "exactly the named tracks");
+    assert_eq!(earth_tech::focus(&r, &mut g, "industry,society"), Ok(false), "done");
+    assert_eq!(earth_tech::focus(&r, &mut g, "society"), Ok(true));
+    assert_eq!(g.saga.earth_tech.ticked, set(&["society"]), "one track as before");
+    // A locked track among them: refused whole.
+    if let Some(shut) = c.earth_tech_tracks.iter().find(|t| !earth_tech::track_open(&r, &g, t)) {
+        let named = earth_tech::focus_target(["industry", shut.id.as_str()]).unwrap();
+        assert!(earth_tech::focus(&r, &mut g, &named).is_err(), "{named}");
+        assert_eq!(g.saga.earth_tech.ticked, set(&["society"]), "nothing changed");
+    }
+    // As a program line: ran, then done; a list the engine can't hold is refused.
+    let run = |g: &mut GameState, target: &str| {
+        let lines = vec![act(Verb::Focus, Some(target), None, None)];
+        r.apply(g, &Action::SetProgram { program: 0, entries: lines }).map(|_| {
+            g.run.programs[0].processors = 1;
+            r.advance(g, 1);
+            super::outcomes(g)[0]
+        })
+    };
+    assert_eq!(run(&mut g, "industry,space"), Ok(Some(O::Ran)));
+    assert_eq!(g.saga.earth_tech.ticked, set(&["industry", "space"]));
+    r.advance(&mut g, 1);
+    assert_eq!(super::outcomes(&g)[0], Some(O::Done));
+    for bad in ["industry,industry", "industry,nope", "industry,", ""] {
+        assert!(run(&mut g.clone(), bad).is_err(), "{bad:?}");
+    }
+    // Read from JSON (a client's action, a save), the tracks go in their own order, each once.
+    let read: Entry =
+        serde_json::from_str(r#"{"op": "act", "verb": "focus", "target": "society,industry,society"}"#).unwrap();
+    assert_eq!(read, act(Verb::Focus, Some("industry,society"), None, None));
+    // No timeline: it fails.
+    let mut none = g.clone();
+    none.saga.timeline = None;
+    assert!(earth_tech::focus(&r, &mut none, "industry,society").is_err());
+    // The editor's verb takes several; a line naming two known tracks is kept in the list.
+    let v = r.view(&g);
+    assert!(v.verbs.iter().all(|x| x.multi == (x.verb == Verb::Focus)));
+}
+
+/// (420) All instructions: a shape whose choices' cards differ shows the verb's own card
+/// (`help:<id>`, a `programs.<id>_help` row of panels.json), never one choice's; each choice
+/// keeps its own.
+#[test]
+fn a_shape_shows_its_verbs_card_and_each_choice_its_own() {
+    let r = rules();
+    let mut g = booted(&r);
+    g.career.flags.insert(cortex::UNLOCK_FLAG.into());
+    cheat(&r, &mut g, Cheat::EarthTechRow { upgrade: "fringe_first".into() });
+    let groups = crate::program_text::instructions(&r, &g, "", 0);
+    let items: Vec<_> = groups.iter().flat_map(|g| &g.items).collect();
+    let card = |label: &str| {
+        let i = items.iter().find(|i| i.label == label).unwrap_or_else(|| panic!("no entry {label}"));
+        (i.card.clone().unwrap_or_default(), i.choices.iter().filter_map(|c| c.card.clone()).collect::<Vec<_>>())
+    };
+    let (focus, tracks) = card("focus <track>");
+    assert_eq!(focus, "help:focus");
+    assert!(tracks.contains(&"track:industry".to_string()), "{tracks:?}");
+    let (pick, parts) = card("pick <part>");
+    assert_eq!(pick, "help:pick");
+    assert!(parts.iter().all(|c| c.starts_with("part:")) && !parts.is_empty());
+    for (label, help, own) in [
+        ("build <building> [up to N]", "help:build", "building:"),
+        ("run <building> N", "help:run", "building:"),
+        ("research <research>", "help:research", "research:"),
+        ("buy <resource>", "help:buy", "command:"),
+    ] {
+        let (shape, choices) = card(label);
+        assert_eq!(shape, help, "{label}");
+        assert!(choices.iter().all(|c| c.starts_with(own)) && !choices.is_empty(), "{label}: {choices:?}");
+    }
+    // Every `help:` card has its text.
+    let texts = crate::content::panel_texts();
+    for i in &items {
+        if let Some(id) = i.card.as_deref().and_then(|c| c.strip_prefix("help:")) {
+            let row = format!("programs.{id}_help");
+            assert!(texts.iter().any(|p| p.id == row), "panels.json has no {row} ({})", i.label);
+        }
+    }
+}

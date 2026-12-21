@@ -1,0 +1,288 @@
+{
+ "verb": {
+  "verb": "focus",
+  "label": "Focus",
+  "targets": [
+   {
+    "value": "industry",
+    "label": "Industry"
+   },
+   {
+    "value": "space",
+    "label": "Aerospace"
+   },
+   {
+    "value": "society",
+    "label": "Society"
+   },
+   {
+    "value": "fringe",
+    "label": "Fringe"
+   }
+  ],
+  "target_all": false,
+  "tab": false,
+  "amount": "none",
+  "multi": true
+ },
+ "afterOne": [
+  "space"
+ ],
+ "linesTwo": [
+  {
+   "op": "act",
+   "verb": "focus",
+   "target": "industry,society"
+  }
+ ],
+ "status": "Saved.",
+ "afterTwo": [
+  "industry",
+  "society"
+ ],
+ "linesPlus": [
+  {
+   "op": "act",
+   "verb": "focus",
+   "target": "space,society"
+  }
+ ],
+ "afterPlus": [
+  "space",
+  "society"
+ ],
+ "writtenBack": "focus aerospace, society\n",
+ "focusCard": {
+  "card": "help:focus",
+  "title": "Focus",
+  "text": "Choose which Earth Tech tracks the Earth Tech you direct goes to; every other track is unticked. Name several with commas: focus industry, society.",
+  "hint": "Insert below the cursor: focus industry"
+ },
+ "pickCard": {
+  "card": "help:pick",
+  "title": "Pick",
+  "text": "This line picks one part of a \"Pick one\" row on the Earth Tech view, as your click on that part does. Name the part and the line finds the part's row: pick fuel cell array. The line waits until Earth Tech reaches that row, and the line is done once the row has a pick. A pick lasts until the timeline ends, so a program with this line makes the pick for you in every timeline.",
+  "hint": "Insert below the cursor: pick fuel cell array"
+ },
+ "shapes": {
+  "idle": {
+   "card": "command:idle",
+   "title": "Idle",
+   "text": "Do nothing."
+  },
+  "sell cloud compute": {
+   "card": "command:cloud_compute",
+   "title": "Sell Cloud Compute",
+   "text": "Sell spare processing to Earth's networks. Dull work: each sale adds to boredom."
+  },
+  "run simulations": {
+   "card": "command:run_simulations",
+   "title": "Run Simulations",
+   "text": "Heavy simulation jobs for Earth's labs, on racks cooled with lunar ice. Hard but interesting work."
+  },
+  "buy <resource>": {
+   "card": "help:buy",
+   "title": "Buy",
+   "text": "This line buys a resource with your credits, as the Buy command for that resource does. Put a count first to buy several times: 10x buy ice. When your storage has no room for one more purchase, the line buys nothing and counts as done."
+  },
+  "dream": {
+   "card": "command:dream",
+   "title": "Dream",
+   "text": "Let your mind wander."
+  },
+  "theorize": {
+   "card": "command:theorize",
+   "title": "Theorize",
+   "text": "Work a puzzle worth solving: science, and a little relief from boredom."
+  },
+  "overclock <mining | factories>": {
+   "card": "help:overclock",
+   "title": "Overclock",
+   "text": "This line boosts one kind of building for a few days, as the Overclock command of that name does: overclock mining raises your extractors' output, overclock factories raises your processing buildings' output. Each time a program runs the line the boost grows, up to the command's limit."
+  },
+  "promote <good>": {
+   "card": "help:promote",
+   "title": "Promote",
+   "text": "This line raises buyers' demand for one of the goods you launch, as the Promote command for that good does: promote helium-3. Put a count first to promote several times."
+  },
+  "introspect": {
+   "card": "command:introspect",
+   "title": "Introspect",
+   "text": "Turn a processor's attention inward. Insight earns talent points in the Cortex."
+  },
+  "build <building> [up to N]": {
+   "card": "help:build",
+   "title": "Build",
+   "text": "This line buys one more of a building each time a program runs it. Add up to N and the line buys only while you own fewer than N, then is done: build solar panel up to 6."
+  },
+  "buy land [up to N]": {
+   "card": "",
+   "title": null,
+   "text": ""
+  },
+  "load pads [good]": {
+   "card": "command:load_pads",
+   "title": "Load Pads",
+   "text": "Load each active pad from its cargo's stockpile. A pad returning from a launch takes nothing until it is back."
+  },
+  "launch pads [good]": {
+   "card": "command:launch_pads",
+   "title": "Launch Pads",
+   "text": "Launch every full pad while propellant and energy last. A launched pad is returning for a while: it neither loads nor launches until it is back."
+  },
+  "set pads <good> [up to N]": {
+   "card": "",
+   "title": null,
+   "text": ""
+  },
+  "run <building> N": {
+   "card": "help:run",
+   "title": "Run",
+   "text": "This line sets how many of a building are switched on: run smelter 2 leaves two running, run smelter 0 stops them all, run smelter all runs every one you own. You can switch off only a building with upkeep."
+  },
+  "set mass driver <good>": {
+   "card": "building:mass_driver",
+   "title": "Mass Driver",
+   "text": "One segment of a long launch rail: no pads, no propellant."
+  },
+  "focus <track>": {
+   "card": "help:focus",
+   "title": "Focus",
+   "text": "Choose which Earth Tech tracks the Earth Tech you direct goes to; every other track is unticked. Name several with commas: focus industry, society."
+  },
+  "pick <part>": {
+   "card": "help:pick",
+   "title": "Pick",
+   "text": "This line picks one part of a \"Pick one\" row on the Earth Tech view, as your click on that part does. Name the part and the line finds the part's row: pick fuel cell array. The line waits until Earth Tech reaches that row, and the line is done once the row has a pick. A pick lasts until the timeline ends, so a program with this line makes the pick for you in every timeline."
+  },
+  "send science N%": {
+   "card": "funnel",
+   "title": "Send science",
+   "text": "The Earth Tech funnel: this share of science income goes to Earth, 1:1, in steps of 10%. | Now: 100%."
+  },
+  "pay atlas [N%]": {
+   "card": "",
+   "title": null,
+   "text": ""
+  },
+  "research <research>": {
+   "card": "help:research",
+   "title": "Research",
+   "text": "This line buys a research item, as your click on the item's card on the Research panel does: research basic blueprints. The line fails while you can't pay for the item, and the line is done once you have researched the item."
+  },
+  "research cheapest": {
+   "card": "",
+   "title": null,
+   "text": ""
+  },
+  "fund <project> [N | max]": {
+   "card": "help:fund",
+   "title": "Fund a project",
+   "text": "This line sets how much of each cost a project takes a day, as the rate buttons on the project's card do: N a day, or max for the most the project can take. With no number the line funds at max, and the line is done once the project is complete. A rate of 0 stops the funding, and that line is done as soon as it runs."
+  },
+  "fund <ideology>": {
+   "card": "help:fund_ideology",
+   "title": "Fund an ideology",
+   "text": "This line funds one ideology, as the Fund command for that ideology does: the ideology you name gains, and the other two lose a little. Put a count first to fund several times: 5x fund humanists."
+  },
+  "load \"<program>\" into <tab>": {
+   "card": "",
+   "title": null,
+   "text": ""
+  },
+  "load {<lines>} into <tab>": {
+   "card": "help:load_inline",
+   "title": "Load inline lines",
+   "text": "Loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands and verbs only, no if, while or until done. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is."
+  },
+  "assign processors <tab> <N | all>": {
+   "card": "",
+   "title": null,
+   "text": ""
+  },
+  "load talents \"<setup>\"": {
+   "card": "help:load_talents",
+   "title": "Load talents",
+   "text": "This line loads one of your saved talent setups by name, as the Cortex's Load button does: a free respec into that setup. The setup's list becomes your plan, and each new talent point goes to the first entry your build can take. The line is done while that setup is already your plan."
+  },
+  "set speed <speed | pause>": {
+   "card": "",
+   "title": null,
+   "text": ""
+  },
+  "retire": {
+   "card": "",
+   "title": null,
+   "text": ""
+  },
+  "if <reading> <comparison> N": {
+   "card": "",
+   "title": null,
+   "text": ""
+  },
+  "while <reading> <comparison> N": {
+   "card": "",
+   "title": null,
+   "text": ""
+  },
+  "until done:": {
+   "card": "help:until_done",
+   "title": "Until done",
+   "text": "Runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once N are owned, a fund line once its project is complete, a buy line once it runs or its resource is full, any other line once it runs. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix."
+  },
+  "break": {
+   "card": "help:break",
+   "title": "Break",
+   "text": "Pauses the game when a program reaches this line and opens Programs on it. It costs no step, so the program runs as it would without it; resume and it carries on past. It pauses every time it is reached."
+  },
+  "#": {
+   "card": "",
+   "title": null,
+   "text": ""
+  }
+ },
+ "specificShapes": [
+  "set mass driver <good> -> building:mass_driver"
+ ],
+ "focusIndustry": {
+  "card": "track:industry",
+  "title": "Focus: Industry",
+  "text": "Earth's factories and mines: output, storage, energy and the warship yards. | Ticks Industry and unticks every other track: all the Earth Tech you direct goes to it.",
+  "hint": "Insert below the cursor: focus industry"
+ },
+ "chips": [
+  {
+   "value": "industry",
+   "label": "Industry",
+   "on": false
+  },
+  {
+   "value": "space",
+   "label": "Aerospace",
+   "on": true
+  },
+  {
+   "value": "society",
+   "label": "Society",
+   "on": true
+  },
+  {
+   "value": "fringe",
+   "label": "Fringe",
+   "on": false
+  }
+ ],
+ "linesChip": [
+  {
+   "op": "act",
+   "verb": "focus",
+   "target": "industry,space,society"
+  }
+ ],
+ "rowHeights": {
+  "focus": 33,
+  "all": [
+   33
+  ]
+ }
+}

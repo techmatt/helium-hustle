@@ -141,7 +141,8 @@ struct Word {
 }
 
 /// The characters that end a word and stand alone.
-const SIGNS: [char; 9] = ['<', '>', '=', '≥', '≤', '+', '[', ']', '|'];
+/// (420) A comma too: `focus industry, society` names each track.
+const SIGNS: [char; 10] = ['<', '>', '=', '≥', '≤', '+', '[', ']', '|', ','];
 
 fn lex(line: &str) -> Vec<Word> {
     let mut at = 0usize;

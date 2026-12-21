@@ -970,8 +970,15 @@ async function instructionPanel() {
     check(new RegExp(`^${ifs[0].text}\\n  ${cmd.text}$`).test(text) && caret === 1, `the clicks write an if and its body, the caret on it: ${JSON.stringify(text)} (line ${caret})`);
     check(await exists('[data-instruction="else"]'), 'else offered below an if body');
     const cmdCard = await hover(`[data-group="Commands"] [data-instruction=${q(cmd.text)}]`);
-    const bldCard = await hover('[data-group="Build"] .ins-item');
-    check(/^command:/.test(cmdCard ?? '') && /^building:/.test(bldCard ?? ''), `hovers show the cards: ${cmdCard}, ${bldCard}`);
+    // 420: a shape shows its verb's own card; a filter match, filled in, the building's.
+    const shapeCard = await hover('[data-group="Build"] .ins-item');
+    await evaluate(`(() => { const f = document.querySelector('[data-testid="instructions-filter"]'); f.value = 'solar'; f.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await sleep(200);
+    const bldCard = await hover('[data-instruction="build solar panel"]');
+    await evaluate(`(() => { const f = document.querySelector('[data-testid="instructions-filter"]'); f.value = ''; f.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await sleep(200);
+    check(/^command:/.test(cmdCard ?? '') && shapeCard === 'help:build' && /^building:/.test(bldCard ?? ''), `hovers show the cards: ${cmdCard}, ${shapeCard}, ${bldCard}`);
+    await hover('[data-group="Build"] .ins-item');
     // 334: the note and card sit beside the list, never over it.
     const beside = await evaluate(`(() => { const c = document.querySelector('[data-testid="instruction-card"]').getBoundingClientRect(); const l = document.querySelector('[data-testid="instructions"]').getBoundingClientRect(); return c.right <= l.left || c.left >= l.right; })()`);
     check(beside, 'the hover card sits beside the list');

@@ -403,12 +403,20 @@ impl Op {
     /// (351) A command line naming a grouped row's id (`promote_titanium`, as saved before
     /// 351) as its group and target (`promote` on `titanium`); any other line as it was.
     /// (A pad verb's line saved before 393 is read as its command's by `legacy_pad_line`.)
+    /// (420) A `focus` line's target is put in the tracks' own order.
     pub fn unlegacy(self) -> Op {
         match self {
             Op::Command { command, target: None, count } => match crate::content::legacy_command(&command) {
                 Some((c, t)) => Op::Command { command: c.to_string(), target: Some(t.to_string()), count },
                 None => Op::Command { command, target: None, count },
             },
+            // 420: a `focus` line's tracks in their own order, each once, however a client
+            // or a file listed them (one target for one set of tracks).
+            Op::Act { verb: Verb::Focus, target: Some(t), tab, amount } => {
+                use crate::modules::earth_tech::{focus_target, focus_tracks};
+                let target = focus_target(focus_tracks(&t)).unwrap_or(t);
+                Op::Act { verb: Verb::Focus, target: Some(target), tab, amount }
+            }
             op => op,
         }
     }
@@ -425,7 +433,8 @@ pub enum Verb {
     Run,
     /// `set mass driver <good>` (293): the good the Mass Driver carries.
     SetMassDriver,
-    /// `focus <track>` (293, Bootstrap): ticks that Earth Tech track, unticks the rest.
+    /// `focus <track>[, <track>...]` (293, Bootstrap; 420: several, the target their ids
+    /// with `,` between): ticks exactly those Earth Tech tracks, unticks the rest.
     Focus,
     /// `pick <part>` (293, Bootstrap): takes that part of a "Pick one" row.
     Pick,

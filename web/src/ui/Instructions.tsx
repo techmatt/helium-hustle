@@ -6,8 +6,10 @@
 // (Blocks) or its words (Text) pick the rest. The filter box at the top matches shapes and
 // the things they name ("solar" lists `build solar panel`),
 // filled in. Clicking an entry inserts it below the caret's line (TextEditor.tsx) or the
-// selected row (Programs.tsx); hovering one shows, beside the list, what a click does and the
-// card its Commands, Buildings, Research or Projects panel shows, drawn live from the view.
+// selected row (Programs.tsx); hovering one shows, beside the list, what a click does and its
+// card: a shape with a thing slot shows what its verb does, whatever it names (420: never one
+// choice's card); a filled-in line (a plain command, a filter match) the card its Commands,
+// Buildings, Research or Projects panel shows, drawn live from the view.
 
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -108,6 +110,26 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
   );
 }
 
+/** The `help:<id>` cards: each one's title and its text's panels row (374 `until done:`, 410 inline code, 416 `break`; 420: a
+ * shape's own card, what its verb does whatever it names). The text is the panels row
+ * `programs.<id>_help`. */
+const HELP_CARDS: Record<string, { title: string; text: string }> = {
+  until_done: { title: 'Until done', text: 'programs.until_done_help' },
+  break: { title: 'Break', text: 'programs.break_help' },
+  load_inline: { title: 'Load inline lines', text: 'programs.load_inline_help' },
+  focus: { title: 'Focus', text: 'programs.focus_help' },
+  pick: { title: 'Pick', text: 'programs.pick_help' },
+  build: { title: 'Build', text: 'programs.build_help' },
+  run: { title: 'Run', text: 'programs.run_help' },
+  research: { title: 'Research', text: 'programs.research_help' },
+  fund: { title: 'Fund a project', text: 'programs.fund_help' },
+  fund_ideology: { title: 'Fund an ideology', text: 'programs.fund_ideology_help' },
+  buy: { title: 'Buy', text: 'programs.buy_help' },
+  promote: { title: 'Promote', text: 'programs.promote_help' },
+  overclock: { title: 'Overclock', text: 'programs.overclock_help' },
+  load_talents: { title: 'Load talents', text: 'programs.load_talents_help' },
+};
+
 /** A plain card: a title and its text (the Earth Tech and Cortex lines, 293). */
 function TextCard({ title, children }: { title: string; children: ComponentChildren }) {
   return (
@@ -201,25 +223,11 @@ function cardBody(v: View, card: string) {
         <p class="muted">Now: {v.earth_tech.funnel}%.</p>
       </TextCard>
     );
-  } else if (kind === 'help' && id === 'until_done') {
-    // 374: a block line's own help, from content/panels.json.
+  } else if (kind === 'help' && HELP_CARDS[id]) {
+    // A line's own help, from content/panels.json.
     return (
-      <TextCard title="Until done">
-        <p>{panelText('programs.until_done_help')}</p>
-      </TextCard>
-    );
-  } else if (kind === 'help' && id === 'break') {
-    // 416: `break`'s help, from content/panels.json.
-    return (
-      <TextCard title="Break">
-        <p>{panelText('programs.break_help')}</p>
-      </TextCard>
-    );
-  } else if (kind === 'help' && id === 'load_inline') {
-    // 410: inline code in `load`, from content/panels.json.
-    return (
-      <TextCard title="Load inline lines">
-        <p>{panelText('programs.load_inline_help')}</p>
+      <TextCard title={HELP_CARDS[id].title}>
+        <p>{panelText(HELP_CARDS[id].text)}</p>
       </TextCard>
     );
   } else if (kind === 'cortex_setup') {

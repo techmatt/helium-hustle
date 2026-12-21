@@ -317,6 +317,8 @@ export interface VerbView {
   amount: 'none' | 'optional' | 'n_or_all' | 'up_to' | 'percent' | 'speed';
   /** `set speed`'s choices (359): the speeds the player has, `value` the amount (0: pause). */
   speeds?: { value: string; label: string }[];
+  /** (420) The target names one or more of `targets` (`focus`): their values, `,` between. */
+  multi?: boolean;
 }
 
 export interface Condition {

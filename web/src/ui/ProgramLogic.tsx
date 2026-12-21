@@ -6,7 +6,7 @@
 
 import type { ComponentChildren, LiHTMLAttributes } from 'preact';
 import { useState } from 'preact/hooks';
-import type { Amount, AtlasAction, Clause, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ReadingView, ResultView, SetValue, ShortView, Verb, View } from '../engine';
+import type { Amount, AtlasAction, Clause, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ReadingView, ResultView, SetValue, ShortView, Verb, VerbView, View } from '../engine';
 import { ATLAS_ACTIONS } from './adversaries';
 import { capitalize, held as heldAmount, num, slotLetter } from '../format';
 import { panelEntries } from './resourceOrder';
@@ -16,6 +16,7 @@ import { commandHelp, tip, buttonTip } from './helpText';
 import { Grip } from './lineResult';
 import { groupBuildings, groupTargets, type Grouped } from './pickerGroups';
 import { parseProgramText } from '../store';
+import { multiValues, toggleMulti } from './multiTarget';
 
 const CMPS: [Cmp, string][] = [
   ['gt', '>'],
@@ -177,10 +178,22 @@ function allWord(verb: Verb): string {
   return verb === 'fund' ? 'max' : 'all';
 }
 
+/** (420) A verb whose target names several things (`focus industry, society`): the view's
+ * `multi`, or `focus` itself while the verb isn't on offer (a locked line, kept amber). */
+function multiVerb(spec: VerbView | undefined, verb: Verb): boolean {
+  return spec ? !!spec.multi : verb === 'focus';
+}
+
+/** An `act` line's target in words: its choice's label, each one's for a multi target. */
+function targetLabel(v: View, spec: VerbView | undefined, verb: Verb, target: string): string {
+  const one = (id: string) => spec?.targets?.find((t) => t.value === id)?.label ?? targetWords(v, id);
+  return multiVerb(spec, verb) ? multiValues(target).map(one).join(', ') : one(target);
+}
+
 /** An `act` line as text: `<verb> <target> [amount]`, display names. */
 function actText(v: View, e: Extract<Entry, { op: 'act' }>): string {
   const spec = v.verbs.find((x) => x.verb === e.verb);
-  const target = e.target ? spec?.targets?.find((t) => t.value === e.target)?.label ?? targetWords(v, e.target) : spec?.target_all ? 'all' : '';
+  const target = e.target ? targetLabel(v, spec, e.verb, e.target) : spec?.target_all ? 'all' : '';
   const tab = e.tab != null ? (loadVerb(e.verb) ? `into ${slotLetter(e.tab)}` : slotLetter(e.tab)) : '';
   // 410: inline code in braces, as written.
   if (e.verb === 'load_inline') return [verbLabel(v, e.verb), `{${e.target ?? ''}}`, tab].join(' ');
@@ -919,6 +932,36 @@ function CodeField({ e, set }: { e: Extract<Entry, { op: 'act' }>; set: (e: Entr
   );
 }
 
+/** (420) A multi verb's target (`focus`): one toggle per choice, the ticked ones the line's
+ * target; the last one ticked stays (the line names at least one). A named thing the list
+ * lacks (not on offer now) shows first, ticked. */
+function MultiTarget({ v, e, targets, set }: { v: View; e: Extract<Entry, { op: 'act' }>; targets: { value: string; label: string; unavailable?: boolean }[]; set: (e: Entry) => void }) {
+  const named = multiValues(e.target);
+  const extra = named.filter((x) => !targets.some((t) => t.value === x)).map((x) => ({ value: x, label: targetWords(v, x), unavailable: true }));
+  const order = targets.map((t) => t.value);
+  return (
+    <span class="multi-target" role="group" aria-label="Target" data-multi-target={named.join(',')}>
+      {[...extra, ...targets].map((t) => {
+        const on = named.includes(t.value);
+        const next = toggleMulti(order, e.target, t.value);
+        return (
+          <button
+            key={t.value}
+            type="button"
+            class={`multi-chip${on ? ' on' : ''}${t.unavailable ? ' unavailable' : ''}`}
+            aria-pressed={on}
+            data-value={t.value}
+            {...buttonTip(next === null ? 'The line names at least one' : t.unavailable ? 'Not available right now: unlocked earlier this career' : on ? `Leave ${t.label} out` : `Add ${t.label}`)}
+            onClick={() => next !== null && set({ ...e, target: next })}
+          >
+            {t.label}
+          </button>
+        );
+      })}
+    </span>
+  );
+}
+
 /** The one editor of every verb: `<verb> <target> [tab] [amount]`, each slot a dropdown or a
  * number as the view's verb list says. */
 function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set: (e: Entry) => void }) {
@@ -950,7 +993,8 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
           );
         })}
       </select>
-      {options && (
+      {options && spec?.multi && <MultiTarget v={v} e={e} targets={targets ?? []} set={set} />}
+      {options && !spec?.multi && (
         <select
           aria-label="Target"
           value={code ? CODE : e.target ?? ''}
@@ -976,7 +1020,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
         </select>
       )}
       {code && <CodeField e={e} set={set} />}
-      {!spec && e.target && <span class="muted">{targetWords(v, e.target)}</span>}
+      {!spec && e.target && <span class="muted">{targetLabel(v, spec, e.verb, e.target)}</span>}
       {!spec && e.amount != null && <span class="muted">{e.amount === 'all' ? allWord(e.verb) : percentVerb(e.verb) ? `${e.amount.n}%` : e.amount.n}</span>}
       {spec?.tab && (
         <label>

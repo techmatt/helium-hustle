@@ -719,19 +719,43 @@ pub fn advance(r: &Rules, g: &mut GameState) {
     }
 }
 
-/// `focus <track>` (293): ticks `track` and unticks every other. `Ok(false)`: already so
-/// (done). Refused as ticking it is (no timeline, the track locked).
-pub fn focus(r: &Rules, g: &mut GameState, track: &str) -> Result<bool, String> {
-    running(g)?;
-    let only = std::collections::BTreeSet::from([track.to_string()]);
-    let Some(t) = content().earth_tech_track(track) else { return Err(format!("earth tech: no track {track:?}")) };
-    if !track_open(r, g, t) {
-        return Err(format!("earth tech: {} is locked", t.name));
+/// The tracks a `focus` line's target names (420): its ids, `,` between (one id: one track).
+pub fn focus_tracks(target: &str) -> impl Iterator<Item = &str> {
+    target.split(FOCUS_SEP)
+}
+
+/// Between the track ids of a `focus` line's target (420).
+pub const FOCUS_SEP: char = ',';
+
+/// A `focus` line's target from the tracks it names: content order, each once (so two
+/// lines naming the same set hold the same target). `None`: an unknown track, or none named.
+pub fn focus_target<'a>(tracks: impl IntoIterator<Item = &'a str>) -> Option<String> {
+    let c = content();
+    let named: Vec<&str> = tracks.into_iter().collect();
+    if named.is_empty() || named.iter().any(|t| c.earth_tech_track(t).is_none()) {
+        return None;
     }
-    if g.saga.earth_tech.ticked == only {
+    let ids: Vec<&str> = c.earth_tech_tracks.iter().map(|t| t.id.as_str()).filter(|id| named.contains(id)).collect();
+    Some(ids.join(&FOCUS_SEP.to_string()))
+}
+
+/// `focus <track>[, <track>...]` (293; 420: several): ticks exactly the named tracks and
+/// unticks every other. `Ok(false)`: already so (done). Refused as ticking one is (no
+/// timeline, any named track locked), nothing changed.
+pub fn focus(r: &Rules, g: &mut GameState, tracks: &str) -> Result<bool, String> {
+    running(g)?;
+    let mut named = std::collections::BTreeSet::new();
+    for track in focus_tracks(tracks) {
+        let Some(t) = content().earth_tech_track(track) else { return Err(format!("earth tech: no track {track:?}")) };
+        if !track_open(r, g, t) {
+            return Err(format!("earth tech: {} is locked", t.name));
+        }
+        named.insert(track.to_string());
+    }
+    if g.saga.earth_tech.ticked == named {
         return Ok(false);
     }
-    g.saga.earth_tech.ticked = only;
+    g.saga.earth_tech.ticked = named;
     Ok(true)
 }
 

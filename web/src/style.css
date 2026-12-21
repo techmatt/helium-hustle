@@ -2705,6 +2705,29 @@ option.unavailable,
 .line-logic input {
   width: 58px;
 }
+/* 420: a multi verb's target (`focus`): one toggle per choice on the row's line, the ticked
+   ones filled. */
+.multi-target {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+button.multi-chip {
+  font: inherit;
+  font-size: 12px;
+  padding: 0 5px;
+  min-width: 0;
+  line-height: 18px;
+  background: var(--card);
+  color: var(--muted, #888);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+button.multi-chip.on {
+  background: var(--sel-bg);
+  color: var(--sel-text);
+  border-color: var(--btn-line);
+}
 /* 410: the Load row's inline code box, sized to its code; code that doesn't read gets a short
    red note on the row's line (334: rows keep their height), the reason in its hover. */
 .line-logic input.inline-code {

@@ -137,17 +137,18 @@ pub(super) fn hand_action(r: &Rules, g: &hh_core::GameState, tab: u32, op: &Op) 
     let target = target.as_deref();
     match verb {
         Verb::Focus => {
-            let t = target?;
+            // 420: one track or several.
+            let named: Vec<&str> = hh_core::modules::earth_tech::focus_tracks(target?).collect();
             let c = hh_core::content::content();
             let open: Vec<_> =
                 c.earth_tech_tracks.iter().filter(|x| hh_core::modules::earth_tech::track_open(r, g, x)).collect();
             // A track not open yet: the game refuses the line and changes nothing.
-            if !open.iter().any(|x| x.id == t) {
+            if !named.iter().all(|t| open.iter().any(|x| x.id == *t)) {
                 return None;
             }
             // One tick at a time: the next look sees the rest.
             open.into_iter().find_map(|x| {
-                let want = x.id == t;
+                let want = named.contains(&x.id.as_str());
                 (g.saga.earth_tech.ticked.contains(&x.id) != want)
                     .then(|| Action::SetEarthTechTrack { track: x.id.clone(), on: want })
             })

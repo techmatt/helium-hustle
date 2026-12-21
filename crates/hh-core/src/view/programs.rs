@@ -598,6 +598,10 @@ pub struct VerbView {
     /// `pause`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub speeds: Option<Vec<Choice>>,
+    /// (420) The target names one or more of `targets` (`focus`: a line's `target` their
+    /// values with `,` between, in the list's order); absent when false.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub multi: bool,
 }
 
 /// Every verb of an `act` line, with its slots' choices (visible buildings, the traded
@@ -650,6 +654,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         tab,
         amount,
         speeds: None,
+        multi: false,
     };
     let mut out = vec![
         v(Verb::SetPads, "Set pads", Some(goods), false, false, "up_to"),
@@ -699,7 +704,8 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
             .flat_map(|t| t.parts.iter().flatten())
             .map(|p| Choice::new(p.id.clone(), p.name.clone()))
             .collect();
-        out.push(v(Verb::Focus, "Focus", Some(tracks), false, false, "none"));
+        // 420: one track or several.
+        out.push(VerbView { multi: true, ..v(Verb::Focus, "Focus", Some(tracks), false, false, "none") });
         out.push(v(Verb::Pick, "Pick", Some(parts), false, false, "none"));
         out.push(v(Verb::SendScience, "Send science", None, false, false, "percent"));
     }

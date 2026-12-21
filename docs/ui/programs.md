@@ -19,7 +19,7 @@ group never split between them.
   research or projects, an optional part in brackets on its one entry (359):
   `build <building> [up to N]`, `buy land [up to N]` (388: inserts plain `buy land`), `load pads [good]`, `launch pads [good]` (393: each inserts the plain line, every pad),
   `set pads <good> [up to N]` (shorthand: it inserts `up to 2`, N being required), `run <building> N`, `set mass driver <good>`,
-  `focus <track>`, `pick <part>`, `send science N%`, `pay atlas [N%]`,
+  `focus <track>` (420: it inserts one track; more are typed, `focus industry, society`), `pick <part>`, `send science N%`, `pay atlas [N%]`,
   `research <research>`, `research cheapest`,
   `fund <project> [N | max]` (405: inserts `max`), `load "<program>" into <tab>`,
   `load {<lines>} into <tab>` (410: inserts the first plain command inline, `load {idle} into A`),
@@ -54,8 +54,13 @@ group never split between them.
   the last parse left red stays plain. Colors: `--syn-*` and `--res-*` in `style.css`, both
   themes, held to 4.5:1 by `contrast.mjs`.
 - **Hover**: beside the list (to its left, else its right), never over it or the hovered
-  line: a note, "Insert below the cursor: <the line>", and under it the card the entry
-  names (the Commands, Buildings, Research or Projects panel's, live). Measured after each
+  line: a note, "Insert below the cursor: <the line>", and under it the entry's card. A
+  shape with a thing slot shows its verb's own card (420; the engine's `help:<id>`, a title
+  and the panels row `programs.<id>_help`): what the verb does, whatever it names, never one
+  choice's card. A filled-in line (a plain command, a filter match such as `focus industry`)
+  shows the card of what it names (the Commands, Buildings, Research or Projects panel's,
+  live; a track's, a part's). `load pads`, `launch pads` and `set mass driver` keep their one
+  card (the command's, the Mass Driver's: the same whatever good is named). Measured after each
   draw and kept inside the window, a tall card near the bottom shifted up
   (`helpPlace.ts`, `besideList`). A project's card is the Projects panel's width, every
   funding button inside it.
@@ -86,6 +91,10 @@ Research / Commands / Projects panel draws for that thing (`HelpCard.tsx` `Thing
 `CommandCard`; the panel's own component, `readOnly`: no buy, switch, sell or fund buttons),
 the row's status above it and, when locked, "Locked: requires X" below (the view's
 `requires`, else `locked`). Other rows keep their plain hover.
+
+A Focus row's target in Blocks (420; the view's `multi`) is one toggle per track on the row's
+line, the ticked ones filled (`ProgramLogic.tsx` `MultiTarget`, `multiTarget.ts`); the last
+ticked one stays, since the line names at least one.
 
 In Blocks (388) an `up to` line whose target is held now (`build ... up to N`, `buy land up
 to N`, `set pads ... up to N`; the view's `targets_met`, the test `until done` uses) has its
