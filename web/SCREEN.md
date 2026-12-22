@@ -34,8 +34,8 @@ Three columns, a status bar:
   reopening its popup), Side Quests and Recent Activity, each fold with an unread count or
   progress (docs/rulings/story-popups.md, *Right panel*); at the foot the quest picture (else
   the horizon), Recent Activity filling the height above it (Show all).
-- **Bottom:** the calendar line ("Timeline 1 · 2125, day 354 · Run 5"; before the reveal date
-  and run; years until arrival only in Space and the Timeline view, 258), Boredom and Energy with their rates
+- **Bottom:** the calendar line ("Timeline 4 · 2124 · Run 2 · Uptime: 9 years, 113 days", the full
+  date and the uptime in days in its hover; before the reveal "Year 2 · Run 1 · Uptime: …"; years until arrival only in Space and the Timeline view, 258), Boredom and Energy with their rates
   (in Act 1 boredom is a plain number with its daily rate; from Act 2 a bar against its cap,
   "cap tomorrow" the day before a forced retirement); with Cheats on, the autoplayer's
   On/Off and Click through (`ui/Autoplay.tsx`, [README.md](README.md), *The autoplayer*).
@@ -66,8 +66,8 @@ Three columns, a status bar:
   `passesDown`, the timeline summary in `Saga.tsx`) is TS, not content: `content/prose.md`
   doesn't carry it.
 
-Rates are per day; dates read "Year 4, day 112" (`format.ts`; durations stay in days), Act
-2's status bar "2134, day 40"; resource lists on cards follow the Resources
+Rates are per day; dates read "Year 4, day 112" (`format.ts`), in Act 2 "2134, day 40"; a run's
+length "9 years, 113 days" (`uptimeText`), other durations in days; resource lists on cards follow the Resources
 panel's order (`ui/resourceOrder.ts`); numbers past 10,000 use K/M/B/T. **"New" markers** are the UI's own, not
 state: what is visible when a run starts (or the page loads) is the baseline; anything
 revealed later in the run gets an accent edge (cards, rows) or dot (nav tiles) until

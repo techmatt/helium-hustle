@@ -321,7 +321,7 @@ pub fn standing(r: &Rules, g: &GameState, c: &C) -> Option<(Fx, Fx, bool)> {
 }
 
 /// The condition's window is still open now: a `by_day` not passed this run (the day being
-/// run is `run.day + 1`, as the status bar shows it: 322), a `by_year` not passed in this
+/// run is `run.day + 1`, the first being day 1: 322), a `by_year` not passed in this
 /// timeline (none before the calendar).
 pub fn window_open(r: &Rules, g: &GameState, c: &C) -> bool {
     match c {

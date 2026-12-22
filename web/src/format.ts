@@ -44,17 +44,33 @@ export function span(days: number, daysPerYear: number): string {
   return `${(d / daysPerYear).toFixed(1)} years`;
 }
 
+/** A run's length (445, Matt), the one format for it: years and days by the game's own year,
+ * "9 years, 113 days", "9 years" at exactly nine, days only in a first year; `short`, where
+ * the full form has no room: "9y 113d". `days` is the count a program's `run day` reads. */
+export function uptimeText(days: number, daysPerYear: number, short = false): string {
+  const d = Math.max(0, Math.floor(days));
+  const [years, rest] = [Math.floor(d / daysPerYear), d % daysPerYear];
+  const part = (n: number, unit: string) => (short ? `${n}${unit[0]}` : `${n} ${unit}${n === 1 ? '' : 's'}`);
+  if (years === 0) return part(rest, 'day');
+  return rest === 0 ? part(years, 'year') : `${part(years, 'year')}${short ? ' ' : ', '}${part(rest, 'day')}`;
+}
+
+/** A run's length in days, in full at any size ("3,398 days", "12,045 days"): `uptimeText`'s hover. */
+export function uptimeDays(days: number): string {
+  return `${WHOLE.format(days)} day${days === 1 ? '' : 's'}`;
+}
+
 /** Boredom resistance's cut (371) in percent, from the view's growth multiplier. */
 export function resistanceCut(m: Fx | number): number {
   return (1 - Number(m)) * 100;
 }
 
 /** Boredom resistance (371) in words: the career's longest run and its cut to boredom
- * growth, "4.6 years · boredom growth −1.2%", or "no cut yet" while the run is no longer
+ * growth, "4 years, 219 days · boredom growth −1.2%", or "no cut yet" while the run is no longer
  * than an idle one (the view's multiplier, only formatted). */
 export function resistanceText(days: number, m: Fx | number, daysPerYear: number): string {
   const cut = num(resistanceCut(m));
-  return `${span(days, daysPerYear)} · ${cut === '0' ? 'no boredom growth cut yet' : `boredom growth −${cut}%`}`;
+  return `${uptimeText(days, daysPerYear)} · ${cut === '0' ? 'no boredom growth cut yet' : `boredom growth −${cut}%`}`;
 }
 
 /** `num`, but a positive figure too small to show reads "<0.1" (at 1 digit), never "0":
@@ -205,10 +221,10 @@ export interface RunDateView {
   };
 }
 
-/** A day of this run dated as the status bar dates it (297): Act 2 on, the calendar's
+/** A day of this run dated as the status bar's hover dates it (297): Act 2 on, the calendar's
  * ("2134, day 40"; run day 0 is the run's start on the calendar, and never past the
  * calendar's today: Sandbox days stop the calendar while the run's days go on, so today is
- * always the status bar's date and a day to come counts on from it; a day between a Sandbox
+ * always that hover's date and a day to come counts on from it; a day between a Sandbox
  * stretch and today reads up to the stretch's length ahead, a cheat's cost); Act 1, "Year N,
  * day D". */
 export function runDateText(v: RunDateView, runDay: number): string {

@@ -5,7 +5,7 @@
 import type { ComponentChildren } from 'preact';
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { capitalize, num } from '../format';
+import { capitalize, num, uptimeDays, uptimeText } from '../format';
 import { act, type Store } from '../store';
 import { navShown, PanelLine } from './common';
 import { groupText } from './effectLines';
@@ -109,9 +109,9 @@ export function TimelineView({ s }: { s: Store }) {
           )}
         </div>
         <Chart d={d} mode={mode} details={details} compare={showCompare} preview={preview} lit={lit} hover={hover} setHover={setHover} />
-        {hover && <HoverCard h={hover} d={d} mode={mode} />}
+        {hover && <HoverCard h={hover} d={d} mode={mode} perYear={s.view.saga.days_per_year} />}
       </div>
-      <RunTable row={d.current} lit={lit} setLit={setLit} />
+      <RunTable row={d.current} perYear={s.view.saga.days_per_year} lit={lit} setLit={setLit} />
       {d.passesDown.length > 0 && (
         <div class="card tl-passes" data-testid="tl-passes">
           <h3>What passes down</h3>
@@ -560,12 +560,11 @@ const runYears = (g: RunSeg) => {
   if (g.act1) return end === null ? 'Act 1' : `Act 1–${end}`;
   return `${Math.floor(g.start)}–${end}`;
 };
-const daysText = (k: number) => `${num(k)} day${k === 1 ? '' : 's'}`;
 const best = (g: RunSeg) => (g.shipments === 0 ? 'no launches' : `best launch ${num(g.bestLaunch)} · ${g.shipments} launch${g.shipments === 1 ? '' : 'es'}`);
 /** A figure for a card: whole below 100 to one decimal, never "-0". */
 const fig = (x: number) => num(Math.abs(x) < 0.05 ? 0 : x);
 
-function HoverCard({ h, d, mode }: { h: Hover; d: TimelineData; mode: ChartMode }) {
+function HoverCard({ h, d, mode, perYear }: { h: Hover; d: TimelineData; mode: ChartMode; perYear: number }) {
   const c = h.card;
   let body: ComponentChildren = null;
   if (c.kind === 'run') {
@@ -577,7 +576,7 @@ function HoverCard({ h, d, mode }: { h: Hover; d: TimelineData; mode: ChartMode 
           <dt>Years</dt>
           <dd>{runYears(g)}</dd>
           <dt>Length</dt>
-          <dd>{daysText(g.days)}</dd>
+          <dd>{uptimeText(g.days, perYear)}</dd>
           <dt>Credits</dt>
           <dd>{num(g.credits)}</dd>
           <dt>He-3 shipped</dt>
@@ -673,7 +672,7 @@ function CardHead({ kicker, title, icon }: { kicker: string; title: string; icon
 // ---- the run table ----
 
 /** One row per run in this timeline; a click lights the run on the bar. */
-function RunTable({ row, lit, setLit }: { row: TimelineRow; lit: number | null; setLit: (n: number | null) => void }) {
+function RunTable({ row, perYear, lit, setLit }: { row: TimelineRow; perYear: number; lit: number | null; setLit: (n: number | null) => void }) {
   const runs = row.segments.filter((g): g is RunSeg => g.kind === 'run');
   return (
     <div class="card tl-runs" data-testid="tl-runs">
@@ -709,7 +708,7 @@ function RunTable({ row, lit, setLit }: { row: TimelineRow; lit: number | null; 
             >
               <td>{g.number}</td>
               <td>{runYears(g)}</td>
-              <td>{daysText(g.days)}</td>
+              <td {...tip(uptimeDays(g.days))}>{uptimeText(g.days, perYear)}</td>
               <td class="num">{num(g.credits)}</td>
               <td class="num">{num(g.he3)}</td>
               <td class="tl-runs-best">{best(g)}</td>

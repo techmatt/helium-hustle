@@ -19,7 +19,7 @@ export interface SaveMeta {
   /** The rules revision and config it was written on. */
   revision: number;
   configHash: string;
-  /** Where its game stands, as the bottom bar reads ("Timeline 1 · 2125, day 354 · Run 5"). */
+  /** Where its game stands, the full date in it ("Timeline 1 · 2125, day 354 · Run 5"). */
   when: string;
   /** Its body's length in characters. */
   size: number;

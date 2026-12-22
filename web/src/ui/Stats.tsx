@@ -2,10 +2,11 @@
 // active modifiers. Shows what the view has.
 
 import type { View } from '../engine';
-import { mult, num, perDay, runDateText } from '../format';
+import { mult, num, perDay, runDateText, uptimeDays, uptimeText } from '../format';
 import type { Store } from '../store';
 import { Breakdown, PanelHeader, PanelLine, ResChip, Rows, Section, name, panelText } from './common';
 import { EffectGroups } from './effectLines';
+import { tip } from './helpText';
 
 /** Stats' Boredom section: this run's boredom by source (the view's, signed, totaling the
  * current boredom), then the per-day sources, last day and rolling average. */
@@ -110,7 +111,7 @@ export function Stats({ s }: { s: Store }) {
       <Section title="Career bests (Act 2 runs)" testid="stats-bests">
         <Rows
           rows={[
-            ['Longest run', `${num(c.best_run_days)} ${c.best_run_days === 1 ? 'day' : 'days'}`],
+            ['Longest run', <span {...tip(uptimeDays(c.best_run_days))}>{uptimeText(c.best_run_days, v.saga.days_per_year)}</span>],
             ['Best run credits', num(c.best_run_credits)],
             ['Best run shipments', c.best_run_shipments],
             ['Peak energy production', perDay(c.peak_power)],

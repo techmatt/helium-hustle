@@ -495,17 +495,18 @@ ul.plain {
   text-overflow: ellipsis;
   font-variant-numeric: tabular-nums;
 }
-/* The calendar, one line (249; no years until arrival since 258): "Timeline 1 · 2125, day
-   354 · Run 5" (before the reveal "Year 2, day 40 · Run 3"). A fixed width, as every slot: room
-   for "Timeline 12 · 2199, day 365 · Run 99 · retire now: back online 2199" (the retire
-   hover's text added), "Year 100, day 365 · Run 99" before the reveal. */
+/* The calendar, one line (249; no years until arrival since 258): "Timeline 1 · 2125 · Run 5
+   · Uptime: 9 years, 113 days" (445; before the reveal "Year 2 · Run 1 · Uptime: 1 year, 39
+   days"). A fixed width, as every slot: room for "Timeline 12 · 2199 · Run 12 · Uptime: 99
+   years, 364 days", or that line with the short uptime ("99y 364d") and the retire hover's
+   "retire now: back online 2199". */
 .status > .status-when {
-  width: 190px;
+  width: 315px;
   padding-right: 10px;
   border-right: 1px solid var(--line);
 }
 .status > .status-when.revealed {
-  width: 440px;
+  width: 555px;
 }
 .status-sep {
   color: var(--muted);
@@ -514,8 +515,19 @@ ul.plain {
 .status-day {
   font-weight: 600;
 }
-.status-run {
+.status-run,
+.status-uptime {
   color: var(--muted);
+}
+.uptime-short {
+  display: none;
+}
+/* The retire hover's text added: the short uptime makes its room. */
+.status-when:has(.calendar-retire) .uptime-full {
+  display: none;
+}
+.status-when:has(.calendar-retire) .uptime-short {
+  display: inline;
 }
 /* Sandbox on (256): a tag no one misses, its own slot. */
 .status > .status-sandbox {
@@ -548,23 +560,39 @@ ul.plain {
 /* Under 1600 px the toolbar didn't fit beside the bars (227: "Click through" past the
    window's edge at 1280, the boredom bar's label cut): with it on, the rates narrow. */
 @media (max-width: 1599px) {
+  .status > .status-when.revealed {
+    width: 510px;
+  }
+  /* "Super 5" for "Super timeline 5" (445). */
+  .status-timeline .super-word {
+    display: none;
+  }
   /* Room for "−12.5/day (short)". */
   .status:has(> .autoplay) .status-rate {
     width: 132px;
   }
-  /* With the toolbar, "Timeline 1 · 2125, day 354 · Run 12" whole (249: at 440 px
-     the bars' labels were cut at 1280); a longer line (the retire hover, a super timeline)
-     ends in an ellipsis. Without it (a player's bar) the 440 px stand, so the retire hover's
-     year shows (280: cut at 380). */
+  /* With the toolbar, the line whole with its full uptime (249: at 440 px the bars' labels
+     were cut at 1280). The retire hover's text has no room beside even the short uptime, so
+     it stands in its place while it shows (445). Without the toolbar both show, in 510 px. */
   .status:has(> .autoplay) > .status-when.revealed {
-    width: 380px;
+    width: 385px;
   }
-}
-/* No retire hover in a Sandbox run (it can't retire): the calendar's slot gives the tag its
-   room, so the bars keep theirs at 1280 (280: the boredom bar's label was cut). After the
-   rule above, which it overrides. */
-.status:has(> .status-sandbox) > .status-when.revealed {
-  width: 300px;
+  .status:has(> .autoplay) > .status-when:has(.calendar-retire) .status-uptime,
+  .status:has(> .autoplay) > .status-when:has(.calendar-retire) .uptime-sep {
+    display: none;
+  }
+  /* No retire hover in a Sandbox run (it can't retire): the calendar's slot gives the tag its
+     room with the short uptime, so the bars keep theirs at 1280 (280: the boredom bar's label
+     was cut). After the rules above, which it overrides. */
+  .status:has(> .status-sandbox) > .status-when.revealed {
+    width: 312px;
+  }
+  .status:has(> .status-sandbox) > .status-when.revealed .uptime-full {
+    display: none;
+  }
+  .status:has(> .status-sandbox) > .status-when.revealed .uptime-short {
+    display: inline;
+  }
 }
 /* Act 1's plain boredom number (no cap, 288), in the bar: a fixed slot,
    digits of one width, room for num()'s longest ("-9,999", "999.9K"), so the bar beside it

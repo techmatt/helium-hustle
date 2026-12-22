@@ -250,7 +250,7 @@ export function BoredomBar({ v, full = false }: { v: View; full?: boolean }) {
 }
 
 /** A two-column key/value table (Stats, Retirement). */
-export function Rows({ rows }: { rows: [ComponentChildren, string | number][] }) {
+export function Rows({ rows }: { rows: [ComponentChildren, ComponentChildren][] }) {
   return (
     <table class="grid-table kv">
       <tbody>

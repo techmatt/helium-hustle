@@ -66,7 +66,7 @@ into Act 2 (as the driver's `toAct2` does from an Act 1 checkpoint).
 Any uncaught page error fails the run. Run it against `vite preview` (CLAUDE.md).
 `panel()` closes the Developer section; `grant()` and the other cheats go through `window.hhDebug`
 and need no menu open.
-In Act 2, `#day` shows the calendar date ("2134, day 40"; also
+In Act 2, `#day` shows the calendar year ("2134"; the full date is in the line's hover; also
 `[data-testid="calendar-year"]`). A run that ends during a jump retires into a gap of
 calendar years the screen never shows. A jump stops at a big beat's moment (any scene trigger's:
 its year, a fall, a scout wave, the career's first scout kill, ATLAS met; 234,

@@ -1037,7 +1037,7 @@ function pointsOfState(): Points {
   return { run: p, timeline: first ? p : null };
 }
 
-/** Where a game stands, as a save's row reads: the bottom bar's line. */
+/** Where a game stands, as a save's row reads: timeline, full date and run. */
 function whenText(v: View): string {
   const t = v.saga.timeline;
   if (!v.saga.revealed || !t) return `${dateText(v.day, v.days_per_year)} · Run ${v.run}`;

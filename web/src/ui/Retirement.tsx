@@ -4,12 +4,13 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Fx, View } from '../engine';
-import { capitalize, mult, num, perDay, resistanceText, runDateText, signed } from '../format';
+import { capitalize, mult, num, perDay, resistanceText, runDateText, signed, uptimeDays, uptimeText } from '../format';
 import { runKey } from '../freshKeys';
 import { act, type Store } from '../store';
 import { PanelHeader, PanelLine, Rows, Section, navShown, panelText } from './common';
 import { andList, trackNames } from './earthTechData';
 import { Chip } from './icons';
+import { tip } from './helpText';
 import { retireHoverProps, setRetireHover, useRetireHoverCleared } from './retireHover';
 
 function changeText(now: Fx, next: Fx, fmt: (x: Fx) => string): string {
@@ -19,14 +20,23 @@ function changeText(now: Fx, next: Fx, fmt: (x: Fx) => string): string {
 export function NextRunRows({ v }: { v: View }) {
   const c = v.career;
   const n = v.next_run;
-  const rows: [ComponentChildren, string][] = [
+  const longest = (x: { best_run_days: number; boredom_resistance: Fx }) => (
+    <span {...tip(uptimeDays(x.best_run_days))}>{resistanceText(x.best_run_days, x.boredom_resistance, v.saga.days_per_year)}</span>
+  );
+  const rows: [ComponentChildren, ComponentChildren][] = [
     ['Starting credits', changeText(c.starting_credits, n.starting_credits, (x) => num(x))],
     // 371: boredom resistance, from the career's longest run (kept through falls).
     [
       'Longest run',
-      c.best_run_days === n.best_run_days
-        ? resistanceText(n.best_run_days, n.boredom_resistance, v.saga.days_per_year)
-        : `${resistanceText(c.best_run_days, c.boredom_resistance, v.saga.days_per_year)} → ${resistanceText(n.best_run_days, n.boredom_resistance, v.saga.days_per_year)}`,
+      c.best_run_days === n.best_run_days ? (
+        longest(n)
+      ) : (
+        // Two lines: both on one ran past the panel at 1280 (445).
+        <>
+          {longest(c)}
+          <br />→ {longest(n)}
+        </>
+      ),
     ],
   ];
   if (Number(n.buy_power_mult) !== 1) rows.push(['Buy Power scaling', changeText(c.buy_power_mult, n.buy_power_mult, mult)]);
@@ -100,8 +110,9 @@ export function Retirement({ s }: { s: Store }) {
             ['Buildings built', v.run_stats.buildings_built],
             ['Peak energy production', perDay(v.run_stats.peak_energy)],
             ['Research completed', v.run_stats.research_completed],
-            // The day being run counts, as the header's date and the run-length achievements do.
-            ['Run length', `${num(v.day + 1)} ${v.day + 1 === 1 ? 'day' : 'days'}`],
+            // 445: the bottom bar's number, a program's `run day` (the days finished: the day
+            // being run is not in it).
+            ['Uptime', <span {...tip(uptimeDays(v.day))}>{uptimeText(v.day, v.days_per_year)}</span>],
           ]}
         />
       </Section>

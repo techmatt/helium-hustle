@@ -20,7 +20,7 @@ the bottom bar no longer shows years until arrival.
 - **Retire preview:** hovering (or focusing) any Retire button in the game, the view's or the
   Retirement panel's, draws a ghost hatched gap from now to the year it comes back online and
   switches the header to the figures after retiring ("2134 → 2139 · … · back online 2139").
-  The bottom bar's calendar adds "retire now: back online <year>" meanwhile, so
+  The bottom bar's calendar shows "retire now: back online <year>" meanwhile, so
   the preview shows with the view closed too (243's default). Closing the view or the panel
   under the pointer (Esc) clears it (252).
 - **The run bar,** full width, from 2100 to the arrival: runs solid (the current one in the
@@ -41,7 +41,7 @@ the bottom bar no longer shows years until arrival.
 - **Compare,** off by default and shown once a timeline has ended: overlays the best past
   timeline's bar (under the current one) and its chart curve, dashed. Best: the most credits
   earned, the credit record's measure (243's default).
-- **Run table:** run, years, length, credits, He-3 shipped, bests (best launch, launches),
+- **Run table:** run, years, length (years and days, 445), credits, He-3 shipped, bests (best launch, launches),
   why it ended. Clicking a row lights that run's years down the bar and chart.
 - **What passes down:** the timeline records in full sentences, each naming its source
   timeline and wave bonus (324), e.g. "Your credits record is Timeline 3's 800K credits,

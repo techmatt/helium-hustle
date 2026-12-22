@@ -20,8 +20,8 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** A value quoted for an evaluated expression. */
 export const q = (s) => JSON.stringify(s);
 /** "Loading…" until the engine has rendered once. */
-// The status bar's date: "Year N, day D" in Act 1, the calendar's "2134, day 40" from Act 2 (234).
-export const READY = `/^(Year \\d|\\d{4}, day \\d)/.test(document.getElementById('day')?.textContent ?? '') && !!document.querySelector('.nav-tile')`;
+// The status bar's year: "Year N" in Act 1, the calendar's "2134" from Act 2 (234; 445: no day).
+export const READY = `/^(Year \\d|\\d{4}$)/.test(document.getElementById('day')?.textContent ?? '') && !!document.querySelector('.nav-tile')`;
 /** Nav tiles that open a takeover (`[data-takeover]`), not a `data-panel`: Programs (071),
  * Earth Tech (224), Space (225), the Timeline (243) and the Cortex (290). driver's
  * panel(id) opens either kind. The Variables and Library panels live only in the
@@ -464,7 +464,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await onLoad();
     await sleep(500);
     await clearModals({ on });
-    // Act 1's status bar reads "Year N, day D"; Act 2's the calendar's "2120, day 3".
+    // Act 1's status bar reads "Year N"; Act 2's the calendar's "2120".
     for (let i = 0; i < 4 && /^Year \d/.test((await text('#day')) ?? ''); i++) {
       await cheat({ kind: 'complete_quest' });
       await clearModals({ on });

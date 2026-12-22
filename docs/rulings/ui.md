@@ -62,12 +62,20 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   Unity, Commands' Programs hint, Achievements' rules).
 - **Dates are years and days (Matt, 2026-11-27; 129).** Every player-facing date shows as
   years + days, 365-day years ("Year 4, day 112"); state stores days. *Default (129):* both
-  are 1-based: day count `d` is Year ⌊d/365⌋ + 1, day d mod 365 + 1. **In Act 2 the status
-  bar shows the calendar year (Matt, Dec 3; 234):** "2134, day 40", the calendar's year and
-  day. **The calendar is one bottom-bar line (Matt, Dec 4; 249):** "Timeline 1 · 2125, day
-  354 · Run 5" (no left-column strip; years until arrival left the bar for the Timeline view, Matt,
-  Dec 5, 258; the Space screen's countdown overlay keeps them, 355);
-  *default:* before the reveal, date and run only.
+  are 1-based: day count `d` is Year ⌊d/365⌋ + 1, day d mod 365 + 1. **In Act 2 dates
+  are the calendar's (Matt, Dec 3; 234):** "2134, day 40", its year and day. **The calendar is one bottom-bar line (Matt, Dec 4; 249; the uptime in, the day of the year
+  out, Matt, Dec 21; 445):** "Timeline 4 · 2124 · Run 2 · Uptime: 9 years, 113 days", its hover
+  the full date and the uptime in days (no left-column strip; years until arrival left the bar for
+  the Timeline view, Matt, Dec 5, 258; the Space screen's countdown overlay keeps them, 355).
+  *Defaults:* before the reveal "Year 2 · Run 1 · Uptime: 1 year, 39 days"; under 1600 px the
+  uptime is short ("9y 113d") in a Sandbox run, gives its place to "retire now: back online" with
+  the autoplayer's toolbar on, and a super timeline reads "Super 5".
+- **A run's length is its uptime (Matt, Dec 21; 445):** years and days in one format
+  (`uptimeText`), days only in a first year, the days in its hover; the count is the one a
+  program's `run day` reads (the days finished, so a run's first day is 0). On the bar, the
+  Retirement view (Uptime, Longest run), the retirement summary, Stats and the Timeline view's
+  runs. Calendar dates and program readings keep theirs; *defaults:* so do "Hands off" and the
+  achievements' progress (days), and Stats' "Years played" (a career's total).
 - **Program slots are letters (2026-11-27; 129).** Slots are A to E everywhere: tabs, hovers,
   loadouts and program text (`load "X" into B`, 360; the parser still takes `into program B`
   and the old number); a slot with no processor shows only its letter. Every card lists resources in the

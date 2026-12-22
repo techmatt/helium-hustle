@@ -2,7 +2,7 @@
 //   node scripts/unit.mjs   (npm run unit)
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { boredomText, calendarDateText, compact, dateText, decimalOf, delta, fadeYears, fillRate, held, num, perDay, signed, slotLetter, small, span, tabText, thisTabText } from '../src/format.ts';
+import { boredomText, calendarDateText, compact, dateText, decimalOf, delta, fadeYears, fillRate, held, num, perDay, signed, slotLetter, small, span, tabText, thisTabText, resistanceText, uptimeDays, uptimeText } from '../src/format.ts';
 import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
 import { fillParts, fillText, rowById } from '../src/panelText.ts';
@@ -163,6 +163,12 @@ assert.deepEqual([0, 'this'].map(tabText), ['A', 'this']);
 }
 // A calendar stretch: days under a year, never "0.0 years" or "1 years" (227).
 assert.deepEqual([0, 1, 17, 364, 365, 730, 1825, -3].map((d) => span(d, 365)), ['0 days', '1 day', '17 days', '364 days', '1.0 years', '2.0 years', '5.0 years', '0 days']);
+// A run's length (445): years and days, days only in a first year, no "0 days" after whole years.
+assert.deepEqual([0, 1, 113, 364, 365, 366, 730, 9 * 365 + 113].map((d) => uptimeText(d, 365)), ['0 days', '1 day', '113 days', '364 days', '1 year', '1 year, 1 day', '2 years', '9 years, 113 days']);
+assert.deepEqual([0, 113, 365, 9 * 365 + 113].map((d) => uptimeText(d, 365, true)), ['0d', '113d', '1y', '9y 113d']);
+assert.equal(uptimeText(25, 10), '2 years, 5 days', "the game's own year length");
+assert.deepEqual([1, 3398, 12045].map(uptimeDays), ['1 day', '3,398 days', '12,045 days']);
+assert.equal(resistanceText(4417, '0.97', 365), '12 years, 37 days · boredom growth −3%');
 // The retirement summary's deltas round to the row's precision first: boredom growth moving
 // by 0.001 (×0.98 to ×0.979) shows no delta; credits round to whole numbers.
 assert.equal(delta('0.979', '0.98', 2), null);

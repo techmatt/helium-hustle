@@ -2,7 +2,7 @@
 // retirement summary over everything when a run ends.
 
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import { boredomRate, calendarDateText, capitalize, dateText, delta, held, mult, num, perDay, resistanceCut, resistanceText, runDateText, signed, yearOf } from '../format';
+import { boredomRate, calendarDateText, capitalize, dateText, delta, held, mult, num, perDay, resistanceCut, resistanceText, runDateText, signed, uptimeDays, uptimeText, yearOf } from '../format';
 import {
   arrivalBattleDone,
   clickingThrough,
@@ -42,7 +42,7 @@ import { Stats } from './Stats';
 import { Projects } from './Projects';
 import { Right } from './Right';
 import { Achievements, Story } from './Story';
-import { CalendarHead, CalendarRetire, calendarShown, Dyson, EndSummaryBody, Vault } from './Saga';
+import { CALENDAR_TIP, CalendarHead, CalendarRetire, calendarShown, Dyson, EndSummaryBody, Vault } from './Saga';
 import { TakeoverView } from './Takeover';
 import { Scene } from './Scene';
 import { cortexTakeover } from './Cortex';
@@ -306,16 +306,22 @@ function StatusBar({ s }: { s: Store }) {
   // A forced retirement's summary up: the backdrop is its last day, just under the cap, but
   // boredom reached it (the bar full, "at the cap").
   const forcedUp = !!s.summary?.forced && v.boredom.cap !== null;
-  // "2125, day 354" as [whole, year, ", day 354"].
   const shown = calendarShown(v);
   const day = shownCalendarDay(s);
-  const date = day !== null ? /^(\d+)(.*)$/.exec(calendarDateText(day, v.saga.start_year, v.saga.days_per_year)) : null;
+  // The bar has the year alone; the full date is in the hover (445).
+  const date = day !== null ? calendarDateText(day, v.saga.start_year, v.saga.days_per_year) : dateText(v.day, v.days_per_year);
+  const year = date.split(',')[0];
   return (
     <footer class="status">
-      {/* One line (249): "Timeline 1 · 2125, day 354 · Run 5" (258: no years until arrival); the
-          timeline from Act 2 on (Saga.tsx), the date and run always, the retire preview while
-          a Retire button is hovered. */}
-      <span class={`status-when${shown ? ' revealed' : ''}`}>
+      {/* One line (249): "Timeline 4 · 2124 · Run 2 · Uptime: 9 years, 113 days" (445: the day
+          of the year in the hover, with the uptime in days, the number `run day` reads); the
+          timeline from Act 2 on (Saga.tsx), the year, run and uptime always, the retire
+          preview while a Retire button is hovered. */}
+      <span
+        class={`status-when${shown ? ' revealed' : ''}`}
+        data-testid="status-when"
+        {...tip([date, `Uptime: ${uptimeDays(v.day)}`, shown && CALENDAR_TIP].filter(Boolean).join('\n'))}
+      >
         {shown && (
           <>
             <CalendarHead v={v} />
@@ -324,18 +330,17 @@ function StatusBar({ s }: { s: Store }) {
         )}
         <span id="day" class="status-day" data-day={v.day}>
           {/* Act 2 on: the calendar year (Matt, Dec 3; 234). The year alone is `calendar-year`. */}
-          {date ? (
-            <>
-              <span data-testid="calendar-year">{date[1]}</span>
-              {date[2]}
-            </>
-          ) : (
-            dateText(v.day, v.days_per_year)
-          )}
+          {day !== null ? <span data-testid="calendar-year">{year}</span> : year}
         </span>
         <span class="status-sep"> · </span>
         <span id="run" class="status-run">
           Run {v.run}
+        </span>
+        <span class="status-sep uptime-sep"> · </span>
+        {/* Both forms; the stylesheet shows the short one where the slot has no room. */}
+        <span class="status-uptime" data-testid="uptime">
+          Uptime: <span class="uptime-full">{uptimeText(v.day, v.days_per_year)}</span>
+          <span class="uptime-short">{uptimeText(v.day, v.days_per_year, true)}</span>
         </span>
         <CalendarRetire v={v} />
       </span>
@@ -577,7 +582,7 @@ function Summary({ s }: { s: Store }) {
     <div class="modal-back">
       <div class="modal" role="dialog" aria-label="Run summary" data-testid="summary">
         <h2>
-          {/* The date the status bar behind shows (the ended run's last day): `days` counts the
+          {/* The date in the hover of the status bar behind (the ended run's last day): `days` counts the
               days played, one past a retirement inside a day's tick (boredom cap, `retire`). */}
           Run {r.run} ended on {s.backdrop ? runDateText(s.backdrop, s.backdrop.day) : dateText(Math.max(0, r.days - 1), v.days_per_year)}
         </h2>
@@ -636,8 +641,11 @@ function Summary({ s }: { s: Store }) {
               </tr>
               <tr>
                 <td>Longest run</td>
-                <td class="num">
-                  {resistanceText(v.career.best_run_days, v.career.boredom_resistance, v.saga.days_per_year)}
+                {/* May wrap: years, days, the cut and its change are wider than the box (445). */}
+                <td class="num" style={{ whiteSpace: 'normal' }}>
+                  <span {...tip(uptimeDays(v.career.best_run_days))}>
+                    {resistanceText(v.career.best_run_days, v.career.boredom_resistance, v.saga.days_per_year)}
+                  </span>
                   <Delta
                     now={String(resistanceCut(v.career.boredom_resistance))}
                     was={base ? String(resistanceCut(base.boredom_resistance)) : undefined}

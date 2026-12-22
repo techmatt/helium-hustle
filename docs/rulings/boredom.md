@@ -109,7 +109,7 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   from the boredom phases in closed form) rising to 25% (Matt, Dec 15, 372; was 20%) for a
   run lasting the whole timeline to the arrival, clamped between; sized for the long arc
   through Act 5, so it doing little in Act 2 is intended; it cuts all daily growth, base and commands', and stacks
-  with the Theorems. Shown on the Retirement view ("Longest run: N years · boredom growth
+  with the Theorems. Shown on the Retirement view ("Longest run: N years, M days · boredom growth
   −X%") and in Stats' Active modifiers. *For now (Matt):* the first mothership fall may land
   at timeline 5-6; `swarm_scale` stays (he adjusts it later).
 - **Only Fund moves ideology (Matt, 2026-12-04; 242, replacing 129's axis nudges).** Using an

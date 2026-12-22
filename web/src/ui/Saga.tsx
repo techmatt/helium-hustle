@@ -27,7 +27,8 @@ function Draft() {
 
 // ---- The bottom bar's calendar (249) ------------------------------------------------
 
-const CALENDAR_TIP = 'The calendar: a day is a day; a retirement costs years';
+/** In the hover of the bar's whole line (445), under the date and the uptime. */
+export const CALENDAR_TIP = 'The calendar: a day is a day; a retirement costs years';
 
 /** Whether the bottom bar's calendar shows (216: from Act 2's start in timeline 1 and from
  * the first day of every later one). */
@@ -36,26 +37,26 @@ export function calendarShown(v: View): boolean {
 }
 
 /** The bottom bar's "Timeline N", before the date (249: the calendar strip folded into the
- * bar, "Timeline 1 · 2125, day 354 · Run 5"; 258 dropped the years until arrival). */
+ * bar, "Timeline 1 · 2125 · Run 5 · Uptime: 113 days"; 258 dropped the years until arrival). */
 export function CalendarHead({ v }: { v: View }) {
   const t = v.saga.timeline;
   if (!calendarShown(v) || !t) return null;
   return (
-    <span class="status-timeline" data-testid="calendar-strip" {...tip(CALENDAR_TIP)}>
-      {t.super_timeline ? 'Super timeline' : 'Timeline'} <b data-testid="calendar-timeline">{t.number}</b>
+    <span class="status-timeline" data-testid="calendar-strip">
+      {t.super_timeline ? <>Super<span class="super-word"> timeline</span></> : 'Timeline'} <b data-testid="calendar-timeline">{t.number}</b>
     </span>
   );
 }
 
 /** While a Retire button is hovered (243), the bottom bar's "retire now: back online 2130",
- * after the run; nothing otherwise (258, parked P1: the years until arrival left the bar,
+ * after the uptime; nothing otherwise (258, parked P1: the years until arrival left the bar,
  * they stay on the Timeline view and the Space screen). */
 export function CalendarRetire({ v }: { v: View }) {
   const g = v.saga;
   const retiring = useRetireHover();
   if (!calendarShown(v) || !retiring || g.back_online_year === null) return null;
   return (
-    <span class="status-arrival" {...tip(CALENDAR_TIP)}>
+    <span class="status-arrival">
       <span class="status-sep"> · </span>
       <span class="calendar-retire" data-testid="calendar-retire">
         retire now: back online {g.back_online_year}
