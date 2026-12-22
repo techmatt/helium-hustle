@@ -162,6 +162,11 @@ pub fn rank_gate(r: &Rules, g: &GameState, axis: &str, open_rank: i64) -> RankGa
     }
 }
 
+/// A rank as every panel writes it: a minus sign (U+2212), not a hyphen.
+fn signed(rank: i64) -> String {
+    rank.to_string().replace('-', "\u{2212}")
+}
+
 impl RankGate {
     /// Opened, and the run's rank is under the funding rank.
     pub fn under(&self) -> bool {
@@ -173,7 +178,8 @@ impl RankGate {
     /// last clause only while under it). Not opened, after the surface's own words for what
     /// opens it: "Funding it then needs Humanist rank 2."
     pub fn sentence(&self) -> String {
-        let RankGate { who, open_rank, fund_rank, rank, .. } = self;
+        let RankGate { who, open_rank, fund_rank, .. } = self;
+        let rank = signed(self.rank);
         if !self.opened {
             format!("Funding it then needs {who} rank {fund_rank}.")
         } else if self.under() {
@@ -187,7 +193,8 @@ impl RankGate {
 
     /// The `X` of a program line's "Locked: requires X".
     pub fn requires(&self) -> String {
-        let RankGate { who, open_rank, fund_rank, rank, .. } = self;
+        let RankGate { who, open_rank, fund_rank, .. } = self;
+        let rank = signed(self.rank);
         if self.opened {
             format!("{who} rank {fund_rank}; yours is {rank} (opened at rank {open_rank} this timeline)")
         } else {

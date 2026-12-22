@@ -49,7 +49,7 @@ export function resultText(v: View, e: Entry, r: ResultView): string {
   if (runs) return `success: ${runs}`;
   if (r.outcome === 'skipped') return `success: waiting (${skipReason(e)})`;
   if (r.outcome === 'done') {
-    if ((e.op === 'build' || e.op === 'buy_land') && e.up_to != null) return `success: already at ${e.up_to}`;
+    if ((e.op === 'build' || e.op === 'buy_land') && e.up_to != null) return `success: already at ${e.var ?? e.up_to}`;
     return 'success: nothing to do';
   }
   return 'success';

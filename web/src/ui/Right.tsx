@@ -178,7 +178,7 @@ function Programs({
         </p>
       )}
       {/* 348 (Matt): no Add row here; Build is on Commands, the rest in the Programs view. */}
-      <ProgramLines s={s} program={program} />
+      <ProgramLines key={program} s={s} program={program} />
     </div>
   );
 }

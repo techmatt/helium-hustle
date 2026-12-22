@@ -1816,8 +1816,10 @@ async function pass(seed, width, theme, others = []) {
       await sleep(700);
       // The ended run's last day stays behind the summary until Continue (104).
       if ((await day()) !== d || !(await exists('[data-testid="summary"]'))) note('input', `forced retirement: day ${d} -> ${await day()} under the summary`);
-      // Its "ended on" date is the one the status bar shows behind it (134: a day later).
-      const dates = await evaluate(`[(document.querySelector('[data-testid="summary"] h2')?.textContent ?? '').replace(/^.*ended on /, ''), document.getElementById('day')?.textContent ?? '']`);
+      // Its "ended on" date is the one the status bar shows behind it (134: a day later); from
+      // the reveal the bar shows the year alone (445), its hover the day.
+      const dates = await evaluate(`[(document.querySelector('[data-testid="summary"] h2')?.textContent ?? '').replace(/^.*ended on /, ''), document.getElementById('day')?.textContent ?? '', (document.querySelector('[data-testid="status-when"]')?.dataset.tip ?? '').split('\\n')[0]]`);
+      if (/^\d+$/.test(dates[1])) dates[1] = dates[2];
       // Only the same form is compared: 252 found the summary dating Act 2 by the run ("Year 1,
       // day 180") and the status bar by the calendar; 297 put Act 2's dates on the calendar
       // everywhere, so the guard now only skips a mixed pair should one come back.
@@ -1959,6 +1961,8 @@ async function pass(seed, width, theme, others = []) {
         const line = await evaluate(`document.querySelector('[data-testid="events-activity"] li[data-kind="speculator_burst"]').textContent`);
         // After its date; the chip's SVG title repeats the good's name in the text, unseen.
         if (!/^Year \d+, day \d+: Speculator burst: [\d.,KM]+ speculators target .+, [\d.,KM]+ more spill onto the other markets$/.test(line.trim())) note('text', `${when}: the burst line reads "${line}"`);
+        // Paused, so the card and Markets are read on one day (446).
+        await speed(0);
         await panel('adversaries');
         await capture(`scenario-${when}-burst`);
         const card = await evaluate(`(() => {

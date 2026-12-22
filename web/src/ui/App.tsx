@@ -13,6 +13,7 @@ import {
   noteOpened,
   setAfterStory,
   setNotice,
+  keepBreakNotice,
   playerSetSpeed,
   playerTogglePause,
   shownCalendarDay,
@@ -107,6 +108,28 @@ export function App() {
       }
     };
     window.addEventListener('keydown', onKey);
+    // 446: a checkbox clicked with the pointer (or by its label) gives the focus back, so the
+    // next Space pauses the game instead of flipping it (Planner mode) and the speed keys work;
+    // a list picked from with the pointer likewise, whose options the keys would type (Settings'
+    // "1x", "3x"). One reached with Tab keeps it. Capture: a card's own box stops its click.
+    const onBox = (e: MouseEvent) => {
+      if (e.detail === 0 || !(e.target as Element | null)?.closest?.('label, input[type="checkbox"]')) return;
+      window.setTimeout(() => {
+        const a = document.activeElement;
+        if (a instanceof HTMLInputElement && a.type === 'checkbox') a.blur();
+      });
+    };
+    let pointed: EventTarget | null = null;
+    const onPoint = (e: Event) => {
+      pointed = e.type === 'pointerdown' ? e.target : null;
+    };
+    const onPick = (e: Event) => {
+      if (e.target instanceof HTMLSelectElement && e.target === pointed) e.target.blur();
+    };
+    window.addEventListener('click', onBox, true);
+    window.addEventListener('pointerdown', onPoint, true);
+    window.addEventListener('keydown', onPoint, true);
+    window.addEventListener('change', onPick);
     // The second click of a double-click on a modal's last button lands on whatever was
     // under it once the modal is gone: no click outside a modal counts for a moment after
     // one moves (`justMoved`), whatever is there (122: Options' "Start a new career…", the Saves tab's since 396,
@@ -128,6 +151,10 @@ export function App() {
     window.addEventListener('mousedown', onDown, true);
     return () => {
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('click', onBox, true);
+      window.removeEventListener('pointerdown', onPoint, true);
+      window.removeEventListener('keydown', onPoint, true);
+      window.removeEventListener('change', onPick);
       window.removeEventListener('click', onClick, true);
       window.removeEventListener('mousedown', onDown, true);
     };
@@ -170,6 +197,10 @@ export function App() {
     if (!b || b.id === breakOpened.current || spaceBattle) return;
     breakOpened.current = b.id;
     b.opened = true;
+    // 446: a number half typed in a line of the program shown is that line's, as when the player
+    // clicks another tab: committed before the tab moves.
+    const typing = document.activeElement;
+    if (b.program !== program && typing instanceof HTMLInputElement && typing.closest('.lines')) keepBreakNotice(() => typing.blur());
     pickProgram(b.program);
     setTakeoverId(programs.id);
   }, [live.programBreak, spaceBattle]);
@@ -353,7 +384,8 @@ function StatusBar({ s }: { s: Store }) {
       <span class="status-label">Boredom</span>
       <BoredomBar v={v} full={forcedUp} />
       <span class="status-rate">
-        {/* The day that retires the run has no rate to show: say what comes. */}
+        {/* The day that retires the run (boredom's cap, or a `retire` line) has no rate to
+            show: say what comes. */}
         {/* In Act 1 (no cap, 288) the only retirement is the Telescope's, which the act
             scene tells. */}
         {/* Under a forced retirement's summary the bar is full: "at the cap" (292). */}
@@ -363,7 +395,7 @@ function StatusBar({ s }: { s: Store }) {
           v.boredom.cap === null ? (
             '—'
           ) : (
-            <span class="neg">{Number(v.boredom.amount) >= Number(v.boredom.cap) ? 'at the cap' : 'cap tomorrow'}</span>
+            <span class="neg">{Number(v.boredom.amount) >= Number(v.boredom.cap) ? 'at the cap' : 'retires tomorrow'}</span>
           )
         ) : (
           boredomRate(bored?.per_day ?? '0')

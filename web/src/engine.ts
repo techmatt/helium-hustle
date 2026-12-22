@@ -512,6 +512,8 @@ export interface LinesRun {
   /** Per program, per line: the days an `if` line was true, as bits (bit 0: the span's
    * last day, bit k: k days before it; the span's last 32 days only). */
   if_true: number[][];
+  /** (446) Per program: the days of the span its lines now have stood, in this run. */
+  stood: number[];
 }
 
 /** A text line's status from the engine's parse of the text editor's draft. */
@@ -1736,7 +1738,8 @@ export interface Advanced {
   /** It stopped at a big beat's moment (any scene trigger's, hh-core `timeline::beats_met`, 234). */
   beat?: boolean;
   ran: number;
-  /** (359) A `set speed` line ran on the last tick (0: `pause`): the chunk stopped there. */
+  /** (359) A `set speed` line ran on the last tick (0: `pause`): the chunk stopped there (446:
+   * said on a tick that stopped it for another reason too). */
   speed?: number;
   /** (416) A watched `load` line failed on the last tick, and why: the chunk stopped there. */
   load_failed?: { program: number; line: number; why: string | null };
@@ -1745,6 +1748,9 @@ export interface Advanced {
   load_held?: { program: number; line: number; tab: number; why: string };
   /** (416) A `break` line a pointer passed on the last tick (watched): the chunk stopped there. */
   break_at?: [number, number];
+  /** (446) The programs loaded over that day after one of those lines ran: its number names
+   * another line now. */
+  replaced?: number[];
   record?: RecordLine[];
 }
 

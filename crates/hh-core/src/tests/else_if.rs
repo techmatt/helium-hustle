@@ -350,3 +350,74 @@ fn an_edit_keeps_a_waiting_else_if_and_a_restart_drops_it() {
     r.apply(&mut g, &Action::RestartProgram { program: 0 }).unwrap();
     assert_eq!(g.run.programs[0].else_if, None);
 }
+
+/// (446) The waiting `else if`'s condition typed over in Text (a new line, no origin): the one
+/// in its place is still checked; an `else if` of another chain, now under the pointer, is not.
+#[test]
+fn a_waiting_else_if_typed_over_is_still_checked() {
+    let r = rules();
+    let mut g = logic_open(&r);
+    put(&r, &mut g, chain()).unwrap();
+    set(&mut g, "credits", "60");
+    r.advance(&mut g, 1);
+    let mut entries = chain();
+    entries[2] = else_if(credits(Cmp::Gt, "55"));
+    let from = vec![Some(0), Some(1), None, Some(3), Some(4), Some(5), Some(6)];
+    r.apply(&mut g, &Action::EditProgram { program: 0, entries, from }).unwrap();
+    assert_eq!((entry(&g), g.run.programs[0].else_if), (2, Some(2)));
+    r.advance(&mut g, 1);
+    assert_eq!(outcomes(&g)[2], Some(O::True));
+    // Typed over in Text in two goes, the line (and so its body) not reading between them.
+    put(&r, &mut g, chain()).unwrap();
+    r.advance(&mut g, 1);
+    let text = to_text(&chain());
+    let line = to_text(&chain()[2..3]);
+    for typed in ["else if credits >", "else if credits > 55"] {
+        let entries = parse(&r, &g, &text.replacen(line.trim(), typed, 1)).entries;
+        assert_eq!(matches!(entries[2].op, Op::Unparsed { .. }), typed.ends_with('>'));
+        let from = (0u32..).zip(&entries).map(|(i, e)| (g.run.programs[0].entries[i as usize] == *e).then_some(i));
+        let from = from.collect();
+        r.apply(&mut g, &Action::EditProgram { program: 0, entries, from }).unwrap();
+        assert_eq!((entry(&g), g.run.programs[0].else_if), (2, Some(2)));
+    }
+    // Made an `else`, its body runs: every branch above it was false.
+    let entries = parse(&r, &g, "if credits > 100\n  idle\nelse\n  buy ice\nidle").entries;
+    let from = vec![Some(0), Some(1), None, None, Some(6)];
+    r.apply(&mut g, &Action::EditProgram { program: 0, entries, from }).unwrap();
+    assert_eq!((entry(&g), g.run.programs[0].else_if), (2, Some(2)));
+    r.advance(&mut g, 1);
+    assert!(outcomes(&g)[3].is_some() && outcomes(&g)[4].is_none(), "{:?}", outcomes(&g));
+    // The waiting line's chain deleted, another's `else` in its place: its own `if` ran, so its
+    // body doesn't.
+    let two = parse(
+        &r,
+        &g,
+        "if credits > 1\n  idle\nif credits > 100\n  idle\nelse if credits > 90\n  idle\nelse\n  buy ice\nidle",
+    )
+    .entries;
+    put(&r, &mut g, two.clone()).unwrap();
+    r.advance(&mut g, 3);
+    assert_eq!((entry(&g), g.run.programs[0].else_if), (4, Some(4)));
+    let entries = [&two[..2], &two[6..]].concat();
+    let from = vec![Some(0), Some(1), Some(6), Some(7), Some(8)];
+    r.apply(&mut g, &Action::EditProgram { program: 0, entries, from }).unwrap();
+    assert_eq!((entry(&g), g.run.programs[0].else_if), (2, None));
+    // A waiting inner `else if` deleted with its body: the outer chain's is not its heir.
+    let inner = vec![
+        when(credits(Cmp::Gt, "1")),
+        when(credits(Cmp::Gt, "100")).indent(),
+        idle().indent().indent(),
+        else_if(credits(Cmp::Gt, "90")).indent(),
+        idle().indent().indent(),
+        else_if(credits(Cmp::Gt, "2")),
+        idle().indent(),
+        idle(),
+    ];
+    put(&r, &mut g, inner.clone()).unwrap();
+    r.advance(&mut g, 2);
+    assert_eq!((entry(&g), g.run.programs[0].else_if), (3, Some(3)));
+    let entries = [&inner[..3], &inner[5..]].concat();
+    let from = vec![Some(0), Some(1), Some(2), Some(5), Some(6), Some(7)];
+    r.apply(&mut g, &Action::EditProgram { program: 0, entries, from }).unwrap();
+    assert_eq!((entry(&g), g.run.programs[0].else_if), (3, None));
+}

@@ -14,7 +14,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { engine, type CodeToken, type Entry, type ParsedText, type ProgramView, type View } from '../engine';
 import { slotLetter, thisTabText } from '../format';
-import { act, breakLine, keepBreakNotice, onPlayerSpeed, parseProgramText, setNotice, store, type Store } from '../store';
+import { act, breakLine, gameEpoch, keepBreakNotice, onPlayerSpeed, parseProgramText, setNotice, store, type Store } from '../store';
 import { BREAK_TITLE, DOT_TITLE, ELSE_TITLE, GutterMark, entryStatus, flaggedStatus, noteStatus, type LineStatus } from './Gutter';
 import { InstructionPanel } from './Instructions';
 import { indentText, insertLine, matchOrigins } from './programEdit';
@@ -34,8 +34,9 @@ const REPARSE_MS = 1000;
 const AUTO_APPLY_MS = 300;
 
 /** Drafts a leave couldn't save (the engine or the clock refused: too many lines, the run
- * just ended), by program: the next open starts from it, so leaving never loses the text. */
-const unsaved = new Map<number, string>();
+ * just ended), by program: the next open starts from it, so leaving never loses the text. Each
+ * with its game (446: `gameEpoch`): a new career's programs never open on the old one's text. */
+const unsaved = new Map<number, { text: string; epoch: number }>();
 
 /** (399) The open Text draft, for the Library beside it (Library.tsx). The Library's Save
  * (new and a row's, 402: and Ctrl+S) save the lines on screen, so an edited draft is applied first (`flush`:
@@ -184,7 +185,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   const [draft, setDraft] = useState(() => {
     const kept = unsaved.get(program);
     unsaved.delete(program);
-    return kept ?? base.text;
+    return kept?.epoch === gameEpoch ? kept.text : base.text;
   });
   const [parsed, setParsed] = useState<Parse | null>(null);
   const [applyError, setApplyError] = useState<string | null>(null);
@@ -221,6 +222,18 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     elsewhere.current = store.view.programs[program]?.undo_clear ?? null;
     setDraft(text);
   };
+  // 446: a new run is not the one those clears were made in: an undo past its start brings
+  // text back as an edit, never a clear of the old run's.
+  const era = `${v.run}:${v.saga.ended}`;
+  const eraSeen = useRef(era);
+  useEffect(() => {
+    if (eraSeen.current === era) return;
+    eraSeen.current = era;
+    drops.current = [];
+    redrops.current = [];
+    drop.current = null;
+    elsewhere.current = store.view.programs[program]?.undo_clear ?? null;
+  }, [era]);
 
   const reparse = (text: string) => {
     lastParse.current = performance.now();
@@ -268,7 +281,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
         const r = applyDraft(program, l.draft, l.base.text);
         // Shown in the notice line once the view is gone.
         if ('error' in r) {
-          unsaved.set(program, l.draft);
+          unsaved.set(program, { text: l.draft, epoch: gameEpoch });
           // 398: the kept text is still a draft the engine must count. 399: told before the
           // notice, since an accepted action clears the notice line.
           syncDraft(program, true);
@@ -349,7 +362,11 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     // give was changed since (328: an untouched header never sets it back).
     const heads = (t: string) => JSON.stringify(parse(t).result?.variables ?? []);
     const draft = !undone || (undone.text === undone.was && heads(undone.text) !== heads(own)) ? own : undone.text;
-    const next = { entries: JSON.stringify(entries), text: draft === own ? own : (undone?.was ?? own) };
+    // 446: `was` is the program's text only where it reads as the lines put back; text over
+    // other lines stays a draft, applied as any edit.
+    const json = JSON.stringify(entries);
+    const isOwn = undone !== null && JSON.stringify(parse(undone.was).result?.entries) === json;
+    const next = { entries: json, text: draft !== own && isOwn ? undone.was : own };
     latest.current = { draft, base: next, parsed: parse(draft) };
     setBase(next);
     setParsed(latest.current.parsed);

@@ -46,28 +46,16 @@ pub const SLOW_SPEED_MAX: u32 = 10;
 /// Why a `set speed` line past 10x waits.
 pub const FAST_SPEEDS_LOCKED: &str = "50x and 200x need Accelerated Scheduling";
 
-/// (359) The game speed a `set speed` line asked for on the day just played (`today`),
-/// 0 for `pause`; `None` when no such line ran. The engine keeps no speed: the client's
-/// clock takes it. Several on one day: a `pause` wins, else the last in program and line
-/// order.
+/// (359) The game speed a `set speed` line asked for on the day just played
+/// (`Today.speeds`), 0 for `pause`; `None` when no such line ran. The engine keeps no speed:
+/// the client's clock takes it. Several on one day: a `pause` wins, else the last in program
+/// and line order.
 pub fn speed_asked(g: &GameState) -> Option<u32> {
-    let mut asked = None;
-    for (p, lines) in &g.run.today.lines {
-        let Some(program) = g.run.programs.get(*p as usize) else { continue };
-        for (line, outcome) in lines {
-            if *outcome != LineOutcome::Ran {
-                continue;
-            }
-            if let Some(Entry { op: Op::Act { verb: Verb::SetGameSpeed, amount: Some(Amount::N(s)), .. }, .. }) =
-                program.entries.get(*line as usize)
-            {
-                if asked != Some(0) {
-                    asked = Some(*s);
-                }
-            }
-        }
+    let asked = &g.run.today.speeds.0;
+    if asked.iter().any(|&(_, _, s)| s == 0) {
+        return Some(0);
     }
-    asked
+    asked.iter().max_by_key(|&&(p, line, _)| (p, line)).map(|&(_, _, s)| s)
 }
 
 /// (416) A `load "<program>" into <tab>`, `load {lines} into <tab>` or `load talents` line:
@@ -76,23 +64,23 @@ pub fn is_load_line(e: &Entry) -> bool {
     matches!(e.op, Op::Act { verb: Verb::LoadProgram | Verb::LoadInline | Verb::LoadTalents, .. })
 }
 
-/// (416) The `load` lines that failed on the day just played (`today`), as (program, line), in
-/// program and line order: run and failed, or locked and passed over (`Today.locked_loads`,
-/// its 413 result failed too). A load held back by unsaved edits is done, not failed (395):
-/// not here, but in [`loads_held_today`].
+/// (416) The `load` lines that failed on the day just played, as (program, line), in program
+/// and line order: run and failed (`Today.failed_loads`), or locked and passed over
+/// (`Today.locked_loads`, its 413 result failed too). A load held back by unsaved edits is
+/// done, not failed (395): not here, but in [`loads_held_today`].
 pub fn loads_failed_today(g: &GameState) -> Vec<(u32, u32)> {
-    let mut out = g.run.today.locked_loads.0.clone();
-    for (p, lines) in &g.run.today.lines {
-        let Some(program) = g.run.programs.get(*p as usize) else { continue };
-        for (line, outcome) in lines {
-            if *outcome == LineOutcome::Failed && program.entries.get(*line as usize).is_some_and(is_load_line) {
-                out.push((*p, *line));
-            }
-        }
-    }
+    let today = &g.run.today;
+    let mut out: Vec<(u32, u32)> =
+        today.locked_loads.0.iter().chain(&today.failed_loads.0).map(|&(p, line, _)| (p, line)).collect();
     out.sort_unstable();
     out.dedup();
     out
+}
+
+/// (446) Program `program` was loaded over today after one of its lines was noted (a break, a
+/// failed or held back load): the noted line's number names another line now.
+pub fn replaced_today(g: &GameState, program: u32) -> bool {
+    g.run.today.replaced.0.contains(&program)
 }
 
 /// (441) The `load` lines held back on the day just played by the unsaved edits of the tab
@@ -111,14 +99,15 @@ pub fn load_held_why(tab: u32) -> String {
     format!("Program {} has unsaved edits", slot_letter(tab))
 }
 
-/// (416) Why `load` line `line` of tab `program` failed, as the page's notice words it: its
-/// lock (`locked (...)`), else [`load_failure`]; `None` when neither says.
-pub fn load_failed_why(r: &Rules, g: &GameState, program: u32, line: u32) -> Option<String> {
-    let e = g.run.programs.get(program as usize)?.entries.get(line as usize)?;
-    match locked(r, g, e) {
-        Some(why) => Some(format!("locked ({why})")),
-        None => load_failure(r, g, program, e),
-    }
+/// (416) Why `load` line `line` of tab `program` failed today, as the page's notice words it: its
+/// lock (`locked (...)`), else [`load_failure`]'s reason as it failed (446); `None` when neither
+/// says.
+pub fn load_failed_why(g: &GameState, program: u32, line: u32) -> Option<String> {
+    let today = &g.run.today;
+    let of = |notes: &[(u32, u32, Option<String>)]| {
+        notes.iter().find(|&&(p, l, _)| (p, l) == (program, line)).and_then(|(_, _, why)| why.clone())
+    };
+    of(&today.locked_loads.0).map(|why| format!("locked ({why})")).or_else(|| of(&today.failed_loads.0))
 }
 
 /// (416) Why a `load` line of tab `program` fails now, as the player reads it: no saved program or talent
@@ -402,6 +391,22 @@ pub fn restart(g: &mut GameState, program: u32) -> Result<(), String> {
     Ok(())
 }
 
+/// (446) The `if` whose chain the branch line `at` continues, going up over its earlier branches
+/// (an unparsed line among them is one half typed, or its body); `None` when there is none.
+fn chain_head(entries: &[Entry], at: usize) -> Option<usize> {
+    let depth = entries.get(at)?.depth;
+    for (j, e) in entries[..at].iter().enumerate().rev() {
+        match &e.op {
+            _ if e.depth > depth => {}
+            _ if e.depth < depth => return None,
+            Op::If { .. } => return Some(j),
+            Op::ElseIf { .. } | Op::Unparsed { .. } => {}
+            _ => return None,
+        }
+    }
+    None
+}
+
 /// Edits a program's queue without moving its pointer (Matt, 140): `from[j]` is
 /// the old line new line `j` came from (`None`: a new line), each old line at
 /// most once. The pointer stays on its instruction wherever that line went,
@@ -435,6 +440,13 @@ pub fn edit_program(
     // Old line -> new line.
     let to: BTreeMap<u32, u32> = from.iter().enumerate().filter_map(|(j, k)| k.map(|k| (k, j as u32))).collect();
     let len = entries.len() as u32;
+    // (446) A repeat's days on its line: a variable count's value now (328), else its number.
+    let days = |e: &Entry| match (&e.op, &e.var) {
+        (Op::Command { .. }, Some(v)) => variables::count(g, v),
+        (Op::Command { count, .. }, None) => *count,
+        _ => 1,
+    };
+    let days: Vec<u32> = entries.iter().map(days).collect();
     let p = program_mut(g, program)?;
     let (entry, step) = (p.entry, p.step);
     let wrap = |j: u32| if j >= len { 0 } else { j };
@@ -442,10 +454,11 @@ pub fn edit_program(
         Some(&j) => {
             let (old, new) = (&p.entries[entry as usize].op, &entries[j as usize].op);
             match (old, new) {
-                (Op::Command { command: a, target: ta, .. }, Op::Command { command: b, target: tb, count, .. })
+                (Op::Command { command: a, target: ta, .. }, Op::Command { command: b, target: tb, .. })
                     if a == b && ta == tb =>
                 {
-                    if step >= *count {
+                    // None done yet, it stays, a variable at 0 too: that line still takes its day.
+                    if step > 0 && step >= days[j as usize] {
                         (j + 1, 0)
                     } else {
                         (j, step)
@@ -464,7 +477,7 @@ pub fn edit_program(
     p.repeats = repeats
         .into_iter()
         .filter_map(|(k, rep)| to.get(&k).map(|&j| (j, rep)))
-        .filter(|&(j, _)| matches!(entries[j as usize].op, Op::Command { count, .. } if count > 1))
+        .filter(|&(j, _)| days[j as usize] > 1)
         .collect();
     // (374) An `until done` pass's mark goes with its block line.
     let unfinished = std::mem::take(&mut p.unfinished);
@@ -473,11 +486,22 @@ pub fn edit_program(
         .filter_map(|k| to.get(&k).copied())
         .filter(|&j| matches!(entries[j as usize].op, Op::UntilDone {}))
         .collect();
-    // (438) An `else if` waiting to be checked still is, where the pointer stays on it.
-    p.else_if = p
-        .else_if
-        .and_then(|k| to.get(&k).copied())
-        .filter(|&j| j == entry && step == 0 && matches!(entries[j as usize].op, Op::ElseIf { .. }));
+    // (438) An `else if` waiting to be checked still is, where the pointer stays on it; (446) or
+    // where a new `else if` or `else` of its depth stands in its place (its condition typed over
+    // in Text; half typed, the line doesn't read and holds the mark for the next edit), in the
+    // chain of the same `if`: another chain's branch may already be decided.
+    let same_chain = |k: u32, j: u32| {
+        let head = chain_head(&p.entries, k as usize).and_then(|h| to.get(&(h as u32)).copied());
+        p.entries.get(k as usize).map(|e| e.depth) == entries.get(j as usize).map(|e| e.depth)
+            && head.is_some()
+            && head == chain_head(entries, j as usize).map(|h| h as u32)
+    };
+    p.else_if =
+        p.else_if.and_then(|k| to.get(&k).copied().or_else(|| same_chain(k, entry).then_some(entry))).filter(|&j| {
+            j == entry
+                && step == 0
+                && matches!(entries[j as usize].op, Op::ElseIf { .. } | Op::Else {} | Op::Unparsed { .. })
+        });
     // (413) This pass's results move with their lines; a line edited into another has none.
     // A pointer wrapped past the last line ends the pass, as a step's wrap does.
     let mut results = std::mem::take(&mut p.results);
@@ -1195,6 +1219,14 @@ fn put_entries(g: &mut GameState, program: u32, entries: &[Entry]) -> Result<(),
     p.results = Default::default();
     // Today's line outcomes named the old lines.
     g.run.today.lines.remove(&program);
+    // (446) So did the lines the page stops on: it still stops, on no line.
+    let today = &mut g.run.today;
+    if today.breaks.0.iter().any(|x| x.0 == program)
+        || today.held_loads.0.iter().any(|x| x.0 == program)
+        || today.locked_loads.0.iter().chain(&today.failed_loads.0).any(|x| x.0 == program)
+    {
+        today.replaced.0.push(program);
+    }
     if let Some(t) = g.run.today.steps.get_mut(&program) {
         t.looped = None;
     }

@@ -566,10 +566,12 @@ fn load_lines(r: &Rules, g: &mut GameState, what: &Loading, tab: u32) -> Result<
 
 /// (402) A `load` line found its tab already holding its lines: a Library program becomes
 /// the tab's source unless the source holds those lines too (a copy saved under another
-/// name); (410) inline lines likewise mark it inline, with no source.
+/// name); (410) inline lines likewise mark it inline, with no source. (446) They are that
+/// load's lines, so the tab is saved, as if loaded.
 fn held_source(g: &mut GameState, what: &Loading, t: u32) {
     let kept = g.run.programs[t as usize].source.is_some_and(|s| holds_loadout(g, s, t));
     let p = &mut g.run.programs[t as usize];
+    p.mark_saved();
     match what {
         _ if kept => {}
         Loading::Library(at) => {
@@ -580,6 +582,22 @@ fn held_source(g: &mut GameState, what: &Loading, t: u32) {
             p.source = None;
             p.inline = true;
         }
+    }
+}
+
+/// (446) Notes a `set speed` line that ran and a `load` line that failed (with why) for the
+/// page (`Today.speeds`, `failed_loads`). Display only.
+fn note_for_page(r: &Rules, g: &mut GameState, (program, line): (u32, u32), shown: LineOutcome, op: &Op) {
+    match (shown, op) {
+        (LineOutcome::Ran, Op::Act { verb: Verb::SetGameSpeed, amount: Some(Amount::N(s)), .. }) => {
+            g.run.today.speeds.0.push((program, line, *s));
+        }
+        (LineOutcome::Failed, _) if super::is_load_line(&g.run.programs[program as usize].entries[line as usize]) => {
+            let entry = g.run.programs[program as usize].entries[line as usize].clone();
+            let why = super::load_failure(r, g, program, &entry);
+            g.run.today.failed_loads.0.push((program, line, why));
+        }
+        _ => {}
     }
 }
 
@@ -1213,6 +1231,12 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         let line = p.entry as usize;
         let op = p.entries[line].op.clone();
         let depth = p.entries[line].depth;
+        // (446) An `else` standing where an `else if` waited (an edit): every branch above it
+        // was false, so its body runs.
+        if sent && matches!(op, Op::Else {}) && p.entries.get(line + 1).is_some_and(|e| e.depth > depth) {
+            g.run.programs[i].entry += 1;
+            continue;
+        }
         let var = p.entries[line].var.clone();
         let short = format!("{src}:{line}");
         // The line's note is today's last run's.
@@ -1273,7 +1297,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         let lock = if free { None } else { locked(r, g, &g.run.programs[i].entries[line]) };
         // 416: a locked `load` line passed is a failed load for the page.
         if lock.is_some() && super::is_load_line(&g.run.programs[i].entries[line]) {
-            g.run.today.locked_loads.0.push((i as u32, line as u32));
+            g.run.today.locked_loads.0.push((i as u32, line as u32, lock.clone()));
         }
         if free || lock.is_some() {
             pass_free(r, g, i, (line, depth), &op, FreeLine { lock, block, decided: is_else_line }, &mut passed_locked);
@@ -1356,6 +1380,9 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         // The day's outcome for the gutter: it ran if any run did, else as its last run went.
         let shown = if any_ran { LineOutcome::Ran } else { last };
         g.run.today.lines.entry(i as u32).or_default().insert(line as u32, shown);
+        // 359, 416: what the page stops on, noted now (446: a later line today may load over
+        // this tab).
+        note_for_page(r, g, (i as u32, line as u32), shown, &op);
         // 374: for an `until done` pass the line is not done with any run failed or skipped;
         // an `up to N` line by what is owned after the day's runs.
         let passed = if any_failed {

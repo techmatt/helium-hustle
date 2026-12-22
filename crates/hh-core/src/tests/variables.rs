@@ -180,6 +180,8 @@ fn capital_words_the_parser_knows_read_as_themselves() {
     // A reading's word is no variable's name: `DAY` is the run day either way.
     let r = rules();
     assert!(variables::name_ok(&r, "DAY").is_err() && variables::name_ok(&r, "ALL").is_err());
+    // 446: `fund <project> MAX` reads as the most a day.
+    assert!(variables::name_ok(&r, "MAX").is_err());
     let Op::If { when } = parse_line("if DAY > LIMIT").unwrap().0 else { panic!("an if") };
     assert_eq!((when.first.reading, when.first.var.as_deref()), (Reading::RunDay, Some("LIMIT")));
     // Errors name the variable, never its stand-in number.
@@ -322,4 +324,33 @@ fn set_values_serialize() {
     assert_eq!(back, e);
     let c = crate::state::Clause::new(Reading::Variable { name: "X1".into() }, Cmp::Eq, f("2"));
     assert!(serde_json::to_string(&c).unwrap().contains(r#""kind":"variable","name":"X1""#));
+}
+
+/// (446) An edit elsewhere in the program leaves a repeat whose count is a variable where it
+/// was, its runs done; a variable now at or under them moves the pointer on.
+#[test]
+fn an_edit_keeps_a_variable_counts_repeat_in_progress() {
+    let r = rules();
+    let mut g = open(&r);
+    var(&r, &mut g, "BATCH", "5");
+    let line = Entry { var: Some("BATCH".into()), ..Entry::command("idle", 1) };
+    let two = |n| vec![line.clone(), Entry::command("idle", n)];
+    let from = vec![Some(0), Some(1)];
+    put(&r, &mut g, two(1)).unwrap();
+    r.advance(&mut g, 2);
+    let at = |g: &crate::GameState| (g.run.programs[0].entry, g.run.programs[0].step);
+    assert_eq!(at(&g), (0, 2));
+    let done = g.run.programs[0].repeats.clone();
+    r.apply(&mut g, &Action::EditProgram { program: 0, entries: two(2), from: from.clone() }).unwrap();
+    assert_eq!(at(&g), (0, 2), "still on its third day");
+    assert_eq!(g.run.programs[0].repeats, done);
+    var(&r, &mut g, "BATCH", "2");
+    r.apply(&mut g, &Action::EditProgram { program: 0, entries: two(1), from }).unwrap();
+    assert_eq!(at(&g), (1, 0));
+    // At 0, not run yet: its day is still to come.
+    var(&r, &mut g, "BATCH", "0");
+    put(&r, &mut g, two(1)).unwrap();
+    let from = vec![Some(0), Some(1)];
+    r.apply(&mut g, &Action::EditProgram { program: 0, entries: two(2), from }).unwrap();
+    assert_eq!(at(&g), (0, 0));
 }

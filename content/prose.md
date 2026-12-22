@@ -3058,9 +3058,9 @@ Introspect makes {m} Insight.
 
 The Earth Tech you send yourself counts {m}.
 
-### `panels:ideologies.effect_focus.text` 29d03e63
+### `panels:ideologies.effect_focus.text` 3358e070
 
-{pct} of the Earth Tech that Earth's scientists make on their own goes to the tracks you tick.
+Your ranks add {pct} of the Earth Tech that Earth's scientists make on their own to the tracks you tick.
 
 ### `panels:ideologies.effect_concern.text` bd67a26c
 
@@ -3302,9 +3302,9 @@ Build, sell and switch off your buildings.
 
 Write, save and reuse longer programs.
 
-### `panels:programs.until_done_help.text` c62128f1
+### `panels:programs.until_done_help.text` 6c928ef6
 
-This line runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once N are owned, a fund line once its project is complete (never, for a ship you can build again), a buy line once it runs or its resource is full, any other line once it runs. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix.
+This line runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once N are owned, an up to rank K line once that rank is held, a fund line once its project is complete (never, for a ship you can build again), a buy line once it runs or its resource is full, any other line once it runs. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix.
 
 ### `panels:programs.break_help.text` 69432cb0
 

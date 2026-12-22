@@ -55,7 +55,7 @@ function effectText(e: IdeologyEffect, daysPerYear: number): string {
     case 'fade_talent':
       return panelText('ideologies.effect_fade_talent', { m });
     case 'focus':
-      return panelText('ideologies.effect_focus', { pct: `${Math.round(Number(e.value) * 100)}%` });
+      return panelText('ideologies.effect_focus', { pct: `${+(Number(e.value) * 100).toFixed(2)}%` });
     case 'concern':
       return panelText('ideologies.effect_concern', { n: num(e.value) });
     case 'fade':

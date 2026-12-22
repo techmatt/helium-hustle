@@ -139,7 +139,7 @@ pub fn advance(state_json: &str, ticks: u32) -> Result<String, JsValue> {
 /// passed a `break` line (`break_at`, the first) or, with `loads`, a `load` line failed
 /// (`load_failed`: the first not among the `[program, line]` pairs already broken on, with
 /// why) or (441) was held back by its tab's unsaved edits (`load_held`, likewise against
-/// `held`), all also kept on a tick that stopped it for another reason.
+/// `held`), all, `speed` too (446), also kept on a tick that stopped it for another reason.
 /// Returns `{"state": <the new state's
 /// JSON, as a string>, "lines": <the program lines run over the ticks,
 /// hh_core::view::LinesRun>, "stopped": <it stopped early>, "ran": <the ticks
@@ -202,7 +202,7 @@ fn advance_run_with(
     // (234: a jump or a background tab's catch-up showed First Contact only years on).
     let beats_met = hh_core::modules::timeline::beats_met;
     let beats = beats_met(&r, &g);
-    let mut lines = hh_core::view::LinesRun::default();
+    let mut lines = hh_core::view::LinesRun::starting(&g);
     let mut stopped = false;
     let mut beat = false;
     let mut speed = None;
@@ -233,7 +233,7 @@ fn advance_run_with(
                 .map(|(program, line)| LoadFailed {
                     program,
                     line,
-                    why: hh_core::modules::programs::load_failed_why(&r, &g, program, line),
+                    why: hh_core::modules::programs::load_failed_why(&g, program, line),
                 });
             load_held = hh_core::modules::programs::loads_held_today(&g)
                 .into_iter()
@@ -245,6 +245,8 @@ fn advance_run_with(
                     why: hh_core::modules::programs::load_held_why(tab),
                 });
         }
+        // 359: kept on a tick that stops for another reason too (446), as a break is.
+        speed = hh_core::modules::programs::speed_asked(&g);
         beat = beats_met(&r, &g) != beats;
         if beat
             || g.career.run_number != run
@@ -255,7 +257,6 @@ fn advance_run_with(
             stopped = true;
             break;
         }
-        speed = hh_core::modules::programs::speed_asked(&g);
         if speed.is_some() || load_failed.is_some() || load_held.is_some() || break_at.is_some() {
             break;
         }
@@ -286,11 +287,28 @@ fn advance_run_with(
         /// `[program, line]`; the chunk stopped there.
         #[serde(skip_serializing_if = "Option::is_none")]
         break_at: Option<(u32, u32)>,
+        /// (446) The programs loaded over that day after one of those lines ran: the line's
+        /// number names another line now.
+        #[serde(skip_serializing_if = "Vec::is_empty")]
+        replaced: Vec<u32>,
         #[serde(skip_serializing_if = "Vec::is_empty")]
         record: Vec<hh_sim::playrecord::Line>,
     }
+    let replaced = g.run.today.replaced.0.clone();
     let state = hand_out(g);
-    Ok(to_json(&Advanced { state, lines, stopped, beat, ran, speed, load_failed, load_held, break_at, record }))
+    Ok(to_json(&Advanced {
+        state,
+        lines,
+        stopped,
+        beat,
+        ran,
+        speed,
+        load_failed,
+        load_held,
+        break_at,
+        replaced,
+        record,
+    }))
 }
 
 /// The play record a career's log keeps as it plays (`hh_sim::playrecord`; Matt,

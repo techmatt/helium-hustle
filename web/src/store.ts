@@ -102,6 +102,7 @@ import {
   leaveTo,
   markOf,
   mergeByName,
+  pausedSave,
   pointFits,
   type LibrariesFile,
   type Point,
@@ -714,6 +715,9 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     const stored = storageGet(LIBRARY_KEY);
     const now = JSON.stringify(v.library);
     let libraryRefused = false;
+    // 446: the game's own startup program, followed by name where the stored library is laid
+    // over it (its slot may hold another program there).
+    const marked = v.startup === null ? undefined : v.library[v.startup]?.name;
     if (reset && stored !== null && stored !== now) {
       const notice = store.notice;
       let ok = false;
@@ -735,7 +739,8 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     }
     // 435: the startup mark is the library's, kept beside it: read against the stored
     // library, before the copy below replaces it.
-    v = keepStartupMark(v, reset, libraryRefused ? null : stored, libraryRefused);
+    const own = marked === undefined ? -1 : v.library.findIndex((l) => l.name === marked);
+    v = keepStartupMark(v, reset, libraryRefused ? null : stored, libraryRefused, own < 0 ? null : own);
     const after = JSON.stringify(v.library);
     if (after !== stored) storageSet(LIBRARY_KEY, after);
     // 360: the Talents library likewise (after the program library: a library from before
@@ -899,9 +904,9 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
 let markOwed = false;
 
 /** `refresh`'s step for the mark. `library`: the stored library the stored mark was kept
- * with (null: none, or this game refused it, `refused`). Returns the view, read again if
- * the mark was put back. */
-function keepStartupMark(v: View, reset: boolean, library: string | null, refused: boolean): View {
+ * with (null: none, or this game refused it, `refused`); `own`: where the game's own marked
+ * program is in the library now (446). Returns the view, read again if the mark was put back. */
+function keepStartupMark(v: View, reset: boolean, library: string | null, refused: boolean, own: number | null): View {
   if (reset) markOwed = true;
   if (refused) {
     // The mark kept with the refused library goes aside with it, never lost.
@@ -914,12 +919,16 @@ function keepStartupMark(v: View, reset: boolean, library: string | null, refuse
     // Never stored (a first visit since 435), or a stored library this game refused: the
     // game's own mark is the player's. A game with no Bootstrap has none to take, and
     // none is stored: the next game that has one gives it.
-    mark = v.startup_open ? v.startup : null;
+    mark = reset ? own : v.startup;
     markOwed = !v.startup_open;
     if (!v.startup_open) {
       if (refused) storageRemove(STARTUP_KEY);
       store.startupMark = null;
       return v;
+    }
+    if (v.startup !== mark && applyNow({ type: 'set_startup', loadout: mark }, v.run, 'load')) {
+      v = engine.view(game.state);
+      save();
     }
   } else {
     let was: unknown[] = v.library;
@@ -1065,12 +1074,13 @@ function ifKey(v: View, entries: unknown): string {
 /** Folds a span's `if_true` bits into each program's history; a program whose lines
  * changed, or a new run or timeline, starts over. */
 function noteIfTrue(v: View, ran: LinesRun): void {
-  const days = ran.days;
-  if (!ran.if_true || days <= 0) return;
+  if (!ran.if_true || ran.days <= 0) return;
   v.programs.forEach((p, i) => {
     const key = ifKey(v, p.entries);
     let h = ifHistory[i];
     if (!h || h.key !== key) h = ifHistory[i] = { key, bits: [], observed: 0 };
+    // 446: only the days these lines stood: a `load` or a new run may have come mid-span.
+    const days = ran.stood[i] ?? ran.days;
     const now = ran.if_true[i] ?? [];
     h.bits = p.entries.map((_, j) => {
       const span = (now[j] ?? 0) >>> 0;
@@ -1129,7 +1139,7 @@ function runTicks(ticks: number, toQuest = true): void {
   // 416: a `break` line, and a failed or (441) held back `load` line (Settings' switch), break
   // the game: the clock's wakes only, never a jump or the autopilot (the autoplayer's play still breaks).
   const watching = toQuest && !stoodDown;
-  let broke: { at: [number, number]; reason: string | null; held?: boolean } | null = null;
+  let broke: { at: [number, number]; reason: string | null; held?: boolean; gone?: boolean } | null = null;
   while (ticks > 0) {
     // The autoplayer's look falls due before the next tick: it acts, then the days go on
     // (a retirement it chose stops them: the summary holds the clock).
@@ -1161,43 +1171,48 @@ function runTicks(ticks: number, toQuest = true): void {
     // would have stopped there): its last day's state, again, for the summary's backdrop.
     // A fall restarts at run 1: run 1 retired into it changes no run number (234).
     if (r.stopped && (head().career.run_number !== run || fell())) endedState = r.ran > 1 ? engine.advanceRun(pre, r.ran - 1).state : pre;
+    // 359: the speed a `set speed` line asked for that day, unless it is the one playing. A jump
+    // and the autopilot play on past it, and a run that ended that day takes its own speed.
+    // 446: read before the day's other stops, a break or a story page: it is the speed played
+    // on at once they end.
+    if (r.speed !== undefined && r.speed !== store.speed && toQuest && !pilotRunning() && head().career.run_number === run && !fell()) asked = r.speed;
+    // 446: a tab loaded over after its line ran: the days still stop, with no line to frame.
+    const gone = (program: number) => r.replaced?.includes(program) ?? false;
     // 416: a failed `load` line not broken on yet, or a `break` passed: the days stop on its
     // day, paused (on a day that also stops them for a quest or a wave too). A load failure
     // wins a day with both, then a held back load: they break once, a `break` every time.
     const failed = r.load_failed;
     if (failed) {
-      broke = { at: [failed.program, failed.line], reason: failed.why ?? "it couldn't run" };
-      noteBroken(r.state, broke.at);
+      broke = { at: [failed.program, failed.line], reason: failed.why ?? "it couldn't run", gone: gone(failed.program) };
+      if (!broke.gone) noteBroken(r.state, broke.at);
       break;
     }
     const heldBack = r.load_held;
     if (heldBack) {
-      broke = { at: [heldBack.program, heldBack.line], reason: heldBack.why, held: true };
-      noteBroken(r.state, broke.at, heldBack.tab);
+      broke = { at: [heldBack.program, heldBack.line], reason: heldBack.why, held: true, gone: gone(heldBack.program) };
+      if (!broke.gone) noteBroken(r.state, broke.at, heldBack.tab);
       break;
     }
     if (r.break_at) {
-      broke = { at: r.break_at, reason: null };
+      broke = { at: r.break_at, reason: null, gone: gone(r.break_at[0]) };
       break;
     }
     // A big beat's moment (any scene trigger's, 234) stops a jump too: its
     // slides show on its day, the jump's other days not played.
     if (r.stopped && (toQuest || head().career.run_number !== run || fell() || waved() || r.beat)) break;
     // 359: a `set speed` line ran: the days stop on its day (a pause is a breakpoint),
-    // the rest of this wake's, owed at the old speed, not played. A jump and the autopilot
-    // play on past it.
+    // the rest of this wake's, owed at the old speed, not played.
     // The speed already playing: nothing to take, the days go on.
-    if (r.speed !== undefined && r.speed !== store.speed && toQuest && !pilotRunning()) {
-      asked = r.speed;
-      break;
-    }
+    if (asked !== undefined) break;
   }
   if (performance.now() - lastSave > SAVE_EVERY_MS) save();
   ranLines = lines;
   // Before the refresh: a story drop to 1x on the same day (355) still wins.
   if (asked !== undefined && !broke) programSpeed(asked);
+  // 446: under a break's pause, it is the speed the player resumes at.
+  else if (asked && isSpeed(store.view, asked)) resumeSpeed = asked;
   refresh();
-  if (broke) breakAt(broke.at, broke.reason, broke.held);
+  if (broke) breakAt(broke.at, broke.reason, broke.held, broke.gone);
 }
 
 // ---- 416: breaks: a `break` line, a failed or held back `load` line ----------------------
@@ -1260,8 +1275,8 @@ function stillBroken<T>(lines: Map<string, T>, wasOf: (x: T) => string): [number
  * line just failed, or (`heldBack`) was held back by unsaved edits (why). Pauses (as the space key does, but no player speed change: a Text
  * draft is not applied, and the hands-off marker never hears of it) and asks App to open
  * Programs on it, with the notice. A modal the day opened keeps the game paused when it
- * closes. */
-function breakAt([program, line]: [number, number], reason: string | null, heldBack = false): void {
+ * closes. `gone` (446): the tab was loaded over since, so no row is framed. */
+function breakAt([program, line]: [number, number], reason: string | null, heldBack = false, gone = false): void {
   // The wake in progress has run its days: none more are owed at the old speed.
   clock.forgetTimeAway();
   setSpeed(0);
@@ -1273,7 +1288,7 @@ function breakAt([program, line]: [number, number], reason: string | null, heldB
   }
   const p = store.view.programs[program];
   const notice = reason === null ? 'Paused: break' : `Paused: load ${heldBack ? 'skipped' : 'failed'} — ${reason.replace(/\.$/, '')}.`;
-  store.programBreak = { id: ++breaks, program, line, reason, held: heldBack, entries: JSON.stringify(p?.entries ?? []), notice, opened: false };
+  store.programBreak = { id: ++breaks, program, line, reason, held: heldBack, entries: gone ? '' : JSON.stringify(p?.entries ?? []), notice, opened: false };
   playlog.log('program_break', { program, line, reason, ...(heldBack ? { held: true } : {}) });
   setNotice(notice);
   emit();
@@ -1704,14 +1719,18 @@ export function onPlayerSpeed(f: () => void): () => void {
 
 /** The player picked speed `want` (a speed button or key). */
 export function playerSetSpeed(want: Speed): void {
+  const breakBefore = store.programBreak;
   for (const f of [...playerSpeedHooks]) f();
+  // 446: applying the draft settled the owed days, and one of them broke: its pause stands
+  // over the speed asked for, as in `setSpeed`.
+  if (store.programBreak && store.programBreak !== breakBefore) return;
   setSpeed(want);
 }
 
-/** The player paused or resumed (the space key, a Pause button). */
+/** The player paused or resumed (the space key, a Pause button). The speed asked for is read
+ * before the hooks (446): the days they settle may change the speed playing. */
 export function playerTogglePause(): void {
-  for (const f of [...playerSpeedHooks]) f();
-  togglePause();
+  playerSetSpeed(store.speed === 0 ? resumeSpeed : 0);
 }
 
 /** No run summary open, nor its backdrop. */
@@ -2062,7 +2081,7 @@ const savesHost = {
     }
     // The same career goes on after the reload: its log is not closed.
     // 399: nor a tab another one took the game from (it would write its older game over).
-    if (!saveHeld && !stoodDown) writeSave({ ...currentSave(), speed: 0 });
+    if (!saveHeld && !stoodDown) writeSave(pausedSave(currentSave()));
     playlog.log('session_end', { reason: why });
     leavePage();
   },

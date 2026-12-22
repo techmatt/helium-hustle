@@ -860,8 +860,10 @@ pub fn parse_line(line: &str) -> Result<(Op, Option<String>), String> {
     // An ALL-CAPS game name (PROVING_GROUNDS) never reads as a variable: say so, rather
     // than the parser's complaint about the word it met there.
     let plain = plain.map_err(|e| match game_name_in_caps(line) {
-        Some(n) => format!("{e} ({n} is a name in the game, so it can't be a variable)"),
-        None => e,
+        Some(n) if !KEYWORDS.contains(&n.to_lowercase().as_str()) => {
+            format!("{e} ({n} is a name in the game, so it can't be a variable)")
+        }
+        _ => e,
     });
     let candidates = caps_names(line);
     if candidates.is_empty() {
@@ -873,22 +875,65 @@ pub fn parse_line(line: &str) -> Result<(Op, Option<String>), String> {
     let mut masks: Vec<u32> = if n <= 6 { (1..1u32 << n).collect() } else { vec![u32::MAX] };
     masks.sort_by_key(|m| (std::cmp::Reverse(m.count_ones()), std::cmp::Reverse(*m)));
     let mut first_err = None;
+    // 446: a mark in a keyword's place (`ELSE IF credts < 5`) says nothing of the mistake: the
+    // reason shown is the first reading's that marks no keyword, else the plain one's.
+    let keyword = |c: &str| KEYWORDS.contains(&c.to_lowercase().as_str());
     for mask in masks {
         let only: Vec<&str> =
             candidates.iter().enumerate().filter(|(k, _)| mask >> k & 1 == 1).map(|(_, c)| c.as_str()).collect();
         let (text, names) = mark_names(line, &only);
         match parse_plain(&text).and_then(|op| unmark(op, &names)) {
             Ok(read) => return Ok(read),
-            Err(e) => {
+            Err(e) if !names.iter().any(|n| keyword(n)) => {
                 first_err.get_or_insert_with(|| named(&e, &names));
             }
+            Err(_) => {}
         }
     }
-    match game_name_in_caps(line) {
-        Some(_) => plain.map(|op| (op, None)),
-        None => Err(first_err.unwrap_or_default()),
+    match first_err {
+        Some(e) if game_name_in_caps(line).is_none() => Err(e),
+        _ => plain.map(|op| (op, None)),
     }
 }
+
+/// The words the text form itself reads, any case: never what a mistake is about when typed in
+/// capitals (`parse_line`'s reasons).
+const KEYWORDS: [&str; 34] = [
+    "if",
+    "else",
+    "while",
+    "until",
+    "done",
+    "and",
+    "or",
+    "set",
+    "speed",
+    "pads",
+    "load",
+    "launch",
+    "talents",
+    "into",
+    "this",
+    "build",
+    "buy",
+    "land",
+    "up",
+    "to",
+    "rank",
+    "fund",
+    "focus",
+    "pick",
+    "send",
+    "science",
+    "run",
+    "assign",
+    "processors",
+    "research",
+    "retire",
+    "break",
+    "idle",
+    "max",
+];
 
 /// An error read with marks, each mark written as its name again.
 fn named(e: &str, names: &[String]) -> String {
@@ -1176,7 +1221,11 @@ fn parse_plain(line: &str) -> Result<Op, String> {
         return ranked(c, target, n);
     }
     if up_to_rank.is_some() {
-        return Err(RANK_LINE.to_string());
+        // 446: a Fund line it is; its ideology is what doesn't read.
+        return Err(match cw {
+            ["fund", who @ ..] if !who.is_empty() => format!("no ideology {:?}", who.join(" ")),
+            _ => RANK_LINE.to_string(),
+        });
     }
     // A trailing number is an argument, and a command takes none.
     if let Some(c) = trailing_count(&w) {
@@ -1297,6 +1346,10 @@ fn parse_plain(line: &str) -> Result<Op, String> {
                 _ => return Err("set speed <speed | pause>".to_string()),
             };
             act(Verb::SetGameSpeed, None, None, Some(Amount::N(n)))
+        }
+        // 446: `fund humanists up to 2`, the word `rank` missing.
+        ["fund", who @ .., "up", "to", _] if matches!(command(&format!("fund {}", who.join(" "))), Ok(Some(_))) => {
+            return Err("an ideology is funded up to a rank: fund <ideology> up to rank K".to_string());
         }
         ["fund", rest @ ..] => {
             // 405: `max` the most a day; `all`, its word before, reads as it.

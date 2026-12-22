@@ -32,7 +32,7 @@ fn a_missing_program_fails_with_its_name_and_is_listed_for_that_day_only() {
     assert_eq!(outcomes(&g)[0], Some(O::Failed));
     assert_eq!(programs::loads_failed_today(&g), [(0, 0)]);
     assert_eq!(result(&r, &g), (Some(K::Failed), Some("no saved program named \"missing\"".into())));
-    assert_eq!(programs::load_failed_why(&r, &g, 0, 0).as_deref(), Some("no saved program named \"missing\""));
+    assert_eq!(programs::load_failed_why(&g, 0, 0).as_deref(), Some("no saved program named \"missing\""));
     // The next day it fails again: listed again (the page's once-per-line memory is its own).
     r.advance(&mut g, 1);
     assert_eq!(programs::loads_failed_today(&g), [(0, 0)]);
@@ -47,7 +47,7 @@ fn a_missing_talent_setup_says_why() {
     // Run and failed, or locked and passed over (Metaprogramming not owned): listed alike,
     // each pass.
     assert_eq!(programs::loads_failed_today(&g), [(0, 0)]);
-    let why = programs::load_failed_why(&r, &g, 0, 0).expect("a reason");
+    let why = programs::load_failed_why(&g, 0, 0).expect("a reason");
     assert!(why == "no saved talent setup named \"nope\"" || why.starts_with("locked ("), "{why}");
     r.advance(&mut g, 1);
     assert_eq!(programs::loads_failed_today(&g), [(0, 0)], "again the next pass");
@@ -130,4 +130,94 @@ fn a_break_line_is_free_and_noted_each_time_it_is_passed() {
     let back: GameState = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
     assert!(back.run.today.breaks.0.is_empty());
     assert_eq!(back, g);
+}
+
+/// Program B, running, loads the saved "Next" over Program A the day A's `lines` run.
+fn loaded_over(r: &Rules, lines: Vec<Entry>) -> GameState {
+    let mut g = game(r);
+    r.apply(&mut g, &Action::SetProgram { program: 1, entries: vec![Entry::command("idle", 2)] }).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 1, slot: None, name: "Next".into() }).unwrap();
+    put(r, &mut g, lines).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Asks".into() }).unwrap();
+    let load = act(Verb::LoadProgram, Some("Next"), Some(0), None);
+    r.apply(&mut g, &Action::SetProgram { program: 1, entries: vec![load] }).unwrap();
+    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
+    r.apply(&mut g, &Action::SetProcessors { program: 1, processors: 1 }).unwrap();
+    r.advance(&mut g, 1);
+    assert_eq!(g.run.programs[0].entries, [Entry::command("idle", 2)], "B loaded over A");
+    g
+}
+
+/// (446) What the page stops on outlives the tab it ran in: a later tab's load over it the
+/// same day loses neither its `set speed`, its failed load (with why) nor its `break`, and says
+/// the line is gone.
+#[test]
+fn a_tab_loaded_over_the_same_day_keeps_its_speed_failure_and_break() {
+    use crate::program_text::parse_op;
+    let r = rules();
+    let g = loaded_over(&r, vec![Entry::new(parse_op("set speed 3x").unwrap())]);
+    assert_eq!(programs::speed_asked(&g), Some(3));
+    assert!(!programs::replaced_today(&g, 0), "no line to frame");
+    let g = loaded_over(&r, vec![act(Verb::LoadProgram, Some("missing"), Some(2), None)]);
+    assert_eq!(programs::loads_failed_today(&g), [(0, 0)]);
+    assert_eq!(programs::load_failed_why(&g, 0, 0).as_deref(), Some("no saved program named \"missing\""));
+    assert!(programs::replaced_today(&g, 0));
+    let mut g = loaded_over(&r, vec![Entry::new(Op::Break {}), Entry::command("idle", 1)]);
+    assert_eq!(g.run.today.breaks.0, [(0, 0)]);
+    assert!(programs::replaced_today(&g, 0));
+    // The next day starts afresh, and none of it is ever saved.
+    let json = serde_json::to_string(&g).unwrap();
+    assert!(!json.contains("\"replaced\"") && !json.contains("\"speeds\"") && !json.contains("\"failed_loads\""));
+    r.advance(&mut g, 1);
+    assert!(g.run.today.breaks.0.is_empty() && !programs::replaced_today(&g, 0));
+}
+
+/// (446) A tab holding exactly what a `load` line names is that load's: the line that finds it
+/// so leaves it saved, though its lines were typed.
+#[test]
+fn a_load_that_finds_its_lines_there_leaves_the_tab_saved() {
+    let r = rules();
+    let mut g = game(&r);
+    r.apply(&mut g, &Action::SetProgram { program: 1, entries: vec![Entry::command("idle", 2)] }).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 1, slot: None, name: "Idle".into() }).unwrap();
+    for (verb, what) in [(Verb::LoadProgram, "Idle"), (Verb::LoadInline, "2x idle")] {
+        r.apply(&mut g, &Action::SetProgram { program: 1, entries: vec![] }).unwrap();
+        r.apply(&mut g, &Action::SetProgram { program: 1, entries: vec![Entry::command("idle", 2)] }).unwrap();
+        assert!(g.run.programs[1].unsaved(), "{what}: typed again");
+        put(&r, &mut g, vec![act(verb, Some(what), Some(1), None)]).unwrap();
+        r.advance(&mut g, 1);
+        assert_eq!(outcomes(&g)[0], Some(O::Done));
+        assert!(!g.run.programs[1].unsaved(), "{what}");
+    }
+}
+
+/// (446) A span's rows start over where a `load` replaces a program's lines in it: the old
+/// lines' outcomes and true days never stand on the new ones.
+#[test]
+fn a_span_of_days_starts_over_with_a_programs_lines() {
+    use crate::view::LinesRun;
+    let r = rules();
+    let mut g = game(&r);
+    r.apply(&mut g, &Action::SetProgram { program: 1, entries: vec![Entry::command("idle", 9)] }).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 1, slot: None, name: "Next".into() }).unwrap();
+    let yes = crate::program_text::parse_op("if run day > 0").unwrap();
+    let load = act(Verb::LoadProgram, Some("Next"), Some(0), None);
+    put(&r, &mut g, vec![Entry::new(yes), Entry::command("idle", 1).indent(), load]).unwrap();
+    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "First".into() }).unwrap();
+    let mut span = LinesRun::starting(&g);
+    // Day 1 the `if` and its idle, day 2 the load.
+    for (day, stood) in [(1, 1), (2, 0)] {
+        let mut alone = LinesRun::starting(&g);
+        r.advance(&mut g, 1);
+        alone.note(&g);
+        span.note(&g);
+        assert_eq!((span.days, span.stood[0]), (day, stood), "day {day}");
+        // Drawn every day (1x), the count is the same: the load's day is none of the new lines'.
+        assert_eq!(alone.stood[0], u64::from(stood > 0), "day {day} alone");
+    }
+    assert_eq!(g.run.programs[0].entries, [Entry::command("idle", 9)]);
+    assert_eq!((&span.lines[0], &span.if_true[0]), (&vec![None], &vec![0]));
+    r.advance(&mut g, 1);
+    span.note(&g);
+    assert_eq!((span.stood[0], span.lines[0][0]), (1, Some(O::Ran)));
 }

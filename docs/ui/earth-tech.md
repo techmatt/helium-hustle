@@ -19,7 +19,7 @@ shows "Opens with <quest>" until then, gets nothing and can't be ticked. A track
 all until it opens (Matt, 2026-12-07; 289): no row, tick box, lever line, breakdown row or name
 in the targets text; nothing upcoming telegraphed. The view knows one by the engine's track
 `hidden` (`earthTechData.ts`, `hiddenTrack`). Fringe,
-open, says "Grows only from Focus and the Earth Tech you direct." under its points (444). Every track ends in its
+open, says "Grows only from Focus, its own project and the Earth Tech you direct." under its points (444). Every track ends in its
 **capstone** (248): a larger node with a gold glow and a "Capstone" tag.
 
 ## The view
@@ -36,7 +36,7 @@ open, says "Grows only from Focus and the Earth Tech you direct." under its poin
   positive ideology rank; 237, 246); **Funnel** (its share on a 0-100% slider in the engine's
   step, Matt Dec 14, sending `set_earth_tech_funnel`; "of your science becomes Earth Tech, one
   for one", what it sends a day, and the "Rationalist ×m" chip, the engine's `active_mult`,
-  whose hover says it multiplies Other income too; the funnel's and Other income's rates have
+  whose hover says it multiplies the Proving Grounds too (446: not a track's own project); the funnel's and Other income's rates have
   it in, summed from the tracks' engine parts); **Other income** (one line per source:
   "Proving Grounds ×6: +6.0/day" or "none built", each track's project grant, more sources to
   come; and "Sent this timeline", what the goals count); and one line for where it goes ("The

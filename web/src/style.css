@@ -1808,6 +1808,11 @@ div.effect-source {
   grid-template-columns: 78px 1fr minmax(48px, auto) auto auto auto;
   gap: 4px;
 }
+/* 446: a funded line's mark is small, or the bar beside it is too narrow for "1,260 / 1,260". */
+.card.project.compact .proj-funded {
+  font-size: 11px;
+  white-space: nowrap;
+}
 .card.project.compact .desc {
   margin: 2px 0;
 }
@@ -2908,8 +2913,10 @@ button.multi-chip.on {
   background: var(--cond-false);
 }
 /* 388: an `up to` line whose target is held now (the engine's `targets_met`, the test
-   `until done` uses): its editor box a light green, whatever the row's outcome. */
-.block-lines .line.target-met .line-logic {
+   `until done` uses): its editor box (446: a Fund row's name with its rank box) a light
+   green, whatever the row's outcome. */
+.block-lines .line.target-met .line-logic,
+.block-lines .line.target-met .line-main > .line-name {
   background: var(--met-tint);
 }
 .line-buttons {

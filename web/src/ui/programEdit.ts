@@ -344,11 +344,12 @@ export function originsOf(old: Entry[], next: Entry[]): { entries: Entry[]; from
   return { entries, from };
 }
 
-/** A line's instruction, its count and depth aside: a count changed, or a line moved in
- * or out of a body, is the same line. */
+/** A line's instruction, its count (446: a number or a variable), its `up to rank` and its
+ * depth aside: one of those changed, or a line moved in or out of a body, is the same line, as
+ * `edit_program` has it. */
 function lineKey(e: Entry): string {
   const { depth: _, ...rest } = e;
-  return JSON.stringify(rest.op === 'command' ? { ...rest, count: 0 } : rest);
+  return JSON.stringify(rest.op === 'command' ? { ...rest, count: 0, var: undefined, up_to_rank: undefined } : rest);
 }
 
 /** The old line each new line came from, for a rewrite that names none (the text editor, an

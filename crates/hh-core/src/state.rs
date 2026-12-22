@@ -260,13 +260,25 @@ pub struct Today {
     #[serde(skip)]
     pub breaks: LinesPassed,
     /// (416) The locked `load` lines a pointer passed today (a locked line has no outcome in
-    /// `lines`; its 413 result is failed), as `breaks`: display only, never saved.
+    /// `lines`; its 413 result is failed), each with its lock's reason, as `breaks`: display
+    /// only, never saved.
     #[serde(skip)]
-    pub locked_loads: LinesPassed,
+    pub locked_loads: LinesPassed<(u32, u32, Option<String>)>,
     /// (441) The `load` lines held back today by the unsaved edits of the tab they name (their
     /// outcome is done), each with that tab, as `breaks`: display only, never saved.
     #[serde(skip)]
     pub held_loads: LinesPassed<(u32, u32, u32)>,
+    /// (446) The `load` lines that ran and failed today, each with why, as `breaks`: noted as
+    /// they fail, since a later line may load over their tab the same day.
+    #[serde(skip)]
+    pub failed_loads: LinesPassed<(u32, u32, Option<String>)>,
+    /// (446) The `set speed` lines that ran today, each with its speed, as `failed_loads`.
+    #[serde(skip)]
+    pub speeds: LinesPassed<(u32, u32, u32)>,
+    /// (446) The programs loaded over today after a line of theirs was noted in `breaks`,
+    /// `locked_loads`, `held_loads` or `failed_loads`: the line's number names another line now.
+    #[serde(skip)]
+    pub replaced: LinesPassed<u32>,
     /// Display only (a program tab's light): per program, the runs its
     /// processors made today (one line a day, a run per processor) and how they went.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]

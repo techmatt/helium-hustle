@@ -20,7 +20,8 @@ next; past its own body when the chain ends there. Reached any other way (a bran
 and its body ended, or an edit left the pointer there with nothing waiting), an `else if` is
 free: passed with its body, its lines `jumped`, as a passed `else`'s are. Every line the
 pointer visits clears `Program.else_if`; an edit that keeps the pointer on a waiting
-`else if` keeps it waiting, and a restart or a load drops it. A locked `if` takes its whole
+`else if` keeps it waiting, (446) one typed over by a new `else if` at its depth too (made an
+`else`, its body runs), and a restart or a load drops it. A locked `if` takes its whole
 chain with it. *Default (438):* an `else if` locked on its own (its reading not open yet),
 reached to be checked, is passed free with its body and the rest of its chain, as the locked
 `if` under an `else` it stands for.

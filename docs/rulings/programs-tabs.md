@@ -16,7 +16,8 @@ The `load` line itself: [programs.md](programs.md).
   pass loads normally. A manual Load from the Library still overwrites without a block. The
   state is saved with the game and goes wherever the tab's text goes. *Defaults (395):* a
   line loading into its own tab is held back the same way; a tab already holding the named
-  program's lines is done as before (no yellow); an edit undone is not unsaved.
+  program's lines is done as before (no yellow), and (446) saved from then on; an edit undone
+  is not unsaved.
 - **An unapplied Text draft counts as unsaved (Matt, Dec 18; 398).** A tab with a Text draft
   typed and not applied yet has unsaved edits for the load block, exactly as applied unsaved
   edits do, until the draft is applied and saved or discarded; the page tells the engine

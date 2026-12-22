@@ -2,7 +2,7 @@
 //   node scripts/unit.mjs   (npm run unit)
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { boredomText, calendarDateText, compact, dateText, decimalOf, delta, fadeYears, fillRate, held, num, perDay, signed, slotLetter, small, span, tabText, thisTabText, resistanceText, uptimeDays, uptimeText } from '../src/format.ts';
+import { boredomText, calendarDateText, compact, dateText, decimalOf, delta, fadeYears, fillRate, held, num, numDown, perDay, signed, slotLetter, small, span, tabText, thisTabText, resistanceText, uptimeDays, uptimeText } from '../src/format.ts';
 import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
 import { fillParts, fillText, rowById } from '../src/panelText.ts';
@@ -45,6 +45,7 @@ import {
   initSaves,
   load,
   overwrite,
+  pausedSave,
   markOf,
   mergeByName,
   pointFits,
@@ -87,6 +88,9 @@ const cases = [
   [9e12, '∞'],
 ];
 for (const [n, want] of cases) assert.equal(num(n), want, `num(${n})`);
+// 446: a count toward a threshold never reads as reached before it is, and says the same
+// as `num` once it is.
+for (const [n, want] of [[499_999.9, '499K'], [500_000, '500K'], [999_999, '999K'], [1_000_000, '1M'], [12_399, '12.3K'], [1_239_999, '1.23M'], [9_999.9, '9,999'], [99.99, '99.9'], [0.29, '0.2'], [100, '100'], [0, '0']]) assert.equal(numDown(n), want, `numDown(${n})`);
 // Whole numbers read as toLocaleString('en-US') does (num keeps one formatter, 094).
 for (const n of [-0, -9999, -150, 0, 7, 100, 1000, 9999, 3.25e3]) assert.equal(num(n), n.toLocaleString('en-US'), `num(${n})`);
 // The left column's boredom row (398): K from 1,000, one decimal at most, an amount rounded
@@ -231,6 +235,10 @@ edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b
   assert.deepEqual(text(moved.entries), ['c', 'a', 'b']);
   assert.ok(moved.entries.every((e) => Object.getOwnPropertySymbols(e).length === 0), 'tags stripped');
   assert.deepEqual(originsOf(old, removeLine(tagged(old), 1)).from, [0, 2], 'a delete');
+  // 446: a count become a variable, or a rank added, keeps the line.
+  const fund = [{ op: 'command', command: 'fund_humanists', count: 5 }];
+  assert.deepEqual(matchOrigins(fund, [{ ...fund[0], up_to_rank: 3 }]), [0]);
+  assert.deepEqual(matchOrigins(fund, [{ ...fund[0], count: 1, var: 'BATCH' }]), [0]);
   const counted = tagged(old).map((x, j) => (j === 1 ? { ...x, count: 4 } : x));
   assert.deepEqual(originsOf(old, counted).from, [0, 1, 2], 'a count change keeps the line');
   assert.deepEqual(originsOf(old, [...tagged(old), ...lines(['d'])]).from, [0, 1, 2, null], 'a line added');
@@ -344,6 +352,39 @@ edit(tidy(lines(['a', '  b', 'if X', '  c'])), ['a', 'b', 'if X', '  c'], 'tidy'
 for (const { lines: ls, fits } of JSON.parse(readFileSync(new URL('../../crates/hh-core/src/tests/block_shapes.json', import.meta.url), 'utf8'))) {
   const es = lines(ls);
   assert.equal(JSON.stringify(text(tidy(es))) === JSON.stringify(text(es)), fits, `block shape ${JSON.stringify(ls)}`);
+  edits++;
+}
+// 446: random programs under random edits (drag, indent, un-indent, remove) always hold lines
+// the engine takes (`tidy` leaves them), and a drag or an indent loses no line but a chain's.
+{
+  let seed = 446;
+  const rand = (n) => {
+    seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
+    return (seed >>> 16) % n;
+  };
+  const names = (es) => text(es).map((l) => l.trim().replace(/^else if /, 'if ')).filter((l) => l !== 'else').sort();
+  for (let game = 0; game < 400; game++) {
+    const made = Array.from({ length: 2 + rand(9) }, (_, i) => '  '.repeat(rand(4)) + [`c${i}`, `c${i}`, `if X${i}`, `else if Y${i}`, 'else', `while Z${i}`, 'until done:'][rand(7)]);
+    let es = tidy(lines(made));
+    for (let step = 0; step < 12 && es.length > 0; step++) {
+      const [i, j, kind] = [rand(es.length), rand(es.length), rand(4)];
+      const next = kind === 0 ? moveLines(es, i, j) : kind === 3 ? removeLine(es, i) : setIndent(es, i, kind === 1);
+      const what = JSON.stringify({ kind, i, j, from: text(es), to: text(next) });
+      assert.deepEqual(text(tidy(next)), text(next), `a program that fits: ${what}`);
+      if (kind !== 3) assert.deepEqual(names(next), names(es), `no line lost: ${what}`);
+      else assert.ok(next.length < es.length && names(next).length >= names(es).length - 1, `one line removed: ${what}`);
+      es = next;
+    }
+  }
+  edits++;
+}
+// 446: a load is paused, and so is the run after it on "Keep previous", unless a screen holds
+// the clock (its Continue resumes the speed before it).
+{
+  const at = { speed: 10, speedBeforeHold: 10 };
+  assert.deepEqual(pausedSave(at), { speed: 0, speedBeforeHold: 0 });
+  assert.deepEqual(pausedSave({ ...at, summary: {} }), { speed: 0, speedBeforeHold: 10, summary: {} });
+  assert.equal(pausedSave({ ...at, storyPages: [{}] }).speedBeforeHold, 10);
   edits++;
 }
 // `else`: moves with its `if`, never alone; keeps its `if` through drags and un-indents.

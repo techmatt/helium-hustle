@@ -232,7 +232,8 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
     let paused = g.run.sandbox;
     let split = if paused { Vec::new() } else { et::passive_split(r, h, et::focus_share(r, h)) };
     let checked = et::checked(r, g);
-    let focus = split.iter().fold(Fx::ZERO, |a, x| a.saturating_add(x.2));
+    // As it lands (446): × each track's gain multiplier, as the tracks' own rows.
+    let focus = split.iter().fold(Fx::ZERO, |a, x| a.saturating_add(x.2 * et::gain_mult(r, h, x.0)));
     let day_of = |id: &str| t.earth_tech.reached.get(id).copied();
     let base = split.iter().fold(Fx::ZERO, |a, x| a.saturating_add(x.1).saturating_add(x.2));
     let mut passive_tracks = 0u32;

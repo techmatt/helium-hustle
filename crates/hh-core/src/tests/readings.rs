@@ -370,4 +370,14 @@ fn fund_up_to_rank_reads_and_writes_as_text() {
     let mut g = funding(&r, 1);
     let idle = Entry::new(Op::Command { command: "idle".into(), target: None, count: 1, up_to_rank: Some(2) });
     assert!(put(&r, &mut g, vec![idle]).unwrap_err().contains("only a Fund line"));
+    // 446: the reason names the mistake, not the Fund line's shape or a keyword in capitals.
+    let why = |line: &str| crate::program_text::parse_line(line).unwrap_err();
+    assert_eq!(why("fund humanits up to rank 2"), "no ideology \"humanits\"");
+    assert_eq!(why("fund humanists up to 2"), "an ideology is funded up to a rank: fund <ideology> up to rank K");
+    assert!(why("idle up to rank 2").contains("only a Fund line"));
+    for (caps, plain) in
+        [("ELSE IF credts < 5", "else if credts < 5"), ("ASSIGN PROCESSORS THIS", "assign processors this")]
+    {
+        assert_eq!(why(caps), why(plain), "{caps}");
+    }
 }

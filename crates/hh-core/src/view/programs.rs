@@ -798,8 +798,10 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
 /// The program lines run over a span of days (a client drawing once per
 /// several days, or a trace): per program, per line in queue order, its
 /// outcome the last time it ran in the span (`None`: not run). Noted after
-/// each tick from that day's outcomes; the span holds no actions, so line
-/// indices name the same lines throughout. Display only, like the view.
+/// each tick from that day's outcomes. The span holds no actions, but a `load`
+/// line or a new run's startup program may replace a program's lines in it: its rows
+/// then start over (446), so a line's index names the same line throughout. Display
+/// only, like the view.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
 pub struct LinesRun {
     pub days: u64,
@@ -807,9 +809,30 @@ pub struct LinesRun {
     /// Per program, per line, the days of the span its `if` ended true: bit
     /// 0 the span's last day, bit k the day k before (the last 32 days).
     pub if_true: Vec<Vec<u32>>,
+    /// (446) Per program, the days of the span its lines now have stood, in this run: what
+    /// `lines` and `if_true` cover.
+    pub stood: Vec<u64>,
+    /// Whether `seen` and `run` hold anything yet: from the state before the span, or a day.
+    #[serde(skip)]
+    known: bool,
+    /// Each program's lines as last noted, and the run (its number, the falls before it).
+    #[serde(skip)]
+    seen: Vec<Vec<Entry>>,
+    #[serde(skip)]
+    run: (u32, u32),
 }
 
 impl LinesRun {
+    /// A span about to start from `g`: a `load` or a retirement on its first day is known too.
+    pub fn starting(g: &GameState) -> LinesRun {
+        LinesRun {
+            known: true,
+            seen: g.run.programs.iter().map(|p| p.entries.clone()).collect(),
+            run: (g.career.run_number, g.saga.ended),
+            ..LinesRun::default()
+        }
+    }
+
     /// Adds the day `g` just played.
     pub fn note(&mut self, g: &GameState) {
         self.days += 1;
@@ -817,7 +840,25 @@ impl LinesRun {
         // A retirement in the span leaves new (empty) programs: fit to the queues now.
         self.lines.resize(programs.len(), Vec::new());
         self.if_true.resize(programs.len(), Vec::new());
+        self.stood.resize(programs.len(), 0);
+        self.seen.resize(programs.len(), Vec::new());
+        let run = (g.career.run_number, g.saga.ended);
+        let new_run = self.known && run != self.run;
+        self.run = run;
+        let known = std::mem::replace(&mut self.known, true);
         for (i, p) in programs.iter().enumerate() {
+            let ran = g.run.today.lines.get(&(i as u32)).is_some_and(|l| !l.is_empty());
+            if new_run || known && self.seen[i] != p.entries {
+                self.lines[i].clear();
+                self.if_true[i].clear();
+                // Loaded today: the day counts if the new lines ran in it already.
+                self.stood[i] = u64::from(ran);
+            } else {
+                self.stood[i] += 1;
+            }
+            if self.seen[i] != p.entries {
+                self.seen[i].clone_from(&p.entries);
+            }
             let row = &mut self.lines[i];
             row.resize(p.entries.len(), None);
             let bits = &mut self.if_true[i];
@@ -840,7 +881,7 @@ impl LinesRun {
         }
     }
 
-    /// The day `g` just played alone.
+    /// The day `g` just played alone, whatever its lines were before it.
     pub fn today(g: &GameState) -> LinesRun {
         let mut l = LinesRun::default();
         l.note(g);

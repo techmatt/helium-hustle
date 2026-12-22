@@ -295,6 +295,14 @@ export interface Host {
   download(text: string, name: string): void;
 }
 
+/** `s` as a load writes it: paused. 446: with nothing holding its clock (a run summary, a fall,
+ * a story page), the speed before a screen that does is the pause too, so "Keep previous" after
+ * a retirement stays paused. */
+export function pausedSave(s: Save): Save {
+  const holding = !!s.summary || !!s.fall || (s.storyPages?.length ?? 0) > 0;
+  return { ...s, speed: 0, ...(holding ? {} : { speedBeforeHold: 0 as const }) };
+}
+
 const POINTS_KEY = 'points';
 
 let host: Host;
@@ -530,7 +538,7 @@ export function leaveTo(body: SaveBody, name: string, from?: string): Promise<vo
       host.resume();
       return failed(`Loading "${name}"`, e);
     }
-    const loaded: Save = { ...body.save, careerId: undefined, record: null, speed: 0, page: undefined, origin: from ? { id: from, mark: '' } : undefined };
+    const loaded: Save = { ...pausedSave(body.save), careerId: undefined, record: null, page: undefined, origin: from ? { id: from, mark: '' } : undefined };
     if (!(await host.leave(loaded, name))) {
       // The game in play goes on: its points again.
       leaving = false;
@@ -663,7 +671,7 @@ export function importEverything(f: BackupFile): Promise<void> {
     }
     host.restore(f.settings, f.libraries);
     if (!reads) return host.reload('a backup restored');
-    const loaded: Save = { ...f.game.save, careerId: undefined, record: null, speed: 0, page: undefined };
+    const loaded: Save = { ...pausedSave(f.game.save), careerId: undefined, record: null, page: undefined };
     if (!(await host.leave(loaded, 'a backup file'))) {
       // The backup's game was not written (storage full; `leave` said why): the game in play
       // stays, with the backup's saves, libraries and settings, and its own restart points.

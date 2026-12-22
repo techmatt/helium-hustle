@@ -69,7 +69,7 @@ export const ELSE_TITLE = 'Else: free; its if decides which body runs';
 export const ELSE_IF_TITLE = 'Else if: checked, for the day, only when every branch above it was false; otherwise free';
 
 /** (416) A `break` line's gutter title: free, like a note. */
-export const BREAK_TITLE = 'Break: free; the game pauses when a program reaches it';
+export const BREAK_TITLE = 'Break: free; the game pauses at the end of any day a program passes it';
 
 export const DOT_TITLE: Record<Dot, string> = {
   green: 'Ran on the last day',

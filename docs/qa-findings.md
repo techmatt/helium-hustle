@@ -7,7 +7,7 @@ The checker that finds most of these is `web/scripts/qa.mjs` ([web/QA.md](../web
 
 ## Fixed
 
-Rows 1-337 (bug hunts 007 to 399) are fixed, summarized here by kind so a hunt doesn't
+Rows 1-360 (bug hunts 007 to 425) are fixed, summarized here by kind so a hunt doesn't
 re-report them; the full rows are in git history (`git log -p -- docs/qa-findings.md`: each
 prune's commit holds the rows it folded). A new fixed row continues the table below, and a
 later prune folds it here.
@@ -100,9 +100,7 @@ later prune folds it here.
   card's combined strengths, at the hull now, against the next wave; Act 2's objective and
   Broadcast Tower's card wording; drafts while paused (no "Queued" note, the setup's notice);
   Ideologies' milestone labels and Space's alert bar at 1280; Text's Apply keeping the typed
-  text; a building bought while paused, then Retire, joining `Career.unlocked` (the Programs
-  pickers: `career::close_run` calls `career::note_unlocked`); qa's own (the dot-over-name
-  and heap checks, Cheats off for run 1, First Contact by its scene id, 360's canonical forms).
+  text; a building bought while paused, then Retire, joining `Career.unlocked`; qa's own.
 - **Rows 314-320 (381, fixed in 398):** the arrival's Continue from the start; a cut nav
   name's title; Earth Tech names broken only at spaces; the left column's compact boredom
   cap; Act 1's first command row; "Career bests (Act 2 runs)"; the action list in IndexedDB.
@@ -118,6 +116,10 @@ later prune folds it here.
   a locked last line's red through the wrap; a tab of only `break` lines; no card for a
   hidden track; another tab's cut Library name; a speed pressed over a pause owed; a hover
   card through a resize; the grip mark's contrast; e2e's and qa's own.
+- **Rows 352-360 (429, 399's and 425's deferred):** a set-aside save's export without its
+  actions; Import everything's failed last write; `break` inside `load {…}` and the `break`
+  card's wording; Space's intel line; Adversaries' order under the pointer; Ctrl+S on Dvorak;
+  the hands-off marker at 1280; text against play (322); one `ListRow` for the three lists.
 
 Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_replays_…`,
 `a_partial_pass_building_that_ran_in_full_is_not_starved`, `unpaid_upkeep_withholds_…`,
@@ -131,19 +133,25 @@ Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_rep
 hunt.mjs A-G (qa's *second tab* check, `npm run unit`), 425's hunt.mjs B, C, F,
 `a_project_paid_in_full_with_no_rate_set_completes`, `a_locked_last_line_stays_red_through_the_wrap`.
 
-New fixed rows go in a table here (the next is 361): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 376): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
-| 352 | A paged save set aside exported as stored, without its actions (399) | Export pulls the list from IndexedDB; missing ranges are named in `actionsMissing`, a note, and a `-partial` file name (429) | `npm run unit` (`asideFile`) |
-| 353 | Import everything whose final write failed resumed the old game, which then wrote its libraries over the backup's (399) | The page reloads to the old game, with a notice (429) | 429's browser_checks.mjs |
-| 354 | `break` inside `load {…}` braces ran, against its card (425) | Allowed by ruling; the card and programs-verbs.md say so (429) | none (text) |
-| 355 | The `break` card said it pauses "every time it is reached" (425) | "at the end of any day a program passes it" (429) | none (text) |
-| 356 | Space's intel line gave the scouts' gross gain as the intel's growth; a ship's fund line "done once complete"; `focus` left out Earth's Focus share; Ice Extractor Tuning's "once they reach" (425) | Reworded (429) | none (text) |
-| 357 | Adversaries' Active-first order moved cards under the pointer (425) | The order holds while the pointer is over the panel (429) | `npm run unit` (`heldOrder`) |
-| 358 | Ctrl+S matched the key code, so Dvorak's Ctrl+O saved; the hands-off marker wrapped at 1280 and pushed Program E down (425) | The letter decides, the code only for a non-Latin key; the tab row's marker is the short "Hands off: N days" and its buttons sit closer under 1600 (429) | 429's browser_checks.mjs |
-| 359 | Text against play (322): Projects' intro, Bootstrap's "%", "the moon", Lean Fleet and Arbitrageur, Earth's Armada's reward, A Ship of Your Own, AEGIS, Tender | Each row's recommended line (429) | none (text) |
-| 360 | The Library, Talents and Saves lists each had their own row, with differing menus and keys (397) | One `ListRow`, the Library's behavior; Saves keeps its Delete confirm (429) | 429's browser_checks.mjs |
+| 361 | An edit anywhere in a program cut short a repeat whose count is a variable (`BATCH x idle`) | The days left stay, as for a number; a variable at 0 too | `program_fuzz.rs`, `variables.rs` |
+| 362 | A waiting `else if` whose condition was typed over in Text was passed unchecked, also when half typed or made an `else` | The wait stays on the line in its place | `a_waiting_else_if_typed_over_is_still_checked` |
+| 363 | A `set speed` line was lost on a day that stopped for another reason (a break, a quest, a page) or whose tab was loaded over; a break or failed load in such a tab too | Noted as the line runs; the page still stops, framing no line | `load_break.rs`, 446's hunt.mjs C, H |
+| 364 | A `load` that found its lines already there left the tab "unsaved", so the next load was held back | The tab is saved | `a_load_that_finds_its_lines_there_leaves_the_tab_saved` |
+| 365 | After a click on a checkbox (Planner mode, a research card's Auto) or a pick from a list, Space flipped it and the speed keys changed the list | The pointer's click gives the focus back; Tab keeps it | 446's hunt.mjs H |
+| 366 | A loaded save, and "Keep previous" after it, could play at once | A load is paused, and so is the run after it | `npm run unit` (`pausedSave`) |
+| 367 | A number half typed in Blocks went to another program when a break moved the tab | Committed to its own line first | 446's hunt.mjs H |
+| 368 | A Text draft or an undo from one career opened in a new one; an undo past a run's start emptied the new run's tab | Drafts belong to their game; that undo is a plain edit | 446's hunt.mjs B |
+| 369 | The startup mark could land on another program where the stored library is laid over a save | Followed by name | 446's hunt.mjs A |
+| 370 | A variable named MAX broke `fund … max`; a mistake in a line typed in capitals, and a wrong ideology in a Fund line, gave a reason about something else | The name is refused; the reason names the mistake | `variables.rs`, `readings.rs` |
+| 371 | Earth Tech: points read "500K" at 499,900 of 500,000; Focus's figure left out the tracks' multiplier; the Fringe note left out its own project | Rounded down short of a threshold; as it lands; named | `npm run unit` (`numDown`) |
+| 372 | "fired k/10" counted days before a program's lines were loaded, or of the run before | Only days the lines stood | `a_span_of_days_starts_over_with_a_programs_lines` |
+| 373 | The Boredom bar said "cap tomorrow" the day before a `retire` line's retirement | "retires tomorrow" | none (text) |
+| 374 | A funded ship line's figures wrapped in their bar ("1,260 /") | A smaller Funded mark there | qa *overflow*, 446's hunt.mjs G |
+| 375 | qa's forced-retirement date check read the bar's year (445); its speculator pools were read on two days | The hover's date; paused first | qa |
 
 ## Deferred (Matt's decisions)
 

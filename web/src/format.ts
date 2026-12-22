@@ -35,6 +35,18 @@ export function num(x: Fx | number, digits = 1): string {
   return trim(n.toFixed(digits));
 }
 
+/** `num`, never above `x`: a count toward a threshold ("499K pts", not "500K" a day early). */
+export function numDown(x: number, digits = 1): string {
+  const a = Math.abs(x);
+  if (x <= 0 || !Number.isFinite(x) || a >= 9e12) return num(x, digits);
+  const v = SUFFIXES.find(([w]) => a >= w && a >= 10_000)?.[0] ?? 1;
+  const m = a / v;
+  const places = v === 1 ? (a >= 100 ? 0 : digits) : m >= 100 ? 0 : m >= 10 ? 1 : 2;
+  const step = 10 ** places;
+  // A hair up first, so a figure already at its places never drops one (0.29 * 100 = 28.99...).
+  return num((Math.floor(m * step + 1e-6) / step) * v, digits);
+}
+
 /** A stretch of calendar days in words: "1 day", "140 days" under a year, then years to one
  * decimal ("2.3 years"); never "0.0 years" or "1 years" (227). Display only: the engine's
  * year length is passed in. */

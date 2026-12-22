@@ -9,7 +9,7 @@
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { EarthTechTrackView, EarthTechUpgradeView, EarthTechView as ETView, View } from '../engine';
-import { calendarDateText, capitalize, num, small } from '../format';
+import { calendarDateText, capitalize, num, numDown, small } from '../format';
 import { act, store, type Store } from '../store';
 import { PanelLine, Section, navShown } from './common';
 import { EffectGroups, groupText } from './effectLines';
@@ -196,13 +196,14 @@ function rateParts(t: EarthTechTrackView): string {
 const times = (x: string) => n(x).toFixed(3).replace(/\.?0+$/, '');
 
 /** The Rationalist multiplier on the Earth Tech you direct (the funnel's and Other income's), as
- * a chip beside the funnel (368: shown there; its hover says it covers Other income too). */
+ * a chip beside the funnel (368: shown there; its hover says it covers the Proving Grounds too, 446: not a
+ * track's own project). */
 function ActiveMult({ et }: { et: ETView }) {
   return (
     <span
       class="et-mult"
       data-testid="et-active-mult"
-      {...tip(`Everything you direct, the funnel and Other income, reaches Earth ×${times(et.active_mult)}: +${pct(n(et.active_per_rank))} per positive Rationalist rank, and a Cortex Theorem's part per positive rank on any faction. The rates shown here include it; Earth's own research is not multiplied.`)}
+      {...tip(`What you send, the funnel and your Proving Grounds, reaches Earth ×${times(et.active_mult)}: +${pct(n(et.active_per_rank))} per positive Rationalist rank, and a Cortex Theorem's part per positive rank on any faction. The rates shown here include it; Earth's own research and a track's own project are not multiplied.`)}
     >
       Rationalist ×{times(et.active_mult)}
     </span>
@@ -330,6 +331,10 @@ function TrackRow({ t, slots, cal, reveal }: { t: EarthTechTrackView; slots: num
   // share of the way (not toward one that waits on its quest); from the row's start
   // before the first. Empty slots on the way are passed over.
   const lastReached = t.upgrades.reduce((a, u, i) => (u.reached ? i : a), -1);
+  // 446: never up to a threshold not reached yet ("500K" at 499,900); once one is, no less than
+  // the scale writes it (166,667 reads 167K on both).
+  const reachedAt = lastReached >= 0 ? num(t.upgrades[lastReached].threshold) : null;
+  const ptsText = num(pts) === reachedAt ? reachedAt : numDown(pts);
   let lit = 0;
   if (!t.locked) {
     const last = lastReached >= 0 ? t.upgrades[lastReached] : null;
@@ -353,7 +358,7 @@ function TrackRow({ t, slots, cal, reveal }: { t: EarthTechTrackView; slots: num
             {t.locked ?? rate(n(t.rate))}
           </span>
           <span class="muted small" data-testid={`et-points-${t.id}`}>
-            {num(t.points)} pts
+            {ptsText} pts
           </span>
           {!t.locked && (
             <span class="muted small et-lever" data-testid={`et-lever-${t.id}`}>
@@ -363,7 +368,7 @@ function TrackRow({ t, slots, cal, reveal }: { t: EarthTechTrackView; slots: num
           )}
           {!t.passive && !t.locked && (
             <span class="muted small et-no-passive" data-testid={`et-no-passive-${t.id}`}>
-              Grows only from Focus and the Earth Tech you direct.
+              Grows only from Focus, its own project and the Earth Tech you direct.
             </span>
           )}
         </div>

@@ -25,7 +25,8 @@ line's pass, `until done` mark and this pass's results (413) cleared, so each li
 (paused, the next tick); it is no program edit, so the hands-off marker stands
 ([achievements.md](achievements.md)). `edit_program`
 (`from[j]`: new line `j`'s old line, null if new) keeps it on its instruction; a deleted line's
-pointer goes to the line after the last kept one above (wrapping). Repeat records,
+pointer goes to the line after the last kept one above (wrapping). A repeat keeps its days done,
+unless its count (446: a variable's value then) is now at or under them: the pointer moves on. Repeat records,
 today's outcomes and this pass's results move with their lines (a line edited into another
 has none). A body line carries `"depth": N` (left out at 0; a line
 saved before 311 with `"indented": true` reads as depth 1).

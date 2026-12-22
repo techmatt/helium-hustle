@@ -35,7 +35,9 @@ pub fn name_ok(r: &Rules, name: &str) -> Result<(), String> {
     if name.chars().count() > max {
         return Err(format!("{name:?}: a variable's name is at most {max} characters"));
     }
-    if !not_a_game_word(name) {
+    // 446: `max` ends a `fund` line. Refused here alone, so a table that already holds one
+    // still reads its lines.
+    if !not_a_game_word(name) || name == "MAX" {
         return Err(format!("{name:?} is already a name in the game"));
     }
     Ok(())

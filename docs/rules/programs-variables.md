@@ -22,8 +22,8 @@ that, below).
 least two characters (a single capital letter is a program tab's) and at most
 `variable_name_max` characters (`variables::name_ok`). A name may not be a command's,
 building's, resource's, research's, project's or Earth Tech track's id or name in any case
-(`AEGIS`), nor a word the text form reads where a number goes: a reading (`DAY`, `YEAR`) or
-`ALL` (`variables::not_a_game_word`), so a line naming one never reads two ways.
+(`AEGIS`), nor a word the text form reads where a number goes: a reading (`DAY`, `YEAR`),
+`ALL` or (446) `MAX` (`variables::name_ok`), so a line naming one never reads two ways.
 
 **Where a variable stands.** A variable may stand anywhere a number goes:
 

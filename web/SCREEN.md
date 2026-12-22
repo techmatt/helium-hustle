@@ -37,7 +37,7 @@ Three columns, a status bar:
 - **Bottom:** the calendar line ("Timeline 4 · 2124 · Run 2 · Uptime: 9 years, 113 days", the full
   date and the uptime in days in its hover; before the reveal "Year 2 · Run 1 · Uptime: …"; years until arrival only in Space and the Timeline view, 258), Boredom and Energy with their rates
   (in Act 1 boredom is a plain number with its daily rate; from Act 2 a bar against its cap,
-  "cap tomorrow" the day before a forced retirement); with Cheats on, the autoplayer's
+  "retires tomorrow" the day before a retirement); with Cheats on, the autoplayer's
   On/Off and Click through (`ui/Autoplay.tsx`, [README.md](README.md), *The autoplayer*).
 - **Takeover views** (`Takeover.tsx`, listed in `ui/App.tsx`): a large view over the middle
   and right columns, under its one-row header (`PanelHeader`: title · help line, a stat

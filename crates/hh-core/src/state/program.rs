@@ -1007,8 +1007,8 @@ impl LineResults {
 }
 
 /// (416) Program lines a pointer passed today, (program, line), in the order passed (a line
-/// passed again, again): `Today.breaks`, `locked_loads` and `held_loads`, which the page breaks on
-/// (wasm `advance_run`). Display only, as [`LineResults`]: never saved (`Today`'s
+/// passed again, again): `Today.breaks`, `locked_loads`, `held_loads` and (446) `failed_loads`,
+/// `speeds` and `replaced`, which the page stops on (wasm `advance_run`). Display only, as [`LineResults`]: never saved (`Today`'s
 /// `serde(skip)`) and equal to any other.
 #[derive(Debug, Clone, Default)]
 pub struct LinesPassed<T = (u32, u32)>(pub Vec<T>);
