@@ -18,7 +18,11 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   play Act 1's one long run and show tutorial fallout first (310 gated two levers to Act 2).
   A change to how programs run reworks the generalist before any hands-free read: it plays
   every career up to the hand-over, so a set read behind a stalled generalist says nothing
-  about the set (430).
+  about the set (430). It also runs `npm run e2e` (about 4 minutes; its program sections
+  count a line's runs, and four were stale after 430) and greps the pages that state the
+  rule in prose: `docs/ui/programs.md`, `docs/rulings/programs-editor.md`,
+  `docs/rulings/ui-cards.md` and the hovers in `web/src/ui/Commands.tsx` and
+  `ProgramLines.tsx`.
 - **What moves which constant:** the content hash moves with any byte of a `content/*.json`
   file or `configs/battle.json` (the game plays their rows; `prose*.md` and `panels.json`, the
   panels' intros and help lines, are not hashed: a text edit there moves no constant), the

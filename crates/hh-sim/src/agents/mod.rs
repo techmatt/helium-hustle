@@ -881,8 +881,8 @@ mod tiers {
     /// career casual gets no farther than medium, medium no farther than skilled (200, Matt's
     /// call). 417 (Matt, Dec 20): ties allowed, since at the Blueprint Archive's 1,000 science
     /// no tier finished it in these careers then; strict order again once the generalist
-    /// learns to save science for it (430: two tiers finish it now and tie, below; whether
-    /// the order turns strict is put to Matt, conductor question 430_processors_repeat__1);
+    /// learns to save science for it (430: two tiers finish it now and tie, below; the
+    /// planner's review of 430 kept ties allowed, docs/rulings/sim-players.md);
     /// casual still buys research in run 1 (its bar since the plain author went, Matt's
     /// call: the old "past the Blueprints" went with casual's plan).
     ///

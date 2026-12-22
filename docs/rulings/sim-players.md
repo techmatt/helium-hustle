@@ -141,9 +141,9 @@ split from [sim.md](sim.md) (188). What each knob named here is (`table_hold`, `
   science); strict order again once the generalist saves science for it. *Off in 429, on
   again in 430 (Matt, Dec 20; `TIER_ORDER_CHECKED`):* red from 428's Depot stores until 430
   fixed the players' play; on seed 1 medium and skilled now both finish the Archive in run 3,
-  a tie on reach the test still passes. *Open (430, put to Matt):* 417's condition for ties
-  (no tier finishes the Archive) no longer holds, so by its letter the order is strict and
-  skilled does not meet it.
+  a tie on reach the test still passes. *Settled (the planner's review of 430, Dec 21):* ties stay
+  allowed though two tiers now finish the Archive; the check guards only against a lower
+  tier passing a higher one.
 - **Players run plans (Matt, 2026-11-28; 147; the expert's since 221).** *What to do* is a
   plan (data: phases keyed to landmarks, never days); *how to play it* is the agent. The
   expert plays the one hand-written arc plan (since 288 one Act 1 run, [sim.md](sim.md)), the planner under the author choosing what to
