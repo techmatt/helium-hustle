@@ -1,5 +1,5 @@
-//! (416) The page's break on load failure reads which `load` lines failed on the day just
-//! played, and why (docs/rules/programs.md, *Running*). Display only: nothing here changes
+//! (416) The page's break on load failure reads which `load` lines failed (441: or were held
+//! back) on the day just played, and why (docs/rules/programs.md, *Running*). Display only: nothing here changes
 //! play.
 
 use super::support::{act, put};
@@ -54,9 +54,9 @@ fn a_missing_talent_setup_says_why() {
 }
 
 /// An amber skip (a load held back by the tab's unsaved edits) and another verb's failure
-/// are no load failures.
+/// are no load failures; the held load is listed apart (441), for its day only, never saved.
 #[test]
-fn a_held_back_load_and_other_failures_are_not_listed() {
+fn a_held_back_load_is_listed_apart_and_other_failures_not_at_all() {
     let r = rules();
     let mut g = game(&r);
     r.apply(&mut g, &Action::SetProgram { program: 1, entries: vec![Entry::command("idle", 2)] }).unwrap();
@@ -68,12 +68,34 @@ fn a_held_back_load_and_other_failures_are_not_listed() {
     assert_eq!(outcomes(&g)[0], Some(O::Done));
     assert!(programs::loads_failed_today(&g).is_empty());
     assert_eq!(result(&r, &g), (Some(K::Skipped), None));
+    assert_eq!(programs::loads_held_today(&g), [(0, 0, 1)]);
+    assert_eq!(programs::load_held_why(1), "Program B has unsaved edits");
+    assert!(!serde_json::to_string(&g).unwrap().contains("held_loads"));
     set(&mut g, "credits", "0");
     put(&r, &mut g, vec![Entry::new(Op::Build { building: "solar_panel".into(), up_to: None })]).unwrap();
     r.advance(&mut g, 1);
     assert_eq!(outcomes(&g)[0], Some(O::Failed));
     assert!(programs::loads_failed_today(&g).is_empty());
     assert_eq!(result(&r, &g), (Some(K::Failed), None));
+    assert!(programs::loads_held_today(&g).is_empty());
+}
+
+/// (441) An inline load held back is listed too; once the tab's edits are saved the line
+/// loads and is listed no more.
+#[test]
+fn a_held_back_inline_load_is_listed_until_the_edits_are_saved() {
+    let r = rules();
+    let mut g = game(&r);
+    r.apply(&mut g, &Action::SetProgram { program: 1, entries: vec![Entry::command("idle", 3)] }).unwrap();
+    put(&r, &mut g, vec![act(Verb::LoadInline, Some("idle"), Some(1), None)]).unwrap();
+    for day in 0..2 {
+        r.advance(&mut g, 1);
+        assert_eq!(programs::loads_held_today(&g), [(0, 0, 1)], "day {day}");
+    }
+    r.apply(&mut g, &Action::SaveLoadout { program: 1, slot: None, name: "Mine".into() }).unwrap();
+    r.advance(&mut g, 1);
+    assert!(programs::loads_held_today(&g).is_empty());
+    assert_eq!(g.run.programs[1].entries, [Entry::command("idle", 1)]);
 }
 
 /// A `break` line reads and writes back as `break`, is open from the start, costs no step

@@ -928,19 +928,19 @@ impl LineResults {
 }
 
 /// (416) Program lines a pointer passed today, (program, line), in the order passed (a line
-/// passed again, again): `Today.breaks` and `Today.locked_loads`, which the page breaks on
+/// passed again, again): `Today.breaks`, `locked_loads` and `held_loads`, which the page breaks on
 /// (wasm `advance_run`). Display only, as [`LineResults`]: never saved (`Today`'s
 /// `serde(skip)`) and equal to any other.
 #[derive(Debug, Clone, Default)]
-pub struct LinesPassed(pub Vec<(u32, u32)>);
+pub struct LinesPassed<T = (u32, u32)>(pub Vec<T>);
 
-impl PartialEq for LinesPassed {
+impl<T> PartialEq for LinesPassed<T> {
     fn eq(&self, _: &Self) -> bool {
         true
     }
 }
 
-impl Eq for LinesPassed {}
+impl<T> Eq for LinesPassed<T> {}
 
 /// (395) A tab's lines against what was last loaded into it or saved from it.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

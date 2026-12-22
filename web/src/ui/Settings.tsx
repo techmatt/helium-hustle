@@ -49,7 +49,7 @@ import { speedsOffered } from '../speeds';
 const CHEATS_TIP =
   'Cheats: a cheat marks the game as cheated permanently. While on, Earth Tech and Ideologies show what is hidden (that marks nothing).';
 const BREAK_TIP =
-  "When a program's load line fails, pause the game and open Programs on that line.";
+  "When a program's load line fails, or a tab's unsaved edits hold it back, pause the game and open Programs on that line.";
 const AFTER_RETIREMENT_TIP =
   'Choose the speed every new run starts at. Pause stops the game on the first day, before your programs run a line. Keep previous keeps the speed the last run ended at.';
 const FAST_TIP = '50x and 200x without Accelerated Scheduling (a display switch, nothing in the replay).';

@@ -14,7 +14,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { engine, type CodeToken, type Entry, type ParsedText, type ProgramView, type View } from '../engine';
 import { slotLetter } from '../format';
-import { act, breakLine, onPlayerSpeed, parseProgramText, setNotice, store, type Store } from '../store';
+import { act, breakLine, keepBreakNotice, onPlayerSpeed, parseProgramText, setNotice, store, type Store } from '../store';
 import { BREAK_TITLE, DOT_TITLE, ELSE_TITLE, GutterMark, entryStatus, flaggedStatus, noteStatus, type LineStatus } from './Gutter';
 import { InstructionPanel } from './Instructions';
 import { indentText, insertLine, matchOrigins } from './programEdit';
@@ -248,7 +248,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     window.addEventListener('pagehide', leave);
     return () => {
       window.removeEventListener('pagehide', leave);
-      leave();
+      keepBreakNotice(leave);
     };
   }, []);
 
@@ -576,7 +576,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
               const hover = e?.op === 'command' && c ? commandHelp(c.id, e.count, st?.note) : tip(st?.note);
               if (k === brkText && brk?.reason) {
                 return (
-                  <div key={k} class="te-row te-note te-note-failed te-break" data-testid="load-break-why" {...tip(`Load failed: ${brk.reason}`)}>
+                  <div key={k} class={`te-row te-note te-note-${brk.held ? 'held' : 'failed'} te-break`} data-testid="load-break-why" {...tip(`Load ${brk.held ? 'skipped' : 'failed'}: ${brk.reason}`)}>
                     {brk.reason}
                   </div>
                 );

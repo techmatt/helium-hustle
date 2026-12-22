@@ -1727,6 +1727,9 @@ export interface Advanced {
   speed?: number;
   /** (416) A watched `load` line failed on the last tick, and why: the chunk stopped there. */
   load_failed?: { program: number; line: number; why: string | null };
+  /** (441) A watched `load` line held back on the last tick by the unsaved edits of `tab`, and
+   * why: the chunk stopped there. */
+  load_held?: { program: number; line: number; tab: number; why: string };
   /** (416) A `break` line a pointer passed on the last tick (watched): the chunk stopped there. */
   break_at?: [number, number];
   record?: RecordLine[];
@@ -1759,8 +1762,9 @@ export const engine = {
   /** Plays up to `ticks` days, stopping after a tick that retired the run, changed the
    * active quest, ended the timeline, fought a wave or brought a big beat (`beat`); also returns the program lines run over those ticks. `stopped`: it
    * stopped early; `ran`: the ticks it ran. `watch` (416): `''` watches nothing, else
-   * `{"loads": null | [[program, line], ...]}`: a `break` line passed stops it (`break_at`),
-   * and with `loads` a failed `load` line not among those pairs (`load_failed`). */
+   * `{"loads": null | [[program, line], ...], "held": [[program, line], ...]}`: a `break` line
+   * passed stops it (`break_at`), and with `loads` a failed `load` line not among those pairs
+   * (`load_failed`) or (441) one held back by unsaved edits not among `held`'s (`load_held`). */
   advanceRun: (state: string, ticks: number, watch = ''): Advanced => JSON.parse(wasm.advance_run(state, ticks, watch)),
   /** The play record a career's log keeps as it plays (`hh_sim::playrecord`): feed it
    * every state reached (its `advance_run` records each tick), log the lines it returns.

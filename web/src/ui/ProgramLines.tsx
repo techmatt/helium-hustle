@@ -35,7 +35,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
   // it did over those days, with no pointer.
   const span = daysPerWake(s.speed) > 1;
   const spanOutcomes = s.lines?.lines[program];
-  // 416: paused on a break of this tab (a `break` line, a failed `load`): it is framed as the
+  // 416: paused on a break of this tab (a `break` line, a failed or held back `load`): it is framed as the
   // current line.
   const brk = breakLine(s, program);
   const move = (from: number, to: number) => {
@@ -197,7 +197,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                     data-line-why={(brk?.line === i && brk.reason) || error !== null || locked !== null || why ? '' : undefined}
                   >
                     {brk?.line === i && brk.reason ? (
-                      <span class="load-break-why" data-testid="load-break-why" {...tip(`Load failed: ${brk.reason}`)}>
+                      <span class={`load-break-why${brk.held ? ' held' : ''}`} data-testid="load-break-why" {...tip(`Load ${brk.held ? 'skipped' : 'failed'}: ${brk.reason}`)}>
                         {brk.reason}
                       </span>
                     ) : error !== null ? (

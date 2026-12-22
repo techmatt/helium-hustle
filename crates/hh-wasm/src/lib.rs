@@ -138,7 +138,8 @@ pub fn advance(state_json: &str, ticks: u32) -> Result<String, JsValue> {
 /// (416: `""` watches nothing, else a [`Watch`] as JSON), after a tick on which a pointer
 /// passed a `break` line (`break_at`, the first) or, with `loads`, a `load` line failed
 /// (`load_failed`: the first not among the `[program, line]` pairs already broken on, with
-/// why), both also kept on a tick that stopped it for another reason.
+/// why) or (441) was held back by its tab's unsaved edits (`load_held`, likewise against
+/// `held`), all also kept on a tick that stopped it for another reason.
 /// Returns `{"state": <the new state's
 /// JSON, as a string>, "lines": <the program lines run over the ticks,
 /// hh_core::view::LinesRun>, "stopped": <it stopped early>, "ran": <the ticks
@@ -152,11 +153,13 @@ pub fn advance_run(state_json: &str, ticks: u32, watch: &str) -> Result<String, 
 
 /// (416) What a page's [`advance_run`] stops for besides its usual stops: every `break` line
 /// passed, and with `loads` (Settings' break on load failure) a failed `load` line not among
-/// those pairs (`[program, line]`, the lines broken on already).
+/// those pairs (`[program, line]`, the lines broken on already), or (441) one held back by
+/// unsaved edits not among `held`'s pairs.
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Watch {
     loads: Option<Vec<(u32, u32)>>,
+    held: Vec<(u32, u32)>,
 }
 
 /// (416) A watched `load` line that failed: where, and why (`programs::load_failed_why`).
@@ -165,6 +168,16 @@ struct LoadFailed {
     program: u32,
     line: u32,
     why: Option<String>,
+}
+
+/// (441) A watched `load` line held back: where, the tab whose unsaved edits held it, and why
+/// (`programs::load_held_why`).
+#[derive(Serialize)]
+struct LoadHeld {
+    program: u32,
+    line: u32,
+    tab: u32,
+    why: String,
 }
 
 /// [`advance_run`], with a [`Recorder`] watching each tick: its new record lines come
@@ -177,7 +190,7 @@ fn advance_run_with(
 ) -> Result<String, JsValue> {
     let watch: Option<Watch> =
         if watch.is_empty() { None } else { Some(serde_json::from_str(watch).map_err(|e| err(e.to_string()))?) };
-    let loads = watch.as_ref().and_then(|w| w.loads.as_ref());
+    let loads = watch.as_ref().and_then(|w| w.loads.as_ref().map(|loads| (loads, &w.held)));
     let (r, mut g) = load(state_json)?;
     let run = g.career.run_number;
     let quest = active_quest_id(&g);
@@ -194,6 +207,7 @@ fn advance_run_with(
     let mut beat = false;
     let mut speed = None;
     let mut load_failed = None;
+    let mut load_held = None;
     let mut break_at = None;
     let mut ran = 0u32;
     let mut record = Vec::new();
@@ -207,12 +221,12 @@ fn advance_run_with(
         if let Some(rec) = rec.as_deref_mut() {
             record.extend(rec.rec.observe(&rec.ms, &r, &g, true));
         }
-        // 416: a `break` passed or a watched `load` failed this tick, kept even when the tick
+        // 416: a `break` passed or a watched `load` failed (441: or held back) this tick, kept even when the tick
         // stops the chunk for another reason (a quest change, a wave).
         if watch.is_some() {
             break_at = g.run.today.breaks.0.first().copied();
         }
-        if let Some(skip) = loads {
+        if let Some((skip, skip_held)) = loads {
             load_failed = hh_core::modules::programs::loads_failed_today(&g)
                 .into_iter()
                 .find(|l| !skip.contains(l))
@@ -220,6 +234,15 @@ fn advance_run_with(
                     program,
                     line,
                     why: hh_core::modules::programs::load_failed_why(&r, &g, program, line),
+                });
+            load_held = hh_core::modules::programs::loads_held_today(&g)
+                .into_iter()
+                .find(|&(program, line, _)| !skip_held.contains(&(program, line)))
+                .map(|(program, line, tab)| LoadHeld {
+                    program,
+                    line,
+                    tab,
+                    why: hh_core::modules::programs::load_held_why(tab),
                 });
         }
         beat = beats_met(&r, &g) != beats;
@@ -233,7 +256,7 @@ fn advance_run_with(
             break;
         }
         speed = hh_core::modules::programs::speed_asked(&g);
-        if speed.is_some() || load_failed.is_some() || break_at.is_some() {
+        if speed.is_some() || load_failed.is_some() || load_held.is_some() || break_at.is_some() {
             break;
         }
     }
@@ -255,6 +278,10 @@ fn advance_run_with(
         /// stopped there.
         #[serde(skip_serializing_if = "Option::is_none")]
         load_failed: Option<LoadFailed>,
+        /// (441) A watched `load` line held back by unsaved edits on the last tick run; the
+        /// chunk stopped there.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        load_held: Option<LoadHeld>,
         /// (416) With a watch, the first `break` line a pointer passed on the last tick run,
         /// `[program, line]`; the chunk stopped there.
         #[serde(skip_serializing_if = "Option::is_none")]
@@ -262,7 +289,8 @@ fn advance_run_with(
         #[serde(skip_serializing_if = "Vec::is_empty")]
         record: Vec<hh_sim::playrecord::Line>,
     }
-    Ok(to_json(&Advanced { state: hand_out(g), lines, stopped, beat, ran, speed, load_failed, break_at, record }))
+    let state = hand_out(g);
+    Ok(to_json(&Advanced { state, lines, stopped, beat, ran, speed, load_failed, load_held, break_at, record }))
 }
 
 /// The play record a career's log keeps as it plays (`hh_sim::playrecord`; Matt,

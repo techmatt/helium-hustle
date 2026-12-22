@@ -162,13 +162,15 @@ export interface Fall {
   summary: EndSummary;
 }
 
-/** (416) A break on a program line (`Store.programBreak`): a failed `load` line (its `reason`)
- * or a `break` line (`reason` null). */
+/** (416) A break on a program line (`Store.programBreak`): a failed `load` line (its `reason`),
+ * (441) one its tab's unsaved edits held back (`held`, its `reason`) or a `break` line
+ * (`reason` null). */
 export interface ProgramBreak {
   id: number;
   program: number;
   line: number;
   reason: string | null;
+  held: boolean;
   entries: string;
   /** Its "Paused: …" notice, taken down when play resumes. */
   notice: string;
@@ -692,6 +694,7 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
   // 416: a game loaded or begun breaks afresh.
   if (reset) {
     broken.clear();
+    heldBroken.clear();
     store.programBreak = null;
   }
   let v = engine.view(game.state);
@@ -758,6 +761,7 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     if (talentsNow !== storedTalents) storageSet(TALENTS_KEY, talentsNow);
   }
   store.view = v;
+  forgetHeld(v);
   // Only the redraw after ticks has lines run; after an action or a load the queues may differ.
   store.lines = ranLines;
   if (ranLines) noteIfTrue(v, ranLines);
@@ -1122,10 +1126,10 @@ function runTicks(ticks: number, toQuest = true): void {
   let lines: LinesRun | null = null;
   // 359: the speed a `set speed` line asked for (0: pause), taken once the days stop.
   let asked: number | undefined;
-  // 416: a `break` line, and a failed `load` line (Settings' switch), break the game: the
-  // clock's wakes only, never a jump or the autopilot (the autoplayer's play still breaks).
+  // 416: a `break` line, and a failed or (441) held back `load` line (Settings' switch), break
+  // the game: the clock's wakes only, never a jump or the autopilot (the autoplayer's play still breaks).
   const watching = toQuest && !stoodDown;
-  let broke: { at: [number, number]; reason: string | null } | null = null;
+  let broke: { at: [number, number]; reason: string | null; held?: boolean } | null = null;
   while (ticks > 0) {
     // The autoplayer's look falls due before the next tick: it acts, then the days go on
     // (a retirement it chose stops them: the summary holds the clock).
@@ -1159,11 +1163,17 @@ function runTicks(ticks: number, toQuest = true): void {
     if (r.stopped && (head().career.run_number !== run || fell())) endedState = r.ran > 1 ? engine.advanceRun(pre, r.ran - 1).state : pre;
     // 416: a failed `load` line not broken on yet, or a `break` passed: the days stop on its
     // day, paused (on a day that also stops them for a quest or a wave too). A load failure
-    // wins a day with both: it breaks once, a `break` every time.
+    // wins a day with both, then a held back load: they break once, a `break` every time.
     const failed = r.load_failed;
     if (failed) {
       broke = { at: [failed.program, failed.line], reason: failed.why ?? "it couldn't run" };
       noteBroken(r.state, broke.at);
+      break;
+    }
+    const heldBack = r.load_held;
+    if (heldBack) {
+      broke = { at: [heldBack.program, heldBack.line], reason: heldBack.why, held: true };
+      noteBroken(r.state, broke.at, heldBack.tab);
       break;
     }
     if (r.break_at) {
@@ -1187,14 +1197,17 @@ function runTicks(ticks: number, toQuest = true): void {
   // Before the refresh: a story drop to 1x on the same day (355) still wins.
   if (asked !== undefined && !broke) programSpeed(asked);
   refresh();
-  if (broke) breakAt(broke.at, broke.reason);
+  if (broke) breakAt(broke.at, broke.reason, broke.held);
 }
 
-// ---- 416: breaks: a `break` line, a failed `load` line ----------------------------------
+// ---- 416: breaks: a `break` line, a failed or held back `load` line ----------------------
 
 /** The `load` lines broken on (`program:line`), each with the run and its tab's lines then:
  * it breaks again only once its tab's lines or the run differ (or a game loads). */
 const broken = new Map<string, string>();
+/** (441) The same for the `load` lines broken on because unsaved edits held them back, with the
+ * tab those edits are in: once it has none (`forgetHeld`), the line may break again. */
+const heldBroken = new Map<string, { was: string; tab: number }>();
 let breaks = 0;
 
 /** A run and its tab `program`'s lines, as `broken` keeps them: the run number and falls,
@@ -1205,38 +1218,52 @@ function brokenKey(run: number, ended: number, entries: unknown): string {
 
 type ProgramsHead = StateHead & { run: { programs: { entries: unknown }[] } };
 
-function noteBroken(state: string, [program, line]: [number, number]): void {
+/** `heldBy`: the tab whose unsaved edits held the load back (none: it failed). */
+function noteBroken(state: string, [program, line]: [number, number], heldBy?: number): void {
   const g = JSON.parse(state) as ProgramsHead;
-  broken.set(`${program}:${line}`, brokenKey(g.career.run_number, g.saga?.ended ?? 0, g.run.programs[program]?.entries));
+  const was = brokenKey(g.career.run_number, g.saga?.ended ?? 0, g.run.programs[program]?.entries);
+  if (heldBy === undefined) broken.set(`${program}:${line}`, was);
+  else heldBroken.set(`${program}:${line}`, { was, tab: heldBy });
 }
 
-/** `advance_run`'s watch: every `break` line, and with Settings' switch on the failed `load`
- * lines but those broken on that still stand as they were (a changed tab or a new run
- * forgets its line). */
+/** (441) Forgets the held back lines whose tab has no unsaved edits now. At every new view, an
+ * action's too: edits saved and new ones made in one pause break again. An emptied tab with a
+ * source reads `unsaved` in the view (402) but holds no load back, unless by a draft. */
+function forgetHeld(v: View): void {
+  for (const [k, { tab }] of [...heldBroken]) {
+    const p = v.programs[tab];
+    if (!p?.unsaved || (p.entries.length === 0 && !p.draft)) heldBroken.delete(k);
+  }
+}
+
+/** `advance_run`'s watch: every `break` line, and with Settings' switch on the failed and the
+ * held back `load` lines but those broken on that still stand as they were (a changed tab or
+ * a new run forgets its line). */
 function breakWatch(): string {
-  return JSON.stringify({ loads: store.breakOnLoad ? loadsBroken() : null });
+  if (!store.breakOnLoad) return JSON.stringify({ loads: null, held: [] });
+  return JSON.stringify({ loads: stillBroken(broken, (was) => was), held: stillBroken(heldBroken, (x) => x.was) });
 }
 
 /** The lines broken on that still stand, read off the view (the wake's start: a tab a `load`
  * changes mid-wake is caught at the next one), so no wake parses the whole state. */
-function loadsBroken(): [number, number][] {
-  if (broken.size === 0) return [];
+function stillBroken<T>(lines: Map<string, T>, wasOf: (x: T) => string): [number, number][] {
+  if (lines.size === 0) return [];
   const v = store.view;
   const still: [number, number][] = [];
-  for (const [k, was] of [...broken]) {
+  for (const [k, x] of [...lines]) {
     const [program, line] = k.split(':').map(Number);
-    if (brokenKey(v.run, v.saga.ended, v.programs[program]?.entries) === was) still.push([program, line]);
-    else broken.delete(k);
+    if (brokenKey(v.run, v.saga.ended, v.programs[program]?.entries) === wasOf(x)) still.push([program, line]);
+    else lines.delete(k);
   }
   return still;
 }
 
 /** Breaks on line `line` of tab `program`: a `break` passed (`reason` null), or a `load`
- * line just failed (why). Pauses (as the space key does, but no player speed change: a Text
+ * line just failed, or (`heldBack`) was held back by unsaved edits (why). Pauses (as the space key does, but no player speed change: a Text
  * draft is not applied, and the hands-off marker never hears of it) and asks App to open
  * Programs on it, with the notice. A modal the day opened keeps the game paused when it
  * closes. */
-function breakAt([program, line]: [number, number], reason: string | null): void {
+function breakAt([program, line]: [number, number], reason: string | null, heldBack = false): void {
   // The wake in progress has run its days: none more are owed at the old speed.
   clock.forgetTimeAway();
   setSpeed(0);
@@ -1247,21 +1274,35 @@ function breakAt([program, line]: [number, number], reason: string | null): void
     if (!store.summary && !store.fall) speedBeforeHold = 0;
   }
   const p = store.view.programs[program];
-  const notice = reason === null ? 'Paused: break' : `Paused: load failed — ${reason.replace(/\.$/, '')}.`;
-  store.programBreak = { id: ++breaks, program, line, reason, entries: JSON.stringify(p?.entries ?? []), notice, opened: false };
-  playlog.log('program_break', { program, line, reason });
+  const notice = reason === null ? 'Paused: break' : `Paused: load ${heldBack ? 'skipped' : 'failed'} — ${reason.replace(/\.$/, '')}.`;
+  store.programBreak = { id: ++breaks, program, line, reason, held: heldBack, entries: JSON.stringify(p?.entries ?? []), notice, opened: false };
+  playlog.log('program_break', { program, line, reason, ...(heldBack ? { held: true } : {}) });
   setNotice(notice);
   emit();
 }
 
 /** (416) The break's line in tab `program` as the view now holds it: the row Programs frames,
  * or null (no break, another tab, playing on, or its lines changed since). */
-export function breakLine(s: Store, program: number): { line: number; reason: string | null } | null {
+export function breakLine(s: Store, program: number): { line: number; reason: string | null; held: boolean } | null {
   const b = s.programBreak;
   if (!b || b.program !== program || s.speed !== 0) return null;
   const p = s.view.programs[program];
   if (!p || JSON.stringify(p.entries) !== b.entries) return null;
-  return { line: b.line, reason: b.reason };
+  return { line: b.line, reason: b.reason, held: b.held };
+}
+
+/** (441) Runs `f`, keeping a standing break's "Paused: …" notice over it: a break may move
+ * Programs off a tab with a Text draft, whose lines are then applied by actions, and an
+ * accepted action clears the notice line. What `f` itself says (a draft not saved) follows it. */
+export function keepBreakNotice(f: () => void): void {
+  const b = store.programBreak;
+  if (b === null || store.notice !== b.notice) return f();
+  // Taken down meanwhile, so a refusal in `f` never reads it as its own reason.
+  store.notice = null;
+  f();
+  if (store.programBreak !== b) return;
+  if (store.notice !== null) b.notice += ` ${store.notice}`;
+  setNotice(b.notice);
 }
 
 /** (359) A program's `set speed` line: the clock takes its speed from the day it ran
@@ -1536,6 +1577,7 @@ export function act(action: Action): boolean {
     return false;
   }
   const run = store.view.run;
+  const breakBefore = store.programBreak;
   clock.wake(); // settle the ticks owed so the action lands between the right ticks
   if (store.view.run !== run) {
     // Those ticks ended the run: the click was meant for the run that is gone.
@@ -1548,7 +1590,8 @@ export function act(action: Action): boolean {
   if (CORTEX_EDITS.has(action.type) && playerPaused() && store.view.cortex && !store.view.cortex.draft)
     applyNow({ type: 'cortex_draft' }, run, null);
   const ok = applyNow(action, run, null);
-  if (ok) store.notice = null;
+  // 441: a break those ticks just raised keeps its "Paused: …" notice.
+  if (ok) store.notice = store.programBreak && store.programBreak !== breakBefore ? store.programBreak.notice : null;
   save();
   refresh();
   return ok;

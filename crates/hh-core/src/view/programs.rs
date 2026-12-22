@@ -257,7 +257,7 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
                 (Some(LineOutcome::Skipped), None) => "output would pass its cap".to_string(),
                 // (395) A `load` held back: the tab it names has unsaved edits.
                 (Some(LineOutcome::Done), None) if held_back.is_some() => {
-                    format!("Program {} has unsaved edits", crate::state::slot_letter(held_back.unwrap_or_default()))
+                    programs::load_held_why(held_back.unwrap_or_default())
                 }
                 // (393) Not a pad line whose count is a variable at 0: done as any command's.
                 (Some(LineOutcome::Done), None)

@@ -58,8 +58,10 @@ for the day it failed (`programs::loads_failed_today`; a locked one passed over 
 `Today.locked_loads`, display only, never saved), with why (`load_failed_why`: its lock, or
 `programs::load_failure`: no saved program or talent setup of that name, lines the tab
 refuses, the Cortex not open; the view's result carries the latter as `why`). A load held back
-by unsaved edits is done, never failed. Display only: the page's break on load failure reads
-them (wasm `advance_run`'s `load_failed`; [docs/rulings/programs-panels.md](../rulings/programs-panels.md), *Breaks*).
+by unsaved edits is done, never failed; it is listed apart for its day with the tab that holds
+them (441: `Today.held_loads`, never saved; `loads_held_today`, `load_held_why`). Display only:
+the page's break on load failure reads both lists (wasm `advance_run`'s `load_failed` and
+`load_held`; [docs/rulings/programs-panels.md](../rulings/programs-panels.md), *Breaks*).
 
 **Bootstrap's lines.** `focus`, `pick` and `send science` (and the readings Run
 number and Timeline, and any `%` on a reading: [programs-readings.md](programs-readings.md))

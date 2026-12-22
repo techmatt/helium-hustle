@@ -1219,7 +1219,8 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         // goal already met is done, like `build ... up to N`).
         // (393) A pad line whose count is a variable at 0 is done as any command's is: in full.
         // (395) A `load` held back by its tab's unsaved edits likewise: its `Done` is no load.
-        let blocked = load_blocked(g, &op).is_some();
+        let held_by = load_blocked(g, &op);
+        let blocked = held_by.is_some();
         let verb = blocked || pads_line(&op) && !var.as_ref().is_some_and(|v| variables::count(g, v) == 0);
         // 293: a `pick` on a row not reached yet is skipped, not trouble: in full. (405) So is
         // a `fund` line whose project isn't open yet: a wait.
@@ -1272,6 +1273,11 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         if free || lock.is_some() {
             pass_free(r, g, i, (line, depth), &op, FreeLine { lock, block, decided: is_else_line }, &mut passed_locked);
             continue;
+        }
+        // 441: a `load` its tab's unsaved edits hold back, noted as it runs (a later line today
+        // may leave that tab saved).
+        if let Some(tab) = held_by {
+            g.run.today.held_loads.0.push((i as u32, line as u32, tab));
         }
         // 328: a variable standing for the line's number reads its value now, once for the day.
         let op = match &var {

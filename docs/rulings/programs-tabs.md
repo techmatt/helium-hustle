@@ -10,7 +10,8 @@ The `load` line itself: [programs.md](programs.md).
   `load "<program>" into <tab>` line names has unsaved edits (its text differs from what was
   last loaded into or saved from that tab; an empty tab never counts; text written from
   scratch and never saved does), the line does not load: it is done, the step only, and its
-  own tab's light goes yellow with "<tab> has unsaved edits" (the "no pad ready" pattern).
+  own tab's light goes yellow with "<tab> has unsaved edits" (the "no pad ready" pattern); 441: the page may pause on it
+  ([programs-panels.md](programs-panels.md), *Breaks*).
   Saving the tab to the Library, or a manual Load into it, clears the state, and the next
   pass loads normally. A manual Load from the Library still overwrites without a block. The
   state is saved with the game and goes wherever the tab's text goes. *Defaults (395):* a

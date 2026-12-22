@@ -263,6 +263,10 @@ pub struct Today {
     /// `lines`; its 413 result is failed), as `breaks`: display only, never saved.
     #[serde(skip)]
     pub locked_loads: LinesPassed,
+    /// (441) The `load` lines held back today by the unsaved edits of the tab they name (their
+    /// outcome is done), each with that tab, as `breaks`: display only, never saved.
+    #[serde(skip)]
+    pub held_loads: LinesPassed<(u32, u32, u32)>,
     /// Display only (a program tab's light): per program, the runs its
     /// processors made today (one line a day, a run per processor) and how they went.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]

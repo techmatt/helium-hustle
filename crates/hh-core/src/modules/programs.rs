@@ -79,7 +79,7 @@ pub fn is_load_line(e: &Entry) -> bool {
 /// (416) The `load` lines that failed on the day just played (`today`), as (program, line), in
 /// program and line order: run and failed, or locked and passed over (`Today.locked_loads`,
 /// its 413 result failed too). A load held back by unsaved edits is done, not failed (395):
-/// none.
+/// not here, but in [`loads_held_today`].
 pub fn loads_failed_today(g: &GameState) -> Vec<(u32, u32)> {
     let mut out = g.run.today.locked_loads.0.clone();
     for (p, lines) in &g.run.today.lines {
@@ -93,6 +93,22 @@ pub fn loads_failed_today(g: &GameState) -> Vec<(u32, u32)> {
     out.sort_unstable();
     out.dedup();
     out
+}
+
+/// (441) The `load` lines held back on the day just played by the unsaved edits of the tab
+/// they name (`Today.held_loads`), as (program, line, that tab), in program and line order.
+/// Display only: the page's break on load failure reads them too.
+pub fn loads_held_today(g: &GameState) -> Vec<(u32, u32, u32)> {
+    let mut out = g.run.today.held_loads.0.clone();
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
+/// (395) Why a `load` into tab `tab` was held back, as the tab light's hover and (441) the
+/// page's break word it.
+pub fn load_held_why(tab: u32) -> String {
+    format!("Program {} has unsaved edits", slot_letter(tab))
 }
 
 /// (416) Why `load` line `line` of tab `program` failed, as the page's notice words it: its

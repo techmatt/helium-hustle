@@ -961,6 +961,11 @@ ul.plain {
 .load-break-why {
   color: var(--neg);
 }
+/* (441) A load held back by unsaved edits: amber, as its skipped grip. */
+.load-break-why.held,
+.te-note-held {
+  color: var(--accent-text);
+}
 /* (363) A warning the run summary shows because the retirement came the day it fired. */
 .summary-warning {
   color: var(--accent-text);
