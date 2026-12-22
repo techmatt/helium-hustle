@@ -71,6 +71,9 @@ generalist's `KNOBS` list: a new knob gets its line here.
 
 **Earth Tech**
 
+- `fringe` (447, 1): Fringe is ticked until this many of its rows are reached; 0 only when no other track is worth ticking.
+- `fringe_alone` (447, off): nothing else is ticked while Fringe is ticked for its rows.
+- `fringe_years` (447, 20): Fringe is ticked for its rows only while the next one is within this many years at half of what is directed now (Focus's pool and what is sent); 0 always. At 444's numbers it never is, so Fringe stays unticked; shorter tracks or more Focus bring it back.
 - `charter` (248; on since 272): saves science for the Proving Grounds Charter first in Act 2.
 - `charter_wait` (335, on): from timeline 2 the funnel stays shut while the run's Charter shows undone.
 - `et` (272, on): sets the funnel and ticks itself; `et=0` only takes the picks (`timelines --earth-tech` sets the rest).
@@ -101,6 +104,7 @@ generalist's `KNOBS` list: a new knob gets its line here.
 - `ship_band` (378; 319's 4/5): a ship class within this percent of the best strength per price is as good a buy; of those, the one built least is funded.
 - `idle_reserve` (378): credits kept on hand before idle credits buy science for Earth Tech.
 - `telescope` (326; off since 366): `telescope=6` funds the Telescope's rebuild in a ship's place while it is worth as much a credit.
+- `research_projects` (447): the projects that raise Earth's own research (444) take a ship's place in Act 2 while at least this many calendar years are left; 0 off.
 - `scope_first` (358, off): with `telescope=6`, the rebuild is funded right after the table's project.
 
 **Adversaries**

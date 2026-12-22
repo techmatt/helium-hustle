@@ -159,5 +159,10 @@ reads: `timelines --timelines 4 --player <tier> --ideology nationalist|humanist 
 knob arms). 6657-6704 (433's fresh read: the same command, skilled, medium and casual at main
 9056125117 and on the new tiers). 6705-6728 (436's fresh paired read: `handsfree --timelines
 8`, main c9d105e382 against one processor on Program A at a run's start).
+6657-6680 again (447's tuning reads, revision 172: `timelines --timelines 4 --player skilled
+--ideology nationalist --json`, about 40 knob and Earth Tech number arms). 6729-6776 (447's
+fresh read: the same command at 2371394c, before 444, and on 444's rules with the old and the
+new player; medium and casual; Humanist and Rationalist on the first 24; the arms near its
+pick).
 
-Next free: 6729
+Next free: 6777

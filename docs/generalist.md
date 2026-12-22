@@ -59,8 +59,9 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   track), the table's rows aside; past its capstone the first rule again with `fallback`
   (Aerospace; points a ticked track gets past its capstone buy nothing); or from timeline
   `ships` on Industry and Aerospace; plus Fringe until its first row, Fringe Dividends (it
-  grows only while ticked). The funnel sends all science income to Earth while no research
-  waits (the labs reach it in `RESEARCH_REACH_DAYS`, the program would buy its science, or it
+  grows only while ticked), while half of what is directed a day would bring it within
+  `fringe_years` calendar years (never, at 444's numbers).
+  The funnel sends all science income to Earth while no research waits (the labs reach it in `RESEARCH_REACH_DAYS`, the program would buy its science, or it
   is the objective's; and it fits the science cap; from timeline 2 not past run day
   `funnel_day`) and no project objective owes science, and from timeline 2 none while the
   run's Proving Grounds Charter shows undone (`charter_wait`); then credits past twice the

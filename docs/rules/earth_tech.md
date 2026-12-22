@@ -60,11 +60,13 @@ the draft repel's measure, [timeline.md](timeline.md)).
 **Pacing** (Matt, 444; [../rulings/earth-tech.md](../rulings/earth-tech.md)).
 1 Earth Tech is 1 science. On its own Earth gets through about a third of each passive track by
 the arrival, and Focus is the main lever on the tracks: what the player sends is mostly an
-investment in the Earth Tech record, which raises Focus in later timelines. Passive alone gives each open passive track `passive_per_day × days` by a day, the
-gap's days included (× its gain key, 1 with no talent), so by the arrival `passive_per_day × days_per_year × Y`, `Y` the
-timeline's years (timeline 1's from the reveal, a later one's from 2100): about 29% of a track
-in timeline 1 and 36% in a later one. Every track ends at its capstone (1,000,000, Fringe's too); points a
-track gets past its capstone stay on it and reach nothing.
+investment in the Earth Tech record, which raises Focus in later timelines. Passive alone
+gives each open passive track `passive_per_day × days` by a day, the gap's days included (×
+its gain key, 1 with no talent), so by the arrival `passive_per_day × days_per_year × Y`, `Y`
+the timeline's years (timeline 1's from the reveal, a later one's from 2100): about 29% of a
+track in timeline 1 and 36% in a later one, up to 47% with the three projects standing from
+its first day. Every track ends at its capstone (1,000,000, Fringe's too); points a track gets
+past its capstone stay on it and reach nothing.
 Shipyard output no longer reads the tracks ([production.md](production.md)). The second ship row of each track (Ranger, Dreadnought, Ark) lies
 in row 9, past half the track.
 

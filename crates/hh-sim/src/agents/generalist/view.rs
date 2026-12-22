@@ -273,6 +273,41 @@ pub(super) fn rebuild_credits(r: &Rules, g: &hh_core::GameState, v: &View, id: &
     made_a_day(v, "science") * now * extra * unit_price("science").mul_int(MADE_SHARE).mul_int(days) / Fx::from_int(100)
 }
 
+/// The Earth Tech a day the player's ticks direct (447, the `fringe_years` knob): Focus's pool now
+/// (its share of all Earth makes on its own), plus what was sent a day, this timeline's so far
+/// or the last one's, whichever is more (a timeline's first days have sent nothing yet). Both
+/// are over days from 2100, so what timeline 1 sent, from the reveal on, reads a fifth low.
+pub(super) fn directed_a_day(r: &Rules, g: &hh_core::GameState) -> Fx {
+    use hh_core::modules::earth_tech as et;
+    let Some(t) = g.saga.timeline.as_ref() else { return Fx::ZERO };
+    let share = et::focus_share(r, g);
+    let earth = et::passive_split(r, g, Fx::ZERO).iter().fold(Fx::ZERO, |a, x| a + x.1);
+    let a_day = |made: Fx, days: u64| made.mul_ratio(1, days.max(1) as i64);
+    // (Over at least a tenth of the calendar, so one early burst doesn't read as a pace.)
+    let now = a_day(t.earth_tech_made, t.day.max(t.arrival / 10));
+    let last = g.saga.history.last().map_or(Fx::ZERO, |h| a_day(h.earth_tech_made, t.arrival));
+    earth * share + now.max(last)
+}
+
+/// The open project not yet done that raises Earth's own research a day (444's reward; 447,
+/// the `research_projects` knob): one already paid into, else the cheapest at buy prices.
+pub(super) fn research_project(v: &View) -> Option<&'static str> {
+    v.projects
+        .iter()
+        .filter(|x| x.unlocked && !x.completed)
+        .filter_map(|x| content().project(x.id).map(|p| (x, p)))
+        .filter(|(_, p)| p.rewards.iter().any(|r| matches!(r, ProjectReward::EarthResearchPerDay { .. })))
+        .min_by_key(|(x, _)| {
+            let paid = x.progress.values().any(|n| *n > Fx::ZERO);
+            let price = x
+                .costs
+                .iter()
+                .fold(Fx::ZERO, |a, (r, n)| a.saturating_add(if r == "credits" { *n } else { *n * unit_price(r) }));
+            (!paid, price)
+        })
+        .map(|(_, p)| p.id.as_str())
+}
+
 /// Credits held back for the target: its price, and the land's when it is short of land.
 pub(super) fn held_credits(v: &View, target: Option<&str>) -> Fx {
     target.and_then(|t| v.building(t)).map_or(Fx::ZERO, |b| {

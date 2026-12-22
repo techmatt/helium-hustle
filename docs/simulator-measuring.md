@@ -21,6 +21,12 @@ launch factor and Earth Tech multiply it, at ship tech 1). The player's ships (S
 completions × their kind's strength) and what shipments and Earth Tech add to the yards
 count as the player's; the bonus ship and Earth Tech's ship-type unlocks count as Earth's.
 
+**What Focus gave a track** (447, `timelines --json` without `--lean`): each timeline's
+`falls[].earth_tech.focused`, by track, up to the arrival, gaps included; `tracks` beside it has
+the rows and points and `made` what the player sent. Side by side over farmed arms, with the
+year each row was reached: `python experiments/results/447_earth_x10_consequences/read.py
+BASE.jsonl ARM.jsonl ... [--years] [--by-timeline]`.
+
 ```sh
 $S ladder                                     # the ladder: experiments/ladder.json (times: experiments-costs.md)
 $S ladder --agents $SK --humans mixed --seeds 8 --retirements 5   # any slice of it

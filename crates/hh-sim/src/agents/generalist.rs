@@ -178,6 +178,10 @@ pub const KNOBS: &[&str] = &[
     "rank_line",
     "build_line",
     "ifs",
+    "fringe",
+    "fringe_alone",
+    "fringe_years",
+    "research_projects",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -317,6 +321,25 @@ pub struct Generalist {
     /// [`Self::programs`]): the hands-free set's Cutters from spare credits. Strategy, not a
     /// rule; its read: experiments/results/332_skilled_earth_tech_and_set_rebase.
     idle_ships: bool,
+    /// Fringe is ticked until this many of its rows are reached (`fringe=N`, 447; 1, its first
+    /// row, before and by default; 0 only when no other track is worth ticking). Strategy,
+    /// not a rule.
+    fringe: u32,
+    /// While Fringe is ticked for its rows, no other track is (`fringe_alone`, 447, off): the
+    /// first row, credits +10%, comes in half the time. Strategy, not a rule.
+    fringe_alone: bool,
+    /// Fringe is ticked for its rows only while the next one is within this many calendar years
+    /// at half of what is directed now, Focus's pool and what is sent ([`directed_a_day`])
+    /// (`fringe_years=N`, 447; 20 by default, 0 always): since 444 its first row is ten times
+    /// as many points and what is sent isn't, so it took half of what Industry gets for a row
+    /// it came to late or never. Strategy, not a rule; its read:
+    /// experiments/results/447_earth_x10_consequences.
+    fringe_years: u64,
+    /// The projects that raise Earth's own research (444: a content reward, no name here) take a
+    /// ship's place in Act 2 while at least this many calendar years are left before the
+    /// arrival, the cheapest first (`research_projects=N`, 447; 0 off): what they add is worth
+    /// the days left, gaps included. Strategy, not a rule.
+    research_projects: u64,
     /// The first timeline whose Earth Tech ticks Industry alone (`industry=N`, 330;
     /// [`INDUSTRY_FROM`] by default, 0 none). Strategy, not a rule.
     industry: u32,
@@ -632,6 +655,10 @@ impl Generalist {
             rank_line: k.get("rank_line", 1) > 0,
             build_line: k.get("build_line", 0) > 0,
             ifs: k.get("ifs", 0) > 0,
+            fringe: k.get("fringe", 1).clamp(0, 1000) as u32,
+            fringe_alone: k.get("fringe_alone", 0) > 0,
+            fringe_years: k.get("fringe_years", 20).clamp(0, 1000) as u64,
+            research_projects: k.get("research_projects", 0).clamp(0, 1000) as u64,
             rank_goal: None,
             ship_reach: ship_knob("ship_reach", 50, 0).clamp(0, 10_000),
             ship_share: k.get("ship_share", k.get("fund_share", 50)).clamp(0, 100),
@@ -1365,6 +1392,7 @@ impl Generalist {
             .timeline
             .as_ref()
             .map_or((0, 0, Fx::ZERO), |t| (t.day, t.arrival.saturating_sub(t.day), t.credits_earned));
+        let year = p.session().rules.config.module("economy").map_or(365, |e| e.int("days_per_year")).max(1) as u64;
         let v = p.view();
         let reachable = self.ship_reachable(v, tday, tleft, earned);
         // `ship_only` (385): no other class counts as open (with `ship_pref`, once that one
@@ -1399,6 +1427,13 @@ impl Generalist {
         } else {
             None
         };
+        // `research_projects` (447): one that raises Earth's own research, while enough of the
+        // calendar is left, in the ship's place (not one the objective already funds).
+        let raises = if self.research_projects > 0 && Self::act2(v) && tleft >= self.research_projects * year {
+            research_project(v).filter(|id| first.is_none() && !matches!(aim, Aim::Project(a) if a == id))
+        } else {
+            None
+        };
         // `ship_finish` (335): a class already paid into is finished first. Otherwise the pick
         // moved on as classes opened (each class once first) and left the
         // others part paid for good: on seed 4908's timeline 2 a Cutter sat with all its
@@ -1409,6 +1444,7 @@ impl Generalist {
             Some(id) => Some(id),
             None => ship,
         };
+        let ship = raises.or(ship);
         // (The objective's project leaves the target's credits: under a project the target
         // is something the run needs (a processor, a bottleneck's maker, a cost's maker), and
         // taking its credits once stalled a run short of its pad. The table's project comes
@@ -1940,8 +1976,8 @@ impl Generalist {
 
     /// Earth Tech (272): each "Pick one" the table's part (else the first); the tracks
     /// ticked: the first of the table's rows not yet reached ([`cases::track_first`]), else
-    /// the open passive track whose next row is nearest, plus Fringe until its first row (it
-    /// grows only while ticked; 297); and the funnel: all science income to
+    /// the open passive track whose next row is nearest, plus Fringe until its first row, while
+    /// that is near (`fringe_years`; it grows only while ticked; 297); and the funnel: all science income to
     /// Earth while no research waits and the objective's project asks no science, else none.
     fn earth_tech(&self, p: &mut Player, aim: &Aim) {
         let c = content();
@@ -1970,6 +2006,12 @@ impl Generalist {
             return;
         }
         let number = p.session().state.saga.timeline.as_ref().map_or(0, |t| t.number);
+        // `fringe_years` (447): the points the ticked tracks get over that many years, by halves.
+        let fringe_reach = (self.fringe_years > 0).then(|| {
+            let (r, g) = (&p.session().rules, &p.session().state);
+            let year = r.config.module("economy").map_or(365, |e| e.int("days_per_year")).max(1);
+            directed_a_day(r, g).mul_int(self.fringe_years as i64 * year) / Fx::from_int(2)
+        });
         let ship_focus = self.ships > 0 && number >= self.ships;
         let v = p.view();
         let Some(et) = &v.earth_tech else { return };
@@ -2011,9 +2053,26 @@ impl Generalist {
         // ticked always, it took half of what was sent from the table's Industry and
         // Aerospace; stopping at the first row won seeds 1-6 a timeline or two sooner, where
         // 272, with no Proving Grounds, saw seed 6 lose a wave-1 win).
-        if !reached("fringe_first") || want.is_empty() {
-            want.extend(et.tracks.iter().filter(|t| t.locked.is_none() && !t.passive).map(|t| t.id));
+        // (`fringe`, 447: until that many of its rows; `fringe_alone`: nothing else meanwhile.)
+        // (`fringe_years`: and only while the next of them is near enough.)
+        let short = |t: &hh_core::view::TrackView| {
+            let near = fringe_reach.is_none_or(|reach| {
+                t.upgrades
+                    .iter()
+                    .filter(|u| !u.reached)
+                    .map(|u| u.threshold - t.points)
+                    .min()
+                    .is_some_and(|d| d <= reach)
+            });
+            near && (t.upgrades.iter().filter(|u| u.reached).count() as u32) < self.fringe.min(t.upgrades.len() as u32)
+        };
+        let idle = want.is_empty();
+        let fringe: Vec<&str> =
+            et.tracks.iter().filter(|t| t.locked.is_none() && !t.passive && (idle || short(t))).map(|t| t.id).collect();
+        if self.fringe_alone && !fringe.is_empty() {
+            want.clear();
         }
+        want.extend(fringe);
         let ticks: Vec<Action> = et
             .tracks
             .iter()

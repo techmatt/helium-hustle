@@ -120,6 +120,23 @@ pub struct EarthTechRead {
     /// The most Proving Grounds owned at once up to the arrival (248: the `--earth-tech`
     /// knob's buys can be refused all timeline; the report says so).
     pub proving_grounds_peak: u32,
+    /// What Focus gave each track up to the arrival, after its gain multiplier (447): every
+    /// day's share as the day began, a gap's days at the last day's. The rest of a track's
+    /// points is what Earth kept there, what was sent and what projects and Funds granted.
+    pub focused: BTreeMap<String, Fx>,
+}
+
+/// Tracks' ids and points.
+type TrackPoints = Vec<(&'static str, Fx)>;
+
+/// What Focus gives each track over a day from this state (447).
+fn focus_gain(r: &hh_core::Rules, g: &hh_core::GameState) -> TrackPoints {
+    use hh_core::modules::earth_tech as et;
+    et::passive_split(r, g, et::focus_share(r, g))
+        .into_iter()
+        .filter(|x| x.2 > Fx::ZERO)
+        .map(|(t, _, f)| (t, f * et::gain_mult(r, g, t)))
+        .collect()
 }
 
 /// Each open track's rows reached and in all, and its points, into `out`, reusing its entries
@@ -229,6 +246,8 @@ struct Falls {
     cortex: CortexRead,
     /// Earth Tech at the last tick up to the arrival's day, and any intervention.
     earth_tech: EarthTechRead,
+    /// The last day read (447): its timeline, calendar day and [`focus_gain`].
+    focus_day: Option<(u32, u64, TrackPoints)>,
     /// The last tick's end: timelines ended, retirements, the Cortex setup and Insight (a
     /// voluntary retirement is an action between ticks, so it shows at the next tick's start).
     last: (u32, u32, hh_core::state::CortexSetup, Fx),
@@ -439,6 +458,15 @@ impl Watch for Falls {
                 self.earth_tech.control_peak = self.earth_tech.control_peak.max(self.earth_tech.control);
                 let pg = s.state.run.buildings.get("proving_grounds").map_or(0, |h| h.owned);
                 self.earth_tech.proving_grounds_peak = self.earth_tech.proving_grounds_peak.max(pg);
+                let now = s.state.saga.timeline.as_ref().map_or((0, 0), |t| (t.number, t.day));
+                if let Some((_, day, gains)) = self.focus_day.take().filter(|x| x.0 == now.0) {
+                    let days = now.1.saturating_sub(day) as i64;
+                    for (t, f) in gains {
+                        let e = self.earth_tech.focused.entry(t.to_string()).or_default();
+                        *e = e.saturating_add(f.mul_int(days));
+                    }
+                }
+                self.focus_day = Some((now.0, now.1, focus_gain(&s.rules, &s.state)));
             }
             if let Some(send) = &self.send {
                 send_earth_tech(s, send);
@@ -673,6 +701,7 @@ fn falls(s: &Session, want: u32, send: Option<Send>) -> Falls {
         year_2140: None,
         cortex: CortexRead::default(),
         earth_tech: EarthTechRead::default(),
+        focus_day: None,
         last: (0, 0, Default::default(), Fx::ZERO),
         send,
         done: Vec::new(),
