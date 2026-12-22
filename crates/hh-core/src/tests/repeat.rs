@@ -209,8 +209,12 @@ fn a_verb_with_its_goal_held_ends_the_days_runs() {
 fn assign_processors_cutting_its_own_tab_stops_the_runs() {
     let r = rules();
     let mut g = game(&r, 3);
-    let assign =
-        Entry::new(Op::Act { verb: Verb::AssignProcessors, target: None, tab: Some(0), amount: Some(Amount::N(1)) });
+    let assign = Entry::new(Op::Act {
+        verb: Verb::AssignProcessors,
+        target: None,
+        tab: Some(crate::state::Tab::At(0)),
+        amount: Some(Amount::N(1)),
+    });
     put(&r, &mut g, vec![assign, Entry::command("idle", 1)]).unwrap();
     set(&mut g, "credits", "0");
     r.advance(&mut g, 1);
@@ -248,7 +252,12 @@ fn a_load_into_its_own_tab_starts_its_lines_the_next_day() {
     let mut g = game(&r, 2);
     put(&r, &mut g, vec![Entry::command("idle", 1)]).unwrap();
     r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Idle".into() }).unwrap();
-    let load = Entry::new(Op::Act { verb: Verb::LoadProgram, target: Some("Idle".into()), tab: Some(0), amount: None });
+    let load = Entry::new(Op::Act {
+        verb: Verb::LoadProgram,
+        target: Some("Idle".into()),
+        tab: Some(crate::state::Tab::At(0)),
+        amount: None,
+    });
     put(&r, &mut g, vec![load]).unwrap();
     r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Loader".into() }).unwrap();
     set(&mut g, "credits", "0");

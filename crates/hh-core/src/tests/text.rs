@@ -59,7 +59,12 @@ fn text_reads_every_form_and_round_trips() {
     assert_eq!(p.entries[0].op, Op::Note { text: "Program 1: build and seat processors".into() });
     assert_eq!(
         p.entries[3].op,
-        Op::Act { verb: Verb::AssignProcessors, target: None, tab: Some(2), amount: Some(Amount::N(1)) }
+        Op::Act {
+            verb: Verb::AssignProcessors,
+            target: None,
+            tab: Some(crate::state::Tab::At(2)),
+            amount: Some(Amount::N(1))
+        }
     );
     assert_eq!(p.entries[8].op, Op::command("cloud_compute", None, 10));
     assert!(p.entries[8].indented() && !p.entries[9].indented());
@@ -77,8 +82,7 @@ fn text_reads_every_form_and_round_trips() {
 
 #[test]
 fn every_verb_round_trips() {
-    let act =
-        |verb, target: Option<&str>, tab, amount| Op::Act { verb, target: target.map(str::to_string), tab, amount };
+    let act = |verb, target: Option<&str>, tab, amount| super::support::act(verb, target, tab, amount).op;
     let ops = [
         // 393: a pad line is its command's, a good after it or none.
         Op::command("launch_pads", Some("he3"), 1),
@@ -459,7 +463,7 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
     );
     assert_eq!(speed.text, "set speed 10x");
     // 360: `assign processors A 2`, the tab by its letter; 393: the label as the line.
-    let assign = meta.items.iter().find(|i| i.label == "assign processors <tab> <N | all>").expect("assign");
+    let assign = meta.items.iter().find(|i| i.label == "assign processors <tab | this> <N | all>").expect("assign");
     assert!(assign.text.starts_with("assign processors A "), "{meta:?}");
     // `else` fits below an `if` or its body, never below a plain line or a second time.
     let text = "if credits > 0\n  idle\nidle\nif energy > 0%\nelse\n  idle";
@@ -535,7 +539,7 @@ fn the_instruction_panel_lists_only_the_short_forms() {
     let texts: Vec<&str> = fund.choices.iter().map(|c| c.text.as_str()).collect();
     assert_eq!(texts, ["fund nationalists", "fund humanists", "fund rationalists"]);
     let meta = labels("Metaprogramming");
-    assert!(meta.contains(&"set speed <speed | pause>") && meta.contains(&"assign processors <tab> <N | all>"));
+    assert!(meta.contains(&"set speed <speed | pause>") && meta.contains(&"assign processors <tab | this> <N | all>"));
     // No old form anywhere in the list, and every line reads.
     for item in groups.iter().flat_map(|x| &x.items) {
         for text in [&item.label, &item.text].into_iter().chain(item.choices.iter().map(|c| &c.text)) {

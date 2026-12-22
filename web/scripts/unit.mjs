@@ -2,7 +2,7 @@
 //   node scripts/unit.mjs   (npm run unit)
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { boredomText, calendarDateText, compact, dateText, decimalOf, delta, fadeYears, fillRate, held, num, perDay, signed, slotLetter, small, span } from '../src/format.ts';
+import { boredomText, calendarDateText, compact, dateText, decimalOf, delta, fadeYears, fillRate, held, num, perDay, signed, slotLetter, small, span, tabText, thisTabText } from '../src/format.ts';
 import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
 import { fillParts, fillText, rowById } from '../src/panelText.ts';
@@ -150,6 +150,17 @@ assert.deepEqual(['-12.5', '-0.01', '3', -2, 0].map((x) => signed(x)), ['−12.5
 assert.deepEqual(['0.04', '0', '0.05', '9.96', '12.4', 0.003].map((x) => small(x)), ['<0.1', '0', '0.1', '10', '12', '<0.1']);
 // Program slots are lettered: A for the first.
 assert.deepEqual([0, 1, 4].map(slotLetter), ['A', 'B', 'E']);
+// 442: a line's tab as written, and what `this` means on the line (inside braces, the tab they load into).
+assert.deepEqual([0, 'this'].map(tabText), ['A', 'this']);
+{
+  const act = (verb, target, tab) => ({ op: 'act', verb, target, tab });
+  assert.equal(thisTabText(act('load_program', 'X', 'this'), 1), '"this" means the tab the line runs in: here, Program B.');
+  assert.equal(thisTabText(act('assign_processors', null, 'this'), 2), '"this" means the tab the line runs in: here, Program C.');
+  assert.equal(thisTabText(act('load_inline', 'load "X" into this', 3), 0), 'In the braces, "this" means the tab those lines run in: here, Program D.');
+  assert.equal(thisTabText(act('load_inline', 'load "go into this" into B', 3), 0), null);
+  assert.equal(thisTabText(act('load_program', 'this', 1), 0), null);
+  assert.equal(thisTabText({ op: 'until_done' }, 0), null);
+}
 // A calendar stretch: days under a year, never "0.0 years" or "1 years" (227).
 assert.deepEqual([0, 1, 17, 364, 365, 730, 1825, -3].map((d) => span(d, 365)), ['0 days', '1 day', '17 days', '364 days', '1.0 years', '2.0 years', '5.0 years', '0 days']);
 // The retirement summary's deltas round to the row's precision first: boredom growth moving

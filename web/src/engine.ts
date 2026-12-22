@@ -352,7 +352,7 @@ export type Op =
   /** (374) `until done:` A step on reaching it; its body runs in passes until one where every
    * line was done (an `up to N` line with N owned, any other line run). */
   | { op: 'until_done' }
-  | { op: 'act'; verb: Verb; target?: string | null; tab?: number | null; amount?: Amount | null }
+  | { op: 'act'; verb: Verb; target?: string | null; tab?: Tab | null; amount?: Amount | null }
   /** A `#` comment line from the text editor (text without the `#`): free, never runs. */
   | { op: 'break' }
   | { op: 'note'; text: string }
@@ -360,6 +360,9 @@ export type Op =
   | { op: 'unparsed'; text: string }
   /** (328) `SET <VARIABLE> = ...`: a step; sets a program variable. */
   | { op: 'set'; variable: string; value: SetValue };
+
+/** The program tab a line names: its slot (0-based) or (442) `this`, the tab the line runs in. */
+export type Tab = number | 'this';
 
 /** A program line: an instruction and its `depth` (absent: 0), one more than the `if`,
  * `else` or `while` whose body holds it (311: blocks nest); (328) `var`: the program
@@ -384,7 +387,8 @@ export interface ResultView {
   short: ShortView | null;
   /** A locked line passed over: why. */
   locked: string | null;
-  /** (416) A failed `load` line (not locked): why it fails now. */
+  /** (416) A failed `load` line (not locked): why it fails now; (442) one held back: "Program B has unsaved
+   * edits", the tab holding them. */
   why?: string;
   /** A line with several runs this pass (430: a repeated command line's days, or one day's
    * runs on several processors): the runs that did something, those had so far, those due. */

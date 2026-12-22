@@ -173,7 +173,7 @@ pub(super) fn hand_action(r: &Rules, g: &hh_core::GameState, tab: u32, op: &Op) 
         }
         Verb::LoadProgram => {
             let at = prog::loadout_named(g, target)?;
-            let program = to.unwrap_or(tab);
+            let program = to.map_or(tab, |t| t.at(tab));
             (!prog::holds_loadout(g, at, program)).then_some(Action::LoadLoadout { loadout: at, program })
         }
         // 410: no hand action for inline lines. A hand can only type them in (`set_program`),
@@ -181,7 +181,7 @@ pub(super) fn hand_action(r: &Rules, g: &hh_core::GameState, tab: u32, op: &Op) 
         // into that tab would be held back for good; the line runs once the game opens it.
         Verb::LoadInline => None,
         Verb::AssignProcessors => {
-            let program = to.unwrap_or(tab);
+            let program = to.map_or(tab, |t| t.at(tab));
             let have = g.run.programs.get(program as usize)?.processors;
             // 360: up to N, with spare processors only, as the game runs the line.
             let spare = have + prog::free(g);

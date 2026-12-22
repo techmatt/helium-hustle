@@ -42,7 +42,8 @@ export function resultText(v: View, e: Entry, r: ResultView): string {
     if (runs) return `skipped: ${runs}`;
     if (r.short) return `skipped: ${shortText(v, r.short, true)}`;
     if (r.outcome === 'skipped') return `skipped: ${skipReason(e)}`;
-    if (e.op === 'act' && (e.verb === 'load_program' || e.verb === 'load_inline')) return 'skipped: its tab has unsaved edits';
+    // 395: a `load` held back, by the tab the engine names (442: `this` its own).
+    if (r.why) return `skipped: ${r.why}`;
     return 'skipped: no pad ready';
   }
   if (runs) return `success: ${runs}`;

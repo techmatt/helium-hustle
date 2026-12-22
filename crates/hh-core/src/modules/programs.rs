@@ -14,7 +14,7 @@ use crate::modifiers::modifier;
 use crate::rules::Rules;
 use crate::state::{
     slot_letter, Amount, Clause, Condition, Entry, GameState, Join, Joined, LineOutcome, Op, Overclock, Program,
-    Reading, Repeat, SetValue, Verb,
+    Reading, Repeat, SetValue, Tab, Verb,
 };
 
 use super::economy::{BOREDOM, PROCESSORS};
@@ -117,15 +117,15 @@ pub fn load_failed_why(r: &Rules, g: &GameState, program: u32, line: u32) -> Opt
     let e = g.run.programs.get(program as usize)?.entries.get(line as usize)?;
     match locked(r, g, e) {
         Some(why) => Some(format!("locked ({why})")),
-        None => load_failure(r, g, e),
+        None => load_failure(r, g, program, e),
     }
 }
 
-/// (416) Why a `load` line fails now, as the player reads it: no saved program or talent
+/// (416) Why a `load` line of tab `program` fails now, as the player reads it: no saved program or talent
 /// setup of its name, inline lines that don't read, lines its tab refuses, the Cortex not
 /// open. `None` when it wouldn't fail (or isn't a `load` line). Display only: it changes
 /// nothing.
-pub fn load_failure(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
+pub fn load_failure(r: &Rules, g: &GameState, program: u32, e: &Entry) -> Option<String> {
     let Op::Act { verb, target, tab, .. } = &e.op else {
         return None;
     };
@@ -161,7 +161,7 @@ pub fn load_failure(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
             let Some(t) = *tab else {
                 return Some("it names no program tab".into());
             };
-            check_entries(r, g, t, &lines).err()
+            check_entries(r, g, t.at(program), &lines).err()
         }
         _ => None,
     }
@@ -986,7 +986,7 @@ fn check_act(
     g: &GameState,
     verb: Verb,
     target: Option<&str>,
-    tab: Option<u32>,
+    tab: Option<Tab>,
     amount: Option<Amount>,
 ) -> Result<(), String> {
     let c = content();
@@ -1070,7 +1070,8 @@ fn check_act(
     }
     match (wants_tab, tab) {
         (true, None) => return Err(format!("{what} needs a program tab")),
-        (true, Some(t)) if t as usize >= g.run.programs.len() => {
+        // 442: `this` is whichever tab runs the line, always there.
+        (true, Some(Tab::At(t))) if t as usize >= g.run.programs.len() => {
             return Err(format!("{what}: Program {}: there are {}", slot_letter(t), g.run.programs.len()))
         }
         (false, Some(_)) => return Err(format!("{what} takes no program tab")),

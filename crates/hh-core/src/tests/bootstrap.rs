@@ -285,7 +285,12 @@ fn load_talents_and_pick_read_as_a_player_types_them() {
     assert_eq!(parse("load cortex A into the B side").unwrap(), cortex("A into the B side"));
     assert_eq!(
         parse("load cortex notes into program B").unwrap(),
-        Op::Act { verb: Verb::LoadProgram, target: Some("cortex notes".into()), tab: Some(1), amount: None },
+        Op::Act {
+            verb: Verb::LoadProgram,
+            target: Some("cortex notes".into()),
+            tab: Some(crate::state::Tab::At(1)),
+            amount: None
+        },
     );
     assert_eq!(parse("load talents").unwrap_err(), "load talents \"<setup>\"");
     let r = rules();
@@ -429,8 +434,8 @@ fn a_shape_shows_its_verbs_card_and_each_choice_its_own() {
         ("buy land [up to N]", "help:buy_land"),
         ("set pads <good> [up to N]", "help:set_pads"),
         ("pay atlas [N%]", "help:pay_atlas"),
-        ("load \"<program>\" into <tab>", "help:load_program"),
-        ("assign processors <tab> <N | all>", "help:assign_processors"),
+        ("load \"<program>\" into <tab | this>", "help:load_program"),
+        ("assign processors <tab | this> <N | all>", "help:assign_processors"),
         ("set speed <speed | pause>", "help:set_speed"),
         ("if <reading> <comparison> N", "help:if"),
         ("while <reading> <comparison> N", "help:while"),

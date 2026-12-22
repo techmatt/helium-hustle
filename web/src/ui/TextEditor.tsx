@@ -13,7 +13,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { engine, type CodeToken, type Entry, type ParsedText, type ProgramView, type View } from '../engine';
-import { slotLetter } from '../format';
+import { slotLetter, thisTabText } from '../format';
 import { act, breakLine, keepBreakNotice, onPlayerSpeed, parseProgramText, setNotice, store, type Store } from '../store';
 import { BREAK_TITLE, DOT_TITLE, ELSE_TITLE, GutterMark, entryStatus, flaggedStatus, noteStatus, type LineStatus } from './Gutter';
 import { InstructionPanel } from './Instructions';
@@ -509,7 +509,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
         <pre class="te-colors" ref={colors} aria-hidden="true" data-testid="text-editor-colors">
           {textLines.map((line, k) => (
             <div key={k} class={`te-cline${k === brkText ? ' te-break' : ''}`} data-red={result?.lines[k]?.status === 'red' ? '' : undefined} data-load-break={k === brkText ? '' : undefined}>
-              {result?.lines[k]?.status === 'red' ? line : codeSpans(line, tokens[k], nameCard(v, parsed?.text === draft ? result : null, k, tokens[k]))}
+              {result?.lines[k]?.status === 'red' ? line : codeSpans(line, tokens[k], nameCard(v, parsed?.text === draft ? result : null, k, tokens[k], line, program))}
               {line === '' ? ' ' : null}
             </div>
           ))}
@@ -610,8 +610,9 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
  * token), a Build, Research or Fund line's building, item or project (its first `thing`), as
  * the Blocks row's; an amber line's reason (the view's `locked`) adds "Locked: …". 424: a
  * Pick line's part, and a Focus line's tracks: each track token opens the one card of all
- * the tracks the line names (neither while the view has no Earth Tech). */
-function nameCard(v: View, r: ParsedText | null, k: number, tokens: CodeToken[] | undefined): { at: number[]; attrs: Record<string, string> } | null {
+ * the tracks the line names (neither while the view has no Earth Tech). 442: a tab's `this`
+ * (`line`, the line's text, in tab `program`): the sentence saying which tab it means. */
+function nameCard(v: View, r: ParsedText | null, k: number, tokens: CodeToken[] | undefined, line: string, program: number): { at: number[]; attrs: Record<string, string> } | null {
   const l = r?.lines[k];
   const e = l && l.entry !== null ? r?.entries[l.entry] : undefined;
   if (!e || !tokens) return null;
@@ -619,7 +620,11 @@ function nameCard(v: View, r: ParsedText | null, k: number, tokens: CodeToken[] 
   const find = (kind: CodeToken['kind']) => tokens.findIndex((t) => t.kind === kind);
   let at: number[] = [];
   let attrs: Record<string, string> = {};
-  if (e.op === 'command') {
+  const thisText = thisTabText(e, program);
+  if (thisText !== null) {
+    at = tokens.flatMap((t, i) => (t.kind === 'thing' && line.slice(t.from, t.to).toLowerCase() === 'this' ? [i] : []));
+    attrs = tip(thisText) as Record<string, string>;
+  } else if (e.op === 'command') {
     const c = lineCommand(v, e);
     if (!c) return null;
     at = [find('verb')];

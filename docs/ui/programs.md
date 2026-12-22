@@ -28,6 +28,12 @@ what it names (`earthTechCards.tsx`): one card per named track, several ending i
 naming them all (in Text every track token opens it), and the part's card; while the view
 has no Earth Tech (`lineThing`), the plain hover. Other rows keep their plain hover.
 
+**`this` as a line's tab** (442): the tab dropdown of a Load or Assign processors row ends with
+`this`, and the row's hover ends with what it means now (`format.ts` `thisTabText`: "this"
+means the tab the line runs in: here, Program B.), as does the hover of the colored word in
+Text. A line whose braces hold `this` says which tab that is. The ⠿ handle's hover on a load
+held back names the tab with the unsaved edits.
+
 A Focus row's target in Blocks (420; the view's `multi`) is one toggle per track on the row's
 line, the ticked ones filled (`ProgramLogic.tsx` `MultiTarget`, `multiTarget.ts`); the last
 ticked one stays, since the line names at least one.

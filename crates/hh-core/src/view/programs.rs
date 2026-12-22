@@ -78,7 +78,8 @@ pub struct ResultView {
     pub short: Option<ShortView>,
     /// A locked line passed over: why (`programs::locked` when it was passed).
     pub locked: Option<String>,
-    /// (416) A failed `load` line (not locked): why it fails now (`programs::load_failure`).
+    /// (416) A failed `load` line (not locked): why it fails now (`programs::load_failure`);
+    /// (442) one held back: the tab with unsaved edits (`programs::load_held_why`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub why: Option<String>,
     /// A line with several runs this pass (430: a repeated command line's days, or one day's
@@ -108,7 +109,13 @@ fn result_view(r: &Rules, g: &GameState, i: usize, p: &Program, l: usize) -> Opt
         short: res.short.as_ref().map(|s| short_view(r, g, &k, s)),
         locked: res.locked.clone(),
         why: match (res.kind, &res.locked, p.entries.get(l)) {
-            (ResultKind::Failed, None, Some(e)) => programs::load_failure(r, g, e),
+            (ResultKind::Failed, None, Some(e)) => programs::load_failure(r, g, i as u32, e),
+            // 442: a `load` held back names the tab whose edits held it (`this` its own).
+            (ResultKind::Skipped, None, Some(Entry { op: Op::Act { tab: Some(t), .. }, .. }))
+                if res.outcome == LineOutcome::Done =>
+            {
+                Some(programs::load_held_why(t.at(i as u32)))
+            }
             _ => None,
         },
         ran: None,
@@ -235,7 +242,7 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
     if problem.is_none() {
         for (l, e) in p.entries.iter().enumerate() {
             let short = g.run.today.shorts.get(&format!("program:{i}:{l}"));
-            let held_back = programs::load_blocked(g, &e.op);
+            let held_back = programs::load_blocked(g, i as u32, &e.op);
             let why = match (today.and_then(|t| t.get(&(l as u32))), short) {
                 // A `build` whose price passes its cap (267) needs storage, not stock.
                 (_, Some(s)) if crate::modules::economy::cap(r, g, &s.resource).is_some_and(|c| s.need > c) => {

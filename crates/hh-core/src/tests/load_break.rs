@@ -67,7 +67,7 @@ fn a_held_back_load_is_listed_apart_and_other_failures_not_at_all() {
     r.advance(&mut g, 1);
     assert_eq!(outcomes(&g)[0], Some(O::Done));
     assert!(programs::loads_failed_today(&g).is_empty());
-    assert_eq!(result(&r, &g), (Some(K::Skipped), None));
+    assert_eq!(result(&r, &g), (Some(K::Skipped), Some("Program B has unsaved edits".into())));
     assert_eq!(programs::loads_held_today(&g), [(0, 0, 1)]);
     assert_eq!(programs::load_held_why(1), "Program B has unsaved edits");
     assert!(!serde_json::to_string(&g).unwrap().contains("held_loads"));

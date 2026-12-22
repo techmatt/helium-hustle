@@ -5,7 +5,7 @@
 import { useState } from 'preact/hooks';
 import type { Entry } from '../engine';
 import { daysPerWake } from '../clock';
-import { capitalize, num } from '../format';
+import { capitalize, num, thisTabText } from '../format';
 import { breakLine, type Store } from '../store';
 import { ShortNote, capText, shortText } from './common';
 import { RunGutter, skipReason } from './Gutter';
@@ -171,6 +171,8 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             // panel's, read-only; 424: a Focus row's tracks' cards, a Pick row's part's, while
             // the view has Earth Tech), the status above it and "Locked: requires X" below; the
             // line's text and status stay in `data-tip` for the scripts (the card wins).
+            // 442: what `this` means on this line, said on its hover.
+            const thisText = thisTabText(e, program);
             const thing = varText === null && error === null ? lineThing(e, !!v.earth_tech) : null;
             const card = thing && thingHelp(thing.kind, thing.id, locked ? null : capitalize(tail.slice(2)), cardLocked);
             return (
@@ -182,7 +184,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                 data-op={e.op}
                 data-load-break={brk?.line === i ? '' : undefined}
                 {...dragProps}
-                {...tip(`${varText ?? lineText(v, e)}${tail}`)}
+                {...tip(`${varText ?? lineText(v, e)}${tail}${thisText ? `. ${thisText}` : ''}`)}
                 {...card}
               >
                 {gutter}

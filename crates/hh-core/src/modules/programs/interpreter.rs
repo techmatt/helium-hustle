@@ -517,13 +517,15 @@ pub fn holds_loadout(g: &GameState, at: u32, tab: u32) -> bool {
 /// program is there, the tab doesn't hold it already, and the tab's lines are unsaved
 /// ([`Program::unsaved`]). The line doesn't load: done, the step only (display: its own
 /// tab's light, as a pad line with no pad ready). The tab it names, if so.
-/// (410) An inline `load {...}` line likewise, its lines read.
-pub fn load_blocked(g: &GameState, op: &Op) -> Option<u32> {
+/// (410) An inline `load {...}` line likewise, its lines read. `program`: the line's own tab,
+/// which `this` means (442).
+pub fn load_blocked(g: &GameState, program: u32, op: &Op) -> Option<u32> {
     let Op::Act { verb, target, tab: Some(t), .. } = op else {
         return None;
     };
+    let t = t.at(program);
     let what = loading(g, *verb, target.as_deref())?;
-    (!holds_lines(g, &what, *t) && g.run.programs.get(*t as usize).is_some_and(Program::unsaved)).then_some(*t)
+    (!holds_lines(g, &what, t) && g.run.programs.get(t as usize).is_some_and(Program::unsaved)).then_some(t)
 }
 
 /// What a `load` line would put in a tab: a saved program (its slot) or (410) inline lines.
@@ -1004,9 +1006,9 @@ fn run_line(
         Op::Build { building, .. } => build(r, g, building, short),
         Op::BuyLand { .. } => buy_land(r, g, short),
         Op::Act { verb: verb @ (Verb::LoadProgram | Verb::LoadInline), target, tab: Some(t), .. }
-            if *t as usize == i
+            if t.at(i as u32) as usize == i
                 && !blocked
-                && !loading(g, *verb, target.as_deref()).is_some_and(|what| holds_lines(g, &what, *t))
+                && !loading(g, *verb, target.as_deref()).is_some_and(|what| holds_lines(g, &what, i as u32))
                 && !(*verb == Verb::LoadProgram
                     && empty_library_line(
                         target.as_deref(),
@@ -1017,13 +1019,16 @@ fn run_line(
             // Loading into its own tab: the new lines start at the top (their first runs
             // the next day). Already holding them: done, below.
             if let Some(what) = loading(g, *verb, target.as_deref()) {
-                if load_lines(r, g, &what, *t).is_ok() {
+                if load_lines(r, g, &what, i as u32).is_ok() {
                     return None;
                 }
             }
             LineOutcome::Failed
         }
-        Op::Act { verb, target, tab, amount } => act(r, g, *verb, target.as_deref(), *tab, *amount, short),
+        // 442: `this` is the tab the line runs in, read now; the line keeps the word.
+        Op::Act { verb, target, tab, amount } => {
+            act(r, g, *verb, target.as_deref(), tab.map(|t| t.at(i as u32)), *amount, short)
+        }
         Op::Set { var, value } => set_line(r, g, var, value),
         // 328: a count from a variable at 0 or less: done, the day only.
         Op::Command { count: 0, .. } => LineOutcome::Done,
@@ -1219,7 +1224,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         // goal already met is done, like `build ... up to N`).
         // (393) A pad line whose count is a variable at 0 is done as any command's is: in full.
         // (395) A `load` held back by its tab's unsaved edits likewise: its `Done` is no load.
-        let held_by = load_blocked(g, &op);
+        let held_by = load_blocked(g, i as u32, &op);
         let blocked = held_by.is_some();
         let verb = blocked || pads_line(&op) && !var.as_ref().is_some_and(|v| variables::count(g, v) == 0);
         // 293: a `pick` on a row not reached yet is skipped, not trouble: in full. (405) So is

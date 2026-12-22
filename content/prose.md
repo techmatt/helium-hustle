@@ -3346,9 +3346,9 @@ This line boosts one kind of building for a few days, as the Overclock command o
 
 This line loads one of your saved talent setups by name, as the Cortex's Load button does: a free respec into that setup. The setup's list becomes your plan, and each new talent point goes to the first entry your build can take. The line is done while that setup is already your plan.
 
-### `panels:programs.load_inline_help.text` a5572385
+### `panels:programs.load_inline_help.text` 44c9b02e
 
-This line loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands, verbs and break only, no if, while or until done. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is.
+This line loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands, verbs and break only, no if, while or until done. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is. In place of a letter you can write "this", which means the tab the line runs in.
 
 ### `panels:programs.buy_land_help.text` 282efb64
 
@@ -3362,13 +3362,13 @@ This line switches your idle launch pads to one good, as the Cargo choice on a p
 
 This line sets how much Insight you share with ATLAS each day, as the slider on ATLAS's card does: pay atlas 50% pays half of what he asks today. With no percent the line matches what he asks every day.
 
-### `panels:programs.load_program_help.text` 6daef1ea
+### `panels:programs.load_program_help.text` 162442da
 
-This line loads one of your saved programs into a program tab, as the Library's Load button does: load "Mining" into B. The line never replaces a tab's unsaved edits, and it is done while the tab already holds that program.
+This line loads one of your saved programs into a program tab, as the Library's Load button does: load "Mining" into B. The line never replaces a tab's unsaved edits, and it is done while the tab already holds that program. In place of a letter you can write "this", which means the tab the line runs in: load "Mining" into this.
 
-### `panels:programs.assign_processors_help.text` ec3c8459
+### `panels:programs.assign_processors_help.text` af6f34c3
 
-This line sets how many processors a program tab has, as the − and + buttons on that tab do: assign processors B 2. Write all to give the tab every processor no other program uses. The line never takes a processor from another program. A tab runs its line of the day once for each processor it has.
+This line sets how many processors a program tab has, as the − and + buttons on that tab do: assign processors B 2. Write all to give the tab every processor no other program uses. The line never takes a processor from another program. A tab runs its line of the day once for each processor it has. In place of a letter you can write "this", which means the tab the line runs in: assign processors this 2.
 
 ### `panels:programs.set_speed_help.text` f34d11b2
 

@@ -7,7 +7,7 @@
 //! Kinds: `control` (`if`, `else`, `while`, `until done:`, 416's `break`, a condition's `and` / `or`),
 //! `verb` (a line's leading verb or command: `build`, `fund`, `sell cloud compute`),
 //! `thing` (a building, research, project, resource, Earth Tech track or part by name or id,
-//! a shape's `<slot>`; a resource's carries its id for its own color), `number` (`3000`,
+//! a shape's `<slot>`, 442's `this` where a line names a tab; a resource's carries its id for its own color), `number` (`3000`,
 //! `20%`, `4x`, a shape's `N`), `variable` (an ALL-CAPS name a variable may take) and
 //! `comment` (a `#` line). Anything else (`up to`, `>=`, a quoted saved program) is plain.
 
@@ -242,6 +242,21 @@ fn longest<T>(v: &Vocab, ws: &[Word], i: usize, hit: impl Fn(&str) -> Option<T>)
         .find_map(|n| phrase(ws, i, n).and_then(|p| hit(&p)).map(|t| (n, t)))
 }
 
+/// (442) `ws[i]` is `this` where a line names a tab: the last word of a `load ... into this`,
+/// or right after `assign processors` (the parser's `program this` and `tab this` too).
+fn names_this_tab(ws: &[Word], i: usize) -> bool {
+    let low = |k: usize| ws.get(k).filter(|w| w.lex == Lex::Word).map(|w| w.low.as_str());
+    if i == 0 || low(i) != Some(crate::state::THIS_TAB) {
+        return false;
+    }
+    let before = if i > 1 && matches!(low(i - 1), Some("program" | "tab")) { i - 2 } else { i - 1 };
+    match (low(0), low(before)) {
+        (Some("load"), Some("into")) => i + 1 == ws.len(),
+        (Some("assign"), Some("processors")) => true,
+        _ => false,
+    }
+}
+
 fn line_tokens(v: &Vocab, line: &str) -> Vec<Token> {
     let tok = |from, to, kind, resource| Token { from, to, kind, resource };
     let lead: usize = line.chars().take_while(|c| c.is_whitespace()).map(char::len_utf16).sum();
@@ -308,6 +323,11 @@ fn line_tokens(v: &Vocab, line: &str) -> Vec<Token> {
             i += 1;
             continue;
         }
+        if names_this_tab(&ws, i) {
+            out.push(tok(w.from, w.to, "thing", None));
+            i += 1;
+            continue;
+        }
         if let Some((n, name)) = longest(v, &ws, i, |p| v.things.iter().find(|t| t.words == p)) {
             out.push(tok(w.from, ws[i + n - 1].to, name.kind, name.resource.clone()));
             i += n;
@@ -324,7 +344,7 @@ fn line_tokens(v: &Vocab, line: &str) -> Vec<Token> {
 }
 
 /// (410) `load {<line>; <line>} into B`: `load` a verb and each line in the braces colored
-/// as a line of its own (split at `;` outside quotes); `None` for a line of another look.
+/// as a line of its own (split at `;` outside quotes), a `this` after them as a tab (442); `None` for a line of another look.
 fn inline_tokens(v: &Vocab, line: &str) -> Option<Vec<Token>> {
     let lead = line.len() - line.trim_start().len();
     let body = &line[lead..];
@@ -357,6 +377,15 @@ fn inline_tokens(v: &Vocab, line: &str) -> Option<Vec<Token>> {
         }
     }
     piece(start, close, &mut out);
+    let tail = lex(line.get(close + 1..).unwrap_or(""));
+    if let [into, .., this] = tail.as_slice() {
+        let word = tail.len() == 2 || (tail.len() == 3 && matches!(tail[1].low.as_str(), "program" | "tab"));
+        // The list's shape too: its `<tab | this>` slot.
+        if into.low == "into" && word && (this.low == crate::state::THIS_TAB || this.lex == Lex::Slot) {
+            let shift = at(close + 1);
+            out.push(Token { from: this.from + shift, to: this.to + shift, kind: "thing", resource: None });
+        }
+    }
     Some(out)
 }
 

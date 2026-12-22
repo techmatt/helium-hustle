@@ -14,7 +14,7 @@ The panel's hovers and the right column: [programs-panels.md](programs-panels.md
   **Optional parts in brackets** on the one entry (359; labels are terse shorthand, the line
   inserted the full form, Matt, Dec 14: `set pads <good> [up to N]` inserts `up to 2`): `build <building> [up to N]`,
   `fund <project> [N | max]`, `pay atlas [N%]` (Matt, Dec 14; 360: `if` and `while` without
-  "[and | or …]"; `load "<program>" into <tab>` and `assign processors <tab> <N | all>` (393: no "spare"), no word "program");
+  "[and | or …]"; `load "<program>" into <tab | this>` and `assign processors <tab | this> <N | all>` (442: `this`; 393: no "spare"), no word "program");
   `while ...`, `else` and (438) `else if ...` only where legal at the cursor, `#`, ...), so the list doesn't grow with content;
   commands stay concrete, but for Buy and Promote, one shape each (`buy <resource>`,
   `promote <good>`, 351). A shape inserts its line filled with defaults, the player picking

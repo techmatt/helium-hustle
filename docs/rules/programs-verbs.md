@@ -23,7 +23,7 @@ launch pads` and `launch full pads` (the rows' `aliases`).
 ## Verbs
 
 `act` lines (`state::Verb`). The target slot is typed by the verb; `tab` is a program
-(0-based); the amount is `{"n": N}` or `"all"`; JSON `verb` is the snake_case name. A program
+(0-based, or `"this"`: *`this`*, below); the amount is `{"n": N}` or `"all"`; JSON `verb` is the snake_case name. A program
 loops, so a verb whose goal already holds is **done** (its day, nothing else); one that
 can't act fails.
 
@@ -52,12 +52,23 @@ N`; a day's repeats stop at K, and a count's days end there. Text `fund humanist
 (`fund humanist` reads too); Blocks gives a Fund row an "up to rank" box; the instructions
 panel lists `fund <ideology> [up to rank K]`. K is a whole number; any other command refuses it.
 
+**`this`** (442). A line that takes a tab takes `this` in place of a letter: the tab the line
+is running in (`state::Tab::This`). Those are the three verbs with a tab, `load "<program>"
+into this`, `load {<lines>} into this` and `assign processors this <N | all>`; it opens with
+the line, no unlock of its own. It is read as the line runs (`Tab::at`) and never written back
+as a letter: the tab's lines, a saved program and the Library keep the word. From there the line does exactly
+what that tab's letter does: a load into its own tab ends the day's runs, the new lines
+starting the next day; done when the tab already holds them; held back by the tab's own
+unsaved edits. Every reason shown names the tab ("Program B has unsaved edits"). Nested, in
+`load {load "X" into this} into D` the inner line ends up in D, so its `this` is D.
+
 **Load failures** (416). A `load <saved program> into`, `load {...} into` or `load talents`
 line that fails (outcome `failed`, or locked and passed over: its result red, 413) is listed
 for the day it failed (`programs::loads_failed_today`; a locked one passed over is noted in
 `Today.locked_loads`, display only, never saved), with why (`load_failed_why`: its lock, or
 `programs::load_failure`: no saved program or talent setup of that name, lines the tab
-refuses, the Cortex not open; the view's result carries the latter as `why`). A load held back
+refuses, the Cortex not open; the view's result carries the latter as `why`, and 442 a held
+load's `load_held_why`). A load held back
 by unsaved edits is done, never failed; it is listed apart for its day with the tab that holds
 them (441: `Today.held_loads`, never saved; `loads_held_today`, `load_held_why`). Display only:
 the page's break on load failure reads both lists (wasm `advance_run`'s `load_failed` and

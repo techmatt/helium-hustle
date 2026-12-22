@@ -226,6 +226,22 @@ export function slotLetter(i: number): string {
   return i >= 0 && i < 26 ? String.fromCharCode(65 + i) : String(i + 1);
 }
 
+/** (442) A line's tab as it is written: its letter, or `this` (the tab the line runs in). */
+export function tabText(tab: number | 'this'): string {
+  return tab === 'this' ? tab : slotLetter(tab);
+}
+
+/** (442) What `this` means in a line of tab `program`, a full sentence for the line's card, or
+ * null when the line has none. Inside an inline load's braces it is the tab they load into. */
+export function thisTabText(e: { op: string; verb?: string; target?: string | null; tab?: number | 'this' | null }, program: number): string | null {
+  if (e.op !== 'act' || e.tab == null) return null;
+  if (e.tab === 'this') return `"this" means the tab the line runs in: here, Program ${slotLetter(program)}.`;
+  // The braces' lines as the engine writes them, quoted program names aside.
+  const inner = e.verb === 'load_inline' ? (e.target ?? '').replace(/"[^"]*"/g, '""') : '';
+  if (!/ (into|processors) this\b/.test(inner)) return null;
+  return `In the braces, "this" means the tab those lines run in: here, Program ${slotLetter(e.tab)}.`;
+}
+
 /** A span of days as years at one decimal, by the game's days per year (423, the Ideologies
  * fade's half-life): 584 days of 365 is "1.6". */
 export function fadeYears(days: Fx | number, daysPerYear: number): string {

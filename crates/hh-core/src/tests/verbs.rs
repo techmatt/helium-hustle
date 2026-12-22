@@ -523,7 +523,7 @@ fn an_empty_library_offers_its_placeholder_and_a_line_on_it_is_done() {
     let meta = groups.iter().find(|x| x.name == "Metaprogramming").expect("meta");
     let text = |label: &str| meta.items.iter().find(|i| i.label == label).map(|i| i.text.clone());
     assert_eq!(text("load talents \"<setup>\"").as_deref(), Some("load talents \"<no saved talents>\""));
-    assert_eq!(text("load \"<program>\" into <tab>").as_deref(), Some("load \"<no saved programs>\" into A"));
+    assert_eq!(text("load \"<program>\" into <tab | this>").as_deref(), Some("load \"<no saved programs>\" into A"));
     // The line reads back as itself and does nothing, done.
     let load = act(Verb::LoadProgram, Some(programs::NO_SAVED_PROGRAMS), Some(2), None);
     let talents = act(Verb::LoadTalents, Some(programs::NO_SAVED_TALENTS), None, None);

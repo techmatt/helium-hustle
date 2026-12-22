@@ -128,7 +128,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     let act = |verb, target: Option<&str>, tab: Option<u32>, amount: Option<Amount>| Op::Act {
         verb,
         target: target.map(str::to_string),
-        tab,
+        tab: tab.map(Tab::At),
         amount,
     };
     let n = Some(Amount::N(DEFAULT_N));
@@ -362,7 +362,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         .map(|c| command_name(c.id, None));
     let inline = inline_code.and_then(|code| {
         plain(act(Verb::LoadInline, Some(&code), Some(0), None), Some("help:load_inline".to_string()))
-            .map(|i| Instruction { label: "load {<lines>} into <tab>".into(), ..i })
+            .map(|i| Instruction { label: "load {<lines>} into <tab | this>".into(), ..i })
     });
     // 359: the game speed, each one the player has; `pause` a breakpoint.
     let speeds = programs::GAME_SPEEDS
@@ -376,10 +376,10 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     group(
         "Metaprogramming",
         vec![
-            shape("load \"<program>\" into <tab>", Some("load_program"), library),
+            shape("load \"<program>\" into <tab | this>", Some("load_program"), library),
             inline,
             plain(act(Verb::AssignProcessors, None, Some(0), n), help("assign_processors"))
-                .map(|i| Instruction { label: "assign processors <tab> <N | all>".into(), ..i }),
+                .map(|i| Instruction { label: "assign processors <tab | this> <N | all>".into(), ..i }),
             shape("load talents \"<setup>\"", Some("load_talents"), setups),
             shape("set speed <speed | pause>", Some("set_speed"), speeds),
             plain(act(Verb::Retire, None, None, None), None),

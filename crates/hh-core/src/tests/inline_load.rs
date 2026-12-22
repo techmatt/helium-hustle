@@ -25,7 +25,15 @@ fn two_lines() -> Vec<Entry> {
 fn an_inline_load_reads_and_writes_back_as_written() {
     let line = format!("load {{{CODE}}} into B");
     let op = parse_op(&line).unwrap();
-    assert_eq!(op, Op::Act { verb: Verb::LoadInline, target: Some(CODE.into()), tab: Some(1), amount: None });
+    assert_eq!(
+        op,
+        Op::Act {
+            verb: Verb::LoadInline,
+            target: Some(CODE.into()),
+            tab: Some(crate::state::Tab::At(1)),
+            amount: None
+        }
+    );
     assert_eq!(op_text(&op), line);
     assert_eq!(inline_lines(CODE).unwrap(), two_lines());
     // Spacing, case, a trailing `;` and a repeat count: written back in the one form.

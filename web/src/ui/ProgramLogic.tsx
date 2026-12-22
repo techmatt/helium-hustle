@@ -8,7 +8,7 @@ import type { ComponentChildren, LiHTMLAttributes } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Amount, AtlasAction, Clause, Cmp, Condition, ConditionView, Entry, LineOutcome, Reading, ResultView, SetValue, ShortView, Verb, VerbView, View } from '../engine';
 import { ATLAS_ACTIONS } from './adversaries';
-import { capitalize, held as heldAmount, num, slotLetter } from '../format';
+import { capitalize, held as heldAmount, num, slotLetter, tabText } from '../format';
 import { panelEntries } from './resourceOrder';
 import { Bar, ResChip, ShortNote, capText, commandName, lineCommand, name, shortText } from './common';
 import { clauseModulo, clauseValue, otherUnit, readingEntries, readingGroups, sameEntry } from './programEdit';
@@ -175,7 +175,7 @@ function targetLabel(v: View, spec: VerbView | undefined, verb: Verb, target: st
 function actText(v: View, e: Extract<Entry, { op: 'act' }>): string {
   const spec = v.verbs.find((x) => x.verb === e.verb);
   const target = e.target ? targetLabel(v, spec, e.verb, e.target) : spec?.target_all ? 'all' : '';
-  const tab = e.tab != null ? (loadVerb(e.verb) ? `into ${slotLetter(e.tab)}` : slotLetter(e.tab)) : '';
+  const tab = e.tab != null ? (loadVerb(e.verb) ? `into ${tabText(e.tab)}` : tabText(e.tab)) : '';
   // 410: inline code in braces, as written.
   if (e.verb === 'load_inline') return [verbLabel(v, e.verb), `{${e.target ?? ''}}`, tab].join(' ');
   // 328: a variable standing for the amount by its name.
@@ -921,7 +921,7 @@ function CodeField({ e, set }: { e: Extract<Entry, { op: 'act' }>; set: (e: Entr
       setWhy(null);
       return;
     }
-    const parsed = parseProgramText(`load {${text}} into ${slotLetter(e.tab ?? 0)}`);
+    const parsed = parseProgramText(`load {${text}} into ${tabText(e.tab ?? 0)}`);
     const line = parsed.lines[0];
     const entry = line?.entry != null ? parsed.entries[line.entry] : undefined;
     if (!entry || line.status === 'red' || entry.op !== 'act') {
@@ -1052,12 +1052,14 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
       {spec?.tab && (
         <label>
           {loadVerb(e.verb) ? 'into' : ''}
-          <select aria-label="Program" value={String(e.tab ?? 0)} onChange={(ev) => set({ ...e, tab: Number(ev.currentTarget.value) })}>
+          <select aria-label="Program" value={String(e.tab ?? 0)} onChange={(ev) => set({ ...e, tab: ev.currentTarget.value === 'this' ? 'this' : Number(ev.currentTarget.value) })}>
             {v.programs.map((_, i) => (
               <option key={i} value={String(i)}>
                 Program {slotLetter(i)}
               </option>
             ))}
+            {/* 442: the tab the line runs in, whichever that is; the row's hover says so. */}
+            <option value="this">this</option>
           </select>
         </label>
       )}

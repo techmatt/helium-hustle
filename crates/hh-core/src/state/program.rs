@@ -12,6 +12,61 @@ pub fn slot_letter(i: u32) -> String {
     }
 }
 
+/// The program tab an `act` line names: a letter's (0-based), or (442) `this`, the tab the
+/// line is running in, read when it runs and never rewritten to a letter. JSON: `1` or
+/// `"this"`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tab {
+    At(u32),
+    This,
+}
+
+impl Tab {
+    /// The tab meant by a line running in tab `running`.
+    pub fn at(self, running: u32) -> u32 {
+        match self {
+            Tab::At(t) => t,
+            Tab::This => running,
+        }
+    }
+
+    /// As a line writes it: its letter, or `this`.
+    pub fn text(self) -> String {
+        match self {
+            Tab::At(t) => slot_letter(t),
+            Tab::This => THIS_TAB.to_string(),
+        }
+    }
+}
+
+/// [`Tab::This`] as text and JSON write it.
+pub const THIS_TAB: &str = "this";
+
+impl Serialize for Tab {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Tab::At(t) => s.serialize_u32(*t),
+            Tab::This => s.serialize_str(THIS_TAB),
+        }
+    }
+}
+
+impl<'de> Deserialize<'de> for Tab {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Tab, D::Error> {
+        #[derive(Deserialize)]
+        #[serde(untagged)]
+        enum Stored {
+            At(u32),
+            Word(String),
+        }
+        match Stored::deserialize(d)? {
+            Stored::At(t) => Ok(Tab::At(t)),
+            Stored::Word(w) if w == THIS_TAB => Ok(Tab::This),
+            Stored::Word(w) => Err(serde::de::Error::custom(format!("{w:?} is no program tab"))),
+        }
+    }
+}
+
 /// One line of a program: an instruction, and its `depth`: 0 at the top level, one more
 /// than its block's line in the body of an `if`, `else` or `while` (311: blocks nest).
 /// JSON: `{"op": "command", "command": "idle", "count": 1}`, with `"depth": 2` for a line
@@ -293,7 +348,10 @@ impl Entry {
                     t = format!("{t} {x}");
                 }
                 if let Some(p) = tab {
-                    t = format!("{t} program {}", slot_letter(*p));
+                    t = match p {
+                        Tab::At(_) => format!("{t} program {}", p.text()),
+                        Tab::This => format!("{t} {}", p.text()),
+                    };
                 }
                 match amount {
                     Some(Amount::N(n)) => t = format!("{t} {n}"),
@@ -436,13 +494,13 @@ pub enum Op {
     UntilDone {},
     /// `<verb> <target> [amount]` (the day, once per running processor;
     /// docs/rules/programs-verbs.md). The target slot is typed by the verb: `target` a building,
-    /// good, research item or saved program's name, `tab` a program (0-based).
+    /// good, research item or saved program's name, `tab` a program (0-based, or 442 `this`).
     Act {
         verb: Verb,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         target: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        tab: Option<u32>,
+        tab: Option<Tab>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         amount: Option<Amount>,
     },

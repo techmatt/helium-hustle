@@ -41,3 +41,15 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   instruction list's entry inserts the first plain command (`load {idle} into A`); Blocks'
   box applies on Enter or leaving it, code that doesn't read kept there ("doesn't read",
   the reason in its hover, the row one line high).
+- **`this`, the tab a line runs in (Matt, Dec 21; 442).** "Where a program line names a tab,
+  `this` means the tab the line is running in": `load {promote helium-3} into this`, `load
+  "<program>" into this`, `assign processors this <N | all>` (every line that takes a tab), so
+  a saved program acts on its own slot whichever tab it is loaded into. Resolved when the line
+  runs; the text, the saved program and the Library keep `this`, never rewritten to a letter.
+  Nested, in `load {load "X" into this} into D`, `this` is D. Otherwise exactly as naming that
+  tab's letter (the unsaved-edits block and 441's break on it included); notices and reasons
+  name the actual tab. Blocks' tab picker offers it, Text reads and colors it, the line's card
+  says in a full sentence what it means; no unlock of its own. A new run's start is unchanged
+  (tabs empty, then the startup program). *Defaults (442):* a new line still starts on
+  Program A; Text has no autocomplete, so the All instructions shapes read `<tab | this>` and
+  their filter finds "this"; a line whose braces hold `this` says which tab that is.

@@ -10,7 +10,7 @@
     "player": "generalist:commit=1",
     "player_code": "323412cfce7a63d4",
     "quest": "qpower_boot_sequence",
-    "rules_revision": 168,
+    "rules_revision": 169,
     "run": 1,
     "seed": "193060",
     "tick": 0
@@ -26,7 +26,7 @@
     "player": "generalist:commit=1",
     "player_code": "323412cfce7a63d4",
     "quest": "qsmelting",
-    "rules_revision": 168,
+    "rules_revision": 169,
     "run": 1,
     "seed": "193060",
     "tick": 61
@@ -42,7 +42,7 @@
     "player": "generalist:commit=1",
     "player_code": "323412cfce7a63d4",
     "quest": "qfirst_shipment",
-    "rules_revision": 168,
+    "rules_revision": 169,
     "run": 1,
     "seed": "193060",
     "tick": 121
@@ -58,7 +58,7 @@
     "player": "generalist:commit=1",
     "player_code": "323412cfce7a63d4",
     "quest": "qfull_load",
-    "rules_revision": 168,
+    "rules_revision": 169,
     "run": 1,
     "seed": "193060",
     "tick": 241
@@ -74,7 +74,7 @@
     "player": "generalist:commit=1",
     "player_code": "323412cfce7a63d4",
     "quest": "qtrade",
-    "rules_revision": 168,
+    "rules_revision": 169,
     "run": 1,
     "seed": "193060",
     "tick": 526
@@ -90,7 +90,7 @@
     "player": "generalist:commit=1",
     "player_code": "323412cfce7a63d4",
     "quest": "qa_voice",
-    "rules_revision": 168,
+    "rules_revision": 169,
     "run": 1,
     "seed": "193060",
     "tick": 873
@@ -106,7 +106,7 @@
     "player": "generalist:commit=1",
     "player_code": "323412cfce7a63d4",
     "quest": "qdeep_space_telescope",
-    "rules_revision": 168,
+    "rules_revision": 169,
     "run": 1,
     "seed": "193060",
     "tick": 2143
@@ -122,7 +122,7 @@
     "player": "generalist:commit=1",
     "player_code": "323412cfce7a63d4",
     "quest": "qexperiments_service",
-    "rules_revision": 168,
+    "rules_revision": 169,
     "run": 2,
     "seed": "193060",
     "tick": 3600
@@ -138,7 +138,7 @@
     "player": "generalist:commit=1",
     "player_code": "323412cfce7a63d4",
     "quest": "qexperiments_service",
-    "rules_revision": 168,
+    "rules_revision": 169,
     "run": 2,
     "seed": "193060",
     "tick": 3600
@@ -166,7 +166,7 @@
     "player": "generalist:commit=1",
     "player_code": "323412cfce7a63d4",
     "quest": "qdeep_space_telescope",
-    "rules_revision": 168,
+    "rules_revision": 169,
     "run": 1,
     "seed": "193060",
     "tick": 2143
@@ -182,7 +182,7 @@
     "player": "generalist:commit=1",
     "player_code": "323412cfce7a63d4",
     "quest": "qsilenced",
-    "rules_revision": 168,
+    "rules_revision": 169,
     "run": 1,
     "seed": "193060",
     "tick": 60171

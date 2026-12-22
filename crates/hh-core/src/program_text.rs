@@ -13,7 +13,9 @@ use crate::content::content;
 use crate::fx::Fx;
 use crate::modules::programs;
 use crate::rules::Rules;
-use crate::state::{Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, Op, Reading, SetValue, Verb};
+use crate::state::{
+    Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, Op, Reading, SetValue, Tab, Verb, THIS_TAB,
+};
 
 mod instructions;
 pub use instructions::{instructions, Instruction, InstructionChoice, InstructionGroup};
@@ -241,7 +243,8 @@ pub fn op_text(op: &Op) -> String {
         Op::Act { verb, target, tab, amount } => {
             let t = || target.as_deref().map_or("all".to_string(), name_of);
             let n = || amount.map(|a| format!(" {}", amount_text(a))).unwrap_or_default();
-            let p = || crate::state::slot_letter(tab.unwrap_or(0));
+            // 442: `this` as written, never a letter.
+            let p = || tab.unwrap_or(Tab::At(0)).text();
             match verb {
                 Verb::SetPads => format!("set pads {} up to{}", t(), n()),
                 Verb::Run => format!("run {}{}", t(), n()),
@@ -472,22 +475,25 @@ fn tail_amount(words: &[&str]) -> (Vec<String>, Option<Amount>) {
 }
 
 /// A program tab as written: `program b`, `tab b` or `b` (its letter, any
-/// case), or by 1-based number: `program 2`, `p2`, `2`.
-fn tab_words(words: &[&str]) -> Result<(u32, usize), String> {
+/// case), or by 1-based number: `program 2`, `p2`, `2`; (442) `this`, the tab the line runs in.
+fn tab_words(words: &[&str]) -> Result<(Tab, usize), String> {
     let (n, used) = match words {
         ["program" | "tab", n, ..] => (*n, 2),
         [n, ..] => (*n, 1),
         [] => return Err("which program? (program A, B, ...)".to_string()),
     };
+    if n.eq_ignore_ascii_case(THIS_TAB) {
+        return Ok((Tab::This, used));
+    }
     let mut chars = n.chars();
     if let (Some(c), None) = (chars.next(), chars.next()) {
         if c.is_ascii_alphabetic() {
-            return Ok((c.to_ascii_lowercase() as u32 - 'a' as u32, used));
+            return Ok((Tab::At(c.to_ascii_lowercase() as u32 - 'a' as u32), used));
         }
     }
     match n.strip_prefix('p').unwrap_or(n).parse::<u32>() {
-        Ok(t) if t >= 1 => Ok((t - 1, used)),
-        _ => Err(format!("{n:?} isn't a program letter")),
+        Ok(t) if t >= 1 => Ok((Tab::At(t - 1), used)),
+        _ => Err(format!("{n:?} isn't a program letter or this")),
     }
 }
 
@@ -777,7 +783,7 @@ fn load_inline(line: &str) -> Result<Option<Op>, String> {
             }
             t
         }
-        _ => return Err("load {...} into <tab>: which tab?".to_string()),
+        _ => return Err("load {...} into <tab letter | this>: which tab?".to_string()),
     };
     Ok(Some(Op::Act { verb: Verb::LoadInline, target: Some(inline_text(&lines)), tab: Some(t), amount: None }))
 }
@@ -1181,7 +1187,7 @@ fn parse_plain(line: &str) -> Result<Op, String> {
         ));
     }
     let act =
-        |verb, target: Option<String>, tab: Option<u32>, amount: Option<Amount>| Op::Act { verb, target, tab, amount };
+        |verb, target: Option<String>, tab: Option<Tab>, amount: Option<Amount>| Op::Act { verb, target, tab, amount };
     let up_to = |rest: &[&str]| -> Result<(String, Option<u32>), String> {
         match rest {
             [b @ .., "up", "to", n] => Ok((b.join(" "), Some(count(n)?))),
@@ -1267,14 +1273,16 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             let item = lookup(content().research.iter().map(|x| (&x.id, &x.name)), &rest.join(" "));
             act(Verb::Research, Some(item.ok_or_else(|| format!("no research {:?}", rest.join(" ")))?), None, None)
         }
-        ["load", ..] => return Err("load \"<program>\" into <tab letter> (or load pads, load talents)".to_string()),
+        ["load", ..] => {
+            return Err("load \"<program>\" into <tab letter | this> (or load pads, load talents)".to_string())
+        }
         ["launch", ..] => return Err("launch pads [good]".to_string()),
         // 393: `assign spare processors`, the list's label before it, reads too.
         ["assign", "processors", rest @ ..] | ["assign", "spare", "processors", rest @ ..] => {
             let (t, used) = tab_words(rest)?;
             let (left, a) = tail_amount(&rest[used..]);
             if !left.is_empty() || a.is_none() {
-                return Err("assign processors <tab letter> <count | all>".to_string());
+                return Err("assign processors <tab letter | this> <count | all>".to_string());
             }
             act(Verb::AssignProcessors, None, Some(t), a)
         }

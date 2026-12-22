@@ -49,7 +49,8 @@ stays in its text, two spaces a level); one that reads but is locked is **amber*
 statement is red (a comment goes on its own line). **Aliases:** an id for a name
 (`solar_panel`); `≥`, `≤` for `>=`, `<=`, `==` for `=` (comparisons are symbols only); a count as `NX`, `N×`, `N*` or `N x`; `launch` for `launch pads`; (393) the forms of before: `load launch pads`, `launch full pads`, `load pads all`, `set game speed ...`, `assign spare processors ...`;
 `set pads <good> N` for `up to N`; a program tab (lettered A to E) as `program b`, `tab b`,
-`b`, or by number `program 2`, `p2`, `2`; (431) `fund humanist` for `fund humanists`, each
+`b`, or by number `program 2`, `p2`, `2`, or (442) as `this`, the tab the line runs in, any
+case, written back as `this`; (431) `fund humanist` for `fund humanists`, each
 Fund command by its singular. Written: `assign processors B
 <N | all>`, `load "<saved program>" into B` (360: the tab by its letter; `program B` still
 reads. 359: the name quoted, keeping its case,
