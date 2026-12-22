@@ -92,8 +92,8 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   is not done; a failure still moves on at the day's end. A line's result this pass is from
   its runs; the tab light counts runs, the gutter's repeat dots days, a mixed day an amber
   "partial" dot ([programs-panels.md](programs-panels.md)).
-- **Editing never moves the pointer (Matt, 2026-11-28; 140).** Only Reset and loading a
-  program restart it. A row's count changed keeps the pointer and the row's progress (2 of
+- **Editing never moves the pointer (Matt, 2026-11-28; 140).** Only Reset, Clear (and its
+  undo, 443) and loading a program restart it. A row's count changed keeps the pointer and the row's progress (2 of
   x3 raised to x4 goes on at 3 of 4); lowered to or below what's done, the pointer moves to
   the next row. A row inserted or deleted above the pointer shifts it with its row; the
   current row deleted, it moves to the row taking its place, fresh; a reorder keeps it on the

@@ -104,7 +104,16 @@ Blocks' Build, Research and Fund dropdowns list their choices under `<optgroup>`
 the Buildings, Research and Projects panels' sections in their order (`pickerGroups.ts`). The game screen's right column keeps the running program, its
 processors (−/+) and Reset, and an **Editor** link opening the Programs view on its tab. The
 view's own tabs end with the same ⚙N badge, and the open tab's "N assigned (M free) − +"
-sits beside Restart (418; `Processors.tsx`, one component for both places).
+sits beside Restart and Clear (418; `Processors.tsx`, one component for both places).
+
+**Clear** (443) empties the open tab at once, running or paused, a Text draft with it; the tab
+then reads plain "Program B" and no row is tinted. In Text it deletes as typing would, so the
+browser's own undo brings the text back, and the page sends `undo_clear` with it
+(`TextEditor.tsx`, `drops`): the lines and source are back in the engine at once, running or
+paused, any text never applied a draft over them. So does undoing a deletion by hand that was
+applied. Blocks' only undo is Ctrl+Z (Cmd+Z), outside a typing field, on an emptied tab; it
+also works in Text on a tab emptied in Blocks or before the view opened. A line added from All
+instructions in Text goes in as typing too, so undo takes it back.
 
 **The library is the player's, not a save's** (Matt, Dec 18; 396, a debugging special case
 since Dec 12): it is career state in the engine, and the web client keeps the player's copy

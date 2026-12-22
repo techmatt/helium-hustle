@@ -473,6 +473,9 @@ export interface ProgramView {
   /** (410) The tab's lines came from an inline `load {...}` line, with no source: the label's
    * "(inline)". */
   inline: boolean;
+  /** (443) While the tab is empty, its latest clear that `undo_clear` can put back (its `at`);
+   * null: none. */
+  undo_clear: number | null;
 }
 
 /** A program tab's light: green every run was in full, yellow some were short or

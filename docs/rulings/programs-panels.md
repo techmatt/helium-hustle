@@ -48,8 +48,8 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   on any other row the first press turns it to "Overwrite?", a second saves (that row
   becomes the source), and a press elsewhere or ~3 s disarms it. Only the source row is
   tinted: light green clean, yellow with unsaved edits. *Default (402):* the yellow is the load
-  block's tab light (`--load-yellow`) at 40% over the row, the green the held `up to` line's;
-  an emptied tab with a source reads unsaved.
+  block's tab light (`--load-yellow`) at 40% over the row, the green the held `up to` line's
+  (443: an emptied tab has no source row).
 - **Line results this pass (Matt, Dec 20; 413).** Each executable line keeps its most recent
   result this pass: **success** (it did its job; a build or buy already at its `up to` target
   counts; 417: a `buy` that bought none because already full), **partial** (a Sell or Buy

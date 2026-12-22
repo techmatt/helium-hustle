@@ -22,6 +22,12 @@ Library's Load, the startup program) make its lines the saved ones; `set_program
 ([programs-verbs.md](programs-verbs.md)), its inline form (410) and a load into `this` (442, the line's own tab) included; `load_loadout` always replaces. A new run's tabs
 start empty, `never`.
 
+**An emptied tab is a cleared tab (443).** An edit (`set_program`, `edit_program`) that takes a
+tab's last lines leaves it as if nothing was ever loaded: `never`, no source, no inline mark;
+its processors and draft flag stay. What it took (`Cleared`: the lines, how they stood, their
+source or mark, their variables' initial values) joins the tab's `Program.cleared` until a load into the tab drops the list; a source in it follows the Library's
+slots as the tab's own does. `undo_clear` puts one back ([programs-actions.md](programs-actions.md)).
+
 **The editor's lists** (376, display only): every command, building, research item, project,
 Earth Tech track and resource unlocked at any point this career (`Career.unlocked`, noted at
 each day's end and each retirement (386) by `career::note_unlocked`, kept through retirements and falls), not only

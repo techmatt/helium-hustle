@@ -12,7 +12,7 @@ import { engine } from '../engine';
 import { storageGet, storageSet } from '../save';
 import { PROGRAMS_MODE_KEY as MODE_KEY } from '../storageKeys';
 import { runKey } from '../freshKeys';
-import { parseProgramText, type Store } from '../store';
+import { act, parseProgramText, store, type Store } from '../store';
 import { navShown } from './common';
 import { HandsOffMarker } from './Story';
 import { InstructionPanel } from './Instructions';
@@ -21,8 +21,9 @@ import { indentRow, insertLine } from './programEdit';
 import { editProgram } from './programStore';
 import { ProgramLines } from './ProgramLines';
 import { ProgramTabs } from './ProgramTabs';
+import { isUndoKey } from './saveKey';
 import type { Takeover } from './Takeover';
-import { TextEditor } from './TextEditor';
+import { followProgram, TextEditor } from './TextEditor';
 import { VariablesPanel } from './VariablesPanel';
 
 type ProgramsMode = 'text' | 'blocks';
@@ -123,8 +124,22 @@ function BlockEditor({ s, program, setProgram, bar, panel }: { s: Store; program
       });
       setPicked({ program: prog, row: to });
     };
+    // 443: Ctrl+Z on an emptied tab puts back its latest clear (the only undo Blocks has). A
+    // typing field keeps its own undo, and a page over the view takes the key, as Ctrl+S's.
+    const onUndo = (ev: KeyboardEvent) => {
+      if (!isUndoKey(ev) || ev.defaultPrevented || (ev.target as HTMLElement | null)?.closest?.('input, textarea, select')) return;
+      if (store.summary || store.fall || store.storyPages.length > 0) return;
+      const { at: prog } = keys.current;
+      if (store.view.programs[prog]?.undo_clear == null) return;
+      ev.preventDefault();
+      act({ type: 'undo_clear', program: prog });
+    };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    document.addEventListener('keydown', onUndo);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('keydown', onUndo);
+    };
   }, []);
   if (!p) {
     keys.current = { at: 0, selected: -1 };
@@ -147,11 +162,16 @@ function BlockEditor({ s, program, setProgram, bar, panel }: { s: Store; program
     setPicked({ program: at, row: row ?? parsed.entries.length - 1 });
   };
   keys.current = { at, selected };
+  // 443: Clear; a Text draft a failed leave kept for this tab goes with the lines.
+  const clear = () => {
+    if (entries.length > 0 && !act({ type: 'set_program', program: at, entries: [] })) return;
+    followProgram(at);
+  };
   return (
     <div class="text-editor block-editor" data-testid="block-editor" data-program={at}>
       <div class="te-bar">
         {bar}
-        <ProgramTabs programs={v.programs} at={at} testid="blocks-tab-" pick={setProgram} />
+        <ProgramTabs programs={v.programs} at={at} testid="blocks-tab-" pick={setProgram} drafted={p.draft} clear={clear} />
       </div>
       <div class="te-main">
         <div class="block-main">

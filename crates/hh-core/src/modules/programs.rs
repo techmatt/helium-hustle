@@ -13,8 +13,8 @@ use crate::fx::Fx;
 use crate::modifiers::modifier;
 use crate::rules::Rules;
 use crate::state::{
-    slot_letter, Amount, Clause, Condition, Entry, GameState, Join, Joined, LineOutcome, Op, Overclock, Program,
-    Reading, Repeat, SetValue, Tab, Verb,
+    slot_letter, Amount, Clause, Cleared, Condition, Entry, GameState, Join, Joined, LineOutcome, Op, Overclock,
+    Program, Reading, Repeat, SetValue, Tab, Verb,
 };
 
 use super::economy::{BOREDOM, PROCESSORS};
@@ -334,8 +334,47 @@ fn program_mut(g: &mut GameState, program: u32) -> Result<&mut Program, String> 
 pub fn set_program(r: &Rules, g: &mut GameState, program: u32, entries: &[Entry]) -> Result<(), String> {
     check_entries(r, g, program, entries)?;
     // (395) An edit, not a load: the lines last loaded or saved are kept to compare with.
+    let cleared = clearing(g, program, entries);
     program_mut(g, program)?.editing();
-    put_entries(g, program, entries)
+    put_entries(g, program, entries)?;
+    program_mut(g, program)?.clear(cleared);
+    Ok(())
+}
+
+/// (443) What an edit to `entries` clears, for [`Program::clear`]: the tab as it stands when
+/// the edit takes its last lines; `None` when lines stay or there were none.
+fn clearing(g: &GameState, program: u32, entries: &[Entry]) -> Option<Cleared> {
+    let p = g.run.programs.get(program as usize)?;
+    (entries.is_empty() && !p.entries.is_empty()).then(|| Cleared {
+        entries: p.entries.clone(),
+        saved: p.saved.clone(),
+        source: p.source,
+        inline: p.inline,
+        variables: variables::named_in(g, &p.entries),
+    })
+}
+
+/// (443) Undoes an emptied tab: into a tab with no lines, clear `at` of `Program::cleared`
+/// (`None`: the latest) comes back, standing against the Library as it did; it and any clear
+/// after it leave the list. The pointer starts at the top. Variables its lines
+/// name that were removed since join the table again.
+pub fn undo_clear(r: &Rules, g: &mut GameState, program: u32, at: Option<u32>) -> Result<(), String> {
+    let n = slot_letter(program);
+    let p = program_mut(g, program)?;
+    if !p.entries.is_empty() {
+        return Err(format!("Program {n} is not empty"));
+    }
+    let at = at.map(|a| a as usize).or(p.cleared.len().checked_sub(1)).unwrap_or(0);
+    let c = p.cleared.get(at).cloned().ok_or_else(|| format!("Program {n}: no clear to undo"))?;
+    p.cleared.truncate(at);
+    variables::adopt(g, &c.variables);
+    check_entries(r, g, program, &c.entries)?;
+    put_entries(g, program, &c.entries)?;
+    let p = program_mut(g, program)?;
+    p.saved = c.saved;
+    p.source = c.source;
+    p.inline = c.inline;
+    Ok(())
 }
 
 /// (398) The page's Text draft of a tab stands (`draft`) or is gone (applied or discarded):
@@ -381,6 +420,7 @@ pub fn edit_program(
 ) -> Result<(), String> {
     check_entries(r, g, program, entries)?;
     let n = slot_letter(program);
+    let cleared = clearing(g, program, entries);
     let old_len = g.run.programs[program as usize].entries.len();
     if from.len() != entries.len() {
         return Err(format!("Program {n}: {} lines but {} origins", entries.len(), from.len()));
@@ -453,6 +493,7 @@ pub fn edit_program(
     p.results = results;
     p.editing();
     p.entries = entries.to_vec();
+    p.clear(cleared);
     p.entry = entry;
     p.step = step;
     if let Some(lines) = g.run.today.lines.remove(&program) {

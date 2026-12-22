@@ -58,7 +58,7 @@ wave conditions' are in `on_shipment`, `check` and `on_wave`.
 
 **The fixed program challenge** (an entry with `fixed_program`, each row's first): the
 entry holds only in a run whose programs stayed fixed. The run loses it, for the rest of the
-run, on a program edit (`SetProgram`, `EditProgram`, 328's `SetVariable` and `RemoveVariable`), a loadout load or a processor change
+run, on a program edit (`SetProgram`, `EditProgram`, 443's `UndoClear`, 328's `SetVariable` and `RemoveVariable`), a loadout load or a processor change
 after the run's first day (day 0), or on any hand purchase of a building, research or land.
 Project funding, Earth Tech and Cortex choices, launches, pad and Mass Driver settings,
 selling and switching buildings, auto-research and a program's Restart (`RestartProgram`,

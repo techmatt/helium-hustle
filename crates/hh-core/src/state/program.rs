@@ -872,10 +872,31 @@ pub struct Program {
     /// (the label reads "Program B (inline)"); a Library load, Save or Save-as clears it.
     #[serde(default, skip_serializing_if = "is_default")]
     pub inline: bool,
+    /// (443) The tab's clears that can still be undone (`UndoClear`), oldest first; a load
+    /// into the tab drops them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cleared: Vec<Cleared>,
     /// (413) Display only, never saved and never compared: each line's last result this
     /// pass ([`LineResults`]).
     #[serde(skip)]
     pub results: LineResults,
+}
+
+/// (443) What an edit that emptied a tab took from it, for `UndoClear` to put back.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Cleared {
+    #[serde(deserialize_with = "settled")]
+    pub entries: Vec<Entry>,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub saved: Saved,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<u32>,
+    #[serde(default, skip_serializing_if = "is_default")]
+    pub inline: bool,
+    /// The initial values of the variables the lines name (one may be removed meanwhile).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub variables: BTreeMap<String, Fx>,
 }
 
 /// (413) A line's result this pass, in the editor's grip tint.
@@ -1029,11 +1050,35 @@ impl Program {
     }
 
     /// (395) The lines are about to be edited (not loaded): keeps the ones last loaded or
-    /// saved to compare with.
+    /// saved to compare with. (443) An empty tab has nothing loaded (a game saved before 443
+    /// may hold an emptied one's source).
     pub fn editing(&mut self) {
-        if self.saved == Saved::Same {
+        if self.entries.is_empty() {
+            self.unload();
+        } else if self.saved == Saved::Same {
             self.saved = Saved::Was(self.entries.clone());
         }
+    }
+
+    /// (443) Nothing was ever loaded into the tab or saved from it.
+    fn unload(&mut self) {
+        self.saved = Saved::Never;
+        self.source = None;
+        self.inline = false;
+    }
+
+    /// (443) An edit took the tab's last lines (`cleared`: what it took, if it did): the tab
+    /// is as if nothing was ever loaded, and the clear can be undone.
+    pub fn clear(&mut self, cleared: Option<Cleared>) {
+        if let Some(c) = cleared {
+            self.unload();
+            self.cleared.push(c);
+        }
+    }
+
+    /// The tab's source and its undoable clears' (443), to follow the Library's slots.
+    pub fn sources(&mut self) -> impl Iterator<Item = &mut Option<u32>> {
+        std::iter::once(&mut self.source).chain(self.cleared.iter_mut().map(|c| &mut c.source))
     }
 
     /// (395) The lines now are the ones last loaded or saved.

@@ -163,6 +163,7 @@ impl Rules {
                 programs::edit_program(self, &mut h, *program, entries, from)
             }
             Action::RestartProgram { program } => programs::restart(&mut h, *program),
+            Action::UndoClear { program, at } => programs::undo_clear(self, &mut h, *program, *at),
             Action::SetProgramDraft { program, draft } => programs::set_draft(&mut h, *program, *draft),
             Action::SetProcessors { program, processors } => programs::set_processors(&mut h, *program, *processors),
             Action::SetVariable { name, value } => programs::variables::set_variable(self, &mut h, name, *value),

@@ -1,5 +1,5 @@
 // The Programs view's tab bar, one tab a program (a dot while processors run it, and the
-// right column's ⚙N badge, 418), the shown program's Restart button (377) and its
+// right column's ⚙N badge, 418), the shown program's Restart (377) and Clear (443) buttons and its
 // processors control (418, the right column's), shared by the Blocks and Text editors. A tab with a
 // source Library program names it (402): "Program B (BasicStart)", "(BasicStart*)" with
 // unsaved edits (the engine's `unsaved`), a long name cut with "…" (CSS). A tab loaded by an
@@ -12,9 +12,10 @@ import { tip } from './helpText';
 import { ProcBadge, ProcControl } from './Processors';
 
 /** `at`: the program open; `testid`: each tab's test id prefix (its index appended; the
- * Restart button's is the prefix and `restart`); `title`: the other tabs' hover, if any;
- * `pick`: a click on another tab. */
-export function ProgramTabs({ programs, at, testid, title, pick }: { programs: ProgramView[]; at: number; testid: string; title?: string; pick: (i: number) => void }) {
+ * Restart and Clear buttons' are the prefix and `restart`, `clear`); `title`: the other tabs'
+ * hover, if any; `pick`: a click on another tab; `drafted`: the open tab holds text not
+ * applied yet; `clear`: empties the open tab (each mode its own way). */
+export function ProgramTabs({ programs, at, testid, title, pick, drafted, clear }: { programs: ProgramView[]; at: number; testid: string; title?: string; pick: (i: number) => void; drafted: boolean; clear: () => void }) {
   const lines = programs[at]?.entries.length ?? 0;
   const library = store.view?.library ?? [];
   return (
@@ -73,6 +74,23 @@ export function ProgramTabs({ programs, at, testid, title, pick }: { programs: P
         onClick={() => act({ type: 'restart_program', program: at })}
       >
         Restart
+      </button>
+      {/* 443: empties the tab at once, a Text draft with it; the editor's undo reverses it. */}
+      <button
+        type="button"
+        class="te-restart"
+        data-testid={`${testid}clear`}
+        disabled={lines === 0 && !drafted}
+        {...tip(
+          lines > 0 || drafted
+            ? `Empty Program ${slotLetter(at)} (Ctrl+Z brings it back)`
+            : programs[at]?.undo_clear != null
+              ? 'Nothing to clear (Ctrl+Z brings back what was cleared)'
+              : 'Nothing to clear',
+        )}
+        onClick={clear}
+      >
+        Clear
       </button>
       {/* 418: the right column's control, changing the open tab's processors from here. */}
       {store.view && <ProcControl v={store.view} program={at} testid="programs-proc" />}

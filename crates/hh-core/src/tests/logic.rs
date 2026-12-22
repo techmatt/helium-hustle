@@ -631,12 +631,12 @@ fn a_tab_remembers_the_library_program_it_came_from() {
     save(&mut g, 0, Some(1), "Two").unwrap();
     assert!(!r.view(&g).programs[1].unsaved, "395: not marked");
     assert_eq!(g.run.programs[0].source, Some(1), "the slot it saved over");
-    // Emptied, a tab with a source reads unsaved (no saved program is empty).
+    // Edited and edited back.
     let set1 =
         |g: &mut GameState, entries: Vec<Entry>| r.apply(g, &Action::SetProgram { program: 1, entries }).unwrap();
     let kept = g.run.programs[1].entries.clone();
-    set1(&mut g, vec![]);
-    assert!(r.view(&g).programs[1].unsaved, "an emptied tab");
+    set1(&mut g, vec![Entry::command("idle", 8)]);
+    assert!(r.view(&g).programs[1].unsaved, "edited");
     set1(&mut g, kept);
     assert!(!r.view(&g).programs[1].unsaved, "an edit undone");
     save(&mut g, 0, Some(0), "One").unwrap();
@@ -650,6 +650,77 @@ fn a_tab_remembers_the_library_program_it_came_from() {
     assert_eq!(g.run.programs[1].source, Some(1), "Two, now second");
     r.apply(&mut g, &Action::ImportLibrary { library: vec![] }).unwrap();
     assert_eq!(g.run.programs[1].source, None);
+}
+
+/// (443) A tab whose last lines go is a cleared one: no source, no inline mark, nothing
+/// unsaved, by either edit action; a `load` line loads into it. `UndoClear` brings the lines
+/// back standing as they stood, its source following the Library meanwhile; lines written
+/// anew have none.
+#[test]
+fn an_emptied_tab_is_cleared_and_undoable() {
+    let r = rules();
+    let mut g = logic_open(&r);
+    let idle = |n| vec![Entry::command("idle", n)];
+    let set = |g: &mut GameState, entries: Vec<Entry>| r.apply(g, &Action::SetProgram { program: 1, entries }).unwrap();
+    let undo = |g: &mut GameState, at: Option<u32>| r.apply(g, &Action::UndoClear { program: 1, at });
+    let shown = |g: &GameState| {
+        let v = r.view(g);
+        let p = &v.programs[1];
+        (p.source, p.unsaved, p.inline, p.undo_clear.is_some())
+    };
+    let plain = (None, false, false, true);
+    assert!(undo(&mut g, None).is_err(), "nothing cleared yet");
+    for (n, name) in [(1, "One"), (2, "Two")] {
+        put(&r, &mut g, idle(n)).unwrap();
+        r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: name.into() }).unwrap();
+    }
+    r.apply(&mut g, &Action::LoadLoadout { loadout: 1, program: 1 }).unwrap();
+    // Clean, by `set_program`.
+    set(&mut g, vec![]);
+    assert_eq!(shown(&g), plain);
+    assert_eq!(g.career.library[1].entries, idle(2), "the saved program is untouched");
+    undo(&mut g, None).unwrap();
+    assert_eq!((g.run.programs[1].entries.clone(), shown(&g)), (idle(2), (Some(1), false, false, false)));
+    assert!(undo(&mut g, None).is_err(), "it holds lines");
+    // Edited, by `edit_program`; the Library's first slot goes while it is cleared, and the
+    // game is saved and loaded.
+    set(&mut g, idle(3));
+    r.apply(&mut g, &Action::EditProgram { program: 1, entries: vec![], from: vec![] }).unwrap();
+    assert_eq!(shown(&g), plain);
+    r.apply(&mut g, &Action::DeleteLoadout { loadout: 0 }).unwrap();
+    let mut g: GameState = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
+    // Written anew: no source. Emptied again, the named clear comes back past the later one.
+    set(&mut g, idle(9));
+    assert_eq!(shown(&g), (None, true, false, false));
+    set(&mut g, vec![]);
+    assert!(undo(&mut g, Some(2)).is_err(), "no such clear");
+    let mut latest = g.clone();
+    undo(&mut latest, None).unwrap();
+    assert_eq!(latest.run.programs[1].entries, idle(9), "none named: the latest");
+    undo(&mut g, Some(0)).unwrap();
+    assert_eq!((g.run.programs[1].entries.clone(), shown(&g)), (idle(3), (Some(0), true, false, false)));
+    set(&mut g, idle(2));
+    assert!(!r.view(&g).programs[1].unsaved, "back to the lines as loaded");
+    // A `load` line's inline lines go in at once, and drop the clears; their mark comes back
+    // too.
+    set(&mut g, vec![]);
+    let code = super::support::act(crate::state::Verb::LoadInline, Some("idle"), Some(1), None);
+    put(&r, &mut g, vec![code]).unwrap();
+    r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 1 }).unwrap();
+    r.advance(&mut g, 1);
+    assert_eq!(shown(&g), (None, false, true, false));
+    assert!(g.run.programs[1].cleared.is_empty());
+    set(&mut g, vec![]);
+    assert_eq!(shown(&g), plain);
+    undo(&mut g, None).unwrap();
+    assert_eq!(shown(&g), (None, false, true, false));
+    // A game saved before 443 may hold an emptied tab with its source: it reads cleared.
+    set(&mut g, vec![]);
+    g.run.programs[1].source = Some(0);
+    assert_eq!(shown(&g), plain);
+    set(&mut g, idle(5));
+    assert_eq!(g.run.programs[1].source, None);
+    assert!(crate::modules::achievements::touches_program(&Action::UndoClear { program: 1, at: None }, 5));
 }
 
 #[test]

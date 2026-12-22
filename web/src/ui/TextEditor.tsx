@@ -23,6 +23,7 @@ import { cardLockedLine, commandHelp, lineThing, thingHelp, tip } from './helpTe
 import { helpPointAt } from './HelpCard';
 import { lineCommand } from './common';
 import { codeSpans } from './codeColors';
+import { isUndoKey } from './saveKey';
 
 /** Wait this long after the last keystroke before re-parsing. */
 const PARSE_DEBOUNCE_MS = 80;
@@ -133,6 +134,19 @@ function syncDraft(program: number, draft: boolean): void {
   if (p && p.draft !== draft && !store.summary) act({ type: 'set_program_draft', program, draft });
 }
 
+/** (443) One time the text's last lines went: `at`, the engine's clear it made (its place in the
+ * tab's list; null: none, or not applied yet), and `text`, what the text area held of the
+ * program's lines before. */
+interface Drop {
+  at: number | null;
+  text: string;
+}
+
+/** (443) The text holds no program line: blank, or variables' header lines alone. */
+function lineless(text: string): boolean {
+  return text.split('\n').every((l) => l.trim() === '' || /^\s*[A-Z][A-Z0-9_]+\s*=/.test(l));
+}
+
 /** Sends the draft's lines as the program, unless they are its lines already. The pointer
  * stays on its instruction (`edit_program`, 140): the lines kept are matched by their
  * instruction, counts aside. Returns the program's lines after, or the error. */
@@ -187,6 +201,26 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   // The latest of each, for the unmount and page-close handlers.
   const latest = useRef({ draft, base, parsed });
   latest.current = { draft, base, parsed };
+  // 443: the times the text's last lines went that the browser's undo can still reverse,
+  // oldest first (`drops`), and those its undo made, which its redo reverses (`redrops`);
+  // `drop`: the latest of either. `noteDrop` puts the engine's lines back with the text.
+  const drops = useRef<Drop[]>([]);
+  const redrops = useRef<Drop[]>([]);
+  const drop = useRef<Drop | null>(null);
+  // The text as last seen, for what an input changed.
+  const seen = useRef(draft);
+  seen.current = draft;
+  // 443: a clear the browser's undo knows nothing of (made in Blocks, or before this text area
+  // opened or its text was rewritten): Ctrl+Z on the empty text puts it back.
+  const elsewhere = useRef<number | null>(p.undo_clear);
+  // The page rewrites the text: the browser's undo history of it is gone.
+  const rewrite = (text: string) => {
+    drops.current = [];
+    redrops.current = [];
+    drop.current = null;
+    elsewhere.current = store.view.programs[program]?.undo_clear ?? null;
+    setDraft(text);
+  };
 
   const reparse = (text: string) => {
     lastParse.current = performance.now();
@@ -222,7 +256,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     if (edited(draft, base, parsed)) return;
     const text = textOf(p.entries);
     setBase({ entries: currentJson, text });
-    setDraft(text);
+    if (text !== draft) rewrite(text);
   }, [currentJson, tableJson]);
 
   // Leaving saves: closing the view (✕, Esc, a nav tile), another program's tab, or the
@@ -257,12 +291,17 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   // its header lines as typed, so a pause in typing never rewrites the text under the caret.
   const apply = (auto = false): string | null => {
     const { draft, base, parsed } = latest.current;
+    const before = store.view.programs[program]?.entries ?? [];
     const r = applyDraft(program, draft, base.text);
     if ('error' in r) {
       setApplyError(r.error);
       return r.error;
     }
     setApplyError(null);
+    if (drop.current && drop.current.at === null && before.length > 0 && r.entries.length === 0) {
+      drop.current.at = store.view.programs[program]?.undo_clear ?? null;
+      drop.current.text = base.text;
+    }
     const json = JSON.stringify(r.entries);
     // The engine may hold the lines a little differently (an indent it dropped): show its text then.
     // So may its header lines (381: a value the Variables panel changed since the draft's).
@@ -276,11 +315,108 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     const next = { entries: json, text };
     latest.current.base = next;
     setBase(next);
-    if (text !== draft) setDraft(text);
+    if (text !== draft) rewrite(text);
     return null;
   };
   const applyRef = useRef(apply);
   applyRef.current = apply;
+
+  // 443: puts clear `at` back in the engine at once, running or paused, its source with it.
+  // `undone`: the text the browser's undo brought back, and the program's own before the
+  // clear (`was`): where they differ it was never applied, and stays a draft over the lines;
+  // null: the lines' own text.
+  const putBack = (at: number, undone: { text: string; was: string } | null) => {
+    const now = store.view.programs[program]?.entries ?? [];
+    if (now.length > 0) {
+      // Typed since, applied, and undone just now: the program is still those lines.
+      if (JSON.stringify(now) !== latest.current.base.entries) return;
+      if (!act({ type: 'set_program', program, entries: [] })) return;
+      // A redo's own emptying, not applied before the next one: this was its clear.
+      const last = drops.current.at(-1);
+      if (last && last.at === null) {
+        last.at = store.view.programs[program]?.undo_clear ?? null;
+        last.text = latest.current.base.text;
+      }
+      latest.current.base = { entries: '[]', text: '' };
+      setBase(latest.current.base);
+    }
+    // A redo past a clear an undo took off the list: the text is a plain edit.
+    if (at > (store.view.programs[program]?.undo_clear ?? -1)) return;
+    if (!act({ type: 'undo_clear', program, at })) return;
+    const entries = store.view.programs[program]?.entries ?? [];
+    const own = textOf(entries);
+    // The program's own text comes back as it was typed, unless a variable its header lines
+    // give was changed since (328: an untouched header never sets it back).
+    const heads = (t: string) => JSON.stringify(parse(t).result?.variables ?? []);
+    const draft = !undone || (undone.text === undone.was && heads(undone.text) !== heads(own)) ? own : undone.text;
+    const next = { entries: JSON.stringify(entries), text: draft === own ? own : (undone?.was ?? own) };
+    latest.current = { draft, base: next, parsed: parse(draft) };
+    setBase(next);
+    setParsed(latest.current.parsed);
+    setApplyError(null);
+    if (draft === undone?.text) setDraft(draft);
+    else rewrite(draft);
+  };
+
+  // 443: the text's last lines gone, or back.
+  const noteDrop = (text: string, kind: string) => {
+    const was = seen.current;
+    seen.current = text;
+    const [undo, redo] = [kind === 'historyUndo', kind === 'historyRedo'];
+    if (!undo && !redo) redrops.current = [];
+    if (lineless(text) === lineless(was)) return;
+    if (lineless(text)) {
+      drop.current = { at: null, text: was };
+      (undo ? redrops : drops).current.push(drop.current);
+    } else if (undo || redo) {
+      const back = (undo ? drops : redrops).current.pop();
+      drop.current = null;
+      if (back && back.at !== null) putBack(back.at, { text, was: back.text });
+    }
+  };
+
+  // 443: Clear, the game running or paused. Deleted as the player would, so the browser's
+  // undo brings the text back (`delete` fires the input event), then applied.
+  const clear = () => {
+    const a = area.current;
+    a?.focus();
+    if (a && a.value !== '') {
+      a.select();
+      if (!document.execCommand('delete')) {
+        noteDrop('', '');
+        setDraft('');
+      }
+    }
+    latest.current = { ...latest.current, draft: '', parsed: parse('') };
+    if (applyRef.current() === null) syncDraft(program, false);
+  };
+
+  // 443: Ctrl+Z on an emptied tab. A clear the browser has no undo for is put back here; one
+  // it has is undone though the text area lost the focus (a click on Clear or a tab), but
+  // never from another typing field or under a page over the view.
+  const putBackRef = useRef(putBack);
+  putBackRef.current = putBack;
+  useEffect(() => {
+    const onKey = (ev: KeyboardEvent) => {
+      const a = area.current;
+      if (!a || !isUndoKey(ev) || a.value !== '' || store.summary || store.fall || store.storyPages.length > 0) return;
+      const t = ev.target as HTMLElement | null;
+      if (t !== a && t?.closest?.('input, textarea, select')) return;
+      if (drops.current.length === 0) {
+        const at = elsewhere.current;
+        if (at === null) return;
+        ev.preventDefault();
+        a.focus();
+        putBackRef.current(at, null);
+      } else if (t !== a) {
+        ev.preventDefault();
+        a.focus();
+        document.execCommand('undo');
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
   // 399: the Library's hooks (`drafts`, above).
   useEffect(() => {
@@ -303,7 +439,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
         const next = { entries: JSON.stringify(entries), text };
         latest.current = { draft: text, base: next, parsed: parse(text) };
         setBase(next);
-        setDraft(text);
+        rewrite(text);
         setApplyError(null);
         syncDraft(program, false);
       },
@@ -372,7 +508,11 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     const { lines, last } = insertLine((a ? a.value : draft).split('\n'), cursor, line);
     caretAfter.current = lines.slice(0, last + 1).join('\n').length;
     setApplyError(null);
-    setDraft(lines.join('\n'));
+    // 443: put in as typing would, so the browser's undo reaches past it.
+    const text = lines.join('\n');
+    a?.focus();
+    a?.select();
+    if (!a || !document.execCommand('insertText', false, text)) rewrite(text);
     setCursor(last);
   };
   useLayoutEffect(() => {
@@ -449,7 +589,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     <div class="text-editor" data-testid="text-editor" data-program={program}>
       <div class="te-bar">
         {bar}
-        <ProgramTabs programs={v.programs} at={program} testid="text-editor-tab-" title="Switch program (saves this one first)" pick={setProgram} />
+        <ProgramTabs programs={v.programs} at={program} testid="text-editor-tab-" title="Switch program (saves this one first)" pick={setProgram} drafted={draft !== ''} clear={clear} />
         <button
           type="button"
           class="te-apply"
@@ -526,6 +666,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
           onInput={(ev) => {
             setApplyError(null);
             setDraft(ev.currentTarget.value);
+            noteDrop(ev.currentTarget.value, (ev as InputEvent).inputType ?? '');
             noteCursor();
           }}
           onKeyUp={noteCursor}

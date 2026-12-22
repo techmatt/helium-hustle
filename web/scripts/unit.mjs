@@ -1389,7 +1389,7 @@ edits += 4;
 // 429: Ctrl+S is the letter S, not the key where QWERTY has it (Dvorak's Ctrl+O sits there);
 // the key's place counts only for a letter that is not Latin (a Cyrillic layout's S key).
 {
-  const { isSaveKey } = await import('../src/ui/saveKey.ts');
+  const { isSaveKey, isUndoKey } = await import('../src/ui/saveKey.ts');
   const k = (key, code, mods = {}) => isSaveKey({ key, code, ctrlKey: true, metaKey: false, altKey: false, shiftKey: false, ...mods });
   assert.equal(k('s', 'KeyS'), true, 'QWERTY');
   assert.equal(k('s', 'KeyO'), true, "Dvorak's S (QWERTY's O key)");
@@ -1399,7 +1399,9 @@ edits += 4;
   assert.equal(k('s', 'KeyS', { ctrlKey: false, metaKey: true }), true, 'Cmd+S');
   assert.equal(k('s', 'KeyS', { ctrlKey: false }), false, 'a plain S');
   assert.equal(k('s', 'KeyS', { altKey: true }), false);
-  edits += 8;
+  const z = { key: 'z', code: 'KeyZ', ctrlKey: true, metaKey: false, altKey: false, shiftKey: false };
+  assert.deepEqual([isUndoKey(z), isUndoKey({ ...z, shiftKey: true }), isSaveKey(z)], [true, false, false], '443: Ctrl+Z, not redo');
+  edits += 9;
 }
 
 // 429: the Adversaries cards keep their places while the pointer is over the panel.

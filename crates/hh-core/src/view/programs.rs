@@ -57,15 +57,17 @@ pub struct ProgramView {
     /// (398) The engine holds that the page has a Text draft of this tab not applied yet
     /// (`SetProgramDraft`): the page tells it only when that changes.
     pub draft: bool,
-    /// (402) The Library program the tab came from or was last saved to (`Program::source`).
+    /// (402) The Library program the tab came from or was last saved to (`Program::source`);
+    /// none for an empty tab (443).
     pub source: Option<u32>,
-    /// (402) The tab holds unsaved edits (`Program::unsaved`, a draft included; an emptied
-    /// tab with a source too, as no saved program is empty): its label's "*" and its source
-    /// row's yellow.
+    /// (402) The tab holds unsaved edits (`Program::unsaved`, a draft included): its label's
+    /// "*" and its source row's yellow.
     pub unsaved: bool,
     /// (410) The tab's lines came from an inline `load {...}` line (`Program::inline`), it
     /// has no source and holds lines: the label reads "Program B (inline)".
     pub inline: bool,
+    /// (443) While the tab is empty, its latest clear that can be undone (`UndoClear::at`).
+    pub undo_clear: Option<u32>,
 }
 
 /// (413) A line's last result this pass (`state::LineResults`), display only.
@@ -473,8 +475,9 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
             results: (0..p.entries.len()).map(|l| result_view(r, g, i, p, l)).collect(),
             status: status(r, g, i, running[i]),
             draft: p.draft,
-            source: p.source,
-            unsaved: p.unsaved() || p.source.is_some() && p.entries.is_empty(),
+            source: p.source.filter(|_| !p.entries.is_empty()),
+            unsaved: p.unsaved(),
+            undo_clear: p.cleared.len().checked_sub(1).filter(|_| p.entries.is_empty()).map(|at| at as u32),
             inline: p.inline && p.source.is_none() && !p.entries.is_empty(),
         })
         .collect()

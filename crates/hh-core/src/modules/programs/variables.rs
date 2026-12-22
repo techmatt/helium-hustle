@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use crate::content::content;
 use crate::fx::Fx;
 use crate::rules::Rules;
-use crate::state::{Entry, GameState, Loadout};
+use crate::state::{Entry, GameState};
 
 /// The career flag that opens variables (the Fringe Institute's `career_flag` reward).
 pub const VARIABLES_FLAG: &str = "program_variables";
@@ -133,8 +133,8 @@ pub fn named_in(g: &GameState, entries: &[Entry]) -> BTreeMap<String, Fx> {
 
 /// A saved program's variables that the table lacks join it (never overwriting one it
 /// has), past the table's size limit too: a loaded program's lines must name known ones.
-pub fn adopt(g: &mut GameState, l: &Loadout) {
-    for (n, v) in &l.variables {
+pub fn adopt(g: &mut GameState, variables: &BTreeMap<String, Fx>) {
+    for (n, v) in variables {
         if !known(g, n) {
             g.career.variables.insert(n.clone(), *v);
             g.run.variables.insert(n.clone(), *v);

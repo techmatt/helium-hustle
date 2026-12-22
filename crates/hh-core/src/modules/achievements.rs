@@ -52,6 +52,7 @@ pub fn touches_program(a: &crate::action::Action, day: u64) -> bool {
         A::Buy { .. } | A::BuyLand | A::Research { .. } => true,
         A::SetProgram { .. }
         | A::EditProgram { .. }
+        | A::UndoClear { .. }
         | A::SetProcessors { .. }
         | A::LoadLoadout { .. }
         | A::SetVariable { .. }

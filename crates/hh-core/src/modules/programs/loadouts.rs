@@ -1,7 +1,7 @@
 //! The loadout library (the career's saved programs): save, load, rename, delete.
 
 use crate::rules::Rules;
-use crate::state::{slot_letter, Entry, GameState, Loadout};
+use crate::state::{slot_letter, Entry, GameState, Loadout, Program};
 
 /// A loadout name as kept: trimmed, not empty, at most `loadout_name_max`
 /// characters.
@@ -66,7 +66,7 @@ pub fn save_loadout(r: &Rules, g: &mut GameState, program: u32, slot: Option<u32
 /// replace whatever the tab holds; a program's `load` line asks [`super::load_blocked`] first.
 pub fn load_loadout(r: &Rules, g: &mut GameState, loadout: u32, program: u32) -> Result<(), String> {
     let l = loadout_mut(g, loadout)?.clone();
-    super::variables::adopt(g, &l);
+    super::variables::adopt(g, &l.variables);
     super::check_entries(r, g, program, &l.entries)?;
     super::put_entries(g, program, &l.entries)?;
     // (395) Loaded lines are saved ones. (402) The loadout is the tab's source.
@@ -74,6 +74,7 @@ pub fn load_loadout(r: &Rules, g: &mut GameState, loadout: u32, program: u32) ->
     p.mark_saved();
     p.source = Some(loadout);
     p.inline = false;
+    p.cleared.clear();
     Ok(())
 }
 
@@ -86,6 +87,7 @@ pub fn load_inline(r: &Rules, g: &mut GameState, lines: &[Entry], program: u32) 
     p.mark_saved();
     p.source = None;
     p.inline = true;
+    p.cleared.clear();
     Ok(())
 }
 
@@ -105,9 +107,9 @@ pub fn delete_loadout(g: &mut GameState, loadout: u32) -> Result<(), String> {
         Some(s) if s > loadout => Some(s - 1),
         s => s,
     };
-    // (402) Each tab's source likewise.
-    for p in &mut g.run.programs {
-        p.source = match p.source {
+    // (402) Each tab's source likewise, (443) its undoable clears' too.
+    for source in g.run.programs.iter_mut().flat_map(Program::sources) {
+        *source = match *source {
             Some(s) if s == loadout => None,
             Some(s) if s > loadout => Some(s - 1),
             s => s,
@@ -127,9 +129,9 @@ pub fn import_library(r: &Rules, g: &mut GameState, library: &[Loadout]) -> Resu
     }
     g.career.startup = g.career.startup.filter(|&s| (s as usize) < kept.len());
     // (402) A tab's source follows its program by name into the new list, else is cleared.
-    for p in &mut g.run.programs {
-        let name = p.source.and_then(|s| g.career.library.get(s as usize)).map(|l| l.name.clone());
-        p.source = name.and_then(|n| kept.iter().position(|l| l.name == n)).map(|i| i as u32);
+    for source in g.run.programs.iter_mut().flat_map(Program::sources) {
+        let name = source.and_then(|s| g.career.library.get(s as usize)).map(|l| l.name.clone());
+        *source = name.and_then(|n| kept.iter().position(|l| l.name == n)).map(|i| i as u32);
     }
     g.career.library = kept;
     crate::modules::cortex::adopt_legacy(g);

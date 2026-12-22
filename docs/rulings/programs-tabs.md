@@ -39,3 +39,20 @@ The `load` line itself: [programs.md](programs.md).
   a library imported from browser storage keeps a source by name; Cmd+S works as Ctrl+S;
   (429, 425's recommendation, approved) the key is the letter S on any layout, its place
   counting only for a non-Latin letter (Dvorak's Ctrl+O never saves).
+- **Emptying a tab clears it (Matt, Dec 21; 443).** Once a tab's lines are gone (an applied
+  Text deletion, the last line removed in Blocks), it is as if nothing was ever loaded: no
+  source, no inline mark, no unsaved edits, plain "Program B", no Library row tinted. The
+  saved program is untouched. Undo brings back the lines and the source (or inline mark) with
+  them, standing against the Library as before. Text deleted by hand while the game runs
+  stays a draft until applied, and a draft, empty or not, holds loads back (398). Accepted: a
+  tab emptied and rewritten from scratch has no source, so Ctrl+S goes to the Save-as name;
+  selecting all and pasting over the text never empties the tab and keeps its source.
+- **Clear (Matt, Dec 21; 443).** A Clear button beside Restart, in Text and Blocks, empties
+  the open tab at once, the game running or paused, an unapplied Text draft with it; no
+  confirmation. The tab keeps its processors. Off when the tab is empty and has no draft. A
+  program edit like any other (it ends "Hands off since"). The editor's undo reverses it: in
+  Blocks, Ctrl+Z reverses only an emptied tab (no full undo history: Matt, Dec 21). Undoing
+  an applied clear while the game runs puts the lines and source back in the engine at once;
+  only text never applied stays a draft (Matt, Dec 21). *Defaults (443):* the restored
+  program starts at line 1; a load into the tab ends its undo; the right column's Reset
+  clears the same way.

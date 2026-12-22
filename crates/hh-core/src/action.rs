@@ -45,6 +45,14 @@ pub enum Action {
     RestartProgram {
         program: u32,
     },
+    /// (443) Undo an emptied tab: into a tab with no lines, the lines of one of its clears
+    /// come back with the source (or inline mark) they had ([`crate::state::Cleared`]): clear
+    /// `at` (its place in `Program::cleared`), the latest with none named.
+    UndoClear {
+        program: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        at: Option<u32>,
+    },
     /// (398) The page's Text editor holds a draft of this tab not applied yet (`draft`
     /// true), or no longer does (applied or discarded): while it stands a program's `load`
     /// into the tab is held back as for unsaved edits. Not a program edit.

@@ -1227,12 +1227,10 @@ function noteBroken(state: string, [program, line]: [number, number], heldBy?: n
 }
 
 /** (441) Forgets the held back lines whose tab has no unsaved edits now. At every new view, an
- * action's too: edits saved and new ones made in one pause break again. An emptied tab with a
- * source reads `unsaved` in the view (402) but holds no load back, unless by a draft. */
+ * action's too: edits saved and new ones made in one pause break again. */
 function forgetHeld(v: View): void {
   for (const [k, { tab }] of [...heldBroken]) {
-    const p = v.programs[tab];
-    if (!p?.unsaved || (p.entries.length === 0 && !p.draft)) heldBroken.delete(k);
+    if (!v.programs[tab]?.unsaved) heldBroken.delete(k);
   }
 }
 
