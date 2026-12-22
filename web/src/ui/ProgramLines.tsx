@@ -10,7 +10,7 @@ import { breakLine, type Store } from '../store';
 import { ShortNote, capText, shortText } from './common';
 import { RunGutter, skipReason } from './Gutter';
 import { LogicBody, OUTCOME_TEXT, ProgramLine, VariableLine, lineText } from './ProgramLogic';
-import { canIndent, depthOf, moveLines, removeLine, setIndent } from './programEdit';
+import { canIndent, chainLine, depthOf, moveLines, removeLine, setIndent } from './programEdit';
 import { editProgram } from './programStore';
 import { tip, buttonTip, cardLockedLine, lineThing, thingHelp } from './helpText';
 import { Grip } from './lineResult';
@@ -117,9 +117,10 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
               ? `today: ${outText}`
               : 'not run today';
           // In or out of the block above (a drag onto a body line does the same; 311: blocks
-          // nest, so a line may go one deeper or one out). An `else` stays at its `if`'s depth.
+          // nest, so a line may go one deeper or one out). An `else` stays at its `if`'s depth
+          // (438: an `else if` too).
           const deeper = canIndent(entries, i);
-          const indent = e.op !== 'else' && (depth > 0 || deeper) && (
+          const indent = !chainLine(e) && (depth > 0 || deeper) && (
             <>
               {depth > 0 && (
                 <button
@@ -148,7 +149,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
           // 328: a line naming a program variable is shown read-only, as the Text mode writes
           // it; but an `if` or `while` is edited as any (340: its reading, number and `%` take
           // a variable).
-          const varText = e.op === 'if' || e.op === 'while' ? null : (p.texts?.[i] ?? null);
+          const varText = e.op === 'if' || e.op === 'else_if' || e.op === 'while' ? null : (p.texts?.[i] ?? null);
           if (e.op !== 'command' || varText !== null) {
             const why = outcome === 'failed' ? (p.shorts[i] ?? null) : null;
             // 340: a need over its resource's storage cap (waiting never meets it): amber.

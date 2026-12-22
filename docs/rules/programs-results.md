@@ -6,8 +6,8 @@ pass* are never saved and never in a fingerprint; today's outcomes, the tab's ta
 gutter's record (`Program.repeats`) are saved with the state, so a fingerprint holds them.
 
 **Today.** Each line's outcome today (`state::LineOutcome`): it ran if any run
-did, else as its last run went; a false `if`'s or `while`'s body, and a passed `else`'s, are
-`jumped`. The tab's tally of the day (`StepTally`) counts runs: taken, in full, failed (the
+did, else as its last run went; a false `if`'s, `else if`'s or `while`'s body, and a passed `else`'s or `else if`'s, are
+`jumped` (a passed `else if` has no outcome of its own, as an `else`). The tab's tally of the day (`StepTally`) counts runs: taken, in full, failed (the
 tab's light: `view::programs::status`).
 
 **This pass.** Each line's last result this pass (413; `state::LineResults`, the view's `results`),
@@ -15,7 +15,7 @@ from its runs this pass (`state::Runs`: a repeated line's over all its days): su
 every run in full, failed with none that did anything and a failure (a locked line passed
 over too), skipped with none and no failure (runs the tab's light counts neither full nor
 failed), partial with some ("partial: built 2 of 3, needed 30 Regolith"; the view's `ran` of
-`count`); none for an `if`, `while` or `until done`. (417) A `buy` with no room for one more
+`count`); none for an `if`, `else if`, `while` or `until done`. (417) A `buy` with no room for one more
 (its output would pass its cap) is success ("already full"; the view's `at_cap`), one that
 filled up partway partial ("bought 1 of 3, at cap"). A move to the top marks the pass over;
 the next day's step clears the results first (one that wraps while passing free lines goes on

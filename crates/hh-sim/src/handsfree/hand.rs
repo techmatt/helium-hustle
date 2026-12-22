@@ -221,11 +221,14 @@ pub(super) fn hand_actions(r: &Rules, g: &hh_core::GameState) -> Vec<Action> {
             holds: bool,
             locked: bool,
             skip: bool,
+            /// (438) A branch of this chain held: no later one runs.
+            taken: bool,
         }
         let mut open: Vec<Open> = Vec::new();
         for e in &p.entries {
-            // An `else` keeps its own block open; any other line closes those at its depth.
-            let keep = matches!(e.op, Op::Else {});
+            // An `else` (438: an `else if`) keeps its own block open; any other line closes
+            // those at its depth.
+            let keep = matches!(e.op, Op::Else {} | Op::ElseIf { .. });
             open.retain(|b| b.depth < e.depth || (keep && b.depth == e.depth));
             let (outer, outer_locked) = open.last().map_or((true, false), |b| (b.outer && b.holds, b.locked));
             match &e.op {
@@ -233,7 +236,7 @@ pub(super) fn hand_actions(r: &Rules, g: &hh_core::GameState) -> Vec<Action> {
                 // (before Conditional Logic), its body is skipped, as in the game.
                 Op::UntilDone {} => {
                     let holds = prog::locked(r, g, e).is_none();
-                    open.push(Open { depth: e.depth, outer, holds, locked: outer_locked, skip: !holds });
+                    open.push(Open { depth: e.depth, outer, holds, locked: outer_locked, skip: !holds, taken: holds });
                     continue;
                 }
                 // 311: a `while` the hand plays is played once, as an `if`.
@@ -243,7 +246,7 @@ pub(super) fn hand_actions(r: &Rules, g: &hh_core::GameState) -> Vec<Action> {
                         // 328: an `if` locked for a reason Bootstrap doesn't lift (a variable
                         // before its unlock) skips both bodies, as in the game.
                         Some(_) if lock.as_deref().is_some_and(|w| w != prog::BOOTSTRAP_LOCKED) => {
-                            Open { depth: e.depth, outer, holds: false, locked: false, skip: true }
+                            Open { depth: e.depth, outer, holds: false, locked: false, skip: true, taken: false }
                         }
                         Some(h) => Open {
                             depth: e.depth,
@@ -251,14 +254,38 @@ pub(super) fn hand_actions(r: &Rules, g: &hh_core::GameState) -> Vec<Action> {
                             holds: h,
                             locked: outer_locked || lock.is_some(),
                             skip: false,
+                            taken: h,
                         },
-                        None => Open { depth: e.depth, outer, holds: false, locked: false, skip: true },
+                        None => Open { depth: e.depth, outer, holds: false, locked: false, skip: true, taken: false },
                     });
+                    continue;
+                }
+                // 438: an `else if` is its chain's next branch: it holds when none above it
+                // did and its own condition does; one the hand can't read, or locked for a
+                // reason Bootstrap doesn't lift, takes the rest of the chain with it.
+                Op::ElseIf { when } => {
+                    let lock = prog::locked(r, g, e);
+                    let lifted = lock.as_deref().is_none_or(|w| w == prog::BOOTSTRAP_LOCKED);
+                    let held = holds_open(r, g, when).filter(|_| lifted);
+                    if let Some(b) = open.last_mut().filter(|b| b.depth == e.depth) {
+                        match held {
+                            _ if b.skip => {}
+                            Some(h) => {
+                                b.holds = !b.taken && h;
+                                b.taken |= h;
+                                b.locked |= lock.is_some();
+                            }
+                            None => {
+                                b.holds = false;
+                                b.skip = true;
+                            }
+                        }
+                    }
                     continue;
                 }
                 Op::Else {} => {
                     if let Some(b) = open.last_mut().filter(|b| b.depth == e.depth) {
-                        b.holds = !b.holds && !b.skip;
+                        b.holds = !b.taken && !b.skip;
                     }
                     continue;
                 }

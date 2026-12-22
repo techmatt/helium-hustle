@@ -20,7 +20,7 @@ repeat, they never speed a program up (430): its pointer moves at most one coste
 and that line runs once per processor running on it (*Running*).
 
 **Instructions** (`state::Op`; flat, `<verb> <target> [amount]`: docs/rulings/programs.md). Every line
-but the two text lines, `else`, `break` and locked ones (*Locked lines*) costs the program's day, with something
+but the two text lines, `else`, a passed `else if`, `break` and locked ones (*Locked lines*) costs the program's day, with something
 to do or not:
 
 | Line | JSON `op` | What it does |
@@ -32,8 +32,9 @@ to do or not:
 | `buy land` | `buy_land` | Each run buys land, as the Buy Land action would; unaffordable, it fails. |
 | `buy land up to N` | `buy_land` (`up_to` N) | The same while less than N land is owned in all (free plus built on, `economy::land_owned`); at N or more it is **done**: the day, nothing else (388). One purchase adds `land_per_purchase`, so it may pass N. |
 | a verb | `act` (`verb`, `target`, `tab`, `amount`) | [programs-verbs.md](programs-verbs.md). |
-| `if <condition>` | `if` (`when`) | Its day, nothing else; it never fails. Checked once, when the pointer reaches it, whatever the processors. True: the pointer moves into its body, which then runs whole, whatever the condition does meanwhile. False: the pointer jumps past the whole body at once, however long, into its `else`'s body when one follows. |
-| `else` | `else` | **Free**, no outcome: its `if` decides. Reached from the `if`'s body (it was true), the pointer passes it and jumps its body. |
+| `if <condition>` | `if` (`when`) | Its day, nothing else; it never fails. Checked once, when the pointer reaches it, whatever the processors. True: the pointer moves into its body, which then runs whole, whatever the condition does meanwhile. False: the pointer jumps past the whole body at once, however long, on to its chain's next branch when one follows. |
+| `else if <condition>` | `else_if` (`when`) | 438: its chain's next branch ([programs-blocks.md](programs-blocks.md), *Else if*): checked as an `if` (its day) when the branch above was false, else **free**, passed with its body. |
+| `else` | `else` | **Free**, no outcome: the branches above decide. Reached from one's body (it ran), the pointer passes it and jumps its body. |
 | `while <condition>` | `while` (`when`) | Its day when the pointer reaches it, checked once; it never fails (311). False: the pointer jumps past its whole body. True: into its body, which loops ([programs-blocks.md](programs-blocks.md), *Loops*). An empty body is a wait: while true the pointer stays on the `while`, a day each. |
 | `until done:` | `until_done` | (374) Its day when the pointer reaches it, a fresh pass; it never fails. Into its body, which runs in passes ([programs-blocks.md](programs-blocks.md), *Until done*). An empty body is done at once: past it. |
 | `SET <VAR> = ...` | `set` (`variable`, `value`) | (328) Gives a program variable a number, a reading's value or itself ± N: [programs-variables.md](programs-variables.md). |
@@ -61,8 +62,8 @@ every run: [programs-verbs.md](programs-verbs.md#startup-program).
 
 **Locked lines.** A line whose need this run hasn't met is kept, never refused, by
 `set_program`, a loadout or the `load` verb; when run it is passed over free, like a note (a
-locked `if` with its whole body and its `else`'s, a locked `while` or `until done` with its body), and runs once unlocked (`programs::locked`; the view's per-line `locked` says why). Needs: program
-logic (every line but a command), `if`'s flag (an `else` and a `while` too: no flag of their own), a researched reading's research, a panel reading's panel (431), the fund
+locked `if` with its whole chain, a locked `while` or `until done` with its body), and runs once unlocked (`programs::locked`; the view's per-line `locked` says why). Needs: program
+logic (every line but a command), `if`'s flag (an `else`, `else if` and `while` too: no flag of their own), a researched reading's research, a panel reading's panel (431), the fund
 verb's switch, Bootstrap (`focus`, `pick`, `send science`, the readings Run
 number and Timeline, any `%`), and the line's command, building (`build`, `run`; the Mass
 Driver for `set mass driver`) or research item (shown); not a `fund` line's project (405: it
@@ -83,9 +84,9 @@ not open is locked (*Locked lines*). The view's `if_open` says whether it is ope
 faster, so one line is lit a day and a pass can only end at a day's end). Programs in order;
 each with a processor running takes one step: its pointer (`Program.entry`; `step`, the days
 done on a repeated command line) passes over free lines (notes, `break` lines, unparsed and
-locked lines; a locked `if` with its body and its `else`'s; a locked `while` with its body; an
-`else` with its body) to the first line that costs the day. An `if`, `while` or `until done:`
-is checked once, whatever the processors. Any other line runs once per processor running on
+locked lines; a locked `if` with its chain; a locked `while` with its body; an
+`else` or passed `else if` with its body) to the first line that costs the day. An `if`, `while` or `until done:`
+(a checked `else if` too) is checked once, whatever the processors. Any other line runs once per processor running on
 the program, one run after another, each paying its own costs: `SET X = X + 1` on three adds
 3, a `build` buys three, each at its own price. The runs end early at one that finds nothing
 left to do (**done**: an `up to N` at its target, a verb's goal held, no pad left; a `buy`
@@ -93,7 +94,7 @@ found full goes on, each run counted), when a run cuts the program's own process
 the runs done (`assign processors`), or at a `load` into its own tab, whose new lines start
 the next day. With no processor running there is no step. The pointer then advances whatever
 the outcome: a command line after `count` days on it (`3x` on two processors runs twice a
-day for three days); an `if` into its body, or past it (into an `else`'s body); a `while`
+day for three days); an `if` into its body, or past it (on down its chain); a `while`
 likewise (no `else`); any other line at once; then *Loops* applies
 ([programs-blocks.md](programs-blocks.md)). The pointer wraps from the last line to the
 first. A step that passes as many free lines as the program has (one loop) idles. An empty

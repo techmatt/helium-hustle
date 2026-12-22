@@ -7,7 +7,7 @@ Programs view's Text mode and copy/paste import and export, read by the sim's lo
 too. One line a program line in the Blocks mode's words (display names, lowercase when
 written), an indent for a body line (written two spaces a level; read: a line indented more
 than the one above is a level deeper, one back at a width seen above is at that level, a tab
-counts two spaces), `#` for a note, `else` alone on its line, `while <condition>` as `if`'s,
+counts two spaces), `#` for a note, `else` alone on its line, `else if <condition>` on its own line (438: written back as typed, never as the nested form, nor the nested form as it; colored and indented as an `if`), `while <condition>` as `if`'s,
 `until done:` alone on its line (374; read without the colon too),
 a command as `[Nx] <name>`, its repeat count first, a Fund command's with an optional `up to rank K` last (431: `5x fund humanists up to rank 3`; red on any other command) (351: Buy and Promote as the group and
 the target, written as the target's row's name, `buy ice`, `promote helium-3`; read also by

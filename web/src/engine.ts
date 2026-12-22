@@ -341,7 +341,11 @@ export type Op =
   /** (388) `up_to`: done once that much land is owned in all (absent: buy one every pass). */
   | { op: 'buy_land'; up_to?: number | null }
   | { op: 'if'; when: Condition }
-  /** Follows an `if` or its body: its indented lines run when that `if` was false. Free. */
+  /** (438) `else if <condition>`: follows an `if` or an earlier `else if`, or its body, at
+   * that depth. Checked (its day) only when every branch above it was false; else free. */
+  | { op: 'else_if'; when: Condition }
+  /** Follows an `if` or `else if`, or its body: its indented lines run when every branch
+   * above was false. Free. */
   | { op: 'else' }
   /** (311) A step on reaching it; its body loops while it holds, checked after each step. */
   | { op: 'while'; when: Condition }

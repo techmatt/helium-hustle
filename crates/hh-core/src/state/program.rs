@@ -85,7 +85,7 @@ fn legacy_pad_line(v: &serde_json::Value) -> Option<Entry> {
 /// written: a line that uses one is kept as a line that doesn't read ([`removed_reading_line`]).
 const REMOVED_READINGS: [(&str, &str); 1] = [("days_since_purchase", "days since a purchase")];
 
-/// (431) A saved `if`, `while` or `SET` line that reads a removed reading (Days since a
+/// (431) A saved `if`, `else if`, `while` or `SET` line that reads a removed reading (Days since a
 /// purchase): kept as an unparsed line holding its words, as any line this build can't read
 /// is, so the rest of its program and the library still load. No conversion (Matt).
 fn removed_reading_line(v: &serde_json::Value) -> Option<Entry> {
@@ -111,7 +111,7 @@ fn removed_reading_line(v: &serde_json::Value) -> Option<Entry> {
         }
     }
     let op = v.as_object()?.get("op")?.as_str()?;
-    if !matches!(op, "if" | "while" | "set") {
+    if !matches!(op, "if" | "else_if" | "while" | "set") {
         return None;
     }
     let (mut stood, mut found) = (v.clone(), None);
@@ -200,7 +200,7 @@ impl Entry {
     pub fn variables(&self) -> Vec<&str> {
         let mut out: Vec<&str> = self.var.iter().map(String::as_str).collect();
         match &self.op {
-            Op::If { when } | Op::While { when } => {
+            Op::If { when } | Op::ElseIf { when } | Op::While { when } => {
                 for c in std::iter::once(&when.first).chain(when.rest.as_ref().map(|j| &j.clause)) {
                     if let Reading::Variable { name } = &c.reading {
                         out.push(name);
@@ -286,6 +286,7 @@ impl Entry {
             Op::BuyLand { up_to: None } => "buy land".to_string(),
             Op::BuyLand { up_to: Some(n) } => format!("buy land up to {n}"),
             Op::If { when } => format!("if {}", when.describe()),
+            Op::ElseIf { when } => format!("else if {}", when.describe()),
             Op::Else {} => "else".to_string(),
             Op::Break {} => "break".to_string(),
             Op::While { when } => format!("while {}", when.describe()),
@@ -416,8 +417,15 @@ pub enum Op {
     /// body after them is jumped). False: the pointer jumps past them, into
     /// the `else`'s body when one follows.
     If { when: Condition },
-    /// Free, never runs, no outcome: follows an `if` or its body; the indented
-    /// lines below run when that `if` was false. Reached from the `if`'s body,
+    /// (438) `else if <condition>`: at its `if`'s depth, after the body of that `if` or of
+    /// an earlier `else if` in the chain; it means an `if` indented under an `else`. Sent
+    /// here by the branch before it turning out false ([`Program::else_if`]), it is checked
+    /// as an `if` is (the day; false: on to the chain's next branch). Reached any other way
+    /// (a branch above ran), it is free and the pointer jumps past its body, as a passed
+    /// `else`'s.
+    ElseIf { when: Condition },
+    /// Free, never runs, no outcome: follows an `if` or `else if`, or its body; the indented
+    /// lines below run when every branch before it was false. Reached from a branch's body,
     /// the pointer jumps past its own body. A struct variant, so a stray key is refused.
     Else {},
     /// (311) The day when the pointer reaches it, checked once. False: the pointer jumps past
@@ -782,6 +790,12 @@ pub struct Program {
     /// afresh when the pointer reaches the block line and each time it goes round.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub unfinished: BTreeSet<u32>,
+    /// (438) The `else if` line a false branch just sent the pointer to: reached with this
+    /// naming it, the line is checked (its day); reached any other way it is passed free
+    /// with its body. Every line the pointer visits takes it, so it never outlives the
+    /// move that set it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub else_if: Option<u32>,
     /// (395) How the lines stand against the Library: a program's `load ... into` this tab
     /// never replaces unsaved lines ([`Program::unsaved`]).
     #[serde(default, skip_serializing_if = "is_default")]

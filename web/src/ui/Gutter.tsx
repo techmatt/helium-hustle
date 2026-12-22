@@ -65,6 +65,9 @@ const FALSE_TITLE = "False on the last day: its check took the day; its block's 
 /** An `else` line's gutter title: it never runs, like a note. */
 export const ELSE_TITLE = 'Else: free; its if decides which body runs';
 
+/** (438) An `else if` line's gutter title on a day it wasn't checked. */
+export const ELSE_IF_TITLE = 'Else if: checked, for the day, only when every branch above it was false; otherwise free';
+
 /** (416) A `break` line's gutter title: free, like a note. */
 export const BREAK_TITLE = 'Break: free; the game pauses when a program reaches it';
 
@@ -139,7 +142,10 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   const short = dot === 'failed' ? (p.shorts[j] ?? null) : null;
   const skipped = `skipped: ${skipReason(e)}`;
   const note = dot === 'failed' ? (short ? `failed: ${shortText(v, short, true)}` : 'failed') : outcome === 'skipped' ? skipped : null;
-  const fired = e.op === 'if' || e.op === 'while' ? ifFired(program, j) : null;
+  // 438: an `else if` not checked (a branch above ran, or the chain wasn't reached) is free,
+  // as an `else` is; checked, it shows as an `if` does.
+  if (e.op === 'else_if' && outcome !== 'true' && outcome !== 'false') return noteStatus(ELSE_IF_TITLE);
+  const fired = e.op === 'if' || e.op === 'else_if' || e.op === 'while' ? ifFired(program, j) : null;
   // A count a variable stands for is its value now, whole and at least 0, as the engine
   // resolves it each time the line runs (328, `variables::count`).
   const of = e.op !== 'command' ? 0 : e.var ? varCount(v, e.var) : e.count;

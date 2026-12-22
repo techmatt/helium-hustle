@@ -110,6 +110,10 @@ A story modal refuses every action and speed until read: `readStory()` reads one
   a run has retired, as in every state `toAct2()` reaches.
 - **Act 2 with ideology ranks** (no cheat sets them): `toAct2`, then patch `run.ideology`
   scores in the save (below) and reload (237's `check.mjs`).
+- **A program on Tech levels** (438's `check.mjs`): the `act2_timeline4` checkpoint, then the
+  cheats `{ kind: 'programming_unlocks' }` (Conditional Logic, Bootstrap's `focus`) and
+  `{ kind: 'earth_tech_row', upgrade: '<row id>' }`, which puts a track's Tech level at that
+  row with no points; `hhDebug.program(0)` reads the pointer, outcomes and conditions per day.
 - **The Space screen's card dropdowns** are `<details data-testid="space-more-<id>">`: a
   check script opens one by setting its `open`.
 - Edge needs an **absolute** `--user-data-dir` (the script resolves it).

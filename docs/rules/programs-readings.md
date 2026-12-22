@@ -47,7 +47,7 @@ one before then is locked ([programs.md](programs.md), *Locked lines*). The set 
 (290, [../rulings/programs-readings.md](../rulings/programs-readings.md)). Days since a
 purchase was one until 431 removed it: a saved line using it is kept as a line that does not
 read (`state::removed_reading_line`: its text, with "days since a purchase" where the reading
-stood; the lines in its block and an `else` left without its `if` are kept as text too, their
+stood; the lines in its block and an `else` or `else if` left without its `if` are kept as text too, their
 indent in their words, so no body runs without its condition: `programs::settle`), and a save's `run.last_purchase` key is read and dropped.
 
 | Reading | Reads | Refused for |

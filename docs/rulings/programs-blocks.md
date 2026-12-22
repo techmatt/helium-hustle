@@ -1,13 +1,30 @@
 # Rulings: program blocks
 
-Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean), split from [programs.md](programs.md) (375): `else`, `while` and `until done:`. The rules as built: [../rules/programs-blocks.md](../rules/programs-blocks.md).
+Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean), split from [programs.md](programs.md) (375): `else`, `else if`, `while` and `until done:`. The rules as built: [../rules/programs-blocks.md](../rules/programs-blocks.md).
 
 - **`else` (2026-11-23).** At its `if`'s depth: an `else` line directly follows an `if`'s
-  body (or the `if` itself, with an empty body), and its own indented lines are its body. No
-  `else if` (an `if` indented under the `else` says it; nesting since 311, below). The `if` keeps its one day and decides both branches: true runs the
+  body (or the `if` itself, with an empty body), and its own indented lines are its body. (No `else if` until 438, below.) The `if` keeps its one day and decides both branches: true runs the
   if-body and jumps past the else-body; false jumps to the else-body. The `else` line costs
   nothing (like a note), so watching a program still shows one decision per `if`. Open whenever
   `if` is (no unlock of its own); a locked `if` passes over its else-body too.
+- **`else if` (Matt, 2026-12-21; 438).** Reverses the 2026-11-23 "no `else if`": programs
+  take `else if <condition>`, flat, in place of an `if` nested under each `else`. No `elif`
+  (jargon). A line at its `if`'s depth, directly after the body of that `if` or of an earlier
+  `else if` in the chain; a chain is any length and may end in one plain `else`, with nothing
+  after that `else`; `while` and `until done:` take neither. It means exactly the nested
+  form: only the first true branch's body runs. One day per line: an `else if` whose
+  condition is checked costs the program's day, as an `if` does; reached from a branch that
+  ran, it is passed free with its body, as a passed `else` is, and shows as skipped the same
+  way; a plain `else` stays free. Opens with Conditional Logic; a locked `if` takes its whole
+  chain. Text writes it back as typed, never as the nested form (nor the nested form as it);
+  colors, condition boxes and Tab indent treat it as an `if`. Blocks gives it its own row
+  with a condition box, offered where an `else` is. Sim players write none.
+  *Defaults (438's staging, unanswered):* an `else if` locked on its own while its `if` is
+  open, reached to be checked, passes its body and the rest of the chain free (the nested
+  form's behavior); the pointer left on one by an edit, nothing waiting, passes it as an
+  `else`; in Blocks, removing the `if` lifts its body and makes the first `else if` the
+  `if`, removing an `else if` leaves its body to the branch above, and an `else if` moves
+  only with its chain; no help card of its own (the `if` card says it).
 - **`while` (Matt, 2026-12-09; 311).** So programs say "do this until that" instead of tuned
   repeat counts. `while <condition>` is a block like `if` (same indentation, same conditions;
   it may hold several lines, `if`/`else` and other blocks too). Reached: false, past the

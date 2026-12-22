@@ -49,6 +49,9 @@ fn every_kind_has_its_color() {
     assert_eq!(kinds("research Basic Blueprints"), pairs(&[("research", "verb"), ("Basic Blueprints", "thing")]));
     assert_eq!(kinds("until done:"), pairs(&[("until done:", "control")]));
     assert_eq!(kinds("else"), pairs(&[("else", "control")]));
+    // 438: `else if`, its condition colored as an `if`'s.
+    assert_eq!(kinds("else if credits > 5")[0], pairs(&[("else if", "control")])[0]);
+    assert_eq!(kinds("else if credits > 5 and energy < 2")[1..], kinds("if credits > 5 and energy < 2")[1..]);
     // A quoted saved program's name is never matched.
     assert_eq!(kinds("load \"solar panel\" into B"), pairs(&[("load", "verb")]));
     // 410: inline code, each line in the braces colored as its own.

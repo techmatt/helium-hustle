@@ -441,7 +441,7 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
                 .entries
                 .iter()
                 .map(|e| match &e.op {
-                    Op::If { when } | Op::While { when } => Some(condition_view(r, g, when)),
+                    Op::If { when } | Op::ElseIf { when } | Op::While { when } => Some(condition_view(r, g, when)),
                     _ => None,
                 })
                 .collect(),

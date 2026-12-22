@@ -338,6 +338,7 @@ pub fn restart(g: &mut GameState, program: u32) -> Result<(), String> {
     p.step = 0;
     p.repeats.clear();
     p.unfinished.clear();
+    p.else_if = None;
     // (413) A fresh pass: no line has a result.
     p.results = Default::default();
     if let Some(t) = g.run.today.steps.get_mut(&program) {
@@ -416,6 +417,11 @@ pub fn edit_program(
         .filter_map(|k| to.get(&k).copied())
         .filter(|&j| matches!(entries[j as usize].op, Op::UntilDone {}))
         .collect();
+    // (438) An `else if` waiting to be checked still is, where the pointer stays on it.
+    p.else_if = p
+        .else_if
+        .and_then(|k| to.get(&k).copied())
+        .filter(|&j| j == entry && step == 0 && matches!(entries[j as usize].op, Op::ElseIf { .. }));
     // (413) This pass's results move with their lines; a line edited into another has none.
     // A pointer wrapped past the last line ends the pass, as a step's wrap does.
     let mut results = std::mem::take(&mut p.results);
@@ -485,13 +491,14 @@ pub struct Block {
 enum Kind {
     Plain,
     If,
+    ElseIf,
     Else,
     While,
     UntilDone,
 }
 
 impl Block {
-    /// The deepest the next line may sit: one below a block line (`if`, `else`,
+    /// The deepest the next line may sit: one below a block line (`if`, `else if`, `else`,
     /// `while`, `until done`) above it, else no deeper than the line above.
     pub fn deepest(&self) -> usize {
         match self.chain.last() {
@@ -505,6 +512,7 @@ impl Block {
     pub fn after(&self, e: &Entry) -> Block {
         let kind = match e.op {
             Op::If { .. } => Kind::If,
+            Op::ElseIf { .. } => Kind::ElseIf,
             Op::Else {} => Kind::Else,
             Op::While { .. } => Kind::While,
             Op::UntilDone {} => Kind::UntilDone,
@@ -516,22 +524,44 @@ impl Block {
         Block { chain }
     }
 
-    /// Why an `else` can't stand at `depth`, if it can't: it follows an `if` at its
-    /// depth, or that `if`'s body, one per `if`.
+    /// Why an `else` can't stand at `depth`, if it can't: it follows an `if` or `else if`
+    /// (438) at its depth, or that line's body, one per chain.
     fn else_error(&self, depth: usize) -> Option<&'static str> {
         match self.chain.get(depth) {
-            Some(Kind::If) => None,
+            Some(Kind::If | Kind::ElseIf) => None,
             Some(Kind::Else) => Some("an if has one else"),
             Some(Kind::While) => Some("a while has no else"),
             Some(Kind::UntilDone) => Some("an until done has no else"),
             _ => Some("an else needs an if before it"),
         }
     }
+
+    /// (438) Why an `else if` can't stand at `depth`, if it can't: it follows an `if` or an
+    /// earlier `else if` at its depth, or that line's body; nothing follows the chain's
+    /// `else`.
+    fn else_if_error(&self, depth: usize) -> Option<&'static str> {
+        match self.chain.get(depth) {
+            Some(Kind::If | Kind::ElseIf) => None,
+            Some(Kind::Else) => Some("nothing follows an else: put the else if above it"),
+            Some(Kind::While) => Some("a while has no else if"),
+            Some(Kind::UntilDone) => Some("an until done has no else if"),
+            _ => Some("an else if needs an if before it"),
+        }
+    }
+
+    /// Why line `e` can't follow this block as a chain line, if it is one and can't.
+    fn chain_error(&self, e: &Entry) -> Option<&'static str> {
+        match e.op {
+            Op::Else {} => self.else_error(e.depth as usize),
+            Op::ElseIf { .. } => self.else_if_error(e.depth as usize),
+            _ => None,
+        }
+    }
 }
 
 /// (431) Lines that lost their block when a line above them stopped reading (a saved `if`
 /// or `while` on a removed reading, kept as text: `state::removed_reading_line`): each line
-/// indented deeper than its place now allows, and an `else` with no `if` left, becomes an
+/// indented deeper than its place now allows, and an `else` or `else if` with no `if` left, becomes an
 /// unparsed line holding its words, the lost indent kept in them, as Text mode writes a line
 /// under an `if` it can't read. So a removed condition's body never runs unconditionally, and
 /// the program still passes [`check_entries`]. A program whose lines all sit in their blocks
@@ -541,7 +571,7 @@ pub fn settle(entries: &mut [Entry]) {
     for e in entries.iter_mut() {
         let deepest = block.deepest();
         let depth = e.depth as usize;
-        let lost_if = matches!(e.op, Op::Else {}) && depth <= deepest && block.else_error(depth).is_some();
+        let lost_if = depth <= deepest && block.chain_error(e).is_some();
         if depth > deepest || lost_if {
             let lead = "  ".repeat(depth.saturating_sub(deepest));
             let text = format!("{lead}{}", crate::program_text::entry_text(e));
@@ -730,7 +760,10 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             }
         }
         Op::UntilDone {} | Op::Break {} => {}
-        Op::If { when } | Op::While { when } => {
+        Op::If { when } | Op::ElseIf { when } | Op::While { when } => {
+            if let Some(why) = block.chain_error(e) {
+                return Err(why.to_string());
+            }
             one(&when.first.reading)?;
             modulo(&when.first)?;
             if let Some(j) = &when.rest {
@@ -739,7 +772,7 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             }
         }
         Op::Else {} => {
-            if let Some(why) = block.else_error(e.depth as usize) {
+            if let Some(why) = block.chain_error(e) {
                 return Err(why.to_string());
             }
         }
@@ -819,8 +852,9 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         return Some(variables::VARIABLES_LOCKED.to_string());
     }
     match &e.op {
-        // 311: `while` opens with `if` (Conditional Logic), and reads as it does.
-        Op::If { when } | Op::While { when } => {
+        // 311: `while` opens with `if` (Conditional Logic), and reads as it does; 438: so
+        // does `else if`.
+        Op::If { when } | Op::ElseIf { when } | Op::While { when } => {
             if !if_unlocked(g) {
                 return Some(BLOCKS_LOCKED.to_string());
             }
@@ -1099,6 +1133,7 @@ fn put_entries(g: &mut GameState, program: u32, entries: &[Entry]) -> Result<(),
     p.step = 0;
     p.repeats.clear();
     p.unfinished.clear();
+    p.else_if = None;
     p.results = Default::default();
     // Today's line outcomes named the old lines.
     g.run.today.lines.remove(&program);

@@ -2,12 +2,28 @@
 
 Part of the `programs` module ([programs.md](programs.md): lines, processors, running, locked lines); split from it in 375.
 
-**Blocks** (nested since 311). A line has a `depth`: 0 at the top, one more than the `if`,
+**Blocks** (nested since 311). A line has a `depth`: 0 at the top, one more than the `if`, `else if`,
 `else`, `while` or `until done` whose body holds it (the lines below a block line, one deeper). A line sits
 at most one deeper than a block line above it, else no deeper than the line above. Blocks nest
 to any depth (the line count bounds them). An `else` stands at its `if`'s depth, directly after
-that `if` or its body (an empty body is fine), one per `if`; no `else if` (an `if` indented
-under the `else` says it), and a `while` or `until done` takes none. Any line (a note too) may sit in a body.
+that `if` or its body (an empty body is fine), one per `if`, or after its chain's last
+`else if` (*Else if*); a `while` or `until done` takes none. Any line (a note too) may sit in a body.
+
+**Else if** (438, Matt). `else if <condition>` stands at its `if`'s depth, directly after the
+body of that `if` or of an earlier `else if` (an empty body is fine): a chain, of any length
+(the line count bounds it), which may end in one plain `else`. Nothing follows that `else`
+in the chain, and a `while` or `until done` takes neither. It means exactly an `if` indented
+under an `else`: only the first true branch's body runs. A false `if` or `else if` sends the
+pointer onto the chain's next `else if` (`Program.else_if` names that line), which is then
+checked as an `if` is and costs the program's day; into the `else`'s body when the `else` is
+next; past its own body when the chain ends there. Reached any other way (a branch above ran
+and its body ended, or an edit left the pointer there with nothing waiting), an `else if` is
+free: passed with its body, its lines `jumped`, as a passed `else`'s are. Every line the
+pointer visits clears `Program.else_if`; an edit that keeps the pointer on a waiting
+`else if` keeps it waiting, and a restart or a load drops it. A locked `if` takes its whole
+chain with it. *Default (438):* an `else if` locked on its own (its reading not open yet),
+reached to be checked, is passed free with its body and the rest of its chain, as the locked
+`if` under an `else` it stands for.
 
 **Loops** (311). Inside a `while`'s body, after each day's line there, once its runs are over (a
 line that fails or is done still takes its day), each `while` around the line is checked
@@ -58,5 +74,5 @@ go-round point): a marked pass goes back to the body's first line (free; the lig
 `looping: until done (line N)`), a fresh pass; an unmarked one ends the block (its line's
 outcome `done`) and the move goes on, through any loop around it. Reaching the `until done`
 line starts a fresh pass. A block that can never finish is the player's to fix, as a
-`while`'s. It nests like `if` and `while`, takes no `else`, and opens with Conditional
+`while`'s. It nests like `if` and `while`, takes no `else` or `else if`, and opens with Conditional
 Logic.

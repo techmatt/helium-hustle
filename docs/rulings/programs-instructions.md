@@ -15,7 +15,7 @@ The panel's hovers and the right column: [programs-panels.md](programs-panels.md
   inserted the full form, Matt, Dec 14: `set pads <good> [up to N]` inserts `up to 2`): `build <building> [up to N]`,
   `fund <project> [N | max]`, `pay atlas [N%]` (Matt, Dec 14; 360: `if` and `while` without
   "[and | or …]"; `load "<program>" into <tab>` and `assign processors <tab> <N | all>` (393: no "spare"), no word "program");
-  `while ...`, `else` only where legal at the cursor, `#`, ...), so the list doesn't grow with content;
+  `while ...`, `else` and (438) `else if ...` only where legal at the cursor, `#`, ...), so the list doesn't grow with content;
   commands stay concrete, but for Buy and Promote, one shape each (`buy <resource>`,
   `promote <good>`, 351). A shape inserts its line filled with defaults, the player picking
   the rest in the row's dropdowns (Blocks) or words (Text). **A filter box** at the top
@@ -30,7 +30,7 @@ The panel's hovers and the right column: [programs-panels.md](programs-panels.md
   unpicked); counts and amounts 2; `send science` at the funnel now; `if` at `> 0`;
   `while credits < 1000`; the filter matches every typed word, a thing by its name; Enter
   inserts the first match. *Defaults (070, 311):* `if` and `while` go in at the cursor
-  line's indent (one deeper under a block line; blocks nest since 311), `else` at its
+  line's indent (one deeper under a block line; blocks nest since 311), `else` and (438) `else if` at their
   `if`'s (the deepest that reads), and each gets a body line too; an empty cursor line is
   filled in place. *Defaults (293):* `run <building> N` names buildings with upkeep (376:
   every one unlocked this career, an owned one first);

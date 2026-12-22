@@ -1,7 +1,8 @@
 // Edits to a program's line list that keep its shape one the engine accepts (311: blocks
 // nest. A line's `depth` is at most one more than the block line above it (`if`, `else`,
 // `while`), else no deeper than the line above; an `else` stands at its `if`'s depth, after
-// that `if` or its body, one per `if`). The engine still checks every `set_program`: these
+// that `if` or its body, one per `if`; 438: `else if` lines between them, a chain). The
+// engine still checks every `set_program`: these
 // only build the list a drag or a button meant.
 // Pure (type imports only), so scripts/unit.mjs runs them under Node; the store call that
 // sends an edit is in programStore.ts.
@@ -45,19 +46,24 @@ function atDepth(e: Entry, depth: number): Entry {
   return depth > 0 ? ({ ...rest, depth } as Entry) : (rest as Entry);
 }
 
-/** An `if`, `else`, `while` or `until done`: the lines below it one deeper are its body. */
+/** An `if`, `else if`, `else`, `while` or `until done`: the lines below it one deeper are its body. */
 export function opensBlock(e: Entry | undefined): boolean {
-  return e?.op === 'if' || e?.op === 'else' || e?.op === 'while' || e?.op === 'until_done';
+  return e?.op === 'if' || e?.op === 'else_if' || e?.op === 'else' || e?.op === 'while' || e?.op === 'until_done';
 }
 
-type Kind = 'plain' | 'if' | 'else' | 'while' | 'until_done';
+/** (438) An `else` or `else if`: it stands at its `if`'s depth and moves only with its chain. */
+export function chainLine(e: Entry | undefined): boolean {
+  return e?.op === 'else' || e?.op === 'else_if';
+}
+
+type Kind = 'plain' | 'if' | 'else_if' | 'else' | 'while' | 'until_done';
 
 /** What the lines above leave open (hh-core `programs::Block`): along the open chain, the
  * kind of the last line at each depth. */
 type Chain = Kind[];
 
 function kindOf(e: Entry): Kind {
-  return e.op === 'if' || e.op === 'else' || e.op === 'while' || e.op === 'until_done' ? e.op : 'plain';
+  return e.op === 'if' || e.op === 'else_if' || e.op === 'else' || e.op === 'while' || e.op === 'until_done' ? e.op : 'plain';
 }
 
 /** The deepest the next line may sit. */
@@ -80,7 +86,7 @@ function chainAt(es: Entry[], i: number): Chain {
 /** The depth an `else` added at the end takes (the deepest `if` it may follow), or null. */
 export function elseDepth(es: Entry[]): number | null {
   const c = chainAt(es, es.length);
-  for (let d = deepest(c); d >= 0; d--) if (c[d] === 'if') return d;
+  for (let d = deepest(c); d >= 0; d--) if (c[d] === 'if' || c[d] === 'else_if') return d;
   return null;
 }
 
@@ -89,46 +95,53 @@ export function canAddElse(es: Entry[]): boolean {
   return elseDepth(es) !== null;
 }
 
-/** Lines `i` moves with: a block line takes its body (lines below it deeper), an `if` its
- * `else` with that body too. */
+/** Lines `i` moves with: a block line takes its body (lines below it deeper), an `if` every
+ * later branch of its chain (438: its `else if` lines, its `else`) with their bodies too. */
 export function blockLen(es: Entry[], i: number): number {
   const e = es[i];
   if (!opensBlock(e)) return 1;
   const d = depthOf(e);
   let n = 1;
   while (es[i + n] && depthOf(es[i + n]) > d) n++;
-  if (e.op === 'if' && es[i + n]?.op === 'else' && depthOf(es[i + n]) === d) {
+  if (e.op !== 'if') return n;
+  while (chainLine(es[i + n]) && depthOf(es[i + n]) === d) {
+    const last = es[i + n].op === 'else';
     n++;
     while (es[i + n] && depthOf(es[i + n]) > d) n++;
+    if (last) break;
   }
   return n;
 }
 
-/** The first line of the block holding line `i`, `else` and all: its `if` for an `else`. */
+/** The first line of the block holding line `i`, chain and all: its `if` for an `else` or
+ * `else if`. */
 function blockStart(es: Entry[], i: number): number {
-  if (es[i]?.op !== 'else') return i;
+  if (!chainLine(es[i])) return i;
   const d = depthOf(es[i]);
   let h = i - 1;
-  while (h > 0 && depthOf(es[h]) > d) h--;
+  while (h > 0 && (depthOf(es[h]) > d || (depthOf(es[h]) === d && es[h].op === 'else_if'))) h--;
   return h;
 }
 
-/** Whether a line at `i` may go one deeper: not an `else` (it stands at its `if`'s depth),
- * and the line above opens a block or sits as deep. */
+/** Whether a line at `i` may go one deeper: not an `else` or `else if` (it stands at its
+ * `if`'s depth), and the line above opens a block or sits as deep. */
 export function canIndent(es: Entry[], i: number): boolean {
   const e = es[i];
-  return !!e && e.op !== 'else' && depthOf(e) + 1 <= deepest(chainAt(es, i));
+  return !!e && !chainLine(e) && depthOf(e) + 1 <= deepest(chainAt(es, i));
 }
 
 /** Each line at the most its place allows; an `else` that lost its `if` goes (its body
- * moves up a level as the depth rule takes it). */
+ * moves up a level as the depth rule takes it), and (438) an `else if` that lost its
+ * becomes an `if`. */
 export function tidy(es: Entry[]): Entry[] {
   const out: Entry[] = [];
   let c: Chain = [];
   for (const e of es) {
     const d = Math.min(depthOf(e), deepest(c));
-    if (e.op === 'else' && c[d] !== 'if') continue;
-    const kept = d !== depthOf(e) ? atDepth(e, d) : e;
+    const chained = c[d] === 'if' || c[d] === 'else_if';
+    if (e.op === 'else' && !chained) continue;
+    const placed = d !== depthOf(e) ? atDepth(e, d) : e;
+    const kept: Entry = placed.op === 'else_if' && !chained ? { ...placed, op: 'if' } : placed;
     out.push(kept);
     c = after(c, kept);
   }
@@ -136,10 +149,21 @@ export function tidy(es: Entry[]): Entry[] {
 }
 
 /** Without line `i`: a block line's body moves up a level first, so it can't fall into the
- * body of a block above (an `if` removed takes its `else` line, and that body moves up too). */
+ * body of a block above (an `if` removed takes its `else` line, and that body moves up too).
+ * 438: an `if` with an `else if` after it gives up only its own body, and that `else if`
+ * becomes the `if`; an `else if` removed leaves its body to the branch above. */
 export function removeLine(es: Entry[], i: number): Entry[] {
-  const end = i + blockLen(es, i);
   const d = depthOf(es[i]);
+  if (es[i]?.op === 'else_if') return tidy(es.filter((_, j) => j !== i));
+  let body = i + 1;
+  while (es[body] && depthOf(es[body]) > d) body++;
+  if (es[i]?.op === 'if' && es[body]?.op === 'else_if' && depthOf(es[body]) === d) {
+    // Made the `if` here, not left to `tidy`: an `if` above, or one ending the lifted body,
+    // would take the chain as its own.
+    const head = (e: Entry, j: number): Entry => (j === body && e.op === 'else_if' ? { ...e, op: 'if' } : e);
+    return tidy(es.map((e, j) => (j > i && j < body ? atDepth(e, depthOf(e) - 1) : head(e, j))).filter((_, j) => j !== i));
+  }
+  const end = i + blockLen(es, i);
   const own = es[i]?.op === 'if' ? es.findIndex((e, j) => j > i && j < end && e.op === 'else' && depthOf(e) === d) : -1;
   return tidy(es.map((e, j) => (j > i && j < end && j !== own ? atDepth(e, depthOf(e) - 1) : e)).filter((_, j) => j !== i && j !== own));
 }
@@ -147,9 +171,9 @@ export function removeLine(es: Entry[], i: number): Entry[] {
 /** Line `from` (with its block) dropped on line `to`: it lands after `to` moving down, as
  * deep as that place allows (into the body of a block line above); before it moving up, at
  * that line's depth (dropped on an `else`, into its `if`'s body, so the `else` keeps its
- * `if`). An `else` moves only with its `if`. */
+ * `if`). An `else` moves only with its `if`, and (438) an `else if` likewise. */
 export function moveLines(es: Entry[], from: number, to: number): Entry[] {
-  if (es[from]?.op === 'else') return es;
+  if (chainLine(es[from])) return es;
   const len = blockLen(es, from);
   if (to >= from && to < from + len) return es;
   const moved = es.slice(from, from + len);
@@ -157,15 +181,18 @@ export function moveLines(es: Entry[], from: number, to: number): Entry[] {
   const at = to > from ? to - len + 1 : to;
   const room = deepest(chainAt(rest, at));
   const here = rest[at];
-  const want = to > from || !here ? room : here.op === 'else' ? depthOf(here) + 1 : depthOf(here);
+  const want = to > from || !here ? room : chainLine(here) ? depthOf(here) + 1 : depthOf(here);
   const shift = Math.min(want, room) - depthOf(moved[0]);
   rest.splice(at, 0, ...moved.map((e) => atDepth(e, depthOf(e) + shift)));
   return tidy(rest);
 }
 
 /** Indents line `i` (with its block) into the block above it, or moves it out below the
- * block that holds it (an `if` body's line below the `else`'s body too), a level up. */
+ * block that holds it (an `if` body's line below the `else`'s body too), a level up. An
+ * `else` or `else if` line goes neither way alone. */
 export function setIndent(es: Entry[], i: number, indent: boolean): Entry[] {
+  // An `else` or `else if` stays with its chain (Blocks' Shift+Tab comes here unasked).
+  if (chainLine(es[i])) return es;
   const len = blockLen(es, i);
   if (indent) {
     if (!canIndent(es, i)) return es;
@@ -373,8 +400,9 @@ export function insertLine(lines: string[], cursor: number, line: string): { lin
   const at = Math.max(0, Math.min(cursor, out.length - 1));
   const here = out[at] ?? '';
   const lead = (s: string) => /^[ \t]*/.exec(s)?.[0] ?? '';
-  const isElse = /^\s*else\s*$/i.test(line);
-  const opens = /^\s*(if\s|while\s|else\s*$|until\s+done\s*:?\s*$)/i.test(here);
+  // 438: an `else if` comes with its indent too, and opens a body as an `else` does.
+  const isElse = /^\s*else(\s+if\s.*)?\s*$/i.test(line);
+  const opens = /^\s*(if\s|while\s|else\s+if\s|else\s*$|until\s+done\s*:?\s*$)/i.test(here);
   const indent = isElse ? lead(line) : opens ? `${lead(here)}  ` : lead(here);
   const text = line.trim();
   const block = /^(if|while)\s/i.test(text) || /^until\s+done\s*:?$/i.test(text) || isElse;

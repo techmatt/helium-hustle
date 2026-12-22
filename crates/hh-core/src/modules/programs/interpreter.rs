@@ -948,6 +948,39 @@ fn is_else(g: &GameState, i: usize, line: usize, depth: u8) -> bool {
     g.run.programs[i].entries.get(line).is_some_and(|e| matches!(e.op, Op::Else {}) && e.depth == depth)
 }
 
+/// (438) Whether program `i`'s line `line` is an `else if` of an `if` at `depth`.
+fn is_else_if(g: &GameState, i: usize, line: usize, depth: u8) -> bool {
+    g.run.programs[i].entries.get(line).is_some_and(|e| matches!(e.op, Op::ElseIf { .. }) && e.depth == depth)
+}
+
+/// (438) Jumps the body of program `i`'s `if` or `else if` at `line` and every branch of
+/// its chain after it (each `else if` and the `else` at `depth`, with their bodies): a
+/// locked branch takes the rest of its chain with it. Returns the line after the chain.
+fn jump_chain(g: &mut GameState, i: usize, line: usize, depth: u8) -> usize {
+    let n = g.run.programs[i].entries.len();
+    let mut past = jump_body(g, i, line);
+    // `past` wraps to 0 at the program's end, where no chain line stands.
+    while past > line && past < n && (is_else(g, i, past, depth) || is_else_if(g, i, past, depth)) {
+        past = jump_body(g, i, past);
+    }
+    past
+}
+
+/// (438) Where a false `if` or `else if` at `line` sends the pointer, its body jumped: onto
+/// the chain's next `else if` (to be checked: `else_if`, the second value), into its
+/// `else`'s body, or past the body when the chain ends there.
+fn false_branch(g: &mut GameState, i: usize, line: usize, depth: u8) -> (usize, Option<u32>) {
+    let n = g.run.programs[i].entries.len();
+    let past = jump_body(g, i, line);
+    if is_else(g, i, past, depth) {
+        ((past + 1) % n, None)
+    } else if is_else_if(g, i, past, depth) {
+        (past, Some(past as u32))
+    } else {
+        (past, None)
+    }
+}
+
 /// One run of a line that repeats (any costed line but a block line): its outcome, or
 /// `None` when a `load` into its own tab replaced the program's lines (the day's runs end
 /// there; the new lines start at the top on the next day).
@@ -962,7 +995,9 @@ fn run_line(
 ) -> Option<LineOutcome> {
     Some(match op {
         Op::Note { .. } | Op::Unparsed { .. } | Op::Else {} | Op::Break {} => unreachable!("passed over, free"),
-        Op::If { .. } | Op::While { .. } | Op::UntilDone {} => unreachable!("a block line is checked once"),
+        Op::If { .. } | Op::ElseIf { .. } | Op::While { .. } | Op::UntilDone {} => {
+            unreachable!("a block line is checked once")
+        }
         // Done: nothing to buy, the day only.
         // 388 for land: done once that much land is owned in all.
         Op::Build { .. } | Op::BuyLand { .. } if held(r, g, op) == Some(true) => LineOutcome::Done,
@@ -1010,11 +1045,12 @@ fn run_line(
 
 /// Program `i`'s step of the day, with `k` processors running on it (430, Matt: processors
 /// repeat, they never make a program read faster). Free lines (notes, unparsed and
-/// locked lines; a locked `if` with its body and its `else`'s, a locked `while`
-/// with its body; an `else` reached from its `if`'s body, with its own body) are
-/// passed over until a line that costs the day. An `if`, `while` or `until done:` is
-/// checked once and can't fail; a false one jumps its whole body (an `if`'s into an
-/// `else`'s body when one follows). Any other line runs once per processor, one run after
+/// locked lines; a locked `if` with its body and every later branch of its chain, a locked
+/// `while` with its body; an `else`, or 438 an `else if`, reached from a branch's body, with
+/// its own body) are passed over until a line that costs the day. An `if`, `while` or
+/// `until done:` is checked once and can't fail, and so is an `else if` the branch before
+/// it sent the pointer to; a false one jumps its whole body (an `if`'s or `else if`'s onto
+/// the chain's next `else if`, or into an `else`'s body, when one follows). Any other line runs once per processor, one run after
 /// another, each paying its own costs: the runs end early at a run that finds nothing
 /// left to do (done: an `up to N` at its target, a goal already held, no pad left; but a
 /// `buy` found full goes on, 417's "bought 1 of 3, at cap") or when a run cuts the
@@ -1032,6 +1068,9 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
     // (413) The locked lines this step passed: a wrap inside the step keeps their results.
     let mut passed_locked: Vec<usize> = Vec::new();
     for _ in 0..n {
+        // (438) An `else if` is checked only when the branch before it just sent the pointer
+        // here; whichever line this is, the mark is spent.
+        let sent = g.run.programs[i].else_if.take() == Some(g.run.programs[i].entry);
         let p = &g.run.programs[i];
         let line = p.entry as usize;
         let op = p.entries[line].op.clone();
@@ -1053,7 +1092,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         // a `fund` line whose project isn't open yet: a wait.
         let pick = matches!(op, Op::Act { verb: Verb::Pick | Verb::Fund, .. });
         // (413) Blocks never fail: no result of their own.
-        let block = matches!(op, Op::If { .. } | Op::While { .. } | Op::UntilDone {});
+        let block = matches!(op, Op::If { .. } | Op::ElseIf { .. } | Op::While { .. } | Op::UntilDone {});
         // Counts one run in the tab's tally and says how it went (413: as the line's result
         // counts it).
         let mark = |g: &mut GameState, o: LineOutcome| {
@@ -1084,7 +1123,8 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         // `while` passes over its body too.
         // An `else` reached here comes from its `if`'s body (a false `if`
         // jumps into its body): it passes over its own body.
-        let is_else_line = matches!(op, Op::Else {});
+        // (438) An `else if` reached the same way (its chain is decided) likewise.
+        let is_else_line = matches!(op, Op::Else {}) || (matches!(op, Op::ElseIf { .. }) && !sent);
         // 416: a `break` is free; its passing is noted for the page.
         let is_break = matches!(op, Op::Break {});
         if is_break {
@@ -1110,15 +1150,10 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
                 passed_locked.push(line);
             }
             let to = match op {
-                Op::If { .. } => {
-                    let past = jump_body(g, i, line);
-                    if is_else(g, i, past, depth) {
-                        jump_body(g, i, past)
-                    } else {
-                        past
-                    }
-                }
-                Op::Else {} | Op::While { .. } | Op::UntilDone {} => jump_body(g, i, line),
+                // Locked: the rest of its chain goes with it (438: a locked `else if` too,
+                // as the `if` under an `else` it stands for).
+                Op::If { .. } | Op::ElseIf { .. } if !is_else_line => jump_chain(g, i, line, depth),
+                Op::Else {} | Op::ElseIf { .. } | Op::While { .. } | Op::UntilDone {} => jump_body(g, i, line),
                 _ => next,
             };
             let to = land(r, g, i, line, to, false);
@@ -1144,12 +1179,14 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
             None => op,
         };
         // A block line is checked once, whatever the processors: (outcome, where the pointer goes).
+        let mut send = None;
         let decided = match &op {
-            Op::If { when } => Some(if holds(r, g, when) {
+            Op::If { when } | Op::ElseIf { when } => Some(if holds(r, g, when) {
                 (LineOutcome::True, next)
             } else {
-                let past = jump_body(g, i, line);
-                (LineOutcome::False, if is_else(g, i, past, depth) { (past + 1) % n } else { past })
+                let (to, else_if) = false_branch(g, i, line, depth);
+                send = else_if;
+                (LineOutcome::False, to)
             }),
             // 311: true, into the body (an empty one: the pointer stays, a wait); false, past it.
             Op::While { when } => Some(if !holds(r, g, when) {
@@ -1176,6 +1213,9 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
             let p = &mut g.run.programs[i];
             p.step = 0;
             p.entry = to as u32;
+            // (438) The next `else if` is checked only if the pointer did land on it (a
+            // `while` around the chain turning false takes it elsewhere).
+            p.else_if = send.filter(|&l| l == to as u32);
             p.results.stale |= to == 0;
             return;
         }

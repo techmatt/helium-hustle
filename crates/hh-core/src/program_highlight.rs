@@ -56,8 +56,9 @@ const VERBS: [&str; 22] = [
     "set",
 ];
 
-/// The block lines' words (`until done:` with or without its colon) and (416) `break`.
-const CONTROL: [&str; 7] = ["if", "else", "while", "until done", "until done:", "until done :", "break"];
+/// The block lines' words (`until done:` with or without its colon; 438: `else if` as one)
+/// and (416) `break`.
+const CONTROL: [&str; 8] = ["if", "else if", "else", "while", "until done", "until done:", "until done :", "break"];
 
 /// A named phrase (lowercase, one space apart): its kind and, for a resource, its id.
 struct Name {
@@ -264,7 +265,9 @@ fn line_tokens(v: &Vocab, line: &str) -> Vec<Token> {
             start = 1;
         }
     }
-    let condition = ws.first().is_some_and(|w| w.low == "if" || w.low == "while");
+    // 438: an `else if` line's condition too.
+    let condition = ws.first().is_some_and(|w| w.low == "if" || w.low == "while")
+        || phrase(&ws, 0, 2).is_some_and(|p| p == "else if");
     let mut i = 0;
     while let Some(w) = ws.get(i) {
         match w.lex {

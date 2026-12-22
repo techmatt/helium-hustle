@@ -226,6 +226,8 @@ export function lineText(v: View, e: Entry): string {
       return `Buy Land${e.up_to != null ? ` up to ${e.var ?? e.up_to}` : ''}`;
     case 'if':
       return `If ${conditionText(v, e.when)}`;
+    case 'else_if':
+      return `Else if ${conditionText(v, e.when)}`;
     case 'while':
       return `While ${conditionText(v, e.when)}`;
     case 'until_done':
@@ -709,6 +711,14 @@ export function LogicBody({ v, e, now, set, owned: showOwned = true }: { v: View
       return (
         <span class="line-logic" data-holds={now ? String(now.holds) : undefined}>
           <b>If</b>
+          <ConditionEdit v={v} when={e.when} now={now} set={(when) => set({ ...e, when })} />
+        </span>
+      );
+    case 'else_if':
+      // 438: a chain's next branch, its condition edited as an `if`'s.
+      return (
+        <span class="line-logic" data-holds={now ? String(now.holds) : undefined}>
+          <b>Else if</b>
           <ConditionEdit v={v} when={e.when} now={now} set={(when) => set({ ...e, when })} />
         </span>
       );

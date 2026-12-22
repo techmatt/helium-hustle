@@ -3374,9 +3374,9 @@ This line sets how many processors a program tab has, as the − and + buttons o
 
 This line changes the game's speed, as the speed buttons do: set speed 3x. A set speed pause line pauses the game until you resume it, and the program carries on from its next line.
 
-### `panels:programs.if_help.text` c8c0da18
+### `panels:programs.if_help.text` 36b6dead
 
-This line runs the lines indented under it only when its comparison is true: if credits > 1000. Put an else line after the block for the lines that run otherwise.
+This line runs the lines indented under it only when its comparison is true: if credits > 1000. Put an else if line after the block to check another comparison when this one is false, and an else line last for the lines that run when none is true.
 
 ### `panels:programs.while_help.text` d36fbc84
 

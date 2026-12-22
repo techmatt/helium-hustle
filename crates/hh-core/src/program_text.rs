@@ -235,6 +235,7 @@ pub fn op_text(op: &Op) -> String {
         Op::Else {} => "else".to_string(),
         Op::Break {} => "break".to_string(),
         Op::If { when } => format!("if {}", condition_text(when)),
+        Op::ElseIf { when } => format!("else if {}", condition_text(when)),
         Op::While { when } => format!("while {}", condition_text(when)),
         Op::UntilDone {} => "until done:".to_string(),
         Op::Act { verb, target, tab, amount } => {
@@ -732,7 +733,7 @@ pub fn inline_lines(code: &str) -> Result<Vec<Entry>, String> {
                 return Err(at(k, "no notes in braces"));
             }
             let (op, var) = parse_line(line).map_err(|e| at(k, &e))?;
-            if matches!(op, Op::If { .. } | Op::While { .. } | Op::Else {} | Op::UntilDone {}) {
+            if matches!(op, Op::If { .. } | Op::ElseIf { .. } | Op::While { .. } | Op::Else {} | Op::UntilDone {}) {
                 return Err(at(k, "plain lines only: no if, while, else or until done"));
             }
             let e = Entry { op, depth: 0, var };
@@ -955,7 +956,7 @@ fn unmark(mut op: Op, names: &[String]) -> Result<(Op, Option<String>), String> 
     let mut var = None;
     let left = |op: &Op| format!("{} doesn't read with a variable there", op_text(op));
     match &mut op {
-        Op::If { when } | Op::While { when } => {
+        Op::If { when } | Op::ElseIf { when } | Op::While { when } => {
             for c in std::iter::once(&mut when.first).chain(when.rest.as_mut().map(|j| &mut j.clause)) {
                 if let Reading::Variable { name } = &mut c.reading {
                     *name = name.parse::<u32>().ok().and_then(|n| marked(n, names)).ok_or("a bad variable")?;
@@ -1090,11 +1091,12 @@ fn parse_plain(line: &str) -> Result<Op, String> {
     if w.iter().any(|x| x.starts_with('#')) {
         return Err("a comment goes on its own line".to_string());
     }
-    if w.first() == Some(&"else") {
+    // 438: `else if <condition>` reads below, as an `if`'s.
+    let else_if = w.len() > 1 && w[0] == "else" && w[1] == "if";
+    if w.first() == Some(&"else") && !else_if {
         return match w.len() {
             1 => Ok(Op::Else {}),
-            _ if w[1] == "if" => Err("no else if: indent the if under the else".to_string()),
-            _ => Err("else stands alone: its lines go indented under it".to_string()),
+            _ => Err("else stands alone: its lines go indented under it, or else if <condition>".to_string()),
         };
     }
     // 416: `break` stands alone.
@@ -1111,8 +1113,8 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             _ => Err("until done stands alone: its lines go indented under it".to_string()),
         };
     }
-    if let Some(&head @ ("if" | "while")) = w.first() {
-        let rest = &w[1..];
+    if let Some(&head @ ("if" | "while" | "else")) = w.first() {
+        let rest = if else_if { &w[2..] } else { &w[1..] };
         let joins: Vec<usize> =
             rest.iter().enumerate().filter(|(_, x)| **x == "and" || **x == "or").map(|(i, _)| i).collect();
         let when = match joins.as_slice() {
@@ -1126,7 +1128,11 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             },
             _ => return Err("at most one and/or".to_string()),
         };
-        return Ok(if head == "while" { Op::While { when } } else { Op::If { when } });
+        return Ok(match head {
+            "while" => Op::While { when },
+            "else" => Op::ElseIf { when },
+            _ => Op::If { when },
+        });
     }
     // A command's name (or id), its repeat count first: `4x sell cloud compute`; one with
     // targets, its target after it (351): `promote titanium`.
@@ -1456,6 +1462,13 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
 /// reads where it stands and leaves every other line as it read: at the end of an `if`'s body
 /// (or below an `if` with none), never taking body lines below the cursor into its own.
 pub fn else_indent(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Option<String> {
+    chain_indent(r, g, text, cursor, "else")
+}
+
+/// (438) [`else_indent`] for any chain line: `what` an `else`, or an `else if` with its
+/// condition (it fits wherever an `else` does, and between a branch's body and the next
+/// branch too).
+pub fn chain_indent(r: &Rules, g: &GameState, text: &str, cursor: usize, what: &str) -> Option<String> {
     let lines: Vec<&str> = text.split('\n').collect();
     let at = *lines.get(cursor)?;
     let lead = |l: &str| l.len() - l.trim_start().len();
@@ -1469,7 +1482,7 @@ pub fn else_indent(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Optio
         // An else never takes body lines below the cursor into its own.
         if next.is_none_or(|l| width(l) <= width(&indent)) {
             let mut with = lines.clone();
-            let line = format!("{indent}else");
+            let line = format!("{indent}{what}");
             with.insert(cursor + 1, &line);
             let after = parse(r, g, &with.join("\n"));
             let new = &after.lines[cursor + 1];

@@ -170,16 +170,20 @@ const lines = (ls) =>
     const t = l.trim();
     const e = /^(if|while) /.test(t)
       ? { op: t.split(' ')[0], name: t }
-      : t === 'else'
+      : /^else if /.test(t)
+        ? { op: 'else_if', name: t.slice('else if '.length) }
+        : t === 'else'
         ? { op: 'else' }
         : t === 'until done:'
           ? { op: 'until_done' }
-          : { op: 'command', command: t, count: 1 };
+            : { op: 'command', command: t, count: 1 };
     const depth = (l.length - l.trimStart().length) / 2;
     return depth > 0 ? { ...e, depth } : e;
   });
+// 438: an `else if` holds its condition alone, so one made an `if` reads `if X`.
+const blockText = (e) => (e.op === 'else_if' ? `else if ${e.name}` : e.name.includes(' ') ? e.name : `${e.op} ${e.name}`);
 const text = (es) =>
-  es.map((e) => '  '.repeat(e.depth ?? 0) + (e.op === 'if' || e.op === 'while' ? e.name : e.op === 'else' ? 'else' : e.op === 'until_done' ? 'until done:' : e.command));
+  es.map((e) => '  '.repeat(e.depth ?? 0) + (e.op === 'if' || e.op === 'while' || e.op === 'else_if' ? blockText(e) : e.op === 'else' ? 'else' : e.op === 'until_done' ? 'until done:' : e.command));
 let edits = 0;
 const edit = (got, want, what) => {
   assert.deepEqual(text(got), want, what);
@@ -338,6 +342,33 @@ assert.ok(!canAddElse(lines(['if X', 'else'])) && !canAddElse(lines(['a'])) && !
 assert.equal(blockLen(lines(['if X', '  b', '  c', 'd']), 0), 3);
 assert.equal(blockLen(lines(['a', '  b']), 0), 1);
 edits += 4;
+// 438: `else if`: a chain moves whole; its lines never move or indent alone; removing the
+// `if` makes the first `else if` the `if`; a removed `else if` leaves its body to the branch above.
+{
+  const chain = ['a', 'if X', '  b', 'else if Y', '  c', 'else if Z', 'else', '  d', 'e'];
+  assert.equal(blockLen(lines(chain), 1), 7, 'an if takes its whole chain');
+  assert.equal(blockLen(lines(chain), 3), 2, 'an else if alone is its line and body');
+  edit(moveLines(lines(chain), 1, 8), ['a', 'e', ...chain.slice(1, 8)], 'the chain moves whole');
+  edit(moveLines(lines(chain), 3, 0), chain, 'an else if never moves alone');
+  edit(moveLines(lines(chain), 8, 3), ['a', 'if X', '  b', '  e', ...chain.slice(3, 8)], 'a line dropped up onto an else if joins the branch above');
+  edit(setIndent(lines(chain), 3, true), chain, 'an else if is never indented');
+  assert.ok(!canIndent(lines(chain), 5) && canIndent(lines(chain), 8), 'a line below the chain goes into its last body');
+  edit(setIndent(lines(chain), 4, false), ['a', ...chain.slice(1, 4), ...chain.slice(5, 8), 'c', 'e'], 'un-indent leaves the whole chain');
+  edit(setIndent(lines(chain), 1, true), chain, 'no block above to take the chain');
+  edit(setIndent(lines(['if W', ...chain.slice(1)]), 1, true), ['if W', ...chain.slice(1, 8).map((l) => `  ${l}`), 'e'], 'the chain indents whole');
+  edit(removeLine(lines(chain), 1), ['a', 'b', 'if Y', '  c', 'else if Z', 'else', '  d', 'e'], 'a removed if hands the chain to its first else if');
+  edit(removeLine(lines(chain), 3), ['a', 'if X', '  b', '  c', 'else if Z', 'else', '  d', 'e'], "a removed else if's body joins the branch above");
+  edit(removeLine(lines(chain), 6), ['a', 'if X', '  b', 'else if Y', '  c', 'else if Z', 'd', 'e'], 'a removed else un-indents its body');
+  edit(removeLine(lines(['if A', '  a', 'if X', 'else if Y', '  c']), 2), ['if A', '  a', 'if Y', '  c'], 'a removed if with an empty body never hands its chain to the if above');
+  edit(removeLine(lines(['if X', '  if Z', '    z', 'else if Y', '  c']), 0), ['if Z', '  z', 'if Y', '  c'], 'nor to an if ending its lifted body');
+  const inner = ['if W', '  if X', '    b', '  else if Y', '    c', '  else', '    d'];
+  edit(setIndent(lines(inner), 3, false), inner, 'an else if never leaves its chain by un-indent');
+  edit(setIndent(lines(inner), 5, false), inner, 'nor an else');
+  edit(tidy(lines(['a', 'else if Y', '  c', 'else', '  d'])), ['a', 'if Y', '  c', 'else', '  d'], 'an else if without its if becomes one');
+  edit(tidy(lines(['if X', 'else', 'else if Y'])), ['if X', 'else', 'if Y'], 'and one after an else');
+  assert.ok(canAddElse(lines(['if X', 'else if Y'])) && !canAddElse(lines(['if X', 'else if Y', 'else'])), 'an else after an else if, once');
+  edits += 3;
+}
 
 // The unit toggle: a resource's percent and amount are one entry of the reading list.
 const pct = { kind: 'percent', resource: 'propellant' };
@@ -427,7 +458,11 @@ assert.deepEqual(insertLine(['if credits > 0', '  '], 1, 'idle'), { lines: ['if 
 assert.deepEqual(insertLine(['if credits > 0', '  idle'], 0, '4x idle'), { lines: ['if credits > 0', '  4x idle', '  idle'], last: 1 });
 assert.deepEqual(insertLine(['else'], 0, 'idle'), { lines: ['else', '  idle'], last: 1 });
 assert.deepEqual(insertLine(['  idle'], 0, 'else'), { lines: ['  idle', 'else', '  '], last: 2 });
-edits += 6;
+// 438: an `else if` comes with its own indent and an empty body line, as an `else`; a line
+// added on one goes into its body.
+assert.deepEqual(insertLine(['if a > 0', '  idle'], 1, 'else if credits > 0'), { lines: ['if a > 0', '  idle', 'else if credits > 0', '  '], last: 3 });
+assert.deepEqual(insertLine(['else if credits > 0'], 0, 'idle'), { lines: ['else if credits > 0', '  idle'], last: 1 });
+edits += 8;
 // 390: Text mode's Tab / Shift+Tab over selected lines.
 {
   const t = 'a\nb\nc\nd';

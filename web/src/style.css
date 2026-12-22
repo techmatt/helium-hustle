@@ -3703,7 +3703,7 @@ button.go:hover:not(:disabled) {
 .lines:not(.block-lines) .line.logic .line-main > .line-status {
   flex: 1 1 0;
 }
-.lines:not(.block-lines) .line.logic:not([data-op='if'], [data-op='while'], [data-op='else'], [data-op='note']) .line-main > .line-status {
+.lines:not(.block-lines) .line.logic:not([data-op='if'], [data-op='else_if'], [data-op='while'], [data-op='else'], [data-op='note']) .line-main > .line-status {
   min-width: 3.5em;
 }
 .line-status.locked,

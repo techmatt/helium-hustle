@@ -50,14 +50,14 @@ fn slot_name(tab: usize) -> String {
 }
 
 /// The lines without each `if` (or `while`) block reading a researched reading, its
-/// `else` with it.
+/// `else` and `else if` lines with it.
 fn without_researched(entries: &[Entry]) -> Vec<Entry> {
     let mut out = Vec::new();
     // The depth of the block line being left out.
     let mut skip: Option<u8> = None;
     for e in entries {
         if let Some(d) = skip {
-            if e.depth > d || (e.depth == d && matches!(e.op, Op::Else {})) {
+            if e.depth > d || (e.depth == d && matches!(e.op, Op::Else {} | Op::ElseIf { .. })) {
                 continue;
             }
             skip = None;

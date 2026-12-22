@@ -62,7 +62,7 @@ const DEFAULT_N: u32 = 2;
 /// row's part reached and unpicked); a count or amount is 2 ([`DEFAULT_N`]), the funnel's
 /// share is today's, a condition `> 0` (`while credits < 1000`). `else` is listed only when
 /// an `else` line inserted below text line `cursor` of `text` reads where it stands; its text
-/// carries the indent it takes ([`else_indent`]).
+/// carries the indent it takes ([`else_indent`]); 438: `else if` likewise ([`chain_indent`]).
 pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<InstructionGroup> {
     let v = r.view(g);
     let usable = |op: &Op| programs::locked(r, g, &Entry::new(op.clone())).is_none();
@@ -82,7 +82,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
                 .and_then(|x| x.targets.as_ref())
                 .and_then(|ts| ts.iter().find(|c| c.value == *t))
                 .is_some_and(|c| c.unavailable),
-            Op::If { when } | Op::While { when } => {
+            Op::If { when } | Op::ElseIf { when } | Op::While { when } => {
                 v.readings.iter().any(|o| o.unavailable && o.reading == when.first.reading)
             }
             _ => false,
@@ -415,6 +415,12 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         .iter()
         .map(|o| (reading_name(o), Op::If { when: condition(&o.reading, Cmp::Gt, Fx::ZERO) }, None, true))
         .collect();
+    // 438: `else if`, the same readings, listed where one fits (below).
+    let else_ifs = v
+        .readings
+        .iter()
+        .map(|o| (reading_name(o), Op::ElseIf { when: condition(&o.reading, Cmp::Gt, Fx::ZERO) }, None, true))
+        .collect();
     // `while credits < 1000`, credits being the reading a loop most often waits on, else the
     // first reading on offer.
     let is_credits =
@@ -439,6 +445,14 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     ];
     // 311: an `if` may sit in a body, so the `else` entry's text carries its indent
     // (the web's `insertLine` keeps an `else`'s own).
+    // 438: an `else if` likewise, wherever its line reads (after an `else` it doesn't).
+    if let Some(i) = shape("else if <reading> <comparison> N", Some("if"), else_ifs) {
+        if let Some(indent) = chain_indent(r, g, text, cursor, &i.text) {
+            let choices =
+                i.choices.into_iter().map(|c| InstructionChoice { text: format!("{indent}{}", c.text), ..c }).collect();
+            flow.push(Some(Instruction { text: format!("{indent}{}", i.text), choices, ..i }));
+        }
+    }
     if let Some(indent) = else_indent(r, g, text, cursor) {
         flow.push(plain(Op::Else {}, None).map(|i| Instruction { text: format!("{indent}else"), ..i }));
     }

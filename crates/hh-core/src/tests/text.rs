@@ -306,10 +306,8 @@ fn else_reads_writes_and_says_why_where_it_cant_stand() {
     assert_eq!(red("else\n").as_deref(), Some("an else needs an if before it"));
     assert_eq!(red("if free land > 0\nelse\nelse\n").as_deref(), Some("an if has one else"));
     assert_eq!(red("if free land > 0\n  idle\n  else\n").as_deref(), Some("an else needs an if before it"));
-    assert_eq!(
-        red("if free land > 0\nelse if credits > 1\n").as_deref(),
-        Some("no else if: indent the if under the else")
-    );
+    // 438: `else if` reads (tests/else_if.rs).
+    assert_eq!(red("if free land > 0\nelse if credits > 1\n"), None);
     // 311: blocks nest; an else stands at its if's depth, and a while takes none.
     assert_eq!(red("if free land > 0\nelse\n  if credits > 1\n    idle\n  else\n    idle\n"), None);
     assert_eq!(red("while free land > 0\n  idle\nelse\n").as_deref(), Some("a while has no else"));
@@ -445,7 +443,7 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
     let ifs = flow.iter().find(|i| i.label == "if <reading> <comparison> N").unwrap();
     assert!(ifs.choices.iter().any(|i| i.text == "if energy > 0%"), "{ifs:?}");
     assert!(ifs.choices.iter().any(|i| i.text == "if credits > 0"), "{ifs:?}");
-    assert!(flow.iter().all(|i| i.text != "else"), "no else at the top of an empty program");
+    assert!(flow.iter().all(|i| !i.text.starts_with("else")), "no else at the top of an empty program");
     // 334: one entry per shape, filled with a valid thing; 359: an optional part in
     // brackets on the one entry.
     let build = groups.iter().find(|x| x.name == "Build").unwrap();
@@ -482,6 +480,16 @@ fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
     assert_eq!(crate::program_text::else_indent(&r, &g, tabs, 2).as_deref(), Some("\t"));
     let flow = instructions(&r, &g, nested, 2).pop().unwrap().items;
     assert!(flow.iter().any(|i| i.text == "  else"), "{flow:?}");
+    // 438: `else if` where an `else` fits, its choices indented alike; and between a body
+    // and its `else`, where a second `else` doesn't fit.
+    let else_ifs = flow.iter().find(|i| i.label == "else if <reading> <comparison> N").expect("else if");
+    assert!(else_ifs.text.starts_with("  else if "), "{else_ifs:?}");
+    assert!(else_ifs.choices.iter().any(|c| c.text == "  else if credits > 0"), "{else_ifs:?}");
+    let chain = "if credits > 0\n  idle\nelse\n  idle";
+    let flow = instructions(&r, &g, chain, 1).pop().unwrap().items;
+    assert!(flow.iter().any(|i| i.text.starts_with("else if ")) && flow.iter().all(|i| i.text != "else"));
+    let flow = instructions(&r, &g, chain, 3).pop().unwrap().items;
+    assert!(flow.iter().all(|i| !i.text.starts_with("else")), "nothing follows an else: {flow:?}");
     assert_eq!(flow.iter().filter(|i| i.text.starts_with("while ")).count(), 1, "{flow:?}");
     assert!(flow.iter().any(|i| i.text == "while credits < 1000"), "{flow:?}");
     // Only what can be used now: before program logic, nothing locked (amber) is listed.
