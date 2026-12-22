@@ -13,8 +13,8 @@ use serde::Serialize;
 
 use super::{Factor, LineMath, Text};
 use crate::content::{
-    content, Building, BuildingEffect, Condition, Project, ProjectReward, Requirement, Research, ResearchEffect,
-    TalentEffect, TechEffect, TechWhen, Visibility,
+    content, Building, BuildingEffect, Condition, Project, ProjectReward, RateOn, Requirement, Research,
+    ResearchEffect, TalentEffect, TechEffect, TechWhen, Visibility,
 };
 use crate::fx::Fx;
 use crate::rules::Rules;
@@ -301,11 +301,13 @@ const KEYS: &[KeyLine] = &[
     k("raw_gathering_mult", Production, None, "", true),
     k("energy_output_mult", Production, None, "", true),
     k("refined_output_mult", Production, None, "", true),
+    k("processed_output_mult", Production, None, "", true),
     k("titanium_output_mult", Production, None, "", true),
     k("epiphany_output_mult", Production, None, "", true),
     k("pad_capacity_mult", Building("launch_pad"), None, "Pad capacity", true),
     k("project_titanium_mult", Plain("Projects"), Some("titanium"), "Titanium contributions", true),
     k("project_science_mult", Plain("Projects"), Some("science"), "Science contributions", true),
+    k("project_rate_mult", Plain("Projects"), None, "Most a project takes a day", true),
     k("research_cost_mult", Plain("Research"), Some("science"), "Cost", false),
     k(
         "research_repeat_cost_mult",
@@ -370,6 +372,8 @@ const TALENT_KEYS: &[KeyLine] = &[
     )
     .reads(Form::Pct),
     k("earth_research_add", Plain("Earth's own research"), Some("earth_tech_points"), "Earth Tech a day", true),
+    k("battery_energy_add", Building("battery"), Some("energy"), "Energy a day", true),
+    k("fabricator_energy_cut", Building("fabricator"), Some("energy"), "Energy upkeep a day", false),
 ];
 
 /// Career flags whose effect is said in prose (the item's description), not lines: what they
@@ -534,6 +538,10 @@ pub fn modifier(key: &str, f: Fx) -> Option<EffectGroup> {
 /// A talent sum's change `x` as its group.
 fn talent_sum(key: &str, x: Fx) -> Option<EffectGroup> {
     let kl = TALENT_KEYS.iter().find(|t| t.key == key)?;
+    // (449) A building's upkeep cut is held as what it takes off: shown as the change.
+    let rates = content().buildings.iter().flat_map(|b| &b.talent_rates);
+    let cut = rates.into_iter().any(|t| t.key == key && t.on == RateOn::Upkeep);
+    let x = if cut { Fx::ZERO - x } else { x };
     let good = (x > Fx::ZERO) == kl.higher_good;
     let (target, icon) = match kl.target {
         Command(id) => (upgrade(command_name(id)), kl.icon),

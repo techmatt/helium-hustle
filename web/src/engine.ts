@@ -1368,7 +1368,6 @@ export interface CortexNodeView {
   /** (376) An open Cortex draft changed its rank or pick: uncommitted until play resumes. */
   draft: boolean;
   req: string[];
-  all: boolean;
   /** Each part's name, or for an unnamed part its effect's text (`named` says which). */
   parts: { name: string; named: boolean; effect: CortexEffectView | null }[];
   pick: number | null;

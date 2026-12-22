@@ -201,7 +201,7 @@ fn own_sources(g: &GameState, tracks: &[TrackView], base: Fx) -> Vec<OwnSource> 
     let mut v = vec![OwnSource { source: "own", name: "Earth's scientists", per_day: total }];
     let projects = crate::modules::projects::earth_research(g);
     let mut added: Vec<(Text, Text, Fx)> = projects.iter().map(|(p, a)| (p.id.as_str(), p.name.as_str(), *a)).collect();
-    added.push(("cortex", "Cortex capstones", et::cortex_research(g)));
+    added.push(("cortex", "Knowledge Exchange (Cortex)", et::cortex_research(g)));
     for (source, name, amount) in added.into_iter().filter(|x| x.2 > Fx::ZERO) {
         let per_day = if total == base { amount } else { total * (amount / base) };
         v[0].per_day -= per_day;

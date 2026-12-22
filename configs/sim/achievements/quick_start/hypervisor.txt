@@ -5,11 +5,11 @@
 # (no pad yet) and the earner the rest: Boomtown is bought with compute's credits. The
 # economy gives the shipper its processor at the opening's end.
 # Cortex: logic-root first (its processors and 2 science a day), then logistics-head (Head
-# start: 100 of every basic good each run, the titanium, circuits and regolith the opening
+# start: 500 credits and 100 of every other basic good each run, the titanium, circuits and regolith the opening
 # is priced in), then rhetoric-income's credits a day; the rest as 328's shipped set.
 # (430) A program moves one line a day, so the order is by what waits longest: the seats,
 # then the tab that takes every spare processor, then the other tabs and the one-off lines.
-@cortex logic-root, logistics-head, rhetoric-income, serenity-cap, vigilance-nationalist, logistics-steady, rhetoric-prices, rhetoric-cloud, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
+@cortex logic-root, logistics-head, rhetoric-income, serenity-cap, vigilance-nationalist, logistics-steady, rhetoric-prices, rhetoric-cloud, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
 load talents "hypervisor"
 assign processors 3 0
 load earn into 2

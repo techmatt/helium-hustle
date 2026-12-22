@@ -46,7 +46,7 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
   it; Earth Tech's tracks gain `G` days of Earth's own research, split by the ticks, Focus
   share and Rationalist multiplier held at the retirement (444, 448). Passive alone gives a
   track `passive_per_day · days_per_year · Y` by the arrival, `Y` the timeline's years, of its
-  `track_total`; each source added on day `d` (a project, an institute, a capstone) adds its
+  `track_total`; each source added on day `d` (a project, an institute, a Knowledge Exchange) adds its
   amount × the days left after `d`, over the passive tracks (earth_tech.md). From the arrival `G = 0` and only a forced retirement
   happens. **Draft.**
 - **The calendar.** `t` is the calendar day: days since the first day of `T.start_year`, so

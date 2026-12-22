@@ -86,6 +86,20 @@ fn rule_numbers(r: &Rules, g: &GameState) -> Numbers {
     put(&mut m, "pad capacity", shipments::pad_capacity(r, g));
     put(&mut m, "land price", economy::land_price(r, g));
     put(&mut m, "storage cap (regolith)", economy::cap(r, g, "regolith").unwrap_or(Fx::ZERO));
+    let ch = economy::base_changes(g);
+    if let Some(b) = c.building("battery") {
+        for (res, x) in ch.made(b) {
+            put(&mut m, format!("made a day: {} {res}", b.name), economy::base_output(&ch, b, res, x));
+        }
+    }
+    if let Some(b) = c.building("fabricator") {
+        for (res, x) in &b.upkeep {
+            put(&mut m, format!("upkeep: {} {res}", b.name), economy::base_upkeep(&ch, b, res, *x));
+        }
+    }
+    if let Some(p) = c.projects.first() {
+        put(&mut m, "most a project takes a day: credits", projects::max_rate(r, g, p, "credits"));
+    }
     for b in ["data_center", "solar_panel", "excavator"] {
         if let Some(b) = c.building(b) {
             let p = economy::price(r, g, b);
@@ -148,6 +162,7 @@ fn rule_numbers(r: &Rules, g: &GameState) -> Numbers {
         "gap_concern_growth_mult",
         "insight_yield_mult",
         "science_output_mult",
+        "fabricator_output_mult",
     ] {
         put(&mut m, format!("modifier {k}"), hh_core::modifiers::modifier(r, g, k));
     }

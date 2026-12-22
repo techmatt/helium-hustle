@@ -26,6 +26,7 @@ generalist's `KNOBS` list: a new knob gets its line here.
 
 - `plain` (433; casual's): plain-line programs only: no `up to rank K`, `if` or `up to` line, whatever `rank_line`, `ifs` and `build_line` say.
 - `simple_ships` (433; casual's and medium's): the simple ship rule. The open class of most strength per price is funded, one already paid into finished first (`ship_finish`); `ship_band`, `roster_band`, `ship_day`, `rush_day` and `ship_reach` are off whatever their own knobs say.
+- `simple_talents` (449; casual's and medium's): the simple talent order (`generalist/cases.rs`, `Case::Cortex`) in place of skilled's, which takes War Footing second.
 - Casual also plays `engines=0`, `promote=0` and `appease=-1` (below).
 
 **Programs** (433; the main program's other lines: [../generalist-programs.md](../generalist-programs.md), *Programs*)

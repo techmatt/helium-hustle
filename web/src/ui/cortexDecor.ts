@@ -1,12 +1,10 @@
 // The Cortex's frame and the decoration outside it (Cortex.tsx draws them; 229 moved them here):
 // the brass bezel's ticks, the corona of filaments, the neuron field, all seeded so every load
-// draws the same; and the polar helpers the drawing shares.
+// draws the same.
 
-import { SECTOR_DEFS } from './cortexLayout';
+import { SECTOR_DEFS, SPAN, at, rad, type XY } from './cortexLayout';
 
 const SECTORS = SECTOR_DEFS;
-
-export const SPAN = 72;
 
 // The frame (055): a brass dial bezel round the rim, carrying the sector names; a corona of
 // filaments just outside it; sparse neurons beyond. Nothing decorative inside BEZEL_IN.
@@ -18,10 +16,8 @@ export const CORONA_COUNT = 140;
 /** Background neurons, their dendrites and traces stay outside this radius. */
 export const DECO_MIN_R = 640;
 
-export const rad = (deg: number) => (deg * Math.PI) / 180;
-export const at = (r: number, deg: number): [number, number] => [r * Math.cos(rad(deg)), r * Math.sin(rad(deg))];
 export const f1 = (x: number) => x.toFixed(1);
-export const pt = ([x, y]: [number, number]) => `${f1(x)} ${f1(y)}`;
+export const pt = ([x, y]: XY) => `${f1(x)} ${f1(y)}`;
 
 // ---- the frame and the decoration outside it, drawn once (055) ----
 /** A small seeded generator, so the decoration is the same on every load and screenshot. */

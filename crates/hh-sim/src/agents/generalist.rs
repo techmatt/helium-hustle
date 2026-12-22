@@ -172,6 +172,7 @@ pub const KNOBS: &[&str] = &[
     "return_room",
     "plain",
     "simple_ships",
+    "simple_talents",
     "cells",
     "faded",
     "overclock",
@@ -472,6 +473,9 @@ pub struct Generalist {
     /// late-run rules (`ship_day`, `rush_day`) and no reach test
     /// (`ship_reach`). Strategy, not a rule.
     simple_ships: bool,
+    /// `simple_talents=1` (449, casual's and medium's; off): the simple talent order in place of
+    /// skilled's ([`cases::cortex_path`]). Strategy, not a rule.
+    simple_talents: bool,
     /// `cells=1` (433, off): Earth Tech's Electrochemistry pick takes the Fuel Cell Array
     /// ([`cases::cells_pick`]) in place of the table's credits; the array is still bought only
     /// as energy's cheapest maker (its `Skip` row).
@@ -659,6 +663,7 @@ impl Generalist {
             energy_hold: k.get("energy_hold", 1) > 0,
             appease: u32::try_from(k.get("appease", 120)).ok().map(|n| n.min(400)),
             plain: k.get("plain", 0) > 0,
+            simple_talents: k.get("simple_talents", 0) > 0,
             simple_ships: simple,
             cells: k.get("cells", 0) > 0,
             faded: k.get("faded", 1) > 0,
@@ -2158,7 +2163,8 @@ impl Generalist {
         }
     }
 
-    /// Free talent points go along the table's path ([`cases::cortex_path`]).
+    /// Free talent points go along the table's path ([`cases::cortex_path`]), then to whatever
+    /// opens in the tree's order.
     fn cortex(&self, p: &mut Player) {
         let learn =
             p.view().cortex.as_ref().and_then(|cx| cx.theorems.iter().find(|t| t.can_learn).map(|t| t.id.to_string()));
@@ -2166,19 +2172,21 @@ impl Generalist {
             let _ = p.apply(&Action::CortexLearn { theorem });
             p.refresh();
         }
-        let path = cases::cortex_path();
-        for _ in 0..path.len() * 3 {
+        let nodes = &hh_core::content::content().cortex.nodes;
+        // A path entry `node#k` takes a split's part k (part 0 when none is named).
+        let path: Vec<(&str, u32)> = cases::cortex_path(self.simple_talents)
+            .iter()
+            .map(|e| e.split_once('#').map_or((*e, 0), |(id, k)| (id, k.parse().unwrap_or(0))))
+            .chain(nodes.iter().map(|n| (n.id.as_str(), 0)))
+            .collect();
+        for _ in 0..nodes.len() {
             let Some(cx) = &p.view().cortex else { return };
             if cx.free == 0 {
                 return;
             }
-            // A path entry `node#k` takes a split's part k (part 0 when none is named).
             let next = path
                 .iter()
-                .filter_map(|e| {
-                    let (id, k) = e.split_once('#').map_or((*e, 0), |(id, k)| (id, k.parse().unwrap_or(0)));
-                    cx.nodes.iter().find(|n| n.id == id).map(|n| (n, k))
-                })
+                .filter_map(|(id, k)| cx.nodes.iter().find(|n| n.id == *id).map(|n| (n, *k)))
                 .find(|(n, _)| n.rank < n.ranks && n.state != hh_core::modules::cortex::NodeState::Locked);
             let Some((node, part)) = next.map(|(n, k)| (n.id.to_string(), (!n.parts.is_empty()).then_some(k))) else {
                 return;

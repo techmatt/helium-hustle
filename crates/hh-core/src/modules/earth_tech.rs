@@ -181,7 +181,7 @@ pub fn research_added(g: &GameState) -> Fx {
     super::projects::earth_research(g).iter().fold(cortex_research(g), |a, x| a.saturating_add(x.1))
 }
 
-/// The Cortex's part of [`research_added`] (448: its five branch capstones).
+/// The Cortex's part of [`research_added`] (449: each branch's Knowledge Exchange).
 pub fn cortex_research(g: &GameState) -> Fx {
     super::cortex::bonus(g, "earth_research_add")
 }

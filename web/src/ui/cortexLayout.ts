@@ -1,120 +1,183 @@
-// The Cortex's drawing data (Cortex.tsx draws it): each node's place, glyph and role in its
-// sector's shape, by its content id (content/cortex.json holds the rules). Plain TypeScript, so
-// the unit checks can hold its ids to content's.
+// The Cortex's drawing data (Cortex.tsx draws it): each node's place and glyph by its content id
+// (content/cortex.json holds the rules), and the line each prerequisite draws. Plain TypeScript
+// with no import, so the unit checks can hold its ids to content's and its lines to the grammar.
 //
-// One grammar (Matt, 266): every drawn line is a prerequisite and every prerequisite is drawn;
-// a Y split rejoins in a V; picks are split sockets. Ring order Serenity, Logistics, Logic,
-// Rhetoric, Vigilance; each sector's signature shape: Serenity a loop, Logistics a supply line,
-// Logic a binary tree, Rhetoric a fan, Vigilance a ladder. A bridge sits on the boundary between
-// its two feeds (Cortex.tsx places it at their mean radius), so each feed here is placed on the
-// side of its sector that faces the bridge's neighbor.
+// One grammar (Matt, 266; 449): every drawn line is a prerequisite and every prerequisite is
+// drawn; no two lines cross, and none runs under a talent it doesn't join. The tree is radial,
+// tier by tier outward (449): two entrances, tiers 2 to 4, Knowledge Exchange, the capstone.
+// Ring order Serenity, Logistics, Logic, Rhetoric, Vigilance; a bridge sits on the boundary
+// between its two sectors, at tier 3, between the talents it joins. Picks are split sockets.
 
-/** A node's drawing: its sector-local id, glyph, place and role (a note on the shape, not
- * shown since 373; and a split's part glyphs). */
+export const SPAN = 72;
+export const CORE_R = 62;
+export const RIM_R = 506;
+
+export type XY = [number, number];
+export const rad = (deg: number) => (deg * Math.PI) / 180;
+export const at = (r: number, deg: number): XY => [r * Math.cos(rad(deg)), r * Math.sin(rad(deg))];
+/** Sector `i`'s center line, in degrees (0 to the right, clockwise). */
+export const center = (i: number) => -90 + SPAN * i;
+
+/** Each tier's distance from the core: 1 to 4, then Knowledge Exchange and the capstone. */
+const TIER_R = [0, 114, 186, 260, 332, 394, 452];
+/** Where a line that goes round the outside runs: past the capstones, inside the rim. */
+const ORBIT_R = 491;
+
+/** A node's drawing: its sector-local id, glyph, place and a split's part glyphs. */
 export type Spec = {
   s: string;
   g: string;
-  /** Sector-local place: x along the ring (clockwise positive), y outward from the core. */
+  /** Its place: degrees clockwise off the sector's center line, and its tier. */
   at: [number, number];
-  role: string;
-  ring?: boolean;
   pg?: string[];
 };
-export type SectorDef = { id: string; name: string; shape: string; specs: Spec[] };
+export type SectorDef = { id: string; name: string; specs: Spec[] };
 
-/** Serenity's loop: center 262 out, radius 88; `deg` 0 faces the core. */
-export const LOOP: [number, number, number] = [0, 262, 88];
-const loop = (deg: number): [number, number] => [LOOP[2] * Math.sin((deg * Math.PI) / 180), LOOP[1] - LOOP[2] * Math.cos((deg * Math.PI) / 180)];
-/** Rhetoric's fan: the hub's place; vane `k` (-1.5 to 2) sits 170 from it, 26° a step off the center line. */
-const HUB: [number, number] = [0, 190];
-const vane = (k: number): [number, number] => [HUB[0] + 170 * Math.sin((k * 26 * Math.PI) / 180), HUB[1] + 170 * Math.cos((k * 26 * Math.PI) / 180)];
-/** Vigilance's ladder: each rail's offset from the center line, then the heights of its three steps (rungs join the upper two). */
-const LADDER = [56, 196, 290, 384];
-const RING = 'on the loop: opens from either neighbor';
-const RUNG = 'at a rung: opens from below or across';
+/** Knowledge Exchange, the same node in every sector. */
+const EXCHANGE: Spec = { s: 'exchange', g: 'exchange', at: [0, 5] };
+const CAPSTONE: Spec = { s: 'x', g: 'axiom', at: [0, 6] };
 
-/** The five sectors' shapes: positions and glyphs only; the engine names nodes (unnamed ones show their effect). */
+/** The five sectors: places and glyphs only; the engine names nodes (unnamed ones show their effect). */
 export const SECTOR_DEFS: SectorDef[] = [
   {
     id: 'serenity',
     name: 'Serenity',
-    shape: 'loop',
     specs: [
-      { s: 'cap', g: 'boredom.zz', at: [0, 112], role: 'entry: opens the loop’s foot' },
-      { s: 'humanist', g: 'humanist.heart', at: loop(0), ring: true, role: 'the loop’s foot: opens both ways round' },
-      { s: 'sleep', g: 'axiom', at: loop(60), ring: true, role: RING, pg: ['boredom.hourglass', 'insight.spark'] },
-      { s: 'attention', g: 'aria7.eye', at: loop(120), ring: true, role: `${RING}; feeds the bridge to Logistics` },
-      { s: 'retire', g: 'retirement.chair', at: loop(180), ring: true, role: 'the loop’s crown: either way round opens it' },
-      { s: 'calm', g: 'axiom', at: loop(240), ring: true, role: RING, pg: ['commands.console', 'science.bulb'] },
-      { s: 'dream', g: 'he3.moon', at: loop(300), ring: true, role: `${RING}; feeds the bridge to Vigilance` },
-      { s: 'introspect', g: 'insight.spark', at: [0, 402], role: 'past the crown' },
-      { s: 'x', g: 'axiom', at: [0, 464], role: 'end node' },
+      { s: 'dream', g: 'he3.moon', at: [-15, 1] },
+      { s: 'cap', g: 'boredom.zz', at: [15, 1] },
+      { s: 'sleep', g: 'axiom', at: [-21, 2], pg: ['boredom.hourglass', 'insight.spark'] },
+      { s: 'humanist', g: 'humanist.heart', at: [0, 2] },
+      { s: 'calm', g: 'axiom', at: [21, 2], pg: ['commands.console', 'science.bulb'] },
+      { s: 'introspect', g: 'insight.spark', at: [-20, 3] },
+      { s: 'attention', g: 'aria7.eye', at: [20, 3] },
+      { s: 'retire', g: 'retirement.chair', at: [0, 4] },
+      EXCHANGE,
+      CAPSTONE,
     ],
   },
   {
     id: 'logistics',
     name: 'Logistics',
-    shape: 'supply line',
     specs: [
-      { s: 'head', g: 'credits.coins', at: [-36, 106], role: 'entry, one arm of the Y: rejoins in a V at the spine' },
-      { s: 'steady', g: 'land.claim', at: [36, 106], role: 'entry, one arm of the Y: rejoins in a V at the spine' },
-      { s: 'gather', g: 'ice.drop', at: [0, 166], role: 'the spine’s start: either arm opens it' },
-      { s: 'pads', g: 'propellant.flame', at: [-82, 198], role: 'a side stub; feeds the bridge to Serenity' },
-      { s: 'power', g: 'axiom', at: [0, 226], role: 'on the spine', pg: ['energy.bolt', 'circuits.board'] },
-      { s: 'titanium', g: 'titanium.beam', at: [84, 256], role: 'a side stub; feeds the bridge to Logic' },
-      { s: 'stock', g: 'axiom', at: [0, 294], role: 'on the spine', pg: ['he3.tank', 'land.claim'] },
-      { s: 'overclock', g: 'crucible.forge', at: [0, 354], role: 'on the spine' },
-      { s: 'buy', g: 'credits.note', at: [0, 408], role: 'on the spine' },
-      { s: 'x', g: 'axiom', at: [0, 466], role: 'end node, the line’s end' },
+      { s: 'head', g: 'credits.coins', at: [-15, 1] },
+      { s: 'steady', g: 'land.claim', at: [15, 1] },
+      { s: 'buy', g: 'credits.note', at: [-21, 2] },
+      { s: 'gather', g: 'ice.drop', at: [0, 2] },
+      { s: 'cold', g: 'snowflake', at: [21, 2] },
+      { s: 'thermal', g: 'battery', at: [-20, 3] },
+      { s: 'pads', g: 'propellant.flame', at: [0, 3] },
+      { s: 'power', g: 'axiom', at: [20, 3], pg: ['energy.bolt', 'circuits.board'] },
+      { s: 'overclock', g: 'crucible.forge', at: [-17, 4] },
+      { s: 'stock', g: 'axiom', at: [0, 4], pg: ['he3.tank', 'land.claim'] },
+      { s: 'titanium', g: 'titanium.beam', at: [17, 4] },
+      EXCHANGE,
+      CAPSTONE,
     ],
   },
   {
     id: 'logic',
     name: 'Logic',
-    shape: 'binary tree',
     specs: [
-      { s: 'root', g: 'processors.layers', at: [0, 108], role: 'the root: forks in two' },
-      { s: 'rational', g: 'rationalist.therefore', at: [-76, 192], role: 'a fork: both branches can be taken' },
-      { s: 'research', g: 'science.bulb', at: [76, 192], role: 'a fork: both branches can be taken' },
-      { s: 'introspect', g: 'axiom', at: [-132, 292], role: 'a leaf; feeds the bridge to Logistics', pg: ['insight.spark', 'science.lens'] },
-      { s: 'science', g: 'science.lens', at: [-46, 302], role: 'a leaf, into the rejoin' },
-      { s: 'contrib', g: 'crucible.anvil', at: [46, 302], role: 'a leaf, into the rejoin' },
-      { s: 'memory', g: 'circuits.board', at: [132, 292], role: 'a leaf; feeds the bridge to Rhetoric' },
-      { s: 'simulate', g: 'gate.or', at: [0, 386], role: 'the rejoin: either leaf opens it' },
-      { s: 'x', g: 'axiom', at: [0, 458], role: 'end node' },
+      { s: 'root', g: 'processors.layers', at: [-15, 1] },
+      { s: 'research', g: 'science.bulb', at: [15, 1] },
+      { s: 'rational', g: 'rationalist.therefore', at: [-17, 2] },
+      { s: 'science', g: 'science.lens', at: [13, 2] },
+      { s: 'introspect', g: 'axiom', at: [-20, 3], pg: ['insight.spark', 'science.lens'] },
+      { s: 'memory', g: 'circuits.board', at: [20, 3] },
+      { s: 'simulate', g: 'gate.or', at: [-13, 4] },
+      { s: 'contrib', g: 'crucible.anvil', at: [13, 4] },
+      EXCHANGE,
+      CAPSTONE,
     ],
   },
   {
     id: 'rhetoric',
     name: 'Rhetoric',
-    shape: 'fan',
     specs: [
-      { s: 'income', g: 'credits.coins', at: [-36, 108], role: 'entry, one arm of the Y: rejoins in a V at the hub' },
-      { s: 'cloud', g: 'processors.layers', at: [36, 108], role: 'entry, one arm of the Y: rejoins in a V at the hub' },
-      { s: 'prices', g: 'credits.note', at: HUB, role: 'the fan’s hub: either arm opens it; opens every vane' },
-      { s: 'decay', g: 'boredom.hourglass', at: vane(-1.5), role: 'a vane; feeds the bridge to Logic' },
-      { s: 'ranks', g: 'axiom', at: vane(0), role: 'the center vane', pg: ['nationalist.banner', 'credits.coins'] },
-      { s: 'fund', g: 'humanist.person', at: vane(1), role: 'a vane' },
-      { s: 'promote', g: 'speech', at: vane(2), role: 'a vane; feeds the bridge to Vigilance' },
-      { s: 'x', g: 'axiom', at: [0, 446], role: 'end node, past the center vane' },
+      { s: 'income', g: 'credits.coins', at: [-15, 1] },
+      { s: 'cloud', g: 'processors.layers', at: [15, 1] },
+      { s: 'decay', g: 'boredom.hourglass', at: [-17, 2] },
+      { s: 'prices', g: 'credits.note', at: [13, 2] },
+      { s: 'fund', g: 'humanist.person', at: [-20, 3] },
+      { s: 'promote', g: 'speech', at: [20, 3] },
+      { s: 'ranks', g: 'axiom', at: [0, 4], pg: ['nationalist.banner', 'credits.coins'] },
+      EXCHANGE,
+      CAPSTONE,
     ],
   },
   {
     id: 'vigilance',
     name: 'Vigilance',
-    shape: 'ladder',
     specs: [
-      { s: 'nationalist', g: 'nationalist.banner', at: [0, 108], role: 'entry, the ladder’s foot: opens both rails' },
-      { s: 'attention', g: 'aria7.eye', at: [-LADDER[0], LADDER[1]], role: 'on the left rail' },
-      { s: 'titanium', g: 'titanium.nut', at: [LADDER[0], LADDER[1]], role: 'on the right rail' },
-      { s: 'profile', g: 'shield', at: [-LADDER[0], LADDER[2]], role: `on the left rail, ${RUNG}; feeds the bridge to Rhetoric` },
-      { s: 'concern', g: 'tower', at: [LADDER[0], LADDER[2]], role: `on the right rail, ${RUNG}; feeds the bridge to Serenity` },
-      { s: 'intel', g: 'adversaries.drone', at: [-LADDER[0], LADDER[3]], role: `on the left rail, ${RUNG}` },
-      { s: 'fund', g: 'credits.note', at: [LADDER[0], LADDER[3]], role: `on the right rail, ${RUNG}` },
-      { s: 'x', g: 'axiom', at: [0, 456], role: 'end node, the ladder’s top: either rail opens it' },
+      { s: 'nationalist', g: 'nationalist.banner', at: [-15, 1] },
+      { s: 'footing', g: 'swords', at: [15, 1] },
+      { s: 'attention', g: 'aria7.eye', at: [-17, 2] },
+      { s: 'titanium', g: 'titanium.nut', at: [13, 2] },
+      { s: 'profile', g: 'shield', at: [-20, 3] },
+      { s: 'concern', g: 'tower', at: [20, 3] },
+      { s: 'intel', g: 'adversaries.drone', at: [-13, 4] },
+      { s: 'fund', g: 'credits.note', at: [13, 4] },
+      EXCHANGE,
+      CAPSTONE,
     ],
   },
 ];
 
-/** Every node id the drawing places: a web unit test holds it equal to content/cortex.json's. */
-export const DRAWN_IDS: string[] = [...SECTOR_DEFS.flatMap((sd) => sd.specs.map((sp) => `${sd.id}-${sp.s}`)), ...SECTOR_DEFS.map((sd, i) => `bridge-${sd.id}-${SECTOR_DEFS[(i + 1) % SECTOR_DEFS.length].id}`)];
+/**
+ * Lines that go round the outside, as `parent>child`: out from the parent, over the capstone
+ * inside the rim, and back in to the child. Vigilance's two tier 3 talents each open both of its
+ * tier 4 ones, and those both open Knowledge Exchange: with every line straight, two cross.
+ */
+const ORBITS = new Set(['vigilance-profile>vigilance-fund']);
+
+/** A node's drawn radius, by its kind. */
+export const SIZE = { node: 18, split: 26, end: 23, bridge: 19 };
+
+/** Every node's place in the drawing, the bridges' too: a web unit test holds the ids equal to
+ * content/cortex.json's. */
+export const PLACES: Map<string, XY> = new Map(
+  SECTOR_DEFS.flatMap((sd, i): [string, XY][] => [
+    ...sd.specs.map((sp): [string, XY] => [`${sd.id}-${sp.s}`, at(TIER_R[sp.at[1]], center(i) + sp.at[0])]),
+    [`bridge-${sd.id}-${SECTOR_DEFS[(i + 1) % SECTOR_DEFS.length].id}`, at(TIER_R[3], center(i) + SPAN / 2)],
+  ]),
+);
+
+const polar = ([x, y]: XY): XY => [Math.hypot(x, y), (Math.atan2(y, x) * 180) / Math.PI];
+/** Out from `a`, round at `ORBIT_R` and in to `b`, its two corners rounded, as points. */
+function orbit(a: XY, b: XY): XY[] {
+  const [[ra, da], [rb, db]] = [polar(a), polar(b)];
+  const turn = ((db - da + 540) % 360) - 180;
+  const c = 26;
+  const cd = (((c / ORBIT_R) * 180) / Math.PI) * Math.sign(turn);
+  /** A rounded corner: from `c` inside the orbit at `deg` to the orbit at `deg + to`. */
+  const corner = (deg: number, to: number): XY[] =>
+    Array.from({ length: 9 }, (_, k) => {
+      const t = k / 8;
+      return at(ORBIT_R - c * (1 - t) * (1 - t), deg + to * t * t);
+    });
+  const n = 24;
+  const round = Array.from({ length: n - 1 }, (_, k) => at(ORBIT_R, da + cd + ((turn - 2 * cd) * (k + 1)) / n));
+  return [at(ra, da), ...corner(da, cd), ...round, ...corner(da + turn, -cd).reverse(), at(rb, da + turn)];
+}
+/** The line of the prerequisite `from` (null: the core) of `to`, as points from the one to the other. */
+export function linkPoints(from: string | null, to: string): XY[] {
+  const b = PLACES.get(to)!;
+  if (from === null) return [at(CORE_R - 4, polar(b)[1]), b];
+  const a = PLACES.get(from)!;
+  return ORBITS.has(`${from}>${to}`) ? orbit(a, b) : [a, b];
+}
+/** The lines a tree draws, one a prerequisite; a link that is one both ways (a bridge's) once. */
+export function links(nodes: { id: string; req: string[] }[]): { from: string | null; to: string }[] {
+  const out: { from: string | null; to: string }[] = [];
+  const seen = new Set<string>();
+  for (const n of nodes) {
+    if (n.req.length === 0) out.push({ from: null, to: n.id });
+    for (const from of n.req) {
+      const pair = [from, n.id].sort().join('|');
+      if (seen.has(pair)) continue;
+      seen.add(pair);
+      out.push({ from, to: n.id });
+    }
+  }
+  return out;
+}

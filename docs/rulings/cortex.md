@@ -62,32 +62,41 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   good, kept through falls. The project is back every later timeline; rebuilt, it boosts the
   Cortex for that timeline (placeholder: Insight +25%). ([act2.md](act2.md), *Act 2's main
   quest line*.)
+- **The connections (Matt, Dec 22; 449; they replace 266's connections and sector shapes and
+  373's Rhetoric opening).** Goal: real choices, few forced talents. Every branch has two
+  entrances, tiers 2 to 4, then Knowledge Exchange, then the capstone; any one line into a
+  talent opens it, and a capstone costs 6 points everywhere (one to five: 6, 11, 17, 22, 28).
+  A bridge is a crossing: opened from either neighbor, it opens the talent at its other end,
+  at its own effect and 1 point. The table is `content/cortex.json`. **Knowledge Exchange**
+  is the same node in all five (name, icon, effect: Earth's scientists make 3 more Earth Tech
+  a day), moved out of the capstones, which give their own bonus and their Axiom. New with
+  it: War Footing (projects take twice as much of every resource a day; the sliders and
+  `fund ... max` follow), Passive Thermal Regeneration (each Battery makes 2 energy a day),
+  Cold Fabrication (Circuit Boards +20%, a Fabricator 1 less energy a day); Head start +500
+  credits (still +100 each other basic good); Steady supply Titanium, Circuit Boards and
+  Propellant +10%, so it doesn't overlap Logistics' gathering talent. No special handling for
+  old saved setups or saves. The view: laid out radially, tier by tier outward, every line a
+  prerequisite, no line crossing another or running under a talent it doesn't join.
 - **Matt's tree (Matt, Dec 5; 266).** Five sectors in ring order Serenity, Logistics, Logic,
-  Rhetoric, Vigilance, each drawn in its own shape (a loop, a supply line, a binary tree, a
-  fan, a ladder), five bridges at mid-radius between neighbors, five pair Theorems (2 Axioms)
+  Rhetoric, Vigilance, five bridges at mid-radius between neighbors, five pair Theorems (2 Axioms)
   and Epiphany (all 5) listed beside the radial; the talents, numbers and names are his list
   (`content/cortex_effects.json`, rows [rules/cortex.md](../rules/cortex.md), *Effects*).
   Standing rules with it:
   - A talent never grants a building or a project (it may modify them), and adds no program
-    functionality. Each branch ends in a capstone granting one Axiom, its
-    branch's own bonus and (448) +3 a day to Earth's own research. **Typed by branch (Matt,
+    functionality. Each branch ends in a capstone granting one Axiom and its
+    branch's own bonus. **Typed by branch (Matt,
     Dec 5; 270):** an Axiom is of the branch that gives it (a capstone its own; Earth Tech's
     Axiom nodes the branch each names); a pair Theorem costs one of each of its two branches,
     the Unified Theorem (Epiphany) one of each of the five.
-  - An "OR block" is an exclusive pick (a split socket); a "Y split" is a fork whose two arms
-    are both takeable, either opening the next node.
-  - **Rhetoric opens with a Y split (Matt, Dec 15; 373):** two entries, a daily credit
-    income and a Sell Cloud Compute boost (credits and less boredom), either opening the
-    hub (sale prices), which opens the rest as before. Both arms are takeable (Matt's
-    answer: a Y split, not an OR block), like Logistics' opening.
+  - An "OR block" is an exclusive pick (a split socket).
   - A growth cut scales only the growth above ×1 (a ×1.15 step at −10% becomes ×1.135); "grows
     X% slower" does the same for a daily rate.
   - **No longer placeholders (Matt, Dec 15; 373):** the talents and their numbers are final,
     unmarked (no `"placeholder"` on the rows, no tooltip line). Only Matt's names are used; an
     unnamed node stays unnamed. No story gates (Matt, 2026-12-08): the three never opened and
     were removed; a later act's beats can grant Axioms directly, with no node in the tree.
-  - One grammar: every drawn line is a prerequisite and every prerequisite is drawn; Y splits
-    rejoin in a V; picks are split sockets; no scrolling.
+  - One grammar: every drawn line is a prerequisite and every prerequisite is drawn;
+    picks are split sockets; no scrolling.
   - *(defaults, 266)* "Gathering" is buildings' output of the six basic goods (Regolith, Ice,
     Helium-3, Titanium, Circuit Boards, Propellant); "Science gain" is Research Lab output's
     multiplier. A contribution talent divides the project's cost in that resource. Introspect's
@@ -108,12 +117,12 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   before. Start-of-run talents pay when bought, at most once a run. The view shows pending
   removals and additions. *(defaults, 224)* A split's switch and a respec wait for the
   retirement too (a loaded setup since 290 takes what it can at once: *Ordered setups*); a Theorem is learned at once when the working setup has its
-  Axioms; the start-of-run talent is Head start (266: +100 of every basic good a rank). Its grant is granted as starting
+  Axioms; the start-of-run talent is Head start (449: +500 credits and +100 of each other basic good). Its grant is granted as starting
   credits are, not counted as credits earned (Matt, Dec 3; 234).
 - **Changes while paused are a draft (Matt, Dec 15; 376).** Goal: try out and undo Cortex
   choices freely while paused; nothing locks in until play resumes. While paused, spending,
   removing and re-spending points is free and counts for nothing yet: no grants (Head
-  start's +100s unpaid) and nothing used up (its once-a-run limit unspent). Resuming commits
+  start's goods unpaid) and nothing used up (its once-a-run limit unspent). Resuming commits
   the draft: its points take effect, Head start pays then and its limit counts from then.
   Undoing a pick made in the same pause refunds its point at once; removing a talent
   committed before the pause follows *Switching* (active until the retirement, point back
@@ -124,7 +133,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   draft's build with the rest. The view's rates count nothing of a draft.
 - **The generalist (Matt: a plain rule with its reason).** *(default, 223)* Two rows in its
   table: Introspect (once open) on about a quarter of the earning steps (3 beside the earner's
-  10), and points along one path: first `logic-root`, `logistics-head` and `serenity-cap` (297,
-  296's one-talent read), then 266's search (Rhetoric, Logic, Logistics, Serenity, then
-  Vigilance, each whole, the bridges last; a split's part named), with a Grand Theorem whenever
-  its Axioms are free.
+  10), and points along one path, then whatever opens in the tree's order, with a Grand Theorem
+  whenever its Axioms are free. *(defaults, 449)* Skilled's path: `logic-root`, War Footing,
+  Head start, `serenity-cap`, then Rhetoric to its capstone. Medium's and casual's is the same
+  without War Footing (`simple_talents`): which talent pays for ships is something to know.

@@ -130,19 +130,10 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
     let keys: Vec<&str> = b.output_modifiers.iter().map(String::as_str).collect();
     let output = keys.iter().fold(Fx::ONE, |f, k| f * modifier(r, g, k));
     let adds = economy::base_changes(g);
-    for (res, &base) in &b.produces {
-        // Research's flat additions first (`economy::base_output`), then the multipliers.
-        let mut factors: Vec<Factor> = adds
-            .adds
-            .iter()
-            .filter(|a| a.building == b.id && a.resource == res.as_str())
-            .map(|a| Factor {
-                label: crate::modifiers::Source::Research(a.research).label(),
-                value: a.value,
-                divide: false,
-                add: true,
-            })
-            .collect();
+    let flat = |c: &economy::RateChange, value: Fx| Factor { label: c.source.label(), value, divide: false, add: true };
+    for (res, base) in adds.made(b) {
+        // The flat additions first (`economy::base_output`), then the multipliers.
+        let mut factors: Vec<Factor> = adds.adds_to(b, res).map(|a| flat(a, a.value)).collect();
         factors.extend(scale_factors(&adds, b));
         factors.extend(key_factors(r, g, &keys));
         // The resource's own output keys (266: the talents' gathering, Energy and Epiphany).
@@ -158,9 +149,10 @@ fn lines(r: &Rules, g: &GameState, b: &'static Building) -> Vec<EffectLine> {
         } else {
             &["building_upkeep_mult"]
         };
-        let mut factors = scale_factors(&adds, b);
+        let mut factors: Vec<Factor> = adds.cuts_to(b, res).map(|c| flat(c, -c.value)).collect();
+        factors.extend(scale_factors(&adds, b));
         factors.extend(key_factors(r, g, keys));
-        let value = economy::base_upkeep(&adds, b, base) * economy::upkeep_factor(r, g, res);
+        let value = economy::base_upkeep(&adds, b, res, base) * economy::upkeep_factor(r, g, res);
         line("upkeep", res, base, factors, value);
     }
     for e in &b.effects {

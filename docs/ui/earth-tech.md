@@ -29,9 +29,9 @@ open, says "Grows only from Focus, its own project and the Earth Tech you direct
   opens with two groups. **Earth's own research**
   (Passive): "Earth's scientists make 33.0/day, distributing their research between
   Industry, Aerospace and Society." (the open tracks that grow on their own, and Fringe while Focus sends it a share); once a
-  project (444) or a Cortex capstone (448) adds to it, a line per source, the engine's
-  `own_sources` ("Earth's scientists: +33.0/day", "Science Institute Grant: +4.4/day", "Cortex
-  capstones: +3.3/day").
+  project (444) or a Cortex Knowledge Exchange (449) adds to it, a line per source, the engine's
+  `own_sources` ("Earth's scientists: +33.0/day", "Science Institute Grant: +4.4/day", "Knowledge
+  Exchange (Cortex): +3.3/day").
   **Directed by you:** **Focus** (its share, "of Earth's own research goes to the tracks you
   tick", what it sends a day, the "Rationalist ×m" chip while m isn't 1 (448), and one line per
   source: your Earth Tech record, +x% per positive ideology rank, each project's

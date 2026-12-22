@@ -49,11 +49,10 @@ pub struct CortexNode {
     pub name: Option<String>,
     #[serde(default = "one")]
     pub ranks: u32,
-    /// Prerequisites at full rank: any one opens it, or all when `all`; none, the core.
+    /// Prerequisites: any one at full rank opens it (449); none, the core. A bridge and the
+    /// talent at each of its ends name each other.
     #[serde(default)]
     pub req: Vec<String>,
-    #[serde(default)]
-    pub all: bool,
     /// A split socket's parts' names (`null`: unnamed): one is picked.
     #[serde(default)]
     pub parts: Vec<Option<String>>,

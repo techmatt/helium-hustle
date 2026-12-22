@@ -31,6 +31,11 @@
     },
     {
       "kind": "duplicate",
+      "source": "cortex_effects:serenity-exchange",
+      "why": "Knowledge Exchange is one talent five times, once a branch, the same name, icon and effect (Matt, Dec 22; 449: docs/rulings/cortex.md, *The connections*)"
+    },
+    {
+      "kind": "duplicate",
       "source": "earth_tech:electrochemistry",
       "why": "a \"Pick one\" row the design leaves unnamed reads \"Pick one.\" (docs/rulings/earth-tech-grid.md)"
     },

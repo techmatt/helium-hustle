@@ -2,7 +2,7 @@
 // tree on a plain ground in a brass dial bezel (neural decoration only outside it). Every
 // rule (points, ranks, what opens, what a removal would strand, Axioms) comes from the
 // engine's view (`View.cortex`) and every click is an engine action; this file holds only the
-// drawing: each node's place, glyph and role, by its content id (`cortexLayout.ts`). Talent
+// drawing: each node's place, glyph and lines, by its content id (`cortexLayout.ts`). Talent
 // effects come from content/cortex_effects.json through the view; an unnamed talent's view
 // name is its effect text. It follows the app's theme: its
 // colors are `--cx-*` tokens set per theme in CSS (`cortexCss.ts`), sector colors included; the
@@ -17,9 +17,9 @@ import { act, store, type Store } from '../store';
 import { panelText } from './common';
 import { EffectGroups } from './effectLines';
 import type { Takeover } from './Takeover';
-import { LOOP, SECTOR_DEFS, type Spec } from './cortexLayout';
+import { CORE_R, PLACES, RIM_R, SECTOR_DEFS, SIZE, SPAN, at, center, linkPoints, links, type Spec, type XY } from './cortexLayout';
 import { CSS } from './cortexCss';
-import { BEZEL_IN, BEZEL_OUT, CORONA, CORONA_IN, FIELD, SPAN, TICKS, at, f1, pt, rad } from './cortexDecor';
+import { BEZEL_IN, BEZEL_OUT, CORONA, CORONA_IN, FIELD, TICKS, f1, pt } from './cortexDecor';
 import { axiomHelp, tip } from './helpText';
 import { TalentsLibrary } from './TalentsLibrary';
 import { overlay, planEdit, planNumbers, planView, planner } from './cortexPlanner';
@@ -27,10 +27,7 @@ import { Diamond } from './icons';
 
 // ---- the drawing, in SVG units around the core at (0, 0) ----
 const VIEW = 612;
-const CORE_R = 62;
-const RIM_R = 506;
 const NAME_R = 524;
-const NODE_R = 18;
 /** The narrowest margin beside the wheel the hint line takes (px); narrower, it goes under. */
 const FLASH_MIN_W = 160;
 
@@ -42,6 +39,12 @@ const GLYPHS: Record<string, string> = {
   speech: '<path d="M3 2.5h18A2 2 0 0 1 23 4.5v10a2 2 0 0 1-2 2H11l-6 5v-5H3a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2z"/>',
   shield: '<path d="M12 1.2 21 4.4v6.8c0 5.6-3.8 9.8-9 11.6-5.2-1.8-9-6-9-11.6V4.4z"/>',
   tower: '<path d="M3.5 1.5h3.4v3h2.8v-3h4.6v3h2.8v-3h3.4V9l-2.2 2.2V22.5H5.7V11.2L3.5 9z"/>',
+  // 449: Knowledge Exchange (one book, all five), War Footing, Cold Fabrication and Passive
+  // Thermal Regeneration.
+  exchange: '<path d="M11 6.2C8.6 4.4 5.4 3.6 1.5 3.6v14.6c3.9 0 7.1.8 9.5 2.6zM13 6.2c2.4-1.8 5.6-2.6 9.5-2.6v14.6c-3.9 0-7.1.8-9.5 2.6z"/>',
+  swords: '<path d="M1.5 1.5h3.8l9.9 10.6-2.9 2.9L1.5 5.3zM22.5 1.5h-3.8l-4.6 4.9 2.9 3.1 5.5-4.2zM7.2 10.6l2.9 2.9-2.4 2.5 1.6 1.6-1.9 1.9-2-2-2.8 3.4-1.9-1.9 3.4-2.8-2-2L4 12.3l1.6 1.6zM14.6 16.3l2-2 1.6 1.4 1.6-1.6 1.9 1.9-2 2 3.4 2.8-1.9 1.9-2.8-3.4-2 2-1.9-1.9z"/>',
+  snowflake: STROKE('M12 1.5v21M2.9 6.75l18.2 10.5M2.9 17.25l18.2-10.5M9 2.8l3 2.7 3-2.7M9 21.2l3-2.7 3 2.7M2.6 10.4l3.8-1.2-.9-3.9M21.4 13.6l-3.8 1.2.9 3.9M2.6 13.6l3.8 1.2-.9 3.9M21.4 10.4l-3.8-1.2.9-3.9', 2),
+  battery: '<path fill-rule="evenodd" d="M9 1h6v2.6h2.2A1.8 1.8 0 0 1 19 5.4v15.8a1.8 1.8 0 0 1-1.8 1.8H6.8A1.8 1.8 0 0 1 5 21.2V5.4a1.8 1.8 0 0 1 1.8-1.8H9zM13.4 6.6 7.8 14h3.4l-.8 6 5.8-7.8h-3.5z"/>',
   bridge: '<path d="M1 19.5V8.5h22v11h-3.4V18a7.6 7.6 0 0 0-15.2 0v1.5z"/><rect x="1" y="4" width="22" height="2.4" rx="1"/>',
   'gate.buf': '<path d="M2.5 3.5 18.5 12 2.5 20.5z"/><rect x="18" y="11" width="5" height="2"/>',
   'gate.and': '<path d="M1.5 4.5h8a7.5 7.5 0 0 1 0 15h-8z"/><rect x="16.5" y="11" width="6.5" height="2"/>',
@@ -97,11 +100,8 @@ type Node = {
   lines: EffectGroup[];
   glyph: string;
   ranks: number;
-  /** Parents at full rank: any one opens it, or all of them when `all`. None: it opens from the core. */
+  /** Parents: any one at full rank opens it. None: it opens from the core. */
   req: string[];
-  all?: boolean;
-  /** On Serenity's loop: links to loop neighbors draw as arcs. */
-  ring?: boolean;
   /** A split socket's parts: one may be picked. */
   parts?: Part[];
   /** Where it sits, and its drawn radius. */
@@ -109,12 +109,6 @@ type Node = {
   y: number;
   size: number;
 };
-const center = (i: number) => -90 + SPAN * i;
-/** Sector-local (x clockwise, y outward) to the drawing. */
-function world(i: number, [x, y]: [number, number]): [number, number] {
-  const t = rad(center(i));
-  return [y * Math.cos(t) - x * Math.sin(t), y * Math.sin(t) + x * Math.cos(t)];
-}
 
 const SECTORS = SECTOR_DEFS;
 const sectorIndex = (id: string) => SECTORS.findIndex((s) => s.id === id);
@@ -132,14 +126,13 @@ let THEOREMS: Theorem[] = [];
 let EDGES: Edge[] = [];
 function layout(cx: CortexView): void {
   if (NODES.length > 0) return;
-  const spec = new Map<string, { i: number; sp: Spec }>();
-  SECTOR_DEFS.forEach((sd, i) => sd.specs.forEach((sp) => spec.set(`${sd.id}-${sp.s}`, { i, sp })));
+  const spec = new Map<string, Spec>();
+  for (const sd of SECTOR_DEFS) for (const sp of sd.specs) spec.set(`${sd.id}-${sp.s}`, sp);
   const placed: Node[] = [];
   for (const v of cx.nodes) {
-    if (v.kind === 'bridge') continue;
-    const d = spec.get(v.id);
-    if (!d) continue;
-    const [x, y] = world(d.i, d.sp.at);
+    const place = PLACES.get(v.id);
+    if (!place) continue;
+    const sp = spec.get(v.id);
     placed.push({
       id: v.id,
       sector: v.sector,
@@ -148,25 +141,14 @@ function layout(cx: CortexView): void {
       named: v.named,
       text: effectText(v.effect),
       lines: effectLines(v.effect),
-      glyph: d.sp.g,
+      glyph: sp?.g ?? 'bridge',
       ranks: v.ranks,
       req: v.req,
-      all: v.all || undefined,
-      ring: d.sp.ring,
-      parts: v.parts.length ? v.parts.map((p, k) => ({ name: p.name, named: p.named, text: effectText(p.effect), lines: effectLines(p.effect), glyph: d.sp.pg?.[k] ?? 'axiom' })) : undefined,
-      x,
-      y,
-      size: v.kind === 'end' ? 23 : v.kind === 'split' ? (v.parts.length === 3 ? 31 : 26) : NODE_R,
+      parts: v.parts.length ? v.parts.map((p, k) => ({ name: p.name, named: p.named, text: effectText(p.effect), lines: effectLines(p.effect), glyph: sp?.pg?.[k] ?? 'axiom' })) : undefined,
+      x: place[0],
+      y: place[1],
+      size: SIZE[v.kind],
     });
-  }
-  const byId = new Map(placed.map((n) => [n.id, n]));
-  // A bridge sits on its boundary, between its two feeds.
-  for (const v of cx.nodes.filter((n) => n.kind === 'bridge')) {
-    const [na, nb] = v.req.map((id) => byId.get(id));
-    if (!na || !nb) continue;
-    const r = (Math.hypot(na.x, na.y) + Math.hypot(nb.x, nb.y)) / 2;
-    const [x, y] = at(r, center(sectorIndex(v.sector)) + SPAN / 2);
-    placed.push({ id: v.id, sector: v.sector, kind: 'bridge', name: v.name, named: v.named, text: effectText(v.effect), lines: effectLines(v.effect), glyph: 'bridge', ranks: 1, req: v.req, all: true, x, y, size: NODE_R + 1 });
   }
   NODES = placed;
   BY_ID = new Map(NODES.map((n) => [n.id, n]));
@@ -282,7 +264,7 @@ function why(n: Node, st: State, tpFree: number, part: number | null): string {
       if (n.parts) return 'Lit. Click another part to switch, free; right-click to remove.';
       return n.kind === 'end' ? 'Owned: it granted an Axiom. Right-click to remove.' : 'Owned. Right-click to remove.';
     case 'locked':
-      return `Locked: needs ${n.req.map(parentName).join(n.all ? ' and ' : ' or ')} at full rank.`;
+      return `Locked: needs ${n.req.map(parentName).join(' or ')} at full rank.`;
     case 'partial':
       return tpFree < 1 ? 'No free talent point for the next rank.' : 'Click for the next rank. Its children open at full rank.';
     case 'open':
@@ -307,42 +289,33 @@ function slice(n: Node, i: number, r: number): string {
 }
 const partMid = (n: Node, i: number, r: number) => at(r, (partAngles(n, i)[0] + partAngles(n, i)[1]) / 2);
 
-/** One line per prerequisite: `d` runs from `from` (null: the core) to `to`, `back` the other way. */
-type Edge = { key: string; from: Node | null; to: Node; d: string; back: string; color: string };
-function edgePath(from: Node | null, to: Node): string {
-  if (!from) {
-    const a = (Math.atan2(to.y, to.x) * 180) / Math.PI;
-    return `M ${pt(at(CORE_R - 4, a))} L ${f1(to.x)} ${f1(to.y)}`;
-  }
-  if (from.ring && to.ring) return ringArc(from, to);
-  return `M ${f1(from.x)} ${f1(from.y)} L ${f1(to.x)} ${f1(to.y)}`;
-}
-/** An arc along Serenity's loop. */
-function ringArc(a: Node, b: Node): string {
-  const [cx, cy] = world(0, [LOOP[0], LOOP[1]]);
-  const cross = (a.x - cx) * (b.y - cy) - (a.y - cy) * (b.x - cx);
-  return `M ${f1(a.x)} ${f1(a.y)} A ${LOOP[2]} ${LOOP[2]} 0 0 ${cross > 0 ? 1 : 0} ${f1(b.x)} ${f1(b.y)}`;
-}
+/** One line per prerequisite: `d` runs from `from` (null: the core) to `to`, `back` the other
+ * way; `feed`: one end is a bridge (a prerequisite both ways), in the other end's color. */
+type Edge = { key: string; from: Node | null; to: Node; d: string; back: string; color: string; feed: boolean };
+const path = (ps: XY[]) => `M ${ps.map(pt).join(' L ')}`;
 function buildEdges(): Edge[] {
-  const out: Edge[] = [];
-  const seen = new Set<string>();
-  for (const n of NODES) {
-    if (n.req.length === 0) out.push({ key: `core>${n.id}`, from: null, to: n, d: edgePath(null, n), back: '', color: color(n.sector) });
-    for (const pid of n.req) {
-      const p = BY_ID.get(pid)!;
-      // A link that is a prerequisite both ways is one line.
-      const pair = [pid, n.id].sort().join('|');
-      if (seen.has(pair)) continue;
-      seen.add(pair);
-      out.push({ key: `${pid}>${n.id}`, from: p, to: n, d: edgePath(p, n), back: edgePath(n, p), color: color(p.sector) });
-    }
+  return links(NODES).map((l) => {
+    const [from, to] = [l.from === null ? null : BY_ID.get(l.from)!, BY_ID.get(l.to)!];
+    const ps = linkPoints(l.from, l.to);
+    const own = from && from.kind !== 'bridge' ? from : to;
+    return { key: `${l.from ?? 'core'}>${l.to}`, from, to, d: path(ps), back: path([...ps].reverse()), color: color(own.sector), feed: from?.kind === 'bridge' || to.kind === 'bridge' };
+  });
+}
+/** Each lit talent's steps from the core through lit ones (a removal pending still lit): a
+ * bridge's lit line flows from its nearer end. Drawing only: what opens is the engine's. */
+let STEPS = new Map<string, number>();
+function countSteps(): void {
+  STEPS = new Map();
+  let ring = NODES.filter((n) => n.req.length === 0 && drawRank(n.id) > 0);
+  for (let k = 1; ring.length > 0; k++) {
+    for (const n of ring) STEPS.set(n.id, k);
+    ring = NODES.filter((n) => !STEPS.has(n.id) && drawRank(n.id) > 0 && n.req.some((p) => STEPS.has(p)));
   }
-  return out;
 }
 /**
- * Lit: a prerequisite at full rank (or the core) and the node it opens owned. A link that is a
- * prerequisite both ways (Serenity's loop, Vigilance's rungs) lights from either end; the
- * path to draw runs the way it lit, so its pulse flows into the node it opened.
+ * Lit: a prerequisite at full rank (or the core) and the node it opens owned. A bridge's line
+ * is a prerequisite both ways: it lights with both ends owned, and the path to draw runs from
+ * the end nearer the core, so its pulse flows into the node it opened.
  */
 function edgeLit(e: Edge): string | null {
   // Drawn ranks: a node pending removal still works, so its lines stay lit (224).
@@ -350,9 +323,11 @@ function edgeLit(e: Edge): string | null {
   const fullDrawn = (x: Node) => drawRank(x.id) >= x.ranks;
   if (!e.from) return lit(e.to) ? e.d : null;
   const way = (a: Node, b: Node) => b.req.includes(a.id) && fullDrawn(a) && lit(b);
-  return way(e.from, e.to) ? e.d : way(e.to, e.from) ? e.back : null;
+  const [there, back] = [way(e.from, e.to), way(e.to, e.from)];
+  if (there && back) return (STEPS.get(e.from.id) ?? 0) <= (STEPS.get(e.to.id) ?? 0) ? e.d : e.back;
+  return there ? e.d : back ? e.back : null;
 }
-/** Whether an edge joins `n` and its prerequisite `p` (either way round: a loop or rung link may be stored from `n`). */
+/** Whether an edge joins `n` and its prerequisite `p` (either way round: a bridge's line may be stored from `n`). */
 const joins = (e: Edge, n: Node, p: string) => (e.to === n && e.from?.id === p) || (e.from === n && e.to.id === p);
 
 
@@ -390,6 +365,7 @@ function Cortex({ s }: { s: Store }) {
   const cx = plan ? overlay(real, plan) : real;
   layout(real);
   refresh(cx);
+  countSteps();
   live.planning = !!plan;
   // Sectors a hovered Theorem lights, and the node under the pointer: the view's own state,
   // so closing it mid-hover leaves nothing lit.
@@ -447,7 +423,7 @@ function Cortex({ s }: { s: Store }) {
       const nm = n.parts ? n.parts[part!].name : n.name;
       return planDo({ type: 'add', node: n.id, part: n.parts ? part : null }, () => `Planned ${nm} as talent ${numberOf(n.id)}`);
     }
-    // An owned split socket (or Rhetoric's fan) switches to a dim part in one click, free: it
+    // An owned split socket switches to a dim part in one click, free: it
     // stays owned whichever part is lit, so nothing beyond it is stranded.
     if (n.parts && part !== null && owned(n)) {
       if (live.picks[n.id] === part) return;
@@ -788,7 +764,7 @@ function Cortex({ s }: { s: Store }) {
               return (
                 <g
                   key={e.key}
-                  class={`cx-edge${on ? ' cx-on' : ''}${e.to.kind === 'bridge' ? ' cx-feed' : ''}`}
+                  class={`cx-edge${on ? ' cx-on' : ''}${e.feed ? ' cx-feed' : ''}`}
                   style={{ color: e.color }}
                   data-edge={e.key}
                   data-from={e.from?.id ?? 'core'}
@@ -1081,7 +1057,7 @@ function Socket({
           const taken = pick === i;
           // A pending switch: the part working now until the next retirement.
           const working = pend === 'switching' && activePick === i && !taken;
-          const [gx, gy] = partMid(n, i, r * (n.parts!.length === 3 ? 0.5 : 0.48));
+          const [gx, gy] = partMid(n, i, r * 0.48);
           const [ox, oy] = partMid(n, i, 1.6);
           return (
             <g
@@ -1092,7 +1068,7 @@ function Socket({
               {...handlers(i)}
             >
               <path class="cx-slice" d={slice(n, i, r)} style={taken || working ? { fill: `url(#cx-fill-${n.sector})` } : undefined} />
-              {glyph(pp.glyph, n.parts!.length === 3 ? 15 : 14, gx, gy)}
+              {glyph(pp.glyph, 14, gx, gy)}
             </g>
           );
         })}

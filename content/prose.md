@@ -2508,6 +2508,10 @@ Lucid Dreams
 
 Deep Sleep
 
+### `cortex:serenity-exchange.name` 625e706d
+
+Knowledge Exchange
+
 ### `cortex:logistics-head.name` cb62a03b
 
 Head start
@@ -2515,6 +2519,14 @@ Head start
 ### `cortex:logistics-steady.name` 5f0e0780
 
 Steady supply
+
+### `cortex:logistics-cold.name` 1f60c46e
+
+Cold Fabrication
+
+### `cortex:logistics-thermal.name` bde0d268
+
+Passive Thermal Regeneration
 
 ### `cortex:logistics-power.parts.0` 3d3405af
 
@@ -2524,9 +2536,29 @@ Overclock
 
 Refinery
 
+### `cortex:logistics-exchange.name` 625e706d
+
+Knowledge Exchange
+
+### `cortex:logic-exchange.name` 625e706d
+
+Knowledge Exchange
+
+### `cortex:rhetoric-exchange.name` 625e706d
+
+Knowledge Exchange
+
+### `cortex:vigilance-footing.name` bce6b8fa
+
+War Footing
+
 ### `cortex:vigilance-profile.name` dd919225
 
 Low profile
+
+### `cortex:vigilance-exchange.name` 625e706d
+
+Knowledge Exchange
 
 ### `cortex:bridge-serenity-logistics.name` 61a45458
 
@@ -2594,21 +2626,33 @@ Retirement is 1 year shorter
 
 Introspect costs 25% less Energy
 
-### `cortex_effects:serenity-x.text` 51f6c2b8
+### `cortex_effects:serenity-exchange.text` d6ba7d2a
 
-Society gain +10%, and Earth's scientists make 3 more Earth Tech a day
+Earth's scientists make 3 more Earth Tech a day
 
-### `cortex_effects:logistics-head.text` 2cd1d69f
+### `cortex_effects:serenity-x.text` 26c996b7
 
-Each run starts with +100 of every basic good (Credits, Regolith, Ice, Helium-3, Titanium, Circuit Boards, Propellant)
+Society gain +10%
 
-### `cortex_effects:logistics-steady.text` 2bac5021
+### `cortex_effects:logistics-head.text` 4e30d6c7
 
-+5% to all resource gathering
+Each run starts with +500 Credits and +100 of every other basic good (Regolith, Ice, Helium-3, Titanium, Circuit Boards, Propellant)
+
+### `cortex_effects:logistics-steady.text` 20b8147a
+
+Titanium, Circuit Board and Propellant output +10%
 
 ### `cortex_effects:logistics-gather.text` 72021e5f
 
 Regolith, Ice and Helium-3 gathering +10%
+
+### `cortex_effects:logistics-cold.text` ee9d7a70
+
+Circuit Board output +20%, and each Fabricator uses 1 less Energy a day
+
+### `cortex_effects:logistics-thermal.text` cc97854a
+
+Each Battery makes 2 Energy a day
 
 ### `cortex_effects:logistics-pads.text` 733b0982
 
@@ -2642,9 +2686,13 @@ Overclock Mining and Overclock Factories last 2 days longer
 
 Buy Power gives 25% more Energy
 
-### `cortex_effects:logistics-x.text` 950d9f84
+### `cortex_effects:logistics-exchange.text` d6ba7d2a
 
-Shipyard output +5% (warships), and Earth's scientists make 3 more Earth Tech a day
+Earth's scientists make 3 more Earth Tech a day
+
+### `cortex_effects:logistics-x.text` f969e47b
+
+Shipyard output +5% (warships)
 
 ### `cortex_effects:logic-root.text` c767d283
 
@@ -2682,9 +2730,13 @@ Research completed in an earlier timeline costs 25% less
 
 Run Simulations also yields 0.1 Insight
 
-### `cortex_effects:logic-x.text` 37456485
+### `cortex_effects:logic-exchange.text` d6ba7d2a
 
-Industry gain +10%, and Earth's scientists make 3 more Earth Tech a day
+Earth's scientists make 3 more Earth Tech a day
+
+### `cortex_effects:logic-x.text` 2b4eaa7d
+
+Industry gain +10%
 
 ### `cortex_effects:rhetoric-income.text` 0fd3814d
 
@@ -2718,9 +2770,17 @@ Every Fund also adds 0.5 Society Earth Tech
 
 Promote commands lift demand 25% more
 
-### `cortex_effects:rhetoric-x.text` dd65c845
+### `cortex_effects:rhetoric-exchange.text` d6ba7d2a
 
-Fringe gain +10%, and Earth's scientists make 3 more Earth Tech a day
+Earth's scientists make 3 more Earth Tech a day
+
+### `cortex_effects:rhetoric-x.text` 8bd042bd
+
+Fringe gain +10%
+
+### `cortex_effects:vigilance-footing.text` 53eab534
+
+Projects can take twice as much of every resource a day
 
 ### `cortex_effects:vigilance-nationalist.text` e9a8df68
 
@@ -2750,9 +2810,13 @@ Enemy intel grows 10% slower
 
 Fund Nationalists also raises the alert level by 0.02
 
-### `cortex_effects:vigilance-x.text` afa24ccd
+### `cortex_effects:vigilance-exchange.text` d6ba7d2a
 
-Aerospace gain +10%, and Earth's scientists make 3 more Earth Tech a day
+Earth's scientists make 3 more Earth Tech a day
+
+### `cortex_effects:vigilance-x.text` 46096010
+
+Aerospace gain +10%
 
 ### `cortex_effects:bridge-serenity-logistics.text` 8029b7d8
 

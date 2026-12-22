@@ -11,8 +11,8 @@
 # each run's start; the economy reads it.
 # Hypervisor: reloaded into Program A at every run's start; chains the earner (B), shipper
 # (C), calmer (D) and economy (A). Cortex: endless_run's (Serenity right after the processors
-# and the run-start goods: boredom cap, Humanist gain, Dream relief, Dream energy).
-@cortex logic-root, logistics-head, serenity-cap, serenity-humanist, serenity-sleep#0, logistics-steady, rhetoric-income, serenity-dream, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-science
+# and the run-start goods: boredom cap, Dream energy, Dream relief).
+@cortex logic-root, logistics-head, serenity-cap, serenity-dream, serenity-sleep#0, logistics-steady, rhetoric-income, serenity-calm#0, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-science, serenity-humanist
 # 0: a research run (science stays science, for Pure Research); 1: an Earth Tech run (late
 # science goes to Earth, for Hands Off the Lab). Variables restart from this value at every
 # run start, so only the Earth Tech runs need to set it.

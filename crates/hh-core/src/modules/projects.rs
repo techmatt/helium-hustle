@@ -224,7 +224,7 @@ pub fn costs(r: &Rules, g: &GameState, p: &Project) -> Amounts {
 
 /// The most of a resource the project may take a day: the funding cap
 /// (`credits_per_day` for credits, `energy_per_day` for energy (300), `other_per_day`
-/// for every other resource), and on a row with `min_days` at most its cost over those
+/// for every other resource, × `project_rate_mult`: War Footing), and on a row with `min_days` at most its cost over those
 /// days, rounded up a step when inexact, so funding at the most takes no fewer than
 /// `min_days`.
 pub fn max_rate(r: &Rules, g: &GameState, p: &Project, resource: &str) -> Fx {
@@ -232,7 +232,7 @@ pub fn max_rate(r: &Rules, g: &GameState, p: &Project, resource: &str) -> Fx {
         CREDITS => r.p.projects.credits_per_day,
         ENERGY => r.p.projects.energy_per_day,
         _ => r.p.projects.other_per_day,
-    };
+    } * crate::modifiers::modifier(r, g, "project_rate_mult");
     let Some(min_days) = p.min_days else { return cap };
     let cost = cost(r, g, p, resource);
     let days = i64::from(min_days);

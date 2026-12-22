@@ -331,14 +331,15 @@ pub const MEDIUM_GAP: u32 = 15;
 /// so its place under medium also rests on these (experiments/results/433_sim_player_overhaul).
 pub const CASUAL_GAP: u32 = 45;
 /// What medium does not know to do (433): the ship rules past the simple one (the best open
-/// class; no band, roster, late-run or reach rules: the generalist's `simple_ships`).
-pub const MEDIUM_KNOBS: &str = "simple_ships=1";
+/// class; no band, roster, late-run or reach rules: the generalist's `simple_ships`), and
+/// skilled's talent order (449: a plain one, `simple_talents`).
+pub const MEDIUM_KNOBS: &str = "simple_ships=1,simple_talents=1";
 /// What casual does not know to do (433): medium's, and plain-line programs only (`plain`),
 /// no speculator counters (no Arbitrage Engines, no Promote, neither Trade Promotion nor
 /// Speculator Analysis: `engines=0,promote=0`; Market Awareness, which reveals demand and
 /// also opens the Engine, every tier buys) and ATLAS's rate left as the engine starts it
 /// (`appease=-1`).
-pub const CASUAL_KNOBS: &str = "simple_ships=1,plain=1,engines=0,promote=0,appease=-1";
+pub const CASUAL_KNOBS: &str = "simple_ships=1,simple_talents=1,plain=1,engines=0,promote=0,appease=-1";
 
 /// The medium tier (200, 221; by knowledge since 433): [`skilled`] less [`MEDIUM_KNOBS`], at
 /// skilled's looks.

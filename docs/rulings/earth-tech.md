@@ -13,10 +13,9 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
   open from Act 2's start in every timeline, no limit: the first 25,000 credits and 1,000
   science, every cost ×1.25 a completion; each, for the rest of the timeline and through
   retirements, +2 a day to Earth's own research and +1% Focus, absolute (20% becomes 21%),
-  the whole capped at 100%; both views name the institutes as a source. **Every branch
-  capstone** of the Cortex keeps its own effect and adds +3 a day to Earth's own research,
-  Logistics' too (amendment #16695, replacing a general +10%: he likes a branch bound to its
-  track). **Rationalist's Earth Tech bonus**, and the Theorem like it, multiplies the points
+  the whole capped at 100%; both views name the institutes as a source. **The Cortex** adds
+  +3 a day to Earth's own research once in every branch, Logistics too: since 449 its
+  Knowledge Exchange talent, no longer the capstone ([cortex.md](cortex.md), *The connections*). **Rationalist's Earth Tech bonus**, and the Theorem like it, multiplies the points
   Focus redirects as well as what the player sends, never the part of Earth's research left
   where it was. The swarm is weaker meanwhile ([battle.md](battle.md), *Wave strength*).
   *(defaults, 448)* The gap holds the multiplier with the share; the grant's card shows how

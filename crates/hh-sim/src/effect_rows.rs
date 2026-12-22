@@ -12,8 +12,8 @@
 use std::collections::BTreeMap;
 
 use hh_core::content::{
-    content, Building, BuildingEffect, CommandEffect, FactorOn, Project, ProjectReward, Research, ResearchEffect,
-    TalentEffect, TechEffect, Unlock, WaveReward, AXES,
+    content, Building, BuildingEffect, CommandEffect, FactorOn, Project, ProjectReward, RateOn, Research,
+    ResearchEffect, TalentEffect, TechEffect, Unlock, WaveReward, AXES,
 };
 use hh_core::content::{AchievementReward, MODIFIER_KEYS};
 use hh_core::fx::Fx;
@@ -140,7 +140,8 @@ struct Base {
     unit: &'static str,
 }
 
-/// The content numbers `key` multiplies (or, for a talent sum on a command, adds to), and
+/// The content numbers `key` multiplies (or, for a talent sum on a command or a building's
+/// rate, adds to or takes off), and
 /// each row that reads it.
 fn bases(key: &str) -> (Vec<Base>, Vec<String>) {
     let c = content();
@@ -156,6 +157,18 @@ fn bases(key: &str) -> (Vec<Base>, Vec<String>) {
             if b.produces.is_empty() {
                 v.push(Base { what: format!("{} output", b.name), value: Fx::ZERO, unit: "yield" });
             }
+        }
+        for t in b.talent_rates.iter().filter(|t| t.key == key) {
+            readers.push(format!("buildings:{}.talent_rates", b.id));
+            let of = |m: &BTreeMap<String, Fx>| m.get(&t.resource).copied().unwrap_or(Fx::ZERO);
+            v.push(match t.on {
+                RateOn::Output => {
+                    Base { what: format!("{} {}", b.name, res(&t.resource)), value: of(&b.produces), unit: "yield" }
+                }
+                RateOn::Upkeep => {
+                    Base { what: format!("{} {} upkeep", b.name, res(&t.resource)), value: of(&b.upkeep), unit: "cost" }
+                }
+            });
         }
         if has(&b.cost_modifiers) {
             readers.push(format!("buildings:{}.cost_modifiers", b.id));
@@ -611,13 +624,20 @@ fn dump(r: &Rules, config: &Value) -> Dump {
             let rs = if MODIFIER_KEYS.contains(&term.key.as_str()) {
                 vec![modifier_row(&term.key, Fx::ONE + term.per_rank)]
             } else {
-                // A talent sum: on the command output it adds to when a factor row names it.
+                // A talent sum: on the command output or building rate it moves when a row
+                // names it.
                 let (bs, _) = bases(&term.key);
+                // A cut lowers its base.
+                let cut = bs.first().is_some_and(|b| b.unit == "cost");
                 let r = match bs.first() {
+                    Some(b) if b.unit == "cost" => {
+                        row(b.what.clone(), "add").span(b.value, (b.value - term.per_rank).max(Fx::ZERO)).unit("cost")
+                    }
                     Some(b) => row(b.what.clone(), "add").span(b.value, b.value + term.per_rank).unit("yield"),
                     None => row(named(&gs), "add"),
                 };
-                vec![Row { key: Some(term.key.clone()), ..r.value(term.per_rank) }]
+                let by = if cut { Fx::ZERO - term.per_rank } else { term.per_rank };
+                vec![Row { key: Some(term.key.clone()), ..r.value(by) }]
             };
             rows.extend(with_shown(rs, lines(&gs)));
         }

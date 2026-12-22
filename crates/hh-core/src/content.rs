@@ -106,11 +106,15 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "raw_gathering_mult",
     "energy_output_mult",
     "refined_output_mult",
+    // 449: Steady supply's three goods (Titanium, Circuit Boards, Propellant).
+    "processed_output_mult",
     "titanium_output_mult",
     "epiphany_output_mult",
     "pad_capacity_mult",
     "project_titanium_mult",
     "project_science_mult",
+    // 449: War Footing, the most a project takes a day (`projects::max_rate`).
+    "project_rate_mult",
     "research_cost_mult",
     "research_repeat_cost_mult",
     "ideology_gap_decay_mult",
@@ -259,10 +263,32 @@ pub struct Building {
     pub effects: Vec<BuildingEffect>,
     /// Modifier keys multiplying its production.
     pub output_modifiers: Vec<String>,
+    /// (449) Talent sums on one copy's own rates (`economy::base_changes`). Absent: none.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub talent_rates: Vec<TalentRate>,
     /// Modifier keys multiplying its price, never its land (266: Lean grid's). Absent: none.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cost_modifiers: Vec<String>,
     pub description: String,
+}
+
+/// (449) A talent key's sum (`cortex::bonus`) on one resource of a building's rates, a copy a
+/// day, before every factor: added to what it makes (which it needn't make without the
+/// talent: a Battery's Energy), or taken off its upkeep, never below 0 (the Fabricator's).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TalentRate {
+    pub on: RateOn,
+    pub resource: String,
+    pub key: String,
+}
+
+/// (449) What a [`TalentRate`] acts on.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RateOn {
+    Output,
+    Upkeep,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

@@ -13,7 +13,12 @@ strand and what a Theorem costs all come from the engine.
 - **The bar:** Insight and its yield, talent points free of those earned, the lines for a
   loaded setup ("Plan: N to take"), an open draft and what the next retirement changes, the
   meter to the next point, then the **Planner mode** checkbox and **Respec**.
-- **The tree:** five sectors around the core, every talent always drawn. Nothing is hidden for
+- **The tree** (449): five sectors around the core, each laid out tier by tier outward: two
+  entrances, tiers 2 to 4, Knowledge Exchange (one open book in all five), the capstone at the
+  rim. A bridge sits between its two sectors, dashed to the talent at each end. Every line is
+  a prerequisite, none crosses another or runs under a talent it doesn't join
+  (`scripts/unit.mjs` checks both against content); one, in Vigilance, is routed round
+  outside the capstone (`ORBITS`), as straight lines can't avoid a crossing there. Every talent is always drawn. Nothing is hidden for
   not being reached yet: a talent out of reach is dim (locked), and its hover outlines the
   prerequisites it needs. Left-click adds a rank, right-click takes one back. The core shows
   the free points and, above them, a diamond a branch and the count of free Axioms.

@@ -83,7 +83,7 @@ fn introspect_yields_insight_scaled_by_talents_not_its_cost() {
     assert_eq!(costs["energy"], f("2"), "the yield, not the cost");
     add(&r, &mut g, "serenity-cap", None).unwrap();
     add(&r, &mut g, "serenity-humanist", None).unwrap();
-    // Serenity's Introspect talent sits past the loop; its key is checked through flows.
+    // Serenity's Introspect talent, checked through flows.
     g.career.cortex.ranks.insert("serenity-introspect".into(), 1);
     let (costs, _) = crate::modules::programs::flows(&r, &g, c);
     assert_eq!(costs["energy"], f("1.5"), "Introspect costs 25% less Energy");
@@ -101,10 +101,11 @@ fn prerequisites_parts_removal_and_theorems() {
         r.apply(&mut g, &Action::CortexRemove { node: "logic-root".into() }).is_err(),
         "Rationalist gain depends on it"
     );
-    for n in ["logic-science", "logic-simulate", "logic-x"] {
+    add(&r, &mut g, "logic-introspect", Some(0)).unwrap();
+    for n in ["logic-simulate", "logic-exchange", "logic-x"] {
         add(&r, &mut g, n, None).unwrap();
     }
-    // Serenity's loop, through a split socket.
+    // Serenity, a split socket among them.
     for n in ["serenity-cap", "serenity-humanist", "serenity-dream"] {
         add(&r, &mut g, n, None).unwrap();
     }
@@ -115,11 +116,10 @@ fn prerequisites_parts_removal_and_theorems() {
     let plan = cortex::target(&g);
     assert_eq!((cortex::spent(plan), plan.picks["serenity-calm"]), (spent, 0), "switching is free");
     assert_eq!(g.career.cortex.picks["serenity-calm"], 1, "the switch waits for the retirement (224)");
-    for n in ["serenity-retire", "serenity-attention", "serenity-introspect"] {
+    assert!(add(&r, &mut g, "serenity-retire", None).is_err(), "neither tier 3 talent is held");
+    for n in ["serenity-attention", "serenity-introspect", "serenity-retire", "serenity-exchange", "serenity-x"] {
         add(&r, &mut g, n, None).unwrap();
     }
-    assert!(add(&r, &mut g, "bridge-serenity-logistics", None).is_err(), "a bridge needs both neighbors");
-    add(&r, &mut g, "serenity-x", None).unwrap();
     assert_eq!(cortex::axioms_earned(&g, &g.career.cortex), 2);
     r.apply(&mut g, &Action::CortexLearn { theorem: "theorem-serenity-logic".into() }).unwrap();
     assert!(
@@ -286,10 +286,10 @@ fn removals_wait_for_the_retirement_and_a_queued_build_applies_there() {
     let mut g = open(&r);
     set(&mut g, cortex::INSIGHT, "10");
     add(&r, &mut g, "logistics-steady", None).unwrap();
-    let calm = crate::modifiers::modifier(&r, &g, "gathering_mult");
-    assert_eq!(calm, f("1.05"), "works at once");
+    let calm = crate::modifiers::modifier(&r, &g, "processed_output_mult");
+    assert_eq!(calm, f("1.1"), "works at once");
     r.apply(&mut g, &Action::CortexRemove { node: "logistics-steady".into() }).unwrap();
-    assert_eq!(crate::modifiers::modifier(&r, &g, "gathering_mult"), calm, "a removal still works");
+    assert_eq!(crate::modifiers::modifier(&r, &g, "processed_output_mult"), calm, "a removal still works");
     let v = r.view(&g).cortex.unwrap();
     assert_eq!((v.free, v.free_now, v.pending), (1, 0, true), "its point returns only at the retirement");
     let n = v.nodes.iter().find(|n| n.id == "logistics-steady").unwrap();
@@ -307,7 +307,7 @@ fn removals_wait_for_the_retirement_and_a_queued_build_applies_there() {
         ["logic-root"],
         "the queued build applies at the retirement"
     );
-    assert_eq!(crate::modifiers::modifier(&r, &g, "gathering_mult"), f("1"));
+    assert_eq!(crate::modifiers::modifier(&r, &g, "processed_output_mult"), f("1"));
 }
 
 /// A queued addition starts the first day a point is free for it, not only at the
@@ -355,14 +355,14 @@ fn start_of_run_talents_pay_once_a_run_and_a_readd_cancels_a_removal() {
     let credits = g.amount("credits");
     let earned = g.run.stats.credits_earned;
     add(&r, &mut g, "logistics-head", None).unwrap();
-    assert_eq!(g.amount("credits") - credits, f("100"), "Head start pays at once");
+    assert_eq!(g.amount("credits") - credits, f("500"), "Head start pays at once");
     // Granted as starting credits are (234): no credits earned, no production counted.
     assert_eq!(g.run.stats.credits_earned, earned, "the grant is not credits earned");
     assert!(!g.run.stats.produced.contains_key("regolith"), "nor production");
     r.apply(&mut g, &Action::CortexRemove { node: "logistics-head".into() }).unwrap();
     add(&r, &mut g, "logistics-head", None).unwrap();
     assert_eq!(g.career.cortex_plan, None, "the re-add cancels the removal");
-    assert_eq!(g.amount("credits") - credits, f("100"), "no new payout");
+    assert_eq!(g.amount("credits") - credits, f("500"), "no new payout");
     retire(&r, &mut g);
     assert_eq!(g.run.cortex_paid.get("logistics-head"), Some(&1), "paid at the new run's start");
     let v = r.view(&g).cortex.unwrap();
@@ -544,7 +544,7 @@ fn a_paused_draft_grants_nothing_until_resume_which_pays_once() {
     // Resume: the draft commits before the day plays, and Head start pays once.
     let mut c = g.clone();
     cortex::commit_draft(&r, &mut c);
-    assert_eq!(c.amount("credits") - credits, f("100"), "pays once at Resume");
+    assert_eq!(c.amount("credits") - credits, f("500"), "pays once at Resume");
     assert_eq!(c.run.cortex_paid.get("logistics-head"), Some(&1));
     r.advance(&mut g, 1);
     assert_eq!(g.career.cortex_draft, None);
@@ -555,7 +555,7 @@ fn a_paused_draft_grants_nothing_until_resume_which_pays_once() {
     set(&mut u, cortex::INSIGHT, "10");
     let before = u.amount("credits");
     add(&r, &mut u, "logistics-head", None).unwrap();
-    assert_eq!(u.amount("credits") - before, f("100"));
+    assert_eq!(u.amount("credits") - before, f("500"));
 }
 
 /// Matt (Dec 19; 408): Save writes the plan as shown, an uncommitted draft applied (and a
@@ -651,7 +651,7 @@ fn plan_add(plan: &CortexSetup, node: &str, part: Option<u32>) -> Result<CortexS
     plan_step(plan, cortex::PlanEdit::Add { node: node.into(), part })
 }
 
-/// The done-when's twelve: Logic whole, then three of Logistics.
+/// The done-when's twelve: Logic whole, then two of Logistics.
 const TWELVE: [(&str, Option<u32>); 12] = [
     ("logic-root", None),
     ("logic-rational", None),
@@ -661,10 +661,20 @@ const TWELVE: [(&str, Option<u32>); 12] = [
     ("logic-contrib", None),
     ("logic-memory", None),
     ("logic-simulate", None),
+    ("logic-exchange", None),
     ("logic-x", None),
     ("logistics-head", None),
     ("logistics-gather", None),
-    ("logistics-pads", None),
+];
+
+/// Serenity's capstone by one of its six-point routes, a split socket on it.
+const SERENITY: [(&str, Option<u32>); 6] = [
+    ("serenity-dream", None),
+    ("serenity-sleep", Some(0)),
+    ("serenity-introspect", None),
+    ("serenity-retire", None),
+    ("serenity-exchange", None),
+    ("serenity-x", None),
 ];
 
 fn twelve() -> CortexSetup {
@@ -708,7 +718,7 @@ fn a_plan_of_any_size_saves_and_loads_in_its_order() {
 }
 
 /// A plan follows the tree's rules with only the point limit lifted: prerequisites, a
-/// socket's one part, a bridge's two feeds, what a removal would strand, a Theorem's Axioms
+/// socket's one part, a bridge from either end, what a removal would strand, a Theorem's Axioms
 /// (the plan's own).
 #[test]
 fn a_plan_is_always_a_legal_tree() {
@@ -722,27 +732,22 @@ fn a_plan_is_always_a_legal_tree() {
     let q = plan_add(&p, "logic-introspect", Some(0)).unwrap();
     assert_eq!(q.order[3], "logic-introspect#0");
     assert_eq!((q.order.len(), q.picks.get("logic-introspect")), (12, Some(&0)));
-    // A bridge needs both its feeds.
-    assert!(plan_add(&p, "bridge-logistics-logic", None).is_err(), "logistics-titanium isn't planned");
-    let b = ["logistics-power", "logistics-titanium"]
-        .iter()
-        .fold(p.clone(), |p, n| plan_add(&p, n, (*n == "logistics-power").then_some(0)).unwrap());
-    let b = plan_add(&b, "bridge-logistics-logic", None).unwrap();
-    assert_eq!(b.order.len(), 15);
+    // A bridge opens from either end, and opens the talent at the other (449).
+    assert!(plan_add(&p, "bridge-serenity-logistics", None).is_err(), "neither end is planned");
+    let b = plan_add(&p, "bridge-logistics-logic", None).unwrap();
+    let b = plan_add(&b, "logistics-power", Some(0)).unwrap();
+    assert_eq!(b.order.len(), 14);
     // A removal that would strand a talent is refused, as on the real tree.
     assert!(plan_step(&p, cortex::PlanEdit::Remove { node: "logic-root".into() }).is_err());
     assert!(plan_step(&p, cortex::PlanEdit::Remove { node: "logic-memory".into() }).is_ok());
     // A Theorem takes one Axiom of each of its branches, from the plan's own capstones.
     let learn = |p: &CortexSetup, t: &str| plan_step(p, cortex::PlanEdit::Learn { theorem: t.into() });
     assert!(learn(&p, "theorem-serenity-logic").is_err(), "no Serenity Axiom in the plan");
-    let s = ["serenity-cap", "serenity-humanist", "serenity-sleep", "serenity-attention", "serenity-retire"]
-        .iter()
-        .fold(p.clone(), |p, n| plan_add(&p, n, (*n == "serenity-sleep").then_some(0)).unwrap());
-    let s = ["serenity-introspect", "serenity-x"].iter().fold(s, |p, n| plan_add(&p, n, None).unwrap());
+    let s = SERENITY.iter().fold(p.clone(), |p, (n, part)| plan_add(&p, n, *part).unwrap());
     let t = learn(&s, "theorem-serenity-logic").unwrap();
     let v = crate::view::cortex_planned(&t, None).unwrap().view;
     let th = v.theorems.iter().find(|x| x.id == "theorem-serenity-logic").unwrap();
-    assert_eq!((th.learned, th.number, v.talents, v.points, v.axioms_free), (true, Some(20), 20, 19, 0));
+    assert_eq!((th.learned, th.number, v.talents, v.points, v.axioms_free), (true, Some(19), 19, 18, 0));
     assert!(plan_step(&t, cortex::PlanEdit::Remove { node: "logic-x".into() }).is_err(), "its Axiom pays for it");
     let u = plan_step(&t, cortex::PlanEdit::Unlearn { theorem: "theorem-serenity-logic".into() }).unwrap();
     assert_eq!(u, s, "unlearned, the plan is as before");
@@ -756,30 +761,17 @@ fn a_plan_is_always_a_legal_tree() {
 fn a_loaded_plans_theorem_does_not_wait_for_points() {
     let r = rules();
     let mut g = open(&r);
-    let nodes: Vec<(&str, Option<u32>)> = TWELVE[..9]
-        .iter()
-        .copied()
-        .chain([
-            ("serenity-cap", None),
-            ("serenity-humanist", None),
-            ("serenity-sleep", Some(0)),
-            ("serenity-attention", None),
-            ("serenity-retire", None),
-            ("serenity-introspect", None),
-            ("serenity-x", None),
-        ])
-        .chain(TWELVE[9..].iter().copied())
-        .collect();
+    let nodes: Vec<(&str, Option<u32>)> = TWELVE[..10].iter().chain(&SERENITY).chain(&TWELVE[10..]).copied().collect();
     let plan = nodes.iter().fold(CortexSetup::default(), |p, (n, part)| plan_add(&p, n, *part).unwrap());
     let plan = plan_step(&plan, cortex::PlanEdit::Learn { theorem: "theorem-serenity-logic".into() }).unwrap();
-    assert_eq!(plan.order.len(), 20);
+    assert_eq!(plan.order.len(), 19);
     r.apply(&mut g, &Action::SaveTalents { slot: None, name: "t".into(), plan: Some(plan.clone()) }).unwrap();
     set(&mut g, cortex::INSIGHT, "560");
     assert_eq!(r.view(&g).cortex.unwrap().points, 16);
     r.apply(&mut g, &Action::LoadTalents { setup: 0 }).unwrap();
     let mut want = plan.order[..16].to_vec();
     want.push("theorem-serenity-logic".into());
-    assert_eq!(g.career.cortex.order, want, "nodes 1 to 16, then Theorem 20; 17 to 19 wait for points");
+    assert_eq!(g.career.cortex.order, want, "nodes 1 to 16, then Theorem 19; 17 and 18 wait for points");
 }
 
 /// Removing a talent renumbers the rest, and the order stays one a load can fill as

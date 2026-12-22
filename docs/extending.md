@@ -42,7 +42,8 @@ attributes in `helpText.ts` (`resHelp`, `<Term>`, and
 (`Effects`, `effects()`, a reader for the rule), the rule's own module, and
 `docs/rules/earth_tech_rows.md` (271's `when`, `command_output_add`, `science_per_scout`).
 Content ids are one namespace across buildings, projects, research and Earth Tech: a row
-opening a same-named building takes a `_tech` suffix (271). **A new building effect kind** touches `content.rs`
+opening a same-named building takes a `_tech` suffix (271). **A Cortex talent that changes one building's own rate** is a `talent_rates` row on the
+building (449); a new key also goes in `cortex::TALENT_KEYS`, `view/effects.rs` (`TALENT_KEYS`) and modifiers.md, *Talent keys*. **A new building effect kind** touches `content.rs`
 (`BuildingEffect`), `content/check.rs`, and every reader of `store`/`grant`: `economy::stored`,
 `boredom::cap`, `view/stock.rs` (`lines`, the card's `stores`), `view/ideology_effects.rs`; or
 resolve it into existing kinds at load, as `store_as` does (`Content::resolve_stores`). To hold

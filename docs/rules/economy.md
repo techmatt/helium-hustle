@@ -55,16 +55,17 @@ and grows with (307). `land_bought` counts this run's purchases.
 
 **Daily resolution**, over building types in content order, each type's active copies
 together, in two stages around the programs ([the day](day.md)): first the
-types that take no upkeep (`produce_free`: Solar Panels), then programs run and pay, then
+types that take no upkeep (`produce_free`: Solar Panels, and Batteries once a talent makes
+them produce), then programs run and pay, then
 the types that take upkeep (`resolve`) on what is left. So programs are paid before any
 building's upkeep, from the stock and the upkeep-free production; energy an upkeep
 building makes (Fuel Cell) reaches programs the next day, through the stock. Each stage:
 
 1. Each type's production is `produces × active × output factor` (`produces` plus any live
-   research `building_output_add` naming it, then × any `building_scale`, [research.md](research.md)), where the output factor is
+   research `building_output_add` naming it and the talents' `talent_rates`, [buildings.md](buildings.md), *Rates a talent changes*; then × any `building_scale`, [research.md](research.md)), where the output factor is
    the overclock factor for its `category` (commands.md) times each of its
    `output_modifiers` and of its resource's. Its upkeep is `upkeep × active × building_upkeep_mult`
-   (`upkeep` × any `building_scale` naming it).
+   (`upkeep` less the talents' cut, never below 0, × any `building_scale` naming it).
 2. A type whose every product is at or over its cap is marked `output_capped` for the day; it
    still pays and produces.
 3. **Full passes:** each pending type whose every upkeep resource has at least

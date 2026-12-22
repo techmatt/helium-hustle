@@ -37,9 +37,10 @@ pub enum Case {
     Rule { rule: Rule, why: &'static str },
     /// Once `command` is open, the main program runs it on `share` percent of its steps.
     Introspect { command: &'static str, share: i64, why: &'static str },
-    /// Spend free talent points along `path`, in order: the first node not at full rank
-    /// gets the next point (a split socket its first part).
-    Cortex { path: &'static [&'static str], why: &'static str },
+    /// Spend free talent points along `path`, in order: the first node it can take gets the
+    /// next point (`node#k`: a split's part k); past it, the tree's own order, bridges last.
+    /// `simple`: the order of the tiers that know less (the `simple_talents` knob), else skilled's.
+    Cortex { simple: bool, path: &'static [&'static str], why: &'static str },
     /// Earth Tech's "Pick one" `upgrade`: take `part` (272; else the first part).
     Pick { upgrade: &'static str, part: &'static str, why: &'static str },
     /// Earth Tech: tick the track of row `upgrade` until it is reached, rows in table order,
@@ -72,7 +73,8 @@ pub const CASES: &[Case] = &[
     Case::Research { id: "liquid_cooling", why: "opens Run Simulations, the table's earner" },
     Case::Rule { rule: Rule::NoExportForRankOrProject, why: "Act 1's rank and Telescope runs sell compute and never ship: a pad, its goods' makers, fuel and land cost more than they pay back in one run (310: Act 2 ships under every aim, its command credits fading with the run's)" },
     Case::Introspect { command: "introspect", share: 33, why: "Insight is kept across retirements and earns talent points: about a third of the earning steps (4 beside the earner's 10), the rest still earn. 326's read (seeds 4819-4842, 8 timelines): a third against a quarter brought the first mothership fall a timeline sooner and Deep Thought in 21 careers of 24 (was 1)" },
-    Case::Cortex { path: &["logic-root", "logistics-head", "serenity-cap", "rhetoric-income", "rhetoric-prices", "rhetoric-ranks#1", "rhetoric-x", "rhetoric-decay", "rhetoric-cloud", "rhetoric-fund", "rhetoric-promote", "logic-rational", "logic-introspect#0", "logic-science", "logic-simulate", "logic-x", "logic-research", "logic-contrib", "logic-memory", "logistics-steady", "logistics-gather", "logistics-power#0", "logistics-stock#1", "logistics-overclock", "logistics-buy", "logistics-x", "logistics-pads", "logistics-titanium", "serenity-humanist", "serenity-dream", "serenity-calm#0", "serenity-retire", "serenity-introspect", "serenity-x", "serenity-sleep#0", "serenity-attention", "vigilance-nationalist", "vigilance-attention", "vigilance-profile", "vigilance-intel", "vigilance-x", "vigilance-titanium", "vigilance-concern", "vigilance-fund", "bridge-serenity-logistics", "bridge-logistics-logic", "bridge-logic-rhetoric", "bridge-rhetoric-vigilance", "bridge-vigilance-serenity"], why: "first the three single points 296's one-talent read rated highest (logic-root's processors and science, logistics-head's goods at each run start, serenity-cap's boredom cap); then Rhetoric (its credits a day and sale prices), Logic, Logistics, Serenity and Vigilance, each whole sector in turn (a split's part after `#`), the bridges last; a Grand Theorem whenever its Axioms are free. 266's search of five sector orders (3 seeds, 3 timelines): Rhetoric first made about twice the Earth Tech in timeline 3, fleet strength level" },
+    Case::Cortex { simple: false, path: &["logic-root", "vigilance-footing", "logistics-head", "serenity-cap", "rhetoric-income", "rhetoric-prices", "rhetoric-fund", "rhetoric-ranks#1", "rhetoric-exchange", "rhetoric-x"], why: "skilled's (449): processors, then War Footing, as a warship's price waits on what a project takes a day; the run-start goods and the boredom cap, then the credits line through Rhetoric to its capstone. About ten points a timeline are ever spent. 449's read (seeds 6657-6680, 4 timelines, 24 careers): against the simple order the same fleet at the arrival and 18 timelines won, not 5; orders through Vigilance, Logistics or Logic, which took the boredom cap or sale prices late, held 26-41% less fleet" },
+    Case::Cortex { simple: true, path: &["logic-root", "logistics-head", "serenity-cap", "rhetoric-income", "rhetoric-prices", "rhetoric-fund", "rhetoric-ranks#1", "rhetoric-exchange", "rhetoric-x", "rhetoric-cloud"], why: "medium's and casual's (449, `simple_talents`): what a player sees at once: processors, starting goods, a longer run, then credits, one branch to its end; without War Footing, whose worth shows only once ships are being paid for" },
     Case::Pick { upgrade: "electrochemistry", part: "electrochemistry_credits", why: "credits +5% at once, where the Fuel Cell Array eats propellant the generalist keeps for launches (its Skip row)" },
     Case::Pick { upgrade: "meditation_garden_tech", part: "meditation_garden_build", why: "the Garden adds to every Dream's relief, the generalist's Act 2 boredom tool, where Fund −10% saves little on a rank's few Funds" },
     Case::Pick { upgrade: "fringe_first", part: "fringe_dividends", why: "credits +10% at once, where the Fringe Institute is a global project the generalist never funds" },
@@ -166,12 +168,12 @@ pub fn introspect() -> Option<(&'static str, i64)> {
     })
 }
 
-/// The order free talent points go in.
-pub fn cortex_path() -> &'static [&'static str] {
+/// The order free talent points are spent in: skilled's, or the `simple` one.
+pub fn cortex_path(simple: bool) -> &'static [&'static str] {
     CASES
         .iter()
         .find_map(|c| match c {
-            Case::Cortex { path, .. } => Some(*path),
+            Case::Cortex { simple: s, path, .. } if *s == simple => Some(*path),
             _ => None,
         })
         .unwrap_or(&[])
@@ -240,7 +242,10 @@ pub fn table() -> String {
             Case::Introspect { command, share, why } => {
                 format!("run {command} for {share}% of the earning steps (rounded down): {why}")
             }
-            Case::Cortex { path, why } => format!("cortex points along {}: {why}", path.join(", ")),
+            Case::Cortex { simple, path, why } => {
+                let whose = if *simple { "simple " } else { "" };
+                format!("{whose}cortex points along {}: {why}", path.join(", "))
+            }
             Case::Pick { upgrade, part, why } => format!("pick {part} at {upgrade}: {why}"),
             Case::TrackFirst { upgrade, why } => format!("reach {upgrade} first: {why}"),
             Case::Build { building, upto, why } => format!("own {upto} {building}: {why}"),
@@ -249,8 +254,49 @@ pub fn table() -> String {
         .join("\n")
 }
 
+/// The first entry of a talent order a player following it would never take there (449): one
+/// no earlier entry opens, an unknown id, or a split without a part it has; none when every
+/// one opens in turn.
+#[cfg(test)]
+pub(crate) fn first_stuck<'a>(order: impl IntoIterator<Item = &'a str>) -> Option<&'a str> {
+    let tree = &hh_core::content::content().cortex;
+    let mut taken: Vec<&str> = Vec::new();
+    for e in order {
+        // A Theorem's id, which a set may also hold, waits on Axioms, not on a line.
+        if tree.theorem(e).is_some() {
+            continue;
+        }
+        let (id, part) = e.split_once('#').map_or((e, None), |(id, k)| (id, k.parse::<usize>().ok()));
+        let Some(n) = tree.node(id) else { return Some(e) };
+        let parts = n.parts.len();
+        if part.map_or(parts > 0 || e.contains('#'), |k| k >= parts) {
+            return Some(e);
+        }
+        if !n.req.is_empty() && !n.req.iter().any(|r| taken.contains(&r.as_str())) {
+            return Some(e);
+        }
+        taken.push(id);
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
+    /// Every talent order opens in turn: no player waits on a talent its earlier ones don't
+    /// reach (449).
+    #[test]
+    fn every_talent_order_opens_in_turn() {
+        for case in super::CASES {
+            if let super::Case::Cortex { path, .. } = case {
+                assert_eq!(super::first_stuck(path.iter().copied()), None, "{path:?}");
+            }
+        }
+        assert_eq!(super::first_stuck(["logic-root", "logic-x"]), Some("logic-x"));
+        assert_eq!(super::first_stuck(["logic-rot"]), Some("logic-rot"), "an unknown id");
+        assert_eq!(super::first_stuck(["serenity-cap", "serenity-calm"]), Some("serenity-calm"), "no part");
+        assert_eq!(super::first_stuck(["logic-root#0"]), Some("logic-root#0"), "not a split");
+    }
+
     /// Every id the table names is content's: a renamed row shows here, not as a silent
     /// no-op.
     #[test]

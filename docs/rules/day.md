@@ -18,7 +18,7 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
    the land owned; his Attention and ask set from it; once he has noticed, his effects fade
    and his countdown runs, an action landing when it runs out) (attention); then
    **demand** decays its forces and is set for the day (demand).
-5. **Upkeep-free buildings** (Solar Panels) produce (economy); then ATLAS's **Grid
+5. **Upkeep-free buildings** (Solar Panels; Batteries with Passive Thermal Regeneration) produce (economy); then ATLAS's **Grid
    disruption** drains its share of that energy, up to what is there (atlas).
 6. **Programs** run, paid first: each program with a processor running takes one line, run
    once per processor running (an `if`, `while` or `until done` checked once) (programs, with shipments,

@@ -143,14 +143,14 @@ impl Model {
                 ins: amounts(
                     &b.upkeep
                         .iter()
-                        .map(|(k, x)| (k.clone(), hh_core::modules::economy::base_upkeep(&adds, b, *x)))
+                        .map(|(k, x)| (k.clone(), hh_core::modules::economy::base_upkeep(&adds, b, k, *x)))
                         .collect(),
                     Fx::ONE,
                 ),
                 outs: amounts(
-                    &b.produces
-                        .iter()
-                        .map(|(k, x)| (k.clone(), hh_core::modules::economy::base_output(&adds, b, k, *x)))
+                    &adds
+                        .made(b)
+                        .map(|(k, x)| (k.to_string(), hh_core::modules::economy::base_output(&adds, b, k, x)))
                         .collect(),
                     factor,
                 ),

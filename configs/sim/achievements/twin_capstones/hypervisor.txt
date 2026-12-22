@@ -4,7 +4,7 @@
 # start, one processor on it (436). It loads its Cortex setup (logic-root's processors
 # first) and chains the earner (B), the shipper and steering (C) and the economy (A). No Focus
 # here: the steering in C ticks a track by calendar year.
-@cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, rhetoric-income, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
+@cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, rhetoric-income, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
 @include opening
 load ship into 3
 # The funnel setting outlasts a run: start each at 0, so its science buys research first.

@@ -115,6 +115,15 @@ impl Content {
             need(b.output_modifiers.iter().all(|k| modifier(k)), format!("{w}: unknown modifier"));
             need(b.cost_modifiers.iter().all(|k| modifier(k)), format!("{w}: unknown cost modifier"));
             need(b.cost_scaling >= Fx::ONE, format!("{w}: cost_scaling below 1"));
+            for t in &b.talent_rates {
+                let key = crate::modules::cortex::TALENT_KEYS.contains(&t.key.as_str());
+                need(key, format!("{w}: talent rate {:?} is no talent key", t.key));
+                let fits = match t.on {
+                    RateOn::Output => res(&t.resource) && !b.upkeep.contains_key(&t.resource),
+                    RateOn::Upkeep => b.upkeep.contains_key(&t.resource),
+                };
+                need(fits, format!("{w}: talent rate {:?} names a resource it can't act on", t.key));
+            }
             for e in &b.effects {
                 if let BuildingEffect::Grant { resource: r, .. } | BuildingEffect::Store { resource: r, .. } = e {
                     need(res(r), format!("{w} effect names unknown resource {r:?}"));
@@ -676,7 +685,7 @@ impl Content {
     }
 
     /// The Cortex: every node's sector and prerequisites are real, a split has parts and
-    /// only a split does, a bridge needs `all`; every
+    /// only a split does, a bridge joins two sectors and opens the talent at each end; every
     /// talent has exactly one effect row, with text and terms on known keys, and
     /// no row names nothing; every theorem names real sectors.
     fn check_cortex(&self, need: &mut impl FnMut(bool, String)) {
@@ -692,7 +701,13 @@ impl Content {
                 (n.kind == NodeKind::Split) == (n.parts.len() >= 2),
                 format!("{w}: a split, and only a split, has parts"),
             );
-            need(n.kind != NodeKind::Bridge || n.all, format!("{w}: a bridge needs all its feeds"));
+            if n.kind == NodeKind::Bridge {
+                let ends: Vec<_> = n.req.iter().filter_map(|r| cx.node(r)).collect();
+                need(
+                    ends.len() == 2 && ends[0].sector != ends[1].sector && ends.iter().all(|e| e.req.contains(&n.id)),
+                    format!("{w}: a bridge is opened from a talent in each of two sectors, and opens both"),
+                );
+            }
             match n.kind {
                 NodeKind::Split => talents.extend((0..n.parts.len()).map(|k| format!("{}#{k}", n.id))),
                 _ => talents.push(n.id.clone()),

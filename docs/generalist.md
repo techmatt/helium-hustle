@@ -107,7 +107,8 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   still it takes its most a day (`rush_day`), and a pad's fuel is always bought
   (`fuel_line`): [generalist-ships.md](generalist-ships.md). Excess funding stays on (the
   default): what its caps would cut funds open projects.
-- **Cortex:** points along the table's path; a Theorem when Axioms allow.
+- **Cortex:** points along the table's path (skilled's, or the simple one: `simple_talents`),
+  then whatever opens in the tree's order; a Theorem when Axioms allow.
 - **Retires** when nothing has moved (buildings, research, projects, scores, science, Earth
   Tech sent) for `stale_days`; labs and Fund move those most looks, so boredom ends most runs.
 

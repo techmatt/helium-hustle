@@ -1014,6 +1014,16 @@ mod tests {
             }
         }
         assert!(set.length() > 0);
+        opens_in_turn(&set);
+    }
+
+    /// (449) The set's saved talent setups each open in turn, so none waits on a talent it
+    /// doesn't reach.
+    fn opens_in_turn(set: &Set) {
+        for p in &set.programs {
+            let order = p.cortex.iter().flatten().map(String::as_str);
+            assert_eq!(crate::agents::generalist::cases::first_stuck(order), None, "{}", p.name);
+        }
     }
 
     /// (440) `@include NAME` puts `NAME.txt`'s lines, from the folder above the set's, in its place.
@@ -1045,6 +1055,7 @@ mod tests {
             if d.is_dir() {
                 let set = read_set(d.to_str().unwrap()).unwrap_or_else(|e| panic!("{}: {e}", d.display()));
                 assert!(set.length() > 0, "{}", d.display());
+                opens_in_turn(&set);
                 assert!(set.targets().next().is_some(), "{}: no @targets", d.display());
                 sets += 1;
             }

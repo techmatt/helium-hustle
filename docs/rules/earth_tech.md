@@ -29,7 +29,7 @@ day's last step (`timeline::tick`, before the calendar moves):
   even share of what is added to Earth's total (`earth_tech::research_added`): by completed
   projects (444, `earth_research_per_day`, times completions: Deep Space Telescope 4 a day,
   Artificial Cognition 3, Lunar Laser Uplink 2, each Science Institute Grant 2 (448); the
-  timeline's, as each project is) and by the Cortex's five branch capstones (448,
+  timeline's, as each project is) and by the Cortex's five Knowledge Exchanges (449,
   `earth_research_add`: 3 each). Every point a track gains
   (passive, Focus, Active, a grant, the gap) is × its Cortex gain key (`society_gain_mult`
   and its peers, `earth_tech::gain_mult`; [cortex.md](cortex.md), *Effects*) and ×
@@ -67,7 +67,7 @@ investment in the Earth Tech record, which raises Focus in later timelines. Pass
 gives each open passive track `passive_per_day × days` by a day, the gap's days included (×
 its gain key, 1 with no talent), so by the arrival `passive_per_day × days_per_year × Y`, `Y`
 the timeline's years (timeline 1's from the reveal, a later one's from 2100): about 29% of a
-track in timeline 1 and 36% in a later one, up to 47% with the three projects standing from its first day, more with institutes and capstones. Every track ends at its capstone (1,000,000, Fringe's too); points a track gets
+track in timeline 1 and 36% in a later one, up to 47% with the three projects standing from its first day, more with institutes and Knowledge Exchanges. Every track ends at its capstone (1,000,000, Fringe's too); points a track gets
 past its capstone stay on it and reach nothing.
 Shipyard output no longer reads the tracks ([production.md](production.md)). The second ship row of each track (Ranger, Dreadnought, Ark) lies
 in row 9, past half the track.

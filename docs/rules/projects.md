@@ -41,7 +41,8 @@ is refused), so one set of conditions serves quests and projects. Today's rows u
 far (`Fx::pow_int`, no float). A titanium or science cost is ÷ the Cortex's
 `project_titanium_mult` or `project_science_mult` ([cortex.md](cortex.md), *Effects*). **The funding cap:** a project takes at most
 `credits_per_day` credits a day, `energy_per_day` energy (300) and `other_per_day` of each
-other resource (params; raisable later by unlocks). A row with a deliberate `min_days` (none today) also caps each
+other resource (params), each × the Cortex's `project_rate_mult` (449: War Footing's ×2, on ships too; the
+view's sliders, Max and `fund ... max` read the same `projects::max_rate`). A row with a deliberate `min_days` (none today) also caps each
 rate at its current cost over those days, rounded up a step.
 So a run's stockpile can't be dumped into a project on its last day.
 

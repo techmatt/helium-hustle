@@ -7,9 +7,9 @@ use std::collections::BTreeMap;
 
 use super::{param, ModuleDef, ParamKind as K, VariantDef};
 use crate::config::ModuleConfig;
-use crate::content::{content, Amounts, Building, BuildingEffect, Requirement, ResearchEffect};
+use crate::content::{content, Amounts, Building, BuildingEffect, RateOn, Requirement, ResearchEffect};
 use crate::fx::Fx;
-use crate::modifiers::{modifier, Memo};
+use crate::modifiers::{modifier, Memo, Source};
 use crate::rules::Rules;
 use crate::state::{Flow, GameState, Holding, Short, Stall};
 
@@ -360,10 +360,11 @@ fn upkeep_factor_in(m: &mut Memo, resource: &str) -> Fx {
     }
 }
 
-/// One live research `building_output_add` (Panel Efficiency): each copy of `building`
-/// makes `value` more `resource`, before its output factor.
-pub struct OutputAdd {
-    pub research: &'static str,
+/// One live flat change to a copy's rate of `resource`, before every factor: more made
+/// (research's `building_output_add`, Panel Efficiency; a talent's `output` rate, 449), or
+/// less used (a talent's `upkeep` rate).
+pub struct RateChange {
+    pub source: Source,
     pub building: &'static str,
     pub resource: &'static str,
     pub value: Fx,
@@ -377,34 +378,68 @@ pub struct BaseScale {
     pub value: Fx,
 }
 
-/// What research done this run does to buildings' base rates: the `building_output_add`s and
-/// `building_scale`s, each in content order.
+/// What research done this run and the talents held do to buildings' base rates: more made,
+/// less used and `building_scale`s, research's then the talents', each in content order.
 #[derive(Default)]
 pub struct BaseChanges {
-    pub adds: Vec<OutputAdd>,
+    pub adds: Vec<RateChange>,
+    pub cuts: Vec<RateChange>,
     pub scales: Vec<BaseScale>,
 }
 
 impl BaseChanges {
+    /// What one copy of `b` makes: each resource with its `produces` amount, then each only
+    /// an add gives it (449: a Battery's Energy) with 0, for [`base_output`].
+    pub fn made<'a>(&'a self, b: &'static Building) -> impl Iterator<Item = (&'static str, Fx)> + 'a {
+        let own = b.produces.iter().map(|(res, &v)| (res.as_str(), v));
+        let added = self.adds.iter().enumerate().filter(move |(i, a)| {
+            let first = !self.adds[..*i].iter().any(|x| x.building == b.id && x.resource == a.resource);
+            a.building == b.id && !b.produces.contains_key(a.resource) && first
+        });
+        own.chain(added.map(|(_, a)| (a.resource, Fx::ZERO)))
+    }
+    /// The changes in `list` to `b`'s rate of `res`.
+    fn of<'a>(list: &'a [RateChange], b: &'a Building, res: &'a str) -> impl Iterator<Item = &'a RateChange> + 'a {
+        list.iter().filter(move |a| a.building == b.id && a.resource == res)
+    }
+    /// What adds to `b`'s output of `res`.
+    pub fn adds_to<'a>(&'a self, b: &'a Building, res: &'a str) -> impl Iterator<Item = &'a RateChange> + 'a {
+        Self::of(&self.adds, b, res)
+    }
+    /// What cuts `b`'s upkeep of `res`.
+    pub fn cuts_to<'a>(&'a self, b: &'a Building, res: &'a str) -> impl Iterator<Item = &'a RateChange> + 'a {
+        Self::of(&self.cuts, b, res)
+    }
     /// The scales naming `b`.
     pub fn scales_of<'a>(&'a self, b: &'a Building) -> impl Iterator<Item = &'a BaseScale> + 'a {
         self.scales.iter().filter(move |s| s.building == b.id)
     }
 }
 
-/// The research `building_output_add`s and `building_scale`s done this run, in content order.
+/// The live changes to buildings' base rates ([`BaseChanges`]).
 pub fn base_changes(g: &GameState) -> BaseChanges {
     let mut out = BaseChanges::default();
     let done = content().research.iter().filter(|item| g.run.research.contains(&item.id));
     for (item, e) in done.flat_map(|item| item.effects().iter().map(move |e| (item, e))) {
         match e {
             ResearchEffect::BuildingOutputAdd { building, resource, value } => {
-                out.adds.push(OutputAdd { research: &item.id, building, resource, value: *value })
+                out.adds.push(RateChange { source: Source::Research(&item.id), building, resource, value: *value })
             }
             ResearchEffect::BuildingScale { building, value } => {
                 out.scales.push(BaseScale { research: &item.id, building, value: *value })
             }
             _ => {}
+        }
+    }
+    if !g.career.cortex.is_empty() {
+        for (b, t) in content().buildings.iter().flat_map(|b| b.talent_rates.iter().map(move |t| (b, t))) {
+            let list = match t.on {
+                RateOn::Output => &mut out.adds,
+                RateOn::Upkeep => &mut out.cuts,
+            };
+            super::cortex::parts(g, &t.key, |talent, value| {
+                list.push(RateChange { source: Source::Cortex(talent), building: &b.id, resource: &t.resource, value })
+            });
         }
     }
     out
@@ -413,14 +448,15 @@ pub fn base_changes(g: &GameState) -> BaseChanges {
 /// One copy of `b`'s `res` production before its output factor: its `produces` amount
 /// `base` plus each of the adds naming it, times each of the scales naming `b`.
 pub fn base_output(ch: &BaseChanges, b: &Building, res: &str, base: Fx) -> Fx {
-    let added = ch.adds.iter().filter(|a| a.building == b.id && a.resource == res).fold(base, |x, a| x + a.value);
+    let added = ch.adds_to(b, res).fold(base, |x, a| x + a.value);
     ch.scales_of(b).fold(added, |x, s| x * s.value)
 }
 
-/// One copy of `b`'s upkeep of a resource before its upkeep factor: its `upkeep` amount `base`
-/// times each of the scales naming `b`.
-pub fn base_upkeep(ch: &BaseChanges, b: &Building, base: Fx) -> Fx {
-    ch.scales_of(b).fold(base, |x, s| x * s.value)
+/// One copy of `b`'s `res` upkeep before its upkeep factor: its `upkeep` amount `base` less
+/// each of the cuts naming it, not below 0, times each of the scales naming `b`.
+pub fn base_upkeep(ch: &BaseChanges, b: &Building, res: &str, base: Fx) -> Fx {
+    let left = ch.cuts_to(b, res).fold(base, |x, c| x - c.value).max(Fx::ZERO);
+    ch.scales_of(b).fold(left, |x, s| x * s.value)
 }
 
 /// Buildings that take no upkeep produce (the day's first stage, before
@@ -483,12 +519,11 @@ fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
                 continue;
             }
             let f = output_factor_in(&mut m, b);
-            let prod: Flows = b
-                .produces
-                .iter()
-                .map(|(res, &v)| {
-                    let rf = *res_f.entry(res.as_str()).or_insert_with(|| resource_factor_in(&mut m, res));
-                    (res.as_str(), base_output(&adds, b, res, v).mul_int(n) * f * rf)
+            let prod: Flows = adds
+                .made(b)
+                .map(|(res, v)| {
+                    let rf = *res_f.entry(res).or_insert_with(|| resource_factor_in(&mut m, res));
+                    (res, base_output(&adds, b, res, v).mul_int(n) * f * rf)
                 })
                 .collect();
             let upk: Flows = b
@@ -496,7 +531,7 @@ fn resolve_stage(r: &Rules, g: &mut GameState, free: bool) -> Fx {
                 .iter()
                 .map(|(res, &v)| {
                     let uf = *upk_f.entry(res.as_str()).or_insert_with(|| upkeep_factor_in(&mut m, res));
-                    (res.as_str(), base_upkeep(&adds, b, v).mul_int(n) * uf)
+                    (res.as_str(), base_upkeep(&adds, b, res, v).mul_int(n) * uf)
                 })
                 .collect();
             if !prod.is_empty() && prod.iter().all(|&(res, _)| cap_in(&mut m, res).is_some_and(|c| g.amount(res) >= c))

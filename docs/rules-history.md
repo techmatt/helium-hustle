@@ -5,12 +5,13 @@ about 400 bytes; rows older than the last ten revisions are trimmed to a line (M
 2026-11-22): the item adding revision N's row trims row N − 10 in the same edit. The detail
 is in git and each item's write-up.
 
-Older rows sit in parts, unchanged: [revisions 61-100](rules-history-61-100.md), [revisions 1-60](rules-history-1-60.md). When this page
+Older rows sit in parts, unchanged: [revisions 101-129](rules-history-101-129.md), [revisions 61-100](rules-history-61-100.md), [revisions 1-60](rules-history-1-60.md). When this page
 nears the docs cap, the item adding a row moves the oldest one-line rows, a run of whole
 revisions, to a new part `rules-history-<first>-<last>.md` and links it here.
 
 | Revision | Item | What changed | Why |
 |---|---|---|---|
+| 174 | 449_cortex_restructure | The Cortex's connections rebuilt: two entrances a branch, any one line opens a talent, a capstone 6 points everywhere, bridges cross either way. New: Knowledge Exchange (one a branch, +3 Earth Tech a day, moved out of the capstones), War Footing (projects take twice as much a day), Passive Thermal Regeneration, Cold Fabrication. Head start +500 credits; Steady supply +10% to three goods. | Matt (Dec 22): one way in and one way through left little to choose. |
 | 173 | 448_institutes_and_swarm_cut | Science Institute Grant: a repeatable timeline project (25,000 credits, 1,000 science, ×1.25 each) adding 2 a day to Earth's research and 1% to Focus. All five Cortex capstones add 3 a day. Rationalist's Earth Tech bonus multiplies Focus too. `waves.swarm_scale` 3.25 → 2.2 (`strength_scale` follows: wave 1 still reads 100). Old saves' track points no longer scale. 172 → 173. | Matt (Dec 22): invest to raise Earth's research; a weaker swarm for now. |
 | 172 | 446_bug_hunt | An edit no longer cuts short a repeat whose count is a variable (`BATCH x idle` lost its days left). A waiting `else if` whose condition is typed over is still checked, and one made an `else` runs its body. A `load` that finds its tab already holding its lines leaves the tab saved. The golden game is unmoved. 171 → 172. | Bug hunt. |
 | 171 | 444_earth_research_x10 | Earth's own research ×10 (`passive_per_day` 10, `track_total` 1,000,000, Fringe Institute 10 a day, a Fund's Society talent 0.5); Focus reaches Fringe and lasts through retirement gaps; the Telescope, Artificial Cognition and the Laser Uplink add 4, 3 and 2 a day to Earth's research. An older save's track points scale once. 170 → 171. | Matt (Dec 21): Focus the main lever. |
@@ -20,7 +21,7 @@ revisions, to a new part `rules-history-<first>-<last>.md` and links it here.
 | 167 | 436_processors_one_on_a_at_run_start | A new run starts with one processor on Program A (`programs.start_processors`) and the rest free, after a retirement (by hand, forced or a program's `retire`), a fall, a won timeline and into Act 2's first run alike; before, every processor started on Program A. A program takes more with its own `assign processors` line. 166 → 167. | Matt (Dec 21): the +3 processors talent's four all sat on Program A after a retirement. |
 | 166 | 431_readings_and_tech_level | Each Earth Tech track has a Tech level (its position reached, 1 to 12) and a reading for it. Ideology rank and Tech level read with `if` and their panel, without Process Telemetry. Days since a purchase is removed (a saved line using it, and its block, kept as text). A Fund line may carry `up to rank K`. 165 → 166. | Matt (Dec 20): fund to a rank, push a track to a level. |
 | 165 | 430_processors_repeat | Processors repeat, they don't speed up: a program's pointer moves at most one costed line a day, and that line runs once per processor running on it (an `if`, `while` or `until done:` is checked once; a command's count is days on its line; an `up to N` line stops at its target mid-day). A line's result is partial when only some runs went through; the tab light counts runs. 164 → 165. | Matt (Dec 20): one line lit a day, for readability. |
-| 164 | 428_effect_audit | A Storage Depot stores more: titanium 30 → 40, regolith 75 → 80 a depot (its other four stores stay); the Lava-Tube Vault, 10 Depots' worth, moves with it (titanium 400, regolith 800). Apart from that the item changed no play: card text, and the AI Consciousness Act's ×1 growth reward dropped. 163 → 164. | Matt (Dec 20): solar panels were too restrictive to build otherwise. |
+| 164 | 428_effect_audit | A Storage Depot stores 40 titanium (was 30) and 80 regolith (was 75); the Lava-Tube Vault moves with it. | Matt (Dec 20). |
 | 163 | 425_bug_hunt | A project whose every cost is paid completes at the day's drain with no rate set. | Bug hunt. |
 | 162 | 420_focus_multi_general_hovers | `focus` names one or more Earth Tech tracks, ticking exactly those. | Matt (Dec 20). |
 | 161 | 417_buy_at_cap_done | `buy <resource>` at its cap is `done`; Storage Depot +30 Titanium cap; Cartography, Blueprint Archive and Market Cornering reworked. | Matt (Dec 20). |
@@ -55,32 +56,3 @@ revisions, to a new part `rules-history-<first>-<last>.md` and links it here.
 | 132 | 357_ship_first_fall_pick | Big Launch: pads hold 20% more cargo; More Scouts popup once a career. | Matt. |
 | 131 | 350_overclocking_node_and_modular_construction | Industry row 2 is Overclocking; Modular Construction research. | Matt. |
 | 130 | 348_program_panel_tidy_and_build_command | Fleet strength one estimate at the hull now; Conditional Logic only after Programming. | Matt. |
-| 129 | 342_counter_refit_for_swarm_headroom | Ranger counters refit; `swarm_scale` 3.25. | Prompt 342. |
-| 128 | 339_player_ship_price_and_battle_achievements | Ship prices ×0.7, repair 10% of hull, `swarm_scale` 3.3; Iron Wall. | Matt (Dec 12). |
-| 127 | 337_fewer_stronger_ships_and_counters | Earth's ships ×3, counters by size; `ratio_for_90` 1.13. | Matt (Dec 11). |
-| 126 | 331_handsfree_retune_and_skilled_fallback | `waves.swarm_scale` 3.0; Iron Wall 92%, Lean Fleet 320,000. | Matt (Dec 11). |
-| 125 | 330_skilled_learns_from_handsfree | Broad Front 4 rows; Conscience Vote per timeline; `swarm_scale` 2.2. | Matt (Dec 11). |
-| 124 | 328_program_variables_and_achievement_programs | Hands Off the Lab: 12,000 Earth Tech in a run (was 25,000). A variable may stand after `%` (`run day % CYCLE`) and as a `SET`'s step. | 25,000 was read off a timeline total; 328's Earth Tech set makes ~15,000 a run (80%, 321's fixed-entry rule). Matt: a variable anywhere a number goes. |
-| 123 | 328_program_variables_and_achievement_programs | Program variables (`SET`, a variable wherever a number goes), opened by the Fringe Institute. | Matt (Dec 10). |
-| 122 | 327_wave_strength_scale | `waves.swarm_scale` 1.9, `ship_price_mult` 2, shipyard output doubled. | Matt (Dec 10). |
-| 121 | 326_telescope_rate_and_player_pass | Telescope's Alert rate raised (about 60% of the bar by 2160). | Matt (Dec 10). |
-| 120 | 325_telescope_alert | Alert level from 0 every timeline; the Telescope raises it. | Matt (Dec 10). |
-| 119 | 324_wave_record_bonus | Timeline records' wave bonus (1 + 0.1 a wave won); Conscience Vote in one timeline; Telescope costs. | Matt (Dec 10). |
-| 118 | 322_bug_hunt | Bug-hunt fixes (achievement windows, Full Roster, ATLAS lines). | Bug hunt. |
-| 117 | 321_achievements_overhaul | Matt's achievement set; entries from Act 2 only; rows reveal by quest. | Matt (Dec 9-10). |
-| 116 | 319_battle_overhaul | The battle overhaul: a battle line, `worth`, waves 2-3 resized, `ratio_for_90` 1.17. | Matt (2026-12-09). |
-| 115 | 311_while_loops | `while` lines. | Matt (2026-12-09). |
-| 114 | 310_speculator_balance | Disrupt Speculators removed; Promote weakened by speculators; Arbitrage Engines. | Matt (Dec 9). |
-| 113 | 309_leftover_text | Boredom phase popups gone; Running on Fumes once a run at `fumes_share` of the cap; Act 2 text pass. | Matt (Dec 9). |
-| 112 | 307_atlas_notice | ATLAS's notice at a land mark, strength following land, Attention less calm. | Matt (Dec 9). |
-| 111 | 306_atlas | ATLAS replaces the draft rivals; speculator bursts on a countdown; Threat Forecasting. | Matt (Dec 9). |
-| 110 | 300_energy_costs | Energy in prices and project energy; ship classes ×3. | Matt (2026-12-08). |
-| 109 | 299_ships_quests_excess_prose | Ships group, Feed the Yards, the skip rule, excess funding. | Matt (2026-12-08). |
-| 108 | 297_paged_fixes | Paid credits count everywhere; a ship takes its build days; the Retirement tile from Act 2's day 0. | Matt (Dec 8). |
-| 107 | 297_paged_fixes | The Logic root talent gives +3 processors (was +5). | Matt (Dec 8). |
-| 106 | 295_insight_gauges_bootstrap_row | Talent points 875 base, 0.2 carry; gauges open with Conditional Logic; Bootstrap to Fringe R4. | Matt (Dec 8). |
-| 105 | 293_bootstrap_program_lines | Program verbs done when their goal holds; `run <building> <N \| all>`; Bootstrap's lines and the startup program. | Matt (Dec 7). |
-| 104 | 292_bug_hunt | `<good> demand` reads a percent; run-length achievements count the day run. | Bug hunt. |
-| 103 | 290_cortex_gauges_waves | Talent points from a 2,000 base; Process Telemetry readings; wave achievements. | Matt (Dec 7). |
-| 102 | 289_playtest_batch_effect_lines | Earth Tech rows evenly spaced; Society R1-R2, two "Pick one" rows, Grid Recalibration, Precision Lithography, Process Telemetry. | Matt (Dec 7): parked P2-P6, P9. |
-| 101 | 288_act1_one_run | Act 1 is one run (no boredom cap or retirement; the Telescope retires it). | Matt (Dec 7). |

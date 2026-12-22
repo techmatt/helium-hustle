@@ -58,6 +58,10 @@ pub const TALENT_KEYS: &[&str] = &[
     "active_per_rank_add",
     // Earth's own research added a day, in all (448; earth_tech.rs, `research_added`).
     "earth_research_add",
+    // One copy's own rates, named by the building's `talent_rates` (449; economy.rs,
+    // `base_changes`): Energy a Battery makes, Energy off a Fabricator's upkeep.
+    "battery_energy_add",
+    "fabricator_energy_cut",
 ];
 
 pub static DEF: ModuleDef = ModuleDef {
@@ -344,14 +348,14 @@ fn full_id(setup: &CortexSetup, id: &str) -> bool {
     content().cortex.node(id).is_some_and(|n| full_in(setup, n))
 }
 
-/// Its prerequisites let it open: none (the core), any one at full rank, or all with `all`.
+/// Its prerequisites let it open: none (the core), or any one at full rank.
 pub fn opens(setup: &CortexSetup, n: &CortexNode) -> bool {
     reqs_met(n, |p| full_id(setup, p))
 }
 
-/// The prerequisite rule: none, any one `ok`, or all with `all`.
+/// The prerequisite rule: none, or any one `ok`.
 fn reqs_met(n: &CortexNode, ok: impl Fn(&String) -> bool) -> bool {
-    n.req.is_empty() || if n.all { n.req.iter().all(&ok) } else { n.req.iter().any(&ok) }
+    n.req.is_empty() || n.req.iter().any(ok)
 }
 
 /// Takes one rank back from `id` in `setup` (its pick goes with its last rank); false when
@@ -1334,10 +1338,15 @@ pub(crate) fn sources_in(r: &Rules, g: &GameState, list: Option<&'static Terms>,
 
 /// A talent key's sum over the held talents: Σ `per_rank` × rank (0 with none).
 pub fn bonus(g: &GameState, key: &str) -> Fx {
-    debug_assert!(TALENT_KEYS.contains(&key), "unknown talent key {key:?}");
     let mut sum = Fx::ZERO;
-    live(g, key, |_, t, rank| sum += t.per_rank.mul_int(i64::from(rank)));
+    parts(g, key, |_, v| sum += v);
     sum
+}
+
+/// Each held talent's part of a talent key's sum ([`bonus`]): (talent id, `per_rank` × rank).
+pub fn parts(g: &GameState, key: &str, mut f: impl FnMut(&'static str, Fx)) {
+    debug_assert!(TALENT_KEYS.contains(&key), "unknown talent key {key:?}");
+    live(g, key, |talent, t, rank| f(talent, t.per_rank.mul_int(i64::from(rank))));
 }
 
 /// Income a day from talents (`science_per_day`, `credits_per_day`, and

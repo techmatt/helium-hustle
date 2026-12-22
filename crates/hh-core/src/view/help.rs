@@ -99,6 +99,8 @@ struct Met<'a> {
     /// (`programs::flows`, `flat_boredom`: research overrides and project rewards in, so
     /// Introspect's circuits and relief once the AI Consciousness Act is done count).
     cmds: Vec<Cmd>,
+    /// What research and talents add to the buildings' own rates (a Battery's Energy, 449).
+    base: economy::BaseChanges,
 }
 
 struct Cmd {
@@ -159,7 +161,7 @@ pub(super) fn resources(r: &Rules, g: &GameState, nav: &[NavView], shown: &[&str
             Cmd { c, costs, produces, boredom: program_rules::flat_boredom(r, g, c) }
         })
         .collect();
-    let m = Met { r, g, nav, cmds };
+    let m = Met { r, g, nav, cmds, base: economy::base_changes(g) };
     content()
         .resources
         .iter()
@@ -183,7 +185,7 @@ fn resource_rows(m: &Met, id: &'static str) -> Vec<Option<HelpRow>> {
     let mut made = Vec::new();
     for b in m.buildings() {
         let grants = b.effects.iter().any(|e| matches!(e, BuildingEffect::Grant { resource, .. } if resource == id));
-        if has(&b.produces, id) || grants {
+        if has(&b.produces, id) || grants || m.base.adds_to(b, id).next().is_some() {
             made.push(item("building", &b.id, &b.name));
         }
     }

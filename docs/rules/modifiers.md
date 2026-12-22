@@ -12,7 +12,7 @@ Rationalist `earth_tech_gain_mult` ×1.2.
 | Key | Source | Applies to |
 |---|---|---|
 | `excavator_output_mult` | Regolith Processing (research) | Regolith Excavator output |
-| `fabricator_output_mult` | Precision Lithography (research) | Fabricator output |
+| `fabricator_output_mult` | Precision Lithography (research), Cortex (449: Cold Fabrication) | Fabricator output |
 | `power_plant_output_mult` | Grid Recalibration (research, from Earth Tech) | Solar Panel, Fuel Cell Array and Fusion Plant output |
 | `building_upkeep_mult` | Earth Tech (the Industry Axiom's add-on) | every building's upkeep |
 | `promote_effectiveness_mult` | Market Cornering (global), Earth Tech (the Broadcast Tower's add-on) | Promote's demand effect |
@@ -75,8 +75,10 @@ modifier key among them also takes the sources in the table above.
 | `fund_nationalist_concern_add` | alert level each Fund Nationalists adds (once its bar runs) |
 | `credits_per_day`, `science_per_day`, `credits_per_day_per_rank` | produced each day after the buildings (`cortex::day`), the last × the positive ideology ranks summed |
 | `processors_add` | processors beside the buildings' grants (`programs::capacity`, `economy::refresh`) |
-| `gathering_mult`, `raw_gathering_mult`, `titanium_output_mult`, `refined_output_mult`, `energy_output_mult`, `epiphany_output_mult` | buildings' output of a resource whose row lists the key (`output_modifiers` in `resources.json`; `economy::resource_factor`) |
+| `gathering_mult`, `raw_gathering_mult`, `processed_output_mult` (449: Titanium, Circuit Boards and Propellant), `titanium_output_mult`, `refined_output_mult`, `energy_output_mult`, `epiphany_output_mult` | buildings' output of a resource whose row lists the key (`output_modifiers` in `resources.json`; `economy::resource_factor`) |
 | `building_energy_upkeep_mult` | buildings' Energy upkeep |
+| `battery_energy_add`, `fabricator_energy_cut` (449) | a copy's own rate (`talent_rates` in `buildings.json`; [buildings.md](buildings.md), *Rates a talent changes*) |
+| `project_rate_mult` (449) | the most a project takes of every resource a day ([projects.md](projects.md), *Cost and the most a day*) |
 | `data_center_cost_mult` | the Data Center's price (its `cost_modifiers`; land untouched) |
 | `building_cost_growth_mult`, `land_cost_growth_mult` | a growth cut on each building's `cost_scaling` (after research's flat cuts, [buildings.md](buildings.md)); on `land_cost_scaling` |
 | `storage_cap_mult` | every cap but Energy's and boredom's ([economy.md](economy.md)) |
@@ -94,5 +96,5 @@ modifier key among them also takes the sources in the table above.
 | `intel_growth_mult` | intel a scout adds a day |
 | `society_gain_mult`, `industry_gain_mult`, `fringe_gain_mult`, `space_gain_mult` | every point that track gains ([earth_tech.md](earth_tech.md)) |
 | `active_per_rank_add` | added to the multiplier on Active and Focus × the positive ideology ranks summed |
-| `earth_research_add` | added to Earth's own research a day, in all (448: the five branch capstones; `earth_tech::research_added`) |
+| `earth_research_add` | added to Earth's own research a day, in all (the five Knowledge Exchanges, 3 each; `earth_tech::research_added`) |
 | `earth_production_mult` | shipyard output, the warship points a year |

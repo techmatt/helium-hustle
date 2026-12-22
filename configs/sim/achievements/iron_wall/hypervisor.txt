@@ -2,9 +2,9 @@
 @targets iron_wall, overwhelming_force
 # Hypervisor for Iron Wall (win wave 2 losing no ship) and Overwhelming Force (win
 # a wave at x2.35 or more). 332: the shipped set (configs/sim/handsfree/, 331's retune) with
-# one change, the Cortex: vigilance-profile and vigilance-intel after vigilance-concern (the
-# swarm's intel grows 10% slower; fewer Lancers and a weaker swarm at the arrival). On 332's
-# tuning seeds (4907-4930, scale 3.0) it earned Iron Wall in 9 careers of 24 and
+# one change, the Cortex: vigilance-intel after vigilance-concern (the
+# swarm's intel grows 10% slower; fewer Lancers and a weaker swarm at the arrival). Read before 449's
+# tree, with vigilance-profile taken too: on 332's tuning seeds (4907-4930, scale 3.0) it earned Iron Wall in 9 careers of 24 and
 # Overwhelming Force in 10, where the shipped set earned them in 6 and 3 of 48 on
 # 4907-4954 (331's tuning read); fresh seeds 4979-5002: 10 and 7 of 24, the shipped set 7
 # and 5. Not
@@ -24,7 +24,7 @@
 SPACE_TIMELINE = 3
 SPACE_RUN = 6
 
-@cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, rhetoric-income, vigilance-titanium, vigilance-concern, vigilance-profile, vigilance-intel, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
+@cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, rhetoric-income, vigilance-titanium, vigilance-concern, vigilance-intel, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
 @include opening
 load ship into 3
 if timeline >= SPACE_TIMELINE and run number >= SPACE_RUN

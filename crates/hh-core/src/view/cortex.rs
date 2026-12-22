@@ -123,7 +123,6 @@ pub struct NodeView {
     /// (376) An open draft changed its rank or pick (uncommitted until play resumes).
     pub draft: bool,
     pub req: &'static [String],
-    pub all: bool,
     pub parts: Vec<PartView>,
     /// The picked part of a split socket, if owned.
     pub pick: Option<u32>,
@@ -340,7 +339,6 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
                 pending,
                 draft: base.is_some_and(|b| b.rank(&n.id) != rank || (rank > 0 && b.picks.get(&n.id).copied() != pick)),
                 req: &n.req,
-                all: n.all,
                 parts,
                 pick,
                 state: cortex::state_of(setup, n, free),

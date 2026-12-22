@@ -166,5 +166,8 @@ new player; medium and casual; Humanist and Rationalist on the first 24; the arm
 pick). 6657-6680 a third time (448's tuning reads, revision 173: the same command, `grant` and
 `grant_idle` knob arms and `swarm_scale` 2 to 2.5 through `--battle-config`). 6777-6824 (448's
 fresh read: the same command at 2371394c and as shipped; medium and casual as shipped).
+6657-6680 a fourth time (449's tuning read, revision 174: five talent orders of skilled's).
+6825-6872 (449's fresh tier read: the same command with `--lean`, skilled, medium and casual, at
+main 2f9f9578 and on 449's tree).
 
-Next free: 6825
+Next free: 6873

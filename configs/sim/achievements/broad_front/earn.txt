@@ -2,7 +2,7 @@
 # Energy is short early: compute and Introspect burn 2 a go, and a stock held at 0 starves
 # the smelter, the Data Center's processor and the Proving Grounds (100 energy to build).
 # So the earner spends only the energy above ENERGY_KEEP, half on credits and half on
-# Insight (the Cortex's points: the retirement node is the seventh). Below the mark it
+# Insight (the Cortex's points: the retirement node is the sixth). Below the mark it
 # idles, which pays 1 credit and burns nothing. The economy raises ENERGY_KEEP once
 # batteries can hold a Proving Grounds' 100.
 ENERGY_KEEP = 30

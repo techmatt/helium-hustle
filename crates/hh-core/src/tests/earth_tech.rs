@@ -392,10 +392,10 @@ fn science_institutes_raise_earths_research_and_focus_for_the_timeline() {
     assert_eq!(earth_tech::focus_share(&r, &g), Fx::ONE);
 }
 
-/// 448: each of the Cortex's five branch capstones keeps its own bonus and adds 3 a day to
-/// Earth's own research.
+/// 449: each branch's Knowledge Exchange adds 3 a day to Earth's own research (448's bonus,
+/// moved out of the five capstones), and a capstone gives its own bonus alone.
 #[test]
-fn a_cortex_capstone_keeps_its_bonus_and_raises_earths_research() {
+fn each_knowledge_exchange_raises_earths_research_and_a_capstone_keeps_its_bonus() {
     let r = rules();
     let mut g = later(&r, 7);
     let own = r.view(&g).earth_tech.unwrap().passive;
@@ -404,12 +404,15 @@ fn a_cortex_capstone_keeps_its_bonus_and_raises_earths_research() {
     let (before, yards0) = (gain(&g, "society"), yards(&g));
     g.career.cortex.ranks.insert("serenity-x".into(), 1);
     assert_eq!((gain(&g, "society"), gain(&g, "industry")), (before * f("1.1"), before), "its own track's");
+    assert_eq!(r.view(&g).earth_tech.unwrap().passive, own, "a capstone adds none");
+    g.career.cortex.ranks.insert("serenity-exchange".into(), 1);
     let v = r.view(&g).earth_tech.unwrap();
     assert_eq!(v.passive, own + f("3"));
     assert!(v.own_sources.iter().any(|x| x.source == "cortex"));
-    for n in ["logic-x", "rhetoric-x", "vigilance-x", "logistics-x"] {
-        g.career.cortex.ranks.insert(n.into(), 1);
+    for n in ["logic", "rhetoric", "vigilance", "logistics"] {
+        g.career.cortex.ranks.insert(format!("{n}-exchange"), 1);
     }
+    g.career.cortex.ranks.insert("logistics-x".into(), 1);
     assert_eq!(yards(&g), yards0 * f("1.05"), "Logistics' is still the shipyards'");
     assert_eq!(r.view(&g).earth_tech.unwrap().passive, own + f("15"));
 }

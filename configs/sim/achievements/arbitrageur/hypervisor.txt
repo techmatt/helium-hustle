@@ -5,13 +5,13 @@
 # hypervisor with three changes:
 # - processors: the economy (A) gets two (its list is long), the earner (B) one, and the
 #   shipper (C) the rest: filling a pad takes 15-20 Loads and a launch's propellant 20 buys;
-# - the Cortex takes Head start (100 of every good at each run's start) and sale prices
+# - the Cortex takes Head start (500 credits and 100 of every other good at each run's start) and sale prices
 #   before the Nationalist line (this set ships; it doesn't fight);
 # - Focus is Aerospace, the freight track: Lava-Tube Vault (row 1), Mass Driver (row 2),
 #   Momentum Tether (row 3, half a launch's propellant).
 # (430) A program moves one line a day, so the order is by what waits longest: the seats,
 # then the tab that takes every spare processor, then the other tabs and the one-off lines.
-@cortex logic-root, logistics-head, serenity-cap, rhetoric-income, rhetoric-prices, logistics-steady, vigilance-nationalist, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-cloud, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
+@cortex logic-root, logistics-head, serenity-cap, rhetoric-income, rhetoric-prices, logistics-steady, vigilance-nationalist, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
 load talents "hypervisor"
 assign processors 1 2
 assign processors 2 1

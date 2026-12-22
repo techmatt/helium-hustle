@@ -4,13 +4,13 @@
 # 4,000-credit circuit launch on the way). Built on the Endless Run set: credits pile up
 # with a run's length, so the calmer Dreams to keep runs going 5,000-7,000 days.
 # The money is in the Cortex, not the pads: Rhetoric's "2 credits a day per ideology rank"
-# (rhetoric-ranks#0, two points in) at Humanist rank 14 is 28 credits a day before the
+# (rhetoric-ranks#0, three talents past the entrance) at Humanist rank 14 is 28 credits a day before the
 # credit record, more than every pad and sale together. So the earner and the calmer fund
 # Humanists from spare credits, and the setup takes the Rhetoric line right after the
 # processors, the run-start goods and the boredom cap.
 # Hypervisor: reloaded into Program A at every run's start; chains the earner (B), shipper
 # (C), calmer (D) and economy (A).
-@cortex logic-root, logistics-head, serenity-cap, rhetoric-income, rhetoric-prices, rhetoric-ranks#0, serenity-humanist, serenity-sleep#0, logistics-steady, serenity-dream, logistics-gather, logistics-power#0, logic-research, logic-science
+@cortex logic-root, logistics-head, serenity-cap, rhetoric-income, rhetoric-prices, rhetoric-fund, rhetoric-ranks#0, serenity-humanist, serenity-dream, serenity-sleep#0, logistics-steady, logistics-gather, logistics-power#0, logic-research, logic-science
 @include opening
 load ship into 3
 load calm into 4
