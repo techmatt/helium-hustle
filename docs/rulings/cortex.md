@@ -69,7 +69,8 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   (`content/cortex_effects.json`, rows [rules/cortex.md](../rules/cortex.md), *Effects*).
   Standing rules with it:
   - A talent never grants a building or a project (it may modify them), and adds no program
-    functionality. Each branch ends in a capstone granting one Axiom. **Typed by branch (Matt,
+    functionality. Each branch ends in a capstone granting one Axiom, its
+    branch's own bonus and (448) +3 a day to Earth's own research. **Typed by branch (Matt,
     Dec 5; 270):** an Axiom is of the branch that gives it (a capstone its own; Earth Tech's
     Axiom nodes the branch each names); a pair Theorem costs one of each of its two branches,
     the Unified Theorem (Epiphany) one of each of the five.

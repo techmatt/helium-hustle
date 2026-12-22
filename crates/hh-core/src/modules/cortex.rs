@@ -53,8 +53,11 @@ pub const TALENT_KEYS: &[&str] = &[
     "overclock_days_add",
     // Attention growth cut a positive Nationalist rank (attention.rs).
     "attention_cut_per_nationalist_rank",
-    // Active Earth Tech added a positive ideology rank (earth_tech.rs).
+    // Added a positive ideology rank to the multiplier on what is sent and on Focus's points
+    // (earth_tech.rs, `active_mult`).
     "active_per_rank_add",
+    // Earth's own research added a day, in all (448; earth_tech.rs, `research_added`).
+    "earth_research_add",
 ];
 
 pub static DEF: ModuleDef = ModuleDef {

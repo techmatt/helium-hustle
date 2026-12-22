@@ -26,7 +26,7 @@ pub struct ProjectView {
     /// Fundable now (`projects::unlocked`): its unlock holds and it isn't done; a repeatable
     /// one is never done.
     pub unlocked: bool,
-    /// Completed at least once in its scope: a repeatable row (the Ships group) reads true
+    /// Completed at least once in its scope: a repeatable row (a ship class, a grant) reads true
     /// after its first build, so ask `unlocked` whether it can still be funded (299).
     pub completed: bool,
     /// Completions so far in its scope.
@@ -225,6 +225,7 @@ pub fn reward_text(p: &Project) -> Vec<String> {
             ProjectReward::EarthResearchPerDay { amount } => {
                 format!("Earth's scientists make {} more Earth Tech a day", two_places(*amount))
             }
+            ProjectReward::FocusAdd { amount } => format!("Focus +{}%", two_places(amount.mul_int(100))),
             ProjectReward::Ship { ship } => format!(
                 "One {} joins Earth's fleet",
                 crate::battle::shipped().cfg.ship(ship).map_or(ship.as_str(), |s| s.name.as_str())

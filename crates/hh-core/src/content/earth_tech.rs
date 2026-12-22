@@ -16,7 +16,8 @@ pub struct EarthTechTrack {
     /// within the scene's `year` trigger's span it opens when the calendar reaches that
     /// year; in every later timeline it is open from day 0. The year lives on the scene.
     pub opens_with: Option<String>,
-    /// It grows on its own (`passive_per_day` and its share of `earth_research_per_day`),
+    /// It grows on its own (`passive_per_day` and its share of what is added,
+    /// `earth_tech::research_added`),
     /// and gives Focus its share of that. Fringe doesn't (248): only Focus (444), what the
     /// player sends and its branch project grow it.
     pub passive: bool,

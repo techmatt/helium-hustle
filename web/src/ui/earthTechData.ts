@@ -90,7 +90,7 @@ export function andList(names: string[]): string {
 }
 
 /** The view's top lines, summed from the engine's per-track parts (each already × its track's
- * gain, and the funnel's and Proving Grounds' × the Rationalist multiplier): Earth's own
+ * gain, and Focus's, the funnel's and Proving Grounds' × the Rationalist multiplier): Earth's own
  * (passive, Focus's redirect included) and what you direct (the funnel's, Proving Grounds'
  * and projects'), with the funnel's and Proving Grounds' apart for their lines. Display only:
  * the engine computed every part. */

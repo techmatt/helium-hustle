@@ -105,6 +105,7 @@ generalist's `KNOBS` list: a new knob gets its line here.
 - `idle_reserve` (378): credits kept on hand before idle credits buy science for Earth Tech.
 - `telescope` (326; off since 366): `telescope=6` funds the Telescope's rebuild in a ship's place while it is worth as much a credit.
 - `research_projects` (447): the projects that raise Earth's own research (444) take a ship's place in Act 2 while at least this many calendar years are left; 0 off.
+- `grant` (448, 100): a Science Institute Grant takes a ship's place while this percent of its worth to the fleet (the points it and its Focus add over the years left, as rows) is at least the best class's strength at its price; 0 off. At 100 skilled never buys one: at 400 (seeds 6657-6680) it funds 1.1 a timeline and loses 6% of the fleet's strength, its credits worth more as ships.
 - `scope_first` (358, off): with `telescope=6`, the rebuild is funded right after the table's project.
 
 **Adversaries**

@@ -1263,8 +1263,9 @@ export interface EarthTechTrackView {
   points: Fx;
   ticked: boolean;
   /** Its gain a day at the next day's projected rates (the sum of the four parts after it):
-   * passive (what projects add to Earth's own research included, less Focus's share while Focus runs), its share of Focus when checked, and its
-   * share of the funnel's and Proving Grounds' (times the Rationalist multiplier) when it is a target. */
+   * passive (what projects and the Cortex add to Earth's own research included, less Focus's share while
+   * Focus runs), its share of Focus when checked, and its share of the funnel's and Proving Grounds' when
+   * it is a target (both times the Rationalist multiplier). */
   rate: Fx;
   from_passive: Fx;
   from_focus: Fx;
@@ -1293,14 +1294,15 @@ export interface EarthTechView {
   passive_tracks: number;
   /** The next day's, projected (234; the day just played's when it ends the run), by source. */
   passive: Fx;
-  /** Earth's own research a day by source, after the tracks' gain multipliers (444): the
-   * scientists' own first (`project` null), then each project's. */
-  own_sources: { project: string | null; name: string; per_day: Fx }[];
+  /** Earth's own research a day by source, after every multiplier (444): the scientists' own
+   * first (`source` own), then each project's (its id), then the Cortex's (448: cortex). */
+  own_sources: { source: string; name: string; per_day: Fx }[];
   from_funnel: Fx;
   from_proving_grounds: Fx;
   /** Focus (237; Earth Tech control, 246): its share of passive (the record's base, `focus_record`
-   * made giving `focus_base`, plus focus_per_rank per positive rank of `ranks`), and the
-   * passive it redirects a day to the `checked` tracks (0 with none checked). */
+   * made giving `focus_base`, plus focus_per_rank per positive rank of `ranks`, plus
+   * `focus_projects`), and what it sends a day to the `checked` tracks, × `active_mult` (448;
+   * 0 with none checked). */
   focus_record: TimelineRecord;
   focus_base: Fx;
   focus_per_rank: Fx;
@@ -1308,12 +1310,15 @@ export interface EarthTechView {
   focus: Fx;
   /** Each axis's rank and its part of Focus's share (0 at rank 0 or below). */
   ranks: { axis: string; rank: number; share: Fx }[];
+  /** What each completed project adds to Focus's share (448). */
+  focus_projects: { project: string; name: string; share: Fx }[];
   checked: string[];
   /** Earth's own research through a retirement's gap now (444): `focused` on the ticked open
    * `tracks`, or even over those with passive growth; null when a retirement costs no days. */
   gap: { focused: boolean; tracks: string[] } | null;
   /** Active: the funnel's and Proving Grounds' times the Rationalist multiplier
-   * (1 + active_per_rank per positive Rationalist rank). */
+   * (1 + active_per_rank per positive Rationalist rank, and a talent's part), which is
+   * Focus's too (448). */
   active_per_rank: Fx;
   active_mult: Fx;
   active: Fx;

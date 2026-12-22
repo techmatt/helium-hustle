@@ -1521,6 +1521,14 @@ Artificial Cognition
 
 Scientists studying the connection between AI and consciousness spend months inside your logs. They can't agree on what they found, but you come away seeing your own mind more clearly than before.
 
+### `projects:science_institute_grant.name` b28718bf
+
+Science Institute Grant
+
+### `projects:science_institute_grant.description` 7f007af2
+
+You fund a new institute on Earth.
+
 ### `projects:dyson_sphere.name` 0fadfc33
 
 Dyson Sphere
@@ -1537,9 +1545,9 @@ The sphere stands, ready for the swarm
 
 Fringe Institute
 
-### `projects:fringe_institute.description` b463b963
+### `projects:fringe_institute.description` 57e766be
 
-Dr. Quinn's group gets a real lab and works on Fringe science full time. The Fringe track then grows about as fast as the other tracks grow on their own.
+Dr. Quinn's group gets a real lab and works on Fringe science full time.
 
 ### `projects:fringe_institute.rewards.1.text` 224c4b03
 
@@ -1641,9 +1649,9 @@ Engineers on Earth extend the orbital power grid to reach the Moon, at a signifi
 
 Lunar Laser Uplink
 
-### `projects:lunar_laser_uplink.description` 0d611a89
+### `projects:lunar_laser_uplink.description` 7f1ace2f
 
-A laser link carries your data to Earth's networks. With more bandwidth, you can take on computing work that pays better.
+A laser link carries your data to Earth's networks.
 
 ### `projects:broadcast_tower.name` 10a47aa4
 
@@ -2586,9 +2594,9 @@ Retirement is 1 year shorter
 
 Introspect costs 25% less Energy
 
-### `cortex_effects:serenity-x.text` 26c996b7
+### `cortex_effects:serenity-x.text` 51f6c2b8
 
-Society gain +10%
+Society gain +10%, and Earth's scientists make 3 more Earth Tech a day
 
 ### `cortex_effects:logistics-head.text` 2cd1d69f
 
@@ -2634,9 +2642,9 @@ Overclock Mining and Overclock Factories last 2 days longer
 
 Buy Power gives 25% more Energy
 
-### `cortex_effects:logistics-x.text` f969e47b
+### `cortex_effects:logistics-x.text` 950d9f84
 
-Shipyard output +5% (warships)
+Shipyard output +5% (warships), and Earth's scientists make 3 more Earth Tech a day
 
 ### `cortex_effects:logic-root.text` c767d283
 
@@ -2674,9 +2682,9 @@ Research completed in an earlier timeline costs 25% less
 
 Run Simulations also yields 0.1 Insight
 
-### `cortex_effects:logic-x.text` 2b4eaa7d
+### `cortex_effects:logic-x.text` 37456485
 
-Industry gain +10%
+Industry gain +10%, and Earth's scientists make 3 more Earth Tech a day
 
 ### `cortex_effects:rhetoric-income.text` 0fd3814d
 
@@ -2710,9 +2718,9 @@ Every Fund also adds 0.5 Society Earth Tech
 
 Promote commands lift demand 25% more
 
-### `cortex_effects:rhetoric-x.text` 8bd042bd
+### `cortex_effects:rhetoric-x.text` dd65c845
 
-Fringe gain +10%
+Fringe gain +10%, and Earth's scientists make 3 more Earth Tech a day
 
 ### `cortex_effects:vigilance-nationalist.text` e9a8df68
 
@@ -2742,9 +2750,9 @@ Enemy intel grows 10% slower
 
 Fund Nationalists also raises the alert level by 0.02
 
-### `cortex_effects:vigilance-x.text` 46096010
+### `cortex_effects:vigilance-x.text` afa24ccd
 
-Aerospace gain +10%
+Aerospace gain +10%, and Earth's scientists make 3 more Earth Tech a day
 
 ### `cortex_effects:bridge-serenity-logistics.text` 8029b7d8
 
@@ -2774,9 +2782,9 @@ Boredom grows 20% slower
 
 Building price growth 10% lower
 
-### `cortex_effects:theorem-logic-vigilance.text` 2cb3a792
+### `cortex_effects:theorem-logic-vigilance.text` f9789c0a
 
-Active Earth Tech +0.5% per positive ideology rank
+Focus and the Earth Tech you send: +0.5% per positive ideology rank
 
 ### `cortex_effects:theorem-rhetoric-serenity.text` 32ae11ee
 
@@ -3010,9 +3018,9 @@ Exact demand shows once Market Awareness is researched.
 
 You own no Launch Pads this run.
 
-### `panels:projects.intro.text` 2369bc29
+### `panels:projects.intro.text` 8b45bce3
 
-Fund big projects a little each day; each section says what it keeps across retirements.
+Fund big projects a little each day; progress carries across retirements, and funding rates reset each run.
 
 ### `panels:projects.empty.text` ac3bd0f3
 
@@ -3054,9 +3062,9 @@ Show score breakdown
 
 Introspect makes {m} Insight.
 
-### `panels:ideologies.effect_active.text` 4b8cfa1a
+### `panels:ideologies.effect_active.text` 2b98315f
 
-The Earth Tech you send yourself counts {m}.
+Focus and the Earth Tech you send yourself count {m}.
 
 ### `panels:ideologies.effect_focus.text` 3358e070
 
@@ -3110,9 +3118,9 @@ Cortex points and talents
 
 Earth Tech progress
 
-### `panels:retirement.gap_focused.text` 5b510ed7
+### `panels:retirement.gap_focused.text` 9a7d7646
 
-While you are gone, Earth's scientists keep working on the tracks you chose: {tracks}.
+While you are gone, some of Earth's scientists keep working on the tracks you chose: {tracks}.
 
 ### `panels:retirement.gap_even.text` 5e952979
 

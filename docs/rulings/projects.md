@@ -13,9 +13,8 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   at rank floor(N/2) or more; the card says the rank. *(default, 246)* The floor binds in
   the opening run too. A `forever` project's progress survives a timeline's end as well as its
   completions. A building gated on a project's reward follows that project's scope: it
-  requires the project's completion, not a career flag that outlives it. Every repeatable
-  project carries `max_completions` (not built: a repeatable row carries `repeat: {cost_growth}`
-  and no completion cap), and its rewards stack per completion
+  requires the project's completion, not a career flag that outlives it. A repeatable project has no completion cap (the Ships group's classes; the Science Institute
+  Grant, Matt, 448): its row carries `repeat: {cost_growth}`, and its rewards stack per completion
   (2026-11-21, by *Bonus stacking*; replaces 046's apply-once default). A global project's
   effects live on its completion, never on a career flag or quest reward (2026-11-24): a
   timeline's end takes them, the project is offered again and re-funding brings them back.

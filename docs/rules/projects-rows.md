@@ -24,7 +24,11 @@ In a rebuild its progress carries across a timeline's runs. **Artificial Cogniti
 is held, R1 since 289, R2 from 271: 25,000 credits, 1,000 titanium, 1,000 circuits, 2,000 science, about 2.5 Telescopes):
 its first completion completes 2.2, whose `introspect` flag opens the Cortex for good
 ([cortex.md](cortex.md)); rebuilt each timeline for `insight_yield_mult` ×1.25 and 3 more Earth Tech a day of Earth's
-own research (444; the Lunar Laser Uplink adds 2). Blueprint Archive (Matt, Dec 20; 417: 3,000 credits and 1,000 science):
+own research (444; the Lunar Laser Uplink adds 2).
+**Science Institute Grant** (Matt, Dec 22; 448): repeatable with no limit, open while the
+`swarm_revealed` flag holds (Act 2's start, then every timeline from its first day); 25,000
+credits and 1,000 science, every cost ×1.25 a completion; each adds 2 a day to Earth's own
+research and 1% to Focus's share until the timeline ends. Blueprint Archive (Matt, Dec 20; 417: 3,000 credits and 1,000 science):
 its `starting_research`
 reward has Basic and Advanced Blueprints and Propellant Synthesis (417) bought from the start of every run of the timeline,
 and its `research_discount` (0.8, category Blueprints) makes every Blueprints item bought in

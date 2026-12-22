@@ -93,5 +93,6 @@ modifier key among them also takes the sources in the table above.
 | `earth_concern_growth_mult`, `gap_concern_growth_mult` | the alert level a day; on a retirement's days too ([scouts.md](scouts.md)) |
 | `intel_growth_mult` | intel a scout adds a day |
 | `society_gain_mult`, `industry_gain_mult`, `fringe_gain_mult`, `space_gain_mult` | every point that track gains ([earth_tech.md](earth_tech.md)) |
-| `active_per_rank_add` | added to Active's multiplier × the positive ideology ranks summed |
+| `active_per_rank_add` | added to the multiplier on Active and Focus × the positive ideology ranks summed |
+| `earth_research_add` | added to Earth's own research a day, in all (448: the five branch capstones; `earth_tech::research_added`) |
 | `earth_production_mult` | shipyard output, the warship points a year |

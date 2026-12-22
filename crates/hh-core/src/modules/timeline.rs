@@ -595,7 +595,7 @@ pub fn on_retire(r: &Rules, g: &mut GameState) {
     // as it was at the retirement (444), and the scouts and Earth's warships run on through
     // it (225).
     let to = gap_end(r, g).expect("checked above");
-    let focus = super::earth_tech::focus_share(r, g);
+    let focus = super::earth_tech::focus_now(r, g);
     while g.saga.timeline.as_ref().expect("checked above").day < to {
         super::earth_tech::gap_day(r, g, focus);
         g.saga.timeline.as_mut().expect("checked above").day += 1;

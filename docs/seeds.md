@@ -163,6 +163,8 @@ knob arms). 6657-6704 (433's fresh read: the same command, skilled, medium and c
 --ideology nationalist --json`, about 40 knob and Earth Tech number arms). 6729-6776 (447's
 fresh read: the same command at 2371394c, before 444, and on 444's rules with the old and the
 new player; medium and casual; Humanist and Rationalist on the first 24; the arms near its
-pick).
+pick). 6657-6680 a third time (448's tuning reads, revision 173: the same command, `grant` and
+`grant_idle` knob arms and `swarm_scale` 2 to 2.5 through `--battle-config`). 6777-6824 (448's
+fresh read: the same command at 2371394c and as shipped; medium and casual as shipped).
 
-Next free: 6777
+Next free: 6825

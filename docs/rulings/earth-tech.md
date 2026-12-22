@@ -6,6 +6,21 @@ Split from [act2.md](act2.md) in 248, that page near the size margin. The rules 
 What goes in the rows (271's grid, the row grid, capstones, Fringe's first branch,
 Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
 
+- **Players invest to raise Earth's research (Matt, Dec 22; 448).** Act 2's numbers must leave
+  room for later acts to escalate, so Earth's base, `track_total`, `record_focus_max`,
+  `record_focus_half` and `focus_per_rank` stay as 444 left them (447's pick, a higher Focus
+  maximum and shorter tracks, refused). **Science Institute Grant:** a repeatable project,
+  open from Act 2's start in every timeline, no limit: the first 25,000 credits and 1,000
+  science, every cost ×1.25 a completion; each, for the rest of the timeline and through
+  retirements, +2 a day to Earth's own research and +1% Focus, absolute (20% becomes 21%),
+  the whole capped at 100%; both views name the institutes as a source. **Every branch
+  capstone** of the Cortex keeps its own effect and adds +3 a day to Earth's own research,
+  Logistics' too (amendment #16695, replacing a general +10%: he likes a branch bound to its
+  track). **Rationalist's Earth Tech bonus**, and the Theorem like it, multiplies the points
+  Focus redirects as well as what the player sends, never the part of Earth's research left
+  where it was. The swarm is weaker meanwhile ([battle.md](battle.md), *Wave strength*).
+  *(defaults, 448)* The gap holds the multiplier with the share; the grant's card shows how
+  many are funded, as any repeatable's.
 - **Earth's research ×10, Focus the main lever (Matt, Dec 21; 444).** Three Proving Grounds made
   as much as all of Earth, so Focus was worth almost nothing. Now **Focus is the main lever on
   the tracks**, and what the player sends is mostly an investment in the Earth Tech record,
@@ -19,9 +34,9 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
   the tracks with passive growth and part of passive (Focus and the gain multipliers apply, the
   gaps too, not counted as made), for as long as the project lasts. The Retirement panel says
   what Earth's scientists do in the gap; the left list's Earth Tech line shows only its rate.
-  The waves may play worse for now; Matt sees to that himself. *(defaults, 444)* The "every Fund
-  adds Society Earth Tech" talent moved too (0.05 to 0.5); an older save's track points and
-  Timeline chart samples scale once on load; Broad Front and Twin Capstones keep their goals,
+  *(defaults, 444)* The "every Fund
+  adds Society Earth Tech" talent moved too (0.05 to 0.5). No save conversion (Matt, Dec 22;
+  448: old programs must keep working, old saves need not stay balanced). Broad Front and Twin Capstones keep their goals,
   though sending now fills a tenth as much of a track.
 - **Earth Tech systems (Matt, Dec 5; 270).** **Aerospace:** the Space track is Aerospace
   everywhere players see it (its Axiom "Aerospace Axiom", hover cards, docs); the Space panel
@@ -71,7 +86,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
   ([shipyards.md](shipyards.md), *Shipyard output*), so the fleet moves only through the growth
   rows' timing.
 - **Earth Tech control (Matt, 2026-12-04; 246; Long arc tab, Planning timelines).** Each
-  timeline is a plan to push one record. Focus's share has two sources: a timeline record
+  timeline is a plan to push one record. Focus's share has three sources: institutes (448, above), a timeline record
   (the best Earth Tech made in a timeline sets a base, a closed form, growing timeline to
   timeline) and ideology, 0.25% per positive rank summed over the axes (placeholder). An
   ordinary timeline 1 ends near 1-2% control; above 10% is late Act 2 at the earliest. Shown
@@ -82,8 +97,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
   record and 0.25% per positive rank, below), to the checked tracks (nothing checked: nothing
   redirected, 220's default); **Active**, all the player sends (the
   funnel, the Proving Grounds, Experiment Lab runs (unbuilt)), even across the checked
-  tracks, one checkbox a track, and multiplied by Rationalist standing, Active only (220's
-  mock value, 1 + 2.5% per positive rank, a placeholder). The pick holds for the timeline.
+  tracks, one checkbox a track, and multiplied by Rationalist standing, as Focus is since 448 (220's mock value, 1 + 2.5% per positive rank, a placeholder). The pick holds for the timeline.
   **An unpicked "Pick one" row no longer holds up its track (Matt, 2026-12-07; 293;
   replaces "branch points bank until picked" as built):** later rows are reached at their
   thresholds as usual; only the unpicked row gives nothing until picked. *(237 built Focus and the multiplier.)* The once-done

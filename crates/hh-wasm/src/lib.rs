@@ -451,13 +451,12 @@ pub fn fingerprint(state_json: &str) -> Result<String, JsValue> {
 }
 
 /// An autosave from another rules revision or config, tried on this build's config (290,
-/// Matt's *Saves* ruling): the state as it is, `config_json`'s config in place of its own, its
-/// Earth Tech points scaled to that config's tracks (`GameState::rebase`).
+/// Matt's *Saves* ruling): the state as it is, `config_json`'s config in place of its own.
 /// Throws when the engine can't load the result (then the page sets the save aside).
 #[wasm_bindgen]
 pub fn rebase_config(state_json: &str, config_json: &str) -> Result<String, JsValue> {
     let mut g = GameState::from_json(state_json).map_err(err)?;
-    g.rebase(config(config_json)?);
+    g.config = std::sync::Arc::new(config(config_json)?);
     let r = rules_for(&g)?;
     r.check_state(&g).map_err(err)?;
     Ok(hand_out(g))

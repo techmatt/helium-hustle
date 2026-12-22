@@ -29,14 +29,16 @@ open, says "Grows only from Focus, its own project and the Earth Tech you direct
   opens with two groups. **Earth's own research**
   (Passive): "Earth's scientists make 33.0/day, distributing their research between
   Industry, Aerospace and Society." (the open tracks that grow on their own, and Fringe while Focus sends it a share); once a
-  project adds to it (444), a line per source, the engine's `own_sources` ("Earth's scientists:
-  +33.0/day", "Deep Space Telescope: +4.4/day").
+  project (444) or a Cortex capstone (448) adds to it, a line per source, the engine's
+  `own_sources` ("Earth's scientists: +33.0/day", "Science Institute Grant: +4.4/day", "Cortex
+  capstones: +3.3/day").
   **Directed by you:** **Focus** (its share, "of Earth's own research goes to the tracks you
-  tick", what it moves a day, and one line per source: your Earth Tech record, +x% per
-  positive ideology rank; 237, 246); **Funnel** (its share on a 0-100% slider in the engine's
+  tick", what it sends a day, the "Rationalist ×m" chip while m isn't 1 (448), and one line per
+  source: your Earth Tech record, +x% per positive ideology rank, each project's
+  (`focus_projects`: "Science Institute Grant: +2%"); 237, 246); **Funnel** (its share on a 0-100% slider in the engine's
   step, Matt Dec 14, sending `set_earth_tech_funnel`; "of your science becomes Earth Tech, one
   for one", what it sends a day, and the "Rationalist ×m" chip, the engine's `active_mult`,
-  whose hover says it multiplies the Proving Grounds too (446: not a track's own project); the funnel's and Other income's rates have
+  whose hover says it multiplies Focus and the Proving Grounds too (446: not a track's own project); the funnel's and Other income's rates have
   it in, summed from the tracks' engine parts); **Other income** (one line per source:
   "Proving Grounds ×6: +6.0/day" or "none built", each track's project grant, more sources to
   come; and "Sent this timeline", what the goals count); and one line for where it goes ("The

@@ -172,7 +172,7 @@ fn a_retirement_gap_runs_the_scouts_day_by_day() {
     // every track, nothing sent).
     let to = h.saga.timeline.as_ref().unwrap().day + r.p.career.gap_days;
     crate::modules::earth_tech::send(&r, &mut h);
-    let focus = crate::modules::earth_tech::focus_share(&r, &h);
+    let focus = crate::modules::earth_tech::focus_now(&r, &h);
     while h.saga.timeline.as_ref().unwrap().day < to {
         crate::modules::earth_tech::gap_day(&r, &mut h, focus);
         h.saga.timeline.as_mut().unwrap().day += 1;

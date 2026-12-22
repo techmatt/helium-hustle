@@ -32,6 +32,11 @@ rules (docs/rulings/sim.md); each knob in one line: [rulings/sim-knobs.md](rulin
   at the arrival: 28% of the ship credits in 378's baseline. With every open class out of
   reach, no ship is funded, but `idle_ships`, `ship_day` and `rush_day` still hold credits
   as for one; those credits count toward the reach, so the cheapest class comes back in.
+- **`grant`** (448; 100 by default, 0 off): a Science Institute Grant takes the ship's place when its worth
+  to the fleet beats the best class's strength at its price. Its worth is the points a day it adds
+  (its own and what its Focus moves, unticked tracks at half) × the days left, in rows, at
+  `ROW_STRENGTH` a row × the share of the calendar left. At today's numbers the first grant is worth
+  a quarter to a half of what its price buys in ships at best, so none is bought.
 - **`ship_day`** (340; 1200 by default, 0 off): in Act 2, from run day 1200 with a class
   open, the building pick skips a bottleneck's maker and stops after the boredom cap's
   building, `pg_run`'s Proving Grounds excepted (they are Earth Tech's, not the run's), and

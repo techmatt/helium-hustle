@@ -312,9 +312,10 @@ fn focus_redirects_a_share_of_passive_to_the_checked_tracks() {
     assert_eq!(pts(&g, "space") - s0, passive - redirected + redirected.mul_int(3), "the checked one gets it all");
 }
 
-/// The Rationalist multiplier (237) multiplies Active (what the player sends) only.
+/// The Rationalist multiplier (237) multiplies what the player sends and (448) what Focus
+/// redirects, not what Earth keeps where it is; the view says so, and the gap holds it.
 #[test]
-fn rationalist_standing_multiplies_active_only() {
+fn rationalist_standing_multiplies_what_is_sent_and_focus() {
     let r = rules();
     let mut g = act2(&r);
     super::set_rank(&r, &mut g, "rationalist", 4);
@@ -330,8 +331,9 @@ fn rationalist_standing_multiplies_active_only() {
     // The day's last step sends the stock (no production today: a lone stock of 10).
     earth_tech::day(&r, &mut g);
     let redirected = passive * share;
+    let focused = redirected.mul_int(3) * mult;
     assert_eq!(pts(&g, "industry") - i0, passive - redirected, "passive unmultiplied");
-    assert_eq!(pts(&g, "society") - s0, passive - redirected + redirected.mul_int(3) + f("10") * mult);
+    assert_eq!(pts(&g, "society") - s0, passive - redirected + focused + f("10") * mult);
     assert_eq!(
         g.saga.timeline.as_ref().unwrap().earth_tech_made - made,
         f("10") * mult,
@@ -339,6 +341,77 @@ fn rationalist_standing_multiplies_active_only() {
     );
     let v = r.view(&g).earth_tech.unwrap();
     assert_eq!(v.active_mult, mult, "live on the view");
+    assert_eq!((v.focus_share, v.focus), (share, focused), "the share as it was, its points multiplied");
+    assert_eq!(v.passive, passive.mul_int(3), "Earth's own, before any multiplier");
+    let lands = v.tracks.iter().fold(Fx::ZERO, |a, t| a + t.from_passive + t.from_focus);
+    assert_eq!(v.own_sources.iter().fold(Fx::ZERO, |a, x| a + x.per_day), lands);
+    // The gap: the ranks held at the retirement.
+    let days = (timeline::gap_end(&r, &g).unwrap() - g.saga.timeline.as_ref().unwrap().day) as i64;
+    let s0 = pts(&g, "society");
+    set(&mut g, "earth_tech_points", "0");
+    super::support::retire(&r, &mut g);
+    assert_eq!(pts(&g, "society") - s0, (passive - redirected + focused).mul_int(days));
+}
+
+/// 448: a Science Institute Grant, open from Act 2's start and repeatable at ×1.25: each adds
+/// 2 a day to Earth's own research and 1% to Focus's share, for the timeline.
+#[test]
+fn science_institutes_raise_earths_research_and_focus_for_the_timeline() {
+    use crate::modules::projects;
+    let r = rules();
+    let p = crate::content::content().project("science_institute_grant").unwrap();
+    let mut g = act2(&r);
+    assert!(projects::unlocked(&r, &g, p), "timeline 1 from the reveal");
+    super::set_rank(&r, &mut g, "humanist", 4);
+    r.apply(&mut g, &Action::SetEarthTechTrack { track: "society".into(), on: true }).unwrap();
+    let read = |g: &GameState| {
+        let v = r.view(g).earth_tech.unwrap();
+        (v.passive, v.focus_share)
+    };
+    let (own, share) = read(&g);
+    let first = projects::cost(&r, &g, p, "credits");
+    assert_eq!(first, p.costs["credits"]);
+    g.career.projects.completions.insert(p.id.clone(), 2);
+    assert_eq!(read(&g), (own + f("4"), share + f("0.02")));
+    assert_eq!(projects::cost(&r, &g, p, "credits"), first * f("1.25") * f("1.25"));
+    assert!(projects::unlocked(&r, &g, p), "never done");
+    let v = r.view(&g).earth_tech.unwrap();
+    assert!(v.own_sources.iter().any(|x| x.source == p.id && x.per_day == f("4")));
+    assert_eq!(v.focus_projects.iter().map(|x| (x.name, x.share)).collect::<Vec<_>>(), [(p.name.as_str(), f("0.02"))]);
+    // Through a retirement (the ranks fade, so Focus is read less theirs).
+    super::support::retire(&r, &mut g);
+    let less_ranks = |g: &GameState| earth_tech::focus_share(&r, g) - earth_tech::focus_rank_share(&r, g);
+    assert_eq!((read(&g).0, less_ranks(&g)), (own + f("4"), f("0.02")));
+    // Gone with the timeline, and open again from the next one's first day.
+    super::reach_arrival(&r, &mut g);
+    assert_eq!(read(&g).0, own);
+    assert!(projects::focus_added(&g).is_empty() && projects::unlocked(&r, &g, p));
+    assert_eq!(projects::cost(&r, &g, p, "credits"), first);
+    // However many, Focus stops at all of it.
+    g.career.projects.completions.insert(p.id.clone(), 150);
+    assert_eq!(earth_tech::focus_share(&r, &g), Fx::ONE);
+}
+
+/// 448: each of the Cortex's five branch capstones keeps its own bonus and adds 3 a day to
+/// Earth's own research.
+#[test]
+fn a_cortex_capstone_keeps_its_bonus_and_raises_earths_research() {
+    let r = rules();
+    let mut g = later(&r, 7);
+    let own = r.view(&g).earth_tech.unwrap().passive;
+    let gain = |g: &GameState, t: &str| earth_tech::gain_mult(&r, g, t);
+    let yards = |g: &GameState| crate::modifiers::modifier(&r, g, "earth_production_mult");
+    let (before, yards0) = (gain(&g, "society"), yards(&g));
+    g.career.cortex.ranks.insert("serenity-x".into(), 1);
+    assert_eq!((gain(&g, "society"), gain(&g, "industry")), (before * f("1.1"), before), "its own track's");
+    let v = r.view(&g).earth_tech.unwrap();
+    assert_eq!(v.passive, own + f("3"));
+    assert!(v.own_sources.iter().any(|x| x.source == "cortex"));
+    for n in ["logic-x", "rhetoric-x", "vigilance-x", "logistics-x"] {
+        g.career.cortex.ranks.insert(n.into(), 1);
+    }
+    assert_eq!(yards(&g), yards0 * f("1.05"), "Logistics' is still the shipyards'");
+    assert_eq!(r.view(&g).earth_tech.unwrap().passive, own + f("15"));
 }
 
 /// Matt's ruling (246, replacing 237's half): without player intervention (funnel 0, no Proving
@@ -449,7 +522,7 @@ fn fringe_opens_with_dr_quinns_scene_and_grows_from_focus_and_what_is_sent() {
     let mut h = g.clone();
     r.apply(&mut h, &Action::SetEarthTechTrack { track: "society".into(), on: true }).unwrap();
     let share = earth_tech::focus_share(&r, &h);
-    let split = earth_tech::passive_split(&r, &h, share);
+    let split = earth_tech::passive_split(&r, &h, earth_tech::focus_now(&r, &h));
     let of = |t: &str| split.iter().find(|x| x.0 == t).unwrap().2;
     assert_eq!(of("fringe"), of("society"));
     assert_eq!(of("fringe") + of("society"), (r.p.earth_tech.passive_per_day * share).mul_int(3));
@@ -560,7 +633,7 @@ fn a_projects_research_splits_with_none_lost() {
     g.saga.waves_beaten.insert(2);
     let gain = earth_tech::gain_mult(&r, &g, "space");
     assert!(gain > Fx::ONE, "Second Wave Broken");
-    let split = earth_tech::passive_split(&r, &g, Fx::ZERO);
+    let split = earth_tech::passive_split(&r, &g, earth_tech::Focus::NONE);
     let total = split.iter().fold(Fx::ZERO, |a, x| a + x.1);
     assert_eq!(total, r.p.earth_tech.passive_per_day.mul_int(3) + f("4"));
     let v = r.view(&g).earth_tech.unwrap();
@@ -568,43 +641,6 @@ fn a_projects_research_splits_with_none_lost() {
     assert_eq!(v.own_sources.iter().fold(Fx::ZERO, |a, x| a + x.per_day), lands);
     let (scope, want) = (v.own_sources[1].per_day, f("4") * gain);
     assert!(scope > want - f("0.001") && scope <= want, "the Telescope's 4 with the gain: {scope}");
-}
-
-/// 444: a save from before the tracks were ten times as long, put on this build's config,
-/// has its track points (and the Timeline chart's samples of them) ×10 once: every Tech
-/// level stands, what was made is untouched, and a second load changes nothing.
-#[test]
-fn an_older_saves_track_points_scale_once() {
-    let now = super::baseline();
-    let old = super::baseline_with(&[
-        ("earth_tech", "track_total", serde_json::json!("100000")),
-        ("earth_tech", "passive_per_day", serde_json::json!("1")),
-    ]);
-    let was = Rules::new(&old).unwrap();
-    let mut g = later(&was, 7);
-    let at = |id: &str| earth_tech::threshold(&was, crate::content::content().earth_tech(id).unwrap().row);
-    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("space".into(), at("momentum_tether_tech"));
-    was.advance(&mut g, 400);
-    let levels = |r: &Rules, g: &GameState| {
-        ["industry", "space", "society", "fringe"].map(|t| (earth_tech::tech_level(r, g, t), pts(g, t)))
-    };
-    let before = levels(&was, &g);
-    assert!(before[1].0 > 0);
-    let sample = |g: &GameState| g.saga.timeline.as_ref().unwrap().chronicle.samples.last().unwrap().earth_tech;
-    let (s0, made) = (sample(&g), g.saga.timeline.as_ref().unwrap().earth_tech_made);
-    assert!(s0 > Fx::ZERO);
-    let r = rules();
-    let mut h = GameState::from_json(&g.to_json()).unwrap();
-    h.rebase(now.clone());
-    r.check_state(&h).unwrap();
-    for (a, b) in before.iter().zip(levels(&r, &h)) {
-        assert_eq!((a.0, a.1.mul_int(10)), b);
-    }
-    assert_eq!(sample(&h), s0.mul_int(10));
-    assert_eq!(h.saga.timeline.as_ref().unwrap().earth_tech_made, made);
-    let mut again = GameState::from_json(&h.to_json()).unwrap();
-    again.rebase(now);
-    assert_eq!(again, h, "once");
 }
 
 /// In every timeline after the first, Fringe is open from day 0 (248).
@@ -654,7 +690,7 @@ fn fringes_branch_project_grows_fringe_every_day() {
     assert_eq!(pts(&g, "fringe") - f0, per, "its grant a day");
     assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made, made, "not counted as made");
     let f1 = pts(&g, "fringe");
-    earth_tech::gap_day(&r, &mut g, Fx::ZERO);
+    earth_tech::gap_day(&r, &mut g, earth_tech::Focus::NONE);
     assert_eq!(pts(&g, "fringe") - f1, per, "and in a retirement's gap");
 }
 

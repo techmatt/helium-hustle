@@ -32,6 +32,9 @@ pub use ship_funding::ShipFunding;
 const TRACKED_PROJECTS: [&str; 6] =
     ["artificial_cognition", "power_exchange", "ai_consciousness", "research_archive", "aegis", "deep_space_telescope"];
 
+/// The repeatable project whose every completion the read lists (448).
+const GRANT: &str = "science_institute_grant";
+
 pub const USAGE: &str = "\
   hh-sim timelines [--seed S] [--timelines N] [--player casual|medium|skilled|strong|expert] [--ideology AXIS|none] [--spec SPEC]
                    [--max-ticks T] [--config F] [--set module.key=value]... [--json] [--earth-tech PERCENT,PG[,TRACK+TRACK]] [--knobs k=v,...]
@@ -80,7 +83,7 @@ pub struct Fall {
     /// Earth Tech at the arrival (237): each open track's rows reached and its points.
     pub earth_tech: EarthTechRead,
     /// What the timeline completed and the year (258): each quest, then each of
-    /// [`TRACKED_PROJECTS`] as `project:<id>`.
+    /// [`TRACKED_PROJECTS`] as `project:<id>`, and each completion of [`GRANT`] (448).
     pub done: Vec<(String, i64)>,
     /// The timeline's launches (each weighted by how full) as each quest completed, and
     /// `end` at its end (299: Feed the Yards' read).
@@ -132,7 +135,7 @@ type TrackPoints = Vec<(&'static str, Fx)>;
 /// What Focus gives each track over a day from this state (447).
 fn focus_gain(r: &hh_core::Rules, g: &hh_core::GameState) -> TrackPoints {
     use hh_core::modules::earth_tech as et;
-    et::passive_split(r, g, et::focus_share(r, g))
+    et::passive_split(r, g, et::focus_now(r, g))
         .into_iter()
         .filter(|x| x.2 > Fx::ZERO)
         .map(|(t, _, f)| (t, f * et::gain_mult(r, g, t)))
@@ -260,6 +263,8 @@ struct Falls {
     launches: Vec<(String, i64)>,
     /// The most Ships-group completions seen this timeline ([`Fall::ships_built`]).
     ships_built: u32,
+    /// [`GRANT`]'s completions at the last look.
+    grants: u32,
     built: [bool; TRACKED_PROJECTS.len()],
     /// The career's completed quests at the last look.
     quests: std::collections::BTreeSet<String>,
@@ -525,6 +530,12 @@ impl Watch for Falls {
                 }
                 self.built[i] = built;
             }
+            let grants =
+                hh_core::content::content().project(GRANT).map_or(0, |p| hh_core::modules::projects::completions(g, p));
+            for _ in self.grants..grants {
+                self.done.push((format!("project:{GRANT}"), y));
+            }
+            self.grants = grants;
         }
         // Timeline 1 starts at the reveal (Act 2's year), not with Act 1.
         if !had && self.falls.is_empty() {
@@ -684,6 +695,7 @@ fn resumed(s: &Session, mut w: Falls) -> Falls {
     for (i, id) in TRACKED_PROJECTS.iter().enumerate() {
         w.built[i] = hh_core::modules::projects::completed(g, id);
     }
+    w.grants = hh_core::content::content().project(GRANT).map_or(0, |p| hh_core::modules::projects::completions(g, p));
     // Quests a fall completes land on the tick after it (`Falls::tick`), and a state is saved
     // on the falling tick: those are the last timeline's, not the resumed one's.
     w.resumed = true;
@@ -707,6 +719,7 @@ fn falls(s: &Session, want: u32, send: Option<Send>) -> Falls {
         done: Vec::new(),
         launches: Vec::new(),
         ships_built: 0,
+        grants: 0,
         built: [false; TRACKED_PROJECTS.len()],
         quests: Default::default(),
         just_fell: false,
@@ -758,7 +771,7 @@ fn start(config: &hh_core::Config, seed: u64, want: u32, frozen: &Frozen) -> Res
     let json = crate::files::read(&f).map_err(|e| format!("--from {e}"))?;
     let mut state = hh_core::GameState::from_json(&json).map_err(|e| format!("--from {f}: {e}"))?;
     if frozen.config_given {
-        state.rebase(config.clone());
+        state.config = std::sync::Arc::new(config.clone());
     }
     let ended = state.saga.ended;
     Ok((Session::resume(state).map_err(|e| format!("--from {f}: {e}"))?, ended + want))

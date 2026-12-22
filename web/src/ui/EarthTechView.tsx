@@ -195,15 +195,14 @@ function rateParts(t: EarthTechTrackView): string {
 /** A multiplier, at most three places, trailing zeros cut ("1", "1.05"). */
 const times = (x: string) => n(x).toFixed(3).replace(/\.?0+$/, '');
 
-/** The Rationalist multiplier on the Earth Tech you direct (the funnel's and Other income's), as
- * a chip beside the funnel (368: shown there; its hover says it covers the Proving Grounds too, 446: not a
- * track's own project). */
-function ActiveMult({ et }: { et: ETView }) {
+/** The Rationalist multiplier on the Earth Tech you direct (Focus's since 448, the funnel's and
+ * the Proving Grounds'; 446: not a track's own project), as a chip beside Focus and the funnel. */
+function ActiveMult({ et, id }: { et: ETView; id: string }) {
   return (
     <span
       class="et-mult"
-      data-testid="et-active-mult"
-      {...tip(`What you send, the funnel and your Proving Grounds, reaches Earth ×${times(et.active_mult)}: +${pct(n(et.active_per_rank))} per positive Rationalist rank, and a Cortex Theorem's part per positive rank on any faction. The rates shown here include it; Earth's own research and a track's own project are not multiplied.`)}
+      data-testid={id}
+      {...tip(`What you direct (Focus, the funnel and your Proving Grounds) counts ×${times(et.active_mult)}: +${pct(n(et.active_per_rank))} per positive Rationalist rank, and a Cortex Theorem's part per positive rank on any faction. The rates shown here include it; the rest of Earth's own research and a track's own project are not multiplied.`)}
     >
       Rationalist ×{times(et.active_mult)}
     </span>
@@ -233,10 +232,10 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
           Earth's scientists make {rate(tot.own)}
           {own && `, distributing their research between ${own}`}.
         </p>
-        {et.own_sources.some((x) => x.project !== null) && (
+        {et.own_sources.length > 1 && (
           <ul class="et-sources muted small" data-testid="et-own-sources">
             {et.own_sources.map((x) => (
-              <li key={x.project ?? 'own'} data-source={x.project ?? 'own'}>
+              <li key={x.source} data-source={x.source}>
                 {x.name}: +{rate(n(x.per_day))}
               </li>
             ))}
@@ -256,7 +255,8 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
               </span>{' '}
               <span class="et-part-rate" data-testid="et-focus-rate">
                 {rate(n(et.focus))}
-              </span>
+              </span>{' '}
+              {n(et.active_mult) !== 1 && <ActiveMult et={et} id="et-focus-mult" />}
             </span>
             <span class="small">{et.checked.length ? 'of Earth’s own research goes to the tracks you tick.' : 'You tick no track, so it goes nowhere.'}</span>
             <ul class="et-sources muted small" data-testid="et-focus-sources">
@@ -267,6 +267,11 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
                 +{pct(n(et.focus_per_rank))} per positive ideology rank
                 {positive.length > 0 && `: +${pct(fromRanks)} (${positive.map((r) => `${capitalize(r.axis)} ${r.rank}`).join(', ')})`}
               </li>
+              {et.focus_projects.map((p) => (
+                <li key={p.project} data-source={p.project}>
+                  {p.name}: +{pct(n(p.share))}
+                </li>
+              ))}
             </ul>
           </div>
           <div class="et-part" data-part="funnel">
@@ -278,7 +283,7 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
               <span class="et-part-rate" data-testid="et-funnel-rate">
                 {rate(tot.funnel)}
               </span>{' '}
-              <ActiveMult et={et} />
+              <ActiveMult et={et} id="et-active-mult" />
             </span>
             <input
               type="range"

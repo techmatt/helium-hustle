@@ -1018,6 +1018,11 @@ pub enum ProjectReward {
     EarthResearchPerDay {
         amount: Fx,
     },
+    /// Focus's share of Earth's own research is `amount` more (0.01: a share of 20% is 21%)
+    /// while the project counts as completed (448, `earth_tech::focus_share`).
+    FocusAdd {
+        amount: Fx,
+    },
     /// One warship of type `ship` (a `configs/battle.json` row) joins the timeline's fleet
     /// at completion (248, AEGIS): once, not rebuilt if lost.
     Ship {

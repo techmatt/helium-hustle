@@ -362,6 +362,10 @@ impl Content {
                     ProjectReward::EarthResearchPerDay { amount } => {
                         need(*amount > Fx::ZERO, format!("{w}: earth_research_per_day needs a positive amount"))
                     }
+                    ProjectReward::FocusAdd { amount } => need(
+                        *amount > Fx::ZERO && *amount <= Fx::ONE,
+                        format!("{w}: focus_add needs an amount above 0, at most 1"),
+                    ),
                     ProjectReward::Ship { ship } => need(
                         crate::battle::shipped().cfg.ship(ship).is_some(),
                         format!("{w}: ship {ship:?} is not a battle config ship type"),

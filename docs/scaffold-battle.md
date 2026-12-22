@@ -88,7 +88,10 @@ bring skilled's own ships back into that band, the yards still building most of 
 - **The three waves** (319). Winning wave `i` at `ρ_i > 1` leaves about `E·√(1 − 1/ρ_i²)` (the
   square law), plus repair and the gap's new ships; at rank 0 `T_1·W_1 : T_2·W_2 : T_3·W_3` is about
   100 : 112 : 215 (342's threats), so the mothership falls to a fleet well over twice wave 1's. Targets (Matt, Dec 9): the generalist never wins
-  wave 1 in timeline 1 (endless), first wins it in timeline 2 or 3; the expert progresses visibly slower. The mothership
+  wave 1 in timeline 1 (endless), first wins it in timeline 2 or 3; the expert progresses visibly slower. **`σ` now (Matt, Dec 22; 448):** sized so skilled wins as many waves in
+  timelines 2-4 as before 444 weakened its late rows: about the old `σ` × skilled's `E` now over
+  `E` then, and a little less, since wave 3 needs twice wave 1's `ρ` and the old fleet's
+  strength varied more. That stands in for the sizing that follows until Matt raises it. The mothership
   (Matt, Dec 11; 331): `σ` alone is sized against the strongest sim player (the hands-free
   set) so its median first fall is around timeline 4 and none falls it in timeline 2: the
   carried records, Focus and Insight must add to a timeline before `E` reaches wave 3's

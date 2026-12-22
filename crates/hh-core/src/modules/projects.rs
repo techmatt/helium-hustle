@@ -127,14 +127,28 @@ pub fn live_rewards_of(g: &GameState) -> impl Iterator<Item = (&'static Project,
 /// What completed projects add to Earth's own research a day (444, `earth_research_per_day`),
 /// each with its amount times its completions, in content order.
 pub fn earth_research(g: &GameState) -> Vec<(&'static Project, Fx)> {
-    completed_in_order(g)
-        .into_iter()
-        .flat_map(|(p, n)| p.rewards.iter().map(move |r| (p, r, n)))
-        .filter_map(|(p, r, n)| match r {
-            ProjectReward::EarthResearchPerDay { amount } => Some((p, amount.mul_int(i64::from(n)))),
-            _ => None,
-        })
-        .collect()
+    amounts(g, |r| match r {
+        ProjectReward::EarthResearchPerDay { amount } => Some(*amount),
+        _ => None,
+    })
+}
+
+/// What completed projects add to Focus's share (448, `focus_add`), each with its amount
+/// times its completions, in content order.
+pub fn focus_added(g: &GameState) -> Vec<(&'static Project, Fx)> {
+    amounts(g, |r| match r {
+        ProjectReward::FocusAdd { amount } => Some(*amount),
+        _ => None,
+    })
+}
+
+/// Each completed project's reward `amount` picks, times its completions, in content order.
+fn amounts(g: &GameState, amount: impl Fn(&ProjectReward) -> Option<Fx>) -> Vec<(&'static Project, Fx)> {
+    let mut v = Vec::new();
+    for (p, n) in completed_in_order(g) {
+        v.extend(p.rewards.iter().filter_map(&amount).map(|a| (p, a.mul_int(i64::from(n)))));
+    }
+    v
 }
 
 /// Like [`live_rewards`], with each reward's project's completion count.

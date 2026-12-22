@@ -1949,7 +1949,7 @@ export function loadSavedCheckpoint(c: SavedCheckpoint): void {
           save: {
             revision: engine.rulesRevision(),
             configHash,
-            // 444: a stale one onto this build's config, as an older save's load does.
+            // A stale one onto this build's config, as an older save's load does.
             state: checkpointStale(f) ? engine.rebaseConfig(f.state, baselineConfig) : f.state,
             seed: f.seed,
             scenario: null,

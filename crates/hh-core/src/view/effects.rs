@@ -361,8 +361,15 @@ const TALENT_KEYS: &[KeyLine] = &[
         true,
     )
     .reads(Form::Pct),
-    k("active_per_rank_add", Plain("Earth Tech"), Some("earth_tech_points"), "Active per positive ideology rank", true)
-        .reads(Form::Pct),
+    k(
+        "active_per_rank_add",
+        Plain("Earth Tech"),
+        Some("earth_tech_points"),
+        "Focus and what you send, per positive ideology rank",
+        true,
+    )
+    .reads(Form::Pct),
+    k("earth_research_add", Plain("Earth's own research"), Some("earth_tech_points"), "Earth Tech a day", true),
 ];
 
 /// Career flags whose effect is said in prose (the item's description), not lines: what they
@@ -944,6 +951,10 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
                 "Earth's own research",
                 vec![EffectItem::new(Some("earth_tech_points"), Form::Add, *amount, "Earth Tech a day", true)],
             )),
+            ProjectReward::FocusAdd { amount } => out.push(group(
+                "Earth Tech",
+                vec![EffectItem::new(Some("earth_tech_points"), Form::Pct, *amount, "Focus", true)],
+            )),
             ProjectReward::Ship { ship } => {
                 let name = crate::battle::shipped().cfg.ship(ship).map_or(ship.as_str(), |s| s.name.as_str());
                 out.push(group("Joins Earth's fleet", vec![EffectItem::new(None, Form::Num, Fx::ONE, name, true)]))
@@ -1049,6 +1060,7 @@ fn reward_sentence(reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<
         ProjectReward::EarthResearchPerDay { amount } => {
             format!("Earth's scientists make {} more Earth Tech a day.", words(*amount))
         }
+        ProjectReward::FocusAdd { amount } => format!("Focus +{}%.", words(amount.mul_int(100))),
         ProjectReward::Ship { ship } => {
             let name = crate::battle::shipped().cfg.ship(ship).map_or(ship.as_str(), |s| s.name.as_str());
             // "An Ark", "An AEGIS" (341: "A Ark").

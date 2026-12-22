@@ -295,6 +295,7 @@ fn project_reward(r: &ProjectReward) -> Vec<Row> {
         ProjectReward::EarthResearchPerDay { amount } => {
             vec![row("Earth's own research a day", "add").value(*amount).unit("yield")]
         }
+        ProjectReward::FocusAdd { amount } => vec![row("Focus's share", "add").value(*amount).unit("yield")],
         ProjectReward::Ship { ship } => vec![row(format!("fleet: {}", ship_name(ship)), "add").value(Fx::ONE)],
         ProjectReward::DemandMult { good, value } => {
             vec![row(format!("{} demand at launch", res(good)), "mult").value(*value).unit("yield")]
@@ -480,8 +481,8 @@ fn command_rows(x: &hh_core::content::Command) -> Vec<Row> {
 
 /// What an ideology rank does: through a tag, a tagged building's or research item's price
 /// (rounded as charged), a tagged tool command's relief, a tagged building's boredom relief
-/// and cap; and from the config, the Humanist rank's Insight, the Rationalist rank's Active
-/// Earth Tech and an axis's Earth concern a day. Not rowed: Focus's share per rank, which
+/// and cap; and from the config, the Humanist rank's Insight, the Rationalist rank's
+/// multiplier on Focus and Active Earth Tech and an axis's Earth concern a day. Not rowed: Focus's share per rank, which
 /// every axis's ranks sum into (`earth_tech.focus_per_rank`).
 fn rank_rows(r: &Rules, config: &Value, axis: &str) -> Vec<Row> {
     let c = content();
@@ -539,7 +540,9 @@ fn rank_rows(r: &Rules, config: &Value, axis: &str) -> Vec<Row> {
         }
     }
     if axis == hh_core::modules::earth_tech::RATIONALIST {
-        v.push(row("Earth Tech: Active", "mult").value(hh_core::modules::earth_tech::rationalist_active(r, 1)));
+        v.push(
+            row("Earth Tech: Focus and Active", "mult").value(hh_core::modules::earth_tech::rationalist_active(r, 1)),
+        );
     }
     if let Some(per) = fx(&param("scouts", "concern_per_rank")[axis]) {
         v.push(row("Earth concern a day", "add").value(per));

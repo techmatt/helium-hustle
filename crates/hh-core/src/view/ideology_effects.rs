@@ -25,7 +25,7 @@ use crate::state::GameState;
 /// - `focus`: the ideology part of Earth Tech's Focus share of passive (control), `value` =
 ///   `step` × `rank` (positive ranks summed over the axes, at most 1; the Earth Tech
 ///   record's base is not ideology's, 246); no axis.
-/// - `active`: Rationalist's part of Earth Tech's Active multiplier, `value` = 1 + `step` ×
+/// - `active`: Rationalist's part of the multiplier on Earth Tech's Focus and Active, `value` = 1 + `step` ×
 ///   `rank` (positive Rationalist ranks; a Cortex Theorem's per-rank part is told on the
 ///   Cortex, 266).
 /// - `concern`: Earth concern + `value` a day = `step` (`concern_per_rank`) × `rank` × `factor`

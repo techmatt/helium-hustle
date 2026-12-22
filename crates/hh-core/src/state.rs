@@ -921,31 +921,6 @@ impl GameState {
         Ok(g)
     }
 
-    /// Puts the state on `config` in place of its own (a save from an earlier build, tried on
-    /// this one's). Its Earth Tech track points, and the Timeline chart's samples of them,
-    /// scale with the track's length (`track_total`; 444 made it ×10), so no track loses a
-    /// level. The state then holds the new config, so a second call scales nothing.
-    pub fn rebase(&mut self, config: Config) {
-        let total = |c: &Config| match c.module("earth_tech").and_then(|m| m.params.get("track_total")) {
-            Some(crate::config::Param::Fx(v)) if *v > Fx::ZERO => Some(*v),
-            _ => None,
-        };
-        if let (Some(was), Some(now)) = (total(&self.config), total(&config)) {
-            if was != now {
-                let scale = |v: &mut Fx| *v = v.checked_mul(now / was).unwrap_or(Fx::MAX);
-                let samples = |c: &mut Chronicle| {
-                    Arc::make_mut(&mut c.samples).iter_mut().for_each(|s| scale(&mut s.earth_tech));
-                };
-                if let Some(t) = self.saga.timeline.as_mut() {
-                    t.earth_tech.tracks.values_mut().for_each(scale);
-                    samples(&mut t.chronicle);
-                }
-                Arc::make_mut(&mut self.saga.history).iter_mut().for_each(|h| samples(&mut h.chronicle));
-            }
-        }
-        self.config = Arc::new(config);
-    }
-
     /// FNV-1a of the JSON form less the config, as 16 hex digits: equal
     /// fingerprints, equal play (the replay and native = wasm checks). The
     /// config is pinned apart (`Config::hash`, the golden's config hash), so

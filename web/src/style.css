@@ -4741,7 +4741,7 @@ button.go:hover:not(:disabled) {
   padding-top: 6px;
   border-top: 1px solid var(--line);
 }
-/* The Rationalist multiplier on what you direct, a chip beside the funnel's rate (237). */
+/* The Rationalist multiplier on what you direct, a chip beside Focus's (448) and the funnel's (237) rate. */
 .et-mult {
   font-family: var(--font-body);
   font-size: 12px;

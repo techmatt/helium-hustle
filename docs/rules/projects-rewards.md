@@ -9,7 +9,7 @@ split from it in 440. What each row gives: [projects-rows.md](projects-rows.md).
 least once in its scope (`timeline`: every later run of the timeline), and only then: a project's effects never outlive its completion, so after a
 timeline's end a global project is offered again and re-funding it brings them back. A repeatable row's numeric rewards stack per completion, adding (the
 bonus-stacking ruling): `n` completions of a ×`v` multiplier give `1 + (v − 1) × n` (floored
-at 0), and `n` times each starting building; the others live once (no row repeats yet):
+at 0), and `n` times each starting building; the two Earth Tech amounts and `focus_add` `n` times theirs; the others live once:
 
 - `starting_buildings`: free bonus buildings at the start of every run, free extras (Matt,
   130): owned and running, so every building count (quest conditions, research shown at a
@@ -30,6 +30,8 @@ at 0), and `n` times each starting building; the others live once (no row repeat
 - `earth_research_per_day` (444): `amount` × completions a day more of Earth's own research in
   all, split evenly over the open tracks with passive growth: part of passive, so Focus
   redirects its share and it runs in the gaps ([earth_tech.md](earth_tech.md), *Passive*).
+- `focus_add` (448): `amount` × completions added to Focus's share, the whole at most 1
+  ([earth_tech.md](earth_tech.md), *Focus*).
 - `ship`: one warship of type `ship` joins the timeline's fleet at Earth at each
   completion (a repeatable row's every one, 299), not rebuilt if lost ([scouts.md](scouts.md); 248, AEGIS).
 - `boredom_modifiers`: `command_boredom` replaces the named commands' flat boredom per

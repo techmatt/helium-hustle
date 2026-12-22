@@ -63,7 +63,10 @@ battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship 
 - **Wave strength for strong play (Matt, Dec 10; 327).** The waves were too easy for strong
   play: better to err toward going a bit slower and getting benefits first. Every wave's
   strength scales together with one general knob (`waves.swarm_scale`), never per wave; shown
-  odds keep reading the strength ratio. **Sized against the strongest player** (Matt, Dec 11;
+  odds keep reading the strength ratio. **A weaker swarm for now (Matt, Dec 22; 448):** the scale
+  is sized so skilled wins as many waves in timelines 2-4 as before 444 (Earth's research
+  ×10, which weakened its late rows), every wave together; this replaces the next sentence's
+  sizing until Matt raises the scale again himself. **Sized against the strongest player** (Matt, Dec 11;
   331, amendment #11975, replacing 327's "skilled's best play about timeline 5"): the
   mothership should take carried progress (records, Focus, Insight carry, talents) even for
   the best play, so whichever sim player is strongest (since 331 the hands-free set) first

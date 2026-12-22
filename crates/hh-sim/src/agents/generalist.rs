@@ -182,6 +182,7 @@ pub const KNOBS: &[&str] = &[
     "fringe_alone",
     "fringe_years",
     "research_projects",
+    "grant",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -340,6 +341,16 @@ pub struct Generalist {
     /// arrival, the cheapest first (`research_projects=N`, 447; 0 off): what they add is worth
     /// the days left, gaps included. Strategy, not a rule.
     research_projects: u64,
+    /// A repeatable project that raises Earth's own research and Focus (448, the Science
+    /// Institute Grant: read off its rewards, no name here) takes a ship's place while this
+    /// percent of what it is worth to the fleet ([`grant_strength`]: the points it adds over the
+    /// years left) comes to at least the best class's strength at its price (`grant=N`, 448; 100
+    /// by default, 0 off). At 100 it never does: bought anyway, a grant cost the fleet about 6%
+    /// of its strength. Strategy, not a rule; its reads: experiments/results/448_institutes_and_swarm_cut.
+    grant: i64,
+    /// The grant funded at the last look, if any: while it owes science the funnel stays shut
+    /// (its science is worth more there than as Earth Tech).
+    granting: Option<&'static str>,
     /// The first timeline whose Earth Tech ticks Industry alone (`industry=N`, 330;
     /// [`INDUSTRY_FROM`] by default, 0 none). Strategy, not a rule.
     industry: u32,
@@ -659,6 +670,8 @@ impl Generalist {
             fringe_alone: k.get("fringe_alone", 0) > 0,
             fringe_years: k.get("fringe_years", 20).clamp(0, 1000) as u64,
             research_projects: k.get("research_projects", 0).clamp(0, 1000) as u64,
+            grant: k.get("grant", 100).clamp(0, 100_000),
+            granting: None,
             rank_goal: None,
             ship_reach: ship_knob("ship_reach", 50, 0).clamp(0, 10_000),
             ship_share: k.get("ship_share", k.get("fund_share", 50)).clamp(0, 100),
@@ -1381,6 +1394,15 @@ impl Generalist {
         } else {
             None
         };
+        // `grant` (448): the grant open now, with its worth to the fleet as battle strength.
+        let grant = if self.grant > 0 {
+            let (v, r, g) = p.view_rules_state();
+            grant_project(v)
+                .filter(|_| Self::act2(v))
+                .map(|id| (id, grant_strength(r, g, id).mul_ratio(self.grant, 100)))
+        } else {
+            None
+        };
         // 326: each class once first, only once the career has felled the mothership and
         // until it holds the entry for building every class (Full Roster).
         let roster = !self.simple_ships && !roster_earned(&p.session().state) && p.session().state.saga.repelled != 0;
@@ -1444,7 +1466,10 @@ impl Generalist {
             Some(id) => Some(id),
             None => ship,
         };
-        let ship = raises.or(ship);
+        // `grant` (448): in the ship's place while it is worth more at its price (none while the
+        // table's project runs, as a ship).
+        let grant = grant.filter(|_| first.is_none()).and_then(|(id, worth)| grant_beats(v, id, worth, &reach));
+        let ship = grant.or(raises).or(ship);
         // (The objective's project leaves the target's credits: under a project the target
         // is something the run needs (a processor, a bottleneck's maker, a cost's maker), and
         // taking its credits once stalled a run short of its pad. The table's project comes
@@ -1461,7 +1486,7 @@ impl Generalist {
             v.research.iter().filter(|r| researchable(r)).map(|r| r.cost).min().unwrap_or(Fx::ZERO)
         };
         let mut acts = Vec::new();
-        // A repeatable row (299: only the Ships group's classes) stays open after a completion.
+        // A repeatable row (the Ships group's classes, 299; the grant, 448) stays open after a completion.
         for x in v.projects.iter().filter(|x| super::fundable(x)) {
             let ours = match first {
                 Some(id) => id == x.id,
@@ -1510,6 +1535,7 @@ impl Generalist {
             }
         }
         drop(reach);
+        self.granting = grant;
         self.side_note = match side_days {
             // i64::MAX days: paid into, worth nothing today (no excess energy to sell).
             Some((id, i64::MAX)) if side_funded => format!("; funding {id} (paid into)"),
@@ -2092,15 +2118,17 @@ impl Generalist {
         let research_waits = next_research(v, focus).is_some_and(|(id, cost)| {
             fits(cost) && (cost <= reach || Some(id) == focus || self.buys_science_for(v, aim, cost))
         });
-        let project_science = match aim {
-            Aim::Project(id) => v.projects.iter().any(|x| {
-                x.id == *id
+        let owes_science = |id: &str| {
+            v.projects.iter().any(|x| {
+                x.id == id
                     && x.costs
                         .get("science")
                         .is_some_and(|n| x.progress.get("science").copied().unwrap_or(Fx::ZERO) < *n)
-            }),
-            _ => false,
+            })
         };
+        // (`grant`, 448: nor while the grant being funded does.)
+        let project_science =
+            matches!(aim, Aim::Project(id) if owes_science(id)) || self.granting.is_some_and(owes_science);
         // `funnel_day` (331; 600 by default since 332): from that run day on, from timeline 2,
         // waiting research no longer holds the funnel shut (the hands-free set's `send science
         // 100%`), unless (`charter_wait`, 335) the run's Proving Grounds Charter still shows
@@ -2179,7 +2207,7 @@ impl Generalist {
     }
 }
 
-/// A Ships-group class is open (299: only the classes are repeatable).
+/// A Ships-group class is open (299).
 fn ships_open(v: &View) -> bool {
     v.projects.iter().any(|x| x.group == Some("ships") && x.repeatable && x.unlocked)
 }

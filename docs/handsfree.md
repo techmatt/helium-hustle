@@ -70,10 +70,11 @@ ratio (1.0 is an even fight), waves won and how far the arrival got.
 
 **Where it stands (436, rules 167):** the shipped set (four programs) destroys the mothership
 in 5 of 24 careers within 8 timelines at `swarm_scale` 3.25 (fresh seeds 6705-6728; mean score
-8.08, wave-1 ratio 1.61). `swarm_scale` was sized against it when it was the strongest sim
+8.08, wave-1 ratio 1.61). 448 lowered the scale, sized against skilled, and this
+set has not been read since. Before that the scale was sized against this set, then the strongest sim
 player (Matt, Dec 11: median first fall about timeline 4, none in 2;
-[rulings/battle.md](rulings/battle.md)) and won 43 of 48 (342, rules 129), so it is now far
-short of that; whether the set is re-tuned or the scale moves is open. Its variables: `FUNNEL_DAY` (all science to Earth
+[rulings/battle.md](rulings/battle.md)) and won 43 of 48 (342, rules 129), so 436's read is far
+short of that; whether the set is re-tuned is open. Its variables: `FUNNEL_DAY` (all science to Earth
 from that day), `CLIMBED` (the earner's flag that frees `research cheapest`) and
 `SPACE_TIMELINE` / `SPACE_RUN` (Focus turns from Industry to Aerospace); `RANK` is 328's. Reads:
 `experiments/results/331_handsfree_retune_and_skilled_fallback/` and `339_…/`.

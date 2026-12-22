@@ -82,7 +82,7 @@ timeline starts in Act 3, from 2100.
 `worth` (319: how it fights over its √(hull × fire), fitted on 25k random-mix fights so a
 mix's estimate matches its fight; refit in 342; AEGIS 1, not fitted; the swarm's 1), times one display
 scale, `waves.strength_scale` in `configs/battle.json` (281, Matt: small numbers; 355, Matt: wave 1's
-base strength, at intel rank 0, reads 100, so rising intel shows as wave 1 above 100; it moves no ratio, odds or
+base strength, at intel rank 0, reads 100, so rising intel shows as wave 1 above 100, and it is refit when `swarm_scale` moves; it moves no ratio, odds or
 outcome; estimates are kept unrounded), times its side's strength: Earth's combat strength
 (ship tech included) or the swarm's at its intel rank (`swarm_scale` times intel's,
 `scouts::arrival_strength`). A
