@@ -74,7 +74,23 @@ import {
 } from './save';
 import { gameActions } from './gameActions';
 import { memoryDb, openIndexedDb, type SaveDb } from './savedb';
-import { BREAK_ON_LOAD_KEY, CHEATS_KEY, CLAIM_KEY, FAST_CHEAT_KEY, HIDE_SEEN_POPUPS_KEY, LIBRARY_KEY, NOT_SETTINGS, RELOAD_NOTICE_KEY, STORAGE_PREFIX, TALENTS_KEY, refusedKey, skipKey } from './storageKeys';
+import {
+  BREAK_ON_LOAD_KEY,
+  CHEATS_KEY,
+  CLAIM_KEY,
+  FAST_CHEAT_KEY,
+  HIDE_SEEN_POPUPS_KEY,
+  LIBRARY_KEY,
+  NOT_SETTINGS,
+  RELOAD_NOTICE_KEY,
+  SPEED_AFTER_RETIREMENT_KEY,
+  STARTUP_KEY,
+  STORAGE_PREFIX,
+  TALENTS_KEY,
+  refusedKey,
+  skipKey,
+} from './storageKeys';
+import { markAfterChange, markAfterImport, markText, newRunSpeedOf, readAfterRetirement, readMark, type AfterRetirement } from './startupMark';
 import {
   AUTOSAVE_MS,
   LIBRARIES_FORMAT,
@@ -189,6 +205,12 @@ export interface Store {
   hideSeenPopups: boolean;
   /** (416) Settings' "Break on load failure" (per browser; on by default). */
   breakOnLoad: boolean;
+  /** (435) Settings' "Speed after retirement" (per browser; `pause` by default). */
+  afterRetirement: AfterRetirement;
+  /** (435) The startup program's slot as the page keeps it beside its library copy
+   * (startupMark.ts): the game's own mark while Bootstrap holds, and while it does not the
+   * mark waiting for it (the Library's row still shows it). */
+  startupMark: number | null;
   /** (416) The line the game last broke on (a failed `load`, a `break`): Programs opens on
    * its tab (`id` new: App opens it once, after a space battle if one holds the screen) and,
    * while paused and the tab holds `entries` (its lines as the break found them, JSON),
@@ -279,6 +301,8 @@ export const store: Store = {
   storyPages: [],
   hideSeenPopups: storageGet(HIDE_SEEN_POPUPS_KEY) !== '0',
   breakOnLoad: storageGet(BREAK_ON_LOAD_KEY) !== '0',
+  afterRetirement: readAfterRetirement(storageGet(SPEED_AFTER_RETIREMENT_KEY)),
+  startupMark: null,
   programBreak: null,
   skips: Object.fromEntries(DEV_SKIPS.map((k) => [k.id, (storageGet(skipKey(k.id)) ?? (k.on ? '1' : '0')) === '1'])) as Record<DevSkip, boolean>,
   // On unless switched off (Matt, 289: on by default for now).
@@ -317,7 +341,7 @@ function emit(): void {
 // unattended: a run summary's Continue, a popup's or scene's pages, and a fall's timeline
 // summary (its battle presses its own Continue once the battle is over: App's
 // `ArrivalBattle`). Once nothing holds the clock, play resumes at the speed set before the
-// screen, not the 1x a Continue by hand plays (Matt, 117).
+// screen (435: as a Continue by hand does while the autoplayer is on, `newRunSpeed`).
 
 /** How long each screen stays up before it is pressed on. */
 const CLICK_MS = 700;
@@ -341,7 +365,7 @@ function scheduleClickThrough(): void {
 function clickThrough(): void {
   clickTimer = null;
   if (stoodDown || !clickingThrough() || !held()) return;
-  // A Continue's own setSpeed(1) records 1: the speed to resume is read first.
+  // A Continue's own setSpeed records its speed: the speed to resume is read first.
   const resume = speedBeforeHold;
   if (store.summary) continueAfterRetirement();
   else if (store.fall?.phase === 'battle') return;
@@ -529,6 +553,20 @@ export function setBreakOnLoad(on: boolean): void {
   emit();
 }
 
+/** (435) Settings' "Speed after retirement" (remembered per browser). */
+export function setAfterRetirement(choice: AfterRetirement): void {
+  store.afterRetirement = choice;
+  storageSet(SPEED_AFTER_RETIREMENT_KEY, String(choice));
+  emit();
+}
+
+/** (435) The speed a new run starts at (a retirement, a fall or a won timeline, Act 1's
+ * end): Settings' "Speed after retirement". The live autoplayer keeps the speed it had. */
+function newRunSpeed(): Speed {
+  const v = store.view;
+  return newRunSpeedOf(autoplayLive() ? 'keep' : store.afterRetirement, speedBeforeHold, v.game_speeds, (s) => offeredSpeed(v, s, fastSpeeds(v)));
+}
+
 /** Settings' skip switches (remembered per browser). */
 export function setDevSkip(id: DevSkip, on: boolean): void {
   store.skips = { ...store.skips, [id]: on };
@@ -672,6 +710,7 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
   if (!stoodDown && !pilotRunning()) {
     const stored = storageGet(LIBRARY_KEY);
     const now = JSON.stringify(v.library);
+    let libraryRefused = false;
     if (reset && stored !== null && stored !== now) {
       const notice = store.notice;
       let ok = false;
@@ -688,8 +727,12 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
         // below; the refused one is kept aside, never lost.
         store.notice = notice;
         storageSet(refusedKey(LIBRARY_KEY), stored);
+        libraryRefused = true;
       }
     }
+    // 435: the startup mark is the library's, kept beside it: read against the stored
+    // library, before the copy below replaces it.
+    v = keepStartupMark(v, reset, libraryRefused ? null : stored, libraryRefused);
     const after = JSON.stringify(v.library);
     if (after !== stored) storageSet(LIBRARY_KEY, after);
     // 360: the Talents library likewise (after the program library: a library from before
@@ -743,8 +786,8 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     checkpoint();
     save();
   } else if (before !== undefined && (v.run > before || fellRetired) && v.last_run && !reset) {
-    // A run just ended: show its summary with the clock stopped; Continue plays the new
-    // run at 1x, whatever speed was set before (Matt, 117).
+    // A run just ended: show its summary with the clock stopped; Continue starts the new
+    // run at Settings' "Speed after retirement" (435; 1x before, Matt, 117).
     store.summary = v.last_run;
     // A beaten wave still open as the run ended closes with it (341: the clock runs under a
     // wave since 338, and after the summary's Continue the old wave replayed from its start).
@@ -761,14 +804,14 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
       ? { starting_credits: c.starting_credits, boredom_resistance: c.boredom_resistance, buy_power_mult: c.buy_power_mult }
       : null;
     holdClock();
-    resumeSpeed = 1;
     playlog.log('retirement', { ended: v.last_run.run, forced: v.last_run.forced, days: v.last_run.days });
     checkpoint();
     save();
   }
   if (endedBefore !== undefined && v.saga.ended > endedBefore && v.saga.last_end && !reset && !pilotRunning()) {
     // A fall (216): the battle at the arrival takes over, then the fall's story, then the
-    // timeline summary; the clock is held throughout and Continue plays on at 1x.
+    // timeline summary; the clock is held throughout and Continue starts the new timeline's
+    // first run at Settings' "Speed after retirement" (435).
     store.fall = { phase: v.saga.last_end.end.battles.length > 0 ? 'battle' : 'summary', summary: v.saga.last_end };
     store.wave = null;
     // Behind its battle and story the screen keeps the fallen timeline's last day, as a run
@@ -780,7 +823,6 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     }
     movedAt = performance.now();
     holdClock();
-    resumeSpeed = 1;
     playlog.log('fall', { timeline: v.saga.last_end.end.number, year: v.saga.last_end.end.year, outcome: v.saga.last_end.end.outcome });
     save();
   }
@@ -816,11 +858,12 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
   const firstWave = wavesBefore === 0 && fights.length > 0;
   if ((firstFlight || firstWave) && !reset && !pilotRunning() && !clickingThrough()) slowToOne();
   if (act1End && !pilotRunning()) {
-    // A new run starts at 1x after a retirement (Matt, 117), Act 1's end too (292: the
-    // scene's last page played Act 2's first run on at Act 1's speed).
-    resumeSpeed = 1;
-    if (store.storyPages.length > 0) speedBeforeStory = 1;
-    else setSpeed(1);
+    // A new run starts at Settings' "Speed after retirement" (435; 1x before, Matt, 117),
+    // Act 1's end too (292: the scene's last page played Act 2's first run on at Act 1's
+    // speed).
+    const sp = newRunSpeed();
+    if (store.storyPages.length > 0) speedBeforeStory = sp;
+    else setSpeed(sp);
   }
   // 396: a new run replaces the run's restart point; a new timeline (a fall, or Act 2
   // opening timeline 1) replaces both. After the story is told, so what it showed is seen.
@@ -834,6 +877,87 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
   }
   seenTimeline = timeline;
   seenRun = run;
+  emit();
+}
+
+// ---- the startup mark (435) ----------------------------------------------------------------
+// The startup program is the Program library's, not a save's (Matt, Dec 21): the one chosen
+// last stays the startup program across every load. The engine still holds the mark in the
+// career's state (`Career.startup`: a run's start reads it there); the page keeps the slot
+// beside its library copy (`STARTUP_KEY`) and, as it lays the library over a game just
+// loaded, puts the mark back with one `set_startup`. A game with no Bootstrap takes none
+// (the engine refuses it): the mark waits, moved with the library by the page
+// (startupMark.ts `markAfterChange`), and is put back once Bootstrap holds. In a game with
+// Bootstrap every change to its mark is copied to storage at once, as the library's are.
+
+/** The game in hand has not been given the stored mark yet (a game just loaded, or one
+ * with no Bootstrap so far). */
+let markOwed = false;
+
+/** `refresh`'s step for the mark. `library`: the stored library the stored mark was kept
+ * with (null: none, or this game refused it, `refused`). Returns the view, read again if
+ * the mark was put back. */
+function keepStartupMark(v: View, reset: boolean, library: string | null, refused: boolean): View {
+  if (reset) markOwed = true;
+  if (refused) {
+    // The mark kept with the refused library goes aside with it, never lost.
+    const old = storageGet(STARTUP_KEY);
+    if (old !== null) storageSet(refusedKey(STARTUP_KEY), old);
+  }
+  const text = refused ? null : storageGet(STARTUP_KEY);
+  let mark: number | null;
+  if (text === null) {
+    // Never stored (a first visit since 435), or a stored library this game refused: the
+    // game's own mark is the player's. A game with no Bootstrap has none to take, and
+    // none is stored: the next game that has one gives it.
+    mark = v.startup_open ? v.startup : null;
+    markOwed = !v.startup_open;
+    if (!v.startup_open) {
+      if (refused) storageRemove(STARTUP_KEY);
+      store.startupMark = null;
+      return v;
+    }
+  } else {
+    let was: unknown[] = v.library;
+    try {
+      const x: unknown = library === null ? null : JSON.parse(library);
+      if (Array.isArray(x)) was = x;
+    } catch {
+      // Unreadable: as the game's library.
+    }
+    mark = readMark(text, was.length) ?? null;
+    if (!v.startup_open) {
+      // Waiting for Bootstrap: the mark moves with the library, as the engine's would.
+      if (library !== null && JSON.stringify(v.library) !== library) mark = markAfterChange(was, v.library, mark);
+      else if (mark !== null && mark >= v.library.length) mark = null;
+      markOwed = true;
+    } else if (markOwed) {
+      if (mark !== null && mark >= v.library.length) mark = null;
+      if (v.startup !== mark) {
+        const notice = store.notice;
+        if (applyNow({ type: 'set_startup', loadout: mark }, v.run, 'load')) {
+          v = engine.view(game.state);
+          save();
+        } else {
+          // Refused: the game's own mark stands.
+          store.notice = notice;
+          mark = v.startup;
+        }
+      }
+      markOwed = false;
+    } else mark = v.startup;
+  }
+  if (markText(mark) !== text) storageSet(STARTUP_KEY, markText(mark));
+  store.startupMark = mark;
+  return v;
+}
+
+/** (435) Unmarks the startup program while it waits for Bootstrap (the Library's row): with
+ * Bootstrap the row sends `set_startup` instead. */
+export function unmarkWaitingStartup(): void {
+  if (stoodDown || store.view.startup_open) return;
+  storageSet(STARTUP_KEY, markText(null));
+  store.startupMark = null;
   emit();
 }
 
@@ -1118,7 +1242,9 @@ function breakAt([program, line]: [number, number], reason: string | null): void
   setSpeed(0);
   if (held()) {
     speedBeforeStory = 0;
-    speedBeforeHold = 0;
+    // 435: not under a run or timeline summary: the run ended that day, its break is
+    // dropped at Continue (`dropBreak`), and "Keep previous" is the speed played before.
+    if (!store.summary && !store.fall) speedBeforeHold = 0;
   }
   const p = store.view.programs[program];
   const notice = reason === null ? 'Paused: break' : `Paused: load failed — ${reason.replace(/\.$/, '')}.`;
@@ -1607,7 +1733,8 @@ export function waveBattleDone(): void {
   emit();
 }
 
-/** Closes the timeline summary: the new timeline plays on at 1x. */
+/** Closes the timeline summary: the new timeline's first run starts at Settings' "Speed
+ * after retirement" (435: `newRunSpeed`). */
 export function continueAfterFall(): void {
   if (stoodDown || !store.fall) return;
   movedAt = performance.now();
@@ -1615,11 +1742,21 @@ export function continueAfterFall(): void {
   store.backdrop = null;
   backdropState = null;
   playlog.log('continue_after_fall');
-  setSpeed(1);
+  dropBreak();
+  setSpeed(newRunSpeed());
 }
 
-/** Closes the retirement summary and plays the new run at 1x, whatever speed was set before
- * (Matt, 117). */
+/** (435) A break still standing from the run that ended goes with it: the new run may start
+ * paused, and its tab (the startup program again) would frame the old break's line. */
+function dropBreak(): void {
+  if (!store.programBreak) return;
+  if (store.notice === store.programBreak.notice) store.notice = null;
+  store.programBreak = null;
+}
+
+/** Closes the retirement summary: the new run starts at Settings' "Speed after retirement"
+ * (435: paused by default, on its first day, the startup program loaded and no line run;
+ * `newRunSpeed`. 1x before: Matt, 117). */
 export function continueAfterRetirement(): void {
   if (stoodDown) return;
   movedAt = performance.now();
@@ -1628,14 +1765,16 @@ export function continueAfterRetirement(): void {
   clearSummary();
   if (backdrop) [store.backdrop, backdropState] = backdrop;
   playlog.log('continue');
+  dropBreak();
   // A story chain that came with the retirement shows next, the clock still stopped; its
-  // last page plays on at 1x.
+  // last page starts the new run at that speed.
+  const sp = newRunSpeed();
   if (store.storyPages.length > 0) {
-    speedBeforeStory = 1;
+    speedBeforeStory = sp;
     emit();
     return;
   }
-  setSpeed(1);
+  setSpeed(sp);
 }
 
 /** 50x and 200x are offered: Accelerated Scheduling researched (the view's `fast_speeds`,
@@ -1885,7 +2024,11 @@ const savesHost = {
     playlog.log('session_end', { reason: why });
     leavePage();
   },
-  libraries: () => ({ programs: store.view.library, talents: store.view.talents }),
+  // 435: with the startup mark (absent while none was ever stored).
+  libraries: () => {
+    const mark = readMark(storageGet(STARTUP_KEY), store.view.library.length);
+    return { programs: store.view.library, talents: store.view.talents, ...(mark === undefined ? {} : { startup: mark }) };
+  },
   settings: (): Record<string, string> => {
     const out: Record<string, string> = {};
     for (const k of storageKeys()) {
@@ -1894,11 +2037,15 @@ const savesHost = {
     }
     return out;
   },
-  restore: (settings: Record<string, string>, libraries: { programs: unknown[]; talents: unknown[] }): void => {
+  restore: (settings: Record<string, string>, libraries: { programs: unknown[]; talents: unknown[]; startup?: number | null }): void => {
     for (const k of storageKeys()) if (!NOT_SETTINGS.has(k)) storageRemove(k);
     for (const [k, v] of Object.entries(settings)) if (k.startsWith(STORAGE_PREFIX) && !NOT_SETTINGS.has(k)) storageSet(k, v);
     storageSet(LIBRARY_KEY, JSON.stringify(libraries.programs));
     storageSet(TALENTS_KEY, JSON.stringify(libraries.talents));
+    // 435: the backup's startup mark; a backup from before it has none, and the game the
+    // page reloads to gives its own.
+    if (libraries.startup === undefined) storageRemove(STARTUP_KEY);
+    else storageSet(STARTUP_KEY, markText(libraries.startup));
   },
   wipe: (): void => {
     playlog.log('career_end', { reason: 'wiped' });
@@ -1917,7 +2064,16 @@ const savesHost = {
 /** Export libraries: every saved program and talent setup in one file (programs name
  * talent setups and each other, so they travel together). */
 export function exportLibraries(): void {
-  const file: LibrariesFile = { format: LIBRARIES_FORMAT, rules_revision: engine.rulesRevision(), programs: store.view.library, talents: store.view.talents };
+  // 435: the startup mark travels with the file, as its program's name.
+  const mark = store.view.startup_open ? store.view.startup : store.startupMark;
+  const marked = mark === null ? undefined : store.view.library[mark]?.name;
+  const file: LibrariesFile = {
+    format: LIBRARIES_FORMAT,
+    rules_revision: engine.rulesRevision(),
+    programs: store.view.library,
+    talents: store.view.talents,
+    ...(marked === undefined ? {} : { startup: marked }),
+  };
   downloadText(JSON.stringify(file), `helium-hustle-libraries-${new Date().toISOString().slice(0, 10)}.json`);
 }
 
@@ -1982,10 +2138,21 @@ export function importLibraries(f: LibrariesFile, overwrite: boolean): void {
   const held = libraryClashes({ ...f, programs: readPrograms, talents });
   const refused = f.programs.length - readPrograms.length + (f.talents.length - talents.length);
   // Talent setups first: a program's `load talents` line names one.
+  const merged = mergeByName(before.library, readPrograms, overwrite);
   const ok =
     act({ type: 'import_talents', talents: mergeByName(before.talents, talents, overwrite) } as Action) &&
-    act({ type: 'import_library', library: mergeByName(before.library, readPrograms, overwrite) });
+    act({ type: 'import_library', library: merged });
   if (!ok) return;
+  // 435: the file's startup mark moves the mark only onto a program this import added or
+  // wrote over; otherwise the mark stays where it is.
+  const mark = markAfterImport(f.startup, readPrograms, held.programs, overwrite, merged);
+  if (mark !== undefined && mark !== store.startupMark) {
+    if (store.view.startup_open) act({ type: 'set_startup', loadout: mark });
+    else {
+      storageSet(STARTUP_KEY, markText(mark));
+      store.startupMark = mark;
+    }
+  }
   const count = (n: number, what: string) => `${n} ${what}${n === 1 ? '' : 's'}`;
   const clashed = held.programs.length + held.talents.length;
   const added = new Set(readPrograms.map((p) => p.name)).size + new Set(talents.map((t) => t.name)).size - clashed;

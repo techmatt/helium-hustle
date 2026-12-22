@@ -61,10 +61,12 @@ const BROWSERS = [
  *   portBase       debugging port: portBase + 0..499
  *   args           extra browser flags
  *   log            also collect Log.entryAdded errors (failed loads and the like)
+ *   afterRetirement  Settings' "Speed after retirement" where the page has none stored
+ *                  ('1' by default; null: the page's own default, Pause)
  * Every call has a 30 s deadline: a hung page fails the caller instead of hanging it.
  * `errors` collects uncaught page errors and console.error calls.
  */
-export async function launch({ width, height, emulate = false, profileRoot, portBase = 9300, args = [], log = false }) {
+export async function launch({ width, height, emulate = false, profileRoot, portBase = 9300, args = [], log = false, afterRetirement = '1' }) {
   const exe = BROWSERS.find((b) => existsSync(b));
   if (!exe) throw new Error('no browser found: set HH_BROWSER');
   const port = portBase + Math.floor(Math.random() * 500);
@@ -141,6 +143,14 @@ export async function launch({ width, height, emulate = false, profileRoot, port
     await send('Page.addScriptToEvaluateOnNewDocument', {
       source: `try { if (localStorage.getItem('hh-skip-intro') === null) localStorage.setItem('hh-skip-intro', '0'); } catch {}`,
     });
+    // 435: Settings' "Speed after retirement" (the page's default: Pause) is 1x under every
+    // browser lane unless a script sets it: their runs play on after a summary's Continue,
+    // as they did before the setting. `afterRetirement: null` leaves the page's default.
+    if (afterRetirement !== null) {
+      await send('Page.addScriptToEvaluateOnNewDocument', {
+        source: `try { if (localStorage.getItem('hh-speed-after-retirement') === null) localStorage.setItem('hh-speed-after-retirement', ${JSON.stringify(String(afterRetirement))}); } catch {}`,
+      });
+    }
     await send('Runtime.enable');
     if (log) await send('Log.enable');
     if (emulate) await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });

@@ -30,6 +30,7 @@ import { besideList, placeCard } from '../src/ui/helpPlace.ts';
 import { rowsFor } from '../src/ui/instructionRows.ts';
 import { listed, multiValues, toggleMulti } from '../src/ui/multiTarget.ts';
 import { isSpeed, offeredSpeed, speedsOffered } from '../src/speeds.ts';
+import { markAfterChange, markAfterImport, markText, newRunSpeedOf, readAfterRetirement, readMark } from '../src/startupMark.ts';
 import { anyScenePages, beatPages, calendarYear, clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, scenePages, sideQuestPages, tellPages } from '../src/story.ts';
 import { act1Quests, content } from './content.mjs';
 import { memoryDb } from '../src/savedb.ts';
@@ -1065,6 +1066,43 @@ edits += 4;
   assert.notEqual(markOf(save, 'f1'), markOf(save, 'f2'), 'another state at the same tick is another moment');
   assert.throws(() => readSaveFile(JSON.stringify({ format: 'hh-save/1', meta: { ...meta('n', 'named', 1), id: undefined }, body: { save } })), /holds no game/, 'a row with no id');
   edits += 31;
+
+  // 435: the startup mark kept beside the library copy (startupMark.ts), and Settings'
+  // "Speed after retirement".
+  assert.deepEqual([readMark(null, 3), readMark('', 3), readMark('2', 3), readMark('3', 3), readMark('x', 3)], [undefined, null, 2, null, null], 'never stored, none, a slot, a slot gone, junk');
+  assert.deepEqual([markText(null), markText(4)], ['', '4']);
+  const L = (...names) => names.map((name) => ({ name, entries: [] }));
+  assert.equal(markAfterChange(L('a', 'b', 'c'), L('a', 'c'), 2), 1, 'a delete before the mark moves it up');
+  assert.equal(markAfterChange(L('a', 'b', 'c'), L('a', 'c'), 1), null, "the mark's own slot deleted clears it");
+  assert.equal(markAfterChange(L('a', 'b', 'c'), L('a', 'b'), 1), 1, 'a delete after the mark leaves it');
+  assert.equal(markAfterChange(L('a', 'b', 'c'), L('a', 'b'), 2), null, 'the last slot, marked, deleted');
+  assert.equal(markAfterChange(L('a', 'b'), L('a', 'x'), 1), 1, 'a rename keeps the slot');
+  assert.equal(markAfterChange(L('a', 'b'), L('a', 'b', 'c'), 1), 1, 'a new slot keeps it');
+  assert.equal(markAfterChange(L('a', 'b', 'c'), L('z'), 2), null, 'a library without the slot');
+  assert.equal(markAfterChange(L('a', 'b'), L('a'), null), null);
+  assert.equal(markAfterImport('p', L('p'), [], false, L('a', 'p')), 1, 'the marked program was added');
+  assert.equal(markAfterImport('p', L('p'), ['p'], true, L('p', 'a')), 0, 'written over the one held');
+  assert.equal(markAfterImport('p', L('p'), ['p'], false, L('p', 'a')), undefined, 'skipped: the mark stays');
+  assert.equal(markAfterImport(undefined, L('p'), [], true, L('p')), undefined, 'a file with no mark');
+  assert.equal(markAfterImport('q', L('p'), [], true, L('p')), undefined, 'its marked program was not read');
+  const marked = readLibrariesFile(JSON.stringify({ format: 'hh-libraries/1', programs: [{ name: 'p', entries: [] }], talents: [], startup: 'p' }));
+  assert.equal(marked.startup, 'p');
+  assert.equal('startup' in lib, false, 'a file from before 435 names none');
+  const bk = (libraries) => readBackupFile(JSON.stringify({ format: 'hh-backup/1', at: 4, game: { save }, saves: [], libraries, settings: {} })).libraries;
+  assert.deepEqual([bk({ programs: [1, 2], startup: 1 }).startup, bk({ programs: [1], startup: null }).startup, 'startup' in bk({ programs: [1], startup: 5 }), 'startup' in bf.libraries], [1, null, false, false]);
+  assert.deepEqual([readAfterRetirement(null), readAfterRetirement('pause'), readAfterRetirement('keep'), readAfterRetirement('200'), readAfterRetirement('junk')], ['pause', 'pause', 'keep', 200, 'pause']);
+  {
+    const speeds = [0, 1, 3, 10, 50, 200];
+    const slow = (x) => offeredSpeed({ game_speeds: speeds, slow_speed_max: 10 }, x, false);
+    const fast = (x) => x;
+    assert.equal(newRunSpeedOf('pause', 50, speeds, fast), 0, 'Pause, whatever the speed before');
+    assert.equal(newRunSpeedOf('keep', 50, speeds, fast), 50, 'Keep previous');
+    assert.equal(newRunSpeedOf('keep', 0, speeds, fast), 0, 'paused before: paused after');
+    assert.equal(newRunSpeedOf(200, 1, speeds, fast), 200);
+    assert.equal(newRunSpeedOf(200, 1, speeds, slow), 10, 'a speed the run does not have falls to the fastest it has');
+    assert.equal(newRunSpeedOf(7, 3, speeds, fast), 0, 'no such speed: paused');
+  }
+  edits += 28;
 
   // The store's bookkeeping over memoryDb, a stand-in host for the game in play.
   let tick = 5;

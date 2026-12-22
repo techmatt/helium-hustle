@@ -85,3 +85,16 @@ empty). Processors are as in any new run (all on the first program); its lines t
 their days like any program's. The view's `startup` and `startup_open`; the Library's Load/Save list shows a
 Startup button per saved program once Bootstrap is built and a "startup" tag on the marked
 one.
+
+**The mark is the Program library's, not a save's** (435; the web client's doing, the
+engine's rule above unchanged). The page keeps the marked slot beside its library copy
+(`hh.library.startup`; `store.ts` `keepStartupMark`) and, on every game it loads (a named
+save, an autosave, a restart point, "New game from…", an imported save, a backup's game),
+sends one `set_startup` when that game's mark differs. So the program chosen last stays
+the startup program, none included; what the loaded run's Program A holds stays until the
+next run's start loads it. A loaded game with no Bootstrap takes no mark (the action is
+refused): the page's waits, its Library row still tagged and able to unmark it, moved with
+the library as the engine moves its own (`startupMark.ts` `markAfterChange`), and is sent
+once Bootstrap holds. In a game with Bootstrap each change to its mark is copied to storage
+at once, the live autoplayer's too. A game that refuses the stored library keeps its own
+mark with its own library, the stored pair set aside (`hh.library.startup.refused`). The mark in the files: [ui/menu.md](../ui/menu.md).

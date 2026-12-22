@@ -128,6 +128,8 @@ export interface LibrariesFile {
   rules_revision: number;
   programs: { name: string; entries: unknown[] }[];
   talents: { name: string; setup: unknown }[];
+  /** (435) The startup program's name (absent: none marked, or a file from before 435). */
+  startup?: string;
 }
 
 /** One save's file (its row's Export). */
@@ -137,6 +139,13 @@ export interface SaveFile {
   body: SaveBody;
 }
 
+/** The two libraries as a backup carries them. */
+export interface Libraries {
+  programs: unknown[];
+  talents: unknown[];
+  startup?: number | null;
+}
+
 /** Export everything's file: the game in play, every save, both libraries, the settings. */
 export interface BackupFile {
   format: typeof BACKUP_FORMAT;
@@ -144,7 +153,9 @@ export interface BackupFile {
   rules_revision: number;
   game: SaveBody;
   saves: { meta: SaveMeta; body: SaveBody }[];
-  libraries: { programs: unknown[]; talents: unknown[] };
+  /** `startup` (435): the startup program's slot in `programs`, null for none chosen;
+   * absent in a backup from before 435 (the restored game's own mark is then taken). */
+  libraries: Libraries;
   /** The browser's settings, as their storage keys hold them. */
   settings: Record<string, string>;
 }
@@ -186,7 +197,13 @@ export function readLibrariesFile(text: string): LibrariesFile {
   const o = parsed(text, LIBRARIES_FORMAT, 'a libraries file');
   const programs = Array.isArray(o.programs) ? o.programs.filter((p) => named(p) && Array.isArray((p as { entries?: unknown }).entries)) : [];
   const talents = Array.isArray(o.talents) ? o.talents.filter((t) => named(t) && 'setup' in (t as object)) : [];
-  return { format: LIBRARIES_FORMAT, rules_revision: Number(o.rules_revision) || 0, programs: programs as LibrariesFile['programs'], talents: talents as LibrariesFile['talents'] };
+  return {
+    format: LIBRARIES_FORMAT,
+    rules_revision: Number(o.rules_revision) || 0,
+    programs: programs as LibrariesFile['programs'],
+    talents: talents as LibrariesFile['talents'],
+    ...(typeof o.startup === 'string' ? { startup: o.startup } : {}),
+  };
 }
 
 export function readSaveFile(text: string): SaveFile {
@@ -205,7 +222,11 @@ export function readBackupFile(text: string): BackupFile {
     ids.add(s.meta.id);
     return true;
   });
-  const lib = (o.libraries ?? {}) as { programs?: unknown; talents?: unknown };
+  const lib = (o.libraries ?? {}) as { programs?: unknown; talents?: unknown; startup?: unknown };
+  const programs = Array.isArray(lib.programs) ? lib.programs : [];
+  // 435: the startup mark, a slot of `programs` or null; anything else reads as none kept.
+  const s = lib.startup;
+  const startup = s === null ? { startup: null } : typeof s === 'number' && Number.isInteger(s) && s >= 0 && s < programs.length ? { startup: s } : {};
   const settings: Record<string, string> = {};
   for (const [k, v] of Object.entries((o.settings ?? {}) as Record<string, unknown>)) if (typeof v === 'string') settings[k] = v;
   return {
@@ -214,7 +235,7 @@ export function readBackupFile(text: string): BackupFile {
     rules_revision: Number(o.rules_revision) || 0,
     game: { save: o.game.save, points: pointsOf(o.game) },
     saves: saves.map((s) => ({ meta: s.meta, body: { save: s.body.save, points: pointsOf(s.body) } })),
-    libraries: { programs: Array.isArray(lib.programs) ? lib.programs : [], talents: Array.isArray(lib.talents) ? lib.talents : [] },
+    libraries: { programs, talents: Array.isArray(lib.talents) ? lib.talents : [], ...startup },
     settings,
   };
 }
@@ -263,9 +284,9 @@ export interface Host {
    * after the reload, after the notice standing now (a failed `leave`'s reason). */
   reload(why: string, notice?: string): void;
   /** The libraries and settings in browser storage, and writing them (a backup's). */
-  libraries(): { programs: unknown[]; talents: unknown[] };
+  libraries(): Libraries;
   settings(): Record<string, string>;
-  restore(settings: Record<string, string>, libraries: { programs: unknown[]; talents: unknown[] }): void;
+  restore(settings: Record<string, string>, libraries: Libraries): void;
   /** Every key of the game's gone from browser storage, then the page reloaded. */
   wipe(): void;
   revision(): number;

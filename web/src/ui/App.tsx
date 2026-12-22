@@ -518,7 +518,7 @@ function Delta({ now, was, places, show = String, lowerIsBetter = false }: { now
 
 /** The timeline summary (216), after a fall's battle and story: what improved against the
  * timeline before and which next-timeline bonuses changed (357: terse, the details on the
- * Timeline page). Continue plays the new timeline at 1x. */
+ * Timeline page). Continue starts the new timeline at Settings' Speed after retirement (435). */
 function TimelineSummary({ s }: { s: Store }) {
   const sum = s.fall!.summary;
   const v = s.view;

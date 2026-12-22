@@ -11,7 +11,8 @@
 //      checkpoint the autopilot finishes it: the run retires at once into Act 2 (2120, run
 //      2, a scene and no run summary, the Retirement tile open), and at Act 2's boredom cap
 //      the forced retirement's summary holds the clock (a double-click on Continue buys
-//      nothing under it) and Continue plays the next run at 1x.
+//      nothing under it) and Continue plays the next run at 1x (435: Settings' Speed after
+//      retirement, which `launch` stores as 1x for the lanes).
 //   2. Every panel: scenario late_unlocks opens Research, Projects and Ideologies (its
 //      Research Lab built, past a second run); no locked project shown, a funded one; every nav tile opens; the
 //      cheated mark, a jump ahead, the cheat building and Complete all research, and the
@@ -1744,7 +1745,7 @@ async function freshGame() {
   }
   await sleep(1500);
   check((await run()) === 3 && !(await exists('[data-testid="summary"]')), `the next run plays on (run ${await run()}, day ${await day()})`);
-  check(await exists('#speeds button[data-speed="1"][aria-pressed="true"]'), 'Continue plays the new run at 1x');
+  check(await exists('#speeds button[data-speed="1"][aria-pressed="true"]'), "Continue plays the new run at 1x (435: the lanes' Speed after retirement, cdp.mjs launch)");
   await speed(0);
 }
 

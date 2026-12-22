@@ -13,6 +13,8 @@
 // client also keeps it in browser storage, so it carries across new games and loaded saves
 // (store.ts, `LIBRARY_KEY`). Once Bootstrap is built (293), one saved program may be marked
 // the startup program: it loads into Program A at every run's start, and its row says so.
+// 435: the mark is the library's too, kept across every load (store.ts `keepStartupMark`);
+// in a game with no Bootstrap it waits, its row still tagged and able to unmark it.
 // Every change is an engine action; the engine checks names and slots. Saving under a name
 // the library holds replaces that program in place (389). A save shows no notice: the row
 // it wrote flashes (392, `savedFlash.ts`); a refused one says why. A saved program's
@@ -22,7 +24,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { View } from '../engine';
 import { slotLetter } from '../format';
-import { act, setNotice, store } from '../store';
+import { act, setNotice, store, unmarkWaitingStartup } from '../store';
 import { PanelLine } from './common';
 import { loadoutHelp, tip } from './helpText';
 import { ListRow, useRowMenus } from './ListRow';
@@ -67,6 +69,10 @@ export function Library({ v, program }: { v: View; program: number }) {
     }
   }, [open]);
   const lib = v.library;
+  // 435: the mark is the library's. A game with no Bootstrap holds none: the page's own
+  // (`store.startupMark`) shows, waiting, and its row can still unmark it.
+  const startup = v.startup_open ? v.startup : store.startupMark;
+  const waiting = !v.startup_open;
   const source = v.programs[program]?.source ?? null;
   const unsaved = v.programs[program]?.unsaved ?? false;
   // 399: a Text draft typed and not applied yet counts: Save applies it first.
@@ -175,7 +181,7 @@ export function Library({ v, program }: { v: View; program: number }) {
                   key={i}
                   id={i}
                   rows={rows}
-                  class={[v.startup === i && 'startup', source === i && (unsaved ? 'source-unsaved' : 'source-clean'), flashClass(i)].filter(Boolean).join(' ') || undefined}
+                  class={[startup === i && 'startup', source === i && (unsaved ? 'source-unsaved' : 'source-clean'), flashClass(i)].filter(Boolean).join(' ') || undefined}
                   btn="tiny"
                   name={l.name}
                   nameMax={v.loadout_name_max}
@@ -188,21 +194,20 @@ export function Library({ v, program }: { v: View; program: number }) {
                   menuTestid={`loadout-menu-${i}`}
                   items={
                     <>
-                      {(v.startup_open || v.startup === i) && (
+                      {(v.startup_open || startup === i) && (
                         <button
                           type="button"
                           role="menuitem"
                           class="tiny"
                           data-testid={`loadout-startup-${i}`}
-                          disabled={!v.startup_open}
                           {...tip(
-                            v.startup === i
+                            startup === i
                               ? 'The startup program: click to unmark it'
                               : 'Make it the startup program: it loads into Program A at the start of every run'
                           )}
-                          onClick={() => act({ type: 'set_startup', loadout: v.startup === i ? null : i })}
+                          onClick={() => (waiting ? unmarkWaitingStartup() : act({ type: 'set_startup', loadout: startup === i ? null : i }))}
                         >
-                          {v.startup === i ? 'Unmark startup' : 'Startup'}
+                          {startup === i ? 'Unmark startup' : 'Startup'}
                         </button>
                       )}
                       <button type="button" role="menuitem" class="tiny" data-testid={`loadout-rename-${i}`} onClick={() => rows.setRenaming(i)}>
@@ -214,8 +219,17 @@ export function Library({ v, program }: { v: View; program: number }) {
                     </>
                   }
                 >
-                  {v.startup === i && (
-                    <span class="startup-tag" data-testid={`loadout-startup-tag-${i}`} {...tip('The startup program: it loads into Program A at the start of every run')}>
+                  {startup === i && (
+                    <span
+                      class="startup-tag"
+                      data-testid={`loadout-startup-tag-${i}`}
+                      data-waiting={waiting ? '1' : undefined}
+                      {...tip(
+                        waiting
+                          ? 'The startup program: it loads into Program A at the start of every run once Bootstrap is built'
+                          : 'The startup program: it loads into Program A at the start of every run'
+                      )}
+                    >
                       startup
                     </span>
                   )}

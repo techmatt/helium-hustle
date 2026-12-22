@@ -63,6 +63,8 @@ export function installDebugHook(): void {
     flock: () => flockFrame(),
     /** The engine's view as the page holds it (read only; 381's driver reads `known`, the Cortex draft). */
     view: () => store.view ?? null,
+    /** (435) The startup mark as the page keeps it (read only; `store.startupMark`). */
+    startupMark: (): number | null => store.startupMark,
     screens: () => ({ speed: store.speed, pages: store.storyPages.length, summary: !!store.summary, fall: store.fall?.phase ?? null, wave: store.wave?.wave ?? null }),
   };
 }

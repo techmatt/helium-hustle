@@ -13,6 +13,10 @@ reload): a UI change a helper reads is fixed there once. **Cheats are on by defa
 unlock from day 0 (293): a check of those unlocks calls the driver's `setCheats(false)`
 before starting its game.
 
+**A summary's Continue plays on at 1x in every lane** (435): `launch()` stores Settings'
+"Speed after retirement" as 1x where a script stores none (the page's default is Pause,
+which leaves the new run paused); `launch({ afterRetirement: null })` keeps the default.
+
 **When to run them** (light testing per item, CLAUDE.md): a `web/` change runs `npm test`,
 the web fast lane (`npm run check` then `npm run unit`, ~2.4 s, tsc ~1.6 s of it). e2e (~2.5 min) and qa
 (~20 min) run only in a bug hunt or when the prompt asks; an item that changes a helper

@@ -3310,6 +3310,10 @@ button.go:hover:not(:disabled) {
   color: var(--accent);
   font-size: 0.85em;
 }
+/* 435: the mark waiting for Bootstrap in this game. */
+.library-list .startup-tag[data-waiting] {
+  color: var(--muted);
+}
 /* 402: the open tab's source program: light green clean, yellow with unsaved edits; a row's
    Save asking "Overwrite?" stands out. */
 .library-list li.source-clean {

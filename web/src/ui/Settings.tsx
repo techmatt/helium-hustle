@@ -1,5 +1,6 @@
 // The Menu's Settings tab (396; Options before it, 372, Matt: only what he asked for or needs
-// for play): the settings (theme, seen popups, 416's break on load failure, Skip intro), Cheats (the switch; with it on,
+// for play): the settings (theme, seen popups, 416's break on load failure, 435's Speed after
+// retirement, Skip intro), Cheats (the switch; with it on,
 // Set current quest, All speeds, Play scene and the autoplayer's Player and Ideology), the
 // saves set aside when there are any (401: for every player) and Wipe everything, behind a
 // confirmation. A new career and the saved starts (Start from,
@@ -25,6 +26,8 @@ import {
   setFastCheat,
   setHideSeenPopups,
   setBreakOnLoad,
+  setAfterRetirement,
+  fastSpeeds,
   setDevSkip,
   DEV_SKIPS,
   act,
@@ -41,11 +44,14 @@ import { asideFile, downloadText, listAside, MAX_ASIDE } from '../save';
 import { savedCheckpoints, type SavedCheckpoint } from '../checkpoints';
 import { tip } from './helpText';
 import { DEV } from '../dev';
+import { speedsOffered } from '../speeds';
 
 const CHEATS_TIP =
   'Cheats: a cheat marks the game as cheated permanently. While on, Earth Tech and Ideologies show what is hidden (that marks nothing).';
 const BREAK_TIP =
   "When a program's load line fails, pause the game and open Programs on that line.";
+const AFTER_RETIREMENT_TIP =
+  'Choose the speed every new run starts at. Pause stops the game on the first day, before your programs run a line. Keep previous keeps the speed the last run ended at.';
 const FAST_TIP = '50x and 200x without Accelerated Scheduling (a display switch, nothing in the replay).';
 
 export function Settings({ s }: { s: Store }) {
@@ -76,6 +82,7 @@ export function Settings({ s }: { s: Store }) {
             Break on load failure
           </label>
         </p>
+        <AfterRetirementPick s={s} />
         {DEV_SKIPS.map((k) => (
           <p key={k.id}>
             <label {...tip(k.says)}>
@@ -147,6 +154,38 @@ export function Settings({ s }: { s: Store }) {
         )}
       </div>
     </>
+  );
+}
+
+/** (435) Speed after retirement: Pause (the default), Keep previous, or one of the speeds
+ * the speed bar offers now. A stored speed not offered now stays listed, since it is the
+ * choice; a new run then starts at the fastest speed offered (store.ts `newRunSpeed`). */
+function AfterRetirementPick({ s }: { s: Store }) {
+  const offered = speedsOffered(s.view, fastSpeeds(s.view)).filter((x) => x > 0);
+  const now = s.afterRetirement;
+  const speeds = typeof now === 'number' && !offered.includes(now) ? [...offered, now] : offered;
+  return (
+    <p>
+      <label {...tip(AFTER_RETIREMENT_TIP)}>
+        Speed after retirement{' '}
+        <select
+          data-testid="speed-after-retirement"
+          value={String(now)}
+          onChange={(ev) => {
+            const x = (ev.target as HTMLSelectElement).value;
+            setAfterRetirement(x === 'pause' || x === 'keep' ? x : Number(x));
+          }}
+        >
+          <option value="pause">Pause</option>
+          <option value="keep">Keep previous</option>
+          {speeds.map((x) => (
+            <option key={x} value={String(x)}>
+              {x}x
+            </option>
+          ))}
+        </select>
+      </label>
+    </p>
   );
 }
 

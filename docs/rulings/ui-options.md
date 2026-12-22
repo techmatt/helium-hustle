@@ -14,7 +14,9 @@ as built: [rules/cheats.md](../rules/cheats.md); the Menu as built: [ui/menu.md]
   this timeline" each load theirs paused; a new run replaces the run's, a new timeline both;
   nothing older is kept; no cost, penalty or achievement lockout. *Libraries are global:* the
   Programs Library and the Talents library persist outside any save, and no load, restart or
-  new game changes them. *Files:* Export and Import libraries (one file for both; import
+  new game changes them (435: nor the startup mark,
+  [programs-bootstrap.md](programs-bootstrap.md); a stored library a game's engine refuses
+  is set aside, its mark with it). *Files:* Export and Import libraries (one file for both; import
   merges, new names added, the clashes listed once and overwritten or skipped for the lot; a
   line the game no longer knows still imports, marked as any bad line); Export and Import
   everything (all saves, both libraries and the settings in one backup file); Export and
@@ -41,8 +43,8 @@ as built: [rules/cheats.md](../rules/cheats.md); the Menu as built: [ui/menu.md]
   usually stale is fine. The developer switch (`?dev`) and cheats stay there.
 - **The Settings tab (Matt, Dec 15; 372: the Options page).** What Matt sees is only what he
   asked for or needs for play: the settings (Theme, Hide popups for events you've seen, Break
-  on load failure (Dec 20; 416: [programs-panels.md](programs-panels.md), *Breaks*), Skip
-  intro) and Cheats (the switch; Set current
+  on load failure (Dec 20; 416: [programs-panels.md](programs-panels.md), *Breaks*), Speed
+  after retirement (Dec 21; 435, below), Skip intro) and Cheats (the switch; Set current
   quest; All speeds (*default, 431:* while it shows 50x and 200x, the unbought Accelerated
   Scheduling card says the speeds come from Cheats); Play scene; the autoplayer's Player and Ideology), and the saves set
   aside whenever there is one (Matt, Dec 18; 401: where the set-aside notice sends every
@@ -50,6 +52,19 @@ as built: [rules/cheats.md](../rules/cheats.md); the Menu as built: [ui/menu.md]
   the debug timeline, Insight grants, saved autoplayer checkpoints, Telescope run) sit behind
   a developer switch he never sees (`?dev` in the URL, web/README.md), kept for executors'
   checks and scripts; code nothing uses is deleted (the space battle mock).
+- **Speed after retirement (Matt, Dec 21; 435).** A Settings row: Pause (the default), Keep
+  previous, and each game speed the speed bar offers (1x, 3x, 10x, 50x, 200x; only those
+  unlocked). It applies at the start of every new run (a retirement by hand, forced, or by
+  a program's `retire` line; a fall or a won timeline alike), on the new run's first day
+  with the startup program already loaded and before any line runs. A chosen speed the new
+  run does not have falls to the fastest it has. The live autoplayer ignores the setting
+  (it keeps its speed). A program's later `set speed` line works as before. Stored as the
+  other Settings are. *Defaults (435):* the run summary still shows, and its Continue
+  takes the setting, as do the timeline summary's and Act 1's end scene (they played 1x,
+  117); under Pause, Resume goes back to the last speed played; Keep previous after a
+  pause stays paused; with the autoplayer on, a Continue by hand resumes the speed before,
+  as Click through does; a chosen speed no longer offered stays listed in the row; the
+  browser lanes store 1x. As built: [ui/menu.md](../ui/menu.md).
 - **Cheats (2026-11-23).** No CHEATED tag in the bottom bar; a cheated career stays marked
   in its save and files (and the debug info). The Cheat Fountain makes +1000 credits a day;
   its other +10/day incomes and −10/day boredom are unchanged. **No card** (Matt, Dec 11;

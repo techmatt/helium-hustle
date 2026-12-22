@@ -28,7 +28,7 @@ export interface Save {
   scenario: Scenario | null;
   actions: Stamped[];
   speed: Speed;
-  /** A run summary still open (Continue plays the new run at 1x). */
+  /** A run summary still open (Continue starts the new run at Settings' Speed after retirement, 435). */
   summary?: LastRun | null;
   /** A fall left open (216): its battle, story or timeline summary. Only its phase since
    * 345 (the summary is the engine's `saga.last_end`, read again on load). */

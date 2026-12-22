@@ -7,7 +7,8 @@ open stays open while the page lives.
 - **Saves** (`ui/Saves.tsx`): named saves, autosaves, the two restart points, "New game
   from…" and the files, below.
 - **Settings** (`ui/Settings.tsx`): what Options held (the theme, Hide popups for events
-  you've seen, Skip intro, Cheats, the Developer section behind `?dev`), the saves set aside
+  you've seen, Skip intro, Cheats, the Developer section behind `?dev`), Speed after
+  retirement (below), the saves set aside
   when there are any, and **Wipe everything**, behind a confirmation: every save, both
   libraries, the settings and the game in play go, and the page reloads as a first visit. A
   set-aside save's **Export** (429: `save.ts` `asideFile`) writes its stored actions inline,
@@ -31,7 +32,7 @@ what the page keeps beside it (`save.ts`'s `Save`).
 | Its action list (398, `gameActions.ts`) | IndexedDB, store `actions`, in chunks; `hh.save` keeps the actions not yet stored there | The list only grows (~1.5 M characters at a sim player's Timeline 4); with no IndexedDB it stays in `hh.save`. |
 | The page that last opened the game (`hh.claim`, 399) | localStorage, written once the page's IndexedDB opens, before it reads the save | The tab playing stands down at once, so its last save is the one read; the newer of two claims wins. |
 | Settings (theme, cheats, folds, …) | localStorage, keys starting `hh` | Small, read at boot. |
-| The two libraries (`hh.library`, `hh.talents`) | localStorage | As since 344 and 360. |
+| The two libraries (`hh.library`, `hh.talents`) and the startup mark (`hh.library.startup`, 435) | localStorage | As since 344 and 360. |
 | Named saves, autosaves, the restart points | IndexedDB, database `helium-hustle` (`savedb.ts`) | A save runs to megabytes; localStorage holds about 5 MB in all. |
 
 A save is as large as its game's state plus its action list (the record that replays it),
@@ -106,7 +107,31 @@ still holds them in the career's state (a program's `load` line reads them there
 stays exact); the page keeps the player's copy in browser storage and lays it over every game
 as it loads, by one `import_library` and one `import_talents` action (`store.ts` `refresh`).
 So loading a save, a restart point or a "New game from…" start never changes them, and each
-change made in play is copied back at once.
+change made in play is copied back at once. The startup mark is the Programs Library's
+too (435): the page keeps the marked slot beside the library and puts it back on every
+game it loads, waiting while the game has no Bootstrap
+([programs-verbs.md](../rules/programs-verbs.md), *Startup program*).
+
+## Speed after retirement
+
+A Settings row (435; `store.ts` `newRunSpeed`, key `hh-speed-after-retirement`): **Pause**
+(the default), **Keep previous**, or one of the speeds the speed bar offers now. It is the
+speed every new run starts at. The run summary still holds the clock; its Continue (after
+a retirement by hand, a forced one or a program's `retire` line), the timeline summary's
+Continue (a fall or a won timeline) and the last page of Act 1's end scene take the
+setting, where they played 1x before. The new run then stands on its first day, the
+startup program loaded and no line run.
+
+- **Keep previous** is the speed set before the summary held the clock; a pause stays one
+  (a `break` on the run's last day does not count as one).
+- **A chosen speed not offered now** (50x or 200x without Accelerated Scheduling) plays at
+  the fastest that is, and stays listed in the row.
+- **Under Pause**, Resume goes back to the last speed played.
+- **The live autoplayer on:** the setting is skipped; Continue resumes the speed before,
+  by hand or by Click through.
+- A program's `set speed` line and the story's drops to 1x (355) work as before. A break
+  still standing from the ended run is dropped at Continue.
+- The browser lanes run at 1x: `cdp.mjs` `launch` stores it where a script stores none.
 
 ## Files
 
@@ -115,9 +140,13 @@ change made in play is copied back at once.
   name is already held the page lists them once and asks **Overwrite them** or **Skip them**
   for the lot. A line the engine no longer reads is kept as an `unparsed` line holding its
   JSON, which the editor shows as any bad line; a program or setup the engine refuses even
-  so (its name) is left out, and the notice line counts them.
+  so (its name) is left out, and the notice line counts them. The startup mark travels
+  with the file (435: `startup`, its program's name): on import it moves only onto a
+  program the import added or wrote over; skipped, or a file with none, the mark stays.
 - **Export everything / Import everything:** one backup file, `hh-backup/1`: the game in
-  play, every named save and autosave, both libraries and the settings. Import is a restore:
+  play, every named save and autosave, both libraries (435: with the startup mark,
+  `libraries.startup`; a backup from before has none, and its game's own mark is taken)
+  and the settings. Import is a restore:
   after a confirmation it replaces what the browser holds, in one IndexedDB transaction (all
   of it lands or none), and reloads to the backup's game, paused; the game it replaces joins
   the autosaves. A backup whose own game this build cannot read restores the rest and keeps

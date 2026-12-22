@@ -32,7 +32,11 @@ export const PILOT_MET_KEY = 'hh.pilotMet';
 export const LIBRARY_KEY = 'hh.library';
 /** (360) The Talents library's copy, kept as the program library's. */
 export const TALENTS_KEY = 'hh.talents';
-/** A stored library this build's engine refused, kept aside (`hh.library.refused`). */
+/** (435) The startup program's slot in the program library's copy (startupMark.ts): the
+ * slot's number, empty for none chosen, absent until first stored. */
+export const STARTUP_KEY = 'hh.library.startup';
+/** A stored library this build's engine refused, kept aside (`hh.library.refused`), and
+ * (435) the startup mark kept with it (`hh.library.startup.refused`). */
 export const refusedKey = (library: string) => `${library}.refused`;
 
 // ---- settings -----------------------------------------------------------------------------
@@ -44,6 +48,8 @@ export const FAST_CHEAT_KEY = 'hh.cheats.fast';
 export const HIDE_SEEN_POPUPS_KEY = 'hh-hide-seen-popups';
 /** (416) Settings' "Break on load failure" ('0': off; on by default). */
 export const BREAK_ON_LOAD_KEY = 'hh-break-on-load';
+/** (435) Settings' "Speed after retirement": `pause` (the default), `keep` or a speed. */
+export const SPEED_AFTER_RETIREMENT_KEY = 'hh-speed-after-retirement';
 /** A Settings skip switch (store.ts `DEV_SKIPS`): `hh-skip-<id>`. */
 export const skipKey = (id: string) => `hh-skip-${id}`;
 /** The debug autoplayer's choices (autoplay.ts). */
@@ -80,6 +86,8 @@ export const NOT_SETTINGS: ReadonlySet<string> = new Set([
   PILOT_MET_KEY,
   LIBRARY_KEY,
   TALENTS_KEY,
+  STARTUP_KEY,
   refusedKey(LIBRARY_KEY),
   refusedKey(TALENTS_KEY),
+  refusedKey(STARTUP_KEY),
 ]);
