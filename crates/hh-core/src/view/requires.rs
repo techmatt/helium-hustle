@@ -138,6 +138,64 @@ pub fn condition(r: &Rules, c: &Condition) -> String {
     }
 }
 
+/// (437) Where an `ideology_rank` project stands: the rank that opens it for the timeline,
+/// the rank that funds it (`events::rank_to_fund`), the run's rank now, and whether this
+/// timeline's best has opened it (never in Act 1, as `events::holds`). Display only: the
+/// rule is `events::holds`.
+#[derive(Debug, Clone)]
+pub struct RankGate {
+    pub who: String,
+    pub open_rank: i64,
+    pub fund_rank: i64,
+    pub rank: i64,
+    pub opened: bool,
+}
+
+pub fn rank_gate(r: &Rules, g: &GameState, axis: &str, open_rank: i64) -> RankGate {
+    let best = g.career.max_ideology_ranks.get(axis).copied().unwrap_or(0);
+    RankGate {
+        who: crate::modifiers::display_name_or_words(axis),
+        open_rank,
+        fund_rank: crate::modules::events::rank_to_fund(r, open_rank),
+        rank: crate::modules::ideology::rank(r, g, axis),
+        opened: !crate::modules::career::act1(g) && best >= open_rank,
+    }
+}
+
+impl RankGate {
+    /// Opened, and the run's rank is under the funding rank.
+    pub fn under(&self) -> bool {
+        self.opened && self.rank < self.fund_rank
+    }
+
+    /// The one text every surface shows (a milestone's hover, the Projects card). Opened:
+    /// "Opened at rank 5 this timeline. Funding it needs Humanist rank 2; yours is 0." (the
+    /// last clause only while under it). Not opened, after the surface's own words for what
+    /// opens it: "Funding it then needs Humanist rank 2."
+    pub fn sentence(&self) -> String {
+        let RankGate { who, open_rank, fund_rank, rank, .. } = self;
+        if !self.opened {
+            format!("Funding it then needs {who} rank {fund_rank}.")
+        } else if self.under() {
+            format!(
+                "Opened at rank {open_rank} this timeline. Funding it needs {who} rank {fund_rank}; yours is {rank}."
+            )
+        } else {
+            format!("Opened at rank {open_rank} this timeline. Funding it needs {who} rank {fund_rank}.")
+        }
+    }
+
+    /// The `X` of a program line's "Locked: requires X".
+    pub fn requires(&self) -> String {
+        let RankGate { who, open_rank, fund_rank, rank, .. } = self;
+        if self.opened {
+            format!("{who} rank {fund_rank}; yours is {rank} (opened at rank {open_rank} this timeline)")
+        } else {
+            format!("{who} rank {open_rank} this timeline, then rank {fund_rank} to fund it")
+        }
+    }
+}
+
 /// What a locked building waits on: its `requires`, else the gate of the event that
 /// enables it.
 pub fn building(r: &Rules, g: &GameState, b: &crate::content::Building) -> String {

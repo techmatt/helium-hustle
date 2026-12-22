@@ -139,7 +139,13 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   once reached a milestone stays revealed in every later timeline (its own career-wide
   record). *Hover (Matt, Dec 20; 423):* a rank-5 project milestone's hover is that project's
   full Projects card (cost, effects, description; read-only, its text the card's note);
-  rank-10 passives and Act 3 slots keep their short text. *The milestone track (Matt, Dec 13; 349):* the milestones show as a track in Earth
+  rank-10 passives and Act 3 slots keep their short text. *Funding lock (Matt, Dec 21; 437):*
+  a faction project opened this timeline says both ranks wherever it shows (the milestone
+  hover's top line, its Projects card, a program's `fund` row), with the player's own while
+  under the funding rank ("Opened at rank 5 this timeline. Funding it needs Humanist rank 2;
+  yours is 0."), and its filled circle carries a small lock until it is fundable; one not
+  yet opened says the funding rank too. *Default:* the lock also shows on a circle filled
+  in Act 1, where no faction project opens. *The milestone track (Matt, Dec 13; 349):* the milestones show as a track in Earth
   Tech's row look, under the score bar (kept: it shows within-rank and negative progress):
   circles at 5 / 10 / 15 / 20 on a row from 0 that fills by rank (empty at 0 or below, every
   circle still shown), a short label under each and the full text on hover (cheats marker

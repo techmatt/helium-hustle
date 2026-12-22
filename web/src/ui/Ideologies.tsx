@@ -1,8 +1,9 @@
 // The Ideologies panel. On top, three columns, one a faction (423): its ×m and score,
-// this run's score change by source with what one Fund does now and why, then every effect
-// it has in force; the lines of no faction (Focus, the fade) under them. A Show every effect
-// checkbox adds each line's formula (on hover without it). Under those, one card a faction:
-// its emblem, rank, progress to the next rank and milestone track. Shows what the view has:
+// this run's net score change, then every effect it has in force; the lines of no faction
+// (Focus, the fade) under them. A Show score breakdown checkbox (437) adds the change's
+// rows by source with what one Fund does now and why, and each line's formula (an effect's
+// is on hover without it). Under those, one card a faction: its emblem, rank, progress to
+// the next rank and milestone track (a project's circle locked while it can't be funded). Shows what the view has:
 // the numbers are the engine's (`view.ideology_effects`, `view.ideology_funding`), this only
 // words them.
 
@@ -10,7 +11,7 @@ import { useState } from 'preact/hooks';
 import type { AxisFunding, AxisView, FundFactor, IdeologyEffect, MilestoneView } from '../engine';
 import { capitalize, fadeYears, num, signed } from '../format';
 import { storageGet, storageSet } from '../save';
-import { IDEOLOGY_DETAILS_KEY as DETAILS_KEY } from '../storageKeys';
+import { IDEOLOGY_BREAKDOWN_KEY as BREAKDOWN_KEY } from '../storageKeys';
 import type { Store } from '../store';
 import { Bar, PanelHeader, PanelLine, modText, panelText } from './common';
 import { emblemArt } from './cardArt';
@@ -86,8 +87,8 @@ function fundFormula(base: string, fs: FundFactor[], result: string): string | n
   return `${[exact(base), ...fs.map((f) => `${exact(f.value)} (${f.label})`)].join(' × ')} = ${exact(result)}`;
 }
 
-/** One line of a column or of the shared list, its formula under it with Show every effect
- * on and on hover without. */
+/** One line of a column or of the shared list, its formula under it with Show score
+ * breakdown on and on hover without. */
 function Line({ text, formula, details, kind }: { text: string; formula: string; details: boolean; kind: string }) {
   return (
     <li data-kind={kind} {...(details ? {} : tip(formula))}>
@@ -103,8 +104,9 @@ function listText(names: string[]): string {
 }
 
 /** A faction's column (423): ×m and score (426: no rank, the card's large numeral is its
- * one place; the line keeps its `-rank-` test id); this run's change by source, each with
- * what one Fund does now and the factors on it by name; then its effects in force. */
+ * one place; the line keeps its `-rank-` test id); this run's net change; with Show score
+ * breakdown on (437, `details`) that change by source, each with what one Fund does now,
+ * the factors on it by name and its formula; then its effects in force. */
 function Column({ a, f, effects, details, daysPerYear }: { a: AxisView; f: AxisFunding | undefined; effects: IdeologyEffect[]; details: boolean; daysPerYear: number }) {
   const who = capitalize(a.axis);
   // Its tagged prices share one factor and one line ("Data Centers and Batteries are 38% cheaper.").
@@ -127,12 +129,13 @@ function Column({ a, f, effects, details, daysPerYear }: { a: AxisView; f: AxisF
           <div class="ideo-col-head" data-testid={`ideology-change-${a.axis}`} {...tip(`This faction's score started this run at ${signed(f.start)} and stands at ${signed(a.score)}`)}>
             This run: <span class={`ideo-amt${tone(f.change)}`}>{change(f.change)}</span>
           </div>
+          {details && (
           <ul class="plain ideo-moves">
             <li data-testid={`ideology-gain-${a.axis}`} data-moved={f.gained} data-per-fund={f.gain}>
               <span class={`ideo-amt${tone(f.gained)}`}>{change(f.gained)}</span> from funding {who}s
               <div class="ideo-rate muted" {...tip(fundFormula(f.gain_base, f.gain_factors, f.gain))}>
                 +{perFund(f.gain)} per {who} fund{factorsText(f.gain_factors)}
-                {details && f.gain_factors.length > 0 && <div class="ideo-formula">{fundFormula(f.gain_base, f.gain_factors, f.gain)}</div>}
+                {f.gain_factors.length > 0 && <div class="ideo-formula">{fundFormula(f.gain_base, f.gain_factors, f.gain)}</div>}
               </div>
             </li>
             {f.losses.map((l) => (
@@ -140,7 +143,7 @@ function Column({ a, f, effects, details, daysPerYear }: { a: AxisView; f: AxisF
                 <span class={`ideo-amt${tone(l.moved)}`}>{change(l.moved)}</span> from funding {capitalize(l.axis)}s
                 <div class="ideo-rate muted" {...tip(lossTip)}>
                   −{perFund(f.loss)} per {capitalize(l.axis)} fund{factorsText(f.loss_factors)}
-                  {details && f.loss_factors.length > 0 && <div class="ideo-formula">{fundFormula(f.loss_base, f.loss_factors, f.loss)}</div>}
+                  {f.loss_factors.length > 0 && <div class="ideo-formula">{fundFormula(f.loss_base, f.loss_factors, f.loss)}</div>}
                 </div>
               </li>
             ))}
@@ -150,6 +153,7 @@ function Column({ a, f, effects, details, daysPerYear }: { a: AxisView; f: AxisF
               </li>
             )}
           </ul>
+          )}
         </>
       )}
       <div class="ideo-col-head">Effects now</div>
@@ -173,6 +177,16 @@ function Column({ a, f, effects, details, daysPerYear }: { a: AxisView; f: AxisF
         </ul>
       )}
     </div>
+  );
+}
+
+/** A small padlock (437): the mark on an opened project's circle while it can't be funded. */
+function LockMark() {
+  return (
+    <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+      <path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="currentColor" stroke-width="1.4" />
+      <rect x="2.2" y="5.3" width="7.6" height="5.4" rx="1" fill="currentColor" />
+    </svg>
   );
 }
 
@@ -206,7 +220,10 @@ function formula(e: IdeologyEffect): string {
  * at each slot's rank with a short label under it and the slot's whole text on hover (423:
  * a shown project slot's hover is that project's Projects card, the text its note). A
  * circle fills as the engine's `lit` says (a project once reached, the passive while it
- * holds); a slot with nothing in it ("Requires Act 3") shows dimmed. */
+ * holds); a slot with nothing in it ("Requires Act 3") shows dimmed. 437: a project's
+ * hover names the rank that opens it, the rank that funds it and, under that, the
+ * player's own (the engine's `gate`), and its filled circle carries a small lock while the
+ * project can't be funded (`locked`). */
 function MilestoneTrack({ s, rank, axis, milestones }: { s: Store; rank: number; axis: string; milestones: MilestoneView[] }) {
   const end = milestones.length > 0 ? milestones[milestones.length - 1].rank : 1;
   const at = (r: number) => `${(Math.min(Math.max(r, 0), end) / end) * 100}%`;
@@ -229,6 +246,10 @@ function MilestoneTrack({ s, rank, axis, milestones }: { s: Store; rank: number;
           const shown = m.text !== null || cheat;
           const full = cheat ? (m.cheat_text ?? '??') : (m.text ?? '??');
           const hidden = !m.revealed && !cheat;
+          // 437: opened this timeline, the engine's sentence is the whole line ("Opened at
+          // rank 5 this timeline. Funding it needs Humanist rank 2; yours is 0."); before,
+          // it follows what the slot opens.
+          const note = !shown || m.gate === null ? `Rank ${m.rank}: ${full}` : m.opened ? m.gate : `Rank ${m.rank}: ${full}. ${m.gate}`;
           return (
             <div
               key={m.rank}
@@ -237,10 +258,18 @@ function MilestoneTrack({ s, rank, axis, milestones }: { s: Store; rank: number;
               data-rank={m.rank}
               data-revealed={m.revealed ? '1' : '0'}
               data-lit={m.lit ? '1' : '0'}
+              data-locked={m.locked ? '1' : '0'}
               tabIndex={0}
-              {...(shown && m.project ? thingHelp('project', m.project, `Rank ${m.rank}: ${full}`) : tip(`Rank ${m.rank}: ${full}`))}
+              {...(shown && m.project ? thingHelp('project', m.project, note) : tip(note))}
             >
-              <span class="axis-milestone-dot">{m.rank}</span>
+              <span class="axis-milestone-dot">
+                {m.rank}
+                {m.locked && (
+                  <span class="axis-milestone-lock" data-testid={`axis-milestone-lock-${axis}-${m.rank}`} aria-label="Funding locked">
+                    <LockMark />
+                  </span>
+                )}
+              </span>
               <span class="axis-milestone-label">
                 {shown ? m.label : '??'}
               </span>
@@ -252,15 +281,15 @@ function MilestoneTrack({ s, rank, axis, milestones }: { s: Store; rank: number;
   );
 }
 
-// The Show every effect checkbox: kept per browser (`DETAILS_KEY`), as Hide completed (off
-// by default).
+// The Show score breakdown checkbox: kept per browser (`BREAKDOWN_KEY`), as Hide completed
+// (off by default). Its test id is the old box's, which earlier write-ups' scripts click.
 
 export function Ideologies({ s }: { s: Store }) {
   const v = s.view;
-  const [details, setDetails] = useState(() => storageGet(DETAILS_KEY) === '1');
+  const [details, setDetails] = useState(() => storageGet(BREAKDOWN_KEY) === '1');
   const toggle = (on: boolean) => {
     setDetails(on);
-    storageSet(DETAILS_KEY, on ? '1' : '0');
+    storageSet(BREAKDOWN_KEY, on ? '1' : '0');
   };
   const effects = v.ideology_effects;
   // The lines of no faction: Focus's share, the fade while retired.
@@ -269,7 +298,7 @@ export function Ideologies({ s }: { s: Store }) {
     <div class="panel" data-panel="ideologies">
       <PanelHeader title="Ideologies" help="ideologies.intro">
         <label class="hide-completed" data-testid="ideology-details-toggle">
-          <input type="checkbox" checked={details} onChange={(e) => toggle((e.target as HTMLInputElement).checked)} /> <PanelLine id="ideologies.details" />
+          <input type="checkbox" checked={details} onChange={(e) => toggle((e.target as HTMLInputElement).checked)} /> <PanelLine id="ideologies.breakdown" />
         </label>
       </PanelHeader>
       {/* 297: Unity (Society's capstone) cuts that cost; the factor is the engine's. A body

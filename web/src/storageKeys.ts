@@ -58,8 +58,8 @@ export const AUTOPLAY_KEY = 'hh.autoplay';
 export const CLICK_THROUGH_KEY = 'hh.autoplay.clickThrough';
 /** The color theme (theme.ts; index.html reads it too). */
 export const THEME_KEY = 'hh.theme';
-/** Ideologies' Show every effect checkbox. */
-export const IDEOLOGY_DETAILS_KEY = 'hh.ideologyDetails';
+/** Ideologies' Show score breakdown checkbox. */
+export const IDEOLOGY_BREAKDOWN_KEY = 'hh.ideologyBreakdown';
 /** The Programs view's last mode, Text or Blocks. */
 export const PROGRAMS_MODE_KEY = 'hh-programs-mode';
 /** Recent Activity's hidden groups. */

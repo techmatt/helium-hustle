@@ -13,7 +13,9 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   per run), the Adversaries panel and Speculator Analysis for their first arrival in the
   career (the Arbitrage Engine waits for Market Awareness: Matt, 2026-11-26), and side quest 1.a, which names them, starts then too (once 1.5 is
   reached). ATLAS's card and tracker row wait until he is met in the career (307: his
-  first notice). Projects never shows a locked card. No player-facing text names timelines before
+  first notice). Projects never shows a locked card, but for one case (Matt, Dec 21; 437): a
+  faction project opened this timeline and under its funding rank shows locked, with its
+  ranks sentence ([boredom.md](boredom.md)) and progress, no rate buttons. No player-facing text names timelines before
   the swarm's reveal (1.7): the global projects' section reads "Global" until then.
 - **Adversaries view and tracker (Matt, 2026-11-28; 155):** [ui-adversaries.md](ui-adversaries.md)
   (split in 362).
@@ -30,23 +32,23 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   `ideology_art_r2`) (`web/src/assets/ideology/`); an axis with no file shows its chip at 112 px.
   Each card shows its axis's modifier ×m (Matt, 2026-11-27; 129;
   [boredom.md](boredom.md)), and an output scaled by an axis shows that axis's icon beside it.
-  *Columns (Matt, Dec 20; 423):* under its help line (Matt's one sentence since 415, *Panel
-  text*) the top section is three columns, one a faction, saying why its score and rank are
-  where they are: ×m and score (426, Matt, Dec 20: no rank, the card's large numeral is its
-  one place); this run's score change split by source (your funding
-  of it, +; the loss from funding each other faction, −) with the per-fund rates, the gain per
-  fund and each loss per fund with its factors named ("−0.38 per Humanist fund (record
-  ×0.76)", Unity when held); then that faction's effects in force. "Show every effect", off
-  by default, adds each line's formula (on hover without it). The shared lines sit under the
-  columns: Focus's share and the fade, in years ("halving every 1.6 years": the half-life in
-  days over the game's days per year, one decimal). The effect lines are Matt's sentences in
+  *Columns (Matt, Dec 20; 423; Dec 21, 437):* under its help line (*Panel text*) the top
+  section is three columns, one a faction. Always shown: ×m and score (426: no rank, the
+  card's numeral is its one place), one "This run" line with the run's net score change, and
+  "Effects now" (or its "gives you nothing yet" line). "Show score breakdown", off by
+  default, adds the change by source (your funding of it, +; the loss from funding each
+  other faction, −) with the per-fund rates and their factors named ("−0.38 per Humanist
+  fund (record ×0.76)", Unity when held) and every inline formula, the half-life's included;
+  unticked, an effect's formula is on hover. Under the columns, always shown: Focus's share
+  and the fade, in years ("halving every 1.6 years": the half-life in days over the game's
+  days per year, one decimal). The effect lines are Matt's sentences in
   `panels.json` (2026-12-09; 309). *Default (423, confirmed #15964):* the cards stay under
   the columns with emblem, name, rank, bar, milestone track and career best, their one-line
   effect text moved into the columns; the engine's `view.ideology_effects` and
   `view.ideology_funding` rows (a per-run tally, display only, saved and out of the
   fingerprint); only what the player has seen is named; a change the tally doesn't hold (a
   save from before it) shows as its own row. The emblem is decorative (no alt beside the
-  heading). Milestones: [boredom.md](boredom.md) (349's track; 423's hover).
+  heading). Milestones: [boredom.md](boredom.md) (349's track; 423's hover; 437's lock).
 - **Panel text (Matt, 2026-12-04; 242; headers rewritten Dec 20, 415).** Every panel intro
   and help line lives in `content/panels.json` (one row each, `place` says where). Every
   panel's and takeover's header is one row (`PanelHeader`, common.tsx): **Title** · its help

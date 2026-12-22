@@ -994,7 +994,8 @@ mod tests {
                 && out.contains("arm against base on 2 paired seeds (play differed on 1)"),
             "{out}"
         );
-        assert!(!out.contains("score"), "{out}");
+        // No score row (by line: the files' path may hold the word, as 437's worktree did).
+        assert!(!out.lines().any(|l| l.trim_start().starts_with("score")), "{out}");
         let (h0, h1) = (
             write("h0.jsonl", &[hf(1, 3, "fell"), hf(2, 1, "won")]),
             write("h1.jsonl", &[hf(1, 1, "won"), hf(2, 1, "won")]),

@@ -54,6 +54,15 @@ export function lockedLine(locked: string | null, requires: string | null): stri
   return requires && requires !== locked ? `${requires}; ${locked}` : locked;
 }
 
+/** (437) A row's hover card's Locked line: `lockedLine`, and for a `fund` line, which its
+ * project never locks (405: it runs and waits), still what that project waits on ("requires
+ * Humanist rank 2; yours is 0 (opened at rank 5 this timeline)"). */
+export function cardLockedLine(e: { op: string; verb?: string }, locked: string | null, requires: string | null): string | null {
+  const line = lockedLine(locked, requires);
+  if (line !== null) return line;
+  return e.op === 'act' && e.verb === 'fund' && requires?.startsWith('requires ') ? requires : null;
+}
+
 /** (401) The building, research item or project a program line names, if it is a Build,
  * Research or Fund line (a `research cheapest` line names none); 424: a Focus line's tracks
  * (its whole target) and a Pick line's part, only while the view has Earth Tech to draw them

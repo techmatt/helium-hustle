@@ -101,6 +101,50 @@ fn a_milestone_reached_stays_revealed_after_the_rank_falls_and_the_timeline_ends
 }
 
 #[test]
+fn an_opened_project_slot_under_its_funding_rank_is_locked_and_says_both_ranks() {
+    // 437 (Matt's picture: Humanist best rank 5 this timeline, rank 0 now).
+    let r = rules();
+    let mut g = revealed(&r, 1);
+    let slot = |g: &crate::GameState| {
+        let v = r.view(g);
+        let m = v.ideology.iter().find(|a| a.axis == "humanist").unwrap().milestones[0].clone();
+        let card =
+            v.projects.iter().find(|p| Some(p.id) == m.project).unwrap().fund_text.as_deref().map(str::to_string);
+        (m.lit, m.opened, m.locked, m.gate.unwrap(), card)
+    };
+    let then = "Funding it then needs Humanist rank 2.".to_string();
+    assert_eq!(slot(&g), (false, false, false, then.clone(), None), "not yet opened");
+    set_rank(&r, &mut g, "humanist", 5);
+    r.advance(&mut g, 1);
+    let open = "Opened at rank 5 this timeline. Funding it needs Humanist rank 2.".to_string();
+    assert_eq!(slot(&g), (true, true, false, open.clone(), Some(open.clone())));
+    set_rank(&r, &mut g, "humanist", 0);
+    let under = "Opened at rank 5 this timeline. Funding it needs Humanist rank 2; yours is 0.".to_string();
+    assert_eq!(slot(&g), (true, true, true, under.clone(), Some(under)), "filled, locked, both ranks and yours");
+    // The program editor's fund row: "Locked: requires …".
+    let fund = super::support::act(crate::state::Verb::Fund, Some("ai_consciousness"), None, None);
+    let line = |g: &crate::GameState| crate::modules::programs::thing_locked(&r, g, &fund);
+    assert_eq!(line(&g).as_deref(), Some("requires Humanist rank 2; yours is 0 (opened at rank 5 this timeline)"));
+    set_rank(&r, &mut g, "humanist", 1);
+    assert!(slot(&g).2, "rank 1: still under");
+    set_rank(&r, &mut g, "humanist", 2);
+    assert_eq!(slot(&g), (true, true, false, open.clone(), Some(open)), "rank 2: the mark goes");
+    assert_eq!(line(&g), None);
+    // Completed: nothing left to fund, so no lock and no funding rank, at any rank.
+    let mut done = g.clone();
+    projects::mark_completed(&mut done, "ai_consciousness");
+    set_rank(&r, &mut done, "humanist", 0);
+    let s = slot(&done);
+    assert_eq!((s.0, s.1, s.2, s.3.as_str()), (true, true, false, "Opened at rank 5 this timeline."));
+    // A timeline's end clears the best: unfilled, and the words of one not yet opened.
+    set_rank(&r, &mut g, "humanist", 0);
+    super::reach_arrival(&r, &mut g);
+    set_rank(&r, &mut g, "humanist", 0);
+    assert_eq!(slot(&g), (false, false, false, then, None));
+    assert_eq!(line(&g).as_deref(), Some("requires Humanist rank 5 this timeline, then rank 2 to fund it"));
+}
+
+#[test]
 fn the_microwave_receiver_opens_with_earth_grid_expansion_not_a_rank() {
     let r = rules();
     let mut g = r.new_game(1);

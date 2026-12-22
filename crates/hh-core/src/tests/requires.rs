@@ -102,10 +102,10 @@ fn quest_and_rank_gates_read_as_names_and_ranks() {
     let lithography = act(Verb::Research, Some("precision_lithography"), None, None);
     let quest = &content().event("qdeep_space_telescope").unwrap().title;
     assert_eq!(programs::thing_locked(&r, &g, &lithography), Some(format!("requires {quest}")));
-    // A rank-opened project: the rank and axis as words.
+    // A rank-opened project: both ranks and the faction (437).
     let fund = act(Verb::Fund, Some("power_exchange"), None, None);
     let why = programs::thing_locked(&r, &g, &fund).unwrap();
-    assert!(why.starts_with("requires rank ") && why.ends_with(" axis"), "{why}");
+    assert_eq!(why, "requires Nationalist rank 5 this timeline, then rank 2 to fund it");
     // A career-flag item bought for good says so.
     let mut g = g;
     let item = content()

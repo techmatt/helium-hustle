@@ -21,7 +21,7 @@
   {"id": "ideologies.intro", "place": "Ideologies panel, header, after the title", "text": "Funding a faction raises its rank but costs standing with the other two."},
   {"id": "ideologies.intro_unity", "place": "Ideologies panel, a body line under the header while Earth Tech's Unity is held", "text": "While you hold Unity, that cost in standing is cut to {pct}.", "vars": ["pct"]},
   {"id": "ideologies.no_effect", "place": "Ideologies panel, a faction column's effects at rank 0", "text": "This faction gives you nothing yet."},
-  {"id": "ideologies.details", "place": "Ideologies panel, the checkbox in the header that adds every formula", "text": "Show every effect"},
+  {"id": "ideologies.breakdown", "place": "Ideologies panel, the checkbox in the header that adds each column's score change by source, the per-fund rates and every formula", "text": "Show score breakdown"},
   {"id": "ideologies.effect_insight", "place": "Ideologies panel, an effect line: Insight yield ({m}: ×1.20)", "text": "Introspect makes {m} Insight.", "vars": ["m"]},
   {"id": "ideologies.effect_active", "place": "Ideologies panel, an effect line: Active Earth Tech ({m}: ×1.20)", "text": "The Earth Tech you send yourself counts {m}.", "vars": ["m"]},
   {"id": "ideologies.effect_focus", "place": "Ideologies panel, an effect line: Earth Tech Focus ({pct}: 30%)", "text": "{pct} of the Earth Tech that Earth's scientists make on their own goes to the tracks you tick.", "vars": ["pct"]},

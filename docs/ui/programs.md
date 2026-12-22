@@ -92,7 +92,8 @@ under the pointer in the colored layer, `TextEditor.tsx`) is the card the Buildi
 Research / Commands / Projects panel draws for that thing (`HelpCard.tsx` `ThingCard`,
 `CommandCard`; the panel's own component, `readOnly`: no buy, switch, sell or fund buttons),
 the row's status above it and, when locked, "Locked: requires X" below (the view's
-`requires`, else `locked`). A Focus or Pick row (424) shows the same way the text cards of
+`requires`, else `locked`; 437: a Fund row whose project isn't open, never a locked line,
+shows it too). A Focus or Pick row (424) shows the same way the text cards of
 what it names (`earthTechCards.tsx`): one card per named track, several ending in a sentence
 naming them all (in Text every track token opens it), and the part's card; while the view
 has no Earth Tech (`lineThing`), the plain hover. Other rows keep their plain hover.

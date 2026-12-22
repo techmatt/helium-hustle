@@ -1931,6 +1931,26 @@ div.effect-source {
   color: var(--card);
   box-shadow: 0 0 8px var(--tone);
 }
+/* 437: the lock on an opened project's circle while it can't be funded: a small badge on
+   the circle's lower right, in the card's own colors so it reads on the filled circle. */
+.axis-milestone-dot {
+  position: relative;
+}
+.axis-milestone-lock {
+  position: absolute;
+  right: -7px;
+  bottom: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid var(--tone);
+  background: var(--card);
+  color: var(--text);
+  box-shadow: none;
+}
 /* A slot with nothing in it ("Requires Act 3"): dimmed and dashed, as Earth Tech's not-open row. */
 .axis-milestone-act3 {
   opacity: 0.45;

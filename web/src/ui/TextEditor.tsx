@@ -19,7 +19,7 @@ import { BREAK_TITLE, DOT_TITLE, ELSE_TITLE, GutterMark, entryStatus, flaggedSta
 import { InstructionPanel } from './Instructions';
 import { indentText, insertLine, matchOrigins } from './programEdit';
 import { ProgramTabs } from './ProgramTabs';
-import { commandHelp, lineThing, lockedLine, thingHelp, tip } from './helpText';
+import { cardLockedLine, commandHelp, lineThing, thingHelp, tip } from './helpText';
 import { helpPointAt } from './HelpCard';
 import { lineCommand } from './common';
 import { codeSpans } from './codeColors';
@@ -615,7 +615,7 @@ function nameCard(v: View, r: ParsedText | null, k: number, tokens: CodeToken[] 
   const l = r?.lines[k];
   const e = l && l.entry !== null ? r?.entries[l.entry] : undefined;
   if (!e || !tokens) return null;
-  const locked = l?.status === 'amber' ? lockedLine(l.reason || null, l.requires || null) : null;
+  const locked = cardLockedLine(e, l?.status === 'amber' ? l.reason || null : null, l?.requires || null);
   const find = (kind: CodeToken['kind']) => tokens.findIndex((t) => t.kind === kind);
   let at: number[] = [];
   let attrs: Record<string, string> = {};

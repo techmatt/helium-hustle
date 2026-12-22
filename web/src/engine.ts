@@ -663,6 +663,15 @@ export interface MilestoneView {
   /** (423) The project the slot opens, by id (its hover is that project's card); null for
    * a passive or a slot with nothing in it. */
   project: string | null;
+  /** (437) A project slot's ranks in words: once opened this timeline the hover's whole top
+   * line ("Opened at rank 5 this timeline. Funding it needs Humanist rank 2; yours is 0."),
+   * before that the sentence after `text` ("Funding it then needs Humanist rank 2."); null
+   * for a passive or a slot with nothing in it. */
+  gate: string | null;
+  /** (437) This timeline has opened the slot's project. */
+  opened: boolean;
+  /** (437) The circle's lock mark: filled, and its project can't be funded now. */
+  locked: boolean;
 }
 
 /** A named factor on a per-fund figure (423): "record", or a modifier source's label. */
@@ -740,7 +749,8 @@ export interface ProjectView {
   funded: string[];
   /** What opens it (the engine's text). */
   unlock_text: string;
-  /** A rank-opened project's fund floor for its open card (246), or null. */
+  /** A rank-opened project's ranks once this timeline has opened it (246; 437: the milestone
+   * hover's sentence, with the player's rank while under the funding rank), or null. */
   fund_text: string | null;
   /** What it gives, as effect lines (289): the card's. */
   effects: EffectGroup[];

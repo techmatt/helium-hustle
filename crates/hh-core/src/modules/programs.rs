@@ -905,7 +905,13 @@ pub fn thing_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
                 if super::projects::finished(g, p) {
                     format!("{} is completed", p.name)
                 } else {
-                    needs(requires::condition(r, &p.unlock))
+                    match &p.unlock {
+                        // 437: both ranks, and the run's own once it is opened.
+                        crate::content::Condition::IdeologyRank { axis, rank } => {
+                            needs(requires::rank_gate(r, g, axis, *rank).requires())
+                        }
+                        c => needs(requires::condition(r, c)),
+                    }
                 }
             })
         }

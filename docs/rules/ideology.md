@@ -47,8 +47,8 @@ too costly to represent is never reached.
 **The modifier.** Each axis has one modifier, `m = rank_multiplier ^ r` with `r` its current
 rank (exact, `Fx::pow_int`, floored to 10^-6 and at least 10^-6): ×1.1 per rank at baseline,
 so a negative rank gives `m` below 1, never zero. The Ideologies panel's column for an axis
-shows its ×m and every effect below in force (`view.ideology_effects`, 242); Show every effect
-adds the formulas.
+shows its ×m and every effect below in force (`view.ideology_effects`, 242); Show score
+breakdown adds the run's change by source and the formulas.
 It divides tagged prices and multiplies the axis's boredom tool, and nothing else scales by it
 (not energy, general output or upkeep; a positive Humanist rank also raises Insight's yield,
 by its own param, not by `m`: [cortex.md](cortex.md)):
@@ -94,6 +94,14 @@ the record stays revealed in every later timeline. A project's circle shows fill
 reached this timeline (the current rank or the career's best rank, which a timeline's end
 clears, at least its rank); the passive's only while the current rank holds it (display only:
 `MilestoneView::lit`). A shown project slot's hover is that project's Projects card (423).
+Its top line names the ranks, read from the engine (437, `MilestoneView::gate`): not yet
+opened, what it opens and "Funding it then needs Humanist rank 2."; opened this timeline,
+"Opened at rank 5 this timeline. Funding it needs Humanist rank 2", and "; yours is 0" while
+the run's rank is under the funding rank ([projects.md](projects.md), `rank_fund_divisor`).
+A filled circle carries a small lock while its project, not yet completed, can't be funded
+(`MilestoneView::locked`: the run's rank under the funding rank, or Act 1; a completed
+one's hover says only that it opened); a timeline's
+end clears the best rank, so the circle is unfilled and reads as not yet opened.
 
 **Career bests.** At the end of each tick, and as a run closes (134: a score moved between days, then
 Retire), each axis's best rank and best score in the career are raised to the current ones (they start at 0, so a negative axis leaves them at 0).

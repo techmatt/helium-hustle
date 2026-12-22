@@ -1310,6 +1310,7 @@ pub struct TextLine {
     pub reason: Option<String>,
     /// (401) An amber line's thing's own wait (`programs::thing_locked`, "requires 4
     /// shipments"), while the thing it names is locked: its name token's card's Locked line.
+    /// 437: a `fund` line's project's too, whatever the line's status (405: it waits).
     pub requires: Option<String>,
 }
 
@@ -1434,7 +1435,9 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
             (status, reason)
         };
         let e = Entry { op, depth, var };
-        let requires = (status == "amber").then(|| programs::thing_locked(r, g, &e)).flatten();
+        // 437: a `fund` line too, which its project never turns amber (405: it waits).
+        let fund = matches!(e.op, Op::Act { verb: Verb::Fund, .. });
+        let requires = (status == "amber" || fund).then(|| programs::thing_locked(r, g, &e)).flatten();
         lines.push(TextLine { entry: Some(entries.len()), status, reason, requires });
         block = block.after(&e);
         entries.push(e);

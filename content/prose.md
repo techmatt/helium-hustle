@@ -3046,9 +3046,9 @@ While you hold Unity, that cost in standing is cut to {pct}.
 
 This faction gives you nothing yet.
 
-### `panels:ideologies.details.text` b090a545
+### `panels:ideologies.breakdown.text` 20639d61
 
-Show every effect
+Show score breakdown
 
 ### `panels:ideologies.effect_insight.text` 90ffca31
 

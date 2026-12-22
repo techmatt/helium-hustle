@@ -12,7 +12,7 @@ import { RunGutter, skipReason } from './Gutter';
 import { LogicBody, OUTCOME_TEXT, ProgramLine, VariableLine, lineText } from './ProgramLogic';
 import { canIndent, depthOf, moveLines, removeLine, setIndent } from './programEdit';
 import { editProgram } from './programStore';
-import { tip, buttonTip, lineThing, lockedLine, thingHelp } from './helpText';
+import { tip, buttonTip, cardLockedLine, lineThing, thingHelp } from './helpText';
 import { Grip } from './lineResult';
 
 /** The Blocks mode's extras over the right column's list: a selected row (the instruction
@@ -77,7 +77,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
           const current = brk ? i === brk.line : !span && p.running > 0 && i === p.entry;
           // Valid but not unlocked this run: kept, dimmed, skipped by the engine.
           const locked = p.locked?.[i] ?? null;
-          const cardLocked = lockedLine(locked, p.requires?.[i] ?? null);
+          const cardLocked = cardLockedLine(e, locked, p.requires?.[i] ?? null);
           // Part way through its runs: that share; otherwise full once it ran today.
           const sel = blocks?.selected === i;
           const depth = depthOf(e);

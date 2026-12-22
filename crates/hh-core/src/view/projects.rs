@@ -55,8 +55,11 @@ pub struct ProjectView {
     pub funded: Shown<Vec<&'static str>>,
     /// What opens it.
     pub unlock_text: Shown<String>,
-    /// A rank-opened project's fund floor, for its open card (246): "Fund at rank 2 or more
-    /// on the Nationalist axis (opened at rank 5 this timeline)"; `None` for other unlocks.
+    /// A rank-opened project's funding rank once this timeline has opened it (246; 437:
+    /// `requires::RankGate::sentence`, the milestone hover's words): "Opened at rank 5 this
+    /// timeline. Funding it needs Nationalist rank 2; yours is 0.", the last clause only
+    /// while the run's rank is under it. `None` until opened (`unlock_text` names both
+    /// ranks) and for other unlocks.
     pub fund_text: Shown<Option<String>>,
     /// What it gives, as effect lines (289, `effects::project`): the card's.
     pub effects: Shown<Vec<super::effects::EffectGroup>>,
@@ -98,11 +101,10 @@ pub(super) fn projects(r: &Rules, g: &GameState, skip: bool) -> Vec<ProjectView>
             funded: Shown::new(skip, "funded", || projects::funded_lines(r, g, p)),
             unlock_text: Shown::new(skip, "unlock_text", || condition_text(r, &p.unlock)),
             fund_text: Shown::new(skip, "fund_text", || match &p.unlock {
-                Condition::IdeologyRank { axis, rank } => Some(format!(
-                    "Fund at rank {} or more on the {} axis (opened at rank {rank} this timeline)",
-                    crate::modules::events::rank_to_fund(r, *rank),
-                    modifier_name(axis)
-                )),
+                Condition::IdeologyRank { axis, rank } => {
+                    let gate = super::requires::rank_gate(r, g, axis, *rank);
+                    gate.opened.then(|| gate.sentence())
+                }
                 _ => None,
             }),
             effects: Shown::new(skip, "effects", || super::effects::project(p)),

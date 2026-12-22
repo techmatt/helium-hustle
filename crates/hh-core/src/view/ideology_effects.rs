@@ -209,6 +209,18 @@ pub struct MilestoneView {
     /// (423) The project the slot opens, by id (the panel's hover draws its Projects card
     /// once the slot's text shows); none for a passive or a slot with nothing in it.
     pub project: Option<Text>,
+    /// (437) A project slot's ranks in words (`requires::RankGate::sentence`): once this
+    /// timeline has opened it, the hover's whole top line ("Opened at rank 5 this timeline.
+    /// Funding it needs Humanist rank 2; yours is 0."); before, the sentence after `text`
+    /// ("Funding it then needs Humanist rank 2."). None for a passive or an empty slot.
+    pub gate: Option<String>,
+    /// (437) This timeline has opened the slot's project (`gate` is the opened form).
+    pub opened: bool,
+    /// (437) The circle's lock mark: a project's circle is filled and its project, not yet
+    /// completed, can't be funded now (the run's rank is under the funding rank; or Act 1,
+    /// where none opens). One completed this timeline has no lock, and its `gate` is only
+    /// "Opened at rank 5 this timeline."
+    pub locked: bool,
 }
 
 /// An axis's milestones, in rank order: the project its rank opens (a project's
@@ -248,9 +260,23 @@ pub(super) fn milestones(r: &Rules, g: &GameState, axis: &str) -> Vec<MilestoneV
             let best = g.career.max_ideology_ranks.get(axis).copied().unwrap_or(0);
             let on = designed && rank >= m;
             let lit = if project.is_some() { rank.max(best) >= m } else { on };
+            let gate = project.map(|_| super::requires::rank_gate(r, g, axis, m));
+            let opened = gate.as_ref().is_some_and(|x| x.opened);
+            // Completed (a one-off): nothing left to fund, so no lock and no funding rank.
+            let done = project.is_some_and(|x| crate::modules::projects::finished(g, x));
+            let locked = lit
+                && !done
+                && gate.as_ref().is_some_and(|x| x.rank < x.fund_rank || crate::modules::career::act1(g));
+            let gate = gate.map(|x| {
+                if done && x.opened {
+                    format!("Opened at rank {m} this timeline.")
+                } else {
+                    x.sentence()
+                }
+            });
             // A slot with nothing in it is never shown as on: it gives nothing.
             let project = project.map(|x| x.id.as_str());
-            MilestoneView { rank: m, revealed, on, text, cheat_text, label, lit, project }
+            MilestoneView { rank: m, revealed, on, text, cheat_text, label, lit, project, gate, opened, locked }
         })
         .collect()
 }

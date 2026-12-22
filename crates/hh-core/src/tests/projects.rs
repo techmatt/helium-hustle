@@ -242,7 +242,7 @@ fn a_rank_5_project_is_fundable_at_rank_2_in_a_later_run_not_in_a_new_timeline()
     let card = r.view(&g).projects.into_iter().find(|x| x.id == "power_exchange").unwrap();
     assert_eq!(
         card.fund_text.as_deref(),
-        Some("Fund at rank 2 or more on the Nationalist axis (opened at rank 5 this timeline)"),
+        Some("Opened at rank 5 this timeline. Funding it needs Nationalist rank 2."),
         "the card says the rank it needs"
     );
     // A later run of the same timeline: rank 2 funds it, rank 1 doesn't.
