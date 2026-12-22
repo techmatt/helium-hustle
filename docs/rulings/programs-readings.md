@@ -1,6 +1,6 @@
 # Rulings: program readings
 
-Part of Matt's standing rulings ([index](../rulings-tools.md): what **locked** and **default**
+Part of Matt's standing rulings ([index](../rulings-programs.md): what **locked** and **default**
 mean). Split from [programs.md](programs.md) in 345, since that part was at the size margin.
 The readings as implemented: [rules/programs-readings.md](../rules/programs-readings.md).
 

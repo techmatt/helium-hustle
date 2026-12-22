@@ -15,7 +15,12 @@ $S handsfree --programs configs/sim/achievements/helium_flood --seeds 1,2,3 --ti
 $S handsfree --programs configs/sim/achievements/endless_run --vars CALM=20   # a variable swept
 ```
 
-Each career prints `achievements:` (each entry earned, with its timeline, run and day) and
+`opening.txt` holds the hypervisor lines 13 of the sets share (each `@include`s it;
+`arbitrageur`, `freight_line` and `quick_start` seat their processors their own way). Each
+hypervisor's `@targets` line names the entries it plays for, by id.
+
+Each career prints `targets:` (when each of the set's own entries was earned, or `not
+earned`), `achievements:` (each entry earned, with its timeline, run and day) and
 `bests:` (each entry's best standing). What each set earns on fresh seeds, and why the
 entries no set reaches are out of reach:
 [experiments/results/328_program_variables_and_achievement_programs/](../../../experiments/results/328_program_variables_and_achievement_programs/).

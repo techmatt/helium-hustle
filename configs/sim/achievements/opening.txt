@@ -1,0 +1,9 @@
+# The opening most achievement sets' hypervisors share (`@include opening`, 440). A run starts
+# with one processor on A and the rest free (436): C, the shipper's tab, takes one and B, the
+# earner's, the rest; a set with a fourth tab gives it the Data Centers its economy builds later.
+# (430) A program moves one line a day, so the order is by what waits longest: the seats, then
+# the tab that takes every spare processor, then the other tabs and the one-off lines.
+load talents "hypervisor"
+assign processors 3 1
+load earn into 2
+assign processors 2 all

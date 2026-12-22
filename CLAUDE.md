@@ -14,8 +14,10 @@ commands and this machine's traps: the [README](README.md).
 - **All player-facing text follows the Voice rules** in the Design doc
   (https://claude.ai/artifact/Kujg6rarYRw9TgWpnLbKda: Storyline tab, Voice list).
 - **Matt's standing rulings**, executor defaults included, are indexed by area in
-  [docs/rulings.md](docs/rulings.md) and [docs/rulings-tools.md](docs/rulings-tools.md). A new
-  or changed ruling updates its line there in the same commit.
+  [docs/rulings.md](docs/rulings.md), [docs/rulings-battle.md](docs/rulings-battle.md),
+  [docs/rulings-programs.md](docs/rulings-programs.md) and
+  [docs/rulings-tools.md](docs/rulings-tools.md). A new or changed ruling updates its line
+  there in the same commit.
 
 ## Engine rules
 
@@ -49,7 +51,8 @@ the clock, hash-map and platform-float bans; never `#[allow]` them.
   buildings, commands, research, events and the like are rows in `content/`, not code.
 - **One home per rule:** its number in a config or content row, its effect in one place in
   `hh-core`.
-- **Before the report**, `git grep` each renamed name and each changed number, and reread the
+- **Before the diff review, and so the report**, `git grep` each renamed name, changed number and
+  changed UI string (also in `web/src/ui`, `docs/ui`, `docs/rulings`), and reread the
   `docs/rules/` file a changed mechanic touches: a diff doesn't show the prose it left stale.
   For a removed or moved mechanic, also grep its prose names ("Stress Tolerance", "Earth Tech's
   growth cut"), not only its id, across `docs/`, `content/` text and `crates/` comments and
@@ -94,7 +97,8 @@ test*.
     `python scripts/prose.py export` (the tracked `content/prose.md`), then the fast lane.
   - A test over ~2 s moves to the slow lane, never deleted.
   - Leave `cargo clippy --workspace --all-targets` and `cargo fmt --all -- --check` clean.
-- **Heavy reads only on request** (a bug hunt, or the prompt asks): a full `npm run qa`, e2e,
+- **Heavy reads only on request** (a bug hunt, or the prompt asks): a full `npm run qa`, e2e
+  (but a rules change to how programs run or light does run it, docs/rules-changes.md),
   balance reads (`hh-sim balance` beyond the warning check's, ladders, before/after reads) and
   other sweeps. A before/after read builds its other side (main, another commit, or new rules
   with old agents) with `python scripts/baseline.py` (docs/experiments-baseline.md).
@@ -102,6 +106,10 @@ test*.
   conductor's `farm-seeds --at HEAD`, never as local batches: commit its candidate files
   (programs, plans, `--from` states) under `experiments/results/<item>/farm/` first, and farm a
   batch of reads after one commit ([docs/farming.md](docs/farming.md)).
+- **A helper is bound by the prompt's read limits:** its brief quotes the line, with a seed
+  range. Point it at the `docs/rules/` page once the rule is written there.
+- **A strategy change to a sim player**, found while reworking it for a rule, goes in its own
+  commit with its own before/after, so what the rule cost the players stays readable.
 - **Rebuild `hh-sim` before a read after editing `content/`, `scenarios/` or
   `configs/battle.json`:** `hh-core` embeds them.
 - **Background any step over ~30 seconds** (builds, tests, sims, servers) and wait on the real

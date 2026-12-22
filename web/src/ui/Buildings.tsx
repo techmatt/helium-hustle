@@ -6,6 +6,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 import type { BuildingView, EffectLine, Fx, View } from '../engine';
 import { capitalize, num } from '../format';
+import { runKey } from '../freshKeys';
 import { act, actAll, gameEpoch, seen, store, type Store } from '../store';
 import { buildingArt } from './cardArt';
 import { AxisMark, CostLine, PanelHeader, ResChip, Section, cardButton, freshClass, mathText, name, navShown, needsStorage, ranPercent, shortText, useHint } from './common';
@@ -28,7 +29,7 @@ const ALL_CARDS = new URLSearchParams(location.search).has('all-cards');
  * so far (sizes only grow), and when each row of the last layout appeared (its fade-in). A
  * new run, a new game or a load (`gameEpoch`) starts it again; a page reload rebuilds it
  * from what is shown. */
-const pack = { epoch: -1, run: -1, seen: new Map<string, Set<string>>(), born: new Map<string, number>(), laidOut: false };
+const pack = { epoch: -1, run: '', seen: new Map<string, Set<string>>(), born: new Map<string, number>(), laidOut: false };
 /** A row that appears after the run's first layout fades in for this long (style.css `row-in`). */
 const ROW_IN_MS = 400;
 /** The categories folded, so a fold holds while rows re-pack (a resize, an unlock): a row
@@ -39,9 +40,10 @@ const folded = new Set<string>();
 let laidCats = new Set<string>();
 
 function packMemory(v: View) {
-  if (v.run !== pack.run || gameEpoch !== pack.epoch) {
+  const run = runKey(v);
+  if (run !== pack.run || gameEpoch !== pack.epoch) {
     pack.epoch = gameEpoch;
-    pack.run = v.run;
+    pack.run = run;
     pack.seen = new Map();
     pack.born = new Map();
     pack.laidOut = false;

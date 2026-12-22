@@ -205,7 +205,7 @@ impl Ending {
 
 /// A flag holds: a career flag (an event's, a research's or the engine's, kept for the
 /// career), a live project reward's (held while its project counts as
-/// completed: docs/rules/projects.md), or a held Earth Tech upgrade's
+/// completed: docs/rules/projects-rewards.md), or a held Earth Tech upgrade's
 /// (docs/rules/earth_tech.md).
 pub fn flag_set(g: &GameState, flag: &str) -> bool {
     g.career.flags.contains(flag) || super::projects::flag_live(g, flag) || super::earth_tech::flag_held(g, flag)

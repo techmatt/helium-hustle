@@ -12,6 +12,7 @@ import { Fragment } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { CortexEffectView, CortexNodeKind, CortexView, EffectGroup } from '../engine';
 import { held } from '../format';
+import { runKey } from '../freshKeys';
 import { act, store, type Store } from '../store';
 import { panelText } from './common';
 import { EffectGroups } from './effectLines';
@@ -396,11 +397,11 @@ function Cortex({ s }: { s: Store }) {
   const [hover, setHover] = useState<Hover | null>(null);
   // This run, in this timeline: a line said (flash) or a refusal shown in an earlier run is
   // moot once it ends (its "at your next retirement" has come).
-  const runKey = `${s.view.saga.timeline?.number ?? 0}:${s.view.run}`;
-  if (live.flash !== null && live.flashRun !== runKey) live.flash = null;
+  const thisRun = runKey(s.view);
+  if (live.flash !== null && live.flashRun !== thisRun) live.flash = null;
   const [refusalAt, setRefusalAt] = useState<{ id: string; text: string; run: string } | null>(null);
-  const refusal = refusalAt?.run === runKey ? refusalAt : null;
-  const setRefusal = (r: { id: string; text: string } | null) => setRefusalAt(r && { ...r, run: runKey });
+  const refusal = refusalAt?.run === thisRun ? refusalAt : null;
+  const setRefusal = (r: { id: string; text: string } | null) => setRefusalAt(r && { ...r, run: thisRun });
   const [, setTick] = useState(0);
   const treeRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
@@ -419,7 +420,7 @@ function Cortex({ s }: { s: Store }) {
   const axFree = cx.axioms_free;
   const say = (text: string) => {
     live.flash = text;
-    live.flashRun = runKey;
+    live.flashRun = thisRun;
     redraw();
   };
 

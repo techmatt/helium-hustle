@@ -23,7 +23,7 @@ $S handsfree --reference --seeds 1,2,3         # the yardstick: the generalist p
 $S handsfree --reference --granted             # ... owning the new start's unlocks
 $S handsfree --old-start                       # 294's start
 $S handsfree --without bootstrap,introspect    # the new start less some unlocks
-$S handsfree --config out/me/cfg.json          # another config (an ablation of a rule)
+$S handsfree --config out/me/cfg.json          # another config (an ablation of a rule; no --set: edit a copy of configs/baseline.json)
 $S handsfree --seeds 1,2,3,4,5,6 --stop-losing 4 # stop once the mean score can't be 4 or less
 $S handsfree --reference --knobs ship_day=0    # a generalist variant (its knobs, as timelines')
 $S handsfree --seeds 1,2 --json                # a JSON line a career: falls as timelines --json, entries
@@ -68,14 +68,12 @@ blanks not counted) beside it: a slightly worse set that is 20% shorter is proba
 better one. When nothing wins, the measure is the fleet against the waves: the mean wave-1
 ratio (1.0 is an even fight), waves won and how far the arrival got.
 
-**Where it stands (342, rules 129):** the shipped set (51 lines, four programs) destroys
-the mothership in 43 of 48 careers within 8 timelines at `swarm_scale` 3.25, none in
-timeline 2 (first fall median t4, mean 4.7, on 342's fresh seeds 5243-5290), with about 2
-ships of its own a timeline and 16 ships at the fall. Skilled (340's play) fell it in 15 of
-48 there (1.1 own ships a timeline). At rules 167 (436, fresh seeds 6705-6728) it wins in 5
-of 24 careers within 8 timelines, on main's rules 166 the same 5 of 24. The set is the strongest sim player, so `swarm_scale` is sized against
-it (Matt, Dec 11: median first fall about timeline 4, none in 2;
-[rulings/battle.md](rulings/battle.md)). Its variables: `FUNNEL_DAY` (all science to Earth
+**Where it stands (436, rules 167):** the shipped set (four programs) destroys the mothership
+in 5 of 24 careers within 8 timelines at `swarm_scale` 3.25 (fresh seeds 6705-6728; mean score
+8.08, wave-1 ratio 1.61). `swarm_scale` was sized against it when it was the strongest sim
+player (Matt, Dec 11: median first fall about timeline 4, none in 2;
+[rulings/battle.md](rulings/battle.md)) and won 43 of 48 (342, rules 129), so it is now far
+short of that; whether the set is re-tuned or the scale moves is open. Its variables: `FUNNEL_DAY` (all science to Earth
 from that day), `CLIMBED` (the earner's flag that frees `research cheapest`) and
 `SPACE_TIMELINE` / `SPACE_RUN` (Focus turns from Industry to Aerospace); `RANK` is 328's. Reads:
 `experiments/results/331_handsfree_retune_and_skilled_fallback/` and `339_…/`.
@@ -127,6 +125,10 @@ One file per saved program. The file's stem is its name (`load economy into 1` n
 
 - `# ...` is a note, kept out of the program.
 - `@startup` marks the hypervisor; a set has exactly one.
+- `@include NAME` puts the lines of `NAME.txt`, from the folder above the set's, in its place
+  (440: the achievement sets' shared `opening.txt`).
+- `@targets id, ...` names the achievement entries (`content/achievements.json` ids) the set is
+  for: each career then prints a `targets:` line, when each was earned or `not earned`.
 - `@cortex a, b#1, ...` saves a talent setup named after the program (talent ids, `#n` a
   pick), which `load talents "<name>"` loads.
 - Every other line is a program line in the game's text form (docs/rules/programs-text.md),

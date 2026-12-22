@@ -1,6 +1,6 @@
 # Rulings: mixed fleets and scale
 
-Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
+Part of Matt's standing rulings ([index](../rulings-battle.md): what **locked** and **default** mean).
 Split from [battle.md](battle.md) (375), since that part was near the size margin: how Earth's
 fleet and the swarm mix types, and how many ships a battle fields. The rules as built:
 [rules/arrival-fleets.md](../rules/arrival-fleets.md), [rules/arrival.md](../rules/arrival.md).

@@ -1,4 +1,5 @@
 @startup
+@targets first_profit, millionaire, billionaire
 # Big Earner set (120,000 credits in one run; 650,000 in one timeline; First Profit's
 # 4,000-credit circuit launch on the way). Built on the Endless Run set: credits pile up
 # with a run's length, so the calmer Dreams to keep runs going 5,000-7,000 days.
@@ -9,15 +10,8 @@
 # processors, the run-start goods and the boredom cap.
 # Hypervisor: reloaded into Program A at every run's start; chains the earner (B), shipper
 # (C), calmer (D) and economy (A).
-# (430) A program moves one line a day, so the order is by what waits longest: the seats,
-# then the tab that takes every spare processor, then the other tabs and the one-off lines.
 @cortex logic-root, logistics-head, serenity-cap, rhetoric-income, rhetoric-prices, rhetoric-ranks#0, serenity-humanist, serenity-sleep#0, logistics-steady, serenity-dream, logistics-gather, logistics-power#0, logic-research, logic-science
-load talents "hypervisor"
-# a run starts with one processor on A, the rest free (436): C takes one, B the rest; D gets the
-# Data Centers the economy builds later
-assign processors 3 1
-load earn into 2
-assign processors 2 all
+@include opening
 load ship into 3
 load calm into 4
 focus industry

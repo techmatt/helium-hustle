@@ -91,7 +91,7 @@ fn root(p: &str) -> String {
 
 /// Medium's spec under the `author` label: the tables' player that ends Act 1's run (288:
 /// the bare `author`, committed to no axis, never funds 1.5's rank and plays on to the cap).
-const MEDIUM: &str = "author=generalist:commit=1,simple_ships=1";
+const MEDIUM: &str = "author=medium";
 
 /// A small grid: the given players, the mixed human model, 2 seeds, careers
 /// of 2 retirements, at most 12,000 ticks (288: a player that never finishes the Telescope
@@ -163,26 +163,26 @@ const PINNED: &[(&str, u64, &str)] = &[
 /// pinned tests held one, so the two ladder grids played one after the other).
 const FULL_VIEW_CHILD: &str = "HH_FULL_VIEW_CHILD";
 
-const LADDER_PLAYERS: &str = "random,greedy,author=generalist:commit=1,simple_ships=1,casual=generalist:commit=1,min_gap=45,simple_ships=1,plain=1,engines=0,promote=0,appease=-1,handsoff";
+const LADDER_PLAYERS: &str = "random,greedy,author=medium,casual=casual,handsoff";
 
-/// The experiment specs and [`LADDER_PLAYERS`] spell the tiers out by hand: each `author=`
-/// is medium's spec and each `casual=` casual's (`agents::medium`, `casual`), or a read
-/// plays a player no tier is. The hands-off read's is the expert at medium's looks, as the
-/// hands-off player's own runs before `if` (221).
+/// The experiment specs name the tiers (`author=medium`, `casual=casual`: `agents::TIERS`),
+/// so a tier's knobs are spelled once, in `agents`; a spec spelled out would play a player no
+/// tier is after the next tier edit. The hands-off read's `author` is no tier but the expert
+/// at medium's looks, as the hands-off player's own runs before `if` (221), so it is held to
+/// `agents::expert_medium`.
 #[test]
-fn the_experiment_specs_spell_the_tiers_as_the_code_does() {
-    let casual = format!("casual={}", hh_sim::agents::casual(Some(1)));
+fn the_experiment_specs_name_the_tiers() {
     let check = |what: &str, players: Vec<String>| {
         let medium = if what.ends_with("handsoff.json") {
             format!("author={}", hh_sim::agents::expert_medium(Some(1)))
         } else {
-            format!("author={}", hh_sim::agents::medium(Some(1)))
+            MEDIUM.to_string()
         };
         for p in players {
             if p.starts_with("author=") {
                 assert_eq!(p, medium, "{what}");
             } else if p.starts_with("casual=") {
-                assert_eq!(p, casual, "{what}");
+                assert_eq!(p, "casual=casual", "{what}");
             }
         }
     };
@@ -633,6 +633,8 @@ fn the_agent_list_keeps_knobs_with_their_player() {
     assert_eq!(l("greedy,casual=author:min_gap=110"), ["greedy", "casual=author:min_gap=110"]);
     assert_eq!(l("h=handsoff:every=5,loadout=C:/x/a.txt,author"), ["h=handsoff:every=5,loadout=C:/x/a.txt", "author"]);
     assert_eq!(l("a=author:fill=4,b=author:fill=8"), ["a=author:fill=4", "b=author:fill=8"]);
+    // 440: a player named for a tier, after one with knobs.
+    assert_eq!(l("a=author:fill=4,casual=casual"), ["a=author:fill=4", "casual=casual"]);
 }
 
 /// `effect-lines` prints each card's description and its printed lines (a project's as

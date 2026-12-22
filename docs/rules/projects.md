@@ -32,7 +32,7 @@ is refused), so one set of conditions serves quests and projects. Today's rows u
 | `ideology_rank` | never in Act 1 (288: the three rank-5 projects open together from Act 2's first run; the Ideologies card's rank-5 milestone reads "Opens the X project in Act 2" meanwhile). Then opened and held (Matt, 246): this timeline's best rank on `axis` (the career's best, which a timeline's end clears; recorded at step 14, so the day after) reached `rank`, and the run's rank on it now is at least `rank / rank_fund_divisor` (2) rounded down. The faction projects open at 5 and fund at 2 or more in any run of the timeline, the opening run included; a new timeline must reach 5 again. Its card is on the Projects panel only once opened, with the Ideologies milestone hover's sentence naming both ranks ([ideology.md](ideology.md), *The milestone record*); under the funding rank the card stays, locked, with the player's rank ("; yours is 0"), its progress and no rate buttons. A program's `fund` row hover names the ranks in its "Locked: requires …" line |
 | `quest_active` | the quest is active now or completed in any run |
 | `research_completed` | the item is bought this run ([research.md](research.md)) |
-| `flag_set` | the flag holds: a career flag, a live `flag` reward's (below) or a held Earth Tech `flag` (its card reads "Needs <flag>") |
+| `flag_set` | the flag holds: a career flag, a live `flag` reward's ([projects-rewards.md](projects-rewards.md)) or a held Earth Tech `flag` (its card reads "Needs <flag>") |
 | `earth_tech` | the timeline holds the Earth Tech upgrade or picked part `tech` (every project a row opens: [earth_tech_rows.md](earth_tech_rows.md)) |
 | `all_now` | the Ships group (299): Earth's Armada active or done, and `earth_builds` (Earth builds the class this timeline) or AEGIS's `earth_tech` |
 
@@ -67,46 +67,8 @@ completion count in its scope rises by one, its progress starts over at zero, it
 drops its rates and is no longer unlocked; a repeatable one keeps its rates and goes on at
 the grown cost.
 
-**Rewards** (`rewards` on the row, a list), live while the project has completed at
-least once in its scope (`timeline`: every later run of the timeline), and only then: a project's effects never outlive its completion, so after a
-timeline's end a global project is offered again and re-funding it brings them back. A repeatable row's numeric rewards stack per completion, adding (the
-bonus-stacking ruling): `n` completions of a ×`v` multiplier give `1 + (v − 1) × n` (floored
-at 0), and `n` times each starting building; the others live once (no row repeats yet):
-
-- `starting_buildings`: free bonus buildings at the start of every run, free extras (Matt,
-  130): owned and running, so every building count (quest conditions, research shown at a
-  count) includes them, but not counted in their price curve, outside the average price
-  paid, and sold for no refund ([career.md](career.md), [buildings.md](buildings.md)). A
-  scenario's completed projects grant them too.
-- `modifier`: a modifier `key` multiplied by `value` ([Modifiers](README.md#modifiers)).
-- `flag`: a flag held while live (not a career flag: a timeline's end takes it), read
-  wherever a flag is (`flag_set` conditions, flag requirements, `logic_if`), and `text`,
-  what the card says it gives.
-- `career_flag` (328): a career flag set at the project's first completion and kept for
-  good, whatever the project's scope (the Fringe Institute's `program_variables`:
-  [programs-variables.md](programs-variables.md)), and `text`, as `flag`'s.
-- `starting_research`: research items counted as bought at completion and from day 0 of
-  every run while live ([research.md](research.md)).
-- `earth_tech_per_day`: `amount` × completions a day to Earth Tech `track` while it is
-  open, gap days too, not counted as made ([earth_tech.md](earth_tech.md); 248).
-- `ship`: one warship of type `ship` joins the timeline's fleet at Earth at each
-  completion (a repeatable row's every one, 299), not rebuilt if lost ([scouts.md](scouts.md); 248, AEGIS).
-- `boredom_modifiers`: `command_boredom` replaces the named commands' flat boredom per
-  execution ([commands.md](commands.md)).
-- (283) `command_costs`: each execution of `command` also costs `costs` while completed,
-  added before the command's factors ([commands.md](commands.md)); `sell_excess`: at the
-  day's clamp, `resource` past its cap sells for `credits` each, paid as income (the credit
-  factors and Attention as any credit, [economy.md](economy.md)); `keep_research`: each run
-  starts owning every research the career bought this timeline (`career.researched`,
-  [research.md](research.md)).
-- `research_discount`: research bought in an earlier run of this timeline (`career.researched`) costs `mult` of its
-  price, only research of `category` (a research row's) when it names one, any when null
-  ([research.md](research.md)).
-- (386) `career_research_discount`: research bought in any run of the career, any timeline
-  (`saga.researched_before` too), costs `mult` of its price ([research.md](research.md)).
-- (271) `demand_mult`: `good`'s demand at launch × `value` ([shipments.md](shipments.md));
-  `demand_nudge`: `amount` added to every good's promote a day ([demand.md](demand.md));
-  `starting_resources`: `resources` added at every run's start ([career.md](career.md)).
+**Rewards** (`rewards` on the row, a list): each kind, how long it holds and how a repeatable
+row's stack: [projects-rewards.md](projects-rewards.md).
 
 A building gated on a project (`requires: {"type": "project"}`, [buildings.md](buildings.md))
 follows the project's scope: it is buildable while the project counts as completed, so a
@@ -152,8 +114,8 @@ waits ([programs-verbs.md](programs-verbs.md)).
 
 ## Content
 
-`content/projects.json`: 31 rows (eight Ships-group classes: [projects-ships.md](projects-ships.md); the Dyson Sphere: draft, [timeline.md](timeline.md)),
-all `timeline` but three `forever`: Fringe's starting science, Bootstrap (293, Fringe R4 since 295; its `bootstrap` flag:
+`content/projects.json` (eight Ships-group classes: [projects-ships.md](projects-ships.md); the Dyson Sphere: draft, [timeline.md](timeline.md)); every
+row is `timeline` but three `forever`: Fringe's starting science, Bootstrap (293, Fringe R4 since 295; its `bootstrap` flag:
 [programs-verbs.md](programs-verbs.md)) and, since 278, Conditional Logic
 (program unlocks last a lifetime). Each has `scope`, `unlock`, `costs`,
 `rewards` (only the Ships group's classes repeat; no row has `min_days`).

@@ -14,7 +14,7 @@
 
 import { useEffect, useState } from 'preact/hooks';
 import baselineConfig from '../../configs/baseline.json?raw';
-import { trackKeys } from './freshKeys';
+import { runKey, trackKeys } from './freshKeys';
 import { Clock, isSpeed, offeredSpeed, type Speed } from './clock';
 import {
   engine,
@@ -1055,7 +1055,7 @@ const ifHistory: IfHistory[] = [];
 /** A program's history key: its lines in this timeline's run (as ProgramLines.tsx's notes
  * key), so a new run or timeline reloading the same lines doesn't count the old one's days. */
 function ifKey(v: View, entries: unknown): string {
-  return `${v.saga.timeline?.number ?? 0}:${v.run}:${JSON.stringify(entries)}`;
+  return `${runKey(v)}:${JSON.stringify(entries)}`;
 }
 
 /** Folds a span's `if_true` bits into each program's history; a program whose lines

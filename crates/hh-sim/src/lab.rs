@@ -54,12 +54,13 @@ struct Grid {
 
 /// Players, comma-separated; a piece with `=` after a spec with knobs is
 /// another knob of it unless it names a player (`name=kind[:...]`, a rung's
-/// kind): `author:a=1,b=2,greedy` is two players, `slow=author:min_gap=110`
-/// one, named, and `handsoff:every=5,loadout=C:/x.txt` one.
+/// kind, or `name=tier`): `author:a=1,b=2,greedy` is two players, `slow=author:min_gap=110`
+/// one, named, `x=medium` one, and `handsoff:every=5,loadout=C:/x.txt` one.
 pub fn agent_list(s: &str) -> Vec<String> {
     let names_a_player = |piece: &str| {
         let spec = crate::agents::named(piece).1;
-        piece.contains(':') && crate::agents::RUNGS.iter().any(|r| r.0 == crate::agents::kind(spec))
+        crate::agents::tier(spec).is_some()
+            || piece.contains(':') && crate::agents::RUNGS.iter().any(|r| r.0 == crate::agents::kind(spec))
     };
     let mut out: Vec<String> = Vec::new();
     for piece in s.split(',').filter(|x| !x.is_empty()) {

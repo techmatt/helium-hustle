@@ -244,14 +244,8 @@ fn an_old_save_with_pause_lines_and_a_reset_plan_still_loads() {
     let why = crate::program_text::parse_op("pause data center 1").unwrap_err();
     assert!(why.contains("run <building>"), "{why}");
     // The text still reads Run Simulations as the command.
-    assert_eq!(
-        crate::program_text::parse_op("run simulations").unwrap(),
-        Op::Command { command: "run_simulations".into(), target: None, count: 1, up_to_rank: None }
-    );
-    assert_eq!(
-        crate::program_text::parse_op("3x run simulations").unwrap(),
-        Op::Command { command: "run_simulations".into(), target: None, count: 3, up_to_rank: None }
-    );
+    assert_eq!(crate::program_text::parse_op("run simulations").unwrap(), Op::command("run_simulations", None, 1));
+    assert_eq!(crate::program_text::parse_op("3x run simulations").unwrap(), Op::command("run_simulations", None, 3));
 }
 
 /// `=` and `%` read as written; `%` only on the three counts.

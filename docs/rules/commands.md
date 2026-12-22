@@ -79,7 +79,7 @@ row's own id names it alone nowhere, and an old line naming one (`buy_ice`, `pro
 saved programs, the library, scenarios, sim players) reads as its group and target
 (`content::legacy_command`). Fund and Overclock stay per-target commands, folded on the
 Commands page and, since 393, in the Programs editor (one entry in the instruction list, a
-dropdown in a Blocks row: [ui/programs.md](../ui/programs.md)); a line still holds its own
+dropdown in a Blocks row: [ui/programs-instructions.md](../ui/programs-instructions.md)); a line still holds its own
 command's id.
 
 **Pad commands (393): Load Pads and Launch Pads.** A program line may name one traded good

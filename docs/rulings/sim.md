@@ -21,7 +21,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   2026-11-30; 183 to 186; removed, 199):* the skilled axis players ran searched integer
   vectors for the whole arc, farmed on remote workers; 185 re-sized the Telescope from them.
   *Since 191* the skilled tier is the planner
-  under the author's ([sim-players.md](sim-players.md), [projects.md](projects.md)).
+  under the author's ([sim-expert.md](sim-expert.md), [projects.md](projects.md)).
 - **Agent code is player code (022, default).** Sim agents' numbers (knob defaults, weights,
   caps) are strategy, not rules, so CLAUDE.md's "no defaults in code" does not cover them; a
   number that mirrors a config or content value says so in a comment.
@@ -50,7 +50,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   item's go into one checkpoint rebuild and re-pin. Kept so far: `one_view`
   ([sim-knobs.md](sim-knobs.md)); `no_peek` and a larger `max_gap` were not.
 - **Oracle (013; removed, 199).** The rollout player and its ceiling spec are gone
-  ([sim-players.md](sim-players.md), *The expert*); `hh-sim ladder` and `vs-human` never played it.
+  ([sim-expert.md](sim-expert.md), *The expert*); `hh-sim ladder` and `vs-human` never played it.
 - **Play logs across rules changes (Matt, 2026-11-27; 135).** A log loads tolerantly (a
   missing config key takes its default, with a warning); every log carries a play record
   written as the game plays (snapshots about every 10 days; milestones, projects, first
@@ -73,8 +73,9 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   Blueprint Archive, Lunar Cartography and Foundation Grant done): rank 5 within one run.
   Levers: `rank_base_score` for when (38.5 since 245), per-axis tool strength for parity (nudges removed, 242), Fund
   identical on every axis. 
-- **Two players (221: the generalist by default, the expert on request), players run plans
-  (147), the planner (188), the tiers (200):** [sim-players.md](sim-players.md).
+- **Two players (221: the generalist by default, the expert on request), the tiers (200):**
+  [sim-players.md](sim-players.md); **players run plans (147), the planner (188):**
+  [sim-expert.md](sim-expert.md).
 - **Human floor (Matt, 2026-11-28; 147).** `vs-human --skilled` reports per milestone
   whether the skilled player is at or ahead of each logged human career; behind on a run-1
   milestone is a warning (kind `human`, `warning_checks.py --human`), never gating.

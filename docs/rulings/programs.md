@@ -98,7 +98,7 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   the next row. A row inserted or deleted above the pointer shifts it with its row; the
   current row deleted, it moves to the row taking its place, fresh; a reorder keeps it on the
   same instruction. *Default (140):* the current row's instruction changed in place keeps the
-  pointer there with no runs done. Engine: `edit_program` (docs/rules/programs.md).
+  pointer there with no runs done. Engine: `edit_program` (docs/rules/programs-actions.md).
 - **Restart (Matt, Dec 15; 377).** A Restart button in the program's top row, beside the
   Program A-E tabs, moves the shown program's pointer back to line 1 and clears its run
   state (the `until done` position and every repeat block's progress), so every line runs

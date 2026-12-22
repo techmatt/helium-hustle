@@ -599,8 +599,7 @@ fn a_promote_line_promotes_its_target_good_only() {
     assert!(put(&r, &mut g, vec![Entry::targeted("promote", "ice", 1)]).unwrap_err().contains("can't target"));
     assert!(put(&r, &mut g, vec![Entry::targeted("idle", "ice", 1)]).unwrap_err().contains("takes no target"));
     // A grouped row named alone (not through `Entry::command`, which maps it) is refused.
-    let alone =
-        Entry::new(crate::state::Op::Command { command: "buy_ice".into(), target: None, count: 1, up_to_rank: None });
+    let alone = Entry::new(crate::state::Op::command("buy_ice", None, 1));
     assert!(put(&r, &mut g, vec![alone]).unwrap_err().contains("name its group and target"));
 }
 

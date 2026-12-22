@@ -1,4 +1,5 @@
 @startup
+@targets arbitrageur
 # Hypervisor for Arbitrageur (a run-year of 20,000 launch pay, the speculators' take
 # under 6%), as Freight Line's, whose freight economy this set reuses. The shipped
 # hypervisor with three changes:

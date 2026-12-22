@@ -118,7 +118,7 @@ mod tests {
             }
             o => panic!("{o:?}"),
         }
-        assert_eq!(e[8].op, Op::Command { command: "dream".into(), target: None, count: 5, up_to_rank: None });
+        assert_eq!(e[8].op, Op::command("dream", None, 5));
     }
 
     /// (328) Variable lines, and a variable where a number goes.

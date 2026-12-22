@@ -25,7 +25,7 @@ The panel's hovers and the right column: [programs-panels.md](programs-panels.md
   below the cursor" and the entry's card, kept on screen (420, 424: a shape's is its verb's text
   card, a filled-in line's the live panel card: [programs-panels.md](programs-panels.md)). Click: a new row below the cursor's line with its indent, cursor
   moved there; an `if` adds an empty indented line with the cursor on it. Spec:
-  [docs/ui/programs.md](../ui/programs.md). *Defaults (334):* a shape names its first thing,
+  [docs/ui/programs-instructions.md](../ui/programs-instructions.md). *Defaults (334):* a shape names its first thing,
   preferring one usable now (a building or research affordable, a part reached and
   unpicked); counts and amounts 2; `send science` at the funnel now; `if` at `> 0`;
   `while credits < 1000`; the filter matches every typed word, a thing by its name; Enter

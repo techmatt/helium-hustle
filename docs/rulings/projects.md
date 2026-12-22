@@ -73,7 +73,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
 - **Starting buildings are free extras (Matt, 130).** A project's `starting_buildings`
   reward is owned and running (every building count includes it) but outside the price
   curve and the average price paid, and sells for no refund
-  ([rules/projects.md](../rules/projects.md), *Rewards*).
+  ([rules/projects-rewards.md](../rules/projects-rewards.md), *Rewards*).
 - **Foundation Grant starts the base (Matt, Dec 18; 401).** A "get the base started" purchase
   worth the investment: its starting buildings are 3 Solar Panels, 2 Excavators, a Smelter
   and a Launch Pad, its cost unchanged.

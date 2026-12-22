@@ -203,6 +203,21 @@ const maxProcs = async () => {
   while (await enabled('[data-testid="proc-plus"]')) await click('[data-testid="proc-plus"]');
 };
 
+/** Plays at 1x and reads `read()` once on each of up to `days` new days, stopping early once
+ * `until(reads)`; leaves the game paused. (430) A program lights one costed line a day, so a
+ * check of what a pass does reads its days together, never one day's rows. */
+async function overDays(read, days, until = () => false) {
+  const seen = [];
+  await speed(1);
+  while (seen.length < days && !until(seen)) {
+    const d = await day();
+    for (let t = 0; t < 50 && (await day()) === d; t++) await sleep(100);
+    seen.push(await read());
+  }
+  await speed(0);
+  return seen;
+}
+
 /** What the player reads off the screen each look: resources, buildings, pads. */
 const look = () =>
   evaluate(`(() => {
@@ -235,11 +250,13 @@ async function programOrder(fast) {
   const order = () => evaluate(`[...document.querySelectorAll('.lines .line')].map((l) => l.dataset.command + 'x' + l.textContent.match(/\\(x(\\d+)\\)/)[1]).join(' ')`);
   const queued = queue.map(([c, n]) => `${c}x${n}`).join(' ');
   check((await order()) === queued, `program queued in order: ${await order()}`);
-  // Each redraw's pointer, and where each line's name starts (it must never move).
+  // Each day's pointer, and where each line's name starts (it must never move).
   await evaluate(`(() => { window.__ptr = []; window.__left = new Set(); window.__ob?.disconnect();
     window.__ob = new MutationObserver(() => {
       const p = [...document.querySelectorAll('.lines .line')].findIndex((l) => l.classList.contains('current'));
-      if (window.__ptr.at(-1) !== p) window.__ptr.push(p);
+      const d = Number(document.getElementById('day').dataset.day);
+      if (window.__ptr.at(-1)?.[0] === d) window.__ptr.pop();
+      window.__ptr.push([d, p]);
       for (const n of document.querySelectorAll('.lines .line-name')) {
         const r = document.createRange();
         r.selectNodeContents(n);
@@ -251,8 +268,12 @@ async function programOrder(fast) {
   await sleep(2500);
   await speed(0);
   const ptr = await evaluate('window.__ptr');
-  const forward = ptr.every((p, i) => i === 0 || p === (ptr[i - 1] + 1) % queue.length);
-  check(ptr.length >= 4 && forward, `10x: the pointer walks the queue in order: ${ptr.join(',')}`);
+  // Judged by days, not redraws (440): under load a redraw covers several days, and the
+  // pointer is then that many days on. One pass is the queue's counts in days, so some start
+  // must put every day seen on its line.
+  const pass = queue.flatMap(([, n], i) => Array(n).fill(i));
+  const walks = pass.some((_, from) => ptr.every(([d, p]) => p === pass[(d - ptr[0][0] + from) % pass.length]));
+  check(new Set(ptr.map(([, p]) => p)).size === queue.length && walks, `10x: the pointer walks the queue in order (day:line ${ptr.map((x) => x.join(':')).join(' ')})`);
   check((await order()) === queued, `10x: lines keep their order: ${await order()}`);
   await shot('program-lines');
   const lefts = await evaluate('[...window.__left]');
@@ -265,7 +286,7 @@ async function programOrder(fast) {
   await speed(50);
   await sleep(1000);
   // Read before pausing: paused, the frame is back.
-  const ptr50 = await evaluate('window.__ptr');
+  const ptr50 = (await evaluate('window.__ptr')).map(([, p]) => p);
   const lit = await evaluate(`document.querySelectorAll('.lines .line[class*="out-"]').length`);
   const note = await exists('[data-testid="lines-span"]');
   const fastOrder = await order();
@@ -639,23 +660,13 @@ async function programLogic(grant) {
   while (Number(await evaluate(`document.querySelector('.prog-procs span').textContent.match(/\\d+/)[0]`)) > 1) {
     await click('[data-testid="proc-minus"]');
   }
-  const days = async (ms) => {
-    await evaluate(`(() => { window.__days = new Set(); window.__ob2?.disconnect();
-      window.__ob2 = new MutationObserver(() => window.__days.add([...document.querySelectorAll('.lines li')].map((l) => (l.className.match(/out-\\w+/) ?? ['-'])[0]).join(' ')));
-      window.__ob2.observe(document.querySelector('.lines'), { subtree: true, attributes: true }); })()`);
-    await speed(1);
-    await sleep(ms);
-    await speed(0);
-    await evaluate('window.__ob2.disconnect()');
-    return evaluate('[...window.__days]');
-  };
   await click('.prog-procs button[data-tip="Clear this program"]');
   await add('Build');
   await pick(`${line(0)} select[aria-label="Building"]`, 'Solar Panel');
   await pick(`${line(0)} input[aria-label="Up to"]`, '1');
   await panel('commands');
   await click('[data-testid="add-idle"]');
-  const done = await days(3500);
+  const done = await overDays(classes, 4);
   check(done.includes('out-done -') && done.includes('- out-ran') && !done.includes('out-done out-ran'),
     `one processor: the done line takes a day's step, Idle the next (${done.join('; ')})`);
   await click('.prog-procs button[data-tip="Clear this program"]');
@@ -667,7 +678,7 @@ async function programLogic(grant) {
   await pick(`${line(1)} input[aria-label="Up to"]`, '1');
   await indent(1);
   await click('[data-testid="add-idle"]');
-  const guarded = await days(3500);
+  const guarded = await overDays(classes, 4);
   check(guarded.includes('out-false out-jumped -') && guarded.includes('- - out-ran') && guarded.every((d) => !d.includes('out-done')),
     `guarded by a false if: the if takes a day's step and jumps its body, Idle the next (${guarded.join('; ')})`);
 
@@ -921,14 +932,7 @@ async function programElse() {
   // `if`'s check, then its branch's line): a day lights one costed line at most, and the
   // days of a pass together show the branch each `if` picks.
   const wantOut = 'out-true out-ran - out-jumped out-false out-jumped - out-ran';
-  await speed(1);
-  const seen = [];
-  for (let k = 0; k < 8; k++) {
-    const d = await day();
-    for (let t = 0; t < 50 && (await day()) === d; t++) await sleep(100);
-    seen.push((await rows()).map((r) => r.out ?? '-').join(' '));
-  }
-  await speed(0);
+  const seen = await overDays(async () => (await rows()).map((r) => r.out ?? '-').join(' '), 8);
   await shot('program-else');
   const costed = (s) => s.split(' ').filter((x) => x === 'out-true' || x === 'out-false' || x === 'out-ran').length;
   const merged = wantOut.split(' ').map((_, i) => [...new Set(seen.map((s) => s.split(' ')[i]).filter((x) => x !== '-'))].join('/') || '-');
@@ -1041,16 +1045,10 @@ async function instructionPanel() {
   const rows = () => evaluate(`[...document.querySelectorAll('.lines li')].map((l) => ({ op: l.dataset.op ?? 'command', indented: l.classList.contains('indented'), out: [...l.classList].find((c) => c.startsWith('out-')) ?? null }))`);
   const shape = (await rows()).map((r) => `${r.indented ? '>' : ''}${r.op}`).join(' ');
   check(shape === 'if >command >command', `the block view shows the same lines: ${shape}`);
-  // (430) The `if` is lit only on the day it is checked: watch a few days for it.
-  await speed(1);
-  let ran = [];
-  for (let t = 0; t < 80; t++) {
-    ran = (await rows()).map((r) => r.out ?? '-');
-    if (ran[0] === 'out-true' || ran[0] === 'out-false') break;
-    await sleep(100);
-  }
-  await speed(0);
-  check(ran[0] === 'out-true' || ran[0] === 'out-false', `at 1x the if runs: ${ran.join(' ')}`);
+  // The `if` is lit only on the day it is checked.
+  const checked = (days) => /^out-(true|false)/.test(days.at(-1) ?? '');
+  const ran = await overDays(async () => (await rows()).map((r) => r.out ?? '-').join(' '), 8, checked);
+  check(checked(ran), `at 1x the if runs: ${ran.join(' | ')}`);
 }
 
 /** Section 10: in scenario everything (`if` open; a fresh career's panel lists no `if`), a
@@ -1381,7 +1379,35 @@ async function programsBlocks() {
   await speed(0);
   const barTitle = await evaluate(`${bar}.dataset.tip`);
   check(/^\d+\/12 days(, \d+ failed)?$/.test(barTitle) && !(await exists('[data-testid="block-lines"] > li:last-child .rep-dot')), `a 12x line shows a bar, not dots: "${barTitle}"`);
+  await partialDay();
   await click('.nav-tile[data-nav="programs"]');
+}
+
+/** (430's amber mark, 440) A day only some of whose runs went through: propellant one short of
+ * its cap and `3x buy propellant` on two processors, so the first day's first run fills it and
+ * its second finds it full. From section 10's open Programs view, in its Text mode. */
+async function partialDay() {
+  await click('.nav-tile[data-nav="programs"]');
+  while (await enabled('[data-testid="proc-minus"]')) await click('[data-testid="proc-minus"]');
+  for (let k = 0; k < 2; k++) await click('[data-testid="proc-plus"]');
+  const stock = () => evaluate(`(() => { const d = document.querySelector('tr[data-res="propellant"]').dataset; return [Number(d.amount), Number(d.cap)]; })()`);
+  // The scenario's refineries would fill it first.
+  await openText();
+  await setValue(AREA, 'run refinery 0');
+  await sleep(300);
+  await overDays(stock, 1);
+  await grant('credits', '100');
+  await grant('energy', '20');
+  const [have, cap] = await stock();
+  if (cap - have > 1) await grant('propellant', String(cap - have - 1));
+  await setValue(AREA, '3x buy propellant');
+  await sleep(300);
+  const marks = () => evaluate(`[...document.querySelectorAll('.te-gutter .rep-dot')].map((d) => d.className.replace(/rep-dot rep-/, '')).join(' ')`);
+  const before = await stock();
+  const seen = await overDays(marks, 1);
+  const tipText = await evaluate(`document.querySelector('.te-gutter .rep-dots')?.dataset.tip ?? ''`);
+  check(seen[0]?.startsWith('partial ') && /1 in part/.test(tipText), `a day one of two runs went through is amber: ${seen.join(' | ')}, "${tipText}" (propellant ${before.join('/')} before)`);
+  await shot('program-partial-day');
 }
 
 /** Section 5, from scenario at_cap (paused, cheats on; `grant` from section 2). Shots

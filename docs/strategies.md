@@ -1,7 +1,7 @@
 # Strategies
 
 How the expert sim player decides what a run is for (Matt, 2026-12-01; 197, 199; the
-rulings: [rulings/sim-players.md](rulings/sim-players.md)). Since 221 the expert runs only
+rulings: [rulings/sim-expert.md](rulings/sim-expert.md)). Since 221 the expert runs only
 when Matt asks; the default player everywhere is the generalist ([agents.md](agents.md)),
 which needs no strategies. Two parts: an offline **search** and a **player** that plays
 what it found, with no rollouts of its own. The player and its model:

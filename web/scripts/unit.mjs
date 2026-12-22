@@ -61,7 +61,7 @@ import {
   sorted,
   wipeEverything,
 } from '../src/saves.ts';
-import { blockLen, canAddElse, canIndent, clauseModulo, clauseValue, elseDepth, variableNamed, indentRow, indentText, insertLine, matchOrigins, moveLines, originsOf, otherUnit, readingEntries, readingGroups, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
+import { blockLen, canIndent, clauseModulo, clauseValue, variableNamed, indentRow, indentText, insertLine, matchOrigins, moveLines, originsOf, otherUnit, readingEntries, readingGroups, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
 
 const cases = [
   [0, '0'],
@@ -322,6 +322,13 @@ assert.equal(canIndent(lines(['a', 'b']), 1), false);
 assert.equal(canIndent(lines(['a']), 0), false);
 // tidy un-indents a line that lost its `if`.
 edit(tidy(lines(['a', '  b', 'if X', '  c'])), ['a', 'b', 'if X', '  c'], 'tidy');
+// 440: which lines may stand where, against the engine's own table (hh-core's
+// tests/else_if.rs reads the same file): `tidy` leaves a program that fits as it is.
+for (const { lines: ls, fits } of JSON.parse(readFileSync(new URL('../../crates/hh-core/src/tests/block_shapes.json', import.meta.url), 'utf8'))) {
+  const es = lines(ls);
+  assert.equal(JSON.stringify(text(tidy(es))) === JSON.stringify(text(es)), fits, `block shape ${JSON.stringify(ls)}`);
+  edits++;
+}
 // `else`: moves with its `if`, never alone; keeps its `if` through drags and un-indents.
 const ifElse = ['a', 'if X', '  b', 'else', '  c', 'd'];
 assert.equal(blockLen(lines(ifElse), 1), 4, 'an if takes its else and its body');
@@ -337,8 +344,6 @@ edit(removeLine(lines(['if A', '  a', 'if X', 'else', '  c']), 2), ['if A', '  a
 edit(removeLine(lines(['if A', 'if X', 'else', '  c']), 1), ['if A', 'c'], 'and under a bare if');
 edit(removeLine(lines(ifElse), 3), ['a', 'if X', '  b', 'c', 'd'], 'a removed else un-indents its body');
 edit(tidy(lines(['a', 'else', '  c'])), ['a', 'c'], 'an else without its if goes');
-assert.ok(canAddElse(lines(['if X', '  b'])) && canAddElse(lines(['if X'])), 'else after an if or its body');
-assert.ok(!canAddElse(lines(['if X', 'else'])) && !canAddElse(lines(['a'])) && !canAddElse([]), 'no second else; none without an if');
 assert.equal(blockLen(lines(['if X', '  b', '  c', 'd']), 0), 3);
 assert.equal(blockLen(lines(['a', '  b']), 0), 1);
 edits += 4;
@@ -366,7 +371,6 @@ edits += 4;
   edit(setIndent(lines(inner), 5, false), inner, 'nor an else');
   edit(tidy(lines(['a', 'else if Y', '  c', 'else', '  d'])), ['a', 'if Y', '  c', 'else', '  d'], 'an else if without its if becomes one');
   edit(tidy(lines(['if X', 'else', 'else if Y'])), ['if X', 'else', 'if Y'], 'and one after an else');
-  assert.ok(canAddElse(lines(['if X', 'else if Y'])) && !canAddElse(lines(['if X', 'else if Y', 'else'])), 'an else after an else if, once');
   edits += 3;
 }
 
@@ -514,13 +518,10 @@ edits += 8;
   }
   edit(removeLine(lines(nest), 0), ['if X', '  a', 'else', '  b', 'c', 'd'], 'a removed while lifts its body a level');
   edit(tidy(lines(['while W', '    a'])), ['while W', '  a'], 'tidy: no deeper than one below the block line');
-  assert.equal(elseDepth(lines(['while W', '  if X', '    a'])), 1, 'an else added at the end follows the nested if');
-  assert.equal(elseDepth(lines(['while W', '  a'])), null, 'a while has no else');
   assert.deepEqual(insertLine(['while credits < 3000', '  idle'], 0, 'if credits > 0'), { lines: ['while credits < 3000', '  if credits > 0', '    ', '  idle'], last: 2 });
   assert.deepEqual(insertLine(['if X', '  if Y', '    a'], 2, '  else'), { lines: ['if X', '  if Y', '    a', '  else', '    '], last: 4 });
   // 374: `until done:` opens a block like a while: a body, no else.
   assert.equal(blockLen(lines(['until done:', '  a', '  b', 'c']), 0), 3, 'an until done takes its body');
-  assert.equal(elseDepth(lines(['until done:', '  a'])), null, 'an until done has no else');
   edit(tidy(lines(['until done:', '    a'])), ['until done:', '  a'], 'tidy: one below an until done');
   assert.deepEqual(insertLine(['idle'], 0, 'until done:'), { lines: ['idle', 'until done:', '  '], last: 2 });
   assert.deepEqual(insertLine(['until done:', '  '], 0, 'build solar panel up to 2'), { lines: ['until done:', '  build solar panel up to 2', '  '], last: 1 });
@@ -933,9 +934,9 @@ edits += 4;
   const up = (id, threshold, o = {}) => ({
     id, row: 1, threshold, name: id, description: `${id} does a thing.`, placeholder: true,
     reached: false, reached_day: null, held: false, waiting: false, seen_in: null, capstone: false, addon: null, axiom: null,
-    known: false, unlocks: null, parts: [], effects: [], addon_effects: [], ...o,
+    known: false, parts: [], effects: [], addon_effects: [], ...o,
   });
-  const part = (id, picked = false) => ({ id, name: id, description: '', picked, picked_day: null, seen_in: null, unlocks: null, effects: [] });
+  const part = (id, picked = false) => ({ id, name: id, description: '', picked, picked_day: null, seen_in: null, effects: [] });
   const track = (id, points, rate, upgrades, o = {}) => ({
     id, name: id[0].toUpperCase() + id.slice(1), description: '', locked: null, hidden: false, passive: true, points, ticked: false, rate,
     from_passive: '0.5', from_focus: '0', from_funnel: '0', from_proving_grounds: '0', from_project: '0',

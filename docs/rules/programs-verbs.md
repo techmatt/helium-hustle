@@ -1,6 +1,6 @@
 # Programs: verbs and the startup program
 
-Split from [programs.md](programs.md) (lines, running, `if`, locks, actions); conditions and
+Split from [programs.md](programs.md) (lines, running, `if`, locks; actions: [programs-actions.md](programs-actions.md)); conditions and
 readings are in [programs-readings.md](programs-readings.md), the text forms in
 [programs-text.md](programs-text.md).
 

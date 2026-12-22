@@ -26,12 +26,7 @@ fn run_line(r: &Rules, g: &mut GameState, e: Entry) -> Option<O> {
 
 /// A pad command's line (`load pads [good]`, `launch pads [good]`).
 fn pad(command: &str, good: Option<&str>) -> Entry {
-    Entry::new(crate::state::Op::Command {
-        command: command.into(),
-        target: good.map(str::to_string),
-        count: 1,
-        up_to_rank: None,
-    })
+    Entry::new(crate::state::Op::command(command, good, 1))
 }
 
 /// [`run_line`] for a line that runs.
@@ -565,12 +560,7 @@ fn pad_lines_are_one_form_and_repeat() {
     own_free(&mut g, "solar_panel", 10);
     set(&mut g, "he3", "0");
     set(&mut g, "titanium", "0");
-    let line = |command: &str, good: Option<&str>, count| Op::Command {
-        command: command.into(),
-        target: good.map(str::to_string),
-        count,
-        up_to_rank: None,
-    };
+    let line = |command: &str, good, count| Op::command(command, good, count);
     let two = line("load_pads", None, 2);
     for text in ["2x load pads", "2x load pads all", "2 x Load Launch Pads", "2x load_pads"] {
         assert_eq!(parse_op(text), Ok(two.clone()), "{text}");

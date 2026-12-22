@@ -1,80 +1,10 @@
-# The Programs view: instruction list and rows
+# The Programs view: rows, modes and the Library
 
-The Programs view's All instructions list and its Blocks rows (334). Rulings:
-[rulings/programs-instructions.md](../rulings/programs-instructions.md), *All instructions panel* and
+The Programs view's rows (334), modes and Library. Its All instructions list and the project
+cards: [programs-instructions.md](programs-instructions.md). Rulings:
 [rulings/programs-editor.md](../rulings/programs-editor.md), *Program rows*. The right column of both modes (352), top to bottom: the Variables panel
 ([programs-variables.md](programs-variables.md)), the Library (below) and All instructions,
 which fills the rest; the main area holds only the program.
-
-## The instruction list
-
-`web/src/ui/Instructions.tsx`, right of the program in both modes (Text and Blocks), the one
-place to add a line there: Blocks has no Add bar, nor the right column's at-a-glance program
-(348: Build is also a Commands card). The engine lists it (`program_text::instructions`, wasm
-`program_instructions`), grouped: Commands, Build, Pads, Buildings on/off, Timeline,
-Research and projects, Metaprogramming, Control flow; the groups flow in two columns (359), a
-group never split between them.
-
-- **One entry per instruction shape**, so the list's length doesn't grow with buildings,
-  research or projects, an optional part in brackets on its one entry (359):
-  `build <building> [up to N]`, `buy land [up to N]` (388: inserts plain `buy land`), `load pads [good]`, `launch pads [good]` (393: each inserts the plain line, every pad),
-  `set pads <good> [up to N]` (shorthand: it inserts `up to 2`, N being required), `run <building> N`, `set mass driver <good>`,
-  `focus <track>` (420: it inserts one track; more are typed, `focus industry, society`), `pick <part>`, `send science N%`, `pay atlas [N%]`,
-  `research <research>`, `research cheapest`,
-  `fund <project> [N | max]` (405: inserts `max`), `load "<program>" into <tab>`,
-  `load {<lines>} into <tab>` (410: inserts the first plain command inline, `load {idle} into A`),
-  `assign processors <tab> <N | all>`, `load talents "<setup>"` (360: once the Cortex
-  is open), both listed with an empty library too (391: naming its one dropdown entry,
-  `<no saved programs>` / `<no saved talents>`), `set speed <speed | pause>` (its
-  choices the speeds the player has), `retire`, `if <reading> <comparison> N`,
-  `while <reading> <comparison> N` (360: no "[and | or …]"), `else` and (438) `else if <reading> <comparison> N` (each only where it fits at the caret),
-  `#`. Commands stay concrete, one entry each (a short fixed list), but (393) the pad
-  commands, which are the Pads group's two entries, and a family's: `overclock <mining |
-  factories>` in Commands and `fund <ideology> [up to rank K]` beside `fund <project>`, each inserting its
-  first command's line (`fund nationalists`). In Blocks a pad row has a good dropdown
-  (all, or one good, once program logic is open) and a Fund or Overclock row a dropdown
-  of its family's commands. No old form is listed (they still read:
-  [rules/programs-text.md](../rules/programs-text.md)).
-- **Inserting a shape** adds its line filled with defaults: the first thing it can name,
-  preferring one usable now (a building or research affordable, a row's part reached and
-  unpicked); counts and amounts 2; `send science` at the funnel's share now; an `if` at
-  `> 0`; `while credits < 1000`. In Blocks the row's dropdowns pick the rest; in Text, its
-  words. A shape with nothing usable to name is left out, as is anything locked this run;
-  a locked choice picked in a row is amber as before.
-- **The filter box** at the top matches every word typed against shapes' words and things'
-  names: "solar" lists `build solar panel`, filled in, each
-  inserting itself and hovering its own card. Enter inserts the first match; Escape clears.
-- **Colors (387)**: each entry in the Text mode's colors, so the list is their legend. The
-  engine cuts a line by look (`program_highlight::tokens`, wasm `program_tokens`): control
-  flow, the leading verb or command, named things (a resource in its own color, `--res-<id>`),
-  numbers, variables, `#` comments; a shape's `<slot>` colors as a thing (`<comparison>`
-  plain, as signs are), its `N` as a number. The Variables panel's names take the variable
-  color, completing the legend (the list has no variable shape).
-  In Text mode the text area's text is clear over a colored copy (`codeColors.tsx`); a line
-  the last parse left red stays plain. Colors: `--syn-*` and `--res-*` in `style.css`, both
-  themes, held to 4.5:1 by `contrast.mjs`.
-- **Hover**: beside the list (to its left, else its right), never over it or the hovered
-  line: a note, "Insert below the cursor: <the line>", and under it the entry's card. A
-  shape with a thing slot shows its verb's own card (420; the engine's `help:<id>`, a title
-  and the panels row `programs.<id>_help`): what the verb does, whatever it names, never one
-  choice's card; an entry naming no thing with a card (424: `buy land`, `set pads`, `pay
-  atlas`, `load "<program>"`, `assign processors`, `set speed`, `if`, `while`) has one too,
-  its filter matches with it. A filled-in line (a plain command, a filter match such as `focus industry`)
-  shows the card of what it names (the Commands, Buildings, Research or Projects panel's,
-  live; a track's, a part's: `earthTechCards.tsx`). `load pads`, `launch pads` and `set mass driver` keep their one
-  card (the command's, the Mass Driver's: the same whatever good is named). Measured after each
-  draw and kept inside the window, a tall card near the bottom shifted up
-  (`helpPlace.ts`, `besideList`). A project's card is the Projects panel's width, every
-  funding button inside it.
-
-## Project cards
-
-`Projects.tsx`'s `Project`, the same card in the Projects panel, the Saga panel and the
-list's hover: the building card's layout. The picture under the title beside the effect
-lines and the status; the description full width below them; then the funding rows, full
-width. Each effect reads as a full sentence the engine writes (`EffectGroup.sentence`,
-`view::effects::project`): "Blueprints research you bought earlier this timeline costs 20% less." The
-Ships group's compact cards keep their short form (no picture or effect lines).
 
 ## Program rows keep their height
 

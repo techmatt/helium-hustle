@@ -1,8 +1,8 @@
 # Rulings: story UI
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
-Split from [ui.md](ui.md) (art, cards, nav, bars) at 124. The right panel and popups:
-[story-popups.md](story-popups.md) (split in 375).
+Split from [ui.md](ui.md) (views, panels, bars) at 124; the nav: [ui-nav.md](ui-nav.md). The
+right panel and popups: [story-popups.md](story-popups.md) (split in 375).
 
 - **Quest mechanics text (Matt, 2026-11-25; locked).** Mechanics never live in narrative
   text. A quest's `story` and `payoff` (and a one-off event's `summary`, `body` and

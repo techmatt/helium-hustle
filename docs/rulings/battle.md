@@ -1,6 +1,6 @@
 # Rulings: the arrival battle and Earth's fleet
 
-Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
+Part of Matt's standing rulings ([index](../rulings-battle.md): what **locked** and **default** mean).
 Split from [act2.md](act2.md) in 238, since that part was at the size margin. The rules as
 built: [rules/arrival.md](../rules/arrival.md), [rules/scouts.md](../rules/scouts.md); the
 battle model: [ui/battle.md](../ui/battle.md). Shipyards, their output and ship tech:

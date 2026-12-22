@@ -1,0 +1,44 @@
+# The generalist's programs and prices
+
+The program lines the generalist ([generalist.md](generalist.md)) writes at a look, and what it
+prices goods, inputs and boredom at. Numbers are strategy, not rules (docs/rulings/sim.md); each
+knob in one line: [rulings/sim-knobs.md](rulings/sim-knobs.md).
+
+- **Programs** (plain lines, no loadout; 433 read an `if` on the fuel buy (`ifs`), the
+  target's `build` lines (`build_line`) and tighter pad lines (since removed, 440) no
+  better, so none is written): loads for the goods on hand (the most any pad takes) with a launch on
+  each side (406, `launch_first`: the first on the day's energy, before the loads spend it;
+  with no loads, one launch); buys of what the target is short
+  (a waiting pad's fuel first; with `shipper` in Act 2 a launch's fuel whenever a pad
+  holds cargo; science last); the best credit command, then Introspect at the table's
+  `Introspect` row's share of the steps (a third). A line runs once per processor on its tab
+  a day and its count is days (430), so a count in units (loads, a buy's units) and the
+  earner's 10 runs are divided by main's processors, rounded up (science down). While looks come sooner
+  than a pass ends, each look edits the lines in place (the pointer stays on its line);
+  else it rewrites them when their commands change or the pointer is on the last line. With **`energy_hold`**, in Act 2, while the target costs more energy than
+  is on hand (within the cap), the lines that eat energy pause (loads, Promote, Introspect,
+  Fund, buys but the fuel's and the target's own, an energy-eating credit command; the
+  boredom tool's seat runs on), so its energy gathers; (405) the same pause, any act, before
+  Launch Pads opens while a pad's launch waits on its energy. For a rank, Fund takes `fund_share` percent of the processors, paused while it
+  saves for a processor; for Act 2's own rank its line is `fund <axis> up to rank K`
+  (`rank_line`). The boredom tool runs from `tool_at`% of boredom's
+  cap on seats past main's and Fund's: Theorize for the Rationalist, Dream for the
+  Humanist (`dream_tool`: seats for the day's growth, a buyable Meditation Garden instead of
+  a Dome). With `theorems` the Abstract Theorems to Class A are Act 2's first focus research.
+- **Prices:** a pad good's price is what the engine pays for a unit launched now
+  (`shipments::pay`), read at every look. A credit command's step is the engine's figure
+  now, faded by the run's sales (`faded`, 433: content's credits read worse on the Humanist).
+- **Buy or make:** an input whose cheapest maker's next copy is worth more than
+  `BUY_DAYS` of buying what it makes (the buy's credits plus a step of the credit command) is
+  bought, not made: the main program buys its shortfall over the next days (the Ice
+  Extractor's ×1.6).
+- **Boredom has a price in Act 2:** a point is worth the run's credits a day so far
+  over the day's boredom at the run's end (growth in the phase boredom reaches its cap in, at
+  today's modifiers, from the config's phases, 430; plus what commands added a day this run),
+  since it brings the forced retirement and its years-long gap nearer. The credit command is
+  the one whose step is worth most after its boredom at that price (Idle's 1 credit, no
+  boredom, when no sale beats it); `boredom_value` scales that price. With `dream_tool=0` a
+  Nationalist runs Dream while a Dream's relief at that price, less its costs, beats an
+  earner's step. With `dream_procs`, while the tool runs, it buys processors up to that
+  many (ahead of the boredom cap's building), so the tool's seats come on top of main's and
+  Fund's. Act 1 is a tutorial and not a balance target: no price there.

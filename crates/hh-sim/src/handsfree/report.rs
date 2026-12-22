@@ -49,6 +49,18 @@ pub fn report(r: &Rules, c: &Played, set: Option<&Set>, quiet: bool, timed: bool
             "  achievements: {}",
             if c.achievements.is_empty() { "none".to_string() } else { c.achievements.join(", ") }
         );
+        // 440: each entry the set is for, when it was earned or that it wasn't.
+        let targets: Vec<String> = set
+            .into_iter()
+            .flat_map(Set::targets)
+            .map(|id| {
+                let earned = c.achievements.iter().find(|a| a.split(' ').next() == Some(id));
+                earned.cloned().unwrap_or_else(|| format!("{id} not earned"))
+            })
+            .collect();
+        if !targets.is_empty() {
+            let _ = writeln!(t, "  targets: {}", targets.join(", "));
+        }
         if !c.bests.is_empty() {
             let _ = writeln!(t, "  bests: {}", c.bests.join(", "));
         }

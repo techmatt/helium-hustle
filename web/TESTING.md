@@ -18,8 +18,10 @@ before starting its game.
 which leaves the new run paused); `launch({ afterRetirement: null })` keeps the default.
 
 **When to run them** (light testing per item, CLAUDE.md): a `web/` change runs `npm test`,
-the web fast lane (`npm run check` then `npm run unit`, ~2.4 s, tsc ~1.6 s of it). e2e (~2.5 min) and qa
-(~20 min) run only in a bug hunt or when the prompt asks; an item that changes a helper
+the web fast lane (`npm run check` then `npm run unit`, ~2.4 s, tsc ~1.6 s of it). e2e (~2.5-3.5 min)
+runs after a rules change to how programs run or light (the only check that reads the page's
+program rows: four of its checks were stale after 430), else it and qa (three passes, ~20-30 min)
+run only in a bug hunt or when the prompt asks; an item that changes a helper
 they read still fixes it, unrun. One browser at a time on this machine: several exhaust
 its memory.
 
@@ -75,9 +77,10 @@ earn nothing: screenshots that need real figures play on with the live autoplaye
 A story modal refuses every action and speed until read: `readStory()` reads one through
 (the driver's), `autoStory()` clicks every later one away until the page is left.
 
-- **Under load it flakes:** section 3's 10x pointer walk fails beside a cargo build, and
-  so does section 6's "guarded line built" outcome check (once even with nothing beside it,
-  then passing on a rerun). Section 1's double-click-on-Continue check has flaked once too.
+- **A line's outcomes** are read over days with `overDays(read, days, until)`: a program lights
+  one costed line a day (430), and a redraw can cover two days, so a check never counts redraws.
+- **Under load it flakes:** section 6's "guarded line built" outcome check fails beside a cargo
+  build (once even with nothing beside it, then passing on a rerun). Section 1's double-click-on-Continue check has flaked once too.
 - **The driver's `speed()` repeats its click** (up to a second) until that speed shows
   pressed: a popup opening as a pause lands refuses it, and `autoStory` reading it resumes
   the speed before it.
@@ -114,6 +117,13 @@ A story modal refuses every action and speed until read: `readStory()` reads one
   cheats `{ kind: 'programming_unlocks' }` (Conditional Logic, Bootstrap's `focus`) and
   `{ kind: 'earth_tech_row', upgrade: '<row id>' }`, which puts a track's Tech level at that
   row with no points; `hhDebug.program(0)` reads the pointer, outcomes and conditions per day.
+- **A programming unlock on a named checkpoint** (431): the *New game from…* starts draw only
+  with Cheats on, and Cheats own every unlock. Load the checkpoint, then switch Cheats off
+  from the reload on (`Page.addScriptToEvaluateOnNewDocument` setting `hh.cheats` to '0',
+  registered after the first load).
+- **A Cortex talent bought while paused is a draft** (376): play a day before reading
+  `view().processors`. A forced retirement can stop on a story page: to reach the next run,
+  retire by hand through `[data-testid="retire"]` (436).
 - **The Space screen's card dropdowns** are `<details data-testid="space-more-<id>">`: a
   check script opens one by setting its `open`.
 - Edge needs an **absolute** `--user-data-dir` (the script resolves it).

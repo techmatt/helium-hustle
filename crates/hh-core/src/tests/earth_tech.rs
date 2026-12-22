@@ -477,7 +477,8 @@ fn fringes_branch_project_grows_fringe_every_day() {
     let v = r.view(&g).earth_tech.unwrap();
     let up = v.tracks.iter().find(|t| t.id == "fringe").unwrap().upgrades.iter().find(|u| u.id == "fringe_first");
     let up = up.unwrap();
-    assert_eq!(up.parts[0].unlocks, Some("Fringe Institute"));
+    let opens = up.parts[0].effects.iter().find(|x| x.target == "Opens project").expect("what the part opens");
+    assert_eq!(opens.items[0].label, "Fringe Institute");
     crate::modules::projects::mark_completed(&mut g, "fringe_institute");
     let per = earth_tech::project_per_day(&r, &g, "fringe");
     assert!(per > Fx::ZERO);

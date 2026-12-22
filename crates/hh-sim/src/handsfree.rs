@@ -76,7 +76,8 @@ pub const USAGE: &str = "\
                                                    player that plays on; --json (345): a JSON line a career
                                                    (its falls as timelines --json writes them, score, entries;
                                                    in a farm record beside the text); each career's report lists
-                                                   the achievement entries earned after the hand-over;
+                                                   the achievement entries earned after the hand-over,
+                                                   and each entry the set is for (`@targets`), earned or not;
                                                    --save DIR (366): each career's last state as DIR/<seed>.json
 ";
 
@@ -986,6 +987,10 @@ mod tests {
         assert_eq!(p.lines, 3);
         assert_eq!(p.entries.iter().map(|e| e.depth).collect::<Vec<_>>(), [0, 1, 0]);
         assert!(parse_program("x", "@nope\n").is_err());
+        // 440: the entries a set is for, by content id.
+        let (p, _) = parse_program("x", "@targets railgun, iron_wall\nretire\n").unwrap();
+        assert_eq!(p.targets, ["railgun", "iron_wall"]);
+        assert!(parse_program("x", "@targets Railgun\n").unwrap_err().contains("no achievement"));
         // 328: header lines are the set's variables; `--vars` overrides them.
         let (p, _) = parse_program("y", "@startup\nRESERVE = 3000\nwhile credits < RESERVE\n  idle\n").unwrap();
         assert_eq!(p.variables, vec![("RESERVE".to_string(), Fx::from_int(3000))]);
@@ -1011,6 +1016,24 @@ mod tests {
         assert!(set.length() > 0);
     }
 
+    /// (440) `@include NAME` puts `NAME.txt`'s lines, from the folder above the set's, in its place.
+    #[test]
+    fn a_set_includes_the_lines_it_shares() {
+        let tree = crate::files::Tree(
+            [
+                ("configs/s/open.txt", "# shared\nassign processors 2 1\nidle"),
+                ("configs/s/one/hyper.txt", "@startup\n@include open\n\nretire\n"),
+            ]
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .into(),
+        );
+        crate::files::with_tree(Some(Arc::new(tree)), || {
+            let lines: Vec<String> =
+                read_set("configs/s/one/").unwrap().programs[0].entries.iter().map(Entry::describe).collect();
+            assert_eq!(lines, ["assign_processors program B 1", "idle x1", "retire"]);
+        });
+    }
+
     /// (397) Every achievement program set (`configs/sim/achievements/<entry>/`, examples no
     /// routine read plays) still reads: its lines parse and one program is its startup.
     #[test]
@@ -1022,6 +1045,7 @@ mod tests {
             if d.is_dir() {
                 let set = read_set(d.to_str().unwrap()).unwrap_or_else(|e| panic!("{}: {e}", d.display()));
                 assert!(set.length() > 0, "{}", d.display());
+                assert!(set.targets().next().is_some(), "{}: no @targets", d.display());
                 sets += 1;
             }
         }

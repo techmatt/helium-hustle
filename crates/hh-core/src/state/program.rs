@@ -75,7 +75,7 @@ fn legacy_pad_line(v: &serde_json::Value) -> Option<Entry> {
     let depth = o.get("depth").and_then(|x| x.as_u64()).map_or(0, |d| d.min(u8::MAX as u64) as u8);
     let indented = o.get("indented").and_then(|x| x.as_bool()).unwrap_or(false);
     Some(Entry {
-        op: Op::Command { command, target: text("target"), count: 1, up_to_rank: None },
+        op: Op::command(command, text("target").as_deref(), 1),
         depth: stored_depth(depth, indented),
         var: text("var"),
     })
@@ -227,17 +227,12 @@ impl Entry {
     /// A top-level command line run `count` times before moving on (a grouped row's id,
     /// `buy_ice`, as its group and target: [`crate::content::legacy_command`]).
     pub fn command(command: &str, count: u32) -> Entry {
-        Entry::new(Op::Command { command: command.to_string(), target: None, count, up_to_rank: None }.unlegacy())
+        Entry::new(Op::command(command, None, count).unlegacy())
     }
 
     /// (351) A top-level line of a grouped command on a target (`buy` on `ice`).
     pub fn targeted(command: &str, target: &str, count: u32) -> Entry {
-        Entry::new(Op::Command {
-            command: command.to_string(),
-            target: Some(target.to_string()),
-            count,
-            up_to_rank: None,
-        })
+        Entry::new(Op::command(command, Some(target), count))
     }
 
     /// The same instruction one block deeper (in the body of the block line above).
@@ -473,6 +468,12 @@ pub enum Op {
 }
 
 impl Op {
+    /// A command line, `count` days, on `target` where the command takes one, with no `up to
+    /// rank`: the one place a plain one is spelled out, so a new field is one edit.
+    pub fn command(command: impl Into<String>, target: Option<&str>, count: u32) -> Op {
+        Op::Command { command: command.into(), target: target.map(str::to_string), count, up_to_rank: None }
+    }
+
     /// A note or unparsed line: free, never runs, no outcome.
     pub fn is_text(&self) -> bool {
         matches!(self, Op::Note { .. } | Op::Unparsed { .. })

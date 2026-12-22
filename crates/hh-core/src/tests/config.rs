@@ -172,9 +172,20 @@ fn the_rules_readme_counts_the_content() {
         format!("buildings ({})", c.buildings.len()),
         format!("commands ({})", c.commands.len()),
         format!("research ({})", c.research.len()),
-        format!("events ({}:", c.events.len()),
-        format!("projects ({})", c.projects.len()),
-        format!("achievements ({})", c.achievements.len()),
+        format!(
+            "events ({}: {} the quest chain, {} side quests)",
+            c.events.len(),
+            c.events.iter().filter(|e| e.is_chain()).count(),
+            c.events.iter().filter(|e| e.is_side()).count()
+        ),
+        format!("their groups ({},", c.command_groups.len()),
+        format!(
+            "projects ({}), {} of them the Ships group's warship classes",
+            c.projects.len(),
+            c.projects.iter().filter(|p| p.id.starts_with("ship_")).count()
+        ),
+        format!("achievements ({}) in {} rows", c.achievements.len(), c.achievement_rows.len()),
+        format!("wave achievements ({},", c.wave_achievements.len()),
         format!("Earth Tech upgrades ({},", c.earth_tech.len()),
         format!("(`nav.json`, {}:", c.nav.len()),
         format!("(`acts.json`, {}:", c.acts.len()),

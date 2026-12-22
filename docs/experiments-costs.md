@@ -25,7 +25,8 @@ about 60 (a new game) to 100 (`everything`) at 200x (305); a wake (every 100 ms)
 preview` (`npx vite build --minify false` names the functions).
 
 **Tuning a sim player:** one ladder with named knob variants, each a tier's spec
-(`agents::{skilled, medium, casual}`, as in `experiments/ladder.json`) plus the knob tried:
+(`agents::{skilled, medium, casual}`, printed by `hh-sim generalist --tiers T --seeds 1`; a
+bare tier name takes no knobs) plus the knob tried:
 `--agents "a=<spec>,fill=4,b=<spec>,fill=8" --seeds 6` needs no rebuild (a bare `author` is
 no tier). Hands-off loadouts the same way: `--agents "a=handsoff:loadout=out/x/a.txt,..."`
 plays each file for the built-in `configs/sim/handsoff_loadout.txt` (no commas in a path).
@@ -77,8 +78,8 @@ each commit (a doc-only one too) waits for the bundle's build, ~100 s cold, ~36 
 90 s: farm a batch of reads after one commit; a read under a minute locally loses then.
 **A tier's fleet** (433): `timelines --timelines 4 --player TIER --ideology AXIS --json --lean`,
 the fleet that met each arrival in `falls[].end.fleet_strength` (its timeline `end.number`),
-paired by `experiments/results/433_sim_player_overhaul/tiers.py`: 24 seeds farmed ~45-60 s,
-48 seeds ~90 s.
+paired by `python scripts/tiers.py BASE.jsonl ARM.jsonl ...`: 24 seeds farmed ~45-60 s,
+48 seeds ~90 s (a commit's first farm job 3-5 min).
 
 **An adversary's cost to the player's fleet** (307): `hh-sim timelines --json` gives each
 timeline's `fleet` (`player_made`: the fleet less Earth's own yards, [simulator-measuring.md](simulator-measuring.md)),

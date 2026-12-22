@@ -3,7 +3,7 @@
 //! what the program author builds and researches from it (under every author since 200;
 //! `econ=0` is refused in `agents::build`). This file
 //! holds what a chain of purchases is made of ([`Item`]) and how one is tried on the model
-//! ([`Sim`]). By Matt's ruling (2026-11-30, docs/rulings/sim-players.md) they read content,
+//! ([`Sim`]). By Matt's ruling (2026-11-30, docs/rulings/sim-expert.md) they read content,
 //! the config and the state directly.
 
 pub mod econ;

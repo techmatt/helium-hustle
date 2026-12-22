@@ -27,6 +27,39 @@ fn idle() -> Entry {
     Entry::command("idle", 1)
 }
 
+/// (440) Which lines may stand where: `block_shapes.json`, which `web/scripts/unit.mjs` holds
+/// the page's own copy of the rule (`programEdit.ts` `tidy`) to as well.
+#[test]
+fn the_block_shapes_fit_as_the_page_has_them() {
+    let shapes: serde_json::Value = serde_json::from_str(include_str!("block_shapes.json")).unwrap();
+    for shape in shapes.as_array().unwrap() {
+        let mut lines: Vec<Entry> = shape["lines"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|l| {
+                let l = l.as_str().unwrap();
+                let words = l.trim_start();
+                let mut e = match words {
+                    "a" => idle(),
+                    "if X" => when(credits(Cmp::Gt, "1")),
+                    "else if X" => else_if(credits(Cmp::Gt, "1")),
+                    "else" => els(),
+                    "while X" => Entry::new(Op::While { when: credits(Cmp::Gt, "1") }),
+                    "until done:" => Entry::new(Op::UntilDone {}),
+                    other => panic!("block_shapes.json: {other:?}"),
+                };
+                e.depth = ((l.len() - words.len()) / 2) as u8;
+                e
+            })
+            .collect();
+        let as_written = lines.clone();
+        // `settle` rewrites each line that can't stand where it is, and only those.
+        programs::settle(&mut lines);
+        assert_eq!(lines == as_written, shape["fits"].as_bool().unwrap(), "{}", shape["lines"]);
+    }
+}
+
 /// `if credits > 100 / else if credits > 50 / else`, a body line each, then a last line.
 fn chain() -> Vec<Entry> {
     vec![

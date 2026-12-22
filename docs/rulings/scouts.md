@@ -1,6 +1,6 @@
 # Rulings: scouts, the alert level and the Space view
 
-Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
+Part of Matt's standing rulings ([index](../rulings-battle.md): what **locked** and **default** mean).
 Split from [act2.md](act2.md) in 345, since that part was at the size margin. The rules as
 built: [rules/scouts.md](../rules/scouts.md); the battle at the arrival and Earth's fleet:
 [battle.md](battle.md); shipyards and their output: [shipyards.md](shipyards.md).

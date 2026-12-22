@@ -2,7 +2,7 @@
 
 Part of [projects.md](projects.md) (299, a sibling page: that one was at the size margin).
 The player-built warships, and excess production funding projects. Funding, completion and
-rewards otherwise follow projects.md.
+rewards otherwise follow projects.md and [projects-rewards.md](projects-rewards.md).
 
 ## The Ships group
 

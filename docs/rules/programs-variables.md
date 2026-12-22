@@ -1,6 +1,6 @@
 # Programs: variables
 
-Split from [programs.md](programs.md) (lines, running, blocks, actions); 328, Matt's Dec 10
+Split from [programs.md](programs.md) (lines, running, blocks; actions: [programs-actions.md](programs-actions.md)); 328, Matt's Dec 10
 design. The text forms are in [programs-text.md](programs-text.md); the panel is
 [../ui/programs-variables.md](../ui/programs-variables.md); the ruling is
 [../rulings/programs-panels.md](../rulings/programs-panels.md), *Variables*.

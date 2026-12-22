@@ -70,25 +70,37 @@ An optional one is an `Option` with `#[serde(default, skip_serializing_if = "Opt
 (as a command's `ideology`): rows without it omit the key, no `null` on every row. A config key has no such
 default (CLAUDE.md: a missing key is a load error).
 
+**A param read from `hh-sim`:** `Rules.p` is private to `hh-core`. Read it as
+`rules.config.module("<id>")` (its raw JSON params), or through a `pub fn` in the module where
+the value is a rule and not a number to print.
+
 **A new program reading** touches `state::Reading` (`describe`, and `researched` for a
 research-gated one), `modules/programs.rs` (`check_line`; `locked` for a gated one) and
 `programs/interpreter.rs` (`reading`), `program_text.rs` (its text both ways), `view/programs.rs` (`readings`, the editor's
 list), the web
 `Reading` type (`engine.ts`) and `readingLabel` (`ui/ProgramLogic.tsx`), and
-`docs/rules/programs.md`; `npm run check` is the only check on the web two.
+`docs/rules/programs-readings.md`; `npm run check` is the only check on the web two.
 
-**A new program line kind** (as `else`) touches `state::Op` (`describe`),
-`modules/programs.rs` (`check_line`, `Block` if it opens or joins a block, `locked`),
-`programs/interpreter.rs` (`step`),
-`program_text.rs` (`op_text`, `parse_op`), the web `Op` (`engine.ts`), `ui/ProgramLogic.tsx`
+**A new program line kind** (as `else`). Many `match`es on `Op` end in a wildcard arm, so
+the compiler names only some of the sites: start from `git grep "Op::Else"` (blocks) or the
+kind nearest the new one. It touches `state::Op` (`describe`, `variables`),
+`modules/programs.rs` (`check_line`, `locked`, `feature_locked`; `Block` and `settle` if it opens or joins a block),
+`programs/interpreter.rs` (`pass_free` for a free line, `check_block` for one that is checked,
+`run_line` for one that costs a day, `pass_done`; the pointer keeps no record of how it
+reached a line, so one that must know saves it, as `Program.else_if` does),
+`program_text.rs` (`op_text`, `parse_op`, `parse_plain`, `unmark`, and the highlighter's and inline
+loads' matches), `program_text/instructions.rs` (the All instructions rows), `view/programs.rs`
+(`condition_view` for one with a condition), the web `Op` (`engine.ts`), `ui/ProgramLogic.tsx`
 (`lineText`, `LogicBody`), `ui/ProgramLines.tsx`'s row (both the right column and
-the Programs view's Blocks mode), `ui/programEdit.ts` (the block shape, with its
-checks in `web/scripts/unit.mjs`, whose `lines()` helper writes the kinds it knows), the run
+the Programs view's Blocks mode), `style.css`'s `data-op` lists, `ui/programEdit.ts` (the block
+shape, a second copy of `programs::Block`'s rules; `tests/block_shapes.json` holds both to one
+table: add the new kind's shapes there), with its
+checks in `web/scripts/unit.mjs` (whose `lines()` helper writes the kinds it knows), the run
 gutter (`ui/Gutter.tsx` `entryStatus`, and its `if`/`while` test before `store.ts`'s
 `ifFired` for a line reading a condition), the sim's text readers, both reading indentation
 through `program_text::Levels` (`crates/hh-sim/src/handsfree/set.rs` `parse_program`,
 `agents/loadout.rs` `line`), `scenario.rs` (a scenario's programs are command lines only:
-`e.indented()`), and `docs/rules/programs.md`. A block line (311's `while`) also touches the
+`e.indented()`), and `docs/rules/programs.md` (`programs-actions.md` for what `set_program` refuses). A block line (311's `while`) also touches the
 interpreter's block walks (`body_end`, `loops_around` and `land` for a loop like 374's `until
 done`, `jump_body`) and the sim's
 hand-walked blocks: `handsfree/hand.rs` (`hand_actions`) and `agents/handsoff.rs`

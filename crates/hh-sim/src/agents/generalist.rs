@@ -172,16 +172,12 @@ pub const KNOBS: &[&str] = &[
     "return_room",
     "plain",
     "simple_ships",
-    "arrive_rush",
     "cells",
     "faded",
     "overclock",
     "rank_line",
     "build_line",
     "ifs",
-    "near_pads",
-    "tight",
-    "share_day",
 ];
 
 /// The tracks a ship-focused timeline ticks (`ships`, 278): shipyard output's and ship tech's.
@@ -439,13 +435,9 @@ pub struct Generalist {
     /// `simple_ships=1` (433, casual's and medium's; off): the simple ship rule. The open
     /// class of most strength per price is funded (one already paid into is still finished
     /// first, `ship_finish`), with no band or roster pick (`ship_band`, `roster_band`), no
-    /// late-run rules (`ship_day`, `rush_day`, `arrive_rush`) and no reach test
+    /// late-run rules (`ship_day`, `rush_day`) and no reach test
     /// (`ship_reach`). Strategy, not a rule.
     simple_ships: bool,
-    /// `arrive_rush=N` (433; days, 0 off): with a Ships-group class open and the arrival
-    /// within N calendar days, the run plays as past `ship_day` and `rush_day` whatever its
-    /// own day: a timeline's last run rarely reaches run day 1200 before the swarm does.
-    arrive_rush: u64,
     /// `cells=1` (433, off): Earth Tech's Electrochemistry pick takes the Fuel Cell Array
     /// ([`cases::cells_pick`]) in place of the table's credits; the array is still bought only
     /// as energy's cheapest maker (its `Skip` row).
@@ -471,21 +463,6 @@ pub struct Generalist {
     /// `ifs=1` (433; off): in Act 2 it buys Programming and funds Conditional Logic once,
     /// then guards the pad fuel's buy line with an `if` (never with `plain`).
     ifs: bool,
-    /// `near_pads=1` (433; off): the main program's load and launch lines count only pads
-    /// back by the next look (a pad away longer takes no load and no launch: under one costed
-    /// line a day, 430, a line with nothing to do still costs main's day; 430's write-up
-    /// counted 140 load days and 288 launch days so lost in one Act 1 run).
-    near_pads: bool,
-    /// `tight=1` (433; off): the main program's pad lines only when a pad can use them. A
-    /// launch line before the loads only for a pad full now; the one after them only when the
-    /// loads fill a pad; a load line only when it fills a pad, gives every main processor a
-    /// load to do, or a pad's good is at half its cap or more. Under one costed line a day
-    /// (430) each of those lines otherwise cost all of main's processors a day a pass.
-    tight: bool,
-    /// `share_day=D` (433; 0 off): a ship class's least share of a day's credits
-    /// (`ship_share`) holds only from run day D; before it the class gets the excess past the
-    /// target's price alone, so a run's first days grow the economy the ships are paid from.
-    share_day: u64,
     /// The rank this look's Fund line plays to, when it is the run's own goal (`rank_line`).
     rank_goal: Option<i32>,
     /// `ship_reach=N` (378; percent, 0 off): a Ships-group class is funded, and a part-paid
@@ -649,16 +626,12 @@ impl Generalist {
             appease: u32::try_from(k.get("appease", 120)).ok().map(|n| n.min(400)),
             plain: k.get("plain", 0) > 0,
             simple_ships: simple,
-            arrive_rush: ship_knob("arrive_rush", 0, 0).clamp(0, 1_000_000) as u64,
             cells: k.get("cells", 0) > 0,
             faded: k.get("faded", 1) > 0,
             overclock: k.get("overclock", 0).clamp(0, 64) as u32,
             rank_line: k.get("rank_line", 1) > 0,
             build_line: k.get("build_line", 0) > 0,
             ifs: k.get("ifs", 0) > 0,
-            near_pads: k.get("near_pads", 0) > 0,
-            tight: k.get("tight", 0) > 0,
-            share_day: ship_knob("share_day", 0, 0).clamp(0, 1_000_000) as u64,
             rank_goal: None,
             ship_reach: ship_knob("ship_reach", 50, 0).clamp(0, 10_000),
             ship_share: k.get("ship_share", k.get("fund_share", 50)).clamp(0, 100),
@@ -1488,10 +1461,7 @@ impl Generalist {
                 if (side || shipping) && ours && res == "credits" && paid < *need && amount(v, res) > Fx::ZERO {
                     let pct = if shipping { self.ship_share } else { self.fund_share };
                     let share = (self.income.rate * Fx::from_int(pct) / Fx::from_int(100)).max(Fx::ZERO);
-                    // (`share_day`, 433: a ship's floor only from that run day.)
-                    if !(shipping && v.day < self.share_day) {
-                        rate = rate.max(share).min(most);
-                    }
+                    rate = rate.max(share).min(most);
                 }
                 // `rush_day` (366): late in a run the ship takes its most a day of what is on hand.
                 if shipping && ours && self.rush && paid < *need && amount(v, res) > Fx::ZERO {
@@ -1634,11 +1604,10 @@ impl Generalist {
         // look, up to `max_gap` days, and a Load with no pad to take cargo is done for a step.)
         // (430: the most any pad takes, not their sum: a load run loads every pad, and a run
         // that finds none to load ends the day's runs, the day of all main's processors.)
-        let near = |x: &hh_core::view::PadView| !self.near_pads || u64::from(x.cooldown) <= self.gap;
         let loads: i64 = v
             .pads
             .iter()
-            .filter(|x| x.active && x.load > Fx::ZERO && near(x))
+            .filter(|x| x.active && x.load > Fx::ZERO)
             .filter_map(|x| x.good.as_deref().map(|g| (x, g)))
             .map(|(x, g)| ((x.capacity - x.cargo).min(amount(v, g)) / x.load).ceil_int())
             .max()
@@ -1653,31 +1622,15 @@ impl Generalist {
         // the day starts with, before the loads (2 energy each) spend it under the 50 a launch
         // draws (405); the launch after them sends a pad this cycle's loads filled. With no pad
         // ready a launch line is done for a step.
-        let launch = v.pads.iter().any(|x| x.active && near(x)) && command_unlocked(v, roles::launch());
+        let launch = v.pads.iter().any(|x| x.active) && command_unlocked(v, roles::launch());
         let load = loads > 0 && !hold && command_unlocked(v, roles::load());
-        // `tight` (433): which of those lines a pad can use.
-        let loading = || {
-            v.pads
-                .iter()
-                .filter(|x| x.active && x.load > Fx::ZERO && near(x))
-                .filter_map(|x| x.good.as_deref().map(|g| (x, g)))
-        };
-        let full_now = v.pads.iter().any(|x| x.active && x.cooldown == 0 && x.cargo >= x.capacity);
-        let fills = loading().any(|(x, g)| x.cargo < x.capacity && amount(v, g) >= x.capacity - x.cargo);
-        let piling = loading().any(|(_, g)| cap(v, g).is_some_and(|c| amount(v, g).mul_int(2) >= c));
-        let (first, load, last) = if self.tight {
-            let load = load && (fills || piling || loads >= per_day);
-            (launch && full_now, load, launch && ((load && fills) || (full_now && !self.launch_first)))
-        } else {
-            (launch && load && self.launch_first, load, launch)
-        };
-        if first {
+        if launch && load && self.launch_first {
             lines.push(Entry::command(roles::launch(), 1));
         }
         if load {
             lines.push(Entry::command(roles::load(), days(loads.min(MAX_LOADS))));
         }
-        if last {
+        if launch {
             lines.push(Entry::command(roles::launch(), 1));
         }
         // Promote each good shipped once a cycle (310): it wins back what speculators take,
@@ -2237,16 +2190,7 @@ impl Agent for Generalist {
             self.run = v.run;
             self.moved = (v.day, Vec::new());
         }
-        // `arrive_rush` (433): the arrival within that many calendar days.
-        let near = self.arrive_rush > 0
-            && p.session()
-                .state
-                .saga
-                .timeline
-                .as_ref()
-                .is_some_and(|t| t.arrival.saturating_sub(t.day) <= self.arrive_rush);
-        let v = p.view();
-        self.rush = Self::act2(v) && ships_open(v) && ((self.rush_day > 0 && v.day >= self.rush_day) || near);
+        self.rush = Self::act2(v) && ships_open(v) && self.rush_day > 0 && v.day >= self.rush_day;
         super::pick_cargo(p);
         super::hand_launch(p);
         self.aim = aim(p.view());
@@ -2267,7 +2211,7 @@ impl Agent for Generalist {
         Self::research(p, focus, self.charter);
         self.late = {
             let v = p.view();
-            Self::act2(v) && ships_open(v) && ((self.ship_day > 0 && v.day >= self.ship_day) || near)
+            Self::act2(v) && ships_open(v) && self.ship_day > 0 && v.day >= self.ship_day
         };
         let target = self.build(p, &aim);
         if target.is_none() && !matches!(aim, Aim::Build(_)) {

@@ -1,7 +1,7 @@
 # The planner
 
 The expert sim player models the economy from content instead of running a searched build
-order (Matt's rulings: [rulings/sim-players.md](rulings/sim-players.md)). It reads the
+order (Matt's rulings: [rulings/sim-expert.md](rulings/sim-expert.md)). It reads the
 content tables, the config and the state; its numbers are player strategy (knobs), not
 rules. It runs **no rollouts**: what the engine used to decide on forks is a strategy
 found offline ([strategies.md](strategies.md)). The other players: [agents.md](agents.md).

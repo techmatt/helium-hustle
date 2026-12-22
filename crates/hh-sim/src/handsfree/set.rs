@@ -1,5 +1,6 @@
 //! A hands-free set (split from `handsfree.rs`, 397): its saved programs as files, their
-//! header lines (`@startup`, `@cortex`, variables) and reading a set's folder.
+//! header lines (`@startup`, `@cortex`, `@targets`, variables), the lines sets share
+//! (`@include`) and reading a set's folder.
 
 use super::*;
 
@@ -9,6 +10,9 @@ pub struct Program {
     pub name: String,
     pub entries: Vec<Entry>,
     pub cortex: Option<Vec<String>>,
+    /// (440) The achievement entries the set is for (`@targets`), by content id: a career's
+    /// report says of each whether it was earned.
+    pub targets: Vec<String>,
     /// (328) Its variable header lines (`RESERVE = 3000`): name and initial value.
     pub variables: Vec<(String, Fx)>,
     /// Statement lines (no notes, blanks or directives): the length the score reports.
@@ -40,6 +44,11 @@ impl Set {
         Ok(())
     }
 
+    /// The entries the set is for ([`Program::targets`]).
+    pub fn targets(&self) -> impl Iterator<Item = &str> {
+        self.programs.iter().flat_map(|p| p.targets.iter().map(String::as_str))
+    }
+
     /// Every program's statement lines.
     pub fn length(&self) -> usize {
         self.programs.iter().map(|p| p.lines).sum()
@@ -50,10 +59,19 @@ impl Set {
 /// loadout file's); a `#` opening the line or after a space starts a note; `@startup` marks the startup program; `@cortex a, b,
 /// ...` is a talent setup named after it in the Talents library (360), in order (`node`,
 /// `node#part`, a Theorem id);
+/// `@targets a, b, ...` names the achievement entries the set is for, by id (440);
 /// (328) `NAME = <number>` is a program variable and its initial value (the set's table is
 /// every file's, one value a name).
 pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> {
-    let mut p = Program { name: name.to_string(), entries: Vec::new(), cortex: None, variables: Vec::new(), lines: 0 };
+    let mut p = Program {
+        name: name.to_string(),
+        entries: Vec::new(),
+        cortex: None,
+        targets: Vec::new(),
+        variables: Vec::new(),
+        lines: 0,
+    };
+    let list = |s: &str| s.split(',').map(|e| e.trim().to_string()).filter(|e| !e.is_empty()).collect::<Vec<String>>();
     let mut startup = false;
     let mut levels = hh_core::program_text::Levels::default();
     for (n, raw) in text.lines().enumerate() {
@@ -67,8 +85,13 @@ pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> 
         if let Some(d) = t.trim().strip_prefix('@') {
             match d.split_once(' ').map_or((d, ""), |(a, b)| (a, b.trim())) {
                 ("startup", "") => startup = true,
-                ("cortex", list) => {
-                    p.cortex = Some(list.split(',').map(|e| e.trim().to_string()).filter(|e| !e.is_empty()).collect())
+                ("cortex", x) => p.cortex = Some(list(x)),
+                ("targets", x) => {
+                    p.targets = list(x);
+                    let known = &hh_core::content::content().achievements;
+                    if let Some(id) = p.targets.iter().find(|&id| !known.iter().any(|a| a.id == *id)) {
+                        return Err(at(format!("@targets: no achievement {id:?}")));
+                    }
                 }
                 _ => return Err(at(format!("unknown directive {t:?}"))),
             }
@@ -86,6 +109,25 @@ pub fn parse_program(name: &str, text: &str) -> Result<(Program, bool), String> 
     Ok((p, startup))
 }
 
+/// `text` with each `@include NAME` line replaced by the text of `NAME.txt` in the folder
+/// above the set's (440: lines several sets share, `configs/sim/achievements/opening.txt`).
+/// A line number in a later error counts the included lines too.
+fn expand(dir: &str, text: &str) -> Result<String, String> {
+    let dir = crate::files::key(dir);
+    let above = dir.trim_end_matches('/').rsplit_once('/').map_or(".", |(a, _)| a);
+    let mut out = String::new();
+    for l in text.lines() {
+        match l.strip_prefix("@include ") {
+            Some(name) => {
+                out.push_str(crate::files::read(&format!("{above}/{}.txt", name.trim()))?.trim_end_matches('\n'))
+            }
+            None => out.push_str(l),
+        }
+        out.push('\n');
+    }
+    Ok(out)
+}
+
 /// Reads a set's folder: every `*.txt`, exactly one marked `@startup` (from the farm's
 /// tree in a farm run, `files.rs`).
 pub fn read_set(dir: &str) -> Result<Set, String> {
@@ -93,7 +135,7 @@ pub fn read_set(dir: &str) -> Result<Set, String> {
     let mut programs = Vec::new();
     let mut first = None;
     for (name, text) in files {
-        let (p, startup) = parse_program(&name, &text)?;
+        let (p, startup) = parse_program(&name, &expand(dir, &text)?)?;
         if startup {
             if first.is_some() {
                 return Err(format!("{dir}: two @startup programs"));

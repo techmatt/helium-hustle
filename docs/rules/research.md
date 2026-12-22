@@ -42,7 +42,7 @@ item bought in an ended timeline ([cortex.md](cortex.md), *Effects*); an item ta
 `ideology` axis is ÷ that axis's modifier, rounded to whole units (361: the Abstract Theorems, Rationalist). If the item was bought
 in an earlier run, each live `research_discount` project reward whose
 `category` is null or the item's multiplies the price by its `mult`, in content order
-([projects.md](projects.md); the Blueprint Archive's, Blueprints only); if it was bought in
+([projects-rewards.md](projects-rewards.md); the Blueprint Archive's, Blueprints only); if it was bought in
 any run of the career (this timeline's or an ended one's, `saga.researched_before`), each
 live `career_research_discount` (386: the Universal Research Archive's) multiplies it by its
 `mult` too. Each product is floored once (the [rounding rule](numbers.md#rounding)). The
@@ -56,7 +56,7 @@ price, the item is added to the run's research and the career's `researched`, th
 research count rises by one (folded into the career's lifetime total at retirement), and
 the career log records it. A new run starts with no research, but for items a live
 `starting_research` project reward names (the Blueprint Archive: both Blueprints and Propellant Synthesis), which
-count as bought from day 0 of every run while the project counts as completed ([projects.md](projects.md)).
+count as bought from day 0 of every run while the project counts as completed ([projects-rewards.md](projects-rewards.md)).
 While a live `keep_research` reward holds (283: the Universal Research Archive), a run also starts
 owning every item the career bought this timeline (`career.researched`).
 

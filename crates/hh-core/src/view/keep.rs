@@ -1,4 +1,4 @@
-//! Scope icons (display only, docs/rulings/ui.md): how long a card's effect lasts,
+//! Scope icons (display only, docs/rulings/ui-nav.md): how long a card's effect lasts,
 //! read from the rules that decide it, so the client shows a badge without knowing
 //! them. `legacy`: kept when the AI retires. `eternal`: kept through everything, a
 //! timeline's end included. Run-only research has none. Before the swarm's reveal

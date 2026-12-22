@@ -36,7 +36,7 @@ is the Abstract Theorems, which slow boredom's growth and tame the yearly escala
 
 ## Actions
 
-None of its own: Dream is queued in a program (`set_program`, programs.md).
+None of its own: Dream is queued in a program (`set_program`, programs-actions.md).
 
 ## Params
 

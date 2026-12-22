@@ -1,4 +1,5 @@
 @startup
+@targets freight_line
 # Freight Line set (200 shipments in one run): the Endless Run set's long runs plus three
 # pads kept loading. A shipment is one launch of a full pad (100 cargo), whatever the
 # good, so the count grows with the run's length and how fast the pads fill.

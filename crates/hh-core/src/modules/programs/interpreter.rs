@@ -1043,6 +1043,139 @@ fn run_line(
     })
 }
 
+/// How a free line passed: why it is locked, if it is; whether it opens a block; whether it is
+/// an `else` or `else if` whose chain is already decided.
+struct FreeLine {
+    lock: Option<String>,
+    block: bool,
+    decided: bool,
+}
+
+/// Passes line `line` (at `depth`) of program `i` without running it (a note, an unparsed
+/// line, a `break`, a decided `else`, a locked line) and moves the pointer on.
+fn pass_free(
+    r: &Rules,
+    g: &mut GameState,
+    i: usize,
+    (line, depth): (usize, u8),
+    op: &Op,
+    free: FreeLine,
+    passed_locked: &mut Vec<usize>,
+) {
+    let n = g.run.programs[i].entries.len();
+    // (413) A locked line fails this pass (a block's body is jumped, no result).
+    if let (Some(why), false) = (free.lock, free.block) {
+        let result = LineResult {
+            kind: ResultKind::Failed,
+            outcome: LineOutcome::Failed,
+            short: None,
+            locked: Some(why),
+            runs: Runs::default(),
+        };
+        g.run.programs[i].results.set(line, result);
+        passed_locked.push(line);
+    }
+    let to = match op {
+        // Locked: the rest of its chain goes with it (438: a locked `else if` too,
+        // as the `if` under an `else` it stands for).
+        Op::If { .. } | Op::ElseIf { .. } if !free.decided => jump_chain(g, i, line, depth),
+        Op::Else {} | Op::ElseIf { .. } | Op::While { .. } | Op::UntilDone {} => jump_body(g, i, line),
+        _ => (line + 1) % n,
+    };
+    let to = land(r, g, i, line, to, false);
+    let p = &mut g.run.programs[i];
+    p.step = 0;
+    p.entry = to as u32;
+    // (413) Back at the top, and this step goes on into the new pass: it starts now.
+    // What this step itself marked on the way (a locked line at the bottom, which
+    // would otherwise never show red) stays.
+    if to == 0 {
+        let kept: Vec<_> = passed_locked.iter().filter_map(|&l| p.results.get(l).cloned().map(|x| (l, x))).collect();
+        p.results = Default::default();
+        for (l, x) in kept {
+            p.results.set(l, x);
+        }
+    }
+}
+
+/// Checks a block line, once whatever the processors: its outcome, where the pointer goes and
+/// (438) the `else if` a false branch sends it to; `None` for a line that opens no block.
+fn check_block(
+    r: &Rules,
+    g: &mut GameState,
+    i: usize,
+    (line, depth): (usize, u8),
+    op: &Op,
+) -> Option<(LineOutcome, usize, Option<u32>)> {
+    let next = (line + 1) % g.run.programs[i].entries.len();
+    match op {
+        Op::If { when } | Op::ElseIf { when } => Some(if holds(r, g, when) {
+            (LineOutcome::True, next, None)
+        } else {
+            let (to, else_if) = false_branch(g, i, line, depth);
+            (LineOutcome::False, to, else_if)
+        }),
+        // 311: true, into the body (an empty one: the pointer stays, a wait); false, past it.
+        Op::While { when } => Some(if !holds(r, g, when) {
+            (LineOutcome::False, jump_body(g, i, line), None)
+        } else if body_end(&g.run.programs[i], line) == line + 1 {
+            // A wait is a loop too: the light's ↻.
+            g.run.today.steps.entry(i as u32).or_default().looped = Some(line as u32);
+            (LineOutcome::True, line, None)
+        } else {
+            (LineOutcome::True, next, None)
+        }),
+        // 374: into its body, a fresh pass (an empty body: done at once, past it).
+        Op::UntilDone {} => {
+            g.run.programs[i].unfinished.remove(&(line as u32));
+            Some((LineOutcome::Ran, next, None))
+        }
+        _ => None,
+    }
+}
+
+/// (413) Records the day's runs of line `line`: its result this pass, and (430) a repeated
+/// command line's day in its pass's record (the gutter's segments).
+fn note_runs(g: &mut GameState, i: usize, line: usize, short: &str, shown: LineOutcome, day: &Runs, count: u32) {
+    let p = &mut g.run.programs[i];
+    // (413) The line's result this pass: a repeated command line's over all its days.
+    let mut runs = match p.results.get(line) {
+        Some(was) if count > 1 && p.step > 0 && was.locked.is_none() => was.runs,
+        _ => Runs::default(),
+    };
+    runs.runs += day.runs;
+    runs.ok += day.ok;
+    runs.failed += day.failed;
+    runs.skipped += day.skipped;
+    runs.full += day.full;
+    runs.per_day = day.per_day;
+    let short_of = g.run.today.shorts.get(short).cloned();
+    p.results.set(line, LineResult { kind: runs.kind(), outcome: shown, short: short_of, locked: None, runs });
+    if count > 1 {
+        // A pass's first day starts its record afresh.
+        let rep = p.repeats.entry(line as u32).or_default();
+        if p.step == 0 {
+            *rep = Repeat::default();
+        }
+        let bit = if rep.done < u8::BITS { 1 << rep.done } else { 0 };
+        if day.did() == 0 && day.failed > 0 {
+            rep.failed += 1;
+            rep.first_fails |= bit;
+        } else if day.did() == 0 {
+            // Every run skipped at its cap (417: a `buy`'s done, drawn with the cap's skips).
+            if day.full == day.runs {
+                rep.full += 1;
+            }
+            rep.skipped += 1;
+            rep.first_skips |= bit;
+        } else if day.did() < day.runs {
+            rep.partial += 1;
+            rep.first_partials |= bit;
+        }
+        rep.done += 1;
+    }
+}
+
 /// Program `i`'s step of the day, with `k` processors running on it (430, Matt: processors
 /// repeat, they never make a program read faster). Free lines (notes, unparsed and
 /// locked lines; a locked `if` with its body and every later branch of its chain, a locked
@@ -1137,40 +1270,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
             g.run.today.locked_loads.0.push((i as u32, line as u32));
         }
         if free || lock.is_some() {
-            // (413) A locked line fails this pass (a block's body is jumped, no result).
-            if let (Some(why), false) = (lock, block) {
-                let result = LineResult {
-                    kind: ResultKind::Failed,
-                    outcome: LineOutcome::Failed,
-                    short: None,
-                    locked: Some(why),
-                    runs: Runs::default(),
-                };
-                g.run.programs[i].results.set(line, result);
-                passed_locked.push(line);
-            }
-            let to = match op {
-                // Locked: the rest of its chain goes with it (438: a locked `else if` too,
-                // as the `if` under an `else` it stands for).
-                Op::If { .. } | Op::ElseIf { .. } if !is_else_line => jump_chain(g, i, line, depth),
-                Op::Else {} | Op::ElseIf { .. } | Op::While { .. } | Op::UntilDone {} => jump_body(g, i, line),
-                _ => next,
-            };
-            let to = land(r, g, i, line, to, false);
-            let p = &mut g.run.programs[i];
-            p.step = 0;
-            p.entry = to as u32;
-            // (413) Back at the top, and this step goes on into the new pass: it starts now.
-            // What this step itself marked on the way (a locked line at the bottom, which
-            // would otherwise never show red) stays.
-            if to == 0 {
-                let kept: Vec<_> =
-                    passed_locked.iter().filter_map(|&l| p.results.get(l).cloned().map(|x| (l, x))).collect();
-                p.results = Default::default();
-                for (l, x) in kept {
-                    p.results.set(l, x);
-                }
-            }
+            pass_free(r, g, i, (line, depth), &op, FreeLine { lock, block, decided: is_else_line }, &mut passed_locked);
             continue;
         }
         // 328: a variable standing for the line's number reads its value now, once for the day.
@@ -1178,34 +1278,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
             Some(v) => with_var(r, g, op, v),
             None => op,
         };
-        // A block line is checked once, whatever the processors: (outcome, where the pointer goes).
-        let mut send = None;
-        let decided = match &op {
-            Op::If { when } | Op::ElseIf { when } => Some(if holds(r, g, when) {
-                (LineOutcome::True, next)
-            } else {
-                let (to, else_if) = false_branch(g, i, line, depth);
-                send = else_if;
-                (LineOutcome::False, to)
-            }),
-            // 311: true, into the body (an empty one: the pointer stays, a wait); false, past it.
-            Op::While { when } => Some(if !holds(r, g, when) {
-                (LineOutcome::False, jump_body(g, i, line))
-            } else if body_end(&g.run.programs[i], line) == line + 1 {
-                // A wait is a loop too: the light's ↻.
-                g.run.today.steps.entry(i as u32).or_default().looped = Some(line as u32);
-                (LineOutcome::True, line)
-            } else {
-                (LineOutcome::True, next)
-            }),
-            // 374: into its body, a fresh pass (an empty body: done at once, past it).
-            Op::UntilDone {} => {
-                g.run.programs[i].unfinished.remove(&(line as u32));
-                Some((LineOutcome::Ran, next))
-            }
-            _ => None,
-        };
-        if let Some((outcome, to)) = decided {
+        if let Some((outcome, to, send)) = check_block(r, g, i, (line, depth), &op) {
             mark(g, outcome);
             g.run.today.lines.entry(i as u32).or_default().insert(line as u32, outcome);
             note_pass(r, g, i, line, &op, outcome);
@@ -1290,43 +1363,8 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         };
         // 431: at its rank the line is through, whatever days its count has left.
         let at_rank = ranked && held(r, g, &op) == Some(true);
+        note_runs(g, i, line, &short, shown, &day, count);
         let p = &mut g.run.programs[i];
-        // (413) The line's result this pass: a repeated command line's over all its days.
-        let mut runs = match p.results.get(line) {
-            Some(was) if count > 1 && p.step > 0 && was.locked.is_none() => was.runs,
-            _ => Runs::default(),
-        };
-        runs.runs += day.runs;
-        runs.ok += day.ok;
-        runs.failed += day.failed;
-        runs.skipped += day.skipped;
-        runs.full += day.full;
-        runs.per_day = day.per_day;
-        let short_of = g.run.today.shorts.get(&short).cloned();
-        p.results.set(line, LineResult { kind: runs.kind(), outcome: shown, short: short_of, locked: None, runs });
-        if count > 1 {
-            // A pass's first day starts its record afresh.
-            let rep = p.repeats.entry(line as u32).or_default();
-            if p.step == 0 {
-                *rep = Repeat::default();
-            }
-            let bit = if rep.done < u8::BITS { 1 << rep.done } else { 0 };
-            if day.did() == 0 && day.failed > 0 {
-                rep.failed += 1;
-                rep.first_fails |= bit;
-            } else if day.did() == 0 {
-                // Every run skipped at its cap (417: a `buy`'s done, drawn with the cap's skips).
-                if day.full == day.runs {
-                    rep.full += 1;
-                }
-                rep.skipped += 1;
-                rep.first_skips |= bit;
-            } else if day.did() < day.runs {
-                rep.partial += 1;
-                rep.first_partials |= bit;
-            }
-            rep.done += 1;
-        }
         p.step += 1;
         // 374: in an `until done` body a failed run moves on to the next line (the
         // pass is already not done), so cheaper lines still go ahead.

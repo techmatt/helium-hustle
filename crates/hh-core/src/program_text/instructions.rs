@@ -165,7 +165,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         let things = rows
             .iter()
             .map(|x| {
-                let op = Op::Command { command: x.id.to_string(), target: None, count: 1, up_to_rank: None };
+                let op = Op::command(x.id, None, 1);
                 (x.target.unwrap_or(x.name).to_string(), op, card(x.id), true)
             })
             .collect();
@@ -194,21 +194,13 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
                     return family(f, "");
                 }
                 let (Some(group), Some(g)) = (c.group, c.group.and_then(|g| content().command_group(g))) else {
-                    return plain(
-                        Op::Command { command: c.id.to_string(), target: None, count: 1, up_to_rank: None },
-                        card(c.id),
-                    );
+                    return plain(Op::command(c.id, None, 1), card(c.id));
                 };
                 let things = shown
                     .iter()
                     .filter(|x| x.group == Some(group))
                     .map(|x| {
-                        let op = Op::Command {
-                            command: group.to_string(),
-                            target: x.target_id.map(str::to_string),
-                            count: 1,
-                            up_to_rank: None,
-                        };
+                        let op = Op::command(group, x.target_id, 1);
                         (x.target.unwrap_or(x.name).to_string(), op, card(x.id), true)
                     })
                     .collect();
@@ -250,12 +242,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         else {
             continue;
         };
-        let line = |good: Option<&String>| Op::Command {
-            command: c.id.clone(),
-            target: good.cloned(),
-            count: 1,
-            up_to_rank: None,
-        };
+        let line = |good: Option<&String>| Op::command(&c.id, good.map(String::as_str), 1);
         let things = std::iter::once(("all".to_string(), line(None), card(&c.id), true))
             .chain(goods.iter().map(|(id, name)| (name.clone(), line(Some(id)), card(&c.id), false)))
             .collect();

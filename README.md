@@ -66,7 +66,7 @@ cargo run -q --release -p hh-sim -- ladder   # the agent ladder: ~20 s
 cargo build --profile fast -p hh-sim         # a sim player's edit loop: target/fast/hh-sim.exe, ~20 s an edit (release: 50-100 s); never for a committed read
 node web/scripts/build-wasm.mjs              # -> web/src/wasm; ~80 s cold, <1 s when inputs are unchanged
 node scripts/wasm-smoke.mjs                  # native = wasm on that build; ~1 s
-python scripts/warning_checks.py             # warning checks: ~1 s; after a Rust or content change the lanes' hh-sim and the wasm build, then parity, the effect audit and balance (~30 s once built, ~2.5 min with those builds (324): background it; --help)
+python scripts/warning_checks.py             # warning checks: ~1 s; after a Rust or content change the lanes' hh-sim and the wasm build, then parity, the effect audit and balance (~30 s once built, ~2.5 min with those builds (324): run the lanes and the wasm build first; --help)
 cd web && npm ci && npm run wasm             # a fresh worktree, once: node_modules, then web/src/wasm (tsc and `npm test` need it)
 cd web && npm test                           # the web fast lane, ~2.4 s (tsc ~1.6 s of it)
 cd web && npm run dev                        # the browser UI (web/README.md)
@@ -94,7 +94,7 @@ binary's panics sit above the times: don't tail the log short). A bare word filt
 for `^EXIT` (a guessed done-line may never print) with the pid beside it: a wait on the pid
 alone can outlast the tests by many minutes, the linker's `vctip.exe` still running (369). Timing single
 tests, how the lanes' binaries run, and why a cold build takes what it does (sccache, rust-lld
-and a shared target dir don't help): [docs/build-machine.md](docs/build-machine.md). In `web/`, e2e and qa are the browser lanes, on request only (web/TESTING.md); qa, the bug
+and a shared target dir don't help): [docs/build-machine.md](docs/build-machine.md). In `web/`, e2e and qa are the browser lanes, on request only (but e2e after a change to how programs run or light: web/TESTING.md); qa, the bug
 hunts' checker (`HH_NEW=1` adds ATLAS, `while`, program rows, the battle, variables and the fall), is [web/QA.md](web/QA.md).
 
 **A second target dir** (a parallel helper) is set absolute:
@@ -135,8 +135,9 @@ game, the sim players' pins), what moves which constant, renamed ids and params:
   loses a level of backslash escaping, and conductor's hooks refuse heredocs and `sed -i` that
   write files. Never rewrite a shell script while `sh` runs it (it reads the file as it
   goes): write a new file name (327).
-- Never give a cargo build or test a shell `timeout`: killed mid-compile it exits 143 and the
-  next run starts over; run a cold build detached (*Build and test*).
+- Never give a cargo build or test a short `timeout`, a `run_in_background` call's included (it
+  is the job's life, not the wait): killed mid-compile it exits 143 and the next run starts
+  over; run a cold build detached (*Build and test*).
 - An agent's Bash `cd` persists into its later calls and into conductor's `start`: use absolute
   paths or `cd` inside one `&&` chain. Conductor's hooks also refuse a shell `sleep` (wait
   with `wait_for`) and a heredoc that writes a file outside `out/`.

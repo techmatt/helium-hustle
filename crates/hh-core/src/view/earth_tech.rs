@@ -132,8 +132,7 @@ pub struct UpgradeView {
     /// Its name shows (270): reached, seen in an earlier timeline, its open track's next row
     /// not reached, or a row shown from the start (`shown`). Otherwise "??".
     pub known: bool,
-    /// The project it opens while held (one whose unlock is this row), if any.
-    pub unlocks: Option<Text>,
+    /// Its "Pick one" branches, if it has any.
     pub parts: Vec<TechPartView>,
     /// What it does, as effect lines (289, `effects::tech`; a "Pick one": on its parts), and
     /// its add-on's.
@@ -149,29 +148,8 @@ pub struct TechPartView {
     pub picked: bool,
     pub picked_day: Option<u64>,
     pub seen_in: Option<u32>,
-    /// The project it opens while picked (one whose unlock is this part), if any.
-    pub unlocks: Option<Text>,
     /// What it does, as effect lines (289).
     pub effects: Shown<Vec<EffectGroup>>,
-}
-
-/// The project whose unlock is holding Earth Tech row or part `id` (248), by name.
-fn unlocks(id: &str) -> Option<Text> {
-    // The first project each row or part opens, in content order, found once (305: asked
-    // for every row and part on every view).
-    static BY_TECH: std::sync::OnceLock<std::collections::BTreeMap<&'static str, Text>> = std::sync::OnceLock::new();
-    BY_TECH
-        .get_or_init(|| {
-            let mut m = std::collections::BTreeMap::new();
-            for p in &content().projects {
-                if let crate::content::Condition::EarthTech { tech } = &p.unlock {
-                    m.entry(tech.as_str()).or_insert(p.name.as_str());
-                }
-            }
-            m
-        })
-        .get(id)
-        .copied()
 }
 
 /// The view from Act 2's start (a timeline running); none before. `next`: the next day
@@ -238,7 +216,6 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                             picked: et::held(g, &p.id),
                             picked_day: day_of(&p.id),
                             seen_in: s.seen.get(&p.id).copied(),
-                            unlocks: unlocks(&p.id),
                             effects: Shown::new(skip, "effects", || fx_lines::tech(&p.effects, Some(&p.id))),
                         })
                         .collect();
@@ -265,7 +242,6 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                             || s.seen.contains_key(&u.id)
                             || u.shown
                             || (is_open && next == Some(u.id.as_str())),
-                        unlocks: unlocks(&u.id),
                         parts,
                         // Once its project is built (293) the row no longer opens it.
                         effects: Shown::new(skip, "effects", || {

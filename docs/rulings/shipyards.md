@@ -1,6 +1,6 @@
 # Rulings: shipyards, their output and Earth ship tech
 
-Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
+Part of Matt's standing rulings ([index](../rulings-battle.md): what **locked** and **default** mean).
 Split from [battle.md](battle.md) in 319, since that part was at the size margin. The rules as
 built: [rules/production.md](../rules/production.md); the battle they feed:
 [battle.md](battle.md).

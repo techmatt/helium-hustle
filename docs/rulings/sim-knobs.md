@@ -25,16 +25,14 @@ generalist's `KNOBS` list: a new knob gets its line here.
 **Tiers** (433; `agents::CASUAL_KNOBS`, `MEDIUM_KNOBS`: what a tier does not know to do)
 
 - `plain` (433; casual's): plain-line programs only: no `up to rank K`, `if` or `up to` line, whatever `rank_line`, `ifs` and `build_line` say.
-- `simple_ships` (433; casual's and medium's): the simple ship rule. The open class of most strength per price is funded, one already paid into finished first (`ship_finish`); `ship_band`, `roster_band`, `ship_day`, `rush_day`, `arrive_rush`, `share_day` and `ship_reach` are off whatever their own knobs say.
+- `simple_ships` (433; casual's and medium's): the simple ship rule. The open class of most strength per price is funded, one already paid into finished first (`ship_finish`); `ship_band`, `roster_band`, `ship_day`, `rush_day` and `ship_reach` are off whatever their own knobs say.
 - Casual also plays `engines=0`, `promote=0` and `appease=-1` (below).
 
-**Programs** (433; the main program's other lines: [../generalist.md](../generalist.md), *Programs*)
+**Programs** (433; the main program's other lines: [../generalist-programs.md](../generalist-programs.md), *Programs*)
 
 - `rank_line` (433, on): a Fund line for a rank the run itself plays to (`act2_rank`) is `fund <axis> up to rank K`.
 - `build_line` (433, off): once program logic is open, the target's own purchase closes the buys: `buy land up to N` when land is short, then `build <target> up to n+1`.
 - `ifs` (433, off; never with `plain`): in Act 2 it buys Programming and funds Conditional Logic once, then writes the pad fuel's buy under `if propellant < N`.
-- `near_pads` (433, off): load and launch lines count only pads back by the next look.
-- `tight` (433, off): a launch line only for a pad full now or one the loads fill, a load line only when it fills a pad, gives every main processor a load, or the good is at half its cap.
 - `overclock` (433, off): in Act 2 up to this many seats run the Overclock commands on their own tab (processing's; from 4 seats extraction's too).
 - `faded` (433, on): a credit command's step is priced at the engine's faded figure now, not content's.
 
@@ -93,8 +91,6 @@ generalist's `KNOBS` list: a new knob gets its line here.
 - `ship_finish` (335, on): a ship class already paid into is funded to completion before another.
 - `ship_day` (340, on): from this run day in Act 2, with a ship class open, the building pick gives way so credits gather for the ship.
 - `rush_day` (366, on): from this run day in Act 2, with a class open, the ship takes its most a day of each cost and idle credits wait for it.
-- `arrive_rush` (433, off): with the arrival within this many calendar days, the run plays as past `ship_day` and `rush_day` whatever its own day.
-- `share_day` (433, off): `ship_share`'s floor holds only from this run day.
 - `idle_ships` (330; on since 332): idle credits wait for a ship rather than buying science for Earth Tech while a class is open.
 - `fuel_line` (340, on): in Act 2 the first active pad's fuel is always wanted and its buy line always written.
 - `ship_reach` (378, 50): a ship class is funded (and a part-paid one finished first) only while the credits it still owes are within this percent of what the timeline's earning pace (credits earned over its days so far) brings by the arrival, plus the credits on hand; 0 off.
@@ -116,7 +112,7 @@ generalist's `KNOBS` list: a new knob gets its line here.
 
 ## The expert (author and planner)
 
-Named in [sim-players.md](sim-players.md); the full list is the author's and the planner's
+Named in [sim-expert.md](sim-expert.md); the full list is the author's and the planner's
 `KNOBS` (`agents/author.rs`, `agents/planner/under.rs`) and the strategy fields
 ([../strategies.md](../strategies.md)).
 

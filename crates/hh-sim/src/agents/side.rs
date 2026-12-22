@@ -6,7 +6,7 @@
 //!
 //! What it wants comes from the data: the side quests started and not done (the view's
 //! `side_quests`, their conditions from content) and the milestones not met
-//! (`configs/sim/milestones.json`, built in). Content-blind as docs/rulings/sim-players.md
+//! (`configs/sim/milestones.json`, built in). Content-blind as docs/rulings/sim-expert.md
 //! asks of players: it names no building, command or research; it follows what a
 //! condition names through each row's own requirements. It belongs to the autopilot only
 //! (`autopilot::DEFAULT_AGENT`): not a sim tier, and no read or search plays it.

@@ -1,6 +1,6 @@
 # Rulings: metaprogramming lines
 
-Part of Matt's standing rulings ([index](../rulings-tools.md): what **locked** and **default**
+Part of Matt's standing rulings ([index](../rulings-programs.md): what **locked** and **default**
 mean). Split from [programs.md](programs.md) in 430, since that part was at the size margin.
 The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
 

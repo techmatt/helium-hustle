@@ -62,7 +62,7 @@ shows as built: [ui/cortex.md](../ui/cortex.md).
   additions, starting at Resume (381), count in neither)*; an open draft
   reads "Draft: 3 changes, applied when you resume". Save writes the plan as shown, a draft
   included, and commits nothing (408).
-  An ordinary nav tile with its icon opens it once the unlock is done (Matt, Dec 7; 290; order: [ui.md](ui.md), *Nav*). The Cortex shows no
+  An ordinary nav tile with its icon opens it once the unlock is done (Matt, Dec 7; 290; order: [ui-nav.md](ui-nav.md), *Nav*). The Cortex shows no
   Insight cheat buttons (Matt, Dec 14; 360): the +100 / +1,000 / +10,000 grants live with the
   other cheats (the Menu's Settings, Cheats); Respec stays.
   **The hint box (Matt, Dec 21; 434)** outside planner mode reads exactly: "Left-click adds a

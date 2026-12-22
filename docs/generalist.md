@@ -5,7 +5,8 @@ The default sim player ([rulings/sim-players.md](rulings/sim-players.md)); the o
 [rulings/sim-players.md](rulings/sim-players.md)), strong is skilled, and the live autoplayer
 plays it (strong by default) in wasm (`live::spec`). It looks every 15 days (casual: 45). **Every knob named
 here is defined in one line in [rulings/sim-knobs.md](rulings/sim-knobs.md)**; this page is
-how the player behaves. Its ships and pad fuel: [generalist-ships.md](generalist-ships.md).
+how the player behaves. Its programs and prices:
+[generalist-programs.md](generalist-programs.md); its ships and pad fuel: [generalist-ships.md](generalist-ships.md).
 Heuristic: nothing searched or stored. Its **objective** is the main quest's next step read
 from the quest's condition (a building, a cargo, trade credits, a rank, a project). In Act 2,
 while the quest asks for nothing it can work on (2.4 Earth's Armada's fleet share, 2.5's wave),
@@ -19,7 +20,7 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   research (2.1's Proving Grounds behind its Charter, which becomes the focus research);
   energy storage while the Mass Driver's pulse is past the energy cap (Batteries); the
   bottleneck's cheapest maker (a resource consumed faster than made, the worst first: starve
-  nothing; not one cheaper bought, below; of its makers, the cheapest per unit made, its
+  nothing; not one cheaper bought, [*Buy or make*](generalist-programs.md); of its makers, the cheapest per unit made, its
   upkeep over `UPKEEP_DAYS` counted); once its boredom tool command is open, a maker of
   each input it lacks (Dream's He-3); a building that raises boredom's cap once boredom is
   at `cap_at`% of it; the objective's line (a pad and its good's maker for a cargo; for a rank,
@@ -44,13 +45,6 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   owned buildings make most of in credits (re-pointed when its good stops being made); its
   draw and its pulse spread over a load count as use (starve nothing buys the good's makers
   and energy).
-- **Prices:** a pad good's price is what the engine pays for a unit launched now
-  (`shipments::pay`), read at every look. A credit command's step is the engine's figure
-  now, faded by the run's sales (`faded`, 433: content's credits read worse on the Humanist).
-- **Buy or make:** an input whose cheapest maker's next copy is worth more than
-  `BUY_DAYS` of buying what it makes (the buy's credits plus a step of the credit command) is
-  bought, not made: the main program buys its shortfall over the next days (the Ice
-  Extractor's ×1.6).
 - **Research:** cheap research first, then the objective's (a rank's Fund research, then
   its axis's tool's; the quest building's), then the table's, then the cheapest; in Act 2 the
   Proving Grounds Charter first once a lab is owned (`charter`). Only research whose
@@ -90,37 +84,8 @@ to the player's speed or view takes: [rulings/sim.md](rulings/sim.md), *View*). 
   and no building eating them; it eats nothing in the
   starve-nothing count. (405) Before Launch Pads opens, while a pad holding its launch (full,
   or the quest's ask) waits on a launch's energy, every maker with energy upkeep idles too.
-- **Programs** (plain lines, no loadout; 433 read an `if` on the fuel buy (`ifs`), the
-  target's `build` lines (`build_line`) and tighter pad lines (`tight`, `near_pads`) no
-  better, so none is written): loads for the goods on hand (the most any pad takes) with a launch on
-  each side (406, `launch_first`: the first on the day's energy, before the loads spend it;
-  with no loads, one launch); buys of what the target is short
-  (a waiting pad's fuel first; with `shipper` in Act 2 a launch's fuel whenever a pad
-  holds cargo; science last); the best credit command, then Introspect at the table's
-  `Introspect` row's share of the steps (a third). A line runs once per processor on its tab
-  a day and its count is days (430), so a count in units (loads, a buy's units) and the
-  earner's 10 runs are divided by main's processors, rounded up (science down). While looks come sooner
-  than a pass ends, each look edits the lines in place (the pointer stays on its line);
-  else it rewrites them when their commands change or the pointer is on the last line. With **`energy_hold`**, in Act 2, while the target costs more energy than
-  is on hand (within the cap), the lines that eat energy pause (loads, Promote, Introspect,
-  Fund, buys but the fuel's and the target's own, an energy-eating credit command; the
-  boredom tool's seat runs on), so its energy gathers; (405) the same pause, any act, before
-  Launch Pads opens while a pad's launch waits on its energy. For a rank, Fund takes `fund_share` percent of the processors, paused while it
-  saves for a processor; for Act 2's own rank its line is `fund <axis> up to rank K`
-  (`rank_line`). The boredom tool runs from `tool_at`% of boredom's
-  cap on seats past main's and Fund's: Theorize for the Rationalist, Dream for the
-  Humanist (`dream_tool`: seats for the day's growth, a buyable Meditation Garden instead of
-  a Dome). With `theorems` the Abstract Theorems to Class A are Act 2's first focus research.
-- **Boredom has a price in Act 2:** a point is worth the run's credits a day so far
-  over the day's boredom at the run's end (growth in the phase boredom reaches its cap in, at
-  today's modifiers, from the config's phases, 430; plus what commands added a day this run),
-  since it brings the forced retirement and its years-long gap nearer. The credit command is
-  the one whose step is worth most after its boredom at that price (Idle's 1 credit, no
-  boredom, when no sale beats it); `boredom_value` scales that price. With `dream_tool=0` a
-  Nationalist runs Dream while a Dream's relief at that price, less its costs, beats an
-  earner's step. With `dream_procs`, while the tool runs, it buys processors up to that
-  many (ahead of the boredom cap's building), so the tool's seats come on top of main's and
-  Fund's. Act 1 is a tutorial and not a balance target: no price there.
+- **Programs, prices, buy or make, and boredom's price in Act 2:**
+  [generalist-programs.md](generalist-programs.md).
 - **Act 2's rank:** with a free objective in Act 2, a run plays as for a rank until its
   committed axis reaches `ACT2_RANK` (`act2_rank` overrides it). A Nationalist rank adds to the alert level a day
   ([rules/scouts.md](rules/scouts.md)); any axis's rank adds Earth Tech control. At the

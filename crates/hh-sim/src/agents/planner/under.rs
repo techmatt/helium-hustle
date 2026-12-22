@@ -2,7 +2,7 @@
 //! the program author builds and researches, in place of the builder's weights, a plan's
 //! build order and the fixed research order. Programs, pads, Dream, which projects are
 //! funded, Fund's command and retirement stay the author's (Matt, 2026-11-30;
-//! docs/rulings/sim-players.md); where they yield to it is listed in docs/planner.md.
+//! docs/rulings/sim-expert.md); where they yield to it is listed in docs/planner.md.
 //!
 //! It runs no rollouts (197): the run's strategy ([`Strategy`], found offline:
 //! docs/strategies.md) says which credit commands the spare steps may run, the export

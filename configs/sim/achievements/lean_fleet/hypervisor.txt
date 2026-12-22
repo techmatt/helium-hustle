@@ -1,4 +1,5 @@
 @startup
+@targets lean_fleet
 # Hypervisor for Lean Fleet. 332: the shipped set's (331's retune) but for the Cortex, which
 # takes the Vigilance line on to vigilance-profile, vigilance-intel (the swarm's intel grows
 # 10% slower: a weaker swarm, so a smaller fleet wins wave 3) and vigilance-x (Aerospace
@@ -16,16 +17,11 @@
 # Earth Tech record's Focus brings it by run 6. The turn is a cliff: a run early (5) leaves
 # Industry short of the capstone for good and no career of 48 felled the mothership; a run
 # late (7) cost a timeline.
-# (430) A program moves one line a day, so the order is by what waits longest: the seats,
-# then the tab that takes every spare processor, then the other tabs and the one-off lines.
 SPACE_TIMELINE = 3
 SPACE_RUN = 6
 
 @cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, rhetoric-income, vigilance-titanium, vigilance-concern, vigilance-profile, vigilance-intel, vigilance-x, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
-load talents "hypervisor"
-assign processors 3 1
-load earn into 2
-assign processors 2 all
+@include opening
 load ship into 3
 if timeline >= SPACE_TIMELINE and run number >= SPACE_RUN
   focus space

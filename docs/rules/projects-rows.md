@@ -2,7 +2,7 @@
 
 Part of [projects.md](projects.md) (a sibling page: that one was at the size margin), whose
 *Content* lists the rows' count, scopes and where they open. Here: what each draft row costs
-and does. Scope, unlock, funding, completion and rewards follow projects.md; the Ships
+and does. Scope, unlock, funding, completion and rewards follow projects.md and [projects-rewards.md](projects-rewards.md); the Ships
 group: [projects-ships.md](projects-ships.md).
 
 ## The rows

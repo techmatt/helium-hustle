@@ -1202,8 +1202,6 @@ export interface EarthTechPartView {
   /** The calendar day it was picked this timeline. */
   picked_day: number | null;
   seen_in: number | null;
-  /** The project it opens while picked (248: Fringe Institute), by name, or null. */
-  unlocks: string | null;
   /** What it does, as effect lines (289). */
   effects: EffectGroup[];
 }
@@ -1236,8 +1234,6 @@ export interface EarthTechUpgradeView {
   /** Its name shows (270): reached, seen before, its open track's next row, or a row shown
    * from the start. Otherwise "??". */
   known: boolean;
-  /** The project it opens while held (248: AEGIS, the Swarm Jammer), by name, or null. */
-  unlocks: string | null;
   parts: EarthTechPartView[];
   /** What it does, as effect lines (289; a "Pick one": on its parts), and its add-on's. */
   effects: EffectGroup[];

@@ -25,9 +25,9 @@ as are content's base costs of buildings, commands and research ([costs.md](cost
 | `economy` | `arc1` | [economy.md](economy.md), [buildings.md](buildings.md) | Resources, caps, buildings and their daily resolution, land; prices, buying, selling, switching off (buildings.md). |
 | `demand` | `arc1` | [demand.md](demand.md) | Demand per tradeable good: noise, speculators, saturation, Promote. |
 | `attention` | `entities` | [attention.md](attention.md) | **Draft** Each adversary's Attention and countdown: the speculators' count (what draws them in and drives them out); ATLAS's notice, strength, actions and appeasement on [atlas.md](atlas.md) (307). |
-| `programs` | `arc1` | [programs.md](programs.md), [programs-blocks.md](programs-blocks.md), [programs-library.md](programs-library.md), [programs-verbs.md](programs-verbs.md), [programs-readings.md](programs-readings.md), [programs-text.md](programs-text.md), [programs-variables.md](programs-variables.md), [programs-results.md](programs-results.md), [commands.md](commands.md) | Programs, processors, instructions (`build`); blocks, `while` loops and `until done` (programs-blocks.md); the library and unsaved edits (programs-library.md); verbs and the startup program (programs-verbs.md); conditions and readings (programs-readings.md); the text form (programs-text.md); variables and `SET` (programs-variables.md); line outcomes and results (programs-results.md); running commands, overclocks (commands.md). |
+| `programs` | `arc1` | [programs.md](programs.md), [programs-blocks.md](programs-blocks.md), [programs-library.md](programs-library.md), [programs-verbs.md](programs-verbs.md), [programs-readings.md](programs-readings.md), [programs-text.md](programs-text.md), [programs-variables.md](programs-variables.md), [programs-results.md](programs-results.md), [programs-actions.md](programs-actions.md), [commands.md](commands.md) | Programs, processors, instructions (`build`); blocks, `while` loops and `until done` (programs-blocks.md); the library and unsaved edits (programs-library.md); verbs and the startup program (programs-verbs.md); conditions and readings (programs-readings.md); the text form (programs-text.md); variables and `SET` (programs-variables.md); line outcomes and results (programs-results.md); the actions and their refusals (programs-actions.md); running commands, overclocks (commands.md). |
 | `dream` | `flat` | [dream.md](dream.md) | What Dream does to boredom. |
-| `projects` | `drain` | [projects.md](projects.md), [projects-rows.md](projects-rows.md), [projects-ships.md](projects-ships.md) | Projects scoped to a timeline or forever (none to a run), funded over time. |
+| `projects` | `drain` | [projects.md](projects.md), [projects-rewards.md](projects-rewards.md), [projects-rows.md](projects-rows.md), [projects-ships.md](projects-ships.md) | Projects scoped to a timeline or forever (none to a run), funded over time; the reward kinds (projects-rewards.md). |
 | `shipments` | `arc1` | [shipments.md](shipments.md) | Launch pads, loading, launching, payouts. |
 | `research` | `arc1` | [research.md](research.md), [research-rows.md](research-rows.md) | Science-bought upgrades, gated by visibility; the rows and when each shows (research-rows.md). |
 | `ideology` | `geometric` | [ideology.md](ideology.md) | Three axes, Fund commands, ranks and each axis's modifier. |
@@ -47,12 +47,13 @@ The order of a tick's steps and where each lives in code: [day.md](day.md).
 ## Content
 
 `content/*.json`, embedded in `hh-core`: resources (17), buildings (26), commands (23), their groups (2, `command_groups.json`: Buy and Promote, 351),
-research (34), events (38: twenty-two the quest chain, five side quests), projects (31), eight of them the Ships group's warship classes,
+research (34), events (38: 22 the quest chain, 5 side quests), projects (31), 8 of them the Ships group's warship classes,
 achievements (30) in 5 rows (`achievement_rows.json`), wave achievements (3, `wave_achievements.json`), Earth Tech upgrades (41, `earth_tech*.json`), the Cortex
 (`cortex*.json`), the UI's nav tiles (`nav.json`, 19: when each panel's tile
 shows; display only) and the acts (`acts.json`, 5: each act's name and opening chain quest,
 [events.md](events.md); shown in Story; the act reached gates repelling the swarm,
-`timeline::REPEL_FROM_ACT`). Each beat's status: [../arc.md](../arc.md). Ids are unique across all files but `nav.json`, whose ids are panel names.
+`timeline::REPEL_FROM_ACT`). Each beat's status: [../arc.md](../arc.md). A test holds these counts to the content; other pages
+don't repeat them. Ids are unique across all files but `nav.json`, whose ids are panel names.
 `messages.json` holds UI prose the view carries (display only; ids in `content::MESSAGES`);
 `scenes.json` (14) act scenes (display, but for `EarthTechTrack::opens_with`); `panels.json`
 panel intros and help lines (display only, outside the content hash: [../rules-changes.md](../rules-changes.md)).

@@ -47,7 +47,7 @@ the generalist tiers play none. What a plan is and how the author follows it:
 
 - **Actions only; the view for most.** An agent gets a `Player`: `view()` (the engine's `View`
   less the fields no sim player reads: `Rules::agent_view`) and `apply(action)`. Sim players
-  may read the content tables and the config directly (Matt, 2026-11-30; rulings/sim-players.md).
+  may read the content tables and the config directly (Matt, 2026-11-30; rulings/sim-expert.md).
   The planner under the author also reads the session (`Player::session()`: rules,
   config, state); the generalist and the side driver read the config's shipment values
   there, the side driver the state too. Every player acts only through `apply`.
@@ -64,6 +64,10 @@ the generalist tiers play none. What a plan is and how the author follows it:
 - **Program slots:** the author's five (main, Dream, Fund, market, construction; main and
   Dream swap by `Directives::program_slots`); the generalist's 0 main, 1 Fund, 2 its axis's tool command; the side
   driver's the last; the hands-off player's its loadout's.
+- **Who seats processors, and when** (a run starts with one on A, 436): the generalist and
+  the author (`set_seats`) at every look, the run's day 0 included; hands-off by its loadout's
+  `seat` line on day 0; greedy puts all on its one program; random seats at random; the
+  hands-free sets by their hypervisor's `assign processors` lines.
 - **Agent code is player code** ([rulings/sim.md](rulings/sim.md)).
 - **Pinned games.** An agent edit changes how a player plays, not the game: no
   `RULES_REVISION` bump. Agent edits are guarded by the pinned games (`PINNED`, `HANDSOFF_PIN`,

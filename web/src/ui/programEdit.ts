@@ -58,7 +58,8 @@ export function chainLine(e: Entry | undefined): boolean {
 
 type Kind = 'plain' | 'if' | 'else_if' | 'else' | 'while' | 'until_done';
 
-/** What the lines above leave open (hh-core `programs::Block`): along the open chain, the
+/** What the lines above leave open (hh-core `programs::Block`, a second copy of its rule:
+ * hh-core's `tests/block_shapes.json` holds both to one table): along the open chain, the
  * kind of the last line at each depth. */
 type Chain = Kind[];
 
@@ -81,18 +82,6 @@ function chainAt(es: Entry[], i: number): Chain {
   let c: Chain = [];
   for (let j = 0; j < i && j < es.length; j++) c = after(c, es[j]);
   return c;
-}
-
-/** The depth an `else` added at the end takes (the deepest `if` it may follow), or null. */
-export function elseDepth(es: Entry[]): number | null {
-  const c = chainAt(es, es.length);
-  for (let d = deepest(c); d >= 0; d--) if (c[d] === 'if' || c[d] === 'else_if') return d;
-  return null;
-}
-
-/** Whether an `else` may be added at the end: the last line is an `if` or in its body. */
-export function canAddElse(es: Entry[]): boolean {
-  return elseDepth(es) !== null;
 }
 
 /** Lines `i` moves with: a block line takes its body (lines below it deeper), an `if` every

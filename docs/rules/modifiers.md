@@ -43,7 +43,9 @@ Rationalist `earth_tech_gain_mult` ×1.2.
 
 A building lists the keys that multiply its output (`output_modifiers`), and may list keys
 that multiply its price (`cost_modifiers`); a resource the keys that multiply every
-building's output of it (its own `output_modifiers`); a command its `scale_modifier`. An achievement row's, a wave achievement's and a `forever` project's rewards apply from the moment they are
+building's output of it (its own `output_modifiers`); a command its `scale_modifier` and its
+`factors`. Other keys are read in `modules/`, by name or through a const, so a grep misses some
+readers: the `keys` list of `hh-sim effect-rows` ([effect-audit.md](../effect-audit.md)) has them all. An achievement row's, a wave achievement's and a `forever` project's rewards apply from the moment they are
 earned (a row: once it pays) and in every later run, across timelines; global (`timeline`) ones for the rest of
 the timeline; research ones for the rest of their run.
 

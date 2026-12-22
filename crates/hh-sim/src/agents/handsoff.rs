@@ -50,7 +50,8 @@ fn slot_name(tab: usize) -> String {
 }
 
 /// The lines without each `if` (or `while`) block reading a researched reading, its
-/// `else` and `else if` lines with it.
+/// `else` and `else if` lines with it; an `else if` reading one takes the rest of its chain,
+/// as a locked one does in play.
 fn without_researched(entries: &[Entry]) -> Vec<Entry> {
     let mut out = Vec::new();
     // The depth of the block line being left out.
@@ -62,7 +63,7 @@ fn without_researched(entries: &[Entry]) -> Vec<Entry> {
             }
             skip = None;
         }
-        if let Op::If { when } | Op::While { when } = &e.op {
+        if let Op::If { when } | Op::ElseIf { when } | Op::While { when } = &e.op {
             if when.first.reading.researched() || when.rest.as_ref().is_some_and(|j| j.clause.reading.researched()) {
                 skip = Some(e.depth);
                 continue;
@@ -312,6 +313,34 @@ mod tests {
             assert!(*t < v.programs.len(), "tab {}", t + 1);
             assert!(e.len() <= v.max_program_lines, "tab {}: {} lines", t + 1, e.len());
         }
+    }
+
+    /// A researched reading's block goes with its chain; an `else if` on one leaves the
+    /// branches above it (440).
+    #[test]
+    fn researched_blocks_are_left_out() {
+        use hh_core::state::{Clause, Cmp, Condition, Reading};
+        let on = |reading| Condition { first: Clause::new(reading, Cmp::Gt, Fx::from_int(1)), rest: None };
+        let day = || Op::If { when: on(Reading::RunDay) };
+        let researched = || on(Reading::Speculators);
+        let idle = || Entry::command("idle", 1);
+        let chain = |head: Op, next: Op| {
+            vec![
+                Entry::new(head),
+                idle().indent(),
+                Entry::new(next),
+                idle().indent(),
+                Entry::new(Op::Else {}),
+                idle().indent(),
+                idle(),
+            ]
+        };
+        let whole = chain(day(), Op::ElseIf { when: on(Reading::RunDay) });
+        assert_eq!(without_researched(&whole), whole);
+        let under = chain(day(), Op::ElseIf { when: researched() });
+        assert_eq!(without_researched(&under), [&under[..2], &under[6..]].concat());
+        let head = chain(Op::If { when: researched() }, Op::ElseIf { when: on(Reading::RunDay) });
+        assert_eq!(without_researched(&head), head[6..]);
     }
 
     /// `loadout=<path>` plays a file; a missing or bad one is a build error.

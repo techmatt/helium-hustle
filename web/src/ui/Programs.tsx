@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { engine } from '../engine';
 import { storageGet, storageSet } from '../save';
 import { PROGRAMS_MODE_KEY as MODE_KEY } from '../storageKeys';
+import { runKey } from '../freshKeys';
 import { parseProgramText, type Store } from '../store';
 import { navShown } from './common';
 import { HandsOffMarker } from './Story';
@@ -74,7 +75,7 @@ function ProgramsView({ s, program, setProgram }: { s: Store; program: number; s
   const panel = (
     <>
       <VariablesPanel v={s.view} />
-      {n > 0 && <Library key={`${at}:${s.view.run}`} v={s.view} program={at} />}
+      {n > 0 && <Library key={`${at}:${runKey(s.view)}`} v={s.view} program={at} />}
     </>
   );
   return mode === 'text' ? (

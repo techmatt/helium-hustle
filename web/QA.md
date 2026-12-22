@@ -128,7 +128,7 @@ warns (kind `qa`) while the tree's last report has one.
 
 ```sh
 npm run build && npx vite preview --port 0          # a static build: dev-server reloads break a pass
-HH_URL=http://localhost:<port>/ npm run qa           # required, as for e2e; ~6.5 min a pass, ~20 min in all (run 1 at 10x)
+HH_URL=http://localhost:<port>/ npm run qa           # required, as for e2e; ~6.5-10 min a pass, ~20-30 min in all (run 1 at 10x)
 HH_SEEDS=11 HH_WIDTHS=1280 npm run qa                # one pass at one width: ~6 min
 HH_LONG=12 HH_AUTOPLAY=skilled HH_WIDTHS=1280 npm run qa   # the autoplayer's long run: heap, frames, checkpoint storage
 ```

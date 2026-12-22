@@ -18,9 +18,9 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   play Act 1's one long run and show tutorial fallout first (310 gated two levers to Act 2).
   A change to how programs run reworks the generalist before any hands-free read: it plays
   every career up to the hand-over, so a set read behind a stalled generalist says nothing
-  about the set (430). It also runs `npm run e2e` (about 4 minutes; its program sections
+  about the set (430). It also runs `npm run e2e` (~2.5-3.5 min; its program sections
   count a line's runs, and four were stale after 430) and greps the pages that state the
-  rule in prose: `docs/ui/programs.md`, `docs/rulings/programs-editor.md`,
+  rule in prose: `docs/ui/programs.md`, `docs/ui/programs-instructions.md`, `docs/rulings/programs-editor.md`,
   `docs/rulings/ui-cards.md` and the hovers in `web/src/ui/Commands.tsx` and
   `ProgramLines.tsx`.
 - **What moves which constant:** the content hash moves with any byte of a `content/*.json`
@@ -44,11 +44,12 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   scripts/set_pins.py` copies them in (it prints each games file's time and warns on one older
   than the rest: the ladder's and hands-off files are written only by the slow lane). A red hands-off loadout test needs a new loadout, not a
   patch (a search: `experiments/results/113_handsoff_loadout_research/`): `hh-sim trace --agents handsoff --at T` shows the wall; report it.
-  The tier-order test (`agents::tiers::casual_trails_medium_trails_skilled`: one seed, three
+  The tiers' guard (`agents::tiers::no_tier_passes_the_one_above_it`: one seed, three
   retirements) is a check, not a pin: `set_pins.py` does not move it, and a small economy
-  change can flip it (428's Depot stores did; `TIER_ORDER_CHECKED`, true now, set false turns
-  its order assert off while the players' fix waits). `hh-sim trace --player medium --seed 1
-  --retirements 3 --max-ticks 8000` shows each run's projects; report it.
+  change can flip it (428's Depot stores did). Red, it asks for the tiers' measure
+  (`scripts/tiers.py`, [experiments-costs.md](experiments-costs.md), *A tier's fleet*), not
+  for a fix to the players; `hh-sim trace --player medium --seed 1 --retirements 3
+  --max-ticks 8000` shows each run's projects; report it.
 - **The sim players need nothing regenerated** (Matt, 2026-12-03; 221): casual, medium and
   skilled are the generalist, plain heuristics with no stored strategy. The full lane
   rebuilds stale debug checkpoints into the tree (another revision, config, spec or player

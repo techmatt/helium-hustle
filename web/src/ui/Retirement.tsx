@@ -5,6 +5,7 @@ import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Fx, View } from '../engine';
 import { capitalize, mult, num, perDay, resistanceText, runDateText, signed } from '../format';
+import { runKey } from '../freshKeys';
 import { act, type Store } from '../store';
 import { PanelHeader, PanelLine, Rows, Section, navShown, panelText } from './common';
 import { Chip } from './icons';
@@ -66,12 +67,12 @@ export function Retirement({ s }: { s: Store }) {
   const v = s.view;
   // The run the confirm was opened in: a run that ended meanwhile (boredom) drops it, so
   // a stale "Yes, retire" can't end the next run on its first day.
-  const [confirmRun, setConfirmRun] = useState<number | null>(null);
-  const confirming = confirmRun === v.run;
+  const [confirmRun, setConfirmRun] = useState<string | null>(null);
+  const confirming = confirmRun === runKey(v);
   useRetireHoverCleared();
   // The button under the pointer is replaced, and no mouseleave fires: clear the preview.
   const setConfirming = (on: boolean) => {
-    setConfirmRun(on ? v.run : null);
+    setConfirmRun(on ? runKey(v) : null);
     setRetireHover(false);
   };
   return (

@@ -310,9 +310,9 @@ The Vault
 
 Send 2,000 Earth Tech to Earth in one timeline.
 
-### `events:qthe_vault.reward` 8bb894f5
+### `events:qthe_vault.reward` 4f1bc730
 
-The Vault panel opens, and you can build the Tachyon Condenser.
+You get the Vault, and you can build the Tachyon Condenser.
 
 ### `events:qthe_vault.story` 51ecd36f
 
