@@ -8,6 +8,7 @@ import { capitalize, mult, num, perDay, resistanceText, runDateText, signed } fr
 import { runKey } from '../freshKeys';
 import { act, type Store } from '../store';
 import { PanelHeader, PanelLine, Rows, Section, navShown, panelText } from './common';
+import { andList, trackNames } from './earthTechData';
 import { Chip } from './icons';
 import { retireHoverProps, setRetireHover, useRetireHoverCleared } from './retireHover';
 
@@ -63,6 +64,19 @@ function CarriesOver({ v }: { v: View }) {
   );
 }
 
+/** What Earth's scientists do through the gap (444, Matt): the ticked tracks with some Focus
+ * held, else an even split; the engine says which. Nothing when a retirement costs no days. */
+function GapResearch({ v }: { v: View }) {
+  const et = v.earth_tech;
+  if (!et?.gap || et.gap.tracks.length === 0) return null;
+  const tracks = andList(trackNames(et, et.gap.tracks));
+  return (
+    <p class="small" data-testid="gap-research">
+      <PanelLine id={et.gap.focused ? 'retirement.gap_focused' : 'retirement.gap_even'} vars={{ tracks }} />
+    </p>
+  );
+}
+
 export function Retirement({ s }: { s: Store }) {
   const v = s.view;
   // The run the confirm was opened in: a run that ended meanwhile (boredom) drops it, so
@@ -96,6 +110,7 @@ export function Retirement({ s }: { s: Store }) {
       </Section>
       <Section title="What carries over">
         <CarriesOver v={v} />
+        <GapResearch v={v} />
       </Section>
       {!confirming ? (
         <button type="button" class="big" data-testid="retire" disabled={!v.can_retire} onClick={() => setConfirming(true)} {...retireHoverProps}>

@@ -940,6 +940,10 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
                 format!("{} track", c.earth_tech_track(track).map_or(track.as_str(), |t| t.name.as_str())),
                 vec![EffectItem::new(Some("earth_tech_points"), Form::Add, *amount, "Earth Tech a day", true)],
             )),
+            ProjectReward::EarthResearchPerDay { amount } => out.push(group(
+                "Earth's own research",
+                vec![EffectItem::new(Some("earth_tech_points"), Form::Add, *amount, "Earth Tech a day", true)],
+            )),
             ProjectReward::Ship { ship } => {
                 let name = crate::battle::shipped().cfg.ship(ship).map_or(ship.as_str(), |s| s.name.as_str());
                 out.push(group("Joins Earth's fleet", vec![EffectItem::new(None, Form::Num, Fx::ONE, name, true)]))
@@ -1041,6 +1045,9 @@ fn reward_sentence(reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<
         ProjectReward::EarthTechPerDay { track, amount } => {
             let name = c.earth_tech_track(track).map_or(track.as_str(), |t| t.name.as_str());
             format!("The {name} track gains {} Earth Tech a day.", words(*amount))
+        }
+        ProjectReward::EarthResearchPerDay { amount } => {
+            format!("Earth's scientists make {} more Earth Tech a day.", words(*amount))
         }
         ProjectReward::Ship { ship } => {
             let name = crate::battle::shipped().cfg.ship(ship).map_or(ship.as_str(), |s| s.name.as_str());

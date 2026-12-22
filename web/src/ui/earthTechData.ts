@@ -73,10 +73,15 @@ export function upgradeLabel(u: EarthTechUpgradeView): { text: string; seen: boo
   return { text: '??', seen: false, unknown: true };
 }
 
+/** Tracks' names, by id, in the ids' order. */
+export function trackNames(v: EarthTechView, ids: string[]): string[] {
+  return ids.map((id) => v.tracks.find((t) => t.id === id)?.name ?? id);
+}
+
 /** The tracks' names the Earth Tech you direct (the funnel's and Proving Grounds') goes to (the
  * engine's `targets`, in its order). */
 export function targetNames(v: EarthTechView): string[] {
-  return v.targets.map((id) => v.tracks.find((t) => t.id === id)?.name ?? id);
+  return trackNames(v, v.targets);
 }
 
 /** Names as prose: "A", "A and B", "A, B and C". */

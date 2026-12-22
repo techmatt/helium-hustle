@@ -163,6 +163,9 @@ export function Left({
                   // Data Centers short of upkeep: fewer run than are assigned.
                   text = v.processors_running < v.processors - v.processors_free ? `${v.processors_running} running` : `${v.processors_free} free`;
                 }
+                // 444 (Matt): its stock goes to Earth every day, so it always read a red 0.
+                const flowOnly = r.id === 'earth_tech_points';
+                if (flowOnly) shown = '';
                 if (r.id === 'land') text = 'free';
                 // The next day retires the run: its rates (all 0) say nothing.
                 else if (v.retires_next && r.id !== 'processors') text = '—';
@@ -202,7 +205,7 @@ export function Left({
                           column can't hold ends in an ellipsis, whole in the row's card. */}
                       <Chip id={r.id} title={r.name} /> {r.name}
                     </td>
-                    <td class={`num ${r.id === 'boredom' ? '' : full ? 'at-cap' : empty ? 'empty' : ''}`}>{shown}</td>
+                    <td class={`num ${r.id === 'boredom' || flowOnly ? '' : full ? 'at-cap' : empty ? 'empty' : ''}`}>{shown}</td>
                     <td class={`num rate ${r.id === 'processors' || r.id === 'land' ? '' : rateNum > 0 ? 'pos' : rateNum < 0 ? 'neg' : ''}`}>{rate}</td>
                   </tr>
                   {r.id === 'insight' && v.cortex && <InsightMeter cx={v.cortex} />}

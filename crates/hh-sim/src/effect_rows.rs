@@ -292,6 +292,9 @@ fn project_reward(r: &ProjectReward) -> Vec<Row> {
         ProjectReward::EarthTechPerDay { track, amount } => {
             vec![row(format!("{track} track Earth Tech a day"), "add").value(*amount).unit("yield")]
         }
+        ProjectReward::EarthResearchPerDay { amount } => {
+            vec![row("Earth's own research a day", "add").value(*amount).unit("yield")]
+        }
         ProjectReward::Ship { ship } => vec![row(format!("fleet: {}", ship_name(ship)), "add").value(Fx::ONE)],
         ProjectReward::DemandMult { good, value } => {
             vec![row(format!("{} demand at launch", res(good)), "mult").value(*value).unit("yield")]

@@ -19,7 +19,7 @@ shows "Opens with <quest>" until then, gets nothing and can't be ticked. A track
 all until it opens (Matt, 2026-12-07; 289): no row, tick box, lever line, breakdown row or name
 in the targets text; nothing upcoming telegraphed. The view knows one by the engine's track
 `hidden` (`earthTechData.ts`, `hiddenTrack`). Fringe,
-open, says "Grows only from the Earth Tech you direct." under its points (248, 368). Every track ends in its
+open, says "Grows only from Focus and the Earth Tech you direct." under its points (444). Every track ends in its
 **capstone** (248): a larger node with a gold glow and a "Capstone" tag.
 
 ## The view
@@ -27,8 +27,10 @@ open, says "Grows only from the Earth Tech you direct." under its points (248, 3
 - **The top** (368): Earth Tech a day is the header's chip (415), its split into Earth's
   own and what you direct on hover (the tracks' engine parts summed, `dayTotals`). The body
   opens with two groups. **Earth's own research**
-  (Passive): "Earth's scientists make 2.8/day, distributing their research between
-  Industry, Aerospace and Society." (the open tracks that grow on their own, from content).
+  (Passive): "Earth's scientists make 33.0/day, distributing their research between
+  Industry, Aerospace and Society." (the open tracks that grow on their own, and Fringe while Focus sends it a share); once a
+  project adds to it (444), a line per source, the engine's `own_sources` ("Earth's scientists:
+  +33.0/day", "Deep Space Telescope: +4.4/day").
   **Directed by you:** **Focus** (its share, "of Earth's own research goes to the tracks you
   tick", what it moves a day, and one line per source: your Earth Tech record, +x% per
   positive ideology rank; 237, 246); **Funnel** (its share on a 0-100% slider in the engine's
@@ -65,7 +67,7 @@ open, says "Grows only from the Earth Tech you direct." under its points (248, 3
   track's rate; "not growing now" at a rate of 0). An unpicked branch holds nothing up (293).
 - **Hover card** (the Cortex's tooltip): its top line the track, the node's Tech level (431)
   and, for a node still to come, the time to it at the track's rate and the points left
-  ("Industry · Tech level 6 · 24.5 years · 75K points to go", Matt, Dec 15; 373: less text,
+  ("Industry · Tech level 6 · 24.5 years · 750K points to go", Matt, Dec 15; 373: less text,
   no kind or threshold); name (or
   "??"); its effect; its add-on, if any ("+ add-on: ...", 268);
   the global project it (or the part hovered or picked) opens, if any ("Opens the global

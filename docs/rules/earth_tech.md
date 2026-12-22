@@ -19,19 +19,23 @@ when done (none now). An `opens_with` scene (248: Fringe's, Dr. Quinn's forum sc
 `quinn_forum`) opens it when that scene's `year` trigger comes: in a timeline within the
 trigger's span (timeline 1) once the calendar reaches the scene's year, in every later
 timeline from day 0. The year lives on the scene row only. A track with `passive: false`
-(Fringe) has no passive growth and takes no Focus: only Active and project grants grow it.
+(Fringe) has no passive growth and adds nothing to Focus's pool: Focus, Active and project
+grants grow it.
 
 **Growth: three sources** (Matt, 2026-12-04, [../rulings/act2.md](../rulings/act2.md)). Each
 day's last step (`timeline::tick`, before the calendar moves):
 
-- **Passive:** every open passive track gains `passive_per_day`. Every point a track gains
+- **Passive** (Earth's own research): every open passive track gains `passive_per_day`, plus an
+  even share of what completed projects add to Earth's total (444, `earth_research_per_day`:
+  Deep Space Telescope 4 a day, Artificial Cognition 3, Lunar Laser Uplink 2; the timeline's,
+  as each project is). Every point a track gains
   (passive, Focus, Active, a grant, the gap) is × its Cortex gain key (`society_gain_mult`
   and its peers, `earth_tech::gain_mult`; [cortex.md](cortex.md), *Effects*) and ×
   `earth_tech_gain_mult` (Rationalist's rank-10 passive, [ideology.md](ideology.md); Second
   Wave Broken, [achievements.md](achievements.md)).
-- **Focus:** while a passive track is ticked ("checked"), each open passive track gives up
-  `focus_share` of its passive, pooled and split evenly across the checked open passive
-  tracks (a ticked Fringe takes none of it). `focus_share`
+- **Focus:** while an open track is ticked ("checked"), each open passive track gives up
+  `focus_share` of its passive, pooled and split evenly across the checked open tracks, Fringe
+  among them (444). `focus_share`
   (**Earth Tech control**, Matt 246) has two sources, at most 1 together: the **Earth Tech
   record's base**, `record_focus_max × E / (E + record_focus_half)` × its timeline's wave
   bonus, `E` the Earth Tech made in the record's ended timeline
@@ -39,8 +43,8 @@ day's last step (`timeline::tick`, before the calendar moves):
   rank gives nothing). Nothing checked: Focus redirects nothing and passive stays even.
 - **Project grants** (248): each completed project's `earth_tech_per_day` reward adds its
   amount (times completions) to its track while the track is open: the Fringe Institute's,
-  Fringe's branch project, about the other tracks' passive rate. Earth's own research, like
-  passive: not counted as made, and it runs in the retirement gap too.
+  Fringe's branch project, 10 a day, `passive_per_day`'s rate. Like passive it is not counted
+  as made and runs in the retirement gap, but Focus redirects none of it.
 - **Active:** the run's `earth_tech_points` stock (the funnel's and the Proving Grounds')
   times the **Active multiplier**, `1 + rationalist_active_per_rank × positive
   Rationalist rank` plus the Cortex's `active_per_rank_add` × the positive ranks summed over
@@ -53,15 +57,13 @@ points never fall. What Active sent (after the multiplier; not passive or Focus)
 timeline's Earth Tech made (`Timeline.earth_tech_made`, the `earth_tech_points` condition and
 the draft repel's measure, [timeline.md](timeline.md)).
 
-**Pacing** (Matt, 248, replacing 246's; [../rulings/earth-tech.md](../rulings/earth-tech.md)).
+**Pacing** (Matt, 444; [../rulings/earth-tech.md](../rulings/earth-tech.md)).
 1 Earth Tech is 1 science. On its own Earth gets through about a third of each passive track by
-the arrival; a skilled player's Proving Grounds and labs in a good timeline 2 add about half of
-one track. Passive alone gives each open passive track `passive_per_day × days` by a day, the
+the arrival, and Focus is the main lever on the tracks: what the player sends is mostly an
+investment in the Earth Tech record, which raises Focus in later timelines. Passive alone gives each open passive track `passive_per_day × days` by a day, the
 gap's days included (× its gain key, 1 with no talent), so by the arrival `passive_per_day × days_per_year × Y`, `Y` the
 timeline's years (timeline 1's from the reveal, a later one's from 2100): about 29% of a track
-in timeline 1 and 36% in a later one. Every track ends at its capstone (100,000, Fringe's too;
-Matt, 258: 255's 50,000 doubled with every threshold and `passive_per_day`, the Proving
-Grounds halved to 2 a day), keeping the funnel and the quests' Earth Tech made; points a
+in timeline 1 and 36% in a later one. Every track ends at its capstone (1,000,000, Fringe's too); points a
 track gets past its capstone stay on it and reach nothing.
 Shipyard output no longer reads the tracks ([production.md](production.md)). The second ship row of each track (Ranger, Dreadnought, Ark) lies
 in row 9, past half the track.
@@ -135,12 +137,17 @@ capstones and Fringe's first branch) are their own page, [earth_tech_rows.md](ea
 
 **What carries.** A retirement keeps the timeline's Earth Tech: the run's stock goes to Earth
 first (`timeline::on_retire`), before the gap moves the calendar. **The gap grows the
-tracks** (232, parked P1): each of its days, before the calendar moves, every open passive
-track gains `passive_per_day`, project grants land, and rows its points reach are reached as usual; nothing is sent and
-nothing focused (no funnel, no Proving Grounds, no Focus: no run plays). A fall wipes it: points, reached rows and picks go with the timeline. The
+tracks** (232, 444; `earth_tech::gap_day`): each of its days, before the calendar moves, is a
+normal day of passive, Focus and project grants, by the player's ticks and the Focus share held
+at the retirement, and rows its points reach are reached as usual; nothing is sent (no funnel,
+no Proving Grounds: no run plays). A fall wipes it: points, reached rows and picks go with the timeline. The
 funnel setting, the ticks and what was seen are the mind's and stay. No row is kept through a
 fall: a permanent unlock is a global project instead, its timeline buff granted on every
 build (Artificial Cognition, [projects-rows.md](projects-rows.md); the rule: [rulings/earth-tech.md](../rulings/earth-tech.md)).
+
+**An older save** put on this config (`GameState::rebase`) has its track points and its
+Timeline chart's samples scaled by the new `track_total` over its own (444: ×10), so no track
+loses a level.
 
 ## Actions
 
@@ -155,12 +162,12 @@ build (Artificial Cognition, [projects-rows.md](projects-rows.md); the rule: [ru
 <!-- params:earth_tech -->
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
-| `passive_per_day` | 1 | 0 to 1000000 | Earth Tech each open track gains a day on its own. |
+| `passive_per_day` | 10 | 0 to 1000000 | Earth Tech each open track with passive growth gains a day on its own. |
 | `funnel_step` | 10 | 1 to 100 | The funnel's step, in percent: its setting is a multiple of this, 0 to 100. |
-| `focus_per_rank` | 0.0025 | 0 to 1 | Focus: the share of passive redirected to the checked tracks per positive ideology rank, summed over the axes, on top of the Earth Tech record's base. |
+| `focus_per_rank` | 0.0025 | 0 to 1 | Focus: the share of passive redirected to the ticked tracks per positive ideology rank, summed over the axes, on top of the Earth Tech record's base. |
 | `rationalist_active_per_rank` | 0.025 | 0 to 10 | Active (what the player sends) is multiplied by 1 plus this per positive Rationalist rank. |
 | `rows` | 12 | 1 to 100 | The rows every track shares: an upgrade names its row, 1 to this. |
-| `track_total` | 100000 | 1 to 100000000 | The last row's threshold, a track's end. |
+| `track_total` | 1000000 | 1 to 100000000 | The last row's threshold, a track's end. |
 | `row_exponent` | 1 | 0.1 to 10 | Row k's threshold is `track_total` × (k / rows) to this power. |
 <!-- /params -->
 

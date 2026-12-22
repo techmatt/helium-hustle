@@ -30,8 +30,8 @@ calendar (the UI dates it 2100 to 2120): its end's gap moves none, as no timelin
 a timeline's end. Every later timeline runs its calendar whether or not the Telescope has
 been rebuilt. **Each later retirement moves the calendar by the retirement gap**,
 `career.gap_days` (eight years, Matt, 358, less the Cortex's cut; [career.md](career.md)), the one gap of every act, and
-sends the run's Earth Tech first. The gap is played day by day for Earth Tech's passive growth
-(232, [earth_tech.md](earth_tech.md)) and the swarm's scouts ([scouts.md](scouts.md)). A gap
+sends the run's Earth Tech first. The gap is played day by day for Earth's own research,
+Focus included (232, 444, [earth_tech.md](earth_tech.md)) and the swarm's scouts ([scouts.md](scouts.md)). A gap
 never crosses the arrival: it stops on the arrival's eve, so the swarm still comes on its fixed
 date, the next day. From the arrival there is no retirement, and a forced one moves no
 calendar ([arrival.md](arrival.md)). The `calendar_year` condition reads the year

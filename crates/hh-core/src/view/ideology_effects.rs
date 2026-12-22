@@ -153,7 +153,7 @@ pub(super) fn effects(r: &Rules, g: &GameState) -> Vec<IdeologyEffect> {
             v.push(IdeologyEffect { factor: talents, ..row(Some(a), "concern", None, x * talents, rank, per) });
         }
     }
-    // Focus moves passive only to ticked tracks (earth_tech.rs: none ticked, nothing moves).
+    // Focus moves Earth's own research only to ticked tracks (earth_tech.rs: none ticked, nothing moves).
     if earth_tech::active(g) && !earth_tech::checked(r, g).is_empty() {
         let ranks: i64 = AXES.iter().map(|a| ideology::rank(r, g, a).max(0)).sum();
         if ranks > 0 {

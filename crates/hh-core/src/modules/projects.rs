@@ -124,6 +124,19 @@ pub fn live_rewards_of(g: &GameState) -> impl Iterator<Item = (&'static Project,
     completed_in_order(g).into_iter().flat_map(|(p, _)| p.rewards.iter().map(move |r| (p, r)))
 }
 
+/// What completed projects add to Earth's own research a day (444, `earth_research_per_day`),
+/// each with its amount times its completions, in content order.
+pub fn earth_research(g: &GameState) -> Vec<(&'static Project, Fx)> {
+    completed_in_order(g)
+        .into_iter()
+        .flat_map(|(p, n)| p.rewards.iter().map(move |r| (p, r, n)))
+        .filter_map(|(p, r, n)| match r {
+            ProjectReward::EarthResearchPerDay { amount } => Some((p, amount.mul_int(i64::from(n)))),
+            _ => None,
+        })
+        .collect()
+}
+
 /// Like [`live_rewards`], with each reward's project's completion count.
 pub fn live_rewards_counted(g: &GameState) -> impl Iterator<Item = (&'static ProjectReward, u32)> + '_ {
     completed_in_order(g).into_iter().flat_map(|(p, n)| p.rewards.iter().map(move |r| (r, n)))

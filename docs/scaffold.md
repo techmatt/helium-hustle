@@ -43,7 +43,8 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
   (`career::gap`, at the gap's own slower decay), and `G` is added to the timeline day
   (`timeline::on_retire`). So **the gap of Act 1's end is only a decay interval (no timeline
   exists yet), and every later gap spends calendar time**. No boredom or run day passes in
-  it; Earth Tech's tracks gain `G` days of passive growth (no Focus). Passive alone gives a
+  it; Earth Tech's tracks gain `G` days of Earth's own research, split by the ticks and Focus
+  share held at the retirement (444). Passive alone gives a
   track `passive_per_day · days_per_year · Y` by the arrival, `Y` the timeline's years, of its
   `track_total` (earth_tech.md). From the arrival `G = 0` and only a forced retirement
   happens. **Draft.**

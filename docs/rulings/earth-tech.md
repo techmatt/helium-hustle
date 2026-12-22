@@ -6,6 +6,23 @@ Split from [act2.md](act2.md) in 248, that page near the size margin. The rules 
 What goes in the rows (271's grid, the row grid, capstones, Fringe's first branch,
 Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
 
+- **Earth's research ×10, Focus the main lever (Matt, Dec 21; 444).** Three Proving Grounds made
+  as much as all of Earth, so Focus was worth almost nothing. Now **Focus is the main lever on
+  the tracks**, and what the player sends is mostly an investment in the Earth Tech record,
+  which raises Focus in later timelines. **Scale:** ×10 on what is measured in track points
+  (passive, a track's length, the Fringe Institute); 1 science stays 1 Earth Tech, and the
+  Proving Grounds, the funnel, the record's half-point and every amount of Earth Tech made or
+  sent are unmoved. **Focus reaches Fringe**, an equal share as any ticked track; Fringe still
+  adds nothing to the pool. **Focus lasts through the retirement gap**, at the ticks and share
+  held at the retirement; what the player sends stops. **Projects raise Earth's rate:** Deep
+  Space Telescope +4 a day, Artificial Cognition +3, Lunar Laser Uplink +2, in all, split over
+  the tracks with passive growth and part of passive (Focus and the gain multipliers apply, the
+  gaps too, not counted as made), for as long as the project lasts. The Retirement panel says
+  what Earth's scientists do in the gap; the left list's Earth Tech line shows only its rate.
+  The waves may play worse for now; Matt sees to that himself. *(defaults, 444)* The "every Fund
+  adds Society Earth Tech" talent moved too (0.05 to 0.5); an older save's track points and
+  Timeline chart samples scale once on load; Broad Front and Twin Capstones keep their goals,
+  though sending now fills a tenth as much of a track.
 - **Earth Tech systems (Matt, Dec 5; 270).** **Aerospace:** the Space track is Aerospace
   everywhere players see it (its Axiom "Aerospace Axiom", hover cards, docs); the Space panel
   (the battle view) keeps its name. **Ship rows** are named "<Ship>-class" ("Tender-class:
@@ -27,7 +44,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
   ("Earth's yards build Tenders (repair and flak).").
 - **Tracks and Fringe (Matt, Dec 4; 248; design doc, Earth Tech row).** Four tracks: Industry,
   Space (Aerospace since 270), Society, Fringe (a fifth, the Chorus, is Act 3+, not built). **Fringe** is tech
-  humanity can do but that is sketchy: no passive growth and no Focus; only what HELIOS sends
+  humanity can do but that is sketchy: no passive growth; only Focus (444), what HELIOS sends
   (funnel, Proving Grounds) and its own branch project grow it. Dr. Quinn opens it: in timeline
   1 when her forum scene (Scene 1) fires, which says she connects HELIOS with her research
   group working on fringe science (placeholder text); in every later timeline it is open from
@@ -36,25 +53,23 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
 - **Pacing (Matt, Dec 4; 248, replacing 246's).** 1 Earth Tech = 1 science (the funnel stays
   1:1). Tracks are sized far above HELIOS's science income. On its own Earth reaches about a
   third of each track by the arrival (passive and the thresholds move together; Fringe
-  excluded, having no passive). A skilled player's Proving Grounds and labs, in a good
-  timeline 2, add only about half of one track; filling a track in Act 2 needs many talent
-  points and other boosts. Rough heuristics, not exact targets. Kept bar: ship unlocks spread
+  excluded, having no passive). What the player sends is mostly for the Earth Tech record (444,
+  replacing "about half of one track in a good timeline 2"); filling a track in Act 2 needs many
+  talent points and other boosts. Rough heuristics, not exact targets. Kept bar: ship unlocks spread
   along the tracks, each track's second ship row past its first half (passive reaching
   Introspection went with the row, 258). *(default, 248)* The
   measure is `hh-sim timelines --earth-tech 20,2` (skilled, a 20% funnel and two Proving
-  Grounds, the Charter bought first; the player's own funnel and ticks off, 272) in timeline 2; 248's read fell short (8-22% of a track),
-  258's track scale (below) lands it near half.
-- **Track scale (Matt, Dec 5; 255, then 258).** Tracks end at **100,000** (258; 255 had
-  50,000, from 84,000). Every in-track relation scales with them: row thresholds (ship yards,
+  Grounds, the Charter bought first; the player's own funnel and ticks off, 272) in timeline 2.
+- **Track scale (Matt, Dec 5; 255, 258; ×10 in 444).** Tracks end at **1,000,000** (444; 258
+  had 100,000). Every in-track relation scales with them: row thresholds (ship yards,
   ship tech, Electrochemistry, capstones, each ×2 in 258; since 268 the row grid's, from the
-  track's end), passive (1 a day a track, Matt, Dec 15; 373; so Earth alone
+  track's end), passive (10 a day a track; so Earth alone
   still reaches about a third of each track by the arrival) and Fringe's daily project at
   about passive's rate. **The Proving Grounds make 1 a day** (Matt, Dec 8; 299: too strong
   in 296's read; 258 had 2, was 4). Unmoved: the funnel (1:1), the record's control
   half-point and quests 3.1, 3.2 and 4.1. Shipyard output no longer comes from track points
   ([shipyards.md](shipyards.md), *Shipyard output*), so the fleet moves only through the growth
-  rows' timing. Why 258 moved it: 255's read had a 20% funnel and 2 Proving Grounds ticking
-  two tracks past both ends by timeline 2's arrival, against about half of one track.
+  rows' timing.
 - **Earth Tech control (Matt, 2026-12-04; 246; Long arc tab, Planning timelines).** Each
   timeline is a plan to push one record. Focus's share has two sources: a timeline record
   (the best Earth Tech made in a timeline sets a base, a closed form, growing timeline to
@@ -73,7 +88,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
   replaces "branch points bank until picked" as built):** later rows are reached at their
   thresholds as usual; only the unpicked row gives nothing until picked. *(237 built Focus and the multiplier.)* The once-done
   node with a replacement in later timelines is superseded by the next ruling (264).
-  *(default, 237)* Focus stays out of the retirement gap, as the funnel does. **Boredom:** no
+  Focus runs in the retirement gap (444). **Boredom:** no
   dedicated sink; the existing tools (Dream and the like) grow stronger with upgrades (no
   such upgrade yet). **Moved out of Act 2:** compression (to Act 3, as mothership tech) and
   the control program (to Act 3 or later).
@@ -115,6 +130,6 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
   3 is designed (Matt, 2026-12-07; 293: the Meta panel and its reset plan deleted, the
   startup program replacing them; Vault and Dyson drafts stay); zero-cost Fund is gone with the Consensus Engine.
 - **Earth Tech in the retirement gap (Matt, 2026-12-03; 232, parked P1, replacing 224's
-  default).** At each retirement every passive track (not Fringe) gets its passive growth for the gap's days
-  (passive only: no funnel, no Proving Grounds); thresholds crossed reach upgrades as
+  default).** At each retirement the tracks get Earth's own research for the gap's days, split by the
+  player's ticks and Focus share as on a normal day (444; no funnel, no Proving Grounds); thresholds crossed reach upgrades as
   usual.

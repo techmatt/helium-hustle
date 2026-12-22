@@ -729,7 +729,7 @@ fn start(config: &hh_core::Config, seed: u64, want: u32, frozen: &Frozen) -> Res
     let json = crate::files::read(&f).map_err(|e| format!("--from {e}"))?;
     let mut state = hh_core::GameState::from_json(&json).map_err(|e| format!("--from {f}: {e}"))?;
     if frozen.config_given {
-        state.config = std::sync::Arc::new(config.clone());
+        state.rebase(config.clone());
     }
     let ended = state.saga.ended;
     Ok((Session::resume(state).map_err(|e| format!("--from {f}: {e}"))?, ended + want))

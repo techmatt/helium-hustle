@@ -209,11 +209,6 @@ function ActiveMult({ et }: { et: ETView }) {
   );
 }
 
-/** Why Focus goes nowhere: nothing ticked, or only tracks that take no Focus (Fringe, 248). */
-function noFocus(et: ETView): string {
-  return et.tracks.some((t) => t.ticked) ? 'None of the tracks you tick takes Focus.' : 'You tick no track, so it goes nowhere.';
-}
-
 /** The top (368): Earth's own research and the group you direct (Focus, the funnel, Other
  * income, where it goes); the day's total is the header's chip (415). */
 function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrackView[] }) {
@@ -221,7 +216,8 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
   const pg = v.buildings.find((b) => b.id === 'proving_grounds');
   const share = n(et.focus_share);
   const tot = dayTotals(tracks);
-  const own = andList(tracks.filter((t) => !t.locked && t.passive).map((t) => t.name));
+  // 444: Fringe too while Focus sends it a share.
+  const own = andList(tracks.filter((t) => !t.locked && (t.passive || n(t.from_focus) > 0)).map((t) => t.name));
   const fromRanks = et.ranks.reduce((a, r) => a + n(r.share), 0);
   const positive = et.ranks.filter((r) => r.rank > 0);
   const projects = tracks.filter((t) => !t.locked && n(t.from_project) > 0);
@@ -236,6 +232,15 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
           Earth's scientists make {rate(tot.own)}
           {own && `, distributing their research between ${own}`}.
         </p>
+        {et.own_sources.some((x) => x.project !== null) && (
+          <ul class="et-sources muted small" data-testid="et-own-sources">
+            {et.own_sources.map((x) => (
+              <li key={x.project ?? 'own'} data-source={x.project ?? 'own'}>
+                {x.name}: +{rate(n(x.per_day))}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       <div class="et-group et-directed" data-group="directed">
         <h3 class="xv-kicker">
@@ -252,7 +257,7 @@ function Header({ v, et, tracks }: { v: View; et: ETView; tracks: EarthTechTrack
                 {rate(n(et.focus))}
               </span>
             </span>
-            <span class="small">{et.checked.length ? 'of Earth’s own research goes to the tracks you tick.' : noFocus(et)}</span>
+            <span class="small">{et.checked.length ? 'of Earth’s own research goes to the tracks you tick.' : 'You tick no track, so it goes nowhere.'}</span>
             <ul class="et-sources muted small" data-testid="et-focus-sources">
               <li {...tip(et.focus_record.timeline > 0 ? `${num(n(et.focus_record.value))} made: ${recordSource(et.focus_record)}` : 'No record yet.')}>
                 Your Earth Tech record: {pct(n(et.focus_base))}
@@ -358,7 +363,7 @@ function TrackRow({ t, slots, cal, reveal }: { t: EarthTechTrackView; slots: num
           )}
           {!t.passive && !t.locked && (
             <span class="muted small et-no-passive" data-testid={`et-no-passive-${t.id}`}>
-              Grows only from the Earth Tech you direct.
+              Grows only from Focus and the Earth Tech you direct.
             </span>
           )}
         </div>

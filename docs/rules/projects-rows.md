@@ -11,7 +11,8 @@ Draft rows (049): Conditional Logic (1,000 credits and 500 science;
 its reward the `logic_if` flag that opens `if`, [programs.md](programs.md)) and the
 Deep Space Telescope, Act 1's capstone (offered once quest 1.7 is active; its first
 completion completes 1.7 and ends Act 1's one run, [career.md](career.md); rebuilt each
-timeline, at the same cost: while it counts as completed, `science_output_mult` ×1.1 and its
+timeline, at the same cost: while it counts as completed, `science_output_mult` ×1.1, 4 more
+Earth Tech a day of Earth's own research (444) and its
 `telescope_alert` flag, which raises Earth's alert level `telescope_concern_per_day` a day
 (325, Matt; [scouts.md](scouts.md), *The alert level*: standing from a timeline's first day it
 fills about 60% of the bar by the first scout (326), so an early rebuild means more warships).
@@ -22,7 +23,8 @@ titanium, 1,000 science and 500 circuits (Matt, Dec 10; 324); no minimum ([rulin
 In a rebuild its progress carries across a timeline's runs. **Artificial Cognition** (258, Act 2's economic goal, offered while Earth Tech's Society R1
 is held, R1 since 289, R2 from 271: 25,000 credits, 1,000 titanium, 1,000 circuits, 2,000 science, about 2.5 Telescopes):
 its first completion completes 2.2, whose `introspect` flag opens the Cortex for good
-([cortex.md](cortex.md)); rebuilt each timeline for `insight_yield_mult` ×1.25. Blueprint Archive (Matt, Dec 20; 417: 3,000 credits and 1,000 science):
+([cortex.md](cortex.md)); rebuilt each timeline for `insight_yield_mult` ×1.25 and 3 more Earth Tech a day of Earth's
+own research (444; the Lunar Laser Uplink adds 2). Blueprint Archive (Matt, Dec 20; 417: 3,000 credits and 1,000 science):
 its `starting_research`
 reward has Basic and Advanced Blueprints and Propellant Synthesis (417) bought from the start of every run of the timeline,
 and its `research_discount` (0.8, category Blueprints) makes every Blueprints item bought in

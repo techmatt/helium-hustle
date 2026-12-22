@@ -386,7 +386,7 @@ fn passive_alone_reaches_about_a_third_of_each_track_by_the_arrival() {
                 days
             );
             // About a third: timeline 1 (from the reveal, 2120) a little under, a later one
-            // (from 2100) a little over (373: passive 1 a day puts it near 0.37).
+            // (from 2100) a little over (444: passive 10 a day puts it near 0.37).
             assert!(share >= f("0.25") && share <= f("0.38"), "{track}: {share} of the track by passive alone");
             if later {
                 let need = end / pts(&g, track);
@@ -411,10 +411,10 @@ fn passive_alone_reaches_about_a_third_of_each_track_by_the_arrival() {
 }
 
 /// Fringe (248): in timeline 1 it opens when Dr. Quinn's forum scene comes (the scene's year);
-/// before then it gains nothing and can't be ticked. It has no passive growth and takes no
-/// Focus: only what the player sends grows it.
+/// before then it gains nothing and can't be ticked. It has no passive growth of its own:
+/// ticked alone it takes the whole redirected pool (444), and what the player sends.
 #[test]
-fn fringe_opens_with_dr_quinns_scene_and_grows_only_from_what_is_sent() {
+fn fringe_opens_with_dr_quinns_scene_and_grows_from_focus_and_what_is_sent() {
     let r = rules();
     let mut g = act2(&r);
     let tick = Action::SetEarthTechTrack { track: "fringe".into(), on: true };
@@ -426,20 +426,185 @@ fn fringe_opens_with_dr_quinns_scene_and_grows_only_from_what_is_sent() {
     assert!(r.apply(&mut g, &tick).is_err(), "the day before the scene's year");
     r.advance(&mut g, 1);
     assert_eq!(timeline::year(&r, &g), Some(year));
-    // Open: ticked, it takes no passive and no Focus, even with Focus running.
+    // Open and ticked, with no Focus held: nothing of its own.
     r.apply(&mut g, &tick).unwrap();
-    super::set_rank(&r, &mut g, "humanist", 4);
     let f0 = pts(&g, "fringe");
     r.advance(&mut g, 1);
-    assert_eq!(pts(&g, "fringe"), f0, "nothing of its own, no Focus");
+    assert_eq!(pts(&g, "fringe"), f0, "nothing of its own");
+    // 444: alone ticked it takes all of the redirected pool, the three passive tracks' share.
+    super::set_rank(&r, &mut g, "humanist", 4);
+    let redirected = r.p.earth_tech.passive_per_day * earth_tech::focus_share(&r, &g);
+    assert!(redirected > Fx::ZERO);
     let v = r.view(&g).earth_tech.unwrap();
     let fr = v.tracks.iter().find(|t| t.id == "fringe").unwrap();
-    assert!(fr.locked.is_none() && !fr.passive && fr.from_passive == Fx::ZERO && fr.from_focus == Fx::ZERO);
+    assert!(fr.locked.is_none() && !fr.passive && fr.from_passive == Fx::ZERO);
+    assert_eq!((fr.from_focus, v.focus), (redirected.mul_int(3), redirected.mul_int(3)));
+    assert_eq!(v.checked, ["fringe"]);
     assert_eq!(v.passive_tracks, 3, "three tracks grow on their own");
+    let i0 = pts(&g, "industry");
+    r.advance(&mut g, 1);
+    assert_eq!(pts(&g, "fringe") - f0, redirected.mul_int(3), "a day's redirected share");
+    assert_eq!(pts(&g, "industry") - i0, r.p.earth_tech.passive_per_day - redirected);
+    // Ticked with another, an equal share each; Fringe adds nothing to the pool.
+    let mut h = g.clone();
+    r.apply(&mut h, &Action::SetEarthTechTrack { track: "society".into(), on: true }).unwrap();
+    let share = earth_tech::focus_share(&r, &h);
+    let split = earth_tech::passive_split(&r, &h, share);
+    let of = |t: &str| split.iter().find(|x| x.0 == t).unwrap().2;
+    assert_eq!(of("fringe"), of("society"));
+    assert_eq!(of("fringe") + of("society"), (r.p.earth_tech.passive_per_day * share).mul_int(3));
+    let f0 = pts(&g, "fringe");
     // What is sent reaches it.
     set(&mut g, "earth_tech_points", "10");
     earth_tech::day(&r, &mut g);
     assert!(pts(&g, "fringe") > f0, "Active grows it");
+}
+
+/// 444: the gap's Earth research is split by the ticks and Focus's share held at the
+/// retirement, Fringe included, and the view says so for the Retirement panel; with nothing
+/// ticked it stays even.
+#[test]
+fn focus_lasts_through_a_retirements_gap() {
+    let r = rules();
+    let mut g = later(&r, 7);
+    super::set_rank(&r, &mut g, "humanist", 6);
+    let gap = |g: &GameState| {
+        let x = r.view(g).earth_tech.unwrap().gap.unwrap();
+        (x.focused, x.tracks)
+    };
+    assert_eq!(gap(&g), (false, vec!["industry", "space", "society"]), "nothing ticked");
+    let mut even = g.clone();
+    r.apply(&mut g, &Action::SetEarthTechTrack { track: "fringe".into(), on: true }).unwrap();
+    assert_eq!(gap(&g), (true, vec!["fringe"]));
+    set(&mut g, "earth_tech_points", "0");
+    let share = earth_tech::focus_share(&r, &g);
+    let passive = r.p.earth_tech.passive_per_day;
+    let days = (timeline::gap_end(&r, &g).unwrap() - g.saga.timeline.as_ref().unwrap().day) as i64;
+    assert!(share > Fx::ZERO && days > 0);
+    let (f0, i0) = (pts(&g, "fringe"), pts(&g, "industry"));
+    super::support::retire(&r, &mut g);
+    assert_eq!(pts(&g, "fringe") - f0, (passive * share).mul_int(3 * days), "the share held at the retirement");
+    assert_eq!(pts(&g, "industry") - i0, (passive - passive * share).mul_int(days));
+    // Nothing ticked: even, Fringe nothing.
+    let i0 = pts(&even, "industry");
+    super::support::retire(&r, &mut even);
+    assert_eq!(pts(&even, "industry") - i0, passive.mul_int(days));
+    assert_eq!(pts(&even, "fringe"), Fx::ZERO);
+    // A tick with no Focus held: even too. On the arrival's eve a retirement costs no days.
+    let mut none = later(&r, 7);
+    r.apply(&mut none, &Action::SetEarthTechTrack { track: "fringe".into(), on: true }).unwrap();
+    assert_eq!(earth_tech::focus_share(&r, &none), Fx::ZERO);
+    assert!(!gap(&none).0);
+    let t = none.saga.timeline.as_mut().unwrap();
+    t.day = t.arrival - 1;
+    assert!(r.view(&none).earth_tech.unwrap().gap.is_none());
+}
+
+/// 444: projects raise Earth's own research (the Telescope 4 a day, Artificial Cognition 3,
+/// the Laser Uplink 2, its total): split over the passive tracks with none lost, Focus takes
+/// its share, not counted as made, named on the view, kept through a retirement, gone with
+/// the timeline.
+#[test]
+fn projects_raise_earths_own_research() {
+    let r = rules();
+    let mut g = later(&r, 7);
+    let own = |g: &GameState| r.view(g).earth_tech.unwrap().passive;
+    let base = r.p.earth_tech.passive_per_day.mul_int(3);
+    assert_eq!(own(&g), base);
+    let all = ["industry", "space", "society", "fringe"];
+    let sum = |g: &GameState| all.iter().fold(Fx::ZERO, |a, t| a + pts(g, t));
+    let mut want = base;
+    for (id, amount) in [("deep_space_telescope", "4"), ("artificial_cognition", "3"), ("lunar_laser_uplink", "2")] {
+        crate::modules::projects::mark_completed(&mut g, id);
+        want += f(amount);
+        assert_eq!(own(&g), want, "{id}");
+    }
+    let v = r.view(&g).earth_tech.unwrap();
+    let names: Vec<_> = v.own_sources.iter().map(|x| (x.name, x.per_day)).collect();
+    assert_eq!(
+        names,
+        [
+            ("Earth's scientists", base),
+            ("Deep Space Telescope", f("4")),
+            ("Artificial Cognition", f("3")),
+            ("Lunar Laser Uplink", f("2"))
+        ]
+    );
+    // A day adds all of it (39: 13 a track), focused or not, and none counts as made.
+    super::set_rank(&r, &mut g, "humanist", 4);
+    r.apply(&mut g, &Action::SetEarthTechTrack { track: "fringe".into(), on: true }).unwrap();
+    set(&mut g, "earth_tech_points", "0");
+    let made = g.saga.timeline.as_ref().unwrap().earth_tech_made;
+    let (s0, f0) = (sum(&g), pts(&g, "fringe"));
+    earth_tech::day(&r, &mut g);
+    assert_eq!(sum(&g) - s0, want);
+    assert_eq!(pts(&g, "fringe") - f0, want * earth_tech::focus_share(&r, &g), "Focus takes its share of it");
+    assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made, made);
+    // The gap runs it too, and it holds after the retirement.
+    let days = (timeline::gap_end(&r, &g).unwrap() - g.saga.timeline.as_ref().unwrap().day) as i64;
+    let s0 = sum(&g);
+    super::support::retire(&r, &mut g);
+    assert_eq!(sum(&g) - s0, want.mul_int(days));
+    assert_eq!(own(&g), want, "after the retirement");
+    super::reach_arrival(&r, &mut g);
+    assert_eq!(own(&g), base, "a new timeline starts without them");
+}
+
+/// An amount that doesn't divide by the tracks loses nothing, and a gain multiplier is in
+/// the sources, which add up to what lands.
+#[test]
+fn a_projects_research_splits_with_none_lost() {
+    let r = rules();
+    let mut g = later(&r, 7);
+    crate::modules::projects::mark_completed(&mut g, "deep_space_telescope");
+    g.saga.waves_beaten.insert(2);
+    let gain = earth_tech::gain_mult(&r, &g, "space");
+    assert!(gain > Fx::ONE, "Second Wave Broken");
+    let split = earth_tech::passive_split(&r, &g, Fx::ZERO);
+    let total = split.iter().fold(Fx::ZERO, |a, x| a + x.1);
+    assert_eq!(total, r.p.earth_tech.passive_per_day.mul_int(3) + f("4"));
+    let v = r.view(&g).earth_tech.unwrap();
+    let lands = v.tracks.iter().fold(Fx::ZERO, |a, t| a + t.from_passive + t.from_focus);
+    assert_eq!(v.own_sources.iter().fold(Fx::ZERO, |a, x| a + x.per_day), lands);
+    let (scope, want) = (v.own_sources[1].per_day, f("4") * gain);
+    assert!(scope > want - f("0.001") && scope <= want, "the Telescope's 4 with the gain: {scope}");
+}
+
+/// 444: a save from before the tracks were ten times as long, put on this build's config,
+/// has its track points (and the Timeline chart's samples of them) ×10 once: every Tech
+/// level stands, what was made is untouched, and a second load changes nothing.
+#[test]
+fn an_older_saves_track_points_scale_once() {
+    let now = super::baseline();
+    let old = super::baseline_with(&[
+        ("earth_tech", "track_total", serde_json::json!("100000")),
+        ("earth_tech", "passive_per_day", serde_json::json!("1")),
+    ]);
+    let was = Rules::new(&old).unwrap();
+    let mut g = later(&was, 7);
+    let at = |id: &str| earth_tech::threshold(&was, crate::content::content().earth_tech(id).unwrap().row);
+    g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("space".into(), at("momentum_tether_tech"));
+    was.advance(&mut g, 400);
+    let levels = |r: &Rules, g: &GameState| {
+        ["industry", "space", "society", "fringe"].map(|t| (earth_tech::tech_level(r, g, t), pts(g, t)))
+    };
+    let before = levels(&was, &g);
+    assert!(before[1].0 > 0);
+    let sample = |g: &GameState| g.saga.timeline.as_ref().unwrap().chronicle.samples.last().unwrap().earth_tech;
+    let (s0, made) = (sample(&g), g.saga.timeline.as_ref().unwrap().earth_tech_made);
+    assert!(s0 > Fx::ZERO);
+    let r = rules();
+    let mut h = GameState::from_json(&g.to_json()).unwrap();
+    h.rebase(now.clone());
+    r.check_state(&h).unwrap();
+    for (a, b) in before.iter().zip(levels(&r, &h)) {
+        assert_eq!((a.0, a.1.mul_int(10)), b);
+    }
+    assert_eq!(sample(&h), s0.mul_int(10));
+    assert_eq!(h.saga.timeline.as_ref().unwrap().earth_tech_made, made);
+    let mut again = GameState::from_json(&h.to_json()).unwrap();
+    again.rebase(now);
+    assert_eq!(again, h, "once");
 }
 
 /// In every timeline after the first, Fringe is open from day 0 (248).
@@ -489,7 +654,7 @@ fn fringes_branch_project_grows_fringe_every_day() {
     assert_eq!(pts(&g, "fringe") - f0, per, "its grant a day");
     assert_eq!(g.saga.timeline.as_ref().unwrap().earth_tech_made, made, "not counted as made");
     let f1 = pts(&g, "fringe");
-    earth_tech::gap_day(&r, &mut g);
+    earth_tech::gap_day(&r, &mut g, Fx::ZERO);
     assert_eq!(pts(&g, "fringe") - f1, per, "and in a retirement's gap");
 }
 
@@ -654,7 +819,7 @@ fn every_track_shares_the_rows_and_their_thresholds() {
     let r = rules();
     let ths = earth_tech::thresholds(&r);
     assert_eq!(ths.len(), 12);
-    let total = f("100000");
+    let total = f("1000000");
     assert_eq!(*ths.last().unwrap(), total, "the last row ends the track");
     for (i, &t) in ths.iter().enumerate() {
         let k = i as i64 + 1;

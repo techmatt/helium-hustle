@@ -1256,12 +1256,12 @@ export interface EarthTechTrackView {
   locked: string | null;
   /** A scene opens it and it isn't open yet (Fringe before Dr. Quinn's scene): the view hides it whole (289, P7). */
   hidden: boolean;
-  /** It grows on its own and takes Focus (248: Fringe doesn't). */
+  /** It grows on its own (248: Fringe doesn't; ticked, it takes Focus as any track: 444). */
   passive: boolean;
   points: Fx;
   ticked: boolean;
   /** Its gain a day at the next day's projected rates (the sum of the four parts after it):
-   * passive (less Focus's share while Focus runs), its share of Focus when checked, and its
+   * passive (what projects add to Earth's own research included, less Focus's share while Focus runs), its share of Focus when checked, and its
    * share of the funnel's and Proving Grounds' (times the Rationalist multiplier) when it is a target. */
   rate: Fx;
   from_passive: Fx;
@@ -1285,12 +1285,15 @@ export interface EarthTechView {
   /** The funnel's percent of science income, and the step it moves in. */
   funnel: number;
   funnel_step: number;
-  /** What each open track with passive growth gains a day on its own. */
+  /** What each open track with passive growth gains a day on its own, projects aside. */
   passive_per_day: Fx;
   /** How many open tracks grow on their own (248: Fringe never does). */
   passive_tracks: number;
   /** The next day's, projected (234; the day just played's when it ends the run), by source. */
   passive: Fx;
+  /** Earth's own research a day by source, after the tracks' gain multipliers (444): the
+   * scientists' own first (`project` null), then each project's. */
+  own_sources: { project: string | null; name: string; per_day: Fx }[];
   from_funnel: Fx;
   from_proving_grounds: Fx;
   /** Focus (237; Earth Tech control, 246): its share of passive (the record's base, `focus_record`
@@ -1304,6 +1307,9 @@ export interface EarthTechView {
   /** Each axis's rank and its part of Focus's share (0 at rank 0 or below). */
   ranks: { axis: string; rank: number; share: Fx }[];
   checked: string[];
+  /** Earth's own research through a retirement's gap now (444): `focused` on the ticked open
+   * `tracks`, or even over those with passive growth; null when a retirement costs no days. */
+  gap: { focused: boolean; tracks: string[] } | null;
   /** Active: the funnel's and Proving Grounds' times the Rationalist multiplier
    * (1 + active_per_rank per positive Rationalist rank). */
   active_per_rank: Fx;

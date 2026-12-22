@@ -222,6 +222,9 @@ pub fn reward_text(p: &Project) -> Vec<String> {
                 two_places(*amount),
                 crate::content::content().earth_tech_track(track).map_or(track.as_str(), |t| t.name.as_str())
             ),
+            ProjectReward::EarthResearchPerDay { amount } => {
+                format!("Earth's scientists make {} more Earth Tech a day", two_places(*amount))
+            }
             ProjectReward::Ship { ship } => format!(
                 "One {} joins Earth's fleet",
                 crate::battle::shipped().cfg.ship(ship).map_or(ship.as_str(), |s| s.name.as_str())

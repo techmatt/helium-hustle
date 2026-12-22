@@ -19,13 +19,18 @@ pub struct EarthTechView {
     /// The funnel's percent of science income, and the step it moves in.
     pub funnel: u32,
     pub funnel_step: u32,
-    /// What each open track with passive growth gains a day on its own.
+    /// What each open track with passive growth gains a day on its own, projects aside.
     pub passive_per_day: Fx,
     /// How many open tracks grow on their own (248: Fringe never does).
     pub passive_tracks: u32,
     /// The next day's, by source (projected; the day just played's when the next day
-    /// ends the run): passive (every open passive track's), the funnel's and Proving Grounds'.
+    /// ends the run): passive (every open passive track's, what projects add to it included:
+    /// 444), the funnel's and Proving Grounds'.
     pub passive: Fx,
+    /// Earth's own research a day by source, as it lands on the tracks (after their gain
+    /// multipliers): the scientists' own first, then each project's (444). They add up to the
+    /// tracks' `from_passive` and `from_focus`.
+    pub own_sources: Vec<OwnSource>,
     pub from_funnel: Fx,
     pub from_proving_grounds: Fx,
     /// Focus (237; Earth Tech control, 246): its share of passive (the Earth Tech record's
@@ -38,9 +43,11 @@ pub struct EarthTechView {
     pub focus_share: Fx,
     pub focus: Fx,
     pub ranks: Vec<AxisRank>,
-    /// The checked open tracks with passive growth (Focus's targets; none, and Focus
-    /// redirects nothing).
+    /// The checked open tracks (Focus's targets; none, and Focus redirects nothing).
     pub checked: Vec<Text>,
+    /// What Earth's scientists would do through a retirement's gap now (444; the Retirement
+    /// panel's line); none when a retirement would cost no days.
+    pub gap: Option<GapResearch>,
     /// Active (the funnel's and Proving Grounds', as produced) times the Rationalist
     /// multiplier (`1 + active_per_rank × positive Rationalist rank`): what goes to Earth.
     pub active_per_rank: Fx,
@@ -57,6 +64,22 @@ pub struct EarthTechView {
     /// shared scale. A track's upgrade sits in its `row`; a row it leaves empty is an empty slot.
     pub thresholds: Vec<Fx>,
     pub tracks: Vec<TrackView>,
+}
+
+/// One source of Earth's own research (444): `project` none for the scientists' own.
+#[derive(Debug, Clone, Serialize)]
+pub struct OwnSource {
+    pub project: Option<Text>,
+    pub name: Text,
+    pub per_day: Fx,
+}
+
+/// Earth's own research through a retirement's gap (444): `focused` with a track checked and
+/// some Focus held, `tracks` then the checked ones, else those with passive growth.
+#[derive(Debug, Clone, Serialize)]
+pub struct GapResearch {
+    pub focused: bool,
+    pub tracks: Vec<Text>,
 }
 
 /// One ideology axis's rank, as Focus reads it (a negative rank gives nothing).
@@ -79,14 +102,15 @@ pub struct TrackView {
     /// A scene opens it and it isn't open yet (Fringe before Dr. Quinn's scene, 248): the view
     /// hides it whole, nothing hinting at it (Matt, Dec 7; 289, parked P7).
     pub hidden: bool,
-    /// It grows on its own and takes Focus (248: Fringe doesn't).
+    /// It grows on its own (248: Fringe doesn't; ticked, it takes Focus as any track: 444).
     pub passive: bool,
     pub points: Fx,
     /// (431) Its Tech level (`earth_tech::tech_level`): the nodes reached this timeline by
     /// position, an empty slot counted, 0 before the first.
     pub level: u32,
     pub ticked: bool,
-    /// Its gain a day at the next day's rates (as `EarthTechView`'s): passive (less Focus's
+    /// Its gain a day at the next day's rates (as `EarthTechView`'s): passive (what projects add
+    /// to Earth's own research included, less Focus's
     /// share when Focus runs), its share of Focus when checked, and its share of the funnel's
     /// and Proving Grounds' (times the Rationalist multiplier) when it is a target; and those parts.
     pub rate: Fx,
@@ -152,6 +176,34 @@ pub struct TechPartView {
     pub effects: Shown<Vec<EffectGroup>>,
 }
 
+/// Earth's own research by source, `base` its day before the gain multipliers: what the
+/// tracks gain of it, split as the sources stand in `base` (each is spread over the tracks
+/// alike), the scientists' own taking the remainder.
+fn own_sources(g: &GameState, tracks: &[TrackView], base: Fx) -> Vec<OwnSource> {
+    let total = tracks.iter().fold(Fx::ZERO, |a, t| a.saturating_add(t.from_passive).saturating_add(t.from_focus));
+    if base <= Fx::ZERO {
+        return Vec::new();
+    }
+    let mut v = vec![OwnSource { project: None, name: "Earth's scientists", per_day: total }];
+    for (p, amount) in crate::modules::projects::earth_research(g) {
+        let per_day = if total == base { amount } else { total * (amount / base) };
+        v[0].per_day -= per_day;
+        v.push(OwnSource { project: Some(&p.id), name: &p.name, per_day });
+    }
+    v
+}
+
+/// What Earth's scientists would do through the gap of a retirement now.
+fn gap_research(r: &Rules, g: &GameState, checked: &[Text]) -> Option<GapResearch> {
+    let day = g.saga.timeline.as_ref()?.day;
+    if crate::modules::timeline::gap_end(r, g)? <= day {
+        return None;
+    }
+    let focused = !checked.is_empty() && et::focus_share(r, g) > Fx::ZERO;
+    let tracks = if focused { checked.to_vec() } else { et::passive_tracks(r, g) };
+    Some(GapResearch { focused, tracks })
+}
+
 /// The view from Act 2's start (a timeline running); none before. `next`: the next day
 /// as it would play (the view's peek), when it is this run's: the rates are its,
 /// projected as the stock's are (234: the last played day's read 0 on a run's first day,
@@ -178,11 +230,11 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
         ((from_funnel * active_mult).mul_ratio(1, n), (from_proving_grounds * active_mult).mul_ratio(1, n));
     // Sandbox (`cheat.rs`) pauses Earth's own growth: no passive, Focus or project rows.
     let paused = g.run.sandbox;
-    let split = if paused { Vec::new() } else { et::passive_split(r, h, true) };
+    let split = if paused { Vec::new() } else { et::passive_split(r, h, et::focus_share(r, h)) };
     let checked = et::checked(r, g);
     let focus = split.iter().fold(Fx::ZERO, |a, x| a.saturating_add(x.2));
     let day_of = |id: &str| t.earth_tech.reached.get(id).copied();
-    let mut open = 0i64;
+    let base = split.iter().fold(Fx::ZERO, |a, x| a.saturating_add(x.1).saturating_add(x.2));
     let mut passive_tracks = 0u32;
     let tracks = c
         .earth_tech_tracks
@@ -190,7 +242,6 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
         .map(|tr| {
             let is_open = et::track_open(r, g, tr);
             let grows = is_open && tr.passive && !paused;
-            open += i64::from(grows);
             passive_tracks += u32::from(grows);
             // The track's rows in content order (305: found once, not filtered per track).
             let rows = et::track_rows(&tr.id);
@@ -304,7 +355,8 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
         funnel_step: r.p.earth_tech.funnel_step,
         passive_per_day,
         passive_tracks,
-        passive: passive_per_day.mul_int(open),
+        passive: base,
+        own_sources: own_sources(h, &tracks, base),
         from_funnel,
         from_proving_grounds,
         focus_record: crate::modules::timeline::records(r, h).earth_tech,
@@ -319,6 +371,7 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                 AxisRank { axis: a, rank, share: et::rank_focus_share(r, rank) }
             })
             .collect(),
+        gap: gap_research(r, g, &checked),
         checked,
         active_per_rank: r.p.earth_tech.rationalist_active_per_rank,
         active_mult,

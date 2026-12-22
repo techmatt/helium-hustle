@@ -573,6 +573,13 @@ pub fn invest(g: &mut GameState, axis: &str, v: Fx) {
     }
 }
 
+/// The calendar day a retirement now would come back on ([`on_retire`]); today's own when it
+/// would cost no days. None with no timeline.
+pub fn gap_end(r: &Rules, g: &GameState) -> Option<u64> {
+    let t = g.saga.timeline.as_ref()?;
+    Some((t.day + super::career::gap_len(r, g)).min(t.arrival.saturating_sub(1)).max(t.day))
+}
+
 /// A retirement's gap (`career.gap_days`, the one gap of every act) moves the
 /// calendar, at most to the eve of the arrival: the arrival is a fixed date,
 /// so a gap that would cross it ends the next day, at the arrival (216); from the
@@ -584,13 +591,13 @@ pub fn on_retire(r: &Rules, g: &mut GameState) {
         return;
     }
     // The run's Earth Tech reached Earth before the gap (`career::retire`).
-    // The gap moves the calendar day by day: Earth Tech's tracks grow on their own (232,
-    // P1: passive only, the run's stock went above), and the scouts and Earth's warships
-    // run on through it (225).
-    let t = g.saga.timeline.as_ref().expect("checked above");
-    let to = (t.day + super::career::gap_len(r, g)).min(t.arrival.saturating_sub(1)).max(t.day);
+    // The gap moves the calendar day by day: Earth's own research runs on (232, P1), focused
+    // as it was at the retirement (444), and the scouts and Earth's warships run on through
+    // it (225).
+    let to = gap_end(r, g).expect("checked above");
+    let focus = super::earth_tech::focus_share(r, g);
     while g.saga.timeline.as_ref().expect("checked above").day < to {
-        super::earth_tech::gap_day(r, g);
+        super::earth_tech::gap_day(r, g, focus);
         g.saga.timeline.as_mut().expect("checked above").day += 1;
         crate::chronicle::day(r, g, true);
         super::scouts::day(r, g, true);

@@ -359,6 +359,9 @@ impl Content {
                         self.earth_tech_track(track).is_some() && *amount > Fx::ZERO,
                         format!("{w}: earth_tech_per_day needs a known track and a positive amount"),
                     ),
+                    ProjectReward::EarthResearchPerDay { amount } => {
+                        need(*amount > Fx::ZERO, format!("{w}: earth_research_per_day needs a positive amount"))
+                    }
                     ProjectReward::Ship { ship } => need(
                         crate::battle::shipped().cfg.ship(ship).is_some(),
                         format!("{w}: ship {ship:?} is not a battle config ship type"),

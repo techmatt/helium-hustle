@@ -78,7 +78,7 @@ pub const CASES: &[Case] = &[
     Case::Pick { upgrade: "fringe_first", part: "fringe_dividends", why: "credits +10% at once, where the Fringe Institute is a global project the generalist never funds" },
     Case::Pick { upgrade: "industry_cooling", part: "superconductive_data_center_tech", why: "processors are the earner's seats: 3 a Data Center, where Ice Extractors +25% saves a few credits of ice a day" },
     Case::Pick { upgrade: "space_launch", part: "heavy_lift", why: "a Load fills twice the cargo, so fewer program steps load the pads; Batteries cover the Mass Driver's full pulse" },
-    Case::TrackFirst { upgrade: "fringe_first", why: "Fringe grows only from what is sent, and its first row (credits +10%) is the cheapest row in the grid" },
+    Case::TrackFirst { upgrade: "fringe_first", why: "Fringe grows only while ticked, and its first row (credits +10%) is the cheapest row in the grid" },
     Case::TrackFirst { upgrade: "artificial_cognition_tech", why: "opens Artificial Cognition, the quest's project, whose completion opens the Cortex" },
     Case::TrackFirst { upgrade: "mass_driver_tech", why: "opens the Mass Driver, an outlet for goods with no pad, propellant or Load" },
     Case::TrackFirst { upgrade: "total_mobilization", why: "Industry to its capstone, then Aerospace to AEGIS: 296's winning set focuses those two, and every timeline that completed AEGIS won (timeline 1 only since 330: from `INDUSTRY_FROM` on Industry alone is ticked)" },

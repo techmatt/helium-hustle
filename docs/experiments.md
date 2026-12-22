@@ -111,8 +111,9 @@ state as it stops (the set stops at its first win: the next timeline's day 0) to
 `DIR/<seed>.json`, and `hh-sim timelines --save F` the same for one career. `hh-sim timelines
 --from F --timelines N --player P [--ideology X] [--knobs K] [--config C]` plays N more
 timelines from that state (its `achievements` list counts what the career already held),
-under its own saved config or, with `--config`, under C (375; 367 had to patch its
-checkpoints' `config` instead). A set's state keeps its startup program, so Bootstrap would load
+under its own saved config or, with `--config`, under C (375). A state from before 444 (its
+`track_total` 100,000) needs `--config configs/baseline.json`, which scales its track points:
+this build's projects add Earth Tech at ten times its scale. A set's state keeps its startup program, so Bootstrap would load
 the set's hypervisor each run: set `career.startup` to null before a generalist plays it.
 `{seed}` in F is the seed, so `--from DIR/{seed}.json` plays each seed's own state and farms
 with the states under `experiments/results/<item>/farm/` ([farming.md](farming.md)). 366's boredom-tools read played

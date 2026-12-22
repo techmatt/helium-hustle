@@ -27,6 +27,9 @@ at 0), and `n` times each starting building; the others live once (no row repeat
   every run while live ([research.md](research.md)).
 - `earth_tech_per_day`: `amount` × completions a day to Earth Tech `track` while it is
   open, gap days too, not counted as made ([earth_tech.md](earth_tech.md); 248).
+- `earth_research_per_day` (444): `amount` × completions a day more of Earth's own research in
+  all, split evenly over the open tracks with passive growth: part of passive, so Focus
+  redirects its share and it runs in the gaps ([earth_tech.md](earth_tech.md), *Passive*).
 - `ship`: one warship of type `ship` joins the timeline's fleet at Earth at each
   completion (a repeatable row's every one, 299), not rebuilt if lost ([scouts.md](scouts.md); 248, AEGIS).
 - `boredom_modifiers`: `command_boredom` replaces the named commands' flat boredom per

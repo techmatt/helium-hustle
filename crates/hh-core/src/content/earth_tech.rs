@@ -16,8 +16,9 @@ pub struct EarthTechTrack {
     /// within the scene's `year` trigger's span it opens when the calendar reaches that
     /// year; in every later timeline it is open from day 0. The year lives on the scene.
     pub opens_with: Option<String>,
-    /// It grows on its own (`passive_per_day`) and takes Focus (248: Fringe doesn't; only
-    /// what the player sends and its branch project grow it).
+    /// It grows on its own (`passive_per_day` and its share of `earth_research_per_day`),
+    /// and gives Focus its share of that. Fringe doesn't (248): only Focus (444), what the
+    /// player sends and its branch project grow it.
     pub passive: bool,
     /// Its battle lever (270, Matt's "track passive"): each of its rows reached adds
     /// `per_node` to a factor on `key` (`earth_tech::lever_factor`).

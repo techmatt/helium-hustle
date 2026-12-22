@@ -1940,8 +1940,8 @@ impl Generalist {
 
     /// Earth Tech (272): each "Pick one" the table's part (else the first); the tracks
     /// ticked: the first of the table's rows not yet reached ([`cases::track_first`]), else
-    /// the open passive track whose next row is nearest, plus Fringe until its first row (only
-    /// what is sent grows it; 297); and the funnel: all science income to
+    /// the open passive track whose next row is nearest, plus Fringe until its first row (it
+    /// grows only while ticked; 297); and the funnel: all science income to
     /// Earth while no research waits and the objective's project asks no science, else none.
     fn earth_tech(&self, p: &mut Player, aim: &Aim) {
         let c = content();
@@ -2006,7 +2006,7 @@ impl Generalist {
         if !ship_focus && !industry_focus {
             want.extend(passive);
         }
-        // A track with no passive growth (Fringe) grows only from what is sent: ticked until
+        // A track with no passive growth (Fringe) grows only while ticked: ticked until
         // its first table row (Fringe Dividends) is reached, or when nothing else is (297:
         // ticked always, it took half of what was sent from the table's Industry and
         // Aerospace; stopping at the first row won seeds 1-6 a timeline or two sooner, where

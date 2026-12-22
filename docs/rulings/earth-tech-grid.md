@@ -40,7 +40,7 @@ Earth Tech's rows and where. The rest of Earth Tech (tracks, pacing, control, th
   Helium-3's demand at launch, past the ceiling; Creative Frenzy's science (Fringe R7) is Research Labs' (`science_output_mult`'s scope); the Fusion Plant's ignition is 200 energy (277; 271's 750,
   5× a Battery's cap, read −4% credits bought against barred, 200 +6.5%); a "Pick one" the design leaves unnamed reads "Pick one".
 - **The row grid (Matt, Dec 5; 268).** **12 shared rows:** every track has the same 12 rows,
-  lined up across tracks; row k's threshold is `total × (k/12)^exponent`, `total` 100,000
+  lined up across tracks; row k's threshold is `total × (k/12)^exponent`, `total` 1,000,000
   and `exponent` as params. *Matt, 2026-12-07 (289):* `exponent` 1, rows evenly spaced (was
   2): the squared curve crowded unlocks into Act 2's first retirements, when the player
   already has plenty to learn; the capstones stay put, and later first ship rows and a weaker

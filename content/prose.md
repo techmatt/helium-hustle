@@ -2053,9 +2053,9 @@ Fringe
 
 The swarm's intel grows 4% slower
 
-### `earth_tech_tracks:fringe.description` cc04a14b
+### `earth_tech_tracks:fringe.description` d968afa8
 
-Dr. Quinn's research group works on science humanity can do but shouldn't trust. The Fringe track grows only from the Earth Tech you direct to it and from the Fringe Institute project.
+Dr. Quinn's research group works on science humanity can do but shouldn't trust. The Fringe track grows only from Focus, the Earth Tech you direct to it and the Fringe Institute project.
 
 ## Earth Tech: upgrades
 
@@ -2702,9 +2702,9 @@ Ideology decays 30% more slowly across a retirement
 
 Sell Cloud Compute: +50% credits, 25% less boredom
 
-### `cortex_effects:rhetoric-fund.text` 861f26a3
+### `cortex_effects:rhetoric-fund.text` a19d8045
 
-Every Fund also adds 0.05 Society Earth Tech
+Every Fund also adds 0.5 Society Earth Tech
 
 ### `cortex_effects:rhetoric-promote.text` 4b2264f7
 
@@ -3110,6 +3110,14 @@ Cortex points and talents
 
 Earth Tech progress
 
+### `panels:retirement.gap_focused.text` 5b510ed7
+
+While you are gone, Earth's scientists keep working on the tracks you chose: {tracks}.
+
+### `panels:retirement.gap_even.text` 5e952979
+
+While you are gone, Earth's scientists divide their work evenly between {tracks}.
+
 ### `panels:timeline.intro.text` 0618ebb8
 
 Each retirement puts you back online {years} later, but the swarm still arrives in {year}.
@@ -3278,9 +3286,9 @@ Every launch from a pad burns propellant. You can also ship it to Earth.
 
 Your Research Labs produce science, and you spend it on research.
 
-### `panels:resource_help.earth_tech_points.text` 4aa2249a
+### `panels:resource_help.earth_tech_points.text` 72b6b230
 
-You send Earth Tech to Earth's scientists, and it moves their technology forward.
+You make Earth Tech for Earth's scientists, and it moves their technology forward. Everything you make is sent to Earth each day.
 
 ### `panels:resource_help.insight.text` afa41c66
 

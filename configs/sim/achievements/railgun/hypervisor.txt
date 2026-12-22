@@ -4,7 +4,7 @@
 # driver loads 2 cargo a day per segment and launches 100 at a time for 200 stored energy,
 # so 3,500 is 35 launches, a few years of one or two segments. What it needs is a run that
 # has the driver early and lasts years, so the calmer Dreams to keep runs long.
-# The driver opens at Aerospace row 2 (16,667 of the track's points), which passive growth
+# The driver opens at Aerospace row 2 (166,667 of the track's points), which passive growth
 # alone reaches only late in a timeline: so every run Focuses Aerospace, and until the
 # driver is built the economy sends science and builds Proving Grounds toward it.
 # Hypervisor: reloaded into Program A at every run's start; chains the earner (B), shipper

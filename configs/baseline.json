@@ -205,12 +205,12 @@
     "earth_tech": {
       "variant": "placeholder",
       "params": {
-        "passive_per_day": "1",
+        "passive_per_day": "10",
         "funnel_step": 10,
         "focus_per_rank": "0.0025",
         "rationalist_active_per_rank": "0.025",
         "rows": 12,
-        "track_total": "100000",
+        "track_total": "1000000",
         "row_exponent": "1"
       }
     },

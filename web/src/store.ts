@@ -1930,7 +1930,8 @@ export function loadSavedCheckpoint(c: SavedCheckpoint): void {
           save: {
             revision: engine.rulesRevision(),
             configHash,
-            state: f.state,
+            // 444: a stale one onto this build's config, as an older save's load does.
+            state: checkpointStale(f) ? engine.rebaseConfig(f.state, baselineConfig) : f.state,
             seed: f.seed,
             scenario: null,
             actions: f.actions,
@@ -2364,6 +2365,7 @@ export async function start(): Promise<void> {
       // Behind it, the ended run's last day, as before the reload (120).
       backdropState = ((store.summary || store.fall || store.storyPages.length > 0) && s.backdrop) || null;
       try {
+        if (backdropState && loaded.older) backdropState = engine.rebaseConfig(backdropState, baselineConfig);
         store.backdrop = backdropState ? engine.view(backdropState) : null;
         // What it lists was read before the reload, as the new run's is (`baselineRead`).
         if (store.backdrop) for (const keys of Object.values(eventItems(store.backdrop))) for (const k of keys) readItems.add(k);

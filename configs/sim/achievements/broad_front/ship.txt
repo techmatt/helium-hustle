@@ -1,10 +1,11 @@
 # Shipper and steering (Program C, one processor). What a run sends to Earth (Active) goes
 # only to the ticked track, so the tracks take turns by calendar year, each window sized to
-# what its track lacks by 2150 after passive growth (~16,800 by then on each passive track):
+# what its track lacks by 2150 after passive growth (~168,000 by then on each passive track; the
+# windows were sized before 444 made tracks ten times longer):
 # Fringe first and longest (no passive growth at all until its Institute, the first row's
 # pick), then Society (its fifth upgrade sits in row 6), then Industry and Aerospace. Past
 # 2150 the entry is closed, so the rest goes toward Twin Capstones (two tracks' last rows,
-# 100,000 each): Industry from AFTER_FROM, then Aerospace from SPACE_AGAIN_FROM. The windows suit a later timeline (from 2100; timeline 1
+# 1,000,000 each): Industry from AFTER_FROM, then Aerospace from SPACE_AGAIN_FROM. The windows suit a later timeline (from 2100; timeline 1
 # starts in 2120 and opens Fringe only in 2140).
 SOCIETY_FROM = 2122
 INDUSTRY_FROM = 2136

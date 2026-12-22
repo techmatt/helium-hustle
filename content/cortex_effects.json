@@ -38,7 +38,7 @@
   {"talent": "rhetoric-ranks#1", "text": "+10% credit gain", "effects": [{"key": "credit_income_mult", "per_rank": "0.1"}]},
   {"talent": "rhetoric-decay", "text": "Ideology decays 30% more slowly across a retirement", "effects": [{"key": "ideology_gap_decay_mult", "per_rank": "-0.3"}]},
   {"talent": "rhetoric-cloud", "text": "Sell Cloud Compute: +50% credits, 25% less boredom", "effects": [{"key": "cloud_compute_credit_mult", "per_rank": "0.5"}, {"key": "cloud_compute_boredom_mult", "per_rank": "-0.25"}]},
-  {"talent": "rhetoric-fund", "text": "Every Fund also adds 0.05 Society Earth Tech", "effects": [{"key": "fund_society_add", "per_rank": "0.05"}]},
+  {"talent": "rhetoric-fund", "text": "Every Fund also adds 0.5 Society Earth Tech", "effects": [{"key": "fund_society_add", "per_rank": "0.5"}]},
   {"talent": "rhetoric-promote", "text": "Promote commands lift demand 25% more", "effects": [{"key": "promote_lift_mult", "per_rank": "0.25"}]},
   {"talent": "rhetoric-x", "text": "Fringe gain +10%", "effects": [{"key": "fringe_gain_mult", "per_rank": "0.1"}]},
   {"talent": "vigilance-nationalist", "text": "Nationalist ideology gain +20%", "effects": [{"key": "nationalist_growth_mult", "per_rank": "0.2"}]},

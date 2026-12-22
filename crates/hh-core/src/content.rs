@@ -1011,6 +1011,13 @@ pub enum ProjectReward {
         track: String,
         amount: Fx,
     },
+    /// Earth's own research makes `amount` more Earth Tech a day while the project counts as
+    /// completed (444): Earth's total, split evenly over the open tracks with passive growth
+    /// and part of their passive (`earth_tech::passive_split`: Focus, gain multipliers, the
+    /// gap), not counted as made.
+    EarthResearchPerDay {
+        amount: Fx,
+    },
     /// One warship of type `ship` (a `configs/battle.json` row) joins the timeline's fleet
     /// at completion (248, AEGIS): once, not rebuilt if lost.
     Ship {

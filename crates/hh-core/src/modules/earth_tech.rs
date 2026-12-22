@@ -34,9 +34,9 @@ pub static DEF: ModuleDef = ModuleDef {
     variants: &[VariantDef {
         name: "placeholder",
         params: &[
-            param("passive_per_day", K::Fx, Some(("0", "1000000")), "Earth Tech each open track gains a day on its own"),
+            param("passive_per_day", K::Fx, Some(("0", "1000000")), "Earth Tech each open track with passive growth gains a day on its own"),
             param("funnel_step", K::Int, Some(("1", "100")), "the funnel's step, in percent: its setting is a multiple of this, 0 to 100"),
-            param("focus_per_rank", K::Fx, Some(("0", "1")), "Focus: the share of passive redirected to the checked tracks per positive ideology rank, summed over the axes, on top of the Earth Tech record's base"),
+            param("focus_per_rank", K::Fx, Some(("0", "1")), "Focus: the share of passive redirected to the ticked tracks per positive ideology rank, summed over the axes, on top of the Earth Tech record's base"),
             param("rationalist_active_per_rank", K::Fx, Some(("0", "10")), "Active (what the player sends) is multiplied by 1 plus this per positive Rationalist rank"),
             param("rows", K::Int, Some(("1", "100")), "the rows every track shares: an upgrade names its row, 1 to this"),
             param("track_total", K::Fx, Some(("1", "100000000")), "the last row's threshold, a track's end"),
@@ -163,48 +163,62 @@ pub fn add_to(r: &Rules, g: &mut GameState, track: &str, v: Fx) {
     grow(r, g, track, v, false);
 }
 
-/// The checked open tracks that take Focus (content order; a track without passive, Fringe,
-/// takes none): Focus goes to these, and nowhere when none is.
+/// The checked open tracks (content order): Focus goes to these, and nowhere when none is.
+/// A track without passive (Fringe) takes its share like any other (444).
 pub fn checked(r: &Rules, g: &GameState) -> Vec<&'static str> {
     content()
         .earth_tech_tracks
         .iter()
-        .filter(|t| t.passive && track_open(r, g, t) && g.saga.earth_tech.ticked.contains(&t.id))
+        .filter(|t| track_open(r, g, t) && g.saga.earth_tech.ticked.contains(&t.id))
         .map(|t| t.id.as_str())
         .collect()
 }
 
-/// One day's passive per open track, as it lands: `(track, passive kept, focus received)`.
-/// Each open track keeps `passive × (1 − share)`; the redirected rest, pooled, splits evenly
-/// across the checked tracks (each share rounds down, the last takes the remainder). With
-/// nothing checked, or no Focus, passive stays even.
-pub fn passive_split(r: &Rules, g: &GameState, focus: bool) -> Vec<(&'static str, Fx, Fx)> {
-    let passive = r.p.earth_tech.passive_per_day;
-    // Only the open tracks with passive growth (248: not Fringe) grow on their own.
-    let open: Vec<&'static str> = content()
-        .earth_tech_tracks
-        .iter()
-        .filter(|t| t.passive && track_open(r, g, t))
-        .map(|t| t.id.as_str())
-        .collect();
-    let to = if focus { checked(r, g) } else { Vec::new() };
-    let share = if to.is_empty() { Fx::ZERO } else { focus_share(r, g) };
-    let redirected = passive * share;
-    let kept = passive - redirected;
-    let pool = redirected.mul_int(open.len() as i64);
-    let each = pool.mul_ratio(1, (to.len() as i64).max(1));
-    let last = pool - each.mul_int((to.len() as i64 - 1).max(0));
-    open.iter()
-        .map(|&t| {
-            let i = to.iter().position(|&c| c == t);
-            let f = match i {
-                Some(i) if i + 1 == to.len() => last,
-                Some(_) => each,
-                None => Fx::ZERO,
-            };
-            (t, kept, f)
-        })
-        .collect()
+/// The open tracks with passive growth (248: not Fringe), in content order.
+pub fn passive_tracks(r: &Rules, g: &GameState) -> Vec<&'static str> {
+    content().earth_tech_tracks.iter().filter(|t| t.passive && track_open(r, g, t)).map(|t| t.id.as_str()).collect()
+}
+
+/// One day of Earth's own research, as it lands (before each track's gain multiplier):
+/// `(track, passive kept, Focus received)`, the open tracks with passive growth and the
+/// checked ones. A track's passive is `passive_per_day` plus its even share of what
+/// projects add (444, `projects::earth_research`).
+/// Each keeps `passive × (1 − share)` (`share`: [`focus_share`]); the redirected rest,
+/// pooled, splits evenly across the checked tracks, Fringe among them (444). Each even split
+/// rounds down and its last track takes the remainder. With nothing checked, or no Focus,
+/// passive stays where it is.
+pub fn passive_split(r: &Rules, g: &GameState, share: Fx) -> Vec<(&'static str, Fx, Fx)> {
+    let open = passive_tracks(r, g);
+    let to = checked(r, g);
+    let share = if to.is_empty() { Fx::ZERO } else { share };
+    let added = super::projects::earth_research(g).iter().fold(Fx::ZERO, |a, x| a.saturating_add(x.1));
+    let passive = even_split(added, open.len());
+    let mut pool = Fx::ZERO;
+    let mut split: Vec<(&'static str, Fx, Fx)> = Vec::new();
+    for t in &content().earth_tech_tracks {
+        let id = t.id.as_str();
+        if let Some(i) = open.iter().position(|&o| o == id) {
+            let own = r.p.earth_tech.passive_per_day.saturating_add(passive[i]);
+            let redirected = own * share;
+            pool = pool.saturating_add(redirected);
+            split.push((id, own - redirected, Fx::ZERO));
+        } else if to.contains(&id) {
+            split.push((id, Fx::ZERO, Fx::ZERO));
+        }
+    }
+    for (&t, f) in to.iter().zip(even_split(pool, to.len())) {
+        if let Some(x) = split.iter_mut().find(|x| x.0 == t) {
+            x.2 = f;
+        }
+    }
+    split
+}
+
+/// `v` in `n` even shares, each rounded down, the last taking the remainder, so none is lost.
+fn even_split(v: Fx, n: usize) -> Vec<Fx> {
+    let n = n as i64;
+    let each = v.mul_ratio(1, n.max(1));
+    (1..=n).map(|i| if i == n { v - each.mul_int(n - 1) } else { each }).collect()
 }
 
 /// Earth Tech runs: a timeline is running (Act 2's start in timeline 1, day 1 of every later one).
@@ -364,39 +378,37 @@ pub fn send(r: &Rules, g: &mut GameState) {
     let stock = stock * active_mult(r, g);
     let to = targets(r, g);
     if stock > Fx::ZERO && !to.is_empty() {
-        // Even shares, rounded down; the last takes the remainder, so none is lost.
-        let each = stock.mul_ratio(1, to.len() as i64);
-        let last = stock - each.mul_int(to.len() as i64 - 1);
-        for (i, t) in to.iter().enumerate() {
-            grow(r, g, t, if i + 1 == to.len() { last } else { each }, true);
+        for (t, v) in to.iter().zip(even_split(stock, to.len())) {
+            grow(r, g, t, v, true);
         }
     }
     advance(r, g);
 }
 
-/// The day's last step (before the calendar moves): each open track grows by
-/// `passive_per_day`, then the stock goes to Earth and upgrades are reached. In Sandbox
+/// The day's last step (before the calendar moves): Earth's own research grows the tracks
+/// ([`passive_split`]), then the stock goes to Earth and upgrades are reached. In Sandbox
 /// (`cheat.rs`) Earth's own growth pauses with the calendar; what is sent still counts.
 pub fn day(r: &Rules, g: &mut GameState) {
     if !active(g) {
         return;
     }
     if !g.run.sandbox {
-        grow_passive(r, g, true);
+        let share = focus_share(r, g);
+        grow_passive(r, g, share);
         grow_projects(r, g);
     }
     send(r, g);
 }
 
 /// A day of a retirement's gap (232, P1; `timeline::on_retire`, before the calendar
-/// moves): Earth keeps researching, so each open track grows by `passive_per_day` and
-/// upgrades are reached; nothing is sent (the run's stock went before the gap) and
-/// nothing is focused (no run plays: passive stays even).
-pub fn gap_day(r: &Rules, g: &mut GameState) {
+/// moves): Earth keeps researching, its tracks grow as on a run's day, Focus included (444:
+/// the player's ticks, and `share`, Focus's share held at the retirement), and upgrades are
+/// reached; nothing is sent (the run's stock went before the gap).
+pub fn gap_day(r: &Rules, g: &mut GameState, share: Fx) {
     if !active(g) {
         return;
     }
-    grow_passive(r, g, false);
+    grow_passive(r, g, share);
     grow_projects(r, g);
     advance(r, g);
 }
@@ -416,7 +428,7 @@ pub fn project_per_day(r: &Rules, g: &GameState, track: &str) -> Fx {
 }
 
 /// Each open track gains what completed projects grant it a day (Earth's own research,
-/// like passive: not counted as made, no Focus).
+/// like passive: not counted as made; Focus takes none of it).
 fn grow_projects(r: &Rules, g: &mut GameState) {
     for t in &content().earth_tech_tracks {
         let v = project_per_day(r, g, &t.id);
@@ -424,10 +436,10 @@ fn grow_projects(r: &Rules, g: &mut GameState) {
     }
 }
 
-/// Each open track grows by `passive_per_day`, less Focus's share, plus its share of Focus
-/// when checked (`passive_split`; none of it counted as made).
-fn grow_passive(r: &Rules, g: &mut GameState, focus: bool) {
-    for (t, kept, focused) in passive_split(r, g, focus) {
+/// Each open track gains its part of Earth's own research with `share` of it focused
+/// ([`passive_split`]; none of it counted as made).
+fn grow_passive(r: &Rules, g: &mut GameState, share: Fx) {
+    for (t, kept, focused) in passive_split(r, g, share) {
         grow(r, g, t, kept.saturating_add(focused), false);
     }
 }
