@@ -1,0 +1,24 @@
+14962a14963
+>  12646  {"type":"set_processors","program":0,"processors":4}
+18968a18970
+>  15904  {"type":"set_processors","program":0,"processors":4}
+21536a21539
+>  18052  {"type":"set_processors","program":0,"processors":4}
+26204a26208
+>  21918  {"type":"set_processors","program":0,"processors":4}
+31161a31166
+>  25932  {"type":"set_processors","program":0,"processors":4}
+36196a36202
+>  30031  {"type":"set_processors","program":0,"processors":4}
+41328a41335
+>  34130  {"type":"set_processors","program":0,"processors":4}
+45587a45595
+>  37663  {"type":"set_processors","program":0,"processors":4}
+48624c48632
+< [{"run":1,"ticks":3636,"forced":true,"start_tick":0,"end_tick":3636,"looks":243,"decisions":191,"actions":350,"boredom_growth":6217.8,"boredom_commands":707.0,"credits_earned":42000.450984,"shipment
+---
+> [{"run":1,"ticks":3636,"forced":true,"start_tick":0,"end_tick":3636,"looks":243,"decisions":191,"actions":350,"boredom_growth":6217.8,"boredom_commands":707.0,"credits_earned":42000.450984,"shipment
+48642c48650
+< 2675 looks, 2488 decisions, 5685 actions in 40000 ticks
+---
+> 2675 looks, 2488 decisions, 5693 actions in 40000 ticks

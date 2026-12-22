@@ -10,9 +10,8 @@
 # then the tab that takes every spare processor, then the other tabs and the one-off lines.
 @cortex logic-root, logistics-head, serenity-cap, serenity-humanist, serenity-sleep#0, logistics-steady, rhetoric-income, serenity-dream, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-science
 load talents "hypervisor"
-# a run start puts every processor on A: A and B keep one, C takes the rest; the Data
+# a run starts with one processor on A, the rest free (436): B takes one, C the rest; the Data
 # Centers the economy builds later go to D, but for one to B (the economy's lines)
-assign processors 1 1
 assign processors 2 1
 load earn into 3
 assign processors 3 all

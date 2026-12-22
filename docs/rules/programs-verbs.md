@@ -81,8 +81,9 @@ earlier slot moves it up with its slot.
 At the start of every run (`timeline::run_start`, a new run's step 13 in
 [career.md](career.md): after a retirement, a fall or a won timeline alike) while Bootstrap holds, the startup program loads
 into the first tab (Program A), as `load_loadout` does (a load the tab can't take leaves it
-empty). Processors are as in any new run (all on the first program); its lines take
-their days like any program's. The view's `startup` and `startup_open`; the Library's Load/Save list shows a
+empty). Processors are as in any new run (436: one on Program A, the rest free,
+[programs.md](programs.md)), so a startup program that wants more takes them with its own
+`assign processors A <N>` line, its first, say; its lines take their days like any program's. The view's `startup` and `startup_open`; the Library's Load/Save list shows a
 Startup button per saved program once Bootstrap is built and a "startup" tag on the marked
 one.
 

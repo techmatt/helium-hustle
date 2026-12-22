@@ -12,7 +12,9 @@ one's Attention and count, `speculators` or `atlas`, kept in the career; ATLAS's
 building (owned and active) replaces
 the new game's value, panels add to the run's enabled panels, programs replace queues from the
 first (command lines only), the tick sets the run's day too (the burst countdown runs from
-the start as in any run), and processors gained go to the first program. Unknown ids are
+the start as in any run), and processors gained go to the first program (a scenario lays a
+state over a new game, so 436's run-start rule, one on Program A and the rest free, is not
+applied to them: its programs run at once; a default, 436). Unknown ids are
 errors naming them. `hh-sim run --scenario NAME` (or `--scenario-file F`) and the web
 Developer section (`?dev`) use them. A record carries its scenario in full, so a later edit to the file
 can't change an old record. `everything` (first, the menu's default) is Matt's test-all

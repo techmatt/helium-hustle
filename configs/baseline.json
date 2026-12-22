@@ -105,6 +105,7 @@
       "variant": "arc1",
       "params": {
         "program_count": 5,
+        "start_processors": 1,
         "command_credit_half": "3000",
         "max_entries": 128,
         "overclock_base_cap": "1.5",

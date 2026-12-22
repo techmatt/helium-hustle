@@ -1,11 +1,9 @@
 @startup
-# Hypervisor (296; 317): Bootstrap reloads it into Program A at every run's start, with every
-# processor on it. It loads its Cortex setup (logic-root's processors first, then
+# Hypervisor (296; 317): Bootstrap reloads it into Program A at every run's start, one processor on it (436). It loads its Cortex setup (logic-root's processors first, then
 # serenity-cap's boredom cap and logistics-head's goods at each run start), sets Focus,
 # shuts the science funnel the last run left open (331: the economy opens it again at
 # FUNNEL_DAY, once the run's research is bought) and chains the earner (B), the shipper (C)
-# and the economy (A). A run start puts every processor on A, so A and C go down to 1
-# before B takes the rest.
+# and the economy (A). A run starts with one processor on A and the rest free (436): C takes one, B the rest.
 # Focus (331): Industry, shipyard output's track, until its capstone Total Mobilization;
 # then Aerospace (warships fight 2% harder a row, and Hornets). No line reads a track's
 # rows, so the turn is by the calendar: from run SPACE_RUN of timeline SPACE_TIMELINE on.
@@ -20,7 +18,6 @@ SPACE_RUN = 6
 
 @cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, rhetoric-income, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
 load talents "hypervisor"
-assign processors 1 1
 assign processors 3 1
 load earn into 2
 assign processors 2 all

@@ -6,8 +6,9 @@
 //! the set is put in the library (each program's Cortex setup in the Talents library, named
 //! after it) and
 //! the start's unlocks are granted where the career lacks them ([`grant`]). The new start
-//! (296, the default) owns Bootstrap: the hand loads the startup program for that first run,
-//! marks it startup, and never acts again. The old start (`--old-start`, 294's) owns only
+//! (296, the default) owns Bootstrap: the hand loads the startup program for that first run
+//! (its processors as the game starts a run, 436: one on Program A, the rest free for the
+//! set's own `assign processors` lines), marks it startup, and never acts again. The old start (`--old-start`, 294's) owns only
 //! Programming and Conditional Logic, and from then on:
 //! - **before Bootstrap** the player's hand does only what Bootstrap's lines would do: it
 //!   loads the startup program into Program A at each run's start, and at each look it plays
@@ -59,7 +60,7 @@ pub const USAGE: &str = "\
                                                    destroyed or N timelines (default 20) end; per timeline what it
                                                    specialized in, the records, the fleet and the arrival, the growth
                                                    table, then the score (timelines to the win) and the programs' length;
-                                                   --quiet: the growth table and score lines only; --trace: a line per run;
+                                                   --quiet: the growth table and score lines only; --trace: a line per run, its first days' seats;
                                                    --trace-table (345): a short row per run, under a header;
                                                    --old-start: 294's start (Programming and Conditional Logic only, the
                                                    rest earned, Bootstrap's lines by hand); --reference: the generalist
@@ -81,6 +82,8 @@ pub const USAGE: &str = "\
 
 /// Days between looks once the hands are off and the startup program isn't marked yet.
 const HANDS_OFF_LOOK: u64 = 5;
+/// `--trace` lists each tab's processors on a run's days up to this one (436).
+const START_DAYS: u64 = 6;
 
 /// The hands-free player: the generalist until the hand-over, then the hand (`hand.rs`).
 pub struct HandsFree {
@@ -136,8 +139,11 @@ impl Agent for HandsFree {
         }
         let key = Self::run_key(g);
         if self.loaded != Some(key) {
-            // A run's start: the startup program into Program A, every processor on it, the
-            // other tabs empty (a new run's are; at the hand-over they are cleared to be sure).
+            // A run's start: the startup program into Program A, the other tabs empty (a new
+            // run's are; at the hand-over they are cleared to be sure). Processors as the game
+            // starts a run (436): `start_processors` on A, the rest free for the set's own
+            // `assign processors` lines. A new run has them so already; the hand-over's run,
+            // which the generalist seated, is set to it.
             let first = self.loaded.is_none();
             self.loaded = Some(key);
             let at = prog::loadout_named(p.state(), Some(self.startup.as_str()))
@@ -150,9 +156,11 @@ impl Agent for HandsFree {
                 }
             }
             p.apply(&Action::LoadLoadout { loadout: at, program: 0 }).expect("the startup program loads");
-            let free = prog::free(p.state());
-            let have = p.state().run.programs[0].processors;
-            let _ = p.apply(&Action::SetProcessors { program: 0, processors: have + free });
+            if first {
+                let s = p.session();
+                let start = prog::start_processors(&s.rules, &s.state);
+                let _ = p.apply(&Action::SetProcessors { program: 0, processors: start });
+            }
             if open {
                 // The new start: Bootstrap owned from the hand-over, so after this first run's
                 // load the startup mark does the rest and the hand never acts again.
@@ -526,6 +534,23 @@ impl Watch for Watcher {
                 }
                 tr.0.push(format!("  day 300 research {}; locked: {}", join(&g.run.research), join(&locked)));
             }
+            // (436) A run's first days: each tab's processors and the runs its line took that
+            // day, and those left free (a processor idle at a run's start shows here).
+            if s.state.run.day <= START_DAYS {
+                let g = &s.state;
+                let tabs: Vec<String> = g
+                    .run
+                    .programs
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, p)| p.processors > 0)
+                    .map(|(i, p)| {
+                        let ran = g.run.today.steps.get(&(i as u32)).map_or(0, |t| t.taken);
+                        format!("{} {} (ran {ran})", hh_core::state::slot_letter(i as u32), p.processors)
+                    })
+                    .collect();
+                tr.0.push(format!("  day {} seats: {}; free {}", g.run.day, tabs.join(", "), prog::free(g)));
+            }
             if matches!(s.state.run.day, 100 | 300 | 600) {
                 tr.0.push(format!("  {}", run_line(&s.rules, &s.state)));
             }
@@ -648,7 +673,7 @@ pub struct Opts {
     /// Timelines at most (it stops at the first win), and a tick bound.
     pub want: u32,
     pub max_ticks: u64,
-    /// `--trace`: a line per run.
+    /// `--trace`: a line per run, and each tab's processors on a run's first days (436).
     pub trace: bool,
     /// `--trace-table` (345): with `trace`, each run as a short row.
     pub table: bool,

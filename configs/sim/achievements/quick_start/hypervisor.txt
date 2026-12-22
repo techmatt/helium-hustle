@@ -1,6 +1,5 @@
 @startup
-# Hypervisor: Bootstrap reloads it into Program A at every run's start, with every processor
-# on it. It loads its Cortex setup, sets Focus and chains the earner (B), the shipper (C)
+# Hypervisor: Bootstrap reloads it into Program A at every run's start, one processor on it (436). It loads its Cortex setup, sets Focus and chains the earner (B), the shipper (C)
 # and the economy (A). For the opening the economy keeps one processor, the shipper none
 # (no pad yet) and the earner the rest: Boomtown is bought with compute's credits. The
 # economy gives the shipper its processor at the opening's end.
@@ -11,7 +10,6 @@
 # then the tab that takes every spare processor, then the other tabs and the one-off lines.
 @cortex logic-root, logistics-head, rhetoric-income, serenity-cap, vigilance-nationalist, logistics-steady, rhetoric-prices, rhetoric-cloud, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
 load talents "hypervisor"
-assign processors 1 1
 assign processors 3 0
 load earn into 2
 assign processors 2 all

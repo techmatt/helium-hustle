@@ -95,7 +95,9 @@ retirement brings the AI back online at once, nothing decays and the calendar ho
 8. Live `starting_research` project rewards' items counted as bought
    (`projects::grant_starting_research`, [research.md](research.md)).
 9. Derived resources and pads refreshed (processors from Data Centers, a pad per Launch Pad).
-10. Empty programs, every processor on Program A ([programs.md](programs.md)).
+10. Empty programs, one processor on Program A (`start_processors`) and the rest free
+    (436, [programs.md](programs.md)), in every new run: a retirement by hand, forced or by
+    a program's `retire`, a fall, a won timeline, Act 2's first run.
 11. Fresh markets: new noise, empty speculator pools, the first burst's countdown rolled
     ([demand.md](demand.md)).
 12. Boredom phase 1.
@@ -164,6 +166,6 @@ enabled), and so is the modifier key `buy_power_mult` (`modifiers.rs` adds the c
 - Starting land, milestones and quests' run filter: [economy.md](economy.md#port-notes),
   [events.md](events.md#port-notes).
 - Candidate: peak power is the gross energy buildings made in a day.
-- Candidate: a new run puts every processor on Program A.
+- The port put every processor on Program A at a run's start; since 436 one, the rest free.
 - Candidate: the day. Forced retirement is checked after the day count rises, and the next
   run starts at once, in the same tick.

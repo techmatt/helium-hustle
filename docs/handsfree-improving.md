@@ -18,6 +18,8 @@ drop-one), confirm on fresh seeds. `--trace` prints the following:
   Aerospace rows, the buildings owned, processors, Insight, talents taken and AEGIS paid.
   `--trace-table` prints a short row a run instead (no mid-run lines): a timeline's shape at a
   glance, no parser.
+- **A run's days 0 to 6** (436): each tab's processors with the runs its line took that
+  day, and those free: a processor idle at a run's start.
 - **The same line at run days 100, 300 and 600.** Day 300 also lists the research done and
   every locked line with its reason.
 - **Each tab's lines at run day 600** with what each did that day, what it was short of, and
@@ -28,8 +30,9 @@ Lessons from 294's and 296's passes, all still true of the rules:
 
 - **Processors first.** With the new start, the Cortex's free point buys `logic-root`
   (its extra processors): a set without it collapses to one processor and ~0-900 credits a run.
-  A run start puts every processor on Program A, so the hypervisor sets A to 1 before
-  giving the earner the rest.
+  A run starts with one processor on Program A and the rest free (436), so the hypervisor
+  seats the shipper and gives the earner the rest with its own `assign processors` lines,
+  before anything else that can wait; a line setting A to 1 is a wasted day.
 - **Days are the economy.** Every line costs its tab a day, done or not, whatever the tab's
   processors: they repeat the day's line, they never read faster (430). Put processors on
   tabs of lines worth repeating (the earner), keep a tab of one-off lines (builds at a

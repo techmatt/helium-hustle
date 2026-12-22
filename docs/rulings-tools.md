@@ -1,15 +1,15 @@
 # Standing rulings: programs, engine, sim, art and UI
 
-The second page of the rulings index ([rulings.md](rulings.md): what a ruling is, locked
-and default, decisions not derived numbers, and the game's parts). A new ruling, or a
-change to one, updates its line in its part in place, and its row here.
+The rulings index's second page ([rulings.md](rulings.md): what a ruling is, locked and
+default, decisions not derived numbers, the game's parts). A new or changed ruling
+updates its line in its part and its row here.
 
 | Part | What it holds |
 |---|---|
 | [rulings/programs.md](rulings/programs.md) | Programs: the line template (351: Promote and Buy each one command with a resource target), every line costs the day, processors repeat, never speed up (430: one costed line a day, run once per running processor), verbs safe to loop (293: `run` for pause/resume), editing never moves the pointer (377: Restart back to line 1, hands-off kept), locked lines, `if`, the language unlocking early (for good), commands only as program lines, no partial purchases, Programming, `fund` (405: done once its project completes; `max`), `buy land [up to N]` (388), no duplicate instructions or extra words (393: `load pads [good]`, `launch pads [good]`, `set speed`, `fund <ideology>`, `overclock <mining | factories>`; old forms read, never listed) |
 | [rulings/programs-library.md](rulings/programs-library.md) | The program library (from programs.md, 397): loadouts (344: the Programs view's Library, kept in browser storage for now; 360: no cap; 389: a held name overwrites; 392: saves quiet, the row flashing), programs persisting across runs |
 | [rulings/programs-blocks.md](rulings/programs-blocks.md) | Program blocks (from programs.md, 375): `else`, `while` and nested blocks (311), `until done:` (374; 417: a `buy` at its cap is done, short of credits not) |
-| [rulings/programs-meta.md](rulings/programs-meta.md) | Metaprogramming (from programs.md, 430): `set speed`, quoted names (359); `load talents`, `assign processors` with spare ones (360); inline `load {…}` (410; 429: `break` in it) |
+| [rulings/programs-meta.md](rulings/programs-meta.md) | Metaprogramming (from programs.md, 430): `set speed`, quoted names (359); `load talents`, `assign processors` with spare ones (360); a run starts one on A (436); inline `load {…}` (410; 429: `break` in it) |
 | [rulings/programs-bootstrap.md](rulings/programs-bootstrap.md) | Bootstrap (from programs.md, 374): the startup program (the library's, 435) and Bootstrap's lines (293) |
 | [rulings/programs-readings.md](rulings/programs-readings.md) | Program readings: one per thing, only what is unlocked, Process Telemetry's set, basic gauges with `if` (295), panel readings, list titles, `fund` `up to rank` (431) |
 | [rulings/programs-editor.md](rulings/programs-editor.md) | The program editor (293, from programs.md): the Programs view (Text and Blocks), one gutter, repeat counts first, rows keeping their height (334; 388: held `up to` lines tinted, condition boxes), the program panel and Commands (348: −/+ by the count, no Add row, Build a Commands card and Buy Land not, the hint to Programs), Text auto-apply (391: paused on its own, running on Apply or a player speed change) |

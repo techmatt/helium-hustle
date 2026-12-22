@@ -7,8 +7,8 @@ run, and overclocks, are in [commands.md](commands.md); when programs run: [the 
 
 **Programs.** There are `program_count` programs (0-based in actions). Each holds a queue of
 lines (one instruction each, below), a pointer (line, and days done on a repeated command
-line) and a number of assigned processors. A new run gives every program
-an empty queue and puts all processors on the first program.
+line) and a number of assigned processors. A new run gives every program an empty queue
+and puts `start_processors` on the first (436); the rest start free.
 
 **Processors.** All programs together may hold at most the processors the *active* Data
 Centers grant (1 each, paid or not) plus the Cortex's `processors_add`. When that drops (a Data Center sold or set inactive),
@@ -138,6 +138,7 @@ A program as text (`program_text`: export, parse, the Text view): [programs-text
 | Param | Baseline | Range | Meaning |
 |---|---|---|---|
 | `program_count` | 5 | 1 to 100 | Program tabs. |
+| `start_processors` | 1 | 0 to 1000 | (436) processors on Program A at a run's start, at most those the run has; the rest start free. |
 | `command_credit_half` | 3000 | 1 to 1000000000 | Draft (310): credits the run's command sales reach before a command's credits pay half (pay × half / (half + sold)); Act 1 pays in full. |
 | `max_entries` | 128 | 1 to 10000 | Most lines in one program. |
 | `overclock_base_cap` | 1.5 | 1 to 100 | The most an overclock multiplies output, before research. |

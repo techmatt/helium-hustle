@@ -16,6 +16,17 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   going on from its next step; amendment #13469). The story's drops to 1x (355) still win;
   the line speeds up again when it next runs. Sim players ignore it (no play effect). Program
   names are **quoted** in text (a name with a comma reads); the old unquoted form still reads.
+- **Processors at a run's start (Matt, Dec 21; 436).** "At the start of every new run, one
+  processor is on Program A and the rest are free." Every new run: after a retirement (by
+  hand, forced or by a program's `retire`), a fall, a won timeline, and Act 2's first run. A
+  program that wants more takes them itself with its own `assign processors A <N>` line (the
+  startup program's first line, say). Processors gained during a run are placed as before
+  (free). Saved programs are not converted. Before: every processor on Program A, which put
+  the +3 processors talent's four on it after a retirement. *Defaults (436):* the count is
+  the config's (`programs.start_processors`); a scenario's start is not a run start (its
+  processors go to Program A, so its programs run at once); the sim players keep every
+  processor at work from a run's first day, each its own way (the hands-free sets by their
+  hypervisor's lines, the hand leaving one on A as the game does).
 - **Inline code in `load` (Matt, Dec 19; 410).** `load {introspect; fund nationalists} into
   B` beside the quoted Library form: braces hold plain lines (commands, verbs and, Matt, Dec 20, 429, `break`), `;`
   between; no `if`, `while`, `until done:` or other block line (an error on the `load`

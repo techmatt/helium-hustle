@@ -161,6 +161,12 @@ pub static DEF: ModuleDef = ModuleDef {
         params: &[
             param("program_count", K::Int, Some(("1", "100")), "program tabs"),
             param(
+                "start_processors",
+                K::Int,
+                Some(("0", "1000")),
+                "(436) processors on Program A at a run's start, at most those the run has; the rest start free",
+            ),
+            param(
                 "command_credit_half",
                 K::Fx,
                 Some(("1", "1000000000")),
@@ -202,6 +208,7 @@ pub static DEF: ModuleDef = ModuleDef {
 #[derive(Clone)]
 pub struct Params {
     pub program_count: usize,
+    pub start_processors: u32,
     pub command_credit_half: Fx,
     pub max_entries: usize,
     pub overclock_base_cap: Fx,
@@ -217,6 +224,7 @@ impl Params {
     pub fn new(mc: &ModuleConfig) -> Result<Params, String> {
         Ok(Params {
             program_count: mc.int("program_count") as usize,
+            start_processors: mc.int("start_processors") as u32,
             command_credit_half: mc.fx("command_credit_half"),
             max_entries: mc.int("max_entries") as usize,
             overclock_base_cap: mc.fx("overclock_base_cap"),
@@ -230,7 +238,14 @@ impl Params {
     }
 }
 
-/// Empty programs with every processor on the first (a new run).
+/// Processors on the first program at a run's start (436): `start_processors`, at most
+/// those the run has ([`capacity`]). The rest start free.
+pub fn start_processors(r: &Rules, g: &GameState) -> u32 {
+    capacity(g).min(r.p.programs.start_processors)
+}
+
+/// Empty programs for a new run (436): `processors` ([`start_processors`]) on the first,
+/// the run's others free for a program's `assign processors` line or the player to place.
 pub fn new_programs(r: &Rules, processors: u32) -> Vec<Program> {
     let mut ps = vec![Program::default(); r.p.programs.program_count];
     if let Some(p) = ps.first_mut() {

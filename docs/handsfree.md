@@ -18,7 +18,7 @@ of what made them win: `experiments/results/296_hands_free_programs_2/` (294's f
 S=target/release/hh-sim.exe        # cargo build --release -p hh-sim first
 $S handsfree                                   # the shipped set, seed 1, 20 timelines
 $S handsfree --seeds 1,2,3 --threads 3 --quiet # the score over seeds
-$S handsfree --programs out/me/try --trace     # another set; a line per run
+$S handsfree --programs out/me/try --trace     # another set; a line per run, its first days' seats
 $S handsfree --reference --seeds 1,2,3         # the yardstick: the generalist plays on (as `timelines`' skilled)
 $S handsfree --reference --granted             # ... owning the new start's unlocks
 $S handsfree --old-start                       # 294's start
@@ -72,7 +72,8 @@ ratio (1.0 is an even fight), waves won and how far the arrival got.
 the mothership in 43 of 48 careers within 8 timelines at `swarm_scale` 3.25, none in
 timeline 2 (first fall median t4, mean 4.7, on 342's fresh seeds 5243-5290), with about 2
 ships of its own a timeline and 16 ships at the fall. Skilled (340's play) fell it in 15 of
-48 there (1.1 own ships a timeline). The set is the strongest sim player, so `swarm_scale` is sized against
+48 there (1.1 own ships a timeline). At rules 167 (436, fresh seeds 6705-6728) it wins in 5
+of 24 careers within 8 timelines, on main's rules 166 the same 5 of 24. The set is the strongest sim player, so `swarm_scale` is sized against
 it (Matt, Dec 11: median first fall about timeline 4, none in 2;
 [rulings/battle.md](rulings/battle.md)). Its variables: `FUNNEL_DAY` (all science to Earth
 from that day), `CLIMBED` (the earner's flag that frees `research cheapest`) and
@@ -92,12 +93,13 @@ from that day), `CLIMBED` (the earner's flag that frees `research cheapest`) and
   unlock (Introspect, the Cortex and its free point) and (328) program variables; under
   `--old-start` a set's variable lines stay locked. The timeline project itself is not
   built. The report names what was granted. The hand loads the startup program into
-  Program A for that first run, puts every processor on it, marks it startup, and never
-  acts again: the programs alone play.
+  Program A for that first run, leaves one processor on it and the rest free as the game
+  starts any run (436; the hypervisor's `assign processors` lines place them), marks it
+  startup, and never acts again: the programs alone play.
 - **The old start (`--old-start`, 294's)** grants only Programming and Conditional Logic;
   the rest must be earned. Before Bootstrap, the hand does only what Bootstrap's lines
-  would do. At each run's start it loads the startup program into Program A and puts every
-  processor on it. At each look it plays the lines Bootstrap still locks, as if open:
+  would do. At each run's start it loads the startup program into Program A, its processors
+  as the run started (one on A). At each look it plays the lines Bootstrap still locks, as if open:
   `focus`, `pick`, `send science`, and the `load`, `assign processors`,
   `research` and `retire` lines of a locked `if` (or its `else`) reading the timeline, the
   run number or a `%` (the run day alone is open with `if` since 295). A command or a

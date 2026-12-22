@@ -157,6 +157,7 @@ the generalist's catch-up). 6645-6656 (429: `hh-sim ab knob:min_gap 1,3 --timeli
 under the lean watch and under `--full-watch`: the same table). 6597-6620 again (433's tuning
 reads: `timelines --timelines 4 --player <tier> --ideology nationalist|humanist --json --lean`,
 knob arms). 6657-6704 (433's fresh read: the same command, skilled, medium and casual at main
-9056125117 and on the new tiers).
+9056125117 and on the new tiers). 6705-6728 (436's fresh paired read: `handsfree --timelines
+8`, main c9d105e382 against one processor on Program A at a run's start).
 
-Next free: 6705
+Next free: 6729

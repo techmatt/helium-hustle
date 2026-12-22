@@ -318,7 +318,8 @@ pub fn new_run(r: &Rules, g: &mut GameState) {
     super::projects::grant_starting_research(g);
     g.run.research.extend(kept_research);
     super::economy::refresh(g);
-    let procs = super::programs::capacity(g);
+    // 436: one processor on Program A (`start_processors`), the rest free.
+    let procs = super::programs::start_processors(r, g);
     g.run.programs = super::programs::new_programs(r, procs);
     // 328: every run starts its variables from their initial values.
     super::programs::variables::start_run(g);
