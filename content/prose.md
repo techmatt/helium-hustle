@@ -2504,10 +2504,6 @@ Passive Thermal Regeneration
 
 Overclock
 
-### `cortex:logistics-power.parts.1` b4debaf8
-
-Refinery
-
 ### `cortex:logistics-exchange.name` 625e706d
 
 Knowledge Exchange
@@ -2634,9 +2630,9 @@ Launch pads are 25% bigger
 
 Energy production +10%
 
-### `cortex_effects:logistics-power#1.text` 4a163d42
+### `cortex_effects:logistics-power#1.text` 62243903
 
-Propellant and Circuit Board output +20%
+Propellant output +30%
 
 ### `cortex_effects:logistics-titanium.text` 4506b6eb
 
@@ -2646,9 +2642,9 @@ Titanium contributions to global projects +25%
 
 Every storage cap but Energy's +25%
 
-### `cortex_effects:logistics-stock#1.text` 253447ff
+### `cortex_effects:logistics-stock#1.text` 2aa839b7
 
-+10% to all resource gathering
+Ice Extractors produce 50% more Ice
 
 ### `cortex_effects:logistics-overclock.text` 90ac0d7d
 
@@ -2718,9 +2714,9 @@ Credits +2 a day
 
 +20% sale prices
 
-### `cortex_effects:rhetoric-ranks#0.text` ffa2bff2
+### `cortex_effects:rhetoric-ranks#0.text` 7a24b6e7
 
-2 Credits a day per positive ideology rank
+0.1 Insight a day per positive ideology rank
 
 ### `cortex_effects:rhetoric-ranks#1.text` 0f2ed50a
 
@@ -2790,9 +2786,9 @@ Earth's scientists make 3 more Earth Tech a day
 
 Aerospace gain +10%
 
-### `cortex_effects:bridge-serenity-logistics.text` 8029b7d8
+### `cortex_effects:bridge-serenity-logistics.text` dac3d046
 
-Building Energy upkeep 20% lower
+Building Energy upkeep 15% lower
 
 ### `cortex_effects:bridge-logistics-logic.text` 64cd0793
 

@@ -2,7 +2,7 @@
 // size, laid out on the tree and saved as a talent setup for later. The plan is the page's
 // own display state: it is in no game state, and no edit of it is an engine action, so the
 // real talents never change. Every rule is the engine's (`engine.cortexPlan`: the tree's
-// prerequisites, pick-one sockets, bridges and Axioms, with the point limit lifted); this
+// lines, pick-one sockets, bridges and Axioms, with the point limit lifted); this
 // file holds the plan between clicks and lays its view over the real tree's for drawing.
 // The plan lasts until the page reloads or Clear plan. The mode turns itself off once the
 // player has left the Cortex with time running (434, `plannerAway`); off, by that or by the

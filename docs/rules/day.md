@@ -25,7 +25,7 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
    demand, ideology and dream for their commands' effects, economy for `build`).
 7. **Buildings that take upkeep** resolve on what is left: full passes, then partial
    production (economy), Grid disruption draining its share of the energy they made
-   (atlas); then the **Cortex**'s daily credits and science (cortex) and a
+   (atlas); then the **Cortex**'s daily credits, science and Insight (cortex) and a
    paid achievement row's daily credits (achievements).
 8. **Projects** drain their funding (projects).
 9. The **Mass Driver** loads and may launch, then returning **pads**' timers run down (shipments).

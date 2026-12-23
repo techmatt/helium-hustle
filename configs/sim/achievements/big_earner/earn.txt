@@ -1,7 +1,7 @@
 # Earner (Program B, most processors): sell compute up to RESERVE credits; then split every
 # pass between Introspect (Insight buys the Cortex's points) and, past RICH (the economy's),
-# FUNDS Fund Humanists. Each Humanist rank pays 2 credits a day through the Cortex
-# (rhetoric-ranks#0), so a rank bought early in a long run pays for thousands of days.
+# FUNDS Fund Humanists. Each Humanist rank makes every Dream stronger and raises
+# Introspect's Insight, so a rank bought early in a long run pays for thousands of days.
 # Introspect and Fund both cost 2 energy, so FUNDS sets how the spare energy is shared.
 RESERVE = 3000
 FUNDS = 3

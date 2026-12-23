@@ -65,8 +65,8 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   quest line*.)
 - **The connections (Matt, Dec 22; 449; they replace 266's connections and sector shapes and
   373's Rhetoric opening).** Goal: real choices, few forced talents. Every branch has two
-  entrances, tiers 2 to 4, then Knowledge Exchange, then the capstone; any one line into a
-  talent opens it, and a capstone costs 6 points everywhere (one to five: 6, 11, 17, 22, 28).
+  entrances, tiers 2 to 4, then Knowledge Exchange, then the capstone; any one line to a
+  talent opens it (both ways since 455, below), and a capstone costs 6 points everywhere (one to five: 6, 11, 17, 22, 28).
   A bridge is a crossing: opened from either neighbor, it opens the talent at its other end,
   at its own effect and 1 point. The table is [tables/talents.md](../tables/talents.md).
   **Knowledge Exchange** is the same node in all five (name, icon, effect), moved out of the
@@ -74,8 +74,21 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   and `fund ... max` follow it), Passive Thermal Regeneration, Cold Fabrication, and a bigger
   Head start; Steady supply covers only processed goods, so it doesn't overlap Logistics'
   gathering talent. No special handling for
-  old saved setups or saves. The view: laid out radially, tier by tier outward, every line a
-  prerequisite, no line crossing another or running under a talent it doesn't join.
+  old saved setups or saves. The view: laid out radially, tier by tier outward, no line crossing another or running under a talent it doesn't join.
+- **Lines work both ways (Matt, Dec 22; 455).** A talent opens if any talent it shares a line
+  with is owned at full rank, whichever is farther from the core, bridges included; the
+  entrances still open from the core. A removal is refused while it would leave an owned talent
+  with no path of owned talents back to the core. The same everywhere: the tree, drafts, planner
+  mode, a loaded setup, `load talents`, the sim players; a locked talent's hover names and
+  outlines every talent that would open it. The capstone costs above stand, and no single talent
+  got cheaper (both tested). The long curved line in Vigilance, Low profile to the Fund
+  Nationalists talent, is gone from the rule and the view.
+- **No talent may plainly eclipse another (Matt, Dec 22; 455);** Axioms and Theorems are exempt.
+  Why two effects changed: +10% to all gathering covered both early Logistics talents whole, so
+  that pick is Ice Extractors +50%; 2 Credits a day per ideology rank covered "Credits +2 a day",
+  so that pick is Insight, flat (no yield bonus multiplies it; played days only). With them:
+  Calm industry's upkeep cut is 15%, and Refinery, now unnamed, is Propellant +30%, meant to beat
+  Overclock's +10% Energy for launch-heavy and Fuel Cell builds and lose otherwise.
 - **Matt's tree (Matt, Dec 5; 266).** Five sectors in ring order Serenity, Logistics, Logic,
   Rhetoric, Vigilance, five bridges at mid-radius between neighbors, five pair Theorems (2 Axioms)
   and Epiphany (all 5) listed beside the radial; the talents, numbers and names are his list
@@ -94,10 +107,10 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
     unmarked (no `"placeholder"` on the rows, no tooltip line). Only Matt's names are used; an
     unnamed node stays unnamed. No story gates (Matt, 2026-12-08): the three never opened and
     were removed; a later act's beats can grant Axioms directly, with no node in the tree.
-  - One grammar: every drawn line is a prerequisite and every prerequisite is drawn;
+  - One grammar: every drawn line opens a talent and every line that does is drawn;
     picks are split sockets; no scrolling.
-  - *(defaults, 266)* "Gathering" is buildings' output of the six basic goods (Regolith, Ice,
-    Helium-3, Titanium, Circuit Boards, Propellant); "Science gain" is Research Lab output's
+  - *(defaults, 266)* "Gathering" is buildings' output of Regolith, Ice and
+    Helium-3 (449; the talent over all six basic goods went in 455); "Science gain" is Research Lab output's
     multiplier. A contribution talent divides the project's cost in that resource. Introspect's
     +25% is the Insight yield multiplier; a command's extra output (Deep Sleep's Insight,
     Introspect's Science) is added after it. Ideology decaying slower across a retirement cuts

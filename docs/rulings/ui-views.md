@@ -10,11 +10,11 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   theme. The Grand Theorems sit left of the wheel in a framed brass case, clear of the nav,
   centered on the core. Pair Theorems join non-adjacent sectors (a pentagram); bridges join
   neighbors (057). A socket's or fan's part switches with one click, free.
-  One grammar (056): lines are prerequisites, picks are split sockets, bridges are crossings;
+  One grammar (056): a line opens the talent at either end (455), picks are split sockets, bridges are crossings;
   every sector is laid out radially, tier by tier outward (449: [cortex.md](cortex.md),
   *The connections*). Drawn lines and
-  prerequisites are one set. Hovering a locked node outlines its prerequisites and the lines
-  in, owned and missing apart.
+  the rule's are one set. Hovering a locked node outlines every talent that would open it and
+  the lines to them, owned and missing apart.
   Not built: an Act 4 upgrade lets a fan hold several parts at once.
 - **Timeline and Earth Tech views (Matt, 2026-11-30; 179).** Both built to finished quality
   as UI only, on placeholder data, ahead of the calendar and Earth Tech systems. **Both are

@@ -14,6 +14,9 @@ Talent point `n` (0-based) costs `a·rⁿ` Insight (`a` = `cortex.point_base`, `
   The base is set so that buys 10 points: `a ≈ P·y·(r − 1)/(r¹⁰ − 1)`, `y` the yield, `P`
   measured on the sim player's timelines 2 and 3, rounded to a clean number no higher (so the
   10th point is reached). `unlock_points` is on top.
+- **Rhetoric's Insight pick** (455) adds 0.1 a positive ideology rank each played day, no yield on
+  it: small beside a processor on Introspect. The conservative player holds no talent, so it moves
+  no target here.
 - **The carry.** Each new timeline starts with `f·I*` Insight (`f` = `timeline_carry`, `I*`
   the Insight record, its carry included, times its timeline's wave bonus, 324), worth the most `k` with
   `a·(rᵏ − 1)/(r − 1) ≤ f·I*`. For a steady player `I*` tends to `P·y/(1 − f)`. The target:

@@ -25,7 +25,7 @@ export const CSS = `
   --cx-brass-inset: #f6ecd6; --cx-brass-inner: #d2bb88; --cx-brass-text: #4f4126; --cx-brass-name: #3d2d0e; --cx-brass-sub: #6b5c40;
   --cx-brass-cost: #8f5600; --cx-brass-hover: #a5823f; --cx-brass-can: #a5823f;
   --cx-brass-have-bg: linear-gradient(180deg, #f6d991 0%, #eac36a 100%); --cx-brass-have-line: #8f5600; --cx-brass-have-inset: #eac36a;
-  --cx-brass-have-text: #3d2d0e; --cx-rivet: radial-gradient(circle at 35% 35%, #fff4d8, #a5823f); --cx-stud-line: #4f4126;
+  --cx-brass-have-text: #3d2d0e; --cx-rivet: radial-gradient(circle at 35% 35%, #fff4d8, #a5823f); --cx-stud-well: #fffaf0;
   --cx-bezel-edge: #d9c393; --cx-bezel-mid: #f2e6c8; --cx-bezel-line: #9c7b3c; --cx-bezel-tick: #8a6a2e; --cx-bezel-stud: #b8924a;
   --cx-corona-a: 0.42; --cx-corona-lit-a: 0.8;
   --cx-field: #8d7d62; --cx-field-a: 0.5; --cx-field-pulse: #b86e00; --cx-vignette: rgb(120 100 70 / 20%);
@@ -52,7 +52,7 @@ export const CSS = `
   --cx-brass-inset: #15120c; --cx-brass-inner: #3d3220; --cx-brass-text: #cfc6b2; --cx-brass-name: #e8d6a6; --cx-brass-sub: #a89e88;
   --cx-brass-cost: #ffd27a; --cx-brass-hover: #8a7040; --cx-brass-can: #c9a45c;
   --cx-brass-have-bg: linear-gradient(180deg, #4a3a18 0%, #2e2410 60%, #1f180b 100%); --cx-brass-have-line: #ffd27a; --cx-brass-have-inset: #1f180b;
-  --cx-brass-have-text: #f3e6c4; --cx-rivet: radial-gradient(circle at 35% 35%, #d6c08a, #5a4a2a); --cx-stud-line: #0b1016;
+  --cx-brass-have-text: #f3e6c4; --cx-rivet: radial-gradient(circle at 35% 35%, #d6c08a, #5a4a2a); --cx-stud-well: #07090c;
   --cx-bezel-edge: #17130c; --cx-bezel-mid: #2b2416; --cx-bezel-line: #6b5630; --cx-bezel-tick: #a08550; --cx-bezel-stud: #a5823f;
   --cx-corona-a: 0.3; --cx-corona-lit-a: 0.7;
   --cx-field: #7d8d9c; --cx-field-a: 0.26; --cx-field-pulse: #c9a45c; --cx-vignette: rgb(0 0 0 / 42%);
@@ -120,7 +120,7 @@ export const CSS = `
 .cx-sector.cx-lit .cx-floor { fill-opacity: var(--cx-floor-lit-a); }
 .cx-sector-name { font-size: var(--cx-name-size); font-weight: 600; letter-spacing: var(--cx-name-track); text-anchor: middle; }
 
-/* A hovered locked node's prerequisites and the lines from them, cased in the hover ink so no
+/* The talents that would open a hovered locked node and the lines from them, cased in the hover ink so no
    trace (a bridge's dashed feed, a sector's own red or green) looks like one: solid at full
    rank, dotted missing. */
 .cx-prereq, .cx-need-line { pointer-events: none; }
@@ -146,8 +146,8 @@ export const CSS = `
 .cx-core-ax { font-size: 12px; font-weight: 600; text-anchor: middle; fill: #4a2c00; font-family: var(--font-mono); }
 .cx-core-ax-mark { fill: currentColor; stroke: #2a1800; stroke-width: 0.9; }
 /* 434 (Matt, Dec 21): an Axiom mark is in its branch's full color always (its \`color\`); this
-   glow, and nothing else, says an Axiom of the branch is free (or paying for the Theorem the
-   mark sits on). Outside .cx-root too: the app's hover card draws one. */
+   glow says an Axiom of the branch is free (or paying for the Theorem the mark sits on). On a
+   plaque the fill says it too (455). Outside .cx-root too: the app's hover card draws one. */
 .cx-ax-glow { filter: brightness(1.2) drop-shadow(0 0 1px currentColor) drop-shadow(0 0 3.5px currentColor); }
 .cx-core-ax-mark.cx-ax-glow { stroke: #fff3d6; filter: brightness(1.18) drop-shadow(0 0 2px #fff3d6) drop-shadow(0 0 5px #fff3d6); }
 .cx-ax-mark { display: inline-flex; }
@@ -311,19 +311,24 @@ export const CSS = `
 .cx-rivet { position: absolute; top: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--cx-rivet); }
 .cx-rivet-l { left: 6px; }
 .cx-rivet-r { right: 6px; }
+/* 455 (Matt, Dec 22): a diamond a branch: hollow while that Axiom isn't free, filled and
+   glowing (.cx-ax-glow) while it is free or paying for this Theorem. */
 .cx-plaque-studs { display: flex; gap: 5px; }
-.cx-stud { width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid var(--cx-stud-line); }
+.cx-stud { display: flex; }
+.cx-stud svg { display: block; width: 19px; height: 19px; overflow: visible; }
+.cx-stud path { fill: var(--cx-stud-well); stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; }
+.cx-stud-full path { fill: currentColor; }
 .cx-plaque-name { font-size: 12.5px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--cx-brass-name); }
 .cx-plaque-text { font-size: 11px; line-height: 1.3; color: var(--cx-brass-sub); }
 .cx-plaque.cx-have .cx-plaque-text { color: inherit; }
-.cx-plaque-cost { font-size: 11px; color: var(--cx-brass-cost); letter-spacing: 1px; }
-.cx-plaque-cost .cx-dim { color: var(--cx-brass-sub); }
+.cx-plaque-state { font-size: 11px; color: var(--cx-brass-cost); letter-spacing: 1px; }
 @media (max-height: 860px) {
   .cx-side { padding-top: 16px; padding-bottom: 16px; }
   .cx-case-well { gap: 5px; padding: 6px; }
   .cx-plaque, .cx-plaque.cx-unified { padding: 4px 12px 3px; gap: 1px; }
   .cx-plaque-name { font-size: 11.5px; }
   .cx-plaque-text { font-size: 10px; line-height: 1.2; }
-  .cx-plaque-cost { font-size: 10px; }
+  .cx-plaque-state { font-size: 10px; }
+  .cx-stud svg { width: 17px; height: 17px; }
 }
 `;

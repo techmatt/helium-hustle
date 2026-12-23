@@ -9,7 +9,7 @@ shows as built: [ui/cortex.md](../ui/cortex.md).
   scratch plan, starting empty, and the center shows "∞" with the points the plan uses
   under it. The real talents are untouched and nothing in the game changes: leaving the
   mode shows the real tree exactly as it was; the plan is display state only until a setup
-  is loaded for real. Same rules, no budget: prerequisites, pick-one sockets and bridges
+  is loaded for real. Same rules, no budget: the tree's lines, pick-one sockets and bridges
   apply as on the real tree, so a plan is always a legal tree; only the point limit is
   lifted. Left-click adds, right-click removes. The Grand Theorems panel previews the
   plan's Theorems. Save in planner mode saves the plan as a setup of any size; Load there
@@ -42,18 +42,20 @@ shows as built: [ui/cortex.md](../ui/cortex.md).
   dim diamonds).** Every Axiom mark draws in its branch's full color at all times; state is
   brightness alone. A mark glows when the player holds a free Axiom of that branch, or when
   that Axiom is paying for the learned Theorem the mark sits on; otherwise it is full color,
-  flat. Every surface: the diamonds on each Grand Theorem plaque, the Available Axioms box,
-  the free-Axiom mark on the core and the five capstones on the wheel; in planner mode the
-  rule reads the plan's own Axioms. **(Matt's answer, Dec 21)** The core shows five
-  diamonds, one a branch, each glowing while its branch has one free, then the count. A
-  plaque's cost-line diamonds take their branches' colors. On a capstone the glow is on its
+  flat. Every surface but the plaques (below): the Available Axioms box, the free-Axiom mark on
+  the core and the five capstones on the wheel; in planner mode the rule reads the plan's own
+  Axioms. **A plaque has one set of diamonds (Matt, Dec 22; 455, replacing 434's rule there):**
+  one a branch, on top and larger, the cost line's gone; a hollow outline in the branch's color
+  while that Axiom isn't free, filled and glowing while it is free or paying for this Theorem,
+  the two easy to tell apart at a glance in every branch color. **(Matt's answer, Dec 21)** The core shows five
+  diamonds, one a branch, each glowing while its branch has one free, then the count. On a capstone the glow is on its
   diamond, not the node's halo: the halo keeps meaning "owned", as on every other talent,
   so an owned capstone whose Axiom is spent has its halo and a flat diamond, and one whose
   Axiom is free has its halo and a glowing diamond; a locked one's diamond is full color,
   flat, on the gray disc; a buyable one still pulses. *(defaults, 434)* An owned capstone's
   corner badge is in the branch color and glows with the diamond; the diamond in the two
-  Axiom hovers follows the rule ([ui/cortex.md](../ui/cortex.md), *Axiom marks*). An Axiom's hover (a box entry, each diamond on a Theorem's cost
-  line) is "◆ Rhetoric Axiom" (symbol and name in the branch color, never "The … Axiom") and
+  Axiom hovers follows the rule ([ui/cortex.md](../ui/cortex.md), *Axiom marks*). An Axiom's hover (a box entry, each diamond on a Theorem's
+  plaque) is "◆ Rhetoric Axiom" (symbol and name in the branch color, never "The … Axiom") and
   the held and free counts, nothing else; an end node's cost line reads "Grants a ◆ Vigilance
   Axiom", likewise colored. **Header lines (Matt, Dec 19; 408):** while something is queued
   for the retirement, "Active now: 5 talents · At next retirement: −1 talent, 1 point back to

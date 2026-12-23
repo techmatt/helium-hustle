@@ -1052,7 +1052,7 @@ edits += 4;
   const tree = JSON.parse(readFileSync(new URL('../../content/cortex.json', import.meta.url), 'utf8'));
   const nodes = tree.filter((r) => r.type === 'node').map((n) => ({ ...n, req: n.req ?? [] }));
   assert.deepEqual([...PLACES.keys()].sort(), nodes.map((n) => n.id).sort());
-  // Its grammar (449): a line a prerequisite, no two crossing or touching but at a talent they
+  // Its grammar (449, 455): a line a joined pair, no two crossing or touching but at a talent they
   // both join, and none within a few units of a talent it doesn't join. No two talents touch,
   // and all sit inside the rim.
   const lines = links(nodes).map((l) => ({ ...l, ps: linkPoints(l.from, l.to) }));

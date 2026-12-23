@@ -277,7 +277,7 @@ pub(crate) fn first_stuck<'a>(order: impl IntoIterator<Item = &'a str>) -> Optio
         if part.map_or(parts > 0 || e.contains('#'), |k| k >= parts) {
             return Some(e);
         }
-        if !n.req.is_empty() && !n.req.iter().any(|r| taken.contains(&r.as_str())) {
+        if !hh_core::modules::cortex::opens_from(n, |r| taken.contains(&r)) {
             return Some(e);
         }
         taken.push(id);

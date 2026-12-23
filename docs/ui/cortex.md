@@ -13,14 +13,13 @@ strand and what a Theorem costs all come from the engine.
 - **The bar:** Insight and its yield, talent points free of those earned, the lines for a
   loaded setup ("Plan: N to take"), an open draft and what the next retirement changes, the
   meter to the next point, then the **Planner mode** checkbox and **Respec**.
-- **The tree** (449): five sectors around the core, each laid out tier by tier outward: two
+- **The tree** (449, 455): five sectors around the core, each laid out tier by tier outward: two
   entrances, tiers 2 to 4, Knowledge Exchange (one open book in all five), the capstone at the
   rim. A bridge sits between its two sectors, dashed to the talent at each end. Every line is
-  a prerequisite, none crosses another or runs under a talent it doesn't join
-  (`scripts/unit.mjs` checks both against content); one, in Vigilance, is routed round
-  outside the capstone (`ORBITS`), as straight lines can't avoid a crossing there. Every talent is always drawn. Nothing is hidden for
-  not being reached yet: a talent out of reach is dim (locked), and its hover outlines the
-  prerequisites it needs. Left-click adds a rank, right-click takes one back. The core shows
+  straight and works both ways: a talent at either end opens the other. None crosses another or
+  runs under a talent it doesn't join (`scripts/unit.mjs` checks both against content). Every
+  talent is always drawn. Nothing is hidden for not being reached yet: a talent out of reach is
+  dim (locked), and its hover names and outlines every talent that would open it (`near`). Left-click adds a rank, right-click takes one back. The core shows
   the free points and, above them, a diamond a branch and the count of free Axioms.
 - **The hint box** (`content/panels.json`, `cortex.help`; in planner mode
   `cortex.help_planner`) sits beside the wheel until a click says something else.
@@ -29,14 +28,17 @@ strand and what a Theorem costs all come from the engine.
 
 ## Axiom marks
 
-Matt's ruling of Dec 21 (434). Every Axiom mark draws in its branch's full color at all times
-(the `--cx-<branch>` token); nothing fades or grays one. State is brightness alone: a mark
-**glows** (`.cx-ax-glow`; a capstone's diamond, `.cx-ax-lit` on its node) while the player holds a free Axiom of
-that branch, and a Theorem's studs also while its Axioms are paying for that Theorem (learned,
-or unlearned and still working until the next retirement). Otherwise it is flat. In planner mode the rule reads the plan's own Axioms. The marks:
+Matt's ruling of Dec 21 (434), and of Dec 22 (455) for the plaques. Every Axiom mark draws in its
+branch's full color at all times (the `--cx-<branch>` token); nothing fades or grays one. A mark
+**glows** (`.cx-ax-glow`; a capstone's diamond, `.cx-ax-lit` on its node) while the player holds
+a free Axiom of that branch, and is flat otherwise. In planner mode the rule reads the plan's own
+Axioms. The marks:
 
-- **A plaque's studs** (the diamonds on top, one a branch) and its **cost diamonds** (the
-  line under the text, until it is learned).
+- **A plaque's diamonds** (`.cx-stud`, one a branch, on top): the plaque's only set. One is a
+  hollow outline while its Axiom isn't free, and filled and glowing (`.cx-stud-full`) while it is
+  free or is paying for this Theorem (learned, or unlearned and still working until the next
+  retirement). Each has its Axiom's hover card. Under the text a plaque says its standing only
+  when it has one: "learn" (it can be), "Learned", its number in a plan.
 - **The Available Axioms box:** it lists only branches with one free, so its marks all glow.
 - **The core:** five diamonds in ring order, then the count free.
 - **The five capstones:** the diamond glyph, both rings and the corner badge of an owned one
@@ -81,7 +83,7 @@ save it for later.
   so a modal holding the clock counts as paused). Off, by this or by the checkbox, the plan
   is kept: ticking the box again shows it as it was. Only Clear plan or a page reload
   empties it.
-- **Same rules, no budget.** Prerequisites, pick-one sockets and bridges apply as on the real
+- **Same rules, no budget.** The tree's lines, pick-one sockets and bridges apply as on the real
   tree, so a plan is always a legal tree; only the point limit is lifted. Left-click adds,
   right-click removes. The engine answers each click (`engine.cortexPlan`, wasm `cortex_plan`:
   the plan after the edit and its view, or why the edit is refused).
@@ -97,7 +99,7 @@ save it for later.
 - **Save** ("Save plan as") saves the plan as a setup of any size; Overwrite likewise. **Load**
   pulls a saved setup into the plan to edit and does not change the real talents. A setup that
   is not a legal tree in its own order (an old or imported one) is read as one: its talents in
-  order, one moved later when the talents it needs come after it, and what the tree can
+  order, one moved later when the talents that open it come after it, and what the tree can
   never take left out. A Theorem the setup paid for with Earth Tech's Axioms is left out too;
   the hint line says how many talents a load left out.
 

@@ -680,7 +680,7 @@ impl Content {
         }
     }
 
-    /// The Cortex: every node's sector and prerequisites are real, a split has parts and
+    /// The Cortex: every node's sector and lines are real, a split has parts and
     /// only a split does, a bridge joins two sectors and opens the talent at each end; every
     /// talent has exactly one effect row, with text and terms on known keys, and
     /// no row names nothing; every theorem names real sectors.

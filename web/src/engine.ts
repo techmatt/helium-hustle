@@ -1352,12 +1352,15 @@ export interface CortexNodeView {
   active_rank: number;
   active_pick: number | null;
   /** How the build differs from what works now (224): an addition starts the first day it
-   * can (a point frees up, a prerequisite becomes active) or at the next retirement; a
+   * can (a point frees up, a talent joined to it becomes active) or at the next retirement; a
    * removal or switch waits for the next retirement. */
   pending: 'adding' | 'removing' | 'switching' | null;
   /** (376) An open Cortex draft changed its rank or pick: uncommitted until play resumes. */
   draft: boolean;
+  /** The lines drawn to it from nearer the core (none: it opens from the core). */
   req: string[];
+  /** Every talent a line joins it to: any one at full rank opens it (455). */
+  near: string[];
   /** Each part's name, or for an unnamed part its effect's text (`named` says which). */
   parts: { name: string; named: boolean; effect: CortexEffectView | null }[];
   pick: number | null;

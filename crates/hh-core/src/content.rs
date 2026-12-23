@@ -102,10 +102,9 @@ pub const MODIFIER_KEYS: &[&str] = &[
     "industry_gain_mult",
     "fringe_gain_mult",
     "space_gain_mult",
-    "gathering_mult",
     "raw_gathering_mult",
     "energy_output_mult",
-    "refined_output_mult",
+    "propellant_output_mult",
     // 449: Steady supply's three goods (Titanium, Circuit Boards, Propellant).
     "processed_output_mult",
     "titanium_output_mult",

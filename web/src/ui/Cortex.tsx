@@ -75,7 +75,7 @@ const GLYPHS: Record<string, string> = {
   'retirement.chair':'<path d="M5.2 2.6 7.6 1.8l4.4 11.4H9.4z"/><path d="M4.4 13.2H19l-1 2.6H4.4z"/><path d="M6.5 15.4 4 22.5h2.6l2.4-7.1zM15.7 15.4 18.4 22.5H21L18.3 15.4z"/><path d="M9.6 15 14.8 22.5h-2.8L7.6 16.4z"/>',
 };
 
-// ---- the tree's drawing, by node id; its rules (ranks, prerequisites, kinds, parts, effects)
+// ---- the tree's drawing, by node id; its rules (ranks, lines, kinds, parts, effects)
 // come from the engine's view (`View.cortex`, content/cortex.json) ----
 type Kind = CortexNodeKind;
 /** `name` is the engine's: a real name when `named`, else the effect text. */
@@ -91,8 +91,10 @@ type Node = {
   lines: EffectGroup[];
   glyph: string;
   ranks: number;
-  /** Parents: any one at full rank opens it. None: it opens from the core. */
+  /** The lines drawn to it from nearer the core. None: it opens from the core. */
   req: string[];
+  /** Every talent a line joins it to, either way: any one at full rank opens it (455). */
+  near: string[];
   /** A split socket's parts: one may be picked. */
   parts?: Part[];
   /** Where it sits, and its drawn radius. */
@@ -108,7 +110,7 @@ const nextSector = (id: string) => SECTORS[(sectorIndex(id) + 1) % SECTORS.lengt
 const effectText = (e: CortexEffectView | null) => e?.text ?? 'No effect yet';
 const effectLines = (e: CortexEffectView | null): EffectGroup[] => e?.lines ?? [];
 
-type Theorem = { id: string; name: string; text: string; branches: string[]; cost: number };
+type Theorem = { id: string; name: string; text: string; branches: string[] };
 
 /** The tree as drawn, built once from the first view (content is fixed for the page). */
 let NODES: Node[] = [];
@@ -135,6 +137,7 @@ function layout(cx: CortexView): void {
       glyph: sp?.g ?? 'bridge',
       ranks: v.ranks,
       req: v.req,
+      near: v.near,
       parts: v.parts.length ? v.parts.map((p, k) => ({ name: p.name, named: p.named, text: effectText(p.effect), lines: effectLines(p.effect), glyph: sp?.pg?.[k] ?? 'axiom' })) : undefined,
       x: place[0],
       y: place[1],
@@ -143,7 +146,7 @@ function layout(cx: CortexView): void {
   }
   NODES = placed;
   BY_ID = new Map(NODES.map((n) => [n.id, n]));
-  THEOREMS = cx.theorems.map((t) => ({ id: t.id, name: t.name, text: effectText(t.effect), branches: t.sectors, cost: t.axioms }));
+  THEOREMS = cx.theorems.map((t) => ({ id: t.id, name: t.name, text: effectText(t.effect), branches: t.sectors }));
   EDGES = buildEdges();
 }
 
@@ -201,7 +204,8 @@ function refresh(cx: CortexView): void {
   live.axFree = Object.fromEntries(cx.sectors.map((x) => [x.id, x.axioms_free]));
 }
 /** (434, Matt, Dec 21) An Axiom mark is always in its branch's full color; it glows while
- * the player holds a free Axiom of that branch (a Theorem's studs also while learned). */
+ * the player holds a free Axiom of that branch. (455: a Theorem's diamonds also while it is
+ * learned, and hollow otherwise.) */
 const axGlow = (branch: string) => (live.axFree[branch] ?? 0) > 0;
 const GLOW = ' cx-ax-glow';
 const rank = (id: string) => live.ranks[id] ?? 0;
@@ -236,11 +240,13 @@ function retirementChanges(cx: CortexView): string {
 
 /** The tooltip's status line for a node (or one part of a split socket). */
 function why(n: Node, st: State, tpFree: number, part: number | null): string {
-  const parentName = (id: string) => {
+  const nearName = (id: string) => {
     const p = BY_ID.get(id);
     if (!p) return id;
     const r = rank(id);
-    return `${p.name}${p.ranks > 1 && r > 0 ? ` (${r}/${p.ranks})` : ''}`;
+    // A socket by its parts, "A / B": its own name ("Pick one: A or B") would run into the list's "or"s.
+    const name = p.parts && !p.named ? p.parts.map((x) => x.name).join(' / ') : p.name;
+    return `${name}${p.ranks > 1 && r > 0 ? ` (${r}/${p.ranks})` : ''}`;
   };
   const pick = live.picks[n.id];
   // 432: a plan's own lines: nothing in it is owned or bought.
@@ -255,9 +261,9 @@ function why(n: Node, st: State, tpFree: number, part: number | null): string {
       if (n.parts) return 'Lit. Click another part to switch, free; right-click to remove.';
       return n.kind === 'end' ? 'Owned: it granted an Axiom. Right-click to remove.' : 'Owned. Right-click to remove.';
     case 'locked':
-      return `Locked: needs ${n.req.map(parentName).join(' or ')} at full rank.`;
+      return `Locked: needs ${n.near.map(nearName).join(' or ')} at full rank.`;
     case 'partial':
-      return tpFree < 1 ? 'No free talent point for the next rank.' : 'Click for the next rank. Its children open at full rank.';
+      return tpFree < 1 ? 'No free talent point for the next rank.' : 'Click for the next rank. The talents joined to it open at full rank.';
     case 'open':
       return 'Open, but no free talent point.';
     default:
@@ -280,8 +286,8 @@ function slice(n: Node, i: number, r: number): string {
 }
 const partMid = (n: Node, i: number, r: number) => at(r, (partAngles(n, i)[0] + partAngles(n, i)[1]) / 2);
 
-/** One line per prerequisite: `d` runs from `from` (null: the core) to `to`, `back` the other
- * way; `feed`: one end is a bridge (a prerequisite both ways), in the other end's color. */
+/** One line a pair: `d` runs from `from` (null: the core) to `to`, `back` the other way; `feed`:
+ * one end is a bridge, in the other end's color. */
 type Edge = { key: string; from: Node | null; to: Node; d: string; back: string; color: string; feed: boolean };
 const path = (ps: XY[]) => `M ${ps.map(pt).join(' L ')}`;
 function buildEdges(): Edge[] {
@@ -293,32 +299,32 @@ function buildEdges(): Edge[] {
   });
 }
 /** Each lit talent's steps from the core through lit ones (a removal pending still lit): a
- * bridge's lit line flows from its nearer end. Drawing only: what opens is the engine's. */
+ * lit line flows from its nearer end. Drawing only: what opens is the engine's. */
 let STEPS = new Map<string, number>();
 function countSteps(): void {
   STEPS = new Map();
   let ring = NODES.filter((n) => n.req.length === 0 && drawRank(n.id) > 0);
   for (let k = 1; ring.length > 0; k++) {
     for (const n of ring) STEPS.set(n.id, k);
-    ring = NODES.filter((n) => !STEPS.has(n.id) && drawRank(n.id) > 0 && n.req.some((p) => STEPS.has(p)));
+    ring = NODES.filter((n) => !STEPS.has(n.id) && drawRank(n.id) > 0 && n.near.some((p) => STEPS.has(p)));
   }
 }
 /**
- * Lit: a prerequisite at full rank (or the core) and the node it opens owned. A bridge's line
- * is a prerequisite both ways: it lights with both ends owned, and the path to draw runs from
- * the end nearer the core, so its pulse flows into the node it opened.
+ * Lit: both ends owned, one of them at full rank (or the core). A line opens either way (455),
+ * so the path to draw runs from the end fewer lit steps from the core: its pulse flows into the
+ * node it opened.
  */
 function edgeLit(e: Edge): string | null {
   // Drawn ranks: a node pending removal still works, so its lines stay lit (224).
   const lit = (x: Node) => drawRank(x.id) > 0;
   const fullDrawn = (x: Node) => drawRank(x.id) >= x.ranks;
   if (!e.from) return lit(e.to) ? e.d : null;
-  const way = (a: Node, b: Node) => b.req.includes(a.id) && fullDrawn(a) && lit(b);
+  const way = (a: Node, b: Node) => fullDrawn(a) && lit(b);
   const [there, back] = [way(e.from, e.to), way(e.to, e.from)];
   if (there && back) return (STEPS.get(e.from.id) ?? 0) <= (STEPS.get(e.to.id) ?? 0) ? e.d : e.back;
   return there ? e.d : back ? e.back : null;
 }
-/** Whether an edge joins `n` and its prerequisite `p` (either way round: a bridge's line may be stored from `n`). */
+/** Whether an edge joins `n` and `p`, whichever it is stored from. */
 const joins = (e: Edge, n: Node, p: string) => (e.to === n && e.from?.id === p) || (e.from === n && e.to.id === p);
 
 
@@ -345,7 +351,7 @@ export const cortexTakeover: Takeover = {
 };
 
 type Hover = { id: string; part: number | null };
-/** A hovered locked node's prerequisite: at full rank, or still missing. */
+/** A talent joined to a hovered locked node, which would open it: at full rank, or still missing. */
 type Need = 'have' | 'miss';
 
 function Cortex({ s }: { s: Store }) {
@@ -507,7 +513,7 @@ function Cortex({ s }: { s: Store }) {
   // The tooltip follows the pointer without re-rendering the tree; after a render (a new
   // node, or longer text) it is placed again, now that its size is known. It takes the place
   // nearest the pointer, outward (away from the core) first, that fits and covers neither the
-  // pointer nor any of a hovered locked node's outlined prerequisites: beside the pointer, or
+  // pointer nor any of a hovered locked node's outlined neighbors: beside the pointer, or
   // just past the outlined nodes when they crowd it.
   const place = () => {
     const tree = treeRef.current;
@@ -568,10 +574,11 @@ function Cortex({ s }: { s: Store }) {
     pointer.current = [r.right, r.top + r.height / 2];
   };
   const hn = hover ? BY_ID.get(hover.id)! : null;
-  // A hovered locked node shows why: each prerequisite outlined, `have` at full rank, `miss` not.
+  // A hovered locked node shows why: each talent that would open it outlined, `have` at full
+  // rank, `miss` not.
   const needLock = hn && stateOf(hn) === 'locked' ? hn : null;
   const need: Record<string, Need> = {};
-  for (const p of needLock?.req ?? []) need[p] = fullIn(p) ? 'have' : 'miss';
+  for (const p of needLock?.near ?? []) need[p] = fullIn(p) ? 'have' : 'miss';
   const freeSectors = cx.sectors.filter((x) => x.axioms_free > 0);
   // The core's Axiom marks: a diamond a branch, then the count free, centered together.
   const AX_STEP = 11;
@@ -693,7 +700,7 @@ function Cortex({ s }: { s: Store }) {
               ))}
             </defs>
             {/* Sector floors and the rim that a hovered Theorem lights. No boundary line: inside the
-                bezel every drawn line is a prerequisite (the floors' tints tell the sectors apart). */}
+                bezel every drawn line joins two talents (the floors' tints tell the sectors apart). */}
             {SECTORS.map((s, i) => {
               const [a0, a1] = [center(i) - SPAN / 2, center(i) + SPAN / 2];
               const on = lit.includes(s.id);
@@ -747,7 +754,7 @@ function Cortex({ s }: { s: Store }) {
                 </g>
               );
             })}
-            {/* Links, one per prerequisite: dim traces, or glowing outward from the core once bought. */}
+            {/* Links, one a pair of talents: dim traces, or glowing outward from the core once bought. */}
             {EDGES.map((e) => {
               const lit = edgeLit(e);
               const on = lit !== null;
@@ -767,10 +774,10 @@ function Cortex({ s }: { s: Store }) {
                 </g>
               );
             })}
-            {/* A hovered locked node's way in: the lines from its prerequisites, cased so they read
+            {/* A hovered locked node's ways in: the lines from the talents joined to it, cased so they read
                 apart from any trace, solid from one at full rank, dotted from one still missing. */}
             {needLock &&
-              EDGES.filter((e) => needLock.req.some((p) => joins(e, needLock, p))).map((e) => {
+              EDGES.filter((e) => needLock.near.some((p) => joins(e, needLock, p))).map((e) => {
                 const p = e.to === needLock ? e.from!.id : e.to.id;
                 const d = e.to === needLock ? e.d : e.back;
                 return (
@@ -922,56 +929,43 @@ function Cortex({ s }: { s: Store }) {
                   >
                     <span class="cx-rivet cx-rivet-l" />
                     <span class="cx-rivet cx-rivet-r" />
-                    {/* 434 (Matt, Dec 21): each branch's stud in its full color always; it glows
-                        while one of that branch's Axioms is free, or while one is paying for
-                        this Theorem (learned, or working until the next retirement). */}
+                    {/* 455 (Matt, Dec 22): one diamond a branch, each with its Axiom's hover (404): a
+                        hollow outline in the branch's color, filled and glowing while one of that
+                        branch's Axioms is free or is paying for this Theorem (learned, or working
+                        until the next retirement). */}
                     <span class="cx-plaque-studs">
                       {t.branches.map((b) => {
                         const lit = have || works || axGlow(b);
                         return (
-                          <span key={b} class={`cx-stud${lit ? GLOW : ''}`} data-axiom-branch={b} data-lit={lit ? '1' : '0'} style={{ background: color(b), color: color(b) }} title={sectorOf(b).name} />
+                          <span key={b} class={`cx-stud${lit ? ` cx-stud-full${GLOW}` : ''}`} data-axiom-branch={b} data-lit={lit ? '1' : '0'} style={{ color: color(b) }} {...axiomHelp(b)}>
+                            <svg viewBox="0 0 20 20" aria-hidden="true">
+                              <path d="M10 2.2 17.8 10 10 17.8 2.2 10z" />
+                            </svg>
+                          </span>
                         );
                       })}
                     </span>
                     <span class="cx-plaque-name">{(t.name)}</span>
                     <span class="cx-plaque-text">{t.text}</span>
-                    <span class="cx-plaque-cost">
-                      {plan && have ? (
-                        // 432: its number in the plan's order; a right-click takes it out.
-                        <>
-                          Talent <b class="cx-plan-n">{planNumbers(t.id)[0]}</b> in the plan
-                        </>
-                      ) : have && !works ? (
-                        'Learned: works at your next retirement'
-                      ) : have ? (
-                        'Learned'
-                      ) : works ? (
-                        'Unlearned at your next retirement: works until then'
-                      ) : (
-                        <>
-                          {/* One Axiom of each branch: each diamond's hover is its branch's (404),
-                              and its color too, glowing while that branch has one free (434). */}
-                          {Array.from({ length: t.cost }, (_, k) => {
-                            const b: string | undefined = t.branches[k];
-                            const lit = !!b && axGlow(b);
-                            return (
-                              <span
-                                key={k}
-                                class={`cx-cost-ax${lit ? GLOW : ''}`}
-                                data-axiom-branch={b}
-                                data-lit={lit ? '1' : '0'}
-                                style={b ? { color: color(b) } : undefined}
-                                {...(b ? axiomHelp(b) : {})}
-                              >
-                                <Diamond />
-                              </span>
-                            );
-                          })}
-                          {/* 408: no "N Axioms, one of each branch" line. */}
-                          {can && <span class="cx-dim"> {plan ? 'plan' : 'learn'}</span>}
-                        </>
-                      )}
-                    </span>
+                    {/* Its standing, when there is one to say. */}
+                    {(have || works || can) && (
+                      <span class="cx-plaque-state">
+                        {plan && have ? (
+                          // 432: its number in the plan's order; a right-click takes it out.
+                          <>
+                            Talent <b class="cx-plan-n">{planNumbers(t.id)[0]}</b> in the plan
+                          </>
+                        ) : have ? (
+                          works ? 'Learned' : live.draft.has(t.id) ? 'Learned in this draft' : 'Learned: works at your next retirement'
+                        ) : works ? (
+                          'Unlearned at your next retirement: works until then'
+                        ) : plan ? (
+                          'plan'
+                        ) : (
+                          'learn'
+                        )}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -1004,7 +998,7 @@ function Socket({
   st: State;
   hover: number | null | undefined;
   refused: boolean;
-  /** Set when it is a prerequisite of the hovered locked node. */
+  /** Set when it would open the hovered locked node. */
   need: Need | undefined;
   onAdd: (part: number | null) => void;
   onRemove: () => void;
@@ -1122,7 +1116,7 @@ function Socket({
       data-rank={rank(n.id)}
       data-active-rank={activeRank}
       data-pick={pick ?? ''}
-      data-req={n.req.join(' ')}
+      data-near={n.near.join(' ')}
       data-r={r}
       data-need={need ?? ''}
       role="button"

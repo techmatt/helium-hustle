@@ -401,7 +401,7 @@ fn a_setup_keeps_its_order() {
 
 /// Matt (Dec 7; 290): a loaded loadout bigger than the points held takes what it can in its
 /// saved order, then each new point goes to the list's first entry that can be taken (one
-/// skipped for want of its prerequisite tried again each time), through retirements.
+/// skipped for want of a talent joined to it tried again each time), through retirements.
 #[test]
 fn a_loaded_list_fills_in_order_as_points_come() {
     let r = rules();
@@ -699,13 +699,13 @@ fn a_plan_of_any_size_saves_and_loads_in_its_order() {
     assert_eq!(g.career.cortex.order, plan.order[..9]);
 }
 
-/// A plan follows the tree's rules with only the point limit lifted: prerequisites, a
+/// A plan follows the tree's rules with only the point limit lifted: its lines, a
 /// socket's one part, a bridge from either end, what a removal would strand, a Theorem's Axioms
 /// (the plan's own).
 #[test]
 fn a_plan_is_always_a_legal_tree() {
     let empty = CortexSetup::default();
-    assert!(plan_add(&empty, "logic-rational", None).is_err(), "its prerequisite isn't planned");
+    assert!(plan_add(&empty, "logic-rational", None).is_err(), "nothing joined to it is planned");
     assert!(plan_add(&empty, "logic-introspect", Some(0)).is_err());
     let p = twelve();
     assert!(plan_add(&p, "logic-root", None).is_err(), "at full rank");
@@ -720,7 +720,10 @@ fn a_plan_is_always_a_legal_tree() {
     let b = plan_add(&b, "logistics-power", Some(0)).unwrap();
     assert_eq!(b.order.len(), 14);
     // A removal that would strand a talent is refused, as on the real tree.
-    assert!(plan_step(&p, cortex::PlanEdit::Remove { node: "logic-root".into() }).is_err());
+    assert!(plan_step(&p, cortex::PlanEdit::Remove { node: "logic-exchange".into() }).is_err());
+    // An entrance may go while another holds what it opened, a line inward counting (455).
+    let q = plan_step(&p, cortex::PlanEdit::Remove { node: "logic-root".into() }).unwrap();
+    assert_eq!(q.order[..4], ["logic-research", "logic-science", "logic-introspect#1", "logic-rational"]);
     assert!(plan_step(&p, cortex::PlanEdit::Remove { node: "logic-memory".into() }).is_ok());
     // A Theorem takes one Axiom of each of its branches, from the plan's own capstones.
     let learn = |p: &CortexSetup, t: &str| plan_step(p, cortex::PlanEdit::Learn { theorem: t.into() });

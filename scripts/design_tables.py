@@ -150,15 +150,19 @@ def talents(d):
             text = f"\"{texts[id]}\""
         return text if n["sector"] == home else f"{sectors[n['sector']]}{"'" if sectors[n['sector']].endswith('s') else "'s"} {text}"
 
-    # A talent's tier: 1 for an entrance, else one past its nearest prerequisite in its branch.
+    # Every talent a line joins it to: any one opens it, whichever is farther from the core (455).
+    near = {id: n.get("req", []) + [m for m, o in nodes.items() if id in o.get("req", []) and m not in n.get("req", [])]
+            for id, n in nodes.items()}
+
+    # A talent's tier: 1 for an entrance, else one past the nearest talent a line joins it from.
     tiers = {id: 1 for id, n in nodes.items() if not n.get("req")}
     while True:
         more = {}
         for id, n in nodes.items():
-            near = [tiers[q] for q in n.get("req", []) if q in tiers and nodes[q]["sector"] == n["sector"]
+            inner = [tiers[q] for q in n.get("req", []) if q in tiers and nodes[q]["sector"] == n["sector"]
                     and nodes[q]["kind"] != "bridge"]
-            if near and n["kind"] != "bridge" and tiers.get(id, 99) > min(near) + 1:
-                more[id] = min(near) + 1
+            if inner and n["kind"] != "bridge" and tiers.get(id, 99) > min(inner) + 1:
+                more[id] = min(inner) + 1
         if not more:
             break
         tiers.update(more)
@@ -174,7 +178,8 @@ def talents(d):
                 text += f"; gives 1 {sname} Axiom"
             if n.get("ranks", 1) != 1:
                 text += f" (a rank; {n['ranks']} ranks)"
-            opens = " or ".join(ref(q, s) for q in n.get("req", [])) or "the core"
+            # An entrance is always open, so what else joins it doesn't matter.
+            opens = " or ".join(ref(q, s) for q in near[n["id"]]) if n.get("req") else "the core"
             body.append([str(tiers[n["id"]]), name, text, opens])
         blocks.append(f"## {sname}\n\n" + table(["Tier", "Name", "Effect", "Opened by any one of"], body))
 

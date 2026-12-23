@@ -179,9 +179,10 @@ fn probes(r: &Rules, g: &GameState, m: &mut Numbers) {
     }
     put(m, "probe, every axis rank 2: Attention growth factor", attention::growth_mult(r, &ranked));
     put(m, "probe, every axis rank 2: Active Earth Tech multiplier", earth_tech::active_mult(r, &ranked));
-    let credits0 = ranked.amount("credits");
+    let had = ["credits", "insight"].map(|x| ranked.amount(x));
     cortex::day(r, &mut ranked);
-    put(m, "probe, every axis rank 2: Cortex credits a day", ranked.amount("credits") - credits0);
+    put(m, "probe, every axis rank 2: Cortex credits a day", ranked.amount("credits") - had[0]);
+    put(m, "probe, every axis rank 2: Cortex Insight a day", ranked.amount("insight") - had[1]);
     let mut land = g.clone();
     land.run.land_bought += 3;
     put(m, "probe, 3 land bought: land price", economy::land_price(r, &land));

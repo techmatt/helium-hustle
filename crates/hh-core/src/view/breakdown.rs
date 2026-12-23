@@ -90,7 +90,7 @@ pub(super) fn source_label(g: &GameState, source: &str) -> String {
             "event" => "Events",
             // 392: Earth Tech's funnel share, out of the science that made it.
             crate::modules::earth_tech::FUNNEL_SOURCE => "Sent to Earth Tech",
-            // The Cortex talents' science and credits a day (`cortex::day`; read raw before 392).
+            // The Cortex talents' science, credits and Insight a day (`cortex::day`; read raw before 392).
             "cortex" => "Cortex talents",
             // (397) These four read raw until now: the achievements' credits a day, ATLAS's
             // grid drain, the science from studying scouts, the Mass Driver's cargo and pulse.

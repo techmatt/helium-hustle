@@ -49,10 +49,14 @@ pub struct CortexNode {
     pub name: Option<String>,
     #[serde(default = "one")]
     pub ranks: u32,
-    /// Prerequisites: any one at full rank opens it (449); none, the core. A bridge and the
-    /// talent at each of its ends name each other.
+    /// The lines drawn to it from nearer the core; none: it opens from the core. A bridge and
+    /// the talent at each of its ends name each other. The rule reads [`CortexNode::near`].
     #[serde(default)]
     pub req: Vec<String>,
+    /// Every talent a line joins it to, whichever is farther from the core: any one at full
+    /// rank opens it (455). Its `req`, then those whose `req` names it (built at load).
+    #[serde(skip)]
+    pub near: Vec<String>,
     /// A split socket's parts' names (`null`: unnamed): one is picked.
     #[serde(default)]
     pub parts: Vec<Option<String>>,
@@ -129,6 +133,12 @@ impl Cortex {
             }
         }
         c.node_at = c.nodes.iter().enumerate().map(|(i, n)| (n.id.clone(), i)).collect();
+        for i in 0..c.nodes.len() {
+            let n = &c.nodes[i];
+            let out = c.nodes.iter().filter(|m| m.req.contains(&n.id) && !n.req.contains(&m.id)).map(|m| m.id.clone());
+            let near = n.req.iter().cloned().chain(out).collect();
+            c.nodes[i].near = near;
+        }
         let text = |c: &Cortex, talent: &str| c.effect(talent).map_or_else(|| talent.to_string(), |e| e.text.clone());
         for i in 0..c.nodes.len() {
             let n = &c.nodes[i];

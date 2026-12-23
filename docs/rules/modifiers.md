@@ -38,7 +38,7 @@ its keys while on (which and how much: [../tables/ideology.md](../tables/ideolog
 | the four `<track>_gain_mult` keys; `energy_output_mult`, `titanium_output_mult` | Cortex talents; Earth Tech (the Fringe Axioms' add-ons) | each its one rule: *Talent keys* below; [earth_tech.md](earth_tech.md) |
 | `escalation_excess_mult` | the Abstract Theorems research (each tier, for its run) | the yearly escalation's excess over ×1 ([boredom.md](boredom.md)) |
 | The rest (`humanist_growth_mult` to `land_cost_growth_mult` in `MODIFIER_KEYS`) | Cortex talents; Earth Tech's projects and research too for `fund_cost_mult` (and the Meditation Garden row's Fund −10% pick), `cloud_compute_credit_mult`, `dream_relief_mult` | each its one rule: *Talent keys* below |
-| 271's keys (`buy_power_cost_mult` to `gap_days_mult`) | Earth Tech's grid: its projects, research and rows; Achievements row 2 for `gap_days_mult` (282) | each its one rule: [earth_tech_rows.md](earth_tech_rows.md) |
+| 271's keys (`buy_power_cost_mult` to `gap_days_mult`) | Earth Tech's grid: its projects, research and rows; Achievements row 2 for `gap_days_mult` (282); a Cortex talent for `ice_extractor_output_mult` (455) | each its one rule: [earth_tech_rows.md](earth_tech_rows.md) |
 
 A building lists the keys that multiply its output (`output_modifiers`), and may list keys
 that multiply its price (`cost_modifiers`); a resource the keys that multiply every
@@ -72,9 +72,10 @@ modifier key among them also takes the sources in the table above.
 | `ideology_gap_decay_mult` | the retirement's daily ideology loss, 1 − the half-life factor |
 | `fund_society_add` | Society Earth Tech each Fund adds (an open track; not counted as made) |
 | `fund_nationalist_concern_add` | alert level each Fund Nationalists adds (once its bar runs) |
-| `credits_per_day`, `science_per_day`, `credits_per_day_per_rank` | produced each day after the buildings (`cortex::day`), the last × the positive ideology ranks summed |
+| `credits_per_day`, `science_per_day`, `insight_per_day_per_rank` | produced each day after the buildings (`cortex::day`), the last × the positive ideology ranks summed, no Insight yield on it (455) |
 | `processors_add` | processors beside the buildings' grants (`programs::capacity`, `economy::refresh`) |
-| `gathering_mult`, `raw_gathering_mult`, `processed_output_mult` (449: Titanium, Circuit Boards and Propellant), `titanium_output_mult`, `refined_output_mult`, `energy_output_mult`, `epiphany_output_mult` | buildings' output of a resource whose row lists the key (`output_modifiers` in `resources.json`; `economy::resource_factor`) |
+| `ice_extractor_output_mult` (455) | the Ice Extractor's output (its `output_modifiers` in `buildings.json`) |
+| `raw_gathering_mult`, `processed_output_mult` (449: Titanium, Circuit Boards and Propellant), `titanium_output_mult`, `propellant_output_mult` (455), `energy_output_mult`, `epiphany_output_mult` | buildings' output of a resource whose row lists the key (`output_modifiers` in `resources.json`; `economy::resource_factor`) |
 | `building_energy_upkeep_mult` | buildings' Energy upkeep |
 | `battery_energy_add`, `fabricator_energy_cut` (449) | a copy's own rate (`talent_rates` in `buildings.json`; [buildings.md](buildings.md), *Rates a talent changes*) |
 | `project_rate_mult` (449) | the most a project takes of every resource a day ([projects.md](projects.md), *Cost and the most a day*) |

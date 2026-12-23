@@ -1,6 +1,6 @@
 //! The Cortex tree's shape and its newest effects (449; docs/rules/cortex.md, *The tree*):
-//! what each capstone costs by which routes, bridges as crossings on a played state, and War
-//! Footing, Steady supply, Battery Energy, the Fabricator's upkeep and Head start in play.
+//! what each capstone costs by which routes, lines that work both ways (455) and bridges as
+//! crossings on a played state, 455's changed talents, and War Footing, Steady supply, Battery Energy, the Fabricator's upkeep and Head start in play.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -8,7 +8,7 @@ use super::support::{act, own, put, retire};
 use super::{f, rules, set, set_rank};
 use crate::content::{content, CortexNode, NodeKind};
 use crate::modules::{cortex, economy, projects};
-use crate::state::{Amount, Verb};
+use crate::state::{Amount, CortexSetup, Verb};
 use crate::{Action, Fx, GameState, Rules};
 
 type Id = &'static str;
@@ -41,7 +41,7 @@ fn routes(end: Id, most: usize) -> Vec<Vec<Id>> {
         if n.req.is_empty() {
             out.push(r.clone());
         }
-        for p in n.req.iter().filter(|p| !r.contains(&p.as_str())) {
+        for p in n.near.iter().filter(|p| !r.contains(&p.as_str())) {
             back(p, &r, most, out);
         }
     }
@@ -52,19 +52,25 @@ fn routes(end: Id, most: usize) -> Vec<Vec<Id>> {
 
 /// The fewest more talents that reach `end` with `held` taken.
 fn more(held: &[Id], end: Id) -> usize {
+    reach(held, |n| &n.near)[end]
+}
+
+/// The fewest more talents that reach each talent with `held` taken, one opening from any of
+/// its `from`.
+fn reach(held: &[Id], from: impl Fn(&'static CortexNode) -> &'static [String]) -> BTreeMap<Id, usize> {
     let mut far: BTreeMap<Id, usize> = held.iter().map(|h| (*h, 0)).collect();
     loop {
         let mut moved = false;
         for n in nodes() {
-            let from = n.req.iter().filter_map(|p| far.get(p.as_str())).min().copied();
-            let Some(d) = (if n.req.is_empty() { Some(0) } else { from }).map(|d| d + 1) else { continue };
+            let near = from(n).iter().filter_map(|p| far.get(p.as_str())).min().copied();
+            let Some(d) = (if n.req.is_empty() { Some(0) } else { near }).map(|d| d + 1) else { continue };
             if far.get(n.id.as_str()).is_none_or(|x| d < *x) {
                 far.insert(&n.id, d);
                 moved = true;
             }
         }
         if !moved {
-            return far[end];
+            return far;
         }
     }
 }
@@ -95,7 +101,7 @@ fn least(ends: &[Id]) -> usize {
         while moved {
             moved = false;
             for (w, n) in ns.iter().enumerate() {
-                for v in n.req.iter().map(|p| at[p.as_str()]) {
+                for v in n.near.iter().map(|p| at[p.as_str()]) {
                     if best[set][w] + 1 < best[set][v] {
                         best[set][v] = best[set][w] + 1;
                         moved = true;
@@ -158,6 +164,13 @@ fn one_to_five_capstones_cost_6_11_17_22_28() {
         *at = least(&some).min(*at);
     }
     assert_eq!(cheapest, [6, 11, 17, 22, 28]);
+}
+
+/// 455: lines that work both ways make no single talent cheaper than lines followed only
+/// outward from the core.
+#[test]
+fn no_talent_is_cheaper_for_two_way_lines() {
+    assert_eq!(reach(&[], |n| &n.near), reach(&[], |n| &n.req));
 }
 
 /// Every branch is two entrances, tiers 2 to 4, its Knowledge Exchange, its capstone: the
@@ -234,6 +247,127 @@ fn a_bridge_crosses_either_way_and_strands_nothing() {
     set(&mut g, cortex::INSIGHT, "1000000");
     add(&r, &mut g, "serenity-attention").unwrap();
     assert_eq!(g.career.cortex.rank("serenity-attention"), 1, "opened from Logistics");
+}
+
+/// 455 (Matt's example): a line opens the talent nearer the core too, in the real tree and in
+/// a plan. The talents that open a locked one are all in the view's `near`; what a removal
+/// may take follows the same lines, and two talents never hold each other up.
+#[test]
+fn a_line_opens_the_talent_at_either_end() {
+    let r = rules();
+    let mut g = open(&r, "1000000");
+    let path = ["serenity-dream", "serenity-sleep", "serenity-introspect", "serenity-retire"];
+    for n in path {
+        assert!(add(&r, &mut g, "serenity-attention").is_err(), "before {n}");
+        add(&r, &mut g, n).unwrap();
+    }
+    let state = |g: &GameState, id: &str| {
+        let v = r.view(g).cortex.unwrap();
+        v.nodes.iter().find(|n| n.id == id).map(|n| (n.state, n.near.to_vec())).unwrap()
+    };
+    let (st, near) = state(&g, "serenity-attention");
+    assert_eq!(st, cortex::NodeState::Buyable, "Retirement opens Attention");
+    assert_eq!(near, ["serenity-calm", "serenity-humanist", "bridge-serenity-logistics", "serenity-retire"]);
+    // On inward, down to an entrance's neighbor.
+    for n in ["serenity-attention", "serenity-calm"] {
+        add(&r, &mut g, n).unwrap();
+    }
+    // The lone way in holds all six up; the far end alone may go.
+    for n in &path[..3] {
+        assert!(remove(&r, &mut g, n).unwrap_err().contains("depend"), "{n}");
+    }
+    assert!(remove(&r, &mut g, "serenity-attention").is_err(), "Calm hangs from it");
+    // A second way in, at the other end: now the first may go from the core outward, but the
+    // last two never hold each other up.
+    add(&r, &mut g, "serenity-cap").unwrap();
+    for n in path {
+        remove(&r, &mut g, n).unwrap();
+    }
+    assert!(remove(&r, &mut g, "serenity-cap").is_err(), "Calm and Attention can't hold each other up");
+
+    // The same in a plan, and a saved setup reads as one in its order.
+    let step = |p: &CortexSetup, node: &str| {
+        let part = (content().cortex.node(node).unwrap().kind == NodeKind::Split).then_some(0);
+        cortex::plan_edit(p, &cortex::PlanEdit::Add { node: node.into(), part })
+    };
+    let empty = CortexSetup::default();
+    assert!(step(&empty, "serenity-attention").is_err());
+    let plan = path.iter().chain(&["serenity-attention"]).fold(empty, |p, n| step(&p, n).unwrap());
+    assert_eq!(cortex::plan_from(&plan), plan, "every entry opens in turn");
+    // Loaded for real, with a point for each: the whole of it, in order.
+    let mut g = open(&r, "1000000");
+    r.apply(&mut g, &Action::SaveTalents { slot: None, name: "p".into(), plan: Some(plan.clone()) }).unwrap();
+    r.apply(&mut g, &Action::LoadTalents { setup: 0 }).unwrap();
+    assert_eq!(g.career.cortex.order, plan.order);
+}
+
+/// 455: Low profile and the alert level a Fund adds share no line any more.
+#[test]
+fn low_profile_opens_no_fund_talent() {
+    assert_eq!(node("vigilance-fund").near, ["vigilance-concern", "vigilance-exchange"]);
+    assert!(!node("vigilance-profile").near.contains(&"vigilance-fund".to_string()));
+}
+
+/// 455's Logistics picks: +30% on Propellant alone, and half again an Ice Extractor's Ice.
+#[test]
+fn the_logistics_picks_raise_propellant_and_ice_extractors() {
+    let r = rules();
+    let mut g = open(&r, "0");
+    g.run.buildings.clear();
+    own(&mut g, "ice_extractor", 2);
+    let pick = |g: &mut GameState, id: &str| {
+        g.career.cortex.ranks.insert(id.into(), 1);
+        g.career.cortex.picks.insert(id.into(), 1);
+    };
+    pick(&mut g, "logistics-power");
+    let factors =
+        |g: &GameState| ["propellant", "circuits", "titanium", "ice"].map(|x| economy::resource_factor(&r, g, x));
+    assert_eq!(factors(&g), [f("1.3"), Fx::ONE, Fx::ONE, Fx::ONE]);
+    let ice = |g: &mut GameState| {
+        set(g, "energy", "20");
+        set(g, "ice", "0");
+        r.advance(g, 1);
+        g.run.today.flows["ice"]["building:ice_extractor"].produced
+    };
+    assert_eq!(ice(&mut g), f("2"));
+    pick(&mut g, "logistics-stock");
+    assert_eq!(ice(&mut g), f("3"));
+    assert_eq!(factors(&g), [f("1.3"), Fx::ONE, Fx::ONE, Fx::ONE], "the Extractors' own, not a gathering bonus");
+}
+
+/// 455: 0.1 Insight a day per positive ideology rank: flat (no yield bonus multiplies it), on
+/// played days and not in a retirement's gap, in Insight's daily rate and its breakdown.
+#[test]
+fn insight_a_day_per_positive_rank_is_flat_and_pays_played_days() {
+    let r = rules();
+    let mut g = open(&r, "0");
+    g.career.flags.insert(crate::modules::timeline::REVEAL_FLAG.into());
+    g.run.programs.iter_mut().for_each(|p| p.entries.clear());
+    // Two positive axes and a negative one, with Humanist's rank and a talent on the yield.
+    for (axis, k) in [("humanist", 3), ("nationalist", 2), ("rationalist", -2)] {
+        set_rank(&r, &mut g, axis, k);
+    }
+    for (id, k) in [("rhetoric-ranks", 0), ("logic-introspect", 0)] {
+        g.career.cortex.ranks.insert(id.into(), 1);
+        g.career.cortex.picks.insert(id.into(), k);
+    }
+    assert!(crate::modifiers::modifier(&r, &g, cortex::YIELD_KEY) > f("1.25"));
+    let v = r.view(&g);
+    let rate = v.resources.iter().find(|x| x.id == cortex::INSIGHT).unwrap().per_day;
+    assert_eq!(rate, f("0.5"), "the daily rate");
+    r.advance(&mut g, 1);
+    assert_eq!(g.amount(cortex::INSIGHT), f("0.5"));
+    let v = r.view(&g);
+    let b = v.breakdown.iter().find(|b| b.resource == cortex::INSIGHT).unwrap();
+    assert_eq!(
+        b.rows.iter().map(|x| (x.label.as_str(), x.produced)).collect::<Vec<_>>(),
+        [("Cortex talents", f("0.5"))]
+    );
+    let credits = |g: &GameState| g.run.today.flows.get("credits").and_then(|m| m.get("cortex")).copied();
+    assert!(credits(&g).is_none(), "and no Credits");
+    let held = g.amount(cortex::INSIGHT);
+    retire(&r, &mut g);
+    assert_eq!(g.amount(cortex::INSIGHT), held, "the gap pays none");
 }
 
 /// War Footing: a project takes twice as much of every resource a day, by the slider's most, a

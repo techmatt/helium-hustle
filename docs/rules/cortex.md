@@ -39,15 +39,18 @@ consumes nothing, so any respec is free (it waits for the retirement: *Switching
 each two entrances from the core, talents of tiers 2 to 4, its **Knowledge Exchange** (opened
 by any tier 4 talent) and its capstone (449). Nodes are of kind `node`, `split` (a "Pick one" socket, an OR
 block: one part lit, switching parts free once owned), `end` (the capstone: an Axiom at full
-rank) and `bridge` (a crossing between two neighbors: opened by the tier 3 talent at either
-end, it opens the one at the other). A node, part or Theorem without a `name` is
+rank) and `bridge` (a crossing between the tier 3 talents
+of two neighbors). A node, part or Theorem without a `name` is
 unnamed (the view calls it by its effect's text, a pair Theorem by its sectors). A node costs
-one point a rank (`ranks`, 1 by default) and opens once any one of its `req` is at full rank;
-none, from the core. A capstone costs 6 points; a neighbor's then 5 more over the bridge, or 6
+one point a rank (`ranks`, 1 by default). **Lines work both ways** (455): it opens once any one
+talent a line joins it to is at full rank, whichever of the two is farther from the core; an
+entrance (no `req`) opens from the core. `req` lists the lines drawn from nearer the core, `near`
+(built at load) every neighbor, and one function reads it (`cortex::opens_from`) for the tree, a
+draft, a plan and a loaded setup. A capstone costs 6 points; a neighbor's then 5 more over the bridge, or 6
 when the first route missed the bridge's talent; one to five cost 6, 11, 17, 22 and 28 at the
 cheapest (`tests/cortex_tree.rs`). Rank removal is refused while it would leave a node
-without a path to the core through full-rank parents (a least fixed point, so a loop can't
-hold itself up), or while its Axiom pays for a learned Theorem. **Axioms are typed by branch**
+without a path to the core through full-rank neighbors (a least fixed point, so two talents
+can't hold each other up), or while its Axiom pays for a learned Theorem. **Axioms are typed by branch**
 (Matt, Dec 5; 270): an end node gives one of its own sector's. A **Grand Theorem** costs one
 Axiom of each of its `sectors` (a pair two, Epiphany, the Unified Theorem, one of each of the
 five); a sector's spent never passes its earned (`cortex::axioms_earned_by`,
@@ -63,7 +66,9 @@ Theorem) with its `text` and its terms, each a key and a `per_rank`. A **modifie
 product; a **talent key** (`cortex::TALENT_KEYS`) adds `per_rank` × rank to a sum the one rule
 naming it reads (`cortex::bonus`). A term with `decay_per_year` (Epiphany) adds its part
 × `decay_per_year`^(run days ÷ `days_per_year`) in every run once the career has retired,
-nothing before its first retirement. A **growth cut** scales only a curve's step above ×1: a step `s`
+nothing before its first retirement. **Income a day** (`cortex::day`) is produced on played days,
+none in a retirement's gap; its Insight (0.1 per positive ideology rank) is flat, multiplied by no
+`insight_yield_mult` source. A **growth cut** scales only a curve's step above ×1: a step `s`
 becomes 1 + (`s` − 1) × the key (`economy::cut_step`). A row may add a
 `grant` a rank (a **start-of-run talent**: Head start): paid at each run's start and when
 bought, at most once a run per rank (`Run.cortex_paid`), so one bought on a timeline's first

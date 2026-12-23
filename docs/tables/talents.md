@@ -10,13 +10,13 @@ Every talent costs 1 point a rank, and has 1 rank unless its row says more. A bl
 |---|---|---|---|
 | 1 |  | Boredom cap +1000 | the core |
 | 1 |  | Dream costs 30% less Energy | the core |
-| 2 |  | Pick one: Commands generate 30% less boredom **or** Theorize removes 30% more boredom | "Boredom cap +1000" |
-| 2 |  | Humanist ideology gain +20% | "Boredom cap +1000" or "Dream costs 30% less Energy" |
-| 2 |  | Pick one: **Lucid Dreams**: Dream removes 20% more boredom **or** **Deep Sleep**: Dream generates 0.1 Insight | "Dream costs 30% less Energy" |
-| 3 |  | Attention decreases 20% faster | "Commands generate 30% less boredom / Theorize removes 30% more boredom" or "Humanist ideology gain +20%" or the bridge Calm industry |
-| 3 |  | Introspect costs 25% less Energy | "Humanist ideology gain +20%" or "Lucid Dreams / Deep Sleep" or the bridge Long watch |
-| 4 |  | Retirement is 1 year shorter | "Attention decreases 20% faster" or "Introspect costs 25% less Energy" |
-| 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "Retirement is 1 year shorter" |
+| 2 |  | Pick one: Commands generate 30% less boredom **or** Theorize removes 30% more boredom | "Boredom cap +1000" or "Attention decreases 20% faster" |
+| 2 |  | Humanist ideology gain +20% | "Boredom cap +1000" or "Dream costs 30% less Energy" or "Attention decreases 20% faster" or "Introspect costs 25% less Energy" |
+| 2 |  | Pick one: **Lucid Dreams**: Dream removes 20% more boredom **or** **Deep Sleep**: Dream generates 0.1 Insight | "Dream costs 30% less Energy" or "Introspect costs 25% less Energy" |
+| 3 |  | Attention decreases 20% faster | "Commands generate 30% less boredom / Theorize removes 30% more boredom" or "Humanist ideology gain +20%" or the bridge Calm industry or "Retirement is 1 year shorter" |
+| 3 |  | Introspect costs 25% less Energy | "Humanist ideology gain +20%" or "Lucid Dreams / Deep Sleep" or the bridge Long watch or "Retirement is 1 year shorter" |
+| 4 |  | Retirement is 1 year shorter | "Attention decreases 20% faster" or "Introspect costs 25% less Energy" or Knowledge Exchange |
+| 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "Retirement is 1 year shorter" or "Society gain +10%" |
 | 6 | Capstone | Society gain +10%; gives 1 Serenity Axiom | Knowledge Exchange |
 
 ## Logistics
@@ -25,16 +25,16 @@ Every talent costs 1 point a rank, and has 1 rank unless its row says more. A bl
 |---|---|---|---|
 | 1 | Head start | Each run starts with +500 Credits and +100 of every other basic good (Regolith, Ice, Helium-3, Titanium, Circuit Boards, Propellant) | the core |
 | 1 | Steady supply | Titanium, Circuit Board and Propellant output +10% | the core |
-| 2 |  | Buy Power gives 25% more Energy | Head start |
-| 2 |  | Regolith, Ice and Helium-3 gathering +10% | Head start or Steady supply |
-| 2 | Cold Fabrication | Circuit Board output +20%, and each Fabricator uses 1 less Energy a day | Steady supply |
-| 3 | Passive Thermal Regeneration | Each Battery makes 2 Energy a day | "Buy Power gives 25% more Energy" or the bridge Calm industry |
-| 3 |  | Launch pads are 25% bigger | "Regolith, Ice and Helium-3 gathering +10%" |
-| 3 |  | Pick one: **Overclock**: Energy production +10% **or** **Refinery**: Propellant and Circuit Board output +20% | "Regolith, Ice and Helium-3 gathering +10%" or Cold Fabrication or the bridge Lean grid |
-| 4 |  | Overclock Mining and Overclock Factories last 2 days longer | Passive Thermal Regeneration or "Launch pads are 25% bigger" |
-| 4 |  | Pick one: Every storage cap but Energy's +25% **or** +10% to all resource gathering | "Launch pads are 25% bigger" or "Overclock / Refinery" |
-| 4 |  | Titanium contributions to global projects +25% | "Overclock / Refinery" |
-| 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "Overclock Mining and Overclock Factories last 2 days longer" or "Every storage cap but Energy's +25% / +10% to all resource gathering" or "Titanium contributions to global projects +25%" |
+| 2 |  | Buy Power gives 25% more Energy | Head start or Passive Thermal Regeneration |
+| 2 |  | Regolith, Ice and Helium-3 gathering +10% | Head start or Steady supply or "Launch pads are 25% bigger" or "Overclock / Propellant output +30%" |
+| 2 | Cold Fabrication | Circuit Board output +20%, and each Fabricator uses 1 less Energy a day | Steady supply or "Overclock / Propellant output +30%" |
+| 3 | Passive Thermal Regeneration | Each Battery makes 2 Energy a day | "Buy Power gives 25% more Energy" or the bridge Calm industry or "Overclock Mining and Overclock Factories last 2 days longer" |
+| 3 |  | Launch pads are 25% bigger | "Regolith, Ice and Helium-3 gathering +10%" or "Overclock Mining and Overclock Factories last 2 days longer" or "Every storage cap but Energy's +25% / Ice Extractors produce 50% more Ice" |
+| 3 |  | Pick one: **Overclock**: Energy production +10% **or** Propellant output +30% | "Regolith, Ice and Helium-3 gathering +10%" or Cold Fabrication or the bridge Lean grid or "Every storage cap but Energy's +25% / Ice Extractors produce 50% more Ice" or "Titanium contributions to global projects +25%" |
+| 4 |  | Overclock Mining and Overclock Factories last 2 days longer | Passive Thermal Regeneration or "Launch pads are 25% bigger" or Knowledge Exchange |
+| 4 |  | Pick one: Every storage cap but Energy's +25% **or** Ice Extractors produce 50% more Ice | "Launch pads are 25% bigger" or "Overclock / Propellant output +30%" or Knowledge Exchange |
+| 4 |  | Titanium contributions to global projects +25% | "Overclock / Propellant output +30%" or Knowledge Exchange |
+| 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "Overclock Mining and Overclock Factories last 2 days longer" or "Every storage cap but Energy's +25% / Ice Extractors produce 50% more Ice" or "Titanium contributions to global projects +25%" or "Shipyard output +5% (warships)" |
 | 6 | Capstone | Shipyard output +5% (warships); gives 1 Logistics Axiom | Knowledge Exchange |
 
 ## Logic
@@ -43,13 +43,13 @@ Every talent costs 1 point a rank, and has 1 rank unless its row says more. A bl
 |---|---|---|---|
 | 1 |  | +3 processors, +2 Science a day | the core |
 | 1 |  | All research costs 10% less | the core |
-| 2 |  | Rationalist ideology gain +20% | "+3 processors, +2 Science a day" |
-| 2 |  | Science gain +10% | "+3 processors, +2 Science a day" or "All research costs 10% less" |
-| 3 |  | Pick one: Introspect yields +25% Insight **or** Introspect also produces 0.1 Science | "Rationalist ideology gain +20%" or "Science gain +10%" or the bridge Lean grid |
-| 3 |  | Research completed in an earlier timeline costs 25% less | "Science gain +10%" or the bridge Peer review |
-| 4 |  | Run Simulations also yields 0.1 Insight | "Introspect yields +25% Insight / Introspect also produces 0.1 Science" |
-| 4 |  | Science contributions to global projects +25% | "Introspect yields +25% Insight / Introspect also produces 0.1 Science" or "Research completed in an earlier timeline costs 25% less" |
-| 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "Run Simulations also yields 0.1 Insight" or "Science contributions to global projects +25%" |
+| 2 |  | Rationalist ideology gain +20% | "+3 processors, +2 Science a day" or "Introspect yields +25% Insight / Introspect also produces 0.1 Science" |
+| 2 |  | Science gain +10% | "+3 processors, +2 Science a day" or "All research costs 10% less" or "Introspect yields +25% Insight / Introspect also produces 0.1 Science" or "Research completed in an earlier timeline costs 25% less" |
+| 3 |  | Pick one: Introspect yields +25% Insight **or** Introspect also produces 0.1 Science | "Rationalist ideology gain +20%" or "Science gain +10%" or the bridge Lean grid or "Run Simulations also yields 0.1 Insight" or "Science contributions to global projects +25%" |
+| 3 |  | Research completed in an earlier timeline costs 25% less | "Science gain +10%" or the bridge Peer review or "Science contributions to global projects +25%" |
+| 4 |  | Run Simulations also yields 0.1 Insight | "Introspect yields +25% Insight / Introspect also produces 0.1 Science" or Knowledge Exchange |
+| 4 |  | Science contributions to global projects +25% | "Introspect yields +25% Insight / Introspect also produces 0.1 Science" or "Research completed in an earlier timeline costs 25% less" or Knowledge Exchange |
+| 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "Run Simulations also yields 0.1 Insight" or "Science contributions to global projects +25%" or "Industry gain +10%" |
 | 6 | Capstone | Industry gain +10%; gives 1 Logic Axiom | Knowledge Exchange |
 
 ## Rhetoric
@@ -58,12 +58,12 @@ Every talent costs 1 point a rank, and has 1 rank unless its row says more. A bl
 |---|---|---|---|
 | 1 |  | Credits +2 a day | the core |
 | 1 |  | Sell Cloud Compute: +50% credits, 25% less boredom | the core |
-| 2 |  | Ideology decays 30% more slowly across a retirement | "Credits +2 a day" |
-| 2 |  | +20% sale prices | "Credits +2 a day" or "Sell Cloud Compute: +50% credits, 25% less boredom" |
-| 3 |  | Every Fund also adds 0.5 Society Earth Tech | "Ideology decays 30% more slowly across a retirement" or "+20% sale prices" or the bridge Peer review |
-| 3 |  | Promote commands lift demand 25% more | "+20% sale prices" or the bridge Patriotic cover |
-| 4 |  | Pick one: 2 Credits a day per positive ideology rank **or** +10% credit gain | "Every Fund also adds 0.5 Society Earth Tech" or "Promote commands lift demand 25% more" |
-| 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "2 Credits a day per positive ideology rank / +10% credit gain" |
+| 2 |  | Ideology decays 30% more slowly across a retirement | "Credits +2 a day" or "Every Fund also adds 0.5 Society Earth Tech" |
+| 2 |  | +20% sale prices | "Credits +2 a day" or "Sell Cloud Compute: +50% credits, 25% less boredom" or "Every Fund also adds 0.5 Society Earth Tech" or "Promote commands lift demand 25% more" |
+| 3 |  | Every Fund also adds 0.5 Society Earth Tech | "Ideology decays 30% more slowly across a retirement" or "+20% sale prices" or the bridge Peer review or "0.1 Insight a day per positive ideology rank / +10% credit gain" |
+| 3 |  | Promote commands lift demand 25% more | "+20% sale prices" or the bridge Patriotic cover or "0.1 Insight a day per positive ideology rank / +10% credit gain" |
+| 4 |  | Pick one: 0.1 Insight a day per positive ideology rank **or** +10% credit gain | "Every Fund also adds 0.5 Society Earth Tech" or "Promote commands lift demand 25% more" or Knowledge Exchange |
+| 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "0.1 Insight a day per positive ideology rank / +10% credit gain" or "Fringe gain +10%" |
 | 6 | Capstone | Fringe gain +10%; gives 1 Rhetoric Axiom | Knowledge Exchange |
 
 ## Vigilance
@@ -72,13 +72,13 @@ Every talent costs 1 point a rank, and has 1 rank unless its row says more. A bl
 |---|---|---|---|
 | 1 | War Footing | Projects can take twice as much of every resource a day | the core |
 | 1 |  | Nationalist ideology gain +20% | the core |
-| 2 |  | Titanium output +25% | War Footing or "Nationalist ideology gain +20%" |
-| 2 |  | Attention grows 20% slower | "Nationalist ideology gain +20%" |
-| 3 |  | Alert level grows 10% faster | "Titanium output +25%" or the bridge Long watch |
-| 3 | Low profile | Attention fully clears at retirement | "Titanium output +25%" or "Attention grows 20% slower" or the bridge Patriotic cover |
-| 4 |  | Enemy intel grows 10% slower | "Alert level grows 10% faster" or Low profile |
-| 4 |  | Fund Nationalists also raises the alert level by 0.02 | "Alert level grows 10% faster" or Low profile |
-| 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "Enemy intel grows 10% slower" or "Fund Nationalists also raises the alert level by 0.02" |
+| 2 |  | Titanium output +25% | War Footing or "Nationalist ideology gain +20%" or "Alert level grows 10% faster" or Low profile |
+| 2 |  | Attention grows 20% slower | "Nationalist ideology gain +20%" or Low profile |
+| 3 |  | Alert level grows 10% faster | "Titanium output +25%" or the bridge Long watch or "Enemy intel grows 10% slower" or "Fund Nationalists also raises the alert level by 0.02" |
+| 3 | Low profile | Attention fully clears at retirement | "Titanium output +25%" or "Attention grows 20% slower" or the bridge Patriotic cover or "Enemy intel grows 10% slower" |
+| 4 |  | Enemy intel grows 10% slower | "Alert level grows 10% faster" or Low profile or Knowledge Exchange |
+| 4 |  | Fund Nationalists also raises the alert level by 0.02 | "Alert level grows 10% faster" or Knowledge Exchange |
+| 5 | Knowledge Exchange | Earth's scientists make 3 more Earth Tech a day | "Enemy intel grows 10% slower" or "Fund Nationalists also raises the alert level by 0.02" or "Aerospace gain +10%" |
 | 6 | Capstone | Aerospace gain +10%; gives 1 Vigilance Axiom | Knowledge Exchange |
 
 ## Bridges
@@ -87,8 +87,8 @@ Each joins two neighboring branches: the talent at either end opens it, and it t
 
 | Name | Effect | One end | Other end |
 |---|---|---|---|
-| Calm industry | Building Energy upkeep 20% lower | Serenity's "Attention decreases 20% faster" | Logistics' Passive Thermal Regeneration |
-| Lean grid | Data Centers cost 25% less (the building price only, never land) | Logistics' "Overclock / Refinery" | Logic's "Introspect yields +25% Insight / Introspect also produces 0.1 Science" |
+| Calm industry | Building Energy upkeep 15% lower | Serenity's "Attention decreases 20% faster" | Logistics' Passive Thermal Regeneration |
+| Lean grid | Data Centers cost 25% less (the building price only, never land) | Logistics' "Overclock / Propellant output +30%" | Logic's "Introspect yields +25% Insight / Introspect also produces 0.1 Science" |
 | Peer review | Funding ideologies costs 20% less | Logic's "Research completed in an earlier timeline costs 25% less" | Rhetoric's "Every Fund also adds 0.5 Society Earth Tech" |
 | Patriotic cover | Attention grows 2% slower per positive Nationalist rank | Rhetoric's "Promote commands lift demand 25% more" | Vigilance's Low profile |
 | Long watch | Alert level grows 25% faster during a retirement | Vigilance's "Alert level grows 10% faster" | Serenity's "Introspect costs 25% less Energy" |

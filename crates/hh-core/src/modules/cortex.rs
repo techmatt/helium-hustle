@@ -42,10 +42,10 @@ pub const TALENT_KEYS: &[&str] = &[
     "attention_clear_at_retirement",
     // Processors added (economy.rs, programs.rs).
     "processors_add",
-    // Income a day (rules.rs, `cortex::day`); the second per positive ideology rank.
+    // Income a day (rules.rs, `cortex::day`); the last per positive ideology rank.
     "science_per_day",
     "credits_per_day",
-    "credits_per_day_per_rank",
+    "insight_per_day_per_rank",
     // Each Fund execution (ideology.rs).
     "fund_society_add",
     "fund_nationalist_concern_add",
@@ -348,14 +348,15 @@ fn full_id(setup: &CortexSetup, id: &str) -> bool {
     content().cortex.node(id).is_some_and(|n| full_in(setup, n))
 }
 
-/// Its prerequisites let it open: none (the core), or any one at full rank.
+/// It can open: from the core (an entrance), or from any talent a line joins it to at full rank.
 pub fn opens(setup: &CortexSetup, n: &CortexNode) -> bool {
-    reqs_met(n, |p| full_id(setup, p))
+    opens_from(n, |p| full_id(setup, p))
 }
 
-/// The prerequisite rule: none, or any one `ok`.
-fn reqs_met(n: &CortexNode, ok: impl Fn(&String) -> bool) -> bool {
-    n.req.is_empty() || n.req.iter().any(ok)
+/// The one rule of the lines (455: each works both ways): an entrance (no `req`), or any
+/// neighbor `ok`.
+pub fn opens_from(n: &CortexNode, ok: impl Fn(&str) -> bool) -> bool {
+    n.req.is_empty() || n.near.iter().any(|p| ok(p))
 }
 
 /// Takes one rank back from `id` in `setup` (its pick goes with its last rank); false when
@@ -409,8 +410,7 @@ fn entry_node(e: &str) -> &str {
 }
 
 /// A setup's order (290): the order its talents were taken. One saved without an order
-/// gets one from the tree, core outward: each node whose prerequisites the talents so far
-/// meet takes its ranks, in content order, until none moves; any left (not joined to the
+/// gets one from the tree, core outward: each node the talents so far open takes its ranks, in content order, until none moves; any left (not joined to the
 /// core) follow in content order, then the Theorems.
 pub fn order_of(setup: &CortexSetup) -> Vec<String> {
     if !setup.order.is_empty() || setup.is_empty() {
@@ -615,8 +615,8 @@ fn overspent(g: Option<&GameState>, setup: &CortexSetup) -> Option<(&'static str
         .find(|&(_, n, e)| n > e)
 }
 
-/// The nodes with a rank that trace back to the core through full-rank parents: a least
-/// fixed point, so a loop can't hold itself up.
+/// The nodes with a rank that trace back to the core through full-rank neighbors: a least
+/// fixed point, so two talents (or a loop) can't hold each other up.
 fn supported(setup: &CortexSetup) -> BTreeSet<&'static str> {
     let nodes = &content().cortex.nodes;
     let mut sup: BTreeSet<&'static str> = BTreeSet::new();
@@ -627,7 +627,7 @@ fn supported(setup: &CortexSetup) -> BTreeSet<&'static str> {
             if sup.contains(n.id.as_str()) || setup.rank(&n.id) == 0 {
                 continue;
             }
-            if reqs_met(n, |p| sup.contains(p.as_str()) && full_id(setup, p)) {
+            if opens_from(n, |p| sup.contains(p) && full_id(setup, p)) {
                 sup.insert(&n.id);
                 grew = true;
             }
@@ -690,7 +690,7 @@ pub enum NodeState {
     Buyable,
     /// Open, but no free point.
     Open,
-    /// A prerequisite missing.
+    /// Neither an entrance nor joined to a talent at full rank.
     Locked,
 }
 
@@ -742,7 +742,7 @@ fn add_blocker_in(setup: &CortexSetup, n: &CortexNode, part: Option<u32>, free: 
     match state_of(setup, n, free) {
         NodeState::Owned if n.kind == NodeKind::Split => None,
         NodeState::Owned => Some(format!("{}: at full rank", n.label)),
-        NodeState::Locked => Some(format!("{}: a prerequisite isn't at full rank", n.label)),
+        NodeState::Locked => Some(format!("{}: no talent joined to it is at full rank", n.label)),
         NodeState::Open => Some("no free talent point".into()),
         NodeState::Partial if free == 0 => Some("no free talent point".into()),
         NodeState::Partial | NodeState::Buyable => None,
@@ -1094,7 +1094,7 @@ pub fn load_setup(r: &Rules, g: &mut GameState, at: u32) -> Result<(), String> {
 // ---- The planner (432, Matt, Dec 20; docs/rules/cortex.md, *Planner*) ----
 //
 // A plan is a setup the client holds as display state: nothing of it is in the game's
-// state. These functions take no game: the tree's rules (prerequisites, pick-one sockets,
+// state. These functions take no game: the tree's rules (its lines, pick-one sockets,
 // bridges, what a removal strands, a Theorem's Axioms) with the point limit lifted, and
 // only the plan's own Axioms (Earth Tech's go with a timeline; a plan is for any).
 
@@ -1118,7 +1118,7 @@ pub enum PlanEdit {
 
 /// A setup as a plan: its entries in its order ([`order_of`]), each taken when the talents
 /// before it allow, with no point limit; one that can't be yet is tried again after each
-/// take, and one that never can (not this tree's, a prerequisite missing) is left out. So
+/// take, and one that never can (not this tree's, no neighbor held) is left out. So
 /// every entry of the result can be taken once those before it are: loaded with fewer
 /// points than it lists, its nodes are taken in its order ([`fill`]; a Theorem costs no
 /// point, so `fill` learns one as soon as its Axioms are free, ahead of nodes still waiting
@@ -1336,20 +1336,25 @@ pub fn parts(g: &GameState, key: &str, mut f: impl FnMut(&'static str, Fx)) {
 }
 
 /// Income a day from talents (`science_per_day`, `credits_per_day`, and
-/// `credits_per_day_per_rank` × the positive ideology ranks summed): produced as buildings'
-/// output is, so it counts as earned (day step after the buildings).
+/// `insight_per_day_per_rank` × the positive ideology ranks summed): produced as buildings'
+/// output is, so it counts as earned (day step after the buildings). The Insight is flat
+/// (455): no `insight_yield_mult` source multiplies it, and a retirement's gap, which plays no
+/// days, pays none.
 pub fn day(r: &Rules, g: &mut GameState) {
     if g.career.cortex.is_empty() {
         return;
     }
     let science = bonus(g, "science_per_day");
-    let ranks = super::ideology::positive_ranks(r, g);
-    let credits = bonus(g, "credits_per_day") + bonus(g, "credits_per_day_per_rank").mul_int(ranks);
+    let credits = bonus(g, "credits_per_day");
+    let insight = bonus(g, "insight_per_day_per_rank").mul_int(super::ideology::positive_ranks(r, g));
     if science > Fx::ZERO {
         super::attention::produce(r, g, "cortex", "science", science);
     }
     if credits > Fx::ZERO {
         super::attention::produce(r, g, "cortex", "credits", credits);
+    }
+    if insight > Fx::ZERO {
+        super::attention::produce(r, g, "cortex", INSIGHT, insight);
     }
 }
 
@@ -1359,7 +1364,7 @@ pub fn humanist_factor(r: &Rules, g: &GameState) -> Fx {
     Fx::ONE + r.p.cortex.humanist_yield_per_rank.mul_int(rank)
 }
 
-/// A talent's display name: its name ("Head start", "Epiphany"), a part's ("Refinery"), or for
+/// A talent's display name: its name ("Head start", "Epiphany"), a part's ("Overclock"), or for
 /// an unnamed one its effect's text ("Boredom cap +1000") or a pair's sectors ("Serenity + Logic").
 pub fn talent_name(talent: &str) -> String {
     let c = &content().cortex;
