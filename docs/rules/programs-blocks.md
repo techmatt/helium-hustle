@@ -53,8 +53,8 @@ line of the tab like any other.
 which every line was done. The day's line is *not done* when any of its runs fails or is skipped (a
 command short of its energy or past its cap, a `buy` short of credits, an unaffordable build, a
 `pick` on a row not reached), or when it is a `build ... up to N` or `buy land up to N` that ran but still
-leaves less than N owned (388: land owned in all, free plus built on), a `fund <ideology> up to
-rank K` that ran with the rank still below K (431), or a `fund <project>`
+leaves less than N owned (388: land owned in all, free plus built on), a `set pads <good> up to N` that ran with fewer than N
+pads on the good (456), a `fund <ideology> up to rank K` that ran with the rank still below K (431), or a `fund <project>`
 (not `fund P 0`) whose project is not completed yet, run or not (405; one not open yet is a
 skip);
 anything else is done: a line with no target (a plain `build`, a command, a verb) once it
@@ -67,8 +67,8 @@ of credits is not (partial, a failure). Any other command past its cap is still 
 done (none outside `buy` makes a capped output now: credits and science have no cap). The view's `targets_met` marks an `up to` line (`build`, `buy land`,
 `set pads`, a Fund line's `up to rank`) whose target is held, or a `fund` line whose project is completed, now by the
 same test (`programs::target_met`); Blocks tints it. A not-done line marks
-every `until done` around it (`Program.unfinished`). Lines a false `if` jumps count neither
-way; free lines (a locked one too) check nothing; a verb with nothing to do (no pad ready)
+every `until done` around it (`Program.unfinished`). A goal an `if` skips counts too (*Skipped goals*); lines
+jumped any other way don't; free lines (a locked one too) check nothing; a verb with nothing to do (no pad ready)
 is done. Inside the body a failure moves on to the next line at the day's end, an `Nx` line's too, so cheaper
 lines still go ahead. At the body's end (the move leaving it, *Loops*'
 go-round point): a marked pass goes back to the body's first line (free; the light's ↻,
@@ -77,3 +77,25 @@ outcome `done`) and the move goes on, through any loop around it. Reaching the `
 line starts a fresh pass. A block that can never finish is the player's to fix, as a
 `while`'s. It nests like `if` and `while`, takes no `else` or `else if`, and opens with Conditional
 Logic.
+
+**Skipped goals** (456, Matt). When an `if` chain ends with no branch run, each line under it with
+an unmet goal marks the pass not done, as if it had run and fallen short. So a block can go round
+for good on an `if` that never comes true: the player's to fix, by writing what is optional as a
+line without a goal.
+- **A goal** is a target read without running the line (`goal_met`, the test a line that ran takes
+  too): `build`, `buy land` and `set pads ... up to N`, `fund <ideology> up to rank K`,
+  `fund <project>` (not `fund P 0`; a ship you can build again never meets it) and `research
+  <item>` (met once researched). Any other line (a command, a plain `build`, a load, another verb,
+  `research cheapest`) counts neither way skipped.
+- **The chain.** One that ran a branch, an `else` included (an empty one too), counts that branch
+  only. With none run, every branch's goals count. *Default (456):* an `else if` locked on its own
+  ends its chain: the false branches above it count, it and the rest don't.
+- **Inside a skipped body** a nested `if` chain is read as the pass would meet it now: its true
+  branch or its `else`, else the goals under every branch; a nested `until done` by its goals; a
+  false `while` neither way, and *(default, 456)* one that holds by its body's goals.
+- **The run and timeline numbers** never turn during a run, so what a condition on them alone skips
+  counts neither way (compared with a variable too, though a `SET` may change that). Joined to another reading by `and`, its lines count only where the number's
+  part holds, the other alone being false; by `or` *(default, 456)* they count, as the other
+  part may yet come true.
+- **Locked lines** count neither way, a locked block with its body. Reading the goals costs no
+  day and changes no line's outcome or result.

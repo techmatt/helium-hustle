@@ -483,6 +483,21 @@ pub fn target_met(r: &Rules, g: &GameState, e: &Entry) -> Option<bool> {
     }
 }
 
+/// (456) A line's goal met now, for `until done`: [`held`]'s targets, and `research <item>`
+/// once researched; `None` for a line with no goal (a plain command, a plain `build`, a load,
+/// the other verbs, `research cheapest`, a command whose count is a variable at 0). One test for
+/// a line that ran ([`pass_done`]) and one an `if` skipped ([`goals_unmet`]). `op` has its
+/// variable's value in it ([`with_var`]).
+fn goal_met(r: &Rules, g: &GameState, op: &Op) -> Option<bool> {
+    match op {
+        Op::Command { count: 0, .. } => None,
+        Op::Act { verb: Verb::Research, target: Some(item), .. } if item != CHEAPEST => {
+            Some(g.run.research.contains(item))
+        }
+        _ => held(r, g, op),
+    }
+}
+
 fn buy_land(r: &Rules, g: &mut GameState, short: &str) -> LineOutcome {
     let needs =
         BTreeMap::from([(crate::modules::economy::CREDITS.to_string(), crate::modules::economy::land_price(r, g))]);
@@ -861,37 +876,150 @@ fn loops_around(p: &Program, line: usize) -> Vec<usize> {
     out
 }
 
-/// (374) Whether a step's line counts as done for an `until done` pass: run (an `up to N`
-/// line only with N now owned), done, or an `if`/`while` decided; not failed or skipped.
-/// (405) A `fund <project>` line only once its project is completed, run or not.
+/// (374) Whether a step's line counts as done for an `until done` pass: run or done with its
+/// goal, if it has one, met now ([`goal_met`]: 405, a `fund <project>` line only once its
+/// project is completed; 456, a `set pads` line that ran short of its N isn't), or an
+/// `if`/`while` decided; not failed or skipped.
 fn pass_done(r: &Rules, g: &GameState, op: &Op, outcome: LineOutcome) -> bool {
     match outcome {
         LineOutcome::Failed | LineOutcome::Skipped => false,
-        LineOutcome::Ran | LineOutcome::Done if matches!(op, Op::Act { verb: Verb::Fund, .. }) => {
-            held(r, g, op) != Some(false)
-        }
-        LineOutcome::Ran => match op {
-            Op::Build { up_to: Some(_), .. }
-            | Op::BuyLand { up_to: Some(_) }
-            | Op::Command { up_to_rank: Some(_), .. } => held(r, g, op) == Some(true),
-            _ => true,
-        },
-        LineOutcome::True | LineOutcome::False | LineOutcome::Jumped | LineOutcome::Done => true,
+        LineOutcome::Ran | LineOutcome::Done => goal_met(r, g, op) != Some(false),
+        LineOutcome::True | LineOutcome::False | LineOutcome::Jumped => true,
     }
 }
 
 /// (374) After a step at `line`: a line not done marks every `until done` around it as
 /// unfinished this pass.
 fn note_pass(r: &Rules, g: &mut GameState, i: usize, line: usize, op: &Op, outcome: LineOutcome) {
-    if pass_done(r, g, op, outcome) {
-        return;
+    if !pass_done(r, g, op, outcome) {
+        mark_unfinished(g, i, line);
     }
+}
+
+/// Marks every `until done` around `line` as unfinished this pass.
+fn mark_unfinished(g: &mut GameState, i: usize, line: usize) {
     let p = &mut g.run.programs[i];
     for u in loops_around(p, line) {
         if matches!(p.entries[u].op, Op::UntilDone {}) {
             p.unfinished.insert(u as u32);
         }
     }
+}
+
+/// (456, Matt) An `if` chain ended at `last` with no branch run: an unmet goal under any of
+/// its false branches, `last` the latest of them, marks every `until done` around it, as if
+/// the line had run and fallen short. Reads only: no day, no line's outcome or result.
+fn note_skipped(r: &Rules, g: &mut GameState, i: usize, last: usize) {
+    let p = &g.run.programs[i];
+    if !loops_around(p, last).iter().any(|&u| matches!(p.entries[u].op, Op::UntilDone {})) {
+        return;
+    }
+    let depth = p.entries[last].depth;
+    // An `if` heads its own chain.
+    let head = match p.entries[last].op {
+        Op::ElseIf { .. } => chain_head(&p.entries, last).unwrap_or(last),
+        _ => last,
+    };
+    let branches: Vec<usize> = (head..=last)
+        .filter(|&j| p.entries[j].depth == depth && matches!(p.entries[j].op, Op::If { .. } | Op::ElseIf { .. }))
+        .collect();
+    if branches_unmet(r, g, p, &branches) {
+        mark_unfinished(g, i, last);
+    }
+}
+
+/// (456) Whether a line under one of these false branches has an unmet goal, leaving out a
+/// branch that waiting can't make true ([`can_turn_true`]).
+fn branches_unmet(r: &Rules, g: &GameState, p: &Program, branches: &[usize]) -> bool {
+    branches.iter().any(|&b| match &p.entries[b].op {
+        Op::If { when } | Op::ElseIf { when } => {
+            can_turn_true(r, g, when) && goals_unmet(r, g, p, b + 1, body_end(p, b))
+        }
+        _ => false,
+    })
+}
+
+/// (456, Matt) Whether waiting this run can make a false condition true. The run and timeline
+/// numbers stand still all run: a condition on them alone never turns; joined to another
+/// reading by `and`, it can only where the number's part holds already; by `or`, the other
+/// part can.
+fn can_turn_true(r: &Rules, g: &GameState, when: &Condition) -> bool {
+    let still = |c: &Clause| matches!(c.reading, Reading::RunNumber | Reading::Timeline);
+    match &when.rest {
+        None => !still(&when.first),
+        Some(Joined { join, clause }) => match (still(&when.first), still(clause)) {
+            (false, false) => true,
+            (true, true) => false,
+            (true, false) => *join == Join::Or || clause_holds(r, g, &when.first),
+            (false, true) => *join == Join::Or || clause_holds(r, g, clause),
+        },
+    }
+}
+
+/// (456) Whether a skipped line of `p` in `from..to` (a body, or part of one) has an unmet
+/// goal ([`goal_met`]). Locked lines count neither way, a locked block with its body. A
+/// nested `if` chain is read as the pass would meet it now: its true branch or its `else`,
+/// else every false branch; a `while` that holds and an `until done` by their bodies, a false
+/// `while` neither way.
+fn goals_unmet(r: &Rules, g: &GameState, p: &Program, from: usize, to: usize) -> bool {
+    let mut j = from;
+    while j < to {
+        let e = &p.entries[j];
+        let end = body_end(p, j);
+        let unmet = match &e.op {
+            Op::If { .. } => {
+                let (unmet, past) = chain_unmet(r, g, p, j);
+                j = past;
+                if unmet {
+                    return true;
+                }
+                continue;
+            }
+            Op::While { when } => locked(r, g, e).is_none() && holds(r, g, when) && goals_unmet(r, g, p, j + 1, end),
+            Op::UntilDone {} => locked(r, g, e).is_none() && goals_unmet(r, g, p, j + 1, end),
+            op => {
+                let met = match &e.var {
+                    Some(v) => goal_met(r, g, &with_var(r, g, op.clone(), v)),
+                    None => goal_met(r, g, op),
+                };
+                met == Some(false) && locked(r, g, e).is_none()
+            }
+        };
+        if unmet {
+            return true;
+        }
+        j = end;
+    }
+    false
+}
+
+/// (456) [`goals_unmet`] for the skipped `if` chain at `head`, and the line after the chain. A
+/// locked branch takes the rest of the chain with it, as when the pointer meets it
+/// ([`jump_chain`]).
+fn chain_unmet(r: &Rules, g: &GameState, p: &Program, head: usize) -> (bool, usize) {
+    let depth = p.entries[head].depth;
+    let mut chain = vec![head];
+    let mut past = body_end(p, head);
+    while p.entries.get(past).is_some_and(|e| e.depth == depth && matches!(e.op, Op::Else {} | Op::ElseIf { .. })) {
+        chain.push(past);
+        past = body_end(p, past);
+    }
+    let mut missed = Vec::new();
+    for b in chain {
+        let e = &p.entries[b];
+        if locked(r, g, e).is_some() {
+            break;
+        }
+        let runs = match &e.op {
+            Op::If { when } | Op::ElseIf { when } => holds(r, g, when),
+            _ => true,
+        };
+        if runs {
+            return (goals_unmet(r, g, p, b + 1, body_end(p, b)), past);
+        }
+        missed.push(b);
+    }
+    (branches_unmet(r, g, p, &missed), past)
 }
 
 /// Where the pointer lands moving from `from` to `to` (311): with `checked` (a step was
@@ -985,8 +1113,9 @@ fn jump_chain(g: &mut GameState, i: usize, line: usize, depth: u8) -> usize {
 
 /// (438) Where a false `if` or `else if` at `line` sends the pointer, its body jumped: onto
 /// the chain's next `else if` (to be checked: `else_if`, the second value), into its
-/// `else`'s body, or past the body when the chain ends there.
-fn false_branch(g: &mut GameState, i: usize, line: usize, depth: u8) -> (usize, Option<u32>) {
+/// `else`'s body, or past the body when the chain ends there (456: no branch ran, so the
+/// goals under them all are read, [`note_skipped`]).
+fn false_branch(r: &Rules, g: &mut GameState, i: usize, line: usize, depth: u8) -> (usize, Option<u32>) {
     let n = g.run.programs[i].entries.len();
     let past = jump_body(g, i, line);
     if is_else(g, i, past, depth) {
@@ -994,6 +1123,7 @@ fn false_branch(g: &mut GameState, i: usize, line: usize, depth: u8) -> (usize, 
     } else if is_else_if(g, i, past, depth) {
         (past, Some(past as u32))
     } else {
+        note_skipped(r, g, i, line);
         (past, None)
     }
 }
@@ -1095,6 +1225,16 @@ fn pass_free(
         g.run.programs[i].results.set(line, result);
         passed_locked.push(line);
     }
+    // (456) A locked `else if` ends its chain with no branch run: the false ones above it count.
+    if let (Op::ElseIf { .. }, false) = (op, free.decided) {
+        let entries = &g.run.programs[i].entries;
+        let above = (0..line)
+            .rev()
+            .find(|&j| entries[j].depth == depth && matches!(entries[j].op, Op::If { .. } | Op::ElseIf { .. }));
+        if let Some(b) = above {
+            note_skipped(r, g, i, b);
+        }
+    }
     let to = match op {
         // Locked: the rest of its chain goes with it (438: a locked `else if` too,
         // as the `if` under an `else` it stands for).
@@ -1132,7 +1272,7 @@ fn check_block(
         Op::If { when } | Op::ElseIf { when } => Some(if holds(r, g, when) {
             (LineOutcome::True, next, None)
         } else {
-            let (to, else_if) = false_branch(g, i, line, depth);
+            let (to, else_if) = false_branch(r, g, i, line, depth);
             (LineOutcome::False, to, else_if)
         }),
         // 311: true, into the body (an empty one: the pointer stays, a wait); false, past it.

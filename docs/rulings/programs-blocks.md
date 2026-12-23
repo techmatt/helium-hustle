@@ -47,9 +47,19 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   ahead. Nests like `if`/`while`, in the instruction list, with a short help entry (no
   hand-holding: one that never finishes is the player's). *Defaults (374):* the block line
   costs the day, going round free; no `else`; Conditional Logic; skipped is not done,
-  a jumped or locked line neither, a verb with nothing to do done; a failed `Nx` line moves on.
+  a locked line neither (a jumped one too, but for 456's goals, below), a verb with nothing to do done; a failed `Nx` line moves on.
   *Defaults (430):* a line with any of the day's runs failed or skipped is not done; a
   failure still moves on to the next line at the day's end.
+- **Goals an `if` skips hold the block (Matt, Dec 22; 456).** When an `if` chain skips everything
+  under it, each line there with an unmet goal marks the pass not done, as if it had run and
+  fallen short: `up to N`, `up to rank K`, `research X`, `fund <project>` or a ship. A line without
+  a goal counts neither way, nor does a locked line, a false `while`'s body, or what an `if` on the
+  run or timeline number skips (joined to another reading: only if the other part alone is false).
+  A chain that ran a branch, `else` included, counts that branch only. A block may now loop for
+  good: accepted. *Defaults (456's staging, unanswered):* a `set pads ... up to N` that ran short
+  of N is not done, as when skipped; `run = 1 or <reading>` counts, since the reading may come
+  true; a nested `while` that holds counts its body's goals; other verbs and `research cheapest`
+  have no goal; an `else if` locked on its own leaves the false branches above it counting.
 - **`buy` at its cap is done (Matt, Dec 20; 417).** `buy <resource>` at that resource's cap
   counts as done for `until done`; its line result is success if it bought none because
   already full, partial ("partial: bought 1 of 3, at cap") if an `Nx` buy filled up partway.

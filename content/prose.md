@@ -3342,9 +3342,9 @@ Build, sell and switch off your buildings.
 
 Write, save and reuse longer programs.
 
-### `panels:programs.until_done_help.text` 6c928ef6
+### `panels:programs.until_done_help.text` 77eade61
 
-This line runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once N are owned, an up to rank K line once that rank is held, a fund line once its project is complete (never, for a ship you can build again), a buy line once it runs or its resource is full, any other line once it runs. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix.
+This line runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once N are owned, an up to rank K line once that rank is held, a fund line once its project is complete (never, for a ship you can build again), a buy line once it runs or its resource is full, any other line once it runs. Goals skipped by an if still have to be met. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix.
 
 ### `panels:programs.break_help.text` 69432cb0
 

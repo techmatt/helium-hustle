@@ -493,7 +493,8 @@ pub enum Op {
     While { when: Condition },
     /// (374) `until done:` The day when the pointer reaches it; its body runs in
     /// passes and ends after a pass in which every line was done (an `up to N` line with N
-    /// owned, any other line run, none of its runs failed or skipped). A pass with a line not done goes
+    /// owned, any other line run, none of its runs failed or skipped), the goals an `if`
+    /// skipped (456) met too. A pass with a line not done goes
     /// back to the body's first line. An empty body is done at once. A struct variant, so
     /// a stray key is refused.
     UntilDone {},
@@ -853,7 +854,8 @@ pub struct Program {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub repeats: BTreeMap<u32, Repeat>,
     /// (374) The `until done` lines whose current pass has had a line not done (failed,
-    /// skipped, or an `up to N` still short): at the body's end they go round again. Set
+    /// skipped, or its goal still unmet, one skipped by an `if` too: 456): at the body's end
+    /// they go round again. Set
     /// afresh when the pointer reaches the block line and each time it goes round.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub unfinished: BTreeSet<u32>,

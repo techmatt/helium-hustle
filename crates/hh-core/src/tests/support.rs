@@ -2,6 +2,11 @@
 //! it stands, a program's lines, a buy, a cheat, a retirement and a project paid all but its
 //! last step. The setup helpers
 //! (`baseline`, `rules`, `revealed`, `logic_open`, ...) live in `tests/mod.rs`.
+//!
+//! What a new game holds shut, and what opens it in a test: the Smelter, Launch Pad and more by
+//! `g.run.research` `basic_blueprints`; the first research rows by `g.run.events`
+//! `research_lab_built`; a pad's good other than titanium by `g.career.completed_quests`
+//! `qsmelting` and `qfirst_shipment`; a cost over its cap by a few `storage_depot`.
 
 use crate::action::Cheat;
 use crate::content::{content, Scope};
