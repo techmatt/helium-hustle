@@ -28,8 +28,7 @@ pub(super) fn achievements(r: &Rules, g: &GameState) -> AchievementsView {
             description: &a.description,
             earned: g.career.achievements.contains(&a.id),
             fixed_program: a.fixed_program,
-            progress: standing.map(|(now, target, _)| ProgressView { now, target }),
-            strictly_above: standing.is_some_and(|s| s.2),
+            progress: standing.map(|(now, target)| ProgressView { now, target }),
             closed: achievements::closed(r, g, a),
         }
     };
@@ -64,7 +63,6 @@ pub(super) fn achievements(r: &Rules, g: &GameState) -> AchievementsView {
                 name: &w.name,
                 description: &w.description,
                 earned: g.saga.waves_beaten.contains(&w.wave),
-                placeholder: w.placeholder,
                 lines: super::effects::wave(w),
             })
             .collect(),

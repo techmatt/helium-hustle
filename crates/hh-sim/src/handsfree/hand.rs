@@ -35,7 +35,6 @@ pub(super) fn hand_over(
         .map(|p| Loadout {
             name: p.name.clone(),
             entries: p.entries.clone(),
-            cortex: None,
             variables: prog::variables::named_in(g, &p.entries),
         })
         .collect();

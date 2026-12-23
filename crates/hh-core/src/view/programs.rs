@@ -5,6 +5,7 @@
 use serde::Serialize;
 
 use super::breakdown::{short_view, ShortView};
+use super::numbers::capitalize;
 use super::{names, BuildingView, ResourceView};
 use crate::fx::Fx;
 use crate::modules::*;
@@ -209,8 +210,7 @@ fn line_name(e: &Entry) -> String {
         // 328: a variable standing for the line's number by its name.
         _ => crate::program_text::entry_text(e),
     };
-    let mut c = t.chars();
-    c.next().map(|f| f.to_uppercase().chain(c).collect()).unwrap_or_default()
+    capitalize(&t)
 }
 
 /// Program `i`'s light from the day just played (`state::StepTally`, each
@@ -551,7 +551,7 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
         // 431 (Matt): an ideology rank and a Tech level open with their panels, no research.
         if g.run.enabled_panels.contains(crate::modules::ideology::PANEL) {
             for a in crate::content::AXES {
-                let name = capitalized(a);
+                let name = capitalize(a);
                 add_as(Reading::IdeologyRank { axis: a.to_string() }, format!("{name} rank"), Some(&name));
             }
         }
@@ -596,7 +596,7 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
             add_as(Reading::AtlasAsk, "ATLAS ask".to_string(), None);
             if research::reveals_forecast(g) {
                 for a in crate::modules::attention::atlas::ACTIONS {
-                    let words = capitalized(&a.replace('_', " "));
+                    let words = capitalize(&a.replace('_', " "));
                     add_as(Reading::AtlasNext { action: a.to_string() }, format!("ATLAS next {words}"), None);
                 }
             }
@@ -614,12 +614,6 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
     let at = |x: &ReadingView| READING_SECTIONS.iter().position(|s| *s == x.section);
     out.sort_by_key(at);
     out
-}
-
-/// "humanist" -> "Humanist".
-fn capitalized(s: &str) -> String {
-    let mut c = s.chars();
-    c.next().map_or_else(String::new, |f| f.to_uppercase().collect::<String>() + c.as_str())
 }
 
 /// One choice for a verb's slot: the value a line holds and its display label. (376) A
@@ -646,16 +640,13 @@ impl Choice {
 }
 
 /// A verb on offer to the editor: its label, the choices for its target slot
-/// (`None`: it takes none; `target_all`: the slot may also be left at `all`,
-/// a line's `target` null), whether it takes a program tab, and its amount (`none`, `optional`:
-/// `N` or `all`, empty for 1; `n_or_all`, `up_to`; 359: `speed`, one of `speeds`).
+/// (`None`: it takes none), whether it takes a program tab, and its amount (`none`,
+/// `n_or_all`, `up_to`, `percent`; 359: `speed`, one of `speeds`).
 #[derive(Debug, Clone, Serialize)]
 pub struct VerbView {
     pub verb: Verb,
     pub label: &'static str,
     pub targets: Option<Vec<Choice>>,
-    /// The target slot may be left at `all`.
-    pub target_all: bool,
     pub tab: bool,
     pub amount: &'static str,
     /// (359) `set speed`'s choices: the speeds the player has (`value` the amount, 0
@@ -710,23 +701,22 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         .filter(|p| projects::unlocked(r, g, p) || known.projects.contains(&p.id))
         .map(|p| Choice::new(p.id.clone(), p.name.clone()).now(projects::unlocked(r, g, p)))
         .collect();
-    let v = |verb, label, targets: Option<Vec<Choice>>, target_all, tab, amount| VerbView {
+    let v = |verb, label, targets: Option<Vec<Choice>>, tab, amount| VerbView {
         verb,
         label,
         targets,
-        target_all,
         tab,
         amount,
         speeds: None,
         multi: false,
     };
     let mut out = vec![
-        v(Verb::SetPads, "Set pads", Some(goods), false, false, "up_to"),
-        v(Verb::Run, "Run", Some(blds), false, false, "n_or_all"),
-        v(Verb::Research, "Research", Some(research), false, false, "none"),
-        v(Verb::LoadProgram, "Load", Some(saved), false, true, "none"),
-        v(Verb::AssignProcessors, "Assign processors", None, false, true, "n_or_all"),
-        v(Verb::Retire, "Retire", None, false, false, "none"),
+        v(Verb::SetPads, "Set pads", Some(goods.clone()), false, "up_to"),
+        v(Verb::Run, "Run", Some(blds), false, "n_or_all"),
+        v(Verb::Research, "Research", Some(research), false, "none"),
+        v(Verb::LoadProgram, "Load", Some(saved), true, "none"),
+        v(Verb::AssignProcessors, "Assign processors", None, true, "n_or_all"),
+        v(Verb::Retire, "Retire", None, false, "none"),
     ];
     // 359: the speeds the player has (50x and 200x with Accelerated Scheduling), and pause.
     let fast = crate::modules::career::flag_set(g, crate::view::FAST_SPEEDS_FLAG);
@@ -735,23 +725,17 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         .filter(|&&s| fast || s <= programs::SLOW_SPEED_MAX)
         .map(|&s| Choice::new(s.to_string(), if s == 0 { "Pause".to_string() } else { format!("{s}x") }))
         .collect();
-    out.push(VerbView { speeds: Some(speeds), ..v(Verb::SetGameSpeed, "Set speed", None, false, false, "speed") });
+    out.push(VerbView { speeds: Some(speeds), ..v(Verb::SetGameSpeed, "Set speed", None, false, "speed") });
     if r.p.programs.fund_verb {
         // The editor writes `N` (0 stops it) or `all`; a line with no amount
         // is `all` too.
-        out.push(v(Verb::Fund, "Fund", Some(open), false, false, "n_or_all"));
+        out.push(v(Verb::Fund, "Fund", Some(open), false, "n_or_all"));
     }
     // 293: the Mass Driver's good, once it is unlocked (376: at any point this career);
     // Bootstrap's lines once it is built (focus, pick and send science while a timeline runs).
     let c = crate::content::content();
     if c.building(shipments::MASS_DRIVER).is_some_and(|b| economy::unlocked(g, b) || known.buildings.contains(&b.id)) {
-        let traded: Vec<Choice> = g
-            .run
-            .markets
-            .keys()
-            .map(|id| Choice::new(id.clone(), names.get(id.as_str()).copied().unwrap_or(id)))
-            .collect();
-        out.push(v(Verb::SetMassDriver, "Set mass driver", Some(traded), false, false, "none"));
+        out.push(v(Verb::SetMassDriver, "Set mass driver", Some(goods), false, "none"));
     }
     if programs::bootstrap_open(g) && earth_tech::active(g) {
         let tracks: Vec<Choice> = c
@@ -769,13 +753,13 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
             .map(|p| Choice::new(p.id.clone(), p.name.clone()))
             .collect();
         // 420: one track or several.
-        out.push(VerbView { multi: true, ..v(Verb::Focus, "Focus", Some(tracks), false, false, "none") });
-        out.push(v(Verb::Pick, "Pick", Some(parts), false, false, "none"));
-        out.push(v(Verb::SendScience, "Send science", None, false, false, "percent"));
+        out.push(VerbView { multi: true, ..v(Verb::Focus, "Focus", Some(tracks), false, "none") });
+        out.push(v(Verb::Pick, "Pick", Some(parts), false, "none"));
+        out.push(v(Verb::SendScience, "Send science", None, false, "percent"));
     }
     // 306: ATLAS's Insight rate, once he is met and Insight is open.
     if crate::modules::attention::atlas::rate_blocker(g).is_none() {
-        out.push(v(Verb::PayAtlas, "Pay ATLAS", None, false, false, "percent"));
+        out.push(v(Verb::PayAtlas, "Pay ATLAS", None, false, "percent"));
     }
     // 360: `load talents`, a Metaprogramming line, once the Cortex is open: each saved
     // talent setup's name.
@@ -790,7 +774,7 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         if setups.is_empty() {
             setups.push(Choice::new(programs::NO_SAVED_TALENTS, programs::NO_SAVED_TALENTS));
         }
-        out.push(v(Verb::LoadTalents, "Load talents", Some(setups), false, false, "none"));
+        out.push(v(Verb::LoadTalents, "Load talents", Some(setups), false, "none"));
     }
     out
 }

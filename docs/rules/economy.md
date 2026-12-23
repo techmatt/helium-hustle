@@ -37,7 +37,8 @@ active less fracked (`Holding::running`; [atlas.md](atlas.md)).
 
 **Processors** are derived: after any building change (buy, sell, set active, a new run, a
 pass that changes how many are unpaid) the processors resource is set to the sum of working
-buildings' `grant` effects (1 per working Data Center); assignments are bounded by the active
+buildings' `grant` effects (1 per working Data Center, 3 per Superconductive one) plus the
+Cortex's `processors_add`; assignments are bounded by the active
 ones' grants, paid or not (programs.md). Launch Pads owned and pads are matched
 (shipments.md).
 

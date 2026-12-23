@@ -81,12 +81,7 @@ fn a_bootstrap_program_does_each_job_once_then_is_done_while_it_loops() {
         ..CortexSetup::default()
     };
     let saved = vec![Entry::command("idle", 1)];
-    g.career.library.push(Loadout {
-        name: "Late".into(),
-        entries: saved.clone(),
-        cortex: None,
-        variables: Default::default(),
-    });
+    g.career.library.push(Loadout { name: "Late".into(), entries: saved.clone(), variables: Default::default() });
     g.career.talents.push(crate::state::TalentSetup { name: "Late".into(), setup });
     // The row the pick names, reached; an open track to focus.
     cheat(&r, &mut g, Cheat::EarthTechRow { upgrade: "fringe_first".into() });

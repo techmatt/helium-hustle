@@ -20,8 +20,8 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   pauses once the capstone needs none of what it makes (*defaults, 178*). *Arc plans (Matt,
   2026-11-30; 183 to 186; removed, 199):* the skilled axis players ran searched integer
   vectors for the whole arc, farmed on remote workers; 185 re-sized the Telescope from them.
-  *Since 191* the skilled tier is the planner
-  under the author's ([sim-expert.md](sim-expert.md), [projects.md](projects.md)).
+  *Since 221* the skilled tier is the generalist ([sim-players.md](sim-players.md)); the
+  planner is the expert's ([sim-expert.md](sim-expert.md)).
 - **Agent code is player code (022, default).** Sim agents' numbers (knob defaults, weights,
   caps) are strategy, not rules, so CLAUDE.md's "no defaults in code" does not cover them; a
   number that mirrors a config or content value says so in a comment.

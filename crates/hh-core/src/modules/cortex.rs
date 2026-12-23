@@ -1038,20 +1038,6 @@ pub fn setup_named(g: &GameState, name: Option<&str>) -> Option<u32> {
     g.career.talents.iter().position(|t| t.name == name).map(|i| i as u32)
 }
 
-/// (360) Moves the Cortex setups a save or library from before 360 kept in its program
-/// slots into the Talents library, each named after its slot, in slot order; one already
-/// there (the same name and setup: a save's, then the browser's copy of its library) once.
-pub fn adopt_legacy(g: &mut GameState) {
-    for l in &mut g.career.library {
-        if let Some(setup) = l.cortex.take() {
-            let t = TalentSetup { name: l.name.clone(), setup };
-            if !g.career.talents.contains(&t) {
-                g.career.talents.push(t);
-            }
-        }
-    }
-}
-
 /// Replaces the whole Talents library with `talents` (360: the web client's copy kept
 /// outside the save, as the program library's, 344). Each name is checked as a save's.
 pub fn import_setups(r: &Rules, g: &mut GameState, talents: &[TalentSetup]) -> Result<(), String> {
@@ -1357,7 +1343,7 @@ pub fn day(r: &Rules, g: &mut GameState) {
         return;
     }
     let science = bonus(g, "science_per_day");
-    let ranks: i64 = crate::content::AXES.iter().map(|a| super::ideology::rank(r, g, a).max(0)).sum();
+    let ranks = super::ideology::positive_ranks(r, g);
     let credits = bonus(g, "credits_per_day") + bonus(g, "credits_per_day_per_rank").mul_int(ranks);
     if science > Fx::ZERO {
         super::attention::produce(r, g, "cortex", "science", science);

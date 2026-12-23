@@ -1,22 +1,10 @@
 //! `until done:` blocks (374; docs/rules/programs-blocks.md, *Until done*). A program moves one
 //! line a day (430), so each `advance` below is one line.
 
-use super::support::own;
+use super::support::{at, build, own, put_ok as put, until};
 use super::{f, logic_open, outcomes, rules, set};
 use crate::state::{Clause, Cmp, Condition, Entry, GameState, LineOutcome as O, Op, Reading};
 use crate::{Action, Rules};
-
-fn until() -> Entry {
-    Entry::new(Op::UntilDone {})
-}
-
-fn build(b: &str, up_to: Option<u32>) -> Entry {
-    Entry::new(Op::Build { building: b.into(), up_to })
-}
-
-fn put(r: &Rules, g: &mut GameState, entries: Vec<Entry>) {
-    super::support::put(r, g, entries).unwrap();
-}
 
 /// Plenty of everything a Solar Panel or Data Center costs, land for them, and energy to
 /// keep the processors working.
@@ -26,10 +14,6 @@ fn rich(g: &mut GameState) {
     {
         set(g, res, v);
     }
-}
-
-fn at(g: &GameState) -> u32 {
-    g.run.programs[0].entry
 }
 
 /// 405, the brief's example: `until done:` around three `fund <project> max` lines funds all

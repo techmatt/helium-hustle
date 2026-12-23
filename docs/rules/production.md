@@ -17,7 +17,7 @@ not Earth Tech's points: `K = (production_base + production_growth × years) × 
 a timeline: [../scaffold-battle.md](../scaffold-battle.md), *Arrival*), `years`
 the calendar years since 2100 (calendar day 0), and `L` the level multiplier
 (`earth_production_mult`: Total Mobilization, the Industry track's lever, **shipments**,
-below, a Cortex talent) applied at once. The state keeps the figure set on the timeline's first
+below, a Cortex talent, the Nationalist rank-10 passive, [ideology.md](ideology.md)) applied at once. The state keeps the figure set on the timeline's first
 day (`Swarm::production`, `production_day`) and adds `production_growth` a year from there
 (`scouts::production_before_levels`). The Space screen shows the output `K × fill`, and in its
 dropdown the base, the years' growth, the growth a year now, and the level multiplier's

@@ -127,10 +127,9 @@ fn a_locked_line_is_skipped_free_and_says_why() {
     let p = parse(&r, &g, "build solar panel\nlaunch pads all\n");
     r.apply(&mut g, &Action::SetProgram { program: 0, entries: p.entries }).unwrap();
     r.advance(&mut g, 1);
-    if !programs::logic_unlocked(&g) {
-        assert_eq!(g.owned("solar_panel"), solar, "nothing bought before program logic");
-        assert_eq!(outcomes(&g)[0], None);
-    }
+    assert!(!programs::logic_unlocked(&g));
+    assert_eq!(g.owned("solar_panel"), solar, "nothing bought before program logic");
+    assert_eq!(outcomes(&g)[0], None);
     // With program logic open and no pad: the pad verb is amber, skipped when run.
     let g = logic_open(&r);
     let p = parse(&r, &g, "launch pads all\n");
@@ -380,12 +379,7 @@ fn a_loadout_with_locked_lines_loads_at_a_fresh_reset_and_keeps_them() {
     let r = rules();
     let mut g = r.new_game(1);
     let entries = parse(&r, &logic_open(&r), L5).entries;
-    g.career.library.push(Loadout {
-        name: "L5".into(),
-        entries: entries.clone(),
-        cortex: None,
-        variables: Default::default(),
-    });
+    g.career.library.push(Loadout { name: "L5".into(), entries: entries.clone(), variables: Default::default() });
     // A fresh run: nothing of it open but plain commands.
     assert!(!programs::logic_unlocked(&g));
     r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 0 }).unwrap();

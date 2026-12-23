@@ -153,8 +153,6 @@ pub struct SceneView {
     pub trigger: Option<SceneTrigger>,
     pub modal: bool,
     pub name: String,
-    /// The name of the act it opens (`content/acts.json`); empty for a beat.
-    pub act_name: String,
     pub slides: Vec<SlideView>,
     /// The objective modal: the quest's numbered title, the summary's paragraphs, its goal
     /// (all empty for a beat: it has none).
@@ -231,7 +229,6 @@ impl Content {
                     trigger: s.trigger.clone(),
                     modal: s.modal,
                     name: s.name.clone(),
-                    act_name: self.acts.iter().find(|a| Some(a.act) == s.act).map_or(String::new(), |a| a.name.clone()),
                     slides: s
                         .slides
                         .iter()

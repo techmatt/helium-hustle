@@ -1476,9 +1476,6 @@ tr.is-new td:first-child {
   gap: 4px;
   margin-top: 4px;
 }
-.effect-groups.dim {
-  opacity: 0.6;
-}
 .effect-target {
   color: var(--muted);
   font-size: 13px;

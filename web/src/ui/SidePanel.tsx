@@ -1,5 +1,5 @@
 // (352, Matt) The Programs view's right column folds: Variables and Library each have a
-// header that collapses its panel, showing a count ("Variables 7", "Library 1/12"). Whether
+// header that collapses its panel, showing a count ("Variables 7", "Library 3"). Whether
 // one is open is a UI preference kept in browser storage, not game state.
 
 import type { ComponentChildren } from 'preact';

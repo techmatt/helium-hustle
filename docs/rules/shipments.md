@@ -16,7 +16,7 @@ holds a good or **No cargo**, a paused flag, its cargo and its return timer in d
 buildings change, pads are matched to the count: a new pad has No cargo, empty and not returning, so
 the player picks its good (`set_pad_good`); selling a Launch Pad drops the last pad, cargo and
 all. A No-cargo pad is idle: Load skips it, it never holds cargo, and the `idle_pads` reading
-counts it ([programs.md](programs.md)); a returning pad is not idle (below). A state saved before No cargo reads back with its pads' goods (the web's autosave from another rules revision is still discarded: [rulings/engine.md](../rulings/engine.md)). A pad is **active** while its
+counts it ([programs.md](programs.md)); a returning pad is not idle (below). A state saved before No cargo reads back with its pads' goods (the web's autosave from another rules revision too, if the engine loads it: [rulings/engine.md](../rulings/engine.md#saves)). A pad is **active** while its
 index is below the number of working Launch Pads (active, upkeep paid:
 [economy.md](economy.md)): switching Launch Pads off, or leaving their upkeep unpaid, idles
 the last pads, which keep their cargo.
@@ -150,7 +150,7 @@ carrying 20 titanium) and 1.4 Full Load (a full pad of He-3) teach.
 <!-- /params -->
 
 Modifiers read ([README.md](README.md)): `launch_fuel_mult`, `driver_energy_mult` (271),
-`cargo_capacity_mult` (Earth Tech's Heavy Lift),
+`cargo_capacity_mult` (Earth Tech's Heavy Lift and the Aerospace Axiom's add-on),
 `shipment_credit_mult` (the Cortex's talents, [cortex.md](cortex.md); Rapid Cycling),
 `pad_capacity_mult` (side quest 1.a Big Launch's ×1.2, 357; the Cortex's).
 

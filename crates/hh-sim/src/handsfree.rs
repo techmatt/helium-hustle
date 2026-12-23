@@ -461,7 +461,7 @@ impl Watcher {
             if achievements::closed(&s.rules, g, a).is_some() {
                 continue;
             }
-            if let Some((have, target, _)) = achievements::standing(&s.rules, g, &a.condition) {
+            if let Some((have, target)) = achievements::standing(&s.rules, g, &a.condition) {
                 let b = self.best.entry(a.id.as_str()).or_insert((have, target));
                 b.0 = b.0.max(have);
             }

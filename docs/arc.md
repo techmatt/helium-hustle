@@ -98,7 +98,7 @@ opens and the story's beats as built: [arc-act2.md](arc-act2.md).
 
 The 042 scaffolding: rough mechanics, placeholder numbers and art, and working-draft text
 (plain and short, in the story voice of rulings/story-ui.md), kept running so the
-autopilot reaches the ending. **Unaligned with the design doc.** Act 3 opens after 2.5
+autopilot reaches the ending. **Unaligned with the design doc.** Act 3 opens after 2.6
 Silence the Resonator: the next timeline after the mothership falls. The false victory's entangled swarm comes
 sooner in later timelines (by `entangle_mult`); a super timeline's is its own
 `super_arrival_days`.

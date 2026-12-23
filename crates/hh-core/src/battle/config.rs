@@ -1,5 +1,5 @@
-//! The space battle's config (`configs/battle.json`): the field, the eight ship types and
-//! the enemy's, the waves and the fleet's build rules. Every key is required (a missing one
+//! The space battle's config (`configs/battle.json`): the field, the ship types (eight drawn,
+//! and AEGIS) and the enemy's, the waves and the fleet's build rules. Every key is required (a missing one
 //! is a load error, never a default) and unknown keys are refused. Spec: docs/ui/battle.md.
 
 use serde::{Deserialize, Serialize};
@@ -460,9 +460,6 @@ impl BattleConfig {
         }
         if self.warships.start.iter().all(|t| draw.weight.get(t).is_none_or(|w| *w <= Fx::ZERO)) {
             errors.push("warships.draw.weight: a start type needs a weight above zero".into());
-        }
-        if self.ships.iter().any(|s| s.cost <= Fx::ZERO) {
-            errors.push("ships: every cost above zero".into());
         }
         if self.waves.list.iter().any(|w| w.threat <= Fx::ZERO) {
             errors.push("waves.list: every wave's threat above zero".into());

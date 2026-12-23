@@ -82,8 +82,9 @@ rank, swarm strength and scouts. Then:
   starts over in a new timeline, and with it its Earth Tech (every row, earth_tech.md) and its scouts, intel and warships ([scouts.md](scouts.md)). Funding never survives (it is the run's). The Cortex's setup goes
   with the career, and the run's Insight with the run ([cortex.md](cortex.md)).
 - *Kept:* flags, owned and used
-  ids, seen events, quests and sub-objectives, achievements, the log, the program library
-  (programs and loadouts) and its startup mark, the Talents library (saved setups, 360), `forever` projects (progress and completions), the
+  ids, seen events, quests (completed and skipped) and sub-objectives, achievements, the log, the program library
+  (programs and loadouts) and its startup mark, the Talents library (saved setups, 360), the program variables table (328), the auto-research
+  flags, the excess-production setting (299), the Programs editor's unlocked lists (376), `forever` projects (progress and completions), the
   longest run (`best_run_days`, 371: boredom resistance reads the career's), and the last
   run's record (display: a run retired on the fall's tick shows its summary first; 234).
 

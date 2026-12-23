@@ -48,9 +48,8 @@ the generalist tiers play none. What a plan is and how the author follows it:
 - **Actions only; the view for most.** An agent gets a `Player`: `view()` (the engine's `View`
   less the fields no sim player reads: `Rules::agent_view`) and `apply(action)`. Sim players
   may read the content tables and the config directly (Matt, 2026-11-30; rulings/sim-expert.md).
-  The planner under the author also reads the session (`Player::session()`: rules,
-  config, state); the generalist and the side driver read the config's shipment values
-  there, the side driver the state too. Every player acts only through `apply`.
+  The planner under the author, the generalist and the side driver also read the session
+  (`Player::session()`: rules, config, state). Every player acts only through `apply`.
 - **Game time only.** A player acts at a look, then says how many ticks to skip to its next
   (`Agent::next_look`, below): no speed or attention setting touches a game. Real time is a
   human model's projection afterwards ([principles.md](principles.md#players-and-human-models)).
@@ -59,10 +58,10 @@ the generalist tiers play none. What a plan is and how the author follows it:
   seed and `agent:<kind>`); agents use integers and `Fx`, never floats, so a decision can't
   differ between native and wasm. Every game's record is replayed and must reach its state.
 - **Spec syntax:** `[name=]kind[:knob=value,...]`, integer knobs (but `handsoff`'s native
-  `loadout=<path>`, docs/experiments.md, and the author's `plan=` and `strat=`); a name
+  `loadout=<path>`, docs/experiments.md, the author's `plan=` and `strat=`, and the generalist's `talents=`); a name
   labels a player (`slow=generalist:min_gap=200`); an unknown knob is an error.
 - **Program slots:** the author's five (main, Dream, Fund, market, construction; main and
-  Dream swap by `Directives::program_slots`); the generalist's 0 main, 1 Fund, 2 its axis's tool command; the side
+  Dream swap by `Directives::program_slots`); the generalist's 0 main, 1 Fund, 2 its axis's tool command, 3 Overclock (the `overclock` knob, off by default); the side
   driver's the last; the hands-off player's its loadout's.
 - **Who seats processors, and when** (a run starts with one on A, 436): the generalist and
   the author (`set_seats`) at every look, the run's day 0 included; hands-off by its loadout's

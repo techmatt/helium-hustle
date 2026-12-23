@@ -174,7 +174,7 @@ function targetLabel(v: View, spec: VerbView | undefined, verb: Verb, target: st
 /** An `act` line as text: `<verb> <target> [amount]`, display names. */
 function actText(v: View, e: Extract<Entry, { op: 'act' }>): string {
   const spec = v.verbs.find((x) => x.verb === e.verb);
-  const target = e.target ? targetLabel(v, spec, e.verb, e.target) : spec?.target_all ? 'all' : '';
+  const target = e.target ? targetLabel(v, spec, e.verb, e.target) : '';
   const tab = e.tab != null ? (loadVerb(e.verb) ? `into ${tabText(e.tab)}` : tabText(e.tab)) : '';
   // 410: inline code in braces, as written.
   if (e.verb === 'load_inline') return [verbLabel(v, e.verb), `{${e.target ?? ''}}`, tab].join(' ');
@@ -705,7 +705,7 @@ export function grayed(off: boolean | undefined): { class?: string; title?: stri
 }
 
 /** The editor of one non-command line (the row's grip and buttons are the caller's). */
-export function LogicBody({ v, e, now, set, owned: showOwned = true }: { v: View; e: Entry; now: ConditionView | null; set: (e: Entry) => void; owned?: boolean }) {
+export function LogicBody({ v, e, now, set }: { v: View; e: Entry; now: ConditionView | null; set: (e: Entry) => void }) {
   switch (e.op) {
     case 'if':
       return (
@@ -751,7 +751,6 @@ export function LogicBody({ v, e, now, set, owned: showOwned = true }: { v: View
     case 'build': {
       // 376: every building unlocked this career, grayed while locked this run.
       const options = v.buildings.filter((b) => b.known || b.id === e.building);
-      const owned = v.buildings.find((b) => b.id === e.building)?.owned ?? 0;
       return (
         <span class="line-logic">
           <b>Build</b>
@@ -781,11 +780,6 @@ export function LogicBody({ v, e, now, set, owned: showOwned = true }: { v: View
               }}
             />
           </label>
-          {showOwned && (
-            <span class="muted" data-owned>
-              have {owned}
-            </span>
-          )}
         </span>
       );
     }
@@ -814,11 +808,6 @@ export function LogicBody({ v, e, now, set, owned: showOwned = true }: { v: View
           <span class="muted">
             {num(v.land_price)} {name(v, 'credits')}
           </span>
-          {showOwned && (
-            <span class="muted" data-owned>
-              have {num(v.land_owned)}
-            </span>
-          )}
         </span>
       );
     case 'act':
@@ -875,10 +864,10 @@ function NoteField({ text, commit }: { text: string; commit: (text: string) => v
   );
 }
 
-/** A fresh `act` line for `verb`: its first target (or all) and its default amount. */
+/** A fresh `act` line for `verb`: its first target and its default amount. */
 export function newAct(v: View, verb: Verb): Extract<Entry, { op: 'act' }> {
   const spec = v.verbs.find((x) => x.verb === verb);
-  const target = spec?.targets ? (spec.target_all ? null : spec.targets[0]?.value ?? null) : null;
+  const target = spec?.targets?.[0]?.value ?? null;
   // `pay atlas` starts with no amount: following his ask (306).
   const amount: Amount | null =
     spec?.amount === 'up_to'
@@ -1002,7 +991,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
   // A line whose verb isn't on offer now (locked, kept amber) shows its target as words.
   const options: { value: string; label: string; unavailable?: boolean }[] | null =
     targets && !known && e.target ? [{ value: e.target, label: targetWords(v, e.target) }, ...targets] : targets;
-  const verbs = spec ? v.verbs : [{ verb: e.verb, label: verbLabel(v, e.verb), targets: null, target_all: false }, ...v.verbs];
+  const verbs = spec ? v.verbs : [{ verb: e.verb, label: verbLabel(v, e.verb), targets: null }, ...v.verbs];
   const amountText = e.amount == null ? '' : e.amount === 'all' ? allWord(e.verb) : String(e.amount.n);
   return (
     <span class="line-logic" data-verb={e.verb}>
@@ -1011,7 +1000,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
             engine refuses: offered, not pickable. (391: Load with an empty library names its
             placeholder, so it is pickable.) */}
         {verbs.map((x) => {
-          const none = !!x.targets && x.targets.length === 0 && !x.target_all && x.verb !== e.verb;
+          const none = !!x.targets && x.targets.length === 0 && x.verb !== e.verb;
           return (
             <option key={x.verb} value={x.verb} disabled={none}>
               {x.label}
@@ -1033,7 +1022,6 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
             set({ ...e, verb: inline ? 'load_program' : e.verb, target: value === '' ? null : value });
           }}
         >
-          {spec?.target_all && <option value="">all</option>}
           {/* 402: Research's and Fund's choices under their panel's headings. */}
           <GroupedOptions
             list={groupTargets(v, e.verb, options)}
@@ -1082,7 +1070,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
             inputMode="text"
             size={4}
             aria-label="Amount"
-            placeholder={spec.amount === 'optional' ? '1' : e.verb === 'pay_atlas' ? 'ask' : ''}
+            placeholder={e.verb === 'pay_atlas' ? 'ask' : ''}
             title={
               spec.amount === 'up_to'
                 ? 'A whole number from 1'
@@ -1100,7 +1088,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
             commit={(raw) => {
               const text = raw.toLowerCase().replace(/%$/, '');
               const least = e.verb === 'assign_processors' || e.verb === 'fund' || e.verb === 'run' || percentVerb(e.verb) ? 0 : 1;
-              if (text === '' && (spec.amount === 'optional' || e.verb === 'pay_atlas')) set({ ...e, amount: null });
+              if (text === '' && e.verb === 'pay_atlas') set({ ...e, amount: null });
               else if ((text === 'all' || (text === 'max' && e.verb === 'fund')) && spec.amount !== 'up_to' && spec.amount !== 'percent') set({ ...e, amount: 'all' });
               else if (/^\d{1,9}$/.test(text) && Number(text) >= least) set({ ...e, amount: { n: Number(text) } });
             }}

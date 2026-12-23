@@ -5,8 +5,8 @@
 // the run summary, a new quest), and checks each of them:
 //   overflow   text clipped by its box with no tooltip holding it (an ellipsis even 1 px over), text past its button or
 //              cell, off the right edge or cut off by a clipping column, table cells
-//              touching, a word broken across lines, a swatch alone on its line (its label
-//              below), a card body shorter than its picture, the page wider than the window
+//              touching, a word broken across lines,
+//              a card body shorter than its picture, the page wider than the window
 //   overlap    text drawn over other text (HTML or SVG), each cut to its scrolling ancestors; an
 //              overlay (a modal, scene, key-beat banner, hover card) counts only against its own text
 //   hidden     a visible button or input whose center is covered by something else, card
@@ -241,7 +241,7 @@ async function pass(seed, width, theme, others = []) {
     if (ms > INPUT_MS) note('input', `${what} took ${Math.round(ms)} ms to show`);
   };
   const page = driver(b, { url, poll: 80, readyMs: 30000, click: timedClick });
-  const { waitFor, exists, day, run, click, setValue, speed } = page;
+  const { waitFor, exists, text, year, day, run, click, setValue, speed } = page;
   /** A known won't-fix slow moment (docs/qa-wont-fix.md's rows), read at once:
    * the worst frame since the last reading, printed as a finding but not counted in the
    * exit code, then reset so the next capture sees only what follows. */
@@ -359,9 +359,7 @@ async function pass(seed, width, theme, others = []) {
     // Past the 0.5 s in which cards ignore pointer clicks after a story's OK or Continue
     // (qa-findings #31): a probe right after a story would otherwise report a lost buy.
     await sleep(600);
-    // Never the Cheat Fountain (debug, 1 credit): its boredom relief would keep the forced
-    // retirement after the late phase from ever coming.
-    const card = (sel) => evaluate(`[...document.querySelectorAll(${q(sel)})].find((c) => c.dataset.id !== 'cheat_building')?.dataset.id ?? null`);
+    const card = (sel) => evaluate(`[...document.querySelectorAll(${q(sel)})][0]?.dataset.id ?? null`);
     let id = await card('.card.building.can-buy');
     // Every card short of land only (late, rich in credits: 204, 227): buy land first, as a player would.
     if (!id && (await evaluate(`!document.querySelector('[data-testid="buy-land"]')?.disabled`))) {
@@ -457,13 +455,10 @@ async function pass(seed, width, theme, others = []) {
           n: lines.length, cur: lines.map((l, i) => l.classList.contains('current') ? i : -1).filter((i) => i >= 0),
           out: lines.filter((l) => /out-/.test(l.className)).length,
           span: !!document.querySelector('[data-testid="lines-span"]'),
-          // Note rows under a line: none since 340 (a reason is a compact slot on the
-          // row's line), so any move is a finding.
-          notes: document.querySelectorAll('.lines .line-why').length,
           box: lines.map((l) => { const a = l.getBoundingClientRect(), b = l.querySelector('.line-name').getBoundingClientRect(); return [a.top, a.height, b.left, b.top].map(Math.round).join(','); }).join(';') };
       })()`);
       if (!r.n) return;
-      boxes.push(`${r.notes}#${r.box}`);
+      boxes.push(r.box);
       running = r.running;
       tinted = Math.max(tinted, r.out);
       if (s > 10) {
@@ -471,14 +466,9 @@ async function pass(seed, width, theme, others = []) {
         if (!r.span) note('text', `program lines (${when}) at ${s}x: no "days per redraw" note`);
       } else if (r.running && r.cur.length !== 1) note('text', `program frame (${when}) at ${s}x: ${r.cur.length} lines framed`);
     }
-    // Which boxes (line top, height, name left, name top per line) it went through.
-    // Moves among samples with the same note rows (a first note's row is allowed).
-    const byNotes = new Map();
-    for (const k of boxes) {
-      const [n, box] = k.split('#');
-      byNotes.set(n, (byNotes.get(n) ?? new Set()).add(box));
-    }
-    if ([...byNotes.values()].some((s) => s.size > 1)) note('overflow', `program lines (${when}) at ${s}x moved as the frame walked: ${[...new Set(boxes)].slice(0, 3).join(' | ')}; why: ${await evaluate(`[...document.querySelectorAll('.lines li')].map((l) => l.className + ' ' + (l.querySelector('[data-line-why]')?.textContent ?? '-')).join(' / ')`)}`);
+    // Which boxes (line top, height, name left, name top per line) it went through: any move
+    // is a finding (a reason is a compact slot on the row's line, 340).
+    if (new Set(boxes).size > 1) note('overflow', `program lines (${when}) at ${s}x moved as the frame walked: ${[...new Set(boxes)].slice(0, 3).join(' | ')}; why: ${await evaluate(`[...document.querySelectorAll('.lines li')].map((l) => l.className + ' ' + (l.querySelector('[data-line-why]')?.textContent ?? '-')).join(' / ')`)}`);
     if (s > 10 && running && tinted === 0) note('text', `program lines (${when}) at ${s}x: no line tinted with what ran over the redraw`);
     await capture(`program-${s}x-${when}`);
     await speed(0);
@@ -765,9 +755,6 @@ async function pass(seed, width, theme, others = []) {
     await sleep(120);
   };
   let introRead = false;
-  /** The new game's first modal (three pages): the clock held, space and a speed key do
-   * nothing, its button has the keyboard, Esc leaves a view open behind it alone, and a
-   * real double-click on Continue turns one page, never two. */
   /** Run 2's Programs probe (the right column): processors moved, lines edited and dragged,
    * each step shown as the engine has it; then frame probes at 3x and 10x (200x: scenario everything). */
   const programsProbe = async () => {
@@ -865,6 +852,9 @@ async function pass(seed, width, theme, others = []) {
     }
   };
 
+  /** The new game's first modal (three pages): the clock held, space and a speed key do
+   * nothing, its button has the keyboard, Esc leaves a view open behind it alone, and a
+   * real double-click on Continue turns one page, never two. */
   const introProbe = async () => {
     const p0 = await storyPage();
     const d0 = await day();
@@ -931,9 +921,7 @@ async function pass(seed, width, theme, others = []) {
    * arrival's battle, the timeline summary and timeline 2 from 2100. */
   const act2Probe = async () => {
     phase('Act 2');
-    const year = () => evaluate(`Number(document.querySelector('[data-testid="calendar-year"]')?.textContent ?? -1)`);
     const timeline = () => evaluate(`Number((document.querySelector('[data-testid="calendar-strip"]')?.textContent ?? '').match(/Timeline (\\d+)/)?.[1] ?? -1)`);
-    const text = (sel) => evaluate(`document.querySelector(${q(sel)})?.textContent ?? null`);
     const navs = () => evaluate(`[...document.querySelectorAll('.nav-tile')].map((t) => t.dataset.nav)`);
     const seen = new Set();
     /** Every panel and takeover not yet looked at in Act 2, each audited. */
@@ -1101,7 +1089,6 @@ async function pass(seed, width, theme, others = []) {
    * its first 500 ms (that window's worst tagged known), a resize to the other width and back. */
   const newProbe = async () => {
     phase('306-328 (HH_NEW)');
-    const text = (sel) => evaluate(`document.querySelector(${q(sel)})?.textContent ?? null`);
     const flat = (s) => (s ?? '').replace(/\s+/g, ' ').trim();
     const resetFrames = () => evaluate('window.__qaFrames && (window.__qaFrames.worst = 0)');
     // A held jump whose own compute is no frame gap a player sees (as act2Probe's).
@@ -1796,7 +1783,7 @@ async function pass(seed, width, theme, others = []) {
     }
     await panel('menu');
     await click(`#theme [data-theme-pick="${theme}"]`, `theme ${theme}`);
-    // A forced retirement at 10x: boredom set just under its cap, the clock run.
+    // A forced retirement at 10x: boredom set at its cap, the clock run.
     await panel('menu');
     // At the cap the Resources row holds (`data-cap`; a tunable), not just under it: a
     // career with Cheat Fountains loses boredom by the day and would never get there.

@@ -313,12 +313,10 @@ export interface VerbView {
   /** Choices for the target slot (null: the verb takes none). */
   /** (376) `unavailable`: unlocked earlier this career, not now (grayed, still choosable). */
   targets: { value: string; label: string; unavailable?: boolean }[] | null;
-  /** The target may be left at all. */
-  target_all: boolean;
   /** It takes a program tab. */
   tab: boolean;
   /** `percent`: send science's funnel step (293); `speed`: one of `speeds` (359). */
-  amount: 'none' | 'optional' | 'n_or_all' | 'up_to' | 'percent' | 'speed';
+  amount: 'none' | 'n_or_all' | 'up_to' | 'percent' | 'speed';
   /** `set speed`'s choices (359): the speeds the player has, `value` the amount (0: pause). */
   speeds?: { value: string; label: string }[];
   /** (420) The target names one or more of `targets` (`focus`): their values, `,` between. */
@@ -353,8 +351,9 @@ export type Op =
    * line was done (an `up to N` line with N owned, any other line run). */
   | { op: 'until_done' }
   | { op: 'act'; verb: Verb; target?: string | null; tab?: Tab | null; amount?: Amount | null }
-  /** A `#` comment line from the text editor (text without the `#`): free, never runs. */
+  /** (416) `break`: free; the game pauses at the end of any day a program passes it. */
   | { op: 'break' }
+  /** A `#` comment line from the text editor (text without the `#`): free, never runs. */
   | { op: 'note'; text: string }
   /** A text-editor line that doesn't parse, kept as typed until fixed: free, never runs. */
   | { op: 'unparsed'; text: string }
@@ -928,8 +927,6 @@ export interface SceneView {
   trigger: SceneTrigger | null;
   modal: boolean;
   name: string;
-  /** The name of the act it opens (`content/acts.json`); empty for a beat. */
-  act_name: string;
   slides: SlideView[];
   quest: string;
   title: string;
@@ -952,7 +949,6 @@ export interface AchievementView {
   fixed_program: boolean;
   /** Its count now in its scope (today, this run or this timeline); null for one only an event settles. */
   progress: ProgressView | null;
-  strictly_above: boolean;
   /** Why it can't be earned now, though it can later ("From Act 2", "Not this run", "Not this timeline"); null when it can. */
   closed: string | null;
 }
@@ -993,7 +989,6 @@ export interface WaveAchievementView {
   name: string;
   description: string;
   earned: boolean;
-  placeholder: boolean;
   lines: EffectGroup[];
 }
 
@@ -1288,10 +1283,6 @@ export interface EarthTechView {
   /** The funnel's percent of science income, and the step it moves in. */
   funnel: number;
   funnel_step: number;
-  /** What each open track with passive growth gains a day on its own, projects aside. */
-  passive_per_day: Fx;
-  /** How many open tracks grow on their own (248: Fringe never does). */
-  passive_tracks: number;
   /** The next day's, projected (234; the day just played's when it ends the run), by source. */
   passive: Fx;
   /** Earth's own research a day by source, after every multiplier (444): the scientists' own
@@ -1431,9 +1422,6 @@ export interface CortexView {
   points: number;
   spent: number;
   free: number;
-  /** Points the active setup holds, and those free now (an addition takes one at once). */
-  active_spent: number;
-  free_now: number;
   /** (408) Talents (ranks plus Theorems) active now; those the build adds and takes away at
    * the retirement (by rank; a draft's own additions start at Resume), split parts
    * switching, and the points the retirement returns (negative: spends): the header's
@@ -1545,10 +1533,8 @@ export interface AtlasView {
   max_rate: Fx;
   paid: Fx;
   owed: Fx;
-  /** The last settled account with anything asked or paid, and every settled account this
-   * timeline summed. */
+  /** The last settled account with anything asked or paid. */
   settled: AtlasAccount;
-  tally: AtlasAccount;
   /** Why the player can't share Insight now, if so. */
   rate_blocked: string | null;
   /** (307) He has noticed the player this timeline; the land owned at which he does and

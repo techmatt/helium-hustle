@@ -42,9 +42,9 @@ mod lab;
 mod nav;
 pub(crate) mod numbers;
 // The programs panel; the game's own programs module is `program_rules` here.
+mod adversaries;
 mod programs;
 // The Projects panel; the game's own projects module is `modules::projects`.
-mod adversaries;
 mod projects;
 mod quests;
 pub(crate) mod requires;
@@ -500,8 +500,6 @@ pub struct AchievementView {
     /// Its count now in its scope (today, this run or this timeline), against its target;
     /// `None` for one only an event settles (a launch's pay or demand, a wave won).
     pub progress: Option<ProgressView>,
-    /// Its count must pass the target, not just reach it ("over 100").
-    pub strictly_above: bool,
     /// Why it can't be earned now, though it can later (`achievements::closed`): "Not this
     /// run" (a day limit passed, or the run broke the fixed program), "Not this timeline" (a
     /// year limit passed).
@@ -555,7 +553,6 @@ pub struct WaveAchievementView {
     pub name: Text,
     pub description: Text,
     pub earned: bool,
-    pub placeholder: bool,
     /// Its reward as effect lines (289, `effects::wave`).
     pub lines: Vec<self::effects::EffectGroup>,
 }
@@ -616,10 +613,8 @@ pub struct AtlasView {
     pub max_rate: Fx,
     pub paid: Fx,
     pub owed: Fx,
-    /// The last settled account with anything asked, paid or risen, and every settled
-    /// account this timeline summed.
+    /// The last settled account with anything asked, paid or risen.
     pub settled: AtlasDayView,
-    pub tally: AtlasDayView,
     /// Why the player can't share Insight now ("Complete Artificial Cognition ..."), if so.
     pub rate_blocked: Option<Text>,
     /// (307) He has noticed the player this timeline; the land owned at which he does (shown

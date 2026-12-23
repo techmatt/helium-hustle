@@ -32,7 +32,7 @@ import {
   DEV_SKIPS,
   act,
   setCurrentQuest,
-  checkpointStale,
+  staleText,
   setNotice,
   stopAutopilot,
   type Store,
@@ -41,7 +41,7 @@ import { PanelLine, Section } from './common';
 import { wipeEverything } from '../saves';
 import { AutoplaySettings, Checkpoints } from './Autoplay';
 import { asideFile, downloadText, listAside, MAX_ASIDE } from '../save';
-import { savedCheckpoints, type SavedCheckpoint } from '../checkpoints';
+import { savedCheckpoints } from '../checkpoints';
 import { tip } from './helpText';
 import { DEV } from '../dev';
 import { speedsOffered } from '../speeds';
@@ -375,12 +375,9 @@ const QUEST_TIP =
 function SetQuest() {
   const chain = engine.autopilotInfo().chain;
   const saved = savedCheckpoints();
-  // Stale by its revision, or (same revision) by its config (204: "stale: rules 63" on 63).
-  const stale = (c: SavedCheckpoint) =>
-    !checkpointStale(c) ? '' : c.rules_revision !== engine.rulesRevision() ? ` (stale: rules ${c.rules_revision})` : ' (stale: another config)';
   const mark = (quest: string) => {
     const c = saved.find((x) => !x.named && x.quest === quest);
-    return c ? ` · checkpoint${stale(c)}` : '';
+    return c ? ` · checkpoint${staleText(c)}` : '';
   };
   return (
     <>

@@ -275,43 +275,41 @@ pub fn ship_classes(g: &GameState) -> (u32, u32) {
     (built as u32, open.len() as u32)
 }
 
-/// A condition's standing now: (have, target, strictly above). `None` for one that only an
+/// A condition's standing now: (have, target). `None` for one that only an
 /// event settles (a launch's pay, a run-year's end, a wave).
-pub fn standing(r: &Rules, g: &GameState, c: &C) -> Option<(Fx, Fx, bool)> {
+pub fn standing(r: &Rules, g: &GameState, c: &C) -> Option<(Fx, Fx)> {
     let whole = |n: i64| Fx::from_int(n);
     let count = |n: u32| whole(i64::from(n));
     Some(match c {
-        C::ProgramEnergyInADay { at_least } => (program_energy_today(g), *at_least, false),
-        C::ShippedInADay { good, at_least } => (flow(&g.run.today.shipped, good), *at_least, false),
-        C::PromotesInRun { at_least } => (count(g.run.stats.promotes), count(*at_least), false),
-        C::ResearchByDay { at_least, .. } => (count(g.run.stats.research_completed), count(*at_least), false),
-        C::AtlasPaidInTimeline { at_least } => {
-            (g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.atlas_paid), *at_least, false)
-        }
-        C::ShipmentsThisRun { at_least } => (count(g.run.stats.shipments), count(*at_least), false),
-        C::RunDays { days } => (whole(g.run.day as i64), whole(*days as i64), false),
+        C::ProgramEnergyInADay { at_least } => (program_energy_today(g), *at_least),
+        C::ShippedInADay { good, at_least } => (flow(&g.run.today.shipped, good), *at_least),
+        C::PromotesInRun { at_least } => (count(g.run.stats.promotes), count(*at_least)),
+        C::ResearchByDay { at_least, .. } => (count(g.run.stats.research_completed), count(*at_least)),
+        C::AtlasPaidInTimeline { at_least } => (g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.atlas_paid), *at_least),
+        C::ShipmentsThisRun { at_least } => (count(g.run.stats.shipments), count(*at_least)),
+        C::RunDays { days } => (whole(g.run.day as i64), whole(*days as i64)),
         C::BuildingsByDay { at_least, .. } => {
             // In u64: a scenario's counts may sit near u32::MAX.
             let owned: u64 = g.run.buildings.values().map(|h| u64::from(h.owned) + u64::from(h.bonus)).sum();
-            (whole(i64::try_from(owned).unwrap_or(i64::MAX)), count(*at_least), false)
+            (whole(i64::try_from(owned).unwrap_or(i64::MAX)), count(*at_least))
         }
-        C::ProducedInRun { resource, at_least, .. } => (flow(&g.run.stats.produced, resource), *at_least, false),
-        C::DreamReliefInRun { at_least } => (g.run.stats.dream_relief, *at_least, false),
-        C::DriverCargoInRun { at_least } => (g.run.stats.driver_cargo, *at_least, false),
-        C::IdeologyRank { rank, axes } => (whole(kth_rank(r, g, *axes)), whole(*rank), false),
+        C::ProducedInRun { resource, at_least, .. } => (flow(&g.run.stats.produced, resource), *at_least),
+        C::DreamReliefInRun { at_least } => (g.run.stats.dream_relief, *at_least),
+        C::DriverCargoInRun { at_least } => (g.run.stats.driver_cargo, *at_least),
+        C::IdeologyRank { rank, axes } => (whole(kth_rank(r, g, *axes)), whole(*rank)),
         C::ProjectsCompleted { projects } => {
             // 330: completed in this timeline, not carried into a super timeline.
             let done = projects.iter().filter_map(|id| content().project(id)).filter(|p| completed_here(g, p)).count();
-            (whole(done as i64), whole(projects.len() as i64), false)
+            (whole(done as i64), whole(projects.len() as i64))
         }
         C::CreditsInTimeline { at_least } => {
-            (g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.credits_earned), *at_least, false)
+            (g.saga.timeline.as_ref().map_or(Fx::ZERO, |t| t.credits_earned), *at_least)
         }
-        C::TalentPointsSpent { at_least } => (count(super::cortex::spent(&g.career.cortex)), count(*at_least), false),
+        C::TalentPointsSpent { at_least } => (count(super::cortex::spent(&g.career.cortex)), count(*at_least)),
         // 327: any `classes` classes (was every open one, at least `classes`).
-        C::ShipClassesBuilt { classes } => (count(ship_classes(g).0), count(*classes), false),
-        C::EarthTechFinal { tracks } => (count(tracks_final(g)), count(*tracks), false),
-        C::EarthTechRowsByYear { rows, .. } => (count(min_rows(g)), count(*rows), false),
+        C::ShipClassesBuilt { classes } => (count(ship_classes(g).0), count(*classes)),
+        C::EarthTechFinal { tracks } => (count(tracks_final(g)), count(*tracks)),
+        C::EarthTechRowsByYear { rows, .. } => (count(min_rows(g)), count(*rows)),
         C::ShipmentRevenue { .. }
         | C::SpeculatorShareInYear { .. }
         | C::WaveWonKeepingShips { .. }
@@ -362,15 +360,11 @@ fn holds(r: &Rules, g: &GameState, a: &Achievement) -> bool {
     if !may_earn(g, a) || !window_open(r, g, &a.condition) {
         return false;
     }
-    let Some((have, need, strict)) = standing(r, g, &a.condition) else { return false };
+    let Some((have, need)) = standing(r, g, &a.condition) else { return false };
     // The check runs before the day's increment, so the day being run counts (as a quest's
     // `days_survived`): the view's full "365 / 365" bar is earned that day (292).
     let have = if matches!(a.condition, C::RunDays { .. }) { have + Fx::ONE } else { have };
-    if strict {
-        have > need
-    } else {
-        have >= need
-    }
+    have >= need
 }
 
 /// Records `a` earned (once a career) and, the first time its row pays, the row.

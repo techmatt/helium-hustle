@@ -3,21 +3,10 @@
 //! fails and keeps the block going. A program moves one line a day (430), so each `advance`
 //! below is one line.
 
+use super::support::{at, put_ok as put, until};
 use super::{logic_open, outcomes, rules, set};
-use crate::state::{Entry, GameState, LineOutcome as O, Op, ResultKind as K};
+use crate::state::{Entry, GameState, LineOutcome as O, ResultKind as K};
 use crate::Rules;
-
-fn until() -> Entry {
-    Entry::new(Op::UntilDone {})
-}
-
-fn put(r: &Rules, g: &mut GameState, entries: Vec<Entry>) {
-    super::support::put(r, g, entries).unwrap();
-}
-
-fn at(g: &GameState) -> u32 {
-    g.run.programs[0].entry
-}
 
 fn cap(r: &Rules, g: &GameState, res: &str) -> String {
     crate::modules::economy::cap(r, g, res).unwrap_or_else(|| panic!("{res} has a cap")).to_string()

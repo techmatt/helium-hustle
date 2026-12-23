@@ -4,11 +4,12 @@
 342's cycle.py (experiments/results/342_counter_refit_for_swarm_headroom/), itself 337's
 without the counters.py lean, which stays with 337.
 
-    python scripts/shipcal/cycle.py BASE.json TABLE TAG [--tables FILE] [--scales 3.4,3.6]
+    python scripts/shipcal/cycle.py BASE.json TABLE TAG [--tables FILE] [--scales S1,S2]
         [--seeds 16] [--first-seed 5027] [--starts F] [--out DIR]
 
 TABLE: a file {ship: {drone, lancer, mothership, fast}} (fast: Scout and Surveyor), a name in
 --tables (default 342's tables.json), or "-" for BASE's table (TAG "-" reads as `main`).
+--scales: the swarm_scale values the bar runs at (default BASE's own).
 --starts: the worth fit's start set. Without it the fit reads the pinned set, mixes.py's
 `2800 342` at its default sizes, built once into DIR/mixes_starts_342.json: keep one start
 set across the tables compared, and check a winner's worths on a second (`mixes.py N SEED`).
@@ -43,7 +44,7 @@ def main():
     ap.add_argument('table', metavar='TABLE')
     ap.add_argument('tag', metavar='TAG')
     ap.add_argument('--tables', default=TABLES, help="named tables (default 342's tables.json)")
-    ap.add_argument('--scales', default='3.4,3.6')
+    ap.add_argument('--scales', help="the swarm_scale values the bar runs at (default BASE's own)")
     ap.add_argument('--seeds', default='16')
     ap.add_argument('--first-seed', default='5027')
     ap.add_argument('--starts', help='the worth fit\'s start set (default: the pinned mixes.py 2800 342)')
@@ -82,7 +83,7 @@ def main():
     log.append(sh([sys.executable, os.path.join(HERE, 'refit.py'), c0, c1,
                    ','.join(f'{k}={v}' for k, v in worths.items())]))
     lines = [f'{tag}: worths ' + ' '.join(f'{k} {float(v):.2f}' for k, v in worths.items())]
-    for s in a.scales.split(','):
+    for s in (a.scales or str(cfg['waves']['swarm_scale'])).split(','):
         cs = json.load(open(c1, encoding='utf-8'))
         cs['waves']['swarm_scale'] = s
         p = os.path.join(out, f'c_{tag}_s{s}.json')

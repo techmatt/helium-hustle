@@ -4,8 +4,8 @@
 //! away from it (241: no named sites), and teleports away if not destroyed within
 //! `escape_years`. Earth's warship output is Earth
 //! production (ship points a year by the calendar, 255) times the fill of Earth
-//! concern's bar (226), which runs from timeline 1's first scout and from a later
-//! timeline's first day, starts part full, rises a day (more with scouts here) and never
+//! concern's bar (226), which runs from every timeline's first day (timeline 1's: the
+//! reveal, 325), starts part full, rises a day (more with scouts here) and never
 //! falls; the points are spent on ships, each drawn from the open types (236). Ships go after scouts automatically and
 //! fire only where they are, at their scout's point; with no scout here they go home to
 //! Earth. Every scout alive raises the swarm's intel each day; each intel rank makes the
@@ -426,8 +426,7 @@ fn dwell(r: &Rules, g: &mut GameState) -> u64 {
 
 /// A wave of scouts comes on day `d` of timeline `number`: its size drawn (timeline 1's
 /// first is `first_wave_size`), each scout's type drawn from those come by the year, each
-/// at its own drawn point (`draw_point`, apart from the other scouts'); Earth concern's
-/// bar, and production, start with the first if not yet running.
+/// at its own drawn point (`draw_point`, apart from the other scouts').
 fn wave(r: &Rules, g: &mut GameState, sw: &mut Swarm, d: u64, number: u32) {
     let p = &r.p.scouts;
     let year = super::timeline::year_of(r, d);

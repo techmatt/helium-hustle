@@ -36,14 +36,15 @@ Its numbers are debug constants in
 state's `cheated` mark for good (absent from an honest game's JSON; shown only in the
 debug info); no rule reads it.
 
-Two cheats are **accelerators**, debug-only, for zooming a career through the arc
+Two **accelerators** are debug-only, for zooming a career through the arc
 ([simulator-measuring.md](../simulator-measuring.md#accelerators)). **Boost** sets the career's factors (1 is
 off; state `boost`, absent until set): `production` multiplies every resource made but
 science (buildings, commands, launch payouts: one place, `GameState::produce`), `research`
 science made, `boredom` boredom's growth (the boredom multiplier). **Autopilot** marks
 where a sim player took over toward a target; its actions follow as any others. Either
 also sets `accelerated` (absent while false), which `hh-sim vs-human` refuses; so do the
-cheat building and complete research and quest. No honest
+cheat building, complete research and quest, and the debug timeline's warships and jump
+(`cheat::accelerates`, the one list). No honest
 game, the golden or a report uses a cheat, so none moves `RULES_REVISION`.
 
 ## Sandbox

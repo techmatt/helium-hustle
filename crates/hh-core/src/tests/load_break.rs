@@ -44,11 +44,10 @@ fn a_missing_talent_setup_says_why() {
     let mut g = game(&r);
     put(&r, &mut g, vec![act(Verb::LoadTalents, Some("nope"), None, None)]).unwrap();
     r.advance(&mut g, 1);
-    // Run and failed, or locked and passed over (Metaprogramming not owned): listed alike,
-    // each pass.
+    // Run and failed: listed each pass.
     assert_eq!(programs::loads_failed_today(&g), [(0, 0)]);
     let why = programs::load_failed_why(&g, 0, 0).expect("a reason");
-    assert!(why == "no saved talent setup named \"nope\"" || why.starts_with("locked ("), "{why}");
+    assert_eq!(why, "no saved talent setup named \"nope\"");
     r.advance(&mut g, 1);
     assert_eq!(programs::loads_failed_today(&g), [(0, 0)], "again the next pass");
 }

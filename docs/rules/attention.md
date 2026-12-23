@@ -83,8 +83,7 @@ draw so far (`demand::burst_leader`). The view's `atlas`, once he is met: his at
 `calm`, `countdown`, with Threat Forecasting his next action and target, `acted`, his effects
 (`land_rush`, `grid_drain`, each fracking's building, copies it holds off now and days left), the ask, the rate
 in force, the set rate, the most allowed, the open account's `paid` and
-`owed`, the last settled account (`settled`: days, asked, paid, the calm it set) and their
-sum this timeline (`tally`, the last calm), and
+`owed`, the last settled account (`settled`: days, asked, paid, the calm it set) and
 `rate_blocked`. Programs read the countdowns, the ask and the forecasts
 ([programs-readings.md](programs-readings.md)). The UI: [../rulings/ui-adversaries.md](../rulings/ui-adversaries.md).
 
@@ -129,7 +128,7 @@ sum this timeline (`tally`, the last calm), and
 | `atlas_frack_days` | 3000 | 1 to 100000 | Placeholder: days a Lunar fracking lasts (at slow 1). |
 | `atlas_frack_weights` | excavator 1, ice_extractor 1, launch_pad 1, refinery 1, solar_panel 1 | 0 to 1000 | Placeholder: the buildings Lunar fracking may target, each with its weight in the draw. |
 | `atlas_backlog_days` | 30 | 1 to 1000 | Placeholder: days an appeasement account runs unpaid before it settles (Insight comes in lumps). |
-| `atlas_ask_per_attention` | 0.01 | 0 to 1000 | Placeholder: Insight ATLAS asks each day per unit of his Attention. |
+| `atlas_ask_per_attention` | 0.01 | 0 to 1000 | Placeholder: Insight ATLAS asks each day per unit of his strength (his Attention before the calm bought). |
 | `atlas_calm_per_ask` | 0.9 | 0 to 100 | Placeholder: calm (the share of ATLAS's strength held off) bought per share of his asks paid. |
 | `atlas_calm_max` | 1 | 0 to 1 | Placeholder: the most calm Insight buys. |
 | `atlas_rate_max_mult` | 4 | 1 to 1000 | Placeholder: the most Insight rate the player may set, as a multiple of today's ask. |

@@ -46,7 +46,7 @@ The engine rules that bind every item are in [CLAUDE.md](../../CLAUDE.md), *Engi
   chunks kept with it); one whose IndexedDB does not open on a visit is left as it is, the
   page playing nothing and saying to reload. One from older rules is tried as it is, on
   the current config, and kept if the engine loads it; one that doesn't load is set aside (the
-  last 3, exportable from the Menu's Developer section), never deleted, and a new game starts
+  last 3, exportable from the Menu's Settings tab), never deleted, and a new game starts
   with a one-line notice. The Menu's named saves, autosaves and restart points (396:
   [ui-options.md](ui-options.md)) follow the same rule: tried as they are, and one that does
   not read is marked "older version" and cannot be loaded. Named scenario starts in the Developer section (`?dev`) double as sim starting states.

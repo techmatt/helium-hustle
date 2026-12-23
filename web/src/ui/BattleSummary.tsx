@@ -88,10 +88,10 @@ export function buildText(s: BattleSummary): string {
   }
 }
 
-/** A loss's likely cause, worded from the engine's largest gap. */
 /** A strength estimate as shown (281, 355: wave 1 at intel rank 0 reads 100): whole. */
 const est = (x: Fx | number) => num(x, 0);
 
+/** A loss's likely cause, worded from the engine's largest gap. */
 export function causeText(s: BattleSummary): string {
   const g = (k: string) => s.gaps.find((x) => x.key === k);
   switch (s.cause) {

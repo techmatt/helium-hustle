@@ -224,6 +224,11 @@ pub fn rank(r: &Rules, g: &GameState, axis: &str) -> i64 {
     rank_for_score(r, score(g, axis))
 }
 
+/// The positive ranks summed over the axes (a negative rank counts 0).
+pub fn positive_ranks(r: &Rules, g: &GameState) -> i64 {
+    AXES.iter().map(|a| rank(r, g, a).max(0)).sum()
+}
+
 /// The axis's one modifier, `m = rank_multiplier ^ rank` (below 1 for a
 /// negative rank, never zero). It does two things only: the axis's tagged
 /// buildings and research cost ÷m, and its boredom tool works ×m (docs/rules/ideology.md).

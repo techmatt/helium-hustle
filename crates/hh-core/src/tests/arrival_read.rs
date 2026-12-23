@@ -2,7 +2,7 @@
 //! game plays them (repair and production between). A read, on request only: it plays
 //! nothing unless `HH_ARRIVAL_READ` is set, so the full lane's `--include-ignored` passes
 //! over it. `HH_ARRIVAL_READ=1 cargo test -p hh-core --release arrival_read -- --ignored --nocapture`
-//! (`SEEDS=1,2`, `SIZES=10,40`, `TYPES=start|all`).
+//! (`SEEDS=1,2`, `SIZES=10,40`, `TYPES=start|all|noheal`).
 
 use super::{revealed, rules};
 use crate::action::{Action, Cheat};

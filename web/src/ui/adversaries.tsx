@@ -1,7 +1,7 @@
 // The adversaries: the Adversaries view (one card per adversary seen in the career) and
-// the left column's tracker (icon, name and count while the count is above 0 or Attention
-// is building). The engine counts and draws (docs/rules/attention.md); this file only
-// words and lays out what the view sends.
+// the left column's tracker (a row for each adversary seen, for ATLAS once met and for the
+// scouts here). The engine counts and draws (docs/rules/attention.md); this file only words
+// and lays out what the view sends.
 
 import { Fragment, type ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';

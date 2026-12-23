@@ -76,7 +76,8 @@ pub fn version() -> String {
     hh_core::VERSION.to_string()
 }
 
-/// `hh_core::RULES_REVISION`: a save from another revision is discarded.
+/// `hh_core::RULES_REVISION`: the revision a save is tagged with; one from another is tried
+/// as it is on the current config (docs/rulings/engine.md, *Saves*).
 #[wasm_bindgen]
 pub fn rules_revision() -> u32 {
     hh_core::RULES_REVISION
@@ -399,7 +400,7 @@ pub fn program_text_with(entries_json: &str, variables_json: &str) -> Result<Str
 }
 
 /// Reads the text editor's text for the state's run: `{"entries": [...],
-/// "lines": [{"entry", "status", "reason"}]}`, one `lines` item per text
+/// "lines": [{"entry", "status", "reason"}], "variables": [[name, value]]}`, one `lines` item per text
 /// line (`hh_core::program_text::parse`).
 #[wasm_bindgen]
 pub fn parse_program_text(state_json: &str, text: &str) -> Result<String, JsValue> {
@@ -415,7 +416,8 @@ pub fn program_tokens(text: &str) -> String {
 }
 
 /// The text editor's instruction panel for the state's run, `cursor` the text
-/// line the caret is on: `[{"name", "items": [{"text", "card"}]}]` (locked lines left out)
+/// line the caret is on: `[{"name", "items": [{"label", "text", "card", "choices"?,
+/// "unavailable"?}]}]` (lines never unlocked this career left out)
 /// (`hh_core::program_text::instructions`).
 #[wasm_bindgen]
 pub fn program_instructions(state_json: &str, text: &str, cursor: u32) -> Result<String, JsValue> {
@@ -496,7 +498,7 @@ pub struct Autopilot {
 
 #[wasm_bindgen]
 impl Autopilot {
-    /// `target`: `milestone`, `quest` or `end`; `agent`: a sim player's spec
+    /// `target`: `milestone`, `quest`, `end` or `current:<quest id>`; `agent`: a sim player's spec
     /// (empty: the default); `boost`: `production,research,boredom` (empty: no
     /// boost action); `budget`: ticks before it gives up; `met_json`: the step
     /// ids (`["milestone:M1", ...]`) already met in the career, kept by the
@@ -610,7 +612,8 @@ fn milestones() -> Result<hh_sim::milestones::Milestones, JsValue> {
 }
 
 /// The autopilot's defaults and every step it knows (milestones, then
-/// main-quest steps): `{"agent", "boost", "steps": [{id, name}]}`; and for the debug
+/// main-quest steps): `{"agent", "boost", "stall", "steps": [{id, name}]}` (`stall`: the ticks
+/// without a new step before it moves to its next driver); and for the debug
 /// "Set current quest", the main chain in order (`chain`: `[{id, name}]`, its display
 /// name numbered) and the skilled player's spec (`skilled`).
 #[wasm_bindgen]

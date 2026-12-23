@@ -218,36 +218,18 @@ fn saving_talents_under_a_held_name_replaces_it_in_place() {
     assert!(g.career.talents[3].setup.order.is_empty(), "the later duplicate untouched");
 }
 
-/// (360) A save or library from before 360 kept setups in program slots: they carry over
-/// as talent setups named after the slot.
+/// (360) The browser's copy of the Talents library goes into a new game whole; a blank name
+/// refuses it.
 #[test]
-fn setups_saved_in_program_slots_carry_over_named_after_the_slot() {
+fn an_imported_talents_library_replaces_the_saved_one() {
     let r = rules();
     let mut g = open(&r);
-    r.apply(&mut g, &Action::SetProgram { program: 0, entries: vec![Entry::command("idle", 1)] }).unwrap();
-    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Early".into() }).unwrap();
-    r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: "Late".into() }).unwrap();
     let setup = CortexSetup { order: vec!["logic-root".into()], ..Default::default() };
-    g.career.library[1].cortex = Some(setup.clone());
-    let old = GameState::from_json(&g.to_json()).unwrap();
-    assert_eq!(old.career.talents, vec![TalentSetup { name: "Late".into(), setup: setup.clone() }]);
-    assert!(old.career.library.iter().all(|l| l.cortex.is_none()), "moved, not copied");
-    // The browser's old copy of the same library, imported after: no second copy.
-    let mut again = old.clone();
-    r.apply(&mut again, &Action::ImportLibrary { library: g.career.library.clone() }).unwrap();
-    assert_eq!(again.career.talents, old.career.talents, "carried over once");
-    // The browser's copy of the Talents library goes back in whole (a new game).
-    let mut next = open(&r);
-    r.apply(&mut next, &Action::ImportTalents { talents: old.career.talents.clone() }).unwrap();
-    assert_eq!(next.career.talents, old.career.talents);
+    let talents = vec![TalentSetup { name: "Late".into(), setup }];
+    r.apply(&mut g, &Action::ImportTalents { talents: talents.clone() }).unwrap();
+    assert_eq!(g.career.talents, talents);
     let blank = vec![TalentSetup { name: " ".into(), setup: CortexSetup::default() }];
-    assert!(r.apply(&mut next, &Action::ImportTalents { talents: blank }).is_err());
-    // A library imported from browser storage likewise.
-    let mut lib = g.career.library.clone();
-    lib[0].cortex = Some(setup);
-    let mut fresh = open(&r);
-    r.apply(&mut fresh, &Action::ImportLibrary { library: lib }).unwrap();
-    assert_eq!(fresh.career.talents.iter().map(|t| t.name.as_str()).collect::<Vec<_>>(), ["Early", "Late"]);
+    assert!(r.apply(&mut g, &Action::ImportTalents { talents: blank }).is_err());
 }
 
 #[test]
@@ -291,7 +273,7 @@ fn removals_wait_for_the_retirement_and_a_queued_build_applies_there() {
     r.apply(&mut g, &Action::CortexRemove { node: "logistics-steady".into() }).unwrap();
     assert_eq!(crate::modifiers::modifier(&r, &g, "processed_output_mult"), calm, "a removal still works");
     let v = r.view(&g).cortex.unwrap();
-    assert_eq!((v.free, v.free_now, v.pending), (1, 0, true), "its point returns only at the retirement");
+    assert_eq!((v.free, cortex::free_now(&r, &g), v.pending), (1, 0, true), "its point returns only at the retirement");
     let n = v.nodes.iter().find(|n| n.id == "logistics-steady").unwrap();
     assert_eq!(n.pending, Some(crate::view::Pending::Removing));
     add(&r, &mut g, "logic-root", None).unwrap();

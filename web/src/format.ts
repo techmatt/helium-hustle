@@ -276,6 +276,11 @@ export function fadeYears(days: Fx | number, daysPerYear: number): string {
   return (Number(days) / daysPerYear).toFixed(1);
 }
 
+/** Names as prose: "A", "A and B", "A, B and C". */
+export function andList(names: string[]): string {
+  return names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
 export function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }

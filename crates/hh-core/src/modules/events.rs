@@ -127,7 +127,7 @@ pub fn holds(r: &Rules, g: &GameState, quest: &str, c: &Condition) -> bool {
         Condition::DaysSurvived { days } => g.run.day + 1 >= *days,
         Condition::CreditsEarned { amount } => g.run.stats.credits_earned >= *amount,
         Condition::Retirements { count } => g.career.retirements >= *count,
-        Condition::AdversaryPresent { adversary } => super::attention::present(r, g, adversary),
+        Condition::AdversaryPresent { adversary } => super::attention::present(g, adversary),
         Condition::BoredomNearCap => super::boredom::near_cap(r, g),
         Condition::LaunchCredits { amount } => g.run.stats.best_launch >= *amount,
         Condition::TradeCredits { amount } => g.run.stats.trade_credits >= *amount,

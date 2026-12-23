@@ -2,14 +2,13 @@
 //   node scripts/unit.mjs   (npm run unit)
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { boredomText, calendarDateText, compact, dateText, decimalOf, delta, fadeYears, fillRate, held, num, numDown, perDay, signed, slotLetter, small, span, tabText, thisTabText, resistanceText, uptimeDays, uptimeText } from '../src/format.ts';
+import { andList, boredomText, calendarDateText, compact, dateText, decimalOf, delta, fadeYears, fillRate, held, num, numDown, perDay, signed, slotLetter, small, span, tabText, thisTabText, resistanceText, uptimeDays, uptimeText } from '../src/format.ts';
 import { inPanelOrder, panelEntries } from '../src/ui/resourceOrder.ts';
 import { navSlots } from '../src/ui/navSlots.ts';
 import { fillParts, fillText, rowById } from '../src/panelText.ts';
 import { PLACES, RIM_R, SECTOR_DEFS, SIZE, linkPoints, links } from '../src/ui/cortexLayout.ts';
 import { clusterPins, headerParts, outcomeText, passesDown, pointAt, recordSource, timelineFromView, valuesOf, waveBonusText } from '../src/ui/timelineData.ts';
 import {
-  andList,
   dayTotals,
   etaDays,
   etaText,
@@ -20,7 +19,6 @@ import {
   targetNames,
   toGoText,
   upgradeLabel,
-  waitingUpgrades,
 } from '../src/ui/earthTechData.ts';
 import { grownSizes, packSections } from '../src/ui/sectionPack.ts';
 import { asRecorded } from '../src/ui/battleReplay.ts';
@@ -28,7 +26,7 @@ import { sentenceTone } from '../src/ui/effectTone.ts';
 import { padState, padsShortOfFuel, shortOfFuelText, tileFlags } from '../src/ui/padState.ts';
 import { besideList, placeCard } from '../src/ui/helpPlace.ts';
 import { rowsFor } from '../src/ui/instructionRows.ts';
-import { listed, multiValues, toggleMulti } from '../src/ui/multiTarget.ts';
+import { multiValues, toggleMulti } from '../src/ui/multiTarget.ts';
 import { isSpeed, offeredSpeed, speedsOffered } from '../src/speeds.ts';
 import { markAfterChange, markAfterImport, markText, newRunSpeedOf, readAfterRetirement, readMark } from '../src/startupMark.ts';
 import { anyScenePages, beatPages, calendarYear, clearTold, completionPages, eventPages, newTold, paragraphsOf, replayPages, scenePages, sideQuestPages, tellPages } from '../src/story.ts';
@@ -303,10 +301,6 @@ edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b
   assert.equal(toggleMulti(order, 'society', 'society'), null);
   assert.equal(toggleMulti(order, 'gone', 'space'), 'space,gone');
   assert.equal(toggleMulti(order, null, 'fringe'), 'fringe');
-  // 424: the Focus line's card names its tracks as a sentence does.
-  assert.equal(listed(['Industry']), 'Industry');
-  assert.equal(listed(['Industry', 'Society']), 'Industry and Society');
-  assert.equal(listed(['Industry', 'Aerospace', 'Society']), 'Industry, Aerospace and Society');
 }
 // 334: the instruction panel's card goes beside the list, never over it, inside the window,
 // a tall one near the bottom shifted up.
@@ -681,7 +675,7 @@ edits += 4;
 // under the autopilot; a played beat's id is what Story's Scenes lists.
 {
   const slide = (id) => ({ id, card: false, image: id, title: '', text: `${id} text`, view: null, pan: null });
-  const beat = (id, trigger, slides, modal = false) => ({ id, act: null, trigger, modal, name: id, act_name: '', quest: '', title: '', summary: [], goal: '', picture: null, slides: slides.map(slide) });
+  const beat = (id, trigger, slides, modal = false) => ({ id, act: null, trigger, modal, name: id, quest: '', title: '', summary: [], goal: '', picture: null, slides: slides.map(slide) });
   const scenes = [
     beat('forum', { on: 'year', year: 2140, timelines: { from: 1, to: 1 } }, ['f1', 'f2']),
     beat('first_fall', { on: 'fall', falls: { from: 1, to: 1 } }, ['a', 'b']),
@@ -1009,7 +1003,7 @@ edits += 4;
   const sp = track('space', '100', '2', [up('d', '150', { seen_in: 1 }), up('e', '500')]);
   const fr = track('fringe', '0', '0', [up('f', '400')], { locked: 'Not open yet', passive: false });
   const v = {
-    funnel: 50, funnel_step: 10, passive_per_day: '0.5', passive_tracks: 2, passive: '1', own_sources: [], gap: null, from_funnel: '6', from_proving_grounds: '2', made: '100',
+    funnel: 50, funnel_step: 10, passive: '1', own_sources: [], gap: null, from_funnel: '6', from_proving_grounds: '2', made: '100',
     targets: ['industry'], waiting: true, tracks: [ind, sp, fr],
   };
   // Next past the waiting pick; ETA at the track's rate.
@@ -1024,8 +1018,6 @@ edits += 4;
   assert.equal(toGoText({ ...sp, rate: '0' }, 365), 'not growing now');
   assert.equal(etaText(100, 365), '100 days');
   assert.equal(etaText(730, 365), '2.0 years');
-  // Waiting picks count only on open tracks.
-  assert.deepEqual(waitingUpgrades(v).map((w) => w.u.id), ['pick']);
   // Labels: reached by name, seen before muted, else ??.
   assert.deepEqual(upgradeLabel(ind.upgrades[0]), { text: 'a', seen: false, unknown: false });
   assert.equal(upgradeLabel(sp.upgrades[0]).seen, true);
@@ -1260,7 +1252,7 @@ edits += 4;
     when: (st) => `day ${JSON.parse(st).tick ?? 0}`,
     points: () => ({ run: p, timeline: null }),
     blocked: () => null,
-    unreadable: (sv) => (sv.revision === 99 ? 'too old' : null),
+    unreadable: (sv) => (sv.revision === 99 ? 'too old' : sv.configHash === 'other' ? 'another config' : null),
     settle: () => {},
     resume: () => {},
     leave: (sv, why) => (left.push({ sv, why }), leaveOk),
@@ -1270,6 +1262,7 @@ edits += 4;
     restore: () => restores++,
     wipe: () => left.push('wiped'),
     revision: () => 1,
+    configHash: () => 'c',
     notice: (t) => notices.push(t),
     emit: () => {},
     download: () => {},
@@ -1319,10 +1312,14 @@ edits += 4;
   await restart('run');
   assert.deepEqual([left.length, left[1].sv.state, left[1].sv.speed], [2, '{}', 0]);
   // One the engine can't read is refused, and nothing is left.
+  await db.put({ ...savesView.list.find((m) => m.id === idA), id: 'cfg', name: 'cfg', configHash: 'other' }, JSON.stringify({ save: { ...save, configHash: 'other' }, points: { run: null, timeline: null } }));
   await db.put({ ...savesView.list.find((m) => m.id === idA), id: 'old', name: 'old', revision: 99 }, JSON.stringify({ save: { ...save, revision: 99 }, points: { run: null, timeline: null } }));
   await initSaves(host, async () => db);
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(savesView.unreadable.get('old'), 'too old', 'marked older version');
+  assert.equal(savesView.unreadable.get('cfg'), 'another config', 'this revision, another config: checked too');
+  await db.remove(['cfg']);
+  await initSaves(host, async () => db);
   await load('old');
   assert.equal(left.length, 2);
   assert.match(notices.at(-1), /older version this build cannot read/);

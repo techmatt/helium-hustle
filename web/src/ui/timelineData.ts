@@ -91,8 +91,6 @@ export type TimelineData = {
   /** The axis's end: the arrival, or later while a timeline plays on through its waves. */
   end: number;
   now: number;
-  /** What one retirement costs, in years. */
-  retireYears: number;
   /** Retirements so far this timeline (timeline 1 counts Act 1's). */
   retirements: number;
   /** The year a retirement now comes back online in; null: no retirement possible. */
@@ -301,7 +299,6 @@ export function timelineFromView(v: View): TimelineData | null {
     arrivalBasis: t.number === 1 ? 'extrapolated' : 'observed',
     end: Math.max(g.arrival_year, Math.ceil(last)),
     now,
-    retireYears: Math.round(n(g.retire_years) * 10) / 10,
     retirements: v.career.retirements,
     backOnline: g.back_online_year,
     current,

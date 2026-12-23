@@ -2,6 +2,7 @@
 //! A program moves one line a day whatever its processors (430), so each `advance` below is one
 //! line.
 
+use super::support::{at_step as at, put_ok as put};
 use super::{f, logic_open, outcomes, rules, set};
 use crate::state::{Clause, Cmp, Condition, Entry, GameState, LineOutcome as O, Op, Reading};
 use crate::{Action, Rules};
@@ -22,18 +23,10 @@ fn idle(n: u32) -> Entry {
     Entry::command("idle", n)
 }
 
-fn put(r: &Rules, g: &mut GameState, entries: Vec<Entry>) {
-    super::support::put(r, g, entries).unwrap();
-}
-
 /// One day (one step) with credits set first: rich or poor.
 fn day(r: &Rules, g: &mut GameState, rich: bool) {
     set(g, "credits", if rich { "1000000" } else { "0" });
     r.advance(g, 1);
-}
-
-fn at(g: &GameState) -> (u32, u32) {
-    (g.run.programs[0].entry, g.run.programs[0].step)
 }
 
 #[test]

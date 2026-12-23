@@ -87,7 +87,7 @@ fn pad_lines_with_nothing_to_do_cost_the_step_only() {
     let mut g = game(&r);
     let mut early = g.clone();
     early.career.completed_quests.remove("qfull_load");
-    assert_eq!(run_line(&r, &mut early, pad("launch_pads", None)), None, "locked (before 1.3 is done): skipped free");
+    assert_eq!(run_line(&r, &mut early, pad("launch_pads", None)), None, "locked (before 1.4 is done): skipped free");
     own_free(&mut g, "launch_pad", 1);
     own_free(&mut g, "solar_panel", 10);
     set(&mut g, "he3", "0");

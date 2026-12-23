@@ -196,7 +196,7 @@ pub struct Swarm {
     /// Scouts gone, in the order they went.
     pub gone: Vec<ScoutGone>,
     /// The calendar day Earth concern's bar, and with it warship production, started
-    /// (timeline 1's first scout's; a later timeline's first day). (`producing_since` in
+    /// (every timeline's first day; timeline 1's: the reveal, 325). (`producing_since` in
     /// older saves.)
     #[serde(alias = "producing_since")]
     pub concern_since: Option<u64>,

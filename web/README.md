@@ -108,7 +108,8 @@ keep its box.
 - **One tab at a time:** a page claims the save when it loads; a tab already playing it
   sees the change (`storage` event), stops and says to reload.
 - **The Menu's Settings tab** (372, Matt: only what he asked for or needs for play): the
-  theme, Hide popups for events you've seen, Speed after retirement (435: docs/ui/menu.md),
+  theme, Hide popups for events you've seen, Break on load failure (416), Speed after retirement
+  (435: docs/ui/menu.md),
   Skip intro, the saves set aside (when there are
   any, 401), Wipe everything; then **Cheats** (on
   by default for now, 289; `hh.cheats` '0' switches them off): with it on, the Saves tab's

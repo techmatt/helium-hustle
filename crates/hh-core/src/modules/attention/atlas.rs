@@ -4,8 +4,8 @@
 //! a share of that mark, and his Attention is that strength less the calm the player's
 //! Insight has bought. He acts on a countdown that his Attention runs faster, each action
 //! rolled when the last landed and never the same twice in a row: Land rush (the land price
-//! rises by a multiple of the last price paid), Grid disruption (a share of each day's Solar
-//! Panel energy drained) and Lunar fracking (a share of one building type's copies off for
+//! rises by a multiple of the last price paid), Grid disruption (a share of the energy the
+//! buildings make each day drained) and Lunar fracking (a share of one building type's copies off for
 //! a while). His effects stack and
 //! fade, more slowly as his Attention grows. Each day he asks for Insight in proportion to
 //! his strength; the player's rate, sent from new Insight before it reaches the stock,

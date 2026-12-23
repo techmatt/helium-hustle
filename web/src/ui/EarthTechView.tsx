@@ -9,13 +9,12 @@
 
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { EarthTechTrackView, EarthTechUpgradeView, EarthTechView as ETView, View } from '../engine';
-import { calendarDateText, capitalize, num, numDown, small } from '../format';
+import { andList, calendarDateText, capitalize, num, numDown, small } from '../format';
 import { act, store, type Store } from '../store';
 import { PanelLine, Section, navShown } from './common';
 import { EffectGroups, groupText } from './effectLines';
 import { Term } from './HelpCard';
 import {
-  andList,
   dayTotals,
   etaDays,
   etaText,
@@ -119,7 +118,7 @@ function EarthTechView({ s }: { s: Store }) {
     );
   }
   const cal: Cal = { start: v.saga.start_year, perYear: v.saga.days_per_year };
-  // Cheats on (Matt, 289): everything a player sees as "??" shows, marked, and a hidden track
+  // Cheats on (Matt, 289): everything a player sees as "??" shows, unmarked, and a hidden track
   // too; display only, from the view (no action, nothing recorded as seen).
   const reveal = s.cheatsEnabled;
   const tracks = shownTracks(et, reveal);

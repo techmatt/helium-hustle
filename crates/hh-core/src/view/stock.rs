@@ -107,9 +107,13 @@ pub(super) fn key_factors(r: &Rules, g: &GameState, keys: &[&str]) -> Vec<Factor
         .collect()
 }
 
-/// A tagged building's axis modifier as a factor ("Nationalist rank 2"), none at ×1.
+/// A tagged building's axis modifier as a factor, none untagged.
 fn axis_factor(r: &Rules, g: &GameState, b: &Building, divide: bool) -> Option<Factor> {
-    let axis = b.ideology.as_deref()?;
+    rank_factor(r, g, b.ideology.as_deref()?, divide)
+}
+
+/// Axis `axis`'s modifier as a factor ("Nationalist rank 2"), none at ×1.
+pub(super) fn rank_factor(r: &Rules, g: &GameState, axis: &str, divide: bool) -> Option<Factor> {
     let m = ideology::modifier(r, g, axis);
     (m != Fx::ONE).then(|| Factor {
         label: format!("{} rank {}", capitalize(axis), ideology::rank(r, g, axis)),

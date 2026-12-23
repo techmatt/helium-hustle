@@ -188,7 +188,7 @@ fn the_vault_raises_every_cap_a_depot_does_many_times_over() {
     let want: Vec<(String, Fx)> = stores(depot).into_iter().map(|(res, a)| (res, a * times)).collect();
     assert_eq!(stores(vault), want);
     // Locked until its Earth Tech row is held.
-    let mut g = with_tech(&r, &[]);
+    let g = with_tech(&r, &[]);
     assert!(!economy::unlocked(&g, vault));
     let mut g2 = with_tech(&r, &["lava_tube_vaults"]);
     assert!(economy::unlocked(&g2, vault));
@@ -206,7 +206,6 @@ fn the_vault_raises_every_cap_a_depot_does_many_times_over() {
     let m = crate::modifiers::modifier(&r, &g2, economy::STORAGE_CAP_MULT);
     assert_eq!(after - before, depot_regolith * times * m);
     assert!(r.apply(&mut g2, &Action::SetActive { building: "lava_tube_vault".into(), active: 0 }).is_err());
-    let _ = &mut g;
 }
 
 /// 329 (322's deferred row): a locked building's card names what it needs, owned or not

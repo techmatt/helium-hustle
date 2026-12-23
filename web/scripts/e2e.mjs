@@ -1051,9 +1051,6 @@ async function instructionPanel() {
   check(checked(ran), `at 1x the if runs: ${ran.join(' | ')}`);
 }
 
-/** Section 10: in scenario everything (`if` open; a fresh career's panel lists no `if`), a
- * program with an if/else and a 4x line built in Blocks only, the same lines in Text, and
- * the 4x line's run dots filling at 1x. */
 /** The last row's repeat-count box under a real mouse: a click selects its text (typing
  * replaces the 4), a second click does again, and a drag inside it starts no row drag
  * (a drag from the row's name does). Leaves the count at 4. */
@@ -1296,6 +1293,9 @@ async function storyView() {
   await click('[data-testid="story-next"]');
 }
 
+/** Section 10: in scenario everything (`if` open; a fresh career's panel lists no `if`), a
+ * program with an if/else and a 4x line built in Blocks only, the same lines in Text, and
+ * the 4x line's run dots filling at 1x. */
 async function programsBlocks() {
   const rows = () =>
     evaluate(`[...document.querySelectorAll('[data-testid="block-lines"] > li')].map((l) => (l.classList.contains('indented') ? '>' : '') + (l.dataset.op ?? 'command'))`);
@@ -1446,15 +1446,15 @@ async function readability(grant) {
   const heads = await evaluate(`(() => {
     const bg = (sel) => { const h = document.querySelector(sel + ' .card-head'); return h ? getComputedStyle(h).backgroundColor : null; };
     const card = (sel) => { const c = document.querySelector(sel); return c ? getComputedStyle(c).backgroundColor : null; };
-    return { yes: bg('.card.building.can-buy:not(.cheat-card)'), no: bg('.card.building.cannot-buy'), body: card('.card.building.can-buy:not(.cheat-card)') };
+    return { yes: bg('.card.building.can-buy'), no: bg('.card.building.cannot-buy'), body: card('.card.building.can-buy') };
   })()`);
   check(!!heads.yes && !!heads.no && heads.yes !== heads.no && heads.yes !== heads.body, `an affordable card's header is tinted, the card body isn't: ${JSON.stringify(heads)}`);
   // The Land row, affordable: the cards' green outline and tinted head, its box unchanged.
   const land = await evaluate(`(() => {
     const b = document.querySelector('[data-testid="land-bar"]'), r = b.getBoundingClientRect(), s = getComputedStyle(b);
     return { can: !document.querySelector('[data-testid="buy-land"]').disabled, cls: b.classList.contains('can-buy'), border: s.borderTopColor, bg: s.backgroundColor,
-      head: getComputedStyle(document.querySelector('.card.building.can-buy:not(.cheat-card) .card-head')).backgroundColor,
-      cardBorder: getComputedStyle(document.querySelector('.card.building.can-buy:not(.cheat-card)')).borderTopColor, h: r.height };
+      head: getComputedStyle(document.querySelector('.card.building.can-buy .card-head')).backgroundColor,
+      cardBorder: getComputedStyle(document.querySelector('.card.building.can-buy')).borderTopColor, h: r.height };
   })()`);
   check(land.can && land.cls && land.border === land.cardBorder && land.bg === land.head, `the Land row shows green when land is affordable: ${JSON.stringify(land)}`);
   await shot('read-capped-and-cards');
@@ -1579,8 +1579,7 @@ async function freshGame() {
   check(await exists('.status > .autoplay'), 'cheats are on by default');
   check(!(await navVisible('retirement')) && !(await navVisible('launch_pads')), 'gated nav tiles start hidden');
   check(/1\.1 — First Light/.test(await evaluate(`document.querySelector('[data-testid="quest"]')?.textContent ?? ''`)), 'the first quest shows');
-  // (Cheats are on by default, 289: their cheat card is not the game's.)
-  const cards = await evaluate(`[...document.querySelectorAll('.card.building')].map((c) => c.dataset.id).filter((id) => id !== 'cheat_building').sort().join(',')`);
+  const cards = await evaluate(`[...document.querySelectorAll('.card.building')].map((c) => c.dataset.id).sort().join(',')`);
   check(cards === 'data_center,solar_panel', `a new game offers only Solar Panel and Data Center: ${cards}`);
 
   // A new game tells only its first quest, in a modal that holds the clock.

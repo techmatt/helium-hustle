@@ -5,7 +5,8 @@
 
 import type { ComponentChildren } from 'preact';
 import type { View } from '../engine';
-import { listed, multiValues } from './multiTarget';
+import { andList } from '../format';
+import { multiValues } from './multiTarget';
 
 /** A plain card: a title and its text. */
 export function TextCard({ title, children }: { title: string; children: ComponentChildren }) {
@@ -44,7 +45,7 @@ export function TrackCards({ v, target }: { v: View; target: string }) {
         </TextCard>
       ))}
       <div class="card focus-all" data-focus-all>
-        <p class="muted">This line ticks {listed(tracks.map((t) => t.name))} and unticks every other track.</p>
+        <p class="muted">This line ticks {andList(tracks.map((t) => t.name))} and unticks every other track.</p>
       </div>
     </>
   );

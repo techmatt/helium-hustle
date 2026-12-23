@@ -44,14 +44,13 @@ citing the ruling or item. A flag with an exception is silent.
 """
 
 import json
-import os
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from simbuild import ROOT, build_sim
+
 SETTINGS = ROOT / "scripts" / "effect_audit.json"
 ARGS = ("--flags", "--excepted", "--rows")
 
@@ -309,15 +308,8 @@ KINDS = [no_change, zero_base, direction, number, duplicate, no_data, keys, kind
 # ---- the run ----
 
 def build():
-    """The test lanes' hh-sim, built (as scripts/warning_checks.py's); None if the build fails."""
-    exe = shutil.which("cargo") or "cargo"
-    b = subprocess.run([exe, "build", "-q", "--workspace", "--profile", "test", "--bin", "hh-sim"],
-                       cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    if b.returncode != 0:
-        return None
-    t = os.environ.get("CARGO_TARGET_DIR")
-    target = (Path(t) if os.path.isabs(t) else ROOT / t) if t else ROOT / "target"
-    return target / "debug" / ("hh-sim.exe" if os.name == "nt" else "hh-sim")
+    """The test lanes' hh-sim, built (simbuild.py); None if the build fails."""
+    return build_sim()[0]
 
 
 def read_rows(exe=None, path=None):

@@ -8,9 +8,12 @@
 //! - here: `baseline`, `baseline_with` (a param changed), `rules`, `revealed` (timeline 1
 //!   running), `later` (timeline 2), `with_tech` (Earth Tech upgrades reached), `th` (an
 //!   upgrade's row threshold), `reach_arrival`, `set_rank`, `complete_chain_before`,
-//!   `logic_open`, `open_if`, `f`, `set`, `outcomes`, `golden_session`;
-//! - `support.rs`: `own` (paid copies), `program`, `put`, `buy`, `cheat`, `act`, `retire`,
-//!   `nearly_paid` (a project one step from done).
+//!   `logic_open`, `open_if`, `f`, `set`, `outcomes`, `golden_session`, `script_game` and
+//!   `script_state` (one scripted game's states every 25 ticks, played once);
+//! - `support.rs`: `own` (paid copies), `program`, `put` (its result), `put_ok`, `at` and
+//!   `at_step` (where program 0 stands), the lines `build`, `when` (an `if`), `until`, `act` and
+//!   `act_this` (naming `this`), `buy`, `cheat`, `retire`, `nearly_paid` (a project one step
+//!   from done).
 
 mod achievements;
 mod arrival;

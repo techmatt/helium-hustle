@@ -336,7 +336,7 @@ function AchievementProgress({ a }: { a: AchievementView }) {
   // Not earned yet: the progress never reads as the target (numBelow).
   const shown = numBelow(now, target);
   return (
-    <div class="badge-progress" {...tip(`${shown} of ${a.strictly_above ? 'over ' : ''}${num(target)}`)}>
+    <div class="badge-progress" {...tip(`${shown} of ${num(target)}`)}>
       <div class="badge-bar">
         <div class="badge-bar-fill" style={{ width: `${share * 100}%` }} />
       </div>

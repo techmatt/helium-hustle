@@ -132,8 +132,7 @@ pub fn focus_base_share(r: &Rules, g: &GameState) -> Fx {
 
 /// The ranks' part of Focus's share: `focus_per_rank` × the positive ranks summed.
 pub fn focus_rank_share(r: &Rules, g: &GameState) -> Fx {
-    let ranks: i64 = crate::content::AXES.iter().map(|a| super::ideology::rank(r, g, a).max(0)).sum();
-    rank_focus_share(r, ranks)
+    rank_focus_share(r, super::ideology::positive_ranks(r, g))
 }
 
 /// What `ranks` positive ranks give Focus's share (a negative count gives nothing).
@@ -146,7 +145,7 @@ pub fn rank_focus_share(r: &Rules, ranks: i64) -> Fx {
 /// talents' `active_per_rank_add` × the positive ranks summed over the axes.
 pub fn active_mult(r: &Rules, g: &GameState) -> Fx {
     let rank = super::ideology::rank(r, g, RATIONALIST).max(0);
-    let ranks: i64 = crate::content::AXES.iter().map(|a| super::ideology::rank(r, g, a).max(0)).sum();
+    let ranks = super::ideology::positive_ranks(r, g);
     let talent = super::cortex::bonus(g, "active_per_rank_add").checked_mul(Fx::from_int(ranks)).unwrap_or(Fx::MAX);
     rationalist_active(r, rank).saturating_add(talent)
 }
@@ -503,15 +502,15 @@ pub fn held(g: &GameState, id: &str) -> bool {
         }
 }
 
+/// A modifier a row gives: the giver, its value and (271) the condition it holds under.
+pub(crate) type HeldModifier = (&'static str, Fx, Option<&'static TechWhen>);
+
 /// Where each kind of effect sits, found once (content is fixed for the process): for each
 /// modifier key, flag and ship type, the upgrades (a row without parts) and parts giving
 /// it, in content order, a row's add-on (268) after its own effects; and the rows giving
 /// an Axiom. Held effects are those whose upgrade or part is reached. 262: `modifier` and
 /// `flag_set` ask for a key many times a day, and listing every held effect for each ask
 /// was most of a late tick's caps and rates.
-/// A modifier a row gives: the giver, its value and (271) the condition it holds under.
-pub(crate) type HeldModifier = (&'static str, Fx, Option<&'static TechWhen>);
-
 #[derive(Default)]
 struct Effects {
     modifiers: BTreeMap<&'static str, Vec<HeldModifier>>,

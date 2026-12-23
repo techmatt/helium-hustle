@@ -581,7 +581,7 @@ fn skilled_from_record(
 fn refuse_accelerated(path: &str, log: &playlog::Log, include: bool) -> Result<(), Fail> {
     if log.accelerated && !include {
         return usage(format!(
-            "vs-human: {path} used an accelerator (boost, autopilot or debug speed): no human's pace (--include-accelerated to compare anyway)"
+            "vs-human: {path} used an accelerator (a cheat that speeds the career, or a debug speed): no human's pace (--include-accelerated to compare anyway)"
         ));
     }
     Ok(())

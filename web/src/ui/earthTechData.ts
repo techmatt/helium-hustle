@@ -33,11 +33,6 @@ export function slotsOf(t: EarthTechTrackView, rows: number): (EarthTechUpgradeV
   return slots;
 }
 
-/** Every waiting branch on an open track. */
-export function waitingUpgrades(v: EarthTechView): { t: EarthTechTrackView; u: EarthTechUpgradeView }[] {
-  return v.tracks.filter((t) => !t.locked).flatMap((t) => t.upgrades.filter((u) => u.waiting).map((u) => ({ t, u })));
-}
-
 /** Days until `u` at `rate` a day (null: never at this rate; 0 when its points are in). */
 export function etaDays(t: EarthTechTrackView, u: EarthTechUpgradeView, rate: number): number | null {
   const left = Number(u.threshold) - Number(t.points);
@@ -82,11 +77,6 @@ export function trackNames(v: EarthTechView, ids: string[]): string[] {
  * engine's `targets`, in its order). */
 export function targetNames(v: EarthTechView): string[] {
   return trackNames(v, v.targets);
-}
-
-/** Names as prose: "A", "A and B", "A, B and C". */
-export function andList(names: string[]): string {
-  return names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
 /** The view's top lines, summed from the engine's per-track parts (each already × its track's

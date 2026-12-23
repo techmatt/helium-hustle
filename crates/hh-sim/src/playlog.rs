@@ -17,7 +17,7 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
-use hh_core::{Action, Cheat, Config, Scenario, Session, Stamped, RULES_REVISION};
+use hh_core::{Action, Config, Scenario, Session, Stamped, RULES_REVISION};
 use serde::Serialize;
 use serde_json::Value;
 
@@ -136,24 +136,15 @@ pub const MAX_SPEED: u32 = {
     s[s.len() - 1]
 };
 
-/// An accelerator's action: a boost, the autopilot, the cheat building, or a research or
-/// quest completed by cheat ([`ACCELERATOR_KINDS`] by name).
+/// An accelerator's action (`hh_core::cheat::accelerates`).
 pub fn is_accelerator(a: &Action) -> bool {
-    matches!(
-        a,
-        Action::Cheat {
-            cheat: Cheat::Boost { .. }
-                | Cheat::Autopilot { .. }
-                | Cheat::CheatBuilding
-                | Cheat::CompleteResearch
-                | Cheat::CompleteQuest
-        }
-    )
+    matches!(a, Action::Cheat { cheat } if hh_core::cheat::accelerates(cheat))
 }
 
 /// The accelerators' cheat kinds as logged (`/action/cheat/kind`), for an action this
-/// build can't read: it still counts by its kind. Matches [`is_accelerator`].
-const ACCELERATOR_KINDS: &[&str] = &["boost", "autopilot", "cheat_building", "complete_research", "complete_quest"];
+/// build can't read: it still counts by its kind. Matches [`is_accelerator`] (a test).
+const ACCELERATOR_KINDS: &[&str] =
+    &["boost", "autopilot", "cheat_building", "complete_research", "complete_quest", "warships", "to_arrival"];
 
 fn accelerator_kind(v: &Value) -> bool {
     v.pointer("/action/cheat/kind").and_then(Value::as_str).is_some_and(|k| ACCELERATOR_KINDS.contains(&k))
@@ -698,6 +689,35 @@ mod tests {
             l[k] = v.clone();
         }
         l
+    }
+
+    /// The logged kinds count as accelerators exactly as the engine's own list does.
+    #[test]
+    fn accelerator_kinds_match_the_engines_list() {
+        let kinds = [
+            serde_json::json!({"kind": "grant", "resource": "credits", "amount": "1"}),
+            serde_json::json!({"kind": "set_boredom", "amount": "1"}),
+            serde_json::json!({"kind": "jump_ahead", "days": 1}),
+            serde_json::json!({"kind": "boost", "production": "2", "research": "2", "boredom": "1"}),
+            serde_json::json!({"kind": "autopilot", "target": "end"}),
+            serde_json::json!({"kind": "cheat_building"}),
+            serde_json::json!({"kind": "complete_research"}),
+            serde_json::json!({"kind": "complete_quest"}),
+            serde_json::json!({"kind": "project_costs", "project": "bootstrap", "costs": {}}),
+            serde_json::json!({"kind": "warships", "count": 1}),
+            serde_json::json!({"kind": "to_arrival"}),
+            serde_json::json!({"kind": "earth_tech_row", "upgrade": "x"}),
+            serde_json::json!({"kind": "programming_unlocks"}),
+            serde_json::json!({"kind": "sandbox", "on": true}),
+        ];
+        let mut found = 0;
+        for cheat in kinds {
+            let line = serde_json::json!({"action": {"type": "cheat", "cheat": cheat}});
+            let a: Action = serde_json::from_value(line["action"].clone()).unwrap();
+            assert_eq!(is_accelerator(&a), accelerator_kind(&line), "{line}");
+            found += usize::from(is_accelerator(&a));
+        }
+        assert_eq!(found, ACCELERATOR_KINDS.len(), "every kind listed is a cheat");
     }
 
     /// The live autoplayer's moves and switch-off set where the human's play starts (158);

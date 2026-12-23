@@ -100,22 +100,6 @@ export const AUDIT = `(() => {
       if (eb.left - ea.right < 3 && eb.top < ea.bottom && eb.bottom > ea.top) out.push({ kind: 'overflow', what: 'table cells touch: ' + label(a) + ' | ' + label(b) });
     }
   }
-  // A color swatch left alone on a line, its label wrapped under it.
-  for (const sq of document.querySelectorAll('.sq')) {
-    // A nav tile stacks its icon over its name by design.
-    if (!shown(sq) || getComputedStyle(sq.parentElement).flexDirection === 'column') continue;
-    let n = sq.nextSibling;
-    while (n && n.nodeType === 3 && !n.textContent.trim()) n = n.nextSibling;
-    if (!n) n = sq.parentElement?.nextSibling;
-    while (n && n.nodeType === 3 && !n.textContent.trim()) n = n.nextSibling;
-    if (!n) continue;
-    const range = document.createRange();
-    range.selectNodeContents(n.nodeType === 3 ? n.parentNode : n);
-    if (n.nodeType === 3) { range.setStart(n, n.textContent.search(/\\S/)); range.setEnd(n, n.textContent.search(/\\S/) + 1); }
-    const first = [...range.getClientRects()].find((x) => x.width > 0);
-    const s = sq.getBoundingClientRect();
-    if (first && first.top > s.bottom + 1) out.push({ kind: 'overflow', what: 'swatch alone on its line, its label below: ' + label(sq.parentElement) });
-  }
   // A word broken across lines in a control or heading ("Command|s").
   for (const el of document.querySelectorAll('button, button *, h1, h2, h3, th, td, label')) {
     if (!shown(el)) continue;

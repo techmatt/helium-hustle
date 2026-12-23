@@ -65,8 +65,7 @@ One tick is one day; a year is `modules.economy.params.days_per_year` days. Noth
 - **A temporal reset** (a timeline's end: a fall or a win) sets the clocks as the table says: the
   `Career` state restarts at run 1, so retirements, career days and gap days go (the longest
   run stays, 371), and `timeline` projects with them (a super timeline keeps
-  them), and the timeline's Earth Tech (Boredom
-  Dampers among its upgrades) ends, and the Cortex's setup with them (its boredom talents). Flags (Burnout's among them: boredom grows from day 0), seen events (so
+  them), and the timeline's Earth Tech ends, and the Cortex's setup with them (its boredom talents). Flags (Burnout's among them: boredom grows from day 0), seen events (so
   voluntary retirement stays legal), quests, the library and `forever` projects stay
   (timeline.md). **Draft.**
 - **A career** in the rules pages is the whole game ("career-long"); the `Career` state's

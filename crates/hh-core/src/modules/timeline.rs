@@ -14,7 +14,7 @@ use crate::rules::Rules;
 use crate::state::{Career, GameState, Timeline, TimelineEnd};
 use std::collections::BTreeMap;
 
-/// The flag 1.6 (the Deep Space Telescope) sets: the swarm is discovered and
+/// The flag 1.7 (the Deep Space Telescope) sets: the swarm is discovered and
 /// the calendar starts. A career flag: every later timeline runs its calendar
 /// from its first day, Telescope rebuilt or not (the rebuild gives only its passive).
 pub const REVEAL_FLAG: &str = "swarm_revealed";
@@ -631,13 +631,6 @@ pub fn run_start(r: &Rules, g: &mut GameState) {
     }
 }
 
-fn revealed(g: &GameState) -> Result<(), String> {
-    if g.saga.timeline.is_none() {
-        return Err("timeline: the swarm is not revealed yet".into());
-    }
-    Ok(())
-}
-
 /// Why Deposit of `resource` can't apply now, if it can't (the view and the action).
 pub fn deposit_blocker(g: &GameState, resource: &str) -> Option<String> {
     if g.saga.timeline.is_none() {
@@ -667,7 +660,9 @@ pub fn deposit(g: &mut GameState, resource: &str) -> Result<(), String> {
 
 /// Why a super timeline can't begin now, if it can't.
 pub fn super_blocker(r: &Rules, g: &GameState) -> Option<String> {
-    let t = g.saga.timeline.as_ref()?;
+    let Some(t) = g.saga.timeline.as_ref() else {
+        return Some("super timeline: the swarm is not revealed yet".into());
+    };
     if t.super_timeline || g.saga.victory {
         return Some("super timeline: already in one".into());
     }
@@ -692,7 +687,6 @@ pub fn super_blocker(r: &Rules, g: &GameState) -> Option<String> {
 }
 
 pub fn begin_super(r: &Rules, g: &mut GameState) -> Result<(), String> {
-    revealed(g)?;
     if let Some(e) = super_blocker(r, g) {
         return Err(e);
     }

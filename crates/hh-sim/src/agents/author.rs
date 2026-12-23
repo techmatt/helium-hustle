@@ -718,8 +718,7 @@ impl Author {
             }
             return;
         }
-        // The side-by-side ones together; else the cheapest movable open `run` project
-        // (its reward is live for the rest of this run) beside the capstone.
+        // The side-by-side ones together; else the act's open capstone.
         let open: Vec<&hh_core::view::ProjectView> = PROJECTS
             .iter()
             .filter_map(|id| v.projects.iter().find(|p| p.id == *id))
@@ -728,18 +727,13 @@ impl Author {
             // act's capstone. Another's credits and science are the goal's.
             .filter(|p| self.dir.side(p.id) || is_capstone(v, p.id))
             .collect();
-        // Every cost must be able to move: on hand, or made by a building.
         // Committed: Blueprint Archive and Lunar Cartography side by side, at
         // the cap, while either is open (131: about 70 days from the bank).
         let parallel: Vec<&hh_core::view::ProjectView> = open.iter().filter(|p| self.dir.side(p.id)).copied().collect();
-        // An act's capstone (177: the Telescope, the quest's own goal) once open
-        // comes before the order's other projects (none has run scope since 246).
+        // An act's capstone (177: the Telescope, the quest's own goal).
         let capstone = open.iter().find(|p| is_capstone(v, p.id)).copied();
-        let chosen: Vec<&hh_core::view::ProjectView> = if !parallel.is_empty() {
-            parallel.clone()
-        } else {
-            capstone.or_else(|| open.first().copied()).into_iter().collect()
-        };
+        let chosen: Vec<&hh_core::view::ProjectView> =
+            if !parallel.is_empty() { parallel.clone() } else { capstone.into_iter().collect() };
         if chosen.is_empty() {
             return;
         }

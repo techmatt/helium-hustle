@@ -517,8 +517,8 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   };
 
   // An instruction from the panel: a new line below the caret's line with its indent (in
-  // the body under an `if` or `else` line; an `if` or `else` itself at the top level, with
-  // an empty body line under it), or on the caret's line when that is empty; the caret
+  // the body under an `if` or `else` line; a block line at that indent too, with an empty
+  // body line under it; an `else` at its `if`'s), or on the caret's line when that is empty; the caret
   // moves to the new line (the body line for a block).
   const insert = (line: string) => {
     const a = area.current;

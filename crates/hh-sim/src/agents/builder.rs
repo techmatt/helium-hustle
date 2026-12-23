@@ -1,6 +1,6 @@
 //! The builder: a scored build order (roughly the Godot optimizer's greedy
-//! over purchase orderings), shared by `greedy` and `author`, and the `greedy`
-//! agent itself.
+//! over purchase orderings) and the `greedy` agent that plays it; the author
+//! keeps one only for its look horizon.
 //!
 //! **What lives where.** *What* the author buys at a look is the planner's
 //! (`planner/under/`, through `Author::build`); the scores are the `greedy` fixture's.

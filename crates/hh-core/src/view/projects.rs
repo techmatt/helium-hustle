@@ -329,7 +329,7 @@ pub(super) fn condition_text(r: &Rules, c: &Condition) -> String {
             }
         }
         Condition::QuestActive { quest } => format!("Reach the quest {}", name(quest)),
-        Condition::FlagSet { flag } => format!("Needs {flag}"),
+        Condition::FlagSet { flag } => format!("Needs {}", super::requires::flag(r, flag)),
         Condition::EventNotFired { event } => {
             let t = content().event(event).map_or(event.as_str(), |e| e.title.as_str());
             format!("Not in a run where {t} happened")

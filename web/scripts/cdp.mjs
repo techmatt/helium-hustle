@@ -527,7 +527,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     readStory,
     autoStory,
     buildings,
-    // The day count itself (the bar shows it as a date, "Year 1, day 5").
+    // The day count itself (`data-day`; the bar shows the year alone).
     day: async () => Number(await evaluate(`document.getElementById('day').dataset.day`)),
     run: () => number('run'),
     speed,

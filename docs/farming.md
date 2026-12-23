@@ -97,7 +97,10 @@ keeps a small job local, and the first rate guess); the planner owns both.
 - **The first farm of a commit** builds the bundle first; the main box waits a while for it,
   then starts alone; a commit that changes Rust also builds the native `hh-sim` in the farm
   tree before its job starts (394: ~8 min a commit on a loaded box, so arms that differ by a
-  number go through `hh-sim ab`, one commit). Later jobs on that commit start at once. The bundle's key hashes the
+  number go through `hh-sim ab`, one commit). Later jobs on that commit start at once, until a
+  call at another commit re-syncs the free farm tree: alternating two commits whose build
+  inputs differ rebuilds at each switch, going back included (449: 2-4 min each). Run all of
+  one side's calls, then the other's. The bundle's key hashes the
   build inputs, `experiments/results/*/farm/` among them: commit every arm config of a sweep
   together, before its first farm, or each commit rebuilds it.
 - **Run one job at a time.** Two jobs started together split the shards, and the second's go

@@ -69,11 +69,7 @@ fn dream_math(r: &Rules, g: &GameState, cmd: &crate::content::Command) -> Option
             }
         }
     }
-    let m = ideology::modifier(r, g, crate::content::HUMANIST);
-    if m != crate::fx::Fx::ONE {
-        let label = format!("Humanist rank {}", ideology::rank(r, g, crate::content::HUMANIST));
-        factors.push(Factor { label, value: m, divide: false, add: false });
-    }
+    factors.extend(super::stock::rank_factor(r, g, crate::content::HUMANIST, false));
     factors.extend(super::stock::key_factors(r, g, &["dream_relief_mult"]));
     Some(super::LineMath { base: -r.p.dream.relief, factors, value: -dream::relief(r, g) })
 }

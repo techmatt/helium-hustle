@@ -18,5 +18,10 @@ Talent point `n` (0-based) costs `a·rⁿ` Insight (`a` = `cortex.point_base`, `
   the Insight record, its carry included, times its timeline's wave bonus, 324), worth the most `k` with
   `a·(rᵏ − 1)/(r − 1) ≤ f·I*`. For a steady player `I*` tends to `P·y/(1 − f)`. The target:
   at least a few points carried (about 3 at the first carry).
+- **What a timeline spends** (449's read). A player's median peak is 8 to 10 points spent at
+  once from timeline 2 on (casual from 3): one capstone (6 points) and part of a second
+  branch, seldom two capstones (11). It sizes any talent order. Read it as
+  `falls[].cortex.peak_spent` in `hh-sim timelines --json`; a change to `a`, `r`, the yield or
+  the carry needs it read again.
 - A retirement cut or a shorter gap (`G`) adds played days, and so points, at the same `a`.
 

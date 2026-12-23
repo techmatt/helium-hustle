@@ -48,8 +48,7 @@ pub struct GameState {
     /// good. Absent from the JSON while false.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub cheated: bool,
-    /// An accelerator (a boost, the autopilot, the cheat building or Complete all
-    /// research: `cheat.rs`) has been used: a play log of this
+    /// An accelerator (`cheat::accelerates`: the one list) has been used: a play log of this
     /// career is no human's honest pace (`hh-sim vs-human` refuses it).
     /// Absent from the JSON while false.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -284,11 +283,9 @@ pub struct Today {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub steps: BTreeMap<u32, StepTally>,
     /// Every flow by resource, then by source (display: the resource
-    /// breakdown). Sources: `building:<id>`, `program:<n>` (0-based), `pads`
-    /// (loading and switch returns), `launch`, `buy`, `sell`, `land`,
-    /// `research`, `projects`, `growth` (boredom), `command:<id>` (a command's
-    /// boredom, Dream's relief included), `cap` (overflow), `event` (quest and
-    /// event grants), `cheat_building` (the debug building).
+    /// breakdown). Sources: `building:<id>`, `program:<n>` (0-based), `command:<id>` (a
+    /// command's boredom, Dream's relief included), and one key a system; `source_label`
+    /// (`view/breakdown.rs`) names every one.
     /// Player actions after the day's tick count in it too.
     pub flows: BTreeMap<String, BTreeMap<String, Flow>>,
     /// Who ran short, by source (`building:<id>`, `program:<n>:<line>`): the
@@ -826,11 +823,6 @@ pub struct Loadout {
     pub name: String,
     #[serde(deserialize_with = "program::settled")]
     pub entries: Vec<Entry>,
-    /// A Cortex setup saved with the program before 360 (talent setups have their own
-    /// library since, `Career::talents`): read from an old save or library and moved
-    /// there at once (`cortex::adopt_legacy`), never written.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub cortex: Option<CortexSetup>,
     /// (328) The initial values of the variables its lines name, as they stood when saved:
     /// loading adds those the table lacks (never overwriting one it has).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -915,7 +907,6 @@ impl GameState {
         };
         crate::modules::research::grant_past_flags(&mut g);
         crate::modules::events::fill_chain(&mut g);
-        crate::modules::cortex::adopt_legacy(&mut g);
         // 431: an older save's last purchase day has no reader.
         g.run.last_purchase = None;
         Ok(g)

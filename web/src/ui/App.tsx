@@ -537,15 +537,14 @@ function ProjectDone({ v, p }: { v: View; p: NonNullable<StoryPage['project']> }
 }
 
 /** A next-run value's change from what the ended run started with: " (+10)", green when
- * better, red when worse. The change is rounded to the row's `places` first (credits 0,
+ * up, red when down. The change is rounded to the row's `places` first (credits 0,
  * multipliers 2), and one that rounds to zero shows nothing, as does an unknown start. */
-function Delta({ now, was, places, show = String, lowerIsBetter = false }: { now: string; was: string | undefined; places: number; show?: (d: number) => string; lowerIsBetter?: boolean }) {
+function Delta({ now, was, places, show = String }: { now: string; was: string | undefined; places: number; show?: (d: number) => string }) {
   const d = delta(now, was, places);
   if (d === null) return null;
   const text = show(Math.abs(d));
-  const better = lowerIsBetter ? d < 0 : d > 0;
   return (
-    <span class={`summary-delta ${better ? 'pos' : 'neg'}`} data-testid="summary-delta">
+    <span class={`summary-delta ${d > 0 ? 'pos' : 'neg'}`} data-testid="summary-delta">
       {' '}
       ({d > 0 ? '+' : '−'}
       {text})

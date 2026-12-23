@@ -2,7 +2,7 @@
 
 Boredom is the clock on a run: a speed governor, not a punishment (Matt, 129). It grows every day at a rate set by how long the run has
 lasted, and from Act 2 on, when it reaches its cap the run ends in forced retirement
-([career.md](career.md)). Growth is the first step of [the day](day.md); the retirement check is the last.
+([career.md](career.md)). Growth is step 2 of [the day](day.md); the retirement check is step 16.
 
 **Act 1 has no cap (Matt, 288).** Act 1 is the career before the Deep Space Telescope's
 completion sets `swarm_revealed` (`career::act1`). In it `boredom::cap` is none, so boredom

@@ -143,8 +143,9 @@ what each is for and the tests and e2e sections that assert on them,
   live autoplayer's handover, `axes --reference`'s side run).
 - **Fingerprint**: FNV-1a of the state's JSON less its config, 16 hex digits: it pins play;
   the config is pinned beside it by its hash (`Config::hash`).
-- **Web saves**: the state, tagged with `RULES_REVISION` and the config hash; a mismatch
-  discards the save. Loading (`GameState::from_json`) migrates in two easy ways, allowed
+- **Web saves**: the state, tagged with `RULES_REVISION` and the config hash; one from
+  another revision or config is tried as it is, and one the engine can't read is set aside,
+  never deleted. Loading (`GameState::from_json`) migrates in two easy ways, allowed
   when they help development ([rulings/engine.md](rulings/engine.md#saves)): renamed ids
   (`RENAMED_IDS`), and a state from before career-flag research (`flag_research` reads
   false by its serde default) gets the flags its career is past

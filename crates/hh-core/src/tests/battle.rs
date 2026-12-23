@@ -53,13 +53,15 @@ fn same_start_same_battle() {
     assert_ne!(play(&r, &s).unwrap(), play(&r, &start(s.ships.clone(), 8)).unwrap(), "the seed matters");
 }
 
+/// Repair counts double in the budget rule below (209).
+const REPAIR_WEIGHT: i64 = 2;
+
 /// The default budget rule: within a size, every type's abilities sum to the same strength
 /// (and hull matches), so variety is in how a ship fights. Repair counts double (209's
 /// departure: at one for one, a fleet of tenders alone won the middle stage's sweep, a dull
 /// fight). Costs differ: they track each type's worth in the arrival battle (233,
 /// rules/arrival-fleets.md). The types production draws only: AEGIS (248), the one supership a
 /// project builds (draw weight 0), is deliberately far above any budget.
-const REPAIR_WEIGHT: i64 = 2;
 #[test]
 fn a_size_shares_one_budget() {
     let r = rules();
@@ -325,8 +327,9 @@ fn a_lost_battle_plays_out_the_fall() {
 }
 
 /// 235: big ships screen the small (the enemy reckons a big ship `field.screen` times nearer)
-/// and the fleet closes at its slowest ship's pace until the wave's first contact (338). A
-/// one-size fleet of one type plays exactly as without the screen; a mixed one doesn't.
+/// and the fleet closes at its slowest ship's pace (`line_pace` `always`; 338's
+/// `until_contact`, which frees it at first contact, plays apart). A one-size fleet of one type
+/// plays exactly as without the screen; a mixed one doesn't.
 #[test]
 fn big_ships_screen_and_the_fleet_closes_together() {
     let r = rules();

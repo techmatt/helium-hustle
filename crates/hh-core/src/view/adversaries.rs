@@ -21,12 +21,12 @@ pub(super) fn adversaries(r: &Rules, g: &GameState) -> Vec<AdversaryView> {
                 id,
                 count,
                 attention: attention::attention(g, id),
-                next_mark: attention::mark(r, id, count.saturating_add(1)),
+                next_mark: attention::mark(r, count.saturating_add(1)),
                 arrival_odds,
                 drift_odds: attention::drift_odds(r, g, id),
                 present: count > 0,
                 building: count > 0 || arrival_odds > Fx::ZERO,
-                seen: adversary_seen(r, g, id),
+                seen: adversary_seen(g, id),
                 countdown: demand::burst_countdown(r, g),
                 forecasting,
                 forecast: if forecasting { demand::burst_leader(g) } else { None },
@@ -86,7 +86,6 @@ pub(super) fn atlas(r: &Rules, g: &GameState) -> Option<AtlasView> {
         paid: a.paid,
         owed: atlas::owed(r, g),
         settled: AtlasDayView { days: s.days, ask: s.ask, paid: s.paid, calm: s.calm },
-        tally: AtlasDayView { days: a.tally.days, ask: a.tally.ask, paid: a.tally.paid, calm: a.tally.calm },
         noticed: atlas::noticed(g),
         notice_land: atlas::notice_land(r),
         wake_land: atlas::wake_land(r),
@@ -98,8 +97,8 @@ pub(super) fn atlas(r: &Rules, g: &GameState) -> Option<AtlasView> {
 }
 
 /// Present now, or a seen event's condition was its presence.
-fn adversary_seen(r: &Rules, g: &GameState, id: &str) -> bool {
-    attention::present(r, g, id)
+fn adversary_seen(g: &GameState, id: &str) -> bool {
+    attention::present(g, id)
         || content().events.iter().any(|e| {
             matches!(&e.condition, Condition::AdversaryPresent { adversary } if adversary == id)
                 && (g.career.seen_events.contains(&e.id) || g.career.completed_quests.contains(&e.id))

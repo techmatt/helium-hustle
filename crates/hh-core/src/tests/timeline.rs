@@ -473,12 +473,12 @@ fn artificial_cognition_opens_the_cortex_for_good_and_boosts_insight_while_built
     let base = yield_mult(&g);
     assert!(!crate::modules::cortex::unlocked(&g));
     super::complete_chain_before(&mut g, "qartificial_cognition");
-    // 271: its project opens with Society's row 2 on the Earth Tech page.
-    let society_row_2 = |g: &mut GameState| {
-        let th = crate::modules::earth_tech::threshold(&r, 2);
+    // 271: its project opens with Society's row 1 on the Earth Tech page.
+    let society_row_1 = |g: &mut GameState| {
+        let th = crate::modules::earth_tech::threshold(&r, 1);
         g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert("society".into(), th);
     };
-    society_row_2(&mut g);
+    society_row_1(&mut g);
     r.advance(&mut g, 1);
     finish(&r, &mut g, "artificial_cognition");
     assert!(g.career.completed_quests.contains("qartificial_cognition"), "its completion completes 2.2");
@@ -489,7 +489,7 @@ fn artificial_cognition_opens_the_cortex_for_good_and_boosts_insight_while_built
     assert_eq!(yield_mult(&g), base, "the boost went with the timeline");
     let p = r.view(&g).projects.into_iter().find(|p| p.id == "artificial_cognition").unwrap();
     assert!(!p.unlocked && !p.completed, "gone with its row");
-    society_row_2(&mut g);
+    society_row_1(&mut g);
     r.advance(&mut g, 1);
     let p = r.view(&g).projects.into_iter().find(|p| p.id == "artificial_cognition").unwrap();
     assert!(p.unlocked && !p.completed, "offered again to rebuild once the row is back");
@@ -657,9 +657,8 @@ fn the_vault_buys_a_super_timeline_and_a_finished_sphere_wins() {
     set(&mut g, "earth_tech_points", "7");
     let made = g.saga.timeline.as_ref().unwrap().earth_tech_made;
     retire(&r, &mut g, 1);
-    // Each share lands × its track's gain (268: a held Placeholder's +1%).
     let got = g.saga.timeline.as_ref().unwrap().earth_tech_made - made;
-    assert!(got >= f("7") && got <= f("7.07"), "{got}");
+    assert_eq!(got, f("7"));
     g.career.projects.completions.insert(timeline::DYSON.into(), 1);
     reach_arrival(&r, &mut g);
     assert!(g.saga.victory);
@@ -687,9 +686,8 @@ fn quiet_days_count_from_the_last_order() {
 fn scope_icons_show_legacy_until_the_reveal_then_eternal() {
     let r = rules();
     let mut g = r.new_game(7);
-    // 1.a Big Launch (a modifier reward) started; 1.c (no reward of its own) too.
+    // 1.a Big Launch (a modifier reward) started.
     g.career.flags.insert("speculators_seen".into());
-    g.career.flags.insert("a_voice".into());
     g.career.completed_quests.insert("qa_voice".into());
     g.career.completed_quests.insert("qtrade".into());
     g.career.completed_quests.insert("qfirst_shipment".into());
@@ -716,7 +714,7 @@ fn scope_icons_show_legacy_until_the_reveal_then_eternal() {
 
 #[test]
 fn a_rank_on_one_axis_shows_its_progress() {
-    // A career-best rank (Friends Everywhere, 1.d) counts up, as `holds` reads them.
+    // A career-best rank (Friends Everywhere, 2.b) counts up, as `holds` reads them.
     let r = rules();
     let mut g = r.new_game(7);
     let c = crate::content::Condition::IdeologyRank { axis: "humanist".into(), rank: 5 };

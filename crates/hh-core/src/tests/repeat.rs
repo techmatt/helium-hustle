@@ -2,7 +2,7 @@
 //! program's pointer moves at most one costed line a day, and that line runs once per
 //! processor running on the program.
 
-use super::support::{own, put};
+use super::support::{at_step as at, build, own, put};
 use super::{f, logic_open, outcomes, rules, set};
 use crate::modules::economy;
 use crate::modules::programs::variables::VARIABLES_FLAG;
@@ -20,14 +20,6 @@ fn game(r: &Rules, n: u32) -> GameState {
     set(&mut g, "energy", "100");
     r.apply(&mut g, &Action::SetProcessors { program: 0, processors: n }).unwrap();
     g
-}
-
-fn at(g: &GameState) -> (u32, u32) {
-    (g.run.programs[0].entry, g.run.programs[0].step)
-}
-
-fn build(b: &str, up_to: Option<u32>) -> Entry {
-    Entry::new(Op::Build { building: b.into(), up_to })
 }
 
 /// A line's result this pass, as the view gives it: its kind, the runs that did something,

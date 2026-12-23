@@ -10,9 +10,8 @@
 
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { overrideText, savedCheckpoints, type SavedCheckpoint } from '../checkpoints';
+import { overrideText, savedCheckpoints } from '../checkpoints';
 import { DEV } from '../dev';
-import { engine } from '../engine';
 import type { SaveMeta } from '../savedb';
 import {
   backupGameReads,
@@ -35,11 +34,11 @@ import {
   type LibrariesFile,
 } from '../saves';
 import {
-  checkpointStale,
   exportLibraries,
   importLibraries,
   libraryClashes,
   loadSavedCheckpoint,
+  staleText,
   newCareer,
   pilotStatus,
   restartPoints,
@@ -233,8 +232,6 @@ function Restart({ timelines }: { timelines: boolean }) {
  * Act 2 Timeline 4; a developer's one only behind `?dev`). */
 function NewGameFrom({ s }: { s: Store }) {
   const [confirm, setConfirm] = useState(false);
-  const stale = (c: SavedCheckpoint) =>
-    !checkpointStale(c) ? '' : c.rules_revision !== engine.rulesRevision() ? ` (stale: rules ${c.rules_revision})` : ' (stale: another config)';
   const starts = s.cheatsEnabled ? savedCheckpoints().filter((c) => c.named && (DEV || !c.dev)) : [];
   return (
     <section class="menu-new" data-testid="new-game-from">
@@ -278,7 +275,7 @@ function NewGameFrom({ s }: { s: Store }) {
               onClick={() => loadSavedCheckpoint(c)}
             >
               {c.name}
-              {stale(c)}
+              {staleText(c)}
             </button>{' '}
           </Fragment>
         ))}

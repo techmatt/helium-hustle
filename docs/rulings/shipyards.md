@@ -24,14 +24,14 @@ built: [rules/production.md](../rules/production.md); the battle they feed:
   force × years in each stretch) × level multipliers; the Space screen's production dropdown
   shows both. X and Y are calibrated (no upgrades) to [battle.md](battle.md), *Arrival-wave difficulty*.
   **The investment lever (Matt, Dec 5; message 8310):** X and Y stay the base (passive never
-  wins wave 1); the Industry growth rows sit past passive's third of the track (about
-  33,000+ since 258's doubled scale), so only what HELIOS sends reaches them (or Focus, itself bought by sends' record
+  wins wave 1); the Industry growth rows sit past passive's third of the track,
+  so only what HELIOS sends reaches them (or Focus, itself bought by sends' record
   and ranks), and are strong enough to matter (×1.25
   to ×1.5 each, placeholders); likewise any ship tech row below the third. Bar: a skilled
   player investing in Industry and Space (funnel and Proving Grounds) beats timeline 2's
   wave 1 on roughly half of seeds, passive alone almost never; timeline 1 stays a loss.
-  *(defaults, 255; doubled by 258)* Industrial Policy ×1.25 at 35,000 and Robotic Shipwrights
-  ×1.25 at 48,000; Fire Control moved to 35,000. 255's fresh read (seeds 4013-4024): passive 0 of 12
+  *(defaults, 255)* Two ×1.25 Industry rows and a later ship tech row; 271 removed them
+  ([earth-tech-grid.md](earth-tech-grid.md)). 255's fresh read, on those rows (seeds 4013-4024): passive 0 of 12
   in both timelines; the investor 9 of 12 in timeline 2, and 1 of 12 in timeline 1 (open for
   Matt: "stays a loss").
 - **Shipments raise shipyard output (Matt, Dec 5; 270; [rules/production.md](../rules/production.md)).**
@@ -48,6 +48,6 @@ built: [rules/production.md](../rules/production.md); the battle they feed:
 - **Earth ship tech (Matt, Dec 4; 250; [rules/production.md](../rules/production.md)).** A
   combat-strength multiplier for human ships, mirroring Swarm intel's: a few Space-track
   Earth Tech rows each give a placeholder +10%. Space becomes the combat track; the rows sit
-  among its placeholders. *(defaults, 250)* Three rows (Fire Control, Ablative Armor,
-  Targeting Grid) replace Staged Burns, Cislunar Relay and Ion Drives; they multiply (×1.1
-  each, as intel's ranks do) and, like intel, raise hull and fire.
+  among its placeholders. *(defaults, 250)* Three rows, multiplying (×1.1
+  each, as intel's ranks do) and, like intel, raising hull and fire; they went with 271's grid
+  ([earth-tech-grid.md](earth-tech-grid.md)), and ship tech is the Aerospace track's lever now.

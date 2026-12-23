@@ -28,8 +28,8 @@
 //!    - the export line (a pad, a maker of what pads carry; none under a rank or a project
 //!      in Act 1 when the table says so; in Act 2 under every aim, 310, and with `shipper`,
 //!      335, right after a bottleneck's maker once the pad's materials are made); in Act 2 the
-//!      table's `Build` counts up to `pg_run` (332: 6 Proving Grounds every run, a project
-//!      aim too); an unlocked credit command's missing input maker; a
+//!      table's `Build` counts up to `pg_run` (332; 8 Proving Grounds every run since 335, a
+//!      project aim too); an unlocked credit command's missing input maker; a
 //!      project objective's cost makers; the table's make-once-shipping rows; an outlet
 //!      pad for a good at its cap; a pad's good's maker;
 //!    - the table's `Build` counts (297: up to 12 Proving Grounds once open; none under a
@@ -102,8 +102,8 @@ use super::{amount, at_cap, axis_knob, cap, command_unlocked, credits_price, rol
 pub mod cases;
 mod view;
 pub(crate) use view::daily_relief;
-pub use view::unit_price;
 use view::*;
+pub use view::{priced, unit_price};
 
 /// The knobs a generalist spec may carry. `acts` is accepted and ignored: the live
 /// autoplayer's spec appends `acts=9` to every tier (`live::spec`), and the generalist plays
@@ -476,6 +476,9 @@ pub struct Generalist {
     /// `simple_talents=1` (449, casual's and medium's; off): the simple talent order in place of
     /// skilled's ([`cases::cortex_path`]). Strategy, not a rule.
     simple_talents: bool,
+    /// `talents=a+b#1+...` (450, an A/B's): this talent order in place of the table's
+    /// ([`cases::read_order`]), so a tuning arm needs no row in the table.
+    talents: Option<Vec<String>>,
     /// `cells=1` (433, off): Earth Tech's Electrochemistry pick takes the Fuel Cell Array
     /// ([`cases::cells_pick`]) in place of the table's credits; the array is still bought only
     /// as energy's cheapest maker (its `Skip` row).
@@ -611,6 +614,13 @@ pub(super) struct Driver {
 }
 
 impl Generalist {
+    /// Its talent points along `order` instead of the table's (the `talents=` knob; none: the
+    /// table's).
+    pub(super) fn with_talents(mut self, order: Option<Vec<String>>) -> Generalist {
+        self.talents = order;
+        self
+    }
+
     pub fn new(k: &Knobs) -> Generalist {
         // (433: a look every `LOOK_GAP` days by default, was every 1 to 10.)
         let min_gap = k.get("min_gap", i64::from(super::LOOK_GAP)).max(1) as u64;
@@ -664,6 +674,7 @@ impl Generalist {
             appease: u32::try_from(k.get("appease", 120)).ok().map(|n| n.min(400)),
             plain: k.get("plain", 0) > 0,
             simple_talents: k.get("simple_talents", 0) > 0,
+            talents: None,
             simple_ships: simple,
             cells: k.get("cells", 0) > 0,
             faded: k.get("faded", 1) > 0,
@@ -2174,7 +2185,11 @@ impl Generalist {
         }
         let nodes = &hh_core::content::content().cortex.nodes;
         // A path entry `node#k` takes a split's part k (part 0 when none is named).
-        let path: Vec<(&str, u32)> = cases::cortex_path(self.simple_talents)
+        let order: Vec<&str> = match &self.talents {
+            Some(own) => own.iter().map(String::as_str).collect(),
+            None => cases::cortex_path(self.simple_talents).to_vec(),
+        };
+        let path: Vec<(&str, u32)> = order
             .iter()
             .map(|e| e.split_once('#').map_or((*e, 0), |(id, k)| (id, k.parse().unwrap_or(0))))
             .chain(nodes.iter().map(|n| (n.id.as_str(), 0)))

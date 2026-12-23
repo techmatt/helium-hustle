@@ -12,10 +12,10 @@
 //!
 //! **The methods, by rounding:** exact: `from_int`, `mul_int`, `plus_steps`,
 //! `steps`, `+`, `-`, `parse`; floored: `*`, `/`, `mul_ratio`, `floor_int`, `floor_whole`,
-//! `checked_mul`, `pow_int`, `try_from_f64`/`from_f64`, `root`; display-grade (halves
-//! away from zero, asked for by a rule): `round_to`, `round_whole`, `round_sig`;
-//! up (a count that must cover the value): `ceil_int`; total: `saturating_add`. There is no `checked_div`: `/` panics on zero or
-//! overflow.
+//! `checked_mul`, `checked_div`, `pow_int`, `try_from_f64`/`from_f64`, `root`; display-grade
+//! (halves away from zero, asked for by a rule): `round_to`, `round_whole`, `round_sig`;
+//! up (a count that must cover the value): `ceil_int`; total: `saturating_add`,
+//! `saturating_sub`. Dividing by zero panics, in `checked_div` too.
 //!
 //! **Overflow panics** (checked arithmetic) in every build: a wrapped number
 //! would be a silent rules bug.

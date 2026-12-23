@@ -11,7 +11,6 @@ pub(super) fn join<T: std::fmt::Display>(xs: impl IntoIterator<Item = T>) -> Str
     }
 }
 
-/// The per-timeline table and the score lines.
 /// One career's report. `set` is `None` for `--reference` (the generalist's own play: no
 /// hand-over, no programs' length). `timed`: the career's wall time on its first line (the
 /// farm's records leave it out: no two machines reproduce it).

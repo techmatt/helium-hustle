@@ -13,6 +13,7 @@ use hh_core::state::TimelineEnd;
 use hh_core::Fx;
 use serde::Serialize;
 
+use crate::agents::generalist::priced;
 use crate::career::{drive, Watch};
 use crate::{agents, live, load_config, usage, Fail, BASELINE};
 
@@ -274,7 +275,7 @@ struct Falls {
     /// timeline's, dropped.
     resumed: bool,
     /// This timeline's purchases so far ([`Fall::spent`]), and each building's copies owned
-    /// and next copy's price (credits alone, and [`worth`]) at the look's start.
+    /// and next copy's price (credits alone, and [`priced`]) at the look's start.
     spent: BTreeMap<String, Spent>,
     priced: BTreeMap<String, (u32, Fx, Fx)>,
     /// 282: the achievements read; `None` for a watch whose report never shows it
@@ -302,7 +303,7 @@ pub fn program_entries(g: &hh_core::GameState) -> u64 {
 }
 
 /// One building's purchases over a timeline (277's balance read): copies bought, the
-/// credits they cost, and their whole cost at buy prices ([`worth`]). Copies bought at one
+/// credits they cost, and their whole cost at buy prices ([`priced`]). Copies bought at one
 /// look are priced along the price growth between the look's first price and the next
 /// copy's after it.
 #[derive(Debug, Clone, Default, Serialize)]
@@ -404,19 +405,14 @@ fn snapshot_into(s: &mut Snapshot, g: &hh_core::GameState) {
     s.3 = g.amount(hh_core::modules::cortex::INSIGHT);
 }
 
-/// A building's next copy's price in credits: credits, plus each other cost at its buy
-/// command's price (the generalist's `unit_price`).
-fn worth(b: &hh_core::view::BuildingView) -> Fx {
-    b.cost
-        .iter()
-        .fold(Fx::ZERO, |a, (r, n)| a + if r == "credits" { *n } else { *n * agents::generalist::unit_price(r) })
-}
-
 impl Watch for Falls {
     fn before(&mut self, p: &mut agents::Player) {
         let v = p.view();
-        self.priced =
-            v.buildings.iter().map(|b| (b.id.to_string(), (b.owned, agents::credits_price(b), worth(b)))).collect();
+        self.priced = v
+            .buildings
+            .iter()
+            .map(|b| (b.id.to_string(), (b.owned, agents::credits_price(b), priced(&b.cost))))
+            .collect();
     }
 
     fn acted(&mut self, p: &mut agents::Player, agent: &dyn agents::Agent) {
@@ -439,7 +435,7 @@ impl Watch for Falls {
             let e = self.spent.entry(b.id.to_string()).or_default();
             e.copies += k;
             e.credits += copies_cost(credits, agents::credits_price(b), k);
-            e.worth += copies_cost(whole, worth(b), k);
+            e.worth += copies_cost(whole, priced(&b.cost), k);
         }
     }
 
@@ -928,7 +924,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     if send.is_some() && spec.starts_with("generalist") {
         // The sending player saves for the Proving Grounds Charter first (248), and leaves
         // the funnel and ticks to `--earth-tech` (`et=0`, 272: it sets its own otherwise).
-        spec.push_str(if spec.contains(':') { ",charter=1,et=0" } else { ":charter=1,et=0" });
+        crate::agents::add_knobs(&mut spec, "charter=1,et=0");
     }
     if let Some(k) = knobs {
         crate::agents::add_knobs(&mut spec, &k);

@@ -193,7 +193,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                     status: the reason is a compact slot on the row's line (a build's "have N"
                     slot), tinted, the full message in its hover. */}
                 <span class="line-main">
-                  {varText !== null ? <VariableLine text={varText} /> : <LogicBody v={v} e={e} now={p.conditions[i] ?? null} set={(x) => setLine(i, x)} owned={false} />}
+                  {varText !== null ? <VariableLine text={varText} /> : <LogicBody v={v} e={e} now={p.conditions[i] ?? null} set={(x) => setLine(i, x)} />}
                   <span
                     class={`line-status${brk?.line === i && brk.reason || error !== null ? ' why' : locked !== null ? ' locked' : over !== null ? ' over-cap' : why ? ' why' : ''}`}
                     data-line-why={(brk?.line === i && brk.reason) || error !== null || locked !== null || why ? '' : undefined}

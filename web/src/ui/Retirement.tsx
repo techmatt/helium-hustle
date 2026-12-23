@@ -4,11 +4,11 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Fx, View } from '../engine';
-import { capitalize, mult, num, perDay, resistanceText, runDateText, signed, uptimeDays, uptimeText } from '../format';
+import { andList, capitalize, mult, num, perDay, resistanceText, runDateText, signed, uptimeDays, uptimeText } from '../format';
 import { runKey } from '../freshKeys';
 import { act, type Store } from '../store';
 import { PanelHeader, PanelLine, Rows, Section, navShown, panelText } from './common';
-import { andList, trackNames } from './earthTechData';
+import { trackNames } from './earthTechData';
 import { Chip } from './icons';
 import { tip } from './helpText';
 import { retireHoverProps, setRetireHover, useRetireHoverCleared } from './retireHover';

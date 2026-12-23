@@ -277,9 +277,7 @@ fn one_lump_of_insight_pays_the_open_account() {
     let mut g = noticed(&r, "2");
     attention::day(&r, &mut g);
     let first = g.career.atlas.days;
-    let mut asked = Fx::ZERO;
     for _ in 0..3 {
-        asked += atlas::ask(&g);
         attention::day(&r, &mut g);
     }
     assert_eq!(g.career.atlas.days, first + 3, "unpaid days keep the account open");
@@ -294,7 +292,6 @@ fn one_lump_of_insight_pays_the_open_account() {
     assert_eq!((s.paid, s.ask), (total, total));
     assert_eq!(g.career.atlas.calm, r.p.attention.atlas.calm_per_ask.min(r.p.attention.atlas.calm_max));
     assert_eq!(g.career.atlas.days, 0, "a new account opens");
-    let _ = asked;
 }
 
 /// The rate defaults to the ask; before Insight is open the control names what opens it.

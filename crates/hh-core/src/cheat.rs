@@ -3,9 +3,7 @@
 //! `window.hhDebug`). They are actions like
 //! any other, so a cheated game replays exactly; any cheat marks the game
 //! (`GameState::cheated`) for good. No rule reads the mark. The accelerators
-//! (boost, autopilot, cheat building, complete research, complete quest, and 232's debug
-//! timeline: warships and the jump to the arrival's eve) also mark it
-//! `accelerated`; the boost is read through
+//! ([`accelerates`]) also mark it `accelerated`; the boost is read through
 //! [`boosted`] and the boredom multiplier, the cheat building through [`tick`]. Sandbox
 //! (256) is a test mode, not an accelerator: [`sandbox_hold`].
 
@@ -32,6 +30,28 @@ pub const CHEAT_SOURCE: &str = "cheat_building";
 /// come from Data Centers) nor boredom (set it instead).
 fn grantable(resource: &str) -> bool {
     resource != PROCESSORS && resource != BOREDOM
+}
+
+/// `c` is an accelerator: a career that used it is no human's honest pace
+/// (`GameState::accelerated`; `hh-sim vs-human` refuses its log).
+pub fn accelerates(c: &Cheat) -> bool {
+    match c {
+        Cheat::Boost { .. }
+        | Cheat::Autopilot { .. }
+        | Cheat::CheatBuilding
+        | Cheat::CompleteResearch
+        | Cheat::CompleteQuest
+        // 232's debug timeline.
+        | Cheat::Warships { .. }
+        | Cheat::ToArrival => true,
+        Cheat::Grant { .. }
+        | Cheat::SetBoredom { .. }
+        | Cheat::JumpAhead { .. }
+        | Cheat::ProjectCosts { .. }
+        | Cheat::EarthTechRow { .. }
+        | Cheat::Sandbox { .. }
+        | Cheat::ProgrammingUnlocks => false,
+    }
 }
 
 pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
@@ -78,13 +98,11 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
             }
             let b = Boost { production: *production, research: *research, boredom: *boredom };
             g.boost = Some(b);
-            g.accelerated = true;
         }
         Cheat::Autopilot { target } => {
             if target.is_empty() {
                 return Err("cheat: autopilot needs a target".into());
             }
-            g.accelerated = true;
         }
         Cheat::CheatBuilding => {
             let cost = Fx::from_int(CHEAT_BUILDING_COST);
@@ -93,7 +111,6 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
             }
             g.consume(CHEAT_SOURCE, CREDITS, cost);
             g.run.cheat_buildings += 1;
-            g.accelerated = true;
         }
         Cheat::CompleteResearch => {
             for item in &content().research {
@@ -103,7 +120,6 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
                     g.note("research", &item.id);
                 }
             }
-            g.accelerated = true;
         }
         Cheat::ProjectCosts { project, costs } => {
             let Some(p) = content().project(project) else {
@@ -123,7 +139,6 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
         }
         Cheat::CompleteQuest => {
             crate::modules::events::force_complete(r, g)?;
-            g.accelerated = true;
         }
         Cheat::Warships { count } => {
             if *count == 0 {
@@ -153,7 +168,6 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
             g.saga.timeline.as_mut().expect("checked").swarm.ships.extend(ships);
             // The Space screen (and its tile) shows them, scouts or none yet.
             g.career.flags.insert(crate::modules::scouts::SEEN_FLAG.to_string());
-            g.accelerated = true;
         }
         Cheat::ToArrival => {
             let Some(t) = g.saga.timeline.as_mut() else {
@@ -163,13 +177,13 @@ pub fn apply(r: &Rules, g: &mut GameState, c: &Cheat) -> Result<(), String> {
                 return Err("cheat: the arrival is here already".into());
             }
             t.day = t.arrival - 1;
-            g.accelerated = true;
         }
         Cheat::EarthTechRow { upgrade } => crate::modules::earth_tech::grant_row(g, upgrade)?,
         Cheat::Sandbox { on } => g.run.sandbox = *on,
         Cheat::ProgrammingUnlocks => grant_programming(g),
     }
     g.cheated = true;
+    g.accelerated |= accelerates(c);
     Ok(())
 }
 

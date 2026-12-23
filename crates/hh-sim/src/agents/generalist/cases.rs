@@ -179,6 +179,18 @@ pub fn cortex_path(simple: bool) -> &'static [&'static str] {
         .unwrap_or(&[])
 }
 
+/// A `talents=` knob's order (450): talent ids joined by `+`, `id#k` a split's part `k`. Refused
+/// when a player following it would wait on an entry for good ([`first_stuck`]).
+pub(crate) fn read_order(v: &str) -> Result<Vec<String>, String> {
+    let tree = &hh_core::content::content().cortex;
+    let order: Vec<String> = v.split('+').map(str::to_string).collect();
+    let stuck = order.iter().find(|e| tree.theorem(e).is_some()).map(String::as_str);
+    match stuck.or_else(|| first_stuck(order.iter().map(String::as_str))) {
+        Some(e) => Err(format!("talents={v}: {e:?} is no talent (or part) that the entries before it open")),
+        None => Ok(order),
+    }
+}
+
 /// The part the table takes for Earth Tech's "Pick one" `upgrade`, if it names one.
 pub fn pick(upgrade: &str) -> Option<&'static str> {
     CASES.iter().find_map(|c| match c {
@@ -257,7 +269,6 @@ pub fn table() -> String {
 /// The first entry of a talent order a player following it would never take there (449): one
 /// no earlier entry opens, an unknown id, or a split without a part it has; none when every
 /// one opens in turn.
-#[cfg(test)]
 pub(crate) fn first_stuck<'a>(order: impl IntoIterator<Item = &'a str>) -> Option<&'a str> {
     let tree = &hh_core::content::content().cortex;
     let mut taken: Vec<&str> = Vec::new();
@@ -282,6 +293,15 @@ pub(crate) fn first_stuck<'a>(order: impl IntoIterator<Item = &'a str>) -> Optio
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_talents_knob_reads_an_order_or_names_its_stuck_entry() {
+        let build = |v: &str| crate::agents::build(&format!("generalist:commit=1,talents={v}"), 1).map(|_| ());
+        assert_eq!(build("logic-root+logistics-head"), Ok(()));
+        for (v, stuck) in [("logic-root+logic-x", "\"logic-x\""), ("nope", "\"nope\""), ("", "\"\"")] {
+            assert!(build(v).unwrap_err().contains(stuck), "{v}");
+        }
+    }
+
     /// Every talent order opens in turn: no player waits on a talent its earlier ones don't
     /// reach (449).
     #[test]

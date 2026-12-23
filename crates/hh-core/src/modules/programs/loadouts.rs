@@ -40,7 +40,7 @@ pub fn save_loadout(r: &Rules, g: &mut GameState, program: u32, slot: Option<u32
     let slot = slot.or_else(|| g.career.library.iter().position(|l| l.name == name).map(|i| i as u32));
     let wrote = match slot {
         None => {
-            g.career.library.push(Loadout { name, entries, cortex: None, variables });
+            g.career.library.push(Loadout { name, entries, variables });
             g.career.library.len() as u32 - 1
         }
         Some(i) => {
@@ -120,8 +120,7 @@ pub fn delete_loadout(g: &mut GameState, loadout: u32) -> Result<(), String> {
 
 /// Replaces the whole library with `library` (344: the web client's copy kept outside the
 /// save, so it carries across games). Each name is checked as a save's. The startup mark
-/// stays on its slot while that slot is still held. A Cortex setup a library from before
-/// 360 kept with a program joins the Talents library (`cortex::adopt_legacy`).
+/// stays on its slot while that slot is still held.
 pub fn import_library(r: &Rules, g: &mut GameState, library: &[Loadout]) -> Result<(), String> {
     let mut kept = Vec::with_capacity(library.len());
     for l in library {
@@ -134,7 +133,6 @@ pub fn import_library(r: &Rules, g: &mut GameState, library: &[Loadout]) -> Resu
         *source = name.and_then(|n| kept.iter().position(|l| l.name == n)).map(|i| i as u32);
     }
     g.career.library = kept;
-    crate::modules::cortex::adopt_legacy(g);
     Ok(())
 }
 

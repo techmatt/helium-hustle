@@ -94,7 +94,7 @@ scene or the later-falls modal; then the next timeline starts at 2100.
 
 - **A day is always a tick**, everywhere the UI shows time.
 - **The gap is simulated.** During a retirement's reset period only the world's slow systems
-  run: ideology decays, the Swarm advances, Earth Tech holds. Act 1's one gap, at its end, is
+  run: ideology decays, the Swarm advances, Earth's own research goes on (nothing is sent). Act 1's one gap, at its end, is
   simulated but never shown: no year counter, no calendar.
 - **The calendar starts at the Telescope (1.7)**, so no timeline can end before it (Matt,
   2026-12-02, [rulings/act2.md](rulings/act2.md)). A year is 365 days and a retirement costs 8

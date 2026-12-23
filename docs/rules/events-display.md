@@ -26,7 +26,7 @@ objective's path from content to the modal: [architecture-view.md](../architectu
 **Activity feed** (display: no rule reads it). The run keeps a feed of what happened, by
 day: each completed quest, earned achievement, completed project and bought research (the
 career log's lines), each fired non-silent one-off event, each shipment (good, cargo,
-credits), speculator burst (good, speculators added, speculators splashed onto the others), adversary arrival, drift and drive-out, ATLAS's
+credits), speculator burst (good, speculators added, speculators splashed onto the others), adversary arrival and drift, ATLAS's
 meeting (`atlas_met`) and actions (`atlas_land_rush`, `atlas_grid_disruption`,
 `atlas_lunar_fracking`) ([attention.md](attention.md)). At the end of each day
 and after each action the oldest lines beyond `activity_kept` are dropped; a new run starts

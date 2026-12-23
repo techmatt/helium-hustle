@@ -1,7 +1,8 @@
 """One trial end to end (238's pipeline.py): trial.py's config, singles, the cost fit (233's
 rule, calib.py --fit, the start's pair at STARTER_PENALTY), the config at the fitted costs,
 then production's mixes; prints each single's B50 at the fitted costs, the mixes' B50 and
-the margin of the drawn mix under the best single.
+the margin of the drawn mix under the best single. The fit is the method held until 319, on the
+cost scale before 337 (calib.py, --fit); cycle.py is the current one.
 
     python scripts/shipcal/pipeline.py NAME [--seeds N] [--first-seed S] [--out DIR]
         [--budgets LO,HI,STEPS] [trial.py's flags ...]

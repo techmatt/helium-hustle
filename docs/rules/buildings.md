@@ -32,7 +32,7 @@ purchase moves no ideology score (242, ideology.md). Starting buildings and run-
 Superconductive Data Center's and Proving Grounds' 100, the Fusion Plant's 200, each growing
 at the building's `cost_scaling` like its other costs. The cap rule above does the rest:
 energy's cap (100, and 50 a Battery) bounds the copies, so a fifth Smelter (127) waits for a
-Battery, as does a second Data Center (150) or Proving Grounds (110). The energy comes out of
+Battery, as does a second Superconductive Data Center (150) or Proving Grounds (110). The energy comes out of
 the stock; a program's `build` (step 6) pays it before buildings' upkeep (step 7).
 
 A `requires` (on a building or command, [commands.md](commands.md)) is one of: `none`;
@@ -77,8 +77,8 @@ step (`cost_math`).
 
 **Switching off** (Matt, Dec 5; 269). Only a building with upkeep can run fewer than it
 owns (`economy::pausable`): `set_active` below the count owned is refused for one with no
-upkeep (the Solar Panel, Battery, Storage Depot, Microwave Receiver, Recreation Dome and
-Lava-Tube Vault), its card shows no run-fewer/run-more buttons (the view's `pausable`), and a
+upkeep (the Solar Panel, Battery, Storage Depot, Microwave Receiver, Recreation Dome,
+Lava-Tube Vault, Mass Driver and Meditation Garden), its card shows no run-fewer/run-more buttons (the view's `pausable`), and a
 program's `run` line takes only buildings with upkeep ([programs-verbs.md](programs-verbs.md)).
 
 **Once only.** A building with `max_count` 1 can't be bought while one is owned (*Buy*'s

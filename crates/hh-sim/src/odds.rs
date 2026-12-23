@@ -111,7 +111,13 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
             "--config" => config = val()?,
             "--starts" => starts = Some(val()?),
             "--battles" => battles = num(val()?)?,
-            "--waves" => all_waves = val()? == "all",
+            "--waves" => {
+                all_waves = match val()?.as_str() {
+                    "all" => true,
+                    "own" => false,
+                    x => return usage(format!("odds: --waves takes own or all, not {x}")),
+                }
+            }
             "--targets" => {
                 targets = val()?
                     .split(',')
@@ -125,10 +131,7 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     match sub.as_str() {
         "collect" => {
             let mut spec = live::spec(&player, "none").map_err(Fail::Usage)?;
-            if !knobs.is_empty() {
-                spec.push(if spec.contains(':') { ',' } else { ':' });
-                spec.push_str(&knobs);
-            }
+            crate::agents::add_knobs(&mut spec, &knobs);
             let got = par_map(seeds as usize, threads, |i| {
                 crate::timelines::career(&cfg, first + i as u64, &spec, want, 4_000_000)
             });

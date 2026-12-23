@@ -1,11 +1,12 @@
-//! Helpers the topical play tests share: owning buildings, setting a program, a buy, a cheat,
-//! an `act` line, a retirement and a project paid all but its last step. The setup helpers
+//! Helpers the topical play tests share: owning buildings, setting a program and reading where
+//! it stands, a program's lines, a buy, a cheat, a retirement and a project paid all but its
+//! last step. The setup helpers
 //! (`baseline`, `rules`, `revealed`, `logic_open`, ...) live in `tests/mod.rs`.
 
 use crate::action::Cheat;
 use crate::content::{content, Scope};
 use crate::modules::{economy, projects};
-use crate::state::{Amount, Entry, Holding, Op, Tab, Verb};
+use crate::state::{Amount, Condition, Entry, Holding, Op, Tab, Verb};
 use crate::{Action, Fx, GameState, Rules};
 
 /// `n` copies of `b`, owned and running, none free (a new game's starting copies are free:
@@ -23,6 +24,36 @@ pub(crate) fn program(r: &Rules, g: &mut GameState, cmds: &[(&str, u32)]) {
 /// Sets program 0 to `entries`: the apply's result, for tests that check a refusal.
 pub(crate) fn put(r: &Rules, g: &mut GameState, entries: Vec<Entry>) -> Result<(), String> {
     r.apply(g, &Action::SetProgram { program: 0, entries })
+}
+
+/// [`put`] where the program must be taken.
+pub(crate) fn put_ok(r: &Rules, g: &mut GameState, entries: Vec<Entry>) {
+    put(r, g, entries).unwrap();
+}
+
+/// The line program 0 stands on.
+pub(crate) fn at(g: &GameState) -> u32 {
+    g.run.programs[0].entry
+}
+
+/// The line program 0 stands on, and its step in it.
+pub(crate) fn at_step(g: &GameState) -> (u32, u32) {
+    (g.run.programs[0].entry, g.run.programs[0].step)
+}
+
+/// A `build` line.
+pub(crate) fn build(b: &str, up_to: Option<u32>) -> Entry {
+    Entry::new(Op::Build { building: b.into(), up_to })
+}
+
+/// An `if` line.
+pub(crate) fn when(c: Condition) -> Entry {
+    Entry::new(Op::If { when: c })
+}
+
+/// An `until done:` line.
+pub(crate) fn until() -> Entry {
+    Entry::new(Op::UntilDone {})
 }
 
 pub(crate) fn buy(b: &str) -> Action {

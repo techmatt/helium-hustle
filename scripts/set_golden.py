@@ -8,35 +8,21 @@ then runs it: seconds after `cargo test-fast`, longer after a content edit on a 
     python scripts/set_golden.py
 """
 
-import os
 import re
 import subprocess
 import sys
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-
-
-def sim_exe():
-    """The test profile's hh-sim (it builds into target/debug), under CARGO_TARGET_DIR if set."""
-    t = os.environ.get("CARGO_TARGET_DIR")
-    target = (Path(t) if os.path.isabs(t) else ROOT / t) if t else ROOT / "target"
-    return target / "debug" / ("hh-sim.exe" if os.name == "nt" else "hh-sim")
+from simbuild import ROOT, build_sim
 
 
 def main():
     if sys.argv[1:]:  # `--help` (or any argument) prints this and writes nothing
         print(__doc__)
         return
-    # The test lanes' build (320), not --release: after `cargo test-fast` it is already built
-    # (an incremental rebuild after a content edit, where release recompiles hh-core whole),
-    # and the golden game takes about a second in it. `--workspace` resolves features as the
-    # lanes do, so the binary is the one they built.
-    build = subprocess.run(["cargo", "build", "-q", "--workspace", "--profile", "test", "--bin", "hh-sim"],
-                           cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
-    if build.returncode != 0:
-        sys.exit(f"hh-sim build failed: {build.stderr.strip()}")
-    out = subprocess.run([str(sim_exe()), "golden"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+    exe, why = build_sim()  # the test lanes' build (simbuild.py): the golden game takes about a second
+    if exe is None:
+        sys.exit(f"hh-sim build failed: {why}")
+    out = subprocess.run([str(exe), "golden"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
     m = re.search(r"revision (\d+) fingerprint ([0-9a-f]{16}) content ([0-9a-f]{16}) config ([0-9a-f]{16})", out.stdout)
     if out.returncode != 0 or not m:
         sys.exit(f"hh-sim golden failed: {out.stderr.strip() or out.stdout.strip()}")

@@ -20,10 +20,6 @@ pub struct CortexView {
     pub points: u32,
     pub spent: u32,
     pub free: u32,
-    /// Points the active setup (the talents working now) holds, and those free now: an
-    /// addition takes one at once, else it waits for the next retirement (224).
-    pub active_spent: u32,
-    pub free_now: u32,
     /// (408) Talents (ranks held plus learned Theorems) in the active setup; those the build
     /// adds to it and takes from it at the retirement (by rank; an open draft's own additions
     /// start at Resume, so count in neither), its split parts switching, and the points the
@@ -388,8 +384,6 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
         points: pts.earned,
         spent,
         free,
-        active_spent: cortex::spent(active),
-        free_now: cortex::free_now(r, g),
         active_talents: cortex::spent(active) + active.theorems.len() as u32,
         talents_added: talents_beyond(&queued, active),
         talents_removed: talents_beyond(active, &queued),

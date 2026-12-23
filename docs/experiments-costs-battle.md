@@ -28,8 +28,8 @@ sum of one of each. The threat re-fit (319, 337): `odds read --starts F --target
 × c, and `ratio_for_90`) and `odds_table.py ROWS R90` (shown odds against won); 417 starts × 8
 × 8 (27k fights) ~1 min on 3 threads. A worth fit plus calib singles and mixes for one counter
 table: `scripts/shipcal/cycle.py` (342's: a table by name from 342's `tables.json` or a file,
-`fit.py`'s worths, `refit.py`'s costs, 238's bar at two `swarm_scale` values on battle seeds
-5027-5042) ~1.5 min on 6 threads, ~3 on 3 with the box busy (337's, with its `counters.py`
+`fit.py`'s worths, `refit.py`'s costs, 238's bar at each `--scales` value, BASE's own by default, on
+battle seeds 5027-5042; timed at two) ~1.5 min on 6 threads, ~3 on 3 with the box busy (337's, with its `counters.py`
 lean, ~6-8 min on 3); `bar238.py` the bar alone on configs as they stand (~40 s a config on
 3); `battlecfg.py` rescales a config or sets a field by path. The worth fit reads a
 random-mix start set (`mixes.py N SEED`): keep one seed across the tables compared, and check a

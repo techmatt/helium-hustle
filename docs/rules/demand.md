@@ -146,7 +146,7 @@ None of its own. Promote (`promote_*`, after Trade Promotion) is a command run b
 
 Load checks: one gain per octave with a positive sum, each `*_min` at most its `*_max`, rising
 `tier_bounds`. Modifiers read ([README.md](README.md)):
-`promote_effectiveness_mult`, `promote_weakening_mult`, `speculator_burst_interval_mult`.
+`promote_effectiveness_mult`, `promote_lift_mult`, `promote_weakening_mult`, `speculator_burst_interval_mult`.
 
 ## Content
 

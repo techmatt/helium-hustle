@@ -290,6 +290,8 @@ export interface Host {
   /** Every key of the game's gone from browser storage, then the page reloaded. */
   wipe(): void;
   revision(): number;
+  /** This build's config, as its hash. */
+  configHash(): string;
   notice(text: string | null): void;
   emit(): void;
   download(text: string, name: string): void;
@@ -382,7 +384,8 @@ export function initSaves(h: Host, open: () => Promise<SaveDb>): Promise<Points>
 /** Marks the saves from another revision or config that this build can't read. */
 async function checkOlder(): Promise<void> {
   for (const m of savesView.list) {
-    if (m.revision === host.revision() || savesView.unreadable.has(m.id)) continue;
+    if (m.revision === host.revision() && m.configHash === host.configHash()) continue;
+    if (savesView.unreadable.has(m.id)) continue;
     try {
       const b = await bodyOf(m.id);
       const why = host.unreadable(b.save);

@@ -1,7 +1,7 @@
 //! Program instructions beyond commands: `if` blocks, `build` and `buy land`
 //! (docs/rules/programs.md).
 
-use super::support::{own, put};
+use super::support::{build, own, put, when};
 use super::{f, logic_open, open_if, outcomes, rules, set};
 use crate::modules::{economy, programs};
 use crate::state::{Clause, Cmp, Condition, Entry, GameState, Holding, Join, Joined, LineOutcome as O, Op, Reading};
@@ -17,14 +17,6 @@ fn amount(res: &str, cmp: Cmp, v: &str) -> Clause {
 
 fn one(c: Clause) -> Condition {
     Condition { first: c, rest: None }
-}
-
-fn build(b: &str, up_to: Option<u32>) -> Entry {
-    Entry::new(Op::Build { building: b.into(), up_to })
-}
-
-fn when(c: Condition) -> Entry {
-    Entry::new(Op::If { when: c })
 }
 
 #[test]
@@ -761,7 +753,6 @@ fn a_loaded_line_this_career_has_not_unlocked_is_skipped_free() {
     g.career.library.push(crate::state::Loadout {
         name: "Later".into(),
         entries: vec![when(any.clone()), Entry::command("idle", 1).indent(), Entry::command("dream", 1)],
-        cortex: None,
         variables: Default::default(),
     });
     // set_program takes it too (063): kept, locked this run.

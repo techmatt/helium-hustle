@@ -35,11 +35,8 @@ fn the_gap_decays_attention_by_its_days_and_trims_the_count() {
             }
             for &who in ENTITIES {
                 let n = count(&g, who);
-                assert!(n == 0 || attention(&g, who) >= mark(&r, who, n), "{who} keeps only what its Attention holds");
-                assert!(
-                    n == 4 || attention(&g, who) < mark(&r, who, n + 1),
-                    "{who} drops no entity its Attention holds"
-                );
+                assert!(n == 0 || attention(&g, who) >= mark(&r, n), "{who} keeps only what its Attention holds");
+                assert!(n == 4 || attention(&g, who) < mark(&r, n + 1), "{who} drops no entity its Attention holds");
             }
         }
     }
@@ -300,7 +297,7 @@ fn speculators_weaken_promote_and_speculator_analysis_softens_it() {
     let mut g = r.new_game(3);
     assert_eq!(crate::modules::demand::promote_strength(&r, &g), f("1"), "none here: full strength");
     // Four speculators, held there (the Attention at the fourth's mark: no arrival, no drift).
-    g.career.adversaries.insert(SPECULATORS.into(), Adversary { attention: mark(&r, SPECULATORS, 4), count: 4 });
+    g.career.adversaries.insert(SPECULATORS.into(), Adversary { attention: mark(&r, 4), count: 4 });
     let weak = crate::modules::demand::promote_strength(&r, &g);
     assert_eq!(weak, f("1") / (f("1") + w.mul_int(4)));
     for m in g.run.markets.values_mut() {

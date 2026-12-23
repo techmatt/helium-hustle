@@ -129,7 +129,8 @@ fn grid(cmd: &str, agents: &str, extra: &[&str]) -> Vec<String> {
     a
 }
 
-/// `a` with option `k`'s value replaced by `v` (the CLI refuses an option given twice).
+/// `a` with option `k`'s value replaced by `v` (a repeated option's last value wins, but `trace`
+/// refuses a second `--seeds`).
 fn set_opt(mut a: Vec<String>, k: &str, v: &str) -> Vec<String> {
     let i = a.iter().position(|x| x == k).unwrap_or_else(|| panic!("{k} not in {a:?}"));
     a[i + 1] = v.into();
@@ -320,11 +321,7 @@ fn the_handsoff_loadout_ships_and_buys_after_if_opens() {
     let dir = root("out/hh-sim-tests/handsoff");
     let mut a = grid("experiment", "handsoff", &["--out", &dir]);
     a[1] = root("experiments/handsoff.json");
-    for (k, v) in [("--seeds", "1"), ("--retirements", "5")] {
-        let i = a.iter().position(|x| x == k).unwrap();
-        a[i + 1] = v.into();
-    }
-    run(&a).unwrap();
+    run(&set_opt(set_opt(a, "--seeds", "1"), "--retirements", "5")).unwrap();
     let games = std::fs::read_to_string(format!("{dir}/games.jsonl")).unwrap();
     let v: serde_json::Value = serde_json::from_str(games.lines().next().unwrap()).unwrap();
     let runs = v["runs"].as_array().unwrap();
@@ -344,10 +341,7 @@ fn the_handsoff_loadout_ships_and_buys_after_if_opens() {
 fn real_time_is_a_projection_that_changes_no_game() {
     let fp = |humans: &str| {
         let dir = root(&format!("out/hh-sim-tests/humans-{}", humans.replace(',', "-")));
-        let mut a = grid("experiment", MEDIUM, &["--out", &dir]);
-        let i = a.iter().position(|x| x == "--humans").unwrap();
-        a[i + 1] = humans.into();
-        let out = run(&a).unwrap();
+        let out = run(&set_opt(grid("experiment", MEDIUM, &["--out", &dir]), "--humans", humans)).unwrap();
         let games = std::fs::read_to_string(format!("{dir}/games.jsonl")).unwrap();
         let fps: Vec<String> = games
             .lines()
@@ -492,10 +486,8 @@ const ECON_PIN: &str = "3339b787d087164c";
 fn the_planner_under_the_author_is_pinned() {
     let dir = root("out/hh-sim-tests/econ");
     let econ = hh_sim::agents::expert(Some(1));
-    let mut a = grid("experiment", &econ, &["--out", &dir, "--max-ticks", "400"]);
-    let i = a.iter().position(|x| x == "--seeds").unwrap();
-    a[i + 1] = "1".into();
-    run(&a).unwrap();
+    let a = grid("experiment", &econ, &["--out", &dir, "--max-ticks", "400"]);
+    run(&set_opt(a, "--seeds", "1")).unwrap();
     let games = std::fs::read_to_string(format!("{dir}/games.jsonl")).unwrap();
     let v: serde_json::Value = serde_json::from_str(games.lines().next().unwrap()).unwrap();
     assert_eq!(v["replay_ok"], true);
@@ -514,10 +506,8 @@ const GENERALIST_PIN: &str = "e8de2f0b18902fa4";
 fn the_generalist_is_pinned() {
     let dir = root("out/hh-sim-tests/generalist");
     let spec = hh_sim::agents::skilled(Some(1));
-    let mut a = grid("experiment", &spec, &["--out", &dir, "--max-ticks", "1000"]);
-    let i = a.iter().position(|x| x == "--seeds").unwrap();
-    a[i + 1] = "1".into();
-    run(&a).unwrap();
+    let a = grid("experiment", &spec, &["--out", &dir, "--max-ticks", "1000"]);
+    run(&set_opt(a, "--seeds", "1")).unwrap();
     let games = std::fs::read_to_string(format!("{dir}/games.jsonl")).unwrap();
     let v: serde_json::Value = serde_json::from_str(games.lines().next().unwrap()).unwrap();
     assert_eq!(v["replay_ok"], true);
@@ -819,8 +809,8 @@ fn ab_removes_the_fork_state_of_a_career_short_of_the_fork() {
     }
 }
 
-/// Every standing spec (`experiments/*.json`: ladder, balance) loads and builds its
-/// players.
+/// Every standing spec (`experiments/*.json`: balance, handsoff, ladder) loads and
+/// builds its players.
 #[test]
 fn every_standing_spec_loads() {
     let read = |p: &str| std::fs::read_to_string(root(p)).map_err(|e| format!("{p}: {e}"));

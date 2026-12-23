@@ -38,7 +38,7 @@ pub fn set_full_view(full: bool) {
 }
 
 /// The seat an agent plays from: the view, and actions. (The generalist and `side` also
-/// read the session's config, and `side` the state: [`Player::state`].)
+/// read the session's config and state: [`Player::session`], [`Player::state`].)
 pub struct Player<'a> {
     s: &'a mut Session,
     view: Option<View>,
@@ -295,7 +295,7 @@ pub fn skilled(commit: Option<usize>) -> String {
 
 /// `--knobs` (273): more of the player's knobs after a spec's own (a later one wins), so an
 /// A/B variant needs no env switch; an unknown knob is the player's build error. The one
-/// home for `timelines`, `handsfree` and `trace`'s `--knobs`; an empty `k` adds nothing.
+/// home for every read's `--knobs` and the knobs a read adds itself; an empty `k` adds nothing.
 pub fn add_knobs(spec: &mut String, k: &str) {
     if k.is_empty() {
         return;
@@ -453,6 +453,7 @@ pub fn build(player: &str, seed: u64) -> Result<Box<dyn Agent>, String> {
     let mut loadout_path = None;
     let mut plan = None;
     let mut strat = None;
+    let mut talents = None;
     for kv in rest.split(',').filter(|s| !s.is_empty()) {
         let (k, v) = kv.split_once('=').ok_or_else(|| format!("agent {spec:?}: expected key=value, got {kv:?}"))?;
         if kind == "handsoff" && k == "loadout" {
@@ -462,6 +463,11 @@ pub fn build(player: &str, seed: u64) -> Result<Box<dyn Agent>, String> {
         // `plan=<name>`: `econ_arc` (`plan.rs`), or a path to a plan's JSON (disk, or the farm's tree).
         if kind == "author" && k == "plan" {
             plan = Some(read_plan(v)?);
+            continue;
+        }
+        // `talents=<id>+<id#part>...`: a talent order in place of the table's (450).
+        if kind == "generalist" && k == "talents" {
+            talents = Some(generalist::cases::read_order(v)?);
             continue;
         }
         // `strat=<start>`: the strategies stored for that start (`strategy.rs`). The
@@ -508,7 +514,7 @@ pub fn build(player: &str, seed: u64) -> Result<Box<dyn Agent>, String> {
         }
         "generalist" => {
             knobs.check(generalist::KNOBS, kind)?;
-            Ok(Box::new(generalist::Generalist::new(&knobs)))
+            Ok(Box::new(generalist::Generalist::new(&knobs).with_talents(talents)))
         }
         "handsoff" => {
             // 328: `var_<name>` knobs set the loadout's variables (`HandsOff::new` checks them).
@@ -609,11 +615,11 @@ pub fn appease_atlas(p: &mut Player, percent: u32) {
 
 /// Every sim player's fixed hand on pads (the golden script, `hh_core::driver`,
 /// keeps its own, deliberately unlike this one; see its comment there): a No-cargo pad carries the first
-/// good a pad may carry now (`pad_goods`: Titanium during 1.2, then the
+/// good a pad may carry now (`pad_goods`: Titanium during 1.2 and 1.3, then the
 /// loading priority's first, He-3 at baseline), and so does a first pad on
-/// another good (1.2's Titanium pad turns to He-3 after it): empty, or loaded when its cargo fits back in the stockpile
+/// another good (their Titanium pad turns to He-3 after 1.3): empty, or loaded when its cargo fits back in the stockpile
 /// (a switch returns it; a pad reloaded with Titanium in the look that
-/// launched 1.2's shipment otherwise kept it all run, buying Titanium to ship
+/// launched 1.3's shipment otherwise kept it all run, buying Titanium to ship
 /// it: 121). Player strategy, not a rule (docs/agents.md).
 pub fn pick_cargo(p: &mut Player) {
     let v = p.view();

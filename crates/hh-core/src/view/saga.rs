@@ -18,7 +18,7 @@ pub struct SagaView {
     /// The swarm is revealed: the calendar shows.
     pub revealed: bool,
     pub timeline: Shown<Option<Timeline>>,
-    /// Calendar days left to the swarm (`None` before the discovery, 1.6).
+    /// Calendar days left to the swarm (`None` before the discovery, 1.7).
     pub days_left: Option<u64>,
     /// The calendar year now, and the swarm's arrival year (`None` before the reveal).
     pub year: Option<i64>,
@@ -217,11 +217,7 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> SagaView {
         tachyon_here: g.amount(timeline::TACHYON),
         deposit_blocker: timeline::deposit_blocker(g, timeline::TACHYON),
         super_tachyon: r.p.timeline.super_tachyon,
-        super_blocker: if s.timeline.is_some() {
-            timeline::super_blocker(r, g)
-        } else {
-            Some("super timeline: the swarm is not revealed yet".into())
-        },
+        super_blocker: timeline::super_blocker(r, g),
         back_online_year: s
             .timeline
             .as_ref()

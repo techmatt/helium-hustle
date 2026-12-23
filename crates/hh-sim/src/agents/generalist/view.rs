@@ -101,9 +101,6 @@ pub(super) fn table_project(v: &View) -> Option<&'static str> {
 /// command open now (335's `ship_finish`; circuits have no buy, so a Carrier short of them
 /// with no Fabricator would hold the ship's place for good).
 pub(super) fn started_ship(v: &View, reach: &dyn Fn(&hh_core::view::ProjectView) -> bool) -> Option<&'static str> {
-    let worth = |m: &BTreeMap<String, Fx>| {
-        m.iter().fold(Fx::ZERO, |a, (r, n)| a + if r == "credits" { *n } else { *n * unit_price(r) })
-    };
     let had = |x: &hh_core::view::ProjectView| {
         x.costs.iter().all(|(r, n)| {
             let owed = *n - x.progress.get(r).copied().unwrap_or(Fx::ZERO);
@@ -117,7 +114,7 @@ pub(super) fn started_ship(v: &View, reach: &dyn Fn(&hh_core::view::ProjectView)
         .iter()
         .filter(|x| x.group == Some("ships") && x.repeatable && x.unlocked && super::super::fundable(x))
         .filter(|x| x.progress.values().any(|n| *n > Fx::ZERO) && had(x) && reach(x))
-        .map(|x| (worth(&x.progress) * Fx::from_int(1000) / worth(&x.costs).max(Fx::ONE), x.id))
+        .map(|x| (priced(&x.progress) * Fx::from_int(1000) / priced(&x.costs).max(Fx::ONE), x.id))
         .max_by_key(|o| o.0)
         .map(|o| o.1)
 }
@@ -369,7 +366,7 @@ fn grant_points(r: &Rules, g: &hh_core::GameState, id: &str) -> Fx {
 }
 
 /// `amounts` in credits, each good at what a Buy step asks.
-fn priced(amounts: &BTreeMap<String, Fx>) -> Fx {
+pub fn priced(amounts: &BTreeMap<String, Fx>) -> Fx {
     amounts.iter().fold(Fx::ZERO, |a, (r, n)| a + if r == "credits" { *n } else { *n * unit_price(r) })
 }
 
@@ -548,7 +545,7 @@ pub(super) fn flows(v: &View) -> BTreeMap<&str, (Fx, Fx)> {
         }
     }
     // The credit command's other inputs, a step a processor a day. (Every processor, Fund's
-    // too: an overcount once an earner has a non-energy input; none has today, 222.)
+    // too: an overcount of Run Simulations' ice, the one earner with a non-energy input.)
     for (r, x) in earner_cmd(v)
         .map(|c| c.costs.iter().filter(|(r, _)| *r != "energy" && *r != "credits").collect::<Vec<_>>())
         .unwrap_or_default()

@@ -19,10 +19,6 @@ pub struct EarthTechView {
     /// The funnel's percent of science income, and the step it moves in.
     pub funnel: u32,
     pub funnel_step: u32,
-    /// What each open track with passive growth gains a day on its own, projects aside.
-    pub passive_per_day: Fx,
-    /// How many open tracks grow on their own (248: Fringe never does).
-    pub passive_tracks: u32,
     /// The next day's, by source (projected; the day just played's when the next day
     /// ends the run): passive (every open passive track's, what projects (444) and the
     /// Cortex (448) add to it included; before any multiplier), the funnel's and Proving Grounds'.
@@ -239,7 +235,6 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
     let from_proving_grounds = flows.and_then(|f| f.get(PROVING_GROUNDS)).map_or(Fx::ZERO, |f| f.produced);
     let all = flows.map_or(Fx::ZERO, |f| f.values().fold(Fx::ZERO, |a, x| a.saturating_add(x.produced)));
     let from_funnel = all - from_proving_grounds;
-    let passive_per_day = r.p.earth_tech.passive_per_day;
     let targets = et::targets(r, g);
     let n = (targets.len() as i64).max(1);
     let active_mult = et::active_mult(r, h);
@@ -254,14 +249,11 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
     let day_of = |id: &str| t.earth_tech.reached.get(id).copied();
     let unfocused = if paused { Vec::new() } else { et::passive_split(r, h, et::Focus::NONE) };
     let base = unfocused.iter().fold(Fx::ZERO, |a, x| a.saturating_add(x.1));
-    let mut passive_tracks = 0u32;
     let tracks = c
         .earth_tech_tracks
         .iter()
         .map(|tr| {
             let is_open = et::track_open(r, g, tr);
-            let grows = is_open && tr.passive && !paused;
-            passive_tracks += u32::from(grows);
             // The track's rows in content order (305: found once, not filtered per track).
             let rows = et::track_rows(&tr.id);
             let last = rows.last().map(|u| u.id.as_str());
@@ -372,8 +364,6 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
     Some(EarthTechView {
         funnel: s.funnel,
         funnel_step: r.p.earth_tech.funnel_step,
-        passive_per_day,
-        passive_tracks,
         passive: base,
         own_sources: own_sources(h, &tracks, base),
         from_funnel,

@@ -26,10 +26,9 @@ export const KIND_NAMES: Record<PinKind, string> = {
 };
 
 /** A kind's icon as an inline SVG element (in HTML). */
-export function KindIcon({ kind, size = 14, title }: { kind: PinKind; size?: number; title?: string }) {
+export function KindIcon({ kind, size = 14 }: { kind: PinKind; size?: number }) {
   return (
-    <svg class="kind-icon" width={size} height={size} viewBox="0 0 16 16" aria-hidden={title ? undefined : true} role={title ? 'img' : undefined}>
-      {title && <title>{title}</title>}
+    <svg class="kind-icon" width={size} height={size} viewBox="0 0 16 16" aria-hidden>
       <path d={PATHS[kind]} fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   );

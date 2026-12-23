@@ -37,7 +37,7 @@ fn lower_first(s: &str) -> String {
 
 /// A flag by the content row that grants it (a project, Earth Tech row or part, research
 /// item or titled event), else its own words.
-fn flag(r: &Rules, f: &str) -> String {
+pub fn flag(r: &Rules, f: &str) -> String {
     let c = content();
     let project = c.projects.iter().find(|p| {
         p.rewards.iter().any(

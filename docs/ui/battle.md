@@ -6,8 +6,9 @@ Act 2's space battle. The model is in `hh-core` (`battle/`, config
 fights the arrival natively. The rules play it at Act 2's arrival, one wave a battle, and the view
 replays each wave's record (*Integration*, below; [rules/arrival.md](../rules/arrival.md)). The
 Space battle mock (208, from the Cheats menu) is deleted (Matt, 372: wired into nothing).
-A game's arrival plays in the Space tab's takeover (not a modal); to reach one: Set
-current quest 1.6, complete it, then the `warships` and `to_arrival` cheats and a jump. Rulings: [rulings/ui-views.md](../rulings/ui-views.md),
+A game's arrival plays in the Space tab's takeover (not a modal); to reach one: with
+Cheats on, the Saves tab's *New game from… Act 2 start*, then in the Developer section (`?dev`)
+the debug timeline's +40 warships and To the arrival, and play on. Rulings: [rulings/ui-views.md](../rulings/ui-views.md),
 [rulings/battle.md](../rulings/battle.md).
 
 ## Matt's rulings (2026-12-02)

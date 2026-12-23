@@ -11,7 +11,7 @@
 
 use serde::Serialize;
 
-use super::{Factor, LineMath, Text};
+use super::{LineMath, Text};
 use crate::content::{
     content, Building, BuildingEffect, Condition, Project, ProjectReward, RateOn, Requirement, Research,
     ResearchEffect, TalentEffect, TechEffect, TechWhen, Visibility,
@@ -1120,19 +1120,8 @@ pub fn building(r: &Rules, g: &GameState, b: &Building) -> Vec<EffectGroup> {
             BuildingEffect::DreamRelief { amount } => {
                 // Dream's relief is `(relief + gardens) × m × dream_relief_mult`
                 // (`dream::relief`): one copy's part is its amount times those factors.
-                let mut factors = Vec::new();
                 let m = crate::modules::ideology::modifier(r, g, crate::content::HUMANIST);
-                if m != Fx::ONE {
-                    factors.push(Factor {
-                        label: format!(
-                            "Humanist rank {}",
-                            crate::modules::ideology::rank(r, g, crate::content::HUMANIST)
-                        ),
-                        value: m,
-                        divide: false,
-                        add: false,
-                    });
-                }
+                let mut factors = Vec::from_iter(super::stock::rank_factor(r, g, crate::content::HUMANIST, false));
                 factors.extend(super::stock::key_factors(r, g, &["dream_relief_mult"]));
                 let value = *amount * m * crate::modifiers::modifier(r, g, "dream_relief_mult");
                 let mut item = EffectItem::new(Some("boredom"), Form::Add, -value, res_name("boredom"), true);
@@ -1146,18 +1135,8 @@ pub fn building(r: &Rules, g: &GameState, b: &Building) -> Vec<EffectGroup> {
                 let mut factors = Vec::new();
                 let mut value = *amount;
                 if let Some(axis) = b.ideology.as_deref() {
-                    let m = crate::modules::ideology::modifier(r, g, axis);
-                    if m != Fx::ONE {
-                        let mut name = axis.to_string();
-                        name[..1].make_ascii_uppercase();
-                        factors.push(Factor {
-                            label: format!("{name} rank {}", crate::modules::ideology::rank(r, g, axis)),
-                            value: m,
-                            divide: false,
-                            add: false,
-                        });
-                    }
-                    value = value * m;
+                    factors.extend(super::stock::rank_factor(r, g, axis, false));
+                    value = value * crate::modules::ideology::modifier(r, g, axis);
                 }
                 let mut item = EffectItem::new(Some("boredom"), Form::Add, -value, "A day", true);
                 item.digits = digits(value).min(2);

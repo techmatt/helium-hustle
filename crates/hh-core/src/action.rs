@@ -283,7 +283,7 @@ pub enum Cheat {
     ProgrammingUnlocks,
     /// Switches Sandbox on or off for the current run, at once (256, `cheat::sandbox_hold`):
     /// while on, boredom and the calendar are frozen, the run can't retire, and nothing
-    /// counts toward career bests, timeline records or achievements.
+    /// counts toward career bests or timeline records (achievements still count, 282).
     Sandbox { on: bool },
 }
 

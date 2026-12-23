@@ -46,13 +46,13 @@ fn the_opening_unlocks_one_mechanic_at_a_time() {
     own(&mut g, "launch_pad", 1);
     assert!(r.apply(&mut g, &Action::SetPadGood { pad: 0, good: Some("he3".into()) }).is_err());
     r.apply(&mut g, &Action::SetPadGood { pad: 0, good: Some("titanium".into()) }).unwrap();
-    assert!(!r.view(&g).commands.iter().any(|c| c.id == "launch_pads" && c.unlocked), "Launch Pads waits for 1.3");
+    assert!(!r.view(&g).commands.iter().any(|c| c.id == "launch_pads" && c.unlocked), "Launch Pads waits for 1.4");
     g.run.pads[0].cargo = f("20");
     set(&mut g, "energy", "100");
     r.apply(&mut g, &Action::Launch { pad: 0 }).unwrap();
     r.advance(&mut g, 1);
     assert_eq!(r.view(&g).quest.unwrap().id, "qfull_load");
-    assert!(r.view(&g).pad_goods.len() > 1, "every good after 1.2");
+    assert!(r.view(&g).pad_goods.len() > 1, "every good after 1.3");
     assert!(r.view(&g).research.iter().any(|x| x.id == "advanced_blueprints" && x.visible));
 }
 
@@ -103,7 +103,7 @@ fn act_1_reads_1_1_to_1_7() {
         );
     }
     // A reward line lists only real grants: none for a quest that grants nothing, and
-    // panels aren't rewards (1.6 opens the Timeline and Earth Tech unlisted; 136).
+    // panels aren't rewards (1.7 opens the Timeline and Earth Tech unlisted; 136).
     let reward = |id: &str| c.event(id).unwrap().reward.as_str();
     assert_eq!(reward("qfull_load"), "You get the Launch Pads command.");
     for id in ["qsmelting", "qfirst_shipment", "qtrade", "qa_voice", "qdeep_space_telescope"] {
@@ -462,7 +462,7 @@ fn side_quest_rewards_are_permanent_modifiers() {
     assert!(crate::modules::ideology::gap_decay_factor(&r, &g) > plain, "decays slower");
 }
 
-/// Playtest batch 1 (093): 1.4 is trade credits with no speculator data in the
+/// Playtest batch 1 (093): 1.5 is trade credits with no speculator data in the
 /// view before speculators come; the Blueprints cost 10 and 20; building cards
 /// carry prose only for flavor (289: effect lines show the mechanics); the first Research
 /// Lab opens its research items silently; Regolith Processing digs 50% more.
@@ -477,7 +477,7 @@ fn playtest_batch_1_reads_as_ruled() {
     // 289: effect lines carry the mechanics; prose stays only where it says more (the Mass
     // Driver's "no pads"; 291 cut the Garden's flavor line, Matt's ask).
     assert_eq!(lines, ["mass_driver"]);
-    // Through 1.3: 1.4 asks for trade credits, and no market has speculator data.
+    // Through 1.4: 1.5 asks for trade credits, and no market has speculator data.
     complete_chain_before(&mut g, "qtrade");
     let v = r.view(&g);
     let q = v.quest.as_ref().unwrap();
@@ -489,7 +489,7 @@ fn playtest_batch_1_reads_as_ruled() {
     );
     assert!(v.markets.iter().all(|m| m.speculators.is_none()));
     assert!(!g.run.enabled_panels.contains("adversaries"));
-    // 1.4 counts this run's launch pay only (trade_counts_the_whole_run).
+    // 1.5 counts this run's launch pay only (trade_counts_the_whole_run).
     r.advance(&mut g, 1);
     g.run.stats.trade_credits = f("1500");
     r.advance(&mut g, 1);

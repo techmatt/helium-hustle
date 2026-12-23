@@ -420,8 +420,7 @@ fn each_knowledge_exchange_raises_earths_research_and_a_capstone_keeps_its_bonus
 /// Matt's ruling (246, replacing 237's half): without player intervention (funnel 0, no Proving
 /// Grounds, nothing checked: passive alone) about a third of each track is reached by the arrival, in
 /// timeline 1 (from 2120) and in a later timeline (from 2100). Passive alone reaches
-/// `passive_per_day × days` by the arrival, the gap's days included, × the track's gain key (268:
-/// Society's early Placeholder, +1%, puts it up to 1% over; Industry and Space have none since 269).
+/// `passive_per_day × days` by the arrival, the gap's days included.
 /// The bars (a third, the second ship row past passive and past half) are unchanged.
 #[test]
 fn passive_alone_reaches_about_a_third_of_each_track_by_the_arrival() {
@@ -448,9 +447,8 @@ fn passive_alone_reaches_about_a_third_of_each_track_by_the_arrival() {
         }
         let days = g.saga.timeline.as_ref().unwrap().day - start;
         for track in ["industry", "space", "society"] {
-            // The closed form, and at most 1% more where a Placeholder's +1% gain is held (268).
             let own = r.p.earth_tech.passive_per_day.mul_int(days as i64);
-            assert!(pts(&g, track) >= own && pts(&g, track) <= own * f("1.01"), "{track}: the closed form");
+            assert_eq!(pts(&g, track), own, "{track}: the closed form");
             let rows: Vec<_> = crate::content::content().earth_tech.iter().filter(|u| u.track == track).collect();
             let reached = rows.iter().filter(|u| earth_tech::held(&g, &u.id) || earth_tech::waiting(&g, u)).count();
             let end = rows.iter().map(|u| earth_tech::threshold(&r, u.row)).max().unwrap();
@@ -516,7 +514,7 @@ fn fringe_opens_with_dr_quinns_scene_and_grows_from_focus_and_what_is_sent() {
     assert!(fr.locked.is_none() && !fr.passive && fr.from_passive == Fx::ZERO);
     assert_eq!((fr.from_focus, v.focus), (redirected.mul_int(3), redirected.mul_int(3)));
     assert_eq!(v.checked, ["fringe"]);
-    assert_eq!(v.passive_tracks, 3, "three tracks grow on their own");
+    assert_eq!(earth_tech::passive_tracks(&r, &g).len(), 3, "three tracks grow on their own");
     let i0 = pts(&g, "industry");
     r.advance(&mut g, 1);
     assert_eq!(pts(&g, "fringe") - f0, redirected.mul_int(3), "a day's redirected share");
@@ -1077,7 +1075,7 @@ fn each_tracks_next_row_shows_its_name() {
             assert_eq!(u.known, shown, "{}: a later row stays ?? unless flagged shown", u.id);
         }
     }
-    // 271: Artificial Cognition (Society row 2, the Earth Tech tutorial) is the one flagged.
+    // 271: Artificial Cognition (Society row 1, the Earth Tech tutorial) is the one flagged.
     let shown: Vec<_> =
         crate::content::content().earth_tech.iter().filter(|u| u.shown).map(|u| u.id.as_str()).collect();
     assert_eq!(shown, ["artificial_cognition_tech"]);

@@ -344,22 +344,9 @@ fn arrival(o: &Opts, rules: &Rules) -> Result<String, Fail> {
     }
     let threads = o.threads.min(jobs.len().max(1));
     let started = std::time::Instant::now();
-    let chunks: Vec<Vec<(usize, u64, Vec<String>)>> =
-        (0..threads).map(|t| jobs.iter().skip(t).step_by(threads).cloned().collect()).collect();
-    let game = &game;
-    let results: Vec<(usize, ArrivalRun)> = std::thread::scope(|sc| {
-        let hs: Vec<_> = chunks
-            .into_iter()
-            .map(|chunk| {
-                sc.spawn(move || {
-                    chunk
-                        .into_iter()
-                        .map(|(f, seed, ships)| (f, arrival_run(rules, game, &ships, rank, seed)))
-                        .collect::<Vec<_>>()
-                })
-            })
-            .collect();
-        hs.into_iter().flat_map(|h| h.join().expect("an arrival thread")).collect()
+    let results: Vec<(usize, ArrivalRun)> = crate::pool::par_map(jobs.len(), threads, |i| {
+        let (f, seed, ships) = &jobs[i];
+        (*f, arrival_run(rules, &game, ships, rank, *seed))
     });
     let wall = started.elapsed().as_secs_f64();
     let mut rows = Vec::new();

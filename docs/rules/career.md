@@ -77,7 +77,8 @@ retirement brings the AI back online at once, nothing decays and the calendar ho
 
 **A new run** (a new game is run 1 of a fresh career), in this order:
 
-1. A fresh run: every content resource at 0, the config's `starting_buildings`
+1. The Cortex's queued plan applies (`cortex::apply_plan`), so its talents count in what
+   follows; then a fresh run: every content resource at 0, the config's `starting_buildings`
    (economy) owned and active, the tradeable goods in content order as loading priority.
 2. The config's `starting_resources` (economy: 20 energy, 30 land; land × `land_gain_mult`,
    [economy.md](economy.md)), completed projects' `starting_resources` (271), then the
@@ -93,19 +94,21 @@ retirement brings the AI back online at once, nothing decays and the calendar ho
 7. Each seen event's unlocks are reapplied (panels, buildings, projects, side quest 2.a's 50
    science; [events.md](events.md)).
 8. Live `starting_research` project rewards' items counted as bought
-   (`projects::grant_starting_research`, [research.md](research.md)).
+   (`projects::grant_starting_research`), then the timeline's research while a
+   `keep_research` reward holds ([research.md](research.md)).
 9. Derived resources and pads refreshed (processors from Data Centers, a pad per Launch Pad).
 10. Empty programs, one processor on Program A (`start_processors`) and the rest free
     (436, [programs.md](programs.md)), in every new run: a retirement by hand, forced or by
-    a program's `retire`, a fall, a won timeline, Act 2's first run.
+    a program's `retire`, a fall, a won timeline, Act 2's first run. The program variables
+    start from their initial values (328).
 11. Fresh markets: new noise, empty speculator pools, the first burst's countdown rolled
     ([demand.md](demand.md)).
 12. Boredom phase 1.
 13. The later acts' run start (`timeline::run_start`, [timeline.md](timeline.md)): a super
     timeline's carried resources (draft), then, while Bootstrap holds, the startup program
     loaded into Program A ([programs-verbs.md](programs-verbs.md#startup-program)).
-14. The Cortex: its queued plan applies (`cortex::apply_plan`), then every active
-    start-of-run talent pays (`cortex::run_start`, [cortex.md](cortex.md)).
+14. The Cortex: every active start-of-run talent pays (`cortex::run_start`), then waiting
+    additions start (`cortex::promote`, [cortex.md](cortex.md)).
 
 A timeline's end (at the arrival: the fall, or the win after wave 3; the temporal reset) hard-resets the career itself
 to run 1, keeping less than a retirement does: [timeline.md](timeline.md).

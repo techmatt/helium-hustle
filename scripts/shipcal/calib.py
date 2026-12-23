@@ -24,7 +24,9 @@ the others in proportion), at a grid of budgets; B1, B2, B50 as above, and dB50,
 leave-one-out variant's B50 against its mix's. The default grid steps about 23% a budget:
 confirm a difference under that on a finer grid (docs/experiments-costs-battle.md, *Ship cost reads*).
 
---fit (singles): the fair cost of each type is ANCHOR x the Picket's geometric mean of n1,
+--fit (singles): 233's method, held until 319 and on the cost scale before 337's x3, so its
+costs come out near a third of the shipped ones. cycle.py is the current fit (a type costed by
+its worth). The fair cost of each type is ANCHOR x the Picket's geometric mean of n1,
 n2, n50 over the type's (233's rule; the fair Picket's anchor is a ruling default,
 docs/rulings/battle.md: 1500, 3600 since 239's rescale); the shipped cost is the fair one
 rounded to 50, the start's pair (Picket, Cutter) times STARTER_PENALTY (236, Matt:
@@ -41,7 +43,7 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 EXE = os.path.abspath(os.environ.get("HH_SIM") or os.path.join(ROOT, "target", "release", "hh-sim.exe"))
 OUT = os.path.join(ROOT, "out", "shipcal")
-# The fair Picket's anchor (docs/rulings/battle.md). 239: every unit x3, the anchor 1500 x
+# The fair Picket's anchor (docs/rulings/battle.md), on the scale before 337's x3. 239: every unit x3, the anchor 1500 x
 # 2.4, not x 3: the rescale isn't exact (fewer, stronger swarm units hit the start's pair
 # hardest, and the Picket is the anchor); 2.4 put the drawn mix's points to win back at 238's.
 ANCHOR = 3600

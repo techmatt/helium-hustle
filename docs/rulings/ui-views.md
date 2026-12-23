@@ -55,8 +55,8 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
     No node card is labeled a placeholder (Matt, Dec 15; 374: Acts 1-2 show no placeholder
     label). Spec and defaults: [ui/earth-tech.md](../ui/earth-tech.md).
     224 built passive, the funnel and the Proving Grounds ([rulings/act2.md](act2.md));
-    Focus, Active's Experiment Lab runs and the Rationalist multiplier are ruled again (Dec
-    4) and not built yet; the view's shape stands.
+    237 built Focus and the Rationalist multiplier ([earth-tech.md](earth-tech.md)); Active's
+    Experiment Lab runs are ruled again (Dec 4) and not built yet; the view's shape stands.
 - **Space battle (Matt, 2026-12-02; 208).** Began as a mock takeover to see whether a cheap
   model carries a picture worth watching; spec [ui/battle.md](../ui/battle.md). Waves, the
   mothership in the last (about wave 5; wave 3 since 232, [act2.md](act2.md)) (destroying it wins); one loss condition, humanity's forces at
@@ -100,7 +100,7 @@ exists. Split from [ui.md](ui.md) when that part filled (179).
   small panel over the view. The cards,
   top down: shipyard output (realized ship points a year; full
   output and its sources); shipyards (each ship under construction with type, progress and
-  ETA; the fleet as ship icons by type); the strength matchup ("Our ships ×A · Swarm ×B",
+  ETA; the fleet as ship icons by type); the strength matchup ("Our fleet N · Wave K ≈ M" since 344,
   intel's rank, its bar to the next and "+N a day from K scouts"; each source); the scouts
   here, each with its time until it teleports away. **Key beats:** a scout's arrival, a wave
   closing, a ship launched and a battle starting show a banner across the top of every view;

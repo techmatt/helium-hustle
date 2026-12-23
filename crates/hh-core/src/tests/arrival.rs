@@ -264,7 +264,7 @@ fn fleet_strength_sums_each_units_estimate_and_wave_1_grows_with_intel() {
     assert!(scouts::wave_strength(&r, &g, 1) > w1, "intel's extra units and strength raise it");
     // Earth's Armada (2.4) holds at its share of wave 1's.
     let armada = crate::content::content().event("qearths_armada").unwrap();
-    let Condition::FleetShare { share } = armada.condition else { panic!("2.3 reads the estimate") };
+    let Condition::FleetShare { share } = armada.condition else { panic!("2.4 reads the estimate") };
     let met = scouts::fleet_strength(&r, &g) >= scouts::wave_strength(&r, &g, 1) * share;
     assert_eq!(events::holds(&r, &g, &armada.id, &armada.condition), met);
     cheat(&r, &mut g, Cheat::Warships { count: STRONG });
@@ -278,7 +278,7 @@ fn first_encounter_opens_after_a_fall_and_completes_when_wave_1_is_beaten() {
     let r = rules();
     let mut g = revealed(&r, 3);
     complete_chain_before(&mut g, "qfirst_encounter");
-    assert!(events::active_quest(&g).is_none(), "timeline 1: nothing open between 2.3 and the fall");
+    assert!(events::active_quest(&g).is_none(), "timeline 1: nothing open between 2.4 and the fall");
     cheat(&r, &mut g, Cheat::Warships { count: 4 });
     cheat(&r, &mut g, Cheat::ToArrival);
     r.advance(&mut g, 1);
@@ -461,7 +461,7 @@ fn the_battle_summary_gives_both_sides_the_factors_and_a_losss_cause() {
     let product = lost.gaps.iter().fold(Fx::ONE, |p, x| p * x.ratio);
     let off = (product - lost.ratio).to_f64().abs();
     assert!(off < 0.01, "the factors multiply to the ratio: {product} vs {}", lost.ratio);
-    assert_eq!(lost.cause.as_deref(), Some("numbers"), "four ships against wave 1: too few");
+    assert_eq!(lost.cause.as_deref(), Some("numbers"), "one ship against wave 1: too few");
     // A loss with Earth ahead on the estimate names the estimate's blind spot, not a factor
     // (the same record with a far stronger combat strength, still lost).
     let mut ahead = g.saga.history[0].battles[0].clone();

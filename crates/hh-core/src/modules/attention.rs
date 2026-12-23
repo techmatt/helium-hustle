@@ -63,7 +63,7 @@ pub static DEF: ModuleDef = ModuleDef {
             param("atlas_frack_days", K::Fx, Some(("1", "100000")), "placeholder: days a Lunar fracking lasts (at slow 1)"),
             param("atlas_frack_weights", K::IntMap, Some(("0", "1000")), "placeholder: the buildings Lunar fracking may target, each with its weight in the draw"),
             param("atlas_backlog_days", K::Int, Some(("1", "1000")), "placeholder: days an appeasement account runs unpaid before it settles (Insight comes in lumps)"),
-            param("atlas_ask_per_attention", K::Fx, Some(("0", "1000")), "placeholder: Insight ATLAS asks each day per unit of his Attention"),
+            param("atlas_ask_per_attention", K::Fx, Some(("0", "1000")), "placeholder: Insight ATLAS asks each day per unit of his strength (his Attention before the calm bought)"),
             param("atlas_calm_per_ask", K::Fx, Some(("0", "100")), "placeholder: calm (the share of ATLAS's strength held off) bought per share of his asks paid"),
             param("atlas_calm_max", K::Fx, Some(("0", "1")), "placeholder: the most calm Insight buys"),
             param("atlas_rate_max_mult", K::Fx, Some(("1", "1000")), "placeholder: the most Insight rate the player may set, as a multiple of today's ask"),
@@ -212,15 +212,14 @@ pub fn keep_day(r: &Rules, yearly: Fx, slow: Fx) -> Fx {
 
 /// The Attention the `n`-th speculator needs (`n >= 1`): `first × n^mark_power` (310; a
 /// power, not 155's geometric step, so the count keeps growing with credits).
-pub fn mark(r: &Rules, who: &str, n: u32) -> Fx {
-    let _ = who;
+pub fn mark(r: &Rules, n: u32) -> Fx {
     let k = &r.p.attention.speculators;
     let up = crate::math::pow_frac(Fx::from_int(i64::from(n.max(1))), k.mark_power).unwrap_or(Fx::MAX);
     k.first.checked_mul(up).unwrap_or(Fx::MAX)
 }
 
 /// The adversary is present: a speculator is here, or ATLAS has been met in the career.
-pub fn present(_r: &Rules, g: &GameState, who: &str) -> bool {
+pub fn present(g: &GameState, who: &str) -> bool {
     if who == ATLAS {
         atlas::met(g)
     } else {
@@ -245,7 +244,7 @@ pub fn arrival_odds(r: &Rules, g: &GameState, who: &str) -> Fx {
         return Fx::ZERO;
     }
     let a = get(g, who);
-    let m = mark(r, who, a.count.saturating_add(1));
+    let m = mark(r, a.count.saturating_add(1));
     odds(r.p.attention.speculators.arrive, a.attention - m, m)
 }
 
@@ -256,7 +255,7 @@ pub fn drift_odds(r: &Rules, g: &GameState, who: &str) -> Fx {
     if a.count == 0 || !ENTITIES.contains(&who) {
         return Fx::ZERO;
     }
-    let m = mark(r, who, a.count);
+    let m = mark(r, a.count);
     odds(r.p.attention.speculators.drift, m - a.attention, m)
 }
 
@@ -395,7 +394,7 @@ pub fn gap_days(r: &Rules, g: &mut GameState, days: u64) {
         if ENTITIES.contains(&who) {
             let p = a.attention;
             let mut n = get(g, who).count;
-            while n > 0 && p < mark(r, who, n) {
+            while n > 0 && p < mark(r, n) {
                 n -= 1;
             }
             entry(g, who).count = n;

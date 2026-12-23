@@ -168,18 +168,6 @@ impl Plan {
         // Run 1 alone, as `hold` (148): later runs retire by the player's own rule.
         ph.stale_days.filter(|_| v.run == 1)
     }
-
-    /// The plan without phases a later phase of the same landmark shadows (never current:
-    /// the last met wins), so two plans that play alike compare equal.
-    pub fn normalized(mut self) -> Plan {
-        let froms: Vec<String> = self.phases.iter().map(|p| p.from.clone()).collect();
-        let mut i = 0;
-        self.phases.retain(|p| {
-            i += 1;
-            !froms[i..].contains(&p.from)
-        });
-        self
-    }
 }
 
 #[cfg(test)]
@@ -190,8 +178,9 @@ mod tests {
     #[test]
     fn the_arc_plan_parses() {
         let p = econ_arc().unwrap();
-        assert_eq!(p, p.clone().normalized(), "a shadowed phase in {:?}", p.note);
-        for ph in &p.phases {
+        for (i, ph) in p.phases.iter().enumerate() {
+            // The last met wins, so an earlier phase of the same landmark would never be current.
+            assert!(!p.phases[i + 1..].iter().any(|x| x.from == ph.from), "{:?} is shadowed", ph.from);
             let ok = ph.from == "start"
                 || ["quest:", "research:", "project:", "building:", "run:"].iter().any(|k| ph.from.starts_with(k));
             assert!(ok, "landmark {:?}", ph.from);

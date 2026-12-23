@@ -9,7 +9,7 @@
 
 import { useState } from 'preact/hooks';
 import type { AxisFunding, AxisView, FundFactor, IdeologyEffect, MilestoneView } from '../engine';
-import { capitalize, fadeYears, num, signed } from '../format';
+import { andList, capitalize, fadeYears, num, signed } from '../format';
 import { storageGet, storageSet } from '../save';
 import { IDEOLOGY_BREAKDOWN_KEY as BREAKDOWN_KEY } from '../storageKeys';
 import type { Store } from '../store';
@@ -98,11 +98,6 @@ function Line({ text, formula, details, kind }: { text: string; formula: string;
   );
 }
 
-/** "A", "A and B", "A, B and C". */
-function listText(names: string[]): string {
-  return names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-}
-
 /** A faction's column (423): ×m and score (426: no rank, the card's large numeral is its
  * one place; the line keeps its `-rank-` test id); this run's net change; with Show score
  * breakdown on (437, `details`) that change by source, each with what one Fund does now,
@@ -165,7 +160,7 @@ function Column({ a, f, effects, details, daysPerYear }: { a: AxisView; f: AxisF
         <ul class={`plain ideo-effects${a.rank < 0 ? ' axis-effect-down' : ''}`} data-testid={`axis-effect-${a.axis}`}>
           {prices.length > 0 && (
             <Line
-              text={`${listText(prices.map((e) => plural(e.subject ?? '')))} are ${priceText(Number(prices[0].value))}.`}
+              text={`${andList(prices.map((e) => plural(e.subject ?? '')))} are ${priceText(Number(prices[0].value))}.`}
               formula={formula(prices[0])}
               details={details}
               kind="price"

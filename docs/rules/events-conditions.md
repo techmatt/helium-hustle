@@ -17,7 +17,7 @@ same conditions through `events::holds`.
 | `all_now` | (299) every condition in `all` holds now, nothing latched (no `all_of` inside): a project unlock needing two things, the Ships group's rows ([projects-ships.md](projects-ships.md)) |
 | `ideology_rank_any` | some axis's current rank this run is at least `rank` |
 | `ideology_rank` | never in Act 1 (288); else this timeline's best rank on `axis` reached `rank` and the run's rank is at least `rank / rank_fund_divisor` (2) rounded down (246; [projects.md](projects.md)) |
-| `project_completed_any` | any project of `scope` (`run`, `timeline`, `forever`) is completed (unused) |
+| `project_completed_any` | any project of `scope` (`timeline`, `forever`) is completed (unused) |
 | `project_enabled` | an event's `enable_project` enabled the project this run |
 | `quest_active` | the quest is active now or completed in any run |
 | `flag_set` | the flag holds: a career flag, a live project `flag` reward's ([projects-rewards.md](projects-rewards.md)) or a held Earth Tech `flag` ([earth_tech.md](earth_tech.md)) |

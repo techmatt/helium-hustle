@@ -56,7 +56,8 @@ thing a read (131: three reads untangled three changes made together). A paired 
 **An axis's fleet** (283): `hh-sim timelines --timelines 2 --player medium --ideology AXIS`
 prints each timeline's "fleet N ships at the arrival, strength X" and Earth Tech rows, ~23 s a
 career (release, one thread); 283's `fleet_read.py` pairs Nationalist and Humanist per seed (8
-seeds a side ~2.5 min on 3 workers). No sim player funds the rank-5 ideology projects.
+seeds a side ~2.5 min on 3 workers). The generalist funds
+its axis's rank-5 project when it pays (291: [generalist-ships.md](generalist-ships.md)).
 
 **The hands-free benchmark** (294, 296, [handsfree.md](handsfree.md), its `--trace` in [handsfree-improving.md](handsfree-improving.md); 305): a program career
 ~2.2 s a timeline on one thread, ~9,000 ticks a second (the generalist's `--reference` ~4.5 s,
@@ -83,7 +84,7 @@ paired by `python scripts/tiers.py BASE.jsonl ARM.jsonl ...`: 24 seeds farmed ~4
 
 **An adversary's cost to the player's fleet** (307): `hh-sim timelines --json` gives each
 timeline's `fleet` (`player_made`: the fleet less Earth's own yards, [simulator-measuring.md](simulator-measuring.md)),
-`runs_land` and `atlas`; an arm off is a config copy (`--config F`; `timelines` takes no `--set`). A
+`runs_land` and `atlas`; an arm off is `--set module.key=value`, or a config copy (`--config F`). A
 generalist career of 8 timelines takes ~1 min on one thread (48 `--player strong` careers
 through `farm-seeds`, one browser worker beside the main box: 7-9 min, 371; the main box
 alone, 6 slots: 9-10 min, 378; 385: 6.5 min with the laptop, 11 alone on a loaded box. A
@@ -141,7 +142,7 @@ needs no rebuild); `content/` and `configs/battle.json` are compiled in (rebuild
 cut short); `python scripts/tab.py runs F.jsonl` tables a farm's run by run (days, credits,
 launches, forced retirements, the share of a timeline in runs; processors are not in the
 record) and `tab.py left` its ship funding (credits left in unfinished ships, 378);
-`tab.py careers` is the arms table (below), `tab.py ck DIR` the same over `timelines --from`
+`tab.py careers` is the arms table ([experiments.md](experiments.md), *From a frozen state*), `tab.py ck DIR` the same over `timelines --from`
 checkpoint files. No kept read holds a run's science income.
 370: two timelines `--from` a late checkpoint ~15 s (release, one thread), 1,369 such jobs
 ~85 min at 6 threads on a busy box; a 48-career × 8-timeline `timelines` farm on the main box

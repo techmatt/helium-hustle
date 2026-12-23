@@ -460,6 +460,7 @@ pub fn set_driver_good(r: &Rules, g: &mut GameState, good: Option<&str>) -> Resu
         let cargo = std::mem::take(&mut g.run.driver.cargo);
         if cargo > Fx::ZERO {
             g.add(&old, cargo);
+            g.track(MASS_DRIVER, &old, cargo, Fx::ZERO);
         }
     }
     g.run.driver.good = good.map(str::to_string);
@@ -475,6 +476,7 @@ pub fn driver_sold(g: &mut GameState) {
     let cargo = std::mem::take(&mut g.run.driver.cargo);
     if let (Some(good), true) = (g.run.driver.good.clone(), cargo > Fx::ZERO) {
         g.add(&good, cargo);
+        g.track(MASS_DRIVER, &good, cargo, Fx::ZERO);
     }
 }
 

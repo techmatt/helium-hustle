@@ -141,7 +141,7 @@ impl Seen {
             done: c.projects.iter().map(|p| (p.id.clone(), projects::completions(g, p))).collect(),
             present: attention::ADVERSARIES
                 .iter()
-                .filter(|a| attention::present(r, g, a))
+                .filter(|a| attention::present(g, a))
                 .map(|a| a.to_string())
                 .collect(),
             fired: g.run.events.keys().filter(|id| c.event(id).is_none_or(|e| e.is_one_off())).cloned().collect(),

@@ -1,7 +1,7 @@
 //! Matt's Earth Tech grid (Dec 5; 271): the rows' buildings, projects, research and effects
 //! do what their rows say (docs/rules/earth_tech_rows.md).
 
-use super::support::{buy, own};
+use super::support::{buy, own, retire};
 use super::{f, rules, set, with_tech};
 use crate::action::Action;
 use crate::content::content;
@@ -120,8 +120,7 @@ fn the_mass_driver_loads_by_segment_and_launches_on_an_energy_pulse() {
     assert_eq!(pulse, f("200"));
     let mut short = g.clone();
     set(&mut short, "energy", "0");
-    // No production either: switch the Solar Panel's output off by selling nothing; the day's
-    // energy can't reach the pulse from 0 with one panel.
+    // From 0, the day's own energy can't reach the pulse.
     r.advance(&mut short, 1);
     assert_eq!(short.run.driver.cargo, r.p.shipments.driver_capacity, "no pulse, no launch");
     // Energy past the cap doesn't count: with no Batteries the cap is under the pulse.
@@ -159,12 +158,19 @@ fn selling_the_last_mass_driver_segment_returns_its_cargo() {
     g.run.driver.cargo = f("40");
     let cap = crate::modules::economy::cap(&r, &g, "he3").unwrap();
     g.run.resources.insert("he3".into(), cap);
+    let before = g.clone();
     let sell = |g: &mut GameState| r.apply(g, &Action::Sell { building: "mass_driver".into() }).unwrap();
     sell(&mut g);
     assert_eq!((g.run.driver.cargo, g.amount("he3")), (f("40"), cap), "one segment left: still aboard");
     sell(&mut g);
     assert_eq!(g.run.driver.cargo, Fx::ZERO);
     assert_eq!(g.amount("he3"), cap + f("40"), "returned past the cap");
+    assert_eq!(g.run.today.flows["he3"]["mass_driver"].produced, f("40"), "in the day's breakdown (450)");
+    // A change of good returns it the same way.
+    let mut g = before;
+    r.apply(&mut g, &Action::SetMassDriverGood { good: Some("titanium".into()) }).unwrap();
+    assert_eq!(g.amount("he3"), cap + f("40"));
+    assert_eq!(g.run.today.flows["he3"]["mass_driver"].produced, f("40"));
 }
 
 /// Society row 1 (row 2 until 289's swap with the Meditation Garden) opens Artificial
@@ -318,8 +324,10 @@ fn the_grids_projects_open_with_their_rows_and_do_what_they_say() {
         assert_eq!(mk.promote, a.run.markets[good].promote + f("0.002"), "{good}");
     }
     // The Lunar Land Grant: a purchase's land and a run's starting land, +25% (whole land).
-    let grant = done("lunar_land_grant");
+    let mut grant = done("lunar_land_grant");
     assert_eq!(economy::land_per_purchase(&r, &grant), f("18"));
+    retire(&r, &mut grant);
+    assert_eq!(economy::land_owned(&grant), f("37"), "30, +25%, whole");
     // Fringe row 9's career project: every run starts with 100 more science; once built, the
     // row is a +10% science passive instead.
     let mut g = with_tech(&r, &["starting_science_tech"]);
@@ -329,10 +337,8 @@ fn the_grids_projects_open_with_their_rows_and_do_what_they_say() {
     assert_eq!(m(&r, &g, "science_output_mult"), sci0 * f("1.1"));
     g.run.enabled_panels.insert("retirement".into());
     set(&mut g, "science", "0");
-    let land = g.amount("land");
     r.apply(&mut g, &Action::Retire).unwrap();
     assert!(g.amount("science") >= f("100"), "100 starting science");
-    let _ = land;
 }
 
 /// The research Earth Tech opens shows only while its row (or part) is held.

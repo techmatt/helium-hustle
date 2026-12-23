@@ -433,37 +433,25 @@ export const needsStorage = (v: View, ids: string[]): string =>
   `Needs more ${ids.map((r) => name(v, r)).join(' and ')} storage`;
 
 /** Lines like "+5 Energy/day" (`sign` 1) or "−2 Energy/day" (`sign` −1), in the Resources
- * panel's order. `axis(res)`: the ideology axis scaling that line's figure, if any, whose
- * icon it shows. */
+ * panel's order. */
 export function FlowLines({
   v,
   amounts,
   sign,
   suffix = '/day',
-  axis,
 }: {
   v: View;
   amounts: Amounts;
   sign: 1 | -1;
   suffix?: string;
-  axis?: (res: string) => string | null;
 }) {
   return (
     <>
-      {panelEntries(v.resources, amounts).map(([res, amt]) => {
-        const by = axis?.(res) ?? null;
-        return (
-          <div class={`flow ${sign < 0 ? 'neg' : 'pos'}`} key={res}>
-            <ResChip v={v} id={res} /> {`${sign < 0 ? '−' : '+'}${num(amt)} ${name(v, res)}${suffix}`}
-            {by && (
-              <>
-                {' '}
-                <AxisMark v={v} axis={by} />
-              </>
-            )}
-          </div>
-        );
-      })}
+      {panelEntries(v.resources, amounts).map(([res, amt]) => (
+        <div class={`flow ${sign < 0 ? 'neg' : 'pos'}`} key={res}>
+          <ResChip v={v} id={res} /> {`${sign < 0 ? '−' : '+'}${num(amt)} ${name(v, res)}${suffix}`}
+        </div>
+      ))}
     </>
   );
 }

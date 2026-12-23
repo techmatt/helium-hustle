@@ -113,7 +113,8 @@ pub fn idle_run_days(r: &Rules) -> u64 {
     let last = b.phase_rates.len() - 1;
     let mut total = Fx::ZERO;
     // Phase `i` from `start` at `rate` for at most `len` days: the day the cap is reached, if
-    // (the fewest whole days whose growth covers what is left, checked against the product).
+    // it is within them (the fewest whole days whose growth covers what is left, checked
+    // against the product).
     let reach = |total: Fx, start: u64, rate: Fx, len: u64| -> Option<u64> {
         let add = rate.mul_int(len as i64);
         (rate > Fx::ZERO && total.saturating_add(add) >= cap).then(|| {

@@ -120,11 +120,11 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
     };
     let config = load_config(&config)?;
     let mut spec = live::spec(&player, "none").map_err(Fail::Usage)?;
-    if let Some(k) = knobs.filter(|k| !k.is_empty()) {
-        spec.push(if spec.contains(':') { ',' } else { ':' });
-        spec.push_str(&k);
+    if let Some(k) = &knobs {
+        agents::add_knobs(&mut spec, k);
     }
-    let barred = format!("{spec}{}bar={}", if spec.contains(':') { ',' } else { ':' }, index + 1);
+    let mut barred = spec.clone();
+    agents::add_knobs(&mut barred, &format!("bar={}", index + 1));
     let fail = |e: String| Fail::Check(e);
     let mut s = Session::new(&config, seed, None).map_err(fail)?;
     let mut agent = agents::build(&spec, seed).map_err(Fail::Usage)?;

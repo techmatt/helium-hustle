@@ -107,8 +107,7 @@ rules) and a setup. `save_talents` writes the plan as shown (408): the build in 
 uncommitted *Draft* applied (a draft edits the build itself), or while a list loads the whole
 list, entries not yet taken too (`cortex::saved_setup`); saving commits no draft. New or over one; a new save under a name already held
 replaces the first setup of that name in place (389, as a saved program's). Loading a program never touches talents;
-a `load talents` line loads one by name ([programs-verbs.md](programs-verbs.md)). A setup an
-old save or library kept in a program slot moves here, named after it (`cortex::adopt_legacy`).
+a `load talents` line loads one by name ([programs-verbs.md](programs-verbs.md)).
 `load_talents` (a free respec into it) is refused only with the Cortex shut or no such
 setup; a setup bigger than the points held loads. It empties the build
 (the active setup's talents become pending removals, *Switching*) and sets the **loaded list**
@@ -170,5 +169,5 @@ Insight record, [timeline-records.md](timeline-records.md)).
 (`cortex.rs`): `insight`, the `introspect` flag, `insight_yield_mult`, the Humanist axis and the
 talent keys; in `programs::flows`, which commands the command keys name; in
 `earth_tech::gain_mult`, the four track keys.
-The web view draws each node from `web/src/ui/cortexLayout.ts` by id (a unit check holds the
-ids to content's).
+The web view draws each node from `web/src/ui/cortexLayout.ts` by id (a check in
+`npm test`, not the Rust lanes, holds its ids and lines to content's: run it after a tree edit).

@@ -675,6 +675,7 @@ fn economy_trace(
             let trade = p.state().run.stats.trade_credits;
             let tl = p.state().saga.timeline.as_ref().map(|t| format!(" (timeline {})", t.number));
             let now_tl = tl_of(p.state());
+            let tally = p.state().career.atlas.tally.clone();
             let v = p.watch_view();
             if v.run != self.run || now_tl != self.tl {
                 self.run = v.run;
@@ -749,8 +750,8 @@ fn economy_trace(
                         s.days,
                         s.paid.to_f64(),
                         s.ask.to_f64(),
-                        a.tally.paid.to_f64(),
-                        a.tally.ask.to_f64(),
+                        tally.paid.to_f64(),
+                        tally.ask.to_f64(),
                         a.countdown.map_or("-".to_string(), |d| d.to_string()),
                         a.land_rush.floor_int(),
                         a.grid_drain.to_f64(),

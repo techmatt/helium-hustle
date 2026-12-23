@@ -1,6 +1,6 @@
 //! (438) `else if`: a chain's next branch, flat (docs/rules/programs-blocks.md, *Blocks*).
 
-use super::support::put;
+use super::support::{put, when};
 use super::{f, logic_open, outcomes, rules, set};
 use crate::modules::programs;
 use crate::program_text::{parse, to_text};
@@ -9,10 +9,6 @@ use crate::Action;
 
 fn credits(cmp: Cmp, v: &str) -> Condition {
     Condition { first: Clause::new(Reading::Amount { resource: "credits".into() }, cmp, f(v)), rest: None }
-}
-
-fn when(c: Condition) -> Entry {
-    Entry::new(Op::If { when: c })
 }
 
 fn else_if(c: Condition) -> Entry {

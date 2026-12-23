@@ -174,7 +174,6 @@ fn set_text(var: &str, value: &SetValue) -> String {
     }
 }
 
-/// One line's text, without its indent.
 /// A condition as text: `credits < 3000`, one `and` / `or` at most.
 fn condition_text(when: &Condition) -> String {
     match &when.rest {
@@ -222,6 +221,7 @@ fn rank_text(up_to_rank: Option<i32>) -> String {
     up_to_rank.map(|k| format!(" up to rank {k}")).unwrap_or_default()
 }
 
+/// One line's text, without its indent.
 pub fn op_text(op: &Op) -> String {
     match op {
         Op::Command { command, target, count: 1, up_to_rank } => {
@@ -611,14 +611,14 @@ fn clause_rest(words: &[&str], at: usize, cmp: Cmp, what: &str) -> Result<Clause
     Ok(Clause::new(reading_of(&what, pct)?, cmp, value))
 }
 
-/// A reading from its words (lowercase, one space apart) and whether a `%` followed the
-/// number (or, on a `SET` line, the reading).
 /// (328) `words` (lowercase) read as a reading on a condition's left: a variable may not
 /// take such a name (`variables::not_a_game_word`).
 pub(crate) fn reads_as_reading(words: &str) -> bool {
     reading_of(words, false).is_ok()
 }
 
+/// A reading from its words (lowercase, one space apart) and whether a `%` followed the
+/// number (or, on a `SET` line, the reading).
 fn reading_of(what: &str, pct: bool) -> Result<Reading, String> {
     if what == "alert level" {
         return Ok(Reading::AlertLevel);
@@ -677,9 +677,6 @@ fn words_of(s: &str) -> Vec<String> {
     t.split_whitespace().map(str::to_string).collect()
 }
 
-/// `load <saved program> into program N`, the name taken exactly as written
-/// (a saved program's name is free text: any case, spacing, `#` or sign);
-/// `None` for a line of another form.
 /// (359) A saved program's name as a line writes it: quoted (`"Program A, run 1"`, straight
 /// or curly quotes), or bare as before 359 (its words as they stand).
 fn unquote(name: &str) -> &str {
@@ -788,6 +785,9 @@ fn load_inline(line: &str) -> Result<Option<Op>, String> {
     Ok(Some(Op::Act { verb: Verb::LoadInline, target: Some(inline_text(&lines)), tab: Some(t), amount: None }))
 }
 
+/// `load <saved program> into program N`, the name taken exactly as written
+/// (a saved program's name is free text: any case, spacing, `#` or sign);
+/// `None` for a line of another form.
 fn load_program(line: &str) -> Result<Option<Op>, String> {
     let body = line.trim();
     let Some((first, rest)) = body.split_once(char::is_whitespace) else {

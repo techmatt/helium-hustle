@@ -70,7 +70,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from simbuild import ROOT, build_sim, target_dir
+
 CORE = ROOT / "crates" / "hh-core"
 SRC = CORE / "src"
 
@@ -251,27 +252,15 @@ def check_floats():
         warn("platform-floats", "crates/hh-core/Cargo.toml no longer denies clippy::disallowed_methods")
 
 
-def target_dir():
-    """Cargo's target dir: CARGO_TARGET_DIR (a relative one taken from the root), else target/."""
-    t = os.environ.get("CARGO_TARGET_DIR")
-    if not t:
-        return ROOT / "target"
-    return Path(t) if os.path.isabs(t) else ROOT / t
-
-
 _SIM = []
 
 
 def sim_exe(kind):
-    """hh-sim from the test lanes' build (320; `--profile test`, into target/debug): the
-    parity, balance and human checks share it with the tests and `set_golden.py`, so no
-    release build. Plays as release does, about as fast. None, warned under `kind`, if the
-    build fails."""
+    """hh-sim from the test lanes' build (simbuild.py), built once a run. None, warned under
+    `kind`, if the build fails."""
     if not _SIM:
-        b = run(["cargo", "build", "-q", "--workspace", "--profile", "test", "--bin", "hh-sim"], timeout=1200)
-        ok = b.returncode == 0
-        _SIM.append(target_dir() / "debug" / ("hh-sim.exe" if os.name == "nt" else "hh-sim") if ok else None)
-        _SIM.append((b.stderr or b.stdout).strip().splitlines()[-1:])
+        exe, why = build_sim(timeout=1200)
+        _SIM.extend([exe, why.splitlines()[-1:]])
     if _SIM[0] is None:
         warn(kind, f"hh-sim build failed: {_SIM[1]}")
     return _SIM[0]

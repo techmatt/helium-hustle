@@ -6,10 +6,11 @@
 // Sections (each under a `// ----` marker): the store and `useStore`; click through (the
 // autoplayer's modals); "new" markers; the
 // story modal (what it tells is `story.ts`'s, pure); unread events (the right column's
-// Events); the game (`refresh`, the one place a new view lands); `if` history and the text
-// editor's parse; ticking and saves; the play log (its recorder and `openLog` are
-// `record.ts`'s); actions, speed and retirement; named checkpoints; the game record and
-// replay check; tabs and `start` (load or new game). The autopilot and the live autoplayer
+// Events); the game (`refresh`, the one place a new view lands); the startup mark; restart
+// points; `if` history and the text editor's parse; ticking and saves; breaks (a `break`
+// line, a failed `load`); the play log (its recorder and `openLog` are `record.ts`'s);
+// actions, speed and retirement; named checkpoints; the game record and replay check; the
+// Menu's saves and files; tabs and `start` (load or new game). The autopilot and the live autoplayer
 // are `autoplay.ts`'s (handed the store's internals by `initAutoplay`; re-exported here).
 
 import { useEffect, useState } from 'preact/hooks';
@@ -743,8 +744,7 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
     v = keepStartupMark(v, reset, libraryRefused ? null : stored, libraryRefused, own < 0 ? null : own);
     const after = JSON.stringify(v.library);
     if (after !== stored) storageSet(LIBRARY_KEY, after);
-    // 360: the Talents library likewise (after the program library: a library from before
-    // 360 hands its setups over first).
+    // 360: the Talents library likewise.
     const storedTalents = storageGet(TALENTS_KEY);
     if (reset && storedTalents !== null && storedTalents !== JSON.stringify(v.talents)) {
       const notice = store.notice;
@@ -1342,7 +1342,7 @@ function save(): void {
   saveFailed = failed !== null;
   // 396: the Menu's rolling autosaves, one every while the game is played (never while the
   // autopilot plays a career to a quest: its game is not the player's yet).
-  if (sessionOpen && lastSave - lastAutosave > AUTOSAVE_MS && !pilotBusy()) {
+  if (sessionOpen && lastSave - lastAutosave > AUTOSAVE_MS && !pilotRunning()) {
     lastAutosave = lastSave;
     void autosave();
   }
@@ -1572,10 +1572,10 @@ function firstSeed(): string {
   return named !== null && /^\d{1,19}$/.test(named) && BigInt(named) < 2n ** 64n ? named : randomSeed();
 }
 
-/** Applies an engine action between ticks; returns whether it applied. */
 /** The actions that edit the Cortex build (376: made while paused, a draft). */
 const CORTEX_EDITS = new Set(['cortex_add', 'cortex_remove', 'cortex_learn', 'cortex_respec', 'load_talents']);
 
+/** Applies an engine action between ticks; returns whether it applied. */
 export function act(action: Action): boolean {
   if (stoodDown) {
     setNotice(ANOTHER_TAB);
@@ -1700,11 +1700,6 @@ function slowToOne(): void {
  * fall). The battle animations stand still then. */
 export function playerPaused(): boolean {
   return store.speed === 0 && !held();
-}
-
-/** Pauses, or resumes at the last speed played (the space key). */
-export function togglePause(): void {
-  setSpeed(store.speed === 0 ? resumeSpeed : 0);
 }
 
 /** (391) Called before every game-speed change the player makes (a speed button or key, a
@@ -1921,6 +1916,13 @@ export function checkpointStale(c: { rules_revision: number; config_hash: string
   return c.rules_revision !== engine.rulesRevision() || c.config_hash !== configHash;
 }
 
+/** Why a saved checkpoint is stale, in brackets after its name: its revision, or (same
+ * revision) its config (204: "stale: rules 63" on 63); empty when it isn't. */
+export function staleText(c: { rules_revision: number; config_hash: string }): string {
+  if (!checkpointStale(c)) return '';
+  return c.rules_revision !== engine.rulesRevision() ? ` (stale: rules ${c.rules_revision})` : ' (stale: another config)';
+}
+
 /** The latest saved-checkpoint pick (`loadSavedCheckpoint`). */
 let checkpointPick = 0;
 
@@ -2117,6 +2119,7 @@ const savesHost = {
     leavePage();
   },
   revision: (): number => engine.rulesRevision(),
+  configHash: (): string => configHash,
   notice: setNotice,
   emit,
   download: downloadText,

@@ -33,8 +33,8 @@ the first at a seeded angle and each nudged by up to a quarter of the spacing: `
 entry), `vectors` (2 or 3) or `spread` (8 or more). Wave 1 comes at one point (a Scout,
 10 Lancers and 30 Drones: the Scout since 236, so every wave fields three rows or more), wave 2
 spread over 12 (a Scout, 12 Lancers and 35 Drones), wave 3 down 3 vectors (a Surveyor, the
-mothership, 20 Lancers and 50 Drones). 319 cut waves 2 and 3 (from 20 and 60, 30 and 70) to
-about 1.17 and 2.21 times wave 1's estimated strength (threat included): winning a wave leaves a fleet about √(E² − W²) of
+mothership, 20 Lancers and 50 Drones). 319 cut waves 2 and 3 (from 20 and 60, 30 and 70;
+their strengths against wave 1's: [../scaffold-battle.md](../scaffold-battle.md), *The three waves*): winning a wave leaves a fleet about √(E² − W²) of
 its strength, so the fleet that beats waves 1 and 2 must still have the mothership's measure.
 
 **Scale (239).** Matt's budget ([../rulings/battle-fleets.md](../rulings/battle-fleets.md), *Scale*): about

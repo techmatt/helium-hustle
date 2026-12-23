@@ -75,8 +75,8 @@ export function Buildings({ s }: { s: Store }) {
   const v = s.view;
   const land = v.resources.find((r) => r.id === 'land');
   const shown = v.buildings.filter((b) => b.visible || b.owned > 0 || ALL_CARDS);
-  // Categories in content order of their first building, but Capacity right after Core (140).
-  // Capacity second, after Core (140; shared with Blocks' Build dropdown, 402).
+  // Categories in content order of their first building, but Capacity second, after Core
+  // (140; shared with Blocks' Build dropdown, 402).
   const categories = buildingSections(v);
   const tags = navShown(v, 'ideologies');
   // Sections packed into rows by fit (144): sized by what the run has shown, never fewer.
