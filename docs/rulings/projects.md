@@ -45,6 +45,13 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   500 titanium (from 1,000) and 2,500 energy; the Laser Uplink 5,000 energy for its
   1,000 titanium; the Broadcast Tower 10,000 energy for its 2,000 titanium; the Swarm Jammer
   5,000 energy for its 1,000 Helium-3; AEGIS 10,000 energy added.
+- **Projects use the resources they ignored (Matt, Dec 23; 462).** Science had become most
+  projects' default second cost, while ice and propellant were in none and Helium-3, regolith
+  and energy in few. Six swaps, every other cost as it was: Foundation Grant 1,000 energy, Lunar
+  Cartography 500 propellant and the Mining Charter 1,500 Helium-3, each for its science; the
+  Research Archive 1,000 ice for its circuits; the Picket 1,350 and the Cutter 2,700 propellant
+  for their titanium, equal in trade value at `base_values`. The Grant's energy is a starting
+  value: Matt judges it from play, and no item tunes it, or the others, from sim reads.
 - **The Deep Space Telescope, Act 1's capstone (Matt, 2026-11-30; 177).** Its costs are
   credits, titanium, circuits and science (structure, detectors, observing programs and
   analysis). **Act 1 is one run (Matt, 2026-12-07; 288, replacing the three-run arc of 180,
@@ -75,7 +82,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   ([rules/projects-rewards.md](../rules/projects-rewards.md), *Rewards*).
 - **Foundation Grant starts the base (Matt, Dec 18; 401).** A "get the base started" purchase
   worth the investment: its starting buildings are 3 Solar Panels, 2 Excavators, a Smelter
-  and a Launch Pad, its cost unchanged.
+  and a Launch Pad.
 - **Player-built ships (Matt, Dec 8; 299).** One repeatable project per warship class in a
   collapsible Ships group: a flat price (no growth), each completion one ship of that class in
   the timeline's fleet, offered while Earth can build the class this timeline. Built on the

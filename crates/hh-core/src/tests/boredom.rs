@@ -284,6 +284,27 @@ fn abstract_theorems_tame_the_escalation_tier_by_tier() {
     let mut growth = Fx::ONE;
     let excess = r.p.boredom.escalation_per_year - Fx::ONE;
     assert_eq!(boredom::escalation_per_year(&r, &g), f("1.25"));
+    // 462 (Matt): the prices, and the line's hover: a tier's own change from the tiers held.
+    let prices: Vec<Fx> = tiers.iter().map(|id| content().research_item(id).unwrap().cost).collect();
+    assert_eq!(prices, ["500", "1000", "2500", "6000", "30000"].map(f));
+    let line = |groups: &[crate::view::effects::EffectGroup]| {
+        let x = groups.iter().find(|x| x.target == "Yearly boredom escalation").expect("the escalation's line");
+        assert_eq!((x.items.len(), x.items[0].label.as_str()), (1, ""));
+        (x.items[0].value, x.items[0].hover.clone().unwrap())
+    };
+    let card =
+        |g: &crate::state::GameState, id: &str| line(&r.view(g).research.iter().find(|x| x.id == id).unwrap().effects);
+    let says = |now: &str, was: &str| {
+        (f("-0.2"), format!("Each year after day 2,000 adds {now}% to boredom growth instead of {was}%."))
+    };
+    assert_eq!(card(&g, tiers[0]), says("20", "25"), "none held");
+    let mut one = g.clone();
+    one.run.research.insert(tiers[0].into());
+    assert_eq!(card(&one, tiers[1]), says("16", "20"), "one held: from the current figure");
+    assert_eq!(card(&one, tiers[0]), says("20", "25"), "a held tier's own change");
+    one.run.research.insert(tiers[1].into());
+    let (total, hover) = line(&r.view(&one).active_modifiers);
+    assert_eq!((total, hover), (f("-0.36"), says("16", "25").1), "Stats: both tiers against none");
     for (i, id) in tiers.iter().enumerate() {
         g.run.research.insert((*id).into());
         k = k * per_tier;

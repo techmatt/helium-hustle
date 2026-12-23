@@ -41,7 +41,7 @@ Every positive rank, on any axis, also adds 0.25% to Focus's share. A negative r
 
 | Rank | Kind | Milestone |
 |---|---|---|
-| 5 | project | Universal Research Archive (10,000 Credits, 1,000 Science, 1,000 Circuit Boards; funding it needs rank 2): Every run starts with this timeline's research. Research done before in this career, any timeline, costs 25% less. |
+| 5 | project | Universal Research Archive (10,000 Credits, 1,000 Science, 1,000 Ice; funding it needs rank 2): Every run starts with this timeline's research. Research done before in this career, any timeline, costs 25% less. |
 | 10 | passive | Earth Tech: Every gain ×1.2, while the rank is at least 10 |
 | 15 |  | Requires Act 3 |
 | 20 |  | Requires Act 3 |

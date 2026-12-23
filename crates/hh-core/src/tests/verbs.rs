@@ -393,26 +393,26 @@ fn fund_sets_every_cost_rate_as_the_panel_does() {
     assert_eq!(run_one(&r, &mut g, fund(Some(Amount::N(0)))), O::Done);
     g.run.enabled_projects.insert("foundation_grant".into());
     set(&mut g, "credits", "0");
-    set(&mut g, "science", "0");
+    set(&mut g, "titanium", "0");
     let rates = |g: &GameState| g.run.project_rates.get("foundation_grant").cloned().unwrap_or_default();
     assert_eq!(run_one(&r, &mut g, fund(Some(Amount::N(3)))), O::Ran);
     assert_eq!(rates(&g).get("credits"), Some(&Fx::from_int(3)));
-    assert_eq!(rates(&g).get("science"), Some(&Fx::from_int(3)));
+    assert_eq!(rates(&g).get("titanium"), Some(&Fx::from_int(3)));
     assert_eq!(run_one(&r, &mut g, fund(Some(Amount::N(3)))), O::Done, "already at that rate: the step only");
     // The most a day is the funding cap: 30 credits, 10 of any other resource.
     let fg = crate::content::content().project("foundation_grant").unwrap();
     let most = |res: &str| crate::modules::projects::max_rate(&r, &g, fg, res);
-    let (credits_max, science_max) = (most("credits"), most("science"));
-    assert_eq!((credits_max, science_max), (f("30"), f("10")), "the caps");
+    let (credits_max, titanium_max) = (most("credits"), most("titanium"));
+    assert_eq!((credits_max, titanium_max), (f("30"), f("10")), "the caps");
     assert_eq!(run_one(&r, &mut g, fund(Some(Amount::N(1_000_000)))), O::Ran);
     assert_eq!(rates(&g).get("credits"), Some(&credits_max), "capped at the most a day");
     assert_eq!(run_one(&r, &mut g, fund(Some(Amount::N(20)))), O::Ran);
     assert_eq!(rates(&g).get("credits"), Some(&Fx::from_int(20)));
-    assert_eq!(rates(&g).get("science"), Some(&science_max), "each cost capped on its own");
+    assert_eq!(rates(&g).get("titanium"), Some(&titanium_max), "each cost capped on its own");
     assert_eq!(run_one(&r, &mut g, fund(Some(Amount::N(0)))), O::Ran);
     assert!(rates(&g).is_empty(), "0 stops it");
     assert_eq!(run_one(&r, &mut g, fund(None)), O::Ran);
-    assert_eq!(rates(&g).get("science"), Some(&science_max), "no amount: the most, as all");
+    assert_eq!(rates(&g).get("titanium"), Some(&titanium_max), "no amount: the most, as all");
     // 405: completed, the line is done and sets no rate.
     g.run.project_rates.clear();
     g.career.projects.completions.insert("foundation_grant".into(), 1);
@@ -421,6 +421,39 @@ fn fund_sets_every_cost_rate_as_the_panel_does() {
     assert_eq!(r.view(&g).programs[0].targets_met[0], Some(true), "Blocks tints it held");
     assert!(put(&r, &mut g, vec![act(Verb::Fund, Some("no_such"), None, None)]).is_err());
     assert!(put(&r, &mut g, vec![act(Verb::Fund, None, None, None)]).is_err());
+}
+
+/// 462: a save from before a project's cost was swapped may hold a rate and progress in the
+/// resource it no longer takes (Foundation Grant's science). The rate draws nothing, the fund
+/// line sets the costs of now and the program runs on past it, and the project completes on them.
+#[test]
+fn a_fund_line_runs_past_a_resource_its_project_no_longer_costs() {
+    let r = rules();
+    let mut g = game(&r);
+    let id = "foundation_grant";
+    g.run.enabled_projects.insert(id.into());
+    g.run.project_rates.entry(id.into()).or_default().insert("science".into(), f("10"));
+    g.career.projects.progress.entry(id.into()).or_default().insert("science".into(), f("200"));
+    set(&mut g, "science", "300");
+    let fund = act(Verb::Fund, Some(id), None, Some(Amount::All));
+    put(&r, &mut g, vec![fund, Entry::command("idle", 1)]).unwrap();
+    r.advance(&mut g, 1);
+    assert_eq!(outcomes(&g)[0], Some(O::Ran), "the fund line");
+    r.advance(&mut g, 1);
+    assert!(outcomes(&g)[1].is_some(), "the program runs on past it");
+    assert_eq!(g.amount("science"), f("300"), "the old rate draws nothing");
+    let p = crate::content::content().project(id).unwrap();
+    for res in p.costs.keys() {
+        assert_eq!(
+            g.run.project_rates[id].get(res),
+            Some(&crate::modules::projects::max_rate(&r, &g, p, res)),
+            "{res}"
+        );
+        let cost = crate::modules::projects::cost(&r, &g, p, res);
+        g.career.projects.progress.get_mut(id).unwrap().insert(res.clone(), cost);
+    }
+    r.advance(&mut g, 1);
+    assert!(crate::modules::projects::finished(&g, p), "complete on the costs of now");
 }
 
 #[test]

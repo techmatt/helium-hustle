@@ -89,8 +89,10 @@ tags, boredom tool, per-rank effects and milestones as built, generated from con
   scales the yearly escalation's excess over ×1 (Matt, #13567: ×0.8 a tier, the targets
   binding, not the prompt's "roughly halved" illustration), never reaching flat, and since
   367 also slows boredom's growth (×0.85 a tier since 371, ×0.7 in 367: runs end before the escalation counts); science
-  prices climbing steeply (D to A cheap since 367), ÷ the Rationalist modifier, Class S priced
-  well past what pays off in Act 2. Unchanged: the Serenity + Logic theorem (×0.8). **Targets
+  prices Matt's (Dec 23; 462: D 500, C 1,000, B 2,500, A 6,000, S 30,000), ÷ the Rationalist
+  modifier; no item tunes them from sims. Class S is phenomenally hard to get, and it is fine if
+  someone manages it in Act 2. A tier's line reads "Yearly boredom escalation: −20%", its hover
+  what a year adds now and with the tier (462). Unchanged: the Serenity + Logic theorem (×0.8). **Targets
   (Matt; win over any measure):** Act 2's longest possible run about 30 years (D to A), and
   every tier (D to S) not near 100; the 100-year target is Act 3+'s,
   not sized (the relations: scaffold.md). **367 (Matt, 2026-12-14, #13892) put the 30-year
@@ -130,8 +132,8 @@ tags, boredom tool, per-rank effects and milestones as built, generated from con
   the AI Consciousness Act, Nationalist one selling excess power (the Power Export Treaty:
   energy past the cap at the day's end sells at a modest rate, no boredom, well below Sell
   Cloud Compute's per energy), Rationalist the Universal Research Archive (each run starts
-  owning the timeline's research, Matt's answer to 283's question 1; Matt, Dec 16 (386):
-  10,000 credits, 1,000 science and 1,000 circuits, and while it stands any research done at
+  owning the timeline's research, Matt's answer to 283's question 1; Matt, Dec 16 (386) and
+  Dec 23 (462): 10,000 credits, 1,000 science and 1,000 ice, and while it stands any research done at
   any point in the career, any timeline, costs 25% less, for the late-game boredom-reduction
   talents; the discount shows where research prices do). Rank 10: a strong passive while the current rank is at least 10
   ([tables/ideology.md](../tables/ideology.md)).

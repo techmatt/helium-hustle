@@ -19,7 +19,7 @@ The grid and the tracks' levers: [earth-tech.md](earth-tech.md). A cost is a pro
 | 7 | — | empty |  |  |
 | 8 | Society Axiom | Axiom | The Axiom lasts until the timeline ends. Cortex: +1 Serenity Axiom. | Income: +10% Every credit earned. |
 | 9 | Ark-class | ship | Earth's yards build Arks (big: repair and flak). |  |
-| 10 | Mining Charter | project | Project Mining Charter (15,000 Credits, 1,500 Science): You gain 25% more land from each purchase and at each run's start. |  |
+| 10 | Mining Charter | project | Project Mining Charter (15,000 Credits, 1,500 Helium-3): You gain 25% more land from each purchase and at each run's start. |  |
 | 11 | Philanthropy Foundation | project | Project Philanthropy Foundation (20,000 Credits, 1,000 Science): Fund commands cost 50% less. |  |
 | 12 | Unity | passive | Fund commands: −50% Cut to the other axes. |  |
 

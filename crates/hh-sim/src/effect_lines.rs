@@ -33,7 +33,7 @@ pub(crate) fn line(g: &EffectGroup) -> String {
         .iter()
         .map(|i| match i.form {
             Form::Name => i.label.clone(),
-            Form::Pct => format!("{}% {}", t(i.value.mul_int(100)), i.label),
+            Form::Pct => format!("{}% {}", t(i.value.mul_int(100)), i.label).trim_end().to_string(),
             Form::Add | Form::Num => format!("{} {}", t(i.value), i.label),
         })
         .collect();

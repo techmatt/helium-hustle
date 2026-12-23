@@ -162,8 +162,8 @@ multiplies `μ` by its `boredom_growth_mult` `g` (367), so `n` tiers are a cap m
 `g^−n` from the day they are bought (*A rate multiplier* below): that part pays in runs that
 end before the escalation, which most Act 2 runs do (366). A tier's price is ÷
 m(Rationalist); the tier `n` an Act is meant to reach is the last whose price an Act's
-science over a run of that length affords. The tiers stop at Class S (Matt, #13560), priced
-past what pays off in Act 2, so every tier stays near Act 2's ceiling
+science over a run of that length affords. The tiers stop at Class S (Matt, #13560), phenomenally hard to get
+in Act 2 and fine if someone does (Matt, 462); the run-length targets stand
 ([scaffold-targets.md](scaffold-targets.md)).
 
 **Efficient Dreaming** lowers Dream's energy by `ΔE` an execution for a science price `P`,

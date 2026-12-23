@@ -34,7 +34,13 @@ fn fund_lines_hold_the_block_until_every_project_completes() {
     let done = |g: &GameState, p: &str| crate::modules::projects::completed(g, p);
     let mut left_on = None;
     for day in 0..400 {
-        for (res, v) in [("credits", "100000"), ("science", "10000"), ("titanium", "10000"), ("regolith", "10000")] {
+        for (res, v) in [
+            ("credits", "100000"),
+            ("science", "10000"),
+            ("titanium", "10000"),
+            ("regolith", "10000"),
+            ("propellant", "10000"),
+        ] {
             set(&mut g, res, v);
         }
         set(&mut g, "energy", "100");

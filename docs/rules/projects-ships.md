@@ -37,7 +37,8 @@ timeline, the funding rows). A Ships-group row is checked at load: one `ship` re
 Costs (Matt's placeholders, 299, raised in 300 so a strong run builds about one: three times
 299's, twice for the Carrier and Dreadnought so AEGIS stays the dearest; mostly proportional
 to strength, material-heavy classes cheaper in credits on purpose; × 3 again in 337 with
-each ship three times as strong, [arrival.md](arrival.md), *Scale*). The rows below are the
+each ship three times as strong, [arrival.md](arrival.md), *Scale*). The Picket and Cutter
+cost propellant in place of titanium, equal in trade value (Matt, Dec 23; 462). The rows below are the
 content's; every cost the game charges is a row's times `projects.ship_price_mult` (327, Matt:
 one price per strength for every class, so Earth's yards build most of the fleet; 327 scaled
 Earth's shipyard output with it, 339 lowered it alone: [production.md](production.md)).
@@ -45,17 +46,17 @@ These prices are independent of Earth's yard `cost` (production points, `configs
 [arrival-fleets.md](arrival-fleets.md), *Ship costs*): one is the player's price, the other
 Earth's. The player's rows:
 
-| Class | Credits | Titanium | Circuits | He-3 |
-|---|---|---|---|---|
-| Picket | 36,000 | 900 | | |
-| Tender | 18,000 | 4,500 | | |
-| Cutter | 72,000 | 1,800 | | |
-| Ranger | 31,500 | 8,100 | | |
-| Hornet | 40,500 | | 7,200 | |
-| Ark | 72,000 | 4,500 | | 9,000 |
-| Carrier | 144,000 | 3,000 | 3,000 | |
-| Dreadnought | 150,000 | 9,000 | 6,000 | 6,000 |
-| AEGIS | 225,000 | 6,000 | 4,500 | 3,000, and 30,000 energy (300) |
+| Class | Credits | Titanium | Propellant | Circuits | He-3 |
+|---|---|---|---|---|---|
+| Picket | 36,000 | | 1,350 | | |
+| Tender | 18,000 | 4,500 | | | |
+| Cutter | 72,000 | | 2,700 | | |
+| Ranger | 31,500 | 8,100 | | | |
+| Hornet | 40,500 | | | 7,200 | |
+| Ark | 72,000 | 4,500 | | | 9,000 |
+| Carrier | 144,000 | 3,000 | | 3,000 | |
+| Dreadnought | 150,000 | 9,000 | | 6,000 | 6,000 |
+| AEGIS | 225,000 | 6,000 | | 4,500 | 3,000, and 30,000 energy (300) |
 
 At the funding cap (30 credits, 50 energy and 10 of each other resource a day, projects.md),
 a class takes its credits ÷ 30 or its largest material ÷ 10 days, the longer, at the rows'

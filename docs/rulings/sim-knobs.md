@@ -68,7 +68,7 @@ generalist's `KNOBS` list: a new knob gets its line here.
 - `dream_procs` (378, 8): in Act 2, with the boredom tool running, processors up to this many whatever they cost, so the tool's seats come on top of main's and Fund's; 0 off.
 - `both` (370, off): with `dream_tool`, the tool program also runs the axis's own tool (Theorize) beside Dream.
 - `theorems` (366; on since 367): the Abstract Theorems' tiers are Act 2's first focus research once the table's research rows are bought.
-- `theorem_max` (378): the dearest tier, in science, `theorems` makes the focus (Class S is priced past it).
+- `theorem_max` (378): the dearest tier, in science, `theorems` makes the focus (its price now: Class S only with a high Rationalist rank, 462).
 
 **Earth Tech**
 

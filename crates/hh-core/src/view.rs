@@ -353,7 +353,7 @@ pub struct ResearchView {
     /// [`FAST_SPEEDS_FLAG`]): the page's Cheats can show those speeds unbought, and its card
     /// says so.
     pub opens_fast_speeds: bool,
-    /// What it does, as effect lines (289, `effects::research`).
+    /// What it does, as effect lines (289, `effects::research_card`).
     pub effects: Shown<Vec<effects::EffectGroup>>,
 }
 

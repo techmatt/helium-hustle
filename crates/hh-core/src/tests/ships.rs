@@ -94,44 +94,44 @@ fn a_ship_of_your_own_after_an_aegis_sends_the_strongest_other_open_class() {
 fn excess_production_at_a_cap_funds_an_open_project_and_the_stock_stays_at_its_cap() {
     let r = rules();
     let mut g = armada(&r);
-    // The Telescope's rebuild (Global, so above the Ships group) would take it first.
-    projects::mark_completed(&mut g, "deep_space_telescope");
+    // Lunar Cartography (Global, so above the Ships group) would take it first (462).
+    projects::mark_completed(&mut g, "lunar_cartography");
     let picket = content().project("ship_picket").unwrap();
-    let cap = economy::cap(&r, &g, "titanium").unwrap();
-    // Titanium at its cap with 5 more made today, and no rate set anywhere.
+    let cap = economy::cap(&r, &g, "propellant").unwrap();
+    // Propellant at its cap with 5 more made today, and no rate set anywhere.
     let day = |g: &mut GameState, made: &str| {
-        g.run.resources.insert("titanium".into(), cap + f(made));
-        g.run.today.produced.insert("titanium".into(), f(made));
+        g.run.resources.insert("propellant".into(), cap + f(made));
+        g.run.today.produced.insert("propellant".into(), f(made));
         economy::clamp(&r, g);
     };
     let paid =
-        |g: &GameState| projects::progress(g, picket).and_then(|m| m.get("titanium")).copied().unwrap_or(Fx::ZERO);
+        |g: &GameState| projects::progress(g, picket).and_then(|m| m.get("propellant")).copied().unwrap_or(Fx::ZERO);
     day(&mut g, "5");
-    assert_eq!(g.amount("titanium"), cap, "the stock stays at its cap");
+    assert_eq!(g.amount("propellant"), cap, "the stock stays at its cap");
     assert_eq!(g.run.project_excess.keys().collect::<Vec<_>>(), ["ship_picket"], "the first open project needing it");
     assert_eq!(paid(&g), f("5"), "the bar fills with what the cap would cut");
-    assert_eq!(projects::excess_rate(&g, picket, "titanium"), f("5"));
+    assert_eq!(projects::excess_rate(&g, picket, "propellant"), f("5"));
     let v = r.view(&g);
     let pv = v.projects.iter().find(|p| p.id == "ship_picket").unwrap();
-    assert_eq!(pv.excess_rates.get("titanium").copied(), Some(f("5")), "the card shows it");
+    assert_eq!(pv.excess_rates.get("propellant").copied(), Some(f("5")), "the card shows it");
     // The daily limit covers the set rate and the excess together: a rate of 8 (of 10) leaves
     // room for 2.
-    let most = projects::max_rate(&r, &g, picket, "titanium");
+    let most = projects::max_rate(&r, &g, picket, "propellant");
     let rate = most - f("2");
-    r.apply(&mut g, &Action::SetProjectRate { project: "ship_picket".into(), resource: "titanium".into(), rate })
+    r.apply(&mut g, &Action::SetProjectRate { project: "ship_picket".into(), resource: "propellant".into(), rate })
         .unwrap();
     let cutter = content().project("ship_cutter").unwrap();
     let cutter_paid =
-        |g: &GameState| projects::progress(g, cutter).and_then(|m| m.get("titanium")).copied().unwrap_or(Fx::ZERO);
+        |g: &GameState| projects::progress(g, cutter).and_then(|m| m.get("propellant")).copied().unwrap_or(Fx::ZERO);
     day(&mut g, "5");
     assert_eq!(paid(&g), f("7"));
     assert_eq!(cutter_paid(&g), f("3"), "the rest goes on down the list");
-    assert_eq!(g.amount("titanium"), cap);
+    assert_eq!(g.amount("propellant"), cap);
     // Funded projects first: the Picket (funded, on credits only) before the Cutter, though
     // the Cutter is open too.
     r.apply(
         &mut g,
-        &Action::SetProjectRate { project: "ship_picket".into(), resource: "titanium".into(), rate: Fx::ZERO },
+        &Action::SetProjectRate { project: "ship_picket".into(), resource: "propellant".into(), rate: Fx::ZERO },
     )
     .unwrap();
     r.apply(
@@ -147,7 +147,7 @@ fn excess_production_at_a_cap_funds_an_open_project_and_the_stock_stays_at_its_c
     assert!(!r.view(&g).excess_to_projects);
     day(&mut g, "5");
     assert_eq!(paid(&g), f("9"));
-    assert_eq!(g.run.today.overflow.get("titanium").copied(), Some(f("5")));
+    assert_eq!(g.run.today.overflow.get("propellant").copied(), Some(f("5")));
 }
 
 /// 363: Feed the Yards counts only the launches made while it is open (299 counted the
@@ -226,37 +226,37 @@ fn know_thyself_gives_one_more_talent_point_for_good() {
 fn a_full_cost_line_draws_nothing_keeps_its_rate_and_the_next_ship_fills_at_it() {
     let r = rules();
     let mut g = armada(&r);
-    projects::mark_completed(&mut g, "deep_space_telescope");
+    projects::mark_completed(&mut g, "lunar_cartography");
     let picket = content().project("ship_picket").unwrap();
     let paid =
         |g: &GameState, res: &str| projects::progress(g, picket).and_then(|m| m.get(res)).copied().unwrap_or(Fx::ZERO);
     let cost = |g: &GameState, res: &str| projects::cost(&r, g, picket, res);
-    // Titanium paid in full, credits 100 short.
-    let (ti, cr) = (cost(&g, "titanium"), cost(&g, "credits"));
+    // Propellant paid in full, credits 100 short.
+    let (pr, cr) = (cost(&g, "propellant"), cost(&g, "credits"));
     let book = g.career.projects.progress.entry(picket.id.clone()).or_default();
-    book.insert("titanium".into(), ti);
+    book.insert("propellant".into(), pr);
     book.insert("credits".into(), cr - f("100"));
     // A rate on the full line is stored all the same (Max, or a program's `fund`).
-    for res in ["credits", "titanium"] {
+    for res in ["credits", "propellant"] {
         let rate = projects::max_rate(&r, &g, picket, res);
         r.apply(&mut g, &Action::SetProjectRate { project: picket.id.clone(), resource: res.into(), rate }).unwrap();
     }
     let set = g.run.project_rates[&picket.id].clone();
     let pv = |g: &GameState| r.view(g).projects.into_iter().find(|p| p.id == "ship_picket").unwrap();
-    assert_eq!(*pv(&g).funded, vec!["titanium"], "only the full line shows Funded");
+    assert_eq!(*pv(&g).funded, vec!["propellant"], "only the full line shows Funded");
     assert_eq!(*pv(&g).days_to_done, Some(4), "100 credits at 30 a day; the full line counts no rate");
     g.run.resources.insert("credits".into(), f("100000"));
-    // Excess titanium skips the full line: it goes on to the Cutter.
-    let cap = economy::cap(&r, &g, "titanium").unwrap();
-    g.run.resources.insert("titanium".into(), cap + f("5"));
-    g.run.today.produced.insert("titanium".into(), f("5"));
+    // Excess propellant skips the full line: it goes on to the Cutter.
+    let cap = economy::cap(&r, &g, "propellant").unwrap();
+    g.run.resources.insert("propellant".into(), cap + f("5"));
+    g.run.today.produced.insert("propellant".into(), f("5"));
     economy::clamp(&r, &mut g);
-    assert_eq!(projects::excess_rate(&g, picket, "titanium"), Fx::ZERO, "nothing to a full line");
-    assert_eq!(paid(&g, "titanium"), ti);
+    assert_eq!(projects::excess_rate(&g, picket, "propellant"), Fx::ZERO, "nothing to a full line");
+    assert_eq!(paid(&g, "propellant"), pr);
     let cutter = content().project("ship_cutter").unwrap();
-    assert_eq!(projects::excess_rate(&g, cutter, "titanium"), f("5"));
+    assert_eq!(projects::excess_rate(&g, cutter, "propellant"), f("5"));
     r.advance(&mut g, 1);
-    assert_eq!(paid(&g, "titanium"), ti, "a full line draws nothing");
+    assert_eq!(paid(&g, "propellant"), pr, "a full line draws nothing");
     assert_eq!(paid(&g, "credits"), cr - f("70"));
     assert_eq!(g.run.project_rates[&picket.id], set, "its rate is kept");
     r.advance(&mut g, 3);
@@ -264,6 +264,6 @@ fn a_full_cost_line_draws_nothing_keeps_its_rate_and_the_next_ship_fills_at_it()
     assert!(pv(&g).funded.is_empty(), "the next ship's lines start empty");
     // The next ship fills at the kept rates, nobody re-funding it.
     r.advance(&mut g, 1);
-    assert_eq!(paid(&g, "titanium"), set["titanium"]);
+    assert_eq!(paid(&g, "propellant"), set["propellant"]);
     assert_eq!(paid(&g, "credits"), set["credits"]);
 }

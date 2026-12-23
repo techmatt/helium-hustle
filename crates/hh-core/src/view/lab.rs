@@ -44,7 +44,12 @@ pub(super) fn research(r: &Rules, g: &GameState, skip: bool) -> Vec<ResearchView
                     Some(crate::content::ResearchEffect::CareerFlag { flag, .. }) if flag == super::FAST_SPEEDS_FLAG
                 ),
                 effects: super::Shown::new(skip, "effects", || {
-                    super::effects::research_now(item, crate::modules::career::flag_set(g, timeline::REVEAL_FLAG))
+                    super::effects::research_card(
+                        r,
+                        g,
+                        item,
+                        crate::modules::career::flag_set(g, timeline::REVEAL_FLAG),
+                    )
                 }),
             }
         })

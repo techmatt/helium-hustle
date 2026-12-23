@@ -97,6 +97,9 @@ export interface EffectItem {
   /** A live modifier's sources other than ×1, each with its own change (Stats' Active
    * modifiers; absent elsewhere). */
   sources?: { label: string; value: Fx }[];
+  /** What the number comes to now, as a sentence, for its hover (462: an Abstract Theorems
+   * tier's yearly escalation); absent elsewhere. */
+  hover?: string;
 }
 
 /** One target and what changes on it (hh-core `view::effects::EffectGroup`, 289): "Fabricator

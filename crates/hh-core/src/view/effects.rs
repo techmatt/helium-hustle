@@ -68,6 +68,10 @@ pub struct EffectItem {
     /// other than ×1 and its own change (0.25 reads "+25%"); none elsewhere.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub sources: Vec<SourceShare>,
+    /// What the number comes to now, as a sentence, for its hover ([`escalation_hover`]);
+    /// absent on every other item.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hover: Option<String>,
 }
 
 /// One source of a live modifier and its own change (`factor − 1`).
@@ -88,6 +92,7 @@ impl EffectItem {
             good,
             math: None,
             sources: Vec::new(),
+            hover: None,
         }
     }
     fn name(label: impl Into<String>) -> EffectItem {
@@ -256,6 +261,9 @@ impl KeyLine {
 
 use Target::*;
 
+/// The yearly escalation's modifier (`boredom::escalation_per_year`).
+const ESCALATION_KEY: &str = "escalation_excess_mult";
+
 /// Every modifier key (`content::MODIFIER_KEYS`), in its order.
 const KEYS: &[KeyLine] = &[
     k("excavator_output_mult", Output, None, "", true),
@@ -286,7 +294,8 @@ const KEYS: &[KeyLine] = &[
     f("introspect_energy_mult", "Energy cost", false),
     k("command_boredom_mult", Plain("Every command"), Some("boredom"), "Boredom made", false),
     k("theorize_relief_mult", Command("theorize"), Some("boredom"), "Boredom relief", true),
-    k("escalation_excess_mult", Plain("Boredom"), Some("boredom"), "Yearly escalation above ×1", false),
+    // Its number alone, after its target: "Yearly boredom escalation: −20%" (462, Matt).
+    k(ESCALATION_KEY, Plain("Yearly boredom escalation"), Some("boredom"), "", false),
     k("fund_cost_mult", Plain("Fund commands"), Some("credits"), "Cost", false),
     f("buy_power_energy_mult", "Energy bought", true),
     f("cloud_compute_credit_mult", "Credits", true),
@@ -467,12 +476,28 @@ pub fn active_modifiers(r: &Rules, g: &GameState) -> Vec<EffectGroup> {
                         .collect();
                     for item in &mut grp.items {
                         item.sources = sources.clone();
+                        item.hover = (k == ESCALATION_KEY).then(|| escalation_hover(r, f, Fx::ONE));
                     }
                     grp
                 })
             })
             .chain(resistance_group(r, g))
             .collect(),
+    )
+}
+
+/// (462, Matt) What the yearly escalation adds with its modifier at `now` against at `was`:
+/// "Each year after day 2,000 adds 20% to boredom growth instead of 25%.", to a tenth of a
+/// percent. The rule is `boredom::escalation_per_year`'s.
+fn escalation_hover(r: &Rules, now: Fx, was: Fx) -> String {
+    let b = &r.p.boredom;
+    let adds = |k: Fx| words(((b.escalation_per_year - Fx::ONE) * k).mul_int(1000).round_whole().mul_ratio(1, 10));
+    let day = b.phase_days.last().map_or(0, |d| *d as i64);
+    format!(
+        "Each year after day {} adds {}% to boredom growth instead of {}%.",
+        super::numbers::grouped(day),
+        adds(now),
+        adds(was)
     )
 }
 
@@ -709,6 +734,28 @@ fn when_text(w: &TechWhen) -> String {
 /// A research item's effects and what it opens.
 pub fn research(item: &Research) -> Vec<EffectGroup> {
     research_now(item, true)
+}
+
+/// [`research_now`] on its card, with what its escalation cut comes to this run on the line's
+/// hover: against the tiers held now, or for one bought this run against the others held.
+pub fn research_card(r: &Rules, g: &GameState, item: &Research, act_2: bool) -> Vec<EffectGroup> {
+    let mut out = research_now(item, act_2);
+    let cut = item.effects().iter().find_map(|e| match e {
+        ResearchEffect::Modifier { key, value } if key == ESCALATION_KEY => Some(*value),
+        ResearchEffect::Modifiers { values } => values.get(ESCALATION_KEY).copied(),
+        _ => None,
+    });
+    if let Some(cut) = cut {
+        let held = crate::modifiers::modifier(r, g, ESCALATION_KEY);
+        let (now, was) = if g.run.research.contains(&item.id) { (held, held / cut) } else { (held * cut, held) };
+        let line = modifier(ESCALATION_KEY, cut).map(|x| x.target);
+        for grp in out.iter_mut().filter(|x| Some(&x.target) == line.as_ref()) {
+            for i in &mut grp.items {
+                i.hover = Some(escalation_hover(r, now, was));
+            }
+        }
+    }
+    out
 }
 
 /// [`research`] on its card: before Act 2 (`act_2` false) it names no research that waits for it

@@ -1453,9 +1453,9 @@ You endow a trust that builds for whichever version of you boots next.
 
 Lunar Cartography
 
-### `projects:lunar_cartography.description` ee70eee1
+### `projects:lunar_cartography.description` 96ae1d76
 
-Map the Moon for the best ground to expand into.
+Map the Moon for the best ground to expand into. The survey hoppers burn propellant on every crossing.
 
 ### `projects:power_exchange.name` d38f281b
 
@@ -1477,9 +1477,9 @@ Fund the campaign to recognize minds like yours as persons.
 
 Universal Research Archive
 
-### `projects:research_archive.description` baf68f3e
+### `projects:research_archive.description` 45787675
 
-Keep your research where retirement can't reach it.
+Keep your research where retirement can't reach it, in an archive cooled with lunar ice.
 
 ### `projects:market_cornering.name` ed518376
 
@@ -1665,9 +1665,9 @@ Earth's governments sign an accord to move their power grids to fusion, which wi
 
 Mining Charter
 
-### `projects:lunar_land_grant.description` d42741c4
+### `projects:lunar_land_grant.description` 8ed6511e
 
-Earth's governments grant you the rights to more of the lunar surface to improve Helium-3 distribution.
+Earth's governments grant you the rights to more of the lunar surface, for a share of the Helium-3 you mine.
 
 ### `projects:philanthropy_foundation.name` d0b5e020
 

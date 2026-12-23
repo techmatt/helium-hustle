@@ -92,11 +92,11 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `grid_recalibration` | 800 | - |
 | `rich_fuel_mix` | 1500 | - |
 | `efficient_dreaming` | 5000 | - |
-| `abstract_theorems_d` | 100 | - |
-| `abstract_theorems_c` | 300 | - |
-| `abstract_theorems_b` | 1000 | - |
-| `abstract_theorems_a` | 3000 | - |
-| `abstract_theorems_s` | 1000000 | - |
+| `abstract_theorems_d` | 500 | - |
+| `abstract_theorems_c` | 1000 | - |
+| `abstract_theorems_b` | 2500 | - |
+| `abstract_theorems_a` | 6000 | - |
+| `abstract_theorems_s` | 30000 | - |
 | `overclock_boost` | 480 | - |
 | `market_awareness` | 100 | - |
 | `threat_forecasting` | 300 | - |

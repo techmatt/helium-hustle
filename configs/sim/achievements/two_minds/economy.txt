@@ -3,8 +3,9 @@
 # it), two Labs, whatever research is cheapest (how the set reaches Proving Grounds' charter),
 # and Proving Grounds up to 12 through run 7.
 # Added: Data Centers past the first, each a processor for politics (D), and Fabricators past
-# the first for the circuits two rank-5 projects cost (1000 and 1250; one makes 0.5 a day:
-# with a single Fabricator, Conscience Vote failed on 3 of 3 seeds).
+# the first for the circuits the AI Consciousness Act costs (1000; one makes 0.5 a day: with a
+# single Fabricator, Conscience Vote failed on 3 of 3 seeds, when two projects cost circuits).
+# The Research Archive costs 1000 ice since 462, which nothing here makes or buys yet.
 DATA_CENTERS = 3
 FABRICATORS = 3
 if energy per day < 6

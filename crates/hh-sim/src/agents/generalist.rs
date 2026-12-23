@@ -73,7 +73,7 @@
 //!    growth), never the last main or Fund seat, and not under a project. Its research
 //!    is the rank's second focus, after Fund's; its inputs count as eaten (the starve-
 //!    nothing step). The Nationalist's other tool is the Dome, a building (step 3). With
-//!    `theorems` (on since 367) the Abstract Theorems' tiers up to Class A are the focus
+//!    `theorems` (on since 367) the Abstract Theorems' tiers up to `THEOREM_MAX` are the focus
 //!    research in Act 2 once the table's research rows are bought.
 //! 6. **Cortex:** free talent points go along the table's path, each open node to full rank
 //!    (a split's part named after `#`, else its first), after learning the first Grand
@@ -207,8 +207,8 @@ const MAX_LOADS: i64 = 40;
 /// Research whose missing science costs at most this many credits is bought before any
 /// more growth (strategy).
 const RESEARCH_FIRST: i64 = 300;
-/// The dearest Abstract Theorems tier `theorems` makes the focus (367): Class S (priced past
-/// what pays off in Act 2, 361) is never saved for.
+/// The dearest Abstract Theorems tier `theorems` makes the focus (367), by its price now:
+/// Class S only once Rationalist rank and discounts bring it under this (462).
 const THEOREM_MAX: i64 = 10_000; // the `theorem_max` knob's default since 378
 /// A material it makes is valued at this percent of its buy price (strategy).
 const MADE_SHARE: i64 = 25;

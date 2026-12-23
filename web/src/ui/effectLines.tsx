@@ -35,7 +35,7 @@ export function itemNumber(i: EffectItem, pctDigits = 6): string {
 /** An item in words: "+50% Circuit Boards", "Buy Power". */
 export function itemText(i: EffectItem, pctDigits = 6): string {
   const n = itemNumber(i, pctDigits);
-  return n ? `${n} ${i.label}` : i.label;
+  return [n, i.label].filter(Boolean).join(' ');
 }
 
 /** A source's own change as a percent, at most `digits` places ("+25%", "−4.5%"). */
@@ -49,7 +49,7 @@ const sameSources = (a: EffectItem | undefined, b: EffectItem) => JSON.stringify
 /** A group in words, one line: "Fabricator upgrade: +50% Circuit Boards" (hovers, tests). */
 export function groupText(g: EffectGroup): string {
   const when = g.when ? ` (${g.when})` : '';
-  return `${g.target}${when}: ${g.items.map(itemText).join(', ')}`;
+  return `${g.target}${when}: ${g.items.map((i) => itemText(i)).join(', ')}`;
 }
 
 /** Every group of a card, each its target line then its items in the cards' icon-and-number
@@ -95,7 +95,7 @@ export function EffectGroups({
             const one = src.length === 1 && (k === 0 || !sameSources(g.items[k - 1], i));
             return (
               <Fragment key={k}>
-                <div class={`flow effect-item ${tone}${how ? ' modified' : ''}`} {...tip(how)} data-effect-item={itemText(i)}>
+                <div class={`flow effect-item ${tone}${how ? ' modified' : ''}`} {...tip(how ?? i.hover)} data-effect-item={itemText(i)}>
                   {i.icon && <ResChip v={v} id={i.icon} />} {itemText(i, pctDigits)}
                   {how && (
                     <span class="mod-mark" aria-label="modified">

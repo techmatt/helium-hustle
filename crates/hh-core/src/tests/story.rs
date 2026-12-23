@@ -501,7 +501,7 @@ fn playtest_batch_1_reads_as_ruled() {
     assert!(g.run.enabled_panels.contains("projects"));
     let open = |g: &GameState| -> Vec<_> {
         let v = r.view(g);
-        v.projects.iter().filter(|p| p.unlocked).map(|p| (p.id, p.costs["credits"], p.costs["science"])).collect()
+        v.projects.iter().filter(|p| p.unlocked).map(|p| (p.id, p.costs["credits"], p.costs["propellant"])).collect()
     };
     assert_eq!(open(&g), [("lunar_cartography", f("2000"), f("500"))]);
     let sides: Vec<_> = v.side_quests.iter().map(|s| (s.id, s.parent)).collect();
