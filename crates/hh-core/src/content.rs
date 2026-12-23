@@ -1070,7 +1070,7 @@ pub enum ProjectReward {
         costs: Amounts,
     },
     /// `resource` made past its cap is sold at the day's clamp for `credits` each while
-    /// completed (283: the Lunar Power Exchange's excess energy), paid as income.
+    /// completed (283: the Power Export Treaty's excess energy), paid as income.
     SellExcess {
         resource: String,
         credits: Fx,

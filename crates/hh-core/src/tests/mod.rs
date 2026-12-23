@@ -28,6 +28,7 @@ mod buy_at_cap;
 mod career_unlocks;
 mod cheats;
 mod chronicle;
+mod complete;
 mod config;
 mod cortex;
 mod cortex_fuzz;
@@ -212,9 +213,9 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
 // scripts/wasm-smoke.mjs); never type them (README, *Rules changes*).
-const GOLDEN_REVISION: u32 = 179;
+const GOLDEN_REVISION: u32 = 180;
 const GOLDEN_FINGERPRINT: &str = "b0b0fb8e11adfddf";
-const GOLDEN_CONTENT_HASH: &str = "4f7ef97d8f4f2cd1";
+const GOLDEN_CONTENT_HASH: &str = "c01b9f01f1b560a7";
 const GOLDEN_CONFIG_HASH: &str = "7039802c55a533a7";
 
 /// The golden game, played once per test binary and shared by the tests that read it

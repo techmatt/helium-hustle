@@ -610,7 +610,7 @@ fn projects_raise_earths_own_research() {
             ("Earth's scientists", base),
             ("Deep Space Telescope", f("4")),
             ("Artificial Cognition", f("3")),
-            ("Lunar Laser Uplink", f("2"))
+            ("Laser Uplink", f("2"))
         ]
     );
     // A day adds all of it (39: 13 a track), focused or not, and none counts as made.

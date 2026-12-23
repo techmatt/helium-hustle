@@ -80,7 +80,7 @@ the day's clamp ([README.md](day.md), step 11), before anything is cut:
    less what its set rate took today (its actual rate): the limit covers both. Never more
    than `over`, so no stock falls below `keep`, and none below its cap.
 3. A project the excess pays in full completes there.
-4. What is left goes to the Lunar Power Exchange's `sell_excess`, then the clamp cuts the
+4. What is left goes to the Power Export Treaty's `sell_excess`, then the clamp cuts the
    rest (counted as overflow).
 
 The day's takes are kept per project (`Run.project_excess`, replaced at each day's clamp by `fund_excess`, cleared when the

@@ -37,7 +37,7 @@ active less fracked (`Holding::running`; [atlas.md](atlas.md)).
 
 **Processors** are derived: after any building change (buy, sell, set active, a new run, a
 pass that changes how many are unpaid) the processors resource is set to the sum of working
-buildings' `grant` effects (1 per working Data Center, 3 per Superconductive one) plus the
+buildings' `grant` effects (1 per working Data Center, 3 per Cryo one) plus the
 Cortex's `processors_add`; assignments are bounded by the active
 ones' grants, paid or not (programs.md). Launch Pads owned and pads are matched
 (shipments.md).
@@ -47,8 +47,8 @@ switching off, the Lava-Tube Vault): [buildings.md](buildings.md).
 
 **Land.** The next land purchase costs
 `land_base_cost × land_cost_scaling ^ land_bought × land_cost_mult + rush`
-credits and gives `land_per_purchase × land_gain_mult` land, rounded down (the Lunar Land
-Grant's ×1.25, 271; `economy::land_gain`, every land gain), where `rush` is ATLAS's Land rush
+credits and gives `land_per_purchase × land_gain_mult` land, rounded down (the Mining
+Charter's ×1.25, 271; `economy::land_gain`, every land gain), where `rush` is ATLAS's Land rush
 extra, fading ([atlas.md](atlas.md)). Once Act 2 begins (`swarm_revealed`),
 each purchase, by hand or program, records the price paid (Land rush's size). The land owned
 (`economy::land_owned`: the free land plus the land under paid copies) is what ATLAS notices
@@ -83,7 +83,7 @@ Energy produced by buildings in the day (gross) updates the run's peak energy (t
 **Clamp** (end of the day, `economy::clamp`): what the cut would take of each stock (over
 `economy::kept`) is read first. While excess funding is on, it goes first to open projects
 (299, `projects::fund_excess`: [projects-ships.md](projects-ships.md)); then, while a
-`sell_excess` project counts as completed (283: the Lunar Power Exchange, energy at its
+`sell_excess` project counts as completed (283: the Power Export Treaty, energy at its
 reward's `credits` in `content/projects.json`, now 0.1), what is left of its resource's excess sells, paid as income ([projects-rewards.md](projects-rewards.md)). Then a stock over its cap is cut to the cap or to
 what it held without today's production (`today.produced`), whichever is more; energy and
 boredom to the cap. The cut is the day's overflow; every resource below zero (left by `upkeep_epsilon`) is
@@ -150,11 +150,11 @@ bar, Recent Activity, Stats, Retirement, the run summary) is the calendar's inst
 `output_modifiers`, and a `description` no rule reads: empty (the card shows no line) except
 for flavor no stat or effect line carries (now only the Mass Driver's;
 docs/rulings/ui-cards.md, *Building lines*). A run opens with only the Solar Panel and Data Center buildable: the
-Regolith Excavator, Smelter, Launch Pad and Storage Depot require research Basic Blueprints,
+Excavator, Smelter, Launch Pad and Storage Depot require research Basic Blueprints,
 and the Battery, Refinery, Fabricator and Research Lab Advanced Blueprints ([research.md](research.md);
 quest 1.3 First Shipment needs the first, and its completion shows the second). The Recreation
 Dome requires research Recreation Dome Blueprints, shown from the first retirement
-([research.md](research.md)). The Regolith Excavator makes 2 regolith a day
+([research.md](research.md)). The Excavator makes 2 regolith a day
 (`excavator_output_mult`, 1.5 with research Regolith Processing). The Refinery's upkeep is
 5 regolith and 2 energy a day. A Solar Panel makes 6 energy a day; a Data Center's upkeep is
 4 energy a day. A Launch Pad costs 150 credits and 20 titanium.

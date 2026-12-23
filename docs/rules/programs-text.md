@@ -51,7 +51,8 @@ statement is red (a comment goes on its own line). **Aliases:** an id for a name
 `set pads <good> N` for `up to N`; a program tab (lettered A to E) as `program b`, `tab b`,
 `b`, or by number `program 2`, `p2`, `2`, or (442) as `this`, the tab the line runs in, any
 case, written back as `this`; (431) `fund humanist` for `fund humanists`, each
-Fund command by its singular. Written: `assign processors B
+Fund command by its singular; (461) a name from before 461's renames, `build regolith excavator` for `build excavator`
+(`OLD_NAMES`, seven; inside a saved line's braces too), written back with the new one. Written: `assign processors B
 <N | all>`, `load "<saved program>" into B` (360: the tab by its letter; `program B` still
 reads. 359: the name quoted, keeping its case,
 so a name with a comma reads; the unquoted form of before still reads, its words as they
@@ -83,3 +84,18 @@ land rush`, `grid disruption`, `lunar fracking`), `burst target <good>`,
 `run number` (or `run`), `timeline` (or `timeline number`). A count with `%` is
 red. `<reading> % N` before the comparison is the remainder (`if run day % 7 = 0`); red on
 another reading or with no number. `research cheapest` reads as the cheapest-on-sale target.
+
+**Completion** (461; `program_text::complete`, wasm `program_complete`; display only: no rule reads
+it). For a text line with the caret at its end, the rest of the word being typed, or nothing:
+- **From where:** the words that start a line (commands, verbs, block words; after a repeat
+  count the commands alone) from the second letter; a thing after its verb, a reading after
+  `if`, `else if`, `while`, `and` or `or`, and a further track after `focus`'s comma, from the
+  first; `up to ` (a Fund command's `up to rank `) once a space follows a whole thing on a line
+  that takes it; a saved program in `load "`, its quote and ` into ` with it, and a talent setup
+  in `load talents "`; a variable (the table's or a header's) anywhere the line reads with it.
+- **What:** what All instructions lists now (`instructions`, the pickers' own lists) and the
+  player's variables, so nothing unmet; what was bought or done this run stays. The first match
+  in that order that reads where the line stands; any case. A variable or a saved name typed in
+  other letters is written over in its own.
+- **Never:** a number, comparison, count, note or code in braces, or a line that wouldn't read.
+  `else` comes before `else if`.

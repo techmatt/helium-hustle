@@ -141,6 +141,7 @@
   {"id": "menu.key_speed", "place": "Menu, About tab, keyboard shortcuts: 1 to 5", "text": "Sets the game's speed, 1 for the slowest."},
   {"id": "menu.key_close", "place": "Menu, About tab, keyboard shortcuts: Esc", "text": "Closes the open view, or skips a scene's slides."},
   {"id": "menu.key_read", "place": "Menu, About tab, keyboard shortcuts: Enter", "text": "Reads on from a story page."},
+  {"id": "menu.key_complete", "place": "Menu, About tab, keyboard shortcuts: Tab", "text": "Takes the gray word ahead of the cursor in the Text editor. Esc hides it."},
   {"id": "menu.key_indent", "place": "Menu, About tab, keyboard shortcuts: Tab and Shift+Tab", "text": "Indents the selected line in the Programs view, or takes one indent back."},
   {"id": "menu.key_save", "place": "Menu, About tab, keyboard shortcuts: Ctrl+S", "text": "In the Programs view, saves the open program over the Library program it came from, or picks a name for a new one."},
   {"id": "menu.key_undo", "place": "Menu, About tab, keyboard shortcuts: Ctrl+Z", "text": "In the Programs view, brings back the lines of a program you just cleared."},

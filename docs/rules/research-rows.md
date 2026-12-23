@@ -17,7 +17,7 @@ shown with their Earth Tech row before a Lab):
 | Self-Maintenance, Extraction, Abstract Theorems, and Recreation Dome Blueprints | once a Research Lab is built this run (the silent one-off `research_lab_built` fired) |
 | Market Analysis | once speculators are present this run (the one-off `speculators_arrive` fired); Threat Forecasting alone also once ATLAS is met (`atlas_arrives` fired this run) |
 
-The *Blueprints* category comes first: Basic Blueprints (always visible; no quest asks for it) unlocks the Regolith
+The *Blueprints* category comes first: Basic Blueprints (always visible; no quest asks for it) unlocks the
 Excavator, Smelter, Launch Pad and Storage Depot, Advanced Blueprints (visible once
 quest 1.3 First Shipment is completed) the Battery, Refinery, Fabricator and Research Lab, and
 Recreation Dome Blueprints (placeholder, visible from the first retirement, Act 1's end, once its run's
@@ -28,7 +28,7 @@ Research Lab is built) the Recreation Dome, through those buildings' `requires`
 | When | Shows |
 |---|---|
 | Its group revealed | Regolith Processing, Panel Efficiency, Liquid Cooling (*Self-Maintenance*; no effect of its own: Run Simulations `requires` it, [commands.md](commands.md)), Market Awareness, Threat Forecasting |
-| First retirement (flag `retired`; Act 1's end, so from Act 2's first run, 288) | Daydreaming (Dream Protocols) and Thought Experiments (*Self-Maintenance*: Theorize, [commands.md](commands.md)); Efficient Dreaming once Daydreaming is bought; Abstract Theorems: Class D once Thought Experiments is, each later tier (C, B, A, S) once the one before is (361, [boredom.md](boredom.md)) |
+| First retirement (flag `retired`; Act 1's end, so from Act 2's first run, 288) | Daydreaming (Dream Protocols) and Thought Experiments (*Self-Maintenance*: Theorize, [commands.md](commands.md)); Efficient Dreaming once Daydreaming is bought; Class D Theorems once Thought Experiments is, each later tier (C, B, A, S) once the one before is (361, [boredom.md](boredom.md)) |
 | Programming owned (its flag) | Conditional Logic ([research.md](research.md)) |
 | Market Awareness bought | Speculator Analysis and Trade Promotion |
 | 10 shipments over the career (`shipments_completed`) | Shipping Efficiency |

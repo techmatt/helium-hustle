@@ -185,6 +185,10 @@ pub enum Action {
     CortexLearn {
         theorem: String,
     },
+    /// (461) Takes back a Theorem learned but not working yet (one learned while paused).
+    CortexUnlearn {
+        theorem: String,
+    },
     /// Every talent point and Axiom back, free.
     CortexRespec,
     /// (376) Opens a Cortex draft (the client sends it before a Cortex edit made while the

@@ -127,7 +127,7 @@ tags, boredom tool, per-rank effects and milestones as built, generated from con
   its own. Rank 10 is an Act 2 goal, 15 possible but not required, 20+ end-game. Rank 5: a
   timeline project (opens at best rank 5 this timeline, funds at floor(5/2) = 2; Matt, 288:
   the three open together from Act 2's first run, none in Act 1): Humanist
-  the AI Consciousness Act, Nationalist one selling excess power (the Lunar Power Exchange:
+  the AI Consciousness Act, Nationalist one selling excess power (the Power Export Treaty:
   energy past the cap at the day's end sells at a modest rate, no boredom, well below Sell
   Cloud Compute's per energy), Rationalist the Universal Research Archive (each run starts
   owning the timeline's research, Matt's answer to 283's question 1; Matt, Dec 16 (386):

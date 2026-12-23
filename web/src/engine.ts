@@ -550,6 +550,14 @@ export interface Instruction {
   unavailable?: boolean;
 }
 
+/** (461) What Tab would take in the Text mode: `show`, the gray text after the caret; `insert`
+ * goes in place of the `back` characters before the caret (0 unless the name's capitals differ). */
+export interface Completion {
+  show: string;
+  back: number;
+  insert: string;
+}
+
 export interface InstructionGroup {
   name: string;
   items: Instruction[];
@@ -1382,6 +1390,8 @@ export interface CortexTheoremView {
   /** (376) An open Cortex draft learned or dropped it: uncommitted until play resumes. */
   draft: boolean;
   can_learn: boolean;
+  /** (461) Learned and not working yet: a right-click takes it back. */
+  can_unlearn: boolean;
   effect: CortexEffectView | null;
 }
 
@@ -1811,6 +1821,9 @@ export const engine = {
    * line (`else` is listed only where it fits below it). */
   programInstructions: (state: string, text: string, cursor: number): InstructionGroup[] =>
     JSON.parse(wasm.program_instructions(state, text, cursor)),
+  /** (461) The Text mode's gray completion of text line `line`, the caret at its end; null:
+   * nothing plainly right. */
+  programComplete: (state: string, text: string, line: number): Completion | null => JSON.parse(wasm.program_complete(state, text, line)),
   /** The debug autopilot (an accelerator): a sim player plays the game on toward
    * `target`; `met`: step ids met earlier in the career. Free it when done. */
   autopilot: (state: string, target: AutopilotTarget, agent: string, boost: string, budget: number, met: string[]): wasm.Autopilot =>

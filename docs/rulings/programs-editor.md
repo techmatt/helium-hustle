@@ -35,9 +35,21 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   starts the timer), Apply offered for it; a header for a new variable no line names yet
   waits for Apply (no half-typed variable is made); an auto-apply keeps the text as typed.
   *Default (458):* a block line half typed over waits too, so the program keeps its place in it.
+  So does a repeat count or other number still being typed (Matt, Dec 23; 461). *Default (461):*
+  still being typed is the caret at it; leaving it or the field applies.
   *Defaults (063):* blanks dropped. **Colors** (Matt, Dec 16, 387): control flow, verbs,
   named things (a resource its own), numbers, variables, comments; a red line plain; All
   instructions alike, as the legend.
+- **Tab completes in Text (Matt, Dec 23; 461).** Gray text ahead of the cursor shows the rest of
+  the word; Tab takes it, typing on ignores it, Esc hides it until the next keystroke. No dropdown and
+  no list; where a case isn't plainly right, nothing shows. Only at a line's end, nothing
+  selected, the line reading so far; otherwise Tab indents, and Shift+Tab always un-indents. Display
+  only until taken; Ctrl+Z undoes it in one step. Never numbers, comparisons, repeat counts or
+  notes. It offers only what the pickers and All instructions would now (something bought or done
+  this run still); several matches show the first in the game's order. Spec:
+  [rules/programs-text.md](../rules/programs-text.md), *Completion*. *Defaults (461):* `else` before
+  `else if`; a word in capitals tries the player's variables first; further readings after `and` or
+  `or`, and tracks after a comma, complete too.
 - **One gutter (2026-11-23).** Both modes show run state the same way: green ran, gray
   skipped, red unparsed, amber locked, fired k/10 on `if`s, the reasons. A repeated line
   shows one small dot per day of its pass up to 8 (430: a day is a run per processor; green
@@ -56,7 +68,7 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   amber state tints the row in place and shows a compact reason on the same line (a build's
   "have N" slot becomes "needs <icon> 154"); the full message ("needs 154, had 100") goes in
   the row's hover. A cost over that resource's storage cap says so ("needs <icon> 30 · cap
-  20", amber) and the hover says more storage is needed, so the player builds storage rather
+  20", amber; the right column below 1600 px: icon and amount alone, Matt, Dec 23; 461) and the hover says more storage is needed, so the player builds storage rather
   than waits. An If or While row in Blocks shows only a small filled box for its condition
   now, dark green true, dark red false (Matt, Dec 17; 388; was ✓ / ✗, Dec 14), no live value
   (360: the value in its hover); Build's "have N" stays. An `up to` line with its target held

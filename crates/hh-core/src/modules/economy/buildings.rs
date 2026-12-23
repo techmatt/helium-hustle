@@ -360,8 +360,8 @@ pub fn land_owned(g: &GameState) -> Fx {
     g.amount(LAND).saturating_add(Fx::from_int(built))
 }
 
-/// Land one purchase gives now: `land_per_purchase` × `land_gain_mult` (271: the Lunar Land
-/// Grant), rounded down to whole land.
+/// Land one purchase gives now: `land_per_purchase` × `land_gain_mult` (271: the Mining
+/// Charter), rounded down to whole land.
 pub fn land_per_purchase(r: &Rules, g: &GameState) -> Fx {
     land_gain(r, g, r.p.economy.land_per_purchase)
 }

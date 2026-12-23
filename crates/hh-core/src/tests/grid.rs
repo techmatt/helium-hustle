@@ -299,7 +299,7 @@ fn the_grids_projects_open_with_their_rows_and_do_what_they_say() {
     let (before, _) = flows(&base, "buy_power");
     let (after, _) = flows(&done("earth_grid_expansion"), "buy_power");
     assert_eq!(after["credits"], before["credits"] * f("0.5"));
-    // Lunar Laser Uplink: Cloud Compute and Run Simulations pay double.
+    // Laser Uplink: Cloud Compute and Run Simulations pay double.
     let uplink = done("lunar_laser_uplink");
     for cmd in ["cloud_compute", "run_simulations"] {
         assert_eq!(flows(&uplink, cmd).1["credits"], flows(&base, cmd).1["credits"] * f("2"), "{cmd}");
@@ -310,7 +310,7 @@ fn the_grids_projects_open_with_their_rows_and_do_what_they_say() {
     for (res, v) in &fund0 {
         assert_eq!(fund1[res], *v * f("0.5"), "{res}");
     }
-    // The Fusion Accord: Helium-3 launches pay ×1.5, other goods as before.
+    // Fusion Accord: Helium-3 launches pay ×1.5, other goods as before.
     let accord = done("fusion_accord");
     assert_eq!(shipments::pay(&r, &accord, "he3", f("100")), shipments::pay(&r, &base, "he3", f("100")) * f("1.5"));
     assert_eq!(shipments::pay(&r, &accord, "titanium", f("100")), shipments::pay(&r, &base, "titanium", f("100")));
@@ -322,7 +322,7 @@ fn the_grids_projects_open_with_their_rows_and_do_what_they_say() {
     for (good, mk) in &b.run.markets {
         assert_eq!(mk.promote, a.run.markets[good].promote + f("0.002"), "{good}");
     }
-    // The Lunar Land Grant: a purchase's land and a run's starting land, +25% (whole land).
+    // The Mining Charter: a purchase's land and a run's starting land, +25% (whole land).
     let mut grant = done("lunar_land_grant");
     assert_eq!(economy::land_per_purchase(&r, &grant), f("18"));
     retire(&r, &mut grant);

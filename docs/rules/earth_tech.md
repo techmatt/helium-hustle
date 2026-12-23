@@ -28,7 +28,7 @@ day's last step (`timeline::tick`, before the calendar moves):
 - **Passive** (Earth's own research): every open passive track gains `passive_per_day`, plus an
   even share of what is added to Earth's total (`earth_tech::research_added`): by completed
   projects (444, `earth_research_per_day`, times completions: Deep Space Telescope 4 a day,
-  Artificial Cognition 3, Lunar Laser Uplink 2, each Science Institute Grant 2 (448); the
+  Artificial Cognition 3, Laser Uplink 2, each Science Institute Grant 2 (448); the
   timeline's, as each project is) and by the Cortex's five Knowledge Exchanges (449,
   `earth_research_add`: 3 each). Every point a track gains
   (passive, Focus, Active, a grant, the gap) is × its Cortex gain key (`society_gain_mult`

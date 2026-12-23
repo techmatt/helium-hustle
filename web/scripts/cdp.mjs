@@ -12,6 +12,11 @@
 //                    `act2_start`, `act2_timeline4`), toAct2, toAct2Plain (Cheats off), toFirstContact, toArrival
 //   shortCommand     the buy for a building's short resource (both first-shipment loops)
 //   HH_BROWSER       a browser off the usual paths
+// For a check of the Programs view (461; helpers to copy: experiments/results/
+// 461_editor_autocomplete_and_renames/check.mjs): real keys go through `Input.dispatchKeyEvent`, and
+// Ctrl+Z needs `commands: ['undo']` there; a line's shortfall shows only on the day it ran, so
+// jump a day at a time until `programs[i].outcomes[k]` is 'failed'; `load ... into this` is
+// skipped while the tab has unsaved edits, so save it to the Library first.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';

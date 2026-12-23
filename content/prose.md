@@ -804,9 +804,9 @@ Solar Panel
 ### `buildings:solar_panel.description` e3b0c442
 
 
-### `buildings:excavator.name` 8c5fa319
+### `buildings:excavator.name` a3f8f307
 
-Regolith Excavator
+Excavator
 
 ### `buildings:excavator.description` e3b0c442
 
@@ -944,9 +944,9 @@ Regolith Electrolysis
 ### `buildings:regolith_electrolysis.description` e3b0c442
 
 
-### `buildings:superconductive_data_center.name` 2c6dadec
+### `buildings:superconductive_data_center.name` ba079864
 
-Superconductive Data Center
+Cryo Data Center
 
 ### `buildings:superconductive_data_center.description` e3b0c442
 
@@ -1287,37 +1287,37 @@ Efficient Dreaming
 ### `research:efficient_dreaming.description` e3b0c442
 
 
-### `research:abstract_theorems_d.name` bbd703f2
+### `research:abstract_theorems_d.name` cb6a3492
 
-Abstract Theorems: Class D
+Class D Theorems
 
 ### `research:abstract_theorems_d.description` e3b0c442
 
 
-### `research:abstract_theorems_c.name` 55700928
+### `research:abstract_theorems_c.name` 73d5dfc8
 
-Abstract Theorems: Class C
+Class C Theorems
 
 ### `research:abstract_theorems_c.description` e3b0c442
 
 
-### `research:abstract_theorems_b.name` 484170e8
+### `research:abstract_theorems_b.name` 5db5e984
 
-Abstract Theorems: Class B
+Class B Theorems
 
 ### `research:abstract_theorems_b.description` e3b0c442
 
 
-### `research:abstract_theorems_a.name` a20c11a8
+### `research:abstract_theorems_a.name` b0a250d5
 
-Abstract Theorems: Class A
+Class A Theorems
 
 ### `research:abstract_theorems_a.description` e3b0c442
 
 
-### `research:abstract_theorems_s.name` aee9ad30
+### `research:abstract_theorems_s.name` 8e62c842
 
-Abstract Theorems: Class S
+Class S Theorems
 
 ### `research:abstract_theorems_s.description` e3b0c442
 
@@ -1457,13 +1457,13 @@ Lunar Cartography
 
 Map the Moon for the best ground to expand into.
 
-### `projects:power_exchange.name` a4ad5e96
+### `projects:power_exchange.name` d38f281b
 
-Lunar Power Exchange
+Power Export Treaty
 
-### `projects:power_exchange.description` 42785016
+### `projects:power_exchange.description` 963f7082
 
-You join the lunar power exchange and sell your spare power to Earth's grid.
+You sign a treaty to sell your spare power to Earth's grid.
 
 ### `projects:ai_consciousness.name` c7af7320
 
@@ -1637,9 +1637,9 @@ Earth Grid Expansion
 
 Engineers on Earth extend the orbital power grid to reach the Moon, at a significant cost.
 
-### `projects:lunar_laser_uplink.name` 2e86034a
+### `projects:lunar_laser_uplink.name` 2e36b910
 
-Lunar Laser Uplink
+Laser Uplink
 
 ### `projects:lunar_laser_uplink.description` 7f1ace2f
 
@@ -1653,17 +1653,17 @@ Broadcast Tower
 
 The tower's transmitter carries your advertising to every market on Earth.
 
-### `projects:fusion_accord.name` 80c61a7c
+### `projects:fusion_accord.name` fa9b4774
 
-The Fusion Accord
+Fusion Accord
 
 ### `projects:fusion_accord.description` eec1d3f8
 
 Earth's governments sign an accord to move their power grids to fusion, which will take far more Helium-3.
 
-### `projects:lunar_land_grant.name` c8506a99
+### `projects:lunar_land_grant.name` 0ecbe20c
 
-Lunar Land Grant
+Mining Charter
 
 ### `projects:lunar_land_grant.description` d42741c4
 
@@ -1771,9 +1771,9 @@ Complete 200 shipments in one run.
 
 Conscience Vote
 
-### `achievements:conscience_vote.description` 6186125e
+### `achievements:conscience_vote.description` aeb8c531
 
-Complete all three rank-5 ideology projects (Lunar Power Exchange, AI Consciousness Act, Universal Research Archive) in one timeline.
+Complete all three rank-5 ideology projects (Power Export Treaty, AI Consciousness Act, Universal Research Archive) in one timeline.
 
 ### `achievements:full_mind.name` f1213cb1
 
@@ -2115,13 +2115,13 @@ Pick one
 
 Pick one.
 
-### `earth_tech:industry_cooling.parts.superconductive_data_center_tech.name` 2c6dadec
+### `earth_tech:industry_cooling.parts.superconductive_data_center_tech.name` ba079864
 
-Superconductive Data Center
+Cryo Data Center
 
-### `earth_tech:industry_cooling.parts.superconductive_data_center_tech.description` 6a71a93d
+### `earth_tech:industry_cooling.parts.superconductive_data_center_tech.description` e604601b
 
-You build each Superconductive Data Center in a permanently shadowed crater.
+You build each Cryo Data Center in a permanently shadowed crater.
 
 ### `earth_tech:industry_cooling.parts.ice_extractor_research.name` dc427020
 
@@ -2217,9 +2217,9 @@ Mass Driver energy −50%
 ### `earth_tech:space_launch.parts.driver_efficiency.description` e3b0c442
 
 
-### `earth_tech:lunar_laser_uplink_tech.name` 2e86034a
+### `earth_tech:lunar_laser_uplink_tech.name` 2e36b910
 
-Lunar Laser Uplink
+Laser Uplink
 
 ### `earth_tech:lunar_laser_uplink_tech.description` e3b0c442
 
@@ -2307,9 +2307,9 @@ Broadcast Tower
 ### `earth_tech:broadcast_tower_tech.addon.description` e3b0c442
 
 
-### `earth_tech:fusion_accord_tech.name` 80c61a7c
+### `earth_tech:fusion_accord_tech.name` fa9b4774
 
-The Fusion Accord
+Fusion Accord
 
 ### `earth_tech:fusion_accord_tech.description` e3b0c442
 
@@ -2333,9 +2333,9 @@ Ark-class
 
 Earth's yards build Arks (big: repair and flak).
 
-### `earth_tech:lunar_land_grant_tech.name` c8506a99
+### `earth_tech:lunar_land_grant_tech.name` 0ecbe20c
 
-Lunar Land Grant
+Mining Charter
 
 ### `earth_tech:lunar_land_grant_tech.description` e3b0c442
 
@@ -3565,6 +3565,10 @@ Closes the open view, or skips a scene's slides.
 ### `panels:menu.key_read.text` 6bb9bd87
 
 Reads on from a story page.
+
+### `panels:menu.key_complete.text` bf2351db
+
+Takes the gray word ahead of the cursor in the Text editor. Esc hides it.
 
 ### `panels:menu.key_indent.text` 4bbcc421
 

@@ -51,6 +51,7 @@ const KEYS = [
   { id: 'speed', text: 'menu.key_speed', keys: ['1', '2', '3', '4', '5'] },
   { id: 'close', text: 'menu.key_close', keys: ['Esc'] },
   { id: 'read', text: 'menu.key_read', keys: ['Enter'] },
+  { id: 'complete', text: 'menu.key_complete', keys: ['Tab'] },
   { id: 'indent', text: 'menu.key_indent', keys: ['Tab', 'Shift+Tab'] },
   { id: 'save', text: 'menu.key_save', keys: ['Ctrl+S'] },
   { id: 'undo', text: 'menu.key_undo', keys: ['Ctrl+Z'] },

@@ -29,7 +29,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   sent are unmoved. **Focus reaches Fringe**, an equal share as any ticked track; Fringe still
   adds nothing to the pool. **Focus lasts through the retirement gap**, at the ticks and share
   held at the retirement; what the player sends stops. **Projects raise Earth's rate:** Deep
-  Space Telescope +4 a day, Artificial Cognition +3, Lunar Laser Uplink +2, in all, split over
+  Space Telescope +4 a day, Artificial Cognition +3, Laser Uplink +2, in all, split over
   the tracks with passive growth and part of passive (Focus and the gain multipliers apply, the
   gaps too, not counted as made), for as long as the project lasts. The Retirement panel says
   what Earth's scientists do in the gap; the left list's Earth Tech line shows only its rate.

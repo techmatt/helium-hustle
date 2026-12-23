@@ -414,6 +414,26 @@ export function blockHalfTyped(old: Entry[], next: Entry[]): boolean {
   return old.length === next.length && old.some((e, k) => block.includes(e.op) && next[k].op === 'unparsed');
 }
 
+/** (461) Whether a number of `text` is being typed at `caret`: the caret touches one (a repeat
+ * count's `x` included), or stands where one goes and none is there yet, on a line `text` holds
+ * more often than `base` (the text as applied) does. Applied so, "1x" on the way to "12x" would run as 1. */
+export function numberHalfTyped(text: string, caret: number, base: string): boolean {
+  const from = text.lastIndexOf('\n', caret - 1) + 1;
+  const end = text.indexOf('\n', caret);
+  const line = text.slice(from, end < 0 ? text.length : end);
+  const times = (all: string) => all.split('\n').filter((l) => l === line).length;
+  if (/^\s*#/.test(line) || times(text) <= times(base)) return false;
+  const [left, right] = [line.slice(0, caret - from), line.slice(caret - from)];
+  // Digits just before the caret, or just after it, no part of a word (`CAP2`, `helium-3`).
+  if (/(?<![\w.]|\w-)[\d.,]*\d[.,]?$/.test(left)) return true;
+  if (/(?<![\w.]|\w-)$/.test(left) && /^[\d.,]*\d/.test(right)) return true;
+  // Just past a repeat count's `x`.
+  if (/^\s*\d+ ?[x×*]$/i.test(left)) return true;
+  // The place of a number deleted, or not typed yet: a count's, an `up to`'s, a comparison's.
+  if (/^\s*$/.test(left) && /^ ?[x×*] /i.test(right)) return true;
+  return /(\bup to( rank)?|[<>=≤≥]) ?$/i.test(left) && /^ ?(%|and\b|or\b|$)/i.test(right);
+}
+
 /** An instruction's line (`line`, as the instruction panel lists it) put into a program's
  * text lines: below line `cursor` with its indent (one deeper under an `if`, `else` or
  * `while` line), or on line `cursor` when that is empty. A block line (`if`, `while`,

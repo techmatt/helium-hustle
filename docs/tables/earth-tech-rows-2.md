@@ -15,11 +15,11 @@ The grid and the tracks' levers: [earth-tech.md](earth-tech.md). A cost is a pro
 | 3 | Carrier-class | ship | Earth's yards build Carriers (big: missiles and flak). |  |
 | 4 | — | empty |  |  |
 | 5 | Broadcast Tower | project | Project Broadcast Tower (40,000 Credits, 2,000 Circuit Boards, 10,000 Energy): Every market's demand rises 0.2 points a day, up to Promote's limit. | Promote commands: +10% Demand a Promote adds. |
-| 6 | The Fusion Accord | project | Project The Fusion Accord (25,000 Credits, 1,500 Helium-3, 1,000 Science): Helium-3 demand is 50% higher at every launch. |  |
+| 6 | Fusion Accord | project | Project Fusion Accord (25,000 Credits, 1,500 Helium-3, 1,000 Science): Helium-3 demand is 50% higher at every launch. |  |
 | 7 | — | empty |  |  |
 | 8 | Society Axiom | Axiom | The Axiom lasts until the timeline ends. Cortex: +1 Serenity Axiom. | Income: +10% Every credit earned. |
 | 9 | Ark-class | ship | Earth's yards build Arks (big: repair and flak). |  |
-| 10 | Lunar Land Grant | project | Project Lunar Land Grant (15,000 Credits, 1,500 Science): You gain 25% more land from each purchase and at each run's start. |  |
+| 10 | Mining Charter | project | Project Mining Charter (15,000 Credits, 1,500 Science): You gain 25% more land from each purchase and at each run's start. |  |
 | 11 | Philanthropy Foundation | project | Project Philanthropy Foundation (20,000 Credits, 1,000 Science): Fund commands cost 50% less. |  |
 | 12 | Unity | passive | Fund commands: −50% Cut to the other axes. |  |
 

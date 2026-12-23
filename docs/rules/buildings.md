@@ -28,10 +28,10 @@ active. The price paid is added to the run's `paid` book for the type (per resou
 purchase moves no ideology score (242, ideology.md). Starting buildings and run-start bonus buildings take no land.
 
 **Energy in a price** (Matt, 2026-12-08; 300): the Smelter's first copy takes 25 energy, the
-Superconductive Data Center's and Proving Grounds' 100, the Fusion Plant's 200, each growing
+Cryo Data Center's and Proving Grounds' 100, the Fusion Plant's 200, each growing
 at the building's `cost_scaling` like its other costs. The cap rule above does the rest:
 energy's cap (100, and 50 a Battery) bounds the copies, so a fifth Smelter (127) waits for a
-Battery, as does a second Superconductive Data Center (150) or Proving Grounds (110). The energy comes out of
+Battery, as does a second Cryo Data Center (150) or Proving Grounds (110). The energy comes out of
 the stock; a program's `build` (step 6) pays it before buildings' upkeep (step 7).
 
 A `requires` (on a building or command, [commands.md](commands.md)) is one of: `none`;
@@ -97,7 +97,7 @@ copy whose price passes the cap; the Vault lifts that ceiling with credits.
 **Earth Tech's buildings** (Matt's grid, Dec 5; 271; numbers from 277's read where named; card
 art since 275). Each is buildable while its row's flag is held ([earth_tech_rows.md](earth_tech_rows.md)).
 **Regolith Electrolysis** (Industry R4): 2 land, ×1.5, makes 1.5 titanium and 1 propellant
-a day for 8 energy and 3 regolith. **Superconductive Data Center** (Industry R7's pick): 2
+a day for 8 energy and 3 regolith. **Cryo Data Center** (Industry R7's pick): 2
 land, ×1.5, 600 credits, 40 titanium, 20 circuits and 100 energy, 3 processors for 3 ice and 2
 energy a day. **Fusion Plant** (Industry R11): 3 land, 60 energy a day for 1 Helium-3; its price
 includes 200 energy, the ignition. **Mass Driver** (Aerospace R2): a segment of one

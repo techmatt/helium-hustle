@@ -27,6 +27,12 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   moves ([principles.md](../principles.md)).
 - **Tuning.** Every number is open. Matt plays the UI build and decides where fine-tuning
   starts. A better main story quest is designed later.
+- **Short names (Matt, Dec 23; 461).** Excavator, Class D to S Theorems, Laser Uplink, Mining
+  Charter, Power Export Treaty, Fusion Accord and Cryo Data Center (were Regolith Excavator, Abstract
+  Theorems: Class D..., Lunar Laser Uplink, Lunar Land Grant, Lunar Power Exchange, The Fusion Accord,
+  Superconductive Data Center): they complete quickly and fit. Ids stay; Lunar Cartography keeps its
+  name. Programs with an old name keep reading and are written back with the new one, the one
+  compatibility asked for. *Default (461):* the research group is still "Abstract Theorems".
 - **Placeholder content.** Many thresholds, texts and numbers are placeholders. Don't spend
   items adjusting them (reachability, wording) until content is designed for real; bug hunts
   and QA may list them, not fix them.
@@ -76,10 +82,10 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
 - **Launches are the main income (Matt, Dec 9; 310, #10636, #10639).** Launches are 60%+ of a
   skilled player's credits (the Act 2 generalist's, speculators on and both counters played,
   up to each seed's first win). Reach it by cutting other income (Cloud Compute first: early-run
-  bootstrap income, not the main earner; Proving Grounds, the Exchange's energy sales, other
+  bootstrap income, not the main earner; Proving Grounds, the Power Export Treaty's energy sales, other
   command credits) or raising launch pay, demand, pads or shipments, in any mix; improve the
   generalist's launching before cutting further. *310's mix:* Act 2's launch pay ×3.5 (`act2_pay_mult`; Act 1, the tutorial, as before); its command
-  credits fade as `half / (half + the run's command credits)` (half 3,000; Act 1 in full); Exchange energy
+  credits fade as `half / (half + the run's command credits)` (half 3,000; Act 1 in full); Treaty energy
   0.1 credits; Rhetoric's credits halved; Proving Grounds unchanged.
 - **Launch pads return (Matt, Dec 18; 403).** After a launch a pad is returning for
   `launch_cooldown` days: it neither loads nor launches (one timer, both effects), keeps its good,

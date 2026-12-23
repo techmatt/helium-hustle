@@ -15,11 +15,11 @@ A dash is an empty slot; "or" is a "Pick one".
 | 3 | 250,000 | Tender-class (ship) | Momentum Tether (research) | Carrier-class (ship) | — |
 | 4 | 333,333 | Regolith Electrolysis (building) | Hornet-class (ship) | — | Theorize gives Insight (passive) |
 | 5 | 416,666 | Grid Recalibration (research) | Heavy Lift (passive) or Mass Driver energy −50% (passive) | Broadcast Tower (project) | — |
-| 6 | 500,000 | Earth Grid Expansion (project) | — | The Fusion Accord (project) | Dream relief +50% (research) |
-| 7 | 583,333 | Superconductive Data Center (building) or Ice Extractors +25% (research) | Lunar Laser Uplink (project) | — | Creative Frenzy (passive) |
+| 6 | 500,000 | Earth Grid Expansion (project) | — | Fusion Accord (project) | Dream relief +50% (research) |
+| 7 | 583,333 | Cryo Data Center (building) or Ice Extractors +25% (research) | Laser Uplink (project) | — | Creative Frenzy (passive) |
 | 8 | 666,666 | Industry Axiom (Axiom) | Aerospace Axiom (Axiom) | Society Axiom (Axiom) | Fringe Axiom I (Axiom) |
 | 9 | 750,000 | Dreadnought-class (ship) | Ranger-class (ship) | Ark-class (ship) | 100 starting science (project, passive) |
-| 10 | 833,333 | — | — | Lunar Land Grant (project) | Fringe Axiom II (Axiom) |
+| 10 | 833,333 | — | — | Mining Charter (project) | Fringe Axiom II (Axiom) |
 | 11 | 916,666 | Fusion Plant (building) | Rapid Cycling (research) | Philanthropy Foundation (project) | Retirement gaps −40% (passive) |
 | 12 | 1,000,000 | Total Mobilization (passive) | AEGIS Program (project) | Unity (passive) | Swarm Jammer (project) |
 

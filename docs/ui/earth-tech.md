@@ -54,9 +54,10 @@ open, says "Grows only from Focus, its own project and the Earth Tech you direct
   socket, "Tech level k: empty"). The line runs to the last row's node, lit in the track's color up
   to the last reached node and on toward the next by the points' share. A ticked row
   (Matt, Dec 14) has its whole border in the track's color and a darker tone over the row.
-  A node's labels keep to its slot (at 1280 about 63 px): a long name wraps to two lines
-  (368; three below 1600 px, 458), breaking only at spaces (398) and after its own hyphen
-  (458), a word too long for the slot ending in an ellipsis, cut past the last line, and
+  A node's labels keep to its slot (at 1280 about 63 px): a long name wraps to three lines
+  (four below 1600 px, 461: a branch shows both its names), breaking only at spaces (398) and after its own hyphen
+  (458), and one with a word too long for a slot below 1600 px has a short form there
+  (`SHORT_NAMES`, 461: "Dreadnought" for Dreadnought-class), so none is cut; and
   "seen in timeline N" on one line (two below 1600 px), each whole in its title and the
   hover card (252).
 - **Nodes are Cortex nodes,** a round socket with the track's emblem. States: reached

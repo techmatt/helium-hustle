@@ -40,9 +40,9 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   something to projects. A project may take up to 50 energy a day (`energy_per_day`, beside
   `other_per_day`; the credit and other limits unchanged), and energy works like any other
   project resource: set rates, `fund <project> all`, and excess sending (the 50 a day covers
-  set rates and excess together). Over-cap energy goes to projects first; the Lunar Power
-  Exchange sells what is left (299's default, agreed). His costs: the Lunar Power Exchange
-  500 titanium (from 1,000) and 2,500 energy; the Lunar Laser Uplink 5,000 energy for its
+  set rates and excess together). Over-cap energy goes to projects first; the Power Export
+  Treaty sells what is left (299's default, agreed). His costs: the Power Export Treaty
+  500 titanium (from 1,000) and 2,500 energy; the Laser Uplink 5,000 energy for its
   1,000 titanium; the Broadcast Tower 10,000 energy for its 2,000 titanium; the Swarm Jammer
   5,000 energy for its 1,000 Helium-3; AEGIS 10,000 energy added.
 - **The Deep Space Telescope, Act 1's capstone (Matt, 2026-11-30; 177).** Its costs are
@@ -93,7 +93,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   would cut goes to open projects needing it, funded ones first, then the rest top to bottom;
   never below the cap; the daily limit covers set rates and excess together; credits and
   science (no cap) only by set rates. The card shows it and counts it in "Done in N days".
-  *(default, 299)* Projects take the excess before the Lunar Power Exchange sells it.
+  *(default, 299)* Projects take the excess before the Power Export Treaty sells it.
 - **Retirement gap (2026-11-21).** Retirement opens a gap (placeholder length) simulated
   day by day, unseen at Act 1's end (no calendar yet), in which only slow systems run: ideology decays
   proportionally toward zero (one half-life for all three axes, placeholder

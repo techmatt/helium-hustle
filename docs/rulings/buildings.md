@@ -22,7 +22,7 @@ boredom's tagged buildings [boredom.md](boredom.md). The rules: [../rules/buildi
   propellant becomes a steady expense.
 - **Energy in a price (Matt, 2026-12-08; 300).** Energy is something you spend to build, so
   Batteries limit how many copies of some buildings you can have: the Smelter (25), the
-  Superconductive Data Center (100) and Proving Grounds (100) add energy to the next copy's
+  Cryo Data Center (100) and Proving Grounds (100) add energy to the next copy's
   price, growing at the building's own `cost_scaling`; the rule refusing a price over its
   resource's cap does the rest, as for the Fusion Plant's 200. Their other costs and every
   other building stay as they were; Act 1 included.

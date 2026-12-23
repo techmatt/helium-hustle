@@ -171,6 +171,9 @@ const live = {
   activeTheorems: new Set<string>(),
   /** Theorems the engine says can be learned now. */
   canLearn: new Set<string>(),
+  /** (461) Theorems a right-click takes back: learned, not working yet (in planner mode, any
+   * in the plan). */
+  canUnlearn: new Set<string>(),
   /** (432) Planner mode is on: the tree drawn is the plan (`cortexPlanner.ts`). */
   planning: false,
   /** (434) Each branch's free Axioms (in planner mode the plan's): its marks glow while any. */
@@ -201,6 +204,7 @@ function refresh(cx: CortexView): void {
   live.theorems = new Set(cx.theorems.filter((t) => t.learned).map((t) => t.id));
   live.activeTheorems = new Set(cx.theorems.filter((t) => t.active).map((t) => t.id));
   live.canLearn = new Set(cx.theorems.filter((t) => t.can_learn).map((t) => t.id));
+  live.canUnlearn = new Set(cx.theorems.filter((t) => t.can_unlearn).map((t) => t.id));
   live.axFree = Object.fromEntries(cx.sectors.map((x) => [x.id, x.axioms_free]));
 }
 /** (434, Matt, Dec 21) An Axiom mark is always in its branch's full color; it glows while
@@ -491,13 +495,16 @@ function Cortex({ s }: { s: Store }) {
     if (plan) return planDo({ type: 'learn', theorem: t.id }, () => `Planned ${t.name} as talent ${numberOf(t.id)}`);
     if (!act({ type: 'cortex_learn', theorem: t.id })) return;
     const now = store.view.cortex?.theorems.find((x) => x.id === t.id)?.active;
-    if (drafting()) return say(`Drafted ${t.name}: committed when you resume`);
+    if (drafting()) return say(`Drafted ${t.name}: committed when you resume (right-click takes it back)`);
     say(now ? `Learned ${t.name}` : store.view.cortex?.waits ? `Learning ${t.name} at your next retirement` : `Queued ${t.name}: it waits for its Axioms or your next retirement`);
   };
-  // 432: a planned Theorem is taken out by a right-click (planner mode only: the real tree
-  // frees a Theorem by a respec), so it can be placed again later in the order.
+  // 432: a planned Theorem is taken out by a right-click, so it can be placed again later in
+  // the order. 461: so is one learned but not working yet (learned while paused), as a talent
+  // in the draft; one that works takes a respec.
   const unlearn = (t: Theorem) => {
-    if (plan && live.theorems.has(t.id)) planDo({ type: 'unlearn', theorem: t.id }, () => `Removed ${t.name} from the plan`);
+    if (!live.canUnlearn.has(t.id)) return;
+    if (plan) return planDo({ type: 'unlearn', theorem: t.id }, () => `Removed ${t.name} from the plan`);
+    if (act({ type: 'cortex_unlearn', theorem: t.id })) say(`Took back ${t.name}: its Axioms are free again`);
   };
   const respec = () => {
     if (plan) return planDo({ type: 'clear' }, () => 'Plan cleared: your real talents are unchanged');
@@ -925,9 +932,9 @@ function Cortex({ s }: { s: Store }) {
                     data-draft={live.draft.has(t.id) ? '1' : '0'}
                     data-plan-number={plan ? (planNumbers(t.id)[0] ?? '') : undefined}
                     aria-disabled={!can}
-                    // Planner mode only: elsewhere a plaque keeps the browser's own menu.
+                    // Elsewhere a plaque keeps the browser's own menu.
                     onContextMenu={
-                      plan
+                      plan || live.canUnlearn.has(t.id)
                         ? (e) => {
                             e.preventDefault();
                             unlearn(t);

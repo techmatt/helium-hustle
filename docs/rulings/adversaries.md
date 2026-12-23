@@ -89,7 +89,7 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   - *Actions*, never the same one twice in a row; effects stack. Land rush: the land price
     rises by a multiple of the player's last purchase price set by Attention, the extra fading.
     Grid disruption: a daily energy drain sized by Attention, fading. Lunar fracking: disables
-    copies of one building type (Regolith Excavator, Ice Extractor, Refinery, Solar Panel or
+    copies of one building type (Excavator, Ice Extractor, Refinery, Solar Panel or
     Launch Pad), a share set by Attention, for a while. Sizes and fades: `configs/`.
   - *Tuning (307):* X is the skilled player's (the generalist's) median land at that point;
     his effects linger across runs; the ask stays under in-run Insight income; paying a

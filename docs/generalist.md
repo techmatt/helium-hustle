@@ -122,7 +122,7 @@ are behaviors, never its counts or days, and frozen: nothing regenerated per rul
 (the players as a pair, [rulings/sim-players.md](rulings/sim-players.md)).
 
 **What it buys of Earth Tech's buildings:** Meditation Gardens while it dreams (Society's
-second row: the `TrackFirst` rows take Society only to its first), Mass Driver segments, Regolith Electrolysis, Vaults; the Fusion Plant and Superconductive Data Center
+second row: the `TrackFirst` rows take Society only to its first), Mass Driver segments, Regolith Electrolysis, Vaults; the Fusion Plant and Cryo Data Center
 when granted at a timeline's start (`hh-sim late-row`); Proving Grounds (above). AEGIS is
 funded once open (a `Project` row); Earth Tech's other projects are not; Artificial
 Cognition is, as quest 2.2's objective. The table's rows each won a read

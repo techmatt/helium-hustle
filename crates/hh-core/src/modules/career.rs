@@ -296,7 +296,7 @@ pub fn new_run(r: &Rules, g: &mut GameState) {
         ..Run::default()
     };
     for (res, &v) in &r.p.economy.starting_resources {
-        // 271: starting land × `land_gain_mult` (the Lunar Land Grant), as every land gain.
+        // 271: starting land × `land_gain_mult` (the Mining Charter), as every land gain.
         let v = if res == super::economy::LAND { super::economy::land_gain(r, g, v) } else { v };
         g.run.resources.insert(res.clone(), v);
     }

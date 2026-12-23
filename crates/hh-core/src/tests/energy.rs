@@ -1,4 +1,4 @@
-//! Item 300 (Matt, 2026-12-08): energy as a price. The Smelter, Superconductive Data Center
+//! Item 300 (Matt, 2026-12-08): energy as a price. The Smelter, Cryo Data Center
 //! and Proving Grounds take energy for each copy, so Batteries bound how many; a project may
 //! take up to `energy_per_day` energy a day, from set rates and excess production together.
 
@@ -102,7 +102,7 @@ fn a_capped_resource_feeding_a_project_reads_to_projects() {
 }
 
 /// The done-when's second bar: with excess sending on and energy at its cap, an open project
-/// that costs energy gains at most 50 a day of it, and the Lunar Power Exchange sells only
+/// that costs energy gains at most 50 a day of it, and the Power Export Treaty sells only
 /// what is left.
 #[test]
 fn excess_energy_funds_a_project_up_to_50_and_the_exchange_sells_the_rest() {
@@ -120,19 +120,19 @@ fn excess_energy_funds_a_project_up_to_50_and_the_exchange_sells_the_rest() {
         g.amount("credits") - credits
     };
     let paid = |g: &GameState| projects::progress(g, uplink).and_then(|m| m.get("energy")).copied().unwrap_or(Fx::ZERO);
-    // Excess off: the Exchange sells all 120.
+    // Excess off: the Treaty sells all 120.
     r.apply(&mut g, &Action::SetExcessFunding { on: false }).unwrap();
     let all_sold = day(&mut g, "120");
     assert_eq!(paid(&g), Fx::ZERO);
     assert_eq!(g.amount("energy"), cap);
-    // On: 50 to the Uplink, the Exchange sells 70 of it.
+    // On: 50 to the Uplink, the Treaty sells 70 of it.
     r.apply(&mut g, &Action::SetExcessFunding { on: true }).unwrap();
     let sold = day(&mut g, "120");
     assert_eq!(paid(&g), f("50"), "at most 50 a day");
     assert_eq!(projects::excess_rate(&g, uplink, "energy"), f("50"));
     assert_eq!(g.amount("energy"), cap, "the stock stays at its cap");
-    assert_eq!(g.run.today.overflow.get("energy").copied(), Some(f("70")), "the clamp cuts what the Exchange sold");
-    assert_eq!(sold * f("120"), all_sold * f("70"), "the Exchange sold 70 of 120");
+    assert_eq!(g.run.today.overflow.get("energy").copied(), Some(f("70")), "the clamp cuts what the Treaty sold");
+    assert_eq!(sold * f("120"), all_sold * f("70"), "the Treaty sold 70 of 120");
     // Less over the cap than the limit: the project takes it all, nothing sells.
     assert_eq!(day(&mut g, "30"), Fx::ZERO);
     assert_eq!(paid(&g), f("80"));

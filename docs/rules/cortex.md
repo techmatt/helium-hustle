@@ -96,7 +96,7 @@ the active setup, then start-of-run talents pay.
 client sends `cortex_draft` before the first, which keeps the build as it stands
 (`Career.cortex_draft`, for the view). While a draft is open nothing in the build starts
 (`cortex::promote` takes nothing), so no grant pays and no once-a-run limit is spent; a rank
-added in the draft is only a build entry, so taking it back frees its point at once, and
+added in the draft is only a build entry, so taking it back frees its point (a Theorem's its Axioms, 461) at once, and
 removing a talent active before the draft is pending as above. The next day played commits
 it first (`cortex::commit_draft`, in `Rules::advance`, before the day): the build's additions
 start by the rule above and Head start pays then. A retirement while paused applies the
@@ -150,6 +150,7 @@ Insight record, [timeline-records.md](timeline-records.md)).
 | `cortex_add {node, part}` | not unlocked; no such node; a split without a part (or a part on a node without parts); locked; at full rank (a split owned: the part switches, free); no free point |
 | `cortex_remove {node}` | no rank held; it would strand a node (one already cut off doesn't count, 458) or unpay a Theorem |
 | `cortex_learn {theorem}` | learned; too few free Axioms |
+| `cortex_unlearn {theorem}` | not learned, or already working (461: only a drafted or waiting one comes back) |
 | `cortex_respec` | not unlocked |
 | `cortex_draft` (opens a draft; nothing if one is open: *Draft*) | not unlocked |
 | `save_talents {slot, name, plan?}` (`slot` null: a new setup; `plan`: the planner's, saved in place of the build) | not unlocked; no such setup; a blank or overlong name; a `plan` that is not a legal tree in its order |

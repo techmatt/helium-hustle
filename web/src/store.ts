@@ -20,6 +20,7 @@ import { Clock, isSpeed, offeredSpeed, type Speed } from './clock';
 import {
   engine,
   type Action,
+  type Completion,
   type InstructionGroup,
   type LastRun,
   type LinesRun,
@@ -1118,6 +1119,11 @@ export function programInstructions(text: string, cursor: number): InstructionGr
   return engine.programInstructions(game.state, text, cursor);
 }
 
+/** (461) The Text mode's gray completion against the game in play. */
+export function programComplete(text: string, line: number): Completion | null {
+  return engine.programComplete(game.state, text, line);
+}
+
 // ---- ticking and saves ----------------------------------------------------------------
 
 /** Plays `ticks` days, stopping after a forced retirement, and (the clock's wakes, not a
@@ -1573,7 +1579,7 @@ function firstSeed(): string {
 }
 
 /** The actions that edit the Cortex build (376: made while paused, a draft). */
-const CORTEX_EDITS = new Set(['cortex_add', 'cortex_remove', 'cortex_learn', 'cortex_respec', 'load_talents']);
+const CORTEX_EDITS = new Set(['cortex_add', 'cortex_remove', 'cortex_learn', 'cortex_unlearn', 'cortex_respec', 'load_talents']);
 
 /** Applies an engine action between ticks; returns whether it applied. */
 export function act(action: Action): boolean {

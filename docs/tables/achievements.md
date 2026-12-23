@@ -27,7 +27,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 | Helium Flood | Ship 300 Helium-3 in a single day. |
 | Long Haul | Have a single run last 8 years. |
 | Freight Line | Complete 200 shipments in one run. |
-| Conscience Vote | Complete all three rank-5 ideology projects (Lunar Power Exchange, AI Consciousness Act, Universal Research Archive) in one timeline. |
+| Conscience Vote | Complete all three rank-5 ideology projects (Power Export Treaty, AI Consciousness Act, Universal Research Archive) in one timeline. |
 | Full Mind | Spend 11 talent points in one timeline. |
 
 ## Row 3 (Act 2)

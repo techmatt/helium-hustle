@@ -454,7 +454,7 @@ fn conditional_logic_opens_the_basic_gauges_grouped() {
     }
     // A building owned once this career stays on offer after it is sold.
     g.career.owned_buildings.insert("excavator".into());
-    assert!(owned(&g).contains(&"Regolith Excavator".to_string()), "{:?}", owned(&g));
+    assert!(owned(&g).contains(&"Excavator".to_string()), "{:?}", owned(&g));
     // The instructions panel (334): one `if` entry, every reading among its choices, a
     // per-thing gauge's things named with their kind.
     let panel = crate::program_text::instructions(&r, &g, "", 0);

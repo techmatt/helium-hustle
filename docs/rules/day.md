@@ -33,7 +33,7 @@ counts it. Before each tick `Rules::advance` commits an open Cortex draft (376,
     a speculator is here (demand); then Scout Study's science (earth_tech_rows).
 11. The day's **rate** per resource is kept for the Resources panel's per-day number (programs),
     then the **clamp**: what is over a cap first funds open projects
-   ([projects-ships.md](projects-ships.md#excess-production)), then a completed Lunar Power Exchange
+   ([projects-ships.md](projects-ships.md#excess-production)), then a completed Power Export Treaty
     sells what is left over its cap, then today's production past a cap is cut (a stock over its cap keeps what it
     held without it), energy and boredom cut to their caps (boredom has none in Act 1), the cut counted as overflow, and
     every resource lifted to zero (economy, *Over-cap stock*).

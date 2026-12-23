@@ -892,6 +892,15 @@ fn remove_blocker_in(g: Option<&GameState>, setup: &CortexSetup, n: &CortexNode)
     }
     if overspent(g, &setup).is_some() {
         return Some(match g {
+            // 461: a Theorem not working yet comes out by itself too ([`unlearn`]).
+            Some(g)
+                if setup
+                    .theorems
+                    .iter()
+                    .any(|t| can_unlearn(g, t) && c.theorem(t).is_some_and(|t| t.sectors.contains(&n.sector))) =>
+            {
+                "Can't remove: its Axiom pays for a learned Theorem. Take the Theorem back first.".into()
+            }
             Some(_) => "Can't remove: its Axiom pays for a learned Theorem. Respec frees it.".into(),
             // 432: a plan's Theorem comes out by itself (`PlanEdit::Unlearn`).
             None => "Can't remove: its Axiom pays for a planned Theorem. Remove the Theorem first.".into(),
@@ -961,6 +970,38 @@ pub fn learn(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
     }
     take(target_mut(g), id);
     relist(g);
+    promote(r, g);
+    Ok(())
+}
+
+/// (461) Whether Theorem `id` can be taken back: learned in the build, and either not in the
+/// active setup or (learned again after a respec) learned in the open draft. One that works
+/// takes a respec, as before.
+pub fn can_unlearn(g: &GameState, id: &str) -> bool {
+    let drafted = g.career.cortex_draft.as_ref().is_some_and(|b| !b.theorems.contains(id));
+    unlocked(g) && target(g).theorems.contains(id) && (drafted || !g.career.cortex.theorems.contains(id))
+}
+
+/// (461) Takes back a Theorem [`can_unlearn`] allows: its Axioms are free in the build again at
+/// once, as a talent's point is ([`remove`]). A loaded list drops its entry.
+pub fn unlearn(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
+    open_check(g)?;
+    let t = content().cortex.theorem(id).ok_or_else(|| format!("cortex: no theorem {id:?}"))?;
+    if !target(g).theorems.contains(id) {
+        return Err(format!("{}: not learned", t.label));
+    }
+    if !can_unlearn(g, id) {
+        return Err(format!("{}: it works already. Respec frees it.", t.label));
+    }
+    let build = target_mut(g);
+    ensure_order(build);
+    build.theorems.remove(id);
+    build.order.retain(|e| e != id);
+    if let Some(l) = g.career.cortex_auto.as_mut() {
+        l.retain(|e| e != id);
+    }
+    relist(g);
+    settle(g);
     promote(r, g);
     Ok(())
 }
@@ -1122,7 +1163,7 @@ pub enum PlanEdit {
     Remove { node: String },
     /// Learns a Grand Theorem with the plan's Axioms.
     Learn { theorem: String },
-    /// Drops a learned Theorem (the real tree has no such action: there a respec frees it).
+    /// Drops a learned Theorem (on the real tree only one not working yet, [`unlearn`]).
     Unlearn { theorem: String },
     /// Replaces the plan with a saved setup, to edit ([`plan_from`]).
     Load { setup: CortexSetup },

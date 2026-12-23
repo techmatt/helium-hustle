@@ -546,7 +546,8 @@ impl Op {
     /// (351) A command line naming a grouped row's id (`promote_titanium`, as saved before
     /// 351) as its group and target (`promote` on `titanium`); any other line as it was.
     /// (A pad verb's line saved before 393 is read as its command's by `legacy_pad_line`.)
-    /// (420) A `focus` line's target is put in the tracks' own order.
+    /// (420) A `focus` line's target is put in the tracks' own order. (461) Inline lines naming
+    /// a thing by an old name take its name now.
     pub fn unlegacy(self) -> Op {
         match self {
             Op::Command { command, target: None, count, up_to_rank } => {
@@ -570,6 +571,11 @@ impl Op {
                     Some(id) => Op::Act { verb: Verb::Research, target: Some(id.to_string()), tab: None, amount: None },
                     None => Op::Act { verb, target: Some(t), tab, amount },
                 }
+            }
+            // 461: inline lines are kept as text: an old name in them becomes the name now.
+            Op::Act { verb: Verb::LoadInline, target: Some(t), tab, amount } => {
+                let target = crate::program_text::renamed_inline(&t).unwrap_or(t);
+                Op::Act { verb: Verb::LoadInline, target: Some(target), tab, amount }
             }
             op => op,
         }

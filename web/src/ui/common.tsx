@@ -477,12 +477,14 @@ export function numBelow(x: Fx | number, limit: Fx | number): string {
 export function ShortNote({ v, s, compact = false, cap = null }: { v: View; s: ShortView; compact?: boolean; cap?: Fx | null }) {
   // `compact` (334, program rows): "needs <icon> 154", the rest in the hover; `cap` (340, a
   // need over the resource's storage cap, the engine's `ShortView.cap`): "· cap 100" after it.
+  // 461: the right column's narrow slot keeps the icon and the amount alone (style.css `.short-word`).
   return (
     <span class="short-note" data-over-cap={cap !== null ? '' : undefined}>
-      needs <ResChip v={v} id={s.resource} />
+      <span class="short-word">needs </span>
+      <ResChip v={v} id={s.resource} />
       {num(s.need)}
       {compact ? '' : `, had ${hadText(s)}`}
-      {cap !== null ? ` · cap ${num(cap)}` : ''}
+      {cap !== null && <span class="short-word"> · cap {num(cap)}</span>}
     </span>
   );
 }

@@ -1,0 +1,336 @@
+//! The Text mode's gray completion (461, docs/rules/programs-text.md, *Completion*): the rest
+//! of the word being typed at the end of a line, or nothing. It offers only what the
+//! instruction panel lists ([`instructions`], itself the editor's own lists) and the
+//! player's variables, and only where the line would then read, so it holds no list and no
+//! grammar of its own.
+
+use std::collections::BTreeSet;
+
+use serde::Serialize;
+
+use super::*;
+use crate::modules::programs::variables::well_formed;
+
+/// What Tab would take: `show`, the gray text after the caret; `insert` goes in place of the
+/// `back` characters before the caret (UTF-16 units, as the page counts), 0 unless the name's own
+/// capitals differ from what was typed (a variable, a saved program, a talent setup).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Completion {
+    pub show: String,
+    pub back: usize,
+    pub insert: String,
+}
+
+/// One way the line could go on: `full`, the line from its start to where the completion
+/// stops, and `sample`, a whole line that starts so (it must read where the line stands).
+struct Way {
+    full: String,
+    sample: String,
+}
+
+/// How many ways that match are tried where the line stands: one that doesn't fit there (an
+/// `else` with no `if`) gives way to the next, but a line that is wrong anyway stops soon.
+const TRIES: usize = 6;
+
+/// The words of an instruction's label before its first slot: `build`, `set pads`.
+fn phrase(label: &str) -> &str {
+    let cut = label.find(['<', '[', '"', '{']).unwrap_or(label.len());
+    label[..cut].trim_end().trim_end_matches(" N%").trim_end_matches(" N").trim_end()
+}
+
+/// (461) The completion of text line `line` of `text`, the caret at its end; `None` where
+/// nothing is plainly right.
+pub fn complete(r: &Rules, g: &GameState, text: &str, line: usize) -> Option<Completion> {
+    let lines: Vec<&str> = text.split('\n').collect();
+    let raw = *lines.get(line)?;
+    let body = raw.trim_start();
+    // A note, inline code, or nothing typed yet.
+    if body.is_empty() || body.starts_with('#') || body.contains(['{', '}']) {
+        return None;
+    }
+    let indent = &raw[..raw.len() - body.len()];
+    // The text with `sample` as this line, and whether the line then reads (any but red).
+    let read = |sample: &str| -> (Parsed, bool) {
+        let new = format!("{indent}{sample}");
+        let mut with = lines.clone();
+        with[line] = &new;
+        let p = parse(r, g, &with.join("\n"));
+        let ok = p.lines.get(line).is_some_and(|l| l.status != "red" && l.status != "blank");
+        (p, ok)
+    };
+    let reads = |sample: &str| read(sample).1;
+    let groups = instructions(r, g, "", 0);
+    let items = || groups.iter().flat_map(|x| &x.items);
+    if let Some(open) = body.find(['"', '\u{201c}']) {
+        return quoted(body, open, items(), &reads);
+    }
+
+    let set = body.split_whitespace().next() == Some("SET");
+    // The typed line, lowercase, one space between words, a last space kept.
+    let typed = {
+        let end = if body.ends_with(char::is_whitespace) { " " } else { "" };
+        format!("{}{end}", norm(body))
+    };
+    // A repeat count in front (`4x`, `BATCH x`): only a command follows it.
+    let (count, rest) = split_count(body, &typed);
+    let word = last_word(body);
+    let caps = word.is_some_and(well_formed);
+    let words = || -> Option<Completion> {
+        if set || rest.trim().chars().count() < 2 {
+            return None;
+        }
+        let all = ways(items(), rest, body, count.is_some());
+        // A whole one already (`buy`, `build solar panel`) goes on only to its `up to `.
+        let whole = all.iter().any(|w| norm(&w.full) == rest.trim_end());
+        let way = all
+            .iter()
+            .filter(|w| starts(&w.full, rest) && (!whole || w.full.ends_with(' ')))
+            .take(TRIES)
+            .find(|w| reads(&format!("{}{}", count.unwrap_or(""), w.sample)))?;
+        shown(way.full.chars().skip(rest.chars().count()).collect())
+    };
+    let variable = || variable(g, &lines, line, body, word?, set, &read, items());
+    if caps {
+        variable().or_else(words)
+    } else {
+        words().or_else(variable)
+    }
+}
+
+/// A completion that adds `rest` after the caret; none for a space alone, which would not show.
+fn shown(rest: String) -> Option<Completion> {
+    (!rest.trim().is_empty()).then(|| Completion { insert: rest.clone(), show: rest, back: 0 })
+}
+
+/// Whether `full` goes on from `typed` (lowercase, single spaces).
+fn starts(full: &str, typed: &str) -> bool {
+    let full: String = full.replace('\u{2212}', "-").to_lowercase();
+    full.len() > typed.len() && full.starts_with(typed)
+}
+
+/// A leading repeat count of `body` (its text, to put before a sample) and what `typed` holds
+/// after it.
+fn split_count<'a>(body: &'a str, typed: &'a str) -> (Option<&'a str>, &'a str) {
+    let is_count = |w: &str| w.parse::<u32>().is_ok() || well_formed(w);
+    let sign = |c: char| matches!(c, 'x' | 'X' | '×' | '*');
+    let mut words = body.split_whitespace();
+    let (Some(a), b) = (words.next(), words.next()) else {
+        return (None, typed);
+    };
+    // How many words the count takes: `4x`, or `4 x`.
+    let n = if a.strip_suffix(sign).is_some_and(|w| w.parse::<u32>().is_ok()) {
+        1
+    } else if is_count(a) && b.is_some_and(|b| b.chars().count() == 1 && b.chars().all(sign)) {
+        2
+    } else {
+        return (None, typed);
+    };
+    // The byte after the count's last word and one space.
+    let after = |s: &str| {
+        let mut at = 0;
+        for _ in 0..n {
+            at += s[at..].len() - s[at..].trim_start().len();
+            at += s[at..].find(char::is_whitespace).unwrap_or(s.len() - at);
+        }
+        at
+    };
+    let at = after(body);
+    let head = &body[..at + body[at..].chars().next().map_or(0, char::len_utf8)];
+    (Some(head), typed.get(after(typed) + 1..).unwrap_or(""))
+}
+
+/// Every way the panel's entries let a line that starts as `typed` go on, in the panel's
+/// order: each entry's own words, then (once those and a letter are typed) each thing it can
+/// name, then `up to ` after a thing whose line takes it. `body`: the line as it was typed
+/// (a condition's variables read only in capitals). `counted`: commands alone.
+fn ways<'a>(items: impl Iterator<Item = &'a Instruction> + Clone, typed: &str, body: &str, counted: bool) -> Vec<Way> {
+    let mut out: Vec<Way> = Vec::new();
+    let way = |full: &str, sample: &str| Way { full: full.to_string(), sample: sample.to_string() };
+    // The readings a condition can name, from the `if` entry's choices.
+    let readings: Vec<&str> = items
+        .clone()
+        .filter(|i| i.label.starts_with("if "))
+        .flat_map(|i| &i.choices)
+        .filter_map(|c| c.text.strip_prefix("if ")?.split_once(" > ").map(|(reading, _)| reading))
+        .collect();
+    for i in items {
+        let head = phrase(&i.label);
+        if head.starts_with('#') || (counted && !is_command(&i.text)) {
+            continue;
+        }
+        if head == "if" {
+            // The panel lists these two only where they fit; here the line itself says where.
+            out.push(way("else", "else"));
+            out.push(way("else if", &format!("else {}", i.text)));
+        }
+        out.push(way(head, &i.text));
+        let heads: &[&str] = match head {
+            "if" => &["if ", "else if "],
+            "while" => &["while "],
+            _ => &[],
+        };
+        for h in heads {
+            let Some(after) = typed.strip_prefix(h) else { continue };
+            // The clause being typed: the first, or the one past `and` or `or`.
+            let from =
+                [" and ", " or "].iter().filter_map(|j| after.rfind(j).map(|at| at + j.len())).max().unwrap_or(0);
+            if !after[from..].trim().is_empty() {
+                let lead = &typed[..h.len() + from];
+                let words: Vec<&str> = body.split_whitespace().take(lead.split_whitespace().count()).collect();
+                let kept = words.join(" ");
+                out.extend(readings.iter().map(|x| way(&format!("{lead}{x}"), &format!("{kept} {x} > 0"))));
+            }
+        }
+        // A thing after its verb: from its first letter.
+        let named = typed.strip_prefix(head).and_then(|t| t.strip_prefix(' ')).unwrap_or("");
+        if !heads.is_empty() || head == "load" || head == "load talents" {
+            continue;
+        }
+        let up_to = ["[up to rank K]", "[up to N]"].into_iter().find(|t| i.label.contains(t));
+        let tail = up_to.map(|t| format!(" {} ", t.trim_matches(['[', ']']).trim_end_matches([' ', 'N', 'K'])));
+        let mut whole: Vec<String> = Vec::new();
+        if i.choices.is_empty() {
+            whole.push(head.to_string());
+        }
+        for c in &i.choices {
+            // The numbers the panel fills in are the player's to type.
+            let full = [" up to 2", " 2", " max"].iter().find_map(|t| c.text.strip_suffix(t)).unwrap_or(&c.text);
+            let name = full.strip_prefix(head).map_or("", str::trim_start);
+            if named.trim().is_empty() || name.is_empty() || name.starts_with(|x: char| x.is_ascii_digit()) {
+                continue;
+            }
+            // `focus` names several, a comma between: the last one, not one named already.
+            match typed.rfind(',').filter(|_| head == "focus") {
+                Some(at) => {
+                    let (lead, last) = (&typed[..=at], &typed[at + 1..]);
+                    let had = lead["focus".len()..].split(',').any(|x| x.trim() == name);
+                    if !had && !last.trim().is_empty() {
+                        let space = if last.starts_with(' ') { " " } else { "" };
+                        let full = format!("{lead}{space}{name}");
+                        out.push(way(&full, &full));
+                    }
+                }
+                None => out.push(way(full, &c.text)),
+            }
+            whole.push(full.to_string());
+        }
+        if let Some(tail) = tail {
+            for full in whole.iter().filter(|f| starts(typed, &format!("{f} ")) || typed == format!("{f} ")) {
+                out.push(way(&format!("{full}{tail}"), &format!("{full}{tail}1")));
+            }
+        }
+    }
+    out
+}
+
+/// Whether a line is a command's, which a repeat count may lead.
+fn is_command(text: &str) -> bool {
+    matches!(parse_plain(text), Ok(Op::Command { .. }))
+}
+
+/// The word at the end of `body` that could be a variable's start: a letter first, nothing
+/// but a space or a sign before it.
+fn last_word(body: &str) -> Option<&str> {
+    let at = body
+        .rfind(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+        .map_or(0, |i| i + body[i..].chars().next().map_or(0, char::len_utf8));
+    let before = body[..at].chars().next_back();
+    let open = before.is_none_or(|c| c.is_whitespace() || matches!(c, '<' | '>' | '=' | '%' | '+' | '-'));
+    (open && body[at..].starts_with(|c: char| c.is_ascii_alphabetic())).then(|| &body[at..])
+}
+
+/// The first of the player's variables (the table's, and the text's header lines') that
+/// `word` starts, if one can stand there: the line then reads, naming it.
+#[allow(clippy::too_many_arguments)]
+fn variable<'a>(
+    g: &GameState,
+    lines: &[&str],
+    line: usize,
+    body: &str,
+    word: &str,
+    set: bool,
+    read: &dyn Fn(&str) -> (Parsed, bool),
+    mut items: impl Iterator<Item = &'a Instruction>,
+) -> Option<Completion> {
+    let lead = &body[..body.len() - word.len()];
+    // At a line's start from the second letter; past a `SET X =` a lowercase word is a reading's.
+    if (lead.is_empty() && word.len() < 2)
+        || (set && lead.contains('=') && !word.starts_with(|c: char| c.is_ascii_uppercase()))
+    {
+        return None;
+    }
+    let mut names: BTreeSet<String> = g.career.variables.keys().cloned().collect();
+    for (_, l) in lines.iter().enumerate().filter(|(k, _)| *k != line) {
+        match header(l) {
+            Some((n, _)) => {
+                names.insert(n);
+            }
+            None if l.trim().is_empty() || l.trim().starts_with('#') => {}
+            None => break,
+        }
+    }
+    let up = word.to_uppercase();
+    if names.contains(&up) {
+        return None;
+    }
+    let command = items.find(|i| is_command(&i.text)).map_or(String::new(), |i| format!(" x {}", i.text));
+    // The least that makes a whole line of it: nothing (a number's place), a comparison or a
+    // `SET`'s right side, a command to repeat.
+    let tails = ["", " = 1", command.as_str()];
+    let stands = |n: &str| {
+        tails.iter().any(|t| {
+            let (p, ok) = read(&format!("{lead}{n}{t}"));
+            let entry = p.lines.get(line).and_then(|l| l.entry).and_then(|e| p.entries.get(e));
+            ok && entry.is_some_and(|e| e.variables().contains(&n))
+        })
+    };
+    let name = names.iter().find(|n| n.starts_with(&up)).filter(|n| stands(n))?;
+    let show = name[word.len()..].to_string();
+    // Typed in small letters, the word is written again in capitals: only those read.
+    Some(if word == up {
+        Completion { insert: show.clone(), show, back: 0 }
+    } else {
+        Completion { show, back: word.len(), insert: name.clone() }
+    })
+}
+
+/// A saved program's or talent setup's name being typed after its opening quote (at byte
+/// `open`), its closing quote, and for a program ` into `.
+fn quoted<'a>(
+    body: &str,
+    open: usize,
+    mut items: impl Iterator<Item = &'a Instruction>,
+    reads: &dyn Fn(&str) -> bool,
+) -> Option<Completion> {
+    let quote = body[open..].chars().next()?;
+    let close = if quote == '"' { '"' } else { '\u{201d}' };
+    let (head, typed) = (norm(&body[..open]), &body[open + quote.len_utf8()..]);
+    if !["load", "load talents"].contains(&head.as_str()) || typed.trim().is_empty() {
+        return None;
+    }
+    let program = head == "load";
+    let end = if program { " into " } else { "" };
+    let label = if program { "load \"" } else { "load talents \"" };
+    let item = items.find(|i| i.label.starts_with(label))?;
+    let names = item.choices.iter().map(|c| c.name.as_str());
+    let mut names = names.filter(|n| ![programs::NO_SAVED_PROGRAMS, programs::NO_SAVED_TALENTS].contains(n));
+    let lead = &body[..open + quote.len_utf8()];
+    let sample = |n: &str| format!("{lead}{n}{close}{}", if program { " into A" } else { "" });
+    // Past the closing quote: the rest of ` into `.
+    if let Some((name, after)) = typed.rsplit_once(close) {
+        let known = names.any(|n| n == name);
+        return (known && end.starts_with(after) && reads(&sample(name)))
+            .then(|| shown(end[after.len()..].to_string()))?;
+    }
+    let same = |a: char, b: char| a == b || a.to_lowercase().eq(b.to_lowercase());
+    let n = typed.chars().count();
+    let begins = |x: &str| x.chars().count() >= n && x.chars().zip(typed.chars()).all(|(a, b)| same(a, b));
+    let name = names.find(|x| begins(x)).filter(|x| reads(&sample(x)))?;
+    let show = format!("{}{close}{end}", name.chars().skip(n).collect::<String>());
+    // A saved name is matched as it is written: its own capitals replace the ones typed.
+    Some(if name.starts_with(typed) {
+        Completion { insert: show.clone(), show, back: 0 }
+    } else {
+        Completion { show, back: typed.encode_utf16().count(), insert: format!("{name}{close}{end}") }
+    })
+}

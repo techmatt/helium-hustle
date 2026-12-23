@@ -10,7 +10,7 @@ its keys while on (which and how much: [../tables/ideology.md](../tables/ideolog
 
 | Key | Source | Applies to |
 |---|---|---|
-| `excavator_output_mult` | Regolith Processing (research) | Regolith Excavator output |
+| `excavator_output_mult` | Regolith Processing (research) | Excavator output |
 | `fabricator_output_mult` | Precision Lithography (research), Cortex (449: Cold Fabrication) | Fabricator output |
 | `power_plant_output_mult` | Grid Recalibration (research, from Earth Tech) | Solar Panel, Fuel Cell Array and Fusion Plant output |
 | `building_upkeep_mult` | Earth Tech (the Industry Axiom's add-on) | every building's upkeep |

@@ -483,6 +483,15 @@ function Emblem({ t }: { t: EarthTechTrackView }) {
   );
 }
 
+/** (461) A name with a word too long for a slot below 1600 px, and what its node says there
+ * instead (style.css .et-short); the hover and the card keep the whole name. */
+const SHORT_NAMES: Record<string, string> = { 'Dreadnought-class': 'Dreadnought' };
+
+/** A name as its words, each its own box (style.css .et-word): lines break only at spaces (398:
+ * "Overclocki / ng" at 1280) and after a name's own hyphen (458: "Tender-…"). */
+const words = (name: string) =>
+  name.split(' ').flatMap((w, i) => [i > 0 ? ' ' : null, ...w.split(/(?<=-)/).map((x, k) => <span class="et-word" key={`${i}.${k}`}>{x}</span>)]);
+
 type NodeState = 'reached' | 'waiting' | 'next' | 'seen' | 'unknown' | 'locked';
 
 function Node({
@@ -530,11 +539,15 @@ function Node({
       {u.capstone && <span class="et-pick-one et-capstone-tag">Capstone</span>}
       <Socket t={t} u={u} st={st} known={known} picked={picked} hover={part} onPart={setPart} onPick={pick} />
       <span class="et-nlabel">
-        {/* Lines break only at spaces (398: "Overclocki / ng" at 1280) and after a name's own
-            hyphen (458: "Tender-…"); a word too long for the slot ends in an ellipsis (each
-            word its own cut box, style.css .et-word). */}
         <span class="et-nname" {...tip(shownName)}>
-          {shownName.split(' ').flatMap((w, i) => [i > 0 ? ' ' : null, ...w.split(/(?<=-)/).map((x, k) => <span class="et-word" key={`${i}.${k}`}>{x}</span>)])}
+          {SHORT_NAMES[shownName] ? (
+            <>
+              <span class="et-long">{words(shownName)}</span>
+              <span class="et-short">{words(SHORT_NAMES[shownName])}</span>
+            </>
+          ) : (
+            words(shownName)
+          )}
         </span>
         {lab.seen && <span class="et-seen-in" {...tip(`seen in timeline ${u.seen_in}`)}>seen in timeline {u.seen_in}</span>}
         {toGo && (

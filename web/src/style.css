@@ -879,6 +879,12 @@ ul.plain {
   width: max-content;
   padding-right: 80px;
 }
+/* 461: the gray completion after the caret, which Tab takes; never in the text. */
+.te-ghost {
+  color: var(--muted);
+  opacity: 0.75;
+  user-select: none;
+}
 /* See-through, so the colored text shows under a selection. */
 .te-area::selection {
   color: transparent;
@@ -3764,6 +3770,13 @@ button.go:hover:not(:disabled) {
 .lines:not(.block-lines) .line.logic:not([data-op='if'], [data-op='else_if'], [data-op='while'], [data-op='else'], [data-op='note']) .line-main > .line-status {
   min-width: 3.5em;
 }
+/* 461 (Matt, Dec 23): a failing Build or Research line's slot is that narrow below 1600 px: the
+   icon and the amount, no "needs" ("need…" said nothing) and no "· cap 10" (its amber says so). */
+@media (max-width: 1599px) {
+  .lines:not(.block-lines) .line.logic .short-word {
+    display: none;
+  }
+}
 .line-status.locked,
 .line-status.over-cap {
   color: var(--accent-text);
@@ -5062,7 +5075,7 @@ button.go:hover:not(:disabled) {
   box-sizing: border-box;
   padding: 0 3px;
 }
-/* A name wraps to two lines within the node's slot (368), cut only past that, the whole in its
+/* A name wraps to three lines within the node's slot (368; 461: a branch's two names), cut only past that, the whole in its
    title and the hover card (252); "seen in" stays one line. The time to go wraps freely.
    Lines break only at spaces (Matt via 398: `break-word` cut "Overclocki / ng" at 1280) and
    after a name's own hyphen (458): each word is its own nowrap box, a word wider than the slot ending in an ellipsis. */
@@ -5073,8 +5086,8 @@ button.go:hover:not(:disabled) {
   word-break: normal;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 .et-word {
   display: inline-block;
@@ -5083,6 +5096,18 @@ button.go:hover:not(:disabled) {
   text-overflow: ellipsis;
   white-space: nowrap;
   vertical-align: top;
+}
+/* 461: a name too long for a narrow slot has a short one there. */
+.et-short {
+  display: none;
+}
+@media (max-width: 1599px) {
+  .et-long {
+    display: none;
+  }
+  .et-short {
+    display: inline;
+  }
 }
 .et-seen-in {
   max-width: 100%;
@@ -5244,7 +5269,8 @@ button.go:hover:not(:disabled) {
   font-weight: 600;
   color: var(--text);
 }
-/* 458: at 1280 a slot is ~60 px: a narrower label column, a third line for a name and "seen in
+/* 458: at 1280 a slot is ~60 px: a narrower label column, a name on up to four
+   lines (461: a branch's two names), and "seen in
    timeline N" on two, so few names are cut. */
 @media (max-width: 1599px) {
   .et-row,
@@ -5258,14 +5284,14 @@ button.go:hover:not(:disabled) {
     padding: 0;
   }
   .et-nname {
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
   }
   .et-seen-in {
     white-space: normal;
   }
   .et-chain {
-    height: 140px;
+    height: 154px;
   }
 }
 /* A row the track leaves empty (268): a dim dashed socket in its slot. */

@@ -605,6 +605,48 @@ fn a_paused_draft_grants_nothing_until_resume_which_pays_once() {
     assert_eq!(u.amount("credits") - before, f("500"));
 }
 
+/// (461) A Theorem learned while paused is taken back in the same pause, its Axioms free again
+/// and the draft with no change left; one that works takes a respec.
+#[test]
+fn a_theorem_learned_in_a_draft_can_be_taken_back() {
+    let r = rules();
+    let mut g = open(&r);
+    set(&mut g, cortex::INSIGHT, "900000000");
+    let ends = |g: &GameState| cortex::axioms_earned(g, cortex::target(g));
+    // Both of the Theorem's capstones.
+    while ends(&g) < 2 {
+        let before = cortex::spent(cortex::target(&g));
+        for n in &crate::content::content().cortex.nodes {
+            if ["serenity", "logic"].iter().any(|s| n.id.starts_with(s)) {
+                let part = (n.kind == crate::content::NodeKind::Split).then_some(0);
+                let _ = add(&r, &mut g, &n.id, part);
+            }
+        }
+        assert!(cortex::spent(cortex::target(&g)) > before, "the tree fills");
+    }
+    let id = "theorem-serenity-logic";
+    let (learn, back) = (Action::CortexLearn { theorem: id.into() }, Action::CortexUnlearn { theorem: id.into() });
+    let shown = |g: &GameState| r.view(g).cortex.unwrap().theorems.into_iter().find(|t| t.id == id).unwrap();
+    assert!(r.apply(&mut g, &back).is_err(), "not learned");
+    let was = cortex::target(&g).clone();
+    r.apply(&mut g, &Action::CortexDraft).unwrap();
+    r.apply(&mut g, &learn).unwrap();
+    assert!(shown(&g).can_unlearn && !shown(&g).can_learn);
+    let why = r.apply(&mut g, &Action::CortexRemove { node: "logic-x".into() }).unwrap_err();
+    assert!(why.contains("Take the Theorem back"), "{why}");
+    r.apply(&mut g, &back).unwrap();
+    assert_eq!(cortex::target(&g), &was, "the build as it was");
+    let v = r.view(&g).cortex.unwrap();
+    assert_eq!(v.draft_changes, 0);
+    assert!(shown(&g).can_learn, "its Axioms are free");
+    // Learned and played on, it works: a respec's to free, from the draft too.
+    r.apply(&mut g, &learn).unwrap();
+    r.advance(&mut g, 1);
+    assert!(g.career.cortex.theorems.contains(id));
+    r.apply(&mut g, &Action::CortexDraft).unwrap();
+    assert!(!shown(&g).can_unlearn && r.apply(&mut g, &back).is_err());
+}
+
 /// Matt (Dec 19; 408): Save writes the plan as shown, an uncommitted draft applied (and a
 /// loaded list's entries not yet taken), and commits nothing; loading it gives that tree.
 #[test]

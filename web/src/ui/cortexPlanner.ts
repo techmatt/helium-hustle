@@ -80,7 +80,7 @@ export function overlay(cx: CortexView, p: CortexPlanView): CortexView {
     }),
     theorems: cx.theorems.map((t) => {
       const q = theorems.get(t.id);
-      return { ...t, learned: !!q?.learned, active: !!q?.learned, draft: false, can_learn: !!q?.can_learn };
+      return { ...t, learned: !!q?.learned, active: !!q?.learned, draft: false, can_learn: !!q?.can_learn, can_unlearn: !!q?.learned };
     }),
   };
 }

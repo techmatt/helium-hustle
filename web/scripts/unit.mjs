@@ -61,7 +61,7 @@ import {
   sorted,
   wipeEverything,
 } from '../src/saves.ts';
-import { blockHalfTyped, blockLen, canIndent, clauseModulo, clauseValue, variableNamed, indentRow, indentText, insertedAt, insertLine, matchOrigins, moveLines, originsOf, otherUnit, readingEntries, readingGroups, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
+import { blockHalfTyped, blockLen, canIndent, clauseModulo, clauseValue, variableNamed, indentRow, indentText, insertedAt, insertLine, matchOrigins, moveLines, numberHalfTyped, originsOf, otherUnit, readingEntries, readingGroups, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
 
 const cases = [
   [0, '0'],
@@ -268,6 +268,16 @@ edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b
   const x3 = { op: 'command', command: 'b', count: 3 };
   assert.deepEqual(matchOrigins([lines(['c'])[0], x3], [lines(['c'])[0], { ...x3, count: 1 }, x3]), [0, null, 1], 'an exact match beats one by instruction');
   assert.deepEqual(matchOrigins(lines(['if X', 'b']), lines(['if X', '  b'])), [0, 1], 'indent aside');
+}
+// 461: a number still being typed holds the auto-apply; `|` is the caret.
+{
+  const typing = (marked, base = '') => numberHalfTyped(marked.replace('|', ''), marked.indexOf('|'), base);
+  for (const t of ['1|', '1x|', '1|x idle', '|x idle', 'build solar panel up to 6|', 'build solar panel up to |', 'if credits > 5|', 'if credits > |', 'if credits < |3000', 'SET LOW = 3|', 'idle\nrun smelter 2|', 'fund humanists up to rank -|1', 'if run day % 1|0 < 5'])
+    assert.equal(typing(t), true, t);
+  for (const t of ['idle|', '12x idle|', '12x |idle', 'build solar panel| up to 6', 'if CAP2| > 5', '# 12|', '1x idle\nidle|', '|', 'set pads helium-3|'])
+    assert.equal(typing(t), false, t);
+  assert.equal(typing('12x| idle', '12x idle\nsell'), false, 'a line as it stands applied');
+  assert.equal(typing('2x idle\nsell\n2x| idle', '2x idle\nsell\n5x idle'), true, 'another line alike does not let it through');
 }
 // Pads full but short of propellant (140): counted for the yellow Launch Pad card and dot.
 {

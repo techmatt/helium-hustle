@@ -935,7 +935,7 @@ impl Generalist {
         // A Recreation Dome's daily cut (361), boredom priced.
         g += daily_relief(v, b.id) * boredom_price(v);
         if grants(b.id) {
-            // A step a processor it grants (272: the Superconductive Data Center's 3 were
+            // A step a processor it grants (272: the Cryo Data Center's 3 were
             // valued as one).
             let step = earner_cmd(v).map_or(Fx::ZERO, |c| step_credits(v, c));
             g += step * granted(b.id);
@@ -1016,7 +1016,7 @@ impl Generalist {
             .buildings
             .iter()
             .filter(|b| b.unlocked && !b.at_limit && grants(b.id) && !cases::never(b.id))
-            // (Per processor granted, 272: the Superconductive Data Center's 3.)
+            // (Per processor granted, 272: the Cryo Data Center's 3.)
             .min_by_key(|b| Self::worth(v, b) / granted(b.id).max(Fx::ONE))?;
         let reach = self.income.rate.mul_int(self.patience as i64) + amount(v, "credits");
         if v.processors >= upto && (upto < self.rank_procs || Self::worth(v, b) > reach) {
@@ -1526,7 +1526,7 @@ impl Generalist {
                 // The rank-5 project's credits, and the ship's (299): at least `fund_share` (the
                 // ship's: `ship_share`, 378) of
                 // the credits earned a day, as Fund takes its share of the steps (from what is
-                // left over alone, growth spent every credit first: 4133's Power Exchange never
+                // left over alone, growth spent every credit first: 4133's Power Export Treaty never
                 // got more than 440 of its 2,000 credits in a timeline; a ship, one a timeline).
                 if (side || shipping) && ours && res == "credits" && paid < *need && amount(v, res) > Fx::ZERO {
                     let pct = if shipping { self.ship_share } else { self.fund_share };

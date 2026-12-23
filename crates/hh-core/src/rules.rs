@@ -198,6 +198,7 @@ impl Rules {
             Action::CortexAdd { node, part } => cortex::add(self, &mut h, node, *part),
             Action::CortexRemove { node } => cortex::remove(self, &mut h, node),
             Action::CortexLearn { theorem } => cortex::learn(self, &mut h, theorem),
+            Action::CortexUnlearn { theorem } => cortex::unlearn(self, &mut h, theorem),
             Action::CortexRespec => cortex::respec(&mut h),
             Action::CortexDraft => cortex::open_draft(&mut h),
             Action::SaveTalents { slot, name, plan } => cortex::save_setup(self, &mut h, *slot, name, plan.as_ref()),

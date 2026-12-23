@@ -425,6 +425,14 @@ pub fn program_instructions(state_json: &str, text: &str, cursor: u32) -> Result
     Ok(to_json(&hh_core::program_text::instructions(&r, &g, text, cursor as usize)))
 }
 
+/// (461) The Text mode's gray completion of text line `line`, the caret at its end:
+/// `{"show", "back", "insert"}`, or `null` (`hh_core::program_text::complete`).
+#[wasm_bindgen]
+pub fn program_complete(state_json: &str, text: &str, line: u32) -> Result<String, JsValue> {
+    let (r, g) = load(state_json)?;
+    Ok(to_json(&hh_core::program_text::complete(&r, &g, text, line as usize)))
+}
+
 /// (432) One step of the Cortex's planner mode: `plan_json` (a Cortex setup the page holds,
 /// no part of any state) after `edit_json` (`hh_core::modules::cortex::PlanEdit`; `""`: no
 /// edit), as `{"setup", "view"}` (`hh_core::view::Planned`). A refused edit throws why.

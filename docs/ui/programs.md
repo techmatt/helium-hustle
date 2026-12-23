@@ -54,6 +54,8 @@ every hover naming a command (`helpText.ts`, `commandHelp`): Blocks and right-co
 the row's name, the Text mode's note column, the Commands panel's Add button.
 In the narrow right column the slot keeps 3.5em on every row that can fail, and a longer
 reason gives way before the editors do, so they wrap the same whatever it says (341).
+Below 1600 px that slot shows the icon and the amount alone, without "needs" or the cap
+(461; `.short-word`): the hover has the rest.
 
 **Over the cap.** When the need passes that resource's storage cap (the engine's judgment:
 the shortfall's `ShortView.cap`, set only then, 345), waiting never meets it: the
@@ -71,6 +73,17 @@ the nesting rules refuse does nothing, and the selection follows the line; a typ
 or a control elsewhere reached by keyboard, keeps its Tab. In Text, over selected lines each
 gains or loses two spaces (`indentText`; Shift+Tab also un-indents the caret's line); with
 no lines selected Tab types two spaces.
+
+**Completion** (461). In Text, with the caret at a line's end and nothing selected, gray text
+after it shows the rest of the word (`programComplete`, the engine's: [programs-text.md](../rules/programs-text.md),
+*Completion*), asked for on every keystroke. Tab takes it, typed in as any edit, so Ctrl+Z takes
+it back in one step; typing on ignores it; Esc hides it until the next key (the view stays
+open); Shift+Tab un-indents as ever. It is drawn in the colored layer (`.te-ghost`), never in the
+text area's value, so nothing copies, applies or saves it.
+
+**A number being typed** (461) holds the paused auto-apply while the caret is at it
+(`numberHalfTyped`: a repeat count and its `x`, an `up to`'s, a comparison's), so "1x" on the way to
+"12x" is never applied; Apply is offered meanwhile, and leaving the number or the field applies.
 
 An `if` or `while` row is edited in Blocks even when it names a variable: its reading
 dropdown (431: under group titles, the view's `section`) lists the program variables (the view's `variables`, e.g. PHASE) after the built-in

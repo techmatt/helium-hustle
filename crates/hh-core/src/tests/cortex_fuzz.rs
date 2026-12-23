@@ -142,7 +142,9 @@ fn legal_tree(seeds: std::ops::RangeInclusive<u64>) {
                 }
                 14 => {
                     let t = &c.theorems[rng.below(c.theorems.len() as u64) as usize];
+                    // One learned already is taken back, where it doesn't work yet (461).
                     r.apply(&mut g, &Action::CortexLearn { theorem: t.id.clone() }).is_ok()
+                        || r.apply(&mut g, &Action::CortexUnlearn { theorem: t.id.clone() }).is_ok()
                 }
                 15 => r.apply(&mut g, &Action::CortexDraft).is_ok(),
                 16 => {

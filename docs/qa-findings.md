@@ -159,6 +159,7 @@ over talents an older tree cut off; Enter on a Cortex socket; a saved name respe
 a Metaprogramming line's reason; Cortex hints and hovers (Theorems, drafts, splits, respec, permanent
 points); `until done` and `fund` help; "Career best rank" after a fall; Conditional Logic's card in Act 1;
 Earth Tech's rows the day before a `focus` line; hovers of research kept for good; the startup tag's contrast.
+Rows 401-404 (461): the four 458 left deferred (Theorem, half-typed number, two at 1280).
 
 ## Deferred (Matt's decisions)
 

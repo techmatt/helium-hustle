@@ -13,7 +13,7 @@ Every positive rank, on any axis, also adds 0.25% to Focus's share. A negative r
 
 | Rank | Kind | Milestone |
 |---|---|---|
-| 5 | project | Lunar Power Exchange (2,000 Credits, 300 Science, 500 Titanium, 2,500 Energy; funding it needs rank 2): Energy past its cap sells for 0.1 credits each. |
+| 5 | project | Power Export Treaty (2,000 Credits, 300 Science, 500 Titanium, 2,500 Energy; funding it needs rank 2): Energy past its cap sells for 0.1 credits each. |
 | 10 | passive | Shipyards: Shipyard output ×1.2, while the rank is at least 10 |
 | 15 |  | Requires Act 3 |
 | 20 |  | Requires Act 3 |
@@ -36,7 +36,7 @@ Every positive rank, on any axis, also adds 0.25% to Focus's share. A negative r
 
 - **Per rank:** Tagged buildings and research cost ÷1.1 a rank (never land); The boredom tool works ×1.1 a rank; Focus and the Earth Tech you send are 2.5% stronger per positive rank.
 - **Tagged buildings:** Fabricator, Research Lab.
-- **Tagged research:** Abstract Theorems: Class D, Abstract Theorems: Class C, Abstract Theorems: Class B, Abstract Theorems: Class A, Abstract Theorems: Class S.
+- **Tagged research:** Class D Theorems, Class C Theorems, Class B Theorems, Class A Theorems, Class S Theorems.
 - **Boredom tool:** Theorize: relieves 0.1 boredom each time it runs, ×1.1 a rank; costs 2 Energy, makes 1 Science.
 
 | Rank | Kind | Milestone |

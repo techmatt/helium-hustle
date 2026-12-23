@@ -642,8 +642,8 @@ fn kept_under(g: &GameState, resource: &str, cap: Option<Fx>) -> Fx {
 /// today's overflow. Anything below zero (an upkeep tolerance) is lifted to zero.
 ///
 /// 299: what each stock would lose is read first (`keep`, before any take changes today's
-/// stock), and goes first to projects (`projects::fund_excess`), then to the Lunar Power
-/// Exchange's sale; the clamp cuts what is left.
+/// stock), and goes first to projects (`projects::fund_excess`), then to the Power Export
+/// Treaty's sale; the clamp cuts what is left.
 pub fn clamp(r: &Rules, g: &mut GameState) {
     // In key order, so `keeps[i]` is `ids[i]`'s and an id is found by a binary search.
     let ids: Vec<String> = g.run.resources.keys().cloned().collect();
@@ -690,7 +690,7 @@ pub fn clamp(r: &Rules, g: &mut GameState) {
     }
 }
 
-/// 283: each completed project's `sell_excess` (the Lunar Power Exchange) sells what the
+/// 283: each completed project's `sell_excess` (the Power Export Treaty) sells what the
 /// clamp is about to cut of its resource at its own price, as income under its name
 /// (`project:<id>`); credits' own clamp follows.
 fn sell_excess(r: &Rules, g: &mut GameState, keeps: impl Fn(&str) -> Option<Fx>) -> bool {

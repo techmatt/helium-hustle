@@ -129,7 +129,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   before. Start-of-run talents pay when bought, at most once a run. The view shows pending
   removals and additions. *(defaults, 224)* A split's switch and a respec wait for the
   retirement too (a loaded setup since 290 takes what it can at once: *Ordered setups*); a Theorem is learned at once when the working setup has its
-  Axioms; the start-of-run talent is Head start. Its grant is granted as starting
+  Axioms (one learned while paused comes back by a right-click, as a drafted talent does: Matt, Dec 23; 461); the start-of-run talent is Head start. Its grant is granted as starting
   credits are, not counted as credits earned (Matt, Dec 3; 234).
 - **Changes while paused are a draft (Matt, Dec 15; 376).** Goal: try out and undo Cortex
   choices freely while paused; nothing locks in until play resumes. While paused, spending,

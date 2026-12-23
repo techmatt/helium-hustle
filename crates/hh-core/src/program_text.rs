@@ -17,7 +17,9 @@ use crate::state::{
     Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, Op, Reading, SetValue, Tab, Verb, THIS_TAB,
 };
 
+mod complete;
 mod instructions;
+pub use complete::{complete, Completion};
 pub use instructions::{instructions, Instruction, InstructionChoice, InstructionGroup};
 
 /// A program's lines as text, one a line, ending with a newline when not empty.
@@ -301,15 +303,41 @@ pub(crate) fn norm(s: &str) -> String {
     s.replace('\u{2212}', "-").split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
 }
 
+/// (461) Names a row had before, by its id: a program saved or pasted with one still reads, and
+/// is written back with the row's name now.
+const OLD_NAMES: [(&str, &str); 13] = [
+    ("excavator", "regolith excavator"),
+    ("abstract_theorems_d", "abstract theorems: class d"),
+    ("abstract_theorems_c", "abstract theorems: class c"),
+    ("abstract_theorems_b", "abstract theorems: class b"),
+    ("abstract_theorems_a", "abstract theorems: class a"),
+    ("abstract_theorems_s", "abstract theorems: class s"),
+    ("lunar_laser_uplink", "lunar laser uplink"),
+    ("lunar_land_grant", "lunar land grant"),
+    ("power_exchange", "lunar power exchange"),
+    ("fusion_accord", "the fusion accord"),
+    ("superconductive_data_center", "superconductive data center"),
+    ("superconductive_data_center_tech", "superconductive data center"),
+    ("superconductive_data_center_tech", "superconducting data center"),
+];
+
 /// The id a name means among `rows` (id, display name): the display name or
-/// the id itself, case-insensitive.
+/// the id itself, else a name it had before ([`OLD_NAMES`]), case-insensitive.
 fn lookup<'a>(rows: impl Iterator<Item = (&'a String, &'a String)>, words: &str) -> Option<String> {
     let w = norm(words);
     if w.is_empty() {
         return None;
     }
-    let mut rows = rows;
-    rows.find(|(id, name)| norm(name) == w || id.to_lowercase() == w).map(|(id, _)| id.clone())
+    let mut old = None;
+    for (id, name) in rows {
+        if norm(name) == w || id.to_lowercase() == w {
+            return Some(id.clone());
+        }
+        if old.is_none() && OLD_NAMES.iter().any(|(i, n)| i == id && *n == w) {
+            old = Some(id.clone());
+        }
+    }
+    old
 }
 
 /// The command (and its target, 351) a line's words name: a command's name or id
@@ -754,6 +782,16 @@ pub fn inline_lines(code: &str) -> Result<Vec<Entry>, String> {
 /// between.
 pub fn inline_text(entries: &[Entry]) -> String {
     entries.iter().map(entry_text).collect::<Vec<_>>().join("; ")
+}
+
+/// (461) A stored inline text naming a row by an old name ([`OLD_NAMES`]), written again with its
+/// name now; `None` for any other, and for one that doesn't read.
+pub(crate) fn renamed_inline(code: &str) -> Option<String> {
+    let w = norm(code);
+    if !OLD_NAMES.iter().any(|(_, n)| w.contains(n)) {
+        return None;
+    }
+    inline_lines(code).ok().map(|lines| inline_text(&lines))
 }
 
 /// (410) `load {<line>; <line>} into <tab>`, its lines read and written back as

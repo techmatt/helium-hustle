@@ -160,6 +160,8 @@ pub struct TheoremView {
     /// (376) An open draft learned or dropped it (uncommitted until play resumes).
     pub draft: bool,
     pub can_learn: bool,
+    /// (461) Learned and not working yet, so it can be taken back (`cortex::can_unlearn`).
+    pub can_unlearn: bool,
     pub effect: Option<EffectView>,
 }
 
@@ -364,6 +366,7 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
             active: active.theorems.contains(&t.id),
             draft: base.is_some_and(|b| b.theorems.contains(&t.id) != setup.theorems.contains(&t.id)),
             can_learn: cortex::can_learn(g, &t.id),
+            can_unlearn: cortex::can_unlearn(g, &t.id),
             effect: effect_view(c.effect(&t.id), skip),
         })
         .collect();

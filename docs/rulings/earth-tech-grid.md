@@ -36,7 +36,7 @@ generated from content; how the special ones work: [rules/earth_tech_rows.md](..
   commands are open; its old price growth cut is Modular Construction's research
   ([buildings.md](buildings.md)); the Mass Driver is
   one launcher with a picked good, loading 2 a segment a day and launching a full 100 when the
-  energy on hand (at most the cap: Batteries hold it) covers its 200 pulse, a full launch for 270's count; the Lunar Land Grant is
+  energy on hand (at most the cap: Batteries hold it) covers its 200 pulse, a full launch for 270's count; the Mining Charter is
   ×1.25 on every land gain (purchases, a run's starting land); the Fusion Accord multiplies
   Helium-3's demand at launch, past the ceiling; Creative Frenzy's science (Fringe R7) is Research Labs' (`science_output_mult`'s scope); the Fusion Plant's ignition is 200 energy (277; 271's 750,
   5× a Battery's cap, read −4% credits bought against barred, 200 +6.5%); a "Pick one" the design leaves unnamed reads "Pick one".

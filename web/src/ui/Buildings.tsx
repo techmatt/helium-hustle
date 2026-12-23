@@ -359,7 +359,7 @@ export function Card({ v, b, tags, fresh, readOnly = false }: { v: View; b: Buil
               onClick={() => {
                 const n = b.sellable;
                 const all = n >= b.owned;
-                // "Copies of": the content names are singular (165: "Sell all 4 Regolith Excavator?").
+                // "Copies of": the content names are singular (165: "Sell all 4 Excavator?").
                 const what = all ? (b.owned === 1 ? `your one ${b.name}` : `all ${b.owned} copies of ${b.name}`) : `${n} of your ${b.owned} copies of ${b.name} (your last one stays)`;
                 if (confirm(`Sell ${what}? Bought copies refund their land and half their average price paid; free copies (starting or granted), nothing.`)) {
                   actAll(Array.from({ length: n }, () => ({ type: 'sell', building: b.id })));

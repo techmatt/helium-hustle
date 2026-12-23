@@ -9,15 +9,17 @@
 // button or key, pause or resume; `onPlayerSpeed`), never on a program's `set speed`. (328) Header lines first (`RESERVE = 3000`) carry the program variables
 // its lines name: Apply sets each one's initial value (`set_variable`) before the lines.
 // (387) The text is drawn in colors by kind: a colored copy under the clear text area.
+// (461) At the end of a line the copy also shows the engine's completion of the word being typed
+// (`program_complete`) in gray: Tab types it, Esc hides it; it is never in the text.
 
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { engine, type CodeToken, type Entry, type ParsedText, type ProgramView, type View } from '../engine';
 import { slotLetter, thisTabText } from '../format';
-import { act, breakLine, gameEpoch, keepBreakNotice, onPlayerSpeed, parseProgramText, setNotice, store, type Store } from '../store';
+import { act, breakLine, gameEpoch, keepBreakNotice, onPlayerSpeed, parseProgramText, programComplete, setNotice, store, type Store } from '../store';
 import { BREAK_TITLE, DOT_TITLE, ELSE_TITLE, GutterMark, entryStatus, flaggedStatus, noteStatus, type LineStatus } from './Gutter';
 import { InstructionPanel } from './Instructions';
-import { blockHalfTyped, indentText, insertedAt, insertLine, matchOrigins, originsOf } from './programEdit';
+import { blockHalfTyped, numberHalfTyped, indentText, insertedAt, insertLine, matchOrigins, originsOf } from './programEdit';
 import { ProgramTabs } from './ProgramTabs';
 import { cardLockedLine, commandHelp, lineThing, thingHelp, tip } from './helpText';
 import { helpPointAt } from './HelpCard';
@@ -94,6 +96,14 @@ function headerWaiting(r: ParsedText, text: string, baseText: string): boolean {
   const lines = text.split('\n').filter((_, k) => r.lines[k]?.entry != null);
   const named = (n: string) => lines.some((l) => new RegExp(`\\b${n}\\b`).test(l));
   return changedHeaders(r, baseText).some(([n]) => !store.view.variables.some((t) => t.name === n) && !named(n));
+}
+
+/** (461) The caret of the focused text area when it stands at the end of a line with nothing
+ * selected, else null. */
+function lineEnd(a: HTMLTextAreaElement): number | null {
+  const at = a.selectionStart;
+  const end = at === a.value.length || a.value[at] === '\n';
+  return document.activeElement === a && at === a.selectionEnd && end ? at : null;
 }
 
 /** What the draft was last synced to: the program's lines (JSON) and their text. */
@@ -208,6 +218,10 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   // Until the text area is clicked: the last line, so the panel appends.
   const [cursor, setCursor] = useState(() => draft.split('\n').length - 1);
   const caretAfter = useRef<number | null>(null);
+  // 461: where the caret stands when it is at a line's end with nothing selected, else null
+  // (no completion shows); `noGhost`: Esc hid the completion until the next key.
+  const [caret, setCaret] = useState<number | null>(null);
+  const [noGhost, setNoGhost] = useState(false);
   const placed = useRef<Placed | null>(null);
   // The latest of each, for the unmount and page-close handlers.
   const latest = useRef({ draft, base, parsed });
@@ -479,12 +493,22 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   // 391: paused, typing applies itself once it stops; a program's own pause does not
   // apply a draft typed while running (only typing starts the timer). `heldOver`: the
   // draft has an edit the timer won't take (typed while running, a header waiting for a line
-  // to name its variable, or a block line half typed over), so Apply is offered even while paused.
+  // to name its variable, a block line half typed over, or a number being typed), so Apply is
+  // offered even while paused.
   const paused = s.speed === 0;
   const pausedNow = useRef(paused);
   pausedNow.current = paused;
   const [heldOver, setHeldOver] = useState(false);
+  // 461: the timer waits on a number the caret is still at; `nudge` starts it again once the
+  // caret has left it (`noteCursor`, a blur).
+  const heldNumber = useRef(false);
+  const [nudge, setNudge] = useState(0);
+  const typingNumber = () => {
+    const a = area.current;
+    return !!a && document.activeElement === a && numberHalfTyped(a.value, a.selectionStart, latest.current.base.text);
+  };
   useEffect(() => {
+    heldNumber.current = false;
     setHeldOver(!pausedNow.current && draft !== latest.current.base.text);
     if (!pausedNow.current) return;
     const fire = () => {
@@ -502,11 +526,16 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
         setHeldOver(true);
         return;
       }
+      if (typingNumber()) {
+        heldNumber.current = true;
+        setHeldOver(true);
+        return;
+      }
       applyRef.current(true);
     };
     let t = window.setTimeout(fire, AUTO_APPLY_MS);
     return () => window.clearTimeout(t);
-  }, [draft]);
+  }, [draft, nudge]);
 
   // 391: any game-speed change the player makes applies the draft first (its parse brought
   // up to date: a click just after a keystroke keeps the text as typed).
@@ -525,7 +554,38 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
 
   const noteCursor = () => {
     const a = area.current;
-    if (a) setCursor(a.value.slice(0, a.selectionStart).split('\n').length - 1);
+    if (!a) return;
+    setCursor(a.value.slice(0, a.selectionStart).split('\n').length - 1);
+    setCaret(lineEnd(a));
+    if (heldNumber.current && !typingNumber()) {
+      heldNumber.current = false;
+      setNudge((n) => n + 1);
+    }
+  };
+
+  // 461: the completion after the caret. Asked for as each letter is typed (never debounced:
+  // Tab takes what shows), in the text as the area holds it.
+  const ghost = useMemo(() => {
+    if (caret === null || noGhost) return null;
+    try {
+      const line = draft.slice(0, caret).split('\n').length - 1;
+      const c = programComplete(draft, line);
+      return c && { ...c, line };
+    } catch {
+      return null;
+    }
+  }, [draft, caret, noGhost]);
+  // Typed in as any edit, so the browser's undo takes it back in one step.
+  const takeGhost = (a: HTMLTextAreaElement): boolean => {
+    if (!ghost || a.value !== draft || lineEnd(a) !== caret) return false;
+    const at = a.selectionStart;
+    a.setSelectionRange(at - ghost.back, at);
+    if (!document.execCommand('insertText', false, ghost.insert)) {
+      a.setRangeText(ghost.insert, at - ghost.back, at, 'end');
+      setDraft(a.value);
+    }
+    noteCursor();
+    return true;
   };
 
   // An instruction from the panel: a new line below the caret's line with its indent (in
@@ -681,6 +741,11 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
           {textLines.map((line, k) => (
             <div key={k} class={`te-cline${k === brkText ? ' te-break' : ''}`} data-red={result?.lines[k]?.status === 'red' ? '' : undefined} data-load-break={k === brkText ? '' : undefined}>
               {result?.lines[k]?.status === 'red' ? line : codeSpans(line, tokens[k], nameCard(v, parsed?.text === draft ? result : null, k, tokens[k], line, program))}
+              {ghost?.line === k && (
+                <span class="te-ghost" data-testid="text-editor-ghost">
+                  {ghost.show}
+                </span>
+              )}
               {line === '' ? ' ' : null}
             </div>
           ))}
@@ -707,13 +772,31 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
           onMouseUp={noteCursor}
           onSelect={noteCursor}
           onFocus={noteCursor}
+          onBlur={() => {
+            setCaret(null);
+            // 461: the player has left the number.
+            if (heldNumber.current) setNudge((n) => n + 1);
+          }}
           onScroll={sync}
           onKeyDown={(ev) => {
+            // 461: Esc hides the completion (the view stays open) until the next key.
+            if (ev.key === 'Escape' && ghost && !ev.ctrlKey && !ev.altKey && !ev.metaKey) {
+              ev.preventDefault();
+              ev.stopPropagation();
+              setNoGhost(true);
+              return;
+            }
+            if (noGhost && !['Shift', 'Control', 'Alt', 'Meta'].includes(ev.key)) setNoGhost(false);
             // Tab indents (two spaces) rather than leaving the field; Esc still closes the view.
             // 390: over selected lines, Tab indents each and Shift+Tab un-indents them (the
             // caret's line too), as in a code editor.
             if (ev.key !== 'Tab' || ev.ctrlKey || ev.altKey || ev.metaKey) return;
             const a = ev.currentTarget;
+            // 461: Tab takes the completion that shows; with none it indents.
+            if (!ev.shiftKey && takeGhost(a)) {
+              ev.preventDefault();
+              return;
+            }
             const r = indentText(a.value, a.selectionStart, a.selectionEnd, ev.shiftKey);
             ev.preventDefault();
             if (r) {

@@ -231,7 +231,7 @@ function MilestoneTrack({ s, rank, axis, milestones }: { s: Store; rank: number;
         </span>
         {milestones.map((m, i) => {
           // 381: a label is never wider than the room to its nearest neighbor (ranks 5 and 10
-          // on a 20 track at 1280 drew "Lunar Power Exchange" over "Shipyard output ×1.2").
+          // on a 20 track at 1280 drew "Power Export Treaty" over "Shipyard output ×1.2").
           const room = Math.min(...[milestones[i - 1], milestones[i + 1]].filter((x) => x !== undefined).map((x) => Math.abs(x.rank - m.rank)), end);
           // Cheats on (Matt, 289): an unrevealed slot's text shows as a player sees it once
           // revealed, unmarked (Matt, Dec 14); display only. One with nothing in it (15, 20)

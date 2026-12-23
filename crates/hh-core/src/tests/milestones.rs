@@ -70,7 +70,7 @@ fn a_milestone_reached_stays_revealed_after_the_rank_falls_and_the_timeline_ends
     );
     let v = r.view(&g);
     let a = v.ideology.iter().find(|a| a.axis == "nationalist").unwrap();
-    assert_eq!(a.milestones[0].text.as_deref(), Some("Opens the Lunar Power Exchange project"));
+    assert_eq!(a.milestones[0].text.as_deref(), Some("Opens the Power Export Treaty project"));
     assert_eq!(a.milestones[1].text.as_deref(), Some("Shipyard output ×1.2 while rank 10 or more"));
     // 15 and 20 (Matt, 2026-12-08): nothing there in Act 2, said whether reached or not.
     assert!(a.milestones[2..].iter().all(|m| m.text.as_deref() == Some("Requires Act 3") && m.cheat_text.is_none()));
@@ -78,7 +78,7 @@ fn a_milestone_reached_stays_revealed_after_the_rank_falls_and_the_timeline_ends
     let labels: Vec<_> = a.milestones.iter().map(|m| (m.label.as_str(), m.lit)).collect();
     assert_eq!(
         labels,
-        [("Lunar Power Exchange", true), ("Shipyard output ×1.2", true), ("Act 3", false), ("Act 3", false)]
+        [("Power Export Treaty", true), ("Shipyard output ×1.2", true), ("Act 3", false), ("Act 3", false)]
     );
     // Back to rank 3 in the same timeline: the project's circle stays lit (its best reached
     // 5), the passive's goes out (it holds only at 10 or more).

@@ -44,7 +44,7 @@ credits, a building count) is not seen.
 | M4 | First Retirement | first retirement (since 288 always Act 1's end, at the Telescope) | event | end of run 1 (its day: run 1's length bands, below) |
 | M5 | Positive Credit Flow | credits earned in the run over the last 100 days ≥ 25 a day | rate | runs 2–4 |
 | M6 | Speed Becomes Useful: automation + speed synergy | 3 Data Centers owned and credits earned ≥ 100 a day over 100 days | capability + rate | runs 3–5 |
-| M7 | Boredom Management: Dream and research extend runs | Dream run once in the career and Abstract Theorems: Class D bought in the run | event + capability | runs 4–8 |
+| M7 | Boredom Management: Dream and research extend runs | Dream run once in the career and Class D Theorems bought in the run | event + capability | runs 4–8 |
 | M8 | Diversified Trade | 3 different goods launched in one run | event | runs 5–8 |
 | M9 | Credit Surplus | 20,000 credits held | stockpile (credits are uncapped) | runs 5–10 |
 | M10 | Market Manipulation: Promote active | a Promote run once in the career (310: Disrupt Speculators removed) | event | runs 6–10 |
