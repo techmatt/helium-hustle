@@ -237,7 +237,9 @@ pub fn op_text(op: &Op) -> String {
         Op::BuyLand { up_to: None } => "buy land".to_string(),
         Op::BuyLand { up_to: Some(n) } => format!("buy land up to {n}"),
         Op::Else {} => "else".to_string(),
+        Op::Continue {} => "continue".to_string(),
         Op::Break {} => "break".to_string(),
+        Op::Breakpoint {} => "breakpoint".to_string(),
         Op::If { when } => format!("if {}", condition_text(when)),
         Op::ElseIf { when } => format!("else if {}", condition_text(when)),
         Op::While { when } => format!("while {}", condition_text(when)),
@@ -739,7 +741,7 @@ fn inline_pieces(code: &str) -> Vec<&str> {
 
 /// (410) Inline code's lines (`introspect; fund nationalists`), each read as a program line
 /// at depth 0 ([`parse_line`]): plain lines only, never a block line (`if`, `while`, `else`,
-/// `until done`), a note, a line naming a variable (`SET` too) or another inline load.
+/// `until done`), a `continue` or `break` (463: they act on one), a note, a line naming a variable (`SET` too) or another inline load.
 /// `Err` says why not, naming the line when there are several.
 pub fn inline_lines(code: &str) -> Result<Vec<Entry>, String> {
     let pieces = inline_pieces(code);
@@ -764,8 +766,11 @@ pub fn inline_lines(code: &str) -> Result<Vec<Entry>, String> {
                 return Err(at(k, "no notes in braces"));
             }
             let (op, var) = parse_line(line).map_err(|e| at(k, &e))?;
-            if matches!(op, Op::If { .. } | Op::ElseIf { .. } | Op::While { .. } | Op::Else {} | Op::UntilDone {}) {
+            if op.opens_block() {
                 return Err(at(k, "plain lines only: no if, while, else or until done"));
+            }
+            if matches!(op, Op::Continue {} | Op::Break {}) {
+                return Err(at(k, "plain lines only: no continue or break (breakpoint pauses the game)"));
             }
             let e = Entry { op, depth: 0, var };
             // The variables' bookkeeping (a save's table, a removal, Text's header lines)
@@ -936,7 +941,7 @@ pub fn parse_line(line: &str) -> Result<(Op, Option<String>), String> {
 
 /// The words the text form itself reads, any case: never what a mistake is about when typed in
 /// capitals (`parse_line`'s reasons).
-const KEYWORDS: [&str; 34] = [
+const KEYWORDS: [&str; 36] = [
     "if",
     "else",
     "while",
@@ -968,7 +973,9 @@ const KEYWORDS: [&str; 34] = [
     "processors",
     "research",
     "retire",
+    "continue",
     "break",
+    "breakpoint",
     "idle",
     "max",
 ];
@@ -1188,11 +1195,13 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             _ => Err("else stands alone: its lines go indented under it, or else if <condition>".to_string()),
         };
     }
-    // 416: `break` stands alone.
-    if w.first() == Some(&"break") {
-        return match w.len() {
-            1 => Ok(Op::Break {}),
-            _ => Err("break stands alone".to_string()),
+    // 416, 463: `continue`, `break` and `breakpoint` stand alone.
+    if let Some(&head @ ("continue" | "break" | "breakpoint")) = w.first() {
+        return match (w.len(), head) {
+            (1, "continue") => Ok(Op::Continue {}),
+            (1, "break") => Ok(Op::Break {}),
+            (1, _) => Ok(Op::Breakpoint {}),
+            _ => Err(format!("{head} stands alone")),
         };
     }
     // 374: `until done:` (the colon optional).
@@ -1606,6 +1615,20 @@ pub fn chain_indent(r: &Rules, g: &GameState, text: &str, cursor: usize, what: &
         // One whitespace character back at a time: every shallower indent is tried.
         indent.pop();
     }
+}
+
+/// (463) Whether a `break` put in below text line `cursor` reads there (a loop around it): with
+/// that line's indent, or one deeper below a block line, as the web's `insertLine` puts a line.
+pub fn break_fits(r: &Rules, g: &GameState, text: &str, cursor: usize) -> bool {
+    let mut lines: Vec<&str> = text.split('\n').collect();
+    let Some(at) = lines.get(cursor).copied() else {
+        return false;
+    };
+    let lead = &at[..at.len() - at.trim_start().len()];
+    let deeper = if parse_line(at.trim()).is_ok_and(|(op, _)| op.opens_block()) { "  " } else { "" };
+    let line = format!("{lead}{deeper}break");
+    lines.insert(cursor + 1, &line);
+    parse(r, g, &lines.join("\n")).lines[cursor + 1].status != "red"
 }
 
 /// Why an `unparsed` line doesn't read now: `depth` as it is held, `block`

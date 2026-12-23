@@ -17,7 +17,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { engine, type CodeToken, type Entry, type ParsedText, type ProgramView, type View } from '../engine';
 import { slotLetter, thisTabText } from '../format';
 import { act, breakLine, gameEpoch, keepBreakNotice, onPlayerSpeed, parseProgramText, programComplete, setNotice, store, type Store } from '../store';
-import { BREAK_TITLE, DOT_TITLE, ELSE_TITLE, GutterMark, entryStatus, flaggedStatus, noteStatus, type LineStatus } from './Gutter';
+import { DOT_TITLE, GutterMark, entryStatus, flaggedStatus, freeTitle, noteStatus, type LineStatus } from './Gutter';
 import { InstructionPanel } from './Instructions';
 import { blockHalfTyped, numberHalfTyped, indentText, insertedAt, insertLine, matchOrigins, originsOf } from './programEdit';
 import { ProgramTabs } from './ProgramTabs';
@@ -645,7 +645,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   const textLines = draft.split('\n');
   const result = parsed?.result ?? null;
   const statuses = result ? lineStatuses(v, s, program, p, result, textLines.length) : [];
-  // 416: paused on a break of this tab (a `break` line, a failed `load`), the draft
+  // 416: paused on a break of this tab (a `breakpoint` line, a failed `load`), the draft
   // untouched: its text line is framed as the current line, a load's reason in the notes
   // column.
   const brk = breakLine(s, program);
@@ -921,14 +921,10 @@ function lineStatuses(v: View, s: Store, program: number, p: ProgramView, r: Par
       out.push(null);
       continue;
     }
-    // An `else` line never runs (its `if` decides): free, like a note.
-    if (l.status === 'note' || (l.status === 'ok' && l.entry !== null && r.entries[l.entry]?.op === 'else')) {
-      out.push(noteStatus(l.status === 'note' ? DOT_TITLE.note : ELSE_TITLE));
-      continue;
-    }
-    // 416: a `break` line is free too.
-    if (l.status === 'ok' && l.entry !== null && r.entries[l.entry]?.op === 'break') {
-      out.push(noteStatus(BREAK_TITLE));
+    // An `else`, `continue`, `break` or `breakpoint` line never runs: free, like a note.
+    const free = l.status === 'ok' && l.entry !== null ? freeTitle(r.entries[l.entry]) : null;
+    if (l.status === 'note' || free !== null) {
+      out.push(noteStatus(free ?? DOT_TITLE.note));
       continue;
     }
     // 328: a variable's header line sets its initial value; it never runs.

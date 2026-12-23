@@ -38,25 +38,26 @@ fn condition(rng: &mut Rand) -> Condition {
     Condition { first, rest: None }
 }
 
-fn body(rng: &mut Rand, depth: u32) -> Vec<Node> {
+/// `looped`: a loop is around it, so a `break` may stand there.
+fn body(rng: &mut Rand, depth: u32, looped: bool) -> Vec<Node> {
     let n = rng.below(if depth == 0 { 4 } else { 3 }) + u64::from(depth == 0);
-    (0..n).map(|_| node(rng, depth)).collect()
+    (0..n).map(|_| node(rng, depth, looped)).collect()
 }
 
-fn node(rng: &mut Rand, depth: u32) -> Node {
+fn node(rng: &mut Rand, depth: u32, looped: bool) -> Node {
     if depth < 3 && rng.below(5) < 2 {
         return match rng.below(5) {
-            0 => Node::Loop(Op::While { when: condition(rng) }, body(rng, depth + 1)),
-            1 => Node::Loop(Op::UntilDone {}, body(rng, depth + 1)),
+            0 => Node::Loop(Op::While { when: condition(rng) }, body(rng, depth + 1, true)),
+            1 => Node::Loop(Op::UntilDone {}, body(rng, depth + 1, true)),
             _ => {
                 let n = 1 + rng.below(3);
-                let branches = (0..n).map(|_| (condition(rng), body(rng, depth + 1))).collect();
-                Node::Chain(branches, (rng.below(2) == 0).then(|| body(rng, depth + 1)))
+                let branches = (0..n).map(|_| (condition(rng), body(rng, depth + 1, looped))).collect();
+                Node::Chain(branches, (rng.below(2) == 0).then(|| body(rng, depth + 1, looped)))
             }
         };
     }
     let command = |c: &str, count: u64| Entry::command(c, count as u32).op;
-    Node::Line(match rng.below(8) {
+    Node::Line(match rng.below(10) {
         0 => command("idle", 1 + rng.below(3)),
         1 => command("cloud_compute", 1 + rng.below(3)),
         // Past its cap or short of credits, by turns: done, partial and failed runs.
@@ -64,7 +65,9 @@ fn node(rng: &mut Rand, depth: u32) -> Node {
         3 => Op::Build { building: "solar_panel".into(), up_to: Some(1 + rng.below(3) as u32) },
         4 => Op::Build { building: "solar_panel".into(), up_to: None },
         5 => Op::Note { text: "a note".into() },
-        6 => Op::Break {},
+        6 => Op::Breakpoint {},
+        7 => Op::Continue {},
+        8 if looped => Op::Break {},
         _ => Op::BuyLand { up_to: None },
     })
 }
@@ -152,7 +155,7 @@ fn play_alike(seeds: std::ops::Range<u64>) {
     let r = rules();
     for seed in seeds {
         let mut rng = Rand(seed * 7919 + 1);
-        let tree = body(&mut rng, 0);
+        let tree = body(&mut rng, 0, false);
         let (mut flat, mut nested) = (Vec::new(), Vec::new());
         write(&tree, 0, false, &mut flat);
         write(&tree, 0, true, &mut nested);

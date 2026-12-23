@@ -177,14 +177,38 @@ fn removed_reading_line(v: &serde_json::Value) -> Option<Entry> {
     Some(Entry { op: Op::Unparsed { text }, depth: stored_depth(e.depth, e.indented), var: None })
 }
 
-/// (431) A stored list of lines (a tab's, a saved program's, an action's), read: when one of
+/// A line kept as text for its removed reading.
+fn removed(e: &Entry) -> bool {
+    matches!(&e.op, Op::Unparsed { text } if REMOVED_READINGS.iter().any(|(_, words)| text.contains(words)))
+}
+
+/// (431) An action's list of lines, read: when one of
 /// its lines read a removed reading and is kept as text, the lines that sat in its block are
 /// kept as text too (`programs::settle`), so no body runs without its condition. Any other
 /// list is read as it is.
 pub fn settled<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Entry>, D::Error> {
     let mut entries = Vec::<Entry>::deserialize(d)?;
-    let removed = |e: &Entry| matches!(&e.op, Op::Unparsed { text } if REMOVED_READINGS.iter().any(|(_, words)| text.contains(words)));
     if entries.iter().any(removed) {
+        crate::modules::programs::settle(&mut entries);
+    }
+    Ok(entries)
+}
+
+/// (463) A list of lines in saved state (a tab's, a cleared one's, a Library program's), read:
+/// a line that can't stand where it is (a `break` with no loop around it), or inline lines
+/// that don't read, is kept as text with its error, so the program loads whole and can still
+/// be edited. So is the block a removed reading lost
+/// ([`settled`]). Any other list is read as it is. An action's misplaced lines are not kept:
+/// `check_entries` refuses them.
+pub fn stored<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Entry>, D::Error> {
+    let mut entries = Vec::<Entry>::deserialize(d)?;
+    for e in &mut entries {
+        let unread = matches!(&e.op, Op::Act { verb: Verb::LoadInline, target: Some(t), .. } if crate::program_text::inline_lines(t).is_err());
+        if unread {
+            *e = Entry { op: Op::Unparsed { text: crate::program_text::entry_text(e) }, depth: e.depth, var: None };
+        }
+    }
+    if entries.iter().any(removed) || crate::modules::programs::misplaced(&entries) {
         crate::modules::programs::settle(&mut entries);
     }
     Ok(entries)
@@ -343,7 +367,9 @@ impl Entry {
             Op::If { when } => format!("if {}", when.describe()),
             Op::ElseIf { when } => format!("else if {}", when.describe()),
             Op::Else {} => "else".to_string(),
+            Op::Continue {} => "continue".to_string(),
             Op::Break {} => "break".to_string(),
+            Op::Breakpoint {} => "breakpoint".to_string(),
             Op::While { when } => format!("while {}", when.describe()),
             Op::UntilDone {} => "until done".to_string(),
             Op::Act { verb, target, tab, amount } => {
@@ -519,10 +545,18 @@ pub enum Op {
         var: String,
         value: SetValue,
     },
-    /// (416) `break`: free, as a note is (no step, no outcome); the pointer passing it is
-    /// noted (`Today.breaks`) and the page pauses there. Nothing else: play is as without
-    /// it. A struct variant, so a stray key is refused.
+    /// (463) `continue`: free, no outcome. Sends the pointer round the innermost `while` or
+    /// `until done` around it (a `while` by its condition, an `until done` always on a fresh
+    /// pass), or with none to the program's first line. A struct variant, so a stray key is
+    /// refused.
+    Continue {},
+    /// (463) `break`: free, no outcome. Ends the innermost `while` or `until done` around it:
+    /// the pointer goes to the line after its body. It stands only inside one.
     Break {},
+    /// (416; named by 463) `breakpoint`: free, as a note is (no step, no outcome); the pointer passing it is
+    /// noted (`Today.breakpoints`) and the page pauses there. Nothing else: play is as without
+    /// it. A struct variant, so a stray key is refused.
+    Breakpoint {},
     /// Free, never runs: a `#` comment kept with the program (the text
     /// editor's, `program_text`), without its `#`.
     Note { text: String },
@@ -541,6 +575,17 @@ impl Op {
     /// A note or unparsed line: free, never runs, no outcome.
     pub fn is_text(&self) -> bool {
         matches!(self, Op::Note { .. } | Op::Unparsed { .. })
+    }
+
+    /// `continue`, `break` or `breakpoint`: a free line with nothing to run, no goal and no
+    /// outcome of its own.
+    pub fn is_free_control(&self) -> bool {
+        matches!(self, Op::Continue {} | Op::Break {} | Op::Breakpoint {})
+    }
+
+    /// A block line: the lines one deeper under it are its body.
+    pub fn opens_block(&self) -> bool {
+        matches!(self, Op::If { .. } | Op::ElseIf { .. } | Op::Else {} | Op::While { .. } | Op::UntilDone {})
     }
 
     /// (351) A command line naming a grouped row's id (`promote_titanium`, as saved before
@@ -849,7 +894,7 @@ impl Reading {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Program {
-    #[serde(deserialize_with = "settled")]
+    #[serde(deserialize_with = "stored")]
     pub entries: Vec<Entry>,
     pub processors: u32,
     pub entry: u32,
@@ -902,7 +947,7 @@ pub struct Program {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Cleared {
-    #[serde(deserialize_with = "settled")]
+    #[serde(deserialize_with = "stored")]
     pub entries: Vec<Entry>,
     #[serde(default, skip_serializing_if = "is_default")]
     pub saved: Saved,
@@ -1023,7 +1068,7 @@ impl LineResults {
 }
 
 /// (416) Program lines a pointer passed today, (program, line), in the order passed (a line
-/// passed again, again): `Today.breaks`, `held_loads` and (446) `failed_loads`,
+/// passed again, again): `Today.breakpoints`, `held_loads` and (446) `failed_loads`,
 /// `speeds` and `replaced`, which the page stops on (wasm `advance_run`). Display only, as [`LineResults`]: never saved (`Today`'s
 /// `serde(skip)`) and equal to any other.
 #[derive(Debug, Clone, Default)]
@@ -1047,7 +1092,7 @@ pub enum Saved {
     /// The lines are the ones last loaded or saved.
     Same,
     /// The lines were edited since; these are the ones last loaded or saved.
-    Was(Vec<Entry>),
+    Was(#[serde(deserialize_with = "stored")] Vec<Entry>),
 }
 
 impl Program {

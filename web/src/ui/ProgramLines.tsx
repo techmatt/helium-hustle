@@ -8,7 +8,7 @@ import { daysPerWake } from '../clock';
 import { capitalize, num, thisTabText } from '../format';
 import { breakLine, type Store } from '../store';
 import { ShortNote, capText, shortText } from './common';
-import { RunGutter, skipReason } from './Gutter';
+import { RunGutter, freeTitle, skipReason } from './Gutter';
 import { LogicBody, OUTCOME_TEXT, ProgramLine, VariableLine, lineText } from './ProgramLogic';
 import { canIndent, chainLine, depthOf, moveLines, removeLine, setIndent } from './programEdit';
 import { editProgram } from './programStore';
@@ -35,7 +35,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
   // it did over those days, with no pointer.
   const span = daysPerWake(s.speed) > 1;
   const spanOutcomes = s.lines?.lines[program];
-  // 416: paused on a break of this tab (a `break` line, a failed or held back `load`): it is framed as the
+  // 416: paused on a break of this tab (a `breakpoint` line, a failed or held back `load`): it is framed as the
   // current line.
   const brk = breakLine(s, program);
   const move = (from: number, to: number) => {
@@ -157,6 +157,8 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             // A note, an unparsed line (from the text editor) or an else never runs: no outcome.
             const kept = e.op === 'note' ? 'note-line' : e.op === 'unparsed' ? 'unparsed-line' : e.op === 'else' ? 'else-line' : '';
             const error = e.op === 'unparsed' ? (p.errors?.[i] ?? null) : null;
+            // 463: a `continue`, `break` or `breakpoint` has no outcome either: what it does.
+            const free = freeTitle(e);
             // 399: a build's or land's "have N" slot is cut at 1280 ("have …"): the hover says it too.
             const have =
               e.op === 'build' ? `. Have ${v.buildings.find((b) => b.id === e.building)?.owned ?? 0}` : e.op === 'buy_land' ? `. Have ${num(v.land_owned)}` : '';
@@ -166,7 +168,9 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                 ? `: ${locked}`
                 : kept
                   ? ''
-                  : `: ${ranText}${why ? `. ${shortText(v, why)}${over !== null ? `. ${capText(v, why.resource, over)}` : ''}` : have}`;
+                  : free
+                    ? free.slice(free.indexOf(':'))
+                    : `: ${ranText}${why ? `. ${shortText(v, why)}${over !== null ? `. ${capText(v, why.resource, over)}` : ''}` : have}`;
             // 401: a Build, Research or Fund row's hover is the card of what it names (its
             // panel's, read-only; 424: a Focus row's tracks' cards, a Pick row's part's, while
             // the view has Earth Tech), the status above it and "Locked: requires X" below; the

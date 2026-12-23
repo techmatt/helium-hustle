@@ -249,22 +249,22 @@ pub struct Today {
     /// What each program line did the last time a processor ran it today:
     /// program -> line -> outcome.
     pub lines: BTreeMap<u32, BTreeMap<u32, LineOutcome>>,
-    /// (416) The `break` lines a pointer passed today (`LinesPassed`): display only, never
+    /// (416) The `breakpoint` lines a pointer passed today (`LinesPassed`): display only, never
     /// saved, equal to any other, so play, saves and fingerprints never see it.
     #[serde(skip)]
-    pub breaks: LinesPassed,
+    pub breakpoints: LinesPassed,
     /// (441) The `load` lines held back today by the unsaved edits of the tab they name (their
-    /// outcome is done), each with that tab, as `breaks`: display only, never saved.
+    /// outcome is done), each with that tab, as `breakpoints`: display only, never saved.
     #[serde(skip)]
     pub held_loads: LinesPassed<(u32, u32, u32)>,
-    /// (446) The `load` lines that ran and failed today, each with why, as `breaks`: noted as
+    /// (446) The `load` lines that ran and failed today, each with why, as `breakpoints`: noted as
     /// they fail, since a later line may load over their tab the same day.
     #[serde(skip)]
     pub failed_loads: LinesPassed<(u32, u32, Option<String>)>,
     /// (446) The `set speed` lines that ran today, each with its speed, as `failed_loads`.
     #[serde(skip)]
     pub speeds: LinesPassed<(u32, u32, u32)>,
-    /// (446) The programs loaded over today after a line of theirs was noted in `breaks`,
+    /// (446) The programs loaded over today after a line of theirs was noted in `breakpoints`,
     /// `held_loads` or `failed_loads`: the line's number names another line now.
     #[serde(skip)]
     pub replaced: LinesPassed<u32>,
@@ -811,7 +811,7 @@ impl FlagResearch {
 #[serde(deny_unknown_fields)]
 pub struct Loadout {
     pub name: String,
-    #[serde(deserialize_with = "program::settled")]
+    #[serde(deserialize_with = "program::stored")]
     pub entries: Vec<Entry>,
     /// (328) The initial values of the variables its lines name, as they stood when saved:
     /// loading adds those the table lacks (never overwriting one it has).

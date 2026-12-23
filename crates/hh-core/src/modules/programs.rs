@@ -521,10 +521,10 @@ pub fn edit_program(
         })
     });
     // (458) The lines this pass hasn't run: new or changed in this edit (its indent aside), or moved
-    // up from below the pointer. A note or a `break` has nothing to do; the line the pointer was on
+    // up from below the pointer. A note, `continue`, `break` or `breakpoint` has nothing to do; the line the pointer was on
     // has its own rule above.
     let flat = |e: &Entry| Entry { depth: 0, ..e.clone() };
-    let runs = |e: &Entry| !e.op.is_text() && !matches!(e.op, Op::Break {});
+    let runs = |e: &Entry| !e.op.is_text() && !e.op.is_free_control();
     let fresh: Vec<bool> = from
         .iter()
         .zip(entries)
@@ -656,6 +656,9 @@ fn check_entries(r: &Rules, g: &GameState, program: u32, entries: &[Entry]) -> R
     Ok(())
 }
 
+/// (463) Why a `break` with no `while` or `until done` around it can't stand there.
+const NO_LOOP: &str = "a break needs a while or until done around it (breakpoint pauses the game)";
+
 /// What the lines above leave open for the next one (311: blocks nest): along the open
 /// chain, the kind of the last line at each depth.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -726,9 +729,16 @@ impl Block {
         }
     }
 
-    /// Why line `e` can't follow this block as a chain line, if it is one and can't.
-    fn chain_error(&self, e: &Entry) -> Option<&'static str> {
+    /// (463) A `while` or `until done` holds a line at `depth`.
+    fn in_loop(&self, depth: usize) -> bool {
+        self.chain.iter().take(depth).any(|k| matches!(k, Kind::While | Kind::UntilDone))
+    }
+
+    /// Why line `e` can't stand in this block, if it is a line that needs one around or before
+    /// it (a chain line its `if`, 463 a `break` its loop) and can't.
+    fn place_error(&self, e: &Entry) -> Option<&'static str> {
         match e.op {
+            Op::Break {} if !self.in_loop(e.depth as usize) => Some(NO_LOOP),
             Op::Else {} => self.else_error(e.depth as usize),
             Op::ElseIf { .. } => self.else_if_error(e.depth as usize),
             _ => None,
@@ -738,9 +748,9 @@ impl Block {
 
 /// (431) Lines that lost their block when a line above them stopped reading (a saved `if`
 /// or `while` on a removed reading, kept as text: `state::removed_reading_line`): each line
-/// indented deeper than its place now allows, and an `else` or `else if` with no `if` left, becomes an
-/// unparsed line holding its words, the lost indent kept in them, as Text mode writes a line
-/// under an `if` it can't read. So a removed condition's body never runs unconditionally, and
+/// indented deeper than its place now allows, an `else` or `else if` with no `if` left, and (463)
+/// a `break` with no loop left, becomes an unparsed line holding its words, the lost indent
+/// kept in them, as Text mode writes a line under an `if` it can't read. So a removed condition's body never runs unconditionally, and
 /// the program still passes [`check_entries`]. A program whose lines all sit in their blocks
 /// is left as it is.
 pub fn settle(entries: &mut [Entry]) {
@@ -748,14 +758,19 @@ pub fn settle(entries: &mut [Entry]) {
     for e in entries.iter_mut() {
         let deepest = block.deepest();
         let depth = e.depth as usize;
-        let lost_if = depth <= deepest && block.chain_error(e).is_some();
-        if depth > deepest || lost_if {
+        if depth > deepest || block.place_error(e).is_some() {
             let lead = "  ".repeat(depth.saturating_sub(deepest));
             let text = format!("{lead}{}", crate::program_text::entry_text(e));
             *e = Entry { op: Op::Unparsed { text }, depth: depth.min(deepest) as u8, var: None };
         }
         block = block.after(e);
     }
+}
+
+/// (463) Whether a line of `entries` stands no deeper than it may, but where its kind can't: a
+/// `break` with no loop around it, an `else` with no `if`.
+pub fn misplaced(entries: &[Entry]) -> bool {
+    entries.iter().zip(blocks(entries)).any(|(e, b)| e.depth as usize <= b.deepest() && b.place_error(e).is_some())
 }
 
 /// The block open above each line of `entries`.
@@ -936,9 +951,9 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                 return Err("buy land up to 0".to_string());
             }
         }
-        Op::UntilDone {} | Op::Break {} => {}
+        Op::UntilDone {} | Op::Continue {} | Op::Breakpoint {} => {}
         Op::If { when } | Op::ElseIf { when } | Op::While { when } => {
-            if let Some(why) = block.chain_error(e) {
+            if let Some(why) = block.place_error(e) {
                 return Err(why.to_string());
             }
             one(&when.first.reading)?;
@@ -948,8 +963,8 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                 modulo(&j.clause)?;
             }
         }
-        Op::Else {} => {
-            if let Some(why) = block.chain_error(e) {
+        Op::Else {} | Op::Break {} => {
+            if let Some(why) = block.place_error(e) {
                 return Err(why.to_string());
             }
         }
@@ -997,8 +1012,8 @@ pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
 pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
     let c = content();
     match &e.op {
-        // 416: a `break` is open as a note is: it changes no play.
-        Op::Note { .. } | Op::Unparsed { .. } | Op::Break {} => return None,
+        // 416: a `breakpoint` is open as a note is: it changes no play.
+        Op::Note { .. } | Op::Unparsed { .. } | Op::Breakpoint {} => return None,
         // A saved line may name a command since removed (266: Contest Claims): it stays
         // locked, passed over, never run.
         // 351: a grouped command's row is its target's.
@@ -1016,7 +1031,13 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
             };
         }
         // Conditional Logic's lines and Metaprogramming's name their research below.
-        Op::If { .. } | Op::ElseIf { .. } | Op::While { .. } | Op::Else {} | Op::UntilDone {} => {}
+        Op::If { .. }
+        | Op::ElseIf { .. }
+        | Op::While { .. }
+        | Op::Else {}
+        | Op::UntilDone {}
+        | Op::Continue {}
+        | Op::Break {} => {}
         _ if !logic_unlocked(g) && !needs_meta(e) => {
             return Some(format!("program logic opens at {} working processors", r.p.programs.logic_unlock_processors));
         }
@@ -1036,7 +1057,9 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         Op::If { when } | Op::ElseIf { when } | Op::While { when } => {
             clauses(when).find_map(|cl| panel_locked(g, &cl.reading))
         }
-        Op::Else {} | Op::UntilDone {} => (!if_unlocked(g)).then(|| IF_LOCKED.to_string()),
+        Op::Else {} | Op::UntilDone {} | Op::Continue {} | Op::Break {} => {
+            (!if_unlocked(g)).then(|| IF_LOCKED.to_string())
+        }
         // 328: a `SET` from a reading waits as an `if` reading it would.
         Op::Set { value: SetValue::Reading(w), .. } => panel_locked(g, w),
         Op::Act { verb: Verb::Fund, .. } => (!r.p.programs.fund_verb).then(|| "the fund verb is off".to_string()),
@@ -1285,7 +1308,7 @@ pub fn verb_words(verb: Verb) -> String {
 /// The career flag Metaprogramming sets (452).
 pub const META_FLAG: &str = "metaprogramming";
 
-/// Why a block line (`if`, `else`, `while`, `until done`...) or `research cheapest` waits.
+/// Why a block line (`if`, `else`, `while`, `until done`...), `continue`, `break` or `research cheapest` waits.
 pub const IF_LOCKED: &str = "requires Conditional Logic";
 
 /// Why a Metaprogramming line ([`needs_meta`]) waits.
@@ -1310,7 +1333,7 @@ fn put_entries(g: &mut GameState, program: u32, entries: &[Entry]) -> Result<(),
     g.run.today.lines.remove(&program);
     // (446) So did the lines the page stops on: it still stops, on no line.
     let today = &mut g.run.today;
-    if today.breaks.0.iter().any(|x| x.0 == program)
+    if today.breakpoints.0.iter().any(|x| x.0 == program)
         || today.held_loads.0.iter().any(|x| x.0 == program)
         || today.failed_loads.0.iter().any(|x| x.0 == program)
     {

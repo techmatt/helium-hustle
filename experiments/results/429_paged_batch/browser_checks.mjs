@@ -133,7 +133,7 @@ async function B1() {
     await sleep(500);
     await d.click('[data-testid="mode-blocks"]', 'blocks');
     await sleep(300);
-    const found = await b.evaluate(`(() => { const el = [...document.querySelectorAll('.ins-item')].find((x) => x.dataset.instruction === 'break'); if (!el) return null; el.dispatchEvent(new MouseEvent('mouseenter')); return el.dataset.shape; })()`);
+    const found = await b.evaluate(`(() => { const el = [...document.querySelectorAll('.ins-item')].find((x) => x.dataset.instruction === 'breakpoint'); if (!el) return null; el.dispatchEvent(new MouseEvent('mouseenter')); return el.dataset.shape; })()`);
     await sleep(400);
     const card = await b.evaluate(`document.querySelector('[data-testid="instruction-card"]')?.innerText ?? null`);
     // the load { } card too

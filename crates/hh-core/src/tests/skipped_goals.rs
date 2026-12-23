@@ -373,10 +373,10 @@ fn an_edit_above_the_pointer_holds_the_block_for_another_pass() {
     day(&mut g);
     assert_eq!(at(&g), 4, "a note holds nothing");
     let mut g = start(base);
-    let brk = "until done:\n  build solar panel up to 2\n  break\n  idle\nretire";
+    let brk = "until done:\n  build solar panel up to 2\n  breakpoint\n  idle\nretire";
     edit(&mut g, brk, &[Some(0), Some(1), None, Some(2), Some(3)]);
     day(&mut g);
-    assert_eq!(at(&g), 4, "nor a break");
+    assert_eq!(at(&g), 4, "nor a breakpoint");
 
     // A line dragged up from below the pointer hasn't run this pass.
     let mut g = start("until done:\n  idle\n  idle\n  build solar panel up to 3\nretire");

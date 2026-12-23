@@ -353,8 +353,12 @@ export type Op =
    * line was done (an `up to N` line with N owned, any other line run). */
   | { op: 'until_done' }
   | { op: 'act'; verb: Verb; target?: string | null; tab?: Tab | null; amount?: Amount | null }
-  /** (416) `break`: free; the game pauses at the end of any day a program passes it. */
+  /** (463) `continue`: free; round the innermost loop, or to the program's first line. */
+  | { op: 'continue' }
+  /** (463) `break`: free; leaves the innermost loop, and stands only in one. */
   | { op: 'break' }
+  /** (416) `breakpoint`: free; the game pauses at the end of any day a program passes it. */
+  | { op: 'breakpoint' }
   /** A `#` comment line from the text editor (text without the `#`): free, never runs. */
   | { op: 'note'; text: string }
   /** A text-editor line that doesn't parse, kept as typed until fixed: free, never runs. */
@@ -1756,7 +1760,7 @@ export interface Advanced {
   /** (441) A watched `load` line held back on the last tick by the unsaved edits of `tab`, and
    * why: the chunk stopped there. */
   load_held?: { program: number; line: number; tab: number; why: string };
-  /** (416) A `break` line a pointer passed on the last tick (watched): the chunk stopped there. */
+  /** (416) A `breakpoint` line a pointer passed on the last tick (watched): the chunk stopped there. */
   break_at?: [number, number];
   /** (446) The programs loaded over that day after one of those lines ran: its number names
    * another line now. */
@@ -1791,7 +1795,7 @@ export const engine = {
   /** Plays up to `ticks` days, stopping after a tick that retired the run, changed the
    * active quest, ended the timeline, fought a wave or brought a big beat (`beat`); also returns the program lines run over those ticks. `stopped`: it
    * stopped early; `ran`: the ticks it ran. `watch` (416): `''` watches nothing, else
-   * `{"loads": null | [[program, line], ...], "held": [[program, line], ...]}`: a `break` line
+   * `{"loads": null | [[program, line], ...], "held": [[program, line], ...]}`: a `breakpoint` line
    * passed stops it (`break_at`), and with `loads` a failed `load` line not among those pairs
    * (`load_failed`) or (441) one held back by unsaved edits not among `held`'s (`load_held`). */
   advanceRun: (state: string, ticks: number, watch = ''): Advanced => JSON.parse(wasm.advance_run(state, ticks, watch)),

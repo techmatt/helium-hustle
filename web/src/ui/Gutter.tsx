@@ -63,17 +63,30 @@ const DOT_OF: Record<LineOutcome, Dot> = {
 const FALSE_TITLE = "False on the last day: its check took the day; its block's lines were skipped";
 
 /** An `else` line's gutter title: it never runs, like a note. */
-export const ELSE_TITLE = 'Else: free; its if decides which body runs';
+const ELSE_TITLE = 'Else: free; its if decides which body runs';
 
 /** (438) An `else if` line's gutter title on a day it wasn't checked. */
 export const ELSE_IF_TITLE = 'Else if: checked, for the day, only when every branch above it was false; otherwise free';
 
-/** (416) A `break` line's gutter title: free, like a note. */
-export const BREAK_TITLE = 'Break: free; the game pauses at the end of any day a program passes it';
+/** What a line that is always free does, for its gutter title and its hover (416, 463). */
+export function freeTitle(e: Entry | undefined): string | null {
+  switch (e?.op) {
+    case 'else':
+      return ELSE_TITLE;
+    case 'continue':
+      return 'Continue: free; the program goes back to the top of the loop around it, or to its first line';
+    case 'break':
+      return 'Break: free; the program leaves the loop around it and goes on after it';
+    case 'breakpoint':
+      return 'Breakpoint: free; the game pauses at the end of any day a program passes it';
+    default:
+      return null;
+  }
+}
 
 export const DOT_TITLE: Record<Dot, string> = {
   green: 'Ran on the last day',
-  gray: "Skipped on the last day: its block's condition didn't let it run",
+  gray: 'Skipped on the last day: the program passed over it',
   // Unparsed, or refused only for where it stands (a second else).
   red: 'Not valid here',
   amber: 'Valid, but not unlocked yet this run',
@@ -99,7 +112,7 @@ function varCount(v: View, name: string): number {
   return Number.isFinite(x) ? Math.max(0, Math.floor(x)) : 0;
 }
 
-/** A line that never runs: a note, or an `else` (with ELSE_TITLE). */
+/** A line that never runs: a note, or a free line (with its `freeTitle`). */
 export function noteStatus(title: string = DOT_TITLE.note): LineStatus {
   return { dot: 'note', note: null, title, fired: null, repeat: null };
 }
@@ -132,9 +145,9 @@ export function entryStatus(v: View, s: Store, program: number, j: number): Line
   // Amber as the Text mode's parse says it (an `else` under a locked `if` too).
   const locked = p.locked?.[j] ?? null;
   if (locked !== null) return flaggedStatus('amber', locked);
-  // An `else` line never runs (its `if` decides): free, like a note.
-  if (e.op === 'else') return noteStatus(ELSE_TITLE);
-  if (e.op === 'break') return noteStatus(BREAK_TITLE);
+  // An `else` line never runs (its `if` decides), nor a `continue`, `break` or `breakpoint`: free, like a note.
+  const free = freeTitle(e);
+  if (free !== null) return noteStatus(free);
   const span = daysPerWake(s.speed) > 1;
   const outcomes = span ? (s.lines?.lines[program] ?? []) : p.outcomes;
   const outcome = outcomes[j] ?? null;

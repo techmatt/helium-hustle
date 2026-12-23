@@ -32,5 +32,13 @@
   { "lines": ["until done:", "    a"], "fits": false },
   { "lines": ["until done:", "else"], "fits": false },
   { "lines": ["until done:", "else if X"], "fits": false },
-  { "lines": ["until done:", "  while X", "    a", "  a"], "fits": true }
+  { "lines": ["until done:", "  while X", "    a", "  a"], "fits": true },
+  { "lines": ["continue"], "fits": true },
+  { "lines": ["break"], "fits": false },
+  { "lines": ["if X", "  break"], "fits": false },
+  { "lines": ["while X", "  break"], "fits": true },
+  { "lines": ["while X", "  if X", "    break", "  else", "    break"], "fits": true },
+  { "lines": ["until done:", "  a", "  break"], "fits": true },
+  { "lines": ["until done:", "  a", "break"], "fits": false },
+  { "lines": ["while X", "  a", "if X", "  break"], "fits": false }
 ]

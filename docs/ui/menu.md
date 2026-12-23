@@ -123,7 +123,7 @@ setting, where they played 1x before. The new run then stands on its first day, 
 startup program loaded and no line run.
 
 - **Keep previous** is the speed set before the summary held the clock; a pause stays one
-  (a `break` on the run's last day does not count as one).
+  (a `breakpoint` on the run's last day does not count as one).
 - **A chosen speed not offered now** (50x or 200x without Accelerated Scheduling) plays at
   the fastest that is, and stays listed in the row.
 - **Under Pause**, Resume goes back to the last speed played.

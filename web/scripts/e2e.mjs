@@ -758,7 +758,8 @@ async function textEditor() {
   // writes back in place of the old ones the files still use.
   const lettered = (t) => t.replace(/\bprogram (\d+)\b/g, (_, n) => String.fromCharCode(64 + Number(n)))
     .replace(/\bload launch pads\b/g, 'load pads').replace(/\blaunch pads all\b/g, 'launch pads');
-  const p1 = lettered(readFileSync(resolve(results, 'L4_program1.txt'), 'utf8').replace(/\r/g, '').trimEnd()) + '\nfrobnicate 3\nbuild fuel cell array';
+  // (461) The file's `regolith excavator` reads as `excavator`, and is written back so.
+  const p1 = lettered(readFileSync(resolve(results, 'L4_program1.txt'), 'utf8').replace(/\r/g, '').replace(/regolith excavator/g, 'excavator').trimEnd()) + '\nfrobnicate 3\nbuild fuel cell array';
   const p2 = lettered(readFileSync(resolve(results, 'L4_program2.txt'), 'utf8').replace(/\r/g, '').trimEnd());
   const entries = (text) => text.split('\n').filter((l) => l.trim() !== '').length;
 
@@ -1020,13 +1021,13 @@ async function instructionPanel() {
   await click('.prog-tabs button[data-program="0"]');
   await openText();
   await sleep(300);
-  // Only what the player can use now: the commands, `break` (416) and a note, nothing locked
+  // Only what the player can use now: the commands, `breakpoint` (416) and a note, nothing locked
   // (no amber).
   const freshGroups = await evaluate(`[...document.querySelectorAll('.ins-group')].map((g) => g.dataset.group)`);
   const flowFresh = (await entries('[data-group="Control flow"] .ins-item')).map((x) => x.text);
   const panelText = await evaluate(`document.querySelector('[data-testid="instructions"]').textContent`);
   check(
-    freshGroups.join(',') === 'Commands,Control flow' && flowFresh.join(',') === 'break,#' && !/opens at|isn't|Locked/.test(panelText),
+    freshGroups.join(',') === 'Commands,Control flow' && flowFresh.join(',') === 'breakpoint,#' && !/opens at|isn't|Locked/.test(panelText),
     `on a fresh career only usable entries: ${freshGroups.join(', ')}; control flow ${flowFresh.join(' ')}`,
   );
   await shot('instructions-fresh');

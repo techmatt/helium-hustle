@@ -89,8 +89,8 @@ list), the web
 **A new program line kind** (as `else`). Many `match`es on `Op` end in a wildcard arm, so
 the compiler names only some of the sites: start from `git grep "Op::Else"` (blocks) or the
 kind nearest the new one. It touches `state::Op` (`describe`, `variables`),
-`modules/programs.rs` (`check_line`, `locked`, `feature_locked`; `Block` and `settle` if it opens or joins a block),
-`programs/interpreter.rs` (`pass_free` for a free line, `check_block` for one that is checked,
+`modules/programs.rs` (`check_line`, `locked`, `feature_locked`; `Block` and `settle` if it opens or joins a block, `Block::place_error` if it stands only in one),
+`programs/interpreter.rs` (`pass_free` for a free line, `jump_loop` for one that moves the pointer, 463, `check_block` for one that is checked,
 `run_line` for one that costs a day, `pass_done`; the pointer keeps no record of how it
 reached a line, so one that must know saves it, as `Program.else_if` does),
 `program_text.rs` (`op_text`, `parse_op`, `parse_plain`, `unmark`, and the highlighter's and inline
@@ -101,7 +101,7 @@ the Programs view's Blocks mode), `style.css`'s `data-op` lists, `ui/programEdit
 shape, a second copy of `programs::Block`'s rules; `tests/block_shapes.json` holds both to one
 table: add the new kind's shapes there), with its
 checks in `web/scripts/unit.mjs` (whose `lines()` helper writes the kinds it knows), the run
-gutter (`ui/Gutter.tsx` `entryStatus`, and its `if`/`while` test before `store.ts`'s
+gutter (`ui/Gutter.tsx` `entryStatus`, `freeTitle` for a free line, and its `if`/`while` test before `store.ts`'s
 `ifFired` for a line reading a condition), the sim's text readers, both reading indentation
 through `program_text::Levels` (`crates/hh-sim/src/handsfree/set.rs` `parse_program`,
 `agents/loadout.rs` `line`), `scenario.rs` (a scenario's programs are command lines only:

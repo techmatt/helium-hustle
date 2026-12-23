@@ -80,13 +80,15 @@ pub fn complete(r: &Rules, g: &GameState, text: &str, line: usize) -> Option<Com
             return None;
         }
         let all = ways(items(), rest, body, count.is_some());
-        // A whole one already (`buy`, `build solar panel`) goes on only to its `up to `.
-        let whole = all.iter().any(|w| norm(&w.full) == rest.trim_end());
+        let line = |w: &Way| reads(&format!("{}{}", count.unwrap_or(""), w.sample));
+        // A whole one already (`buy`, `build solar panel`) goes on only to its `up to `; (463) a
+        // `break` that doesn't read where it stands goes on to `breakpoint`.
+        let whole = all.iter().any(|w| norm(&w.full) == rest.trim_end() && (w.full != "break" || line(w)));
         let way = all
             .iter()
             .filter(|w| starts(&w.full, rest) && (!whole || w.full.ends_with(' ')))
             .take(TRIES)
-            .find(|w| reads(&format!("{}{}", count.unwrap_or(""), w.sample)))?;
+            .find(|w| line(w))?;
         shown(way.full.chars().skip(rest.chars().count()).collect())
     };
     let variable = || variable(g, &lines, line, body, word?, set, &read, items());
@@ -159,9 +161,10 @@ fn ways<'a>(items: impl Iterator<Item = &'a Instruction> + Clone, typed: &str, b
             continue;
         }
         if head == "if" {
-            // The panel lists these two only where they fit; here the line itself says where.
+            // The panel lists these three only where they fit; here the line itself says where.
             out.push(way("else", "else"));
             out.push(way("else if", &format!("else {}", i.text)));
+            out.push(way("break", "break"));
         }
         out.push(way(head, &i.text));
         let heads: &[&str] = match head {

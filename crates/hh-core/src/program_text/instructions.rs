@@ -62,7 +62,8 @@ const DEFAULT_N: u32 = 2;
 /// row's part reached and unpicked); a count or amount is 2 ([`DEFAULT_N`]), the funnel's
 /// share is today's, a condition `> 0` (`while credits < 1000`). `else` is listed only when
 /// an `else` line inserted below text line `cursor` of `text` reads where it stands; its text
-/// carries the indent it takes ([`else_indent`]); 438: `else if` likewise ([`chain_indent`]).
+/// carries the indent it takes ([`else_indent`]); 438: `else if` likewise ([`chain_indent`]);
+/// 463: `break` only where it reads there ([`break_fits`]).
 pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<InstructionGroup> {
     let v = r.view(g);
     let usable = |op: &Op| programs::locked(r, g, &Entry::new(op.clone())).is_none();
@@ -446,8 +447,13 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
     if let Some(indent) = else_indent(r, g, text, cursor) {
         flow.push(plain(Op::Else {}, None).map(|i| Instruction { text: format!("{indent}else"), ..i }));
     }
-    // 416: `break`, a pause where the pointer passes.
-    flow.push(plain(Op::Break {}, Some("help:break".to_string())));
+    // 463: `continue`, and `break` where one reads.
+    flow.push(plain(Op::Continue {}, Some("help:continue".to_string())));
+    if break_fits(r, g, text, cursor) {
+        flow.push(plain(Op::Break {}, Some("help:break".to_string())));
+    }
+    // 416: `breakpoint`, a pause where the pointer passes.
+    flow.push(plain(Op::Breakpoint {}, Some("help:breakpoint".to_string())));
     flow.push(plain(Op::Note { text: String::new() }, None));
     group("Control flow", flow);
     groups

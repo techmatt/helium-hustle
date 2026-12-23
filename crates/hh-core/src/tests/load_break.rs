@@ -98,22 +98,22 @@ fn a_held_back_inline_load_is_listed_until_the_edits_are_saved() {
     assert_eq!(g.run.programs[1].entries, [Entry::command("idle", 1)]);
 }
 
-/// A `break` line reads and writes back as `break`, is open from the start, costs no step
+/// A `breakpoint` line reads and writes back as `breakpoint`, is open from the start, costs no step
 /// (the line after it runs the same step, as with a note there), and is noted each time a
 /// pointer passes it.
 #[test]
-fn a_break_line_is_free_and_noted_each_time_it_is_passed() {
+fn a_breakpoint_line_is_free_and_noted_each_time_it_is_passed() {
     use crate::program_text::{op_text, parse_op};
-    assert_eq!(parse_op("break").unwrap(), Op::Break {});
-    assert_eq!(parse_op("  Break ").unwrap(), Op::Break {});
-    assert!(parse_op("break now").is_err());
-    assert_eq!(op_text(&Op::Break {}), "break");
+    assert_eq!(parse_op("breakpoint").unwrap(), Op::Breakpoint {});
+    assert_eq!(parse_op("  Breakpoint ").unwrap(), Op::Breakpoint {});
+    assert!(parse_op("breakpoint now").is_err());
+    assert_eq!(op_text(&Op::Breakpoint {}), "breakpoint");
     let r = rules();
     let mut g = r.new_game(1);
-    assert!(programs::locked(&r, &g, &Entry::new(Op::Break {})).is_none(), "open before program logic");
+    assert!(programs::locked(&r, &g, &Entry::new(Op::Breakpoint {})).is_none(), "open before program logic");
     let mut h = logic_open(&r);
     super::open_meta(&mut h);
-    let brk = Entry::new(Op::Break {});
+    let brk = Entry::new(Op::Breakpoint {});
     let note = Entry::new(Op::Note { text: "x".into() });
     let idle = Entry::command("idle", 1);
     put(&r, &mut g, vec![brk.clone(), idle.clone()]).unwrap();
@@ -123,13 +123,13 @@ fn a_break_line_is_free_and_noted_each_time_it_is_passed() {
         r.advance(&mut h, 1);
         assert_eq!(outcomes(&g), outcomes(&h), "day {day}: as with a note there");
         assert_eq!(g.run.programs[0].entry, h.run.programs[0].entry);
-        assert_eq!(g.run.today.breaks.0, [(0, 0)], "day {day}: passed again");
-        assert!(h.run.today.breaks.0.is_empty());
+        assert_eq!(g.run.today.breakpoints.0, [(0, 0)], "day {day}: passed again");
+        assert!(h.run.today.breakpoints.0.is_empty());
     }
     // Display only: never saved, so a reload equals it.
-    assert!(!serde_json::to_string(&g).unwrap().contains("\"breaks\""));
+    assert!(!serde_json::to_string(&g).unwrap().contains("\"breakpoints\""));
     let back: GameState = serde_json::from_str(&serde_json::to_string(&g).unwrap()).unwrap();
-    assert!(back.run.today.breaks.0.is_empty());
+    assert!(back.run.today.breakpoints.0.is_empty());
     assert_eq!(back, g);
 }
 
@@ -150,7 +150,7 @@ fn loaded_over(r: &Rules, lines: Vec<Entry>) -> GameState {
 }
 
 /// (446) What the page stops on outlives the tab it ran in: a later tab's load over it the
-/// same day loses neither its `set speed`, its failed load (with why) nor its `break`, and says
+/// same day loses neither its `set speed`, its failed load (with why) nor its `breakpoint`, and says
 /// the line is gone.
 #[test]
 fn a_tab_loaded_over_the_same_day_keeps_its_speed_failure_and_break() {
@@ -163,14 +163,14 @@ fn a_tab_loaded_over_the_same_day_keeps_its_speed_failure_and_break() {
     assert_eq!(programs::loads_failed_today(&g), [(0, 0)]);
     assert_eq!(programs::load_failed_why(&g, 0, 0).as_deref(), Some("no saved program named \"missing\""));
     assert!(programs::replaced_today(&g, 0));
-    let mut g = loaded_over(&r, vec![Entry::new(Op::Break {}), Entry::command("idle", 1)]);
-    assert_eq!(g.run.today.breaks.0, [(0, 0)]);
+    let mut g = loaded_over(&r, vec![Entry::new(Op::Breakpoint {}), Entry::command("idle", 1)]);
+    assert_eq!(g.run.today.breakpoints.0, [(0, 0)]);
     assert!(programs::replaced_today(&g, 0));
     // The next day starts afresh, and none of it is ever saved.
     let json = serde_json::to_string(&g).unwrap();
     assert!(!json.contains("\"replaced\"") && !json.contains("\"speeds\"") && !json.contains("\"failed_loads\""));
     r.advance(&mut g, 1);
-    assert!(g.run.today.breaks.0.is_empty() && !programs::replaced_today(&g, 0));
+    assert!(g.run.today.breakpoints.0.is_empty() && !programs::replaced_today(&g, 0));
 }
 
 /// (446) A tab holding exactly what a `load` line names is that load's: the line that finds it

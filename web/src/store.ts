@@ -7,7 +7,7 @@
 // autoplayer's modals); "new" markers; the
 // story modal (what it tells is `story.ts`'s, pure); unread events (the right column's
 // Events); the game (`refresh`, the one place a new view lands); the startup mark; restart
-// points; `if` history and the text editor's parse; ticking and saves; breaks (a `break`
+// points; `if` history and the text editor's parse; ticking and saves; breaks (a `breakpoint`
 // line, a failed `load`); the play log (its recorder and `openLog` are `record.ts`'s);
 // actions, speed and retirement; named checkpoints; the game record and replay check; the
 // Menu's saves and files; tabs and `start` (load or new game). The autopilot and the live autoplayer
@@ -166,7 +166,7 @@ export interface Fall {
 }
 
 /** (416) A break on a program line (`Store.programBreak`): a failed `load` line (its `reason`),
- * (441) one its tab's unsaved edits held back (`held`, its `reason`) or a `break` line
+ * (441) one its tab's unsaved edits held back (`held`, its `reason`) or a `breakpoint` line
  * (`reason` null). */
 export interface ProgramBreak {
   id: number;
@@ -216,7 +216,7 @@ export interface Store {
    * (startupMark.ts): the game's own mark once Metaprogramming is researched, and while it does not the
    * mark waiting for it (the Library's row still shows it). */
   startupMark: number | null;
-  /** (416) The line the game last broke on (a failed `load`, a `break`): Programs opens on
+  /** (416) The line the game last broke on (a failed `load`, a `breakpoint`): Programs opens on
    * its tab (`id` new: App opens it once, after a space battle if one holds the screen) and,
    * while paused and the tab holds `entries` (its lines as the break found them, JSON),
    * frames it as the current line, a load's `reason` beside it. Cleared when the game plays
@@ -1142,7 +1142,7 @@ function runTicks(ticks: number, toQuest = true): void {
   let lines: LinesRun | null = null;
   // 359: the speed a `set speed` line asked for (0: pause), taken once the days stop.
   let asked: number | undefined;
-  // 416: a `break` line, and a failed or (441) held back `load` line (Settings' switch), break
+  // 416: a `breakpoint` line, and a failed or (441) held back `load` line (Settings' switch), break
   // the game: the clock's wakes only, never a jump or the autopilot (the autoplayer's play still breaks).
   const watching = toQuest && !stoodDown;
   let broke: { at: [number, number]; reason: string | null; held?: boolean; gone?: boolean } | null = null;
@@ -1184,9 +1184,9 @@ function runTicks(ticks: number, toQuest = true): void {
     if (r.speed !== undefined && r.speed !== store.speed && toQuest && !pilotRunning() && head().career.run_number === run && !fell()) asked = r.speed;
     // 446: a tab loaded over after its line ran: the days still stop, with no line to frame.
     const gone = (program: number) => r.replaced?.includes(program) ?? false;
-    // 416: a failed `load` line not broken on yet, or a `break` passed: the days stop on its
+    // 416: a failed `load` line not broken on yet, or a `breakpoint` passed: the days stop on its
     // day, paused (on a day that also stops them for a quest or a wave too). A load failure
-    // wins a day with both, then a held back load: they break once, a `break` every time.
+    // wins a day with both, then a held back load: they break once, a `breakpoint` every time.
     const failed = r.load_failed;
     if (failed) {
       broke = { at: [failed.program, failed.line], reason: failed.why ?? "it couldn't run", gone: gone(failed.program) };
@@ -1221,7 +1221,7 @@ function runTicks(ticks: number, toQuest = true): void {
   if (broke) breakAt(broke.at, broke.reason, broke.held, broke.gone);
 }
 
-// ---- 416: breaks: a `break` line, a failed or held back `load` line ----------------------
+// ---- 416: breaks: a `breakpoint` line, a failed or held back `load` line ----------------------
 
 /** The `load` lines broken on (`program:line`), each with the run and its tab's lines then:
  * it breaks again only once its tab's lines or the run differ (or a game loads). */
@@ -1255,7 +1255,7 @@ function forgetHeld(v: View): void {
   }
 }
 
-/** `advance_run`'s watch: every `break` line, and with Settings' switch on the failed and the
+/** `advance_run`'s watch: every `breakpoint` line, and with Settings' switch on the failed and the
  * held back `load` lines but those broken on that still stand as they were (a changed tab or
  * a new run forgets its line). */
 function breakWatch(): string {
@@ -1277,7 +1277,7 @@ function stillBroken<T>(lines: Map<string, T>, wasOf: (x: T) => string): [number
   return still;
 }
 
-/** Breaks on line `line` of tab `program`: a `break` passed (`reason` null), or a `load`
+/** Breaks on line `line` of tab `program`: a `breakpoint` passed (`reason` null), or a `load`
  * line just failed, or (`heldBack`) was held back by unsaved edits (why). Pauses (as the space key does, but no player speed change: a Text
  * draft is not applied, and the hands-off marker never hears of it) and asks App to open
  * Programs on it, with the notice. A modal the day opened keeps the game paused when it
@@ -1293,7 +1293,7 @@ function breakAt([program, line]: [number, number], reason: string | null, heldB
     if (!store.summary && !store.fall) speedBeforeHold = 0;
   }
   const p = store.view.programs[program];
-  const notice = reason === null ? 'Paused: break' : `Paused: load ${heldBack ? 'skipped' : 'failed'} — ${reason.replace(/\.$/, '')}.`;
+  const notice = reason === null ? 'Paused: breakpoint' : `Paused: load ${heldBack ? 'skipped' : 'failed'} — ${reason.replace(/\.$/, '')}.`;
   store.programBreak = { id: ++breaks, program, line, reason, held: heldBack, entries: gone ? '' : JSON.stringify(p?.entries ?? []), notice, opened: false };
   playlog.log('program_break', { program, line, reason, ...(heldBack ? { held: true } : {}) });
   setNotice(notice);
@@ -1668,7 +1668,7 @@ export function setSpeed(want: Speed): void {
   clock.wake();
   // The summary, the story modal and a fall hold the clock stopped until closed.
   if (held()) return;
-  // 425: those ticks passed a `break` or failed a load: it paused the game just now
+  // 425: those ticks passed a `breakpoint` or failed a load: it paused the game just now
   // (`breakAt`), and that pause stands over the speed asked for.
   if (store.programBreak && store.programBreak !== breakBefore) return;
   clock.setSpeed(s);

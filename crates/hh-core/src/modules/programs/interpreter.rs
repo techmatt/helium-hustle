@@ -965,7 +965,7 @@ pub(super) fn note_edit(
 fn branches_unmet(r: &Rules, g: &GameState, p: &Program, branches: &[usize]) -> bool {
     branches.iter().any(|&b| match &p.entries[b].op {
         Op::If { when } | Op::ElseIf { when } => {
-            can_turn_true(r, g, when) && goals_unmet(r, g, p, b + 1, body_end(p, b))
+            can_turn_true(r, g, when) && goals_unmet(r, g, p, b + 1, body_end(p, b)) == Goals::Unmet
         }
         _ => false,
     })
@@ -988,27 +988,41 @@ fn can_turn_true(r: &Rules, g: &GameState, when: &Condition) -> bool {
     }
 }
 
+/// What reading a skipped body's goals found ([`goals_unmet`]).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Goals {
+    /// None unmet, to the end.
+    Met,
+    Unmet,
+    /// None unmet before a `continue` or `break` that would leave the body.
+    Jump,
+}
+
 /// (456) Whether a skipped line of `p` in `from..to` (a body, or part of one) has an unmet
 /// goal ([`goal_met`]). Locked lines count neither way, a locked block with its body. A
 /// nested `if` chain is read as the pass would meet it now: its true branch or its `else`,
 /// else every false branch; a `while` that holds and an `until done` by their bodies, a false
-/// `while` neither way.
-fn goals_unmet(r: &Rules, g: &GameState, p: &Program, from: usize, to: usize) -> bool {
+/// `while` neither way. (463) A `continue` or `break` the pass would meet ends the reading of its
+/// loop's body: what it would skip counts neither way.
+fn goals_unmet(r: &Rules, g: &GameState, p: &Program, from: usize, to: usize) -> Goals {
     let mut j = from;
     while j < to {
         let e = &p.entries[j];
         let end = body_end(p, j);
         let unmet = match &e.op {
             Op::If { .. } => {
-                let (unmet, past) = chain_unmet(r, g, p, j);
+                let (goals, past) = chain_unmet(r, g, p, j);
                 j = past;
-                if unmet {
-                    return true;
+                if goals != Goals::Met {
+                    return goals;
                 }
                 continue;
             }
-            Op::While { when } => locked(r, g, e).is_none() && holds(r, g, when) && goals_unmet(r, g, p, j + 1, end),
-            Op::UntilDone {} => locked(r, g, e).is_none() && goals_unmet(r, g, p, j + 1, end),
+            Op::Continue {} | Op::Break {} if locked(r, g, e).is_none() => return Goals::Jump,
+            Op::While { when } => {
+                locked(r, g, e).is_none() && holds(r, g, when) && goals_unmet(r, g, p, j + 1, end) == Goals::Unmet
+            }
+            Op::UntilDone {} => locked(r, g, e).is_none() && goals_unmet(r, g, p, j + 1, end) == Goals::Unmet,
             op => {
                 let met = match &e.var {
                     Some(v) => goal_met(r, g, &with_var(r, g, op.clone(), v)),
@@ -1018,17 +1032,17 @@ fn goals_unmet(r: &Rules, g: &GameState, p: &Program, from: usize, to: usize) ->
             }
         };
         if unmet {
-            return true;
+            return Goals::Unmet;
         }
         j = end;
     }
-    false
+    Goals::Met
 }
 
 /// (456) [`goals_unmet`] for the skipped `if` chain at `head`, and the line after the chain. A
 /// locked branch takes the rest of the chain with it, as when the pointer meets it
 /// ([`jump_chain`]).
-fn chain_unmet(r: &Rules, g: &GameState, p: &Program, head: usize) -> (bool, usize) {
+fn chain_unmet(r: &Rules, g: &GameState, p: &Program, head: usize) -> (Goals, usize) {
     let depth = p.entries[head].depth;
     let mut chain = vec![head];
     let mut past = body_end(p, head);
@@ -1051,7 +1065,7 @@ fn chain_unmet(r: &Rules, g: &GameState, p: &Program, head: usize) -> (bool, usi
         }
         missed.push(b);
     }
-    (branches_unmet(r, g, p, &missed), past)
+    (if branches_unmet(r, g, p, &missed) { Goals::Unmet } else { Goals::Met }, past)
 }
 
 /// Where the pointer lands moving from `from` to `to` (311): with `checked` (a step was
@@ -1120,13 +1134,44 @@ pub(super) fn land_from(
 /// returns the line after it.
 fn jump_body(g: &mut GameState, i: usize, line: usize) -> usize {
     let end = body_end(&g.run.programs[i], line);
-    for l in line + 1..end {
+    jump_lines(g, i, line + 1..end);
+    end % g.run.programs[i].entries.len()
+}
+
+/// Marks program `i`'s `lines` [`LineOutcome::Jumped`], as [`jump_body`] says.
+fn jump_lines(g: &mut GameState, i: usize, lines: std::ops::Range<usize>) {
+    for l in lines {
         if g.run.programs[i].entries[l].op.is_text() {
             continue;
         }
         g.run.today.lines.entry(i as u32).or_default().entry(l as u32).or_insert(LineOutcome::Jumped);
     }
-    end % g.run.programs[i].entries.len()
+}
+
+/// (463) Where a `continue` or (`leave`) a `break` at `line` sends the pointer, the lines it
+/// passes over jumped. The loop it acts on is the innermost around it. `continue` goes round it
+/// as the end of its body does ([`land_from`]: every `while` around is checked, outermost
+/// first), an `until done` as if its pass had a line not done; with no loop, to line 0, as the wrap.
+/// `break` ends it: the line after its body, and the move goes on through the loops around that.
+fn jump_loop(r: &Rules, g: &mut GameState, i: usize, line: usize, leave: bool) -> usize {
+    let p = &g.run.programs[i];
+    let n = p.entries.len();
+    let mut around = loops_around(&p.entries, line);
+    let Some(&w) = around.first() else {
+        jump_lines(g, i, line + 1..n);
+        return 0;
+    };
+    let end = body_end(p, w);
+    let until = matches!(p.entries[w].op, Op::UntilDone {});
+    jump_lines(g, i, line + 1..end);
+    let unfinished = &mut g.run.programs[i].unfinished;
+    if leave {
+        unfinished.remove(&(w as u32));
+        around.remove(0);
+    } else if until {
+        unfinished.insert(w as u32);
+    }
+    land_from(r, g, i, around, end % n, false)
 }
 
 /// A `load pads` or `launch pads` line: its `Done` is a pad not ready, a
@@ -1188,7 +1233,9 @@ fn run_line(
     blocked: bool,
 ) -> Option<LineOutcome> {
     Some(match op {
-        Op::Note { .. } | Op::Unparsed { .. } | Op::Else {} | Op::Break {} => unreachable!("passed over, free"),
+        Op::Note { .. } | Op::Unparsed { .. } | Op::Else {} | Op::Continue {} | Op::Break {} | Op::Breakpoint {} => {
+            unreachable!("passed over, free")
+        }
         Op::If { .. } | Op::ElseIf { .. } | Op::While { .. } | Op::UntilDone {} => {
             unreachable!("a block line is checked once")
         }
@@ -1249,7 +1296,8 @@ struct FreeLine {
 }
 
 /// Passes line `line` (at `depth`) of program `i` without running it (a note, an unparsed
-/// line, a `break`, a decided `else`, a locked line) and moves the pointer on.
+/// line, a `breakpoint`, a decided `else`, a locked line; 463: a `continue` or `break`, which
+/// says where) and moves the pointer on.
 fn pass_free(
     r: &Rules,
     g: &mut GameState,
@@ -1260,6 +1308,7 @@ fn pass_free(
     passed_locked: &mut Vec<usize>,
 ) {
     let n = g.run.programs[i].entries.len();
+    let locked = free.lock.is_some();
     // (413) A locked line fails this pass (a block's body is jumped, no result).
     if let (Some(why), false) = (free.lock, free.block) {
         let result = LineResult {
@@ -1283,13 +1332,19 @@ fn pass_free(
         }
     }
     let to = match op {
+        Op::Continue {} | Op::Break {} if !locked => jump_loop(r, g, i, line, matches!(op, Op::Break {})),
         // Locked: the rest of its chain goes with it (438: a locked `else if` too,
         // as the `if` under an `else` it stands for).
-        Op::If { .. } | Op::ElseIf { .. } if !free.decided => jump_chain(g, i, line, depth),
-        Op::Else {} | Op::ElseIf { .. } | Op::While { .. } | Op::UntilDone {} => jump_body(g, i, line),
-        _ => (line + 1) % n,
+        Op::If { .. } | Op::ElseIf { .. } if !free.decided => {
+            let to = jump_chain(g, i, line, depth);
+            land(r, g, i, line, to, false)
+        }
+        Op::Else {} | Op::ElseIf { .. } | Op::While { .. } | Op::UntilDone {} => {
+            let to = jump_body(g, i, line);
+            land(r, g, i, line, to, false)
+        }
+        _ => land(r, g, i, line, (line + 1) % n, false),
     };
-    let to = land(r, g, i, line, to, false);
     let p = &mut g.run.programs[i];
     p.step = 0;
     p.entry = to as u32;
@@ -1387,7 +1442,8 @@ fn note_runs(g: &mut GameState, i: usize, line: usize, short: &str, shown: LineO
 /// repeat, they never make a program read faster). Free lines (notes, unparsed and
 /// locked lines; a locked `if` with its body and every later branch of its chain, a locked
 /// `while` with its body; an `else`, or 438 an `else if`, reached from a branch's body, with
-/// its own body) are passed over until a line that costs the day. An `if`, `while` or
+/// its own body; 463: a `continue` or `break`, which moves the pointer: [`jump_loop`]) are
+/// passed over until a line that costs the day. An `if`, `while` or
 /// `until done:` is checked once and can't fail, and so is an `else if` the branch before
 /// it sent the pointer to; a false one jumps its whole body (an `if`'s or `else if`'s onto
 /// the chain's next `else if`, or into an `else`'s body, when one follows). Any other line runs once per processor, one run after
@@ -1472,13 +1528,13 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         // jumps into its body): it passes over its own body.
         // (438) An `else if` reached the same way (its chain is decided) likewise.
         let is_else_line = matches!(op, Op::Else {}) || (matches!(op, Op::ElseIf { .. }) && !sent);
-        // 416: a `break` is free; its passing is noted for the page.
-        let is_break = matches!(op, Op::Break {});
-        if is_break {
-            g.run.today.breaks.0.push((i as u32, line as u32));
+        // 416: a `breakpoint` is free; its passing is noted for the page.
+        if matches!(op, Op::Breakpoint {}) {
+            g.run.today.breakpoints.0.push((i as u32, line as u32));
         }
-        let free = op.is_text() || is_else_line || is_break;
-        let lock = if free { None } else { locked(r, g, &g.run.programs[i].entries[line]) };
+        // 463: `continue` and `break` are free too, once unlocked: locked, they are passed over.
+        let free = op.is_text() || is_else_line || op.is_free_control();
+        let lock = if op.is_text() || is_else_line { None } else { locked(r, g, &g.run.programs[i].entries[line]) };
         if free || lock.is_some() {
             pass_free(r, g, i, (line, depth), &op, FreeLine { lock, block, decided: is_else_line }, &mut passed_locked);
             continue;

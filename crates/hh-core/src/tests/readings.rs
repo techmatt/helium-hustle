@@ -205,6 +205,11 @@ fn a_saved_line_reading_days_since_a_purchase_is_kept_unparsed() {
     let run = g.career.run_number;
     r.advance(&mut g, 4);
     assert_eq!(g.career.run_number, run, "no retirement from the removed condition's body");
+    // With no `else` too: its body is still text.
+    let short = tab.replace(r#"{"op":"else"},"#, "");
+    assert_ne!(short, tab);
+    let p: crate::state::Program = serde_json::from_str(&short).unwrap();
+    assert!(matches!(p.entries[1].op, Op::Unparsed { .. }), "{:?}", p.entries);
     // A program with no removed reading is read as it is, whatever its shape.
     let odd =
         r#"{"entries":[{"op":"command","command":"idle","count":1,"depth":1}],"processors":0,"entry":0,"step":0}"#;

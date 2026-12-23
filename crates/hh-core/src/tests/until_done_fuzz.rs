@@ -1,5 +1,5 @@
 //! (458) Random `until done:` programs against a second reading of the rules
-//! (docs/rules/programs-blocks.md, *Else if*, *Loops*, *Until done*, *Skipped goals*): a model
+//! (docs/rules/programs-blocks.md, *Else if*, *Loops*, *Continue and break*, *Until done*, *Skipped goals*): a model
 //! written from the page walks the program as a tree and says which line takes each day; the
 //! engine must take the same one. A block that ended early, or went round against the rule,
 //! puts the two on different lines.
@@ -66,7 +66,8 @@ impl Writer {
     }
 
     fn body(&mut self, depth: u8) -> Vec<Node> {
-        let n = self.rng.below(4);
+        // Well under the most lines a program may hold.
+        let n = if self.lines.len() > 60 { 0 } else { self.rng.below(4) };
         (0..n).map(|_| self.node(depth)).collect()
     }
 
@@ -95,7 +96,13 @@ impl Writer {
                     for i in 0..1 + self.rng.below(3) {
                         let when = self.condition();
                         let l = self.put(if i == 0 { Op::If { when } } else { Op::ElseIf { when } }, depth);
-                        branches.push((l, self.body(depth + 1)));
+                        let mut b = self.body(depth + 1);
+                        // Under an `if` alone, whose check takes a day: no pass is all free lines.
+                        if self.rng.below(4) == 0 {
+                            let op = if self.rng.below(2) == 0 { Op::Continue {} } else { Op::Break {} };
+                            b.push(Node::Line(self.put(op, depth + 1)));
+                        }
+                        branches.push((l, b));
                     }
                     let last = (self.rng.below(3) == 0).then(|| {
                         self.put(Op::Else {}, depth);
@@ -113,7 +120,7 @@ impl Writer {
             4 => Op::Build { building: "solar_panel".into(), up_to: None },
             // Not open here: locked.
             5 => Op::Build { building: "launch_pad".into(), up_to: Some(1) },
-            6 => Op::Break {},
+            6 => Op::Breakpoint {},
             7 => Op::Act { verb: Verb::Research, target: Some("basic_blueprints".into()), tab: None, amount: None },
             _ => Op::Note { text: "a note".into() },
         };
@@ -127,6 +134,9 @@ enum Out {
     Over,
     /// The `while` at this line turned false.
     Leave(usize),
+    /// A `continue`, or a `break`, for the innermost loop.
+    Continue,
+    Break,
 }
 
 type Walk = Result<(), Out>;
@@ -142,6 +152,8 @@ struct Model<'a> {
     days: u32,
     ends: u32,
     rounds: u32,
+    /// `continue` and `break` lines taken.
+    jumps: u32,
 }
 
 impl Model<'_> {
@@ -151,7 +163,7 @@ impl Model<'_> {
 
     fn free(&self, l: usize) -> bool {
         let e = &self.g.run.programs[0].entries[l];
-        matches!(e.op, Op::Note { .. } | Op::Break {}) || locked(self.r, &self.g, e).is_some()
+        matches!(e.op, Op::Note { .. } | Op::Breakpoint {}) || locked(self.r, &self.g, e).is_some()
     }
 
     /// Line `l` takes the day: the engine must play it.
@@ -226,18 +238,25 @@ impl Model<'_> {
         }
     }
 
-    /// A skipped body has an unmet goal.
+    /// A skipped body has an unmet goal, one a `continue` or `break` wouldn't pass over.
     fn unmet(&self, body: &[Node]) -> bool {
-        body.iter().any(|n| match n {
-            Node::Line(l) => !self.free(*l) && self.goal(*l) == Some(false),
-            Node::Until(l, b) => !self.free(*l) && self.unmet(b),
-            Node::While(l, b) => !self.free(*l) && self.holds(*l) && self.unmet(b),
+        self.goals(body) == Err(true)
+    }
+
+    /// Reads a skipped body: `Err(true)` at an unmet goal, `Err(false)` at a jump out of it.
+    fn goals(&self, body: &[Node]) -> Result<(), bool> {
+        let found = |unmet: bool| if unmet { Err(true) } else { Ok(()) };
+        body.iter().try_for_each(|n| match n {
+            Node::Line(l) if matches!(self.op(*l), Op::Continue {} | Op::Break {}) => Err(false),
+            Node::Line(l) => found(!self.free(*l) && self.goal(*l) == Some(false)),
+            Node::Until(l, b) => found(!self.free(*l) && self.unmet(b)),
+            Node::While(l, b) => found(!self.free(*l) && self.holds(*l) && self.unmet(b)),
             Node::Chain(branches, last) => {
                 let open = branches.iter().take_while(|(l, _)| !self.free(*l)).count();
                 match branches[..open].iter().find(|(l, _)| self.holds(*l)) {
-                    Some((_, b)) => self.unmet(b),
-                    None if open == branches.len() && last.is_some() => self.unmet(last.as_ref().unwrap()),
-                    None => branches[..open].iter().any(|(l, b)| self.may_turn(*l) && self.unmet(b)),
+                    Some((_, b)) => self.goals(b),
+                    None if open == branches.len() && last.is_some() => self.goals(last.as_ref().unwrap()),
+                    None => found(branches[..open].iter().any(|(l, b)| self.may_turn(*l) && self.unmet(b))),
                 }
             }
         })
@@ -262,6 +281,8 @@ impl Model<'_> {
     fn node(&mut self, n: &Node) -> Walk {
         match n {
             Node::Line(l) if self.free(*l) => Ok(()),
+            Node::Line(l) if self.op(*l) == Op::Continue {} => Err(Out::Continue),
+            Node::Line(l) if self.op(*l) == Op::Break {} => Err(Out::Break),
             Node::Line(l) => {
                 let count = if let Op::Command { count, .. } = self.op(*l) { count } else { 1 };
                 for _ in 0..count {
@@ -314,14 +335,20 @@ impl Model<'_> {
                 self.whiles.push(*l);
                 let depth = self.passes.len();
                 let left = loop {
-                    if let Err(e) = self.body(b) {
-                        break e;
+                    match self.body(b) {
+                        Ok(()) => {}
+                        Err(Out::Continue) => self.jumps += 1,
+                        Err(e) => break e,
                     }
                 };
                 self.whiles.pop();
                 self.passes.truncate(depth);
                 match left {
                     Out::Leave(w) if w == *l => Ok(()),
+                    Out::Break => {
+                        self.jumps += 1;
+                        Ok(())
+                    }
                     e => Err(e),
                 }
             }
@@ -334,7 +361,19 @@ impl Model<'_> {
                 self.passes.push(false);
                 loop {
                     *self.passes.last_mut().unwrap() = false;
-                    self.body(b)?;
+                    match self.body(b) {
+                        Ok(()) => {}
+                        Err(Out::Continue) => {
+                            self.jumps += 1;
+                            continue;
+                        }
+                        Err(Out::Break) => {
+                            self.jumps += 1;
+                            self.passes.pop();
+                            return Ok(());
+                        }
+                        Err(e) => return Err(e),
+                    }
                     if !self.passes.last().unwrap() {
                         break;
                     }
@@ -364,7 +403,7 @@ fn random_until_done_blocks_go_round_and_end_as_the_rules_say_2() {
 fn as_the_rules_say(seeds: std::ops::RangeInclusive<u64>) {
     let r = rules();
     let games = (seeds.end() - seeds.start() + 1) as u32;
-    let (mut ends, mut rounds) = (0, 0);
+    let (mut ends, mut rounds, mut jumps) = (0, 0, 0);
     for seed in seeds {
         let mut w = Writer { rng: Rand(seed), lines: Vec::new() };
         let block = w.put(Op::UntilDone {}, 0);
@@ -376,12 +415,14 @@ fn as_the_rules_say(seeds: std::ops::RangeInclusive<u64>) {
         }
         g.run.events.insert("research_lab_built".into(), 0);
         put_ok(&r, &mut g, w.lines);
-        let mut m =
-            Model { r: &r, g, rng: Rand(seed ^ 77), whiles: vec![], passes: vec![], days: 60, ends: 0, rounds: 0 };
+        let rng = Rand(seed ^ 77);
+        let mut m = Model { r: &r, g, rng, whiles: vec![], passes: vec![], days: 60, ends: 0, rounds: 0, jumps: 0 };
         while m.body(&tree).is_ok() {}
         ends += m.ends;
         rounds += m.rounds;
+        jumps += m.jumps;
     }
     // Both ways are met often enough to mean something.
     assert!(3 * ends > 4 * games && 3 * rounds > 4 * games, "{ends} ends, {rounds} rounds in {games} games");
+    assert!(3 * jumps > games, "{jumps} jumps in {games} games");
 }

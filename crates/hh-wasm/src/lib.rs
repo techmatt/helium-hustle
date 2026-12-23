@@ -137,7 +137,7 @@ pub fn advance(state_json: &str, ticks: u32) -> Result<String, JsValue> {
 /// playing on; and after a tick on which a `set speed` line ran (359: `speed`, 0 for
 /// `pause`), so the client's clock takes the new speed from that day; and, with `watch` set
 /// (416: `""` watches nothing, else a [`Watch`] as JSON), after a tick on which a pointer
-/// passed a `break` line (`break_at`, the first) or, with `loads`, a `load` line failed
+/// passed a `breakpoint` line (`break_at`, the first) or, with `loads`, a `load` line failed
 /// (`load_failed`: the first not among the `[program, line]` pairs already broken on, with
 /// why) or (441) was held back by its tab's unsaved edits (`load_held`, likewise against
 /// `held`), all, `speed` too (446), also kept on a tick that stopped it for another reason.
@@ -152,7 +152,7 @@ pub fn advance_run(state_json: &str, ticks: u32, watch: &str) -> Result<String, 
     advance_run_with(state_json, ticks, watch, None)
 }
 
-/// (416) What a page's [`advance_run`] stops for besides its usual stops: every `break` line
+/// (416) What a page's [`advance_run`] stops for besides its usual stops: every `breakpoint` line
 /// passed, and with `loads` (Settings' break on load failure) a failed `load` line not among
 /// those pairs (`[program, line]`, the lines broken on already), or (441) one held back by
 /// unsaved edits not among `held`'s pairs.
@@ -222,10 +222,10 @@ fn advance_run_with(
         if let Some(rec) = rec.as_deref_mut() {
             record.extend(rec.rec.observe(&rec.ms, &r, &g, true));
         }
-        // 416: a `break` passed or a watched `load` failed (441: or held back) this tick, kept even when the tick
+        // 416: a `breakpoint` passed or a watched `load` failed (441: or held back) this tick, kept even when the tick
         // stops the chunk for another reason (a quest change, a wave).
         if watch.is_some() {
-            break_at = g.run.today.breaks.0.first().copied();
+            break_at = g.run.today.breakpoints.0.first().copied();
         }
         if let Some((skip, skip_held)) = loads {
             load_failed = hh_core::modules::programs::loads_failed_today(&g)
@@ -284,7 +284,7 @@ fn advance_run_with(
         /// chunk stopped there.
         #[serde(skip_serializing_if = "Option::is_none")]
         load_held: Option<LoadHeld>,
-        /// (416) With a watch, the first `break` line a pointer passed on the last tick run,
+        /// (416) With a watch, the first `breakpoint` line a pointer passed on the last tick run,
         /// `[program, line]`; the chunk stopped there.
         #[serde(skip_serializing_if = "Option::is_none")]
         break_at: Option<(u32, u32)>,

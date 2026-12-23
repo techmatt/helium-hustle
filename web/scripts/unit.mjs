@@ -182,7 +182,7 @@ assert.equal(delta('175', '150', 0), 25);
 assert.equal(delta('175', undefined, 0), null);
 
 // Program line edits. A line is written 'if X' (an `if`), 'while X' (a `while`), 'else',
-// 'until done:' (374), 'x'
+// 'until done:' (374), 'continue', 'break' (463; '! break': one in error, outside a loop), 'x'
 // (a command), two spaces a level of depth (311: blocks nest); only `op` and `depth` matter
 // to these edits.
 const lines = (ls) =>
@@ -196,14 +196,20 @@ const lines = (ls) =>
         ? { op: 'else' }
         : t === 'until done:'
           ? { op: 'until_done' }
-            : { op: 'command', command: t, count: 1 };
+            : t === 'continue'
+              ? { op: 'continue' }
+              : t === 'break'
+                ? { op: 'break' }
+                : t === '! break'
+                  ? { op: 'unparsed', text: 'break' }
+                  : { op: 'command', command: t, count: 1 };
     const depth = (l.length - l.trimStart().length) / 2;
     return depth > 0 ? { ...e, depth } : e;
   });
 // 438: an `else if` holds its condition alone, so one made an `if` reads `if X`.
 const blockText = (e) => (e.op === 'else_if' ? `else if ${e.name}` : e.name.includes(' ') ? e.name : `${e.op} ${e.name}`);
 const text = (es) =>
-  es.map((e) => '  '.repeat(e.depth ?? 0) + (e.op === 'if' || e.op === 'while' || e.op === 'else_if' ? blockText(e) : e.op === 'else' ? 'else' : e.op === 'until_done' ? 'until done:' : e.command));
+  es.map((e) => '  '.repeat(e.depth ?? 0) + (e.op === 'if' || e.op === 'while' || e.op === 'else_if' ? blockText(e) : e.op === 'else' ? 'else' : e.op === 'until_done' ? 'until done:' : e.op === 'continue' ? 'continue' : e.op === 'break' ? 'break' : e.op === 'unparsed' ? `! ${e.text}` : e.command));
 let edits = 0;
 const edit = (got, want, what) => {
   assert.deepEqual(text(got), want, what);
@@ -387,9 +393,9 @@ for (const { lines: ls, fits } of JSON.parse(readFileSync(new URL('../../crates/
     seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
     return (seed >>> 16) % n;
   };
-  const names = (es) => text(es).map((l) => l.trim().replace(/^else if /, 'if ')).filter((l) => l !== 'else').sort();
+  const names = (es) => text(es).map((l) => l.trim().replace(/^else if /, 'if ').replace(/^! /, '')).filter((l) => l !== 'else').sort();
   for (let game = 0; game < 400; game++) {
-    const made = Array.from({ length: 2 + rand(9) }, (_, i) => '  '.repeat(rand(4)) + [`c${i}`, `c${i}`, `if X${i}`, `else if Y${i}`, 'else', `while Z${i}`, 'until done:'][rand(7)]);
+    const made = Array.from({ length: 2 + rand(9) }, (_, i) => '  '.repeat(rand(4)) + [`c${i}`, `c${i}`, `if X${i}`, `else if Y${i}`, 'else', `while Z${i}`, 'until done:', 'break', 'continue'][rand(9)]);
     let es = tidy(lines(made));
     for (let step = 0; step < 12 && es.length > 0; step++) {
       const [i, j, kind] = [rand(es.length), rand(es.length), rand(4)];
@@ -412,6 +418,11 @@ for (const { lines: ls, fits } of JSON.parse(readFileSync(new URL('../../crates/
   assert.equal(pausedSave({ ...at, storyPages: [{}] }).speedBeforeHold, 10);
   edits++;
 }
+// 463: a `break` moved or lifted out of its loop is kept in error, and is a `break` again back in one.
+edit(removeLine(lines(['while X', '  a', '  break']), 0), ['a', '! break'], 'a removed while leaves its break in error');
+edit(setIndent(lines(['while X', '  a', '  break']), 2, false), ['while X', '  a', '! break'], 'a break un-indented out of its loop');
+edit(setIndent(lines(['while X', '  a', '! break']), 2, true), ['while X', '  a', '  break'], 'and back in');
+edit(moveLines(lines(['while X', '  if Y', '    break', 'a']), 2, 3), ['while X', '  if Y', 'a', '! break'], 'a break dragged below its loop');
 // `else`: moves with its `if`, never alone; keeps its `if` through drags and un-indents.
 const ifElse = ['a', 'if X', '  b', 'else', '  c', 'd'];
 assert.equal(blockLen(lines(ifElse), 1), 4, 'an if takes its else and its body');

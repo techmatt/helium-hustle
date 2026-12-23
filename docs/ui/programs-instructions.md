@@ -26,7 +26,7 @@ group never split between them.
   `<no saved programs>` / `<no saved talents>`), `set speed <speed | pause>` (its
   choices the speeds the player has), `retire`, `if <reading> <comparison> N`,
   `while <reading> <comparison> N` (360: no "[and | or …]"), `else` and (438) `else if <reading> <comparison> N` (each only where it fits at the caret),
-  `#`. Commands stay concrete, one entry each (a short fixed list), but (393) the pad
+  `continue`, `break` (463: only where it fits, in a loop), `breakpoint`, `#`. Commands stay concrete, one entry each (a short fixed list), but (393) the pad
   commands, which are the Pads group's two entries, and a family's: `overclock <mining |
   factories>` in Commands and `fund <ideology> [up to rank K]` beside `fund <project>`, each inserting its
   first command's line (`fund nationalists`). In Blocks a pad row has a good dropdown

@@ -113,11 +113,11 @@ later prune folds it here.
 - **Rows 338-351 (425):** a project paid in full with no rate set completes (revision 163);
   Ctrl+S from a Blocks box or the Library's Save-as box, and none under a story page; a
   break's notice and a held-back break end when play goes on; a failed `load` line's reason;
-  a locked last line's red through the wrap; a tab of only `break` lines; no card for a
+  a locked last line's red through the wrap; a tab of only `breakpoint` lines; no card for a
   hidden track; another tab's cut Library name; a speed pressed over a pause owed; a hover
   card through a resize; the grip mark's contrast; e2e's and qa's own.
 - **Rows 352-360 (429, 399's and 425's deferred):** a set-aside save's export without its
-  actions; Import everything's failed last write; `break` inside `load {…}` and the `break`
+  actions; Import everything's failed last write; `breakpoint` inside `load {…}` and the `breakpoint`
   card's wording; Space's intel line; Adversaries' order under the pointer; Ctrl+S on Dvorak;
   the hands-off marker at 1280; text against play (322); one `ListRow` for the three lists.
 - **Rows 361-375 (446):** a repeat counted by a variable, a waiting `else if`, a `set speed` line

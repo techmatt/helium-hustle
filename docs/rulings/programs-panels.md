@@ -78,14 +78,14 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   the line stays amber and done, play unchanged); no other amber skip does, nor any other
   verb's failure. Once per line: after a break the same line doesn't break again until that line or
   its program changes, or the run restarts; a held-back one also once that tab's unsaved edits
-  are gone (saved, discarded or otherwise) and new ones hold it back (441). *`break` (amendment #15805):* a Control Flow line,
-  text `break`; free like a note (never the day's line, so it never shifts timing); fires at the end of any
+  are gone (saved, discarded or otherwise) and new ones hold it back (441). *`breakpoint` (amendment #15805; named `break` until 463):* a Control Flow line,
+  text `breakpoint`; free like a note (never the day's line, so it never shifts timing); fires at the end of any
   day a program passes it, whatever the setting (its card: "pauses the game at the end of any
   day a program passes it", Matt, Dec 20; 429); allowed inside `load {…}` braces, named on
   the inline load's card (Matt, Dec 20; 429). *Either break:* pauses the game (as Space would); opens
   Programs on the tab holding the line, scrolled to it, the line highlighted as the current
   line, a load's reason beside it; a notice at the top, "Paused: load failed —
-  <reason>.", "Paused: load skipped — Program B has unsaved edits." (441) or "Paused: break",
+  <reason>.", "Paused: load skipped — Program B has unsaved edits." (441) or "Paused: breakpoint",
   no link to Settings. Never in sims or headless runs; still
   with Autoplay on. During a space battle (Space locks its view) it pauses at once and opens
   Programs when the battle ends. Neither touches the hands-off marker. *Defaults (416):* the
@@ -94,12 +94,12 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   reload, a loaded save or a new career breaks afresh; the highlight lasts while paused on
   it and the tab's lines are unchanged; a break opens Programs in the mode last used (Text
   frames the line too); the pause is no player speed change, so a Text draft is not applied
-  (391). A `break` firing never counts against the fixed program challenge; adding or
+  (391). A `breakpoint` firing never counts against the fixed program challenge; adding or
   removing one after day 0 is still a program edit that ends it, no exemption (Matt, Dec 20).
   *Defaults (441, staging questions unanswered):* the notice names the tab "Program B", as its
   light does, without its Library program; a line's failures and its held-back skips are
   remembered apart, so it may break once for each; on one day a failure breaks before a
-  held-back load, and either before a `break`.
+  held-back load, and either before a `breakpoint`.
 - **Program tabs at a glance (Matt, 2026-11-26; from programs-editor.md, 402).** Each of the right column's program tabs
   shows its processor count beside its number (`1 ⚙2`); a tab with none shows just its
   number, dimmed. A tab with processors has a status light left of the number, judged on

@@ -1,7 +1,8 @@
 // Edits to a program's line list that keep its shape one the engine accepts (311: blocks
 // nest. A line's `depth` is at most one more than the block line above it (`if`, `else`,
 // `while`), else no deeper than the line above; an `else` stands at its `if`'s depth, after
-// that `if` or its body, one per `if`; 438: `else if` lines between them, a chain). The
+// that `if` or its body, one per `if`; 438: `else if` lines between them, a chain; 463: a
+// `break` only in a `while` or `until done`). The
 // engine still checks every `set_program`: these
 // only build the list a drag or a button meant.
 // Pure (type imports only), so scripts/unit.mjs runs them under Node; the store call that
@@ -119,9 +120,25 @@ export function canIndent(es: Entry[], i: number): boolean {
   return !!e && !chainLine(e) && depthOf(e) + 1 <= deepest(chainAt(es, i));
 }
 
+/** (463) A `while` or `until done` holds a line at `depth` below chain `c`. */
+function inLoop(c: Chain, depth: number): boolean {
+  return c.slice(0, depth).some((k) => k === 'while' || k === 'until_done');
+}
+
+/** (463) A `break` with no loop left around it is kept as a line that doesn't read, its error
+ * shown on it as Text mode shows it; back in a loop, it is a `break` again. */
+function placeBreak(e: Entry, looped: boolean): Entry {
+  if (e.op === 'break' && !looped) return { ...e, op: 'unparsed', text: 'break' };
+  if (e.op === 'unparsed' && looped && /^break$/i.test(e.text)) {
+    const { text: _, ...rest } = e;
+    return { ...rest, op: 'break' };
+  }
+  return e;
+}
+
 /** Each line at the most its place allows; an `else` that lost its `if` goes (its body
  * moves up a level as the depth rule takes it), and (438) an `else if` that lost its
- * becomes an `if`. */
+ * becomes an `if`; (463) a `break` outside a loop stays, in error ([`placeBreak`]). */
 export function tidy(es: Entry[]): Entry[] {
   const out: Entry[] = [];
   let c: Chain = [];
@@ -129,7 +146,7 @@ export function tidy(es: Entry[]): Entry[] {
     const d = Math.min(depthOf(e), deepest(c));
     const chained = c[d] === 'if' || c[d] === 'else_if';
     if (e.op === 'else' && !chained) continue;
-    const placed = d !== depthOf(e) ? atDepth(e, d) : e;
+    const placed = placeBreak(d !== depthOf(e) ? atDepth(e, d) : e, inLoop(c, d));
     const kept: Entry = placed.op === 'else_if' && !chained ? { ...placed, op: 'if' } : placed;
     out.push(kept);
     c = after(c, kept);

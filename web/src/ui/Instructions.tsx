@@ -117,12 +117,14 @@ export function InstructionPanel({ s, text, cursor, insert }: { s: Store; text: 
   );
 }
 
-/** The `help:<id>` cards: each one's title and its text's panels row (374 `until done:`, 410 inline code, 416 `break`; 420: a
+/** The `help:<id>` cards: each one's title and its text's panels row (374 `until done:`, 410 inline code, 416 `breakpoint`, 463 `continue` and `break`; 420: a
  * shape's own card, what its verb does whatever it names; 424: the entries that name no
  * card-bearing thing too). The text is the panels row `programs.<id>_help`. */
 const HELP_CARDS: Record<string, { title: string; text: string }> = {
   until_done: { title: 'Until done', text: 'programs.until_done_help' },
+  continue: { title: 'Continue', text: 'programs.continue_help' },
   break: { title: 'Break', text: 'programs.break_help' },
+  breakpoint: { title: 'Breakpoint', text: 'programs.breakpoint_help' },
   load_inline: { title: 'Load inline lines', text: 'programs.load_inline_help' },
   focus: { title: 'Focus', text: 'programs.focus_help' },
   pick: { title: 'Pick', text: 'programs.pick_help' },

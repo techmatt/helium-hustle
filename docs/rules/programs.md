@@ -20,7 +20,7 @@ repeat, they never speed a program up (430): its pointer moves at most one coste
 and that line runs once per processor running on it (*Running*).
 
 **Instructions** (`state::Op`; flat, `<verb> <target> [amount]`: docs/rulings/programs.md). Every line
-but the two text lines, `else`, a passed `else if`, `break` and locked ones (*Locked lines*) costs the program's day, with something
+but the two text lines, `else`, a passed `else if`, `continue`, `break`, `breakpoint` and locked ones (*Locked lines*) costs the program's day, with something
 to do or not:
 
 | Line | JSON `op` | What it does |
@@ -38,7 +38,9 @@ to do or not:
 | `while <condition>` | `while` (`when`) | Its day when the pointer reaches it, checked once; it never fails (311). False: the pointer jumps past its whole body. True: into its body, which loops ([programs-blocks.md](programs-blocks.md), *Loops*). An empty body is a wait: while true the pointer stays on the `while`, a day each. |
 | `until done:` | `until_done` | (374) Its day when the pointer reaches it, a fresh pass; it never fails. Into its body, which runs in passes ([programs-blocks.md](programs-blocks.md), *Until done*). An empty body is done at once: past it. |
 | `SET <VAR> = ...` | `set` (`variable`, `value`) | (328) Gives a program variable a number, a reading's value or itself ± N: [programs-variables.md](programs-variables.md). |
-| `break` | `break` | (416) **Free**, no outcome, open from the start: the page pauses where a pointer passes it ([programs-blocks.md](programs-blocks.md), *Break*). |
+| `continue` | `continue` | (463) **Free**, no outcome: round the innermost loop around it, or to the program's first line ([programs-blocks.md](programs-blocks.md), *Continue and break*). |
+| `break` | `break` | (463) **Free**, no outcome: out of the innermost loop around it; an error with none (the same section). |
+| `breakpoint` | `breakpoint` | (416) **Free**, no outcome, open from the start: the page pauses where a pointer passes it ([programs-blocks.md](programs-blocks.md), *Breakpoint*). |
 | `# <text>` | `note` (`text`) | **Free**, never runs, no outcome: a comment kept with the program. |
 | a line that doesn't read | `unparsed` (`text`) | **Free**, never runs, no outcome: a Text-mode line kept as written until fixed (*Text form*). |
 
@@ -78,7 +80,7 @@ the first day `logic_unlock_processors` processors work, as programs start to ru
 with Conditional Logic. Two researches open the rest, each a career flag kept for good (452;
 [research.md](research.md)). A block line or one of Metaprogramming's names its research
 from the start, whatever else it waits for:
-- **Conditional Logic** (`logic_if`): `if`, `else if`, `else`, `while`, `until done:`, every
+- **Conditional Logic** (`logic_if`): `if`, `else if`, `else`, `while`, `until done:`, `continue`, `break`, every
   reading but the run and timeline numbers, and `research cheapest`. Reason: "requires
   Conditional Logic".
 - **Metaprogramming** (`metaprogramming`, `programs::meta_open`): the lines `load "<program>"`,
@@ -94,9 +96,9 @@ or `research metaprogramming` (`research::replaced_unlock`). The view's `if_open
 **Running** (each day; 430, Matt: processors repeat, they never make a program read
 faster, so one line is lit a day and a pass can only end at a day's end). Programs in order;
 each with a processor running takes one step: its pointer (`Program.entry`; `step`, the days
-done on a repeated command line) passes over free lines (notes, `break` lines, unparsed and
+done on a repeated command line) passes over free lines (notes, `breakpoint` lines, unparsed and
 locked lines; a locked `if` with its chain; a locked `while` with its body; an
-`else` or passed `else if` with its body) to the first line that costs the day. An `if`, `while` or `until done:`
+`else` or passed `else if` with its body; a `continue` or `break` sends it on from where it leads) to the first line that costs the day. An `if`, `while` or `until done:`
 (a checked `else if` too) is checked once, whatever the processors. Any other line runs once per processor running on
 the program, one run after another, each paying its own costs: `SET X = X + 1` on three adds
 3, a `build` buys three, each at its own price. The runs end early at one that finds nothing

@@ -67,7 +67,7 @@ fn a_wrap_through_a_trailing_note_keeps_the_new_passs_first_result() {
 
 /// (425) A locked line at the bottom: the step that passes it wraps and runs the top line.
 /// Its red stays (the wrap inside that step keeps what the step itself marked), and so does
-/// every line's of a program that is locked throughout; a tab of `break` lines and notes
+/// every line's of a program that is locked throughout; a tab of `breakpoint` lines and notes
 /// has no line to run.
 #[test]
 fn a_locked_last_line_stays_red_through_the_wrap() {
@@ -87,7 +87,7 @@ fn a_locked_last_line_stays_red_through_the_wrap() {
     r.advance(&mut g, 1);
     assert_eq!(kinds(&r, &g), [Some(K::Failed), Some(K::Failed)], "every line locked: all red");
     let note = Entry::new(Op::Note { text: "x".into() });
-    put(&r, &mut g, vec![Entry::new(Op::Break {}), note]).unwrap();
+    put(&r, &mut g, vec![Entry::new(Op::Breakpoint {}), note]).unwrap();
     r.advance(&mut g, 1);
     let status = crate::view::build(&r, &g).programs[0].status.clone().expect("a tab with a processor has a light");
     assert!(status.tip.contains("no lines to run"), "{}", status.tip);

@@ -1,6 +1,6 @@
 # Rulings: program blocks
 
-Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean), split from [programs.md](programs.md) (375): `else`, `else if`, `while` and `until done:`. The rules as built: [../rules/programs-blocks.md](../rules/programs-blocks.md).
+Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean), split from [programs.md](programs.md) (375): `else`, `else if`, `while`, `until done:`, `continue` and `break`. The rules as built: [../rules/programs-blocks.md](../rules/programs-blocks.md).
 
 - **`else` (2026-11-23).** At its `if`'s depth: an `else` line directly follows an `if`'s
   body (or the `if` itself, with an empty body), and its own indented lines are its body. (No `else if` until 438, below.) The `if` keeps its one day and decides both branches: true runs the
@@ -60,6 +60,24 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   of N is not done, as when skipped; `run = 1 or <reading>` counts, since the reading may come
   true; a nested `while` that holds counts its body's goals; other verbs and `research cheapest`
   have no goal; an `else if` locked on its own leaves the false branches above it counting.
+- **`continue`, a real `break`, and `breakpoint` (Matt, Dec 23; 463).** Loop control reads as in
+  C. *The loop a line acts on* is the innermost `while` or `until done:` around it; an `if`, `else
+  if` or `else` is not one. `continue` goes round it: a `while` to its condition, checked as its
+  go-round checks it (outer `while`s included); an `until done:` always to a fresh pass, even with
+  every line so far done, so the block ends only on a pass that never reaches `continue`; with no
+  loop, to the program's first line, exactly as the wrap (variables, processors and other tabs
+  untouched). `break` leaves it, whatever its condition or marks, and an outer loop goes on as if
+  the inner block had ended normally; with no loop it is an error on the line, in Text and Blocks.
+  `breakpoint` is the old `break` renamed, unchanged ([programs-panels.md](programs-panels.md),
+  *Breaks*). `continue` and `break` are free, as `else` is (a loop with nothing in it that costs a
+  day idles), open with Conditional Logic, and never stand in `load {...}`. Lines they skip count
+  neither way for an enclosing pass; *Goals an `if` skips* still applies only to a chain that ran no
+  branch. No compatibility code for the old `break` (amendment #17254): one in an old save or
+  Library program is the new `break`, and the player retypes it. *Defaults (463):* a `continue` in an `until done:`
+  inside a `while` that has turned false leaves that `while`, as going round does; the instruction list
+  offers `break` only where one fits at the caret, as `else`; in Blocks a `break` taken out of its
+  loop stays as a red line and is a `break` again back in one; in a body an `if` skipped, goals past a `continue` or `break` the
+  pass would take count neither way.
 - **`buy` at its cap is done (Matt, Dec 20; 417).** `buy <resource>` at that resource's cap
   counts as done for `until done`; its line result is success if it bought none because
   already full, partial ("partial: bought 1 of 3, at cap") if an `Nx` buy filled up partway.

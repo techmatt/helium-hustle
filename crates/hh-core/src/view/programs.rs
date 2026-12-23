@@ -288,8 +288,9 @@ fn status(r: &Rules, g: &GameState, i: usize, running: u32) -> Option<ProgramSta
     if problem.is_none() {
         problem = locked;
     }
-    // A `break` is free like a note (416): a tab of breaks and notes has no line to run.
-    let runnable = p.entries.iter().any(|e| !e.op.is_text() && !matches!(e.op, Op::Break {}));
+    // A `breakpoint` is free like a note (416; 463: `continue` and `break` too): a tab of those
+    // alone has no line to run.
+    let runnable = p.entries.iter().any(|e| !e.op.is_text() && !e.op.is_free_control());
     let light = if errored || !runnable || tally.taken == 0 || tally.failed == tally.taken {
         Light::Red
     } else if tally.full < tally.taken || skipped {

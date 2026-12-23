@@ -43,6 +43,8 @@ fn the_block_shapes_fit_as_the_page_has_them() {
                     "else" => els(),
                     "while X" => Entry::new(Op::While { when: credits(Cmp::Gt, "1") }),
                     "until done:" => Entry::new(Op::UntilDone {}),
+                    "continue" => Entry::new(Op::Continue {}),
+                    "break" => Entry::new(Op::Break {}),
                     other => panic!("block_shapes.json: {other:?}"),
                 };
                 e.depth = ((l.len() - words.len()) / 2) as u8;

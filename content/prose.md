@@ -3346,13 +3346,21 @@ Build, sell and switch off your buildings.
 
 Write, save and reuse longer programs.
 
-### `panels:programs.until_done_help.text` 87f3bc65
+### `panels:programs.until_done_help.text` 4bb49d3c
 
-This line runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once you own N (for pads, once N carry the good), an up to rank K line once that rank is held, a fund line once its project is complete (never, for one you can complete again, such as a ship), a buy line once it runs or its resource is full, any other line once it runs. Goals skipped by an if still have to be met. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix.
+This line runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once you own N (for pads, once N carry the good), an up to rank K line once that rank is held, a fund line once its project is complete (never, for one you can complete again, such as a ship), a buy line once it runs or its resource is full, any other line once it runs. Goals skipped by an if still have to be met. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix. A break line in the block leaves it early, and a continue line starts a new pass.
 
-### `panels:programs.break_help.text` 69432cb0
+### `panels:programs.continue_help.text` 3a81fa09
 
-A break pauses the game at the end of any day a program passes this line, and opens Programs on it. It takes no day, so the program runs as it would without it; resume and it carries on past. A break can also go in the braces of a load line.
+This line skips the rest of the while or until done block around it and goes back to the top of that block. A while checks its comparison again first, and the program moves on if it is no longer true. An until done starts a new pass, even if every line so far was done. If there is no such block around it, the program goes back to its first line. It takes no day. Put it under an if to go back only when a comparison is true.
+
+### `panels:programs.break_help.text` 9f2d4110
+
+This line leaves the while or until done block around it at once, and the program goes on with the first line after that block. It takes no day. Put it under an if to leave only when a comparison is true. It works only inside such a block. To pause the game instead, use breakpoint.
+
+### `panels:programs.breakpoint_help.text` 8f983f2e
+
+A breakpoint pauses the game at the end of any day a program passes this line, and opens Programs on it. It takes no day, so the program runs as it would without it; resume and it carries on past. A breakpoint can also go in the braces of a load line.
 
 ### `panels:programs.focus_help.text` ceeb9f82
 
@@ -3398,9 +3406,9 @@ This line boosts one kind of building for a few days, as the Overclock command o
 
 This line loads one of your saved talent setups by name, as the Cortex's Load button does: a free respec into that setup. The setup's list becomes your plan, and each new talent point goes to the first entry your build can take. The line is done while that setup is already your plan.
 
-### `panels:programs.load_inline_help.text` 44c9b02e
+### `panels:programs.load_inline_help.text` 63ee6bf2
 
-This line loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands, verbs and break only, no if, while or until done. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is. In place of a letter you can write "this", which means the tab the line runs in.
+This line loads the lines in the braces into that tab, a semicolon between them, as loading a saved program does: commands, verbs and breakpoint only, no if, while, until done, continue or break. The tab keeps no Library program, so it reads (inline). Like any load, it never replaces a tab's unsaved edits, and a tab already holding those lines is left as it is. In place of a letter you can write "this", which means the tab the line runs in.
 
 ### `panels:programs.buy_land_help.text` 282efb64
 
@@ -3430,9 +3438,9 @@ This line changes the game's speed, as the speed buttons do: set speed 3x. A set
 
 This line runs the lines indented under it only when its comparison is true: if credits > 1000. Put an else if line after the block to check another comparison when this one is false, and an else line last for the lines that run when none is true.
 
-### `panels:programs.while_help.text` d36fbc84
+### `panels:programs.while_help.text` 6e954cb0
 
-This line runs the lines indented under it again and again while its comparison is true: while credits < 1000. The program moves on to the lines after the block once the comparison is false.
+This line runs the lines indented under it again and again while its comparison is true: while credits < 1000. The program moves on to the lines after the block once the comparison is false. A break line in the block leaves it early, and a continue line goes back to its top.
 
 ### `panels:launch_pads.intro.text` 24b5adcf
 

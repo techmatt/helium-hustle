@@ -43,12 +43,12 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   (`buy land [up to N]`) and a variable in N follow. *Default (388):* "owned" is
   `economy::land_owned` (ATLAS's count), not the free land alone; a purchase adds
   `land_per_purchase` (15), so it may overshoot N.
-- **Blocks: `else`, `while` and `until done:`** (2026-11-23; 311; 374): [programs-blocks.md](programs-blocks.md) (split in 375).
+- **Blocks: `else`, `while`, `until done:`, `continue`, `break`, `breakpoint`** (311; 374; 463): [programs-blocks.md](programs-blocks.md).
 - **Three researches open the language (Matt, Dec 22; 452; replaces 2026-11-21's project,
   2026-11-23's scattered unlocks, 278, 289 and 293's).** Each is bought once and kept for good,
   as 50x and 200x are, so a player comfortable with programming buys them and is done.
   **Programming** (200 science, Act 1): the full editor. **Conditional Logic** (500, needs
-  Programming, shown once it is owned): `if`, `else if`, `else`, `while`, `until done:` and
+  Programming, shown once it is owned): `if`, `else if`, `else`, `while`, `until done:`, `continue`, `break` and
   every reading but the run and timeline numbers; a reading is offered only for something the
   player has met and keeps its own source (Market Awareness, Threat Forecasting, an open
   panel). **Metaprogramming** (2,000, needs Conditional Logic, shown from Act 2's start beside
@@ -87,7 +87,7 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   days on the line (`3x mine` on two processors: three days, mining twice each). `build`,
   `buy land`, verbs (`fund` too) and `SET` repeat N times like anything else: an `up to N`
   line stops at its target mid-day, `SET X = X + 1` on N processors adds N. `if`, `while`
-  and `until done:` are checked once and cost the day. Free lines (notes, `break`, `else`,
+  and `until done:` are checked once and cost the day. Free lines (notes, `continue`, `break`, `breakpoint`, `else`,
   locked and unparsed lines) stay free. Fewer processors working than assigned: one run per
   processor running that day; none, no step. Some runs succeed and some fail: the line does
   what it can, partial ("partial: built 2 of 3, needed 30 Regolith"); all fail, failed; all

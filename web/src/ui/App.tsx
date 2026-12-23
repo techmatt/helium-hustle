@@ -189,7 +189,7 @@ export function App() {
   useEffect(() => {
     if (spaceBattle && takeoverId !== spaceTakeover.id) setTakeoverRaw(spaceTakeover.id);
   }, [spaceBattle, takeoverId]);
-  // 416: a break (a `break` line, a failed `load`) opens Programs on its tab, once; a space
+  // 416: a break (a `breakpoint` line, a failed `load`) opens Programs on its tab, once; a space
   // battle holding the screen opens it when the battle ends.
   const breakOpened = useRef(0);
   useEffect(() => {

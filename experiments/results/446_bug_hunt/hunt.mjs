@@ -10,7 +10,7 @@
 //  B  Clear and its undo (443) against the Library (the source deleted, overwritten, renamed
 //     between), a `load ... into this`, a reload, a retirement, a mode switch
 //  C  held back and failed loads (441, 442) inside `else if` (438), `until done:` and at 10x
-//     and 200x: each breaks once, and again after a save; beside a `break` and a retirement
+//     and 200x: each breaks once, and again after a save; beside a `breakpoint` and a retirement
 //  D  programs on several processors (430, 436): the tab row, Blocks, the right column and the
 //     engine agree; a new run's one processor on Program A
 //  E  Earth Tech (444): each source's figures against the day's change of the tracks, Fringe
@@ -334,9 +334,9 @@ steps.C = async () => {
   const own = await playUntilPaused(3, 8000);
   note('C', 'this', { own, at: await view('v.programs.map((p) => [p.processors, p.entry, p.unsaved, p.entries.length, p.results[0]?.kind ?? null])') });
   check('C', 'a load into this, its own tab unsaved: held, Program C named', own && /Program C has unsaved edits/.test((await notice()) ?? ''), await notice());
-  // A failing load and a `break` on one day, two tabs; the load's reason wins, the break the next pass.
+  // A failing load and a `breakpoint` on one day, two tabs; the load's reason wins, the break the next pass.
   await write(2, '');
-  await write(1, 'break\nidle');
+  await write(1, 'breakpoint\nidle');
   await setProcs(1, 1);
   await write(0, 'load "Nope" into D\nidle');
   await closePrograms();
@@ -344,7 +344,7 @@ steps.C = async () => {
   const n1 = await notice();
   const f2 = await playUntilPaused(1, 8000);
   const n2 = await notice();
-  check('C', 'a failed load beside a break: the load first, then the break', f1 && f2 && /load failed/.test(n1 ?? '') && n2 === 'Paused: break', { n1, n2 });
+  check('C', 'a failed load beside a break: the load first, then the break', f1 && f2 && /load failed/.test(n1 ?? '') && n2 === 'Paused: breakpoint', { n1, n2 });
 };
 
 steps.D = async () => {
@@ -567,14 +567,14 @@ steps.H = async () => {
   await d.click('.nav-tile[data-nav="cortex"]');
   await fresh({ checkpoint: 'telescope_run' });
   await write(1, '');
-  // A `set speed` on a `break`'s day: Space resumes at it.
-  await write(0, 'break\nset speed 10x\n5x idle');
+  // A `set speed` on a `breakpoint`'s day: Space resumes at it.
+  await write(0, 'breakpoint\nset speed 10x\n5x idle');
   await setProcs(0, 1);
   await closePrograms();
   await playUntilPaused(1);
   const n = await notice();
   await press(' ', 'Space');
-  check('H', "a break on a set speed's day: the game resumes at that speed", n === 'Paused: break' && (await speed()) === 10, { n, speed: await speed() });
+  check('H', "a break on a set speed's day: the game resumes at that speed", n === 'Paused: breakpoint' && (await speed()) === 10, { n, speed: await speed() });
   await d.speed(0);
   // Program A's `set speed`, then Program B loads over A the same day.
   await write(0, 'idle');
@@ -592,9 +592,9 @@ steps.H = async () => {
   await sleep(2500);
   check('H', "a tab's set speed holds though a later tab loads over it that day", (await speed()) === 3, await speed());
   await d.speed(0);
-  // The same with a `break`: paused, no row framed.
+  // The same with a `breakpoint`: paused, no row framed.
   await write(1, '9x idle');
-  await write(0, 'break\nidle');
+  await write(0, 'breakpoint\nidle');
   await saveAs('Breaks');
   await write(1, 'load "Next" into A\n9x idle');
   for (const i of [0, 1]) {
@@ -604,11 +604,11 @@ steps.H = async () => {
   await closePrograms();
   await playUntilPaused(1);
   const framed = await evaluate(`document.querySelectorAll('.te-break, [data-load-break]').length`);
-  check('H', 'a break whose tab was loaded over pauses and frames no row', (await notice()) === 'Paused: break' && framed === 0, { n: await notice(), framed });
+  check('H', 'a break whose tab was loaded over pauses and frames no row', (await notice()) === 'Paused: breakpoint' && framed === 0, { n: await notice(), framed });
   await write(1, '');
   // A number half typed in A's line when B breaks: A's, and the tab moves to B.
   await write(0, '2x idle');
-  await write(1, '3x idle\nbreak\n3x idle');
+  await write(1, '3x idle\nbreakpoint\n3x idle');
   await d.click('[data-testid="text-editor-tab-restart"]');
   await openPrograms('blocks');
   await tab(0);
@@ -620,7 +620,7 @@ steps.H = async () => {
   await sleep(500);
   const counts = await view('v.programs.slice(0, 2).map((p) => p.entries[0]?.count ?? null)');
   const on = await evaluate(`Number(document.querySelector('[data-testid="block-editor"]')?.dataset.program ?? -1)`);
-  check('H', "a number half typed as another tab breaks is its own line's", counts.join() === '50,3' && on === 1 && (await notice()) === 'Paused: break', { counts, on, notice: await notice() });
+  check('H', "a number half typed as another tab breaks is its own line's", counts.join() === '50,3' && on === 1 && (await notice()) === 'Paused: breakpoint', { counts, on, notice: await notice() });
   await write(1, '');
   // A Fund line at its rank: green in Blocks, its hover with the variable's name nowhere wrong.
   await write(0, 'fund humanists up to rank -5\nidle');

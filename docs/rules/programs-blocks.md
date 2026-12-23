@@ -37,13 +37,33 @@ ends is the player's to fix: the tab's status light shows a ↻ and its hover `l
 <condition> (line N)` on any day a body went round or an empty body waited
 (`StepTally.looped`, the view's `looping`).
 
-**Break** (416, Matt). `break` stands alone (any depth, like a note) and is free: it costs no
+**Continue and break** (463, Matt). Each stands alone on its line, is free as `else` is (no day,
+no outcome) and acts on *its loop*, the innermost `while` or `until done` around it: an `if`,
+`else if` or `else` is not a loop, so the line acts through it. The lines it passes over are
+`jumped`; they count neither way for an `until done` pass, their goals included. A stretch of free
+lines that only goes round idles the day.
+- **`continue`** goes round its loop, at the go-round point of *Loops*: each `while` around the line
+  is checked, outermost first, and a false one is left; else the pointer goes to its loop's first
+  body line (the light's ↻). An `until done` starts a fresh pass whatever its lines did, so the
+  block ends only on a pass that never reaches a `continue`. With no loop around it, it is the wrap
+  from the last line: the pointer goes to the program's first line, and nothing else changes.
+- **`break`** ends its loop, whatever its condition or marks: the pointer goes to the line after its
+  body, and the move goes on through the loops around that as when the block ends by itself. With no
+  loop around it, it doesn't fit (`Block::place_error`): an error on its line, as a misplaced
+  `else`. In Blocks an edit that takes a `break` out of its loop keeps the line, in error, and it
+  is a `break` again once back in one (`programEdit.ts`, `placeBreak`).
+
+Both open with Conditional Logic and are never allowed inside `load {…}`. A line in a
+save that can't stand where it is (a `break` with no loop, a `load {…}` holding one) loads as red
+text with its error, the program whole (`state::stored`).
+
+**Breakpoint** (416, Matt; named `break` until 463). `breakpoint` stands alone (any depth, like a note) and is free: it costs no
 day, so a program plays exactly as with a note in its place, and it is open from the start
-(no unlock: it changes no play). Each time the pointer passes it, the day's `Today.breaks` notes
+(no unlock: it changes no play). Each time the pointer passes it, the day's `Today.breakpoints` notes
 (program, line), in the order passed: display only, never saved, never in a fingerprint
 (as 413's line results). The page (never a sim or headless
 run) plays that whole day, then stops and pauses on the day's first one: once at the end of
-any day a program passes a `break`, however many times it passed
+any day a program passes a `breakpoint`, however many times it passed
 (`advance_run`'s `break_at`; [docs/rulings/programs-panels.md](../rulings/programs-panels.md),
 *Breaks*); play goes on past it on resume. It fires inside a false `if`'s body never (the
 body is jumped, not passed). Inside `load {…}` braces it is allowed (429) and loads as a
@@ -76,7 +96,7 @@ go-round point): a marked pass goes back to the body's first line (free; the lig
 outcome `done`) and the move goes on, through any loop around it. Reaching the `until done`
 line starts a fresh pass. An edit mid-pass (458): a body line above the pointer that is new,
 changed, or moved up from below it or under another block line, hasn't been done this pass, so the block goes round for it (so
-does a block line newly put around lines already passed; a note or a `break` asks for nothing); a
+does a block line newly put around lines already passed; a note, `continue`, `break` or `breakpoint` asks for nothing); a
 waiting `else if` deleted ends its chain with no branch run (*Skipped goals*). The body's last line
 deleted under the pointer, or its count lowered to the days done, ends the pass there, as a step's
 move does: a marked pass, or a true `while`, goes back to the body's first line (its
@@ -99,7 +119,8 @@ line without a goal.
   ends its chain: the false branches above it count, it and the rest don't.
 - **Inside a skipped body** a nested `if` chain is read as the pass would meet it now: its true
   branch or its `else`, else the goals under every branch; a nested `until done` by its goals; a
-  false `while` neither way, and *(default, 456)* one that holds by its body's goals.
+  false `while` neither way, and *(default, 456)* one that holds by its body's goals. *(Default,
+  463)* a `continue` or `break` it would meet ends the reading there, to its loop's end.
 - **The run and timeline numbers** never turn during a run, so what a condition on them alone skips
   counts neither way (compared with a variable too, though a `SET` may change that). Joined to another reading by `and`, its lines count only where the number's
   part holds, the other alone being false; by `or` *(default, 456)* they count, as the other

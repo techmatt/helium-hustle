@@ -70,7 +70,7 @@ export const OUTCOME_TEXT: Record<LineOutcome, string> = {
   failed: 'failed',
   true: 'true',
   false: 'false, its lines skipped',
-  jumped: 'skipped with its block',
+  jumped: 'skipped: the program passed over it',
   done: 'nothing to do (it took the day)',
 };
 
@@ -240,8 +240,12 @@ export function lineText(v: View, e: Entry): string {
       return 'Until done';
     case 'else':
       return 'Else';
+    case 'continue':
+      return 'Continue';
     case 'break':
       return 'Break';
+    case 'breakpoint':
+      return 'Breakpoint';
     case 'act':
       return actText(v, e);
     case 'note':
@@ -741,11 +745,13 @@ export function LogicBody({ v, e, now, set }: { v: View; e: Entry; now: Conditio
           <b>Else</b>
         </span>
       );
+    case 'continue':
     case 'break':
-      // 416: free; the page pauses where a pointer passes it.
+    case 'breakpoint':
+      // 416, 463: free, and nothing to edit.
       return (
-        <span class="line-logic" data-break>
-          <b>Break</b>
+        <span class="line-logic">
+          <b>{lineText(v, e)}</b>
         </span>
       );
     case 'until_done':

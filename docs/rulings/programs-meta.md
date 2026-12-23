@@ -29,7 +29,7 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   processor at work from a run's first day, each its own way (the hands-free sets by their
   hypervisor's lines, the hand leaving one on A as the game does).
 - **Inline code in `load` (Matt, Dec 19; 410).** `load {introspect; fund nationalists} into
-  B` beside the quoted Library form: braces hold plain lines (commands, verbs and, Matt, Dec 20, 429, `break`), `;`
+  B` beside the quoted Library form: braces hold plain lines (commands, verbs and, Matt, Dec 20, 429, `breakpoint`), `;`
   between; no `if`, `while`, `until done:` or other block line (an error on the `load`
   line); each inner line checked as a normal line when written, its error on the `load` line.
   Otherwise a Library load: the unsaved-work guard (395/398), done when the tab already holds
