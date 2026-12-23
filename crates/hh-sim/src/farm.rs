@@ -284,7 +284,7 @@ mod tests {
     use super::*;
 
     fn tree() -> Arc<Tree> {
-        Arc::new(Tree::from_disk(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")).unwrap())
+        Arc::new(Tree::from_disk(&std::path::PathBuf::from("../..")).unwrap())
     }
 
     fn args(s: &str) -> Vec<String> {

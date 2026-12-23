@@ -12,10 +12,20 @@
 //! its slowest binary. A test-name filter among the cargo args goes to every binary, as with
 //! `cargo test`. Each binary's output prints whole when it finishes; then a line per
 //! binary with its time, and the exit is 1 if any failed.
+//!
+//! `xtask build-sim` builds only the lanes' hh-sim, quietly (`scripts/simbuild.py`);
+//! `cargo build-fast [cargo build args]` is `cargo build --profile fast -p hh-sim`;
+//! `xtask build-wasm` is the cargo half of the wasm check build (`web/scripts/build-wasm.mjs`).
+//!
+//! All build through the build cache (`cache.rs`): a fresh worktree starts from the last
+//! saved build. `--target-dir` and `--manifest-path` build without it.
 
+mod cache;
+
+use cache::Cache;
 use std::path::{Path, PathBuf};
 use std::process::{exit, Command, Stdio};
-use std::time::Instant;
+use std::time::{Instant, SystemTime};
 
 /// `cargo test` options that take a value as the next argument (`--opt=v` needs none).
 const TAKES_VALUE: &[&str] = &[
@@ -41,14 +51,94 @@ const TAKES_VALUE: &[&str] = &[
     "--lockfile-path",
 ];
 
+/// The worktree's root: `cargo run` names this crate's folder.
+fn root() -> PathBuf {
+    let here = std::env::var_os("CARGO_MANIFEST_DIR").map_or_else(|| PathBuf::from("crates/xtask"), PathBuf::from);
+    here.parent().and_then(Path::parent).map(Path::to_path_buf).unwrap_or_default()
+}
+
+/// The build cache for this worktree, if it is on: cargo's target dir is `target/`, or
+/// CARGO_TARGET_DIR's (docs: absolute; a relative one is taken from the working directory).
+fn open_cache(name: &str, parts: &'static [&'static str]) -> Option<Cache> {
+    // Other flags or profile settings make other units: they must not replace the seed.
+    let odd = |k: &str| k.starts_with("CARGO_PROFILE_") || matches!(k, "RUSTFLAGS" | "CARGO_ENCODED_RUSTFLAGS");
+    if std::env::vars_os().any(|(k, _)| k.to_str().is_some_and(odd)) {
+        return None;
+    }
+    let root = root();
+    let target = match std::env::var_os("CARGO_TARGET_DIR").filter(|t| !t.is_empty()) {
+        Some(t) => std::path::absolute(t).ok()?,
+        None => root.join("target"),
+    };
+    Cache::open(&root, &target, name, parts)
+}
+
+/// `cargo` with `args`, through the build cache when it can be used: its lock is held until
+/// the output is in.
+fn cargo(cache: Option<&Cache>, args: &[String]) -> std::io::Result<std::process::Output> {
+    let mut c = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string()));
+    c.args(args).stderr(Stdio::inherit());
+    let held = cache.and_then(Cache::enter);
+    if let (Some(cache), Some(_)) = (cache, &held) {
+        c.current_dir(cache.src());
+        if let Some(t) = std::env::var_os("CARGO_TARGET_DIR").filter(|t| !t.is_empty()) {
+            c.env("CARGO_TARGET_DIR", std::path::absolute(t)?);
+        }
+    }
+    c.output()
+}
+
+fn open_lanes() -> Option<Cache> {
+    open_cache("lanes", &["debug"])
+}
+
+fn build_sim() -> ! {
+    let args = ["build", "-q", "--workspace", "--profile", "test", "--bin", "hh-sim"].map(String::from);
+    match cargo(open_lanes().as_ref(), &args) {
+        Ok(o) => exit(o.status.code().unwrap_or(1)),
+        Err(e) => {
+            eprintln!("xtask: can't run cargo: {e}");
+            exit(2);
+        }
+    }
+}
+
+/// A `--profile fast` build, saved whenever it succeeds.
+fn build_fast(cache: Option<Cache>, what: &[&str], args: Vec<String>) -> ! {
+    let first = ["build", "--profile", "fast", "--message-format=json-render-diagnostics"];
+    let mut all: Vec<String> = first.iter().chain(what).map(|a| a.to_string()).collect();
+    all.extend(args);
+    let began = SystemTime::now();
+    match cargo(cache.as_ref(), &all) {
+        Ok(o) => {
+            if let Some(cache) = cache.filter(|_| o.status.success()) {
+                cache.save(began, &String::from_utf8_lossy(&o.stdout));
+            }
+            exit(o.status.code().unwrap_or(1));
+        }
+        Err(e) => {
+            eprintln!("xtask: can't run cargo: {e}");
+            exit(2);
+        }
+    }
+}
+
 fn main() {
     let mut args = std::env::args().skip(1);
     let lane = match args.next().as_deref() {
+        Some("build-sim") => build_sim(),
+        Some("build-fast") => build_fast(open_cache("fast", &["fast"]), &["-p", "hh-sim"], args.collect()),
+        Some("build-wasm") => {
+            let cache = open_cache("wasm", &["wasm32-unknown-unknown/fast", "fast"]);
+            build_fast(cache, &["-p", "hh-wasm", "--lib", "--target", "wasm32-unknown-unknown"], args.collect())
+        }
         Some("test-fast") => None,
         Some("test-all") => Some("--include-ignored"),
         Some("test-slow") => Some("--ignored"),
         other => {
-            eprintln!("xtask: expected test-fast, test-all or test-slow, got {other:?}");
+            eprintln!(
+                "xtask: expected test-fast, test-all, test-slow, build-sim, build-fast or build-wasm, got {other:?}"
+            );
             exit(2);
         }
     };
@@ -76,11 +166,9 @@ fn main() {
     let names_package = cargo_args
         .iter()
         .any(|a| a.starts_with("-p") || a.starts_with("--package") || a == "--workspace" || a == "--all");
-    let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
-    let mut build = Command::new(cargo);
-    build.args(["test", "--no-run", "--message-format=json-render-diagnostics"]);
+    let mut build = ["test", "--no-run", "--message-format=json-render-diagnostics"].map(String::from).to_vec();
     if !names_package {
-        build.arg("--workspace");
+        build.push("--workspace".into());
     }
     // `--tests` (320): the targets with tests (the libs, tests/ and any bin with `test` on),
     // not the examples `cargo test` also builds: hh-sim's two benches, test-free, on
@@ -98,11 +186,16 @@ fn main() {
         "--all-targets",
         "--doc",
     ];
-    if !cargo_args.iter().any(|a| TARGETS.contains(&a.split('=').next().unwrap_or(""))) {
-        build.arg("--tests");
+    let names_target = cargo_args.iter().any(|a| TARGETS.contains(&a.split('=').next().unwrap_or("")));
+    let whole = !names_package && !names_target;
+    if !names_target {
+        build.push("--tests".into());
     }
-    build.args(&cargo_args).stderr(Stdio::inherit());
-    let built = build.output().unwrap_or_else(|e| {
+    let own_place = |a: &String| a.starts_with("--target-dir") || a.starts_with("--manifest-path");
+    let cache = if cargo_args.iter().any(own_place) { None } else { open_lanes() };
+    build.extend(cargo_args);
+    let began = SystemTime::now();
+    let built = cargo(cache.as_ref(), &build).unwrap_or_else(|e| {
         eprintln!("xtask: can't run cargo: {e}");
         exit(2);
     });
@@ -120,12 +213,14 @@ fn main() {
         let (Some(exe), Some(manifest)) = (json_str(line, "executable"), json_str(line, "manifest_path")) else {
             continue;
         };
-        let dir = Path::new(&manifest).parent().unwrap().to_path_buf();
+        // Run from this worktree, not the cache's junction: another build may move it.
+        let real = |p: &str| cache.as_ref().map_or_else(|| PathBuf::from(p), |c| c.real(p));
+        let dir = real(&manifest).parent().unwrap().to_path_buf();
         let pkg = dir.file_name().unwrap().to_string_lossy().into_owned();
         let target = line.split_once("\"target\":{").map_or("", |(_, t)| t);
         let kind = target.split_once("\"kind\":[\"").and_then(|(_, r)| r.split('"').next()).unwrap_or("");
         let name = format!("{pkg} {kind} {}", json_str(target, "name").unwrap_or_default());
-        bins.push((name, PathBuf::from(exe), dir));
+        bins.push((name, real(&exe), dir));
     }
     let mut test_args: Vec<String> = filters;
     if let Some(lane) = lane.filter(|l| !after.iter().any(|a| a == l)) {
@@ -165,6 +260,10 @@ fn main() {
     println!("==== {count} binaries side by side, {:.1} s:", start.elapsed().as_secs_f64());
     for t in times {
         println!("  {t}");
+    }
+    // A whole build only: a filter on packages or targets leaves units out.
+    if let Some(cache) = cache.filter(|_| !failed && whole) {
+        cache.save(began, &String::from_utf8_lossy(&built.stdout));
     }
     exit(i32::from(failed));
 }

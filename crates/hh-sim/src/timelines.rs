@@ -1142,7 +1142,7 @@ mod tests {
     /// one's skipped reads left empty.
     #[test]
     fn the_lean_watch_plays_the_same_game() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let root = std::path::PathBuf::from("../..");
         let base =
             hh_core::Config::from_json(&std::fs::read_to_string(root.join("configs/baseline.json")).unwrap()).unwrap();
         let spec = live::spec("skilled", "none").unwrap();
@@ -1172,7 +1172,7 @@ mod tests {
     /// seed, and plays on under the state's config, or the read's when `--config` is given.
     #[test]
     fn from_reads_a_seeded_state_under_the_given_config() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let root = std::path::PathBuf::from("../..");
         let mut tree = Tree::from_disk(&root).unwrap();
         let base = hh_core::Config::from_json(&tree.0["configs/baseline.json"]).unwrap();
         let mut s = Session::new(&base, 7, None).unwrap();

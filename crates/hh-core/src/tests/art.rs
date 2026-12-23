@@ -4,10 +4,10 @@
 //! a fresh worktree (362). Reads the files at test time: nothing is embedded.
 
 use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 fn repo() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..")
+    PathBuf::from("../..")
 }
 
 fn rows(file: &str) -> Vec<serde_json::Value> {

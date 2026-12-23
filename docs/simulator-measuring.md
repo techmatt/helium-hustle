@@ -42,7 +42,7 @@ $S trace --economy --run 3 --every 50   # a run over time: stocks, rates, buys (
 $S trace --agents $SK --refusals --run 3   # refused actions per run by kind (hh_core::action::Refusal) and action: why a player stalls
 $S agents                                     # the rungs (agents.md, *Roster*)
 $S speed                                      # native engine speed
-node scripts/wasm-speed.mjs                   # the same in wasm (on web/src/wasm)
+node scripts/wasm-speed.mjs                   # the same in wasm (on web/src/wasm: build it with HH_WASM_PROFILE=release first)
 $S params --write                             # docs/rules param tables from REGISTRY, costs.md from content (a test fails when stale)
 $S playlog C:/Code/gdrive-sync/helium-hustle/playlogs/<career>.jsonl   # a human's career (--json: one line)
 $S vs-human C:/Code/gdrive-sync/helium-hustle/playlogs/<career>.jsonl  # the sim players beside it

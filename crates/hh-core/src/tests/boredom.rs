@@ -185,7 +185,7 @@ fn every_rule_reading_an_ideology_rank_is_accounted_for_in_details() {
         ("scouts.rs", "concern"),
         ("timeline.rs", "none: the records' cross penalty, on the Timeline view's records strip (242)"),
     ];
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src").join("modules");
+    let root = std::path::PathBuf::from("src").join("modules");
     fn walk(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
         for e in std::fs::read_dir(dir).unwrap() {
             let p = e.unwrap().path();

@@ -123,10 +123,34 @@ fn game(r: &Rules, processors: u32, lines: &[Entry]) -> GameState {
     g
 }
 
+/// The fast lane plays the first 40 of the 400 seeded programs, the slow lane the rest in
+/// three parts that run side by side (459: all 400 took ~15 s of the fast lane).
 #[test]
 fn random_block_programs_play_alike_in_every_form() {
+    play_alike(0..40);
+}
+
+#[test]
+#[ignore = "slow lane: random block programs 40-159 of 400 (~4 s)"]
+fn random_block_programs_play_alike_in_every_form_2() {
+    play_alike(40..160);
+}
+
+#[test]
+#[ignore = "slow lane: random block programs 160-279 of 400 (~4 s)"]
+fn random_block_programs_play_alike_in_every_form_3() {
+    play_alike(160..280);
+}
+
+#[test]
+#[ignore = "slow lane: random block programs 280-399 of 400 (~4 s)"]
+fn random_block_programs_play_alike_in_every_form_4() {
+    play_alike(280..400);
+}
+
+fn play_alike(seeds: std::ops::Range<u64>) {
     let r = rules();
-    for seed in 0..400u64 {
+    for seed in seeds {
         let mut rng = Rand(seed * 7919 + 1);
         let tree = body(&mut rng, 0);
         let (mut flat, mut nested) = (Vec::new(), Vec::new());

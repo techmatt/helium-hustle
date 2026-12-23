@@ -74,12 +74,37 @@ fn check(r: &Rules, g: &GameState, what: &str) {
     assert_eq!(&back, g, "{what}: reloaded");
 }
 
+/// The fast lane plays the first 6 of the 60 seeded games, the slow lane the rest in three
+/// parts that run side by side (459: all 60 took ~20 s of the fast lane).
 #[test]
 fn random_cortex_play_keeps_a_legal_tree() {
+    legal_tree(1..=6);
+}
+
+#[test]
+#[ignore = "slow lane: random Cortex games 7-24 of 60 (~5 s)"]
+fn random_cortex_play_keeps_a_legal_tree_2() {
+    legal_tree(7..=24);
+}
+
+#[test]
+#[ignore = "slow lane: random Cortex games 25-42 of 60 (~5 s)"]
+fn random_cortex_play_keeps_a_legal_tree_3() {
+    legal_tree(25..=42);
+}
+
+#[test]
+#[ignore = "slow lane: random Cortex games 43-60 of 60 (~5 s)"]
+fn random_cortex_play_keeps_a_legal_tree_4() {
+    legal_tree(43..=60);
+}
+
+fn legal_tree(seeds: std::ops::RangeInclusive<u64>) {
+    let games = (seeds.end() - seeds.start() + 1) as u32;
     let r = super::rules();
     let c = &content().cortex;
     let mut done = [0u32; 5];
-    for seed in 1..=60u64 {
+    for seed in seeds {
         let mut rng = Rand(seed);
         let mut g = r.new_game(seed);
         g.career.flags.insert(cortex::UNLOCK_FLAG.into());
@@ -171,5 +196,6 @@ fn random_cortex_play_keeps_a_legal_tree() {
             "seed {seed}: the saved setup loads"
         );
     }
-    assert!(done.iter().all(|n| *n > 20), "each kind of edit is met: {done:?}");
+    // More than 20 of each in the 60 games, the rarest (learning a theorem) included.
+    assert!(done.iter().all(|n| 3 * n > games), "each kind of edit is met: {done:?} in {games} games");
 }

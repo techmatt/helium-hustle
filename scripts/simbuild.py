@@ -3,8 +3,8 @@ warning_checks.py): where Cargo puts it, and its build. Imported, not run.
 
 The lanes' build (320; `--profile test`, into target/debug), not --release: after `cargo
 test-fast` it is already built (an incremental rebuild after a content edit, where release
-recompiles hh-core whole), and it plays as release does. `--workspace` resolves features as
-the lanes do, so the binary is the one they built.
+recompiles hh-core whole), and it plays as release does. `xtask build-sim` builds it as the
+lanes do (`--workspace`'s features, the build cache's path), so the binary is the one they built.
 """
 
 import os
@@ -32,7 +32,7 @@ def build_sim(timeout=None):
         env["CARGO_TARGET_DIR"] = str(target_dir())
     cargo = shutil.which("cargo") or "cargo"
     try:
-        b = subprocess.run([cargo, "build", "-q", "--workspace", "--profile", "test", "--bin", "hh-sim"], cwd=ROOT,
+        b = subprocess.run([cargo, "run", "-q", "-p", "xtask", "--", "build-sim"], cwd=ROOT,
                            capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=timeout)
     except OSError as e:
         return None, f"cargo: {e}"

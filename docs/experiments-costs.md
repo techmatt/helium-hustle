@@ -16,7 +16,7 @@ shares: *An A/B question* below. Where the
 time went before 394 and what is left to gain: [305](../experiments/results/305_sim_speed/README.md)
 (262 and 137 before it). Every `experiment` and `ladder` run from the repo root also times the
 engine for its table's speed lines (`lab::speed_line`: the golden game, 20,000 plain ticks, then
-`scripts/wasm-speed.mjs` when the wasm is built), ~5 s of each: a one-game, 100-tick grid takes
+`scripts/wasm-speed.mjs` when the wasm is built; it names a check build, slower than the page), ~5 s of each: a one-game, 100-tick grid takes
 ~5.2 s (383).
 
 **The page's own cost**: headless Edge's main thread busy under 10 ms a wall second at 1x,

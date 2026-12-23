@@ -12,8 +12,8 @@ Needs the root README's *Toolchain*.
 cd web
 npm ci                                       # once per worktree (~10 s)
 npm run dev                                  # builds the wasm, then serves http://localhost:5173/
-npm run game -- --port 5320 --strictPort     # conductor's Run game: npm install and wasm skipped if unchanged (~1 s)
-npm run wasm                                 # only rebuild web/src/wasm/ (~80 s cold, ~5 s warm, <1 s unchanged)
+npm run game -- --port 5320 --strictPort     # conductor's Run game: the full wasm (~2 min); it and npm install skipped if unchanged (~1 s)
+npm run wasm                                 # only rebuild web/src/wasm/, the check build (~10 s after an engine edit, <1 s unchanged)
 npm run check                                # typecheck
 npm run build                                # wasm + typecheck + static site in web/dist/
 npm run preview                              # serve web/dist/
@@ -36,10 +36,13 @@ npm run deploy                               # build and publish to GitHub Pages
 - **Under a launcher that kills by pid** (conductor's `start`): `npm`/`npx` leave the server
   as a grandchild a tree kill can miss: start `node node_modules/vite/bin/vite.js
   [preview] --port <p> --strictPort`, or kill by port (`netstat -ano`, `taskkill //F //PID`).
-- **The wasm build:** `scripts/build-wasm.mjs` runs `wasm-pack build crates/hh-wasm
-  --target web --release` into `web/src/wasm/` (git-ignored), skipped when its inputs' hash
-  matches `web/src/wasm/.inputs` (inputs and options: the script's header). It reads a
-  relative `CARGO_TARGET_DIR` from the repo root.
+- **The wasm build:** `scripts/build-wasm.mjs` builds `crates/hh-wasm` into `web/src/wasm/`
+  (git-ignored), skipped when its inputs' hash matches `web/src/wasm/.inputs` (inputs and
+  options: the script's header). Two builds, the same game to the bit: the **check build**
+  (the default; cargo's `fast` profile, no `wasm-opt`: 12 MB, a 15-40% slower engine), and the
+  **full build** (`HH_WASM_PROFILE=release`; 7 MB), which `npm run game` and `npm run deploy`
+  make and a check takes when it is there. Time the page's speed on a full build only. It
+  reads a relative `CARGO_TARGET_DIR` from the repo root.
 - **While the dev server runs**, editing `crates/hh-core`, `hh-sim` or `hh-wasm`, `content/`,
   `scenarios/`, `configs/sim/` or `configs/battle.json` rebuilds the wasm and reloads the
   page; a

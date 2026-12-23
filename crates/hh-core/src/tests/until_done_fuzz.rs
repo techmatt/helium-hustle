@@ -348,11 +348,24 @@ impl Model<'_> {
     }
 }
 
+/// The fast lane plays the first 150 of the 1,500 seeded programs, the slow lane the rest
+/// (459: all of them took ~5 s of the fast lane).
 #[test]
 fn random_until_done_blocks_go_round_and_end_as_the_rules_say() {
+    as_the_rules_say(1..=150);
+}
+
+#[test]
+#[ignore = "slow lane: random until done programs 151-1500 (~5 s)"]
+fn random_until_done_blocks_go_round_and_end_as_the_rules_say_2() {
+    as_the_rules_say(151..=1500);
+}
+
+fn as_the_rules_say(seeds: std::ops::RangeInclusive<u64>) {
     let r = rules();
+    let games = (seeds.end() - seeds.start() + 1) as u32;
     let (mut ends, mut rounds) = (0, 0);
-    for seed in 1..=1500u64 {
+    for seed in seeds {
         let mut w = Writer { rng: Rand(seed), lines: Vec::new() };
         let block = w.put(Op::UntilDone {}, 0);
         let mut tree = vec![Node::Until(block, w.looped(1))];
@@ -370,5 +383,5 @@ fn random_until_done_blocks_go_round_and_end_as_the_rules_say() {
         rounds += m.rounds;
     }
     // Both ways are met often enough to mean something.
-    assert!(ends > 2000 && rounds > 2000, "{ends} ends, {rounds} rounds");
+    assert!(3 * ends > 4 * games && 3 * rounds > 4 * games, "{ends} ends, {rounds} rounds in {games} games");
 }

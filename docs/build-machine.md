@@ -4,7 +4,53 @@ Facts about building and measuring on this machine, split from the [README](../R
 
 ## Build speed
 
-A fresh target dir's first build goes mostly to hh-core and hh-sim at the test profile's `opt-level = 2`, lib and test harness each; third-party crates are ~13 s of it, so a shared target dir or sccache would save little (and our crates' incremental and test-harness units are what sccache can't cache). 320 (`--timings`, nothing beside it): 184 s at `-j 6`, 282 s at `-j 3` (`-j 2` and a load beside it: 285 saw ~9 min), so a cold build's time is mostly its job count. The test profile keeps line tables only, the lanes build no examples, and `set_golden.py` and the warning checks run the lanes' `target/debug/hh-sim.exe` (as fast as release for a golden game or `balance`): an item's routine needs no release build. rust-lld links no faster than the default linker here. The test, `--release` and `--profile fast` builds share no artifacts: each one's first build is cold. `-p <crate>` alone resolves features unlike `--workspace`, recompiling proc-macro deps (~1 min): for one test, `cargo test --workspace <filter>`.
+A cold build of the lanes is ~2.5 min at `-j 6` on a quiet box (459: 148 s) and grows with
+whatever else runs: 453's ~12 min was a box at 99% CPU, another project's work, conductor and
+Defender beside it. Most of it is hh-core and hh-sim at the test profile's `opt-level = 2`,
+lib and test harness each; third-party crates are the first ~10 s of it on a warm disk. rust-lld links no
+faster than the default linker here, and sccache can't cache incremental units or test harnesses (320).
+
+- **LTO is off in the `test` and `fast` profiles** (459). At rustc's default, thin LTO between a
+  crate's own codegen units re-optimized most of them after any edit that changed code: 22 s
+  for one hh-core function, 42 s for a content text, 66 s for the revision constant; off, 8,
+  10 and 13 s. The binaries run 17-25% slower.
+- **Time an edit loop with an edit that changes code.** An appended comment reads the same
+  7.6 s with LTO on or off, which is why 346 and 383 missed this.
+- The test profile keeps line tables only, the lanes build no examples, and `set_golden.py` and
+  the warning checks run the lanes' `target/debug/hh-sim.exe`: an item's routine needs no
+  release build. The test, `--release` and `fast` builds share no artifacts.
+- `-p <crate>` alone resolves features unlike `--workspace`, recompiling proc-macro deps
+  (~1 min): for one test, `cargo test-fast <filter>`.
+
+## The build cache
+
+A fresh worktree's first lane starts from the last saved build, not cold (459;
+`crates/xtask/src/cache.rs`, whose header is the design): ~20 s with an engine edit, ~11 s without.
+`cargo test-fast`, `test-all`, `test-slow`, `build-fast` and the scripts that build the lanes'
+hh-sim all use it, with nothing to remember; a line starting `build cache:` says what it did.
+
+- **Where:** `%LOCALAPPDATA%\helium-hustle\build-cache`, ~3 GB, safe to delete whenever no
+  build runs (the next worktree starts cold and saves again), but **remove its `src` first, with
+  `cmd /c rmdir`**: it is a junction to a worktree, and a recursive delete that follows it
+  empties that worktree. `HH_BUILD_CACHE=off` builds without it,
+  `=<absolute dir>` keeps another; `RUSTFLAGS` or a `CARGO_PROFILE_*` override turns it off too.
+- **Saved** after a green lane (or a `build-fast` or a wasm check build), at most once an hour each, in ~3 s; only the
+  units that build used. **Restored** where the worktree has none of those units yet, for the
+  same compiler, `Cargo.lock` and `Cargo.toml`; each source whose content differs is touched, so
+  cargo rebuilds what reads it.
+- **Build through the aliases.** They run cargo in the cache's `src`, a junction to the
+  worktree, because rustc drops its incremental cache when the path it runs in changes. A bare
+  `cargo test` or `cargo build --profile test` after an edit runs in the worktree's own path, so it
+  and the next lane each rebuild our crates whole.
+- **One build at a time** goes through it: a second worktree's, or a helper's with its own target
+  dir, waits (`waiting for another worktree's build`), up to 10 minutes, then builds without it.
+  A helper meant to build beside you sets `HH_BUILD_CACHE=off`.
+- **Nothing compiled may name its checkout** (`env!("CARGO_MANIFEST_DIR")`): it would name the
+  junction. Tests find files from their crate's folder, where cargo and the lanes run them
+  (`no_checkout_path_is_compiled_in` holds it).
+- **The wasm** (`web/scripts/build-wasm.mjs`) keeps its last four outputs there by their inputs' hash:
+  a worktree on Rust, content and configs already built copies one in under a second. A check
+  build of other sources starts from the saved units (~10 s); a full build does not (~2 min).
 
 ## Profiling
 
@@ -24,7 +70,7 @@ When to run which lane: CLAUDE.md, *Working rules*; the commands and their times
 *Build and test*.
 
 - **Timing single tests:** run the test binary (`<exe> --list`, `<exe> --exact <name>`), under
-  `target/debug/build/<crate>/<hash>/out/`. Per-test times: `RUSTC_BOOTSTRAP=1 <exe> -Z
+  `target/debug/build/<crate>/<hash>/out/`, from its crate's folder. Per-test times: `RUSTC_BOOTSTRAP=1 <exe> -Z
   unstable-options --report-time`; set on `cargo` instead, the variable rebuilds everything.
 - **`cargo test`** runs its binaries one after another (their sum); the aliases run them at
   once (`crates/xtask`).

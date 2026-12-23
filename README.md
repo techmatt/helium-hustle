@@ -35,7 +35,8 @@ implemented: [docs/rules/](docs/rules/README.md).
 | `out/` | Scratch and run output, git-ignored. |
 
 **One wasm build for the page**, `web/src/wasm/` (git-ignored), by `node web/scripts/build-wasm.mjs`, which
-skips the build when its inputs are unchanged ([web/README.md](web/README.md)). The page,
+skips the build when its inputs are unchanged and makes a quick **check build** unless
+`HH_WASM_PROFILE=release` asks for the full one ([web/README.md](web/README.md)). The page,
 `scripts/wasm-smoke.mjs` (the parity check) and `scripts/wasm-speed.mjs` all load it. The
 farm's bundle (`crates/hh-farm`) is conductor's to build, into its own folder
 ([docs/farming.md](docs/farming.md)).
@@ -47,27 +48,26 @@ Rust stable (nothing pins a version) with the `wasm32-unknown-unknown` target, w
 
 ## Build and test
 
-Times are on this machine; 320's (the cold builds, `set_golden.py`, content edits) are upper
-bounds at `-j 6`: [320](experiments/results/320_build_test_speed/README.md). The three test
-lanes' are 383's, built, at `--test-threads=2` on a quiet box (default threads run them
-faster): [383](experiments/results/383_test_cleanup/README.md). An item's Rust builds and
+**After every change `cargo test-fast`; before a commit `cargo test-all`**, the full run
+(which commits need it: CLAUDE.md). Times are on this machine, quiet, at `-j 6`
+([459](experiments/results/459_test_cleanup/README.md)). An item's Rust builds and
 lanes run below normal priority at 6 jobs, 3 while another item runs alongside (CLAUDE.md):
 `nice -n 10 cargo test-fast -j 6` (the lanes pass `-j` to their build; conductor's `start`
 runs a job below normal already).
 
 ```sh
-cargo test-fast                              # the fast lane, its binaries side by side: ~10 s built (hh-core's the longest), +~7 s after a content or hh-core edit; a fresh worktree's first ~3-6 min at -j 6
-cargo test --workspace                       # the same tests one binary after another (bare `cargo test` too, which also builds the examples): ~18 s
-cargo test-all                               # the full run, slow lane too: ~25 s built (tests/cli.rs the longest binary), ~37 s when it rebuilds stale checkpoints, ~3.5 min cold at -j 6
-python scripts/set_golden.py                 # the golden pins, from the lanes' build: ~2 s built, ~7 s after a content edit (320; a busy box: minutes, 337)
+cargo test-fast                              # the fast lane, its binaries side by side: ~9 s built, +8-13 s after a content or hh-core edit; a fresh worktree's first ~20 s (from the build cache; ~2.5 min cold)
+cargo test --workspace                       # the same tests one binary after another (bare `cargo test` too, which also builds the examples), past the build cache: prefer the line above
+cargo test-all                               # the full run, slow lane too: ~34 s built, ~45 s when it rebuilds stale checkpoints
+python scripts/set_golden.py                 # the golden pins, from the lanes' build: ~2 s built, ~10 s after a content edit
 cargo clippy --workspace --all-targets       # must stay clean; ~7 s
 cargo fmt --all                              # rustfmt.toml: 120 wide, "Max" heuristics; `-- --check` to verify; ~1 s
 cargo run -q -p hh-sim -- run --seed 1 --ticks 365 --policy script
 cargo run -q --release -p hh-sim -- ladder   # the agent ladder: ~20 s
-cargo build --profile fast -p hh-sim         # a sim player's edit loop: target/fast/hh-sim.exe, ~20 s an edit (release: 50-100 s); never for a committed read
-node web/scripts/build-wasm.mjs              # -> web/src/wasm; ~80 s cold, <1 s when inputs are unchanged
+cargo build-fast                             # a sim player's edit loop: target/fast/hh-sim.exe, ~5 s an edit, 2-9 s in a fresh worktree (release: 50-100 s); never for a committed read
+node web/scripts/build-wasm.mjs              # -> web/src/wasm, the check build: ~10 s after an engine edit, <1 s unchanged, ~70 s cold; HH_WASM_PROFILE=release ~2 min
 node scripts/wasm-smoke.mjs                  # native = wasm on that build; ~1 s
-python scripts/warning_checks.py             # warning checks: ~1 s; after a Rust or content change the lanes' hh-sim and the wasm build, then parity, the effect audit and balance (~30 s once built, ~2.5 min with those builds (324): run the lanes and the wasm build first; --help)
+python scripts/warning_checks.py             # warning checks: ~1 s; after a Rust or content change the lanes' hh-sim and the wasm build, then parity, the effect audit and balance (~30 s once built; --help)
 cd web && npm ci && npm run wasm             # a fresh worktree, once: node_modules, then web/src/wasm (tsc and `npm test` need it)
 cd web && npm test                           # the web fast lane, ~2.4 s (tsc ~1.6 s of it)
 cd web && npm run dev                        # the browser UI (web/README.md)
@@ -82,7 +82,9 @@ block means removing its struct and field too.
 
 **Test lanes.** When to run which: CLAUDE.md, *Working rules*. A test over ~2 s is marked
 `#[ignore = "slow lane: ..."]` and only `cargo test-all` (or `cargo test-slow`, those alone)
-runs it; a long seeded check splits its cases (`keel_etas`). A second form, `#[ignore = "a
+runs it; a long seeded check splits its cases, a sample fast and the rest slow in parts that
+run side by side (`keel_etas`, the `*_fuzz.rs`). **Time a new test before it joins the fast
+lane:** three fuzz tests had doubled it by 459. A second form, `#[ignore = "a
 read, on request: HH_X=1 ..."]`, marks a read no lane plays: it returns at once unless its
 variable is set. A career test stops once all it
 asserts is settled (260, 346), a grid's player that never ends Act 1's run plays only as long

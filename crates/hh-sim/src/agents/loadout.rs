@@ -141,7 +141,7 @@ mod tests {
     fn the_loadout_files_parse() {
         // The hands-off loadout and 060's write-up loadouts (README, *Rules
         // changes*: a grammar change converts them).
-        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+        let root = "../..";
         let mut files = vec![format!("{root}/configs/sim/handsoff_loadout.txt")];
         for f in ["L1_compute_floor", "L2_short_chain", "L3_one_tab", "L4_two_tabs", "L5_dream_tab"] {
             files.push(format!("{root}/experiments/results/060_loadout_exploration/loadouts/{f}.txt"));

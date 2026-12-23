@@ -26,15 +26,21 @@ wasm-bindgen = "0.2"
 # Line tables only (320): a panic's backtrace keeps its file and line, and the cold build
 # and every link skip writing full debug info. This build also serves `set_golden.py` and
 # the parity check's `hh-sim golden` (target/debug/hh-sim.exe), so they need no release build.
+# No LTO between our crates' codegen units (459): it re-optimized most units after any edit
+# that changed code or content (22-66 s of build, 8-13 s without; a cold build 223 s, 148 s
+# without), and the tests run ~25% slower without it, a second or two of the fast lane.
 [profile.test]
 opt-level = 2
+lto = "off"
 debug = "line-tables-only"
 
-# The sim-player edit loop (189; README, *Build and test*): `cargo build --profile fast -p
-# hh-sim` (target/fast/hh-sim.exe). Release speed for play, but incremental, so an edit to
+# The sim-player edit loop (189; README, *Build and test*): `cargo build-fast`
+# (target/fast/hh-sim.exe). Near release speed for play, but incremental, so an edit to
 # an agent rebuilds in a fraction of release's time. Never for a committed read or a pin.
+# LTO off (459, as the tests): an agent edit builds in ~4 s, not ~14; play ~17% slower.
 [profile.fast]
 inherits = "release"
+lto = "off"
 incremental = true
 codegen-units = 256
 

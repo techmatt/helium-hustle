@@ -32,7 +32,8 @@ rerun one tuning arm on the new code before the fresh read (330, 337).
 - **A UI before/after:** `python scripts/baseline.py main --web` builds the copy's page
   (this tree's `web/node_modules` linked in, its own wasm, `vite build`; ~2 min cold) and
   prints its `vite preview` line: serve it on the item's port, beside this tree's preview
-  (its play logs stay in the copy, never the synced folder).
+  (its play logs stay in the copy, never the synced folder). A comparison of the pages' speed
+  sets `HH_WASM_PROFILE=release` for both sides' builds (web/README.md, *The wasm build*).
 - **A content or config what-if** (a readonly item included): a copy as above, edit its
   `content/` or `configs/`, rebuild there with an absolute `CARGO_TARGET_DIR`
   ([README](../README.md#build-and-test)), run from it. A `--set` is enough for a param.

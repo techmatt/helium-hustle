@@ -84,7 +84,9 @@ Commands, their times, a fresh worktree's first steps and the test lanes: README
 test*.
 
 - **Commit to the branch you are on.** Leave nothing uncommitted. Never commit to or push `main`.
-- **Rust builds run at `-j 6` under `nice`**, `-j 3` only while another item runs alongside.
+- **Rust builds run at `-j 6` under `nice`**, `-j 3` only while another item runs alongside, and
+  through the aliases (`cargo test-fast`, `test-all`, `build-fast`), which start a fresh worktree
+  from the build cache; a bare `cargo test` or `build` rebuilds cold (docs/build-machine.md).
 - **Testing is light by default** (docs/rulings/engine.md, *Testing*):
   - After every change: the fast lane, `cargo test-fast`, and the checks for what you touched
     (`npm test` in `web/`).
@@ -98,7 +100,8 @@ test*.
   - An edit to talents, Earth Tech, achievements or ideology (rows, text or params) also runs
     `python scripts/design_tables.py`, which rewrites the lists in [docs/tables/](docs/tables/README.md);
     never edit those by hand or copy a list into another doc.
-  - A test over ~2 s moves to the slow lane, never deleted.
+  - A test over ~2 s moves to the slow lane, never deleted; time a new one before it joins the
+    fast lane.
   - Leave `cargo clippy --workspace --all-targets` and `cargo fmt --all -- --check` clean.
 - **Heavy reads only on request** (a bug hunt, or the prompt asks): a full `npm run qa`, e2e
   (but a rules change to how programs run or light does run it, docs/rules-changes.md),

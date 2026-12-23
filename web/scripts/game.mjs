@@ -3,7 +3,9 @@
 // when they would do nothing:
 // - `npm install`, when package.json and package-lock.json are byte for byte what the
 //   last install here saw (a hash in node_modules/.hh-install);
-// - the wasm build, when its inputs are unchanged (scripts/build-wasm.mjs).
+// - the wasm build, when its inputs are unchanged (scripts/build-wasm.mjs). This is the
+//   server Matt plays on, so it builds the page's full wasm, not the check build (459), and
+//   the dev server's watcher does too.
 // Needs nothing installed to start: it runs `npm install` itself on a fresh checkout.
 
 import { spawnSync } from 'node:child_process';
@@ -15,6 +17,8 @@ import { fileURLToPath } from 'node:url';
 const web = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const stamp = join(web, 'node_modules', '.hh-install');
 const vite = join(web, 'node_modules', 'vite', 'bin', 'vite.js');
+
+process.env.HH_WASM_PROFILE ??= 'release';
 
 const run = (cmd, args, shell = false) => {
   const r = spawnSync(cmd, args, { cwd: web, stdio: 'inherit', shell });

@@ -63,7 +63,7 @@ const head = git(['rev-parse', '--short=9', 'HEAD']);
 // ---- the build -----------------------------------------------------------------------------
 console.log('deploy: building (HH_DEPLOY=1)…');
 rmSync(dist, { recursive: true, force: true });
-run('npm', ['run', 'build'], { cwd: web, env: { ...process.env, HH_DEPLOY: '1' } });
+run('npm', ['run', 'build'], { cwd: web, env: { ...process.env, HH_DEPLOY: '1', HH_WASM_PROFILE: 'release' } });
 
 // ---- the checks ----------------------------------------------------------------------------
 const all = files(dist);

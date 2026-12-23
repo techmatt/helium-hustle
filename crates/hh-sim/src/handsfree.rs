@@ -1008,7 +1008,7 @@ mod tests {
     /// The shipped set reads, its startup program first, and every program it loads is in it.
     #[test]
     fn the_shipped_set_reads_and_loads_only_its_own_programs() {
-        let set = read_set(&format!("{}/../../{DIR}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+        let set = read_set(&format!("../../{DIR}")).unwrap();
         assert_eq!(set.programs[0].name, "hypervisor");
         let names: BTreeSet<&str> = set.programs.iter().map(|p| p.name.as_str()).collect();
         for p in &set.programs {
@@ -1053,7 +1053,7 @@ mod tests {
     /// routine read plays) still reads: its lines parse and one program is its startup.
     #[test]
     fn every_achievement_set_reads() {
-        let root = format!("{}/../../configs/sim/achievements", env!("CARGO_MANIFEST_DIR"));
+        let root = "../../configs/sim/achievements".to_string();
         let mut sets = 0;
         for d in std::fs::read_dir(&root).unwrap() {
             let d = d.unwrap().path();
@@ -1072,7 +1072,7 @@ mod tests {
     /// old start only Programming and Conditional Logic; nothing is granted twice.
     #[test]
     fn the_starts_grant_their_unlocks_once() {
-        let config = load_config(&format!("{}/../../{BASELINE}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+        let config = load_config(&format!("../../{BASELINE}")).unwrap();
         let mut s = Session::new(&config, 1, None).unwrap();
         let mut old = s.state.clone();
         assert_eq!(grant(&mut old, true), ["programming", prog::LOGIC_FLAG, prog::IF_FLAG]);

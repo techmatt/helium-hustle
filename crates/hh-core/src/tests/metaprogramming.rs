@@ -365,7 +365,7 @@ fn conditional_logic_names_metaprogramming_only_from_act_2() {
 /// (452) No text a player can be shown names an unlock that is gone.
 #[test]
 fn no_content_text_names_bootstrap_or_process_telemetry() {
-    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../content");
+    let dir = "../../content";
     let mut read = 0;
     for file in std::fs::read_dir(dir).unwrap() {
         let path = file.unwrap().path();

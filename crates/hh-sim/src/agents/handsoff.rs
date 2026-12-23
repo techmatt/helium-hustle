@@ -225,7 +225,7 @@ mod tests {
     /// `loadout=<path>` plays a file; a missing or bad one is a build error.
     #[test]
     fn the_loadout_knob_reads_a_file() {
-        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+        let root = "../..";
         let good = format!(
             "handsoff:loadout={root}/experiments/results/060_loadout_exploration/loadouts/L3_one_tab.txt,every=5"
         );

@@ -224,7 +224,7 @@ mod tests {
     fn the_live_players_play_past_act_1() {
         let (r, _) = fresh(5);
         // Current first: the full lane may be rebuilding them beside this test (229).
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
+        let root = std::path::PathBuf::from("../..");
         crate::checkpoints::current(&root).unwrap();
         let dir = format!("{}/{}", root.display(), crate::checkpoints::DIR);
         let cp = crate::checkpoints::load(&dir, "qdeep_space_telescope").unwrap();

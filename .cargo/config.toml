@@ -5,9 +5,13 @@
 # before the `--` and the test binary's (`--test-threads=3`) after it: a plain alias only
 # appends, so its own `-- --include-ignored` sent every later flag to the test binary.
 #
+# `cargo build-fast` is the sim players' edit loop, `cargo build --profile fast -p hh-sim`.
+# All four build through the build cache (crates/xtask/src/cache.rs; docs/build-machine.md).
+#
 # No `build.target-dir` here: the default is already the workspace root's target/, and a
 # CARGO_TARGET_DIR outranks this file, so give that one absolute (README, *Build and test*).
 [alias]
 test-fast = "run -q -p xtask -- test-fast"
 test-all = "run -q -p xtask -- test-all"
 test-slow = "run -q -p xtask -- test-slow"
+build-fast = "run -q -p xtask -- build-fast"

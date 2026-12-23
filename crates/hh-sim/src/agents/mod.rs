@@ -546,7 +546,7 @@ fn read_plan(name: &str) -> Result<plan::Plan, String> {
     // From the working directory (the repo root), else from this crate's checkout:
     // tests run in the crate.
     let text = read_loadout(name)
-        .or_else(|e| read_loadout(&format!("{}/../../{name}", env!("CARGO_MANIFEST_DIR"))).map_err(|_| e))
+        .or_else(|e| read_loadout(&format!("../../{name}")).map_err(|_| e))
         .map_err(|e| e.replace("loadout=", "plan="))?;
     serde_json::from_str(&text).map_err(|e| format!("plan={name}: {e}"))
 }

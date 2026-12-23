@@ -878,7 +878,7 @@ mod tests {
 
     /// `parse` with the repo's files (a test runs in the crate's folder).
     fn parse(a: &[String]) -> Result<Option<Opts>, Fail> {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let root = std::path::PathBuf::from("../..");
         let tree = std::sync::Arc::new(crate::files::Tree::from_disk(&root).unwrap());
         crate::files::with_tree(Some(tree), || super::parse(a))
     }
@@ -935,7 +935,7 @@ mod tests {
     /// same game read as the same play whatever their specs say.
     #[test]
     fn a_found_batch_is_checked_and_play_is_compared_without_the_spec() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../out/hh-sim-tests/ab");
+        let root = std::path::PathBuf::from("../../out/hh-sim-tests/ab");
         std::fs::create_dir_all(&root).unwrap();
         let o = parse(&args("knob:min_gap 1,3")).unwrap().unwrap();
         let file = |name: &str, agent: &str| {
@@ -969,7 +969,7 @@ mod tests {
     /// records alike; a handsfree read adds its score.
     #[test]
     fn read_tables_existing_farm_files() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../out/hh-sim-tests/ab-read");
+        let root = std::path::PathBuf::from("../../out/hh-sim-tests/ab-read");
         std::fs::create_dir_all(&root).unwrap();
         let write = |name: &str, lines: &[String]| {
             let p = root.join(name).to_string_lossy().into_owned();

@@ -2355,7 +2355,7 @@ mod tests {
     /// (375) Every knob has its one-line definition beside the sim rulings.
     #[test]
     fn every_knob_is_defined_in_the_knobs_page() {
-        let page = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/rulings/sim-knobs.md");
+        let page = std::path::PathBuf::from("../../docs/rulings/sim-knobs.md");
         let text = std::fs::read_to_string(&page).unwrap();
         let missing: Vec<&str> = super::KNOBS
             .iter()

@@ -5,7 +5,7 @@ use hh_sim::{run, Fail};
 static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 fn baseline() -> String {
-    format!("{}/../../configs/baseline.json", env!("CARGO_MANIFEST_DIR"))
+    "../../configs/baseline.json".to_string()
 }
 
 fn args(a: &[&str]) -> Vec<String> {
@@ -23,7 +23,7 @@ fn run_prints_the_state_and_checks_replay() {
 #[test]
 fn a_saved_record_replays() {
     let c = baseline();
-    let dir = format!("{}/../../out/hh-sim-tests", env!("CARGO_MANIFEST_DIR"));
+    let dir = "../../out/hh-sim-tests".to_string();
     std::fs::create_dir_all(&dir).unwrap();
     let rec = format!("{dir}/scenario-record.json");
     run(&args(&["run", "--config", &c, "--scenario", "rich", "--ticks", "50", "--policy", "greedy", "--save", &rec]))
@@ -49,7 +49,7 @@ fn json_output_parses() {
 #[test]
 fn objectives_play_the_reference_scenario_to_its_end_condition() {
     let c = baseline();
-    let sc = format!("{}/../../reference/scenarios/run1_fresh.json", env!("CARGO_MANIFEST_DIR"));
+    let sc = "../../reference/scenarios/run1_fresh.json".to_string();
     let out = run(&args(&["objectives", &sc, "--config", &c, "--seed", "1"])).unwrap();
     // 288: Act 1 has no forced retirement; the scenario's own end (boredom 100) ends the read.
     for want in
@@ -86,7 +86,7 @@ fn bad_input_is_a_usage_error() {
 }
 
 fn root(p: &str) -> String {
-    format!("{}/../../{p}", env!("CARGO_MANIFEST_DIR"))
+    format!("../../{p}")
 }
 
 /// Medium's spec under the `author` label: the tables' player that ends Act 1's run (288:
@@ -877,15 +877,36 @@ fn trace_lines_show_the_queue_in_order() {
     assert_eq!(got, want);
 }
 
+/// 459: no path to this checkout is compiled in. The lanes build through the build cache's
+/// junction (`crates/xtask/src/cache.rs`), which points at another worktree by the time a
+/// binary runs: a test finds its files from the crate's folder, where cargo runs it.
+#[test]
+fn no_checkout_path_is_compiled_in() {
+    let named = concat!("env!(\"CARGO_", "MANIFEST_DIR");
+    let mut dirs: Vec<std::path::PathBuf> = vec![root("crates").into()];
+    let mut files = 0;
+    while let Some(dir) = dirs.pop() {
+        for entry in std::fs::read_dir(&dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                dirs.push(path);
+            } else if path.extension().is_some_and(|x| x == "rs") {
+                files += 1;
+                assert!(!std::fs::read_to_string(&path).unwrap().contains(named), "{}: {named}", path.display());
+            }
+        }
+    }
+    assert!(files > 100, "only {files} files read");
+}
+
 /// Agents decide in integers and `Fx` with ordered maps only, so a decision
 /// can't differ between native and wasm builds (docs/agents.md).
 #[test]
 fn agents_use_no_floats_or_hash_maps() {
     // Every file under `agents/`, subfolders (`planner/`) included, and
     // `milestones.rs`.
-    let src = format!("{}/src", env!("CARGO_MANIFEST_DIR"));
-    let mut dirs = vec![std::path::PathBuf::from(format!("{src}/agents"))];
-    let tracker = std::fs::read_to_string(format!("{src}/milestones.rs")).unwrap();
+    let mut dirs = vec![std::path::PathBuf::from("src/agents")];
+    let tracker = std::fs::read_to_string("src/milestones.rs").unwrap();
     for banned in ["f64", "f32", "HashMap", "HashSet", "to_f64", "from_f64"] {
         assert!(!tracker.contains(banned), "milestones.rs uses {banned}");
     }

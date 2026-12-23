@@ -211,7 +211,7 @@ mod tests {
     use super::*;
 
     fn root() -> std::path::PathBuf {
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("..")
+        std::path::PathBuf::from("../..")
     }
 
     #[test]

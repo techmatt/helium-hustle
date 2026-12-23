@@ -300,7 +300,7 @@ mod tests {
             .chain(c.commands.iter().map(|x| x.id.as_str()))
             .chain(c.research.iter().map(|r| r.id.as_str()))
             .collect();
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let root = std::path::PathBuf::from("src");
         // Every file under `agents/` and `strategize/` (229: a new one is held to it without a list to edit),
         // and the search, but these, each with its reason.
         const EXEMPT: &[&str] = &[

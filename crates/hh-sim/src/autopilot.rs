@@ -558,7 +558,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "slow lane: a career on the autopilot through two falls, ~16,000 ticks (~8 s)"]
+    #[ignore = "slow lane: a career on the autopilot through two falls, ~16,000 ticks (~17 s)"]
     fn a_fresh_career_on_the_autopilot_reaches_every_step() {
         let (c, ms, g) = fresh(2);
         let boost = Some(parse_boost(DEFAULT_BOOST).unwrap());

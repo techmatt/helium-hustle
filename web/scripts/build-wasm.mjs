@@ -2,19 +2,35 @@
 // engine from this checkout. Run by `npm run dev`, `npm run game` and `npm run build`,
 // and by the dev server's watcher when crates/, content/, scenarios/, configs/sim/ or
 // configs/battle.json change.
-//   HH_WASM_PROFILE=dev   faster unoptimized build (default: release)
+//   HH_WASM_PROFILE=release   the page's full build: LTO and wasm-opt, ~2 min. What is played and
+//                             shipped (`npm run game`, the deploy) sets it.
+//   The default is the check build (459): cargo's `fast` profile, no wasm-opt. An engine edit
+//   rebuilds in ~10 s, the same rules to the bit, a 15-40% slower engine. A full build of the
+//   same inputs serves for it too.
 //   HH_WASM_FORCE=1       build even when nothing the wasm is built from has changed
+//   HH_BUILD_CACHE=off    neither copy a build from the build cache nor keep this one there
 //
 // A build is skipped (in well under a second) when web/src/wasm/ already holds a build of
 // the same inputs: every file under crates/hh-core, crates/hh-sim and crates/hh-wasm (but
-// target/, out/ and pkg/), content/, scenarios/ and configs/sim/ (crates/hh-sim embeds its
+// target/, out/, pkg/ and tests/), content/, scenarios/ and configs/sim/ (crates/hh-sim embeds its
 // files), configs/battle.json (crates/hh-core embeds it), the workspace Cargo.toml and
-// Cargo.lock, this script and the profile, hashed by content into web/src/wasm/.inputs. A build that runs costs most of a warm
+// Cargo.lock and this script, hashed by content into web/src/wasm/.inputs, then the profile. A build that runs costs most of a warm
 // start even when the Rust is unchanged (wasm-opt reruns every time).
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -23,16 +39,23 @@ const repo = resolve(web, '..');
 const crate = join(repo, 'crates', 'hh-wasm');
 const outDir = join(web, 'src', 'wasm');
 const stamp = join(outDir, '.inputs');
-const profile = process.env.HH_WASM_PROFILE === 'dev' ? '--dev' : '--release';
+const asked = process.env.HH_WASM_PROFILE || 'check';
+if (!['check', 'release'].includes(asked)) {
+  console.error(`HH_WASM_PROFILE=${asked}: expected check or release`);
+  process.exit(1);
+}
+/** The builds that serve, best first. */
+const serves = asked === 'release' ? ['release'] : ['release', 'check'];
 
-/** Every input file under `dir`, sorted, skipping build output folders. */
+/** Every input file under `dir`, sorted, skipping build output folders and the test folders
+ * (hh-core's src/tests, hh-sim's tests/), which no wasm build compiles (459). */
 function files(dir) {
   if (!existsSync(dir)) return [];
   const out = [];
   for (const e of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
     const p = join(dir, e.name);
     if (e.isDirectory()) {
-      if (!['target', 'out', 'pkg', 'node_modules'].includes(e.name)) out.push(...files(p));
+      if (!['target', 'out', 'pkg', 'node_modules', 'tests'].includes(e.name)) out.push(...files(p));
     } else if (e.isFile()) out.push(p);
   }
   return out;
@@ -40,7 +63,6 @@ function files(dir) {
 
 function inputsHash() {
   const h = createHash('sha256');
-  h.update(`profile ${profile}\n`);
   const list = [
     // The crates the wasm is built from (hh-wasm, hh-core, and hh-sim for the debug
     // autopilot's sim players), and configs/sim/, whose files hh-sim embeds (milestones,
@@ -66,8 +88,9 @@ function inputsHash() {
 const started = Date.now();
 const hash = inputsHash();
 const built = ['hh_wasm.js', 'hh_wasm_bg.wasm'].every((f) => existsSync(join(outDir, f)));
-if (!process.env.HH_WASM_FORCE && built && existsSync(stamp) && readFileSync(stamp, 'utf8').trim() === hash) {
-  console.log(`web/src/wasm is up to date (${profile.slice(2)}; checked in ${((Date.now() - started) / 1000).toFixed(1)} s)`);
+const has = built && existsSync(stamp) ? readFileSync(stamp, 'utf8').trim().split('\n') : [];
+if (!process.env.HH_WASM_FORCE && has[0] === hash && serves.includes(has[1])) {
+  console.log(`web/src/wasm is up to date (${has[1]}; checked in ${((Date.now() - started) / 1000).toFixed(1)} s)`);
   process.exit(0);
 }
 
@@ -85,11 +108,77 @@ if (env.CARGO_TARGET_DIR && !isAbsolute(env.CARGO_TARGET_DIR)) {
   env.CARGO_TARGET_DIR = pinned;
 }
 
+// The build cache (459; docs/build-machine.md, *The build cache*): the last few finished
+// builds, each under its inputs' hash, so a fresh worktree on unchanged Rust copies one.
+const cacheRoot =
+  process.env.HH_BUILD_CACHE === 'off'
+    ? null
+    : process.env.HH_BUILD_CACHE || (process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'helium-hustle', 'build-cache'));
+const kept = cacheRoot && join(cacheRoot, 'wasm');
+const KEEP = 4;
+
+/** Copies a build folder's files; `.inputs` goes last, vouching for the rest. */
+function copyBuild(from, to) {
+  mkdirSync(to, { recursive: true });
+  const names = readdirSync(from).filter((f) => f !== '.inputs' && f !== '.gitignore');
+  for (const f of [...names, '.inputs']) copyFileSync(join(from, f), join(to, f));
+}
+
+/** The profile of the kept build copied here, if one serves. */
+function restore() {
+  const found = kept && !process.env.HH_WASM_FORCE && serves.find((p) => existsSync(join(kept, `${hash}-${p}`, '.inputs')));
+  if (!found) return null;
+  const from = join(kept, `${hash}-${found}`);
+  try {
+    rmSync(stamp, { force: true });
+    copyBuild(from, outDir);
+    const now = new Date();
+    utimesSync(from, now, now); // the folder's age says which builds are in use
+    return found;
+  } catch (e) {
+    console.error(`build cache: not used: ${e.message}`);
+    return null;
+  }
+}
+
+function keep() {
+  if (!kept) return;
+  try {
+    const tmp = join(kept, `new-${process.pid}`);
+    copyBuild(outDir, tmp);
+    const to = join(kept, `${hash}-${asked}`);
+    rmSync(to, { recursive: true, force: true });
+    renameSync(tmp, to);
+    const old = readdirSync(kept)
+      .map((f) => ({ f, at: statSync(join(kept, f)).mtimeMs }))
+      .sort((a, b) => b.at - a.at)
+      .slice(KEEP);
+    for (const { f } of old) rmSync(join(kept, f), { recursive: true, force: true });
+  } catch (e) {
+    console.error(`build cache: not saved: ${e.message}`);
+  }
+}
+
+const restored = restore();
+if (restored) {
+  console.log(`web/src/wasm copied from the build cache (${restored}) in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+  process.exit(0);
+}
+
 // A build that fails part way must not leave a stamp vouching for the old files.
 rmSync(stamp, { force: true });
+if (asked === 'check') {
+  // Cargo's half first, through the build cache (crates/xtask): wasm-pack then finds it built.
+  const c = spawnSync('cargo', ['run', '-q', '-p', 'xtask', '--', 'build-wasm'], { cwd: repo, stdio: 'inherit', env });
+  if (c.error || c.status !== 0) {
+    if (c.error) console.error(`Could not run cargo: ${c.error.message}`);
+    process.exit(c.status || 1);
+  }
+}
+const how = asked === 'check' ? ['--profile', 'fast', '--no-opt'] : ['--release'];
 const build = spawnSync(
   'wasm-pack',
-  ['build', crate, '--target', 'web', profile, '--out-dir', outDir, '--out-name', 'hh_wasm', '--no-pack'],
+  ['build', crate, '--target', 'web', ...how, '--out-dir', outDir, '--out-name', 'hh_wasm', '--no-pack'],
   { stdio: 'inherit', shell: process.platform === 'win32', env },
 );
 if (build.error) {
@@ -98,5 +187,9 @@ if (build.error) {
 }
 if (build.status !== 0) process.exit(build.status ?? 1);
 rmSync(join(outDir, '.gitignore'), { force: true });
-writeFileSync(stamp, `${hash}\n`, { encoding: 'utf-8' });
-console.log(`web/src/wasm built (${profile.slice(2)}) in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+// Sources edited while it built are another build's: nothing vouches for this one.
+if (inputsHash() === hash) {
+  writeFileSync(stamp, `${hash}\n${asked}\n`, { encoding: 'utf-8' });
+  keep();
+}
+console.log(`web/src/wasm built (${asked}) in ${((Date.now() - started) / 1000).toFixed(1)} s`);
