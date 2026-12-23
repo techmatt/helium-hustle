@@ -137,10 +137,10 @@ pub fn import_library(r: &Rules, g: &mut GameState, library: &[Loadout]) -> Resu
 }
 
 /// Marks a saved program as the startup program (`None`: none), which loads into the first
-/// tab at every run's start (293). Needs Bootstrap.
+/// tab at every run's start (293). Needs Metaprogramming.
 pub fn set_startup(g: &mut GameState, loadout: Option<u32>) -> Result<(), String> {
-    if !super::bootstrap_open(g) {
-        return Err(format!("startup program: {}", super::BOOTSTRAP_LOCKED));
+    if !super::meta_open(g) {
+        return Err(format!("startup program: {}", super::META_LOCKED));
     }
     if let Some(l) = loadout {
         loadout_mut(g, l)?;

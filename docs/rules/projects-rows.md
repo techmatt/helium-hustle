@@ -7,8 +7,7 @@ group: [projects-ships.md](projects-ships.md).
 
 ## The rows
 
-Draft rows (049): Conditional Logic (1,000 credits and 500 science;
-its reward the `logic_if` flag that opens `if`, [programs.md](programs.md)) and the
+Draft rows (049): the
 Deep Space Telescope, Act 1's capstone (offered once quest 1.7 is active; its first
 completion completes 1.7 and ends Act 1's one run, [career.md](career.md); rebuilt each
 timeline, at the same cost: while it counts as completed, `science_output_mult` ×1.1, 4 more

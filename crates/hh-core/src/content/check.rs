@@ -467,7 +467,7 @@ impl Content {
         let mut set: BTreeSet<&str> = BTreeSet::new();
         for p in &self.projects {
             for reward in &p.rewards {
-                if let ProjectReward::Flag { flag, .. } | ProjectReward::CareerFlag { flag, .. } = reward {
+                if let ProjectReward::Flag { flag, .. } = reward {
                     set.insert(flag);
                 }
             }
@@ -491,14 +491,13 @@ impl Content {
                 }
             }
         }
-        // `if` opens on a flag content must set (programs.md, *Unlock*).
-        let flag = crate::modules::programs::IF_FLAG;
-        need(set.contains(flag), format!("programs: nothing sets flag {flag:?}"));
-        // The other flags hh-core reads by name: content must set each.
+        // The flags hh-core reads by name: content must set each.
         for flag in [
             crate::modules::timeline::REVEAL_FLAG,
             crate::modules::boredom::BURNOUT_FLAG,
             crate::modules::cortex::UNLOCK_FLAG,
+            crate::modules::programs::IF_FLAG,
+            crate::modules::programs::META_FLAG,
         ] {
             need(set.contains(flag), format!("engine flag {flag:?}: nothing in content sets it"));
         }
@@ -621,15 +620,12 @@ impl Content {
             need(t.parts.is_none() || parts.len() >= 2, format!("{w}: a branch needs two parts or more"));
             need(t.parts.is_none() || t.effects.is_empty(), format!("{w}: a branch's effects are its parts'"));
             need(t.parts.is_none() || t.addon.is_none(), format!("{w}: a branch has no add-on"));
-            if let Some(o) = &t.once_built {
-                need(self.project(&o.project).is_some(), format!("{w}: once_built: unknown project {:?}", o.project));
-            }
             need(t.addon.as_ref().is_none_or(|a| !a.effects.is_empty()), format!("{w}: an add-on needs an effect"));
             let addon = t.addon.iter().flat_map(|a| a.effects.iter());
             for e in t.effects.iter().chain(parts.iter().flat_map(|p| p.effects.iter())).chain(addon) {
-                // A modifier's or an extra output's condition (271, 295).
+                // A modifier's condition (271).
                 let when = match e {
-                    TechEffect::Modifier { when, .. } | TechEffect::CommandOutputAdd { when, .. } => when.as_ref(),
+                    TechEffect::Modifier { when, .. } => when.as_ref(),
                     _ => None,
                 };
                 let flat: Vec<&TechWhen> = match when {
@@ -650,7 +646,7 @@ impl Content {
                 }
                 match e {
                     TechEffect::Modifier { key, .. } => need(modifier(key), format!("{w}: unknown modifier")),
-                    TechEffect::CommandOutputAdd { command, resource, value, .. } => need(
+                    TechEffect::CommandOutputAdd { command, resource, value } => need(
                         self.command(command).is_some() && res(resource) && *value > Fx::ZERO,
                         format!("{w}: command_output_add needs a known command and resource and a positive value"),
                     ),

@@ -10,6 +10,7 @@ use crate::{Action, Rules};
 /// A new game with every line open, data centers and power to run three tabs.
 fn game(r: &Rules) -> GameState {
     let mut g = logic_open(r);
+    super::open_meta(&mut g);
     g.run.buildings.insert("data_center".into(), Holding::starting(3));
     g.run.buildings.insert("solar_panel".into(), Holding::starting(10));
     g

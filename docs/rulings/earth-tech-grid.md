@@ -77,15 +77,11 @@ generated from content; how the special ones work: [rules/earth_tech_rows.md](..
   building (Fuel Cell Array; Meditation Garden) or a small bonus (Credits +5%; Fund −10%). Why:
   a player who needs the building can take it, and one who doesn't still gains. Only these
   two: Matt designs the other building rows' choices later.
-- **Bootstrap at Fringe row 4 (Matt, 2026-12-08; 295, moved from 293's row 7; placeholder
-  name).** A `forever` project at Fringe R4, working as R9 does ("100 starting science"): the
-  row opens the project; once it is built, for good, the row gives its present effect,
-  Theorize gives Insight, and the project is no longer offered. Until then that effect is
-  unavailable; that is accepted. Row 7 is plain Creative Frenzy again, with no condition. Why
-  the move: no sim player could reach row 7 (294); the thresholds stay put. The second deliberate exception to "no replacement nodes" (264,
-  [earth-tech.md](earth-tech.md)). Price: a placeholder set relative to R9's project,
-  affordable within a run or two by a player who has reached the row. What it unlocks (the
-  startup program and timeline-running program lines): [programs-bootstrap.md](programs-bootstrap.md). *Default (293):* half R9's price on each cost.
+- **Fringe row 4: Theorize gives Insight (Matt, Dec 22; 452, replacing 293's and 295's project
+  there).** The row gives its effect as soon as it is reached, with no project first; what the
+  project opened is the Metaprogramming research's ([programs.md](programs.md), *Three
+  researches*). Row 7 is plain Creative Frenzy. That leaves row 9 the only row whose project
+  replaces it.
 - **Tech level (Matt, Dec 20; 431).** Each Earth Tech track has a Tech level: the nodes
   reached on it this timeline, 0 before the first. Level equals position, 1 to 12: an empty
   slot counts as a level like any other, and the capstone is level 12. "Tech level" is the

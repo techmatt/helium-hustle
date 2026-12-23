@@ -1,6 +1,6 @@
 @startup
 @targets conscience_vote, two_minds
-# Hypervisor: the shipped one (296; 317) plus a politics tab (D) for Two Minds. Bootstrap
+# Hypervisor: the shipped one (296; 317) plus a politics tab (D) for Two Minds. The startup mark
 # reloads it into Program A at every run's start, one processor on it (436).
 # Cortex: the shipped order with its two late ideology talents moved up behind
 # logistics-steady: logic-rational and serenity-humanist (each Fund on its axis +20%;

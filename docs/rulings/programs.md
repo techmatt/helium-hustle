@@ -20,8 +20,7 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   2026-12-07; 293); the words
   above / below are gone everywhere (text, block view, docs, loadouts); state stores the
   comparison, so saved programs keep working. Pads are addressed only by good. Every line is open wherever program logic
-  is, but `if` and Bootstrap's lines, each with its own unlock (*Program logic unlocks*, below, and
-  [programs-bootstrap.md](programs-bootstrap.md)). No `wait until`
+  is, but Conditional Logic's and Metaprogramming's (*Three researches*, below). No `wait until`
   (2026-11-22): programs run every day, so `if` covers it. *Defaults (037):* the pad lines run
   the Launch / Load commands' rows; `retire` retires at the day's end like the button.
 - **No duplicate instructions, no extra words (Matt, Dec 17; 393).** "Extra words like
@@ -45,12 +44,23 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   `economy::land_owned` (ATLAS's count), not the free land alone; a purchase adds
   `land_per_purchase` (15), so it may overshoot N.
 - **Blocks: `else`, `while` and `until done:`** (2026-11-23; 311; 374): [programs-blocks.md](programs-blocks.md) (split in 375).
-- **The program language unlocks early (2026-11-23).** It opens mostly during Act 1
-  (instructions, readings and features may still open there through quests, research or
-  projects). Later progression adds little: Process Telemetry's readings (Act 2) and
-  Bootstrap's lines (Fringe row 4 since 295, below); a loadout using a line not open yet keeps it
-  as a locked line. The `if`'s day cost exists so a player can watch a program run line by
-  line.
+- **Three researches open the language (Matt, Dec 22; 452; replaces 2026-11-21's project,
+  2026-11-23's scattered unlocks, 278, 289 and 293's).** Each is bought once and kept for good,
+  as 50x and 200x are, so a player comfortable with programming buys them and is done.
+  **Programming** (200 science, Act 1): the full editor. **Conditional Logic** (500, needs
+  Programming, shown once it is owned): `if`, `else if`, `else`, `while`, `until done:` and
+  every reading but the run and timeline numbers; a reading is offered only for something the
+  player has met and keeps its own source (Market Awareness, Threat Forecasting, an open
+  panel). **Metaprogramming** (2,000, needs Conditional Logic, shown from Act 2's start beside
+  Accelerated Scheduling): the lines that load a program or talent setup, assign processors, set
+  the speed and retire; variables, `SET` and the Variables panel; the startup program, the run
+  and timeline numbers and `%`; `focus`, `pick`, `send science`. A saved program loads
+  unchanged, its lines running once their research is owned. *Defaults (452, staging questions
+  unanswered):* Metaprogramming stays hidden until Conditional Logic is owned; an older save
+  with either half of it (the old project, or the Fringe Institute's variables) owns it all, one
+  with neither has its lines locked; a `load` only locked never pauses the page; `research
+  cheapest` is Conditional Logic's. The `if`'s day cost exists so a player can watch a program
+  run line by line.
 - **Verbs are safe to loop (Matt, 2026-12-07; 293).** A program loops, so a line whose goal
   already holds is *done* (its day, nothing else), as `research X` is. `load <saved
   program> into <tab>` is done when the tab already holds exactly that saved program's lines,
@@ -61,8 +71,7 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   reads the command `Run Simulations`.
 - **New lines (Matt, 2026-12-07; 293),** open with normal programming: `set mass driver
   <good>`, the good the Mass Driver carries; `=` beside `>`, `<`, `>=`, `<=`.
-- **Bootstrap (Matt, 2026-12-07; 293; placeholder name):** the startup program and its
-  lines, moved to [programs-bootstrap.md](programs-bootstrap.md) in 374 for room.
+- **The startup program and its lines (Matt, 2026-12-07; 293):** [programs-startup.md](programs-startup.md).
 - **Every line costs the day (2026-11-22, 064; replaces 2026-11-20's free `if`).** Each line
   that runs costs its program's day (430, below), so play is easy to follow at 1×. A line with nothing to
   do (`research X` once researched, `run X N` with N already running, `set pads` already at N,
@@ -105,16 +114,9 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   fresh. It works paused or running; paused, the program starts from line 1 on the next
   tick. It does not reset "Hands off since" (no program edit). Engine: `restart_program`.
 - **Locked lines (2026-11-22, 064; replaces 063's "fails and advances").** A line for
-  something not unlocked this run (program logic, `if`, a reading's research, Bootstrap, a command,
+  something not unlocked this run (program logic, one of the *Three researches*, a reading's panel, a command,
   building, research item or project) is kept (loaded, pasted or set) and skipped for free,
   like a note; a locked `if` skips its body free too. The amber status stays (both modes).
-- **Program logic unlocks (2026-11-21).** `if` is not available from the start: a cheap
-  global project offered from Friends in High Places' start (2026-11-26; and from the first
-  retirement, which since 288 is Act 1's end) unlocks it. **Lifetime unlocks (Matt, Dec 6; 278, replacing 2026-11-24's timeline-long
-  `if`):** Conditional Logic and every other unlock that adds program syntax or readings,
-  once bought, stay for good across runs and timelines, like the time control: Conditional
-  Logic is a `forever` project, Process Telemetry's readings a career flag, Bootstrap a
-  `forever` project (293).
 - **Commands run only as program lines (2026-11-25).** No command is runnable by clicking:
   there is no Run button and no by-hand action. From day 1 the right column's program, every
   "Add to Program" button and the loadout Save/Load buttons are there, as are processors

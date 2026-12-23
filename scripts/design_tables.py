@@ -291,10 +291,6 @@ def tech_row(d, t):
             continue  # a flag's buildings and commands: `opened` words them; a ship: its description
         if r["op"] != "opens":
             lines += [engine_line(r, s) for s in r.get("shown", [])]
-    once = t.get("once_built")
-    if once:
-        project = next(p["name"] for p in d.projects if p["id"] == once["project"])
-        lines.append(f"Once {project} is built the row reads \"{once['name']}\"")
     text = t["description"] if t["description"] != "Pick one." else ""
     return list(dict.fromkeys(kinds)), join([text, *(s for _, s in opens), *dict.fromkeys(lines)])
 

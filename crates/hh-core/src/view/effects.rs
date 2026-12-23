@@ -377,17 +377,16 @@ const TALENT_KEYS: &[KeyLine] = &[
 ];
 
 /// Career flags whose effect is said in prose (the item's description), not lines: what they
-/// open has no card to name ("Programs can read additional gauges.", the fast speeds). Every
+/// open has no card to name ("Your programs can check conditions and repeat lines.", the fast speeds). Every
 /// other flag an effect sets must open a building, command, panel or project the renderer
 /// finds ([`opened_by_flag`]).
 const PROSE_FLAGS: &[&str] = &[
-    crate::modules::research::PROGRAM_READINGS_FLAG,
     crate::view::FAST_SPEEDS_FLAG,
     crate::modules::scouts::JAMMER_FLAG,
     crate::modules::scouts::TELESCOPE_FLAG,
     "dyson_complete",
     crate::modules::programs::IF_FLAG,
-    crate::modules::programs::BOOTSTRAP_FLAG,
+    crate::modules::programs::META_FLAG,
 ];
 
 fn key_line(key: &str) -> Option<&'static KeyLine> {
@@ -662,13 +661,11 @@ pub fn tech(effects: &[TechEffect], id: Option<&str>) -> Vec<EffectGroup> {
                     out.push(g);
                 }
             }
-            TechEffect::CommandOutputAdd { command, resource, value, when } => {
-                let mut g = group(
+            TechEffect::CommandOutputAdd { command, resource, value } => {
+                out.push(group(
                     upgrade(command_name(command)),
                     vec![EffectItem::new(res_icon(resource), Form::Add, *value, res_name(resource), true)],
-                );
-                g.when = when.as_ref().map(when_text);
-                out.push(g);
+                ));
             }
             TechEffect::SciencePerScout { value } => out.push(group(
                 "Swarm scouts alive",
@@ -867,7 +864,7 @@ pub fn project(p: &Project) -> Vec<EffectGroup> {
             )),
             ProjectReward::Modifier { key, value } => out.extend(modifier(key, *value)),
             // A flag's reward says what it gives in its own words (`text`): prose.
-            ProjectReward::Flag { text, flag } | ProjectReward::CareerFlag { text, flag } => {
+            ProjectReward::Flag { text, flag } => {
                 let opens = opened_by_flag(flag);
                 if opens.is_empty() {
                     out.push(group("Gives", vec![EffectItem::name(text)]));
@@ -991,7 +988,7 @@ fn reward_sentence(reward: &ProjectReward, k: usize, g: &EffectGroup) -> Option<
             format!("Every run starts with {}.", listed(&things))
         }
         ProjectReward::Modifier { key, value } => return modifier_sentence(key, *value),
-        ProjectReward::Flag { text, .. } | ProjectReward::CareerFlag { text, .. } => {
+        ProjectReward::Flag { text, .. } => {
             if g.target == "Gives" {
                 stopped(text)
             } else {

@@ -7,7 +7,7 @@
 # (vigilance-profile taken, no vigilance-exchange), 332's tuning seeds
 # (4907-4930, scale 3.0) earned Lean Fleet in 5 careers of 24 (4 without these talents);
 # fresh seeds 4979-5002, 8 of 24, where the shipped set earned it in 1. Focus as shipped: 328's Aerospace from the
-# start never reaches Industry's capstone and at 3.0 wins no wave 3. Bootstrap reloads it
+# start never reaches Industry's capstone and at 3.0 wins no wave 3. The startup mark reloads it
 # into Program A at every run's start; it loads its Cortex setup, sets Focus, shuts the
 # science funnel the last run left open and chains the earner (B), the shipper (C) and the
 # economy (A).

@@ -10,6 +10,7 @@ use crate::{Action, Rules};
 
 fn game(r: &Rules) -> GameState {
     let mut g = logic_open(r);
+    super::open_meta(&mut g);
     g.run.buildings.insert("data_center".into(), Holding::starting(3));
     g.run.buildings.insert("solar_panel".into(), Holding::starting(10));
     economy::refresh(&mut g);
@@ -111,6 +112,7 @@ fn a_break_line_is_free_and_noted_each_time_it_is_passed() {
     let mut g = r.new_game(1);
     assert!(programs::locked(&r, &g, &Entry::new(Op::Break {})).is_none(), "open before program logic");
     let mut h = logic_open(&r);
+    super::open_meta(&mut h);
     let brk = Entry::new(Op::Break {});
     let note = Entry::new(Op::Note { text: "x".into() });
     let idle = Entry::command("idle", 1);

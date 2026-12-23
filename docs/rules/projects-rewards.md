@@ -18,11 +18,8 @@ at 0), and `n` times each starting building; the two Earth Tech amounts and `foc
   scenario's completed projects grant them too.
 - `modifier`: a modifier `key` multiplied by `value` ([Modifiers](README.md#modifiers)).
 - `flag`: a flag held while live (not a career flag: a timeline's end takes it), read
-  wherever a flag is (`flag_set` conditions, flag requirements, `logic_if`), and `text`,
+  wherever a flag is (`flag_set` conditions, flag requirements), and `text`,
   what the card says it gives.
-- `career_flag` (328): a career flag set at the project's first completion and kept for
-  good, whatever the project's scope (the Fringe Institute's `program_variables`:
-  [programs-variables.md](programs-variables.md)), and `text`, as `flag`'s.
 - `starting_research`: research items counted as bought at completion and from day 0 of
   every run while live ([research.md](research.md)).
 - `earth_tech_per_day`: `amount` × completions a day to Earth Tech `track` while it is

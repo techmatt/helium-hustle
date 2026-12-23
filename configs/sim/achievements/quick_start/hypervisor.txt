@@ -1,6 +1,6 @@
 @startup
 @targets boomtown, quick_study
-# Hypervisor: Bootstrap reloads it into Program A at every run's start, one processor on it (436). It loads its Cortex setup, sets Focus and chains the earner (B), the shipper (C)
+# Hypervisor: the startup mark reloads it into Program A at every run's start, one processor on it (436). It loads its Cortex setup, sets Focus and chains the earner (B), the shipper (C)
 # and the economy (A). For the opening the economy keeps one processor, the shipper none
 # (no pad yet) and the earner the rest: Boomtown is bought with compute's credits. The
 # economy gives the shipper its processor at the opening's end.

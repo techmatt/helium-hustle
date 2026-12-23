@@ -52,17 +52,16 @@ variable one of these:
 | `SET X = X + N`, `SET X = X - N` | `add`, `sub` | itself plus or minus N (saturating); N a number or a variable |
 
 A reading that reads nothing now (no calendar yet, say) leaves the variable as it was, and
-the line **fails**. A `SET` from a researched reading or a Bootstrap reading is locked
-until that reading opens, as an `if` reading it would be.
+the line **fails**. A `SET` from a panel's reading is locked
+until that panel opens, as an `if` reading it would be.
 
 **Checks** (`programs::check_line`). A line naming a variable the table lacks is refused by
 `set_program` and the loaders. In the Text mode that line is red and kept as `unparsed`. A
 variable on a line with no number of its own is refused too.
 
-**Unlock.** Variables open for the career at the Fringe Institute's first completion. Its
-`career_flag` reward sets the flag `program_variables`, which is kept for good, unlike a
-project's `flag` reward, which a timeline's end takes away. Cheats on grant it with the other
-programming unlocks (`Cheat::ProgrammingUnlocks`). Until then, a line naming a variable, a
+**Unlock.** Variables open for the career with the Metaprogramming research ([programs.md](programs.md),
+*Unlock*; 452: before, the Fringe Institute's first completion opened them). Cheats on grant it
+with the other programming unlocks (`Cheat::ProgrammingUnlocks`). Until then, a line naming a variable, a
 `SET` line among them, is locked (passed over free: [programs.md](programs.md), *Locked
 lines*), and the Variables panel is hidden while the table is empty. The table itself is
 not locked (an executor default): a Text header line or `set_variable` adds a variable
@@ -70,7 +69,7 @@ before the unlock, the panel then shows, and the lines naming it stay locked.
 
 **Saved programs.** Saving a program (`save_loadout`) keeps, beside its lines, the initial
 values of the variables its lines name (`Loadout.variables`). Loading one, by hand, by
-Bootstrap's startup program or by the `load` verb, first adds the variables that the table
+the startup program or by the `load` verb, first adds the variables that the table
 lacks, with those values; it never changes a variable the table already holds.
 
 ## Actions

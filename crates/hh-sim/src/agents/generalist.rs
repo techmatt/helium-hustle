@@ -501,7 +501,7 @@ pub struct Generalist {
     /// with the target's own purchase (`buy land up to N` when land is short, then `build
     /// <target> up to n+1`), so a sparse-look player's target is bought between looks.
     build_line: bool,
-    /// `ifs=1` (433; off): in Act 2 it buys Programming and funds Conditional Logic once,
+    /// `ifs=1` (433; off): in Act 2 it buys Programming and Conditional Logic once,
     /// then guards the pad fuel's buy line with an `if` (never with `plain`).
     ifs: bool,
     /// The rank this look's Fund line plays to, when it is the run's own goal (`rank_line`).
@@ -1449,14 +1449,7 @@ impl Generalist {
             target.and_then(|t| v.building(t)).map(|b| b.cost.clone()).unwrap_or_default();
         // The table's project, while open, comes first: the objective's waits for it.
         // (`scope_first`, 358: then the Telescope's rebuild row, when open.)
-        // (`ifs`, 433: Conditional Logic too, once, while it is open.)
-        let logic = cases::logic_project().filter(|id| {
-            self.ifs
-                && !self.plain
-                && Self::act2(v)
-                && v.projects.iter().any(|x| x.id == *id && x.unlocked && !x.completed)
-        });
-        let first = table_project(v).or(logic).or_else(|| worth.filter(|_| self.scope_first).map(|w| w.0));
+        let first = table_project(v).or_else(|| worth.filter(|_| self.scope_first).map(|w| w.0));
         // 299: once the Ships group is open, a class (319: by strength per price,
         // `ship_project`) is funded beside the rest, from what the objective's project
         // doesn't still need (none while the table's runs).
@@ -1615,19 +1608,11 @@ impl Generalist {
         cmds.into_iter().map(|(c, _)| Entry::command(c, 1)).collect()
     }
 
-    /// `ifs` (433): in Act 2, Programming once it shows (the research Conditional Logic
-    /// waits for, [`super::builder::IF_RESEARCH`]); the project itself is funded as the
-    /// table's are ([`Self::fund_project`]).
+    /// `ifs` (433): in Act 2, Programming and Conditional Logic ([`super::builder::learn_if`]).
     fn learn_if(&self, p: &mut Player) {
         let v = p.view();
-        let id = super::builder::IF_RESEARCH;
-        if !self.ifs || self.plain || !Self::act2(v) || v.if_open {
-            return;
-        }
-        if v.research.iter().any(|r| r.id == id && r.visible && !r.done && amount(v, "science") >= r.cost)
-            && p.apply(&Action::Research { research: id.to_string() }).is_ok()
-        {
-            p.refresh();
+        if self.ifs && !self.plain && Self::act2(v) && !v.if_open {
+            super::builder::learn_if(p);
         }
     }
 

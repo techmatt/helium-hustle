@@ -85,7 +85,7 @@ right column under Variables, in both modes (`Library.tsx`; 352). Its header fol
 shows the count saved ("Library 3"; 360: no cap, the list scrolls); on top, "Save Program X as [name]
 **Save**" (the tab open in the view, as a new slot); then each saved program as a row with
 its line count, **Load** (into that tab), **Save** (that tab's lines over it, keeping
-the name; 395: beside Load; 402: was Overwrite) and a **…** menu opening under the row: **Startup** (once Bootstrap is built;
+the name; 395: beside Load; 402: was Overwrite) and a **…** menu opening under the row: **Startup** (once Metaprogramming is researched;
 the startup program's row is tagged "startup"), **Rename** and **Delete**. Its preview card shows only on the
 saved program's name, titled with that name ("Program A, run 1"), then its lines
 (`loadoutHelp`); the buttons show none. In Text mode a save applies an open draft first

@@ -49,12 +49,11 @@ pub struct Start {
     pub panels: Vec<String>,
     /// Program queues from the first program on (the rest stay empty).
     pub programs: Vec<Vec<Entry>>,
-    /// Career flags set at the start.
+    /// Career flags set at the start (`logic_if`: Conditional Logic owned).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub flags: Vec<String>,
     /// Projects counted as completed once in their scope, their rewards
-    /// live (`conditional_logic`: `if` open; the golden game's start, README
-    /// *Rules changes*).
+    /// live.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub projects: Vec<String>,
     /// Events taken as already fired, in order: each one's unlocks apply,

@@ -23,9 +23,8 @@ type (production's draw) at full hull (and `scouts_seen`, for the Space screen),
 timeline) reaches one Earth Tech row, or a "Pick one" part and its row, at once with no
 points added: `hh-sim late-row`'s override, a late row's building read from a timeline's
 start. **Programming unlocks** (293, `programming_unlocks`) owns every programming unlock,
-free: the career flags `programming`, `program_logic` and `program_readings` (Process
-Telemetry's), and the `forever` projects Conditional Logic and Bootstrap counted completed
-(no note, no other reward). It is no accelerator: it sets `cheated`, not `accelerated`. The
+free: the career flags `programming`, `program_logic`, `logic_if` (Conditional Logic's) and
+`metaprogramming` (no note, no other reward). It is no accelerator: it sets `cheated`, not `accelerated`. The
 view's `programming_unlocks_owned` says whether all are owned; the web store sends it
 on a redraw whenever Cheats are on and they aren't (a new game, a loaded save, Cheats
 switched on), except while another tab holds the game, a Story replay shows or the autopilot

@@ -73,3 +73,7 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   `web/scripts/e2e.mjs`, and program text in write-ups that tests read: `git grep` before
   removing or renaming. A content change re-checks the scenarios tests assert on
   ([docs/scenarios.md](scenarios.md)).
+- **Old saves and saved programs name ids too**, and one line naming a missing thing can refuse
+  a whole program: a renamed id goes in `RENAMED_IDS` (`state.rs`), a line whose target is gone
+  in `Op::unlegacy` and the text parser, an unlock that moved in a load step (452:
+  `research::grant_past_projects`, which also drops the gone ids from the career's log).

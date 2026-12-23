@@ -6,7 +6,7 @@ another thing: [checkpoints.md](checkpoints.md).
 Named starting states (`scenarios/*.json`, listed in `scenario.rs` `FILES`), laid over a
 new game: `{"name", "description", "start": {"tick", "resources", "buildings", "panels",
 "programs"}}`, every key required, and optional `flags` (career flags set), `projects`
-(counted completed once in their scope, rewards live: `conditional_logic` opens `if`) and `events`
+(counted completed once in their scope, rewards live) and `events`
 (taken as fired: unlocks applied, seen, a quest among them completed) and `adversaries` (each
 one's Attention and count, `speculators` or `atlas`, kept in the career; ATLAS's is set from the land owned at the next day, 307); a listed resource or
 building (owned and active) replaces

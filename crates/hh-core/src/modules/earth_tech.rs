@@ -515,7 +515,7 @@ pub(crate) type HeldModifier = (&'static str, Fx, Option<&'static TechWhen>);
 struct Effects {
     modifiers: BTreeMap<&'static str, Vec<HeldModifier>>,
     /// Command output adds (271): the giver, command, resource and amount.
-    command_adds: Vec<(&'static str, &'static str, &'static str, Fx, Option<&'static TechWhen>)>,
+    command_adds: Vec<(&'static str, &'static str, &'static str, Fx)>,
     /// Science per scout alive (271): the giver and its amount.
     scout_science: Vec<(&'static str, Fx)>,
     flags: BTreeMap<&'static str, Vec<&'static str>>,
@@ -534,8 +534,8 @@ fn effects() -> &'static Effects {
                     TechEffect::Modifier { key, value, when } => {
                         ix.modifiers.entry(key.as_str()).or_default().push((id, *value, when.as_ref()))
                     }
-                    TechEffect::CommandOutputAdd { command, resource, value, when } => {
-                        ix.command_adds.push((id, command.as_str(), resource.as_str(), *value, when.as_ref()))
+                    TechEffect::CommandOutputAdd { command, resource, value } => {
+                        ix.command_adds.push((id, command.as_str(), resource.as_str(), *value))
                     }
                     TechEffect::SciencePerScout { value } => ix.scout_science.push((id, *value)),
                     TechEffect::Flag { flag } => ix.flags.entry(flag.as_str()).or_default().push(id),
@@ -710,24 +710,22 @@ pub fn holds(r: &Rules, g: &GameState, w: &TechWhen) -> bool {
 
 /// The held rows' extra output of `command`'s `resource` each execution, summed (271), each
 /// while its condition holds (295).
-pub fn command_add(r: &Rules, g: &GameState, command: &str, resource: &str) -> Fx {
+pub fn command_add(g: &GameState, command: &str, resource: &str) -> Fx {
     if none_held(g) {
         return Fx::ZERO;
     }
     effects()
         .command_adds
         .iter()
-        .filter(|(id, c, res, _, when)| {
-            *c == command && *res == resource && reached(g, id) && when.is_none_or(|w| holds(r, g, w))
-        })
-        .fold(Fx::ZERO, |sum, (_, _, _, v, _)| sum + *v)
+        .filter(|(id, c, res, _)| *c == command && *res == resource && reached(g, id))
+        .fold(Fx::ZERO, |sum, (_, _, _, v)| sum + *v)
 }
 
 /// The commands and resources a held row may add to (271), for the view's flows: each
 /// pair once.
 pub fn command_adds() -> impl Iterator<Item = (&'static str, &'static str)> {
     let mut seen: Vec<(&'static str, &'static str)> = Vec::new();
-    for &(_, c, res, _, _) in &effects().command_adds {
+    for &(_, c, res, _) in &effects().command_adds {
         if !seen.contains(&(c, res)) {
             seen.push((c, res));
         }

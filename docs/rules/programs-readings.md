@@ -7,9 +7,10 @@ condition as an `if` does (311). Verbs are in
 **Conditions.** `<reading> <cmp> <number>`, or two such clauses joined by one `and` or `or`
 (`state::Condition`: `first`, `rest`). `cmp` is `gt`, `lt`, `ge`, `le` or `eq`, written `>`,
 `<`, `>=`, `<=`, `=` (no words); the right side is a number (`value`, an `Fx`) in the
-reading's unit, or (328) a variable (`var`). A clause whose reading reads nothing (a cap of 0, a researched reading not
-open, a calendar reading before the calendar, a Bootstrap reading or any `%` before
-Bootstrap) is false. One reading per thing
+reading's unit, or (328) a variable (`var`). A clause whose reading reads nothing (a cap of 0, a
+calendar reading before the calendar) is false. All open with Conditional Logic but the two
+marked Metaprogramming's (452); a line using one not open yet is locked ([programs.md](programs.md),
+*Unlock*). One reading per thing
 (`state::Reading`, JSON `kind`; read by `interpreter::reading`):
 
 | Reading | Reads | Refused for |
@@ -20,38 +21,9 @@ Bootstrap) is false. One reading per thing
 | `free_land` | Land not built on. | |
 | `idle_pads` | Pads with no cargo aboard and not returning (a No-cargo pad counts; a pad returning from a launch does not, 403). | |
 | `returning_pads` | Pads returning from a launch (403, [shipments.md](shipments.md), *Returning*): they neither load nor launch. | |
-
-**Basic gauges** (Matt, Dec 8; 295; `Reading::basic_gauge`): open whenever `if` is
-(Conditional Logic), with no research of their own.
-
-| Reading | Reads | Refused for |
-|---|---|---|
 | `per_day` (`resource`) | The resource's day's rate of the last full day (`Run.day_net`, below); negative in a loss. Energy per day is one. | land, processors |
 | `owned` (`building`) | That building's count owned. | an unknown building |
 | `run_day` | The run's day (0 on its first). | |
-
-**Panel readings** (431; `Reading::panel`): open once `if` is and their panel is open this run
-(`programs::panel_open`; the nav ids `ideologies` and `earth_lab`, fixed in code as
-`ideology::PANEL` and `earth_tech::PANEL`), with no research. Before the panel they read nothing, and a line
-using one is locked ("its reading opens with Earth Tech").
-
-| Reading | Reads | Refused for |
-|---|---|---|
-| `ideology_rank` (`axis`) | The axis's rank (`ideology::rank`), negative below 0. Panel: Ideologies. | an unknown axis |
-| `tech_level` (`track`) | The track's Tech level, 0 to 12 ([earth_tech.md](earth_tech.md), *Tech level*). Panel: Earth Tech. | an unknown track |
-
-**Researched readings** (Process Telemetry's; every row below): they read nothing until
-Process Telemetry ([research.md](research.md)) sets its career flag `program_readings` (278;
-it shows once quest 2.2 Artificial Cognition is completed, 289), then for good; an `if` using
-one before then is locked ([programs.md](programs.md), *Locked lines*). The set is a draft
-(290, [../rulings/programs-readings.md](../rulings/programs-readings.md)). Days since a
-purchase was one until 431 removed it: a saved line using it is kept as a line that does not
-read (`state::removed_reading_line`: its text, with "days since a purchase" where the reading
-stood; the lines in its block and an `else` or `else if` left without its `if` are kept as text too, their
-indent in their words, so no body runs without its condition: `programs::settle`), and a save's `run.last_purchase` key is read and dropped.
-
-| Reading | Reads | Refused for |
-|---|---|---|
 | `year` | The calendar year (`timeline::year`); nothing before Act 2's calendar. | |
 | `years_to_arrival` | Calendar years to the swarm's arrival, a fraction (days ÷ `days_per_year`), 0 once it has come; nothing before the calendar. | |
 | `alert_level` | The alert level as a percent of its bar (`scouts::fill` × 100); nothing before the calendar. | |
@@ -62,23 +34,38 @@ indent in their words, so no body runs without its condition: `programs::settle`
 | `atlas_next` (`action`) | 1 when ATLAS's next action is `action` (`land_rush`, `grid_disruption`, `lunar_fracking`), else 0; nothing before he is met or without Threat Forecasting this run (`research::reveals_forecast`). | an unknown action |
 | `burst_target` (`good`) | 1 when the good leads the next burst's draw so far (`demand::burst_leader`), else 0; nothing without Threat Forecasting this run. | a good not traded |
 
+Days since a purchase was a reading until 431 removed it: a saved line using it is kept as a
+line that does not read (`state::removed_reading_line`: its text, with "days since a purchase"
+where the reading stood; the lines in its block and an `else` or `else if` left without its
+`if` are kept as text too, their indent in their words, so no body runs without its condition:
+`programs::settle`), and a save's `run.last_purchase` key is read and dropped.
+
+**Panel readings** (431; `Reading::panel`): open once `if` is and their panel is open this run
+(`programs::panel_open`; the nav ids `ideologies` and `earth_lab`, fixed in code as
+`ideology::PANEL` and `earth_tech::PANEL`). Before the panel they read nothing, and a line
+using one is locked ("its reading opens with Earth Tech").
+
+| Reading | Reads | Refused for |
+|---|---|---|
+| `ideology_rank` (`axis`) | The axis's rank (`ideology::rank`), negative below 0. Panel: Ideologies. | an unknown axis |
+| `tech_level` (`track`) | The track's Tech level, 0 to 12 ([earth_tech.md](earth_tech.md), *Tech level*). Panel: Earth Tech. | an unknown track |
+
 **A variable** (328, `variable` (`name`)): its current value; nothing for one not in the
-table. Open with variables, not research ([programs-variables.md](programs-variables.md)). A
+table. Metaprogramming's, as variables are ([programs-variables.md](programs-variables.md)). A
 clause's right side may be a variable too (`Clause.var`).
 
-**Bootstrap's readings** (293): they read nothing until Bootstrap is built (the career flag
-`bootstrap`: [programs-verbs.md](programs-verbs.md)); an `if` using one before then is locked.
+**Metaprogramming's readings** (293; 452): an `if` using one before that research is locked.
 
 | Reading | Reads | Refused for |
 |---|---|---|
 | `run_number` | The run's number in its timeline (`career.run_number`, 1 the first). | |
 | `timeline` | The timeline's number; nothing before the calendar. | |
 
-**`%`** (`Clause.modulo`, JSON `modulo`, absent when none; Bootstrap's): on `run_day`,
+**`%`** (`Clause.modulo`, JSON `modulo`, absent when none; Metaprogramming's): on `run_day`,
 `run_number` and `timeline` only, `<reading> % N` reads the remainder of the reading's
 whole value by N (`rem_euclid`) before the comparison: `if timeline % 4 = 1`. The right
 side stays a number. `% 0` and a `%` on any other reading are refused; any `%`, Run day's
-too, is locked before Bootstrap.
+too, is locked before Metaprogramming.
 
 A capped resource (and boredom) is one entry of the editor's list with a **unit toggle**: its
 number box reads `%` (`percent`) or an amount (`amount`), "Propellant < 20%" or "< 20".
@@ -88,9 +75,9 @@ resources only, idle and returning pads once there is a pad; with `if` (295), Ru
 each visible resource but land and processors, and the count of each building owned now or
 earlier this career (`Career.owned_buildings`), the ideology ranks once the Ideologies panel
 is open and a Tech level for each track the Earth Tech screen shows once that panel is open;
-with Process Telemetry, Year, Years to the arrival and Alert level once there is a timeline; demand once it is shown; Speculators and the speculators' countdown once the Adversaries panel
+Year, Years to the arrival and Alert level once there is a timeline; demand once it is shown; Speculators and the speculators' countdown once the Adversaries panel
 is open, with Threat Forecasting a burst target per traded good; ATLAS's countdown and ask once
-he is met, with Threat Forecasting his next action per action; once Bootstrap is built, Run number, and Timeline with a timeline. **A per-thing
+he is met, with Threat Forecasting his next action per action; with Metaprogramming, Run number, and Timeline with a timeline. **A per-thing
 gauge is one entry** (295): each reading carries its group (`view::reading_group`: Daily
 rate, Buildings owned, Ideology rank, Tech level, Demand) and the thing's name; Blocks' reading list
 shows the group once, with a dropdown of its things. **Each reading carries a section** (431;
@@ -107,7 +94,7 @@ an entry's `choices`: "Daily rate: Energy", "Capacity: Free land", "Markets: Dem
 **The day's rate** (`Run.day_net`, also the Resources panel's per-day number): production less
 demand, a brownout's unmet demand counted, before the cap's cut (`interpreter::note_day_net`).
 
-**`research cheapest`** (290, opened by Process Telemetry with the readings; locked before
+**`research cheapest`** (290, opened by Conditional Logic; locked before
 it): the `research` verb's target `cheapest` buys the cheapest research on sale now
 (`research::cheapest`): with the Research panel open, an item shown, not bought this run, its
 prerequisite held, the least science price first,

@@ -23,7 +23,7 @@ mod interpreter;
 mod loadouts;
 pub mod variables;
 /// The research verb's target that buys the cheapest research on sale (290, `research
-/// cheapest`; opened by Process Telemetry).
+/// cheapest`; opened by Conditional Logic).
 pub const CHEAPEST: &str = "cheapest";
 /// (391) The name dropdowns' one entry while the program library is empty: a `load` line
 /// left on it does nothing and is done.
@@ -64,14 +64,14 @@ pub fn is_load_line(e: &Entry) -> bool {
     matches!(e.op, Op::Act { verb: Verb::LoadProgram | Verb::LoadInline | Verb::LoadTalents, .. })
 }
 
-/// (416) The `load` lines that failed on the day just played, as (program, line), in program
-/// and line order: run and failed (`Today.failed_loads`), or locked and passed over
-/// (`Today.locked_loads`, its 413 result failed too). A load held back by unsaved edits is
-/// done, not failed (395): not here, but in [`loads_held_today`].
+/// (416) The `load` lines that ran and failed on the day just played (`Today.failed_loads`), as
+/// (program, line), in program and line order. A locked one passed over is not a failure to
+/// stop on (452: `load` waits for Metaprogramming, so an older program looping one would stop
+/// the page every pass). A load held back by unsaved edits is done, not failed (395): not
+/// here, but in [`loads_held_today`].
 pub fn loads_failed_today(g: &GameState) -> Vec<(u32, u32)> {
     let today = &g.run.today;
-    let mut out: Vec<(u32, u32)> =
-        today.locked_loads.0.iter().chain(&today.failed_loads.0).map(|&(p, line, _)| (p, line)).collect();
+    let mut out: Vec<(u32, u32)> = today.failed_loads.0.iter().map(|&(p, line, _)| (p, line)).collect();
     out.sort_unstable();
     out.dedup();
     out
@@ -99,15 +99,11 @@ pub fn load_held_why(tab: u32) -> String {
     format!("Program {} has unsaved edits", slot_letter(tab))
 }
 
-/// (416) Why `load` line `line` of tab `program` failed today, as the page's notice words it: its
-/// lock (`locked (...)`), else [`load_failure`]'s reason as it failed (446); `None` when neither
-/// says.
+/// (416) Why `load` line `line` of tab `program` failed today, as the page's notice words it:
+/// [`load_failure`]'s reason as it failed (446); `None` when it gave none.
 pub fn load_failed_why(g: &GameState, program: u32, line: u32) -> Option<String> {
-    let today = &g.run.today;
-    let of = |notes: &[(u32, u32, Option<String>)]| {
-        notes.iter().find(|&&(p, l, _)| (p, l) == (program, line)).and_then(|(_, _, why)| why.clone())
-    };
-    of(&today.locked_loads.0).map(|why| format!("locked ({why})")).or_else(|| of(&today.failed_loads.0))
+    let failed = &g.run.today.failed_loads.0;
+    failed.iter().find(|&&(p, l, _)| (p, l) == (program, line)).and_then(|(_, _, why)| why.clone())
 }
 
 /// (416) Why a `load` line of tab `program` fails now, as the player reads it: no saved program or talent
@@ -767,10 +763,10 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
     if let Some(v) = e.variables().into_iter().find(|v| !variables::known(g, v)) {
         // 329: the panel shows only once variables open or one exists: until then the error
         // doesn't send the player to it.
-        return Err(if variables::open(g) || !g.career.variables.is_empty() {
+        return Err(if meta_open(g) || !g.career.variables.is_empty() {
             format!("no variable {v} (add it in the Variables panel, or a header line {v} = 0)")
         } else {
-            format!("no variable {v} (variables open with the Fringe Institute)")
+            format!("no variable {v} (variables open with Metaprogramming)")
         });
     }
     // A variable stands only where the line has a number of its own.
@@ -877,8 +873,8 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
 }
 
 /// Why a line won't run yet this run, if it won't: what it needs isn't
-/// unlocked (program logic, `if`, a researched reading, the fund verb, a
-/// command, building, research item or project). Such a line is kept; run,
+/// unlocked (program logic, Conditional Logic, Metaprogramming, a reading's panel, the fund
+/// verb, a command, building, research item or project). Such a line is kept; run,
 /// it is passed over free like a note (an `if` with its body).
 pub fn locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
     // A command line's own command is named before its count's gates; every other line's
@@ -909,11 +905,8 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         Op::Command { command, target, .. } => {
             return match c.line_command(command, target.as_deref()) {
                 None => Some(format!("{command} is no longer a command")),
-                // 328: a count from a variable needs program logic and variables.
-                Some(_) if e.var.is_some() && !logic_unlocked(g) => {
-                    Some(format!("program logic opens at {} working processors", r.p.programs.logic_unlock_processors))
-                }
-                Some(_) if e.var.is_some() && !variables::open(g) => Some(variables::VARIABLES_LOCKED.to_string()),
+                // 328: a count from a variable is Metaprogramming's (452).
+                Some(_) if e.var.is_some() && !meta_open(g) => Some(META_LOCKED.to_string()),
                 // 393: a pad line naming a good is program logic's (as the pad verbs were);
                 // the plain command stays open before it.
                 Some(x) if x.pads() && target.is_some() && !logic_unlocked(g) => {
@@ -922,66 +915,67 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
                 Some(_) => None,
             };
         }
-        _ if !logic_unlocked(g) => {
+        // Conditional Logic's lines and Metaprogramming's name their research below.
+        Op::If { .. } | Op::ElseIf { .. } | Op::While { .. } | Op::Else {} | Op::UntilDone {} => {}
+        _ if !logic_unlocked(g) && !needs_meta(e) => {
             return Some(format!("program logic opens at {} working processors", r.p.programs.logic_unlock_processors));
         }
         _ => {}
     }
-    // 328: a line naming a variable waits for variables (a command's count too: checked
-    // after program logic, which a command line doesn't need).
-    if !e.variables().is_empty() && !variables::open(g) {
-        return Some(variables::VARIABLES_LOCKED.to_string());
-    }
-    match &e.op {
-        // 311: `while` opens with `if` (Conditional Logic), and reads as it does; 438: so
-        // does `else if`.
+    // What the line's own kind waits for, then Metaprogramming (452).
+    let own = match &e.op {
+        // The blocks open with Conditional Logic (311, 374, 438), and with them every reading
+        // but Metaprogramming's; one its panel opens waits for that panel (431).
         Op::If { when } | Op::ElseIf { when } | Op::While { when } => {
             if !if_unlocked(g) {
-                return Some(BLOCKS_LOCKED.to_string());
+                return Some(IF_LOCKED.to_string());
             }
-            let clauses = || std::iter::once(&when.first).chain(when.rest.as_ref().map(|j| &j.clause));
-            if clauses().any(|cl| cl.reading.researched()) && !super::research::opens_program_readings(g) {
-                return Some("its reading needs research first".to_string());
-            }
-            if let Some(why) = clauses().find_map(|cl| panel_locked(g, &cl.reading)) {
-                return Some(why);
-            }
-            if clauses().any(|cl| cl.reading.bootstrap() || cl.modulo.is_some() || cl.modulo_var.is_some())
-                && !bootstrap_open(g)
-            {
-                return Some(BOOTSTRAP_LOCKED.to_string());
-            }
-            None
+            clauses(when).find_map(|cl| panel_locked(g, &cl.reading))
         }
-        // Open whenever `if` is: no unlock of its own.
-        Op::Else {} | Op::UntilDone {} => (!if_unlocked(g)).then(|| BLOCKS_LOCKED.to_string()),
+        Op::Else {} | Op::UntilDone {} => (!if_unlocked(g)).then(|| IF_LOCKED.to_string()),
         // 328: a `SET` from a reading waits as an `if` reading it would.
-        Op::Set { value: SetValue::Reading(w), .. } => {
-            if w.researched() && !super::research::opens_program_readings(g) {
-                Some("its reading needs research first".to_string())
-            } else if let Some(why) = panel_locked(g, w) {
-                Some(why)
-            } else if w.bootstrap() && !bootstrap_open(g) {
-                Some(BOOTSTRAP_LOCKED.to_string())
-            } else {
-                None
-            }
-        }
-        Op::Act { verb: Verb::Focus | Verb::Pick | Verb::SendScience, .. } => {
-            (!bootstrap_open(g)).then(|| BOOTSTRAP_LOCKED.to_string())
-        }
+        Op::Set { value: SetValue::Reading(w), .. } => panel_locked(g, w),
         Op::Act { verb: Verb::Fund, .. } => (!r.p.programs.fund_verb).then(|| "the fund verb is off".to_string()),
         Op::Act { verb: Verb::PayAtlas, .. } => super::attention::atlas::rate_blocker(g).map(str::to_string),
+        Op::Act { verb: Verb::Research, target: Some(item), .. } if item == CHEAPEST => {
+            (!if_unlocked(g)).then(|| IF_LOCKED.to_string())
+        }
+        _ => None,
+    };
+    if own.is_some() {
+        return own;
+    }
+    if needs_meta(e) && !meta_open(g) {
+        return Some(META_LOCKED.to_string());
+    }
+    match &e.op {
         // 359: the speeds the player has (50x and 200x with Accelerated Scheduling, as the
         // speed buttons).
         Op::Act { verb: Verb::SetGameSpeed, amount: Some(Amount::N(s)), .. } => (*s > SLOW_SPEED_MAX
             && !super::career::flag_set(g, crate::view::FAST_SPEEDS_FLAG))
         .then(|| FAST_SPEEDS_LOCKED.to_string()),
-        Op::Act { verb: Verb::Research, target: Some(item), .. } if item == CHEAPEST => {
-            (!super::research::opens_program_readings(g)).then(|| "research cheapest needs research first".to_string())
-        }
         _ => None,
     }
+}
+
+/// A condition's one or two clauses.
+fn clauses(when: &Condition) -> impl Iterator<Item = &Clause> {
+    std::iter::once(&when.first).chain(when.rest.as_ref().map(|j| &j.clause))
+}
+
+/// (452) The line is Metaprogramming's: one that loads a program or a talent setup, assigns
+/// processors, sets the game's speed, retires, or steers Earth Tech (`focus`, `pick`, `send
+/// science`); one naming a variable, so every `SET` line; and a condition or `SET` reading the
+/// run or timeline number, or taking `%`.
+fn needs_meta(e: &Entry) -> bool {
+    !e.variables().is_empty()
+        || match &e.op {
+            Op::Act { verb, .. } => verb.meta(),
+            Op::If { when } | Op::ElseIf { when } | Op::While { when } => {
+                clauses(when).any(|cl| cl.reading.meta() || cl.modulo.is_some())
+            }
+            _ => false,
+        }
 }
 
 /// (431) A reading its panel opens (an ideology rank, a Tech level) is open once that panel
@@ -1191,21 +1185,19 @@ pub fn verb_words(verb: Verb) -> String {
     }
 }
 
-/// The career flag Bootstrap's project sets (293): it opens `focus`, `pick`, `send
-/// science`, the run number and timeline readings, `%` and the startup program.
-pub const BOOTSTRAP_FLAG: &str = "bootstrap";
+/// The career flag Metaprogramming sets (452).
+pub const META_FLAG: &str = "metaprogramming";
 
-/// Why an `if`, `else` or `while` line waits (322: "if isn't open yet" read on all three).
-const BLOCKS_LOCKED: &str = "if, else, while and until done open with Conditional Logic";
+/// Why a block line (`if`, `else`, `while`, `until done`...) or `research cheapest` waits.
+pub const IF_LOCKED: &str = "requires Conditional Logic";
 
-/// Why a Bootstrap line is locked before it.
-pub const BOOTSTRAP_LOCKED: &str = "needs Bootstrap (Fringe row 4's project)";
+/// Why a Metaprogramming line ([`needs_meta`]) waits.
+pub const META_LOCKED: &str = "requires Metaprogramming";
 
-/// Bootstrap's lines are open: the Bootstrap flag (held while its `forever` project counts
-/// as completed). Its verbs need nothing more; its readings and `%` sit in an `if`, which
-/// needs program logic as any `if` does.
-pub fn bootstrap_open(g: &GameState) -> bool {
-    super::career::flag_set(g, BOOTSTRAP_FLAG)
+/// Metaprogramming is researched (452): programs run other programs and plan across runs. It
+/// opens its lines ([`needs_meta`]), the Variables panel and the startup program.
+pub fn meta_open(g: &GameState) -> bool {
+    g.career.flags.contains(META_FLAG)
 }
 
 fn put_entries(g: &mut GameState, program: u32, entries: &[Entry]) -> Result<(), String> {
@@ -1223,7 +1215,7 @@ fn put_entries(g: &mut GameState, program: u32, entries: &[Entry]) -> Result<(),
     let today = &mut g.run.today;
     if today.breaks.0.iter().any(|x| x.0 == program)
         || today.held_loads.0.iter().any(|x| x.0 == program)
-        || today.locked_loads.0.iter().chain(&today.failed_loads.0).any(|x| x.0 == program)
+        || today.failed_loads.0.iter().any(|x| x.0 == program)
     {
         today.replaced.0.push(program);
     }

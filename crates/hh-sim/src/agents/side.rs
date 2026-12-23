@@ -222,8 +222,8 @@ fn get_requirement(p: &mut Player, r: &Requirement, depth: u32) -> String {
     }
 }
 
-/// A research, its required research first, or what reveals it (a research or building
-/// its visibility names).
+/// A research (shown only once its prerequisite is met), or what reveals it (a research or
+/// building its visibility names).
 fn get_research(p: &mut Player, id: &str, depth: u32) -> String {
     if depth > DEPTH {
         return format!("{id}: too deep");
@@ -234,10 +234,6 @@ fn get_research(p: &mut Player, id: &str, depth: u32) -> String {
         return format!("{id}: done");
     }
     if r.visible {
-        if let Some(q) = r.requires.filter(|q| v.research.iter().any(|x| x.id == *q && !x.done)) {
-            let q = q.to_string();
-            return get_research(p, &q, depth + 1);
-        }
         if r.affordable {
             let a = Action::Research { research: id.to_string() };
             return match p.apply(&a) {
@@ -358,12 +354,7 @@ fn research_count(p: &mut Player, n: usize) -> String {
         let next = v
             .research
             .iter()
-            .filter(|r| {
-                r.visible
-                    && !r.done
-                    && r.affordable
-                    && r.requires.is_none_or(|q| v.research.iter().any(|x| x.id == q && x.done))
-            })
+            .filter(|r| r.visible && !r.done && r.affordable)
             .min_by_key(|r| r.cost)
             .map(|r| r.id.to_string());
         let Some(id) = next else { break };

@@ -93,7 +93,7 @@ pub fn act(p: &mut Player) {
     }
     fund_dyson(p);
     let v = p.view();
-    // 293: the startup program (Bootstrap built) replaces the Meta panel's reset plan.
+    // 293: the startup program (Metaprogramming's) replaces the Meta panel's reset plan.
     if v.startup_open && v.startup.is_none() && !v.library.is_empty() {
         let _ = p.apply(&Action::SetStartup { loadout: Some(0) });
     }

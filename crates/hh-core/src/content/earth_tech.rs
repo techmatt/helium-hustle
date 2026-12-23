@@ -54,22 +54,9 @@ pub struct EarthTech {
     pub parts: Option<Vec<TechPart>>,
     /// A second, smaller effect held with the row (268; a row without parts only).
     pub addon: Option<TechAddon>,
-    /// Once its project is built (293, Fringe row 4's Bootstrap since 295): the row's name and
-    /// description from then on (the project is no longer offered). Absent: one name.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub once_built: Option<TechOnceBuilt>,
     /// It shows its name from the start (270), not "??" until it is its track's next row
     /// or seen.
     pub shown: bool,
-}
-
-/// A row's name once its project is built (293).
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct TechOnceBuilt {
-    pub project: String,
-    pub name: String,
-    pub description: String,
 }
 
 /// An upgrade's add-on (268): held while its row is, shown as "+ add-on".
@@ -102,15 +89,8 @@ pub enum TechEffect {
         when: Option<TechWhen>,
     },
     /// Each execution of `command` makes `value` more `resource` while held (271: Theorize's
-    /// Insight; `programs::interpreter::flows`), and while `when` holds too (295: Fringe row
-    /// 4's once Bootstrap is built). Absent: whenever the row is held.
-    CommandOutputAdd {
-        command: String,
-        resource: String,
-        value: Fx,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        when: Option<TechWhen>,
-    },
+    /// Insight; `programs::interpreter::flows`).
+    CommandOutputAdd { command: String, resource: String, value: Fx },
     /// Every swarm scout alive makes `value` science a run day while held (271: Scout Study,
     /// `earth_tech::scout_science`).
     SciencePerScout { value: Fx },

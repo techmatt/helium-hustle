@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **174** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **175** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -50,7 +50,7 @@ The order of a tick's steps and where each lives in code: [day.md](day.md).
 ## Content
 
 `content/*.json`, embedded in `hh-core`: resources (17), buildings (26), commands (23), their groups (2, `command_groups.json`: Buy and Promote, 351),
-research (34), events (38: 22 the quest chain, 5 side quests), projects (32), 8 of them the Ships group's warship classes,
+research (35), events (37: 22 the quest chain, 5 side quests), projects (30), 8 of them the Ships group's warship classes,
 achievements (30) in 5 rows (`achievement_rows.json`), wave achievements (3, `wave_achievements.json`), Earth Tech upgrades (41, `earth_tech*.json`), the Cortex
 (`cortex*.json`), the UI's nav tiles (`nav.json`, 19: when each panel's tile
 shows; display only) and the acts (`acts.json`, 5: each act's name and opening chain quest,
@@ -66,9 +66,8 @@ content: every player-facing string, from `scripts/prose.py` (forms: its `--help
 Content ids fixed in code (`const`s in `hh-core`), by page: [economy.md](economy.md) the
 resources `energy`, `credits`, `land`, `processors`, `boredom`, `science`;
 [shipments.md](shipments.md) `launch_pad`, `propellant`, `mass_driver`; [career.md](career.md) the
-`retirement` panel; [research.md](research.md) the `research` panel, the flags `fast_speeds`,
-`program_readings`; [projects-ships.md](projects-ships.md) the group `ships`;
-[programs.md](programs.md) the flags `programming`, `program_logic`, `logic_if`, `bootstrap`, the projects `conditional_logic` and `bootstrap` (the unlock cheat, `cheat.rs`);
+`retirement` panel; [research.md](research.md) the `research` panel, the flag `fast_speeds`; [projects-ships.md](projects-ships.md) the group `ships`;
+[programs.md](programs.md) the flags `programming`, `program_logic`, `logic_if`, `metaprogramming` (the unlock cheat, `cheat.rs`);
 [boredom.md](boredom.md) the flag `burnout`; [attention.md](attention.md) the adversaries
 `speculators`, `atlas`, the flag `atlas_met`; [ideology.md](ideology.md) the axes
 and `nationalist_growth_mult`'s axis; [timeline.md](timeline.md) the flag `swarm_revealed`,

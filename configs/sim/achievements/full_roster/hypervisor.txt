@@ -1,6 +1,6 @@
 @startup
 @targets full_roster
-# Hypervisor (296; 317): Bootstrap reloads it into Program A at every run's start, one processor on it (436). It loads its Cortex setup (logic-root's processors first, then
+# Hypervisor (296; 317): the startup mark reloads it into Program A at every run's start, one processor on it (436). It loads its Cortex setup (logic-root's processors first, then
 # serenity-cap's boredom cap and logistics-head's goods at each run start), sets Focus
 # (Industry: 317 found Industry alone wins sooner than Aerospace from run 5) and chains the
 # earner (B), the shipper (C) and the economy (A).

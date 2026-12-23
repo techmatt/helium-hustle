@@ -12,7 +12,7 @@ import { Term } from './HelpCard';
 import { buttonTip, tip } from './helpText';
 import { FoldHead, useFold } from './SidePanel';
 
-/** Shown once variables are open (the Fringe Institute, or Cheats), or while any exist. */
+/** Shown once variables are open (Metaprogramming, or Cheats), or while any exist. */
 export function VariablesPanel({ v }: { v: View }) {
   const [open, toggle] = useFold('variables');
   if (!v.variables_open && v.variables.length === 0) return null;

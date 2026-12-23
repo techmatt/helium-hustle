@@ -109,7 +109,7 @@ as it loads, by one `import_library` and one `import_talents` action (`store.ts`
 So loading a save, a restart point or a "New game from…" start never changes them, and each
 change made in play is copied back at once. The startup mark is the Programs Library's
 too (435): the page keeps the marked slot beside the library and puts it back on every
-game it loads, waiting while the game has no Bootstrap
+game it loads, waiting while the game has no Metaprogramming
 ([programs-verbs.md](../rules/programs-verbs.md), *Startup program*).
 
 ## Speed after retirement

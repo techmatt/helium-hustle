@@ -114,7 +114,7 @@ A story modal refuses every action and speed until read: `readStory()` reads one
 - **Act 2 with ideology ranks** (no cheat sets them): `toAct2`, then patch `run.ideology`
   scores in the save (below) and reload (237's `check.mjs`).
 - **A program on Tech levels** (438's `check.mjs`): the `act2_timeline4` checkpoint, then the
-  cheats `{ kind: 'programming_unlocks' }` (Conditional Logic, Bootstrap's `focus`) and
+  cheats `{ kind: 'programming_unlocks' }` (Conditional Logic, Metaprogramming's `focus`) and
   `{ kind: 'earth_tech_row', upgrade: '<row id>' }`, which puts a track's Tech level at that
   row with no points; `hhDebug.program(0)` reads the pointer, outcomes and conditions per day.
 - **A programming unlock on a named checkpoint** (431): the *New game from…* starts draw only

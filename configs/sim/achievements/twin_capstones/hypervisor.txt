@@ -1,6 +1,6 @@
 @startup
 @targets twin_capstones
-# Hypervisor (the shipped set's, 317): Bootstrap reloads it into Program A at every run's
+# Hypervisor (the shipped set's, 317): the startup mark reloads it into Program A at every run's
 # start, one processor on it (436). It loads its Cortex setup (logic-root's processors
 # first) and chains the earner (B), the shipper and steering (C) and the economy (A). No Focus
 # here: the steering in C ticks a track by calendar year.

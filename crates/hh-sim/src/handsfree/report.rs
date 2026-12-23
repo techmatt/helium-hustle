@@ -28,13 +28,13 @@ pub fn report(r: &Rules, c: &Played, set: Option<&Set>, quiet: bool, timed: bool
             ),
             (None, _) => "no hand-over (the generalist plays on)".to_string(),
         };
-        // Open, not built: under the new start Bootstrap is granted at the hand-over.
+        // Open, not bought: under the new start Metaprogramming is granted at the hand-over.
         let _ = writeln!(
             t,
-            "seed {}: {} ticks{wall}; {handed}; Bootstrap open {}",
+            "seed {}: {} ticks{wall}; {handed}; Metaprogramming open {}",
             c.seed,
             c.ticks,
-            c.bootstrap.map_or("never".to_string(), |(tl, run)| format!("from timeline {tl}, run {run}"))
+            c.meta.map_or("never".to_string(), |(tl, run)| format!("from timeline {tl}, run {run}"))
         );
         if c.table && !c.runs.is_empty() {
             let _ = writeln!(t, "{ROW_HEAD}");

@@ -218,17 +218,16 @@ fn the_grids_rows_do_what_they_say() {
     let g = with_tech(&r, &["shorter_retirements"]);
     assert_eq!(career::gap_len(&r, &g), r.p.career.gap_days * 6 / 10);
     // Creative Frenzy (Fringe row 7, plain again since 295): Research Labs +25% only while
-    // boredom is above 75% of its cap, Bootstrap built or not.
+    // boredom is above 75% of its cap.
     let mut g = with_tech(&r, &["creative_frenzy"]);
     let cap = crate::modules::boredom::cap_value(&r, &g);
     g.run.resources.insert("boredom".into(), cap * f("0.7"));
     assert_eq!(m(&r, &g, "science_output_mult"), m(&r, &g0, "science_output_mult"));
     g.run.resources.insert("boredom".into(), cap * f("0.8"));
     assert_eq!(m(&r, &g, "science_output_mult"), m(&r, &g0, "science_output_mult") * f("1.25"));
-    // Theorize also gives a little Insight (Fringe row 4 once Bootstrap is built, 295).
+    // Theorize also gives a little Insight (Fringe row 4, as soon as it is reached: 452).
     let theorize = content().command("theorize").unwrap();
-    let mut g = with_tech(&r, &["bootstrap_tech"]);
-    crate::modules::projects::mark_completed(&mut g, "bootstrap");
+    let g = with_tech(&r, &["theorize_insight"]);
     let (_, out) = crate::modules::programs::flows(&r, &g, theorize);
     assert_eq!(out.get("insight").copied(), Some(f("0.05")));
     // Unity: Fund's cross-penalty halved.

@@ -105,7 +105,7 @@ retirement brings the AI back online at once, nothing decays and the calendar ho
     ([demand.md](demand.md)).
 12. Boredom phase 1.
 13. The later acts' run start (`timeline::run_start`, [timeline.md](timeline.md)): a super
-    timeline's carried resources (draft), then, while Bootstrap holds, the startup program
+    timeline's carried resources (draft), then, once Metaprogramming is researched, the startup program
     loaded into Program A ([programs-verbs.md](programs-verbs.md#startup-program)).
 14. The Cortex: every active start-of-run talent pays (`cortex::run_start`), then waiting
     additions start (`cortex::promote`, [cortex.md](cortex.md)).

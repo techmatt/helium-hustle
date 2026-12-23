@@ -3,7 +3,7 @@
 
 use super::support::{own, put};
 use super::{f, logic_open, outcomes, rules, set};
-use crate::modules::programs::variables::{self, VARIABLES_FLAG};
+use crate::modules::programs::variables;
 use crate::program_text::{entry_text, parse, parse_line, to_text_with};
 use crate::state::{Cmp, Entry, LineOutcome as O, Op, Reading, SetValue};
 use crate::{Action, Fx};
@@ -11,7 +11,7 @@ use crate::{Action, Fx};
 /// A game with program logic, `if` and variables open.
 fn open(r: &crate::Rules) -> crate::GameState {
     let mut g = logic_open(r);
-    g.career.flags.insert(VARIABLES_FLAG.into());
+    super::open_meta(&mut g);
     g
 }
 
@@ -152,10 +152,9 @@ fn one_tab_steers_another_through_a_shared_variable() {
 
 #[test]
 fn a_variable_stands_after_percent() {
-    use crate::modules::programs::{self as prog, BOOTSTRAP_FLAG};
+    use crate::modules::programs as prog;
     let r = rules();
     let mut g = open(&r);
-    g.career.flags.insert(BOOTSTRAP_FLAG.into());
     var(&r, &mut g, "CYCLE", "3");
     let e = lines(&r, &g, "if run day % CYCLE = 0\n  idle");
     assert_eq!(entry_text(&e[0]), "if run day % CYCLE = 0");
@@ -234,7 +233,6 @@ fn a_variable_sets_a_count_up_to_and_amount() {
     assert!(done, "a count of 0 is done");
     // A SET from a reading that reads nothing (no calendar in Act 1) fails and leaves the
     // variable.
-    g.career.flags.insert(crate::modules::research::PROGRAM_READINGS_FLAG.into());
     var(&r, &mut g, "YR", "7");
     let e = lines(&r, &g, "SET YR = year");
     put(&r, &mut g, e).unwrap();
@@ -262,26 +260,24 @@ fn a_variable_sets_buy_lands_up_to() {
 }
 
 #[test]
-fn variables_wait_for_the_fringe_institute() {
+fn variables_wait_for_metaprogramming() {
     let r = rules();
     let mut g = logic_open(&r);
     var(&r, &mut g, "MODE", "1");
     let e = lines(&r, &g, "SET MODE = 2\nif MODE = 2\n  idle");
     put(&r, &mut g, e).unwrap();
-    let why = crate::modules::programs::locked(&r, &g, &g.run.programs[0].entries[0].clone());
-    assert_eq!(why.as_deref(), Some(variables::VARIABLES_LOCKED));
+    let locked = r.view(&g).programs[0].locked.clone();
+    let why = Some(crate::modules::programs::META_LOCKED.to_string());
+    assert_eq!(locked[..2], [why.clone(), why]);
     r.advance(&mut g, 1);
     assert_eq!(variables::value(&g, "MODE"), f("1"), "a locked SET is passed over");
     assert!(!r.view(&g).variables_open);
-    // The Fringe Institute's reward is a career flag, kept for good.
-    let fringe = crate::content::content().project("fringe_institute").unwrap();
-    assert!(fringe.rewards.iter().any(|x| matches!(
-        x,
-        crate::content::ProjectReward::CareerFlag { flag, .. } if flag == VARIABLES_FLAG
-    )));
+    // The Fringe Institute only gives Fringe Earth Tech (452).
+    crate::modules::projects::mark_completed(&mut g, "fringe_institute");
+    assert!(!r.view(&g).variables_open);
     // Cheats on own every programming unlock: variables too.
     super::support::cheat(&r, &mut g, crate::Cheat::ProgrammingUnlocks);
-    assert!(variables::open(&g) && crate::cheat::programming_owned(&g));
+    assert!(r.view(&g).variables_open && crate::cheat::programming_owned(&g));
 }
 
 #[test]

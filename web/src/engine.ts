@@ -232,10 +232,9 @@ export type Cmp = 'lt' | 'gt' | 'le' | 'ge' | 'eq';
 
 /** What a condition reads (hh-core `state::Reading`): one reading per thing. `amount`
  * for the uncapped resources (credits, science), `percent` for a capped resource's fill
- * or boredom's, or its `amount` (the editor's unit toggle). `per_day`, `owned` and
- * `run_day` open with `if` (295), as `ideology_rank` and `tech_level` do once their panel is
- * open (431); every other reading past `idle_pads` with research (`program_readings`,
- * Process Telemetry; 290), but Bootstrap's. */
+ * or boredom's, or its `amount` (the editor's unit toggle). All open with Conditional Logic
+ * (`ideology_rank` and `tech_level` once their panel is open too, 431) but `run_number` and
+ * `timeline`, which are Metaprogramming's (452). */
 export type Reading =
   | { kind: 'amount' | 'percent' | 'per_day'; resource: string }
   | { kind: 'owned'; building: string }
@@ -272,7 +271,7 @@ export interface Clause {
   reading: Reading;
   cmp: Cmp;
   value: Fx;
-  /** `% N` on the reading (293, Bootstrap): run day, run number and timeline only. */
+  /** `% N` on the reading (293): run day, run number and timeline only. */
   modulo?: number | null;
   /** (328) A variable standing for `modulo`. */
   modulo_var?: string | null;
@@ -1593,7 +1592,7 @@ export interface View {
   programs: ProgramView[];
   /** `build`, `buy land` and verb lines may be queued (a career first). */
   program_logic: boolean;
-  /** `if` may be queued (program logic and the Conditional Logic project). */
+  /** `if` may be queued (Conditional Logic is researched). */
   if_open: boolean;
   /** Most lines in one program (`max_entries`). */
   max_program_lines: number;
@@ -1606,7 +1605,7 @@ export interface View {
   library: Loadout[];
   /** (360) The Talents library as saved (kept in browser storage too, as the library). */
   talents: { name: string; setup: unknown }[];
-  /** The startup program's library slot (293), and whether Bootstrap lets one be marked. */
+  /** The startup program's library slot (293), and whether Metaprogramming lets one be marked. */
   startup: number | null;
   startup_open: boolean;
   /** The longest name a saved program or talent setup takes (360: no cap on either library). */

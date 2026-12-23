@@ -134,8 +134,8 @@ header; 328: `NAME = 3000` header lines give program variables, set before the t
 `var_<name>=N` knob overrides one for a loadout search), replaced when the rules or the best
 loadout change (then re-pin `HANDSOFF_PIN`).
 Each reset it loads the tabs through the library and seats processors by its `seat` line.
-Until `if` opens it funds Conditional Logic (the project that opens it) from the credits and
-science on hand over 10 days (unfunded, the player would never reach its loadout); it loads the loadout at the next run's day 0.
+Until `if` opens it buys Programming and Conditional Logic (the research that opens it) once it
+has the science (without them the player would never reach its loadout); it loads the loadout at the next run's day 0.
 317's loadout (one tab, for 310's Act 2 economy) ships He-3 from early in a run and sells
 compute only in a `while credits < 200` bootstrap loop: a program lights one costed line a
 day whatever its processors (430: more processors repeat that line), so every line costs a

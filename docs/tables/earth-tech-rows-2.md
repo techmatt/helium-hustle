@@ -28,11 +28,11 @@ The grid and the tracks' levers: [earth-tech.md](earth-tech.md). A cost is a pro
 | Row | Name | Kind | Effect | Add-on |
 |---|---|---|---|---|
 | 1 | First Results | Pick one: project or passive | Pick one of the parts below |  |
-| 1a | Fringe Institute | project | Dr. Quinn's group asks for a lab of its own. Project Fringe Institute (6,000 Credits, 300 Titanium, 800 Science): The Fringe track gains 10 Earth Tech a day. Opens program variables permanently: named numbers every program shares. |  |
+| 1a | Fringe Institute | project | Dr. Quinn's group asks for a lab of its own. Project Fringe Institute (6,000 Credits, 300 Titanium, 800 Science): The Fringe track gains 10 Earth Tech a day. |  |
 | 1b | Fringe Dividends | passive | Income: +10% Every credit earned. |  |
 | 2 | Scout Study | passive | Swarm scouts alive: +0.2 Science a day each. |  |
 | 3 | — | empty |  |  |
-| 4 | Bootstrap | project, passive | Your programs learn to run whole timelines. Project Bootstrap (25,000 Credits, 2,500 Science, 1,000 Circuit Boards, kept forever): Opens the startup program, focus, pick and send science lines, the run number and timeline readings, and the remainder operator % (if run day % 7 = 0). Theorize upgrade: +0.05 Insight (once Bootstrap is built). Once Bootstrap is built the row reads "Theorize gives Insight". |  |
+| 4 | Theorize gives Insight | passive | Theorize upgrade: +0.05 Insight. |  |
 | 5 | — | empty |  |  |
 | 6 | Dream relief +50% | research | Dream relieves 50% more boredom and costs twice the Helium-3. Research Dream relief +50% (1,500 Science): Dream upgrade: +100% Helium-3 cost, +50% Boredom relief. |  |
 | 7 | Creative Frenzy | passive | Research Lab upgrade: +25% Science (while boredom is above 75% of its cap). |  |

@@ -95,12 +95,6 @@ pub fn cells_pick(upgrade: &str) -> Option<&'static str> {
     (upgrade == "electrochemistry").then_some("fuel_cell_array_tech")
 }
 
-/// The `ifs` knob's project (433): Conditional Logic, which opens `if` and `while` lines for
-/// the career.
-pub fn logic_project() -> Option<&'static str> {
-    Some("conditional_logic")
-}
-
 /// The stocks the table keeps: (resource, at least).
 pub fn stocks() -> impl Iterator<Item = (&'static str, i64)> {
     CASES.iter().filter_map(|c| match c {

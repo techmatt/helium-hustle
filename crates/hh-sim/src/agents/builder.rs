@@ -73,17 +73,28 @@ const MAKERS: &[(&str, &str)] = &[
     ("propellant", "electrolysis"),
 ];
 
-/// Research no sim player buys: Programming opens only the UI's Programs view
-/// (the editors), which no sim player uses (docs/rulings/programs.md); Grid Recalibration
+/// Research no sim player buys for its own play: Programming, Conditional Logic and
+/// Metaprogramming open the UI's Programs view and lines these players don't write
+/// (docs/rulings/programs.md; [`learn_if`] is the exception); Grid Recalibration
 /// (289, a trade-off: power plants +15% energy, each new one 2,000 credits more) is skipped,
 /// not priced in: the sim players buy power plants by price and would pay the surcharge on
 /// every one.
-pub const NEVER_BUY: &[&str] = &["programming", "grid_recalibration"];
+pub const NEVER_BUY: &[&str] = &["programming", "conditional_logic", "metaprogramming", "grid_recalibration"];
 
-/// The research Conditional Logic waits for (348: Programming, so `if` is never bought before
-/// the Programs view): the hands-off player buys it to fund `if` (326), the one exception to
-/// [`NEVER_BUY`].
-pub const IF_RESEARCH: &str = "programming";
+/// The research that opens `if`, in the order it is bought (452): the hands-off player's and
+/// the generalist's `ifs` knob's, the one exception to [`NEVER_BUY`].
+const IF_RESEARCH: &[&str] = &["programming", "conditional_logic"];
+
+/// Buys [`IF_RESEARCH`], each once it shows and the science is there.
+pub fn learn_if(p: &mut super::Player) {
+    for id in IF_RESEARCH {
+        if p.view().research.iter().any(|r| r.id == *id && r.visible && !r.done && r.affordable)
+            && p.apply(&hh_core::Action::Research { research: id.to_string() }).is_ok()
+        {
+            p.refresh();
+        }
+    }
+}
 
 /// Research a sim player may buy (not in [`NEVER_BUY`]).
 pub fn buys_research(id: &str) -> bool {

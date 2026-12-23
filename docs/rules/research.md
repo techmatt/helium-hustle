@@ -51,7 +51,7 @@ Research card shows the price before these discounts struck through, its cut on 
 **Buying** checks, in order: the `research` panel is enabled this run (quest 1.1 First Light's completion opens
 it, [events.md](events.md); the nav's Research tile shows with it); not already bought this
 run; visible; its `requires` item
-bought this run (if it names one); science at least the price. Then science falls by the
+bought this run, or, one kept for good (`career_flag`), in any run (452), if it names one; science at least the price. Then science falls by the
 price, the item is added to the run's research and the career's `researched`, the run's
 research count rises by one (folded into the career's lifetime total at retirement), and
 the career log records it. A new run starts with no research, but for items a live
@@ -114,11 +114,12 @@ owning every item the career bought this timeline (`career.researched`).
   visible once `swarm_revealed` is set, so from Act 2) sets `fast_speeds`, a career flag a
   timeline's end keeps: the view's `fast_speeds` opens the 50x and 200x game speeds in the UI
   (display only; no rule reads it; the web Cheats menu's toggle, on by default, offers them too).
-  Process Telemetry (visible once quest 2.2 Artificial Cognition is completed,
-  289; category *Program Analysis*; "Programs can read additional gauges.", none listed, as
-  gauges get added over time) sets `program_readings`: programs' researched readings (not Ideology rank or Tech level, which open with their panels: 431) and `research cheapest` open for
-  good ([programs-readings.md](programs-readings.md); 278, Matt: program unlocks last a
-  lifetime). Electrochemistry is
+  Two more open the program language ([programs.md](programs.md), *Unlock*; 452, Matt: three
+  researches, each bought once), category *Programs*: **Conditional Logic** (visible once
+  `programming` is set, `requires` Programming) sets `logic_if`; **Metaprogramming** (visible
+  once `swarm_revealed` and `logic_if` are set, `requires` Conditional Logic) sets `metaprogramming`. A save
+  from before them gets the flag of what it had opened (`research::grant_past_projects`): the
+  Conditional Logic project the first; Bootstrap, or the Fringe Institute's variables, both. Electrochemistry is
   an Industry Earth Tech row since 248 ([earth_tech.md](earth_tech.md)). The UI marks every
   career-flag item with the gold ∞ Kept chip.
 

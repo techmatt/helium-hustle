@@ -151,12 +151,11 @@ Triggers, conditions and unlocks are content (`content/events.json`).
   1.a hangs beside 1.5 Supply Line on `speculators_seen`; 2.a and 2.b hang beside 2.1 on
   `act2` (Act 2's side quests, 288); 2.c opens with 2.2's completion, 2.d beside 2.4 Earth's
   Armada on `act2` (299).
-- **`ongoing`:** five silent ones that set flags and open panels and projects
+- **`ongoing`:** four silent ones that set flags and open panels and projects
   (`research_lab_built`; `act2_opened`, setting `act2` once a calendar runs, so never on Act
   1's last day, as the calendar starts after the events' check; `first_retirement`, which
   Act 1's end fires at once, as it fires every one-off event then holding, 297;
-  `a_voice_projects`: Projects with Lunar Cartography; `programming_projects`: Conditional
-  Logic once Programming is owned, 348); the Speculators and ATLAS
+  `a_voice_projects`: Projects with Lunar Cartography); the Speculators and ATLAS
   arrivals (the first sets `speculators_seen`; ATLAS's, silent, opens the Adversaries panel once
   he is met); Burnout (`boredom_bites`: boredom phase 2, `once`, setting the `burnout` flag
   that starts boredom, [boredom.md](boredom.md)); Political Currents; propellant discovery (`once`,

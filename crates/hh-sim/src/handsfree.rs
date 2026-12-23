@@ -6,20 +6,21 @@
 //! the set is put in the library (each program's Cortex setup in the Talents library, named
 //! after it) and
 //! the start's unlocks are granted where the career lacks them ([`grant`]). The new start
-//! (296, the default) owns Bootstrap: the hand loads the startup program for that first run
+//! (296, the default) owns Metaprogramming: the hand loads the startup program for that first run
 //! (its processors as the game starts a run, 436: one on Program A, the rest free for the
 //! set's own `assign processors` lines), marks it startup, and never acts again. The old start (`--old-start`, 294's) owns only
 //! Programming and Conditional Logic, and from then on:
-//! - **before Bootstrap** the player's hand does only what Bootstrap's lines would do: it
+//! - **before Metaprogramming** the player's hand buys that research once it can, and until
+//!   then does only what its lines would do: it
 //!   loads the startup program into Program A at each run's start, and at each look it plays
-//!   the lines Bootstrap still locks, as if they were open: `focus`, `pick`, `send science`,
-//!   and every line of a locked `if` block reading the timeline, the run
-//!   number or a `%` (the run day alone opens with `if` since 295) (its `load`, `assign processors`, `research` and `retire`
-//!   lines; a command or a `build` in such a block is the program's own work and stays
+//!   the lines Metaprogramming still locks, as if they were open: `focus`, `pick`, `send
+//!   science`, `load` (not inline code), `load talents`, `assign processors` and `retire`, and in an `if` block it locks (one
+//!   reading the timeline or run number, a `%` or a variable) the `research` lines too (a
+//!   command or a `build` in such a block is the program's own work and stays
 //!   undone). As in the game, a tab without a processor runs nothing, an `if` locked for
-//!   another reason (another Telemetry reading) skips both its bodies, and a line locked on
+//!   another reason (a panel not open) skips both its bodies, and a line locked on
 //!   its own for another reason stays undone;
-//! - **once Bootstrap is built** it marks the startup program and takes no action at all.
+//! - **once Metaprogramming is bought** it marks the startup program and takes no action at all.
 //!
 //! Player strategy, not rules: the programs are data (`configs/sim/handsfree/`).
 
@@ -31,7 +32,7 @@ use std::sync::Arc;
 use hh_core::modules::achievements;
 use hh_core::modules::programs as prog;
 use hh_core::record::Session;
-use hh_core::state::{Amount, Clause, Condition, CortexSetup, Entry, Join, Loadout, Op, Reading, TalentSetup, Verb};
+use hh_core::state::{Amount, CortexSetup, Entry, Loadout, Op, TalentSetup, Verb};
 use hh_core::{Action, Fx, Rules};
 
 use crate::agents::{self, Agent, Player};
@@ -52,7 +53,7 @@ pub const DIR: &str = "configs/sim/handsfree";
 
 pub const USAGE: &str = "\
   hh-sim handsfree [--programs DIR] [--seed S | --seeds A,B,...] [--timelines N] [--threads T] [--quiet] [--trace | --trace-table]
-                   [--old-start | --reference [--granted]] [--config PATH] [--without program_readings,bootstrap,introspect]
+                   [--old-start | --reference [--granted]] [--config PATH] [--without metaprogramming,introspect]
                    [--stop-losing MEAN] [--vars NAME=V,...] [--knobs k=v,...] [--json] [--save DIR]
                                                    the hands-free benchmark (294, 296; docs/handsfree.md): the programs in
                                                    DIR (default configs/sim/handsfree) play from Act 2's first run, owning
@@ -63,7 +64,7 @@ pub const USAGE: &str = "\
                                                    --quiet: the growth table and score lines only; --trace: a line per run, its first days' seats;
                                                    --trace-table (345): a short row per run, under a header;
                                                    --old-start: 294's start (Programming and Conditional Logic only, the
-                                                   rest earned, Bootstrap's lines by hand); --reference: the generalist
+                                                   rest earned, Metaprogramming's lines by hand until bought); --reference: the generalist
                                                    plays on with no hand-over (the yardstick); --granted: with the new
                                                    start's unlocks; --config: another config (default the baseline);
                                                    --without: the new start less those flags (an ablation read);
@@ -94,8 +95,10 @@ pub struct HandsFree {
     handed: Arc<AtomicBool>,
     /// The run last loaded by hand, as (timeline, run number).
     loaded: Option<(u32, u32)>,
-    /// The startup program is marked (Bootstrap built): hands off for good.
+    /// The startup program is marked (Metaprogramming owned): hands off for good.
     marked: bool,
+    /// The old start: the hand buys Metaprogramming (`--without metaprogramming` never does).
+    buys: bool,
     /// `--reference`: the generalist plays on.
     reference: bool,
 }
@@ -127,10 +130,14 @@ impl Agent for HandsFree {
         if self.marked {
             return;
         }
+        if self.buys && !prog::meta_open(p.state()) {
+            // The old start: bought as soon as it shows and the science is there.
+            let _ = p.apply(&Action::Research { research: "metaprogramming".to_string() });
+        }
         let g = p.state();
-        let open = prog::bootstrap_open(g);
+        let open = prog::meta_open(g);
         if open && self.loaded.is_some() {
-            // Bootstrap built (the old start, mid-career): the startup program takes over
+            // Metaprogramming bought (the old start, mid-career): the startup program takes over
             // the run starts.
             let at =
                 prog::loadout_named(g, Some(self.startup.as_str())).expect("the startup program is in the library");
@@ -163,14 +170,14 @@ impl Agent for HandsFree {
                 let _ = p.apply(&Action::SetProcessors { program: 0, processors: start });
             }
             if open {
-                // The new start: Bootstrap owned from the hand-over, so after this first run's
+                // The new start: Metaprogramming owned from the hand-over, so after this first run's
                 // load the startup mark does the rest and the hand never acts again.
                 p.apply(&Action::SetStartup { loadout: Some(at) }).expect("the startup mark takes");
                 self.marked = true;
                 return;
             }
         }
-        // Bootstrap's lines by hand; a load may bring more, so a few passes.
+        // Metaprogramming's lines by hand; a load may bring more, so a few passes.
         for _ in 0..4 {
             let s = p.session();
             let todo = hand_actions(&s.rules, &s.state);
@@ -209,7 +216,7 @@ impl Agent for HandsFree {
         if self.marked {
             "hands free: the programs alone".into()
         } else if self.handed.load(Ordering::Relaxed) {
-            "hands free: Bootstrap's lines by hand".into()
+            "hands free: Metaprogramming's lines by hand".into()
         } else {
             self.generalist.note()
         }
@@ -238,9 +245,9 @@ struct Watcher {
     set: Set,
     handed: Arc<AtomicBool>,
     granted: Option<Vec<&'static str>>,
-    /// The hand-over's tick and timeline, and Bootstrap first open: (timeline, run).
+    /// The hand-over's tick and timeline, and Metaprogramming first open: (timeline, run).
     start: Option<(u64, u32)>,
-    bootstrap: Option<(u32, u32)>,
+    meta: Option<(u32, u32)>,
     now: Specialty,
     done: Vec<Specialty>,
     /// `--trace`: each run's line as it ended, and the latest look at the running one.
@@ -512,8 +519,8 @@ impl Watch for Watcher {
             if hh_core::modules::cortex::unlocked(g) {
                 self.now.points = self.now.points.max(hh_core::modules::cortex::points(&s.rules, g).earned);
             }
-            if self.bootstrap.is_none() && prog::bootstrap_open(g) {
-                self.bootstrap = Some((g.saga.timeline.as_ref().map_or(0, |t| t.number), g.career.run_number));
+            if self.meta.is_none() && prog::meta_open(g) {
+                self.meta = Some((g.saga.timeline.as_ref().map_or(0, |t| t.number), g.career.run_number));
             }
         }
         if let Some(tr) = self.trace.as_mut().filter(|_| on) {
@@ -615,7 +622,7 @@ pub struct Played {
     pub specialty: Vec<Specialty>,
     pub granted: Vec<&'static str>,
     pub start: Option<(u64, u32)>,
-    pub bootstrap: Option<(u32, u32)>,
+    pub meta: Option<(u32, u32)>,
     /// `--trace`: each run's line.
     pub runs: Vec<String>,
     /// `--trace-table` (345): `runs` are table rows.
@@ -662,7 +669,8 @@ impl Played {
 pub enum Start {
     /// 296's: every programming unlock and Artificial Cognition's permanent one.
     New,
-    /// `--old-start`: 294's, Programming and Conditional Logic only (Bootstrap's lines by hand).
+    /// `--old-start`: 294's, Programming and Conditional Logic only (Metaprogramming's lines by hand until
+    /// it is bought).
     Old,
     /// `--reference --granted`: the generalist plays on, given the new start's unlocks.
     Granted,
@@ -709,7 +717,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
             specialty: Vec::new(),
             granted: Vec::new(),
             start: None,
-            bootstrap: None,
+            meta: None,
             runs: Vec::new(),
             table,
             ticks: 0,
@@ -728,6 +736,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         handed: handed.clone(),
         loaded: None,
         marked: false,
+        buys: start == Start::Old,
         reference,
     };
     let mut w = Watcher {
@@ -736,7 +745,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         handed,
         granted: None,
         start: None,
-        bootstrap: None,
+        meta: None,
         now: Specialty::default(),
         done: Vec::new(),
         trace: trace.then(Default::default),
@@ -774,7 +783,7 @@ pub fn career(config: &hh_core::Config, seed: u64, set: &Set, o: &Opts) -> Resul
         specialty: w.done,
         granted: w.granted.unwrap_or_default(),
         start: w.start,
-        bootstrap: w.bootstrap,
+        meta: w.meta,
         runs: w.trace.map(|t| t.0).unwrap_or_default(),
         table,
         ticks: s.state.tick,
@@ -941,11 +950,7 @@ pub fn parse(args: &[String]) -> Result<Option<Read>, Fail> {
     } else {
         Start::New
     };
-    const PARTS: [&str; 3] = [
-        hh_core::modules::research::PROGRAM_READINGS_FLAG,
-        prog::BOOTSTRAP_FLAG,
-        hh_core::modules::cortex::UNLOCK_FLAG,
-    ];
+    const PARTS: [&str; 2] = [prog::META_FLAG, hh_core::modules::cortex::UNLOCK_FLAG];
     if let Some(w) = without.iter().find(|w| !PARTS.contains(&w.as_str())) {
         return usage(format!("handsfree: --without {w}: one of {}", PARTS.join(", ")));
     }
@@ -1071,11 +1076,10 @@ mod tests {
         let mut s = Session::new(&config, 1, None).unwrap();
         let mut old = s.state.clone();
         assert_eq!(grant(&mut old, true), ["programming", prog::LOGIC_FLAG, prog::IF_FLAG]);
-        assert!(!prog::bootstrap_open(&old) && !hh_core::modules::cortex::unlocked(&old));
-        assert_eq!(grant(&mut s.state, false).len(), 7);
-        assert!(prog::bootstrap_open(&s.state) && hh_core::modules::cortex::unlocked(&s.state));
+        assert!(!prog::meta_open(&old) && !hh_core::modules::cortex::unlocked(&old));
+        assert_eq!(grant(&mut s.state, false).len(), 5);
+        assert!(prog::meta_open(&s.state) && hh_core::modules::cortex::unlocked(&s.state));
         assert_eq!(hh_core::modules::cortex::bonus_points(&s.rules, &s.state), 1);
-        assert!(hh_core::modules::career::flag_set(&s.state, hh_core::modules::research::PROGRAM_READINGS_FLAG));
         assert!(grant(&mut s.state, false).is_empty(), "nothing is granted twice");
     }
 }

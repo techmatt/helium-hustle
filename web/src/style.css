@@ -3379,7 +3379,7 @@ button.go:hover:not(:disabled) {
   color: var(--accent);
   font-size: 0.85em;
 }
-/* 435: the mark waiting for Bootstrap in this game. */
+/* 435: the mark waiting for Metaprogramming in this game. */
 .library-list .startup-tag[data-waiting] {
   color: var(--muted);
 }

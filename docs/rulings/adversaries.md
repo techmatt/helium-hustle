@@ -65,7 +65,7 @@ Split from [game.md](game.md) in 306. The Adversaries view and tracker are
   kept), opened when the first adversary is met (beside the Market Analysis group's reveal),
   priced like that group's cheaper items. It shows each met adversary's next action and target
   beside the countdown; for speculators, the good leading the burst draw so far (it may change
-  before the burst). Programs can read it once Process Telemetry is bought (new readings).
+  before the burst). Programs can read it once Conditional Logic is owned (452).
   *Default (306):* it opens on either `speculators_arrive` or `atlas_arrives` this run.
 - **ATLAS (Matt, Dec 9; 306).** A rival mining AI driven purely to maximize returns. He has
   judged you a rival big enough to get in the way of his plans, so he acts first.

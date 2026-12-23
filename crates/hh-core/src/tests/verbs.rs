@@ -10,6 +10,7 @@ use crate::{Action, Fx, Rules};
 /// A new game with every line open and research too (1.1 First Light's panel).
 fn game(r: &Rules) -> GameState {
     let mut g = logic_open(r);
+    super::open_meta(&mut g);
     g.run.enabled_panels.insert(crate::modules::research::RESEARCH_PANEL.into());
     // Launch Pads opens with 1.4 Full Load.
     g.career.completed_quests.insert("qfull_load".into());
@@ -603,7 +604,7 @@ fn pad_lines_are_one_form_and_repeat() {
     assert_eq!(g.run.programs[0].entry, 1, "then the next line");
     // A count from a variable at 0: done in full, not the light's "no pad ready".
     let mut zero = g.clone();
-    zero.career.flags.insert(programs::variables::VARIABLES_FLAG.into());
+    super::open_meta(&mut zero);
     r.apply(&mut zero, &Action::SetVariable { name: "NONE".into(), value: Fx::ZERO }).unwrap();
     let mut none = Entry::new(line("launch_pads", None, 1));
     none.var = Some("NONE".into());

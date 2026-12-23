@@ -10,7 +10,7 @@ The panel's hovers and the right column: [programs-panels.md](programs-panels.md
   column): a click adds a line in Text, a block in Blocks, below the caret's or selected
   row. **One entry per instruction shape**, grouped as Commands; Build; Pads; Buildings
   on/off; Timeline; Research and projects; Metaprogramming (Matt, Dec 14, 359: `load`,
-  `assign processors`, `set speed`, `retire`; 360: `load talents`); Control flow, in **two columns** (359).
+  `assign processors`, `set speed`, `retire`; 360: `load talents`; 452: listed once that research is owned); Control flow, in **two columns** (359).
   **Optional parts in brackets** on the one entry (359; labels are terse shorthand, the line
   inserted the full form, Matt, Dec 14: `set pads <good> [up to N]` inserts `up to 2`): `build <building> [up to N]`,
   `fund <project> [N | max]`, `pay atlas [N%]` (Matt, Dec 14; 360: `if` and `while` without
@@ -36,9 +36,9 @@ The panel's hovers and the right column: [programs-panels.md](programs-panels.md
   every one unlocked this career, an owned one first);
   the **Timeline** group holds `set mass driver <good>` once a Mass Driver is unlocked (376:
   at any point this career) and,
-  once Bootstrap is built and a timeline runs, `focus`, `pick` and `send science`; the
+  with Metaprogramming and a timeline running, `focus`, `pick` and `send science`; the
   hovers of their filled-in lines are the Mass Driver's card and small text cards (the
-  track, the row and whether reached or picked, the funnel). *(360)* `load talents` is a Metaprogramming line, no Bootstrap needed.
+  track, the row and whether reached or picked, the funnel). *(360)* `load talents` is a Metaprogramming line.
   **Load with an empty library (Matt, Dec 17; 391):** `load <program> into <tab>` and
   `load talents` are listed (here and in Blocks' pickers) whenever their feature is open
   (unlock gates unchanged), even with nothing saved; then the name dropdown holds one entry,
@@ -61,8 +61,8 @@ The panel's hovers and the right column: [programs-panels.md](programs-panels.md
   would have unlocked by then. *Defaults (376):* noted at each day's end and (386) each retirement (`Career.unlocked`:
   buildings buyable, commands unlocked, research shown, projects open, Earth Tech tracks
   open, resources shown), kept through falls; the reading lists count a resource shown
-  earlier; a line's own kind still has to be open (program logic, `if`, Bootstrap, Process
-  Telemetry's readings), only its named thing may be from earlier; "skipped" is the
+  earlier; a line's own kind still has to be open (program logic, Conditional Logic,
+  Metaprogramming), only its named thing may be from earlier; "skipped" is the
   existing *Locked lines* pass-over (a building, command, research item or project not
   unlocked, shown or open this run);
   the Act N starts are the debug checkpoints, whose careers are played, so their set is the

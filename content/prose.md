@@ -1375,14 +1375,6 @@ Geopolitical Intelligence
 
 This research opens the Ideologies panel.
 
-### `research:process_telemetry.name` dea97fcf
-
-Process Telemetry
-
-### `research:process_telemetry.description` 425fb9cd
-
-Programs can read additional gauges.
-
 ### `research:programming.name` e6aba2bd
 
 Programming
@@ -1390,6 +1382,22 @@ Programming
 ### `research:programming.description` 948af3ad
 
 You write programs in a full editor that lists every instruction.
+
+### `research:conditional_logic.name` 3c1b90c4
+
+Conditional Logic
+
+### `research:conditional_logic.description` 55ddaed2
+
+Your programs can check conditions and repeat lines.
+
+### `research:metaprogramming.name` b12bbda7
+
+Metaprogramming
+
+### `research:metaprogramming.description` 79eada4a
+
+Your programs can load other programs, move processors and retire, and plan across whole timelines.
 
 ### `research:ice_extractor_tuning.name` dc427020
 
@@ -1489,18 +1497,6 @@ Speculator Dossier
 
 Keep files on Earth's speculators.
 
-### `projects:conditional_logic.name` 3c1b90c4
-
-Conditional Logic
-
-### `projects:conditional_logic.description` a951b5e1
-
-Teach your programs to make decisions.
-
-### `projects:conditional_logic.rewards.0.text` 8ff4988c
-
-Opens if and while lines in programs
-
 ### `projects:deep_space_telescope.name` 101dd569
 
 Deep Space Telescope
@@ -1548,10 +1544,6 @@ Fringe Institute
 ### `projects:fringe_institute.description` 57e766be
 
 Dr. Quinn's group gets a real lab and works on Fringe science full time.
-
-### `projects:fringe_institute.rewards.1.text` 224c4b03
-
-Opens program variables permanently: named numbers every program shares
 
 ### `projects:ship_picket.name` b9a4751d
 
@@ -1684,18 +1676,6 @@ Philanthropy Foundation
 ### `projects:philanthropy_foundation.description` c9f2f576
 
 You endow a foundation that supports causes across Earth. The goodwill makes every faction easier to win over.
-
-### `projects:bootstrap.name` faab0dc4
-
-Bootstrap
-
-### `projects:bootstrap.description` caeee397
-
-Your programs load themselves when you wake, so you no longer have to rebuild every base by hand.
-
-### `projects:bootstrap.rewards.0.text` 6efaa0aa
-
-Opens the startup program, focus, pick and send science lines, the run number and timeline readings, and the remainder operator % (if run day % 7 = 0)
 
 ### `projects:starting_science.name` c6d80960
 
@@ -2404,19 +2384,11 @@ Scout Study
 ### `earth_tech:scout_study.description` e3b0c442
 
 
-### `earth_tech:bootstrap_tech.name` faab0dc4
-
-Bootstrap
-
-### `earth_tech:bootstrap_tech.description` a4ae44ec
-
-Your programs learn to run whole timelines.
-
-### `earth_tech:bootstrap_tech.once_built.name` d4cb4f61
+### `earth_tech:theorize_insight.name` d4cb4f61
 
 Theorize gives Insight
 
-### `earth_tech:bootstrap_tech.once_built.description` e3b0c442
+### `earth_tech:theorize_insight.description` e3b0c442
 
 
 ### `earth_tech:dream_research.name` 91f99c6e

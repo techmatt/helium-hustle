@@ -95,7 +95,6 @@ pub(crate) const MARKET_NAME: &str = "market";
 /// funds only the goal's (`Author::projects`).
 pub(crate) const PROJECTS: &[&str] = &[
     "blueprint_archive",
-    "conditional_logic",
     "deep_space_telescope",
     "artificial_cognition",
     "lunar_cartography",

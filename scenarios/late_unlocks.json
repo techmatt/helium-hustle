@@ -6,7 +6,8 @@
     "resources": { "credits": "10", "energy": "0", "he3": "40", "regolith": "30", "titanium": "10", "circuits": "3", "propellant": "40", "science": "20" },
     "buildings": { "solar_panel": 6, "data_center": 2, "excavator": 3, "refinery": 1, "smelter": 1, "fabricator": 1, "launch_pad": 2, "research_lab": 2 },
     "panels": ["projects", "ideologies", "retirement", "research", "adversaries"],
-    "projects": ["blueprint_archive", "conditional_logic"],
+    "flags": ["logic_if"],
+    "projects": ["blueprint_archive"],
     "events": ["qpower_boot_sequence", "qfirst_shipment", "qfull_load", "qtrade", "research_lab_built", "first_retirement", "speculators_arrive"],
     "programs": [[{ "op": "command", "command": "load_pads", "count": 1 }, { "op": "command", "command": "buy_titanium", "count": 1 }]]
   }

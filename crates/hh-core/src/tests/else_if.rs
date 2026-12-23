@@ -205,7 +205,7 @@ fn a_locked_if_takes_its_chain_and_a_locked_else_if_the_rest_of_it() {
     assert_eq!(lines[..6], [None, Some(O::Jumped), None, Some(O::Jumped), None, Some(O::Jumped)]);
     assert_eq!(lines[6], Some(O::Ran));
     // Its `if` open and false, an `else if` locked on its own (the run number, before
-    // Bootstrap): it takes its body and the `else`'s, as a locked `if` under an `else` would.
+    // Metaprogramming): it takes its body and the `else`'s, as a locked `if` under an `else` would.
     let mut g = logic_open(&r);
     set(&mut g, "credits", "10");
     let cond = Condition { first: Clause::new(Reading::RunNumber, Cmp::Gt, f("0")), rest: None };
@@ -213,7 +213,7 @@ fn a_locked_if_takes_its_chain_and_a_locked_else_if_the_rest_of_it() {
     entries[2] = else_if(cond);
     put(&r, &mut g, entries).unwrap();
     let v = r.view(&g);
-    assert!(v.programs[0].locked[0].is_none() && v.programs[0].locked[2].is_some(), "Bootstrap locks it alone");
+    assert!(v.programs[0].locked[0].is_none() && v.programs[0].locked[2].is_some(), "Metaprogramming locks it alone");
     r.advance(&mut g, 1);
     assert_eq!(entry(&g), 2);
     r.advance(&mut g, 1);

@@ -62,11 +62,19 @@ fn research_gates_hold(g: &GameState, v: &Visibility) -> bool {
     }
 }
 
-/// What the views show (281): [`visible`], and its `requires` bought this run, so a row an
-/// earlier run's purchase shows (`career.researched`) waits for its prerequisite, for every
+/// Its prerequisite is met: bought this run, or (452) for good, a career-flag item whose flag
+/// holds (Programming, bought runs ago, still opens Conditional Logic).
+fn requires_met(g: &GameState, item: &Research) -> bool {
+    item.requires
+        .as_ref()
+        .is_none_or(|q| g.run.research.contains(q) || content().research_item(q).is_some_and(|it| flag_held(g, it)))
+}
+
+/// What the views show (281): [`visible`], and its `requires` met ([`requires_met`]), so a row
+/// an earlier run's purchase shows (`career.researched`) waits for its prerequisite, for every
 /// player. Display only: a buy is refused by [`blocker`] either way.
 pub fn shown(g: &GameState, item: &Research) -> bool {
-    visible(g, item) && item.requires.as_ref().is_none_or(|q| g.run.research.contains(q))
+    visible(g, item) && requires_met(g, item)
 }
 
 /// The building whose first copy would show `item` (197, for sim players that plan
@@ -120,19 +128,12 @@ pub fn grant_past_flags(g: &mut GameState) {
 /// Sets the flag of each career-flag item whose `visible_when` holds now: a
 /// state brought up to date, or a scenario that starts past its quest. Only
 /// an item shown by the story's progress (quests, flags): one shown by this
-/// run's holdings or panels is bought, not given; so is one shown by another
-/// research's flag (281: Process Telemetry, once Programming is bought).
+/// run's holdings or panels is bought, not given; so is one that builds on another research
+/// (452: Conditional Logic on Programming, Metaprogramming on it).
 pub fn grant_flags_due(g: &mut GameState) {
-    fn by_research(flag: &str) -> bool {
-        content()
-            .research
-            .iter()
-            .any(|r| matches!(&r.effect, Some(ResearchEffect::CareerFlag { flag: f, .. }) if f == flag))
-    }
     fn by_story(v: &Visibility) -> bool {
         match v {
-            Visibility::QuestCompleted { .. } | Visibility::QuestActive { .. } => true,
-            Visibility::Flag { flag } => !by_research(flag),
+            Visibility::QuestCompleted { .. } | Visibility::QuestActive { .. } | Visibility::Flag { .. } => true,
             Visibility::AllOf { all } => all.iter().all(by_story),
             Visibility::AnyOf { any } => any.iter().all(by_story),
             _ => false,
@@ -140,7 +141,7 @@ pub fn grant_flags_due(g: &mut GameState) {
     }
     for item in &content().research {
         if let Some(ResearchEffect::CareerFlag { flag, .. }) = &item.effect {
-            if by_story(&item.visible_when) && shows(g, &item.visible_when) {
+            if item.requires.is_none() && by_story(&item.visible_when) && shows(g, &item.visible_when) {
                 g.career.flags.insert(flag.clone());
             }
         }
@@ -285,13 +286,51 @@ pub fn reveals_forecast(g: &GameState) -> bool {
     live_effects(g).any(|e| matches!(e, ResearchEffect::RevealForecast))
 }
 
-/// The career flag that opens programs' researched readings (Process Telemetry's
-/// `career_flag`; parked P1 in 278: a program-language unlock lasts for good, Matt, Dec 6).
-pub const PROGRAM_READINGS_FLAG: &str = "program_readings";
+/// (452) The research whose lines and readings took over an unlock's that is gone, by the
+/// unlock's id or name as a program line has it (`fund Bootstrap`, `research process
+/// telemetry`): the line buys that research instead (`Op::unlegacy`, the text form), so a saved
+/// program naming one still loads.
+pub fn replaced_unlock(name: &str) -> Option<&'static str> {
+    match name.trim().to_lowercase().replace('_', " ").as_str() {
+        "conditional logic" | "process telemetry" => Some("conditional_logic"),
+        "bootstrap" => Some("metaprogramming"),
+        _ => None,
+    }
+}
 
-/// Programs' researched readings are open: their research was ever bought (its career flag).
-pub fn opens_program_readings(g: &GameState) -> bool {
-    g.career.flags.contains(PROGRAM_READINGS_FLAG)
+/// (452) A save from before Conditional Logic and Metaprogramming were research, called on load
+/// only: the `forever` projects that opened them become their flags, either part of
+/// Metaprogramming (Bootstrap built, or the Fringe Institute's variables) all of it; what the
+/// two projects held goes.
+pub fn grant_past_projects(g: &mut GameState) {
+    use super::programs::{IF_FLAG, META_FLAG};
+    let mut built = |id: &str| {
+        let book = &mut g.career.forever_projects;
+        book.progress.remove(id);
+        g.run.project_rates.remove(id);
+        g.run.enabled_projects.remove(id);
+        g.career.unlocked.projects.remove(id);
+        g.cost_overrides.remove(id);
+        book.completions.remove(id).is_some_and(|n| n > 0)
+    };
+    let (logic, meta) = (built("conditional_logic"), built("bootstrap"));
+    // What is gone leaves the career's log and its research too: neither has a name to show.
+    let gone = ["bootstrap", "program_variables", "process_telemetry"];
+    if g.career.log.iter().any(|e| gone.contains(&e.id.as_str())) {
+        std::sync::Arc::make_mut(&mut g.career.log).retain(|e| !gone.contains(&e.id.as_str()));
+    }
+    for bought in [&mut g.run.research, &mut g.career.researched, &mut g.saga.researched_before] {
+        bought.remove("process_telemetry");
+    }
+    let flags = &mut g.career.flags;
+    let meta = flags.remove("program_variables") || meta;
+    flags.remove("program_readings");
+    if meta {
+        flags.insert(META_FLAG.to_string());
+    }
+    if logic || meta {
+        flags.insert(IF_FLAG.to_string());
+    }
 }
 
 /// Why `item` can't be bought now, if it can't.
@@ -314,7 +353,7 @@ pub(crate) enum Blocked<'a> {
     Done,
     /// Not shown yet (its `visible_when`).
     Hidden,
-    /// Its prerequisite isn't bought this run.
+    /// Its prerequisite isn't met ([`requires_met`]).
     Prerequisite(&'a str),
     /// A cost past its resource's cap is refused even if the stock covers it (267).
     OverCap(Vec<String>),
@@ -344,12 +383,12 @@ fn blocked_before_price<'a>(g: &GameState, item: &'a Research) -> Option<Blocked
         // though its own `research_purchased` gate hides it too (350).
         let earlier = !flag_held(g, item) && shows(g, &item.reveal_when) && g.career.researched.contains(&item.id);
         return Some(match &item.requires {
-            Some(req) if earlier && !g.run.research.contains(req) => Blocked::Prerequisite(req),
+            Some(req) if earlier && !requires_met(g, item) => Blocked::Prerequisite(req),
             _ => Blocked::Hidden,
         });
     }
     match &item.requires {
-        Some(req) if !g.run.research.contains(req) => Some(Blocked::Prerequisite(req)),
+        Some(req) if !requires_met(g, item) => Some(Blocked::Prerequisite(req)),
         _ => None,
     }
 }

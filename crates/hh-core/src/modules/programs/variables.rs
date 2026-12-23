@@ -1,8 +1,8 @@
 //! (328) Program variables (docs/rules/programs-variables.md): named numbers shared by every
 //! program tab. The career keeps each one's initial value (`Career.variables`, the
 //! Variables panel's table); every run starts its current values (`Run.variables`) from
-//! them; a `SET` line changes a current value. Opened for the career by the Fringe
-//! Institute's first completion (the career flag [`VARIABLES_FLAG`]), and by Cheats.
+//! them; a `SET` line changes a current value. Opened by Metaprogramming (452,
+//! `programs::meta_open`).
 
 use std::collections::BTreeMap;
 
@@ -10,17 +10,6 @@ use crate::content::content;
 use crate::fx::Fx;
 use crate::rules::Rules;
 use crate::state::{Entry, GameState};
-
-/// The career flag that opens variables (the Fringe Institute's `career_flag` reward).
-pub const VARIABLES_FLAG: &str = "program_variables";
-
-/// Why a line using a variable waits.
-pub const VARIABLES_LOCKED: &str = "variables open with the Fringe Institute";
-
-/// Variables are open for this career.
-pub fn open(g: &GameState) -> bool {
-    g.career.flags.contains(VARIABLES_FLAG)
-}
 
 /// A name a variable may take: ALL CAPS, digits and underscores, a capital first, at least
 /// two characters (one capital letter is a program tab's), at most `variable_name_max`.

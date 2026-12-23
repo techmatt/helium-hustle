@@ -703,7 +703,7 @@ mod tests {
             serde_json::json!({"kind": "cheat_building"}),
             serde_json::json!({"kind": "complete_research"}),
             serde_json::json!({"kind": "complete_quest"}),
-            serde_json::json!({"kind": "project_costs", "project": "bootstrap", "costs": {}}),
+            serde_json::json!({"kind": "project_costs", "project": "starting_science", "costs": {}}),
             serde_json::json!({"kind": "warships", "count": 1}),
             serde_json::json!({"kind": "to_arrival"}),
             serde_json::json!({"kind": "earth_tech_row", "upgrade": "x"}),

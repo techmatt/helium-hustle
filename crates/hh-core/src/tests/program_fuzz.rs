@@ -29,7 +29,7 @@ enum Node {
 
 fn condition(rng: &mut Rand) -> Condition {
     let cmp = if rng.below(2) == 0 { Cmp::Gt } else { Cmp::Lt };
-    // Now and then a reading not open yet (Bootstrap's): the line is locked.
+    // Now and then a reading not open yet (Metaprogramming's): the line is locked.
     let first = if rng.below(12) == 0 {
         Clause::new(Reading::RunNumber, cmp, f("0"))
     } else {

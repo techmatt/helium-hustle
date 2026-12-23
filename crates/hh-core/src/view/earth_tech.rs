@@ -263,9 +263,6 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                 .iter()
                 .map(|&u| {
                     let capstone = last == Some(u.id.as_str());
-                    // 293: once its project is built, the row's other name (Bootstrap's
-                    // Theorize gives Insight, 295).
-                    let built = u.once_built.as_ref().filter(|o| crate::modules::projects::completed(g, &o.project));
                     let reached = day_of(&u.id).is_some();
                     let parts = u
                         .parts
@@ -285,8 +282,8 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                         id: &u.id,
                         row: u.row,
                         threshold: et::threshold(r, u.row),
-                        name: built.map_or(u.name.as_str(), |o| o.name.as_str()),
-                        description: built.map_or(u.description.as_str(), |o| o.description.as_str()),
+                        name: &u.name,
+                        description: &u.description,
                         reached,
                         reached_day: day_of(&u.id),
                         held: et::held(g, &u.id) || et::picked(g, u).is_some(),
@@ -305,10 +302,7 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                             || u.shown
                             || (is_open && next == Some(u.id.as_str())),
                         parts,
-                        // Once its project is built (293) the row no longer opens it.
-                        effects: Shown::new(skip, "effects", || {
-                            fx_lines::tech(&u.effects, if built.is_some() { None } else { Some(&u.id) })
-                        }),
+                        effects: Shown::new(skip, "effects", || fx_lines::tech(&u.effects, Some(&u.id))),
                         addon_effects: Shown::new(skip, "addon_effects", || {
                             u.addon.as_ref().map_or(Vec::new(), |a| fx_lines::tech(&a.effects, None))
                         }),

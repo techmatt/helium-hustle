@@ -465,10 +465,15 @@ async function playOpening() {
 async function programLogic(grant) {
   await setCheats(false);
   await speed(0);
-  await setValue('#scenario', 'late_unlocks');
+  // Programming alone; late_unlocks owns Conditional Logic, which opens these lines itself (452).
+  await setValue('#scenario', 'rich');
   await click('#start-scenario');
   await panel('commands');
   check(!(await exists('[data-testid="command-build"]')) && !(await exists('[data-testid="commands-logic-hint"]')), 'before the unlock no Build card, and no hint says how it unlocks');
+  await debugMenu();
+  await setValue('#scenario', 'late_unlocks');
+  await click('#start-scenario');
+  await panel('commands');
   await speed(1);
   await waitFor(`!!document.querySelector('[data-testid="command-build"]')`, 'the instructions to unlock', 8000);
   await speed(0);
@@ -536,8 +541,8 @@ async function programLogic(grant) {
   await sleep(60);
   const asPercent = await evaluate(`document.querySelector(${q(line(1))}).dataset.tip.split(':')[0]`);
   check(asPercent === 'If Energy < 50%', `and back to a percent: ${asPercent}`);
-  // Cheats on (the default) owns every programming unlock (293, Matt's ruling 6): Process
-  // Telemetry's readings are offered in Act 1 too. Their locks are checked in hh-core's tests.
+  // Cheats on (the default) owns every programming unlock (293, Matt's ruling 6): every
+  // reading is offered in Act 1 too. Their locks are checked in hh-core's tests.
   await setCheats(true);
   await sleep(100);
   const readingOptions = () => evaluate(`[...document.querySelectorAll(${q(`${clause(1, 1)} select[aria-label="Reading"] option`)})].map((o) => o.textContent.trim())`);

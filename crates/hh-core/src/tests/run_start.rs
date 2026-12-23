@@ -76,6 +76,7 @@ fn every_new_run_starts_one_on_a_and_the_rest_free() {
     assert_eq!((g.career.run_number, seats(&r, &g)), (2, want), "a retirement by hand");
 
     // By a program's `retire` line, on all four processors.
+    super::open_meta(&mut g);
     r.apply(&mut g, &Action::SetProcessors { program: 0, processors: 4 }).unwrap();
     g.run.enabled_panels.insert(crate::modules::career::RETIREMENT_PANEL.into());
     put(&r, &mut g, vec![act(Verb::Retire, None, None, None)]).unwrap();

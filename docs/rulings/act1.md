@@ -25,7 +25,7 @@ beats, quest line, side quests and unlocks, and its pads.
   Full Cluster and Friends Everywhere (Act 2 side quests 2.a and 2.b, goals and rewards
   unchanged), projects Blueprint Archive and Foundation Grant, and the three rank-5
   ideology projects, held together so no axis looks better in Act 1. Act 1 keeps Big
-  Launch (1.a), Lunar Cartography, Conditional Logic and the Telescope; nothing replaces
+  Launch (1.a), Lunar Cartography, Conditional Logic (a research since 452) and the Telescope; nothing replaces
   what moved. The Telescope's cost is Matt's; he adjusts it from play ([projects.md](projects.md)).
 - **Act 1 follows the design doc's beats (2026-11-21).** Quests carry beat ids;
   [arc.md](../arc.md) is the beat → quest → status map, current state only. Performance
@@ -72,9 +72,8 @@ beats, quest line, side quests and unlocks, and its pads.
   Self-Maintenance and Extraction: Regolith Processing (more excavator output),
   Panel Efficiency (more energy per Solar Panel; a placeholder, Matt, 2026-12-01)
   and Liquid Cooling (opens Run Simulations, energy and ice into credits, no
-  boredom, meant to pair with the Ice Extractor). Process Telemetry is not Act 1's: 300
-  science, shown once quest 2.2 Artificial Cognition completes (Matt, 2026-12-07; 289; 281
-  had it at Programming), its readings lifetime. The first retirement (Act 1's
+  boredom, meant to pair with the Ice Extractor). The program language's researches:
+  [programs.md](programs.md), *Three researches*. The first retirement (Act 1's
   end, so Act 2's first run) opens the Retirement panel, and from then on Daydreaming, Thought
   Experiments and Recreation Dome Blueprints
   with each run's Lab. Each run's speculators' arrival opens the Market Analysis group (310: Speculator

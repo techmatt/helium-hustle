@@ -107,9 +107,8 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   the control program (to Act 3 or later).
 - **Permanent unlocks (Matt, 2026-12-05; 264).** Earth Tech has no `forever` rows and no
   replacement nodes (both deleted, with their career state): every row goes with a fall.
-  Two deliberate exceptions, each a row whose `forever` project replaces it once built:
-  Fringe row 9 ("100 starting science", 271) and row 4, Bootstrap (293; row 4 since 295,
-  [earth-tech-grid.md](earth-tech-grid.md)). A
+  One deliberate exception (452: row 4's went), a row whose `forever` project replaces it once
+  built: Fringe row 9 ("100 starting science", 271). A
   permanent unlock is a global project that grants its timeline buff every time it is built,
   the first build included, with no first-build special case beyond registering the
   permanent unlock (as Artificial Cognition does: its first completion opens the Cortex for
@@ -119,7 +118,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   in Act 2: no unlock project; the view, the funnel and growth run from Act 2's start in
   timeline 1 and from the first day (day 0) of every later timeline. **Funnel:** a 0-100% share of science
   income goes to Earth Tech 1:1 (248: 1 Earth Tech is 1 science, no conversion ratios) instead of to science, a plain setting on the view (steps of
-  10%); the slider stays, and since Bootstrap (Matt, 2026-12-07; 293, reversing this
+  10%); the slider stays, and (Matt, 2026-12-07; 293, reversing this
   ruling's "not a program command") a program's `send science <N>%` sets it too, in the
   slider's steps, as `focus <track>` sets the ticks ([programs.md](programs.md)). **Proving Grounds:** a building Earth leases to test in lunar
   conditions, unlocked by a research of about 250 science; Earth Tech at an amplified rate

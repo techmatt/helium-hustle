@@ -15,8 +15,8 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   initial value and live current value; every run starts from the initial values. Text shows
   them as header lines (`RESERVE = 3000`), and copy/paste carries them; Blocks may show
   variable lines read-only. Saves carry the table; older saves load with none. A line naming
-  an unknown variable is red. Unlock: the Fringe Institute's first completion opens
-  variables for the career (as Conditional Logic opens `if`); always open with Cheats. The
+  an unknown variable is red. Unlock: the Metaprogramming research
+  (Matt, Dec 22; 452; before, the Fringe Institute); always open with Cheats. The
   sim's program readers understand them and loadout searches tune them as axes.
   *Defaults (328, staging questions unanswered):* the table is one per career, kept across
   retirements and timelines like the library; a saved program carries the values of the

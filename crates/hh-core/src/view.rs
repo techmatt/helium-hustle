@@ -769,17 +769,17 @@ pub struct View {
     pub commands: Vec<CommandView>,
     pub programs: Vec<ProgramView>,
     /// `build`, `buy land` and verb lines may be queued (a career first: the
-    /// first day `logic_unlock_processors` processors work); `if` also needs
-    /// `if_open`.
+    /// first day `logic_unlock_processors` processors work, or Conditional Logic); `if` also
+    /// needs `if_open`.
     pub program_logic: bool,
-    /// `if` may be queued (program logic and the Conditional Logic project).
+    /// `if` may be queued (Conditional Logic).
     pub if_open: bool,
     /// Most lines in one program (`max_entries`).
     pub max_program_lines: usize,
     /// (328) The program variables (the Variables panel): each one's name, initial value
     /// and current value, by name.
     pub variables: Vec<VariableView>,
-    /// (328) Variables are open (the Fringe Institute, or Cheats): the panel shows.
+    /// (328) Variables are open (Metaprogramming): the panel shows.
     pub variables_open: bool,
     /// (328) Most variables in the table, and the longest name.
     pub variable_max: usize,
@@ -788,7 +788,7 @@ pub struct View {
     pub library: Vec<Loadout>,
     /// (360) The Talents library as saved (the web client keeps a copy, as the library's).
     pub talents: Vec<crate::state::TalentSetup>,
-    /// The startup program's slot (293), and whether Bootstrap lets the player mark one.
+    /// The startup program's slot (293), and whether Metaprogramming lets the player mark one.
     pub startup: Option<u32>,
     pub startup_open: bool,
     /// The longest name a saved program or talent setup takes (360: the libraries have no cap).
@@ -1070,13 +1070,13 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
                 current: crate::modules::programs::variables::value(g, n),
             })
             .collect(),
-        variables_open: crate::modules::programs::variables::open(g),
+        variables_open: crate::modules::programs::meta_open(g),
         variable_max: r.p.programs.variable_max,
         variable_name_max: r.p.programs.variable_name_max,
         library: g.career.library.clone(),
         talents: g.career.talents.clone(),
         startup: g.career.startup,
-        startup_open: crate::modules::programs::bootstrap_open(g),
+        startup_open: crate::modules::programs::meta_open(g),
         loadout_name_max: r.p.programs.loadout_name_max,
         readings,
         verbs,

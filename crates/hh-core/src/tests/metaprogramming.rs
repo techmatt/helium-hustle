@@ -1,12 +1,11 @@
-//! Bootstrap (293, Matt's rulings of 2026-12-07): Fringe row 4's `forever` project (295), the
-//! lines it opens (`focus`, `pick`, `send science`, the run number and
-//! timeline readings, `%`), the startup program, the loop-safe verbs (`run`, `load`), the
-//! Cheats-on programming unlocks and an old save's removed lines.
+//! The program language's three researches (452) and what Metaprogramming opens: the loads,
+//! `retire`, `focus`, `pick`, `send science`, the run number and timeline readings, `%`, the
+//! startup program; the Cheats-on programming unlocks, and a save from before 452 or 293.
 
 use super::support::{act, cheat, retire};
-use super::{f, reach_arrival, revealed, rules};
+use super::{f, reach_arrival, revealed, rules, set};
 use crate::action::{Action, Cheat};
-use crate::modules::{cortex, earth_tech, programs, projects};
+use crate::modules::{cortex, earth_tech, programs, research, timeline};
 use crate::state::{
     Amount, Clause, Cmp, Condition, CortexSetup, Entry, GameState, LineOutcome as O, Loadout, Op, Reading, Verb,
 };
@@ -25,20 +24,18 @@ fn the_programming_unlocks_cheat_owns_every_unlock_without_accelerating() {
     let r = rules();
     let mut g = revealed(&r, 7);
     assert!(!r.view(&g).programming_unlocks_owned);
-    assert!(!programs::bootstrap_open(&g));
+    assert!(!r.view(&g).if_open && !r.view(&g).startup_open);
     cheat(&r, &mut g, Cheat::ProgrammingUnlocks);
     let v = r.view(&g);
-    assert!(v.programming_unlocks_owned && v.if_open && v.startup_open);
-    assert!(g.career.flags.contains("programming") && crate::modules::research::opens_program_readings(&g));
-    assert!(projects::completed(&g, "conditional_logic") && projects::completed(&g, "bootstrap"));
+    assert!(v.programming_unlocks_owned && v.if_open && v.startup_open && v.variables_open);
     assert!(g.cheated && !g.accelerated, "a cheat, not an accelerator");
-    // A fall keeps them: career flags and `forever` projects.
+    // A fall keeps them: career flags.
     reach_arrival(&r, &mut g);
     assert!(r.view(&g).programming_unlocks_owned);
 }
 
 /// The startup program loads into the first tab at every run's start: after a retirement
-/// and after a fall alike; before Bootstrap none can be marked.
+/// and after a fall alike; before Metaprogramming none can be marked.
 #[test]
 fn the_startup_program_loads_after_a_retirement_and_after_a_fall() {
     let r = rules();
@@ -46,7 +43,7 @@ fn the_startup_program_loads_after_a_retirement_and_after_a_fall() {
     let lines = vec![Entry::command("idle", 2), Entry::command("cloud_compute", 1)];
     r.apply(&mut plain, &Action::SetProgram { program: 0, entries: lines.clone() }).unwrap();
     r.apply(&mut plain, &Action::SaveLoadout { program: 0, slot: None, name: "Opening".into() }).unwrap();
-    assert!(r.apply(&mut plain, &Action::SetStartup { loadout: Some(0) }).is_err(), "Bootstrap first");
+    assert!(r.apply(&mut plain, &Action::SetStartup { loadout: Some(0) }).is_err(), "Metaprogramming first");
 
     let mut g = booted(&r);
     g.career.library = plain.career.library.clone();
@@ -71,7 +68,7 @@ fn the_startup_program_loads_after_a_retirement_and_after_a_fall() {
 /// A program of `if timeline % 2 = 1` / `load` / `focus` / `pick` / `send science` / `load
 /// cortex` lines does each job once, then shows each as done while it loops (ruling 1).
 #[test]
-fn a_bootstrap_program_does_each_job_once_then_is_done_while_it_loops() {
+fn a_program_of_its_verbs_does_each_job_once_then_is_done_while_it_loops() {
     let r = rules();
     let mut g = booted(&r);
     g.career.flags.insert(cortex::UNLOCK_FLAG.into());
@@ -161,43 +158,23 @@ fn pick_on_a_row_not_reached_is_skipped_and_no_trouble() {
     assert!(!tip.contains("Pick"), "{tip}");
 }
 
-/// Ruling 3 (Fringe row 4 since 295, Matt, Dec 8): the row opens Bootstrap; its lines are
-/// locked (amber) before it is built; built, the row shows Theorize gives Insight, gives its
-/// effect and no longer offers the project.
+/// (452) Fringe row 4 gives Theorize's Insight as soon as it is reached, with no project.
 #[test]
-fn fringe_row_4_opens_bootstrap_then_gives_theorize_insight() {
+fn fringe_row_4_gives_theorize_insight_as_soon_as_it_is_reached() {
     let r = rules();
     let mut g = revealed(&r, 7);
-    g.career.flags.insert(programs::LOGIC_FLAG.into());
-    super::open_if(&mut g);
-    let focus = act(Verb::Focus, Some("industry"), None, None);
-    let modded = Entry::new(Op::If {
-        when: Condition {
-            first: Clause { modulo: Some(4), ..Clause::new(Reading::RunNumber, Cmp::Eq, f("1")) },
-            rest: None,
-        },
-    });
-    for e in [&focus, &modded] {
-        assert_eq!(programs::locked(&r, &g, e).as_deref(), Some(programs::BOOTSTRAP_LOCKED));
-    }
     let row = |g: &GameState| {
         let et = r.view(g).earth_tech.unwrap();
         let t = et.tracks.iter().find(|t| t.id == "fringe").unwrap();
         let u = t.upgrades.iter().find(|u| u.row == 4).unwrap();
         (u.name.to_string(), u.reached)
     };
-    assert_eq!(row(&g), ("Bootstrap".to_string(), false));
-    let p = crate::content::content().project("bootstrap").unwrap();
-    assert!(!projects::unlocked(&r, &g, p), "not before its row");
-    cheat(&r, &mut g, Cheat::EarthTechRow { upgrade: "bootstrap_tech".into() });
-    assert!(projects::unlocked(&r, &g, p), "the row opens the project");
-    // Theorize's Insight is unavailable until it is built.
+    assert_eq!(row(&g), ("Theorize gives Insight".to_string(), false));
     let theorize = crate::content::content().command("theorize").unwrap();
     let insight = |g: &GameState| programs::flows(&r, g, theorize).1.get("insight").copied();
     assert_eq!(insight(&g), None);
-    projects::mark_completed(&mut g, "bootstrap");
-    assert_eq!(row(&g).0, "Theorize gives Insight");
-    assert!(!projects::unlocked(&r, &g, p), "no longer offered");
+    cheat(&r, &mut g, Cheat::EarthTechRow { upgrade: "theorize_insight".into() });
+    assert_eq!(row(&g), ("Theorize gives Insight".to_string(), true));
     assert_eq!(insight(&g), Some(f("0.05")));
     // 361 (Matt, #13556): Theorize makes science now, and still the row's Insight beside it.
     assert_eq!(programs::flows(&r, &g, theorize).1.get("science").copied(), Some(f("1")));
@@ -207,9 +184,147 @@ fn fringe_row_4_opens_bootstrap_then_gives_theorize_insight() {
     let had = g.amount("insight");
     programs::execute(&r, &mut g, theorize, "program:0", "program:0:0", None);
     assert_eq!((g.amount("science"), g.amount("insight") - had), (f("1"), f("0.05")));
-    for e in [&focus, &modded] {
-        assert_eq!(programs::locked(&r, &g, e), None);
+}
+
+/// 452's done-when path: `if` right after buying Conditional Logic in Act 1; `load` and
+/// `retire` locked there, naming Metaprogramming; bought in Act 2 the same lines run and a
+/// program marked as the startup program loads at the next run; both last through a
+/// retirement and a fall.
+#[test]
+fn the_language_opens_through_its_researches() {
+    let r = rules();
+    let mut g = r.new_game(7);
+    g.run.enabled_panels.insert(research::RESEARCH_PANEL.into());
+    let buy = |g: &mut GameState, id: &str| r.apply(g, &Action::Research { research: id.into() });
+    let shown = |g: &GameState, id: &str| r.view(g).research.iter().any(|x| x.id == id && x.visible);
+    let cond = Condition { first: Clause::new(Reading::RunDay, Cmp::Ge, f("0")), rest: None };
+    let lines = vec![
+        Entry::new(Op::If { when: cond }),
+        act(Verb::LoadProgram, Some("Late"), Some(1), None).indent(),
+        act(Verb::Retire, None, None, None),
+    ];
+    let locked = |g: &GameState| r.view(g).programs[0].locked.clone();
+    let (if_first, meta) = (Some(programs::IF_LOCKED.to_string()), Some(programs::META_LOCKED.to_string()));
+    set(&mut g, "science", "500");
+    assert!(!shown(&g, "conditional_logic") && buy(&mut g, "conditional_logic").is_err(), "Programming first");
+    g.career.flags.insert("programming".into());
+    r.apply(&mut g, &Action::SetProgram { program: 0, entries: lines.clone() }).unwrap();
+    assert_eq!(locked(&g), [if_first, meta.clone(), meta.clone()]);
+    assert!(shown(&g, "conditional_logic"));
+    buy(&mut g, "conditional_logic").unwrap();
+    assert_eq!(g.amount("science"), f("0"), "500 science");
+    assert_eq!(locked(&g), [None, meta.clone(), meta]);
+    assert!(!shown(&g, "conditional_logic"), "bought for good");
+    // The locked line is passed free: the program goes on, nothing loaded.
+    let saved = vec![Entry::command("idle", 1)];
+    g.career.library.push(Loadout { name: "Late".into(), entries: saved.clone(), variables: Default::default() });
+    g.run.programs[0].processors = 1;
+    r.advance(&mut g, 2);
+    assert!(g.run.programs[1].entries.is_empty() && g.career.run_number == 1);
+    set(&mut g, "science", "2000");
+    assert!(!shown(&g, "metaprogramming") && buy(&mut g, "metaprogramming").is_err(), "not in Act 1");
+    // Act 2 without Conditional Logic: neither on sale nor noted as seen (the pickers' gray rows).
+    let mut without = super::revealed(&r, 7);
+    without.career.flags.insert("programming".into());
+    r.advance(&mut without, 1);
+    assert!(!shown(&without, "metaprogramming") && !without.career.unlocked.research.contains("metaprogramming"));
+
+    // Act 2, a run later: Conditional Logic still opens it.
+    g.career.flags.insert(timeline::REVEAL_FLAG.into());
+    retire(&r, &mut g);
+    g.run.enabled_panels.insert(research::RESEARCH_PANEL.into());
+    assert!(shown(&g, "metaprogramming"), "from Act 2's start");
+    set(&mut g, "science", "2000");
+    r.apply(&mut g, &Action::SetProgram { program: 0, entries: lines[..2].to_vec() }).unwrap();
+    buy(&mut g, "metaprogramming").unwrap();
+    assert_eq!(locked(&g), [None, None]);
+    g.run.programs[0].processors = 1;
+    r.advance(&mut g, 2);
+    assert_eq!(g.run.programs[1].entries, saved, "the same line loads");
+    r.apply(&mut g, &Action::SetStartup { loadout: Some(0) }).unwrap();
+    retire(&r, &mut g);
+    assert_eq!(g.run.programs[0].entries, saved, "the startup program");
+    reach_arrival(&r, &mut g);
+    assert_eq!(g.saga.ended, 1);
+    assert!(programs::if_unlocked(&g) && programs::meta_open(&g), "kept through a fall");
+    assert_eq!(g.run.programs[0].entries, saved);
+    // The `retire` line runs too.
+    let run = g.career.run_number;
+    g.run.enabled_panels.insert("retirement".into());
+    r.apply(&mut g, &Action::SetProgram { program: 0, entries: lines[2..].to_vec() }).unwrap();
+    assert_eq!(locked(&g), [None]);
+    g.run.programs[0].processors = 1;
+    r.advance(&mut g, 1);
+    assert_ne!((g.career.run_number, g.run.day), (run, 1), "retired");
+}
+
+/// (452) A save from before the two researches keeps what it had opened, whichever way: the
+/// Conditional Logic project, Bootstrap, or the Fringe Institute's variables; its reached
+/// Fringe row 4 loads under the new id.
+#[test]
+fn an_old_save_keeps_its_language_unlocks() {
+    let r = rules();
+    let g = super::with_tech(&r, &["theorize_insight"]);
+    let load = |projects: serde_json::Value, flags: &[&str]| {
+        let mut v: serde_json::Value = serde_json::from_str(&g.to_json()).unwrap();
+        v["career"]["forever_projects"] = serde_json::json!({"completions": projects, "progress": {}});
+        let have = v["career"]["flags"].as_array_mut().expect("the flags are a list");
+        have.extend(flags.iter().map(|f| serde_json::json!(f)));
+        v["career"]["researched"] = serde_json::json!(["process_telemetry", "programming"]);
+        let old = v.to_string().replace("theorize_insight", "bootstrap_tech");
+        assert!(old.contains("bootstrap_tech"));
+        let back = GameState::from_json(&old).expect("loads");
+        assert!(back.saga.timeline.as_ref().unwrap().earth_tech.reached.contains_key("theorize_insight"));
+        for gone in ["program_variables", "program_readings"] {
+            assert!(!back.career.flags.contains(gone));
+        }
+        assert!(back.career.forever_projects.completions.is_empty());
+        assert_eq!(back.career.researched, ["programming".to_string()].into());
+        assert_eq!(GameState::from_json(&back.to_json()).unwrap(), back, "a second load changes nothing");
+        (programs::if_unlocked(&back), programs::meta_open(&back))
+    };
+    assert_eq!(load(serde_json::json!({}), &["program_readings"]), (false, false));
+    assert_eq!(load(serde_json::json!({"conditional_logic": 1}), &[]), (true, false));
+    assert_eq!(load(serde_json::json!({"conditional_logic": 1, "bootstrap": 1}), &[]), (true, true));
+    assert_eq!(load(serde_json::json!({}), &["program_variables"]), (true, true));
+}
+
+/// (452) A saved line that paid for an unlock now research, or bought one that is gone, loads
+/// as the research that took it over, from JSON and from text.
+#[test]
+fn an_old_line_buying_a_replaced_unlock_buys_its_research() {
+    let research = |id: &str| act(Verb::Research, Some(id), None, None);
+    for (verb, old, new) in [
+        ("fund", "conditional_logic", "conditional_logic"),
+        ("fund", "bootstrap", "metaprogramming"),
+        ("research", "process_telemetry", "conditional_logic"),
+    ] {
+        let json = serde_json::json!({"op": "act", "verb": verb, "target": old, "amount": {"n": 5}, "var": "RATE"});
+        let bare = serde_json::json!({"op": "act", "verb": verb, "target": old});
+        for v in [json, bare] {
+            assert_eq!(serde_json::from_value::<Entry>(v).expect("loads"), research(new), "{verb} {old}");
+        }
+        let text = format!("{verb} {}", old.replace('_', " "));
+        assert_eq!(crate::program_text::parse_op(&text).unwrap(), research(new).op, "{text}");
     }
+}
+
+/// (452) No text a player can be shown names an unlock that is gone.
+#[test]
+fn no_content_text_names_bootstrap_or_process_telemetry() {
+    let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../content");
+    let mut read = 0;
+    for file in std::fs::read_dir(dir).unwrap() {
+        let path = file.unwrap().path();
+        if path.extension().is_some_and(|x| x == "json" || x == "md") {
+            let text = std::fs::read_to_string(&path).unwrap().to_lowercase().replace('_', " ");
+            for gone in ["bootstrap", "process telemetry"] {
+                assert!(!text.contains(gone), "{} names {gone}", path.display());
+            }
+            read += 1;
+        }
+    }
+    assert!(read > 10);
 }
 
 /// Ruling 1: `run` replaces `pause` and `resume`; an old saved `pause` line loads as a line
@@ -295,11 +410,12 @@ fn load_talents_and_pick_read_as_a_player_types_them() {
 }
 
 /// (360) `load talents "<name>"` loads the Talents library's setup of that name, as its Load
-/// button does; refused before the Cortex opens or with no such setup. Bootstrap not needed.
+/// button does; refused before the Cortex opens or with no such setup.
 #[test]
 fn load_talents_loads_the_named_setup_and_is_refused_without_one() {
     let r = rules();
     let mut g = super::logic_open(&r);
+    super::open_meta(&mut g);
     let setup = CortexSetup { order: vec!["serenity-cap".into()], ..CortexSetup::default() };
     g.career.talents = vec![crate::state::TalentSetup { name: "Main".into(), setup }];
     let run = |g: &mut GameState, name: &str| {

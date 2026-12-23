@@ -10,7 +10,7 @@
 # and 5. Not
 # kept: Nationalists to rank 5 (328's set; 0 of 24 each at 3.0) and Cutters from 6,000
 # credits (0 of 24: the economy starves). The other three tabs are the shipped set's.
-# Bootstrap reloads it into Program A at every run's start, one processor on it (436). It
+# the startup mark reloads it into Program A at every run's start, one processor on it (436). It
 # loads its Cortex setup, sets Focus, shuts the science funnel the last run left open (the
 # economy opens it again at FUNNEL_DAY) and chains the earner (B), the shipper (C) and the
 # economy (A).

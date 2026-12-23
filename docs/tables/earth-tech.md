@@ -13,7 +13,7 @@ A dash is an empty slot; "or" is a "Pick one".
 | 1 | 83,333 | Electrochemistry: Fuel Cell Array (building, research) or Credits +5% (passive) | Lava-Tube Vault (building) | Artificial Cognition (project) | First Results: Fringe Institute (project) or Fringe Dividends (passive) |
 | 2 | 166,666 | Overclocking (commands, research) | Mass Driver (building) | Meditation Garden (building) or Fund −10% (passive) | Scout Study (passive) |
 | 3 | 250,000 | Tender-class (ship) | Momentum Tether (research) | Carrier-class (ship) | — |
-| 4 | 333,333 | Regolith Electrolysis (building) | Hornet-class (ship) | — | Bootstrap (project, passive) |
+| 4 | 333,333 | Regolith Electrolysis (building) | Hornet-class (ship) | — | Theorize gives Insight (passive) |
 | 5 | 416,666 | Grid Recalibration (research) | Heavy Lift (passive) or Mass Driver energy −50% (passive) | Broadcast Tower (project) | — |
 | 6 | 500,000 | Earth Grid Expansion (project) | — | The Fusion Accord (project) | Dream relief +50% (research) |
 | 7 | 583,333 | Superconductive Data Center (building) or Ice Extractors +25% (research) | Lunar Laser Uplink (project) | — | Creative Frenzy (passive) |

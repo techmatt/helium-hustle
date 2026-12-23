@@ -157,8 +157,10 @@ pub fn script_step(s: &mut Session, allowed: &Allowed) {
     let mut v = s.rules.view(&s.state);
     // The view is re-read only after an action that may change what it shows.
     let mut stale = false;
-    // Once program logic is open, the first program's lines assign them.
-    if v.processors_free > 0 && !v.program_logic {
+    // Once its second processor has worked (the career's `program_logic`; `if` alone is open from
+    // the golden start's first day), the first program's lines assign them.
+    let guarded = |s: &Session| s.state.career.flags.contains(crate::modules::programs::LOGIC_FLAG);
+    if v.processors_free > 0 && !guarded(s) {
         let n = v.programs[0].processors + v.processors_free;
         stale |= s.apply(&Action::SetProcessors { program: 0, processors: n }).is_ok();
     }
@@ -247,11 +249,11 @@ pub fn script_step(s: &mut Session, allowed: &Allowed) {
         }
     }
     let pick = choose_command(&v, goal.map(|(id, _)| *id), allowed);
-    // Before `if` opens (a timeline project offered from Friends in High Places or the first retirement), the guards' bodies
-    // run bare: the verbs and `build` still pin the interpreter.
-    let mut want = if v.if_open {
+    // Before `if` opens (the Conditional Logic research, which the script doesn't buy), the
+    // guards' bodies run bare: the verbs and `build` still pin the interpreter.
+    let mut want = if v.if_open && guarded(s) {
         guard_lines(allowed)
-    } else if v.program_logic {
+    } else if guarded(s) {
         guard_lines(allowed)
             .into_iter()
             .filter(|e| !matches!(e.op, Op::If { .. }))

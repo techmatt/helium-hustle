@@ -106,13 +106,13 @@ pub fn flows(r: &Rules, g: &GameState, c: &Command) -> (BTreeMap<String, Fx>, BT
             }
         }
         for (cmd, res) in crate::modules::earth_tech::command_adds().filter(|&(cmd, _)| cmd == c.id) {
-            let add = crate::modules::earth_tech::command_add(r, g, cmd, res);
+            let add = crate::modules::earth_tech::command_add(g, cmd, res);
             if add > Fx::ZERO {
                 *crate::state::slot(&mut produces, res) += add;
             }
         }
     }
-    // 310: commands' credits are a run's bootstrap, not its main earner: they pay
+    // 310: commands' credits start a run off, they aren't its main earner: they pay
     // `half / (half + sold)` of themselves, `sold` the credits every command made this run.
     if let Some(v) = produces.get_mut(crate::modules::economy::CREDITS) {
         *v = *v * sales_factor(r, g);
@@ -253,19 +253,20 @@ pub fn execute(r: &Rules, g: &mut GameState, c: &Command, src: &str, short: &str
 /// The career flag that opens every instruction but plain commands.
 pub const LOGIC_FLAG: &str = "program_logic";
 
-/// Every line but a plain command is open: a career first, kept
-/// across retirements.
+/// Every line but a plain command and the researches' own is open: a career first, kept across
+/// retirements. Conditional Logic brings it along (452), so its lines run as soon as it is
+/// bought, whatever processors have worked.
 pub fn logic_unlocked(g: &GameState) -> bool {
-    g.career.flags.contains(LOGIC_FLAG)
+    g.career.flags.contains(LOGIC_FLAG) || if_unlocked(g)
 }
 
-/// The flag that opens `if`: Conditional Logic's reward, held while that `forever`
-/// project counts as completed (for good once done, 278).
+/// The career flag Conditional Logic sets (452; a project before): it opens the blocks, every
+/// reading but Metaprogramming's, and `research cheapest`.
 pub const IF_FLAG: &str = "logic_if";
 
-/// `if` lines are open: program logic and the `if` flag.
+/// Conditional Logic is researched: `if` lines are open.
 pub fn if_unlocked(g: &GameState) -> bool {
-    logic_unlocked(g) && crate::modules::career::flag_set(g, IF_FLAG)
+    g.career.flags.contains(IF_FLAG)
 }
 
 /// What a reading reads now (`None`: nothing to read, the clause is false).
@@ -291,12 +292,8 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
             let n = (0..g.run.pads.len()).filter(|&i| crate::modules::shipments::returning(g, i)).count();
             Some(Fx::from_int(n as i64))
         }
-        // Researched readings read nothing (the clause is false) until their
-        // research is done (for good: its career flag); Bootstrap's until it is built.
-        w if w.researched() && !crate::modules::research::opens_program_readings(g) => None,
         // 431: a reading its panel opens reads nothing until that panel is open.
         w if !super::panel_open(g, w) => None,
-        w if w.bootstrap() && !bootstrap_open(g) => None,
         Reading::RunNumber => Some(Fx::from_int(i64::from(g.career.run_number))),
         Reading::Timeline => g.saga.timeline.as_ref().map(|t| Fx::from_int(i64::from(t.number))),
         Reading::PerDay { resource } => Some(g.run.day_net.get(resource).copied().unwrap_or(Fx::ZERO)),
@@ -353,12 +350,12 @@ pub fn reading(r: &Rules, g: &GameState, what: &Reading) -> Option<Fx> {
 const PERCENT: i64 = 100;
 
 /// What a clause's left side reads: the reading, or (293) its remainder by `% N`, a
-/// whole count's (nothing before Bootstrap).
+/// whole count's.
 pub fn clause_value(r: &Rules, g: &GameState, c: &Clause) -> Option<Fx> {
     let v = reading(r, g, &c.reading)?;
     match modulus(g, c) {
         None => Some(v),
-        Some(m) if m > 0 && bootstrap_open(g) => Some(Fx::from_int(v.floor_int().rem_euclid(i64::from(m)))),
+        Some(m) if m > 0 => Some(Fx::from_int(v.floor_int().rem_euclid(i64::from(m)))),
         Some(_) => None,
     }
 }
@@ -1295,10 +1292,6 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         }
         let free = op.is_text() || is_else_line || is_break;
         let lock = if free { None } else { locked(r, g, &g.run.programs[i].entries[line]) };
-        // 416: a locked `load` line passed is a failed load for the page.
-        if lock.is_some() && super::is_load_line(&g.run.programs[i].entries[line]) {
-            g.run.today.locked_loads.0.push((i as u32, line as u32, lock.clone()));
-        }
         if free || lock.is_some() {
             pass_free(r, g, i, (line, depth), &op, FreeLine { lock, block, decided: is_else_line }, &mut passed_locked);
             continue;
@@ -1426,7 +1419,7 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
 /// (328) The line's own number from variable `v`'s value now, whole and at least 0: a
 /// command's count, `build`'s and `buy land`'s `up to`, a verb's amount (`send science`'s down to the
 /// funnel's step, at most 100).
-fn with_var(r: &Rules, g: &GameState, op: Op, v: &str) -> Op {
+pub fn with_var(r: &Rules, g: &GameState, op: Op, v: &str) -> Op {
     let n = variables::count(g, v);
     match op {
         Op::Command { command, target, up_to_rank, .. } => Op::Command { command, target, count: n, up_to_rank },
@@ -1469,9 +1462,12 @@ fn set_line(r: &Rules, g: &mut GameState, var: &str, value: &SetValue) -> LineOu
 /// one costed line, which runs once per processor running on the program (430). The first
 /// day `logic_unlock_processors` processors work latches the career's [`LOGIC_FLAG`].
 pub fn run(r: &Rules, g: &mut GameState) {
-    if !logic_unlocked(g) && processors(g) >= r.p.programs.logic_unlock_processors {
+    if !g.career.flags.contains(LOGIC_FLAG) && processors(g) >= r.p.programs.logic_unlock_processors {
+        // No unlock to log where Conditional Logic had already opened those lines.
+        if !if_unlocked(g) {
+            g.note("unlock", LOGIC_FLAG);
+        }
         g.career.flags.insert(LOGIC_FLAG.to_string());
-        g.note("unlock", LOGIC_FLAG);
     }
     let running = running(g);
     for i in 0..g.run.programs.len() {

@@ -14,6 +14,7 @@ const RANKED: &str = "if humanist rank < 5\n  20x fund humanists\nelse\n  load {
 /// A new game with every line open and a processor on each of tabs A to D.
 fn game(r: &Rules) -> GameState {
     let mut g = logic_open(r);
+    super::open_meta(&mut g);
     own(&mut g, "data_center", 6);
     own(&mut g, "solar_panel", 20);
     set(&mut g, "energy", "100");

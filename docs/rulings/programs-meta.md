@@ -4,7 +4,8 @@ Part of Matt's standing rulings ([index](../rulings-programs.md): what **locked*
 mean). Split from [programs.md](programs.md) in 430, since that part was at the size margin.
 The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
 
-- **Metaprogramming lines (Matt, Dec 14; 359).** `load "<program>" into <tab>` (360: the
+- **Metaprogramming lines (Matt, Dec 14; 359).** Locked until the Metaprogramming research since
+  452 ([programs.md](programs.md), *Three researches*). `load "<program>" into <tab>` (360: the
   word "program" dropped, the old form still reads), **`load talents "<setup>"`** (360: as the
   Cortex's Load button; refused before the Cortex opens or with no such setup; sim players
   that set talents may use it, their play otherwise unchanged), **`assign processors <tab> N`**

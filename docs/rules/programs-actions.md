@@ -16,7 +16,7 @@ Part of the `programs` module ([programs.md](programs.md): lines, processors, *L
 | `save_loadout {program, slot, name}` (`slot` null: a new slot, or the first of that name) | no such program or slot; an empty program; a blank or overlong name |
 | `load_loadout {loadout, program}` | no such loadout or program; lines `set_program` refuses |
 | `rename_loadout {loadout, name}` / `delete_loadout {loadout}` | no such loadout; a blank or overlong name (deleting moves later slots up) |
-| `set_startup {loadout}` (null: none) | before Bootstrap; no such loadout |
+| `set_startup {loadout}` (null: none) | before Metaprogramming; no such loadout |
 | `import_library {library}` (344: the whole library replaced, the web client's copy kept outside the save; the startup mark kept while its slot is held) | a blank or overlong name |
 
 `set_program` (the UI's Reset and Clear) and a load restart the pointer at the top. `restart_program`

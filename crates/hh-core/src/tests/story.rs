@@ -159,15 +159,16 @@ fn unlocks_are_staggered() {
     // 350: Overclock Boost waits for Earth Tech's Overclocking; Modular Construction for Act 3
     // (409).
     assert!(!shown(&r, &g).contains(&"overclock_boost") && !shown(&r, &g).contains(&"modular_construction"));
-    // Process Telemetry waits for Artificial Cognition (289; Programming before);
-    // Accelerated Scheduling for Act 2.
+    // 452: Conditional Logic waits for Programming; Metaprogramming for Conditional Logic and
+    // Act 2, as Accelerated Scheduling does.
+    assert!(!shown(&r, &g).contains(&"conditional_logic"));
     g.career.flags.insert("programming".into());
-    assert!(!shown(&r, &g).contains(&"process_telemetry") && !shown(&r, &g).contains(&"accelerated_scheduling"));
-    g.career.completed_quests.insert("qartificial_cognition".into());
-    assert!(shown(&r, &g).contains(&"process_telemetry"));
-    // A scenario starting with Programming doesn't get Telemetry free: it is bought, not given.
+    assert!(shown(&r, &g).contains(&"conditional_logic"));
+    super::open_if(&mut g);
+    assert!(!shown(&r, &g).contains(&"metaprogramming") && !shown(&r, &g).contains(&"accelerated_scheduling"));
+    // A scenario starting with Programming doesn't get the other two free: bought, not given.
     let rich = r.start(1, Some(crate::scenario::scenario("rich").unwrap()));
-    assert!(rich.career.flags.contains("programming") && !rich.career.flags.contains("program_readings"));
+    assert!(rich.career.flags.contains("programming") && !rich.career.flags.contains("logic_if"));
     // A row an earlier run bought stays hidden until its `requires` is bought this run (281).
     g.career.researched.insert("speculator_analysis".into());
     assert!(!shown(&r, &g).contains(&"speculator_analysis"), "Market Awareness not bought this run");
@@ -503,13 +504,6 @@ fn playtest_batch_1_reads_as_ruled() {
         v.projects.iter().filter(|p| p.unlocked).map(|p| (p.id, p.costs["credits"], p.costs["science"])).collect()
     };
     assert_eq!(open(&g), [("lunar_cartography", f("2000"), f("500"))]);
-    let mut programmed = g.clone();
-    programmed.career.flags.insert("programming".into());
-    r.advance(&mut programmed, 1);
-    assert_eq!(
-        open(&programmed),
-        [("lunar_cartography", f("2000"), f("500")), ("conditional_logic", f("1000"), f("500"))]
-    );
     let sides: Vec<_> = v.side_quests.iter().map(|s| (s.id, s.parent)).collect();
     assert!(sides.is_empty(), "no side quest hangs on a project (P1, 129): {sides:?}");
     // The first Research Lab opens its research silently; Full Cluster waits for Act 2 (288:
@@ -526,10 +520,8 @@ fn playtest_batch_1_reads_as_ruled() {
     let open = |g: &GameState| r.view(g).projects.into_iter().filter(|p| p.unlocked).map(|p| p.id).collect::<Vec<_>>();
     r.advance(&mut g, 1);
     assert!(g.run.enabled_panels.contains("projects"));
-    // Conditional Logic waits for Programming (348).
     assert_eq!(open(&g), ["blueprint_archive", "foundation_grant", "lunar_cartography"]);
-    // A retirement before Friends in High Places still opens Projects with two of them
-    // (Conditional Logic waits for Programming, 348).
+    // A retirement before Friends in High Places still opens Projects with two of them.
     let mut g = r.new_game(2);
     g.career.retirements = 1;
     r.advance(&mut g, 1);

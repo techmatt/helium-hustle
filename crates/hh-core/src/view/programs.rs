@@ -486,9 +486,8 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
 /// The readings on offer, one per thing, only what the player has unlocked:
 /// the fill percent of each visible capped resource, then boredom's; the
 /// amount of each visible uncapped one (credits, science); free processors
-/// and free land; idle and returning pads once there is a pad; with `if` (Conditional Logic,
-/// 295) the basic gauges: each visible resource's day's rate, each building
-/// owned this career's count and the run's day; Process Telemetry's past them.
+/// and free land; idle and returning pads once there is a pad; with `if` (Conditional Logic)
+/// every other but the run and timeline numbers, which are Metaprogramming's (452).
 /// A capped resource's entry is its percent; a clause may read its amount
 /// instead (the editor's unit toggle). A per-thing gauge carries its group
 /// (`reading_group`) and the thing's name.
@@ -537,7 +536,7 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
         add_as(Reading::IdlePads, "Idle pads".to_string(), None);
         add_as(Reading::ReturningPads, "Returning pads".to_string(), None);
     }
-    // The basic gauges (Matt, Dec 8; 295), with `if`: only what the player has met.
+    // Conditional Logic's readings (295, 452): only what the player has met.
     if programs::if_unlocked(g) {
         add_as(Reading::RunDay, "Run day".to_string(), None);
         for res in shown().filter(|x| x.id != economy::LAND && x.id != economy::PROCESSORS) {
@@ -548,7 +547,7 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
         for b in crate::content::content().buildings.iter().filter(met) {
             add_as(Reading::Owned { building: b.id.clone() }, format!("{} owned", b.name), Some(&b.name));
         }
-        // 431 (Matt): an ideology rank and a Tech level open with their panels, no research.
+        // 431 (Matt): an ideology rank and a Tech level open with their panels.
         if g.run.enabled_panels.contains(crate::modules::ideology::PANEL) {
             for a in crate::content::AXES {
                 let name = capitalize(a);
@@ -562,9 +561,6 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
                 add_as(Reading::TechLevel { track: t.id.clone() }, format!("{} Tech level", t.name), Some(&t.name));
             }
         }
-    }
-    // Process Telemetry's readings (278, 290), each only for what the player has unlocked.
-    if research::opens_program_readings(g) {
         if g.saga.timeline.is_some() {
             add_as(Reading::Year, "Year".to_string(), None);
             add_as(Reading::YearsToArrival, "Years to the arrival".to_string(), None);
@@ -602,8 +598,8 @@ pub(super) fn readings(r: &Rules, g: &GameState, resources: &[ResourceView], ski
             }
         }
     }
-    // Bootstrap's readings (293): its own, Process Telemetry or not.
-    if programs::bootstrap_open(g) {
+    // Metaprogramming's readings (293, 452).
+    if programs::meta_open(g) {
         add_as(Reading::RunNumber, "Run number".to_string(), None);
         if g.saga.timeline.is_some() {
             add_as(Reading::Timeline, "Timeline".to_string(), None);
@@ -671,8 +667,8 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
     // one unlocked this career, grayed while locked this run (its line is then passed over).
     let blds: Vec<Choice> =
         buildings.iter().filter(|b| b.known && b.pausable).map(|b| Choice::new(b.id, b.name).now(b.unlocked)).collect();
-    // 290: `research cheapest` first, once Process Telemetry opens it.
-    let cheapest = research::opens_program_readings(g).then(|| Choice::new(programs::CHEAPEST, "Cheapest"));
+    // 290: `research cheapest` first, once Conditional Logic opens it.
+    let cheapest = programs::if_unlocked(g).then(|| Choice::new(programs::CHEAPEST, "Cheapest"));
     let research: Vec<Choice> = cheapest
         .into_iter()
         .chain(
@@ -714,30 +710,34 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         v(Verb::SetPads, "Set pads", Some(goods.clone()), false, "up_to"),
         v(Verb::Run, "Run", Some(blds), false, "n_or_all"),
         v(Verb::Research, "Research", Some(research), false, "none"),
-        v(Verb::LoadProgram, "Load", Some(saved), true, "none"),
-        v(Verb::AssignProcessors, "Assign processors", None, true, "n_or_all"),
-        v(Verb::Retire, "Retire", None, false, "none"),
     ];
-    // 359: the speeds the player has (50x and 200x with Accelerated Scheduling), and pause.
-    let fast = crate::modules::career::flag_set(g, crate::view::FAST_SPEEDS_FLAG);
-    let speeds = programs::GAME_SPEEDS
-        .iter()
-        .filter(|&&s| fast || s <= programs::SLOW_SPEED_MAX)
-        .map(|&s| Choice::new(s.to_string(), if s == 0 { "Pause".to_string() } else { format!("{s}x") }))
-        .collect();
-    out.push(VerbView { speeds: Some(speeds), ..v(Verb::SetGameSpeed, "Set speed", None, false, "speed") });
+    // 452: Metaprogramming's lines, once it is owned.
+    let meta = programs::meta_open(g);
+    if meta {
+        out.push(v(Verb::LoadProgram, "Load", Some(saved), true, "none"));
+        out.push(v(Verb::AssignProcessors, "Assign processors", None, true, "n_or_all"));
+        out.push(v(Verb::Retire, "Retire", None, false, "none"));
+        // 359: the speeds the player has (50x and 200x with Accelerated Scheduling), and pause.
+        let fast = crate::modules::career::flag_set(g, crate::view::FAST_SPEEDS_FLAG);
+        let speeds = programs::GAME_SPEEDS
+            .iter()
+            .filter(|&&s| fast || s <= programs::SLOW_SPEED_MAX)
+            .map(|&s| Choice::new(s.to_string(), if s == 0 { "Pause".to_string() } else { format!("{s}x") }))
+            .collect();
+        out.push(VerbView { speeds: Some(speeds), ..v(Verb::SetGameSpeed, "Set speed", None, false, "speed") });
+    }
     if r.p.programs.fund_verb {
         // The editor writes `N` (0 stops it) or `all`; a line with no amount
         // is `all` too.
         out.push(v(Verb::Fund, "Fund", Some(open), false, "n_or_all"));
     }
     // 293: the Mass Driver's good, once it is unlocked (376: at any point this career);
-    // Bootstrap's lines once it is built (focus, pick and send science while a timeline runs).
+    // Metaprogramming's `focus`, `pick` and `send science` while a timeline runs.
     let c = crate::content::content();
     if c.building(shipments::MASS_DRIVER).is_some_and(|b| economy::unlocked(g, b) || known.buildings.contains(&b.id)) {
         out.push(v(Verb::SetMassDriver, "Set mass driver", Some(goods), false, "none"));
     }
-    if programs::bootstrap_open(g) && earth_tech::active(g) {
+    if meta && earth_tech::active(g) {
         let tracks: Vec<Choice> = c
             .earth_tech_tracks
             .iter()
@@ -761,9 +761,9 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
     if crate::modules::attention::atlas::rate_blocker(g).is_none() {
         out.push(v(Verb::PayAtlas, "Pay ATLAS", None, false, "percent"));
     }
-    // 360: `load talents`, a Metaprogramming line, once the Cortex is open: each saved
+    // 360: `load talents`, Metaprogramming's too, once the Cortex is open: each saved
     // talent setup's name.
-    if crate::modules::cortex::unlocked(g) {
+    if meta && crate::modules::cortex::unlocked(g) {
         let mut setups: Vec<Choice> = Vec::new();
         for t in &g.career.talents {
             if !setups.iter().any(|c| c.value == t.name) {

@@ -258,11 +258,6 @@ pub struct Today {
     /// saved, equal to any other, so play, saves and fingerprints never see it.
     #[serde(skip)]
     pub breaks: LinesPassed,
-    /// (416) The locked `load` lines a pointer passed today (a locked line has no outcome in
-    /// `lines`; its 413 result is failed), each with its lock's reason, as `breaks`: display
-    /// only, never saved.
-    #[serde(skip)]
-    pub locked_loads: LinesPassed<(u32, u32, Option<String>)>,
     /// (441) The `load` lines held back today by the unsaved edits of the tab they name (their
     /// outcome is done), each with that tab, as `breaks`: display only, never saved.
     #[serde(skip)]
@@ -275,7 +270,7 @@ pub struct Today {
     #[serde(skip)]
     pub speeds: LinesPassed<(u32, u32, u32)>,
     /// (446) The programs loaded over today after a line of theirs was noted in `breaks`,
-    /// `locked_loads`, `held_loads` or `failed_loads`: the line's number names another line now.
+    /// `held_loads` or `failed_loads`: the line's number names another line now.
     #[serde(skip)]
     pub replaced: LinesPassed<u32>,
     /// Display only (a program tab's light): per program, the runs its
@@ -607,7 +602,7 @@ pub struct Career {
     /// kept across retirements and timelines (the Variables panel's; docs/rules/programs-variables.md).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub variables: BTreeMap<String, Fx>,
-    /// The startup program (293, Bootstrap): the library slot that loads into the first
+    /// The startup program (293; Metaprogramming's): the library slot that loads into the first
     /// tab at every run's start. Kept across retirements and timelines; absent while none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub startup: Option<u32>,
@@ -863,7 +858,7 @@ pub struct LastRun {
 /// (a resource key, a completed quest) loads under the new. "Earth science"
 /// became Earth Tech (Matt, Nov 30); its quest's rename went with the quest
 /// (216 removed it).
-const RENAMED_IDS: &[(&str, &str)] = &[("earth_science", "earth_tech_points")];
+const RENAMED_IDS: &[(&str, &str)] = &[("earth_science", "earth_tech_points"), ("bootstrap_tech", "theorize_insight")];
 
 /// Renames every object key and string value equal to an old id in `RENAMED_IDS`.
 fn rename_ids(v: &mut serde_json::Value) {
@@ -906,6 +901,7 @@ impl GameState {
             serde_json::from_str(json).map_err(bad)?
         };
         crate::modules::research::grant_past_flags(&mut g);
+        crate::modules::research::grant_past_projects(&mut g);
         crate::modules::events::fill_chain(&mut g);
         // 431: an older save's last purchase day has no reader.
         g.run.last_purchase = None;

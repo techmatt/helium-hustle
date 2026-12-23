@@ -616,12 +616,12 @@ pub fn on_retire(r: &Rules, g: &mut GameState) {
 
 /// Run start (end of `career::new_run`, after a retirement, a fall or a won timeline
 /// alike): a super timeline's carried resources, and (293) the startup program loaded
-/// into the first tab while Bootstrap holds.
+/// into the first tab while Metaprogramming is owned.
 pub fn run_start(r: &Rules, g: &mut GameState) {
     for (res, v) in std::mem::take(&mut g.saga.carry) {
         g.add(&res, v);
     }
-    if let (Some(loadout), true) = (g.career.startup, super::programs::bootstrap_open(g)) {
+    if let (Some(loadout), true) = (g.career.startup, super::programs::meta_open(g)) {
         // A loadout the tab can't take (a malformed line) fails the load: the tab stays
         // empty. Lines not unlocked yet load, and are passed over free when run.
         let mut h = g.clone();

@@ -54,8 +54,8 @@ pub(super) fn hand_over(
 }
 
 /// The start's unlocks, each granted where the career lacks it; returns those granted.
-/// 296's start (the default): every programming unlock (Process Telemetry's readings and
-/// Bootstrap's lines too) and Artificial Cognition's permanent one (Introspect, the Cortex
+/// 296's start (the default): every programming unlock (the three researches' and program
+/// logic) and Artificial Cognition's permanent one (Introspect, the Cortex
 /// and its free point). Its timeline project stays unbuilt. The old start (294's): only
 /// Programming and Conditional Logic, the rest earned.
 pub(super) fn grant(g: &mut hh_core::GameState, old_start: bool) -> Vec<&'static str> {
@@ -68,16 +68,7 @@ pub(super) fn grant_without(g: &mut hh_core::GameState, old_start: bool, without
     let flags: &[&'static str] = if old_start {
         &["programming", prog::LOGIC_FLAG, prog::IF_FLAG]
     } else {
-        &[
-            "programming",
-            prog::LOGIC_FLAG,
-            prog::IF_FLAG,
-            hh_core::modules::research::PROGRAM_READINGS_FLAG,
-            prog::BOOTSTRAP_FLAG,
-            hh_core::modules::cortex::UNLOCK_FLAG,
-            // 328: the Fringe Institute's, below Bootstrap on its track.
-            prog::variables::VARIABLES_FLAG,
-        ]
+        &["programming", prog::LOGIC_FLAG, prog::IF_FLAG, prog::META_FLAG, hh_core::modules::cortex::UNLOCK_FLAG]
     };
     let mut granted = Vec::new();
     for &f in flags.iter().filter(|f| !without.contains(f)) {
@@ -94,42 +85,12 @@ pub(super) fn act2(g: &hh_core::GameState) -> bool {
     !hh_core::modules::career::act1(g) && g.career.retirements >= 1
 }
 
-/// A clause as Bootstrap would read it: the timeline, run and run day and `%` open (the
-/// ruling's "branches reading the timeline, run or run day"). None: something else still locks
-/// it (a reading Process Telemetry opens, say), and the game skips the line. An open reading
-/// that reads nothing (no timeline yet, a resource with no cap) is a false clause, as in game.
-pub(super) fn clause_open(r: &Rules, g: &hh_core::GameState, c: &Clause) -> Option<bool> {
-    let telemetry = hh_core::modules::research::opens_program_readings(g);
-    let v = match c.reading {
-        Reading::RunNumber => Some(Fx::from_int(i64::from(g.career.run_number))),
-        Reading::Timeline => g.saga.timeline.as_ref().map(|t| Fx::from_int(i64::from(t.number))),
-        Reading::RunDay => Some(Fx::from_int(g.run.day as i64)),
-        _ if c.reading.researched() && !telemetry => return None,
-        _ => prog::reading(r, g, &c.reading),
-    };
-    let Some(v) = v else { return Some(false) };
-    let v = match prog::modulus(g, c) {
-        Some(m) if m > 0 => Fx::from_int(v.floor_int().rem_euclid(i64::from(m))),
-        _ => v,
-    };
-    let value = c.var.as_deref().map_or(c.value, |n| prog::variables::value(g, n));
-    Some(c.cmp.test(v, value))
+/// `lock` is one Metaprogramming lifts, so the hand plays the line.
+fn lifted(lock: &Option<String>) -> bool {
+    lock.as_deref() == Some(prog::META_LOCKED)
 }
 
-/// None: the condition is locked for a reason Bootstrap doesn't lift.
-pub(super) fn holds_open(r: &Rules, g: &hh_core::GameState, c: &Condition) -> Option<bool> {
-    // A locked clause locks the whole line, whatever the other reads.
-    let first = clause_open(r, g, &c.first)?;
-    let Some(j) = &c.rest else { return Some(first) };
-    let second = clause_open(r, g, &j.clause)?;
-    Some(if j.join == Join::And { first && second } else { first || second })
-}
-
-pub(super) fn bootstrap_verb(op: &Op) -> bool {
-    matches!(op, Op::Act { verb: Verb::Focus | Verb::Pick | Verb::SendScience, .. })
-}
-
-/// The action a line would take now, as Bootstrap's program would run it (none: done, or
+/// The action a line would take now, as Metaprogramming's program would run it (none: done, or
 /// nothing the hand does).
 pub(super) fn hand_action(r: &Rules, g: &hh_core::GameState, tab: u32, op: &Op) -> Option<Action> {
     let Op::Act { verb, target, tab: to, amount } = op else { return None };
@@ -175,6 +136,11 @@ pub(super) fn hand_action(r: &Rules, g: &hh_core::GameState, tab: u32, op: &Op) 
             let program = to.map_or(tab, |t| t.at(tab));
             (!prog::holds_loadout(g, at, program)).then_some(Action::LoadLoadout { loadout: at, program })
         }
+        Verb::LoadTalents => {
+            let at = hh_core::modules::cortex::setup_named(g, target)?;
+            (hh_core::modules::cortex::load_blocker(g, at).is_none() && !hh_core::modules::cortex::following(g, at))
+                .then_some(Action::LoadTalents { setup: at })
+        }
         // 410: no hand action for inline lines. A hand can only type them in (`set_program`),
         // which leaves the tab unsaved where the line's load marks it saved, so a later `load`
         // into that tab would be held back for good; the line runs once the game opens it.
@@ -204,8 +170,8 @@ pub(super) fn hand_action(r: &Rules, g: &hh_core::GameState, tab: u32, op: &Op) 
 }
 
 /// The actions the hand takes this look: per tab with a processor (a tab without one runs
-/// nothing), in line order, each Bootstrap verb whose block runs now and every hand line of a
-/// Bootstrap-locked `if` (or its `else`) that holds. An `if` something else locks skips both
+/// nothing), in line order, each line Metaprogramming locks whose block runs now and every hand line of a
+/// Metaprogramming-locked `if` (or its `else`) that holds. An `if` something else locks skips both
 /// bodies, as the game does.
 pub(super) fn hand_actions(r: &Rules, g: &hh_core::GameState) -> Vec<Action> {
     let mut out = Vec::new();
@@ -241,31 +207,23 @@ pub(super) fn hand_actions(r: &Rules, g: &hh_core::GameState) -> Vec<Action> {
                 // 311: a `while` the hand plays is played once, as an `if`.
                 Op::If { when } | Op::While { when } => {
                     let lock = prog::locked(r, g, e);
-                    open.push(match holds_open(r, g, when) {
-                        // 328: an `if` locked for a reason Bootstrap doesn't lift (a variable
-                        // before its unlock) skips both bodies, as in the game.
-                        Some(_) if lock.as_deref().is_some_and(|w| w != prog::BOOTSTRAP_LOCKED) => {
-                            Open { depth: e.depth, outer, holds: false, locked: false, skip: true, taken: false }
-                        }
-                        Some(h) => Open {
-                            depth: e.depth,
-                            outer,
-                            holds: h,
-                            locked: outer_locked || lock.is_some(),
-                            skip: false,
-                            taken: h,
-                        },
-                        None => Open { depth: e.depth, outer, holds: false, locked: false, skip: true, taken: false },
+                    // 328: an `if` locked for a reason Metaprogramming doesn't lift (a panel
+                    // not open) skips both bodies, as in the game.
+                    open.push(if lock.is_some() && !lifted(&lock) {
+                        Open { depth: e.depth, outer, holds: false, locked: false, skip: true, taken: false }
+                    } else {
+                        let h = prog::holds(r, g, when);
+                        let locked = outer_locked || lock.is_some();
+                        Open { depth: e.depth, outer, holds: h, locked, skip: false, taken: h }
                     });
                     continue;
                 }
                 // 438: an `else if` is its chain's next branch: it holds when none above it
-                // did and its own condition does; one the hand can't read, or locked for a
-                // reason Bootstrap doesn't lift, takes the rest of the chain with it.
+                // did and its own condition does; one locked for a reason
+                // Metaprogramming doesn't lift takes the rest of the chain with it.
                 Op::ElseIf { when } => {
                     let lock = prog::locked(r, g, e);
-                    let lifted = lock.as_deref().is_none_or(|w| w == prog::BOOTSTRAP_LOCKED);
-                    let held = holds_open(r, g, when).filter(|_| lifted);
+                    let held = (lock.is_none() || lifted(&lock)).then(|| prog::holds(r, g, when));
                     if let Some(b) = open.last_mut().filter(|b| b.depth == e.depth) {
                         match held {
                             _ if b.skip => {}
@@ -291,12 +249,16 @@ pub(super) fn hand_actions(r: &Rules, g: &hh_core::GameState) -> Vec<Action> {
                 _ => {}
             }
             let (runs, locked) = (outer, outer_locked);
-            // A line locked on its own for another reason (`research cheapest` before
-            // Telemetry, say) stays undone: Bootstrap wouldn't lift that.
+            // A line locked on its own for another reason (a building not unlocked, say) stays
+            // undone: Metaprogramming wouldn't lift that.
             let own = prog::locked(r, g, e);
-            let lifted = own.as_deref().is_none_or(|why| why == prog::BOOTSTRAP_LOCKED);
-            if runs && lifted && (locked || bootstrap_verb(&e.op)) {
-                out.extend(hand_action(r, g, tab, &e.op));
+            if runs && (lifted(&own) || (locked && own.is_none())) {
+                // 328: a variable standing for the line's number, at its value now.
+                let op = match &e.var {
+                    Some(v) => prog::with_var(r, g, e.op.clone(), v),
+                    None => e.op.clone(),
+                };
+                out.extend(hand_action(r, g, tab, &op));
             }
         }
     }

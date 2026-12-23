@@ -44,17 +44,17 @@ to do or not:
 
 **Blocks, loops and `until done:`** (311, 374): how lines nest under `if`, `else`, `while` and `until done`, how a `while` body loops and how an `until done` body runs in passes: [programs-blocks.md](programs-blocks.md).
 
-**Verbs** (`act` lines; `state::Verb`): each verb, when it is done, and Bootstrap's lines:
+**Verbs** (`act` lines; `state::Verb`): each verb, when it is done, and Metaprogramming's lines:
 [programs-verbs.md](programs-verbs.md).
 
 **Conditions** (`<reading> <cmp> <number>`, one optional `and` / `or`), every reading, the
-panel readings (Ideology rank, Tech level), the researched ones Process Telemetry opens, Bootstrap's and `research cheapest`:
+panel readings (Ideology rank, Tech level), Metaprogramming's and `research cheapest`:
 [programs-readings.md](programs-readings.md).
 
 **Variables** (328): named numbers every tab shares, standing anywhere a number goes, set by
-`SET` lines, opened by the Fringe Institute: [programs-variables.md](programs-variables.md).
+`SET` lines, opened by Metaprogramming: [programs-variables.md](programs-variables.md).
 
-**Startup program** (Bootstrap): one saved program loaded into the first tab at the start of
+**Startup program** (Metaprogramming): one saved program loaded into the first tab at the start of
 every run: [programs-verbs.md](programs-verbs.md#startup-program).
 
 **The library** (saved programs, a tab's unsaved edits, and the editor's career-wide lists):
@@ -63,9 +63,9 @@ every run: [programs-verbs.md](programs-verbs.md#startup-program).
 **Locked lines.** A line whose need this run hasn't met is kept, never refused, by
 `set_program`, a loadout or the `load` verb; when run it is passed over free, like a note (a
 locked `if` with its whole chain, a locked `while` or `until done` with its body), and runs once unlocked (`programs::locked`; the view's per-line `locked` says why). Needs: program
-logic (every line but a command), `if`'s flag (an `else`, `else if` and `while` too: no flag of their own), a researched reading's research, a panel reading's panel (431), the fund
-verb's switch, Bootstrap (`focus`, `pick`, `send science`, the readings Run
-number and Timeline, any `%`), and the line's command, building (`build`, `run`; the Mass
+logic (every line but a command), Conditional Logic (the blocks, their readings, `research
+cheapest`), Metaprogramming (*Unlock*, below), a panel reading's panel (431), the fund
+verb's switch, and the line's command, building (`build`, `run`; the Mass
 Driver for `set mass driver`) or research item (shown); not a `fund` line's project (405: it
 runs, a wait until the project opens; [programs-verbs.md](programs-verbs.md)). A locked
 thing reads "requires X" (401, `programs::thing_locked`, the view's per-line `requires`): a
@@ -74,11 +74,22 @@ event's gate by its condition ("4 shipments"), a hidden research item by the fir
 `visible_when` and group `reveal_when` that fails. Display only (the hover card, ui-cards).
 
 **Unlock.** Every line but a command needs the career flag `program_logic`: set (and logged)
-the first day `logic_unlock_processors` processors work, as programs start to run. `if` also
-needs its own flag (draft): `logic_if`, the Conditional Logic project's `flag` reward, held
-while it counts as completed ([projects.md](projects.md)): a `forever` project since 278, so
-for good once done, open only once Programming is owned (348). `while` (311) and `until done` (374) open with it. A loaded `if` or `while`
-not open is locked (*Locked lines*). The view's `if_open` says whether it is open.
+the first day `logic_unlock_processors` processors work, as programs start to run, or held
+with Conditional Logic. Two researches open the rest, each a career flag kept for good (452;
+[research.md](research.md)). A block line or one of Metaprogramming's names its research
+from the start, whatever else it waits for:
+- **Conditional Logic** (`logic_if`): `if`, `else if`, `else`, `while`, `until done:`, every
+  reading but the run and timeline numbers, and `research cheapest`. Reason: "requires
+  Conditional Logic".
+- **Metaprogramming** (`metaprogramming`, `programs::meta_open`): the lines `load "<program>"`,
+  `load {...}`, `load talents`, `assign processors`, `set speed`, `retire`, `focus`, `pick`
+  and `send science` (`Verb::meta`), a variable anywhere in a line, `SET`, the readings Run
+  number and Timeline (`Reading::meta`), any `%` on a reading, and the startup program.
+  Reason: "requires Metaprogramming".
+
+A line of an older save or saved text that funded the Conditional Logic or Bootstrap project,
+or researched Process Telemetry (all three gone in 452), reads as `research conditional logic`
+or `research metaprogramming` (`research::replaced_unlock`). The view's `if_open` says whether it is open.
 
 **Running** (each day; 430, Matt: processors repeat, they never make a program read
 faster, so one line is lit a day and a pass can only end at a day's end). Programs in order;

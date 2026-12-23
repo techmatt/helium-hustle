@@ -45,7 +45,7 @@ text is a modal beat in 2199 (timeline 1). Fleet strength is an estimate
 
 **Act 2's first run opens** (288, what Act 1 no longer has): the first retirement's
 `first_retirement` (flag `retired`): the Retirement panel (voluntary retirement), Blueprint
-Archive, Foundation Grant and Conditional Logic, and Daydreaming, Thought Experiments (Theorize) and
+Archive and Foundation Grant, and Daydreaming, Thought Experiments (Theorize) and
 Recreation Dome Blueprints (the Dome needs them) once each run's Lab is built; `act2_opened`
 (flag `act2`, once the calendar runs): the side quests 2.a and 2.b; Running on Fumes (309,
 by the boredom cap Act 2 has); and the three rank-5 ideology projects, together.

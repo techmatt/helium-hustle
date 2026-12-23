@@ -58,7 +58,7 @@ function percentVerb(verb: Verb): boolean {
   return verb === 'send_science' || verb === 'pay_atlas';
 }
 
-/** The readings a `% N` may go on (293, Bootstrap). */
+/** The readings a `% N` may go on (293). */
 function takesModulo(r: Reading): boolean {
   return r.kind === 'run_day' || r.kind === 'run_number' || r.kind === 'timeline';
 }
@@ -339,7 +339,7 @@ function NumberField({ value, commit, ...rest }: { value: string; commit: (text:
 }
 
 /** One clause: `<reading> [% N] <op> <number>[%]`, `op` one of `>`, `<`, `>=`, `<=`, `=`;
- * the `% N` field on run day, run number and timeline once Bootstrap is built (293). */
+ * the `% N` field on run day, run number and timeline once Metaprogramming is researched (293; 452). */
 function ClauseEdit({ v, c, now, set }: { v: View; c: Clause; now?: { value: string | null; holds: boolean }; set: (c: Clause) => void }) {
   const entries = readingEntries(v, c.reading, (r) => readingLabel(v, r));
   const at = entries.findIndex((en) => en.readings.some((o) => sameEntry(o.reading, c.reading)));
@@ -993,9 +993,10 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
     targets && !known && e.target ? [{ value: e.target, label: targetWords(v, e.target) }, ...targets] : targets;
   const verbs = spec ? v.verbs : [{ verb: e.verb, label: verbLabel(v, e.verb), targets: null }, ...v.verbs];
   const amountText = e.amount == null ? '' : e.amount === 'all' ? allWord(e.verb) : String(e.amount.n);
+  const rest = spec ? '' : actText(v, e).slice(verbLabel(v, e.verb).length).trim();
   return (
     <span class="line-logic" data-verb={e.verb}>
-      <select aria-label="Verb" value={inline ? 'load_program' : e.verb} onChange={(ev) => set({ ...newAct(v, ev.currentTarget.value as Verb), ...(e.depth ? { depth: e.depth } : {}) })}>
+      <select aria-label="Verb" value={inline && spec ? 'load_program' : e.verb} onChange={(ev) => set({ ...newAct(v, ev.currentTarget.value as Verb), ...(e.depth ? { depth: e.depth } : {}) })}>
         {/* A verb with nothing to name yet (Fund with no open project) would make a line the
             engine refuses: offered, not pickable. (391: Load with an empty library names its
             placeholder, so it is pickable.) */}
@@ -1034,9 +1035,9 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
           {loadVerb(e.verb) && <option value={CODE}>code…</option>}
         </select>
       )}
-      {code && <CodeField e={e} set={set} />}
-      {!spec && e.target && <span class="muted">{targetLabel(v, spec, e.verb, e.target)}</span>}
-      {!spec && e.amount != null && <span class="muted">{e.amount === 'all' ? allWord(e.verb) : percentVerb(e.verb) ? `${e.amount.n}%` : e.amount.n}</span>}
+      {code && spec && <CodeField e={e} set={set} />}
+      {/* A verb not on offer: the rest of the line as its text says it. */}
+      {rest && <span class="muted">{rest}</span>}
       {spec?.tab && (
         <label>
           {loadVerb(e.verb) ? 'into' : ''}

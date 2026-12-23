@@ -24,12 +24,6 @@
       "why": "one sentence for every research item a plain Earth Tech row opens (271's grid): the card's effect lines say what each does (docs/rulings/ui-cards.md, *Effect lines*)"
     },
     {
-      "kind": "number",
-      "source": "projects:bootstrap",
-      "match": "says 7,",
-      "why": "the 7 is an example line of program text (`if run day % 7 = 0`), not a number of the game (Matt's placeholder, 429)"
-    },
-    {
       "kind": "duplicate",
       "source": "cortex_effects:serenity-exchange",
       "why": "Knowledge Exchange is one talent five times, once a branch, the same name, icon and effect (Matt, Dec 22; 449: docs/rulings/cortex.md, *The connections*)"

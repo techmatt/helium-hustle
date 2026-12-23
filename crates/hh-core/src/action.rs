@@ -161,7 +161,7 @@ pub enum Action {
         part: String,
     },
     // Draft (042), the later acts (docs/rules/timeline.md):
-    /// Marks a saved program as the startup program (293, Bootstrap; `loadout` null: none).
+    /// Marks a saved program as the startup program (293, Metaprogramming's; `loadout` null: none).
     SetStartup {
         loadout: Option<u32>,
     },
@@ -278,8 +278,8 @@ pub enum Cheat {
     /// a timeline; the row holds as a reached one does, for the rest of the timeline.
     EarthTechRow { upgrade: String },
     /// Every programming unlock owned, free, for the career (293, Matt's ruling 6: the
-    /// client sends it while Cheats are on): Programming, program logic, Conditional Logic,
-    /// Process Telemetry's readings and Bootstrap. Not an accelerator.
+    /// client sends it while Cheats are on): Programming, program logic, Conditional Logic
+    /// and Metaprogramming. Not an accelerator.
     ProgrammingUnlocks,
     /// Switches Sandbox on or off for the current run, at once (256, `cheat::sandbox_hold`):
     /// while on, boredom and the calendar are frozen, the run can't retire, and nothing

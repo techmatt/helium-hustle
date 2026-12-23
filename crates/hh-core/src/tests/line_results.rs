@@ -112,7 +112,7 @@ fn an_edited_line_loses_its_result() {
 fn a_variable_count_is_the_runs_a_partial_counts() {
     let r = rules();
     let mut g = logic_open(&r);
-    g.career.flags.insert(crate::modules::programs::variables::VARIABLES_FLAG.into());
+    super::open_meta(&mut g);
     one_processor(&r, &mut g);
     r.apply(&mut g, &Action::SetVariable { name: "BATCH".into(), value: crate::Fx::from_int(3) }).unwrap();
     let line = Entry { var: Some("BATCH".into()), ..Entry::command("buy_ice", 1) };

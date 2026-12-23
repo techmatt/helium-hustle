@@ -1319,7 +1319,9 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             act(Verb::Research, Some(crate::modules::programs::CHEAPEST.to_string()), None, None)
         }
         ["research", rest @ ..] => {
-            let item = lookup(content().research.iter().map(|x| (&x.id, &x.name)), &rest.join(" "));
+            let name = rest.join(" ");
+            let item = lookup(content().research.iter().map(|x| (&x.id, &x.name)), &name)
+                .or_else(|| crate::modules::research::replaced_unlock(&name).map(str::to_string));
             act(Verb::Research, Some(item.ok_or_else(|| format!("no research {:?}", rest.join(" ")))?), None, None)
         }
         ["load", ..] => {
@@ -1357,7 +1359,11 @@ fn parse_plain(line: &str) -> Result<Op, String> {
                 Some((&"max", head)) => (head.iter().map(|s| s.to_string()).collect(), Some(Amount::All)),
                 _ => tail_amount(rest),
             };
-            let p = lookup(content().projects.iter().map(|x| (&x.id, &x.name)), &p.join(" "));
+            let name = p.join(" ");
+            let p = lookup(content().projects.iter().map(|x| (&x.id, &x.name)), &name);
+            if let Some(id) = p.is_none().then(|| crate::modules::research::replaced_unlock(&name)).flatten() {
+                return Ok(act(Verb::Research, Some(id.to_string()), None, None));
+            }
             act(Verb::Fund, Some(p.ok_or_else(|| format!("no project {:?}", rest.join(" ")))?), None, a)
         }
         [first, ..] => return Err(group_error(&w).unwrap_or_else(|| format!("no command or verb {first:?}"))),

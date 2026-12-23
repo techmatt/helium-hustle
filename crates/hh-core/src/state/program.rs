@@ -200,7 +200,12 @@ impl<'de> Deserialize<'de> for Entry {
             return Ok(e);
         }
         let first = match serde_json::from_value::<StoredEntry>(v.clone()) {
-            Ok(e) => return Ok(Entry { op: e.op.unlegacy(), depth: stored_depth(e.depth, e.indented), var: e.var }),
+            Ok(e) => {
+                let op = e.op.unlegacy();
+                // 452: a `fund` line that now reads `research` has no number for a variable.
+                let var = e.var.filter(|_| !matches!(op, Op::Act { verb: Verb::Research, .. }));
+                return Ok(Entry { op, depth: stored_depth(e.depth, e.indented), var });
+            }
             Err(e) => e,
         };
         // Only a verb line whose verb is gone (293: `pause`, `resume`) falls back to its
@@ -558,8 +563,33 @@ impl Op {
                 let target = focus_target(focus_tracks(&t)).unwrap_or(t);
                 Op::Act { verb: Verb::Focus, target: Some(target), tab, amount }
             }
+            // 452: a line paying for an unlock now research buys that research.
+            Op::Act { verb: verb @ (Verb::Fund | Verb::Research), target: Some(t), tab, amount } => {
+                match crate::modules::research::replaced_unlock(&t) {
+                    Some(id) => Op::Act { verb: Verb::Research, target: Some(id.to_string()), tab: None, amount: None },
+                    None => Op::Act { verb, target: Some(t), tab, amount },
+                }
+            }
             op => op,
         }
+    }
+}
+
+impl Verb {
+    /// Metaprogramming's verbs (452): programs that run other programs and plan across runs.
+    pub fn meta(self) -> bool {
+        matches!(
+            self,
+            Verb::LoadProgram
+                | Verb::LoadInline
+                | Verb::LoadTalents
+                | Verb::AssignProcessors
+                | Verb::SetGameSpeed
+                | Verb::Retire
+                | Verb::Focus
+                | Verb::Pick
+                | Verb::SendScience
+        )
     }
 }
 
@@ -574,14 +604,14 @@ pub enum Verb {
     Run,
     /// `set mass driver <good>` (293): the good the Mass Driver carries.
     SetMassDriver,
-    /// `focus <track>[, <track>...]` (293, Bootstrap; 420: several, the target their ids
+    /// `focus <track>[, <track>...]` (293; 420: several, the target their ids
     /// with `,` between): ticks exactly those Earth Tech tracks, unticks the rest.
     Focus,
-    /// `pick <part>` (293, Bootstrap): takes that part of a "Pick one" row.
+    /// `pick <part>` (293): takes that part of a "Pick one" row.
     Pick,
-    /// `send science <N>%` (293, Bootstrap): the Earth Tech funnel.
+    /// `send science <N>%` (293): the Earth Tech funnel.
     SendScience,
-    /// `load talents "<setup>"` (360, Metaprogramming; was 293's Bootstrap `load cortex`,
+    /// `load talents "<setup>"` (360; was 293's `load cortex`,
     /// still read): loads a saved talent setup, as the Cortex's Load button does.
     #[serde(alias = "load_cortex")]
     LoadTalents,
@@ -661,7 +691,7 @@ pub struct Clause {
     pub reading: Reading,
     pub cmp: Cmp,
     pub value: Fx,
-    /// `% N` on the reading (293, Bootstrap): the reading's remainder by N, read before
+    /// `% N` on the reading (293, Metaprogramming's): the reading's remainder by N, read before
     /// the comparison (`timeline % 4 = 1`). Only on run day, run number and timeline.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub modulo: Option<u32>,
@@ -739,27 +769,26 @@ pub enum Reading {
     /// Pads returning after a launch (403: `shipments::returning`), which neither load nor launch.
     ReturningPads,
     /// A resource's last full day's rate (`Run.day_net`): production less demand,
-    /// a brownout's unmet demand counted (Energy per day is one, 290). A basic gauge
-    /// (295): open with `if` (Conditional Logic), as `Owned` and `RunDay` are.
+    /// a brownout's unmet demand counted (Energy per day is one, 290).
     PerDay { resource: String },
-    /// The number owned of a building (290). A basic gauge (295).
+    /// The number owned of a building (290).
     Owned { building: String },
-    /// The run's day (0 on its first). A basic gauge (295).
+    /// The run's day (0 on its first).
     RunDay,
-    /// The run's number in its timeline (1 for its first; 293, Bootstrap).
+    /// The run's number in its timeline (1 for its first; 293, Metaprogramming's).
     RunNumber,
-    /// The timeline's number (1 for the first; nothing before the calendar; 293, Bootstrap).
+    /// The timeline's number (1 for the first; nothing before the calendar; 293,
+    /// Metaprogramming's).
     Timeline,
-    /// The calendar year (nothing before Act 2's calendar). Researched (`program_readings`,
-    /// Process Telemetry), as every reading below is but the two a panel opens.
+    /// The calendar year (nothing before Act 2's calendar).
     Year,
     /// Calendar years to the swarm's arrival, a fraction, 0 once it has come (nothing
     /// before Act 2's calendar).
     YearsToArrival,
     /// The alert level as a percent of its bar (nothing before Act 2's calendar).
     AlertLevel,
-    /// An ideology axis's rank. (431) Open with `if` once the Ideologies panel is, with no
-    /// research ([`Reading::panel`]).
+    /// An ideology axis's rank. (431) Open with `if` once the Ideologies panel is
+    /// ([`Reading::panel`]).
     IdeologyRank { axis: String },
     /// (431) An Earth Tech track's Tech level (`earth_tech::tech_level`): the nodes reached
     /// on it this timeline by position, 0 before the first. Open with `if` once the Earth
@@ -785,24 +814,8 @@ pub enum Reading {
 }
 
 impl Reading {
-    /// Opened by research (`program_readings`), not offered before it.
-    pub fn researched(&self) -> bool {
-        !matches!(
-            self,
-            Reading::Amount { .. }
-                | Reading::Percent { .. }
-                | Reading::FreeProcessors
-                | Reading::FreeLand
-                | Reading::IdlePads
-                | Reading::ReturningPads
-                | Reading::Variable { .. }
-        ) && !self.basic_gauge()
-            && !self.bootstrap()
-            && self.panel().is_none()
-    }
-
     /// (431, Matt) The panel whose opening opens the reading, once `if` is open: an ideology
-    /// rank with Ideologies, a Tech level with Earth Tech. No research of their own.
+    /// rank with Ideologies, a Tech level with Earth Tech.
     pub fn panel(&self) -> Option<&'static str> {
         match self {
             Reading::IdeologyRank { .. } => Some(crate::modules::ideology::PANEL),
@@ -811,14 +824,9 @@ impl Reading {
         }
     }
 
-    /// A basic gauge (Matt, Dec 8; 295): a day's rate, a building's count owned and the run's
-    /// day, open whenever `if` is (Conditional Logic), with no research of their own.
-    pub fn basic_gauge(&self) -> bool {
-        matches!(self, Reading::PerDay { .. } | Reading::Owned { .. } | Reading::RunDay)
-    }
-
-    /// Opened by Bootstrap (293), not offered before it.
-    pub fn bootstrap(&self) -> bool {
+    /// Metaprogramming's (452): the numbers a program plans across runs by. Every other
+    /// reading opens with Conditional Logic.
+    pub fn meta(&self) -> bool {
         matches!(self, Reading::RunNumber | Reading::Timeline)
     }
 
@@ -1007,7 +1015,7 @@ impl LineResults {
 }
 
 /// (416) Program lines a pointer passed today, (program, line), in the order passed (a line
-/// passed again, again): `Today.breaks`, `locked_loads`, `held_loads` and (446) `failed_loads`,
+/// passed again, again): `Today.breaks`, `held_loads` and (446) `failed_loads`,
 /// `speeds` and `replaced`, which the page stops on (wasm `advance_run`). Display only, as [`LineResults`]: never saved (`Today`'s
 /// `serde(skip)`) and equal to any other.
 #[derive(Debug, Clone, Default)]

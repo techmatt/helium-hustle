@@ -216,7 +216,7 @@ pub fn reward_text(p: &Project) -> Vec<String> {
                 format!("Every run starts with these free: {}", list.join(", "))
             }
             ProjectReward::Modifier { key, value } => format!("{} ×{}", modifier_name(key), two_places(*value)),
-            ProjectReward::Flag { text, .. } | ProjectReward::CareerFlag { text, .. } => text.clone(),
+            ProjectReward::Flag { text, .. } => text.clone(),
             ProjectReward::EarthTechPerDay { track, amount } => format!(
                 "+{} {} Earth Tech a day",
                 two_places(*amount),

@@ -15,7 +15,7 @@ as built: [rules/cheats.md](../rules/cheats.md); the Menu as built: [ui/menu.md]
   nothing older is kept; no cost, penalty or achievement lockout. *Libraries are global:* the
   Programs Library and the Talents library persist outside any save, and no load, restart or
   new game changes them (435: nor the startup mark,
-  [programs-bootstrap.md](programs-bootstrap.md); a stored library a game's engine refuses
+  [programs-startup.md](programs-startup.md); a stored library a game's engine refuses
   is set aside, its mark with it). *Files:* Export and Import libraries (one file for both; import
   merges, new names added, the clashes listed once and overwritten or skipped for the lot; a
   line the game no longer knows still imports, marked as any bad line); Export and Import
@@ -81,7 +81,7 @@ as built: [rules/cheats.md](../rules/cheats.md); the Menu as built: [ui/menu.md]
   shows exactly as a player sees it once unlocked: no "(cheats)" tags, "cheats: ??" labels
   or cheat dimming in any view; Matt checks the real hidden states with Cheats off. **Cheats on owns every programming unlock (Matt,
   2026-12-07; 293)**, free, from day 1 and in existing saves: Programming, Conditional
-  Logic, Process Telemetry's readings and Bootstrap, so Matt can test them at once. Turning
+  Logic and Metaprogramming, so Matt can test them at once. Turning
   Cheats off needn't take them back. It does not mark the game `accelerated` (his play logs
   stay readable). *Defaults (293):* it is a cheat action, so it sets `cheated` like every
   cheat ([rules/cheats.md](../rules/cheats.md)); e2e and browser scripts switch Cheats off

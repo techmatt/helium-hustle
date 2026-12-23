@@ -5,7 +5,6 @@
 use super::support::{at_step as at, build, own, put};
 use super::{f, logic_open, outcomes, rules, set};
 use crate::modules::economy;
-use crate::modules::programs::variables::VARIABLES_FLAG;
 use crate::state::{
     Amount, Clause, Cmp, Condition, Entry, GameState, LineOutcome as O, Op, Reading, Repeat, ResultKind as K, SetValue,
     Verb,
@@ -15,6 +14,7 @@ use crate::{Action, Fx, Rules};
 /// A game with program logic open and `n` processors, all on program A, with power to spare.
 fn game(r: &Rules, n: u32) -> GameState {
     let mut g = logic_open(r);
+    super::open_meta(&mut g);
     own(&mut g, "data_center", n);
     own(&mut g, "solar_panel", 10);
     set(&mut g, "energy", "100");
@@ -148,7 +148,7 @@ fn an_up_to_line_stops_at_its_target_mid_day() {
 fn set_repeats_and_a_condition_is_checked_once() {
     let r = rules();
     let mut g = game(&r, 3);
-    g.career.flags.insert(VARIABLES_FLAG.into());
+    super::open_meta(&mut g);
     r.apply(&mut g, &Action::SetVariable { name: "XX".into(), value: Fx::ZERO }).unwrap();
     let small =
         Condition { first: Clause::new(Reading::Variable { name: "XX".into() }, Cmp::Lt, f("100")), rest: None };

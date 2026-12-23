@@ -399,8 +399,6 @@ function describe(v: View, a: Activity): ComponentChildren {
     case 'project':
       return `Project complete: ${name(v, a.id)}`;
     case 'unlock':
-      // 328: the Fringe Institute opens program variables (`program_variables`).
-      if (a.id === 'program_variables') return 'Programs can now use variables: named numbers every program shares';
       // The program instructions (`program_logic`).
       // 348: Build from its Commands card; the rest from the Programs view.
       return 'Programs can now use Build (a card on Commands), Buy Land and verb lines';

@@ -22,15 +22,13 @@ fn level_of(track: &str) -> Reading {
     Reading::TechLevel { track: track.into() }
 }
 
-/// Timeline 1 running with `if` open and both panels (Ideologies, Earth Tech), no Process
-/// Telemetry.
+/// Timeline 1 running with `if` open and both panels (Ideologies, Earth Tech).
 fn act2(r: &Rules) -> GameState {
     let mut g = revealed(r, 7);
     g.career.flags.insert(programs::LOGIC_FLAG.into());
     super::open_if(&mut g);
     g.run.enabled_panels.insert(ideology::PANEL.into());
     g.run.enabled_panels.insert(earth_tech::PANEL.into());
-    assert!(!crate::modules::research::opens_program_readings(&g));
     g
 }
 
@@ -38,7 +36,7 @@ fn points(g: &mut GameState, track: &str, v: Fx) {
     g.saga.timeline.as_mut().unwrap().earth_tech.tracks.insert(track.into(), v);
 }
 
-/// The item's bar: with no Process Telemetry, `if` offers Tech level with the tracks the
+/// 431's bar: `if` offers Tech level with the tracks the
 /// screen shows and Ideology rank, each under its title, and no Days since a purchase.
 #[test]
 fn rank_and_tech_level_open_with_their_panels_not_research() {
@@ -54,7 +52,6 @@ fn rank_and_tech_level_open_with_their_panels_not_research() {
     assert!(parse_op("if aerospace tech level > 0").is_ok(), "a track by its name");
     for x in v.readings.iter().filter(|x| matches!(x.group, Some("Ideology rank" | "Tech level"))) {
         assert_eq!(Some(x.section), x.group, "a per-thing gauge whose title is its entry");
-        assert!(!x.reading.researched());
     }
     assert!(!v.readings.iter().any(|x| x.label.to_lowercase().contains("since a purchase")));
     // A line reading either runs, with no research.
@@ -72,13 +69,11 @@ fn rank_and_tech_level_open_with_their_panels_not_research() {
     assert!(names.contains(&"Capacity: Free land") && names.contains(&"Run: Run day"), "{names:?}");
 }
 
-/// Before its panel opens a panel reading is not offered, reads nothing and locks its line,
-/// Process Telemetry bought or not.
+/// Before its panel opens a panel reading is not offered, reads nothing and locks its line.
 #[test]
 fn a_panel_reading_waits_for_its_panel() {
     let r = rules();
     let mut g = logic_open(&r);
-    g.career.flags.insert(crate::modules::research::PROGRAM_READINGS_FLAG.into());
     let v = r.view(&g);
     assert!(!v.readings.iter().any(|x| matches!(x.group, Some("Ideology rank" | "Tech level"))));
     assert_eq!(programs::reading(&r, &g, &rank_of("humanist")), None);
@@ -215,8 +210,7 @@ fn a_saved_line_reading_days_since_a_purchase_is_kept_unparsed() {
 fn the_reading_list_is_grouped_under_its_titles_in_order() {
     let r = rules();
     let mut g = act2(&r);
-    g.career.flags.insert(crate::modules::research::PROGRAM_READINGS_FLAG.into());
-    g.career.flags.insert(programs::BOOTSTRAP_FLAG.into());
+    super::open_meta(&mut g);
     g.run.enabled_panels.insert("adversaries".into());
     own(&mut g, "launch_pad", 1);
     g.run.research.insert("market_awareness".into());

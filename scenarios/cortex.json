@@ -5,6 +5,7 @@
     "tick": 0,
     "flags": [
       "fast_speeds",
+      "logic_if",
       "introspect"
     ],
     "resources": {
@@ -48,7 +49,6 @@
     ],
     "projects": [
       "blueprint_archive",
-      "conditional_logic",
       "deep_space_telescope"
     ],
     "events": [

@@ -226,18 +226,20 @@ fn the_battle_is_lost_and_the_temporal_reset_wipes_what_the_ruling_lists() {
 
 /// Matt (219): a fall wipes research back to its starting state, the career's
 /// memory of it included (no item shows or is discounted as bought before);
-/// only the kept (eternal) career-flag items (Programming, Accelerated Scheduling)
+/// only the kept (eternal) career-flag items (Programming, 452's two, Accelerated Scheduling)
 /// stay: research lasts a run or forever, never a timeline (Matt, Dec 4).
 #[test]
 fn a_fall_wipes_research_but_the_eternal_unlocks() {
     let r = rules();
     let mut g = revealed(&r);
     let fresh = r.new_game(7);
-    for id in ["basic_blueprints", "regolith_processing", "programming", "accelerated_scheduling"] {
+    let eternal = ["accelerated_scheduling", "conditional_logic", "metaprogramming", "programming"];
+    for id in ["basic_blueprints", "regolith_processing"].into_iter().chain(eternal) {
         g.run.research.insert(id.into());
         g.career.researched.insert(id.into());
     }
-    for flag in ["programming", "fast_speeds"] {
+    let flags = ["programming", "logic_if", "metaprogramming", "fast_speeds"];
+    for flag in flags {
         g.career.flags.insert(flag.into());
     }
     retire(&r, &mut g, 1);
@@ -246,11 +248,8 @@ fn a_fall_wipes_research_but_the_eternal_unlocks() {
     assert_eq!(g.saga.ended, 1);
     assert_eq!(g.run.research, fresh.run.research, "the run's research is a new game's");
     let kept: Vec<&str> = g.career.researched.iter().map(String::as_str).collect();
-    assert_eq!(kept, ["accelerated_scheduling", "programming"], "only the eternal purchases stay");
-    assert!(
-        g.career.flags.contains("programming") && g.career.flags.contains("fast_speeds"),
-        "Programming and the fast speeds stay"
-    );
+    assert_eq!(kept, eternal, "only the eternal purchases stay");
+    assert!(flags.iter().all(|f| g.career.flags.contains(*f)), "the language and the fast speeds stay");
     assert!(r.view(&g).fast_speeds);
 }
 
@@ -523,12 +522,9 @@ fn finish(r: &crate::Rules, g: &mut GameState, id: &str) {
 
 #[test]
 fn global_projects_effects_last_as_long_as_their_completion() {
-    use crate::modules::{career, programs};
+    use crate::modules::career;
     let r = rules();
     let mut g = revealed(&r);
-    g.career.flags.insert(programs::LOGIC_FLAG.into());
-    // Conditional Logic opens with Programming (348).
-    g.career.flags.insert("programming".into());
     for q in ["qa_voice", "qdeep_space_telescope"] {
         g.career.completed_quests.insert(q.into());
         g.career.seen_events.insert(q.into());
@@ -537,26 +533,20 @@ fn global_projects_effects_last_as_long_as_their_completion() {
     // Archive from the first retirement (Act 1's end, 288) (a day's events).
     g.career.retirements = 1;
     r.advance(&mut g, 1);
-    for id in ["conditional_logic", "blueprint_archive", "deep_space_telescope"] {
+    for id in ["blueprint_archive", "deep_space_telescope"] {
         finish(&r, &mut g, id);
     }
-    assert!(programs::if_unlocked(&g));
     assert!(g.run.research.contains("basic_blueprints") && g.run.research.contains("advanced_blueprints"));
-    assert!(!g.career.flags.contains(programs::IF_FLAG), "no career flag");
     let science = crate::modifiers::modifier(&r, &g, "science_output_mult");
     assert_eq!(science, f("1.1"));
 
-    // The timeline ends: every timeline project's effect goes with its completion; `if`
-    // stays (Conditional Logic is `forever`: program unlocks last a lifetime, 278).
+    // The timeline ends: every timeline project's effect goes with its completion.
     reach_arrival(&r, &mut g);
     assert_eq!(g.saga.ended, 1);
     let v = r.view(&g);
-    assert!(v.if_open && programs::if_unlocked(&g), "if stays open");
     assert!(!g.run.research.contains("basic_blueprints") && !g.run.research.contains("advanced_blueprints"));
     assert!(g.career.completed_quests.contains("qa_voice"), "quests stay completed");
     assert_eq!(crate::modifiers::modifier(&r, &g, "science_output_mult"), f("1"));
-    let cl = v.projects.iter().find(|p| p.id == "conditional_logic").unwrap();
-    assert!(cl.completed, "Conditional Logic stays done");
     for id in ["blueprint_archive", "deep_space_telescope"] {
         let p = v.projects.iter().find(|p| p.id == id).unwrap();
         assert!(p.unlocked && !p.completed, "{id} is offered again");
@@ -579,7 +569,6 @@ fn global_projects_effects_last_as_long_as_their_completion() {
     // The Archive's Blueprints come with every later run of the timeline.
     retire(&r, &mut g, 1);
     assert!(g.run.research.contains("basic_blueprints") && g.run.research.contains("advanced_blueprints"));
-    assert!(programs::if_unlocked(&g));
 }
 
 /// 325: the Telescope no longer speeds a Fund Nationalist (its passive is science and Alert).
@@ -698,7 +687,7 @@ fn scope_icons_show_legacy_until_the_reveal_then_eternal() {
     assert_eq!(research(&v, "programming"), Some("legacy"), "before the reveal, Legacy");
     assert_eq!(research(&v, "regolith_processing"), None, "run-only research shows nothing");
     assert_eq!(
-        project(&v, "conditional_logic"),
+        project(&v, "blueprint_archive"),
         None,
         "every project outlasts a retirement: no tag before the reveal (352)"
     );
@@ -708,7 +697,6 @@ fn scope_icons_show_legacy_until_the_reveal_then_eternal() {
     assert_eq!(research(&v, "programming"), Some("eternal"), "after the reveal, Eternal");
     assert_eq!(research(&v, "regolith_processing"), None);
     assert_eq!(project(&v, "blueprint_archive"), None, "a timeline's end clears it: no tag");
-    assert_eq!(project(&v, "conditional_logic"), Some("eternal"), "a forever project (278)");
     assert_eq!(side(&v, "qbig_launch"), Some("eternal"));
 }
 

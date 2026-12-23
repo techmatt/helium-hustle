@@ -22,7 +22,6 @@ mod art;
 mod atlas;
 mod attention;
 mod battle;
-mod bootstrap;
 mod boredom;
 mod buildings;
 mod buy_at_cap;
@@ -46,6 +45,7 @@ mod line_results;
 mod load_break;
 mod logic;
 mod loops;
+mod metaprogramming;
 mod milestones;
 mod program_fuzz;
 mod programming;
@@ -81,11 +81,7 @@ use crate::{content_hash, Config, Session, RULES_REVISION};
 #[test]
 fn the_golden_starts_with_if_open() {
     let s = crate::driver::golden_start(&baseline()).unwrap();
-    assert!(crate::modules::career::flag_set(&s.state, crate::modules::programs::IF_FLAG));
-    assert!(
-        !s.state.career.flags.contains(crate::modules::programs::IF_FLAG),
-        "Conditional Logic's, not a career flag"
-    );
+    assert!(crate::modules::programs::if_unlocked(&s.state));
     assert_eq!(s.state.tick, 0);
 }
 
@@ -171,8 +167,8 @@ pub(crate) fn baseline_with(edits: &[(&str, &str, serde_json::Value)]) -> Config
     Config::from_value(&v).expect("the edited baseline loads")
 }
 
-/// A new game with program logic open and `if` too: Conditional Logic counted
-/// completed, as the `golden_start` scenario opens it (never a career flag).
+/// A new game with program logic open and Conditional Logic researched (its career flag);
+/// `open_meta` adds Metaprogramming.
 pub(crate) fn logic_open(r: &crate::Rules) -> crate::GameState {
     let mut g = r.new_game(1);
     g.career.flags.insert(crate::modules::programs::LOGIC_FLAG.into());
@@ -180,9 +176,14 @@ pub(crate) fn logic_open(r: &crate::Rules) -> crate::GameState {
     g
 }
 
-/// Opens `if` the way play does: Conditional Logic counted completed.
+/// Opens `if` the way play does: the career flag Conditional Logic sets.
 pub(crate) fn open_if(g: &mut crate::GameState) {
-    crate::modules::projects::mark_completed(g, "conditional_logic");
+    g.career.flags.insert(crate::modules::programs::IF_FLAG.into());
+}
+
+/// Opens Metaprogramming's lines the way play does: the career flag it sets.
+pub(crate) fn open_meta(g: &mut crate::GameState) {
+    g.career.flags.insert(crate::modules::programs::META_FLAG.into());
 }
 
 pub(crate) fn f(s: &str) -> crate::Fx {
@@ -208,9 +209,9 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
 // scripts/wasm-smoke.mjs); never type them (README, *Rules changes*).
-const GOLDEN_REVISION: u32 = 174;
-const GOLDEN_FINGERPRINT: &str = "9da3daacd72002d4";
-const GOLDEN_CONTENT_HASH: &str = "6c8b5ea2de0fe703";
+const GOLDEN_REVISION: u32 = 175;
+const GOLDEN_FINGERPRINT: &str = "b0b0fb8e11adfddf";
+const GOLDEN_CONTENT_HASH: &str = "2f58c7b5672ddc07";
 const GOLDEN_CONFIG_HASH: &str = "7039802c55a533a7";
 
 /// The golden game, played once per test binary and shared by the tests that read it

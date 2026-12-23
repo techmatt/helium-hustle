@@ -22,7 +22,7 @@ $S handsfree --programs out/me/try --trace     # another set; a line per run, it
 $S handsfree --reference --seeds 1,2,3         # the yardstick: the generalist plays on (as `timelines`' skilled)
 $S handsfree --reference --granted             # ... owning the new start's unlocks
 $S handsfree --old-start                       # 294's start
-$S handsfree --without bootstrap,introspect    # the new start less some unlocks
+$S handsfree --without metaprogramming,introspect    # the new start less some unlocks
 $S handsfree --config out/me/cfg.json          # another config (an ablation of a rule; no --set: edit a copy of configs/baseline.json)
 $S handsfree --seeds 1,2,3,4,5,6 --stop-losing 4 # stop once the mean score can't be 4 or less
 $S handsfree --reference --knobs ship_day=0    # a generalist variant (its knobs, as timelines')
@@ -87,28 +87,25 @@ from that day), `CLIMBED` (the earner's flag that frees `research cheapest`) and
   library with the set, and the Talents library with each program's Cortex setup, named
   after the program (360).
 - **The new start (the default, 296)** grants every programming unlock the career lacks:
-  Programming and Conditional Logic (`programming`, `program_logic`, `logic_if`), Process
-  Telemetry's readings, Bootstrap (the career flag), Artificial Cognition's permanent
-  unlock (Introspect, the Cortex and its free point) and (328) program variables; under
-  `--old-start` a set's variable lines stay locked. The timeline project itself is not
+  the three researches (`programming`, `program_logic`, `logic_if`, `metaprogramming`) and
+  Artificial Cognition's permanent unlock (Introspect, the Cortex and its free point). The timeline project itself is not
   built. The report names what was granted. The hand loads the startup program into
   Program A for that first run, leaves one processor on it and the rest free as the game
   starts any run (436; the hypervisor's `assign processors` lines place them), marks it
   startup, and never acts again: the programs alone play.
 - **The old start (`--old-start`, 294's)** grants only Programming and Conditional Logic;
-  the rest must be earned. Before Bootstrap, the hand does only what Bootstrap's lines
-  would do. At each run's start it loads the startup program into Program A, its processors
-  as the run started (one on A). At each look it plays the lines Bootstrap still locks, as if open:
-  `focus`, `pick`, `send science`, and the `load`, `assign processors`,
-  `research` and `retire` lines of a locked `if` (or its `else`) reading the timeline, the
-  run number or a `%` (the run day alone is open with `if` since 295). A command or a
-  `build` in such a block is the program's own work and stays undone. As in the game, a
-  tab with no processor runs nothing, an `if` locked for another reason (any other
-  Telemetry reading) skips both its bodies, a line locked on its own for another reason
-  (`research cheapest` before Telemetry) stays undone, and `focus` on a track not yet open
-  changes nothing. Once Bootstrap is built it marks the startup program and stops.
-- `--without` takes flags out of the new start (`program_readings`, `bootstrap`,
-  `introspect`); without Bootstrap the hand plays its lines as under the old start.
+  the rest must be earned. The hand buys Metaprogramming once it has the science. Until then
+  it does only what that research's lines would do. At each run's start it loads the startup
+  program into Program A, its processors as the run started (one on A). At each look it plays
+  the lines Metaprogramming still locks, as if open: `focus`, `pick`, `send science`, the
+  loads (but not inline code), `assign processors` and `retire`, and the `research` lines of a locked `if` (or its
+  `else`) reading the timeline, the run number, a `%` or a variable. A command or a `build` in
+  such a block is the program's own work and stays undone. As in the game, a tab with no
+  processor runs nothing, an `if` locked for another reason (a panel not open) skips both its
+  bodies, and `focus` on a track not yet open changes nothing. Once Metaprogramming is bought
+  the hand marks the startup program and stops.
+- `--without` takes flags out of the new start (`metaprogramming`, `introspect`); without
+  Metaprogramming the hand plays its lines as under the old start and never buys it.
 - A set the game would refuse (a long name, a misplaced
   `else`) stops the career with an error at the hand-over.
 - Everything else (research, buildings, projects, Earth Tech) is earned in play. No cheats,

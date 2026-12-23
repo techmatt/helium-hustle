@@ -315,7 +315,7 @@ fn until_done_is_locked_before_conditional_logic_and_takes_no_else() {
     g.career.flags.insert(crate::modules::programs::LOGIC_FLAG.into());
     put(&r, &mut g, vec![until(), Entry::command("idle", 1).indent(), Entry::command("idle", 1)]);
     let why = crate::modules::programs::locked(&r, &g, &until()).expect("locked");
-    assert!(why.contains("until done"), "{why}");
+    assert_eq!(why, crate::modules::programs::IF_LOCKED);
     // Locked: passed over free with its body.
     r.advance(&mut g, 1);
     assert_eq!(outcomes(&g), [None, Some(O::Jumped), Some(O::Ran)]);

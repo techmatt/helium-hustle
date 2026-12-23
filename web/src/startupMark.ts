@@ -2,7 +2,7 @@
 // the Program library, which is the player's and outside any save, so the page keeps the
 // marked slot beside its library copy (`STARTUP_KEY`) and puts it back on every game it
 // loads with `set_startup` (store.ts `refresh`); the engine's rule is unchanged. While the
-// game in hand has no Bootstrap the engine holds no mark, and the page moves its own with
+// game in hand has no Metaprogramming the engine holds no mark, and the page moves its own with
 // the library (`markAfterChange`). Also the Settings' "Speed after retirement" choice's
 // reading. Plain TypeScript, so the unit checks load it in Node.
 

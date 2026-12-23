@@ -31,12 +31,12 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   Act 2: Act 1 refuses every retirement, 288), a backstop to a loadout's own `retire` line (062).
   Its programs are data, a loadout file in the repo, updated when the rules or the best
   loadout change; runs until `if` opens (and that one) are the expert's at medium's looks
-  (221); Conditional Logic lasts a lifetime (278), so `if` stays open after that. Its
+  (221); Conditional Logic lasts a lifetime, so `if` stays open after that. Its
   measure is its credits a run and milestones from run 2 on as a share of the author's on the
   same seeds (the ladder's *Hands-off* table, [experiments.md](../experiments.md#measures)).
   *Its start (Matt, 2026-12-01; 203, the default taken):* `if` already open, the golden
-  start (`experiments/handsoff.json`). From a new game it funds Conditional Logic itself
-  until `if` opens, buying Programming first since 348 made the project wait for it, the one
+  start (`experiments/handsoff.json`). From a new game it researches Programming and
+  Conditional Logic itself (452), the one
   sim player that does (326; before, its first player funded only its goal's projects and `if`
   never opened).
 - **View (009, default).** `per_day` and `next_run` keep playing a day or a retirement on a
@@ -100,9 +100,9 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   Act 2's first run ([handsfree.md](../handsfree.md)). Since 296 (Matt, Dec 8) the start owns
   every programming unlock and Artificial Cognition's permanent unlock (Introspect, the
   Cortex and its free point), not the timeline project, and the programs alone act; 294's
-  start (the hand doing only what Bootstrap's lines would) stays as `--old-start`.
+  start (the hand doing only what Metaprogramming's lines would) stays as `--old-start`.
   *Executor defaults (294, 296, until Matt rules):* the unlocks granted at the hand-over if
-  missing (Bootstrap as the career flag, Process Telemetry as its flag, so never re-bought);
+  missing (each research as its career flag, so never re-bought);
   Cortex setups written straight into the library; the generalist plays live to Act 2;
   `--reference` is the plain generalist (`--granted` gives it the new start's unlocks).
 - **Achievements are earned in a mode (Matt, Dec 14; 366).** A player earns them in a

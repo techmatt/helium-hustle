@@ -41,7 +41,7 @@ launch pads all
 if propellant < 67% and energy > 30%
   5x buy propellant
 if science > 49
-  research process_telemetry
+  research conditional_logic
 if run day > 299
   retire
 if boredom > 50%
@@ -95,7 +95,7 @@ fn every_verb_round_trips() {
         act(Verb::Pick, Some("fringe_dividends"), None, None),
         act(Verb::SendScience, None, None, Some(Amount::N(30))),
         act(Verb::LoadTalents, Some("Late Game"), None, None),
-        act(Verb::Research, Some("process_telemetry"), None, None),
+        act(Verb::Research, Some("conditional_logic"), None, None),
         act(Verb::LoadProgram, Some("My Builder 2"), Some(1), None),
         act(Verb::AssignProcessors, None, Some(0), Some(Amount::N(0))),
         act(Verb::Retire, None, None, None),
@@ -349,7 +349,12 @@ fn locked_lines_are_amber_accepted_and_kept() {
     let p = parse(&r, &g, text);
     let st: Vec<_> = p.lines.iter().map(|l| l.status).collect();
     assert_eq!(st, ["amber", "amber", "amber", "amber", "ok", "blank"]);
-    assert!(p.lines[0].reason.as_deref().is_some_and(|w| w.contains("program logic")));
+    assert_eq!(
+        p.lines[0].reason.as_deref(),
+        Some(programs::IF_LOCKED),
+        "a block names its research, program logic or not"
+    );
+    assert!(p.lines[1].reason.as_deref().is_some_and(|w| w.contains("program logic")));
     // `set_program` takes what this run hasn't unlocked; the view says why each waits.
     r.apply(&mut g, &Action::SetProgram { program: 0, entries: p.entries.clone() }).unwrap();
     let v = crate::view::build(&r, &g);
@@ -422,7 +427,15 @@ fn hand_entries_match_the_text_form() {
 fn the_instruction_panel_lists_what_is_revealed_and_each_line_reads() {
     use crate::program_text::{else_indent, instructions};
     let r = rules();
-    let g = logic_open(&r);
+    let mut g = logic_open(&r);
+    // 452: no Metaprogramming entry before its research.
+    let early = instructions(&r, &g, "", 0);
+    assert!(!early.iter().any(|x| x.name == "Metaprogramming"));
+    assert!(!early
+        .iter()
+        .flat_map(|x| &x.items)
+        .any(|i| i.label.starts_with("retire") || i.label.starts_with("load {")));
+    super::open_meta(&mut g);
     let groups = instructions(&r, &g, "", 0);
     let names: Vec<_> = groups.iter().map(|x| x.name).collect();
     assert_eq!(names.first(), Some(&"Commands"));
@@ -510,6 +523,7 @@ fn the_instruction_panel_lists_only_the_short_forms() {
     g.run.research.insert("geopolitical_intelligence".into());
     g.career.flags.insert("overclocking".into());
     super::support::own(&mut g, "launch_pad", 1);
+    super::open_meta(&mut g);
     r.advance(&mut g, 1);
     let groups = instructions(&r, &g, "", 0);
     let group = |name: &str| groups.iter().find(|x| x.name == name).unwrap_or_else(|| panic!("{name}: {groups:?}"));

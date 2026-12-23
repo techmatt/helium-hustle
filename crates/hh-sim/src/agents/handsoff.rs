@@ -4,24 +4,20 @@
 //! loadout change.
 //!
 //! Its first runs, every run until `if` opens and that one (049), are the
-//! author's (with its knobs), with one hand of its own: it funds Conditional
-//! Logic, the project that opens `if`, from what is on hand (326: the author
-//! funds only its goal's projects, so `if` never opened). The loadout guards
+//! author's (with its knobs), with one hand of its own: it buys Programming, then
+//! Conditional Logic, the research that opens `if`, which the author never buys.
+//! The loadout guards
 //! with `if`. From the next run
 //! on, at each reset it puts the loadout's tabs in their programs through the
 //! library, as a player keeping them would (written and saved as
 //! `hands-off N` the first time, loaded after), and seats processors by the
-//! loadout's `seat` line. A tab whose `if`s read a researched reading
-//! (`energy per day`, `speculators`) can't be written before that
-//! research: the first time, it writes the tab without those blocks and
-//! rewrites it whole once the research is done, as a player would (once a
-//! career: the library holds it after). Its only other hand move is a
+//! loadout's `seat` line. Its only other hand move is a
 //! stale-run retirement: once the run has bought nothing (building, research
 //! or land) for `stale_days` days, it retires (no reading says a run
 //! is stale since 431 removed Days since a purchase, so no loadout line does).
 //! docs/agents.md says the same; docs/experiments.md has the measure.
 
-use hh_core::state::{Amount, Entry, Op};
+use hh_core::state::Amount;
 use hh_core::{Action, Fx};
 
 use super::author::{self, Author};
@@ -30,11 +26,6 @@ use super::{Agent, Knobs, Player};
 
 /// The loadout it plays (built in, so the native and wasm players match).
 pub const LOADOUT: &str = include_str!("../../../../configs/sim/handsoff_loadout.txt");
-
-/// The project whose completion opens `if` lines (326: the hands-off player funds it).
-const IF_PROJECT: &str = "conditional_logic";
-/// Days its take of what is on hand is spread over (326; strategy, as the author's capstones).
-const IF_DAYS: i64 = 10;
 
 /// The author's knobs (its first runs), how often it looks afterwards, and
 /// the stale-run retirement's days (`stale_days`, shared with the author).
@@ -49,31 +40,6 @@ fn slot_name(tab: usize) -> String {
     format!("hands-off {}", tab + 1)
 }
 
-/// The lines without each `if` (or `while`) block reading a researched reading, its
-/// `else` and `else if` lines with it; an `else if` reading one takes the rest of its chain,
-/// as a locked one does in play.
-fn without_researched(entries: &[Entry]) -> Vec<Entry> {
-    let mut out = Vec::new();
-    // The depth of the block line being left out.
-    let mut skip: Option<u8> = None;
-    for e in entries {
-        if let Some(d) = skip {
-            if e.depth > d || (e.depth == d && matches!(e.op, Op::Else {} | Op::ElseIf { .. })) {
-                continue;
-            }
-            skip = None;
-        }
-        if let Op::If { when } | Op::ElseIf { when } | Op::While { when } = &e.op {
-            if when.first.reading.researched() || when.rest.as_ref().is_some_and(|j| j.clause.reading.researched()) {
-                skip = Some(e.depth);
-                continue;
-            }
-        }
-        out.push(e.clone());
-    }
-    out
-}
-
 pub struct HandsOff {
     author: Author,
     loadout: Loadout,
@@ -85,9 +51,6 @@ pub struct HandsOff {
     loaded_run: (u32, u32),
     stale_days: u64,
     every: u64,
-    /// Tabs written without their researched blocks, to rewrite whole once
-    /// the research is done.
-    pending: Vec<usize>,
     /// What it has bought this run (buildings owned and research done, and
     /// the land price, which rises with each land bought) and the day that
     /// last changed: the stale-run retirement's clock.
@@ -129,7 +92,6 @@ impl HandsOff {
             stale_days: k.get("stale_days", 300).max(1) as u64,
             every: k.get("every", 10).max(1) as u64,
             bought: ((0, Fx::ZERO), 0),
-            pending: Vec::new(),
         })
     }
 
@@ -141,37 +103,6 @@ impl HandsOff {
     fn run_key(p: &mut Player) -> (u32, u32) {
         let timeline = p.session().state.saga.timeline.as_ref().map_or(0, |t| t.number);
         (timeline, p.view().run)
-    }
-
-    /// Funds the project that opens `if` (Conditional Logic) once it is offered, from what is
-    /// on hand spread over [`IF_DAYS`] days, after the author's look (which stops every project
-    /// but its plan's). 326: the author's plan never funds it since 288 made Act 1 one run, so
-    /// `if` never opened and the hands-off player stayed the author at medium's looks, every
-    /// run touching its programs by hand at its second look.
-    fn fund_if(p: &mut Player) {
-        // 348: Conditional Logic is offered only once Programming is owned: buy it first.
-        let v = p.view();
-        if !v.if_open
-            && !v.projects.iter().any(|x| x.id == IF_PROJECT && x.unlocked)
-            && v.research.iter().any(|r| r.id == super::builder::IF_RESEARCH && r.visible && !r.done)
-        {
-            let _ = p.apply(&Action::Research { research: super::builder::IF_RESEARCH.to_string() });
-        }
-        let v = p.view();
-        let Some(x) = v.projects.iter().find(|x| x.id == IF_PROJECT && x.unlocked && !x.completed) else { return };
-        let want: Vec<(String, Fx)> = x
-            .costs
-            .iter()
-            .filter(|(res, need)| x.progress.get(*res).copied().unwrap_or(Fx::ZERO) < **need)
-            .map(|(res, _)| {
-                let spare = super::amount(v, res).max(Fx::ZERO).mul_ratio(1, IF_DAYS);
-                (res.clone(), spare.min(x.max_rates.get(res).copied().unwrap_or(Fx::ZERO)))
-            })
-            .filter(|(res, rate)| x.rates.get(res).copied().unwrap_or(Fx::ZERO) != *rate)
-            .collect();
-        for (resource, rate) in want {
-            let _ = p.apply(&Action::SetProjectRate { project: IF_PROJECT.to_string(), resource, rate });
-        }
     }
 
     /// A retirement this look began a hands-off run: its reset now, on its day 0 (326: at the
@@ -188,7 +119,6 @@ impl HandsOff {
 
     /// The reset: each of the loadout's tabs into its program, then the seats.
     fn load(&mut self, p: &mut Player) {
-        self.pending.clear();
         // 328: the file's variables, set before the tabs that name them.
         for (name, value) in &self.loadout.variables {
             // A refused variable would only show as its tab refused, below: say why here.
@@ -198,17 +128,10 @@ impl HandsOff {
         }
         for (tab, entries) in &self.loadout.programs {
             let _ = p.put_program(*tab as u32, entries.clone(), Some(&slot_name(*tab)));
-            let held = |p: &mut Player, want: &[Entry]| p.view().programs.get(*tab).is_some_and(|x| x.entries == want);
-            if held(p, entries) {
-                continue;
-            }
-            // Not researched yet: without those blocks for now.
-            let part = without_researched(entries);
-            let _ = p.put_program(*tab as u32, part.clone(), None);
             // A tab the game refused would sit empty every run and the read
             // mean nothing: never silently.
-            assert!(held(p, &part), "{}: Program {} refused at run {}", self.path, tab + 1, p.view().run);
-            self.pending.push(*tab);
+            let held = p.view().programs.get(*tab).is_some_and(|x| x.entries == *entries);
+            assert!(held, "{}: Program {} refused at run {}", self.path, tab + 1, p.view().run);
         }
         let v = p.view();
         let n = v.programs.len();
@@ -232,36 +155,20 @@ impl Agent for HandsOff {
         let run = Self::run_key(p);
         let v = p.view();
         // The loadout guards with `if`: the author plays every run until
-        // `if` opens (a global project offered once Programming is owned, 348; `fund_if` buys
-        // it), and that run.
-        // `if` stays open for good once Conditional Logic is done (a `forever` project).
+        // `if` opens (`builder::learn_if` buys it, for good), and that run.
         if v.if_open {
             self.first_run.get_or_insert(run);
         }
         if !self.hands_off(run) {
             self.author.act(p);
-            Self::fund_if(p);
+            if !p.view().if_open {
+                super::builder::learn_if(p);
+            }
             // The author retired the `if` run: the next run is hands-off from its day 0.
             self.load_new_run(p);
             return;
         }
         if self.loaded_run == run {
-            // Between resets: a pending tab rewritten once its research is done.
-            if !self.pending.is_empty() && v.readings.iter().any(|r| r.reading.researched()) {
-                for tab in std::mem::take(&mut self.pending) {
-                    let entries = self
-                        .loadout
-                        .programs
-                        .iter()
-                        .find(|(t, _)| *t == tab)
-                        .map(|(_, e)| e.clone())
-                        .unwrap_or_default();
-                    let _ = p.put_program(tab as u32, entries.clone(), Some(&slot_name(tab)));
-                    let held = p.view().programs.get(tab).is_some_and(|x| x.entries == entries);
-                    assert!(held, "{}: Program {} refused once researched", self.path, tab + 1);
-                }
-                return;
-            }
             // The stale-run retirement.
             let owned =
                 v.buildings.iter().map(|b| b.owned).sum::<u32>() + v.research.iter().filter(|r| r.done).count() as u32;
@@ -313,34 +220,6 @@ mod tests {
             assert!(*t < v.programs.len(), "tab {}", t + 1);
             assert!(e.len() <= v.max_program_lines, "tab {}: {} lines", t + 1, e.len());
         }
-    }
-
-    /// A researched reading's block goes with its chain; an `else if` on one leaves the
-    /// branches above it (440).
-    #[test]
-    fn researched_blocks_are_left_out() {
-        use hh_core::state::{Clause, Cmp, Condition, Reading};
-        let on = |reading| Condition { first: Clause::new(reading, Cmp::Gt, Fx::from_int(1)), rest: None };
-        let day = || Op::If { when: on(Reading::RunDay) };
-        let researched = || on(Reading::Speculators);
-        let idle = || Entry::command("idle", 1);
-        let chain = |head: Op, next: Op| {
-            vec![
-                Entry::new(head),
-                idle().indent(),
-                Entry::new(next),
-                idle().indent(),
-                Entry::new(Op::Else {}),
-                idle().indent(),
-                idle(),
-            ]
-        };
-        let whole = chain(day(), Op::ElseIf { when: on(Reading::RunDay) });
-        assert_eq!(without_researched(&whole), whole);
-        let under = chain(day(), Op::ElseIf { when: researched() });
-        assert_eq!(without_researched(&under), [&under[..2], &under[6..]].concat());
-        let head = chain(Op::If { when: researched() }, Op::ElseIf { when: on(Reading::RunDay) });
-        assert_eq!(without_researched(&head), head[6..]);
     }
 
     /// `loadout=<path>` plays a file; a missing or bad one is a build error.

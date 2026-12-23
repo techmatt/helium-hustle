@@ -1,9 +1,9 @@
 {
   "name": "everything",
-  "description": "Test everything in Act 1: beats 1.1-1.6 and 1.a done, 1.7 Deep Space Telescope the open quest. A debug state the one-run Act 1 cannot reach in play: a first retirement is behind it, Act 2's side quests 2.a and 2.b are done and Act 2's Blueprint Archive is completed (the Blueprints are bought). Research, Projects, Ideologies, Adversaries, Launch Pads and Retirement are open, if unlocked (Conditional Logic completed); 100,000 credits, 10,000 science (and 2.a's 50), 200 boredom (so relief shows), full stores, 200 free land and a working base with 6 processors. Accelerated Scheduling's career flag is set (50x and 200x offered, for the checks above 10x).",
+  "description": "Test everything in Act 1: beats 1.1-1.6 and 1.a done, 1.7 Deep Space Telescope the open quest. A debug state the one-run Act 1 cannot reach in play: a first retirement is behind it, Act 2's side quests 2.a and 2.b are done and Act 2's Blueprint Archive is completed (the Blueprints are bought). Research, Projects, Ideologies, Adversaries, Launch Pads and Retirement are open, Conditional Logic owned; 100,000 credits, 10,000 science (and 2.a's 50), 200 boredom (so relief shows), full stores, 200 free land and a working base with 6 processors. Accelerated Scheduling's career flag is set (50x and 200x offered, for the checks above 10x).",
   "start": {
     "tick": 0,
-    "flags": ["fast_speeds"],
+    "flags": ["fast_speeds", "logic_if"],
     "resources": {
       "credits": "100000",
       "science": "10000",
@@ -34,7 +34,7 @@
     },
     "panels": [],
     "programs": [],
-    "projects": ["blueprint_archive", "conditional_logic"],
+    "projects": ["blueprint_archive"],
     "events": [
       "qpower_boot_sequence",
       "qfirst_shipment",

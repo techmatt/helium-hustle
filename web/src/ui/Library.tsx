@@ -11,10 +11,10 @@
 // letter S, wherever the layout puts it: `saveKey.ts`). The library is career state in the engine
 // (it outlives retirement, and loading is how a program comes back in a later run); the web
 // client also keeps it in browser storage, so it carries across new games and loaded saves
-// (store.ts, `LIBRARY_KEY`). Once Bootstrap is built (293), one saved program may be marked
+// (store.ts, `LIBRARY_KEY`). Once Metaprogramming is researched (452), one saved program may be marked
 // the startup program: it loads into Program A at every run's start, and its row says so.
 // 435: the mark is the library's too, kept across every load (store.ts `keepStartupMark`);
-// in a game with no Bootstrap it waits, its row still tagged and able to unmark it.
+// in a game with no Metaprogramming it waits, its row still tagged and able to unmark it.
 // Every change is an engine action; the engine checks names and slots. Saving under a name
 // the library holds replaces that program in place (389). A save shows no notice: the row
 // it wrote flashes (392, `savedFlash.ts`); a refused one says why. A saved program's
@@ -69,7 +69,7 @@ export function Library({ v, program }: { v: View; program: number }) {
     }
   }, [open]);
   const lib = v.library;
-  // 435: the mark is the library's. A game with no Bootstrap holds none: the page's own
+  // 435: the mark is the library's. A game with no Metaprogramming holds none: the page's own
   // (`store.startupMark`) shows, waiting, and its row can still unmark it.
   const startup = v.startup_open ? v.startup : store.startupMark;
   const waiting = !v.startup_open;
@@ -226,7 +226,7 @@ export function Library({ v, program }: { v: View; program: number }) {
                       data-waiting={waiting ? '1' : undefined}
                       {...tip(
                         waiting
-                          ? 'The startup program: it loads into Program A at the start of every run once Bootstrap is built'
+                          ? 'The startup program: it loads into Program A at the start of every run once you research Metaprogramming'
                           : 'The startup program: it loads into Program A at the start of every run'
                       )}
                     >

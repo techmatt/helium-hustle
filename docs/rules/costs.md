@@ -104,8 +104,9 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `trade_promotion` | 600 | - |
 | `shipping_efficiency` | 360 | - |
 | `geopolitical_intelligence` | 400 | - |
-| `process_telemetry` | 300 | - |
 | `programming` | 200 | - |
+| `conditional_logic` | 500 | `programming` |
+| `metaprogramming` | 2000 | `conditional_logic` |
 | `ice_extractor_tuning` | 800 | - |
 | `momentum_tether` | 1000 | - |
 | `rapid_cycling` | 2000 | - |

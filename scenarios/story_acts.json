@@ -33,9 +33,9 @@
     },
     "panels": [],
     "programs": [],
+    "flags": ["logic_if"],
     "projects": [
       "blueprint_archive",
-      "conditional_logic",
       "deep_space_telescope"
     ],
     "events": [

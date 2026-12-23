@@ -267,7 +267,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
         .collect();
     group("Buildings on/off", vec![shape("run <building> N", Some("run"), run_things)]);
 
-    // 293: the Mass Driver's good; Bootstrap's Earth Tech and Cortex lines.
+    // 293: the Mass Driver's good; Metaprogramming's Earth Tech lines.
     let mut tl = Vec::new();
     // 376: once the Mass Driver is unlocked at any point this career (the view's verb).
     if v.verbs.iter().any(|x| x.verb == Verb::SetMassDriver) {
@@ -373,8 +373,8 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             (name, op, None, s == programs::SLOW_SPEED_MAX)
         })
         .collect();
-    group(
-        "Metaprogramming",
+    // 452: these lines open with Metaprogramming (the view lists their verbs once it is owned).
+    let meta = if programs::meta_open(g) {
         vec![
             shape("load \"<program>\" into <tab | this>", Some("load_program"), library),
             inline,
@@ -383,8 +383,11 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             shape("load talents \"<setup>\"", Some("load_talents"), setups),
             shape("set speed <speed | pause>", Some("set_speed"), speeds),
             plain(act(Verb::Retire, None, None, None), None),
-        ],
-    );
+        ]
+    } else {
+        Vec::new()
+    };
+    group("Metaprogramming", meta);
 
     // One `if` and one `while` (311), the reading, comparison and number edited in the row
     // (a per-thing gauge's things among the readings, 295).

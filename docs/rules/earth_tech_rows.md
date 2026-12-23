@@ -23,10 +23,8 @@ gap's length: [career.md](career.md)). The other keys rows use: [modifiers.md](m
 ([earth_tech.md](earth_tech.md), *Upgrades*): a modifier `when` a condition holds (271:
 `boredom_above {share}` of the boredom cap; `project_completed {project}`,
 Fringe R9's once-done rule; 293: `all {all}`, every one of a list, no shipped row's since
-295); a row's `once_built {project, name, description}`, the name and description the view
-shows once that project is completed (Fringe R4); `command_output_add {command, resource,
-value}`, more output on each execution (Theorize's Insight, `programs::flows`), with the
-same optional `when` (295: Fringe R4's `project_completed bootstrap`); `science_per_scout {value}`, science a
+295); `command_output_add {command, resource,
+value}`, more output on each execution (Theorize's Insight, `programs::flows`); `science_per_scout {value}`, science a
 run day per swarm scout alive, under the source `scout_study` (in the run's day after the
 speculator bursts, before the day's rate and clamp, so the funnel takes its share;
 `earth_tech::scout_science`).
@@ -75,12 +73,8 @@ kept through every fall) whose reward is science at the start of every run
 (`starting_resources`); once that project is completed, the row's modifier holds instead
 (`when: project_completed`, on Research Labs), and the project is no longer offered.
 
-**Fringe R4, Bootstrap** (293; R4 since 295; `bootstrap_tech`): works as R9 does. The row opens the
-`forever` project Bootstrap ([projects.md](projects.md)), whose `flag` reward `bootstrap`
-opens the programming lines that run whole timelines and the startup program
-([programs-verbs.md](programs-verbs.md)). Once that project is completed, for good, the row
-is **Theorize gives Insight** (`once_built`): Insight from each Theorize
-(`command_output_add`, `when: project_completed bootstrap`), and the project is no longer
-offered. Until then that effect is unavailable. **Fringe R7, Creative Frenzy**
+**Fringe R4, Theorize gives Insight** (`theorize_insight`; 452: as soon as the row is reached,
+with no project; `bootstrap_tech` in an older save, renamed on load): Insight from each Theorize
+(`command_output_add`). **Fringe R7, Creative Frenzy**
 (`creative_frenzy`; plain since 295): `science_output_mult` held only `when` boredom is above a
 share of its cap.

@@ -10,7 +10,7 @@ view's rows, modes and Library: [programs.md](programs.md). Ruling:
 place to add a line there: Blocks has no Add bar, nor the right column's at-a-glance program
 (348: Build is also a Commands card). The engine lists it (`program_text::instructions`, wasm
 `program_instructions`), grouped: Commands, Build, Pads, Buildings on/off, Timeline,
-Research and projects, Metaprogramming, Control flow; the groups flow in two columns (359), a
+Research and projects, Metaprogramming (once researched, 452), Control flow; the groups flow in two columns (359), a
 group never split between them.
 
 - **One entry per instruction shape**, so the list's length doesn't grow with buildings,

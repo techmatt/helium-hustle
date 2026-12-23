@@ -212,7 +212,7 @@ export interface Store {
   /** (435) Settings' "Speed after retirement" (per browser; `pause` by default). */
   afterRetirement: AfterRetirement;
   /** (435) The startup program's slot as the page keeps it beside its library copy
-   * (startupMark.ts): the game's own mark while Bootstrap holds, and while it does not the
+   * (startupMark.ts): the game's own mark once Metaprogramming is researched, and while it does not the
    * mark waiting for it (the Library's row still shows it). */
   startupMark: number | null;
   /** (416) The line the game last broke on (a failed `load`, a `break`): Programs opens on
@@ -894,13 +894,13 @@ function refresh(reset = false, story: 'load' | 'intro' | 'play' = reset ? 'load
 // last stays the startup program across every load. The engine still holds the mark in the
 // career's state (`Career.startup`: a run's start reads it there); the page keeps the slot
 // beside its library copy (`STARTUP_KEY`) and, as it lays the library over a game just
-// loaded, puts the mark back with one `set_startup`. A game with no Bootstrap takes none
+// loaded, puts the mark back with one `set_startup`. A game with no Metaprogramming takes none
 // (the engine refuses it): the mark waits, moved with the library by the page
-// (startupMark.ts `markAfterChange`), and is put back once Bootstrap holds. In a game with
-// Bootstrap every change to its mark is copied to storage at once, as the library's are.
+// (startupMark.ts `markAfterChange`), and is put back once it is researched. In a game with
+// Metaprogramming every change to its mark is copied to storage at once, as the library's are.
 
 /** The game in hand has not been given the stored mark yet (a game just loaded, or one
- * with no Bootstrap so far). */
+ * with no Metaprogramming so far). */
 let markOwed = false;
 
 /** `refresh`'s step for the mark. `library`: the stored library the stored mark was kept
@@ -917,7 +917,7 @@ function keepStartupMark(v: View, reset: boolean, library: string | null, refuse
   let mark: number | null;
   if (text === null) {
     // Never stored (a first visit since 435), or a stored library this game refused: the
-    // game's own mark is the player's. A game with no Bootstrap has none to take, and
+    // game's own mark is the player's. A game with no Metaprogramming has none to take, and
     // none is stored: the next game that has one gives it.
     mark = reset ? own : v.startup;
     markOwed = !v.startup_open;
@@ -940,7 +940,7 @@ function keepStartupMark(v: View, reset: boolean, library: string | null, refuse
     }
     mark = readMark(text, was.length) ?? null;
     if (!v.startup_open) {
-      // Waiting for Bootstrap: the mark moves with the library, as the engine's would.
+      // Waiting for Metaprogramming: the mark moves with the library, as the engine's would.
       if (library !== null && JSON.stringify(v.library) !== library) mark = markAfterChange(was, v.library, mark);
       else if (mark !== null && mark >= v.library.length) mark = null;
       markOwed = true;
@@ -965,8 +965,8 @@ function keepStartupMark(v: View, reset: boolean, library: string | null, refuse
   return v;
 }
 
-/** (435) Unmarks the startup program while it waits for Bootstrap (the Library's row): with
- * Bootstrap the row sends `set_startup` instead. */
+/** (435) Unmarks the startup program while it waits for Metaprogramming (the Library's row): with
+ * it the row sends `set_startup` instead. */
 export function unmarkWaitingStartup(): void {
   if (stoodDown || store.view.startup_open) return;
   storageSet(STARTUP_KEY, markText(null));

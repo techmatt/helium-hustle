@@ -282,7 +282,7 @@ fn project_reward(r: &ProjectReward) -> Vec<Row> {
             .map(|(b, n)| row(format!("run start: {}", bld(b)), "add").value(Fx::from_int(i64::from(*n))))
             .collect(),
         ProjectReward::Modifier { key, value } => vec![modifier_row(key, *value)],
-        ProjectReward::Flag { flag, .. } | ProjectReward::CareerFlag { flag, .. } => {
+        ProjectReward::Flag { flag, .. } => {
             vec![row(format!("flag {flag}"), "flag")]
         }
         ProjectReward::StartingResearch { research } => {
@@ -408,7 +408,7 @@ fn tech_effect(e: &TechEffect) -> Vec<Row> {
     let c = content();
     match e {
         TechEffect::Modifier { key, value, .. } => vec![modifier_row(key, *value)],
-        TechEffect::CommandOutputAdd { command, resource, value, .. } => {
+        TechEffect::CommandOutputAdd { command, resource, value } => {
             let was = c.command(command).and_then(|k| k.produces.get(resource)).copied().unwrap_or(Fx::ZERO);
             vec![row(format!("{} {}", cmd(command), res(resource)), "add")
                 .value(*value)

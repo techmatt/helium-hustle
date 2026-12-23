@@ -73,7 +73,7 @@ Shipyard output no longer reads the tracks ([production.md](production.md)). The
 in row 9, past half the track.
 
 **The funnel** is a setting, `set_earth_tech_funnel {percent}`: 0 to 100 in steps of
-`funnel_step` (a slider; with Bootstrap a program's `send science` line sets it too, and
+`funnel_step` (a slider; with Metaprogramming a program's `send science` line sets it too, and
 `focus` sets the ticks: [programs-verbs.md](programs-verbs.md)). While Earth Tech runs, that share of every science gain (buildings, commands:
 everything passing `attention::produce`) goes to the `earth_tech_points` stock instead of to
 science, 1:1, under the same source (the debug boost applies to it as to science). So at

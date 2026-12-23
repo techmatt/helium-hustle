@@ -39,11 +39,10 @@ fn lower_first(s: &str) -> String {
 /// item or titled event), else its own words.
 pub fn flag(r: &Rules, f: &str) -> String {
     let c = content();
-    let project = c.projects.iter().find(|p| {
-        p.rewards.iter().any(
-            |w| matches!(w, ProjectReward::Flag { flag, .. } | ProjectReward::CareerFlag { flag, .. } if flag == f),
-        )
-    });
+    let project = c
+        .projects
+        .iter()
+        .find(|p| p.rewards.iter().any(|w| matches!(w, ProjectReward::Flag { flag, .. } if flag == f)));
     if let Some(p) = project {
         return p.name.clone();
     }

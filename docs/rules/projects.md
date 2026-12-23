@@ -17,7 +17,7 @@ excess production funding projects: [projects-ships.md](projects-ships.md).
   timeline 1's book: a `timeline` project completed in Act 1 (the Telescope) still counts as
   completed after the reveal, until timeline 1 ends.
 - `forever`: kept through every timeline end, progress and completions both (271: Fringe
-  R9's "100 starting science" and R4's Bootstrap, each no longer offered once completed).
+  R9's "100 starting science", no longer offered once completed).
 
 Funding rates always live in the run: every project's rates are zero at the start of each
 run, so a `timeline` project must be funded again after a retirement (its progress stays).
@@ -116,9 +116,7 @@ waits ([programs-verbs.md](programs-verbs.md)).
 ## Content
 
 `content/projects.json` (eight Ships-group classes: [projects-ships.md](projects-ships.md); the Dyson Sphere: draft, [timeline.md](timeline.md)); every
-row is `timeline` but three `forever`: Fringe's starting science, Bootstrap (293, Fringe R4 since 295; its `bootstrap` flag:
-[programs-verbs.md](programs-verbs.md)) and, since 278, Conditional Logic
-(program unlocks last a lifetime). Each has `scope`, `unlock`, `costs`,
+row is `timeline` but one `forever`: Fringe's starting science. Each has `scope`, `unlock`, `costs`,
 `rewards` (only the Ships group's classes and the Science Institute Grant repeat; no row has `min_days`).
 
 **The rows**: what each draft row (the Telescope, Artificial Cognition, Blueprint Archive and
@@ -126,10 +124,7 @@ the rest) costs and does, [projects-rows.md](projects-rows.md).
 
 **Where they open.** The Projects panel, where a player sees them, opens
 at Friends in High Places' start (quest 1.6; the silent `a_voice_projects` event, a `quest_active`
-condition) with Lunar Cartography (`project_enabled`). Conditional Logic opens with
-Programming (Matt, 348: the silent `programming_projects` event, a `flag_set` condition on
-`programming`), so `if` is never bought before the Programs view, where it is added, exists.
-Act 1 has those and the Telescope only (288). The first retirement, Act 1's end (the silent
+condition) with Lunar Cartography (`project_enabled`). Act 1 has that and the Telescope only (288). The first retirement, Act 1's end (the silent
 `first_retirement` event, fired at Act 1's end, [events.md](events.md)), opens the panel with
 Blueprint Archive and Foundation Grant; the rank-5 projects open from Act 2.
 
