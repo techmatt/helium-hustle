@@ -107,6 +107,10 @@ pub struct Checkpoint {
     /// The player's code it was made with ([`player_code`]; empty in a file made before 273).
     #[serde(default)]
     pub player_code: String,
+    /// The content it was made with, less its prose ([`content_code`]; empty in a file made
+    /// before 457).
+    #[serde(default)]
+    pub content_code: String,
     pub overrides: Vec<Cheat>,
     pub actions: Vec<Stamped>,
     pub state: String,
@@ -255,6 +259,7 @@ impl Maker<'_> {
             day: state.run.day,
             player: self.player.into(),
             player_code: player_code(),
+            content_code: content_code(),
             overrides: overrides.to_vec(),
             actions,
             state: state.to_json(),
@@ -361,9 +366,45 @@ pub fn player_code() -> String {
     hh_core::hash::hex(hh_core::hash::fnv1a64(&bytes))
 }
 
+/// The keys whose strings are only shown to the player: an edit to one leaves the
+/// checkpoints current. A prose key missing here costs a needless rebuild, never a stale file.
+const PROSE_KEYS: &[&str] =
+    &["body", "description", "goal", "payoff", "reward_description", "story", "summary", "text"];
+
+/// The content's version as the checkpoints see it (457): a hash over the embedded content and
+/// battle config less the strings under [`PROSE_KEYS`], as 16 hex digits. A content edit under
+/// the same `RULES_REVISION` (one made while an item is still being written) moves it.
+pub fn content_code() -> String {
+    let files = hh_core::content::file_names().into_iter().filter_map(|n| Some((n, hh_core::content::embedded(n)?)));
+    code_of(files.chain([("battle.json", hh_core::battle::SHIPPED_JSON)]))
+}
+
+fn code_of<'a>(files: impl Iterator<Item = (&'a str, &'a str)>) -> String {
+    fn strip(v: &mut serde_json::Value) {
+        match v {
+            serde_json::Value::Object(m) => {
+                m.retain(|k, v| !(v.is_string() && PROSE_KEYS.contains(&k.as_str())));
+                m.values_mut().for_each(strip);
+            }
+            serde_json::Value::Array(a) => a.iter_mut().for_each(strip),
+            _ => {}
+        }
+    }
+    let mut bytes = Vec::new();
+    for (name, text) in files {
+        let mut v: serde_json::Value = serde_json::from_str(text).expect("embedded content is JSON");
+        strip(&mut v);
+        bytes.extend_from_slice(name.as_bytes());
+        bytes.push(0);
+        bytes.extend_from_slice(v.to_string().as_bytes());
+        bytes.push(0);
+    }
+    hh_core::hash::hex(hh_core::hash::fnv1a64(&bytes))
+}
+
 /// Why the checkpoints under `root` are stale, if they are: an index entry made on another
-/// rules revision, config, player spec or player code ([`player_code`]) than today's (none:
-/// current).
+/// rules revision, config, player spec, player code ([`player_code`]) or content
+/// ([`content_code`]) than today's (none: current).
 pub fn stale(root: &Path) -> Result<Option<String>, String> {
     let index: Vec<serde_json::Value> =
         serde_json::from_str(&crate::files::read(&at(root, &format!("{DIR}/index.json")))?)
@@ -372,6 +413,7 @@ pub fn stale(root: &Path) -> Result<Option<String>, String> {
     let player = crate::vs::skilled_player();
     let player = agents::named(&player).1;
     let code = player_code();
+    let made_of = content_code();
     // The spec's seed and named rows (372): one added, or its `dev` flipped, since they were made.
     let spec: Spec = serde_json::from_str(&crate::files::read(&at(root, SPEC))?).map_err(|e| format!("{SPEC}: {e}"))?;
     let seed = spec.seed.to_string();
@@ -392,6 +434,10 @@ pub fn stale(root: &Path) -> Result<Option<String>, String> {
                 "{}: made on revision {rev:?}, config {h:?}, player {p:?}, player code {k:?}; today {RULES_REVISION}, {hash}, {player}, {code}",
                 c["id"]
             )));
+        }
+        let k = c["content_code"].as_str();
+        if k != Some(&made_of) {
+            return Ok(Some(format!("{}: made on content {k:?}; today {made_of}", c["id"])));
         }
     }
     Ok(None)
@@ -847,6 +893,16 @@ pub fn run(args: &[String]) -> Result<String, Fail> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// 457: a cost edit moves the content's code, a description edit doesn't.
+    #[test]
+    fn the_content_code_moves_with_play_not_prose() {
+        let code = |text: &str| code_of([("research.json", text)].into_iter());
+        let base = code(r#"[{"id":"a","cost":"500","description":"One."}]"#);
+        assert_eq!(base, code(r#"[{"id":"a","cost":"500","description":"Two."}]"#));
+        assert_ne!(base, code(r#"[{"id":"a","cost":"600","description":"One."}]"#));
+        assert_ne!(base, code(r#"[{"id":"a","cost":"500","visible_when":"never","description":"One."}]"#));
+    }
 
     /// The committed spec reads, and each named checkpoint's overrides apply to a game.
     #[test]

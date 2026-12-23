@@ -1,6 +1,7 @@
 [
   {
     "config_hash": "7039802c55a533a7",
+    "content_code": "abd53a16fdaad16b",
     "day": 0,
     "format": "hh-checkpoint/1",
     "id": "qpower_boot_sequence",
@@ -17,6 +18,7 @@
   },
   {
     "config_hash": "7039802c55a533a7",
+    "content_code": "abd53a16fdaad16b",
     "day": 61,
     "format": "hh-checkpoint/1",
     "id": "qsmelting",
@@ -33,6 +35,7 @@
   },
   {
     "config_hash": "7039802c55a533a7",
+    "content_code": "abd53a16fdaad16b",
     "day": 121,
     "format": "hh-checkpoint/1",
     "id": "qfirst_shipment",
@@ -49,6 +52,7 @@
   },
   {
     "config_hash": "7039802c55a533a7",
+    "content_code": "abd53a16fdaad16b",
     "day": 241,
     "format": "hh-checkpoint/1",
     "id": "qfull_load",
@@ -65,6 +69,7 @@
   },
   {
     "config_hash": "7039802c55a533a7",
+    "content_code": "abd53a16fdaad16b",
     "day": 586,
     "format": "hh-checkpoint/1",
     "id": "qtrade",
@@ -81,6 +86,7 @@
   },
   {
     "config_hash": "7039802c55a533a7",
+    "content_code": "abd53a16fdaad16b",
     "day": 779,
     "format": "hh-checkpoint/1",
     "id": "qa_voice",
@@ -97,6 +103,7 @@
   },
   {
     "config_hash": "7039802c55a533a7",
+    "content_code": "abd53a16fdaad16b",
     "day": 1805,
     "format": "hh-checkpoint/1",
     "id": "qdeep_space_telescope",
@@ -113,6 +120,7 @@
   },
   {
     "config_hash": "7039802c55a533a7",
+    "content_code": "abd53a16fdaad16b",
     "day": 0,
     "format": "hh-checkpoint/1",
     "id": "qexperiments_service",
@@ -129,6 +137,7 @@
   },
   {
     "config_hash": "7039802c55a533a7",
+    "content_code": "abd53a16fdaad16b",
     "day": 0,
     "format": "hh-checkpoint/1",
     "id": "act2_start",
@@ -145,6 +154,7 @@
   },
   {
     "config_hash": "7039802c55a533a7",
+    "content_code": "abd53a16fdaad16b",
     "day": 1805,
     "dev": true,
     "format": "hh-checkpoint/1",
@@ -173,6 +183,7 @@
   },
   {
     "config_hash": "7039802c55a533a7",
+    "content_code": "abd53a16fdaad16b",
     "day": 0,
     "format": "hh-checkpoint/1",
     "id": "act2_timeline4",

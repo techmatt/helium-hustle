@@ -55,8 +55,8 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   --max-ticks 8000` shows each run's projects; report it.
 - **The sim players need nothing regenerated** (Matt, 2026-12-03; 221): casual, medium and
   skilled are the generalist, plain heuristics with no stored strategy. The full lane
-  rebuilds stale debug checkpoints into the tree (another revision, config, spec or player
-  code: docs/checkpoints.md; commit them with the change). A
+  rebuilds stale debug checkpoints into the tree (another revision, config, spec, player
+  code or content: docs/checkpoints.md; commit them with the change). A
   `configs/baseline.json` change leaves them stale until then: the page's Set current quest
   says so in `#notice` and stays on a new game (a driver loads one with `checkpoint()` in
   `web/scripts/cdp.mjs`, which throws on that notice), so a browser check before the full

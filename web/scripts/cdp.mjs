@@ -9,7 +9,7 @@
 //                    TAKEOVER_TILES), debugMenu, cheats, setCheats, grant...,
 //                    and the Act 2 routes: clearModals, checkpoint (a quest id:
 //                    `qpower_boot_sequence`), namedCheckpoint (the id of an index.json row with `named: true`:
-//                    `act2_start`, `act2_timeline4`), toAct2, toFirstContact, toArrival
+//                    `act2_start`, `act2_timeline4`), toAct2, toAct2Plain (Cheats off), toFirstContact, toArrival
 //   shortCommand     the buy for a building's short resource (both first-shipment loops)
 //   HH_BROWSER       a browser off the usual paths
 import { spawn, spawnSync } from 'node:child_process';
@@ -478,6 +478,27 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     await speed(0);
     await waitFor(`!!document.querySelector('[data-testid="calendar-year"]')`, 'the calendar', 10000);
   };
+  /** Into Act 2 with Cheats off, paused, for a check of what a player has not unlocked yet:
+   * every other route turns Cheats on, which grants the programming unlocks for good (457).
+   * Starts `scenario`, runs `inAct1` once its first quest is done (Research open), then
+   * completes quests through the debug hook until the calendar shows. */
+  const toAct2Plain = async ({ scenario = 'rich', inAct1 = async () => {}, on } = {}) => {
+    await setCheats(false);
+    await setValue('#scenario', scenario);
+    await click('#start-scenario', 'start the scenario');
+    await sleep(settle);
+    const quest = async () => {
+      await cheat({ kind: 'complete_quest' });
+      await clearModals({ on });
+      await jump(1);
+      await clearModals({ on });
+    };
+    await quest();
+    await inAct1();
+    for (let i = 0; i < 15 && (await year()) < 0; i++) await quest();
+    await speed(0);
+    await waitFor(`!!document.querySelector('[data-testid="calendar-year"]')`, 'the calendar', 10000);
+  };
   /** First Contact's scene on screen, by its id (381: its first slide's "nobody built",
    * matched here until 357 rewrote it, left qa's Act 2 phase short of First Contact). */
   const atFirstContact = () => exists('[data-testid="scene"][data-scene="scouts_first"]');
@@ -550,6 +571,7 @@ export function driver(b, { url, poll = 100, settle = 500, readyMs = 10000, clic
     checkpoint,
     namedCheckpoint,
     toAct2,
+    toAct2Plain,
     atFirstContact,
     toFirstContact,
   };

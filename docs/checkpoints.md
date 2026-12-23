@@ -60,9 +60,10 @@ plays seeds in turn and names the first that fits, to set as `seed` in
 `configs/sim/checkpoints.json`.
 
 **Rebuilt automatically (Matt, 2026-12-03; 221).** One made on another rules revision,
-config, player spec or player code is *stale* (`checkpoints::stale`), and so are all when the
+config, player spec, player code or content is *stale* (`checkpoints::stale`), and so are all when the
 spec's seed moves or a named row is missing from the index or its `dev` flipped (372; another
-`when` alone, or a `content/` edit under the same revision, is not noticed: regenerate by hand). The player code (273,
+`when` alone is not noticed: regenerate by hand). The content (457, `content_code`) is hashed
+less its prose (`checkpoints::PROSE_KEYS`), so a text edit rebuilds nothing. The player code (273,
 `player_code` in each file and the index) is a hash over the sources compiled in that decide
 the generalist's play (`checkpoints::PLAYER_SOURCES`: the generalist and its tables, the
 agents' seat and helpers, `agents/buy.rs`, the builder's research list, the planner's
