@@ -829,6 +829,15 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
               const e = at != null ? result?.entries[at] : undefined;
               const c = e?.op === 'command' ? lineCommand(v, e) : undefined;
               const hover = e?.op === 'command' && c ? commandHelp(c.id, e.count, st?.note) : tip(st?.note);
+              // 466: a warning on a line that runs takes the note's place, its hover both.
+              const warning = lineWarning(result, k);
+              if (warning !== null && k !== brkText) {
+                return (
+                  <div key={k} class="te-row te-note te-note-warns" data-line-warning {...tip(st?.note ? `${warning} Last day: ${st.note}.` : warning)}>
+                    ⚠ {warning}
+                  </div>
+                );
+              }
               if (k === brkText && brk?.reason) {
                 return (
                   <div key={k} class={`te-row te-note te-note-${brk.held ? 'held' : 'failed'} te-break`} data-testid="load-break-why" {...tip(`Load ${brk.held ? 'skipped' : 'failed'}: ${brk.reason}`)}>
@@ -942,6 +951,12 @@ function lineStatuses(v: View, s: Store, program: number, p: ProgramView, r: Par
     out.push(j === null || j === undefined ? { dot: 'none', note: null, title: DOT_TITLE.none, fired: null, repeat: null } : entryStatus(v, s, program, j));
   }
   return out;
+}
+
+/** (466) Text line `k`'s warning, but on a locked line, whose note says that. */
+function lineWarning(r: ParsedText | null, k: number): string | null {
+  const l = r?.lines[k];
+  return l?.status === 'ok' ? l.warning : null;
 }
 
 /** For each draft entry, the program line it is (null: new or changed): by index when the

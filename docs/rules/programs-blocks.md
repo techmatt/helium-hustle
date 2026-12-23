@@ -75,17 +75,17 @@ command short of its energy or past its cap, a `buy` short of credits, an unaffo
 `pick` on a row not reached), or when it is a `build ... up to N` or `buy land up to N` that ran but still
 leaves less than N owned (388: land owned in all, free plus built on), a `set pads <good> up to N` that ran with fewer than N
 pads on the good (456), a `fund <ideology> up to rank K` that ran with the rank still below K (431), or a `fund <project>`
-(not `fund P 0`) whose project is not completed yet, run or not (405; one not open yet is a
-skip);
+(not `fund P 0`) whose project is not completed yet, run or not (405; 466: for a repeatable one,
+not once this timeline, or with `up to N` fewer than N times; one not open yet is a skip);
 anything else is done: a line with no target (a plain `build`, a command, a verb) once it
-runs, an `up to N` once N are owned, an `up to rank K` once the rank is K, a `fund` once its project is completed, an `if` or
+runs, an `up to N` once N are owned, an `up to rank K` once the rank is K, a `fund` once its project is completed (or `up to N` times), an `if` or
 `while` once decided, and (417, Matt) a `buy <resource>` run with that resource at its cap
 (no room for one more buy: held + output > cap; its outcome `done`, nothing bought: the cap is checked before the costs, so one short of
 credits or energy too; commands.md, *Running a command*). An `Nx` buy that fills up partway is
 done (its result partial, "bought 1 of 3, at cap"); one that buys some and then runs short
 of credits is not (partial, a failure). Any other command past its cap is still skipped, not
 done (none outside `buy` makes a capped output now: credits and science have no cap). The view's `targets_met` marks an `up to` line (`build`, `buy land`,
-`set pads`, a Fund line's `up to rank`) whose target is held, or a `fund` line whose project is completed, now by the
+`set pads`, a Fund line's `up to rank`) whose target is held, or a `fund` line whose project is completed (`up to N` times), now by the
 same test (`programs::target_met`); Blocks tints it. A not-done line marks
 every `until done` around it (`Program.unfinished`). A goal an `if` skips counts too (*Skipped goals*); lines
 jumped any other way don't; free lines (a locked one too) check nothing; a verb with nothing to do (no pad ready)
@@ -110,8 +110,8 @@ for good on an `if` that never comes true: the player's to fix, by writing what 
 line without a goal.
 - **A goal** is a target read without running the line (`goal_met`, the test a line that ran takes
   too): `build`, `buy land` and `set pads ... up to N`, `fund <ideology> up to rank K`,
-  `fund <project>` (not `fund P 0`; one you can complete again, a ship or the Science Institute
-  Grant, never meets it) and `research
+  `fund <project> [up to N]` (not `fund P 0`; a repeatable project's, a ship or the Science
+  Institute Grant, is met by one completion this timeline, or by N) and `research
   <item>` (met once researched, this run or for good). Any other line (a command, a plain `build`, a load, another verb,
   `research cheapest`) counts neither way skipped.
 - **The chain.** One that ran a branch, an `else` included (an empty one too), counts that branch

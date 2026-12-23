@@ -23,7 +23,7 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   [scouts.md](scouts.md), *Alert level*); what it revealed (the swarm,
   the calendar, what 1.7 opened) stays for the career, and completing it again replays no
   story. *Default (084):* the science bonus multiplies Research Lab output, not Buy Science. *Defaults (046):* a
-  repeatable row keeps its rates across completions. **Funding cap (Matt, 2026-11-26):** a
+  repeatable row keeps its rates across completions (but a `fund ... up to N` line's, Matt, 466). **Funding cap (Matt, 2026-11-26):** a
   project takes at most a set amount of credits a day and of each other resource (global
   params, `projects` in `configs/baseline.json`, raisable by later unlocks), so a run's
   stockpile can't be dumped in on the last day; a row may still carry a deliberate minimum

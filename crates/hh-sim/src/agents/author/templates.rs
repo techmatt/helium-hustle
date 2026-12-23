@@ -268,7 +268,7 @@ pub(super) fn stock_below(v: &View, resource: &str, need: Fx) -> Clause {
 
 /// An `act` line.
 pub(super) fn act(verb: Verb, target: Option<&str>, amount: Option<Amount>) -> Entry {
-    Entry::new(Op::Act { verb, target: target.map(str::to_string), tab: None, amount })
+    Entry::new(Op::act(verb, target, None, amount))
 }
 
 /// (393) A pad command's line on every pad: Launch Pads (`launch`) or Load Pads.

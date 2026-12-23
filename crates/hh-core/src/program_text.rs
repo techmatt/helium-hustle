@@ -14,7 +14,7 @@ use crate::fx::Fx;
 use crate::modules::programs;
 use crate::rules::Rules;
 use crate::state::{
-    Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, Op, Reading, SetValue, Tab, Verb, THIS_TAB,
+    Amount, Clause, Cmp, Condition, Entry, GameState, Join, Joined, Op, Reading, SetValue, Tab, UpTo, Verb, THIS_TAB,
 };
 
 mod complete;
@@ -244,7 +244,7 @@ pub fn op_text(op: &Op) -> String {
         Op::ElseIf { when } => format!("else if {}", condition_text(when)),
         Op::While { when } => format!("while {}", condition_text(when)),
         Op::UntilDone {} => "until done:".to_string(),
-        Op::Act { verb, target, tab, amount } => {
+        Op::Act { verb, target, tab, amount, up_to } => {
             let t = || target.as_deref().map_or("all".to_string(), name_of);
             let n = || amount.map(|a| format!(" {}", amount_text(a))).unwrap_or_default();
             // 442: `this` as written, never a letter.
@@ -272,10 +272,13 @@ pub fn op_text(op: &Op) -> String {
                 Verb::AssignProcessors => format!("assign processors {}{}", p(), n()),
                 Verb::Retire => "retire".to_string(),
                 // 405: the most a day is `max`.
-                Verb::Fund => match amount {
-                    Some(Amount::All) => format!("fund {} max", t()),
-                    _ => format!("fund {}{}", t(), n()),
-                },
+                Verb::Fund => {
+                    let up_to = up_to.as_ref().map(|k| format!(" up to {}", k.text())).unwrap_or_default();
+                    match amount {
+                        Some(Amount::All) => format!("fund {} max{up_to}", t()),
+                        _ => format!("fund {}{}{up_to}", t(), n()),
+                    }
+                }
                 Verb::PayAtlas => match amount {
                     Some(a) => format!("pay atlas {}%", amount_text(*a)),
                     None => "pay atlas".to_string(),
@@ -781,7 +784,7 @@ fn load_inline(line: &str) -> Result<Option<Op>, String> {
         }
         _ => return Err("load {...} into <tab letter | this>: which tab?".to_string()),
     };
-    Ok(Some(Op::Act { verb: Verb::LoadInline, target: Some(inline_text(&lines)), tab: Some(t), amount: None }))
+    Ok(Some(Op::act(Verb::LoadInline, Some(&inline_text(&lines)), Some(t), None)))
 }
 
 /// `load "<saved program>" into <tab>` or (360) `load talents "<setup>"`, the name taken
@@ -799,9 +802,7 @@ fn load_named(line: &str) -> Result<Option<Op>, String> {
     let lower = rest.to_ascii_lowercase();
     if lower.strip_prefix("talents").is_some_and(|a| a.is_empty() || a.starts_with([' ', '\t', '"', '\u{201c}'])) {
         return match unquote(rest["talents".len()..].trim()).filter(|n| !n.is_empty()) {
-            Some(name) => {
-                Ok(Some(Op::Act { verb: Verb::LoadTalents, target: Some(name.to_string()), tab: None, amount: None }))
-            }
+            Some(name) => Ok(Some(Op::act(Verb::LoadTalents, Some(name), None, None))),
             None => Err("load talents \"<setup>\": the setup's name in quotes".to_string()),
         };
     }
@@ -820,7 +821,7 @@ fn load_named(line: &str) -> Result<Option<Op>, String> {
     if used != tail.len() {
         return Err("words after the program tab".to_string());
     }
-    Ok(Some(Op::Act { verb: Verb::LoadProgram, target: Some(name.to_string()), tab: Some(t), amount: None }))
+    Ok(Some(Op::act(Verb::LoadProgram, Some(name), Some(t), None)))
 }
 
 /// One line (its text without indent, not blank, not a `#` note) as an instruction with
@@ -1030,11 +1031,19 @@ fn unmark(mut op: Op, names: &[String]) -> Result<(Op, Option<String>), String> 
                 *n = 1;
             }
         }
-        Op::Act { verb, amount: Some(Amount::N(n)), .. } => {
-            if let Some(v) = marked(*n, names) {
-                var = Some(v);
-                // A stand-in `set_program` takes: `send science` steps from 0.
-                *n = if *verb == Verb::SendScience { 0 } else { 1 };
+        Op::Act { verb, amount, up_to, .. } => {
+            if let Some(Amount::N(n)) = amount {
+                if let Some(v) = marked(*n, names) {
+                    var = Some(v);
+                    // A stand-in `set_program` takes: `send science` steps from 0.
+                    *n = if *verb == Verb::SendScience { 0 } else { 1 };
+                }
+            }
+            // 466: a `fund` line's `up to` names its own.
+            if let Some(UpTo::N(n)) = up_to {
+                if let Some(v) = marked(*n, names) {
+                    *up_to = Some(UpTo::Var(v));
+                }
             }
         }
         _ => {}
@@ -1231,8 +1240,9 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             c
         ));
     }
-    let act =
-        |verb, target: Option<String>, tab: Option<Tab>, amount: Option<Amount>| Op::Act { verb, target, tab, amount };
+    let act = |verb, target: Option<String>, tab: Option<Tab>, amount: Option<Amount>| {
+        Op::act(verb, target.as_deref(), tab, amount)
+    };
     let up_to = |rest: &[&str]| -> Result<(String, Option<u32>), String> {
         match rest {
             [b @ .., "up", "to", n] => Ok((b.join(" "), Some(count(n)?))),
@@ -1343,16 +1353,22 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             return Err("an ideology is funded up to a rank: fund <ideology> up to rank K".to_string());
         }
         ["fund", rest @ ..] => {
+            // 466: how many to complete, after the amount.
+            let (rest, up_to) = match rest {
+                [head @ .., "up", "to", n] => (head, Some(UpTo::N(count(n)?))),
+                all => (all, None),
+            };
             // 405: `max` the most a day.
             let (p, a) = match rest.split_last() {
                 Some((&"max", head)) => (head.iter().map(|s| s.to_string()).collect(), Some(Amount::All)),
                 _ => tail_amount(rest),
             };
             if a == Some(Amount::All) && rest.last() == Some(&"all") {
-                return Err("fund <project> [N | max]".to_string());
+                return Err("fund <project> [N | max] [up to N]".to_string());
             }
             let p = lookup(content().projects.iter().map(|x| (&x.id, &x.name)), &p.join(" "));
-            act(Verb::Fund, Some(p.ok_or_else(|| format!("no project {:?}", rest.join(" ")))?), None, a)
+            let target = Some(p.ok_or_else(|| format!("no project {:?}", rest.join(" ")))?);
+            Op::Act { verb: Verb::Fund, target, tab: None, amount: a, up_to }
         }
         [first, ..] => return Err(group_error(&w).unwrap_or_else(|| format!("no command or verb {first:?}"))),
         [] => return Err("an empty line".to_string()),
@@ -1373,6 +1389,8 @@ pub struct TextLine {
     /// shipments"), while the thing it names is locked: its name token's card's Locked line.
     /// 437: a `fund` line's project's too, whatever the line's status (405: it waits).
     pub requires: Option<String>,
+    /// (466) What to warn of on a line that reads and runs (`programs::warning`).
+    pub warning: Option<&'static str>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -1434,7 +1452,7 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
     for raw in text.split('\n') {
         let body = raw.trim();
         if body.is_empty() {
-            lines.push(TextLine { entry: None, status: "blank", reason: None, requires: None });
+            lines.push(TextLine { entry: None, status: "blank", reason: None, requires: None, warning: None });
             continue;
         }
         if in_head && !body.starts_with('#') {
@@ -1454,7 +1472,7 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
                         .then(|| programs::variables::name_ok(r, &n).err().or_else(full))
                         .flatten();
                     let status = if why.is_some() { "red" } else { "header" };
-                    lines.push(TextLine { entry: None, status, reason: why, requires: None });
+                    lines.push(TextLine { entry: None, status, reason: why, requires: None, warning: None });
                     continue;
                 }
                 None => in_head = false,
@@ -1499,9 +1517,12 @@ pub fn parse(r: &Rules, g: &GameState, text: &str) -> Parsed {
         // 437: a `fund` line too, which its project never turns amber (405: it waits).
         let fund = matches!(e.op, Op::Act { verb: Verb::Fund, .. });
         let requires = (status == "amber" || fund).then(|| programs::thing_locked(r, g, &e)).flatten();
-        lines.push(TextLine { entry: Some(entries.len()), status, reason, requires });
+        lines.push(TextLine { entry: Some(entries.len()), status, reason, requires, warning: None });
         block = block.after(&e);
         entries.push(e);
+        if let Some(l) = lines.last_mut() {
+            l.warning = programs::warning(&entries, entries.len() - 1);
+        }
     }
     // Lines past the most a program holds: red (set_program refuses the whole).
     let most = r.p.programs.max_entries;

@@ -33,7 +33,9 @@ building's, resource's, research's, project's or Earth Tech track's id or name i
   reading nothing (the clause is false), as `% 0` does;
 - for a line's own number (`Entry.var`): a command's repeat count (its days), `build`'s and `buy land`'s `up to`, a
   verb's amount (`assign processors`, `run`, `set pads ... up to`, `fund`, `send science`,
-  `pay atlas`), but not `all`, or a `SET`'s step (`SET X = X + STEP`).
+  `pay atlas`), but not `all`, or a `SET`'s step (`SET X = X + STEP`);
+- for a `fund` line's `up to` (466; the line's `up_to`), beside its amount: `fund picket RATE up to
+  SHIPS`.
 
 A line's own number is read once a day, when the line takes the day, for all its runs: whole,
 rounded down, at least 0 (a `SET`'s step as it is). A count or `up to` of 0 is **done** (the

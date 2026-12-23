@@ -587,7 +587,7 @@ pub fn edit_program(
     note_edit(r, g, program as usize, &undone, &around, raw as usize, ended);
     // The line itself, its count now done: a goal the edit gave it is still to meet.
     if let Some(j) = to.get(&old_entry).filter(|_| left).map(|&j| j as usize) {
-        if goal_met(r, g, &entries[j].op) == Some(false) {
+        if goal_met(r, g, &resolved(r, g, &entries[j])) == Some(false) {
             mark_unfinished(g, program as usize, j);
         }
     }
@@ -1027,7 +1027,12 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
                 return Err(why.to_string());
             }
         }
-        Op::Act { verb, target, tab, amount } => check_act(r, g, *verb, target.as_deref(), *tab, *amount)?,
+        Op::Act { verb, target, tab, amount, up_to } => {
+            check_act(r, g, *verb, target.as_deref(), *tab, *amount)?;
+            if let Some(n) = up_to {
+                check_up_to(*verb, target.as_deref(), *amount, n)?;
+            }
+        }
         Op::Set { value, .. } => {
             if let crate::state::SetValue::Reading(reading) = value {
                 one(reading)?;
@@ -1338,6 +1343,29 @@ fn check_act(
         }
         _ => Ok(()),
     }
+}
+
+/// (466) A line's `up to` on form: a `fund` line's, of a project that can be built again, from 1,
+/// and not on a rate of 0 (which funds nothing, so would never get there).
+fn check_up_to(
+    verb: Verb,
+    target: Option<&str>,
+    amount: Option<Amount>,
+    up_to: &crate::state::UpTo,
+) -> Result<(), String> {
+    let Some(p) = target.and_then(|t| content().project(t)).filter(|_| verb == Verb::Fund) else {
+        return Err(format!("{} takes no up to N", verb_words(verb)));
+    };
+    if p.repeat.is_none() {
+        return Err(format!("{} is built once, so it takes no up to N", p.name));
+    }
+    if *up_to == crate::state::UpTo::N(0) {
+        return Err(format!("fund {} up to 0", p.name));
+    }
+    if amount == Some(Amount::N(0)) {
+        return Err(format!("fund {} 0 stops the funding, so it takes no up to N", p.name));
+    }
+    Ok(())
 }
 
 /// (328) The line has a number of its own a variable may stand in: a command's repeat

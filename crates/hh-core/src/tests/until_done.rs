@@ -27,9 +27,7 @@ fn fund_lines_hold_the_block_until_every_project_completes() {
     for p in projects {
         g.run.enabled_projects.insert(p.into());
     }
-    let fund = |p: &str| {
-        Entry::new(Op::Act { verb: Verb::Fund, target: Some(p.into()), tab: None, amount: Some(Amount::All) }).indent()
-    };
+    let fund = |p: &str| Entry::new(Op::act(Verb::Fund, Some(p), None, Some(Amount::All))).indent();
     put(&r, &mut g, vec![until(), fund(projects[0]), fund(projects[1]), fund(projects[2]), Entry::command("idle", 1)]);
     let done = |g: &GameState, p: &str| crate::modules::projects::completed(g, p);
     let mut left_on = None;
@@ -76,12 +74,7 @@ fn a_fund_line_ahead_of_its_unlock_waits_in_the_block() {
     use crate::state::{Amount, Verb};
     let r = rules();
     let mut g = logic_open(&r);
-    let line = Entry::new(Op::Act {
-        verb: Verb::Fund,
-        target: Some("foundation_grant".into()),
-        tab: None,
-        amount: Some(Amount::All),
-    });
+    let line = Entry::new(Op::act(Verb::Fund, Some("foundation_grant"), None, Some(Amount::All)));
     put(&r, &mut g, vec![until(), line.indent(), Entry::command("idle", 1)]);
     for _ in 0..6 {
         set(&mut g, "energy", "100");

@@ -200,7 +200,9 @@ function actText(v: View, e: Extract<Entry, { op: 'act' }>): string {
                 ? 'pause'
                 : `${n}x`
               : n;
-  return [verbLabel(v, e.verb), target, tab, amount].filter((s) => s !== '').join(' ');
+  // 466: a Fund line's `up to N`.
+  const upTo = e.up_to != null ? `up to ${e.up_to}` : '';
+  return [verbLabel(v, e.verb), target, tab, amount, upTo].filter((s) => s !== '').join(' ');
 }
 
 /** A reading's value now, floored as Resources shows stocks (held): "energy < 50" failing
@@ -1032,7 +1034,10 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
             // 410: "code…" shows the text box; the line changes once its code reads.
             if (value === CODE) return setCoding(true);
             setCoding(false);
-            set({ ...e, verb: inline ? 'load_program' : e.verb, target: value === '' ? null : value });
+            // 466: a project built only once takes no `up to`.
+            const { up_to: upTo, ...line } = e;
+            const kept = upTo != null && targets?.find((t) => t.value === value)?.up_to ? { up_to: upTo } : {};
+            set({ ...line, ...kept, verb: inline ? 'load_program' : e.verb, target: value === '' ? null : value });
           }}
         >
           {/* 402: Research's and Fund's choices under their panel's headings. */}
@@ -1103,10 +1108,35 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
               const least = e.verb === 'assign_processors' || e.verb === 'fund' || e.verb === 'run' || percentVerb(e.verb) ? 0 : 1;
               if (text === '' && e.verb === 'pay_atlas') set({ ...e, amount: null });
               else if ((text === 'all' || (text === 'max' && e.verb === 'fund')) && spec.amount !== 'up_to' && spec.amount !== 'percent') set({ ...e, amount: 'all' });
-              else if (/^\d{1,9}$/.test(text) && Number(text) >= least) set({ ...e, amount: { n: Number(text) } });
+              else if (/^\d{1,9}$/.test(text) && Number(text) >= least) {
+                // 466: a Fund rate of 0 stops the funding: no `up to` on it.
+                const { up_to: upTo, ...line } = e;
+                set({ ...line, ...(upTo != null && Number(text) > 0 ? { up_to: upTo } : {}), amount: { n: Number(text) } });
+              }
             }}
           />
           {spec.amount === 'percent' ? '%' : ''}
+        </label>
+      )}
+      {spec && (e.up_to != null || targets?.find((t) => t.value === e.target)?.up_to) && amountText !== '0' && (
+        // 466: `fund <project> up to N`, on a project that can be built again (one not open yet
+        // isn't among the targets, but its line may hold a count).
+        <label class="up-to">
+          up to
+          <NumberField
+            inputMode="numeric"
+            placeholder="any"
+            aria-label="Up to"
+            title="Stop once this many are complete this timeline (empty: fund one after another)"
+            value={e.up_to == null ? '' : String(e.up_to)}
+            commit={(text) => {
+              // Empty: no limit. Anything but a whole number from 1 reverts.
+              if (text === '') {
+                const { up_to: _, ...rest } = e;
+                set(rest);
+              } else if (/^\d{1,9}$/.test(text) && Number(text) >= 1) set({ ...e, up_to: Number(text) });
+            }}
+          />
         </label>
       )}
     </span>

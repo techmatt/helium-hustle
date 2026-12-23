@@ -3346,9 +3346,9 @@ Build, sell and switch off your buildings.
 
 Write, save and reuse longer programs.
 
-### `panels:programs.until_done_help.text` 4bb49d3c
+### `panels:programs.until_done_help.text` efe3679a
 
-This line runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once you own N (for pads, once N carry the good), an up to rank K line once that rank is held, a fund line once its project is complete (never, for one you can complete again, such as a ship), a buy line once it runs or its resource is full, any other line once it runs. Goals skipped by an if still have to be met. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix. A break line in the block leaves it early, and a continue line starts a new pass.
+This line runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once you own N (for pads, once N carry the good), an up to rank K line once that rank is held, a fund line once its project is complete (for one you can build again, such as a ship, once the first is complete, or once N are with up to N), a buy line once it runs or its resource is full, any other line once it runs. Goals skipped by an if still have to be met. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix. A break line in the block leaves it early, and a continue line starts a new pass.
 
 ### `panels:programs.continue_help.text` 3a81fa09
 
@@ -3382,9 +3382,9 @@ This line sets how many of a building are switched on: run smelter 2 leaves two 
 
 This line buys a research item, as your click on the item's card on the Research panel does: research basic blueprints. The line fails while you can't pay for the item, and the line is done once you have researched the item.
 
-### `panels:programs.fund_help.text` 7c07dc75
+### `panels:programs.fund_help.text` 5f1e74c8
 
-This line sets how much of each cost a project takes a day, as the rate buttons on the project's card do: N a day, or max for the most the project can take. With no number the line funds at max, and the line is done once the project is complete; the line for one you can complete again, such as a ship, never is. A rate of 0 stops the funding, and that line is done as soon as it runs.
+This line sets how much of each cost a project takes a day, as the rate buttons on the project's card do: N a day, or max for the most the project can take. With no number the line funds at max, and the line is done once the project is complete. A project you can build again, such as a ship, also takes up to N: fund picket max up to 5. That line is done once N are complete this timeline, and the project's funding stops with the last one, even funding you set before the line ran. Without up to N, the line is done after the first one but keeps funding more. A rate of 0 stops the funding, and that line is done as soon as it runs.
 
 ### `panels:programs.fund_ideology_help.text` 59792d1c
 

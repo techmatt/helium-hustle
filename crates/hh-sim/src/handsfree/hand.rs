@@ -93,7 +93,7 @@ fn lifted(lock: &Option<String>) -> bool {
 /// The action a line would take now, as Metaprogramming's program would run it (none: done, or
 /// nothing the hand does).
 pub(super) fn hand_action(r: &Rules, g: &hh_core::GameState, tab: u32, op: &Op) -> Option<Action> {
-    let Op::Act { verb, target, tab: to, amount } = op else { return None };
+    let Op::Act { verb, target, tab: to, amount, .. } = op else { return None };
     let target = target.as_deref();
     match verb {
         Verb::Focus => {
@@ -254,10 +254,7 @@ pub(super) fn hand_actions(r: &Rules, g: &hh_core::GameState) -> Vec<Action> {
             let own = prog::locked(r, g, e);
             if runs && (lifted(&own) || (locked && own.is_none())) {
                 // 328: a variable standing for the line's number, at its value now.
-                let op = match &e.var {
-                    Some(v) => prog::with_var(r, g, e.op.clone(), v),
-                    None => e.op.clone(),
-                };
+                let op = prog::resolved(r, g, e);
                 out.extend(hand_action(r, g, tab, &op));
             }
         }

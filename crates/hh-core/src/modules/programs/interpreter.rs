@@ -4,9 +4,11 @@
 //! every program (`run`). Split from `programs.rs` (230), which keeps the tabs, edits,
 //! checks, processors and overclocks.
 
+use std::borrow::Cow;
+
 use super::*;
 use crate::content::FactorOn;
-use crate::state::{LineResult, ResultKind, Runs};
+use crate::state::{LineResult, ResultKind, Runs, UpTo};
 
 /// The command's unlock holds now.
 pub fn unlocked(g: &GameState, c: &Command) -> bool {
@@ -452,8 +454,8 @@ fn pads_on(g: &GameState, good: &str) -> u32 {
 /// (388) An `up to` line's target held now: `Some(true)` with `build <b> up to N` at N
 /// owned, `buy land up to N` at N land owned in all, or `set pads <good> up to N` with N
 /// pads on the good (the step's own tests, so `until done` and the Blocks tint agree);
-/// (405) `fund <project>` (not `fund P 0`) with the project completed
-/// (`projects::finished`); (431) `fund <axis> up to rank K` with the axis at rank K or
+/// (405) `fund <project>` (not `fund P 0`) with the project completed (466: a repeatable one
+/// at least once this timeline, or with `up to N` N times); (431) `fund <axis> up to rank K` with the axis at rank K or
 /// above; `None` for a line with no target.
 fn held(r: &Rules, g: &GameState, op: &Op) -> Option<bool> {
     match op {
@@ -467,8 +469,9 @@ fn held(r: &Rules, g: &GameState, op: &Op) -> Option<bool> {
         Op::Act { verb: Verb::SetPads, target: Some(good), amount: Some(Amount::N(n)), .. } => {
             Some(pads_on(g, good) >= *n)
         }
-        Op::Act { verb: Verb::Fund, target: Some(p), amount, .. } if *amount != Some(Amount::N(0)) => {
-            content().project(p).map(|p| crate::modules::projects::finished(g, p))
+        Op::Act { verb: Verb::Fund, target: Some(p), amount, up_to, .. } if *amount != Some(Amount::N(0)) => {
+            let n = up_to_count(up_to).unwrap_or(1);
+            content().project(p).map(|p| crate::modules::projects::completions(g, p) >= n)
         }
         _ => None,
     }
@@ -477,17 +480,37 @@ fn held(r: &Rules, g: &GameState, op: &Op) -> Option<bool> {
 /// (388) Per line of the view: an `up to` line's target held now, its number from its
 /// variable when one stands in it (`held`); `None` for a line with no target.
 pub fn target_met(r: &Rules, g: &GameState, e: &Entry) -> Option<bool> {
-    match &e.var {
-        Some(v) => held(r, g, &with_var(r, g, e.op.clone(), v)),
-        None => held(r, g, &e.op),
+    held(r, g, &resolved(r, g, e))
+}
+
+/// (466) A `fund` line's `up to` count, its variable's value in it ([`resolved`]).
+fn up_to_count(up_to: &Option<UpTo>) -> Option<u32> {
+    match up_to {
+        Some(UpTo::N(n)) => Some(*n),
+        _ => None,
     }
+}
+
+/// (466) The warning on a plain `fund` line of a repeatable project inside an `until done:`.
+pub const FUND_ONCE: &str =
+    "This project can be built more than once. Without 'up to N', this line is done after the first one.";
+
+/// (466) What the editors warn of on line `line`, which still runs: [`FUND_ONCE`] on a `fund` of
+/// a repeatable project (not `fund P 0`) with no `up to`, anywhere inside an `until done:`.
+pub fn warning(entries: &[Entry], line: usize) -> Option<&'static str> {
+    let Op::Act { verb: Verb::Fund, target: Some(p), amount, up_to: None, .. } = &entries[line].op else {
+        return None;
+    };
+    let repeats = content().project(p).is_some_and(|p| p.repeat.is_some());
+    let inside = || loops_around(entries, line).iter().any(|&u| matches!(entries[u].op, Op::UntilDone {}));
+    (*amount != Some(Amount::N(0)) && repeats && inside()).then_some(FUND_ONCE)
 }
 
 /// (456) A line's goal met now, for `until done`: [`held`]'s targets, and `research <item>`
 /// once researched; `None` for a line with no goal (a plain command, a plain `build`, a load,
 /// the other verbs, `research cheapest`, a command whose count is a variable at 0). One test for
 /// a line that ran ([`pass_done`]) and one an `if` skipped ([`goals_unmet`]). `op` has its
-/// variable's value in it ([`with_var`]).
+/// variables' values in it ([`resolved`]).
 pub(super) fn goal_met(r: &Rules, g: &GameState, op: &Op) -> Option<bool> {
     match op {
         Op::Command { count: 0, .. } => None,
@@ -633,15 +656,12 @@ fn pad_line(r: &Rules, g: &mut GameState, c: &Command, only: Option<&str>, src: 
 
 /// Runs one `act` line (docs/rules/programs-verbs.md). `Done`: nothing was
 /// left to do (the step only, like a finished `build ... up to N`).
-fn act(
-    r: &Rules,
-    g: &mut GameState,
-    verb: Verb,
-    target: Option<&str>,
-    tab: Option<u32>,
-    amount: Option<Amount>,
-    short: &str,
-) -> LineOutcome {
+fn act(r: &Rules, g: &mut GameState, op: &Op, i: usize, short: &str) -> LineOutcome {
+    let Op::Act { verb, target, tab, amount, up_to } = op else {
+        return LineOutcome::Failed;
+    };
+    // 442: `this` is the tab the line runs in, read now; the line keeps the word.
+    let (verb, target, tab, amount) = (*verb, target.as_deref(), tab.map(|t| t.at(i as u32)), *amount);
     let ok = |res: Result<(), String>| if res.is_ok() { LineOutcome::Ran } else { LineOutcome::Failed };
     match verb {
         Verb::SetPads => {
@@ -809,6 +829,11 @@ fn act(
             if projects::finished(g, p) {
                 return LineOutcome::Done;
             }
+            // 466: so is an `up to N` line at N, and it ends any funding still set, whoever set it.
+            if up_to.is_some() && held(r, g, op) == Some(true) {
+                projects::end_rates(g, &p.id);
+                return LineOutcome::Done;
+            }
             if !projects::unlocked(r, g, p) {
                 return if amount == Some(Amount::N(0)) { LineOutcome::Done } else { LineOutcome::Skipped };
             }
@@ -822,16 +847,11 @@ fn act(
                 }
             };
             let want: Vec<(String, Fx)> = p.costs.keys().map(|res| (res.clone(), rate(res))).collect();
-            let now = g.run.project_rates.get(&p.id);
-            if want.iter().all(|(res, x)| now.and_then(|m| m.get(res)).copied().unwrap_or(Fx::ZERO) == *x) {
-                return LineOutcome::Done;
+            match projects::fund_line(r, g, p, &want, up_to_count(up_to)) {
+                Ok(true) => LineOutcome::Ran,
+                Ok(false) => LineOutcome::Done,
+                Err(_) => LineOutcome::Failed,
             }
-            for (res, rate) in want {
-                if projects::set_rate(r, g, &p.id, &res, rate).is_err() {
-                    return LineOutcome::Failed;
-                }
-            }
-            LineOutcome::Ran
         }
     }
 }
@@ -878,7 +898,7 @@ pub(super) fn loops_around(entries: &[Entry], line: usize) -> Vec<usize> {
 
 /// (374) Whether a step's line counts as done for an `until done` pass: run or done with its
 /// goal, if it has one, met now ([`goal_met`]: 405, a `fund <project>` line only once its
-/// project is completed; 456, a `set pads` line that ran short of its N isn't), or an
+/// project is completed, 466, N times with `up to N`; 456, a `set pads` line that ran short of its N isn't), or an
 /// `if`/`while` decided; not failed or skipped.
 fn pass_done(r: &Rules, g: &GameState, op: &Op, outcome: LineOutcome) -> bool {
     match outcome {
@@ -1023,13 +1043,7 @@ fn goals_unmet(r: &Rules, g: &GameState, p: &Program, from: usize, to: usize) ->
                 locked(r, g, e).is_none() && holds(r, g, when) && goals_unmet(r, g, p, j + 1, end) == Goals::Unmet
             }
             Op::UntilDone {} => locked(r, g, e).is_none() && goals_unmet(r, g, p, j + 1, end) == Goals::Unmet,
-            op => {
-                let met = match &e.var {
-                    Some(v) => goal_met(r, g, &with_var(r, g, op.clone(), v)),
-                    None => goal_met(r, g, op),
-                };
-                met == Some(false) && locked(r, g, e).is_none()
-            }
+            _ => goal_met(r, g, &resolved(r, g, e)) == Some(false) && locked(r, g, e).is_none(),
         };
         if unmet {
             return Goals::Unmet;
@@ -1264,10 +1278,7 @@ fn run_line(
             }
             LineOutcome::Failed
         }
-        // 442: `this` is the tab the line runs in, read now; the line keeps the word.
-        Op::Act { verb, target, tab, amount } => {
-            act(r, g, *verb, target.as_deref(), tab.map(|t| t.at(i as u32)), *amount, short)
-        }
+        Op::Act { .. } => act(r, g, op, i, short),
         Op::Set { var, value } => set_line(r, g, var, value),
         // 328: a count from a variable at 0 or less: done, the day only.
         Op::Command { count: 0, .. } => LineOutcome::Done,
@@ -1545,9 +1556,9 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
             g.run.today.held_loads.0.push((i as u32, line as u32, tab));
         }
         // 328: a variable standing for the line's number reads its value now, once for the day.
-        let op = match &var {
-            Some(v) => with_var(r, g, op, v),
-            None => op,
+        let op = match resolved(r, g, &g.run.programs[i].entries[line]) {
+            Cow::Owned(op) => op,
+            Cow::Borrowed(_) => op,
         };
         if let Some((outcome, to, send)) = check_block(r, g, i, (line, depth), &op) {
             mark(g, outcome);
@@ -1660,23 +1671,38 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
     }
 }
 
+/// (328, 466) The line's instruction with its variables' values now in it: its own number's
+/// ([`with_var`]) and a `fund` line's `up to`.
+pub fn resolved<'a>(r: &Rules, g: &GameState, e: &'a Entry) -> Cow<'a, Op> {
+    let mut op = match &e.var {
+        Some(v) => Cow::Owned(with_var(r, g, e.op.clone(), v)),
+        None => Cow::Borrowed(&e.op),
+    };
+    if let Op::Act { up_to: Some(UpTo::Var(v)), .. } = &e.op {
+        if let Op::Act { up_to, .. } = op.to_mut() {
+            *up_to = Some(UpTo::N(variables::count(g, v)));
+        }
+    }
+    op
+}
+
 /// (328) The line's own number from variable `v`'s value now, whole and at least 0: a
 /// command's count, `build`'s and `buy land`'s `up to`, a verb's amount (`send science`'s down to the
 /// funnel's step, at most 100).
-pub fn with_var(r: &Rules, g: &GameState, op: Op, v: &str) -> Op {
+fn with_var(r: &Rules, g: &GameState, op: Op, v: &str) -> Op {
     let n = variables::count(g, v);
     match op {
         Op::Command { command, target, up_to_rank, .. } => Op::Command { command, target, count: n, up_to_rank },
         Op::Build { building, up_to: Some(_) } => Op::Build { building, up_to: Some(n) },
         Op::BuyLand { up_to: Some(_) } => Op::BuyLand { up_to: Some(n) },
-        Op::Act { verb, target, tab, amount: Some(Amount::N(_)) } => {
+        Op::Act { verb, target, tab, amount: Some(Amount::N(_)), up_to } => {
             let n = if verb == Verb::SendScience {
                 let step = r.p.earth_tech.funnel_step.max(1);
                 n.min(100) / step * step
             } else {
                 n
             };
-            Op::Act { verb, target, tab, amount: Some(Amount::N(n)) }
+            Op::Act { verb, target, tab, amount: Some(Amount::N(n)), up_to }
         }
         // `SET X = X + STEP`: the step's value as it is (not rounded).
         Op::Set { var, value: SetValue::Add(_) } => Op::Set { var, value: SetValue::Add(variables::value(g, v)) },

@@ -66,7 +66,8 @@ talent can drop a cost under what is paid): its
 completion count in its scope rises by one, its progress starts over at zero, its
 `starting_research` items count as bought at once, and the career log records it. A project done for good (no `repeat`)
 drops its rates and is no longer unlocked; a repeatable one keeps its rates and goes on at
-the grown cost.
+the grown cost, but for the rates a `fund ... up to N` line set last, which end the day the N-th
+completes (466; `Run.project_until`), however it was paid.
 
 **Rewards** (`rewards` on the row, a list): each kind, how long it holds and how a repeatable
 row's stack: [projects-rewards.md](projects-rewards.md).
@@ -98,7 +99,8 @@ before it); the UI pops each up and lists it in Events (rulings/story-popups.md,
   resource not among its costs, or a rate below 0 or above that resource's most a day.
 
 A program's `fund <project> [N | max]` line sets the same rates, one N on every cost (each
-capped at its resource's most), and is done once the project is completed; one not open yet
+capped at its resource's most), and is done once the project is completed; a repeatable one's
+takes `up to N`, and takes over the rates, which end with the N-th completion (466); one not open yet
 waits ([programs-verbs.md](programs-verbs.md)).
 
 ## Params

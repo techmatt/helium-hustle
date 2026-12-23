@@ -71,12 +71,12 @@ pub(crate) fn cheat(r: &Rules, g: &mut GameState, c: Cheat) {
 
 /// An `act` line: `verb target [tab] [amount]`.
 pub(crate) fn act(verb: Verb, target: Option<&str>, tab: Option<u32>, amount: Option<Amount>) -> Entry {
-    Entry::new(Op::Act { verb, target: target.map(str::to_string), tab: tab.map(Tab::At), amount })
+    Entry::new(Op::act(verb, target, tab.map(Tab::At), amount))
 }
 
 /// (442) An `act` line naming `this` as its tab.
 pub(crate) fn act_this(verb: Verb, target: Option<&str>, amount: Option<Amount>) -> Entry {
-    Entry::new(Op::Act { verb, target: target.map(str::to_string), tab: Some(Tab::This), amount })
+    Entry::new(Op::act(verb, target, Some(Tab::This), amount))
 }
 
 /// Retires the run the way play does: the Retirement panel open, then `Retire`.

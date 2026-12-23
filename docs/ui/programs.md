@@ -39,11 +39,18 @@ line, the ticked ones filled (`ProgramLogic.tsx` `MultiTarget`, `multiTarget.ts`
 ticked one stays, since the line names at least one.
 
 In Blocks (388) an `up to` line whose target is held now (`build ... up to N`, `buy land up
-to N`, `set pads ... up to N`, a Fund row's "up to rank" box, 431; the view's `targets_met`, the test `until done` uses) has its
+to N`, `set pads ... up to N`, a Fund row's "up to rank" box, 431, a `fund` row's project complete, or `up to N` times, 466; the view's `targets_met`, the test `until done` uses) has its
 editor box tinted light green, in an `until done` block or not; other lines never are (their
 done is per pass). Buy Land's row has Build's "up to" field (empty: buy every pass) and a
 "have N" slot, the land owned in all. An `if` or `while` clause's state now is a small filled
 box, dark green true, dark red false (its value in the hover).
+
+**`fund ... up to N` and its warning** (466). A Fund row on a project that can be built again (the
+target choice's `up_to`) has an "up to" field after its amount, empty for no limit; it goes with a
+project built once and with a rate of 0. A plain one inside an `until done:` carries the view's
+`warnings` text (`programs::warning`): in Blocks and the right column an amber "⚠ done after the first
+one" in the status slot (a failure or a lock takes its place), the whole text in its hover and the row's; in
+Text the whole text in amber in the notes column. It is not a lock: the row and the dot stay as the line ran.
 
 **A command row's hover is the command's card** (Matt, Dec 12; 344): the help card titled
 with the command's name (× its repeat count), the row's status ("Today: failed.

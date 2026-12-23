@@ -365,7 +365,7 @@ fn equals_and_remainders_read_and_check() {
 #[test]
 fn load_talents_and_pick_read_as_a_player_types_them() {
     let parse = crate::program_text::parse_op;
-    let talents = |name: &str| Op::Act { verb: Verb::LoadTalents, target: Some(name.into()), tab: None, amount: None };
+    let talents = |name: &str| Op::act(Verb::LoadTalents, Some(name), None, None);
     assert_eq!(parse("load talents \"Late Game\"").unwrap(), talents("Late Game"));
     assert_eq!(parse("load talents \"A into B\"").unwrap(), talents("A into B"));
     for bad in ["load talents", "load talents \"\"", "load talents Late Game", "load talents A into B"] {

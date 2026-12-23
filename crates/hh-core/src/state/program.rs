@@ -102,10 +102,10 @@ impl From<StoredEntry> for Entry {
         let op = match e.op {
             // 420: a `focus` line's tracks in their own order, each once, however a client
             // or a file listed them (one target for one set of tracks).
-            Op::Act { verb: Verb::Focus, target: Some(t), tab, amount } => {
+            Op::Act { verb: Verb::Focus, target: Some(t), tab, amount, up_to } => {
                 use crate::modules::earth_tech::{focus_target, focus_tracks};
                 let target = focus_target(focus_tracks(&t)).unwrap_or(t);
-                Op::Act { verb: Verb::Focus, target: Some(target), tab, amount }
+                Op::Act { verb: Verb::Focus, target: Some(target), tab, amount, up_to }
             }
             op => op,
         };
@@ -211,7 +211,7 @@ impl Entry {
     }
 
     /// (328) Every program variable the line names: its number's, its clauses' (either
-    /// side) and a `SET` line's own.
+    /// side), a `SET` line's own and (466) a `fund` line's `up to`.
     pub fn variables(&self) -> Vec<&str> {
         let mut out: Vec<&str> = self.var.iter().map(String::as_str).collect();
         match &self.op {
@@ -234,6 +234,7 @@ impl Entry {
                     out.push(name);
                 }
             }
+            Op::Act { up_to: Some(UpTo::Var(v)), .. } => out.push(v),
             _ => {}
         }
         out
@@ -306,7 +307,7 @@ impl Entry {
             Op::Breakpoint {} => "breakpoint".to_string(),
             Op::While { when } => format!("while {}", when.describe()),
             Op::UntilDone {} => "until done".to_string(),
-            Op::Act { verb, target, tab, amount } => {
+            Op::Act { verb, target, tab, amount, up_to } => {
                 let mut t =
                     serde_json::to_value(verb).ok().and_then(|v| v.as_str().map(str::to_string)).unwrap_or_default();
                 if let Some(x) = target {
@@ -322,6 +323,9 @@ impl Entry {
                     Some(Amount::N(n)) => t = format!("{t} {n}"),
                     Some(Amount::All) => t = format!("{t} all"),
                     None => {}
+                }
+                if let Some(n) = up_to {
+                    t = format!("{t} up to {}", n.text());
                 }
                 t
             }
@@ -469,6 +473,11 @@ pub enum Op {
         tab: Option<Tab>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         amount: Option<Amount>,
+        /// (466) `fund <project> [amount] up to N`, a repeatable project's line only: done once
+        /// the project has completed N times this timeline, its rates, which the line takes over,
+        /// ending with the N-th (`Run::project_until`). Absent for a line with no count.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        up_to: Option<UpTo>,
     },
     /// (328) `SET <VAR> = ...` (the day, once per running processor): gives a program variable a number, a
     /// reading's value, or itself plus or minus a number
@@ -504,6 +513,11 @@ impl Op {
     /// rank`: the one place a plain one is spelled out, so a new field is one edit.
     pub fn command(command: impl Into<String>, target: Option<&str>, count: u32) -> Op {
         Op::Command { command: command.into(), target: target.map(str::to_string), count, up_to_rank: None }
+    }
+
+    /// An `act` line with no `up to`: the one place a plain one is spelled out.
+    pub fn act(verb: Verb, target: Option<&str>, tab: Option<Tab>, amount: Option<Amount>) -> Op {
+        Op::Act { verb, target: target.map(str::to_string), tab, amount, up_to: None }
     }
 
     /// A note or unparsed line: free, never runs, no outcome.
@@ -573,9 +587,9 @@ pub enum Verb {
     AssignProcessors,
     /// `retire`: a voluntary retirement at the day's end.
     Retire,
-    /// `fund <project> [N | max]` (`max` is `Amount::All`): sets
+    /// `fund <project> [N | max] [up to N]` (`max` is `Amount::All`): sets
     /// the project's daily rate on each of its costs, as the Projects panel does; done once
-    /// the project is completed.
+    /// the project is completed (466: a repeatable one, once this timeline, or N times).
     Fund,
     /// (306) `pay atlas [N%]`: ATLAS's daily Insight rate at N% of today's ask (at most the
     /// most allowed); with no amount, matching the ask (the default).
@@ -606,6 +620,25 @@ pub enum SetValue {
 pub enum Amount {
     N(u32),
     All,
+}
+
+/// (466) A `fund` line's `up to`: a whole number (JSON `3`), or the program variable standing
+/// for it (JSON `"SHIPS"`; the line's own `var` is its amount's), read when the line runs.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum UpTo {
+    N(u32),
+    Var(String),
+}
+
+impl UpTo {
+    /// As a line writes it.
+    pub fn text(&self) -> String {
+        match self {
+            UpTo::N(n) => n.to_string(),
+            UpTo::Var(v) => v.clone(),
+        }
+    }
 }
 
 /// One clause, or two joined by `and` / `or`.

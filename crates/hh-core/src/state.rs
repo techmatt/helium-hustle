@@ -406,6 +406,10 @@ pub struct Run {
     pub ideology_moves: BTreeMap<String, BTreeMap<String, Fx>>,
     /// Project funding rates per day: project -> resource -> rate.
     pub project_rates: BTreeMap<String, BTreeMap<String, Fx>>,
+    /// (466) The rates a `fund ... up to N` line set: project -> resource -> the N whose
+    /// completion ends the rate. A rate set since any other way has no entry. Absent while empty.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub project_until: BTreeMap<String, BTreeMap<String, u32>>,
     /// The last drain's take of each funded resource the stock couldn't fully
     /// cover (project -> resource -> take): the actual rate the Projects view
     /// and `days_to_done` show. A resource met in full has no entry.
@@ -530,6 +534,7 @@ fn dropped<'de, D: serde::Deserializer<'de>>(d: D) -> Result<(), D::Error> {
 /// Everything that persists across retirements.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[allow(clippy::manual_non_exhaustive)] // `flag_research` is an old save's key, not a guard
 pub struct Career {
     pub run_number: u32,
     pub retirements: u32,

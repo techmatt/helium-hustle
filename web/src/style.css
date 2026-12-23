@@ -979,6 +979,10 @@ ul.plain {
   color: var(--accent-text);
   background: var(--warn-head);
 }
+/* 466: a warning on a line that still runs: amber text, no fill (a locked line's note has one). */
+.te-note-warns {
+  color: var(--accent-text);
+}
 .te-note-failed {
   color: var(--neg);
 }
@@ -3778,6 +3782,7 @@ button.go:hover:not(:disabled) {
   }
 }
 .line-status.locked,
+.line-status.warns,
 .line-status.over-cap {
   color: var(--accent-text);
 }

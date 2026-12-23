@@ -126,11 +126,8 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
             .collect();
         Some(Instruction { label: label.to_string(), text, card, choices, unavailable: false })
     };
-    let act = |verb, target: Option<&str>, tab: Option<u32>, amount: Option<Amount>| Op::Act {
-        verb,
-        target: target.map(str::to_string),
-        tab: tab.map(Tab::At),
-        amount,
+    let act = |verb, target: Option<&str>, tab: Option<u32>, amount: Option<Amount>| {
+        Op::act(verb, target, tab.map(Tab::At), amount)
     };
     let n = Some(Amount::N(DEFAULT_N));
     // 424: a plain entry's own card (`buy land`, `pay atlas`, `assign processors`).
@@ -336,7 +333,7 @@ pub fn instructions(r: &Rules, g: &GameState, text: &str, cursor: usize) -> Vec<
                 (name, act(Verb::Fund, Some(&id), None, Some(Amount::All)), Some(format!("project:{id}")), true)
             })
             .collect();
-        rp.push(shape("fund <project> [N | max]", Some("fund"), projects));
+        rp.push(shape("fund <project> [N | max] [up to N]", Some("fund"), projects));
     }
     // 393: the Fund commands, one entry beside it.
     rp.push(family(FUND, "ideology"));

@@ -151,5 +151,5 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   completed, not once its rate is set, so `until done:` around fund lines funds them all until
   the last completes; completed, done with no rate set; not open yet, a wait (not done, not a
   failure); `fund P 0` done once it runs. **`all` is `max`** (the default with no amount, and
-  Blocks' new row). *Default (405):* a repeatable
-  project (a ship) is never completed, so its line is never done.
+  Blocks' new row). A repeatable
+  project's line and `up to N` (Matt; 466): [programs-blocks.md](programs-blocks.md).

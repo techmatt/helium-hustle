@@ -51,7 +51,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   failure still moves on to the next line at the day's end.
 - **Goals an `if` skips hold the block (Matt, Dec 22; 456).** When an `if` chain skips everything
   under it, each line there with an unmet goal marks the pass not done, as if it had run and
-  fallen short: `up to N`, `up to rank K`, `research X`, `fund <project>` or a ship. A line without
+  fallen short: `up to N`, `up to rank K`, `research X` or `fund <project>` (a repeatable one's: 466, below). A line without
   a goal counts neither way, nor does a locked line, a false `while`'s body, or what an `if` on the
   run or timeline number skips (joined to another reading: only if the other part alone is false).
   A chain that ran a branch, `else` included, counts that branch only. A block may now loop for
@@ -59,6 +59,21 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   of N is not done, as when skipped; `run = 1 or <reading>` counts, since the reading may come
   true; a nested `while` that holds counts its body's goals; other verbs and `research cheapest`
   have no goal; an `else if` locked on its own leaves the false branches above it counting.
+- **`fund <repeatable project> up to N` (Matt, Dec 23; 466).** Players write `until done:` around a
+  `fund` line to mean "until this is funded", so a repeatable project's line has an end. With `up to
+  N` it is done once N have been completed this timeline (completions, so a ship that comes another
+  way doesn't count). The last to set a rate wins: the line takes over the project's rates, whoever
+  set them and at the same amount too, and the N-th completion ends them, that day; a rate set since,
+  by hand or by a plain `fund` line, stands on its own. Run with N already complete, it ends any
+  funding still set: `up to 2` means no third. Excess production goes where it did. A plain
+  line is done once one has been completed, and keeps its rate, funding one after another. The same
+  test holds for a line that ran, a goal an `if` skips, `targets_met` and the Blocks tint. A project
+  built once takes no `up to`: an error on the line. A plain line of a repeatable project anywhere
+  inside an `until done:` (not `fund X 0`) shows an amber warning and still runs. Projects stay
+  repeatable, with no cap on the count. Also Matt's: a rate of 0 takes no
+  `up to` (an error; a variable at 0 stops the funding); a different rate the line replaced doesn't
+  come back after the N-th; of two `up to` lines on one project the last to run decides; the amount
+  and N may both be variables.
 - **`continue`, a real `break`, and `breakpoint` (Matt, Dec 23; 463).** Loop control reads as in
   C. *The loop a line acts on* is the innermost `while` or `until done:` around it; an `if`, `else
   if` or `else` is not one. `continue` goes round it: a `while` to its condition, checked as its

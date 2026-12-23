@@ -121,7 +121,7 @@ impl Writer {
             // Not open here: locked.
             5 => Op::Build { building: "launch_pad".into(), up_to: Some(1) },
             6 => Op::Breakpoint {},
-            7 => Op::Act { verb: Verb::Research, target: Some("basic_blueprints".into()), tab: None, amount: None },
+            7 => Op::act(Verb::Research, Some("basic_blueprints"), None, None),
             _ => Op::Note { text: "a note".into() },
         };
         Node::Line(self.put(op, depth))

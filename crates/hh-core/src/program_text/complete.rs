@@ -221,9 +221,24 @@ fn ways<'a>(items: impl Iterator<Item = &'a Instruction> + Clone, typed: &str, b
             for full in whole.iter().filter(|f| starts(typed, &format!("{f} ")) || typed == format!("{f} ")) {
                 out.push(way(&format!("{full}{tail}"), &format!("{full}{tail}1")));
             }
+            // 466: a `fund` line's amount may stand between the name and `up to`.
+            for f in whole.iter().filter(|_| i.label.contains("[N | max]")) {
+                let Some((amount, _)) = typed.strip_prefix(&format!("{f} ")).and_then(|t| t.split_once(' ')) else {
+                    continue;
+                };
+                if amount == "max" || amount.parse::<u32>().is_ok() || last_amount(body, f).is_some_and(well_formed) {
+                    let words: Vec<&str> = body.split_whitespace().take(f.split(' ').count() + 1).collect();
+                    out.push(way(&format!("{f} {amount}{tail}"), &format!("{}{tail}1", words.join(" "))));
+                }
+            }
         }
     }
     out
+}
+
+/// The word of `body` after the words of `lead`, as typed.
+fn last_amount<'a>(body: &'a str, lead: &str) -> Option<&'a str> {
+    body.split_whitespace().nth(lead.split(' ').count())
 }
 
 /// Whether a line is a command's, which a repeat count may lead.

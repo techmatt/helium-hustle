@@ -45,6 +45,8 @@ pub struct ProgramView {
     /// on ("requires 4 shipments", `programs::thing_locked`), while that thing is locked: its
     /// hover card's Locked line (`locked` when only the line's kind is).
     pub requires: Vec<Option<String>>,
+    /// (466) Per line, what the editors warn of on it (`programs::warning`); it still runs.
+    pub warnings: Vec<Option<&'static str>>,
     /// Per line, an `unparsed` line's reason it doesn't read.
     pub errors: Vec<Option<String>>,
     /// Per repeated command line, its current or last pass (the gutter's dots).
@@ -463,6 +465,7 @@ pub(super) fn programs(r: &Rules, g: &GameState, running: &[u32]) -> Vec<Program
                 .collect(),
             locked: p.entries.iter().map(|e| programs::locked(r, g, e)).collect(),
             requires: p.entries.iter().map(|e| programs::thing_locked(r, g, e)).collect(),
+            warnings: (0..p.entries.len()).map(|l| programs::warning(&p.entries, l)).collect(),
             errors: p
                 .entries
                 .iter()
@@ -623,11 +626,14 @@ pub struct Choice {
     pub label: String,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub unavailable: bool,
+    /// (466) A project that can be built again: its `fund` line takes `up to N`.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub up_to: bool,
 }
 
 impl Choice {
     fn new(value: impl Into<String>, label: impl Into<String>) -> Choice {
-        Choice { value: value.into(), label: label.into(), unavailable: false }
+        Choice { value: value.into(), label: label.into(), unavailable: false, up_to: false }
     }
 
     /// Grayed unless `now`.
@@ -700,7 +706,10 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
         .projects
         .iter()
         .filter(|p| projects::unlocked(r, g, p) || known.projects.contains(&p.id))
-        .map(|p| Choice::new(p.id.clone(), p.name.clone()).now(projects::unlocked(r, g, p)))
+        .map(|p| Choice {
+            up_to: p.repeat.is_some(),
+            ..Choice::new(p.id.clone(), p.name.clone()).now(projects::unlocked(r, g, p))
+        })
         .collect();
     let v = |verb, label, targets: Option<Vec<Choice>>, tab, amount| VerbView {
         verb,

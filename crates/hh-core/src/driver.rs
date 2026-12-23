@@ -292,13 +292,7 @@ fn guard_lines(allowed: &Allowed) -> Vec<Entry> {
     let clause = |reading: Reading, cmp: Cmp, value: i64| Clause::new(reading, cmp, Fx::from_int(value));
     let mut lines = vec![
         Entry::new(Op::If { when: Condition { first: clause(Reading::FreeProcessors, Cmp::Gt, 0), rest: None } }),
-        Entry::new(Op::Act {
-            verb: Verb::AssignProcessors,
-            target: None,
-            tab: Some(Tab::At(0)),
-            amount: Some(Amount::All),
-        })
-        .indent(),
+        Entry::new(Op::act(Verb::AssignProcessors, None, Some(Tab::At(0)), Some(Amount::All))).indent(),
     ];
     if allowed.building("launch_pad") {
         let credits = Reading::Amount { resource: "credits".to_string() };

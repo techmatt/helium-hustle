@@ -162,6 +162,8 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
             // 399: a build's or land's "have N" slot is cut at 1280 ("have …"): the hover says it too.
             const have =
               e.op === 'build' ? `. Have ${v.buildings.find((b) => b.id === e.building)?.owned ?? 0}` : e.op === 'buy_land' ? `. Have ${num(v.land_owned)}` : '';
+            // 466: what the engine warns of on a line that still runs (a locked one says that).
+            const warning = locked === null ? (p.warnings?.[i] ?? null) : null;
             const tail = error
               ? `: not valid here: ${error}`
               : locked
@@ -170,7 +172,7 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                   ? ''
                   : free
                     ? free.slice(free.indexOf(':'))
-                    : `: ${ranText}${why ? `. ${shortText(v, why)}${over !== null ? `. ${capText(v, why.resource, over)}` : ''}` : have}`;
+                    : `: ${ranText}${warning !== null ? `. ${warning.replace(/\.$/, '')}` : ''}${why ? `. ${shortText(v, why)}${over !== null ? `. ${capText(v, why.resource, over)}` : ''}` : have}`;
             // 401: a Build, Research or Fund row's hover is the card of what it names (its
             // panel's, read-only; 424: a Focus row's tracks' cards, a Pick row's part's, while
             // the view has Earth Tech), the status above it and "Locked: requires X" below; the
@@ -199,8 +201,8 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                 <span class="line-main">
                   {varText !== null ? <VariableLine text={varText} /> : <LogicBody v={v} e={e} now={p.conditions[i] ?? null} set={(x) => setLine(i, x)} />}
                   <span
-                    class={`line-status${brk?.line === i && brk.reason || error !== null ? ' why' : locked !== null ? ' locked' : over !== null ? ' over-cap' : why ? ' why' : ''}`}
-                    data-line-why={(brk?.line === i && brk.reason) || error !== null || locked !== null || why ? '' : undefined}
+                    class={`line-status${brk?.line === i && brk.reason || error !== null ? ' why' : locked !== null ? ' locked' : over !== null ? ' over-cap' : why ? ' why' : warning !== null ? ' warns' : ''}`}
+                    data-line-why={(brk?.line === i && brk.reason) || error !== null || locked !== null || why || warning !== null ? '' : undefined}
                   >
                     {brk?.line === i && brk.reason ? (
                       <span class={`load-break-why${brk.held ? ' held' : ''}`} data-testid="load-break-why" {...tip(`Load ${brk.held ? 'skipped' : 'failed'}: ${brk.reason}`)}>
@@ -212,6 +214,10 @@ export function ProgramLines({ s, program, blocks }: { s: Store; program: number
                       'locked'
                     ) : why ? (
                       <ShortNote v={v} s={why} compact cap={over} />
+                    ) : warning !== null ? (
+                      <span data-line-warning {...tip(warning)}>
+                        ⚠ done after the first one
+                      </span>
                     ) : e.op === 'build' ? (
                       <span class="muted" data-owned>
                         have {v.buildings.find((b) => b.id === e.building)?.owned ?? 0}

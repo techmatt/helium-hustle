@@ -313,7 +313,8 @@ export interface VerbView {
   label: string;
   /** Choices for the target slot (null: the verb takes none). */
   /** (376) `unavailable`: unlocked earlier this career, not now (grayed, still choosable). */
-  targets: { value: string; label: string; unavailable?: boolean }[] | null;
+  /** (466) `up_to`: a project that can be built again, whose `fund` line takes `up to N`. */
+  targets: { value: string; label: string; unavailable?: boolean; up_to?: boolean }[] | null;
   /** It takes a program tab. */
   tab: boolean;
   /** `percent`: send science's funnel step (293); `speed`: one of `speeds` (359). */
@@ -351,7 +352,9 @@ export type Op =
   /** (374) `until done:` A step on reaching it; its body runs in passes until one where every
    * line was done (an `up to N` line with N owned, any other line run). */
   | { op: 'until_done' }
-  | { op: 'act'; verb: Verb; target?: string | null; tab?: Tab | null; amount?: Amount | null }
+  /** (466) `up_to`, a Fund line's on a repeatable project: done once that many have completed
+   * this timeline (a string: the program variable standing for it). */
+  | { op: 'act'; verb: Verb; target?: string | null; tab?: Tab | null; amount?: Amount | null; up_to?: number | string | null }
   /** (463) `continue`: free; round the innermost loop, or to the program's first line. */
   | { op: 'continue' }
   /** (463) `break`: free; leaves the innermost loop, and stands only in one. */
@@ -457,6 +460,8 @@ export interface ProgramView {
   /** (401) Per line, what the thing it names waits on while locked ("requires 4 shipments"):
    * its hover card's Locked line. */
   requires: (string | null)[];
+  /** (466) Per line, what the editors warn of on it (it still runs). */
+  warnings: (string | null)[];
   /** Per line, why an `unparsed` line doesn't parse. */
   errors: (string | null)[];
   /** Per repeated command line, its current or last pass (the run gutter's dots). */
@@ -527,8 +532,9 @@ export type TextLineStatus = 'ok' | 'amber' | 'red' | 'note' | 'blank' | 'header
  * a valid `set_program`) and one item per text line; `entry` indexes `entries`. */
 export interface ParsedText {
   entries: Entry[];
-  /** `requires` (401): an amber line's thing's own wait, its name token's card's Locked line. */
-  lines: { entry: number | null; status: TextLineStatus; reason: string | null; requires: string | null }[];
+  /** `requires` (401): an amber line's thing's own wait, its name token's card's Locked line.
+   * `warning` (466): what to warn of on a line that reads and runs. */
+  lines: { entry: number | null; status: TextLineStatus; reason: string | null; requires: string | null; warning: string | null }[];
   /** (328) The header lines' variables (`RESERVE = 3000`) and their initial values. */
   variables: [string, Fx][];
 }

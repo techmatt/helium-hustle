@@ -59,12 +59,7 @@ fn text_reads_every_form_and_round_trips() {
     assert_eq!(p.entries[0].op, Op::Note { text: "Program 1: build and seat processors".into() });
     assert_eq!(
         p.entries[3].op,
-        Op::Act {
-            verb: Verb::AssignProcessors,
-            target: None,
-            tab: Some(crate::state::Tab::At(2)),
-            amount: Some(Amount::N(1))
-        }
+        Op::act(Verb::AssignProcessors, None, Some(crate::state::Tab::At(2)), Some(Amount::N(1)))
     );
     assert_eq!(p.entries[8].op, Op::command("cloud_compute", None, 10));
     assert!(p.entries[8].indented() && !p.entries[9].indented());
@@ -140,12 +135,9 @@ fn a_locked_line_is_skipped_free_and_says_why() {
 #[test]
 fn a_fund_lines_most_a_day_is_max() {
     let max = parse_op("fund foundation grant max").unwrap();
-    assert_eq!(
-        max,
-        Op::Act { verb: Verb::Fund, target: Some("foundation_grant".into()), tab: None, amount: Some(Amount::All) }
-    );
+    assert_eq!(max, Op::act(Verb::Fund, Some("foundation_grant"), None, Some(Amount::All)));
     assert_eq!(crate::program_text::op_text(&max), "fund foundation grant max");
-    assert_eq!(parse_op("fund foundation grant all"), Err("fund <project> [N | max]".into()));
+    assert_eq!(parse_op("fund foundation grant all"), Err("fund <project> [N | max] [up to N]".into()));
 }
 
 #[test]
@@ -251,7 +243,7 @@ fn a_repeat_count_leads_and_a_trailing_number_is_an_argument() {
     // Verbs keep their trailing argument.
     assert_eq!(
         parse_op("run data center 1").unwrap(),
-        Op::Act { verb: Verb::Run, target: Some("data_center".into()), tab: None, amount: Some(Amount::N(1)) }
+        Op::act(Verb::Run, Some("data_center"), None, Some(Amount::N(1)))
     );
 }
 

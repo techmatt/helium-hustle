@@ -157,7 +157,7 @@ pub fn live_rewards_counted(g: &GameState) -> impl Iterator<Item = (&'static Pro
 }
 
 /// Done for good in its scope: completed, and not repeatable (a repeatable one never is).
-/// (405) A `fund <project>` line is done exactly then.
+/// A `fund <project>` line then sets no rate.
 pub fn finished(g: &GameState, p: &Project) -> bool {
     p.repeat.is_none() && completions(g, p) > 0
 }
@@ -302,7 +302,65 @@ pub fn funded_lines<'a>(r: &Rules, g: &GameState, p: &'a Project) -> Vec<&'a str
     p.costs.keys().map(String::as_str).filter(|res| paid(g, p, res) >= cost(r, g, p, res)).collect()
 }
 
-/// Sets how much of `resource` a project takes per day (0 stops it).
+/// (466) A `fund` line's rates, each at most the most a day. The last to set a rate wins: the
+/// line takes over every rate of the project, whoever set it and at the same number too. With
+/// `up_to` they end with that completion ([`complete`]); a plain line's (`None`) have no end.
+/// Whether any rate changed.
+pub fn fund_line(
+    r: &Rules,
+    g: &mut GameState,
+    p: &Project,
+    want: &[(String, Fx)],
+    up_to: Option<u32>,
+) -> Result<bool, String> {
+    let mut changed = false;
+    for (res, rate) in want {
+        let now = g.run.project_rates.get(&p.id).and_then(|m| m.get(res)).copied().unwrap_or(Fx::ZERO);
+        if now != *rate {
+            set_rate(r, g, &p.id, res, *rate)?;
+            changed = true;
+        }
+        clear_until(g, &p.id, res);
+        if let Some(n) = up_to.filter(|_| *rate > Fx::ZERO) {
+            g.run.project_until.entry(p.id.clone()).or_default().insert(res.clone(), n);
+        }
+    }
+    Ok(changed)
+}
+
+/// The rate on `res` no longer ends with a completion.
+fn clear_until(g: &mut GameState, id: &str, res: &str) {
+    if let Some(m) = g.run.project_until.get_mut(id) {
+        m.remove(res);
+        if m.is_empty() {
+            g.run.project_until.remove(id);
+        }
+    }
+}
+
+/// Ends all funding set on project `id`, whoever set it (a `fund ... up to N` line at N; a
+/// project done for good). Excess production is no rate.
+pub fn end_rates(g: &mut GameState, id: &str) {
+    g.run.project_rates.remove(id);
+    g.run.project_until.remove(id);
+}
+
+/// Ends the rates a `fund ... up to N` line set on project `id` whose N is at most `n`.
+fn end_until(g: &mut GameState, id: &str, n: u32) {
+    let Some(until) = g.run.project_until.get(id).cloned() else { return };
+    for (res, _) in until.iter().filter(|(_, end)| **end <= n) {
+        clear_until(g, id, res);
+        if let Some(m) = g.run.project_rates.get_mut(id) {
+            m.remove(res);
+            if m.is_empty() {
+                g.run.project_rates.remove(id);
+            }
+        }
+    }
+}
+
+/// Sets how much of `resource` a project takes per day (0 stops it). The rate has no end: a
+/// `fund ... up to N` line's on it goes (466).
 pub fn set_rate(r: &Rules, g: &mut GameState, id: &str, resource: &str, rate: Fx) -> Result<(), String> {
     let p = content().project(id).ok_or_else(|| format!("project: unknown project {id:?}"))?;
     if !unlocked(r, g, p) {
@@ -325,6 +383,7 @@ pub fn set_rate(r: &Rules, g: &mut GameState, id: &str, resource: &str, rate: Fx
     if rates.is_empty() {
         g.run.project_rates.remove(&p.id);
     }
+    clear_until(g, &p.id, resource);
     Ok(())
 }
 
@@ -452,14 +511,16 @@ pub fn set_excess(g: &mut GameState, on: bool) {
 }
 
 /// One more completion: the count rises, progress starts over, a project done
-/// for good drops its rates (a repeatable one keeps them), and its starting
-/// research counts as bought at once.
+/// for good drops its rates (a repeatable one keeps them, but 466 for those a `fund ... up to
+/// N` line set, which end with the N-th), and its starting research counts as bought at once.
 fn complete(g: &mut GameState, p: &Project) {
     let book = book_mut(g, p.scope);
     *book.completions.entry(p.id.clone()).or_insert(0) += 1;
     book.progress.remove(&p.id);
     if p.repeat.is_none() {
-        g.run.project_rates.remove(&p.id);
+        end_rates(g, &p.id);
+    } else {
+        end_until(g, &p.id, completions(g, p));
     }
     grant_starting_research(g);
     grant_ships(g, p);
