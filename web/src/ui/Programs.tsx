@@ -17,7 +17,7 @@ import { navShown } from './common';
 import { HandsOffMarker } from './Story';
 import { InstructionPanel } from './Instructions';
 import { Library } from './Library';
-import { indentRow, insertLine } from './programEdit';
+import { indentRow, insertedAt, insertLine } from './programEdit';
 import { editProgram } from './programStore';
 import { ProgramLines } from './ProgramLines';
 import { ProgramTabs } from './ProgramTabs';
@@ -158,7 +158,7 @@ function BlockEditor({ s, program, setProgram, bar, panel }: { s: Store; program
     // The new row: the inserted line's block (an `if`'s empty body line is dropped: the `if`).
     let row = parsed.lines[last]?.entry ?? null;
     for (let k = last; row === null && k >= 0; k--) row = parsed.lines[k]?.entry ?? null;
-    editProgram(at, () => parsed.entries);
+    editProgram(at, (es) => (row === null ? parsed.entries : insertedAt(es, parsed.entries, row)));
     setPicked({ program: at, row: row ?? parsed.entries.length - 1 });
   };
   keys.current = { at, selected };

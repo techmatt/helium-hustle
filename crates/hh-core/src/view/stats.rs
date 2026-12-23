@@ -86,6 +86,6 @@ pub(super) fn career(r: &Rules, g: &GameState) -> CareerView {
         lifetime_days: g.career.lifetime.days,
         lifetime_buildings_built: g.career.lifetime.buildings_built,
         lifetime_research_completed: g.career.lifetime.research_completed,
-        max_ideology_ranks: g.career.max_ideology_ranks.clone(),
+        max_ideology_ranks: g.saga.ideology_record.clone(),
     }
 }

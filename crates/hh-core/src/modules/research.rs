@@ -65,9 +65,7 @@ fn research_gates_hold(g: &GameState, v: &Visibility) -> bool {
 /// Its prerequisite is met: bought this run, or (452) for good, a career-flag item whose flag
 /// holds (Programming, bought runs ago, still opens Conditional Logic).
 fn requires_met(g: &GameState, item: &Research) -> bool {
-    item.requires
-        .as_ref()
-        .is_none_or(|q| g.run.research.contains(q) || content().research_item(q).is_some_and(|it| flag_held(g, it)))
+    item.requires.as_ref().is_none_or(|q| content().research_item(q).is_some_and(|it| owned(g, it)))
 }
 
 /// What the views show (281): [`visible`], and its `requires` met ([`requires_met`]), so a row
@@ -95,6 +93,16 @@ pub fn revealed_by<'a>(g: &GameState, item: &'a Research) -> Option<&'a str> {
 /// A career-flag item whose flag is set: bought for good, never shown again.
 pub fn flag_held(g: &GameState, item: &Research) -> bool {
     matches!(&item.effect, Some(ResearchEffect::CareerFlag { flag, .. }) if g.career.flags.contains(flag))
+}
+
+/// Researched: this run, or for good ([`flag_held`]).
+pub fn owned(g: &GameState, item: &Research) -> bool {
+    g.run.research.contains(&item.id) || flag_held(g, item)
+}
+
+/// (458) Whether the career holds any item bought for good (the Retirement panel names them).
+pub fn holds_kept(g: &GameState) -> bool {
+    content().research.iter().any(|item| flag_held(g, item))
 }
 
 /// A timeline's end (the temporal reset, 219): research goes back to its starting

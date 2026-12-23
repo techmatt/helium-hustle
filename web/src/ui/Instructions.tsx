@@ -20,7 +20,7 @@ import { CommandBody } from './Commands';
 import { ResearchCard } from './Research';
 import { Project } from './Projects';
 import { besideList } from './helpPlace';
-import { panelText } from './common';
+import { name, panelText } from './common';
 import { rowsFor, type Row } from './instructionRows';
 import { PartCard, TextCard, TrackCards } from './earthTechCards';
 
@@ -191,6 +191,12 @@ function cardBody(v: View, card: string) {
   } else if (kind === 'research') {
     const r = v.research.find((x) => x.id === id);
     if (r) return <ResearchCard v={v} r={r} fresh={NO_FRESH} />;
+    // 458: one kept for good has left the Research panel.
+    return (
+      <TextCard title={name(v, id)}>
+        <p>Researched for good</p>
+      </TextCard>
+    );
   } else if (kind === 'project') {
     const p = v.projects.find((x) => x.id === id);
     if (p) return <Project v={v} p={p} fresh={NO_FRESH} />;

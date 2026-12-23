@@ -16,7 +16,7 @@ import type { CortexSetup, CortexView } from '../engine';
 import { act, store } from '../store';
 import { tip } from './helpText';
 import { ListRow, useRowMenus } from './ListRow';
-import { savedIndex, useSavedFlash } from './savedFlash';
+import { nextNumbered, savedIndex, useSavedFlash } from './savedFlash';
 
 /** (432) Planner mode: Save writes the plan (`setup`, of any size) instead of the build,
  * and Load hands the saved setup to `load` (into the plan) instead of the engine. */
@@ -24,7 +24,7 @@ type Plan = { setup: CortexSetup; load: (name: string, setup: unknown, size: num
 
 export function TalentsLibrary({ cx, nameMax, say, plan }: { cx: CortexView; nameMax: number; say: (text: string) => void; plan?: Plan | null }) {
   const lib = cx.talents;
-  const [name, setName] = useState(`Talents ${lib.length + 1}`);
+  const [name, setName] = useState(() => nextNumbered(lib, 'Talents'));
   const rows = useRowMenus<number>('data-setup');
   const list = useRef<HTMLUListElement>(null);
   const [flashClass, flash] = useSavedFlash(list, 'data-setup');
@@ -38,7 +38,7 @@ export function TalentsLibrary({ cx, nameMax, say, plan }: { cx: CortexView; nam
       const after = store.view.cortex?.talents ?? [];
       const grew = after.length > lib.length;
       flash(savedIndex(after, grew, slot, as));
-      if (grew) setName(`Talents ${lib.length + 2}`);
+      if (grew) setName(nextNumbered(after, 'Talents'));
     }
   };
   const load = (i: number) => {

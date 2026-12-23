@@ -87,7 +87,8 @@ the node opens in the active setup; otherwise it waits, funded by the points pen
 removals will free, and starts the first day both hold (`cortex::promote`, day step 14;
 a waiting Theorem likewise once its Axioms are free). A removal is pending: the talent works until the retirement and its
 point returns only then. Re-adding a pending removal cancels it, with no new payout. A
-split's switch and a respec wait too (a loaded setup does not: *Talents library*); a Theorem is learned at once when the
+split's switch and a respec wait too (a loaded setup does not: *Talents library*; a respec
+whose build holds every active talent again waits for nothing, 458); a Theorem is learned at once when the
 active setup has the Axioms free. At the retirement (`career::new_run`) the build becomes
 the active setup, then start-of-run talents pay.
 
@@ -147,7 +148,7 @@ Insight record, [timeline-records.md](timeline-records.md)).
 | Action | Refused when |
 |---|---|
 | `cortex_add {node, part}` | not unlocked; no such node; a split without a part (or a part on a node without parts); locked; at full rank (a split owned: the part switches, free); no free point |
-| `cortex_remove {node}` | no rank held; it would strand a node or unpay a Theorem |
+| `cortex_remove {node}` | no rank held; it would strand a node (one already cut off doesn't count, 458) or unpay a Theorem |
 | `cortex_learn {theorem}` | learned; too few free Axioms |
 | `cortex_respec` | not unlocked |
 | `cortex_draft` (opens a draft; nothing if one is open: *Draft*) | not unlocked |

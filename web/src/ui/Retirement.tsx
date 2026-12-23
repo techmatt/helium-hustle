@@ -54,11 +54,11 @@ export function NextRunRows({ v }: { v: View }) {
 }
 
 /** What a retirement keeps (357, Matt): `retirement.carries_over`'s items, one bullet each
- * (split at "; "), Programming once Programs is open; 429 (Matt): the Cortex's and Earth
+ * (split at "; "); 458 (Matt): the research bought for good is one, once any is owned; 429 (Matt): the Cortex's and Earth
  * Tech's bullets, each once its view is open. */
 function CarriesOver({ v }: { v: View }) {
   const items = panelText('retirement.carries_over', {
-    programming: navShown(v, 'programs') ? 'Programming' : '',
+    research: v.kept_research ? panelText('retirement.carries_research') : '',
     cortex: navShown(v, 'cortex') ? panelText('retirement.carries_cortex') : '',
     earth_tech: navShown(v, 'earth_lab') ? panelText('retirement.carries_earth_tech') : '',
   })

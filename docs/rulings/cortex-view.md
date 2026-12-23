@@ -61,7 +61,8 @@ shows as built: [ui/cortex.md](../ui/cortex.md).
   for the retirement, "Active now: 5 talents · At next retirement: −1 talent, 1 point back to
   spend", each part only when it applies ("+1 talent", "1 part switched") *(defaults, 408: a
   talent is a rank or a Theorem; spending more reads "N more points spent"; a draft's own
-  additions, starting at Resume (381), count in neither)*; an open draft
+  additions, starting at Resume (381), count in neither; one that can't start then, no point
+  free yet or after a respec, counts, 458)*; an open draft
   reads "Draft: 3 changes, applied when you resume". Save writes the plan as shown, a draft
   included, and commits nothing (408).
   An ordinary nav tile with its icon opens it once the unlock is done (Matt, Dec 7; 290; order: [ui-nav.md](ui-nav.md), *Nav*). The Cortex shows no

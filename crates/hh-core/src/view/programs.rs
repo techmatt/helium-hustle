@@ -676,7 +676,11 @@ pub(super) fn verbs(r: &Rules, g: &GameState, buildings: &[BuildingView]) -> Vec
                 .research
                 .iter()
                 .filter(|it| research::shown(g, it) || known.research.contains(&it.id))
-                .map(|it| Choice::new(it.id.clone(), it.name.clone()).now(research::shown(g, it))),
+                // 458: one kept for good is not locked, only done.
+                .map(|it| {
+                    Choice::new(it.id.clone(), it.name.clone())
+                        .now(research::shown(g, it) || research::flag_held(g, it))
+                }),
         )
         .collect();
     let mut saved: Vec<Choice> = Vec::new();

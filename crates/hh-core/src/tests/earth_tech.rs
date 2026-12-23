@@ -378,6 +378,15 @@ fn science_institutes_raise_earths_research_and_focus_for_the_timeline() {
     let v = r.view(&g).earth_tech.unwrap();
     assert!(v.own_sources.iter().any(|x| x.source == p.id && x.per_day == f("4")));
     assert_eq!(v.focus_projects.iter().map(|x| (x.name, x.share)).collect::<Vec<_>>(), [(p.name.as_str(), f("0.02"))]);
+    // 458: Stats tells the two completions' worth together; the popup, one's.
+    let told: Vec<String> = r.view(&g).live_rewards.iter().filter(|t| t.starts_with(&p.name)).cloned().collect();
+    assert_eq!(told.len(), 2, "{told:?}");
+    assert!(told[0].ends_with("make 4 more Earth Tech a day") && told[1].ends_with("Focus +2%"), "{told:?}");
+    assert!(crate::view::reward_text(p)[1] == "Focus +1%");
+    let mut fleet = g.clone();
+    fleet.career.projects.completions.insert("ship_picket".into(), 3);
+    let told = r.view(&fleet).live_rewards;
+    assert!(told.iter().any(|t| t.ends_with("Picket ×3 join Earth's fleet")), "{told:?}");
     // Through a retirement (the ranks fade, so Focus is read less theirs).
     super::support::retire(&r, &mut g);
     let less_ranks = |g: &GameState| earth_tech::focus_share(&r, g) - earth_tech::focus_rank_share(&r, g);

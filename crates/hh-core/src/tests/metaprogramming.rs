@@ -215,6 +215,8 @@ fn the_language_opens_through_its_researches() {
     assert_eq!(g.amount("science"), f("0"), "500 science");
     assert_eq!(locked(&g), [None, meta.clone(), meta]);
     assert!(!shown(&g, "conditional_logic"), "bought for good");
+    // 458: any one of them, and the Retirement panel names the research kept for good.
+    assert!(r.view(&g).kept_research && !r.view(&r.new_game(7)).kept_research);
     // The locked line is passed free: the program goes on, nothing loaded.
     let saved = vec![Entry::command("idle", 1)];
     g.career.library.push(Loadout { name: "Late".into(), entries: saved.clone(), variables: Default::default() });
@@ -307,6 +309,57 @@ fn an_old_line_buying_a_replaced_unlock_buys_its_research() {
         let text = format!("{verb} {}", old.replace('_', " "));
         assert_eq!(crate::program_text::parse_op(&text).unwrap(), research(new).op, "{text}");
     }
+}
+
+/// (458) A `research` line whose item is bought for good is done, in this run and every later one:
+/// never locked or failed, and no `until done` waits on it.
+#[test]
+fn a_research_line_is_done_once_its_item_is_kept_for_good() {
+    let r = rules();
+    let mut g = booted(&r);
+    let text = "research conditional logic\nresearch metaprogramming\nuntil done:\n  if credits < 0\n    research conditional logic\n  idle\nidle";
+    let entries = crate::program_text::parse(&r, &g, text).entries;
+    super::support::put_ok(&r, &mut g, entries);
+    assert!(!g.run.research.contains("conditional_logic"), "bought in an earlier run");
+    assert!(r.view(&g).programs[0].locked.iter().all(Option::is_none));
+    r.advance(&mut g, 1);
+    assert_eq!(super::outcomes(&g)[0], Some(O::Done));
+    let light = format!("{:?}", r.view(&g).programs[0].status.as_ref().unwrap().light);
+    assert_eq!(light, "Green");
+    let research = r.view(&g).verbs.into_iter().find(|v| v.verb == Verb::Research).unwrap();
+    assert!(research.targets.unwrap().iter().all(|c| c.value != "conditional_logic" || !c.unavailable));
+    r.advance(&mut g, 5);
+    assert!(super::support::at(&g) == 6 || super::support::at(&g) == 0, "the block ended: {}", super::support::at(&g));
+}
+
+/// (458) A line made another instruction in place keeps none of the old one's day: no outcome, no
+/// shortfall, no repeat days. A count changed keeps them.
+#[test]
+fn a_line_made_another_instruction_keeps_nothing_of_the_old_one() {
+    let r = rules();
+    let mut g = booted(&r);
+    let parse = |g: &GameState, t: &str| crate::program_text::parse(&r, g, t).entries;
+    let entries = parse(&g, "3x idle\nidle");
+    super::support::put_ok(&r, &mut g, entries);
+    r.advance(&mut g, 3);
+    let edit = |g: &mut GameState, t: &str| {
+        let entries = parse(g, t);
+        r.apply(g, &Action::EditProgram { program: 0, entries, from: vec![Some(0), Some(1)] }).unwrap();
+        (super::outcomes(g)[0].is_some(), g.run.programs[0].repeats.contains_key(&0))
+    };
+    assert_eq!(edit(&mut g, "4x idle\nidle"), (true, true), "a count changed");
+    assert_eq!(edit(&mut g, "4x sell cloud compute\nidle"), (false, false), "another command");
+}
+
+/// (458) In Act 1 Conditional Logic's card doesn't name the Act 2 research it is a step to.
+#[test]
+fn conditional_logic_names_metaprogramming_only_from_act_2() {
+    let item = crate::content::content().research_item("conditional_logic").unwrap();
+    let names = |act_2: bool| {
+        let gs = crate::view::effects::research_now(item, act_2);
+        gs.iter().flat_map(|g| g.items.iter()).any(|i| i.label == "Metaprogramming")
+    };
+    assert!(names(true) && !names(false));
 }
 
 /// (452) No text a player can be shown names an unlock that is gone.

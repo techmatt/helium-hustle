@@ -445,6 +445,7 @@ pub fn edit_program(
     let days: Vec<u32> = entries.iter().map(days).collect();
     let p = program_mut(g, program)?;
     let (entry, step) = (p.entry, p.step);
+    let old_entry = entry;
     let wrap = |j: u32| if j >= len { 0 } else { j };
     let (raw, step) = match to.get(&entry) {
         Some(&j) => {
@@ -469,10 +470,16 @@ pub fn edit_program(
     };
     let entry = wrap(raw);
     let repeats = std::mem::take(&mut p.repeats);
+    // (458) A line made another instruction keeps nothing of the old one's.
+    let to_same: BTreeMap<u32, u32> = to
+        .iter()
+        .filter(|&(&k, &j)| same_instruction(&p.entries[k as usize].op, &entries[j as usize].op))
+        .map(|(&k, &j)| (k, j))
+        .collect();
     // A line the pointer left keeps no pass in progress; one it stays on keeps its own.
     p.repeats = repeats
         .into_iter()
-        .filter_map(|(k, rep)| to.get(&k).map(|&j| (j, rep)))
+        .filter_map(|(k, rep)| to_same.get(&k).map(|&j| (j, rep)))
         .filter(|&(j, _)| days[j as usize] > 1)
         .collect();
     // (374) An `until done` pass's mark goes with its block line.
@@ -492,33 +499,101 @@ pub fn edit_program(
             && head.is_some()
             && head == chain_head(entries, j as usize).map(|h| h as u32)
     };
+    let waited = p.else_if;
     p.else_if =
         p.else_if.and_then(|k| to.get(&k).copied().or_else(|| same_chain(k, entry).then_some(entry))).filter(|&j| {
             j == entry
                 && step == 0
                 && matches!(entries[j as usize].op, Op::ElseIf { .. } | Op::Else {} | Op::Unparsed { .. })
         });
-    // (413) This pass's results move with their lines; a line edited into another has none.
-    // A pointer wrapped past the last line ends the pass, as a step's wrap does.
+    // (458) The edit took away the `else if` that waited: its chain ended with no branch run, at
+    // the last branch left above the pointer.
+    let ended = waited.filter(|_| p.else_if.is_none()).and_then(|k| {
+        let head = *to.get(&(chain_head(&p.entries, k as usize)? as u32))? as usize;
+        let depth = entries[head].depth;
+        (head..(raw.min(len) as usize)).rev().find(|&j| {
+            entries[j].depth == depth
+                && match entries[j].op {
+                    Op::If { .. } => j == head,
+                    Op::ElseIf { .. } => chain_head(entries, j) == Some(head),
+                    _ => false,
+                }
+        })
+    });
+    // (458) The lines this pass hasn't run: new or changed in this edit (its indent aside), or moved
+    // up from below the pointer. A note or a `break` has nothing to do; the line the pointer was on
+    // has its own rule above.
+    let flat = |e: &Entry| Entry { depth: 0, ..e.clone() };
+    let runs = |e: &Entry| !e.op.is_text() && !matches!(e.op, Op::Break {});
+    let fresh: Vec<bool> = from
+        .iter()
+        .zip(entries)
+        .map(|(k, e)| {
+            runs(e) && k.is_none_or(|k| k != old_entry && (k > old_entry || flat(&p.entries[k as usize]) != flat(e)))
+        })
+        .collect();
+    // One now under another block line than before: it hasn't run there.
+    let moved: Vec<bool> = (0..entries.len())
+        .map(|j| {
+            from[j].is_some_and(|k| {
+                k != old_entry
+                    && runs(&entries[j])
+                    && match (block_line(entries, j), block_line(&p.entries, k as usize)) {
+                        (None, None) => false,
+                        (Some(q), Some(o)) => from[q] != Some(o as u32),
+                        _ => true,
+                    }
+            })
+        })
+        .collect();
+    let undone = |u: usize, j: usize| fresh[j] || (j != u && moved[j]);
+    // (458) The pointer left its line: it was deleted, or its lowered count is already done.
+    let left = to.get(&old_entry) != Some(&raw);
+    // The loops around that line, innermost first, which this edit keeps.
+    let around: Vec<usize> = match to.get(&old_entry) {
+        Some(&j) => loops_around(entries, j as usize),
+        None if (old_entry as usize) < p.entries.len() => loops_around(&p.entries, old_entry as usize)
+            .into_iter()
+            .filter_map(|w| to.get(&(w as u32)).map(|&j| j as usize))
+            .filter(|&j| matches!(entries[j].op, Op::While { .. } | Op::UntilDone {}))
+            .collect(),
+        None => Vec::new(),
+    };
+    // (413) This pass's results move with their lines; a line edited into another has none. (458)
+    // Its repeat count and its indent aside: a repeat raised or lowered goes on with its days.
+    let bare = |e: &Entry| match &e.op {
+        Op::Command { command, target, up_to_rank, .. } => {
+            let op =
+                Op::Command { command: command.clone(), target: target.clone(), count: 0, up_to_rank: *up_to_rank };
+            Entry { op, var: None, ..flat(e) }
+        }
+        _ => flat(e),
+    };
     let mut results = std::mem::take(&mut p.results);
     let old = std::mem::take(&mut results.lines);
     for (k, r) in old.into_iter().enumerate() {
         if let (Some(r), Some(&j)) = (r, to.get(&(k as u32))) {
-            if p.entries[k] == entries[j as usize] {
+            if bare(&p.entries[k]) == bare(&entries[j as usize]) {
                 results.set(j as usize, r);
             }
         }
     }
-    results.stale |= raw >= len;
     p.results = results;
     p.editing();
     p.entries = entries.to_vec();
     p.clear(cleared);
     p.entry = entry;
     p.step = step;
+    note_edit(r, g, program as usize, &undone, &around, raw as usize, ended);
+    // The line itself, its count now done: a goal the edit gave it is still to meet.
+    if let Some(j) = to.get(&old_entry).filter(|_| left).map(|&j| j as usize) {
+        if goal_met(r, g, &entries[j].op) == Some(false) {
+            mark_unfinished(g, program as usize, j);
+        }
+    }
     if let Some(lines) = g.run.today.lines.remove(&program) {
         let moved: BTreeMap<u32, LineOutcome> =
-            lines.into_iter().filter_map(|(k, o)| to.get(&k).map(|&j| (j, o))).collect();
+            lines.into_iter().filter_map(|(k, o)| to_same.get(&k).map(|&j| (j, o))).collect();
         if !moved.is_empty() {
             g.run.today.lines.insert(program, moved);
         }
@@ -532,12 +607,37 @@ pub fn edit_program(
     let mut moved = Vec::new();
     for k in mine {
         let s = g.run.today.shorts.remove(&k).expect("listed above");
-        if let Some(&j) = k[prefix.len()..].parse::<u32>().ok().and_then(|line| to.get(&line)) {
+        if let Some(&j) = k[prefix.len()..].parse::<u32>().ok().and_then(|line| to_same.get(&line)) {
             moved.push((format!("{prefix}{j}"), s));
         }
     }
     g.run.today.shorts.extend(moved);
+    // (458) A pointer whose line went leaves its loop as a step does: at the body's end a true
+    // `while` or an `until done` pass not done goes back to the body's first line.
+    if left && len > 0 {
+        let to = land_from(r, g, program as usize, around, entry as usize, false) as u32;
+        let p = program_mut(g, program)?;
+        p.entry = to;
+        // Back at the top, the pass is over, as a step's wrap has it.
+        p.results.stale |= to == 0 && raw != 0;
+    }
     Ok(())
+}
+
+/// The block line whose body holds `line`: the first above it less deep.
+fn block_line(entries: &[Entry], line: usize) -> Option<usize> {
+    (0..line).rev().find(|&q| entries[q].depth < entries[line].depth)
+}
+
+/// (458) Whether an edited line is still the instruction it was: its verb and what it names, its
+/// count, target number and condition aside.
+fn same_instruction(a: &Op, b: &Op) -> bool {
+    match (a, b) {
+        (Op::Command { command: a, target: ta, .. }, Op::Command { command: b, target: tb, .. }) => a == b && ta == tb,
+        (Op::Build { building: a, .. }, Op::Build { building: b, .. }) => a == b,
+        (Op::Act { verb: a, target: ta, .. }, Op::Act { verb: b, target: tb, .. }) => a == b && ta == tb,
+        _ => std::mem::discriminant(a) == std::mem::discriminant(b),
+    }
 }
 
 /// Whether `entries` may go in a program: on their form only, never on what
@@ -922,14 +1022,18 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
         }
         _ => {}
     }
-    // What the line's own kind waits for, then Metaprogramming (452).
+    // The blocks open with Conditional Logic (311, 374, 438), Metaprogramming's lines with it
+    // (452): each names its research before anything else it waits for (458).
+    if matches!(e.op, Op::If { .. } | Op::ElseIf { .. } | Op::While { .. }) && !if_unlocked(g) {
+        return Some(IF_LOCKED.to_string());
+    }
+    if needs_meta(e) && !meta_open(g) {
+        return Some(META_LOCKED.to_string());
+    }
+    // Then what the line's own kind waits for.
     let own = match &e.op {
-        // The blocks open with Conditional Logic (311, 374, 438), and with them every reading
-        // but Metaprogramming's; one its panel opens waits for that panel (431).
+        // A reading its panel opens waits for that panel (431).
         Op::If { when } | Op::ElseIf { when } | Op::While { when } => {
-            if !if_unlocked(g) {
-                return Some(IF_LOCKED.to_string());
-            }
             clauses(when).find_map(|cl| panel_locked(g, &cl.reading))
         }
         Op::Else {} | Op::UntilDone {} => (!if_unlocked(g)).then(|| IF_LOCKED.to_string()),
@@ -944,9 +1048,6 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
     };
     if own.is_some() {
         return own;
-    }
-    if needs_meta(e) && !meta_open(g) {
-        return Some(META_LOCKED.to_string());
     }
     match &e.op {
         // 359: the speeds the player has (50x and 200x with Accelerated Scheduling, as the
@@ -1025,14 +1126,10 @@ pub fn thing_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
             })
         }
         Op::Act { verb: Verb::Research, target: Some(item), .. } if item != CHEAPEST => {
-            c.research_item(item).filter(|it| !super::research::visible(g, it)).map(|it| {
-                // A career-flag item bought for good (Programming) is never shown again.
-                if super::research::flag_held(g, it) {
-                    format!("{} is owned for good", it.name)
-                } else {
-                    needs(requires::research(r, g, it))
-                }
-            })
+            // 458: one bought for good (Programming) is done, as any researched item is.
+            c.research_item(item)
+                .filter(|it| !super::research::visible(g, it) && !super::research::flag_held(g, it))
+                .map(|it| needs(requires::research(r, g, it)))
         }
         _ => None,
     }

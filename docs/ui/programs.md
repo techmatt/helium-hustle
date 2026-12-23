@@ -102,7 +102,7 @@ saves at once; another row's Save reads "Overwrite?" on a first press and saves 
 holding off the browser's dialog; with none, it focuses (unfolding) the Save-as name box.
 Blocks' Build, Research and Fund dropdowns list their choices under `<optgroup>` headings,
 the Buildings, Research and Projects panels' sections in their order (`pickerGroups.ts`). The game screen's right column keeps the running program, its
-processors (−/+) and Reset, and an **Editor** link opening the Programs view on its tab. The
+processors (−/+) and Reset, and an **Editor** link opening the Programs view on its tab, once Programming opens that view. The
 view's own tabs end with the same ⚙N badge, and the open tab's "N assigned (M free) − +"
 sits beside Restart and Clear (418; `Processors.tsx`, one component for both places).
 

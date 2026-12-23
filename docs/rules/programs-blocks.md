@@ -74,7 +74,13 @@ lines still go ahead. At the body's end (the move leaving it, *Loops*'
 go-round point): a marked pass goes back to the body's first line (free; the light's ↻,
 `looping: until done (line N)`), a fresh pass; an unmarked one ends the block (its line's
 outcome `done`) and the move goes on, through any loop around it. Reaching the `until done`
-line starts a fresh pass. A block that can never finish is the player's to fix, as a
+line starts a fresh pass. An edit mid-pass (458): a body line above the pointer that is new,
+changed, or moved up from below it or under another block line, hasn't been done this pass, so the block goes round for it (so
+does a block line newly put around lines already passed; a note or a `break` asks for nothing); a
+waiting `else if` deleted ends its chain with no branch run (*Skipped goals*). The body's last line
+deleted under the pointer, or its count lowered to the days done, ends the pass there, as a step's
+move does: a marked pass, or a true `while`, goes back to the body's first line (its
+whole body deleted, a true `while` waits on its own line and an `until done` ends). A block that can never finish is the player's to fix, as a
 `while`'s. It nests like `if` and `while`, takes no `else` or `else if`, and opens with Conditional
 Logic.
 
@@ -84,8 +90,9 @@ for good on an `if` that never comes true: the player's to fix, by writing what 
 line without a goal.
 - **A goal** is a target read without running the line (`goal_met`, the test a line that ran takes
   too): `build`, `buy land` and `set pads ... up to N`, `fund <ideology> up to rank K`,
-  `fund <project>` (not `fund P 0`; a ship you can build again never meets it) and `research
-  <item>` (met once researched). Any other line (a command, a plain `build`, a load, another verb,
+  `fund <project>` (not `fund P 0`; one you can complete again, a ship or the Science Institute
+  Grant, never meets it) and `research
+  <item>` (met once researched, this run or for good). Any other line (a command, a plain `build`, a load, another verb,
   `research cheapest`) counts neither way skipped.
 - **The chain.** One that ran a branch, an `else` included (an empty one too), counts that branch
   only. With none run, every branch's goals count. *Default (456):* an `else if` locked on its own

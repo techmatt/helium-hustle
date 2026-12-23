@@ -691,6 +691,7 @@ pub struct CareerView {
     pub lifetime_days: u64,
     pub lifetime_buildings_built: u32,
     pub lifetime_research_completed: u32,
+    /// (458) Over every timeline (`Saga::ideology_record`), not the timeline's bests of that name.
     pub max_ideology_ranks: BTreeMap<String, i64>,
 }
 
@@ -791,6 +792,8 @@ pub struct View {
     /// The startup program's slot (293), and whether Metaprogramming lets the player mark one.
     pub startup: Option<u32>,
     pub startup_open: bool,
+    /// (458) The career holds a research bought once for good ([`research::holds_kept`]).
+    pub kept_research: bool,
     /// The longest name a saved program or talent setup takes (360: the libraries have no cap).
     pub loadout_name_max: usize,
     /// The readings a condition may use now.
@@ -1077,6 +1080,7 @@ pub(crate) fn build_for(r: &Rules, g: &GameState, skip: bool, peek: bool) -> Vie
         talents: g.career.talents.clone(),
         startup: g.career.startup,
         startup_open: crate::modules::programs::meta_open(g),
+        kept_research: crate::modules::research::holds_kept(g),
         loadout_name_max: r.p.programs.loadout_name_max,
         readings,
         verbs,

@@ -133,6 +133,27 @@ fn prerequisites_parts_removal_and_theorems() {
     assert!(!g.career.cortex.is_empty(), "every talent works until the retirement");
 }
 
+/// (458) A setup from before the tree was rebuilt (449) may hold talents its lines no longer
+/// reach. A removal is refused for the talents it would cut off, never for those.
+#[test]
+fn talents_already_cut_off_block_no_removal() {
+    let r = rules();
+    let mut g = open(&r);
+    set(&mut g, cortex::INSIGHT, "100000");
+    for n in ["logic-root", "logic-rational"] {
+        add(&r, &mut g, n, None).unwrap();
+    }
+    for n in ["serenity-retire", "vigilance-intel"] {
+        g.career.cortex.ranks.insert(n.into(), 1);
+        g.career.cortex.order.push(n.into());
+    }
+    let err = r.apply(&mut g, &Action::CortexRemove { node: "logic-root".into() }).unwrap_err();
+    assert!(err.contains("Rationalist") && !err.contains("Retirement"), "{err}");
+    for n in ["logic-rational", "serenity-retire", "vigilance-intel", "logic-root"] {
+        r.apply(&mut g, &Action::CortexRemove { node: n.into() }).unwrap_or_else(|e| panic!("{n}: {e}"));
+    }
+}
+
 /// (360) The Talents library, apart from programs: save (no cap), rename, overwrite, delete,
 /// load as a free respec; programs never touch it, and a fall keeps it.
 #[test]
@@ -325,6 +346,50 @@ fn a_respec_build_waits_whole_for_the_retirement() {
     retire(&r, &mut g);
     assert_eq!(g.career.cortex.ranks.keys().collect::<Vec<_>>(), ["logic-root"]);
     assert!(!g.career.cortex_plan_waits);
+}
+
+/// (458) A respec undone by hand leaves no plan, so the next talent works at once.
+#[test]
+fn a_respec_undone_by_hand_holds_nothing_back() {
+    let r = rules();
+    let mut g = open(&r);
+    set(&mut g, cortex::INSIGHT, "21.5");
+    add(&r, &mut g, "logistics-steady", None).unwrap();
+    r.apply(&mut g, &Action::CortexRespec).unwrap();
+    assert!(r.view(&g).cortex.unwrap().waits);
+    add(&r, &mut g, "logistics-steady", None).unwrap();
+    add(&r, &mut g, "logic-root", None).unwrap();
+    assert!(g.career.cortex.ranks.contains_key("logic-root"), "a point is free: at once");
+    assert!(!g.career.cortex_plan_waits && !r.view(&g).cortex.unwrap().waits);
+
+    // Paused, and in the other order: the new talent before the old one is put back.
+    let mut g = open(&r);
+    set(&mut g, cortex::INSIGHT, "21.5");
+    add(&r, &mut g, "logistics-steady", None).unwrap();
+    r.apply(&mut g, &Action::CortexDraft).unwrap();
+    r.apply(&mut g, &Action::CortexRespec).unwrap();
+    add(&r, &mut g, "logic-root", None).unwrap();
+    // The header: past Resume the respec still waits, so all of it is the retirement's.
+    let v = r.view(&g).cortex.unwrap();
+    assert!(v.waits && v.pending);
+    assert_eq!((v.active_talents, v.talents_added, v.talents_removed, v.points_back), (1, 1, 1, 0));
+    add(&r, &mut g, "logistics-steady", None).unwrap();
+    let v = r.view(&g).cortex.unwrap();
+    assert!(!v.waits && !v.pending, "nothing waits past Resume");
+    assert_eq!((v.talents_added, v.talents_removed, v.points_back), (0, 0, 0));
+    r.advance(&mut g, 1);
+    assert!(g.career.cortex.ranks.contains_key("logic-root"), "works from Resume");
+
+    // No point free at Resume: a drafted talent paid for by a removal waits with it.
+    let mut g = open(&r);
+    set(&mut g, cortex::INSIGHT, "21.5");
+    add(&r, &mut g, "logistics-steady", None).unwrap();
+    add(&r, &mut g, "logic-root", None).unwrap();
+    r.apply(&mut g, &Action::CortexDraft).unwrap();
+    r.apply(&mut g, &Action::CortexRemove { node: "logic-root".into() }).unwrap();
+    add(&r, &mut g, "logistics-head", None).unwrap();
+    let v = r.view(&g).cortex.unwrap();
+    assert_eq!((v.free, v.talents_added, v.talents_removed, v.points_back), (0, 1, 1, 0));
 }
 
 /// Re-adding a pending removal cancels it, with no new payout; a start-of-run talent
@@ -555,9 +620,11 @@ fn saving_writes_the_drafted_plan_and_loading_it_gives_that_tree() {
     add(&r, &mut g, "logistics-steady", None).unwrap();
     let drafted = cortex::target(&g).clone();
     assert_eq!(drafted.order, ["logic-root", "logic-rational", "logistics-steady"]);
-    // The header's retirement line: the drafted additions start at Resume, not counted.
+    // The header's retirement line: with one point free, one drafted addition starts at Resume
+    // and isn't counted; the other waits for the removal's point (458).
+    assert_eq!(cortex::free_now(&r, &g), 1);
     let v = r.view(&g).cortex.unwrap();
-    assert_eq!((v.active_talents, v.talents_added, v.talents_removed, v.points_back), (2, 0, 1, 1));
+    assert_eq!((v.active_talents, v.talents_added, v.talents_removed, v.points_back), (2, 1, 1, 0));
     let save =
         |g: &mut GameState, name: &str| r.apply(g, &Action::SaveTalents { slot: None, name: name.into(), plan: None });
     save(&mut g, "plan").unwrap();

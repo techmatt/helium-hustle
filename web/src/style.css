@@ -1320,6 +1320,14 @@ ul.plain {
 .res-table .num {
   font-size: 12px;
 }
+/* 458: at 1280 with the column's scrollbar showing, "22.2 / 100" beside "+0.04/day" cut "Circuit
+   Boards": a half size down, the spaces round the slash narrowed. */
+@media (max-width: 1599px) {
+  .res-table .num {
+    font-size: 11.5px;
+    word-spacing: -3px;
+  }
+}
 /* Its small green figures use the stronger green text token. */
 .res-table .pos {
   color: var(--pos-text);
@@ -3376,7 +3384,8 @@ button.go:hover:not(:disabled) {
   font-weight: 600;
 }
 .library-list .startup-tag {
-  color: var(--accent);
+  /* --accent-text: the light theme's --accent read 3.82:1 here (458). */
+  color: var(--accent-text);
   font-size: 0.85em;
 }
 /* 435: the mark waiting for Metaprogramming in this game. */
@@ -5055,8 +5064,8 @@ button.go:hover:not(:disabled) {
 }
 /* A name wraps to two lines within the node's slot (368), cut only past that, the whole in its
    title and the hover card (252); "seen in" stays one line. The time to go wraps freely.
-   Lines break only at spaces (Matt via 398: `break-word` cut "Overclocki / ng" at 1280): each
-   word is its own nowrap box, a word wider than the slot ending in an ellipsis. */
+   Lines break only at spaces (Matt via 398: `break-word` cut "Overclocki / ng" at 1280) and
+   after a name's own hyphen (458): each word is its own nowrap box, a word wider than the slot ending in an ellipsis. */
 .et-nname {
   max-width: 100%;
   overflow: hidden;
@@ -5234,6 +5243,30 @@ button.go:hover:not(:disabled) {
   font-size: 11.5px;
   font-weight: 600;
   color: var(--text);
+}
+/* 458: at 1280 a slot is ~60 px: a narrower label column, a third line for a name and "seen in
+   timeline N" on two, so few names are cut. */
+@media (max-width: 1599px) {
+  .et-row,
+  .et-scale {
+    grid-template-columns: 176px minmax(0, 1fr);
+  }
+  .et-nlabel {
+    font-size: 10.5px;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    padding: 0;
+  }
+  .et-nname {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+  .et-seen-in {
+    white-space: normal;
+  }
+  .et-chain {
+    height: 140px;
+  }
 }
 /* A row the track leaves empty (268): a dim dashed socket in its slot. */
 .et-slot-empty {

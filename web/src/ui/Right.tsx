@@ -21,7 +21,7 @@ import {
   type Store,
 } from '../store';
 import { daysPerWake } from '../clock';
-import { PanelLine, ProgressBar, Quest, ResChip, Section, name } from './common';
+import { PanelLine, ProgressBar, Quest, ResChip, Section, name, navShown } from './common';
 import { QuestPicture, questPicture } from './art';
 import { Horizon } from './icons';
 import { openPrograms } from './views';
@@ -162,10 +162,12 @@ function Programs({
           Reset
         </button>
         {/* 344 (Matt): saving and loading live in the Programs view's Library panel; this
-            opens the view on this program's tab. */}
-        <button type="button" class="link small prog-editor-link" data-testid="open-editor" {...tip(`Edit Program ${slotLetter(program)} in the Programs view, with the library`)} onClick={openPrograms}>
-          Editor
-        </button>
+            opens the view on this program's tab. 458: not before Programming opens it. */}
+        {navShown(v, 'programs') && (
+          <button type="button" class="link small prog-editor-link" data-testid="open-editor" {...tip(`Edit Program ${slotLetter(program)} in the Programs view, with the library`)} onClick={openPrograms}>
+            Editor
+          </button>
+        )}
       </div>
       {entries.length === 0 && (
         <p class="muted hint">

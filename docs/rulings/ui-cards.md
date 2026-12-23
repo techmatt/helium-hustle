@@ -112,4 +112,5 @@ Split from [ui.md](ui.md) in 289. The rest of the UI rulings are there.
   designed." were not in its list). Staying terse: the Menu's keyboard-shortcut lines (verb first), the
   effect-line fields (`cortex_effects` texts, a track's lever text, an achievement's
   `reward_description`, a project reward's `text`) and Retirement's carries-over noun list (it names the Cortex's points and talents
-  and Earth Tech's progress, each once its page is open: Matt, Dec 20; 429).
+  and Earth Tech's progress, each once its page is open: Matt, Dec 20; 429; and "Research kept for
+  good", one bullet, once the career owns any: Matt, Dec 22; 458).

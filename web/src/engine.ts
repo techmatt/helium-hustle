@@ -1435,11 +1435,14 @@ export interface CortexView {
   points_back: number;
   /** A build is queued for the next retirement (224). */
   pending: boolean;
+  /** (458) The build is a respec's: it starts whole at the retirement, no addition before. */
+  waits: boolean;
   /** (376) A Cortex draft is open (edits made while paused work nothing until play resumes),
    * and how many nodes and Theorems it changed. */
   draft: boolean;
   draft_changes: number;
-  /** Of `points`, those Artificial Cognition's first completion gives (290). */
+  /** Of `points`, those kept for good: Artificial Cognition's first completion (290), quest
+   * and achievement rewards. */
   bonus_points: number;
   /** A free point some open talent could take: the nav tile's green dot (290). */
   spendable: boolean;
@@ -1611,6 +1614,8 @@ export interface View {
   /** The startup program's library slot (293), and whether Metaprogramming lets one be marked. */
   startup: number | null;
   startup_open: boolean;
+  /** (458) The career holds a research bought once for good (the Programs three, Accelerated Scheduling). */
+  kept_research: boolean;
   /** The longest name a saved program or talent setup takes (360: no cap on either library). */
   loadout_name_max: number;
   readings: ReadingView[];

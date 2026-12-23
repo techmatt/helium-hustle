@@ -243,6 +243,11 @@ fn the_run_counts_settle_their_entries() {
     let mut v: serde_json::Value = serde_json::from_str(&g.to_json()).unwrap();
     v["run"]["stats"]["atlas_paid"] = serde_json::json!(5);
     assert_eq!(GameState::from_json(&v.to_string()).expect("an older save loads"), g);
+    // 458: the last run's summary kept the same count.
+    g.career.last_run = Some(crate::state::LastRun::default());
+    let mut v: serde_json::Value = serde_json::from_str(&g.to_json()).unwrap();
+    v["career"]["last_run"]["stats"]["atlas_paid"] = serde_json::json!(5);
+    assert_eq!(GameState::from_json(&v.to_string()).expect("an older save loads"), g);
 }
 
 /// 453: Boomtown counts each building once, the granted copies (the Foundation Grant's) among
@@ -468,9 +473,13 @@ fn auto_research_buys_a_flagged_item_once_affordable() {
 fn row_4_adds_a_talent_point_and_row_5_a_credit_a_day() {
     let r = rules();
     let mut g = new_game(&r);
+    g.career.flags.insert(cortex::UNLOCK_FLAG.into());
     let before = cortex::points(&r, &g).earned;
+    let kept = |g: &GameState| r.view(g).cortex.unwrap().bonus_points;
+    let kept_before = kept(&g);
     earn_row(&mut g, "row4", 5);
     assert_eq!(cortex::points(&r, &g).earned, before + 1);
+    assert_eq!(kept(&g), kept_before + 1, "told as permanent (458)");
     assert_eq!(achievements::credits_per_day(&r, &g), Fx::ZERO);
     earn_row(&mut g, "row5", 5);
     assert_eq!(achievements::credits_per_day(&r, &g), Fx::ONE);

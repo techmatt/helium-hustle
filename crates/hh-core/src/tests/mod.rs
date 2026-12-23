@@ -30,6 +30,7 @@ mod cheats;
 mod chronicle;
 mod config;
 mod cortex;
+mod cortex_fuzz;
 mod cortex_tree;
 mod earth_tech;
 mod economy;
@@ -67,6 +68,7 @@ mod text;
 mod this_tab;
 mod timeline;
 mod until_done;
+mod until_done_fuzz;
 mod variables;
 mod verbs;
 mod view;
@@ -210,7 +212,7 @@ pub(crate) fn outcomes(g: &crate::GameState) -> Vec<Option<crate::state::LineOut
 // The golden constants: update all four together on a `RULES_REVISION` bump
 // with `python scripts/set_golden.py` (it also sets `GOLDEN_*` in
 // scripts/wasm-smoke.mjs); never type them (README, *Rules changes*).
-const GOLDEN_REVISION: u32 = 178;
+const GOLDEN_REVISION: u32 = 179;
 const GOLDEN_FINGERPRINT: &str = "b0b0fb8e11adfddf";
 const GOLDEN_CONTENT_HASH: &str = "4f7ef97d8f4f2cd1";
 const GOLDEN_CONFIG_HASH: &str = "7039802c55a533a7";

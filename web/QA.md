@@ -115,9 +115,14 @@ Per pass:
   undo against the Library, loads, a reload and a retirement (B); held back and failed loads
   in `else if` and at 200x (C); several processors (D); Earth Tech's figures against the
   tracks' day and gap (E); the planner, Ideologies' breakdown, Uptime (F); every panel at both
-  widths (G); keys after a checkbox or a list, a half-typed count, `set speed` (H). Two fuzz
-  tests run without a browser: `tests/program_fuzz.rs` (random programs edited as they run)
-  and `npm run unit`'s block edits.
+  widths (G); keys after a checkbox or a list, a half-typed count, `set speed` (H). 458's
+  `experiments/results/458_bug_hunt/hunt.mjs` (same settings, `HH_ONLY` A-G, ~2.5 min) drives
+  447-456: the Cortex's two-way lines, drafts and old setups (A); the three researches, Cheats
+  off (B); `until done` on two tabs, edited and loaded over (C); Earth Tech's grants (D);
+  Boomtown (E); every panel and its cut names (F); edits under the pointer in Text, a respec
+  while paused (G). Four fuzz tests run without a browser: `tests/program_fuzz.rs` (random
+  programs edited as they run), `until_done_fuzz.rs` (blocks against a second reading of the
+  rule), `cortex_fuzz.rs` (random talent play keeps a legal tree) and `npm run unit`'s block edits.
 - **At run 1's end and in every debug scenario** (each played, its panels audited): every
   breakdown opened; scenario-specific probes (`late_unlocks`: a pad's good switched, Recent
   Activity's unread count, an Events popup; `everything`: the takeovers, a program in every

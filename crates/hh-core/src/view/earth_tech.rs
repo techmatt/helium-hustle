@@ -236,7 +236,9 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
     let all = flows.map_or(Fx::ZERO, |f| f.values().fold(Fx::ZERO, |a, x| a.saturating_add(x.produced)));
     let from_funnel = all - from_proving_grounds;
     let targets = et::targets(r, g);
-    let n = (targets.len() as i64).max(1);
+    // Where the next day's Earth Tech goes: a program's `focus` line may change the ticks (458).
+    let lands = et::targets(r, h);
+    let n = (lands.len() as i64).max(1);
     let active_mult = et::active_mult(r, h);
     let (funnel_share, pg_share) =
         ((from_funnel * active_mult).mul_ratio(1, n), (from_proving_grounds * active_mult).mul_ratio(1, n));
@@ -309,7 +311,7 @@ pub fn build(r: &Rules, g: &GameState, next: Option<&GameState>, skip: bool) -> 
                     }
                 })
                 .collect();
-            let target = is_open && targets.contains(&tr.id.as_str());
+            let target = is_open && lands.contains(&tr.id.as_str());
             let (from_passive, from_focus) =
                 split.iter().find(|x| x.0 == tr.id).map_or((Fx::ZERO, Fx::ZERO), |x| (x.1, x.2));
             let (from_funnel, from_proving_grounds) =

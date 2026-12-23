@@ -107,6 +107,23 @@ fn an_edited_line_loses_its_result() {
     assert_eq!(kinds(&r, &g), [Some(K::Success), None, None]);
 }
 
+/// (458) A repeat's count raised mid-pass, or its row indented, keeps the pass's result: the
+/// failed day still counts.
+#[test]
+fn a_changed_count_keeps_the_passs_result() {
+    let r = rules();
+    let mut g = logic_open(&r);
+    one_processor(&r, &mut g);
+    put(&r, &mut g, vec![Entry::command("buy_ice", 3), Entry::command("idle", 1)]).unwrap();
+    set(&mut g, "energy", "100");
+    g.run.resources.insert("credits".into(), crate::Fx::ZERO);
+    r.advance(&mut g, 1);
+    assert_eq!(kinds(&r, &g), [Some(K::Failed), None]);
+    let entries = vec![Entry::command("buy_ice", 4), Entry::command("idle", 1)];
+    r.apply(&mut g, &Action::EditProgram { program: 0, entries, from: vec![Some(0), Some(1)] }).unwrap();
+    assert_eq!(kinds(&r, &g), [Some(K::Failed), None]);
+}
+
 /// (328) A count from a variable: the pass's runs are out of the variable's value.
 #[test]
 fn a_variable_count_is_the_runs_a_partial_counts() {

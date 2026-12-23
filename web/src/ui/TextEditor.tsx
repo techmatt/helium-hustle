@@ -17,7 +17,7 @@ import { slotLetter, thisTabText } from '../format';
 import { act, breakLine, gameEpoch, keepBreakNotice, onPlayerSpeed, parseProgramText, setNotice, store, type Store } from '../store';
 import { BREAK_TITLE, DOT_TITLE, ELSE_TITLE, GutterMark, entryStatus, flaggedStatus, noteStatus, type LineStatus } from './Gutter';
 import { InstructionPanel } from './Instructions';
-import { indentText, insertLine, matchOrigins } from './programEdit';
+import { blockHalfTyped, indentText, insertedAt, insertLine, matchOrigins, originsOf } from './programEdit';
 import { ProgramTabs } from './ProgramTabs';
 import { cardLockedLine, commandHelp, lineThing, thingHelp, tip } from './helpText';
 import { helpPointAt } from './HelpCard';
@@ -148,10 +148,17 @@ function lineless(text: string): boolean {
   return text.split('\n').every((l) => l.trim() === '' || /^\s*[A-Z][A-Z0-9_]+\s*=/.test(l));
 }
 
+/** (458) The draft the instruction panel made by putting one line into the unedited program, and
+ * the text line it put in: of two equal lines, the new one is known. */
+interface Placed {
+  text: string;
+  line: number;
+}
+
 /** Sends the draft's lines as the program, unless they are its lines already. The pointer
  * stays on its instruction (`edit_program`, 140): the lines kept are matched by their
  * instruction, counts aside. Returns the program's lines after, or the error. */
-function applyDraft(program: number, text: string, baseText: string): { entries: Entry[] } | { error: string } {
+function applyDraft(program: number, text: string, baseText: string, placed: Placed | null): { entries: Entry[] } | { error: string } {
   const r = parse(text);
   if (!r.result) return { error: r.error ?? 'the text could not be read' };
   // 329: a red header line (a name a variable can't take, a full table) stops Apply before
@@ -165,10 +172,12 @@ function applyDraft(program: number, text: string, baseText: string): { entries:
   const now = store.view.programs[program]?.entries ?? [];
   const entries = r.result.entries;
   if (JSON.stringify(entries) !== JSON.stringify(now)) {
+    const row = placed?.text === text ? (r.result.lines[placed.line]?.entry ?? null) : null;
+    const from = row === null ? matchOrigins(now, entries) : originsOf(now, insertedAt(now, entries, row)).from;
     const sent =
       entries.length === 0
         ? act({ type: 'set_program', program, entries })
-        : act({ type: 'edit_program', program, entries, from: matchOrigins(now, entries) });
+        : act({ type: 'edit_program', program, entries, from });
     if (!sent) {
       return { error: store.summary ? 'the run ended' : (store.notice ?? 'not applied') };
     }
@@ -199,6 +208,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   // Until the text area is clicked: the last line, so the panel appends.
   const [cursor, setCursor] = useState(() => draft.split('\n').length - 1);
   const caretAfter = useRef<number | null>(null);
+  const placed = useRef<Placed | null>(null);
   // The latest of each, for the unmount and page-close handlers.
   const latest = useRef({ draft, base, parsed });
   latest.current = { draft, base, parsed };
@@ -278,7 +288,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
     const leave = () => {
       const l = latest.current;
       if (edited(l.draft, l.base, l.parsed)) {
-        const r = applyDraft(program, l.draft, l.base.text);
+        const r = applyDraft(program, l.draft, l.base.text, placed.current);
         // Shown in the notice line once the view is gone.
         if ('error' in r) {
           unsaved.set(program, { text: l.draft, epoch: gameEpoch });
@@ -305,7 +315,7 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   const apply = (auto = false): string | null => {
     const { draft, base, parsed } = latest.current;
     const before = store.view.programs[program]?.entries ?? [];
-    const r = applyDraft(program, draft, base.text);
+    const r = applyDraft(program, draft, base.text, placed.current);
     if ('error' in r) {
       setApplyError(r.error);
       return r.error;
@@ -468,8 +478,8 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
 
   // 391: paused, typing applies itself once it stops; a program's own pause does not
   // apply a draft typed while running (only typing starts the timer). `heldOver`: the
-  // draft has an edit the timer won't take (typed while running, or a header waiting for a
-  // line to name its variable), so Apply is offered even while paused.
+  // draft has an edit the timer won't take (typed while running, a header waiting for a line
+  // to name its variable, or a block line half typed over), so Apply is offered even while paused.
   const paused = s.speed === 0;
   const pausedNow = useRef(paused);
   pausedNow.current = paused;
@@ -486,7 +496,9 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
         return;
       }
       // A new variable's header no line names yet would set a half-typed name: it waits.
-      if (l.parsed.result && headerWaiting(l.parsed.result, l.draft, l.base.text)) {
+      // 458: nor is a block line half typed over taken: the program would lose its place in it.
+      const now = l.parsed.result;
+      if (now && (headerWaiting(now, l.draft, l.base.text) || blockHalfTyped(JSON.parse(l.base.entries) as Entry[], now.entries))) {
         setHeldOver(true);
         return;
       }
@@ -522,11 +534,13 @@ function ProgramDraft({ s, program, setProgram, bar, panel }: { s: Store; progra
   // moves to the new line (the body line for a block).
   const insert = (line: string) => {
     const a = area.current;
-    const { lines, last } = insertLine((a ? a.value : draft).split('\n'), cursor, line);
+    const was = a ? a.value : draft;
+    const { lines, last } = insertLine(was.split('\n'), cursor, line);
     caretAfter.current = lines.slice(0, last + 1).join('\n').length;
     setApplyError(null);
     // 443: put in as typing would, so the browser's undo reaches past it.
     const text = lines.join('\n');
+    placed.current = was === latest.current.base.text ? { text, line: last } : null;
     a?.focus();
     a?.select();
     if (!a || !document.execCommand('insertText', false, text)) rewrite(text);

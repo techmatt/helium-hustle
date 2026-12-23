@@ -17,6 +17,14 @@ export function savedIndex(after: { name: string }[], grew: boolean, slot: numbe
   return grew ? after.length - 1 : after.findIndex((e) => e.name === name);
 }
 
+/** The next free "`word` N": counted on from the list's length past every name the list holds
+ * (458: a count alone came back to a held name after a delete, and Save replaced its setup). */
+export function nextNumbered(held: { name: string }[], word: string): string {
+  let n = held.length + 1;
+  while (held.some((e) => e.name === `${word} ${n}`)) n += 1;
+  return `${word} ${n}`;
+}
+
 /** `[class for row i, flash]`; `attr` is the rows' index attribute (`data-loadout`). */
 export function useSavedFlash(list: RefObject<HTMLElement | null>, attr: string): [(i: number) => string | undefined, (i: number) => void] {
   const [on, setOn] = useState<{ row: number; n: number } | null>(null);

@@ -325,6 +325,13 @@ export function tagged(es: Entry[]): Entry[] {
   return es.map((e, i) => ({ ...e, [ORIGIN]: i }) as Tagged);
 }
 
+/** (458) `next`, `old` with one line put in at `row`, each other line tagged with the one it was
+ * (an insert rebuilds every line through the text form): of two equal lines the new one is known. */
+export function insertedAt(old: Entry[], next: Entry[], row: number): Entry[] {
+  if (next.length !== old.length + 1) return next;
+  return next.map((e, j) => (j === row ? e : ({ ...e, [ORIGIN]: j < row ? j : j - 1 } as Tagged)));
+}
+
 /** Per line of an edit's result, the old line it came from (`null`: new), each old line at
  * most once; the tags stripped. An edit that rebuilt every line (an insert through the
  * text form) carries none: then the lines are matched ([`matchOrigins`]). */
@@ -356,8 +363,28 @@ function lineKey(e: Entry): string {
  * insert through the text form): the best run of lines in order with the same instruction
  * (counts and indent aside) are kept, the rest new. A line unchanged outright outweighs one
  * matched by instruction alone, and of two equal new lines the earlier is the new one (a
- * line inserted above its twin leaves the pointer on the twin). */
+ * line inserted above its twin leaves the pointer on the twin). (458) With as many lines as
+ * before, a line was typed over, not put in: those unchanged at the end and the start pair in
+ * place first, so typing over a line never hands its twin's place to another. */
 export function matchOrigins(old: Entry[], next: Entry[]): (number | null)[] {
+  if (old.length === next.length) {
+    const same = (i: number) => JSON.stringify(old[i]) === JSON.stringify(next[i]);
+    let end = old.length;
+    while (end > 0 && same(end - 1)) end--;
+    let start = 0;
+    while (start < end && same(start)) start++;
+    const middle = matchRun(old.slice(start, end), next.slice(start, end));
+    return next.map((_, j) => {
+      if (j < start || j >= end) return j;
+      const k = middle[j - start];
+      return k === null ? null : k + start;
+    });
+  }
+  return matchRun(old, next);
+}
+
+/** The heaviest run of [`matchOrigins`]. */
+function matchRun(old: Entry[], next: Entry[]): (number | null)[] {
   const a = old.map(lineKey);
   const b = next.map(lineKey);
   const w = (i: number, j: number) => (a[i] !== b[j] ? 0 : JSON.stringify(old[i]) === JSON.stringify(next[j]) ? 2 : 1);
@@ -377,6 +404,14 @@ export function matchOrigins(old: Entry[], next: Entry[]): (number | null)[] {
     else i++;
   }
   return from;
+}
+
+/** (458) Whether a block line of `old` (`if`, `else if`, `else`, `while`, `until done`) is being typed
+ * over in `next`: it doesn't read yet, no line added or taken. Applied so, its body would lose
+ * the block, and the program its place in it. */
+export function blockHalfTyped(old: Entry[], next: Entry[]): boolean {
+  const block = ['if', 'else_if', 'else', 'while', 'until_done'];
+  return old.length === next.length && old.some((e, k) => block.includes(e.op) && next[k].op === 'unparsed');
 }
 
 /** An instruction's line (`line`, as the instruction panel lists it) put into a program's

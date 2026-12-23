@@ -222,12 +222,20 @@ fn same_build(a: &CortexSetup, b: &CortexSetup) -> bool {
     a.ranks == b.ranks && a.picks == b.picks && a.theorems == b.theorems
 }
 
-/// A plan with the active setup's talents is no plan (its order becomes the active one's).
+/// Whether `plan` keeps all the active setup holds: every rank and pick, every Theorem.
+fn keeps_all(plan: &CortexSetup, active: &CortexSetup) -> bool {
+    active.ranks.iter().all(|(id, &n)| plan.rank(id) >= n)
+        && active.picks.iter().all(|(id, k)| plan.picks.get(id) == Some(k))
+        && active.theorems.is_subset(&plan.theorems)
+}
+
+/// A plan with the active setup's talents is no plan (its order becomes the active one's);
+/// (458) a respec's that takes nothing back any more waits for nothing.
 fn settle(g: &mut GameState) {
     if let Some(p) = g.career.cortex_plan.take_if(|p| same_build(p, &g.career.cortex)) {
         g.career.cortex.order = p.order;
     }
-    if g.career.cortex_plan.is_none() {
+    if g.career.cortex_plan.as_ref().is_none_or(|p| keeps_all(p, &g.career.cortex)) {
         g.career.cortex_plan_waits = false;
     }
 }
@@ -802,6 +810,10 @@ pub fn add(r: &Rules, g: &mut GameState, id: &str, part: Option<u32>) -> Result<
 /// the retirement (`cortex_plan_waits`).
 pub fn promote(r: &Rules, g: &mut GameState) {
     fill(r, g);
+    // (458) A respec undone by hand holds later additions back no more.
+    if g.career.cortex_plan_waits {
+        settle(g);
+    }
     // 376: a draft (edits while paused) starts nothing until it is committed.
     if g.career.cortex_plan_waits || g.career.cortex_draft.is_some() {
         return;
@@ -855,6 +867,8 @@ pub fn remove_blocker(g: &GameState, id: &str) -> Option<String> {
 /// [`remove_blocker`] for node `n` in `setup` (`g` none: a plan's own Axioms, [`earned_with`]).
 fn remove_blocker_in(g: Option<&GameState>, setup: &CortexSetup, n: &CortexNode) -> Option<String> {
     let mut setup = setup.clone();
+    // What a rebuilt tree had already cut off hangs on no talent (458).
+    let reached = supported(&setup);
     if !take_rank(&mut setup, &n.id) {
         return Some(format!("{}: no rank to take back", n.label));
     }
@@ -863,7 +877,7 @@ fn remove_blocker_in(g: Option<&GameState>, setup: &CortexSetup, n: &CortexNode)
     let stranded: Vec<&str> = setup
         .ranks
         .keys()
-        .filter(|x| !sup.contains(x.as_str()))
+        .filter(|x| !sup.contains(x.as_str()) && reached.contains(x.as_str()))
         .filter_map(|x| c.node(x))
         .map(|m| m.label.as_str())
         .collect();

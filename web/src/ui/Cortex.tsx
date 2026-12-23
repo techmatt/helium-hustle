@@ -459,8 +459,9 @@ function Cortex({ s }: { s: Store }) {
       }
       return say(`Kept ${nm}: its removal is canceled`);
     }
-    if (drafting()) return say(`Drafted ${nm}: committed when you resume, then it starts once a point is free (undo it free until then)`);
-    if (after === 'adding') return say(`Queued ${nm}: it waits for a free point or your next retirement`);
+    const waits = store.view.cortex?.waits;
+    if (drafting()) return say(`Drafted ${nm}: committed when you resume, then it starts ${waits ? 'at your next retirement' : 'once a point is free'} (undo it free until then)`);
+    if (after === 'adding') return say(`Queued ${nm}: it ${waits ? 'starts at' : 'waits for a free point or'} your next retirement`);
     say(n.kind === 'end' && r >= n.ranks ? `+1 Axiom from ${sectorOf(n.sector).name}` : n.parts ? `Took ${nm}` : `Bought ${nm}${n.ranks > 1 ? ` (${r}/${n.ranks})` : ''}`);
   };
   const remove = (n: Node) => {
@@ -473,9 +474,17 @@ function Cortex({ s }: { s: Store }) {
     setRefusal(null);
     const nm = n.parts ? n.parts[live.picks[n.id]].name : n.name;
     if (plan) return planDo({ type: 'remove', node: n.id }, () => `Removed ${nm} from the plan: the rest are renumbered`);
+    const freeBefore = store.view.cortex?.free ?? 0;
     if (!act({ type: 'cortex_remove', node: n.id })) return;
-    if (drafting() && pendingAfter(n.id) !== 'removing') return say(`Took back ${nm}: its point is free again`);
-    say(pendingAfter(n.id) === 'removing' ? `Removing ${nm} at your next retirement: it works until then` : `Took back the queued ${nm}`);
+    if (drafting() && pendingAfter(n.id) !== 'removing') {
+      // A loaded setup still filling takes its next talent with the point (458).
+      const free = store.view.cortex?.free ?? 0;
+      return say(free > freeBefore ? `Took back ${nm}: its point is free again` : `Took back ${nm}: its point went to the plan's next talent`);
+    }
+    // The part that works till then is the active one, whatever a switch had queued (458).
+    const was = live.activePicks[n.id];
+    const works = n.parts && was !== undefined ? n.parts[was].name : nm;
+    say(pendingAfter(n.id) === 'removing' ? `Removing ${works} at your next retirement: it works until then` : `Took back the queued ${nm}`);
   };
   const learn = (t: Theorem) => {
     if (!live.canLearn.has(t.id)) return;
@@ -483,7 +492,7 @@ function Cortex({ s }: { s: Store }) {
     if (!act({ type: 'cortex_learn', theorem: t.id })) return;
     const now = store.view.cortex?.theorems.find((x) => x.id === t.id)?.active;
     if (drafting()) return say(`Drafted ${t.name}: committed when you resume`);
-    say(now ? `Learned ${t.name}` : `Learning ${t.name} at your next retirement`);
+    say(now ? `Learned ${t.name}` : store.view.cortex?.waits ? `Learning ${t.name} at your next retirement` : `Queued ${t.name}: it waits for its Axioms or your next retirement`);
   };
   // 432: a planned Theorem is taken out by a right-click (planner mode only: the real tree
   // frees a Theorem by a respec), so it can be placed again later in the order.
@@ -492,7 +501,9 @@ function Cortex({ s }: { s: Store }) {
   };
   const respec = () => {
     if (plan) return planDo({ type: 'clear' }, () => 'Plan cleared: your real talents are unchanged');
-    if (act({ type: 'cortex_respec' })) say('Respec queued: every talent point and Axiom comes back at your next retirement, free');
+    if (!act({ type: 'cortex_respec' })) return;
+    // Nothing working to take back: the queued ones are gone at once (458).
+    say(store.view.cortex?.pending ? 'Respec queued: every talent point and Axiom comes back at your next retirement, free' : 'Respec: every talent point is free');
   };
   const setPlanning = (on: boolean) => {
     planner.on = on;
@@ -590,7 +601,7 @@ function Cortex({ s }: { s: Store }) {
         <span {...tip("Insight is kept across retirements and resets when a timeline ends; the next timeline starts with a share of the Insight record (boosted by its timeline's waves won)")}>
           Insight <b id="cortex-insight">{held(cx.insight)}</b> <span class="cx-dim">×{num(cx.yield_mult).toFixed(3).replace(/\.?0+$/, '')} yield</span>
         </span>
-        <span {...tip(cx.bonus_points > 0 ? `Of these, ${cx.bonus_points} from Artificial Cognition, permanent` : undefined)}>
+        <span {...tip(cx.bonus_points > 0 ? `${cx.bonus_points} of the ${cx.points} permanent (Artificial Cognition, quest and achievement rewards)` : undefined)}>
           Talent points <b id="cortex-tp">{real.free}</b> <span class="cx-dim">free of {cx.points}</span>
         </span>
         {/* Nothing left to take: no "Plan: 0 to take" chip (292). */}
@@ -623,7 +634,9 @@ function Cortex({ s }: { s: Store }) {
           <span
             class="cx-queued"
             data-testid="cortex-queued"
-            {...tip('Removals keep working until your next retirement and their points return only then; an addition waits for a free point or your next retirement, and starts the first day it can. Re-adding a talent being removed cancels its removal.')}
+            {...tip(
+              `Removals keep working until your next retirement and their points return only then; ${cx.waits ? 'after a respec, additions start then too' : 'an addition waits for a free point or your next retirement, and starts the first day it can'}. Re-adding a talent being removed cancels its removal.`,
+            )}
           >
             <span class="cx-dim">Active now:</span> <b>{cx.active_talents}</b> {plural(cx.active_talents, 'talent')}{' '}
             <span class="cx-dim">· At next retirement:</span> {retirementChanges(cx)}
@@ -956,7 +969,7 @@ function Cortex({ s }: { s: Store }) {
                             Talent <b class="cx-plan-n">{planNumbers(t.id)[0]}</b> in the plan
                           </>
                         ) : have ? (
-                          works ? 'Learned' : live.draft.has(t.id) ? 'Learned in this draft' : 'Learned: works at your next retirement'
+                          works ? 'Learned' : live.draft.has(t.id) ? 'Learned in this draft' : cx.waits ? 'Learned: works at your next retirement' : 'Learned: waits for its Axioms or your next retirement'
                         ) : works ? (
                           'Unlearned at your next retirement: works until then'
                         ) : plan ? (
@@ -1135,7 +1148,8 @@ function Socket({
       onKeyDown={(e) => {
         // Kept here: the page's own keys (space pauses) must not see them.
         const k = n.parts?.length ?? 0;
-        const cur = typeof hover === 'number' ? hover : 0;
+        // 458: with no part hovered (the mouse crossed another node), the lit part, as on focus.
+        const cur = typeof hover === 'number' ? hover : (pick ?? 0);
         if ((e.key === 'Enter' || e.key === ' ') && e.repeat) {
           // A held key adds once.
         } else if (e.key === 'Enter' || e.key === ' ') onAdd(k ? cur : null);
@@ -1204,19 +1218,26 @@ function Tip({ n, part, st, tpFree, refusal }: { n: Node; part: number | null; s
   const removing = pend === 'removing';
   // A talent pending removal: a click on it keeps it (re-adding cancels the removal).
   const keep = removing && (st === 'buyable' || (st === 'partial' && tpFree >= 1));
-  const line = refusal ?? (keep ? 'Click to keep it: that cancels the removal.' : why(n, st, tpFree, part));
   const activePick = live.activePicks[n.id];
+  const keepLine = n.parts && part !== activePick ? 'Click to switch to this part at your next retirement instead.' : 'Click to keep it: that cancels the removal.';
+  const line = refusal ?? (keep ? keepLine : why(n, st, tpFree, part));
+  const waits = store.view.cortex?.waits;
   // What the next retirement does here (224), above the status line.
   const pendLine = live.draft.has(n.id)
     ? pend === 'removing'
       ? 'Draft: removing at your next retirement once you resume; works until then.'
       : pend === 'switching'
         ? `Draft: switching at your next retirement once you resume${n.parts && activePick !== undefined ? `: ${n.parts[activePick].name} works until then` : ''}.`
-        : 'Draft: not yet committed. Committed when you resume, it starts once a point is free; undo it free until then.'
+        : pend !== 'adding'
+          ? // The draft undid a removal, a switch or an addition queued before it (458).
+            live.ranks[n.id] > 0
+            ? 'Draft: kept as it works now.'
+            : 'Draft: taken back, so it will not start.'
+          : `Draft: not yet committed. Committed when you resume, it starts ${waits ? 'at your next retirement' : 'once a point is free'}; undo it free until then.`
     : pend === 'removing'
       ? 'Removing at your next retirement: works until then.'
       : pend === 'adding'
-        ? 'Adding: waits for a free point or your next retirement.'
+        ? `Adding: ${waits ? 'starts at' : 'waits for a free point or'} your next retirement.`
         : pend === 'switching'
           ? `Switching at your next retirement${n.parts && activePick !== undefined ? `: ${n.parts[activePick].name} works until then` : ''}.`
           : null;

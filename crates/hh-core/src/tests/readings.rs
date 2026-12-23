@@ -87,6 +87,24 @@ fn a_panel_reading_waits_for_its_panel() {
     assert_eq!(programs::reading(&r, &g, &rank_of("humanist")), Some(Fx::ZERO));
 }
 
+/// (458) A line of Metaprogramming's names its research first, whatever panel its reading waits for.
+#[test]
+fn a_metaprogramming_line_names_its_research_before_its_panel() {
+    let r = rules();
+    let mut g = logic_open(&r);
+    g.career.flags.remove(programs::META_FLAG);
+    let text = "if humanist rank > 0 and run number > 2\n  idle\nif humanist rank > 0\n  idle\npay atlas 5%";
+    let entries = crate::program_text::parse(&r, &g, text).entries;
+    put(&r, &mut g, entries).unwrap();
+    // A line written while Metaprogramming was open keeps its variable.
+    g.run.variables.insert("RATE".into(), f("5"));
+    g.run.programs[0].entries[4].var = Some("RATE".into());
+    let locked = r.view(&g).programs[0].locked.clone();
+    assert_eq!(locked[0].as_deref(), Some(programs::META_LOCKED));
+    assert_eq!(locked[2].as_deref(), Some("its reading opens with Ideologies"));
+    assert_eq!(locked[4].as_deref(), Some(programs::META_LOCKED));
+}
+
 /// Tech level is position: 0 before the first node, each threshold passed one level, an
 /// empty slot a level like any other, the capstone the last.
 #[test]

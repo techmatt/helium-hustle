@@ -7,7 +7,7 @@ The checker that finds most of these is `web/scripts/qa.mjs` ([web/QA.md](../web
 
 ## Fixed
 
-Rows 1-360 (bug hunts 007 to 425) are fixed, summarized here by kind so a hunt doesn't
+Rows 1-375 (bug hunts 007 to 446) are fixed, summarized here by kind so a hunt doesn't
 re-report them; the full rows are in git history (`git log -p -- docs/qa-findings.md`: each
 prune's commit holds the rows it folded). A new fixed row continues the table below, and a
 later prune folds it here.
@@ -120,6 +120,10 @@ later prune folds it here.
   actions; Import everything's failed last write; `break` inside `load {…}` and the `break`
   card's wording; Space's intel line; Adversaries' order under the pointer; Ctrl+S on Dvorak;
   the hands-off marker at 1280; text against play (322); one `ListRow` for the three lists.
+- **Rows 361-375 (446):** a repeat counted by a variable, a waiting `else if`, a `set speed` line
+  and a Text draft or undo through an edit, a load or a new career; a load that finds its lines
+  there; keys after a checkbox or a list; a loaded save paused; the startup mark by name; MAX;
+  Earth Tech's figures; "fired k/10"; "retires tomorrow"; a funded ship's bar; qa's own.
 
 Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_replays_…`,
 `a_partial_pass_building_that_ran_in_full_is_not_starved`, `unpaid_upkeep_withholds_…`,
@@ -133,25 +137,28 @@ Guards that cover them: `the_view_fills_every_text_placeholder`, `a_play_log_rep
 hunt.mjs A-G (qa's *second tab* check, `npm run unit`), 425's hunt.mjs B, C, F,
 `a_project_paid_in_full_with_no_rate_set_completes`, `a_locked_last_line_stays_red_through_the_wrap`.
 
-New fixed rows go in a table here (the next is 376): `| # | Finding | Fix | Guard |`.
+New fixed rows go in a table here (the next is 401): `| # | Finding | Fix | Guard |`.
 
 | # | Finding | Fix | Guard |
 |---|---|---|---|
-| 361 | An edit anywhere in a program cut short a repeat whose count is a variable (`BATCH x idle`) | The days left stay, as for a number; a variable at 0 too | `program_fuzz.rs`, `variables.rs` |
-| 362 | A waiting `else if` whose condition was typed over in Text was passed unchecked, also when half typed or made an `else` | The wait stays on the line in its place | `a_waiting_else_if_typed_over_is_still_checked` |
-| 363 | A `set speed` line was lost on a day that stopped for another reason (a break, a quest, a page) or whose tab was loaded over; a break or failed load in such a tab too | Noted as the line runs; the page still stops, framing no line | `load_break.rs`, 446's hunt.mjs C, H |
-| 364 | A `load` that found its lines already there left the tab "unsaved", so the next load was held back | The tab is saved | `a_load_that_finds_its_lines_there_leaves_the_tab_saved` |
-| 365 | After a click on a checkbox (Planner mode, a research card's Auto) or a pick from a list, Space flipped it and the speed keys changed the list | The pointer's click gives the focus back; Tab keeps it | 446's hunt.mjs H |
-| 366 | A loaded save, and "Keep previous" after it, could play at once | A load is paused, and so is the run after it | `npm run unit` (`pausedSave`) |
-| 367 | A number half typed in Blocks went to another program when a break moved the tab | Committed to its own line first | 446's hunt.mjs H |
-| 368 | A Text draft or an undo from one career opened in a new one; an undo past a run's start emptied the new run's tab | Drafts belong to their game; that undo is a plain edit | 446's hunt.mjs B |
-| 369 | The startup mark could land on another program where the stored library is laid over a save | Followed by name | 446's hunt.mjs A |
-| 370 | A variable named MAX broke `fund … max`; a mistake in a line typed in capitals, and a wrong ideology in a Fund line, gave a reason about something else | The name is refused; the reason names the mistake | `variables.rs`, `readings.rs` |
-| 371 | Earth Tech: points read "500K" at 499,900 of 500,000; Focus's figure left out the tracks' multiplier; the Fringe note left out its own project | Rounded down short of a threshold; as it lands; named | `npm run unit` (`numDown`) |
-| 372 | "fired k/10" counted days before a program's lines were loaded, or of the run before | Only days the lines stood | `a_span_of_days_starts_over_with_a_programs_lines` |
-| 373 | The Boredom bar said "cap tomorrow" the day before a `retire` line's retirement | "retires tomorrow" | none (text) |
-| 374 | A funded ship line's figures wrapped in their bar ("1,260 /") | A smaller Funded mark there | qa *overflow*, 446's hunt.mjs G |
-| 375 | qa's forced-retirement date check read the bar's year (445); its speculator pools were read on two days | The hover's date; paused first | qa |
+| 376 | Saving a second talent setup under the suggested name replaced the first | The name offered is a free one | `npm run unit` (`nextNumbered`) |
+| 377 | Stats told one completion's reward of a project completed several times | All together | `earth_tech.rs` |
+| 378 | At 1280, long Earth Tech names, "seen in" and "Circuit Boards" were cut | Three lines, also broken after a hyphen; two words too wide are left (deferred) | 458's hunt.mjs F |
+| 379 | "What carries over" named Programming alone (454) | "Research kept for good" | `metaprogramming.rs` |
+| 380 | `until done` ended with a goal unmet after an edit mid-pass above the pointer | The block goes round for it | `skipped_goals.rs`, `until_done_fuzz.rs` |
+| 381 | A loop body's last line deleted under the pointer, or its count lowered to the days done, left a loop that should go round | Round to its first line | `skipped_goals.rs` |
+| 382 | Paused, 0.3 s of rest while typing over a block line in Text lost the program's place in its body | Held until the line reads, or Apply | `npm run unit`, hunt.mjs G |
+| 383 | A copy put in below the running line, or a line typed over above its twin, moved the program to the wrong one | The line it was on | `npm run unit` (`insertedAt`, `matchOrigins`) |
+| 384 | A line changed to another command kept the old one's failure and repeat dots; a count changed lost the failed days | Clean; kept | `metaprogramming.rs`, `line_results.rs` |
+| 385 | A `research` line for an item kept for good read "failed: locked" for the rest of the career | Done | `metaprogramming.rs`, hunt.mjs G |
+| 386 | A respec undone by hand still held later talents to the retirement; the header while paused left out what waits | At once; counted | `cortex.rs`, hunt.mjs G |
+| 387 | With Cheats off, the right column's Editor link did nothing before Programming | Drawn once the view opens | none |
+
+Also fixed, rows 388-400 (458): a save refused over a dropped ATLAS figure in its last run; "Can't remove"
+over talents an older tree cut off; Enter on a Cortex socket; a saved name respelled in a locked `load`;
+a Metaprogramming line's reason; Cortex hints and hovers (Theorems, drafts, splits, respec, permanent
+points); `until done` and `fund` help; "Career best rank" after a fall; Conditional Logic's card in Act 1;
+Earth Tech's rows the day before a `focus` line; hovers of research kept for good; the startup tag's contrast.
 
 ## Deferred (Matt's decisions)
 

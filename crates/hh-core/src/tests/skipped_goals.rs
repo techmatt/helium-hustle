@@ -271,6 +271,159 @@ fn a_set_pads_line_short_of_its_count_is_not_done() {
     assert!(ends(&r, &mut g, "until done:\n  set pads helium-3 up to 2"));
 }
 
+/// (458) An edit that deletes the `else if` waiting to be checked ends its chain with no branch
+/// run: the goals under the false branches above it count, so the block doesn't end on them.
+#[test]
+fn deleting_a_waiting_else_if_still_counts_the_goals_above_it() {
+    let r = rules();
+    let mut g = game(&r, 2);
+    let text =
+        "until done:\n  if credits < 1\n    build solar panel up to 90\n  else if credits < 2\n    idle\n  idle\nidle";
+    write(&r, &mut g, text);
+    stock(&r, &mut g, 80);
+    r.advance(&mut g, 2);
+    assert_eq!((at(&g), g.run.programs[0].else_if), (3, Some(3)), "the else if waits");
+    let old = g.run.programs[0].entries.clone();
+    let kept = [0u32, 1, 2, 5, 6];
+    let edit = crate::Action::EditProgram {
+        program: 0,
+        entries: kept.iter().map(|&k| old[k as usize].clone()).collect(),
+        from: kept.iter().map(|&k| Some(k)).collect(),
+    };
+    r.apply(&mut g, &edit).unwrap();
+    for day in 0..8 {
+        assert_ne!(at(&g), 4, "day {day}: the block ended with 90 panels unbuilt");
+        stock(&r, &mut g, 80);
+        r.advance(&mut g, 1);
+        assert!(!matches!(outcomes(&g)[4], Some(O::Ran)), "day {day}: past the block");
+    }
+}
+
+/// (458) A goal raised, a line added or the block put around lines already passed, in the middle
+/// of a pass: that pass hasn't done the line, so the block goes round for it.
+#[test]
+fn an_edit_above_the_pointer_holds_the_block_for_another_pass() {
+    let r = rules();
+    // Paused on `idle` (line 2) with 2 panels owned and nothing left undone.
+    let start = |text: &str| {
+        let mut g = game(&r, 2);
+        write(&r, &mut g, text);
+        own(&mut g, "solar_panel", 2);
+        for _ in 0..4 {
+            if at(&g) == 2 {
+                break;
+            }
+            stock(&r, &mut g, 80);
+            r.advance(&mut g, 1);
+        }
+        assert_eq!((at(&g), own_panels(&g)), (2, 2));
+        g
+    };
+    let edit = |g: &mut GameState, text: &str, from: &[Option<u32>]| {
+        let entries = crate::program_text::parse(&r, g, text).entries;
+        r.apply(g, &crate::Action::EditProgram { program: 0, entries, from: from.to_vec() }).unwrap();
+    };
+    let day = |g: &mut GameState| {
+        stock(&r, g, 80);
+        r.advance(g, 1);
+    };
+    // Plays on until a day ends with the pointer on `line`.
+    let reach = |g: &mut GameState, line: u32| {
+        for _ in 0..12 {
+            if at(g) == line {
+                return;
+            }
+            day(g);
+        }
+        panic!("line {line} not reached: {}", at(g));
+    };
+    let base = "until done:\n  build solar panel up to 2\n  idle\nretire";
+    let old = [Some(0), Some(1), Some(2), Some(3)];
+
+    let mut g = start(base);
+    day(&mut g);
+    assert_eq!(at(&g), 3, "with no edit the block ends");
+
+    let mut g = start(base);
+    edit(&mut g, &base.replace("to 2", "to 3"), &old);
+    day(&mut g);
+    assert_eq!(at(&g), 1, "the goal raised: round again");
+    for _ in 0..8 {
+        day(&mut g);
+    }
+    assert!(
+        own_panels(&g) >= 3 || g.career.run_number > 2,
+        "and ends once it is met: {} panels, line {}, {:?}",
+        own_panels(&g),
+        at(&g),
+        outcomes(&g)
+    );
+
+    let mut g = start(base);
+    let more = "until done:\n  build solar panel up to 2\n  build battery up to 5\n  idle\nretire";
+    edit(&mut g, more, &[Some(0), Some(1), None, Some(2), Some(3)]);
+    assert_eq!(at(&g), 3, "the pointer stays on its line");
+    day(&mut g);
+    assert_eq!(at(&g), 1, "a line added above: round again");
+
+    // A note or a line below asks for nothing more.
+    let mut g = start(base);
+    let note = "until done:\n  build solar panel up to 2\n  # two\n  idle\nretire";
+    edit(&mut g, note, &[Some(0), Some(1), None, Some(2), Some(3)]);
+    day(&mut g);
+    assert_eq!(at(&g), 4, "a note holds nothing");
+    let mut g = start(base);
+    let brk = "until done:\n  build solar panel up to 2\n  break\n  idle\nretire";
+    edit(&mut g, brk, &[Some(0), Some(1), None, Some(2), Some(3)]);
+    day(&mut g);
+    assert_eq!(at(&g), 4, "nor a break");
+
+    // A line dragged up from below the pointer hasn't run this pass.
+    let mut g = start("until done:\n  idle\n  idle\n  build solar panel up to 3\nretire");
+    let up = "until done:\n  idle\n  build solar panel up to 3\n  idle\nretire";
+    edit(&mut g, up, &[Some(0), Some(1), Some(3), Some(2), Some(4)]);
+    assert_eq!(at(&g), 3);
+    day(&mut g);
+    assert_eq!(at(&g), 1, "a line moved up: round again");
+    // Nor one dragged in from a block above it, its own depth kept.
+    let mut g = start("if credits < 0\n  build solar panel up to 3\nuntil done:\n  idle\n  idle\nretire");
+    reach(&mut g, 4);
+    let into = "if credits < 0\nuntil done:\n  idle\n  build solar panel up to 3\n  idle\nretire";
+    edit(&mut g, into, &[Some(0), Some(2), Some(3), Some(1), Some(4), Some(5)]);
+    assert_eq!(at(&g), 4);
+    day(&mut g);
+    assert_eq!(at(&g), 2, "a line moved into the block: round again");
+    // A jumped line put under the branch that ran.
+    let chain = "until done:\n  if credits >= 0\n    idle\n  else if credits < 0\n    build solar panel up to 3\n  idle\n  idle\nretire";
+    let mut g = start(chain);
+    reach(&mut g, 6);
+    let joined = "until done:\n  if credits >= 0\n    idle\n    build solar panel up to 3\n  idle\n  idle\nretire";
+    edit(&mut g, joined, &[Some(0), Some(1), Some(2), Some(4), Some(5), Some(6), Some(7)]);
+    day(&mut g);
+    assert_eq!(at(&g), 1, "it hasn't run under that branch: round again");
+    // The whole block moved a level out asks for nothing.
+    let mut g = start("if credits >= 0\n  until done:\n    idle\n    idle\nretire");
+    reach(&mut g, 3);
+    edit(
+        &mut g,
+        "if credits >= 0\nuntil done:\n  idle\n  idle\nretire",
+        &[Some(0), Some(1), Some(2), Some(3), Some(4)],
+    );
+    day(&mut g);
+    assert_eq!(at(&g), 4, "every line was done");
+
+    // The block written around lines the pointer was already among.
+    let mut g = start("idle\nbuild solar panel up to 2\nidle\nretire");
+    edit(&mut g, "until done:\n  build solar panel up to 2\n  idle\nretire", &[None, Some(1), Some(2), Some(3)]);
+    assert_eq!(at(&g), 2);
+    day(&mut g);
+    assert_eq!(at(&g), 1, "a new block starts with a whole pass");
+}
+
+fn own_panels(g: &GameState) -> u32 {
+    g.owned("solar_panel")
+}
+
 /// Nothing carries over: a new run's block reads its own goals.
 #[test]
 fn a_new_run_starts_with_no_mark() {
@@ -284,4 +437,77 @@ fn a_new_run_starts_with_no_mark() {
     assert!(g.run.programs[0].unfinished.contains(&0));
     retire(&r, &mut g);
     assert!(g.run.programs.iter().all(|p| p.unfinished.is_empty()));
+}
+
+/// (458) A loop body's last line deleted under the pointer, or its count lowered to the days
+/// done: the pointer leaves the line as a step does, so a pass not done, or a true `while`, goes
+/// back to the body's first line, and a finished pass ends the block.
+#[test]
+fn the_last_line_of_a_loop_taken_from_under_the_pointer_goes_round() {
+    let r = rules();
+    // Three days in (the block line takes one), on the body's last line with a day of it done.
+    let start = |text: &str| {
+        let mut g = game(&r, 2);
+        g.run.research.insert("geopolitical_intelligence".into());
+        g.run.enabled_panels.insert("ideology".into());
+        write(&r, &mut g, text);
+        for _ in 0..3 {
+            stock(&r, &mut g, 80);
+            r.advance(&mut g, 1);
+        }
+        assert_eq!((at(&g), g.run.programs[0].step), (2, 1), "{text}");
+        g
+    };
+    let edit = |g: &mut GameState, text: &str, from: &[Option<u32>]| {
+        let entries = crate::program_text::parse(&r, g, text).entries;
+        r.apply(g, &crate::Action::EditProgram { program: 0, entries, from: from.to_vec() }).unwrap();
+        (at(g), g.run.programs[0].step)
+    };
+    let kept = [Some(0), Some(1), Some(2), Some(3)];
+    let gone = [Some(0), Some(1), Some(3)];
+
+    let undone = "until done:\n  build solar panel up to 90\n  3x sell cloud compute\nretire";
+    let mut g = start(undone);
+    assert_eq!(edit(&mut g, &undone.replace("3x", "1x"), &kept), (1, 0), "lowered: round again");
+    let mut g = start(undone);
+    assert_eq!(edit(&mut g, "until done:\n  build solar panel up to 90\nretire", &gone), (1, 0), "deleted: too");
+
+    let done = "until done:\n  idle\n  3x idle\nretire";
+    let mut g = start(done);
+    assert_eq!(edit(&mut g, &done.replace("3x idle", "1x idle"), &kept), (3, 0), "a pass all done ends the block");
+    // The goal raised in the same edit as the count lowered.
+    let mut g = start(done);
+    let both = "until done:\n  build solar panel up to 90\n  1x idle\nretire";
+    assert_eq!(edit(&mut g, both, &[Some(0), None, Some(2), Some(3)]), (1, 0), "a new line above counts");
+
+    let held = "while credits >= 0\n  idle\n  3x idle\nretire";
+    let mut g = start(held);
+    assert_eq!(edit(&mut g, "while credits >= 0\n  idle\nretire", &gone), (1, 0), "a true while goes round");
+    let mut g = start(held);
+    assert_eq!(edit(&mut g, "while credits < 0\n  idle\nretire", &gone), (2, 0), "a false one ends");
+    // The program's last line: round to the body, not to the top.
+    let mut g = start("while credits >= 0\n  idle\n  3x idle");
+    assert_eq!(edit(&mut g, "while credits >= 0\n  idle", &gone[..2]), (1, 0));
+    assert!(!g.run.programs[0].results.stale, "the pass goes on");
+
+    // The whole body deleted: an empty `while` waits on its own line, an empty block is done, and
+    // the pointer never stands past the program's end.
+    let mut g = start(held);
+    assert_eq!(edit(&mut g, "while credits >= 0\nretire", &[Some(0), Some(3)]), (0, 0), "it still holds");
+    let mut g = start("while credits >= 0\n  idle\n  3x idle");
+    assert_eq!(edit(&mut g, "while credits >= 0", &[Some(0)]), (0, 0));
+    r.advance(&mut g, 2);
+    let mut g = start(undone);
+    assert_eq!(edit(&mut g, "until done:\nretire", &[Some(0), Some(3)]), (1, 0), "nothing left to do");
+    let mut g = start("until done:\n  build solar panel up to 90\n  3x idle");
+    assert_eq!(edit(&mut g, "until done:", &[Some(0)]), (0, 0));
+    r.advance(&mut g, 2);
+    let mut g = start(done);
+    assert_eq!(edit(&mut g, "", &[]), (0, 0), "no line left at all");
+    r.advance(&mut g, 2);
+
+    // A goal the edit gives the line itself, its count lowered to the days done.
+    let mut g = start("until done:\n  idle\n  3x fund humanists\nretire");
+    let ranked = "until done:\n  idle\n  fund humanists up to rank 5\nretire";
+    assert_eq!(edit(&mut g, ranked, &kept), (1, 0), "rank 5 is still to reach");
 }

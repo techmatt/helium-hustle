@@ -18,7 +18,7 @@ import type { HelpItem, View } from '../engine';
 import { Card as BuildingCard } from './Buildings';
 import { buildingArt } from './cardArt';
 import { CommandFlows } from './Commands';
-import { navShown } from './common';
+import { name, navShown } from './common';
 import { Project } from './Projects';
 import { ResearchCard } from './Research';
 import { PartCard, TrackCards } from './earthTechCards';
@@ -180,7 +180,11 @@ function ThingCard({ v, kind, id, note, locked }: { v: View; kind: string; id: s
   } else if (kind === 'part') {
     card = PartCard({ v, id });
   }
-  if (card === null) return <TipCard text={locked ? `Locked: ${locked}` : id} />;
+  if (card === null) {
+    // 458: a research kept for good has no row in the panel any more: its name and standing.
+    const what = [name(v, id), kind === 'research' ? 'Researched for good' : null, note].filter(Boolean).join('\n');
+    return <TipCard text={locked ? `Locked: ${locked}` : what} />;
+  }
   return (
     <div class="hc-panel-card" data-help-kind={kind}>
       {note && (

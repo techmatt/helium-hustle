@@ -34,6 +34,7 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   Apply again; a program's own pause doesn't apply a draft typed while running (only typing
   starts the timer), Apply offered for it; a header for a new variable no line names yet
   waits for Apply (no half-typed variable is made); an auto-apply keeps the text as typed.
+  *Default (458):* a block line half typed over waits too, so the program keeps its place in it.
   *Defaults (063):* blanks dropped. **Colors** (Matt, Dec 16, 387): control flow, verbs,
   named things (a resource its own), numbers, variables, comments; a red line plain; All
   instructions alike, as the legend.

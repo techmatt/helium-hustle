@@ -29,3 +29,5 @@ findings list before a hunt, and never re-report an item on it.
 | A tab loaded from a Library program stays saved after that program is overwritten or deleted, so a `load` line can replace lines kept nowhere else (399) | 395's rule: unsaved means differing from what was last loaded or saved; the player discarded the copy |
 | Text mode keeps an edited draft over a program changed by a `load` line or a loaded game ("changed outside the editor: Apply replaces it") (399) | The editor's rule (it says so on screen); only the Library's manual Load replaces a draft (399's default) |
 | Fringe Institute's own Earth Tech shows under *Other income* on the Earth Tech view, though it goes only to Fringe (446) | Matt (Dec 22; 448): it stays there; its hover says where it goes |
+| A talent plan saved before 449 can keep an entry the new tree has no place for: the Cortex reads "Plan: 1 to take" and never takes it (458) | No compatibility code for old saves; a respec clears it |
+| Timeline pins kept from before a rename show the raw id (458) | Old saves only; unpin it |

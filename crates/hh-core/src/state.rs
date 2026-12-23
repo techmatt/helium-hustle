@@ -892,8 +892,11 @@ impl GameState {
             if let Some(saga) = v.get_mut("saga").and_then(|s| s.as_object_mut()) {
                 saga.remove("reset_plan");
             }
-            if let Some(stats) = v.pointer_mut("/run/stats").and_then(|s| s.as_object_mut()) {
-                stats.remove("atlas_paid");
+            // The last run's own copy of the counts too (458).
+            for at in ["/run/stats", "/career/last_run/stats"] {
+                if let Some(stats) = v.pointer_mut(at).and_then(|s| s.as_object_mut()) {
+                    stats.remove("atlas_paid");
+                }
             }
             serde_json::from_value(v).map_err(bad)?
         } else {

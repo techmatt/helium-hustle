@@ -488,11 +488,11 @@ pub fn target_met(r: &Rules, g: &GameState, e: &Entry) -> Option<bool> {
 /// the other verbs, `research cheapest`, a command whose count is a variable at 0). One test for
 /// a line that ran ([`pass_done`]) and one an `if` skipped ([`goals_unmet`]). `op` has its
 /// variable's value in it ([`with_var`]).
-fn goal_met(r: &Rules, g: &GameState, op: &Op) -> Option<bool> {
+pub(super) fn goal_met(r: &Rules, g: &GameState, op: &Op) -> Option<bool> {
     match op {
         Op::Command { count: 0, .. } => None,
         Op::Act { verb: Verb::Research, target: Some(item), .. } if item != CHEAPEST => {
-            Some(g.run.research.contains(item))
+            content().research_item(item).map(|it| crate::modules::research::owned(g, it))
         }
         _ => held(r, g, op),
     }
@@ -727,7 +727,7 @@ fn act(
             } else {
                 item
             };
-            if g.run.research.contains(item) {
+            if content().research_item(item).is_some_and(|it| crate::modules::research::owned(g, it)) {
                 return LineOutcome::Done;
             }
             if let Some(it) = content().research_item(item) {
@@ -860,15 +860,15 @@ fn in_body(p: &Program, block: usize, to: usize) -> bool {
 /// The loop lines (`while`, 311; `until done`, 374) whose bodies hold `line`, innermost
 /// first. Each body line's block line is the first line above it less deep (`check_line`
 /// keeps it one less).
-fn loops_around(p: &Program, line: usize) -> Vec<usize> {
+pub(super) fn loops_around(entries: &[Entry], line: usize) -> Vec<usize> {
     let mut out = Vec::new();
-    let mut depth = p.entries[line].depth;
+    let mut depth = entries[line].depth;
     let mut j = line;
     while depth > 0 && j > 0 {
         j -= 1;
-        if p.entries[j].depth < depth {
-            depth = p.entries[j].depth;
-            if matches!(p.entries[j].op, Op::While { .. } | Op::UntilDone {}) {
+        if entries[j].depth < depth {
+            depth = entries[j].depth;
+            if matches!(entries[j].op, Op::While { .. } | Op::UntilDone {}) {
                 out.push(j);
             }
         }
@@ -897,9 +897,9 @@ fn note_pass(r: &Rules, g: &mut GameState, i: usize, line: usize, op: &Op, outco
 }
 
 /// Marks every `until done` around `line` as unfinished this pass.
-fn mark_unfinished(g: &mut GameState, i: usize, line: usize) {
+pub(super) fn mark_unfinished(g: &mut GameState, i: usize, line: usize) {
     let p = &mut g.run.programs[i];
-    for u in loops_around(p, line) {
+    for u in loops_around(&p.entries, line) {
         if matches!(p.entries[u].op, Op::UntilDone {}) {
             p.unfinished.insert(u as u32);
         }
@@ -911,7 +911,7 @@ fn mark_unfinished(g: &mut GameState, i: usize, line: usize) {
 /// the line had run and fallen short. Reads only: no day, no line's outcome or result.
 fn note_skipped(r: &Rules, g: &mut GameState, i: usize, last: usize) {
     let p = &g.run.programs[i];
-    if !loops_around(p, last).iter().any(|&u| matches!(p.entries[u].op, Op::UntilDone {})) {
+    if !loops_around(&p.entries, last).iter().any(|&u| matches!(p.entries[u].op, Op::UntilDone {})) {
         return;
     }
     let depth = p.entries[last].depth;
@@ -925,6 +925,38 @@ fn note_skipped(r: &Rules, g: &mut GameState, i: usize, last: usize) {
         .collect();
     if branches_unmet(r, g, p, &branches) {
         mark_unfinished(g, i, last);
+    }
+}
+
+/// (458) An edit made mid-pass: each `until done` around the pointer goes round once more where
+/// a line above the pointer in its body wasn't done this pass (`undone(block, line)`: new, changed,
+/// moved up from below the pointer or under another block line), or the block line itself is new
+/// (`undone(block, block)`) with lines already passed. `at`: the pointer's line, or the length past the last; `left`: the loops around the line it was on, which
+/// it may be leaving. `ended`: the last branch of an `if` chain the edit ended with no branch run
+/// ([`note_skipped`]).
+pub(super) fn note_edit(
+    r: &Rules,
+    g: &mut GameState,
+    i: usize,
+    undone: &dyn Fn(usize, usize) -> bool,
+    left: &[usize],
+    at: usize,
+    ended: Option<usize>,
+) {
+    let p = &mut g.run.programs[i];
+    let mut around = if at < p.entries.len() { loops_around(&p.entries, at) } else { Vec::new() };
+    around.extend(left.iter().filter(|u| !around.contains(u)).copied().collect::<Vec<_>>());
+    for &u in &around {
+        let passed = u + 1..at.min(body_end(p, u));
+        if matches!(p.entries[u].op, Op::UntilDone {})
+            && !passed.is_empty()
+            && (undone(u, u) || passed.into_iter().any(|j| undone(u, j)))
+        {
+            p.unfinished.insert(u as u32);
+        }
+    }
+    if let Some(last) = ended.filter(|&l| around.iter().any(|&u| in_body(p, u, l))) {
+        note_skipped(r, g, i, last);
     }
 }
 
@@ -1031,8 +1063,22 @@ fn chain_unmet(r: &Rules, g: &GameState, p: &Program, head: usize) -> (bool, usi
 /// next loop out. A free move (no step) that would go round is checked too, so a body of
 /// free lines still ends when its `while` turns false.
 fn land(r: &Rules, g: &mut GameState, i: usize, from: usize, to: usize, checked: bool) -> usize {
+    let around = loops_around(&g.run.programs[i].entries, from);
+    land_from(r, g, i, around, to, checked)
+}
+
+/// [`land`], from a line with the loops `around` it, innermost first (458: an edit may have
+/// deleted the line itself, and the whole body with it: an empty `while` waits on its own line,
+/// an empty `until done` is done).
+pub(super) fn land_from(
+    r: &Rules,
+    g: &mut GameState,
+    i: usize,
+    mut around: Vec<usize>,
+    to: usize,
+    checked: bool,
+) -> usize {
     let p = &g.run.programs[i];
-    let mut around = loops_around(p, from);
     let mut to = to;
     if checked || around.iter().any(|&w| !in_body(p, w, to)) {
         let when = |w: usize| match &g.run.programs[i].entries[w].op {
@@ -1052,14 +1098,15 @@ fn land(r: &Rules, g: &mut GameState, i: usize, from: usize, to: usize, checked:
         if in_body(&g.run.programs[i], w, to) {
             break;
         }
+        let empty = body_end(&g.run.programs[i], w) == w + 1;
         if matches!(g.run.programs[i].entries[w].op, Op::UntilDone {})
-            && !g.run.programs[i].unfinished.remove(&(w as u32))
+            && (!g.run.programs[i].unfinished.remove(&(w as u32)) || empty)
         {
             // 374: every line done this pass: the block ends, the move goes on.
             g.run.today.lines.entry(i as u32).or_default().insert(w as u32, LineOutcome::Done);
             continue;
         }
-        to = w + 1;
+        to = if empty { w } else { w + 1 };
         g.run.today.steps.entry(i as u32).or_default().looped = Some(w as u32);
         g.run.today.lines.entry(i as u32).or_default().insert(w as u32, LineOutcome::True);
         break;
@@ -1539,7 +1586,8 @@ fn step(r: &Rules, g: &mut GameState, i: usize, src: &str, k: u32) {
         p.step += 1;
         // 374: in an `until done` body a failed run moves on to the next line (the
         // pass is already not done), so cheaper lines still go ahead.
-        let moves_on = any_failed && loops_around(p, line).iter().any(|&u| matches!(p.entries[u].op, Op::UntilDone {}));
+        let moves_on =
+            any_failed && loops_around(&p.entries, line).iter().any(|&u| matches!(p.entries[u].op, Op::UntilDone {}));
         // A repeated command line stays lit for `count` days. 311: a `while` around it is
         // checked after each day; false, the pass ends there and the pointer leaves the body.
         let through = p.step >= count || moves_on || at_rank;

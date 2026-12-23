@@ -32,11 +32,14 @@ pub struct CortexView {
     pub points_back: i64,
     /// A build is queued for the next retirement: pending removals, additions or switches.
     pub pending: bool,
+    /// (458) The build is a respec's: it starts whole at the retirement, no addition before.
+    pub waits: bool,
     /// (376) A Cortex draft is open (edits made while paused, working nothing until play
     /// resumes), and how many nodes and Theorems it changed from the build before it.
     pub draft: bool,
     pub draft_changes: u32,
-    /// Of `points`, those Artificial Cognition's first completion gives (290, `unlock_points`).
+    /// Of `points`, those kept for good: Artificial Cognition's first completion (290,
+    /// `unlock_points`), quest and achievement rewards.
     pub bonus_points: u32,
     /// A point is free in the build and some open talent could take it (290): the nav
     /// tile's green dot.
@@ -283,21 +286,16 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
         (cortex::axioms_earned_by(g, setup), cortex::free_axioms(g, setup), crate::modules::earth_tech::axioms(g));
     // 376: the build before an open draft, to mark the draft's changes.
     let base = g.career.cortex_draft.as_ref();
-    // 408: what waits for the retirement: the build less an open draft's own additions,
-    // which start at Resume (381, as `pending` reads them); re-adding a pending removal
-    // cancels it, so a rank the active setup holds stays.
-    let queued = match base {
-        None => setup.clone(),
-        Some(b) => {
-            let mut q = setup.clone();
-            for (id, n) in &mut q.ranks {
-                *n = (*n).min(b.rank(id).max(active.rank(id)));
-            }
-            q.ranks.retain(|_, n| *n > 0);
-            q.theorems.retain(|t| b.theorems.contains(t) || active.theorems.contains(t));
-            q
-        }
-    };
+    // 408: what waits for the retirement is read past Resume: an open draft committed on a copy
+    // (458), so an addition that starts then is not in it, and one that can't (no point free
+    // yet, or a respec's) is.
+    let resumed = base.map(|_| {
+        let mut c = g.clone();
+        cortex::commit_draft(r, &mut c);
+        c.career
+    });
+    let after = resumed.as_ref().unwrap_or(&g.career);
+    let (works, queued) = (&after.cortex, after.cortex_plan.as_ref().unwrap_or(&after.cortex));
     let nodes: Vec<NodeView> = c
         .nodes
         .iter()
@@ -389,23 +387,16 @@ pub fn build(r: &Rules, g: &GameState, skip: bool) -> Option<CortexView> {
         spent,
         free,
         active_talents: cortex::spent(active) + active.theorems.len() as u32,
-        talents_added: talents_beyond(&queued, active),
-        talents_removed: talents_beyond(active, &queued),
-        points_back: i64::from(cortex::spent(active)) - i64::from(cortex::spent(&queued)),
+        talents_added: talents_beyond(queued, works),
+        talents_removed: talents_beyond(works, queued),
+        points_back: i64::from(cortex::spent(works)) - i64::from(cortex::spent(queued)),
         switches: nodes.iter().filter(|n| n.pending == Some(Pending::Switching)).count() as u32,
-        // 381: an open draft's own additions and learned Theorems start when play resumes, not
-        // at the retirement: only what waits past the commit (a removal or switch of something
-        // working before the draft, or a change made before it) reads as queued.
-        pending: g.career.cortex_plan.is_some()
-            && (base.is_none()
-                || nodes.iter().any(|n| {
-                    matches!(n.pending, Some(Pending::Removing | Pending::Switching))
-                        || (n.pending.is_some() && !n.draft)
-                })
-                || theorems.iter().any(|t| t.learned != t.active && (t.active || !t.draft))),
+        // 381: what a draft adds and Resume starts is not waiting.
+        pending: after.cortex_plan.is_some(),
+        waits: g.career.cortex_plan_waits,
         draft: base.is_some(),
         draft_changes: (nodes.iter().filter(|n| n.draft).count() + theorems.iter().filter(|t| t.draft).count()) as u32,
-        bonus_points: cortex::bonus_points(r, g),
+        bonus_points: cortex::bonus_points(r, g) + crate::modules::achievements::talent_points(r, g),
         spendable: cortex::spendable(r, g),
         auto: g.career.cortex_auto.as_ref().map(|l| {
             let left = cortex::unmet(l, setup);

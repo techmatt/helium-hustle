@@ -3138,9 +3138,13 @@ See each resource's income and spending, and how this run compares with your car
 
 Boredom and the date stand still and the run can't retire; nothing counts toward bests or timeline records (achievements still count). Switch it off to play on from here.
 
-### `panels:retirement.carries_over.text` 38181584
+### `panels:retirement.carries_over.text` cbda545a
 
-Quests; Achievements; Global projects; Career bests; Saved programs (Load, in the Programs view's Library); {programming}; {cortex}; {earth_tech}; Ideology, faded by the years away; Adversaries; Everything you have seen
+Quests; Achievements; Global projects; Career bests; Saved programs (Load, in the Programs view's Library); {research}; {cortex}; {earth_tech}; Ideology, faded by the years away; Adversaries; Everything you have seen
+
+### `panels:retirement.carries_research.text` b3d08d5a
+
+Research kept for good
 
 ### `panels:retirement.carries_cortex.text` 82205224
 
@@ -3342,9 +3346,9 @@ Build, sell and switch off your buildings.
 
 Write, save and reuse longer programs.
 
-### `panels:programs.until_done_help.text` 77eade61
+### `panels:programs.until_done_help.text` 87f3bc65
 
-This line runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once N are owned, an up to rank K line once that rank is held, a fund line once its project is complete (never, for a ship you can build again), a buy line once it runs or its resource is full, any other line once it runs. Goals skipped by an if still have to be met. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix.
+This line runs the lines under it again and again, and stops after a pass where every line is done: an up to N line once you own N (for pads, once N carry the good), an up to rank K line once that rank is held, a fund line once its project is complete (never, for one you can complete again, such as a ship), a buy line once it runs or its resource is full, any other line once it runs. Goals skipped by an if still have to be met. A line that fails moves on to the next. If a line can never be done, the block never ends: that is yours to fix.
 
 ### `panels:programs.break_help.text` 69432cb0
 
@@ -3370,9 +3374,9 @@ This line sets how many of a building are switched on: run smelter 2 leaves two 
 
 This line buys a research item, as your click on the item's card on the Research panel does: research basic blueprints. The line fails while you can't pay for the item, and the line is done once you have researched the item.
 
-### `panels:programs.fund_help.text` 53bd1e5f
+### `panels:programs.fund_help.text` 7c07dc75
 
-This line sets how much of each cost a project takes a day, as the rate buttons on the project's card do: N a day, or max for the most the project can take. With no number the line funds at max, and the line is done once the project is complete; the line for a ship you can build again never is. A rate of 0 stops the funding, and that line is done as soon as it runs.
+This line sets how much of each cost a project takes a day, as the rate buttons on the project's card do: N a day, or max for the most the project can take. With no number the line funds at max, and the line is done once the project is complete; the line for one you can complete again, such as a ship, never is. A rate of 0 stops the funding, and that line is done as soon as it runs.
 
 ### `panels:programs.fund_ideology_help.text` 59792d1c
 

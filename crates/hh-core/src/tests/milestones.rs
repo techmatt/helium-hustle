@@ -97,6 +97,8 @@ fn a_milestone_reached_stays_revealed_after_the_rank_falls_and_the_timeline_ends
     assert_eq!(lit(&g), [true, false, false, false]);
     super::reach_arrival(&r, &mut g);
     assert!(g.career.max_ideology_ranks.values().all(|&n| n == 0), "the career's bests clear");
+    let best = r.view(&g).career.max_ideology_ranks;
+    assert!(best.values().any(|&n| n >= 5), "the card's career best stays (458): {best:?}");
     assert_eq!(slots(&g)[..2], [(5, true, false, true), (10, true, false, true)], "the record stays");
 }
 

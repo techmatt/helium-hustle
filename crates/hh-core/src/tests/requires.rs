@@ -106,7 +106,7 @@ fn quest_and_rank_gates_read_as_names_and_ranks() {
     let fund = act(Verb::Fund, Some("power_exchange"), None, None);
     let why = programs::thing_locked(&r, &g, &fund).unwrap();
     assert_eq!(why, "requires Nationalist rank 5 this timeline, then rank 2 to fund it");
-    // A career-flag item bought for good says so.
+    // A career-flag item bought for good isn't locked: the line is done (458).
     let mut g = g;
     let item = content()
         .research
@@ -116,5 +116,5 @@ fn quest_and_rank_gates_read_as_names_and_ranks() {
     let Some(crate::content::ResearchEffect::CareerFlag { flag, .. }) = &item.effect else { unreachable!() };
     g.career.flags.insert(flag.clone());
     let line = act(Verb::Research, Some(&item.id), None, None);
-    assert_eq!(programs::thing_locked(&r, &g, &line), Some(format!("{} is owned for good", item.name)));
+    assert_eq!(programs::thing_locked(&r, &g, &line), None);
 }

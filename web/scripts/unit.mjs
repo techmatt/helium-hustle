@@ -20,6 +20,7 @@ import {
   toGoText,
   upgradeLabel,
 } from '../src/ui/earthTechData.ts';
+import { nextNumbered, savedIndex } from '../src/ui/savedFlash.ts';
 import { grownSizes, packSections } from '../src/ui/sectionPack.ts';
 import { asRecorded } from '../src/ui/battleReplay.ts';
 import { sentenceTone } from '../src/ui/effectTone.ts';
@@ -60,7 +61,7 @@ import {
   sorted,
   wipeEverything,
 } from '../src/saves.ts';
-import { blockLen, canIndent, clauseModulo, clauseValue, variableNamed, indentRow, indentText, insertLine, matchOrigins, moveLines, originsOf, otherUnit, readingEntries, readingGroups, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
+import { blockHalfTyped, blockLen, canIndent, clauseModulo, clauseValue, variableNamed, indentRow, indentText, insertedAt, insertLine, matchOrigins, moveLines, originsOf, otherUnit, readingEntries, readingGroups, removeLine, sameEntry, setIndent, tagged, tidy } from '../src/ui/programEdit.ts';
 
 const cases = [
   [0, '0'],
@@ -224,6 +225,17 @@ edit(setIndent(lines(['if X', 'b']), 1, true), ['if X', '  b'], 'indent under an
 edit(setIndent(lines(['if X', '  b', 'c']), 2, true), ['if X', '  b', '  c'], 'indent under a body line');
 edit(setIndent(lines(['if X', 'if Y']), 1, true), ['if X', '  if Y'], 'an if may nest (311)');
 edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b', 'd'], 'un-indent moves out below the block');
+// 458: the Talents library suggests a name no setup holds (a count alone came back to one after
+// a delete, and Save replaced it), and a save's row is found.
+{
+  const held = (...names) => names.map((name) => ({ name }));
+  assert.equal(nextNumbered([], 'Talents'), 'Talents 1');
+  assert.equal(nextNumbered(held('Talents 1', 'Talents 2'), 'Talents'), 'Talents 3');
+  assert.equal(nextNumbered(held('Talents 2', 'Talents 3'), 'Talents'), 'Talents 4', 'the first deleted');
+  assert.equal(nextNumbered(held('Mine', 'Talents 4'), 'Talents'), 'Talents 3');
+  assert.equal(savedIndex(held('A', 'B', 'A'), false, null, 'A'), 0);
+}
+
 // Where each line came from (`edit_program`, 140): a list edit carries its lines' tags; a
 // count change keeps the line; a rewrite with no tags is matched by instruction.
 {
@@ -244,6 +256,15 @@ edit(setIndent(lines(['if X', '  b', '  c', 'd']), 1, false), ['if X', '  c', 'b
   assert.deepEqual(matchOrigins(old, [{ op: 'command', command: 'b', count: 7 }, ...lines(['c'])]), [1, 2], 'counts aside');
   assert.deepEqual(matchOrigins(lines(['a', 'a']), lines(['a'])), [0], 'of twins, the first is kept');
   assert.deepEqual(matchOrigins(lines(['a']), lines(['a', 'a'])), [null, 0], 'a twin inserted above is the new one');
+  assert.deepEqual(matchOrigins(lines(['a', 'a']), lines(['x', 'a'])), [null, 1], 'a line typed over leaves its twin in place (458)');
+  assert.deepEqual(matchOrigins(lines(['a', 'a']), lines(['a', 'x'])), [0, null], 'the lower one typed over too');
+  const put = insertedAt(lines(['a', 'b']), lines(['a', 'a', 'b']), 1);
+  assert.deepEqual(originsOf(lines(['a', 'b']), put).from, [0, null, 1], 'a copy put in below its twin is the new one (458)');
+  const block = [{ op: 'while', when: {} }, ...lines(['  a'])];
+  assert.equal(blockHalfTyped(block, [{ op: 'unparsed', text: 'while cred' }, block[1]]), true, 'a block line half typed over (458)');
+  assert.equal(blockHalfTyped(block, [block[0], { op: 'unparsed', text: 'sel' }]), false, 'a body line is no block');
+  assert.equal(blockHalfTyped(block, [{ op: 'unparsed', text: 'while cred' }, ...block]), false, 'a new line above it');
+  assert.equal(blockHalfTyped([{ op: 'else' }, block[1]], [{ op: 'unparsed', text: 'else i' }, { op: 'unparsed', text: '  a' }]), true, 'an else too');
   const x3 = { op: 'command', command: 'b', count: 3 };
   assert.deepEqual(matchOrigins([lines(['c'])[0], x3], [lines(['c'])[0], { ...x3, count: 1 }, x3]), [0, null, 1], 'an exact match beats one by instruction');
   assert.deepEqual(matchOrigins(lines(['if X', 'b']), lines(['if X', '  b'])), [0, 1], 'indent aside');

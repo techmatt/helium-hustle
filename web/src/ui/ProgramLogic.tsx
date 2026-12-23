@@ -146,10 +146,15 @@ function verbLabel(v: View, verb: Verb): string {
 }
 
 /** A target id in words when the view names no choice for it ("fringe_dividends" ->
- * "fringe dividends"): a locked line's track, part or saved program. */
+ * "fringe dividends"): a locked line's track or part. */
 function targetWords(v: View, id: string): string {
   const n = name(v, id);
   return n === id ? id.replace(/_/g, ' ') : n;
+}
+
+/** A verb whose target is a name the player typed: a saved program or a talent setup. */
+function namesSaved(verb: Verb): boolean {
+  return verb === 'load_program' || verb === 'load_talents';
 }
 
 /** The word for an `all` amount: (405) a Fund line's is `max`, its most a day. */
@@ -167,7 +172,8 @@ function multiVerb(spec: VerbView | undefined, verb: Verb): boolean {
 function targetLabel(v: View, spec: VerbView | undefined, verb: Verb, target: string): string {
   // 425: a `focus` line whose verb isn't on offer still names its tracks (the view's `names` has none).
   const track = (id: string) => (verb === 'focus' ? v.earth_tech?.tracks.find((t) => t.id === id && !t.hidden)?.name : undefined);
-  const one = (id: string) => spec?.targets?.find((t) => t.value === id)?.label ?? track(id) ?? targetWords(v, id);
+  // 458: a saved program's or setup's name is the player's own words, never an id.
+  const one = (id: string) => spec?.targets?.find((t) => t.value === id)?.label ?? track(id) ?? (namesSaved(verb) ? id : targetWords(v, id));
   return multiVerb(spec, verb) ? multiValues(target).map(one).join(', ') : one(target);
 }
 
@@ -990,7 +996,7 @@ function ActEdit({ v, e, set }: { v: View; e: Extract<Entry, { op: 'act' }>; set
   const known = inline || !e.target || targets?.some((t) => t.value === e.target);
   // A line whose verb isn't on offer now (locked, kept amber) shows its target as words.
   const options: { value: string; label: string; unavailable?: boolean }[] | null =
-    targets && !known && e.target ? [{ value: e.target, label: targetWords(v, e.target) }, ...targets] : targets;
+    targets && !known && e.target ? [{ value: e.target, label: targetLabel(v, spec, e.verb, e.target) }, ...targets] : targets;
   const verbs = spec ? v.verbs : [{ verb: e.verb, label: verbLabel(v, e.verb), targets: null }, ...v.verbs];
   const amountText = e.amount == null ? '' : e.amount === 'all' ? allWord(e.verb) : String(e.amount.n);
   const rest = spec ? '' : actText(v, e).slice(verbLabel(v, e.verb).length).trim();

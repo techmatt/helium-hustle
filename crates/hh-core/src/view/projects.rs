@@ -168,13 +168,15 @@ pub(super) fn project_done(r: &Rules, g: &GameState) -> Vec<ProjectDoneView> {
         .collect()
 }
 
-/// Every live project reward, as `Project: what it gives` (content order).
+/// Every live project reward, as `Project: what it gives` (content order), all its completions
+/// together (458).
 pub(super) fn live_rewards(g: &GameState) -> Vec<String> {
     content()
         .projects
         .iter()
-        .filter(|p| projects::completions(g, p) > 0)
-        .flat_map(|p| reward_text(p).into_iter().map(move |t| format!("{}: {t}", p.name)))
+        .map(|p| (p, projects::completions(g, p)))
+        .filter(|(_, n)| *n > 0)
+        .flat_map(|(p, n)| reward_text_of(p, n).into_iter().map(move |t| format!("{}: {t}", p.name)))
         .collect()
 }
 
@@ -200,9 +202,16 @@ fn modifier_name(key: &str) -> String {
     crate::modifiers::display_name_or_words(key)
 }
 
-/// What a project gives: its rewards, then each building that requires it (the completion
-/// popup's and Stats' text; the card draws `effects`).
+/// What one completion of a project gives: its rewards, then each building that requires it
+/// (the completion popup's text; the card draws `effects`).
 pub fn reward_text(p: &Project) -> Vec<String> {
+    reward_text_of(p, 1)
+}
+
+/// What `times` completions give together (Stats): the amounts that stack, as the rules stack
+/// them (`projects::stacked`, `earth_research`, `focus_added`, `starting_bonus`).
+fn reward_text_of(p: &Project, times: u32) -> Vec<String> {
+    let all = |x: Fx| x.mul_int(i64::from(times));
     let mut out: Vec<String> = p
         .rewards
         .iter()
@@ -211,25 +220,32 @@ pub fn reward_text(p: &Project) -> Vec<String> {
                 // "Name ×n" (×1 left out): content names are singular (134: "2 Solar Panel").
                 let list: Vec<String> = buildings
                     .iter()
-                    .map(|(b, n)| if *n == 1 { name(b) } else { format!("{} ×{n}", name(b)) })
+                    .map(|(b, n)| (b, n.saturating_mul(times)))
+                    .map(|(b, n)| if n == 1 { name(b) } else { format!("{} ×{n}", name(b)) })
                     .collect();
                 format!("Every run starts with these free: {}", list.join(", "))
             }
-            ProjectReward::Modifier { key, value } => format!("{} ×{}", modifier_name(key), two_places(*value)),
+            ProjectReward::Modifier { key, value } => {
+                format!("{} ×{}", modifier_name(key), two_places(projects::stacked(*value, times)))
+            }
             ProjectReward::Flag { text, .. } => text.clone(),
             ProjectReward::EarthTechPerDay { track, amount } => format!(
                 "+{} {} Earth Tech a day",
-                two_places(*amount),
+                two_places(all(*amount)),
                 crate::content::content().earth_tech_track(track).map_or(track.as_str(), |t| t.name.as_str())
             ),
             ProjectReward::EarthResearchPerDay { amount } => {
-                format!("Earth's scientists make {} more Earth Tech a day", two_places(*amount))
+                format!("Earth's scientists make {} more Earth Tech a day", two_places(all(*amount)))
             }
-            ProjectReward::FocusAdd { amount } => format!("Focus +{}%", two_places(amount.mul_int(100))),
-            ProjectReward::Ship { ship } => format!(
-                "One {} joins Earth's fleet",
-                crate::battle::shipped().cfg.ship(ship).map_or(ship.as_str(), |s| s.name.as_str())
-            ),
+            ProjectReward::FocusAdd { amount } => format!("Focus +{}%", two_places(all(amount.mul_int(100)))),
+            ProjectReward::Ship { ship } => {
+                let ship = crate::battle::shipped().cfg.ship(ship).map_or(ship.as_str(), |s| s.name.as_str());
+                if times == 1 {
+                    format!("One {ship} joins Earth's fleet")
+                } else {
+                    format!("{ship} ×{times} join Earth's fleet")
+                }
+            }
             ProjectReward::StartingResearch { research } => {
                 let list: Vec<String> = research.iter().map(|x| name(x)).collect();
                 format!("Every run starts with {} researched", super::effects::listed(&list))
