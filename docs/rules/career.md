@@ -63,7 +63,7 @@ and moves it a day, so the new run's day 0 reads 2120, day 1 ([timeline.md](time
 **The retirement gap** (draft). Between runs `gap_days` days pass, less a year
 (`days_per_year`) for each of the Cortex's `retirement_years_cut` (`career::gap_len`, at
 least 0; [cortex.md](cortex.md), *Effects*), then × `gap_days_mult` rounded down (Earth
-Tech's Fringe R11, ×0.6, 271; achievement row 2, ×0.9), simulated one by one, in which only the slow systems run: each carried ideology score is multiplied by
+Tech's Fringe R11, 271; achievement row 2), simulated one by one, in which only the slow systems run: each carried ideology score is multiplied by
 `0.5^(1 / (half_life_days × ideology_half_life_mult))` each day ([ideology.md](ideology.md):
 what is left is `0.5^(gap_days / half-life)` of each score, more once Act 2 side quest 2.b Friends
 Everywhere lengthens the half-life), and the speculators' Attention decays day by day,
@@ -87,7 +87,7 @@ retirement brings the AI back online at once, nothing decays and the calendar ho
    run 1 and after a timeline's end, [ideology.md](ideology.md)).
 4. Starting credits added: `floor(best_run_credits × credits_bonus_fraction)`, whole credits.
    They are not counted as credits earned. In a later timeline's first run, the wave 1
-   achievement's credits too (1,000; [achievements.md](achievements.md), *Wave achievements*).
+   achievement's credits too ([achievements.md](achievements.md), *Wave achievements*).
 5. Bonus buildings from completed projects (`starting_buildings` rewards): owned and active, outside the cost curve
    ([buildings.md](buildings.md)), taking no land.
 6. Every building now held is recorded as owned in the career.

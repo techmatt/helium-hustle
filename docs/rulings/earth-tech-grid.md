@@ -3,11 +3,12 @@
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Split from [earth-tech.md](earth-tech.md) in 271 (that page near the size margin): what goes in
 Earth Tech's rows and where. The rest of Earth Tech (tracks, pacing, control, the systems):
-[earth-tech.md](earth-tech.md). The rows as built: [rules/earth_tech_rows.md](../rules/earth_tech_rows.md).
+[earth-tech.md](earth-tech.md). The rows as built: [tables/earth-tech.md](../tables/earth-tech.md),
+generated from content; how the special ones work: [rules/earth_tech_rows.md](../rules/earth_tech_rows.md).
 
 - **The grid (Matt, Dec 5; 271; design doc, all approved).** Matt's approved grid is the
-  content: every row named in [rules/earth_tech_rows.md](../rules/earth_tech_rows.md), and every
-  shipped row it doesn't list removed (Heavy Pad, Reusable Stages, Ablative Armor, Targeting
+  content ([tables/earth-tech.md](../tables/earth-tech.md)), and every
+  shipped row it didn't list was removed (Heavy Pad, Reusable Stages, Ablative Armor, Targeting
   Grid, Boredom Dampers, Open Archives, Public Outreach, Prefab Habitats, Automated Mining,
   Civic Forum, World Congress, the Materials and Power picks, Robotic Shipwrights, Industrial
   Policy, Fire Control, Quiet Mind, Assembly Lines, the old Mass Driver cargo node, every

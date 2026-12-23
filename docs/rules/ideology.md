@@ -13,8 +13,8 @@ happens when a program runs a Fund command; the career's bests are tracked at th
 **Fund.** One execution of Fund *axis* adds `fund_push` to that axis (times
 its axis's growth key: `nationalist_growth_mult`, `humanist_growth_mult` or
 `rationalist_growth_mult`, whose only sources are Cortex talents, [cortex.md](cortex.md), *Effects*; then times
-`ideology_gain_mult`, achievements row 1's ×1.1, [achievements.md](achievements.md)) and takes
-`fund_push × fund_cross_penalty × ideology_cross_mult` (Unity, Society's Earth Tech capstone, ×0.5 while held since 271; a Cortex Theorem) from each of the other two (+1 / −0.5 / −0.5 at baseline),
+`ideology_gain_mult`, achievements row 1's, [achievements.md](achievements.md)) and takes
+`fund_push × fund_cross_penalty × ideology_cross_mult` (Unity, Society's Earth Tech capstone, while held; a Cortex Theorem) from each of the other two (+1 / −0.5 / −0.5 at baseline),
 each times its own timeline-record factor, `1 / (1 + record_cross_per_rank × rank × bonus)`,
 the bonus its record timeline's wave bonus (1 before the first timeline's end;
 [timeline-records.md](timeline-records.md)). A Fund's push also
@@ -50,14 +50,15 @@ so a negative rank gives `m` below 1, never zero. The Ideologies panel's column 
 shows its ×m and every effect below in force (`view.ideology_effects`, 242); Show score
 breakdown adds the run's change by source and the formulas.
 It divides tagged prices and multiplies the axis's boredom tool, and nothing else scales by it
-(not energy, general output or upkeep; a positive Humanist rank also raises Insight's yield,
-by its own param, not by `m`: [cortex.md](cortex.md)):
+(not energy, general output or upkeep). A positive rank also gives, by its own param and not by
+`m`: Humanist, Insight's yield ([cortex.md](cortex.md)); Rationalist, the multiplier on Focus and
+the Earth Tech sent, and every axis Focus's share ([earth_tech.md](earth_tech.md)); Nationalist,
+the alert level ([scouts.md](scouts.md)).
 
-| Axis | Tagged, price ÷m ([buildings.md](buildings.md), [research.md](research.md)) | Boredom tool, effect ×m |
-|---|---|---|
-| Nationalist | Recreation Dome, Launch Pad, Arbitrage Engine | Recreation Dome: boredom cap and daily cut ([boredom.md](boredom.md)) |
-| Humanist | Data Center, Battery | Dream relief ([dream.md](dream.md)) |
-| Rationalist | Research Lab, Fabricator; the Abstract Theorems (science) | Theorize relief ([commands.md](commands.md)) |
+**Each axis's tags, boredom tool, per-rank effects and milestones** are a table generated from
+content and the params: [../tables/ideology.md](../tables/ideology.md). How a tag's price is cut:
+[buildings.md](buildings.md), [research.md](research.md); the tools: [boredom.md](boredom.md) (the
+Recreation Dome's cap and daily cut), [dream.md](dream.md), [commands.md](commands.md) (Theorize).
 
 A building is tagged by its content `ideology` field: the next copy's whole price (every
 resource, never land) is ÷m, then rounded to whole units, halves up (Matt, 131: what's shown
@@ -71,11 +72,9 @@ be a talent).
 15, 20), each giving exactly one thing; the per-rank ×1.1 stays between them. Rank 10 is an
 Act 2 goal, 15 possible but not required, 20+ end-game.
 
-| Axis | Rank 5: a timeline project ([projects.md](projects.md)) | Rank 10 (`passive_rank`): a passive while the current rank is at least 10 |
-|---|---|---|
-| Nationalist | Lunar Power Exchange: energy past its cap at the day's end sells for credits | Shipyard output (`earth_production_mult`) ×1.2 |
-| Humanist | AI Consciousness Act: Introspect makes more Insight, relieves a little boredom, and costs circuits | Dream's Helium-3 (`dream_he3_mult`) ×0.5 |
-| Rationalist | Universal Research Archive: every run starts owning the timeline's research | Every Earth Tech gain (`earth_tech_gain_mult`) ×1.2 |
+The first rank opens a timeline project ([projects.md](projects.md)); at `passive_rank` a passive
+holds while the current rank is at least that. Which, by axis:
+[../tables/ideology.md](../tables/ideology.md).
 
 Ranks 15 and 20 have nothing in Act 2 (Matt, 2026-12-08): their slots read "Requires Act 3",
 reached or not (display only). A rank-5

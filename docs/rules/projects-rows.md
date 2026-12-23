@@ -43,8 +43,9 @@ Lunar Cartography (Matt, Dec 20; 417): 2,000 credits, 2,000 regolith and 500 sci
 Cornering Analysis (Matt, Dec 20; 417): 5,000 credits and 200 circuits. **Energy** (300, Matt's,
 so making more power than you use is worth something): the Lunar Power Exchange 2,500 (with
 500 titanium), the Lunar Laser Uplink 5,000 and the Swarm Jammer 5,000 (no titanium or
-Helium-3), the Broadcast Tower 10,000 (no titanium), AEGIS 30,000 (337). Funded at the caps, a
+Helium-3), the Broadcast Tower 10,000 (no titanium), AEGIS 30,000 (337; as a Ships-group
+row, charged × `ship_price_mult`: [projects.md](projects.md)). Funded at the caps, a
 project takes the longest of its costs over their caps, in days.
 
 What Earth Tech's projects (Earth Grid Expansion, the Lunar Laser Uplink, the Broadcast
-Tower and the rest) do: [earth_tech_rows.md](earth_tech_rows.md).
+Tower and the rest) cost and do: [../tables/earth-tech.md](../tables/earth-tech.md).

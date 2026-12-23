@@ -72,9 +72,11 @@ The game's speed and pauses are the page's clock, never an action, so no speed c
 or break (416) touches it; a player speed change applies a pending Text draft (391), which is
 that edit's, not the speed's.
 
+**The list** (every entry, each row's reward and when it shows, the wave achievements) is a table
+generated from content: [../tables/achievements.md](../tables/achievements.md).
+
 **Rows.** A row shows on the Achievements view once its stage is reached (its `reveal`, a
-[visibility](README.md) condition: row 1 Act 2's start, row 2 Artificial Cognition, row 3
-Feed the Yards, row 4 Earth's Armada, row 5 Silence the Resonator, each quest active or done),
+[visibility](README.md) condition: the first row's Act 2's start, each later one's a quest, active or done),
 once any of its entries is earned, or once `reveal_after` (4) entries of the row before it
 are earned; the reveal is display only. A shown row shows every entry.
 
@@ -82,8 +84,8 @@ are earned; the reveal is display only. A shown row shows every entry.
 timeline:
 
 - `modifier`: the modifier `key` is multiplied by `value` ([modifiers.md](modifiers.md)).
-  Row 1's `ideology_gain_mult` ×1.1 multiplies every Fund's push to its own axis
-  ([ideology.md](ideology.md)); row 2's `gap_days_mult` ×0.9 shortens the retirement gap
+  Row 1's `ideology_gain_mult` multiplies every Fund's push to its own axis
+  ([ideology.md](ideology.md)); row 2's `gap_days_mult` shortens the retirement gap
   ([career.md](career.md)).
 - `auto_research`: research may be flagged to complete on its own. Each day at step 12,
   after the events, each flagged item not yet bought this run whose purchase is allowed
@@ -101,11 +103,11 @@ any timeline (`achievements::on_wave_won`, at the fight, [arrival.md](arrival.md
 (`wave_achievement`) and named in the timeline's end summary. Kept in the saga
 (`Saga.waves_beaten`), so a fall keeps them. Rewards (`reward`):
 
-- `first_run_credits` (wave 1, First Wave Broken): `amount` (1,000) credits added at the start
+- `first_run_credits` (wave 1): `amount` credits added at the start
   of each later timeline's first run (`career::new_run`, after the starting credits; granted,
   not earned), so from the next timeline on.
-- `modifier` (wave 2, Second Wave Broken): `earth_tech_gain_mult` ×1.1, live at once.
-- `opens_act3` (wave 3, The Resonator): shows "Opens: Act 3" and is a record that changes no
+- `modifier` (wave 2): `earth_tech_gain_mult`, live at once.
+- `opens_act3` (wave 3): shows "Opens: Act 3" and is a record that changes no
   play itself: Act 3 (a draft) opens through the quest chain on the same win, as `battle_won`
   completes 2.6 Silence the Resonator.
 

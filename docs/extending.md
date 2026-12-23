@@ -25,6 +25,10 @@ needs its art under `web/src/assets/` (`buildings/`, `projects/`, `research/<id>
 `chips/`), a quest's `picture` its `quests/<stem>.webp`: `tests/art.rs` checks both in the
 fast lane. A placeholder glyph is fine until a draw replaces it.
 
+**A talent, Earth Tech row, achievement or ideology edit** reruns `python
+scripts/design_tables.py` ([tables/](tables/README.md)); a new reveal, unlock condition or per-rank
+effect there may need its words in that script, which fails on one it doesn't know.
+
 **A panel intro or help line** is a row of `content/panels.json` (242: `id` `<panel>.<line>`,
 `place`, `text`, `vars` for its `{name}` placeholders), shown with `PanelLine` or `panelText`
 (`web/src/ui/common.tsx`), never written in a component; `npm run unit` checks that every

@@ -34,6 +34,9 @@ state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` s
   exact replay and the checkpoints' staleness go by revision (docs/checkpoints.md). The one
   exception is `Run::ideology_moves` (423, Matt): a display tally `GameState::fingerprint`
   strips, so it moved no fingerprint and bumped nothing.
+- **The design tables** ([tables/](tables/README.md)) are generated from the talents, Earth Tech,
+  achievements, ideology and what they open (projects, research, buildings): after an edit to
+  any, `python scripts/design_tables.py`. The `tables` warning names a page left behind.
 - **Removing or renaming a content id** (a quest, say): `git grep` `scenarios/` too; a
   scenario naming a missing id panics at first use and fails every test (258); its art moves
   with it. Every building, project, research, nav and resource row needs its file under

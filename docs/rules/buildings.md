@@ -8,9 +8,8 @@ switching one off. Caps, working copies, the daily resolution and the params sta
 **Price.** (Cortex cuts to the curve's steps, its `cost_modifiers` and the talents' output and
 upkeep keys: [cortex.md](cortex.md), *Effects*.) The next building of a type costs, per resource in its `cost`:
 `cost × step ^ (owned − bonus) × (1 ÷ m)` (`step`: `cost_scaling` after the growth cuts, *Price growth* below) (`1 ÷ m` floored first), the last factor only for a building tagged
-with an `ideology` axis (`m`, that axis's modifier, ideology.md: Recreation Dome, Launch Pad
-and Arbitrage Engine Nationalist; Data Center and Battery Humanist; Research Lab and
-Fabricator Rationalist), then rounded to whole units, halves up, tagged or not (Matt, 131 and
+with an `ideology` axis (`m`, that axis's modifier, ideology.md; which are:
+[../tables/ideology.md](../tables/ideology.md)), then rounded to whole units, halves up, tagged or not (Matt, 131 and
 2026-11-27: what's shown is what's charged). Then each `building_cost_add` of research bought
 this run that names the building adds its flat `value` (289: Grid Recalibration's 2,000
 credits on each new Solar Panel, Fuel Cell Array and Fusion Plant; [research.md](research.md)),

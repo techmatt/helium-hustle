@@ -52,7 +52,7 @@
     {
       "kind": "duplicate",
       "source": "earth_tech:society_axiom.addon",
-      "why": "Credits +10% twice on Matt's grid of 271: Society's Axiom add-on and Fringe's first-row Dividends part (docs/rules/earth_tech_rows.md)"
+      "why": "Credits +10% twice on Matt's grid of 271: Society's Axiom add-on and Fringe's first-row Dividends part (docs/tables/earth-tech.md)"
     },
     {
       "kind": "no-data",

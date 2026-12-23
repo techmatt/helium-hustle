@@ -2,7 +2,8 @@
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 Split from [game.md](game.md) (375), since that part was near the size margin. The rules as
-built: [rules/achievements.md](../rules/achievements.md).
+built: [rules/achievements.md](../rules/achievements.md); the entries, rows and rewards as built,
+generated from content: [tables/achievements.md](../tables/achievements.md).
 
 - **Achievements and real time (Matt, Dec 6; 273).** An achievement may use real (wall-clock)
   time only as a rare exception, to check automation.
@@ -11,8 +12,8 @@ built: [rules/achievements.md](../rules/achievements.md).
   only from Act 2 on (321), then whenever earned, kept across every reset, never gating the
   main quest; cheats and the Sandbox run count. **No tile in Act 1** (Matt, Dec 11; 337: with
   no boredom yet too much is trivial): the Achievements tile appears at Act 2's start, when
-  entries can first be earned, and stays. Rows reveal at Act 2's start, Artificial
-  Cognition, Feed the Yards, Earth's Armada and Silence the Resonator (321), once any entry of
+  entries can first be earned, and stays. Rows reveal at Act 2's start, then each at a main
+  quest Matt chose (321; the table), once any entry of
   the row is earned, or once about 4 of the row before are; a shown row shows every entry.
   Every entry a bit of a challenge: master or overdo one mechanic, never "never do X" (321);
   never what the main quest delivers on its own, attemptable almost any time (day, run or

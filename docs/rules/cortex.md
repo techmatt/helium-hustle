@@ -2,7 +2,9 @@
 
 Act 2's talent tree (phase 2's F, 223; Matt's tree, 266): Insight, the talent points it earns
 and the Cortex they are spent in. The talents and their numbers are Matt's, unmarked;
-names are only those Matt gave ([../rulings/cortex.md](../rulings/cortex.md)).
+names are only those Matt gave ([../rulings/cortex.md](../rulings/cortex.md)). **The list**, by
+branch and tier, with the bridges and Theorems, is generated from content:
+[../tables/talents.md](../tables/talents.md).
 
 ## Rules
 
@@ -51,8 +53,7 @@ Axiom of each of its `sectors` (a pair two, Epiphany, the Unified Theorem, one o
 five); a sector's spent never passes its earned (`cortex::axioms_earned_by`,
 `axioms_spent_by`).
 **Earth Tech's Axiom nodes** (268, [earth_tech_rows.md](earth_tech_rows.md)) each add one Axiom
-of the branch they name while held (Industry's Logic, Aerospace's Vigilance, Society's
-Serenity, Fringe's Rhetoric and Logistics); they go with the timeline, and a fall wipes the
+of the branch they name while held ([../tables/earth-tech.md](../tables/earth-tech.md)); they go with the timeline, and a fall wipes the
 setup with them, so no learned Theorem is left unpaid. The view gives the Axioms earned and
 free, how many came from Earth Tech, and each branch's.
 
@@ -64,7 +65,7 @@ naming it reads (`cortex::bonus`). A term with `decay_per_year` (Epiphany) adds 
 × `decay_per_year`^(run days ÷ `days_per_year`) in every run once the career has retired,
 nothing before its first retirement. A **growth cut** scales only a curve's step above ×1: a step `s`
 becomes 1 + (`s` − 1) × the key (`economy::cut_step`). A row may add a
-`grant` a rank (a **start-of-run talent**: Head start, 500 credits and 100 of each other basic good): paid at each run's start and when
+`grant` a rank (a **start-of-run talent**: Head start): paid at each run's start and when
 bought, at most once a run per rank (`Run.cortex_paid`), so one bought on a timeline's first
 day works at once. It is added as starting credits are (234): no credits earned (best run,
 credit quests, the timeline record) and no production.

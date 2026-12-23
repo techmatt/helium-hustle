@@ -25,6 +25,9 @@ audit itself (`--all`: always; `--no-effects`: never). Each flag prints as
 `effects: <kind>: <source>: <text>`, and an item that adds one fixes it or excepts it in that
 same item.
 
+`scripts/design_tables.py` reads the same rows for the engine's wording in the design tables
+([tables/](tables/README.md)); its `tables` warning also stops with `--no-effects`.
+
 ## What it covers
 
 A card per source, a row per effect: projects, research, Earth Tech (rows, parts, add-ons

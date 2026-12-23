@@ -95,6 +95,9 @@ test*.
     help or UI text in `content/` (fingerprint and `RULES_REVISION` unmoved): that one runs
     `python scripts/set_golden.py` (it moves only the golden content hash),
     `python scripts/prose.py export` (the tracked `content/prose.md`), then the fast lane.
+  - An edit to talents, Earth Tech, achievements or ideology (rows, text or params) also runs
+    `python scripts/design_tables.py`, which rewrites the lists in [docs/tables/](docs/tables/README.md);
+    never edit those by hand or copy a list into another doc.
   - A test over ~2 s moves to the slow lane, never deleted.
   - Leave `cargo clippy --workspace --all-targets` and `cargo fmt --all -- --check` clean.
 - **Heavy reads only on request** (a bug hunt, or the prompt asks): a full `npm run qa`, e2e

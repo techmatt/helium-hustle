@@ -2,7 +2,9 @@
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
 The game's other rulings are in [game.md](game.md); the rules themselves in
-[rules/boredom.md](../rules/boredom.md) and [rules/ideology.md](../rules/ideology.md).
+[rules/boredom.md](../rules/boredom.md) and [rules/ideology.md](../rules/ideology.md). Each axis's
+tags, boredom tool, per-rank effects and milestones as built, generated from content:
+[tables/ideology.md](../tables/ideology.md).
 
 - **No boredom cap in Act 1 (Matt, 2026-12-07; 288, replacing this page's Act 1 parts).**
   Act 1 is one run ([act1.md](act1.md)): boredom grows as before (Burnout starts the daily
@@ -30,13 +32,13 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
 - **One modifier per axis (2026-11-27; 129).** `m = 1.1^rank`, negative ranks symmetric
   (below 1, never zero); each axis's ×m shows on its Ideologies card. It does exactly two
   things: its tagged buildings (its boredom building among them) cost ÷m, land
-  excluded, and built buildings are unaffected; and its boredom tool's effect is ×m. Nothing
-  else scales by rank: not energy, general output or upkeep (one exception since 361, Matt:
-  Rationalist rank divides the Abstract Theorems' science prices). It replaced every earlier
+  excluded, and built buildings are unaffected; and its boredom tool's effect is ×m. The
+  modifier scales nothing else: not energy, general output or upkeep (one exception since 361, Matt:
+  Rationalist rank divides the Abstract Theorems' science prices); the later per-rank effects
+  (Insight, Focus, the Earth Tech sent, the alert level) are params of their own. It replaced every earlier
   per-rank bonus and discount (demand, speculator decay, science output, land, research
-  price, boredom growth, overclock duration). *Default (129):* the tags are Nationalist:
-  Recreation Dome, Launch Pad, Arbitrage Engine; Humanist: Data Center, Battery;
-  Rationalist: Research Lab, Fabricator.
+  price, boredom growth, overclock duration). The building tags are 129's default, not Matt's:
+  [tables/ideology.md](../tables/ideology.md).
 - **Rounding after ÷m (Matt, 2026-11-27; 131, 136).** Every building price rounds to whole
   units internally, after the ideology modifier for a tagged one, untagged ones too, every
   resource (what's shown is what's charged).
@@ -131,8 +133,8 @@ The game's other rulings are in [game.md](game.md); the rules themselves in
   owning the timeline's research, Matt's answer to 283's question 1; Matt, Dec 16 (386):
   10,000 credits, 1,000 science and 1,000 circuits, and while it stands any research done at
   any point in the career, any timeline, costs 25% less, for the late-game boredom-reduction
-  talents; the discount shows where research prices do). Rank 10: a strong passive while the current rank is at least 10 (Humanist
-  Dream −50% He-3, Rationalist every Earth Tech gain +20%, Nationalist Shipyard output +20%).
+  talents; the discount shows where research prices do). Rank 10: a strong passive while the current rank is at least 10
+  ([tables/ideology.md](../tables/ideology.md)).
   Ranks 15 and 20 have nothing in Act 2 (Matt, 2026-12-08): their slots read "Requires Act 3",
   reached or not (display only; the ranks stay reachable). The rank-5 "major effects" are gone (Humanist's
   Dream without He-3). The Ideologies card shows each axis's milestones, 5 and 10 "??" until reached;

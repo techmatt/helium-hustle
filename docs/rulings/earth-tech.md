@@ -4,7 +4,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
 Split from [act2.md](act2.md) in 248, that page near the size margin. The rules as built:
 [rules/earth_tech.md](../rules/earth_tech.md); the view: [ui/earth-tech.md](../ui/earth-tech.md).
 What goes in the rows (271's grid, the row grid, capstones, Fringe's first branch,
-Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
+Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: [tables/earth-tech.md](../tables/earth-tech.md).
 
 - **Players invest to raise Earth's research (Matt, Dec 22; 448).** Act 2's numbers must leave
   room for later acts to escalate, so Earth's base, `track_total`, `record_focus_max`,
@@ -48,9 +48,8 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
   Logistics (each track's is the branch whose capstone boosts it; Logistics, with no track,
   takes Fringe's second); the Cortex's Axioms are typed by branch, and the Unified Theorem
   costs one of each. **Track passives:** every node reached in a track adds to that track's
-  battle lever; blank rows don't count and a "Pick one" counts once. Placeholders: Industry
-  shipyard output +2% a node, Aerospace warship combat strength +2%, Society alert level
-  rising 2% faster, Fringe the swarm's intel grows 4% slower. *(defaults, 270)* The track id
+  battle lever; blank rows don't count and a "Pick one" counts once. The levers and their
+  placeholder rates: [tables/earth-tech.md](../tables/earth-tech.md), *Tracks*. *(defaults, 270)* The track id
   stays `space` (saves and keys); a passive is additive, `1 + rate × nodes`, never below 0,
   a "Pick one" counting from when it is reached (picked or not); Placeholder nodes count
   (they were nodes, not blank rows; 271 removed them); a locked track's next node stays "??" (nothing upcoming
@@ -88,8 +87,9 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md).
   timeline is a plan to push one record. Focus's share has three sources: institutes (448, above), a timeline record
   (the best Earth Tech made in a timeline sets a base, a closed form, growing timeline to
   timeline) and ideology, 0.25% per positive rank summed over the axes (placeholder). An
-  ordinary timeline 1 ends near 1-2% control; above 10% is late Act 2 at the earliest. Shown
-  on the Timeline records and the Focus tile.
+  ordinary timeline 1 ends near 1-2% control. *(Matt, Dec 22; 451, replacing "above 10% is late
+  Act 2 at the earliest")* Focus at about 10-15% by the end of Act 2 is okay: tentative, to be
+  judged by how it feels in play. Shown on the Timeline records and the Focus tile.
 - **Design doc cleanup (Matt, 2026-12-04; 236's audit, unbuilt parts marked).** Earth Tech
   has three sources: **Passive**, Earth's own progress, even across all tracks; **Focus**, a
   share of passive the player redirects (Earth Tech control; since 246 from the Earth Tech

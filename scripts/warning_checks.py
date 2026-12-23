@@ -1,7 +1,7 @@
 """Warning checks (CLAUDE.md, *Warning checks*). Prints one `<kind>: <text>` line per
 tripped check and `no warnings` when clean; always exits 0 (warnings never gate).
 
-    python scripts/warning_checks.py            the static checks, and parity, effects and balance
+    python scripts/warning_checks.py            the static checks, and parity, effects, tables and balance
                                                 when the branch touched what they measure
     python scripts/warning_checks.py --all      every check, whatever was touched
     python scripts/warning_checks.py --no-parity --no-balance --no-effects  static checks only (no builds)
@@ -44,6 +44,9 @@ Checks:
   effect-rows`; docs/effect-audit.md): an effect that changes nothing, a multiplier on zero,
   shown text against its effect, a key or effect kind nothing reads or writes. An item that
   adds a flagged effect fixes it or lists it in scripts/effect_audit.json, with why.
+- tables: a page of docs/tables/ (`scripts/design_tables.py`: talents, Earth Tech, achievements,
+  ideology) out of date with its content; rerun that script. It reads the effect audit's rows,
+  so `--no-effects` skips it too.
 - qa: the last `npm run qa` in this tree (`out/qa/report.json`, if any) had a pass that
   never reached the ending (its `ended` false): qa stalled unnoticed from 071 to 082.
 - human (off unless `--human`): the human floor (Matt, 147): the skilled player behind a
@@ -503,6 +506,7 @@ PARITY_PATHS = ("crates/hh-core/", "crates/hh-wasm/", "content/", "scenarios/", 
                 "scripts/wasm-smoke.mjs", "web/scripts/build-wasm.mjs", "Cargo.")
 EFFECT_PATHS = ("crates/hh-core/", "crates/hh-sim/src/effect_", "crates/hh-sim/src/gates.rs", "content/",
                 "configs/baseline.json", "configs/battle.json", "scripts/effect_audit")
+TABLE_PATHS = (*EFFECT_PATHS, "scripts/design_tables.py", "docs/tables/")
 BALANCE_PATHS = ("crates/hh-core/", "crates/hh-sim/", "content/", "scenarios/", "configs/",
                  "experiments/balance.json", "Cargo.")
 
@@ -545,6 +549,22 @@ def check_effects():
         return
     for kind, source, text in shown:
         warn("effects", f"{kind}: {source}: {text}")
+
+
+def check_tables():
+    """The design tables (docs/tables/) out of date with their content, on the same hh-sim."""
+    import design_tables
+    import effect_audit
+    exe = sim_exe("tables")
+    if exe is None:
+        return
+    try:
+        lines = design_tables.stale(effect_audit.read_rows(exe=exe))
+    except Exception as e:  # the checks after this one still run
+        warn("tables", f"scripts/design_tables.py failed: {type(e).__name__}: {e}")
+        return
+    for line in lines:
+        warn("tables", line)
 
 
 def check_fmt():
@@ -596,6 +616,8 @@ def main():
             check_parity()
         if wanted("--no-effects", EFFECT_PATHS, changed):
             check_effects()
+        if wanted("--no-effects", TABLE_PATHS, changed):
+            check_tables()
         if wanted("--no-balance", BALANCE_PATHS, changed):
             check_balance()
         if "--human" in args:

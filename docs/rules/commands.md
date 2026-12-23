@@ -55,7 +55,7 @@ The Programming research opens only the Programs view, the full editor
 **Cortex talents** scale some commands' costs, outputs and boredom, and add outputs to a
 few ([cortex.md](cortex.md), *Effects*); so do Earth Tech's grid rows and the projects and
 research they open (271: Buy Power's credits, Run Simulations' pay, Dream's Helium-3,
-Theorize's Insight: [earth_tech_rows.md](earth_tech_rows.md)).
+Theorize's Insight: [../tables/earth-tech.md](../tables/earth-tech.md)).
 
 **Overclock.** Overclock Mining and Overclock Factories open with Earth Tech's Overclocking
 (Industry row 2, its `overclocking` flag; 350), so never in Act 1. Each execution adds its own stack on its `target` building category for

@@ -1,0 +1,35 @@
+<!-- Generated from content/ and configs/baseline.json: don't edit. `python scripts/design_tables.py` rewrites it. -->
+
+# Earth Tech grid
+
+The 12 rows by the 4 tracks. What each row does: [Industry and Aerospace](earth-tech-rows-1.md), [Society and Fringe](earth-tech-rows-2.md). Rules: [../rules/earth_tech.md](../rules/earth_tech.md), [../rules/earth_tech_rows.md](../rules/earth_tech_rows.md); rulings: [../rulings/earth-tech-grid.md](../rulings/earth-tech-grid.md). Edit: `content/earth_tech.json`, `content/earth_tech_tracks.json`; what a row opens: `content/projects.json`, `content/research.json`, `content/buildings.json`.
+
+## The grid
+
+A dash is an empty slot; "or" is a "Pick one".
+
+| Row | Earth Tech to reach | Industry | Aerospace | Society | Fringe |
+|---|---|---|---|---|---|
+| 1 | 83,333 | Electrochemistry: Fuel Cell Array (building, research) or Credits +5% (passive) | Lava-Tube Vault (building) | Artificial Cognition (project) | First Results: Fringe Institute (project) or Fringe Dividends (passive) |
+| 2 | 166,666 | Overclocking (commands, research) | Mass Driver (building) | Meditation Garden (building) or Fund −10% (passive) | Scout Study (passive) |
+| 3 | 250,000 | Tender-class (ship) | Momentum Tether (research) | Carrier-class (ship) | — |
+| 4 | 333,333 | Regolith Electrolysis (building) | Hornet-class (ship) | — | Bootstrap (project, passive) |
+| 5 | 416,666 | Grid Recalibration (research) | Heavy Lift (passive) or Mass Driver energy −50% (passive) | Broadcast Tower (project) | — |
+| 6 | 500,000 | Earth Grid Expansion (project) | — | The Fusion Accord (project) | Dream relief +50% (research) |
+| 7 | 583,333 | Superconductive Data Center (building) or Ice Extractors +25% (research) | Lunar Laser Uplink (project) | — | Creative Frenzy (passive) |
+| 8 | 666,666 | Industry Axiom (Axiom) | Aerospace Axiom (Axiom) | Society Axiom (Axiom) | Fringe Axiom I (Axiom) |
+| 9 | 750,000 | Dreadnought-class (ship) | Ranger-class (ship) | Ark-class (ship) | 100 starting science (project, passive) |
+| 10 | 833,333 | — | — | Lunar Land Grant (project) | Fringe Axiom II (Axiom) |
+| 11 | 916,666 | Fusion Plant (building) | Rapid Cycling (research) | Philanthropy Foundation (project) | Retirement gaps −40% (passive) |
+| 12 | 1,000,000 | Total Mobilization (passive) | AEGIS Program (project) | Unity (passive) | Swarm Jammer (project) |
+
+## Tracks
+
+Every node reached on a track adds its lever once.
+
+| Track | Each node reached | Opens | Grows on its own |
+|---|---|---|---|
+| Industry | Shipyard output +2% | from the start | yes |
+| Aerospace | Warships fight 2% harder | from the start | yes |
+| Society | Alert level rises 2% faster | from the start | yes |
+| Fringe | The swarm's intel grows 4% slower | timeline 1: with the scene "The Forum" in 2140; later timelines: from the start | no |

@@ -82,8 +82,8 @@ battle at the arrival and Earth's fleet: [battle.md](battle.md) (238). Earth Tec
   estimate, about where half fell on the old one; since 299 it opens the Ships group),
   **First Encounter** (beat wave 1; opens after the first fall, so timeline 2+'s goal),
   **Silence the Resonator** (destroy the mothership; ends Act 2). **Wave achievements (Matt,
-  Dec 7; 290; placeholders):** wave 1 beaten gives +1,000 credits on the first run of later
-  timelines, wave 2 Earth Tech growth +10%, wave 3 opens Act 3 (none yet: a record); their own
+  Dec 7; 290; placeholders):** one a wave, their rewards in
+  [tables/achievements.md](../tables/achievements.md) (wave 3's Act 3 is none yet: a record); their own
   Achievements section, "??" until the arrival has been seen, shown by cheats
   ([rules/achievements.md](../rules/achievements.md)). *(defaults, 290)* Earned on the wave's
   first win in any timeline; wave 1's credits apply from the next timeline's first run. **Fleet strength** shown is

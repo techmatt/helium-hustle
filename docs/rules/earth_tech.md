@@ -125,10 +125,10 @@ level" row numbers the grid 1 to 12 above "Points to reach", and programs read i
 track has reached this timeline adds `per_node` to a factor on its lever's key, `1 + per_node ×
 rows reached`, never below 0 (`earth_tech::lever_factor`, a modifier source,
 `Source::TrackLever`). A "Pick one" row counts once, from when it is reached, picked or not; an empty grid slot
-is no row. Placeholder rates: Industry `earth_production_mult` +0.02 (shipyard output,
-[production.md](production.md)), Aerospace `warship_strength_mult` +0.02 (ship tech), Society
-`earth_concern_growth_mult` +0.02 (the alert level rises faster, [scouts.md](scouts.md)), Fringe
-`intel_growth_mult` −0.04 (the swarm's intel grows slower). The view shows each open track's
+is no row. The rates (placeholders) are in [../tables/earth-tech.md](../tables/earth-tech.md); the
+keys: Industry `earth_production_mult` ([production.md](production.md)), Aerospace
+`warship_strength_mult` (ship tech), Society `earth_concern_growth_mult` and Fringe
+`intel_growth_mult` ([scouts.md](scouts.md)). The view shows each open track's
 line and factor.
 
 **What shows** (Matt, Dec 5; 270; `UpgradeView::known`): a row shows its name once reached, once
@@ -136,8 +136,9 @@ seen in an earlier timeline, while it is its open track's next row not reached, 
 start when its content row says `"shown": true` (Artificial Cognition, 271); every other row is "??". A locked
 track's rows stay "??" (nothing upcoming telegraphed).
 
-**The rows themselves** (Matt's grid, 271: what each row opens or gives, the Axiom nodes,
-capstones and Fringe's first branch) are their own page, [earth_tech_rows.md](earth_tech_rows.md).
+**The rows themselves** (Matt's grid, 271): what each opens or gives is a generated table,
+[../tables/earth-tech.md](../tables/earth-tech.md); how the Axiom nodes, capstones and special rows
+work, [earth_tech_rows.md](earth_tech_rows.md).
 
 **What carries.** A retirement keeps the timeline's Earth Tech: the run's stock goes to Earth
 first (`timeline::on_retire`), before the gap moves the calendar. **The gap grows the

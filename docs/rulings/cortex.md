@@ -1,7 +1,8 @@
 # Rulings: the Cortex, Insight and Introspect
 
 Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **default** mean).
-A new part (223). The rules as built: [rules/cortex.md](../rules/cortex.md); the mock it grew
+A new part (223). The rules as built: [rules/cortex.md](../rules/cortex.md); the talents as built,
+generated from content: [tables/talents.md](../tables/talents.md); the mock it grew
 from: [ui-views.md](ui-views.md), *Cortex mock*.
 
 - **The Cortex is real (Matt, 2026-12-03; 223; the design doc's Cortex and Long arc tabs).**
@@ -67,20 +68,18 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   entrances, tiers 2 to 4, then Knowledge Exchange, then the capstone; any one line into a
   talent opens it, and a capstone costs 6 points everywhere (one to five: 6, 11, 17, 22, 28).
   A bridge is a crossing: opened from either neighbor, it opens the talent at its other end,
-  at its own effect and 1 point. The table is `content/cortex.json`. **Knowledge Exchange**
-  is the same node in all five (name, icon, effect: Earth's scientists make 3 more Earth Tech
-  a day), moved out of the capstones, which give their own bonus and their Axiom. New with
-  it: War Footing (projects take twice as much of every resource a day; the sliders and
-  `fund ... max` follow), Passive Thermal Regeneration (each Battery makes 2 energy a day),
-  Cold Fabrication (Circuit Boards +20%, a Fabricator 1 less energy a day); Head start +500
-  credits (still +100 each other basic good); Steady supply Titanium, Circuit Boards and
-  Propellant +10%, so it doesn't overlap Logistics' gathering talent. No special handling for
+  at its own effect and 1 point. The table is [tables/talents.md](../tables/talents.md).
+  **Knowledge Exchange** is the same node in all five (name, icon, effect), moved out of the
+  capstones, which give their own bonus and their Axiom. New with it: War Footing (the sliders
+  and `fund ... max` follow it), Passive Thermal Regeneration, Cold Fabrication, and a bigger
+  Head start; Steady supply covers only processed goods, so it doesn't overlap Logistics'
+  gathering talent. No special handling for
   old saved setups or saves. The view: laid out radially, tier by tier outward, every line a
   prerequisite, no line crossing another or running under a talent it doesn't join.
 - **Matt's tree (Matt, Dec 5; 266).** Five sectors in ring order Serenity, Logistics, Logic,
   Rhetoric, Vigilance, five bridges at mid-radius between neighbors, five pair Theorems (2 Axioms)
   and Epiphany (all 5) listed beside the radial; the talents, numbers and names are his list
-  (`content/cortex_effects.json`, rows [rules/cortex.md](../rules/cortex.md), *Effects*).
+  (as built: [tables/talents.md](../tables/talents.md); the rule: [rules/cortex.md](../rules/cortex.md), *Effects*).
   Standing rules with it:
   - A talent never grants a building or a project (it may modify them), and adds no program
     functionality. Each branch ends in a capstone granting one Axiom and its
@@ -117,7 +116,7 @@ from: [ui-views.md](ui-views.md), *Cortex mock*.
   before. Start-of-run talents pay when bought, at most once a run. The view shows pending
   removals and additions. *(defaults, 224)* A split's switch and a respec wait for the
   retirement too (a loaded setup since 290 takes what it can at once: *Ordered setups*); a Theorem is learned at once when the working setup has its
-  Axioms; the start-of-run talent is Head start (449: +500 credits and +100 of each other basic good). Its grant is granted as starting
+  Axioms; the start-of-run talent is Head start. Its grant is granted as starting
   credits are, not counted as credits earned (Matt, Dec 3; 234).
 - **Changes while paused are a draft (Matt, Dec 15; 376).** Goal: try out and undo Cortex
   choices freely while paused; nothing locks in until play resumes. While paused, spending,

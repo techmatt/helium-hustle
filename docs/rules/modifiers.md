@@ -6,8 +6,7 @@ applies to. Split from [README.md](README.md) (the modules, the day, content, nu
 A modifier key's value is the product of every live source naming it, 1 with none, derived
 on demand, never stored (`modifiers.rs`; `modifier_sources` names them). An ideology's
 milestone passive (283, `passive_<axis>`, [ideology.md](ideology.md), *Milestones*) is a source of
-its keys while on: Nationalist `earth_production_mult` ×1.2, Humanist `dream_he3_mult` ×0.5,
-Rationalist `earth_tech_gain_mult` ×1.2.
+its keys while on (which and how much: [../tables/ideology.md](../tables/ideology.md)).
 
 | Key | Source | Applies to |
 |---|---|---|
@@ -26,7 +25,7 @@ Rationalist `earth_tech_gain_mult` ×1.2.
 | `ideology_gain_mult` | Achievements row 1 (282) | every Fund's push to its own axis ([ideology.md](ideology.md)) |
 | `buy_power_mult` | career peak power ([career.md](career.md)) | Buy Power's cost and output |
 | `boredom_growth_mult` | the Abstract Theorems research (each tier, for its run, 367), Cortex | boredom growth |
-| `ideology_cross_mult` | Earth Tech (Unity: ×0.5), Cortex | Fund's cross-penalty on the other axes |
+| `ideology_cross_mult` | Earth Tech (Unity), Cortex | Fund's cross-penalty on the other axes |
 | `credit_income_mult` | Fringe Dividends, Electrochemistry's Credits +5% pick, Society Axiom (Earth Tech), Cortex | Every credit the rules pay |
 | `earth_production_mult` | Earth Tech (Total Mobilization, Industry's track passive), shipments ([production.md](production.md)), Cortex, the Nationalist rank-10 passive ([ideology.md](ideology.md)) | Earth's warship points a year |
 | `earth_concern_growth_mult`, `intel_growth_mult` | Cortex talents; Earth Tech (Society's and Fringe's track passives) | The alert level's and the swarm's intel growth ([scouts.md](scouts.md)) |
@@ -35,7 +34,7 @@ Rationalist `earth_tech_gain_mult` ×1.2.
 | `nationalist_growth_mult` | Cortex | a Fund Nationalist's push to its own axis |
 | `ideology_half_life_mult` | 2.b Friends Everywhere (Act 2 side quest) | the retirement gap's ideology half-life ([ideology.md](ideology.md)) |
 | `insight_yield_mult` | Humanist ranks; Cortex talents; Artificial Cognition and the AI Consciousness Act (global) | Insight made ([cortex.md](cortex.md)) |
-| `earth_tech_gain_mult` | Rationalist's rank-10 passive (283); Second Wave Broken ×1.1 (a wave achievement, [achievements.md](achievements.md)) | every point every Earth Tech track gains ([earth_tech.md](earth_tech.md)) |
+| `earth_tech_gain_mult` | Rationalist's rank-10 passive (283); Second Wave Broken (a wave achievement, [achievements.md](achievements.md)) | every point every Earth Tech track gains ([earth_tech.md](earth_tech.md)) |
 | the four `<track>_gain_mult` keys; `energy_output_mult`, `titanium_output_mult` | Cortex talents; Earth Tech (the Fringe Axioms' add-ons) | each its one rule: *Talent keys* below; [earth_tech.md](earth_tech.md) |
 | `escalation_excess_mult` | the Abstract Theorems research (each tier, for its run) | the yearly escalation's excess over ×1 ([boredom.md](boredom.md)) |
 | The rest (`humanist_growth_mult` to `land_cost_growth_mult` in `MODIFIER_KEYS`) | Cortex talents; Earth Tech's projects and research too for `fund_cost_mult` (and the Meditation Garden row's Fund −10% pick), `cloud_compute_credit_mult`, `dream_relief_mult` | each its one rule: *Talent keys* below |
