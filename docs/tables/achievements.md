@@ -13,7 +13,7 @@ A row pays its reward once at most 1 of its entries is missing. A row also shows
 | Set in Stone (fixed program challenge) | Fixed programs: have a run last 4 years. |
 | First Profit | Complete a circuit-board shipment worth 4,000 credits. |
 | Powerhouse | Have your programs spend 25 energy in one day (building purchases don't count). |
-| Boomtown | Own 22 buildings by day 100 of a run. |
+| Boomtown | Own 15 buildings by day 100 of a run. |
 | Squeeze Play | Run Promote 650 times in one run. |
 | Quick Study | Complete 5 research by day 200 of a run. |
 

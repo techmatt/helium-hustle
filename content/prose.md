@@ -1715,9 +1715,9 @@ Have your programs spend 25 energy in one day (building purchases don't count).
 
 Boomtown
 
-### `achievements:boomtown.description` 94b8dd81
+### `achievements:boomtown.description` 5b28413b
 
-Own 22 buildings by day 100 of a run.
+Own 15 buildings by day 100 of a run.
 
 ### `achievements:squeeze_play.name` 04b2b2c4
 
@@ -3573,6 +3573,10 @@ Indents the selected line in the Programs view, or takes one indent back.
 ### `panels:menu.key_save.text` 074fb68e
 
 In the Programs view, saves the open program over the Library program it came from, or picks a name for a new one.
+
+### `panels:menu.key_undo.text` 23f6a100
+
+In the Programs view, brings back the lines of a program you just cleared.
 
 ### `panels:menu.key_talent.text` 702fd588
 

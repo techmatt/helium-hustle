@@ -224,7 +224,6 @@ pub fn pay(r: &Rules, g: &mut GameState, source: &str, v: Fx) -> Fx {
     }
     let take = want.min(v);
     g.career.atlas.paid += take;
-    g.run.stats.atlas_paid = g.run.stats.atlas_paid.saturating_add(take);
     if let Some(t) = g.saga.timeline.as_mut() {
         t.atlas_paid = t.atlas_paid.saturating_add(take);
     }

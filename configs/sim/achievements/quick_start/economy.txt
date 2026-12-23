@@ -1,5 +1,6 @@
-# Economy (Program A, one processor). Every run opens on Boomtown (22 buildings by day 100)
-# and Quick Study (5 research by day 200), then plays the shipped economy.
+# Economy (Program A, one processor). Every run opens on Boomtown (15 buildings by day 100;
+# this opening is sized for 22, the goal before 453) and Quick Study (5 research by day
+# 200), then plays the shipped economy.
 #
 # A run starts with a Data Center and a Solar Panel; the 20 others cost ~1,500 credits,
 # 500 of them the Cortex's Head start's and the rest from the earner's compute (5 a go, 3

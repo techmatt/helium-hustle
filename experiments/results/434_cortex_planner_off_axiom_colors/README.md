@@ -1,7 +1,8 @@
 # 434: planner mode switches itself off, Axiom marks in full color, the hint text
 
 Three Cortex view changes (Matt, Dec 21). UI only: no rule or content number moves, and
-`RULES_REVISION` stays 166. Matt's screenshot: `references/feedback/20261221_cortex_1.png`.
+`RULES_REVISION` stays 166. Matt's screenshot: `20261221_cortex_1.png` in
+`C:\Code\gdrive-sync\helium-hustle\screenshots\feedback\`.
 What the view shows now: [docs/ui/cortex.md](../../../docs/ui/cortex.md); the rulings:
 [docs/rulings/cortex-view.md](../../../docs/rulings/cortex-view.md).
 

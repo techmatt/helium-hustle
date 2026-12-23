@@ -35,7 +35,7 @@ days counts toward the day just played), this run's totals, or this timeline's.
 | `promotes_in_run` | Promote commands run this run reach `at_least` |
 | `research_by_day` | research completed this run reaches `at_least` on or before the run's day `by_day`, the first day being day 1 (the run's `day` + 1; 322) (auto-research counts) |
 | `run_days` | this run has lasted `days` days, the day being run counted (as a quest's `days_survived`: the check comes before the day's increment) |
-| `buildings_by_day` | buildings owned (bonus copies included) reach `at_least` on or before the run's day `by_day` |
+| `buildings_by_day` | buildings owned, each counted once and the granted copies (the Foundation Grant's) included, reach `at_least` on or before the run's day `by_day` |
 | `produced_in_run` | `resource` made this run (before caps, as the run's `produced` counts it) reaches `at_least` (on or before `by_day`, if given): credits, science (less the funnel's share), Insight (less what ATLAS takes), Earth Tech (the funnel's points and Proving Grounds', before the track multipliers) |
 | `dream_relief_in_run` | boredom Dream relieved this run reaches `at_least` |
 | `driver_cargo_in_run` | cargo the Mass Driver launched this run reaches `at_least` |

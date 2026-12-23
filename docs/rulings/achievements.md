@@ -27,7 +27,9 @@ generated from content: [tables/achievements.md](../tables/achievements.md).
   Earth Tech track by 2150 (Matt, Dec 11; was 5). Numbers
   provisional from generalist reads; specialized-program calibration later (Matt, 321).
   Generous Neighbor is 1,000 Insight to ATLAS in one timeline, counted across its runs
-  (Matt, Dec 15; 377; was 750 in one run).
+  (Matt, Dec 15; 377; was 750 in one run). Boomtown is 15 buildings owned by day 100, each
+  counted once, granted ones included (Matt, Dec 22; 453: as hard as before with the
+  Foundation Grant).
   *Defaults (282):* row 4's +1 talent point is a flat point in every timeline; row 2's gap
   cut 10%; auto-research flags kept in the career; "fleet cost" in ship points.
   *Defaults (321):* Powerhouse counts program commands' energy only; Arbitrageur reads

@@ -17,8 +17,8 @@ open stays open while the page lives.
   the visit it exports as stored, and the row says its stored actions could not be read.
 - **About**: the engine's version, the rules revision, the build stamp (407: when the page
   was built, local date and time, and the short commit), and the keyboard shortcuts the page
-  has (Space, 1 to 5, Esc, Enter, Tab and Shift+Tab in the Programs view, the keys on a
-  Cortex talent). A new shortcut adds its row to `content/panels.json` (`menu.key_<id>`) and
+  has (Space, 1 to 5, Esc, Enter, Tab and Shift+Tab, Ctrl+S and Ctrl+Z in the Programs
+  view, the keys on a Cortex talent). A new shortcut adds its row to `content/panels.json` (`menu.key_<id>`) and
   its entry to `Menu.tsx`'s `KEYS`.
 
 No rules are involved: the engine is unchanged, and a save is the engine's state JSON with

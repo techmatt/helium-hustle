@@ -3,6 +3,8 @@
 /crates/**/out/
 # Shared generated art, linked into every worktree; never committed.
 /art
+# A prompt's pictures, copied in by conductor; never committed (README, *Layout*).
+/references/feedback/
 /target/
 node_modules/
 # Backstop: a bare `wasm-pack build` in crates/hh-wasm (the real build is web/src/wasm).

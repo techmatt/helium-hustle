@@ -232,15 +232,39 @@ fn the_run_counts_settle_their_entries() {
 
     // 377: Generous Neighbor counts the timeline's Insight to ATLAS, across its runs.
     let C::AtlasPaidInTimeline { at_least } = entry("generous_neighbor").condition else { panic!() };
-    g.run.stats.atlas_paid = at_least;
-    achievements::check(&r, &mut g);
-    assert!(!earned(&g, "generous_neighbor"), "a run's payments alone don't count");
     g.saga.timeline.as_mut().unwrap().atlas_paid = at_least - Fx::from_int(1);
     achievements::check(&r, &mut g);
     assert!(!earned(&g, "generous_neighbor"));
     g.saga.timeline.as_mut().unwrap().atlas_paid = at_least;
     achievements::check(&r, &mut g);
     assert!(earned(&g, "generous_neighbor"));
+
+    // 453: an older save's own count of the run's payments is dropped; the timeline's stays.
+    let mut v: serde_json::Value = serde_json::from_str(&g.to_json()).unwrap();
+    v["run"]["stats"]["atlas_paid"] = serde_json::json!(5);
+    assert_eq!(GameState::from_json(&v.to_string()).expect("an older save loads"), g);
+}
+
+/// 453: Boomtown counts each building once, the granted copies (the Foundation Grant's) among
+/// them: 15 owned by day 100 earn it, 14 don't.
+#[test]
+fn boomtown_counts_every_building_once() {
+    let r = rules();
+    let C::BuildingsByDay { at_least, by_day } = entry("boomtown").condition else { panic!() };
+    assert_eq!((at_least, by_day), (15, 100));
+    // 7 granted, and the rest bought up to `owned`; `run.day + 1` is the day being run (322).
+    let base = |owned: u32, day: u64| {
+        let mut g = act2(&r);
+        g.run.buildings.clear();
+        crate::modules::economy::grant_bonus(&mut g, "solar_panel", 7);
+        super::support::own(&mut g, "excavator", owned - 7);
+        g.run.day = day - 1;
+        achievements::check(&r, &mut g);
+        earned(&g, "boomtown")
+    };
+    assert!(!base(14, 100), "14 owned, 7 of them granted");
+    assert!(base(15, 100), "15 owned, on day 100 itself");
+    assert!(!base(15, 101), "a day late");
 }
 
 /// First Profit counts a circuit-board launch alone.

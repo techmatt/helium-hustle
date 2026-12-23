@@ -214,11 +214,6 @@ pub struct RunStats {
     /// Cargo the Mass Driver launched this run (282). Absent while 0.
     #[serde(default, skip_serializing_if = "is_default")]
     pub driver_cargo: Fx,
-    /// (321) Insight paid to ATLAS this run. Absent while 0. Generous Neighbor counts the
-    /// timeline's (`Timeline::atlas_paid`) since 377; `atlas::pay` still adds to this one, which
-    /// no rule reads.
-    #[serde(default, skip_serializing_if = "is_default")]
-    pub atlas_paid: Fx,
     /// (321) The run-year so far (days 1-365, 366-730, ...): credits launches paid in it and
     /// credits speculators took from them, cleared as each run-year ends (an achievement's
     /// count). Absent while 0.
@@ -888,13 +883,17 @@ impl GameState {
 
     pub fn from_json(json: &str) -> Result<GameState, String> {
         let bad = |e: serde_json::Error| format!("bad state JSON: {e}");
-        // 293: the Meta panel's reset plan is gone; a save holding one drops it.
-        let dropped = json.contains("\"reset_plan\"");
+        // 293: the Meta panel's reset plan is gone, and (453) the run's count of Insight paid to
+        // ATLAS; a save holding either drops it.
+        let dropped = json.contains("\"reset_plan\"") || json.contains("\"atlas_paid\"");
         let mut g: GameState = if dropped || RENAMED_IDS.iter().any(|(old, _)| json.contains(old)) {
             let mut v: serde_json::Value = serde_json::from_str(json).map_err(bad)?;
             rename_ids(&mut v);
             if let Some(saga) = v.get_mut("saga").and_then(|s| s.as_object_mut()) {
                 saga.remove("reset_plan");
+            }
+            if let Some(stats) = v.pointer_mut("/run/stats").and_then(|s| s.as_object_mut()) {
+                stats.remove("atlas_paid");
             }
             serde_json::from_value(v).map_err(bad)?
         } else {

@@ -2,7 +2,7 @@
   {"id": "r1_fixed", "name": "Set in Stone", "row": "row1", "description": "Fixed programs: have a run last 4 years.", "fixed_program": true, "condition": {"type": "run_days", "days": 1460}},
   {"id": "first_profit", "name": "First Profit", "row": "row1", "description": "Complete a circuit-board shipment worth 4,000 credits.", "condition": {"type": "shipment_revenue", "at_least": "4000", "good": "circuits"}},
   {"id": "powerhouse", "name": "Powerhouse", "row": "row1", "description": "Have your programs spend 25 energy in one day (building purchases don't count).", "condition": {"type": "program_energy_in_a_day", "at_least": "25"}},
-  {"id": "boomtown", "name": "Boomtown", "row": "row1", "description": "Own 22 buildings by day 100 of a run.", "condition": {"type": "buildings_by_day", "at_least": 22, "by_day": 100}},
+  {"id": "boomtown", "name": "Boomtown", "row": "row1", "description": "Own 15 buildings by day 100 of a run.", "condition": {"type": "buildings_by_day", "at_least": 15, "by_day": 100}},
   {"id": "squeeze_play", "name": "Squeeze Play", "row": "row1", "description": "Run Promote 650 times in one run.", "condition": {"type": "promotes_in_run", "at_least": 650}},
   {"id": "quick_study", "name": "Quick Study", "row": "row1", "description": "Complete 5 research by day 200 of a run.", "condition": {"type": "research_by_day", "at_least": 5, "by_day": 200}},
   {"id": "r2_fixed", "name": "Autopilot Fortune", "row": "row2", "description": "Fixed programs: earn 25,000 credits in a run.", "fixed_program": true, "condition": {"type": "produced_in_run", "resource": "credits", "at_least": "25000"}},

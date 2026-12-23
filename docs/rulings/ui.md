@@ -123,8 +123,11 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   the qualifier in the heading only (Matt via 398's prompt: Act 1's run sets no record); Active modifiers list each source and its own share under the total (one
   source on the same line), percents to at most one place.
 - **The autoplayer toolbar (Matt, 2026-11-28; 158):** [sim-debug.md](sim-debug.md), *The live autoplayer*.
-- **Screenshots stay out of git (2026-11-22; changed 2026-12-04, 245, and 2026-12-08, 298).**
+- **Screenshots stay out of git (2026-11-22; changed 2026-12-04, 245, 2026-12-08, 298, and
+  2026-12-22, 453).**
   Screenshots are for the executor's own checks (Matt looks at the game directly): taken only
   when needed and kept in `C:\Code\gdrive-sync\helium-hustle\screenshots\<item>\`, one
   subfolder per item; only those a write-up needs are committed to the item's results folder.
-  Files already tracked stay (CLAUDE.md).
+  Matt's feedback screenshots reach an executor in `references/feedback/`, git-ignored; the
+  once-tracked ones are in the synced screenshots folder's `feedback\` (453). Other files already tracked stay
+  (CLAUDE.md).

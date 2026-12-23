@@ -142,6 +142,7 @@
   {"id": "menu.key_read", "place": "Menu, About tab, keyboard shortcuts: Enter", "text": "Reads on from a story page."},
   {"id": "menu.key_indent", "place": "Menu, About tab, keyboard shortcuts: Tab and Shift+Tab", "text": "Indents the selected line in the Programs view, or takes one indent back."},
   {"id": "menu.key_save", "place": "Menu, About tab, keyboard shortcuts: Ctrl+S", "text": "In the Programs view, saves the open program over the Library program it came from, or picks a name for a new one."},
+  {"id": "menu.key_undo", "place": "Menu, About tab, keyboard shortcuts: Ctrl+Z", "text": "In the Programs view, brings back the lines of a program you just cleared."},
   {"id": "menu.key_talent", "place": "Menu, About tab, keyboard shortcuts on a Cortex talent", "text": "On a Cortex talent, Enter adds a point, Delete takes one back and the arrows pick between its options."},
   {"id": "term_help.alert", "place": "Help card: hovering the label Alert level (Space)", "text": "Earth's governments build more warships as the alert level rises. The alert level starts each timeline at 0. The Deep Space Telescope raises it every day, and so does each Nationalist rank. Each scout near Earth raises it faster still."},
   {"id": "term_help.shipyard", "place": "Help card: hovering the label Shipyard output (Space)", "text": "Earth's shipyards build warships at this rate now: their full output times the alert level."},

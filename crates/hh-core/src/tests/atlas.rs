@@ -411,8 +411,7 @@ fn grid_disruption_drains_every_source_and_the_timeline_counts_insight() {
     let owed = atlas::owed(&r, &g);
     assert!(owed > Fx::ZERO);
     attention::produce(&r, &mut g, "test", crate::modules::cortex::INSIGHT, owed * f("2"));
-    assert_eq!(g.run.stats.atlas_paid, owed);
-    assert_eq!(g.saga.timeline.as_ref().unwrap().atlas_paid, owed, "the timeline counts it too");
+    assert_eq!(g.saga.timeline.as_ref().unwrap().atlas_paid, owed);
     // 398: Insight's flows show his share, made by the source and sent to him, netting to
     // what reached the stock; its breakdown row reads "Paid to ATLAS".
     let flow = |src: &str| g.run.today.flows[crate::modules::cortex::INSIGHT].get(src).copied().unwrap_or_default();
