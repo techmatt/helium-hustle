@@ -1,66 +1,13 @@
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, type Plugin, type ViteDevServer } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+import { devReload } from './devReload.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..');
-
-/**
- * Dev only: rebuilds the wasm when engine sources, content or scenarios change, then
- * reloads the page; a config edit just reloads. A failed build keeps the last good
- * engine (the error is in this terminal).
- */
-function engineWatch(): Plugin {
-  let running = false;
-  let again = false;
-  const rebuild = (server: ViteDevServer) => {
-    if (running) {
-      again = true;
-      return;
-    }
-    running = true;
-    server.config.logger.info('engine changed: rebuilding wasm…', { timestamp: true });
-    const p = spawn(process.execPath, [resolve(here, 'scripts/build-wasm.mjs')], { stdio: 'inherit' });
-    p.on('exit', (code) => {
-      running = false;
-      if (again) {
-        again = false;
-        rebuild(server);
-      } else if (code === 0) {
-        server.ws.send({ type: 'full-reload' });
-      } else {
-        server.config.logger.error('wasm build failed; the page keeps the last good engine');
-      }
-    });
-  };
-  return {
-    name: 'hh-engine-watch',
-    apply: 'serve',
-    configureServer(server) {
-      const dirs = ['crates', 'content', 'scenarios', 'configs'].map((d) => resolve(repo, d));
-      server.watcher.add(dirs);
-      const onChange = (file: string) => {
-        const f = resolve(file);
-        // The page reads configs/baseline.json and the wasm of hh-core, hh-sim (the debug
-        // autopilot) and hh-wasm, with content/, scenarios/, configs/sim/ and
-        // configs/battle.json embedded.
-        if (f === resolve(repo, 'configs', 'baseline.json')) server.ws.send({ type: 'full-reload' });
-        else if (f === resolve(repo, 'configs', 'battle.json')) rebuild(server);
-        else if (
-          /[\\/](crates[\\/]hh-(core|sim|wasm)|content|scenarios|configs[\\/]sim)[\\/]/.test(f) &&
-          !/[\\/](pkg|target)[\\/]/.test(f) &&
-          /\.(rs|json|toml|txt)$/.test(f)
-        )
-          rebuild(server);
-      };
-      server.watcher.on('change', onChange);
-      server.watcher.on('add', onChange);
-    },
-  };
-}
 
 /** Where play logs go: `HH_PLAYLOG_DIR`, else the synced folder on Matt's machine,
  * else `out/playlogs/` in the repo. A browser under automation (`bot_` careers: the
@@ -179,7 +126,7 @@ function playlogServer(): Plugin {
 export default defineConfig({
   // The deploy build lives under the repo's Pages subfolder; every other build is relative.
   base: DEPLOY ? '/helium-hustle/' : './',
-  plugins: [engineWatch(), playlogServer(), ...(DEPLOY ? [noindex()] : [])],
+  plugins: [devReload(), playlogServer(), ...(DEPLOY ? [noindex()] : [])],
   // Its own folder, so web/dist (what `vite preview` serves for checks) stays a local build.
   build: DEPLOY ? { outDir: resolve(repo, 'out', 'pages-build'), emptyOutDir: true } : {},
   define: {

@@ -54,6 +54,7 @@ import {
 } from './autoplay';
 import * as playlog from './playlog';
 import { advance, logRecord, observe, openLog, recorderJson, startRecorder, type LogGame } from './record';
+import { noteReload } from './reloadLog';
 import {
   asideKeys,
   asideWhere,
@@ -1993,16 +1994,18 @@ async function reloadTo(loaded: Save, name: string): Promise<boolean> {
   }
   playlog.log('career_end', { reason: `loaded: ${name}` });
   playlog.log('session_end', { reason: 'loaded' });
-  leavePage();
+  leavePage(`loaded ${name}`);
   return true;
 }
 
-/** This page writes nothing more over the save, closes its log and reloads. */
-function leavePage(): void {
+/** This page writes nothing more over the save, closes its log and reloads; `why` is for the
+ * dev server's reload log. */
+function leavePage(why: string): void {
   stoodDown = true;
   clock.stop();
   playlog.flushOnLeave();
   playlog.close();
+  noteReload(`the page itself: ${why}`);
   window.location.reload();
 }
 
@@ -2091,7 +2094,7 @@ const savesHost = {
     // 399: nor a tab another one took the game from (it would write its older game over).
     if (!saveHeld && !stoodDown) writeSave(pausedSave(currentSave()));
     playlog.log('session_end', { reason: why });
-    leavePage();
+    leavePage(why);
   },
   // 435: with the startup mark (absent while none was ever stored).
   libraries: () => {
@@ -2122,7 +2125,7 @@ const savesHost = {
     // This page writes nothing more: the reload finds a first visit.
     stoodDown = true;
     for (const k of storageKeys()) storageRemove(k);
-    leavePage();
+    leavePage('everything wiped');
   },
   revision: (): number => engine.rulesRevision(),
   configHash: (): string => configHash,

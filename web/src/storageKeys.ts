@@ -76,6 +76,8 @@ export const HIDE_COMPLETED_RESEARCH_KEY = 'hh.hideCompleted.research';
  * a backup's game storage would not take), read and removed as the page starts. In
  * sessionStorage, which has room of its own when localStorage is full. */
 export const RELOAD_NOTICE_KEY = 'hh.reloadNotice';
+/** (465) The dev server only: why this tab's last page left (reloadLog.ts). */
+export const LEAVING_KEY = 'hh.leaving';
 
 /** Storage keys that are no setting: the game, its debug copies, the libraries. */
 export const NOT_SETTINGS: ReadonlySet<string> = new Set([

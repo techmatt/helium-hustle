@@ -39,6 +39,16 @@ const repo = resolve(web, '..');
 const crate = join(repo, 'crates', 'hh-wasm');
 const outDir = join(web, 'src', 'wasm');
 const stamp = join(outDir, '.inputs');
+/** Where wasm-pack builds; the finished files are then copied to web/src/wasm in one go. The
+ * dev server watches that folder, and wasm-pack writes it twice, a minute apart (wasm-bindgen's
+ * output, then wasm-opt's), so building in place reloaded the page onto a half-built engine
+ * (465). A folder a build: two at once must not mix their files. */
+const stage = join(repo, 'out', 'wasm-build', String(process.pid));
+process.on('exit', () => {
+  try {
+    rmSync(stage, { recursive: true, force: true, maxRetries: 3 });
+  } catch {} // a file held by a virus scan: the build stands all the same
+});
 const asked = process.env.HH_WASM_PROFILE || 'check';
 if (!['check', 'release'].includes(asked)) {
   console.error(`HH_WASM_PROFILE=${asked}: expected check or release`);
@@ -117,11 +127,13 @@ const cacheRoot =
 const kept = cacheRoot && join(cacheRoot, 'wasm');
 const KEEP = 4;
 
-/** Copies a build folder's files; `.inputs` goes last, vouching for the rest. */
+/** Copies a build folder's files; `.inputs`, if there, goes last, vouching for the rest. */
 function copyBuild(from, to) {
   mkdirSync(to, { recursive: true });
+  rmSync(join(to, '.inputs'), { force: true });
   const names = readdirSync(from).filter((f) => f !== '.inputs' && f !== '.gitignore');
-  for (const f of [...names, '.inputs']) copyFileSync(join(from, f), join(to, f));
+  for (const f of names) copyFileSync(join(from, f), join(to, f));
+  if (existsSync(join(from, '.inputs'))) copyFileSync(join(from, '.inputs'), join(to, '.inputs'));
 }
 
 /** The profile of the kept build copied here, if one serves. */
@@ -130,7 +142,6 @@ function restore() {
   if (!found) return null;
   const from = join(kept, `${hash}-${found}`);
   try {
-    rmSync(stamp, { force: true });
     copyBuild(from, outDir);
     const now = new Date();
     utimesSync(from, now, now); // the folder's age says which builds are in use
@@ -165,8 +176,7 @@ if (restored) {
   process.exit(0);
 }
 
-// A build that fails part way must not leave a stamp vouching for the old files.
-rmSync(stamp, { force: true });
+// A build that fails part way leaves web/src/wasm as it was, its stamp still true of it.
 if (asked === 'check') {
   // Cargo's half first, through the build cache (crates/xtask): wasm-pack then finds it built.
   const c = spawnSync('cargo', ['run', '-q', '-p', 'xtask', '--', 'build-wasm'], { cwd: repo, stdio: 'inherit', env });
@@ -178,7 +188,7 @@ if (asked === 'check') {
 const how = asked === 'check' ? ['--profile', 'fast', '--no-opt'] : ['--release'];
 const build = spawnSync(
   'wasm-pack',
-  ['build', crate, '--target', 'web', ...how, '--out-dir', outDir, '--out-name', 'hh_wasm', '--no-pack'],
+  ['build', crate, '--target', 'web', ...how, '--out-dir', stage, '--out-name', 'hh_wasm', '--no-pack'],
   { stdio: 'inherit', shell: process.platform === 'win32', env },
 );
 if (build.error) {
@@ -186,10 +196,9 @@ if (build.error) {
   process.exit(1);
 }
 if (build.status !== 0) process.exit(build.status ?? 1);
-rmSync(join(outDir, '.gitignore'), { force: true });
 // Sources edited while it built are another build's: nothing vouches for this one.
-if (inputsHash() === hash) {
-  writeFileSync(stamp, `${hash}\n${asked}\n`, { encoding: 'utf-8' });
-  keep();
-}
+const vouched = inputsHash() === hash;
+if (vouched) writeFileSync(join(stage, '.inputs'), `${hash}\n${asked}\n`, { encoding: 'utf-8' });
+copyBuild(stage, outDir);
+if (vouched) keep();
 console.log(`web/src/wasm built (${asked}) in ${((Date.now() - started) / 1000).toFixed(1)} s`);

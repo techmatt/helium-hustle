@@ -45,8 +45,14 @@ npm run deploy                               # build and publish to GitHub Pages
   reads a relative `CARGO_TARGET_DIR` from the repo root.
 - **While the dev server runs**, editing `crates/hh-core`, `hh-sim` or `hh-wasm`, `content/`,
   `scenarios/`, `configs/sim/` or `configs/battle.json` rebuilds the wasm and reloads the
-  page; a
-  `configs/baseline.json` edit reloads it. A failed rebuild keeps the last good engine.
+  page; a `configs/baseline.json` or `web/src` edit reloads it at once. One change, or one
+  landing, is one reload, held until a running wasm build ends; a file rewritten unchanged is
+  none, nor is an engine edit that leaves the wasm the same. After a failed rebuild the
+  page keeps the last good engine and doesn't reload, for `web/src` either, until a build
+  succeeds (`devReload.ts`).
+- **Why did the page reload?** The dev server adds a line for each reload to `out/reloads.log`
+  (git-ignored): the local time, and the file that changed, a lost connection, the page's own
+  reload and why, or unknown. Two open tabs write a line each.
 
 ## Checks
 
@@ -107,7 +113,7 @@ keep its box.
   1's `day` starts at `act2_year`'s first calendar day (a later timeline's at 0).
 - **Storage keys:** every localStorage key is declared in `src/storageKeys.ts`, with the
   list of those that are no setting (`NOT_SETTINGS`: a backup's settings are every other
-  `hh*` key), and the one sessionStorage key (`hh.reloadNotice`, 429). index.html and the browser scripts name theirs as plain strings.
+  `hh*` key), and the two sessionStorage keys (`hh.reloadNotice`, 429; `hh.leaving`, 465). index.html and the browser scripts name theirs as plain strings.
 - **One tab at a time:** a page claims the save when it loads; a tab already playing it
   sees the change (`storage` event), stops and says to reload.
 - **The Menu's Settings tab** (372, Matt: only what he asked for or needs for play): the

@@ -24,6 +24,11 @@ The engine rules that bind every item are in [CLAUDE.md](../../CLAUDE.md), *Engi
 - **Content files one row per line (2026-11-27, 136).** Every `content/*.json` is an array
   with each row on one line; `python scripts/format_content.py` lays them out, and hh-core's
   `content_files_are_one_row_per_line` test holds them to it.
+- **One reload per landing (Matt, Dec 23; 465).** On the dev server Matt plays on, a change to the
+  engine reloads the page once, when the new engine is ready: new page code never runs on the old
+  engine, so a landing's `web/` part waits for it too. A failed engine build keeps the last good
+  one and reloads nothing. A change to `web/` alone reloads at once; a file rewritten unchanged
+  never does. Every reload is logged with its reason (web/README.md, *Why did the page reload?*).
 
 ## Testing
 
