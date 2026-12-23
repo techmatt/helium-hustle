@@ -50,6 +50,10 @@ the clock, hash-map and platform-float bans; never `#[allow]` them.
 - **Mechanics are modules, alternatives are variants, content is data.** A new system (shipments,
   boredom, research) is a module; another way of doing one is a variant chosen in the config;
   buildings, commands, research, events and the like are rows in `content/`, not code.
+- **No compatibility code (Matt):** a rename, removal or change of meaning adds no alias, old-name
+  reading, version branch or conversion. Edit the repo's own uses once; a player's old line shows
+  as invalid and is retyped. Only a trivial fallback that keeps the most recent saves loading is
+  allowed; question a prompt that asks for more in the report (docs/rulings/engine.md, *Saves*).
 - **One home per rule:** its number in a config or content row, its effect in one place in
   `hh-core`.
 - **Before the diff review, and so the report**, `git grep` each renamed name, changed number and

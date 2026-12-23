@@ -2,7 +2,7 @@
 //! export (docs/rules/programs-text.md): one line a program line,
 //! the words the block editor shows, an indented line in the body of the `if`,
 //! `else` or `while` above (311: two spaces a level, blocks nest), `#` a note line. Reading is case-insensitive with flexible spacing,
-//! and takes the aliases listed there; writing gives one canonical form, so
+//! and takes the shorter forms listed there; writing gives one canonical form, so
 //! text read from `to_text` reads back to the same lines.
 
 use std::collections::BTreeMap;
@@ -265,13 +265,13 @@ pub fn op_text(op: &Op) -> String {
                 Verb::LoadTalents => format!("load talents \"{}\"", target.as_deref().unwrap_or("")),
                 Verb::Research => format!("research {}", t()),
                 // 359: a saved program's name quoted, as it is (names keep their case).
-                // 360: the tab by its letter alone (`into program A` still reads).
+                // 360: the tab by its letter alone.
                 Verb::LoadProgram => format!("load \"{}\" into {}", target.as_deref().unwrap_or(""), p()),
                 // 410: the inline lines as stored, `; ` between.
                 Verb::LoadInline => format!("load {{{}}} into {}", target.as_deref().unwrap_or(""), p()),
                 Verb::AssignProcessors => format!("assign processors {}{}", p(), n()),
                 Verb::Retire => "retire".to_string(),
-                // 405: the most a day is `max` (`all` before, still read).
+                // 405: the most a day is `max`.
                 Verb::Fund => match amount {
                     Some(Amount::All) => format!("fund {} max", t()),
                     _ => format!("fund {}{}", t(), n()),
@@ -305,74 +305,42 @@ pub(crate) fn norm(s: &str) -> String {
     s.replace('\u{2212}', "-").split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
 }
 
-/// (461) Names a row had before, by its id: a program saved or pasted with one still reads, and
-/// is written back with the row's name now.
-const OLD_NAMES: [(&str, &str); 13] = [
-    ("excavator", "regolith excavator"),
-    ("abstract_theorems_d", "abstract theorems: class d"),
-    ("abstract_theorems_c", "abstract theorems: class c"),
-    ("abstract_theorems_b", "abstract theorems: class b"),
-    ("abstract_theorems_a", "abstract theorems: class a"),
-    ("abstract_theorems_s", "abstract theorems: class s"),
-    ("lunar_laser_uplink", "lunar laser uplink"),
-    ("lunar_land_grant", "lunar land grant"),
-    ("power_exchange", "lunar power exchange"),
-    ("fusion_accord", "the fusion accord"),
-    ("superconductive_data_center", "superconductive data center"),
-    ("superconductive_data_center_tech", "superconductive data center"),
-    ("superconductive_data_center_tech", "superconducting data center"),
-];
-
 /// The id a name means among `rows` (id, display name): the display name or
-/// the id itself, else a name it had before ([`OLD_NAMES`]), case-insensitive.
+/// the id itself, case-insensitive.
 fn lookup<'a>(rows: impl Iterator<Item = (&'a String, &'a String)>, words: &str) -> Option<String> {
     let w = norm(words);
     if w.is_empty() {
         return None;
     }
-    let mut old = None;
-    for (id, name) in rows {
-        if norm(name) == w || id.to_lowercase() == w {
-            return Some(id.clone());
-        }
-        if old.is_none() && OLD_NAMES.iter().any(|(i, n)| i == id && *n == w) {
-            old = Some(id.clone());
-        }
-    }
-    old
+    rows.into_iter().find(|(id, name)| norm(name) == w || id.to_lowercase() == w).map(|(id, _)| id.clone())
 }
 
 /// The command (and its target, 351) a line's words name: a command's name or id
 /// (`sell cloud compute`), for a parameterized command (Buy, Promote) one target's row by
 /// name or id (`buy ice`, `promote helium-3`, `promote_he3`) or the group's name then the
-/// target resource's (`promote he3`, `buy energy`); (393) for a pad command its name, an
-/// earlier name or its id, then a good or `all` (`load pads helium-3`, `load launch pads`).
+/// target resource's (`promote he3`, `buy energy`); (393) for a pad command its name
+/// or its id, then a good or `all` (`load pads helium-3`).
 /// `Err` for a group named with no target or a pad command with no such good;
 /// `Ok(None)` for a group and a target it doesn't take (`buy land` is a verb line; the
 /// parser's last word on it is [`group_error`]).
 fn command(words: &str) -> Result<Option<(String, Option<String>)>, String> {
     let c = content();
     let w = norm(words);
-    // An alias still reads (393: an earlier name, "load launch pads"; 431: a Fund command's
-    // singular, "fund humanist"), after every current name.
-    let named = lookup(c.commands.iter().map(|x| (&x.id, &x.name)), &w)
-        .or_else(|| lookup(c.commands.iter().flat_map(|x| x.aliases.iter().map(move |a| (&x.id, a))), &w));
-    if let Some(id) = named {
-        return Ok(Some(match crate::content::legacy_command(&id) {
+    if let Some(id) = lookup(c.commands.iter().map(|x| (&x.id, &x.name)), &w) {
+        return Ok(Some(match crate::content::line_form(&id) {
             Some((g, t)) => (g.to_string(), Some(t.to_string())),
             None => (id, None),
         }));
     }
     // 393: a pad command, its good after it (`load pads helium-3`; `all` or none: every
-    // pad); `launch` alone still reads as Launch Pads.
+    // pad); `launch` alone is short for Launch Pads.
     if w == "launch" {
         if let Some(x) = c.pad_command(true) {
             return Ok(Some((x.id.clone(), None)));
         }
     }
     for x in c.commands.iter().filter(|x| x.pads()) {
-        let names = std::iter::once(&x.name).chain(&x.aliases).map(|n| norm(n)).chain([x.id.to_lowercase()]);
-        for name in names {
+        for name in [norm(&x.name), x.id.to_lowercase()] {
             if let Some(rest) = w.strip_prefix(&format!("{name} ")) {
                 return good(rest).map(|g| Some((x.id.clone(), g)));
             }
@@ -476,8 +444,8 @@ fn lead_count<'a, 'b>(w: &'a [&'b str]) -> Option<(u32, &'a [&'b str])> {
     }
 }
 
-/// A trailing count on a command (the old form, no longer read): its
-/// command (and target) as text.
+/// A count typed after its command (`idle 3`), which goes first: the command (and target) as
+/// text, for the hint.
 fn trailing_count(w: &[&str]) -> Option<String> {
     let (last, rest) = w.split_last()?;
     let last = last.trim_start_matches('(').trim_end_matches(')');
@@ -504,11 +472,11 @@ fn tail_amount(words: &[&str]) -> (Vec<String>, Option<Amount>) {
     }
 }
 
-/// A program tab as written: `program b`, `tab b` or `b` (its letter, any
-/// case), or by 1-based number: `program 2`, `p2`, `2`; (442) `this`, the tab the line runs in.
+/// A program tab as written: `b` or `tab b` (its letter, any
+/// case), or by 1-based number: `2`, `p2`; (442) `this`, the tab the line runs in.
 fn tab_words(words: &[&str]) -> Result<(Tab, usize), String> {
     let (n, used) = match words {
-        ["program" | "tab", n, ..] => (*n, 2),
+        ["tab", n, ..] => (*n, 2),
         [n, ..] => (*n, 1),
         [] => return Err("which program? (program A, B, ...)".to_string()),
     };
@@ -707,15 +675,13 @@ fn words_of(s: &str) -> Vec<String> {
     t.split_whitespace().map(str::to_string).collect()
 }
 
-/// (359) A saved program's name as a line writes it: quoted (`"Program A, run 1"`, straight
-/// or curly quotes), or bare as before 359 (its words as they stand).
-fn unquote(name: &str) -> &str {
-    for (open, close) in [('"', '"'), ('\u{201c}', '\u{201d}')] {
-        if let Some(inner) = name.strip_prefix(open).and_then(|n| n.strip_suffix(close)) {
-            return inner.trim();
-        }
-    }
-    name
+/// (359) A saved program's or talent setup's name as a line writes it, in quotes (straight or
+/// curly: `"Program A, run 1"`); `None` for words not in quotes.
+fn unquote(name: &str) -> Option<&str> {
+    [('"', '"'), ('\u{201c}', '\u{201d}')]
+        .into_iter()
+        .find_map(|(open, close)| name.strip_prefix(open)?.strip_suffix(close))
+        .map(str::trim)
 }
 
 /// (410) Inline code's pieces: split at each `;` outside quotes (a quoted program name may
@@ -789,16 +755,6 @@ pub fn inline_text(entries: &[Entry]) -> String {
     entries.iter().map(entry_text).collect::<Vec<_>>().join("; ")
 }
 
-/// (461) A stored inline text naming a row by an old name ([`OLD_NAMES`]), written again with its
-/// name now; `None` for any other, and for one that doesn't read.
-pub(crate) fn renamed_inline(code: &str) -> Option<String> {
-    let w = norm(code);
-    if !OLD_NAMES.iter().any(|(_, n)| w.contains(n)) {
-        return None;
-    }
-    inline_lines(code).ok().map(|lines| inline_text(&lines))
-}
-
 /// (410) `load {<line>; <line>} into <tab>`, its lines read and written back as
 /// [`inline_text`]; `None` for a line of another form (no `{` after `load`).
 fn load_inline(line: &str) -> Result<Option<Op>, String> {
@@ -828,48 +784,41 @@ fn load_inline(line: &str) -> Result<Option<Op>, String> {
     Ok(Some(Op::Act { verb: Verb::LoadInline, target: Some(inline_text(&lines)), tab: Some(t), amount: None }))
 }
 
-/// `load <saved program> into program N`, the name taken exactly as written
-/// (a saved program's name is free text: any case, spacing, `#` or sign);
-/// `None` for a line of another form.
-fn load_program(line: &str) -> Result<Option<Op>, String> {
-    let body = line.trim();
-    let Some((first, rest)) = body.split_once(char::is_whitespace) else {
+/// `load "<saved program>" into <tab>` or (360) `load talents "<setup>"`, the name taken
+/// exactly as written (free text: any case, spacing, `#` or sign); `None` for a line of
+/// another form (`load pads`).
+fn load_named(line: &str) -> Result<Option<Op>, String> {
+    let Some((first, rest)) = line.trim().split_once(char::is_whitespace) else {
         return Ok(None);
     };
-    let rest = rest.trim_start();
-    // ASCII lowercase keeps byte offsets.
     if !first.eq_ignore_ascii_case("load") {
         return Ok(None);
     }
+    let rest = rest.trim_start();
+    // ASCII lowercase keeps byte offsets.
     let lower = rest.to_ascii_lowercase();
-    // `load talents "<setup>"` (360; `load cortex <setup>`, 293's form, still reads), the
-    // name as written: the word first, unless the line reads whole as `load <name> into
-    // <tab>` (a saved program named "talents ..." loads as before).
-    let word = ["talents", "cortex"]
-        .into_iter()
-        .find(|w| lower.strip_prefix(w).is_some_and(|a| a.is_empty() || a.starts_with(char::is_whitespace)));
-    let into = lower.rfind(" into ").map(|at| {
-        let tail = words_of(&rest[at + " into ".len()..]);
-        let tail: Vec<&str> = tail.iter().map(String::as_str).collect();
-        (at, tab_words(&tail).map(|(t, used)| (t, used == tail.len())))
-    });
-    if let Some(w) = word.filter(|_| !matches!(into, Some((_, Ok((_, true)))))) {
-        let name = unquote(rest[w.len()..].trim());
-        if name.is_empty() {
-            return Err("load talents \"<setup>\"".to_string());
-        }
-        return Ok(Some(Op::Act { verb: Verb::LoadTalents, target: Some(name.to_string()), tab: None, amount: None }));
+    if lower.strip_prefix("talents").is_some_and(|a| a.is_empty() || a.starts_with([' ', '\t', '"', '\u{201c}'])) {
+        return match unquote(rest["talents".len()..].trim()).filter(|n| !n.is_empty()) {
+            Some(name) => {
+                Ok(Some(Op::Act { verb: Verb::LoadTalents, target: Some(name.to_string()), tab: None, amount: None }))
+            }
+            None => Err("load talents \"<setup>\": the setup's name in quotes".to_string()),
+        };
     }
-    let Some((at, tab)) = into else {
+    let Some(at) = lower.rfind(" into ") else {
         return Ok(None);
     };
-    let name = unquote(rest[..at].trim());
-    let (t, whole) = tab?;
-    if !whole {
-        return Err("words after the program number".to_string());
-    }
+    let Some(name) = unquote(rest[..at].trim()) else {
+        return Err("load \"<program>\" into <tab letter | this>: the program's name in quotes".to_string());
+    };
     if name.is_empty() {
         return Err("load which saved program?".to_string());
+    }
+    let tail = words_of(&rest[at + " into ".len()..]);
+    let tail: Vec<&str> = tail.iter().map(String::as_str).collect();
+    let (t, used) = tab_words(&tail)?;
+    if used != tail.len() {
+        return Err("words after the program tab".to_string());
     }
     Ok(Some(Op::Act { verb: Verb::LoadProgram, target: Some(name.to_string()), tab: Some(t), amount: None }))
 }
@@ -1179,7 +1128,7 @@ fn set_line(line: &str) -> Result<Option<(Op, Option<String>)>, String> {
 
 /// One line with no variables marked: the instruction it reads as.
 fn parse_plain(line: &str) -> Result<Op, String> {
-    if let Some(op) = load_program(line)? {
+    if let Some(op) = load_named(line)? {
         return Ok(op);
     }
     let owned = words_of(line);
@@ -1311,10 +1260,6 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             };
             act(Verb::SetPads, Some(good(&g)?.ok_or("set pads names one good")?), None, Some(Amount::N(n)))
         }
-        // 293: `run` replaced them.
-        [v @ ("pause" | "resume"), ..] => {
-            return Err(format!("{v} is gone: run <building> <N | all> sets how many run"));
-        }
         ["run", rest @ ..] => {
             let (b, a) = tail_amount(rest);
             if a.is_none() {
@@ -1367,16 +1312,14 @@ fn parse_plain(line: &str) -> Result<Op, String> {
         }
         ["research", rest @ ..] => {
             let name = rest.join(" ");
-            let item = lookup(content().research.iter().map(|x| (&x.id, &x.name)), &name)
-                .or_else(|| crate::modules::research::replaced_unlock(&name).map(str::to_string));
-            act(Verb::Research, Some(item.ok_or_else(|| format!("no research {:?}", rest.join(" ")))?), None, None)
+            let item = lookup(content().research.iter().map(|x| (&x.id, &x.name)), &name);
+            act(Verb::Research, Some(item.ok_or_else(|| format!("no research {name:?}"))?), None, None)
         }
         ["load", ..] => {
             return Err("load \"<program>\" into <tab letter | this> (or load pads, load talents)".to_string())
         }
         ["launch", ..] => return Err("launch pads [good]".to_string()),
-        // 393: `assign spare processors`, the list's label before it, reads too.
-        ["assign", "processors", rest @ ..] | ["assign", "spare", "processors", rest @ ..] => {
+        ["assign", "processors", rest @ ..] => {
             let (t, used) = tab_words(rest)?;
             let (left, a) = tail_amount(&rest[used..]);
             if !left.is_empty() || a.is_none() {
@@ -1385,9 +1328,8 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             act(Verb::AssignProcessors, None, Some(t), a)
         }
         ["retire"] => act(Verb::Retire, None, None, None),
-        // 359: `set speed 10x` (or `10`), `set speed pause`; 393: `set game speed`, its
-        // form before, still reads.
-        ["set", "speed", rest @ ..] | ["set", "game", "speed", rest @ ..] => {
+        // 359: `set speed 10x` (or `10`), `set speed pause`.
+        ["set", "speed", rest @ ..] => {
             let n = match rest {
                 ["pause"] => 0,
                 [n, "x"] => count(n)?,
@@ -1401,16 +1343,15 @@ fn parse_plain(line: &str) -> Result<Op, String> {
             return Err("an ideology is funded up to a rank: fund <ideology> up to rank K".to_string());
         }
         ["fund", rest @ ..] => {
-            // 405: `max` the most a day; `all`, its word before, reads as it.
+            // 405: `max` the most a day.
             let (p, a) = match rest.split_last() {
                 Some((&"max", head)) => (head.iter().map(|s| s.to_string()).collect(), Some(Amount::All)),
                 _ => tail_amount(rest),
             };
-            let name = p.join(" ");
-            let p = lookup(content().projects.iter().map(|x| (&x.id, &x.name)), &name);
-            if let Some(id) = p.is_none().then(|| crate::modules::research::replaced_unlock(&name)).flatten() {
-                return Ok(act(Verb::Research, Some(id.to_string()), None, None));
+            if a == Some(Amount::All) && rest.last() == Some(&"all") {
+                return Err("fund <project> [N | max]".to_string());
             }
+            let p = lookup(content().projects.iter().map(|x| (&x.id, &x.name)), &p.join(" "));
             act(Verb::Fund, Some(p.ok_or_else(|| format!("no project {:?}", rest.join(" ")))?), None, a)
         }
         [first, ..] => return Err(group_error(&w).unwrap_or_else(|| format!("no command or verb {first:?}"))),

@@ -30,8 +30,8 @@ export interface Save {
   speed: Speed;
   /** A run summary still open (Continue starts the new run at Settings' Speed after retirement, 435). */
   summary?: LastRun | null;
-  /** A fall left open (216): its battle, story or timeline summary. Only its phase since
-   * 345 (the summary is the engine's `saga.last_end`, read again on load). */
+  /** A fall left open (216): its battle, story or timeline summary. Only its phase (345: the
+   * summary is the engine's `saga.last_end`, read again on load). */
   fall?: Pick<import('./store').Fall, 'phase'> | null;
   /** An arrival wave's replay left open (232), dropped on load if the engine no longer holds
    * its fight. */
@@ -327,7 +327,7 @@ export async function writeLoadedSave(save: Save, retry: () => boolean, mine: ()
     try {
       packed = await paged.persist(save.actions);
     } catch (e) {
-      // The store refused: inline, as before 398 (it may still fit).
+      // The store refused: inline (it may still fit).
       console.warn('actions not stored', e);
     }
   }

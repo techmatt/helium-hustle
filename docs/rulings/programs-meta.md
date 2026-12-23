@@ -6,7 +6,7 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
 
 - **Metaprogramming lines (Matt, Dec 14; 359).** Locked until the Metaprogramming research since
   452 ([programs.md](programs.md), *Three researches*). `load "<program>" into <tab>` (360: the
-  word "program" dropped, the old form still reads), **`load talents "<setup>"`** (360: as the
+  word "program" dropped), **`load talents "<setup>"`** (360: as the
   Cortex's Load button; refused before the Cortex opens or with no such setup; sim players
   that set talents may use it, their play otherwise unchanged), **`assign processors <tab> N`**
   (360, parked P1: up to N using spare processors, never taking from other programs; was
@@ -16,7 +16,7 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   breakpoint (the game pauses on the line's day, the player resumes by hand, the program
   going on from its next step; amendment #13469). The story's drops to 1x (355) still win;
   the line speeds up again when it next runs. Sim players ignore it (no play effect). Program
-  names are **quoted** in text (a name with a comma reads); the old unquoted form still reads.
+  names are **quoted** in text (a name with a comma reads).
 - **Processors at a run's start (Matt, Dec 21; 436).** "At the start of every new run, one
   processor is on Program A and the rest are free." Every new run: after a retirement (by
   hand, forced or by a program's `retire`), a fall, a won timeline, and Act 2's first run. A

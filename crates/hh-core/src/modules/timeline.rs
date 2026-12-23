@@ -407,7 +407,7 @@ fn end_timeline(r: &Rules, g: &mut GameState, outcome: &str) {
         atlas: Default::default(),
         ideology: Default::default(),
         gap_days: 0,
-        flag_research: Default::default(),
+        flag_research: (),
         cortex: Default::default(),
         act1: Default::default(),
         cortex_plan: None,

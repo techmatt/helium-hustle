@@ -9,7 +9,7 @@
 # D gets no processor here: the economy gives it each Data Center past the first.
 @cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, logic-rational, serenity-humanist, rhetoric-income, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-science
 @include opening
-load ship into 3
-load politics into 4
+load "ship" into 3
+load "politics" into 4
 focus industry
-load economy into 1
+load "economy" into 1

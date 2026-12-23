@@ -69,9 +69,8 @@ pub fn active_quest(g: &GameState) -> Option<&'static Event> {
         .find(|e| !g.career.completed_quests.contains(&e.id) && triggered(g, e))
 }
 
-/// A chain quest added before one already completed (P2 of 288: Smelting before First
-/// Shipment) counts as completed: a save or scenario past it never goes back for it.
-/// Called on load and at a scenario's start.
+/// Every chain quest before the last one a scenario starts with completed counts as completed.
+/// Called at a scenario's start.
 pub fn fill_chain(g: &mut GameState) {
     let chain: Vec<&'static Event> = content().events.iter().filter(|e| e.is_chain()).collect();
     if let Some(last) = chain.iter().rposition(|e| g.career.completed_quests.contains(&e.id)) {

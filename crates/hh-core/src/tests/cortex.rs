@@ -440,8 +440,7 @@ fn the_unlock_gives_a_point_and_points_come_slowly() {
 }
 
 /// 290: a setup keeps the order its talents were taken in; a removal drops its entry and a
-/// switch of a split's part changes its entry in place. One saved before 290 (no order) gets
-/// one from the tree, core outward.
+/// switch of a split's part changes its entry in place.
 #[test]
 fn a_setup_keeps_its_order() {
     let r = rules();
@@ -457,11 +456,6 @@ fn a_setup_keeps_its_order() {
     assert_eq!(cortex::target(&g).order[3], "logic-introspect#0");
     r.apply(&mut g, &Action::CortexRemove { node: "logic-research".into() }).unwrap();
     assert_eq!(cortex::target(&g).order, ["logic-root", "logic-rational", "logic-introspect#0"]);
-    let old = CortexSetup {
-        ranks: [("logic-rational".to_string(), 1), ("logic-root".to_string(), 1)].into(),
-        ..Default::default()
-    };
-    assert_eq!(cortex::order_of(&old), ["logic-root", "logic-rational"], "from the tree, core outward");
 }
 
 /// Matt (Dec 7; 290): a loaded loadout bigger than the points held takes what it can in its
@@ -883,16 +877,15 @@ fn removing_from_a_plan_renumbers_it() {
     assert_eq!(y.order, ["logistics-steady", "logistics-gather"], "gather opens from steady now");
 }
 
-/// Load in planner mode reads a saved setup as a plan (one saved without an order in tree
-/// order, what this tree can't take left out); a save's plan must be such a tree.
+/// Load in planner mode reads a saved setup as a plan (what this tree can't take left out); a save's plan must be such a tree.
 #[test]
 fn a_saved_setup_loads_into_a_plan_and_only_a_legal_plan_saves() {
     let r = rules();
     let mut g = open(&r);
+    let odd = ["logic-root", "logic-rational", "no-such-node", "logic-x"];
     let old = CortexSetup {
-        ranks: [("logic-rational", 1), ("logic-root", 1), ("no-such-node", 1), ("logic-x", 1)]
-            .map(|(k, v)| (k.to_string(), v))
-            .into(),
+        ranks: odd.map(|k| (k.to_string(), 1)).into(),
+        order: odd.map(String::from).to_vec(),
         ..Default::default()
     };
     let p = plan_step(&CortexSetup::default(), cortex::PlanEdit::Load { setup: old.clone() }).unwrap();

@@ -14,8 +14,8 @@
 # Attention, Retire: the sixth point) and its Knowledge Exchange, then income.
 @cortex logic-root, serenity-cap, logistics-head, serenity-calm#0, serenity-attention, serenity-retire, serenity-exchange, logistics-steady, rhetoric-income, serenity-dream, serenity-sleep#0, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, logic-research, logic-rational, logic-science
 @include opening
-load ship into 3
-load calm into 4
+load "ship" into 3
+load "calm" into 4
 # The funnel setting outlasts a run: start each at 0, so its science buys research first.
 send science 0
-load economy into 1
+load "economy" into 1

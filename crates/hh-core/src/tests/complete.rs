@@ -1,9 +1,8 @@
-//! (461) The Text mode's gray completion (`program_text::complete`) and the names a program
-//! may still hold from before 461.
+//! (461) The Text mode's gray completion (`program_text::complete`).
 
 use super::{f, logic_open, rules};
-use crate::program_text::{complete, instructions, parse, parse_op, to_text};
-use crate::state::{Entry, GameState, Op, Verb};
+use crate::program_text::{complete, instructions};
+use crate::state::{Entry, GameState};
 use crate::{Action, Rules};
 
 /// Line `line` of `text` once Tab takes its completion; `None` with none showing.
@@ -214,44 +213,4 @@ fn a_thing_bought_or_done_this_run_is_still_offered() {
     r.advance(&mut g, 1);
     assert_eq!(tab_at(&r, &g, "research basic", 0).as_deref(), Some("research basic blueprints"));
     assert_eq!(tab_at(&r, &g, "build exc", 0).as_deref(), Some("build excavator"));
-}
-
-#[test]
-fn a_program_with_an_old_name_reads_and_writes_the_new_one() {
-    for (old, new) in [
-        ("build regolith excavator up to 2", "build excavator up to 2"),
-        ("if Regolith Excavator owned > 1", "if excavator owned > 1"),
-        ("research abstract theorems: class d", "research class d theorems"),
-        ("research Abstract Theorems: Class C", "research class c theorems"),
-        ("research abstract theorems: class b", "research class b theorems"),
-        ("research abstract theorems: class a", "research class a theorems"),
-        ("research abstract theorems: class s", "research class s theorems"),
-        ("fund lunar laser uplink 5", "fund laser uplink 5"),
-        ("fund lunar land grant max", "fund mining charter max"),
-        ("fund lunar power exchange max", "fund power export treaty max"),
-        ("fund the fusion accord max", "fund fusion accord max"),
-        ("build superconductive data center", "build cryo data center"),
-        ("pick superconductive data center", "pick cryo data center"),
-        ("load {build regolith excavator; idle} into B", "load {build excavator; idle} into B"),
-    ] {
-        let op = parse_op(old).unwrap_or_else(|e| panic!("{old}: {e}"));
-        assert_eq!(to_text(&[Entry::new(op.clone())]).trim_end(), new);
-        assert_eq!(parse_op(new).unwrap(), op, "{new}");
-    }
-    // Inline lines are saved as their text: a saved one loads with the name now.
-    let saved = serde_json::json!(
-        {"op": "act", "verb": "load_inline", "target": "build regolith excavator; load \"Regolith Excavator\" into A", "tab": 1}
-    );
-    let Op::Act { verb: Verb::LoadInline, target, .. } = serde_json::from_value::<Entry>(saved).unwrap().op else {
-        panic!("an inline load")
-    };
-    assert_eq!(
-        target.as_deref(),
-        Some("build excavator; load \"Regolith Excavator\" into A"),
-        "a saved program keeps its name"
-    );
-    // No line is red for it.
-    let r = rules();
-    let p = parse(&r, &rich(&r), "build regolith excavator\nfund the fusion accord max");
-    assert!(p.lines.iter().all(|l| l.status != "red"), "{:?}", p.lines);
 }

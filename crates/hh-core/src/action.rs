@@ -27,7 +27,6 @@ pub enum Action {
     /// Replace a program's lines; its pointer restarts at the top.
     SetProgram {
         program: u32,
-        #[serde(deserialize_with = "crate::state::settled")]
         entries: Vec<Entry>,
     },
     /// Edit a program's lines, its pointer kept on its instruction
@@ -35,7 +34,6 @@ pub enum Action {
     /// came from, null for a new line.
     EditProgram {
         program: u32,
-        #[serde(deserialize_with = "crate::state::settled")]
         entries: Vec<Entry>,
         from: Vec<Option<u32>>,
     },

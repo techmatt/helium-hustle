@@ -30,7 +30,7 @@ pub struct Token {
 }
 
 /// The verbs a line can start with, beside the commands' names (`program_text::parse_plain`).
-const VERBS: [&str; 22] = [
+const VERBS: [&str; 19] = [
     "build",
     "buy land",
     "launch",
@@ -44,12 +44,9 @@ const VERBS: [&str; 22] = [
     "research",
     "load",
     "load talents",
-    "load cortex",
     "assign processors",
-    "assign spare processors",
     "retire",
     "set speed",
-    "set game speed",
     "fund",
     // 393: the list's one entry for the Overclock commands, `overclock <mining | factories>`.
     "overclock",
@@ -82,8 +79,6 @@ fn vocab() -> Vocab {
     for x in &c.commands {
         verbs.push(norm(&x.name));
         verbs.push(norm(&x.id));
-        // 393: an earlier name still reads ("load launch pads"), so it colors.
-        verbs.extend(x.aliases.iter().map(|a| norm(a)));
     }
     for g in &c.command_groups {
         verbs.push(norm(&g.name));
@@ -250,7 +245,7 @@ fn names_this_tab(ws: &[Word], i: usize) -> bool {
     if i == 0 || low(i) != Some(crate::state::THIS_TAB) {
         return false;
     }
-    let before = if i > 1 && matches!(low(i - 1), Some("program" | "tab")) { i - 2 } else { i - 1 };
+    let before = if i > 1 && matches!(low(i - 1), Some("tab")) { i - 2 } else { i - 1 };
     match (low(0), low(before)) {
         (Some("load"), Some("into")) => i + 1 == ws.len(),
         (Some("assign"), Some("processors")) => true,
@@ -380,7 +375,7 @@ fn inline_tokens(v: &Vocab, line: &str) -> Option<Vec<Token>> {
     piece(start, close, &mut out);
     let tail = lex(line.get(close + 1..).unwrap_or(""));
     if let [into, .., this] = tail.as_slice() {
-        let word = tail.len() == 2 || (tail.len() == 3 && matches!(tail[1].low.as_str(), "program" | "tab"));
+        let word = tail.len() == 2 || (tail.len() == 3 && tail[1].low == "tab");
         // The list's shape too: its `<tab | this>` slot.
         if into.low == "into" && word && (this.low == crate::state::THIS_TAB || this.lex == Lex::Slot) {
             let shift = at(close + 1);

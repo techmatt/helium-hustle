@@ -38,8 +38,7 @@ Part of Matt's standing rulings ([index](../rulings.md): what **locked** and **d
   the pointer reaches it, like `if`, and going round to the body's first line is free; an
   empty body waits (true: the pointer stays on the `while`, a day each); no `else` after a
   `while`; the light keeps judging runs by its color, with a ↻ and `looping: while <cond>
-  (line N)` in its hover on any day a body went round or waited; lines store `"depth": N` (a saved
-  `"indented": true` reads as depth 1). A program's pointer moves one line a day however
+  (line N)` in its hover on any day a body went round or waited; lines store `"depth": N`. A program's pointer moves one line a day however
   many processors run it (430), so a `while` reads the same on one processor or several.
 - **`until done:` (Matt, Dec 15; 374).** A block that runs its lines in passes and ends
   after a pass in which every line is done: `up to N` once N are owned; a line with no target

@@ -483,20 +483,20 @@ fn an_act_line_is_flat_json() {
     assert_eq!(back, act(Verb::AssignProcessors, None, Some(1), Some(Amount::All)));
 }
 
-/// 359: `set speed <speed | pause>` (393: `set game speed` before) runs as a step and is the day's ask
+/// 359: `set speed <speed | pause>` runs as a step and is the day's ask
 /// (`speed_asked`); 50x and 200x wait for Accelerated Scheduling (locked, skipped free).
 #[test]
 fn set_game_speed_is_the_days_ask_and_only_speeds_the_player_has() {
     use crate::program_text::{op_text, parse_op};
     let r = rules();
     let mut g = game(&r);
-    for (line, want) in [("set speed 10x", 10), ("Set Game Speed 3", 3), ("set speed pause", 0)] {
+    for (line, want) in [("set speed 10x", 10), ("Set Speed 3", 3), ("set speed pause", 0)] {
         let op = parse_op(line).unwrap();
         assert_eq!(parse_op(&op_text(&op)), Ok(op.clone()), "{line} round trip");
         assert_eq!(run_one(&r, &mut g, Entry::new(op)), O::Ran, "{line}");
         assert_eq!(programs::speed_asked(&g), Some(want), "{line}");
     }
-    assert_eq!(op_text(&parse_op("set game speed 10").unwrap()), "set speed 10x");
+    assert_eq!(op_text(&parse_op("set speed 10").unwrap()), "set speed 10x");
     // No speed line today: no ask.
     put(&r, &mut g, vec![Entry::command("idle", 1)]).unwrap();
     r.advance(&mut g, 1);
@@ -516,8 +516,7 @@ fn set_game_speed_is_the_days_ask_and_only_speeds_the_player_has() {
     assert_eq!(programs::speed_asked(&g), Some(50));
 }
 
-/// 359: a saved program's name is quoted in a line (`load "Program A, run 1" into program
-/// C`); the old unquoted form still reads.
+/// 359: a saved program's name is quoted in a line (`load "Program A, run 1" into C`).
 #[test]
 fn a_quoted_load_line_loads_a_saved_program_named_with_a_comma() {
     use crate::program_text::{op_text, parse_op};
@@ -526,11 +525,10 @@ fn a_quoted_load_line_loads_a_saved_program_named_with_a_comma() {
     put(&r, &mut g, vec![Entry::command("idle", 2)]).unwrap();
     let name = "Program A, run 1";
     r.apply(&mut g, &Action::SaveLoadout { program: 0, slot: None, name: name.into() }).unwrap();
-    let op = parse_op("load \"Program A, run 1\" into program C").unwrap();
+    let op = parse_op("load \"Program A, run 1\" into tab c").unwrap();
     assert_eq!(Entry::new(op.clone()), act(Verb::LoadProgram, Some(name), Some(2), None));
     assert_eq!(op_text(&op), "load \"Program A, run 1\" into C", "360: the tab by its letter");
     assert_eq!(parse_op("load \"Program A, run 1\" into C"), Ok(op.clone()));
-    assert_eq!(parse_op("load Program A, run 1 into program C"), Ok(op.clone()), "unquoted, as before");
     assert_eq!(run_one(&r, &mut g, Entry::new(op)), O::Ran);
     assert_eq!(g.run.programs[2].entries, vec![Entry::command("idle", 2)]);
 }
@@ -581,8 +579,8 @@ fn an_empty_library_offers_its_placeholder_and_a_line_on_it_is_done() {
 }
 
 /// 393: a pad line is its command's line, one form: `2x load pads` repeats; with nothing to
-/// load it is done, the step only; a good after it works on that good's pads alone. The
-/// forms before it read as it, typed or saved. The plain line is open before program logic
+/// load it is done, the step only; a good after it works on that good's pads alone.
+/// The plain line is open before program logic
 /// (it is a command), a line naming a good only with it.
 #[test]
 fn pad_lines_are_one_form_and_repeat() {
@@ -596,12 +594,10 @@ fn pad_lines_are_one_form_and_repeat() {
     set(&mut g, "titanium", "0");
     let line = |command: &str, good, count| Op::command(command, good, count);
     let two = line("load_pads", None, 2);
-    for text in ["2x load pads", "2x load pads all", "2 x Load Launch Pads", "2x load_pads"] {
+    for text in ["2x load pads", "2x load pads all", "2 x Load Pads", "2x load_pads"] {
         assert_eq!(parse_op(text), Ok(two.clone()), "{text}");
     }
     assert_eq!(op_text(&two), "2x load pads");
-    assert_eq!(parse_op("load launch pads"), Ok(line("load_pads", None, 1)));
-    assert_eq!(parse_op("launch full pads"), Ok(line("launch_pads", None, 1)));
     assert_eq!(parse_op("3x launch pads titanium"), Ok(line("launch_pads", Some("titanium"), 3)));
     assert_eq!(op_text(&line("launch_pads", Some("he3"), 1)), "launch pads helium-3");
     assert!(parse_op("load pads castle").unwrap_err().contains("no good"), "an unknown good says so");
@@ -609,11 +605,6 @@ fn pad_lines_are_one_form_and_repeat() {
     // A count from a variable, as any command's.
     let p = parse(&r, &g, "BATCH = 2\n\nBATCH x load pads helium-3");
     assert_eq!(p.entries[0].var.as_deref(), Some("BATCH"), "{:?}", p.lines);
-    // A line saved as the verb (before 393) reads as the command's line.
-    let old: Entry = serde_json::from_str(r#"{"op": "act", "verb": "load_pads", "target": "he3"}"#).unwrap();
-    assert_eq!(old.op, line("load_pads", Some("he3"), 1));
-    let old: Entry = serde_json::from_str(r#"{"op": "act", "verb": "launch_pads"}"#).unwrap();
-    assert_eq!(old.op, line("launch_pads", None, 1));
     // Nothing to load: done, and the day is the day without the line.
     let mut bare = g.clone();
     put(&r, &mut bare, vec![]).unwrap();

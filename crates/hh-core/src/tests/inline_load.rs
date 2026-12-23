@@ -38,7 +38,7 @@ fn an_inline_load_reads_and_writes_back_as_written() {
     assert_eq!(op_text(&op), line);
     assert_eq!(inline_lines(CODE).unwrap(), two_lines());
     // Spacing, case, a trailing `;` and a repeat count: written back in the one form.
-    let op = parse_op("Load {  2x Introspect ;fund nationalists; } into program b").unwrap();
+    let op = parse_op("Load {  2x Introspect ;fund nationalists; } into tab b").unwrap();
     assert_eq!(op_text(&op), "load {2x introspect; fund nationalists} into B");
     // A quoted program name may hold a `;`.
     let op = parse_op("load {load \"a; b\" into C} into B").unwrap();

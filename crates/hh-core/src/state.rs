@@ -105,8 +105,7 @@ impl Holding {
 #[serde(deny_unknown_fields)]
 pub struct Pad {
     /// The good it carries; `None` is No cargo (a new pad's choice until
-    /// the player picks one): Load skips it. A save from before No cargo
-    /// holds a bare good, read as `Some`.
+    /// the player picks one): Load skips it.
     pub good: Option<String>,
     pub paused: bool,
     pub cargo: Fx,
@@ -143,7 +142,6 @@ pub struct Market {
     pub revenue: Fx,
     /// (310) This day's demand with no speculators: no take, Promote unweakened and within
     /// its lift alone. A read (what speculators cost a launch), never a rule's input.
-    #[serde(default)]
     pub clean: Fx,
 }
 
@@ -191,14 +189,11 @@ pub struct RunStats {
     pub trade_credits: Fx,
     /// (310) Credits speculators took from this run's launches: each launch's pay at its
     /// good's demand with no speculators (`Market::clean`) less what it paid. A read only.
-    #[serde(default)]
     pub speculator_take: Fx,
     /// (310) Promote commands run this run (a read: what Promote cost).
-    #[serde(default)]
     pub promotes: u32,
     /// (310) Credits each command made this run, by command id: their sum fades every
     /// command's credits (`programs::interpreter::sales_factor`).
-    #[serde(default)]
     pub command_credits: BTreeMap<String, Fx>,
     /// The most cargo one launch carried this run, by good.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -450,11 +445,6 @@ pub struct Run {
     pub activity: Vec<Activity>,
     /// A program's `retire` ran today: the run retires at the day's end.
     pub retire_asked: bool,
-    /// The key of the run's last purchase day, which the removed Days since a purchase
-    /// reading read (431): read from an older save so it still loads, dropped on load
-    /// (`GameState::from_json`), never set or written.
-    #[serde(default, skip_serializing)]
-    pub last_purchase: Option<u64>,
     /// The run's day of the player's last order (any action but a cheat; the
     /// `quiet_days` condition, draft). Absent until the first.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -503,7 +493,6 @@ pub struct Lifetime {
     pub buildings_built: u32,
     pub research_completed: u32,
     /// Launch pay (`RunStats::trade_credits`) over every finished run.
-    #[serde(default)]
     pub trade_credits: Fx,
 }
 
@@ -532,6 +521,10 @@ pub struct LogEntry {
 pub struct Adversary {
     pub attention: Fx,
     pub count: u32,
+}
+
+fn dropped<'de, D: serde::Deserializer<'de>>(d: D) -> Result<(), D::Error> {
+    serde::de::IgnoredAny::deserialize(d).map(|_| ())
 }
 
 /// Everything that persists across retirements.
@@ -573,8 +566,7 @@ pub struct Career {
     pub projects: ProjectBook,
     /// `forever`-scoped projects': kept through every timeline end.
     pub forever_projects: ProjectBook,
-    /// Achievement entries earned (282's grid; ids no longer in the content, from an older
-    /// save, count for nothing).
+    /// Achievement entries earned (282's grid; an id not in the content counts for nothing).
     pub achievements: BTreeSet<String>,
     /// Research flagged to complete on its own once science permits (282: the grid's
     /// auto-research reward). Absent while empty.
@@ -609,11 +601,9 @@ pub struct Career {
     pub ideology: BTreeMap<String, Fx>,
     /// Days spent in retirement gaps over the career (unseen in Act 1).
     pub gap_days: u64,
-    /// The state knows career-flag research (Programming): true in every new
-    /// state, absent (read false) in a save from before it, which loading
-    /// brings up to date (`research::grant_past_flags`).
-    #[serde(default = "FlagResearch::before")]
-    pub flag_research: FlagResearch,
+    /// (464) A key saves held up to rules revision 182, so those still load: read and dropped.
+    #[serde(default, skip_serializing, deserialize_with = "dropped")]
+    pub(crate) flag_research: (),
     /// The Cortex's active setup (cortex.md): the talents working now. Kept across
     /// retirements, wiped by a fall. Absent while empty.
     #[serde(default, skip_serializing_if = "is_default")]
@@ -768,8 +758,7 @@ pub struct CortexSetup {
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     pub theorems: BTreeSet<String>,
     /// The order the talents were taken (290): one entry per rank (`node`, a split's
-    /// `node#part`) and per Grand Theorem (its id). A setup saved before 290 has none and
-    /// gets one from the tree (`cortex::order_of`).
+    /// `node#part`) and per Grand Theorem (its id).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub order: Vec<String>,
 }
@@ -785,24 +774,6 @@ impl CortexSetup {
     /// The ranks taken in `node` (0 when none).
     pub fn rank(&self, node: &str) -> u32 {
         self.ranks.get(node).copied().unwrap_or(0)
-    }
-}
-
-/// Whether a state was made with career-flag research in the game: `Default`
-/// (a new state) is true; a save without the field reads false.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(transparent)]
-pub struct FlagResearch(pub bool);
-
-impl Default for FlagResearch {
-    fn default() -> FlagResearch {
-        FlagResearch(true)
-    }
-}
-
-impl FlagResearch {
-    fn before() -> FlagResearch {
-        FlagResearch(false)
     }
 }
 
@@ -849,65 +820,13 @@ pub struct LastRun {
     pub ideology_ranks: BTreeMap<String, i64>,
 }
 
-/// Ids renamed since saves were made, old to new: a save holding an old one
-/// (a resource key, a completed quest) loads under the new. "Earth science"
-/// became Earth Tech (Matt, Nov 30); its quest's rename went with the quest
-/// (216 removed it).
-const RENAMED_IDS: &[(&str, &str)] = &[("earth_science", "earth_tech_points"), ("bootstrap_tech", "theorize_insight")];
-
-/// Renames every object key and string value equal to an old id in `RENAMED_IDS`.
-fn rename_ids(v: &mut serde_json::Value) {
-    let new = |s: &str| RENAMED_IDS.iter().find(|(old, _)| *old == s).map(|(_, new)| new.to_string());
-    match v {
-        serde_json::Value::String(s) => {
-            if let Some(n) = new(s) {
-                *s = n;
-            }
-        }
-        serde_json::Value::Array(a) => a.iter_mut().for_each(rename_ids),
-        serde_json::Value::Object(o) => {
-            let entries = std::mem::take(o);
-            for (k, mut x) in entries {
-                rename_ids(&mut x);
-                o.insert(new(&k).unwrap_or(k), x);
-            }
-        }
-        _ => {}
-    }
-}
-
 impl GameState {
     pub fn to_json(&self) -> String {
         serde_json::to_string(self).expect("state serializes")
     }
 
     pub fn from_json(json: &str) -> Result<GameState, String> {
-        let bad = |e: serde_json::Error| format!("bad state JSON: {e}");
-        // 293: the Meta panel's reset plan is gone, and (453) the run's count of Insight paid to
-        // ATLAS; a save holding either drops it.
-        let dropped = json.contains("\"reset_plan\"") || json.contains("\"atlas_paid\"");
-        let mut g: GameState = if dropped || RENAMED_IDS.iter().any(|(old, _)| json.contains(old)) {
-            let mut v: serde_json::Value = serde_json::from_str(json).map_err(bad)?;
-            rename_ids(&mut v);
-            if let Some(saga) = v.get_mut("saga").and_then(|s| s.as_object_mut()) {
-                saga.remove("reset_plan");
-            }
-            // The last run's own copy of the counts too (458).
-            for at in ["/run/stats", "/career/last_run/stats"] {
-                if let Some(stats) = v.pointer_mut(at).and_then(|s| s.as_object_mut()) {
-                    stats.remove("atlas_paid");
-                }
-            }
-            serde_json::from_value(v).map_err(bad)?
-        } else {
-            serde_json::from_str(json).map_err(bad)?
-        };
-        crate::modules::research::grant_past_flags(&mut g);
-        crate::modules::research::grant_past_projects(&mut g);
-        crate::modules::events::fill_chain(&mut g);
-        // 431: an older save's last purchase day has no reader.
-        g.run.last_purchase = None;
-        Ok(g)
+        serde_json::from_str(json).map_err(|e| format!("bad state JSON: {e}"))
     }
 
     /// FNV-1a of the JSON form less the config, as 16 hex digits: equal

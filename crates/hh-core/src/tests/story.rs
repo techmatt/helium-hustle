@@ -512,8 +512,8 @@ fn playtest_batch_1_reads_as_ruled() {
     r.advance(&mut g, 1);
     assert!(g.career.flags.contains("research_lab"));
     assert!(r.view(&g).side_quests.is_empty(), "no Full Cluster in Act 1");
-    // A retirement inside Act 1 (none since 288; a save from before may hold one, and keeps
-    // what it opened): run 2 opens the four. The bare retirement runs no event check, so
+    // A retirement inside Act 1 (288: no longer played, called directly) keeps what it
+    // opened: run 2 opens the four. The bare retirement runs no event check, so
     // `first_retirement` opens the Archive and the Grant at the first tick.
     crate::modules::career::retire(&r, &mut g, false);
     assert_eq!(g.career.run_number, 2);

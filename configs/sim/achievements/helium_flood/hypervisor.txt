@@ -6,6 +6,6 @@
 # earner (B), the flood tab (C) and the economy (A). As shipped but for C's program.
 @cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, rhetoric-income, vigilance-titanium, vigilance-concern, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
 @include opening
-load flood into 3
+load "flood" into 3
 focus industry
-load economy into 1
+load "economy" into 1

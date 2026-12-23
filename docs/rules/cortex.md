@@ -104,8 +104,7 @@ build with the draft in it. The view marks each node and Theorem the draft chang
 (`draft`), and its one-day peek for rates counts nothing of the draft.
 
 **Order.** A setup keeps the order its talents were taken in (`CortexSetup.order`, entries
-`node`, `node#k` for a split's part, or a Theorem id, one per rank); a setup without one reads
-in tree order, core outward, then the Theorems (`cortex::order_of`). Removing a rank drops its
+`node`, `node#k` for a split's part, or a Theorem id, one per rank). Removing a rank drops its
 last entry; a split's switch changes its entry in place.
 
 **Talents library** (360). Saved setups have their own library (`Career.talents`, kept

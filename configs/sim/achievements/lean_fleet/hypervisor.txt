@@ -23,10 +23,10 @@ SPACE_RUN = 6
 
 @cortex logic-root, serenity-cap, vigilance-nationalist, logistics-head, logistics-steady, rhetoric-income, vigilance-titanium, vigilance-concern, vigilance-intel, vigilance-exchange, vigilance-x, logistics-gather, logistics-power#0, rhetoric-prices, rhetoric-cloud, rhetoric-fund, rhetoric-ranks#1, logic-research, logic-rational, logic-science, serenity-humanist
 @include opening
-load ship into 3
+load "ship" into 3
 if timeline >= SPACE_TIMELINE and run number >= SPACE_RUN
   focus space
 else
   focus industry
 send science 0
-load economy into 1
+load "economy" into 1

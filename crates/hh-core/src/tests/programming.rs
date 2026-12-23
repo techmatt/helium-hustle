@@ -71,24 +71,14 @@ fn programming_survives_a_timeline_end() {
     assert!(!research_shown(&r, &g, FLAG));
 }
 
+/// (464) A save up to rules revision 182 holds a key no longer in the state: it loads the same.
 #[test]
-fn a_state_from_before_programming_gets_it_on_load_when_past_a_voice() {
+fn a_save_with_the_flag_research_key_loads() {
     let r = rules();
-    // A save from before the field: past Friends in High Places' start gets the flag, a new career doesn't.
-    let strip = |g: &GameState| {
-        let mut v: serde_json::Value = serde_json::from_str(&g.to_json()).unwrap();
-        v["career"].as_object_mut().unwrap().remove("flag_research").expect("serialized");
-        v.to_string()
-    };
-    let old = past_a_voice(&r);
-    let loaded = GameState::from_json(&strip(&old)).unwrap();
-    assert!(career::flag_set(&loaded, FLAG), "a career past Friends in High Places' start gets Programming");
-    let fresh = GameState::from_json(&strip(&r.new_game(7))).unwrap();
-    assert!(!career::flag_set(&fresh, FLAG));
-    // A current state round-trips as it is: past Friends in High Places' start, not bought, stays not bought.
-    let now = GameState::from_json(&old.to_json()).unwrap();
-    assert!(!career::flag_set(&now, FLAG), "loading never buys it for a current state");
-    assert_eq!(now, old);
+    let g = past_a_voice(&r);
+    let mut v: serde_json::Value = serde_json::from_str(&g.to_json()).unwrap();
+    assert!(v["career"].as_object_mut().unwrap().insert("flag_research".into(), true.into()).is_none());
+    assert_eq!(GameState::from_json(&v.to_string()).unwrap(), g);
 }
 
 /// 091: programs work from day 1 without Programming (it gates only the Programs

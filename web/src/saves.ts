@@ -128,7 +128,7 @@ export interface LibrariesFile {
   rules_revision: number;
   programs: { name: string; entries: unknown[] }[];
   talents: { name: string; setup: unknown }[];
-  /** (435) The startup program's name (absent: none marked, or a file from before 435). */
+  /** (435) The startup program's name (absent: none marked). */
   startup?: string;
 }
 
@@ -154,7 +154,7 @@ export interface BackupFile {
   game: SaveBody;
   saves: { meta: SaveMeta; body: SaveBody }[];
   /** `startup` (435): the startup program's slot in `programs`, null for none chosen;
-   * absent in a backup from before 435 (the restored game's own mark is then taken). */
+   * absent while none was ever stored (the restored game's own mark is then taken). */
   libraries: Libraries;
   /** The browser's settings, as their storage keys hold them. */
   settings: Record<string, string>;

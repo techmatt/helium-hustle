@@ -238,16 +238,6 @@ fn the_run_counts_settle_their_entries() {
     g.saga.timeline.as_mut().unwrap().atlas_paid = at_least;
     achievements::check(&r, &mut g);
     assert!(earned(&g, "generous_neighbor"));
-
-    // 453: an older save's own count of the run's payments is dropped; the timeline's stays.
-    let mut v: serde_json::Value = serde_json::from_str(&g.to_json()).unwrap();
-    v["run"]["stats"]["atlas_paid"] = serde_json::json!(5);
-    assert_eq!(GameState::from_json(&v.to_string()).expect("an older save loads"), g);
-    // 458: the last run's summary kept the same count.
-    g.career.last_run = Some(crate::state::LastRun::default());
-    let mut v: serde_json::Value = serde_json::from_str(&g.to_json()).unwrap();
-    v["career"]["last_run"]["stats"]["atlas_paid"] = serde_json::json!(5);
-    assert_eq!(GameState::from_json(&v.to_string()).expect("an older save loads"), g);
 }
 
 /// 453: Boomtown counts each building once, the granted copies (the Foundation Grant's) among

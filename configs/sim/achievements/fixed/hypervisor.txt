@@ -19,11 +19,11 @@
 LAB_RUN = 0
 
 @include opening
-load ship into 3
-load calm into 4
+load "ship" into 3
+load "calm" into 4
 focus industry
 # The funnel setting outlasts a run: start every run at 0, so science buys research first.
 send science 0
 if run number % 2 = 0
   SET LAB_RUN = 1
-load economy into 1
+load "economy" into 1

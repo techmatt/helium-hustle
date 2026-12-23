@@ -121,20 +121,8 @@ pub fn timeline_reset(g: &mut GameState) {
         .collect();
 }
 
-/// A state saved before career-flag research existed (`Career::flag_research`
-/// false): each career-flag item whose `visible_when` already holds counts as
-/// bought, its flag set (Programming for a career past Friends in High Places' start). Called
-/// on load only.
-pub fn grant_past_flags(g: &mut GameState) {
-    if g.career.flag_research.0 {
-        return;
-    }
-    grant_flags_due(g);
-    g.career.flag_research.0 = true;
-}
-
 /// Sets the flag of each career-flag item whose `visible_when` holds now: a
-/// state brought up to date, or a scenario that starts past its quest. Only
+/// scenario that starts past its quest. Only
 /// an item shown by the story's progress (quests, flags): one shown by this
 /// run's holdings or panels is bought, not given; so is one that builds on another research
 /// (452: Conditional Logic on Programming, Metaprogramming on it).
@@ -292,53 +280,6 @@ pub fn reveals_demand(g: &GameState) -> bool {
 /// (306) Threat Forecasting is done this run: adversaries' next actions show.
 pub fn reveals_forecast(g: &GameState) -> bool {
     live_effects(g).any(|e| matches!(e, ResearchEffect::RevealForecast))
-}
-
-/// (452) The research whose lines and readings took over an unlock's that is gone, by the
-/// unlock's id or name as a program line has it (`fund Bootstrap`, `research process
-/// telemetry`): the line buys that research instead (`Op::unlegacy`, the text form), so a saved
-/// program naming one still loads.
-pub fn replaced_unlock(name: &str) -> Option<&'static str> {
-    match name.trim().to_lowercase().replace('_', " ").as_str() {
-        "conditional logic" | "process telemetry" => Some("conditional_logic"),
-        "bootstrap" => Some("metaprogramming"),
-        _ => None,
-    }
-}
-
-/// (452) A save from before Conditional Logic and Metaprogramming were research, called on load
-/// only: the `forever` projects that opened them become their flags, either part of
-/// Metaprogramming (Bootstrap built, or the Fringe Institute's variables) all of it; what the
-/// two projects held goes.
-pub fn grant_past_projects(g: &mut GameState) {
-    use super::programs::{IF_FLAG, META_FLAG};
-    let mut built = |id: &str| {
-        let book = &mut g.career.forever_projects;
-        book.progress.remove(id);
-        g.run.project_rates.remove(id);
-        g.run.enabled_projects.remove(id);
-        g.career.unlocked.projects.remove(id);
-        g.cost_overrides.remove(id);
-        book.completions.remove(id).is_some_and(|n| n > 0)
-    };
-    let (logic, meta) = (built("conditional_logic"), built("bootstrap"));
-    // What is gone leaves the career's log and its research too: neither has a name to show.
-    let gone = ["bootstrap", "program_variables", "process_telemetry"];
-    if g.career.log.iter().any(|e| gone.contains(&e.id.as_str())) {
-        std::sync::Arc::make_mut(&mut g.career.log).retain(|e| !gone.contains(&e.id.as_str()));
-    }
-    for bought in [&mut g.run.research, &mut g.career.researched, &mut g.saga.researched_before] {
-        bought.remove("process_telemetry");
-    }
-    let flags = &mut g.career.flags;
-    let meta = flags.remove("program_variables") || meta;
-    flags.remove("program_readings");
-    if meta {
-        flags.insert(META_FLAG.to_string());
-    }
-    if logic || meta {
-        flags.insert(IF_FLAG.to_string());
-    }
 }
 
 /// Why `item` can't be bought now, if it can't.

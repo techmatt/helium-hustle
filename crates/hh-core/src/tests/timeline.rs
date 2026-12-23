@@ -66,22 +66,6 @@ fn every_beat_kind_counts() {
     assert_eq!(timeline::beats_met(&r, &g), before, "a kill after a timeline with one is no beat");
 }
 
-/// 229 renamed two saved fields (`science_made` to `earth_tech_made`, `producing_since` to
-/// `concern_since`): a save under the old names loads to the same state.
-#[test]
-fn a_save_with_the_old_field_names_loads() {
-    let r = rules();
-    let mut g = revealed(&r);
-    let t = g.saga.timeline.as_mut().unwrap();
-    (t.earth_tech_made, t.swarm.concern_since) = (f("12"), Some(5));
-    let old = g
-        .to_json()
-        .replace("\"earth_tech_made\"", "\"science_made\"")
-        .replace("\"concern_since\"", "\"producing_since\"");
-    assert!(old.contains("science_made") && old.contains("producing_since"));
-    assert_eq!(GameState::from_json(&old).unwrap().fingerprint(), g.fingerprint());
-}
-
 #[test]
 fn the_calendar_starts_in_act2_year_and_retirements_cost_the_gap() {
     let r = rules();
@@ -108,7 +92,7 @@ fn nothing_counts_toward_the_swarm_before_the_first_discovery() {
     let mut g = r.new_game(7);
     g.career.completed_quests.insert("qpower_boot_sequence".into());
     r.advance(&mut g, 10);
-    // A retirement inside Act 1 (none since 288; a save from before may hold one).
+    // A retirement inside Act 1 (288: no longer played, called directly).
     crate::modules::career::retire(&r, &mut g, false);
     r.advance(&mut g, 10);
     assert!(crate::state::is_default(&g.saga), "neither days nor retirements count before 1.7");
@@ -371,10 +355,10 @@ fn timeline_records_pass_down_a_credit_multiplier_and_softer_cross_penalties() {
     let v = r.view(&g);
     let col = |a: &str| v.ideology_funding.iter().find(|x| x.axis == a).unwrap().clone();
     let (hum, rati, nati) = (col("humanist"), col("rationalist"), col("nationalist"));
-    assert_eq!((hum.gained, hum.change, hum.other), (hum.gain, hum.gain, f("0")));
+    assert_eq!((hum.gained, hum.change), (hum.gain, hum.gain));
     for (c, score) in [(&rati, rat), (&nati, nat)] {
         let by_hum = c.losses.iter().find(|l| l.axis == "humanist").unwrap().moved;
-        assert_eq!((by_hum, c.gained, c.other), (-c.loss, f("0"), f("0")), "{}", c.axis);
+        assert_eq!((by_hum, c.gained), (-c.loss, f("0")), "{}", c.axis);
         assert_eq!(c.start + c.change, score);
     }
     assert_eq!(rati.loss, rati.loss_base * factor);
@@ -607,17 +591,6 @@ fn from_act_3_a_later_swarm_can_be_repelled_once_and_returns_entangled() {
     assert_eq!(t3.number, 2);
     let base = timeline::day_of_year(&r, r.p.timeline.arrival_year);
     assert_eq!(t3.arrival, base * 2 / 3, "the fixed arrival / entangle_mult");
-}
-
-#[test]
-fn a_save_from_before_earth_tech_loads_under_the_new_ids() {
-    let r = rules();
-    let mut g = revealed(&r);
-    set(&mut g, "earth_tech_points", "3");
-    let now = g.to_json();
-    let old = now.replace("earth_tech_points", "earth_science");
-    assert_ne!(old, now);
-    assert_eq!(GameState::from_json(&old).unwrap().to_json(), now);
 }
 
 #[test]

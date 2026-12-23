@@ -46,8 +46,7 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   the columns with emblem, name, rank, bar, milestone track and career best, their one-line
   effect text moved into the columns; the engine's `view.ideology_effects` and
   `view.ideology_funding` rows (a per-run tally, display only, saved and out of the
-  fingerprint); only what the player has seen is named; a change the tally doesn't hold (a
-  save from before it) shows as its own row. The emblem is decorative (no alt beside the
+  fingerprint); only what the player has seen is named. The emblem is decorative (no alt beside the
   heading). Milestones: [boredom.md](boredom.md) (349's track; 423's hover; 437's lock).
 - **Panel text (Matt, 2026-12-04; 242; headers rewritten Dec 20, 415).** Every panel intro
   and help line lives in `content/panels.json` (one row each, `place` says where). Every
@@ -77,8 +76,7 @@ right panel and popups [story-popups.md](story-popups.md); art direction and ref
   runs. Calendar dates and program readings keep theirs; *defaults:* so do "Hands off" and the
   achievements' progress (days), and Stats' "Years played" (a career's total).
 - **Program slots are letters (2026-11-27; 129).** Slots are A to E everywhere: tabs, hovers,
-  loadouts and program text (`load "X" into B`, 360; the parser still takes `into program B`
-  and the old number); a slot with no processor shows only its letter. Every card lists resources in the
+  loadouts and program text (`load "X" into B`, 360; a number reads too, `into 2`); a slot with no processor shows only its letter. Every card lists resources in the
   left Resources panel's order, land in its panel position (129, parked P2).
 - **Project funding (Matt, 2026-11-26; 116).** Holding a funding − or + keeps stepping: after
   ~0.4 s at ~10 steps a second, held past ~1.5 s 5 steps a repeat, past 3 s 10, stopping at 0

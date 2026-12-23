@@ -148,83 +148,98 @@ fn tech_level_counts_positions_empty_slots_too() {
     assert!(parse_op("if mining tech level >= 3").is_err());
 }
 
-/// Days since a purchase is gone: not read as text, and a saved line that uses it is kept as
-/// a line that doesn't read, the rest of its program loading.
+/// (464) A line of saved state this build can't read (a kind of line, verb, reading or key it
+/// doesn't have, a name not in the content) is kept as text to retype, whatever it is, with the
+/// block that hung on it; the rest of its program loads, plays and can be edited. No removed
+/// name is known anywhere: every id here is made up. An action's lines are refused instead.
 #[test]
-fn a_saved_line_reading_days_since_a_purchase_is_kept_unparsed() {
-    assert!(parse_op("if days since a purchase > 30").is_err());
-    let json = r#"[
-        {"op":"if","when":{"first":{"reading":{"kind":"days_since_purchase"},"cmp":"gt","value":"30"},
-            "rest":{"join":"or","clause":{"reading":{"kind":"per_day","resource":"energy"},"cmp":"lt","value":"-5"}}}},
-        {"op":"act","verb":"retire","depth":1},
-        {"op":"set","variable":"X","value":{"reading":{"kind":"days_since_purchase"}}},
-        {"op":"while","when":{"first":{"reading":{"kind":"days_since_purchase"},"cmp":"lt","value":"3","var":"N"},"rest":null}},
-        {"op":"command","command":"idle","count":1}
-    ]"#;
-    let entries: Vec<Entry> = serde_json::from_str(json).unwrap();
-    let text = |i: usize| match &entries[i].op {
-        Op::Unparsed { text } => text.clone(),
-        op => panic!("line {i} read as {op:?}"),
-    };
-    assert_eq!(text(0), "if days since a purchase > 30 or energy per day < -5");
-    assert!(
-        matches!(entries[1].op, Op::Act { verb: crate::state::Verb::Retire, .. }),
-        "a bare list is read line by line"
-    );
-    assert_eq!(text(2), "SET X = days since a purchase");
-    assert_eq!(text(3), "while days since a purchase < N");
-    assert_eq!(entries[4], Entry::command("idle", 1));
-    // In a program (a tab, a saved program, an action's lines) the removed condition's body
-    // is kept as text with it, its indent in its words, and an `else` that lost its `if`
-    // too: nothing under the removed line runs unconditionally, and the program still checks.
-    let tab = r#"{"entries":[
-        {"op":"if","when":{"first":{"reading":{"kind":"days_since_purchase"},"cmp":"gt","value":"300"},"rest":null}},
+fn a_saved_line_that_no_longer_reads_is_kept_as_text() {
+    let lines = r#"[
+        {"op":"if","when":{"first":{"reading":{"kind":"days_since_x"},"cmp":"gt","value":"300","var":"N"},
+            "rest":{"join":"or","clause":{"reading":{"kind":"amount","resource":"credits"},"cmp":"lt","value":"5"}}}},
         {"op":"act","verb":"retire","depth":1},
         {"op":"else"},
         {"op":"command","command":"idle","count":2,"depth":1},
         {"op":"if","when":{"first":{"reading":{"kind":"run_day"},"cmp":"gt","value":"5"},"rest":null}},
-        {"op":"command","command":"idle","count":1,"depth":1}
-    ],"processors":1,"entry":0,"step":0}"#;
-    let p: crate::state::Program = serde_json::from_str(tab).unwrap();
-    let words: Vec<(String, u8)> = p.entries.iter().map(|e| (crate::program_text::entry_text(e), e.depth)).collect();
+        {"op":"command","command":"idle","count":1,"depth":1},
+        {"op":"act","verb":"halt_all","target":"data_center","amount":{"n":1}},
+        {"op":"act","verb":"fund","target":"old_project","amount":"all"},
+        {"op":"act","verb":"research","target":"old_item"},
+        {"op":"command","command":"buy_ice","count":3},
+        {"op":"command","command":"old_command","count":4},
+        {"op":"build","building":"old_building","up_to":2},
+        {"op":"act","verb":"load_inline","target":"idle; fund old project max","tab":1},
+        {"op":"wait_until","days":3},
+        {"op":"buy_land","sideways":true},
+        {"op":"if","when":{"first":{"reading":{"kind":"owned","building":"old_building"},"cmp":"ge","value":"1"},"rest":null}},
+        {"op":"set","variable":"X1","value":{"reading":{"kind":"amount","resource":"old_good"}}},
+        {"op":"command","command":"idle","count":1}
+    ]"#;
     let want = [
-        ("if days since a purchase > 300", 0),
+        ("if days since x > 300 N or amount credits < 5", 0),
         ("  retire", 0),
         ("else", 0),
         ("  2x idle", 0),
         ("if run day > 5", 0),
         ("idle", 1),
+        ("halt all data center 1", 0),
+        ("fund old_project max", 0),
+        ("research old_item", 0),
+        ("3x buy ice", 0),
+        ("4x old_command", 0),
+        ("build old_building up to 2", 0),
+        ("load {idle; fund old project max} into B", 0),
+        ("wait until 3", 0),
+        ("buy land true", 0),
+        ("if old_building owned >= 1", 0),
+        ("SET X1 = old_good", 0),
+        ("idle", 0),
     ];
-    assert_eq!(words, want.map(|(t, d)| (t.to_string(), d)));
-    assert!(p.entries[..4].iter().all(|e| matches!(e.op, Op::Unparsed { .. })), "the lost block is text");
-    assert!(matches!(p.entries[4].op, Op::If { .. }), "a later block is as it was");
+    let reads = [4, 5, 17];
     let r = rules();
-    let mut g = funding(&r, 1);
-    put(&r, &mut g, p.entries.clone()).expect("the tab's lines pass the program check, so it can be edited");
-    // Run: the old body's `retire` never runs.
+    let mut v: serde_json::Value = serde_json::from_str(&funding(&r, 1).to_json()).unwrap();
+    let lines: serde_json::Value = serde_json::from_str(lines).unwrap();
+    v["run"]["programs"][0]["entries"] = lines.clone();
+    v["career"]["library"] = serde_json::json!([{"name": "Old", "entries": lines}]);
+    let mut g = GameState::from_json(&v.to_string()).expect("the save loads");
+    let words = |es: &[Entry]| -> Vec<(String, u8)> {
+        es.iter().map(|e| (crate::program_text::entry_text(e), e.depth)).collect()
+    };
+    for es in [&g.run.programs[0].entries, &g.career.library[0].entries] {
+        assert_eq!(words(es), want.map(|(t, d)| (t.to_string(), d)));
+        for (i, e) in es.iter().enumerate() {
+            assert_eq!(!matches!(e.op, Op::Unparsed { .. }), reads.contains(&i), "line {i}: {e:?}");
+        }
+    }
+    assert_eq!(GameState::from_json(&g.to_json()).unwrap(), g, "saved again, it reads as it is");
+    // Each says why, the program loads from the Library, takes an edit and plays; the lost
+    // condition's `retire` never runs.
+    let errors = r.view(&g).programs[0].errors.clone();
+    assert!((0..want.len()).all(|i| errors[i].is_some() != reads.contains(&i)), "{errors:?}");
+    r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 1 }).unwrap();
+    let entries = g.run.programs[0].entries.clone();
+    put(&r, &mut g, entries).expect("the program can be edited");
     let run = g.career.run_number;
     r.advance(&mut g, 4);
-    assert_eq!(g.career.run_number, run, "no retirement from the removed condition's body");
-    // With no `else` too: its body is still text.
-    let short = tab.replace(r#"{"op":"else"},"#, "");
-    assert_ne!(short, tab);
-    let p: crate::state::Program = serde_json::from_str(&short).unwrap();
-    assert!(matches!(p.entries[1].op, Op::Unparsed { .. }), "{:?}", p.entries);
-    // A program with no removed reading is read as it is, whatever its shape.
+    assert_eq!(g.career.run_number, run);
+    // An action's lines: refused.
+    for line in [0, 6, 13, 14] {
+        let json = serde_json::json!({"type": "set_program", "program": 0, "entries": [lines[line]]});
+        assert!(serde_json::from_value::<Action>(json).is_err(), "{line}");
+    }
+    // An unread line longer than a typed one may be loses no program: its library copy loads.
+    let long = (0..40).map(|_| "fund old project max").collect::<Vec<_>>().join("; ");
+    let long = serde_json::json!([{"name": "Long", "entries": [
+        {"op": "act", "verb": "load_inline", "target": long, "tab": 1}, {"op": "command", "command": "idle", "count": 1}]}]);
+    let a: Action = serde_json::from_value(serde_json::json!({"type": "import_library", "library": long})).unwrap();
+    r.apply(&mut g, &a).unwrap();
+    r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 1 }).unwrap();
+    assert_eq!(g.run.programs[1].entries.len(), 2);
+    // A program with nothing lost is read as it is, whatever its shape.
     let odd =
         r#"{"entries":[{"op":"command","command":"idle","count":1,"depth":1}],"processors":0,"entry":0,"step":0}"#;
     let p: crate::state::Program = serde_json::from_str(odd).unwrap();
     assert_eq!(p.entries[0], Entry::at(Entry::command("idle", 1).op, 1));
-    // Any other reading this build doesn't know is refused as before.
-    let bad = r#"{"op":"if","when":{"first":{"reading":{"kind":"land_price"},"cmp":"gt","value":"5"},"rest":null}}"#;
-    assert!(serde_json::from_str::<Entry>(bad).is_err());
-    // An older save's key for the run's last purchase day still loads, and is dropped.
-    let r = rules();
-    let mut v: serde_json::Value = serde_json::from_str(&r.new_game(1).to_json()).unwrap();
-    v["run"]["last_purchase"] = serde_json::json!(4);
-    let g = GameState::from_json(&v.to_string()).expect("an older save loads");
-    assert_eq!(g.run.last_purchase, None);
-    assert!(!g.to_json().contains("last_purchase"));
 }
 
 /// Every reading sits under one of the titles, and the list holds each title's readings
@@ -273,7 +288,7 @@ fn fund_up_to(rank: i32, count: u32) -> Entry {
     Entry::new(Op::Command { command: "fund_humanist".into(), target: None, count, up_to_rank: Some(rank) })
 }
 
-/// The item's bar: `fund humanist up to rank 2` stops funding the day Humanist reaches rank
+/// The item's bar: `fund humanists up to rank 2` stops funding the day Humanist reaches rank
 /// 2; under 430's rule the day's repeats stop there, and the line is done from then on.
 #[test]
 fn fund_up_to_rank_stops_the_day_its_rank_comes() {
@@ -284,7 +299,7 @@ fn fund_up_to_rank_stops_the_day_its_rank_comes() {
     let need = ideology::score_for_rank(&r, 2);
     g.run.ideology.insert("humanist".into(), need - push - push.mul_ratio(1, 2));
     assert_eq!(ideology::rank(&r, &g, "humanist"), 1);
-    let op = parse_op("fund humanist up to rank 2").unwrap();
+    let op = parse_op("fund humanists up to rank 2").unwrap();
     assert_eq!(op, fund_up_to(2, 1).op);
     put(&r, &mut g, vec![Entry::new(op), Entry::command("idle", 1)]).unwrap();
     assert_eq!(r.view(&g).programs[0].targets_met[0], Some(false));
@@ -357,7 +372,6 @@ fn until_done_goes_round_until_the_rank_is_held() {
 fn fund_up_to_rank_reads_and_writes_as_text() {
     for (text, want) in [
         ("fund humanists up to rank 2", fund_up_to(2, 1)),
-        ("fund humanist up to rank 2", fund_up_to(2, 1)),
         ("Fund Humanists up to rank 2", fund_up_to(2, 1)),
         ("5x fund humanists up to rank 3", fund_up_to(3, 5)),
         ("fund humanists up to rank -1", fund_up_to(-1, 1)),
@@ -366,7 +380,7 @@ fn fund_up_to_rank_reads_and_writes_as_text() {
     }
     assert_eq!(op_text(&fund_up_to(2, 1).op), "fund humanists up to rank 2");
     assert_eq!(op_text(&fund_up_to(3, 5).op), "5x fund humanists up to rank 3");
-    assert_eq!(parse_op("fund nationalist"), Ok(Entry::command("fund_nationalist", 1).op), "the singular reads");
+    assert_eq!(parse_op("fund nationalists"), Ok(Entry::command("fund_nationalist", 1).op));
     assert_eq!(op_text(&Entry::command("fund_nationalist", 1).op), "fund nationalists");
     for bad in ["idle up to rank 2", "fund humanists up to rank two", "build solar panel up to rank 2"] {
         assert!(parse_op(bad).is_err(), "{bad}");
@@ -375,7 +389,7 @@ fn fund_up_to_rank_reads_and_writes_as_text() {
     let mut e = fund_up_to(2, 1);
     e.var = Some("BATCH".into());
     assert_eq!(crate::program_text::entry_text(&e), "BATCH x fund humanists up to rank 2");
-    // JSON: the key only on a line that has it; a line saved before 431 reads as it did.
+    // JSON: the key only on a line that has it.
     let json = serde_json::to_string(&fund_up_to(2, 1)).unwrap();
     assert_eq!(json, r#"{"op":"command","command":"fund_humanist","count":1,"up_to_rank":2}"#);
     assert_eq!(

@@ -12,7 +12,7 @@ fn act_1_runs_pass_to_timeline_1_and_a_fall_archives_the_chronicle() {
     let mut g = r.new_game(7);
     g.career.completed_quests.insert("qpower_boot_sequence".into());
     r.advance(&mut g, 20);
-    // A retirement inside Act 1 (288: none since, but a save from before may hold one).
+    // A retirement inside Act 1 (288: no longer played, called directly).
     crate::modules::career::retire(&r, &mut g, false);
     r.advance(&mut g, 10);
     // Act 1: no calendar, so its runs are dated in its own days (runs and gaps).

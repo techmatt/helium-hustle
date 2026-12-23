@@ -13,7 +13,7 @@ The lines as implemented: [rules/programs-verbs.md](../rules/programs-verbs.md).
   timeline % 4 = 1`; after `%` a number or, 328, a variable). `focus <track>[, <track>...]`
   (Matt, Dec 20; 420: ticks exactly the named Earth Tech
   tracks and unticks the rest; done when the ticked set matches; fails with no timeline or
-  if any named track is locked; commas are the written form, `+` reads as an alias and is
+  if any named track is locked; commas are the written form, `+` reads as a comma and is
   written back with commas; one track behaves as before; Blocks' Focus line has a
   multi-select to match. *Default (420):* the tracks are written back in their own order, a
   track named twice once; the multi-select is a row of toggles, never the last one off). `pick

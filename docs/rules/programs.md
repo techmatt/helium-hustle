@@ -89,9 +89,7 @@ from the start, whatever else it waits for:
   number and Timeline (`Reading::meta`), any `%` on a reading, and the startup program.
   Reason: "requires Metaprogramming".
 
-A line of an older save or saved text that funded the Conditional Logic or Bootstrap project,
-or researched Process Telemetry (all three gone in 452), reads as `research conditional logic`
-or `research metaprogramming` (`research::replaced_unlock`). The view's `if_open` says whether it is open.
+The view's `if_open` says whether it is open.
 
 **Running** (each day; 430, Matt: processors repeat, they never make a program read
 faster, so one line is lit a day and a pass can only end at a day's end). Programs in order;

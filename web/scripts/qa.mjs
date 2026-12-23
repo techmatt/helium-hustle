@@ -159,7 +159,7 @@ const GRAMMAR = [
   'run smelter 1',
   'run smelter all',
   'research metaprogramming',
-  // Program slots read back as bare letters (360: `program B` and a number still read).
+  // Program slots read back as bare letters (360: a number reads too).
   'assign processors B all',
   'fund foundation grant 100',
   'load "qa program" into B',

@@ -22,7 +22,7 @@ export function summaryFor(s: Store, fight: WaveFight): { summary: BattleSummary
   const live = s.view.swarm?.battle.summaries.find((x) => same(x, fight));
   // The swarm view kept as the wave came (341): the calendar runs on under a beaten wave.
   if (live && !s.fall) return { summary: live, behind: (s.wave && same(live, s.wave) ? s.waveBehind : null) ?? s.view.swarm ?? null };
-  const ended = s.fall?.summary.battle_summaries?.find((x) => same(x, fight)) ?? null;
+  const ended = s.fall?.summary.battle_summaries.find((x) => same(x, fight)) ?? null;
   return { summary: ended, behind: s.backdrop?.swarm ?? null };
 }
 
@@ -148,7 +148,7 @@ export function BattleSummaryPanel({ s, behind }: { s: BattleSummary; behind: Sw
           <Types by={w.by_type} />
           <Line label={`Wave ${s.wave}'s ${w.units - w.extra_units} ${w.units - w.extra_units === 1 ? 'unit' : 'units'}`} value={est(w.base)} />
           {Number(w.threat) !== 1 && <Line label="Wave strength (threat)" value={mult(w.threat)} sub />}
-          {Number(w.scale ?? 1) !== 1 && <Line label="The swarm's own strength" value={mult(w.scale)} sub />}
+          {Number(w.scale) !== 1 && <Line label="The swarm's own strength" value={mult(w.scale)} sub />}
           {w.extra_units > 0 && <Line label={`Intel's ${w.extra_units} extra ${w.extra_units === 1 ? 'unit' : 'units'}`} value={`+${est(w.extra)}`} />}
           <Line label={w.intel_rank == null ? 'Intel strength' : `Intel rank ${w.intel_rank}`} value={mult(w.swarm_strength)} />
         </div>

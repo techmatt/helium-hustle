@@ -31,8 +31,7 @@ Act 2's calendar, falls and timelines theirs ([act2.md](act2.md)); the adversari
   Charter, Power Export Treaty, Fusion Accord and Cryo Data Center (were Regolith Excavator, Abstract
   Theorems: Class D..., Lunar Laser Uplink, Lunar Land Grant, Lunar Power Exchange, The Fusion Accord,
   Superconductive Data Center): they complete quickly and fit. Ids stay; Lunar Cartography keeps its
-  name. Programs with an old name keep reading and are written back with the new one, the one
-  compatibility asked for. *Default (461):* the research group is still "Abstract Theorems".
+  name. The old names no longer read in programs (464). *Default (461):* the research group is still "Abstract Theorems".
 - **Placeholder content.** Many thresholds, texts and numbers are placeholders. Don't spend
   items adjusting them (reachability, wording) until content is designed for real; bug hunts
   and QA may list them, not fix them.

@@ -172,19 +172,6 @@ fn a_new_pad_has_no_cargo_and_loads_nothing_until_one_is_picked() {
 }
 
 #[test]
-fn a_save_from_before_no_cargo_keeps_its_pads_goods() {
-    // An old save's pad: its good a bare string, as before No cargo.
-    let mut old =
-        serde_json::to_value(crate::state::Pad { good: None, paused: false, cargo: f("5"), cooldown: 2 }).unwrap();
-    old["good"] = serde_json::json!("titanium");
-    let pad: crate::state::Pad = serde_json::from_value(old).unwrap();
-    assert_eq!(pad.good.as_deref(), Some("titanium"));
-    let old_action = r#"{"type":"set_pad_good","pad":0,"good":"he3"}"#;
-    let a: Action = serde_json::from_str(old_action).unwrap();
-    assert_eq!(a, Action::SetPadGood { pad: 0, good: Some("he3".into()) });
-}
-
-#[test]
 fn demand_stays_in_its_band_and_moves() {
     let r = rules();
     let mut g = r.new_game(7);

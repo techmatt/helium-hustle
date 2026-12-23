@@ -34,8 +34,7 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   gaps too, not counted as made), for as long as the project lasts. The Retirement panel says
   what Earth's scientists do in the gap; the left list's Earth Tech line shows only its rate.
   *(defaults, 444)* The "every Fund
-  adds Society Earth Tech" talent moved too (0.05 to 0.5). No save conversion (Matt, Dec 22;
-  448: old programs must keep working, old saves need not stay balanced). Broad Front and Twin Capstones keep their goals,
+  adds Society Earth Tech" talent moved too (0.05 to 0.5). No save conversion (Matt, Dec 22; 448). Broad Front and Twin Capstones keep their goals,
   though sending now fills a tenth as much of a track.
 - **Earth Tech systems (Matt, Dec 5; 270).** **Aerospace:** the Space track is Aerospace
   everywhere players see it (its Axiom "Aerospace Axiom", hover cards, docs); the Space panel

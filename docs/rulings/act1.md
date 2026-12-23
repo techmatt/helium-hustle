@@ -94,9 +94,7 @@ beats, quest line, side quests and unlocks, and its pads.
   get no count or rate readings before research unlocks them (059's default stands).
 - **Pads start with No cargo (2026-11-23).** Players must learn to pick a pad's cargo: a new
   Launch Pad mid-run and every pad a run starts with has No cargo, idle until a good is picked
-  (Load skips it, `idle_pads` counts it); No cargo stays one of a pad's choices. Old saves keep
-  their pads' goods (a state reads back as saved; the web autosave of another revision too,
-  if the engine loads it: *Saves* in [engine.md](engine.md)). Every sim player and script picks a cargo. *Defaults (069, 074):* quest 1.3
+  (Load skips it, `idle_pads` counts it); No cargo stays one of a pad's choices. Every sim player and script picks a cargo. *Defaults (069, 074):* quest 1.3
   teaches it; the sim players' pick is one fixed hand, the first good a pad may carry now
   (`agents::pick_cargo`: Titanium during 1.2 and 1.3, else the loading priority's first); the Launch Pads tile shows a red dot while a working pad has No cargo.
 - **No self-launching pads (Matt, 2026-11-28).** No self-launching pads and no extra pre-1.4

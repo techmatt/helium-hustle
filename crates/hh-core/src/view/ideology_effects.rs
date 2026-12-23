@@ -310,8 +310,6 @@ pub struct AxisFunding {
     pub gained: Fx,
     /// Each other faction's funding, in axis order.
     pub losses: Vec<FundLoss>,
-    /// The change the tally doesn't hold (a save from before the tally; 0 otherwise).
-    pub other: Fx,
     /// One Fund of this axis adds `gain` = `gain_base` (`fund_push`) × `gain_factors`.
     pub gain: Fx,
     pub gain_base: Fx,
@@ -342,7 +340,6 @@ pub(super) fn funding(r: &Rules, g: &GameState) -> Vec<AxisFunding> {
             let gained = moved(a);
             let losses: Vec<FundLoss> =
                 AXES.iter().filter(|&&b| b != a).map(|&b| FundLoss { axis: b, moved: moved(b) }).collect();
-            let tallied = losses.iter().fold(gained, |t, l| t.saturating_add(l.moved));
             let mut gain_factors = Vec::new();
             if let Some(k) = ideology::growth_key(a) {
                 factors(r, g, k, &mut gain_factors);
@@ -360,7 +357,6 @@ pub(super) fn funding(r: &Rules, g: &GameState) -> Vec<AxisFunding> {
                 change,
                 gained,
                 losses,
-                other: change - tallied,
                 gain: ideology::fund_push(r, g, a),
                 gain_base: p.fund_push,
                 gain_factors,

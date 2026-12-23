@@ -14,11 +14,7 @@ pads`, `BATCH x load pads`). Each run is the command's row, its costs and boredo
 ([commands.md](commands.md)); with no pad that would take cargo, or none that would launch,
 the line is **done**: its day, no costs, no boredom (for the tab's light a skip, "no pad
 ready"). The plain line is open as its command is, before program logic; a line naming a
-good needs program logic. The forms before 393 read as these: the verb lines `load pads
-<good | all>` and `launch pads <good | all>` (a saved `act` line with verb `load_pads` or
-`launch_pads` loads as the command's line, `legacy_pad_line`; the verbs themselves are gone,
-398) and the command lines `load
-launch pads` and `launch full pads` (the rows' `aliases`).
+good needs program logic.
 
 ## Verbs
 
@@ -38,18 +34,17 @@ can't act fails.
 | `assign processors <tab> N` (N may be 0) | Sets the tab's processors to N, or as many as are spare if fewer (360: never taking one from another program; `all`: every one not on another program), as `set_processors`. Done when it already holds that many. A program cut stops at its new count that day; one raised gains them the next. |
 | `load talents "<setup>"` (`load_talents`; 360) | Loads the first saved talent setup of that name, as the Cortex's Load button does: a free respec into it, with its auto-spending (`cortex::load_setup`, [cortex.md](cortex.md), *Talents library*); done when `career.cortex_auto` already is that setup (`cortex::following`). Fails with no setup of that name or the Cortex not open; (391) naming `<no saved talents>` with no setup of that name, does nothing, done. |
 | `retire` | Fails unless retiring is allowed (career.md); else the run retires at the day's end, as the Retire action. |
-| `set speed <speed \| pause>` (`set_game_speed`; amount 1, 3, 10, 50 or 200, 0 for `pause`; 359; 393: `set game speed` before, still read) | Runs (it costs the day), changing no game state: the clock is the client's. The client stops the days played on the day it ran (`programs::speed_asked`, wasm `advance_run`'s `speed`) and plays on at that speed; `pause` pauses, a breakpoint the player resumes by hand, the program going on from its next line. The story's drops to 1x (355) still win on their day; the line speeds up again when it next runs. 50x and 200x are locked until Accelerated Scheduling, as the speed buttons. Sim players ignore it. |
-| `fund <project> [N \| max]` (405: `max` was `all`, still read; JSON `"all"`) | Sets its daily rate on each cost to N, as the Projects panel does, each at most its most a day (`max` or none: the most), every pass. **Done exactly when the project is completed** (`projects::finished`; a repeatable one never is): until then not done, as an unmet `build ... up to N` ([programs-blocks.md](programs-blocks.md), *Until done*). Completed: done, no rate set. Not open yet: a skip, not done and no trouble (as a `pick` on a row not reached), so a program written ahead of the unlock waits; never a locked line. `fund <project> 0` stops it, done once it runs. |
+| `set speed <speed \| pause>` (`set_game_speed`; amount 1, 3, 10, 50 or 200, 0 for `pause`; 359) | Runs (it costs the day), changing no game state: the clock is the client's. The client stops the days played on the day it ran (`programs::speed_asked`, wasm `advance_run`'s `speed`) and plays on at that speed; `pause` pauses, a breakpoint the player resumes by hand, the program going on from its next line. The story's drops to 1x (355) still win on their day; the line speeds up again when it next runs. 50x and 200x are locked until Accelerated Scheduling, as the speed buttons. Sim players ignore it. |
+| `fund <project> [N \| max]` (405; JSON `"all"`) | Sets its daily rate on each cost to N, as the Projects panel does, each at most its most a day (`max` or none: the most), every pass. **Done exactly when the project is completed** (`projects::finished`; a repeatable one never is): until then not done, as an unmet `build ... up to N` ([programs-blocks.md](programs-blocks.md), *Until done*). Completed: done, no rate set. Not open yet: a skip, not done and no trouble (as a `pick` on a row not reached), so a program written ahead of the unlock waits; never a locked line. `fund <project> 0` stops it, done once it runs. |
 | `pay atlas [N%]` (`pay_atlas`; amount N only, 0 allowed; 306) | Sets ATLAS's daily Insight rate to N% of today's ask, at most the most allowed; with no amount, matching the ask each day, as `set_atlas_rate` ([attention.md](attention.md), *ATLAS*). Done when the rate already is that; a locked line, its reason the rate's blocker, until he is met and the Cortex is unlocked. |
-| `focus <track>[, <track>...]` (`focus`; 420: several, `target` their ids with `,` between, each once, e.g. `"industry,society"`; one track is its id; a line read from JSON has them put in the tracks' own order, `Op::unlegacy`) | Ticks exactly the named Earth Tech tracks and unticks every other ([earth_tech.md](earth_tech.md)); done when the ticked set is exactly the named one; fails, nothing changed, with no timeline or any named track locked. |
+| `focus <track>[, <track>...]` (`focus`; 420: several, `target` their ids with `,` between, each once, e.g. `"industry,society"`; one track is its id; a line read from JSON has them put in the tracks' own order) | Ticks exactly the named Earth Tech tracks and unticks every other ([earth_tech.md](earth_tech.md)); done when the ticked set is exactly the named one; fails, nothing changed, with no timeline or any named track locked. |
 | `pick <option>` (`pick`; a "Pick one" part) | Picks it, as EarthTechPick. Its row not reached: outcome `skipped`, nothing done (counted in full for the tab's status light, not named as trouble in its hover). Row already picked, either part: done. |
 | `send science <N>%` (`send_science`; amount N only) | Sets the Earth Tech funnel to N%: a multiple of `funnel_step`, 0 to 100. Done when it already is N; fails with no timeline. |
 
 **`fund <ideology> up to rank K`** (431; a command line, not a verb: `Op::Command`'s
 `up_to_rank`). A Fund line may carry a rank: it funds as a plain Fund line while that ideology's
 rank is below K and is done at K or above (the day, nothing else), as `build <building> up to
-N`; a day's repeats stop at K, and a count's days end there. Text `fund humanists up to rank 2`
-(`fund humanist` reads too); Blocks gives a Fund row an "up to rank" box; the instructions
+N`; a day's repeats stop at K, and a count's days end there. Text `fund humanists up to rank 2`; Blocks gives a Fund row an "up to rank" box; the instructions
 panel lists `fund <ideology> [up to rank K]`. K is a whole number; any other command refuses it.
 
 **`this`** (442). A line that takes a tab takes `this` in place of a letter: the tab the line

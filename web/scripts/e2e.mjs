@@ -751,16 +751,11 @@ async function textEditor() {
     })()`);
   const lineOf = (g, text) => g.find((l) => l.text === text);
   const results = resolve(here, '../../experiments/results/063_program_text_editor');
-  // 063's files number the program slots; the text reads them back as letters (129), bare
-  // since 360 (`assign processors B 1`). (381: Apply keeps the typed text, so the paste must
-  // be the engine's own form for the reopened text to match it.)
-  // 399: and 393's short pad forms (`load pads`, a bare `launch pads`), which the engine
-  // writes back in place of the old ones the files still use.
-  const lettered = (t) => t.replace(/\bprogram (\d+)\b/g, (_, n) => String.fromCharCode(64 + Number(n)))
-    .replace(/\bload launch pads\b/g, 'load pads').replace(/\blaunch pads all\b/g, 'launch pads');
-  // (461) The file's `regolith excavator` reads as `excavator`, and is written back so.
-  const p1 = lettered(readFileSync(resolve(results, 'L4_program1.txt'), 'utf8').replace(/\r/g, '').replace(/regolith excavator/g, 'excavator').trimEnd()) + '\nfrobnicate 3\nbuild fuel cell array';
-  const p2 = lettered(readFileSync(resolve(results, 'L4_program2.txt'), 'utf8').replace(/\r/g, '').trimEnd());
+  // (381: Apply keeps the typed text, so the paste is in the engine's own form for the
+  // reopened text to match it.)
+  const file = (name) => readFileSync(resolve(results, name), 'utf8').replace(/\r/g, '').trimEnd();
+  const p1 = file('L4_program1.txt') + '\nfrobnicate 3\nbuild fuel cell array';
+  const p2 = file('L4_program2.txt');
   const entries = (text) => text.split('\n').filter((l) => l.trim() !== '').length;
 
   await openText();

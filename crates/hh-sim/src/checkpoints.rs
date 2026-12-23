@@ -104,12 +104,9 @@ pub struct Checkpoint {
     pub day: u64,
     /// The player that played the career to here.
     pub player: String,
-    /// The player's code it was made with ([`player_code`]; empty in a file made before 273).
-    #[serde(default)]
+    /// The player's code it was made with ([`player_code`]).
     pub player_code: String,
-    /// The content it was made with, less its prose ([`content_code`]; empty in a file made
-    /// before 457).
-    #[serde(default)]
+    /// The content it was made with, less its prose ([`content_code`]).
     pub content_code: String,
     pub overrides: Vec<Cheat>,
     pub actions: Vec<Stamped>,

@@ -1,6 +1,6 @@
 # 060's L4, Program 2: the ship cycle
 if helium-3 > 10%
-  5x load launch pads
-launch pads all
+  5x load pads
+launch pads
 if propellant < 67% and energy > 30%
   5x buy propellant

@@ -53,7 +53,7 @@ fn check(r: &Rules, g: &GameState, what: &str) {
         assert!(cortex::spent(s) <= cortex::points(r, g).earned, "{what}: overspent, {which}");
         let (earned, spent) = (cortex::axioms_earned_by(g, s), cortex::axioms_spent_by(s));
         assert!(spent.iter().all(|(b, n)| earned.get(b).is_some_and(|e| e >= n)), "{what}: Axioms, {which}");
-        let order = cortex::order_of(s);
+        let order = &s.order;
         assert_eq!(
             order.len() as u32,
             cortex::spent(s) + s.theorems.len() as u32,

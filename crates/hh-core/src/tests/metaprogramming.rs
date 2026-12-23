@@ -1,6 +1,6 @@
 //! The program language's three researches (452) and what Metaprogramming opens: the loads,
 //! `retire`, `focus`, `pick`, `send science`, the run number and timeline readings, `%`, the
-//! startup program; the Cheats-on programming unlocks, and a save from before 452 or 293.
+//! startup program; the Cheats-on programming unlocks.
 
 use super::support::{act, cheat, retire};
 use super::{f, reach_arrival, revealed, rules, set};
@@ -260,57 +260,6 @@ fn the_language_opens_through_its_researches() {
     assert_ne!((g.career.run_number, g.run.day), (run, 1), "retired");
 }
 
-/// (452) A save from before the two researches keeps what it had opened, whichever way: the
-/// Conditional Logic project, Bootstrap, or the Fringe Institute's variables; its reached
-/// Fringe row 4 loads under the new id.
-#[test]
-fn an_old_save_keeps_its_language_unlocks() {
-    let r = rules();
-    let g = super::with_tech(&r, &["theorize_insight"]);
-    let load = |projects: serde_json::Value, flags: &[&str]| {
-        let mut v: serde_json::Value = serde_json::from_str(&g.to_json()).unwrap();
-        v["career"]["forever_projects"] = serde_json::json!({"completions": projects, "progress": {}});
-        let have = v["career"]["flags"].as_array_mut().expect("the flags are a list");
-        have.extend(flags.iter().map(|f| serde_json::json!(f)));
-        v["career"]["researched"] = serde_json::json!(["process_telemetry", "programming"]);
-        let old = v.to_string().replace("theorize_insight", "bootstrap_tech");
-        assert!(old.contains("bootstrap_tech"));
-        let back = GameState::from_json(&old).expect("loads");
-        assert!(back.saga.timeline.as_ref().unwrap().earth_tech.reached.contains_key("theorize_insight"));
-        for gone in ["program_variables", "program_readings"] {
-            assert!(!back.career.flags.contains(gone));
-        }
-        assert!(back.career.forever_projects.completions.is_empty());
-        assert_eq!(back.career.researched, ["programming".to_string()].into());
-        assert_eq!(GameState::from_json(&back.to_json()).unwrap(), back, "a second load changes nothing");
-        (programs::if_unlocked(&back), programs::meta_open(&back))
-    };
-    assert_eq!(load(serde_json::json!({}), &["program_readings"]), (false, false));
-    assert_eq!(load(serde_json::json!({"conditional_logic": 1}), &[]), (true, false));
-    assert_eq!(load(serde_json::json!({"conditional_logic": 1, "bootstrap": 1}), &[]), (true, true));
-    assert_eq!(load(serde_json::json!({}), &["program_variables"]), (true, true));
-}
-
-/// (452) A saved line that paid for an unlock now research, or bought one that is gone, loads
-/// as the research that took it over, from JSON and from text.
-#[test]
-fn an_old_line_buying_a_replaced_unlock_buys_its_research() {
-    let research = |id: &str| act(Verb::Research, Some(id), None, None);
-    for (verb, old, new) in [
-        ("fund", "conditional_logic", "conditional_logic"),
-        ("fund", "bootstrap", "metaprogramming"),
-        ("research", "process_telemetry", "conditional_logic"),
-    ] {
-        let json = serde_json::json!({"op": "act", "verb": verb, "target": old, "amount": {"n": 5}, "var": "RATE"});
-        let bare = serde_json::json!({"op": "act", "verb": verb, "target": old});
-        for v in [json, bare] {
-            assert_eq!(serde_json::from_value::<Entry>(v).expect("loads"), research(new), "{verb} {old}");
-        }
-        let text = format!("{verb} {}", old.replace('_', " "));
-        assert_eq!(crate::program_text::parse_op(&text).unwrap(), research(new).op, "{text}");
-    }
-}
-
 /// (458) A `research` line whose item is bought for good is done, in this run and every later one:
 /// never locked or failed, and no `until done` waits on it.
 #[test]
@@ -380,33 +329,9 @@ fn no_content_text_names_bootstrap_or_process_telemetry() {
     assert!(read > 10);
 }
 
-/// Ruling 1: `run` replaces `pause` and `resume`; an old saved `pause` line loads as a line
-/// that doesn't read, the rest of its program and the library kept, and an old save's reset
-/// plan is dropped.
+/// The text still reads Run Simulations as the command, not a `run` line.
 #[test]
-fn an_old_save_with_pause_lines_and_a_reset_plan_still_loads() {
-    let r = rules();
-    let g = revealed(&r, 7);
-    let mut v: serde_json::Value = serde_json::from_str(&g.to_json()).unwrap();
-    let lines = serde_json::json!([
-        {"op": "act", "verb": "pause", "target": "data_center", "amount": {"n": 1}},
-        {"op": "command", "command": "idle", "count": 2},
-        {"op": "act", "verb": "resume", "target": "smelter", "amount": "all", "indented": true}
-    ]);
-    v["run"]["programs"][0]["entries"] = lines.clone();
-    v["career"]["library"] = serde_json::json!([{"name": "Old", "entries": lines}]);
-    v["saga"]["reset_plan"] = serde_json::json!({"0": 0});
-    let back = GameState::from_json(&v.to_string()).expect("loads");
-    let want = vec![
-        Entry::new(Op::Unparsed { text: "pause data center 1".into() }),
-        Entry::command("idle", 2),
-        Entry::new(Op::Unparsed { text: "resume smelter all".into() }).indent(),
-    ];
-    assert_eq!(back.run.programs[0].entries, want);
-    assert_eq!(back.career.library[0].entries, want);
-    let why = crate::program_text::parse_op("pause data center 1").unwrap_err();
-    assert!(why.contains("run <building>"), "{why}");
-    // The text still reads Run Simulations as the command.
+fn run_simulations_reads_as_the_command() {
     assert_eq!(crate::program_text::parse_op("run simulations").unwrap(), Op::command("run_simulations", None, 1));
     assert_eq!(crate::program_text::parse_op("3x run simulations").unwrap(), Op::command("run_simulations", None, 3));
 }
@@ -435,27 +360,18 @@ fn equals_and_remainders_read_and_check() {
     assert!(r.apply(&mut g, &Action::SetProgram { program: 0, entries: vec![e] }).is_err(), "% 0");
 }
 
-/// `load talents` (360; 293's `load cortex` still reads) reads first, unless the line reads
-/// whole as `load <name> into <tab>` (a saved program named "cortex ..."); a bare `load
-/// talents` says what it wants. A typed `-` matches a part name's minus sign.
+/// `load talents "<setup>"` (360): the name in quotes, as written; without them the line says so.
+/// A typed `-` matches a part name's minus sign.
 #[test]
 fn load_talents_and_pick_read_as_a_player_types_them() {
     let parse = crate::program_text::parse_op;
-    let cortex = |name: &str| Op::Act { verb: Verb::LoadTalents, target: Some(name.into()), tab: None, amount: None };
-    assert_eq!(parse("load talents \"Late Game\"").unwrap(), cortex("Late Game"));
-    assert_eq!(parse("load cortex Late Game").unwrap(), cortex("Late Game"));
-    assert_eq!(parse("load cortex Into the Night").unwrap(), cortex("Into the Night"));
-    assert_eq!(parse("load cortex A into the B side").unwrap(), cortex("A into the B side"));
-    assert_eq!(
-        parse("load cortex notes into program B").unwrap(),
-        Op::Act {
-            verb: Verb::LoadProgram,
-            target: Some("cortex notes".into()),
-            tab: Some(crate::state::Tab::At(1)),
-            amount: None
-        },
-    );
-    assert_eq!(parse("load talents").unwrap_err(), "load talents \"<setup>\"");
+    let talents = |name: &str| Op::Act { verb: Verb::LoadTalents, target: Some(name.into()), tab: None, amount: None };
+    assert_eq!(parse("load talents \"Late Game\"").unwrap(), talents("Late Game"));
+    assert_eq!(parse("load talents \"A into B\"").unwrap(), talents("A into B"));
+    for bad in ["load talents", "load talents \"\"", "load talents Late Game", "load talents A into B"] {
+        assert!(parse(bad).unwrap_err().contains("in quotes"), "{bad}");
+    }
+    assert!(parse("load cortex \"Late Game\"").is_err());
     let r = rules();
     let g = booted(&r);
     let parsed = crate::program_text::parse(&r, &g, "pick Fund -10%\n");

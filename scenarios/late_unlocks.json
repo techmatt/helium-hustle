@@ -9,6 +9,6 @@
     "flags": ["logic_if"],
     "projects": ["blueprint_archive"],
     "events": ["qpower_boot_sequence", "qfirst_shipment", "qfull_load", "qtrade", "research_lab_built", "first_retirement", "speculators_arrive"],
-    "programs": [[{ "op": "command", "command": "load_pads", "count": 1 }, { "op": "command", "command": "buy_titanium", "count": 1 }]]
+    "programs": [[{ "op": "command", "command": "load_pads", "count": 1 }, { "op": "command", "command": "buy", "target": "titanium", "count": 1 }]]
   }
 }

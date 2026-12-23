@@ -47,17 +47,15 @@ Reading is case-insensitive with any spacing. `20%` is a `percent` reading, `20`
 `amount`. Each line is checked as `set_program` would: one that doesn't read, or can't stand
 where it is, is **red** and kept as an `unparsed` line (an indent deeper than it can hold
 stays in its text, two spaces a level); one that reads but is locked is **amber**; blank lines are dropped. A `#` after a
-statement is red (a comment goes on its own line). **Aliases:** an id for a name
-(`solar_panel`); `≥`, `≤` for `>=`, `<=`, `==` for `=` (comparisons are symbols only); a count as `NX`, `N×`, `N*` or `N x`; `launch` for `launch pads`; (393) the forms of before: `load launch pads`, `launch full pads`, `load pads all`, `set game speed ...`, `assign spare processors ...`;
-`set pads <good> N` for `up to N`; a program tab (lettered A to E) as `program b`, `tab b`,
-`b`, or by number `program 2`, `p2`, `2`, or (442) as `this`, the tab the line runs in, any
-case, written back as `this`; (431) `fund humanist` for `fund humanists`, each
-Fund command by its singular; (461) a name from before 461's renames, `build regolith excavator` for `build excavator`
-(`OLD_NAMES`, seven; inside a saved line's braces too), written back with the new one. Written: `assign processors B
-<N | all>`, `load "<saved program>" into B` (360: the tab by its letter; `program B` still
-reads. 359: the name quoted, keeping its case,
-so a name with a comma reads; the unquoted form of before still reads, its words as they
-stand, and curly quotes read as straight); (410) `load {introspect; fund nationalists} into B`,
+statement is red (a comment goes on its own line). **Shorter forms** read too:
+an id for a name (`solar_panel`); `≥`, `≤` for `>=`, `<=`, `==` for `=` (comparisons are symbols
+only); a count as `NX`, `N×`, `N*` or `N x`; `launch` for `launch pads`, `load pads all` for
+`load pads`; `set pads <good> N` for `up to N`; a program tab (lettered A to E) as `tab b`, `b`,
+or by number `p2`, `2`, or (442) as `this`, the tab the line runs in, any case, written back as
+`this`. A form the game once wrote and has since changed does not read (464:
+[rulings/engine.md](../rulings/engine.md#saves)). Written: `assign processors B
+<N | all>`, `load "<saved program>" into B` (360: the tab by its letter; 359: the name in quotes,
+required, keeping its case, so a name with a comma reads; curly quotes read as straight); (410) `load {introspect; fund nationalists} into B`,
 inline lines in braces, `;` between (outside quotes), written back as each line's own text
 joined by `; `; a block line, note or nested brace inside is red on the `load` line.
 
@@ -66,14 +64,18 @@ count required), `set mass driver <good>`, `focus <track>[, <track>...]` (420: a
 `focus industry, society`; `+` reads as a comma, `industry + society`; written back with
 commas in the tracks' own order, a track named twice once; an empty piece is red), `pick
 <option>` (a part's name or id; the row is inferred), `send science <N>%` (the `%` optional), `pay atlas` or `pay
-atlas <N>%` (the `%` optional), `load talents "<setup>"` (quoted as `load`'s; 360: 293's
-`load cortex <setup>` still reads),
+atlas <N>%` (the `%` optional), `load talents "<setup>"` (quoted as `load`'s),
 `set speed <N>x` or `set speed pause` (359; `10` reads as `10x`). A command's name is tried before the `run` verb, so
-`run simulations` and `3x run simulations` are the command. An old `pause ...` or `resume
-...` line is red: "pause is gone: run <building> <N | all> sets how many run". A saved
-program from before 293 holding one loads it as an `unparsed` line of its words ("pause data
-center 1"), so its program and the library still load; any other unreadable saved line is
-still refused.
+`run simulations` and `3x run simulations` are the command.
+
+**Saved lines** (464; `state::stored`: a tab's lines, a cleared tab's, a Library program's, an
+imported library's). A saved line this build can't read (a kind of line, verb or reading it
+doesn't have, or a name not in the content: `programs::names_exist`), or one that can't stand
+where it is (463), is kept as an `unparsed` line of its words, so its program loads whole; the
+lines in its block, and an `else` or `else if` left without its `if`, are kept as text with it,
+their indent in their words, so no body runs without its condition (`programs::settle`). It may be
+longer than `line_text_max`. The lines of an action (`set_program`, `edit_program`) get none of
+this: one that doesn't read refuses the action.
 
 **Readings** ([programs-readings.md](programs-readings.md)), written: a resource's name (`20%`
 a percent, `20` an amount), `free processors`, `free land`, `idle pads`, `returning pads`, `<resource> per day`,

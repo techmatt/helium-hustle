@@ -512,7 +512,7 @@ fn skilled_from_record(
     let log = crate::load_log(path)?;
     let Some(rec) = &log.record else {
         return Err(Fail::Check(format!(
-            "{path}: no play record: logs written before 135 keep none, so --skilled can't read this one. A plain vs-human replays it on a build of its own revision (scripts/baseline.py)."
+            "{path}: no play record, so --skilled can't read this one. A plain vs-human replays it on a build of its own revision (scripts/baseline.py)."
         )));
     };
     refuse_accelerated(path, &log, include_accelerated)?;

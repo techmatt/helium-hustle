@@ -14,8 +14,7 @@ general expressions.
 **The table.** The career holds one table of variables (`Career.variables`): each one's
 name and initial value. The table is kept across retirements and timelines, as the library
 is. Each run starts every current value (`Run.variables`) from its initial value
-(`variables::start_run`, at `career::new_run`). A save carries both; an older save loads
-with none. The table holds at most `variable_max` variables (a loaded program's may pass
+(`variables::start_run`, at `career::new_run`). A save carries both. The table holds at most `variable_max` variables (a loaded program's may pass
 that, below).
 
 **Names.** A name is capital letters, digits and underscores, starting with a letter, at

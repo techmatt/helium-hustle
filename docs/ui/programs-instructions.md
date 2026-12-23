@@ -31,8 +31,8 @@ group never split between them.
   factories>` in Commands and `fund <ideology> [up to rank K]` beside `fund <project>`, each inserting its
   first command's line (`fund nationalists`). In Blocks a pad row has a good dropdown
   (all, or one good, once program logic is open) and a Fund or Overclock row a dropdown
-  of its family's commands. No old form is listed (they still read:
-  [rules/programs-text.md](../rules/programs-text.md)).
+  of its family's commands. The shorter forms Text reads are not listed
+  ([rules/programs-text.md](../rules/programs-text.md)).
 - **Inserting a shape** adds its line filled with defaults: the first thing it can name,
   preferring one usable now (a building or research affordable, a row's part reached and
   unpicked); counts and amounts 2; `send science` at the funnel's share now; an `if` at

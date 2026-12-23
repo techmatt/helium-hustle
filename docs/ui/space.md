@@ -67,7 +67,7 @@ the moment (252); the Space tile pulses while scouts are here.
 wave holds no clock, a fall's still does (Matt, Dec 11). `ArrivalBattle` (embedded) replaces the cards with a slim strip (our
 ships by type, the swarm's, the strength matchup, waves to come, Skip) and the fight takes the rest
 (the matchup: each side's combined strength as the wave began, the summary's "224 vs 100"; Matt,
-Dec 12, 344: was per-ship multipliers; a fall saved before summaries keeps those, "per ship"); at
+Dec 12, 344); at
 the end a result banner with the battle summary (273: both sides' strength, what's behind it,
 a loss's likely cause; [battle-summary.md](battle-summary.md)) and Continue (after a
 fall, on to its scene). The strip's Continue works while the wave plays (398): it skips to

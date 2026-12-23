@@ -160,5 +160,4 @@ fall, `wave_won`), 2.6 Silence the Resonator
 Epilogue ([../arc.md](../arc.md)); nav tiles `timeline`, `earth_lab`, `vault`,
 `dyson`. Fixed in code (`timeline.rs`):
 `swarm_revealed`, `tachyon`, `dyson_sphere`, the `vault` flag and
-`REPEL_FROM_ACT`. A save from before the Earth Tech rename loads `earth_science` as
-`earth_tech_points`, and one from before 293 drops `saga.reset_plan` (`GameState::from_json`, an older autosave the web app tries on this build included).
+`REPEL_FROM_ACT`.

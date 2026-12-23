@@ -111,9 +111,8 @@ state as it stops (the set stops at its first win: the next timeline's day 0) to
 `DIR/<seed>.json`, and `hh-sim timelines --save F` the same for one career. `hh-sim timelines
 --from F --timelines N --player P [--ideology X] [--knobs K] [--config C]` plays N more
 timelines from that state (its `achievements` list counts what the career already held),
-under its own saved config or, with `--config`, under C (375). A state from before 444 (its
-`track_total` 100,000) doesn't compare: its track points are a tenth of this build's scale,
-and nothing converts them (448). A set's state keeps its startup program, so Metaprogramming would load
+under its own saved config or, with `--config`, under C (375). A state another build
+saved is tried as it is; nothing converts one (464). A set's state keeps its startup program, so Metaprogramming would load
 the set's hypervisor each run: set `career.startup` to null before a generalist plays it.
 `{seed}` in F is the seed, so `--from DIR/{seed}.json` plays each seed's own state and farms
 with the states under `experiments/results/<item>/farm/` ([farming.md](farming.md)). 366's boredom-tools read played

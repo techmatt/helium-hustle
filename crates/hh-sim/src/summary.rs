@@ -28,8 +28,7 @@ pub fn tables(games: &[Value], ms: &Milestones) -> String {
         let runs = g["runs"].as_array().cloned().unwrap_or_default();
         let current = g["current"].as_object().map(|_| g["current"].clone());
         for (r, under_way) in runs.iter().map(|r| (r, false)).chain(current.iter().map(|r| (r, true))) {
-            // A run's length: `days` in games.jsonl written before 032.
-            let ticks = num(if r["ticks"].is_null() { &r["days"] } else { &r["ticks"] });
+            let ticks = num(&r["ticks"]);
             let credits = num(&r["credits_earned"]);
             let ended = if under_way {
                 "-"

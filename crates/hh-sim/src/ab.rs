@@ -389,11 +389,6 @@ fn make_states(o: &Opts, seeds: &[u64]) -> Result<usize, Fail> {
             o.states
         ))
     };
-    // Before 411 the key was free text in `key.txt`: such states are never read as this fork's.
-    let legacy = format!("{}/key.txt", o.states);
-    if std::path::Path::new(&legacy).exists() {
-        return Err(other(format!("{legacy} is an older build's key")));
-    }
     o.key.found(&o.key_file()).map_err(other)?;
     if missing.is_empty() {
         return Ok(0);

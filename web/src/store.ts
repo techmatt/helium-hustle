@@ -980,8 +980,8 @@ export function unmarkWaitingStartup(): void {
 // run and of the current timeline, each a state the engine wrote, loaded by the Menu's
 // "Restart this run" and "Restart this timeline" (saves.ts `restart`), free. A new run
 // replaces the run's point; a new timeline replaces both; nothing older is kept. A game
-// loaded partway through a run that brought no points (a debug checkpoint, a save from
-// before 396) has none until its next run starts.
+// loaded partway through a run that brought no points (a debug checkpoint) has none until its
+// next run starts.
 
 let points: Points = NO_POINTS;
 /** The run and timeline of the game in hand as `refresh` last saw them (null: a game just
@@ -1036,7 +1036,7 @@ function capturePoints(both: boolean): void {
   keepPoints(points);
 }
 
-/** A game loaded with a point missing (a debug checkpoint, a save from before 396): the
+/** A game loaded with a point missing (a debug checkpoint): the
  * points its own state gives. A run's first day is that run's point; it is the timeline's
  * too when it is the timeline's first run (run 1 of a later timeline; Act 2's first run,
  * the career's second since Act 1 is one run, 288; or a new game's first day). */
@@ -2111,8 +2111,8 @@ const savesHost = {
     for (const [k, v] of Object.entries(settings)) if (k.startsWith(STORAGE_PREFIX) && !NOT_SETTINGS.has(k)) storageSet(k, v);
     storageSet(LIBRARY_KEY, JSON.stringify(libraries.programs));
     storageSet(TALENTS_KEY, JSON.stringify(libraries.talents));
-    // 435: the backup's startup mark; a backup from before it has none, and the game the
-    // page reloads to gives its own.
+    // 435: the backup's startup mark; with none ever stored, the game the page reloads to
+    // gives its own.
     if (libraries.startup === undefined) storageRemove(STARTUP_KEY);
     else storageSet(STARTUP_KEY, markText(libraries.startup));
   },
@@ -2162,48 +2162,15 @@ function engineTakes(action: Action): boolean {
   }
 }
 
-/** The most of an unread line's JSON kept as its `unparsed` text (the engine caps a line's
- * text; `loads` below checks the result against the engine itself). */
-const UNREAD_TEXT_MAX = 120;
-
-/** A file's program as the engine reads it: a line it no longer knows is kept as an
- * `unparsed` line holding the start of its JSON (the editor marks it as any bad line);
- * null for a program it refuses even so (its name). A program mended so is tried as the
- * Library's Load would load it: if its blocks no longer stand (a block's own line was the
- * unread one), its lines are kept unindented instead. */
-function readableProgram(p: LibrariesFile['programs'][number]): Loadout | null {
-  const takes = (x: unknown) => engineTakes({ type: 'import_library', library: [x] } as Action);
-  if (takes(p)) return p as Loadout;
-  const entries = p.entries.map((e) => {
-    if (takes({ name: 'x', entries: [e] })) return e as Record<string, unknown>;
-    const depth = Number((e as { depth?: unknown } | null)?.depth) || 0;
-    return { op: 'unparsed', text: JSON.stringify(e).slice(0, UNREAD_TEXT_MAX), ...(depth > 0 ? { depth } : {}) } as Record<string, unknown>;
-  });
-  const fixed = { ...p, entries };
-  if (!takes(fixed)) return null;
-  const loads = (x: unknown): boolean => {
-    try {
-      engine.apply(engine.apply(game.state, { type: 'import_library', library: [x] } as Action), { type: 'load_loadout', loadout: 0, program: 0 });
-      return true;
-    } catch {
-      return false;
-    }
-  };
-  if (loads(fixed)) return fixed as Loadout;
-  const flat = { ...p, entries: entries.map(({ depth: _, ...e }) => e) };
-  return (loads(flat) ? flat : fixed) as Loadout;
-}
-
 /** Import libraries: the file's programs and talent setups merged into the libraries by
- * name. A new name is added; a name already held is replaced (`overwrite`) or left. Says
+ * name. The engine keeps a line it can't read as an `unparsed` one (hh-core `state::stored`). A new name is added; a name already held is replaced (`overwrite`) or left. Says
  * what it did in the notice line. */
 export function importLibraries(f: LibrariesFile, overwrite: boolean): void {
   if (stoodDown) return setNotice(ANOTHER_TAB);
   const why = heldBy();
   if (why || pilotBusy()) return setNotice(`Import libraries: close the ${why ?? 'autopilot'} first.`);
-  const programs = f.programs.map(readableProgram);
+  const readPrograms = (f.programs as Loadout[]).filter((p) => engineTakes({ type: 'import_library', library: [p] }));
   const talents = f.talents.filter((t) => engineTakes({ type: 'import_talents', talents: [t] } as Action));
-  const readPrograms = programs.filter((p): p is Loadout => p !== null);
   const before = store.view;
   const held = libraryClashes({ ...f, programs: readPrograms, talents });
   const refused = f.programs.length - readPrograms.length + (f.talents.length - talents.length);
@@ -2317,7 +2284,7 @@ export async function start(): Promise<void> {
       const loadedView = engine.view(s.state); // throws if the engine can't read it
       const fast = fastSpeeds(loadedView);
       game = { state: s.state, seed: s.seed, scenario: s.scenario, actions: s.actions, careerId: s.careerId ?? '' };
-      // A save from before play logs: its log starts now, carrying the actions so far.
+      // A game with no log yet (a Menu load, a checkpoint): it starts now, carrying the actions so far.
       const fresh = !game.careerId;
       if (fresh) game.careerId = openLog(logGame(), game.actions, s.humanFrom, s.checkpoint);
       startedFrom = s.checkpoint ?? null;
@@ -2338,10 +2305,10 @@ export async function start(): Promise<void> {
       // 290: from here on the career plays on newer rules or config than its log's header
       // names, so its actions past this line don't replay on the header's.
       if (rebased && !fresh) playlog.log('rebased', rebased);
-      // A save from before play records (or a new log) starts its record now, mid-career.
+      // A new log (or a save with no record) starts its record now, mid-career.
       startRecorder(game.state, fresh ? null : (s.record ?? null), true);
       how = 'save';
-      // A speed no longer offered (an older save's 2000x or 10000x debug speed) reloads as 1x;
+      // A speed the game does not offer reloads as 1x;
       // 50x or 200x without Accelerated Scheduling as 10x.
       const normal = (x: unknown): x is Speed => isSpeed(loadedView, x);
       const offered = (x: Speed) => offeredSpeed(loadedView, x, fast);
@@ -2377,8 +2344,7 @@ export async function start(): Promise<void> {
       // A run summary left open is still open, and so is a fall.
       store.summary = s.summary ?? null;
       // Only the fall's phase is saved: its summary is the engine's `saga.last_end`, read
-      // again (a save from before 345 carries a summary of its own, in whatever shape its
-      // build wrote, and it is ignored).
+      // again.
       const end = store.view.saga.last_end;
       const phase = s.fall?.phase;
       store.fall = end && (phase === 'battle' || phase === 'story' || phase === 'summary') ? { phase, summary: end } : null;

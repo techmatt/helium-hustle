@@ -560,7 +560,7 @@ fn a_loss_names_the_production_lever_to_build() {
     assert!(s.ratio > Fx::ONE, "{}", s.ratio);
     assert_eq!((s.cause.as_deref(), s.build.as_deref()), (Some("estimate"), Some("shipyard_output")));
     f.levers = None;
-    assert_eq!(crate::view::battle_summary(&r, &f).build, None, "a record from before 278");
+    assert_eq!(crate::view::battle_summary(&r, &f).build, None, "none recorded");
 }
 
 /// Wave achievements (Matt, Dec 7; 290): each wave beaten for the first time, in any timeline,

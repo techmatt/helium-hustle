@@ -28,8 +28,7 @@ runs only if its full cost can be paid ([commands.md](commands.md)).
 reads: it is saved, cleared with the run and left out of the state's fingerprint, so it moves
 no replay or golden constant. The Ideologies panel's columns show it beside what one Fund
 does now, `fund_push`'s and the cut's factors by name (`view.ideology_funding`: the
-timeline-record factor as "record", then each live source of `ideology_cross_mult`); a
-change the tally doesn't hold (a save from before it) is shown apart.
+timeline-record factor as "record", then each live source of `ideology_cross_mult`).
 
 **Ranks.** Rank *n* costs `rank_base_score × rank_growth^(n−1)` score, so the score that
 reaches rank *n* is

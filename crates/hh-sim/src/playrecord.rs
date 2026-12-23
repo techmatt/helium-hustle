@@ -5,7 +5,7 @@
 //!
 //! Five kinds of line, each with the career `tick` and the `run` and `day` it is about:
 //! - `record_start`: the record's format, and whether it began mid-career (`resumed`, a
-//!   save from before records, so its first milestones read late);
+//!   game loaded without its record, so its first milestones read late);
 //! - `snapshot`, about every [`SNAPSHOT_DAYS`] run days and on each run's first look:
 //!   resources and buildings owned (whole numbers, zeros left out), ideology ranks,
 //!   boredom, credits earned this run, and what each part-paid project has been paid;
@@ -53,7 +53,7 @@ pub enum Line {
         /// Credits earned this run so far.
         earned: i64,
         /// What each project under way has been paid toward its next completion, by
-        /// resource (193; absent in an older log, and while nothing is part-paid).
+        /// resource (193; absent while nothing is part-paid).
         #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
         funding: BTreeMap<String, BTreeMap<String, i64>>,
     },
@@ -75,7 +75,7 @@ pub enum Line {
         day: u64,
         earned: i64,
         per_day: f64,
-        /// `forced` or `chosen` (absent in a log from before 147).
+        /// `forced` or `chosen` (none in a play log from before 147, which the sim still reads).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         reason: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -218,10 +218,8 @@ pub struct Recorder {
     earned: Fx,
     /// The run and day of the last snapshot.
     snapshot: Option<(u32, u64)>,
-    /// What the `event` lines are the differences from; none in a recorder saved before
-    /// 147 (its first observation sets it, silently).
-    #[serde(default)]
-    seen: Option<Seen>,
+    /// What the `event` lines are the differences from.
+    seen: Seen,
 }
 
 impl Recorder {
@@ -232,7 +230,7 @@ impl Recorder {
             run: g.career.run_number,
             earned: g.run.stats.credits_earned,
             snapshot: None,
-            seen: Some(Seen::now(r, g)),
+            seen: Seen::now(r, g),
         };
         let start = Line::RecordStart {
             format: FORMAT.into(),
@@ -262,7 +260,7 @@ impl Recorder {
                 let summary = g.career.last_run.as_ref().map(|l| RunSummary {
                     buildings_built: l.stats.buildings_built,
                     research: l.stats.research_completed,
-                    projects_done: self.seen.as_ref().map_or(0, |s| s.run_projects),
+                    projects_done: self.seen.run_projects,
                     shipments: l.stats.shipments,
                 });
                 out.push(Line::RunEnd {
@@ -279,13 +277,8 @@ impl Recorder {
             self.run = g.career.run_number;
         }
         let now = Seen::now(r, g);
-        match &mut self.seen {
-            None => self.seen = Some(now),
-            Some(seen) => {
-                for event in seen.diff(now, g, new_run) {
-                    out.push(Line::Event { tick: g.tick, run: g.career.run_number, day: g.run.day, event });
-                }
-            }
+        for event in self.seen.diff(now, g, new_run) {
+            out.push(Line::Event { tick: g.tick, run: g.career.run_number, day: g.run.day, event });
         }
         self.marks.tracker.after_state(g);
         let at = |h: &Hit, key: String| Line::Landmark { tick: g.tick, run: h.run, day: h.day, landmark: key };
@@ -509,12 +502,6 @@ mod tests {
         }
         assert_eq!(record.snapshots, snaps);
         assert!((900 / SNAPSHOT_DAYS - 1..=900 / SNAPSHOT_DAYS + 2).contains(&snaps), "{snaps} snapshots");
-        // A recorder saved before 147 (no `seen`) restores, and starts its events silently.
-        let mut old = serde_json::to_value(&rec).unwrap();
-        old.as_object_mut().unwrap().remove("seen");
-        let mut old: Recorder = serde_json::from_value(old).unwrap();
-        old.before(&s.state);
-        assert!(!old.observe(&ms, &s.rules, &s.state, true).iter().any(|l| matches!(l, Line::Event { .. })));
         // A recorder survives a save: the same lines after a round trip.
         let back: Recorder = serde_json::from_str(&serde_json::to_string(&rec).unwrap()).unwrap();
         let (mut a, mut b) = (rec, back);

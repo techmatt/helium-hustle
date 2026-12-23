@@ -24,7 +24,7 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   (no unlock hint, no how-to line in either mode, no empty-program hint); the rules they
   described stand. A Blocks number field selects its text on a click or focus, and a drag
   inside it selects text without dragging the row.
-- **Text mode (2026-11-22).** The block view's words, `#` notes kept, aliases fine; red
+- **Text mode (2026-11-22).** The block view's words, `#` notes kept, typing shortcuts fine; red
   and amber lines kept; saved on Apply or leaving; copy/paste is import/export.
   **Auto-apply (Matt, Dec 17; 391).** Paused, edits apply on their own about 300 ms after
   typing stops (Apply's own apply, red lines kept), the button disabled reading "Applied".
@@ -60,8 +60,7 @@ off in 426). Variables and the right column (Variables, Library, All instruction
   (engine display state `Program.repeats`, cleared when the lines change).
 - **Repeat counts lead (2026-11-23).** `4x sell cloud compute`; a trailing number is always
   an argument (`run data center 1`, `build solar panel up to 2`, `fund <project> 50`). The
-  old trailing count no longer reads (red, its reason naming the new form); saved state is
-  unaffected. *Default (071):* `4X`, `4×`, `4*` and `4 x` read as `4x`.
+  old trailing count no longer reads (red, its reason naming the new form). *Default (071):* `4X`, `4×`, `4*` and `4 x` read as `4x`.
 - **Program rows keep their height (Matt, Dec 11; 334; the right column's list too, Dec 12).**
   In the Programs view and the right column's list a row never changes height for its
   status, running or paused, so editing never shifts rows under the pointer: an error or

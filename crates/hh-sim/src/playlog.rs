@@ -539,7 +539,7 @@ pub fn replay(log: &Log, milestones: &Milestones) -> Result<Replayed, String> {
 /// One line on the log's play record: what it holds, or that the log has none.
 pub fn record_line(log: &Log) -> String {
     match &log.record {
-        None => "play record: none (logs written before 135 keep none)".to_string(),
+        None => "play record: none".to_string(),
         Some(r) => format!(
             "play record: {} snapshots, {} milestones, {} landmarks, {} events, {} runs ended{}",
             r.snapshots,
@@ -549,7 +549,7 @@ pub fn record_line(log: &Log) -> String {
             r.runs.len(),
             match r.start {
                 Some((_, run, day, true)) =>
-                    format!("; begun mid-career at run {run} day {day} (a save from before records)"),
+                    format!("; begun mid-career at run {run} day {day} (a game loaded without its record)"),
                 _ => String::new(),
             }
         ),

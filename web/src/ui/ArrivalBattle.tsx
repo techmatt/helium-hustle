@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { type BattleSummary, type SwarmView, type WaveFight } from '../engine';
 import { BattleSummaryPanel } from './BattleSummary';
-import { mult, num } from '../format';
+import { num } from '../format';
 import { DEFS, TICKS_PER_SECOND } from './battleData';
 import { Bar, PanelLine } from './common';
 import { AFTER_END_TICKS, Arrival, Ending, Readouts, TypeIcon, replayFailed } from './BattleView';
@@ -62,7 +62,7 @@ export function ArrivalBattle({
   auto?: boolean;
   /** Drawn on the Space screen (250): a battle strip and the field, no takeover frame. */
   embedded?: boolean;
-  /** The wave's battle summary (273), shown once it is over; none for a fall saved before it. */
+  /** The wave's battle summary (273), shown once it is over. */
   summary?: BattleSummary | null;
   /** The swarm view of the battle's day: what built the fleet (the summary's lower lines). */
   behind?: SwarmView | null;
@@ -260,8 +260,8 @@ export function ArrivalBattle({
           <div class="space-card space-card-slim" data-testid="battle-matchup">
             <div class="space-card-title">Strength</div>
             {/* 344 (Matt): each side's combined strength as the wave began, the summary's
-                "1,142 vs 334"; a fall saved before summaries (273) keeps the per-ship multipliers. */}
-            {summary ? (
+                "1,142 vs 334". */}
+            {summary && (
               <>
                 <div class="space-card-big space-matchup-slim">
                   <span class="space-earth-text">{num(summary.earth.strength, 0)}</span>
@@ -269,15 +269,6 @@ export function ArrivalBattle({
                   <span class="space-swarm-text">{num(summary.swarm.strength, 0)}</span>
                 </div>
                 <div class="space-card-sentence">Our fleet's combined strength against the wave's, as it began: an estimate.</div>
-              </>
-            ) : (
-              <>
-                <div class="space-card-big space-matchup-slim">
-                  <span class="space-earth-text">{mult(start.combat_strength)}</span>
-                  <span class="space-vs"> vs </span>
-                  <span class="space-swarm-text">{mult(start.swarm_strength)}</span>
-                </div>
-                <div class="space-card-sentence">Per ship: our ships' hull and fire against the swarm's, ours with ship tech, the swarm's from its own strength and intel.</div>
               </>
             )}
           </div>

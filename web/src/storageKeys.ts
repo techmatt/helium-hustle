@@ -3,8 +3,8 @@
 // `storageSet`, `storageRemove`). All start `hh` (`STORAGE_PREFIX`): the Menu's Wipe
 // everything removes every such key, and Export everything keeps the ones that are settings,
 // which is every key not in `NOT_SETTINGS`. A new key goes here, and in `NOT_SETTINGS` when a
-// backup's settings must not carry it. Two prefixes are in use, `hh.` and `hh-`; a stored key
-// is never renamed without reading the old one.
+// backup's settings must not carry it. Two prefixes are in use, `hh.` and `hh-`. A key
+// is not renamed: the old one would not be read (464), and what it held would be lost.
 //
 // Not through this file: index.html's inline script reads `hh.theme` before the first paint,
 // and the browser scripts (web/scripts/e2e.mjs, qa.mjs, cdp.mjs) write keys as plain strings.

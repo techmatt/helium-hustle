@@ -32,7 +32,7 @@ be replayed exactly and set against the sim players (`hh-sim playlog`, `hh-sim v
   project completion and this-run rank 5 is met, an `event` per happening (kinds: `Seen`
   in `playrecord.rs`), and a `run_end` (credits a day, `reason` forced or chosen, a `summary`).
   The store feeds the recorder every state it reaches. A recorder that throws is turned off, never
-  the game. It is saved with the game; a save from before records starts one `resumed`.
+  the game. It is saved with the game; a save without one starts one `resumed`.
 
 **A log's state at a tick:** `hh-sim playlog` only measures. To see a day's stock, flows,
 shortfalls and rates in a replayed log, use 392's trace,

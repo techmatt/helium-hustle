@@ -145,13 +145,12 @@ what each is for and the tests and e2e sections that assert on them,
   the config is pinned beside it by its hash (`Config::hash`).
 - **Web saves**: the state, tagged with `RULES_REVISION` and the config hash; one from
   another revision or config is tried as it is, and one the engine can't read is set aside,
-  never deleted. Loading (`GameState::from_json`) migrates in two easy ways, allowed
-  when they help development ([rulings/engine.md](rulings/engine.md#saves)): renamed ids
-  (`RENAMED_IDS`), and a state from before career-flag research (`flag_research` reads
-  false by its serde default) gets the flags its career is past
-  (`research::grant_past_flags`; `tests/programming.rs`). Nearly every state struct (`GameState`, `Run`, `Career`, `Saga`) refuses unknown
-  fields (`deny_unknown_fields`), so removing a state field breaks every older save unless
-  `from_json` drops it, as it drops 293's `saga.reset_plan`.
+  never deleted. Loading converts nothing
+  ([rulings/engine.md](rulings/engine.md#saves)): `GameState::from_json` is a plain parse, and a
+  program line that doesn't read is kept as text ([rules/programs-text.md](rules/programs-text.md),
+  *Saved lines*). Nearly every state struct (`GameState`, `Run`, `Career`, `Saga`) refuses unknown
+  fields (`deny_unknown_fields`), so removing a state field breaks every save that holds it
+  unless its key is read and dropped, as `career.flag_research` is (saves up to revision 182).
 
 ## The view
 

@@ -29,5 +29,4 @@ pointer goes to the line after the last kept one above (wrapping). A loop around
 for the edit (458: [programs-blocks.md](programs-blocks.md), *Until done*). A repeat keeps its days done,
 unless its count (446: a variable's value then) is now at or under them: the pointer moves on. Repeat records,
 today's outcomes and this pass's results move with their lines (a line edited into another
-has none). A body line carries `"depth": N` (left out at 0; a line
-saved before 311 with `"indented": true` reads as depth 1).
+has none). A body line carries `"depth": N` (left out at 0).

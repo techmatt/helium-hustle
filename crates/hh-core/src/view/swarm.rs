@@ -268,12 +268,6 @@ pub fn build(r: &Rules, g: &GameState) -> Option<SwarmView> {
         .filter(|(_, x)| **x > Fx::ZERO)
         .map(|(k, x)| PartView { label: built_label(k), amount: *x })
         .collect();
-    // A save from before the totals were kept (368) holds a level they don't cover: its rest
-    // as its own line, so the parts sum to the level.
-    let kept = sw.concern_from.values().fold(Fx::ZERO, |s, x| s.saturating_add(*x));
-    if sw.concern_since.is_some() && sw.concern > kept {
-        concern_built.push(PartView { label: "Before this was tracked".to_string(), amount: sw.concern - kept });
-    }
     concern_built.sort_by_key(|p| std::cmp::Reverse(p.amount));
     let production_parts = scouts::production_terms(r, sw, d)
         .into_iter()

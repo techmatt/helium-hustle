@@ -43,12 +43,12 @@ pub struct BattleSummary {
     pub odds: Fx,
     /// Earth's production-side levers as the fight began (278): `alert_level`,
     /// `shipyard_output`, `ship_tech`, each now and the most this timeline could reach
-    /// (empty for a record from before 278).
+    /// (empty for a fight with none recorded).
     pub levers: Vec<Lever>,
     /// After a loss, the lever to build (278): for too few ships the alert level or shipyard
     /// output, for strength ship tech, whichever has the most headroom (most over now) of at
     /// least 5%; for any other cause, and failing those, the one of the three with the most.
-    /// `None` for a win, a record from before 278, or no lever with room.
+    /// `None` for a win, or no lever with room.
     pub build: Option<String>,
 }
 
@@ -111,7 +111,7 @@ pub struct SwarmSide {
     /// The wave's threat (278, `battle::wave_threat`): `base` and `extra` include it, and
     /// the waves' `swarm_scale` (327).
     pub threat: Fx,
-    /// The waves' `swarm_scale` the units' line counts (327; 1 for a record from before it):
+    /// The waves' `swarm_scale` the units' line counts (327):
     /// its own row under the units, as the threat's (329: "41 units 190, threat ×0.7" didn't
     /// multiply up).
     pub scale: Fx,
@@ -183,21 +183,19 @@ pub fn summarize(r: &Rules, f: &WaveFight) -> BattleSummary {
     // A rank multiplier of 1 gives every rank the same strength: no rank to read back.
     // Above 1 the strength rises with the rank (to `Fx::MAX`), so the walk ends at the
     // first rank at or past the record's.
-    let walk = |of: &dyn Fn(u32) -> Fx| {
-        (0..u32::MAX).map(|k| (k, of(k))).find(|&(_, x)| x >= ss).filter(|&(_, x)| x == ss).map(|(k, _)| k)
-    };
-    // 327: the start's strength is the waves' `swarm_scale` times intel's; a record from
-    // before the scale (a save of revision 121 or older) holds intel's alone, scale 1.
-    let (intel_rank, scale) = if scouts::strength(r, 1) == scouts::strength(r, 0) {
-        (None, rules.cfg.waves.swarm_scale)
-    } else if let Some(k) = walk(&|k| scouts::arrival_strength(r, k)) {
-        (Some(k), rules.cfg.waves.swarm_scale)
+    // 327: the start's strength is the waves' `swarm_scale` times intel's.
+    let scale = rules.cfg.waves.swarm_scale;
+    let intel_rank = if scouts::strength(r, 1) == scouts::strength(r, 0) {
+        None
     } else {
-        let k = walk(&|k| scouts::strength(r, k));
-        (k, if k.is_some() { Fx::ONE } else { rules.cfg.waves.swarm_scale })
+        (0..u32::MAX)
+            .map(|k| (k, scouts::arrival_strength(r, k)))
+            .find(|&(_, x)| x >= ss)
+            .filter(|&(_, x)| x == ss)
+            .map(|(k, _)| k)
     };
     // The scale counts with the wave's units (its size, which only more ships answer),
-    // intel's part as the strength factor, as before the scale.
+    // intel's part as the strength factor.
     let intel = intel_rank.map_or_else(|| ss / scale, |k| scouts::strength(r, k));
     let (wave_base, extra) = (wave_base * threat * scale, extra * threat * scale);
     let swarm = SwarmSide {

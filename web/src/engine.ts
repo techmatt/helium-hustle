@@ -286,8 +286,7 @@ export interface Clause {
  * plus or minus a number. */
 export type SetValue = { number: Fx } | { reading: Reading } | { add: Fx } | { sub: Fx };
 
-/** The verbs of an `act` line (hh-core `state::Verb`; a pad verb's line saved before 393
- * reads as its command's line, 398). */
+/** The verbs of an `act` line (hh-core `state::Verb`). */
 export type Verb =
   | 'set_pads'
   | 'run'
@@ -717,8 +716,6 @@ export interface AxisFunding {
   gained: Fx;
   /** What funding each other faction took this run (zero or negative), in axis order. */
   losses: { axis: string; moved: Fx }[];
-  /** The change the run's tally doesn't hold (a save from before it; 0 otherwise). */
-  other: Fx;
   /** One Fund of this axis adds `gain` = `gain_base` × `gain_factors`. */
   gain: Fx;
   gain_base: Fx;
@@ -1206,9 +1203,8 @@ export interface EndSummary {
   wave_bonus: Fx;
   before: RecordsView;
   after: RecordsView;
-  /** Each arrival wave it fought, summed up (273), as `end.battles`; absent in a fall
-   * saved before 273. */
-  battle_summaries?: BattleSummary[];
+  /** Each arrival wave it fought, summed up (273), as `end.battles`. */
+  battle_summaries: BattleSummary[];
 }
 
 /** One part of a "Pick one" Earth Tech upgrade (hh-core `view::TechPartView`). */
@@ -1876,7 +1872,7 @@ export interface WaveFight {
   ships_left: number;
   ticks: number;
   fingerprint: string;
-  /** Earth's production-side levers as it began (278); absent before 278. */
+  /** Earth's production-side levers as it began (278). */
   levers?: { alert_fill: Fx; shipyard: Fx; shipyard_most: Fx; ship_tech: Fx; ship_tech_most: Fx } | null;
 }
 

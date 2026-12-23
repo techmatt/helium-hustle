@@ -28,8 +28,7 @@ export interface PagedActions {
   actionsTail: Stamped[];
 }
 
-/** `hh.save`'s actions: the whole list inline (no IndexedDB, and every save before 398), or
- * paged. */
+/** `hh.save`'s actions: the whole list inline (no IndexedDB), or paged. */
 export type PackedActions = { actions: Stamped[] } | PagedActions;
 
 export function isPaged(x: unknown): x is PagedActions {

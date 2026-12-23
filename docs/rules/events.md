@@ -49,10 +49,9 @@ complete-quest cheat completes the waiting quest). Each check:
    later quest skips to.
 
 Quests complete once per career. Their conditions read this run, so progress that isn't
-latched (cumulative He-3, shipments, science made) starts over after a retirement. A chain
-quest added before a completed one (1.2 Smelting, 288) counts completed in a save or
-scenario past it: `events::fill_chain`, on load and at a scenario's start, completes every
-chain quest before the last completed one.
+latched (cumulative He-3, shipments, science made) starts over after a retirement. A
+scenario may name only its last completed quest: `events::fill_chain`, at its start, completes
+every chain quest before that one.
 
 **Quest start.** The first time a chain quest becomes active in the career (as the check
 reaches it), its `on_start` grants are added to the run's stock, once: a retirement doesn't

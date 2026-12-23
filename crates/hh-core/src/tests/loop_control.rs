@@ -216,7 +216,7 @@ fn the_list_and_completion_offer_them() {
     assert_eq!(rest("cont", 0).as_deref(), Some("inue"));
 }
 
-/// A `break` in an old save (the pause, before 463) is the new `break`: with no loop it loads as
+/// A saved `break` with no loop around it loads as
 /// text with its error, and one in a saved inline load likewise. The program loads whole,
 /// plays, loads from the Library and takes an edit.
 #[test]

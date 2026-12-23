@@ -370,7 +370,6 @@ pub fn opens_from(n: &CortexNode, ok: impl Fn(&str) -> bool) -> bool {
 /// Takes one rank back from `id` in `setup` (its pick goes with its last rank); false when
 /// it holds none.
 fn take_rank(setup: &mut CortexSetup, id: &str) -> bool {
-    ensure_order(setup);
     let Some(k) = setup.ranks.get_mut(id) else { return false };
     *k -= 1;
     if *k == 0 {
@@ -415,55 +414,6 @@ fn parse_entry(e: &str) -> (&str, Option<u32>) {
 
 fn entry_node(e: &str) -> &str {
     parse_entry(e).0
-}
-
-/// A setup's order (290): the order its talents were taken. One saved without an order
-/// gets one from the tree, core outward: each node the talents so far open takes its ranks, in content order, until none moves; any left (not joined to the
-/// core) follow in content order, then the Theorems.
-pub fn order_of(setup: &CortexSetup) -> Vec<String> {
-    if !setup.order.is_empty() || setup.is_empty() {
-        return setup.order.clone();
-    }
-    let c = &content().cortex;
-    let mut built = CortexSetup::default();
-    let mut out = Vec::new();
-    let put = |built: &mut CortexSetup, out: &mut Vec<String>, n: &CortexNode| {
-        let want = setup.rank(&n.id);
-        let have = built.rank(&n.id);
-        let pick = setup.picks.get(&n.id).copied();
-        for _ in have..want {
-            out.push(entry(n, pick));
-        }
-        built.ranks.insert(n.id.clone(), want);
-    };
-    loop {
-        let mut moved = false;
-        for n in &c.nodes {
-            let (want, have) = (setup.rank(&n.id), built.rank(&n.id));
-            if want > have && opens(&built, n) {
-                put(&mut built, &mut out, n);
-                moved = true;
-            }
-        }
-        if !moved {
-            break;
-        }
-    }
-    for n in &c.nodes {
-        if setup.rank(&n.id) > built.rank(&n.id) {
-            put(&mut built, &mut out, n);
-        }
-    }
-    out.extend(c.theorems.iter().filter(|t| setup.theorems.contains(&t.id)).map(|t| t.id.clone()));
-    out.extend(setup.theorems.iter().filter(|t| c.theorem(t).is_none()).cloned());
-    out
-}
-
-/// Gives a setup saved before 290 its order, so an edit keeps it.
-fn ensure_order(setup: &mut CortexSetup) {
-    if setup.order.is_empty() {
-        setup.order = order_of(setup);
-    }
 }
 
 /// The entries of `list` that `setup` doesn't hold, in order: a node's `k`th entry is held
@@ -541,7 +491,6 @@ fn can_take(g: Option<&GameState>, setup: &CortexSetup, e: &str, free: u32) -> b
 
 /// Takes entry `e` in `setup` (unchecked: [`can_take`]), appending it to the order.
 fn take(setup: &mut CortexSetup, e: &str) {
-    ensure_order(setup);
     if content().cortex.theorem(e).is_some() {
         setup.theorems.insert(e.to_string());
     } else {
@@ -579,7 +528,7 @@ fn relist(g: &mut GameState) {
     for e in &list {
         *listed.entry(e.clone()).or_insert(0) += 1;
     }
-    for e in order_of(target(g)) {
+    for e in target(g).order.clone() {
         match listed.get_mut(&e) {
             Some(n) if *n > 0 => *n -= 1,
             _ => list.push(e),
@@ -761,7 +710,6 @@ fn add_blocker_in(setup: &CortexSetup, n: &CortexNode, part: Option<u32>, free: 
 /// [`add_blocker_in`]). A switch of part changes its entries in place (290); it returns the
 /// entry changed and what it became, for a loaded list to follow.
 fn add_in(t: &mut CortexSetup, n: &CortexNode, part: Option<u32>) -> Option<(String, String)> {
-    ensure_order(t);
     let owned = full_in(t, n);
     let old = part.and_then(|p| t.picks.insert(n.id.clone(), p).filter(|&o| o != p));
     let swap = match (old, part) {
@@ -822,7 +770,7 @@ pub fn promote(r: &Rules, g: &mut GameState) {
     // A plan in its own order with nothing unmet takes nothing: read without copying it
     // (305: every day).
     let none_unmet = !plan.order.is_empty() && first_unmet(&plan.order, &g.career.cortex, |_| true).is_none();
-    let want = if none_unmet { Vec::new() } else { order_of(plan) };
+    let want = if none_unmet { Vec::new() } else { plan.order.clone() };
     let mut any = false;
     loop {
         let active = &g.career.cortex;
@@ -994,7 +942,6 @@ pub fn unlearn(r: &Rules, g: &mut GameState, id: &str) -> Result<(), String> {
         return Err(format!("{}: it works already. Respec frees it.", t.label));
     }
     let build = target_mut(g);
-    ensure_order(build);
     build.theorems.remove(id);
     build.order.retain(|e| e != id);
     if let Some(l) = g.career.cortex_auto.as_mut() {
@@ -1021,10 +968,9 @@ pub fn respec(g: &mut GameState) -> Result<(), String> {
 /// the whole list (entries not yet taken too).
 pub fn saved_setup(g: &GameState) -> CortexSetup {
     let mut setup = target(g).clone();
-    setup.order = match &g.career.cortex_auto {
-        Some(l) => l.clone(),
-        None => order_of(&setup),
-    };
+    if let Some(l) = &g.career.cortex_auto {
+        setup.order = l.clone();
+    }
     setup
 }
 
@@ -1117,14 +1063,14 @@ pub fn load_blocker(g: &GameState, at: u32) -> Option<String> {
 /// done): its list is the auto-spending's.
 pub fn following(g: &GameState, at: u32) -> bool {
     match (g.career.talents.get(at as usize), &g.career.cortex_auto) {
-        (Some(saved), Some(list)) => *list == order_of(&saved.setup),
+        (Some(saved), Some(list)) => *list == saved.setup.order,
         _ => false,
     }
 }
 
 /// The entries a saved setup lists (290): its talent ranks and Theorems, in its order.
 pub fn listed(setup: &CortexSetup) -> u32 {
-    order_of(setup).len() as u32
+    setup.order.len() as u32
 }
 
 /// Loads a saved talent setup (290; 360: from the Talents library): a free respec into it.
@@ -1138,7 +1084,7 @@ pub fn load_setup(r: &Rules, g: &mut GameState, at: u32) -> Result<(), String> {
         return Err(e);
     }
     let saved = &g.career.talents[at as usize].setup;
-    g.career.cortex_auto = Some(order_of(saved));
+    g.career.cortex_auto = Some(saved.order.clone());
     g.career.cortex_plan = Some(CortexSetup::default());
     g.career.cortex_plan_waits = false;
     promote(r, g);
@@ -1171,7 +1117,7 @@ pub enum PlanEdit {
     Clear,
 }
 
-/// A setup as a plan: its entries in its order ([`order_of`]), each taken when the talents
+/// A setup as a plan: its entries in its order, each taken when the talents
 /// before it allow, with no point limit; one that can't be yet is tried again after each
 /// take, and one that never can (not this tree's, no neighbor held) is left out. So
 /// every entry of the result can be taken once those before it are: loaded with fewer
@@ -1179,9 +1125,8 @@ pub enum PlanEdit {
 /// point, so `fill` learns one as soon as its Axioms are free, ahead of nodes still waiting
 /// for points).
 pub fn plan_from(setup: &CortexSetup) -> CortexSetup {
-    let list = order_of(setup);
     let mut plan = CortexSetup::default();
-    while let Some(e) = first_unmet(&list, &plan, |e| can_take(None, &plan, e, 1)) {
+    while let Some(e) = first_unmet(&setup.order, &plan, |e| can_take(None, &plan, e, 1)) {
         take(&mut plan, &e);
     }
     plan

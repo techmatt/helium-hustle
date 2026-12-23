@@ -1,7 +1,7 @@
 # 060's L4, Program 1: build, and seat processors as Data Centers add them
 if free processors > 0
-  assign processors program 2 1
-  assign processors program 1 all
+  assign processors B 1
+  assign processors A all
 if energy < 60% and credits > 20
   build solar panel
 if energy > 20%
@@ -17,7 +17,7 @@ if circuit boards > 79% and credits > 150
 if ice < 30% and credits > 200
   10x buy ice
 if credits > 150 and energy > 70%
-  build regolith excavator up to 2
+  build excavator up to 2
   build smelter up to 1
   build refinery up to 1
   build launch pad up to 1

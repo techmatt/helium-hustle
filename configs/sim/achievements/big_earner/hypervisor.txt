@@ -12,7 +12,7 @@
 # (C), calmer (D) and economy (A).
 @cortex logic-root, logistics-head, serenity-cap, rhetoric-income, rhetoric-prices, rhetoric-fund, rhetoric-ranks#1, serenity-humanist, serenity-dream, serenity-sleep#0, logistics-steady, logistics-gather, logistics-power#0, logic-research, logic-science
 @include opening
-load ship into 3
-load calm into 4
+load "ship" into 3
+load "calm" into 4
 focus industry
-load economy into 1
+load "economy" into 1

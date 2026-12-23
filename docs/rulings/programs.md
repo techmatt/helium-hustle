@@ -13,8 +13,7 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   parameterized command (Matt, Dec 13; 351, amendment #13174):** one card with a resource
   dropdown on the Commands page, one program line with a resource choice (a dropdown in
   Blocks, `promote titanium` / `buy ice` in text); same per-resource effects, costs and
-  unlocks (each target keeps its content row); old per-resource lines in saved programs and
-  sim players read as the new one. Fund and Overclock stay per-target commands. Conditions stay
+  unlocks (each target keeps its content row). Fund and Overclock stay per-target commands. Conditions stay
   `<reading> <op> <number>` with one optional `and` / `or`; the right side is
   a number or (328) a variable. **Symbols (2026-11-23):** `op` is `>`, `<`, `>=` or `<=` (and `=`, Matt,
   2026-12-07; 293); the words
@@ -28,8 +27,8 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   help text), one program form each: `load pads [good]`, `launch pads [good]`, no good
   meaning every pad (`all` optional), with `Nx` as on any command. `set speed <speed |
   pause>`; `assign processors <tab> <N | all>` (as the Blocks row); one list entry `fund
-  <ideology>` beside `fund <project>`, one `overclock <mining | factories>`. Old forms keep
-  parsing as aliases, so existing and saved programs work, but are never listed or offered.
+  <ideology>` beside `fund <project>`, one `overclock <mining | factories>`. The
+  forms before these do not read (464).
   Blocks, Text, colors and the sim's program text follow. *Defaults (393):* a pad line is its
   command's line (a count, an optional good), done (its day spent) only when no pad can load
   or launch (the verb's behavior, now the old command lines' too, the tab's light yellow
@@ -56,9 +55,7 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   the speed and retire; variables, `SET` and the Variables panel; the startup program, the run
   and timeline numbers and `%`; `focus`, `pick`, `send science`. A saved program loads
   unchanged, its lines running once their research is owned. *Defaults (452, staging questions
-  unanswered):* Metaprogramming stays hidden until Conditional Logic is owned; an older save
-  with either half of it (the old project, or the Fringe Institute's variables) owns it all, one
-  with neither has its lines locked; a `load` only locked never pauses the page; `research
+  unanswered):* Metaprogramming stays hidden until Conditional Logic is owned; a `load` only locked never pauses the page; `research
   cheapest` is Conditional Logic's. The `if`'s day cost exists so a player can watch a program
   run line by line.
 - **Verbs are safe to loop (Matt, 2026-12-07; 293).** A program loops, so a line whose goal
@@ -154,5 +151,5 @@ Readings and the basic gauges: [programs-readings.md](programs-readings.md) (345
   completed, not once its rate is set, so `until done:` around fund lines funds them all until
   the last completes; completed, done with no rate set; not open yet, a wait (not done, not a
   failure); `fund P 0` done once it runs. **`all` is `max`** (the default with no amount, and
-  Blocks' new row); `all` in old text and saves reads as it. *Default (405):* a repeatable
+  Blocks' new row). *Default (405):* a repeatable
   project (a ship) is never completed, so its line is never done.

@@ -74,7 +74,7 @@ kept through every fall) whose reward is science at the start of every run
 (`when: project_completed`, on Research Labs), and the project is no longer offered.
 
 **Fringe R4, Theorize gives Insight** (`theorize_insight`; 452: as soon as the row is reached,
-with no project; `bootstrap_tech` in an older save, renamed on load): Insight from each Theorize
+with no project): Insight from each Theorize
 (`command_output_add`). **Fringe R7, Creative Frenzy**
 (`creative_frenzy`; plain since 295): `science_output_mult` held only `when` boredom is above a
 share of its cap.

@@ -34,12 +34,6 @@ marked Metaprogramming's (452); a line using one not open yet is locked ([progra
 | `atlas_next` (`action`) | 1 when ATLAS's next action is `action` (`land_rush`, `grid_disruption`, `lunar_fracking`), else 0; nothing before he is met or without Threat Forecasting this run (`research::reveals_forecast`). | an unknown action |
 | `burst_target` (`good`) | 1 when the good leads the next burst's draw so far (`demand::burst_leader`), else 0; nothing without Threat Forecasting this run. | a good not traded |
 
-Days since a purchase was a reading until 431 removed it: a saved line using it is kept as a
-line that does not read (`state::removed_reading_line`: its text, with "days since a purchase"
-where the reading stood; the lines in its block and an `else` or `else if` left without its
-`if` are kept as text too, their indent in their words, so no body runs without its condition:
-`programs::settle`), and a save's `run.last_purchase` key is read and dropped.
-
 **Panel readings** (431; `Reading::panel`): open once `if` is and their panel is open this run
 (`programs::panel_open`; the nav ids `ideologies` and `earth_lab`, fixed in code as
 `ideology::PANEL` and `earth_tech::PANEL`). Before the panel they read nothing, and a line

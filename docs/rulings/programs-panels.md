@@ -14,7 +14,7 @@ and gutter: [programs-editor.md](programs-editor.md); the instructions panel:
   **Variables** panel in the Programs view (352: atop its right column) lists each variable's name, editable
   initial value and live current value; every run starts from the initial values. Text shows
   them as header lines (`RESERVE = 3000`), and copy/paste carries them; Blocks may show
-  variable lines read-only. Saves carry the table; older saves load with none. A line naming
+  variable lines read-only. Saves carry the table. A line naming
   an unknown variable is red. Unlock: the Metaprogramming research
   (Matt, Dec 22; 452; before, the Fringe Institute); always open with Cheats. The
   sim's program readers understand them and loadout searches tune them as axes.

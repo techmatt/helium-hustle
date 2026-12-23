@@ -7,11 +7,11 @@ use crate::program_text::{parse, parse_op, to_text};
 use crate::state::{Amount, Entry, GameState, Loadout, Op, Verb};
 use crate::Action;
 
-/// 060's L5 written in the text form (display names, aliases mixed in).
+/// 060's L5 written in the text form (display names, ids and shorter forms mixed in).
 const L5: &str = "\
 # Program 1: build and seat processors
 if free processors > 0
-  assign processors program 2 1
+  assign processors tab 2 1
   assign processors p3 1
   assign processors 1 all
 if Energy < 60% and credits > 20
@@ -30,7 +30,7 @@ if circuit boards > 79% and credits > 150
 if ice < 30% and credits > 200
   10 x buy ice
 if credits > 150 and energy > 70%
-  build regolith excavator up to 2
+  build excavator up to 2
   build smelter up to 1
   build refinery up to 1
   build launch pad up to 1
@@ -136,40 +136,27 @@ fn a_locked_line_is_skipped_free_and_says_why() {
     assert_eq!(p.lines[0].status, "amber", "{:?}", p.lines[0]);
 }
 
-/// 405: a fund line's most a day is written `max`; `all`, its word before (old text and
-/// saves, JSON `"all"`), reads as it.
+/// 405: a fund line's most a day is written `max` (JSON `"all"`).
 #[test]
-fn fund_all_reads_and_writes_as_max() {
+fn a_fund_lines_most_a_day_is_max() {
     let max = parse_op("fund foundation grant max").unwrap();
     assert_eq!(
         max,
         Op::Act { verb: Verb::Fund, target: Some("foundation_grant".into()), tab: None, amount: Some(Amount::All) }
     );
-    assert_eq!(parse_op("fund foundation grant all"), Ok(max.clone()));
     assert_eq!(crate::program_text::op_text(&max), "fund foundation grant max");
-    // A saved program's JSON keeps `"all"`: it loads as the same line.
-    let saved: Op =
-        serde_json::from_str(r#"{"op":"act","verb":"fund","target":"foundation_grant","tab":null,"amount":"all"}"#)
-            .unwrap();
-    assert_eq!(saved, max);
+    assert_eq!(parse_op("fund foundation grant all"), Err("fund <project> [N | max]".into()));
 }
 
 #[test]
-fn aliases_read_as_the_canonical_form() {
+fn shorter_forms_read_as_the_canonical_form() {
     for (a, b) in [
         ("launch", "launch pads"),
-        // 393: the forms before it read as the one form.
         ("launch pads all", "launch pads"),
         ("load pads all", "load pads"),
-        ("Load Launch Pads", "load pads"),
-        ("launch full pads", "launch pads"),
         ("2x load pads all", "2x load pads"),
-        ("3x load launch pads", "3x load pads"),
         ("2x launch pads Helium-3", "2x launch pads helium-3"),
         ("load_pads he3", "load pads helium-3"),
-        ("set game speed 3x", "set speed 3x"),
-        ("set game speed pause", "set speed pause"),
-        ("assign spare processors B all", "assign processors B all"),
         ("IF   Credits <= 5", "if credits <= 5"),
         ("if energy≥50%", "if energy >= 50%"),
         ("if energy≤50%", "if energy <= 50%"),
@@ -179,12 +166,35 @@ fn aliases_read_as_the_canonical_form() {
         ("3X Buy Ice", "3x buy ice"),
         ("3× buy ice", "3x buy ice"),
         ("set pads he3 2", "set pads helium-3 up to 2"),
-        ("load builder into tab 2", "load builder into program 2"),
-        // 405: `all` is `max` on a fund line.
-        ("fund foundation grant all", "fund foundation grant max"),
+        ("load \"builder\" into tab 2", "load \"builder\" into B"),
+        ("load \"builder\" into p2", "load \"builder\" into 2"),
+        ("assign processors tab b all", "assign processors B all"),
     ] {
         assert_eq!(parse_op(a), parse_op(b), "{a} / {b}");
         assert!(parse_op(a).is_ok(), "{a}: {:?}", parse_op(a));
+    }
+}
+
+/// (464) No form the game once wrote and has since changed is read: each is red with a reason.
+#[test]
+fn a_form_the_game_no_longer_writes_does_not_read() {
+    for (old, says) in [
+        ("load builder into B", "in quotes"),
+        ("load \"builder\" into program B", "isn't a program letter or this"),
+        ("assign processors program 2 1", "isn't a program letter or this"),
+        ("load launch pads", "load \"<program>\" into"),
+        ("launch full pads", "launch pads [good]"),
+        ("fund humanist", "no project"),
+        ("set game speed 3x", "no command or verb"),
+        ("assign spare processors B all", "no command or verb"),
+        ("build regolith excavator", "no building"),
+        ("fund lunar land grant max", "no project"),
+        ("fund bootstrap", "no project"),
+        ("research process telemetry", "no research"),
+        ("pause data center 1", "no command or verb"),
+    ] {
+        let why = parse_op(old).expect_err(old);
+        assert!(why.contains(says), "{old}: {why}");
     }
 }
 
@@ -345,7 +355,7 @@ fn locked_lines_are_amber_accepted_and_kept() {
     let r = rules();
     // A fresh game: no program logic, no `if`.
     let mut g = r.new_game(1);
-    let text = "if energy > 50%\n  build launch pad\nfund foundation_grant all\nresearch dream_protocols\nidle\n";
+    let text = "if energy > 50%\n  build launch pad\nfund foundation_grant max\nresearch dream_protocols\nidle\n";
     let p = parse(&r, &g, text);
     let st: Vec<_> = p.lines.iter().map(|l| l.status).collect();
     assert_eq!(st, ["amber", "amber", "amber", "amber", "ok", "blank"]);
@@ -364,19 +374,6 @@ fn locked_lines_are_amber_accepted_and_kept() {
     let p = parse(&r, &g, text);
     assert_eq!(p.lines[0].status, "amber");
     assert!(p.lines[0].reason.as_deref().is_some_and(|w| w.contains("Conditional Logic")));
-}
-
-/// A saved line naming a command since removed (266: Contest Claims) loads, waits locked
-/// and is passed over, never run.
-#[test]
-fn a_removed_command_in_a_saved_program_is_locked() {
-    let r = rules();
-    let mut g = logic_open(&r);
-    g.run.programs[0].entries = vec![Entry::command("contest_claims", 1), Entry::command("idle", 1)];
-    let mut g = GameState::from_json(&g.to_json()).unwrap();
-    r.advance(&mut g, 3);
-    assert!(programs::locked(&r, &g, &g.run.programs[0].entries[0]).is_some());
-    assert_eq!(outcomes(&g)[0], None, "passed over, no outcome");
 }
 
 #[test]
@@ -409,7 +406,7 @@ fn the_written_up_loadouts_read_without_a_red_line() {
     ] {
         let p = parse(&r, &g, text);
         assert!(p.lines.iter().all(|l| l.status != "red"), "{:?}", p.lines);
-        // Written back (slots now by letter: `program B`), it reads to the same lines.
+        // Written back, it reads to the same lines.
         let back = to_text(&p.entries);
         assert_eq!(parse(&r, &g, &back).entries, p.entries, "{back}");
     }

@@ -50,8 +50,15 @@ The engine rules that bind every item are in [CLAUDE.md](../../CLAUDE.md), *Engi
   with a one-line notice. The Menu's named saves, autosaves and restart points (396:
   [ui-options.md](ui-options.md)) follow the same rule: tried as they are, and one that does
   not read is marked "older version" and cannot be loaded. Named scenario starts in the Developer section (`?dev`) double as sim starting states.
-- **Breaking changes.** No saves are live, so a rules change needs no caution: err on the side
-  of breaking things, keep save handling minimal, and add no compatibility code for old saves
-  (beyond the try-as-is above) until the game is more stable.
-- **Save migration (2026-11-21).** An easy migration is fine when it helps development;
-  otherwise avoid it (technical debt). It matters once the game is released.
+- **No compatibility code (Matt, Dec 23; 464).** A rename, removal or change of meaning adds no
+  alias, old-name reading, version branch or conversion, anywhere in the repo: such code never goes
+  away on its own, and retyping a renamed keyword costs him seconds. The repo's own uses (sim
+  programs, scenarios, tests, checkpoints) are edited or regenerated once. A player's old line
+  shows as invalid and is retyped; it never crashes and never loses its program or library. The
+  only exception is a trivial fallback (a line, such as a default for a missing field) that keeps
+  the most recent saves loading. A prompt that asks for more than this is questioned in the
+  report, not followed silently. Not such code: what the game does on purpose today (a save tried
+  as it is, the rules-revision notice, a line that doesn't read kept as text). *Defaults (464,
+  confirmed by Matt):* typing shortcuts the game never wrote stay (an id for a name, `≥`, `3 x`,
+  `tab b`, `launch`), the forms it once wrote do not read; the sim's tolerant reading of old play
+  logs stays, as a study tool ([simulator-humans.md](../simulator-humans.md), *Old logs*).

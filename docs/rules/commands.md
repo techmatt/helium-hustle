@@ -75,9 +75,8 @@ player, a resource its line's target: a program line names the group and the tar
 `commands.json` (its `group` and `target`), with the row's own costs, unlock, effect and
 stats (`used_commands`, a card, its boredom by command, all by the row's id). A line naming a
 group with no target, or a target with no row in it, is refused when the program is set; a
-row's own id names it alone nowhere, and an old line naming one (`buy_ice`, `promote_he3`:
-saved programs, the library, scenarios, sim players) reads as its group and target
-(`content::legacy_command`). Fund and Overclock stay per-target commands, folded on the
+row's own id (`buy_ice`) names it in no line's JSON (in text, `buy ice` and `buy_ice` read
+the same). Fund and Overclock stay per-target commands, folded on the
 Commands page and, since 393, in the Programs editor (one entry in the instruction list, a
 dropdown in a Blocks row: [ui/programs-instructions.md](../ui/programs-instructions.md)); a line still holds its own
 command's id.
@@ -85,9 +84,7 @@ command's id.
 **Pad commands (393): Load Pads and Launch Pads.** A program line may name one traded good
 after the command (`load pads helium-3`; JSON `{"command": "load_pads", "target": "he3"}`):
 it works on that good's pads alone, and runs the same row. Their lines are done, the day
-only, with no pad to work on ([programs-verbs.md](programs-verbs.md), *Pad lines*). A row's
-`aliases` are other names a line still reads it by (an earlier name: "Load Launch Pads",
-"Launch Full Pads"; 431: a Fund command's singular, "Fund Humanist"), never written or listed.
+only, with no pad to work on ([programs-verbs.md](programs-verbs.md), *Pad lines*).
 
 **Act 1 gates** (`requires`, kinds in [buildings.md](buildings.md)): Buy Science (10 credits and
 1 energy for 1 science, the only science before a Research Lab) opens with quest 1.1

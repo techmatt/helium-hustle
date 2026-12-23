@@ -111,7 +111,7 @@ Per pass:
   the scores, every panel's header row, and odd input (− / + and Space mashed, a resize
   under a card, a break beside a retirement). 446's
   `experiments/results/446_bug_hunt/hunt.mjs` (same settings, `HH_ONLY` A-H, ~4 min) drives
-  426-445 against each other: a save from before 444, loaded and restarted (A); Clear and its
+  426-445 against each other: a save from before 444, loaded and restarted (A; the engine refuses it since 464); Clear and its
   undo against the Library, loads, a reload and a retirement (B); held back and failed loads
   in `else if` and at 200x (C); several processors (D); Earth Tech's figures against the
   tracks' day and gap (E); the planner, Ideologies' breakdown, Uptime (F); every panel at both

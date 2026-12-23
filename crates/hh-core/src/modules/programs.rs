@@ -66,7 +66,7 @@ pub fn is_load_line(e: &Entry) -> bool {
 
 /// (416) The `load` lines that ran and failed on the day just played (`Today.failed_loads`), as
 /// (program, line), in program and line order. A locked one passed over is not a failure to
-/// stop on (452: `load` waits for Metaprogramming, so an older program looping one would stop
+/// stop on (452: `load` waits for Metaprogramming, so a program looping one before it would stop
 /// the page every pass). A load held back by unsaved edits is done, not failed (395): not
 /// here, but in [`loads_held_today`].
 pub fn loads_failed_today(g: &GameState) -> Vec<(u32, u32)> {
@@ -747,10 +747,10 @@ impl Block {
 }
 
 /// (431) Lines that lost their block when a line above them stopped reading (a saved `if`
-/// or `while` on a removed reading, kept as text: `state::removed_reading_line`): each line
+/// or `while` this build can't read, kept as text: `state::stored`): each line
 /// indented deeper than its place now allows, an `else` or `else if` with no `if` left, and (463)
 /// a `break` with no loop left, becomes an unparsed line holding its words, the lost indent
-/// kept in them, as Text mode writes a line under an `if` it can't read. So a removed condition's body never runs unconditionally, and
+/// kept in them, as Text mode writes a line under an `if` it can't read. So a lost condition's body never runs unconditionally, and
 /// the program still passes [`check_entries`]. A program whose lines all sit in their blocks
 /// is left as it is.
 pub fn settle(entries: &mut [Entry]) {
@@ -771,6 +771,65 @@ pub fn settle(entries: &mut [Entry]) {
 /// `break` with no loop around it, an `else` with no `if`.
 pub fn misplaced(entries: &[Entry]) -> bool {
     entries.iter().zip(blocks(entries)).any(|(e, b)| e.depth as usize <= b.deepest() && b.place_error(e).is_some())
+}
+
+/// (464) Whether everything a line names by id is in the content (its inline lines read): a
+/// saved line that fails it is kept as text (`state::stored`). Ids only: what a name may be
+/// used for is [`check_line`]'s.
+pub fn names_exist(op: &Op) -> bool {
+    use super::earth_tech::{focus_target, focus_tracks};
+    let c = content();
+    let resource = |id: &str| c.resource(id).is_some();
+    let reads = |reading: &Reading| match reading {
+        Reading::Amount { resource: x } | Reading::Percent { resource: x } | Reading::PerDay { resource: x } => {
+            resource(x)
+        }
+        Reading::Demand { good } | Reading::BurstTarget { good } => resource(good),
+        Reading::Owned { building } => c.building(building).is_some(),
+        Reading::IdeologyRank { axis } => crate::content::AXES.contains(&axis.as_str()),
+        Reading::TechLevel { track } => c.earth_tech_track(track).is_some(),
+        Reading::Countdown { adversary } => super::attention::ADVERSARIES.contains(&adversary.as_str()),
+        Reading::AtlasNext { action } => super::attention::atlas::ACTIONS.contains(&action.as_str()),
+        Reading::FreeProcessors
+        | Reading::FreeLand
+        | Reading::IdlePads
+        | Reading::ReturningPads
+        | Reading::RunDay
+        | Reading::RunNumber
+        | Reading::Timeline
+        | Reading::Year
+        | Reading::YearsToArrival
+        | Reading::AlertLevel
+        | Reading::Speculators
+        | Reading::AtlasAsk
+        | Reading::Variable { .. } => true,
+    };
+    match op {
+        Op::Command { command, target, .. } => c
+            .line_command(command, target.as_deref())
+            .is_some_and(|x| !x.pads() || target.as_deref().is_none_or(resource)),
+        Op::Build { building, .. } => c.building(building).is_some(),
+        Op::If { when } | Op::ElseIf { when } | Op::While { when } => clauses(when).all(|cl| reads(&cl.reading)),
+        Op::Set { value: SetValue::Reading(reading), .. } => reads(reading),
+        Op::Act { verb, target: Some(t), .. } => match verb {
+            Verb::SetPads | Verb::SetMassDriver => resource(t),
+            Verb::Run => c.building(t).is_some(),
+            Verb::Focus => focus_target(focus_tracks(t)).is_some(),
+            Verb::Pick => c.earth_tech_any(t).is_some(),
+            Verb::Research => t == CHEAPEST || c.research_item(t).is_some(),
+            Verb::Fund => c.project(t).is_some(),
+            Verb::LoadInline => crate::program_text::inline_lines(t).is_ok(),
+            // A Library name, or no target of its own.
+            Verb::LoadProgram
+            | Verb::LoadTalents
+            | Verb::SendScience
+            | Verb::AssignProcessors
+            | Verb::Retire
+            | Verb::PayAtlas
+            | Verb::SetGameSpeed => true,
+        },
+        _ => true,
+    }
 }
 
 /// The block open above each line of `entries`.
@@ -978,8 +1037,11 @@ pub fn check_line(r: &Rules, g: &GameState, e: &Entry, block: &Block) -> Result<
             if text.contains('\n') {
                 return Err("a line's text is one line".to_string());
             }
+            // 464: a saved line kept as text for not reading may be longer (an inline load's):
+            // refusing it would refuse its program. Text typed past the most is cut
+            // (`program_text::parse`).
             let max = r.p.programs.line_text_max;
-            if text.chars().count() > max {
+            if matches!(e.op, Op::Note { .. }) && text.chars().count() > max {
                 return Err(format!("at most {max} characters"));
             }
         }
@@ -1014,12 +1076,10 @@ pub fn feature_locked(r: &Rules, g: &GameState, e: &Entry) -> Option<String> {
     match &e.op {
         // 416: a `breakpoint` is open as a note is: it changes no play.
         Op::Note { .. } | Op::Unparsed { .. } | Op::Breakpoint {} => return None,
-        // A saved line may name a command since removed (266: Contest Claims): it stays
-        // locked, passed over, never run.
         // 351: a grouped command's row is its target's.
         Op::Command { command, target, .. } => {
             return match c.line_command(command, target.as_deref()) {
-                None => Some(format!("{command} is no longer a command")),
+                None => Some(format!("no command {command}")),
                 // 328: a count from a variable is Metaprogramming's (452).
                 Some(_) if e.var.is_some() && !meta_open(g) => Some(META_LOCKED.to_string()),
                 // 393: a pad line naming a good is program logic's (as the pad verbs were);

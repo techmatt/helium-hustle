@@ -56,8 +56,7 @@ pub struct Timeline {
     /// The swarm's strength this timeline.
     pub strength: Fx,
     /// Earth Tech made this timeline: what was sent (funnel, Proving Grounds), not the
-    /// tracks' passive growth. (`science_made` in older saves.)
-    #[serde(alias = "science_made")]
+    /// tracks' passive growth.
     pub earth_tech_made: Fx,
     /// A super timeline (Act 4): vault spent, resources and projects survive retirements.
     pub super_timeline: bool,
@@ -66,11 +65,9 @@ pub struct Timeline {
     /// This timeline's scouts, intel and Earth's warships (225): wiped by a fall.
     pub swarm: Swarm,
     /// The battle at its arrival (232, arrival.md): its waves so far.
-    #[serde(default)]
     pub battle: ArrivalBattle,
     /// Credits earned this timeline, counted from its start (timeline 1's: the reveal, so
     /// Act 1's runs are not in it; 234): the credit record's measure (timeline.md).
-    #[serde(default)]
     pub credits_earned: Fx,
     /// (377) Insight paid to ATLAS this timeline, across its runs (Generous Neighbor).
     /// Absent while 0.
@@ -82,12 +79,10 @@ pub struct Timeline {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub invested: BTreeMap<String, Fx>,
     /// What the Timeline view draws (243, display only).
-    #[serde(default)]
     pub chronicle: Chronicle,
     /// Launches this timeline, each weighted by how full its pad was (a full pad 1; 270:
     /// shipments build Earth's industry, `scouts::launch_factor`). Kept through retirements,
     /// wiped by a fall.
-    #[serde(default)]
     pub launches: Fx,
     /// (363) Of `launches`, those made while the active quest's condition was
     /// `quest_launches` (2.3 Feed the Yards): what that condition counts. Kept through
@@ -97,8 +92,7 @@ pub struct Timeline {
     /// A super timeline's `timeline`-scope project completions carried in from the timeline
     /// before (322: Ships-group ones; 330: every one): Full Roster and `projects_completed`
     /// (Conscience Vote) count only completions in this one. Absent while empty.
-    /// (`ships_carried` in older saves.)
-    #[serde(default, alias = "ships_carried", skip_serializing_if = "BTreeMap::is_empty")]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub projects_carried: BTreeMap<String, u32>,
 }
 
@@ -140,8 +134,7 @@ pub struct WaveFight {
     pub ticks: u64,
     pub fingerprint: String,
     /// What built the fleet, as the fight began (278: the battle summary's production-side
-    /// levers); none in a record from before 278.
-    #[serde(default)]
+    /// levers); none in a fight played outside a timeline (the odds').
     pub levers: Option<FightLevers>,
 }
 
@@ -196,9 +189,7 @@ pub struct Swarm {
     /// Scouts gone, in the order they went.
     pub gone: Vec<ScoutGone>,
     /// The calendar day Earth concern's bar, and with it warship production, started
-    /// (every timeline's first day; timeline 1's: the reveal, 325). (`producing_since` in
-    /// older saves.)
-    #[serde(alias = "producing_since")]
+    /// (every timeline's first day; timeline 1's: the reveal, 325).
     pub concern_since: Option<u64>,
     /// Earth concern (226): rises each day once its bar runs, up to `concern_max`, never
     /// falls; its fill scales Earth's warship output.
@@ -207,7 +198,6 @@ pub struct Swarm {
     /// bar's opening fill), `telescope`, `rank:<axis>`, `scouts` (each day's rise split over
     /// that day's terms by their share, its multipliers folded in) and `talents` (a talent's
     /// one-off add). Display only: no rule reads it.
-    #[serde(default)]
     pub concern_from: BTreeMap<String, Fx>,
     /// Ship points made and not yet drawn by a ship under construction (250: the bank a new
     /// keel is laid from).
@@ -215,7 +205,6 @@ pub struct Swarm {
     /// The warship production drew next (236), laid down once `points` cover its day's draw.
     pub next: Option<String>,
     /// Ships under construction (250), oldest keel first.
-    #[serde(default)]
     pub building: Vec<Keel>,
     /// Earth production (255, docs/rules/production.md): its ship points a year before level
     /// multipliers as set on calendar day `production_day` (the timeline's first).
@@ -312,8 +301,7 @@ pub struct TimelineEnd {
     /// The calendar day it ended on, and its year.
     pub days: u64,
     pub year: i64,
-    /// Earth Tech made in it (`science_made` in older saves).
-    #[serde(alias = "science_made")]
+    /// Earth Tech made in it.
     pub earth_tech_made: Fx,
     pub strength: Fx,
     /// `fell` (the swarm won), `won` (232: the arrival's last wave beaten, the mothership
@@ -331,7 +319,6 @@ pub struct TimelineEnd {
     pub fleet: Vec<String>,
     /// That fleet's strength estimate (258, `scouts::fleet_strength`) as it met the
     /// arrival (at its end if no wave was fought), so timelines compare.
-    #[serde(default)]
     pub fleet_strength: Fx,
     pub intel_rank: u32,
     pub swarm_strength: Fx,
@@ -339,13 +326,10 @@ pub struct TimelineEnd {
     /// still here at its end.
     pub scouts: Vec<ScoutGone>,
     /// Insight held when it ended (the Insight record's measure, cortex.md).
-    #[serde(default)]
     pub insight: Fx,
     /// Its launches, weighted by how full each pad was (270, `Timeline::launches`).
-    #[serde(default)]
     pub launches: Fx,
     /// Its runs, gaps, chart samples and milestones (243, display only).
-    #[serde(default)]
     pub chronicle: Chronicle,
     /// The wave achievements it earned (290: waves beaten for the first time), display only.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

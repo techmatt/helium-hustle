@@ -66,4 +66,4 @@ The panel's hovers and the right column: [programs-panels.md](programs-panels.md
   existing *Locked lines* pass-over (a building, command, research item or project not
   unlocked, shown or open this run);
   the Act N starts are the debug checkpoints, whose careers are played, so their set is the
-  player's own; an old save's set starts at its next day.
+  player's own.

@@ -706,7 +706,7 @@ fn an_emptied_tab_is_cleared_and_undoable() {
     assert_eq!(shown(&g), plain);
     undo(&mut g, None).unwrap();
     assert_eq!(shown(&g), (None, false, true, false));
-    // A game saved before 443 may hold an emptied tab with its source: it reads cleared.
+    // An empty tab that still names a source (an empty program loaded) reads cleared.
     set(&mut g, vec![]);
     g.run.programs[1].source = Some(0);
     assert_eq!(shown(&g), plain);
@@ -918,11 +918,10 @@ fn a_line_is_json_with_an_op_tag() {
     let json = serde_json::to_string(&line).unwrap();
     assert_eq!(json, r#"{"op":"build","building":"solar_panel","up_to":4,"depth":1}"#);
     assert_eq!(serde_json::from_str::<Entry>(&json).unwrap(), line);
-    // 311: a line two blocks deep; one saved before 311 as `indented` reads as depth 1.
+    // 311: a line two blocks deep.
     let deep = Entry::new(Op::BuyLand { up_to: None }).indent().indent();
     assert_eq!(serde_json::to_string(&deep).unwrap(), r#"{"op":"buy_land","depth":2}"#);
     assert_eq!(serde_json::from_str::<Entry>(r#"{"op":"buy_land","depth":2}"#).unwrap(), deep);
-    assert_eq!(serde_json::from_str::<Entry>(r#"{"op":"buy_land","indented":true}"#).unwrap().depth, 1);
     let cmd: Entry = serde_json::from_str(r#"{"op":"command","command":"idle","count":2}"#).unwrap();
     assert_eq!(cmd, Entry::command("idle", 2));
     assert!(serde_json::from_str::<Entry>(r#"{"command":"idle","count":2}"#).is_err(), "the op tag is required");
@@ -939,7 +938,7 @@ fn a_line_is_json_with_an_op_tag() {
         build("solar_panel", None)
     );
     let a: Action = serde_json::from_str(
-        r#"{"type":"set_program","program":0,"entries":[{"op":"if","when":{"first":{"reading":{"kind":"amount","resource":"credits"},"cmp":"gt","value":"5"},"rest":null}},{"op":"buy_land","indented":true}]}"#,
+        r#"{"type":"set_program","program":0,"entries":[{"op":"if","when":{"first":{"reading":{"kind":"amount","resource":"credits"},"cmp":"gt","value":"5"},"rest":null}},{"op":"buy_land","depth":1}]}"#,
     )
     .unwrap();
     let Action::SetProgram { entries, .. } = a else { panic!() };

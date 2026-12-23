@@ -326,10 +326,9 @@ pub struct CommandGroup {
     pub full_is_done: bool,
 }
 
-/// (351) A grouped row's line form, `(group, target)`: `buy_ice` is `buy` on `ice`. Saved
-/// programs, the library, scenarios and sim players naming a row's id read as it. `None` for
-/// a row in no group, or no row.
-pub fn legacy_command(id: &str) -> Option<(&'static str, &'static str)> {
+/// (351) A grouped row's line form, `(group, target)`: `buy_ice` is `buy` on `ice` (a row's id
+/// typed, or named by a sim player). `None` for a row in no group, or no row.
+pub fn line_form(id: &str) -> Option<(&'static str, &'static str)> {
     let c = content().command(id)?;
     Some((c.group.as_deref()?, c.target.as_deref()?))
 }
@@ -356,11 +355,6 @@ pub struct Command {
     pub group: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target: Option<String>,
-    /// Other names a program line still reads it by: (393) an earlier name ("Load Launch
-    /// Pads"), (431) a Fund command's singular ("Fund Humanist"). Never written or listed.
-    /// Absent: none.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub aliases: Vec<String>,
     pub effect: Option<CommandEffect>,
     /// A modifier key scaling both its costs and its production.
     pub scale_modifier: Option<String>,

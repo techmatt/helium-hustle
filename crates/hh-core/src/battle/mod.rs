@@ -191,7 +191,6 @@ pub struct BattleStart {
     pub ships: Vec<String>,
     /// Each ship's hull as the battle starts (232: a ship the last wave hurt and the
     /// calendar hasn't fully mended), at most its full hull; empty: every ship whole.
-    #[serde(default)]
     pub hull: Vec<Fx>,
     /// Multiplies humanity's hull and every ability's strength (offense and defense).
     pub combat_strength: Fx,
@@ -202,10 +201,8 @@ pub struct BattleStart {
     pub seed: u64,
     /// The one wave this battle plays (232: each arrival wave is its own battle, the
     /// `arrival` module), 1-based; 0 (tests): every wave in turn.
-    #[serde(default)]
     pub wave: u32,
     /// Units the swarm's intel adds to each wave it plays (232).
-    #[serde(default)]
     pub extra: Vec<config::WaveUnits>,
     /// (299) Timeline 1's wave 1 (one-wave battles only): each time the wave is wiped out it
     /// comes again, `gap_ticks` later, until humanity's ships are all gone (the first fall

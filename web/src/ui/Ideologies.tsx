@@ -142,11 +142,6 @@ function Column({ a, f, effects, details, daysPerYear }: { a: AxisView; f: AxisF
                 </div>
               </li>
             ))}
-            {Number(f.other) !== 0 && (
-              <li data-testid={`ideology-other-${a.axis}`}>
-                <span class={`ideo-amt${tone(f.other)}`}>{change(f.other)}</span> from a source this save didn't record
-              </li>
-            )}
           </ul>
           )}
         </>

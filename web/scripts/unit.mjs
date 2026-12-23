@@ -1263,7 +1263,7 @@ edits += 4;
   assert.equal(markAfterImport('q', L('p'), [], true, L('p')), undefined, 'its marked program was not read');
   const marked = readLibrariesFile(JSON.stringify({ format: 'hh-libraries/1', programs: [{ name: 'p', entries: [] }], talents: [], startup: 'p' }));
   assert.equal(marked.startup, 'p');
-  assert.equal('startup' in lib, false, 'a file from before 435 names none');
+  assert.equal('startup' in lib, false, 'a file with no mark names none');
   const bk = (libraries) => readBackupFile(JSON.stringify({ format: 'hh-backup/1', at: 4, game: { save }, saves: [], libraries, settings: {} })).libraries;
   assert.deepEqual([bk({ programs: [1, 2], startup: 1 }).startup, bk({ programs: [1], startup: null }).startup, 'startup' in bk({ programs: [1], startup: 5 }), 'startup' in bf.libraries], [1, null, false, false]);
   assert.deepEqual([readAfterRetirement(null), readAfterRetirement('pause'), readAfterRetirement('keep'), readAfterRetirement('200'), readAfterRetirement('junk')], ['pause', 'pause', 'keep', 200, 'pause']);
@@ -1458,11 +1458,11 @@ edits += 4;
   await db.putChunks(key, chunksOf(list, 0, CHUNK).concat(chunksOf(list, CHUNK * 2, CHUNK * 3)));
   await assert.rejects(gameActions(db).unpack({ ...behind, actionsStored: CHUNK * 3 }), /only 1000 of its 3000/, 'a gap in the chunks');
   assert.throws(() => assemble([[0, '{"a":1}']], 1, []), /do not read as a list/);
-  // No IndexedDB: inline, as before 398; a paged save can't be read there.
+  // No IndexedDB: inline; a paged save can't be read there.
   const none = gameActions(memoryDb());
   assert.deepEqual(none.pack(list), { actions: list });
   await assert.rejects(none.unpack(behind), /IndexedDB/);
-  // A save from before 398 (actions inline) loads as it is; its next save moves to a key.
+  // An inline save (written with no IndexedDB) loads as it is; its next save moves to a key.
   const old = stamped(50);
   const ga2 = gameActions(db);
   const oldList = await ga2.unpack(JSON.parse(JSON.stringify({ state: '{}', actions: old })));

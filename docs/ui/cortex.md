@@ -98,7 +98,7 @@ save it for later.
   legal in any timeline.
 - **Save** ("Save plan as") saves the plan as a setup of any size; Overwrite likewise. **Load**
   pulls a saved setup into the plan to edit and does not change the real talents. A setup that
-  is not a legal tree in its own order (an old or imported one) is read as one: its talents in
+  is not a legal tree in its own order (an imported one) is read as one: its talents in
   order, one moved later when the talents that open it come after it, and what the tree can
   never take left out. A Theorem the setup paid for with Earth Tech's Axioms is left out too;
   the hint line says how many talents a load left out.

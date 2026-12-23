@@ -303,7 +303,7 @@ fn saved_programs_carry_their_variables() {
     var(&r, &mut g, "RESERVE", "10");
     r.apply(&mut g, &Action::LoadLoadout { loadout: 0, program: 0 }).unwrap();
     assert_eq!(g.career.variables.get("RESERVE"), Some(&f("10")));
-    // A save round-trips the table; an old save without one loads with none.
+    // A save round-trips the table.
     let json = serde_json::to_string(&g).unwrap();
     let back: crate::GameState = serde_json::from_str(&json).unwrap();
     assert_eq!(back.career.variables, g.career.variables);

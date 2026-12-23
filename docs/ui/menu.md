@@ -94,7 +94,7 @@ first day the page never held (the autopilot played past it between redraws) has
 and the older run's is dropped.
 
 Each save carries the two points of its own game, so a loaded save restarts to its own run
-and timeline. A game that arrives without them (a save from before 396, the autoplayer's
+and timeline. A game that arrives without them (the autoplayer's
 debug checkpoints) gets the points its own state gives: a point for the run only if it
 stands on the run's first day, and for the timeline only if that run is the timeline's
 first. Otherwise the row is off and says the game did not keep that first day, until the
@@ -138,14 +138,14 @@ startup program loaded and no line run.
 - **Export libraries / Import libraries:** one file, `hh-libraries/1`, with every saved
   program and talent setup. Import merges by name: a new name is added at the end; if any
   name is already held the page lists them once and asks **Overwrite them** or **Skip them**
-  for the lot. A line the engine no longer reads is kept as an `unparsed` line holding its
-  JSON, which the editor shows as any bad line; a program or setup the engine refuses even
+  for the lot. A line the engine no longer reads is kept as an `unparsed` line of its
+  words, which the editor shows as any bad line; a program or setup the engine refuses even
   so (its name) is left out, and the notice line counts them. The startup mark travels
   with the file (435: `startup`, its program's name): on import it moves only onto a
   program the import added or wrote over; skipped, or a file with none, the mark stays.
 - **Export everything / Import everything:** one backup file, `hh-backup/1`: the game in
   play, every named save and autosave, both libraries (435: with the startup mark,
-  `libraries.startup`; a backup from before has none, and its game's own mark is taken)
+  `libraries.startup`; one with none takes its game's own mark)
   and the settings. Import is a restore:
   after a confirmation it replaces what the browser holds, in one IndexedDB transaction (all
   of it lands or none), and reloads to the backup's game, paused; the game it replaces joins

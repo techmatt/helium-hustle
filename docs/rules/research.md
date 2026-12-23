@@ -108,8 +108,7 @@ owning every item the career bought this timeline (`career.researched`).
   `programming`. The `programming` flag shows
   the Programs nav tile (`nav.json`, a `flag` condition) and with it the Programs view (the
   text and block editors, the all-instructions panel); no rule reads it, and the right
-  column's program, Add to Program and loadouts are open without it (an older save's migration:
-  [architecture.md](../architecture.md#records-and-saves)).
+  column's program, Add to Program and loadouts are open without it.
   Accelerated Scheduling (2,000 science, Matt: about 2,000; category *Self-Maintenance*,
   visible once `swarm_revealed` is set, so from Act 2) sets `fast_speeds`, a career flag a
   timeline's end keeps: the view's `fast_speeds` opens the 50x and 200x game speeds in the UI
@@ -117,9 +116,7 @@ owning every item the career bought this timeline (`career.researched`).
   Two more open the program language ([programs.md](programs.md), *Unlock*; 452, Matt: three
   researches, each bought once), category *Programs*: **Conditional Logic** (visible once
   `programming` is set, `requires` Programming) sets `logic_if`; **Metaprogramming** (visible
-  once `swarm_revealed` and `logic_if` are set, `requires` Conditional Logic) sets `metaprogramming`. A save
-  from before them gets the flag of what it had opened (`research::grant_past_projects`): the
-  Conditional Logic project the first; Bootstrap, or the Fringe Institute's variables, both. Electrochemistry is
+  once `swarm_revealed` and `logic_if` are set, `requires` Conditional Logic) sets `metaprogramming`. Electrochemistry is
   an Industry Earth Tech row since 248 ([earth_tech.md](earth_tech.md)). The UI marks every
   career-flag item with the gold ∞ Kept chip.
 

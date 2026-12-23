@@ -625,13 +625,11 @@ fn a_buy_line_runs_its_targets_row() {
     assert_eq!(science.command_id(), Some("buy_science"));
 }
 
-/// 351: a grouped row's id (a saved program, a sim player) reads as its group and target.
+/// 351: a grouped row's id (a sim player's) is its group and target.
 #[test]
-fn an_old_promote_id_reads_as_promote_on_its_good() {
+fn a_grouped_rows_id_is_its_group_on_its_target() {
     let want = Entry::targeted("promote", "titanium", 2);
     assert_eq!(Entry::command("promote_titanium", 2), want);
-    let saved: Entry = serde_json::from_str(r#"{"op":"command","command":"promote_titanium","count":2}"#).unwrap();
-    assert_eq!(saved, want);
     assert_eq!(want.command_id(), Some("promote_titanium"));
     assert_eq!(
         serde_json::to_string(&want).unwrap(),

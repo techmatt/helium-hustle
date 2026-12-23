@@ -13,8 +13,7 @@ to avoid one (Matt, Dec 9-10).
 **Earning.** In Act 1 (before the Deep Space Telescope, `career::act1`) no entry is earned,
 whatever holds. From Act 2 on, an entry not yet earned is earned when its condition holds at
 a check, once a career; it is logged (`achievement`), and the first time its row pays the row
-is logged too (`achievement_row`). An entry id no longer in the content (an older save's)
-counts for nothing.
+is logged too (`achievement_row`). An entry id not in the content counts for nothing.
 
 **Checks.** Every condition a standing settles is checked at the day's step 13 ([the
 day](day.md)), after the clamp, the events and auto-research, and again after
@@ -146,9 +145,3 @@ its set earning it at 339's ship price): `experiments/results/339_player_ship_pr
 program set for each entry with what it earns: `configs/sim/achievements/`,
 `experiments/results/328_program_variables_and_achievement_programs/`.
 
-**Old saves.** Entries no longer in the set (282's Strip Mining, Top of the Market, True
-Believer, Titanium Hoard, Show of Force, Shipwright, Capstone, Battle Hardened and
-Stockpiler; the six before 282 but Powerhouse and First Profit) count for nothing. Ids kept
-across the change (Set in Stone and the other fixed entries, First Profit, Powerhouse,
-Boomtown, the run, Insight, cargo, Dream, credit and Earth Tech entries) keep a save's earned
-status, though some bars changed.

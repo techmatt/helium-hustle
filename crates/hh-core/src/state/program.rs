@@ -70,12 +70,9 @@ impl<'de> Deserialize<'de> for Tab {
 /// One line of a program: an instruction, and its `depth`: 0 at the top level, one more
 /// than its block's line in the body of an `if`, `else` or `while` (311: blocks nest).
 /// JSON: `{"op": "command", "command": "idle", "count": 1}`, with `"depth": 2` for a line
-/// two blocks deep. A line saved before 311 with `"indented": true` reads as depth 1.
-///
-/// A saved line this build can't read (293: a removed verb, `pause` or `resume`) loads as
-/// an `unparsed` line holding its words, so the rest of its program and the library still
-/// load ([`Entry`]'s `Deserialize`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+/// two blocks deep. Saved state keeps a line that no longer reads as text ([`stored`]).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(from = "StoredEntry")]
 pub struct Entry {
     #[serde(flatten)]
     pub op: Op,
@@ -89,7 +86,7 @@ pub struct Entry {
     pub var: Option<String>,
 }
 
-/// The form an `Entry` is stored in; [`Entry`]'s `Deserialize` falls back from it.
+/// The form an `Entry` is stored in.
 #[derive(Deserialize)]
 struct StoredEntry {
     #[serde(flatten)]
@@ -98,174 +95,108 @@ struct StoredEntry {
     depth: u8,
     #[serde(default)]
     var: Option<String>,
-    /// Before 311: a body line (depth 1).
-    #[serde(default)]
-    indented: bool,
 }
 
-/// A stored line's depth: its `depth`, or 1 for a line saved before 311 as `indented`.
-fn stored_depth(depth: u8, indented: bool) -> u8 {
-    if indented {
-        depth.max(1)
-    } else {
-        depth
+impl From<StoredEntry> for Entry {
+    fn from(e: StoredEntry) -> Entry {
+        let op = match e.op {
+            // 420: a `focus` line's tracks in their own order, each once, however a client
+            // or a file listed them (one target for one set of tracks).
+            Op::Act { verb: Verb::Focus, target: Some(t), tab, amount } => {
+                use crate::modules::earth_tech::{focus_target, focus_tracks};
+                let target = focus_target(focus_tracks(&t)).unwrap_or(t);
+                Op::Act { verb: Verb::Focus, target: Some(target), tab, amount }
+            }
+            op => op,
+        };
+        Entry { op, depth: e.depth, var: e.var }
     }
 }
 
-/// (393) A pad verb's line as saved before 393 (`{"op":"act","verb":"load_pads"}`, or
-/// `launch_pads`, an optional good as its target) reads as its command's line on the same
-/// good, count 1. The verbs themselves are gone (398); no content pad command: none.
-fn legacy_pad_line(v: &serde_json::Value) -> Option<Entry> {
-    let o = v.as_object()?;
-    if o.get("op")?.as_str()? != "act" {
-        return None;
-    }
-    let launch = match o.get("verb")?.as_str()? {
-        "launch_pads" => true,
-        "load_pads" => false,
-        _ => return None,
-    };
-    let command = crate::content::content().pad_command(launch)?.id.clone();
-    let text = |k: &str| o.get(k).and_then(|x| x.as_str()).map(str::to_string);
-    let depth = o.get("depth").and_then(|x| x.as_u64()).map_or(0, |d| d.min(u8::MAX as u64) as u8);
-    let indented = o.get("indented").and_then(|x| x.as_bool()).unwrap_or(false);
-    Some(Entry {
-        op: Op::command(command, text("target").as_deref(), 1),
-        depth: stored_depth(depth, indented),
-        var: text("var"),
-    })
-}
-
-/// (431) A reading removed from the game, as a saved line holds it (`kind`) and as it was
-/// written: a line that uses one is kept as a line that doesn't read ([`removed_reading_line`]).
-const REMOVED_READINGS: [(&str, &str); 1] = [("days_since_purchase", "days since a purchase")];
-
-/// (431) A saved `if`, `else if`, `while` or `SET` line that reads a removed reading (Days since a
-/// purchase): kept as an unparsed line holding its words, as any line this build can't read
-/// is, so the rest of its program and the library still load. No conversion (Matt).
-fn removed_reading_line(v: &serde_json::Value) -> Option<Entry> {
+/// (464) The words of a saved line this build can't read, in about the order a line writes
+/// them: what the player sees to retype it. No removed name is known here.
+fn unread_words(v: &serde_json::Value, out: &mut Vec<String>) {
     use serde_json::Value;
-    /// Stands in for the removed reading while the rest of the line is read and written.
-    const MARK: &str = "REMOVED_READING_431";
-    fn swap(v: &mut Value, found: &mut Option<&'static str>) {
-        match v {
-            Value::Object(o) => {
-                let removed = o
-                    .get("kind")
-                    .and_then(|k| k.as_str())
-                    .and_then(|k| REMOVED_READINGS.iter().find(|(id, _)| *id == k));
-                if let Some((_, words)) = removed {
-                    *found = Some(words);
-                    *v = serde_json::json!({"kind": "variable", "name": MARK});
-                    return;
+    const FIRST: &[&str] = &[
+        "op",
+        "count",
+        "verb",
+        "command",
+        "variable",
+        "first",
+        "kind",
+        "reading",
+        "building",
+        "target",
+        "tab",
+        "amount",
+        "modulo",
+        "modulo_var",
+        "cmp",
+        "value",
+        "join",
+    ];
+    match v {
+        Value::Object(o) => {
+            let mut keys: Vec<&String> = o.keys().filter(|k| *k != "depth").collect();
+            keys.sort_by_key(|k| FIRST.iter().position(|f| f == k).unwrap_or(FIRST.len()));
+            for k in keys {
+                match &o[k] {
+                    // A command's or a verb's line starts with its name.
+                    Value::String(s) if k == "op" && matches!(s.as_str(), "command" | "act") => {}
+                    Value::Number(n) if k == "count" => out.extend((n.as_u64() != Some(1)).then(|| format!("{n}x"))),
+                    x => match (k == "cmp").then(|| Cmp::deserialize(x)) {
+                        Some(Ok(c)) => out.push(c.symbol().to_string()),
+                        _ => unread_words(x, out),
+                    },
                 }
-                o.values_mut().for_each(|x| swap(x, found));
             }
-            Value::Array(a) => a.iter_mut().for_each(|x| swap(x, found)),
-            _ => {}
         }
+        Value::Array(a) => a.iter().for_each(|x| unread_words(x, out)),
+        Value::String(s) => out.push(s.replace('_', " ")),
+        Value::Null => {}
+        x => out.push(x.to_string()),
     }
-    let op = v.as_object()?.get("op")?.as_str()?;
-    if !matches!(op, "if" | "else_if" | "while" | "set") {
-        return None;
-    }
-    let (mut stood, mut found) = (v.clone(), None);
-    swap(&mut stood, &mut found);
-    let words = found?;
-    let e = serde_json::from_value::<StoredEntry>(stood).ok()?;
-    let text = crate::program_text::op_text(&e.op).replace(MARK, words);
-    Some(Entry { op: Op::Unparsed { text }, depth: stored_depth(e.depth, e.indented), var: None })
 }
 
-/// A line kept as text for its removed reading.
-fn removed(e: &Entry) -> bool {
-    matches!(&e.op, Op::Unparsed { text } if REMOVED_READINGS.iter().any(|(_, words)| text.contains(words)))
-}
-
-/// (431) An action's list of lines, read: when one of
-/// its lines read a removed reading and is kept as text, the lines that sat in its block are
-/// kept as text too (`programs::settle`), so no body runs without its condition. Any other
-/// list is read as it is.
-pub fn settled<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Entry>, D::Error> {
-    let mut entries = Vec::<Entry>::deserialize(d)?;
-    if entries.iter().any(removed) {
-        crate::modules::programs::settle(&mut entries);
+/// One saved line, and whether it is kept as text because this build can't read it: a kind of
+/// line, verb or reading it doesn't have, or (`programs::names_exist`) a name.
+fn stored_line(v: &serde_json::Value) -> Result<(Entry, bool), serde_json::Error> {
+    let unread = |text: String, depth: u8| (Entry { op: Op::Unparsed { text }, depth, var: None }, true);
+    match Entry::deserialize(v) {
+        Ok(e) if crate::modules::programs::names_exist(&e.op) => Ok((e, false)),
+        Ok(e) => Ok(unread(crate::program_text::entry_text(&e), e.depth)),
+        Err(_) if v.get("op").is_some_and(|op| op.is_string()) => {
+            let mut words = Vec::new();
+            unread_words(v, &mut words);
+            // One line of text, whatever the words held.
+            let text = words.join(" ").split_whitespace().collect::<Vec<_>>().join(" ");
+            let depth = v.get("depth").and_then(|x| x.as_u64()).map_or(0, |d| d.min(u8::MAX as u64) as u8);
+            Ok(unread(text, depth))
+        }
+        Err(e) => Err(e),
     }
-    Ok(entries)
 }
 
-/// (463) A list of lines in saved state (a tab's, a cleared one's, a Library program's), read:
-/// a line that can't stand where it is (a `break` with no loop around it), or inline lines
-/// that don't read, is kept as text with its error, so the program loads whole and can still
-/// be edited. So is the block a removed reading lost
-/// ([`settled`]). Any other list is read as it is. An action's misplaced lines are not kept:
-/// `check_entries` refuses them.
+/// (463, 464) A list of lines in saved state (a tab's, a cleared one's, a Library program's),
+/// read: a line this build can't read ([`stored_line`]), or one that can't stand where it is
+/// (a `break` with no loop around it), is kept as text with its error, so the program loads
+/// whole and can still be edited; the lines that lose their block with it are kept as text too
+/// (`programs::settle`), so no body runs without its condition. Any other list is read as it
+/// is. An action's lines get none of this: one that doesn't read is refused.
 pub fn stored<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<Entry>, D::Error> {
-    let mut entries = Vec::<Entry>::deserialize(d)?;
-    for e in &mut entries {
-        let unread = matches!(&e.op, Op::Act { verb: Verb::LoadInline, target: Some(t), .. } if crate::program_text::inline_lines(t).is_err());
-        if unread {
-            *e = Entry { op: Op::Unparsed { text: crate::program_text::entry_text(e) }, depth: e.depth, var: None };
-        }
+    let lines = Vec::<serde_json::Value>::deserialize(d)?;
+    let mut lost = false;
+    let mut entries = Vec::with_capacity(lines.len());
+    for v in &lines {
+        let (e, unread) = stored_line(v).map_err(serde::de::Error::custom)?;
+        lost |= unread;
+        entries.push(e);
     }
-    if entries.iter().any(removed) || crate::modules::programs::misplaced(&entries) {
+    if lost || crate::modules::programs::misplaced(&entries) {
         crate::modules::programs::settle(&mut entries);
     }
     Ok(entries)
-}
-
-impl<'de> Deserialize<'de> for Entry {
-    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Entry, D::Error> {
-        let v = serde_json::Value::deserialize(d)?;
-        if let Some(e) = legacy_pad_line(&v) {
-            return Ok(e);
-        }
-        if let Some(e) = removed_reading_line(&v) {
-            return Ok(e);
-        }
-        let first = match serde_json::from_value::<StoredEntry>(v.clone()) {
-            Ok(e) => {
-                let op = e.op.unlegacy();
-                // 452: a `fund` line that now reads `research` has no number for a variable.
-                let var = e.var.filter(|_| !matches!(op, Op::Act { verb: Verb::Research, .. }));
-                return Ok(Entry { op, depth: stored_depth(e.depth, e.indented), var });
-            }
-            Err(e) => e,
-        };
-        // Only a verb line whose verb is gone (293: `pause`, `resume`) falls back to its
-        // words, kept as text (programs-text.md shows it red with the reason); any other
-        // line that doesn't read is refused as before (a misspelled key, no `op`).
-        let o = match v.as_object() {
-            Some(o)
-                if o.get("op").and_then(|x| x.as_str()) == Some("act")
-                    && o.get("verb").is_some_and(|x| serde_json::from_value::<Verb>(x.clone()).is_err()) =>
-            {
-                o
-            }
-            _ => return Err(serde::de::Error::custom(first)),
-        };
-        let word = |k: &str| o.get(k).and_then(|x| x.as_str()).map(str::to_string);
-        let mut words: Vec<String> = Vec::new();
-        for k in ["verb", "target"] {
-            if let Some(w) = word(k) {
-                words.push(w.replace('_', " "));
-            }
-        }
-        match o.get("amount") {
-            Some(serde_json::Value::String(s)) => words.push(s.clone()),
-            Some(serde_json::Value::Object(n)) => {
-                if let Some(n) = n.get("n") {
-                    words.push(n.to_string());
-                }
-            }
-            _ => {}
-        }
-        // Its own words: a verb, a target and an amount, as short as the line was.
-        let text = words.join(" ");
-        let indented = o.get("indented").and_then(|x| x.as_bool()).unwrap_or(false);
-        let depth = o.get("depth").and_then(|x| x.as_u64()).map_or(0, |d| d.min(u8::MAX as u64) as u8);
-        Ok(Entry { op: Op::Unparsed { text }, depth: stored_depth(depth, indented), var: None })
-    }
 }
 
 impl Entry {
@@ -309,9 +240,12 @@ impl Entry {
     }
 
     /// A top-level command line run `count` times before moving on (a grouped row's id,
-    /// `buy_ice`, as its group and target: [`crate::content::legacy_command`]).
+    /// `buy_ice`, as its group and target: [`crate::content::line_form`]).
     pub fn command(command: &str, count: u32) -> Entry {
-        Entry::new(Op::command(command, None, count).unlegacy())
+        match crate::content::line_form(command) {
+            Some((group, target)) => Entry::targeted(group, target, count),
+            None => Entry::new(Op::command(command, None, count)),
+        }
     }
 
     /// (351) A top-level line of a grouped command on a target (`buy` on `ice`).
@@ -587,44 +521,6 @@ impl Op {
     pub fn opens_block(&self) -> bool {
         matches!(self, Op::If { .. } | Op::ElseIf { .. } | Op::Else {} | Op::While { .. } | Op::UntilDone {})
     }
-
-    /// (351) A command line naming a grouped row's id (`promote_titanium`, as saved before
-    /// 351) as its group and target (`promote` on `titanium`); any other line as it was.
-    /// (A pad verb's line saved before 393 is read as its command's by `legacy_pad_line`.)
-    /// (420) A `focus` line's target is put in the tracks' own order. (461) Inline lines naming
-    /// a thing by an old name take its name now.
-    pub fn unlegacy(self) -> Op {
-        match self {
-            Op::Command { command, target: None, count, up_to_rank } => {
-                match crate::content::legacy_command(&command) {
-                    Some((c, t)) => {
-                        Op::Command { command: c.to_string(), target: Some(t.to_string()), count, up_to_rank }
-                    }
-                    None => Op::Command { command, target: None, count, up_to_rank },
-                }
-            }
-            // 420: a `focus` line's tracks in their own order, each once, however a client
-            // or a file listed them (one target for one set of tracks).
-            Op::Act { verb: Verb::Focus, target: Some(t), tab, amount } => {
-                use crate::modules::earth_tech::{focus_target, focus_tracks};
-                let target = focus_target(focus_tracks(&t)).unwrap_or(t);
-                Op::Act { verb: Verb::Focus, target: Some(target), tab, amount }
-            }
-            // 452: a line paying for an unlock now research buys that research.
-            Op::Act { verb: verb @ (Verb::Fund | Verb::Research), target: Some(t), tab, amount } => {
-                match crate::modules::research::replaced_unlock(&t) {
-                    Some(id) => Op::Act { verb: Verb::Research, target: Some(id.to_string()), tab: None, amount: None },
-                    None => Op::Act { verb, target: Some(t), tab, amount },
-                }
-            }
-            // 461: inline lines are kept as text: an old name in them becomes the name now.
-            Op::Act { verb: Verb::LoadInline, target: Some(t), tab, amount } => {
-                let target = crate::program_text::renamed_inline(&t).unwrap_or(t);
-                Op::Act { verb: Verb::LoadInline, target: Some(target), tab, amount }
-            }
-            op => op,
-        }
-    }
 }
 
 impl Verb {
@@ -651,7 +547,7 @@ impl Verb {
 pub enum Verb {
     /// `set pads <good> up to N`: points idle pads at the good.
     SetPads,
-    /// `run <building> <N | all>` (293, replacing `pause` and `resume`): exactly N of it
+    /// `run <building> <N | all>` (293): exactly N of it
     /// running, or all owned when N is more; 0 stops them.
     Run,
     /// `set mass driver <good>` (293): the good the Mass Driver carries.
@@ -663,9 +559,8 @@ pub enum Verb {
     Pick,
     /// `send science <N>%` (293): the Earth Tech funnel.
     SendScience,
-    /// `load talents "<setup>"` (360; was 293's `load cortex`,
-    /// still read): loads a saved talent setup, as the Cortex's Load button does.
-    #[serde(alias = "load_cortex")]
+    /// `load talents "<setup>"` (360): loads a saved talent setup, as the Cortex's Load button
+    /// does.
     LoadTalents,
     /// `research <item>`.
     Research,
@@ -678,14 +573,14 @@ pub enum Verb {
     AssignProcessors,
     /// `retire`: a voluntary retirement at the day's end.
     Retire,
-    /// `fund <project> [N | max]` (`max` is `Amount::All`; 405: written `all` before): sets
+    /// `fund <project> [N | max]` (`max` is `Amount::All`): sets
     /// the project's daily rate on each of its costs, as the Projects panel does; done once
     /// the project is completed.
     Fund,
     /// (306) `pay atlas [N%]`: ATLAS's daily Insight rate at N% of today's ask (at most the
     /// most allowed); with no amount, matching the ask (the default).
     PayAtlas,
-    /// (359; 393: written `set speed`) `set speed <speed | pause>`: the amount is the speed (1, 3, 10, 50, 200;
+    /// (359) `set speed <speed | pause>`: the amount is the speed (1, 3, 10, 50, 200;
     /// 0 is `pause`). The clock is the client's: the engine only records that the line ran
     /// (`programs::speed_asked`); it changes no state of its own.
     SetGameSpeed,
@@ -1111,8 +1006,7 @@ impl Program {
     }
 
     /// (395) The lines are about to be edited (not loaded): keeps the ones last loaded or
-    /// saved to compare with. (443) An empty tab has nothing loaded (a game saved before 443
-    /// may hold an emptied one's source).
+    /// saved to compare with. (443) An empty tab (an empty program loaded) has nothing loaded.
     pub fn editing(&mut self) {
         if self.entries.is_empty() {
             self.unload();
