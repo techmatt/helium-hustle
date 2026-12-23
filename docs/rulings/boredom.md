@@ -132,8 +132,7 @@ tags, boredom tool, per-rank effects and milestones as built, generated from con
   the AI Consciousness Act, Nationalist one selling excess power (the Power Export Treaty:
   energy past the cap at the day's end sells at a modest rate, no boredom, well below Sell
   Cloud Compute's per energy), Rationalist the Universal Research Archive (each run starts
-  owning the timeline's research, Matt's answer to 283's question 1; Matt, Dec 16 (386) and
-  Dec 23 (462): 10,000 credits, 1,000 science and 1,000 ice, and while it stands any research done at
+  owning the timeline's research, Matt's answer to 283's question 1; Matt, Dec 16, 386: while it stands any research done at
   any point in the career, any timeline, costs 25% less, for the late-game boredom-reduction
   talents; the discount shows where research prices do). Rank 10: a strong passive while the current rank is at least 10
   ([tables/ideology.md](../tables/ideology.md)).

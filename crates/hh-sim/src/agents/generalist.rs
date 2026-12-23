@@ -1527,7 +1527,7 @@ impl Generalist {
                 // ship's: `ship_share`, 378) of
                 // the credits earned a day, as Fund takes its share of the steps (from what is
                 // left over alone, growth spent every credit first: 4133's Power Export Treaty never
-                // got more than 440 of its 2,000 credits in a timeline; a ship, one a timeline).
+                // got a quarter of its credits in a timeline; a ship, one a timeline).
                 if (side || shipping) && ours && res == "credits" && paid < *need && amount(v, res) > Fx::ZERO {
                     let pct = if shipping { self.ship_share } else { self.fund_share };
                     let share = (self.income.rate * Fx::from_int(pct) / Fx::from_int(100)).max(Fx::ZERO);

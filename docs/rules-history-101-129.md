@@ -1,6 +1,6 @@
 # Rules history: revisions 101-129
 
-A part of [rules-history.md](rules-history.md), whose rules it follows: one row per
+A part of [rules-history.md](rules-history.md): one row per
 `RULES_REVISION`, newest first, each trimmed to a line. Older: [revisions 61-100](rules-history-61-100.md).
 
 | Revision | Item | What changed | Why |

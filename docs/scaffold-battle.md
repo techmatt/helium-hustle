@@ -69,7 +69,7 @@ falls in wave 1; a fleet of every type a few times its size wins (from timeline 
 the fleet is gone, so `P = 0` there
 whatever `ρ`; 299). **Player-built ships** (299) add to `E` at their class's strength: a class's
 flat price over its strength is its cost per strength
-([rules/projects-ships.md](rules/projects-ships.md)), times `P.ship_price_mult`.
+([rules/costs.md](rules/costs.md), *Projects*), times `P.ship_price_mult`.
 **Earth builds most of the fleet** (327, Matt): at the arrival Earth's yards' ships are about
 two-thirds or more of skilled's `E` and the player builds about 2-4 pre-337 ships' strength a
 timeline (about 0.7-1.3 ships at 337's ×3; 339, #12549); with filling Alert critical. Two

@@ -27,7 +27,7 @@ Every positive rank, on any axis, also adds 0.25% to Focus's share. A negative r
 
 | Rank | Kind | Milestone |
 |---|---|---|
-| 5 | project | AI Consciousness Act (2,000 Credits, 1,000 Circuit Boards, 1,000 Helium-3; funding it needs rank 2): Introspect makes 25% more Insight. Introspect relieves 0.1 boredom. Introspect costs 0.2 more Circuit Boards. |
+| 5 | project | AI Consciousness Act (7,500 Credits, 1,000 Circuit Boards, 1,000 Helium-3; funding it needs rank 2): Introspect makes 25% more Insight. Introspect relieves 0.1 boredom. Introspect costs 0.2 more Circuit Boards. |
 | 10 | passive | Dream Helium-3 cost ×0.5, while the rank is at least 10 |
 | 15 |  | Requires Act 3 |
 | 20 |  | Requires Act 3 |

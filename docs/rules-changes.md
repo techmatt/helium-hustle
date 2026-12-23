@@ -3,6 +3,36 @@
 How to land a change to how games play out (README, *Rules changes*, links here; the
 engine rule is CLAUDE.md's *`RULES_REVISION` and a pinned golden game*).
 
+## Numbers only
+
+For an item that changes only values already in `content/` or `configs/` rows (a cost, a rate,
+a param): no new mechanic, field, row, id or text. The steps, in place of the list below:
+
+1. Edit the values. Bump `RULES_REVISION` in `crates/hh-core/src/lib.rs` and the revision line in
+   `docs/rules/README.md`; add a one-line row to `docs/rules-history.md`.
+2. `git grep` the old number beside the row's name in `docs/`, `content/`, `configs/sim/` and
+   `web/src/ui`. A hand-written page that states it loses the number and links the table; a `content/` text
+   that states it takes the new one, then `python scripts/prose.py export`.
+3. Regenerate, on the test lanes' build, which the first line makes:
+   `python scripts/set_golden.py`, `target/debug/hh-sim.exe params --write` (the cost and param
+   tables), `python scripts/design_tables.py`.
+4. The full tests once, `cargo test-all`: it writes the sim players' games and the checkpoints.
+   If the players' pins are red, `python scripts/set_pins.py`, then `cargo test-all -p hh-sim`.
+   A red tiers' guard or "the career does not fit" isn't a broken rule either: do what its
+   bullet below says.
+5. `python scripts/warning_checks.py`, then commit, checkpoints included.
+
+**Skipped:** opening the page, the diff review if conductor's instructions allow it, the
+two-timeline comparison and any balance read, rewording rulings, and write-ups.
+
+**Report:** what changed, from what to what, and anything that went red or surprised you: a few
+lines, no other section unless one is needed.
+
+**Not light after all:** any other red test, if it shows the change broke something real. Say
+so, and handle it as any rules change.
+
+## Any rules change
+
 The `golden_game` test (`crates/hh-core/src/tests/mod.rs`) pins the final
 state of one fixed game (`driver.rs`'s scripted policy from the `golden_start` scenario).
 

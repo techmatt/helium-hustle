@@ -14,7 +14,7 @@ rules (docs/rulings/sim.md); each knob in one line: [rulings/sim-knobs.md](rulin
   within 15 `payback`s (a timeline project outlasts a building about 15 times), and on once
   paid into, whatever it pays that day. Its credits come at no less than `fund_share` of the
   credits earned a day: from leftovers alone growth took them all (seed 4133's Power Export Treaty:
-  never past 440 of 2,000 in a timeline).
+  never a quarter paid in a timeline).
 - **Ships** (299): once the Ships group is open and the table's project is not, an open
   repeatable class is funded (319, `view::ship_project`: of the classes within `ship_band`
   of the best strength per whole price at buy prices, the one completed least, so the fleet

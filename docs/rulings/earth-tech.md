@@ -10,8 +10,8 @@ Electrochemistry): [earth-tech-grid.md](earth-tech-grid.md); the rows as built: 
   room for later acts to escalate, so Earth's base, `track_total`, `record_focus_max`,
   `record_focus_half` and `focus_per_rank` stay as 444 left them (447's pick, a higher Focus
   maximum and shorter tracks, refused). **Science Institute Grant:** a repeatable project,
-  open from Act 2's start in every timeline, no limit: the first 25,000 credits and 1,000
-  science, every cost ×1.25 a completion; each, for the rest of the timeline and through
+  open from Act 2's start in every timeline, no limit, every cost growing a
+  step a completion ([rules/costs.md](../rules/costs.md), *Projects*); each, for the rest of the timeline and through
   retirements, +2 a day to Earth's own research and +1% Focus, absolute (20% becomes 21%),
   the whole capped at 100%; both views name the institutes as a source. **The Cortex** adds
   +3 a day to Earth's own research once in every branch, Logistics too: since 449 its

@@ -41,25 +41,22 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   `other_per_day`; the credit and other limits unchanged), and energy works like any other
   project resource: set rates, `fund <project> all`, and excess sending (the 50 a day covers
   set rates and excess together). Over-cap energy goes to projects first; the Power Export
-  Treaty sells what is left (299's default, agreed). His costs: the Power Export Treaty
-  500 titanium (from 1,000) and 2,500 energy; the Laser Uplink 5,000 energy for its
-  1,000 titanium; the Broadcast Tower 10,000 energy for its 2,000 titanium; the Swarm Jammer
-  5,000 energy for its 1,000 Helium-3; AEGIS 10,000 energy added.
+  Treaty sells what is left (299's default, agreed). He gave the Power Export Treaty an energy
+  cost for half its titanium, and the Laser Uplink and the Broadcast Tower one for all of theirs,
+  the Swarm Jammer one for its Helium-3; AEGIS's was added.
 - **Projects use the resources they ignored (Matt, Dec 23; 462).** Science had become most
   projects' default second cost, while ice and propellant were in none and Helium-3, regolith
-  and energy in few. Six swaps, every other cost as it was: Foundation Grant energy, Lunar
-  Cartography 500 propellant and the Mining Charter 1,500 Helium-3, each for its science; the
-  Research Archive 1,000 ice for its circuits; the Picket 1,350 and the Cutter 2,700 propellant
-  for their titanium, equal in trade value at `base_values`. The Grant costs 3,000 credits,
-  2,000 energy and 500 titanium (Matt, Dec 23; 467: credits from 2,000, energy from 462's
-  1,000). Matt sets these costs; no item tunes them from sim reads.
+  and energy in few. Six swaps, every other cost as it was: Foundation Grant took energy, Lunar
+  Cartography propellant and the Mining Charter Helium-3, each for its science; the Research
+  Archive ice for its circuits; the Picket and the Cutter propellant for their titanium, equal in
+  trade value at `base_values`. Matt sets project costs (the rows:
+  [rules/costs.md](../rules/costs.md), *Projects*); no item tunes them from sim reads.
 - **The Deep Space Telescope, Act 1's capstone (Matt, 2026-11-30; 177).** Its costs are
   credits, titanium, circuits and science (structure, detectors, observing programs and
   analysis). **Act 1 is one run (Matt, 2026-12-07; 288, replacing the three-run arc of 180,
   its "not in one run" bar and its run-3 sizing checks; [act1.md](act1.md)):** the
   Telescope's quest completing ends the run at once and Act 2 starts on a fresh base.
-  **Its cost** (Matt, Dec 10; 324, from 207's 500 each): 10,000 credits, 1,000 titanium,
-  1,000 science and 500 circuits, one cost for the three axes; Matt adjusts it from play. No item changes it, or any other cost, to make a bar pass. The sim
+  **Its cost** (Matt, Dec 10; 324) is one for the three axes; Matt adjusts it from play. No item changes it, or any other cost, to make a bar pass. The sim
   player stands in for a strong player with a well-built base, so where it falls short it
   is fixed (*Sim players are proxies*, [sim.md](sim.md)). In a later timeline's rebuild,
   progress carries across its runs. No `min_days` (*default, 177*).
@@ -89,13 +86,13 @@ Split from [game.md](game.md) (133) when that part reached the docs size margin.
   the timeline's fleet, offered while Earth can build the class this timeline. Built on the
   Moon, no building needed, apart from Shipyard output. The group opens when Earth's Armada
   starts and stays open for good (every later timeline from day 0); progress, counts and ships
-  are the timeline's. AEGIS moves into it at 75,000 credits, still once a timeline and the
+  are the timeline's. AEGIS moves into it, still once a timeline and the
   dearest project. Costs are placeholders, about proportional to strength: a strong run
   builds about one (Matt, 2026-12-08; 300: 299's generalist built about three a run, so the
   eight classes cost three times 299's, the Carrier and Dreadnought twice, AEGIS unchanged;
   one common factor at most if a fresh read is clearly off one a run, the win timeline
   reported, not tuned to). *(defaults, 299)* AEGIS needs both Armada's start and its Earth Tech row;
-  funding caps unchanged (days at the cap: [rules/projects-ships.md](../rules/projects-ships.md)).
+  funding caps unchanged (how long a ship takes at them: [rules/projects-ships.md](../rules/projects-ships.md)).
 - **Excess production funds projects (Matt, Dec 8; 299).** One global checkbox, "Send excess
   production to projects", on by default and kept through retirements and falls. What the cap
   would cut goes to open projects needing it, funded ones first, then the rest top to bottom;

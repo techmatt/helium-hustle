@@ -1,6 +1,6 @@
 # Rules
 
-The rules as implemented, rules revision **186** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
+The rules as implemented, rules revision **187** (`RULES_REVISION` in `crates/hh-core/src/lib.rs`).
 History: [../rules-history.md](../rules-history.md).
 
 Act 1 is the Godot build's **Arc 1** ported into `hh-core` (revisions 2 and 3; where its
@@ -17,7 +17,7 @@ what you learned for the next run.
 
 Every module plays; each is one page. A config must name all of them. Each page's *Params*
 table is generated from `REGISTRY` and the baseline (`hh-sim params --write`; a test fails when stale),
-as are content's base costs of buildings, commands and research ([costs.md](costs.md), 345).
+as are content's base costs of buildings, commands, research and projects ([costs.md](costs.md), 345, 469).
 
 | Module | Variant | Page | What |
 |---|---|---|---|

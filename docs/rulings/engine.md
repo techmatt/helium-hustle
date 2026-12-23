@@ -19,8 +19,13 @@ The engine rules that bind every item are in [CLAUDE.md](../../CLAUDE.md), *Engi
   hashes the state less its config; the config is pinned beside it (`Config::hash`, the
   golden's `GOLDEN_CONFIG_HASH`, as `GOLDEN_CONTENT_HASH` pins content), so a config key that
   changes no play moves no pinned fingerprint.
-- **Rules history rows (2026-11-22, docs rule).** A `docs/rules-history.md` row stays under
-  about 400 bytes; rows older than the last ten revisions are trimmed to a line.
+- **Rules history rows (Matt, 2026-12-23; 469, replacing 2026-11-22's trim after ten
+  revisions).** A `docs/rules-history.md` row is written short once, under about 400 bytes, and
+  never trimmed; a full page moves its older rows, as they are, to a part.
+- **Numbers-only changes are light (Matt, 2026-12-23; 469).** An item that changes only values in
+  `content/` or `configs/` rows takes the short steps, skips and report in
+  [rules-changes.md](../rules-changes.md), *Numbers only*. Project costs are stated only in the
+  generated tables; a ruling repeats a number only when the number is itself a bar or target.
 - **Content files one row per line (2026-11-27, 136).** Every `content/*.json` is an array
   with each row on one line; `python scripts/format_content.py` lays them out, and hh-core's
   `content_files_are_one_row_per_line` test holds them to it.

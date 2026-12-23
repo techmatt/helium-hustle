@@ -122,7 +122,7 @@ row is `timeline` but one `forever`: Fringe's starting science. Each has `scope`
 `rewards` (only the Ships group's classes and the Science Institute Grant repeat; no row has `min_days`).
 
 **The rows**: what each draft row (the Telescope, Artificial Cognition, Blueprint Archive and
-the rest) costs and does, [projects-rows.md](projects-rows.md).
+the rest) does, [projects-rows.md](projects-rows.md); what every row costs, [costs.md](costs.md), *Projects*.
 
 **Where they open.** The Projects panel, where a player sees them, opens
 at Friends in High Places' start (quest 1.6; the silent `a_voice_projects` event, a `quest_active`

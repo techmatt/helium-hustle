@@ -1,11 +1,11 @@
-# Costs: buildings, commands and research
+# Costs: buildings, commands, research and projects
 
-The base numbers as `content/` writes them, generated (`hh-sim params --write`, 345; a test
+The base numbers as `content/` writes them, generated (`hh-sim params --write`, 345, 469; a test
 fails when a table is stale): edit the content row, then regenerate. Each is before every
 modifier. What scales them: a building's price grows by its step a copy owned and is cut
 by its growth cuts and bonuses ([buildings.md](buildings.md), *Price growth*); a command's
 yield and boredom by their modifiers ([commands.md](commands.md)); research's science by
-the Cortex and repeats ([research.md](research.md), *Price*). Rates are a day for buildings
+the Cortex and repeats ([research.md](research.md), *Price*); a project's as *Projects* below says. Rates are a day for buildings
 and a run for commands (a line runs once per processor each day it is lit: [programs.md](programs.md), *Running*).
 
 ## Buildings
@@ -111,4 +111,46 @@ and a run for commands (a line runs once per processor each day it is lit: [prog
 | `momentum_tether` | 1000 | - |
 | `rapid_cycling` | 2000 | - |
 | `dream_amplifier` | 1500 | - |
+<!-- /params -->
+
+## Projects
+
+The whole cost of a first completion, warships included. A step is what every cost is
+multiplied by after each completion (1: a flat price; `-`: the project doesn't repeat). A
+Ships-group row (`ship_*` and `aegis`) is charged times `ship_price_mult`, and the Cortex cuts
+titanium and science costs ([projects.md](projects.md), *Cost and the most a day* and *Params*).
+
+<!-- params:costs-projects -->
+| Project | Costs | Step |
+|---|---|---|
+| `blueprint_archive` | credits 3000, science 1000 | - |
+| `foundation_grant` | credits 3000, energy 2000, titanium 500 | - |
+| `lunar_cartography` | credits 2000, propellant 500, regolith 2000 | - |
+| `power_exchange` | credits 2000, energy 2500, science 300, titanium 500 | - |
+| `ai_consciousness` | circuits 1000, credits 7500, he3 1000 | - |
+| `research_archive` | credits 10000, ice 1000, science 1000 | - |
+| `market_cornering` | circuits 200, credits 5000 | - |
+| `speculator_dossier` | credits 100, science 150 | - |
+| `deep_space_telescope` | circuits 500, credits 10000, science 1000, titanium 1000 | - |
+| `artificial_cognition` | circuits 1000, credits 25000, science 2000, titanium 1000 | - |
+| `science_institute_grant` | credits 25000, science 1000 | 1.25 |
+| `dyson_sphere` | credits 20000, dyson_material 1000 | - |
+| `fringe_institute` | credits 6000, science 800, titanium 300 | - |
+| `ship_picket` | credits 36000, propellant 1350 | 1 |
+| `ship_tender` | credits 18000, titanium 4500 | 1 |
+| `ship_cutter` | credits 72000, propellant 2700 | 1 |
+| `ship_ranger` | credits 31500, titanium 8100 | 1 |
+| `ship_hornet` | circuits 7200, credits 40500 | 1 |
+| `ship_ark` | credits 72000, he3 9000, titanium 4500 | 1 |
+| `ship_carrier` | circuits 3000, credits 144000, titanium 3000 | 1 |
+| `ship_dreadnought` | circuits 6000, credits 150000, he3 6000, titanium 9000 | 1 |
+| `aegis` | circuits 4500, credits 225000, energy 30000, he3 3000, titanium 6000 | - |
+| `swarm_jammer` | circuits 1500, credits 30000, energy 5000, science 3000 | - |
+| `earth_grid_expansion` | circuits 1000, credits 20000, titanium 2000 | - |
+| `lunar_laser_uplink` | circuits 1500, credits 15000, energy 5000 | - |
+| `broadcast_tower` | circuits 2000, credits 40000, energy 10000 | - |
+| `fusion_accord` | credits 25000, he3 1500, science 1000 | - |
+| `lunar_land_grant` | credits 15000, he3 1500 | - |
+| `philanthropy_foundation` | credits 20000, science 1000 | - |
+| `starting_science` | circuits 2000, credits 50000, science 5000 | - |
 <!-- /params -->

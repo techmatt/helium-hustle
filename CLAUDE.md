@@ -44,6 +44,9 @@ the clock, hash-map and platform-float bans; never `#[allow]` them.
   change moves which constant). Give the new revision in the rules-history row and the report.
   A moved fingerprint means play, or what the state holds, changed; a rename or refactor
   leaves it put.
+- **An item that only changes numbers** (values in `content/` or `configs/` rows) follows the
+  short steps, skips and report in [docs/rules-changes.md](docs/rules-changes.md), *Numbers
+  only*, which outrank the longer rules here.
 - **Every tunable number lives in a config** under `configs/`, with **no defaults in code**: a
   missing key is a load error, never a silent fallback. A test may build its own config. Sim
   agents' numbers are player strategy, not rules, and exempt (docs/rulings/sim.md).

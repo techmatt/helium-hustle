@@ -4,9 +4,10 @@
 //! `<!-- params:<module> -->` and `<!-- /params -->`; `--write` rewrites those blocks
 //! (with the baseline config), and a test fails when one differs.
 //!
-//! (345) The same for content: `docs/rules/costs.md` holds the buildings', commands' and
-//! research's base costs, generated from the embedded content between `<!-- params:costs-buildings -->`
-//! (and `costs-commands`, `costs-research`) and `<!-- /params -->` ([`cost_tables`]).
+//! (345) The same for content: `docs/rules/costs.md` holds the buildings', commands',
+//! research's and (469) projects' base costs, generated from the embedded content between
+//! `<!-- params:costs-buildings -->` (and `costs-commands`, `costs-research`, `costs-projects`)
+//! and `<!-- /params -->` ([`cost_tables`]).
 
 use hh_core::config::Param;
 use hh_core::modules::{ModuleDef, REGISTRY};
@@ -133,7 +134,12 @@ pub fn cost_tables() -> Vec<(&'static str, String)> {
         let after = x.requires.as_deref().map_or("-".to_string(), |q| format!("`{q}`"));
         r.push_str(&format!("| `{}` | {} | {after} |\n", x.id, fx(&x.cost)));
     }
-    vec![("costs-buildings", b), ("costs-commands", m), ("costs-research", r)]
+    let mut p = String::from("| Project | Costs | Step |\n|---|---|---|\n");
+    for x in &c.projects {
+        let step = x.repeat.as_ref().map_or("-".to_string(), |r| fx(&r.cost_growth));
+        p.push_str(&format!("| `{}` | {} | {step} |\n", x.id, amounts(&x.costs)));
+    }
+    vec![("costs-buildings", b), ("costs-commands", m), ("costs-research", r), ("costs-projects", p)]
 }
 
 /// Every module's block with its markers, in registry order.
